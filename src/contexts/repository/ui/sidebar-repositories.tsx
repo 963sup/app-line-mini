@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { failureText } from '../../../integrations/http/failure-text'
 import { useRepositoryList } from './repository-directory'
 import { useState, type ReactElement } from 'react'
@@ -42,7 +43,7 @@ export function SidebarRepositories({
   if (data === null) return null
   return (
     <SidebarGroup aria-label="Repositories">
-      <SidebarGroupLabel>Repositories</SidebarGroupLabel>
+      <SidebarGroupLabel render={<Link to="/repositories/$ownerId" params={{ ownerId }} />}>Repositories</SidebarGroupLabel>
       {allowed && ownerId.startsWith('organization:') && (
         <RepositoryAccessSettings
           organizationId={ownerId}

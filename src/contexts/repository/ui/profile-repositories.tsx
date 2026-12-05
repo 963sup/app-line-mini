@@ -5,12 +5,14 @@ import { Button } from '../../../shadcn/components/ui/button'
 
 export function ProfileRepositories({
   subject,
+  ownerId = subject,
   renderLink,
 }: {
+  ownerId?: string
   subject: string
   renderLink: (repo: { id: string; name: string }) => ReactNode
 }) {
-  const query = useRepositoryList(subject, subject)
+  const query = useRepositoryList(subject, ownerId)
   if (query.isPending) return <p role="status">載入 Repositories…</p>
   if (query.isError)
     return (

@@ -29,7 +29,7 @@ export function SidebarProjects({ subject, ownerId }: { subject: string; ownerId
   })
   return (
     <SidebarGroup aria-label="Projects">
-      <SidebarGroupLabel><Link to="/projects/$ownerId" params={{ ownerId }}>Projects</Link></SidebarGroupLabel>
+      <SidebarGroupLabel render={<Link to="/projects/$ownerId" params={{ ownerId }} />}>Projects</SidebarGroupLabel>
       {(closed || data?.projects.some((project) => project.lifecycle?.closed)) && (
         <button onClick={() => setClosed(!closed)}>
           {closed ? '顯示開啟的專案' : '顯示已關閉專案'}
