@@ -112,12 +112,12 @@ export function RepositorySettings({
   return (
     <section className="grid max-w-xl gap-4" aria-label="Repository 設定">
       <h2 className="text-lg font-semibold">設定</h2>
-      <button
-        type="button"
-        disabled={publish.isPending || (archived && !visibility?.visible)}
-        onClick={() => publish.mutate()}
-      >
-        {visibility?.visible ? '設為私人 Repository' : '公開 Repository 摘要'}
+      <button type="button" role="switch" aria-label="公開 Repository 摘要" aria-checked={!!visibility?.visible}
+        disabled={publish.isPending || (archived && !visibility?.visible)} onClick={() => publish.mutate()}
+        className="group flex w-fit items-center gap-3 disabled:opacity-50">
+        <span aria-hidden="true" className="inline-flex h-6 w-11 items-center rounded-full bg-muted-foreground p-0.5 group-aria-checked:bg-primary">
+          <span className="size-5 rounded-full bg-background transition-transform group-aria-checked:translate-x-5" />
+        </span>公開 Repository 摘要
       </button>
       {publish.isError && <p role="alert">{failureText(publish.error)}</p>}
       {transfer.isError && <p role="alert">{failureText(transfer.error)}</p>}

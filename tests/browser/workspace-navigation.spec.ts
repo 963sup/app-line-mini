@@ -49,6 +49,7 @@ test('Issue 指派產生接收者通知，已讀狀態持久化並可開啟來�
   await page.getByLabel('程式庫名稱').fill(name)
   await page.getByRole('button', { name: '建立', exact: true }).click()
   await page.getByRole('link', { name, exact: true }).click()
+  await page.getByText('New issue', { exact: true }).click()
   await page.getByLabel('Issue 標題').fill(title)
   await page.getByRole('button', { name: '建立 Issue', exact: true }).click()
   await page.getByRole('button', { name: '#1 ' + title + ' · 開啟' }).click()

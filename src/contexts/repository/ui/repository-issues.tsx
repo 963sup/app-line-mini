@@ -78,33 +78,48 @@ export function RepositoryIssues({
     return <p role="status">找不到可存取的 Issue。</p>
   return (
     <section aria-label="Repository Issues" className="grid gap-2 px-2 py-1 text-sm">
+      {issueNumber === undefined && <h2 className="text-lg font-semibold">Issues</h2>}
       {issueNumber === undefined && !archived && (
-        <form
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (title.trim() && !create.isPending) create.mutate({ title: title.trim(), requestId })
-          }}
-        >
-          <label>
-            Issue 標題
-            <input
-              className="w-full rounded border px-2 py-1"
-              value={title}
-              required
-              maxLength={512}
-              disabled={create.isPending}
-              onChange={(event) => {
-                setTitle(event.target.value)
-                if (create.isError) setRequestId(crypto.randomUUID())
-                create.reset()
-              }}
-            />
-          </label>
-          <button type="submit" disabled={create.isPending || !title.trim()}>
-            建立 Issue
-          </button>
-          {create.isError && <p role="alert">{failureText(create.error)} 可重試同一筆請求。</p>}
-        </form>
+        <details>
+          <summary className="w-fit cursor-pointer rounded-md border px-3 py-2 text-sm font-medium">
+            New issue
+          </summary>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              const panel = event.currentTarget.closest('details')
+              if (title.trim() && !create.isPending)
+                create.mutate(
+                  { title: title.trim(), requestId },
+                  {
+                    onSuccess: () => {
+                      if (panel) panel.open = false
+                    },
+                  },
+                )
+            }}
+          >
+            <label>
+              Issue 標題
+              <input
+                className="w-full rounded border px-2 py-1"
+                value={title}
+                required
+                maxLength={512}
+                disabled={create.isPending}
+                onChange={(event) => {
+                  setTitle(event.target.value)
+                  if (create.isError) setRequestId(crypto.randomUUID())
+                  create.reset()
+                }}
+              />
+            </label>
+            <button type="submit" disabled={create.isPending || !title.trim()}>
+              建立 Issue
+            </button>
+            {create.isError && <p role="alert">{failureText(create.error)} 可重試同一筆請求。</p>}
+          </form>
+        </details>
       )}
       {issues.length === 0 && <p>尚無 Issue</p>}
       <ul>

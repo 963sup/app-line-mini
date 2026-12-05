@@ -8,7 +8,7 @@ Repository 側欄及 Profile 的 Repository 清單連到 `/repositories/$ownerId
 
 [Repository Layout Route](../../src/routes/_workspace/repositories/$ownerId/$repositoryId/route.tsx)重用工作區外框和側欄。Loader 以所有者與穩定 ID 讀取可公開的標題。登入後使用 Repository 的伺服器授權清單。選定的 Repository 存在於該 Owner 的可讀清單時才組裝 Outlet。設定入口依既有管理能力顯示，直達設定路徑時再次檢查。現有讀寫端點繼續各自驗證 Session、資源與操作。移轉後返回新 Owner 下的同一 ID。舊 URL 不揭露資源名稱或目的地。
 
-Labels 與 Milestones 是 Repository 頂層頁籤，位於 Issues 後方。Documents 和 Contracts 是本產品的業務入口；Projects 頁籤列出可見的 Repository 導覽連結。 [GitHub Issues](https://docs.github.com/en/issues/tracking-your-work-with-issues) · [GitHub Projects 連結](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-your-project/managing-access-to-your-projects)
+Repository 的 Projects 頁籤共用 Linked projects、Labels 與 Milestones 次導覽。標籤與里程碑由來源 Repository 維護。Documents 和 Contracts 是本產品的業務入口；Projects 頁籤列出可見的 Repository 導覽連結。 [GitHub Issues](https://docs.github.com/en/issues/tracking-your-work-with-issues) · [GitHub Projects 連結](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-your-project/managing-access-to-your-projects)
 
 ## 頁面接線
 
@@ -25,7 +25,7 @@ Labels 與 Milestones 是 Repository 頂層頁籤，位於 Issues 後方。Docum
 | `pulse` | Insights 依來源庫讀取權統計近 7 或 30 個 UTC 日的 Issue 關閉事件、原因及不同 Issue 數，最近活動可連回 Issue。 |
 | `documents` | 文件清單、檔案上傳及按穩定 ID 的版本詳情。使用 [查詢](../features/repository.read-documents.md)及[追加版本](../features/repository.write-document.md)契約。 |
 | `contracts` | 使用 [Contract Context](../../src/contexts/contract/AGENTS.md) 的公開 UI 查詢與登錄已生效合約，詳情定位生效基準及證據版本。 |
-| `actions` | 依來源庫當下的讀取權查看 All workflows 或指定 Workflow 的最近 50 筆 Run，詳情以 Run ID 定位。[Actions 規則](../../src/contexts/repository/domain/actions/AGENTS.md) |
+| `actions` | 依來源庫當下的讀取權查看 All workflows 或指定 Workflow 的最近 50 筆使用者可見的 Workflow Run；Issue 關閉活動由 Pulse 呈現，詳情以 Run ID 定位。[Actions 規則](../../src/contexts/repository/domain/actions/AGENTS.md) |
 | `projects` | 管理同 Owner 的 [Project 導覽連結](../features/project.manage-repository-links.md)。Project 本身依其 Owner 定位；[Issue 收錄](../features/project.manage-issue-items.md)繼續從已有操作入口執行。 |
 | `settings` | 沿用 Repository 改名、空庫刪除及確認表單，並接入[封存及解除封存](resource-lifecycle.md#repository-封存)。組織存取管理沿用側欄的[管理入口](../features/repository.manage-access.md)。 |
 

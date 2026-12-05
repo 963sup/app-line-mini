@@ -98,9 +98,13 @@ export function ProjectSettings({
     <section className="grid max-w-lg gap-4">
       <h2>專案設定</h2>
       <LinkedRepositories project={project} subject={subject} ownerId={ownerId} />
-      <Button type="button" disabled={publish.isPending} onClick={() => publish.mutate()}>
-        {visibility?.visible ? '設為私人 Project' : '公開 Project 摘要'}
-      </Button>
+      <button type="button" role="switch" aria-label="公開 Project 摘要" aria-checked={!!visibility?.visible}
+        disabled={publish.isPending} onClick={() => publish.mutate()}
+        className="group flex w-fit items-center gap-3 disabled:opacity-50">
+        <span aria-hidden="true" className="inline-flex h-6 w-11 items-center rounded-full bg-muted-foreground p-0.5 group-aria-checked:bg-primary">
+          <span className="size-5 rounded-full bg-background transition-transform group-aria-checked:translate-x-5" />
+        </span>公開 Project 摘要
+      </button>
       {publish.isError && <p role="alert">{failureText(publish.error)}</p>}
       <form
         className="grid gap-2"

@@ -21,7 +21,7 @@ Actions 是 Repository 內的自動化入口。Repository 維護 Workflow 定義
 ## 導覽與第一個驗收閉環
 
 - **MUST** Actions 作為 Repository 頂層頁籤，沿用 GitHub 的 Workflow 篩選、Run 清單與 Run 詳情層級。詳情以穩定 Run ID 定位；有實際執行資料時，依 Attempt、Job 與 Step 呈現結果。Route 組裝 Repository 公開 UI，授權與狀態轉移由用例維護。
-- **MUST** 首個內建 Workflow 訂閱 `issue.closed`。關閉交易保存來源事件及各訂閱者的待投遞紀錄。提交後 Actions 記錄 Run，Account 獨立判定個人成就。各訂閱者在同一交易提交副作用及確認投遞。失敗保留待投遞紀錄。Vercel Cron 每日重送，正式設定須提供 CRON_SECRET。其他觸發方式須另有操作契約。
+- **MUST** Actions 頁面僅列入公開目錄的工作流程；內部 Issue 關閉紀錄不出現在清單與直接詳情。內部訂閱者監聽 `issue.closed`。關閉交易保存來源事件及各訂閱者的待投遞紀錄。提交後 Actions 記錄 Run，Account 獨立判定個人成就。各訂閱者在同一交易提交副作用及確認投遞。失敗保留待投遞紀錄。Vercel Cron 每日重送，正式設定須提供 CRON_SECRET。其他觸發方式須另有操作契約。
 - **MUST NOT** 在缺乏產品需求或正式執行能力時預建 YAML 相容層、Marketplace、自架 Runner 或任意程式執行能力。
 
 [GitHub Actions 概念](https://docs.github.com/en/actions/get-started/understand-github-actions) · [手動執行 Workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/manually-running-a-workflow) · [重新執行 Workflow 與 Job](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/re-running-workflows-and-jobs)

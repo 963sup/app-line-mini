@@ -93,12 +93,17 @@ export function RepositoryContracts({
         }),
       ),
     )
-    submit.mutate({ fields: Object.fromEntries(data), items }, {
-      onSuccess: () => {
-        setItemRows(['first'])
-        form.reset()
+    submit.mutate(
+      { fields: Object.fromEntries(data), items },
+      {
+        onSuccess: () => {
+          setItemRows(['first'])
+          form.reset()
+          const panel = form.closest('details')
+          if (panel) panel.open = false
+        },
       },
-    })
+    )
   }
   if (query.isPending) return <p role="status">載入合約…</p>
   if (query.isError)
@@ -113,51 +118,57 @@ export function RepositoryContracts({
       <section className="grid gap-4">
         <h2 className="text-lg font-semibold">Contracts</h2>
         {evidencePicker && (
-          <form onSubmit={register} className="grid max-w-xl gap-3">
-            <fieldset disabled={submit.isPending} className="grid gap-2">
-              <legend>登錄已生效合約</legend>
-              {fields.map(([name, label]) => (
-                <label className="grid gap-1" key={name}>
-                  {label}
-                  <Input required name={name} maxLength={512} />
-                </label>
-              ))}
-              {itemRows.map((row, index) => (
-                <fieldset className="grid gap-2" key={row}>
-                  <legend>履約標的 {index + 1}</legend>
-                  {itemFields.map(([name, label]) => (
-                    <label key={name}>
-                      {label}
-                      <Input required name={row + '.' + name} maxLength={512} />
-                    </label>
-                  ))}
-                  {itemRows.length > 1 && (
-                    <Button
-                      type="button"
-                      onClick={() => setItemRows((rows) => rows.filter((key) => key !== row))}
-                    >
-                      移除此標的
-                    </Button>
-                  )}
-                </fieldset>
-              ))}
-              <Button
-                type="button"
-                onClick={() => setItemRows((rows) => [...rows, crypto.randomUUID()])}
-              >
-                新增履約標的
-              </Button>
-              {evidencePicker}
-              <Button type="submit">登錄合約</Button>
-            </fieldset>
-            {submit.isError && (
-              <p role="alert">
-                {failureText(submit.error)}
-                {failureText(submit.error) === 'invalid-evidence' && ' 請選擇同一 Repository 的有效證據版本。'}
-                {failureText(submit.error) === 'invalid' && ' 請確認兩位當事人與條款。'}
-              </p>
-            )}
-          </form>
+          <details>
+            <summary className="w-fit cursor-pointer rounded-md border px-3 py-2 text-sm font-medium">
+              New contract
+            </summary>
+            <form onSubmit={register} className="grid max-w-xl gap-3">
+              <fieldset disabled={submit.isPending} className="grid gap-2">
+                <legend>登錄已生效合約</legend>
+                {fields.map(([name, label]) => (
+                  <label className="grid gap-1" key={name}>
+                    {label}
+                    <Input required name={name} maxLength={512} />
+                  </label>
+                ))}
+                {itemRows.map((row, index) => (
+                  <fieldset className="grid gap-2" key={row}>
+                    <legend>履約標的 {index + 1}</legend>
+                    {itemFields.map(([name, label]) => (
+                      <label key={name}>
+                        {label}
+                        <Input required name={row + '.' + name} maxLength={512} />
+                      </label>
+                    ))}
+                    {itemRows.length > 1 && (
+                      <Button
+                        type="button"
+                        onClick={() => setItemRows((rows) => rows.filter((key) => key !== row))}
+                      >
+                        移除此標的
+                      </Button>
+                    )}
+                  </fieldset>
+                ))}
+                <Button
+                  type="button"
+                  onClick={() => setItemRows((rows) => [...rows, crypto.randomUUID()])}
+                >
+                  新增履約標的
+                </Button>
+                {evidencePicker}
+                <Button type="submit">登錄合約</Button>
+              </fieldset>
+              {submit.isError && (
+                <p role="alert">
+                  {failureText(submit.error)}
+                  {failureText(submit.error) === 'invalid-evidence' &&
+                    ' 請選擇同一 Repository 的有效證據版本。'}
+                  {failureText(submit.error) === 'invalid' && ' 請確認兩位當事人與條款。'}
+                </p>
+              )}
+            </form>
+          </details>
         )}
         {query.data.contracts.length ? (
           <ul>

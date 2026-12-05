@@ -51,8 +51,8 @@ function Shell({ subject }: { subject: string }) {
           <Link to="/">返回工作區</Link>
           <h1 className="mt-4 text-2xl font-semibold">{project.title}</h1>
         </header>
-        <nav aria-label="Project" className="flex gap-4 border-b pb-2">
-          <Link to="/projects/$ownerId/$projectNumber" params={params}>
+        <nav aria-label="Project" className="resource-tabs flex flex-wrap gap-4 border-b pb-2">
+          <Link to="/projects/$ownerId/$projectNumber" params={params} activeOptions={{ exact: true }}>
             項目
           </Link>
           {project.views?.map((view) => (

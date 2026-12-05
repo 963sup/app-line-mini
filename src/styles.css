@@ -152,3 +152,12 @@ section p + button { margin-top: 1rem; }
     @apply font-sans;
   }
 }
+@layer components {
+  .resource-tabs a {
+    @apply py-1 text-sm font-medium;
+  }
+
+  .resource-tabs a[aria-current="page"] {
+    @apply underline;
+  }
+}

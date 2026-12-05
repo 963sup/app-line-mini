@@ -71,36 +71,24 @@ export function RepositoryActions({
             {runId ? (
               <>
                 <h3>
-                  {findWorkflow(run.workflow)?.name ?? 'Issue 成就判定'} · v{run.workflowVersion}
+                  {findWorkflow(run.workflow)?.name ?? run.workflow} · v{run.workflowVersion}
                 </h3>
-                <p>
-                  Issue #{run.trigger.number} · {run.trigger.type} · {run.trigger.reason}
-                </p>
+                <p>觸發事件：{run.trigger.type}</p>
                 <p>
                   {new Date(run.trigger.occurredAt).toLocaleString()} · {run.conclusion}
-                </p>
-                <p>
-                  {
-                    {
-                      recorded: '已記錄關閉事件',
-                      earned: '首次取得成就',
-                      'already-earned': '已取得成就',
-                      'not-applicable': '未符合授予條件',
-                    }[run.result]
-                  }
                 </p>
               </>
             ) : (
               <>
                 <p className="text-sm text-muted-foreground">
-                  {findWorkflow(run.workflow)?.name ?? 'Issue 成就判定'}
+                  {findWorkflow(run.workflow)?.name ?? run.workflow}
                 </p>
                 <Link
                   to="/repositories/$ownerId/$repositoryId/actions/runs/$runId"
                   params={{ ownerId, repositoryId, runId: run.trigger.id }}
                   search={{ workflow }}
                 >
-                  Issue #{run.trigger.number} · {run.conclusion}
+                  {new Date(run.trigger.occurredAt).toLocaleString()} · {run.conclusion}
                 </Link>
               </>
             )}

@@ -50,7 +50,14 @@ export function RepositoryDocuments({
     return (
       <section className="grid gap-4">
         <h2 className="text-lg font-semibold">Documents</h2>
-        {canWrite && <DocumentForm scope={scope} />}
+        {canWrite && (
+          <details>
+            <summary className="w-fit cursor-pointer rounded-md border px-3 py-2 text-sm font-medium">
+              New document
+            </summary>
+            <DocumentForm scope={scope} />
+          </details>
+        )}
         {query.data.documents.length ? (
           <ul className="divide-y">
             {query.data.documents.map((document) => (
@@ -147,7 +154,11 @@ function DocumentForm({
     }
     mutation.mutate(data, {
       onSuccess: () => {
-        if (!current) form.reset()
+        if (!current) {
+          form.reset()
+          const panel = form.closest('details')
+          if (panel) panel.open = false
+        }
         last.current = null
       },
     })

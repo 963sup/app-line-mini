@@ -8,33 +8,20 @@ export const Route = createFileRoute('/_workspace/repositories/$ownerId/$reposit
 function Page() {
   const { ownerId, subject, repositoryId, canManage, archived } = useRepositoryPage()
   return (
-    <>
-      <nav aria-label="Repository project tools" className="mb-4 flex gap-3">
-        <Link to="/repositories/$ownerId/$repositoryId/labels" params={{ ownerId, repositoryId }}>
-          Labels
-        </Link>
+    <RepositoryProjectLinks
+      key={repositoryId}
+      ownerId={ownerId}
+      subject={subject}
+      repositoryId={repositoryId}
+      canEdit={canManage && !archived}
+      renderLink={(number, title) => (
         <Link
-          to="/repositories/$ownerId/$repositoryId/milestones"
-          params={{ ownerId, repositoryId }}
+          to="/projects/$ownerId/$projectNumber"
+          params={{ ownerId, projectNumber: String(number) }}
         >
-          Milestones
+          {title}
         </Link>
-      </nav>
-      <RepositoryProjectLinks
-        key={repositoryId}
-        ownerId={ownerId}
-        subject={subject}
-        repositoryId={repositoryId}
-        canEdit={canManage && !archived}
-        renderLink={(number, title) => (
-          <Link
-            to="/projects/$ownerId/$projectNumber"
-            params={{ ownerId, projectNumber: String(number) }}
-          >
-            {title}
-          </Link>
-        )}
-      />
-    </>
+      )}
+    />
   )
 }

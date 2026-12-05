@@ -46,8 +46,9 @@ export type IssueClosed = {
 }
 
 export const issueClosureWorkflow = { id: 'record-issue-closure', name: 'Issue 關閉紀錄' } as const
-export const repositoryWorkflows = [issueClosureWorkflow] as const
-export type WorkflowId = (typeof repositoryWorkflows)[number]['id']
+// Only user-facing workflows belong in the Actions directory.
+export type WorkflowId = string
+export const repositoryWorkflows: readonly { id: WorkflowId; name: string }[] = []
 
 export function findWorkflow(value: unknown) {
   return repositoryWorkflows.find(workflow => workflow.id === value)

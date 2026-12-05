@@ -56,6 +56,8 @@ export function RepositoryDiscussions({
     save.mutate(intent(data, last.current.id), {
       onSuccess: () => {
         form.reset()
+        const panel = form.closest('details')
+        if (panel) panel.open = false
         last.current = null
       },
     })
@@ -153,68 +155,78 @@ export function RepositoryDiscussions({
         <>
           <h2>Discussions</h2>
           {canManage && !archived && (
-            <form
-              onSubmit={(e) =>
-                submit(e, (f, id) => ({
-                  action: 'create-category',
-                  id,
-                  name: String(f.get('name')),
-                  format: f.get('format') === 'question' ? 'question' : 'open',
-                }))
-              }
-            >
-              <label>
-                分類名稱
-                <Input name="name" required maxLength={128} />
-              </label>
-              <label>
-                討論形式
-                <select name="format">
-                  <option value="open">開放討論</option>
-                  <option value="question">問答</option>
-                </select>
-              </label>
-              <Button disabled={save.isPending} type="submit">
-                建立分類
-              </Button>
-            </form>
-          )}
-          {query.data.categories?.length ? (
-            !archived && (
+            <details>
+              <summary className="w-fit cursor-pointer rounded-md border px-3 py-2 text-sm font-medium">
+                New category
+              </summary>
               <form
-                className="grid max-w-lg gap-2"
                 onSubmit={(e) =>
                   submit(e, (f, id) => ({
-                    action: 'start',
+                    action: 'create-category',
                     id,
-                    categoryId: String(f.get('category')),
-                    title: String(f.get('title')),
-                    body: String(f.get('body')),
+                    name: String(f.get('name')),
+                    format: f.get('format') === 'question' ? 'question' : 'open',
                   }))
                 }
               >
                 <label>
-                  討論分類
-                  <select required name="category">
-                    {query.data.categories.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name}
-                      </option>
-                    ))}
+                  分類名稱
+                  <Input name="name" required maxLength={128} />
+                </label>
+                <label>
+                  討論形式
+                  <select name="format">
+                    <option value="open">開放討論</option>
+                    <option value="question">問答</option>
                   </select>
                 </label>
-                <label>
-                  討論標題
-                  <Input name="title" required maxLength={256} />
-                </label>
-                <label>
-                  討論內容
-                  <textarea name="body" required maxLength={8192} />
-                </label>
-                <Button type="submit" disabled={save.isPending}>
-                  發起討論
+                <Button disabled={save.isPending} type="submit">
+                  建立分類
                 </Button>
               </form>
+            </details>
+          )}
+          {query.data.categories?.length ? (
+            !archived && (
+              <details>
+                <summary className="w-fit cursor-pointer rounded-md border px-3 py-2 text-sm font-medium">
+                  New discussion
+                </summary>
+                <form
+                  className="grid max-w-lg gap-2"
+                  onSubmit={(e) =>
+                    submit(e, (f, id) => ({
+                      action: 'start',
+                      id,
+                      categoryId: String(f.get('category')),
+                      title: String(f.get('title')),
+                      body: String(f.get('body')),
+                    }))
+                  }
+                >
+                  <label>
+                    討論分類
+                    <select required name="category">
+                      {query.data.categories.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    討論標題
+                    <Input name="title" required maxLength={256} />
+                  </label>
+                  <label>
+                    討論內容
+                    <textarea name="body" required maxLength={8192} />
+                  </label>
+                  <Button type="submit" disabled={save.isPending}>
+                    發起討論
+                  </Button>
+                </form>
+              </details>
             )
           ) : (
             <p>尚無討論分類。</p>

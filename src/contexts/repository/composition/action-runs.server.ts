@@ -3,7 +3,7 @@ import { withPrincipal } from '../../../composition/auth.server.ts'
 import { identityFirestore } from '../../../integrations/firebase/admin/identity.server.ts'
 import { jsonEndpoint, resourceFields } from '../../../integrations/http/operation.ts'
 import { firestoreRepositories } from './persistence.server.ts'
-import { findWorkflow, type AchievementRun } from '../contracts/index.ts'
+import { repositoryWorkflows, findWorkflow, type AchievementRun } from '../contracts/index.ts'
 
 export function readRuns({ request }: { request: Request }) {
   return jsonEndpoint(
@@ -27,11 +27,13 @@ export function readRuns({ request }: { request: Request }) {
             if (!(await firestoreRepositories(db).readable(repositoryId, subject, tx)))
               return { status: 'not-found' }
             const ref = db.collection('repositories').doc(repositoryId).collection('actionRuns')
-            const list = workflow ? ref.where('workflow', '==', workflow) : ref
+            const ids = workflow ? [workflow] : repositoryWorkflows.map(entry => entry.id)
+            if (!ids.length) return runId ? { status: 'not-found' } : { status: 'ok', runs: [] }
+            const list = ref.where('workflow', 'in', ids)
             const snapshots = runId
               ? [await tx.get(ref.doc(runId))]
               : (await tx.get(list.orderBy('trigger.occurredAt', 'desc').limit(50))).docs
-            if (runId && !snapshots[0]?.exists) return { status: 'not-found' }
+            if (runId && (!snapshots[0]?.exists || !ids.includes(snapshots[0].get('workflow')))) return { status: 'not-found' }
             return { status: 'ok', runs: snapshots.map((doc) => doc.data() as AchievementRun) }
           },
           { readOnly: true },

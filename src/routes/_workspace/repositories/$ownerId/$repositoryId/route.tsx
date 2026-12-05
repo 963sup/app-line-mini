@@ -1,5 +1,5 @@
 import { failureText } from '../../../../../integrations/http/failure-text'
-import { createFileRoute, Link, Outlet, notFound } from '@tanstack/react-router'
+import { createFileRoute, Link, Outlet, notFound, useMatchRoute } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useWorkspace } from '../../../-workspace-context'
 import { projectKeys } from '../../../../../contexts/project/ui'
@@ -11,13 +11,17 @@ const tabs = [
   ['Documents', '/repositories/$ownerId/$repositoryId/documents'],
   ['Contracts', '/repositories/$ownerId/$repositoryId/contracts'],
   ['Issues', '/repositories/$ownerId/$repositoryId/issues'],
-  ['Labels', '/repositories/$ownerId/$repositoryId/labels'],
-  ['Milestones', '/repositories/$ownerId/$repositoryId/milestones'],
   ['Discussions', '/repositories/$ownerId/$repositoryId/discussions'],
   ['Actions', '/repositories/$ownerId/$repositoryId/actions'],
   ['Projects', '/repositories/$ownerId/$repositoryId/projects'],
   ['Wiki', '/repositories/$ownerId/$repositoryId/wiki'],
   ['Insights', '/repositories/$ownerId/$repositoryId/pulse'],
+] as const
+
+const projectTools = [
+  ['Linked projects', '/repositories/$ownerId/$repositoryId/projects'],
+  ['Labels', '/repositories/$ownerId/$repositoryId/labels'],
+  ['Milestones', '/repositories/$ownerId/$repositoryId/milestones'],
 ] as const
 
 export const Route = createFileRoute('/_workspace/repositories/$ownerId/$repositoryId')({
@@ -55,6 +59,8 @@ function RepositoryShell({
 }) {
   const summary = Route.useLoaderData()
   const params = Route.useParams()
+  const match = useMatchRoute()
+  const inProjectTools = projectTools.some(([, to]) => match({ to, params }))
   const { ownerId, repositoryId } = params
   const client = useQueryClient()
   const query = useRepositoryList(subject, ownerId)
@@ -79,13 +85,13 @@ function RepositoryShell({
       <h1 className="my-5 text-2xl font-semibold">{entry.name}</h1>
       <RepositoryStar subject={subject} repositoryId={repositoryId} />
       {entry.archived && <p role="status">此 Repository 已封存，來源內容為唯讀。</p>}
-      <nav aria-label="Repository" className="mb-5 flex flex-wrap gap-x-4 gap-y-2 border-b pb-2">
+      <nav aria-label="Repository" className="resource-tabs mb-5 flex flex-wrap gap-x-4 gap-y-2 border-b pb-2">
         {tabs.map(([label, to]) => (
           <Link
+            aria-current={label === 'Projects' && inProjectTools ? 'page' : undefined}
             key={to}
             to={to}
             params={params}
-            className="py-1 text-sm aria-[current=page]:font-semibold aria-[current=page]:underline"
           >
             {label}
           </Link>
@@ -96,6 +102,13 @@ function RepositoryShell({
           </Link>
         )}
       </nav>
+      {inProjectTools && (
+        <nav aria-label="Repository project tools" className="resource-tabs mb-4 flex flex-wrap gap-3">
+          {projectTools.map(([label, to]) => (
+            <Link key={to} to={to} params={params} className="aria-[current=page]:underline">{label}</Link>
+          ))}
+        </nav>
+      )}
       <RepositoryPageContext.Provider
         value={{
           subject,
