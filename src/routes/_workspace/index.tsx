@@ -8,7 +8,7 @@ export const Route = createFileRoute('/_workspace/')({
   ): {
     term?: string
     profile?: string
-    tab?: 'stars' | 'following' | 'followers'
+    tab?: 'settings' | 'stars' | 'following' | 'followers'
     scoped?: boolean
     view?: 'dashboard' | 'explore' | 'notifications' | 'profile'
   } => {
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/_workspace/')({
       profile: view === 'profile' && isAccountId(raw.profile) ? raw.profile : undefined,
       tab:
         view === 'profile' &&
-        (raw.tab === 'stars' || raw.tab === 'following' || raw.tab === 'followers')
+        (raw.tab === 'settings' || raw.tab === 'stars' || raw.tab === 'following' || raw.tab === 'followers')
           ? raw.tab
           : undefined,
       scoped: view === 'explore' && raw.scoped === true ? true : undefined,

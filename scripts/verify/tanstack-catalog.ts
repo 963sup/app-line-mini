@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 
 const url = 'https://tanstack.com/api/data/libraries'
 const response = await fetch(url, { signal: AbortSignal.timeout(15_000) })
-assert.ok(response.ok, 'TanStack catalog returned HTTP ' + response.status)
+if (!response.ok) throw response.status
 const catalog = await response.json() as { libraries: { name: string }[] }
 const matrix = readFileSync('docs/architecture/tanstack.md', 'utf8')
 const rows = [...matrix.matchAll(/^\| ([A-Z][A-Za-z]+) \| ([a-z][a-z0-9/-]*)/gm)]

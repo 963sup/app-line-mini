@@ -1,3 +1,4 @@
+import { repositoryEventBus } from '../../src/composition/repository-event-bus.server.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../support/firestore.ts'
@@ -33,7 +34,7 @@ test('封存使 Repository 唯讀，解除後可寫且過期 Owner 版本無效'
   assert.ok(await store.create({ id: 'repo', name: 'Existing', owner: { id: ownerId, kind: 'Organization' } }, 2))
   const issues = firestoreIssues(db)
   const scope = { id: 'repo', ownerId, ownerVersion: 2, subject }
-  const command = issues.commands(scope)
+  const command = issues.commands(scope, repositoryEventBus(db))
   const original = await command.create('issue', 'Existing issue')
   assert.ok(original)
   assert.equal(await store.setArchived('stranger', 'repo', true), false)
@@ -72,7 +73,7 @@ test('指派和提交間撤銷團隊讀權，不得儲存已失去來源資格�
   assert.equal(await store.readableOwner('r', 'outsider'), undefined)
   assert.ok(await store.changeTeamRead(ownerId, 'r', 1, { id: 'team', incarnation: 'team' }, 'revoke'))
   assert.equal(await store.readableOwner('r', 'member'), undefined)
-  const issue = firestoreIssues(db).commands({ id: 'r', ownerId, ownerVersion: 1, subject: 'owner' })
+  const issue = firestoreIssues(db).commands({ id: 'r', ownerId, ownerVersion: 1, subject: 'owner' }, repositoryEventBus(db))
   assert.equal(await issue.change('i', 1, { action: 'assign', assigneeId: 'member' }), undefined)
   assert.equal((await db.doc('issues/i').get()).get('version'), 1)
 })

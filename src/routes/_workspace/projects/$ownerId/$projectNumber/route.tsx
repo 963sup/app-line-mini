@@ -1,3 +1,4 @@
+import { failureText } from '../../../../../integrations/http/failure-text'
 import { createFileRoute, Link, notFound, Outlet } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { useWorkspace } from '../../../-workspace-context'
@@ -37,7 +38,7 @@ function Shell({ subject }: { subject: string }) {
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   if (!project && summary.status === 'ok') return <h1>{summary.container.title}</h1>

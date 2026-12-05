@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -21,7 +22,7 @@ export function CreateDraftIssue({
   const mutation = useMutation({
     mutationFn: async () => {
       const result = await run({ data: { subject, projectId, title, requestId } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result.itemId
     },
     onSuccess: async (id) => {
@@ -58,7 +59,7 @@ export function CreateDraftIssue({
       <Button disabled={mutation.isPending || !title.trim()} type="submit">
         建立草稿
       </Button>
-      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>
   )
 }

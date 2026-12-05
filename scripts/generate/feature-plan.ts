@@ -93,7 +93,7 @@ export function resourceParams(page?: string) {
 }
 
 export function parseDecision(value: unknown): Decision {
-  assert.ok(validate(value), JSON.stringify(validate.errors))
+  if (!validate(value)) throw validate.errors
   const d = value
   plannedComponents(d)
   if (d.chat?.message) validateStaticMessage(d.chat.message)

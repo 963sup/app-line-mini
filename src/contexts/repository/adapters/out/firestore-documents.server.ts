@@ -80,9 +80,10 @@ export function firestoreDocuments(db: Firestore) {
           const previous = await revision(transaction, repositoryId, documentId, revisionId)
           if (previous)
             return previous.version === version &&
-              previous.content === command.content &&
+              previous.file?.sha256 === command.file.sha256 &&
+              previous.file.name === command.file.name &&
               (command.action !== 'create' || previous.title === command.title)
-              ? receipt
+              ? { ...receipt, path: previous.file.path }
               : undefined
           if (repository.archived) return undefined
           const doc = documents.doc(documentId)
@@ -99,10 +100,10 @@ export function firestoreDocuments(db: Firestore) {
             documentId,
             version,
             title,
-            content: command.content,
+            file: command.file,
           } satisfies Revision)
           transaction.set(doc, { repositoryId, id: revisionId, version, title } satisfies Document)
-          return receipt
+          return { ...receipt, path: command.file.path }
         })
     },
     evidenceWriter(scope: RepositoryScope): WriteEvidenceReference {

@@ -3,7 +3,7 @@ import { privateJson } from '../http/private-json.server.ts'
 
 export async function serveRecognition(request: Request) {
   const max = 3 * 1024 * 1024
-  if (!request.body) return privateJson({ error: '請上傳圖片。' }, 400)
+  if (!request.body) return privateJson({ error: '請上傳文件。' }, 400)
   const reader = request.body.getReader()
   const chunks: Uint8Array<ArrayBuffer>[] = []
   let length = 0
@@ -14,7 +14,7 @@ export async function serveRecognition(request: Request) {
       length += value.byteLength
       if (length > max + 16384) {
         await reader.cancel()
-        return privateJson({ error: '圖片不得超過 3 MB。' }, 413)
+        return privateJson({ error: '文件不得超過 3 MB。' }, 413)
       }
       chunks.push(new Uint8Array(value))
     }
@@ -23,13 +23,13 @@ export async function serveRecognition(request: Request) {
   }
   const body = new Response(new Blob(chunks), { headers: request.headers })
   const form = await body.formData().catch(() => null)
-  const image = form?.get('image')
+  const image = form?.get('document')
   if (
     !(image instanceof File) ||
     !image.size ||
     image.size > max ||
-    !['image/jpeg', 'image/png', 'image/webp'].includes(image.type)
+    !['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(image.type)
   )
-    return privateJson({ error: '請上傳 3 MB 以下的 JPEG、PNG 或 WebP。' }, 400)
-  return privateJson({ text: await recognize(image) })
+    return privateJson({ error: '請上傳 3 MB 以下的 PDF、JPEG、PNG 或 WebP。' }, 400)
+  return privateJson(await recognize(image))
 }

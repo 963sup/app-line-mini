@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -25,7 +26,7 @@ export function ViewForm({
   const change = useMutation({
     mutationFn: async (command: ViewAction) => {
       const result = await run({ data: { ...command, subject: scope.subject } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: async (_result, command) => {
       await cache.invalidateQueries({ queryKey: projectKeys.list(scope.subject, scope.ownerId) })
@@ -97,7 +98,7 @@ export function ViewForm({
           取消刪除
         </Button>
       )}
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </form>
   )
 }

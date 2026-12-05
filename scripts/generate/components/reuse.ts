@@ -16,7 +16,8 @@ export function checkReusableComponents(components: readonly { path: string; sou
     const implementation = readFileSync(path, 'utf8')
     const expected = parseSync(path, source)
     const actual = parseSync(path, implementation)
-    assert.ok(!expected.errors.length && !actual.errors.length, '無法解析構件 ' + path)
+    if (expected.errors.length) throw expected.errors
+    if (actual.errors.length) throw actual.errors
     const exported = actual.module.staticExports.flatMap((part) => part.entries)
     const witness = [source, "import * as $existing from './" + basename(path) + "'"]
     for (const entry of expected.module.staticExports.flatMap((part) => part.entries)) {

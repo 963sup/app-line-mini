@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useRepositoryList } from './repository-directory'
 import { useState, type ReactElement } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -51,13 +52,13 @@ export function SidebarRepositories({
       )}
       {isError && (
         <p role="alert">
-          {String(error)}{' '}
+          {failureText(error)}{' '}
           <button type="button" onClick={() => void refetch()}>
             重試
           </button>
         </p>
       )}
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
       <SidebarMenu>
         {data?.repositories.map((entry) => (
           <SidebarMenuItem key={entry.id}>

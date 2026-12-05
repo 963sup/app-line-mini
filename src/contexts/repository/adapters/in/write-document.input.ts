@@ -1,20 +1,34 @@
 import { resourceFields } from '../../../../integrations/http/operation.ts'
-import { validDocumentContent, type DocumentWrite } from '../../domain/document/document.ts'
+import { maxDocumentBytes } from '../../domain/document/document.ts'
 
-export function parse(input: unknown): DocumentWrite & { repositoryId: string } {
+export function parse(data: unknown) {
+  if (!(data instanceof FormData)) throw new Error('請上傳文件')
+  const file = data.get('file')
+  if (
+    !(file instanceof File) ||
+    !file.name ||
+    file.name.length > 255 ||
+    !file.size ||
+    file.size > maxDocumentBytes
+  )
+    throw new Error('請上傳 4 MiB 以下的非空檔案')
+  const input = Object.fromEntries(data)
   const { repositoryId, requestId, action } = resourceFields(input, [
     'repositoryId',
     'requestId',
     'action',
   ])
-  const content =
-    input && typeof input === 'object' && 'content' in input ? input.content : undefined
-  if (!validDocumentContent(content)) throw new Error('請提供不超過 65,536 個字元的文件內容')
   if (action === 'create')
-    return { action, repositoryId, requestId, content, ...resourceFields(input, ['title']) }
+    return {
+      action: 'create' as const,
+      repositoryId,
+      requestId,
+      file,
+      ...resourceFields(input, ['title']),
+    }
   const expectedVersion =
     input && typeof input === 'object' && 'expectedVersion' in input
-      ? input.expectedVersion
+      ? Number(input.expectedVersion)
       : undefined
   if (
     action !== 'revise' ||
@@ -25,5 +39,5 @@ export function parse(input: unknown): DocumentWrite & { repositoryId: string } 
     throw new Error('請提供有效的文件版本')
   const { documentId } = resourceFields(input, ['documentId'])
   if (!/^[a-f0-9]{64}$/.test(documentId)) throw new Error('無效的文件識別')
-  return { action, repositoryId, requestId, content, documentId, expectedVersion }
+  return { action: 'revise' as const, repositoryId, requestId, file, documentId, expectedVersion }
 }

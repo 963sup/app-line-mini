@@ -32,3 +32,31 @@ export type IssueChange =
   | { action: 'assign'; assigneeId: string | null }
   | { action: 'close'; reason: CloseReason }
   | { action: 'reopen' }
+
+export type IssueClosed = {
+  type: 'issue.closed'
+  id: string
+  repositoryId: string
+  issueId: string
+  number: number
+  version: number
+  actorId: string
+  occurredAt: number
+  reason: CloseReason
+}
+
+export const issueClosureWorkflow = { id: 'record-issue-closure', name: 'Issue 關閉紀錄' } as const
+export const repositoryWorkflows = [issueClosureWorkflow] as const
+export type WorkflowId = (typeof repositoryWorkflows)[number]['id']
+
+export function findWorkflow(value: unknown) {
+  return repositoryWorkflows.find(workflow => workflow.id === value)
+}
+
+export type AchievementRun = {
+  trigger: IssueClosed
+  workflow: 'evaluate-issue-achievement' | WorkflowId
+  workflowVersion: 1
+  conclusion: 'success'
+  result: 'recorded' | 'earned' | 'already-earned' | 'not-applicable'
+}

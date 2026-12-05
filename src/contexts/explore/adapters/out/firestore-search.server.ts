@@ -1,11 +1,12 @@
 import type { Firestore } from 'firebase-admin/firestore'
-import { firestoreOwnership } from '../../../account/composition/persistence.server.ts'
+import { firestoreOwnership, searchPublicProfiles } from '../../../account/composition/persistence.server.ts'
 import { firestoreRepositories } from '../../../repository/composition/persistence.server.ts'
 import { firestoreProjects } from '../../../project/composition/persistence.server.ts'
 import type { SearchScope, SearchSource } from '../../application/ports/out/search-resources.ts'
 
 export function firestoreSearch(db: Firestore): {
   repositories: SearchSource
+  accounts: SearchSource
   projects: SearchSource
 } {
   const repositories = firestoreRepositories(db)
@@ -34,6 +35,12 @@ export function firestoreSearch(db: Firestore): {
   }
 
   return {
+    async accounts({ subject, term, ownerId }) {
+      if (ownerId) return []
+      return (await searchPublicProfiles(db, subject, term)).map(({ id, displayName }) => ({
+        kind: 'account', id, title: displayName,
+      }))
+    },
     async repositories(query) {
       const owners = await visibleOwners(query)
       const results = await Promise.all(

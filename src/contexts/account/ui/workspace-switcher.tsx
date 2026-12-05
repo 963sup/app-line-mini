@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { CreateWorkspace } from './create-workspace'
 import { teamOptionLabels } from './team-option-labels'
 import { useEffect, useState } from 'react'
@@ -38,7 +39,7 @@ export default function WorkspaceSwitcher({
     else if (team && data?.state === 'ready' && !data.teams.some((entry) => entry.id === team))
       onSelect(data.selected.id, undefined, true)
   }, [data, isError, isPlaceholderData, onSelect, subject, team])
-  if (isError) return <button onClick={() => void refetch()}>{String(directory.error)} 重試</button>
+  if (isError) return <button onClick={() => void refetch()}>{failureText(directory.error)} 重試</button>
   if (data?.state === 'login')
     return <button onClick={() => window.location.reload()}>重新驗證 LINE 身分</button>
   if (data?.state !== 'ready') return <p>載入帳戶中…</p>

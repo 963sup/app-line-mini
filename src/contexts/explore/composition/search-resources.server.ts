@@ -5,5 +5,5 @@ import type { SearchScope } from '../application/ports/out/search-resources.ts'
 export async function perform(actor: { subject: string }, query: SearchScope) {
   if (actor.subject !== query.subject) return { status: 'forbidden' } as const
   const sources = firestoreSearch(identityFirestore())
-  return execute(query, sources.repositories, sources.projects)
+  return execute(query, sources.repositories, sources.projects, sources.accounts)
 }

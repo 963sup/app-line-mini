@@ -20,7 +20,7 @@ import { componentDecision } from './catalog.ts'
 
 function exportedTypes(path: string, source: string) {
   const parsed = parseSync(path, source)
-  assert.equal(parsed.errors.length, 0, '無法解析型別契約：' + path)
+  if (parsed.errors.length) throw parsed.errors
   return parsed.module.staticExports.flatMap((declaration) => declaration.entries)
 }
 

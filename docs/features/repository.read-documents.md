@@ -15,7 +15,7 @@
 | 操作者與身分 | Documents 頁籤操作，伺服器由 Session 取得 Actor。 |
 | 資源與授權 | 來源 Repository 的現行讀取權。 |
 | 操作入口 | 登入後的 Documents 清單與詳情。 |
-| 能力與政策 | 使用 Session 與來源庫授權，純文字透過 React 文字呈現。 |
+| 能力與政策 | 使用 Session 與來源庫授權，檔案存於 Cloud Storage；下載時重新檢查來源庫讀取權限。 |
 | 輸入與驗證 | 依 repositoryId 讀取；提供 documentId 時只讀同庫版本。subject 僅用於比對快取身分。 |
 | 狀態與完成條件 | Query 回傳摘要或版本，不寫資料。 |
 | 結果與受眾 | 只有目前有來源權限的呼叫者。清單僅回傳摘要。 |

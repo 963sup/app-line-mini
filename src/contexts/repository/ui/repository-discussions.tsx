@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useRef, type FormEvent, type ReactNode } from 'react'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RepositoryLabels } from './repository-labels'
@@ -15,7 +16,7 @@ function discussionOptions(scope: Scope, number?: number) {
     queryFn: async ({ signal }) => {
       const result = await read({ data: { ...scope, number }, signal })
       if (result.status === 'not-found') return null
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result
     },
   })
@@ -39,7 +40,7 @@ export function RepositoryDiscussions({
   const save = useMutation({
     mutationFn: async (command: DiscussionCommand) => {
       const result = await write({ data: { ...scope, ...command } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: discussionKey(scope) }),
   })
@@ -63,7 +64,7 @@ export function RepositoryDiscussions({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   if (!query.data) return <p>找不到可讀的討論。</p>
@@ -229,7 +230,7 @@ export function RepositoryDiscussions({
           )}
         </>
       )}
-      {save.isError && <p role="alert">{save.error.message}</p>}
+      {save.isError && <p role="alert">{failureText(save.error)}</p>}
     </section>
   )
 }

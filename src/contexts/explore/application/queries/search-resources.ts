@@ -3,7 +3,8 @@ export async function execute(
   query: SearchScope,
   repositories: SearchSource,
   projects: SearchSource,
+  accounts: SearchSource,
 ) {
-  const [repos, plans] = await Promise.all([repositories(query), projects(query)])
-  return { status: 'ok', hits: [...repos, ...plans] } as const
+  const [repos, plans, people] = await Promise.all([repositories(query), projects(query), accounts(query)])
+  return { status: 'ok', hits: [...repos, ...plans, ...people] } as const
 }

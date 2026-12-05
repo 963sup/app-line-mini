@@ -21,6 +21,12 @@
 
 - **MUST** 設計或修改 Repository 自動化時，套用 [Actions 規則](domain/actions/AGENTS.md)。
 
+## Repository Event Bus
+
+- **MUST** 當 Repository 的狀態轉移需要觸發獨立業務反應時，先重用[公開事件契約](contracts/index.ts)。由來源操作透過 [Event Bus Port](application/ports/out/repository-event-bus.ts) 將狀態、具穩定 ID 的事件及待投遞紀錄寫入同一交易，提交後才派送。
+- **MUST** 在 [Composition Root](../../composition/repository-event-bus.server.ts) 登記訂閱者。各 Context 自行判定業務結果，將持久化副作用與投遞確認原子提交。驗收須涵蓋單一訂閱者失敗後來源狀態仍成立、其他訂閱者可完成，以及並行重送不重複產生副作用。[故障恢復驗收](../../../tests/integration/issue-achievement.test.ts)
+- **MUST** 依領域事件製作 Insights 等唯讀投影時，以來源庫目前的讀取權授權，依事件 ID 與發生時間統計。Actions Run 與投遞次數僅用於執行追蹤。
+
 ## 驗收
 
 待驗收：在各資源命名空間並行建立時，已發布的定位唯一且可重讀；移轉庫之後，原有資源仍可用同一識別碼定位。

@@ -9,7 +9,7 @@ export function lineVerifier(channelId: string, send: typeof fetch = fetch) {
       signal: AbortSignal.timeout(5000),
     })
     if (res.status === 400 || res.status === 401) return null
-    if (!res.ok) throw new Error(`LINE verify: HTTP ${res.status} ${res.statusText}`.trim())
+    if (!res.ok) throw res.status
     const data = await res.json()
     if (!data || data.aud !== channelId || data.iss !== 'https://access.line.me' ||
         (nonce !== undefined && data.nonce !== nonce) || typeof data.exp !== 'number' || data.exp <= Date.now() / 1000 ||

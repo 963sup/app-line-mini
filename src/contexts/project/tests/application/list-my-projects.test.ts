@@ -19,8 +19,8 @@ test('個人專案只回傳本人草稿，保留空專案', async (t) => {
     ...['x', 'y', 'z'].map(repositoryId => db.doc('projectRepositoryLinks/' + repositoryId).set({ projectId: 'p', repositoryId })),
   ])
   assert.deepEqual((await execute('alice', (ownerId) => firestoreProjects(db).list(ownerId, 'alice'))).projects, [
-    { id: 'p', number: 1, title: '工作', repositories: [{ id: 'x', name: 'Client' }, { id: 'y', name: 'Server' }], items: [{ id: 'a', kind: 'draft', title: '草稿' }] },
-    { id: 'q', number: 2, title: '空', repositories: [], items: [] },
+    { id: 'p', updatedAt: (await db.doc('projects/p').get()).updateTime!.toMillis(), number: 1, title: '工作', repositories: [{ id: 'x', name: 'Client' }, { id: 'y', name: 'Server' }], items: [{ id: 'a', kind: 'draft', title: '草稿' }] },
+    { id: 'q', updatedAt: (await db.doc('projects/q').get()).updateTime!.toMillis(), number: 2, title: '空', repositories: [], items: [] },
   ])
   assert.throws(() => parse({ ownerId: 'bob' }))
 })

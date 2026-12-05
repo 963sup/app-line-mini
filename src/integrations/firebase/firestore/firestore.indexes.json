@@ -1,6 +1,14 @@
 {
   "indexes": [
     {
+      "collectionGroup": "actionRuns",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "workflow", "order": "ASCENDING" },
+        { "fieldPath": "trigger.occurredAt", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "lineJobs",
       "queryScope": "COLLECTION",
       "fields": [

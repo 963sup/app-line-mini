@@ -2,7 +2,7 @@
   "context": "explore",
   "operation": "search-resources",
   "kind": "query",
-  "title": "搜尋可讀取的 Repository 與 Project",
+  "title": "搜尋公開個人帳戶與可讀取的 Repository、Project",
   "actor": "line-user",
   "audience": "actor",
   "resource": "來源容器的名稱與定位",

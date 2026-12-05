@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-test('登入後可從工作區查氣象、送出圖片辨識並計算兩點距離', async ({ page, request }) => {
+test('登入後可從工作區查氣象、開啟文件辨識並計算兩點距離', async ({ page, request }) => {
   expect(
     (await request.get('/api/tools/climate?county=%E8%87%BA%E5%8C%97%E5%B8%82')).status(),
   ).toBe(401)
@@ -13,11 +13,6 @@ test('登入後可從工作區查氣象、送出圖片辨識並計算兩點距�
       },
     }),
   )
-  await page.route('**/api/tools/recognition', async (route) => {
-    expect(route.request().method()).toBe('POST')
-    expect(route.request().postData()).toContain('filename="sample.png"')
-    await route.fulfill({ json: { text: '辨識結果：一張測試圖片' } })
-  })
   await page.route('**/api/tools/distance?*', (route) =>
     route.fulfill({
       contentType: 'image/svg+xml',
@@ -32,13 +27,7 @@ test('登入後可從工作區查氣象、送出圖片辨識並計算兩點距�
   await expect(page.getByText('晴時多雲', { exact: false })).toBeVisible()
   await page.getByRole('link', { name: '返回工作區' }).click()
   await page.getByRole('link', { name: '辨識', exact: true }).click()
-  await page.getByLabel('圖片', { exact: true }).setInputFiles({
-    name: 'sample.png',
-    mimeType: 'image/png',
-    buffer: Buffer.from('sample'),
-  })
-  await page.getByRole('button', { name: '辨識圖片' }).click()
-  await expect(page.getByRole('status')).toHaveText('辨識結果：一張測試圖片')
+  await expect(page.getByRole('heading', { name: '辨識合約文件' })).toBeVisible()
   await page.getByRole('link', { name: '返回工作區' }).click()
   await page.getByRole('link', { name: '測距', exact: true }).click()
   await page.getByLabel('起點').fill('25,121')

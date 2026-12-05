@@ -14,6 +14,7 @@ test('三個工具使用伺服器金鑰，並把上游資料轉為頁面結果',
       else process.env[key] = original
     })
   }
+  const document = { title: '合約', partyA: '甲', partyB: '乙', terms: '', items: [] }
   const time = [
     {
       startTime: '2026-12-04 06:00:00',
@@ -34,9 +35,11 @@ test('三個工具使用伺服器金鑰，並把上游資料轉為頁面結果',
       assert.equal(new Headers(init?.headers).get('authorization'), 'Bearer test-placeholder')
       const body = JSON.parse(String(init?.body))
       assert.equal(body.store, false)
+      assert.equal(body.text.format.strict, true)
+      assert.equal(body.text.format.type, 'json_schema')
       assert.match(body.input[0].content[1].image_url, /^data:image\/png;base64,/)
       return Response.json({
-        output: [{ content: [{ type: 'output_text', text: '一張測試圖片' }] }],
+        output: [{ content: [{ type: 'output_text', text: JSON.stringify(document) }] }],
       })
     }
     assert.equal(url.hostname, 'maps.googleapis.com')
@@ -44,9 +47,9 @@ test('三個工具使用伺服器金鑰，並把上游資料轉為頁面結果',
     return new Response(new Uint8Array([1]), { headers: { 'content-type': 'image/png' } })
   })
   assert.equal((await forecast('臺北市'))[0].weather, '晴')
-  assert.equal(
+  assert.deepEqual(
     await recognize(new File(['sample'], 'sample.png', { type: 'image/png' })),
-    '一張測試圖片',
+    document,
   )
   assert.equal(
     (await distanceMap('25,121', '26,121')).headers.get('cache-control'),

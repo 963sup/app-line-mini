@@ -19,6 +19,8 @@
 - **MUST** User 與 Organization 是 Repository 和 Project 的資源所有者。兩種關係分別維護。Organization 的有效 Owner、團隊管理者與資源協作者有各自的治理或操作權限。
 - **MUST** 刪除 User 或 Organization 前檢查有效 Owner、成員關係與其名下的 Repository 和 Project，先完成交接或處理依賴。Organization 的並行治理寫入須維持至少一位有效 Owner。
 
+個人成就由 Account 判定。首次以完成理由關閉 Issue 時，徽章歸屬事件操作者；後續關閉保留首次授予時間。個人 Profile 只揭露徽章與日期。
+
 ## 驗收
 
 已驗收：本人讀取取得摘要；指定他人帳號時，在查詢帳號資料前拒絕。[用例測試](tests/application/read-account.test.ts)

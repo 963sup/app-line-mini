@@ -4,7 +4,7 @@
 | --- | --- |
 | Authentication | LINE 身分從伺服器交換 Firebase Custom Token。Web SDK 登入後建立 Session Cookie，伺服器驗證 ID token 或 Cookie。 |
 | Firestore | 各 Context 維護文件、查詢與交易。Rules 允許有效使用者讀取自己的 Repository，並按工作區身分開放權限異動通知。[Rules 與索引](firestore/) |
-| Cloud Storage | 文件版本由 Firestore 保存。Storage 已配置，客戶端上下載尚未開放。[物件規則](storage/storage.rules) |
+| Cloud Storage | Documents 原檔由來源庫授權後透過伺服器上下載，Firestore 保存版本中繼資料。正式服務帳戶需要目標 Bucket 的物件讀、寫及清理權限。[物件規則](storage/storage.rules) |
 | App Check | Web 使用 reCAPTCHA Enterprise。正式權杖交換與各服務 enforcement 由發佈驗收確認。 |
 | Emulator Suite | Auth、Firestore 與 Storage 使用本地設定，Firestore 與部署共用 Rules。[環境設定](firebase.local.json) |
 

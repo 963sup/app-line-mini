@@ -1,4 +1,3 @@
-import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -54,7 +53,10 @@ export function checkComponentTypes(
       { encoding: 'utf8' },
     )
     if (check.error) throw check.error
-    assert.equal(check.status, 0, description + '\n' + check.stdout + check.stderr)
+    if (check.status !== 0) {
+      console.error(description, check.stdout, check.stderr)
+      throw check.signal ?? check.status
+    }
   } finally {
     rmSync(overlay, { recursive: true, force: true })
   }

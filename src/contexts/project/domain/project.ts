@@ -28,6 +28,7 @@ export interface ProjectViewSummary {
 }
 
 export interface Project {
+  updatedAt?: number
   visibility?: { visible: boolean; version: number }
   lifecycle?: { closed: boolean; version: number }
   views?: ProjectViewSummary[]

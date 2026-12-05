@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
 import { run } from '../adapters/in/set-item-archived.functions'
@@ -19,7 +20,7 @@ export function ItemArchiveButton({
     change = useMutation({
       mutationFn: async () => {
         const result = await run({ data: { subject, projectId, itemId, archived: !archived } })
-        if (result.status !== 'ok') throw new Error(result.status)
+        if (result.status !== 'ok') throw result
       },
       onSuccess: () => cache.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) }),
     })
@@ -28,7 +29,7 @@ export function ItemArchiveButton({
       <Button disabled={change.isPending} onClick={() => change.mutate()}>
         {archived ? '還原項目' : '封存項目'}
       </Button>
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </div>
   )
 }

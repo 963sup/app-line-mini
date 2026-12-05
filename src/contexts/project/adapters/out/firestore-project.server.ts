@@ -168,6 +168,7 @@ export function firestoreProjects(db: Firestore) {
                 }
                 return {
                   ...project,
+                  updatedAt: doc.updateTime.toMillis(),
                   id: doc.id,
                   items,
                   repositories,

@@ -27,6 +27,7 @@ import { Route as ApiAccountManageTeamsRouteImport } from './routes/api/account/
 import { Route as ApiAccountReadAccountRouteImport } from './routes/api/account/read-account'
 import { Route as ApiIamChangeOwnerEligibilityRouteImport } from './routes/api/iam/change-owner-eligibility'
 import { Route as ApiIamChangeTeamMembershipRouteImport } from './routes/api/iam/change-team-membership'
+import { Route as ApiInternalRetryRepositoryEventsRouteImport } from './routes/api/internal/retry-repository-events'
 import { Route as ApiLineWebhookRouteImport } from './routes/api/line/webhook'
 import { Route as ApiProjectCreateProjectRouteImport } from './routes/api/project/create-project'
 import { Route as ApiProjectListMyProjectsRouteImport } from './routes/api/project/list-my-projects'
@@ -34,6 +35,8 @@ import { Route as ApiProjectManageRouteImport } from './routes/api/project/manag
 import { Route as ApiProjectManageIssueItemsRouteImport } from './routes/api/project/manage-issue-items'
 import { Route as ApiProjectReadPublicContainerRouteImport } from './routes/api/project/read-public-container'
 import { Route as ApiRepositoryIndexRouteImport } from './routes/api/repository/index'
+import { Route as ApiRepositoryActionRunsRouteImport } from './routes/api/repository/action-runs'
+import { Route as ApiRepositoryDocumentFileRouteImport } from './routes/api/repository/document-file'
 import { Route as ApiRepositoryListIssuesRouteImport } from './routes/api/repository/list-issues'
 import { Route as ApiRepositoryManageRouteImport } from './routes/api/repository/manage'
 import { Route as ApiRepositoryManageAccessRouteImport } from './routes/api/repository/manage-access'
@@ -41,6 +44,7 @@ import { Route as ApiRepositoryManageIssueRouteImport } from './routes/api/repos
 import { Route as ApiRepositoryReadPublicContainerRouteImport } from './routes/api/repository/read-public-container'
 import { Route as ApiToolsToolRouteImport } from './routes/api/tools/$tool'
 import { Route as ApiUserProfileRouteImport } from './routes/api/user/profile'
+import { Route as WorkspaceProjectsOwnerIdIndexRouteImport } from './routes/_workspace/projects/$ownerId/index'
 import { Route as WorkspaceProjectsOwnerIdProjectNumberRouteRouteImport } from './routes/_workspace/projects/$ownerId/$projectNumber/route'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/route'
 import { Route as WorkspaceProjectsOwnerIdProjectNumberIndexRouteImport } from './routes/_workspace/projects/$ownerId/$projectNumber/index'
@@ -50,9 +54,13 @@ import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdIndexRouteImport } fro
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/actions'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/insights'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/issues/route'
+import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/labels'
+import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/milestones'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/projects'
+import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdPulseRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/pulse'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/settings'
 import { Route as WorkspaceProjectsOwnerIdProjectNumberViewsViewIdRouteImport } from './routes/_workspace/projects/$ownerId/$projectNumber/views.$viewId'
+import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/actions.index'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdContractsIndexRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/contracts.index'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdContractsContractIdRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/contracts.$contractId'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdDiscussionsIndexRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/discussions.index'
@@ -61,10 +69,9 @@ import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdDocumentsIndexRouteImp
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdDocumentsDocumentIdRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/documents.$documentId'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIndexRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/issues/index'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/issues/labels'
-import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/issues/milestones'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdWikiIndexRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/wiki.index'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdWikiSlugRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/wiki.$slug'
+import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/actions.runs.$runId'
 
 const WorkspaceRoute = WorkspaceRouteImport.update({
   id: '/_workspace',
@@ -160,6 +167,12 @@ const ApiIamChangeTeamMembershipRoute =
     path: '/api/iam/change-team-membership',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiInternalRetryRepositoryEventsRoute =
+  ApiInternalRetryRepositoryEventsRouteImport.update({
+    id: '/api/internal/retry-repository-events',
+    path: '/api/internal/retry-repository-events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiLineWebhookRoute = ApiLineWebhookRouteImport.update({
   id: '/api/line/webhook',
   path: '/api/line/webhook',
@@ -198,6 +211,17 @@ const ApiRepositoryIndexRoute = ApiRepositoryIndexRouteImport.update({
   path: '/api/repository/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRepositoryActionRunsRoute = ApiRepositoryActionRunsRouteImport.update({
+  id: '/api/repository/action-runs',
+  path: '/api/repository/action-runs',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRepositoryDocumentFileRoute =
+  ApiRepositoryDocumentFileRouteImport.update({
+    id: '/api/repository/document-file',
+    path: '/api/repository/document-file',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiRepositoryListIssuesRoute = ApiRepositoryListIssuesRouteImport.update({
   id: '/api/repository/list-issues',
   path: '/api/repository/list-issues',
@@ -236,6 +260,12 @@ const ApiUserProfileRoute = ApiUserProfileRouteImport.update({
   path: '/api/user/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceProjectsOwnerIdIndexRoute =
+  WorkspaceProjectsOwnerIdIndexRouteImport.update({
+    id: '/projects/$ownerId/',
+    path: '/projects/$ownerId/',
+    getParentRoute: () => WorkspaceRoute,
+  } as any)
 const WorkspaceProjectsOwnerIdProjectNumberRouteRoute =
   WorkspaceProjectsOwnerIdProjectNumberRouteRouteImport.update({
     id: '/projects/$ownerId/$projectNumber',
@@ -290,10 +320,28 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute =
     path: '/issues',
     getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute,
   } as any)
+const WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute =
+  WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRouteImport.update({
+    id: '/labels',
+    path: '/labels',
+    getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute,
+  } as any)
+const WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute =
+  WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRouteImport.update({
+    id: '/milestones',
+    path: '/milestones',
+    getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute,
+  } as any)
 const WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRoute =
   WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRouteImport.update({
     id: '/projects',
     path: '/projects',
+    getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute,
+  } as any)
+const WorkspaceRepositoriesOwnerIdRepositoryIdPulseRoute =
+  WorkspaceRepositoriesOwnerIdRepositoryIdPulseRouteImport.update({
+    id: '/pulse',
+    path: '/pulse',
     getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute,
   } as any)
 const WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRoute =
@@ -307,6 +355,12 @@ const WorkspaceProjectsOwnerIdProjectNumberViewsViewIdRoute =
     id: '/views/$viewId',
     path: '/views/$viewId',
     getParentRoute: () => WorkspaceProjectsOwnerIdProjectNumberRouteRoute,
+  } as any)
+const WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRoute =
+  WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute,
   } as any)
 const WorkspaceRepositoriesOwnerIdRepositoryIdContractsIndexRoute =
   WorkspaceRepositoriesOwnerIdRepositoryIdContractsIndexRouteImport.update({
@@ -364,20 +418,6 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRoute =
     getParentRoute: () =>
       WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute,
   } as any)
-const WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRoute =
-  WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRouteImport.update({
-    id: '/labels',
-    path: '/labels',
-    getParentRoute: () =>
-      WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute,
-  } as any)
-const WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRoute =
-  WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRouteImport.update({
-    id: '/milestones',
-    path: '/milestones',
-    getParentRoute: () =>
-      WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute,
-  } as any)
 const WorkspaceRepositoriesOwnerIdRepositoryIdWikiIndexRoute =
   WorkspaceRepositoriesOwnerIdRepositoryIdWikiIndexRouteImport.update({
     id: '/wiki/',
@@ -389,6 +429,12 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdWikiSlugRoute =
     id: '/wiki/$slug',
     path: '/wiki/$slug',
     getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute,
+  } as any)
+const WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRoute =
+  WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteImport.update({
+    id: '/runs/$runId',
+    path: '/runs/$runId',
+    getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -408,12 +454,15 @@ export interface FileRoutesByFullPath {
   '/api/account/read-account': typeof ApiAccountReadAccountRoute
   '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRoute
   '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRoute
+  '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRoute
   '/api/line/webhook': typeof ApiLineWebhookRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRoute
   '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRoute
   '/api/project/manage': typeof ApiProjectManageRoute
   '/api/project/manage-issue-items': typeof ApiProjectManageIssueItemsRoute
   '/api/project/read-public-container': typeof ApiProjectReadPublicContainerRoute
+  '/api/repository/action-runs': typeof ApiRepositoryActionRunsRoute
+  '/api/repository/document-file': typeof ApiRepositoryDocumentFileRoute
   '/api/repository/list-issues': typeof ApiRepositoryListIssuesRoute
   '/api/repository/manage': typeof ApiRepositoryManageRoute
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRoute
@@ -425,12 +474,16 @@ export interface FileRoutesByFullPath {
   '/api/repository/': typeof ApiRepositoryIndexRoute
   '/projects/$ownerId/$projectNumber': typeof WorkspaceProjectsOwnerIdProjectNumberRouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteWithChildren
+  '/projects/$ownerId/': typeof WorkspaceProjectsOwnerIdIndexRoute
   '/repositories/$ownerId/$repositoryId/issues': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren
   '/projects/$ownerId/$projectNumber/insights': typeof WorkspaceProjectsOwnerIdProjectNumberInsightsRoute
   '/projects/$ownerId/$projectNumber/settings': typeof WorkspaceProjectsOwnerIdProjectNumberSettingsRoute
-  '/repositories/$ownerId/$repositoryId/actions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute
+  '/repositories/$ownerId/$repositoryId/actions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren
   '/repositories/$ownerId/$repositoryId/insights': typeof WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute
+  '/repositories/$ownerId/$repositoryId/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute
+  '/repositories/$ownerId/$repositoryId/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute
   '/repositories/$ownerId/$repositoryId/projects': typeof WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRoute
+  '/repositories/$ownerId/$repositoryId/pulse': typeof WorkspaceRepositoriesOwnerIdRepositoryIdPulseRoute
   '/repositories/$ownerId/$repositoryId/settings': typeof WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRoute
   '/projects/$ownerId/$projectNumber/': typeof WorkspaceProjectsOwnerIdProjectNumberIndexRoute
   '/repositories/$ownerId/$repositoryId/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIndexRoute
@@ -439,14 +492,14 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDiscussionsDiscussionNumberRoute
   '/repositories/$ownerId/$repositoryId/documents/$documentId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDocumentsDocumentIdRoute
   '/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRoute
-  '/repositories/$ownerId/$repositoryId/issues/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRoute
-  '/repositories/$ownerId/$repositoryId/issues/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRoute
   '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof WorkspaceRepositoriesOwnerIdRepositoryIdWikiSlugRoute
+  '/repositories/$ownerId/$repositoryId/actions/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRoute
   '/repositories/$ownerId/$repositoryId/contracts/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdContractsIndexRoute
   '/repositories/$ownerId/$repositoryId/discussions/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDiscussionsIndexRoute
   '/repositories/$ownerId/$repositoryId/documents/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDocumentsIndexRoute
   '/repositories/$ownerId/$repositoryId/issues/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/repositories/$ownerId/$repositoryId/wiki/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdWikiIndexRoute
+  '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRoute
 }
 export interface FileRoutesByTo {
   '/rich-menu': typeof WorkspaceRichMenuRoute
@@ -464,12 +517,15 @@ export interface FileRoutesByTo {
   '/api/account/read-account': typeof ApiAccountReadAccountRoute
   '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRoute
   '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRoute
+  '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRoute
   '/api/line/webhook': typeof ApiLineWebhookRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRoute
   '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRoute
   '/api/project/manage': typeof ApiProjectManageRoute
   '/api/project/manage-issue-items': typeof ApiProjectManageIssueItemsRoute
   '/api/project/read-public-container': typeof ApiProjectReadPublicContainerRoute
+  '/api/repository/action-runs': typeof ApiRepositoryActionRunsRoute
+  '/api/repository/document-file': typeof ApiRepositoryDocumentFileRoute
   '/api/repository/list-issues': typeof ApiRepositoryListIssuesRoute
   '/api/repository/manage': typeof ApiRepositoryManageRoute
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRoute
@@ -479,11 +535,14 @@ export interface FileRoutesByTo {
   '/api/user/profile': typeof ApiUserProfileRoute
   '/tools': typeof WorkspaceToolsIndexRoute
   '/api/repository': typeof ApiRepositoryIndexRoute
+  '/projects/$ownerId': typeof WorkspaceProjectsOwnerIdIndexRoute
   '/projects/$ownerId/$projectNumber/insights': typeof WorkspaceProjectsOwnerIdProjectNumberInsightsRoute
   '/projects/$ownerId/$projectNumber/settings': typeof WorkspaceProjectsOwnerIdProjectNumberSettingsRoute
-  '/repositories/$ownerId/$repositoryId/actions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute
   '/repositories/$ownerId/$repositoryId/insights': typeof WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute
+  '/repositories/$ownerId/$repositoryId/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute
+  '/repositories/$ownerId/$repositoryId/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute
   '/repositories/$ownerId/$repositoryId/projects': typeof WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRoute
+  '/repositories/$ownerId/$repositoryId/pulse': typeof WorkspaceRepositoriesOwnerIdRepositoryIdPulseRoute
   '/repositories/$ownerId/$repositoryId/settings': typeof WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRoute
   '/projects/$ownerId/$projectNumber': typeof WorkspaceProjectsOwnerIdProjectNumberIndexRoute
   '/repositories/$ownerId/$repositoryId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIndexRoute
@@ -492,14 +551,14 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDiscussionsDiscussionNumberRoute
   '/repositories/$ownerId/$repositoryId/documents/$documentId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDocumentsDocumentIdRoute
   '/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRoute
-  '/repositories/$ownerId/$repositoryId/issues/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRoute
-  '/repositories/$ownerId/$repositoryId/issues/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRoute
   '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof WorkspaceRepositoriesOwnerIdRepositoryIdWikiSlugRoute
+  '/repositories/$ownerId/$repositoryId/actions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRoute
   '/repositories/$ownerId/$repositoryId/contracts': typeof WorkspaceRepositoriesOwnerIdRepositoryIdContractsIndexRoute
   '/repositories/$ownerId/$repositoryId/discussions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDiscussionsIndexRoute
   '/repositories/$ownerId/$repositoryId/documents': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDocumentsIndexRoute
   '/repositories/$ownerId/$repositoryId/issues': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/repositories/$ownerId/$repositoryId/wiki': typeof WorkspaceRepositoriesOwnerIdRepositoryIdWikiIndexRoute
+  '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -520,12 +579,15 @@ export interface FileRoutesById {
   '/api/account/read-account': typeof ApiAccountReadAccountRoute
   '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRoute
   '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRoute
+  '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRoute
   '/api/line/webhook': typeof ApiLineWebhookRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRoute
   '/api/project/list-my-projects': typeof ApiProjectListMyProjectsRoute
   '/api/project/manage': typeof ApiProjectManageRoute
   '/api/project/manage-issue-items': typeof ApiProjectManageIssueItemsRoute
   '/api/project/read-public-container': typeof ApiProjectReadPublicContainerRoute
+  '/api/repository/action-runs': typeof ApiRepositoryActionRunsRoute
+  '/api/repository/document-file': typeof ApiRepositoryDocumentFileRoute
   '/api/repository/list-issues': typeof ApiRepositoryListIssuesRoute
   '/api/repository/manage': typeof ApiRepositoryManageRoute
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRoute
@@ -537,12 +599,16 @@ export interface FileRoutesById {
   '/api/repository/': typeof ApiRepositoryIndexRoute
   '/_workspace/projects/$ownerId/$projectNumber': typeof WorkspaceProjectsOwnerIdProjectNumberRouteRouteWithChildren
   '/_workspace/repositories/$ownerId/$repositoryId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteWithChildren
+  '/_workspace/projects/$ownerId/': typeof WorkspaceProjectsOwnerIdIndexRoute
   '/_workspace/repositories/$ownerId/$repositoryId/issues': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren
   '/_workspace/projects/$ownerId/$projectNumber/insights': typeof WorkspaceProjectsOwnerIdProjectNumberInsightsRoute
   '/_workspace/projects/$ownerId/$projectNumber/settings': typeof WorkspaceProjectsOwnerIdProjectNumberSettingsRoute
-  '/_workspace/repositories/$ownerId/$repositoryId/actions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute
+  '/_workspace/repositories/$ownerId/$repositoryId/actions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren
   '/_workspace/repositories/$ownerId/$repositoryId/insights': typeof WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute
+  '/_workspace/repositories/$ownerId/$repositoryId/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute
+  '/_workspace/repositories/$ownerId/$repositoryId/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute
   '/_workspace/repositories/$ownerId/$repositoryId/projects': typeof WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRoute
+  '/_workspace/repositories/$ownerId/$repositoryId/pulse': typeof WorkspaceRepositoriesOwnerIdRepositoryIdPulseRoute
   '/_workspace/repositories/$ownerId/$repositoryId/settings': typeof WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRoute
   '/_workspace/projects/$ownerId/$projectNumber/': typeof WorkspaceProjectsOwnerIdProjectNumberIndexRoute
   '/_workspace/repositories/$ownerId/$repositoryId/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIndexRoute
@@ -551,14 +617,14 @@ export interface FileRoutesById {
   '/_workspace/repositories/$ownerId/$repositoryId/discussions/$discussionNumber': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDiscussionsDiscussionNumberRoute
   '/_workspace/repositories/$ownerId/$repositoryId/documents/$documentId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDocumentsDocumentIdRoute
   '/_workspace/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRoute
-  '/_workspace/repositories/$ownerId/$repositoryId/issues/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRoute
-  '/_workspace/repositories/$ownerId/$repositoryId/issues/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRoute
   '/_workspace/repositories/$ownerId/$repositoryId/wiki/$slug': typeof WorkspaceRepositoriesOwnerIdRepositoryIdWikiSlugRoute
+  '/_workspace/repositories/$ownerId/$repositoryId/actions/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRoute
   '/_workspace/repositories/$ownerId/$repositoryId/contracts/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdContractsIndexRoute
   '/_workspace/repositories/$ownerId/$repositoryId/discussions/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDiscussionsIndexRoute
   '/_workspace/repositories/$ownerId/$repositoryId/documents/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdDocumentsIndexRoute
   '/_workspace/repositories/$ownerId/$repositoryId/issues/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/_workspace/repositories/$ownerId/$repositoryId/wiki/': typeof WorkspaceRepositoriesOwnerIdRepositoryIdWikiIndexRoute
+  '/_workspace/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -579,12 +645,15 @@ export interface FileRouteTypes {
     | '/api/account/read-account'
     | '/api/iam/change-owner-eligibility'
     | '/api/iam/change-team-membership'
+    | '/api/internal/retry-repository-events'
     | '/api/line/webhook'
     | '/api/project/create-project'
     | '/api/project/list-my-projects'
     | '/api/project/manage'
     | '/api/project/manage-issue-items'
     | '/api/project/read-public-container'
+    | '/api/repository/action-runs'
+    | '/api/repository/document-file'
     | '/api/repository/list-issues'
     | '/api/repository/manage'
     | '/api/repository/manage-access'
@@ -596,12 +665,16 @@ export interface FileRouteTypes {
     | '/api/repository/'
     | '/projects/$ownerId/$projectNumber'
     | '/repositories/$ownerId/$repositoryId'
+    | '/projects/$ownerId/'
     | '/repositories/$ownerId/$repositoryId/issues'
     | '/projects/$ownerId/$projectNumber/insights'
     | '/projects/$ownerId/$projectNumber/settings'
     | '/repositories/$ownerId/$repositoryId/actions'
     | '/repositories/$ownerId/$repositoryId/insights'
+    | '/repositories/$ownerId/$repositoryId/labels'
+    | '/repositories/$ownerId/$repositoryId/milestones'
     | '/repositories/$ownerId/$repositoryId/projects'
+    | '/repositories/$ownerId/$repositoryId/pulse'
     | '/repositories/$ownerId/$repositoryId/settings'
     | '/projects/$ownerId/$projectNumber/'
     | '/repositories/$ownerId/$repositoryId/'
@@ -610,14 +683,14 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
     | '/repositories/$ownerId/$repositoryId/documents/$documentId'
     | '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-    | '/repositories/$ownerId/$repositoryId/issues/labels'
-    | '/repositories/$ownerId/$repositoryId/issues/milestones'
     | '/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/repositories/$ownerId/$repositoryId/actions/'
     | '/repositories/$ownerId/$repositoryId/contracts/'
     | '/repositories/$ownerId/$repositoryId/discussions/'
     | '/repositories/$ownerId/$repositoryId/documents/'
     | '/repositories/$ownerId/$repositoryId/issues/'
     | '/repositories/$ownerId/$repositoryId/wiki/'
+    | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/rich-menu'
@@ -635,12 +708,15 @@ export interface FileRouteTypes {
     | '/api/account/read-account'
     | '/api/iam/change-owner-eligibility'
     | '/api/iam/change-team-membership'
+    | '/api/internal/retry-repository-events'
     | '/api/line/webhook'
     | '/api/project/create-project'
     | '/api/project/list-my-projects'
     | '/api/project/manage'
     | '/api/project/manage-issue-items'
     | '/api/project/read-public-container'
+    | '/api/repository/action-runs'
+    | '/api/repository/document-file'
     | '/api/repository/list-issues'
     | '/api/repository/manage'
     | '/api/repository/manage-access'
@@ -650,11 +726,14 @@ export interface FileRouteTypes {
     | '/api/user/profile'
     | '/tools'
     | '/api/repository'
+    | '/projects/$ownerId'
     | '/projects/$ownerId/$projectNumber/insights'
     | '/projects/$ownerId/$projectNumber/settings'
-    | '/repositories/$ownerId/$repositoryId/actions'
     | '/repositories/$ownerId/$repositoryId/insights'
+    | '/repositories/$ownerId/$repositoryId/labels'
+    | '/repositories/$ownerId/$repositoryId/milestones'
     | '/repositories/$ownerId/$repositoryId/projects'
+    | '/repositories/$ownerId/$repositoryId/pulse'
     | '/repositories/$ownerId/$repositoryId/settings'
     | '/projects/$ownerId/$projectNumber'
     | '/repositories/$ownerId/$repositoryId'
@@ -663,14 +742,14 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
     | '/repositories/$ownerId/$repositoryId/documents/$documentId'
     | '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-    | '/repositories/$ownerId/$repositoryId/issues/labels'
-    | '/repositories/$ownerId/$repositoryId/issues/milestones'
     | '/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/repositories/$ownerId/$repositoryId/actions'
     | '/repositories/$ownerId/$repositoryId/contracts'
     | '/repositories/$ownerId/$repositoryId/discussions'
     | '/repositories/$ownerId/$repositoryId/documents'
     | '/repositories/$ownerId/$repositoryId/issues'
     | '/repositories/$ownerId/$repositoryId/wiki'
+    | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
   id:
     | '__root__'
     | '/_workspace'
@@ -690,12 +769,15 @@ export interface FileRouteTypes {
     | '/api/account/read-account'
     | '/api/iam/change-owner-eligibility'
     | '/api/iam/change-team-membership'
+    | '/api/internal/retry-repository-events'
     | '/api/line/webhook'
     | '/api/project/create-project'
     | '/api/project/list-my-projects'
     | '/api/project/manage'
     | '/api/project/manage-issue-items'
     | '/api/project/read-public-container'
+    | '/api/repository/action-runs'
+    | '/api/repository/document-file'
     | '/api/repository/list-issues'
     | '/api/repository/manage'
     | '/api/repository/manage-access'
@@ -707,12 +789,16 @@ export interface FileRouteTypes {
     | '/api/repository/'
     | '/_workspace/projects/$ownerId/$projectNumber'
     | '/_workspace/repositories/$ownerId/$repositoryId'
+    | '/_workspace/projects/$ownerId/'
     | '/_workspace/repositories/$ownerId/$repositoryId/issues'
     | '/_workspace/projects/$ownerId/$projectNumber/insights'
     | '/_workspace/projects/$ownerId/$projectNumber/settings'
     | '/_workspace/repositories/$ownerId/$repositoryId/actions'
     | '/_workspace/repositories/$ownerId/$repositoryId/insights'
+    | '/_workspace/repositories/$ownerId/$repositoryId/labels'
+    | '/_workspace/repositories/$ownerId/$repositoryId/milestones'
     | '/_workspace/repositories/$ownerId/$repositoryId/projects'
+    | '/_workspace/repositories/$ownerId/$repositoryId/pulse'
     | '/_workspace/repositories/$ownerId/$repositoryId/settings'
     | '/_workspace/projects/$ownerId/$projectNumber/'
     | '/_workspace/repositories/$ownerId/$repositoryId/'
@@ -721,14 +807,14 @@ export interface FileRouteTypes {
     | '/_workspace/repositories/$ownerId/$repositoryId/discussions/$discussionNumber'
     | '/_workspace/repositories/$ownerId/$repositoryId/documents/$documentId'
     | '/_workspace/repositories/$ownerId/$repositoryId/issues/$issueNumber'
-    | '/_workspace/repositories/$ownerId/$repositoryId/issues/labels'
-    | '/_workspace/repositories/$ownerId/$repositoryId/issues/milestones'
     | '/_workspace/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/_workspace/repositories/$ownerId/$repositoryId/actions/'
     | '/_workspace/repositories/$ownerId/$repositoryId/contracts/'
     | '/_workspace/repositories/$ownerId/$repositoryId/discussions/'
     | '/_workspace/repositories/$ownerId/$repositoryId/documents/'
     | '/_workspace/repositories/$ownerId/$repositoryId/issues/'
     | '/_workspace/repositories/$ownerId/$repositoryId/wiki/'
+    | '/_workspace/repositories/$ownerId/$repositoryId/actions/runs/$runId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -741,12 +827,15 @@ export interface RootRouteChildren {
   ApiAccountReadAccountRoute: typeof ApiAccountReadAccountRoute
   ApiIamChangeOwnerEligibilityRoute: typeof ApiIamChangeOwnerEligibilityRoute
   ApiIamChangeTeamMembershipRoute: typeof ApiIamChangeTeamMembershipRoute
+  ApiInternalRetryRepositoryEventsRoute: typeof ApiInternalRetryRepositoryEventsRoute
   ApiLineWebhookRoute: typeof ApiLineWebhookRoute
   ApiProjectCreateProjectRoute: typeof ApiProjectCreateProjectRoute
   ApiProjectListMyProjectsRoute: typeof ApiProjectListMyProjectsRoute
   ApiProjectManageRoute: typeof ApiProjectManageRoute
   ApiProjectManageIssueItemsRoute: typeof ApiProjectManageIssueItemsRoute
   ApiProjectReadPublicContainerRoute: typeof ApiProjectReadPublicContainerRoute
+  ApiRepositoryActionRunsRoute: typeof ApiRepositoryActionRunsRoute
+  ApiRepositoryDocumentFileRoute: typeof ApiRepositoryDocumentFileRoute
   ApiRepositoryListIssuesRoute: typeof ApiRepositoryListIssuesRoute
   ApiRepositoryManageRoute: typeof ApiRepositoryManageRoute
   ApiRepositoryManageAccessRoute: typeof ApiRepositoryManageAccessRoute
@@ -885,6 +974,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiIamChangeTeamMembershipRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/internal/retry-repository-events': {
+      id: '/api/internal/retry-repository-events'
+      path: '/api/internal/retry-repository-events'
+      fullPath: '/api/internal/retry-repository-events'
+      preLoaderRoute: typeof ApiInternalRetryRepositoryEventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/line/webhook': {
       id: '/api/line/webhook'
       path: '/api/line/webhook'
@@ -932,6 +1028,20 @@ declare module '@tanstack/react-router' {
       path: '/api/repository'
       fullPath: '/api/repository/'
       preLoaderRoute: typeof ApiRepositoryIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repository/action-runs': {
+      id: '/api/repository/action-runs'
+      path: '/api/repository/action-runs'
+      fullPath: '/api/repository/action-runs'
+      preLoaderRoute: typeof ApiRepositoryActionRunsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repository/document-file': {
+      id: '/api/repository/document-file'
+      path: '/api/repository/document-file'
+      fullPath: '/api/repository/document-file'
+      preLoaderRoute: typeof ApiRepositoryDocumentFileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/repository/list-issues': {
@@ -982,6 +1092,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/user/profile'
       preLoaderRoute: typeof ApiUserProfileRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_workspace/projects/$ownerId/': {
+      id: '/_workspace/projects/$ownerId/'
+      path: '/projects/$ownerId'
+      fullPath: '/projects/$ownerId/'
+      preLoaderRoute: typeof WorkspaceProjectsOwnerIdIndexRouteImport
+      parentRoute: typeof WorkspaceRoute
     }
     '/_workspace/projects/$ownerId/$projectNumber': {
       id: '/_workspace/projects/$ownerId/$projectNumber'
@@ -1046,11 +1163,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteImport
       parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute
     }
+    '/_workspace/repositories/$ownerId/$repositoryId/labels': {
+      id: '/_workspace/repositories/$ownerId/$repositoryId/labels'
+      path: '/labels'
+      fullPath: '/repositories/$ownerId/$repositoryId/labels'
+      preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRouteImport
+      parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute
+    }
+    '/_workspace/repositories/$ownerId/$repositoryId/milestones': {
+      id: '/_workspace/repositories/$ownerId/$repositoryId/milestones'
+      path: '/milestones'
+      fullPath: '/repositories/$ownerId/$repositoryId/milestones'
+      preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRouteImport
+      parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute
+    }
     '/_workspace/repositories/$ownerId/$repositoryId/projects': {
       id: '/_workspace/repositories/$ownerId/$repositoryId/projects'
       path: '/projects'
       fullPath: '/repositories/$ownerId/$repositoryId/projects'
       preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRouteImport
+      parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute
+    }
+    '/_workspace/repositories/$ownerId/$repositoryId/pulse': {
+      id: '/_workspace/repositories/$ownerId/$repositoryId/pulse'
+      path: '/pulse'
+      fullPath: '/repositories/$ownerId/$repositoryId/pulse'
+      preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdPulseRouteImport
       parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute
     }
     '/_workspace/repositories/$ownerId/$repositoryId/settings': {
@@ -1066,6 +1204,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/projects/$ownerId/$projectNumber/views/$viewId'
       preLoaderRoute: typeof WorkspaceProjectsOwnerIdProjectNumberViewsViewIdRouteImport
       parentRoute: typeof WorkspaceProjectsOwnerIdProjectNumberRouteRoute
+    }
+    '/_workspace/repositories/$ownerId/$repositoryId/actions/': {
+      id: '/_workspace/repositories/$ownerId/$repositoryId/actions/'
+      path: '/'
+      fullPath: '/repositories/$ownerId/$repositoryId/actions/'
+      preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRouteImport
+      parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute
     }
     '/_workspace/repositories/$ownerId/$repositoryId/contracts/': {
       id: '/_workspace/repositories/$ownerId/$repositoryId/contracts/'
@@ -1123,20 +1268,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteImport
       parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute
     }
-    '/_workspace/repositories/$ownerId/$repositoryId/issues/labels': {
-      id: '/_workspace/repositories/$ownerId/$repositoryId/issues/labels'
-      path: '/labels'
-      fullPath: '/repositories/$ownerId/$repositoryId/issues/labels'
-      preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRouteImport
-      parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute
-    }
-    '/_workspace/repositories/$ownerId/$repositoryId/issues/milestones': {
-      id: '/_workspace/repositories/$ownerId/$repositoryId/issues/milestones'
-      path: '/milestones'
-      fullPath: '/repositories/$ownerId/$repositoryId/issues/milestones'
-      preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRouteImport
-      parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute
-    }
     '/_workspace/repositories/$ownerId/$repositoryId/wiki/': {
       id: '/_workspace/repositories/$ownerId/$repositoryId/wiki/'
       path: '/wiki'
@@ -1150,6 +1281,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/repositories/$ownerId/$repositoryId/wiki/$slug'
       preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdWikiSlugRouteImport
       parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute
+    }
+    '/_workspace/repositories/$ownerId/$repositoryId/actions/runs/$runId': {
+      id: '/_workspace/repositories/$ownerId/$repositoryId/actions/runs/$runId'
+      path: '/runs/$runId'
+      fullPath: '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
+      preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteImport
+      parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute
     }
   }
 }
@@ -1201,8 +1339,6 @@ const WorkspaceProjectsOwnerIdProjectNumberRouteRouteWithChildren =
 
 interface WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteChildren {
   WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRoute
-  WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRoute
-  WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRoute
   WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIndexRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
 }
 
@@ -1210,10 +1346,6 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteChildren: Workspac
   {
     WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRoute:
       WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRoute,
-    WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRoute:
-      WorkspaceRepositoriesOwnerIdRepositoryIdIssuesLabelsRoute,
-    WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRoute:
-      WorkspaceRepositoriesOwnerIdRepositoryIdIssuesMilestonesRoute,
     WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIndexRoute:
       WorkspaceRepositoriesOwnerIdRepositoryIdIssuesIndexRoute,
   }
@@ -1223,11 +1355,32 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren =
     WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteChildren,
   )
 
+interface WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteChildren {
+  WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRoute
+  WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRoute
+}
+
+const WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteChildren: WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteChildren =
+  {
+    WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRoute:
+      WorkspaceRepositoriesOwnerIdRepositoryIdActionsIndexRoute,
+    WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRoute:
+      WorkspaceRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRoute,
+  }
+
+const WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren =
+  WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute._addFileChildren(
+    WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteChildren,
+  )
+
 interface WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteChildren {
   WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren
-  WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute
+  WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren
   WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute
+  WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute
+  WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute
   WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRoute
+  WorkspaceRepositoriesOwnerIdRepositoryIdPulseRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdPulseRoute
   WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRoute
   WorkspaceRepositoriesOwnerIdRepositoryIdIndexRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIndexRoute
   WorkspaceRepositoriesOwnerIdRepositoryIdContractsContractIdRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdContractsContractIdRoute
@@ -1245,11 +1398,17 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteChildren: WorkspaceRepos
     WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute:
       WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren,
     WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute:
-      WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute,
+      WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren,
     WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute:
       WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute,
+    WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute:
+      WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute,
+    WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute:
+      WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute,
     WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRoute:
       WorkspaceRepositoriesOwnerIdRepositoryIdProjectsRoute,
+    WorkspaceRepositoriesOwnerIdRepositoryIdPulseRoute:
+      WorkspaceRepositoriesOwnerIdRepositoryIdPulseRoute,
     WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRoute:
       WorkspaceRepositoriesOwnerIdRepositoryIdSettingsRoute,
     WorkspaceRepositoriesOwnerIdRepositoryIdIndexRoute:
@@ -1283,6 +1442,7 @@ interface WorkspaceRouteChildren {
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
   WorkspaceProjectsOwnerIdProjectNumberRouteRoute: typeof WorkspaceProjectsOwnerIdProjectNumberRouteRouteWithChildren
   WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteWithChildren
+  WorkspaceProjectsOwnerIdIndexRoute: typeof WorkspaceProjectsOwnerIdIndexRoute
 }
 
 const WorkspaceRouteChildren: WorkspaceRouteChildren = {
@@ -1293,6 +1453,7 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
     WorkspaceProjectsOwnerIdProjectNumberRouteRouteWithChildren,
   WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute:
     WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteWithChildren,
+  WorkspaceProjectsOwnerIdIndexRoute: WorkspaceProjectsOwnerIdIndexRoute,
 }
 
 const WorkspaceRouteWithChildren = WorkspaceRoute._addFileChildren(
@@ -1309,12 +1470,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAccountReadAccountRoute: ApiAccountReadAccountRoute,
   ApiIamChangeOwnerEligibilityRoute: ApiIamChangeOwnerEligibilityRoute,
   ApiIamChangeTeamMembershipRoute: ApiIamChangeTeamMembershipRoute,
+  ApiInternalRetryRepositoryEventsRoute: ApiInternalRetryRepositoryEventsRoute,
   ApiLineWebhookRoute: ApiLineWebhookRoute,
   ApiProjectCreateProjectRoute: ApiProjectCreateProjectRoute,
   ApiProjectListMyProjectsRoute: ApiProjectListMyProjectsRoute,
   ApiProjectManageRoute: ApiProjectManageRoute,
   ApiProjectManageIssueItemsRoute: ApiProjectManageIssueItemsRoute,
   ApiProjectReadPublicContainerRoute: ApiProjectReadPublicContainerRoute,
+  ApiRepositoryActionRunsRoute: ApiRepositoryActionRunsRoute,
+  ApiRepositoryDocumentFileRoute: ApiRepositoryDocumentFileRoute,
   ApiRepositoryListIssuesRoute: ApiRepositoryListIssuesRoute,
   ApiRepositoryManageRoute: ApiRepositoryManageRoute,
   ApiRepositoryManageAccessRoute: ApiRepositoryManageAccessRoute,

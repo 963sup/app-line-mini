@@ -17,7 +17,7 @@ async function readDirectory(subject: string, workspace: string | undefined, sig
   if (response.status === 401) return { state: 'login' } as const
   if (response.status === 403 && workspace && workspace !== subject)
     return { state: 'revoked' } as const
-  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  if (!response.ok) throw response
   const { accounts, teams }: { accounts: AccountDirectoryEntry[]; teams: TeamSummary[] } =
     await response.json()
   const personal = accounts.find((account) => account.kind === 'User' && account.id === subject)

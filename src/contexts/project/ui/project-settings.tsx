@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { run as setVisibility } from '../adapters/in/set-visibility.functions'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -6,6 +7,41 @@ import { Input } from '../../../shadcn/components/ui/input'
 import type { Project } from '../domain/project'
 import { submitProjectChange } from '../adapters/in/manage-project.functions'
 import { projectKeys } from './query-keys'
+
+import { useRepositoryList } from '../../repository/ui'
+import { run as changeRepositoryLink } from '../adapters/in/manage-repository-links.functions'
+
+function LinkedRepositories({ project, subject, ownerId }: {
+  project: Project; subject: string; ownerId: string
+}) {
+  const directory = useRepositoryList(subject, ownerId)
+  const client = useQueryClient()
+  const change = useMutation({
+    mutationFn: async (command: { action: 'link' | 'unlink'; repositoryId: string }) => {
+      const result = await changeRepositoryLink({ data: { ...command, projectId: project.id, subject } })
+      if (result.status !== 'ok') throw result
+    },
+    onSuccess: () => client.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) }),
+  })
+  return <section aria-label="連結的儲存庫" className="grid gap-2">
+    <h3>連結的儲存庫</h3>
+    {directory.isError ? <p role="alert">{failureText(directory.error)}</p>
+      : !directory.data ? <p role="status">載入儲存庫…</p>
+      : !directory.data.repositories.length ? <p>此擁有者尚無儲存庫。</p>
+      : <ul>{directory.data.repositories.map(repo => {
+        const linked = project.repositories.some(link => link.id === repo.id)
+        return <li key={repo.id} className="flex items-center justify-between gap-2">
+          {repo.name}
+          <Button type="button" disabled={change.isPending || repo.archived || project.lifecycle?.closed}
+            aria-label={(linked ? '解除連結 ' : '連結 ') + repo.name}
+            onClick={() => change.mutate({ repositoryId: repo.id, action: linked ? 'unlink' : 'link' })}>
+            {linked ? '解除連結' : '連結'}
+          </Button>
+        </li>
+      })}</ul>}
+    {change.isError && <p role="alert">{failureText(change.error)}</p>}
+  </section>
+}
 
 export function ProjectSettings({
   project,
@@ -32,7 +68,7 @@ export function ProjectSettings({
           version: visibility?.version ?? 0,
         },
       })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSettled: () => client.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) }),
   })
@@ -51,7 +87,7 @@ export function ProjectSettings({
           ...(ownerId === subject ? {} : { organizationId: ownerId }),
         },
       })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: async (_, command) => {
       if (command.action === 'delete') onDeleted()
@@ -61,10 +97,11 @@ export function ProjectSettings({
   return (
     <section className="grid max-w-lg gap-4">
       <h2>專案設定</h2>
+      <LinkedRepositories project={project} subject={subject} ownerId={ownerId} />
       <Button type="button" disabled={publish.isPending} onClick={() => publish.mutate()}>
         {visibility?.visible ? '設為私人 Project' : '公開 Project 摘要'}
       </Button>
-      {publish.isError && <p role="alert">{publish.error.message}</p>}
+      {publish.isError && <p role="alert">{failureText(publish.error)}</p>}
       <form
         className="grid gap-2"
         onSubmit={(event) => {
@@ -115,7 +152,7 @@ export function ProjectSettings({
           刪除專案
         </Button>
       )}
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>
   )
 }

@@ -13,7 +13,7 @@ export function projectListOptions(subject: string, ownerId: string) {
           ? { expectedSubject: subject }
           : { organizationId: ownerId, expectedSubject: subject }
       const result = await readProjects({ data, signal })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       if (!('projects' in result)) throw new Error('Missing projects in list-my-projects response')
       return {
         projects: result.projects,
@@ -29,7 +29,7 @@ export async function changeProjectItem(
     | { action: 'remove'; projectId: string; itemId: string },
 ) {
   const result = await submitProjectItem({ data: command })
-  if (result.status !== 'ok') throw new Error(result.status)
+  if (result.status !== 'ok') throw result
 }
 
 export async function createProject(

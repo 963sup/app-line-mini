@@ -10,7 +10,7 @@
 | Layout、Sidebar、Workspace、Team | 同一工作區外框提供帳戶切換、全域與工具導覽。切換工作區或團隊時，URL 反映選取；撤權後清除失效選取。Enterprise 工作區隱藏 Repository 與 Project 建立入口。 | [父路由組裝](../../src/routes/_workspace/-workspace-shell.tsx) · [桌面與手機](../../tests/browser/team-switcher.spec.ts) |
 | 首頁、儀表板、Explore、Notifications、Profile | 個人檔案、搜尋結果及通知來源可直接定位。從組織團隊開啟個人專案與設定後重載，再前往 Profile 或工具，工作區及 Team 均保留。 | [跨 Owner 與來源定位](../../tests/browser/workspace-navigation.spec.ts) · [Profile](../../tests/browser/profile.spec.ts) |
 | Repository、Project、設定與次級資源 | 路徑識別來源 Owner，頁面以該來源權限組裝子路由。側欄依工作區列資源。設定成功後重新讀取來源，刪除成功後返回原工作區。 | [Repository 導覽契約](repository-navigation.md) · [Project 詳情、視圖與設定](../../tests/browser/projects.spec.ts) |
-| Tools 與外部整合 | 工具首頁定位至定位頁。模板可開啟 LINE Rich Menu 編輯器。裝置權限、輸入與供應商回應由各工具處理。 | [定位](../../tests/browser/geolocation.spec.ts) · [工具互動](../../tests/browser/external-tools.spec.ts) · [編輯器](../../tests/browser/rich-menu.spec.ts) |
+| Tools 與外部整合 | 工具首頁定位至定位頁。個人模板儲存有序的 Issue 標題，可從合約項依序建立並連結工作。裝置權限、輸入與供應商回應由各工具處理。 | [定位](../../tests/browser/geolocation.spec.ts) · [工具互動](../../tests/browser/external-tools.spec.ts) · [編輯器](../../tests/browser/rich-menu.spec.ts) |
 | 新增頁面與功能契約 | 工作區頁繼承無路徑父 Layout；獨立入口依契約登記。生成前核對公開 URL，同一路徑更換參數名稱或移入無路徑 Layout 時仍能查出衝突。 | [生成與同步](../../tests/generators/decision.test.ts) · [依賴方向](../../tests/integration/ui-boundaries.test.ts) |
 
 ## 身分、授權與容器
@@ -48,7 +48,7 @@
 | Explore | 個人或組織的 Repository 與 Project，從搜尋表單跨 Owner 或限工作區搜尋；重載及重新撤權查詢。 | 本機已驗證。[容器搜尋](../features/explore.search-resources.md)。主題、選集與排名另案。 |
 | Star | 有來源讀權者可加星、在 Profile → Stars 定位並取消；重送及撤權後重讀。 | 本機已驗證。[星標契約](../features/repository.set-star.md) |
 | Notification、Watch、Subscription | 接收者以事件、原因與資源定位通知。個人的關注／訂閱可各自解除。撤權後開啟舊通知不能讀到內容。 | 部分打通。[Issue Assignment 事件與收件匣](../features/notification.read-inbox.md)、[個人狀態](../features/notification.set-notice-state.md)已接通；Repository Watch 與資源 Subscription 尚待實作。 |
-| Actions、Insights／Pulse | Repository 的 Actions 入口受來源保護。Insights 投影應從已授權資料推導。 | 預留入口部分打通。工作流程執行、自動化、圖表及統計屬進階範圍。 |
+| Actions、Insights／Pulse | Repository 的 Actions 入口受來源保護。Insights 投影應從已授權資料推導。 | Issue 關閉後分別記錄 Run 與判定成就，依來源權限讀取 Run。Pulse 可查詢 7 或 30 天的 Issue 關閉活動。自訂 Workflow 屬進階範圍。 |
 
 ## Integration 與交付
 

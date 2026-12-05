@@ -23,15 +23,16 @@ export async function writeRepository(ownerId: string, subject: string, operatio
       creating ? { ownerId, name: operation.name } : { organizationId, ...operation },
     ),
   })
-  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  if (!response.ok) throw response
 }
 
 export function repositoryListOptions(subject: string, ownerId: string) {
   return queryOptions({
     queryKey: repositoryKeys.list(subject, ownerId),
-    queryFn: async ({ signal }): Promise<{ repositories: RepositoryDirectoryEntry[]; canCreate: boolean } | null> => {
+    queryFn: async ({ signal }): Promise<{ repositories: RepositoryDirectoryEntry[]; canCreate: boolean }> => {
       const result = await readRepositoryList({ data: { subject, ownerId }, signal })
-      return result.status === 'ok' ? result : null
+      if (result.status !== 'ok') throw result
+      return result
     },
   })
 }

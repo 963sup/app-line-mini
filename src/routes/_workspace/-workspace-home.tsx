@@ -1,5 +1,6 @@
 import { getRouteApi, Link } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
+import { SignOutButton } from '../../contexts/iam/ui'
 import { NotificationInbox } from '../../contexts/notification/ui'
 import { ResourceSearch } from '../../contexts/explore/ui'
 import { ProfileStars, ProfileRepositories } from '../../contexts/repository/ui'
@@ -50,7 +51,7 @@ function Home({ account, refreshSession, selected }: NonNullable<ReturnType<type
             }}
           />
           <div className="grid content-start gap-3">
-            <nav aria-label="個人資源" className="flex gap-4">
+            <nav aria-label="個人資源" className="flex flex-wrap gap-4">
               <Link to="/" search={{ view: 'profile', profile: account.id }}>
                 我的公開個人檔案
               </Link>
@@ -60,8 +61,16 @@ function Home({ account, refreshSession, selected }: NonNullable<ReturnType<type
               <Link to="/" search={{ view: 'profile', tab: 'stars' }}>
                 Stars
               </Link>
+              <Link to="/" search={{ workspace, team, view: 'profile', tab: 'settings' }}>
+                Settings
+              </Link>
             </nav>
-            {tab === 'stars' ? (
+            {tab === 'settings' ? (
+              <section aria-label="個人設定" className="min-w-0 rounded-lg border p-3">
+                <h2 className="font-semibold">帳戶設定</h2>
+                <SignOutButton />
+              </section>
+            ) : tab === 'stars' ? (
               <ProfileStars
                 subject={account.id}
                 renderLink={(repo) => (
@@ -121,7 +130,11 @@ function Home({ account, refreshSession, selected }: NonNullable<ReturnType<type
             })
           }
           renderHit={(hit) =>
-            hit.kind === 'repository' ? (
+            hit.kind === 'account' ? (
+                <Link to="/" search={{ workspace, team, view: 'profile', profile: hit.id }}>
+                  {hit.title}
+                </Link>
+              ) : hit.kind === 'repository' ? (
               <Link
                 to="/repositories/$ownerId/$repositoryId"
                 params={{ ownerId: hit.ownerId, repositoryId: hit.id }}

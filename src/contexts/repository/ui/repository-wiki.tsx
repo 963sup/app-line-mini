@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useMutation, useQuery, useQueryClient, queryOptions } from '@tanstack/react-query'
 import type { ReactNode, FormEvent } from 'react'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -16,7 +17,7 @@ function wikiOptions(scope: Scope, slug?: string, version?: number) {
     queryFn: async ({ signal }) => {
       const result = await readWiki({ data: { ...scope, slug, version }, signal })
       if (result.status === 'not-found') return null
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result
     },
   })
@@ -39,7 +40,7 @@ export function RepositoryWiki({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   if (!query.data) return <p role="status">找不到可讀的 Wiki 頁面或版本。</p>
@@ -98,7 +99,7 @@ function WikiForm({
   const mutation = useMutation({
     mutationFn: async (edit: WikiEdit) => {
       const result = await reviseWiki({ data: { ...scope, ...edit } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: wikiKey(scope) }),
   })
@@ -140,7 +141,7 @@ function WikiForm({
       <Button type="submit" disabled={mutation.isPending}>
         {current ? '儲存 Wiki 修訂' : '建立 Wiki 頁面'}
       </Button>
-      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>
   )
 }
@@ -160,7 +161,7 @@ function RenameWiki({
       const result = await renameWiki({
         data: { ...scope, slug, newSlug, expectedPathVersion: pathVersion },
       })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: wikiKey(scope) }),
   })
@@ -179,7 +180,7 @@ function RenameWiki({
       <Button type="submit" disabled={mutation.isPending}>
         變更 Wiki 路徑
       </Button>
-      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>
   )
 }

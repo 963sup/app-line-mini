@@ -38,6 +38,12 @@ export function firestoreContracts(db: Firestore) {
             repository && ((await transaction.get(ref)).data() as Revision | undefined)
           return work({
             id,
+            async current(contractId) {
+              if (!repository || repository.archived) return
+              const contract = (await transaction.get(contracts.doc(contractId))).data() as Contract | undefined
+              if (contract?.repositoryId !== scope.repositoryId) return
+              return (await transaction.get(versions.doc(contract.revisionId))).data() as Revision | undefined
+            },
             async prior() {
               return (
                 recorded && {

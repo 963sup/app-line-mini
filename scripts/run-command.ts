@@ -6,7 +6,10 @@ export function run(command: string, args: string[], options: SpawnOptions = {})
     child.once('error', reject)
     child.once('close', (code, signal) => {
       if (code === 0) resolve()
-      else reject(new Error(`${command} ${args.slice(0, 2).join(' ')}：${signal ?? code}`))
+      else {
+        console.error(command, ...args.slice(0, 2), signal ?? code)
+        reject(signal ?? code)
+      }
     })
   })
 }

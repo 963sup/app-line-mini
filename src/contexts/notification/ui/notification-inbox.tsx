@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import type { ReactNode } from 'react'
 import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -10,7 +11,7 @@ const inboxOptions = (subject: string) =>
     queryKey: ['notification.inbox', subject],
     queryFn: async ({ signal }) => {
       const result = await readInbox({ data: { subject }, signal })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result.notices
     },
   })
@@ -27,7 +28,7 @@ export function NotificationInbox({
   const update = useMutation({
     mutationFn: async (intent: NoticeState) => {
       const result = await changeState({ data: { ...intent, subject } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSettled: () => client.invalidateQueries({ queryKey: options.queryKey }),
   })
@@ -35,7 +36,7 @@ export function NotificationInbox({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   return (
@@ -72,7 +73,7 @@ export function NotificationInbox({
       ) : (
         <p>目前沒有可顯示的通知。</p>
       )}
-      {update.isError && <p role="alert">{update.error.message}</p>}
+      {update.isError && <p role="alert">{failureText(update.error)}</p>}
     </section>
   )
 }

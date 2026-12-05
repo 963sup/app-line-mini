@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -12,7 +13,7 @@ function searchOptions(subject: string, term: string, ownerId?: string) {
     enabled: !!term,
     queryFn: async ({ signal }) => {
       const result = await run({ data: { subject, term, ...(ownerId ? { ownerId } : {}) }, signal })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result.hits
     },
   })
@@ -47,7 +48,7 @@ export function ResourceSearch({
         }}
       >
         <label>
-          儲存庫或專案名稱
+          帳戶、儲存庫或專案名稱
           <Input name="term" type="search" maxLength={128} defaultValue={term} />
         </label>
         <label>
@@ -61,14 +62,14 @@ export function ResourceSearch({
           <p role="status">搜尋中…</p>
         ) : query.isError ? (
           <p role="alert">
-            {query.error.message}
+            {failureText(query.error)}
             <Button onClick={() => void query.refetch()}>重試</Button>
           </p>
         ) : query.data?.length ? (
           <ul>
             {query.data.map((hit) => (
               <li key={hit.kind + hit.id}>
-                {hit.kind === 'project' ? 'Project' : 'Repository'} · {renderHit(hit)}
+                {{ account: 'Account', project: 'Project', repository: 'Repository' }[hit.kind]} · {renderHit(hit)}
               </li>
             ))}
           </ul>

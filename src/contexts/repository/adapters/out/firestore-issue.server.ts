@@ -1,6 +1,7 @@
+import type { RepositoryEventBus } from '../../application/ports/out/repository-event-bus.ts'
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import type { Issue, IssueChange } from '../../contracts/index.ts'
+import type { Issue, IssueChange, IssueClosed } from '../../contracts/index.ts'
 import type { Port } from '../../application/ports/out/manage-issue.ts'
 import { firestoreRepositories } from './firestore-repository.server.ts'
 
@@ -52,14 +53,21 @@ export function firestoreIssues(db: Firestore) {
     return { id, ...issue }
   }
 
-  function change(scope: Scope, id: string, version: number, command: IssueChange) {
-    return db.runTransaction(async (transaction) => {
+  async function change(
+    bus: RepositoryEventBus<Transaction>,
+    scope: Scope,
+    id: string,
+    version: number,
+    command: IssueChange,
+  ) {
+    const committed = await db.runTransaction(async (transaction) => {
       const repository = await readableScope(transaction, scope)
       if (!repository || repository.archived) return undefined
       const reference = issues.doc(id)
       const current = (await transaction.get(reference)).data() as IssueDocument | undefined
       if (current?.repositoryId !== scope.id || current.version !== version) return undefined
       const next: IssueDocument = { ...current, version: version + 1 }
+      let closed: IssueClosed | undefined
       if (command.action === 'assign') {
         const recipient = command.assigneeId
         if (recipient !== null) {
@@ -79,25 +87,40 @@ export function firestoreIssues(db: Firestore) {
         next.assigneeId = recipient
       } else if (command.action === 'close') {
         if (current.closeReason !== null) return undefined
+        const event: IssueClosed = {
+          type: 'issue.closed',
+          id: key(id, String(next.version)),
+          repositoryId: scope.id,
+          issueId: id,
+          number: current.number,
+          version: next.version,
+          actorId: scope.subject,
+          occurredAt: Date.now(),
+          reason: command.reason,
+        }
+        bus.publish(transaction, event)
+        closed = event
         next.closeReason = command.reason
       } else {
         if (current.closeReason === null) return undefined
         next.closeReason = null
       }
       transaction.set(reference, next)
-      return { id, ...next }
+      return { issue: { id, ...next }, closed }
     })
+    if (committed?.closed) await bus.dispatch(committed.closed)
+    return committed?.issue
   }
 
   return {
     create,
-    commands(scope: Scope): Port {
+    commands(scope: Scope, bus: RepositoryEventBus<Transaction>): Port {
       return {
         create: (requestId, title) =>
           db.runTransaction((transaction) =>
             create(transaction, scope, key(scope.id, scope.subject, requestId), title),
           ),
-        change: (id, version, command) => change(scope, id, version, command),
+        change: (id, version, command) => change(bus, scope, id, version, command),
       }
     },
     list(scope: Scope) {

@@ -15,12 +15,17 @@ test('搜尋依來源權限與名稱範圍讀取。撤權後不揭露標題、�
     db.doc('projects/p').set({ ownerId: 'organization:o', number: 1, title: 'search plan' }),
     db.doc('projects/secret').set({ ownerId: 'other', number: 1, title: 'search plan' }),
   ])
-  const { repositories, projects } = firestoreSearch(db)
+  const { repositories, projects, accounts } = firestoreSearch(db)
   const lookup = async (term: string, ownerId?: string) =>
-    (await execute({ term, subject: 'member', ownerId }, repositories, projects)).hits
+    (await execute({ term, subject: 'member', ownerId }, repositories, projects, accounts)).hits
       .map((h) => h.id)
       .sort()
   assert.deepEqual(await lookup('SEARCH'), ['own', 'p', 'r'])
+  await db.doc('users/peer').set({ displayName: '林 Alice' })
+  assert.deepEqual(await lookup('aLic'), [])
+  await db.doc('users/member').set({ displayName: '自己' })
+  assert.deepEqual(await lookup('aLic'), ['peer'])
+  assert.deepEqual(await lookup('aLic', 'organization:o'), [])
   assert.deepEqual(await lookup('%'), ['r'])
   assert.deepEqual(await lookup('SEARCH', 'other'), [])
   assert.deepEqual(await lookup('SEARCH', 'organization:o'), ['p', 'r'])

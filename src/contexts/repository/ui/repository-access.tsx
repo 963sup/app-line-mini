@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useState } from 'react'
 import { repositoryKeys } from './query-keys'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -18,7 +19,7 @@ async function post(organizationId: string, body: object) {
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ organizationId, ...body }),
   })
-  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  if (!response.ok) throw response
   return response.json()
 }
 
@@ -65,7 +66,7 @@ export function RepositoryAccessSettings({
       {open && settings.isPending && <p role="status">載入存取設定…</p>}
       {open && settings.isError && (
         <p role="alert">
-          {String(settings.error)}{' '}
+          {failureText(settings.error)}{' '}
           <button type="button" onClick={() => void settings.refetch()}>
             重試
           </button>
@@ -148,7 +149,7 @@ export function RepositoryAccessSettings({
               </button>
             </form>
           )}
-          {change.isError && <p role="alert">{change.error.message}</p>}
+          {change.isError && <p role="alert">{failureText(change.error)}</p>}
         </>
       )}
     </section>

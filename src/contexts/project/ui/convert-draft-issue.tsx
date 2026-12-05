@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
 import { Input } from '../../../shadcn/components/ui/input'
@@ -24,7 +25,7 @@ export function ConvertDraftIssue({
       const result = await run({
         data: { subject, projectId, itemId, repositoryId: decodeURIComponent(parts[3]) },
       })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) }),
   })
@@ -43,7 +44,7 @@ export function ConvertDraftIssue({
       <Button type="submit" disabled={mutation.isPending}>
         轉為 Issue
       </Button>
-      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>
   )
 }

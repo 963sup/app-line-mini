@@ -1,3 +1,4 @@
+import { repositoryEventBus } from '../../../../composition/repository-event-bus.server.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firestoreTest } from '../../../../../tests/support/firestore.ts'
@@ -14,7 +15,7 @@ test('來源指派原子保存事件、收件者狀態獨立，撤權後停止�
     db.doc('repositories/r').set({ ownerId: 'organization:a', name: 'r', nameKey: 'r', archived: false }),
     db.doc('issues/i').set({ repositoryId: 'r', number: 1, version: 1, title: 'source', assigneeId: null, closeReason: null }),
   ])
-  const issues = firestoreIssues(db).commands({ id: 'r', ownerId: 'organization:a', ownerVersion: 1, subject: 'u' })
+  const issues = firestoreIssues(db).commands({ id: 'r', ownerId: 'organization:a', ownerVersion: 1, subject: 'u' }, repositoryEventBus(db))
   const read = firestoreInbox(db, 'm').read
   assert.deepEqual(await read(), [])
   assert.ok(await issues.change('i', 1, { action: 'assign', assigneeId: 'm' }))

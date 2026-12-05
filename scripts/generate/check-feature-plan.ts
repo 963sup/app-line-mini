@@ -80,7 +80,7 @@ export function checkFeaturePlan(
       )
       if (!expected.length) continue
       const { module: metadata, errors } = parseSync(target, readFileSync(target, 'utf8'))
-      assert.equal(errors.length, 0, '無法解析共用模組 ' + target)
+      if (errors.length) throw errors
       const exported = new Set(
         metadata.staticExports.flatMap((entry) =>
           entry.entries.flatMap((exported) => exported.exportName?.name ?? []),

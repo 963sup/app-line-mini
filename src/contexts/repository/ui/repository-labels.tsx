@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import type { LabelTarget } from '../domain/label'
 import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -15,7 +16,7 @@ function labelOptions(scope: Scope, target?: LabelTarget) {
     queryKey: [...labelsKey(scope), target ?? null],
     queryFn: async ({ signal }) => {
       const result = await read({ data: { ...scope, target }, signal })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result.labels
     },
   })
@@ -37,7 +38,7 @@ export function RepositoryLabels({
   const save = useMutation({
     mutationFn: async (command: LabelWrite) => {
       const result = await write({ data: { ...scope, ...command } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: async () => {
       setEditing(null)
@@ -50,7 +51,7 @@ export function RepositoryLabels({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   const visible = target && !canWrite ? query.data.filter((l) => l.assigned) : query.data
@@ -122,7 +123,7 @@ export function RepositoryLabels({
           </li>
         ))}
       </ul>
-      {save.isError && <p role="alert">{save.error.message}</p>}
+      {save.isError && <p role="alert">{failureText(save.error)}</p>}
     </section>
   )
 }

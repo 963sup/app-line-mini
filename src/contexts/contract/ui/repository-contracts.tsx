@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -16,7 +17,7 @@ const fields = [
   ['partyB', '當事人二'],
   ['terms', '生效條款'],
 ] as const
-const itemFields = [
+export const itemFields = [
   ['name', '履約標的'],
   ['quantity', '數量'],
   ['unit', '單位'],
@@ -52,7 +53,7 @@ export function RepositoryContracts({
     queryFn: async ({ signal }) => {
       const result = await read({ data: { ...scope, contractId }, signal })
       if (result.status === 'not-found') return null
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result
     },
   })
@@ -71,10 +72,7 @@ export function RepositoryContracts({
           requestId: intent.current.id,
         },
       })
-      if (result.status === 'invalid-evidence')
-        throw new Error('請選擇同一 Repository 的有效證據版本。')
-      if (result.status === 'invalid') throw new Error('合約資料無效，請確認兩位當事人與條款。')
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () => {
       intent.current = undefined
@@ -106,7 +104,7 @@ export function RepositoryContracts({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   if (!query.data) return <p role="status">找不到可存取的合約。</p>
@@ -152,7 +150,13 @@ export function RepositoryContracts({
               {evidencePicker}
               <Button type="submit">登錄合約</Button>
             </fieldset>
-            {submit.isError && <p role="alert">{submit.error.message}</p>}
+            {submit.isError && (
+              <p role="alert">
+                {failureText(submit.error)}
+                {failureText(submit.error) === 'invalid-evidence' && ' 請選擇同一 Repository 的有效證據版本。'}
+                {failureText(submit.error) === 'invalid' && ' 請確認兩位當事人與條款。'}
+              </p>
+            )}
           </form>
         )}
         {query.data.contracts.length ? (

@@ -20,25 +20,32 @@ test('Document 依請求重送、版本衝突及 Repository 封存保護不可�
     action: 'create',
     requestId: 'create',
     title: ' Evidence ',
-    content: 'First',
+    file: { path: 'First', name: 'First', size: 5, sha256: 'First' },
   } as const
   assert.deepEqual(await execute(create, false, write), { status: 'forbidden' })
   const first = await execute(create, true, write)
   assert.equal(first.status, 'ok')
   assert.deepEqual(await execute(create, true, write), first)
-  assert.deepEqual(await execute({ ...create, content: 'different' }, true, write), {
-    status: 'conflict',
-  })
+  assert.deepEqual(
+    await execute(
+      { ...create, file: { path: 'different', name: 'different', size: 5, sha256: 'different' } },
+      true,
+      write,
+    ),
+    {
+      status: 'conflict',
+    },
+  )
   const append = {
     action: 'revise',
     documentId: first.documentId,
     expectedVersion: 1,
     requestId: 'append',
-    content: 'Second',
+    file: { path: 'Second', name: 'Second', size: 5, sha256: 'Second' },
   } as const
   const commands = [append, { ...append, requestId: 'racing' }]
-  const results = await Promise.all(commands.map(command => execute(command, true, write)))
-  const winner = results.findIndex(result => result.status === 'ok')
+  const results = await Promise.all(commands.map((command) => execute(command, true, write)))
+  const winner = results.findIndex((result) => result.status === 'ok')
   const second = results[winner]
   assert.equal(second?.status, 'ok')
   assert.deepEqual(results[1 - winner], { status: 'conflict' })
@@ -50,7 +57,7 @@ test('Document 依請求重送、版本衝突及 Repository 封存保護不可�
   )
   const history = await firestoreDocuments(db).reader('repo', 'owner').history(first.documentId)
   assert.deepEqual(
-    history.map(({ id, title, content }) => [id, title, content]),
+    history.map(({ id, title, file }) => [id, title, file?.name]),
     [
       [second.revisionId, 'Evidence', 'Second'],
       [first.revisionId, 'Evidence', 'First'],

@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useRepositoryList } from './repository-directory'
 import type { ReactNode } from 'react'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -14,7 +15,7 @@ export function ProfileRepositories({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   const entries = query.data?.repositories

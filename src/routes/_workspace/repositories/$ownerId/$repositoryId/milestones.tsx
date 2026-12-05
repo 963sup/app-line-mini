@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { RepositoryMilestones } from '../../../../../../contexts/repository/ui'
-import { useRepositoryPage } from '../-repository-context'
-export const Route = createFileRoute('/_workspace/repositories/$ownerId/$repositoryId/issues/milestones')({
+import { RepositoryMilestones } from '../../../../../contexts/repository/ui'
+import { useRepositoryPage } from './-repository-context'
+export const Route = createFileRoute('/_workspace/repositories/$ownerId/$repositoryId/milestones')({
   component: Page,
 })
 function Page() {

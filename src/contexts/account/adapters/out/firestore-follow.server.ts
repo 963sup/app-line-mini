@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Firestore } from 'firebase-admin/firestore'
+import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import type { ProfileRead } from '../../application/ports/out/read-public-profile.ts'
 import type { SetFollow } from '../../application/ports/out/set-follow.ts'
 
@@ -26,6 +26,27 @@ export function setFirestoreFollow(db: Firestore, subject: string): SetFollow {
       return true
     })
   }
+}
+
+export async function searchPublicProfiles(db: Firestore, subject: string, term: string) {
+  const users = db.collection('users')
+  if (!validUid(subject) || !(await users.doc(subject).get()).exists) return []
+  const needle = term.trim().toLowerCase()
+  const hits: { id: string; displayName: string }[] = []
+  if (!needle) return hits
+  const profiles = users.orderBy('displayName').select('displayName').limit(100)
+  let cursor: QueryDocumentSnapshot | undefined
+  do {
+    const page = await (cursor ? profiles.startAfter(cursor) : profiles).get()
+    for (const profile of page.docs) {
+      const displayName = profile.get('displayName')
+      if (typeof displayName === 'string' && displayName.toLowerCase().includes(needle))
+        hits.push({ id: profile.id, displayName })
+      if (hits.length === 50) return hits
+    }
+    cursor = page.size === 100 ? page.docs.at(-1) : undefined
+  } while (cursor)
+  return hits
 }
 
 export function readFirestoreProfile(db: Firestore, subject: string): ProfileRead {

@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../../shadcn/components/ui/button'
 import {
@@ -43,7 +44,7 @@ export function MiniAppAccess({
         if (request === generation)
           setSession({
             state: 'error',
-            message: String(error),
+            message: failureText(error),
           })
       }
     }
@@ -74,7 +75,7 @@ export function MiniAppAccess({
       .catch((error: unknown) => {
         if (mounted) {
           ++generation
-          setSession({ state: 'error', message: String(error) })
+          setSession({ state: 'error', message: failureText(error) })
         }
       })
     window.addEventListener('focus', refresh)
@@ -99,7 +100,7 @@ export function MiniAppAccess({
                 setSession({
                   ...session,
                   message:
-                    String(error),
+                    failureText(error),
                 })
               })
               return

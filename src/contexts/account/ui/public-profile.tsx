@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import type { ReactNode } from 'react'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -12,7 +13,7 @@ function profileOptions(subject: string, profileId: string, tab?: FollowList) {
     queryFn: async ({ signal }) => {
       const result = await readProfile({ data: { subject, profileId, tab }, signal })
       if (result.status === 'not-found') return null
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result
     },
   })
@@ -35,7 +36,7 @@ export function PublicProfile({
   const change = useMutation({
     mutationFn: async (following: boolean) => {
       const result = await setFollow({ data: { subject, profileId, following } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: publicProfileKey(subject) }),
   })
@@ -43,7 +44,7 @@ export function PublicProfile({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   if (!query.data) return <p>找不到使用者。</p>
@@ -70,7 +71,7 @@ export function PublicProfile({
         ) : (
           <p>{tab === 'following' ? '尚未追蹤其他人。' : '目前沒有追蹤者。'}</p>
         ))}
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>
   )
 }

@@ -1,4 +1,3 @@
-import { HTTPFetchError } from '@line/bot-sdk'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { NotificationSession, serviceMessages } from './service-message.server.ts'
 
@@ -56,7 +55,7 @@ export function managedNotifications(api: ReturnType<typeof serviceMessages>, se
       const info = await fetch(baseURL + '/oauth2/v2.1/userinfo', {
         headers: { Authorization: 'Bearer ' + liffAccessToken }, redirect: 'error', signal: AbortSignal.timeout(5000),
       })
-      if (!info.ok) throw new Error(`LINE userinfo HTTP ${info.status}`)
+      if (!info.ok) throw info.status
       if ((await info.json())?.sub !== subject) throw new Error('服務通知憑證與操作者不符')
       const session = await api.issueNotificationToken(liffAccessToken)
       await sessions.save(subject, session, Date.now())
@@ -71,7 +70,7 @@ export function managedNotifications(api: ReturnType<typeof serviceMessages>, se
         await sessions.finish(sessionId, result, Date.now())
         return receipt(result)
       } catch (error) {
-        await sessions.failed(sessionId, error instanceof HTTPFetchError && [400, 401, 403, 429].includes(error.status))
+        await sessions.failed(sessionId, typeof error === 'number' && [400, 401, 403, 429].includes(error))
         throw error
       }
     },

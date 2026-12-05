@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -5,6 +6,8 @@ import { Input } from '../../../shadcn/components/ui/input'
 import { run } from '../adapters/in/manage-issue-traces.functions'
 import type { ReadContracts } from '../application/ports/out/read-contracts'
 import { contractKeys } from './query-keys'
+
+import { IssueTemplatePicker, writeIssue } from '../../repository/ui'
 
 export function ContractItemTraces({
   subject,
@@ -23,12 +26,13 @@ export function ContractItemTraces({
   canEdit: boolean
   renderIssue: (number: number, title: string) => ReactNode
 }) {
+  const [showTemplates, setShowTemplates] = useState(false)
   const cache = useQueryClient()
   const [number, setNumber] = useState('')
   const change = useMutation({
     mutationFn: async (command: { action: 'link' | 'unlink'; issueNumber: string }) => {
       const result = await run({ data: { subject, repositoryId, contractId, itemId, ...command } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: async () => {
       setNumber('')
@@ -83,7 +87,24 @@ export function ContractItemTraces({
           </Button>
         </form>
       )}
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {canEdit && <Button onClick={() => setShowTemplates(value => !value)}>套用 Issue 模板</Button>}
+      {canEdit && showTemplates && <IssueTemplatePicker subject={subject} apply={async template => {
+        try {
+          for (const [index, title] of template.titles.entries()) {
+            const requestId = [contractId, itemId, template.id, index].join(':')
+            const { issue } = await writeIssue(subject, repositoryId, { action: 'create', title, requestId })
+            const result = await run({ data: { subject, repositoryId, contractId, itemId,
+              action: 'link', issueNumber: String(issue.number) } })
+            if (result.status !== 'ok') throw result
+          }
+        } finally {
+          await Promise.all([
+            cache.invalidateQueries({ queryKey: contractKeys.detail(subject, repositoryId, contractId) }),
+            cache.invalidateQueries({ queryKey: ['repository.issues', subject] }),
+          ])
+        }
+      }} />}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>
   )
 }

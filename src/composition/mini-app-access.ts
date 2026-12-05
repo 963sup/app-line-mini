@@ -35,7 +35,7 @@ export function resumeMiniAppLogin() {
 
 async function clearPlatformSession() {
   const response = await fetch('/api/firebase-session', { method: 'DELETE' })
-  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  if (!response.ok) throw response
 }
 
 export async function signOutMiniApp() {
@@ -68,7 +68,7 @@ export async function readPlatformSession() {
     await clearPlatformSession()
     return { state: 'expired' } as const
   }
-  if (!session.ok) throw new Error(`HTTP ${session.status} ${session.statusText}`.trim())
+  if (!session.ok) throw session
   return authenticated({
     id: user.uid,
     name: decodeURIComponent(session.headers.get('x-account-display-name') ?? '') || 'LINE 使用者',
@@ -92,14 +92,18 @@ async function authenticate() {
     const body = response.headers.get('content-type')?.includes('application/json')
       ? await response.json().catch(() => null)
       : null
-    const error = new Error([`HTTP ${response.status}`, response.statusText, typeof body?.error === 'string' && body.error].filter(Boolean).join(' '))
+    const message = [
+      `LINE 身分交換失敗（HTTP ${response.status}）。`,
+      response.statusText,
+      typeof body?.error === 'string' && body.error,
+    ].filter(Boolean).join(' ')
     if (response.status === 401 && !__LINE_LOCAL_MOCK__ && !__FIREBASE_LOCAL__ && !sdk.isInClient()) {
-      return { state: 'error', message: String(error), recover: async () => {
+      return { state: 'error', message, recover: async () => {
         if (sdk.isLoggedIn()) sdk.logout()
         sdk.login()
       } } as const
     }
-    throw error
+    return { state: 'error', message, recover: undefined } as const
   }
   const { customToken } = await response.json()
   if (typeof customToken !== 'string' || !customToken)

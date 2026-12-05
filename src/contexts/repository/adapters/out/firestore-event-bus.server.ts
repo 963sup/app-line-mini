@@ -1,0 +1,67 @@
+import { FieldPath, type Firestore, type Transaction } from 'firebase-admin/firestore'
+import type { IssueClosed } from '../../contracts/index.ts'
+
+export type Subscriber = {
+  name: string
+  type: IssueClosed['type']
+  handle(tx: Transaction, event: IssueClosed): unknown | Promise<unknown>
+}
+
+export function firestoreEventBus(db: Firestore, subscribers: Subscriber[]) {
+  const routes = new Map(subscribers.map((subscriber) => [subscriber.name, subscriber]))
+  if (routes.size !== subscribers.length) throw new Error('Duplicate Repository event subscriber')
+  const pending = db.collection('repositoryEventDeliveries')
+  const source = (repositoryId: string, id: string) =>
+    db.collection('repositories').doc(repositoryId).collection('events').doc(id)
+  const delivery = (id: string, name: string) => pending.doc(id + '.' + name)
+  const matching = (event: IssueClosed) => subscribers.filter((s) => s.type === event.type)
+
+  async function consume(id: string) {
+    await db.runTransaction(async (tx) => {
+      const ref = pending.doc(id)
+      const task = await tx.get(ref)
+      if (!task.exists) return
+      const subscriber = routes.get(task.get('subscriber'))
+      if (!subscriber) throw new Error('Unknown Repository event subscriber')
+      const event = (await tx.get(source(task.get('repositoryId'), task.get('eventId')))).data() as
+        IssueClosed | undefined
+      if (!event || event.type !== subscriber.type)
+        throw new Error('Missing or unexpected Repository event')
+      await subscriber.handle(tx, event)
+      tx.delete(ref)
+    })
+  }
+
+  async function attempt(ids: string[]) {
+    const results = await Promise.allSettled(ids.map(consume))
+    for (const result of results) if (result.status === 'rejected') console.error(result.reason)
+    return results.filter((result) => result.status === 'rejected').length
+  }
+
+  return {
+    publish(tx: Transaction, event: IssueClosed) {
+      tx.create(source(event.repositoryId, event.id), event)
+      for (const subscriber of matching(event)) {
+        tx.create(delivery(event.id, subscriber.name), {
+          subscriber: subscriber.name,
+          repositoryId: event.repositoryId,
+          eventId: event.id,
+        })
+      }
+    },
+    dispatch(event: IssueClosed) {
+      return attempt(matching(event).map((s) => delivery(event.id, s.name).id))
+    },
+    async retryPending() {
+      let after: string | undefined
+      let failed = 0
+      for (;;) {
+        const query = pending.orderBy(FieldPath.documentId()).limit(40)
+        const page = await (after ? query.startAfter(after) : query).get()
+        if (page.empty) return failed
+        failed += await attempt(page.docs.map((doc) => doc.id))
+        after = page.docs[page.size - 1].id
+      }
+    },
+  }
+}

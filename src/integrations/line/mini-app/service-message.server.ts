@@ -1,5 +1,3 @@
-import { HTTPFetchError } from '@line/bot-sdk'
-
 // The MINI App notifier endpoints are not part of @line/bot-sdk.
 export type NotificationSession = {
   notificationToken: string
@@ -16,9 +14,7 @@ export function serviceMessages(channelAccessToken: string | (() => Promise<stri
       headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     })
-    if (!response.ok) throw new HTTPFetchError(`LINE MINI App notifier HTTP ${response.status}`, {
-      status: response.status, statusText: response.statusText, headers: new Headers(), body: '',
-    })
+    if (!response.ok) throw response.status
     const value = await response.json()
     if (typeof value?.notificationToken !== 'string' || typeof value?.sessionId !== 'string' || !value.sessionId ||
         !Number.isInteger(value.expiresIn) || value.expiresIn < 0 || !Number.isInteger(value.remainingCount) || value.remainingCount < 0 ||

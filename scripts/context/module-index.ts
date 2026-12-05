@@ -90,7 +90,7 @@ function splitResourcePath(path: string | null): (string | null)[] {
 
 export function scanModule(file: string, source: string): Syntax {
   const result = parseSync(file, source)
-  if (result.errors.length) throw new Error('Cannot parse ' + file)
+  if (result.errors.length) throw result.errors
   const positions = [0]
   for (const match of source.matchAll(/\n/g)) positions.push(match.index + 1)
   function position(offset: number) {

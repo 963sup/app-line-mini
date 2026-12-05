@@ -282,12 +282,12 @@ export const edgeComponents = {
     async read(key: Key) {
       const response = await fetchObject(key)
       if (response.status === 404) return undefined
-      if (!response.ok) throw new Error('Object read failed: ' + response.status)
+      if (!response.ok) throw response.status
       return new Uint8Array(await response.arrayBuffer())
     },
     async write(key: Key, bytes: Uint8Array) {
       const response = await putObject(key, bytes)
-      if (!response.ok) throw new Error('Object write failed: ' + response.status)
+      if (!response.ok) throw response.status
     },
   }
 }`,

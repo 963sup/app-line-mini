@@ -1,34 +1,29 @@
 import { resourceFields } from '../../../../integrations/http/operation.ts'
-import { validContractItem, type ContractIntent } from '../../domain/contract.ts'
+import { validContractItem, type ContractWriteIntent } from '../../domain/contract.ts'
 
 function identifier(value: string) {
   if (!/^[a-f0-9]{64}$/.test(value)) throw new Error('無效資源識別')
   return value
 }
 
-export function parse(input: unknown): ContractIntent & { repositoryId: string } {
-  const { repositoryId, requestId, title, partyA, partyB, terms, documentId, revisionId } =
-    resourceFields(input, [
-      'repositoryId',
-      'requestId',
-      'title',
-      'partyA',
-      'partyB',
-      'terms',
-      'documentId',
-      'revisionId',
-    ])
+export function parse(input: unknown): ContractWriteIntent & { repositoryId: string } {
+  const { repositoryId, requestId, documentId, revisionId } = resourceFields(input, ['repositoryId', 'requestId', 'documentId', 'revisionId'])
   const rows = input && typeof input === 'object' && 'items' in input ? input.items : [input]
   if (!Array.isArray(rows) || rows.length === 0) throw new Error('至少需要一項履約標的')
-  return {
-    repositoryId,
-    requestId,
-    title: title.trim(),
-    parties: [partyA.trim(), partyB.trim()],
-    terms: terms.trim(),
+  const common = {
+    repositoryId, requestId,
     evidence: { documentId: identifier(documentId), revisionId: identifier(revisionId) },
     items: rows.map(parseItem),
   }
+  if (input && typeof input === 'object' && 'contractId' in input) {
+    const { contractId } = resourceFields(input, ['contractId'])
+    const version = Reflect.get(input, 'expectedVersion')
+    if (!Number.isSafeInteger(version) || version < 1) throw new Error('無效合約版本')
+    return { ...common, contractId: identifier(contractId), expectedVersion: version }
+  }
+  const { title, partyA, partyB, terms } = resourceFields(input, ['title', 'partyA', 'partyB', 'terms'])
+  return { ...common, title: title.trim(), parties: [partyA.trim(), partyB.trim()], terms: terms.trim() }
+
 }
 
 function parseItem(input: unknown) {

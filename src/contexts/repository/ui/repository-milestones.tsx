@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useMutation, useQuery, useQueryClient, queryOptions } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
 import { Input } from '../../../shadcn/components/ui/input'
@@ -14,7 +15,7 @@ function milestoneOptions(scope: Scope, issueId?: string) {
     queryKey: [...milestoneKey(scope), issueId ?? null],
     queryFn: async ({ signal }) => {
       const result = await read({ data: { ...scope, issueId }, signal })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result.milestones
     },
   })
@@ -35,7 +36,7 @@ export function RepositoryMilestones({
   const save = useMutation({
     mutationFn: async (intent: MilestoneWrite) => {
       const result = await write({ data: { ...scope, ...intent } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: async () => {
       setFormId(null)
@@ -47,7 +48,7 @@ export function RepositoryMilestones({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   const current = query.data.find((m) => m.assigned)
@@ -139,7 +140,7 @@ export function RepositoryMilestones({
           ))}
         </>
       )}
-      {save.isError && <p role="alert">{save.error.message}</p>}
+      {save.isError && <p role="alert">{failureText(save.error)}</p>}
     </section>
   )
 }

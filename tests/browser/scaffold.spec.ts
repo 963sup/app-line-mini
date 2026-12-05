@@ -56,6 +56,10 @@ test('本機首頁使用官方 LIFF Mock，無須連接 LINE', async ({ page, re
     menu: menuBytes - workspaceBytes,
   })
   expect(new URL(page.url()).pathname).toBe('/')
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: '我的 Profile' }).click()
+  await expect(page.getByRole('button', { name: '登出', exact: true })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Settings', exact: true }).click()
   await page.getByRole('button', { name: '登出', exact: true }).click()
   await expect(page.getByRole('button', { name: '重新登入', exact: true })).toBeVisible()
   expect(

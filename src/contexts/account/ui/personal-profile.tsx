@@ -1,3 +1,5 @@
+import { Achievements } from './achievements'
+import { failureText } from '../../../integrations/http/failure-text'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import type { MiniAppAccount } from '../../iam/contracts/index'
@@ -19,7 +21,7 @@ export function PersonalProfile({
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action: 'rename', name }),
       })
-      if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+      if (!response.ok) throw response
       const result: { user: { name: string } } = await response.json()
       return result.user.name
     },
@@ -77,7 +79,7 @@ export function PersonalProfile({
               取消
             </button>
           </div>
-          {save.isError && <p role="alert">{save.error.message}</p>}
+          {save.isError && <p role="alert">{failureText(save.error)}</p>}
         </form>
       ) : (
         <button
@@ -92,6 +94,7 @@ export function PersonalProfile({
           編輯個人資料
         </button>
       )}
+      <Achievements uid={account.id} />
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import type { ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -28,7 +29,7 @@ export function IssueEvidenceReferences({
       revisionId: string
     }) => {
       const result = await run({ data: { ...command, subject, repositoryId, issueId: issue.id } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () =>
       cache.invalidateQueries({ queryKey: repositoryKeys.issues(subject, ownerId, repositoryId) }),
@@ -78,7 +79,7 @@ export function IssueEvidenceReferences({
           </Button>
         </form>
       )}
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>
   )
 }

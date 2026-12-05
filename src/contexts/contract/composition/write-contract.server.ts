@@ -2,11 +2,11 @@ import { identityFirestore } from '../../../integrations/firebase/admin/identity
 import { firestoreRepositoryScope } from '../../repository/composition/access.server.ts'
 import { firestoreContracts } from '../adapters/out/firestore-contract.server.ts'
 import { execute } from '../application/commands/write-contract.ts'
-import type { ContractIntent } from '../domain/contract.ts'
+import type { ContractWriteIntent } from '../domain/contract.ts'
 
 export async function perform(
   { subject }: { subject: string },
-  { repositoryId, ...intent }: ContractIntent & { repositoryId: string },
+  { repositoryId, ...intent }: ContractWriteIntent & { repositoryId: string },
 ) {
   const db = identityFirestore()
   const access = await firestoreRepositoryScope(subject, repositoryId)

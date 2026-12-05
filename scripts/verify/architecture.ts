@@ -136,7 +136,7 @@ export function verifyArchitecture(
     }
     const sourceText = textOf(source)
     const parsed = parseSync(source, sourceText)
-    assert.equal(parsed.errors.length, 0, source)
+    if (parsed.errors.length) throw parsed.errors
     if (name && file === 'contracts/index.ts')
       assert.ok(
         parsed.module.staticExports.some((declaration) => declaration.entries.length > 0),

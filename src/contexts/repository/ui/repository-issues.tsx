@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useState, type ReactNode } from 'react'
 import { issueListOptions, writeIssue, type IssueCommand } from './issue-queries'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -63,7 +64,7 @@ export function RepositoryIssues({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)}{' '}
+        {failureText(query.error)}{' '}
         <button type="button" onClick={() => void query.refetch()}>
           重試
         </button>
@@ -102,7 +103,7 @@ export function RepositoryIssues({
           <button type="submit" disabled={create.isPending || !title.trim()}>
             建立 Issue
           </button>
-          {create.isError && <p role="alert">{String(create.error)} 可重試同一筆請求。</p>}
+          {create.isError && <p role="alert">{failureText(create.error)} 可重試同一筆請求。</p>}
         </form>
       )}
       {issues.length === 0 && <p>尚無 Issue</p>}
@@ -226,7 +227,7 @@ export function RepositoryIssues({
                         </button>
                       </form>
                     )}
-                    {change.isError && <p role="alert">{change.error.message}</p>}
+                    {change.isError && <p role="alert">{failureText(change.error)}</p>}
                   </>
                 )}
               </>

@@ -28,7 +28,7 @@ async function withLanguageServer(root, use, toolRoot = root) {
   }
   server.on('error', fail)
   server.stdin.on('error', fail)
-  server.on('exit', (code) => fail(new Error(`TypeScript 原生語言伺服器結束 (${code})`)))
+  server.on('exit', (code, signal) => fail(signal ?? code))
   server.stdout.on('data', (chunk) => {
     buffer = Buffer.concat([buffer, chunk])
     while (true) {
@@ -54,14 +54,14 @@ async function withLanguageServer(root, use, toolRoot = root) {
       } else {
         const request = pending.get(message.id)
         pending.delete(message.id)
-        if (message.error) request?.reject(new Error(message.error.message))
+        if (message.error) request?.reject(message.error)
         else request?.resolve(message.result)
       }
     }
   })
 
   function request(method, params) {
-    if (failure) return Promise.reject(failure)
+    if (failure !== undefined) return Promise.reject(failure)
     const id = ++sequence
     const timeout = setTimeout(() => {
       pending.delete(id)

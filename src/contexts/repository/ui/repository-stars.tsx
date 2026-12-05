@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import type { ReactNode } from 'react'
 import { queryOptions, useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -13,7 +14,7 @@ function starOptions(subject: string, repositoryId?: string) {
         data: repositoryId ? { subject, repositoryId } : { subject },
         signal,
       })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result
     },
   })
@@ -30,7 +31,7 @@ export function RepositoryStar({
   const change = useMutation({
     mutationFn: async (starred: boolean) => {
       const result = await set({ data: { subject, repositoryId, starred } })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSettled: () => client.invalidateQueries({ queryKey: keys(subject) }),
   })
@@ -38,7 +39,7 @@ export function RepositoryStar({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   if (!query.data.summary) return null
@@ -53,7 +54,7 @@ export function RepositoryStar({
       >
         {starred ? '取消星標' : '加星'} · {count}
       </Button>
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </div>
   )
 }
@@ -69,7 +70,7 @@ export function ProfileStars({
   if (query.isError)
     return (
       <p role="alert">
-        {query.error.message}
+        {failureText(query.error)}
         <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )

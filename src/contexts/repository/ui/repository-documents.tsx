@@ -1,10 +1,11 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { type FormEvent, type ReactNode, useRef, useState } from 'react'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../shadcn/components/ui/button'
 import { Input } from '../../../shadcn/components/ui/input'
 import { run as readDocuments } from '../adapters/in/read-documents.functions'
 import { run as writeDocument } from '../adapters/in/write-document.functions'
-import type { DocumentWrite } from '../domain/document/document'
+import { maxDocumentBytes } from '../domain/document/document'
 
 type Scope = { subject: string; repositoryId: string }
 
@@ -17,7 +18,7 @@ function documentOptions(scope: Scope, documentId?: string) {
     queryFn: async ({ signal }) => {
       const result = await readDocuments({ data: { ...scope, documentId }, signal })
       if (result.status === 'not-found') return null
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
       return result
     },
   })
@@ -41,7 +42,7 @@ export function RepositoryDocuments({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   if (!query.data) return <p role="status">找不到可存取的文件。</p>
@@ -81,7 +82,23 @@ export function RepositoryDocuments({
           className="rounded border p-3"
         >
           <summary>版本 {revision.version}</summary>
-          <pre className="mt-2 whitespace-pre-wrap break-words">{revision.content}</pre>
+          {revision.file ? (
+            <a
+              className="underline"
+              href={
+                '/api/repository/document-file?' +
+                new URLSearchParams({
+                  repositoryId: scope.repositoryId,
+                  documentId: revision.documentId,
+                  revisionId: revision.id,
+                })
+              }
+            >
+              下載 {revision.file.name}
+            </a>
+          ) : (
+            <pre>{revision.content}</pre>
+          )}
         </details>
       ))}
     </section>
@@ -93,14 +110,14 @@ function DocumentForm({
   current,
 }: {
   scope: Scope
-  current?: { documentId: string; version: number; content: string }
+  current?: { documentId: string; version: number }
 }) {
   const client = useQueryClient()
-  const last = useRef<{ payload: string; id: string } | null>(null)
+  const last = useRef<{ file: File; title: string; id: string } | null>(null)
   const mutation = useMutation({
-    mutationFn: async (intent: DocumentWrite) => {
-      const result = await writeDocument({ data: { ...intent, repositoryId: scope.repositoryId } })
-      if (result.status !== 'ok') throw new Error(result.status)
+    mutationFn: async (data: FormData) => {
+      const result = await writeDocument({ data })
+      if (result.status !== 'ok') throw result
     },
     onSuccess: () => client.invalidateQueries({ queryKey: documentScope(scope) }),
   })
@@ -110,27 +127,30 @@ function DocumentForm({
     if (mutation.isPending) return
     const form = event.currentTarget
     const data = new FormData(form)
-    const content = String(data.get('content') ?? '')
+    const file = form.querySelector('input[type=file]') as HTMLInputElement
+    const selected = file.files?.[0]
+    if (!selected) return
+    if (selected.size > maxDocumentBytes || !selected.size) {
+      file.setCustomValidity('請上傳 4 MiB 以下的非空檔案')
+      file.reportValidity()
+      return
+    }
     const title = String(data.get('title') ?? '').trim()
-    const payload = JSON.stringify([title, content])
-    if (last.current?.payload !== payload) last.current = { payload, id: crypto.randomUUID() }
-    mutation.mutate(
-      current
-        ? {
-            action: 'revise',
-            requestId: last.current.id,
-            content,
-            documentId: current.documentId,
-            expectedVersion: current.version,
-          }
-        : { action: 'create', requestId: last.current.id, content, title },
-      {
-        onSuccess: () => {
-          if (!current) form.reset()
-          last.current = null
-        },
+    if (last.current?.file !== selected || last.current.title !== title)
+      last.current = { file: selected, title, id: crypto.randomUUID() }
+    data.set('action', current ? 'revise' : 'create')
+    data.set('requestId', last.current.id)
+    data.set('repositoryId', scope.repositoryId)
+    if (current) {
+      data.set('documentId', current.documentId)
+      data.set('expectedVersion', String(current.version))
+    }
+    mutation.mutate(data, {
+      onSuccess: () => {
+        if (!current) form.reset()
+        last.current = null
       },
-    )
+    })
   }
 
   return (
@@ -142,17 +162,16 @@ function DocumentForm({
         </label>
       )}
       <label className="grid gap-1">
-        {current ? '新版本內容' : '文件內容'}
-        <textarea
-          name="content"
-          className="min-h-28 rounded-md border bg-background p-2"
-          maxLength={65536}
+        {current ? '新版本檔案' : '上傳檔案'}
+        <Input
+          name="file"
+          type="file"
           required
-          defaultValue={current?.content}
           disabled={mutation.isPending}
+          onChange={(event) => event.currentTarget.setCustomValidity('')}
         />
       </label>
-      {mutation.isError && <p role="alert">{mutation.error.message}</p>}
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
       <Button type="submit" className="w-fit" disabled={mutation.isPending}>
         {current ? '追加版本' : '建立文件'}
       </Button>
@@ -199,7 +218,9 @@ export function RepositoryEvidencePicker({ scope }: { scope: Scope }) {
           ))}
         </select>
       </label>
-      {(list.isError || history.isError) && <p role="alert">{String(list.error ?? history.error)}</p>}
+      {(list.isError || history.isError) && (
+        <p role="alert">{String(list.error ?? history.error)}</p>
+      )}
     </>
   )
 }

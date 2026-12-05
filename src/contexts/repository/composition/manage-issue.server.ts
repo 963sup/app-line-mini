@@ -1,3 +1,4 @@
+import { repositoryEventBus } from '../../../composition/repository-event-bus.server.ts'
 import { identityFirestore } from '../../../integrations/firebase/admin/identity.server.ts'
 import { workspaceAccess } from '../../../composition/workspace-access.server.ts'
 import { firestoreRepositories, firestoreIssues } from './persistence.server.ts'
@@ -20,6 +21,6 @@ export async function perform(
       canManage: access.canManage,
       canAssignTo: async (id) => (await repositories.readableOwner(command.repositoryId, id)) !== undefined,
     },
-    firestoreIssues(db).commands({ ...access, id: command.repositoryId, subject }),
+    firestoreIssues(db).commands({ ...access, id: command.repositoryId, subject }, repositoryEventBus(db)),
   )
 }

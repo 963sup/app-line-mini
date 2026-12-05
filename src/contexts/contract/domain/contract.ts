@@ -29,6 +29,10 @@ export type ContractIntent = {
   evidence: Evidence
 }
 
+export type ContractWriteIntent = ContractIntent | (
+  Pick<ContractIntent, 'requestId' | 'items' | 'evidence'> & { contractId: string; expectedVersion: number }
+)
+
 export function validContractItem(item: Omit<ContractItem, 'id'>) {
   return (
     [item.name, item.unit, item.delivery, item.acceptance].every(
@@ -67,6 +71,6 @@ export function registerContract(intent: ContractIntent, contractId: string): Ba
 }
 
 // Single-item registrations retain the receipt format issued with the original contract.
-export function registrationFingerprint({ items, ...intent }: ContractIntent) {
+export function registrationFingerprint({ items, ...intent }: ContractWriteIntent) {
   return JSON.stringify(items.length === 1 ? { ...intent, item: items[0] } : { ...intent, items })
 }

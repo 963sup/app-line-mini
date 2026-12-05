@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useMutation } from '@tanstack/react-query'
 import { signOutMiniApp } from '../../../composition/mini-app-access'
 
@@ -13,7 +14,7 @@ export function SignOutButton() {
       >
         登出
       </button>
-      {logout.isError && <p role="alert">{String(logout.error)}</p>}
+      {logout.isError && <p role="alert">{failureText(logout.error)}</p>}
     </>
   )
 }

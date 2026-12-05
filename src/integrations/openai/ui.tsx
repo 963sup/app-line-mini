@@ -1,15 +1,15 @@
+import { isContractDocument, type ContractDocument } from './contract-document'
 import { useState } from 'react'
 
-export function RecognitionTool() {
-  const [text, setText] = useState('')
+export function RecognitionTool({ onRecognized }: { onRecognized: (document: ContractDocument) => void }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">辨識</h1>
+      <h3>辨識合約文件</h3>
       <p className="text-sm text-muted-foreground">
-        送出後，圖片會傳給 OpenAI 分析。請勿上傳敏感資料。
+        送出後，文件會傳給 OpenAI 擷取欄位。請確認有權上傳，並在登錄前核對結果。
       </p>
       <form
         className="grid gap-3"
@@ -17,11 +17,10 @@ export function RecognitionTool() {
           event.preventDefault()
           if (busy) return
           const data = new FormData(event.currentTarget)
-          const image = data.get('image')
-          setText('')
+          const image = data.get('document')
           setError('')
           if (!(image instanceof File) || !image.size || image.size > 3 * 1024 * 1024) {
-            setError('請上傳 3 MB 以下的圖片。')
+            setError('請上傳 3 MB 以下的文件。')
             return
           }
           setBusy(true)
@@ -35,7 +34,8 @@ export function RecognitionTool() {
               return
             }
             const result = await response.json()
-            setText(result.text)
+            if (!isContractDocument(result)) throw new Error('合約欄位格式錯誤')
+            onRecognized(result)
           } catch (error) {
             setError(String(error))
           } finally {
@@ -44,25 +44,20 @@ export function RecognitionTool() {
         }}
       >
         <label className="grid gap-1">
-          圖片
+          合約文件
           <input
-            name="image"
+            name="document"
             type="file"
-            accept="image/jpeg,image/png,image/webp"
+            accept="application/pdf,image/jpeg,image/png,image/webp"
             required
             className="rounded border p-2"
           />
         </label>
         <button disabled={busy} className="w-fit rounded bg-primary p-2 text-primary-foreground">
-          {busy ? '辨識中…' : '辨識圖片'}
+          {busy ? '辨識中…' : '辨識文件'}
         </button>
       </form>
       {error && <p role="alert">{error}</p>}
-      {text && (
-        <p role="status" className="whitespace-pre-wrap rounded border p-3">
-          {text}
-        </p>
-      )}
     </>
   )
 }

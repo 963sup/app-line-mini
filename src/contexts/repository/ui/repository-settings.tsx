@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { run as setVisibility } from '../adapters/in/set-visibility.functions'
 import { run as transferRepository } from '../adapters/in/transfer-repository.functions'
 import { useState, type FormEvent } from 'react'
@@ -68,7 +69,7 @@ export function RepositorySettings({
           version: visibility?.version ?? 0,
         },
       })
-      if (result.status !== 'ok') throw new Error(result.status)
+      if (result.status !== 'ok') throw result
     },
     onSettled: () => client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
   })
@@ -118,9 +119,9 @@ export function RepositorySettings({
       >
         {visibility?.visible ? '設為私人 Repository' : '公開 Repository 摘要'}
       </button>
-      {publish.isError && <p role="alert">{publish.error.message}</p>}
-      {transfer.isError && <p role="alert">{transfer.error.message}</p>}
-      {change.isError && <p role="alert">{change.error.message}</p>}
+      {publish.isError && <p role="alert">{failureText(publish.error)}</p>}
+      {transfer.isError && <p role="alert">{failureText(transfer.error)}</p>}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
       <div className="flex flex-wrap gap-4">
         <button type="button" disabled={busy || archived} onClick={() => start('rename')}>
           重新命名

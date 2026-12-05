@@ -1,3 +1,4 @@
+import { failureText } from './integrations/http/failure-text'
 import { createRouter, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
 
@@ -25,7 +26,7 @@ export async function getRouter() {
 
 function RouteError({ error }: ErrorComponentProps) {
   const router = useRouter()
-  return <><p role="alert">{String(error)}</p><button onClick={() => router.invalidate()}>重試</button></>
+  return <><p role="alert">{failureText(error)}</p><button onClick={() => router.invalidate()}>重試</button></>
 }
 
 declare module '@tanstack/react-router' {

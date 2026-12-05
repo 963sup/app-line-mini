@@ -12,7 +12,7 @@ import {
 import { WorkspaceLayout } from '../../layouts/workspace-layout'
 import { SidebarAccount, WorkspaceSwitcher, useAccountDirectory } from '../../contexts/account/ui'
 import { exploreScope } from '../../contexts/explore/ui'
-import { SignOutButton, type MiniAppAccount } from '../../contexts/iam/ui'
+import type { MiniAppAccount } from '../../contexts/iam/ui'
 import { projectKeys, SidebarProjects } from '../../contexts/project/ui'
 import { RepositoryDirectory, SidebarRepositories } from '../../contexts/repository/ui'
 import { WorkspaceContext } from './-workspace-context'
@@ -161,7 +161,6 @@ function WorkspaceSidebar({ account, refreshSession }: ShellProps) {
           </>
         }
         footer={
-          <div>
           <SidebarAccount
             account={account}
             renderProfileLink={(content) => (
@@ -175,8 +174,6 @@ function WorkspaceSidebar({ account, refreshSession }: ShellProps) {
               </Link>
             )}
           />
-            <SignOutButton />
-          </div>
         }
       >
         <Outlet />

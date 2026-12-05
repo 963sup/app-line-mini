@@ -17,7 +17,7 @@ async function privatePost<T>(path: string, body: object, signal?: AbortSignal):
     body: JSON.stringify(body),
     signal,
   })
-  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  if (!response.ok) throw response
   return response.json()
 }
 
@@ -34,7 +34,7 @@ export function issueListOptions(subject: string, ownerId: string, repositoryId:
 }
 
 export function writeIssue(subject: string, repositoryId: string, command: IssueCommand) {
-  return privatePost('/api/repository/manage-issue', {
+  return privatePost<{ status: 'ok'; issue: Issue }>('/api/repository/manage-issue', {
     ...command,
     repositoryId,
     expectedSubject: subject,

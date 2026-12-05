@@ -1,3 +1,4 @@
+import { failureText } from '../../../integrations/http/failure-text'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import type { AccountDirectoryEntry } from '../contracts/index'
@@ -31,7 +32,7 @@ export function CreateWorkspace({
         throw error
       })
       setUnconfirmed(response.status >= 500)
-      if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+      if (!response.ok) throw response
       return id
     },
     onSuccess: onCreated,
@@ -80,7 +81,7 @@ export function CreateWorkspace({
           disabled={creation.isPending || unconfirmed}
         />
       </label>
-      {creation.isError && <p role="alert">{String(creation.error)}{unconfirmed && ' 可重送同一筆請求。'}</p>}
+      {creation.isError && <p role="alert">{failureText(creation.error)}{unconfirmed && ' 可重送同一筆請求。'}</p>}
       <div className="flex gap-2">
         <Button type="submit" disabled={creation.isPending}>
           {unconfirmed ? '確認建立結果' : '確認建立' + label}

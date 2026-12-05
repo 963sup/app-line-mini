@@ -1,3 +1,4 @@
+import { failureText } from '../../../../../integrations/http/failure-text'
 import { createFileRoute, Link, Outlet, notFound } from '@tanstack/react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useWorkspace } from '../../../-workspace-context'
@@ -7,14 +8,16 @@ import { Button } from '../../../../../shadcn/components/ui/button'
 import { RepositoryPageContext } from './-repository-context'
 
 const tabs = [
-  ['Issues', '/repositories/$ownerId/$repositoryId/issues'],
-  ['Discussions', '/repositories/$ownerId/$repositoryId/discussions'],
-  ['Wiki', '/repositories/$ownerId/$repositoryId/wiki'],
   ['Documents', '/repositories/$ownerId/$repositoryId/documents'],
   ['Contracts', '/repositories/$ownerId/$repositoryId/contracts'],
+  ['Issues', '/repositories/$ownerId/$repositoryId/issues'],
+  ['Labels', '/repositories/$ownerId/$repositoryId/labels'],
+  ['Milestones', '/repositories/$ownerId/$repositoryId/milestones'],
+  ['Discussions', '/repositories/$ownerId/$repositoryId/discussions'],
   ['Actions', '/repositories/$ownerId/$repositoryId/actions'],
   ['Projects', '/repositories/$ownerId/$repositoryId/projects'],
-  ['Insights', '/repositories/$ownerId/$repositoryId/insights'],
+  ['Wiki', '/repositories/$ownerId/$repositoryId/wiki'],
+  ['Insights', '/repositories/$ownerId/$repositoryId/pulse'],
 ] as const
 
 export const Route = createFileRoute('/_workspace/repositories/$ownerId/$repositoryId')({
@@ -64,7 +67,7 @@ function RepositoryShell({
   if (query.isError)
     return (
       <p role="alert">
-        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
       </p>
     )
   if (!entry && summary.status === 'ok') return <h1>{summary.container.title}</h1>
@@ -89,7 +92,7 @@ function RepositoryShell({
         ))}
         {canManage && (
           <Link to="/repositories/$ownerId/$repositoryId/settings" params={params}>
-            設定
+            Settings
           </Link>
         )}
       </nav>

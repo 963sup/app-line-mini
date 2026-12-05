@@ -1,13 +1,14 @@
-import type { Baseline, ContractIntent, Evidence } from '../../../domain/contract.ts'
+import type { Baseline, ContractWriteIntent, Evidence } from '../../../domain/contract.ts'
 
 export type ContractWrite = {
   id: string
+  current: (contractId: string) => Promise<{ version: number; baseline: Baseline } | undefined>
   prior: () => Promise<{ contractId: string; version: number; fingerprint: string } | undefined>
   evidenceExists: (evidence: Evidence) => Promise<boolean>
   append: (contractId: string, version: number, baseline: Baseline) => Promise<boolean>
 }
 
 export type ContractWriter = <T>(
-  intent: ContractIntent,
+  intent: ContractWriteIntent,
   work: (port: ContractWrite) => Promise<T>,
 ) => Promise<T>

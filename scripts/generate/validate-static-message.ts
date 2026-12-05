@@ -19,6 +19,9 @@ export function validateStaticMessage(message: messagingApi.Message) {
       '--module', 'nodenext', '--strict', '--skipLibCheck', '--noEmit', 'message.ts'],
       { cwd: dir, encoding: 'utf8' })
     if (check.error) throw check.error
-    if (check.status !== 0) throw new Error('chat.message 不符合 LINE SDK 型別\n' + check.stdout + check.stderr)
+    if (check.status !== 0) {
+      console.error('chat.message 不符合 LINE SDK 型別', check.stdout, check.stderr)
+      throw check.signal ?? check.status
+    }
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }

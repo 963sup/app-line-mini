@@ -1,6 +1,6 @@
 export async function upstream(url: URL | string, init?: RequestInit) {
   const response = await fetch(url, { ...init, signal: AbortSignal.timeout(20000) })
-  if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+  if (!response.ok) throw response.status
   return response
 }
 

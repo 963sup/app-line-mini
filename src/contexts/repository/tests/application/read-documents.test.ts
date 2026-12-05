@@ -10,7 +10,10 @@ test('Document 讀取只返回來源庫可讀的資料，撤權後清單及版�
   const account = db.doc('accounts/organization:test')
   await account.set({ version: 1, members: ['owner', 'member'], directOwners: ['owner'] })
   const store = firestoreRepositories(db)
-  await store.create({ id: 'repo', name: 'Docs', owner: { id: 'organization:test', kind: 'Organization' } }, 1)
+  await store.create(
+    { id: 'repo', name: 'Docs', owner: { id: 'organization:test', kind: 'Organization' } },
+    1,
+  )
   const create = firestoreDocuments(db).writer({
     repositoryId: 'repo',
     ownerId: 'organization:test',
@@ -20,7 +23,7 @@ test('Document 讀取只返回來源庫可讀的資料，撤權後清單及版�
   const first = await create({
     action: 'create',
     title: 'Evidence',
-    content: 'Original',
+    file: { path: 'Original', name: 'Original', size: 5, sha256: 'Original' },
     requestId: 'first',
   })
   assert.ok(first)
@@ -31,14 +34,22 @@ test('Document 讀取只返回來源庫可讀的資料，撤權後清單及版�
       { id: first.revisionId, documentId: first.documentId, version: 1, title: 'Evidence' },
     ],
   })
-  assert.deepEqual(await execute(first.documentId, firestoreDocuments(db).reader('other', 'member')), {
-    status: 'not-found',
-  })
+  assert.deepEqual(
+    await execute(first.documentId, firestoreDocuments(db).reader('other', 'member')),
+    {
+      status: 'not-found',
+    },
+  )
   await account.update({ version: 2, members: ['owner'] })
   assert.deepEqual(await execute(undefined, reader), { status: 'ok', documents: [] })
   assert.deepEqual(await execute(first.documentId, reader), { status: 'not-found' })
   assert.equal(
-    await create({ action: 'create', title: 'Stale', content: 'Denied', requestId: 'stale' }),
+    await create({
+      action: 'create',
+      title: 'Stale',
+      file: { path: 'Denied', name: 'Denied', size: 5, sha256: 'Denied' },
+      requestId: 'stale',
+    }),
     undefined,
   )
 })

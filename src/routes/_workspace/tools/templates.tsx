@@ -1,14 +1,10 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
+import { IssueTemplateLibrary } from '../../../contexts/repository/ui'
+import { useWorkspace } from '../-workspace-context'
 
 export const Route = createFileRoute('/_workspace/tools/templates')({ component: TemplatesTool })
 
 function TemplatesTool() {
-  return (
-    <section>
-      <h1 className="text-2xl font-semibold">模板</h1>
-      <Link to="/rich-menu" className="underline">
-        LINE Rich Menu 設計器
-      </Link>
-    </section>
-  )
+  const workspace = useWorkspace()
+  return workspace && <IssueTemplateLibrary key={workspace.account.id} subject={workspace.account.id} />
 }

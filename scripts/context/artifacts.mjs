@@ -364,7 +364,7 @@ try {
     for (const name of [...artifactNames, 'manifest.json']) console.log(join(current, name))
   }
 } catch (error) {
-  console.error(error.message)
+  console.error(error)
   console.error('產物缺失或過期時，執行 pnpm context:refresh。')
   process.exitCode = 1
 }
