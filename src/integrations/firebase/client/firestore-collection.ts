@@ -11,7 +11,9 @@ export function firestoreCollection<T extends { id: string }>(
     gcTime: 0,
     sync: {
       sync: ({ begin, write, commit, truncate, markReady, fail }) => {
+        let stopped = false
         const reject = (error: unknown) => {
+          stopped = true
           failure = error
           begin()
           truncate({ markReady: false })
@@ -19,10 +21,11 @@ export function firestoreCollection<T extends { id: string }>(
           fail(error)
         }
         let initialized = false
-        return onSnapshot(
+        const unsubscribe = onSnapshot(
           query,
           { includeMetadataChanges: true },
           (snapshot) => {
+            if (stopped) return
             if (snapshot.metadata.fromCache) {
               initialized = false
               begin()
@@ -34,23 +37,24 @@ export function firestoreCollection<T extends { id: string }>(
               const changes = initialized
                 ? snapshot.docChanges()
                 : snapshot.docs.map((doc) => ({ type: 'added' as const, doc }))
-              const rows = changes.map(({ type, doc }) => ({ type, row: decode(doc) }))
+              const operations = changes.map(({ type, doc }) =>
+                type === 'removed'
+                  ? { type: 'delete' as const, key: doc.id }
+                  : { type: type === 'added' ? 'insert' as const : 'update' as const, value: decode(doc) },
+              )
               begin()
-              for (const { type, row } of rows) {
-                write({
-                  type: type === 'added' ? 'insert' : type === 'modified' ? 'update' : 'delete',
-                  value: row,
-                })
-              }
+              for (const operation of operations) write(operation)
               commit()
               if (!initialized) markReady()
               initialized = true
             } catch (error) {
+              unsubscribe()
               reject(error)
             }
           },
           reject,
         )
+        return unsubscribe
       },
     },
   })

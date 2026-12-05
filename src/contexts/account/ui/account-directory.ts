@@ -1,4 +1,4 @@
-import { doc, onSnapshot } from 'firebase/firestore'
+import { doc, onSnapshot, Timestamp } from 'firebase/firestore'
 import { firebaseFirestore } from '../../../integrations/firebase/client/firestore'
 import { useEffect, useState } from 'react'
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -47,13 +47,18 @@ export function useAccountDirectory(subject: string, workspace?: string) {
     const scopes = workspace && isOwnerAccountId(workspace) ? [subject, workspace] : [subject]
     let active = true
     const unsubscribes = scopes.map((scopeId) => {
-      let received = false
+      let previousChange: Timestamp | null | undefined
       return onSnapshot(
         doc(db, 'workspaceAccessChanges', scopeId),
         { includeMetadataChanges: true },
         (snapshot) => {
-          if (snapshot.metadata.fromCache) return
-          if (received) {
+          if (!active || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return
+          const value: unknown = snapshot.get('changedAt')
+          const change = value instanceof Timestamp ? value : null
+          const changed = previousChange !== undefined &&
+            (change ? !previousChange?.isEqual(change) : previousChange !== null)
+          previousChange = change
+          if (changed) {
             void client.invalidateQueries({ queryKey: ['account.list-my-accounts', subject] })
             if (scopeId !== subject)
               void client.invalidateQueries({
@@ -61,7 +66,6 @@ export function useAccountDirectory(subject: string, workspace?: string) {
                   queryKey[0] !== 'account.list-my-accounts' && queryKey.includes(scopeId),
               })
           }
-          received = true
         },
         (error) => {
           if (!active) return

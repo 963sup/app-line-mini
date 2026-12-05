@@ -8,7 +8,7 @@ test('搜尋依來源權限與名稱範圍讀取。撤權後不揭露標題、�
   const db = firestoreTest(t)
   const owner = db.doc('accounts/organization:o')
   await Promise.all([
-    owner.set({ version: 1, members: ['member'], directOwners: [] }),
+    owner.set({ version: 1, name: 'Studio North', members: ['member'], directOwners: [] }),
     db.doc('repositories/r').set({ ownerId: 'organization:o', name: 'Search%', nameKey: 'search%', archived: false }),
     db.doc('repositories/own').set({ ownerId: 'member', name: 'Search', nameKey: 'search', archived: false }),
     db.doc('repositories/private').set({ ownerId: 'other', name: 'Search', nameKey: 'search', archived: false }),
@@ -31,6 +31,8 @@ test('搜尋依來源權限與名稱範圍讀取。撤權後不揭露標題、�
   assert.deepEqual(await lookup('SEARCH', 'organization:o'), ['p', 'r'])
   await owner.update({ version: 2, repositoryBasePermission: 'none' })
   assert.deepEqual(await lookup('search', 'organization:o'), ['p'])
+  assert.deepEqual(await lookup('studio'), ['organization:o'])
   await owner.update({ version: 3, members: [] })
+  assert.deepEqual(await lookup('studio'), [])
   assert.deepEqual(await lookup('search'), ['own'])
 })

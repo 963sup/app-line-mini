@@ -315,14 +315,14 @@ export function renderFeature(d: Decision) {
     d.searchParams ? '  validateSearch: input => publicSearch(input, ' + searchKeys + '),' : '',
     d.searchParams ? '  loaderDeps: ({ search }) => publicSearch(search, ' + searchKeys + '),' : '',
     routeSession && !queryLoader
-      ? '  loader: async () => ({ state: (await miniAppSession()).state }),'
+      ? "  loader: async () => { const { state, ...session } = await miniAppSession(); return state === 'error' && 'message' in session ? { state, message: session.message } : { state } },"
       : '',
     routeSession && queryLoader
       ? '  loader: async ' + (dynamic ? '({ params })' : '()') + ' => {'
       : '',
     routeSession && queryLoader ? '    const session = await ' + sessionReader + '()' : '',
     routeSession && queryLoader
-      ? "    if (session.state !== 'authenticated') return { state: session.state }"
+      ? "    if (session.state !== 'authenticated') return 'message' in session ? { state: session.state, message: session.message } : { state: session.state }"
       : '',
     routeSession && queryLoader
       ? '    return { state: session.state, ' +
@@ -396,6 +396,9 @@ export function renderFeature(d: Decision) {
     cachedQuery && dynamic ? '  const params = Route.useParams()' : '',
     cachedQuery && d.searchParams ? '  const deps = Route.useLoaderDeps()' : '',
     !cachedQuery && (routeSession || queryLoader) ? '  const data = Route.useLoaderData()' : '',
+    routeSession && !d.pageLayout
+      ? "  if (data.state === 'error') return <p role='alert'>{'message' in data && data.message}</p>"
+      : '',
     routeSession
       ? "  if (data.state !== 'authenticated') return " +
           (d.pageLayout ? 'null' : '<SessionNotice state={data.state} />')

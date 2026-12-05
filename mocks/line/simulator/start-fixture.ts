@@ -387,6 +387,21 @@ export async function privatePostback(subject: string, input: { lineSourceId: st
 }
 `,
 )
+for (const route of [
+  '/projects/$ownerId',
+  '/projects/$ownerId/$projectNumber/settings',
+  '/repositories/$ownerId',
+  '/repositories/$ownerId/$repositoryId/actions',
+  '/repositories/$ownerId/$repositoryId/actions/runs/$runId',
+  '/repositories/$ownerId/$repositoryId/pulse',
+  '/repositories/$ownerId/$repositoryId/issues/$issueNumber',
+]) {
+  fixture('src/routes/' + route.slice(1).replaceAll('/', '.') + '.tsx',
+    "import { createFileRoute } from '@tanstack/react-router'\n" +
+    'export const Route = createFileRoute(' + JSON.stringify(route) + ')({})')
+}
+
+
 process.chdir(sandbox)
 const built = process.argv.includes('--built')
 if (!built) {

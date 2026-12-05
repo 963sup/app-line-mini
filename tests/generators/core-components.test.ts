@@ -160,16 +160,18 @@ const files = Object.entries(components).map(([kind, definition]) => {
 checkReusableComponents(files)
 const repo = planComponent('context', 'local', 'repository-interface', 'named-repository-interface')
 writeFileSync(repo.path, 'export interface NamedRepositoryInterface<Id, Aggregate> { find(id: Id): Promise<number>; save(item: Aggregate): Promise<void> }')
-assert.throws(() => checkReusableComponents([repo]), /重用構件的型別與目錄契約不符/)
+assert.throws(() => checkReusableComponents([repo]), error => error === 1)
 writeFileSync(repo.path, repo.source.replace('Promise<Aggregate | undefined>', 'Promise<Aggregate>'))
 checkReusableComponents([repo])
 const amount = planComponent('context', 'local', 'value-object', 'named-value-object')
 writeFileSync(amount.path, 'export function defineNamedValueObject(input: number): string { return String(input) }')
-assert.throws(() => checkReusableComponents([amount]), /重用構件的型別與目錄契約不符/)
+assert.throws(() => checkReusableComponents([amount]), error => error === 1)
 `
   const result = spawnSync(process.execPath, ['--input-type=module', '-e', fixture], {
     cwd: root,
     encoding: 'utf8',
   })
   assert.equal(result.status, 0, result.stdout + result.stderr)
+  assert.match(result.stderr, /named-repository-interface.*error TS2322/)
+  assert.match(result.stderr, /named-value-object.*error TS2322/)
 })

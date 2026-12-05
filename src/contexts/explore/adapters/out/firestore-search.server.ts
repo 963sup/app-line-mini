@@ -12,9 +12,23 @@ export function firestoreSearch(db: Firestore): {
   const repositories = firestoreRepositories(db)
   const projects = firestoreProjects(db)
 
-  async function visibleOwners({ subject, ownerId }: SearchScope) {
+  const ownership = firestoreOwnership(db)
+  const pendingMemberships = new WeakMap<
+    SearchScope, ReturnType<typeof ownership.memberships>
+  >()
+
+  function readMemberships(scope: SearchScope) {
+    const pending = pendingMemberships.get(scope)
+    if (pending) return pending
+    const read = ownership.memberships(scope.subject).finally(() => pendingMemberships.delete(scope))
+    pendingMemberships.set(scope, read)
+    return read
+  }
+
+  async function visibleOwners(scope: SearchScope) {
+    const { subject, ownerId } = scope
     if (ownerId) return [ownerId]
-    const memberships = await firestoreOwnership(db).memberships(subject)
+    const memberships = await readMemberships(scope)
     return [
       subject,
       ...memberships
@@ -35,11 +49,23 @@ export function firestoreSearch(db: Firestore): {
   }
 
   return {
-    async accounts({ subject, term, ownerId }) {
+    async accounts(scope) {
+      const { subject, term, ownerId } = scope
       if (ownerId) return []
-      return (await searchPublicProfiles(db, subject, term)).map(({ id, displayName }) => ({
-        kind: 'account', id, title: displayName,
-      }))
+      const [profiles, memberships] = await Promise.all([
+        searchPublicProfiles(db, subject, term),
+        readMemberships(scope),
+      ])
+      const organizations = filter(
+        memberships
+          .filter(({ id }) => id.startsWith('organization:'))
+          .map(({ id, name }) => ({ kind: 'organization' as const, id, title: name })),
+        term,
+      )
+      return [
+        ...profiles.map(({ id, displayName }) => ({ kind: 'account' as const, id, title: displayName })),
+        ...organizations,
+      ]
     },
     async repositories(query) {
       const owners = await visibleOwners(query)

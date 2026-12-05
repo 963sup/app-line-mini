@@ -105,6 +105,20 @@ test('按契約生成最小展示、聊天、HTTP 與私人 Command，所有輸�
     export const Route = createFileRoute('/projects/$ownerId/$projectNumber')({})
   `)
 
+  for (const route of [
+    '/projects/$ownerId',
+    '/projects/$ownerId/$projectNumber/settings',
+    '/repositories/$ownerId',
+    '/repositories/$ownerId/$repositoryId/actions',
+    '/repositories/$ownerId/$repositoryId/actions/runs/$runId',
+    '/repositories/$ownerId/$repositoryId/pulse',
+    '/repositories/$ownerId/$repositoryId/issues/$issueNumber',
+  ]) {
+    save('src/routes/' + route.slice(1).replaceAll('/', '.') + '.tsx',
+      "import { createFileRoute } from '@tanstack/react-router'\n" +
+      'export const Route = createFileRoute(' + JSON.stringify(route) + ')({})')
+  }
+
   const view: Decision = {
     context: 'help',
     operation: 'guide',
@@ -640,7 +654,7 @@ export function execute(actor?: unknown, input?: unknown, _port?: unknown) {
   writeFileSync(editable, retained + "\nimport '../../adapters/out/book.server.ts'\n")
   const invalidDependency = run('scripts/generate/sync-feature.ts', 'booking.book')
   assert.notEqual(invalidDependency.status, 0)
-  assert.match(invalidDependency.stderr, /booking\.book.*book\.server\.ts/)
+  assert.match(invalidDependency.stderr, /booking\/application\/commands\/book\.ts → \.\.\/\.\.\/adapters\/out\/book\.server\.ts/)
   assert.ok(existsSync(join(dir, paths(command).chat!)))
   writeFileSync(editable, retained)
   const chatOnly = { ...command, chat: undefined }

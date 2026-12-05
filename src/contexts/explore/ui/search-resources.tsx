@@ -69,7 +69,7 @@ export function ResourceSearch({
           <ul>
             {query.data.map((hit) => (
               <li key={hit.kind + hit.id}>
-                {{ account: 'Account', project: 'Project', repository: 'Repository' }[hit.kind]} · {renderHit(hit)}
+                {{ account: 'Account', organization: 'Organization', project: 'Project', repository: 'Repository' }[hit.kind]} · {renderHit(hit)}
               </li>
             ))}
           </ul>

@@ -42,14 +42,14 @@ test('個人專案清單失敗時仍可建立並重新讀回', async ({ page }) 
   await page.route('**/_serverFn/**', (route) => {
     if (failFirstRead && route.request().method() === 'POST' &&
         route.request().postData()?.includes('expectedSubject')) {
-      return route.fulfill({ status: 503 })
+      return route.fulfill({ status: 503, contentType: 'text/plain', body: 'Service Unavailable' })
     }
     return route.continue()
   })
   await page.goto('/')
   await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
   const group = page.getByLabel('Projects', { exact: true })
-  await expect(group.getByRole('alert')).toContainText('無法載入專案')
+  await expect(group.getByRole('alert')).toContainText('Service Unavailable')
   await group.getByRole('button', { name: '建立 Project' }).click()
   await group.getByLabel('專案名稱').fill(title)
   await group.getByRole('button', { name: '建立', exact: true }).click()
@@ -195,7 +195,7 @@ test('個人可從側欄建立專案並在重新整理後查看', async ({ page 
   await projects.getByRole('button', { name: '建立 Project' }).click()
   await projects.getByLabel('專案名稱').fill(title)
   await projects.getByRole('button', { name: '建立', exact: true }).click()
-  await expect(projects.getByRole('status')).toContainText('尚未確認建立結果')
+  await expect(projects.getByRole('alert')).toContainText('模擬建立成功後連線中斷')
   await projects.getByRole('button', { name: '確認建立結果' }).click()
   await expect(projects).toContainText(title)
   expect(submissions).toHaveLength(2)

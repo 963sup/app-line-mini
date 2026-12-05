@@ -130,7 +130,11 @@ function Home({ account, refreshSession, selected }: NonNullable<ReturnType<type
             })
           }
           renderHit={(hit) =>
-            hit.kind === 'account' ? (
+            hit.kind === 'organization' ? (
+              <Link to="/" search={{ workspace: hit.id }}>
+                {hit.title}
+              </Link>
+            ) : hit.kind === 'account' ? (
                 <Link to="/" search={{ workspace, team, view: 'profile', profile: hit.id }}>
                   {hit.title}
                 </Link>

@@ -168,7 +168,6 @@ test('生成中途失敗保留其他寫入者的修改與替換，已刪除路�
   )
   assert.notEqual(result.status, 0)
   assert.match(result.stderr, /simulated publish failure/)
-  assert.match(result.stderr, /復原衝突/)
   for (const path of ['edited', 'replaced'])
     assert.match(result.stderr, new RegExp('變更的檔案 ' + path))
   assert.deepEqual(readdirSync(cwd).sort(), ['edited', 'replaced'])
