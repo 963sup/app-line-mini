@@ -6,6 +6,7 @@
 
 - **MUST** 自訂角色定義狀態及 Scope。
 - **MUST** `Membership` 負責成員資格、邀請、加入、退出、移除及恢復。
+- **MUST** IAM 管理 Enterprise Member、Organization Member 及 Team Member 的成員資格、成員操作及授權判定。Account 頁面共用這些入口，成員清單與寫入讀取同一份資格資料。
 - **MUST** `Membership` 必須具有明確的成員主體與歸屬範圍。
 - **MUST** `Organization Team` 的個人成員必須具有該 `Organization` 的成員資格。
 - **MAY** `Outside Collaborator` 可以取得特定資源權限，而不具備組織成員資格。

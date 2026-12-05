@@ -92,6 +92,33 @@ for (const width of [390, 1280]) {
     expect(recovered.searchParams.get('from')).toBe('line')
     expect(recovered.hash).toBe('#menu')
     expect(submitted).not.toContain('  ')
+
+    for (const [menu, name, path, id] of [
+      ['Your organizations', '北區組織', '/organizations/', org],
+      ['Your enterprises', enterpriseName, '/enterprises/', enterprise],
+    ]) {
+      if (width < 768 && !(await page.getByRole('button', { name: 'Account menu' }).isVisible()))
+        await showSidebar()
+      await page.getByRole('button', { name: 'Account menu' }).click()
+      await page.getByRole('menuitem', { name: menu }).press('ArrowRight')
+      await page.getByRole('menuitem', { name, exact: true })
+        .and(page.locator('a[href^="' + path + encodeURIComponent(id) + '?"]')).click()
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+      expect(decodeURIComponent(new URL(page.url()).pathname)).toBe(path + id)
+      await page.getByText('Members', { exact: true }).click()
+      await expect(page.getByText(userId, { exact: true })).toBeVisible()
+      if (id === org) {
+        const teams = page.getByRole('region', { name: 'Team members' })
+        await teams.getByLabel('管理團隊成員').selectOption(ops)
+        await teams.getByLabel('使用者 ID').fill(userId)
+        await teams.getByRole('button', { name: '新增成員' }).click()
+        await expect(teams.getByText(userId, { exact: true })).toBeVisible()
+        await teams.getByRole('button', { name: '移除成員' }).click()
+        await expect(teams.getByText(userId, { exact: true })).toHaveCount(0)
+      }
+      await page.reload()
+      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+    }
   })
 }
 

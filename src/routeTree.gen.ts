@@ -15,6 +15,8 @@ import { Route as WorkspaceRichMenuRouteImport } from './routes/_workspace/rich-
 import { Route as WorkspaceToolsRouteRouteImport } from './routes/_workspace/tools/route'
 import { Route as ApiFirebaseSessionRouteImport } from './routes/api/firebase-session'
 import { Route as ApiFirebaseTokenRouteImport } from './routes/api/firebase-token'
+import { Route as WorkspaceEnterprisesEnterpriseIdRouteImport } from './routes/_workspace/enterprises.$enterpriseId'
+import { Route as WorkspaceOrganizationsOrganizationIdRouteImport } from './routes/_workspace/organizations.$organizationId'
 import { Route as WorkspaceToolsIndexRouteImport } from './routes/_workspace/tools/index'
 import { Route as WorkspaceToolsClimateRouteImport } from './routes/_workspace/tools/climate'
 import { Route as WorkspaceToolsDistanceRouteImport } from './routes/_workspace/tools/distance'
@@ -103,6 +105,18 @@ const ApiFirebaseTokenRoute = ApiFirebaseTokenRouteImport.update({
   path: '/api/firebase-token',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkspaceEnterprisesEnterpriseIdRoute =
+  WorkspaceEnterprisesEnterpriseIdRouteImport.update({
+    id: '/enterprises/$enterpriseId',
+    path: '/enterprises/$enterpriseId',
+    getParentRoute: () => WorkspaceRoute,
+  } as any)
+const WorkspaceOrganizationsOrganizationIdRoute =
+  WorkspaceOrganizationsOrganizationIdRouteImport.update({
+    id: '/organizations/$organizationId',
+    path: '/organizations/$organizationId',
+    getParentRoute: () => WorkspaceRoute,
+  } as any)
 const WorkspaceToolsIndexRoute = WorkspaceToolsIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -450,6 +464,8 @@ export interface FileRoutesByFullPath {
   '/rich-menu': typeof WorkspaceRichMenuRoute
   '/api/firebase-session': typeof ApiFirebaseSessionRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRoute
+  '/enterprises/$enterpriseId': typeof WorkspaceEnterprisesEnterpriseIdRoute
+  '/organizations/$organizationId': typeof WorkspaceOrganizationsOrganizationIdRoute
   '/tools/climate': typeof WorkspaceToolsClimateRoute
   '/tools/distance': typeof WorkspaceToolsDistanceRoute
   '/tools/geolocation': typeof WorkspaceToolsGeolocationRoute
@@ -514,6 +530,8 @@ export interface FileRoutesByTo {
   '/api/firebase-session': typeof ApiFirebaseSessionRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRoute
   '/': typeof WorkspaceIndexRoute
+  '/enterprises/$enterpriseId': typeof WorkspaceEnterprisesEnterpriseIdRoute
+  '/organizations/$organizationId': typeof WorkspaceOrganizationsOrganizationIdRoute
   '/tools/climate': typeof WorkspaceToolsClimateRoute
   '/tools/distance': typeof WorkspaceToolsDistanceRoute
   '/tools/geolocation': typeof WorkspaceToolsGeolocationRoute
@@ -577,6 +595,8 @@ export interface FileRoutesById {
   '/api/firebase-session': typeof ApiFirebaseSessionRoute
   '/api/firebase-token': typeof ApiFirebaseTokenRoute
   '/_workspace/': typeof WorkspaceIndexRoute
+  '/_workspace/enterprises/$enterpriseId': typeof WorkspaceEnterprisesEnterpriseIdRoute
+  '/_workspace/organizations/$organizationId': typeof WorkspaceOrganizationsOrganizationIdRoute
   '/_workspace/tools/climate': typeof WorkspaceToolsClimateRoute
   '/_workspace/tools/distance': typeof WorkspaceToolsDistanceRoute
   '/_workspace/tools/geolocation': typeof WorkspaceToolsGeolocationRoute
@@ -644,6 +664,8 @@ export interface FileRouteTypes {
     | '/rich-menu'
     | '/api/firebase-session'
     | '/api/firebase-token'
+    | '/enterprises/$enterpriseId'
+    | '/organizations/$organizationId'
     | '/tools/climate'
     | '/tools/distance'
     | '/tools/geolocation'
@@ -708,6 +730,8 @@ export interface FileRouteTypes {
     | '/api/firebase-session'
     | '/api/firebase-token'
     | '/'
+    | '/enterprises/$enterpriseId'
+    | '/organizations/$organizationId'
     | '/tools/climate'
     | '/tools/distance'
     | '/tools/geolocation'
@@ -770,6 +794,8 @@ export interface FileRouteTypes {
     | '/api/firebase-session'
     | '/api/firebase-token'
     | '/_workspace/'
+    | '/_workspace/enterprises/$enterpriseId'
+    | '/_workspace/organizations/$organizationId'
     | '/_workspace/tools/climate'
     | '/_workspace/tools/distance'
     | '/_workspace/tools/geolocation'
@@ -902,6 +928,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/firebase-token'
       preLoaderRoute: typeof ApiFirebaseTokenRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_workspace/enterprises/$enterpriseId': {
+      id: '/_workspace/enterprises/$enterpriseId'
+      path: '/enterprises/$enterpriseId'
+      fullPath: '/enterprises/$enterpriseId'
+      preLoaderRoute: typeof WorkspaceEnterprisesEnterpriseIdRouteImport
+      parentRoute: typeof WorkspaceRoute
+    }
+    '/_workspace/organizations/$organizationId': {
+      id: '/_workspace/organizations/$organizationId'
+      path: '/organizations/$organizationId'
+      fullPath: '/organizations/$organizationId'
+      preLoaderRoute: typeof WorkspaceOrganizationsOrganizationIdRouteImport
+      parentRoute: typeof WorkspaceRoute
     }
     '/_workspace/tools/': {
       id: '/_workspace/tools/'
@@ -1460,6 +1500,8 @@ interface WorkspaceRouteChildren {
   WorkspaceToolsRouteRoute: typeof WorkspaceToolsRouteRouteWithChildren
   WorkspaceRichMenuRoute: typeof WorkspaceRichMenuRoute
   WorkspaceIndexRoute: typeof WorkspaceIndexRoute
+  WorkspaceEnterprisesEnterpriseIdRoute: typeof WorkspaceEnterprisesEnterpriseIdRoute
+  WorkspaceOrganizationsOrganizationIdRoute: typeof WorkspaceOrganizationsOrganizationIdRoute
   WorkspaceProjectsOwnerIdProjectNumberRouteRoute: typeof WorkspaceProjectsOwnerIdProjectNumberRouteRouteWithChildren
   WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteWithChildren
   WorkspaceProjectsOwnerIdIndexRoute: typeof WorkspaceProjectsOwnerIdIndexRoute
@@ -1470,6 +1512,9 @@ const WorkspaceRouteChildren: WorkspaceRouteChildren = {
   WorkspaceToolsRouteRoute: WorkspaceToolsRouteRouteWithChildren,
   WorkspaceRichMenuRoute: WorkspaceRichMenuRoute,
   WorkspaceIndexRoute: WorkspaceIndexRoute,
+  WorkspaceEnterprisesEnterpriseIdRoute: WorkspaceEnterprisesEnterpriseIdRoute,
+  WorkspaceOrganizationsOrganizationIdRoute:
+    WorkspaceOrganizationsOrganizationIdRoute,
   WorkspaceProjectsOwnerIdProjectNumberRouteRoute:
     WorkspaceProjectsOwnerIdProjectNumberRouteRouteWithChildren,
   WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute:

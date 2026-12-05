@@ -4,7 +4,6 @@ import { useRepositoryList } from './repository-directory'
 import { useState, type ReactElement } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { repositoryListOptions, writeRepository } from './repository-queries'
-import { RepositoryAccessSettings } from './repository-access'
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -17,12 +16,10 @@ export function SidebarRepositories({
   ownerId,
   subject,
   renderLink,
-  onAccessChanged,
 }: {
   ownerId: string
   subject: string
   renderLink: (id: string) => ReactElement
-  onAccessChanged?: () => Promise<void>
 }) {
   const client = useQueryClient()
   const options = repositoryListOptions(subject, ownerId)
@@ -44,13 +41,6 @@ export function SidebarRepositories({
   return (
     <SidebarGroup aria-label="Repositories">
       <SidebarGroupLabel render={<Link to="/repositories/$ownerId" params={{ ownerId }} />}>Repositories</SidebarGroupLabel>
-      {allowed && ownerId.startsWith('organization:') && (
-        <RepositoryAccessSettings
-          organizationId={ownerId}
-          subject={subject}
-          onAccessChanged={onAccessChanged}
-        />
-      )}
       {isError && (
         <p role="alert">
           {failureText(error)}{' '}

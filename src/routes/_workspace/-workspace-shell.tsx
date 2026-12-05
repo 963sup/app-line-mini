@@ -1,6 +1,6 @@
 import { Fragment, useState, useCallback } from 'react'
 import { getRouteApi, Link, Outlet, useRouterState, useSearch } from '@tanstack/react-router'
-import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/react-query'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { CloudSun, LayoutTemplate, MapPin, Ruler, ScanLine } from 'lucide-react'
 import {
   SidebarGroup,
@@ -16,9 +16,8 @@ import {
 import { SignOutButton } from '../../contexts/iam/ui'
 import { WorkspaceLayout } from '../../layouts/workspace-layout'
 import { SidebarAccount, WorkspaceSwitcher, useAccountDirectory } from '../../contexts/account/ui'
-import { exploreScope } from '../../contexts/explore/ui'
 import type { MiniAppAccount } from '../../contexts/iam/ui'
-import { projectKeys, SidebarProjects } from '../../contexts/project/ui'
+import { SidebarProjects } from '../../contexts/project/ui'
 import { RepositoryDirectory, SidebarRepositories } from '../../contexts/repository/ui'
 import { WorkspaceContext } from './-workspace-context'
 import { featureLinks } from './-feature-links'
@@ -40,7 +39,17 @@ export default function WorkspaceShell(props: ShellProps) {
 }
 
 function WorkspaceSidebar({ account, refreshSession }: ShellProps) {
-  const { workspace, team } = Route.useSearch()
+  const search = Route.useSearch()
+  const containerId = useRouterState({
+    select: ({ matches }) => {
+      const params = matches.at(-1)?.params
+      if (params && 'organizationId' in params) return params.organizationId
+      if (params && 'enterpriseId' in params) return params.enterpriseId
+      return undefined
+    },
+  })
+  const workspace = containerId ?? search.workspace
+  const team = containerId && containerId !== search.workspace ? undefined : search.team
   const view = useSearch({ strict: false }).view
   const home = useRouterState({ select: (state) => state.location.pathname === '/' })
   const directory = useAccountDirectory(account.id, workspace)
@@ -54,13 +63,6 @@ function WorkspaceSidebar({ account, refreshSession }: ShellProps) {
       ? directory.data.accounts.filter((account) => account.kind !== 'Enterprise')
       : []
   const navigate = Route.useNavigate()
-  const client = useQueryClient()
-  const refreshProjects = async () => {
-    await Promise.all([
-      client.invalidateQueries({ queryKey: projectKeys.ownerScope(account.id) }),
-      client.invalidateQueries({ queryKey: exploreScope(account.id) }),
-    ])
-  }
   const selectAccount = useCallback(
     (id: string, team?: string, replace = false) => {
       void navigate({
@@ -76,7 +78,7 @@ function WorkspaceSidebar({ account, refreshSession }: ShellProps) {
     [navigate],
   )
   return (
-    <WorkspaceContext.Provider value={{ account, refreshSession, resourceOwners, selected }}>
+    <WorkspaceContext.Provider value={{ account, refreshSession, resourceOwners, selected, directory }}>
       <WorkspaceLayout
         header={
           <WorkspaceSwitcher
@@ -123,7 +125,6 @@ function WorkspaceSidebar({ account, refreshSession }: ShellProps) {
                       params={{ ownerId, repositoryId: id }}
                     />
                   )}
-                  onAccessChanged={refreshProjects}
                   ownerId={ownerId}
                 />
               </Fragment>
@@ -194,7 +195,15 @@ function WorkspaceSidebar({ account, refreshSession }: ShellProps) {
                           ) : accounts.map((entry) => (
                             <DropdownMenuItem
                               key={entry.id}
-                              render={<Link to="/" search={{ workspace: entry.id }} />}
+                              render={kind === 'Organization' ? (
+                                <Link to="/organizations/$organizationId"
+                                  params={{ organizationId: entry.id }}
+                                  search={{ workspace: entry.id, team: undefined }} />
+                              ) : (
+                                <Link to="/enterprises/$enterpriseId"
+                                  params={{ enterpriseId: entry.id }}
+                                  search={{ workspace: entry.id, team: undefined }} />
+                              )}
                             >
                               {entry.name}
                             </DropdownMenuItem>

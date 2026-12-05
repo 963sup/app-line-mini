@@ -90,6 +90,8 @@ test('None、團隊 Read 與撤權一致套用於 Repository、Issue 與 Project
 
   await page.goto('/?' + new URLSearchParams({ workspace: organizationId }))
   await expect(toggle).toHaveAccessibleName('切換帳戶，' + organizationName)
+  await expect(page.getByRole('button', { name: 'Repository 存取設定', exact: true })).toHaveCount(0)
+  await page.goto('/organizations/' + encodeURIComponent(organizationId))
   await page.getByRole('button', { name: 'Repository 存取設定', exact: true }).click()
   await page.getByRole('combobox', { name: '組織基礎權限' }).selectOption('none')
   await page.getByRole('button', { name: '儲存基礎權限' }).click()
