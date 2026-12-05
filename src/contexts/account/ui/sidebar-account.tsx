@@ -4,16 +4,16 @@ import { SidebarFooter } from '../../../shadcn/components/ui/sidebar'
 
 export function SidebarAccount({
   account,
-  renderProfileLink,
+  renderMenu,
 }: {
   account: MiniAppAccount
-  renderProfileLink: (content: ReactElement) => ReactElement
+  renderMenu: (content: ReactElement) => ReactElement
 }) {
   const [failedPhoto, setFailedPhoto] = useState<string>()
 
   return (
     <SidebarFooter className="border-t border-sidebar-border">
-      {renderProfileLink(
+      {renderMenu(
         <>
           <span
             aria-hidden="true"

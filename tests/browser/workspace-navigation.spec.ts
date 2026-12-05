@@ -120,7 +120,8 @@ for (const width of [390, 1280]) {
       ).toBeVisible()
     }
     await openSidebar()
-    await page.getByRole('link', { name: '我的 Profile' }).click()
+    await page.getByRole('button', { name: 'Account menu' }).click()
+    await page.getByRole('menuitem', { name: 'Your profile' }).click()
     await page.getByRole('link', { name: '我的公開個人檔案' }).click()
     await selection()
     await openSidebar()
@@ -141,7 +142,8 @@ for (const width of [390, 1280]) {
 test('跨頁共用外框在 Firebase 登出後清除個人資料', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
-  await page.getByRole('link', { name: '我的 Profile' }).click()
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Your profile' }).click()
   const profile = page.getByRole('region', { name: '個人資料' })
   await expect(profile).toBeVisible()
   await expect(page.getByRole('button', { name: '登出', exact: true })).toHaveCount(0)
@@ -149,5 +151,5 @@ test('跨頁共用外框在 Firebase 登出後清除個人資料', async ({ page
   await page.getByRole('button', { name: '登出', exact: true }).click()
   await expect(page.getByRole('button', { name: '重新登入', exact: true })).toBeVisible()
   await expect(profile).toHaveCount(0)
-  await expect(page.getByRole('link', { name: '我的 Profile' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Account menu' })).toHaveCount(0)
 })

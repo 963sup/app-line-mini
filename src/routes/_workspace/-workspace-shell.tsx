@@ -9,6 +9,11 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
 } from '../../shadcn/components/ui/sidebar'
+import {
+  DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSub, DropdownMenuSubTrigger, DropdownMenuSubContent, DropdownMenuSeparator,
+} from '../../shadcn/components/ui/dropdown-menu'
+import { SignOutButton } from '../../contexts/iam/ui'
 import { WorkspaceLayout } from '../../layouts/workspace-layout'
 import { SidebarAccount, WorkspaceSwitcher, useAccountDirectory } from '../../contexts/account/ui'
 import { exploreScope } from '../../contexts/explore/ui'
@@ -163,15 +168,54 @@ function WorkspaceSidebar({ account, refreshSession }: ShellProps) {
         footer={
           <SidebarAccount
             account={account}
-            renderProfileLink={(content) => (
-              <Link
-                to="/"
-                search={{ workspace, team, view: 'profile' }}
-                aria-label="我的 Profile"
-                className="flex items-center gap-2 rounded-md px-2 py-1 hover:bg-sidebar-accent"
-              >
-                {content}
-              </Link>
+            renderMenu={(content) => (
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label="Account menu"
+                  className="flex w-full items-center gap-2 rounded-md px-2 py-1 text-left hover:bg-sidebar-accent"
+                >
+                  {content}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent side="top" align="start">
+                  <DropdownMenuItem render={<Link to="/" search={{ workspace, team, view: 'profile' }} />}>
+                    Your profile
+                  </DropdownMenuItem>
+                  {(['Organization', 'Enterprise'] as const).map((kind) => {
+                    const accounts = directory.isPlaceholderData || directory.data?.state !== 'ready'
+                      ? []
+                      : directory.data.accounts.filter((entry) => entry.kind === kind)
+                    const label = kind === 'Organization' ? 'organizations' : 'enterprises'
+                    return (
+                      <DropdownMenuSub key={kind}>
+                        <DropdownMenuSubTrigger>Your {label}</DropdownMenuSubTrigger>
+                        <DropdownMenuSubContent>
+                          {accounts.length === 0 ? (
+                            <DropdownMenuItem disabled>No {label}</DropdownMenuItem>
+                          ) : accounts.map((entry) => (
+                            <DropdownMenuItem
+                              key={entry.id}
+                              render={<Link to="/" search={{ workspace: entry.id }} />}
+                            >
+                              {entry.name}
+                            </DropdownMenuItem>
+                          ))}
+                        </DropdownMenuSubContent>
+                      </DropdownMenuSub>
+                    )
+                  })}
+                  <DropdownMenuItem render={<Link to="/repositories/$ownerId" params={{ ownerId: account.id }} />}>
+                    Your repositories
+                  </DropdownMenuItem>
+                  <DropdownMenuItem render={<Link to="/projects/$ownerId" params={{ ownerId: account.id }} />}>
+                    Your projects
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem render={<Link to="/" search={{ workspace, team, view: 'profile', tab: 'settings' }} />}>
+                    Settings
+                  </DropdownMenuItem>
+                  <SignOutButton menu />
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
           />
         }

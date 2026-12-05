@@ -5,7 +5,8 @@ import { expect, test } from '@playwright/test'
 test('從帳戶入口開啟 Profile，編輯名稱並在重新載入後保留', async ({ page, baseURL }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
-  await page.getByRole('link', { name: '我的 Profile' }).click()
+  await page.getByRole('button', { name: 'Account menu' }).click()
+  await page.getByRole('menuitem', { name: 'Your profile' }).click()
   await expect(page.getByRole('heading', { name: 'Profile', exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: '個人 Repositories' })).toBeVisible()
   const profile = page.getByRole('region', { name: '個人資料' })
@@ -30,7 +31,7 @@ test('登入者追蹤其他使用者，重載後從雙方清單定位並取消',
   const target = { id: login, name: 'Local owner' }
   await page.goto('/')
   await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
-  await expect(page.getByRole('link', { name: '我的 Profile' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible()
   const actor = { id: await readAccountId(page.request, new URL(baseURL!).origin), name: 'Local developer' }
   expect(actor.id).not.toBe(target.id)
   await page.goto('/?' + new URLSearchParams({ view: 'profile', profile: target.id }))
