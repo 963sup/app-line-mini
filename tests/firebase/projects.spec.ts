@@ -1,0 +1,151 @@
+import { expect, test } from '@playwright/test'
+import { mockToken } from '../../mocks/config/mock-values.ts'
+import {
+  emulatorHost,
+  emulatorPorts,
+  emulatorProject,
+} from '../../src/integrations/firebase/client/emulator-client.ts'
+
+test('從工作區登入、建立個人專案與儲存庫，重新整理後讀回', async ({ page, browser, baseURL }) => {
+  const login = page.getByRole('button', { name: '使用 LINE 登入', exact: true })
+  await page.goto('/')
+  await login.click()
+  const projects = page.getByLabel('Projects', { exact: true })
+  const title = 'Firestore 專案 ' + crypto.randomUUID()
+  await projects.getByRole('button', { name: '建立 Project' }).click()
+  await projects.getByLabel('專案名稱').fill(title)
+  await projects.getByRole('button', { name: '建立', exact: true }).click()
+  await expect(projects.getByText(title, { exact: true })).toBeVisible()
+
+  const headers = { origin: new URL(baseURL!).origin }
+  const own = await page.request.post('/api/account/read-account', { headers, data: {} })
+  expect(own.ok()).toBe(true)
+  const { account } = await own.json()
+  const repoName = 'firestore-' + crypto.randomUUID()
+  const created = await page.request.post('/api/repository/', {
+    headers,
+    data: { ownerId: account.id, name: repoName },
+  })
+  expect(created.ok()).toBe(true)
+  const { repository } = await created.json()
+  const repositories = page.getByLabel('Repositories', { exact: true })
+  await expect(repositories.getByText(repoName, { exact: true })).toBeVisible()
+  const renamed = repoName + '-renamed'
+  const change = (data: object) =>
+    page.request.post('/api/repository/manage', {
+      headers,
+      data: { id: repository.id, ...data },
+    })
+  expect((await change({ action: 'rename', name: renamed })).ok()).toBe(true)
+  await expect(repositories.getByText(renamed, { exact: true })).toBeVisible()
+  await expect(repositories.getByText(repoName, { exact: true })).toHaveCount(0)
+  await page.reload()
+  await expect(projects.getByText(title, { exact: true })).toBeVisible()
+  await expect(repositories.getByText(renamed, { exact: true })).toBeVisible()
+  expect((await change({ action: 'delete' })).ok()).toBe(true)
+  await expect(repositories.getByText(renamed, { exact: true })).toHaveCount(0)
+
+  const second = await browser.newPage()
+  try {
+    await second.goto(baseURL!)
+    await second.getByLabel('本機模擬的 LINE 使用者').selectOption({ label: 'Local owner' })
+    await second.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
+    await expect(second.getByRole('button', { name: /^切換帳戶，/ })).toBeVisible()
+    await expect(second.getByText(title, { exact: true })).toHaveCount(0)
+    expect((await second.request.get('/api/repository/?ownerId=' + account.id)).status()).toBe(403)
+  } finally {
+    await second.close()
+  }
+})
+
+test('直接連 Firestore 的讀寫不可繞過正式工作區授權', async ({ request, baseURL }) => {
+  const exchange = await request.post('/api/firebase-token', {
+    headers: { origin: new URL(baseURL!).origin },
+    data: { idToken: mockToken },
+  })
+  expect(exchange.ok()).toBe(true)
+  const { customToken } = await exchange.json()
+  const login = await request.post(
+    `http://${emulatorHost}:${emulatorPorts.auth.port}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=demo-local-key`,
+    { data: { token: customToken, returnSecureToken: true } },
+  )
+  expect(login.ok()).toBe(true)
+  const { idToken } = await login.json()
+  const base = `http://${emulatorHost}:${emulatorPorts.firestore.port}/v1/projects/${emulatorProject}/databases/(default)/documents`
+  const credentials: Record<string, string>[] = [{}, { Authorization: 'Bearer ' + idToken }]
+  for (const headers of credentials) {
+    expect((await request.get(base + '/projects', { headers })).status()).toBe(403)
+    expect(
+      (
+        await request.post(base + '/projects', {
+          headers,
+          data: { fields: { title: { stringValue: '直接寫入' } } },
+        })
+      ).status(),
+    ).toBe(403)
+  }
+})
+
+test('工作區即時撤權並清除畫面，正式入口同時拒絕舊操作', async ({ page, browser, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  await page.goto('/')
+  await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
+  await expect(page.getByRole('button', { name: '切換帳戶，Local developer' })).toBeVisible()
+
+  const member = await browser.newPage()
+  try {
+    await member.goto(baseURL!)
+    await member.getByLabel('本機模擬的 LINE 使用者').selectOption({ label: 'Local owner' })
+    await member.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
+    const switcher = member.getByRole('button', { name: /^切換帳戶，/ })
+    await expect(switcher).toHaveAccessibleName('切換帳戶，Local owner')
+    const headers = { origin }
+    const accountResult = await member.request.post('/api/account/read-account', {
+      headers,
+      data: {},
+    })
+    expect(accountResult.ok()).toBe(true)
+    const { account } = await accountResult.json()
+    const accountId = 'organization:' + crypto.randomUUID()
+    const name = '授權工作區 ' + crypto.randomUUID()
+    const post = (path: string, data: object) =>
+      page.request.post('/api/' + path, { headers, data })
+    expect((await post('account/manage-owners', { action: 'create', accountId, name })).ok()).toBe(
+      true,
+    )
+    const project = '組織 Project ' + crypto.randomUUID()
+    expect(
+      (
+        await post('project/create-project', {
+          organizationId: accountId,
+          title: project,
+          requestId: crypto.randomUUID(),
+        })
+      ).ok(),
+    ).toBe(true)
+    const membership = (action: string, expectedVersion: number) =>
+      post('iam/change-owner-eligibility', {
+        action,
+        expectedVersion,
+        accountId,
+        userId: account.id,
+      })
+    await switcher.click()
+    expect((await membership('add-member', 1)).ok()).toBe(true)
+    await member.getByRole('button', { name: name + ' 組織帳戶' }).click()
+    await expect(
+      member.getByLabel('Projects', { exact: true }).getByText(project, { exact: true }),
+    ).toBeVisible()
+    await expect(switcher).toHaveAccessibleName('切換帳戶，' + name)
+    expect((await membership('remove-member', 2)).ok()).toBe(true)
+    await expect(switcher).toHaveAccessibleName('切換帳戶，Local owner')
+    await expect(member.getByText(project, { exact: true })).toHaveCount(0)
+    const blocked = await member.request.post('/api/project/list-my-projects', {
+      headers,
+      data: { organizationId: accountId },
+    })
+    expect(blocked.status()).toBe(403)
+  } finally {
+    await member.close()
+  }
+})

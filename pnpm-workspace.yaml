@@ -1,0 +1,22 @@
+packages:
+  - tools/tanstack
+resolvePeersFromWorkspaceRoot: false
+minimumReleaseAgeExclude:
+  - '@tanstack/oracles@0.0.1'
+  - '@tanstack/eslint-plugin-oracles@0.0.1'
+allowBuilds:
+  '@ast-grep/cli@0.51.3': false
+  '@firebase/util': false
+  esbuild: false
+  protobufjs: false
+overrides:
+  '@tanstack/cli>diff': ^8.0.3
+  '@tanstack/publish-config>simple-git': ^4.0.1
+  '@microsoft/api-extractor>minimatch': ^3.1.4
+  '@microsoft/api-extractor>lodash': ^4.18.1
+  '@microsoft/tsdoc-config>ajv': ^8.18.0
+  'typedoc>minimatch': ^11.0.8
+  '@vue/language-core>minimatch': ^11.0.8
+  '@rushstack/node-core-library>ajv': ^8.18.0
+  '@tanstack/cli>zod': 4.6.7
+  '@tanstack/create>zod': 4.6.7

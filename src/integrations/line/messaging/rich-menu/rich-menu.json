@@ -1,0 +1,44 @@
+[
+  {
+    "title": "儀表板",
+    "icon": "▦",
+    "color": "#195442",
+    "kind": "message",
+    "value": "儀表板"
+  },
+  {
+    "title": "出勤",
+    "icon": "◷",
+    "color": "#245476",
+    "kind": "message",
+    "value": "出勤"
+  },
+  {
+    "title": "請假",
+    "icon": "☀",
+    "color": "#604471",
+    "kind": "message",
+    "value": "請假"
+  },
+  {
+    "title": "專案",
+    "icon": "▤",
+    "color": "#315c62",
+    "kind": "message",
+    "value": "專案"
+  },
+  {
+    "title": "補卡",
+    "icon": "✎",
+    "color": "#755135",
+    "kind": "message",
+    "value": "補卡"
+  },
+  {
+    "title": "審核",
+    "icon": "✓",
+    "color": "#404f78",
+    "kind": "message",
+    "value": "審核"
+  }
+]

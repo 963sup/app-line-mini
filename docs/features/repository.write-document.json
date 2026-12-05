@@ -1,0 +1,31 @@
+{
+  "context": "repository",
+  "operation": "write-document",
+  "kind": "command",
+  "title": "建立文件及追加版本",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Repository Document 與 Document Revision",
+  "permission": "來源 Repository 的有效 Owner，且來源未封存",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "intent-key",
+    "fields": [
+      "requestId"
+    ],
+    "meaning": "同一操作者及 Repository 的請求 ID 重送回傳同一版本，其他內容拒絕"
+  },
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-documents.server.ts"
+  }
+}

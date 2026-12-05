@@ -1,0 +1,364 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "components": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["kind", "name"],
+        "properties": {
+          "reuse": { "const": true },
+          "port": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+          "kind": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" },
+          "name": { "type": "string", "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$" }
+        }
+      }
+    },
+    "tanstack": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "enum": ["react-table", "react-charts", "react-form", "react-db", "ai-react", "react-virtual", "react-pacer", "react-hotkeys", "markdown/react", "highlight/core", "react-store", "react-query"] } },
+    "productionEnabled": { "type": "boolean" },
+    "context": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "operation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "kind": {
+      "enum": [
+        "query",
+        "command",
+        "view"
+      ]
+    },
+    "actor": {
+      "enum": [
+        "anonymous",
+        "line-user"
+      ]
+    },
+    "resource": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "permission": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "audience": {
+      "enum": [
+        "public",
+        "actor"
+      ]
+    },
+    "fallback": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S"
+    },
+    "idempotency": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strategy",
+        "fields",
+        "meaning"
+      ],
+      "properties": {
+        "strategy": {
+          "enum": [
+            "natural-key",
+            "intent-key"
+          ]
+        },
+        "fields": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][A-Za-z0-9_]*$"
+          }
+        },
+        "meaning": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "domain": {
+      "type": "boolean"
+    },
+    "dependency": {
+      "enum": [
+        "none",
+        "port",
+        "adapter"
+      ]
+    },
+    "api": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "rpc",
+          "http"
+        ]
+      }
+    },
+    "ui": {
+      "type": "boolean"
+    },
+    "pageLayout": { "const": "workspace" },
+    "page": {
+      "type": "string",
+      "pattern": "^/([a-z][a-z0-9-]*(/([a-z][a-z0-9-]*|[$][a-z][a-zA-Z0-9]*))*)?$"
+    },
+    "staleTimeMs": { "type": "integer", "minimum": 0, "maximum": 2147483647 },
+    "searchParams": {
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$", "not": { "enum": ["idToken", "constructor", "prototype"] } }
+    },
+    "richMenu": {
+      "type": "boolean"
+    },
+    "line": {
+      "type": "object", "additionalProperties": false, "minProperties": 1,
+      "properties": {
+        "channelToken": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "enum": [
+          "issueChannelToken", "verifyChannelToken", "revokeChannelToken", "issueChannelTokenByJWT",
+          "verifyChannelTokenByJWT", "revokeChannelTokenByJWT", "getsAllValidChannelAccessTokenKeyIds",
+          "issueStatelessChannelToken", "issueStatelessChannelTokenByClientSecret", "issueStatelessChannelTokenByJWTAssertion"
+        ] } },
+        "liffAdmin": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "enum": [
+          "addLIFFApp", "getAllLIFFApps", "updateLIFFApp", "deleteLIFFApp"
+        ] } },
+        "queue": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "enum": [
+          "pushMessage", "multicast", "narrowcast", "broadcast"
+        ] } },
+        "bot": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "enum": [
+          "replyMessage", "pushMessage", "multicast", "narrowcast", "broadcast", "getProfile", "getBotInfo",
+          "getMessageQuota", "getMessageQuotaConsumption", "validateReply", "validatePush", "validateMulticast",
+          "validateNarrowcast", "validateBroadcast", "createRichMenu", "getRichMenu", "getRichMenuList",
+          "validateRichMenuObject", "deleteRichMenu", "setRichMenuImage", "getRichMenuImage", "setDefaultRichMenu",
+          "getDefaultRichMenuId", "cancelDefaultRichMenu", "linkRichMenuIdToUser", "getRichMenuIdOfUser",
+          "unlinkRichMenuIdFromUser", "createRichMenuAlias", "getRichMenuAlias", "getRichMenuAliasList",
+          "updateRichMenuAlias", "deleteRichMenuAlias", "getFollowers", "getGroupSummary", "getGroupMemberCount",
+          "getGroupMembersIds", "getGroupMemberProfile", "getRoomMemberCount", "getRoomMembersIds", "getRoomMemberProfile",
+          "getMessageContent", "getMessageContentPreview", "getMessageContentTranscodingByMessageId", "showLoadingAnimation",
+          "markMessagesAsReadByToken", "getWebhookEndpoint", "setWebhookEndpoint", "narrowcastWithHttpInfo", "getNarrowcastProgress", "pushMessageWithHttpInfo", "broadcastWithHttpInfo", "multicastWithHttpInfo",
+          "getNumberOfFollowers", "getNumberOfMessageDeliveries", "getFriendsDemographics", "issueLinkToken",
+          "createAudienceGroup", "getAudienceData", "getAudienceGroups", "addAudienceToAudienceGroup",
+          "updateAudienceGroupDescription", "deleteAudienceGroup", "getNumberOfSentBroadcastMessages",
+          "getNumberOfSentMulticastMessages", "getNumberOfSentPushMessages", "getNumberOfSentReplyMessages",
+          "getMessageEvent", "getStatisticsPerUnit", "getRichMenuInsightDaily", "getRichMenuInsightSummary",
+          "getAggregationUnitUsage", "getAggregationUnitNameList", "leaveGroup", "leaveRoom", "testWebhookEndpoint",
+          "linkRichMenuIdToUsers", "unlinkRichMenuIdFromUsers", "validateRichMenuBatchRequest", "richMenuBatch",
+          "richMenuBatchWithHttpInfo", "getRichMenuBatchProgress", "createClickBasedAudienceGroup", "createImpBasedAudienceGroup",
+          "getSharedAudienceData", "getSharedAudienceGroups", "addUserIdsToAudience", "createAudienceForUploadingUserIds"
+        ] } },
+        "liff": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "enum": [
+          "getDecodedIDToken", "getIDToken", "getProfile", "getContext", "getFriendship", "requestFriendship", "getOS", "getLanguage", "isInClient",
+          "isLoggedIn", "isApiAvailable", "permission.query", "permission.getGrantedAll", "getAccessToken",
+          "sendToChat", "shareMessages", "sendMessages", "shareTargetPicker", "permanentLink.createUrlBy", "openWindow", "closeWindow",
+          "scanCodeV2", "permission.requestAll", "createShortcutOnHomeScreen", "login", "logout",
+          "getAppLanguage", "getVersion", "getLineVersion", "i18n.setLang", "permanentLink.setExtraQueryParam",
+          "isSubWindow", "subWindow.on", "subWindow.off", "subWindow.open", "subWindow.close", "subWindow.submit", "subWindow.cancel", "subWindow.getAppData",
+          "activity.getCallState", "activity.getRecordingState", "calendar.getEvents", "calendar.showEventCreationModal"
+        ] } },
+        "service": { "type": "array", "uniqueItems": true, "minItems": 1, "items": { "enum": [
+          "issueNotificationToken", "sendServiceMessage", "startSession", "notifySession"
+        ] } }
+      }
+    },
+    "chat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conversations",
+        "action"
+      ],
+      "oneOf": [
+        { "required": ["text", "postback"], "not": { "required": ["event"] } },
+        {
+          "required": ["event"],
+          "not": { "anyOf": [{ "required": ["text"] }, { "required": ["postback"] }] },
+          "properties": { "action": { "enum": ["reply", "open-page", "process-event"] } }
+        }
+      ],
+      "allOf": [
+        { "if": { "required": ["event"], "properties": { "event": { "const": "message" } } }, "then": { "required": ["messageType"] } },
+        { "if": { "required": ["message"] }, "then": { "properties": { "action": { "const": "reply" } },
+          "not": { "anyOf": [{ "required": ["reply"] }, { "required": ["format"] }] } } },
+        { "if": { "required": ["messageType"] }, "then": { "required": ["event"], "properties": { "event": { "const": "message" } } } },
+        { "if": { "required": ["event"], "properties": { "event": { "const": "messageEdited" } } }, "then": { "properties": { "conversations": { "type": "array", "items": { "const": "group" } } } } },
+        { "if": { "properties": { "action": { "const": "process-event" } } },
+          "then": { "required": ["event"], "not": { "required": ["format"] } } },
+        { "if": { "required": ["event"], "properties": { "event": { "enum": ["unfollow", "leave", "memberLeft", "unsend"] } } },
+          "then": { "properties": { "action": { "const": "process-event" } } } },
+        { "if": { "required": ["delivery"], "properties": { "delivery": { "const": "push" } } },
+          "then": { "properties": { "action": { "const": "private-command" } } } },
+        { "if": { "required": ["delivery"] }, "then": { "properties": { "action": { "enum": ["private-command", "process-event"] } } } },
+        {
+          "if": { "required": ["event"], "properties": { "event": { "enum": ["follow", "unfollow", "beacon", "accountLink", "videoPlayComplete"] } } },
+          "then": { "properties": { "conversations": { "type": "array", "items": { "const": "user" } } } }
+        },
+        {
+          "if": { "required": ["event"], "properties": { "event": { "enum": ["join", "leave", "memberJoined", "memberLeft"] } } },
+          "then": { "properties": { "conversations": { "type": "array", "items": { "enum": ["group", "room"] } } } }
+        }
+      ],
+      "properties": {
+        "delivery": { "enum": ["reply", "push", "none"] },
+        "event": { "enum": ["follow", "unfollow", "join", "leave", "memberJoined", "memberLeft", "unsend", "message", "messageEdited", "beacon", "videoPlayComplete", "accountLink"] },
+        "messageType": { "enum": ["text", "image", "audio", "video", "location", "sticker", "file"] },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "postback": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S",
+          "maxLength": 300
+        },
+        "conversations": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "user",
+              "group",
+              "room"
+            ]
+          },
+          "minItems": 1
+        },
+        "action": {
+          "enum": [
+            "open-page",
+            "process-event",
+            "private-command",
+            "reply"
+          ]
+        },
+        "message": {
+          "type": "object", "required": ["type"],
+          "properties": { "type": { "enum": ["text", "textV2", "sticker", "image", "audio", "video", "location", "imagemap", "template", "flex", "coupon"] },
+            "text": { "type": "string", "minLength": 1 },
+            "quickReply": {
+              "type": "object", "required": ["items"],
+              "properties": { "items": { "type": "array", "minItems": 1, "maxItems": 13,
+                "items": { "type": "object", "required": ["action"],
+                  "properties": { "action": { "type": "object", "required": ["type"],
+                    "if": { "properties": { "type": { "const": "uri" } } },
+                    "then": { "required": ["uri"], "properties": { "uri": { "type": "string", "minLength": 1 } } }
+                  } }
+                }
+              } }
+            }
+          },
+          "if": { "properties": { "type": { "enum": ["text", "textV2"] } } },
+          "then": { "required": ["text"] }
+        },
+        "format": { "enum": ["text", "flex"] },
+        "reply": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4500
+        }
+      }
+    },
+    "tests": {
+      "type": "boolean"
+    },
+    "reuse": {
+      "type": "object",
+      "propertyNames": {
+        "enum": [
+          "domain",
+          "useCase",
+          "port",
+          "adapter",
+          "composition",
+          "input",
+          "ui",
+          "queryOptions",
+          "test"
+        ]
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^src/[a-zA-Z0-9./-]+\\.tsx?$"
+      }
+    },
+    "httpErrors": {
+      "type": "object", "minProperties": 1,
+      "propertyNames": { "pattern": "^[a-z][a-z0-9-]*$", "not": { "enum": ["ok", "invalid", "forbidden", "conflict", "unauthenticated", "not-found"] } },
+      "additionalProperties": { "type": "integer", "minimum": 400, "maximum": 599 }
+    },
+    "method": {
+      "enum": [
+        "GET",
+        "POST"
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": { "anyOf": [{ "required": ["searchParams"] }, { "required": ["staleTimeMs"] }] },
+      "then": {
+        "required": ["page"],
+        "properties": {
+          "kind": { "const": "query" }, "actor": { "const": "anonymous" },
+          "api": { "type": "array", "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "kind": { "const": "command" } } },
+      "then": { "required": ["idempotency"] }
+    },
+    {
+      "if": { "properties": { "audience": { "const": "actor" } } },
+      "then": { "properties": { "actor": { "const": "line-user" } } }
+    },
+    {
+      "if": { "required": ["method"] },
+      "then": { "properties": { "api": { "type": "array", "minItems": 1 } } }
+    },
+    {
+      "if": { "required": ["method"], "properties": { "method": { "const": "GET" } } },
+      "then": { "properties": { "kind": { "const": "query" }, "actor": { "const": "anonymous" } } }
+    },
+    {
+      "if": { "properties": { "richMenu": { "const": true } } },
+      "then": { "required": ["page"], "properties": { "title": { "type": "string", "maxLength": 20 } } }
+    }
+  ],
+  "required": [
+    "context",
+    "operation",
+    "title",
+    "kind",
+    "actor",
+    "resource",
+    "permission",
+    "audience",
+    "fallback",
+    "domain",
+    "dependency",
+    "api",
+    "ui",
+    "richMenu",
+    "tests"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "context": "repository",
+  "operation": "manage-issue",
+  "kind": "command",
+  "title": "開立、指派與管理 Issue 狀態",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "開立、指派與管理 Issue 狀態",
+  "permission": "來源 Repository 成員可開立，有效 Owner 可指派、關閉及重開",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "http"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "intent-key",
+    "fields": [
+      "requestId"
+    ],
+    "meaning": "建立重送固定 ID；其餘寫入比對 Issue 版本"
+  },
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-issue.server.ts"
+  }
+}

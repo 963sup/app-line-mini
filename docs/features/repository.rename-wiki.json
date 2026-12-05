@@ -1,0 +1,33 @@
+{
+  "context": "repository",
+  "operation": "rename-wiki",
+  "kind": "command",
+  "title": "變更 Wiki 頁面的庫內路徑",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Wiki Page 的穩定識別與路徑歷史",
+  "permission": "來源 Repository 的有效 Owner，且來源未封存",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "repositoryId",
+      "slug",
+      "expectedPathVersion"
+    ],
+    "meaning": "路徑變更以舊路徑、目前路徑版本與新路徑辨識，歷史路徑只屬於原頁。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-wiki.server.ts"
+  }
+}

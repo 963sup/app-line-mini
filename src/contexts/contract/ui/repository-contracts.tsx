@@ -1,0 +1,211 @@
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '../../../shadcn/components/ui/button'
+import { Input } from '../../../shadcn/components/ui/input'
+import { run as read } from '../adapters/in/read-contracts.functions'
+import { run as write } from '../adapters/in/write-contract.functions'
+
+import { ContractItemTraces } from './contract-item-traces'
+import { contractKeys } from './query-keys'
+
+type Scope = { repositoryId: string; subject: string }
+
+const fields = [
+  ['title', '合約名稱'],
+  ['partyA', '當事人一'],
+  ['partyB', '當事人二'],
+  ['terms', '生效條款'],
+] as const
+const itemFields = [
+  ['name', '履約標的'],
+  ['quantity', '數量'],
+  ['unit', '單位'],
+  ['priceMinor', '總價（最小貨幣單位）'],
+  ['currency', '貨幣代碼'],
+  ['delivery', '交付條件'],
+  ['acceptance', '驗收條件'],
+] as const
+
+export function RepositoryContracts({
+  scope,
+  contractId,
+  evidencePicker,
+  renderContract,
+  renderEvidence,
+  renderIssue,
+  canEdit = false,
+}: {
+  scope: Scope
+  contractId?: string
+  canEdit?: boolean
+  renderIssue?: (number: number, title: string) => ReactNode
+  evidencePicker?: ReactNode
+  renderContract?: (id: string, title: string) => ReactNode
+  renderEvidence?: (ref: { documentId: string; revisionId: string }) => ReactNode
+}) {
+  const [itemRows, setItemRows] = useState<string[]>(['first'])
+  const cache = useQueryClient()
+  const keys = contractKeys.scope(scope.subject, scope.repositoryId)
+  const intent = useRef<{ key: string; id: string } | undefined>(undefined)
+  const query = useQuery({
+    queryKey: contractKeys.detail(scope.subject, scope.repositoryId, contractId),
+    queryFn: async ({ signal }) => {
+      const result = await read({ data: { ...scope, contractId }, signal })
+      if (result.status === 'not-found') return null
+      if (result.status !== 'ok') throw new Error(result.status)
+      return result
+    },
+  })
+  const submit = useMutation({
+    mutationFn: async (data: {
+      fields: Record<string, FormDataEntryValue>
+      items: Record<string, string>[]
+    }) => {
+      const key = JSON.stringify(data)
+      if (intent.current?.key !== key) intent.current = { key, id: crypto.randomUUID() }
+      const result = await write({
+        data: {
+          ...data.fields,
+          items: data.items,
+          repositoryId: scope.repositoryId,
+          requestId: intent.current.id,
+        },
+      })
+      if (result.status === 'invalid-evidence')
+        throw new Error('請選擇同一 Repository 的有效證據版本。')
+      if (result.status === 'invalid') throw new Error('合約資料無效，請確認兩位當事人與條款。')
+      if (result.status !== 'ok') throw new Error(result.status)
+    },
+    onSuccess: () => {
+      intent.current = undefined
+      return cache.invalidateQueries({ queryKey: keys })
+    },
+  })
+  function register(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const data = new FormData(form)
+    const items = itemRows.map((row) =>
+      Object.fromEntries(
+        itemFields.map(([name]) => {
+          const key = row + '.' + name
+          const value = String(data.get(key) ?? '')
+          data.delete(key)
+          return [name, value]
+        }),
+      ),
+    )
+    submit.mutate({ fields: Object.fromEntries(data), items }, {
+      onSuccess: () => {
+        setItemRows(['first'])
+        form.reset()
+      },
+    })
+  }
+  if (query.isPending) return <p role="status">載入合約…</p>
+  if (query.isError)
+    return (
+      <p role="alert">
+        {String(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+      </p>
+    )
+  if (!query.data) return <p role="status">找不到可存取的合約。</p>
+  if (query.data.contracts)
+    return (
+      <section className="grid gap-4">
+        <h2 className="text-lg font-semibold">Contracts</h2>
+        {evidencePicker && (
+          <form onSubmit={register} className="grid max-w-xl gap-3">
+            <fieldset disabled={submit.isPending} className="grid gap-2">
+              <legend>登錄已生效合約</legend>
+              {fields.map(([name, label]) => (
+                <label className="grid gap-1" key={name}>
+                  {label}
+                  <Input required name={name} maxLength={512} />
+                </label>
+              ))}
+              {itemRows.map((row, index) => (
+                <fieldset className="grid gap-2" key={row}>
+                  <legend>履約標的 {index + 1}</legend>
+                  {itemFields.map(([name, label]) => (
+                    <label key={name}>
+                      {label}
+                      <Input required name={row + '.' + name} maxLength={512} />
+                    </label>
+                  ))}
+                  {itemRows.length > 1 && (
+                    <Button
+                      type="button"
+                      onClick={() => setItemRows((rows) => rows.filter((key) => key !== row))}
+                    >
+                      移除此標的
+                    </Button>
+                  )}
+                </fieldset>
+              ))}
+              <Button
+                type="button"
+                onClick={() => setItemRows((rows) => [...rows, crypto.randomUUID()])}
+              >
+                新增履約標的
+              </Button>
+              {evidencePicker}
+              <Button type="submit">登錄合約</Button>
+            </fieldset>
+            {submit.isError && <p role="alert">{submit.error.message}</p>}
+          </form>
+        )}
+        {query.data.contracts.length ? (
+          <ul>
+            {query.data.contracts.map((contract) => (
+              <li key={contract.id}>{renderContract?.(contract.id, contract.title)}</li>
+            ))}
+          </ul>
+        ) : (
+          <p>尚無合約。</p>
+        )}
+      </section>
+    )
+  const traces = query.data.traces ?? []
+  const latest = query.data.history?.[0]?.version
+  return (
+    <section className="grid gap-4">
+      {query.data.history?.map(({ version, baseline }) => (
+        <article key={version} className="grid gap-2">
+          <h2 className="text-lg font-semibold">{baseline.title}</h2>
+          <p>
+            生效基準 {version} · {baseline.parties.join('／')}
+          </p>
+          <p className="whitespace-pre-wrap">{baseline.terms}</p>
+          <h3>履約標的</h3>
+          <ul>
+            {baseline.items.map((item) => (
+              <li key={item.id}>
+                {item.name} · {item.quantity} {item.unit} · {item.currency} {item.priceMinor}
+                （最小貨幣單位）
+                <p>交付：{item.delivery}</p>
+                <p>驗收：{item.acceptance}</p>
+                {version === latest && contractId && renderIssue && (
+                  <ContractItemTraces
+                    {...scope}
+                    contractId={contractId}
+                    itemId={item.id}
+                    traces={traces.filter((t) => t.itemId === item.id)}
+                    canEdit={canEdit}
+                    renderIssue={renderIssue}
+                  />
+                )}
+              </li>
+            ))}
+          </ul>
+          <h3>證據版本</h3>
+          <ul>
+            {baseline.evidence.map((ref) => (
+              <li key={ref.revisionId}>{renderEvidence?.(ref)}</li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </section>
+  )
+}

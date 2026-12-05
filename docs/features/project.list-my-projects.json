@@ -1,0 +1,25 @@
+{
+  "context": "project",
+  "operation": "list-my-projects",
+  "title": "列出個人或組織專案與可見項目",
+  "kind": "query",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "個人或組織 Project、可見 Repository 連結與 Project Item",
+  "permission": "本人或組織成員",
+  "fallback": "登入後查看個人或組織專案",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "http",
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/project/adapters/out/firestore-project.server.ts"
+  }
+}

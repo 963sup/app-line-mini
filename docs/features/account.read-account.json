@@ -1,0 +1,21 @@
+{
+  "context": "account",
+  "operation": "read-account",
+  "title": "查看自己的平台帳號",
+  "kind": "query",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "平台帳號",
+  "permission": "IAM 僅允許本人讀取",
+  "fallback": "登入後查看自己的帳號",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "http"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true
+}

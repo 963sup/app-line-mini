@@ -1,0 +1,33 @@
+{
+  "context": "repository",
+  "operation": "revise-wiki",
+  "kind": "command",
+  "title": "建立或修訂 Wiki 頁面",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Repository Wiki Page 及其不可變版本",
+  "permission": "來源 Repository 的有效 Owner，且來源未封存",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "repositoryId",
+      "slug",
+      "expectedVersion"
+    ],
+    "meaning": "同一路徑及基底版本最多接受一筆修訂；相同操作者重送相同內容讀回成功。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-wiki.server.ts"
+  }
+}

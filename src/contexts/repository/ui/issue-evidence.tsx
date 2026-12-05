@@ -1,0 +1,84 @@
+import type { ReactNode } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Button } from '../../../shadcn/components/ui/button'
+import type { Issue, IssueEvidence } from '../contracts/index'
+import { run } from '../adapters/in/manage-issue-evidence.functions'
+import { repositoryKeys } from './query-keys'
+import { RepositoryEvidencePicker } from './repository-documents'
+
+export function IssueEvidenceReferences({
+  issue,
+  subject,
+  ownerId,
+  canManage,
+  renderEvidence,
+}: {
+  issue: Issue
+  subject: string
+  ownerId: string
+  canManage: boolean
+  renderEvidence: (e: IssueEvidence) => ReactNode
+}) {
+  const repositoryId = issue.repositoryId
+  const cache = useQueryClient()
+  const change = useMutation({
+    mutationFn: async (command: {
+      action: 'link' | 'unlink'
+      documentId: string
+      revisionId: string
+    }) => {
+      const result = await run({ data: { ...command, subject, repositoryId, issueId: issue.id } })
+      if (result.status !== 'ok') throw new Error(result.status)
+    },
+    onSuccess: () =>
+      cache.invalidateQueries({ queryKey: repositoryKeys.issues(subject, ownerId, repositoryId) }),
+  })
+  return (
+    <section aria-label="Issue 證據">
+      <h3>證據引用</h3>
+      {issue.evidence?.length ? (
+        <ul>
+          {issue.evidence.map((ref) => (
+            <li key={ref.revisionId}>
+              {renderEvidence(ref)}{' '}
+              {canManage && (
+                <Button
+                  disabled={change.isPending}
+                  onClick={() =>
+                    change.mutate({
+                      action: 'unlink',
+                      documentId: ref.documentId,
+                      revisionId: ref.revisionId,
+                    })
+                  }
+                >
+                  解除引用
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p>尚無證據引用。</p>
+      )}
+      {canManage && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault()
+            const fields = new FormData(e.currentTarget)
+            const doc = fields.get('documentId')
+            const rev = fields.get('revisionId')
+            if (typeof doc === 'string' && typeof rev === 'string')
+              change.mutate({ action: 'link', documentId: doc, revisionId: rev })
+          }}
+        >
+          <RepositoryEvidencePicker scope={{ subject, repositoryId }} />
+          <Button type="submit" disabled={change.isPending}>
+            引用版本
+          </Button>
+        </form>
+      )}
+      {change.isError && <p role="alert">{change.error.message}</p>}
+    </section>
+  )
+}

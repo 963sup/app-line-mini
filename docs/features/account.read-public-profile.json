@@ -1,0 +1,24 @@
+{
+  "context": "account",
+  "operation": "read-public-profile",
+  "kind": "query",
+  "title": "讀取使用者公開摘要與追蹤清單",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "User 公開摘要與有方向的 Follow",
+  "permission": "任何有效登入 Session 可讀公開摘要；僅可寫入自己的追蹤關係",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/account/adapters/out/firestore-follow.server.ts"
+  }
+}

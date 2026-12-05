@@ -1,0 +1,31 @@
+{
+  "context": "repository",
+  "operation": "transfer-repository",
+  "kind": "command",
+  "title": "移轉 Repository 所有權",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Repository、來源及目的所有者",
+  "permission": "操作者同時具有來源與目的工作區管理權，Repository 未封存。",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "intent-key",
+    "fields": [
+      "requestId"
+    ],
+    "meaning": "同一操作者與 Repository 的請求識別綁定相同來源與目的。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-repository.server.ts"
+  }
+}

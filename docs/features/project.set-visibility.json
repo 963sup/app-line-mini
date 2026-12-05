@@ -1,0 +1,32 @@
+{
+  "context": "project",
+  "operation": "set-visibility",
+  "kind": "command",
+  "title": "設定對匿名訪客的可見性：Project",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Project 的可見性與讀取範圍",
+  "permission": "容器個人 Owner 或組織有效 Owner。",
+  "fallback": "重新確認 Session 及資源版本。",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "id",
+      "version"
+    ],
+    "meaning": "依已讀版本提交可見性。公開後再設私有，重送舊公開命令不能再次公開。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/project/adapters/out/firestore-project.server.ts"
+  }
+}

@@ -1,0 +1,18 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  authorizeAccountRead as canReadAccount,
+  canReadPublicProfile,
+} from '../../../iam/composition/account-access.server.ts'
+import { execute } from '../../application/queries/read-public-profile.ts'
+test('登入者可讀其他人的公開摘要，私人帳號摘要仍限本人', async () => {
+  assert.equal(canReadPublicProfile(''), false)
+  assert.ok(canReadPublicProfile('a'))
+  assert.equal(canReadAccount('a', 'b'), false)
+  assert.deepEqual(
+    await execute(false, 'b', undefined, async () => {
+      throw new Error('未授權不得查詢')
+    }),
+    { status: 'forbidden' },
+  )
+})

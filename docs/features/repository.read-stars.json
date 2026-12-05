@@ -1,0 +1,24 @@
+{
+  "context": "repository",
+  "operation": "read-stars",
+  "kind": "query",
+  "title": "讀取可見的 Repository 星標",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "User 對 Repository 的星標",
+  "permission": "以當前 Session 查證 Repository 來源讀取權",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-stars.server.ts"
+  }
+}

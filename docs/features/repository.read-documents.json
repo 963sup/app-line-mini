@@ -1,0 +1,24 @@
+{
+  "context": "repository",
+  "operation": "read-documents",
+  "kind": "query",
+  "title": "讀取 Repository 文件及歷史版本",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Repository Document 與 Document Revision",
+  "permission": "來源 Repository 可讀",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-documents.server.ts"
+  }
+}

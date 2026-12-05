@@ -1,0 +1,30 @@
+{
+  "context": "iam",
+  "operation": "change-owner-eligibility",
+  "title": "變更 Owner 成員資格或撤銷直接指派",
+  "kind": "command",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Enterprise 或 Organization 的 Owner 狀態",
+  "permission": "建立者初始化；後續由目標帳戶的有效 Owner 管理",
+  "fallback": "取得最新版本後重新確認操作",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "http"
+  ],
+  "httpErrors": { "last-owner": 409 },
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "accountId",
+      "expectedVersion"
+    ],
+    "meaning": "同一帳戶的預期版本最多成功變更一次"
+  }
+}

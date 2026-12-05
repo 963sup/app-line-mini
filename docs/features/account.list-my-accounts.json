@@ -1,0 +1,21 @@
+{
+  "context": "account",
+  "operation": "list-my-accounts",
+  "title": "列出可進入的帳戶",
+  "kind": "query",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "平台帳號",
+  "permission": "本人帳戶或目標帳戶的有效成員",
+  "fallback": "登入後查看自己的帳號",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "http"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true
+}

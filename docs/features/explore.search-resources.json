@@ -1,0 +1,24 @@
+{
+  "context": "explore",
+  "operation": "search-resources",
+  "kind": "query",
+  "title": "搜尋可讀取的 Repository 與 Project",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "來源容器的名稱與定位",
+  "permission": "當前 Session 對來源 Repository 或 Project 有讀取權",
+  "fallback": "重新登入或調整搜尋條件",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/explore/adapters/out/firestore-search.server.ts"
+  }
+}

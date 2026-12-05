@@ -1,0 +1,34 @@
+{
+  "context": "notification",
+  "operation": "set-notice-state",
+  "kind": "command",
+  "title": "設定個人通知狀態",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "接收者的 Issue 指派通知",
+  "permission": "當前 Session 是事件的接收者且仍能讀取來源儲存庫",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "subject",
+      "issueId",
+      "version",
+      "field"
+    ],
+    "meaning": "同一接收者與來源事件的單一欄位設定同一值，結果相同。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/notification/adapters/out/firestore-inbox.server.ts"
+  }
+}

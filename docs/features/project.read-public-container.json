@@ -1,0 +1,25 @@
+{
+  "context": "project",
+  "operation": "read-public-container",
+  "kind": "query",
+  "title": "匿名讀取公開Project",
+  "actor": "anonymous",
+  "audience": "public",
+  "resource": "Project 的可見性與讀取範圍",
+  "permission": "只查詢擁有者明確公開的容器與可公開來源。",
+  "fallback": "隱藏不可公開的資源。",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc",
+    "http"
+  ],
+  "method": "GET",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/project/adapters/out/firestore-project.server.ts"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "context": "repository",
+  "operation": "manage-milestones",
+  "kind": "command",
+  "title": "維護里程碑、開關狀態與 Issue 指派",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Repository Milestone 與 Issue 的選擇性歸屬",
+  "permission": "來源 Repository 的有效 Owner，且來源未封存",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "repositoryId",
+      "id"
+    ],
+    "meaning": "建立 ID 與庫內編號唯一；狀態變更比對版本。每個 Issue 同時最多歸屬一個里程碑。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-classifications.server.ts"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Project Issue 收錄命令",
+  "type": "object",
+  "required": ["projectId", "action"],
+  "$defs": { "identifier": { "type": "string", "pattern": "\\S", "maxLength": 512 } },
+  "properties": { "projectId": { "$ref": "#/$defs/identifier" } },
+  "oneOf": [
+    { "required": ["issueId"], "properties": { "action": { "const": "add" }, "issueId": { "$ref": "#/$defs/identifier" } } },
+    { "required": ["itemId"], "properties": { "action": { "const": "remove" }, "itemId": { "$ref": "#/$defs/identifier" } } }
+  ]
+}

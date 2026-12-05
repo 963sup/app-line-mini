@@ -1,0 +1,29 @@
+{
+  "context": "account",
+  "operation": "manage-teams",
+  "title": "建立團隊與設定團隊歸屬",
+  "kind": "command",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "指定帳戶的團隊",
+  "permission": "帳戶有效 Owner",
+  "fallback": "重新讀取帳戶版本與成員資格後再試",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "http"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "accountId",
+      "expectedVersion"
+    ],
+    "meaning": "同一帳戶的預期版本最多成功變更一次"
+  }
+}

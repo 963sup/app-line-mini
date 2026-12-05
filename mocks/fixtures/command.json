@@ -1,0 +1,44 @@
+{
+  "context": "fixture",
+  "productionEnabled": true,
+  "operation": "record",
+  "title": "測試操作",
+  "kind": "command",
+  "actor": "line-user",
+  "resource": "測試紀錄",
+  "permission": "測試帳號",
+  "audience": "actor",
+  "fallback": "測試環境",
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "subject"
+    ],
+    "meaning": "同一個測試身分使用同一筆紀錄"
+  },
+  "domain": true,
+  "dependency": "adapter",
+  "api": [
+    "rpc",
+    "http"
+  ],
+  "ui": true,
+  "page": "/fixture/record",
+  "richMenu": false,
+  "line": {
+    "queue": ["pushMessage"],
+    "bot": ["getProfile", "getMessageQuotaConsumption"],
+    "service": ["startSession", "notifySession"],
+    "liff": ["getProfile", "getIDToken", "getAccessToken", "isApiAvailable", "sendMessages", "shareTargetPicker", "permanentLink.createUrlBy", "permission.query"]
+  },
+  "chat": {
+    "text": "測試操作",
+    "postback": "action=fixture",
+    "conversations": [
+      "user",
+      "group"
+    ],
+    "action": "private-command"
+  },
+  "tests": true
+}

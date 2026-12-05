@@ -1,0 +1,24 @@
+{
+  "context": "repository",
+  "operation": "read-wiki",
+  "kind": "query",
+  "title": "依 Repository 路徑讀取 Wiki 清單及版本",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Repository Wiki Page 及其不可變版本",
+  "permission": "來源 Repository 可讀",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-wiki.server.ts"
+  }
+}

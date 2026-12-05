@@ -1,0 +1,151 @@
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Button } from '../../../shadcn/components/ui/button'
+import {
+  miniAppSession,
+  readPlatformSession,
+  resumeMiniAppLogin,
+} from '../../../composition/mini-app-access'
+import type { MiniAppAccount } from '../contracts/index'
+
+const MockLogin =
+  __LINE_LOCAL_MOCK__ || __FIREBASE_LOCAL__
+    ? lazy(() => import('../../../../mocks/line/mini-app/login'))
+    : undefined
+
+export function MiniAppAccess({
+  children,
+  guestContent,
+  onIdentityChange,
+}: {
+  children: (account: MiniAppAccount, refreshSession: () => void) => ReactNode
+  onIdentityChange?: () => void
+  guestContent?: ReactNode
+}) {
+  const [session, setSession] = useState<
+    | Awaited<ReturnType<typeof miniAppSession>>
+    | { state: 'error'; message: string; recover?: () => Promise<void> }
+  >()
+  const [attempt, retry] = useState(0)
+  const knownActor = useRef<string | null | undefined>(undefined)
+  useEffect(() => {
+    let generation = 0
+    async function load(read: typeof miniAppSession) {
+      const request = ++generation
+      try {
+        const current = await read()
+        if (request !== generation) return
+        const actor = current.state === 'authenticated' ? current.account.id : null
+        const changed = actor !== knownActor.current
+        knownActor.current = actor
+        setSession(current)
+        if (changed) onIdentityChange?.()
+      } catch (error) {
+        if (request === generation)
+          setSession({
+            state: 'error',
+            message: String(error),
+          })
+      }
+    }
+    let initializing = true
+    const refresh = () => {
+      if (initializing) return
+      void load(readPlatformSession)
+    }
+    void load(knownActor.current ? readPlatformSession : miniAppSession).finally(() => {
+      initializing = false
+    })
+    let stop: (() => void) | undefined
+    let mounted = true
+    void import('../../../integrations/firebase/client/auth')
+      .then(({ firebaseAuth }) => {
+        if (!mounted) return
+        let initialized = false
+        stop = firebaseAuth().onAuthStateChanged((user) => {
+          if (
+            initialized &&
+            knownActor.current !== undefined &&
+            knownActor.current !== (user?.uid ?? null)
+          )
+            refresh()
+          initialized = true
+        })
+      })
+      .catch((error: unknown) => {
+        if (mounted) {
+          ++generation
+          setSession({ state: 'error', message: String(error) })
+        }
+      })
+    window.addEventListener('focus', refresh)
+    return () => {
+      mounted = false
+      stop?.()
+      window.removeEventListener('focus', refresh)
+      generation++
+    }
+  }, [attempt, onIdentityChange])
+  if (!session) return <p>正在確認 LINE 登入狀態…</p>
+  if (session.state === 'error')
+    return (
+      <>
+        {guestContent}
+        <p role="alert">{session.message}</p>
+        <Button
+          onClick={() => {
+            if (session.recover) {
+              setSession(undefined)
+              void session.recover().catch((error: unknown) => {
+                setSession({
+                  ...session,
+                  message:
+                    String(error),
+                })
+              })
+              return
+            }
+            setSession(undefined)
+            retry((n) => n + 1)
+          }}
+        >
+          {session.recover ? '重新登入 LINE' : '重試'}
+        </Button>
+      </>
+    )
+  return session.state === 'authenticated' ? (
+    children(session.account, () => retry((n) => n + 1))
+  ) : (
+    <>
+      <SessionNotice
+        state={session.state}
+        onResume={() => {
+          resumeMiniAppLogin()
+          setSession(undefined)
+          retry((n) => n + 1)
+        }}
+      />
+      {guestContent}
+    </>
+  )
+}
+
+export function SessionNotice({
+  state,
+  onResume,
+}: {
+  state: 'login' | 'unconfigured' | 'expired' | 'signed-out'
+  onResume?: () => void
+}) {
+  if (state === 'signed-out') return <Button onClick={onResume}>重新登入</Button>
+  if (state === 'login' && MockLogin)
+    return (
+      <Suspense fallback={<p>載入登入選項…</p>}>
+        <MockLogin />
+      </Suspense>
+    )
+  return (
+    <p>
+      {state === 'unconfigured' ? '此環境尚未設定 LINE MINI App。' : '請重新開啟 LINE MINI App。'}
+    </p>
+  )
+}

@@ -1,0 +1,33 @@
+{
+  "context": "repository",
+  "operation": "manage-issue-relations",
+  "kind": "command",
+  "title": "連結與解除子議題及阻擋依賴",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "來源與對端 Issue 的工作拆解或阻擋",
+  "permission": "來源有效 Owner，子項另需目的庫有效 Owner，阻擋另需目的庫讀取權",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "kind",
+      "sourceId",
+      "targetId"
+    ],
+    "meaning": "兩個方向圖各自無環，同類型同向配對重送保持唯一。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-relations.server.ts"
+  }
+}

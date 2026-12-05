@@ -1,0 +1,24 @@
+{
+  "context": "repository",
+  "operation": "read-milestones",
+  "kind": "query",
+  "title": "讀取里程碑與 Issue 歸屬",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Repository Milestone 與 Issue 的選擇性歸屬",
+  "permission": "來源 Repository 可讀",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-classifications.server.ts"
+  }
+}

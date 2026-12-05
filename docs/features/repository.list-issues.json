@@ -1,0 +1,24 @@
+{
+  "context": "repository",
+  "operation": "list-issues",
+  "kind": "query",
+  "title": "列出 Repository 的 Issues",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "列出 Repository 的 Issues",
+  "permission": "來源 Repository 成員或本人",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "http"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-issue.server.ts"
+  }
+}

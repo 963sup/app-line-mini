@@ -1,0 +1,66 @@
+name: Production Rich Menu
+on:
+  push:
+    branches: [work]
+    paths:
+      - 'src/integrations/line/messaging/rich-menu/**'
+      - 'src/shadcn/components/ui/**'
+      - 'src/routes/rich-menu.tsx'
+      - 'tests/rich-menu-render/**'
+      - 'tests/rich-menu-publish.test.ts'
+      - 'scripts/verify/verify.ts'
+      - 'scripts/run-command.ts'
+      - 'package.json'
+      - '.github/workflows/rich-menu.yml'
+      - 'pnpm-lock.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-rich-menu
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.ref == 'refs/heads/work'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: work
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:rich-menu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rich-menu
+          path: dist/rich-menu/
+          if-no-files-found: error
+      - name: Record rendered revision
+        id: revision
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+    outputs:
+      revision: ${{ steps.revision.outputs.sha }}
+  publish:
+    needs: render
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.render.outputs.revision }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/download-artifact@v4
+        with:
+          name: rich-menu
+          path: dist/rich-menu
+      - run: pnpm line:menu:publish
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}

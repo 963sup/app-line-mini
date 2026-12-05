@@ -1,0 +1,32 @@
+{
+  "context": "project",
+  "operation": "set-item-archived",
+  "kind": "command",
+  "title": "封存或還原 Project Item",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Project Item 的封存狀態",
+  "permission": "有效 Project 管理者，來源 Issue 仍可讀",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "projectId",
+      "itemId"
+    ],
+    "meaning": "以 Item ID 設定目標封存狀態，重送不會改變來源或重複封存。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/project/adapters/out/firestore-project.server.ts"
+  }
+}

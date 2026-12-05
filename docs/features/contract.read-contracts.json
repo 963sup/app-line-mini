@@ -1,0 +1,24 @@
+{
+  "context": "contract",
+  "operation": "read-contracts",
+  "kind": "query",
+  "title": "讀取合約與基準歷史",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Repository Contract 與 Contract Item",
+  "permission": "來源 Repository 可讀",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "reuse": {
+    "adapter": "src/contexts/contract/adapters/out/firestore-contract.server.ts"
+  }
+}

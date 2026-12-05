@@ -1,0 +1,33 @@
+{
+  "context": "project",
+  "operation": "manage-issue-items",
+  "kind": "command",
+  "title": "收錄及移除 Project 的 Issue",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "收錄及移除 Project 的 Issue",
+  "permission": "Project 有效 Owner，收錄另需來源讀取權",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "http",
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "projectId",
+      "issueId"
+    ],
+    "meaning": "同一 Project 只收錄一筆來源 Issue；解除只移除指定收錄 ID"
+  },
+  "reuse": {
+    "adapter": "src/contexts/project/adapters/out/firestore-project.server.ts"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "context": "repository",
+  "operation": "manage-access",
+  "title": "管理組織 Repository 基礎權限與團隊讀取授權",
+  "kind": "command",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "目標組織與所屬 Repository 的組織團隊 Read 授權",
+  "permission": "目標組織的有效 Owner",
+  "fallback": "取得目前授權設定與版本後重試",
+  "domain": false,
+  "dependency": "adapter",
+  "api": ["http"],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": ["organizationId", "expectedVersion"],
+    "meaning": "基礎政策版本競爭時拒絕；團隊授權同一配對至多一筆，重送撤權維持移除"
+  },
+  "reuse": {
+    "adapter": "src/contexts/repository/adapters/out/firestore-access.server.ts"
+  }
+}

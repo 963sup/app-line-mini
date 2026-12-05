@@ -1,0 +1,124 @@
+import { createHash, randomUUID } from 'node:crypto'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { messagingApi } from '@line/bot-sdk'
+import { notificationSessions } from '../../mini-app/notification-sessions.server.ts'
+import { deliveryOutbox } from '../delivery/outbox.server.ts'
+import type { Batch, CommandJob } from '../events/events.ts'
+
+type Job = {
+  state: 'command' | 'pending' | 'sent' | 'rejected' | 'expired' | 'done' | 'authentication-required' | 'failed'
+  token: string | null
+  payload: CommandJob | messagingApi.Message | null
+  received: number
+  position: number
+  available: number
+  attempts: number
+}
+type Lease = { id: string; available: number }
+
+export function openInbox(db: Firestore) {
+  const records = db.collection('lineJobs')
+  const outbox = deliveryOutbox(db)
+  const eventRef = (destination: string, eventId: string) =>
+    records.doc(createHash('sha256').update(JSON.stringify([destination, eventId])).digest('hex'))
+
+  async function withLease(job: Lease, state: Job['state'], update: (transaction: Transaction, current: Job) => Partial<Job>) {
+    const reference = records.doc(job.id)
+    return db.runTransaction(async (transaction) => {
+      const current = (await transaction.get(reference)).data() as Job | undefined
+      if (current?.state !== state || current.available !== job.available) return false
+      transaction.update(reference, update(transaction, current))
+      return true
+    })
+  }
+  async function lease(state: 'command' | 'pending', now: number) {
+    return db.runTransaction(async (transaction) => {
+      const candidates = await transaction.get(
+        records.where('state', '==', state).where('available', '<=', now)
+          .orderBy('available').orderBy('received').orderBy('position').limit(20),
+      )
+      for (const record of candidates.docs) {
+        const job = record.data() as Job
+        if (state === 'pending' && (job.received <= now - 55_000 || !job.token)) {
+          transaction.update(record.ref, { state: 'expired', token: null, payload: null })
+          continue
+        }
+        if (state === 'command' && job.attempts >= 8) {
+          transaction.update(record.ref, { state: 'failed', token: null })
+          continue
+        }
+        const available = now + (state === 'command' ? 30_000 : 10_000)
+        const attempts = job.attempts + 1
+        transaction.update(record.ref, { available, attempts })
+        return { ...job, id: record.id, available, attempts }
+      }
+      return undefined
+    })
+  }
+
+  return {
+    outbox,
+    sessions: notificationSessions(db),
+    async renewCommand(job: Lease, now = Date.now()) {
+      const available = now + 30_000
+      if (await withLease(job, 'command', () => ({ available }))) job.available = available
+    },
+    async claimCommand(now = Date.now()) {
+      const job = await lease('command', now)
+      return job && { id: job.id, available: job.available, attempts: job.attempts, command: job.payload as CommandJob }
+    },
+    async completeCommand(job: Lease & { command: CommandJob }, text: string, now = Date.now()) {
+      const retryKey = randomUUID()
+      return withLease(job, 'command', (transaction, current) => {
+        const command = job.command
+        if (command.kind !== 'event' && command.delivery === 'push') {
+          outbox.add(transaction, retryKey, {
+            method: 'pushMessage', request: { to: command.context.subject, messages: [{ type: 'text', text }] },
+          }, now)
+          return { state: 'done', token: null, payload: null }
+        }
+        if (command.delivery !== 'reply') return { state: 'done', token: null, payload: null }
+        if (!current.token || current.received <= now - 55_000) return { state: 'expired', token: null, payload: null }
+        return { state: 'pending', available: now, payload: { type: 'text', text } }
+      })
+    },
+    skipUnauthenticated(job: Lease) {
+      return withLease(job, 'command', () => ({ state: 'authentication-required', token: null, payload: null }))
+    },
+    async failCommand(job: Lease & { attempts: number }) {
+      if (job.attempts >= 8) await withLease(job, 'command', () => ({ state: 'failed', token: null }))
+    },
+    retryFailed(destination: string, eventId: string, now = Date.now()) {
+      const reference = eventRef(destination, eventId)
+      return db.runTransaction(async (transaction) => {
+        if ((await transaction.get(reference)).get('state') !== 'failed') return false
+        transaction.update(reference, { attempts: 0, state: 'command', available: now })
+        return true
+      })
+    },
+    accept(batch: Batch, now = Date.now()) {
+      const jobs = new Map<string, Batch['jobs'][number]>()
+      for (const job of batch.jobs) if (!jobs.has(job.eventId)) jobs.set(job.eventId, job)
+      const distinct = [...jobs.values()]
+      if (!distinct.length) return Promise.resolve()
+      return db.runTransaction(async (transaction) => {
+        const references = distinct.map((job) => eventRef(batch.destination, job.eventId))
+        const existing = await transaction.getAll(...references)
+        for (const [index, job] of distinct.entries()) {
+          if (existing[index].exists) continue
+          transaction.create(references[index], {
+            state: job.command ? 'command' : 'pending', token: job.token, payload: JSON.parse(JSON.stringify(job.command ?? job.message)),
+            received: now, available: now, attempts: 0, position: index,
+          } satisfies Job)
+        }
+      })
+    },
+    async claim(now = Date.now()) {
+      const job = await lease('pending', now)
+      return job?.token && { id: job.id, token: job.token, available: job.available, message: job.payload as messagingApi.Message } || undefined
+    },
+    finish(job: Lease, state: 'sent' | 'rejected') {
+      return withLease(job, 'pending', () => ({ state, token: null, payload: null }))
+    },
+  }
+}

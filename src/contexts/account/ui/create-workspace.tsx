@@ -1,0 +1,99 @@
+import { useState } from 'react'
+import { useMutation } from '@tanstack/react-query'
+import type { AccountDirectoryEntry } from '../contracts/index'
+import { Button } from '../../../shadcn/components/ui/button'
+import { Input } from '../../../shadcn/components/ui/input'
+
+type Draft = { id: string; kind: 'organization' | 'enterprise' }
+
+export function CreateWorkspace({
+  selected,
+  onCreated,
+}: {
+  selected: AccountDirectoryEntry
+  onCreated: (id: string) => void
+}) {
+  const [draft, setDraft] = useState<Draft>()
+  const [unconfirmed, setUnconfirmed] = useState(false)
+  const creation = useMutation({
+    mutationFn: async ({ id, kind, name }: Draft & { name: string }) => {
+      const response = await fetch('/api/account/manage-owners', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          action: 'create',
+          accountId: id,
+          name,
+          organizationId: kind === 'enterprise' ? selected.id : undefined,
+        }),
+      }).catch(error => {
+        setUnconfirmed(true)
+        throw error
+      })
+      setUnconfirmed(response.status >= 500)
+      if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`.trim())
+      return id
+    },
+    onSuccess: onCreated,
+  })
+  function begin(kind: Draft['kind']) {
+    creation.reset()
+    setDraft({ id: kind + ':' + crypto.randomUUID(), kind })
+  }
+  if (!draft)
+    return (
+      <div className="grid gap-1 border-t pt-2">
+        <Button type="button" variant="ghost" onClick={() => begin('organization')}>
+          建立組織
+        </Button>
+        {selected.canCreateEnterprise && (
+          <Button type="button" variant="ghost" onClick={() => begin('enterprise')}>
+            建立企業
+          </Button>
+        )}
+      </div>
+    )
+  const label = draft.kind === 'organization' ? '組織' : '企業'
+  return (
+    <form
+      className="grid gap-2 border-t p-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (creation.isPending) return
+        if (unconfirmed && creation.variables) {
+          creation.mutate(creation.variables)
+          return
+        }
+        const name = String(new FormData(event.currentTarget).get('name') ?? '').trim()
+        if (name) creation.mutate({ ...draft, name })
+      }}
+    >
+      {draft.kind === 'enterprise' && <p>「{selected.name}」將成為此企業的第一個組織。</p>}
+      <label>
+        {label}名稱
+        <Input
+          name="name"
+          autoFocus
+          required
+          pattern={'.*\\S.*'}
+          maxLength={120}
+          disabled={creation.isPending || unconfirmed}
+        />
+      </label>
+      {creation.isError && <p role="alert">{String(creation.error)}{unconfirmed && ' 可重送同一筆請求。'}</p>}
+      <div className="flex gap-2">
+        <Button type="submit" disabled={creation.isPending}>
+          {unconfirmed ? '確認建立結果' : '確認建立' + label}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          disabled={creation.isPending || unconfirmed}
+          onClick={() => setDraft(undefined)}
+        >
+          取消
+        </Button>
+      </div>
+    </form>
+  )
+}

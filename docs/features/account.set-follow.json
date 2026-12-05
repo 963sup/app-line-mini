@@ -1,0 +1,32 @@
+{
+  "context": "account",
+  "operation": "set-follow",
+  "kind": "command",
+  "title": "追蹤或取消追蹤使用者",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "User 公開摘要與有方向的 Follow",
+  "permission": "任何有效登入 Session 可讀公開摘要；僅可寫入自己的追蹤關係",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "subject",
+      "profileId"
+    ],
+    "meaning": "同一對使用者每個方向只有一筆關係，設定同一狀態可重送。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/account/adapters/out/firestore-follow.server.ts"
+  }
+}

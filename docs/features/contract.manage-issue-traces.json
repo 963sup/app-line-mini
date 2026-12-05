@@ -1,0 +1,33 @@
+{
+  "context": "contract",
+  "operation": "manage-issue-traces",
+  "kind": "command",
+  "title": "連結及解除履約標的與 Issue",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Contract Item 與同庫 Issue 的履約追溯",
+  "permission": "來源 Repository 的有效 Owner，且來源未封存",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "contractId",
+      "itemId",
+      "issueNumber"
+    ],
+    "meaning": "依同庫 Issue 編號解析穩定 ID，同一配對最多一條追溯。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/contract/adapters/out/firestore-contract.server.ts"
+  }
+}

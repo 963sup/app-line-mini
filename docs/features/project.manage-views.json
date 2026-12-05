@@ -1,0 +1,32 @@
+{
+  "context": "project",
+  "operation": "manage-views",
+  "kind": "command",
+  "title": "管理 Project 已儲存視圖",
+  "actor": "line-user",
+  "audience": "actor",
+  "resource": "Project 所屬的 View 定義",
+  "permission": "Project 當前有效管理者，查詢採專案及來源授權。",
+  "fallback": "登入並重新確認來源權限及狀態",
+  "domain": false,
+  "dependency": "adapter",
+  "api": [
+    "rpc"
+  ],
+  "method": "POST",
+  "ui": false,
+  "richMenu": false,
+  "tests": true,
+  "productionEnabled": true,
+  "idempotency": {
+    "strategy": "natural-key",
+    "fields": [
+      "projectId",
+      "viewId"
+    ],
+    "meaning": "建立使用穩定 ID；修改與刪除比對已讀版本，刪除後保留已使用的 ID。"
+  },
+  "reuse": {
+    "adapter": "src/contexts/project/adapters/out/firestore-project.server.ts"
+  }
+}

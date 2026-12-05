@@ -1,0 +1,9 @@
+import type { AccountAccess } from '../ports/out/read-account.ts'
+
+export async function execute(actor: { subject: string }, input: { accountId?: string }, access: AccountAccess) {
+  const id = input.accountId ?? actor.subject
+  if (!access.canRead(actor.subject, id)) return { status: 'forbidden' } as const
+  const account = await access.find(id)
+  if (!account) return { status: 'unauthenticated' } as const
+  return { status: 'ok', account } as const
+}
