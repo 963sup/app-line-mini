@@ -55,6 +55,7 @@ import { Route as WorkspaceProjectsOwnerIdProjectNumberInsightsRouteImport } fro
 import { Route as WorkspaceProjectsOwnerIdProjectNumberSettingsRouteImport } from './routes/_workspace/projects/$ownerId/$projectNumber/settings'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdIndexRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/index'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/actions'
+import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/attendance'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/insights'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/issues/route'
 import { Route as WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRouteImport } from './routes/_workspace/repositories/$ownerId/$repositoryId/labels'
@@ -329,6 +330,12 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute =
     path: '/actions',
     getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute,
   } as any)
+const WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRoute =
+  WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRouteImport.update({
+    id: '/attendance',
+    path: '/attendance',
+    getParentRoute: () => WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute,
+  } as any)
 const WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute =
   WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRouteImport.update({
     id: '/insights',
@@ -503,6 +510,7 @@ export interface FileRoutesByFullPath {
   '/projects/$ownerId/$projectNumber/insights': typeof WorkspaceProjectsOwnerIdProjectNumberInsightsRoute
   '/projects/$ownerId/$projectNumber/settings': typeof WorkspaceProjectsOwnerIdProjectNumberSettingsRoute
   '/repositories/$ownerId/$repositoryId/actions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren
+  '/repositories/$ownerId/$repositoryId/attendance': typeof WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRoute
   '/repositories/$ownerId/$repositoryId/insights': typeof WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute
   '/repositories/$ownerId/$repositoryId/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute
   '/repositories/$ownerId/$repositoryId/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute
@@ -565,6 +573,7 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId': typeof WorkspaceRepositoriesOwnerIdIndexRoute
   '/projects/$ownerId/$projectNumber/insights': typeof WorkspaceProjectsOwnerIdProjectNumberInsightsRoute
   '/projects/$ownerId/$projectNumber/settings': typeof WorkspaceProjectsOwnerIdProjectNumberSettingsRoute
+  '/repositories/$ownerId/$repositoryId/attendance': typeof WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRoute
   '/repositories/$ownerId/$repositoryId/insights': typeof WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute
   '/repositories/$ownerId/$repositoryId/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute
   '/repositories/$ownerId/$repositoryId/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute
@@ -634,6 +643,7 @@ export interface FileRoutesById {
   '/_workspace/projects/$ownerId/$projectNumber/insights': typeof WorkspaceProjectsOwnerIdProjectNumberInsightsRoute
   '/_workspace/projects/$ownerId/$projectNumber/settings': typeof WorkspaceProjectsOwnerIdProjectNumberSettingsRoute
   '/_workspace/repositories/$ownerId/$repositoryId/actions': typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren
+  '/_workspace/repositories/$ownerId/$repositoryId/attendance': typeof WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRoute
   '/_workspace/repositories/$ownerId/$repositoryId/insights': typeof WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute
   '/_workspace/repositories/$ownerId/$repositoryId/labels': typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute
   '/_workspace/repositories/$ownerId/$repositoryId/milestones': typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute
@@ -703,6 +713,7 @@ export interface FileRouteTypes {
     | '/projects/$ownerId/$projectNumber/insights'
     | '/projects/$ownerId/$projectNumber/settings'
     | '/repositories/$ownerId/$repositoryId/actions'
+    | '/repositories/$ownerId/$repositoryId/attendance'
     | '/repositories/$ownerId/$repositoryId/insights'
     | '/repositories/$ownerId/$repositoryId/labels'
     | '/repositories/$ownerId/$repositoryId/milestones'
@@ -765,6 +776,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId'
     | '/projects/$ownerId/$projectNumber/insights'
     | '/projects/$ownerId/$projectNumber/settings'
+    | '/repositories/$ownerId/$repositoryId/attendance'
     | '/repositories/$ownerId/$repositoryId/insights'
     | '/repositories/$ownerId/$repositoryId/labels'
     | '/repositories/$ownerId/$repositoryId/milestones'
@@ -833,6 +845,7 @@ export interface FileRouteTypes {
     | '/_workspace/projects/$ownerId/$projectNumber/insights'
     | '/_workspace/projects/$ownerId/$projectNumber/settings'
     | '/_workspace/repositories/$ownerId/$repositoryId/actions'
+    | '/_workspace/repositories/$ownerId/$repositoryId/attendance'
     | '/_workspace/repositories/$ownerId/$repositoryId/insights'
     | '/_workspace/repositories/$ownerId/$repositoryId/labels'
     | '/_workspace/repositories/$ownerId/$repositoryId/milestones'
@@ -1209,6 +1222,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteImport
       parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute
     }
+    '/_workspace/repositories/$ownerId/$repositoryId/attendance': {
+      id: '/_workspace/repositories/$ownerId/$repositoryId/attendance'
+      path: '/attendance'
+      fullPath: '/repositories/$ownerId/$repositoryId/attendance'
+      preLoaderRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRouteImport
+      parentRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdRouteRoute
+    }
     '/_workspace/repositories/$ownerId/$repositoryId/insights': {
       id: '/_workspace/repositories/$ownerId/$repositoryId/insights'
       path: '/insights'
@@ -1436,6 +1456,7 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren =
 interface WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteChildren {
   WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren
   WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren
+  WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRoute
   WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute
   WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute
   WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute: typeof WorkspaceRepositoriesOwnerIdRepositoryIdMilestonesRoute
@@ -1459,6 +1480,8 @@ const WorkspaceRepositoriesOwnerIdRepositoryIdRouteRouteChildren: WorkspaceRepos
       WorkspaceRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren,
     WorkspaceRepositoriesOwnerIdRepositoryIdActionsRoute:
       WorkspaceRepositoriesOwnerIdRepositoryIdActionsRouteWithChildren,
+    WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRoute:
+      WorkspaceRepositoriesOwnerIdRepositoryIdAttendanceRoute,
     WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute:
       WorkspaceRepositoriesOwnerIdRepositoryIdInsightsRoute,
     WorkspaceRepositoriesOwnerIdRepositoryIdLabelsRoute:

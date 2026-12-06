@@ -1,11 +1,10 @@
 import { FieldPath, type Firestore, type Transaction } from 'firebase-admin/firestore'
-import type { IssueClosed } from '../../contracts/index.ts'
+import type { AttendanceEvent, IssueClosed, RepositoryEvent } from '../../contracts/index.ts'
 
-export type Subscriber = {
-  name: string
-  type: IssueClosed['type']
-  handle(tx: Transaction, event: IssueClosed): unknown | Promise<unknown>
-}
+export type Subscriber = { name: string } & (
+  | { type: IssueClosed['type']; handle(tx: Transaction, event: IssueClosed): unknown | Promise<unknown> }
+  | { type: AttendanceEvent['type']; handle(tx: Transaction, event: AttendanceEvent): unknown | Promise<unknown> }
+)
 
 export function firestoreEventBus(db: Firestore, subscribers: Subscriber[]) {
   const routes = new Map(subscribers.map((subscriber) => [subscriber.name, subscriber]))
@@ -14,7 +13,7 @@ export function firestoreEventBus(db: Firestore, subscribers: Subscriber[]) {
   const source = (repositoryId: string, id: string) =>
     db.collection('repositories').doc(repositoryId).collection('events').doc(id)
   const delivery = (id: string, name: string) => pending.doc(id + '.' + name)
-  const matching = (event: IssueClosed) => subscribers.filter((s) => s.type === event.type)
+  const matching = (event: RepositoryEvent) => subscribers.filter((s) => s.type === event.type)
 
   async function consume(id: string) {
     await db.runTransaction(async (tx) => {
@@ -24,10 +23,13 @@ export function firestoreEventBus(db: Firestore, subscribers: Subscriber[]) {
       const subscriber = routes.get(task.get('subscriber'))
       if (!subscriber) throw new Error('Unknown Repository event subscriber')
       const event = (await tx.get(source(task.get('repositoryId'), task.get('eventId')))).data() as
-        IssueClosed | undefined
+        RepositoryEvent | undefined
       if (!event || event.type !== subscriber.type)
         throw new Error('Missing or unexpected Repository event')
-      await subscriber.handle(tx, event)
+      if (event.type === 'issue.closed' && subscriber.type === 'issue.closed')
+        await subscriber.handle(tx, event)
+      else if (event.type !== 'issue.closed' && subscriber.type !== 'issue.closed')
+        await subscriber.handle(tx, event)
       tx.delete(ref)
     })
   }
@@ -39,7 +41,7 @@ export function firestoreEventBus(db: Firestore, subscribers: Subscriber[]) {
   }
 
   return {
-    publish(tx: Transaction, event: IssueClosed) {
+    publish(tx: Transaction, event: RepositoryEvent) {
       tx.create(source(event.repositoryId, event.id), event)
       for (const subscriber of matching(event)) {
         tx.create(delivery(event.id, subscriber.name), {
@@ -49,7 +51,7 @@ export function firestoreEventBus(db: Firestore, subscribers: Subscriber[]) {
         })
       }
     },
-    dispatch(event: IssueClosed) {
+    dispatch(event: RepositoryEvent) {
       return attempt(matching(event).map((s) => delivery(event.id, s.name).id))
     },
     async retryPending() {

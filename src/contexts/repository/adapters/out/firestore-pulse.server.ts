@@ -17,7 +17,7 @@ export function readRepositoryPulse(
         return { status: 'not-found' } as const
       const events = db.collection('repositories').doc(repositoryId).collection('events')
       const snapshot = await tx.get(
-        events.where('occurredAt', '>=', from).where('occurredAt', '<', until),
+        events.where('type', '==', 'issue.closed').where('occurredAt', '>=', from).where('occurredAt', '<', until),
       )
       return {
         status: 'ok',

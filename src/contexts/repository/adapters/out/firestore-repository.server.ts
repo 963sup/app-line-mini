@@ -289,6 +289,7 @@ export function firestoreRepositories(db: Firestore) {
             'discussions',
             'wikiPages',
           ].map(within),
+          repositories.doc(id).collection('attendanceOwners'),
           within('labels').where('deleted', '==', false),
           within('milestones').where('state', 'in', ['open', 'closed']),
         ]

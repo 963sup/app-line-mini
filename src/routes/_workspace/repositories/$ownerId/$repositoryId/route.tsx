@@ -96,6 +96,11 @@ function RepositoryShell({
             {label}
           </Link>
         ))}
+        {ownerId.startsWith('organization:') && (
+          <Link to="/repositories/$ownerId/$repositoryId/attendance" params={params}>
+            Attendance
+          </Link>
+        )}
         {canManage && (
           <Link to="/repositories/$ownerId/$repositoryId/settings" params={params}>
             Settings

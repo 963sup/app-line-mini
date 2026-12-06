@@ -61,3 +61,6 @@ export type AchievementRun = {
   conclusion: 'success'
   result: 'recorded' | 'earned' | 'already-earned' | 'not-applicable'
 }
+
+export type { AttendanceEvent, AttendanceInput, AttendanceSession } from './attendance.ts'
+export type RepositoryEvent = IssueClosed | import('./attendance.ts').AttendanceEvent
