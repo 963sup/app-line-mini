@@ -99,6 +99,11 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
   }) => { aliases.set(richMenuAliasId, richMenuId) })
   t.mock.method(client, 'getDefaultRichMenuId', async () => ({ richMenuId: active }))
   const activate = t.mock.method(client, 'setDefaultRichMenu', async (id: string) => { active = id })
+  aliases.set('old-attendance', 'attendance')
+  t.mock.method(client, 'deleteRichMenuAlias', async (alias: string) => {
+    assert.equal(alias, 'old-attendance')
+    aliases.delete(alias)
+  })
   const removed: string[] = []
   t.mock.method(client, 'getRichMenuList', async () => ({
     richmenus: [
@@ -119,11 +124,12 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
 
   await assert.rejects(publish, /upload failed/)
   assert.equal(active, legacyId)
-  assert.equal(aliases.size, 1)
+  assert.equal(aliases.size, 2)
   assert.deepEqual(removed, [])
   fail = false
   await publish()
   await publish()
+  assert.equal(aliases.has('old-attendance'), false)
   assert.equal(aliases.size, 3)
   assert.equal(activate.mock.callCount(), 1)
   assert.equal(uploads, 4)

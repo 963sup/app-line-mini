@@ -6,7 +6,7 @@ import { fingerprintedMenu } from './publish-grid.server.ts'
 
 type Client = Pick<messagingApi.MessagingApiClient, 'validateRichMenuObject' | 'getRichMenuAliasList' |
   'getRichMenu' | 'getDefaultRichMenuId' | 'createRichMenu' | 'createRichMenuAlias' |
-  'updateRichMenuAlias' | 'setDefaultRichMenu' | 'getRichMenuList' | 'deleteRichMenu'>
+  'updateRichMenuAlias' | 'setDefaultRichMenu' | 'getRichMenuList' | 'deleteRichMenu' | 'deleteRichMenuAlias'>
 type Images = Pick<messagingApi.MessagingApiBlobClient, 'setRichMenuImage'>
 type Artifact = { alias: string; definition: messagingApi.RichMenuRequest; png: Buffer }
 
@@ -71,8 +71,17 @@ export async function publishNative(client: Client, images: Images, artifacts: A
   for (const [alias, id] of desired) {
     if (liveAliases.get(alias) !== id) throw new Error('LINE 尚未確認新版選單 Alias：' + alias)
   }
-  const protectedIds = new Set([liveDefault, ...liveAliases.values()])
   const { richmenus } = await client.getRichMenuList()
+  const currentIds = new Set(desired.values())
+  const retiredAttendanceIds = new Set(richmenus?.filter(({ richMenuId, chatBarText }) =>
+    chatBarText === '出勤操作' && !currentIds.has(richMenuId),
+  ).map(({ richMenuId }) => richMenuId))
+  for (const [alias, id] of liveAliases) {
+    if (!retiredAttendanceIds.has(id)) continue
+    await client.deleteRichMenuAlias(alias)
+    liveAliases.delete(alias)
+  }
+  const protectedIds = new Set([liveDefault, ...liveAliases.values()])
   const deletedIds: string[] = []
   for (const { richMenuId, name, chatBarText } of richmenus ?? []) {
     if (protectedIds.has(richMenuId)) continue
