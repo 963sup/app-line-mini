@@ -73,11 +73,15 @@ export async function publishNative(client: Client, images: Images, artifacts: A
   }
   const protectedIds = new Set([liveDefault, ...liveAliases.values()])
   const { richmenus } = await client.getRichMenuList()
+  const deletedIds: string[] = []
   for (const { richMenuId, name, chatBarText } of richmenus ?? []) {
     if (protectedIds.has(richMenuId)) continue
-    if (richMenuId === active || chatBarText === '出勤操作' || /^workspace-native-[a-f0-9]{64}$/.test(name ?? ''))
+    if (richMenuId === active || chatBarText === '出勤操作' || /^workspace-native-[a-f0-9]{64}$/.test(name ?? '')) {
       await client.deleteRichMenu(richMenuId)
+      deletedIds.push(richMenuId)
+    }
   }
+  return { defaultId: liveDefault, menusBeforeCleanup: richmenus?.map(({ richMenuId, chatBarText }) => ({ richMenuId, chatBarText })), deletedIds }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -92,6 +96,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     png: await readFile(dir + '/' + alias + '.png'),
   })))
   const config = { channelAccessToken: required('LINE_CHANNEL_ACCESS_TOKEN') }
-  await publishNative(new messagingApi.MessagingApiClient(config),
+  const client = new messagingApi.MessagingApiClient(config)
+  const { basicId, displayName } = await client.getBotInfo()
+  console.log(JSON.stringify({ basicId, displayName }))
+  const result = await publishNative(client,
     new messagingApi.MessagingApiBlobClient(config), artifacts, manifest.defaultAlias)
+  console.log(JSON.stringify(result))
 }
