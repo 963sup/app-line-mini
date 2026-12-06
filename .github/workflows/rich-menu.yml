@@ -7,6 +7,8 @@ on:
       - 'src/shadcn/components/ui/**'
       - 'src/routes/_workspace/rich-menu.tsx'
       - 'scripts/line/render-rich-menu.ts'
+      - 'scripts/line/render-native-menu.ts'
+      - 'src/composition/rich-menu-render.server.ts'
       - 'tests/rich-menu-render/**'
       - 'tests/rich-menu-publish.test.ts'
       - 'scripts/verify/verify.ts'
@@ -27,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: work
+          ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -35,11 +37,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:rich-menu
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rich-menu
-          path: dist/rich-menu/
-          if-no-files-found: error
       - name: Record rendered revision
         id: revision
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -58,10 +55,11 @@ jobs:
           node-version: 24
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
-        with:
-          name: rich-menu
-          path: dist/rich-menu
-      - run: pnpm line:menu:publish
+      - name: Render native menus for production
+        run: pnpm line:menu:native:render
+        env:
+          VITE_LIFF_ID: ${{ vars.VITE_LIFF_ID || '2011311658-kM7IbHLi' }}
+      - name: Synchronize native menus
+        run: pnpm line:menu:native:publish
         env:
           LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}

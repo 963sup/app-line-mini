@@ -7,9 +7,13 @@ type MenuClient = Pick<messagingApi.MessagingApiClient, 'validateRichMenuObject'
   'getRichMenu' | 'createRichMenu' | 'setDefaultRichMenu'>
 type ImageClient = Pick<messagingApi.MessagingApiBlobClient, 'setRichMenuImage'>
 
-export async function publishGrid(client: MenuClient, images: ImageClient, menu: messagingApi.RichMenuRequest, png: Buffer) {
+export function fingerprintedMenu(menu: messagingApi.RichMenuRequest, png: Buffer) {
   const digest = createHash('sha256').update(JSON.stringify(menu)).update(png).digest('hex')
-  const definition = { ...menu, name: 'grid-' + digest }
+  return { ...menu, name: 'grid-' + digest }
+}
+
+export async function publishGrid(client: MenuClient, images: ImageClient, menu: messagingApi.RichMenuRequest, png: Buffer) {
+  const definition = fingerprintedMenu(menu, png)
   await client.validateRichMenuObject(definition)
   let previous: string | undefined
   try {

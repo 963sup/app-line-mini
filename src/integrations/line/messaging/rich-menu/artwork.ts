@@ -4,18 +4,22 @@ import * as attendance from 'lucide-react/icons/clock-3'
 import * as leave from 'lucide-react/icons/calendar-days'
 import * as projects from 'lucide-react/icons/panels-top-left'
 import * as correction from 'lucide-react/icons/clipboard-pen'
+import * as phone from 'lucide-react/icons/smartphone'
 import * as approval from 'lucide-react/icons/check'
 import type { LucideIconData } from 'lucide-react/types'
 import { bounds, size, type Tile } from './grid.ts'
 
-export const icons = { dashboard, attendance, leave, projects, correction, approval }
+export const icons = { dashboard, attendance, leave, projects, correction, approval, phone }
 
 export function isMenuIcon(value: string): value is keyof typeof icons {
   return Object.hasOwn(icons, value)
 }
 
 export function TileArtwork({ tile, index }: { tile: Tile; index: number }) {
-  const { width, height } = bounds(index)
+  return h(PanelArtwork, { tile, ...bounds(index) })
+}
+
+export function PanelArtwork({ tile, width, height }: { tile: Pick<Tile, 'title' | 'icon' | 'color'>; width: number; height: number }) {
   const r = parseInt(tile.color.slice(1, 3), 16)
   const g = parseInt(tile.color.slice(3, 5), 16)
   const b = parseInt(tile.color.slice(5), 16)
@@ -26,14 +30,14 @@ export function TileArtwork({ tile, index }: { tile: Tile; index: number }) {
     : undefined
   return h('div', { style: {
     display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column',
-    width, height, gap: 54, backgroundColor: tile.color, color, fontFamily: 'Noto Sans TC, sans-serif',
+    width, height, gap: Math.min(54, height / 12), backgroundColor: tile.color, color, fontFamily: 'Noto Sans TC, sans-serif',
   } }, [
-    icon ? h('svg', { key: 'icon', width: 158, height: 158, viewBox: '0 0 24 24',
+    icon ? h('svg', { key: 'icon', width: Math.min(158, height / 3), height: Math.min(158, height / 3), viewBox: '0 0 24 24',
       fill: 'none', stroke: color, strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round',
     }, icon.node.map(([tag, attributes]) => h(tag, attributes)))
       : h('span', { key: 'icon', style: { fontSize: 130 } }, tile.icon),
     h('span', { key: 'title', style: {
-      fontSize: Math.min(82, 720 / Math.max(1, Array.from(tile.title).length)), whiteSpace: 'nowrap',
+      fontSize: Math.min(82, height / 4, (width - 36) / Math.max(1, Array.from(tile.title).length)), whiteSpace: 'nowrap',
     } }, tile.title),
   ])
 }

@@ -1,3 +1,4 @@
+import type { ReactElement } from 'react'
 import { readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { Resvg } from '@resvg/resvg-js'
@@ -17,6 +18,12 @@ const subsets = Object.entries(ranges).map(([name, range]) => ({
 
 export async function renderMenu(tiles: Tile[]) {
   const menu = gridMenu(tiles)
+  return { menu, ...await renderArtwork(tiles, menuArtwork(tiles), size) }
+}
+
+export async function renderArtwork(
+  tiles: readonly Pick<Tile, 'title' | 'icon'>[], artwork: ReactElement, dimensions: { width: number; height: number },
+) {
   const points = new Set(tiles.flatMap(({ title, icon }) =>
     Array.from(title + (isMenuIcon(icon) ? '' : icon), (character) => character.codePointAt(0)!),
   ))
@@ -32,8 +39,8 @@ export async function renderMenu(tiles: Tile[]) {
     data: await readFile(require.resolve('@fontsource/noto-sans-tc/files/noto-sans-tc-' + name + '-400-normal.woff')),
     weight: 400 as const,
   })))
-  const svg = await satori(menuArtwork(tiles), { ...size, fonts })
+  const svg = await satori(artwork, { ...dimensions, fonts })
   const png = new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng()
   if (png.length > 1024 * 1024) throw new Error('無法匯出 1 MB 以內的 PNG')
-  return { menu, svg, png }
+  return { svg, png }
 }

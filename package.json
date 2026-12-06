@@ -57,6 +57,8 @@
 		"test:browser": "bash src/integrations/firebase/emulators.sh browser",
 		"test:rich-menu": "node scripts/verify/verify.ts rich-menu",
 		"test:rich-menu:publish": "node --test tests/rich-menu-publish.test.ts",
+		"line:menu:native:render": "node --env-file-if-exists=.env scripts/line/render-native-menu.ts",
+		"line:menu:native:publish": "node --env-file-if-exists=.env src/integrations/line/messaging/rich-menu/publish-native.server.ts",
 		"line:menu:render": "node scripts/line/render-rich-menu.ts",
 		"test:rich-menu:render": "pnpm line:menu:render && playwright test --config tests/rich-menu-render/playwright.config.ts",
 		"line:menu:publish": "node src/integrations/line/messaging/rich-menu/publish-grid.server.ts",

@@ -43,3 +43,83 @@ test('選單切換使用精確版型與有效 LINE Alias', async () => {
   tiles[0].value = 'Invalid/alias'
   assert.throws(() => gridMenu(tiles), /第 1 格/)
 })
+
+test('原生選單展開、跨頁、收合均指向同一契約中的 Alias', async () => {
+  const { nativeMenus } = await import('../src/integrations/line/messaging/rich-menu/native-menu.ts')
+  const [compact, first, second] = nativeMenus('https://miniapp.line.me/example', [
+    { alias: 'first', title: '第一頁', sections: [] },
+    { alias: 'second', title: '第二頁', sections: [] },
+  ])
+  assert.equal(compact.definition.size.height, 250)
+  assert.equal(compact.definition.areas[0].action.type, 'richmenuswitch')
+  assert.deepEqual(first.definition.areas[0].action, {
+    type: 'richmenuswitch', label: '第二頁', richMenuAliasId: 'second', data: 'tab=second',
+  })
+  assert.ok(second.definition.areas.some(({ action }) =>
+    action.type === 'richmenuswitch' && action.richMenuAliasId === compact.alias))
+  assert.ok(second.definition.areas.some(({ action }) => action.type === 'uri'))
+})
+
+test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async (t) => {
+  const { publishNative } = await import('../src/integrations/line/messaging/rich-menu/publish-native.server.ts')
+  const { nativeMenus } = await import('../src/integrations/line/messaging/rich-menu/native-menu.ts')
+  const client = new messagingApi.MessagingApiClient({ channelAccessToken: 'fixture' })
+  const images = new messagingApi.MessagingApiBlobClient({ channelAccessToken: 'fixture' })
+  const names = new Map<string, string>()
+  const aliases = new Map<string, string>()
+  const menus = nativeMenus('https://miniapp.line.me/example')
+  const artifacts = menus.map(({ alias, definition }) => {
+    const png = Buffer.alloc(24)
+    Buffer.from('89504e470d0a1a0a', 'hex').copy(png)
+    png.writeUInt32BE(definition.size.width, 16)
+    png.writeUInt32BE(definition.size.height, 20)
+    return { alias, definition, png }
+  })
+  let active = 'old'
+  let uploads = 0
+  let fail = true
+  t.mock.method(client, 'validateRichMenuObject', async () => {})
+  t.mock.method(client, 'getRichMenuAliasList', async () => ({
+    aliases: [...aliases].map(([richMenuAliasId, richMenuId]) => ({ richMenuAliasId, richMenuId })),
+  }))
+  t.mock.method(client, 'getRichMenu', async (id: string) => ({ name: names.get(id) }))
+  t.mock.method(client, 'createRichMenu', async ({ name }: { name: string }) => {
+    const id = String(names.size + 1)
+    names.set(id, name)
+    return { richMenuId: id }
+  })
+  t.mock.method(images, 'setRichMenuImage', async () => {
+    if (++uploads === 2 && fail) throw new Error('upload failed')
+  })
+  t.mock.method(client, 'createRichMenuAlias', async ({ richMenuAliasId, richMenuId }: {
+    richMenuAliasId: string; richMenuId: string
+  }) => { aliases.set(richMenuAliasId, richMenuId) })
+  t.mock.method(client, 'getDefaultRichMenuId', async () => ({ richMenuId: active }))
+  const activate = t.mock.method(client, 'setDefaultRichMenu', async (id: string) => { active = id })
+  const removed: string[] = []
+  t.mock.method(client, 'getRichMenuList', async () => ({
+    richmenus: [
+      { richMenuId: 'old', name: 'workspace-native-' + 'a'.repeat(64) },
+      { richMenuId: 'manual', name: '手動選單' },
+      ...[...names].map(([richMenuId, name]) => ({ richMenuId, name })),
+    ].filter(({ richMenuId }) => !removed.includes(richMenuId)),
+  }))
+  t.mock.method(client, 'deleteRichMenu', async (id: string) => {
+    assert.notEqual(active, 'old')
+    assert.ok(![...aliases.values()].includes(id))
+    removed.push(id)
+  })
+  const publish = () => publishNative(client, images, artifacts, menus[0].alias)
+
+  await assert.rejects(publish, /upload failed/)
+  assert.equal(active, 'old')
+  assert.equal(aliases.size, 0)
+  assert.deepEqual(removed, [])
+  fail = false
+  await publish()
+  await publish()
+  assert.equal(aliases.size, 2)
+  assert.equal(activate.mock.callCount(), 1)
+  assert.equal(uploads, 4)
+  assert.deepEqual(removed.sort(), ['1', '2', 'old'])
+})
