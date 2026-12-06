@@ -75,7 +75,10 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
     png.writeUInt32BE(definition.size.height, 20)
     return { alias, definition, png }
   })
-  let active = 'old'
+  const legacyId = 'richmenu-' + 'a'.repeat(32)
+  const aliasProtectedId = 'richmenu-' + 'b'.repeat(32)
+  aliases.set('manual-alias', aliasProtectedId)
+  let active = legacyId
   let uploads = 0
   let fail = true
   t.mock.method(client, 'validateRichMenuObject', async () => {})
@@ -100,26 +103,30 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
   t.mock.method(client, 'getRichMenuList', async () => ({
     richmenus: [
       { richMenuId: 'old', name: 'workspace-native-' + 'a'.repeat(64) },
+      { richMenuId: legacyId, name: '舊版手動選單' },
+      { richMenuId: aliasProtectedId, name: '仍有 Alias 的選單' },
       { richMenuId: 'manual', name: '手動選單' },
       ...[...names].map(([richMenuId, name]) => ({ richMenuId, name })),
     ].filter(({ richMenuId }) => !removed.includes(richMenuId)),
   }))
   t.mock.method(client, 'deleteRichMenu', async (id: string) => {
-    assert.notEqual(active, 'old')
+    assert.notEqual(active, legacyId)
     assert.ok(![...aliases.values()].includes(id))
     removed.push(id)
   })
-  const publish = () => publishNative(client, images, artifacts, menus[0].alias)
+  const publish = () => publishNative(client, images, artifacts, menus[0].alias, [legacyId, aliasProtectedId])
 
+  await assert.rejects(() => publishNative(client, images, artifacts, menus[0].alias, ['invalid']), /LINE_LEGACY_RICH_MENU_IDS/)
+  assert.equal(uploads, 0)
   await assert.rejects(publish, /upload failed/)
-  assert.equal(active, 'old')
-  assert.equal(aliases.size, 0)
+  assert.equal(active, legacyId)
+  assert.equal(aliases.size, 1)
   assert.deepEqual(removed, [])
   fail = false
   await publish()
   await publish()
-  assert.equal(aliases.size, 2)
+  assert.equal(aliases.size, 3)
   assert.equal(activate.mock.callCount(), 1)
   assert.equal(uploads, 4)
-  assert.deepEqual(removed.sort(), ['1', '2', 'old'])
+  assert.deepEqual(removed.sort(), ['1', '2', 'old', legacyId])
 })

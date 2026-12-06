@@ -16,7 +16,10 @@ function nativeDefinition({ definition, png }: Artifact) {
   return { ...menu, name: managedPrefix + menu.name.slice('grid-'.length) }
 }
 
-export async function publishNative(client: Client, images: Images, artifacts: Artifact[], defaultAlias: string) {
+export async function publishNative(client: Client, images: Images, artifacts: Artifact[], defaultAlias: string, legacyIds: readonly string[] = []) {
+  if (legacyIds.some(id => !/^richmenu-[a-f0-9]{32}$/.test(id)))
+    throw new Error('LINE_LEGACY_RICH_MENU_IDS 含有無效的選單 ID')
+  const legacy = new Set(legacyIds)
   const aliases = new Set(artifacts.map(({ alias }) => alias))
   if (!aliases.has(defaultAlias) || aliases.size !== artifacts.length ||
       [...aliases].some(alias => !/^[a-z0-9_-]{1,32}$/.test(alias)))
@@ -74,8 +77,10 @@ export async function publishNative(client: Client, images: Images, artifacts: A
   const protectedIds = new Set([liveDefault, ...liveAliases.values()])
   const { richmenus } = await client.getRichMenuList()
   for (const menu of richmenus ?? []) {
-    if (/^workspace-native-[a-f0-9]{64}$/.test(menu.name ?? '') && !protectedIds.has(menu.richMenuId))
-      await client.deleteRichMenu(menu.richMenuId)
+    const { richMenuId, name } = menu
+    if (protectedIds.has(richMenuId)) continue
+    if (legacy.has(richMenuId) || /^workspace-native-[a-f0-9]{64}$/.test(name ?? ''))
+      await client.deleteRichMenu(richMenuId)
   }
 }
 
@@ -91,6 +96,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     png: await readFile(dir + '/' + alias + '.png'),
   })))
   const config = { channelAccessToken: required('LINE_CHANNEL_ACCESS_TOKEN') }
+  const legacyIds = (process.env.LINE_LEGACY_RICH_MENU_IDS ?? '').split(/[\s,]+/).filter(Boolean)
   await publishNative(new messagingApi.MessagingApiClient(config),
-    new messagingApi.MessagingApiBlobClient(config), artifacts, manifest.defaultAlias)
+    new messagingApi.MessagingApiBlobClient(config), artifacts, manifest.defaultAlias, legacyIds)
 }
