@@ -1,3 +1,4 @@
+import { AccountManagement } from '../../contexts/account/ui'
 import { useState } from 'react'
 import { Members } from '../../contexts/iam/ui'
 import { useQueryClient } from '@tanstack/react-query'
@@ -55,9 +56,17 @@ export function WorkspaceAccountPage({ id, kind }: { id: string; kind: 'Organiza
           </ul>
         ) : <p className="text-sm text-muted-foreground">尚無可見團隊。</p>}
       </section>
-      {kind === 'Organization' && (
-        <OrganizationRepositoryAccess key={id} id={id} subject={workspace.account.id} />
-      )}
+      <AccountManagement
+        key={id}
+        accountId={id}
+        subject={workspace.account.id}
+        kind={kind}
+        name={data.selected.name}
+        teams={teams}
+        repositorySettings={kind === 'Organization'
+          ? <OrganizationRepositoryAccess id={id} subject={workspace.account.id} />
+          : undefined}
+      />
     </main>
   )
 }

@@ -118,6 +118,17 @@ for (const width of [390, 1280]) {
       }
       await page.reload()
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+      if (width === 1280) {
+        const teamName = '詳情頁團隊 ' + crypto.randomUUID()
+        await page.getByText(id === org ? '建立組織團隊' : '建立企業團隊', { exact: true }).click()
+        await page.getByLabel('團隊名稱', { exact: true }).fill(teamName)
+        await page.getByRole('button', { name: '建立團隊', exact: true }).click()
+        await expect(page.getByRole('region', { name: 'Teams' }).getByText(teamName)).toBeVisible()
+        await page.getByText('Settings', { exact: true }).click()
+        await page.getByLabel('名稱', { exact: true }).fill(name + ' 更新')
+        await page.getByRole('button', { name: '儲存名稱' }).click()
+        await expect(page.getByRole('heading', { name: name + ' 更新', exact: true })).toBeVisible()
+      }
     }
   })
 }
