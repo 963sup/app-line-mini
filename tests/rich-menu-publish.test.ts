@@ -103,7 +103,8 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
   t.mock.method(client, 'getRichMenuList', async () => ({
     richmenus: [
       { richMenuId: 'old', name: 'workspace-native-' + 'a'.repeat(64) },
-      { richMenuId: legacyId, name: '舊版手動選單' },
+      { richMenuId: legacyId, name: '舊版預設選單' },
+      { richMenuId: 'attendance', name: '舊版出勤選單', chatBarText: '出勤操作' },
       { richMenuId: aliasProtectedId, name: '仍有 Alias 的選單' },
       { richMenuId: 'manual', name: '手動選單' },
       ...[...names].map(([richMenuId, name]) => ({ richMenuId, name })),
@@ -114,10 +115,8 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
     assert.ok(![...aliases.values()].includes(id))
     removed.push(id)
   })
-  const publish = () => publishNative(client, images, artifacts, menus[0].alias, [legacyId, aliasProtectedId])
+  const publish = () => publishNative(client, images, artifacts, menus[0].alias)
 
-  await assert.rejects(() => publishNative(client, images, artifacts, menus[0].alias, ['invalid']), /LINE_LEGACY_RICH_MENU_IDS/)
-  assert.equal(uploads, 0)
   await assert.rejects(publish, /upload failed/)
   assert.equal(active, legacyId)
   assert.equal(aliases.size, 1)
@@ -128,5 +127,5 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
   assert.equal(aliases.size, 3)
   assert.equal(activate.mock.callCount(), 1)
   assert.equal(uploads, 4)
-  assert.deepEqual(removed.sort(), ['1', '2', 'old', legacyId])
+  assert.deepEqual(removed.sort(), ['1', '2', 'attendance', 'old', legacyId])
 })
