@@ -33,6 +33,10 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
       ),
     },
     resolve: { tsconfigPaths: true },
+    optimizeDeps: { exclude: ['@resvg/resvg-js'] },
+    environments: {
+      ssr: { optimizeDeps: { exclude: ['@resvg/resvg-js'] } },
+    },
     plugins: [
       ...(devtools ? (await import('@tanstack/devtools-vite')).devtools() : []),
       ...(command === 'build' && process.env.TANSTACK_REDACT === '1'
@@ -40,7 +44,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
         : []),
       tailwindcss(),
       tanstackStart({ spa: { enabled: process.env.VERCEL !== '1' } }),
-      ...(command === 'build' && process.env.VERCEL === '1' ? [nitro({ preset: 'vercel' })] : []),
+      ...(command === 'build' && process.env.VERCEL === '1' ? [nitro({ preset: 'vercel', traceDeps: ['@fontsource/noto-sans-tc'] })] : []),
       react(),
       {
         name: 'preview-spa-shell',

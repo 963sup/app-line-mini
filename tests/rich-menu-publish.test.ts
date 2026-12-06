@@ -29,3 +29,17 @@ test('上傳失敗時保留舊預設；相同產物再次發布時跳過', async
   assert.equal(create.mock.callCount(), 2)
   assert.equal(activate.mock.callCount(), 1)
 })
+
+test('選單切換使用精確版型與有效 LINE Alias', async () => {
+  const { gridMenu } = await import('../src/integrations/line/messaging/rich-menu/grid.ts')
+  const tiles = Array.from({ length: 6 }, () => ({
+    title: '下一頁', icon: 'dashboard', color: '#195442', kind: 'alias' as const, value: 'next-menu',
+  }))
+  const menu = gridMenu(tiles)
+  assert.deepEqual(menu.areas?.[5], {
+    bounds: { x: 1666, y: 843, width: 834, height: 843 },
+    action: { type: 'richmenuswitch', label: '下一頁', richMenuAliasId: 'next-menu', data: 'alias=next-menu' },
+  })
+  tiles[0].value = 'Invalid/alias'
+  assert.throws(() => gridMenu(tiles), /第 1 格/)
+})
