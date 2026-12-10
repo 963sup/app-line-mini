@@ -14,3 +14,5 @@
 - 以正式入口的可觀察結果驗收，依風險涵蓋拒絕、重讀、並行或重送。沿用[專案驗收入口](docs/development/pnpm.md#驗收入口)，交代實測範圍、結果與阻礙。完整跨層交付、發布驗收或明確要求時使用 `pnpm verify`（相容入口為 `pnpm verify:full`）。
 
 從根目錄編輯時，另讀目標路徑上適用的局部指引。查提案、裁決與取代關係時先讀[編號決策索引](docs/decisions/README.md)。業務規格查來源 Context 的章程；安置查 [src 指引](src/AGENTS.md)，工具、技能與操作方法依[任務索引](docs/development/README.md#任務路由矩陣)按需選讀。
+
+全庫程式碼文件與註解遵循 [Code Documentation](src/AGENTS.md#code-documentation)。
