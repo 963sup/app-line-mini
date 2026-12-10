@@ -6,6 +6,7 @@
 
 | 任務 | 指南 | 使用條件 |
 | --- | --- | --- |
+| 查找、提出或更新決策 | [編號決策索引](../decisions/README.md) | 先比對既有問題，依目前裁決狀態選擇目錄 |
 | 新功能、跨層設計、技術選擇與重構 | [基礎模型與技術棧](foundational-models.md) | 依根層及 src 指引推導適用語意、責任與原生實作；按需選讀，不新增固定流程 |
 | 領域邊界、業務操作與驗收                       | [Domain Map](../../src/contexts/domain-map.md) · [領域文件閱讀索引](../../src/contexts/README.md#領域文件閱讀索引) | 先定位現行所有者，再查來源語意與契約。候選設計須符合實施啟動條件                          |
 | TanStack Router、Start、Query、DB、Form 等實作 | [TanStack / Intent](tanstack.md#intent) | 不熟悉接線或版本差異時用 Intent 找相符技能；查上游實作用 tanstack-source 或鎖定版本原始碼 |

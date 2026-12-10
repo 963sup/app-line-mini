@@ -130,6 +130,8 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 ### 建議實施順序與未決事項
 
+各項提案、狀態與定案依據集中於[編號決策索引](../../docs/decisions/README.md)。例如群聊權威移交見 [0001](../../docs/decisions/README.md#decision-0001)，跨庫委派見 [0006](../../docs/decisions/README.md#decision-0006)。下列順序用於評估切片。
+
 1. **Conversation** 先驗證一條現有來源與人工決策旅程的獨立演進需求。核定政策世代、重送、失效與權威切換，現行 Interaction 仍有效。
 2. **Schedule、Finance、Knowledge** 各有獨立的最小手動旅程，可在章程條件成立後啟動。先用 Repository、IAM 與 File 的現行權威。Schedule 需安排角色及時區，Finance 需核銷與保存政策，Knowledge 需證據驗證及發布責任。群聊採用各自晚於有效的來源查證契約。
 3. **Content** 在第一個獨立保存需求核定時啟動。採用現行 File 即能滿足的交付不被此設計阻擋。原媒體保存授權、引用約束與清除主責須明示。
