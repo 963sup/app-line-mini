@@ -4,8 +4,8 @@
 
 ## 查詢規則
 
-1. 從儲存庫根目錄執行 `GRAPHIFY_OUT="$PWD/graphify-out" uv tool run --from graphifyy==0.9.126 graphify update .`，依目前工作樹更新程式碼圖譜 `graph.json` 與報告 `GRAPH_REPORT.md`，並從執行結果確認是否更新 `graph.html`。文件或圖像的語意索引由上游 Graphify 技能更新，有這類變更時也可直接回查目前工作樹中的文件。
-2. 用工作樹中的路徑或符號查詢，例如 `uv tool run --from graphifyy==0.9.126 graphify query 'repository-event-bus' --graph graphify-out/graph.json`。Graphify MCP 也讀取這份圖譜。先核對結果的起始節點，結果過廣時縮小深度或錨點。圖譜無法更新時記錄原因，並依根層規則用原始碼、AST 或 LSP 查證。
+1. 需要查圖且現有圖譜未涵蓋目標版本時，從儲存庫根目錄執行 `GRAPHIFY_OUT="$PWD/graphify-out" uv tool run --from graphifyy==0.9.126 graphify update .`，依目前工作樹更新程式碼圖譜 `graph.json` 與報告 `GRAPH_REPORT.md`，並從執行結果確認是否更新 `graph.html`。文件或圖像的語意索引由上游 Graphify 技能更新，有這類變更時也可直接回查目前工作樹中的文件。
+2. 用工作樹中的路徑或符號查詢，例如 `uv tool run --from graphifyy==0.9.126 graphify query 'repository-event-bus' --graph graphify-out/graph.json`。Graphify MCP 也讀取這份圖譜。先核對結果的起始節點，結果過廣時縮小深度或錨點。圖譜無法更新時記錄原因，並用原始碼、AST 或 LSP 查證。
 3. 沿候選關係回查實際匯入、呼叫位置和測試。動態分派及型別用 [TypeScript Native LSP](typescript-native-lsp.md) 驗證。授權與交易以正式入口及驗收結果為準。
 
 ## 產物保留與清理

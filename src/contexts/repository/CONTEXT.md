@@ -14,7 +14,7 @@ Issue 資源 API 使用 Owner、來源庫 ID 及庫內編號定位。Owner 與�
 
 建立 Repository 時，寫入交易以 Owner 與正規化名稱保留唯一名稱。重送同名請求時，若名稱仍被占用，入口回傳 `conflict`。Project 的建立入口以操作者、選用的 Organization 與請求 ID 對帳，同一請求可重讀先前建立的專案。兩者的資源識別與重送結果屬現有契約。[Repository 建立入口](../../bootstrap/operations/repository/repository/repositories.server.ts) · [名稱交易](../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [Project 建立入口](../../bootstrap/operations/project/project/create-project.server.ts)
 
-[Issue 規則](domain/issue/AGENTS.md) · [建立與管理契約](application/commands/issue/manage-issue.ts)
+[Issue 規則](domain/issue/README.md) · [建立與管理契約](application/commands/issue/manage-issue.ts)
 
 工序模板可手動輸入，也可由已登入的使用者從 PDF 或圖片擷取模板名稱及按順序排列的工序。辨識結果只帶入編輯表單，確認儲存才寫入個人模板庫。[模板頁面](../../app/features/repository/issue/issue-templates.tsx) · [工序辨識入口](../../routes/functions/repository/issue/recognize-issue-template.functions.ts)
 
@@ -87,3 +87,21 @@ Profile Contribution Graph 依相同來源的建立日期統計。具名存取�
 Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派事件使用 actorId，歷史指派缺少操作者時不以接收者代填。活動事件只對目前 Owner 範圍內有活動讀權的查閱者生效。Issue 詳情則由來源 Issue 的作者、目前指派與留言作者推導 Participants。[Repository 查詢](application/queries/repository/list-participants.ts) · [Issue 查詢](application/queries/issue/list-participants.ts)
 
 個人及組織庫共用同一 Repository ID、定位與生命週期。直接角色與團隊角色由庫文件保存。IAM 以授權時的組織及 Repository 快照決定能力。直接摘要讀者、公開摘要及業務成果各自具備獨立的可見性規則。
+
+## Repository Event Bus
+
+需要獨立業務反應的命令，將狀態、穩定事件 ID 及各訂閱者的待投遞紀錄原子提交。訂閱者只在當次回呼使用交易範圍，持久效果與投遞確認原子提交。投影依來源庫當下讀權與事件發生時間計算，Run 和重試次數只用於執行追蹤。[公開事件契約](contracts/index.ts) · [失敗與並行重送](../../../tests/integration/issue-achievement.test.ts)
+
+## 資源與活動範圍
+
+Repository 的來源 Owner 為 User 或 Organization。Issue、Discussion、Wiki 各自屬於一庫，流水編號在庫及資源命名空間內唯一且不重用。更名或移轉保留穩定 ID，重新評估權限及同 Owner 導覽。封存拒絕來源異動並保留歷史，清理前核對保留義務。標籤、里程碑、引用與定位由來源庫管理。
+
+簽到者須同時具組織資格與庫讀權，同人在同一活動範圍最多一筆進行中紀錄。活動、伺服器時間、重送憑據及事件原子提交。簽到與簽退各嘗試一次定位；啟用圍籬時精度範圍須完整落在單一地址內。座標只供有權本人及管理者查閱，禁止寫入公開摘要、事件或外部通知。移轉後新 Owner 只讀自己的活動範圍。
+
+Participants 由可見活動或 Issue 的作者、指派、留言推導，不持久化名單。Participant、Contributor、Watcher、Star 與未接受邀請皆無法授予協作權。角色變更比對授權版本，在庫內交易重查能力。[生命週期驗收](../../../tests/integration/resource-lifecycle.test.ts)
+
+[Repository Actions 領域契約](domain/actions/README.md)
+
+[File 領域契約](domain/file/README.md)
+
+[洞察（Pulse）領域契約](domain/pulse/README.md)

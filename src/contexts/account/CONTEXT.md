@@ -37,3 +37,9 @@ LINE 入口的 Token 依各 Channel 驗證。相同 Provider 的已驗證使用�
 Gist 可由擁有者查閱及編輯，其他查閱者只看到公開項目。每帳戶最多 30 筆；編輯與刪除須符合目前版本，容量與版本在同一筆交易核對。[正式入口](../../routes/functions/account/gists/gists.functions.ts) · [交易驗收](../../../tests/integration/account-gists-sponsors.test.ts)
 
 個人檔案可分享 LINE 推薦連結。新使用者確認建帳時，交易僅在推薦人個人帳戶仍存在時記錄 referredBy；既有帳戶沿用首次歸屬。
+
+Account 的帳戶種類為 User、Enterprise、Organization。Organization 可獨立或隸屬一個 Enterprise；Team 的所有者是 Enterprise 或 Organization。父子團隊同組織且無環，加入組織保留企業團隊原歸屬。User 與 Organization 各自擁有 Repository 或 Project。移除前檢查依賴並交接，並行治理始終保留有效 Owner。
+
+移除 Profile 時同交易登記以 UID 識別的 Auth 清理，拒絕舊憑證，由排程接續失敗工作。Account 按首次完成 Issue 的事件操作者授予成就，保留首次日期。公開與私人摘要的讀者資格由 [IAM 政策](../iam/CONTEXT.md)判定。[私人摘要測試](tests/application/directory/read-account.test.ts)
+
+[Follow（追蹤）領域契約](domain/follow/README.md)

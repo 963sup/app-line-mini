@@ -4,7 +4,7 @@ Firebase Auth UID 識別操作者，Firestore 保存業務事實，Cloud Storage
 
 ## 技能與工具觸發
 
-Firebase Auth、Firestore、Storage、Rules 或部署行為實作 MUST 先選用與實際問題相符的官方技能；已載入且版本未變可沿用。查專案、應用、Rules、資料庫、索引或部署事實 MUST 使用已配置 Firebase MCP 並核對目標；本地業務行為以鎖定 SDK、CLI、Emulator 及測試為證據，不必為純本地修改查詢無關遠端資源。工具不可用時記錄原因及官方替代證據，不擴權、不使用正式寫入憑證。必要註解依根層規則說明授權、交易重跑、訂閱生命週期與資料隔離原因。
+查平台作法時選相符的官方技能或鎖定 SDK。遠端專案、Rules、索引與部署狀態，以獲授權的 Firebase MCP 或原生 CLI 查證，先核對目標與權限。隔離的本地行為以 Emulator 及受影響測試驗證。
 
 ## 本機與驗收
 
@@ -16,7 +16,7 @@ Firebase Auth、Firestore、Storage、Rules 或部署行為實作 MUST 先選用
 
 ## 遠端查證
 
-先依[官方技能規則](../../AGENTS.md#官方-agent-工具)選取技能。Firebase MCP 由已安裝的 CLI 啟動，`--tools` 使用專案允許的固定工具清單，涵蓋專案、應用、Rules、資料庫與索引。查詢前從 `.firebaserc` 與回傳的專案身分核對目標。
+Firebase MCP 由已安裝的 CLI 啟動，`--tools` 使用專案允許的固定工具清單，涵蓋專案、應用、Rules、資料庫與索引。查詢前從 `.firebaserc` 與回傳的專案身分核對目標。
 
 ### Google Cloud MCP
 
@@ -31,3 +31,5 @@ Firebase Auth、Firestore、Storage、Rules 或部署行為實作 MUST 先選用
 IAM 和 Storage 查詢前先核對目標專案及資源，並以具備該項查詢權限的 Google 身分執行。配額專案由 `X-Goog-User-Project` 傳送，查詢目標依工具參數指定。以回傳的角色名稱、bucket 名稱或物件路徑核對查詢結果。
 
 [Firebase 設定](../../firebase.json) · [專案別名](../../.firebaserc) · [驗收包裝腳本](../../src/infrastructure/integrations/firebase/emulators/run.sh) · [MCP 設定](../../.codex/config.toml) · [Firebase Emulator CLI](https://firebase.google.com/docs/emulator-suite/install_and_configure) · [Firebase MCP](https://firebase.google.com/docs/ai-assistance/mcp-server)
+
+Firestore 與 Storage 客戶端存取預設拒絕。開放路徑前用部署同一套 Rules 驗證合法、匿名、越權及撤權。Snapshot 或工作區即時路徑變更時，從工作區驗證跨分頁更新、拒絕／取消與帳戶隔離。正式 App Check 在實際網域驗證 reCAPTCHA Enterprise 權杖交換後，逐服務啟用並讀回 enforcement mode。

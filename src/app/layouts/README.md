@@ -8,7 +8,7 @@
 | Project | [ProjectLayout](project/project-layout.tsx) 組合專案標頭、導航與子頁插槽。[Project Context](project/project-context.ts) 提供子頁所需的專案資料。 |
 | Tools | [ToolsLayout](tools/tools-layout.tsx) 組合返回連結與共用內容區。 |
 
-依共用外框的責任分組，各組以具名 `*-layout.tsx`、`*-entry.tsx` 或 `*-context.ts` 供外部使用。殼層實作、選單、導航、開發工具與範圍內 CSS 留在其所有者目錄。全域變數與主題歸 [Styles](../styles/AGENTS.md)。路由解析選取狀態並傳入具型別的連結和內容插槽，Feature 提供身份、權限資料、查詢及互動。 [路由分工](../../routes/README.md) · [UI 基礎元件](../../shadcn/README.md)
+依共用外框的責任分組，各組以具名 `*-layout.tsx`、`*-entry.tsx` 或 `*-context.ts` 供外部使用。殼層實作、選單、導航、開發工具與範圍內 CSS 留在其所有者目錄。全域變數與主題歸 [Styles](../README.md)。路由解析選取狀態並傳入具型別的連結和內容插槽，Feature 提供身份、權限資料、查詢及互動。 [路由分工](../../routes/README.md) · [UI 基礎元件](../../shadcn/README.md)
 
 共用外框控制內容邊距、標題尺度與頁首起點。各頁面決定表單、地圖、清單或視圖的寬度。內容需要限寬或捲動時，將規則放在對應區塊，頁首和頁籤維持共同的左邊緣。 [實施與驗收矩陣](../../../docs/archive/mini-app-layout-consistency.md)
 

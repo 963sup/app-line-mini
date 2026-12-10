@@ -1,6 +1,6 @@
 # Interaction
 
-Interaction 管理資源與 LINE 群組的綁定、能力生效時間，以及交互的資源解析與結果。從 [操作手冊](../../../docs/development/line-group-integration.md) 設定群組並操作，從 [設計及能力矩陣](../../../docs/design/line-group-interaction.md) 核對已交付範圍。開發者以 [AGENTS.md](AGENTS.md) 和 [CONTEXT.md](CONTEXT.md) 為準。
+Interaction 管理資源與 LINE 群組的綁定、能力生效時間，以及交互的資源解析與結果。從 [操作手冊](../../../docs/development/line-group-integration.md) 設定群組並操作，從 [設計及能力矩陣](../../../docs/design/line-group-interaction.md) 核對已交付範圍。開發者以 [Interaction 章程](CONTEXT.md) 為準。
 
 | 位置                   | 用途                                        |
 | ---------------------- | ------------------------------------------- |

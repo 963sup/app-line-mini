@@ -40,7 +40,7 @@
 | `@tanstack/intent`                                                                       | 依已安裝版本尋找與載入技能，步驟見下節。                                 |
 | `@tanstack/devtools-vite`、`@tanstack/react-devtools`、`@tanstack/react-router-devtools` | Vite 開發整合、React 工具面板與路由檢查。開發模式的載入方式見專案入口。  |
 
-[Vite 設定](../../vite.config.ts) · [開發工具面板](../../src/app/layouts/devtools/tanstack-devtools.tsx)
+[Vite 設定](../../vite.config.ts) · [開發工具面板](../../src/app/layouts/document/tanstack-devtools.tsx)
 
 ### 框架已帶入的工具
 
@@ -53,7 +53,7 @@
 | `@tanstack/devtools-event-client` | Devtools 已帶入事件客戶端；本庫開發面板目前呈現 Router 狀態。 | 確定要由應用程式發送事件給自訂面板時。例如要觀察異動成功與查詢失效的先後，可傳送操作名稱、階段及關聯識別，避開表單本文與憑證。 |
 | `@tanstack/hotkeys`               | React Hotkeys 已帶入核心。                                    | React 元件從 React adapter 使用快捷鍵；框架以外的模組需要直接管理快捷鍵註冊時，再評估核心入口。                                |
 
-[Vite 建置入口](../../vite.config.ts) · [目前的 Devtools 面板](../../src/app/layouts/devtools/tanstack-devtools.tsx)
+[Vite 建置入口](../../vite.config.ts) · [目前的 Devtools 面板](../../src/app/layouts/document/tanstack-devtools.tsx)
 
 ## Intent
 
@@ -63,7 +63,7 @@
 
 ### 實際技能載入與證據
 
-涉及 TanStack API、路由、資料路徑、快取、表單或建置接線的實作 MUST 先查清冊並載入最具體的相符技能；同一任務已取得且版本未變的技能可沿用。無相符技能時核對鎖定套件、型別及官方文件。SessionStart Hook 注入清冊、執行 list 或記錄 load 命令都不等同成功讀取適用技能；以實際載入內容及版本為準。Hook 不可用時直接使用 Intent CLI，不另建強制框架。純文案或與 TanStack 行為無關的變更不需額外載入。交付只記錄與決策有關的技能 ID、必要查證及阻礙，不要求逐步工具流水帳。
+調整陌生 API、跨層接線或處理版本差異時，載入相符的鎖定套件技能。已掌握的局部操作可直接查型別與呼叫端；套件升版後重新核對。Intent 清冊只供發現，技能內容由 CLI 按需讀取。
 
 ### 按工作找技能
 
@@ -85,11 +85,11 @@ pnpm exec tanstack libraries --json
 pnpm exec tanstack search-docs "server functions" --library start --json
 ```
 
-調整套件後，先確認來源與實際使用的版本，再編輯 `intent.skills`。用 `pnpm exec intent list --json` 核對可用 ID，再載入一項受影響的技能驗證。需要檢視完整對照表時使用 `pnpm exec intent install --map --dry-run`。根層指引保留查找與載入命令，讓根層到子目錄的專案指引能共用 Codex 預設的 32 KiB 額度。套件安裝狀態以鎖檔為準，技能可見性以 Intent 清單為準。
+調整套件後，先確認來源與實際使用的版本，再編輯 `intent.skills`。用 `pnpm exec intent list --json` 核對可用 ID，再載入一項受影響的技能驗證。需要檢視完整對照表時使用 `pnpm exec intent install --map --dry-run`。套件安裝狀態以鎖檔為準，技能可見性以 Intent 清單為準。
 
 ## TanStack Source MCP
 
-遇到 Router、Start 或其他 TanStack 套件的版本差異，或需要確認上游實作時，使用 `tanstack-source`。先依 [Intent](#intent) 載入相關技能，再從 [鎖檔](../../pnpm-lock.yaml) 取得實際版本。MCP 端點由 [專案設定](../../.codex/config.toml) 提供。
+遇到 Router、Start 或其他 TanStack 套件的版本差異，或需要確認上游實作時，使用 `tanstack-source`。按需查 [Intent](#intent)，從 [鎖檔](../../pnpm-lock.yaml) 取得實際版本。MCP 端點由 [專案設定](../../.codex/config.toml) 提供。
 
 1. 以 MCP 服務當前的 `tools/list` 確認可用工具與欄位。查詢帶入套件名、實際版本和公開 API，例如查 `@tanstack/react-start` 的 `createServerFn` 中介層如何執行。
 2. 核對回傳的來源路徑及版本或提交。若結果未標明版本，再用該版套件的型別宣告或上游發布標籤查證。

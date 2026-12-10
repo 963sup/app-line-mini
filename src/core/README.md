@@ -35,7 +35,7 @@ core/
     └── scope.ts
 ```
 
-目前八個能力目錄中，identity、operation、resource、transaction 有 TypeScript 實作；其餘四個只有 AGENTS.md，沒有公開執行入口。保留預留能力的指令覆蓋，首次有實際消費需求才建立實作。不要求每個目錄建立 index.ts 或共用基底類別。
+目前 identity、operation、resource、transaction 有 TypeScript 實作，其餘為預留位置。各能力的現況與入口見下表。
 
 ## 職責矩陣
 
@@ -206,7 +206,7 @@ Core 現有格式解析器的錯誤表示輸入不合法，不代表身分驗證
 
 | 檢查 | 通過條件 |
 | --- | --- |
-| pnpm check:architecture | Core 無反向匯入、越界依賴或循環；預留能力的指令覆蓋符合現行規範 |
+| pnpm check:architecture | Core 無反向匯入、越界依賴或循環；預留目錄按現行架構保留 |
 | pnpm typecheck | 共用型別、公開契約及實際消費者型別一致 |
 | pnpm check:contracts | 涉及 Operation 時，具名 ID、傳輸與契約接線符合清冊 |
 | 純函式 / 契約測試 | 格式、邊界、非法輸入與既有相容行為 |
@@ -218,4 +218,4 @@ AST 只能驗證可辨識的依賴結構，不能單獨證明共同語意、純�
 
 ## 驗收
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選擇架構、型別與受影響契約測試。Operation 變更驗證 check:contracts（已跑 check:architecture 不重複），交易、授權及身分變更依正式入口及整合測試驗收，必要時執行 pnpm verify:full。開發前查閱目標能力的 AGENTS.md，操作契約另讀 [Operation Contract](operation/README.md)。現行規範與 V2 目標不同時，先記錄差異並同步修正相關規範與驗收，不自行擴大匯入權限。
+依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選擇架構、型別與受影響契約測試。Operation 變更驗證 check:contracts（已跑 check:architecture 不重複），交易、授權及身分變更依正式入口及整合測試驗收，必要時執行 pnpm verify:full。操作契約變更時查 [Operation Contract](operation/README.md)。現行規範與 V2 目標不同時，先記錄差異並同步修正相關規範與驗收，不自行擴大匯入權限。

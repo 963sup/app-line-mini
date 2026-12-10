@@ -28,7 +28,7 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 - State：依現行版本條件將開啟狀態轉為關閉，更新必要版本；過期版本或不合法轉移不得覆寫。
 - Event：若來源規格要求 issue.closed，成功提交才形成可投遞事實；重送依既有事件與操作契約處理。
 
-原始碼入口：[具名用例](repository/application/commands/issue/manage-issue.ts)、[狀態規則](repository/domain/issue/issue.ts)、[Issue 領域指引](repository/domain/issue/AGENTS.md)。驗收依實際用例選擇合法操作、未授權、已授權但規則不符、適用的版本衝突／重送／並行，核對回應、權威狀態與必要事件。七項語意可直接記錄於既有章程、契約及測試，不新增逐操作表單或機械化文件產生器。
+原始碼入口：[具名用例](repository/application/commands/issue/manage-issue.ts)、[狀態規則](repository/domain/issue/issue.ts)、[Issue 領域指引](repository/domain/issue/README.md)。驗收依實際用例選擇合法操作、未授權、已授權但規則不符、適用的版本衝突／重送／並行，核對回應、權威狀態與必要事件。七項語意可直接記錄於既有章程、契約及測試，不新增逐操作表單或機械化文件產生器。
 
 ## 目錄結構
 
@@ -270,7 +270,7 @@ sequenceDiagram
 
 ### Repository × Project
 
-- **MUST** Repository 與 Project 共同依[專案導覽與收錄契約](project/AGENTS.md#專案與來源資源)處理同所有者導覽與跨庫收錄。
+- **MUST** Repository 與 Project 共同依[專案導覽與收錄契約](project/CONTEXT.md#專案與來源資源)處理同所有者導覽與跨庫收錄。
 - **MUST** 跨域定位資源時保留來源編號的所屬範圍。
 - **MUST** Repository 更名或移轉後，ProjectItem 仍須能透過穩定引用識別同一資源。
 
@@ -280,7 +280,7 @@ sequenceDiagram
 
 ### Repository × Explore
 
-Repository 提供來源事實，衍生索引依 [Explore 搜尋規則](explore/AGENTS.md#搜尋規則)維護。
+Repository 提供來源事實，衍生索引依 [Explore 搜尋規則](explore/CONTEXT.md#搜尋規則)維護。
 
 ### Project × Notification
 
@@ -322,10 +322,10 @@ AST 不能單獨證明業務語意、授權及原子性。依各章程與實際�
 
 ## 驗收
 
-公開型別、伺服器接點及 UI 定義見[全庫架構規範](../AGENTS.md)。有效的跨域協作可由[上下文映射](AGENTS.md#跨域關係)追到雙方契約。執行 `pnpm check:architecture` 與受影響的行為測試。
+公開型別、伺服器接點及 UI 定義見[全庫架構規範](../AGENTS.md)。有效的跨域協作可由[上下文映射](#具名跨域契約)追到雙方契約。執行 `pnpm check:architecture` 與受影響的行為測試。
 
 [領域模組清冊、搬移對照與一致性邊界](../../docs/archive/domain-modules.md)
 
 [全庫目錄分類規範](../../docs/development/context-structure.md)
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別檢查；純規則及 Firestore Emulator 測試依 AGENTS.md 的具名命令。修改 tests/integration 時遵守 [整合測試規則](../../tests/integration/AGENTS.md)。必要時 pnpm verify:full；不得將文件更新視為實作驗收通過。
+依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別檢查；純規則以 node --test 執行，Firestore 整合測試由 pnpm firebase:exec 啟動隔離 Emulator。修改 tests/integration 時遵守 [整合測試規則](../../tests/integration/AGENTS.md)。必要時 pnpm verify:full；不得將文件更新視為實作驗收通過。

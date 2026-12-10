@@ -81,7 +81,7 @@
 | UI 工具與元件 | CVA、clsx、cn、tailwind-merge、tw-animate-css、cmdk、Embla、React Day Picker、React Resizable Panels、input-otp、Recharts、Shiki | [package.json](../../package.json)、[App](../../src/app/README.md) |
 | Schema 及資料 | Valibot（Standard Schema 相容）、TypeScript 型別推導、date-fns | [Operations](operations.md) |
 | 身分、資料及雲端 | Firebase Client／Admin SDK、Auth、Firestore、Snapshot、Transaction、Security Rules、Storage、Google Auth Library、Vercel OIDC | [Firebase](firebase.md)、[Firebase 設定](../../firebase.json) |
-| 平台整合 | LINE Bot SDK、LIFF、LINE Mini App、Messaging API、OpenAI HTTP API、Cloudflare Tunnel；Satori、resvg-js 用於圖像生成 | [LINE](line.md)、[OpenAI](openai-docs.md)、[整合](../../src/infrastructure/integrations/AGENTS.md) |
+| 平台整合 | LINE Bot SDK、LIFF、LINE Mini App、Messaging API、OpenAI HTTP API、Cloudflare Tunnel；Satori、resvg-js 用於圖像生成 | [LINE](line.md)、[OpenAI](openai-docs.md)、[整合](../../src/infrastructure/README.md) |
 | 開發與診斷 | TanStack CLI、Router CLI、Intent、Devtools、Firebase CLI、LIFF Mock、Git、GitHub Actions | [TanStack](tanstack.md)、[LIFF Mock](liff-mock.md)、[GitHub](github.md) |
 | 品質及驗收 | TypeScript Compiler／Native LSP、Oxlint、Prettier、ast-grep、Node Test Runner、Playwright、Firebase Emulator；既有架構及契約檢查、Operation Scaffold | [AST](ast.md)、[pnpm 驗收](pnpm.md#驗收入口)、[Playwright](playwright.md) |
 | Agent Engineering | Codex、AGENTS.md、Skills CLI、Intent、MCP、Graphify、Repomix、Context7 | [任務路由矩陣](README.md#任務路由矩陣)、[Codex 設定](../../.codex/config.toml) |
@@ -107,7 +107,7 @@ OpenAI 透過既有服務端 HTTP 接線呼叫 API，並非直接依賴 OpenAI N
 1. 定位目標與範圍：核對工作樹、有效指令鏈、需求、正式入口及來源章程。純文件、樣式或技術修正不必虛構業務操作。
 2. Business：回答適用七項語意與成功／拒絕條件；辨識真正所有者、信任邊界及不變量。
 3. Architecture：追查既有具名用例、契約、Port、消費者及靜態依賴，選最小充分安置；辨識是否需要交易、事件或跨層協作。
-4. Technology：依 [任務路由矩陣](README.md#任務路由矩陣) 選技能、MCP、CLI 與現有 API。TanStack 實作使用 Intent 相符技能；Firebase／Google Cloud 實作使用適用官方技能；shadcn 新增／替換依 MCP 及 registry 指引。版本及 API 查證以實際工具與官方來源為準。
+4. Technology：依 [任務路由矩陣](README.md#任務路由矩陣) 選技能、MCP、CLI 與現有 API。涉及不熟悉的套件接線時，按需使用相符技能或上游文件。版本及 API 查證以實際工具與官方來源為準。
 5. Verification：依影響選 [現有驗收入口](pnpm.md#驗收入口)，確認正式入口的正確性及適用的授權、拒絕、重讀、並行、重送、依賴和 Runtime 邊界；對失敗定位根因、修正、重跑受影響項。
 
 以上是決策閉環而非固定提交模板。小變更可直接推導與驗收；複雜變更才查圖譜、封裝上下文或拆分階段。Graphify 使用條件及更新依[圖譜規則](graphify.md#查詢規則)；Repomix、AST、LSP、Context7 按實際需要選用。不新增平行工具鏈，不虛報工具、測試或部署結果。
@@ -120,6 +120,6 @@ OpenAI 透過既有服務端 HTTP 接線呼叫 API，並非直接依賴 OpenAI N
 
 ## 5. 治理與完成條件
 
-根層定義 WHY（共同認知）；src 定義 WHAT（實作推導）；巢狀 AGENTS.md 定義局部 HOW；README、CONTEXT.md 與各主題指南提供詳細權威及按需上下文；程式、測試與實際結果提供證據。共同規則不重複散佈，不讓指令鏈膨脹成另一套框架。
+根層定義 WHY（共同認知）；src 定義 WHAT（實作推導）；巢狀 AGENTS.md 僅保存局部獨有約束；README、CONTEXT.md 與各主題指南提供詳細權威及按需上下文；程式、測試與實際結果提供證據。共同規則不重複散佈，不讓指令鏈膨脹成另一套框架。
 
 完成變更時依根層要求記錄實際範圍、主要取捨、驗收命令、結果與未解阻礙；文件及規則變更只驗證相關連結、語意一致性、作用域與指令預算，不為純文案重跑無關測試。若必要工具不可用，提供替代證據並保留未驗證狀態。

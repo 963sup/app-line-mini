@@ -1,5 +1,7 @@
 # TanStack Start 架構
 
+此檔保存 V1 時期的規範與驗收說明。現行指令作用域及架構檢查以[現行架構](architecture.md)為準。
+
 靜態依賴從呼叫者指向公開介面。操作執行時可以呼叫組裝注入的 Adapter。兩個方向由 Port 接合，Context 的 Domain 與 Application 可獨立於 Firebase、LINE 和 TanStack Start 執行。
 
 ```text

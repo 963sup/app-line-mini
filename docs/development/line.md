@@ -23,7 +23,7 @@ Firebase CLI 可用 `pnpm dev:firebase --import .data/firebase/workspace --expor
 
 ## 真機開發
 
-依 [LINE 整合規則](../../src/infrastructure/integrations/line/AGENTS.md#開發環境) 準備 `.env.line-development` 與 `.data/cloudflared.yml`。核對本機 `cloudflared --version`，此系統工具獨立於 pnpm 鎖檔。在各自的終端執行 `pnpm dev:vite --real`、`pnpm dev:worker --real` 和 `pnpm dev:tunnel`。從 Console Webhook Verify 及測試手機驗證 HTTPS 導流、LIFF 登入與深層路由。Webhook 另以測試事件確認驗簽、重送去重及回覆或派送結果。依失敗位置回查 Channel、LINE API、工作接線或 Firebase 身分。
+依 [.env.example](../../.env.example) 準備 `.env.line-development`，使用同 Provider 的 LINE 測試頻道及獨立 Firebase 開發專案。以 `.data/cloudflared.yml` 導流至本機 LINE_WORKSPACE_PORT，保護頁面與 HMR，只對 LINE 開放需驗簽的 Webhook。核對本機 `cloudflared --version`，此系統工具獨立於 pnpm 鎖檔。在各自的終端執行 `pnpm dev:vite --real`、`pnpm dev:worker --real` 和 `pnpm dev:tunnel`。從 Console Webhook Verify 及測試手機驗證 HTTPS 導流、LIFF 登入與深層路由。Webhook 另以測試事件確認驗簽、重送去重及回覆或派送結果。依失敗位置回查 Channel、LINE API、工作接線或 Firebase 身分。
 
 ## Rich Menu
 

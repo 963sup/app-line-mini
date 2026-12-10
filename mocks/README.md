@@ -64,8 +64,6 @@ flowchart TD
 | firebase/ | 本機 Emulator、來源資料契約 | 寫入前檢查 Auth、Firestore、Storage |
 | line/ | 官方 Mock、公開平台協定及本機 HTTP | 禁止正式平台回退 |
 
-**MUST** 依根層及本目錄規則核對實際消費面；不得新增未授權依賴、權限或寫入。
-
 ## 內部構件分類
 
 | 構件 | 安置規則 |

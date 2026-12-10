@@ -2,23 +2,23 @@
 
 ## 任務路由矩陣
 
-只對實際影響的技術選讀指南；MUST 依根層規則使用與任務匹配的技能或工具。修正文案、純樣式等不涉及技術契約的修改，不觸發無關技能或遠端查證。工具無法使用時記錄原因與官方／本地替代證據，不虛報呼叫結果。
+依待解問題選最短的證據路徑。局部改動通常可從入口、鎖定版本與定向測試得到答案；跨域、高風險或涉及外部平台時，再取足以判定的上游或執行證據。
 
 | 任務 | 指南 | 使用條件 |
 | --- | --- | --- |
 | 新功能、跨層設計、技術選擇與重構 | [基礎模型與技術棧](foundational-models.md) | 依根層及 src 指引推導適用語意、責任與原生實作；按需選讀，不新增固定流程 |
-| TanStack Router、Start、Query、DB、Form 等實作 | [TanStack / Intent](tanstack.md#intent) | MUST 查清冊、載入相符技能；有上游 API／版本疑問時 MUST 用 tanstack-source MCP |
-| Firebase／Google Cloud 實作 | [Firebase](firebase.md) · [Skills](skills.md) | MUST 選用適用官方技能；專案、Rules、索引、部署查證 MUST 用 Firebase MCP；其他 Google MCP 依權限按需啟用 |
-| UI 組裝、新增或替換原語 | [shadcn](shadcn.md) | MUST 實際組裝本地適用 registry；新增／替換 MUST 查 shadcn MCP，必要時原生 CLI |
+| TanStack Router、Start、Query、DB、Form 等實作 | [TanStack / Intent](tanstack.md#intent) | 不熟悉接線或版本差異時用 Intent 找相符技能；查上游實作用 tanstack-source 或鎖定版本原始碼 |
+| Firebase／Google Cloud 實作 | [Firebase](firebase.md) · [Skills](skills.md) | 需領域流程時選官方技能；本地以 SDK／Emulator 驗證，遠端狀態以獲授權的 MCP 或 CLI 查實 |
+| UI 組裝、新增或替換原語 | [shadcn](shadcn.md) | 既有原語查本地 registry；新增／替換時用 MCP 或官方 CLI 核對來源及預覽變更 |
 | HTTP／RPC 新增或擴充 | [Operations](operations.md) | 依現有 Operation Scaffold 與正式入口 |
 | LINE Webhook／LIFF／群組 | [LINE](line.md) · [LIFF Mock](liff-mock.md) · [群組整合](line-group-integration.md) | 依實際協定、SDK 及隔離模擬 |
-| 全庫架構、跨域依賴、呼叫鏈 | [Graphify](graphify.md) · [AST](ast.md) | MUST 更新並查圖譜，以來源核對；不可用則以 AST／LSP 替代 |
-| 大範圍來源封裝 | [Repomix](repomix.md) | SHOULD 在有實際上下文需求時使用 |
-| 語法、型別與引用 | [ast-grep](ast-grep.md) · [TypeScript LSP](typescript-native-lsp.md) | SHOULD 選適用工具，必要時 typecheck |
-| 第三方 API 查證 | [Context7](context7.md) | SHOULD 查相符版本，核對本地型別／官方來源 |
-| Codex／OpenAI 配置與 API | [OpenAI Docs](openai-docs.md) · [Skills](skills.md) | MUST 用 openai-docs MCP 查證相關設定；不可用時官方文件 |
+| 全庫架構、跨域依賴、呼叫鏈 | [Graphify](graphify.md) · [AST](ast.md) | 路徑未知或橫跨多個所有者時用 Graphify 定位；靜態邊及消費者以 AST、LSP 或原始碼核對 |
+| 大範圍來源封裝 | [Repomix](repomix.md) | 在有實際上下文需求時使用 |
+| 語法、型別與引用 | [ast-grep](ast-grep.md) · [TypeScript LSP](typescript-native-lsp.md) | 選適用工具，必要時 typecheck |
+| 第三方 API 查證 | [Context7](context7.md) | 查相符版本，核對本地型別／官方來源 |
+| Codex／OpenAI 配置與 API | [OpenAI Docs](openai-docs.md) · [Skills](skills.md) | API 或配置語意以官方文件或其文件 MCP 查證 |
 | 瀏覽器／驗收 | [Playwright](playwright.md) · [pnpm](pnpm.md#驗收入口) | 依變更選最小充分驗收 |
-| 遠端 GitHub、Issue、PR、CI | [GitHub](github.md) | SHOULD 用 GitHub MCP 或已授權原生 CLI |
+| 遠端 GitHub、Issue、PR、CI | [GitHub](github.md) | 用 GitHub MCP 或已授權原生 CLI |
 
 ## 指南索引
 

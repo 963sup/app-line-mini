@@ -143,11 +143,11 @@ Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許
 | 業務不變量 | 來源 Context 章程、詞彙及適用指引 |
 | 工具與版本 | [開發指南](../docs/development/README.md)、[package.json](../package.json)、鎖檔 |
 
-README 提供導覽與詳細說明；AGENTS.md 維護九項定位欄位及強制規則。遇到衝突記錄來源、實作與驗收證據，不將既有違規反寫為允許規則。
+README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適用的約束。架構衝突以現行矩陣、實作與驗收證據處理。
 
 ## 錯誤處理
 
-遵守[根層錯誤處理](../AGENTS.md#development-phase--error-handling)，各層處理其責任內的錯誤，不在此建立額外抽象。
+依 [src 指引](AGENTS.md) 保留可公開的診斷，於協定邊界處理錯誤。
 
 ## 開發範例
 
@@ -165,4 +165,4 @@ README 提供導覽與詳細說明；AGENTS.md 維護九項定位欄位及強制
 
 ## 驗收
 
-遵守[根層規格、實作與驗收](../AGENTS.md#規格實作與驗收)，記錄命令、範圍、退出碼及未完成原因。文件改動核對路徑、錨點、命令及對應文件；需要完整跨層行為驗收時執行 pnpm verify:full。
+遵守[驗收入口](../docs/development/pnpm.md#驗收入口)，記錄命令、範圍、退出碼及未完成原因。文件改動核對路徑、錨點、命令及對應文件；需要完整跨層行為驗收時執行 pnpm verify:full。
