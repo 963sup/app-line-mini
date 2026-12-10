@@ -22,6 +22,18 @@ MUST／MUST NOT 為必要／禁止；SHOULD／SHOULD NOT 為優先／避免，�
 
 [官方 AGENTS 指南](https://developers.openai.com/codex/guides/agents-md/) · [按需指引原則](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)
 
+## 基礎認知模型（Foundational Models）
+
+本專案的本質是以 LINE Mini App、Messaging API 及正式操作入口提供資源導向、可信且可驗證的協作能力；介面、傳輸與儲存是實現手段，不是業務本身。
+
+- **Business Model（本質）**：以第一性原理及下節七項業務語意定義意圖、合法行為與業務事實。
+- **Architecture Model（結構）**：以 DDD、Hexagonal Architecture、Modular Monolith、CQRS、Thin Core 及按需事件驅動協作，組織所有權、責任邊界、依賴與一致性；以現行架構權威為準。
+- **Technology Model（實現）**：以 TypeScript、TanStack、Firebase、Valibot、React、shadcn 等現有技術及工具的原生能力實現業務需求。
+- **MUST** 依 Business → Architecture → Technology 推導決策，以實際目的、事實、不變量及客觀約束為起點；以 KISS、YAGNI、Native First、最小充分設計及可驗證結果控制複雜度。
+- **MUST NOT** 由框架、資料表、UI 或設計模式反向決定業務本質；不得將三模型機械化為新分層、目錄、類別或執行框架。
+
+原始碼推導依 [src 指引](src/AGENTS.md)，詳細方法及技術棧依[基礎模型與技術棧](docs/development/foundational-models.md)按需選讀。
+
 ## 全庫架構權威
 
 - **MUST** 概念依[圖面索引](docs/architecture/README.md)，分層依[現行架構](docs/development/architecture.md)，[V2](docs/development/architecture-change-v2.md) 須遷移驗收才生效；業務依來源 Context。可選模式按需，衝突依規範及實作證據處理。

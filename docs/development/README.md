@@ -6,6 +6,7 @@
 
 | 任務 | 指南 | 使用條件 |
 | --- | --- | --- |
+| 新功能、跨層設計、技術選擇與重構 | [基礎模型與技術棧](foundational-models.md) | 依根層及 src 指引推導適用語意、責任與原生實作；按需選讀，不新增固定流程 |
 | TanStack Router、Start、Query、DB、Form 等實作 | [TanStack / Intent](tanstack.md#intent) | MUST 查清冊、載入相符技能；有上游 API／版本疑問時 MUST 用 tanstack-source MCP |
 | Firebase／Google Cloud 實作 | [Firebase](firebase.md) · [Skills](skills.md) | MUST 選用適用官方技能；專案、Rules、索引、部署查證 MUST 用 Firebase MCP；其他 Google MCP 依權限按需啟用 |
 | UI 組裝、新增或替換原語 | [shadcn](shadcn.md) | MUST 實際組裝本地適用 registry；新增／替換 MUST 查 shadcn MCP，必要時原生 CLI |
@@ -21,6 +22,7 @@
 
 ## 指南索引
 
+- 專案認知與開發決策依[基礎模型與技術棧](foundational-models.md)，技術細節回到各主題指南與實際版本。
 - 架構與歸屬依[架構矩陣](architecture.md)（我們正在前往 [V2 目標架構](architecture-change-v2.md)）、[構件放置](context-structure.md)及 [Operation 開發](operations.md)。
 - 工具與上游 API 依 [Skills](skills.md)、[Context7](context7.md)及 [OpenAI／Codex 官方文件](openai-docs.md)。
 - 全庫上下文與依賴依 [Graphify](graphify.md)、[Repomix](repomix.md)、[AST 架構檢查](ast.md)、[ast-grep](ast-grep.md)及 [TypeScript LSP](typescript-native-lsp.md)。
