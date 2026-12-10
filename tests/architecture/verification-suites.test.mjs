@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { globSync, lstatSync } from 'node:fs'
+import { existsSync, globSync, lstatSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
@@ -28,4 +28,26 @@ test('純測試與隔離測試分組完整且互斥', () => {
   )
   assert.deepEqual([...pure, ...integration].sort(), all)
   assert.deepEqual(list('all'), all)
+})
+
+test('驗收能力獨立且不存在本機全量入口', () => {
+  const root = new URL('../../', import.meta.url)
+  const { scripts } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
+  for (const name of ['verify', 'verify:full', 'check']) assert.ok(!(name in scripts), name)
+  assert.equal(existsSync(new URL('scripts/verify/full.ts', root)), false)
+  for (const name of [
+    'lint',
+    'format:check',
+    'check:api-docs',
+    'check:architecture',
+    'test',
+    'build',
+    'typecheck',
+    'check:bundle',
+    'check:build-smoke',
+    'test:integration',
+    'test:e2e',
+    'verify:firebase',
+    'test:rich-menu-render',
+  ]) assert.equal(typeof scripts[name], 'string', name)
 })

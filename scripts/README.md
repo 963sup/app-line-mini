@@ -21,7 +21,6 @@ scripts/
 │   └── operation-scaffold.ts
 └── verify/
     ├── browser.ts
-    ├── full.ts
     ├── node.mjs
     └── pure-tests.json
 ```
@@ -30,7 +29,7 @@ scripts/
 | --- | --- |
 | check/ | 環境就緒診斷，唯讀、可獨立執行 |
 | dev/ | 本機服務、Worker 及程序生命週期；LINE 真機模式須另行授權 |
-| verify/ | 測試分組、完整驗收與隔離分片編排 |
+| verify/ | 測試分組與隔離分片編排 |
 | operation/ | 既有 Operation scaffold、契約及 API 路由表 |
 | line/ | 具名 Rich Menu 維運入口 |
 
@@ -82,7 +81,7 @@ flowchart TD
 
 ## 驗收執行
 
-[完整流程](verify/full.ts) 先跑靜態規則、純測試，再建置及核對產物，最後才啟動整合與瀏覽器環境。Build 可能更新框架路由產物，完整驗收的 typecheck 必須核對建置後工作樹。失敗即停止，保留退出碼、原始診斷與耗時。
+依 [pnpm 驗收指南](../docs/development/pnpm.md#驗收入口) 選擇獨立能力，不提供全量本機編排器。Build 可能更新路由產物；若需要 Build 與 typecheck，先建置再檢查型別。
 
 [純測試清冊](verify/pure-tests.json) 只列經核對無外部服務需求的檔案；[Node 選檔器](verify/node.mjs) 以現行測試 glob 建立完整集合，拒絕過期或重複清冊。未分類的測試保守歸隔離套件，不代表每個案例都是整合測試。新增或修改案例須核對實際 I/O 與傳遞依賴，再決定是否加入清冊。使用下列唯讀入口檢查分組：
 

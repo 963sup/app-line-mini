@@ -13,7 +13,27 @@
 
 ## 驗收入口
 
-依下表的變更範圍選擇驗收命令。可用入口包括 pnpm check（typecheck、lint、變更格式）、pnpm test（純 Node）、pnpm test:integration（隔離 Node 套件）、pnpm test:e2e（主瀏覽器套件）、pnpm build（建置）、pnpm verify（全量）。原子命令保留供精準選測；verify:full 為相容入口。
+Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 Context、公開契約、反向及傳遞依賴選擇最小充分驗收。先確定要證明的主張及影響範圍，再選擇下列獨立入口；不建立全量本機入口或自製選測引擎。
+
+### 獨立驗收能力
+
+| 指令 | 職責及前置條件 |
+| --- | --- |
+| `pnpm lint` | 靜態程式規則；局部可用 oxlint 指定檔案 |
+| `pnpm format:check` | Git 差異格式 |
+| `pnpm check:api-docs` | API 文件清冊 |
+| `pnpm check:architecture` | 架構及契約；已涵蓋 check:contracts |
+| `pnpm test` | 純 Node 套件；局部可用 node --test 指定檔案 |
+| `pnpm build` | 正式產物與路由生成 |
+| `pnpm typecheck` | 型別；如需建置，使用建置後路由 |
+| `pnpm check:bundle` | 本輪 Build 產物隔離 |
+| `pnpm check:build-smoke` | 本輪 Build 冒煙 |
+| `pnpm test:integration` | 隔離 Node 套件 |
+| `pnpm test:e2e` | 隔離主瀏覽器套件 |
+| `pnpm verify:firebase` | Firebase 專項 |
+| `pnpm test:rich-menu-render` | Rich Menu 渲染；發布模擬另用 test:rich-menu-publish |
+
+`pnpm verify:rich-menu` 僅供該專項發布門檻，非全庫入口。Node 整合案例精準選測使用 `pnpm firebase:exec "node --test --test-global-setup=./tests/support/node-suite.ts -- path/to/test.ts"`；瀏覽器使用 `pnpm firebase:exec "pnpm exec playwright test tests/browser/example.spec.ts"`（替換為實際路徑）。
 
 ### 按變更選擇
 
@@ -26,7 +46,7 @@
 | Firebase／跨域交易                           | 隔離 Emulator 內的受影響案例，驗證授權、回滾及適用重送；同次測試已涵蓋環境啟動則不重跑獨立檢查                 |
 | GitHub Actions                               | 校驗 YAML、觸發路徑、權限與對應具名命令。發布入口依 [GitHub 專案設定](../../.github/README.md#公開入口) 核對。 |
 | UI／路由／Bundle                             | 受影響 UI 行為；新增路由或客戶端依賴等需建置時，先 build，再適用 bundle／preview                               |
-| 重大跨層改動、應用程式完整驗收、明確全量要求 | pnpm verify                                                                                                    |
+| 重大跨層改動、影響不明 | 擴大至受影響依賴閉包；無法可靠限定時依完整回歸清單驗收 |
 
 保留命令、結果、阻礙及未覆蓋範圍，不逐項重複報告無關工具。不降低安全、業務不變量或既有完整驗收覆蓋。
 
@@ -44,4 +64,4 @@
 
 - **並行條件**：工作樹固定後，型別、Lint、格式與純 Node 檢查可並行。共用 Emulator 埠、種子帳戶或輸出目錄時依序執行。Bundle 與 preview 冒煙測試須使用本輪建置產物。[Bundle 檢查](vite.md#建置與驗收)
 - **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、設定及產物相同時可沿用已通過的結果。
-- **完整驗收**：在定案工作樹執行 `pnpm verify`。各階段計時，首個失敗即停止。預設隔離 Node、主瀏覽器與 Firebase 專項各自啟動 Emulator；Rich Menu 模擬發布已在純測試涵蓋，最後單跑渲染。階段順序見[編排原始碼](../../scripts/verify/full.ts)，主套件並行方式見[分片與重跑](playwright.md#分片與重跑)。
+- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 或明確要求執行。依序執行 lint、format:check、check:api-docs、check:architecture（含契約）、test、build、typecheck、check:bundle、check:build-smoke、test:integration、test:e2e、verify:firebase、test:rich-menu-render。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。
