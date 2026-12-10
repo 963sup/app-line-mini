@@ -12,3 +12,5 @@
 | 同 Owner 導覽  | 管理者在同 Owner 的專案與庫間新增或移除 Link；重讀後確認關係，來源 Issue 仍獨立。          | [manage-repository-links](application/commands/repository-link/manage-repository-links.ts) · [契約](application/ports/out/repository-link/manage-repository-links.ts) | [接線](../../infrastructure/persistence/project/firestore/repository-links.server.ts) · [驗收](tests/integration/repository-link/manage-repository-links.test.ts) |
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+
+**分工驗收。** 同一草稿並行轉正後以原 Item 身分重讀，只能對應一個來源 Issue；解除收錄後重播原轉換不能重建 Item。讀者失去來源讀權時，以儲存 View 和一般清單分別重查項目與數量。[轉正](tests/integration/project-item/convert-draft-issue.test.ts) · [View](tests/integration/project-view/manage-views.test.ts)

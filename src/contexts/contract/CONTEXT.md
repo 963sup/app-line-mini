@@ -17,3 +17,5 @@ Contract 維護當事人、權利義務、履約標的與生效基準。Reposito
 Contract 擁有標的、基準、證據引用及 Issue Trace。每次登錄或修訂都要求至少一項符合既有數量、價金與驗收條件的新增標的；拒絕時保留歷史。[交易回歸](tests/integration/contract/write-contract.test.ts)。修訂追加標的，依檔案及版本對證據去重。登錄與修訂保留各自原有的標的 ID 配置。[領域實作](domain/contract/contract.ts) · [相關構件](domain/baseline/baseline.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
 
 平台 Owner 與履約當事人分別判定。File Revision 可以支援多份同庫合約。登錄時一併提交首個基準、全部標的與固定版本證據。目標規格要求部分驗收及更正在同一合約一致性邊界檢查有效量，完成前重檢全部適用標的與合約級條件。目標中的終止及來源 Issue 關閉均須保留既有驗收。現行登錄、修訂回應遺失時依請求指紋對帳。[標的與並行驗收](domain/contract-item/README.md)
+
+**模組決策。** contract、contract-item、baseline、evidence 是同一合約寫入模型的分組；另保留「履約工作追溯」用例。履約完成、終止與更正的決定者仍待 [0009](../../../docs/decisions/README.md#decision-0009) 裁定。

@@ -16,3 +16,5 @@
 團隊目錄依[目前可進入的團隊](application/queries/team/visible-teams.ts)隱去不可見父團隊。登入與群組指令共同使用[有效帳戶解析](application/services/identity/registered-line-identity.ts)，只有已綁定、Profile 存在且啟用才可取得登入憑證。[團隊切換驗收](../../../tests/browser/team-switcher.spec.ts)
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+
+**贊助頁的分組驗收。** `sponsorsForActor` 現在直接呼叫 Firestore 接線。目標命令將「可否刊登、是否可再收藏」交給 Account，Adapter 在同一交易提供最新名冊、刊登與收藏狀態。既有整合案例覆蓋組織所有權和下架；分組時應另測已有 99 筆收藏時並行收藏兩個不同目標，最多一筆新增。[入口](../../bootstrap/operations/account/sponsors/sponsors.server.ts) · [現有驗收](../../../tests/integration/account-gists-sponsors.test.ts)

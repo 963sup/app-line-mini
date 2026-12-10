@@ -26,6 +26,12 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 
 戰略與實施順序由 Domain Map 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。V2 生效須依 [遷移驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
 
+設計拆分請查 [Domain Module 邊界審查](domain-map.md#domain-module-邊界審查)。本次程式基準為 `8ec49e8`。以 Repomix 1.19.0 封裝 Context、Bootstrap 事件與架構文件共 457 檔，反查八個現行 Context 的 37 個 Domain 子目錄及 54 個 TypeScript 檔。TypeScript Native LSP 7.0.2 對每個 Domain 檔案選一個匯出符號查引用；沒有外部引用的局部值另查同檔使用者。Graphify 的 `7e40e4e` 索引提供 IAM 資格異動、Interaction 候選審核的依賴線索，未收錄的 activity-access 由本機 LSP 追到 Repository 出勤入口。各域 model.md 記錄模組裁定，ports.md 指出現行案例與設計反例。
+
+本次以現行 AST 比對到 12 個具名消費檔案、13 組直接跨域配對與 50 個登記根集合。架構、操作契約、API 清冊與 64 項純測試通過。另以獨立 Firestore Emulator 重跑 [Issue 圖](repository/tests/integration/issue/manage-issue-relations.test.ts)、[Owner](../../tests/integration/ownership.test.ts)、[邀請](../../tests/integration/access-invitations.test.ts)、[Gist 與贊助頁](../../tests/integration/account-gists-sponsors.test.ts)、[草稿轉正](project/tests/integration/project-item/convert-draft-issue.test.ts)與[合約追溯](contract/tests/integration/issue-trace/manage-issue-traces.test.ts)，共 11 項通過。候選 Port 內的反例是未來切片的驗收條件。
+
+於 `b1b33de` 工作樹複核：相對上述基準，`src/` 的程式、具名映射及集合清冊無差異。Repomix 掃描 Domain 路徑得到 54 個生產檔與 11 個測試檔；TypeScript LSP 抽查 Project 命令到出站 Port、Repository 事件到通知接線。現行架構與 V2 仍以逐項採納為界；上列測試數沿用原基準。
+
 ## 全域文件複核證據
 
 程式基準為 `71b7d83`。以下是文件判定的取樣及可重新核對的範圍。
@@ -287,6 +293,8 @@ sequenceDiagram
 ### Account × Repository
 
 - **MUST** Repository 建立或移轉時，依 Account 提供的帳戶類型確認 Owner 為 User 或 Organization。
+
+Repository 的 IssueClosed 也經[訂閱組裝](../bootstrap/events/repository-event-bus.server.ts)送到 Account。Account 自行決定個人首次成就，重送只重現同一效果。[驗收](../../tests/integration/issue-achievement.test.ts)
 
 ### Account × Project
 

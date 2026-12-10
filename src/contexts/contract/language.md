@@ -13,3 +13,5 @@ Contract Item ID 在一份合約內識別標的；issueNumber 是庫內定位，
 | 履約驗收（目標） | 依生效基準判定交付是否滿足允收條件，具有獨立的權限與生命週期。 |
 
 生效基準與修訂的實作語意及來源規則見[業務模組](domain/contract/contract.ts)與[章程](CONTEXT.md)。
+
+**生效基準的證據**用 fileId 與 revisionId 配對定位；**工作追溯**以合約內標的和穩定 Issue 身分定位。後者可解除，先前登錄的基準仍可重讀。

@@ -12,3 +12,5 @@
 - 容器公開摘要包含顯示標題。Owner 依版本變更可見性，私人是初始狀態。
 
 專案項目、已儲存視圖與來源庫關聯的實作語意及來源規則見[業務模組](domain/project-item/project-item.ts)與[章程](CONTEXT.md)。
+
+**已解析項目**是給當前讀者的 Project Item 結果；其中的 Issue 標題和關閉原因由 Repository 供應。**導覽連結**以 Project 和 Repository 成對識別；解除它與移除單筆收錄是不同動作。

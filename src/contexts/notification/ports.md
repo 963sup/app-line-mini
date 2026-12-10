@@ -10,3 +10,5 @@
 | 派送群組通知     | 系統消費 IssueClosed。公開、未封存的組織庫還須有有效綁定、能力及在席；排入與派送各查一次。                              | [line-group-issue-closed](application/event-handlers/delivery/line-group-issue-closed.ts) · [契約](application/ports/out/delivery/group-notification-sources.ts)                           | [接線](../../bootstrap/operations/notification/line-group-delivery.server.ts) · [驗收](../../../tests/integration/line-group-notifications.test.ts)     |
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+
+**派送政策驗收。** 在工作排入後、傳送前停用群組能力或換綁 Repository，舊工作應停止。個人同一來源 Issue 的 Thread 和 Watch 可按各自生命週期重讀。[群組派送](../../../tests/integration/line-group-notifications.test.ts) · [Watch](../../../tests/integration/subscription.test.ts)

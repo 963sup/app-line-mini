@@ -67,3 +67,5 @@ Project Item 草稿建立、轉正、封存及 Project 可見性由已驗證的 
 ## 專案與來源資源
 
 Project 由 User 或 Organization 擁有，以 Owner 內獨立編號定位，清單與側欄顯示專案名稱。Project 擁有收錄、排序、規劃狀態、Field、View 與草稿；欄位值符合欄位型別，Iteration 僅能引用該欄位定義的期間。跨庫顯示來源庫與 Issue 編號。改來源欄位須經來源用例再授權。同 Owner 的庫頁導覽連結與跨 Owner 的 Issue 收錄獨立維護。關閉可重開，永久刪除保留被引用的來源資源。[收錄與狀態同步](domain/project-item/README.md)
+
+**模組決策。** 保留容器、Item、View 和導覽連結；以草稿轉正檢驗 Project 與 Repository 的分工。待逐專案角色核定後才擴充規劃寫權。[0010](../../../docs/decisions/README.md#decision-0010)

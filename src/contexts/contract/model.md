@@ -11,3 +11,5 @@ Contract 是一份約定的根；Item 有合約內身分，不能脫離基準獨
 現有基準 state 型別只有 active。部分驗收、更正、完成、終止及其可能產生的領域事件須等驗收資格、數量規則及歷史證據確定。Issue 關閉可作追溯，不能據此寫入履約結果。[標的規格](domain/contract-item/README.md)
 
 [根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
+
+**分組依據。** Evidence 是本域對 Repository 版本的引用值；Item 是有身分的標的，獨立於前端排列。登錄與追加基準共用標的驗證，產生可重讀的不可變基準。Issue Trace 增刪只改標的與來源工作的配對，不產生新基準版次。現有 `evidence`、`baseline` 目錄可保留為值與轉移規則，毋須給每個目錄一個根或出站 Port。[固定證據](domain/evidence/evidence.ts) · [追溯交易驗收](tests/integration/issue-trace/manage-issue-traces.test.ts)

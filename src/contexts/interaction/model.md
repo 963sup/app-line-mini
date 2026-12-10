@@ -11,3 +11,16 @@
 訂閱、下次 UTC 時間槽與版本屬於政策世代。相同設定可辨認上一次版本的重送；收回、撤權、取消與租約過期都可能在派送前發生。私訊已被供應商接受時不能追回。派送的技術狀態與候選確認各有不同提交點。[訂閱決定](domain/conversation/digest-subscription.ts) · [排程用例](application/commands/conversation/scheduled-digest.ts) · [交易、TTL 及重送](../../../docs/design/line-conversation-architecture.md)
 
 [根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
+
+## 交談快照內的模組邊界
+
+| 模組決定 | 所有者與判斷 | 不能拆開的提交或重驗 |
+| --- | --- | --- |
+| 保留 binding、capability、interaction | GroupBinding 是有修訂的綁定根；能力與起始時間是綁定上的值。InteractionIntent 是命令值，已處理交互以 destination／event ID 識別。 | 查核憑據只使用一次，分派時比對當時有效能力與來源資格；真正出勤狀態由 Repository 裁決。 |
+| conversation 內分出來源與審核 | 以政策世代區隔快照，訊息及 Candidate 為根內實體。CandidateFields 是欄位值，抽取提案經領域規則比對、去重、產生版本。ConversationEvent 是渠道輸入。 | 收回或編輯使依賴的來源失效；人工決定與來源版本共同核對。外部解析不可持有交易。 |
+| 區分事項讀取與完成命令 | [confirmed-tools](domain/conversation/confirmed-tools.ts) 同時提供查詢、完成及時間窗算法。目標讓已確認事項投影負責篩出有效來源，完成命令留在該訊息或候選的版本邊界。 | 指定來源、世代、版本及類型才能完成，重送保留首次時間。只需有關來源有效即可列入 Tools。 |
+| 摘要時段歸入摘要訂閱 | 日期算法由 confirmed-tools 提供，卻由訂閱決策與排程用例使用。將 nextDigestSlot、digestDay 在設計上歸入每日摘要。摘要讀取可使用未結事項投影。 | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。 |
+
+這是同域模組拆分。原有政策快照仍負責原子寫入。移動來源與審核的權威須另走 [0001](../../../docs/decisions/README.md#decision-0001)。
+
+**相同欄位的不同規則。** 明示訊息和 AI 候選都檢查真實日曆日期。兩者可共用本域的日期值規則，但標記行程必須有日期，候選允許未知；明示報帳亦有 AI 候選未提供的幣別與金額。保留各自的輸入型別與來源身分，僅在投影時轉為可顯示的事項。[標記語法](domain/conversation/conversation-item.ts) · [候選欄位](domain/conversation/candidate.ts)

@@ -9,3 +9,5 @@ Item 是專案內實體。草稿持有自己的文字。轉正時同一交易建
 View 是以自身 ID 與版本維護的設定實體，Filter、Sort、Layout 為值。已接線的儲存表格視圖以版本防止過期覆寫。讀取視圖仍從有權項目構成。型別保留的版型值不代表已交付 UI。欄位、Iteration 與專案 Workflow 的目標由[交付表](CONTEXT.md#實作基準與目標模型)維護；來源 Issue 事件及建立結果歸 Repository。[View](domain/project-view/project-view.ts)
 
 [根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
+
+**邊界裁定。** `project-item` 同時描述草稿實體與包含來源標題的查詢結果。把它們在語言上分為「收錄」與「已解析項目」：寫入只認 Item 身分與來源定位，讀取按觀看者取得 Issue 欄位。`repository-link` 的同 Owner 規則僅適用導覽。`project-view` 的版本只保護設定；編輯 View 不需對每一筆 Issue 加鎖。四個現行模組均留在 Project。草稿轉正是具名跨域交易，未引入通用跨域事件。[項目表示](domain/project-item/project-item.ts) · [轉正 Port](application/ports/out/project-item/convert-draft-issue.ts)

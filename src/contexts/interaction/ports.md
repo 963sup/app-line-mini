@@ -13,3 +13,5 @@
 資格查詢分為[資源解析](application/queries/binding/resolve-line-resource.ts)、[已綁定打卡](application/queries/binding/authorize-bound-attendance.ts)與[交談政策](application/queries/binding/authorize-conversation.ts)。[回應交付](application/commands/conversation/deliver-conversation-response.ts)另行處理收件者及派送，查詢成功不代表 LINE 已接受。
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+
+**拆分讀寫後的對照案例。** 讓一筆待辦確認、另一筆來源等待解析，讀 Tools 與未結摘要都應看見第一筆；完成後重送保留完成時間。再收回第一筆來源，兩個讀取入口都應隱去該筆。獨立核對摘要改版或取消後，舊時段不能依先前授權派送。[事項](tests/domain/conversation/confirmed-tools.test.ts) · [訂閱](tests/domain/conversation/digest-subscription.test.ts) · [交付](../../../tests/integration/line-conversation.test.ts)

@@ -11,3 +11,5 @@ Repository Subscription 的鍵是 UID 與 Repository ID；首次關注記錄 sin
 Repository 的 IssueClosed 是已成立的事實。Notification 依[來源庫條件](domain/delivery/group-delivery.ts)、綁定版本、在席與能力生效時間挑選群組；排入工作後，執行時重驗。綁定由 Interaction 提供，LINE 回應由技術 Adapter 處理。收件匣旗標與供應商接受訊息是不同狀態。[派送政策](application/event-handlers/delivery/line-group-issue-closed.ts)
 
 [根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
+
+**服務與事件。** inbox 的 ThreadState 包含訂閱窗口及旗標值，applyAssignment 是依來源版本更新根的純轉移。delivery 的 eligibleForGroupDelivery 只判斷來源庫條件，應以「庫可供群組派送」解讀；完整資格還需綁定世代、能力及在席。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。[派送條件](domain/delivery/group-delivery.ts) · [兩階段檢查](application/event-handlers/delivery/line-group-issue-closed.ts)

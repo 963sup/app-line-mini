@@ -98,8 +98,8 @@
     <rect x="40" y="635" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
     <text x="55" y="661" class="heading" text-anchor="start">Repository</text>
     <path d="M345 655 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
-    <text x="410" y="661" class="heading" text-anchor="start">Project、Contract</text>
-    <text x="750" y="661" class="body" text-anchor="start">來源 Issue、檔案證據與追溯</text>
+    <text x="410" y="661" class="heading" text-anchor="start">Project、Contract、Account</text>
+    <text x="750" y="661" class="body" text-anchor="start">Issue 收錄、合約追溯、關閉後評估成就</text>
   </g>
   <g data-panel="Repository、Interaction">
     <rect x="40" y="681" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>

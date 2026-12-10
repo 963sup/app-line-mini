@@ -10,3 +10,5 @@
 | 計算可讀與可寫能力    | 來源用例以實際 UID、庫、角色及團隊世代求有效權限。撤銷直接讀者後，不應藉舊網址讀取私有摘要。查詢無成功事件。 | [can-read-repository](domain/authorization/can-read-repository.ts) · [契約](contracts/application.ts)                                                               | [接線](../../bootstrap/operations/repository/access.server.ts) · [驗收](../../../tests/integration/repository-named-access.test.ts)         |
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+
+**跨域並行驗收。** Account 移轉 Owner 與 IAM 移除成員若使用同一舊版本，兩者須經同一名冊條件寫入。另一條用例驗證兩名登入者同時核銷單次分享連結時，成功方的來源資格與 accepted 紀錄一致。[治理](../../../tests/integration/ownership.test.ts) · [邀請](../../../tests/integration/access-invitations.test.ts)

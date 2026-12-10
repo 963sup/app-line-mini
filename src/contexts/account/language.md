@@ -11,3 +11,5 @@
 直接 Owner 是同一帳戶的直接 Owner 指派。有效 Owner 同時具備該帳戶成員資格。移轉將操作者的直接指派交給既有成員，其他 Owner 的指派保留。[狀態轉換](domain/ownership/ownership.ts) · [領域驗收](tests/domain/ownership/direct-owners.test.ts)
 
 Repository Owner 是 ownerId 指向的使用者或組織。組織 Owner 是對該帳戶具有有效 Owner 身分的人。兩者透過 Account 所有權事實對應。
+
+**贊助頁刊登者**可以是使用者或組織；**收藏者**以自己的 UID 保存目標帳戶 ID。下架會停止目錄和收藏清單的顯示。收藏、Follow 與 Gist 的公開各有自己的讀取規則。

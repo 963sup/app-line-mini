@@ -27,3 +27,5 @@ Repository Watch 是 Repository Subscription 的本人查詢。Notification 以 
 Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源庫；離群、解綁、移轉、封存或改為私有後重查尚未派送的工作。群組成員資格、Star、指派與活動均無法授予資源權或推定 Watch。部署驗收以實際簽章、Channel、Cron 與真實群組送達為證。[派送與測試](../../../docs/development/line-group-integration.md)
 
 新增通知原因前須有具名來源事件、可解析的收件者、去重依據與撤權後的讀取規則。Project 活動通知仍屬候選。已接入的指派與關閉各依[操作表](ports.md)驗收。
+
+**模組決策。** 保留 inbox 與 delivery；在訂閱用例中明確區分 Thread 重新訂閱和 Repository Watch。Watch 的狀態與使用者維護的庫星標各有所有者。[模型](model.md)

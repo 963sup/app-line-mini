@@ -109,3 +109,5 @@ Actions 的手動觸發、重跑與取消須先有核定的 Workflow 與執行�
 [File 領域契約](domain/file/README.md)
 
 [洞察（Pulse）領域契約](domain/pulse/README.md)
+
+**模組決策。** 保留容器治理與各來源資源。將跨庫 Issue 關係分為 Repository 內的具名模組，圖上的不變量與單筆 Issue 的狀態分別裁決；打卡場次與活動統計分開命名。庫內 Actions、File 與 Wiki 各有實際消費者，跨資源自動化、獨立保管及知識發布仍依候選章程啟動。[模組與交易](model.md#模組裁定)

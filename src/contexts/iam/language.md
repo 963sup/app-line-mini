@@ -7,3 +7,5 @@ Principal：以已驗證的 Firebase UID 識別的操作者。私人帳號讀取
 成員資格、直接授權與有效權限的實作語意及來源規則見[業務模組](domain/membership/owner-eligibility.ts)與[章程](CONTEXT.md)。
 
 Repository Role 的有效值為 read、triage、write、maintain、admin。授權決策回傳有效來源及最高角色。摘要讀者僅能查看可見的容器摘要。Invitee 指指定 UID 有仍待接受且未到期的邀請。
+
+**資格異動**是對名冊提出的命令；**授權決策**是在特定時點對某動作的評估；**邀請核銷**在確認可新增來源資格後完成一次發行。程式中的 `grant` 依這三個動詞讀取。

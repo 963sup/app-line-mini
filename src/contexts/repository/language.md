@@ -24,3 +24,5 @@ Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父
 庫內工作與活動的實作語意及來源規則見[業務模組](domain/issue/mentions.ts)與[章程](CONTEXT.md)。
 
 Repository Participants 是本平台的活動投影。Collaborator 取自目前有效授權，Outside Collaborator 另要求組織外身分與直接協作授權。撤權不刪除活動或 Issue 成果。
+
+**Issue 關係圖**按關係種類處理跨庫的父子或阻擋邊。「來源庫」用來查權與定位端點；「圖版本」序列化同種關係的競爭修改。**出勤場次**指一人的簽到至簽退；Pulse 中的「活動」則可指一次 Issue 關閉。

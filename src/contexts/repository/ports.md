@@ -24,3 +24,5 @@
 - [Wiki 改名](application/commands/wiki/rename-wiki.ts)與[Wiki 讀取](application/queries/wiki/read-wiki.ts)分別處理路徑和內容；[改名驗收](tests/integration/wiki/rename-wiki.test.ts)涵蓋名稱衝突及舊定位。[星標查詢](application/queries/star/read-stars.ts)依觀看者讀權過濾，各人的清單名稱只對本人顯示。
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+
+**Issue 關係模組的拆分驗收。** 保留既有 `manage-issue-relations` 入口；測跨庫改掛時舊父項、新父項與子項的權限，兩筆同時掛接只能形成一個父項。失敗後重讀圖與來源 Issue，不能留下半次改掛。測試應走現行寫入 Port，保留按關係種類競爭的交易。[整合案例](tests/integration/issue/manage-issue-relations.test.ts)

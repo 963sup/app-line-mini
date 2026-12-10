@@ -9,3 +9,5 @@
 | 管理標的工作追溯 | 管理者依 itemId 與同庫 issueNumber 連結或解除，保留兩端與歷史；封存限制異動。                      | [manage-issue-traces](application/commands/issue-trace/manage-issue-traces.ts) · [契約](contracts/operations/issue-trace/manage-issue-traces.input.ts) | [接線](../../bootstrap/dependencies/contract/firestore/contract.server.ts) · [驗收](tests/integration/issue-trace/manage-issue-traces.test.ts) |
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+
+**跨模組驗收。** 對同一標的解除 Trace 前後比較基準歷史。再對已引用的檔案上傳新版，原基準仍解析原 revisionId。這分別驗證可變的工作關係與固定的證據引用。[關係](tests/integration/issue-trace/manage-issue-traces.test.ts) · [基準](tests/integration/contract/write-contract.test.ts)

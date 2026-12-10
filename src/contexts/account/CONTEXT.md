@@ -45,3 +45,5 @@ Account 的帳戶種類為 User、Enterprise、Organization。Organization 可�
 [Follow（追蹤）領域契約](domain/follow/README.md)
 
 新增登入渠道前須核定外部識別與現有 UID 的對應及衝突處理。新增帳戶類型前須定義歸屬、有效 Owner 與移除依賴；既有名冊及資格用例仍依[模型](model.md)驗證。
+
+**模組決策。** 帳戶治理以同一名冊版本管理 Owner 與 Team。個人資料、身分綁定和個人資源各自有寫入範圍；在 Account 內補列「贊助頁」的刊登與收藏政策，沿用既有公開操作。[模組裁定](model.md#模組裁定)

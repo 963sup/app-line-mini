@@ -93,6 +93,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | IAM | Notification、Explore | 當下來源授權；撤權不因通知或搜尋索引延遲而失效 |
 | Repository | Project | 來源 Issue 與穩定識別；Project 收錄不移轉來源事實 |
 | Repository | Contract | Repository 歸屬、授權、File Revision 證據與 Issue 工作追溯；履約認定屬 Contract |
+| Repository | Account | 已提交的 `issue.closed` 經事件訂閱送交 Account 判定首次完成成就。Repository 自己的 Actions Run 有獨立消費結果。[訂閱組裝](../bootstrap/events/repository-event-bus.server.ts) |
 | Repository | Notification | Issue 指派及關閉等已定義來源事件；消費方依當下資格處理 |
 | Interaction | Notification | 外部群組綁定與有效能力；通知派送資格屬 Notification |
 | Repository、Project、Account | Explore | 來源查詢、可見資源與公開摘要；Explore 維護搜尋語意 |
@@ -100,6 +101,20 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Interaction | Repository | 已核准交互意圖依來源 Operation 處理；Repository 仍維護活動與工作事實 |
 
 詳細授權、交易、事件交付與測試依 [具名跨域契約](README.md#具名跨域契約) 及各來源章程。候選方案的協作與實施判準如下。
+
+### Domain Module 邊界審查
+
+| 決定 | 現行所有者與目標邊界 | 驗收時核對的事實 |
+| --- | --- | --- |
+| 拆分同域模組 | [Repository](repository/model.md#模組裁定) 保留 Issue 狀態轉移，把跨庫父子及阻擋關係的圖規則獨立命名。 | 兩端授權與圖版本在關係交易內重驗；競爭掛接不破壞單一父項，解除邊後保留兩端 Issue。 |
+| 補足業務建模 | [Account](account/model.md#模組裁定) 補列贊助頁；刊登與收藏依各自的帳戶狀態裁決。Account、IAM 共用名冊事實，區分寫入與資格評估。 | 組織失去 Owner 資格後停止刊登；下架對所有收藏者停止顯示。最後有效 Owner 的並行異動仍經 Account 版本裁決。 |
+| 統一語言與角色值 | [IAM](iam/model.md#資格與授權寫入的分工) 以「存取邀請與核銷」稱呼 grant 模組；IAM 定義角色詞彙，Repository 擁有角色指派。 | 邀請 accepted 與來源授權同筆成立；角色公開值、可寫入值及最高角色計算應逐項相符。 |
+| 拆分同一快照內的職責 | [Interaction](interaction/model.md#交談快照內的模組邊界) 分出來源審核、事項讀取／完成、每日摘要。綁定與渠道分派留在 Interaction。 | 來源收回同時阻止舊決定及相關投影。無關訊息不能遮蔽有效事項。取消訂閱只影響該世代之後的派送。 |
+| 有條件提升 Context | [Conversation](conversation/CONTEXT.md) 有獨立的證據與審核語意，仍待 [0001](../../docs/decisions/README.md#decision-0001) 裁定獨立旅程及單一寫入方。 | 切換前後保留既有入口、來源識別、改期、重送與撤回語意。訂閱、LINE 傳輸及目的業務命令各自驗收。 |
+| 保留既有邊界 | [Project](project/model.md) 管收錄，[Contract](contract/model.md) 管基準及追溯，[Notification](notification/model.md) 管接收者狀態，[Explore](explore/model.md) 只查詢可見來源。 | 各用例的驗收分別核對原 Item 身分、固定基準、重送後的旗標及撤權後的搜尋結果。 |
+| 維持候選 | [Automation](automation/model.md)、[Content](content/model.md)、[Analytics](analytics/model.md)、[Schedule](schedule/model.md)、[Finance](finance/model.md)、[Knowledge](knowledge/model.md) 各有具名首切片。 | 啟動證據分別是可對帳的委派命令、保存責任、可重算口徑、安排權、核銷責任及發布責任。見各域 Port 的反例與[決策索引](../../docs/decisions/README.md)。 |
+
+命名與拆分是設計決定。現行直接依賴由[具名映射](context-mapping.json)限制；跨域交易由 Bootstrap 組裝，各方透過自己的 Port 參與。只有取得權責人裁決並通過適用的 [V2 驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)，才可變更資料所有權或生效矩陣。
 
 ### 候選協作
 
