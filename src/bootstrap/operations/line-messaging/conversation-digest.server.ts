@@ -26,9 +26,10 @@ import { conversationPermitted } from './line-conversation.server.ts'
 export async function enqueueConversationDigests(db: Firestore, clock = Date.now) {
   const cutoff = clock()
   let queued = 0
-  for (;;) {
+  // 一次至多三頁。尚未處理的期別仍由持久游標定位，下次喚起可接續。
+  for (let page = 0; page < 3; page++) {
     const locations = await dueDigestLocations(db, cutoff, 20)
-    if (!locations.length) return queued
+    if (!locations.length) break
     for (const location of locations) {
       const store = conversations(db, location.destination, location.groupId)
       const created = await db.runTransaction((tx) =>
@@ -57,6 +58,7 @@ export async function enqueueConversationDigests(db: Firestore, clock = Date.now
       if (created) queued++
     }
   }
+  return queued
 }
 
 /** 每次重試重驗身分、單一群組及期限。快取限同一期與同一業務版本，推論期間的異動須重新處理。 */

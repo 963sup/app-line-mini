@@ -40,11 +40,11 @@ export function RepositoryActivity({
   subject: string
 }) {
   const [filters, setFilters] = useState<{ member?: string; from?: number; until?: number }>({})
-  const query = useQuery({
+  const query = useQuery<Awaited<ReturnType<typeof repositoryActivity>>>({
     queryKey: [...repositoryKeys.activity(subject, ownerId), repositoryId, filters],
     placeholderData: (previous) => previous,
-    queryFn: () =>
-      repositoryActivity({ data: { action: 'list', ownerId, repositoryId, ...filters } }),
+    queryFn: ({ signal }) =>
+      repositoryActivity({ signal, data: { action: 'list', ownerId, repositoryId, ...filters } }),
   })
   const [showCalendar, setShowCalendar] = useState(false)
   const participation = useQuery({
@@ -55,8 +55,9 @@ export function RepositoryActivity({
       'participation',
     ],
     enabled: showCalendar,
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const result = await repositoryActivity({
+        signal,
         data: { action: 'participation', ownerId, repositoryId, ...filters },
       })
       if (!('participants' in result)) throw result

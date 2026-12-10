@@ -42,6 +42,7 @@ test('三個工具使用伺服器金鑰，並把上游資料轉為頁面結果',
       assert.equal(body.text.format.type, 'json_schema')
       assert.match(body.input[0].content[1].image_url, /^data:image\/png;base64,/)
       return Response.json({
+        status: 'completed',
         output: [{ content: [{ type: 'output_text', text: JSON.stringify(document) }] }],
       })
     }
@@ -61,4 +62,50 @@ test('三個工具使用伺服器金鑰，並把上游資料轉為頁面結果',
   assert.equal(coordinates('91,121'), undefined)
   assert.equal(coordinates(',121'), undefined)
   assert.ok(Math.abs(distanceInKm([25, 121], [26, 121]) - 111.195) < 0.01)
+})
+
+test('取消訊號與操作逾時均可中止上游請求', async (t) => {
+  const { upstream } = await import('../../src/infrastructure/http/request/upstream.server.ts')
+  t.mock.method(globalThis, 'fetch', async (_url: unknown, init: RequestInit) => {
+    const signal = init.signal!
+    signal.throwIfAborted()
+    return new Promise<Response>((_resolve, reject) => {
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true })
+    })
+  })
+  // 原生逾時計時器不持有 Node 事件迴圈，保留測試等待的期限。
+  const timer = setTimeout(() => {}, 2000)
+  t.after(() => clearTimeout(timer))
+  const caller = new AbortController()
+  await assert.rejects(upstream('https://example.test', { signal: caller.signal }, undefined, 5), {
+    name: 'TimeoutError',
+  })
+  const waiting = upstream('https://example.test', { signal: caller.signal })
+  caller.abort()
+  await assert.rejects(waiting, { name: 'AbortError' })
+})
+
+test('辨識拒絕未完成或含拒答的回應，即使其中有可解析的 JSON', async () => {
+  const { readStructuredOutput } =
+    await import('../../src/infrastructure/integrations/openai/request.server.ts')
+  const content = [{ type: 'output_text', text: '{}' }]
+  await assert.rejects(
+    readStructuredOutput(Response.json({ status: 'incomplete', output: [{ content }] })),
+  )
+  await assert.rejects(
+    readStructuredOutput(
+      Response.json({
+        status: 'completed',
+        output: [{ content: [...content, { type: 'refusal' }] }],
+      }),
+    ),
+  )
+})
+
+test('串流資料依實讀位元組判定容量，恰好上限保留全部內容', async () => {
+  const { readBoundedBody } =
+    await import('../../src/infrastructure/http/request/bounded-body.server.ts')
+  const make = () => new Request('https://example.test', { method: 'POST', body: '一二' })
+  assert.deepEqual(await readBoundedBody(make(), 6), Buffer.from('一二'))
+  assert.equal(await readBoundedBody(make(), 5), null)
 })

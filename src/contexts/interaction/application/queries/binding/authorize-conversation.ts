@@ -18,7 +18,7 @@ export async function findActiveConversationBinding(
     !isOrganizationId(resolved.target.ownerId)
   )
     return
-  const bindings = await access.bindings(resource)
+  const bindings = await access.bindings(resource, groupId)
   const binding = bindings.find(
     (row) =>
       row.groupId === groupId &&

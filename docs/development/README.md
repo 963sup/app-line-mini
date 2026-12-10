@@ -7,6 +7,7 @@
 | 任務 | 指南 | 使用條件 |
 | --- | --- | --- |
 | 新功能、跨層設計、技術選擇與重構 | [基礎模型與技術棧](foundational-models.md) | 依根層及 src 指引推導適用語意、責任與原生實作；按需選讀，不新增固定流程 |
+| 領域邊界、業務操作與驗收                       | [Domain Map](../../src/contexts/domain-map.md) · [領域文件閱讀索引](../../src/contexts/README.md#領域文件閱讀索引) | 先定位現行所有者，再查來源語意與契約。候選設計須符合實施啟動條件                          |
 | TanStack Router、Start、Query、DB、Form 等實作 | [TanStack / Intent](tanstack.md#intent) | 不熟悉接線或版本差異時用 Intent 找相符技能；查上游實作用 tanstack-source 或鎖定版本原始碼 |
 | Firebase／Google Cloud 實作 | [Firebase](firebase.md) · [Skills](skills.md) | 需領域流程時選官方技能；本地以 SDK／Emulator 驗證，遠端狀態以獲授權的 MCP 或 CLI 查實 |
 | UI 組裝、新增或替換原語 | [shadcn](shadcn.md) | 既有原語查本地 registry；新增／替換時用 MCP 或官方 CLI 核對來源及預覽變更 |

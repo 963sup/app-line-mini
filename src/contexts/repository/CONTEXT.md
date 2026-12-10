@@ -88,6 +88,8 @@ Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派�
 
 個人及組織庫共用同一 Repository ID、定位與生命週期。直接角色與團隊角色由庫文件保存。IAM 以授權時的組織及 Repository 快照決定能力。直接摘要讀者、公開摘要及業務成果各自具備獨立的可見性規則。
 
+Repository 事件與訂閱投遞工作同筆建立。排程以獨立游標每次輪巡最多 40 個待送識別，訂閱效果與工作刪除仍由同一消費交易提交。失敗或中斷的工作保留至下輪。[重送與並行驗收](../../../tests/integration/issue-achievement.test.ts)
+
 ## Repository Event Bus
 
 需要獨立業務反應的命令，將狀態、穩定事件 ID 及各訂閱者的待投遞紀錄原子提交。訂閱者只在當次回呼使用交易範圍，持久效果與投遞確認原子提交。投影依來源庫當下讀權與事件發生時間計算，Run 和重試次數只用於執行追蹤。[公開事件契約](contracts/index.ts) · [失敗與並行重送](../../../tests/integration/issue-achievement.test.ts)

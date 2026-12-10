@@ -133,3 +133,33 @@ for (const preview of [false, true]) {
     },
   )
 }
+
+test('慢續租期間的心跳不排隊，停止僅等待正在執行的交易', async (t) => {
+  const { leaseHeartbeat } =
+    await import('../../src/infrastructure/messaging/command-bus/lease-heartbeat.server.ts')
+  t.mock.timers.enable({ apis: ['setInterval'] })
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  let renewals = 0
+  const stop = leaseHeartbeat(
+    10,
+    async () => {
+      renewals++
+      await gate
+    },
+    (error) => {
+      throw error
+    },
+  )
+  t.mock.timers.tick(10)
+  await Promise.resolve()
+  for (let i = 0; i < 5; i++) t.mock.timers.tick(10)
+  const stopped = stop()
+  release()
+  await stopped
+  t.mock.timers.tick(100)
+  await stop()
+  assert.equal(renewals, 1)
+})

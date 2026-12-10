@@ -66,11 +66,19 @@ test('個人專案只回傳本人草稿，保留空專案', async (t) => {
     reads.mock.calls.some(
       ({ arguments: [target] }) => target instanceof Query && target.isEqual(query),
     )
-  assert.ok(queried(db.collection('projects/p/items')))
+  const items = db.collection('projects/p/items')
+  assert.ok(queried(items.limit(40)))
+  assert.equal(queried(items), false)
   assert.equal(queried(db.collection('projects/q/items')), false)
+  assert.equal(queried(db.collection('projects/q/items').limit(40)), false)
   assert.equal(queried(db.collection('projects/q/views')), false)
+  assert.equal(queried(db.collection('projects/q/views').limit(40)), false)
   assert.equal(
     queried(db.collection('projectRepositoryLinks').where('projectId', '==', 'q')),
+    false,
+  )
+  assert.equal(
+    queried(db.collection('projectRepositoryLinks').where('projectId', '==', 'q').limit(40)),
     false,
   )
   assert.deepEqual(
@@ -83,6 +91,17 @@ test('個人專案只回傳本人草稿，保留空專案', async (t) => {
     ),
     true,
   )
+  const batch = db.batch()
+  for (let index = 0; index < 81; index++) {
+    const id = 'page-' + index.toString().padStart(2, '0')
+    batch.set(items.doc(id), { kind: 'draft', title: id, archived: index === 80 })
+  }
+  await batch.commit()
+  const [paged] = await store.list('alice', 'alice', undefined, { projectNumber: 1 })
+  assert.equal(paged.items.length, 81)
+  assert.equal(new Set(paged.items.map((row) => row.id)).size, 81)
+  assert.equal(paged.items.at(-1)?.id, 'page-79')
+  assert.equal(paged.archivedItems?.[0]?.id, 'page-80')
   assert.throws(() => v.parse(contract.input, { ownerId: 'bob' }))
 })
 

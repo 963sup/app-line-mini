@@ -13,9 +13,13 @@ export async function manageIssueItemsForActor(
   const store = firestoreProjects(adminFirestore())
   const owner = (await store.read(command.projectId))?.ownerId
   const scope = owner && (await readResourceOwnerAccess(subject, owner))
-  if (!scope) return { status: 'not-found' } as const
-  if (!scope.canManage) return { status: 'forbidden' } as const
-  if (command.action === 'add' && !(await store.hasReadableIssue(command.issueId, subject)))
-    return { status: 'not-found' } as const
-  return manageIssueItems(command, store.issueItems(command.projectId, subject, scope))
+  return manageIssueItems(
+    command,
+    scope
+      ? {
+          canManage: scope.canManage,
+          items: store.issueItems(command.projectId, subject, scope),
+        }
+      : undefined,
+  )
 }

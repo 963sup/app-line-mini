@@ -111,12 +111,12 @@ test('並行重送、批次、重啟及過期租約：每個事件只持有同�
   const next = openInbox(database)
   const second = (await next.claim(101))!
   assert.deepEqual(second.message, { type: 'text', text: url })
-  await next.finish(second, 'sent')
+  await next.finish(second, 'sent', () => 102)
   assert.equal(await next.claim(102), undefined)
   const recovered = (await next.claim(10100))!
   assert.equal(recovered.id, interrupted.id)
-  await next.finish(interrupted, 'rejected')
-  await next.finish(recovered, 'sent')
+  await next.finish(interrupted, 'rejected', () => 10101)
+  await next.finish(recovered, 'sent', () => 10101)
   assert.equal(await next.claim(20200), undefined)
   await receive(request(body), 'secret', [entry], (batch) => next.accept(batch))
   assert.equal(await next.claim(), undefined)
@@ -222,7 +222,7 @@ test('加入群組與成員加入各依事件及來源分派，重送只排一�
   for (const text of ['群組已連接', '歡迎成員']) {
     const job = (await inbox.claim(100))!
     assert.deepEqual(job.message, { type: 'text', text })
-    await inbox.finish(job, 'sent')
+    await inbox.finish(job, 'sent', () => 101)
   }
   assert.equal(await inbox.claim(100), undefined)
 })
@@ -335,9 +335,12 @@ test('租約隔離過期 worker；達重試上限時只能按 channel 與事件 
   const event = { ...message, type: 'follow', source: { type: 'user', userId: 'member' } }
   await receive(request(envelope([event])), 'secret', [handler], (batch) => queue.accept(batch, 0))
   const stale = (await queue.claimCommand(0))!
+  await queue.renewCommand(stale, () => 30000)
+  assert.equal(stale.available, 30000)
+  assert.equal(await queue.completeCommand(stale, '逾時', 30000), false)
   for (let attempt = 1; attempt < 8; attempt++) {
     const job = (await queue.claimCommand(attempt * 30000))!
-    await queue.failCommand(job)
+    await queue.failCommand(job, () => attempt * 30000 + 1)
   }
   await queue.completeCommand(stale, 'stale', 1)
   assert.equal(await queue.claimCommand(300000), undefined)

@@ -1,3 +1,4 @@
+import { isOrganizationId } from '../../../../account/contracts/index.ts'
 import type { LineBindingInput } from '../../../domain/binding/group-binding.ts'
 import type { LineCapability } from '../../../domain/capability/capabilities.ts'
 import type {
@@ -14,19 +15,26 @@ export async function manageLineGroup(
   initialCapability?: LineCapability,
 ) {
   const { resource } = input
-  const all = await settings.bindings(resource)
+  const all = await settings.bindings(
+    resource,
+    input.action === 'inspect' ? undefined : input.groupId,
+  )
   const current = all.filter(
     (binding) => binding.ownerId === target.ownerId && binding.incarnation === target.incarnation,
   )
   if (input.action === 'inspect') {
-    const bindings = await Promise.all(
-      current.map(async (binding) => ({
-        groupId: binding.groupId,
-        state: binding.state,
-        present: await settings.isPresent(binding),
-        capabilities: Object.keys(binding.capabilities) as LineCapability[],
-      })),
-    )
+    const bindings = []
+    for (let offset = 0; offset < current.length; offset += 20) {
+      const page = await Promise.all(
+        current.slice(offset, offset + 20).map(async (binding) => ({
+          groupId: binding.groupId,
+          state: binding.state,
+          present: await settings.isPresent(binding),
+          capabilities: Object.keys(binding.capabilities) as LineCapability[],
+        })),
+      )
+      bindings.push(...page)
+    }
     return { status: 'ok', bindings, available: target.allowed } as const
   }
   const groupId = input.groupId
@@ -71,4 +79,48 @@ export async function manageLineGroup(
     }
   }
   return { status: 'ok' } as const
+}
+
+/** Repository 通知設定只管理在席且已啟用關閉通知的群組。兩種設定入口共用綁定與撤銷的用例和交易。 */
+export async function manageRepositoryGroupNotification(
+  input: { repositoryId: string; action: string; groupId?: string },
+  actor: string,
+  target: ManagedLineResource,
+  port: GroupBindingSettings,
+  now: number,
+) {
+  if (!isOrganizationId(target.ownerId)) return { status: 'not-found' } as const
+  const resource = { kind: 'Repository', id: input.repositoryId } as const
+  const inspect = await manageLineGroup({ action: 'inspect', resource }, actor, target, port, now)
+  const binding = inspect.bindings?.find(
+    (row) => row.state === 'active' && row.present && row.capabilities.includes('issue-closed'),
+  )
+  if (input.action === 'inspect')
+    return {
+      status: 'ok',
+      eligible: target.allowed.includes('issue-closed'),
+      state: binding ? 'active' : 'unbound',
+      ...(binding && { groupId: binding.groupId }),
+    } as const
+  if (input.action === 'remove')
+    return binding
+      ? manageLineGroup(
+          { action: 'remove', resource, groupId: binding.groupId },
+          actor,
+          target,
+          port,
+          now,
+        )
+      : ({ status: 'ok' } as const)
+  if (input.action !== 'bind' || !input.groupId || !/^C[0-9a-f]{32}$/i.test(input.groupId))
+    return { status: 'invalid' } as const
+  if (binding) return { status: 'conflict' } as const
+  return manageLineGroup(
+    { action: 'bind', resource, groupId: input.groupId },
+    actor,
+    target,
+    port,
+    now,
+    'issue-closed',
+  )
 }

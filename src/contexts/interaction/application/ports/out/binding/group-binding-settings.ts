@@ -9,7 +9,7 @@ export type ManagedLineResource = {
 }
 
 export type GroupBindingSettings = {
-  bindings(resource: ResourceScope): Promise<GroupBinding[]>
+  bindings(resource: ResourceScope, groupId?: string): Promise<GroupBinding[]>
   isPresent(binding: GroupBinding): Promise<boolean>
   bind(
     binding: Pick<

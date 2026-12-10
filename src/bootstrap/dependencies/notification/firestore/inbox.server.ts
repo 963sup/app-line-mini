@@ -20,24 +20,33 @@ export function firestoreInbox(db: Firestore, subject: string) {
     return db.runTransaction(
       (tx) =>
         withFirestoreTransactionScope(db, tx, async (scope) => {
-          const docs = await tx.get(
-            db.collection('repositorySubscriptions').where('subject', '==', subject),
-          )
-          const results = await Promise.all(
-            docs.docs.map(async (doc) => {
-              const repositoryId: string = doc.get('repositoryId')
-              const repository = await readRepositorySummary(scope, repositoryId, subject)
-              return (
-                repository && {
-                  repositoryId,
-                  ownerId: repository.ownerId,
-                  repositoryName: repository.name,
-                  since: Number(doc.get('since')),
-                }
-              )
-            }),
-          )
-          return results.filter((repository) => repository !== undefined)
+          const query = db
+            .collection('repositorySubscriptions')
+            .where('subject', '==', subject)
+            .orderBy(FieldPath.documentId())
+            .limit(20)
+          const visible: (NotificationRepository & { since: number })[] = []
+          let cursor: string | undefined
+          for (;;) {
+            const page = await tx.get(cursor ? query.startAfter(cursor) : query)
+            const results = await Promise.all(
+              page.docs.map(async (doc) => {
+                const repositoryId: string = doc.get('repositoryId')
+                const repository = await readRepositorySummary(scope, repositoryId, subject)
+                return (
+                  repository && {
+                    repositoryId,
+                    ownerId: repository.ownerId,
+                    repositoryName: repository.name,
+                    since: Number(doc.get('since')),
+                  }
+                )
+              }),
+            )
+            for (const repository of results) if (repository) visible.push(repository)
+            if (page.size < 20) return visible
+            cursor = page.docs[page.size - 1].id
+          }
         }),
       { readOnly: true },
     )

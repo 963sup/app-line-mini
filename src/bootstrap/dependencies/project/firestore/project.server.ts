@@ -1,7 +1,12 @@
+import {
+  queryDocumentPages,
+  queryDocuments,
+} from '../../../../infrastructure/integrations/firebase/admin/firestore/query-documents.server.ts'
 import { canLinkRepository } from '../../../../contexts/project/contracts/persistence.ts'
 import {
   readRepositorySummary,
   readVisibleIssueSource,
+  readVisibleIssueSources,
   readIssueSource,
   createIssueFromDraft,
 } from '../../../operations/repository/collaboration.server.ts'
@@ -51,11 +56,11 @@ export function firestoreProjects(db: Firestore) {
     return snapshot.data() as ProjectDocument | undefined
   }
 
-  function change(
+  function change<T>(
     ownerId: string,
     id: string,
     version: number | undefined,
-    write: (transaction: Transaction, project: ProjectDocument) => Promise<boolean>,
+    write: (transaction: Transaction, project: ProjectDocument) => Promise<T>,
   ) {
     return db.runTransaction(async (transaction) => {
       const project = await read(id, transaction)
@@ -64,7 +69,7 @@ export function firestoreProjects(db: Firestore) {
         project.ownerId !== ownerId ||
         !(await matchesOwnerSnapshot(transaction, ownerId, version))
       )
-        return false
+        return false as const
       return write(transaction, project)
     })
   }
@@ -82,18 +87,6 @@ export function firestoreProjects(db: Firestore) {
         .get()
       return result.docs[0]?.data() as ProjectDocument | undefined
     },
-    async hasReadableIssue(issueId: string, subject: string) {
-      return db.runTransaction(
-        async (transaction) => {
-          return Boolean(
-            await withFirestoreTransactionScope(db, transaction, (atomic) =>
-              readVisibleIssueSource(atomic, issueId, subject),
-            ),
-          )
-        },
-        { readOnly: true },
-      )
-    },
     async summaries(ownerId: string, subject: string) {
       return db.runTransaction(
         async (transaction) => {
@@ -106,8 +99,11 @@ export function firestoreProjects(db: Firestore) {
             )?.members
             if (!Array.isArray(membership) || !membership.includes(subject)) return []
           }
-          const result = await transaction.get(projects.where('ownerId', '==', ownerId))
-          return result.docs.map((doc) => ({
+          const docs = await queryDocuments(
+            transaction,
+            projects.where('ownerId', '==', ownerId).select('title', 'number'),
+          )
+          return docs.map((doc) => ({
             id: doc.id,
             ownerId,
             title: String(doc.get('title')),
@@ -132,74 +128,82 @@ export function firestoreProjects(db: Firestore) {
           )
             return []
           const owned = projects.where('ownerId', '==', ownerId)
-          const found = await transaction.get(
+          const found =
             projectNumber === undefined
-              ? owned
-              : owned.where('number', '==', projectNumber).limit(1),
-          )
-          return Promise.all(
-            found.docs
-              .sort((a, b) => Number(a.get('number')) - Number(b.get('number')))
-              .map(async (doc): Promise<ProjectListEntry> => {
-                const { ownerId: _, ...project } = doc.data() as ProjectDocument
-                const entry = { ...project, updatedAt: doc.updateTime.toMillis(), id: doc.id }
-                if (summaryOnly) return { ...entry, items: [], repositories: [] }
-                const [itemDocs, viewDocs, repositoryLinks] = await Promise.all([
-                  transaction.get(doc.ref.collection('items')),
-                  transaction.get(doc.ref.collection('views')),
-                  transaction.get(links.where('projectId', '==', doc.id)),
-                ])
-                const views: ProjectViewSummary[] = viewDocs.docs.flatMap((view) => {
-                  const { retired, ...fields } = view.data() as Omit<ProjectViewSummary, 'id'> & {
-                    retired?: boolean
-                  }
-                  return retired ? [] : [{ id: view.id, ...fields }]
-                })
-                const repositories: ProjectListEntry['repositories'] = []
-                for (const link of repositoryLinks.docs) {
-                  const id = String(link.get('repositoryId'))
-                  const repository = await withFirestoreTransactionScope(
-                    db,
-                    transaction,
-                    (atomic) => readRepositorySummary(atomic, id, subject),
-                  )
-                  if (repository?.ownerId === ownerId)
-                    repositories.push({ id, name: repository.name })
+              ? await queryDocuments(transaction, owned)
+              : (await transaction.get(owned.where('number', '==', projectNumber).limit(1))).docs
+          const entries: ProjectListEntry[] = []
+          for (const doc of found.sort(
+            (a, b) => Number(a.get('number')) - Number(b.get('number')),
+          )) {
+            const { ownerId: _, ...project } = doc.data() as ProjectDocument
+            const entry = { ...project, updatedAt: doc.updateTime.toMillis(), id: doc.id }
+            if (summaryOnly) {
+              entries.push({ ...entry, items: [], repositories: [] })
+              continue
+            }
+            const [viewDocs, repositoryLinks] = await Promise.all([
+              queryDocuments(transaction, doc.ref.collection('views')),
+              queryDocuments(transaction, links.where('projectId', '==', doc.id)),
+            ])
+            const views: ProjectViewSummary[] = viewDocs.flatMap((view) => {
+              const { retired, ...fields } = view.data() as Omit<ProjectViewSummary, 'id'> & {
+                retired?: boolean
+              }
+              return retired ? [] : [{ id: view.id, ...fields }]
+            })
+            const repositories: ProjectListEntry['repositories'] = []
+            for (const link of repositoryLinks) {
+              const id = String(link.get('repositoryId'))
+              const repository = await withFirestoreTransactionScope(db, transaction, (atomic) =>
+                readRepositorySummary(atomic, id, subject),
+              )
+              if (repository?.ownerId === ownerId) repositories.push({ id, name: repository.name })
+            }
+            const items: ProjectItem[] = []
+            const archivedItems: ProjectItem[] = []
+            for await (const itemDocs of queryDocumentPages(
+              transaction,
+              doc.ref.collection('items'),
+            )) {
+              const page = itemDocs.map((doc) => ({
+                id: doc.id,
+                item: doc.data() as ProjectItemDocument,
+              }))
+              const ids = page.flatMap(({ item }) => (item.kind === 'issue' ? [item.issueId] : []))
+              const visible = await withFirestoreTransactionScope(db, transaction, (atomic) =>
+                readVisibleIssueSources(atomic, ids, subject),
+              )
+              for (const { id, item } of page) {
+                const target = item.archived ? archivedItems : items
+                if (item.kind === 'draft') {
+                  target.push({ id, kind: 'draft', title: item.title })
+                  continue
                 }
-                const items: ProjectItem[] = []
-                const archivedItems: ProjectItem[] = []
-                for (const snapshot of itemDocs.docs) {
-                  const item = snapshot.data() as ProjectItemDocument
-                  const target = item.archived ? archivedItems : items
-                  if (item.kind === 'draft') {
-                    target.push({ id: snapshot.id, kind: 'draft', title: item.title })
-                    continue
-                  }
-                  const issue = await withFirestoreTransactionScope(db, transaction, (atomic) =>
-                    readVisibleIssueSource(atomic, item.issueId, subject),
-                  )
-                  if (issue)
-                    target.push({
-                      id: snapshot.id,
-                      kind: 'issue',
-                      issueId: item.issueId,
-                      repositoryId: issue.repositoryId,
-                      repositoryOwnerId: issue.ownerId,
-                      repositoryName: issue.repositoryName,
-                      title: issue.title,
-                      number: issue.number,
-                      closeReason: issue.closeReason ?? null,
-                    })
-                }
-                return {
-                  ...entry,
-                  items,
-                  repositories,
-                  ...(archivedItems.length > 0 && { archivedItems }),
-                  ...(views.length > 0 && { views }),
-                }
-              }),
-          )
+                const issue = visible.get(item.issueId)
+                if (issue)
+                  target.push({
+                    id,
+                    kind: 'issue',
+                    issueId: item.issueId,
+                    repositoryId: issue.repositoryId,
+                    repositoryOwnerId: issue.ownerId,
+                    repositoryName: issue.repositoryName,
+                    title: issue.title,
+                    number: issue.number,
+                    closeReason: issue.closeReason ?? null,
+                  })
+              }
+            }
+            entries.push({
+              ...entry,
+              items,
+              repositories,
+              ...(archivedItems.length > 0 && { archivedItems }),
+              ...(views.length > 0 && { views }),
+            })
+          }
+          return entries
         },
         { readOnly: true },
       )
@@ -401,32 +405,25 @@ export function firestoreProjects(db: Firestore) {
       const issueLinks = project.collection('issueLinks')
       return {
         async add(issueId) {
-          let itemId: string | undefined
-          const changed = await change(
+          const result = await change(
             scope.ownerId,
             projectId,
             scope.ownerVersion ?? undefined,
             async (transaction) => {
-              if (
-                !(await withFirestoreTransactionScope(db, transaction, (atomic) =>
-                  readVisibleIssueSource(atomic, issueId, subject),
-                ))
+              const source = await withFirestoreTransactionScope(db, transaction, (atomic) =>
+                readVisibleIssueSource(atomic, issueId, subject),
               )
-                return false
+              if (!source) return null
               const link = issueLinks.doc(issueId)
               const linked = (await transaction.get(link)).get('itemId')
-              if (typeof linked === 'string') {
-                itemId = linked
-              } else {
-                const item = items.doc()
-                itemId = item.id
-                transaction.create(item, { kind: 'issue', issueId } satisfies ProjectItemDocument)
-                transaction.create(link, { itemId })
-              }
-              return true
+              if (typeof linked === 'string') return linked
+              const item = items.doc()
+              transaction.create(item, { kind: 'issue', issueId } satisfies ProjectItemDocument)
+              transaction.create(link, { itemId: item.id })
+              return item.id
             },
           )
-          return changed ? itemId : undefined
+          return result === false ? undefined : result
         },
         remove(itemId) {
           return change(

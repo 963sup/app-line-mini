@@ -101,3 +101,42 @@ test('成就消費失敗仍提交 Issue 與 Run，重啟後並行重送只授予
   assert.equal((await db.collection('repositoryEventDeliveries').get()).size, 0)
   assert.equal((await repo.collection('actionRuns').get()).size, 1)
 })
+
+test('事件重送每次最多四十筆，前頁失敗不阻塞末頁，下一輪仍能補送', async (t) => {
+  const db = firestoreTest(t)
+  const batch = db.batch()
+  const pending = db.collection('repositoryEventDeliveries')
+  for (let i = 0; i < 41; i++) {
+    const id = String(i).padStart(2, '0')
+    batch.create(db.doc('repositories/r/events/' + id), {
+      type: 'issue.closed',
+      id,
+      repositoryId: 'r',
+    })
+    batch.create(pending.doc(id), { subscriber: 'test', repositoryId: 'r', eventId: id })
+  }
+  await batch.commit()
+  let unavailable = true
+  const bus = firestoreEventBus(db, [
+    {
+      name: 'test',
+      type: 'issue.closed',
+      async handle(_scope, event) {
+        if (unavailable && event.id === '00') throw Error('injected outage')
+      },
+    },
+  ])
+  assert.equal(await bus.retryPending(), 1)
+  assert.deepEqual(
+    (await pending.get()).docs.map((doc) => doc.id),
+    ['00', '40'],
+  )
+  assert.equal(await bus.retryPending(), 0)
+  assert.deepEqual(
+    (await pending.get()).docs.map((doc) => doc.id),
+    ['00'],
+  )
+  unavailable = false
+  assert.equal(await bus.retryPending(), 0)
+  assert.equal((await pending.get()).empty, true)
+})

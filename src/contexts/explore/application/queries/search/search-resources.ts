@@ -2,45 +2,51 @@ import { matching } from '../../../domain/search/matching.ts'
 import type { SearchHit } from '../../../contracts/index.ts'
 import type { SearchScope, SearchSources } from '../../ports/out/search/search-resources.ts'
 
+/** 搜尋逐一讀取 Owner，兩種資源可並行。同一排序每輪只需保留前五十筆，仍涵蓋最後一個 Owner。 */
 export async function searchResources(
   { subject, term, ownerId }: SearchScope,
   sources: SearchSources,
 ) {
-  const organizations = ownerId
-    ? Promise.resolve([])
-    : sources
-        .memberships(subject)
-        .then((accounts) => accounts.filter(({ id }) => id.startsWith('organization:')))
-  const owners = organizations.then((accounts) =>
-    ownerId ? [ownerId] : [subject, ...accounts.map(({ id }) => id)],
-  )
-  const [repositories, projects, profiles, memberships] = await Promise.all([
-    owners.then((ids) =>
-      Promise.all(
-        ids.map(async (id) =>
-          (await sources.repositories(id, subject)).map(({ id: repositoryId, name }) => ({
-            kind: 'repository' as const,
-            id: repositoryId,
-            ownerId: id,
-            title: name,
-          })),
-        ),
-      ),
-    ),
-    owners.then((ids) => Promise.all(ids.map((id) => sources.projects(id, subject)))),
+  const [memberships, profiles] = await Promise.all([
+    ownerId ? [] : sources.memberships(subject),
     ownerId ? [] : sources.profiles(subject, term),
-    organizations,
   ])
+  const organizations = memberships.filter(({ id }) => id.startsWith('organization:'))
+  const owners = ownerId ? [ownerId] : [subject, ...organizations.map(({ id }) => id)]
+  let repositories: SearchHit[] = []
+  let projects: SearchHit[] = []
+  for (const owner of owners) {
+    const [repos, plans] = await Promise.all([
+      sources.repositories(owner, subject),
+      sources.projects(owner, subject),
+    ])
+    repositories = matching(
+      [
+        ...repositories,
+        ...repos.map(({ id, name }) => ({
+          kind: 'repository' as const,
+          id,
+          ownerId: owner,
+          title: name,
+        })),
+      ],
+      term,
+    )
+    projects = matching(
+      [...projects, ...plans.map((project) => ({ ...project, kind: 'project' as const }))],
+      term,
+    )
+  }
   const hits: SearchHit[] = [
-    ...matching(repositories.flat(), term),
-    ...matching(projects.flat(), term).map((project) => ({ ...project, kind: 'project' as const })),
+    ...repositories,
+    ...projects,
     ...profiles.map(({ id, displayName }) => ({
       kind: 'account' as const,
       id,
       title: displayName,
     })),
     ...matching(
-      memberships.map(({ id, name }) => ({ kind: 'organization' as const, id, title: name })),
+      organizations.map(({ id, name }) => ({ kind: 'organization' as const, id, title: name })),
       term,
     ),
   ]

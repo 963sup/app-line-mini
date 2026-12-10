@@ -70,16 +70,20 @@ export function firestoreEventBus(
     dispatch(event: RepositoryEvent) {
       return attempt(matching(event).map((s) => delivery(event.id, s.name).id))
     },
+    /** 單次領取至多四十筆。游標順序輪巡，失敗或中斷的投遞仍保留至下一輪。 */
     async retryPending() {
-      let after: string | undefined
-      let failed = 0
-      for (;;) {
-        const query = pending.orderBy(FieldPath.documentId()).limit(40)
-        const page = await (after ? query.startAfter(after) : query).get()
-        if (page.empty) return failed
-        failed += await attempt(page.docs.map((doc) => doc.id))
-        after = page.docs[page.size - 1].id
-      }
+      const cursor = db.collection('repositoryEventRetryCursors').doc('pending')
+      const ids = await db.runTransaction(async (tx) => {
+        const position = await tx.get(cursor)
+        const after = position.get('after') as string | undefined
+        const query = pending.orderBy(FieldPath.documentId()).select().limit(40)
+        let page = await tx.get(after ? query.startAfter(after) : query)
+        if (after && page.empty) page = await tx.get(query)
+        if (page.size === 40) tx.set(cursor, { after: page.docs[page.size - 1].id })
+        else if (position.exists) tx.delete(cursor)
+        return page.docs.map((doc) => doc.id)
+      })
+      return attempt(ids)
     },
   }
 }

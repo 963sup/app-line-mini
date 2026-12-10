@@ -1,6 +1,7 @@
-import type {
-  ConversationInput,
-  LineBindingInput,
+import {
+  manageRepositoryGroupNotification,
+  type ConversationInput,
+  type LineBindingInput,
 } from '../../../contexts/interaction/contracts/application.ts'
 import {
   conversationTools,
@@ -8,7 +9,10 @@ import {
   conversationReviewInbox,
 } from './line-conversation.server.ts'
 import { resolveLineResource } from './line-resource-scope.server.ts'
-import { manageLineGroupBinding } from '../interaction/line-group-bindings.server.ts'
+import {
+  lineGroupBindingAccess,
+  manageLineGroupBinding,
+} from '../interaction/line-group-bindings.server.ts'
 import { notifyLineGroup } from '../notification/line-group-delivery.server.ts'
 import type { IssueClosed } from '../../../contexts/repository/contracts/index.ts'
 import { readRepositoryNotificationState } from '../repository/collaboration.server.ts'
@@ -50,48 +54,12 @@ export async function operateGroupSettings(
       const { target } = resolved
       if (command.kind === 'scoped')
         return manageLineGroupBinding(scope, command.data, subject, target)
-      const legacy = command.data
-
-      // Preserve the published notification settings payload on the same binding store.
-      if (!target.ownerId.startsWith('organization:')) return { status: 'not-found' }
-      const settings = await manageLineGroupBinding(
-        scope,
-        { action: 'inspect', resource },
+      return manageRepositoryGroupNotification(
+        command.data,
         subject,
         target,
-      )
-      const binding =
-        settings.status === 'ok' &&
-        settings.bindings?.find(
-          (row) =>
-            row.state === 'active' && row.present && row.capabilities.includes('issue-closed'),
-        )
-      const eligible = target.allowed.includes('issue-closed')
-      if (legacy.action === 'inspect')
-        return {
-          status: 'ok',
-          eligible,
-          state: binding ? 'active' : 'unbound',
-          ...(binding && { groupId: binding.groupId }),
-        }
-      if (legacy.action === 'remove')
-        return binding
-          ? manageLineGroupBinding(
-              scope,
-              { action: 'remove', resource, groupId: binding.groupId },
-              subject,
-              target,
-            )
-          : { status: 'ok' }
-      if (legacy.action !== 'bind' || !legacy.groupId || !/^C[0-9a-f]{32}$/i.test(legacy.groupId))
-        return { status: 'invalid' }
-      if (binding) return { status: 'conflict' }
-      return manageLineGroupBinding(
-        scope,
-        { action: 'bind', resource, groupId: legacy.groupId },
-        subject,
-        target,
-        'issue-closed',
+        lineGroupBindingAccess(scope),
+        Date.now(),
       )
     }),
   )

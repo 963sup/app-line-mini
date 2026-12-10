@@ -12,13 +12,18 @@ test('Project 透過自己的收錄 ID 解除關聯', async () => {
       return itemId === 'item'
     },
   }
-  assert.deepEqual(await manageIssueItems({ action: 'add', issueId: 'source' }, store), {
+  const access = { canManage: true, items: store }
+  assert.deepEqual(
+    await manageIssueItems({ action: 'add', issueId: 'other' }, { ...access, canManage: false }),
+    { status: 'forbidden' },
+  )
+  assert.deepEqual(await manageIssueItems({ action: 'add', issueId: 'source' }, access), {
     status: 'ok',
     itemId: 'item',
   })
   assert.equal(
-    (await manageIssueItems({ action: 'remove', itemId: 'source' }, store)).status,
+    (await manageIssueItems({ action: 'remove', itemId: 'source' }, access)).status,
     'not-found',
   )
-  assert.equal((await manageIssueItems({ action: 'remove', itemId: 'item' }, store)).status, 'ok')
+  assert.equal((await manageIssueItems({ action: 'remove', itemId: 'item' }, access)).status, 'ok')
 })

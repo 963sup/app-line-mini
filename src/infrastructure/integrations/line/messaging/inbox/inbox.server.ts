@@ -33,15 +33,22 @@ export function openInbox(db: Firestore) {
         .digest('hex'),
     )
 
+  /** 到期後即喪失提交資格，即使下一位消費者尚未領取。每次交易重試重新查時。 */
   async function withLease(
     job: Lease,
     state: Job['state'],
     update: (transaction: Transaction, current: Job) => Partial<Job>,
+    clock: () => number,
   ) {
     const reference = records.doc(job.id)
     return db.runTransaction(async (transaction) => {
       const current = (await transaction.get(reference)).data() as Job | undefined
-      if (current?.state !== state || current.available !== job.available) return false
+      if (
+        current?.state !== state ||
+        current.available !== job.available ||
+        current.available <= clock()
+      )
+        return false
       transaction.update(reference, update(transaction, current))
       return true
     })
@@ -82,9 +89,20 @@ export function openInbox(db: Firestore) {
   }
 
   return {
-    async renewCommand(job: Lease, now = Date.now()) {
-      const available = now + 30_000
-      if (await withLease(job, 'command', () => ({ available }))) job.available = available
+    async renewCommand(job: Lease, clock = Date.now) {
+      let available = job.available
+      if (
+        await withLease(
+          job,
+          'command',
+          () => {
+            available = clock() + 30_000
+            return { available }
+          },
+          clock,
+        )
+      )
+        job.available = available
     },
     async claimCommand(now = Date.now()) {
       const job = await lease('command', now)
@@ -97,38 +115,50 @@ export function openInbox(db: Firestore) {
         }
       )
     },
-    async completeCommand(job: Lease & { command: CommandJob }, text: string, now = Date.now()) {
+    async completeCommand(job: Lease & { command: CommandJob }, text: string, now?: number) {
       const retryKey = randomUUID()
-      return withLease(job, 'command', (transaction, current) => {
-        const command = job.command
-        if (command.kind !== 'event' && command.delivery === 'push') {
-          outbox.add(
-            transaction,
-            retryKey,
-            {
-              method: 'pushMessage',
-              request: { to: command.context.subject, messages: [{ type: 'text', text }] },
-            },
-            now,
-          )
-          return { state: 'done', token: null, payload: null }
-        }
-        if (command.delivery !== 'reply') return { state: 'done', token: null, payload: null }
-        if (!current.token || current.received <= now - 55_000)
-          return { state: 'expired', token: null, payload: null }
-        return { state: 'pending', available: now, payload: { type: 'text', text } }
-      })
+      const clock = now === undefined ? Date.now : () => now
+      return withLease(
+        job,
+        'command',
+        (transaction, current) => {
+          const at = clock()
+          const command = job.command
+          if (command.kind !== 'event' && command.delivery === 'push') {
+            outbox.add(
+              transaction,
+              retryKey,
+              {
+                method: 'pushMessage',
+                request: { to: command.context.subject, messages: [{ type: 'text', text }] },
+              },
+              at,
+            )
+            return { state: 'done', token: null, payload: null }
+          }
+          if (command.delivery !== 'reply') return { state: 'done', token: null, payload: null }
+          if (!current.token || current.received <= at - 55_000)
+            return { state: 'expired', token: null, payload: null }
+          return { state: 'pending', available: at, payload: { type: 'text', text } }
+        },
+        clock,
+      )
     },
     skipUnauthenticated(job: Lease) {
-      return withLease(job, 'command', () => ({
-        state: 'authentication-required',
-        token: null,
-        payload: null,
-      }))
+      return withLease(
+        job,
+        'command',
+        () => ({
+          state: 'authentication-required',
+          token: null,
+          payload: null,
+        }),
+        Date.now,
+      )
     },
-    async failCommand(job: Lease & { attempts: number }) {
+    async failCommand(job: Lease & { attempts: number }, clock = Date.now) {
       if (job.attempts >= 8)
-        await withLease(job, 'command', () => ({ state: 'failed', token: null }))
+        await withLease(job, 'command', () => ({ state: 'failed', token: null }), clock)
     },
     retryFailed(destination: string, eventId: string, now = Date.now()) {
       const reference = eventRef(destination, eventId)
@@ -192,8 +222,8 @@ export function openInbox(db: Firestore) {
         undefined
       )
     },
-    finish(job: Lease, state: 'sent' | 'rejected') {
-      return withLease(job, 'pending', () => ({ state, token: null, payload: null }))
+    finish(job: Lease, state: 'sent' | 'rejected', clock = Date.now) {
+      return withLease(job, 'pending', () => ({ state, token: null, payload: null }), clock)
     },
   }
 }

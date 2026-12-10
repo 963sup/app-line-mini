@@ -1,0 +1,15 @@
+# Analytics
+
+**設計候選 · 支援子域「業務度量與解釋」。** 讓管理者可以回答有範圍、有時間與可重算口徑的業務問題。目標所有權為跨事實的指標口徑、版本、聚合結果與新鮮度；來源 Context 持續擁有事實。口徑負責人定義問題，分析讀者只讀具資格的範圍。
+
+## 現行能力與證據
+
+Repository Actions 有自己的用量查詢與輸出契約。群聊抽取的合成測例和供應商用量診斷屬驗收與運行觀測。報帳目前讀 Interaction 投影，費用事實和法定口徑不能從 Actions 用量或合成模型測例推得。[Actions 用量用例](../../bootstrap/operations/repository/actions/read-actions-usage.server.ts) · [用量契約測試](../repository/tests/contracts/actions/read-actions-usage.test.ts) · [群聊工具](../../app/features/interaction/conversation/conversation-tools.tsx) · [來源提取決策](../../../docs/design/groupscribe-capability-extraction.md#能力逐項判定)
+
+## 邊界與交付
+
+來源 Repository、Project、Contract、Finance 等擁有各自命令、原始狀態及原生統計，IAM 裁定讀權。Analytics 單獨管理跨來源的定義與衍生結果。Finance 按幣別對帳的小計是 Finance 業務語意。Explore 預設仍是依授權搜尋；搜尋命中數不自動成為產品指標。[Context Map](../domain-map.md#候選協作)
+
+**啟動條件。** 管理者提出需週期重算的具名問題，認領口徑及受眾，證實來源公開查詢具備完整分頁、必要時間、標準識別及可核對的權限。第一個候選切片是單 Project 的「每週被收錄 Issue 關閉數」，跨 Project 收錄與 Repository 來源事實。先以有界即時計算驗證，按源 Issue 身分去重。需要證實用量才加入實體投影。
+
+**獨立驗收。** 用合成基準涵蓋重複來源、跨週、重新開啟、資料缺口及不可讀 Issue。回傳口徑版本、時間窗與資料截至時間。缺頁或查詢失敗顯示不完整，禁止以零筆代替。暫緩任意自助指標、歷史重建、向量庫與新分析倉儲。歷史收錄時間可否取得、週界時區及基準受眾待核定。

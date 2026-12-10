@@ -1,3 +1,4 @@
+import { readBoundedBody } from '../../../../http/request/bounded-body.server.ts'
 import {
   createFirebaseSessionCookie,
   verifyFirebaseIdToken,
@@ -39,7 +40,14 @@ export async function manageFirebaseSession(request: Request, readProfile: ReadP
       headers: { ...headers, 'set-cookie': cookieHeader(request, '', 0) },
     })
   if (request.method !== 'POST') return new Response(null, { status: 405, headers })
-  const body = await request.json().catch(() => null)
+  const bytes = await readBoundedBody(request)
+  if (!bytes) return new Response(null, { status: 413, headers })
+  let body
+  try {
+    body = JSON.parse(new TextDecoder().decode(bytes))
+  } catch {
+    return new Response(null, { status: 400, headers })
+  }
   if (typeof body?.idToken !== 'string' || body.idToken.length > 8192 || !body.idToken)
     return new Response(null, { status: 400, headers })
   const decoded = await verifyFirebaseIdToken(body.idToken)

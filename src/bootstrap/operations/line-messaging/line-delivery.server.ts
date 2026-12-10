@@ -19,7 +19,7 @@ export function sendLineDelivery(
   return processDelivery(
     deliveryOutbox(db),
     connection,
-    clock(),
+    clock,
     (guard, delivery) => {
       if (delivery.method !== 'pushMessage') return Promise.resolve(false)
       const [repositoryId, revision] = guard.split(':')

@@ -131,7 +131,7 @@ LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/brows
 5. 同一個 `POST /api/line/group-notifications` 使用上方的已驗證工作階段及 `resource`、`destination`、`groupId`。提醒畫面使用 `conversation-tools` 加上 `includeDigestGroups: true` 讀取本人的有效政策範圍，各群組的訂閱設定按需讀取。送 `conversation-digest-settings` 讀取 `policyId`、訂閱 `version` 及 `nextAt`。送 `conversation-set-digest` 時帶入該 ID 與版本，以及 `recipient` 和 `notice`；取消時設 `recipient: null`。過期版本回 409，重新查詢後再決定。每次送出先重驗本人、授權、綁定、期限及來源。已經送達 LINE 的訊息無法由收回事件追回。
 6. 結案操作為 `conversation-complete-item`，由 `conversation-tools` 回傳的 `origin`、`itemId`、`sourceVersion` 與 `policyId` 定位，另帶相同資源範圍。直接結案未確認、已失效或其他資源的候選會被拒絕。工作階段切換請帶 `expectedSubject`。
 
-部署需要有效的 `CRON_SECRET`、LINE push 權限、對應的已連結 LINE 帳戶及 OpenAI 設定。部署既有 Firestore 索引及 TTL 設定。受保護的 `GET /api/internal/retry-repository-events` 使用 `Authorization: Bearer <CRON_SECRET>`。UTC 03:00 切分每日摘要窗口。Vercel Hobby 暫用每日排程 `0 3 * * *`（台北時間 11:00 至 11:59 觸發）。日後方案支援更高頻率時，可將 `vercel.json` 的 `schedule` 改回 `*/15 * * * *`，每 15 分鐘接續派送與重試。必要時可在同一期內以相同的排程入口重跑。Cron 的 HTTP 200 表示本次掃描已返回；查該時間槽的 `lineDeliveries.state` 判定 LINE 是否已接受，以 `accepted` 為準。登入帳戶密碼及查詢字串都無法授權此操作。部署與實際 LINE 好友可達性須獨立驗收。
+部署需要有效的 `CRON_SECRET`、LINE push 權限、對應的已連結 LINE 帳戶及 OpenAI 設定。部署既有 Firestore 索引及 TTL 設定。受保護的 `GET /api/internal/retry-repository-events` 使用 `Authorization: Bearer <CRON_SECRET>`。UTC 03:00 切分每日摘要窗口。Vercel Hobby 暫用每日排程 `0 3 * * *`（台北時間 11:00 至 11:59 觸發）。日後方案支援更高頻率時，可將 `vercel.json` 的 `schedule` 改回 `*/15 * * * *`，每 15 分鐘接續派送與重試。每次最多處理 60 個到期期別及 20 筆 LINE 派送。未處理期別保留原游標，同一期內可用原排程入口接續。Cron 的 HTTP 200 表示本次掃描已返回；查該時間槽的 `lineDeliveries.state` 判定 LINE 是否已接受，以 `accepted` 為準。登入帳戶密碼及查詢字串都無法授權此操作。部署與實際 LINE 好友可達性須獨立驗收。
 
 ```sh
 LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/browser/line-group-notifications.spec.ts -g '每日群組摘要'"
@@ -144,3 +144,5 @@ LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/brows
 停用成功時，Interaction 在刪除快照的同一交易寫入 `lineConversationRevocations/{policyId}`。授權維運者可用政策 ID 查到操作者、提交時間及結果。重送保留首次紀錄；本文、檔名、群組內容及來源引文均不寫入此集合。
 
 LINE 摘要派送在網路呼叫前固定收件人與訊息的指紋，每次重試重讀授權與來源。先前結果不明且內容或資格已改變時，工作以 `unconfirmed` 停止。人工指令的 `inline-attempted` 表示已準備傳送、尚未取得接受憑據。只有同一指紋的成功回應或附接受憑據的 LINE 409 可以確認原請求。
+
+同批群組先提交收集與收回，再依群組及原政策世代處理。每次處理只解析開始時已待處理的附件；後到來源由其事件接續。候選推論若遇到來源改版，當次最多執行兩次模型呼叫。持續衝突時保留未抽取來源並回傳可重送的失敗；平台重送或管理者的來源重試會重新查核當前授權。

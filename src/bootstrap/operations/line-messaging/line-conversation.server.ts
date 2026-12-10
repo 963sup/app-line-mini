@@ -79,7 +79,7 @@ async function collectBatch(
         record,
       )
       if (next !== record) store.save(tx, next)
-      return awaitingEvidence(next) ? next : undefined
+      return awaitingEvidence(next) ? next.policy.id : undefined
     }),
   )
 }
@@ -96,16 +96,16 @@ export async function collectConversationEvents(
     batch.push(event)
     groups.set(groupId, batch)
   }
-  const pending: [string, Conversation][] = []
+  const pending: [string, string][] = []
   for (const [groupId, batch] of groups) {
-    const record = await collectBatch(destination, groupId, batch, db)
-    if (record) pending.push([groupId, record])
+    const policyId = await collectBatch(destination, groupId, batch, db)
+    if (policyId) pending.push([groupId, policyId])
   }
   return async () => {
     const errors: unknown[] = []
-    for (const [groupId, record] of pending) {
+    for (const [groupId, policyId] of pending) {
       try {
-        await processConversationSources(destination, groupId, record, db)
+        await processConversationSources(destination, groupId, policyId, db)
       } catch (error) {
         errors.push(error)
       }
@@ -117,24 +117,16 @@ export async function collectConversationEvents(
 async function processConversationSources(
   destination: string,
   groupId: string,
-  initial: Conversation,
+  policyId: string,
   db: ReturnType<typeof adminFirestore>,
 ) {
-  let snapshot: Conversation | undefined = initial
-  // 下載與供應商呼叫都在交易外；兩者之間重查授權，寫回時再檢查收回、政策世代與解析狀態。
-  const attempted = new Set<string>()
-  const failures: unknown[] = []
-  while (snapshot) {
-    const source = snapshot.messages.find(
-      (m) => m.parsed?.state === 'pending' && !attempted.has(m.id),
-    )
-    if (!source?.attachment) break
-    attempted.add(source.id)
-    const sourceId = source.id
-    const policyId = snapshot.policy.id
-    const store = conversations(db, destination, groupId)
-    async function check(result?: { text: Awaited<ReturnType<typeof parseConversationMedia>> }) {
-      return db.runTransaction((tx) =>
+  const store = conversations(db, destination, groupId)
+  async function check(result?: {
+    sourceId: string
+    text: Awaited<ReturnType<typeof parseConversationMedia>>
+  }) {
+    return db.runTransaction(
+      (tx) =>
         withFirestoreTransactionScope(db, tx, async (scope) => {
           const current = await store.read(tx)
           if (
@@ -143,15 +135,21 @@ async function processConversationSources(
             !(await conversationPermitted(scope, groupId, current))
           )
             return
-          if (result) {
-            const next = resolveConversationMedia(current, policyId, sourceId, result.text)
-            if (next !== current) store.save(tx, next)
-            return next
-          }
-          return current
+          if (!result) return current
+          const next = resolveConversationMedia(current, policyId, result.sourceId, result.text)
+          if (next !== current) store.save(tx, next)
+          return next
         }),
-      )
-    }
+      result ? { readOnly: false } : { readOnly: true },
+    )
+  }
+  let snapshot = await check()
+  if (!snapshot) return
+  // 一次只處理開始時的附件。後到訊息由自己的事件接手，舊工作不得追逐新來源或跨政策世代。
+  const pending = snapshot.messages.filter((message) => message.parsed?.state === 'pending')
+  const failures: unknown[] = []
+  for (const source of pending) {
+    if (!source.attachment) continue
     snapshot = await check()
     if (!snapshot?.messages.some((m) => m.id === source.id && m.parsed?.state === 'pending'))
       continue
@@ -169,11 +167,11 @@ async function processConversationSources(
       failures.push(error)
       continue
     }
-    snapshot = await check({ text })
+    snapshot = await check({ sourceId: source.id, text })
     if (text && typeof text === 'object') console.error('LINE 附件處理需修正服務配置', text.blocked)
   }
   if (snapshot?.extractionPending?.length)
-    await finishExtraction(destination, groupId, snapshot, db, extractConversationCandidates)
+    await finishExtraction(destination, groupId, policyId, db, extractConversationCandidates)
   if (failures.length) throw new AggregateError(failures, '附件暫時無法處理')
 }
 
@@ -181,21 +179,24 @@ async function processConversationSources(
 async function finishExtraction(
   destination: string,
   groupId: string,
-  initial: Conversation,
+  policyId: string,
   db: ReturnType<typeof adminFirestore>,
   provider: CandidateProvider,
 ) {
   const store = conversations(db, destination, groupId)
-  let record = await db.runTransaction((tx) =>
-    withFirestoreTransactionScope(db, tx, async (scope) => {
-      const current = await store.read(tx)
-      return current?.policy.id === initial.policy.id &&
-        (await conversationPermitted(scope, groupId, current))
-        ? current
-        : undefined
-    }),
+  let record = await db.runTransaction(
+    (tx) =>
+      withFirestoreTransactionScope(db, tx, async (scope) => {
+        const current = await store.read(tx)
+        return current?.policy.id === policyId &&
+          (await conversationPermitted(scope, groupId, current))
+          ? current
+          : undefined
+      }),
+    { readOnly: true },
   )
-  while (record?.policy.candidateTimeZone && record.extractionPending?.length) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!record?.policy.candidateTimeZone || !record.extractionPending?.length) return
     const snapshot: Conversation = record
     const messages = record.messages
       .flatMap((m) => {
@@ -232,6 +233,7 @@ async function finishExtraction(
       }),
     )
   }
+  if (record?.extractionPending?.length) throw Error('群組來源持續變更，請重送待抽取工作')
 }
 
 /** 管理者操作只針對已核准的資源；摘要在外部呼叫前後各核對政策與版本。 */
@@ -248,29 +250,42 @@ export async function operateConversation(
     action === 'conversation-set-digest' && input.recipient
       ? (await principalForLineAccount(input.recipient))?.subject
       : undefined
-  const prepare = await db.runTransaction((tx) =>
-    withFirestoreTransactionScope(db, tx, async (scope) => {
-      const record = await store.read(tx)
-      return prepareConversationOperation(subject, input, record, {
-        recipientSubject,
-        mayManage: async () =>
-          (await resolveLineResource(scope, resource, subject)).status === 'ok',
-        activeBinding: () => activeBinding(scope, resource, groupId, subject),
-        permitted: (current) => conversationPermitted(scope, groupId, current),
-        save: (next) => store.save(tx, next),
-        revoke: (policyId, actor) => store.revoke(tx, policyId, actor),
-        now: Date.now,
-        newId: randomUUID,
-      })
-    }),
+  const prepare = await db.runTransaction(
+    (tx) =>
+      withFirestoreTransactionScope(db, tx, async (scope) => {
+        const record = await store.read(tx)
+        return prepareConversationOperation(subject, input, record, {
+          recipientSubject,
+          mayManage: async () =>
+            (await resolveLineResource(scope, resource, subject)).status === 'ok',
+          activeBinding: () => activeBinding(scope, resource, groupId, subject),
+          permitted: (current) => conversationPermitted(scope, groupId, current),
+          save: (next) => store.save(tx, next),
+          revoke: (policyId, actor) => store.revoke(tx, policyId, actor),
+          now: Date.now,
+          newId: randomUUID,
+        })
+      }),
+    action === 'conversation-query' ||
+      action === 'conversation-digest-settings' ||
+      action === 'conversation-ask' ||
+      action === 'conversation-summary'
+      ? { readOnly: true }
+      : { readOnly: false },
   )
   if (prepare.status === 'retry') {
     // 重送與人工恢復共用同一工作集合；政策失效時不得藉重試延長期限或復原舊來源。
-    await processConversationSources(destination, groupId, prepare.record, db)
+    await processConversationSources(destination, groupId, prepare.record.policy.id, db)
     return { status: 'ok' } as const
   }
   if (prepare.status === 'recompute') {
-    await finishExtraction(destination, groupId, prepare.record, db, extractConversationCandidates)
+    await finishExtraction(
+      destination,
+      groupId,
+      prepare.record.policy.id,
+      db,
+      extractConversationCandidates,
+    )
     return { status: 'ok' } as const
   }
   if (prepare.status !== 'ready') return prepare
@@ -280,21 +295,23 @@ export async function operateConversation(
     input.action === 'conversation-ask' ? input.question : undefined,
     subject,
   )
-  return db.runTransaction((tx) =>
-    withFirestoreTransactionScope(db, tx, async (scope) => {
-      const current = await store.read(tx)
-      return commitConversationSummary(
-        prepare.record,
-        current,
-        summary,
-        input.action === 'conversation-ask',
-        {
-          permitted: (record) => conversationPermitted(scope, groupId, record),
-          actorHasBinding: async () => !!(await activeBinding(scope, resource, groupId, subject)),
-          save: (next) => store.save(tx, next),
-        },
-      )
-    }),
+  return db.runTransaction(
+    (tx) =>
+      withFirestoreTransactionScope(db, tx, async (scope) => {
+        const current = await store.read(tx)
+        return commitConversationSummary(
+          prepare.record,
+          current,
+          summary,
+          input.action === 'conversation-ask',
+          {
+            permitted: (record) => conversationPermitted(scope, groupId, record),
+            actorHasBinding: async () => !!(await activeBinding(scope, resource, groupId, subject)),
+            save: (next) => store.save(tx, next),
+          },
+        )
+      }),
+    action === 'conversation-ask' ? { readOnly: true } : { readOnly: false },
   )
 }
 
@@ -307,7 +324,9 @@ export async function summarizeLineConversation(
   question?: string,
 ) {
   const store = conversations(db, destination, groupId)
-  const resource = await db.runTransaction(async (tx) => (await store.read(tx))?.policy.resource)
+  const resource = await db.runTransaction(async (tx) => (await store.read(tx))?.policy.resource, {
+    readOnly: true,
+  })
   if (!resource || resource.kind !== 'Repository') return
   const input = { resource: { kind: resource.kind, id: resource.id }, destination, groupId }
   const result = await operateConversation(
@@ -330,26 +349,32 @@ async function conversationRows<T>(
   state: 'pending' | 'managed',
   project: (record: Conversation, location: { destination: string; groupId: string }) => T[],
 ) {
-  const locations = await conversationLocations(db, subject, state)
-  const batches = await Promise.all(
-    locations.map((location) =>
-      db.runTransaction(
-        (tx) =>
-          withFirestoreTransactionScope(db, tx, async (scope) => {
-            const record = await conversations(db, location.destination, location.groupId).read(tx)
-            if (
-              !record ||
-              record.policy.subject !== subject ||
-              !(await conversationPermitted(scope, location.groupId, record))
-            )
-              return []
-            return project(record, location)
-          }),
-        { readOnly: true },
+  const rows: T[] = []
+  // 每頁的授權交易完成後才讀下一頁，維持原回應順序及完整性。
+  for await (const locations of conversationLocations(db, subject, state)) {
+    const batches = await Promise.all(
+      locations.map((location) =>
+        db.runTransaction(
+          (tx) =>
+            withFirestoreTransactionScope(db, tx, async (scope) => {
+              const record = await conversations(db, location.destination, location.groupId).read(
+                tx,
+              )
+              if (
+                !record ||
+                record.policy.subject !== subject ||
+                !(await conversationPermitted(scope, location.groupId, record))
+              )
+                return []
+              return project(record, location)
+            }),
+          { readOnly: true },
+        ),
       ),
-    ),
-  )
-  return batches.flat()
+    )
+    for (const batch of batches) rows.push(...batch)
+  }
+  return rows
 }
 
 export async function conversationReviewInbox(subject: string, db = adminFirestore()) {

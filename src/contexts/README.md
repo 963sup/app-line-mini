@@ -2,6 +2,22 @@
 
 Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain Map](domain-map.md)，本文負責六邊形構件安置、公開契約、依賴及具名協作。各 Context 的章程與通用語言記錄業務邊界及交付狀態。遵循[共同規則](AGENTS.md)、[現行架構](../../docs/development/architecture.md)及 [V2 目標架構](../../docs/development/architecture-change-v2.md)；本文不自行擴大現行匯入權限。
 
+## 領域文件閱讀索引
+
+依 [Domain Map](domain-map.md#bounded-contexts界限上下文)查業務所有者與交付狀態，沿現有 Context 的章程及具名連結找到實作。以下為本輪候選方案入口。首讀章程以判定範圍與啟動條件，按工作查詞彙、模型或 Port。候選資料夾可只有設計與空集合清冊。
+
+| Context      | 作用域                           | 章程與交付                      | 統一語言                         | 領域模型與資料規則            | 操作、接線及驗收              |
+| ------------ | -------------------------------- | ------------------------------- | -------------------------------- | ----------------------------- | ----------------------------- |
+| Conversation | [AGENTS](conversation/AGENTS.md) | [章程](conversation/CONTEXT.md) | [語言](conversation/language.md) | [模型](conversation/model.md) | [Port](conversation/ports.md) |
+| Automation   | [AGENTS](automation/AGENTS.md)   | [章程](automation/CONTEXT.md)   | [語言](automation/language.md)   | [模型](automation/model.md)   | [Port](automation/ports.md)   |
+| Content      | [AGENTS](content/AGENTS.md)      | [章程](content/CONTEXT.md)      | [語言](content/language.md)      | [模型](content/model.md)      | [Port](content/ports.md)      |
+| Analytics    | [AGENTS](analytics/AGENTS.md)    | [章程](analytics/CONTEXT.md)    | [語言](analytics/language.md)    | [模型](analytics/model.md)    | [Port](analytics/ports.md)    |
+| Schedule     | [AGENTS](schedule/AGENTS.md)     | [章程](schedule/CONTEXT.md)     | [語言](schedule/language.md)     | [模型](schedule/model.md)     | [Port](schedule/ports.md)     |
+| Finance      | [AGENTS](finance/AGENTS.md)      | [章程](finance/CONTEXT.md)      | [語言](finance/language.md)      | [模型](finance/model.md)      | [Port](finance/ports.md)      |
+| Knowledge    | [AGENTS](knowledge/AGENTS.md)    | [章程](knowledge/CONTEXT.md)    | [語言](knowledge/language.md)    | [模型](knowledge/model.md)    | [Port](knowledge/ports.md)    |
+
+戰略與實施順序由 Domain Map 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。V2 生效須依 [遷移驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
+
 ## 七項業務操作語意
 
 以實際行為而非框架、畫面或資料表推導用例。七項是共同分析語言與驗收維度，不是固定的執行順序、資料結構或必須各自建立的程式模組。

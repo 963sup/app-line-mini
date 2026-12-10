@@ -1,3 +1,4 @@
+import { queryDocuments } from '../../../integrations/firebase/admin/firestore/query-documents.server.ts'
 import { canConsumeGroupLookup } from '../../../../contexts/interaction/contracts/persistence.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
@@ -28,13 +29,16 @@ export function lineGroupBindings(db: Firestore) {
   }
 
   return {
-    async list(resource: ResourceScope, tx: Transaction) {
-      const snapshot = await tx.get(records.where('scope', '==', scopeKey(resource)))
-      return snapshot.docs.map((doc) => doc.data() as GroupBinding)
+    async list(resource: ResourceScope, tx: Transaction, groupId?: string) {
+      const query = records.where('scope', '==', scopeKey(resource))
+      const docs = groupId
+        ? (await tx.get(query.where('groupId', '==', groupId).limit(1))).docs
+        : await queryDocuments(tx, query)
+      return docs.map((doc) => doc.data() as GroupBinding)
     },
     async forGroup(groupId: string, tx: Transaction) {
-      const snapshot = await tx.get(records.where('groupId', '==', groupId))
-      return snapshot.docs.map((doc) => doc.data() as GroupBinding).filter((row) => row.resource)
+      const docs = await queryDocuments(tx, records.where('groupId', '==', groupId))
+      return docs.map((doc) => doc.data() as GroupBinding).filter((row) => row.resource)
     },
     isPresent,
     async identify(subject: string, groupId: string, timestamp: number) {

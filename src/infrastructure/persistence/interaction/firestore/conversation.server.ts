@@ -1,5 +1,5 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import { FieldValue } from 'firebase-admin/firestore'
+import { FieldPath, FieldValue } from 'firebase-admin/firestore'
 import { createHash } from 'node:crypto'
 import {
   awaitingEvidence,
@@ -8,7 +8,7 @@ import {
 
 type Candidate = NonNullable<Conversation['candidates']>[number]
 type StoredConversation = Omit<Conversation, 'candidates'> & {
-  candidates?: (Omit<Candidate, 'sources'> & { sources: Buffer | string[] })[]
+  candidates?: (Omit<Candidate, 'sources'> & { sources: Buffer })[]
 }
 
 /** 一個快照最多一百則訊息，每個引用只需一個位元組。索引與訊息陣列必須在同一次寫入產生。 */
@@ -37,31 +37,21 @@ export function conversations(db: Firestore, destination: string, groupId: strin
       const record = (await tx.get(ref)).data() as StoredConversation | undefined
       if (!record) return
       const { candidates, ...state } = record
-      // 既有摘要尚未保存時間範圍，以仍存在的引用還原；缺少來源時改由用例重算。
-      if (state.summary && !state.summary.range) {
-        const covered = new Set(state.summary.covered)
-        const times = state.messages.filter((m) => covered.has(m.id)).map((m) => m.at)
-        state.summary =
-          times.length && times.length === covered.size
-            ? {
-                ...state.summary,
-                range: { from: Math.min(...times), until: Math.max(...times) + 1 },
-              }
-            : null
-      }
+      if (state.summary && !state.summary.range) throw Error('摘要缺少來源時間範圍')
       if (!candidates) return state
       return {
         ...state,
-        candidates: candidates.map(({ sources, ...candidate }) => ({
-          ...candidate,
-          sources: Array.isArray(sources)
-            ? sources
-            : Array.from(sources, (index) => {
-                const message = state.messages[index]
-                if (!message) throw Error('缺少候選所引用的來源訊息')
-                return message.id
-              }),
-        })),
+        candidates: candidates.map(({ sources, ...candidate }) => {
+          if (!Buffer.isBuffer(sources)) throw Error('候選來源必須是快照位置')
+          return {
+            ...candidate,
+            sources: Array.from(sources, (index) => {
+              const message = state.messages[index]
+              if (!message) throw Error('缺少候選所引用的來源訊息')
+              return message.id
+            }),
+          }
+        }),
       }
     },
     /** 依交易所讀版本只推進游標，避免每次排程重寫全部來源。 */
@@ -112,7 +102,7 @@ export function conversations(db: Firestore, destination: string, groupId: strin
 }
 
 /** 只投影候選來源位置，本文須經目前政策與綁定重新讀取。 */
-export async function conversationLocations(
+export async function* conversationLocations(
   db: Firestore,
   subject: string,
   state: 'pending' | 'managed',
@@ -121,15 +111,23 @@ export async function conversationLocations(
     pending: 'reviewRecipient',
     managed: 'policy.subject',
   }[state]
-  const snapshot = await db
+  const query = db
     .collection('lineConversations')
     .where(field, '==', subject)
+    .orderBy(FieldPath.documentId())
     .select('destination', 'groupId')
-    .get()
-  return snapshot.docs.map((doc) => ({
-    destination: String(doc.get('destination')),
-    groupId: String(doc.get('groupId')),
-  }))
+    .limit(20)
+  let cursor: string | undefined
+  for (;;) {
+    const page = await (cursor ? query.startAfter(cursor) : query).get()
+    if (page.empty) return
+    yield page.docs.map((doc) => ({
+      destination: String(doc.get('destination')),
+      groupId: String(doc.get('groupId')),
+    }))
+    if (page.size < 20) return
+    cursor = page.docs[page.size - 1].id
+  }
 }
 
 /** 以單欄索引定位到期訂閱；排程掃描只傳回 Bot 與群組 ID。 */

@@ -1,3 +1,4 @@
+import { queryDocuments } from '../../../../infrastructure/integrations/firebase/admin/firestore/query-documents.server.ts'
 import { repositoryRoles, type RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
 import {
   prepareRepositorySubscriptionRemoval,
@@ -115,9 +116,10 @@ export function firestoreRepositories(db: Firestore) {
     return result?.access.canRead ? result.repository : undefined
   }
   async function directAccessDocuments(transaction: Transaction, subject: string) {
-    const snapshots = await Promise.all([
-      transaction.get(repositories.where('directReaders', 'array-contains', subject)),
-      transaction.get(
+    const groups = await Promise.all([
+      queryDocuments(transaction, repositories.where('directReaders', 'array-contains', subject)),
+      queryDocuments(
+        transaction,
         repositories.where(
           'directRoles',
           'array-contains-any',
@@ -126,9 +128,7 @@ export function firestoreRepositories(db: Firestore) {
       ),
     ])
     return [
-      ...new Map(
-        snapshots.flatMap((snapshot) => snapshot.docs.map((doc) => [doc.id, doc] as const)),
-      ).values(),
+      ...new Map(groups.flatMap((docs) => docs.map((doc) => [doc.id, doc] as const))).values(),
     ]
   }
   async function listVisibleInTransaction(
@@ -153,7 +153,7 @@ export function firestoreRepositories(db: Firestore) {
     const documents = repositoryId
       ? (await transaction.get(repositories.where(FieldPath.documentId(), '==', repositoryId))).docs
       : ownerId === subject || account?.members.includes(subject)
-        ? (await transaction.get(repositories.where('ownerId', '==', ownerId))).docs
+        ? await queryDocuments(transaction, repositories.where('ownerId', '==', ownerId))
         : await directAccessDocuments(transaction, subject)
     return documents
       .flatMap((doc) => {

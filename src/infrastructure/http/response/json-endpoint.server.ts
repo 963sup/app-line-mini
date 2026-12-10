@@ -1,3 +1,4 @@
+import { readBoundedBody } from '../request/bounded-body.server.ts'
 import * as v from 'valibot'
 import type { OperationContract, OperationDispatch } from '../../../core/operation/contract.ts'
 import { privateJson } from './private-json.server.ts'
@@ -11,11 +12,13 @@ export async function jsonEndpoint<I, O extends { status: string }>(
 ) {
   let input: I
   try {
-    const value =
-      request.method === 'GET'
-        ? Object.fromEntries(new URL(request.url).searchParams)
-        : await request.json()
-    input = parse(value)
+    if (request.method === 'GET')
+      input = parse(Object.fromEntries(new URL(request.url).searchParams))
+    else {
+      const bytes = await readBoundedBody(request)
+      if (!bytes) return privateJson({ status: 'invalid' }, 413)
+      input = parse(JSON.parse(new TextDecoder().decode(bytes)))
+    }
   } catch {
     return privateJson({ status: 'invalid' }, 400)
   }

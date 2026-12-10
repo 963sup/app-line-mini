@@ -81,3 +81,35 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
   assert.deepEqual(await lookup('search'), ['own'])
   assert.deepEqual(await browse(org), empty)
 })
+
+test('多個 Owner 依各自讀權查完後，最末 Owner 的高順位項目仍進入前五十名', async () => {
+  const { searchResources } =
+    await import('../../../application/queries/search/search-resources.ts')
+  const hosts = ['organization:a', 'organization:b']
+  let active = 0
+  let peak = 0
+  const result = await searchResources(
+    { subject: 'viewer', term: '' },
+    {
+      memberships: async () => hosts.map((id) => ({ id, name: id })),
+      profiles: async () => [],
+      projects: async () => [],
+      repositories: async (owner, actor) => {
+        assert.equal(actor, 'viewer')
+        active++
+        peak = Math.max(active, peak)
+        await Promise.resolve()
+        active--
+        return Array.from({ length: 51 }, (_, i) => ({
+          id: owner + i,
+          name: (owner === hosts[1] ? 'A' : 'Z') + String(i).padStart(2, '0'),
+        }))
+      },
+    },
+  )
+  const repos = result.hits.filter((h) => h.kind === 'repository')
+  assert.equal(peak, 1)
+  assert.equal(repos.length, 50)
+  assert.ok(repos.every((r) => r.ownerId === hosts[1]))
+  assert.equal(repos.at(-1)?.title, 'A49')
+})

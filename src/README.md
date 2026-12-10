@@ -140,7 +140,8 @@ Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許
 | 現行分層與依賴 | [architecture.md](../docs/development/architecture.md) |
 | 目標遷移與驗收 | [architecture-change-v2.md](../docs/development/architecture-change-v2.md) |
 | 各層開發細節 | 上方八層 README 與有效 AGENTS.md |
-| 業務不變量 | 來源 Context 章程、詞彙及適用指引 |
+| 子域、現行與目標所有權 | [Domain Map](contexts/domain-map.md)                                                   |
+| 業務不變量、操作及驗收 | [領域文件閱讀索引](contexts/README.md#領域文件閱讀索引)所列來源章程、詞彙、模型及 Port |
 | 工具與版本 | [開發指南](../docs/development/README.md)、[package.json](../package.json)、鎖檔 |
 
 README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適用的約束。架構衝突以現行矩陣、實作與驗收證據處理。

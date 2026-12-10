@@ -18,6 +18,7 @@
   "milestones",
   "repositories",
   "repositoryEventDeliveries",
+  "repositoryEventRetryCursors",
   "repositoryLabelNames",
   "repositoryNames",
   "repositoryStarLists",

@@ -1,5 +1,5 @@
 import { serverEnv } from '../../../../environments/server.server.ts'
-import { requestOpenAI } from '../request.server.ts'
+import { readStructuredOutput, requestOpenAI } from '../request.server.ts'
 
 export async function recognizeDocument(
   image: File,
@@ -31,15 +31,5 @@ export async function recognizeDocument(
     },
     failure,
   )
-  const result = (await response.json()) as {
-    output?: { content?: { type: string; text?: string }[] }[]
-  }
-  const text = result.output
-    ?.flatMap((item) => item.content ?? [])
-    .filter((item) => item.type === 'output_text')
-    .map((item) => item.text)
-    .join('\n')
-    .trim()
-  if (!text) throw new Error('沒有辨識結果')
-  return JSON.parse(text)
+  return readStructuredOutput(response)
 }

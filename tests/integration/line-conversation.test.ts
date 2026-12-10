@@ -211,6 +211,8 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
     }
     const fetchOriginal = globalThis.fetch
     let pdfError = 'invalid_pdf'
+    let conflictingCalls = 0
+    let introduceChanges = false
     let parsedImages = 0
     t.mock.method(globalThis, 'fetch', async (url: RequestInfo | URL, init?: RequestInit) => {
       if (String(url) !== 'https://api.openai.com/v1/responses') return fetchOriginal(url, init)
@@ -222,6 +224,25 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
         parsedImages++
         response = { text: '圖片來源' }
       } else {
+        if (introduceChanges && conflictingCalls < 3) {
+          conflictingCalls++
+          await collectConversationEvents(
+            scope.destination,
+            [
+              {
+                groupId: scope.groupId,
+                event: {
+                  kind: 'message',
+                  id: 'concurrent-' + conflictingCalls,
+                  author: userId,
+                  at: Date.now(),
+                  text: '補充來源',
+                },
+              },
+            ],
+            db,
+          )
+        }
         const batch = JSON.parse(payload.input)
         const source = batch.messages.find((m: { text: string }) => m.text === '核對報價')
         response = {
@@ -246,6 +267,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
         }
       }
       return Response.json({
+        status: 'completed',
         output: [{ content: [{ type: 'output_text', text: JSON.stringify(response) }] }],
       })
     })
@@ -289,6 +311,16 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
       (await getState())?.messages.find((m) => m.id === 'media-pdf-config')?.parsed?.state,
       'excluded',
     )
+    introduceChanges = true
+    const stale = [message('source-under-contention', '驗收日期')]
+    await assert.rejects(sending(stale), /需要重送/)
+    assert.equal(conflictingCalls, 2)
+    assert.ok((await getState())?.extractionPending?.includes('source-under-contention'))
+    introduceChanges = false
+    assert.equal((await sending(stale)).status, 200)
+    const recovered = await getState()
+    assert.equal(recovered?.extractionPending?.length ?? 0, 0)
+    assert.equal(recovered?.messages.filter((m) => m.id === 'source-under-contention').length, 1)
   })
   assert.deepEqual(await stopOriginal(), { status: 'conflict' })
   assert.deepEqual(await run('conversation-disable', { policyId: query.policyId }), {
@@ -563,7 +595,7 @@ test('新資源只接替已失效政策，無須等 TTL 刪檔；舊世代無法
   assert.deepEqual(await run('new', { action: 'conversation-query' }), current)
 })
 
-test('41 個同時到期群組全部建立各期工作，跨日恢復保留到期紀錄', async (t) => {
+test('跨頁工具讀取與到期摘要分批保留 61 個群組及前期紀錄', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:5ae82743-90c3-4cee-b24a-a12b8a619915'
   const resource = { kind: 'Repository' as const, id: 'scheduled' }
@@ -577,7 +609,7 @@ test('41 個同時到期群組全部建立各期工作，跨日恢復保留到�
     version: 1,
   })
   batch.set(db.doc('repositories/' + resource.id), { ownerId, archived: false })
-  const groups = Array.from({ length: 41 }, (_, i) => 'C' + i.toString(16).padStart(32, '0'))
+  const groups = Array.from({ length: 61 }, (_, i) => 'C' + i.toString(16).padStart(32, '0'))
   for (const groupId of groups) {
     batch.set(db.collection('lineGroupBindings').doc(groupId), {
       resource,
@@ -617,10 +649,13 @@ test('41 個同時到期群組全部建立各期工作，跨日恢復保留到�
         },
       })
   })
-  assert.equal(await enqueueConversationDigests(db, () => slot), 41)
+  const tools = await conversationTools(subject, db, true)
+  assert.deepEqual(tools.digestGroups?.map((g) => g.groupId).sort(), groups)
+  assert.equal(await enqueueConversationDigests(db, () => slot), 59)
+  assert.equal(await enqueueConversationDigests(db, () => slot), 2)
   assert.equal(await enqueueConversationDigests(db, () => slot), 0)
   const jobs = (await db.collection('lineDeliveries').get()).docs
-  assert.equal(jobs.length, 42)
+  assert.equal(jobs.length, 62)
   assert.deepEqual(
     jobs
       .filter((j) => j.get('state') === 'pending' && j.get('digest.slot') === slot)
@@ -688,6 +723,7 @@ test('群組快照容納上限資料，訊息順序改變後仍讀回相同的�
       sources: sources.slice(0, 5),
     })),
     covered: sources,
+    range: { from: 0, until: 100 },
   }
   record.digestVersion = 1
   record.digest = {
@@ -780,4 +816,32 @@ test('LINE 接受後回應遺失，來源收回或內容更新會終止舊 key',
     const saved = (await db.collection('lineDeliveries').doc(key).get()).data()
     assert.doesNotMatch(JSON.stringify(saved), /第一版|第二版/)
   }
+})
+
+test('取得連線後租約已到期，舊消費者無法開始派送或覆寫狀態', async (t) => {
+  const db = firestoreTest(t)
+  const outbox = deliveryOutbox(db)
+  const key = deliveryRetryKey(['late-transport'])
+  const delivery = {
+    method: 'pushMessage',
+    request: { to: 'U' + '1'.repeat(32), messages: [{ type: 'text', text: 'test' }] },
+  } as const
+  await outbox.enqueue(
+    key,
+    { ...delivery, request: { ...delivery.request, messages: [...delivery.request.messages] } },
+    0,
+  )
+  let now = 0
+  const send = async () => assert.fail('禁止逾時派送')
+  await processDelivery(
+    outbox,
+    async () => {
+      now = 30000
+      return { pushMessage: send, multicast: send, broadcast: send, narrowcast: send }
+    },
+    () => now,
+  )
+  await outbox.settle(key, 1, 'accepted', () => now)
+  assert.equal(await outbox.status(key), 'pending')
+  assert.equal((await outbox.claim(now))?.attempts, 2)
 })

@@ -20,7 +20,10 @@ test('問答使用來源代碼，錯引其他有效訊息的原文也必須拒�
     const text = JSON.stringify({
       topics: [{ title: '辦公室公告', detail: '施工', sources: [{ ref, quote: '施工期間' }] }],
     })
-    return Response.json({ output: [{ content: [{ type: 'output_text', text }] }] })
+    return Response.json({
+      status: 'completed',
+      output: [{ content: [{ type: 'output_text', text }] }],
+    })
   })
   const input = {
     question: '為何暫停開放？',

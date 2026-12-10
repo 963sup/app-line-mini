@@ -4,6 +4,8 @@ Interaction 管理外部介面與穩定資源識別之間的綁定。現行 LINE
 
 [設定 HTTP 入口](../../routes/api/line/group-notifications/route.ts) 解析資源並以已驗證的操作者執行群組綁定設定。[LINE Webhook](../../routes/api/line/webhook/route.ts) 驗簽後辨識命令，依群組、能力、事件時間及來源授權解析唯一目標，再與 MINI App 共用 Repository 活動寫入。
 
+Repository 通知設定的既有 POST 格式與具名資源設定共用群組綁定交易。前者只管理組織 Repository 的在席、有效且已啟用 Issue 關閉通知的綁定。[設定用例](application/commands/binding/manage-line-group.ts)
+
 LINE 1:1 Chat 的帳戶連結仍由 Account 流程處理。Rich Menu、Quick Reply 及 Flex 是訊息介面，URI 動作可進入 MINI App，postback 由已驗簽的 Webhook 接收。各介面新增業務入口時應沿用來源 Operation，並以來源操作的契約定義意圖。
 
 [資料所有權、交易與責任矩陣](../../../docs/design/line-group-interaction.md) · [接入與驗收](../../../docs/development/line-group-integration.md) · [時間邊界](tests/domain/binding/group-time.test.ts) · [交互與重送](../../../tests/integration/line-group-interaction.test.ts)

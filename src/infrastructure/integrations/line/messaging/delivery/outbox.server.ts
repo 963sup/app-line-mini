@@ -119,7 +119,12 @@ export function deliveryOutbox(db: Firestore) {
       })
     },
     /** 將同一次推送綁定到實際收件人與訊息，僅保存指紋。工作租約過期者不能開始派送。 */
-    pin(key: string, delivery: Delivery | undefined, now: number, attempts?: number) {
+    pin(
+      key: string,
+      delivery: Delivery | undefined,
+      time: number | (() => number),
+      attempts?: number,
+    ) {
       const fingerprint =
         delivery &&
         createHash('sha256')
@@ -128,20 +133,25 @@ export function deliveryOutbox(db: Firestore) {
       const ref = records.doc(key)
       return db.runTransaction(async (tx) => {
         const job = (await tx.get(ref)).data() as Dispatch | undefined
-        if (attempts !== undefined && (job?.attempts !== attempts || job.state !== 'pending'))
+        const now = typeof time === 'number' ? time : time()
+        if (
+          attempts !== undefined &&
+          (job?.attempts !== attempts || job.state !== 'pending' || job.available <= now)
+        )
           return 'stop'
         if (job?.state === 'accepted') return fingerprint === job.fingerprint ? 'accepted' : 'stop'
         if (job && job.state !== 'inline-attempted' && job.state !== 'pending') return 'stop'
-        // 舊版動態工作可能已送出未知內容，不能用新計算的內容認領舊 key。
-        const legacyAttempt = job?.digest && job.fingerprint === undefined && job.attempts > 1
+        // 摘要工作建立時明確寫入 null。欄位缺失時無從查證派送歷史，禁止重用 key。
+        if (job?.digest && job.fingerprint === undefined) {
+          tx.update(ref, { state: 'unconfirmed' })
+          return 'stop'
+        }
         if (
           !fingerprint ||
-          legacyAttempt ||
           (job?.fingerprint && job.fingerprint !== fingerprint) ||
           (job?.firstAttempt !== undefined && job.firstAttempt <= now - 86_340_000)
         ) {
-          if (job)
-            tx.update(ref, { state: job.fingerprint || legacyAttempt ? 'unconfirmed' : 'rejected' })
+          if (job) tx.update(ref, { state: job.fingerprint ? 'unconfirmed' : 'rejected' })
           return 'stop'
         }
         if (!job)
@@ -162,13 +172,14 @@ export function deliveryOutbox(db: Firestore) {
       key: string,
       attempts: number,
       state: 'accepted' | 'rejected' | 'pending' | 'unconfirmed',
-      now = Date.now(),
+      clock = Date.now,
     ) {
       const delay = Math.min(300_000, 1000 * 2 ** Math.min(attempts, 9))
       const reference = records.doc(key)
       return db.runTransaction(async (transaction) => {
         const job = (await transaction.get(reference)).data() as Dispatch | undefined
-        if (job?.state === 'pending' && job.attempts === attempts)
+        const now = clock()
+        if (job?.state === 'pending' && job.attempts === attempts && job.available > now)
           transaction.update(reference, { state, available: now + delay })
       })
     },
@@ -184,11 +195,12 @@ export async function processDelivery(
     | Pick<LineBotClient, Delivery['method']>
     | (() =>
         Pick<LineBotClient, Delivery['method']> | Promise<Pick<LineBotClient, Delivery['method']>>),
-  now = Date.now(),
+  time: number | (() => number) = Date.now,
   maySend?: (guard: string, delivery: Delivery) => Promise<boolean>,
   resolveDigest?: (location: DigestLocation) => Promise<Delivery | undefined>,
 ) {
-  const job = await outbox.claim(now)
+  const clock = typeof time === 'number' ? () => time : time
+  const job = await outbox.claim(clock())
   if (!job) return false
   const { key, attempts } = job
   let sending = false
@@ -196,13 +208,13 @@ export async function processDelivery(
     if (job.guard && (!maySend || !job.delivery))
       throw new Error('LINE delivery requires an eligibility check')
     if (job.guard && !(await maySend!(job.guard, job.delivery!))) {
-      await outbox.pin(key, undefined, now, attempts)
+      await outbox.pin(key, undefined, clock, attempts)
       return true
     }
     if (job.digest && !resolveDigest) throw Error('缺少排程派送授權解析')
     const client = typeof connection === 'function' ? await connection() : connection
     const delivery = job.digest ? await resolveDigest!(job.digest) : job.delivery
-    const decision = await outbox.pin(key, delivery, now, attempts)
+    const decision = await outbox.pin(key, delivery, clock, attempts)
     if (decision !== 'send' || !delivery) return true
     sending = true
     switch (delivery.method) {
@@ -238,10 +250,10 @@ export async function processDelivery(
       key,
       attempts,
       accepted ? 'accepted' : retry ? 'pending' : job.previouslySent ? 'unconfirmed' : 'rejected',
-      now,
+      clock,
     )
     return true
   }
-  await outbox.settle(key, attempts, 'accepted', now)
+  await outbox.settle(key, attempts, 'accepted', clock)
   return true
 }
