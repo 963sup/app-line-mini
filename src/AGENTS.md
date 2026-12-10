@@ -12,7 +12,7 @@
 
 [架構規範](../docs/development/architecture.md)（我們正在前往 [V2 目標架構](../docs/development/architecture-change-v2.md)）
 
-- **MUST** 安置、公開面或依賴有變更時查[原始碼導覽](README.md)與目標層相關章節；業務變更讀來源章程及詞彙。依根層有效指令鏈與現行架構判定。
+- **MUST** 安置、公開面或依賴有變更時查[原始碼導覽](README.md)與目標層相關章節；新增業務能力、變更所有權或跨域協作先查 [Domain Map](contexts/domain-map.md)，業務變更讀來源章程及詞彙。依根層有效指令鏈與現行架構判定。
 
 ## 執行與變更決策
 

@@ -11,6 +11,7 @@
 - **Verification**　依根層選測。純規則用 `node --test <測試檔>`，Firestore 整合以 `pnpm firebase:exec 'node --test <測試檔>'` 執行。
 
 - **MUST** 新增構件、公開面、跨域或一致性變更時查 [README](README.md) 相關章節；業務變更讀來源 AGENTS.md、CONTEXT.md、language.md 及適用模組規則。
+- **MUST** 新增業務能力、決定或變更 Context 邊界、跨域協作前，先查 [Domain Map](domain-map.md)，確認子域、事實所有者、語意及關係；戰略邊界有變更時同步維護，不能以地圖取代具名契約、來源規則或匯入白名單。
 
 ## 跨域關係
 

@@ -1,6 +1,6 @@
 # 限界上下文目錄
 
-Contexts 持有業務事實、用例與不變量。各 Context 的章程與通用語言記錄業務邊界及交付狀態。遵循[共同規則](AGENTS.md)、[現行架構](../../docs/development/architecture.md)及 [V2 目標架構](../../docs/development/architecture-change-v2.md)；本文不自行擴大現行匯入權限。
+Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain Map](domain-map.md)，本文負責六邊形構件安置、公開契約、依賴及具名協作。各 Context 的章程與通用語言記錄業務邊界及交付狀態。遵循[共同規則](AGENTS.md)、[現行架構](../../docs/development/architecture.md)及 [V2 目標架構](../../docs/development/architecture-change-v2.md)；本文不自行擴大現行匯入權限。
 
 ## 七項業務操作語意
 
@@ -65,19 +65,7 @@ src/contexts/<context>/
 
 ## 職責矩陣
 
-| Context                                 | 責任                                              | 通用語言                         |
-| --------------------------------------- | ------------------------------------------------- | -------------------------------- |
-| [Account](account/CONTEXT.md)           | 帳戶、組織結構、公開 Profile、Follow 與個人成就   | [詞彙](account/language.md)      |
-| [IAM](iam/CONTEXT.md)                   | 成員資格、角色指派與授權決策                      | [詞彙](iam/language.md)          |
-| [Repository](repository/CONTEXT.md)     | 儲存庫與來源資源、庫內 Actions 和來源事件         | [詞彙](repository/language.md)   |
-| [Project](project/CONTEXT.md)           | 專案容器、項目收錄、草稿與已儲存視圖              | [詞彙](project/language.md)      |
-| [Contract](contract/CONTEXT.md)         | 合約、履約標的、生效基準及證據引用                | [詞彙](contract/language.md)     |
-| [Notification](notification/CONTEXT.md) | 個人收件匣狀態、訂閱及通知派送資格                | [詞彙](notification/language.md) |
-| [Interaction](interaction/CONTEXT.md)   | 外部介面綁定、能力、交互紀錄與群組訊息政策及摘要  | [詞彙](interaction/language.md)  |
-| [Explore](explore/CONTEXT.md)           | 依來源授權探索 Repository 與 Project              | [詞彙](explore/language.md)      |
-| [Automation](automation/CONTEXT.md)     | 待界定的能力，已交付的 Actions 由 Repository 維護 | [詞彙](automation/language.md)   |
-
-業務事實以來源 Context 為準，IAM 評估授權，衍生索引、通知或 UI 不取得來源所有權。Automation 的待界定狀態不表示既有 Repository Actions 應立即搬移。
+全域子域分類、Context 清冊、事實所有權與排除邊界統一見 [Domain Map](domain-map.md#bounded-contexts界限上下文)。詳細業務語意、交付與用例依各 Context 章程及詞彙，實際協作依本文[具名跨域契約](#具名跨域契約)。
 
 ## 靜態依賴
 
