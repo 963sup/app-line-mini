@@ -19,7 +19,7 @@ pnpm exec playwright test --config tests/rich-menu-render/playwright.config.ts
 
 ## 分片與重跑
 
-`pnpm verify:browser` 依 Playwright 的檔案級分片同時執行兩組。每組維持一個 worker，使用獨立的工作目錄、種子資料、Emulator、連接埠與 Vite 快取。分片結果、耗時與失敗 trace 存在 `.data/verification/browser-*/shard-*/`。可用 `pnpm verify:browser 1` 或 `pnpm verify:browser 2` 重新驗證一整片。全量驗收預設以一個 worker 執行主瀏覽器套件。使用 `VERIFY_BROWSER_SHARDS=2 pnpm verify:full` 可改用兩個隔離分片。
+`pnpm verify:browser` 依 Playwright 的檔案級分片同時執行兩組。每組維持一個 worker，使用獨立的工作目錄、種子資料、Emulator、連接埠與 Vite 快取。分片結果、耗時與失敗 trace 存在 `.data/verification/browser-*/shard-*/`。可用 `pnpm verify:browser 1` 或 `pnpm verify:browser 2` 重新驗證一整片。日常主瀏覽器入口為 `pnpm test:e2e`；全量驗收預設以一個 worker 執行主瀏覽器套件。使用 `VERIFY_BROWSER_SHARDS=2 pnpm verify` 可改用兩個隔離分片。
 
 ### 重跑單一流程
 

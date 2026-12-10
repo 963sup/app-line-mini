@@ -22,7 +22,7 @@ pnpm install --frozen-lockfile
 | [docs/](docs) | 架構、設計、開發指南與歷史資料 |
 | [tests/](tests) | 架構、整合與行為驗收 |
 | [mocks/](mocks) | 模擬平台 |
-| [scripts/](scripts)、[tools/](tools) | 專案命令與具名工具 |
+| [scripts/](scripts) | 開發、驗收、生成及維運指令編排 |
 | [.github/](.github)、[.codex/](.codex) | CI 與 Codex 專案設定 |
 
 ### 原始碼開發入口
@@ -56,7 +56,7 @@ pnpm install --frozen-lockfile
 - Codex 的 Google Cloud、Firebase 與 TanStack 技能、MCP 和 CLI 見[官方 Agent 工具鏈](AGENTS.md#官方-agent-工具)。
 - 查全庫邊界、Context、構件或符號時，使用 [Graphify 的圖譜查詢](docs/development/graphify.md#查詢規則)。
 - 全庫命名及分層差異的處置見 [架構一致性盤點](docs/archive/consistency-review.md)。
-- 本機全量驗收使用 `pnpm verify:full`。單檔和全套 Node 測試的執行方式見 [pnpm 開發指引](docs/development/pnpm.md#驗收入口)。
+- 日常使用 `pnpm check`、`pnpm test`，依影響範圍加跑 `pnpm test:integration`、`pnpm test:e2e` 或 `pnpm build`；完整交付使用 `pnpm verify`（`verify:full` 為相容入口）。選測方式見 [pnpm 開發指引](docs/development/pnpm.md#驗收入口)。
 
 個人通知的 Thread、授權分頁與資料遷移見[通知設計](docs/design/notification-threads.md)。
 

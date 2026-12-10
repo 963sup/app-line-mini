@@ -39,7 +39,7 @@ flowchart TD
   end
   subgraph DEP["來源與消費者"]
     T["tests/"]
-    P["package.json / tools/"]
+    P["package.json / scripts/"]
     E["Firebase Emulator"]
     API["平台公開協定 / LIFF Mock"]
   end

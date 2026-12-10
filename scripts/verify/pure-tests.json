@@ -36,5 +36,6 @@
   "src/contexts/repository/tests/application/wiki/read-wiki.test.ts",
   "src/contexts/repository/tests/contracts/repository/read-public-container.test.ts",
   "src/contexts/repository/tests/domain/repository/repository.test.ts",
-  "src/contexts/repository/tests/domain/resources.test.ts"
+  "src/contexts/repository/tests/domain/resources.test.ts",
+  "tests/architecture/verification-suites.test.mjs"
 ]

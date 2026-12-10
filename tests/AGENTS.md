@@ -16,3 +16,5 @@
 - **SHOULD** 重用 `support/` 中符合情境的測試工具，讓案例保留其業務前提及可觀察結果。
 
 - **MUST** 測試環境、驗收入口或案例分類變更時查 [README](README.md) 相關章節。
+
+- **MUST** 新增或修改 Node 測試時依實際外部服務需求核對[純測試清冊](../scripts/verify/pure-tests.json)；未證明純測試的案例維持隔離，兩組完整互斥。

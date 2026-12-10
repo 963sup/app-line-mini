@@ -29,7 +29,7 @@ Firebase CLI 可用 `pnpm dev:firebase --import .data/firebase/workspace --expor
 
 - Rich Menu 的管理、渲染與發布共用一份 CLI。用 `pnpm line:rich-menu render` 渲染六格選單，`pnpm line:rich-menu render-native` 渲染原生選單，`pnpm verify:rich-menu` 驗證發布行為與渲染。單跑瀏覽器匯出比對可執行 `pnpm exec playwright test --config tests/rich-menu-render/playwright.config.ts`，Playwright 會為該測試產生與清除 CLI 對照檔。正式狀態以指定 Channel 的重新讀取結果驗收。
 
-[開發環境啟動程式](../../tools/line/dev.ts) · [LINE 整合規則](../../src/infrastructure/integrations/line/AGENTS.md) · [Rich Menu CLI](../../scripts/line/rich-menu.ts) · [發布流程](../../.github/workflows/rich-menu.yml) · [Messaging API](https://developers.line.biz/en/reference/messaging-api/) · [LINE Login](https://developers.line.biz/en/reference/line-login/) · [MINI App](https://developers.line.biz/en/docs/line-mini-app/) · [cloudflared 指令](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-useful-commands/)
+[開發環境啟動程式](../../scripts/dev/line.ts) · [LINE 整合規則](../../src/infrastructure/integrations/line/AGENTS.md) · [Rich Menu CLI](../../scripts/line/rich-menu.ts) · [發布流程](../../.github/workflows/rich-menu.yml) · [Messaging API](https://developers.line.biz/en/reference/messaging-api/) · [LINE Login](https://developers.line.biz/en/reference/line-login/) · [MINI App](https://developers.line.biz/en/docs/line-mini-app/) · [cloudflared 指令](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-useful-commands/)
 
 ## LINE 操作入口
 
