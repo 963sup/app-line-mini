@@ -9,6 +9,7 @@ test('編輯單格後還原草稿並匯出六格圖與 LINE 熱區', async ({ pa
   })
   await expect(page.getByRole('link', { name: 'Rich Menu', exact: true })).toHaveCount(0)
   await page.goto('/rich-menu')
+  await page.getByRole('button', { name: '六格選單', exact: true }).click()
   const first = await page.getByRole('button', { name: /編輯第 1 格/ }).getAttribute('aria-label')
   await page.getByRole('button', { name: /編輯第 6 格/ }).click()
   await page.getByLabel('功能名稱').fill('文件辨識')
@@ -16,6 +17,7 @@ test('編輯單格後還原草稿並匯出六格圖與 LINE 熱區', async ({ pa
   await page.getByLabel('訊息內容').fill('辨識')
   await page.getByRole('button', { name: '儲存本機草稿' }).click()
   await page.reload()
+  await page.getByRole('button', { name: '六格選單', exact: true }).click()
   await expect(page.getByRole('button', { name: /第 6 格：文件辨識/ })).toBeVisible()
   await expect(page.getByRole('button', { name: first! })).toBeVisible()
   async function exported(label: string) {

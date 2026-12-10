@@ -171,3 +171,36 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
   assert.equal(uploads, menus.length + 2)
   assert.deepEqual(removed.sort(), ['1', '2', 'old'])
 })
+
+test('三個頁籤的六格功能與固定操作熱區完整覆蓋版型', async () => {
+  const { nativeMenus } =
+    await import('../src/infrastructure/integrations/line/messaging/rich-menu/native-menu.ts')
+  const menus = nativeMenus('https://miniapp.line.me/example')
+  const titles = [
+    ['問題', '任務', '討論', '專案', '知識', '審查'],
+    ['簽到', '簽退', '待辦', '行程', '日誌', '簽核'],
+    ['請假', '加班', '補卡', '報銷', '採購', '支援'],
+  ]
+  for (const [index, menu] of menus.slice(1).entries()) {
+    assert.deepEqual(
+      menu.panels.slice(0, 3).map(({ tile }) => tile.title),
+      ['工作', '日常', '申請'],
+    )
+    assert.deepEqual(
+      menu.panels.slice(3, 9).map(({ tile }) => tile.title),
+      titles[index],
+    )
+    assert.deepEqual(menu.panels.slice(-2), menus[1].panels.slice(-2))
+    assert.equal(
+      menu.panels.reduce((area, { bounds }) => area + bounds.width * bounds.height, 0),
+      2500 * 1686,
+    )
+    assert.deepEqual(menu.panels[8].bounds, { x: 1666, y: 843, width: 834, height: 523 })
+    for (const panel of menu.panels.slice(3, 9)) {
+      assert.equal(panel.bounds.height, 523)
+      assert.ok(panel.tile.icon)
+      if (panel.action?.type === 'message') assert.match(panel.action.text ?? '', /尚未開放$/)
+    }
+  }
+  assert.equal(menus[1].panels[3].action?.type, 'uri')
+})

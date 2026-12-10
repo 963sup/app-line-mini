@@ -78,3 +78,25 @@ MINI App 端點沿用原路由。Full、Tall、Compact 的 LINE Login Channel �
 公開入口提示只控制瀏覽器初始化。Token 交換由 LINE 伺服器驗證受信任的 MINI App 或 Login Channel audience。帳戶查詢以 Login Channel 作為 Firebase UID 對應的命名空間。部署驗收須確認既有帳戶記錄使用該 Channel，並在同一 Provider 核對四個入口的 LINE 使用者對應。憑證留在服務端環境。
 
 四入口測試以既有 Login 綁定及 Repository 驗收同一 Firebase UID 與管理權。若同一 LINE subject 在兩個入口已有不同 UID，停止登入與註冊，保留兩份資料供核實。跨 Provider 的使用者識別須另行驗證歸屬。[Firebase 身分驗收](../../tests/firebase/line-identity.spec.ts)
+
+### 三頁原生選單
+
+原生選單由既有瀏覽器公開介面 `grid.ts` 的 `workspaceMenuPages()` 定義（`native-menu.ts` 保留原有匯出入口），編輯器、預覽、PNG 匯出及 `render-native` 共用 `nativeMenus()` 與 `nativeArtwork()`。舊六格設定可從編輯器的「六格選單」入口維護。原生草稿使用獨立儲存鍵；匯出草稿仍需經審查納入版本化來源，發布不讀取瀏覽器草稿。
+
+展開版維持 2500 × 1686，上方頁籤 320 px、中間兩列各 523 px、底部 320 px。工作、日常、申請各含六個功能。底部固定為收合選單及開啟 MINI App；收合切換至既有 250 px compact Alias，LINE 聊天列仍使用原生選單開關。
+
+| 功能 | 現行入口與能力核對 |
+| --- | --- |
+| 問題 | `/browse/issues`，Repository 可見儲存庫清單與 Issue 讀取，依現行 IAM 及來源授權顯示資源 |
+| 討論 | `/browse/discussions`，Repository 可見儲存庫清單及 Discussion 讀取 |
+| 專案 | `/browse/projects`，Project 可見專案清單、公開容器與工作項目 |
+| 知識 | `/browse/repositories`，先選有權存取的儲存庫，再進入 Wiki；Knowledge 獨立發布能力仍為候選設計 |
+| 任務、待辦 | 尚無對應獨立正式入口；Project Item 與 Repository Issue 不自行等同此能力 |
+| 簽到、簽退、日誌 | 尚無正式業務模型、Operation 與路由 |
+| 行程 | Schedule 為候選設計，現有行程投影不代表可操作的正式行程入口 |
+| 審查、簽核 | 尚無此選單語意的正式審批入口；Contract 履約不自行等同簽核 |
+| 請假、加班、補卡、報銷、採購、支援 | 尚無對應完整正式入口；候選 Finance 及既有投影不代表已交付申請能力 |
+
+未開放功能以 LINE Message Action 傳送「功能名稱尚未開放」。已驗簽 Webhook 的既有即時回覆流程會回覆相同狀態與公告提示，並沿用既有收件及回覆機制。這些動作不執行業務寫入。
+
+本機驗收使用 `pnpm verify:rich-menu`。正式發布仍使用既有 `render-native`、`publish-native` 與 Production Rich Menu 工作流程，上傳、Alias 讀回及切換預設的順序沿用原契約。正式 Channel 發布及 LINE 真機切換需另行授權驗收。

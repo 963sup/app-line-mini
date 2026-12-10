@@ -19,13 +19,15 @@ export function RichMenuTileFields({
   tile,
   index,
   edit,
+  area,
 }: {
+  area?: ReturnType<typeof bounds>
   tile: Tile
   index: number
   edit: (change: Partial<Tile>) => void
 }) {
   const iconOptions = useId()
-  const { x, y, width, height } = bounds(index)
+  const { x, y, width, height } = area ?? bounds(index)
   return (
     <Card className="min-w-0">
       <CardHeader>

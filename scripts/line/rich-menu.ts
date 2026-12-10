@@ -1,8 +1,7 @@
 import { validMenuAlias } from '../../src/infrastructure/integrations/line/messaging/actions/rich-menu-switch.ts'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { createElement as h } from 'react'
 import { miniAppUrl } from '../../src/infrastructure/integrations/line/index.ts'
-import { PanelArtwork } from '../../src/infrastructure/integrations/line/messaging/rich-menu/artwork.ts'
+import { nativeArtwork } from '../../src/infrastructure/integrations/line/messaging/rich-menu/artwork.ts'
 import { nativeMenus } from '../../src/infrastructure/integrations/line/messaging/rich-menu/native-menu.ts'
 import { renderArtwork } from '../../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts'
 import { join } from 'node:path'
@@ -34,20 +33,7 @@ async function renderNative() {
   const dir = 'dist/line-native-menu'
   await mkdir(dir, { recursive: true })
   for (const { alias, definition, panels } of menus) {
-    const artwork = h(
-      'div',
-      { style: { ...definition.size, display: 'flex', position: 'relative' } },
-      panels.map(({ tile, bounds }) =>
-        h(
-          'div',
-          {
-            key: bounds.x + ':' + bounds.y,
-            style: { display: 'flex', position: 'absolute', left: bounds.x, top: bounds.y },
-          },
-          h(PanelArtwork, { tile, width: bounds.width, height: bounds.height }),
-        ),
-      ),
-    )
+    const artwork = nativeArtwork({ alias, definition, panels })
     const { png, svg } = await renderArtwork(
       panels.map(({ tile }) => tile),
       artwork,

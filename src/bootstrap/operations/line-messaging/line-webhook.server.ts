@@ -1,3 +1,5 @@
+import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
+import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/native-menu.ts'
 import { deliverConversationResponse } from '../../../contexts/interaction/contracts/application.ts'
 import { deliveryOutbox } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import { deliverConversationSummary } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
@@ -26,7 +28,20 @@ import { openInbox } from '../../../infrastructure/integrations/line/messaging/i
 import { handleLineGroupInteraction } from './line-group-interaction.server.ts'
 
 export async function handleLineWebhook(request: Request) {
-  const entries = lineAccountRegistration()
+  const unavailable = new Set(
+    nativeMenus('https://miniapp.line.me').flatMap(({ definition }) =>
+      definition.areas.flatMap(({ action }) => (action.type === 'message' ? [action.text] : [])),
+    ),
+  )
+  const entries: ChatEntry[] = [
+    ...lineAccountRegistration(),
+    ...[...unavailable].map((text) => ({
+      inlineReply: true as const,
+      text,
+      conversations: ['user'] as const,
+      publicReply: text + '，請留意後續公告。',
+    })),
+  ]
   let client: Awaited<ReturnType<typeof botClient>> | undefined
   async function reply(
     token: string,

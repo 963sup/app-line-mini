@@ -6,10 +6,40 @@ import * as projects from 'lucide-react/icons/panels-top-left'
 import * as correction from 'lucide-react/icons/clipboard-pen'
 import * as phone from 'lucide-react/icons/smartphone'
 import * as approval from 'lucide-react/icons/check'
+import * as issues from 'lucide-react/icons/circle-dot'
+import * as tasks from 'lucide-react/icons/list-todo'
+import * as discussions from 'lucide-react/icons/messages-square'
+import * as knowledge from 'lucide-react/icons/book-open'
+import * as review from 'lucide-react/icons/scan-eye'
+import * as checkin from 'lucide-react/icons/log-in'
+import * as checkout from 'lucide-react/icons/log-out'
+import * as journal from 'lucide-react/icons/notebook-pen'
+import * as expense from 'lucide-react/icons/receipt'
+import * as purchase from 'lucide-react/icons/shopping-cart'
+import * as support from 'lucide-react/icons/life-buoy'
 import type { LucideIconData } from 'lucide-react/types'
 import { bounds, size, type Tile } from './grid.ts'
 
-export const icons = { dashboard, activity, leave, projects, correction, approval, phone }
+export const icons = {
+  dashboard,
+  activity,
+  leave,
+  projects,
+  correction,
+  approval,
+  phone,
+  issues,
+  tasks,
+  discussions,
+  knowledge,
+  review,
+  checkin,
+  checkout,
+  journal,
+  expense,
+  purchase,
+  support,
+}
 
 export function isMenuIcon(value: string): value is keyof typeof icons {
   return Object.hasOwn(icons, value)
@@ -103,5 +133,25 @@ export function menuArtwork(tiles: Tile[]) {
         h(TileArtwork, { tile, index }),
       )
     }),
+  )
+}
+
+/** The preview, CLI and server renderer share the same absolute panel geometry. */
+export function nativeArtwork(
+  menu: ReturnType<typeof import('./native-menu.ts').nativeMenus>[number],
+) {
+  return h(
+    'div',
+    { style: { ...menu.definition.size, display: 'flex', position: 'relative' } },
+    menu.panels.map(({ tile, bounds }) =>
+      h(
+        'div',
+        {
+          key: bounds.x + ':' + bounds.y,
+          style: { display: 'flex', position: 'absolute', left: bounds.x, top: bounds.y },
+        },
+        h(PanelArtwork, { tile, width: bounds.width, height: bounds.height }),
+      ),
+    ),
   )
 }
