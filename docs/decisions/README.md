@@ -34,6 +34,14 @@
 | <a id="decision-0011"></a>[0011](pending/0011-repository-workflow.md)         | Repository Actions | 哪個 Workflow 可開放手動執行？               |
 | <a id="decision-0012"></a>[0012](pending/0012-explore-discovery.md)           | Explore            | 哪些探索入口需要新的資料來源或索引？         |
 | <a id="decision-0013"></a>[0013](pending/0013-notification-project-events.md) | Notification       | 哪些 Project 事件值得通知哪些人？            |
+| <a id="decision-0014"></a>[0014](accepted/0014-foundational-entities.md) | Account／Repository | 五個基礎實體如何定位？ |
+| <a id="decision-0015"></a>[0015](accepted/0015-business-capability-scope.md) | 跨域／IAM | 功能作用範圍與領域所有權如何分離？ |
+| <a id="decision-0016"></a>[0016](accepted/0016-reminder-schedule-notification.md) | Schedule／Notification | 提醒的時間意圖與投遞由誰管理？ |
+| <a id="decision-0017"></a>[0017](accepted/0017-todo-source-ownership.md) | Project／Repository | 待辦如何避免重複工作事實？ |
+| <a id="decision-0018"></a>[0018](accepted/0018-finance-expense-scope.md) | Finance | 報帳與帳務如何跨治理範圍？ |
+| <a id="decision-0019"></a>[0019](accepted/0019-announcement-publication.md) | Content／Notification | 公告的發布與通知如何分工？ |
+| <a id="decision-0020"></a>[0020](accepted/0020-schedule-source-and-calendar.md) | Schedule | 正式排程與來源期限如何共存？ |
+| <a id="decision-0021"></a>[0021](accepted/0021-cross-context-capability-governance.md) | IAM／Analytics／Automation | 跨域功能如何統一治理、通知與報表？ |
 
 ## 已查證的技術依據
 
