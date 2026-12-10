@@ -39,7 +39,7 @@ GitHub 以 Issue 追蹤工作，允許從已有討論建立新 Issue；Project �
 | Contract、Contract Item | Contract Context 擁有合約、生效基準與修訂。履約標的、數量、幣別、金額與驗收規則隨基準保存；Issue Trace 由 Contract 以標的與穩定 Issue ID 維護。Repository 的狀態命令無合約寫入依賴。   |
 | Project Item            | Project Context 擁有收錄身分及欄位。收錄需要 Project 管理權及來源 Issue 讀權。解除收錄保留 Issue；來源撤權時重新判斷可見性。Draft 轉正保留 Project Item 的識別。                       |
 
-跨庫 Sub-issue 的父項唯一、無環及深廣度限制由 [Issue 關係規則](../../src/contexts/repository/domain/issue/relations.ts)決定。Firestore 在同一交易讀取關係圖、相關庫及圖版本，再提交關係變更。來源端管理權與目標端讀取／管理權由關係種類決定。證據固定引用同庫檔案版本，讀取時重新確認來源歸屬。跨域回歸測試在正式事件訂閱者接線下，逐筆比對 Issue 完成前後的合約文件、修訂歷史及 Issue Trace。[履約基準回歸](../../tests/integration/discussion-issue-contract.test.ts)
+跨庫 Sub-issue 的父項唯一、無環及深廣度限制由 [Issue 關係規則](../../src/contexts/repository/domain/issue-relation-graph/relations.ts)決定。Firestore 在同一交易讀取關係圖、相關庫及圖版本，再提交關係變更。來源端管理權與目標端讀取／管理權由關係種類決定。證據固定引用同庫檔案版本，讀取時重新確認來源歸屬。跨域回歸測試在正式事件訂閱者接線下，逐筆比對 Issue 完成前後的合約文件、修訂歷史及 Issue Trace。[履約基準回歸](../../tests/integration/discussion-issue-contract.test.ts)
 
 ## 本輪語意核對與處置
 

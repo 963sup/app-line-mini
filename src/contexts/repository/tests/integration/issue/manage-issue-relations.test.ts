@@ -17,6 +17,8 @@ test('工作關係拒絕並行循環與多父項，限制深度與廣度並保�
       .set({ ownerId: 'organization:b', name: 'b', nameKey: 'b', archived: false }),
     db.doc('issues/a').set({ repositoryId: 'ra', number: 1, title: 'A' }),
     db.doc('issues/b').set({ repositoryId: 'rb', number: 1, title: 'B' }),
+    db.doc('repositories/private').set({ ownerId: 'other', archived: false }),
+    db.doc('issues/private-parent').set({ repositoryId: 'private', number: 1 }),
     db.doc('issues/c').set({ repositoryId: 'ra', number: 2, title: 'C' }),
   ])
   const store = firestoreRelations(db)
@@ -58,6 +60,29 @@ test('工作關係拒絕並行循環與多父項，限制深度與廣度並保�
     ...a,
     action: 'reparent' as const,
     newParent: { repositoryId: 'ra', number: 2 },
+  }
+  const parentsOfB = async () =>
+    (await db.collection('issueRelations').where('targetId', '==', 'b').get()).docs
+      .filter((edge) => edge.get('kind') === 'sub-issue')
+      .map((edge) => edge.get('sourceId'))
+  const deniedMove = store('owner', 'ra', personal, org, { ownerId: 'other', ownerVersion: null })
+  const graph = db.doc('issueGraphVersions/sub-issue')
+  const version = (await graph.get()).get('version')
+  assert.equal(
+    await deniedMove({ ...reparent, newParent: { repositoryId: 'private', number: 1 } }),
+    false,
+  )
+  assert.deepEqual(await parentsOfB(), ['a'])
+  assert.equal((await graph.get()).get('version'), version)
+
+  assert.ok(await forward({ ...a, action: 'unlink' }))
+  const competing = { ...a, sourceId: 'c' }
+  const [linkedA, linkedC] = await Promise.all([forward(a), forward(competing)])
+  assert.notEqual(linkedA, linkedC)
+  assert.deepEqual(await parentsOfB(), [linkedA ? 'a' : 'c'])
+  if (linkedC) {
+    assert.ok(await forward({ ...competing, action: 'unlink' }))
+    assert.ok(await forward(a))
   }
   const attempts = await Promise.all([move(reparent), move(reparent)])
   assert.deepEqual(attempts.sort(), [false, true])

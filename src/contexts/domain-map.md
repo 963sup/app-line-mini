@@ -106,7 +106,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 | 決定 | 現行所有者與目標邊界 | 驗收時核對的事實 |
 | --- | --- | --- |
-| 拆分同域模組 | [Repository](repository/model.md#模組裁定) 保留 Issue 狀態轉移，把跨庫父子及阻擋關係的圖規則獨立命名。 | 兩端授權與圖版本在關係交易內重驗；競爭掛接不破壞單一父項，解除邊後保留兩端 Issue。 |
+| 拆分同域模組 | [Repository](repository/model.md#模組裁定) 保留 Issue 狀態轉移，跨庫父子及阻擋規則已集中於 [Issue 關係圖模組](repository/domain/issue-relation-graph/relations.ts)。 | 兩端授權與圖版本在關係交易內重驗；競爭掛接不破壞單一父項，解除邊後保留兩端 Issue。 |
 | 補足業務建模 | [Account](account/model.md#模組裁定) 補列贊助頁；刊登與收藏依各自的帳戶狀態裁決。Account、IAM 共用名冊事實，區分寫入與資格評估。 | 組織失去 Owner 資格後停止刊登；下架對所有收藏者停止顯示。最後有效 Owner 的並行異動仍經 Account 版本裁決。 |
 | 統一語言與角色值 | [IAM](iam/model.md#資格與授權寫入的分工) 以「存取邀請與核銷」稱呼 grant 模組；IAM 定義角色詞彙，Repository 擁有角色指派。 | 邀請 accepted 與來源授權同筆成立；角色公開值、可寫入值及最高角色計算應逐項相符。 |
 | 拆分同一快照內的職責 | [Interaction](interaction/model.md#交談快照內的模組邊界) 分出來源審核、事項讀取／完成、每日摘要。綁定與渠道分派留在 Interaction。 | 來源收回同時阻止舊決定及相關投影。無關訊息不能遮蔽有效事項。取消訂閱只影響該世代之後的派送。 |

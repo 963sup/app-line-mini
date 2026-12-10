@@ -1,3 +1,8 @@
+/**
+ * Checks an edge against the transaction snapshot of all edges of its kind.
+ * For reparenting, the snapshot must exclude the edge being replaced.
+ * The caller commits accepted changes against the same graph version.
+ */
 export function permitsIssueRelation(
   edges: ReadonlyArray<{ sourceId: string; targetId: string }>,
   parent: string,
