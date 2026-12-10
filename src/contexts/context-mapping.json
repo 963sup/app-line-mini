@@ -10,5 +10,6 @@
   "project/contracts/operations/project/create-project.contract.ts": ["account"],
   "project/contracts/operations/project/list-my-projects.contract.ts": ["account"],
   "project/contracts/operations/project/manage-project.contract.ts": ["account"],
-  "repository/contracts/operations/access/manage-access.input.ts": ["iam", "account"]
+  "repository/contracts/operations/access/manage-access.input.ts": ["account"],
+  "repository/contracts/operations/access/repository-role.ts": ["iam"]
 }

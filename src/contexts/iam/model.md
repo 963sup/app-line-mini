@@ -10,7 +10,7 @@
 
 ## 邀請與核銷
 
-AccessInvitation 的實體識別及 attempt 區分邀請與一次發行；目標值由 ownerId 及選填 repositoryId 構成。pending 可轉 accepted、revoked 或 failed；期限屆滿時讀為 expired。重新發行須核對前次 attempt。核銷單次連結時在同一交易重查發起權限、歸屬世代、資源狀態與接受者，授權成功後才記 accepted。展開預覽不核銷；相同接受者可重讀先前結果。發起人失權等情況可記錄失敗原因，但不得發放權限。[邀請模型](domain/grant/access-invitation.ts) · [核銷政策](application/commands/grant/access-invitation.ts)
+AccessInvitation 的實體識別及 attempt 區分邀請與一次發行；目標值由 ownerId 及選填 repositoryId 構成。pending 可轉 accepted、revoked 或 failed；期限屆滿時讀為 expired。重新發行須核對前次 attempt。核銷單次連結時在同一交易重查發起權限、歸屬世代、資源狀態與接受者，授權成功後才記 accepted。展開預覽不核銷；相同接受者可重讀先前結果。發起人失權等情況可記錄失敗原因，但不得發放權限。[邀請模型](domain/access-invitation/access-invitation.ts) · [核銷政策](application/commands/grant/access-invitation.ts)
 
 [根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
 
@@ -18,6 +18,6 @@ AccessInvitation 的實體識別及 attempt 區分邀請與一次發行；目標
 
 - **authorization** 是無狀態 Domain Service。Repository Role 及其來源是此次決策值；名冊、Team 世代、庫歸屬與封存狀態來自本次來源讀取。查權不產生可延用的授權事件。
 - **membership** 的 Eligibility 與 Account 的 OwnershipFacts 都含 members、directOwners。前者是提出資格異動所需的輸入，後者是必須維持有效 Owner 的來源事實。兩者透過注入的條件寫入對接；維持 Account 單一名冊，避免跨域共用可變實體。[資格用例](application/commands/membership/change-owner-eligibility.ts) · [交易組裝](../../bootstrap/operations/iam/membership/change-owner-eligibility.server.ts)
-- **grant** 的現行根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。模組建議名「存取邀請與核銷」，以區別 Repository 直接角色或 Account 成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
+- **存取邀請與核銷**的根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。此模組管理邀請生命週期。Repository 持有直接角色，Account 持有成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
 
-**重複的角色值。** 五種 RepositoryRole 同時列在 IAM [授權評估](domain/authorization/can-read-repository.ts)、[公開契約](contracts/index.ts)與 Repository [出站 Port](../repository/application/ports/out/access/manage-access.ts)。增添角色時，輸入可能已接受而 IAM 還不能排序。設計上由 IAM 維護角色詞彙及優先順序，純公開契約提供可傳輸值；Repository 儲存實際指派。可在既有公開輸入邊界驗證五種角色來回一致，與純評估逐項對照，毋須讓 Repository 的私有 Port 匯入 IAM Domain。
+**Repository 角色與優先順序。** IAM 的[角色值](domain/authorization/repository-role.ts)同時供授權評估與[公開契約](contracts/index.ts)使用。Repository 的[角色契約](../repository/contracts/operations/access/repository-role.ts)是唯一直接讀取 IAM 角色的 Repository 模組；[授權輸入](../repository/contracts/operations/access/manage-access.input.ts)以此驗證角色；[寫入 Port](../repository/application/ports/out/access/manage-access.ts)沿用該型別。

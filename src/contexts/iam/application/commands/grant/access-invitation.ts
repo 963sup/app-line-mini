@@ -4,7 +4,7 @@ import {
   newInvitation,
   type AccessInvitation,
   type InvitationTarget,
-} from '../../../domain/grant/access-invitation.ts'
+} from '../../../domain/access-invitation/access-invitation.ts'
 import type { InvitationCommand } from '../../../contracts/index.ts'
 type InvitationAuthority = { name?: string; version: number; generation: number; archived: boolean }
 type InvitationTransaction = {

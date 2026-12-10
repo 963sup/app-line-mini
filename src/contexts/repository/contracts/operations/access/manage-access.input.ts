@@ -1,4 +1,4 @@
-import { isRepositoryRole } from '../../../../iam/contracts/index.ts'
+import { isRepositoryRole } from './repository-role.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
 import { isOrganizationId, isTeamId } from '../../../../account/contracts/index.ts'
 import type { ManageRepositoryAccessCommand } from '../../../application/commands/access/manage-access.ts'

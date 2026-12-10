@@ -1,3 +1,4 @@
+export type { RepositoryRole } from './operations/access/repository-role.ts'
 export type CloseReason = 'completed' | 'not_planned' | 'duplicate'
 
 export type IssueEvidence = {

@@ -26,4 +26,4 @@
 
 Repository 的 Read、Triage、Write、Maintain、Admin 按命令判定。拆解至少 Triage，移轉查兩端；Project 的逐專案 Read、Write、Admin 為目標設計；現行操作依專案及來源容器資格授權。Project Write 不能代為改寫 Issue；履約驗收另查明確能力。收錄項目的清單、計數、搜尋、通知、匯出及快取均服從兩端當下讀權。企業或組織授權的 Scope 經 Account 當前歸屬解析。[本人／他人／匿名政策驗收](tests/domain/authorization/can-read-account.test.ts)
 
-**模組決策。** 保留授權評估、資格異動及邀請核銷三組責任。`grant` 目錄中的實體以「存取邀請」命名，實際授權寫入由來源所有者承接。[模型](model.md#資格與授權寫入的分工)
+**模組決策。** 保留授權評估、資格異動及邀請核銷三組責任。`domain/access-invitation` 中的實體以「存取邀請」命名，實際授權寫入由來源所有者承接。[模型](model.md#資格與授權寫入的分工)

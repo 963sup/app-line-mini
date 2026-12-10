@@ -1,7 +1,7 @@
 import { mayManageOwners } from './effective-owner.ts'
 
-const repositoryRoles = ['read', 'triage', 'write', 'maintain', 'admin'] as const
-export type RepositoryRole = (typeof repositoryRoles)[number]
+import { repositoryRoles, type RepositoryRole } from './repository-role.ts'
+export type { RepositoryRole } from './repository-role.ts'
 
 export type RepositoryAccessFacts = {
   members: string[]

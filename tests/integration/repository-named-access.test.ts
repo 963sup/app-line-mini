@@ -7,6 +7,37 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firestoreTest } from '../support/firestore.ts'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
+import { repositoryRoles } from '../../src/contexts/iam/contracts/index.ts'
+import { effectiveRepositoryPermission } from '../../src/contexts/iam/contracts/application.ts'
+import { parseManageAccessInput } from '../../src/contexts/repository/contracts/operations/access/manage-access.input.ts'
+
+test('Repository assignments and IAM resolve the same five ordered roles', () => {
+  assert.deepEqual(repositoryRoles, ['read', 'triage', 'write', 'maintain', 'admin'])
+  const intent = {
+    ownerId: 'owner',
+    repositoryId: 'repo',
+    action: 'set-role',
+    uid: 'member',
+    version: 1,
+  }
+  for (const role of repositoryRoles) {
+    const input = parseManageAccessInput({ ...intent, role })
+    assert.ok(input.action === 'set-role' && input.role === role)
+    for (const other of repositoryRoles) {
+      const permission = effectiveRepositoryPermission(
+        { ownerId: 'owner', directRoles: [{ uid: 'member', role: input.role }] },
+        'member',
+        { members: ['member'], directOwners: [], repositoryBasePermission: other },
+      )
+      assert.equal(
+        permission.role,
+        repositoryRoles[Math.max(repositoryRoles.indexOf(role), repositoryRoles.indexOf(other))],
+      )
+    }
+  }
+  assert.throws(() => parseManageAccessInput({ ...intent, role: 'owner' }))
+})
+
 test('具名讀者只能發現獲授權的單庫，不取得履約、簽到或庫內容用例共用的存取範圍', async (t) => {
   const db = firestoreTest(t),
     store = firestoreRepositories(db)

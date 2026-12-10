@@ -1,3 +1,6 @@
+import { repositoryRoles, type RepositoryRole } from '../domain/authorization/repository-role.ts'
+export { repositoryRoles, type RepositoryRole }
+
 /** Platform identities, resolved by the server. */
 export type CanReadAccount = (principalId: string, accountId: string) => boolean
 
@@ -28,8 +31,6 @@ export type InvitationCommand =
   | { action: 'accept' | 'revoke'; id: string; attempt: string }
 export type InvitationQuery = { view: 'inbox' } | { view: 'governance'; target: InvitationResource }
 
-export const repositoryRoles = ['read', 'triage', 'write', 'maintain', 'admin'] as const
-export type RepositoryRole = (typeof repositoryRoles)[number]
 export function isRepositoryRole(value: unknown): value is RepositoryRole {
   return repositoryRoles.some((role) => role === value)
 }

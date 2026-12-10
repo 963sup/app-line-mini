@@ -1,4 +1,4 @@
-import type { RepositoryRole } from '../authorization/can-read-repository.ts'
+import type { RepositoryRole } from '../authorization/repository-role.ts'
 export type InvitationTarget = { ownerId: string; repositoryId?: string }
 export type InvitationState = 'pending' | 'accepted' | 'revoked' | 'failed' | 'expired'
 export type AccessInvitation = InvitationTarget & {

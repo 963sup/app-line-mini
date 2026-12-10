@@ -1,4 +1,5 @@
-export type RepositoryRole = 'read' | 'triage' | 'write' | 'maintain' | 'admin'
+import type { RepositoryRole } from '../../../../contracts/index.ts'
+export type { RepositoryRole }
 export type BasePermission = 'none' | RepositoryRole
 
 export type ManageRepositoryAccess = {
