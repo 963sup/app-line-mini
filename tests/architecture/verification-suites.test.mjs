@@ -27,4 +27,5 @@ test('純測試與隔離測試分組完整且互斥', () => {
     integration.includes('src/contexts/explore/tests/application/search/search-resources.test.ts'),
   )
   assert.deepEqual([...pure, ...integration].sort(), all)
+  assert.deepEqual(list('all'), all)
 })

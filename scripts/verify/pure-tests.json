@@ -37,5 +37,8 @@
   "src/contexts/repository/tests/contracts/repository/read-public-container.test.ts",
   "src/contexts/repository/tests/domain/repository/repository.test.ts",
   "src/contexts/repository/tests/domain/resources.test.ts",
-  "tests/architecture/verification-suites.test.mjs"
+  "tests/architecture/verification-suites.test.mjs",
+  "tests/contract/vite-development.test.ts",
+  "tests/integration/ui-boundaries.test.ts",
+  "tests/rich-menu-publish.test.ts"
 ]

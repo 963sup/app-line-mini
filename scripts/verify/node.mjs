@@ -15,14 +15,15 @@ for (const file of pure) assert.ok(allFiles.includes(file), '純測試清冊失�
 
 const [suite, ...options] = process.argv.slice(2)
 assert.ok(
-  suite === 'pure' || suite === 'integration',
-  '用法：node scripts/verify/node.mjs pure|integration [--list]',
+  suite === 'pure' || suite === 'integration' || suite === 'all',
+  '用法：node scripts/verify/node.mjs pure|integration|all [--list]',
 )
 assert.ok(
   options.length === 0 || (options.length === 1 && options[0] === '--list'),
   '僅支援 --list',
 )
-const files = allFiles.filter((file) => pure.has(file) === (suite === 'pure'))
+const files =
+  suite === 'all' ? allFiles : allFiles.filter((file) => pure.has(file) === (suite === 'pure'))
 assert.ok(files.length, '測試組別不得為空：' + suite)
 if (options.includes('--list')) {
   console.log(files.join('\n'))
@@ -32,7 +33,7 @@ if (options.includes('--list')) {
   const args = [
     '--test',
     '--test-concurrency=4',
-    ...(suite === 'integration' ? ['--test-global-setup=./tests/support/node-suite.ts'] : []),
+    ...(suite === 'pure' ? [] : ['--test-global-setup=./tests/support/node-suite.ts']),
     '--',
     ...files,
   ]
