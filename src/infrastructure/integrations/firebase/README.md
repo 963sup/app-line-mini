@@ -121,6 +121,6 @@ LINE 身分交換與 Session 在受信任的伺服器使用 Firebase Admin SDK�
 
 ## 本地 Firebase 開發
 
-開發時可在 `http://127.0.0.1:4000` 檢視資料。`node mocks/firebase/seed.ts` 建立測試身分並更新顯示名稱。正常停止時，模擬器將資料匯出到 `.data/firebase/workspace`，下次開發時載入。
+開發時可在 `http://127.0.0.1:4000` 檢視資料。`pnpm dev:seed` 在本機 Emulator 建立測試身分並更新顯示名稱。需要保留工作資料時，依 [LINE 本機開發](../../../../docs/development/line.md#本機開發) 選用匯入及離開時匯出參數。
 
 停止開發服務後，執行 `pnpm verify:firebase`，以全新模擬器驗證身分、規則與瀏覽器流程。[指令表](../../../../package.json)

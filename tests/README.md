@@ -117,7 +117,7 @@ Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既
 
 ## Node 測試分組
 
-[純測試清冊](../scripts/verify/pure-tests.json) 只列無外部服務需求的已核對案例；其餘包含所有未分類案例，預設在隔離 Emulator 內執行。分類依真實 I/O 與傳遞依賴，而非目錄名稱。移動或重命名清冊中的檔案時同步修改清冊，不得降低斷言。完整驗收兩組各執行一次。
+[純測試清冊](../scripts/verify/pure-tests.json) 只列無外部服務需求的已核對案例；其餘包含所有未分類案例，預設在隔離 Emulator 內執行。分類依真實 I/O 與傳遞依賴，而非目錄名稱。移動或重命名清冊中的檔案時同步修改清冊，不得降低斷言。完整驗收兩組各執行一次。Rich Menu 模擬發布已在純 Node 組執行，完整驗收最後只加跑瀏覽器渲染。
 
 ## 狀態與快取管理
 
@@ -139,9 +139,9 @@ Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既
 
 | 檢查 | 通過條件 |
 | --- | --- |
-| pnpm check:architecture、pnpm check:contracts | 依賴、所有權及契約 |
+| pnpm check:architecture（含 check:contracts） | 依賴、所有權及契約 |
 | pnpm test、pnpm test:integration | 互斥且完整的 Node 測試分組，隔離組使用 Emulator |
-| pnpm verify:browser、pnpm verify:firebase | 正式旅程及專項 |
+| pnpm test:e2e、pnpm verify:firebase、pnpm verify:rich-menu | 主瀏覽器、Firebase 與 Rich Menu 專項；選測見 [Playwright 指南](../docs/development/playwright.md) |
 | pnpm build；pnpm check:bundle；pnpm check:build-smoke | 本輪產物及 Runtime 隔離 |
 | pnpm verify | 完整階段及退出碼 |
 

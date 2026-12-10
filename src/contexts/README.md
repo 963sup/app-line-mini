@@ -369,4 +369,4 @@ AST 不能單獨證明業務語意、授權及原子性。依各章程與實際�
 
 [全庫目錄分類規範](../../docs/development/context-structure.md)
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別檢查；純規則以 node --test 執行，Firestore 整合測試由 pnpm firebase:exec 啟動隔離 Emulator。修改 tests/integration 時遵守 [整合測試規則](../../tests/integration/AGENTS.md)。必要時 pnpm verify:full；不得將文件更新視為實作驗收通過。
+依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別檢查；純規則以 node --test 執行，Firestore 整合測試由 pnpm firebase:exec 啟動隔離 Emulator。修改 tests/integration 時遵守 [整合測試規則](../../tests/integration/AGENTS.md)。必要時 pnpm verify；不得將文件更新視為實作驗收通過。

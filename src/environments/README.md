@@ -14,7 +14,7 @@ environments/
 └── README.md
 ```
 
-維持既有四份 TypeScript 構件，不預建 config、secrets 或 provider 子目錄。部署值由環境注入，測試與 CLI 啟動設定由各自入口管理。
+維持既有四份 TypeScript 構件，不預建 config、secrets 或 provider 子目錄。部署值由環境注入，具名設定與可選覆寫見[環境範本](../../.env.example)。測試與 CLI 啟動設定由各自入口管理。
 
 ## 職責矩陣
 
@@ -163,4 +163,4 @@ requiredEnv 與 requiredProviderKey 按既有實作拒絕缺少或空白的必�
 
 ## 驗收
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選架構與型別檢查；新增瀏覽器可達設定時執行 pnpm build、pnpm check:bundle，按變更驗證缺值、Emulator 模式及正式入口。必要時 pnpm verify:full。文件更新不代表上述檢查已執行。
+依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選架構與型別檢查；新增瀏覽器可達設定時執行 pnpm build、pnpm check:bundle，按變更驗證缺值、Emulator 模式及正式入口。必要時 pnpm verify。文件更新不代表上述檢查已執行。

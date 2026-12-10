@@ -92,7 +92,7 @@ flowchart TD
 
 ## 公開入口
 
-pnpm dev:seed、pnpm dev:simulator 及具名 fixture；LINE Login v2.1 與 Messaging API 使用本機 HTTP simulator，Webhook fixture 經正式原始本文驗簽。
+本機互動開發依 [LINE 指南](../docs/development/line.md#本機開發) 啟動 Emulator、種子與 LINE HTTP simulator。主瀏覽器和 Firebase 瀏覽器整合透過 `test:workspace` 建立測試身分與啟動 Vite，`start-simulator.ts` 在該程序啟動或連接 loopback LINE 模擬器。Webhook fixture 經正式原始本文驗簽。[命令定義](../package.json)
 
 ## 命名規範
 
@@ -112,7 +112,7 @@ pnpm dev:seed、pnpm dev:simulator 及具名 fixture；LINE Login v2.1 與 Messa
 
 ## 開發範例
 
-[require-emulators.ts](firebase/require-emulators.ts) 檢查三個 Emulator Host；[seed.ts](firebase/seed.ts) 建立本機資料；[line-webhook.ts](fixtures/line-webhook.ts) 與 [start-simulator.ts](line/start-simulator.ts) 提供既有模擬接線。
+[seed.ts](firebase/seed.ts) 在建立測試身分前使用 [require-emulators.ts](firebase/require-emulators.ts) 核對 Auth、Firestore、Storage 三個 loopback 位址，再核對 Firebase demo 專案。[line-webhook.ts](fixtures/line-webhook.ts) 提供簽章測試資料。
 
 ## 機械化驗收
 

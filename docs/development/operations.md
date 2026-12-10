@@ -9,8 +9,8 @@ Operation 表示操作者對業務資源的一個意圖，由擁有該用例與�
 1. 從操作者、資源及預期結果定位來源 Context。先沿既有 Adapter 追到 Composition 與 Application Use Case，確認相同操作已有的授權及交易邊界。查找 HTTP 入口時使用 [API 路由對照表](../../src/routes/api/README.md)。
 2. 依消費端需求選擇 HTTP、RPC 或兩者。新增操作時依[契約規範與 Scaffold 用法](../../src/core/operation/README.md)執行 dry-run，核對名稱、方法、路徑與預計生成的檔案。遷移既有操作時沿用客戶端使用的路徑、方法與狀態碼。
 3. 在來源 Context 完成輸入與輸出 Schema，讓各傳輸接到同一用例。可參照同時提供 HTTP 與 RPC 的 [Repository Query](../../src/contexts/repository/contracts/operations/repository/read-public-container.contract.ts)，以及須驗證身分的 [Notification Command](../../src/routes/functions/notification/inbox/set-notice-state.functions.ts)。
-4. 從實際入口測試成功、無效輸入、身分與資源授權拒絕，以及適用的重送行為。局部變更先執行對應入口測試與 `pnpm check:contracts`；交付跨層行為或明確要求全量驗收時，執行 `pnpm verify:full`。
-5. 新增、移除或調整 HTTP 路由、方法或契約後，執行 `pnpm docs:api` 重新產生對照表，在同一份 diff 核對 README 與程式碼。`pnpm check:api-docs` 可單獨檢查同步狀態，亦納入 `pnpm verify:full`。
+4. 從實際入口測試成功、無效輸入、身分與資源授權拒絕，以及適用的重送行為。局部變更先執行對應入口測試與 `pnpm check:contracts`；交付跨層行為或明確要求全量驗收時，執行 `pnpm verify`。
+5. 新增、移除或調整 HTTP 路由、方法或契約後，執行 `pnpm docs:api` 重新產生對照表，在同一份 diff 核對 README 與程式碼。`pnpm check:api-docs` 可單獨檢查同步狀態，亦納入 `pnpm verify`。
 
 腳本原始碼見 [Operation 腳手架](../../scripts/operation/operation-scaffold.ts)、[契約檢查](../../scripts/operation/operation-contracts.ts)與 [API 路由表產生器](../../scripts/operation/operation-api-route-table.ts)。
 

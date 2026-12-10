@@ -153,7 +153,7 @@ Repository 的來源事件及投遞記錄與來源寫入同筆提交。Bootstrap
 - App 與 Routes 透過各 Context 的具名客戶端或傳輸契約取用模型。跨域 index 的直接消費者逐一登記於 [Context Mapping](../../src/contexts/context-mapping.json)。
 - LINE SDK 的直接引用（含型別與轉匯出）由 LINE Integration 擁有。Account 判定主綁定與替代入口的 UID 能否識別同一帳戶，Firestore Adapter 在原交易讀取及提交。
 - `pnpm check:architecture` 驗證目錄結構、指令鏈容量與引用路徑、框架與 Bootstrap 入口、AST 匯入、循環、執行環境及 Firestore 所有權，並比對操作契約清冊。`node tests/architecture/architecture.ts --view` 產生可比對的有向 JSON。
-- `pnpm verify:full` 依序驗證路由文件、架構、Oxlint、格式、Node／Firebase Emulator、正式 Build、Type Check、Bundle 預算、SPA smoke、瀏覽器、Firebase 與 Rich Menu 測試。檢查外部 HTTP 契約時從 [API 路由清冊](../../src/routes/api/README.md) 反查已登記入口。
+- 完整驗收使用 `pnpm verify`。驗收範圍與順序見 [pnpm 指南](pnpm.md#分階段與並行驗收)。檢查外部 HTTP 契約時從 [API 路由清冊](../../src/routes/api/README.md) 反查已登記入口。
 
 [原始碼指引](../../src/AGENTS.md) · [操作清冊](operations.md) · [架構檢查](../../tests/architecture/architecture.ts) · [TanStack 版本與驗收](tanstack.md)
 

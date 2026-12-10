@@ -180,4 +180,4 @@ AST 不足以證明業務政策及外部協定行為；必須以來源審查與 
 
 ## 驗收
 
-手寫與生成程式共用 pnpm check:architecture。跨域資料所有權、交易提交、事件重送及消費者冪等性透過既有整合測試驗收。依 [架構規範](../../docs/development/architecture.md#runtime-與驗收) 執行受影響測試，重大跨層改動、發布完整驗收或明確要求時使用 pnpm verify:full；日常按 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選測。
+手寫與生成程式共用 pnpm check:architecture。跨域資料所有權、交易提交、事件重送及消費者冪等性透過既有整合測試驗收。依 [架構規範](../../docs/development/architecture.md#runtime-與驗收) 執行受影響測試，重大跨層改動、發布完整驗收或明確要求時使用 pnpm verify；日常按 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選測。

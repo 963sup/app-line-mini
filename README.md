@@ -12,6 +12,8 @@ cd app-line-mini
 pnpm install --frozen-lockfile
 ```
 
+真機開發與部署的環境變數名稱見[環境設定範本](.env.example)。
+
 依 [LINE 本機開發步驟](docs/development/line.md#本機開發) 分別啟動所需服務，再開啟 Vite 顯示的 Local 網址，使用本機測試帳戶登入。本人帳戶的第一個可觀察用例是 `POST /api/account/read-account`。 [實作](src/contexts/account/application/queries/directory/read-account.ts)
 
 ## 專案結構與文件導覽
@@ -23,7 +25,7 @@ pnpm install --frozen-lockfile
 | [tests/](tests) | 架構、整合與行為驗收 |
 | [mocks/](mocks) | 模擬平台 |
 | [scripts/](scripts) | 開發、驗收、生成及維運指令編排 |
-| [.github/](.github)、[.codex/](.codex) | CI 與 Codex 專案設定 |
+| [.github/](.github/README.md)、[.codex/](.codex/README.md) | Rich Menu 發布工作流程與 Codex 專案設定 |
 
 ### 原始碼開發入口
 
@@ -56,7 +58,7 @@ pnpm install --frozen-lockfile
 - Codex 的 Google Cloud、Firebase 與 TanStack 技能、MCP 和 CLI 見[官方 Agent 工具鏈](docs/development/README.md#任務路由矩陣)。
 - 查全庫邊界、Context、構件或符號時，使用 [Graphify 的圖譜查詢](docs/development/graphify.md#查詢規則)。
 - 全庫命名及分層差異的處置見 [架構一致性盤點](docs/archive/consistency-review.md)。
-- 日常使用 `pnpm check`、`pnpm test`，依影響範圍加跑 `pnpm test:integration`、`pnpm test:e2e` 或 `pnpm build`；完整交付使用 `pnpm verify`（`verify:full` 為相容入口）。選測方式見 [pnpm 開發指引](docs/development/pnpm.md#驗收入口)。
+- 依影響範圍選擇開發、整合與瀏覽器驗收入口。完整交付使用 `pnpm verify`。[pnpm 開發指引](docs/development/pnpm.md#驗收入口)
 
 個人通知的 Thread、授權分頁與資料遷移見[通知設計](docs/design/notification-threads.md)。
 

@@ -495,7 +495,7 @@ Webhook 為 Inbound Adapter。使用原始 request body 與服務端 Channel Sec
 
 ### 機械化驗收規則
 
-以下規則為 V2 新增驗收目標，應納入既有 `pnpm check:architecture`、正式 Build、Runtime 測試與 `pnpm verify:full`；不得將文件新增視為檢查已實作或測試已通過。
+以下規則為 V2 新增驗收目標，應納入既有 `pnpm check:architecture`、正式 Build、Runtime 測試與 `pnpm verify`；不得將文件新增視為檢查已實作或測試已通過。
 
 | 規則                   | 驗收方式與通過條件                                                                                                                      |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
@@ -582,7 +582,7 @@ V1 歷史遷移紀錄所使用的工作樹以 `7074b2b32786` 為 HEAD，當時�
 - 移動 RPC 檔案會改變 Start 預設的正式環境雜湊。設定保留遷移前的來源識別以支援既有客戶端，開發環境沿用 Start 本身的編碼。
 - 根層及 src 指引維護共同決策；目錄只在有獨有約束時加入指引。業務規格與術語由來源 CONTEXT.md、language.md 維護。
 - `pnpm check:architecture` 驗證目錄結構、指令鏈容量與引用路徑、框架與 Bootstrap 入口、AST 匯入、循環、執行環境及 Firestore 所有權，並比對操作契約清冊。`node tests/architecture/architecture.ts --view` 產生可比對的有向 JSON。
-- `pnpm verify:full` 依序驗證路由文件、架構、Oxlint、格式、Node／Firebase Emulator、正式 Build、Type Check、Bundle 預算、SPA smoke、瀏覽器、Firebase 與 Rich Menu 測試。檢查外部 HTTP 契約時從 [API 路由清冊](../../src/routes/api/README.md) 反查已登記入口。
+- 現行驗收入口與順序沿用 [pnpm 指南](pnpm.md#分階段與並行驗收)。各遷移項目的生效證據依 [V2 遷移與驗收矩陣](#v2-遷移與驗收矩陣) 確認。
 
 [原始碼指引](../../src/AGENTS.md) · [操作清冊](operations.md) · [架構檢查](../../tests/architecture/architecture.ts) · [TanStack 版本與驗收](tanstack.md)
 

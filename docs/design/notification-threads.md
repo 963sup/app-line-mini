@@ -24,4 +24,4 @@ Inbox 選取未完成項目，Saved 和 Done 可重疊。以 Thread ID 識別操
 | Operation | 兩項既有 RPC 保留 Operation ID，Scaffold dry-run 可確認契約重用。狀態操作接受 Thread ID 清單並核對來源權限。 |
 | Experience | [瀏覽器測試](../../tests/browser/workspace-navigation.spec.ts)由 Issue 指派進入 Inbox，透過批次收藏、已讀、完成與重開驗證導覽及重整。 |
 | Validate | [Emulator 測試](../../tests/integration/notification-inbox.test.ts)涵蓋訂閱切換、並行異動、跨接收者拒絕、來源消失與分頁期間排序改變。 |
-| Verify | 用同一工作樹執行 `pnpm verify:full`。正式環境的索引建置、讀取窗口及來源資料需在部署前核對。 |
+| Verify | 用同一工作樹執行 `pnpm verify`。正式環境的索引建置、讀取窗口及來源資料需在部署前核對。 |

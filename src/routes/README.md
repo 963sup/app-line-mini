@@ -169,4 +169,4 @@ Mini App 以 `_mini-app/route.tsx` 作為無路徑父路由。首頁、儀表板
 
 從實際 URL 驗證直接重載、參數與搜尋條件、錯誤及無權限情境。修改寫入入口時重讀結果，驗證拒絕時資料原狀。外部 HTTP 另核對方法、請求與回應契約。執行 `pnpm check:architecture` 及對應瀏覽器或 HTTP 測試。
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選測；重大跨層改動、發布完整驗收或明確要求時用 pnpm verify:full；文件新增不等同測試通過。
+依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選測；重大跨層改動、發布完整驗收或明確要求時用 pnpm verify；文件新增不等同測試通過。

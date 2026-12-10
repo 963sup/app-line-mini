@@ -78,16 +78,7 @@ flowchart TD
 
 ## 公開入口
 
-| 命令 | 目的 |
-| --- | --- |
-| pnpm check | 型別、Lint、變更格式 |
-| pnpm test | 已核對的無外部服務 Node 測試 |
-| pnpm test:integration | 其餘 Node 測試，使用新隔離 Emulator |
-| pnpm test:e2e | 主 Playwright 套件，使用新隔離 Emulator |
-| pnpm build | Vite 建置 |
-| pnpm verify | 完整驗收 |
-
-verify:full 是 verify 的相容入口。原子命令、環境檢查、Operation 指令及 Rich Menu CLI 保留，按需選用。LINE 本機啟動依 [LINE 指南](../docs/development/line.md)，正式 Rich Menu 依既有發布規則。pnpm dev:vite 與 pnpm dev:worker 透過 [LINE 啟動器](dev/line.ts) 管理子程序、停止訊號及失敗退出。
+具名命令由 [package.json](../package.json) 維護，依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測。`pnpm dev:vite` 與 `pnpm dev:worker` 透過 [LINE 啟動器](dev/line.ts) 管理子程序、停止訊號及失敗退出。[LINE 開發指南](../docs/development/line.md) · [Rich Menu 發布](../.github/README.md#公開入口)
 
 ## 驗收執行
 
@@ -98,6 +89,7 @@ verify:full 是 verify 的相容入口。原子命令、環境檢查、Operation
 ```sh
 node scripts/verify/node.mjs pure --list
 node scripts/verify/node.mjs integration --list
+node scripts/verify/node.mjs all --list
 ```
 
 主瀏覽器、Firebase 專項與隔離 Node 套件目前保留各自全新 Emulator。共享種子帳戶及狀態隔離尚未證實前，不合併生命週期或提高 workers。兩分片是明確選項，非預設。以同環境前後實測決定並行、共享及掃描優化，不承諾未測得的加速。

@@ -218,4 +218,4 @@ AST 只能驗證可辨識的依賴結構，不能單獨證明共同語意、純�
 
 ## 驗收
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選擇架構、型別與受影響契約測試。Operation 變更驗證 check:contracts（已跑 check:architecture 不重複），交易、授權及身分變更依正式入口及整合測試驗收，必要時執行 pnpm verify:full。操作契約變更時查 [Operation Contract](operation/README.md)。現行規範與 V2 目標不同時，先記錄差異並同步修正相關規範與驗收，不自行擴大匯入權限。
+依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選擇架構、型別與受影響契約測試。Operation 變更驗證 check:contracts（已跑 check:architecture 不重複），交易、授權及身分變更依正式入口及整合測試驗收，必要時執行 pnpm verify。操作契約變更時查 [Operation Contract](operation/README.md)。現行規範與 V2 目標不同時，先記錄差異並同步修正相關規範與驗收，不自行擴大匯入權限。

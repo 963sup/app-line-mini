@@ -245,4 +245,4 @@ AST 不足以證明可存取性或官方來源完整性；另需核對 registry 
 
 從使用到該構件的頁面檢查已支援的主題、桌面與行動版、鍵盤與焦點。共用樣式變更應核對代表性的表單、提示、對話框與導覽畫面。型別與 Production Build 須能解析 registry aliases。
 
-從專案根目錄依影響範圍執行 pnpm check:architecture、pnpm typecheck、pnpm build、pnpm check:bundle 與受影響 Playwright 案例；必要時 pnpm verify:full。修改前讀本目錄 AGENTS.md，不以 README 取代既有強制規則。
+從專案根目錄依影響範圍執行 pnpm check:architecture、pnpm typecheck、pnpm build、pnpm check:bundle 與受影響 Playwright 案例；必要時 pnpm verify。修改前讀本目錄 AGENTS.md，不以 README 取代既有強制規則。
