@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { sendToChat } from '../../src/infrastructure/integrations/line/liff/messaging.ts'
+import { shareText } from '../../src/infrastructure/integrations/line/liff/sharing.ts'
+
+test('report sharing only when the picker confirms success', async () => {
+  assert.equal(await shareText({ isApiAvailable: () => false }, '測試'), 'unavailable')
+  const picker = (result) => ({
+    isApiAvailable: () => true,
+    shareTargetPicker: async () => result,
+  })
+  assert.equal(await shareText(picker(undefined), '測試'), 'unconfirmed')
+  assert.equal(await shareText(picker({ status: 'success' }), '測試'), 'sent')
+})
+
+test('聊天室送訊依 scope 與聊天環境判斷，保留非權限錯誤', async () => {
+  const messages = [{ type: 'text', text: '測試' }]
+  const sdk = {
+    isInClient: () => true,
+    isLoggedIn: () => true,
+    getContext: () => ({ type: 'utou' }),
+    permission: { query: async () => ({ state: 'granted' }) },
+    sendMessages: async (sent) => assert.deepEqual(sent, messages),
+  }
+  assert.equal(await sendToChat(sdk, messages), 'sent')
+  for (const change of [
+    { getContext: () => ({ type: 'external' }) },
+    { permission: { query: async () => ({ state: 'prompt' }) } },
+  ]) {
+    assert.equal(
+      await sendToChat({ ...sdk, ...change, sendMessages: assert.fail }, messages),
+      'unavailable',
+    )
+  }
+  const failure = new Error('transport')
+  await assert.rejects(
+    sendToChat(
+      {
+        ...sdk,
+        sendMessages: async () => {
+          throw failure
+        },
+      },
+      messages,
+    ),
+    failure,
+  )
+})

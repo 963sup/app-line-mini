@@ -1,0 +1,86 @@
+import { resolveLineBinding } from '../../../../contexts/account/contracts/persistence.ts'
+import { lineEntries } from '../../../../environments/line.ts'
+import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore'
+import { createHash, randomUUID } from 'node:crypto'
+import { adminFirestore } from '../../../integrations/firebase/admin/firestore/firestore.server.ts'
+import { ensureFirebaseUser } from '../../../integrations/firebase/admin/auth/identity.server.ts'
+
+export async function readIdentityProfile(uid: string) {
+  const profile = await adminFirestore().collection('users').doc(uid).get()
+  const displayName = profile.get('displayName')
+  return {
+    exists: profile.exists,
+    displayName: typeof displayName === 'string' ? displayName : undefined,
+  }
+}
+
+function lineBindingId(channelId: string, subject: string) {
+  if (!channelId || !/^U[0-9a-f]{32}$/i.test(subject)) throw new Error('無效的 LINE 身分')
+  return createHash('sha256')
+    .update(JSON.stringify([channelId, subject]))
+    .digest('hex')
+}
+
+export function deleteLineIdentity(
+  db: import('firebase-admin/firestore').Firestore,
+  transaction: import('firebase-admin/firestore').Transaction,
+  bindingId: string,
+) {
+  transaction.delete(db.collection('lineIdentities').doc(bindingId))
+}
+
+/** 同一 Provider 的新入口沿用原 Login 綁定。遇到不同 UID 只回報衝突，不重寫任何所有權。 */
+async function readBinding(
+  reader: Firestore | Transaction,
+  canonical: DocumentReference,
+  channelId: string,
+  subject: string,
+) {
+  const refs = [canonical]
+  if (channelId === lineEntries.full.channelId)
+    refs.push(canonical.parent.doc(lineBindingId(lineEntries.miniApp.channelId, subject)))
+  const [primary, alternate] = await reader.getAll(...refs)
+  return resolveLineBinding(
+    primary.get('uid'),
+    alternate?.exists ? { uid: alternate.get('uid') } : undefined,
+  )
+}
+
+/** 讀取同一快照內的主綁定與替代入口，交給 Account 用例判定登入資格。 */
+export async function readRegisteredLineBinding(channelId: string, subject: string) {
+  const db = adminFirestore()
+  const binding = db.collection('lineIdentities').doc(lineBindingId(channelId, subject))
+  return readBinding(db, binding, channelId, subject)
+}
+
+/** 僅接受已驗證的 LINE 身分；推薦歸屬與首次建帳同時提交，重送沿用原歸屬。 */
+export async function registerVerifiedLineIdentity(
+  channelId: string,
+  subject: string,
+  displayName = 'LINE 使用者',
+  referredBy?: string,
+) {
+  const db = adminFirestore()
+  const bindingId = lineBindingId(channelId, subject)
+  const binding = db.collection('lineIdentities').doc(bindingId)
+  const candidate = 'line-' + randomUUID()
+  const uid = await db.runTransaction(async (transaction) => {
+    const identity = await readBinding(transaction, binding, channelId, subject)
+    if (identity.state === 'conflict') throw Error('LINE 身分綁定衝突，需核實既有帳戶')
+    if (identity.state === 'registered') return identity.uid
+    const referrer = referredBy
+      ? await transaction.get(db.collection('users').doc(referredBy))
+      : undefined
+    transaction.create(binding, { uid: candidate })
+    transaction.create(db.collection('users').doc(candidate), {
+      type: 'user',
+      displayName,
+      bindingId,
+      ...(referrer?.get('type') === 'user' ? { referredBy: referrer.id } : {}),
+      createdAt: new Date(),
+    })
+    return candidate
+  })
+  await ensureFirebaseUser(uid)
+  return uid
+}

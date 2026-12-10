@@ -1,0 +1,51 @@
+import type { Firestore } from 'firebase-admin/firestore'
+import { mayManageOwners } from '../../../operations/iam/account-access.server.ts'
+import { firestoreOwnership } from '../../../../infrastructure/persistence/account/firestore/ownership.server.ts'
+
+export function readAccountGovernance(db: Firestore, subject: string, accountId: string) {
+  const store = firestoreOwnership(db)
+  return db.runTransaction(
+    async (tx) => {
+      const state = await store.read(accountId, tx)
+      if (!state || !mayManageOwners(subject, state)) return { status: 'forbidden' } as const
+      if (accountId.startsWith('organization:')) {
+        const enterprise = state.enterpriseId ? await store.read(state.enterpriseId, tx) : undefined
+        return {
+          status: 'ok',
+          kind: 'Organization',
+          owners: enterprise?.directOwners.filter((id) => enterprise.members.includes(id)) ?? [],
+        } as const
+      }
+      const result = await tx.get(db.collection('accounts').where('enterpriseId', '==', accountId))
+      return {
+        status: 'ok',
+        kind: 'Enterprise',
+        owners: state.directOwners.filter((id) => state.members.includes(id)),
+        organizations: result.docs
+          .filter((doc) => doc.id.startsWith('organization:'))
+          .map((doc) => {
+            const members: string[] = doc.get('members') ?? []
+            const directOwners: string[] = doc.get('directOwners') ?? []
+            return {
+              id: doc.id,
+              name: String(doc.get('name') || doc.id),
+              version: Number(doc.get('version')),
+              canEnter: members.includes(subject),
+              canManage: mayManageOwners(subject, { members, directOwners }),
+              linkedTeams: (doc.get('linkedTeams') ?? []) as string[],
+            }
+          }),
+      } as const
+    },
+    { readOnly: true },
+  )
+}
+
+export async function governedAccountIds(
+  db: Firestore,
+  tx: import('firebase-admin/firestore').Transaction,
+  id: string,
+) {
+  const result = await tx.get(db.collection('accounts').where('enterpriseId', '==', id))
+  return result.docs.map((doc) => doc.id).filter((id) => id.startsWith('organization:'))
+}

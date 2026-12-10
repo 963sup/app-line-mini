@@ -1,0 +1,140 @@
+import { insightSections, insightSectionTitle } from './-insight-sections'
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  Outlet,
+  useMatchRoute,
+  useRouterState,
+} from '@tanstack/react-router'
+import { RepositoryLayout } from '../../../../../app/layouts/repository/repository-layout'
+
+export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId')({
+  beforeLoad: ({ params }) => {
+    if (
+      !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(params.repositoryId) ||
+      !params.ownerId.trim() ||
+      params.ownerId.length > 512
+    )
+      throw notFound()
+  },
+  loader: async ({ params, abortController }) => {
+    const { run: readPublicRepository } =
+      await import('../../../../functions/repository/repository/read-public-container.functions')
+    return readPublicRepository({
+      data: { ownerId: params.ownerId, id: params.repositoryId },
+      signal: abortController.signal,
+    })
+  },
+  component: RoutePage,
+})
+
+const tabs = [
+  ['Files', '/repositories/$ownerId/$repositoryId/files'],
+  ['Contracts', '/repositories/$ownerId/$repositoryId/contracts'],
+  ['Issues', '/repositories/$ownerId/$repositoryId/issues'],
+  ['Discussions', '/repositories/$ownerId/$repositoryId/discussions'],
+  ['Actions', '/repositories/$ownerId/$repositoryId/actions'],
+  ['Projects', '/repositories/$ownerId/$repositoryId/projects'],
+  ['Wiki', '/repositories/$ownerId/$repositoryId/wiki'],
+  ['Insights', '/repositories/$ownerId/$repositoryId/pulse'],
+] as const
+
+const projectTools = [
+  ['Views', '/repositories/$ownerId/$repositoryId/views'],
+  ['Projects', '/repositories/$ownerId/$repositoryId/projects'],
+  ['Milestones', '/repositories/$ownerId/$repositoryId/milestones'],
+  ['Labels', '/repositories/$ownerId/$repositoryId/labels'],
+] as const
+
+function RoutePage() {
+  const params = Route.useParams()
+  const summary = Route.useLoaderData()
+  const match = useMatchRoute()
+  const pending = useRouterState({ select: ({ status }) => status === 'pending' })
+  const matchOptions = { params, pending, includeSearch: false }
+  const inProjectTools = projectTools.some(([, to]) => match({ to, ...matchOptions }))
+  const inInsights =
+    match({ to: '/repositories/$ownerId/$repositoryId/pulse', ...matchOptions }) ||
+    match({ to: '/repositories/$ownerId/$repositoryId/insights', ...matchOptions, fuzzy: true })
+  const sectionNavigation = inProjectTools ? (
+    <nav aria-label="Repository project tools" className="page-subnav">
+      {projectTools.map(([label, to]) => (
+        <Link
+          key={to}
+          to={to}
+          params={params}
+          activeOptions={{ exact: true, includeSearch: false }}
+        >
+          {label}
+        </Link>
+      ))}
+    </nav>
+  ) : inInsights ? (
+    <nav aria-label="Repository Insights" className="page-subnav">
+      {Object.entries(insightSections)
+        .filter(([section]) => section === 'pulse' || insightSectionTitle(section, params.ownerId))
+        .map(([section, title]) => (
+          <Link
+            key={section}
+            {...(section === 'pulse'
+              ? { to: '/repositories/$ownerId/$repositoryId/pulse' as const, params }
+              : {
+                  to: '/repositories/$ownerId/$repositoryId/insights/$section' as const,
+                  params: { ...params, section },
+                })}
+            activeOptions={{ exact: true, includeSearch: false }}
+          >
+            {title}
+          </Link>
+        ))}
+      {params.ownerId.startsWith('organization:') && (
+        <Link
+          to="/repositories/$ownerId/$repositoryId/insights/activity"
+          params={params}
+          activeOptions={{ exact: true, includeSearch: false }}
+        >
+          Activity
+        </Link>
+      )}
+    </nav>
+  ) : null
+
+  return (
+    <RepositoryLayout
+      {...params}
+      publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
+      backLink={
+        <Link to="/" className="w-fit text-sm text-muted-foreground hover:underline">
+          返回首頁
+        </Link>
+      }
+      sectionNavigation={sectionNavigation}
+      renderNavigation={(showSettings) => (
+        <nav aria-label="Repository" className="page-subnav">
+          {tabs.map(([label, to]) => (
+            <Link
+              aria-current={
+                (label === 'Projects' && inProjectTools) || (label === 'Insights' && inInsights)
+                  ? 'page'
+                  : undefined
+              }
+              key={to}
+              to={to}
+              params={params}
+            >
+              {label}
+            </Link>
+          ))}
+          {showSettings && (
+            <Link to="/repositories/$ownerId/$repositoryId/settings" params={params}>
+              Settings
+            </Link>
+          )}
+        </nav>
+      )}
+    >
+      <Outlet />
+    </RepositoryLayout>
+  )
+}

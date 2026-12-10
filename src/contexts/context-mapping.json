@@ -1,0 +1,13 @@
+{
+  "iam/contracts/operations/membership/change-owner-eligibility.input.ts": ["account"],
+  "iam/contracts/operations/membership/change-team-membership.input.ts": ["account"],
+  "interaction/application/queries/binding/authorize-bound-attendance.ts": ["account"],
+  "interaction/application/queries/binding/authorize-conversation.ts": ["account"],
+  "interaction/application/queries/binding/resolve-line-resource.ts": ["account"],
+  "notification/application/event-handlers/delivery/line-group-issue-closed.ts": ["interaction"],
+  "notification/application/ports/out/delivery/group-notification-sources.ts": ["interaction"],
+  "project/contracts/operations/project/create-project.contract.ts": ["account"],
+  "project/contracts/operations/project/list-my-projects.contract.ts": ["account"],
+  "project/contracts/operations/project/manage-project.contract.ts": ["account"],
+  "repository/contracts/operations/access/manage-access.input.ts": ["iam", "account"]
+}

@@ -1,0 +1,231 @@
+import { firestoreRepositoryAccess } from '../../src/bootstrap/dependencies/repository/firestore/access.server.ts'
+import { adminFirestore } from '../../src/infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
+import { readContractsForActor } from '../../src/bootstrap/operations/contract/contract/read-contracts.server.ts'
+import { performActivity } from '../../src/bootstrap/operations/repository/activity.server.ts'
+import { repositoryEventBus } from '../../src/bootstrap/events/repository-event-bus.server.ts'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { firestoreTest } from '../support/firestore.ts'
+import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
+test('具名讀者只能發現獲授權的單庫，不取得履約、簽到或庫內容用例共用的存取範圍', async (t) => {
+  const db = firestoreTest(t),
+    store = firestoreRepositories(db)
+  await Promise.all(['owner', 'guest'].map((id) => db.doc('users/' + id).set({ displayName: id })))
+  await Promise.all(
+    ['a', 'b'].map((id) =>
+      db
+        .doc('repositories/' + id)
+        .set({ ownerId: 'owner', name: id, nameKey: id, archived: false }),
+    ),
+  )
+  const target = { ownerId: 'owner', repositoryId: 'a' }
+  const grant = { ...target, action: 'grant-direct' as const, uid: 'guest', version: 0 }
+  assert.equal((await store.namedAccess('guest', grant)).status, 'forbidden')
+  assert.equal((await store.namedAccess('owner', { ...grant, uid: 'unknown' })).status, 'invalid')
+  assert.deepEqual(
+    (await Promise.all([store.namedAccess('owner', grant), store.namedAccess('owner', grant)]))
+      .map((r) => r.status)
+      .sort(),
+    ['conflict', 'ok'],
+  )
+  assert.deepEqual(await store.list('owner', 'guest'), [{ id: 'a', name: 'a', summaryOnly: true }])
+  assert.equal(await store.setAddress('owner', 'a', '臺南市中西區'), true)
+  assert.deepEqual(await store.list('owner', 'guest'), [
+    { id: 'a', name: 'a', address: '臺南市中西區', summaryOnly: true },
+  ])
+  assert.equal(await store.setArchived('owner', 'a', true), true)
+  assert.equal(await store.setAddress('owner', 'a', null), false)
+  assert.equal((await db.doc('repositories/a').get()).get('address'), '臺南市中西區')
+  assert.equal(await store.readableOwner('a', 'guest'), undefined)
+  assert.equal(
+    (await store.namedAccess('owner', { ...grant, action: 'revoke-direct', version: 1 })).status,
+    'ok',
+  )
+  assert.deepEqual(await store.list('owner', 'guest'), [])
+})
+
+test('組織基礎與單庫授權獨立生效，移轉清除上一位 Owner 的具名授權', async (t) => {
+  const db = firestoreTest(t),
+    repos = firestoreRepositories(db)
+  const org = 'organization:' + crypto.randomUUID()
+  for (const id of ['owner', 'member', 'destination']) await db.doc('users/' + id).set({ name: id })
+  await db
+    .doc('accounts/' + org)
+    .set({ members: ['owner', 'member'], directOwners: ['owner'], version: 1 })
+  await db
+    .doc('repositories/item')
+    .set({ ownerId: org, name: 'Work', nameKey: 'work', archived: false })
+  const grant = {
+    action: 'grant-direct' as const,
+    ownerId: org,
+    repositoryId: 'item',
+    uid: 'member',
+    version: 0,
+  }
+  await repos.namedAccess('owner', grant)
+  const inspection = await repos.namedAccess('owner', { ...grant, action: 'inspect-direct' })
+  assert.ok('collaborators' in inspection)
+  assert.deepEqual(inspection.collaborators, ['member', 'owner'])
+  assert.equal(await repos.readableOwner('item', 'member'), org)
+  await repos.namedAccess('owner', { ...grant, action: 'revoke-direct', version: 1 })
+  assert.equal((await repos.list(org, 'member')).length, 1)
+  await db.doc('accounts/' + org).update({ repositoryBasePermission: 'none' })
+  assert.deepEqual(await repos.list(org, 'member'), [])
+  await repos.namedAccess('owner', { ...grant, version: 2 })
+  assert.equal(
+    await repos.transfer(
+      {
+        subject: 'owner',
+        repositoryId: 'item',
+        requestId: crypto.randomUUID(),
+        sourceOwnerId: org,
+        destinationOwnerId: 'destination',
+      },
+      1,
+      null,
+    ),
+    true,
+  )
+  assert.deepEqual(await repos.list('destination', 'member'), [])
+})
+
+test('單庫具名讀者從正式 Contract 與 Activity 伺服器入口讀寫皆受原授權限制', async () => {
+  const db = adminFirestore()
+  const ownerId = 'organization:' + crypto.randomUUID(),
+    repositoryId = crypto.randomUUID(),
+    subject = crypto.randomUUID(),
+    owner = crypto.randomUUID()
+  await db
+    .collection('accounts')
+    .doc(ownerId)
+    .set({ version: 1, members: [owner], directOwners: [owner] })
+  await db.collection('users').doc(subject).set({ displayName: subject })
+  await db
+    .collection('repositories')
+    .doc(repositoryId)
+    .set({ ownerId, name: 'Restricted', nameKey: 'restricted', archived: false })
+  const store = firestoreRepositories(db)
+  assert.equal(
+    (
+      await store.namedAccess(owner, {
+        ownerId,
+        repositoryId,
+        action: 'grant-direct',
+        version: 0,
+        uid: subject,
+      })
+    ).status,
+    'ok',
+  )
+  assert.equal((await store.list(ownerId, subject))[0].summaryOnly, true)
+  assert.equal(
+    (await readContractsForActor({ subject }, { subject, repositoryId })).status,
+    'not-found',
+  )
+  assert.equal(
+    (
+      await performActivity(
+        { subject },
+        { ownerId, repositoryId, action: 'list' },
+        repositoryEventBus(),
+      )
+    ).status,
+    'forbidden',
+  )
+  assert.equal(
+    (
+      await performActivity(
+        { subject },
+        { ownerId, repositoryId, action: 'check-in', requestId: crypto.randomUUID() },
+        repositoryEventBus(),
+      )
+    ).status,
+    'forbidden',
+  )
+})
+
+test('角色授權區分摘要與協作，依版本更新並保留其他來源', async (t) => {
+  const db = firestoreTest(t)
+  const repos = firestoreRepositories(db)
+  const ownerId = 'organization:role-test'
+  const scope = { ownerId, repositoryId: 'r' }
+  await Promise.all([
+    db.doc('users/guest').set({ displayName: 'guest' }),
+    db.doc('accounts/' + ownerId).set({
+      members: ['owner', 'member'],
+      directOwners: ['owner'],
+      version: 1,
+      repositoryBasePermission: 'read',
+    }),
+    db
+      .doc('repositories/r')
+      .set({ ownerId, name: 'r', nameKey: 'r', directReaders: ['guest'], archived: false }),
+  ])
+  assert.equal(await repos.actorAccess('r', 'guest'), undefined)
+  const grant = {
+    ...scope,
+    uid: 'guest',
+    action: 'set-role' as const,
+    role: 'triage' as const,
+    version: 0,
+  }
+  assert.equal((await repos.namedAccess('member', grant)).status, 'forbidden')
+  const race = await Promise.all([
+    repos.namedAccess('owner', grant),
+    repos.namedAccess('owner', { ...grant, role: 'write' }),
+  ])
+  assert.deepEqual(race.map((r) => r.status).sort(), ['conflict', 'ok'])
+  assert.equal((await repos.actorAccess('r', 'guest'))?.canTriage, true)
+  const inspection = await repos.namedAccess('owner', { ...scope, action: 'inspect-direct' })
+  assert.deepEqual(inspection.outsideCollaborators, ['guest'])
+  await repos.namedAccess('owner', { ...grant, role: null, version: 1 })
+  assert.equal(await repos.actorAccess('r', 'guest'), undefined)
+  assert.equal((await repos.list(ownerId, 'guest'))[0].summaryOnly, true)
+  const account = db.doc('accounts/' + ownerId)
+  await account.update({
+    teams: [{ id: 'team', incarnation: 'new', ownerAccountId: ownerId, members: ['member'] }],
+  })
+  await db
+    .doc('repositories/r')
+    .update({ teamReads: [{ id: 'team', incarnation: 'new', role: 'maintain' }] })
+  assert.equal((await repos.actorAccess('r', 'member'))?.role, 'maintain')
+  await account.update({ teams: [] })
+  assert.equal((await repos.actorAccess('r', 'member'))?.role, 'read')
+  await account.update({ members: ['owner'] })
+  assert.equal(await repos.actorAccess('r', 'member'), undefined)
+})
+
+test('單庫 Admin 可管理該庫團隊角色，組織基礎權限及其他庫仍受原範圍限制', async (t) => {
+  const db = firestoreTest(t)
+  const org = 'organization:engineering'
+  const teamId = org + '/reviewers'
+  await db.doc('accounts/' + org).set({
+    members: ['owner', 'reviewer'],
+    directOwners: ['owner'],
+    version: 1,
+    repositoryBasePermission: 'none',
+    teams: [{ id: teamId, name: 'Reviewers', ownerAccountId: org, members: ['reviewer'] }],
+  })
+  for (const id of ['first', 'second'])
+    await db.doc('repositories/' + id).set({
+      name: id,
+      ownerId: org,
+      archived: false,
+      directRoles: id === 'first' ? [{ uid: 'manager', role: 'admin' }] : [],
+    })
+  const access = firestoreRepositoryAccess(db, 'manager', org)
+  assert.equal(await access.inspect(), undefined)
+  assert.deepEqual(
+    (await access.inspect('first'))?.repositories.map((repo) => repo.id),
+    ['first'],
+  )
+  assert.equal(await access.inspect('second'), undefined)
+  assert.equal(await access.setBase(1, 'admin'), false)
+  assert.equal(await access.teamRead('second', 1, teamId, 'grant', 'admin', 0), false)
+  assert.equal(await access.teamRead('first', 1, teamId, 'grant', 'triage', 0), true)
+  const repos = firestoreRepositories(db)
+  assert.equal((await repos.actorAccess('first', 'reviewer'))?.role, 'triage')
+  assert.equal(await access.teamRead('first', 1, teamId, 'grant', 'write', 0), false)
+  assert.equal(await access.teamRead('first', 1, teamId, 'revoke', 'triage', 1), true)
+  assert.equal(await repos.actorAccess('first', 'reviewer'), undefined)
+})

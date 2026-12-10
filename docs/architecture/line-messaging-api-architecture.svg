@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1200" width="1000" height="1200" role="img" aria-labelledby="diagram-title diagram-description" font-family="Arial, Noto Sans CJK TC, Microsoft JhengHei, sans-serif">
+  <title id="diagram-title">LINE Messaging API Architecture</title>
+  <desc id="diagram-description">Interaction flow, not source dependency direction. LINE sends webhooks; the server verifies signatures before processing, deduplicates by webhookEventId where needed and invokes business use cases. Outbound API requests send reply/push messages or manage rich menus. Source: https://developers.line.biz/en/docs/messaging-api/receiving-messages/ After signature verification, normalize the webhook once and persist queued work before immediate handlers. Worker and scheduled dispatch share an outbox eligibility check. Scheduled dispatch invokes the shared delivery composition independently of Repository event subscriber registration.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#8e9ba8" />
+    </marker>
+  </defs>
+  <polyline id="edge-chat-line-platform" data-from="chat" data-to="line-platform" points="500,130 500,175" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-line-platform-inbound-adapter" data-from="line-platform" data-to="inbound-adapter" points="500,295 500,345" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-inbound-adapter-application-core" data-from="inbound-adapter" data-to="application-core" points="500,505 500,550" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-application-core-outbound-port" data-from="application-core" data-to="outbound-port" points="500,715 500,760" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-outbound-port-outbound-adapter" data-from="outbound-port" data-to="outbound-adapter" points="500,855 500,900" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-outbound-adapter-line-platform" data-from="outbound-adapter" data-to="line-platform" points="850,970 975,970 975,235 850,235" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <g id="chat" role="group" aria-label="LINE Chat / Official Account">
+    <rect x="150" y="20" width="700" height="110" rx="12" fill="#53657f" stroke="#53657f" stroke-width="1" />
+    <text x="500.0" y="67.6" fill="white" font-size="30" font-weight="700" text-anchor="middle">LINE Chat / Official Account</text>
+    <text x="500.0" y="101.6" fill="white" font-size="24" font-weight="500" text-anchor="middle">User · Group · Multi-person Chat</text>
+  </g>
+  <g id="line-platform" role="group" aria-label="LINE Platform / Messaging API">
+    <rect x="150" y="175" width="700" height="120" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="500.0" y="228.28" fill="white" font-size="29" font-weight="700" text-anchor="middle">LINE Platform / Messaging API</text>
+    <text x="500.0" y="260.28" fill="white" font-size="22" font-weight="500" text-anchor="middle">Message · Postback · Follow · Join · Leave</text>
+  </g>
+  <g id="inbound-adapter" role="group" aria-label="Driving Adapter — Webhook">
+    <rect x="150" y="345" width="700" height="160" rx="12" fill="#245bce" stroke="#245bce" stroke-width="1" />
+    <text x="500.0" y="401.28" fill="white" font-size="29" font-weight="700" text-anchor="middle">Driving Adapter — Webhook</text>
+    <text x="500.0" y="434.28" fill="white" font-size="23" font-weight="500" text-anchor="middle">HTTP POST · Signature Verification</text>
+    <text x="500.0" y="467.28" fill="white" font-size="23" font-weight="500" text-anchor="middle">Normalize Events · Durable Inbox</text>
+  </g>
+  <g id="application-core" role="group" aria-label="Application / Domain">
+    <rect x="150" y="550" width="700" height="165" rx="12" fill="#087e77" stroke="#087e77" stroke-width="1" />
+    <text x="500.0" y="608.78" fill="white" font-size="29" font-weight="700" text-anchor="middle">Application / Domain</text>
+    <text x="500.0" y="641.78" fill="white" font-size="23" font-weight="500" text-anchor="middle">Use Case · Authorization · Domain Model</text>
+    <text x="500.0" y="674.78" fill="white" font-size="23" font-weight="500" text-anchor="middle">Idempotency · Event Processing</text>
+  </g>
+  <g id="outbound-port" role="group" aria-label="Outbound Port — Messaging Gateway">
+    <rect x="150" y="760" width="700" height="95" rx="12" fill="#245bce" stroke="#245bce" stroke-width="1" />
+    <text x="500.0" y="816.14" fill="white" font-size="27" font-weight="700" text-anchor="middle">Outbound Port — Messaging Gateway</text>
+  </g>
+  <g id="outbound-adapter" role="group" aria-label="Driven Adapter — Messaging API Client">
+    <rect x="150" y="900" width="700" height="145" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="500.0" y="949.14" fill="white" font-size="27" font-weight="700" text-anchor="middle">Driven Adapter — Messaging API Client</text>
+    <text x="500.0" y="981.14" fill="white" font-size="22" font-weight="500" text-anchor="middle">Channel Access Token · Reply / Push</text>
+    <text x="500.0" y="1013.14" fill="white" font-size="22" font-weight="500" text-anchor="middle">Flex Message · Rich Menu · Quick Reply</text>
+  </g>
+  <text x="500" y="1100" fill="#82909f" font-size="23" font-weight="600" text-anchor="middle">Verify signature before processing webhook events.</text>
+  <text x="500" y="1140" fill="#82909f" font-size="23" font-weight="500" text-anchor="middle">Persist queued events before immediate replies.</text>
+  <text x="500" y="1178" fill="#82909f" font-size="22" font-weight="500" text-anchor="middle">Worker and scheduled dispatch share an eligibility check.</text>
+</svg>

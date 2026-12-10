@@ -1,0 +1,15 @@
+# LINE 群組事件 Adapter
+
+本目錄將已驗簽、已篩選的群組事件轉成交互輸入與 LINE 回覆。執行環境、憑證及公開入口規則繼承 [LINE AGENTS.md](../../AGENTS.md)。
+
+| 構件                                 | 職責                                                                     |
+| ------------------------------------ | ------------------------------------------------------------------------ |
+| [group-events.ts](group-events.ts)   | 從群組事件擷取身分、時間、群組及回覆識別，分派查核、文字操作及離群處理。 |
+| [group-command.ts](group-command.ts) | 將「簽到／簽退」與選用 Repository ID 轉為 Interaction Intent。           |
+| [group-reply.ts](group-reply.ts)     | 將 Interaction 結果轉成 LINE 文字。                                      |
+
+由 [Webhook Bootstrap](../../../../../bootstrap/operations/line-messaging/line-webhook.server.ts) 接線。Webhook 上游的 [payload 篩選](../webhook/payload.ts) 依 LINE 自己提供的 `mention.isSelf` 辨識 Bot 受標註的文字；輸入同名純文字無法取代原生標註。能力、資源與權限由 Interaction 與來源 Operation 判定。
+
+先依[平台設定](../../../../../../docs/development/line.md)配置測試 Channel，再走[使用者操作](../../../../../../docs/development/line-group-integration.md#使用者操作)。例如，標註 Bot 後送出「簽到」與 Repository ID，應在該庫的 Activity 讀回。若未觸發，先確認標註、簽章、事件種類與 reply token，再查[群組交互紀錄](../../../../../../docs/development/line-group-integration.md#驗收)。
+
+擴充指令時在此轉換平台輸入，具體能力依[既有接入步驟](../../../../../../docs/development/line-group-integration.md#註冊能力與領域操作)接到來源操作。[Webhook](../../../../../../tests/integration/webhook.test.ts)與[群組交互](../../../../../../tests/integration/line-group-interaction.test.ts)驗證分派、去重和回覆。

@@ -1,0 +1,699 @@
+import { repositoryRoles, type RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
+import {
+  prepareRepositorySubscriptionRemoval,
+  repositoryWatchers,
+} from '../../../operations/notification/remove-repository-subscriptions.server.ts'
+import {
+  canReadPublicRepositorySummary,
+  canReadRepository,
+  effectiveRepositoryPermission,
+} from '../../../operations/iam/account-access.server.ts'
+import { repositoryHasContracts } from '../../../operations/contract/repository-dependencies.server.ts'
+import { prepareProjectRepositoryUnlink } from '../../../operations/project/repository-links.server.ts'
+import {
+  readAccountsOwnership,
+  accountPublicProfileLabels,
+  accountUserExists,
+  readAccountOwnership,
+  matchesResourceOwnerSnapshot,
+  publishAccountAccessChange,
+} from '../../../operations/account/collaboration.server.ts'
+import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/persistence.ts'
+import { createHash } from 'node:crypto'
+import { FieldPath, FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore'
+import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import type { Repository } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { SetVisibility } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import type { Transfer } from '../../../../contexts/repository/contracts/persistence.ts'
+
+export type RepositoryDocument = {
+  ownerId: string
+  name: string
+  description?: string
+  address?: string
+  addressCenter?: string
+  addressRadiusMeters?: number
+  directRoles?: { uid: string; role: RepositoryRole }[]
+  directReaders?: string[]
+  ownerGeneration?: number
+  accessVersion?: number
+  nameKey: string
+  archived: boolean
+  visibility?: { visible: boolean; version: number }
+  teamReads?: { id: string; incarnation: string; role?: RepositoryRole }[]
+}
+export type RepositoryScope = {
+  repositoryId: string
+  ownerId: string
+  ownerVersion: number | null
+  subject: string
+}
+
+export function firestoreRepositories(db: Firestore) {
+  const repositories = db.collection('repositories')
+  const names = db.collection('repositoryNames')
+  const transfers = db.collection('repositoryTransfers')
+
+  function nameRef(ownerId: string, nameKey: string) {
+    const key = createHash('sha256')
+      .update(JSON.stringify([ownerId, nameKey]))
+      .digest('hex')
+    return names.doc(key)
+  }
+
+  function matchesOwnerSnapshot(transaction: Transaction, ownerId: string, version?: number) {
+    return withFirestoreTransactionScope(db, transaction, (scope) =>
+      matchesResourceOwnerSnapshot(scope, ownerId, version),
+    )
+  }
+
+  async function affectedAccessScopes(
+    scope: TransactionScope,
+    current: RepositoryDocument,
+    destination?: string,
+  ) {
+    const owners = destination ? [current.ownerId, destination] : [current.ownerId]
+    const accounts = await readAccountsOwnership(
+      scope,
+      owners.filter((owner) => owner.startsWith('organization:')),
+    )
+    return new Set([
+      ...owners,
+      ...[...accounts.values()].flatMap((account) => account.members),
+      ...(current.directReaders ?? []),
+      ...(current.directRoles ?? []).map((grant) => grant.uid),
+    ])
+  }
+
+  async function read(id: string, transaction?: Transaction) {
+    const ref = repositories.doc(id)
+    return (transaction ? await transaction.get(ref) : await ref.get()).data() as
+      RepositoryDocument | undefined
+  }
+
+  async function authorization(transaction: Transaction, id: string, subject: string) {
+    const repository = await read(id, transaction)
+    if (!repository) return
+    const account = repository.ownerId.startsWith('organization:')
+      ? await withFirestoreTransactionScope(db, transaction, (scope) =>
+          readAccountOwnership(repository.ownerId, scope),
+        )
+      : undefined
+    return {
+      repository,
+      access: {
+        ownerId: repository.ownerId,
+        ownerVersion: account?.version ?? null,
+        archived: repository.archived === true,
+        ...effectiveRepositoryPermission(repository, subject, account),
+      },
+    }
+  }
+  async function readable(id: string, subject: string, transaction: Transaction) {
+    const result = await authorization(transaction, id, subject)
+    return result?.access.canRead ? result.repository : undefined
+  }
+  async function directAccessDocuments(transaction: Transaction, subject: string) {
+    const snapshots = await Promise.all([
+      transaction.get(repositories.where('directReaders', 'array-contains', subject)),
+      transaction.get(
+        repositories.where(
+          'directRoles',
+          'array-contains-any',
+          repositoryRoles.map((role) => ({ uid: subject, role })),
+        ),
+      ),
+    ])
+    return [
+      ...new Map(
+        snapshots.flatMap((snapshot) => snapshot.docs.map((doc) => [doc.id, doc] as const)),
+      ).values(),
+    ]
+  }
+  async function listVisibleInTransaction(
+    transaction: Transaction,
+    ownerId: string,
+    subject: string,
+    teamId?: string,
+    projection: 'summary' | 'directory' | 'activity' = 'summary',
+    repositoryId?: string,
+  ) {
+    const account = ownerId.startsWith('organization:')
+      ? await withFirestoreTransactionScope(db, transaction, (scope) =>
+          readAccountOwnership(ownerId, scope),
+        )
+      : undefined
+    const team =
+      teamId &&
+      account?.teams?.find(
+        (t) => t.id === teamId && t.ownerAccountId === ownerId && t.members.includes(subject),
+      )
+    if (teamId && !team) return []
+    const documents = repositoryId
+      ? (await transaction.get(repositories.where(FieldPath.documentId(), '==', repositoryId))).docs
+      : ownerId === subject || account?.members.includes(subject)
+        ? (await transaction.get(repositories.where('ownerId', '==', ownerId))).docs
+        : await directAccessDocuments(transaction, subject)
+    return documents
+      .flatMap((doc) => {
+        const repository = doc.data() as RepositoryDocument
+        if (
+          team &&
+          !repository.teamReads?.some(
+            (grant) => grant.id === team.id && grant.incarnation === (team.incarnation ?? team.id),
+          )
+        )
+          return []
+        const permission = effectiveRepositoryPermission(repository, subject, account)
+        return repository.ownerId === ownerId && (permission.canRead || permission.summaryOnly)
+          ? [
+              {
+                id: doc.id,
+                name: repository.name,
+                ...(projection === 'directory' &&
+                  !permission.owner &&
+                  (permission.canWrite || permission.canManageAccess) && {
+                    collaborationRole: permission.role,
+                  }),
+                ...(projection === 'directory' &&
+                  repository.address && {
+                    address: repository.address,
+                    ...(repository.addressRadiusMeters !== undefined && {
+                      addressRadiusMeters: repository.addressRadiusMeters,
+                      ...(repository.addressCenter && { addressCenter: repository.addressCenter }),
+                    }),
+                  }),
+                ...(projection === 'directory' &&
+                  repository.description && { description: repository.description }),
+                ...(projection === 'activity' &&
+                  permission.canRead && {
+                    modifiedAt: doc.updateTime.toMillis(),
+                  }),
+                ...(permission.summaryOnly && {
+                  summaryOnly: true as const,
+                }),
+                ...(repository.visibility && { visibility: repository.visibility }),
+                ...(repository.archived && { archived: true as const }),
+              },
+            ]
+          : []
+      })
+      .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+  }
+
+  function change(
+    ownerId: string,
+    id: string,
+    version: number | undefined,
+    write: (transaction: Transaction, current: RepositoryDocument) => Promise<boolean>,
+  ) {
+    return db.runTransaction(async (transaction) => {
+      const current = await read(id, transaction)
+      if (
+        !current ||
+        current.ownerId !== ownerId ||
+        !(await matchesOwnerSnapshot(transaction, ownerId, version))
+      )
+        return false
+      return write(transaction, current)
+    })
+  }
+
+  function namedAccessWith(tx: Transaction, subject: string, command: NamedAccessCommand) {
+    return withFirestoreTransactionScope(db, tx, async (scope) => {
+      const current = await read(command.repositoryId, tx)
+      if (!current || current.ownerId !== command.ownerId) return { status: 'forbidden' } as const
+      const facts = current.ownerId.startsWith('organization:')
+        ? await readAccountOwnership(current.ownerId, scope)
+        : undefined
+      if (!effectiveRepositoryPermission(current, subject, facts).canManageAccess)
+        return { status: 'forbidden' } as const
+      if (command.action === 'inspect-people') {
+        const stars = await tx.get(
+          db
+            .collection('repositoryStars')
+            .where('repositoryId', '==', command.repositoryId)
+            .select('subject'),
+        )
+        const watchers = await repositoryWatchers(scope, command.repositoryId)
+        return {
+          status: 'ok',
+          watchers: watchers.filter(
+            (uid) => effectiveRepositoryPermission(current, uid, facts).canRead,
+          ),
+          stargazers: stars.docs.map((doc) => String(doc.get('subject'))).sort(),
+        } as const
+      }
+      const directReaders = current.directReaders ?? []
+      const version = current.accessVersion ?? 0
+      if (command.action === 'inspect-direct') {
+        const candidates = new Set([
+          ...(current.directRoles ?? []).map((grant) => grant.uid),
+          ...(facts?.members ?? [current.ownerId]),
+        ])
+        const effectiveAccess = [...candidates].sort().flatMap((uid) => {
+          const { role, sources, outsideCollaborator } = effectiveRepositoryPermission(
+            current,
+            uid,
+            facts,
+          )
+          return role ? [{ uid, role, sources, outsideCollaborator }] : []
+        })
+        const collaborators = effectiveAccess.map((entry) => entry.uid)
+        const profiles = facts ? await accountPublicProfileLabels(scope, collaborators) : undefined
+        return {
+          status: 'ok',
+          name: current.name,
+          ownerGeneration: current.ownerGeneration ?? 0,
+          archived: current.archived,
+          version,
+          directReaders,
+          directRoles: current.directRoles ?? [],
+          collaborators,
+          effectiveAccess: effectiveAccess.map((entry) => ({
+            ...entry,
+            ...profiles?.get(entry.uid),
+          })),
+          outsideCollaborators: effectiveAccess
+            .filter((entry) => entry.outsideCollaborator)
+            .map((entry) => entry.uid),
+          alsoHasAccess: directReaders.filter((uid) => collaborators.includes(uid)),
+          owners: effectiveAccess
+            .filter((entry) => entry.sources.some((source) => source.source === 'owner'))
+            .map((entry) => entry.uid),
+          basePermission: facts ? (facts.repositoryBasePermission ?? 'read') : null,
+          teams: (facts?.teams ?? []).flatMap((team) => {
+            const grant = current.teamReads?.find(
+              (entry) =>
+                entry.id === team.id && entry.incarnation === (team.incarnation ?? team.id),
+            )
+            return grant ? [{ id: team.id, name: team.name, role: grant.role ?? 'read' }] : []
+          }),
+        } as const
+      }
+      if (command.action === 'set-role') {
+        if (command.version !== version || (current.archived && command.role !== null))
+          return { status: 'conflict' } as const
+        if (
+          command.uid === current.ownerId ||
+          (command.role !== null &&
+            ((!facts && command.role !== 'write') ||
+              !(await accountUserExists(scope, command.uid))))
+        )
+          return { status: 'invalid' } as const
+        const prior = current.directRoles ?? []
+        if ((prior.find((g) => g.uid === command.uid)?.role ?? null) !== command.role) {
+          const next = prior.filter((g) => g.uid !== command.uid)
+          if (command.role) next.push({ uid: command.uid, role: command.role })
+          tx.update(repositories.doc(command.repositoryId), {
+            directRoles: next,
+            accessVersion: version + 1,
+          })
+          publishAccountAccessChange(scope, command.uid)
+          publishAccountAccessChange(scope, command.ownerId)
+        }
+        return { status: 'ok' } as const
+      }
+      if (version !== command.version || (current.archived && command.action === 'grant-direct'))
+        return { status: 'conflict' } as const
+      if (
+        command.action === 'grant-direct' &&
+        (command.uid === current.ownerId || !(await accountUserExists(scope, command.uid)))
+      )
+        return { status: 'invalid' } as const
+      const grant = command.action === 'grant-direct'
+      if (directReaders.includes(command.uid) !== grant) {
+        tx.update(repositories.doc(command.repositoryId), {
+          directReaders: grant
+            ? [...directReaders, command.uid]
+            : directReaders.filter((uid) => uid !== command.uid),
+          accessVersion: version + 1,
+        })
+        publishAccountAccessChange(scope, command.uid)
+        publishAccountAccessChange(scope, command.ownerId)
+      }
+      return { status: 'ok' } as const
+    })
+  }
+
+  return {
+    read,
+    async hasOwnedRepositories(transaction: Transaction, ownerId: string) {
+      return !(await transaction.get(repositories.where('ownerId', '==', ownerId).limit(1))).empty
+    },
+    async prepareDirectAccessRemoval(tx: Transaction, scope: TransactionScope, subject: string) {
+      const documents = await directAccessDocuments(tx, subject)
+      return () => {
+        for (const doc of documents) {
+          const record = doc.data() as RepositoryDocument
+          tx.update(doc.ref, {
+            directReaders: FieldValue.arrayRemove(subject),
+            directRoles: (record.directRoles ?? []).filter((grant) => grant.uid !== subject),
+            accessVersion: (record.accessVersion ?? 0) + 1,
+          })
+          publishAccountAccessChange(scope, record.ownerId)
+        }
+      }
+    },
+    async publicSummarySource(id: string) {
+      const record = await read(id)
+      if (record)
+        return {
+          name: record.name,
+          ownerId: record.ownerId,
+          publicSummary: canReadPublicRepositorySummary(record),
+        }
+    },
+    async actorAccess(id: string, subject: string, ownerId?: string) {
+      return db.runTransaction(
+        async (tx) => {
+          const access = await this.permission(tx, id, subject)
+          if (!access?.canRead || (ownerId !== undefined && access.ownerId !== ownerId))
+            return undefined
+          return { ...access, canManage: access.writeRole }
+        },
+        { readOnly: true },
+      )
+    },
+    readable,
+    async permission(tx: Transaction, id: string, subject: string) {
+      return (await authorization(tx, id, subject))?.access
+    },
+    async readableMany(ids: readonly string[], subject: string, transaction: Transaction) {
+      const result = new Map<string, RepositoryDocument>()
+      if (!ids.length) return result
+      const snapshots = await transaction.getAll(...ids.map((id) => repositories.doc(id)))
+      const rows = snapshots.flatMap((doc) =>
+        doc.exists ? [{ id: doc.id, repo: doc.data() as RepositoryDocument }] : [],
+      )
+      const owners = [
+        ...new Set(rows.map((r) => r.repo.ownerId).filter((id) => id.startsWith('organization:'))),
+      ]
+      const accounts = await withFirestoreTransactionScope(db, transaction, (scope) =>
+        readAccountsOwnership(scope, owners),
+      )
+      for (const { id, repo } of rows)
+        if (canReadRepository(repo, subject, accounts.get(repo.ownerId))) result.set(id, repo)
+      return result
+    },
+    async scope(
+      transaction: Transaction,
+      input: RepositoryScope,
+      required: 'read' | 'triage' | 'write' = 'write',
+    ) {
+      const result = await authorization(transaction, input.repositoryId, input.subject)
+      if (
+        !result ||
+        result.access.ownerId !== input.ownerId ||
+        (input.ownerVersion !== null && result.access.ownerVersion !== input.ownerVersion)
+      )
+        return undefined
+      if (
+        required === 'write'
+          ? !result.access.writeRole
+          : required === 'triage'
+            ? !result.access.canTriage
+            : !result.access.canRead
+      )
+        return undefined
+      return result.repository
+    },
+    async readableOwner(id: string, subject: string, expectedOwnerId?: string) {
+      return db.runTransaction(
+        async (transaction) => {
+          const ownerId = (await readable(id, subject, transaction))?.ownerId
+          return expectedOwnerId === undefined || expectedOwnerId === ownerId ? ownerId : undefined
+        },
+        { readOnly: true },
+      )
+    },
+    listVisibleInTransaction,
+    list(ownerId: string, subject: string, teamId?: string, repositoryId?: string) {
+      return db.runTransaction(
+        (transaction) =>
+          listVisibleInTransaction(
+            transaction,
+            ownerId,
+            subject,
+            teamId,
+            'directory',
+            repositoryId,
+          ),
+        { readOnly: true },
+      )
+    },
+    create(repository: Repository, ownerVersion?: number) {
+      const {
+        id,
+        name,
+        owner: { id: ownerId },
+      } = repository
+      const nameKey = name.toLowerCase()
+      const reference = repositories.doc(id)
+      const reservation = nameRef(ownerId, nameKey)
+      return db.runTransaction(async (transaction) => {
+        const [record, reserved] = await transaction.getAll(reference, reservation)
+        if (
+          record.exists ||
+          reserved.exists ||
+          !(await matchesOwnerSnapshot(transaction, ownerId, ownerVersion))
+        )
+          return false
+        transaction.create(reference, {
+          ownerId,
+          name,
+          nameKey,
+          archived: false,
+        } satisfies RepositoryDocument)
+        transaction.create(reservation, { repositoryId: id })
+        return true
+      })
+    },
+    rename(ownerId: string, id: string, name: string, version?: number) {
+      return change(ownerId, id, version, async (transaction, current) => {
+        if (current.archived) return false
+        const nameKey = name.toLowerCase()
+        if (nameKey !== current.nameKey) {
+          const reservation = nameRef(ownerId, nameKey)
+          if ((await transaction.get(reservation)).exists) return false
+          transaction.create(reservation, { repositoryId: id })
+          transaction.delete(nameRef(ownerId, current.nameKey))
+        }
+        transaction.update(repositories.doc(id), { name, nameKey })
+        return true
+      })
+    },
+    setAddress(
+      ownerId: string,
+      id: string,
+      address: string | null,
+      version?: number,
+      actor?: string,
+      addressRadiusMeters: number | null = null,
+      addressCenter: string | null = null,
+    ) {
+      return change(ownerId, id, version, async (transaction, current) => {
+        if (actor && !(await this.permission(transaction, id, actor))?.canMaintain) return false
+        if (current.archived) return false
+        transaction.update(repositories.doc(id), {
+          address: address ?? FieldValue.delete(),
+          addressRadiusMeters: addressRadiusMeters ?? FieldValue.delete(),
+          addressCenter: addressCenter ?? FieldValue.delete(),
+        })
+        return true
+      })
+    },
+    setDescription(
+      ownerId: string,
+      id: string,
+      description: string | null,
+      version?: number,
+      actor?: string,
+    ) {
+      return change(ownerId, id, version, async (transaction, current) => {
+        if (actor && !(await this.permission(transaction, id, actor))?.canMaintain) return false
+        if (current.archived) return false
+        transaction.update(repositories.doc(id), {
+          description: description ?? FieldValue.delete(),
+        })
+        return true
+      })
+    },
+    setArchived(ownerId: string, id: string, archived: boolean, version?: number) {
+      return change(ownerId, id, version, async (transaction) => {
+        transaction.update(repositories.doc(id), { archived })
+        return true
+      })
+    },
+    setVisibility: ((input, ownerVersion) =>
+      change(
+        input.ownerId,
+        input.id,
+        ownerVersion ?? undefined,
+        async (transaction, repository) => {
+          const current = repository.visibility ?? { visible: false, version: 0 }
+          if (input.visible && repository.archived) return false
+          if (current.version === input.version + 1 && current.visible === input.visible)
+            return true
+          if (current.version !== input.version) return false
+          transaction.update(repositories.doc(input.id), {
+            visibility: { visible: input.visible, version: input.version + 1 },
+          })
+          return true
+        },
+      )) satisfies SetVisibility,
+    transfer: ((intent, sourceVersion, destinationVersion) =>
+      db.runTransaction(async (transaction) => {
+        const { repositoryId, subject, requestId, sourceOwnerId, destinationOwnerId } = intent
+        if (sourceOwnerId === destinationOwnerId) return false
+        const id = createHash('sha256')
+          .update(JSON.stringify([repositoryId, subject, requestId]))
+          .digest('hex')
+        const receipt = transfers.doc(id)
+        const current = await read(repositoryId, transaction)
+        if (
+          !current ||
+          current.archived ||
+          !(await matchesOwnerSnapshot(transaction, sourceOwnerId, sourceVersion ?? undefined)) ||
+          !(await matchesOwnerSnapshot(
+            transaction,
+            destinationOwnerId,
+            destinationVersion ?? undefined,
+          ))
+        )
+          return false
+        const recorded = await transaction.get(receipt)
+        if (recorded.exists)
+          return (
+            current.ownerId === destinationOwnerId &&
+            recorded.get('sourceOwnerId') === sourceOwnerId &&
+            recorded.get('destinationOwnerId') === destinationOwnerId
+          )
+        if (current.ownerId !== sourceOwnerId) return false
+        const reservation = nameRef(destinationOwnerId, current.nameKey)
+        if ((await transaction.get(reservation)).exists) return false
+        return withFirestoreTransactionScope(db, transaction, async (scope) => {
+          const unlink = await prepareProjectRepositoryUnlink(scope, repositoryId)
+          const affected = await affectedAccessScopes(scope, current, destinationOwnerId)
+          transaction.create(receipt, { repositoryId, sourceOwnerId, destinationOwnerId })
+          transaction.create(reservation, { repositoryId })
+          transaction.delete(nameRef(sourceOwnerId, current.nameKey))
+          transaction.update(repositories.doc(repositoryId), {
+            ownerId: destinationOwnerId,
+            ownerGeneration: (current.ownerGeneration ?? 0) + 1,
+            teamReads: [],
+            directReaders: [],
+            directRoles: [],
+            accessVersion: (current.accessVersion ?? 0) + 1,
+            visibility: { visible: false, version: (current.visibility?.version ?? 0) + 1 },
+          })
+          for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
+          unlink()
+          return true
+        })
+      })) satisfies Transfer,
+    namedAccessWith,
+    namedAccess(subject: string, command: NamedAccessCommand) {
+      return db.runTransaction((tx) => namedAccessWith(tx, subject, command))
+    },
+    async directCollaboratorsByRepository(tx: Transaction, ownerId: string) {
+      const result = await tx.get(repositories.where('ownerId', '==', ownerId))
+      return result.docs.map((doc) => ({
+        repositoryId: doc.id,
+        collaborators: ((doc.data() as RepositoryDocument).directRoles ?? []).map(
+          (grant) => grant.uid,
+        ),
+      }))
+    },
+    changeTeamRead(
+      ownerId: string,
+      id: string,
+      version: number,
+      grant: { id: string; incarnation: string; role?: RepositoryRole },
+      action: 'grant' | 'revoke',
+      expectedAccessVersion?: number,
+      affectedMembers: readonly string[] = [],
+      actor?: string,
+    ) {
+      return change(ownerId, id, version, async (transaction, repository) => {
+        if (actor && !(await this.permission(transaction, id, actor))?.canManageAccess) return false
+        if (
+          (expectedAccessVersion !== undefined &&
+            expectedAccessVersion !== (repository.accessVersion ?? 0)) ||
+          (repository.archived && action === 'grant')
+        )
+          return false
+        const previous = repository.teamReads ?? []
+        const existing = previous.find(
+          (entry) => entry.id === grant.id && entry.incarnation === grant.incarnation,
+        )
+        if (
+          action === 'revoke'
+            ? !existing
+            : existing && (existing.role ?? 'read') === (grant.role ?? 'read')
+        )
+          return true
+        const teamReads =
+          action === 'grant'
+            ? [...previous.filter((item) => item.id !== grant.id), grant]
+            : previous.filter(
+                (item) => item.id !== grant.id || item.incarnation !== grant.incarnation,
+              )
+        transaction.update(repositories.doc(id), {
+          teamReads,
+          accessVersion: (repository.accessVersion ?? 0) + 1,
+        })
+        return withFirestoreTransactionScope(db, transaction, async (scope) => {
+          for (const uid of affectedMembers) publishAccountAccessChange(scope, uid)
+          publishAccountAccessChange(scope, ownerId)
+          return true
+        })
+      })
+    },
+    remove(ownerId: string, id: string, version?: number) {
+      return change(ownerId, id, version, async (transaction, current) => {
+        const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
+        const dependencies = [
+          ...['issues', 'files', 'fileRevisions', 'discussions', 'wikiPages'].map(within),
+          repositories.doc(id).collection('activityOwners'),
+          within('labels').where('deleted', '==', false),
+          within('milestones').where('state', 'in', ['open', 'closed']),
+        ]
+        for (const query of dependencies) {
+          if (!(await transaction.get(query.limit(1))).empty) return false
+        }
+        return withFirestoreTransactionScope(db, transaction, async (scope) => {
+          if (await repositoryHasContracts(scope, id)) return false
+          const clearSubscriptions = await prepareRepositorySubscriptionRemoval(scope, id)
+          const unlink = await prepareProjectRepositoryUnlink(scope, id)
+          const affected = await affectedAccessScopes(scope, current)
+          const remaining = await Promise.all([
+            ...['repositoryStars', 'labels', 'milestones', 'repositoryTransfers'].map((source) =>
+              transaction.get(within(source)),
+            ),
+            transaction.get(within('discussionCategories')),
+          ])
+          unlink()
+          clearSubscriptions()
+          for (const category of remaining.at(-1)!.docs) {
+            const key = createHash('sha256')
+              .update(JSON.stringify([id, String(category.get('name')).toLowerCase()]))
+              .digest('hex')
+            transaction.delete(db.collection('discussionCategoryNames').doc(key))
+          }
+          for (const collection of remaining) {
+            for (const record of collection.docs) transaction.delete(record.ref)
+          }
+          for (const counter of ['issueNumbers', 'milestoneNumbers', 'discussionNumbers']) {
+            transaction.delete(db.collection(counter).doc(id))
+          }
+          transaction.delete(nameRef(ownerId, current.nameKey))
+          for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
+          transaction.delete(repositories.doc(id))
+          return true
+        })
+      })
+    },
+  }
+}

@@ -1,0 +1,5 @@
+export { canConsumeGroupLookup } from '../domain/binding/group-binding.ts'
+export type { GroupBinding } from '../domain/binding/group-binding.ts'
+export type { LineGroupInteraction } from '../domain/interaction/line-group-interaction.ts'
+export type { Conversation } from '../domain/conversation/conversation.ts'
+export { awaitingEvidence } from '../domain/conversation/conversation.ts'

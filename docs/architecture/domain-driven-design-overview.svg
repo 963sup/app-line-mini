@@ -1,0 +1,139 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1900" width="1000" height="1900" role="img" aria-labelledby="diagram-title diagram-description" font-family="Arial, Noto Sans CJK TC, Microsoft JhengHei, sans-serif">
+  <title id="diagram-title">Domain-Driven Design Overview</title>
+  <desc id="diagram-description">Conceptual reading order from problem space through strategic and tactical design to application architecture, ports and adapters, and composition. Within each bounded context, the domain layer groups models by business module, with tactical building blocks nested when needed.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#8e9ba8" />
+    </marker>
+  </defs>
+  <polyline id="edge-problem-space-strategic-design" data-from="problem-space" data-to="strategic-design" points="500,330 500,370" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" />
+  <polyline id="edge-strategic-design-tactical-design" data-from="strategic-design" data-to="tactical-design" points="500,680 500,720" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" />
+  <polyline id="edge-tactical-design-application-architecture" data-from="tactical-design" data-to="application-architecture" points="500,1125 500,1165" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" />
+  <polyline id="edge-application-architecture-hexagonal-architecture" data-from="application-architecture" data-to="hexagonal-architecture" points="500,1395 500,1435" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" />
+  <polyline id="edge-hexagonal-architecture-composition" data-from="hexagonal-architecture" data-to="composition" points="500,1665 500,1705" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" />
+  <g id="problem-space" role="group" aria-label="Problem Space（問題空間）">
+    <rect x="20" y="20" width="960" height="310" rx="12" fill="#53657f" stroke="#53657f" stroke-width="1" />
+    <text x="500.0" y="63" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">Problem Space（問題空間）</text>
+    <g id="problem-space-r1-c1">
+      <rect x="42.0" y="86.0" width="916.0" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="127.66666666666666" fill="white" font-size="23" font-weight="500" text-anchor="middle">Domain</text>
+    </g>
+    <g id="problem-space-r2-c1">
+      <rect x="42.0" y="165.33333333333331" width="916.0" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="206.99999999999997" fill="white" font-size="23" font-weight="500" text-anchor="middle">Subdomain</text>
+    </g>
+    <g id="problem-space-r3-c1">
+      <rect x="42.0" y="244.66666666666666" width="297.3333333333333" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="190.66666666666666" y="286.3333333333333" fill="white" font-size="23" font-weight="500" text-anchor="middle">Core Domain</text>
+    </g>
+    <g id="problem-space-r3-c2">
+      <rect x="351.3333333333333" y="244.66666666666666" width="297.3333333333333" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="286.3333333333333" fill="white" font-size="23" font-weight="500" text-anchor="middle">Supporting</text>
+    </g>
+    <g id="problem-space-r3-c3">
+      <rect x="660.6666666666666" y="244.66666666666666" width="297.3333333333333" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="809.3333333333333" y="286.3333333333333" fill="white" font-size="23" font-weight="500" text-anchor="middle">Generic</text>
+    </g>
+  </g>
+  <g id="strategic-design" role="group" aria-label="Strategic Design（戰略設計）">
+    <rect x="20" y="370" width="960" height="310" rx="12" fill="#7138d9" stroke="#7138d9" stroke-width="1" />
+    <text x="500.0" y="413" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">Strategic Design（戰略設計）</text>
+    <g id="strategic-design-r1-c1">
+      <rect x="42.0" y="436.0" width="916.0" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="477.6666666666667" fill="white" font-size="23" font-weight="500" text-anchor="middle">Ubiquitous Language</text>
+    </g>
+    <g id="strategic-design-r2-c1">
+      <rect x="42.0" y="515.3333333333334" width="916.0" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="557.0" fill="white" font-size="23" font-weight="500" text-anchor="middle">Bounded Context</text>
+    </g>
+    <g id="strategic-design-r3-c1">
+      <rect x="42.0" y="594.6666666666666" width="452.0" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="268.0" y="636.3333333333333" fill="white" font-size="23" font-weight="500" text-anchor="middle">Context Map</text>
+    </g>
+    <g id="strategic-design-r3-c2">
+      <rect x="506.0" y="594.6666666666666" width="452.0" height="67.33333333333333" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="732.0" y="636.3333333333333" fill="white" font-size="23" font-weight="500" text-anchor="middle">Context Mapping</text>
+    </g>
+  </g>
+  <g id="tactical-design" role="group" aria-label="Tactical Design（戰術設計）">
+    <rect x="20" y="720" width="960" height="405" rx="12" fill="#087e77" stroke="#087e77" stroke-width="1" />
+    <text x="500.0" y="763" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">Tactical Design（戰術設計）</text>
+    <g id="tactical-design-r1-c1">
+      <rect x="42.0" y="786.0" width="916.0" height="54.6" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="821.3" fill="white" font-size="23" font-weight="500" text-anchor="middle">Domain Model</text>
+    </g>
+    <g id="tactical-design-r2-c1">
+      <rect x="42.0" y="852.6" width="452.0" height="54.6" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="268.0" y="887.9" fill="white" font-size="23" font-weight="500" text-anchor="middle">Entity · Value Object</text>
+    </g>
+    <g id="tactical-design-r2-c2">
+      <rect x="506.0" y="852.6" width="452.0" height="54.6" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="732.0" y="887.9" fill="white" font-size="23" font-weight="500" text-anchor="middle">Aggregate · Root</text>
+    </g>
+    <g id="tactical-design-r3-c1">
+      <rect x="42.0" y="919.2" width="452.0" height="54.6" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="268.0" y="954.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Factory · Repository</text>
+    </g>
+    <g id="tactical-design-r3-c2">
+      <rect x="506.0" y="919.2" width="452.0" height="54.6" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="732.0" y="954.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Domain Service</text>
+    </g>
+    <g id="tactical-design-r4-c1">
+      <rect x="42.0" y="985.8" width="452.0" height="54.6" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="268.0" y="1021.0999999999999" fill="white" font-size="23" font-weight="500" text-anchor="middle">Invariant · Specification</text>
+    </g>
+    <g id="tactical-design-r4-c2">
+      <rect x="506.0" y="985.8" width="452.0" height="54.6" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="732.0" y="1021.0999999999999" fill="white" font-size="23" font-weight="500" text-anchor="middle">Domain Event · Policy</text>
+    </g>
+    <g id="tactical-design-r5-c1">
+      <rect x="42.0" y="1052.4" width="916.0" height="54.6" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="1087.7" fill="white" font-size="23" font-weight="500" text-anchor="middle">Module</text>
+    </g>
+  </g>
+  <g id="application-architecture" role="group" aria-label="Application Architecture（應用架構）">
+    <rect x="20" y="1165" width="960" height="230" rx="12" fill="#087e77" stroke="#087e77" stroke-width="1" />
+    <text x="500.0" y="1208" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">Application Architecture（應用架構）</text>
+    <g id="application-architecture-r1-c1">
+      <rect x="42.0" y="1231.0" width="916.0" height="67.0" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="1272.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Application Service · Use Case</text>
+    </g>
+    <g id="application-architecture-r2-c1">
+      <rect x="42.0" y="1310.0" width="452.0" height="67.0" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="268.0" y="1351.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Command · Query</text>
+    </g>
+    <g id="application-architecture-r2-c2">
+      <rect x="506.0" y="1310.0" width="452.0" height="67.0" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="732.0" y="1351.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Handler · Transaction</text>
+    </g>
+  </g>
+  <g id="hexagonal-architecture" role="group" aria-label="Hexagonal Architecture（六邊形架構）">
+    <rect x="20" y="1435" width="960" height="230" rx="12" fill="#245bce" stroke="#245bce" stroke-width="1" />
+    <text x="500.0" y="1478" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">Hexagonal Architecture（六邊形架構）</text>
+    <g id="hexagonal-architecture-r1-c1">
+      <rect x="42.0" y="1501.0" width="452.0" height="67.0" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="268.0" y="1542.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Inbound Ports</text>
+    </g>
+    <g id="hexagonal-architecture-r1-c2">
+      <rect x="506.0" y="1501.0" width="452.0" height="67.0" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="732.0" y="1542.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Outbound Ports</text>
+    </g>
+    <g id="hexagonal-architecture-r2-c1">
+      <rect x="42.0" y="1580.0" width="452.0" height="67.0" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="268.0" y="1621.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Driving Adapters</text>
+    </g>
+    <g id="hexagonal-architecture-r2-c2">
+      <rect x="506.0" y="1580.0" width="452.0" height="67.0" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="732.0" y="1621.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Driven Adapters</text>
+    </g>
+  </g>
+  <g id="composition" role="group" aria-label="Composition（系統組裝）">
+    <rect x="20" y="1705" width="960" height="175" rx="12" fill="#53657f" stroke="#53657f" stroke-width="1" />
+    <text x="500.0" y="1748" fill="white" font-size="30" font-weight="700" text-anchor="middle" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">Composition（系統組裝）</text>
+    <g id="composition-r1-c1">
+      <rect x="42.0" y="1771.0" width="916.0" height="91.0" rx="12" fill="#ffffff" stroke="#ffffff" stroke-width="1" fill-opacity=".12" stroke-opacity=".25" />
+      <text x="500.0" y="1824.5" fill="white" font-size="23" font-weight="500" text-anchor="middle">Composition Root · DI · Bootstrap</text>
+    </g>
+  </g>
+</svg>

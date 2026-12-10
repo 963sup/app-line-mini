@@ -1,0 +1,182 @@
+import { OwnerProjects } from '../../features/project'
+import {
+  ProfileRepositoryOverview,
+  type ProfileRepositoryLinks,
+} from './profile-repository-overview'
+import type { ComponentProps, ReactNode } from 'react'
+import { LineGroupNotifications } from '../../features/interaction'
+import { SignOutButton } from '../../features/iam'
+import { RepositoryRows, ProfileStars } from '../../features/repository'
+import {
+  ProfileStatusEditor,
+  PersonalProfile,
+  Achievements,
+  PublicProfile,
+  useOwnPublicProfile,
+} from '../../features/account'
+import { failureText } from '@/app/feedback/failure-text'
+import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+
+type ProfileProps = Pick<
+  NonNullable<ReturnType<typeof useMiniAppContext>>,
+  'account' | 'refreshSession'
+>
+
+interface PersonalProfileNavigation {
+  overviewLinks: ProfileRepositoryLinks
+  navigation: ReactNode
+  achievementsLink: ReactNode
+  renderFollowTab: (list: 'following' | 'followers', count: number | string) => ReactNode
+  renderPerson: (
+    actor: string,
+    person: Parameters<ComponentProps<typeof PublicProfile>['renderPerson']>[0],
+  ) => ReactNode
+  renderOrganization: (organization: { id: string; name: string }) => ReactNode
+  stars: Pick<ComponentProps<typeof ProfileStars>, 'filters' | 'onFilter' | 'renderLink'>
+  projects: (
+    ownerId: string,
+  ) => Pick<ComponentProps<typeof OwnerProjects>, 'renderProject' | 'renderSettings'>
+  renderRepository: (ownerId: string, repo: { id: string; name: string }) => ReactNode
+}
+
+export default function PersonalProfilePage({
+  account,
+  refreshSession,
+  tab,
+  links,
+  editStatus,
+  dismissStatus,
+}: ProfileProps & {
+  tab?:
+    | 'overview'
+    | 'repositories'
+    | 'projects'
+    | 'following'
+    | 'followers'
+    | 'stars'
+    | 'achievements'
+    | 'settings'
+  links: PersonalProfileNavigation
+  editStatus?: boolean
+  dismissStatus?: () => void
+}) {
+  const { profileQuery, refreshProfile } = useOwnPublicProfile(account.id)
+  const directory = useMiniAppContext()?.directory
+  const followTab = tab === 'following' || tab === 'followers' ? tab : undefined
+  const renderFollowTab = (list: 'following' | 'followers') =>
+    links.renderFollowTab(
+      list,
+      profileQuery.data?.[list === 'following' ? 'followingCount' : 'followersCount'] ?? '…',
+    )
+  const publicProfile = (
+    <PublicProfile
+      key={account.id}
+      subject={account.id}
+      profileId={account.id}
+      tab={followTab}
+      renderPerson={(person) => links.renderPerson(account.id, person)}
+    />
+  )
+
+  const organizations =
+    !directory?.isPlaceholderData && directory?.data?.state === 'ready'
+      ? directory.data.accounts.filter((entry) => entry.kind === 'Organization')
+      : []
+
+  return (
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <PersonalProfile
+        account={account}
+        statusEditor={
+          editStatus && profileQuery.isPending ? null : (
+            <ProfileStatusEditor
+              key={JSON.stringify([account.id, Boolean(editStatus && profileQuery.data)])}
+              initiallyOpen={Boolean(editStatus && profileQuery.data)}
+              onDismiss={editStatus ? dismissStatus : undefined}
+              subject={account.id}
+              status={profileQuery.data?.profile.status}
+              ready={Boolean(profileQuery.data)}
+              organizations={organizations}
+              refresh={refreshProfile}
+            />
+          )
+        }
+        details={profileQuery.data?.profile}
+        bio={profileQuery.data ? (profileQuery.data.profile.bio ?? '') : undefined}
+        achievementsLink={links.achievementsLink}
+        showAchievementSummary={tab !== 'achievements'}
+        followLinks={
+          <>
+            {renderFollowTab('following')}
+            {renderFollowTab('followers')}
+          </>
+        }
+        organizations={
+          directory?.isError ? (
+            <p role="alert">{failureText(directory.error)}</p>
+          ) : directory?.isPending || directory?.isPlaceholderData ? (
+            <p role="status">載入組織中…</p>
+          ) : organizations.length ? (
+            <ul className="grid gap-1">
+              {organizations.map((organization) => (
+                <li key={organization.id}>{links.renderOrganization(organization)}</li>
+              ))}
+            </ul>
+          ) : directory?.data?.state === 'ready' ? (
+            <p>尚未加入組織</p>
+          ) : null
+        }
+        onNameChange={() => {
+          refreshSession()
+          void refreshProfile()
+        }}
+      />
+      <div className="grid min-w-0 grid-cols-1 content-start gap-3">
+        <nav aria-label="個人資源" className="flex flex-wrap gap-4">
+          {links.navigation}
+        </nav>
+        {followTab ? (
+          publicProfile
+        ) : tab === 'achievements' ? (
+          <Achievements uid={account.id} />
+        ) : tab === 'settings' ? (
+          <section aria-label="個人設定" className="min-w-0 rounded-lg border p-3">
+            <h2 className="font-semibold">帳戶設定</h2>
+            <SignOutButton />
+            <LineGroupNotifications
+              key={account.id}
+              resource={{ kind: 'User', id: account.id }}
+              subject={account.id}
+            />
+          </section>
+        ) : tab === 'stars' ? (
+          <ProfileStars subject={account.id} {...links.stars} />
+        ) : tab === 'projects' ? (
+          <OwnerProjects
+            ownerId={account.id}
+            subject={account.id}
+            heading="h2"
+            {...links.projects(account.id)}
+          />
+        ) : tab === 'repositories' ? (
+          <section aria-label="個人 Repositories">
+            <h2 className="font-semibold">Repositories</h2>
+            <RepositoryRows
+              subject={account.id}
+              renderLink={(repo) => links.renderRepository(account.id, repo)}
+            />
+          </section>
+        ) : (
+          <>
+            <ProfileRepositoryOverview
+              subject={account.id}
+              ownerId={account.id}
+              links={links.overviewLinks}
+            />
+            {publicProfile}
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

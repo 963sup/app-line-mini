@@ -1,0 +1,80 @@
+# LINE
+
+Messaging API 處理 Webhook、回覆、推播和 Rich Menu。LINE Login 驗證 LINE 身分，MINI App 透過 LIFF 啟動。平台和 Channel 的責任見[整合規則](../../src/infrastructure/integrations/line/AGENTS.md)。查 SDK 時依[鎖檔](../../pnpm-lock.yaml)分別核對 `@line/bot-sdk`、`@line/liff` 與 `@line/liff-mock`，查 Webhook、Token 或 Rich Menu 的遠端契約時用 LINE 平台文件。
+
+[群組交互設計](../design/line-group-interaction.md) · [群組能力與 UI 接入](line-group-integration.md)
+
+## 本機開發
+
+1. 在獨立終端執行 `pnpm dev:firebase`，再在另一個終端執行 `pnpm dev:simulator`。
+2. 在執行資料種子、Vite 或 Worker 的終端設定下列環境變數。LINE 模擬器的網址以終端輸出為準。
+
+   ```sh
+   export FIREBASE_AUTH_EMULATOR_HOST=127.0.0.1:9099
+   export FIRESTORE_EMULATOR_HOST=127.0.0.1:8080
+   export FIREBASE_STORAGE_EMULATOR_HOST=127.0.0.1:9199
+   export LINE_MOCK_PLATFORM_URL='http://127.0.0.1:<port>'
+   ```
+
+3. 執行 `pnpm dev:seed` 植入本機測試帳戶。
+4. 執行 `pnpm dev:vite`，開啟 Vite 顯示的網址並用 [LIFF Mock](liff-mock.md) 登入。測試聊天指令、回覆或出站派送時，在另一個終端執行 `pnpm dev:worker`，設定同一組 Emulator 與 LINE 模擬器位址。
+
+Firebase CLI 可用 `pnpm dev:firebase --import .data/firebase/workspace --export-on-exit .data/firebase/workspace` 續用既有的 Emulator 匯出資料。首次保存時只需要 `--export-on-exit .data/firebase/workspace`。
+
+## 真機開發
+
+依 [LINE 整合規則](../../src/infrastructure/integrations/line/AGENTS.md#開發環境) 準備 `.env.line-development` 與 `.data/cloudflared.yml`。核對本機 `cloudflared --version`，此系統工具獨立於 pnpm 鎖檔。在各自的終端執行 `pnpm dev:vite --real`、`pnpm dev:worker --real` 和 `pnpm dev:tunnel`。從 Console Webhook Verify 及測試手機驗證 HTTPS 導流、LIFF 登入與深層路由。Webhook 另以測試事件確認驗簽、重送去重及回覆或派送結果。依失敗位置回查 Channel、LINE API、工作接線或 Firebase 身分。
+
+## Rich Menu
+
+- Rich Menu 的管理、渲染與發布共用一份 CLI。用 `pnpm line:rich-menu render` 渲染六格選單，`pnpm line:rich-menu render-native` 渲染原生選單，`pnpm verify:rich-menu` 驗證發布行為與渲染。單跑瀏覽器匯出比對可執行 `pnpm exec playwright test --config tests/rich-menu-render/playwright.config.ts`，Playwright 會為該測試產生與清除 CLI 對照檔。正式狀態以指定 Channel 的重新讀取結果驗收。
+
+[開發環境啟動程式](../../tools/line/dev.ts) · [LINE 整合規則](../../src/infrastructure/integrations/line/AGENTS.md) · [Rich Menu CLI](../../scripts/line/rich-menu.ts) · [發布流程](../../.github/workflows/rich-menu.yml) · [Messaging API](https://developers.line.biz/en/reference/messaging-api/) · [LINE Login](https://developers.line.biz/en/reference/line-login/) · [MINI App](https://developers.line.biz/en/docs/line-mini-app/) · [cloudflared 指令](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-useful-commands/)
+
+## LINE 操作入口
+
+| 能力         | 入口與操作                                                                                                                            | 結果及驗收                                                                                                                                                 |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1:1 註冊     | 開啟官方帳號私聊，輸入「註冊」，按 Quick Reply「確認」。                                                                              | 送出 `account.register` Postback，由 Account 建立或重用 Firebase UID。已註冊時會提示開啟 MINI App。 [身分驗收](../../tests/firebase/line-identity.spec.ts) |
+| MINI App     | 從已配置的 LINE URI 開啟 LIFF endpoint，完成 LIFF 初始化及 Firebase 身分交換。                                                        | 已註冊使用者取得工作階段並回到目的頁。身分交換失敗可依頁面提示重試。 [登入旅程](../../tests/browser/session.spec.ts)                                       |
+| Group Chat   | 在選定群組原生標註 Bot 並送出指令。                                                                                                   | 完成查核、綁定、能力設定後操作。 [群組操作](line-group-integration.md#使用者操作)                                                                          |
+| Webhook      | 在 [LINE Developers Console](https://developers.line.biz/console/) 的 Messaging API 設定 HTTPS `/api/line/webhook`，啟用並按 Verify。 | 原始本文驗簽後解析，測試事件可依事件 ID 追蹤。簽章不符先核對 Messaging Channel secret。 [Webhook 驗收](../../tests/integration/webhook.test.ts)            |
+| Rich Menu    | 瀏覽 MINI App 的 `/rich-menu` 編輯及匯出；用本頁 CLI 從版本化設定渲染。                                                               | URI 格開啟網址，文字格送訊息，切換格切換選單。匯出後由發布流程更新指定 Channel。 [瀏覽器驗收](../../tests/browser/rich-menu.spec.ts)                       |
+| Flex Message | 已有 Flex 建構器及傳輸，建構器支援選用 URI。目前沒有接上產品命令或編輯頁。                                                            | SDK 傳輸可驗證。現有 Webhook 測試覆蓋 Flex 經收件匣及 worker 傳遞。 [Webhook 驗收](../../tests/integration/webhook.test.ts)                                |
+
+本機由 `.env.example` 核對設定名稱。LINE 公開入口統一由 [line.ts](../../src/environments/line.ts) 提供，Messaging 驗簽及出站使用 `LINE_CHANNEL_SECRET`、`LINE_CHANNEL_ACCESS_TOKEN`。對應使用者時，Messaging 與 MINI App Channel 置於同一 Provider。 [環境變數範本](../../.env.example) · [LINE Messaging 官方規格](https://developers.line.biz/en/reference/messaging-api/) · [LINE MINI App 官方指南](https://developers.line.biz/en/docs/line-mini-app/)
+
+### 驗收缺口
+
+- 群組簽到 Postback 尚未實作。已交付的群組簽到入口是標註 Bot 的文字訊息。
+- 1:1 確認、Flex 訊息與 Rich Menu 的本機測試涵蓋內容、接線或渲染。正式手機上的點擊、真實群組通知、LIFF 深層連結及部署 Channel 接線待外部驗收。
+- Google Maps 選址案例需要瀏覽器測試金鑰，與 LINE 平台驗收分開。
+
+### Rich Menu 本機產物及發布
+
+- `pnpm line:rich-menu render` 讀取版本化 `rich-menu.json`，預設輸出 `dist/rich-menu/menu.json`、`menu.svg`、`menu.png`，可用 `RICH_MENU_RENDER_DIR` 指定輸出目錄。
+- `pnpm line:rich-menu render-native` 使用公開 MINI App 配置組成連結，並產生 `dist/line-native-menu/manifest.json` 及每份選單的圖檔和定義。
+- 在瀏覽器編輯頁選擇一格、更新內容與動作，按匯出後核對 PNG 及各格熱區。發布是獨立流程，需事先確認目標 Channel 與授權。
+
+### 從註冊到登入
+
+```mermaid
+flowchart LR
+  Chat[LINE 1:1 輸入註冊] --> Quick[Quick Reply 確認]
+  Quick --> Hook[Webhook 驗簽與 Postback 分派]
+  Hook --> Account[Account 註冊或取得 Firebase UID]
+  Entry[Rich Menu URI 或 MINI App 連結] --> LIFF[LIFF 初始化]
+  LIFF --> Exchange[伺服器驗證 LINE 身分]
+  Account --> Exchange
+  Exchange --> Route[Firebase Session 與目標頁]
+```
+
+若私聊沒有出現「確認」，先核對訊息是否送到測試官方帳號及 Webhook 是否啟用。若確認後仍無法開啟，先核對註冊所用的 LINE 帳戶、登入 Channel 與 LIFF ID，再從瀏覽器登入旅程的失敗階段定位。 [1:1 註冊接線](../../src/bootstrap/operations/line-identity/line-account-registration.server.ts) · [Firebase Token 交換](../../src/bootstrap/operations/line-identity/line-firebase-token.server.ts)
+
+### 公開入口與動態路由
+
+MINI App 端點沿用原路由。Full、Tall、Compact 的 LINE Login Channel 在 LINE Developers Console 各自配置端點，分別帶 `?lineEntry=full`、`?lineEntry=tall`、`?lineEntry=compact`。端點仍可使用站內資源路徑。初始化選用對應的 LIFF ID，官方 URI 由 `miniAppUrl(entry)` 產生。未提供入口提示時預設 MINI App。
+
+公開入口提示只控制瀏覽器初始化。Token 交換由 LINE 伺服器驗證受信任的 MINI App 或 Login Channel audience。帳戶查詢以 Login Channel 作為 Firebase UID 對應的命名空間。部署驗收須確認既有帳戶記錄使用該 Channel，並在同一 Provider 核對四個入口的 LINE 使用者對應。憑證留在服務端環境。
+
+四入口測試以既有 Login 綁定及 Repository 驗收同一 Firebase UID 與管理權。若同一 LINE subject 在兩個入口已有不同 UID，停止登入與註冊，保留兩份資料供核實。跨 Provider 的使用者識別須另行驗證歸屬。[Firebase 身分驗收](../../tests/firebase/line-identity.spec.ts)

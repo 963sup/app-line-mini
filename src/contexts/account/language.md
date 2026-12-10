@@ -1,0 +1,11 @@
+# Account 通用語言
+
+平台帳號：以平台使用者 ID 識別。私人摘要包含 ID 與建立時間。公開 Profile 是登入者可見的 ID 與顯示名稱；Follow 由追蹤者與被追蹤者的有向配對唯一識別。
+
+帳戶選擇：Mini App 導覽選定的 User、Enterprise 或 Organization 帳戶。Team 選擇須符合該帳戶的可進入範圍。資源的 Owner 由 Repository 或 Project 的來源事實決定。
+
+所有權、團隊與追蹤的實作語意及來源規則見[業務模組](domain/team/parent-team.ts)與[章程](CONTEXT.md)。
+
+直接 Owner 是同一帳戶的直接 Owner 指派。有效 Owner 同時具備該帳戶成員資格。移轉將操作者的直接指派交給既有成員，其他 Owner 的指派保留。[狀態轉換](domain/ownership/ownership.ts) · [領域驗收](tests/domain/ownership/direct-owners.test.ts)
+
+Repository Owner 是 ownerId 指向的使用者或組織。組織 Owner 是對該帳戶具有有效 Owner 身分的人。兩者透過 Account 所有權事實對應。

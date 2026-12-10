@@ -1,0 +1,19 @@
+# Notification
+
+Notification 以接收者、儲存庫及 Issue 的穩定識別管理一條 Thread。Repository 保留每次指派，透過既有 Event Bus 重試投遞。更高指派版本更新 Thread，使其未讀且未完成，保留收藏。相同與較舊版本保留既有狀態。
+
+Inbox 顯示未完成項目。Saved 與 Done 分別依各自旗標選取。伺服器依接收者、檢視及儲存庫查詢，使用事件時間與 Thread ID 排序並分頁，逐頁以目前來源授權解析明細。搜尋同時比對 Issue 編號、標題和儲存庫名稱，依可選的新舊順序跨頁查詢。儲存庫側欄顯示目前授權可見的未完成通知總數，與頁碼和搜尋無關。批次操作逐筆授權後在同一交易提交。[設計與歷史合併規則](../../../docs/design/notification-threads.md)
+
+操作契約見[讀取收件匣](application/queries/inbox/read-inbox.ts)與[更新個人通知狀態](application/commands/inbox/set-notice-state.ts)。
+
+個人收件匣消費 Issue 指派。LINE 群組通知另消費 Repository 的 `IssueClosed` 公開事件，由 Interaction 提供群組綁定、Notification 判定派送資格，再由 LINE 出站 Adapter 投遞。[事件協作](../AGENTS.md#跨域關係)
+
+Repository Watch、個別資源 Subscription 與其他通知原因依[領域規範](AGENTS.md)另行驗收。[Firestore Emulator 測試](../../../tests/integration/notification-inbox.test.ts) · [收件匣與來源導航](../../../tests/browser/workspace-navigation.spec.ts)
+
+### 訂閱與派送
+
+接收者在 Inbox 可切換個別 Issue 指派 Thread 的訂閱。新建 Thread 預設接收後續指派。取消訂閱保留目前狀態與收藏，重新訂閱後接收新的指派。訂閱狀態的修改沿用 Thread 接收者及來源可見性查核。
+
+Repository Watch 是 Repository Subscription 的本人查詢。Notification 以 UID 與 Repository ID 的唯一組合保存訂閱開始時間。Repository 標頭依當前讀權顯示訂閱後最近十筆 Issue 關閉活動。相同訂閱命令重送保留原起點，取消只移除本人訂閱。
+
+通知管理提供本人關注的儲存庫與有效的 Issue 指派訂閱。已完成的 Thread 仍可管理訂閱。自訂篩選與預設排序、分組依登入帳戶保存在目前瀏覽器，套用時重新經過來源授權查詢。[通知中心](../../app/features/notification/inbox/notification-center.tsx)

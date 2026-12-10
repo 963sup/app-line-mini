@@ -1,0 +1,181 @@
+import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import {
+  readRepositorySummary,
+  readVisibleIssueSources,
+} from '../../../operations/repository/collaboration.server.ts'
+import { FieldPath, Timestamp, type Firestore, type Transaction } from 'firebase-admin/firestore'
+import type { ReadInbox } from '../../../../contexts/notification/contracts/persistence.ts'
+import type { SetNoticeState } from '../../../../contexts/notification/contracts/persistence.ts'
+import type {
+  AssignmentNotice,
+  InboxCursor,
+  NotificationRepository,
+} from '../../../../contexts/notification/contracts/index.ts'
+
+export function firestoreInbox(db: Firestore, subject: string) {
+  const threads = db.collection('notificationThreads')
+  const sources = (tx: Transaction, ids: string[]) =>
+    withFirestoreTransactionScope(db, tx, (scope) => readVisibleIssueSources(scope, ids, subject))
+  async function watchedRepositories() {
+    return db.runTransaction(
+      (tx) =>
+        withFirestoreTransactionScope(db, tx, async (scope) => {
+          const docs = await tx.get(
+            db.collection('repositorySubscriptions').where('subject', '==', subject),
+          )
+          const results = await Promise.all(
+            docs.docs.map(async (doc) => {
+              const repositoryId: string = doc.get('repositoryId')
+              const repository = await readRepositorySummary(scope, repositoryId, subject)
+              return (
+                repository && {
+                  repositoryId,
+                  ownerId: repository.ownerId,
+                  repositoryName: repository.name,
+                  since: Number(doc.get('since')),
+                }
+              )
+            }),
+          )
+          return results.filter((repository) => repository !== undefined)
+        }),
+      { readOnly: true },
+    )
+  }
+
+  async function repositoryCounts(subscriptions: boolean) {
+    const counts = new Map<string, NotificationRepository & { count: number }>()
+    const query = threads
+      .where('recipientId', '==', subject)
+      .where(subscriptions ? 'subscribed' : 'done', '==', subscriptions)
+      .select('issueId', 'repositoryId')
+    let page = await query.limit(100).get()
+    for (;;) {
+      const visible = await db.runTransaction(
+        (tx) =>
+          sources(
+            tx,
+            page.docs.map((doc) => doc.get('issueId')),
+          ),
+        { readOnly: true },
+      )
+      for (const doc of page.docs) {
+        const issue = visible.get(doc.get('issueId'))
+        if (!issue || issue.repositoryId !== doc.get('repositoryId')) continue
+        const entry = counts.get(issue.repositoryId) ?? {
+          ownerId: issue.ownerId,
+          repositoryId: issue.repositoryId,
+          repositoryName: issue.repositoryName,
+          count: 0,
+        }
+        entry.count += 1
+        counts.set(issue.repositoryId, entry)
+      }
+      if (page.size < 100) break
+      page = await query
+        .startAfter(page.docs[page.size - 1])
+        .limit(100)
+        .get()
+    }
+    return [...counts.values()].sort(
+      (a, b) => b.count - a.count || a.repositoryName.localeCompare(b.repositoryName),
+    )
+  }
+
+  const read: ReadInbox = async (filter = {}) => {
+    const { cursor, repositoryId, view = 'inbox', unread, term, sort, overview } = filter
+    if (overview === 'watching')
+      return { notices: [], nextCursor: null, watching: await watchedRepositories() }
+    if (overview === 'repositories' || overview === 'subscriptions')
+      return {
+        notices: [],
+        nextCursor: null,
+        repositories: await repositoryCounts(overview === 'subscriptions'),
+      }
+    let query = threads.where('recipientId', '==', subject)
+    if (repositoryId) query = query.where('repositoryId', '==', repositoryId)
+    if (view === 'subscriptions') query = query.where('subscribed', '==', true)
+    else query = query.where(view === 'saved' ? 'saved' : 'done', '==', view !== 'inbox')
+    if (unread && view !== 'subscriptions') query = query.where('read', '==', false)
+    const direction = sort === 'oldest' ? 'asc' : 'desc'
+    query = query.orderBy('occurredAt', direction).orderBy(FieldPath.documentId(), direction)
+    if (cursor) query = query.startAfter(cursor.occurredAt, cursor.id)
+    const notices: AssignmentNotice[] = []
+    const needle = term?.toLowerCase()
+    let nextCursor: InboxCursor | null = null
+    let snapshotTime = cursor && new Timestamp(cursor.seconds, cursor.nanos)
+    for (;;) {
+      const page = await db.runTransaction((tx) => tx.get(query.limit(41)), {
+        readOnly: true,
+        readTime: snapshotTime,
+      })
+      snapshotTime ??= page.readTime
+      const visible = await db.runTransaction(
+        (tx) =>
+          sources(
+            tx,
+            page.docs.map((doc) => doc.get('issueId')),
+          ),
+        { readOnly: true },
+      )
+      for (const doc of page.docs) {
+        const { issueId, version, occurredAt, read, saved, done, repositoryId } = doc.data()
+        const issue = visible.get(issueId)
+        if (!issue || issue.repositoryId !== repositoryId) continue
+        if (
+          needle &&
+          !`#${issue.number} ${issue.title} ${issue.repositoryName}`.toLowerCase().includes(needle)
+        )
+          continue
+        if (notices.length === 40) return { notices, nextCursor }
+        notices.push({
+          subscribed: doc.get('subscribed'),
+          threadId: doc.id,
+          issueId,
+          version,
+          occurredAt,
+          read,
+          saved,
+          done,
+          repositoryId,
+          ownerId: issue.ownerId,
+          repositoryName: issue.repositoryName,
+          number: issue.number,
+          title: issue.title,
+        })
+        nextCursor = {
+          id: doc.id,
+          occurredAt,
+          seconds: snapshotTime.seconds,
+          nanos: snapshotTime.nanoseconds,
+        }
+      }
+      if (page.size < 41) return { notices, nextCursor: null }
+      query = query.startAfter(page.docs[page.size - 1])
+    }
+  }
+  const set: SetNoticeState = (intent) =>
+    db.runTransaction(async (tx) => {
+      const docs = await tx.getAll(...intent.threadIds.map((id) => threads.doc(id)))
+      if (docs.some((doc) => !doc.exists || doc.get('recipientId') !== subject)) return false
+      const visible = await sources(
+        tx,
+        docs.map((doc) => doc.get('issueId')),
+      )
+      if (
+        docs.some(
+          (doc) => visible.get(doc.get('issueId'))?.repositoryId !== doc.get('repositoryId'),
+        )
+      )
+        return false
+      for (const doc of docs)
+        tx.update(doc.ref, {
+          [intent.field]: intent.value,
+          ...(intent.field === 'subscribed' && intent.value && doc.get('subscribed') === false
+            ? { subscribedSince: Date.now() }
+            : {}),
+        })
+      return true
+    })
+  return { read, set }
+}

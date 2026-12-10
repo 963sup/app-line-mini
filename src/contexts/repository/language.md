@@ -1,0 +1,24 @@
+# Repository 通用語言
+
+Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父留言 ID 與被採納答案 ID 各自表達不同關係。
+
+- Repository 是資源的來源容器及授權範圍。
+- Issue 是 Repository 內可指派、可追蹤的工作。結案原因和資料版本由來源維護。
+- Issue Template 是供個人保存的工序標題清單。使用者可在「模板」管理清單，並在指定合約項的「履約工作」帶入工序。帶入後的 Issue 屬於來源 Repository。 [模板入口](../../app/features/repository/issue/issue-templates.tsx)
+- Project Item 以穩定 Issue ID 參照來源工作。
+
+- Discussion 是以 Category 組織的討論。答案是討論內被採納的留言。
+- Wiki 是庫內文件區，Wiki Page 是可編輯與定址的頁面。
+- File 是庫內可保存原始檔及證據引用的資源，適用於文件、圖片及其他格式。File Revision 是可獨立引用的不可變版本。
+- Label 是庫內可多選的分類。Milestone 是庫內具期限或狀態的工作目標，每筆 Issue 同時至多指向一個 Milestone。
+- Reference 以來源 Repository 與穩定資源 ID 定位；顯示編號仍須連同資源路徑命名空間使用。
+
+- 容器公開摘要包含顯示標題。Owner 依版本變更可見性，私人是初始狀態。
+
+- Actions 是 Repository 的自動化能力與頁籤。Workflow 定義一次可觸發的工作流程，Workflow Run 記錄一次觸發與採用的 Workflow 版本。IAM Action 表示待授權的操作。 [Actions 規則](domain/actions/AGENTS.md)
+
+- Question 是可採納答案的 Discussion 分類格式。Answer 是該討論選定的留言引用；採納答案與關閉討論是獨立操作。
+
+庫內工作與活動的實作語意及來源規則見[業務模組](domain/issue/mentions.ts)與[章程](CONTEXT.md)。
+
+Repository Participants 是本平台的活動投影。Collaborator 取自目前有效授權，Outside Collaborator 另要求組織外身分與直接協作授權。撤權不刪除活動或 Issue 成果。

@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 730" width="1000" height="730" role="img" aria-labelledby="diagram-title diagram-description" font-family="Arial, Noto Sans CJK TC, Microsoft JhengHei, sans-serif">
+  <title id="diagram-title">Hexagonal Architecture Dependency Direction</title>
+  <desc id="diagram-description">Arrows represent source-code dependencies, not runtime calls. Domain does not depend on external implementations. A port is defined by the inner layer that needs the capability. A native transaction does not change the direction of source dependencies. The scheduled recovery entry depends on the event composition and the relevant recovery operations.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#8e9ba8" />
+    </marker>
+  </defs>
+  <polyline id="edge-composition-root-inbound-adapter" data-from="composition-root" data-to="inbound-adapter" points="500,115 500,160 170,160 170,210" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-composition-root-application" data-from="composition-root" data-to="application" points="500,115 500,210" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-composition-root-outbound-adapter" data-from="composition-root" data-to="outbound-adapter" points="500,115 500,160 830,160 830,210" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-inbound-adapter-application" data-from="inbound-adapter" data-to="application" points="315,265 355,265" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-application-domain" data-from="application" data-to="domain" points="500,320 500,420" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-application-outbound-port" data-from="application" data-to="outbound-port" points="570,320 570,365 780,365 780,420" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-outbound-adapter-outbound-port" data-from="outbound-adapter" data-to="outbound-port" points="830,320 830,420" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <g id="composition-root" role="group" aria-label="Composition Root">
+    <rect x="260" y="15" width="480" height="100" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="500.0" y="74.6" fill="white" font-size="30" font-weight="700" text-anchor="middle">Composition Root</text>
+  </g>
+  <g id="inbound-adapter" role="group" aria-label="Inbound Adapter">
+    <rect x="25" y="210" width="290" height="110" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="170.0" y="273.32" fill="white" font-size="26" font-weight="700" text-anchor="middle">Inbound Adapter</text>
+  </g>
+  <g id="application" role="group" aria-label="Application">
+    <rect x="355" y="210" width="290" height="110" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="500.0" y="273.32" fill="white" font-size="26" font-weight="700" text-anchor="middle">Application</text>
+  </g>
+  <g id="outbound-adapter" role="group" aria-label="Outbound Adapter">
+    <rect x="685" y="210" width="290" height="110" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="830.0" y="273.32" fill="white" font-size="26" font-weight="700" text-anchor="middle">Outbound Adapter</text>
+  </g>
+  <g id="domain" role="group" aria-label="Domain">
+    <rect x="355" y="420" width="290" height="100" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="500.0" y="479.28" fill="white" font-size="29" font-weight="700" text-anchor="middle">Domain</text>
+  </g>
+  <g id="outbound-port" role="group" aria-label="Outbound Port">
+    <rect x="685" y="420" width="290" height="100" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="830.0" y="478.64" fill="white" font-size="27" font-weight="700" text-anchor="middle">Outbound Port</text>
+  </g>
+  <text x="500" y="580" fill="#0b9389" font-size="31" font-weight="700" text-anchor="middle" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">Domain 不依賴外部技術實作</text>
+  <text x="500" y="620" fill="#82909f" font-size="27" font-weight="500" text-anchor="middle" font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif">Port 由需要該能力的內部層定義</text>
+  <g id="shared-technical-dependencies" role="group" aria-label="Shared technical dependencies outside the core">
+    <text x="500" y="669" fill="#526174" font-size="19" text-anchor="middle">Adapters and composition may depend on Integrations and shared Infrastructure.</text>
+    <text x="500" y="700" fill="#526174" font-size="19" text-anchor="middle">Integrations may depend on Infrastructure, which is independent of both providers and the core.</text>
+  </g>
+</svg>

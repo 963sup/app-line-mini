@@ -1,0 +1,32 @@
+import { projectTitle } from '../../../domain/project/project.ts'
+import type { ProjectListEntry } from '../../ports/out/project/list-my-projects.ts'
+
+export type CreateProjectInput = {
+  title: string
+  requestId: string
+  organizationId?: string
+  subject?: string
+}
+
+type WriteOwner = { id: string; version?: number }
+
+export async function createProject(
+  subject: string,
+  input: CreateProjectInput,
+  resolveOwner: (subject: string, organizationId?: string) => Promise<WriteOwner | undefined>,
+  persist: (
+    owner: WriteOwner,
+    title: string,
+  ) => Promise<Pick<ProjectListEntry, 'id' | 'number' | 'title'> | undefined>,
+) {
+  if (input.subject !== undefined && input.subject !== subject)
+    return { status: 'forbidden' } as const
+  const title = projectTitle(input.title)
+  if (!title) return { status: 'invalid' } as const
+  const owner = await resolveOwner(subject, input.organizationId)
+  if (!owner) return { status: 'forbidden' } as const
+  const project = await persist(owner, title)
+  return project?.title === title
+    ? ({ status: 'ok', project } as const)
+    : ({ status: 'conflict' } as const)
+}

@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.tanstack/
+.env
+.env.*
+!.env.example
+.data/
+graphify-out/
+test-results/
+playwright-report/
+.vercel/
+
+/.firebase-playwright.local.json
+/firebase-debug*.log
+/firestore-debug.log
+/ui-debug.log
+/.agents/skills/

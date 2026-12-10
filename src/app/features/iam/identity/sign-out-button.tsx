@@ -1,0 +1,33 @@
+import { LogOut } from 'lucide-react'
+import { Button } from '@/shadcn/components/ui/button'
+import { failureText } from '@/app/feedback/failure-text'
+import { useMutation } from '@tanstack/react-query'
+import { signOutMiniApp } from './mini-app-session'
+import { DropdownMenuItem } from '../../../../shadcn/components/ui/dropdown-menu'
+
+export function SignOutButton({ menu = false }: { menu?: boolean } = {}) {
+  const logout = useMutation({ mutationFn: signOutMiniApp })
+  return (
+    <>
+      {menu ? (
+        <DropdownMenuItem
+          closeOnClick={false}
+          disabled={logout.isPending}
+          onClick={() => logout.mutate()}
+        >
+          <LogOut aria-hidden="true" /> Sign out
+        </DropdownMenuItem>
+      ) : (
+        <Button
+          type="button"
+          className="mx-2 my-1 rounded-md px-2 py-1 text-sm hover:bg-sidebar-accent"
+          disabled={logout.isPending}
+          onClick={() => logout.mutate()}
+        >
+          登出
+        </Button>
+      )}
+      {logout.isError && <p role="alert">{failureText(logout.error)}</p>}
+    </>
+  )
+}

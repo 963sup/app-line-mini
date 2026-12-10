@@ -1,0 +1,48 @@
+.mini-app-content h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+
+.page-split {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.page-subnav {
+  display: flex;
+  min-width: 0;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  align-items: center;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.5rem;
+}
+
+.page-subnav > :is(a, button) {
+  flex: none;
+  white-space: nowrap;
+  border-radius: 0.375rem;
+  padding: 0.375rem 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+
+.page-subnav > :is(a, button):hover {
+  color: var(--foreground);
+  background: var(--muted);
+}
+
+.page-subnav > :is(a, button):is([aria-current='page'], [aria-current='true']) {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  font-weight: 600;
+}

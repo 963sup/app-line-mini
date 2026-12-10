@@ -1,0 +1,261 @@
+import { expect, test } from '@playwright/test'
+import { mockOwnerToken } from '../../mocks/config/mock-values.ts'
+import { loginThroughWorkspace, loginWithLine, readAccountId } from '../support/browser-firebase.ts'
+test('個人庫具名讀者從直接網址重讀，無法取得合約，撤權後移除庫名', async ({
+  page,
+  request,
+  browser,
+  baseURL,
+}) => {
+  const origin = new URL(baseURL!).origin,
+    headers = { origin }
+  const ownerId = await loginWithLine(request, origin, mockOwnerToken)
+  await loginThroughWorkspace(page, origin)
+  const uid = await readAccountId(page.request, origin)
+  const name = 'Named-' + crypto.randomUUID()
+  const created = await request.post('/api/repository/', { headers, data: { ownerId, name } })
+  expect(created.ok()).toBe(true)
+  const repositoryId = (await created.json()).repository.id
+  const target = { ownerId, repositoryId, uid }
+  test.slow()
+  const managerContext = await browser.newContext({ baseURL })
+  try {
+    const manager = await managerContext.newPage()
+    await loginThroughWorkspace(manager, origin, 'Local owner')
+    await manager.goto('/repositories/' + ownerId + '/' + repositoryId + '/settings')
+    await manager.getByRole('link', { name: 'Collaborators', exact: true }).click()
+    await manager.getByLabel('協作者 UID').fill(uid)
+    await manager.getByRole('button', { name: '授予讀取權' }).click()
+    const reader = manager
+      .getByRole('region', { name: 'Manage access' })
+      .getByRole('listitem')
+      .filter({ hasText: uid })
+    await expect(reader).toBeVisible()
+    await page.goto('/repositories/' + ownerId + '/' + repositoryId + '/contracts')
+    const title = page.getByRole('heading', { name, exact: true })
+    await expect(title).toBeVisible()
+    await page.reload()
+    await expect(title).toBeVisible()
+    await expect(page.getByRole('navigation', { name: 'Repository', exact: true })).toHaveCount(0)
+    expect(
+      (
+        await page.request.post('/api/repository/manage-access', {
+          headers,
+          data: { ...target, action: 'inspect-direct' },
+        })
+      ).status(),
+    ).toBe(403)
+    await reader.getByRole('button', { name: '撤回授權' }).click()
+    await expect(reader).toHaveCount(0)
+    await expect(title).toHaveCount(0)
+    await page.reload()
+    await expect(title).toHaveCount(0)
+  } finally {
+    await managerContext.close()
+  }
+})
+
+test('管理者從 Settings 送出邀請，受邀者從 Notifications 接受後才能開啟單庫', async ({
+  browser,
+  page,
+  request,
+  baseURL,
+}) => {
+  // 同一旅程跨兩個瀏覽器工作階段，涵蓋邀請、接受、寫入及即時撤權。
+  test.slow()
+  const origin = new URL(baseURL!).origin
+  const uid = await loginWithLine(request, origin, mockOwnerToken)
+  await loginThroughWorkspace(page, origin)
+  const ownerId = await readAccountId(page.request, origin)
+  const name = 'Invite-' + crypto.randomUUID()
+  const res = await page.request.post('/api/repository/', {
+    headers: { origin },
+    data: { ownerId, name },
+  })
+  expect(res.ok()).toBe(true)
+  const id = (await res.json()).repository.id
+  const path = '/repositories/' + ownerId + '/' + id
+  await page.goto(path + '/settings')
+  await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
+  await page.getByLabel('受邀者 UID').fill(uid)
+  await page.getByLabel('邀請權限').selectOption('write')
+  await page.getByRole('button', { name: '送出邀請' }).click()
+  await expect(page.getByText(/待接受/)).toBeVisible()
+  const context = await browser.newContext({ baseURL })
+  try {
+    const guest = await context.newPage()
+    await loginThroughWorkspace(guest, origin, 'Local owner')
+    await guest.goto(path)
+    await expect(guest.getByRole('alert').filter({ hasText: 'forbidden' })).toBeVisible()
+    await guest.goto('/notifications')
+    const row = guest.getByRole('listitem').filter({ hasText: id })
+    await row.getByRole('button', { name: '接受邀請' }).click()
+    await expect(row).toContainText('已接受')
+    await row.getByRole('link', { name: '開啟 Repository' }).click()
+    await expect(guest).toHaveURL((url) => url.pathname === path + '/issues')
+    await guest.getByText('New issue', { exact: true }).click()
+    const title = '協作者成果-' + crypto.randomUUID()
+    await guest.getByLabel('Issue 標題').fill(title)
+    await guest.getByRole('button', { name: '建立 Issue', exact: true }).click()
+    await expect(guest.getByRole('button', { name: '#1 ' + title + ' · 開啟' })).toBeVisible()
+    await page.getByRole('button', { name: '移除協作授權' }).click()
+    await expect(guest.getByRole('navigation', { name: 'Repository', exact: true })).toHaveCount(0)
+    await guest.reload()
+    await expect(guest.getByRole('alert').filter({ hasText: 'forbidden' })).toBeVisible()
+    await page.goto(path + '/issues')
+    await expect(page.getByRole('button', { name: '#1 ' + title + ' · 開啟' })).toBeVisible()
+  } finally {
+    await context.close()
+  }
+})
+
+test('People 依企業歸屬去重外部協作者，直接網址、重載與撤銷同步', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  test.setTimeout(120_000)
+  const origin = new URL(baseURL!).origin,
+    headers = { origin }
+  const uid = await loginWithLine(request, origin, mockOwnerToken)
+  await loginThroughWorkspace(page, origin)
+  const ownerId = 'organization:' + crypto.randomUUID(),
+    enterpriseId = 'enterprise:' + crypto.randomUUID()
+  const post = async (path: string, data: object) => {
+    const response = await page.request.post('/api/' + path, { headers, data })
+    expect(response.ok()).toBe(true)
+    return response.json()
+  }
+  await post('account/manage-owners', {
+    action: 'create',
+    accountId: ownerId,
+    name: 'Governance ' + crypto.randomUUID(),
+  })
+  await post('account/manage-owners', {
+    action: 'create',
+    accountId: enterpriseId,
+    organizationId: ownerId,
+    name: 'Enterprise ' + crypto.randomUUID(),
+  })
+  const ids: string[] = []
+  for (let index = 0; index < 2; index++) {
+    const { repository } = await post('repository/', { ownerId, name: 'Source ' + index })
+    ids.push(repository.id)
+    await post('repository/manage-access', {
+      ownerId,
+      repositoryId: repository.id,
+      action: 'set-role',
+      role: 'read',
+      version: 0,
+      uid,
+    })
+  }
+  await test.step('組織庫的 People 顯示有效角色、搜尋和外部協作者', async () => {
+    const path = '/repositories/' + encodeURIComponent(ownerId) + '/' + ids[0]
+    await page.goto(path + '/pulse')
+    await page
+      .getByRole('navigation', { name: 'Repository Insights' })
+      .getByRole('link', { name: 'People', exact: true })
+      .click()
+    await expect(page).toHaveURL(/\/insights\/people$/)
+    const people = page.getByRole('list', { name: 'People with repository access' })
+    await expect(people.getByRole('listitem')).toHaveCount(2)
+    await expect(people.getByRole('listitem').filter({ hasText: 'Local developer' })).toContainText(
+      'admin',
+    )
+    await page.getByRole('button', { name: 'Outside collaborators' }).click()
+    await expect(people.getByRole('listitem')).toHaveCount(1)
+    const collaborator = people.getByRole('link', { name: 'Local owner' })
+    await expect(collaborator).toHaveAttribute('href', new RegExp('/profile/' + uid))
+    const search = page.getByRole('searchbox', { name: 'Find a user' })
+    await search.fill('missing')
+    await expect(page.getByText('No people found.')).toBeVisible()
+    await search.fill('local OWNER')
+    await expect(collaborator).toBeVisible()
+    await page.reload()
+    await expect(people.getByRole('listitem')).toHaveCount(2)
+    const response = await request.post('/api/repository/manage-access', {
+      headers,
+      data: { action: 'inspect-direct', ownerId, repositoryId: ids[0] },
+    })
+    expect(response.status()).toBe(403)
+  })
+
+  await test.step('個人庫的洞察沒有 People 入口', async () => {
+    const personalOwnerId = await readAccountId(page.request, origin)
+    const { repository } = await post('repository/', {
+      ownerId: personalOwnerId,
+      name: 'Personal ' + crypto.randomUUID(),
+    })
+    const path = '/repositories/' + encodeURIComponent(personalOwnerId) + '/' + repository.id
+    await page.goto(path + '/pulse')
+    const insights = page.getByRole('navigation', { name: 'Repository Insights' })
+    await expect(insights.getByRole('link', { name: 'Pulse' })).toBeVisible()
+    await expect(insights.getByRole('link', { name: 'People', exact: true })).toHaveCount(0)
+    await page.goto(path + '/insights/people')
+    await expect(page.getByRole('heading', { name: '找不到頁面', exact: true })).toBeVisible()
+  })
+
+  for (const [path, id] of [
+    ['enterprises', enterpriseId],
+    ['organizations', ownerId],
+  ]) {
+    await page.goto(
+      '/' +
+        path +
+        '/' +
+        encodeURIComponent(id) +
+        '?' +
+        new URLSearchParams({ workspace: id, section: 'people', people: 'outside' }),
+    )
+    const panel = page.getByRole('tabpanel', { name: 'Outside collaborators', exact: true })
+    await expect(panel).toContainText(uid)
+    await expect(panel.getByRole('link')).toHaveCount(2)
+    await page.reload()
+    await expect(panel).toContainText(uid)
+  }
+  for (const repositoryId of ids)
+    await post('repository/manage-access', {
+      ownerId,
+      repositoryId,
+      action: 'set-role',
+      role: null,
+      version: 1,
+      uid,
+    })
+  await expect(
+    page.getByRole('tabpanel', { name: 'Outside collaborators', exact: true }),
+  ).toContainText('尚無外部協作者。', { timeout: 20_000 })
+})
+
+test('協作者分享連結先預覽，確認後才能開啟私人儲存庫', async ({ browser, page, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  await loginThroughWorkspace(page, origin)
+  const ownerId = await readAccountId(page.request, origin)
+  const name = 'Share-' + crypto.randomUUID()
+  const created = await page.request.post('/api/repository/', {
+    headers: { origin },
+    data: { ownerId, name },
+  })
+  expect(created.ok()).toBe(true)
+  const id = (await created.json()).repository.id
+  const path = '/repositories/' + ownerId + '/' + id
+  await page.goto(path + '/settings')
+  await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
+  await page.getByRole('button', { name: '建立協作者邀請連結' }).click()
+  const link = await page.getByLabel('複製邀請連結').inputValue()
+  const context = await browser.newContext({ baseURL })
+  try {
+    const guest = await context.newPage()
+    await loginThroughWorkspace(guest, origin, 'Local owner')
+    await guest.goto(link)
+    await expect(guest.getByRole('heading', { name: '儲存庫協作者邀請' })).toBeVisible()
+    await expect(guest.getByText(name, { exact: false })).toBeVisible()
+    await guest.reload()
+    await guest.getByRole('button', { name: '接受協作者邀請' }).click()
+    await guest.getByRole('link', { name: '開啟儲存庫' }).click()
+    await expect(guest.getByRole('heading', { name, exact: true })).toBeVisible()
+  } finally {
+    await context.close()
+  }
+})

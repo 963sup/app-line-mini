@@ -1,0 +1,247 @@
+import { createHash } from 'node:crypto'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import { firestoreRepositories, type RepositoryScope } from './repository.server.ts'
+import type { SaveLabel } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { SaveMilestone } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { Label, ReadLabels } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { ReadMilestones } from '../../../../contexts/repository/contracts/persistence.ts'
+
+type LabelRecord = Omit<Label, 'id' | 'assigned'> & { repositoryId: string; deleted: boolean }
+type MilestoneRecord = {
+  repositoryId: string
+  number: number
+  title: string
+  description: string
+  dueOn: string | null
+  state: 'open' | 'closed' | 'deleted'
+  version: number
+}
+const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+
+export function firestoreClassifications(db: Firestore, scope: RepositoryScope) {
+  const { repositoryId, subject } = scope
+  const repository = firestoreRepositories(db)
+  const issues = db.collection('issues')
+  const labels = db.collection('labels')
+  const labelNames = db.collection('repositoryLabelNames')
+  const labelAssignments = db.collection('labelAssignments')
+  const milestones = db.collection('milestones')
+  const milestoneNumbers = db.collection('milestoneNumbers')
+  const issueMilestones = db.collection('issueMilestones')
+
+  async function readAt<T>(transaction: Transaction, query: FirebaseFirestore.Query) {
+    const result = await transaction.get(query.where('repositoryId', '==', repositoryId))
+    return result.docs.map((doc) => ({ ...(doc.data() as T), id: doc.id }))
+  }
+
+  async function writable(transaction: Transaction) {
+    const current = await repository.scope(transaction, scope)
+    return !!current && !current.archived
+  }
+
+  const listLabels: ReadLabels = (target) =>
+    db.runTransaction(
+      async (transaction) => {
+        if (!(await repository.readable(repositoryId, subject, transaction))) return []
+        const entries = await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
+        const assigned = target
+          ? await transaction.get(
+              labelAssignments.where('targetId', '==', target.id).where('kind', '==', target.kind),
+            )
+          : undefined
+        const active = new Set(
+          assigned?.docs
+            .filter((edge) => edge.get('repositoryId') === repositoryId)
+            .map((edge) => edge.get('labelId')),
+        )
+        return entries
+          .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+          .map(({ id, name, color, description, version }) => ({
+            id,
+            name,
+            color,
+            description,
+            version,
+            assigned: active.has(id),
+          }))
+      },
+      { readOnly: true },
+    )
+
+  const saveLabel: SaveLabel = (command) =>
+    db.runTransaction(async (transaction) => {
+      if (!(await writable(transaction))) return false
+      const reference = labels.doc(command.id)
+      const current = (await transaction.get(reference)).data() as LabelRecord | undefined
+      if (current && (current.repositoryId !== repositoryId || current.deleted)) return false
+      if (command.action === 'assign' || command.action === 'unassign') {
+        if (!current) return false
+        const { id, kind } = command.target
+        const collection = kind === 'issue' ? issues : db.collection('discussions')
+        if ((await transaction.get(collection.doc(id))).get('repositoryId') !== repositoryId)
+          return false
+        const edge = labelAssignments.doc(key(kind, id, command.id))
+        if (command.action === 'assign')
+          transaction.set(edge, { repositoryId, labelId: command.id, targetId: id, kind })
+        else {
+          if (!(await transaction.get(edge)).exists) return false
+          transaction.delete(edge)
+        }
+        return true
+      }
+      if (command.action === 'delete') {
+        if (current?.version !== command.version) return false
+        const edges = await transaction.get(labelAssignments.where('labelId', '==', command.id))
+        for (const edge of edges.docs) transaction.delete(edge.ref)
+        transaction.delete(labelNames.doc(key(repositoryId, current.name.toLowerCase())))
+        transaction.update(reference, { deleted: true, version: current.version + 1 })
+        return true
+      }
+      if (!('name' in command)) return false
+      const { name, color, description, version } = command
+      if (command.action === 'create' && current)
+        return (
+          current.version === 1 &&
+          current.name === name &&
+          current.color === color &&
+          current.description === description
+        )
+      if (command.action === 'edit' && current?.version !== version) return false
+      const normalized = name.toLowerCase()
+      if (current?.name.toLowerCase() !== normalized) {
+        const reserved = labelNames.doc(key(repositoryId, normalized))
+        if ((await transaction.get(reserved)).exists) return false
+        if (current)
+          transaction.delete(labelNames.doc(key(repositoryId, current.name.toLowerCase())))
+        transaction.create(reserved, { labelId: command.id })
+      }
+      transaction.set(reference, {
+        repositoryId,
+        name,
+        color,
+        description,
+        version: current ? current.version + 1 : 1,
+        deleted: false,
+      } satisfies LabelRecord)
+      return true
+    })
+
+  const listMilestones: ReadMilestones = (issueId) =>
+    db.runTransaction(
+      async (transaction) => {
+        if (!(await repository.readable(repositoryId, subject, transaction))) return []
+        const entries = await readAt<MilestoneRecord>(transaction, milestones)
+        const assigned = issueId
+          ? (await transaction.get(issueMilestones.doc(issueId))).get('milestoneId')
+          : undefined
+        return entries
+          .flatMap(({ id, number, title, description, dueOn, state, version }) =>
+            state === 'deleted'
+              ? []
+              : [
+                  {
+                    id,
+                    number,
+                    title,
+                    description,
+                    dueOn,
+                    state,
+                    version,
+                    assigned: id === assigned,
+                  },
+                ],
+          )
+          .sort((a, b) => a.number - b.number)
+      },
+      { readOnly: true },
+    )
+
+  const saveMilestone: SaveMilestone = (command) =>
+    db.runTransaction(async (transaction) => {
+      if (!(await writable(transaction))) return false
+      const reference = milestones.doc(command.id)
+      const current = (await transaction.get(reference)).data() as MilestoneRecord | undefined
+      if (current && (current.repositoryId !== repositoryId || current.state === 'deleted'))
+        return false
+      if (command.action === 'assign' || command.action === 'unassign') {
+        if (
+          !current ||
+          (await transaction.get(issues.doc(command.issueId))).get('repositoryId') !== repositoryId
+        )
+          return false
+        const assignment = issueMilestones.doc(command.issueId)
+        const previous = (await transaction.get(assignment)).get('milestoneId')
+        if (command.action === 'unassign') {
+          if (previous !== command.id) return false
+          transaction.delete(assignment)
+        } else {
+          if (previous !== undefined && previous !== command.id && previous !== command.previousId)
+            return false
+          if (previous === undefined && command.previousId !== null) return false
+          transaction.set(assignment, { repositoryId, milestoneId: command.id })
+        }
+        return true
+      }
+      if ('title' in command) {
+        const { title, description, dueOn, version } = command
+        if (command.action === 'create') {
+          if (current)
+            return (
+              current.version === 1 &&
+              current.title === title &&
+              current.description === description &&
+              current.dueOn === dueOn
+            )
+          const counter = milestoneNumbers.doc(repositoryId)
+          const number = Number((await transaction.get(counter)).get('last') ?? 0) + 1
+          transaction.set(counter, { last: number })
+          transaction.create(reference, {
+            repositoryId,
+            title,
+            description,
+            dueOn,
+            number,
+            version: 1,
+            state: 'open',
+          } satisfies MilestoneRecord)
+        } else {
+          if (current?.version !== version) return false
+          transaction.update(reference, { title, description, dueOn, version: version + 1 })
+        }
+        return true
+      }
+      if (!('version' in command) || current?.version !== command.version) return false
+      const state = { close: 'closed', reopen: 'open', delete: 'deleted' }[command.action]
+      if (state === current.state) return false
+      if (state === 'deleted') {
+        const assignments = await transaction.get(
+          issueMilestones.where('milestoneId', '==', command.id),
+        )
+        for (const assignment of assignments.docs) transaction.delete(assignment.ref)
+      }
+      transaction.update(reference, { state, version: current.version + 1 })
+      return true
+    })
+
+  async function copyDiscussionLabels(
+    transaction: Transaction,
+    discussionId: string,
+    issueId: string,
+  ) {
+    const assigned = await transaction.get(
+      labelAssignments.where('targetId', '==', discussionId).where('kind', '==', 'discussion'),
+    )
+    for (const edge of assigned.docs) {
+      if (edge.get('repositoryId') !== repositoryId) continue
+      const labelId = String(edge.get('labelId'))
+      transaction.create(labelAssignments.doc(key('issue', issueId, labelId)), {
+        repositoryId,
+        labelId,
+        targetId: issueId,
+        kind: 'issue',
+      })
+    }
+  }
+
+  return { listLabels, saveLabel, listMilestones, saveMilestone, copyDiscussionLabels }
+}

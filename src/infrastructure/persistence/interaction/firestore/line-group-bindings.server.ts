@@ -1,0 +1,97 @@
+import { canConsumeGroupLookup } from '../../../../contexts/interaction/contracts/persistence.ts'
+import { createHash, randomUUID } from 'node:crypto'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type {
+  GroupBinding,
+  LineGroupInteraction,
+} from '../../../../contexts/interaction/contracts/persistence.ts'
+import type { ResourceScope } from '../../../../core/resource/scope.ts'
+
+const hash = (value: string) => createHash('sha256').update(value).digest('hex')
+
+export function lineGroupBindings(db: Firestore) {
+  const records = db.collection('lineGroupBindings')
+  const departures = db.collection('lineGroupDepartures')
+  const interactions = db.collection('lineGroupInteractions')
+  const scopeKey = ({ kind, id }: ResourceScope) => JSON.stringify([kind, id])
+  const bindingRef = (resource: ResourceScope, groupId: string) =>
+    records.doc(hash(JSON.stringify([scopeKey(resource), groupId])))
+  const lookup = (subject: string, groupId: string) =>
+    db.collection('lineGroupLookups').doc(hash(JSON.stringify([subject, groupId])))
+  const interactionRef = (destination: string, eventId: string) =>
+    interactions.doc(hash(JSON.stringify([destination, eventId])))
+
+  async function isPresent(binding: GroupBinding, tx: Transaction) {
+    const departure = await tx.get(departures.doc(binding.groupId))
+    const departedAt = departure.get('timestamp')
+    return typeof departedAt !== 'number' || departedAt < binding.capturedAt
+  }
+
+  return {
+    async list(resource: ResourceScope, tx: Transaction) {
+      const snapshot = await tx.get(records.where('scope', '==', scopeKey(resource)))
+      return snapshot.docs.map((doc) => doc.data() as GroupBinding)
+    },
+    async forGroup(groupId: string, tx: Transaction) {
+      const snapshot = await tx.get(records.where('groupId', '==', groupId))
+      return snapshot.docs.map((doc) => doc.data() as GroupBinding).filter((row) => row.resource)
+    },
+    isPresent,
+    async identify(subject: string, groupId: string, timestamp: number) {
+      const ref = lookup(subject, groupId)
+      await db.runTransaction(async (tx) => {
+        const previous = (await tx.get(ref)).get('timestamp')
+        if (typeof previous !== 'number' || previous < timestamp) tx.set(ref, { timestamp })
+      })
+    },
+    async bind(
+      tx: Transaction,
+      input: Pick<
+        GroupBinding,
+        'resource' | 'ownerId' | 'incarnation' | 'groupId' | 'subject' | 'capabilities'
+      >,
+      now: number,
+    ) {
+      const ref = lookup(input.subject, input.groupId)
+      const verification = await tx.get(ref)
+      const capturedAt = verification.get('timestamp')
+      if (!canConsumeGroupLookup(verification.get('used'), capturedAt, now)) return false
+      const binding: GroupBinding = {
+        ...input,
+        capturedAt,
+        state: 'active',
+        revision: randomUUID(),
+        activatedAt: now,
+      }
+      if (!(await isPresent(binding, tx))) return false
+      tx.set(bindingRef(input.resource, input.groupId), {
+        ...binding,
+        scope: scopeKey(input.resource),
+      })
+      tx.update(ref, { used: true })
+      return true
+    },
+    update(tx: Transaction, binding: GroupBinding, renewDeliveryRevision: boolean) {
+      tx.update(bindingRef(binding.resource, binding.groupId), {
+        ...binding,
+        revision: renewDeliveryRevision ? randomUUID() : binding.revision,
+      })
+    },
+    remove(tx: Transaction, resource: ResourceScope, groupId: string) {
+      tx.delete(bindingRef(resource, groupId))
+    },
+    async leave(groupId: string, timestamp: number) {
+      await db.runTransaction(async (tx) => {
+        const ref = departures.doc(groupId)
+        const previous = (await tx.get(ref)).get('timestamp')
+        if (typeof previous !== 'number' || previous < timestamp) tx.set(ref, { timestamp })
+      })
+    },
+    async hasInteraction(tx: Transaction, destination: string, eventId: string) {
+      return (await tx.get(interactionRef(destination, eventId))).exists
+    },
+    recordInteraction(tx: Transaction, destination: string, entry: LineGroupInteraction) {
+      tx.create(interactionRef(destination, entry.eventId), entry)
+    },
+  }
+}

@@ -1,0 +1,343 @@
+# 限界上下文目錄
+
+Contexts 持有業務事實、用例與不變量。各 Context 的章程與通用語言記錄業務邊界及交付狀態。遵循[共同規則](AGENTS.md)、[現行架構](../../docs/development/architecture.md)及 [V2 目標架構](../../docs/development/architecture-change-v2.md)；本文不自行擴大現行匯入權限。
+
+## 七項業務操作語意
+
+以實際行為而非框架、畫面或資料表推導用例。七項是共同分析語言與驗收維度，不是固定的執行順序、資料結構或必須各自建立的程式模組。
+
+| 語意 | 本質問題 | 設計與所有權 |
+| --- | --- | --- |
+| Actor（行為主體） | 誰正在操作、代表誰？ | 服務端從可信憑證建立 Principal；具名系統工作依其可信執行上下文，匿名依明確公開政策。不得用呼叫者提供的身分、所選帳戶或資源 Owner 替代實際操作者。 |
+| Resource（資源） | 操作什麼資源、實際歸屬何處？ | 來源 Context 以穩定識別及關係解析真實資源與 Scope；建立時解析目標容器及預定資源，不假設尚未存在的資源已有 ID。 |
+| Action（操作） | 使用者或系統要完成什麼行為？ | 來源 Application 的具名 Command／Query；HTTP method、RPC、UI、Webhook 只是入口，不能替代業務意圖。 |
+| Authorization（授權） | 此 Actor 對此 Resource 是否具有執行 Action 的資格？ | IAM 與來源用例依有效身分、成員、角色、權限、可見性及存取政策判定；預設拒絕，具名匿名政策除外。 |
+| Policy（業務規則） | 即使具備資格，這項行為是否符合業務規則？ | 來源 Domain／Application 維護前置條件、合法關係、不變量與治理限制。IAM 自有 Policy 仍指其存取與治理政策；不得因本模型搬移或重新定義既有領域詞彙。 |
+| State（狀態） | 目前事實為何、允許讀到什麼、成功後如何改變？ | Query 依可見範圍回傳結果而不改變業務事實；Command 依來源規則計算或執行合法轉移，必要時於原子一致性邊界核對前置狀態與版本。拒絕不得造成被拒絕的業務效果。 |
+| Event（事件） | 實際發生了什麼事實？ | 來源 Context 定義有意義的領域事實與必要事件；需要可靠交付時，業務狀態與待送事件原子保存，提交後再對外投遞。不得將請求意圖、失敗或未確認結果當作成功事實。 |
+
+概念上，命令只有在適用的授權與業務規則均成立、必要狀態條件有效時才可提交；授權和 Policy 可共享必要事實，但不可互相替代。查詢不必產生領域事件，未改變狀態也不必製造成功事件；具業務意義的讀取事實或拒絕紀錄依來源既有規格獨立處理。此模型不要求所有操作都有相同七個參數、七個物件或七個檔案，不新增通用 Operation Engine、Policy Engine 或強制 Event Sourcing。
+
+### 開發與驗收範例：關閉 Issue
+
+- Actor：已驗證的操作者。
+- Resource：來源 Repository 的 Issue，以穩定 ID 及真實歸屬定位。
+- Action：close Issue，而非任意更新文件。
+- Authorization：按來源 Repository／IAM 規則檢查該操作者的關閉資格。
+- Policy：依來源 Issue 規則核對可關閉狀態與合法 CloseReason。
+- State：依現行版本條件將開啟狀態轉為關閉，更新必要版本；過期版本或不合法轉移不得覆寫。
+- Event：若來源規格要求 issue.closed，成功提交才形成可投遞事實；重送依既有事件與操作契約處理。
+
+原始碼入口：[具名用例](repository/application/commands/issue/manage-issue.ts)、[狀態規則](repository/domain/issue/issue.ts)、[Issue 領域指引](repository/domain/issue/AGENTS.md)。驗收依實際用例選擇合法操作、未授權、已授權但規則不符、適用的版本衝突／重送／並行，核對回應、權威狀態與必要事件。七項語意可直接記錄於既有章程、契約及測試，不新增逐操作表單或機械化文件產生器。
+
+## 目錄結構
+
+目錄順序為 **Bounded Context → Hexagonal Architecture Layer → Domain Module → DDD Building Blocks**。Domain 模組按通用語言與業務責任命名。單一模型可直接置於模組內，資料表與技術框架不決定聚合邊界。
+
+```plaintext
+src/contexts/<context>/
+├── domain/
+│   └── <domain-module>/       # 具共同語言、生命週期或不變量的業務模組
+│       ├── <model>.ts
+│       └── events/            # 有多個相關構件時才按 DDD Building Block 細分
+├── application/
+│   ├── commands/<業務模組>/
+│   ├── queries/<業務模組>/
+│   ├── event-handlers/<業務模組>/
+│   └── ports/{in,out}/<業務模組>/
+├── contracts/
+│   ├── index.ts               # 跨 Context 的公開契約
+│   ├── client.ts              # 瀏覽器可使用的模型
+│   ├── application.ts         # Bootstrap 可組裝的用例
+│   ├── persistence.ts         # 出站實作所需 Port 和模型
+│   └── operations/            # Valibot 傳輸契約
+├── tests/
+│   ├── domain/
+│   ├── application/<業務模組>/
+│   └── integration/<業務模組>/
+├── AGENTS.md
+├── CONTEXT.md
+├── language.md
+└── firestore-collections.json # 宣告來源 Adapter 使用的 Admin Firestore 根集合
+```
+
+以上為按需建立的構件模板，不要求每個 Context 具備全部子目錄或公開入口。尚未交付的能力維持現有章程與指引，不提前實作。
+
+## 職責矩陣
+
+| Context                                 | 責任                                              | 通用語言                         |
+| --------------------------------------- | ------------------------------------------------- | -------------------------------- |
+| [Account](account/CONTEXT.md)           | 帳戶、組織結構、公開 Profile、Follow 與個人成就   | [詞彙](account/language.md)      |
+| [IAM](iam/CONTEXT.md)                   | 成員資格、角色指派與授權決策                      | [詞彙](iam/language.md)          |
+| [Repository](repository/CONTEXT.md)     | 儲存庫與來源資源、庫內 Actions 和來源事件         | [詞彙](repository/language.md)   |
+| [Project](project/CONTEXT.md)           | 專案容器、項目收錄、草稿與已儲存視圖              | [詞彙](project/language.md)      |
+| [Contract](contract/CONTEXT.md)         | 合約、履約標的、生效基準及證據引用                | [詞彙](contract/language.md)     |
+| [Notification](notification/CONTEXT.md) | 個人收件匣狀態、訂閱及通知派送資格                | [詞彙](notification/language.md) |
+| [Interaction](interaction/CONTEXT.md)   | 外部介面綁定、能力、交互紀錄與群組訊息政策及摘要  | [詞彙](interaction/language.md)  |
+| [Explore](explore/CONTEXT.md)           | 依來源授權探索 Repository 與 Project              | [詞彙](explore/language.md)      |
+| [Automation](automation/CONTEXT.md)     | 待界定的能力，已交付的 Actions 由 Repository 維護 | [詞彙](automation/language.md)   |
+
+業務事實以來源 Context 為準，IAM 評估授權，衍生索引、通知或 UI 不取得來源所有權。Automation 的待界定狀態不表示既有 Repository Actions 應立即搬移。
+
+## 靜態依賴
+
+```mermaid
+flowchart TD
+  subgraph ENTRY["公開消費者"]
+    UI["App / Browser"]
+    R["Routes"]
+    O["Bootstrap operations / dependencies"]
+    S["Bootstrap events"]
+    I["Infrastructure Adapters"]
+    BUS["Event Bus"]
+  end
+  subgraph CT["contexts/"]
+    subgraph A["Context A · 消費能力 / 發布事件"]
+      AC["contracts/client.ts"]
+      AT["contracts/operations/"]
+      AU["contracts/application.ts"]
+      AX["contracts/index.ts / events"]
+      AP["contracts/persistence.ts / 具名 Port"]
+      AA["application/"]
+      AD["domain/"]
+      AO["application/ports/"]
+    end
+    subgraph B["Context B · 來源能力 / 消費事件"]
+      BX["contracts/index.ts"]
+      BU["contracts/application.ts"]
+      BP["contracts/persistence.ts / 具名 Port"]
+      BA["application/"]
+      BD["domain/"]
+      BO["application/ports/"]
+    end
+  end
+  CORE["core/"]
+  UI --> AC
+  R --> AT
+  O --> AU
+  O --> AP
+  O --> BU
+  O --> I
+  S --> AX
+  S --> BU
+  S --> BUS
+  AU --> AA
+  AA --> AD
+  AA --> AO
+  AP --> AO
+  AA -->|"已登記的跨域契約"| BX
+  BU --> BA
+  BA --> BD
+  BA --> BO
+  BP --> BO
+  BA -->|"已登記的整合事件契約"| AX
+  I --> AP
+  I --> BP
+  AA --> CORE
+  BA --> CORE
+  AD --> CORE
+  BD --> CORE
+```
+
+箭頭為主要靜態依賴示例，不是 Runtime 呼叫順序或完整 AST 清冊。subgraph 表示責任歸屬，不授權組內任意匯入。A/B 是角色示例，不表示所有配對都可雙向依賴；不得形成模組循環。B 的 client、operations 等公開面依需求存在，圖省略。事件發布者不匯入訂閱者；訂閱者消費來源事件契約。跨域協作的 Runtime 見「業務狀態與一致性管理」。
+
+## 依賴白名單
+
+| 匯入來源 | 允許依賴 | 禁止依賴 |
+| --- | --- | --- |
+| domain/ | 同域純業務構件、Core、已登記的必要純跨域契約 | Application、I/O 實作、傳輸 schema |
+| application/ | 同域 Domain、Port、必要契約、Core、已登記跨域契約 | 他域私有用例、Adapter、Bootstrap、傳輸 schema |
+| application/ports/ | 必要純型別、同域模型與 Core、已登記跨域契約 | 具體 Adapter、呼叫端用例、SDK |
+| contracts/index.ts、contracts/events/ | 來源公開型別、純業務契約、整合事件 | 私有用例實作及特權技術模組 |
+| contracts/client.ts | Browser-safe 模型與必要純契約 | 特權模組及服務端用例 |
+| contracts/operations/ | 輸入輸出 schema、Operation metadata、必要純契約 | 用例實作、Adapter、特權環境 |
+| contracts/application.ts | 同域具名用例及必要契約 | Bootstrap、Infrastructure |
+| contracts/persistence.ts | 同域 Port、必要模型與不變量 | Adapter 實作、Bootstrap |
+
+跨 Context 只使用來源 contracts/index.ts 或現行規範明確指定的具名契約；不得藉 barrel、型別匯入、動態匯入或間接依賴規避所有權。Domain 與 Application 不得匯入 App、Routes、Bootstrap、Infrastructure、Environments 或平台 SDK。必要純驗證工具依現行架構規範使用。禁止循環。遇到 V2 與現行檢查差異先記錄並同步修正，不自行新增例外。
+
+## 內部構件分類
+
+| 構件 | 安置與責任 |
+| --- | --- |
+| Aggregate / Entity / Value Object | domain/ 業務模組；依生命週期、識別及不變量分類 |
+| Domain Policy / Service | domain/；表達業務規則，不執行 I/O |
+| Domain Event | domain/ 所屬模組的 events/；來源內部語意 |
+| Command / Query / Event Handler | application/；具名用例、查詢、事件消費 |
+| Inbound / Outbound Port | application/ports/{in,out}/；由需要能力的 Context 定義 |
+| Integration Event | contracts/events/，經 contracts/index.ts 或既有具名契約公開 |
+| Transport Contract | contracts/operations/；Valibot schema、穩定 Operation ID |
+| Tests / Charter / Language | tests/、CONTEXT.md、language.md；驗證與定義業務邊界 |
+
+- **MUST** 用 Context 的通用語言命名領域檔案。內部事件放在 `domain/<domain-module>/events/`。向其他 Context 公開時，於 `contracts/events/` 定義整合事件並由 `contracts/index.ts` 匯出。
+- **MAY** 依協定和實作需要選用圖中的子目錄。加入第一個實作時建立目錄。
+
+不依資料表或技術 SDK 劃分 Aggregate，不因形式完整建立空目錄、通用 Aggregate Base Class 或全域 Bus。
+
+## 程式安置決策樹
+
+```mermaid
+flowchart TD
+  Q["新增或修改構件"] --> A{"屬於具體業務事實或用例？"}
+  A -->|否| X["依責任選 Core / App / Routes / Infrastructure / Environments"]
+  A -->|是| B["依章程與通用語言選來源 Context"]
+  B --> C{"規則、模型或合法狀態轉移？"}
+  C -->|是| D["domain/"]
+  C -->|否| E{"具名操作、查詢或事件消費？"}
+  E -->|是| F["application/"]
+  E -->|否| G{"需外部能力或 I/O 介面？"}
+  G -->|是| H["application/ports/；實作留外部"]
+  G -->|否| I{"其他消費者需要公開契約？"}
+  I -->|是| J["contracts/ 依消費者選入口"]
+  I -->|否| K["留在原業務模組或重新判定責任"]
+```
+
+跨域時先定位事實所有者、消費者、契約方向、授權、一致性、錯誤與測試，再依[具名跨域契約](#具名跨域契約)確認。不可因操作同時涉及兩域便將業務規則移入 Bootstrap 或 Core。新增 Context 須有可辨識的業務語言與責任邊界；不因新增工具、頁面或技術平台而建立。
+
+## 公開入口
+
+| 公開面 | 指定消費者 |
+| --- | --- |
+| contracts/index.ts | 其他 Context，依具名跨域關係 |
+| contracts/client.ts | App / Browser 及必要傳輸映射 |
+| contracts/application.ts | Bootstrap 的具名用例組裝 |
+| contracts/persistence.ts | Infrastructure 及 Bootstrap 所需 Port 與資料協定 |
+| contracts/operations/ | HTTP / RPC 入站 Adapter |
+| 其他具名契約 | 現行規範指定的消費者 |
+
+不要求每個 Context 提供所有入口；不得暴露整個私有目錄。來源契約的公開模型不得反向匯入消費者。Operation 實作遵循[操作契約指南](../core/operation/README.md)。
+
+## 命名規範
+
+以各 Context 的 language.md 為準。目錄與檔案採 kebab-case，型別採 PascalCase，函式採 camelCase；Command、Query 與具名組裝使用具體業務動詞及資源詞根，避免模糊的 execute、parse、perform 公開值匯出。維持已發布 Operation ID、資源識別、事件及 wire format 的相容性。更多見[目錄分類規範](../../docs/development/context-structure.md)。
+
+## 業務狀態與一致性管理
+
+| 模式 | 靜態依賴 | Runtime |
+| --- | --- | --- |
+| 純契約 | A → B 公開契約 | 使用來源語意、型別或純政策 |
+| 同步查詢／命令 | A → 自身 Port；Bootstrap → B 公開用例及 A 公開 Port | 注入 B 的具名能力；B 維持來源政策 |
+| 整合事件 | B Handler → A 公開事件；Bootstrap → 事件、Handler 與 Bus | A 提交來源狀態及可靠投遞紀錄，Bus 投遞 B |
+| 同交易協作 | Bootstrap → 雙方公開 Port、用例與 Adapter | 必要時共用交易範圍，各自資料所有者讀寫 |
+
+```mermaid
+sequenceDiagram
+  participant O as Bootstrap
+  participant A as Context A
+  participant P as A 注入 Port
+  participant B as Context B 公開能力
+  O->>A: 組裝依賴並執行用例
+  A->>P: 請求來源事實或能力
+  P->>B: 依具名契約呼叫
+  B->>B: 來源授權與不變量
+  B-->>P: 來源結果
+  P-->>A: 映射結果
+  A->>A: 自身業務政策
+  A-->>O: 結果
+```
+
+資料根集合所有權依各 Context 的 firestore-collections.json；無集合或未交付者依章程明確記錄。禁止直接操作其他 Context 的私有集合。強一致需求才共用交易；外部不可回滾副作用不在可重試交易 callback 執行。可靠事件依來源提交、目的端去重及重送測試驗收。同步、事件與交易是不同協作模式，不因 Runtime 雙向流動就允許靜態循環。
+
+## 具名跨域契約
+
+### Interaction × Account
+
+群組管理查詢使用 Account 公開的組織、Owner 與 Team 識別規則。[交談授權](interaction/application/queries/binding/authorize-conversation.ts)與[簽到授權](interaction/application/queries/binding/authorize-bound-attendance.ts)也使用同一組織識別規則，分別重驗交談政策與場次操作的綁定。Bootstrap 在同一交易內提供帳戶歸屬與 IAM 管理權，Interaction 據此決定可綁定資源及能力。任一來源讀取失敗會中止該次查詢。[管理範圍查詢](interaction/application/queries/binding/resolve-line-resource.ts) · [具名消費者](context-mapping.json)
+
+### Account × IAM
+
+- **MUST** 建立 Enterprise 或 Organization 時，將操作者加入成員及直接 Owner 指派。以同一帳戶版本提交。移除成員時撤銷直接 Owner，再次加入時重新指派。遇到版本衝突時重新讀取並確認。[組裝點](../bootstrap/operations/account/ownership.server.ts) · [並行驗收](../../tests/integration/ownership.test.ts)
+- **MUST** 有效 Owner 須同時具有該帳戶的有效成員資格與直接 Owner 指派。Enterprise 與 Organization 在所有權移轉、成員退出及角色撤銷後須各有至少一位有效 Owner。三種異動共用帳戶版本檢查。[並行撤銷驗收](../../tests/integration/ownership.test.ts)
+- **MUST** 成員資格或角色撤銷後，基於該關係的權限隨之失效；若另有有效授權，IAM 依剩餘依據評估。
+- **MUST** Account 提供帳戶與組織結構事實，IAM 提供成員資格、角色與存取決策。
+
+### Account × Repository／Project 的寫入交易
+
+- **MUST** Repository 與 Project 在自己的寫入交易內，透過 [Account 公開契約](../bootstrap/operations/account/collaboration.server.ts)核對個人所有者仍存在，或組織所有者的版本仍相符。操作者授權依 IAM 決策，來源 Context 維護資源的不變量。
+
+### Account × Repository
+
+- **MUST** Repository 建立或移轉時，依 Account 提供的帳戶類型確認 Owner 為 User 或 Organization。
+
+### Account × Project
+
+- **MUST** Project 建立或移轉時，依 Account 提供的帳戶類型確認 Owner 為 User 或 Organization。
+
+### IAM × Repository
+
+- **MUST** IAM 依 Repository 提供的目標資源、歸屬與可見性評估角色指派及 Outside Collaborator 的特定資源授權。
+
+### IAM × Project
+
+- **MUST** 分別評估 Project 與被引用資源的讀取權；專案可引用多個 Repository，專案存取權不得擴大來源資源權限。
+
+### IAM × Notification
+
+- **MUST** 從撤權生效起，開啟舊通知也須套用當下的授權。
+- **MUST NOT** 透過通知、訂閱或關注取得來源資源的額外權限或受保護內容。
+
+### IAM × Explore
+
+- **MUST** 即使索引尚未更新，後續查詢也須遵守已生效的撤權。
+
+### Repository × Project
+
+- **MUST** Repository 與 Project 共同依[專案導覽與收錄契約](project/AGENTS.md#專案與來源資源)處理同所有者導覽與跨庫收錄。
+- **MUST** 跨域定位資源時保留來源編號的所屬範圍。
+- **MUST** Repository 更名或移轉後，ProjectItem 仍須能透過穩定引用識別同一資源。
+
+### Repository × Notification
+
+- **MUST** Repository 以 Published Language 提供 `IssueClosed` 事件。Notification 消費該事件，透過 Interaction 讀取 LINE 群組綁定並判定派送資格，並取得 Repository 提供的來源可見性。LINE Integration 負責傳輸與重試，事件組裝負責接線。[事件契約](repository/contracts/index.ts) · [群組通知用例](notification/application/event-handlers/delivery/line-group-issue-closed.ts)
+
+### Repository × Explore
+
+Repository 提供來源事實，衍生索引依 [Explore 搜尋規則](explore/AGENTS.md#搜尋規則)維護。
+
+### Project × Notification
+
+- **MUST** Project 活動觸發的通知若涉及被引用項目的內容，須依 IAM 決策檢查來源讀取權。
+
+### Project × Explore
+
+- **MUST** 搜尋涵蓋 Project 或其項目時，分別套用 Project 與來源資源的可見性。
+- **MUST NOT** 因使用者能找到 Project 而顯示其無權讀取的來源摘要。
+
+## 錯誤處理
+
+來源用例定義業務拒絕與合法狀態轉移；技術 Adapter 映射 I/O 失敗，Routes 依既有協定映射傳輸結果，App 呈現回饋。不得以 UI 狀態、錯誤吞沒、快取或來源資料存在代替授權。跨域部分成功、重試、版本衝突、結果未確認需按具名契約定義；不另建全庫錯誤階層。遵守[根層規則](../../AGENTS.md)。
+
+## 開發範例
+
+| 需求 | 安置 |
+| --- | --- |
+| Issue 合法關閉與來源事件 | Repository Domain / Application |
+| Project 收錄來源 Issue | Project Application；依來源契約驗證 |
+| Owner 與角色資格 | Account 來源事實、IAM 政策、既有跨域交易 |
+| 合約履約基準 | Contract |
+| LINE 群組綁定與收集政策 | Interaction；平台協定留 Infrastructure |
+| IssueClosed 通知 | Notification Event Handler；Repository 公開事件 |
+| 搜尋結果授權 | Explore 與來源 Context / IAM |
+
+## 機械化驗收
+
+| 檢查 | 通過條件 |
+| --- | --- |
+| pnpm check:architecture | 公開入口、跨域依賴、集合所有權及循環符合規範 |
+| pnpm typecheck | 用例、Port、契約及消費者型別一致 |
+| pnpm check:contracts | Operation ID、HTTP/RPC 接線與清冊一致 |
+| Domain / Application 測試 | 合法、不合法、授權、版本及業務不變量 |
+| 整合測試 | 交易回滾、來源讀寫、跨域授權、事件重送及冪等 |
+| 正式入口測試 | 相同業務操作的適用傳輸結果與授權一致 |
+
+AST 不能單獨證明業務語意、授權及原子性。依各章程與實際消費者驗證；新增 V2 規則需核對檢查器覆蓋。
+
+## 驗收
+
+公開型別、伺服器接點及 UI 定義見[全庫架構規範](../AGENTS.md)。有效的跨域協作可由[上下文映射](AGENTS.md#跨域關係)追到雙方契約。執行 `pnpm check:architecture` 與受影響的行為測試。
+
+[領域模組清冊、搬移對照與一致性邊界](../../docs/archive/domain-modules.md)
+
+[全庫目錄分類規範](../../docs/development/context-structure.md)
+
+依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別檢查；純規則及 Firestore Emulator 測試依 AGENTS.md 的具名命令。修改 tests/integration 時遵守 [整合測試規則](../../tests/integration/AGENTS.md)。必要時 pnpm verify:full；不得將文件更新視為實作驗收通過。

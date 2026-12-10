@@ -1,0 +1,115 @@
+import { profileRepositoryLinks } from './-profile-repository-links'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { CurrentProfilePage } from '../../../app/pages/profile/current-profile-page'
+
+export const Route = createFileRoute('/_mini-app/profile/')({ component: RoutePage })
+
+function RoutePage() {
+  const search = Route.useSearch()
+  const { workspace, team, tab } = search
+  const navigate = Route.useNavigate()
+  return (
+    <CurrentProfilePage
+      tab={tab}
+      editStatus={search.status}
+      dismissStatus={() =>
+        void navigate({ replace: true, search: (previous) => ({ ...previous, status: undefined }) })
+      }
+      links={{
+        overviewLinks: profileRepositoryLinks,
+        navigation: (
+          <>
+            <Link to="/profile" search={{ tab: 'overview' }}>
+              Overview
+            </Link>
+            <Link to="/profile" search={{ tab: 'repositories' }}>
+              Repositories
+            </Link>
+            <Link to="/profile" search={{ tab: 'projects' }}>
+              Projects
+            </Link>
+            <Link to="/profile" search={{ tab: 'stars' }}>
+              Stars
+            </Link>
+            <Link to="/gists">Gists</Link>
+            <Link to="/profile" search={{ workspace, team, tab: 'settings' }}>
+              Settings
+            </Link>
+          </>
+        ),
+        achievementsLink: (
+          <Link to="/profile" search={{ tab: 'achievements' }}>
+            Achievements
+          </Link>
+        ),
+        renderFollowTab: (list, count) => (
+          <Link to="/profile" search={{ tab: list }}>
+            {list === 'following' ? 'Following' : 'Followers'} {count}
+          </Link>
+        ),
+        renderPerson: (actor, person) =>
+          person.id === actor ? (
+            <Link to="/profile">{person.displayName}</Link>
+          ) : (
+            <Link to="/profile/$accountId" params={{ accountId: person.id }}>
+              {person.displayName}
+            </Link>
+          ),
+        renderOrganization: (organization) => (
+          <Link
+            to="/organizations/$organizationId"
+            params={{ organizationId: organization.id }}
+            search={{ workspace: organization.id, team: undefined }}
+            className="break-words hover:underline"
+          >
+            {organization.name}
+          </Link>
+        ),
+        stars: {
+          filters: search,
+          onFilter: (key, value) =>
+            void navigate({
+              search: (previous) => ({ ...previous, [key]: value || undefined }),
+              replace: key === 'term',
+              resetScroll: false,
+            }),
+          renderLink: (repo) => (
+            <Link
+              to="/repositories/$ownerId/$repositoryId"
+              params={{ ownerId: repo.ownerId, repositoryId: repo.id }}
+            >
+              {repo.name}
+            </Link>
+          ),
+        },
+        projects: (ownerId) => ({
+          renderProject: (number, title) => (
+            <Link
+              className="break-words font-semibold hover:underline"
+              to="/projects/$ownerId/$projectNumber"
+              params={{ ownerId, projectNumber: String(number) }}
+            >
+              {title}
+            </Link>
+          ),
+          renderSettings: (number) => (
+            <Link
+              to="/projects/$ownerId/$projectNumber/settings"
+              params={{ ownerId, projectNumber: String(number) }}
+            >
+              Settings
+            </Link>
+          ),
+        }),
+        renderRepository: (ownerId, repo) => (
+          <Link
+            to="/repositories/$ownerId/$repositoryId"
+            params={{ ownerId, repositoryId: repo.id }}
+          >
+            {repo.name}
+          </Link>
+        ),
+      }}
+    />
+  )
+}

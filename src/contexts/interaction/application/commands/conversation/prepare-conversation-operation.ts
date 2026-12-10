@@ -1,0 +1,163 @@
+import type { ConversationInput } from '../../ports/in/conversation/conversation-operation.ts'
+import {
+  awaitingEvidence,
+  collectConversationEvent,
+  type Conversation,
+} from '../../../domain/conversation/conversation.ts'
+import { decideDigestSubscription } from '../../../domain/conversation/digest-subscription.ts'
+import { completeTool } from '../../../domain/conversation/confirmed-tools.ts'
+import { decideCandidate } from '../../../domain/conversation/review-candidates.ts'
+
+/** 存取判定與保存均使用呼叫者的同一交易快照；外部模型工作只在交易提交後執行。 */
+export async function prepareConversationOperation(
+  subject: string,
+  input: ConversationInput,
+  record: Conversation | undefined,
+  ports: {
+    recipientSubject: string | undefined
+    mayManage(): Promise<boolean>
+    activeBinding(): Promise<{ revision: string } | undefined>
+    permitted(record: Conversation): Promise<boolean>
+    save(record: Conversation): void
+    revoke(policyId: string, subject: string): void
+    now(): number
+    newId(): string
+  },
+) {
+  const { resource, action } = input
+  if (action === 'conversation-set-digest' && input.recipient && ports.recipientSubject !== subject)
+    return { status: 'forbidden' } as const
+  if (!(await ports.mayManage())) return { status: 'forbidden' } as const
+  if (
+    action !== 'conversation-enable' &&
+    record &&
+    (record.policy.resource.kind !== resource.kind || record.policy.resource.id !== resource.id)
+  )
+    return { status: 'conflict' } as const
+  if (action === 'conversation-disable') {
+    if (record && record.policy.id !== input.policyId) return { status: 'conflict' } as const
+    if (record) ports.revoke(record.policy.id, subject)
+    return { status: 'ok' } as const
+  }
+  const binding = await ports.activeBinding()
+  if (!binding) return { status: 'forbidden' } as const
+  if (action === 'conversation-enable') {
+    if (record && (await ports.permitted(record))) return { status: 'conflict' } as const
+    const now = ports.now()
+    ports.save({
+      policy: {
+        id: ports.newId(),
+        resource,
+        subject,
+        bindingRevision: binding.revision,
+        ...(input.includeMediaInAnswers && { includeMediaInAnswers: true }),
+        processAttachmentContent: input.processAttachmentContent === true,
+        collectAttachmentMetadata: input.collectAttachmentMetadata === true,
+        ...(input.candidateTimeZone && { candidateTimeZone: input.candidateTimeZone }),
+        authors: [...new Set(input.authors)],
+        notice: input.notice,
+        startedAt: now,
+        expiresAt: now + input.retentionHours * 3_600_000,
+      },
+      revision: 0,
+      messages: [],
+      removed: [],
+      summary: null,
+    })
+    return { status: 'ok' } as const
+  }
+  if (!record || !(await ports.permitted(record))) return { status: 'not-found' } as const
+  if (action === 'conversation-digest-settings' || action === 'conversation-set-digest') {
+    const decision = decideDigestSubscription(record, subject, input, ports.now())
+    if ('record' in decision && decision.record) {
+      ports.save(decision.record)
+      return { status: 'ok' } as const
+    }
+    return decision
+  }
+  if (action === 'conversation-complete-item') {
+    if (record.policy.subject !== subject) return { status: 'forbidden' } as const
+    const next = completeTool(record, input, ports.now())
+    if (!next) return { status: 'conflict' } as const
+    if (next !== record) ports.save(next)
+    return { status: 'ok' } as const
+  }
+  if (action === 'conversation-retry') {
+    if (record.policy.subject !== subject) return { status: 'forbidden' } as const
+    if (record.policy.id !== input.policyId) return { status: 'conflict' } as const
+    if (record.messages.some((m) => m.parsed?.state === 'blocked')) {
+      const next = {
+        ...record,
+        revision: record.revision + 1,
+        messages: record.messages.map((m) =>
+          m.parsed?.state === 'blocked' ? { ...m, parsed: { state: 'pending' as const } } : m,
+        ),
+      }
+      ports.save(next)
+      return { status: 'retry', record: next } as const
+    }
+    return awaitingEvidence(record)
+      ? ({ status: 'retry', record } as const)
+      : ({ status: 'ok' } as const)
+  }
+  if (action === 'conversation-delete-message') {
+    const now = ports.now()
+    const next = collectConversationEvent(
+      record,
+      { kind: 'remove', id: input.messageId, at: now },
+      now,
+    )
+    if (next !== record) ports.save(next)
+    if (next.extractionPending?.length) return { status: 'recompute', record: next } as const
+    return { status: 'ok' } as const
+  }
+  if (action === 'conversation-review-candidate') {
+    if (record.policy.subject !== subject) return { status: 'forbidden' } as const
+    const result = decideCandidate(record, input)
+    if ('record' in result && result.record) ports.save(result.record)
+    return { status: result.status } as const
+  }
+  if (action === 'conversation-confirm') {
+    const message = record.messages.find((row) => row.id === input.messageId)
+    if (record.policy.subject !== subject) return { status: 'forbidden' } as const
+    if (
+      !message?.review ||
+      message.at !== input.sourceVersion ||
+      record.policy.id !== input.policyId
+    )
+      return { status: 'conflict' } as const
+    if (message.review === 'pending') {
+      ports.save({
+        ...record,
+        revision: record.revision + 1,
+        messages: record.messages.map((row) =>
+          row === message ? { ...row, review: 'confirmed' } : row,
+        ),
+      })
+    }
+    return { status: 'ok' } as const
+  }
+  if (action === 'conversation-query')
+    return {
+      status: 'ok',
+      summary: record.summary,
+      policyId: record.policy.id,
+      ...(record.policy.processAttachmentContent && {
+        media: record.messages.flatMap((m) =>
+          m.parsed
+            ? [
+                {
+                  id: m.id,
+                  attachment: m.attachment,
+                  state: m.parsed.state,
+                  ...(m.parsed.state === 'blocked' && { status: m.parsed.status }),
+                },
+              ]
+            : [],
+        ),
+      }),
+      collected: record.messages.length,
+      covered: record.summary?.covered.length ?? 0,
+    } as const
+  return { status: 'ready', record } as const
+}

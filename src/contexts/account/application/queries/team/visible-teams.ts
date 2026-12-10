@@ -1,0 +1,41 @@
+import type { TeamManagement } from '../../ports/out/team/manage-teams.ts'
+import type { TeamSummary } from '../../../contracts/index.ts'
+
+export async function visibleTeams(
+  subject: string,
+  accountId: string,
+  read: TeamManagement['read'],
+  canEnter: (
+    subject: string,
+    selectedAccountMembers: string[],
+    owner: string[],
+    team: string[],
+  ) => boolean,
+): Promise<TeamSummary[]> {
+  const selectedAccount = await read(accountId)
+  if (!selectedAccount?.members.includes(subject)) return []
+  const enterprise =
+    selectedAccount.enterpriseId && selectedAccount.linkedTeams?.length
+      ? await read(selectedAccount.enterpriseId)
+      : undefined
+  const result: TeamSummary[] = []
+  for (const owner of [selectedAccount, enterprise]) {
+    if (!owner) continue
+    for (const team of owner.teams ?? []) {
+      if (owner !== selectedAccount && !selectedAccount.linkedTeams?.includes(team.id)) continue
+      if (canEnter(subject, selectedAccount.members, owner.members, team.members))
+        result.push({
+          id: team.id,
+          name: team.name,
+          ownerAccountId: team.ownerAccountId,
+          parentTeamId: team.parentTeamId,
+        })
+    }
+  }
+  const visibleIds = new Set(result.map((team) => team.id))
+  return result.map((team) =>
+    team.parentTeamId && !visibleIds.has(team.parentTeamId)
+      ? { ...team, parentTeamId: undefined }
+      : team,
+  )
+}

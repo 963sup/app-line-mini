@@ -1,0 +1,46 @@
+import * as v from 'valibot'
+import { resourceFieldSchema as resourceId } from '../../../../../core/resource/input.ts'
+
+const target = {
+  subject: resourceId,
+  projectId: resourceId,
+  viewId: v.pipe(resourceId, v.regex(/^[a-z0-9-]{1,128}$/i, '無效視圖識別')),
+}
+const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1, '無效視圖版本'))
+export const viewFields = {
+  name: v.pipe(
+    v.string(),
+    v.maxLength(512, '視圖名稱過長'),
+    v.trim(),
+    v.nonEmpty('請輸入視圖名稱'),
+    v.maxLength(128, '視圖名稱最多 128 字元'),
+  ),
+  filter: v.pipe(v.string(), v.maxLength(128, '視圖標題篩選最多 128 字元'), v.trim()),
+  sort: v.picklist(['source', 'asc', 'desc'], '請選擇有效的排序'),
+}
+
+const output = v.object({
+  status: v.picklist(['ok', 'conflict', 'forbidden', 'not-found', 'unauthenticated']),
+})
+
+const create = {
+  operationId: 'project.view.create',
+  input: v.object({ action: v.literal('create'), ...target, ...viewFields }),
+} as const
+
+const update = {
+  operationId: 'project.view.update',
+  input: v.object({ action: v.literal('update'), ...target, ...viewFields, version }),
+} as const
+
+const deleteView = {
+  operationId: 'project.view.delete',
+  input: v.object({ action: v.literal('delete'), ...target, version }),
+} as const
+
+export const contract = {
+  authentication: 'required',
+  actions: { create, update, delete: deleteView },
+  input: v.variant('action', [create.input, update.input, deleteView.input], '無效視圖操作'),
+  output,
+} as const

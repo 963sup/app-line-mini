@@ -1,0 +1,13 @@
+# Explore 通用語言
+
+| 詞彙     | 本 Context 的可觀察語意                                              |
+| -------- | -------------------------------------------------------------------- |
+| 探索     | 在目前帳戶直接瀏覽可存取的 Repository 與 Project。                   |
+| 搜尋     | 依文字比對可存取的 Repository 名稱、Project 標題及帳戶名稱。         |
+| 搜尋範圍 | 省略 Owner 時跨工作區查詢，指定 Owner 時僅查該工作區。               |
+| 結果     | 包含來源類型、顯示名稱及可重返來源的定位。相同文字可以對應不同來源。 |
+| 可見性   | 來源用當前 Actor 的權限篩選。查詢或點擊搜尋結果本身不取得額外權限。  |
+
+讀取實作見[瀏覽](application/queries/browse/browse-resources.ts)與[搜尋](application/queries/search/search-resources.ts)，撤權反例見[來源權限測試](tests/application/search/search-resources.test.ts)。索引、選集與排名屬於後續探索設計。
+
+各來源的搜尋結果的實作語意及來源規則見[業務模組](domain/search/matching.ts)與[章程](CONTEXT.md)。

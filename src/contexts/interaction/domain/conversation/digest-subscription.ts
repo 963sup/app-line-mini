@@ -1,0 +1,48 @@
+import type { Conversation } from './conversation.ts'
+import { nextDigestSlot } from './confirmed-tools.ts'
+
+type DigestIntent =
+  | { action: 'conversation-digest-settings' }
+  | {
+      action: 'conversation-set-digest'
+      policyId: string
+      version: number
+      recipient: string | null
+      notice?: string
+    }
+
+/** 管理者讀取或調整每日摘要。僅接受同一政策世代，上一版本重送只可重現已套用的設定。 */
+export function decideDigestSubscription(
+  record: Conversation,
+  subject: string,
+  input: DigestIntent,
+  now: number,
+) {
+  const { action } = input
+  if (record.policy.subject !== subject) return { status: 'forbidden' } as const
+  const version = record.digestVersion ?? 0
+  if (action === 'conversation-digest-settings')
+    return {
+      status: 'ok',
+      policyId: record.policy.id,
+      version,
+      nextAt: record.digest?.nextAt ?? null,
+    } as const
+  if (record.policy.id !== input.policyId) return { status: 'conflict' } as const
+  if (input.recipient && !input.notice) return { status: 'invalid' } as const
+  const same =
+    (record.digest?.recipient ?? null) === input.recipient &&
+    (!input.recipient || input.notice === record.digest?.notice)
+  if (version !== input.version && !(version === input.version + 1 && same))
+    return { status: 'conflict' } as const
+  if (!same) {
+    const nextAt = nextDigestSlot(now)
+    if (input.recipient && nextAt >= record.policy.expiresAt) return { status: 'invalid' } as const
+    const next = { ...record, digestVersion: version + 1 }
+    if (input.recipient)
+      next.digest = { notice: input.notice!, recipient: input.recipient, nextAt, since: now }
+    else delete next.digest
+    return { status: 'ok', record: next } as const
+  }
+  return { status: 'ok' } as const
+}

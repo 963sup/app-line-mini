@@ -1,0 +1,50 @@
+import { failureText } from '@/app/feedback/failure-text'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Button } from '../../../../shadcn/components/ui/button'
+import { Input } from '../../../../shadcn/components/ui/input'
+import { run } from '../../../../routes/functions/project/project-item/convert-draft-issue.functions'
+import { projectKeys } from '../query-keys'
+export function ConvertDraftIssue({
+  subject,
+  ownerId,
+  projectId,
+  itemId,
+}: {
+  subject: string
+  ownerId: string
+  projectId: string
+  itemId: string
+}) {
+  const cache = useQueryClient()
+  const mutation = useMutation({
+    mutationFn: async (destination: string) => {
+      const url = new URL(destination, location.origin)
+      const parts = url.pathname.split('/')
+      if (url.origin !== location.origin || parts[1] !== 'repositories' || !parts[2] || !parts[3])
+        throw new Error('請輸入本站的 Repository 網址。')
+      const result = await run({
+        data: { subject, projectId, itemId, repositoryId: decodeURIComponent(parts[3]) },
+      })
+      if (result.status !== 'ok') throw result
+    },
+    onSuccess: () => cache.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) }),
+  })
+  return (
+    <form
+      className="grid gap-2"
+      onSubmit={(e) => {
+        e.preventDefault()
+        mutation.mutate(String(new FormData(e.currentTarget).get('destination')).trim())
+      }}
+    >
+      <label>
+        目的 Repository 網址
+        <Input name="destination" required />
+      </label>
+      <Button type="submit" disabled={mutation.isPending}>
+        轉為 Issue
+      </Button>
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
+    </form>
+  )
+}

@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 840" width="1000" height="840" role="img" aria-labelledby="diagram-title diagram-description" font-family="Arial, Noto Sans CJK TC, Microsoft JhengHei, sans-serif">
+  <title id="diagram-title">LINE Platform Overview</title>
+  <desc id="diagram-description">Conceptual integration architecture. Messaging API and LINE MINI App are separate channel types and interaction surfaces; adapters connect them to shared application use cases. Arrows indicate interactions, not source dependencies. The products share Channel Token client creation, with credentials selected by each product. Messaging inbox and MINI App notification sessions have separate lifecycles.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0 L9 4.5 L0 9 Z" fill="#8e9ba8" />
+    </marker>
+  </defs>
+  <polyline id="edge-line-platform-messaging-api" data-from="line-platform" data-to="messaging-api" points="500,100 500,135 250,135 250,170" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-line-platform-mini-app" data-from="line-platform" data-to="mini-app" points="500,100 500,135 750,135 750,170" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-messaging-api-messaging-adapter" data-from="messaging-api" data-to="messaging-adapter" points="250,325 250,380" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-mini-app-web-adapter" data-from="mini-app" data-to="web-adapter" points="750,325 750,380" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-messaging-adapter-public-contracts" data-from="messaging-adapter" data-to="public-contracts" points="250,510 250,550 500,550 500,580" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-web-adapter-public-contracts" data-from="web-adapter" data-to="public-contracts" points="750,510 750,550 500,550 500,580" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <polyline id="edge-public-contracts-application-core" data-from="public-contracts" data-to="application-core" points="500,655 500,700" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
+  <g id="line-platform" role="group" aria-label="LINE Platform">
+    <rect x="20" y="20" width="960" height="80" rx="12" fill="#53657f" stroke="#53657f" stroke-width="1" />
+    <text x="500.0" y="70.24" fill="white" font-size="32" font-weight="700" text-anchor="middle">LINE Platform</text>
+  </g>
+  <g id="messaging-api" role="group" aria-label="Messaging API">
+    <rect x="20" y="170" width="460" height="155" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="250.0" y="223.78" fill="white" font-size="29" font-weight="700" text-anchor="middle">Messaging API</text>
+    <text x="250.0" y="256.78" fill="white" font-size="23" font-weight="500" text-anchor="middle">LINE Official Account · Bot</text>
+    <text x="250.0" y="289.78" fill="white" font-size="23" font-weight="500" text-anchor="middle">Chat · Webhook · Messages</text>
+  </g>
+  <g id="mini-app" role="group" aria-label="LINE MINI App">
+    <rect x="520" y="170" width="460" height="155" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
+    <text x="750.0" y="223.78" fill="white" font-size="29" font-weight="700" text-anchor="middle">LINE MINI App</text>
+    <text x="750.0" y="256.78" fill="white" font-size="23" font-weight="500" text-anchor="middle">Web App · LIFF SDK</text>
+    <text x="750.0" y="289.78" fill="white" font-size="23" font-weight="500" text-anchor="middle">LIFF Browser · External Browser</text>
+  </g>
+  <g id="messaging-adapter" role="group" aria-label="Messaging Adapters">
+    <rect x="20" y="380" width="460" height="130" rx="12" fill="#245bce" stroke="#245bce" stroke-width="1" />
+    <text x="250.0" y="437.64" fill="white" font-size="27" font-weight="700" text-anchor="middle">Messaging Adapters</text>
+    <text x="250.0" y="469.64" fill="white" font-size="22" font-weight="500" text-anchor="middle">Webhook · Messaging API Client</text>
+  </g>
+  <g id="web-adapter" role="group" aria-label="Web Adapters">
+    <rect x="520" y="380" width="460" height="130" rx="12" fill="#245bce" stroke="#245bce" stroke-width="1" />
+    <text x="750.0" y="437.64" fill="white" font-size="27" font-weight="700" text-anchor="middle">Web Adapters</text>
+    <text x="750.0" y="469.64" fill="white" font-size="22" font-weight="500" text-anchor="middle">Web UI · HTTP API · Identity</text>
+  </g>
+  <g id="public-contracts" role="group" aria-label="Public Contracts / Inbound Ports">
+    <rect x="150" y="580" width="700" height="75" rx="12" fill="#245bce" stroke="#245bce" stroke-width="1" />
+    <text x="500.0" y="626.46" fill="white" font-size="28" font-weight="700" text-anchor="middle">Public Contracts / Inbound Ports</text>
+  </g>
+  <g id="application-core" role="group" aria-label="Application Core">
+    <rect x="20" y="700" width="960" height="120" rx="12" fill="#087e77" stroke="#087e77" stroke-width="1" />
+    <text x="500.0" y="752.92" fill="white" font-size="31" font-weight="700" text-anchor="middle">Application Core</text>
+    <text x="500.0" y="786.92" fill="white" font-size="24" font-weight="500" text-anchor="middle">Bounded Contexts · Use Cases · Domain Models</text>
+  </g>
+</svg>

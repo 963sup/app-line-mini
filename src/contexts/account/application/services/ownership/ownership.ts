@@ -1,0 +1,88 @@
+import { preservesOwner, type OwnershipFacts } from '../../../domain/ownership/ownership.ts'
+import type { OwnershipRecord, OwnershipServices } from '../../ports/out/ownership/manage-owners.ts'
+
+type OwnershipStore = {
+  read(
+    id: string,
+  ): Promise<(OwnershipRecord & { name?: string; enterpriseId?: string | null }) | undefined>
+  matchesCreation(
+    id: string,
+    subject: string,
+    name?: string,
+    organizationId?: string,
+  ): Promise<boolean>
+  createEnterprise(
+    id: string,
+    subject: string,
+    name: string | undefined,
+    organizationId: string,
+    version: number,
+  ): Promise<boolean>
+  create(id: string, subject: string, name?: string): Promise<boolean>
+  save(id: string, version: number, patch: { name: string }): Promise<boolean>
+  remove(id: string, version: number): Promise<boolean>
+  replace(
+    id: string,
+    version: number,
+    facts: OwnershipFacts,
+    userToVerify?: string,
+  ): Promise<boolean>
+}
+
+export function ownershipServices(
+  store: OwnershipStore,
+  mayManageOwners: (subject: string, facts: OwnershipFacts) => boolean,
+  userExists: (id: string) => Promise<boolean>,
+): OwnershipServices {
+  async function mutate(
+    subject: string,
+    id: string,
+    version: number,
+    write: () => Promise<boolean>,
+  ) {
+    const current = await store.read(id)
+    if (!current || !mayManageOwners(subject, current)) return { status: 'forbidden' } as const
+    if (current.version !== version || !(await write())) return { status: 'conflict' } as const
+    return { status: 'ok', version: version + 1 } as const
+  }
+  return {
+    async create(id, subject, name, organizationId) {
+      const success = { status: 'ok', version: 1 } as const
+      const matchesCreation = () => store.matchesCreation(id, subject, name, organizationId)
+      if (await matchesCreation()) return success
+      if (id.startsWith('enterprise:')) {
+        if (!organizationId?.startsWith('organization:')) return { status: 'invalid' }
+        const org = await store.read(organizationId)
+        if (!org || !mayManageOwners(subject, org)) return { status: 'forbidden' }
+        const created =
+          !org.enterpriseId &&
+          (await store.createEnterprise(id, subject, name, organizationId, org.version))
+        return created || (await matchesCreation()) ? success : { status: 'conflict' }
+      }
+      return (await store.create(id, subject, name)) || (await matchesCreation())
+        ? success
+        : { status: 'conflict' }
+    },
+    rename: (subject, id, version, name) =>
+      mutate(subject, id, version, () => store.save(id, version, { name })),
+    remove: (subject, id, version) => mutate(subject, id, version, () => store.remove(id, version)),
+    async inspect(id, subject) {
+      const ownership = await store.read(id)
+      if (!ownership || !mayManageOwners(subject, ownership)) return { status: 'forbidden' }
+      const { version, name, members, directOwners } = ownership
+      return { status: 'ok', ownership: { version, name, members, directOwners } }
+    },
+    async change(subject, id, version, update, userToVerify) {
+      const current = await store.read(id)
+      if (!current || !mayManageOwners(subject, current)) return { status: 'forbidden' }
+      if (version !== current.version) return { status: 'conflict' }
+      if (userToVerify && !(await userExists(userToVerify))) return { status: 'invalid' }
+      const next = update(current)
+      if (!next) return { status: 'invalid' }
+      if (!preservesOwner(next)) return { status: 'last-owner' }
+      return (await store.replace(id, version, next, userToVerify))
+        ? { status: 'ok', version: version + 1 }
+        : { status: 'conflict' }
+    },
+  }
+}

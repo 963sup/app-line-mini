@@ -1,0 +1,128 @@
+/** @publicServerContract */
+import type { RepositoryRole } from '../../../contexts/iam/contracts/index.ts'
+import { firestoreOwnership } from '../../../infrastructure/persistence/account/firestore/ownership.server.ts'
+import { markAccountAccessChange } from '../../../infrastructure/persistence/account/firestore/mark-account-access-change.server.ts'
+import {
+  readPublicProfileLabels,
+  searchPublicProfiles,
+} from '../../../infrastructure/persistence/account/firestore/follow.server.ts'
+import { recordIssueAchievement } from '../../../infrastructure/persistence/account/firestore/achievement.server.ts'
+import type { IssueClosed } from '../../../contexts/repository/contracts/index.ts'
+import type {
+  PublicProfileSummary,
+  AccountOwnershipFacts,
+} from '../../../contexts/account/contracts/index.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
+import { firestoreTransaction } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import type { TransactionScope } from '../../../core/transaction/scope.ts'
+
+export async function readAccountOwnership(
+  ownerId: string,
+  scope?: TransactionScope,
+): Promise<AccountOwnershipFacts | undefined> {
+  const handles = scope && firestoreTransaction(scope)
+  const db = handles?.db ?? adminFirestore()
+  const facts = await firestoreOwnership(db).read(ownerId, handles?.transaction)
+  if (!facts) return undefined
+  return ownershipFacts(facts)
+}
+
+export async function readAccountsOwnership(scope: TransactionScope, ids: readonly string[]) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const rows = await firestoreOwnership(db).readMany(ids, transaction)
+  return new Map(rows.map(({ id, facts }) => [id, ownershipFacts(facts)]))
+}
+
+function ownershipFacts(facts: AccountOwnershipFacts) {
+  const { version, members, directOwners, repositoryBasePermission, teams } = facts
+  return {
+    version,
+    members,
+    directOwners,
+    repositoryBasePermission,
+    teams: teams?.map(({ id, name, ownerAccountId, members, incarnation }) => ({
+      id,
+      name,
+      ownerAccountId,
+      members,
+      incarnation,
+    })),
+  }
+}
+
+export async function readAccountMemberships(
+  subject: string,
+): Promise<{ id: string; name: string }[]> {
+  return (await firestoreOwnership(adminFirestore()).memberships(subject)).map(({ id, name }) => ({
+    id,
+    name,
+  }))
+}
+
+export function setRepositoryBasePermission(
+  scope: TransactionScope,
+  ownerId: string,
+  version: number,
+  value: 'none' | RepositoryRole,
+): Promise<boolean> {
+  const { db, transaction } = firestoreTransaction(scope)
+  return firestoreOwnership(db).saveWith(transaction, ownerId, version, {
+    repositoryBasePermission: value,
+  })
+}
+
+export async function matchesResourceOwnerSnapshot(
+  scope: TransactionScope,
+  ownerId: string,
+  version?: number,
+): Promise<boolean> {
+  const { db, transaction } = firestoreTransaction(scope)
+  const ownership = firestoreOwnership(db)
+  if (version === undefined) return ownership.userExists(transaction, ownerId)
+  return (await ownership.read(ownerId, transaction))?.version === version
+}
+
+export function accountUserExists(scope: TransactionScope, userId: string): Promise<boolean> {
+  const { db, transaction } = firestoreTransaction(scope)
+  return firestoreOwnership(db).userExists(transaction, userId)
+}
+
+export function publishAccountAccessChange(scope: TransactionScope, ownerId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  markAccountAccessChange(db, transaction, ownerId)
+}
+
+export function accountPublicProfileLabels(scope: TransactionScope, ids: readonly string[]) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return readPublicProfileLabels(db, transaction, ids)
+}
+
+export function findPublicProfiles(subject: string, term: string): Promise<PublicProfileSummary[]> {
+  return searchPublicProfiles(adminFirestore(), subject, term)
+}
+
+export async function applyIssueAchievement(
+  scope: TransactionScope,
+  event: IssueClosed,
+): Promise<void> {
+  const { db, transaction } = firestoreTransaction(scope)
+  await recordIssueAchievement(db, transaction, event)
+}
+
+export async function joinInvitedAccount(
+  scope: TransactionScope,
+  accountId: string,
+  uid: string,
+  version: number,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const ownership = firestoreOwnership(db)
+  const current = await ownership.read(accountId, transaction)
+  if (!current || current.version !== version) return false
+  if (current.members.includes(uid)) return true
+  const saved = await ownership.saveWith(transaction, accountId, version, {
+    members: [...current.members, uid],
+  })
+  if (saved) publishAccountAccessChange(scope, uid)
+  return saved
+}

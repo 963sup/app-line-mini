@@ -1,0 +1,96 @@
+import { Button } from '@/shadcn/components/ui/button'
+import { useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { changeProjectItem, projectListOptions } from './project-queries'
+import { projectKeys } from '../query-keys'
+import type { ProjectListEntry } from '../../../../contexts/project/contracts/client.ts'
+import { failureText } from '@/app/feedback/failure-text'
+
+type Props = { project: ProjectListEntry; subject: string; ownerId: string; canCreate: boolean }
+
+export default function SidebarProjectItems({
+  initiallyExpanded,
+  ...props
+}: Props & { initiallyExpanded?: boolean }) {
+  if (initiallyExpanded === undefined) return <ProjectContents {...props} />
+  return (
+    <ProjectDisclosure
+      key={String(initiallyExpanded)}
+      {...props}
+      initiallyExpanded={initiallyExpanded}
+    />
+  )
+}
+
+function ProjectDisclosure({
+  initiallyExpanded,
+  ...props
+}: Props & { initiallyExpanded: boolean }) {
+  const [expanded, setExpanded] = useState(initiallyExpanded)
+  const query = useQuery({
+    ...projectListOptions(props.subject, props.ownerId, { projectNumber: props.project.number }),
+    enabled: expanded,
+  })
+  return (
+    <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
+      <summary>{props.project.title} 的內容</summary>
+      {expanded &&
+        (query.isError ? (
+          <p role="alert">{failureText(query.error)}</p>
+        ) : query.data?.projects[0] ? (
+          <ProjectContents {...props} project={query.data.projects[0]} />
+        ) : null)}
+    </details>
+  )
+}
+
+function ProjectContents({ project, subject, ownerId, canCreate }: Props) {
+  const client = useQueryClient()
+  const listKey = projectKeys.list(subject, ownerId)
+  const removal = useMutation({
+    mutationFn: (fields: { projectId: string; itemId: string }) =>
+      changeProjectItem({ action: 'remove', ...fields }),
+    onSuccess: () => client.invalidateQueries({ queryKey: listKey }),
+  })
+  return (
+    <>
+      {project.repositories.length > 0 && (
+        <ul aria-label={project.title + ' 的程式庫'} className="ml-3 border-l pl-3">
+          {project.repositories.map((repo) => (
+            <li key={repo.id}>{repo.name}</li>
+          ))}
+        </ul>
+      )}
+      {project.items.length > 0 && (
+        <ul aria-label={project.title + ' 的項目'} className="ml-3 border-l pl-3">
+          {project.items.map((item) => (
+            <li key={item.id}>
+              {item.kind === 'draft' ? (
+                item.title
+              ) : (
+                <>
+                  {item.repositoryName} #{item.number} {item.title}
+                  {canCreate && (
+                    <Button
+                      type="button"
+                      disabled={removal.isPending}
+                      onClick={() =>
+                        removal.mutate({
+                          projectId: project.id,
+                          itemId: item.id,
+                        })
+                      }
+                    >
+                      從 Project 移除
+                    </Button>
+                  )}
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {removal.isError && <p role="alert">{failureText(removal.error)}</p>}
+    </>
+  )
+}

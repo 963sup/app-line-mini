@@ -1,0 +1,29 @@
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
+import { firestoreRepositoryScope } from '../access.server.ts'
+import { firestoreFiles } from '../../../dependencies/repository/firestore/files.server.ts'
+import { manageIssueEvidence } from '../../../../contexts/repository/contracts/application.ts'
+import type { EvidenceReference } from '../../../../contexts/repository/contracts/application.ts'
+
+export async function manageIssueEvidenceForActor(
+  { subject }: { subject: string },
+  {
+    subject: expectedSubject,
+    repositoryId,
+    ...intent
+  }: EvidenceReference & { subject: string; repositoryId: string },
+) {
+  if (expectedSubject !== subject) return { status: 'forbidden' } as const
+  const db = adminFirestore()
+  const access = await firestoreRepositoryScope(subject, repositoryId)
+  if (!access) return { status: 'not-found' } as const
+  return manageIssueEvidence(
+    intent,
+    access.canManage,
+    firestoreFiles(db).evidenceWriter({
+      repositoryId,
+      ownerId: access.ownerId,
+      ownerVersion: access.ownerVersion,
+      subject,
+    }),
+  )
+}

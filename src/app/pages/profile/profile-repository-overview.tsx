@@ -1,0 +1,40 @@
+import { Suspense, type ComponentProps, type ReactNode } from 'react'
+import { PopularRepositories, ProfileContributions } from '../../features/repository'
+
+export interface ProfileRepositoryLinks {
+  viewAll: (ownerId: string) => ReactNode
+  renderRepository: (
+    ownerId: string,
+    repo: Parameters<ComponentProps<typeof PopularRepositories>['renderLink']>[0],
+  ) => ReactNode
+  renderContribution: ComponentProps<typeof ProfileContributions>['renderLink']
+}
+
+export function ProfileRepositoryOverview({
+  subject,
+  ownerId,
+  links,
+}: {
+  subject: string
+  ownerId: string
+  links: ProfileRepositoryLinks
+}) {
+  return (
+    <>
+      <PopularRepositories
+        subject={subject}
+        ownerId={ownerId}
+        viewAll={links.viewAll(ownerId)}
+        renderLink={(repo) => links.renderRepository(ownerId, repo)}
+      />
+      <Suspense fallback={<p role="status">載入貢獻活動…</p>}>
+        <ProfileContributions
+          key={ownerId}
+          subject={subject}
+          profileId={ownerId}
+          renderLink={links.renderContribution}
+        />
+      </Suspense>
+    </>
+  )
+}

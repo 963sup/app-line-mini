@@ -1,0 +1,156 @@
+import { lazy, Suspense, type ComponentProps, type ReactElement } from 'react'
+import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
+import {
+  ListChecks,
+  CalendarDays,
+  FileInput,
+  Paperclip,
+  History,
+  Megaphone,
+  Receipt,
+  AlarmClock,
+  CloudSun,
+  LayoutTemplate,
+  MapPin,
+  Ruler,
+  ScanLine,
+} from 'lucide-react'
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+} from '../../../shadcn/components/ui/sidebar'
+import {
+  Bell,
+  CircleDot,
+  Compass,
+  FolderGit2,
+  House,
+  LayoutDashboard,
+  MessageSquare,
+  Rss,
+  Search,
+  PanelsTopLeft,
+} from 'lucide-react'
+const SidebarProjects = lazy(async () => ({
+  default: (await import('../../features/project/project')).SidebarProjects,
+}))
+const SidebarRepositories = lazy(async () => ({
+  default: (await import('../../features/repository/repository')).SidebarRepositories,
+}))
+
+const featureLinks = [
+  { id: 'home', label: '首頁', Icon: House },
+  { id: 'dashboard', label: '儀表板', Icon: LayoutDashboard },
+  { id: 'explore', label: 'Explore', Icon: Compass },
+  { id: 'search', label: 'Search', Icon: Search },
+  { id: 'notifications', label: 'Notifications', Icon: Bell },
+  { id: 'feed', label: 'Feed', Icon: Rss },
+  { id: 'issues', label: 'All issues', Icon: CircleDot },
+  { id: 'repositories', label: 'All repositories', Icon: FolderGit2 },
+  { id: 'projects', label: 'All Projects', Icon: PanelsTopLeft },
+  { id: 'discussions', label: 'All Discussions', Icon: MessageSquare },
+] as const
+
+const toolLinks = [
+  { id: 'attachments', label: '群組附件', Icon: Paperclip },
+  { id: 'chatImport', label: '聊天匯入', Icon: FileInput },
+  { id: 'tasks', label: '待辦', Icon: ListChecks },
+  { id: 'calendar', label: '月曆', Icon: CalendarDays },
+  { id: 'timeline', label: '時間軸', Icon: History },
+  { id: 'announcements', label: '公告', Icon: Megaphone },
+  { id: 'expenses', label: '報帳', Icon: Receipt },
+  { id: 'reminders', label: '提醒', Icon: AlarmClock },
+
+  { id: 'geolocation', label: '定位', Icon: MapPin },
+  { id: 'recognition', label: '辨識', Icon: ScanLine },
+  { id: 'templates', label: '模板', Icon: LayoutTemplate },
+  { id: 'climate', label: '氣象', Icon: CloudSun },
+  { id: 'distance', label: '測距', Icon: Ruler },
+] as const
+
+type NavLink = { render: ReactElement; active: boolean }
+export interface WorkspaceNavigationLinks {
+  features: Record<(typeof featureLinks)[number]['id'], NavLink>
+  tools: Record<(typeof toolLinks)[number]['id'], NavLink>
+  projects: (
+    ownerId: string,
+  ) => Pick<
+    ComponentProps<typeof SidebarProjects>,
+    'detail' | 'listLink' | 'renderProject' | 'openProject'
+  >
+  repositories: (
+    ownerId: string,
+  ) => Pick<
+    ComponentProps<typeof SidebarRepositories>,
+    'renderLink' | 'listLink' | 'openRepository'
+  >
+}
+
+export function Navigation({
+  subject,
+  selected,
+  links,
+}: {
+  subject: string
+  selected?: AccountDirectoryEntry
+  links: WorkspaceNavigationLinks
+}) {
+  const ownerId = selected && selected.kind !== 'Enterprise' ? selected.id : undefined
+  return (
+    <>
+      <SidebarGroup role="group" aria-label="Features">
+        <SidebarGroupLabel>Features</SidebarGroupLabel>
+        <SidebarMenu>
+          {featureLinks.map(({ id, label, Icon }) => (
+            <SidebarMenuItem key={label}>
+              <SidebarMenuButton
+                isActive={links.features[id].active}
+                tooltip={label}
+                render={links.features[id].render}
+              >
+                <Icon />
+                <span>{label}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroup>
+      {ownerId && selected && (
+        <Suspense key={ownerId} fallback={null}>
+          <SidebarProjects
+            subject={subject}
+            ownerId={ownerId}
+            ownerName={selected.name}
+            {...links.projects(ownerId)}
+          />
+          <SidebarRepositories
+            ownerName={selected.name}
+            subject={subject}
+            ownerId={ownerId}
+            {...links.repositories(ownerId)}
+          />
+        </Suspense>
+      )}
+      <SidebarGroup>
+        <SidebarGroupLabel>Tools</SidebarGroupLabel>
+        <SidebarMenu>
+          {toolLinks.map(({ id, label, Icon }) => (
+            <SidebarMenuItem key={id}>
+              <SidebarMenuButton
+                isActive={links.tools[id].active}
+                render={links.tools[id].render}
+                tooltip={label}
+              >
+                <Icon />
+                <span>{label}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+        </SidebarMenu>
+      </SidebarGroup>
+    </>
+  )
+}
