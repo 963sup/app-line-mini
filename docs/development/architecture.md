@@ -20,6 +20,8 @@ src/
   routeTree.gen.ts
 ```
 
+[系統與目錄總覽](../architecture/system-architecture-overview.svg) · [現行操作執行流程](../architecture/operation-execution-flow.svg) · [架構圖面索引](../architecture/README.md)
+
 ## 靜態依賴
 
 ```mermaid

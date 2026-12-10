@@ -1,68 +1,86 @@
-<?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 1200" width="1100" height="1200" role="img" aria-labelledby="diagram-title diagram-description" font-family="Arial, Noto Sans CJK TC, Microsoft JhengHei, sans-serif">
-  <title id="diagram-title">LINE MINI App Architecture</title>
-  <desc id="diagram-description">Conceptual architecture with optional LINE login. LIFF SDK is inside the frontend; it is not a proxy for application HTTP traffic. Server verifies raw LINE tokens when establishing LINE identity. Service messages are optional and restricted to eligible verified MINI Apps. Sources: https://developers.line.biz/en/docs/liff/using-user-profile/ ; https://developers.line.biz/en/docs/app-line-mini/develop/external-browser/ ; https://developers.line.biz/en/reference/app-line-mini/ The service notification session is scoped to the verified subject and uses its own persistence independently of Messaging API webhook work.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="788" viewBox="0 0 1200 788" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">LINE MINI App 與 LIFF</title>
+  <desc id="diagram-desc">上列為 LIFF 原生呼叫，下列為憑證交換與 Session 階段。每列由左至右讀取。</desc>
   <defs>
-    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse">
-      <path d="M0 0 L9 4.5 L0 9 Z" fill="#8e9ba8" />
-    </marker>
+    <marker id="run-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#087469"/></marker>
   </defs>
-  <polyline id="edge-browser-frontend" data-from="browser" data-to="frontend" points="550,120 550,170" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
-  <polyline id="edge-frontend-backend-api" data-from="frontend" data-to="backend-api" points="550,365 550,415" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
-  <polyline id="edge-backend-api-application-core" data-from="backend-api" data-to="application-core" points="550,560 550,610" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
-  <polyline id="edge-application-core-infrastructure" data-from="application-core" data-to="infrastructure" points="550,760 550,790 285,790 285,815" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
-  <polyline id="edge-application-core-service-message-adapter" data-from="application-core" data-to="service-message-adapter" points="550,760 550,790 850,790 850,815" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
-  <polyline id="edge-backend-api-line-identity" data-from="backend-api" data-to="line-identity" points="730,485 780,485" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
-  <polyline id="edge-liff-sdk-line-identity" data-from="liff-sdk" data-to="line-identity" points="710,305 920,305 920,415" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
-  <g id="browser" role="group" aria-label="LINE MINI App">
-    <rect x="20" y="20" width="1060" height="100" rx="12" fill="#53657f" stroke="#53657f" stroke-width="1" />
-    <text x="550.0" y="62.6" fill="white" font-size="30" font-weight="700" text-anchor="middle">LINE MINI App</text>
-    <text x="550.0" y="96.6" fill="white" font-size="24" font-weight="500" text-anchor="middle">LIFF Browser · External Browser</text>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="788" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">現行架構｜MINI App、LIFF 與登入</text>
+  <text x="40" y="89" class="title" text-anchor="start">LINE MINI App 與 LIFF</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">同一瀏覽器中，原生平台互動與伺服器憑證交換使用各自入口</text>
+  <path d="M40 180 h42" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <text x="94" y="185" class="legend" text-anchor="start">實線：執行期呼叫</text>
+  <text x="40" y="230" class="section" text-anchor="start">瀏覽器內的原生互動</text>
+  <g data-panel="App Feature">
+    <rect x="40" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="275" class="heading" text-anchor="start">App Feature</text>
+    <text x="56" y="300" class="body" text-anchor="start">保留目的地並恢復 Session</text>
+    <text x="56" y="324" class="body" text-anchor="start">需要時初始化 LIFF</text>
   </g>
-  <g id="frontend" role="group" aria-label="Frontend">
-    <rect x="20" y="170" width="710" height="195" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
-    <text x="375" y="208" fill="white" font-size="30" font-weight="700" text-anchor="middle">Mini App Routes</text>
-    <text x="375" y="230" fill="white" font-size="14" text-anchor="middle">Home · Dashboard · Explore · Notifications · Profile</text>
-    <text x="375" y="244" fill="white" font-size="23" font-weight="500" text-anchor="middle">UI · Routing · State Management</text>
-    <g id="liff-sdk" role="group" aria-label="LIFF SDK — Init · Login · LINE Features">
-      <rect x="40" y="265" width="670" height="80" rx="12" fill="#245bce" stroke="#245bce" stroke-width="1" />
-      <text x="375.0" y="313.0" fill="white" font-size="25" font-weight="700" text-anchor="middle">LIFF SDK — Init · Login · LINE Features</text>
-    </g>
+  <g data-panel="公開 LINE Browser Adapter">
+    <rect x="328" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="344" y="275" class="heading" text-anchor="start">公開 LINE Browser Adapter</text>
+    <text x="344" y="300" class="body" text-anchor="start">LINE Integration 內的</text>
+    <text x="344" y="324" class="body" text-anchor="start">LIFF 具名介面</text>
   </g>
-  <g id="backend-api" role="group" aria-label="Backend API / Authentication Boundary">
-    <rect x="20" y="415" width="710" height="145" rx="12" fill="#245bce" stroke="#245bce" stroke-width="1" />
-    <text x="375.0" y="463.46" fill="white" font-size="28" font-weight="700" text-anchor="middle">Backend API / Authentication Boundary</text>
-    <text x="375.0" y="496.46" fill="white" font-size="23" font-weight="500" text-anchor="middle">HTTP API · Token Verification</text>
-    <text x="375.0" y="529.46" fill="white" font-size="23" font-weight="500" text-anchor="middle">Application Identity / Session</text>
+  <path d="M294 298 H328" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="LIFF SDK">
+    <rect x="616" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="632" y="275" class="heading" text-anchor="start">LIFF SDK</text>
+    <text x="632" y="300" class="body" text-anchor="start">使用具名原生 API</text>
+    <text x="632" y="324" class="body" text-anchor="start">依環境、scope 與可用性</text>
   </g>
-  <g id="line-identity" role="group" aria-label="LINE Platform">
-    <rect x="780" y="415" width="300" height="145" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
-    <text x="930.0" y="464.82" fill="white" font-size="26" font-weight="700" text-anchor="middle">LINE Platform</text>
-    <text x="930.0" y="495.82" fill="white" font-size="21" font-weight="500" text-anchor="middle">LINE Login</text>
-    <text x="930.0" y="526.8199999999999" fill="white" font-size="21" font-weight="500" text-anchor="middle">Token Verification API</text>
+  <path d="M582 298 H616" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="LINE Client">
+    <rect x="904" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="920" y="275" class="heading" text-anchor="start">LINE Client</text>
+    <text x="920" y="300" class="body" text-anchor="start">分享或聊天室操作</text>
+    <text x="920" y="324" class="body" text-anchor="start">對應 helper 依能力回報</text>
   </g>
-  <g id="application-core" role="group" aria-label="Application Core">
-    <rect x="20" y="610" width="1060" height="150" rx="12" fill="#087e77" stroke="#087e77" stroke-width="1" />
-    <text x="550.0" y="659.6" fill="white" font-size="30" font-weight="700" text-anchor="middle">Application Core</text>
-    <text x="550.0" y="694.6" fill="white" font-size="25" font-weight="500" text-anchor="middle">Inbound Ports · Use Cases · Authorization</text>
-    <text x="550.0" y="729.6" fill="white" font-size="25" font-weight="500" text-anchor="middle">Bounded Contexts · Domain Models</text>
+  <path d="M870 298 H904" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <text x="40" y="397" class="section" text-anchor="start">登入與伺服器工作階段</text>
+  <g data-panel="瀏覽器">
+    <rect x="40" y="415" width="350" height="107" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="443" class="heading" text-anchor="start">瀏覽器</text>
+    <text x="56" y="468" class="body" text-anchor="start">必要時由 LIFF 取得 LINE ID Token</text>
   </g>
-  <g id="infrastructure" role="group" aria-label="Driven Adapters / Data">
-    <rect x="20" y="815" width="530" height="170" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
-    <text x="285.0" y="876.32" fill="white" font-size="26" font-weight="700" text-anchor="middle">Driven Adapters / Data</text>
-    <text x="285.0" y="908.32" fill="white" font-size="22" font-weight="500" text-anchor="middle">Firebase Auth · Firestore</text>
-    <text x="285.0" y="940.32" fill="white" font-size="22" font-weight="500" text-anchor="middle">Cloud Storage (project choices)</text>
+  <g data-panel="Token Exchange">
+    <rect x="424" y="415" width="350" height="107" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="440" y="443" class="heading" text-anchor="start">Token Exchange</text>
+    <text x="440" y="468" class="body" text-anchor="start">POST /api/firebase-token</text>
+    <text x="440" y="492" class="body" text-anchor="start">服務端驗證 LINE 憑證</text>
   </g>
-  <g id="service-message-adapter" role="group" aria-label="Service Message Adapter">
-    <rect x="570" y="815" width="510" height="170" rx="12" fill="#5d6877" stroke="#5d6877" stroke-width="1" />
-    <text x="825.0" y="876.32" fill="white" font-size="26" font-weight="700" text-anchor="middle">Service Message Adapter</text>
-    <text x="825.0" y="908.32" fill="white" font-size="22" font-weight="500" text-anchor="middle">Optional · Verified MINI App</text>
-    <text x="825.0" y="940.32" fill="white" font-size="22" font-weight="500" text-anchor="middle">Subject-bound Session · Template</text>
+  <path d="M390 468 H424" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="Account 與 Firebase Admin">
+    <rect x="808" y="415" width="350" height="107" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="824" y="443" class="heading" text-anchor="start">Account 與 Firebase Admin</text>
+    <text x="824" y="468" class="body" text-anchor="start">Account 判定有效映射</text>
+    <text x="824" y="492" class="body" text-anchor="start">依既有 UID 核發 Custom Token</text>
   </g>
-  <g id="service-message-api" role="group" aria-label="LINE Service Message API">
-    <rect x="570" y="1030" width="510" height="90" rx="12" fill="#53657f" stroke="#53657f" stroke-width="1" />
-    <text x="825.0" y="1083.0" fill="white" font-size="25" font-weight="700" text-anchor="middle">LINE Service Message API</text>
+  <path d="M774 468 H808" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="回到瀏覽器後建立 Session">
+    <rect x="40" y="545" width="1120" height="92" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="573" class="heading" text-anchor="start">回到瀏覽器後建立 Session</text>
+    <text x="56" y="598" class="body" text-anchor="start">Custom Token 回傳瀏覽器。Firebase Client 登入後取得 Firebase ID Token。</text>
+    <text x="56" y="622" class="body" text-anchor="start">瀏覽器將 Firebase ID Token 交給 POST /api/firebase-session，由服務端驗證並建立 Session。</text>
   </g>
-  <polyline id="edge-service-message-adapter-service-message-api" data-from="service-message-adapter" data-to="service-message-api" points="825,985 825,1030" fill="none" stroke="#8e9ba8" stroke-width="3" stroke-linejoin="round" marker-end="url(#arrow)" />
-  <text x="550" y="1170" fill="#82909f" font-size="22" font-weight="600" text-anchor="middle">LINE identity is verified server-side; business authorization stays in the application.</text>
+  <g data-panel="後續資源操作">
+    <rect x="40" y="652" width="1120" height="68" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="680" class="heading" text-anchor="start">後續資源操作</text>
+    <text x="56" y="705" class="body" text-anchor="start">正式服務端入口取得可信 Principal；IAM 評估資源存取資格，來源用例判定業務政策。</text>
+  </g>
+  <path d="M40 732 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="756" class="small" text-anchor="start">依據  ·  mini-app-session.ts  ·  firebase-token／firebase-session 路由  ·  LINE Integration 清冊  ·  V2 M01、M04</text>
 </svg>

@@ -1,6 +1,6 @@
 # LINE 整合架構
 
-LINE MINI App 與 LINE Official Account 是兩個進入同一套業務能力的介面。MINI App 由 TanStack 路由承載網頁，用 LIFF 啟動與取得 LINE 憑證。Official Account 由 Messaging API 收送聊天室事件與訊息。兩邊的 LINE 身分在伺服器經 Account 對應到 Firebase UID，資源授權由業務用例套用 IAM 決策。[本目錄規則](AGENTS.md) · [架構圖面索引](../../../../docs/architecture/README.md)
+LINE MINI App 與 LINE Official Account 是兩個進入同一套業務能力的介面。MINI App 由 TanStack 路由承載網頁，用 LIFF 啟動與取得 LINE 憑證。Official Account 由 Messaging API 收送聊天室事件與訊息。兩邊的 LINE 身分在伺服器經 Account 對應到 Firebase UID，資源授權由業務用例套用 IAM 決策。[本目錄規則](AGENTS.md) · [LINE 平台接點](../../../../docs/architecture/line-platform-overview.svg) · [架構圖面索引](../../../../docs/architecture/README.md)
 
 ## 現行入口與操作
 

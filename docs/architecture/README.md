@@ -1,12 +1,33 @@
 # 架構圖面索引
 
-現行原始碼分層、依賴矩陣與執行流程見 [TanStack Start 架構](../development/architecture.md)（我們正在前往 [V2 目標架構](../development/architecture-change-v2.md)）。以下圖面描述業務與平台概念。
+現行規範依 [TanStack Start 架構](../development/architecture.md)、適用的 AGENTS.md、來源 Context 章程及 [架構檢查](../../tests/architecture/architecture.ts)。[V2 目標架構](../development/architecture-change-v2.md) 的規則依各項遷移驗收生效。候選 Context 及權威交接依 [Domain Map](../../src/contexts/domain-map.md) 與 [編號決策索引](../decisions/README.md)。
 
-- [系統架構總覽](system-architecture-overview.svg)
-- [Domain 與業務不變量](domain-driven-design-overview.svg)
-- [Context 內的 Port 與 Adapter](bounded-context-ports-and-adapters.svg)
-- [跨 Context 合作](context-mapping-patterns.svg)
-- [匯入與依賴方向](hexagonal-architecture-dependency-direction.svg)
-- [LINE 平台邊界](line-platform-overview.svg)
-- [Messaging API 與 Webhook](line-messaging-api-architecture.svg)
-- [MINI App 與 LIFF](app-line-mini-architecture.svg)
+## 圖面與來源
+
+| 圖面                                                                        | 狀態與用途                                                                                                     | 架構依據                                                                                                                                                                                                                                                                                                                                                      |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [系統架構總覽](system-architecture-overview.svg)                            | 現行。查看交互入口、模組化單體責任、外部平台與實體目錄。                                                       | [現行分層](../development/architecture.md) · [原始碼目錄](../../src/README.md)                                                                                                                                                                                                                                                                                |
+| [Context Map](context-map.svg)                                              | 戰略設計。查看八個現行 Context 的事實所有權、業務供需、共治關係及七個候選 Context。                            | [Domain Map](../../src/contexts/domain-map.md) · [來源章程與具名協作](../../src/contexts/README.md) · [直接跨域匯入登記](../../src/contexts/context-mapping.json)                                                                                                                                                                                             |
+| [基礎模型](foundational-models.svg)                                         | 設計方法。以關閉 Issue 示範從 Business 到 Architecture、Technology 與驗證的決策順序。                          | [基礎模型與技術棧](../development/foundational-models.md) · [Repository 章程](../../src/contexts/repository/CONTEXT.md)                                                                                                                                                                                                                                       |
+| [DDD 總覽](domain-driven-design-overview.svg)                               | 通用理論。由問題空間、戰略設計讀到戰術構件和應用架構。                                                         | [Domain Map 的問題與解決方案空間](../../src/contexts/domain-map.md#problem-space-與-solution-space)                                                                                                                                                                                                                                                           |
+| [Context 的 Ports and Adapters](bounded-context-ports-and-adapters.svg)     | V2 目標。依消費者理解公開入口與 Context 構件，查看 Bootstrap 注入出站實作。                                    | [V2 公開契約與依賴反轉](../development/architecture-change-v2.md#context-公開契約與依賴反轉) · [Context 規則](../../src/contexts/AGENTS.md) · [Project Ports](../../src/contexts/project/ports.md)                                                                                                                                                            |
+| [六邊形架構的靜態依賴方向](hexagonal-architecture-dependency-direction.svg) | V2 目標。查看主要公開匯入方向，完整權限依矩陣。                                                                | [V2 依賴矩陣](../development/architecture-change-v2.md#跨邊界依賴矩陣) · [現行依賴](../development/architecture.md#靜態依賴) · [AST 檢查說明](../development/ast.md)                                                                                                                                                                                          |
+| [操作執行流程](operation-execution-flow.svg)                                | 現行。以 Project 收錄 Issue 查看同步命令與交易，以 Repository IssueClosed 查看提交後投遞。                     | [執行流程](../development/architecture.md#執行流程) · [Project 操作契約](../../src/contexts/project/contracts/operations/project-item/manage-issue-items.contract.ts) · [Project 用例](../../src/contexts/project/application/commands/project-item/manage-issue-items.ts) · [Repository 事件接線](../../src/bootstrap/events/repository-event-bus.server.ts) |
+| [Context Mapping 模式](context-mapping-patterns.svg)                        | 戰略設計。查看模式的選擇條件及具名案例。                                                                       | [Domain Map 的模式說明](../../src/contexts/domain-map.md#context-mapping-patterns) · [V2 跨域協作](../development/architecture-change-v2.md#context-內部構件與跨域協作)                                                                                                                                                                                       |
+| [LINE 平台接點](line-platform-overview.svg)                                 | 現行與平台能力。對照渠道、憑證、身分映射及 Service Message 正式接入狀態。                                      | [LINE Integration 清冊](../../src/infrastructure/integrations/line/README.md) · [LINE 開發指南](../development/line.md)                                                                                                                                                                                                                                       |
+| [LINE MINI App 與 LIFF](app-line-mini-architecture.svg)                     | 現行。查看 LIFF 原生呼叫，以及 LINE ID Token、Firebase Custom Token、Firebase ID Token 和 Session 的交換順序。 | [瀏覽器 Session 接線](../../src/app/features/iam/identity/mini-app-session.ts) · [憑證交換](../../src/routes/api/firebase-token/route.ts) · [Session](../../src/routes/api/firebase-session/route.ts) · [V2 遷移矩陣](../development/architecture-change-v2.md#v2-遷移與驗收矩陣)                                                                             |
+| [LINE Messaging API 執行流程](line-messaging-api-architecture.svg)          | 現行。查看 Webhook 驗簽、批次提交、背景工作及派送。                                                            | [Webhook Route](../../src/routes/api/line/webhook/route.ts) · [接收器](../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts) · [LINE worker](../../src/bootstrap/operations/line-messaging/line-worker.server.ts) · [V2 M03](../development/architecture-change-v2.md#m03-批次處理的提交順序)                                       |
+
+## 讀法
+
+圖面由上到下、同列由左至右。外框表示責任或目錄分組，業務所有權列在各 Context 卡片。新版圖中的連線依各圖圖例解讀。
+
+| 連線     | 起點與終點                                                      |
+| -------- | --------------------------------------------------------------- |
+| 藍色實線 | 靜態依賴。匯入方指向被匯入的公開模組或介面。                    |
+| 青色實線 | 執行期呼叫。請求或工作從發起方交給處理方。                      |
+| 紫色虛線 | 依賴注入。Bootstrap 將符合 Port 的實作交給用例。                |
+| 橘色點線 | 已成立事件的投遞。從來源經 Event Bus 交給已登記的消費者。       |
+| 紫色實線 | Context Mapping。業務語意提供方指向消費方。共同治理以文字標記。 |
+
+候選 Context 以虛線框呈現。現行程式的靜態邊以 AST 視圖及登記清單核對，執行期接線回查具名入口、組裝與來源用例。通用 DDD 圖沿用原圖例。

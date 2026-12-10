@@ -42,7 +42,7 @@ pnpm install --frozen-lockfile
 
 [根 AGENTS.md](AGENTS.md) 維護全庫強制規則；[src/AGENTS.md](src/AGENTS.md) 維護原始碼邊界；[src/README.md](src/README.md) 定位各層詳細規範。依任務閱讀有效指令鏈與相關 README 章節；業務變更依[領域文件索引](src/contexts/README.md#領域文件閱讀索引)定位現行所有者及適用的章程、詞彙、模型與 Port。使用 [任務路由矩陣](docs/development/README.md#任務路由矩陣) 選用指南、技能、MCP 與原生工具，不必每次載入所有文件。
 
-[架構圖面索引](docs/architecture/README.md) · [現行架構](docs/development/architecture.md) · [V2 目標架構](docs/development/architecture-change-v2.md) · [開發指南](docs/development/README.md)。V2 不自動取代現行生效規範。
+[架構圖面索引](docs/architecture/README.md) · [系統架構總覽](docs/architecture/system-architecture-overview.svg) · [Context Map](docs/architecture/context-map.svg) · [現行架構](docs/development/architecture.md) · [V2 目標架構](docs/development/architecture-change-v2.md) · [開發指南](docs/development/README.md)。V2 不自動取代現行生效規範。
 
 ## 開發入口
 

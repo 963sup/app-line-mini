@@ -4,7 +4,7 @@
 
 ## 範圍與所有權
 
-以[系統架構圖](../architecture/system-architecture-overview.svg)、[搬移清冊與例外](context-structure.md)及[新增檔案規範](../development/context-structure.md)為準。以 Git 追蹤路徑逐筆比對實施後清冊，兩者同為 1,002 個檔案，差集為空。8 個 Context 按既有分層與業務模組維護。保留框架路由、生成入口、公開契約、shadcn registry 路徑及 Automation 佔位檔的理由由搬移清冊維護。
+歷史驗收範圍依[搬移清冊與例外](context-structure.md)及當時的新增檔案規範。現行責任及路徑見[系統架構圖](../architecture/system-architecture-overview.svg)。以 Git 追蹤路徑逐筆比對實施後清冊，兩者同為 1,002 個檔案，差集為空。8 個 Context 按既有分層與業務模組維護。保留框架路由、生成入口、公開契約、shadcn registry 路徑及 Automation 佔位檔的理由由搬移清冊維護。
 
 起始時，共享工作樹有 32 筆已追蹤檔案修改、6 筆未追蹤項目，索引為空。內容涉及 Operation 契約與 HTTP 回應、生成器、瀏覽器測試、工具設定及工程指引。Git 未提供未提交檔案的作者身分，因此以父提交劃定納入範圍。兩個 worktree 之間沒有移植未提交的變更。
 

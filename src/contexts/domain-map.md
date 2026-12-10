@@ -78,6 +78,8 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 ## Context Map（上下文關係）
 
+[Context Map 圖](../../docs/architecture/context-map.svg)呈現現行事實所有權、業務供需和候選邊界。
+
 以下以「提供方／共同協作者 → 消費方／共同協作者」描述業務語意供需，不代表靜態 import 或固定執行順序。僅整理章程與既有具名協作，不宣告新增接線。
 
 | 提供方 | 消費方或協作者 | 供需事實及邊界 |

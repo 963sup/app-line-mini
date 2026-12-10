@@ -31,6 +31,8 @@ src/
 - 圖為主要依賴的摘要；下方依賴矩陣與強制規則才是本節的完整跨邊界判定依據。未畫出的邊若已在矩陣明確允許，不構成違規。
 - 靜態依賴包含 import、import type、re-export 及可解析的 dynamic import；HTTP 網路請求、事件投遞與依賴注入的 Runtime 呼叫另見「執行流程」。
 
+V2 圖解見 [主要靜態依賴方向](../architecture/hexagonal-architecture-dependency-direction.svg)與 [Context 公開面及注入](../architecture/bounded-context-ports-and-adapters.svg)。
+
 ### 整體依賴圖
 
 ```mermaid

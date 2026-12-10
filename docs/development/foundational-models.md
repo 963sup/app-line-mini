@@ -4,6 +4,8 @@
 
 權威依 [根層指引](../../AGENTS.md)、[src 指引](../../src/AGENTS.md)、[現行架構](architecture.md)與來源 Context；本文件說明如何推導，不重新定義業務章程、依賴矩陣、工具規則或發布狀態。[V2 目標架構](architecture-change-v2.md) 仍須完成遷移驗收才生效。
 
+[基礎模型圖](../architecture/foundational-models.svg)以關閉 Issue 串起三個模型與驗證。
+
 ## 1. 專案本質與設計哲學
 
 專案透過 LINE Mini App、Messaging API、頁面與具名 HTTP／RPC 操作，提供資源導向的協作能力。使用者與系統操作業務資源，經可信身分、存取資格及業務規則判定後，讀取事實或產生合法狀態變化。UI、資料庫、SDK 及部署環境是實現手段。
