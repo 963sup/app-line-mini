@@ -1,9 +1,5 @@
 # 新增與遷移 Operation
 
-Conversation 的政策、媒體解析狀態、同政策重試、候選決策、工具結案、每日訂閱／取消、刪除、摘要與依用途授權的問答共用群組設定 HTTP 入口。參數、結果、LINE 觸發及資料所有權見[Conversation 操作](line-conversation.md)。
-
-LINE 交互入口及來源 Operation 的對應見[交互入口與驗收](../design/line-group-interaction.md#交互入口與驗收)。管理者的操作步驟見[使用者操作](line-group-integration.md#使用者操作)。
-
 Operation 表示操作者對業務資源的一個意圖，由擁有該用例與不變量的 Context 維護。穩定的 operationId 識別意圖，HTTP 與 RPC 共用其輸入、結果及授權政策。
 
 1. 從操作者、資源及預期結果定位來源 Context。先沿既有 Adapter 追到 Composition 與 Application Use Case，確認相同操作已有的授權及交易邊界。查找 HTTP 入口時使用 [API 路由對照表](../../src/routes/api/README.md)。
@@ -18,9 +14,11 @@ Operation 表示操作者對業務資源的一個意圖，由擁有該用例與�
 
 擴充既有 Operation 時，沿用原本的 Context、業務模組、操作名稱、ID 與身分政策，只指定要補上的傳輸。先用 `--dry-run` 檢視契約、Adapter 與 Route 的變更清單。已完成接線的操作以既有 Adapter 所呼叫的 Composition 為依據；自訂參數映射或無法辨識的呼叫方式需要人工核對。
 
+LINE 群組操作另查[交互入口對照](../design/line-group-interaction.md#交互入口與驗收)、[管理者操作](line-group-integration.md#使用者操作)及[Conversation 政策、摘要與重試](line-conversation.md)。
+
 ## 本輪盤點檢查點
 
-**已完成 Inspect，傳輸目標見下方逐項清冊。** 動態工作樹已有 53 個 RPC 宣告，包含 Repository Star 新增的 readLists（GET）與 updateList（POST）；兩者均由 repository-stars UI 實際呼叫。updateList 分派清單建立與既有 Star 歸類，後者在交易中確認清單存在、Repository 可讀與 Star 關係存在。歷史 LSP 表的 51 筆與新增 2 筆分開記錄。已盤點 23 個標記公開的服務端 Composition 模組與 4 個事件訂閱；Automation 目前僅有章程，Explore 的公開 contracts 模組僅輸出 SearchHit 型別。目前 53/53 個 RPC 宣告與 32/32 個 HTTP 方法／路徑均已連到下方傳輸意圖索引。16/16 組複合解析器已補上用例或實作與測試來源。
+**以下數字記錄盤點當時的工作樹。** 當時共有 53 個 RPC 宣告，包含 Repository Star 新增的 readLists（GET）與 updateList（POST）；兩者均由 repository-stars UI 實際呼叫。updateList 分派清單建立與既有 Star 歸類，後者在交易中確認清單存在、Repository 可讀與 Star 關係存在。歷史 LSP 表的 51 筆與新增 2 筆分開記錄。已盤點 23 個標記公開的服務端 Composition 模組與 4 個事件訂閱；Automation 目前僅有章程，Explore 的公開 contracts 模組僅輸出 SearchHit 型別。當時 53/53 個 RPC 宣告與 32/32 個 HTTP 方法／路徑均已連到下方傳輸意圖索引。16/16 組複合解析器已補上用例或實作與測試來源。
 
 基底 `6364845f43e3fa571be5b7aaa1f0b36c363feff1`。在乾淨工作樹以 ast-grep 搜尋 `createServerFn($$$ARGS)`，TS 50 處、TSX 1 處，與下列既有清冊總數相符。Context 目錄有 5 個以 `.contract.ts` 結尾的檔案；此數字無法換算為業務意圖或契約覆蓋率。
 

@@ -13,14 +13,14 @@
 
 ## 驗收入口
 
-日常優先使用 pnpm check（typecheck、lint、變更格式）、pnpm test（純 Node）、pnpm test:integration（隔離 Node 套件）、pnpm test:e2e（主瀏覽器套件）、pnpm build（建置）、pnpm verify（全量）。原子命令保留供精準選測；verify:full 為相容入口。
+依下表的變更範圍選擇驗收命令。可用入口包括 pnpm check（typecheck、lint、變更格式）、pnpm test（純 Node）、pnpm test:integration（隔離 Node 套件）、pnpm test:e2e（主瀏覽器套件）、pnpm build（建置）、pnpm verify（全量）。原子命令保留供精準選測；verify:full 為相容入口。
 
 ### 按變更選擇
 
 | 影響範圍                                     | 最小充分證據                                                                                                   |
 | -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | 純文件                                       | 差異、連結、命令、規則一致性；AGENTS 變更另核對指令鏈及適用架構檢查                                            |
-| 僅程式碼註釋 | 核對註釋語意、完整性及適用格式；涉及 JSDoc 型別或生成契約時加對應型別／契約檢查 |
+| 僅程式碼註釋                                 | 核對註釋語意、完整性及適用格式；涉及 JSDoc 型別或生成契約時加對應型別／契約檢查                                |
 | 一般程式修改                                 | 適用 typecheck／lint／格式與受影響測試；匯入、所有權或契約變更加 check:architecture                            |
 | HTTP／RPC 契約                               | check:architecture（已含 check:contracts）、適用 check:api-docs、正式入口案例                                  |
 | Firebase／跨域交易                           | 隔離 Emulator 內的受影響案例，驗證授權、回滾及適用重送；同次測試已涵蓋環境啟動則不重跑獨立檢查                 |
@@ -28,7 +28,7 @@
 | UI／路由／Bundle                             | 受影響 UI 行為；新增路由或客戶端依賴等需建置時，先 build，再適用 bundle／preview                               |
 | 重大跨層改動、應用程式完整驗收、明確全量要求 | pnpm verify                                                                                                    |
 
-同一輸入、工作樹、設定及產物的已通過檢查可沿用；修正後重跑受影響項及必要下游。保留命令、結果、阻礙及未覆蓋範圍，不逐項重複報告無關工具。不降低安全、業務不變量或既有完整驗收覆蓋。
+保留命令、結果、阻礙及未覆蓋範圍，不逐項重複報告無關工具。不降低安全、業務不變量或既有完整驗收覆蓋。
 
 ### 環境與精準選測
 
@@ -38,11 +38,10 @@
 - `pnpm check:env:playwright` 啟動 Chromium，讀回本機測試頁標題後關閉瀏覽器。
 - 純 Node 測試可直接執行 `node --test -- path/to/test.ts`。需要 Firebase 時，由 [Emulator](firebase.md#本機與驗收) 包住同一命令。
 - `pnpm test` 使用[純測試清冊](../../scripts/verify/pure-tests.json)，不啟動 Emulator；`pnpm test:integration` 對其餘 Node 測試啟動新隔離 Emulator，未分類案例保守歸此組。兩組完整且互斥；用 `node scripts/verify/node.mjs pure --list` 或 `node scripts/verify/node.mjs integration --list` 核對。全套 Node 入口沿用相同檔案清冊與 Emulator 檢查，可用 `node scripts/verify/node.mjs all --list` 核對；執行命令為 `pnpm firebase:exec "pnpm test:node:all"`。單檔驗收以實際案例數與退出碼為準。[Node 測試初始化](../../tests/support/node-suite.ts) · [Node 24 測試執行器](https://nodejs.org/dist/latest-v24.x/docs/api/test.html)
-- `pnpm format:check` 預設以 `HEAD` 為比較基準，檢查符合腳本篩選條件的變更檔與未追蹤檔。若在乾淨的 PR checkout 執行，使用 `VERIFY_FORMAT_BASE=<共同祖先 SHA> pnpm format:check` 檢查 PR 的變更，並確保 checkout 包含該提交。[格式檢查腳本](../../package.json)
+- 乾淨的 PR checkout 需包含共同祖先提交，使用 `VERIFY_FORMAT_BASE=<共同祖先 SHA> pnpm format:check` 核對 PR 差異。檔案選取與 Markdown 格式檢查見 [Prettier](prettierrc.md)。
 
 ## 分階段與並行驗收
 
-1. **開發中按差異選測。** 先完成同批的衝突處理、實作與測試修正，再從受影響的正式入口選最小測試範圍。單純文件變更核對對應的連結、命令及文件檢查。
-2. **獨立檢查並行。** 工作樹固定時，可同時跑適用的型別、Lint、格式和純 Node 測試。共用 Emulator 埠、種子帳戶或輸出目錄的工作依序執行，具備各自隔離的環境才並行。Bundle 檢查使用本輪建置的產物，使用 Vite preview 的瀏覽器測試也要等建置完成。[Bundle 檢查](vite.md#建置與驗收) · [Playwright 套件與設定](playwright.md)
-3. **失敗後從對應階段恢復。** 記錄各檢查的範圍、工作樹狀態與退出碼。先區分環境啟動、靜態檢查和業務行為的失敗，修正後重跑失敗項和受修正影響的下游檢查。輸入、設定與產物皆相同時，可沿用已通過的結果。
-4. **需要全量驗收時在定案工作樹執行 `pnpm verify`。** 先跑 Lint、變更格式、API 清冊、架構與契約及純 Node，再依序跑 Build、Type Check、Bundle、建置冒煙、隔離 Node、主瀏覽器、Firebase 與 Rich Menu 渲染。Rich Menu 模擬發布已在純 Node 套件執行。預設三次隔離 Emulator 分別用於隔離 Node、主瀏覽器與 Firebase 專項。主瀏覽器可選擇兩個互相隔離的分片。各階段顯示耗時，遇第一個失敗即停止並傳回退出碼。[完整驗收編排](../../scripts/verify/full.ts) · [瀏覽器套件](playwright.md)
+- **並行條件**：工作樹固定後，型別、Lint、格式與純 Node 檢查可並行。共用 Emulator 埠、種子帳戶或輸出目錄時依序執行。Bundle 與 preview 冒煙測試須使用本輪建置產物。[Bundle 檢查](vite.md#建置與驗收)
+- **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、設定及產物相同時可沿用已通過的結果。
+- **完整驗收**：在定案工作樹執行 `pnpm verify`。各階段計時，首個失敗即停止。預設隔離 Node、主瀏覽器與 Firebase 專項各自啟動 Emulator；Rich Menu 模擬發布已在純測試涵蓋，最後單跑渲染。階段順序見[編排原始碼](../../scripts/verify/full.ts)，主套件並行方式見[分片與重跑](playwright.md#分片與重跑)。

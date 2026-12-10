@@ -11,7 +11,10 @@ type DigestIntent =
       notice?: string
     }
 
-/** 管理者讀取或調整每日摘要。僅接受同一政策世代，上一版本重送只可重現已套用的設定。 */
+/**
+ * Only the policy owner may change a subscription. Within that policy, a retry one version behind
+ * succeeds without a write only if its requested settings already match.
+ */
 export function decideDigestSubscription(
   record: Conversation,
   subject: string,

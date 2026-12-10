@@ -10,7 +10,7 @@ type DigestPeriod = { policyId: string; version: number; slot: number }
 type DigestCache = NonNullable<NonNullable<Conversation['digest']>['cached']>
 type Permitted = (record: Conversation) => Promise<boolean>
 
-/** 從訂閱游標逐期推進。呼叫者將工作與新游標原子提交，逾窗仍留下該期紀錄。 */
+/** Commit the job and cursor advance atomically, including expired slots, so retries account for every period. */
 export async function scheduleConversationDigest(
   record: Conversation | undefined,
   cutoff: number,
@@ -30,7 +30,7 @@ export async function scheduleConversationDigest(
   } as const
 }
 
-/** 每次讀取或提交都核對政策、訂閱世代、交付窗口與當前綁定。 */
+/** Recheck the live binding, policy and subscription version on reads and commits within the delivery window. */
 export async function authorizedDigest(
   record: Conversation | undefined,
   period: DigestPeriod,
@@ -51,7 +51,7 @@ export async function authorizedDigest(
 
 type AuthorizedDigest = NonNullable<Awaited<ReturnType<typeof authorizedDigest>>>
 
-/** 限政策管理者本人收取摘要；只將本期政策與訂閱生效後的訊息送入模型。 */
+/** Only the policy owner may receive the digest. Model input starts at the latest of policy start, subscription start and period start. */
 export async function prepareDigestContent(
   { record, subscription }: AuthorizedDigest,
   slot: number,
@@ -76,7 +76,7 @@ export async function prepareDigestContent(
   return { from, summary }
 }
 
-/** 再次核對接收者與來源版本；同一期的並行推論採先提交的結果，正式未結事項取自當前快照。 */
+/** Recheck the recipient before delivery. A changed revision requires new preparation; concurrent summaries for the same slot and revision use the first committed result. Outstanding items come from the current snapshot. */
 export function finishDigestContent(
   current: AuthorizedDigest,
   prepared: AuthorizedDigest,

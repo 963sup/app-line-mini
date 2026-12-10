@@ -20,10 +20,6 @@
 
 ## Codex 的目錄指引
 
-Codex 建立工作階段時，從專案根目錄走到啟動時的工作目錄。每層依 `AGENTS.override.md`、`AGENTS.md`、設定的備援檔名順序選第一份存在的檔案。專案檔案選定後才略過空白內容，因此空白 override 也會遮蔽同層 AGENTS.md。[Codex 專案載入實作](https://github.com/openai/codex/blob/3ce49efb2151da65cd03d45b6ba46441b7edcfcd/codex-rs/core/src/agents_md.rs)較深目錄的規則優先，專案指引預設合計上限為 32 KiB，由 `project_doc_max_bytes` 控制。從根目錄啟動後編輯子目錄時，應另行讀取目標路徑上的指引。跨目錄契約以明確連結定位。
-
-[OpenAI 官方 AGENTS.md 指南](https://developers.openai.com/codex/guides/agents-md/)
-
-本庫未設定額外備援檔名或覆寫容量。專案驗收採檔案原始 UTF-8 位元組數，每層間另留兩個 LF 位元組。使用者層指引與執行環境配置需在該環境另行核對。
-
-[Skills](https://developers.openai.com/codex/skills/) 先提供名稱、描述及位置，任務匹配時才載入內容。[Rules](https://developers.openai.com/codex/rules/) 管理命令執行權限。設定與 MCP 分工見[專案設定](../../.codex/README.md)。Astra 的建議著重實際目標、範圍與完成條件，保留模型選擇實作與驗收路徑的空間。[GPT-6 Astra 開發指南](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra) · [OpenAI 指令與技能設計建議](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)
+- **查規則是否生效**：從專案根目錄到啟動目錄，每層取第一份存在的 `AGENTS.override.md`、`AGENTS.md` 或設定的備援檔。空白 override 仍會遮蔽同層規則，較深目錄優先。從根目錄編輯子目錄時，另讀目標路徑的局部指引。跨目錄契約以明確連結定位。[官方指南](https://developers.openai.com/codex/guides/agents-md/) · [載入實作](https://github.com/openai/codex/blob/3ce49efb2151da65cd03d45b6ba46441b7edcfcd/codex-rs/core/src/agents_md.rs)
+- **查容量**：本庫沿用 `project_doc_max_bytes` 預設 32 KiB，未增設備援檔名。指令鏈驗收計算原始 UTF-8 位元組，每層間另留兩個 LF。使用者層與執行環境配置另行核對。
+- **設計任務**：說明目標、範圍與完成條件。任務專屬流程見[技能指南](skills.md)，命令執行權限見 [Rules](https://developers.openai.com/codex/rules/)，MCP 分工見[專案設定](../../.codex/README.md)。[GPT-6 Astra 開發指南](https://developers.openai.com/api/docs/guides/latest-model?model=gpt-6-astra) · [指令與技能設計建議](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)
