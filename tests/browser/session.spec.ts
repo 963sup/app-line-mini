@@ -1,9 +1,32 @@
 import { loginWithLine, loginThroughWorkspace } from '../support/browser-firebase.ts'
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import { appOrigin } from '../../mocks/line/simulator/ports.ts'
 import { mockOwnerToken, mockToken } from '../../mocks/config/mock-values.ts'
 
+async function signInAndWaitForDirectory(page: Page, name: string) {
+  const [session, directory] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.url() === appOrigin + '/api/firebase-session' &&
+        response.request().method() === 'POST',
+    ),
+    page.waitForResponse(
+      (response) =>
+        response.url() === appOrigin + '/api/account/list-my-accounts' &&
+        response.request().method() === 'POST',
+    ),
+    page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click(),
+  ])
+  expect(session.status()).toBe(204)
+  expect(directory.status()).toBe(200)
+  expect(await directory.json()).toMatchObject({
+    accounts: expect.arrayContaining([expect.objectContaining({ kind: 'User', name })]),
+  })
+}
+
 test('本機首頁使用官方 LIFF Mock，無須連接 LINE', async ({ page, request }) => {
+  // This journey signs in twice and visits lazy routes on a cold development server.
+  test.setTimeout(90_000)
   const remote: string[] = []
   await page.route(
     (url) =>
@@ -40,15 +63,7 @@ test('本機首頁使用官方 LIFF Mock，無須連接 LINE', async ({ page, re
       })
     ).status(),
   ).toBe(401)
-  const [session] = await Promise.all([
-    page.waitForResponse(
-      (response) =>
-        response.url() === appOrigin + '/api/firebase-session' &&
-        response.request().method() === 'POST',
-    ),
-    signIn.click(),
-  ])
-  expect(session.status()).toBe(204)
+  await signInAndWaitForDirectory(page, 'Local developer')
   await expect(page.getByRole('button', { name: '切換帳戶，Local developer' })).toBeVisible()
   await expect(page.locator('[data-slot="sidebar-footer"]')).toContainText('Local developer')
   const toggle = page.getByRole('button', { name: '切換帳戶，Local developer' })
@@ -80,7 +95,7 @@ test('本機首頁使用官方 LIFF Mock，無須連接 LINE', async ({ page, re
   const nextLaunch = await page.context().newPage()
   await nextLaunch.goto(appOrigin)
   await nextLaunch.getByLabel('本機模擬的 LINE 使用者').selectOption({ label: 'Local owner' })
-  await nextLaunch.getByRole('button', { name: '使用 LINE 登入' }).click()
+  await signInAndWaitForDirectory(nextLaunch, 'Local owner')
   await expect(nextLaunch.getByRole('button', { name: '切換帳戶，Local owner' })).toBeVisible()
   await page.goto('/login')
   await expect(page.getByRole('heading', { name: '找不到頁面' })).toBeVisible()
