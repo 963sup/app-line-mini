@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import firebaseConfig from './firebase.json' with { type: 'json' }
 import { isLoopbackEmulator } from './src/infrastructure/integrations/firebase/emulators/address.ts'
-import { defineConfig, type UserConfig } from 'vite'
+import { defineConfig, resolveConfig, type UserConfig } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
@@ -53,7 +53,15 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
         ? {
             allowedHosts: [developmentHost],
             ws: { protocol: 'wss', host: developmentHost, clientPort: 443 },
-            fs: { deny: ['.env', '.env.*', '*.{crt,pem,key}', '**/.git/**', '**/.data/**'] },
+            // Vite replaces fs.deny when configured. Extend the installed version's defaults.
+            fs: {
+              deny: [
+                ...(await resolveConfig({ configFile: false, envDir: false }, 'serve')).server.fs
+                  .deny,
+                '**/.data/**',
+                '**/firebase-export-*/**',
+              ],
+            },
           }
         : {}),
     },
@@ -122,7 +130,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
             const modules = [...output.moduleIds, ...output.imports, ...output.dynamicImports]
             if (this.environment.name === 'client') {
               const serverPackage = modules.find((id) =>
-                /(?:@tanstack[/\\](?:ai|node-db-sqlite-persistence)|@line[/\\]bot-sdk|firebase-admin)(?:[/\\]|$)/.test(
+                /(?:@tanstack[/\\](?:ai|node-db-sqlite-persistence)|@line[/\\]bot-sdk|@resvg[/\\]resvg-js|@vercel[/\\]oidc|google-auth-library|firebase-admin)(?:[/\\]|$)/.test(
                   id,
                 ),
               )

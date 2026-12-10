@@ -10,6 +10,7 @@ test-results/
 playwright-report/
 .vercel/
 
+/firebase-export-*/
 /.firebase-playwright.local.json
 /firebase-debug*.log
 /firestore-debug.log
