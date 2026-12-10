@@ -4,7 +4,7 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 
 ## 領域文件閱讀索引
 
-由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位所有者。下表是全庫文件完整性矩陣。現行列的 Port 追到本庫入口、Adapter 與測試；候選列的章程說明現有能力的實際所有者、獨立交付條件及待決問題。Explore 的空清冊對應已交付的即時查詢；七個候選的空清冊則表示未接手任何根集合。
+由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位所有者。下表涵蓋全庫 15 個 Context，其中 8 個現行、7 個為候選設計。現行列的 Port 追到本庫入口、Adapter 與測試；候選列的章程說明現有能力的實際所有者、獨立交付條件及待決問題。Explore 的空清冊對應已交付的即時查詢；七個候選的空清冊則表示未接手任何根集合。
 
 | Context／交付 | 作用域 | 章程 | 統一語言 | 領域模型 | 操作與驗收 | 根集合 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -321,6 +321,7 @@ Repository 的 IssueClosed 也經[訂閱組裝](../bootstrap/events/repository-e
 
 - **MUST** Repository 與 Project 共同依[專案導覽與收錄契約](project/CONTEXT.md#專案與來源資源)處理同所有者導覽與跨庫收錄。
 - **MUST** 跨域定位資源時保留來源編號的所屬範圍。
+- **MUST** 草稿轉正以 Project 管理資格及 Repository 自己的 Issue 建立資格提交。來源與 Item 同交易寫入，重送依原 Item 判定。[契約與驗收](project/ports.md)
 - **MUST** Repository 更名或移轉後，ProjectItem 仍須能透過穩定引用識別同一資源。
 
 ### Repository × Notification
@@ -329,7 +330,7 @@ Repository 的 IssueClosed 也經[訂閱組裝](../bootstrap/events/repository-e
 
 ### Repository × Explore
 
-Repository 現行提供可讀來源清單，候選持久索引依 [Explore 搜尋規則](explore/CONTEXT.md#搜尋規則)維護。
+Repository 提供按 Owner 查閱的清單，以及依直接授權取得的最小搜尋摘要。Explore 合併結果時沿用來源範圍及讀權。候選持久索引依 [Explore 搜尋規則](explore/CONTEXT.md#搜尋規則)維護。
 
 ### Project × Notification
 

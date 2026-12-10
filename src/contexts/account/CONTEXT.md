@@ -1,5 +1,7 @@
 # Account
 
+Account 是 LINE 身分到平台 UID、組織 Membership、直接 Owner 與 Team 的來源。IAM 消費這些事實評估資格。涉及資源的操作另走其來源，參見[統一治理模型](../domain-map.md#統一治理模型)及 [0008](../../../docs/decisions/README.md#decision-0008)。
+
 支援子域「帳戶與組織治理」。以帳戶、個人檔案與組織名冊回答「這是誰、屬於哪個帳戶」。Account 保存身分對應及組織事實。IAM 評估資格，Repository／Project 各自保存資源歸屬。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
 使用者以平台 Session 讀取帳號摘要；Account 先取得 IAM 決策，再讀既有使用者紀錄。

@@ -5,6 +5,7 @@ function parseConvertDraftIssueInput(input: unknown) {
   return resourceFields(input, ['subject', 'itemId', 'projectId', 'repositoryId'])
 }
 
+/** Preserves the Item ID and creates its source Issue under the destination's creation policy. */
 export const contract = {
   operationId: 'project.projectItem.convertDraftIssue',
   authentication: 'required',

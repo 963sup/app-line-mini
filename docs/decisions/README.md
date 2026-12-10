@@ -25,10 +25,10 @@
 | <a id="decision-0002"></a>[0002](pending/0002-schedule-authority.md)          | Schedule           | 誰可代表 Repository 安排行程？               |
 | <a id="decision-0003"></a>[0003](pending/0003-finance-approval.md)            | Finance            | 誰承擔費用、核准核銷並認定結算？             |
 | <a id="decision-0004"></a>[0004](pending/0004-knowledge-publication.md)       | Knowledge          | 哪類主張需要驗證，誰可發布與撤回？           |
-| <a id="decision-0005"></a>[0005](pending/0005-content-retention.md)           | Content            | 哪種原檔需要獨立保存？                       |
+| <a id="decision-0005"></a>[0005](pending/0005-content-retention.md)           | Content            | 何種內容用途需要獨立保管與重用？                       |
 | <a id="decision-0006"></a>[0006](pending/0006-automation-delegation.md)       | Automation         | 哪個目的命令可以接受跨庫委派？               |
-| <a id="decision-0007"></a>[0007](pending/0007-analytics-weekly-closures.md)   | Analytics          | 每週被收錄 Issue 關閉數如何計算？            |
-| <a id="decision-0008"></a>[0008](pending/0008-account-identity.md)            | Account／IAM       | 新增登入渠道與帳戶類型時如何確認身分與歸屬？ |
+| <a id="decision-0007"></a>[0007](pending/0007-analytics-weekly-closures.md)   | Analytics          | 哪些來源事實可支撐每週關閉數？            |
+| <a id="decision-0008"></a>[0008](accepted/0008-account-identity.md)            | Account／IAM       | 現行 LINE 身分如何解析到平台帳戶？ |
 | <a id="decision-0009"></a>[0009](pending/0009-contract-acceptance.md)         | Contract           | 誰能認定履約完成或終止？                     |
 | <a id="decision-0010"></a>[0010](pending/0010-project-planning-rights.md)     | Project／IAM       | 專案角色可改哪些規劃資料與來源狀態？         |
 | <a id="decision-0011"></a>[0011](pending/0011-repository-workflow.md)         | Repository Actions | 哪個 Workflow 可開放手動執行？               |

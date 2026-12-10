@@ -2,18 +2,24 @@ import { matching } from '../../../domain/search/matching.ts'
 import type { SearchHit } from '../../../contracts/index.ts'
 import type { SearchScope, SearchSources } from '../../ports/out/search/search-resources.ts'
 
-/** 搜尋逐一讀取 Owner，兩種資源可並行。同一排序每輪只需保留前五十筆，仍涵蓋最後一個 Owner。 */
+/** Keeps the best fifty matches after each source without omitting later owners. */
 export async function searchResources(
   { subject, term, ownerId }: SearchScope,
   sources: SearchSources,
 ) {
-  const [memberships, profiles] = await Promise.all([
+  const [memberships, profiles, directlyGranted] = await Promise.all([
     ownerId ? [] : sources.memberships(subject),
     ownerId ? [] : sources.profiles(subject, term),
+    ownerId ? [] : sources.directlyGrantedRepositories(subject),
   ])
   const organizations = memberships.filter(({ id }) => id.startsWith('organization:'))
-  const owners = ownerId ? [ownerId] : [subject, ...organizations.map(({ id }) => id)]
-  let repositories: SearchHit[] = []
+  const owners = new Set(ownerId ? [ownerId] : [subject, ...organizations.map(({ id }) => id)])
+  let repositories: SearchHit[] = matching(
+    directlyGranted
+      .filter((repository) => !owners.has(repository.ownerId))
+      .map(({ id, ownerId, name }) => ({ kind: 'repository' as const, id, ownerId, title: name })),
+    term,
+  )
   let projects: SearchHit[] = []
   for (const owner of owners) {
     const [repos, plans] = await Promise.all([

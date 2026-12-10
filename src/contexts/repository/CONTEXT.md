@@ -66,7 +66,7 @@ Repository 可保存一個選填地址。管理者在 Settings → 地址 儲存
 
 Repository 的單一地址可啟用物理圍籬。地址文字與圍籬中心分開儲存。啟用圍籬時，管理者可依地址搜尋地圖後確認中心，或輸入中心經緯度，並設定正整數公尺半徑。編輯地址文字後須重新確認中心。既有以地址經緯度設定的圍籬仍可打卡。組織庫的簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於圓內（含邊界）。清除地址時一併清除圍籬。未啟用圍籬時保留原有打卡流程。[地址設定](../../app/features/repository/repository/repository-address-settings.tsx) · [活動驗收](../../../tests/browser/activity.spec.ts)
 
-Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../routes/api/README.md) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts)
+Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../routes/api/README.md) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts) 應用內清單、詳情與寫入透過具名 RPC。兩種傳輸共用來源授權、Valibot 契約與用例。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](contracts/operations/issue/read-issues.contract.ts) · [命令契約](contracts/operations/issue/manage-issue.contract.ts)
 
 ### 個人星標清單
 

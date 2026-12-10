@@ -30,7 +30,7 @@
   <g data-panel="IAM">
     <rect x="325" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
     <text x="341" y="237" class="heading" text-anchor="start">IAM</text>
-    <text x="341" y="262" class="body" text-anchor="start">角色資格與授權決策</text>
+    <text x="341" y="262" class="body" text-anchor="start">名稱空間與資源授權</text>
     <text x="341" y="286" class="body" text-anchor="start">存取邀請與憑證核銷</text>
   </g>
   <g data-panel="Repository">
@@ -49,7 +49,7 @@
     <rect x="40" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
     <text x="56" y="342" class="heading" text-anchor="start">Contract</text>
     <text x="56" y="367" class="body" text-anchor="start">合約義務、履約及證據引用</text>
-    <text x="56" y="391" class="body" text-anchor="start">Issue Trace</text>
+    <text x="56" y="391" class="body" text-anchor="start">同一快照讀取基準與追溯</text>
   </g>
   <g data-panel="Notification">
     <rect x="325" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
@@ -67,7 +67,7 @@
     <rect x="895" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
     <text x="911" y="342" class="heading" text-anchor="start">Explore</text>
     <text x="911" y="367" class="body" text-anchor="start">依授權探索與查找資源</text>
-    <text x="911" y="391" class="body" text-anchor="start">依現行來源能見度讀取</text>
+    <text x="911" y="391" class="body" text-anchor="start">依來源讀權涵蓋直接授權</text>
   </g>
   <text x="40" y="451" class="section" text-anchor="start">現行業務供需與共同治理</text>
   <path d="M40 474 h42" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
@@ -113,7 +113,7 @@
     <text x="55" y="753" class="heading" text-anchor="start">Repository、Project、Account</text>
     <path d="M345 747 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
     <text x="410" y="753" class="heading" text-anchor="start">Explore</text>
-    <text x="750" y="753" class="body" text-anchor="start">可見資源及公開摘要</text>
+    <text x="750" y="753" class="body" text-anchor="start">可見資源、公開與直接授權摘要</text>
   </g>
   <g data-panel="Interaction">
     <rect x="40" y="773" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
@@ -125,7 +125,7 @@
   <g data-panel="共同治理">
     <rect x="40" y="827" width="1120" height="69" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
     <text x="56" y="855" class="heading" text-anchor="start">共同治理</text>
-    <text x="56" y="880" class="body" text-anchor="start">Account／IAM 維護有效 Owner。Repository、Project 與 IAM 協作判定資源歸屬、可見性與存取。</text>
+    <text x="56" y="880" class="body" text-anchor="start">Account 持有名冊與直接 Owner。IAM 評估資格，Repository 與 Project 分別執行來源政策。</text>
   </g>
   <g data-panel="候選 Context · 依章程核定與驗收後接線">
     <rect x="40" y="920" width="1120" height="116" rx="10" fill="#f2eefb" stroke="#c9d6e4" stroke-dasharray="6 4"/>

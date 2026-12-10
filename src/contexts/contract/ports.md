@@ -1,6 +1,6 @@
 # Contract 操作、契約與驗收
 
-正式 RPC 解析輸入，Bootstrap 解析來源庫資格並注入 reader 或 writer；Writer 在交易內提供 prior、current、evidenceExists、append。寫入衝突後查原意圖收據，過期版本須重讀基準。現行登錄、修訂及追溯用例沒有發布履約驗收事件。[登錄入口](../../routes/functions/contract/contract/write-contract.functions.ts) · [交易接線](../../bootstrap/operations/contract/contract/write-contract.server.ts)
+正式 RPC 解析輸入，Bootstrap 注入來源授權與持久化 Port。Reader 在同一唯讀交易驗證完整庫讀權並讀取合約。詳情的基準歷史、工作追溯及當下可見的 Issue 來自同一快照。無權或資源不存在回 `not-found`，可讀空庫回空清單。Writer 在交易內提供 prior、current、evidenceExists、append。寫入衝突後查原意圖收據，過期版本須重讀基準。現行登錄、修訂及追溯用例沒有發布履約驗收事件。[讀取 Port](application/ports/out/contract/read-contracts.ts) · [交易接線](../../bootstrap/dependencies/contract/firestore/contract.server.ts)
 
 | 能力與用例       | 操作者、資源、授權及狀態效果                                                                       | 模型／用例、入口或 Port                                                                                                                                | Adapter／組裝與驗收                                                                                                                            |
 | ---------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |

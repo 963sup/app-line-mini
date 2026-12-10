@@ -1,22 +1,22 @@
 /** @publicServerContract */
-import { mayManageOwners } from './account-access.server.ts'
+import { evaluateResourceOwnerAccess } from '../../../contexts/iam/contracts/application.ts'
+import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { readAccountOwnership } from '../account/collaboration.server.ts'
 
-// Initial resource policy: personal owner or current organization membership.
-export async function readResourceOwnerAccess(subject: string, ownerId: string) {
-  if (ownerId === subject) return { ownerId, ownerVersion: null, canManage: true }
-  if (!ownerId.startsWith('organization:')) return undefined
-  const facts = await readAccountOwnership(ownerId)
-  if (!facts?.members.includes(subject)) return undefined
-  return {
-    ownerId,
-    ownerVersion: facts.version,
-    canManage: mayManageOwners(subject, facts),
-    members: facts.members,
-  }
+/** Resolves Account facts in the caller's snapshot when the decision guards a read transaction. */
+export async function readResourceOwnerAccess(
+  subject: string,
+  ownerId: string,
+  scope?: TransactionScope,
+) {
+  const facts =
+    ownerId !== subject && ownerId.startsWith('organization:')
+      ? await readAccountOwnership(ownerId, scope)
+      : undefined
+  return evaluateResourceOwnerAccess(subject, ownerId, facts)
 }
 
-// Writes carry the observed ownership version into the resource transaction.
+/** Carries the observed Account version into the source command's transaction. */
 export async function resolveResourceWriteOwner(subject: string, organizationId?: string) {
   if (organizationId === undefined) return { id: subject }
   if (!organizationId.startsWith('organization:')) return undefined

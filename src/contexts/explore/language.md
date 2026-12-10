@@ -1,6 +1,6 @@
 # Explore 通用語言
 
-SearchHit 由 kind 與來源 ID 定位，庫與專案結果另帶 ownerId。瀏覽以選定 Owner 為起點；全域搜尋以登入者可列出的 Owner 為起點。Saved Search 是裝置端的查詢條件。
+SearchHit 由 kind 與來源 ID 定位，庫與專案結果另帶 ownerId。瀏覽以選定 Owner 為起點。全域搜尋涵蓋可列的 Owner 和其他帳戶直接授權的 Repository 摘要。Saved Search 是裝置端的查詢條件。
 
 | 詞彙     | 本 Context 的可觀察語意                                              |
 | -------- | -------------------------------------------------------------------- |

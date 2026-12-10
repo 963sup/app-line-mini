@@ -40,8 +40,9 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成，保�
   )
   assert.equal(contract.status, 'ok')
   const read = contracts.reader('r', 'owner')
-  const history = await read.history(contract.contractId)
-  const item = history[0]!.baseline.items[0]!
+  const initial = await read.detail(contract.contractId)
+  assert.ok(initial)
+  const item = initial.history[0]!.baseline.items[0]!
   const { submit, reader } = firestoreDiscussions(db, scope)
   assert.ok(
     await submit({ action: 'create-category', id: 'cat', format: 'question', name: 'Questions' }),
@@ -59,7 +60,9 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成，保�
       issueNumber: issueNumber!,
     }),
   )
-  const traces = await read.traces(contract.contractId)
+  const detail = await read.detail(contract.contractId)
+  assert.ok(detail)
+  const { traces } = detail
   assert.equal(traces.length, 1)
   const issueId = traces[0]!.issueId
   const contractDocument = db.doc('contracts/' + contract.contractId)
@@ -77,7 +80,6 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成，保�
   assert.equal(issue?.comments?.length, 1)
   assert.equal(issue?.closeReason, null)
   assert.ok(await store.change(issueId, 1, { action: 'close', reason: 'completed' }))
-  assert.deepEqual(await read.history(contract.contractId), history)
-  assert.deepEqual(await read.traces(contract.contractId), traces)
+  assert.deepEqual(await read.detail(contract.contractId), detail)
   assert.deepEqual((await contractDocument.get()).data(), before)
 })

@@ -33,6 +33,11 @@ export async function readRepositoryList(
   )
 }
 
+/** Returns minimal search summaries backed by the actor's current direct repository grants. */
+export function readDirectRepositoryList(subject: string) {
+  return firestoreRepositories(adminFirestore()).listDirectlyAccessible(subject)
+}
+
 export async function readRepositorySummary(
   scope: TransactionScope,
   id: string,

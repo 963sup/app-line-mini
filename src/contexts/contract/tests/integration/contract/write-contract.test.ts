@@ -99,14 +99,16 @@ test('正式登錄固定證據版本，並保護 Repository 邊界與重送一�
     .doc('fileRevisions/r2')
     .set({ repositoryId: 'repo', fileId: 'doc', version: 2, title: 'Signed', body: 'Revised' })
   const read = firestoreContracts(db).reader('repo', 'owner')
-  const history = await read.history(first.contractId)
+  const detail = await read.detail(first.contractId)
+  assert.ok(detail)
+  const { history } = detail
   assert.equal(history.length, 1)
   assert.equal(history[0]?.baseline.state, 'active')
   assert.deepEqual(history[0]?.baseline.evidence, [input.evidence])
   assert.equal(history[0]?.baseline.items[0]?.name, input.items[0]?.name)
-  assert.deepEqual(
-    await firestoreContracts(db).reader('repo', 'outsider').history(first.contractId),
-    [],
+  assert.equal(
+    await firestoreContracts(db).reader('repo', 'outsider').detail(first.contractId),
+    undefined,
   )
   const revision = {
     requestId: 'amend',
@@ -118,7 +120,7 @@ test('正式登錄固定證據版本，並保護 Repository 邊界與重送一�
     assert.deepEqual(await writeContract({ ...revision, items }, true, write), {
       status: 'invalid',
     })
-    assert.deepEqual(await read.history(first.contractId), history)
+    assert.deepEqual(await read.detail(first.contractId), detail)
   }
   assert.deepEqual(await writeContract({ ...revision, items: input.items }, true, write), {
     status: 'ok',
@@ -130,5 +132,5 @@ test('正式登錄固定證據版本，並保護 Repository 邊界與重送一�
   assert.deepEqual(await writeContract({ ...input, requestId: 'new' }, true, write), {
     status: 'conflict',
   })
-  assert.equal((await read.list()).length, 1)
+  assert.equal((await read.list())?.length, 1)
 })

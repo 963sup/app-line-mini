@@ -6,7 +6,7 @@ import { Input } from '../../../../shadcn/components/ui/input'
 import { run as read } from '../../../../routes/functions/contract/contract/read-contracts.functions'
 import { run as write } from '../../../../routes/functions/contract/contract/write-contract.functions'
 
-import type { ReadContracts } from '@/contexts/contract/contracts/client.ts'
+import type { ContractIssueTrace } from '@/contexts/contract/contracts/client.ts'
 import { contractKeys } from '../query-keys'
 
 type Scope = { ownerId: string; repositoryId: string; subject: string }
@@ -50,7 +50,7 @@ export function RepositoryContracts({
   renderItemTraces?: (item: {
     contractId: string
     itemId: string
-    traces: Awaited<ReturnType<ReadContracts['traces']>>
+    traces: ContractIssueTrace[]
   }) => ReactNode
   evidencePicker?: ReactNode
   renderContract?: (id: string, title: string) => ReactNode

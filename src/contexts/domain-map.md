@@ -44,7 +44,7 @@
 | 業務資源探索 | Supporting | Explore | 依授權提供來源資源的發現與查詢 |
 | 對話理解與證據把關 | Core（候選）       | Interaction 現行能力；Conversation 目標                              | 讓非結構化聯繫能轉化為可核對、可撤回的業務意圖            |
 | 業務流程自動化     | Supporting（候選） | 現行 Repository Actions 及各自有用例；Automation 目標                | 具名跨資源重複作業需要可約束的委派與結果                  |
-| 受治理的內容保存   | Supporting（候選） | 現行 Repository File；Content 目標                                   | 原檔版次、保存義務及受控讀取各有生命週期                  |
+| 受治理的內容資產 | Supporting（候選） | 現行 Repository、Account、Project 與 Interaction 各自管理內容；Content 目標 | 獨立保管用途具版控、重用與保存生命週期 |
 | 業務度量與解釋     | Supporting（候選） | 現行各來源統計；Analytics 目標                                       | 跨來源指標需要另有口徑、覆蓋及可解釋性                    |
 | 行程承諾與時間協調 | Supporting（候選） | Interaction 行程投影、Repository Milestone 等日期來源；Schedule 目標 | 可承諾、改期或撤銷的時段與工作期限各由不同責任決定        |
 | 費用核銷與結算     | Supporting（候選） | Interaction 費用投影；Finance 目標                                   | 支出、核准與實付需可查證的不同決定                        |
@@ -55,6 +55,8 @@
 Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、OpenAI API、Vercel 等是技術實現手段，不能僅因使用這些服務而建立 Context。Interaction 與 Automation 若經產品驗證成為主要競爭優勢，可重新評估分類。
 
 ## Bounded Contexts（界限上下文）
+
+領域地圖共列 15 個 Context，其中 8 個已承擔現行業務責任，7 個仍在候選設計階段。各域的交付狀態與章程見[領域文件閱讀索引](README.md#領域文件閱讀索引)。
 
 以下清冊統一維護現有 Context 的戰略責任及排除邊界；詳細資源、用例與交付狀態以來源章程為準。
 
@@ -70,13 +72,28 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Explore | 依授權探索、搜尋與瀏覽資源；索引及選集依交付狀態 | 來源資源權威、來源授權與業務狀態 | [章程](explore/CONTEXT.md) · [詞彙](explore/language.md) |
 | Conversation（候選） | 收集授權與來源、候選、人工決策與失效                                                           | 外部綁定、目的領域的正式資料                           | [章程](conversation/CONTEXT.md) · [詞彙](conversation/language.md) |
 | Automation（候選）   | 跨資源工作流程、委派觸發及執行結果                                                             | Repository Actions、各來源用例、LINE 交付與技術租約    | [章程](automation/CONTEXT.md) · [詞彙](automation/language.md)     |
-| Content（候選）      | 新用途的受治理內容、固定版次、保存                                                             | Repository File、Contract 履約認定及知識發布           | [章程](content/CONTEXT.md) · [詞彙](content/language.md)           |
+| Content（候選）      | 明示接收的新用途內容資產、固定版次、重用及保存                                                             | Repository File、Contract 履約認定及知識發布           | [章程](content/CONTEXT.md) · [詞彙](content/language.md)           |
 | Analytics（候選）    | 跨來源度量口徑、聚合結果與資料覆蓋                                                             | 來源業務事實、財務對帳及 Explore 搜尋                  | [章程](analytics/CONTEXT.md) · [詞彙](analytics/language.md)       |
 | Schedule（候選）     | 正式行程、時段與適用的協調規則                                                                 | 期限、聊天提案、Notification 派送時間                  | [章程](schedule/CONTEXT.md) · [詞彙](schedule/language.md)         |
 | Finance（候選）      | 正式費用、核銷決定、經核對的結算事實                                                           | 聊天報帳列、履約認定、外部金流                         | [章程](finance/CONTEXT.md) · [詞彙](finance/language.md)           |
 | Knowledge（候選）    | 主張、證據驗證、策展分類、發布與撤回                                                           | Wiki 修訂、群聊摘要、附件原檔、搜尋索引                | [章程](knowledge/CONTEXT.md) · [詞彙](knowledge/language.md)       |
 
 單一事實由來源 Context 維護，IAM 評估存取資格，來源用例維護業務政策。衍生索引、通知、畫面、快取與引用不得取得來源事實所有權。實際持久化根集合依各 Context 的 firestore-collections.json；不得由此表推定每個事實各有獨立集合或交易。
+
+## 統一治理模型
+
+產品以 GitHub 的個人帳戶、組織所有權、資源範圍授權與協作旅程為基準。個人使用者代表自己或在獲授權時代表組織。資源具有一個來源所有者和可追溯的作用域。Enterprise 聚合組織治理；現行 Repository 與 Project 的所有者是 User 或 Organization。[GitHub 帳戶類型](https://docs.github.com/en/get-started/learning-about-github/types-of-github-accounts) · [GitHub 資源角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
+
+| 概念 | 事實與權威 |
+| --- | --- |
+| Actor | 信任邊界以已驗證身分解析操作者。現行 LINE 的渠道和 Subject 經 Account 綁定到平台 UID；委派若採納，另記實際執行 Actor 與原操作者。 |
+| Resource、Owner | 來源 Context 持有資源身分、當前 Owner、狀態與原始事件。父資源的歸屬定義其子資源作用域；收錄或引用保留來源所有權。 |
+| Membership、Owner | Account 持有名冊與直接 Owner。同帳戶內仍在籍的直接 Owner 才有治理資格。成為成員提供可評估的名冊事實，各資源採自己的操作政策。 |
+| Role、Permission、Grant | Role 是對應能力的名稱，Permission 是具名動作可否執行，Grant 是來源範圍提供的授權事實。Account 持有組織及 Team 事實；Repository 持有庫的角色指派。IAM 依當前事實評估。 |
+| Action、Authorization、Policy | 先解析實際資源與具名操作，向 IAM 與來源公開契約查資格，再由來源用例驗證政策。跨域命令逐端按用途判定；摘要授權只能取得摘要。 |
+| State、Event | 唯一來源驗證版本與業務不變量，再原子提交必要變更。已成立事實提供具名事件；派送、索引、分析及收錄各擁有自己的衍生狀態。 |
+
+實作使用 [IAM 名稱空間政策](iam/domain/authorization/effective-owner.ts) 及[來源 Repository 權限](iam/domain/authorization/can-read-repository.ts)。Bootstrap 載入 Account 名冊及資源事實，交易內按來源契約重驗。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[0010](../../docs/decisions/README.md#decision-0010)
 
 ## Context Map（上下文關係）
 
@@ -92,11 +109,11 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Repository、Project ↔ IAM | 雙方 | 資源歸屬、可見性與存取決策；來源政策與授權不可互相替代 |
 | IAM | Notification、Explore | 當下來源授權；撤權不因通知或搜尋索引延遲而失效 |
 | Repository | Project | 來源 Issue 與穩定識別；Project 收錄不移轉來源事實 |
-| Repository | Contract | Repository 歸屬、授權、File Revision 證據與 Issue 工作追溯；履約認定屬 Contract |
+| Repository | Contract | Repository 歸屬、授權、File Revision 證據與 Issue 工作追溯。合約詳情以同一快照解析來源讀權、基準及追溯；履約認定屬 Contract |
 | Repository | Account | 已提交的 `issue.closed` 經事件訂閱送交 Account 判定首次完成成就。Repository 自己的 Actions Run 有獨立消費結果。[訂閱組裝](../bootstrap/events/repository-event-bus.server.ts) |
 | Repository | Notification | Issue 指派及關閉等已定義來源事件；消費方依當下資格處理 |
 | Interaction | Notification | 外部群組綁定與有效能力；通知派送資格屬 Notification |
-| Repository、Project、Account | Explore | 來源查詢、可見資源與公開摘要；Explore 維護搜尋語意 |
+| Repository、Project、Account | Explore | 來源查詢、可見資源與公開摘要。Repository 提供跨帳戶直接授權的最小摘要；Explore 維護搜尋語意 |
 | Project（候選協作） | Notification | 啟動 Project 事件通知前須核定事件與消費者；涉及來源項目時須重驗讀權。現行指派與關閉通知的來源是 Repository |
 | Interaction | Repository | 已核准交互意圖依來源 Operation 處理；Repository 仍維護活動與工作事實 |
 
@@ -153,7 +170,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 1. **Conversation** 先驗證一條現有來源與人工決策旅程的獨立演進需求。核定政策世代、重送、失效與權威切換，現行 Interaction 仍有效。
 2. **Schedule、Finance、Knowledge** 各有獨立的最小手動旅程，可在章程條件成立後啟動。先用 Repository、IAM 與 File 的現行權威。Schedule 需安排角色及時區，Finance 需核銷與保存政策，Knowledge 需證據驗證及發布責任。群聊採用各自晚於有效的來源查證契約。
-3. **Content** 在第一個獨立保存需求核定時啟動。採用現行 File 即能滿足的交付不被此設計阻擋。原媒體保存授權、引用約束與清除主責須明示。
+3. **Content** 在第一個獨立保存需求核定時啟動。採用現行 File 即能滿足的交付不被此設計阻擋。內容取得與重用授權、引用約束及清除責任須明示。
 4. **Automation、Analytics** 分別在有受委派且能去重的目的命令，以及有可信賴資料覆蓋和口徑擁有者時啟動。可從現行 Repository 事件與 Project／Repository 讀取獨立切入，不須等待七個 Context 全數實作。
 
 各 Context 章程維護個別的交付觸發、非目標和驗收。通用待決事項包含新作用域的角色策略、合法保存期間、正式發布和來源失效保證。每個切片在開工時依現行架構重新檢查需用的契約與接線，經批准的所有權切換才可更動保存與資料路徑。產品來源的 [135 項能力](../../docs/design/groupscribe-capability-extraction.md#固定版本的來源產品能力)用於對照旅程，實施以核定切片為準。

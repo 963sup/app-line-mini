@@ -1,4 +1,4 @@
-import { mayManageOwners } from './effective-owner.ts'
+import { isAccountMember, mayManageOwners } from './effective-owner.ts'
 
 import { repositoryRoles, type RepositoryRole } from './repository-role.ts'
 export type { RepositoryRole } from './repository-role.ts'
@@ -33,7 +33,7 @@ export function effectiveRepositoryPermission(
     role: RepositoryRole
     teamId?: string
   }[] = []
-  const member = account?.members.includes(subject) === true
+  const member = isAccountMember(subject, account)
   const owner =
     repository.ownerId === subject || Boolean(account && mayManageOwners(subject, account))
   if (owner) sources.push({ source: 'owner', role: 'admin' })

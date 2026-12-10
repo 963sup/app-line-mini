@@ -1,5 +1,7 @@
 # IAM 領域模型
 
+**名稱空間與資源。** [名稱空間政策](domain/authorization/effective-owner.ts)依 Account 當前名冊判定本人或組織成員，管理須為有效 Owner。這項判定供 Project 與 Repository 容器入口使用。Repository 個別資源仍從來源 Grant、基礎角色及 Team 的有效版本推導資格。提交前由來源交易重查，Summary Grant 的資格只覆蓋摘要。
+
 ## 資格計算
 
 [有效權限](domain/authorization/can-read-repository.ts)是純領域服務，輸入為 UID、來源庫及當前 Account 快照。owner、有效直接角色、組織基礎權限及相符世代的團隊授權可分別貢獻有效角色；公開標題與具名摘要另行判定。封存限制可異動的操作。結果可重算，不另存一份有效成員或有效角色清單。[有效 Owner](domain/authorization/effective-owner.ts)要求同一帳戶上直接指派與成員資格同時成立。

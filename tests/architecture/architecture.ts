@@ -1023,6 +1023,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
   const consumers: Record<string, string[]> = existsSync(mappingPath)
     ? JSON.parse(readFileSync(mappingPath, 'utf8'))
     : {}
+  const observedConsumers = new Set<string>()
   const contextEdges = new Map(contextNames.map((name) => [name, new Set<string>()]))
   for (const [file, imports] of edges) {
     const [from, owner] = localName(file).split('/')
@@ -1032,10 +1033,17 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       if (to === 'contexts' && owner !== target) {
         const consumer = relative(root, file).split(sep).join('/')
         assert.ok(consumers[consumer]?.includes(target), consumer + ' 未登記跨域契約 ' + target)
+        observedConsumers.add(consumer + ' → ' + target)
         contextEdges.get(owner)?.add(target)
       }
     }
   }
+  // A removed import must also retire its allowance so a future import gets reviewed.
+  for (const [consumer, targets] of Object.entries(consumers))
+    for (const target of targets) {
+      const edge = consumer + ' → ' + target
+      assert.ok(observedConsumers.has(edge), '未使用的跨域契約登記 ' + edge)
+    }
   checkModuleCycles(contextEdges)
   return {
     contexts: contextNames.length,

@@ -2,6 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
+import { convertDraftIssueForActor } from '../../../../../bootstrap/operations/project/project-item/convert-draft-issue.server.ts'
+import { adminFirestore } from '../../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { convertDraftIssue } from '../../../application/commands/project-item/convert-draft-issue.ts'
 
 test('草稿並行轉正保留 Item，撤銷收錄後重送不會重建', async (t) => {
@@ -48,4 +50,61 @@ test('草稿並行轉正保留 Item，撤銷收錄後重送不會重建', async 
     (await store.list('u', 'u'))[0].items.filter((r) => r.kind === 'draft'),
     [],
   )
+})
+
+test('草稿轉正使用 Project 管理權與目的庫的 Issue 建立資格', async () => {
+  const db = adminFirestore()
+  const subject = crypto.randomUUID()
+  const repositoryOwner = 'organization:' + crypto.randomUUID()
+  const unrelatedOwner = crypto.randomUUID()
+  const projectId = crypto.randomUUID()
+  const repositoryId = crypto.randomUUID()
+  const itemId = 'draft'
+  const title = '外部協作者的工作'
+  const project = db.doc('projects/' + projectId)
+  const item = project.collection('items').doc(itemId)
+  const repository = db.doc('repositories/' + repositoryId)
+  await Promise.all([
+    db.doc('users/' + subject).set({ displayName: subject }),
+    db.doc('accounts/' + repositoryOwner).set({
+      version: 1,
+      members: [unrelatedOwner],
+      directOwners: [unrelatedOwner],
+    }),
+    project.set({ ownerId: unrelatedOwner, number: 1, title: 'plan' }),
+    item.set({ kind: 'draft', title }),
+    repository.set({
+      ownerId: repositoryOwner,
+      name: 'repo',
+      nameKey: 'repo',
+      archived: false,
+      directRoles: [{ uid: subject, role: 'read' }],
+    }),
+  ])
+  const intent = { subject, projectId, itemId, repositoryId }
+  const convert = () => convertDraftIssueForActor({ subject }, intent)
+  const issues = db.collection('issues').where('repositoryId', '==', repositoryId)
+  assert.equal((await convert()).status, 'not-found')
+  await project.update({ ownerId: subject })
+  await repository.update({ directRoles: [], directReaders: [subject] })
+  assert.equal((await convert()).status, 'not-found')
+  assert.deepEqual((await item.get()).data(), { kind: 'draft', title })
+  assert.equal((await issues.get()).size, 0)
+
+  await repository.update({ directRoles: [{ uid: subject, role: 'read' }], archived: true })
+  assert.equal((await convert()).status, 'conflict')
+  assert.equal((await issues.get()).size, 0)
+
+  await repository.update({ archived: false })
+  assert.equal((await convert()).status, 'ok')
+  assert.equal((await convert()).status, 'ok')
+  const result = await issues.get()
+  assert.equal(result.size, 1)
+  const issueId = result.docs[0].id
+  assert.deepEqual((await item.get()).data(), { kind: 'issue', issueId })
+
+  await repository.update({ directRoles: [] })
+  assert.equal((await convert()).status, 'not-found')
+  assert.equal((await issues.get()).size, 1)
+  assert.deepEqual((await item.get()).data(), { kind: 'issue', issueId })
 })

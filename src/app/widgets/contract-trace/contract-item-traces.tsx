@@ -3,7 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
-import type { ReadContracts } from '@/contexts/contract/contracts/client.ts'
+import type { ContractIssueTrace } from '@/contexts/contract/contracts/client.ts'
 import {
   changeContractItemIssueTrace,
   contractKeys,
@@ -24,7 +24,7 @@ export function ContractItemTraces({
   renderIssue,
 }: ContractItemTraceScope & {
   ownerId: string
-  traces: Awaited<ReturnType<ReadContracts['traces']>>
+  traces: ContractIssueTrace[]
   canEdit: boolean
   renderIssue: (number: number, title: string) => ReactNode
 }) {

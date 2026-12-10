@@ -8,7 +8,7 @@ Project 管理專案與所屬項目。個人帳戶查詢以 Session 的使用者
 同一 Owner 內專案編號唯一，每個草稿隸屬一個專案。沒有草稿的專案仍會出現在結果中。
 [查詢驗收](tests/integration/project/list-my-projects.test.ts) · [通用語言](language.md)
 
-Issue 收錄以 Project 與來源 Issue 為唯一配對，與 Repository 導覽連結分開。驗收跨 Owner 收錄、重送、來源撤權、從 Project 解除後原 Issue 仍存在。[收錄與解除的 Operation 契約](contracts/operations/project-item/manage-issue-items.contract.ts)
+Issue 收錄以 Project 與來源 Issue 為唯一配對，與 Repository 導覽連結分開。驗收跨 Owner 收錄、重送、來源撤權、從 Project 解除後原 Issue 仍存在。草稿轉正以 Project 管理權及目的 Repository 現行 Issue 建立政策為準。具名協作者可符合目的資格，僅見摘要的讀者不可。[收錄與解除的 Operation 契約](contracts/operations/project-item/manage-issue-items.contract.ts)
 
 ## 已驗證的 Issue 收錄路徑
 

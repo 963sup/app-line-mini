@@ -16,7 +16,7 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
   const owner = db.doc('accounts/' + org)
   const refs = [
     owner,
-    ...['r', 'own', 'private'].map((label) => fixture('repositories', label)),
+    ...['r', 'own', 'private', 'outside', 'summary'].map((label) => fixture('repositories', label)),
     ...['p', 'secret'].map((label) => fixture('projects', label)),
     db.doc('users/' + member),
     db.doc('users/' + peer),
@@ -34,6 +34,18 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
     db
       .doc('repositories/private-' + suffix)
       .set({ ownerId: other, name: 'Search', nameKey: 'search', archived: false }),
+    fixture('repositories', 'outside').set({
+      ownerId: other,
+      name: 'Search outside',
+      nameKey: 'search outside',
+      directRoles: [{ uid: member, role: 'read' }],
+    }),
+    fixture('repositories', 'summary').set({
+      ownerId: other,
+      name: 'Search summary',
+      nameKey: 'search summary',
+      directReaders: [member],
+    }),
     db.doc('projects/p-' + suffix).set({ ownerId: org, number: 1, title: 'search plan' }),
     db.doc('projects/secret-' + suffix).set({ ownerId: other, number: 1, title: 'search plan' }),
   ])
@@ -48,14 +60,14 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
   assert.deepEqual(await searchResourcesForActor(actor, { term: 'SEARCH', subject: other }), {
     status: 'forbidden',
   })
-  assert.deepEqual(await lookup('SEARCH'), ['own', 'p', 'r'])
+  assert.deepEqual(await lookup('SEARCH'), ['outside', 'own', 'p', 'r', 'summary'])
   await db.doc('users/' + peer).set({ displayName: name })
   assert.deepEqual(await lookup(name.toUpperCase()), [])
   await db.doc('users/' + member).set({ displayName: '自己' })
   assert.deepEqual(await lookup(name.toUpperCase()), ['peer'])
   assert.deepEqual(await lookup(name.toUpperCase(), org), [])
   assert.deepEqual(await lookup('%'), ['r'])
-  assert.deepEqual(await lookup('SEARCH', other), [])
+  assert.deepEqual(await lookup('SEARCH', other), ['outside', 'summary'])
   assert.deepEqual(await lookup('SEARCH', org), ['p', 'r'])
   const browse = (ownerId: string) => browseResourcesForActor(actor, { subject: member, ownerId })
   const visible = await browse(org)
@@ -69,6 +81,12 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
     ['p-' + suffix],
   )
   const empty = { status: 'ok', repositories: [], projects: [] }
+  await Promise.all([
+    fixture('repositories', 'outside').update({ directRoles: [] }),
+    fixture('repositories', 'summary').update({ directReaders: [] }),
+  ])
+  assert.deepEqual(await lookup('SEARCH'), ['own', 'p', 'r'])
+  assert.deepEqual(await lookup('SEARCH', other), [])
   assert.deepEqual(await browse(other), empty)
   assert.deepEqual(await browseResourcesForActor(actor, { subject: other, ownerId: org }), {
     status: 'forbidden',
@@ -94,6 +112,9 @@ test('多個 Owner 依各自讀權查完後，最末 Owner 的高順位項目仍
       memberships: async () => hosts.map((id) => ({ id, name: id })),
       profiles: async () => [],
       projects: async () => [],
+      directlyGrantedRepositories: async () => [
+        { id: hosts[1] + '0', ownerId: hosts[1]!, name: 'A00' },
+      ],
       repositories: async (owner, actor) => {
         assert.equal(actor, 'viewer')
         active++

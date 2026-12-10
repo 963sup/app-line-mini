@@ -3,6 +3,7 @@ import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import test from 'node:test'
 import { firestoreContracts } from '../../../../../bootstrap/dependencies/contract/firestore/contract.server.ts'
 import { manageIssueTraces } from '../../../application/commands/issue-trace/manage-issue-traces.ts'
+import { readContracts } from '../../../application/queries/contract/read-contracts.ts'
 
 test('同庫追溯、授權、並行重送、封存、解除及基準保留', async (t) => {
   const db = firestoreTest(t)
@@ -33,21 +34,25 @@ test('同庫追溯、授權、並行重送、封存、解除及基準保留', as
   assert.deepEqual(await Promise.all([writer(add), writer(add)]), [true, true])
   assert.equal(await writer({ ...add, itemId: 'b' }), true)
   const reader = firestoreContracts(db).reader('repo', 'owner')
-  assert.equal((await reader.traces('contract')).length, 2)
-  assert.deepEqual(
-    await firestoreContracts(db).reader('repo', 'other-actor').traces('contract'),
-    [],
-  )
+  const expected = await readContracts('contract', reader)
+  assert.ok(expected.status === 'ok' && 'history' in expected)
+  assert.equal(expected.traces.length, 2)
+
+  const repository = db.doc('repositories/repo')
+  const collaborator = firestoreContracts(db).reader('repo', 'other-actor')
+  await repository.update({ directRoles: [{ uid: 'other-actor', role: 'read' }] })
+  assert.deepEqual(await readContracts('contract', collaborator), expected)
+  await repository.update({ directRoles: [], directReaders: ['other-actor'] })
+  assert.deepEqual(await readContracts('contract', collaborator), { status: 'not-found' })
+  assert.deepEqual(await readContracts(undefined, collaborator), { status: 'not-found' })
+
   await db.doc('issues/i').update({ closeReason: 'completed' })
-  assert.deepEqual((await reader.history('contract'))[0]?.baseline.items, [
-    { id: 'a' },
-    { id: 'b' },
-  ])
+  assert.deepEqual(await readContracts('contract', reader), expected)
   await db.doc('repositories/repo').update({ archived: true })
   assert.equal(await writer({ ...add, action: 'unlink' }), false)
   await db.doc('repositories/repo').update({ archived: false })
   assert.equal(await writer({ ...add, action: 'unlink' }), true)
-  assert.deepEqual(await reader.traces('contract'), [
+  assert.deepEqual((await reader.detail('contract'))?.traces, [
     { itemId: 'b', issueId: 'i', issueNumber: 1, title: 'work' },
   ])
 })

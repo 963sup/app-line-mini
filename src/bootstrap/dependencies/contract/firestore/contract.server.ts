@@ -2,7 +2,7 @@ import { withFirestoreTransactionScope } from '../../../../infrastructure/integr
 import {
   readRepositoryWriteState,
   readRepositorySummary,
-  readIssueSource,
+  readVisibleIssueSources,
   findRepositoryIssueId,
   repositoryFileRevisionExists,
 } from '../../../operations/repository/collaboration.server.ts'
@@ -105,7 +105,7 @@ export function firestoreContracts(db: Firestore) {
                   readRepositorySummary(atomic, repositoryId, subject),
                 ))
               )
-                return []
+                return
               const found = await transaction.get(
                 contracts.where('repositoryId', '==', repositoryId),
               )
@@ -116,57 +116,43 @@ export function firestoreContracts(db: Firestore) {
             },
             { readOnly: true },
           ),
-        history: (contractId) =>
+        detail: (contractId) =>
           db.runTransaction(
-            async (transaction) => {
-              if (
-                !(await withFirestoreTransactionScope(db, transaction, (atomic) =>
-                  readRepositorySummary(atomic, repositoryId, subject),
-                )) ||
-                (await transaction.get(contracts.doc(contractId))).get('repositoryId') !==
-                  repositoryId
-              )
-                return []
-              const found = await transaction.get(versions.where('contractId', '==', contractId))
-              return found.docs
-                .map((doc) => {
-                  const { version, baseline } = doc.data() as Revision
-                  return { version, baseline }
-                })
-                .sort((a, b) => b.version - a.version)
-            },
-            { readOnly: true },
-          ),
-        traces: (contractId) =>
-          db.runTransaction(
-            async (transaction) => {
-              const contract = contracts.doc(contractId)
-              if (
-                !(await withFirestoreTransactionScope(db, transaction, (atomic) =>
-                  readRepositorySummary(atomic, repositoryId, subject),
-                )) ||
-                (await transaction.get(contract)).get('repositoryId') !== repositoryId
-              )
-                return []
-              const edges = await transaction.get(contract.collection('issueTraces'))
-              const entries = []
-              for (const edge of edges.docs) {
-                const { itemId, issueId } = edge.data() as { itemId: string; issueId: string }
-                const issue = await withFirestoreTransactionScope(db, transaction, (atomic) =>
-                  readIssueSource(atomic, issueId),
+            (transaction) =>
+              withFirestoreTransactionScope(db, transaction, async (atomic) => {
+                if (!(await readRepositorySummary(atomic, repositoryId, subject))) return
+                const contract = contracts.doc(contractId)
+                if ((await transaction.get(contract)).get('repositoryId') !== repositoryId) return
+
+                const revisions = await transaction.get(
+                  versions.where('contractId', '==', contractId),
                 )
-                if (issue?.repositoryId === repositoryId)
-                  entries.push({
-                    itemId,
-                    issueId,
-                    issueNumber: issue.number,
-                    title: issue.title,
+                if (revisions.empty) return
+                const history = revisions.docs
+                  .map((doc) => {
+                    const { version, baseline } = doc.data() as Revision
+                    return { version, baseline }
                   })
-              }
-              return entries.sort(
-                (a, b) => a.itemId.localeCompare(b.itemId) || a.issueNumber - b.issueNumber,
-              )
-            },
+                  .sort((a, b) => b.version - a.version)
+                const edges = await transaction.get(contract.collection('issueTraces'))
+                const links = edges.docs.map(
+                  (edge) => edge.data() as { itemId: string; issueId: string },
+                )
+                const issues = await readVisibleIssueSources(
+                  atomic,
+                  links.map(({ issueId }) => issueId),
+                  subject,
+                )
+                const traces = links
+                  .flatMap(({ itemId, issueId }) => {
+                    const issue = issues.get(issueId)
+                    return issue?.repositoryId === repositoryId
+                      ? [{ itemId, issueId, issueNumber: issue.number, title: issue.title }]
+                      : []
+                  })
+                  .sort((a, b) => a.itemId.localeCompare(b.itemId) || a.issueNumber - b.issueNumber)
+                return { history, traces }
+              }),
             { readOnly: true },
           ),
       }

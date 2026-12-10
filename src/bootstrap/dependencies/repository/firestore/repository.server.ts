@@ -8,6 +8,7 @@ import {
   canReadPublicRepositorySummary,
   canReadRepository,
   effectiveRepositoryPermission,
+  isAccountMember,
 } from '../../../operations/iam/account-access.server.ts'
 import { repositoryHasContracts } from '../../../operations/contract/repository-dependencies.server.ts'
 import { prepareProjectRepositoryUnlink } from '../../../operations/project/repository-links.server.ts'
@@ -152,7 +153,7 @@ export function firestoreRepositories(db: Firestore) {
     if (teamId && !team) return []
     const documents = repositoryId
       ? (await transaction.get(repositories.where(FieldPath.documentId(), '==', repositoryId))).docs
-      : ownerId === subject || account?.members.includes(subject)
+      : ownerId === subject || isAccountMember(subject, account)
         ? await queryDocuments(transaction, repositories.where('ownerId', '==', ownerId))
         : await directAccessDocuments(transaction, subject)
     return documents
@@ -440,6 +441,20 @@ export function firestoreRepositories(db: Firestore) {
             'directory',
             repositoryId,
           ),
+        { readOnly: true },
+      )
+    },
+    /** Finds current direct grants without requiring entry into the owner's account. */
+    listDirectlyAccessible(subject: string) {
+      return db.runTransaction(
+        async (transaction) =>
+          (await directAccessDocuments(transaction, subject)).flatMap((doc) => {
+            const repository = doc.data() as RepositoryDocument
+            const permission = effectiveRepositoryPermission(repository, subject)
+            return permission.canRead || permission.summaryOnly
+              ? [{ id: doc.id, ownerId: repository.ownerId, name: repository.name }]
+              : []
+          }),
         { readOnly: true },
       )
     },

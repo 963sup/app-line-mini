@@ -1,6 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -12,9 +20,13 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
 
   function save(path, content) {
     const filename = join(cwd, 'src', path)
+    const previous = existsSync(filename) ? readFileSync(filename) : undefined
     mkdirSync(dirname(filename), { recursive: true })
     writeFileSync(filename, content)
-    return () => rmSync(filename)
+    return () => {
+      if (previous) writeFileSync(filename, previous)
+      else rmSync(filename)
+    }
   }
 
   function check() {
@@ -75,6 +87,10 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
   )
   const valid = check()
   assert.equal(valid.status, 0, valid.stderr)
+
+  const restoreImport = save(input, 'export type Notice = string')
+  assert.match(check().stderr, /未使用的跨域契約登記/)
+  restoreImport()
 
   for (const [path, source, reason] of [
     [

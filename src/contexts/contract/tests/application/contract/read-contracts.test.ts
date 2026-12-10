@@ -5,15 +5,12 @@ import { readContracts } from '../../../application/queries/contract/read-contra
 
 test('清單與明確指定的未知合約使用各自的查詢契約', async () => {
   const read: ReadContracts = {
-    async traces() {
-      throw new Error('未知合約不可讀取追溯')
-    },
     async list() {
       return [{ id: 'contract', version: 1, title: 'Agreement', state: 'active' }]
     },
-    async history(id) {
+    async detail(id) {
       assert.equal(id, 'missing')
-      return []
+      return undefined
     },
   }
   assert.deepEqual(await readContracts(undefined, read), {
@@ -21,4 +18,11 @@ test('清單與明確指定的未知合約使用各自的查詢契約', async ()
     contracts: await read.list(),
   })
   assert.deepEqual(await readContracts('missing', read), { status: 'not-found' })
+  assert.deepEqual(await readContracts(undefined, { ...read, list: async () => [] }), {
+    status: 'ok',
+    contracts: [],
+  })
+  assert.deepEqual(await readContracts(undefined, { ...read, list: async () => undefined }), {
+    status: 'not-found',
+  })
 })

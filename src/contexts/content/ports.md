@@ -1,6 +1,6 @@
 # Content 操作、Port 與驗收
 
-**候選契約。** 現有 [File 寫入用例](../repository/application/commands/file/write-file.ts)、[文件讀取](../repository/application/queries/file/read-files.ts)及測試可作設計基準。沿用 Firebase Storage 與 Firestore，只有引入消費者後才定公開契約。新資產目前沒有存放路徑。
+**候選契約。** 現有 [File 寫入用例](../repository/application/commands/file/write-file.ts)、[文件讀取](../repository/application/queries/file/read-files.ts)及測試可作設計基準。沿用 Firebase Storage 與 Firestore，只有引入消費者後才定公開契約。新資產目前沒有存放路徑。內容版次的用例取得形態、來源與用途；需要外置物件時才注入 Storage。
 
 | 能力 → 用例 → 模型                      | Actor、Resource、Action、Authorization           | Policy、State、Event                                                         | Inbound → Outbound／Adapter → Verification                                                         |
 | --------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |

@@ -13,4 +13,8 @@ export {
   canReadRepository,
   effectiveRepositoryPermission,
 } from '../domain/authorization/can-read-repository.ts'
-export { mayManageOwners } from '../domain/authorization/effective-owner.ts'
+export {
+  evaluateResourceOwnerAccess,
+  isAccountMember,
+  mayManageOwners,
+} from '../domain/authorization/effective-owner.ts'

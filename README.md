@@ -44,14 +44,14 @@ pnpm install --frozen-lockfile
 
 [根 AGENTS.md](AGENTS.md) 維護全庫強制規則；[src/AGENTS.md](src/AGENTS.md) 維護原始碼邊界；[src/README.md](src/README.md) 定位各層詳細規範。依任務閱讀有效指令鏈與相關 README 章節；業務變更依[領域文件索引](src/contexts/README.md#領域文件閱讀索引)定位現行所有者及適用的章程、詞彙、模型與 Port。使用 [任務路由矩陣](docs/development/README.md#任務路由矩陣) 選用指南、技能、MCP 與原生工具，不必每次載入所有文件。
 
-[架構圖面索引](docs/architecture/README.md) · [系統架構總覽](docs/architecture/system-architecture-overview.svg) · [Context Map](docs/architecture/context-map.svg) · [現行架構](docs/development/architecture.md) · [V2 目標架構](docs/development/architecture-change-v2.md) · [開發指南](docs/development/README.md)。V2 不自動取代現行生效規範。
+[架構圖面索引](docs/architecture/README.md) · [系統架構總覽](docs/architecture/system-architecture-overview.svg) · [Context Map](docs/architecture/context-map.svg) · [現行架構](docs/development/architecture.md) · [V2 目標架構](docs/development/architecture-change-v2.md) · [開發指南](docs/development/README.md)。目前依 V2 遷移矩陣逐項採納，已生效的規則以現行架構為準。[V1 已停用，僅供歷史追溯](docs/development/architecture-change-v1.md)。
 
 ## 開發入口
 
 以 `pnpm scaffold:operation` 建立或擴充 HTTP／RPC 入口。傳輸選擇、既有操作清冊與遷移進度見 [Operation 開發指南](docs/development/operations.md)。
 
 - 首頁、Dashboard、Explore、Notifications 與 Profile 的頁面組裝由各自的[目錄路由](src/routes/README.md)維護。TanStack 自動維護路由樹。
-- 從 [Context 目錄](src/contexts/README.md) 查各能力的所有權、章程及通用語言。
+- 從 [Context 目錄](src/contexts/README.md#領域文件閱讀索引) 查閱 15 個 Context 的交付狀態、所有權、章程及通用語言。
 - 建立 Context 或功能時，依[根層規範](AGENTS.md)與[驗收指南](docs/development/pnpm.md#驗收入口)選擇入口。
 - 測試 LINE 聊天、Webhook、Rich Menu 或測試頻道時，查閱[LINE 整合](docs/development/line.md#真機開發)。
 - Firebase 登入、Session、跨域交易、開發資料及遠端專案操作見[Firebase 整合](src/infrastructure/integrations/firebase/README.md)。
@@ -61,5 +61,3 @@ pnpm install --frozen-lockfile
 - 依影響範圍選擇開發、整合與瀏覽器驗收入口。完整交付使用 `pnpm verify`。[pnpm 開發指引](docs/development/pnpm.md#驗收入口)
 
 個人通知的 Thread、授權分頁與資料遷移見[通知設計](docs/design/notification-threads.md)。
-
-[原始碼架構與驗收](docs/development/architecture.md)（我們正在前往 [V2 目標架構](docs/development/architecture-change-v2.md)）

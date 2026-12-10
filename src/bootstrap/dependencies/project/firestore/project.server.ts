@@ -12,10 +12,8 @@ import {
 } from '../../../operations/repository/collaboration.server.ts'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { projectRepositoryLinks } from '../../../../infrastructure/persistence/project/firestore/repository-links.server.ts'
-import {
-  readAccountOwnership,
-  matchesResourceOwnerSnapshot,
-} from '../../../operations/account/collaboration.server.ts'
+import { matchesResourceOwnerSnapshot } from '../../../operations/account/collaboration.server.ts'
+import { readResourceOwnerAccess } from '../../../operations/iam/resource-owner-access.server.ts'
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { ProjectListEntry } from '../../../../contexts/project/contracts/persistence.ts'
@@ -90,15 +88,10 @@ export function firestoreProjects(db: Firestore) {
     async summaries(ownerId: string, subject: string) {
       return db.runTransaction(
         async (transaction) => {
-          if (ownerId !== subject) {
-            if (!ownerId.startsWith('organization:')) return []
-            const membership = (
-              await withFirestoreTransactionScope(db, transaction, (scope) =>
-                readAccountOwnership(ownerId, scope),
-              )
-            )?.members
-            if (!Array.isArray(membership) || !membership.includes(subject)) return []
-          }
+          const access = await withFirestoreTransactionScope(db, transaction, (scope) =>
+            readResourceOwnerAccess(subject, ownerId, scope),
+          )
+          if (!access) return []
           const docs = await queryDocuments(
             transaction,
             projects.where('ownerId', '==', ownerId).select('title', 'number'),

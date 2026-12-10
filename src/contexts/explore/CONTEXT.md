@@ -13,7 +13,7 @@
 ## 正式入口
 
 - Explore（`/explore`）以已選帳戶為範圍，不接收關鍵字。向 Repository 和 Project 取得操作者目前可讀的清單，按名稱及穩定 ID 排序，每類至多十二筆，提供原有資源連結。[瀏覽用例](application/queries/browse/browse-resources.ts) · [瀏覽器驗收](../../../tests/browser/workspace-navigation.spec.ts)
-- Search（`/search`）在單一入口搜尋所有符合來源授權的資源。結果可按名稱符合程度或名稱排序，也可依資源類型篩選。已儲存搜尋僅保存條件，按登入帳戶分開存於目前瀏覽器，套用時重新查詢來源。輸入停頓後更新網址中的搜尋詞，搜尋按鈕可立即送出，Ctrl／⌘+K 可聚焦搜尋欄。其他資源挑選器維持送出後查詢。[搜尋用例](application/queries/search/search-resources.ts) · [來源授權驗收](tests/application/search/search-resources.test.ts)
+- Search（`/search`）在單一入口搜尋本人與所屬組織的可讀資源、其他帳戶直接授權的 Repository 摘要，以及可查閱的公開個人資料。結果可按名稱符合程度或名稱排序，也可依資源類型篩選。已儲存搜尋僅保存條件，按登入帳戶分開存於目前瀏覽器，套用時重新查詢來源。輸入停頓後更新網址中的搜尋詞，搜尋按鈕可立即送出，Ctrl／⌘+K 可聚焦搜尋欄。其他資源挑選器維持送出後查詢。[搜尋用例](application/queries/search/search-resources.ts) · [來源授權驗收](tests/application/search/search-resources.test.ts)
 
 ### 各來源的搜尋結果
 
@@ -21,7 +21,7 @@
 
 ## 待開發探索入口的驗收條件
 
-Topics 需要可維護的來源主題歸屬，Collections 需要具名策展者與收錄權責，Trending 需要可讀且有期間的活動來源；各自成立後才接入操作。
+依 GitHub 的產品模型，Repository 決定自己的 Topics 指派，Explore 組合公開可發現的主題、策展集合及期間排名。Collections 需要具名策展者與選錄責任，Trending 需要可驗證的公開期間活動。Search 依查詢者當前來源權限查詢及比對。[0012](../../../docs/decisions/README.md#decision-0012)
 
 ### Topics（主題）
 

@@ -9,4 +9,4 @@ Browse 從[來源清單 Port](application/ports/out/resource/lists.ts)組合兩�
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
-**排序驗收。** 以同名、不同來源 ID 的兩筆可讀資源查詢，確認二者可分別導航；撤去其中一筆的讀權後重查，確認排序與數量只反映當前可見資料。[搜尋用例](application/queries/search/search-resources.ts) · [反例](tests/application/search/search-resources.test.ts)
+**排序與資格驗收。** 全域搜尋向 Repository 查詢其他帳戶直接授權的摘要，指定 Scope 時由該 Owner 的來源清單查同一份資格。驗證外部協作者與僅具摘要資格者取得可見名稱，同一摘要只出現一次，撤掉 Grant 後兩種查詢都立即排除。[搜尋用例](application/queries/search/search-resources.ts) · [反例](tests/application/search/search-resources.test.ts)
