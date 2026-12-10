@@ -42,7 +42,13 @@ async function prepareShard(index: number, source: string) {
   await Promise.all(
     sources.map((path) => cp(join(source, path), join(cwd, path), { recursive: true })),
   )
-  await symlink(join(root, 'node_modules'), join(cwd, 'node_modules'), 'dir')
+  // pnpm validates the workspace path before running scripts. Each shard needs its own install.
+  const install = spawn('pnpm', ['install', '--frozen-lockfile', '--prefer-offline'], {
+    cwd,
+    stdio: 'inherit',
+  })
+  const [code, signal] = await once(install, 'close')
+  if (code !== 0) throw new Error(`分片 ${index} 安裝失敗：${code ?? signal}`)
   const emulatorCache = join(cwd, '.data/firebase/emulators')
   await mkdir(emulatorCache, { recursive: true })
   await Promise.all(jars.map((file) => symlink(join(cache, file), join(emulatorCache, file))))
@@ -102,7 +108,6 @@ const results = await Promise.allSettled(
           FIREBASE_EMULATOR_CONFIG: 'firebase.json',
           FIREBASE_EMULATORS_PATH: join(cwd, '.data/firebase/emulators'),
           LINE_TEST_PORT: String(app),
-          PLAYWRIGHT_WORKERS: '1',
         },
         stdio: 'inherit',
       },

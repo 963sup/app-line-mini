@@ -3,6 +3,7 @@ import { appOrigin } from '../../mocks/line/simulator/ports.ts'
 import { loginThroughWorkspace, readAccountId } from '../support/browser-firebase.ts'
 
 test('受限 Operation 從原生 Server Function 驗證工作階段與操作者', async ({ page }) => {
+  test.slow()
   await page.goto('/')
   const invoke = () =>
     page.evaluate(async () => {

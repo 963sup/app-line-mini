@@ -102,7 +102,15 @@ test('管理者從 Settings 送出邀請，受邀者從 Notifications 接受後�
     await expect(guest.getByRole('navigation', { name: 'Repository', exact: true })).toHaveCount(0)
     await guest.reload()
     await expect(guest.getByRole('alert').filter({ hasText: 'forbidden' })).toBeVisible()
-    await page.goto(path + '/issues')
+    const [issues] = await Promise.all([
+      page.waitForResponse(
+        (response) =>
+          response.request().method() === 'GET' &&
+          new URL(response.url()).pathname === '/api' + path + '/issues',
+      ),
+      page.goto(path + '/issues'),
+    ])
+    expect(issues.ok()).toBe(true)
     await expect(page.getByRole('button', { name: '#1 ' + title + ' · 開啟' })).toBeVisible()
   } finally {
     await context.close()
@@ -230,24 +238,26 @@ test('People 依企業歸屬去重外部協作者，直接網址、重載與撤�
 
 test('協作者分享連結先預覽，確認後才能開啟私人儲存庫', async ({ browser, page, baseURL }) => {
   const origin = new URL(baseURL!).origin
-  await loginThroughWorkspace(page, origin)
-  const ownerId = await readAccountId(page.request, origin)
-  const name = 'Share-' + crypto.randomUUID()
-  const created = await page.request.post('/api/repository/', {
-    headers: { origin },
-    data: { ownerId, name },
-  })
-  expect(created.ok()).toBe(true)
-  const id = (await created.json()).repository.id
-  const path = '/repositories/' + ownerId + '/' + id
-  await page.goto(path + '/settings')
-  await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
-  await page.getByRole('button', { name: '建立協作者邀請連結' }).click()
-  const link = await page.getByLabel('複製邀請連結').inputValue()
   const context = await browser.newContext({ baseURL })
   try {
     const guest = await context.newPage()
-    await loginThroughWorkspace(guest, origin, 'Local owner')
+    await Promise.all([
+      loginThroughWorkspace(page, origin),
+      loginThroughWorkspace(guest, origin, 'Local owner'),
+    ])
+    const ownerId = await readAccountId(page.request, origin)
+    const name = 'Share-' + crypto.randomUUID()
+    const created = await page.request.post('/api/repository/', {
+      headers: { origin },
+      data: { ownerId, name },
+    })
+    expect(created.ok()).toBe(true)
+    const id = (await created.json()).repository.id
+    const path = '/repositories/' + ownerId + '/' + id
+    await page.goto(path + '/settings')
+    await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
+    await page.getByRole('button', { name: '建立協作者邀請連結' }).click()
+    const link = await page.getByLabel('複製邀請連結').inputValue()
     await guest.goto(link)
     await expect(guest.getByRole('heading', { name: '儲存庫協作者邀請' })).toBeVisible()
     await expect(guest.getByText(name, { exact: false })).toBeVisible()

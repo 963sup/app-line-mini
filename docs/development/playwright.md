@@ -1,25 +1,17 @@
 # Playwright 驗收
 
-在專案根目錄執行。主瀏覽器套件使用本機開發伺服器。建置產物的冒煙測試使用獨立的預覽伺服器。[建置與驗收指令](../../package.json)
+從專案根目錄依變更選擇套件。命令由 [package.json](../../package.json) 定義。
 
-```bash
-pnpm build
-pnpm check:build-smoke
-pnpm verify:browser
-pnpm firebase:exec 'pnpm exec playwright test --config tests/firebase/playwright.config.ts'
-pnpm exec playwright test --config tests/rich-menu-render/playwright.config.ts
-```
-
-| 套件                                                                | 驗收範圍                                                 |
-| ------------------------------------------------------------------- | -------------------------------------------------------- |
-| [瀏覽器流程](../../playwright.config.ts)                            | MINI App 的登入、導覽、儲存庫、專案、通知與工具流程。    |
-| [建置產物冒煙測試](../../tests/browser/preview.config.ts)           | 檢查既有建置的 SPA 深層連結、HTML 與 API 回應。          |
-| [Firebase 瀏覽器整合](../../tests/firebase/playwright.config.ts)    | 工作區登入與重讀、Firestore 和 Storage Rules、即時撤權。 |
-| [Rich Menu 渲染](../../tests/rich-menu-render/playwright.config.ts) | Rich Menu 正式設定與產出的一致性。                       |
+| 套件                                                                | 命令                                         | 驗收範圍                                                                           |
+| ------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------- |
+| [主瀏覽器](../../playwright.config.ts)                              | `pnpm test:e2e`                              | 隔離 Emulator、LIFF Mock 與 Vite 開發伺服器上的 MINI App 旅程。                    |
+| [建置產物冒煙測試](../../tests/browser/preview.config.ts)           | `pnpm build` 後執行 `pnpm check:build-smoke` | 使用 Vite preview 檢查既有產物的 SPA 深層連結、HTML 與 API 回應。                  |
+| [Firebase 瀏覽器整合](../../tests/firebase/playwright.config.ts)    | `pnpm verify:firebase`                       | 同一隔離 Emulator 先驗 Firebase 身分交換，再驗瀏覽器登入、重讀、Rules 與即時撤權。 |
+| [Rich Menu 渲染](../../tests/rich-menu-render/playwright.config.ts) | `pnpm verify:rich-menu`                      | 模擬發布的 Node 測試及瀏覽器渲染；瀏覽器以本機 Vite 開啟編輯器。                   |
 
 ## 分片與重跑
 
-`pnpm verify:browser` 依 Playwright 的檔案級分片同時執行兩組。每組維持一個 worker，使用獨立的工作目錄、種子資料、Emulator、連接埠與 Vite 快取。分片結果、耗時與失敗 trace 存在 `.data/verification/browser-*/shard-*/`。可用 `pnpm verify:browser 1` 或 `pnpm verify:browser 2` 重新驗證一整片。日常主瀏覽器入口為 `pnpm test:e2e`；全量驗收預設以一個 worker 執行主瀏覽器套件。使用 `VERIFY_BROWSER_SHARDS=2 pnpm verify` 可改用兩個隔離分片。
+`pnpm verify:browser` 依 Playwright 的檔案級分片同時執行兩組。每組在各自的工作目錄依鎖檔安裝依賴，以一個 worker 使用獨立種子、Emulator、連接埠與 Vite 快取。若根目錄安裝時使用自訂 store，執行分片時可用 `pnpm_config_store_dir` 指向同一位置，重用已下載的套件。各片安裝目錄與 trace 隨該輪驗收目錄保存。測試產物寫在 `.data/verification/browser-*/shard-*/` 下，耗時顯示在終端輸出。可用 `pnpm verify:browser 1` 或 `pnpm verify:browser 2` 重新驗證一整片。使用 `VERIFY_BROWSER_SHARDS=2 pnpm verify` 可讓完整驗收的主瀏覽器階段使用分片。[分片編排](../../scripts/verify/browser.ts)
 
 ### 重跑單一流程
 
@@ -27,7 +19,7 @@ pnpm exec playwright test --config tests/rich-menu-render/playwright.config.ts
 pnpm firebase:exec 'pnpm exec playwright test tests/browser/repository-issues.spec.ts --trace=on'
 ```
 
-可加 `-g '測試名稱片段'` 選取案例。預設使用 Chromium。設定會根據主機選用已安裝的 Chromium，也可用 `CHROMIUM_PATH` 指向執行檔。主瀏覽器套件預設使用單一 worker，因為案例會讀取及修改共用種子帳戶。 [瀏覽器測試規則](../../tests/browser/AGENTS.md)
+可加 `-g '測試名稱片段'` 選取案例。預設使用 Chromium。設定會根據主機選用已安裝的 Chromium，也可用 `CHROMIUM_PATH` 指向執行檔。每份主瀏覽器測試專案限用一個 worker，避免同時修改共用種子帳戶。需要並行時使用隔離分片。 [瀏覽器測試規則](../../tests/browser/AGENTS.md)
 
 ## 本機連接埠
 
@@ -37,7 +29,7 @@ pnpm firebase:exec 'pnpm exec playwright test tests/browser/repository-issues.sp
 
 ```bash
 FIREBASE_EMULATOR_CONFIG=.firebase-playwright.local.json LINE_TEST_PORT=44871 \
-  pnpm firebase:exec 'pnpm exec playwright test'
+  pnpm test:e2e
 ```
 
 ## 判讀結果

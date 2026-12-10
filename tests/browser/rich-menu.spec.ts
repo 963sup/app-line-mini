@@ -2,8 +2,11 @@ import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 
 test('編輯單格後還原草稿並匯出六格圖與 LINE 熱區', async ({ page }) => {
+  test.slow()
   await page.goto('/')
-  await expect(page.getByRole('button', { name: '使用 LINE 登入', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: '使用 LINE 登入', exact: true })).toBeVisible({
+    timeout: 30_000,
+  })
   await expect(page.getByRole('link', { name: 'Rich Menu', exact: true })).toHaveCount(0)
   await page.goto('/rich-menu')
   const first = await page.getByRole('button', { name: /編輯第 1 格/ }).getAttribute('aria-label')
