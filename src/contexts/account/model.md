@@ -21,6 +21,6 @@ Gist 以 ID 識別，欄位內容、公開性及 revision 共同描述一版。�
 | profile、follow | Profile Status 是依時限及觀看者評估的值，Follow 以兩個 UID 識別一條有向關係。追蹤不授予目標資源資格。 |
 | gist | 個人 Gist 庫承擔容量不變量，Gist 是其中有版本的實體。剩一個名額的競爭建立需在同一個庫裁決。 |
 | achievement | 以來源關閉事實判定是否取得個人徽章，首次取得結果屬 Account。Repository 依自己的訂閱另記 Run。 |
-| 贊助頁（補充分組） | 刊登資料屬 User／Organization，收藏集合屬登入者。現行 [Firestore 接線](../../bootstrap/dependencies/account/firestore/sponsors.server.ts) 同時判斷組織 Owner、可收藏對象與每人 100 筆上限。目標在 Account 用例內組合資格，以純政策判定刊登／收藏；交易重讀來源刊登狀態與收藏集合。下架後查詢隱去舊收藏。 |
+| sponsors（贊助頁） | 刊登資料屬 User／Organization，收藏集合屬登入者。[贊助頁用例](application/commands/sponsors/manage-sponsors.ts)以當前組織 Owner 資格決定刊登權；[收藏政策](domain/sponsors/sponsor-page.ts)依交易所讀的刊登狀態與收藏 ID 判定每人 100 筆上限。下架後查詢隱去舊收藏。 |
 
-贊助頁公開 URL、描述及刊登狀態已有明確語意；外站付款沒有回寫本域的成交事實。這個缺口只需要 Account 內的業務規則與出站儲存能力。
+贊助頁公開 URL、描述及刊登狀態已有明確語意；外站付款沒有回寫本域的成交事實。

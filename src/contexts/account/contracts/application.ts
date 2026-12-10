@@ -12,3 +12,4 @@ export { ownershipServices } from '../application/services/ownership/ownership.t
 export { manageGists } from '../application/commands/gist/manage-gists.ts'
 export { exchangeLineCredential } from '../application/commands/identity/exchange-line-credential.ts'
 export { registeredLineIdentity } from '../application/services/identity/registered-line-identity.ts'
+export { manageSponsors } from '../application/commands/sponsors/manage-sponsors.ts'

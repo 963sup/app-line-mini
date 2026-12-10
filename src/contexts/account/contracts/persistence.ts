@@ -14,3 +14,5 @@ export type { ProfileStatus, ProfileStatusCommand } from '../domain/profile/stat
 export type { GistLibrary } from '../application/ports/out/gist/gist-library.ts'
 export type { Gist } from '../domain/gist/gist.ts'
 export { resolveLineBinding } from '../domain/identity/line-binding.ts'
+export type { SponsorPages } from '../application/ports/out/sponsors/sponsor-pages.ts'
+export type { SponsorAccount, SponsorProfile } from '../domain/sponsors/sponsor-page.ts'

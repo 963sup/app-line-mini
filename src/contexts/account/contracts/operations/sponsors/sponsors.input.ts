@@ -40,10 +40,4 @@ export const schema = v.variant('action', [
 ])
 export const parseSponsors = (input: unknown) => v.parse(schema, input)
 export type SponsorCommand = v.InferOutput<typeof schema>
-export type SponsorProfile = { url: string; description: string }
-export type SponsorAccount = {
-  id: string
-  name: string
-  kind: 'User' | 'Organization'
-  profile?: SponsorProfile
-}
+export type { SponsorAccount, SponsorProfile } from '../../../domain/sponsors/sponsor-page.ts'

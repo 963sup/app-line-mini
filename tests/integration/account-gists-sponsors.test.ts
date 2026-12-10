@@ -3,7 +3,7 @@ import test from 'node:test'
 import { firestoreTest } from '../support/firestore.ts'
 import { gistsForActor } from '../../src/bootstrap/operations/account/gists/gists.server.ts'
 import type { GistCommand } from '../../src/contexts/account/contracts/operations/gists/gists.input.ts'
-import { sponsorsForAccount } from '../../src/bootstrap/dependencies/account/firestore/sponsors.server.ts'
+import { sponsorsForActor } from '../../src/bootstrap/operations/account/sponsors/sponsors.server.ts'
 import { parseSponsors } from '../../src/contexts/account/contracts/operations/sponsors/sponsors.input.ts'
 
 test('Gists enforce ownership, explicit public visibility and revisions', async (t) => {
@@ -83,6 +83,8 @@ test('Sponsors use current organization ownership and omit unpublished links', a
     db.doc('users/guest').set({ displayName: 'Guest' }),
     org.set({ name: 'Studio', members: ['owner', 'guest'], directOwners: ['owner'] }),
   ])
+  const run = (subject: string, input: Parameters<typeof sponsorsForActor>[1]) =>
+    sponsorsForActor({ subject }, input, db)
   const publication = {
     action: 'publish' as const,
     organizationId,
@@ -92,17 +94,11 @@ test('Sponsors use current organization ownership and omit unpublished links', a
   assert.throws(() =>
     parseSponsors({ ...publication, subject: 'owner', url: 'javascript:alert(1)' }),
   )
-  assert.equal(
-    (await sponsorsForAccount(db, 'guest', { ...publication, subject: 'guest' })).status,
-    'forbidden',
-  )
-  assert.equal(
-    (await sponsorsForAccount(db, 'owner', { ...publication, subject: 'owner' })).status,
-    'ok',
-  )
+  assert.equal((await run('guest', { ...publication, subject: 'guest' })).status, 'forbidden')
+  assert.equal((await run('owner', { ...publication, subject: 'owner' })).status, 'ok')
   assert.equal(
     (
-      await sponsorsForAccount(db, 'guest', {
+      await run('guest', {
         action: 'save',
         accountId: organizationId,
         saved: true,
@@ -112,7 +108,7 @@ test('Sponsors use current organization ownership and omit unpublished links', a
     'ok',
   )
   const list = async () => {
-    const result = await sponsorsForAccount(db, 'guest', { action: 'list' })
+    const result = await run('guest', { action: 'list' })
     assert.ok('saved' in result)
     return result
   }
@@ -123,7 +119,7 @@ test('Sponsors use current organization ownership and omit unpublished links', a
   )
   assert.equal(
     (
-      await sponsorsForAccount(db, 'owner', {
+      await run('owner', {
         action: 'unpublish',
         organizationId,
         subject: 'owner',
@@ -132,4 +128,25 @@ test('Sponsors use current organization ownership and omit unpublished links', a
     'ok',
   )
   assert.deepEqual((await list()).saved, [])
+})
+
+test('Concurrent saves compete for the final sponsor bookmark', async (t) => {
+  const db = firestoreTest(t)
+  const subject = 'reader'
+  const user = db.doc('users/' + subject)
+  const ids = Array.from({ length: 99 }, (_, i) => 'old-' + i)
+  await Promise.all([
+    user.set({ savedSponsors: ids }),
+    ...['a', 'b'].map((id) => db.doc('users/' + id).set({ sponsorPublished: true })),
+  ])
+  const results = await Promise.all(
+    ['a', 'b'].map((accountId) =>
+      sponsorsForActor({ subject }, { action: 'save', saved: true, subject, accountId }, db),
+    ),
+  )
+  assert.deepEqual(results.map((r) => r.status).sort(), ['conflict', 'ok'])
+  assert.deepEqual((await user.get()).get('savedSponsors'), [
+    ...ids,
+    results[0].status === 'ok' ? 'a' : 'b',
+  ])
 })

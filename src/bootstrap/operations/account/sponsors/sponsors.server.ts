@@ -1,9 +1,13 @@
 import type { SponsorCommand } from '../../../../contexts/account/contracts/operations/sponsors/sponsors.input.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
-import { sponsorsForAccount } from '../../../dependencies/account/firestore/sponsors.server.ts'
+import { firestoreSponsorPages } from '../../../../infrastructure/persistence/account/firestore/sponsors.server.ts'
+import { manageSponsors } from '../../../../contexts/account/contracts/application.ts'
+import { mayManageOwners } from '../../iam/account-access.server.ts'
 
-export function sponsorsForActor({ subject }: { subject: string }, command: SponsorCommand) {
-  if (command.action !== 'list' && command.subject !== subject)
-    return { status: 'forbidden' } as const
-  return sponsorsForAccount(adminFirestore(), subject, command)
+export function sponsorsForActor(
+  { subject }: { subject: string },
+  command: SponsorCommand,
+  db = adminFirestore(),
+) {
+  return manageSponsors(subject, command, firestoreSponsorPages(db), mayManageOwners)
 }

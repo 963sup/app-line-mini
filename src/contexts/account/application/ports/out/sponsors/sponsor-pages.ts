@@ -1,0 +1,37 @@
+import type { OwnershipFacts } from '../../../../domain/ownership/ownership.ts'
+import type {
+  SponsorAccount,
+  SponsorProfile,
+  changeSavedSponsors,
+} from '../../../../domain/sponsors/sponsor-page.ts'
+
+type Missing = { status: 'not-found' }
+export type CanPublishOrganization = (facts: OwnershipFacts) => boolean
+
+/** Mutations reread the actor and relevant source facts inside the transaction that applies the decision. */
+export interface SponsorPages {
+  list(
+    subject: string,
+    canPublish: CanPublishOrganization,
+  ): Promise<
+    | Missing
+    | {
+        status: 'ok'
+        owned: SponsorAccount[]
+        published: SponsorAccount[]
+        saved: SponsorAccount[]
+      }
+  >
+  save(
+    subject: string,
+    accountId: string,
+    requirePublished: boolean,
+    decide: (ids: string[], published: boolean) => ReturnType<typeof changeSavedSponsors>,
+  ): Promise<Missing | { status: 'ok' } | { status: 'conflict'; message: string }>
+  publish(
+    subject: string,
+    organizationId: string | undefined,
+    profile: SponsorProfile | null,
+    canPublish: CanPublishOrganization,
+  ): Promise<Missing | { status: 'forbidden' } | { status: 'ok' }>
+}
