@@ -1,10 +1,12 @@
 # Contract
 
-Contract 維護當事人、權利義務、履約標的與生效基準。Repository 提供來源歸屬與授權，File Revision 提供可定位的證據。Contract Item 隨 Contract 聚合提交。Issue 的工作狀態供追溯，履約結果由 Contract 依適用基準確認。
+核心子域「合約與履約治理」。現行權威涵蓋登錄、修訂、固定證據與工作追溯。部分驗收、更正、完成及終止屬目標，啟動前須核定驗收者權限、有效數量與保存義務。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
+Contract 維護當事人、權利義務、履約標的與生效基準。Repository 提供來源歸屬與授權，File Revision 提供可定位的證據。Contract Item 隨 Contract 聚合提交。Issue 的工作狀態供追溯，未來的履約結果須由 Contract 依適用基準確認。
 
 操作契約見[登錄已生效合約](application/commands/contract/write-contract.ts)與[讀取合約](application/queries/contract/read-contracts.ts)。
 
-生效修訂、終止與履約驗收各有獨立規則，交付進度見 [Repository 資源基準](../../../tests/integration/resource-lifecycle.test.ts)。本上下文術語見 [通用語言](language.md)。
+已接線的登錄、修訂與追溯見 [Contract 操作與測試](ports.md)。本上下文術語見 [通用語言](language.md)。
 
 履約標的可從合約詳情依同庫 Issue 編號建立、讀取及解除工作追溯。收錄使用穩定 Issue ID，顯示目前來源資料。[實作](application/commands/issue-trace/manage-issue-traces.ts)
 
@@ -14,4 +16,4 @@ Contract 維護當事人、權利義務、履約標的與生效基準。Reposito
 
 Contract 擁有標的、基準、證據引用及 Issue Trace。每次登錄或修訂都要求至少一項符合既有數量、價金與驗收條件的新增標的；拒絕時保留歷史。[交易回歸](tests/integration/contract/write-contract.test.ts)。修訂追加標的，依檔案及版本對證據去重。登錄與修訂保留各自原有的標的 ID 配置。[領域實作](domain/contract/contract.ts) · [相關構件](domain/baseline/baseline.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
 
-Contract 維護當事人、基準、驗收條件與結果；平台 Owner 與履約當事人分別判定。File Revision 可以支援多份同庫合約。登錄時一併提交首個基準、全部標的與固定版本證據。部分驗收及更正在同一合約一致性邊界檢查有效量，完成前重檢全部適用標的與合約級條件。終止及來源 Issue 關閉都保留既有驗收；回應遺失以操作者、資源、操作 ID 與正規化輸入對帳。[標的與並行驗收](domain/contract-item/README.md)
+平台 Owner 與履約當事人分別判定。File Revision 可以支援多份同庫合約。登錄時一併提交首個基準、全部標的與固定版本證據。目標規格要求部分驗收及更正在同一合約一致性邊界檢查有效量，完成前重檢全部適用標的與合約級條件。目標中的終止及來源 Issue 關閉均須保留既有驗收。現行登錄、修訂回應遺失時依請求指紋對帳。[標的與並行驗收](domain/contract-item/README.md)

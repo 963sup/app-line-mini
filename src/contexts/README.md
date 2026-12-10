@@ -4,19 +4,42 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 
 ## 領域文件閱讀索引
 
-依 [Domain Map](domain-map.md#bounded-contexts界限上下文)查業務所有者與交付狀態，沿現有 Context 的章程及具名連結找到實作。以下為本輪候選方案入口。首讀章程以判定範圍與啟動條件，按工作查詞彙、模型或 Port。候選資料夾可只有設計與空集合清冊。
+由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位所有者。下表是全庫文件完整性矩陣。現行列的 Port 追到本庫入口、Adapter 與測試；候選列的章程說明現有能力的實際所有者、獨立交付條件及待決問題。Explore 的空清冊對應已交付的即時查詢；七個候選的空清冊則表示未接手任何根集合。
 
-| Context      | 作用域                           | 章程與交付                      | 統一語言                         | 領域模型與資料規則            | 操作、接線及驗收              |
-| ------------ | -------------------------------- | ------------------------------- | -------------------------------- | ----------------------------- | ----------------------------- |
-| Conversation | [AGENTS](conversation/AGENTS.md) | [章程](conversation/CONTEXT.md) | [語言](conversation/language.md) | [模型](conversation/model.md) | [Port](conversation/ports.md) |
-| Automation   | [AGENTS](automation/AGENTS.md)   | [章程](automation/CONTEXT.md)   | [語言](automation/language.md)   | [模型](automation/model.md)   | [Port](automation/ports.md)   |
-| Content      | [AGENTS](content/AGENTS.md)      | [章程](content/CONTEXT.md)      | [語言](content/language.md)      | [模型](content/model.md)      | [Port](content/ports.md)      |
-| Analytics    | [AGENTS](analytics/AGENTS.md)    | [章程](analytics/CONTEXT.md)    | [語言](analytics/language.md)    | [模型](analytics/model.md)    | [Port](analytics/ports.md)    |
-| Schedule     | [AGENTS](schedule/AGENTS.md)     | [章程](schedule/CONTEXT.md)     | [語言](schedule/language.md)     | [模型](schedule/model.md)     | [Port](schedule/ports.md)     |
-| Finance      | [AGENTS](finance/AGENTS.md)      | [章程](finance/CONTEXT.md)      | [語言](finance/language.md)      | [模型](finance/model.md)      | [Port](finance/ports.md)      |
-| Knowledge    | [AGENTS](knowledge/AGENTS.md)    | [章程](knowledge/CONTEXT.md)    | [語言](knowledge/language.md)    | [模型](knowledge/model.md)    | [Port](knowledge/ports.md)    |
+| Context／交付 | 作用域 | 章程 | 統一語言 | 領域模型 | 操作與驗收 | 根集合 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Account／現行 | [指引](account/AGENTS.md) | [章程](account/CONTEXT.md) | [詞彙](account/language.md) | [模型](account/model.md) | [Port](account/ports.md) | [清冊](account/firestore-collections.json) |
+| IAM／現行 | [指引](iam/AGENTS.md) | [章程](iam/CONTEXT.md) | [詞彙](iam/language.md) | [模型](iam/model.md) | [Port](iam/ports.md) | [清冊](iam/firestore-collections.json) |
+| Interaction／現行 | [指引](interaction/AGENTS.md) | [章程](interaction/CONTEXT.md) | [詞彙](interaction/language.md) | [模型](interaction/model.md) | [Port](interaction/ports.md) | [清冊](interaction/firestore-collections.json) |
+| Repository／現行 | [指引](repository/AGENTS.md) | [章程](repository/CONTEXT.md) | [詞彙](repository/language.md) | [模型](repository/model.md) | [Port](repository/ports.md) | [清冊](repository/firestore-collections.json) |
+| Project／現行 | [指引](project/AGENTS.md) | [章程](project/CONTEXT.md) | [詞彙](project/language.md) | [模型](project/model.md) | [Port](project/ports.md) | [清冊](project/firestore-collections.json) |
+| Contract／現行 | [指引](contract/AGENTS.md) | [章程](contract/CONTEXT.md) | [詞彙](contract/language.md) | [模型](contract/model.md) | [Port](contract/ports.md) | [清冊](contract/firestore-collections.json) |
+| Notification／現行 | [指引](notification/AGENTS.md) | [章程](notification/CONTEXT.md) | [詞彙](notification/language.md) | [模型](notification/model.md) | [Port](notification/ports.md) | [清冊](notification/firestore-collections.json) |
+| Explore／現行 | [指引](explore/AGENTS.md) | [章程](explore/CONTEXT.md) | [詞彙](explore/language.md) | [模型](explore/model.md) | [Port](explore/ports.md) | [清冊](explore/firestore-collections.json) |
+| Conversation／候選設計 | [指引](conversation/AGENTS.md) | [章程](conversation/CONTEXT.md) | [詞彙](conversation/language.md) | [模型](conversation/model.md) | [Port](conversation/ports.md) | [清冊](conversation/firestore-collections.json) |
+| Automation／候選設計 | [指引](automation/AGENTS.md) | [章程](automation/CONTEXT.md) | [詞彙](automation/language.md) | [模型](automation/model.md) | [Port](automation/ports.md) | [清冊](automation/firestore-collections.json) |
+| Content／候選設計 | [指引](content/AGENTS.md) | [章程](content/CONTEXT.md) | [詞彙](content/language.md) | [模型](content/model.md) | [Port](content/ports.md) | [清冊](content/firestore-collections.json) |
+| Analytics／候選設計 | [指引](analytics/AGENTS.md) | [章程](analytics/CONTEXT.md) | [詞彙](analytics/language.md) | [模型](analytics/model.md) | [Port](analytics/ports.md) | [清冊](analytics/firestore-collections.json) |
+| Schedule／候選設計 | [指引](schedule/AGENTS.md) | [章程](schedule/CONTEXT.md) | [詞彙](schedule/language.md) | [模型](schedule/model.md) | [Port](schedule/ports.md) | [清冊](schedule/firestore-collections.json) |
+| Finance／候選設計 | [指引](finance/AGENTS.md) | [章程](finance/CONTEXT.md) | [詞彙](finance/language.md) | [模型](finance/model.md) | [Port](finance/ports.md) | [清冊](finance/firestore-collections.json) |
+| Knowledge／候選設計 | [指引](knowledge/AGENTS.md) | [章程](knowledge/CONTEXT.md) | [詞彙](knowledge/language.md) | [模型](knowledge/model.md) | [Port](knowledge/ports.md) | [清冊](knowledge/firestore-collections.json) |
 
 戰略與實施順序由 Domain Map 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。V2 生效須依 [遷移驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
+
+## 全域文件複核證據
+
+程式基準為 `71b7d83`。以下是文件判定的取樣及可重新核對的範圍。
+
+| 核對面向 | 取證方法與結果 |
+| --- | --- |
+| 資料所有權 | 逐域解析根集合清冊，再與 `node tests/architecture/architecture.ts --view` 的 collections 及 persistence.resourcePath 比對。50 個登記名稱均出現在持久化路徑。另辨識的 lineJobs、lineDeliveries、lineNotificationSessions 屬 [LINE 整合](../infrastructure/integrations/line/README.md)，其用途與接線狀態由該層說明。 |
+| 直接跨域依賴 | 從相同 AST 取來源、目的均在不同 Context 的依賴；按「消費檔案、提供 Context」去重，與 [context-mapping.json](context-mapping.json) 雙向比對。12 個檔案、13 組配對相符。透過 Bootstrap 注入的協作另見[具名跨域契約](#具名跨域契約)。 |
+| 現行接線 | Repomix 1.19.0 封裝模型、Application、契約、文件、交易組裝與整合測試共 453 檔。Graphify 的 7e40e4e 索引指出 Gist 與 Team membership 的呼叫者和出站 Port；索引缺少的交談入口改查本機。TypeScript Native LSP 7.0.2 從八個 Bootstrap 呼叫點查定義與引用，分別解析到 manageGists、changeTeamMembership、prepareConversationOperation、reviseWiki、convertDraftIssue、writeContract、setNoticeState、searchResources。各域 Port 表連至相應用例及驗收案例。 |
+| 反向覆蓋 | 列舉現行各域 domain/ 與 application/（排除 ports/）的 TypeScript 檔案，反查同域文件中可解析的直接連結。54 個 Domain 檔案、70 個 Application 檔案均有去向。Operation 的多入口及複合動作依[傳輸與意圖對照](../../docs/development/operations.md#傳輸入口與意圖的雙向對照)。 |
+| 基礎模型 | [Core](../core/README.md)提供 Principal、Resource Scope 與 TransactionScope。Account 將已驗證外部身分解析為平台使用者並持有名冊，IAM 決定動作資格，Interaction 以此約束渠道與政策。來源 Context 定義成功事實及不可分割的異動；Bootstrap 組裝交易，持久化及訊息 Adapter 執行 I/O。 |
+| 適用驗收 | `pnpm check:architecture`、`pnpm check:api-docs` 及 `pnpm test`。前兩者核對架構、公開契約與 API 清冊；純測試 58 項通過。本次文件另外逐項核對相對連結、章節錨點、六類文件與索引。另以隔離的 Auth／Firestore／Storage Emulator 重跑八個現行域的 13 項定向案例，全部通過。涵蓋最後一個 Gist 名額、團隊並行授權、撤權後的搜尋與通知、草稿轉正、合約修訂及追溯、Wiki 改名與摘要訂閱。其餘表列案例為可重跑證據。 |
+
+候選域的採用條件與仍待決定的權責見[演進順序](domain-map.md#建議實施順序與未決事項)。已接線域中，Contract 的履約驗收與終止、Project 的逐專案角色與欄位、Explore 的索引與排行、Repository 的手動 Workflow 也各有獨立的生效條件。對應規格見各列章程及模型。
 
 ## 七項業務操作語意
 
@@ -74,6 +97,8 @@ src/contexts/<context>/
 ├── AGENTS.md
 ├── CONTEXT.md
 ├── language.md
+├── model.md                  # 一致性邊界與狀態規則
+├── ports.md                  # 能力、操作、接線與驗收證據
 └── firestore-collections.json # 宣告來源 Adapter 使用的 Admin Firestore 根集合
 ```
 
@@ -253,7 +278,7 @@ sequenceDiagram
 - **MUST** 建立 Enterprise 或 Organization 時，將操作者加入成員及直接 Owner 指派。以同一帳戶版本提交。移除成員時撤銷直接 Owner，再次加入時重新指派。遇到版本衝突時重新讀取並確認。[組裝點](../bootstrap/operations/account/ownership.server.ts) · [並行驗收](../../tests/integration/ownership.test.ts)
 - **MUST** 有效 Owner 須同時具有該帳戶的有效成員資格與直接 Owner 指派。Enterprise 與 Organization 在所有權移轉、成員退出及角色撤銷後須各有至少一位有效 Owner。三種異動共用帳戶版本檢查。[並行撤銷驗收](../../tests/integration/ownership.test.ts)
 - **MUST** 成員資格或角色撤銷後，基於該關係的權限隨之失效；若另有有效授權，IAM 依剩餘依據評估。
-- **MUST** Account 提供帳戶與組織結構事實，IAM 提供成員資格、角色與存取決策。
+- **MUST** Account 保存版本化成員名冊、Team 與直接 Owner 指派；IAM 以它們及來源資源的角色指派決定資格，透過來源提供的 Port 提交資格異動。
 
 ### Account × Repository／Project 的寫入交易
 
@@ -265,7 +290,7 @@ sequenceDiagram
 
 ### Account × Project
 
-- **MUST** Project 建立或移轉時，依 Account 提供的帳戶類型確認 Owner 為 User 或 Organization。
+- **MUST** Project 建立時依 Account 提供的帳戶類型確認 Owner 為 User 或 Organization。現行容器命令涵蓋改名、關閉、重開與刪除；移轉需另定用例。
 
 ### IAM × Repository
 
@@ -296,11 +321,11 @@ sequenceDiagram
 
 ### Repository × Explore
 
-Repository 提供來源事實，衍生索引依 [Explore 搜尋規則](explore/CONTEXT.md#搜尋規則)維護。
+Repository 現行提供可讀來源清單，候選持久索引依 [Explore 搜尋規則](explore/CONTEXT.md#搜尋規則)維護。
 
 ### Project × Notification
 
-- **MUST** Project 活動觸發的通知若涉及被引用項目的內容，須依 IAM 決策檢查來源讀取權。
+- **候選協作。** 未接入 Project 活動事件；若啟動且通知涉及被引用項目的內容，須依 IAM 決策檢查來源讀取權。
 
 ### Project × Explore
 

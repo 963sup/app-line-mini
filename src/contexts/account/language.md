@@ -1,5 +1,7 @@
 # Account 通用語言
 
+平台 UID 識別已登記使用者；LINE subject 要連同已驗證的 Provider／Channel 語境解析。「選取帳戶」改變導覽範圍，「移轉 Owner」改變帳戶直接指派。Gist revision 定位可修改的內容版次。公開 Gist 的受眾為已登入者。
+
 平台帳號：以平台使用者 ID 識別。私人摘要包含 ID 與建立時間。公開 Profile 是登入者可見的 ID 與顯示名稱；Follow 由追蹤者與被追蹤者的有向配對唯一識別。
 
 帳戶選擇：Mini App 導覽選定的 User、Enterprise 或 Organization 帳戶。Team 選擇須符合該帳戶的可進入範圍。資源的 Owner 由 Repository 或 Project 的來源事實決定。

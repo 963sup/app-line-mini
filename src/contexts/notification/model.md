@@ -1,0 +1,13 @@
+# Notification 領域模型
+
+## 收件者的通知串
+
+Thread 是以接收者、Repository、Issue 定位的聚合根。指派版本、事件時間與 read、done、saved、subscribed 共同描述狀態。較新且在訂閱期內的指派重開未完成與未讀，保留收藏；舊版、相同版或早於恢復訂閱的事件沿用原狀。批次變更依當下來源和接收者逐筆驗證後一起提交。[領域轉移](domain/inbox/thread.ts) · [設定值](domain/inbox/notice-state.ts) · [收件匣交易](../../bootstrap/dependencies/notification/firestore/inbox.server.ts)
+
+Repository Subscription 的鍵是 UID 與 Repository ID；首次關注記錄 since，重送保留起點。取消 Watch 不會取消來源指派或改動另一人的 Thread。清理跨域時由 Notification Adapter 在傳入的同一交易刪除自己的資料。[Watch](../../bootstrap/dependencies/notification/firestore/repository-subscription.server.ts) · [清理](../../infrastructure/persistence/notification/firestore/cleanup.server.ts)
+
+## 群組交付
+
+Repository 的 IssueClosed 是已成立的事實。Notification 依[來源庫條件](domain/delivery/group-delivery.ts)、綁定版本、在席與能力生效時間挑選群組；排入工作後，執行時重驗。綁定由 Interaction 提供，LINE 回應由技術 Adapter 處理。收件匣旗標與供應商接受訊息是不同狀態。[派送政策](application/event-handlers/delivery/line-group-issue-closed.ts)
+
+[根集合登記](firestore-collections.json) · [操作與驗收](ports.md)

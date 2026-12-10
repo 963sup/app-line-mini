@@ -1,6 +1,8 @@
 # IAM
 
-IAM 維護成員資格、角色指派與存取決策。私人帳號摘要限 Session 本人。已登入者可讀取其他使用者的公開 Profile 摘要。匿名容器讀取另由來源用例驗證所有者已公開的投影。
+支援子域「存取與權限治理」。評估某人此刻能否在特定資源執行某動作，擁有邀請與核銷決定。成員名冊及單庫角色指派各由 Account 與 Repository 持有。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
+成員與角色的有效性由 IAM 根據來源事實判斷。私人帳號摘要限 Session 本人。已登入者可讀取其他使用者的公開 Profile 摘要。匿名容器讀取另由來源用例驗證所有者已公開的投影。
 
 參見[通用語言](language.md)與[帳號讀取契約](../account/application/queries/directory/read-account.ts)。
 
@@ -22,4 +24,4 @@ IAM 維護成員資格、角色指派與存取決策。私人帳號摘要限 Ses
 
 以已驗證 Principal、資源與 Scope 決定有效權限，無有效依據即拒絕。成員資格與直接／團隊角色分開，角色指派只能授予符合範圍的 User 或 Team。組織團隊的個人成員也須具有組織資格；基礎權限、繼承、直接指派與政策限制共同決定操作資格。Follow、網址中的帳戶或視圖切換均無授權效果。
 
-Repository 的 Read、Triage、Write、Maintain、Admin 按命令判定。拆解至少 Triage，移轉查兩端；Project 的 Read、Write、Admin 分別用於讀取、項目與欄位、治理。Project Write 不能代為改寫 Issue；履約驗收另查明確能力。收錄項目的清單、計數、搜尋、通知、匯出及快取均服從兩端當下讀權。企業或組織授權的 Scope 經 Account 當前歸屬解析。[本人／他人／匿名政策驗收](tests/domain/authorization/can-read-account.test.ts)
+Repository 的 Read、Triage、Write、Maintain、Admin 按命令判定。拆解至少 Triage，移轉查兩端；Project 的逐專案 Read、Write、Admin 為目標設計；現行操作依專案及來源容器資格授權。Project Write 不能代為改寫 Issue；履約驗收另查明確能力。收錄項目的清單、計數、搜尋、通知、匯出及快取均服從兩端當下讀權。企業或組織授權的 Scope 經 Account 當前歸屬解析。[本人／他人／匿名政策驗收](tests/domain/authorization/can-read-account.test.ts)

@@ -1,5 +1,7 @@
 # Project
 
+核心子域「工作規劃與協作」。以專案的項目身分組織工作，保存草稿、收錄、視圖及導覽關係。Repository 提供來源 Issue、可見性與正式建立命令。欄位、迭代及專案角色依下方交付表評估。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
 儲存庫的 Projects 區提供 Views 與 Projects 入口。Views 由 Project 的既有可見專案清單衍生，僅列出與目前儲存庫連結的專案視圖，開啟時使用既有 Project 視圖路由。[視圖列表](../../app/features/project/repository-link/repository-project-links.tsx) · [儲存庫入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/views/route.tsx)
 Project 管理專案與所屬項目。個人帳戶查詢以 Session 的使用者 ID 限制資料範圍。組織帳戶依成員資格讀取，具有效擁有者身分者可建立。
 專案詳情以 Owner 與編號限定查詢，再讀取該專案的收錄、視圖及連結。專案目錄只需容器摘要；單案側欄按展開狀態取得明細。

@@ -1,8 +1,7 @@
 # Explore
 
-- 目的：讓使用者透過搜尋、主題或選集發現可存取的資源。
-- 邊界：Explore 管理搜尋、索引、瀏覽入口與選集。
-- 目前範圍：Mini App 提供目前帳戶的資源瀏覽及獨立的關鍵字搜尋。兩項查詢直接讀取來源授權後的資料。
+支援子域「業務資源探索」。擁有瀏覽、搜尋與結果排序的語意。來源 Context 持有資源、標題及讀取資格。目前採同步查詢；持久索引、Topics、Collections 與 Trending 依下方規格評估。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
 - 相鄰上下文：Account 提供成員與公開個人摘要，Repository 與 Project 提供當前可讀容器，IAM 評估存取。Explore 用例負責依範圍、關鍵字與上限製作結果。
 - 本地詞義與例句見 [通用語言](language.md)。專案層的 docs/architecture/ 記錄子域與上下文關係。
 
@@ -21,6 +20,8 @@
 儲存庫、專案及組織各自按不分大小寫的包含關係比對，依名稱及穩定 ID 排序，各取五十筆。Profile 依 Account 的公開查詢取回。[領域實作](domain/search/matching.ts) · [相關構件](application/queries/search/search-resources.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
 
 ## 待開發探索入口的驗收條件
+
+Topics 需要可維護的來源主題歸屬，Collections 需要具名策展者與收錄權責，Trending 需要可讀且有期間的活動來源；各自成立後才接入操作。
 
 ### Topics（主題）
 

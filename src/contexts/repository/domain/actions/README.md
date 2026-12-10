@@ -2,6 +2,8 @@
 
 Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估資源存取，外部執行由具名 Integration 接線。
 
+現行交付涵蓋讀取 Run、用量與內部來源事件訂閱。下列觸發、重新執行、取消、Job、Step 與產物為目標規格，須先核定具名 Workflow、執行資格與對外操作。
+
 ## 資源與歸屬
 
 - Workflow 歸屬唯一 Repository。一個 Repository 可有多個 Workflow，一個 Workflow 可有多筆 Workflow Run。Workflow 的穩定識別須能跨更名追溯；啟用與停用是具名操作。

@@ -147,7 +147,7 @@ Repository 的來源事件及投遞記錄與來源寫入同筆提交。Bootstrap
 
 - `vite.config.ts` 使用 Start 預設根入口，並以 `^(functions|handlers)$` 排除傳輸實作目錄。透過 `pnpm build` 生成 `src/routeTree.gen.ts`。Start 設定開啟 Import Protection 的 error 模式。CSRF request middleware 繼續套用 RPC。
 - 移動 RPC 檔案會改變 Start 預設的正式環境雜湊。設定保留遷移前的來源識別以支援既有客戶端，開發環境沿用 Start 本身的編碼。
-- 根層及 src 指引維護共同決策；目錄只在有獨有約束時加入指引。業務規格與術語由來源 CONTEXT.md、language.md 維護。
+- 根層及 src 指引維護共同決策；目錄只在有獨有約束時加入指引。業務使命及術語依來源章程與詞彙，一致性與操作驗收依各域模型及 Port。由[全域文件矩陣](../../src/contexts/README.md#領域文件閱讀索引)進入。
 - App 與 Routes 透過各 Context 的具名客戶端或傳輸契約取用模型。跨域 index 的直接消費者逐一登記於 [Context Mapping](../../src/contexts/context-mapping.json)。
 - LINE SDK 的直接引用（含型別與轉匯出）由 LINE Integration 擁有。Account 判定主綁定與替代入口的 UID 能否識別同一帳戶，Firestore Adapter 在原交易讀取及提交。
 - `pnpm check:architecture` 驗證目錄結構、指令鏈容量與引用路徑、框架與 Bootstrap 入口、AST 匯入、循環、執行環境及 Firestore 所有權，並比對操作契約清冊。`node tests/architecture/architecture.ts --view` 產生可比對的有向 JSON。

@@ -1,5 +1,7 @@
 # Project 通用語言
 
+封存 Item 只調整專案中的呈現。關閉 Project 改變容器生命週期。轉正指草稿取得來源庫 Issue，原 project item ID 保留；解除收錄只解除該關係。
+
 - Project 是 Owner 名下獨立編號的專案，可跨 Repository 組織工作。
 - Draft Item 的內容由 Project 維護。Issue 收錄以穩定 ID 參照來源，來源內容與權限由 Repository 維護。
 - Repository 導覽連結與 Issue 收錄是獨立關係，各有建立及解除操作。

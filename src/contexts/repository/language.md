@@ -1,5 +1,7 @@
 # Repository 通用語言
 
+Owner ID 是當前歸屬，Repository ID 是跨更名與移轉的來源身分。Issue number 只在該庫的 Issue 命名空間內有意義。issue.closed 表示來源工作已關閉；履約驗收、個人成就與通知送達均另有成立條件。
+
 Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父留言 ID 與被採納答案 ID 各自表達不同關係。
 
 - Repository 是資源的來源容器及授權範圍。

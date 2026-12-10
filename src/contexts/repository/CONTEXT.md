@@ -1,5 +1,7 @@
 # Repository
 
+核心子域「業務資源管理」。庫提供來源身分與歸屬，庫內工作、檔案版次、活動及已成立的來源事件在此產生。Project、Contract、Notification 以各自的用例採用來源事實。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
 Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/issues/index.tsx) · [寫入交易](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts)
 
 Issue 的指派、關閉及重開由[Issue 領域模型](domain/issue/issue.ts)決定。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](domain/discussion/discussion.ts)決定。版本衝突在來源交易內拒絕。回覆引用同一討論的一則頂層留言，重送須符合原作者、本文及父留言。
@@ -102,7 +104,7 @@ Repository 的來源 Owner 為 User 或 Organization。Issue、Discussion、Wiki
 
 Participants 由可見活動或 Issue 的作者、指派、留言推導，不持久化名單。Participant、Contributor、Watcher、Star 與未接受邀請皆無法授予協作權。角色變更比對授權版本，在庫內交易重查能力。[生命週期驗收](../../../tests/integration/resource-lifecycle.test.ts)
 
-[Repository Actions 領域契約](domain/actions/README.md)
+Actions 的手動觸發、重跑與取消須先有核定的 Workflow 與執行權限。現行讀取範圍及後續啟用條件見 [Repository Actions 領域契約](domain/actions/README.md)。
 
 [File 領域契約](domain/file/README.md)
 

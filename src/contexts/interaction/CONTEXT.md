@@ -1,5 +1,7 @@
 # Interaction
 
+支援子域「業務交互治理」。擁有渠道綁定、能力窗口、交互結果及現行群聊證據。Repository 維護活動場次，Notification 決定事件通知，候選 Conversation 須在來源權威切換獲核准後才能接手。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
 Interaction 管理外部介面與穩定資源識別之間的綁定。現行 LINE 群組可對 User、Enterprise、Organization、Team、Repository 綁定；已交付的簽到簽退及 Issue 關閉通知能力僅適用符合政策的 Repository。
 
 [設定 HTTP 入口](../../routes/api/line/group-notifications/route.ts) 解析資源並以已驗證的操作者執行群組綁定設定。[LINE Webhook](../../routes/api/line/webhook/route.ts) 驗簽後辨識命令，依群組、能力、事件時間及來源授權解析唯一目標，再與 MINI App 共用 Repository 活動寫入。
@@ -16,7 +18,7 @@ LINE 1:1 Chat 的帳戶連結仍由 Account 流程處理。Rich Menu、Quick Rep
 
 群組訊息治理是 Interaction 的架構契約。手動啟用後，Conversation 可收集有限的授權文字、產生摘要並以私訊交付。 [群組訊息治理](../../../docs/design/line-group-message-policy.md)
 
-開啟自然語言抽取的 Conversation 維護候選、支持來源與審核決定。每次確認重新核對目前的政策、操作者及版本。Notification 呈現人工決策入口，Tools 讀取已確認來源。詳見[一般訊息候選的交易邊界](../../../docs/design/line-conversation-architecture.md#一般訊息的候選與人工決策)。
+開啟自然語言抽取的 Conversation 維護候選、支持來源與審核決定。每次確認重新核對目前的政策、操作者及版本。Notifications 畫面接入 Interaction 的人工決策，Tools 讀取已確認來源。詳見[一般訊息候選的交易邊界](../../../docs/design/line-conversation-architecture.md#一般訊息的候選與人工決策)。
 
 Conversation 以獨立授權處理圖片、短檔與語音。解析後的文字與一般訊息共同支持候選，解析結果僅在來源仍有效時原子提交。[來源交易與保存](../../../docs/design/line-conversation-architecture.md#媒體來源的交易與保存) · [跨來源驗收](../../../tests/browser/line-group-notifications.spec.ts)
 

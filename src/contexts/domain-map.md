@@ -58,8 +58,8 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 | Context | 主要事實與責任 | 不擁有的相鄰事實 | 來源章程與詞彙 |
 | --- | --- | --- | --- |
-| Account | 帳戶、組織結構、公開 Profile、Follow、個人成就 | IAM 成員資格與授權決策；來源資源內容 | [章程](account/CONTEXT.md) · [詞彙](account/language.md) |
-| IAM | 成員資格、角色指派、存取決策、存取邀請 | 帳戶結構、來源資源業務規則及狀態 | [章程](iam/CONTEXT.md) · [詞彙](iam/language.md) |
+| Account | 帳戶、組織名冊與 Team、直接 Owner、Profile、Follow、個人成就 | IAM 資格政策與授權決策；來源資源內容 | [章程](account/CONTEXT.md) · [詞彙](account/language.md) |
+| IAM | 資格異動政策、有效角色評估、存取決策、邀請及核銷 | Account 名冊與直接 Owner、Repository 角色紀錄、來源資源業務規則 | [章程](iam/CONTEXT.md) · [詞彙](iam/language.md) |
 | Repository | 儲存庫與來源資源（Issue、Discussion、Wiki、File、Label、Milestone 等）、庫內 Actions、來源事件 | Project 收錄與視圖、Contract 履約結果、通知收件匣 | [章程](repository/CONTEXT.md) · [詞彙](repository/language.md) |
 | Project | 專案容器、項目收錄、草稿、已儲存視圖及專案連結 | 被收錄 Issue 的來源事實與來源授權 | [章程](project/CONTEXT.md) · [詞彙](project/language.md) |
 | Contract | 合約當事人、權利義務、履約標的、生效基準、證據引用、Issue Trace | File Revision 原始證據及 Issue 來源狀態 | [章程](contract/CONTEXT.md) · [詞彙](contract/language.md) |
@@ -92,7 +92,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Repository | Notification | Issue 指派及關閉等已定義來源事件；消費方依當下資格處理 |
 | Interaction | Notification | 外部群組綁定與有效能力；通知派送資格屬 Notification |
 | Repository、Project、Account | Explore | 來源查詢、可見資源與公開摘要；Explore 維護搜尋語意 |
-| Project | Notification | 涉及來源項目的通知仍須重驗來源讀權；具體交付依章程 |
+| Project（候選協作） | Notification | 啟動 Project 事件通知前須核定事件與消費者；涉及來源項目時須重驗讀權。現行指派與關閉通知的來源是 Repository |
 | Interaction | Repository | 已核准交互意圖依來源 Operation 處理；Repository 仍維護活動與工作事實 |
 
 詳細授權、交易、事件交付與測試依 [具名跨域契約](README.md#具名跨域契約) 及各來源章程。候選方案的協作與實施判準如下。
@@ -163,6 +163,8 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 決策方向：Business（問題及事實）→ Architecture（Context、模型、Port 與契約）→ Technology（Adapter 與原生能力）→ Verification（行為及必要架構證據）。
 
 ## 現況取證
+
+以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與六類文件。下列 c5585f7 紀錄是七個候選域的前期設計取樣。全域複核見[本輪證據](README.md#全域文件複核證據)。
 
 取證基準為本機 c5585f7 的工作樹，含當時已存在的未提交變更。Graphify 的 7e40e4e 索引只用來定位正向與反向依賴。Repomix 1.19.0 封裝了 30 個選定檔案，再以本機程式和測試逐項回查。TypeScript Native LSP 7.0.2 從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-conversation.server.ts)解析三條定義。工具讀取連到 [已確認投影](interaction/domain/conversation/confirmed-tools.ts)，摘要連到 [Interaction 用例](interaction/application/commands/conversation/summarize-conversation.ts)，交易讀取連到 [Firestore Adapter](../infrastructure/persistence/interaction/firestore/conversation.server.ts)。
 

@@ -1,5 +1,7 @@
 # Notification
 
+支援子域「業務通知管理」。管理收件者的 Thread、Watch 與通知資格。Repository 擁有觸發事件，Interaction 擁有群組綁定與待審候選；共用 Notifications 畫面不構成所有權轉移。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
 Notification 以接收者、儲存庫及 Issue 的穩定識別管理一條 Thread。Repository 保留每次指派，透過既有 Event Bus 重試投遞。更高指派版本更新 Thread，使其未讀且未完成，保留收藏。相同與較舊版本保留既有狀態。
 
 Inbox 顯示未完成項目。Saved 與 Done 分別依各自旗標選取。伺服器依接收者、檢視及儲存庫查詢，使用事件時間與 Thread ID 排序並分頁，逐頁以目前來源授權解析明細。搜尋同時比對 Issue 編號、標題和儲存庫名稱，依可選的新舊順序跨頁查詢。儲存庫側欄顯示目前授權可見的未完成通知總數，與頁碼和搜尋無關。批次操作逐筆授權後在同一交易提交。[設計與歷史合併規則](../../../docs/design/notification-threads.md)
@@ -23,3 +25,5 @@ Repository Watch 是 Repository Subscription 的本人查詢。Notification 以 
 來源庫或帳戶刪除時，同交易清理關聯。事件重送只產生一次通知，發送與開啟時都重驗來源可見性。
 
 Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源庫；離群、解綁、移轉、封存或改為私有後重查尚未派送的工作。群組成員資格、Star、指派與活動均無法授予資源權或推定 Watch。部署驗收以實際簽章、Channel、Cron 與真實群組送達為證。[派送與測試](../../../docs/development/line-group-integration.md)
+
+新增通知原因前須有具名來源事件、可解析的收件者、去重依據與撤權後的讀取規則。Project 活動通知仍屬候選。已接入的指派與關閉各依[操作表](ports.md)驗收。

@@ -1,6 +1,8 @@
 # Account
 
-提供平台帳號摘要。使用者以平台 Session 進入，Account 先取得 IAM 決策，再讀取既有使用者紀錄。
+支援子域「帳戶與組織治理」。以帳戶、個人檔案與組織名冊回答「這是誰、屬於哪個帳戶」。Account 保存身分對應及組織事實。IAM 評估資格，Repository／Project 各自保存資源歸屬。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
+使用者以平台 Session 讀取帳號摘要；Account 先取得 IAM 決策，再讀既有使用者紀錄。
 
 參見[通用語言](language.md)與[帳號讀取契約](application/queries/directory/read-account.ts)。
 
@@ -28,13 +30,11 @@ Account 保存組織成員、直接 Owner、團隊成員及團隊世代。IAM �
 
 Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。狀態到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../routes/api/handlers/account/profile/user-profile.http.server.ts) · [瀏覽器驗收](../../../tests/browser/profile.spec.ts)
 
-Gists 是 User 的文字片段。本人可建立、編輯及刪除，修改與刪除比對版本。公開片段可由已登入的查閱者重讀，私人片段限本人。刪除帳戶時一併移除 Gists。[入口](../../routes/functions/account/gists/gists.functions.ts)
-
 Sponsors 管理本人與有效 Owner 所屬 Organization 的外部贊助連結。可刊登、下架及收藏連結，下架後從目錄及可見收藏移除。付款由外部網站處理。[入口](../../routes/functions/account/sponsors/sponsors.functions.ts) · [權限與生命週期驗收](../../../tests/integration/account-gists-sponsors.test.ts)
 
 LINE 入口的 Token 依各 Channel 驗證。相同 Provider 的已驗證使用者沿用原 Login 綁定的 Firebase UID；身分綁定衝突時停止登入與註冊，交由核實。[入口與帳戶驗收](../../../tests/firebase/line-identity.spec.ts)
 
-Gist 可由擁有者查閱及編輯，其他查閱者只看到公開項目。每帳戶最多 30 筆；編輯與刪除須符合目前版本，容量與版本在同一筆交易核對。[正式入口](../../routes/functions/account/gists/gists.functions.ts) · [交易驗收](../../../tests/integration/account-gists-sponsors.test.ts)
+Gist 是 User 的文字片段，刪除帳戶時一併清理。可由擁有者查閱及編輯，其他查閱者只看到公開項目。每帳戶最多 30 筆；編輯與刪除須符合目前版本，容量與版本在同一筆交易核對。[正式入口](../../routes/functions/account/gists/gists.functions.ts) · [交易驗收](../../../tests/integration/account-gists-sponsors.test.ts)
 
 個人檔案可分享 LINE 推薦連結。新使用者確認建帳時，交易僅在推薦人個人帳戶仍存在時記錄 referredBy；既有帳戶沿用首次歸屬。
 
@@ -43,3 +43,5 @@ Account 的帳戶種類為 User、Enterprise、Organization。Organization 可�
 移除 Profile 時同交易登記以 UID 識別的 Auth 清理，拒絕舊憑證，由排程接續失敗工作。Account 按首次完成 Issue 的事件操作者授予成就，保留首次日期。公開與私人摘要的讀者資格由 [IAM 政策](../iam/CONTEXT.md)判定。[私人摘要測試](tests/application/directory/read-account.test.ts)
 
 [Follow（追蹤）領域契約](domain/follow/README.md)
+
+新增登入渠道前須核定外部識別與現有 UID 的對應及衝突處理。新增帳戶類型前須定義歸屬、有效 Owner 與移除依賴；既有名冊及資格用例仍依[模型](model.md)驗證。
