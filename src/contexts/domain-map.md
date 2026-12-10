@@ -1,5 +1,7 @@
 # Domain Map（領域地圖）
 
+**閱讀範圍：** 現行所有權用於日常開發；標記候選、目標或建議的內容僅用於經核定的設計或遷移任務。候選章程及建議順序不授予實作、資料移轉或依賴權限。
+
 本文件是 DDD Strategic Design 的權威：定義業務問題空間、子域分類、界限上下文及戰略協作關係。從業務目的與不變量推導架構，不以 UI、資料表、SDK 或目錄數量反推領域。
 
 具體業務規則依各 Context 的 CONTEXT.md、language.md 及來源模組規格；程式安置與具名協作契約依 [README](README.md)，直接跨域匯入依 [context-mapping.json](context-mapping.json) 與現行架構檢查。本文件不新增匯入權限，也不宣布尚未交付的能力已完成。

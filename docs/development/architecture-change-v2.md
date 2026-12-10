@@ -1,5 +1,7 @@
 # TanStack Start 架構
 
+**狀態：V2 目標架構，逐項採納，非全面生效。** 日常開發先查[現行架構](architecture.md)。本文件的目標規則、圖面與遷移要求僅適用於本次核定的 V2 切片；通過適用驗收並同步生效規範後才成為現行約束。開頭目錄樹為遷移基準示意，並非最新檔案清冊。
+
 靜態依賴從呼叫者指向公開介面。操作執行時可以呼叫組裝注入的 Adapter。兩個方向由 Port 接合，Context 的 Domain 與 Application 可獨立於 Firebase、LINE 和 TanStack Start 執行。
 
 ```text

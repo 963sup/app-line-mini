@@ -1,5 +1,7 @@
 # TanStack Start 架構
 
+**狀態：現行生效架構。** 本文與適用 AGENTS.md、架構檢查共同界定現行分層及依賴。V1 是歷史證據，V2 是逐項採納的目標；兩者均不自行擴大現行權限。下方目錄樹是責任示意而非完整 Context 清冊，現行及候選領域狀態查 [Domain Map](../../src/contexts/domain-map.md)。
+
 靜態依賴從呼叫者指向公開介面。操作執行時可以呼叫組裝注入的 Adapter。兩個方向由 Port 接合，Context 的 Domain 與 Application 可獨立於 Firebase、LINE 和 TanStack Start 執行。
 
 ```text

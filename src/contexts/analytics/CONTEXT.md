@@ -8,7 +8,7 @@ Repository Actions 有自己的用量查詢與輸出契約。群聊抽取的合�
 
 ## 邊界與交付
 
-來源 Repository、Project、Contract、Finance 等擁有各自命令、原始狀態及原生統計，IAM 裁定讀權。Analytics 單獨管理跨來源的定義與衍生結果。Finance 按幣別對帳的小計是 Finance 業務語意。Explore 預設仍是依授權搜尋；搜尋命中數不自動成為產品指標。[Context Map](../domain-map.md#候選協作)
+現行 Repository、Project、Contract 等來源各自擁有命令、原始狀態及原生統計，IAM 裁定讀權。候選 Analytics 的目標責任僅為跨來源的定義與衍生結果；候選 Finance 若獲核准並交付，按幣別對帳的小計仍屬其自身業務語意。Explore 預設仍是依授權搜尋；搜尋命中數不自動成為產品指標。[Context Map](../domain-map.md#候選協作)
 
 **啟動條件。** 管理者提出需週期重算的具名問題，認領口徑及受眾，證實來源公開查詢具備完整分頁、必要時間、標準識別及可核對的權限。第一個候選切片是單 Project 的「每週被收錄 Issue 關閉數」，跨 Project 收錄與 Repository 來源事實。先以有界即時計算驗證，按源 Issue 身分去重。需要證實用量才加入實體投影。
 

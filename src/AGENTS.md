@@ -5,7 +5,7 @@
 - 先沿用具名入口及鎖定版本的原生能力。共用構件需要真實消費者；相同查詢範圍維持單一資料路徑。非同步寫入、訂閱及外部效果須考慮身分切換、取消、重送與結果未確認。
 - 保留錯誤的原始診斷，只在授權、安全、協定、清理或可恢復處理的邊界攔截。跨程序只傳可公開資訊。
 - 依變更選驗收。依賴或契約查 `pnpm check:architecture`，型別查 `pnpm typecheck`；瀏覽器可達性改動驗證正式 Build 與 Bundle。架構驗證器涵蓋的命名、匯入與公開面規則見[檢查說明](../docs/development/ast.md)。
-- **MUST** 新增業務能力、變更所有權或跨域協作先查 [Domain Map](contexts/domain-map.md)，業務變更依[領域文件索引](contexts/README.md#領域文件閱讀索引)定位現行所有者，再按需讀章程、詞彙、模型及 Port。
+- **MUST** 新增業務能力、決定或變更 Context 邊界、跨域協作前，先查 [Domain Map](contexts/domain-map.md)，依[領域文件索引](contexts/README.md#領域文件閱讀索引)定位現行所有者。戰略邊界變更時同步維護地圖；按需讀章程、詞彙、模型及 Port。地圖不取代具名契約、來源規則或匯入白名單。
 
 ## Code Documentation
 
