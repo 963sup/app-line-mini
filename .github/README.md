@@ -1,6 +1,6 @@
 # GitHub 專案設定
 
-管理 GitHub Actions 自動化及經授權的發布；業務能力與發布實作仍由來源程式及既有 CLI 持有。
+版本控制內的 GitHub Actions 目前只有 [Production Rich Menu](workflows/rich-menu.yml)。一般程式驗收依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測；PR 的外部檢查及部署預覽依 GitHub 上對應 SHA 的記錄核對。
 
 繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)，[V2](../docs/development/architecture-change-v2.md) 為目標，不因 README 自動生效。
 
@@ -74,7 +74,12 @@ flowchart TD
 
 ## 公開入口
 
-以 workflow events、workflow_dispatch inputs、jobs 與已登記 CLI 為公開入口。[rich-menu.yml](workflows/rich-menu.yml) 的 work 分支、render／publish 及 needs 依實際 YAML 核對。
+- `work` push 的變更命中 YAML 的 `paths` 才啟動發布流程。清單包含 Rich Menu 頁面、渲染與發布來源，以及相關測試與套件設定。
+- 手動啟動的 `workflow_dispatch` 無自訂輸入，`render` 只在 `refs/heads/work` 執行。
+- `render` 檢出事件 SHA，安裝鎖定依賴與 Chromium，執行 `pnpm verify:rich-menu`。
+- `publish` 等待 `render` 成功，在 `production` 環境檢出同一 SHA，重新執行 `render-native`，只在 `publish-native` 步驟注入 LINE Channel 權杖。
+
+工作流程只授予 `contents: read`，未訂閱 `pull_request`。分支、路徑、job 條件及憑證使用位置以 [YAML](workflows/rich-menu.yml) 為準。Vercel 的建置和排程配置由 [vercel.json](../vercel.json) 維護。
 
 ## 命名規範
 
@@ -94,7 +99,7 @@ runner 快取、artifact 與工作區不是業務事實；需對應本輪 SHA �
 
 ## 開發範例
 
-現行 [Rich Menu Workflow](workflows/rich-menu.yml) 使用 pnpm line:rich-menu 的 render-native、publish-native 子命令。修改觸發須核對分支及檔案範圍。
+在本機執行 `pnpm verify:rich-menu`，涵蓋模擬發布與瀏覽器渲染。正式發布驗收需對照指定 SHA 的 GitHub run，並以指定 LINE Channel 的選單與 Alias 回讀確認結果。[LINE 指南](../docs/development/line.md#rich-menu)
 
 ## 機械化驗收
 
@@ -106,4 +111,4 @@ runner 快取、artifact 與工作區不是業務事實；需對應本輪 SHA �
 
 ## 驗收
 
-依 [發布權限指引](AGENTS.md) 核對引用及執行結果；文件整理不等同正式發布驗收。
+依 [發布權限指引](AGENTS.md) 核對觸發、權限、先行驗收及實際執行結果。
