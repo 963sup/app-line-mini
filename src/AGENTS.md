@@ -3,6 +3,15 @@
 - 由實際使用者旅程找出擁有事實的 Context，查其 `CONTEXT.md`、`language.md` 與受影響呼叫端。業務規則或交付狀態變更時更新來源章程及入口／驗收證據。
 - 依不變量決定責任。來源 Domain 判定合法轉移，Application 協調用例與 Port，Infrastructure 實作 I/O，Bootstrap 組裝交易及依賴，Routes 接入傳輸，App 組合互動。需延後的效果才使用事件。具體安置查[原始碼導覽](README.md)及[現行矩陣](../docs/development/architecture.md)。
 - 先沿用具名入口及鎖定版本的原生能力。共用構件需要真實消費者；相同查詢範圍維持單一資料路徑。非同步寫入、訂閱及外部效果須考慮身分切換、取消、重送與結果未確認。
-- 保留錯誤的原始診斷，只在授權、安全、協定、清理或可恢復處理的邊界攔截。跨程序只傳可公開資訊。修改自有公開契約時，用繁體中文文件註解交代型別與命名無法表達的語意、交易及生命週期。
+- 保留錯誤的原始診斷，只在授權、安全、協定、清理或可恢復處理的邊界攔截。跨程序只傳可公開資訊。
 - 依變更選驗收。依賴或契約查 `pnpm check:architecture`，型別查 `pnpm typecheck`；瀏覽器可達性改動驗證正式 Build 與 Bundle。架構驗證器涵蓋的命名、匯入與公開面規則見[檢查說明](../docs/development/ast.md)。
 - **MUST** 新增業務能力、變更所有權或跨域協作先查 [Domain Map](contexts/domain-map.md)，業務變更依[領域文件索引](contexts/README.md#領域文件閱讀索引)定位現行所有者，再按需讀章程、詞彙、模型及 Port。
+
+## Code Documentation
+
+- MUST document public contracts, domain invariants, non-obvious decisions, assumptions, constraints, side effects, transaction boundaries, and concurrency semantics.
+- MUST use concise English comments and native JSDoc conventions where applicable.
+- MUST explain intent, rationale, and semantics not evident from the code.
+- MUST maintain and complete relevant documentation alongside code changes.
+- MUST NOT introduce redundant, misleading, or obsolete comments.
+- MUST verify documentation accuracy, completeness, and consistency as part of task acceptance.
