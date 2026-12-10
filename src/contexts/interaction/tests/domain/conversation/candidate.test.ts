@@ -65,6 +65,13 @@ test('候選只接受本次有效來源，去重並阻止對已重新送審版�
     policyId: 'policy',
     decision: 'confirm' as const,
   }
+  for (const sources of [[], ['missing']]) {
+    const legacy = { ...pending, candidates: [{ ...pending.candidates[0], sources }] }
+    assert.deepEqual(decideCandidate(legacy, decision), { status: 'conflict' })
+  }
+  assert.deepEqual(decideCandidate(pending, { ...decision, policyId: 'previous' }), {
+    status: 'conflict',
+  })
   const edited = decideCandidate(pending, {
     ...decision,
     decision: 'edit',

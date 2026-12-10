@@ -29,7 +29,7 @@ test('同一 Tools 投影區分未確認、未結與已完成，依資源時區�
       { id: 'today', at: 12, text: '行程：2026-12-09 點貨', review: 'confirmed' },
       { id: 'old', at: 13, text: '行程：2026-12-08 點貨', review: 'confirmed' },
       { id: 'draft', at: 14, text: '待辦：未審', review: 'pending' },
-      { id: 'chat', at: 15, text: '請核對數量' },
+      { id: 'chat', at: 15, author: 'u', text: '請核對數量' },
     ],
     candidates: [
       {
@@ -46,6 +46,10 @@ test('同一 Tools 投影區分未確認、未結與已完成，依資源時區�
     removed: [],
     summary: null,
     revision: 1,
+  }
+  for (const invalid of [{ revision: 0 }, { sources: [] }, { sources: ['missing'] }]) {
+    const legacy = { ...r, candidates: [{ ...r.candidates![0], ...invalid }] }
+    assert.equal(confirmedTools(legacy).some((tool) => tool.id === 'task'), false)
   }
   assert.equal(nextDigestSlot(slot - 1), slot)
   assert.equal(nextDigestSlot(slot), slot + digestDay)

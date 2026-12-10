@@ -63,6 +63,19 @@ export function applyCandidateChanges(
   }
 }
 
+/** A review can be reused only while its revision and every cited source are verifiable. */
+export function hasReviewEvidence(record: Conversation, candidate: Candidate) {
+  return (
+    Number.isSafeInteger(candidate.revision) &&
+    candidate.revision > 0 &&
+    Array.isArray(candidate.sources) &&
+    candidate.sources.length > 0 &&
+    candidate.sources.every((id) =>
+      record.messages.some((message) => message.id === id && candidateSourceText(message)),
+    )
+  )
+}
+
 /** 同版本的終態操作可安全重試；修改或來源變更後必須以新版本送出。 */
 export function decideCandidate(
   record: Conversation,
@@ -77,6 +90,7 @@ export function decideCandidate(
   const candidate = record.candidates?.find((c) => c.id === intent.candidateId)
   if (
     !candidate ||
+    !hasReviewEvidence(record, candidate) ||
     record.policy.id !== intent.policyId ||
     awaitingEvidence(record) ||
     candidate.revision !== intent.revision

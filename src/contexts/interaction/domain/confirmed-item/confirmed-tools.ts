@@ -2,6 +2,8 @@ import type { Conversation } from '../conversation/conversation.ts'
 import { conversationItem, type ConversationItem } from '../conversation/conversation-item.ts'
 import type { CandidateFields } from '../conversation/candidate.ts'
 
+import { hasReviewEvidence } from '../conversation/review-candidates.ts'
+
 export type Tool = {
   id: string
   origin: 'message' | 'candidate'
@@ -38,7 +40,11 @@ export function confirmedTools(record: Conversation): Tool[] {
       .map((m) => [m.id, m.at]),
   )
   for (const c of record.candidates ?? []) {
-    if (c.status !== 'confirmed' || !c.sources.length || !c.sources.every((id) => times.has(id)))
+    if (
+      c.status !== 'confirmed' ||
+      !hasReviewEvidence(record, c) ||
+      !c.sources.every((id) => times.has(id))
+    )
       continue
     const { kind, title, date, assignee } = c
     rows.push({

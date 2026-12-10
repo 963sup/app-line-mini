@@ -18,7 +18,7 @@ LINE 1:1 Chat 的帳戶連結仍由 Account 流程處理。Rich Menu、Quick Rep
 
 群組訊息治理是 Interaction 的架構契約。手動啟用後，Conversation 可收集有限的授權文字、產生摘要並以私訊交付。 [群組訊息治理](../../../docs/design/line-group-message-policy.md)
 
-開啟自然語言抽取的 Conversation 維護候選、支持來源與審核決定。每次確認重新核對目前的政策、操作者及版本。Notifications 畫面接入 Interaction 的人工決策，Tools 讀取已確認來源。詳見[一般訊息候選的交易邊界](../../../docs/design/line-conversation-architecture.md#一般訊息的候選與人工決策)。
+依[決策 0001](../../../docs/decisions/README.md#decision-0001)，Interaction 是新舊政策世代的唯一審核寫入方。開啟自然語言抽取的群聊維護候選、支持來源與審核決定。每次確認重新核對目前的政策、操作者、修訂與支持來源；無法查證的候選不得確認或列入 Tools。Notifications 畫面接入 Interaction 的人工決策，Tools 讀取已確認來源。詳見[一般訊息候選的交易邊界](../../../docs/design/line-conversation-architecture.md#一般訊息的候選與人工決策)。
 
 Conversation 以獨立授權處理圖片、短檔與語音。解析後的文字與一般訊息共同支持候選，解析結果僅在來源仍有效時原子提交。[來源交易與保存](../../../docs/design/line-conversation-architecture.md#媒體來源的交易與保存) · [跨來源驗收](../../../tests/browser/line-group-notifications.spec.ts)
 

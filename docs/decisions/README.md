@@ -21,7 +21,7 @@
 
 | 編號                                                                          | 範圍               | 決策問題                                     |
 | ----------------------------------------------------------------------------- | ------------------ | -------------------------------------------- |
-| <a id="decision-0001"></a>[0001](pending/0001-conversation-ownership.md)      | Conversation       | 群聊審核何時由 Conversation 接手？           |
+| <a id="decision-0001"></a>[0001](accepted/0001-conversation-ownership.md)      | Conversation       | 群聊核准對哪個版本有效，何時移交寫入責任？           |
 | <a id="decision-0002"></a>[0002](pending/0002-schedule-authority.md)          | Schedule           | 誰可代表 Repository 安排行程？               |
 | <a id="decision-0003"></a>[0003](pending/0003-finance-approval.md)            | Finance            | 誰承擔費用、核准核銷並認定結算？             |
 | <a id="decision-0004"></a>[0004](pending/0004-knowledge-publication.md)       | Knowledge          | 哪類主張需要驗證，誰可發布與撤回？           |

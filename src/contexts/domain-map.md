@@ -110,7 +110,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | 補足業務建模 | [Account](account/model.md#模組裁定) 補列贊助頁；刊登與收藏依各自的帳戶狀態裁決。Account、IAM 共用名冊事實，區分寫入與資格評估。 | 組織失去 Owner 資格後停止刊登；下架對所有收藏者停止顯示。最後有效 Owner 的並行異動仍經 Account 版本裁決。 |
 | 統一語言與角色值 | [IAM](iam/model.md#資格與授權寫入的分工) 以「存取邀請與核銷」命名 access-invitation 模組；IAM 定義角色詞彙，Repository 擁有角色指派。 | 邀請 accepted 與來源授權同筆成立；角色公開值、可寫入值及最高角色計算應逐項相符。 |
 | 拆分同一快照內的職責 | [Interaction](interaction/model.md#交談快照內的模組邊界) 分出來源審核、事項讀取／完成、每日摘要。綁定與渠道分派留在 Interaction。 | 來源收回同時阻止舊決定及相關投影。無關訊息不能遮蔽有效事項。取消訂閱只影響該世代之後的派送。 |
-| 有條件提升 Context | [Conversation](conversation/CONTEXT.md) 有獨立的證據與審核語意，仍待 [0001](../../docs/decisions/README.md#decision-0001) 裁定獨立旅程及單一寫入方。 | 切換前後保留既有入口、來源識別、改期、重送與撤回語意。訂閱、LINE 傳輸及目的業務命令各自驗收。 |
+| 有條件提升 Context | [Conversation](conversation/CONTEXT.md) 有獨立的證據與審核語意，依 [0001](../../docs/decisions/README.md#decision-0001) 保留 Interaction 單一寫入；未來移交須另案裁決。 | 切換前後保留既有入口、來源識別、改期、重送與撤回語意。訂閱、LINE 傳輸及目的業務命令各自驗收。 |
 | 保留既有邊界 | [Project](project/model.md) 管收錄，[Contract](contract/model.md) 管基準及追溯，[Notification](notification/model.md) 管接收者狀態，[Explore](explore/model.md) 只查詢可見來源。 | 各用例的驗收分別核對原 Item 身分、固定基準、重送後的旗標及撤權後的搜尋結果。 |
 | 維持候選 | [Automation](automation/model.md)、[Content](content/model.md)、[Analytics](analytics/model.md)、[Schedule](schedule/model.md)、[Finance](finance/model.md)、[Knowledge](knowledge/model.md) 各有具名首切片。 | 啟動證據分別是可對帳的委派命令、保存責任、可重算口徑、安排權、核銷責任及發布責任。見各域 Port 的反例與[決策索引](../../docs/decisions/README.md)。 |
 
