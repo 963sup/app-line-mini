@@ -50,8 +50,6 @@ flowchart TD
 | workflow | GitHub Actions、既有 CLI、平台契約 | 禁止重複產品邏輯 |
 | 發布 job | 核准的分支、SHA、環境及前置驗收 | 未受信任 PR 不得取得正式憑證或發布權限 |
 
-**MUST** 依根層及本目錄規則核對實際消費面；不得新增未授權依賴、權限或寫入。
-
 ## 內部構件分類
 
 | 構件 | 安置規則 |
@@ -108,4 +106,4 @@ runner 快取、artifact 與工作區不是業務事實；需對應本輪 SHA �
 
 ## 驗收
 
-依 [workflows/AGENTS.md](workflows/AGENTS.md) 核對引用及執行結果；文件整理不等同正式發布驗收。
+依 [發布權限指引](AGENTS.md) 核對引用及執行結果；文件整理不等同正式發布驗收。

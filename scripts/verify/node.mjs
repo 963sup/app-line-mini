@@ -3,9 +3,7 @@ import { spawnSync } from 'node:child_process'
 import { globSync, lstatSync, readFileSync } from 'node:fs'
 
 // 純測試清冊只收錄已檢閱的無外部服務案例；未分類的新測試預設進隔離套件。
-const pureFiles = JSON.parse(
-  readFileSync(new URL('./pure-tests.json', import.meta.url), 'utf8'),
-)
+const pureFiles = JSON.parse(readFileSync(new URL('./pure-tests.json', import.meta.url), 'utf8'))
 const allFiles = globSync(['src/**/*.test.{ts,mjs,js}', 'tests/**/*.test.{ts,mjs,js}'])
   .filter((file) => lstatSync(file).isFile())
   .map((file) => file.replaceAll('\\', '/'))
@@ -16,8 +14,14 @@ assert.equal(pure.size, pureFiles.length, '純測試清冊不可重複')
 for (const file of pure) assert.ok(allFiles.includes(file), '純測試清冊失效：' + file)
 
 const [suite, ...options] = process.argv.slice(2)
-assert.ok(suite === 'pure' || suite === 'integration', '用法：node scripts/verify/node.mjs pure|integration [--list]')
-assert.ok(options.length === 0 || (options.length === 1 && options[0] === '--list'), '僅支援 --list')
+assert.ok(
+  suite === 'pure' || suite === 'integration',
+  '用法：node scripts/verify/node.mjs pure|integration [--list]',
+)
+assert.ok(
+  options.length === 0 || (options.length === 1 && options[0] === '--list'),
+  '僅支援 --list',
+)
 const files = allFiles.filter((file) => pure.has(file) === (suite === 'pure'))
 assert.ok(files.length, '測試組別不得為空：' + suite)
 if (options.includes('--list')) {

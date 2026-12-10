@@ -15,7 +15,7 @@ Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父
 
 - 容器公開摘要包含顯示標題。Owner 依版本變更可見性，私人是初始狀態。
 
-- Actions 是 Repository 的自動化能力與頁籤。Workflow 定義一次可觸發的工作流程，Workflow Run 記錄一次觸發與採用的 Workflow 版本。IAM Action 表示待授權的操作。 [Actions 規則](domain/actions/AGENTS.md)
+- Actions 是 Repository 的自動化能力與頁籤。Workflow 定義一次可觸發的工作流程，Workflow Run 記錄一次觸發與採用的 Workflow 版本。IAM Action 表示待授權的操作。 [Actions 規則](domain/actions/README.md)
 
 - Question 是可採納答案的 Discussion 分類格式。Answer 是該討論選定的留言引用；採納答案與關閉討論是獨立操作。
 

@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
@@ -15,6 +16,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseSync } from 'vite'
 import { collectionOwners, literalQueryKeys } from './context-boundaries.ts'
+import { checkInstructionChains } from './instruction-chain.ts'
 import { checkModuleCycles, referencedModule, references } from './module-graph.ts'
 
 export function isReexportsOnly(program: ReturnType<typeof parseSync>['program']) {
@@ -433,18 +435,6 @@ const requiredDirectories = [
   'shadcn',
 ]
 
-const requiredAgentFields = [
-  'Responsibility',
-  'Ownership',
-  'Boundary',
-  'Dependencies',
-  'Public API',
-  'Placement',
-  'Naming',
-  'Runtime',
-  'Verification',
-]
-
 const contextEntry =
   /^contracts\/(?:index|client|application|persistence|activity|contract-document)\.ts$/
 const operationInput = /^contracts\/operations\/[\w./-]+\.ts$/
@@ -641,22 +631,16 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
   if (requireLayout) {
-    for (const dir of requiredDirectories) {
-      const file = resolve(src, dir, 'AGENTS.md')
-      assert.ok(existsSync(file), '缺少架構指令 ' + file)
-      const fields = new Set(
-        Array.from(
-          readFileSync(file, 'utf8').matchAll(/^- \*\*([^\n*]+)\*\*[^\S\n]+\S/gmu),
-          (match) => match[1],
-        ),
+    checkInstructionChains(resolve(src, '..'))
+    for (const dir of requiredDirectories)
+      assert.ok(
+        statSync(resolve(src, dir), { throwIfNoEntry: false })?.isDirectory(),
+        '缺少架構目錄 ' + dir,
       )
-      for (const field of requiredAgentFields)
-        assert.ok(fields.has(field), file + ' 缺少架構欄位 ' + field)
-    }
     for (const entry of ['bootstrap/index.server.ts', generatedRouteTree, 'router.tsx', 'start.ts'])
       assert.ok(existsSync(resolve(src, entry)), '缺少架構入口 ' + entry)
     for (const name of contextNames)
-      for (const file of ['AGENTS.md', 'CONTEXT.md', 'language.md'])
+      for (const file of ['CONTEXT.md', 'language.md'])
         assert.ok(existsSync(resolve(root, name, file)), name + ' 缺少 ' + file)
   }
   for (const entry of readdirSync(src, { withFileTypes: true }))

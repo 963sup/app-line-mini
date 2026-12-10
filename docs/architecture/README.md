@@ -10,5 +10,3 @@
 - [LINE 平台邊界](line-platform-overview.svg)
 - [Messaging API 與 Webhook](line-messaging-api-architecture.svg)
 - [MINI App 與 LIFF](app-line-mini-architecture.svg)
-
-工作區上層的 AGENTS.md 仍以固定數量描述圖面；該檔位於專案外，待工作區維護者將其改為引用本索引。

@@ -151,7 +151,7 @@ Mini App 以 `_mini-app/route.tsx` 作為無路徑父路由。首頁、儀表板
 
 ## 開發範例
 
-既有 [HTTP 清冊](api/README.md) 可反查正式 Route、Handler 與 Operation Contract。新增 Mini App 頁面由 _mini-app/ 的 Route 接入 app/pages 及 Layout；新增應用內業務操作由來源 Feature 呼叫具名 RPC；外部 HTTP 使用既有方法與 URL 接入同一 Bootstrap 用例。現有 [LINE Webhook](api/line/webhook/route.ts)、[Firebase Token](api/firebase-token/route.ts)、[Firebase Session](api/firebase-session/route.ts) 保持平台專屬接線。依[規格驅動開發](../../AGENTS.md#規格實作與驗收)及 [App 開發規範](../app/README.md) 執行。
+既有 [HTTP 清冊](api/README.md) 可反查正式 Route、Handler 與 Operation Contract。新增 Mini App 頁面由 _mini-app/ 的 Route 接入 app/pages 及 Layout；新增應用內業務操作由來源 Feature 呼叫具名 RPC；外部 HTTP 使用既有方法與 URL 接入同一 Bootstrap 用例。現有 [LINE Webhook](api/line/webhook/route.ts)、[Firebase Token](api/firebase-token/route.ts)、[Firebase Session](api/firebase-session/route.ts) 保持平台專屬接線。依[規格驅動開發](../../docs/development/pnpm.md#驗收入口)及 [App 開發規範](../app/README.md) 執行。
 
 ## 機械化驗收
 

@@ -4,7 +4,7 @@
 
 ## 使用端組裝要求
 
-- **MUST** 新增或調整通用互動時先查本地 registry，實際以適用官方元件的具名匯入、JSX、props、slots、events、class 組裝；新增或替換 registry 構件時使用 shadcn MCP 查證 Base Nova、來源及相依。MCP 不可用時記錄原因並以官方 CLI view／dry-run 替代。
+- **MUST** 新增或調整通用互動時先查本地 registry，實際以適用官方元件的具名匯入、JSX、props、slots、events、class 組裝；新增或替換時以 shadcn MCP 或官方 CLI view／dry-run 核對 Base Nova、來源及相依。
 - **MUST NOT** 只仿造外觀或形式匯入、以自製同等互動原語取代適用元件、混用 Radix 版，或修改官方 registry 原始碼。業務行為留在 App；全域 token 在 app/styles。
 - **MAY** 以原生 HTML 表達語意、容器與 registry 未涵蓋的合理需求；不為達成元件使用率而強迫無關組合。
 - **MUST** 驗收實際匯入與 JSX 組合、受影響的可存取名稱、焦點、鍵盤及響應式行為；不以單純 import 次數判定。

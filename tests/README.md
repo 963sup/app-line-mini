@@ -80,8 +80,6 @@ flowchart TD
 | browser/、rich-menu-render/ | Playwright、正式畫面與隔離服務 | 不得繞過待測操作 |
 | support/ | 測試工具及 mocks | 不承擔業務政策 |
 
-**MUST** 依根層及本目錄規則核對實際消費面；不得新增未授權依賴、權限或寫入。
-
 ## 內部構件分類
 
 | 構件 | 安置規則 |

@@ -27,3 +27,5 @@ Conversation 以獨立授權處理圖片、短檔與語音。解析後的文字�
 撤銷政策時，以政策 ID 唯一記錄操作者、提交時間及結果；來源快照同時刪除。來源的解析失敗依可恢復性個別處理，詳見[操作與驗收](../../../docs/development/line-conversation.md#診斷與重送)。
 
 每日摘要訂閱僅由收集政策管理者讀取、啟用及取消。變更綁定政策識別與訂閱版本；緊接一次相同變更的重送可成功，其他過時請求保留原狀。[用例](application/commands/conversation/prepare-conversation-operation.ts) · [決策驗收](tests/domain/conversation/digest-subscription.test.ts)
+
+群組查核憑據限原帳戶於捕捉後十分鐘內使用一次。群組能力須同時具有有效綁定、啟用狀態及來源當下授權。群組命令的來源異動、交互結果與待回覆工作原子提交。附件處理與媒體問答分別取得用途授權，下載、恢復與重送重驗政策世代。摘要生成與投遞重查訂閱世代及有效來源，正式提醒與工具共用已確認投影。[媒體與排程交易](../../../docs/design/line-conversation-architecture.md)

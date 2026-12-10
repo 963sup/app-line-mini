@@ -237,4 +237,4 @@ AST 不足以證明 Bootstrap 沒有業務政策，須配合來源審查與行�
 執行 `pnpm check:architecture` 並從受影響的入口驗證成功、拒絕與錯誤傳遞。跨域寫入驗證提交與回滾。事件驗證包含重送、消費者失敗以及復原。
 
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別與契約檢查（check:architecture 已含 check:contracts）；跨域交易及事件測試依 dependencies/、events/ 的 AGENTS.md 選擇實際案例。必要時執行 pnpm verify:full。文件更新不代表已通過實作驗收。
+依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別與契約檢查（check:architecture 已含 check:contracts）；跨域交易及事件測試依受影響的交易與訂閱者選擇實際案例。必要時執行 pnpm verify:full。文件更新不代表已通過實作驗收。

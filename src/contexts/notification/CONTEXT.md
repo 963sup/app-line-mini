@@ -6,9 +6,9 @@ Inbox 顯示未完成項目。Saved 與 Done 分別依各自旗標選取。伺�
 
 操作契約見[讀取收件匣](application/queries/inbox/read-inbox.ts)與[更新個人通知狀態](application/commands/inbox/set-notice-state.ts)。
 
-個人收件匣消費 Issue 指派。LINE 群組通知另消費 Repository 的 `IssueClosed` 公開事件，由 Interaction 提供群組綁定、Notification 判定派送資格，再由 LINE 出站 Adapter 投遞。[事件協作](../AGENTS.md#跨域關係)
+個人收件匣消費 Issue 指派。LINE 群組通知另消費 Repository 的 `IssueClosed` 公開事件，由 Interaction 提供群組綁定、Notification 判定派送資格，再由 LINE 出站 Adapter 投遞。[事件協作](../README.md#具名跨域契約)
 
-Repository Watch、個別資源 Subscription 與其他通知原因依[領域規範](AGENTS.md)另行驗收。[Firestore Emulator 測試](../../../tests/integration/notification-inbox.test.ts) · [收件匣與來源導航](../../../tests/browser/workspace-navigation.spec.ts)
+Repository Watch 與個別資源訂閱依下節的接收者及來源規則驗收。[Firestore Emulator 測試](../../../tests/integration/notification-inbox.test.ts) · [收件匣與來源導航](../../../tests/browser/workspace-navigation.spec.ts)
 
 ### 訂閱與派送
 
@@ -17,3 +17,9 @@ Repository Watch、個別資源 Subscription 與其他通知原因依[領域規�
 Repository Watch 是 Repository Subscription 的本人查詢。Notification 以 UID 與 Repository ID 的唯一組合保存訂閱開始時間。Repository 標頭依當前讀權顯示訂閱後最近十筆 Issue 關閉活動。相同訂閱命令重送保留原起點，取消只移除本人訂閱。
 
 通知管理提供本人關注的儲存庫與有效的 Issue 指派訂閱。已完成的 Thread 仍可管理訂閱。自訂篩選與預設排序、分組依登入帳戶保存在目前瀏覽器，套用時重新經過來源授權查詢。[通知中心](../../app/features/notification/inbox/notification-center.tsx)
+
+## LINE 群組通知
+
+來源庫或帳戶刪除時，同交易清理關聯。事件重送只產生一次通知，發送與開啟時都重驗來源可見性。
+
+Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源庫；離群、解綁、移轉、封存或改為私有後重查尚未派送的工作。群組成員資格、Star、指派與活動均無法授予資源權或推定 Watch。部署驗收以實際簽章、Channel、Cron 與真實群組送達為證。[派送與測試](../../../docs/development/line-group-integration.md)

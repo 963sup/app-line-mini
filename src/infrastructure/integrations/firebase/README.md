@@ -96,7 +96,7 @@ SDK、授權與驗收規則見 [AGENTS.md](AGENTS.md)。[Firebase Auth](https://
 
 ### 放行規則
 
-- **MUST** 新能力先確認用例與所有者。從正式入口記錄環境、版本、結果及缺口。[切換驗收](README.md)
+- **MUST** 新能力先確認用例與所有者。從正式入口記錄環境、版本、結果及缺口。[Firebase 驗收指南](../../../../docs/development/firebase.md)
 
 ### LINE 身分與首次註冊
 
@@ -115,7 +115,7 @@ LINE 身分交換與 Session 在受信任的伺服器使用 Firebase Admin SDK�
 
 ## Firebase CLI 登入
 
-先安裝 Java 21+ 並執行 `pnpm install --frozen-lockfile`。本機與 CI 使用同一鎖定版本的 Firebase CLI。 [官方 Agent 工具鏈](../../../../AGENTS.md#官方-agent-工具)
+先安裝 Java 21+ 並執行 `pnpm install --frozen-lockfile`。本機與 CI 使用同一鎖定版本的 Firebase CLI。 [官方 Agent 工具鏈](../../../../docs/development/README.md#任務路由矩陣)
 
 遠端操作使用 `pnpm exec firebase login --no-localhost` 登入，依終端機提示在瀏覽器授權，再執行 `pnpm exec firebase apps:list --project default` 核對存取。`default` 由本庫的 `.firebaserc` 解析為 `app-line-mini`。本機模擬器使用 demo 專案及獨立設定目錄。
 

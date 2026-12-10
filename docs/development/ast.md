@@ -6,8 +6,8 @@
 
 ## 從診斷追到來源
 
-- 從失敗訊息的來源檔與位置檢查匯入、再匯出、呼叫與接線。沿正式入口追到用例或 Adapter，依[根層指引](../../AGENTS.md#全庫架構權威)確認所有權與應允許的依賴。
-- 命名檢查涵蓋 Context Command、Query、輸入模組與內部 Composition 的值匯出。以來源 Context 的[命名規則](../../src/contexts/AGENTS.md#context-內的構件)核對業務詞根。
+- 從失敗訊息的來源檔與位置檢查匯入、再匯出、呼叫與接線。沿正式入口追到用例或 Adapter，依[根層指引](architecture.md)確認所有權與應允許的依賴。
+- 命名檢查涵蓋 Context Command、Query、輸入模組與內部 Composition 的值匯出。以來源 Context 的[命名規則](../../src/contexts/README.md#命名規範)核對業務詞根。
 - 用 `node tests/architecture/architecture.ts --view` 取得有向架構 JSON，輸出前仍會執行檢查。依賴邊由使用端到解析出的模組，集合所有權源自各 Context 的 `firestore-collections.json`。可辨識的呼叫和行號用於回查證據。[圖譜比對流程](graphify.md#有向業務架構視圖)
 - 單次查找語法形狀使用 [ast-grep](ast-grep.md)。需要確認接收者型別或匯入解析時用 [LSP](typescript-native-lsp.md)。執行期分派、授權、交易及併發從用例與[隔離測試](firebase.md)驗證。
 

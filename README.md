@@ -50,10 +50,10 @@ pnpm install --frozen-lockfile
 
 - 首頁、Dashboard、Explore、Notifications 與 Profile 的頁面組裝由各自的[目錄路由](src/routes/README.md)維護。TanStack 自動維護路由樹。
 - 從 [Context 目錄](src/contexts/README.md) 查各能力的所有權、章程及通用語言。
-- 建立 Context 或功能時，依[根層規範](AGENTS.md)與[規格驅動開發](AGENTS.md#規格實作與驗收)選擇入口。
-- 測試 LINE 聊天、Webhook、Rich Menu 或測試頻道時，查閱[LINE 整合](src/infrastructure/integrations/line/AGENTS.md#開發環境)。
+- 建立 Context 或功能時，依[根層規範](AGENTS.md)與[驗收指南](docs/development/pnpm.md#驗收入口)選擇入口。
+- 測試 LINE 聊天、Webhook、Rich Menu 或測試頻道時，查閱[LINE 整合](docs/development/line.md#真機開發)。
 - Firebase 登入、Session、跨域交易、開發資料及遠端專案操作見[Firebase 整合](src/infrastructure/integrations/firebase/README.md)。
-- Codex 的 Google Cloud、Firebase 與 TanStack 技能、MCP 和 CLI 見[官方 Agent 工具鏈](AGENTS.md#官方-agent-工具)。
+- Codex 的 Google Cloud、Firebase 與 TanStack 技能、MCP 和 CLI 見[官方 Agent 工具鏈](docs/development/README.md#任務路由矩陣)。
 - 查全庫邊界、Context、構件或符號時，使用 [Graphify 的圖譜查詢](docs/development/graphify.md#查詢規則)。
 - 全庫命名及分層差異的處置見 [架構一致性盤點](docs/archive/consistency-review.md)。
 - 日常使用 `pnpm check`、`pnpm test`，依影響範圍加跑 `pnpm test:integration`、`pnpm test:e2e` 或 `pnpm build`；完整交付使用 `pnpm verify`（`verify:full` 為相容入口）。選測方式見 [pnpm 開發指引](docs/development/pnpm.md#驗收入口)。
