@@ -136,7 +136,7 @@ Project 已使用 Table 的 filter/sort row model，資料來自 Project 用例�
 | Automation                            | 延續 workflow／event 執行與投遞責任。前端 Pacer 管理互動節流；伺服器執行的租約及重送依既有走法驗收。                                                                                                                                                                                                                                                       |
 | Core、Bootstrap、Infrastructure、環境 | 比對 Operation、Resource、交易、HTTP、Firebase、OpenAI、LINE 原生工具及跨層接線。環境設定與測試模式腳本各有 Node／browser／CI 輸入。                                                                                                                                                                                                                       |
 | UI、Routes、shadcn                    | 核對框架入口、相同版型、同用途 UI、可達依賴及 registry 庫存。Route ID、HTTP 與 RPC hash 列為變更 gate。                                                                                                                                                                                                                                                    |
-| tests、mocks、tools、scripts、設定    | Clone 中 13 組測試配對以登入、fixture 與操作序列為主。例如 Project browser 測試與 `tests/support/browser-firebase.ts` 有重疊片段。優先重用現有測試 helper，保留具體 Actor 和成功／拒絕斷言。模擬資料、CI 和開發腳本需維持各執行時的入口與副作用。 [Browser helper](../../tests/support/browser-firebase.ts) · [全量驗收腳本](../../scripts/verify-full.ts) |
+| tests、mocks、tools、scripts、設定    | Clone 中 13 組測試配對以登入、fixture 與操作序列為主。例如 Project browser 測試與 `tests/support/browser-firebase.ts` 有重疊片段。優先重用現有測試 helper，保留具體 Actor 和成功／拒絕斷言。模擬資料、CI 和開發腳本需維持各執行時的入口與副作用。 [Browser helper](../../tests/support/browser-firebase.ts) · [全量驗收腳本](../../scripts/verify/full.ts) |
 
 ## 實施及驗收順序
 

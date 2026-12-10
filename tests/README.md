@@ -109,11 +109,15 @@ flowchart TD
 
 ## 公開入口
 
-[package.json](../package.json) 的 pnpm check:architecture、pnpm test:node:all、pnpm verify:browser、pnpm verify:firebase、pnpm check:bundle、pnpm verify:rich-menu、pnpm verify:full 為驗收入口。
+[package.json](../package.json) 的 pnpm check、pnpm test、pnpm test:integration、pnpm test:e2e、pnpm build、pnpm verify 為主要入口；check:architecture、verify:browser、verify:firebase、check:bundle、verify:rich-menu 等原子／專項命令保留。
 
 ## 命名規範
 
 Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既有設定。案例命名描述操作、拒絕及可觀察結果。
+
+## Node 測試分組
+
+[純測試清冊](../scripts/verify/pure-tests.json) 只列無外部服務需求的已核對案例；其餘包含所有未分類案例，預設在隔離 Emulator 內執行。分類依真實 I/O 與傳遞依賴，而非目錄名稱。移動或重命名清冊中的檔案時同步修改清冊，不得降低斷言。完整驗收兩組各執行一次。
 
 ## 狀態與快取管理
 
@@ -136,10 +140,10 @@ Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既
 | 檢查 | 通過條件 |
 | --- | --- |
 | pnpm check:architecture、pnpm check:contracts | 依賴、所有權及契約 |
-| pnpm firebase:exec 'pnpm test:node:all' | 隔離 Node／Emulator 案例 |
+| pnpm test、pnpm test:integration | 互斥且完整的 Node 測試分組，隔離組使用 Emulator |
 | pnpm verify:browser、pnpm verify:firebase | 正式旅程及專項 |
 | pnpm build；pnpm check:bundle；pnpm check:build-smoke | 本輪產物及 Runtime 隔離 |
-| pnpm verify:full | 完整階段及退出碼 |
+| pnpm verify | 完整階段及退出碼 |
 
 ## 驗收
 

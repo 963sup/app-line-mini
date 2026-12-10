@@ -4,7 +4,7 @@ import { cp, mkdir, mkdtemp, readdir, symlink, writeFile } from 'node:fs/promise
 import { createServer, type AddressInfo } from 'node:net'
 import { join, resolve } from 'node:path'
 import { performance } from 'node:perf_hooks'
-import firebase from '../firebase.json' with { type: 'json' }
+import firebase from '../../firebase.json' with { type: 'json' }
 
 const selected = process.argv[2]
 if (process.argv.length > 3 || (selected && selected !== '1' && selected !== '2'))
@@ -31,7 +31,6 @@ async function prepareShard(index: number, source: string) {
     'tests',
     'mocks',
     'scripts',
-    'tools',
     'package.json',
     'pnpm-lock.yaml',
     'pnpm-workspace.yaml',
