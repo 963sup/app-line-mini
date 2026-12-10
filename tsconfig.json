@@ -23,7 +23,6 @@
     "mocks/**/*.ts",
     "tests",
     "scripts/**/*.ts",
-    "tools/line/**/*.ts",
     "vite.config.ts",
     "playwright.config.ts"
   ]
