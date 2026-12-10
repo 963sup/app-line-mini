@@ -109,7 +109,7 @@ flowchart TD
 
 ## 公開入口
 
-[package.json](../package.json) 的 pnpm check、pnpm test、pnpm test:integration、pnpm test:e2e、pnpm build、pnpm verify 為主要入口；check:architecture、verify:browser、verify:firebase、check:bundle、verify:rich-menu 等原子／專項命令保留。
+[package.json](../package.json) 提供獨立驗收能力，依 [pnpm 指南](../docs/development/pnpm.md#驗收入口) 選測。
 
 ## 命名規範
 
@@ -143,7 +143,7 @@ Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既
 | pnpm test、pnpm test:integration | 互斥且完整的 Node 測試分組，隔離組使用 Emulator |
 | pnpm test:e2e、pnpm verify:firebase、pnpm verify:rich-menu | 主瀏覽器、Firebase 與 Rich Menu 專項；選測見 [Playwright 指南](../docs/development/playwright.md) |
 | pnpm build；pnpm check:bundle；pnpm check:build-smoke | 本輪產物及 Runtime 隔離 |
-| pnpm verify | 完整階段及退出碼 |
+| CI 完整回歸 | 依驗收清單保留全部覆蓋及退出碼 |
 
 ## 驗收
 

@@ -1,0 +1,39 @@
+name: Verification
+on:
+  pull_request:
+    branches: [work]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm lint
+      - run: pnpm format:check
+        env:
+          VERIFY_FORMAT_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+      - run: pnpm check:api-docs
+      - run: pnpm check:architecture
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm check:bundle
+      - run: pnpm check:build-smoke
+      - run: pnpm test:integration
+      - run: pnpm test:e2e
+      - run: pnpm verify:firebase
+      - run: pnpm test:rich-menu-render

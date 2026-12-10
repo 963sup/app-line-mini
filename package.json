@@ -7,12 +7,10 @@
     "node": "24.x"
   },
   "scripts": {
-    "check": "pnpm typecheck && pnpm lint && pnpm format:check",
     "test": "node scripts/verify/node.mjs pure",
     "test:integration": "pnpm firebase:exec \"node scripts/verify/node.mjs integration\"",
     "test:e2e": "pnpm firebase:exec \"pnpm exec playwright test\"",
     "build": "vite build",
-    "verify": "node scripts/verify/full.ts",
     "docs:api": "node scripts/operation/operation-api-route-table.ts",
     "check:api-docs": "node scripts/operation/operation-api-route-table.ts --check",
     "scaffold:operation": "node scripts/operation/operation-scaffold.ts",
@@ -37,8 +35,9 @@
     "typecheck": "tsc",
     "verify:browser": "node scripts/verify/browser.ts",
     "verify:firebase": "pnpm firebase:exec \"node --import ./mocks/firebase/require-emulators.ts --test tests/firebase/line-identity.spec.ts && pnpm exec playwright test --config tests/firebase/playwright.config.ts\"",
-    "verify:full": "pnpm verify",
-    "verify:rich-menu": "node --test tests/rich-menu-publish.test.ts && playwright test --config tests/rich-menu-render/playwright.config.ts"
+    "test:rich-menu-publish": "node --test tests/rich-menu-publish.test.ts",
+    "test:rich-menu-render": "playwright test --config tests/rich-menu-render/playwright.config.ts",
+    "verify:rich-menu": "pnpm test:rich-menu-publish && pnpm test:rich-menu-render"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

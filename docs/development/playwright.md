@@ -15,7 +15,7 @@
 
 主套件每片使用一個 worker，共用種子帳戶。兩片並行時各用獨立工作目錄、Emulator、種子資料、連接埠與 Vite 快取。[瀏覽器測試規則](../../tests/browser/AGENTS.md) · [分片編排](../../scripts/verify/browser.ts)
 
-- **執行**：`pnpm verify:browser` 跑兩片，附加 `1` 或 `2` 可重跑指定分片。全量驗收要分片時使用 `VERIFY_BROWSER_SHARDS=2 pnpm verify`。
+- **執行**：`pnpm verify:browser` 跑兩片，附加 `1` 或 `2` 可重跑指定分片。需要完整瀏覽器分片時，以 `pnpm verify:browser` 取代主瀏覽器套件，不重複執行。
 - **查產物**：各片依鎖檔獨立安裝。安裝目錄與測試產物保存在 `.data/verification/browser-*/shard-*/`，耗時見終端輸出。使用自訂 pnpm store 時，以 `pnpm_config_store_dir` 指回原位置重用下載。
 - **比較耗時**：固定提交、案例與設定，核對跳過原因，並將安裝、Emulator 啟動及清理計入總時間。
 
