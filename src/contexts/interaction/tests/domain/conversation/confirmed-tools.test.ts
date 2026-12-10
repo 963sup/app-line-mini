@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import type { Conversation } from '../../../domain/conversation/conversation.ts'
+import { completeTool } from '../../../domain/confirmed-item/complete-tool.ts'
+import { confirmedTools } from '../../../domain/confirmed-item/confirmed-tools.ts'
 import {
-  completeTool,
-  confirmedTools,
   digestDay,
   nextDigestSlot,
   outstandingTools,
-} from '../../../domain/conversation/confirmed-tools.ts'
+} from '../../../domain/daily-digest/digest-window.ts'
 
 test('同一 Tools 投影區分未確認、未結與已完成，依資源時區選取到期日', () => {
   const slot = Date.UTC(2026, 11, 10, 3)

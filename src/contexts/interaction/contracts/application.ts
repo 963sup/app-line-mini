@@ -24,13 +24,13 @@ export type { Conversation, ConversationEvent } from '../domain/conversation/con
 export { conversationItem } from '../domain/conversation/conversation-item.ts'
 export { applyCandidateChanges, decideCandidate } from '../domain/conversation/review-candidates.ts'
 export type { Candidate, CandidateChange } from '../domain/conversation/candidate.ts'
+export { confirmedTools } from '../domain/confirmed-item/confirmed-tools.ts'
+export { completeTool } from '../domain/confirmed-item/complete-tool.ts'
 export {
-  confirmedTools,
-  completeTool,
   outstandingTools,
   digestDay,
   nextDigestSlot,
-} from '../domain/conversation/confirmed-tools.ts'
+} from '../domain/daily-digest/digest-window.ts'
 export { prepareConversationOperation } from '../application/commands/conversation/prepare-conversation-operation.ts'
 export { deliverConversationResponse } from '../application/commands/conversation/deliver-conversation-response.ts'
 export { authorizeBoundAttendance } from '../application/queries/binding/authorize-bound-attendance.ts'

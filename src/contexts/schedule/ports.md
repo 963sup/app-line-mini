@@ -1,6 +1,6 @@
 # Schedule 操作、Port 與驗收
 
-**候選契約。** 現行 [Conversation 日期投影](../interaction/domain/conversation/confirmed-tools.ts)及 [Repository Milestone](../repository/domain/milestone/milestone.ts)獨立維護。時間端使用明確時區，依 [Technology Model](../../../docs/development/foundational-models.md#3-technology-model現有技術棧) 選現有 Intl、date-fns 與 UI。
+**候選契約。** 現行 [Conversation 日期投影](../interaction/domain/confirmed-item/confirmed-tools.ts)及 [Repository Milestone](../repository/domain/milestone/milestone.ts)獨立維護。時間端使用明確時區，依 [Technology Model](../../../docs/development/foundational-models.md#3-technology-model現有技術棧) 選現有 Intl、date-fns 與 UI。
 
 | 能力 → 用例 → 模型                     | Actor、Resource、Action、Authorization   | Policy、State、Event                                                     | Inbound → Outbound／Adapter → Verification                                                   |
 | -------------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |

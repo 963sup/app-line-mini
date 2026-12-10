@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { digestDay } from '../../../domain/conversation/confirmed-tools.ts'
+import { digestDay } from '../../../domain/daily-digest/digest-window.ts'
 import type {
   Conversation,
   ConversationSummary,

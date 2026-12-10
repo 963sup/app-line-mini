@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { decideDigestSubscription } from '../../../domain/conversation/digest-subscription.ts'
-import { nextDigestSlot } from '../../../domain/conversation/confirmed-tools.ts'
+import { decideDigestSubscription } from '../../../domain/daily-digest/digest-subscription.ts'
+import { nextDigestSlot } from '../../../domain/daily-digest/digest-window.ts'
 import type { Conversation } from '../../../domain/conversation/conversation.ts'
 
 test('摘要訂閱拒絕跨管理者、過期時段與舊版本，僅相同變更可重送', () => {

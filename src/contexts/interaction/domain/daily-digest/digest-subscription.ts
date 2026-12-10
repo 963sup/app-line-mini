@@ -1,5 +1,5 @@
-import type { Conversation } from './conversation.ts'
-import { nextDigestSlot } from './confirmed-tools.ts'
+import type { Conversation } from '../conversation/conversation.ts'
+import { nextDigestSlot } from './digest-window.ts'
 
 type DigestIntent =
   | { action: 'conversation-digest-settings' }

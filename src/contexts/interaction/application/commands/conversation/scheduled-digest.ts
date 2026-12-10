@@ -2,7 +2,7 @@ import type {
   Conversation,
   ConversationSummary,
 } from '../../../domain/conversation/conversation.ts'
-import { digestDay, outstandingTools } from '../../../domain/conversation/confirmed-tools.ts'
+import { digestDay, outstandingTools } from '../../../domain/daily-digest/digest-window.ts'
 import type { SummaryProvider } from '../../ports/out/conversation/summary-provider.ts'
 import { summarizeConversation } from './summarize-conversation.ts'
 

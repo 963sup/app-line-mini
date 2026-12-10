@@ -4,7 +4,7 @@
 
 ## 現行能力與證據
 
-Interaction 已確認行程是來源敏感投影。近期議程提供未來 90 天的日期查閱，時間軸顯示同一批條目。Repository Milestone 用 `dueOn` 表示工作期限。摘要的 UTC 切窗與下一次派送屬 Interaction 的投遞排程。上述均可保留為行事曆的讀取來源。[現行投影](../interaction/domain/conversation/confirmed-tools.ts) · [月曆旅程](../../../tests/browser/line-group-notifications.spec.ts) · [Milestone 查詢驗收](../repository/tests/application/milestone/read-milestones.test.ts) · [摘要設定](../interaction/domain/conversation/digest-subscription.ts)
+Interaction 已確認行程是來源敏感投影。近期議程提供未來 90 天的日期查閱，時間軸顯示同一批條目。Repository Milestone 用 `dueOn` 表示工作期限。摘要的 UTC 切窗與下一次派送屬 Interaction 的投遞排程。上述均可保留為行事曆的讀取來源。[現行投影](../interaction/domain/confirmed-item/confirmed-tools.ts) · [月曆旅程](../../../tests/browser/line-group-notifications.spec.ts) · [Milestone 查詢驗收](../repository/tests/application/milestone/read-milestones.test.ts) · [摘要設定](../interaction/domain/daily-digest/digest-subscription.ts)
 
 ## 邊界與交付
 

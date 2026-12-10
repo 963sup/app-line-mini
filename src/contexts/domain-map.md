@@ -108,7 +108,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | --- | --- | --- |
 | 拆分同域模組 | [Repository](repository/model.md#模組裁定) 保留 Issue 狀態轉移，跨庫父子及阻擋規則已集中於 [Issue 關係圖模組](repository/domain/issue-relation-graph/relations.ts)。 | 兩端授權與圖版本在關係交易內重驗；競爭掛接不破壞單一父項，解除邊後保留兩端 Issue。 |
 | 補足業務建模 | [Account](account/model.md#模組裁定) 補列贊助頁；刊登與收藏依各自的帳戶狀態裁決。Account、IAM 共用名冊事實，區分寫入與資格評估。 | 組織失去 Owner 資格後停止刊登；下架對所有收藏者停止顯示。最後有效 Owner 的並行異動仍經 Account 版本裁決。 |
-| 統一語言與角色值 | [IAM](iam/model.md#資格與授權寫入的分工) 以「存取邀請與核銷」稱呼 grant 模組；IAM 定義角色詞彙，Repository 擁有角色指派。 | 邀請 accepted 與來源授權同筆成立；角色公開值、可寫入值及最高角色計算應逐項相符。 |
+| 統一語言與角色值 | [IAM](iam/model.md#資格與授權寫入的分工) 以「存取邀請與核銷」命名 access-invitation 模組；IAM 定義角色詞彙，Repository 擁有角色指派。 | 邀請 accepted 與來源授權同筆成立；角色公開值、可寫入值及最高角色計算應逐項相符。 |
 | 拆分同一快照內的職責 | [Interaction](interaction/model.md#交談快照內的模組邊界) 分出來源審核、事項讀取／完成、每日摘要。綁定與渠道分派留在 Interaction。 | 來源收回同時阻止舊決定及相關投影。無關訊息不能遮蔽有效事項。取消訂閱只影響該世代之後的派送。 |
 | 有條件提升 Context | [Conversation](conversation/CONTEXT.md) 有獨立的證據與審核語意，仍待 [0001](../../docs/decisions/README.md#decision-0001) 裁定獨立旅程及單一寫入方。 | 切換前後保留既有入口、來源識別、改期、重送與撤回語意。訂閱、LINE 傳輸及目的業務命令各自驗收。 |
 | 保留既有邊界 | [Project](project/model.md) 管收錄，[Contract](contract/model.md) 管基準及追溯，[Notification](notification/model.md) 管接收者狀態，[Explore](explore/model.md) 只查詢可見來源。 | 各用例的驗收分別核對原 Item 身分、固定基準、重送後的旗標及撤權後的搜尋結果。 |
@@ -187,7 +187,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與六類文件。下列 c5585f7 紀錄是七個候選域的前期設計取樣。全域複核見[本輪證據](README.md#全域文件複核證據)。
 
-取證基準為本機 c5585f7 的工作樹，含當時已存在的未提交變更。Graphify 的 7e40e4e 索引只用來定位正向與反向依賴。Repomix 1.19.0 封裝了 30 個選定檔案，再以本機程式和測試逐項回查。TypeScript Native LSP 7.0.2 從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-conversation.server.ts)解析三條定義。工具讀取連到 [已確認投影](interaction/domain/conversation/confirmed-tools.ts)，摘要連到 [Interaction 用例](interaction/application/commands/conversation/summarize-conversation.ts)，交易讀取連到 [Firestore Adapter](../infrastructure/persistence/interaction/firestore/conversation.server.ts)。
+取證基準為本機 c5585f7 的工作樹，含當時已存在的未提交變更。Graphify 的 7e40e4e 索引只用來定位正向與反向依賴。Repomix 1.19.0 封裝了 30 個選定檔案，再以本機程式和測試逐項回查。TypeScript Native LSP 7.0.2 從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-conversation.server.ts)解析三條定義。工具讀取連到 [已確認投影](interaction/domain/confirmed-item/confirmed-tools.ts)，摘要連到 [Interaction 用例](interaction/application/commands/conversation/summarize-conversation.ts)，交易讀取連到 [Firestore Adapter](../infrastructure/persistence/interaction/firestore/conversation.server.ts)。
 
 [LINE 設定](../routes/api/line/group-notifications/route.ts)與 [Webhook](../routes/api/line/webhook/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line-conversation-architecture.md)，佐以 [Webhook 測試](../../tests/integration/webhook.test.ts)、[群聊整合測試](../../tests/integration/line-conversation.test.ts)與[正式瀏覽器旅程](../../tests/browser/line-group-notifications.spec.ts)。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
 

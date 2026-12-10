@@ -4,8 +4,8 @@ import {
   collectConversationEvent,
   type Conversation,
 } from '../../../domain/conversation/conversation.ts'
-import { decideDigestSubscription } from '../../../domain/conversation/digest-subscription.ts'
-import { completeTool } from '../../../domain/conversation/confirmed-tools.ts'
+import { decideDigestSubscription } from '../../../domain/daily-digest/digest-subscription.ts'
+import { completeTool } from '../../../domain/confirmed-item/complete-tool.ts'
 import { decideCandidate } from '../../../domain/conversation/review-candidates.ts'
 
 /** 存取判定與保存均使用呼叫者的同一交易快照；外部模型工作只在交易提交後執行。 */
