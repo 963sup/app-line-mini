@@ -198,6 +198,50 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page }) => {
   await expect(page.getByText('找不到可存取的專案。')).toBeVisible()
 })
 
+test('專案詳情與側欄共用一次來源查詢', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  await loginThroughWorkspace(page, origin)
+  const ownerId = await readAccountId(page.request, origin)
+  const title = '共用查詢-' + crypto.randomUUID()
+  const created = await page.request.post('/api/project/create-project', {
+    headers: { origin },
+    data: { title, requestId: crypto.randomUUID() },
+  })
+  expect(created.ok()).toBe(true)
+  const { project } = await created.json()
+  const itemTitle = '共用讀取項目'
+  await adminFirestore()
+    .collection('projects')
+    .doc(project.id)
+    .collection('items')
+    .doc('probe')
+    .set({
+      kind: 'draft',
+      title: itemTitle,
+    })
+  let releaseSummary!: () => void
+  const detailReady = new Promise<void>((resolve) => {
+    releaseSummary = resolve
+  })
+  let detailReads = 0
+  await page.route('**/_serverFn/**', async (route) => {
+    const payload = route.request().postData() ?? ''
+    if (payload.includes('"projectNumber"')) detailReads++
+    if (payload.includes('"summaryOnly"')) await detailReady
+    await route.continue()
+  })
+  try {
+    await page.goto(`/projects/${encodeURIComponent(ownerId)}/${project.number}`)
+    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+  } finally {
+    releaseSummary()
+  }
+  const sidebar = page.getByLabel('專案', { exact: true })
+  await expect(sidebar.getByText(title + ' 的內容', { exact: true })).toBeVisible()
+  await expect(sidebar.getByText(itemTitle, { exact: true })).toBeVisible()
+  expect(detailReads).toBe(1)
+})
+
 test('長專案視圖可捲動至最後一列並切換完整表格', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin
   await loginThroughWorkspace(page, origin)

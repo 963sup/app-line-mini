@@ -1,4 +1,7 @@
-import type { RelationIntent, WriteRelation } from '../../ports/out/issue/manage-issue-relations.ts'
+import type {
+  RelationIntent,
+  WriteRelation,
+} from '../../ports/out/issue-relation-graph/manage-issue-relations.ts'
 export async function manageIssueRelations(
   intent: RelationIntent,
   canManageSource: boolean,

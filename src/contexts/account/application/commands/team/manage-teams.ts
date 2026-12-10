@@ -1,3 +1,7 @@
+import {
+  changeEnterpriseAffiliation,
+  type AffiliationChange,
+} from '../../../domain/team/enterprise-affiliation.ts'
 import { reparentTeam } from '../../../domain/team/parent-team.ts'
 import type { TeamManagement, TeamStructure } from '../../ports/out/team/manage-teams.ts'
 
@@ -6,8 +10,7 @@ export type TeamCommand = { accountId: string; expectedVersion: number } & (
   | { action: 'set-parent'; teamId: string; parentTeamId: string | null }
   | { action: 'rename'; teamId: string; name: string }
   | { action: 'delete'; teamId: string }
-  | { action: 'affiliate' | 'detach'; enterpriseId: string }
-  | { action: 'link' | 'unlink'; teamId: string }
+  | AffiliationChange
 )
 
 export async function manageTeams(subject: string, input: TeamCommand, services: TeamManagement) {
@@ -68,29 +71,9 @@ export async function manageTeams(subject: string, input: TeamCommand, services:
     const enterprise = await services.read(enterpriseId)
     if (!enterprise || !services.mayManage(subject, enterprise)) return { status: 'forbidden' }
     guard = { id: enterpriseId, version: enterprise.version }
-    if (input.action === 'affiliate') {
-      if (state.enterpriseId) return { status: 'conflict' }
-      patch = { enterpriseId }
-    } else if (input.action === 'detach') {
-      if (state.enterpriseId !== enterpriseId) return { status: 'not-found' }
-      patch = { enterpriseId: null, linkedTeams: [] }
-    } else if ('teamId' in input) {
-      if (input.action === 'unlink') {
-        if (state.enterpriseId !== enterpriseId || !state.linkedTeams?.includes(input.teamId))
-          return { status: 'not-found' }
-        patch = { linkedTeams: state.linkedTeams.filter((id) => id !== input.teamId) }
-      } else {
-        if (
-          state.enterpriseId !== enterpriseId ||
-          !enterprise.teams?.some((team) => team.id === input.teamId)
-        )
-          return { status: 'invalid' }
-        if (state.linkedTeams?.includes(input.teamId)) return { status: 'conflict' }
-        patch = { linkedTeams: [...(state.linkedTeams ?? []), input.teamId] }
-      }
-    } else {
-      return { status: 'invalid' }
-    }
+    const decision = changeEnterpriseAffiliation(state, enterpriseId, enterprise.teams ?? [], input)
+    if (decision.status !== 'ok') return { status: decision.status }
+    patch = decision.patch
   }
   return (await services.save(accountId, expectedVersion, patch, guard))
     ? { status: 'ok', version: expectedVersion + 1 }

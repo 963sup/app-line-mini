@@ -24,3 +24,5 @@ Gist 以 ID 識別，欄位內容、公開性及 revision 共同描述一版。�
 | sponsors（贊助頁） | 刊登資料屬 User／Organization，收藏集合屬登入者。[贊助頁用例](application/commands/sponsors/manage-sponsors.ts)以當前組織 Owner 資格決定刊登權；[收藏政策](domain/sponsors/sponsor-page.ts)依交易所讀的刊登狀態與收藏 ID 判定每人 100 筆上限。下架後查詢隱去舊收藏。 |
 
 贊助頁公開 URL、描述及刊登狀態已有明確語意；外站付款沒有回寫本域的成交事實。
+
+**企業歸附與團隊連結。** [歸附規則](domain/team/enterprise-affiliation.ts)以組織狀態與企業團隊快照裁定歸附、解除與連結。Organization 是歸附狀態的寫入根，Enterprise 是受版本防護的來源；Team Link 只保留來源識別。雙端管理權與版本護欄由用例取得，歸附與連結更新由同一寫入提交。

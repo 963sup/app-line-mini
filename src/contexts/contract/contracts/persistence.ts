@@ -1,5 +1,5 @@
 export type { ReadContracts } from '../application/ports/out/contract/read-contracts.ts'
 export type { ContractWriter } from '../application/ports/out/contract/write-contract.ts'
 export type { WriteIssueTrace } from '../application/ports/out/issue-trace/manage-issue-traces.ts'
-export type { Baseline } from '../domain/baseline/baseline.ts'
+export type { Baseline } from '../domain/contract/baseline.ts'
 export { registrationFingerprint } from '../domain/contract/contract.ts'

@@ -12,3 +12,5 @@
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
 **派送政策驗收。** 在工作排入後、傳送前停用群組能力或換綁 Repository，舊工作應停止。個人同一來源 Issue 的 Thread 和 Watch 可按各自生命週期重讀。[群組派送](../../../tests/integration/line-group-notifications.test.ts) · [Watch](../../../tests/integration/subscription.test.ts)
+
+**模組接線。** [收件匣接線](../../bootstrap/dependencies/notification/firestore/inbox.server.ts)先在讀寫交易核對各筆收件者及來源可見性，再使用 [Thread 規則](domain/inbox/thread.ts)計算旗標 Patch。技術 Adapter 維持現有資料格式。

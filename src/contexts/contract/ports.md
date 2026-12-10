@@ -11,3 +11,5 @@
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
 **跨模組驗收。** 對同一標的解除 Trace 前後比較基準歷史。再對已引用的檔案上傳新版，原基準仍解析原 revisionId。這分別驗證可變的工作關係與固定的證據引用。[關係](tests/integration/issue-trace/manage-issue-traces.test.ts) · [基準](tests/integration/contract/write-contract.test.ts)
+
+**模組接線。** [登錄及追加命令](application/commands/contract/write-contract.ts)把來源證據驗證、基準寫入與請求收據交給既有 [ContractWriter](application/ports/out/contract/write-contract.ts) 交易。[Issue Trace Port](application/ports/out/issue-trace/manage-issue-traces.ts)維護明確配對，讀取仍需來源授權。

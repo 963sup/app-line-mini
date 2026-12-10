@@ -196,6 +196,8 @@ A、B 為任意兩個不同 Context 的角色示例，不是新增目錄。圖�
 
 ### Context 內部構件與跨域協作
 
+[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)記錄現行模組及候選設計。模組的角色依業務事實及交易競爭決定；部署圖、傳輸路徑與 Firestore 集合沿各自的既有治理。候選模組對資料或依賴的接管仍需另行決策並逐項採納。
+
 依 [Context 共同規則](../../src/contexts/AGENTS.md)、[具名跨域契約](../../src/contexts/README.md#具名跨域契約) 及各 Context 章程判定業務所有權。構件位置沿用既有 domain/、application/{commands,queries,event-handlers,ports/{in,out}}、contracts/，不另造跨域層。
 
 | 構件                                      | 允許依賴                                                         | 禁止依賴                                         |

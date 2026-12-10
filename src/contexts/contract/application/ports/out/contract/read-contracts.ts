@@ -1,4 +1,4 @@
-import type { Baseline } from '../../../../domain/baseline/baseline.ts'
+import type { Baseline } from '../../../../domain/contract/baseline.ts'
 
 export type ContractSummary = {
   id: string

@@ -10,3 +10,5 @@ Browse 從[來源清單 Port](application/ports/out/resource/lists.ts)組合兩�
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
 **排序與資格驗收。** 全域搜尋向 Repository 查詢其他帳戶直接授權的摘要，指定 Scope 時由該 Owner 的來源清單查同一份資格。驗證外部協作者與僅具摘要資格者取得可見名稱，同一摘要只出現一次，撤掉 Grant 後兩種查詢都立即排除。[搜尋用例](application/queries/search/search-resources.ts) · [反例](tests/application/search/search-resources.test.ts)
+
+**模組接線。** [搜尋](application/ports/out/search/search-resources.ts)與[瀏覽](application/ports/out/resource/lists.ts)使用各自的來源 Port，帶入實際觀看者，再套用同域 [Discovery](domain/discovery/title.ts) 的標題規則。查詢結果不登記來源授權。

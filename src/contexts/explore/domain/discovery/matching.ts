@@ -1,4 +1,4 @@
-import { compareByTitle, type TitledResource } from '../resource/title.ts'
+import { compareByTitle, type TitledResource } from './title.ts'
 
 export function matching<T extends TitledResource>(entries: T[], term: string) {
   const needle = term.toLowerCase()

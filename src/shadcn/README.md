@@ -200,8 +200,8 @@ Shared React 構件需維持 SSR 與 Browser 相容；涉及 DOM、視窗或瀏�
 
 | 工具 | 現有入口 | 適用範圍 |
 | --- | --- | --- |
-| TanStack Table | [Issues](../app/features/repository/issue/repository-issues.tsx)、[Project Views](../app/features/project/views/project-views.tsx) | 有排序、展開、選取等列狀態的資料表。 |
-| TanStack Virtual | [Issues](../app/features/repository/issue/repository-issues.tsx)、[Project Views](../app/features/project/views/project-views.tsx) | 實測大量列造成渲染成本時，限制掛載到 DOM 的列數。 |
+| TanStack Table | [Project Views](../app/features/project/views/project-table-view.tsx) | 有排序、展開、選取等列狀態的資料表。 |
+| TanStack Virtual | [Issues](../app/features/repository/issue/repository-issues.tsx)、[Project Views](../app/features/project/views/project-table-view.tsx) | 實測大量列造成渲染成本時，限制掛載到 DOM 的列數。 |
 | TanStack Form | [Issue Templates](../app/features/repository/issue/issue-templates.tsx) | 需要欄位錯誤、草稿狀態及跨欄位驗證的表單。 |
 | TanStack Charts | [Pulse](../app/features/repository/pulse/pulse-chart.tsx) | 應用圖表的比例尺、標記與互動。 |
 | TanStack Ranger | [Pulse](../app/features/repository/pulse/pulse-chart.tsx) | 與圖表或其他檢視連動的區間控制。 |

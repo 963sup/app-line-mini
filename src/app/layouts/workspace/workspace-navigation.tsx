@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ComponentProps, type ReactElement } from 'react'
 import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
+import { SidebarRepositories } from '../../features/repository/repository'
 import {
   ListChecks,
   CalendarDays,
@@ -36,9 +37,6 @@ import {
 } from 'lucide-react'
 const SidebarProjects = lazy(async () => ({
   default: (await import('../../features/project/project')).SidebarProjects,
-}))
-const SidebarRepositories = lazy(async () => ({
-  default: (await import('../../features/repository/repository')).SidebarRepositories,
 }))
 
 const featureLinks = [

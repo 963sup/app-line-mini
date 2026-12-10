@@ -1,6 +1,6 @@
-import type { Baseline } from '../../../../domain/baseline/baseline.ts'
+import type { Baseline } from '../../../../domain/contract/baseline.ts'
 import type { ContractWriteIntent } from '../../../../domain/contract/contract.ts'
-import type { Evidence } from '../../../../domain/evidence/evidence.ts'
+import type { Evidence } from '../../../../domain/contract/evidence.ts'
 
 export type ContractWrite = {
   id: string

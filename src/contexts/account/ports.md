@@ -18,3 +18,5 @@
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
 **贊助頁交易驗收。** `sponsorsForActor` 呼叫 [Account 用例](application/commands/sponsors/manage-sponsors.ts)，由 [Port](application/ports/out/sponsors/sponsor-pages.ts) 的 Adapter 在同一交易提供最新名冊、刊登與收藏狀態。既有整合案例覆蓋組織所有權和下架；另驗證已有 99 筆收藏時並行收藏兩個不同目標，最多一筆新增。[入口](../../bootstrap/operations/account/sponsors/sponsors.server.ts) · [現有驗收](../../../tests/integration/account-gists-sponsors.test.ts)
+
+**模組接線。** 管理歸附時，由[組織與團隊命令](application/commands/team/manage-teams.ts)查兩側帳戶、各自管理資格與版本。[條件寫入 Port](application/ports/out/team/manage-teams.ts)交付來源作用域及版本；[領域規則](domain/team/enterprise-affiliation.ts)產生組織 Patch。解除歸附與清除 Team Link 共用交易。

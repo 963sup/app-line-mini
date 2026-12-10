@@ -1,6 +1,6 @@
-import { doc, onSnapshot, Timestamp } from 'firebase/firestore'
+import { doc, onSnapshot, Timestamp, type FirestoreError } from 'firebase/firestore'
 import { firebaseFirestore } from '../../../../infrastructure/integrations/firebase/client/firestore/firestore.browser'
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   isOwnerAccountId,
@@ -43,7 +43,6 @@ function accountDirectoryOptions(subject: string, selectedAccountId?: string) {
     queryFn: ({ signal }) => readDirectory(subject, selectedAccountId, signal),
     placeholderData: keepPreviousData,
     retry: false,
-    gcTime: 0,
   })
 }
 
@@ -52,55 +51,32 @@ export function useAccountDirectory(
   selectedAccountId: string | undefined,
   onAccountAccessChanged: (accountId: string, access: 'changed' | 'revoked') => void,
 ) {
-  const query = useQuery(accountDirectoryOptions(subject, selectedAccountId))
+  // No selected account and an explicit personal selection return the same directory and no teams.
+  const accountId = selectedAccountId === subject ? undefined : selectedAccountId
+  const options = accountDirectoryOptions(subject, accountId)
+  const query = useQuery(options)
   const client = useQueryClient()
-  const [subscriptionError, setSubscriptionError] = useState<Error>()
   const [attempt, retry] = useState(0)
-  useEffect(() => {
-    setSubscriptionError(undefined)
-    const db = firebaseFirestore()
-    const scopes =
-      selectedAccountId && isOwnerAccountId(selectedAccountId)
-        ? [subject, selectedAccountId]
-        : [subject]
-    let active = true
-    const unsubscribes = scopes.map((scopeId) => {
-      let previousChange: Timestamp | null | undefined
-      return onSnapshot(
-        doc(db, 'workspaceAccessChanges', scopeId),
-        { includeMetadataChanges: true },
-        (snapshot) => {
-          if (!active || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return
-          const value: unknown = snapshot.get('changedAt')
-          const change = value instanceof Timestamp ? value : null
-          const changed =
-            previousChange !== undefined &&
-            (change ? !previousChange?.isEqual(change) : previousChange !== null)
-          previousChange = change
-          if (changed) {
-            void client.invalidateQueries({ queryKey: accountDirectoryScope(subject) })
-            onAccountAccessChanged(scopeId, 'changed')
-          }
-        },
-        (error) => {
-          if (!active) return
-          if (scopeId !== selectedAccountId || error.code !== 'permission-denied') {
-            setSubscriptionError(error)
-            return
-          }
-          const { queryKey } = accountDirectoryOptions(subject, selectedAccountId)
-          void client.cancelQueries({ queryKey, exact: true }).then(() => {
-            if (active) client.setQueryData(queryKey, { state: 'revoked' })
-          })
-          onAccountAccessChanged(scopeId, 'revoked')
-        },
-      )
-    })
-    return () => {
-      active = false
-      for (const unsubscribe of unsubscribes) unsubscribe()
-    }
-  }, [attempt, client, onAccountAccessChanged, subject, selectedAccountId])
+  const invalidateAccess = (scopeId: string) => {
+    void client.invalidateQueries({ queryKey: accountDirectoryScope(subject) })
+    onAccountAccessChanged(scopeId, 'changed')
+  }
+  // The personal signal has to survive owner navigation to keep its last server revision.
+  const personalError = useAccessSignal(subject, attempt, invalidateAccess)
+  const ownerError = useAccessSignal(
+    isOwnerAccountId(accountId) ? accountId : undefined,
+    attempt,
+    invalidateAccess,
+    (scopeId, error) => {
+      if (error.code !== 'permission-denied') return false
+      // Query cancels and reverts synchronously before returning the settlement promise.
+      void client.cancelQueries({ queryKey: options.queryKey, exact: true })
+      client.setQueryData(options.queryKey, { state: 'revoked' })
+      onAccountAccessChanged(scopeId, 'revoked')
+      return true
+    },
+  )
+  const subscriptionError = personalError ?? ownerError
   if (subscriptionError)
     return {
       ...query,
@@ -113,4 +89,52 @@ export function useAccountDirectory(
       },
     }
   return query
+}
+
+function useAccessSignal(
+  scopeId: string | undefined,
+  attempt: number,
+  onChange: (scopeId: string) => void,
+  onError?: (scopeId: string, error: FirestoreError) => boolean,
+) {
+  const [failure, setFailure] = useState<{
+    scopeId: string
+    attempt: number
+    error: FirestoreError
+  }>()
+  // A callback can arrive after a new scope commits but before the old listener is disposed.
+  const changed = useEffectEvent((id: string, revision: number) => {
+    if (id === scopeId && revision === attempt) onChange(id)
+  })
+  const failed = useEffectEvent((id: string, revision: number, error: FirestoreError) => {
+    if (id !== scopeId || revision !== attempt) return
+    if (!onError?.(id, error)) setFailure({ scopeId: id, attempt: revision, error })
+  })
+  useEffect(() => {
+    setFailure(undefined)
+    if (!scopeId) return
+    let active = true
+    let lastServerChange: Timestamp | null | undefined
+    const unsubscribe = onSnapshot(
+      doc(firebaseFirestore(), 'workspaceAccessChanges', scopeId),
+      { includeMetadataChanges: true },
+      (snapshot) => {
+        if (!active || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return
+        const value: unknown = snapshot.get('changedAt')
+        const change = value instanceof Timestamp ? value : null
+        const previous = lastServerChange
+        lastServerChange = change
+        if (previous !== undefined && (change ? !previous?.isEqual(change) : previous !== null))
+          changed(scopeId, attempt)
+      },
+      (error) => {
+        if (active) failed(scopeId, attempt, error)
+      },
+    )
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [scopeId, attempt])
+  if (scopeId === failure?.scopeId && attempt === failure?.attempt) return failure.error
 }

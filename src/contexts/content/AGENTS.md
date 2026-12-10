@@ -5,3 +5,4 @@
 - **SHOULD** 先核對 Repository File 是否已能合法承接具體歸檔旅程。
 - **SHOULD NOT** 為暫態 LINE 解析複製附件原檔。
 - **MAY** 在獨立保留目的獲批准後以原生 Storage 提供具名版本保存。
+- 版次承諾、讀取控制與實體清除依模型各自裁決。現行 File 未因候選設計而成為 Content 根。 [模型](model.md) · [Port](ports.md)

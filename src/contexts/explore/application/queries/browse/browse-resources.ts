@@ -1,4 +1,4 @@
-import { compareByTitle } from '../../../domain/resource/title.ts'
+import { compareByTitle } from '../../../domain/discovery/title.ts'
 import type { ResourceLists } from '../../ports/out/resource/lists.ts'
 
 const previewLimit = 12

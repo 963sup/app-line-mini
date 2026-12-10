@@ -29,3 +29,5 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 新增通知原因前須有具名來源事件、可解析的收件者、去重依據與撤權後的讀取規則。Project 活動通知仍屬候選。Project 提供已提交的來源事件，Notification 記錄收件理由、Thread 及派送；關聯 Issue 時逐端重驗讀權。[0013](../../../docs/decisions/README.md#decision-0013)已接入的指派與關閉各依[操作表](ports.md)驗收。
 
 **模組決策。** 保留 inbox 與 delivery；在訂閱用例中明確區分 Thread 重新訂閱和 Repository Watch。Watch 的狀態與使用者維護的庫星標各有所有者。[模型](model.md)
+
+**能力與事實邊界。** 向有權收件者呈現來源變更或傳送訊息，保存接收者的 Thread 旗標與 Repository Watch。群組通知還需有效 Interaction 綁定及能力；平台受理回應屬技術交付狀態。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)

@@ -78,7 +78,7 @@
 | 建置與部署 | Vite（含 Rolldown）、React Vite Plugin、Nitro、Vercel、Vercel Cron | [Vite](vite.md)、[Nitro](nitro.md)、[Vercel 設定](../../vercel.json) |
 | 全端與路由 | TanStack Start、Router、Server Functions、Server Routes | [TanStack](tanstack.md)、[Operations](operations.md) |
 | 應用狀態 | TanStack Query、DB、Form、Pacer | [TanStack](tanstack.md)、[App](../../src/app/README.md) |
-| 專用互動及呈現 | TanStack Table、Virtual、Charts、Markdown、Highlight、Hotkeys、Ranger | [TanStack](tanstack.md) |
+| 專用互動及呈現 | TanStack Table、Virtual、Charts、Markdown、Highlight、Hotkeys、Pacer | [TanStack](tanstack.md) |
 | UI 系統 | React、React DOM、shadcn、@shadcn/react、Base UI、Tailwind CSS、Lucide React、Geist、Noto Sans TC | [shadcn](shadcn.md) |
 | UI 工具與元件 | CVA、clsx、cn、tailwind-merge、tw-animate-css、cmdk、Embla、React Day Picker、React Resizable Panels、input-otp、Recharts、Shiki | [package.json](../../package.json)、[App](../../src/app/README.md) |
 | Schema 及資料 | Valibot（Standard Schema 相容）、TypeScript 型別推導、date-fns | [Operations](operations.md) |

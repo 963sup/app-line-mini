@@ -1,6 +1,6 @@
-import { validContractItems, type ContractItem } from '../contract-item/contract-item.ts'
-import type { Evidence } from '../evidence/evidence.ts'
-import type { Baseline } from '../baseline/baseline.ts'
+import { validContractItems, type ContractItem } from './contract-item.ts'
+import type { Evidence } from './evidence.ts'
+import type { Baseline } from './baseline.ts'
 export type ContractIntent = {
   requestId: string
   title: string

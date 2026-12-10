@@ -1,5 +1,7 @@
+import type { CloseReason } from '../domain/issue/issue.ts'
+
 export type { RepositoryRole } from './operations/access/repository-role.ts'
-export type CloseReason = 'completed' | 'not_planned' | 'duplicate'
+export type { CloseReason, IssueChange } from '../domain/issue/issue.ts'
 
 export type IssueEvidence = {
   fileId: string
@@ -59,11 +61,6 @@ export type IssueAssigned = IssueAssignment & {
   id: string
   repositoryId: string
 }
-
-export type IssueChange =
-  | { action: 'assign'; assigneeId: string | null }
-  | { action: 'close'; reason: CloseReason }
-  | { action: 'reopen' }
 
 export type IssueClosed = {
   type: 'issue.closed'

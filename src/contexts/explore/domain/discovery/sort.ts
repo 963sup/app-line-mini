@@ -1,4 +1,4 @@
-import { compareByTitle, type TitledResource } from '../resource/title.ts'
+import { compareByTitle, type TitledResource } from './title.ts'
 
 export const searchSorts = ['best-match', 'name-asc', 'name-desc'] as const
 export type SearchSort = (typeof searchSorts)[number]

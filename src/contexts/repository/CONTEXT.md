@@ -66,7 +66,7 @@ Repository 可保存一個選填地址。管理者在 Settings → 地址 儲存
 
 Repository 的單一地址可啟用物理圍籬。地址文字與圍籬中心分開儲存。啟用圍籬時，管理者可依地址搜尋地圖後確認中心，或輸入中心經緯度，並設定正整數公尺半徑。編輯地址文字後須重新確認中心。既有以地址經緯度設定的圍籬仍可打卡。組織庫的簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於圓內（含邊界）。清除地址時一併清除圍籬。未啟用圍籬時保留原有打卡流程。[地址設定](../../app/features/repository/repository/repository-address-settings.tsx) · [活動驗收](../../../tests/browser/activity.spec.ts)
 
-Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../routes/api/README.md) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts) 應用內清單、詳情與寫入透過具名 RPC。兩種傳輸共用來源授權、Valibot 契約與用例。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](contracts/operations/issue/read-issues.contract.ts) · [命令契約](contracts/operations/issue/manage-issue.contract.ts)
+Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../routes/api/README.md) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts) 應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](contracts/operations/issue/issue-resource.ts) · [命令契約](contracts/operations/issue/manage-issue.input.ts)
 
 ### 個人星標清單
 
@@ -111,3 +111,5 @@ Actions 的手動觸發、重跑與取消須先有核定的 Workflow 與執行�
 [洞察（Pulse）領域契約](domain/pulse/README.md)
 
 **模組決策。** 保留容器治理與各來源資源。將跨庫 Issue 關係分為 Repository 內的具名模組，圖上的不變量與單筆 Issue 的狀態分別裁決；打卡場次與活動統計分開命名。庫內 Actions、File 與 Wiki 各有實際消費者，跨資源自動化、獨立保管及知識發布仍依候選章程啟動。[模組與交易](model.md#模組裁定)
+
+**能力與事實邊界。** 庫容器設定歸屬與存取範圍，Issue、Discussion、Wiki、File、Label、Milestone 及出勤各維持自己的身分及狀態。跨庫 Issue 關係以來源／目標及圖版本判定；關閉或移轉單一來源資源按各自交易處理。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)

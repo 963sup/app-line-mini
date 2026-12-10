@@ -1,4 +1,4 @@
-import { candidateFields } from '../../domain/conversation/candidate.ts'
+import { candidateFields } from '../conversation-candidate.ts'
 import type { ConversationInput } from '../../application/ports/in/conversation/conversation-operation.ts'
 import * as v from 'valibot'
 

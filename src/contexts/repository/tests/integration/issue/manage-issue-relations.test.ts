@@ -3,8 +3,8 @@ import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreRelations } from '../../../../../bootstrap/dependencies/repository/firestore/relations.server.ts'
 import { firestoreIssues } from '../../../../../bootstrap/dependencies/repository/firestore/issue.server.ts'
-import { manageIssueRelations } from '../../../application/commands/issue/manage-issue-relations.ts'
-import type { RelationIntent } from '../../../application/ports/out/issue/manage-issue-relations.ts'
+import { manageIssueRelations } from '../../../application/commands/issue-relation-graph/manage-issue-relations.ts'
+import type { RelationIntent } from '../../../application/ports/out/issue-relation-graph/manage-issue-relations.ts'
 
 test('工作關係拒絕並行循環與多父項，限制深度與廣度並保護撤權', async (t) => {
   const db = firestoreTest(t)

@@ -12,3 +12,5 @@
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
 **跨域並行驗收。** Account 移轉 Owner 與 IAM 移除成員若使用同一舊版本，兩者須經同一名冊條件寫入。另一條用例驗證兩名登入者同時核銷單次分享連結時，成功方的來源資格與 accepted 紀錄一致。[治理](../../../tests/integration/ownership.test.ts) · [邀請](../../../tests/integration/access-invitations.test.ts)
+
+**模組接線。** [團隊成員命令](application/commands/membership/change-team-membership.ts)向 [TeamMembershipStore](application/ports/out/membership/change-team-membership.ts)讀取同版名冊與團隊後呼叫[純資格轉移](domain/membership/team-membership.ts)。Port 的版本條件決定是否可提交，授權政策依同一份來源資料判定。

@@ -1,5 +1,5 @@
 import { resourceFields } from '../../../../../core/resource/input.ts'
-import { validContractItem } from '../../../domain/contract-item/contract-item.ts'
+import { validContractItem } from '../../../domain/contract/contract-item.ts'
 import { type ContractWriteIntent } from '../../../domain/contract/contract.ts'
 
 function identifier(value: string) {

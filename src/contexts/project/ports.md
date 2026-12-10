@@ -14,3 +14,5 @@
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
 **分工驗收。** 同一草稿並行轉正後以原 Item 身分重讀，只能對應一個來源 Issue；解除收錄後重播原轉換不能重建 Item。讀者失去來源讀權時，以儲存 View 和一般清單分別重查項目與數量。[轉正](tests/integration/project-item/convert-draft-issue.test.ts) · [View](tests/integration/project-view/manage-views.test.ts)
+
+**模組接線。** [專案清單 Port](application/ports/out/project/list-my-projects.ts)定義「已解析項目」，經既有 client 與 persistence 契約提供。轉正命令使用 Item 身分、來源命令及版本化交易，與清單投影的欄位獨立。

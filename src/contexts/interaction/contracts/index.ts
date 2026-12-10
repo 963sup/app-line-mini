@@ -11,6 +11,6 @@ export type {
 } from '../domain/conversation/conversation.ts'
 export type { ConversationSummary } from '../domain/conversation/conversation.ts'
 export type { CandidateProvider } from '../application/ports/out/conversation/candidate-provider.ts'
-export { candidateChangeSchema } from '../domain/conversation/candidate.ts'
+export { candidateChangeSchema } from './conversation-candidate.ts'
 export { conversationMediaByteLimit } from '../domain/conversation/conversation.ts'
 export type { ConversationInput } from '../application/ports/in/conversation/conversation-operation.ts'

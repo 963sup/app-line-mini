@@ -9,3 +9,5 @@ Principal：以已驗證的 Firebase UID 識別的操作者。私人帳號讀取
 Repository Role 的有效值為 read、triage、write、maintain、admin。授權決策回傳有效來源及最高角色。摘要讀者僅能查看可見的容器摘要。Invitee 指指定 UID 有仍待接受且未到期的邀請。
 
 **資格異動**是對名冊提出的命令；**授權決策**是在特定時點對某動作的評估；**邀請核銷**在確認可新增來源資格後完成一次發行。存取邀請的核銷與 Repository 的角色指派在同一交易完成。
+
+**Team Membership（團隊成員資格）**是指定帳戶在籍成員在該帳戶 Team 的指派。IAM 判定可授予或撤除資格，Account 持有 Team 與成員紀錄；庫 Team Grant 還需符合 Repository 的團隊世代。

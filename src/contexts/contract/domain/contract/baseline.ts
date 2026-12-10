@@ -1,5 +1,5 @@
-import { validContractItems, type ContractItem } from '../contract-item/contract-item.ts'
-import type { Evidence } from '../evidence/evidence.ts'
+import { validContractItems, type ContractItem } from './contract-item.ts'
+import type { Evidence } from './evidence.ts'
 export type Baseline = Readonly<{
   title: string
   state: 'active'

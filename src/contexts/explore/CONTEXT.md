@@ -17,7 +17,7 @@
 
 ### 各來源的搜尋結果
 
-儲存庫、專案及組織各自按不分大小寫的包含關係比對，依名稱及穩定 ID 排序，各取五十筆。Profile 依 Account 的公開查詢取回。[領域實作](domain/search/matching.ts) · [相關構件](application/queries/search/search-resources.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
+儲存庫、專案及組織各自按不分大小寫的包含關係比對，依名稱及穩定 ID 排序，各取五十筆。Profile 依 Account 的公開查詢取回。[領域實作](domain/discovery/matching.ts) · [相關構件](application/queries/search/search-resources.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
 
 ## 待開發探索入口的驗收條件
 
@@ -49,3 +49,5 @@
 跨域及指定 Scope 的查詢先按來源可見性與當前 IAM 授權篩選，再提供建議、結果、摘要與計數。若實作持久索引，每筆來源類型與穩定 ID 對應一筆有效紀錄，去重重送；舊版本無法覆寫新版本或刪除標記。索引落後期間仍以當前權限過濾。以同一選集在授權與撤權後分別驗證結果與計數。
 
 **模組決策。** 保留無寫入根的查詢 Context；`domain/resource` 的用途界定為「結果標題排序」。新增來源或長期索引的需求依 [0012](../../../docs/decisions/README.md#decision-0012) 評估。
+
+**能力與事實邊界。** 讓觀看者在當前有權的來源中找到目標。搜尋與瀏覽共用標題語意，由各來源決定可揭露範圍；本域只負責比對、排序及有界結果。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)

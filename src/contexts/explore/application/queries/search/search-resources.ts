@@ -1,4 +1,4 @@
-import { matching } from '../../../domain/search/matching.ts'
+import { matching } from '../../../domain/discovery/matching.ts'
 import type { SearchHit } from '../../../contracts/index.ts'
 import type { SearchScope, SearchSources } from '../../ports/out/search/search-resources.ts'
 

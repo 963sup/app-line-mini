@@ -13,7 +13,7 @@ export type { WriteEvidenceReference } from '../application/ports/out/issue/mana
 export type {
   RelationIntent,
   WriteRelation,
-} from '../application/ports/out/issue/manage-issue-relations.ts'
+} from '../application/ports/out/issue-relation-graph/manage-issue-relations.ts'
 export type { ManageIssue } from '../application/ports/out/issue/manage-issue.ts'
 export type { SaveLabel } from '../application/ports/out/label/manage-labels.ts'
 export type { Label, ReadLabels } from '../application/ports/out/label/read-labels.ts'

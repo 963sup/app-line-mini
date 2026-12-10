@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { writeContract } from '../../src/contexts/contract/application/commands/contract/write-contract.ts'
 import { registrationFingerprint } from '../../src/contexts/contract/domain/contract/contract.ts'
-import { type Baseline } from '../../src/contexts/contract/domain/baseline/baseline.ts'
+import { type Baseline } from '../../src/contexts/contract/domain/contract/baseline.ts'
 import type { ContractWriter } from '../../src/contexts/contract/application/ports/out/contract/write-contract.ts'
 
 test('確認注入時追加版本，保留原條款與標的；重送、過期版本及撤權不會新增版本', async () => {

@@ -120,18 +120,18 @@
     <text x="55" y="799" class="heading" text-anchor="start">Interaction</text>
     <path d="M345 793 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
     <text x="410" y="799" class="heading" text-anchor="start">Repository</text>
-    <text x="750" y="799" class="body" text-anchor="start">已核准的交互意圖交由來源操作處理</text>
+    <text x="750" y="799" class="body" text-anchor="start">出勤意圖由來源用例判定資格與場次</text>
   </g>
   <g data-panel="共同治理">
     <rect x="40" y="827" width="1120" height="69" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
     <text x="56" y="855" class="heading" text-anchor="start">共同治理</text>
-    <text x="56" y="880" class="body" text-anchor="start">Account 持有名冊與直接 Owner。IAM 評估資格，Repository 與 Project 分別執行來源政策。</text>
+    <text x="56" y="880" class="body" text-anchor="start">Account 持有名冊與直接 Owner。IAM 評估資格；邀請核銷與 Account 或 Repository 的來源授權同筆提交。</text>
   </g>
   <g data-panel="候選 Context · 依章程核定與驗收後接線">
     <rect x="40" y="920" width="1120" height="116" rx="10" fill="#f2eefb" stroke="#c9d6e4" stroke-dasharray="6 4"/>
     <text x="56" y="948" class="heading" text-anchor="start">候選 Context · 依章程核定與驗收後接線</text>
     <text x="56" y="973" class="body" text-anchor="start">Conversation、Automation、Content、Analytics、Schedule、Finance、Knowledge。</text>
-    <text x="56" y="997" class="body" text-anchor="start">群聊收集與審核目前屬 Interaction。Conversation 交接依決策 0001。庫內 Actions 屬 Repository。</text>
+    <text x="56" y="997" class="body" text-anchor="start">群聊收集與審核目前屬 Interaction。Conversation 仍為候選，群聊權責依 0001。庫內 Actions 屬 Repository。</text>
   </g>
   <path d="M40 1047 H1160" stroke="#c9d6e4"/>
   <text x="40" y="1071" class="small" text-anchor="start">依據  ·  Domain Map  ·  來源 Context 章程  ·  具名跨域契約  ·  編號決策索引</text>

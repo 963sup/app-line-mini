@@ -20,11 +20,13 @@
 | --- | --- |
 | Domain | 系統要解決的整體業務問題 |
 | Subdomain | 依業務目的與能力拆分的問題空間 |
+| Business Capability | 使用者或組織從可識別操作取得業務結果的能力，例如管理履約基準或收錄工作。一個能力可以經多個 Context 協作交付。 |
 | Core Domain | 對產品核心價值及差異化有直接貢獻的子域 |
 | Supporting Subdomain | 支撐核心能力、需要本產品特定規則但非主要差異化來源的子域 |
 | Generic Subdomain | 可由通用業務能力或標準服務充分滿足的子域 |
 | Bounded Context | 一套通用語言、模型、事實所有權與公開契約一致成立的解決方案邊界 |
 | Context Map | 上下文之間的業務事實供需、語意翻譯及協作關係 |
+| Domain Module | 在同一 Context 內，依共同業務目的、語言及不變量聚合模型與規則。單一模組可包含一個或多個 Aggregate，也可只包含查詢政策。 |
 
 子域與 Context 不必一對一；一個 Context 可承擔數個相關子域能力，一個子域也可由數個 Context 協作完成。Context 不等於 Firestore 集合、Aggregate、Domain Module、部署單元或路由。分類是產品戰略決策，不是程式品質、技術重要性或安全風險的排序。
 
@@ -63,7 +65,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Context | 主要事實與責任 | 不擁有的相鄰事實 | 來源章程與詞彙 |
 | --- | --- | --- | --- |
 | Account | 帳戶、組織名冊與 Team、直接 Owner、Profile、Follow、個人成就 | IAM 資格政策與授權決策；來源資源內容 | [章程](account/CONTEXT.md) · [詞彙](account/language.md) |
-| IAM | 資格異動政策、有效角色評估、存取決策、邀請及核銷 | Account 名冊與直接 Owner、Repository 角色紀錄、來源資源業務規則 | [章程](iam/CONTEXT.md) · [詞彙](iam/language.md) |
+| IAM | 資格異動政策、有效角色評估、存取決策、邀請及邀請核銷 | Account 名冊與直接 Owner、Repository 角色紀錄、來源資源業務規則 | [章程](iam/CONTEXT.md) · [詞彙](iam/language.md) |
 | Repository | 儲存庫與來源資源（Issue、Discussion、Wiki、File、Label、Milestone 等）、庫內 Actions、來源事件 | Project 收錄與視圖、Contract 履約結果、通知收件匣 | [章程](repository/CONTEXT.md) · [詞彙](repository/language.md) |
 | Project | 專案容器、項目收錄、草稿、已儲存視圖及專案連結 | 被收錄 Issue 的來源事實與來源授權 | [章程](project/CONTEXT.md) · [詞彙](project/language.md) |
 | Contract | 合約當事人、權利義務、履約標的、生效基準、證據引用、Issue Trace | File Revision 原始證據及 Issue 來源狀態 | [章程](contract/CONTEXT.md) · [詞彙](contract/language.md) |
@@ -106,7 +108,8 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Account ↔ IAM | 雙方 | 帳戶與組織結構、成員資格及 Owner 治理；共同維持有效 Owner 不變量 |
 | Account | Repository、Project | 所有者類型、存在性及版本；寫入交易依既有契約查核 |
 | Account、IAM | Interaction | 帳戶與組織識別、管理資格；Interaction 判定綁定與能力 |
-| Repository、Project ↔ IAM | 雙方 | 資源歸屬、可見性與存取決策；來源政策與授權不可互相替代 |
+| Repository、Project ↔ IAM | 雙方 | 來源容器提供當前歸屬、可見性與授權事實；IAM 提供資格決定，來源命令決定可提交的轉移。 |
+| IAM | Account、Repository | 同交易核銷：IAM 驗本次邀請的狀態與世代，Account 或 Repository 寫入各自的授權事實，結果與授權共同成立。 |
 | IAM | Notification、Explore | 當下來源授權；撤權不因通知或搜尋索引延遲而失效 |
 | Repository | Project | 來源 Issue 與穩定識別；Project 收錄不移轉來源事實 |
 | Repository | Contract | Repository 歸屬、授權、File Revision 證據與 Issue 工作追溯。合約詳情以同一快照解析來源讀權、基準及追溯；履約認定屬 Contract |
@@ -115,23 +118,46 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Interaction | Notification | 外部群組綁定與有效能力；通知派送資格屬 Notification |
 | Repository、Project、Account | Explore | 來源查詢、可見資源與公開摘要。Repository 提供跨帳戶直接授權的最小摘要；Explore 維護搜尋語意 |
 | Project（候選協作） | Notification | 啟動 Project 事件通知前須核定事件與消費者；涉及來源項目時須重驗讀權。現行指派與關閉通知的來源是 Repository |
-| Interaction | Repository | 已核准交互意圖依來源 Operation 處理；Repository 仍維護活動與工作事實 |
+| Interaction | Repository | 同步指派渠道已解析的出勤意圖。Repository 重新判定活動資格及場次，Interaction 保存交互結果。群聊候選確認依現行 Interaction 政策維護。 |
 
 詳細授權、交易、事件交付與測試依 [具名跨域契約](README.md#具名跨域契約) 及各來源章程。候選方案的協作與實施判準如下。
 
 ### Domain Module 邊界審查
 
-| 決定 | 現行所有者與目標邊界 | 驗收時核對的事實 |
-| --- | --- | --- |
-| 拆分同域模組 | [Repository](repository/model.md#模組裁定) 保留 Issue 狀態轉移，跨庫父子及阻擋規則已集中於 [Issue 關係圖模組](repository/domain/issue-relation-graph/relations.ts)。 | 兩端授權與圖版本在關係交易內重驗；競爭掛接不破壞單一父項，解除邊後保留兩端 Issue。 |
-| 補足業務建模 | [Account](account/model.md#模組裁定) 補列贊助頁；刊登與收藏依各自的帳戶狀態裁決。Account、IAM 共用名冊事實，區分寫入與資格評估。 | 組織失去 Owner 資格後停止刊登；下架對所有收藏者停止顯示。最後有效 Owner 的並行異動仍經 Account 版本裁決。 |
-| 統一語言與角色值 | [IAM](iam/model.md#資格與授權寫入的分工) 以「存取邀請與核銷」命名 access-invitation 模組；IAM 定義角色詞彙，Repository 擁有角色指派。 | 邀請 accepted 與來源授權同筆成立；角色公開值、可寫入值及最高角色計算應逐項相符。 |
-| 拆分同一快照內的職責 | [Interaction](interaction/model.md#交談快照內的模組邊界) 分出來源審核、事項讀取／完成、每日摘要。綁定與渠道分派留在 Interaction。 | 來源收回同時阻止舊決定及相關投影。無關訊息不能遮蔽有效事項。取消訂閱只影響該世代之後的派送。 |
-| 有條件提升 Context | [Conversation](conversation/CONTEXT.md) 有獨立的證據與審核語意，依 [0001](../../docs/decisions/README.md#decision-0001) 保留 Interaction 單一寫入；未來移交須另案裁決。 | 切換前後保留既有入口、來源識別、改期、重送與撤回語意。訂閱、LINE 傳輸及目的業務命令各自驗收。 |
-| 保留既有邊界 | [Project](project/model.md) 管收錄，[Contract](contract/model.md) 管基準及追溯，[Notification](notification/model.md) 管接收者狀態，[Explore](explore/model.md) 只查詢可見來源。 | 各用例的驗收分別核對原 Item 身分、固定基準、重送後的旗標及撤權後的搜尋結果。 |
-| 維持候選 | [Automation](automation/model.md)、[Content](content/model.md)、[Analytics](analytics/model.md)、[Schedule](schedule/model.md)、[Finance](finance/model.md)、[Knowledge](knowledge/model.md) 各有具名首切片。 | 啟動證據分別是可對帳的委派命令、保存責任、可重算口徑、安排權、核銷責任及發布責任。見各域 Port 的反例與[決策索引](../../docs/decisions/README.md)。 |
+先追蹤 Actor 透過 Action 作用於哪個 Resource。Authorization 讀當下資格；Policy 裁定允許的 State；Event 表達已成立且具業務意義的變更。要一起維持的不變量決定提交範圍；可獨立發展的語意決定模組。跨域資料形狀經公開契約或消費方 Port 翻譯，持久化、傳輸及外部排程由 Adapter 實作。
 
-命名與拆分是設計決定。現行直接依賴由[具名映射](context-mapping.json)限制；跨域交易由 Bootstrap 組裝，各方透過自己的 Port 參與。只有取得權責人裁決並通過適用的 [V2 驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)，才可變更資料所有權或生效矩陣。
+| 戰術構件 | 判定依據 | 現行例子 |
+| --- | --- | --- |
+| Aggregate | 為維持一組不變量而需要共同提交的狀態。透過 Aggregate Root 判定操作，以根的識別或版本處理競爭。 | Account 的治理名冊，Contract 的固定基準，Interaction 的政策世代。 |
+| Entity | 在其範圍內有持續身分，內容改變後仍可定位原對象。 | Project Item、Contract Item、Conversation Candidate。 |
+| Value Object | 以語意值及組成比較；由來源定義合法格式、組合及正規化。 | Contract Evidence、候選欄位、Repository Address。 |
+| Domain Service | 根據數個值或實體完成純業務判斷，沒有自己的持久生命週期。 | IAM 有效 Repository 權限服務、Explore 標題比對及排序。 |
+| Domain Policy | 一條具名的允許、拒絕或轉移規則，可置於聚合、值或純函式。 | 保留最後一位有效 Owner、Issue 關係圖的唯一父項與無循環。 |
+| Domain Event | 來源確認已發生的業務事實。對外有實際消費者時使用具名整合契約。 | Repository 的 Issue 指派、關閉和出勤事實，來源及待送工作原子處理。 |
+
+#### Domain Module Map
+
+現行的程式分組以路徑或具名符號標示。已存在業務但尚未需要獨立 Domain 程式目錄的能力，沿用其來源用例。候選分組只描述模型，接線需依各域的決策條件。
+
+| Context | 業務能力與 Domain Module | 一致性邊界、現行所有權與協作 |
+| --- | --- | --- |
+| [Account](account/model.md) | `identity` 身分綁定；`ownership` 名冊與 Owner；`team` 團隊、企業歸附及連結；`profile` 資料與狀態；`follow` 追蹤；`gist` 個人庫；`sponsors` 刊登、收藏；`achievement` 首次成就。Directory 組合讀取。 | 帳戶治理以帳戶版本守住名冊與 Owner 交集；歸附由組織寫入並核對企業端。身分綁定、Gist 版本／容量、追蹤配對、刊登／收藏及徽章各自有範圍。消費 Repository 的關閉事實。 |
+| [IAM](iam/model.md) | `authorization` 存取評估；`membership` 成員與 Team 資格異動；`access-invitation` 邀請與核銷。 | 資格從來源事實計算。Account 寫名冊，Repository 寫庫角色，IAM 管邀請與 attempt。核銷與來源 Grant 同交易。 |
+| [Repository](repository/model.md) | `repository` 庫與歸屬、存取指派；`issue` 工作與證據；`issue-relation-graph` 父子／依賴；`discussion` 討論與答案；`label` 標籤；`milestone` 里程碑；`file` 文件版次；`wiki` 頁面版次；`activity` 出勤；`contribution`、`pulse` 依來源統計；`actions` 流程與 Run。星標與私人清單沿用具名用例。 | 容器、Issue、討論、檔案及 Wiki 依各自識別與版本；關係圖以類型版本同步多端；出勤按作用域與參與者保護唯一開放場次。Repository 提供 File／Issue、發布指派／關閉／出勤事實。 |
+| [Project](project/model.md) | `project` 容器；`project-item` 規劃收錄及草稿；`project-view` 視圖；`repository-link` 同 Owner 導覽。 | Item 原身分在轉正交易中保留；建立來源 Issue 需目的庫資格。視圖按設定版本，清單按看得見的來源投影。導覽連結的同 Owner 條件獨立於跨庫收錄。 |
+| [Contract](contract/model.md) | `contract` 合約基準，含標的與證據；Issue Trace 由具名關係用例維護。 | Contract 的登錄與修訂使用版本及收據；Evidence 固定引用同庫 Repository 檔案版次。Trace 維護標的配對，來源 Issue 的關閉不形成履約結果。 |
+| [Notification](notification/model.md) | `inbox` 收件匣；`delivery` 群組派送政策；Repository Watch 沿用訂閱接線。 | 收件者／庫／Issue 識別通知串，Watch 以收件者與庫識別。Repository 發布事件；Interaction 提供綁定及能力；通知端管理資格與自己的結果。 |
+| [Interaction](interaction/model.md) | `binding` 群組綁定；`capability` 渠道能力；`interaction` 渠道意圖及分派；`conversation` 收集、附件與候選審核；`confirmed-item` 事項投影／完成；`daily-digest` 個人摘要。 | 綁定以資源世代與群組事件作用域查核。會話來源、候選、確認及摘要訂閱依當代政策狀態協調。Repository 保有正式出勤，候選設計仍依 0001。 |
+| [Explore](explore/model.md) | `discovery` 資源探索，提供搜尋與瀏覽的標題比較、比對及排序。 | 無寫入聚合；依 Account、Repository、Project 的有權來源即時組合。 |
+| [Conversation](conversation/model.md) 候選 | 來源證據、候選審核。 | 在同一收集世代裁決來源可用性與受審版次。Interaction 是現行寫入方。目的命令重新授權。 |
+| [Automation](automation/model.md) 候選 | 流程定義、執行歷程。 | Workflow 版本固定條件及委派；Run 以來源事件和流程版次定位。目的效果與技術租約各有生命週期。 |
+| [Content](content/model.md) 候選 | 資產與版次。 | Asset 維持不可變 Revision 與保存／清除防護；新用途需明示接收，現行 File 由 Repository 持有。 |
+| [Analytics](analytics/model.md) 候選 | 指標計算及觀測。 | 值與純計算服務從有權來源及覆蓋證據推導，首切片無持久根。 |
+| [Schedule](schedule/model.md) 候選 | 單次正式安排。 | 行程根裁定版本及時段；議程重疊限當前讀者可見的安排。期限及聊天日期由原來源維護。 |
+| [Finance](finance/model.md) 候選 | 費用申請與核銷。 | Claim 根保護同版次的一次有效核銷；原幣與收據版次是值。結算依另案證明。 |
+| [Knowledge](knowledge/model.md) 候選 | 策展、驗證與發布。 | Entry 根維護修訂及其驗證、發布決定。必要證據失效阻止披露；Wiki、File 各有自己的版次。 |
+
+靜態跨域引用仍依 [Context Mapping](context-mapping.json)。同步執行、同交易協作與事件投遞另見[具名跨域契約](README.md#具名跨域契約)。Firestore 清冊記錄根集合，子集合、同文件欄位、技術索引及讀取投影的業務語意依來源模型解讀。
 
 ### 候選協作
 

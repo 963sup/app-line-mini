@@ -27,21 +27,23 @@ function ProjectDisclosure({
   ...props
 }: Props & { initiallyExpanded: boolean }) {
   const [expanded, setExpanded] = useState(initiallyExpanded)
-  const query = useQuery({
-    ...projectListOptions(props.subject, props.ownerId, { projectNumber: props.project.number }),
-    enabled: expanded,
-  })
   return (
     <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
       <summary>{props.project.title} 的內容</summary>
-      {expanded &&
-        (query.isError ? (
-          <p role="alert">{failureText(query.error)}</p>
-        ) : query.data?.projects[0] ? (
-          <ProjectContents {...props} project={query.data.projects[0]} />
-        ) : null)}
+      {expanded && <ProjectDisclosureContents {...props} observeOnly={initiallyExpanded} />}
     </details>
   )
+}
+
+function ProjectDisclosureContents({ observeOnly, ...props }: Props & { observeOnly: boolean }) {
+  const query = useQuery({
+    ...projectListOptions(props.subject, props.ownerId, { projectNumber: props.project.number }),
+    // The active project layout already fetches this exact key.
+    enabled: !observeOnly,
+  })
+  if (query.isError) return <p role="alert">{failureText(query.error)}</p>
+  const project = query.data?.projects[0]
+  return project ? <ProjectContents {...props} project={project} /> : null
 }
 
 function ProjectContents({ project, subject, ownerId, canCreate }: Props) {

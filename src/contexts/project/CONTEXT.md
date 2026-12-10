@@ -48,7 +48,7 @@ Project 容器以 `/projects/$ownerId/$projectNumber` 定位，名稱可變更�
 
 實作入口見 [Layout Route](../../routes/_mini-app/projects/$ownerId/$projectNumber/route.tsx) 與[清單實作](application/queries/project/list-my-projects.ts)。視圖版型及操作規則由[視圖規則](../../app/features/project/views/README.md) 維護。
 
-視圖表單共用操作契約的名稱、標題篩選與排序欄位規則，並在送出時回報欄位錯誤。更新與刪除以目前視圖版本提交。[表單](../../app/features/project/views/project-views.tsx) · [操作契約](contracts/operations/project-view/manage-views.contract.ts) · [瀏覽器驗收](../../../tests/browser/projects.spec.ts)
+視圖表單共用操作契約的名稱、標題篩選與排序欄位規則，並在送出時回報欄位錯誤。更新與刪除以目前視圖版本提交。[表單](../../app/features/project/views/project-view-form.tsx) · [操作契約](contracts/operations/project-view/manage-views.contract.ts) · [瀏覽器驗收](../../../tests/browser/projects.spec.ts)
 
 Settings 的改名與永久刪除表單共用既有管理用例與 HTTP 入口的輸入解析。Server Function 比對可信 Session 與表單所在身分，寫入時重驗 Owner 範圍。改名保留定位，刪除需明確確認，成功後返回原所有者的專案清單。
 
@@ -69,3 +69,5 @@ Project Item 草稿建立、轉正、封存及 Project 可見性由已驗證的 
 Project 由 User 或 Organization 擁有，以 Owner 內獨立編號定位，清單與側欄顯示專案名稱。Project 擁有收錄、排序、規劃狀態、Field、View 與草稿；欄位值符合欄位型別，Iteration 僅能引用該欄位定義的期間。跨庫顯示來源庫與 Issue 編號。改來源欄位須經來源用例再授權。同 Owner 的庫頁導覽連結與跨 Owner 的 Issue 收錄獨立維護。關閉可重開，永久刪除保留被引用的來源資源。[收錄與狀態同步](domain/project-item/README.md)
 
 **模組決策。** 保留容器、Item、View 和導覽連結；以草稿轉正檢驗 Project 與 Repository 的分工。待逐專案角色核定後才擴充規劃寫權。[0010](../../../docs/decisions/README.md#decision-0010)
+
+**能力與事實邊界。** 規劃者在 Project 中收錄、組織及呈現有權工作的來源。專案對 Item 身分、草稿、可見性及視圖負責；來源 Issue 的標題、關閉理由與讀權在查閱當下解析。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)

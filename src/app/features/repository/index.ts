@@ -28,7 +28,8 @@ export const RepositoryWiki = lazy(async () => ({
   default: (await import('./wiki/repository-wiki')).RepositoryWiki,
 }))
 export { ProfileRepositories } from './repository/profile-repositories'
-export { IssueTemplateLibrary, IssueTemplatePicker } from './issue/issue-templates'
+export { IssueTemplateLibrary } from './issue/issue-templates'
+export { IssueTemplatePicker } from './issue/issue-template-picker'
 export { writeIssue } from './issue/issue-queries'
 export { RepositoryPulse } from './pulse/repository-pulse'
 export { RepositoryPeople } from './access/repository-people'

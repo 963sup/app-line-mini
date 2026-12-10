@@ -1,3 +1,4 @@
+import { changeThreadFlags } from '../../../../contexts/notification/contracts/application.ts'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import {
   readRepositorySummary,
@@ -178,12 +179,7 @@ export function firestoreInbox(db: Firestore, subject: string) {
       )
         return false
       for (const doc of docs)
-        tx.update(doc.ref, {
-          [intent.field]: intent.value,
-          ...(intent.field === 'subscribed' && intent.value && doc.get('subscribed') === false
-            ? { subscribedSince: Date.now() }
-            : {}),
-        })
+        tx.update(doc.ref, changeThreadFlags(doc.get('subscribed'), intent, Date.now()))
       return true
     })
   return { read, set }

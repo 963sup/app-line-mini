@@ -1,13 +1,22 @@
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { WorkspaceLayout } from './workspace-layout'
 import { AccountSwitcher } from '../../features/account/directory'
 import { useAccountSelection } from '../../workflows/workspace'
 import type { MiniAppAccount } from '../../features/iam'
 import { RepositoryDirectory } from '../../features/repository/repository'
+import { IssueTemplateSource } from '../../features/repository/issue-template'
 import { MiniAppContext } from './workspace-context'
 import { Navigation, type WorkspaceNavigationLinks } from './workspace-navigation'
 import { AccountMenu, type AccountMenuLinks } from './account-menu'
+
+declare const __TANSTACK_DEVTOOLS__: boolean
+
+const QueryDevtools = __TANSTACK_DEVTOOLS__
+  ? lazy(async () => ({
+      default: (await import('@tanstack/react-query-devtools')).ReactQueryDevtools,
+    }))
+  : undefined
 
 type ShellProps = {
   account: MiniAppAccount
@@ -27,8 +36,15 @@ export default function MiniAppShell(props: ShellProps) {
   return (
     <QueryClientProvider client={client}>
       <RepositoryDirectory subject={props.account.id}>
-        <MiniAppSidebar {...props} />
+        <IssueTemplateSource subject={props.account.id}>
+          <MiniAppSidebar {...props} />
+        </IssueTemplateSource>
       </RepositoryDirectory>
+      {QueryDevtools && (
+        <Suspense fallback={null}>
+          <QueryDevtools buttonPosition="bottom-left" />
+        </Suspense>
+      )}
     </QueryClientProvider>
   )
 }

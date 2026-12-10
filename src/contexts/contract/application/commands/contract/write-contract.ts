@@ -1,4 +1,4 @@
-import { reviseBaseline } from '../../../domain/baseline/baseline.ts'
+import { reviseBaseline } from '../../../domain/contract/baseline.ts'
 import {
   registrationFingerprint,
   registerContract,

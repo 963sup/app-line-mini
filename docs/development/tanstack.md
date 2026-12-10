@@ -15,21 +15,20 @@
 | Query   | `@tanstack/react-query`                      | 查詢、異動、快取及失效。快取鍵依使用者和資源範圍設計。                           |
 | DB      | `@tanstack/react-db`                         | 以集合與 Live Query 驅動畫面；儲存庫目錄已有範例。                               |
 | Form    | `@tanstack/react-form`                       | 管理草稿、欄位驗證與送出。Issue 新增與留言將寫入交給現有 mutation。              |
-| Table   | `@tanstack/react-table`                      | 管理清單列、穩定 ID 與展開狀態，可自訂桌面或手機呈現。                           |
+| Table   | `@tanstack/react-table`                      | 管理清單列、穩定 ID 與衍生列模型，可自訂桌面或手機呈現。                           |
 | Virtual | `@tanstack/react-virtual`                    | 管理可視列範圍與動態列高。Issues 超過 60 筆時啟用，也能切換完整清單。            |
 | Charts  | `@tanstack/charts`、`@tanstack/charts/react` | Pulse 按需載入圖表，將同一組每日關閉次數用於長條圖與文字清單。                   |
 
-[路由入口](../../src/router.tsx) · [即時目錄](../../src/app/features/repository/repository/repository-directory.tsx) · [Issues 表單與清單](../../src/app/features/repository/issue/repository-issues.tsx) · [Pulse 圖表](../../src/app/features/repository/pulse/pulse-chart.tsx)
+[路由入口](../../src/router.tsx) · [即時目錄](../../src/app/features/repository/repository/repository-directory.tsx) · [Issues 清單](../../src/app/features/repository/issue/repository-issues.tsx) · [Issue 草稿](../../src/app/features/repository/issue/issue-create-form.tsx) · [Pulse 圖表](../../src/app/features/repository/pulse/pulse-chart.tsx)
 
-### 已安裝，可依需求接入
+### 搜尋、Wiki 與圖表
 
-| 能力      | 直接套件或匯入入口                                 | 適用情境與採用條件                                                                                                             |
-| --------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Ranger    | `@tanstack/react-ranger`                           | 自訂連續數值或雙端範圍滑桿。0.0.5 宣告的 React peer 範圍到 18；本庫使用 React 19，正式採用前需驗證拖曳、鍵盤操作與受控值更新。 |
-| Pacer     | `@tanstack/react-pacer`                            | 對連續輸入做 debounce、對高頻操作做 throttle，或將多次操作合批。使用者提交、取消與切換資源時應有明確行為。                     |
-| Markdown  | `@tanstack/markdown`、`@tanstack/markdown/react`   | 解析並呈現 Markdown 文件，例如 Wiki 或議題預覽。接入使用者內容時需明確限制可用連結與嵌入內容。                                 |
-| Hotkeys   | `@tanstack/react-hotkeys`                          | 為既有操作增加鍵盤捷徑，例如聚焦搜尋。限定作用範圍並核對輸入欄位、對話框及組字中的行為。                                       |
-| Highlight | `@tanstack/highlight`、`@tanstack/highlight/react` | 對具有已知語言的程式片段做語法上色，也可透過 `@tanstack/highlight/markdown` 接入 Markdown。語言與佈景依需要載入。              |
+| 套件 | 現行用途 |
+| --- | --- |
+| Pacer | [資源搜尋](../../src/app/features/explore/search/search-resources.tsx)以 300 ms debounce 更新即時搜尋網址。直接提交、網址外部更新及輸入法組字開始時取消排定的搜尋；Query 維護請求取消。 |
+| Hotkeys | 同一搜尋表單在即時模式註冊 Mod+K，公開 `aria-keyshortcuts`。 |
+| Markdown 與 Highlight | [Wiki](../../src/app/features/repository/wiki/repository-wiki.tsx)按需呈現 Markdown，只接受 HTTP／HTTPS 連結，禁用 HTML，限制語法高亮到 JS、TS、JSON、Shell。保留純文字載入狀態。 |
+| Charts | Pulse 圖表與文字呈現共用來源集合。顯示天數是畫面內的單值範圍，使用原生 range 的鍵盤與觸控，不額外載入 Ranger。 |
 
 ### 開發工具
 
@@ -38,7 +37,7 @@
 | `@tanstack/cli`                                                                          | TanStack 專案工具，使用 `pnpm exec tanstack --help` 查看本版支援的命令。 |
 | `@tanstack/router-cli`                                                                   | 檔案式路由的 CLI；日常路由樹生成沿用專案既有的 Vite 接線。               |
 | `@tanstack/intent`                                                                       | 依已安裝版本尋找與載入技能，步驟見下節。                                 |
-| `@tanstack/devtools-vite`、`@tanstack/react-devtools`、`@tanstack/react-router-devtools` | Vite 開發整合、React 工具面板與路由檢查。開發模式的載入方式見專案入口。  |
+| `@tanstack/devtools-vite`、`@tanstack/react-devtools`、`@tanstack/react-router-devtools`、`@tanstack/react-query-devtools` | Vite 開發整合、React 工具面板、路由與快取檢查。開發模式的載入方式見專案入口。  |
 
 [Vite 設定](../../vite.config.ts) · [開發工具面板](../../src/app/layouts/document/tanstack-devtools.tsx)
 
@@ -50,10 +49,10 @@
 | --------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `@tanstack/router-plugin`         | Vite 載入 `tanstackStart()`，Start 已接上路由外掛。           | 獨立的 Router 應用需要自行註冊 Vite 外掛時。排查現有路由生成問題時，先看 Start 設定與路由來源，避免同一棵路由樹重複生成。      |
 | `@tanstack/virtual-file-routes`   | Router Generator 已引入，Mini App 目前使用檔案式路由。        | 希望在設定檔中組合路由子樹，或使 URL 結構獨立於實體目錄時。清單捲動請使用 React Virtual。                                      |
-| `@tanstack/devtools-event-client` | Devtools 已帶入事件客戶端；本庫開發面板目前呈現 Router 狀態。 | 確定要由應用程式發送事件給自訂面板時。例如要觀察異動成功與查詢失效的先後，可傳送操作名稱、階段及關聯識別，避開表單本文與憑證。 |
+| `@tanstack/devtools-event-client` | Devtools 已帶入事件客戶端；本庫 Router 與 Query 皆使用各自的原生面板。 | 確定要由應用程式發送事件給自訂面板時。例如要觀察異動成功與查詢失效的先後，可傳送操作名稱、階段及關聯識別，避開表單本文與憑證。 |
 | `@tanstack/hotkeys`               | React Hotkeys 已帶入核心。                                    | React 元件從 React adapter 使用快捷鍵；框架以外的模組需要直接管理快捷鍵註冊時，再評估核心入口。                                |
 
-[Vite 建置入口](../../vite.config.ts) · [目前的 Devtools 面板](../../src/app/layouts/document/tanstack-devtools.tsx)
+[Vite 建置入口](../../vite.config.ts) · [Router Devtools](../../src/app/layouts/document/tanstack-devtools.tsx) · [Query Devtools](../../src/app/layouts/workspace/workspace-shell.tsx)
 
 ## Intent
 
@@ -67,7 +66,7 @@
 
 ### 按工作找技能
 
-`package.json` 的 `intent.skills` 列的是允許的套件來源。一個來源可以提供多個技能。目前 18 個來源提供 73 個技能。升級後以 `pnpm exec intent list --json` 的 `skills[].use` 為準，可在需要時列出完整清單與用途。[來源設定](../../package.json)
+`package.json` 的 `intent.skills` 列的是允許的套件來源。一個來源可以提供多個技能。以 `pnpm exec intent list --json` 的 `skills[].use` 為準，可在需要時列出完整清單與用途。[來源設定](../../package.json)
 
 | 開發問題                              | 可載入的 skill ID                                                                        |
 | ------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -92,20 +91,36 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 遇到 Router、Start 或其他 TanStack 套件的版本差異，或需要確認上游實作時，使用 `tanstack-source`。按需查 [Intent](#intent)，從 [鎖檔](../../pnpm-lock.yaml) 取得實際版本。MCP 端點由 [專案設定](../../.codex/config.toml) 提供。
 
 1. 以 MCP 服務當前的 `tools/list` 確認可用工具與欄位。查詢帶入套件名、實際版本和公開 API，例如查 `@tanstack/react-start` 的 `createServerFn` 中介層如何執行。
-2. 核對回傳的來源路徑及版本或提交。若結果未標明版本，再用該版套件的型別宣告或上游發布標籤查證。
+2. 核對回傳的來源路徑及版本或提交。若結果沒有版本或目前會話需要登入，先用鎖定套件的 src、匯出及型別查證，再用 TanStack CLI 或相符的發布標籤補足。
 3. 回查本庫的呼叫位置，依下節選擇適用的型別檢查或流程驗收。
+
+## 原生資料流與生命週期
+
+| 範圍 | 現行組合與取捨 |
+| --- | --- |
+| Router × Query | Repository／Project 的公開摘要 Loader 直接呼叫具名 GET Server Function 並轉送 abort signal，供訪客或無私有詳情時顯示。公開摘要由 Router 持有。登入後的專案明細由 Project Layout 取得，當前側欄訂閱同一 Query key，展開其他專案才自行發查詢，收合後釋放觀察者。清單摘要與單筆明細各用符合用途的投影。 |
+| 私有 Query | QueryClient 由已驗證使用者的工作區建立。維持 `gcTime: 0` 與預設 `staleTime: 0`，以活躍查詢共享、來源失效與重新讀取為主。私有 Loader 預載需要有已建立的身分、可安全重用的 QueryClient 及同一 Query options 才能採用。 |
+| 存取訊號 | 個人存取變更訊號隨 Actor 訂閱，選定組織或企業的訊號獨立裝卸。同一個人明示選取與預設選取使用相同 key。只處理伺服器確認的訊號，撤權取消舊讀取並更新失效狀態。資源側欄的 Repository Directory 先提供共用資料，Sidebar 互動由具名 Feature 入口延遲載入。 |
+| Firebase × DB | Firebase Rules 與來源集合仍掌握資料。個人 Repository、成就及工序模板使用 Snapshot → DB Collection → Live Query。工序模板在登入工作區共用一個 Collection，多個合約項目各自使用 Live Query。Collection 由實際訂閱者啟動，最後一位離開後依既有 `gcTime: 0` 釋放。組織 Repository 與 Project 仍用具名 RPC 取得當下授權的查詢結果。 |
+| Start | HTTP 與 RPC 各自處理信任邊界，再呼叫同一業務用例。Operation 沿用 `private, no-store` middleware 與具名公開契約。新 schema 可直接交給 Standard Schema validator；遷移既有的 `v.parse` 時先比對拒絕、轉換、轉輸錯誤和工作階段語意。 |
+| Form × Valibot | Project View 由 Form 使用公開 `viewFields` 做 Standard Schema 草稿驗證；提交原始欄位，由伺服器契約正規化。Issue 建立表單承擔草稿與重送識別，輸入只更新表單範圍。 |
+| Table × Virtual | Issue 視圖查詢已產生順序與計數，清單用 Issue ID 管理展開，交給獨立的 Virtual 渲染構件。捲動與量測只更新列，展開高度的 ResizeObserver 在動畫影格處理。Project 已儲存視圖確實需要 Table 的過濾及排序列模型，依設定內容保留穩定輸入；按最終 Row ID 保留量測。兩處都保留完整清單模式。 |
+
+開啟 `TANSTACK_DEVTOOLS=1` 的本機 Vite 開發環境可同時觀察 Router 與已登入工作區的 Query 面板。以 Router 看匹配、導航與 Loader，以 Query 看 key、觀察者、fetch 和 mutation。Live Query 與 Firebase 連線用瀏覽器 Network、Emulator 及集合狀態追查；調整訂閱前後比較實際 Listen 與取消時機。使用合成帳戶及資料。正式建置檢查排除 Devtools。
 
 ## 從需求走到驗收
 
-**Issues 的搜尋、展開與編輯。** 能被書籤保存的條件交給 Router；依登入者挑選哪些議題、如何計數與排序，交給可獨立測試的視圖查詢；Table 接收其結果，以穩定 Issue ID 管理列。Virtual 僅縮小掛載到 DOM 的範圍。新增與留言由 Form 保存草稿，Query mutation 負責送出、重試後的快取更新。驗收時從已篩選的清單進入詳情再返回，並用長清單驗證捲動、展開與完整清單模式。[視圖查詢](../../src/contexts/repository/application/queries/issue/select-issue-view.ts) · [資料入口](../../src/app/features/repository/issue/issue-queries.ts) · [瀏覽器驗收](../../tests/browser/repository-issues.spec.ts)
+**Issues 的搜尋、展開與編輯。** 能被書籤保存的條件交給 Router；依登入者挑選哪些議題、如何計數與排序，交給可獨立測試的視圖查詢；清單直接用穩定 Issue ID 管理展開。Virtual 僅縮小掛載到 DOM 的範圍。新增與留言由 Form 保存草稿，Query mutation 負責送出、重試後的快取更新。驗收時從已篩選的清單進入詳情再返回，並用長清單驗證捲動、展開與完整清單模式。[視圖查詢](../../src/contexts/repository/application/queries/issue/select-issue-view.ts) · [資料入口](../../src/app/features/repository/issue/issue-queries.ts) · [瀏覽器驗收](../../tests/browser/repository-issues.spec.ts)
 
 **Pulse 的期間切換與圖表。** 使用者選的天數由路由傳入查詢，伺服器驗證讀取權並依 UTC 統計；Charts 直接呈現回傳的每日資料。若圖上的數字有疑問，先比對伺服器結果與同一日期的文字值，再查比例尺。用同一筆 Issue 的多次關閉事件驗證「次數」與「不同 Issue 數」，切換 7／30 天並重整可驗證路由與快取範圍。[Pulse 入口](../../src/routes/functions/repository/pulse/read-pulse.functions.ts) · [圖表](../../src/app/features/repository/pulse/pulse-chart.tsx) · [統計測試](../../src/contexts/repository/tests/integration/pulse/read-pulse.test.ts)
 
 **新功能需要讀資料時。** 先找資料擁有者與既有讀取契約。需要持續反映 Firestore 異動時，沿現有集合與 Live Query 接入；按資源或期間取得快照時，沿既有 Query key 與查詢入口接入。若要新增伺服器操作，再依消費端選 Start RPC 或 HTTP。驗收包含切換身分、授權撤銷與讀取失敗，避免顯示上一個資源範圍的資料。[即時目錄範例](../../src/app/features/repository/repository/repository-directory.tsx) · [Operation 開發指南](operations.md)
 
+**專案詳情與側欄的請求取證。** 定向案例延後專案側欄摘要，直到詳情中的標題出現，再放行側欄。Playwright 依 Start RPC 的 `projectNumber` 參數計數。相同帳戶與專案從兩次明細查詢降為一次，側欄與詳情皆顯示同筆項目。[請求計數案例](../../tests/browser/projects.spec.ts)
+
 ### 在專案根目錄驗證
 
-以下命令依變更範圍獨立選用。Issues 瀏覽器測試會啟動 SPA 預覽；首次執行或建置產物已過期時，先執行 `pnpm build`。同次驗收已有最新 SPA 產物即可直接使用。[Playwright 設定](../../playwright.config.ts)
+以下命令依變更範圍獨立選用。Issues 瀏覽器測試依 Playwright 設定啟動 Firebase local Vite；正式產物與隔離另走 Build／Bundle 檢查。[Playwright 設定](../../playwright.config.ts)
 
 ```sh
 node --test src/contexts/repository/tests/application/issue/select-issue-view.test.ts

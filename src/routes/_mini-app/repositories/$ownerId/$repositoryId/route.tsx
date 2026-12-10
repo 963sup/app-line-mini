@@ -8,6 +8,7 @@ import {
   useRouterState,
 } from '@tanstack/react-router'
 import { RepositoryLayout } from '../../../../../app/layouts/repository/repository-layout'
+import { run as readPublicRepository } from '../../../../functions/repository/repository/read-public-container.functions'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId')({
   beforeLoad: ({ params }) => {
@@ -18,9 +19,7 @@ export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$reposito
     )
       throw notFound()
   },
-  loader: async ({ params, abortController }) => {
-    const { run: readPublicRepository } =
-      await import('../../../../functions/repository/repository/read-public-container.functions')
+  loader: ({ params, abortController }) => {
     return readPublicRepository({
       data: { ownerId: params.ownerId, id: params.repositoryId },
       signal: abortController.signal,

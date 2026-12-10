@@ -15,3 +15,5 @@ Thread 的 version 對應來源指派版本。subscribedSince 是恢復接收後
 資料歸屬、已接通的原因與驗收入口見 [Context](CONTEXT.md)。
 
 **候選派送群組**是事件發生時符合條件、可排入工作的群組。**可派送**還要求工作執行時同一版綁定與有效來源；**平台接受**由實際傳輸結果決定。
+
+**Thread 訂閱（Thread Subscription）**控制後續 Issue 指派可否重新開啟該通知串，其恢復時點是接受新指派的截止條件。**Repository Watch** 是收件者對來源庫的另一個訂閱，鍵與生命週期各自獨立。

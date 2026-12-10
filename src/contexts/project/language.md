@@ -14,3 +14,5 @@
 專案項目、已儲存視圖與來源庫關聯的實作語意及來源規則見[業務模組](domain/project-item/project-item.ts)與[章程](CONTEXT.md)。
 
 **已解析項目**是給當前讀者的 Project Item 結果；其中的 Issue 標題和關閉原因由 Repository 供應。**導覽連結**以 Project 和 Repository 成對識別；解除它與移除單筆收錄是不同動作。
+
+**收錄（Inclusion）**是專案內 Item 與來源 Issue 的持久關係；**已解析項目（Projected Item）**是當前觀看者可見的 Item 與來源欄位。同一 Item 可在撤權後暫時不出現在結果中。

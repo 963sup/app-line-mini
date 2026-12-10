@@ -1,3 +1,5 @@
+import type { NoticeState } from './notice-state.ts'
+
 type Flags = { read: boolean; saved: boolean; done: boolean }
 
 type Assignment = { version: number; occurredAt: number }
@@ -26,4 +28,15 @@ export function applyAssignment(current: ThreadState | undefined, event: Assignm
     saved: current?.saved ?? false,
     done: false,
   }
+}
+
+/** Only resubscribing a muted thread moves the cutoff for later assignments. */
+export function changeThreadFlags(
+  currentSubscription: boolean | undefined,
+  { field, value }: Pick<NoticeState, 'field' | 'value'>,
+  now: number,
+) {
+  if (field === 'subscribed' && value && currentSubscription === false)
+    return { subscribed: true, subscribedSince: now }
+  return { [field]: value }
 }

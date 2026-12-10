@@ -23,3 +23,5 @@ AccessInvitation 的實體識別及 attempt 區分邀請與一次發行；目標
 - **存取邀請與核銷**的根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。此模組管理邀請生命週期。Repository 持有直接角色，Account 持有成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
 
 **Repository 角色與優先順序。** IAM 的[角色值](domain/authorization/repository-role.ts)同時供授權評估與[公開契約](contracts/index.ts)使用。Repository 的[角色契約](../repository/contracts/operations/access/repository-role.ts)是唯一直接讀取 IAM 角色的 Repository 模組；[授權輸入](../repository/contracts/operations/access/manage-access.input.ts)以此驗證角色；[寫入 Port](../repository/application/ports/out/access/manage-access.ts)沿用該型別。
+
+**團隊資格轉移。** [團隊資格規則](domain/membership/team-membership.ts)從名冊與 Team 快照計算指派；Application 先確認管理資格及帳戶版本，再提交完整團隊清單。這個快照是本次決策輸入，Account 仍是團隊結構與名冊的唯一來源。

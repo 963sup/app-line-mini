@@ -12,6 +12,10 @@
 - 技術問題優先查鎖定版本與原生能力。Skills 提供專項方法，MCP 提供具名外部能力；不可用時記錄影響並選擇可靠替代，不將工具不可用當作驗證成功。
 - 小任務直接完成；複雜任務依需要拆成可獨立理解及驗證的切片。計畫不是額外架構層，也不要求每次建立文件。
 
+### TanStack 任務路由
+
+先跟到實際匯入者及鎖定版本。以 `intent list --json` 選擇最小技能，讀取相應套件技能及其必要前置；對不上該版 API 時回查安裝來源。[TanStack 指南](tanstack.md#intent)集中維護技能索引、Source MCP 與 CLI 入口。用 Graphify 定位跨邊界候選，Repomix 按資料流封裝，LSP 從具名呼叫點核對定義與引用。從 Router Loader、Query key 或 DB Collection 找到實際資料讀取方，先以瀏覽器請求計數或具名 Devtools 面板重現，再決定哪些路徑需要改動。
+
 ## 執行與觀察
 
 使用 [package.json](../../package.json) 的具名命令與 [pnpm 驗收入口](pnpm.md#驗收入口)。先判斷待證明的主張，再選擇證據；不新增通用驗收編排器。

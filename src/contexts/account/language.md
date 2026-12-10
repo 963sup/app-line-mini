@@ -13,3 +13,5 @@
 Repository Owner 是 ownerId 指向的使用者或組織。組織 Owner 是對該帳戶具有有效 Owner 身分的人。兩者透過 Account 所有權事實對應。
 
 **贊助頁刊登者**可以是使用者或組織；**收藏者**以自己的 UID 保存目標帳戶 ID。下架會停止目錄和收藏清單的顯示。收藏、Follow 與 Gist 的公開各有自己的讀取規則。
+
+**企業歸附（Enterprise Affiliation）**是組織接受一個 Enterprise 的治理關係；**團隊連結（Team Link）**是該組織對歸附 Enterprise 的特定團隊引用。解除歸附時清除連結，來源 Team 的身分與名冊由原帳戶維護。

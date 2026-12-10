@@ -1,0 +1,155 @@
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
+import { failureText } from '@/app/feedback/failure-text'
+import { useState } from 'react'
+import { useForm } from '@tanstack/react-form'
+import * as v from 'valibot'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Button } from '../../../../shadcn/components/ui/button'
+import { Input } from '../../../../shadcn/components/ui/input'
+import type { ProjectViewSummary } from '../../../../contexts/project/contracts/client.ts'
+import type { ViewAction } from '../../../../contexts/project/contracts/client.ts'
+import { run } from '../../../../routes/functions/project/project-view/manage-views.functions'
+import { viewFields } from '../../../../contexts/project/contracts/operations/project-view/manage-views.contract'
+import { projectKeys } from '../query-keys'
+const viewFormSchema = v.object(viewFields)
+
+type Scope = { subject: string; ownerId: string; projectId: string }
+export function ViewForm({
+  scope,
+  current,
+  onSaved,
+  onDeleted,
+}: {
+  scope: Scope
+  current?: ProjectViewSummary
+  onSaved?: (id: string) => void
+  onDeleted?: () => void
+}) {
+  const cache = useQueryClient(),
+    [newId, setNewId] = useState(() => crypto.randomUUID()),
+    [confirm, setConfirm] = useState(false)
+  const change = useMutation({
+    mutationFn: async (command: ViewAction) => {
+      const result = await run({ data: { ...command, subject: scope.subject } })
+      if (result.status !== 'ok') throw result
+    },
+    onSuccess: async (_result, command) => {
+      await cache.invalidateQueries({ queryKey: projectKeys.list(scope.subject, scope.ownerId) })
+      if (command.action === 'delete') onDeleted?.()
+      else if (command.action === 'create') {
+        setNewId(crypto.randomUUID())
+        onSaved?.(command.viewId)
+      }
+    },
+  })
+  const defaultValues: { name: string; filter: string; sort: ProjectViewSummary['sort'] } = {
+    name: current?.name ?? '',
+    filter: current?.filter ?? '',
+    sort: current?.sort ?? 'source',
+  }
+  const form = useForm({
+    defaultValues,
+    validators: { onSubmit: viewFormSchema },
+    onSubmit: ({ value }) => {
+      if (change.isPending) return
+      const fields = { projectId: scope.projectId, ...value }
+      change.mutate(
+        current
+          ? { action: 'update', ...fields, viewId: current.id, version: current.version }
+          : { action: 'create', ...fields, viewId: newId },
+      )
+    },
+  })
+  return (
+    <form
+      className="grid max-w-md gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        void form.handleSubmit()
+      }}
+    >
+      <form.Field name="name">
+        {(field) => (
+          <label>
+            視圖名稱
+            <Input
+              name={field.name}
+              aria-required="true"
+              aria-invalid={!!field.state.meta.errors.length}
+              value={field.state.value}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+            {field.state.meta.errors[0] && (
+              <span role="alert">{field.state.meta.errors[0].message}</span>
+            )}
+          </label>
+        )}
+      </form.Field>
+      <form.Field name="filter">
+        {(field) => (
+          <label>
+            視圖標題篩選
+            <Input
+              name={field.name}
+              aria-invalid={!!field.state.meta.errors.length}
+              value={field.state.value}
+              onChange={(event) => field.handleChange(event.target.value)}
+            />
+            {field.state.meta.errors[0] && (
+              <span role="alert">{field.state.meta.errors[0].message}</span>
+            )}
+          </label>
+        )}
+      </form.Field>
+      <form.Field name="sort">
+        {(field) => (
+          <label>
+            項目排序
+            <NativeSelect
+              name={field.name}
+              value={field.state.value}
+              onChange={(event) => {
+                const value = event.target.value
+                if (v.is(viewFields.sort, value)) field.handleChange(value)
+              }}
+            >
+              <NativeSelectOption value="source">來源順序</NativeSelectOption>
+              <NativeSelectOption value="asc">標題升序</NativeSelectOption>
+              <NativeSelectOption value="desc">標題降序</NativeSelectOption>
+            </NativeSelect>
+            {field.state.meta.errors[0] && (
+              <span role="alert">{field.state.meta.errors[0].message}</span>
+            )}
+          </label>
+        )}
+      </form.Field>
+      <Button type="submit" disabled={change.isPending}>
+        {current ? '儲存視圖' : '建立表格視圖'}
+      </Button>
+      {current && (
+        <Button
+          type="button"
+          disabled={change.isPending}
+          onClick={() =>
+            confirm
+              ? change.mutate({
+                  action: 'delete',
+                  viewId: current.id,
+                  projectId: scope.projectId,
+                  version: current.version,
+                })
+              : setConfirm(true)
+          }
+        >
+          {confirm ? '確認刪除視圖' : '刪除視圖'}
+        </Button>
+      )}
+      {confirm && (
+        <Button type="button" onClick={() => setConfirm(false)}>
+          取消刪除
+        </Button>
+      )}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
+    </form>
+  )
+}

@@ -12,6 +12,8 @@ SearchHit 由 kind 與來源 ID 定位，庫與專案結果另帶 ownerId。瀏�
 
 讀取實作見[瀏覽](application/queries/browse/browse-resources.ts)與[搜尋](application/queries/search/search-resources.ts)，撤權反例見[來源權限測試](tests/application/search/search-resources.test.ts)。索引、選集與排名屬於後續探索設計。
 
-各來源的搜尋結果的實作語意及來源規則見[業務模組](domain/search/matching.ts)與[章程](CONTEXT.md)。
+各來源的搜尋結果的實作語意及來源規則見[業務模組](domain/discovery/matching.ts)與[章程](CONTEXT.md)。
 
 **結果標題**是各來源提供的可顯示文字；同名只影響排序。結果定位需保留來源種類與 ID，不能依標題合併不同 Owner 的資源。
+
+**搜尋結果（Search Hit）**是按當前權限取得的來源摘要，保留來源識別。**瀏覽預覽（Browse Preview）**是同一 Owner 下分來源限量的清單；排序使用共同標題語意，預覽與搜尋各有呈現上限。

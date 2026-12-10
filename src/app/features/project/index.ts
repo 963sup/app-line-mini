@@ -13,10 +13,10 @@ export {
 export { CreateDraftIssue } from './project-item/create-draft-issue'
 export { ConvertDraftIssue } from './project-item/convert-draft-issue'
 export const ProjectTableView = lazy(async () => ({
-  default: (await import('./views/project-views')).ProjectTableView,
+  default: (await import('./views/project-table-view')).ProjectTableView,
 }))
 export const ViewForm = lazy(async () => ({
-  default: (await import('./views/project-views')).ViewForm,
+  default: (await import('./views/project-view-form')).ViewForm,
 }))
 export { ItemArchiveButton } from './project-item/item-archive-button'
 export { OwnerProjects } from './project/owner-projects'

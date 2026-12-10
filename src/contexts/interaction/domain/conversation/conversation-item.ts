@@ -1,3 +1,5 @@
+import { isConversationDate } from './date.ts'
+
 export type ConversationItem =
   | { kind: 'task' | 'announcement'; title: string }
   | { kind: 'event' | 'reminder'; title: string; date: string }
@@ -19,8 +21,6 @@ export function conversationItem(text: string): ConversationItem | undefined {
     return { kind: 'expense', currency: amount[1], amount: decimal, title: amount[4] }
   }
   const dated = /^(\d{4}-\d{2}-\d{2})\s+(\S[\s\S]*)$/u.exec(value)
-  if (!dated) return
-  const parsed = new Date(dated[1] + 'T00:00:00Z')
-  if (!Number.isFinite(parsed.valueOf()) || parsed.toISOString().slice(0, 10) !== dated[1]) return
+  if (!dated || !isConversationDate(dated[1])) return
   return { kind: label === '行程' ? 'event' : 'reminder', date: dated[1], title: dated[2] }
 }

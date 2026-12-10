@@ -76,6 +76,12 @@ flowchart TD
 
 具名 Context 公開面由 `contracts/index.ts`（跨域契約）、`contracts/client.ts`（瀏覽器模型）、`contracts/application.ts`（組裝用例）、`contracts/persistence.ts`（Adapter Port、資料模型與不變量）和 `contracts/operations/`（單一用例的傳輸 schema）組成。依實際消費面提供公開檔案。領域事件、活動模型及合約文件格式保留原有具名公開契約。
 
+## 領域模組
+
+[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)按能力、語言及不變量索引各 Context 的模型。Domain 維護純規則及狀態，Application 使用具名 Port 取得事實與提交，Contracts 按實際消費者提供公開型別或 Schema，Bootstrap 接合來源用例及交易。模組目錄、交易與集合的粒度分別由用語、競爭與持久化查詢選擇。
+
+實例包括 Project 的收錄模型與已解析 Item 查詢契約、Repository 的單筆 Issue 與關係圖交易、Contract 的合約基準與固定版本證據。資料整合端使用各來源公開契約；候選域的生效依權責決策及 V2 條件。
+
 ## UI 組合與責任
 
 - **基礎 UI 原子化**。`shadcn` 提供按鈕、欄位、對話框等與業務無關的視覺及互動單位。全域主題與 Design Tokens 放在 `app/styles`。

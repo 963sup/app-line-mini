@@ -1,12 +1,11 @@
 import { createFileRoute, Link, notFound, Outlet } from '@tanstack/react-router'
 import { ProjectLayout } from '../../../../../app/layouts/project/project-layout'
+import { run as readPublicProject } from '../../../../functions/project/project/read-public-container.functions'
 
 export const Route = createFileRoute('/_mini-app/projects/$ownerId/$projectNumber')({
   loader: async ({ params, abortController }) => {
     const number = Number(params.projectNumber)
     if (!/^[1-9]\d*$/.test(params.projectNumber) || !Number.isSafeInteger(number)) throw notFound()
-    const { run: readPublicProject } =
-      await import('../../../../functions/project/project/read-public-container.functions')
     return {
       number,
       summary: await readPublicProject({

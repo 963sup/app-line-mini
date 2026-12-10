@@ -15,3 +15,5 @@ Contract Item ID 在一份合約內識別標的；issueNumber 是庫內定位，
 生效基準與修訂的實作語意及來源規則見[業務模組](domain/contract/contract.ts)與[章程](CONTEXT.md)。
 
 **生效基準的證據**用 fileId 與 revisionId 配對定位；**工作追溯**以合約內標的和穩定 Issue 身分定位。後者可解除，先前登錄的基準仍可重讀。
+
+**基準（Baseline）**是合約指定版次上的條款、標的與證據引用集合。**Evidence** 是固定 File Revision 之引用值；**Issue Trace** 是標的與來源工作的可撤除配對，配對變動不產生基準。
