@@ -1,6 +1,6 @@
 # GitHub 專案設定
 
-版本控制內的 GitHub Actions 目前只有 [Production Rich Menu](workflows/rich-menu.yml)。一般程式驗收依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測；PR 的外部檢查及部署預覽依 GitHub 上對應 SHA 的記錄核對。
+版本控制內的 GitHub Actions 包含 [Verification](workflows/verification.yml) 與 [Production Rich Menu](workflows/rich-menu.yml)。Verification 在對 work 的 PR 或手動觸發時執行完整回歸，不使用正式憑證；日常本機開發不執行全套。一般程式驗收依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測；PR 的外部檢查及部署預覽依 GitHub 上對應 SHA 的記錄核對。
 
 繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)，[V2](../docs/development/architecture-change-v2.md) 為目標，不因 README 自動生效。
 
@@ -20,6 +20,7 @@
 | 構件 | 所有權 | 不負責 |
 | --- | --- | --- |
 | workflows/ | GitHub 事件、job、權限及環境 | 產品用例與發布實作 |
+| verification.yml | 13 個獨立驗收階段與完整回歸 | 正式發布 |
 | rich-menu.yml | 既有 Rich Menu 渲染與發布接線 | 重建驗收 CLI |
 
 ## 靜態依賴
