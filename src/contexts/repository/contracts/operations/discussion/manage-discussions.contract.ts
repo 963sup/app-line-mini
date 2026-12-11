@@ -44,7 +44,9 @@ const actions = {
     operationId: 'repository.discussion.createIssue',
     input: parsedOperationInput(
       {
-        ...discussion, id, action: v.literal('create-issue'),
+        ...discussion,
+        id,
+        action: v.literal('create-issue'),
       },
       parseManageDiscussionsInput,
     ),
@@ -66,7 +68,9 @@ const actions = {
     operationId: 'repository.discussionAnswer.set',
     input: parsedOperationInput(
       {
-        ...versionedDiscussion, commentId: id, action: v.literal('answer'),
+        ...versionedDiscussion,
+        commentId: id,
+        action: v.literal('answer'),
       },
       parseManageDiscussionsInput,
     ),
@@ -75,7 +79,8 @@ const actions = {
     operationId: 'repository.discussionAnswer.clear',
     input: parsedOperationInput(
       {
-        ...versionedDiscussion, action: v.literal('clear-answer'),
+        ...versionedDiscussion,
+        action: v.literal('clear-answer'),
       },
       parseManageDiscussionsInput,
     ),
@@ -84,7 +89,8 @@ const actions = {
     operationId: 'repository.discussion.close',
     input: parsedOperationInput(
       {
-        ...versionedDiscussion, action: v.literal('close'),
+        ...versionedDiscussion,
+        action: v.literal('close'),
       },
       parseManageDiscussionsInput,
     ),
@@ -93,7 +99,8 @@ const actions = {
     operationId: 'repository.discussion.reopen',
     input: parsedOperationInput(
       {
-        ...versionedDiscussion, action: v.literal('reopen'),
+        ...versionedDiscussion,
+        action: v.literal('reopen'),
       },
       parseManageDiscussionsInput,
     ),

@@ -20,7 +20,8 @@ const actions = {
     operationId: 'contract.issueTrace.link',
     input: parsedOperationInput(
       {
-        ...scope, action: v.literal('link'),
+        ...scope,
+        action: v.literal('link'),
       },
       parseManageIssueTracesInput,
     ),
@@ -29,7 +30,8 @@ const actions = {
     operationId: 'contract.issueTrace.unlink',
     input: parsedOperationInput(
       {
-        ...scope, action: v.literal('unlink'),
+        ...scope,
+        action: v.literal('unlink'),
       },
       parseManageIssueTracesInput,
     ),
@@ -39,9 +41,6 @@ const actions = {
 export const contract = {
   authentication: 'required',
   actions,
-  input: v.union([
-    actions.link.input,
-    actions.unlink.input,
-  ]),
+  input: v.union([actions.link.input, actions.unlink.input]),
   output,
 } as const

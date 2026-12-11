@@ -17,7 +17,9 @@ export function ToolsPage({
   return (
     <section className="grid gap-5" aria-labelledby="tools-heading">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="tools-heading" className="text-2xl font-semibold">業務工具</h1>
+        <h1 id="tools-heading" className="text-2xl font-semibold">
+          業務工具
+        </h1>
         {demoLink}
       </header>
       {groups.map(({ context, resources }) => (
@@ -26,7 +28,11 @@ export function ToolsPage({
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {resources.map(({ name, content }) => (
               <Card key={name} aria-label={name} role="region">
-                <CardHeader><CardTitle><h3>{name}</h3></CardTitle></CardHeader>
+                <CardHeader>
+                  <CardTitle>
+                    <h3>{name}</h3>
+                  </CardTitle>
+                </CardHeader>
                 <CardContent className="grid gap-2">{content}</CardContent>
               </Card>
             ))}

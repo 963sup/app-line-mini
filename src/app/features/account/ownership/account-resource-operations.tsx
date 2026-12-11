@@ -33,9 +33,10 @@ export function AccountResourceOperations({
   const eligibleOrganizations = accounts.filter(
     (entry) => entry.kind === 'Organization' && entry.canCreateEnterprise,
   )
-  const creationScope = kind === 'Organization'
-    ? accounts.find((entry) => entry.kind === 'User' && entry.id === subject)
-    : eligibleOrganizations.find((entry) => entry.id === initialOrganizationId)
+  const creationScope =
+    kind === 'Organization'
+      ? accounts.find((entry) => entry.kind === 'User' && entry.id === subject)
+      : eligibleOrganizations.find((entry) => entry.id === initialOrganizationId)
   const targets = accounts.filter((entry) => entry.kind === kind)
   const target = targets.find((entry) => entry.id === targetId)
   const refreshDirectory = () =>
@@ -54,7 +55,9 @@ export function AccountResourceOperations({
             >
               <NativeSelectOption value="">選擇起始組織</NativeSelectOption>
               {eligibleOrganizations.map((entry) => (
-                <NativeSelectOption key={entry.id} value={entry.id}>{entry.name}</NativeSelectOption>
+                <NativeSelectOption key={entry.id} value={entry.id}>
+                  {entry.name}
+                </NativeSelectOption>
               ))}
             </NativeSelect>
           </label>
@@ -83,7 +86,9 @@ export function AccountResourceOperations({
         >
           <NativeSelectOption value="">選擇{label}</NativeSelectOption>
           {targets.map((entry) => (
-            <NativeSelectOption key={entry.id} value={entry.id}>{entry.name}</NativeSelectOption>
+            <NativeSelectOption key={entry.id} value={entry.id}>
+              {entry.name}
+            </NativeSelectOption>
           ))}
         </NativeSelect>
       </label>
@@ -136,9 +141,10 @@ function AccountTargetOperations({
       onDeleted()
       await refreshDirectory()
     },
-    onSettled: () => client.invalidateQueries({
-      queryKey: accountManagementScope(subject, account.id),
-    }),
+    onSettled: () =>
+      client.invalidateQueries({
+        queryKey: accountManagementScope(subject, account.id),
+      }),
   })
   const version = ownership.isSuccess ? ownership.data?.version : undefined
 
@@ -165,18 +171,28 @@ function AccountTargetOperations({
       {allowDelete && version !== undefined && (
         <details className="rounded-md border p-3">
           <summary className="cursor-pointer font-medium">刪除</summary>
-          <form className="mt-2 grid gap-2" onSubmit={(event) => {
-            event.preventDefault()
-            if (!remove.isPending && confirmation === account.name) remove.mutate(version)
-          }}>
+          <form
+            className="mt-2 grid gap-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!remove.isPending && confirmation === account.name) remove.mutate(version)
+            }}
+          >
             <p className="text-sm text-muted-foreground">
               僅於本機 Playground 提供此入口；來源用例會重新驗證版本、資格及資源依賴。
             </p>
             <label className="grid gap-1">
               輸入「{account.name}」確認刪除
-              <Input value={confirmation} onChange={(event) => setConfirmation(event.target.value)} />
+              <Input
+                value={confirmation}
+                onChange={(event) => setConfirmation(event.target.value)}
+              />
             </label>
-            <Button type="submit" variant="destructive" disabled={remove.isPending || confirmation !== account.name}>
+            <Button
+              type="submit"
+              variant="destructive"
+              disabled={remove.isPending || confirmation !== account.name}
+            >
               確認刪除
             </Button>
             {remove.isError && <p role="alert">{failureText(remove.error)}</p>}

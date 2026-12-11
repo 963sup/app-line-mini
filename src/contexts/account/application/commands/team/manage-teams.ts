@@ -18,8 +18,7 @@ export async function manageTeams(
   input: TeamCommand,
   services: TeamManagement,
 ): Promise<
-  | { status: 'ok'; version: number }
-  | { status: 'forbidden' | 'conflict' | 'invalid' | 'not-found' }
+  { status: 'ok'; version: number } | { status: 'forbidden' | 'conflict' | 'invalid' | 'not-found' }
 > {
   const { accountId, expectedVersion } = input
   const state = await services.read(accountId)

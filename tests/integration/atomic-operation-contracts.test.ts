@@ -20,10 +20,7 @@ test('ownership creation has distinct organization and enterprise contracts', ()
   const create = { action: 'create', accountId: organizationId, name: '  Name  ' }
   assert.equal(v.parse(ownership.actions.createOrganization.input, create).name, 'Name')
   assert.equal(v.safeParse(ownership.actions.createEnterprise.input, create).success, false)
-  assert.equal(
-    v.safeParse(ownership.input, { ...create, accountId: enterpriseId }).success,
-    false,
-  )
+  assert.equal(v.safeParse(ownership.input, { ...create, accountId: enterpriseId }).success, false)
   assert.equal(
     v.safeParse(ownership.input, { ...create, accountId: enterpriseId, organizationId }).success,
     true,
@@ -39,12 +36,13 @@ test('ownership creation has distinct organization and enterprise contracts', ()
 })
 
 test('named operation schemas reject missing intent-specific fields and invalid pairings', () => {
-  const team = { accountId: organizationId, expectedVersion: 1, teamId: organizationId + '/' + uuid }
+  const team = {
+    accountId: organizationId,
+    expectedVersion: 1,
+    teamId: organizationId + '/' + uuid,
+  }
   assert.equal(v.safeParse(teams.input, { ...team, action: 'create' }).success, false)
-  assert.equal(
-    v.safeParse(teams.input, { ...team, action: 'create', name: 'Team' }).success,
-    true,
-  )
+  assert.equal(v.safeParse(teams.input, { ...team, action: 'create', name: 'Team' }).success, true)
   assert.equal(v.safeParse(membership.input, { ...team, action: 'grant' }).success, false)
   assert.equal(
     v.safeParse(membership.input, { ...team, action: 'grant', userId: 'user' }).success,
@@ -68,8 +66,16 @@ test('named operation schemas reject missing intent-specific fields and invalid 
       .success,
     false,
   )
-  assert.equal(v.safeParse(evidence.input, { ...scope, action: 'link', issueId: 'issue' }).success, false)
-  const relation = { ...scope, sourceId: 'issue', targetRepositoryId: 'repository', targetNumber: '1' }
+  assert.equal(
+    v.safeParse(evidence.input, { ...scope, action: 'link', issueId: 'issue' }).success,
+    false,
+  )
+  const relation = {
+    ...scope,
+    sourceId: 'issue',
+    targetRepositoryId: 'repository',
+    targetNumber: '1',
+  }
   assert.equal(
     v.safeParse(relations.input, { ...relation, kind: 'blocks', action: 'reparent' }).success,
     false,

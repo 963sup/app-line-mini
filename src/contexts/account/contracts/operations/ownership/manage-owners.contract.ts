@@ -18,10 +18,7 @@ const userId = v.custom<string>(
 const failure = v.object({
   status: v.picklist(['invalid', 'forbidden', 'conflict', 'last-owner', 'unauthenticated']),
 })
-const changeOutput = v.union([
-  v.object({ status: v.literal('ok'), version: v.number() }),
-  failure,
-])
+const changeOutput = v.union([v.object({ status: v.literal('ok'), version: v.number() }), failure])
 const inspectionOutput = v.union([
   v.object({
     status: v.literal('ok'),
@@ -39,7 +36,9 @@ const actions = {
   createOrganization: {
     operationId: 'account.organization.create',
     input: v.object({
-      accountId: organizationId, action: v.literal('create'), name,
+      accountId: organizationId,
+      action: v.literal('create'),
+      name,
     }),
     output: changeOutput,
   },
@@ -56,63 +55,84 @@ const actions = {
   deleteOrganization: {
     operationId: 'account.organization.delete',
     input: v.object({
-      accountId: organizationId, action: v.literal('delete'), expectedVersion,
+      accountId: organizationId,
+      action: v.literal('delete'),
+      expectedVersion,
     }),
     output: changeOutput,
   },
   inspectOrganization: {
     operationId: 'account.organization.inspect',
     input: v.object({
-      accountId: organizationId, action: v.literal('inspect'),
+      accountId: organizationId,
+      action: v.literal('inspect'),
     }),
     output: inspectionOutput,
   },
   createEnterprise: {
     operationId: 'account.enterprise.create',
     input: v.object({
-      accountId: enterpriseId, action: v.literal('create'), name, organizationId,
+      accountId: enterpriseId,
+      action: v.literal('create'),
+      name,
+      organizationId,
     }),
     output: changeOutput,
   },
   renameEnterprise: {
     operationId: 'account.enterprise.rename',
     input: v.object({
-      accountId: enterpriseId, action: v.literal('rename'), expectedVersion, name: requiredName,
+      accountId: enterpriseId,
+      action: v.literal('rename'),
+      expectedVersion,
+      name: requiredName,
     }),
     output: changeOutput,
   },
   deleteEnterprise: {
     operationId: 'account.enterprise.delete',
     input: v.object({
-      accountId: enterpriseId, action: v.literal('delete'), expectedVersion,
+      accountId: enterpriseId,
+      action: v.literal('delete'),
+      expectedVersion,
     }),
     output: changeOutput,
   },
   inspectEnterprise: {
     operationId: 'account.enterprise.inspect',
     input: v.object({
-      accountId: enterpriseId, action: v.literal('inspect'),
+      accountId: enterpriseId,
+      action: v.literal('inspect'),
     }),
     output: inspectionOutput,
   },
   grant: {
     operationId: 'account.owner.grant',
     input: v.object({
-      accountId, action: v.literal('grant'), expectedVersion, userId,
+      accountId,
+      action: v.literal('grant'),
+      expectedVersion,
+      userId,
     }),
     output: changeOutput,
   },
   remove: {
     operationId: 'account.owner.remove',
     input: v.object({
-      accountId, action: v.literal('remove'), expectedVersion, userId,
+      accountId,
+      action: v.literal('remove'),
+      expectedVersion,
+      userId,
     }),
     output: changeOutput,
   },
   transfer: {
     operationId: 'account.owner.transfer',
     input: v.object({
-      accountId, action: v.literal('transfer'), expectedVersion, userId,
+      accountId,
+      action: v.literal('transfer'),
+      expectedVersion,
+      userId,
     }),
     output: changeOutput,
   },

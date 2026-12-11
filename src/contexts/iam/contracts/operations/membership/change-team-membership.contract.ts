@@ -22,7 +22,8 @@ const actions = {
     operationId: 'iam.teamMembership.grant',
     input: parsedOperationInput(
       {
-        ...scope, action: v.literal('grant'),
+        ...scope,
+        action: v.literal('grant'),
       },
       parseChangeTeamMembershipInput,
     ),
@@ -31,7 +32,8 @@ const actions = {
     operationId: 'iam.teamMembership.revoke',
     input: parsedOperationInput(
       {
-        ...scope, action: v.literal('revoke'),
+        ...scope,
+        action: v.literal('revoke'),
       },
       parseChangeTeamMembershipInput,
     ),
@@ -42,9 +44,6 @@ export const contract = {
   authentication: 'required',
   http: { method: 'POST', path: '/api/iam/change-team-membership', status: 200 },
   actions,
-  input: v.union([
-    actions.grant.input,
-    actions.revoke.input,
-  ]),
+  input: v.union([actions.grant.input, actions.revoke.input]),
   output,
 } as const

@@ -25,7 +25,10 @@ const actions = {
     operationId: 'repository.milestone.create',
     input: parsedOperationInput(
       {
-        ...scope, ...fields, version, action: v.literal('create'),
+        ...scope,
+        ...fields,
+        version,
+        action: v.literal('create'),
       },
       parseManageMilestonesInput,
     ),
@@ -34,7 +37,10 @@ const actions = {
     operationId: 'repository.milestone.update',
     input: parsedOperationInput(
       {
-        ...scope, ...fields, version, action: v.literal('edit'),
+        ...scope,
+        ...fields,
+        version,
+        action: v.literal('edit'),
       },
       parseManageMilestonesInput,
     ),
@@ -43,7 +49,9 @@ const actions = {
     operationId: 'repository.milestone.delete',
     input: parsedOperationInput(
       {
-        ...scope, version, action: v.literal('delete'),
+        ...scope,
+        version,
+        action: v.literal('delete'),
       },
       parseManageMilestonesInput,
     ),
@@ -52,7 +60,9 @@ const actions = {
     operationId: 'repository.milestone.close',
     input: parsedOperationInput(
       {
-        ...scope, version, action: v.literal('close'),
+        ...scope,
+        version,
+        action: v.literal('close'),
       },
       parseManageMilestonesInput,
     ),
@@ -61,7 +71,9 @@ const actions = {
     operationId: 'repository.milestone.reopen',
     input: parsedOperationInput(
       {
-        ...scope, version, action: v.literal('reopen'),
+        ...scope,
+        version,
+        action: v.literal('reopen'),
       },
       parseManageMilestonesInput,
     ),
@@ -70,7 +82,10 @@ const actions = {
     operationId: 'repository.milestoneAssignment.create',
     input: parsedOperationInput(
       {
-        ...scope, issueId, previousId: v.nullable(v.string()), action: v.literal('assign'),
+        ...scope,
+        issueId,
+        previousId: v.nullable(v.string()),
+        action: v.literal('assign'),
       },
       parseManageMilestonesInput,
     ),
@@ -79,7 +94,9 @@ const actions = {
     operationId: 'repository.milestoneAssignment.delete',
     input: parsedOperationInput(
       {
-        ...scope, issueId, action: v.literal('unassign'),
+        ...scope,
+        issueId,
+        action: v.literal('unassign'),
       },
       parseManageMilestonesInput,
     ),

@@ -23,7 +23,11 @@ const actions = {
     operationId: 'account.team.create',
     input: parsedOperationInput(
       {
-        ...scope, teamId, name, parentTeamId: v.optional(teamId), action: v.literal('create'),
+        ...scope,
+        teamId,
+        name,
+        parentTeamId: v.optional(teamId),
+        action: v.literal('create'),
       },
       parseManageTeamsInput,
     ),
@@ -32,7 +36,10 @@ const actions = {
     operationId: 'account.team.rename',
     input: parsedOperationInput(
       {
-        ...scope, teamId, name, action: v.literal('rename'),
+        ...scope,
+        teamId,
+        name,
+        action: v.literal('rename'),
       },
       parseManageTeamsInput,
     ),
@@ -41,7 +48,9 @@ const actions = {
     operationId: 'account.team.delete',
     input: parsedOperationInput(
       {
-        ...scope, teamId, action: v.literal('delete'),
+        ...scope,
+        teamId,
+        action: v.literal('delete'),
       },
       parseManageTeamsInput,
     ),
@@ -50,7 +59,10 @@ const actions = {
     operationId: 'account.team.setParent',
     input: parsedOperationInput(
       {
-        ...scope, teamId, parentTeamId: v.nullable(teamId), action: v.literal('set-parent'),
+        ...scope,
+        teamId,
+        parentTeamId: v.nullable(teamId),
+        action: v.literal('set-parent'),
       },
       parseManageTeamsInput,
     ),
@@ -59,7 +71,9 @@ const actions = {
     operationId: 'account.enterpriseAffiliation.attach',
     input: parsedOperationInput(
       {
-        ...scope, enterpriseId, action: v.literal('affiliate'),
+        ...scope,
+        enterpriseId,
+        action: v.literal('affiliate'),
       },
       parseManageTeamsInput,
     ),
@@ -68,7 +82,9 @@ const actions = {
     operationId: 'account.enterpriseAffiliation.detach',
     input: parsedOperationInput(
       {
-        ...scope, enterpriseId, action: v.literal('detach'),
+        ...scope,
+        enterpriseId,
+        action: v.literal('detach'),
       },
       parseManageTeamsInput,
     ),
@@ -77,7 +93,9 @@ const actions = {
     operationId: 'account.enterpriseTeamLink.create',
     input: parsedOperationInput(
       {
-        ...scope, teamId, action: v.literal('link'),
+        ...scope,
+        teamId,
+        action: v.literal('link'),
       },
       parseManageTeamsInput,
     ),
@@ -86,7 +104,9 @@ const actions = {
     operationId: 'account.enterpriseTeamLink.delete',
     input: parsedOperationInput(
       {
-        ...scope, teamId, action: v.literal('unlink'),
+        ...scope,
+        teamId,
+        action: v.literal('unlink'),
       },
       parseManageTeamsInput,
     ),

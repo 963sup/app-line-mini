@@ -22,7 +22,9 @@ const actions = {
     operationId: 'repository.subIssue.link',
     input: parsedOperationInput(
       {
-        ...scope, kind: v.literal('sub-issue'), action: v.literal('link'),
+        ...scope,
+        kind: v.literal('sub-issue'),
+        action: v.literal('link'),
       },
       parseManageIssueRelationsInput,
     ),
@@ -31,7 +33,9 @@ const actions = {
     operationId: 'repository.subIssue.unlink',
     input: parsedOperationInput(
       {
-        ...scope, kind: v.literal('sub-issue'), action: v.literal('unlink'),
+        ...scope,
+        kind: v.literal('sub-issue'),
+        action: v.literal('unlink'),
       },
       parseManageIssueRelationsInput,
     ),
@@ -52,7 +56,9 @@ const actions = {
     operationId: 'repository.issueDependency.link',
     input: parsedOperationInput(
       {
-        ...scope, kind: v.literal('blocks'), action: v.literal('link'),
+        ...scope,
+        kind: v.literal('blocks'),
+        action: v.literal('link'),
       },
       parseManageIssueRelationsInput,
     ),
@@ -61,7 +67,9 @@ const actions = {
     operationId: 'repository.issueDependency.unlink',
     input: parsedOperationInput(
       {
-        ...scope, kind: v.literal('blocks'), action: v.literal('unlink'),
+        ...scope,
+        kind: v.literal('blocks'),
+        action: v.literal('unlink'),
       },
       parseManageIssueRelationsInput,
     ),

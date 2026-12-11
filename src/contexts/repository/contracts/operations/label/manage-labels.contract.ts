@@ -28,7 +28,10 @@ const actions = {
     operationId: 'repository.label.create',
     input: parsedOperationInput(
       {
-        ...scope, ...fields, version, action: v.literal('create'),
+        ...scope,
+        ...fields,
+        version,
+        action: v.literal('create'),
       },
       parseManageLabelsInput,
     ),
@@ -37,7 +40,10 @@ const actions = {
     operationId: 'repository.label.update',
     input: parsedOperationInput(
       {
-        ...scope, ...fields, version, action: v.literal('edit'),
+        ...scope,
+        ...fields,
+        version,
+        action: v.literal('edit'),
       },
       parseManageLabelsInput,
     ),
@@ -46,7 +52,9 @@ const actions = {
     operationId: 'repository.label.delete',
     input: parsedOperationInput(
       {
-        ...scope, version, action: v.literal('delete'),
+        ...scope,
+        version,
+        action: v.literal('delete'),
       },
       parseManageLabelsInput,
     ),
@@ -55,7 +63,9 @@ const actions = {
     operationId: 'repository.labelAssignment.create',
     input: parsedOperationInput(
       {
-        ...scope, target, action: v.literal('assign'),
+        ...scope,
+        target,
+        action: v.literal('assign'),
       },
       parseManageLabelsInput,
     ),
@@ -64,7 +74,9 @@ const actions = {
     operationId: 'repository.labelAssignment.delete',
     input: parsedOperationInput(
       {
-        ...scope, target, action: v.literal('unassign'),
+        ...scope,
+        target,
+        action: v.literal('unassign'),
       },
       parseManageLabelsInput,
     ),

@@ -14,7 +14,8 @@ const actions = {
     operationId: 'repository.issueEvidence.link',
     input: parsedOperationInput(
       {
-        ...scope, action: v.literal('link'),
+        ...scope,
+        action: v.literal('link'),
       },
       parseManageIssueEvidenceInput,
     ),
@@ -23,7 +24,8 @@ const actions = {
     operationId: 'repository.issueEvidence.unlink',
     input: parsedOperationInput(
       {
-        ...scope, action: v.literal('unlink'),
+        ...scope,
+        action: v.literal('unlink'),
       },
       parseManageIssueEvidenceInput,
     ),
@@ -33,9 +35,6 @@ const actions = {
 export const contract = {
   authentication: 'required',
   actions,
-  input: v.union([
-    actions.link.input,
-    actions.unlink.input,
-  ]),
+  input: v.union([actions.link.input, actions.unlink.input]),
   output,
 } as const

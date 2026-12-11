@@ -54,7 +54,9 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   await page.goto(demoPath)
   await playground.getByRole('link', { name: '業務情境' }).click()
   await page.getByRole('link', { name: '開啟 Demo Project' }).click()
-  await expect(page.locator('.mini-app-content').getByText(issueTitle, { exact: true })).toBeVisible()
+  await expect(
+    page.locator('.mini-app-content').getByText(issueTitle, { exact: true }),
+  ).toBeVisible()
   await page.goto(demoPath)
   await playground.getByRole('link', { name: '業務工具' }).click()
   await playground.getByRole('link', { name: '操作與事件' }).click()
@@ -159,7 +161,6 @@ test('從 Playground 安排跨日行程、處理版本衝突並取消', async ({
   await page.goto(url.href)
   await expect(official.getByText('已取消', { exact: true })).toBeVisible()
 })
-
 
 test('業務工具按資源執行組織生命週期', async ({ page, baseURL }) => {
   test.setTimeout(120_000)

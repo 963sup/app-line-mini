@@ -65,16 +65,29 @@ export const nativeToolsInput = v.pipe(
         return true
       case 'event':
       case 'reminder':
-        return input.action === 'list' || input.action === 'create' || input.action === 'edit' ||
-          input.action === 'cancel' || input.action === 'complete'
+        return (
+          input.action === 'list' ||
+          input.action === 'create' ||
+          input.action === 'edit' ||
+          input.action === 'cancel' ||
+          input.action === 'complete'
+        )
       case 'announcement':
-        return input.action === 'list' || input.action === 'publish' ||
-          input.action === 'revise' || input.action === 'withdraw'
+        return (
+          input.action === 'list' ||
+          input.action === 'publish' ||
+          input.action === 'revise' ||
+          input.action === 'withdraw'
+        )
       case 'expense':
-        return input.action === 'list' || input.action === 'submit' ||
-          input.action === 'approve' || input.action === 'reject'
+        return (
+          input.action === 'list' ||
+          input.action === 'submit' ||
+          input.action === 'approve' ||
+          input.action === 'reject'
+        )
     }
-    }, '無效的資源操作組合'),
+  }, '無效的資源操作組合'),
 )
 
 export type NativeToolsInput = v.InferOutput<typeof nativeToolsInput>
