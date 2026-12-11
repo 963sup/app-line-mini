@@ -143,5 +143,8 @@ test('來源分頁維持現行 Team、摘要、內容與 Owner 授權', async (t
     inclusive: true,
     limit: 2,
   })
-  assert.deepEqual(overlapping.map(({ id }) => id), ['a', 'b'])
+  assert.deepEqual(
+    overlapping.map(({ id }) => id),
+    ['a', 'b'],
+  )
 })
