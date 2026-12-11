@@ -1,6 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { safeParse } from 'valibot'
+import { operationOutputFor } from '../../src/core/operation/contract.ts'
+import { contract as appointment } from '../../src/contexts/schedule/contracts/operations/appointment/appointment.contract.ts'
 import { contract as schedule } from '../../src/contexts/schedule/contracts/operations/calendar-entry/calendar-entry.contract.ts'
 import { contract as content } from '../../src/contexts/content/contracts/operations/announcement/announcement.contract.ts'
 import { contract as finance } from '../../src/contexts/finance/contracts/operations/expense-claim/expense-claim.contract.ts'
@@ -32,6 +34,42 @@ test('source contracts distinguish event and reminder transitions', () => {
     }).success,
     true,
   )
+})
+
+test('calendar entry results follow the requested operation', () => {
+  const scheduled = { status: 'ok', id: scope.id, title: 'Event', date: null }
+  const list = { status: 'ok', rows: [], nextCursor: null, canWrite: true }
+  const cancelled = { status: 'ok', id: scope.id, cancelledAt: 1 }
+  const completed = { status: 'ok', id: scope.id, completedAt: 2 }
+  for (const [action, success] of [
+    ['list', list],
+    ['create', scheduled],
+    ['reschedule', scheduled],
+    ['cancel', cancelled],
+    ['complete', completed],
+  ] as const) {
+    const output = operationOutputFor(schedule, { action })
+    assert.equal(safeParse(output, success).success, true, action)
+    assert.equal(safeParse(output, { status: 'ok' }).success, false, action)
+    assert.equal(safeParse(output, action === 'list' ? scheduled : list).success, false, action)
+    assert.equal(safeParse(output, { status: 'forbidden' }).success, true, action)
+  }
+  assert.equal(safeParse(schedule.actions.cancelReminder.output, completed).success, false)
+  assert.equal(safeParse(schedule.actions.completeReminder.output, cancelled).success, false)
+})
+
+test('appointment queries require their own payload and commands report the resulting state', () => {
+  const record = { id: scope.id, version: 1, title: 'Appointment', startsAt: 1, endsAt: 2 }
+  const scheduled = { status: 'ok', record: { ...record, state: 'scheduled' } }
+  const cancelled = { status: 'ok', record: { ...record, state: 'cancelled' } }
+  const list = { status: 'ok', appointments: [scheduled.record] }
+  assert.equal(safeParse(appointment.actions.list.output, list).success, true)
+  assert.equal(safeParse(appointment.actions.agenda.output, list).success, false)
+  assert.equal(safeParse(appointment.actions.read.output, { status: 'ok' }).success, false)
+  assert.equal(safeParse(appointment.actions.schedule.output, scheduled).success, true)
+  assert.equal(safeParse(appointment.actions.reschedule.output, cancelled).success, false)
+  assert.equal(safeParse(appointment.actions.cancel.output, cancelled).success, true)
+  assert.equal(safeParse(appointment.actions.cancel.output, scheduled).success, false)
 })
 
 test('announcement revision and expense review remain separate named intents', () => {

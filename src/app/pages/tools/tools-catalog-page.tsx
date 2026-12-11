@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/compon
 /** Resource groups arrange existing features; operations and authorization stay with their owners. */
 export type ToolGroup = {
   context: string
-  resources: readonly { name: string; content: ReactNode }[]
+  resources: readonly { id?: string; name: string; content: ReactNode }[]
 }
 
 export function ToolsCatalog({
@@ -26,8 +26,8 @@ export function ToolsCatalog({
         <section key={context} aria-label={context} className="grid gap-2">
           <h2 className="text-lg font-semibold">{context}</h2>
           <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {resources.map(({ name, content }) => (
-              <Card key={name} aria-label={name} role="region" className="min-w-0">
+            {resources.map(({ id, name, content }) => (
+              <Card key={id ?? name} aria-label={name} role="region" className="min-w-0">
                 <CardHeader>
                   <CardTitle>
                     <h3>{name}</h3>

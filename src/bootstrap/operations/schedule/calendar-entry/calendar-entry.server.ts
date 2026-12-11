@@ -56,11 +56,22 @@ export function performCalendarEntry(
         } as const
       }
       const store = calendarEntryStore(db, tx, { ...scope, id: input.id })
-      if (input.action === 'create')
-        return { status: (await createCalendarEntry(input, access, store)).status }
-      const command =
-        input.action === 'reschedule' ? input : { action: input.action, now: Date.now() }
-      return { status: (await manageCalendarEntry(command, access, store, kind)).status }
+      const result =
+        input.action === 'create'
+          ? await createCalendarEntry(input, access, store)
+          : await manageCalendarEntry(
+              input.action === 'reschedule' ? input : { action: input.action, now: Date.now() },
+              access,
+              store,
+              kind,
+            )
+      if (result.status !== 'ok') return result
+      const { record } = result
+      if (input.action === 'cancel')
+        return { status: 'ok', id: record.id, cancelledAt: record.cancelledAt } as const
+      if (input.action === 'complete' && record.kind === 'reminder')
+        return { status: 'ok', id: record.id, completedAt: record.completedAt } as const
+      return { status: 'ok', id: record.id, title: record.title, date: record.date } as const
     }),
   )
 }

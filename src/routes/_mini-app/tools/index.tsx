@@ -6,6 +6,7 @@ import { DemoRoute, PlaygroundJourneyRoute } from './-demo-links'
 import { ToolsPage } from '../../../app/pages/tools/tools-page'
 import { AccountResourceOperations } from '../../../app/features/account'
 import { WritableRepositoryPicker, useWritableRepositories } from '../../../app/features/repository'
+import { calendarEntryResources } from '../../../app/features/schedule/calendar-entry'
 import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
 import { Button, buttonVariants } from '../../../shadcn/components/ui/button'
 
@@ -530,6 +531,7 @@ function ToolsIndexRoute() {
           context: 'Schedule',
           resources: [
             {
+              id: calendarEntryResources.event,
               name: '行程',
               content: (
                 <>
@@ -540,6 +542,7 @@ function ToolsIndexRoute() {
               ),
             },
             {
+              id: calendarEntryResources.reminder,
               name: '提醒',
               content: (
                 <>

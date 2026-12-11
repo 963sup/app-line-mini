@@ -18,7 +18,7 @@ async function requestAppointment(command: InputCommand, signal?: AbortSignal) {
     body: JSON.stringify(v.parse(contract.input, command)),
     signal,
   })
-  const result = v.safeParse(contract.output, await response.json())
+  const result = v.safeParse(contract.outputFor(command), await response.json())
   if (!result.success) throw response
   if (result.output.status !== 'ok') throw result.output
   if (!response.ok) throw response

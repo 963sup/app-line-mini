@@ -14,9 +14,46 @@ const target = { ...scope, id }
 const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(512))
 const date = v.nullable(v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/u)))
 
+const readFailure = v.object({
+  status: v.picklist(['unauthenticated', 'forbidden', 'not-found']),
+})
+const invalidWrite = v.object({ status: v.literal('invalid') })
+const listOutput = v.union([
+  v.object({
+    status: v.literal('ok'),
+    rows: v.array(v.object({ id, title, date, completed: v.boolean() })),
+    nextCursor: v.nullable(id),
+    canWrite: v.boolean(),
+  }),
+  readFailure,
+])
+const scheduledOutput = v.union([
+  v.object({ status: v.literal('ok'), id, title, date }),
+  readFailure,
+  invalidWrite,
+])
+const cancelOutput = v.union([
+  v.object({ status: v.literal('ok'), id, cancelledAt: v.number() }),
+  readFailure,
+  invalidWrite,
+])
+const completeOutput = v.union([
+  v.object({ status: v.literal('ok'), id, completedAt: v.number() }),
+  readFailure,
+  invalidWrite,
+])
+const outputByAction = {
+  list: listOutput,
+  create: scheduledOutput,
+  reschedule: scheduledOutput,
+  cancel: cancelOutput,
+  complete: completeOutput,
+}
+
 const actions = {
   listEvent: {
     operationId: 'schedule.calendarEvent.list',
+    output: listOutput,
     input: v.object({
       ...scope,
       cursor: v.optional(id),
@@ -26,6 +63,7 @@ const actions = {
   },
   createEvent: {
     operationId: 'schedule.calendarEvent.create',
+    output: scheduledOutput,
     input: v.object({
       ...target,
       title,
@@ -36,6 +74,7 @@ const actions = {
   },
   rescheduleEvent: {
     operationId: 'schedule.calendarEvent.reschedule',
+    output: scheduledOutput,
     input: v.object({
       ...target,
       title,
@@ -48,6 +87,7 @@ const actions = {
   },
   cancelEvent: {
     operationId: 'schedule.calendarEvent.cancel',
+    output: cancelOutput,
     input: v.object({
       ...target,
       kind: v.literal('event'),
@@ -56,6 +96,7 @@ const actions = {
   },
   listReminder: {
     operationId: 'schedule.reminder.list',
+    output: listOutput,
     input: v.object({
       ...scope,
       cursor: v.optional(id),
@@ -65,6 +106,7 @@ const actions = {
   },
   createReminder: {
     operationId: 'schedule.reminder.create',
+    output: scheduledOutput,
     input: v.object({
       ...target,
       title,
@@ -75,6 +117,7 @@ const actions = {
   },
   rescheduleReminder: {
     operationId: 'schedule.reminder.reschedule',
+    output: scheduledOutput,
     input: v.object({
       ...target,
       title,
@@ -87,6 +130,7 @@ const actions = {
   },
   cancelReminder: {
     operationId: 'schedule.reminder.cancel',
+    output: cancelOutput,
     input: v.object({
       ...target,
       kind: v.literal('reminder'),
@@ -95,13 +139,14 @@ const actions = {
   },
   completeReminder: {
     operationId: 'schedule.reminder.complete',
+    output: completeOutput,
     input: v.object({
       ...target,
       kind: v.literal('reminder'),
       action: v.literal('complete'),
     }),
   },
-}
+} as const
 
 export const contract = {
   authentication: 'required',
@@ -117,24 +162,9 @@ export const contract = {
     actions.cancelReminder.input,
     actions.completeReminder.input,
   ]),
-  output: v.union([
-    v.object({
-      status: v.literal('ok'),
-      rows: v.array(v.object({ id, title, date, completed: v.boolean() })),
-      nextCursor: v.nullable(id),
-      canWrite: v.boolean(),
-    }),
-    v.object({
-      status: v.picklist([
-        'ok',
-        'invalid',
-        'forbidden',
-        'not-found',
-        'conflict',
-        'unauthenticated',
-      ]),
-    }),
-  ]),
+  outputFor({ action }: { action: keyof typeof outputByAction }) {
+    return outputByAction[action]
+  },
 } as const
 
 export type CalendarEntryOperation = v.InferOutput<typeof contract.input>

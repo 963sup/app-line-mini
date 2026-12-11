@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { Suspense, useState, type FormEvent, type ReactNode } from 'react'
 import {
   infiniteQueryOptions,
   useInfiniteQuery,
@@ -10,9 +10,11 @@ import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
 import { run } from '../../../../routes/functions/schedule/calendar-entry/calendar-entry.functions'
 import type { CalendarEntryOperation } from '../../../../contexts/schedule/contracts/operations/calendar-entry/calendar-entry.contract'
+import { calendarEntryOperations } from './calendar-entry-operations'
 
 type Scope = { subject: string; ownerId: string; repositoryId: string }
 type Kind = 'event' | 'reminder'
+type Action = CalendarEntryOperation['action']
 type Write = Exclude<CalendarEntryOperation, { action: 'list' }>
 type Entry = { id: string; title: string; date: string | null; completed: boolean }
 
@@ -38,10 +40,12 @@ function calendarOptions(scope: Scope, kind: Kind) {
 export function RepositoryCalendarEntries({
   scope,
   kind,
+  operation,
   onChanged,
 }: {
   scope: Scope
   kind: Kind
+  operation?: Action
   onChanged?(): Promise<void>
 }) {
   const client = useQueryClient()
@@ -51,6 +55,7 @@ export function RepositoryCalendarEntries({
     mutationFn: async (data: Write) => {
       const result = await run({ data })
       if (result.status !== 'ok') throw result
+      return data.action
     },
     onSuccess: () => setDraft(undefined),
     onSettled: () =>
@@ -62,6 +67,8 @@ export function RepositoryCalendarEntries({
   const canWrite = query.data?.pages[0]?.canWrite
   const rows = query.data?.pages.flatMap((page) => page.rows) ?? []
   const label = kind === 'event' ? '日期行程' : '提醒'
+  const show = (action: Action) => operation === undefined || operation === action
+  const outcomes = { create: '已建立', reschedule: '已改期', cancel: '已取消', complete: '已完成' }
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -90,9 +97,16 @@ export function RepositoryCalendarEntries({
     <section aria-label={label + '操作'} className="grid gap-2">
       <h3>{label}清單</h3>
       {query.isPending && <p role="status">載入{label}…</p>}
+      {operation === 'list' && query.isSuccess && rows.length === 0 && (
+        <p role="status">沒有{label}</p>
+      )}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
-      {canWrite && !draft && (
+      {operation && change.isSuccess && <p role="status">{outcomes[change.data]}</p>}
+      {operation && operation !== 'list' && canWrite === false && (
+        <p role="status">這個儲存庫目前無法執行此操作。</p>
+      )}
+      {show('create') && canWrite && !draft && (
         <Button variant="outline" onClick={() => setDraft({ id: crypto.randomUUID() })}>
           建立{label}
         </Button>
@@ -126,48 +140,61 @@ export function RepositoryCalendarEntries({
           </div>
         </form>
       )}
-      <ul className="resource-list">
-        {rows.map((row) => (
-          <li key={row.id} className="resource-list-row">
-            <strong>{row.title}</strong>
-            <span>{row.date ?? '日期未定'}</span>
-            {row.completed && <span>已結案</span>}
-            {canWrite && !row.completed && (
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={!!draft || change.isPending}
-                  onClick={() => setDraft({ id: row.id, current: row })}
-                >
-                  編輯
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={change.isPending}
-                  onClick={() => change.mutate({ ...scope, kind, id: row.id, action: 'cancel' })}
-                >
-                  取消安排
-                </Button>
-                {kind === 'reminder' && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={change.isPending}
-                    onClick={() =>
-                      change.mutate({ ...scope, kind: 'reminder', id: row.id, action: 'complete' })
-                    }
-                  >
-                    結案
-                  </Button>
-                )}
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      {query.hasNextPage && (
+      {operation !== 'create' && (
+        <ul className="resource-list">
+          {rows.map((row) => (
+            <li key={row.id} className="resource-list-row">
+              <strong>{row.title}</strong>
+              <span>{row.date ?? '日期未定'}</span>
+              {row.completed && <span>已結案</span>}
+              {canWrite && !row.completed && (
+                <div className="flex flex-wrap gap-2">
+                  {show('reschedule') && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={!!draft || change.isPending}
+                      onClick={() => setDraft({ id: row.id, current: row })}
+                    >
+                      編輯
+                    </Button>
+                  )}
+                  {show('cancel') && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={change.isPending}
+                      onClick={() =>
+                        change.mutate({ ...scope, kind, id: row.id, action: 'cancel' })
+                      }
+                    >
+                      取消安排
+                    </Button>
+                  )}
+                  {kind === 'reminder' && show('complete') && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={change.isPending}
+                      onClick={() =>
+                        change.mutate({
+                          ...scope,
+                          kind: 'reminder',
+                          id: row.id,
+                          action: 'complete',
+                        })
+                      }
+                    >
+                      結案
+                    </Button>
+                  )}
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {operation !== 'create' && query.hasNextPage && (
         <Button
           variant="outline"
           disabled={query.isFetchingNextPage}
@@ -177,5 +204,52 @@ export function RepositoryCalendarEntries({
         </Button>
       )}
     </section>
+  )
+}
+
+const operationLabels = {
+  list: '查閱',
+  create: '建立',
+  reschedule: '改期',
+  cancel: '取消',
+  complete: '完成',
+} satisfies Record<Action, string>
+
+/** Mounts only the selected source operation and keeps resource selection with the caller. */
+export function CalendarEntryOperationPicker({
+  kind,
+  render,
+}: {
+  kind: Kind
+  render(operation: Action): ReactNode
+}) {
+  const [selected, setSelected] = useState<Action>()
+  const operations = calendarEntryOperations[kind]
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap gap-1" role="group" aria-label="日曆操作">
+        {(Object.keys(operations) as Action[]).map((action) => {
+          const id =
+            action === 'complete' ? calendarEntryOperations.reminder.complete : operations[action]
+          return (
+            <Button
+              key={id}
+              data-operation-id={id}
+              type="button"
+              variant="outline"
+              aria-pressed={selected === action}
+              onClick={() => setSelected(selected === action ? undefined : action)}
+            >
+              {operationLabels[action]}
+            </Button>
+          )
+        })}
+      </div>
+      {selected && (
+        <Suspense key={selected} fallback={<p role="status">載入來源操作…</p>}>
+          {render(selected)}
+        </Suspense>
+      )}
+    </div>
   )
 }

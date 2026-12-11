@@ -12,13 +12,57 @@ const scope = { ...reference, repositoryId: v.optional(id), expectedSubject }
 const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(512))
 const instant = v.pipe(v.number(), v.safeInteger())
 
+const record = v.object({
+  id,
+  version,
+  title,
+  startsAt: instant,
+  endsAt: instant,
+  state: v.picklist(['scheduled', 'cancelled']),
+})
+const readFailure = v.object({
+  status: v.picklist(['forbidden', 'unauthenticated', 'not-found', 'invalid']),
+})
+const writeFailure = v.object({
+  status: v.picklist(['forbidden', 'unauthenticated', 'not-found', 'conflict', 'invalid']),
+})
+const scheduledOutput = v.union([
+  v.object({
+    status: v.literal('ok'),
+    record: v.object({ ...record.entries, state: v.literal('scheduled') }),
+  }),
+  writeFailure,
+])
+const outputByAction = {
+  read: v.union([v.object({ status: v.literal('ok'), record }), readFailure]),
+  agenda: v.union([
+    v.object({ status: v.literal('ok'), entries: v.array(v.object({ ...reference, record })) }),
+    readFailure,
+  ]),
+  list: v.union([
+    v.object({ status: v.literal('ok'), appointments: v.array(record) }),
+    readFailure,
+  ]),
+  schedule: scheduledOutput,
+  reschedule: scheduledOutput,
+  cancel: v.union([
+    v.object({
+      status: v.literal('ok'),
+      record: v.object({ ...record.entries, state: v.literal('cancelled') }),
+    }),
+    writeFailure,
+  ]),
+}
+
 const actions = {
   read: {
     operationId: 'schedule.appointment.read',
+    output: outputByAction.read,
     input: v.object({ ...scope, action: v.literal('read') }),
   },
   agenda: {
     operationId: 'schedule.appointment.agenda',
+    output: outputByAction.agenda,
     input: v.object({
       action: v.literal('agenda'),
       expectedSubject,
@@ -27,10 +71,12 @@ const actions = {
   },
   list: {
     operationId: 'schedule.appointment.list',
+    output: outputByAction.list,
     input: v.object({ action: v.literal('list'), expectedSubject }),
   },
   schedule: {
     operationId: 'schedule.appointment.schedule',
+    output: outputByAction.schedule,
     input: v.object({
       ...scope,
       action: v.literal('schedule'),
@@ -41,6 +87,7 @@ const actions = {
   },
   reschedule: {
     operationId: 'schedule.appointment.reschedule',
+    output: outputByAction.reschedule,
     input: v.object({
       ...scope,
       action: v.literal('reschedule'),
@@ -52,6 +99,7 @@ const actions = {
   },
   cancel: {
     operationId: 'schedule.appointment.cancel',
+    output: outputByAction.cancel,
     input: v.object({ ...scope, action: v.literal('cancel'), version }),
   },
 } as const
@@ -64,29 +112,12 @@ const input = v.variant('action', [
   actions.reschedule.input,
   actions.cancel.input,
 ])
-const record = v.object({
-  id,
-  version,
-  title,
-  startsAt: instant,
-  endsAt: instant,
-  state: v.picklist(['scheduled', 'cancelled']),
-})
-
 export const contract = {
   authentication: 'required',
   actions,
   input,
-  output: v.union([
-    v.object({ status: v.literal('ok'), appointments: v.array(record) }),
-    v.object({
-      status: v.literal('ok'),
-      entries: v.array(v.object({ ...reference, record })),
-    }),
-    v.object({ status: v.literal('ok'), record: v.optional(record) }),
-    v.object({
-      status: v.picklist(['forbidden', 'unauthenticated', 'invalid', 'conflict', 'not-found']),
-    }),
-  ]),
+  outputFor({ action }: { action: keyof typeof outputByAction }) {
+    return outputByAction[action]
+  },
   http: { method: 'POST', path: '/api/schedule/appointments', status: 200 },
 } as const

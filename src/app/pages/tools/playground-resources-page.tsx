@@ -66,7 +66,11 @@ import {
   PersonalExpenseReview,
   RepositoryExpenseClaims,
 } from '../../features/finance/expense-claim'
-import { RepositoryCalendarEntries } from '../../features/schedule/calendar-entry'
+import {
+  CalendarEntryOperationPicker,
+  calendarEntryResources,
+  RepositoryCalendarEntries,
+} from '../../features/schedule/calendar-entry'
 import { KnowledgeEntries } from '../../features/knowledge'
 import { RecognitionReview } from '../../workflows/contract-registration'
 import { ContractItemTraces } from '../../widgets/contract-trace'
@@ -1149,18 +1153,30 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
     {
       context: 'Schedule',
       resources: [
-        panel(
-          '行程',
-          ['建立', '查閱', '改期', '取消'],
-          repo((selection) => <RepositoryCalendarEntries scope={scope(selection)} kind="event" />),
-        ),
-        panel(
-          '提醒',
-          ['建立', '查閱', '改期', '完成', '取消'],
-          repo((selection) => (
-            <RepositoryCalendarEntries scope={scope(selection)} kind="reminder" />
-          )),
-        ),
+        ...(
+          [
+            { kind: 'event', name: '行程' },
+            { kind: 'reminder', name: '提醒' },
+          ] as const
+        ).map(({ kind, name }) => ({
+          id: calendarEntryResources[kind],
+          name,
+          content: (
+            <CalendarEntryOperationPicker
+              kind={kind}
+              render={(operation) =>
+                repo((selection) => (
+                  <RepositoryCalendarEntries
+                    key={selection.repositoryId}
+                    scope={scope(selection)}
+                    kind={kind}
+                    operation={operation}
+                  />
+                ))
+              }
+            />
+          ),
+        })),
         panel(
           '個人行程',
           ['建立', '查閱', '改期', '取消'],
@@ -1240,6 +1256,7 @@ export function LocalToolsCatalog({
   demoLink?: ReactNode
 }) {
   const additions = directGroups(session)
+  const resourceKey = (resource: ToolGroup['resources'][number]) => resource.id ?? resource.name
   const merged = groups.map((group) => {
     const extra = additions.find((entry) => entry.context === group.context)?.resources
     if (!extra) return group
@@ -1247,7 +1264,7 @@ export function LocalToolsCatalog({
       ...group,
       resources: [
         ...group.resources.map((resource) => {
-          const direct = extra.find((entry) => entry.name === resource.name)
+          const direct = extra.find((entry) => resourceKey(entry) === resourceKey(resource))
           if (!direct) return resource
           return {
             ...resource,
@@ -1260,7 +1277,8 @@ export function LocalToolsCatalog({
           }
         }),
         ...extra.filter(
-          (entry) => !group.resources.some((resource) => resource.name === entry.name),
+          (entry) =>
+            !group.resources.some((resource) => resourceKey(resource) === resourceKey(entry)),
         ),
       ],
     }
