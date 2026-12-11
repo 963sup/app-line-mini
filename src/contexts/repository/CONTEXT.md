@@ -1,0 +1,119 @@
+# Repository
+
+核心子域「業務資源管理」。庫提供來源身分與歸屬，庫內工作、活動及已成立的來源事件在此產生。Content 持有庫內檔案與固定版次；Repository 持有 Issue 的證據引用及來源庫授權。Project、Contract、Notification 以各自的用例採用來源事實。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+
+Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/issues/index.tsx) · [寫入交易](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts)
+
+Issue 的指派、關閉及重開由[Issue 領域模型](domain/issue/issue.ts)決定。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](domain/discussion/discussion.ts)決定。版本衝突在來源交易內拒絕。回覆引用同一討論的一則頂層留言，重送須符合原作者、本文及父留言。
+
+Repository 是資源的來源歸屬與協作邊界。Issue 使用穩定 ID 與庫內編號。現行個人／組織授權由平台 Session 對應，具有完整 Repository 讀權者可在未封存的庫開立 Issue，Triage 及以上角色可指派、關閉或重開。
+
+驗收：同庫兩次並行送出同一建立意圖時只留下同一 Issue。新意圖分配不同編號。不具管理權時不能變更工作狀態。Project 收錄及解除不改變 Issue 的來源庫或識別。
+
+Issue 資源 API 使用 Owner、來源庫 ID 及庫內編號定位。Owner 與庫的歸屬錯配時讀寫均回傳 404；操作者仍取自 Session。
+
+容器驗收：個人所有者或有效組織 Owner 由清單建立、改名和刪除空庫。每次成功後清單重新讀取，同一庫改名保留 ID，重新載入仍顯示新名稱。重複名稱、非 Owner 寫入或刪除仍含 Issue 的庫都被拒絕。刪除空庫後，清單與原 ID 的 Issue 查詢均無法取得該庫。
+
+建立 Repository 時，寫入交易以 Owner 與正規化名稱保留唯一名稱。重送同名請求時，若名稱仍被占用，入口回傳 `conflict`。Project 的建立入口以操作者、選用的 Organization 與請求 ID 對帳，同一請求可重讀先前建立的專案。兩者的資源識別與重送結果屬現有契約。[Repository 建立入口](../../bootstrap/operations/repository/repository/repositories.server.ts) · [名稱交易](../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [Project 建立入口](../../bootstrap/operations/project/project/create-project.server.ts)
+
+[Issue 規則](domain/issue/README.md) · [建立與管理契約](application/commands/issue/manage-issue.ts)
+
+工序模板可手動輸入，也可由已登入的使用者從 PDF 或圖片擷取模板名稱及按順序排列的工序。辨識結果只帶入編輯表單，確認儲存才寫入個人模板庫。[模板頁面](../../app/features/repository/issue/issue-templates.tsx) · [工序辨識入口](../../routes/functions/repository/issue/recognize-issue-template.functions.ts)
+
+Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設權限及團隊授權。`inspect` 提供同一管理範圍的版本及可用團隊，異動先套用相同的存取檢查，再以提交時的版本決定是否接受寫入。[入口](../../routes/api/handlers/repository/access/manage-access.http.server.ts) · [用例](application/commands/access/access-policy.ts) · [過期版本驗收](tests/application/access/manage-access.test.ts)
+
+Repository 相關資源的交付狀態與新增能力驗收見[Repository 資源基準](../../../tests/integration/resource-lifecycle.test.ts)。
+
+頁面定位、導覽及接線入口見[Repository 頁面與導覽契約](../../routes/_mini-app/repositories/$ownerId/$repositoryId/route.tsx)。
+
+[設定摘要可見性](application/commands/repository/set-visibility.ts)後，訪客可從容器網址或[公開查詢](application/queries/repository/read-public-container.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
+
+[所有權移轉](application/commands/repository/transfer-repository.ts)要求操作者同時管理來源與目的所有者帳戶。保留來源身分、檔案版本及 Project Item，移轉後由新所有者決定是否重新公開。
+
+Actions 清單與詳情共用 Workflow Run 查詢。正式網址以 Owner 及庫 ID 定位；清單接受 Workflow 篩選，詳情以 Run ID 定位。在同一交易驗證來源庫的歸屬與讀取權。HTTP 接入解析資源與篩選並驗證 Session，Composition 注入 Firestore 讀取 Port，查詢依來源庫讀取權返回結果。UI 以登入主體、Owner、Repository 及 Run 或 Workflow 篩選定位快取。工作區收到存取變更時，以同一登入主體及 Owner 範圍刷新或重設。[HTTP Adapter](../../routes/api/handlers/repository/actions/repository-runs.http.server.ts) · [查詢](application/queries/actions/read-action-runs.ts) · [Query Key](../../app/features/repository/query-keys.ts)
+
+Insights 的七天用量依當下讀取權與可見流程目錄計算同庫 Run 數。目錄為空時顯示「目前沒有開放的業務工作流程」。Issues 的五種清單投影沿用議題讀取結果；清單與詳情共享操作授權。 [用量契約](contracts/operations/actions/read-actions-usage.contract.ts) · [Issues 視圖](application/queries/issue/select-issue-view.ts)
+
+Discussion 建立時從分類格式決定是否支援採納答案，初始為開啟、尚無答案及版本 1。Domain 決定初始狀態，Adapter 在配置編號的同一交易內讀取分類並驗證其所屬庫。[建立及重送驗收](tests/integration/discussion/manage-discussions.test.ts)
+
+具來源庫讀取權的操作者可依分類、標題或編號及開關狀態瀏覽討論，預設顯示開啟討論。發文、留言或回覆更新最近活動時間，來源交易保證留言與時間同時保存。缺少時間的舊討論按編號排序，首次新增留言後納入活動排序。[瀏覽器驗收](../../../tests/browser/repositories.spec.ts)
+
+Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存的庫留言，每筆留言綁定 Issue、操作者與請求識別；留言不推進 Issue 狀態版本。管理者從 Discussion 建立 Issue 時，由來源交易讀取討論標題、本文與穩定 ID，使用 Issue 的既有編號配置，保留討論、回答與原留言。討論詳情可重讀同庫衍生 Issue 的連結。[Emulator 驗收](tests/integration/discussion/manage-discussions.test.ts) · [瀏覽器驗收](../../../tests/browser/repositories.spec.ts)
+
+從討論建立 Issue 時，在首次建立的交易內複製來源標籤指派。之後兩端可各自調整標籤；重送原建立請求會保留後續編輯。[GitHub 從討論建立 Issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-discussion)
+
+具名單庫讀取由該庫管理者授予既有 UID。首版範圍為庫目錄及可直接載入的庫摘要；子資源操作仍各自核對原有資格。具名授權有獨立版本，單庫撤銷只移除直接來源；移轉清除舊 Owner 的具名授權並使讀者快取失效。封存庫只可撤回既有直接授權。[設定入口](../../app/features/repository/access/named-access.tsx) · [並行與隔離驗收](../../../tests/integration/repository-named-access.test.ts) · [直接網址與撤權](../../../tests/browser/named-access.spec.ts)
+
+### 庫內工作與活動
+
+Issue 本文及留言每次最多解析二十個不同提及帳戶。來源交易確認可見性。Pulse 使用 UTC 日界，重關可增加事件數，同一 Issue 只計一次。[領域實作](domain/issue/mentions.ts) · [相關構件](domain/pulse/pulse.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
+
+## 星標契約
+
+- **MUST** 星標是 User 對 Repository 的關係，以穩定的 `userId` 與 `repositoryId` 識別。同一組關係至多有一筆有效星標。加星、取消星由 Repository 用例處理，重送與並行寫入須維持唯一性。
+- **MUST** 寫入時以可信身分取得操作者，並檢查目標 Repository 的存取權。星標不授予資源存取權。
+- **MUST** Repository 提供星標狀態、星數與個人的星標儲存庫清單。清單、摘要與相關計數須遵守目前的來源授權，避免揭露不可讀的儲存庫。
+
+- **MUST** Profile 熱門儲存庫依頁面主人擁有、查閱者可列出的庫排名，按收到的星數遞減，同分按名稱與穩定 ID 排序，最多六筆。僅可讀摘要的庫只揭露名稱，不揭露星數；可見名單沒有可顯示的正星數時，標題使用 Repositories。[星標驗收](tests/integration/star/set-star.test.ts)
+
+[GitHub Stars](https://docs.github.com/en/get-started/exploring-projects-on-github/saving-repositories-with-stars)
+
+## 個人貢獻
+
+Repository 以 Issue 的建立者與伺服器建立時間計算一次建立貢獻，涵蓋該人在其他所有者的庫建立的 Issue。缺少建立資料的舊 Issue 不計。過去一年與指定曆年都按 UTC 日界統計；年度總數、每日格子、月份摘要與明細依查閱者當前的 Issue 讀取權過濾。公開容器摘要或具名摘要權限不授予 Issue 活動讀取權。[查詢與撤權驗收](tests/integration/contribution/read-contributions.test.ts)
+
+Repository 可保存一個選填地址。管理者在 Settings → 地址 儲存、替換或清除地址，可輸入文字或由地圖選取經緯度，確認後才儲存；封存後唯讀。已授權的儲存庫頁面可顯示地址，包含直接授權的讀者。移轉時地址隨穩定 Repository ID 保留。公開摘要仍只回傳名稱。缺少地址的舊文件無須遷移。[地址規則](domain/repository/repository.ts) · [操作驗收](../../../tests/browser/repository-address.spec.ts)
+
+Repository 的單一地址可啟用物理圍籬。地址文字與圍籬中心分開儲存。啟用圍籬時，管理者可依地址搜尋地圖後確認中心，或輸入中心經緯度，並設定正整數公尺半徑。編輯地址文字後須重新確認中心。既有以地址經緯度設定的圍籬仍可打卡。組織庫的簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於圓內（含邊界）。清除地址時一併清除圍籬。未啟用圍籬時保留原有打卡流程。[地址設定](../../app/features/repository/repository/repository-address-settings.tsx) · [活動驗收](../../../tests/browser/activity.spec.ts)
+
+Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../routes/api/README.md) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts) 應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](contracts/operations/issue/issue-resource.ts) · [命令契約](contracts/operations/issue/manage-issue.input.ts)
+
+### 個人星標清單
+
+Repository 擁有私人清單名稱，同名建立可安全重送。分類記錄在操作者既有的星標關係上。取消星標會同步移除該關係的分類，刪除帳戶會清理其清單。瀏覽其他人的 Stars 時，依觀看者授權取得可讀儲存庫，並略去清單名稱。語言篩選依現有檔案最新版檔名的副檔名辨識。
+
+Wiki 重新命名與改版、Repository 可見性由 POST RPC 接入；當前頁面傳入的 subject、資源權限與版本均沿用各自的用例與持久化邊界。 [Operation 入口與行為驗收](../../../docs/development/operations.md#傳輸入口與意圖的雙向對照)
+
+Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一套 Markdown 顯示規則。原始 HTML 以文字顯示，圖片顯示替代文字，連結限 HTTP 和 HTTPS。JavaScript、TypeScript、JSON 與 Shell 程式碼區塊使用語法上色。[Wiki 入口](../../app/features/repository/wiki/repository-wiki.tsx) · [瀏覽器驗收](../../../tests/browser/repositories.spec.ts)
+
+### Repository Activity 與具名關係
+
+組織 Repository 成員從儲存庫頁首簽到與簽退，並在 Activity 頁查閱紀錄。簽到建立一筆活動場次，簽退完成同一場次。場次、進行中指標、重送收據及活動事件在同一筆交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../routes/functions/activity/repository-activity.functions.ts) · [交易驗收](../../../tests/integration/activity.test.ts)
+
+有讀權的組織成員可在啟用能力的 LINE 群組為本人打卡。群組入口與 MINI App 共用來源授權、圍籬、活動交易及事件。群組簽退以操作者的進行中場次為目標，延遲抵達的指令不可簽退在指令之後建立的場次。[LINE 接入](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [閉環驗收](../../../tests/browser/line-group-notifications.spec.ts)
+
+Repository Contributor 依可讀來源庫內 Issue 的 createdBy 與成果數量彙總。單庫查詢在同一讀取交易核對請求指定的 Owner 與操作者的讀權，歸屬不符回傳無此資源。[查詢入口](../../routes/functions/repository/contribution/read-contributions.functions.ts) · [歸屬與撤權驗收](tests/integration/contribution/read-contributions.test.ts)
+
+Profile Contribution Graph 依相同來源的建立日期統計。具名存取管理的 collaborators 清單由 IAM 對目前 Owner、組織成員及直接授權帳戶的有效讀權推導。上述查詢均不保存名單或統計副本。
+
+Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派事件使用 actorId，歷史指派缺少操作者時不以接收者代填。活動事件只對目前 Owner 範圍內有活動讀權的查閱者生效。Issue 詳情則由來源 Issue 的作者、目前指派與留言作者推導 Participants。[Repository 查詢](application/queries/repository/list-participants.ts) · [Issue 查詢](application/queries/issue/list-participants.ts)
+
+個人及組織庫共用同一 Repository ID、定位與生命週期。直接角色與團隊角色由庫文件保存。IAM 以授權時的組織及 Repository 快照決定能力。直接摘要讀者、公開摘要及業務成果各自具備獨立的可見性規則。
+
+Repository 事件與訂閱投遞工作同筆建立。排程以獨立游標每次輪巡最多 40 個待送識別，訂閱效果與工作刪除仍由同一消費交易提交。失敗或中斷的工作保留至下輪。[重送與並行驗收](../../../tests/integration/issue-achievement.test.ts)
+
+## Repository Event Bus
+
+需要獨立業務反應的命令，將狀態、穩定事件 ID 及各訂閱者的待投遞紀錄原子提交。訂閱者只在當次回呼使用交易範圍，持久效果與投遞確認原子提交。投影依來源庫當下讀權與事件發生時間計算，Run 和重試次數只用於執行追蹤。[公開事件契約](contracts/index.ts) · [失敗與並行重送](../../../tests/integration/issue-achievement.test.ts)
+
+## 資源與活動範圍
+
+Repository 的來源 Owner 為 User 或 Organization。Issue、Discussion、Wiki 各自屬於一庫，流水編號在庫及資源命名空間內唯一且不重用。更名或移轉保留穩定 ID，重新評估權限及同 Owner 導覽。封存拒絕來源異動並保留歷史，清理前核對保留義務。標籤、里程碑、引用與定位由來源庫管理。
+
+簽到者須同時具組織資格與庫讀權，同人在同一活動範圍最多一筆進行中紀錄。活動、伺服器時間、重送憑據及事件原子提交。簽到與簽退各嘗試一次定位；啟用圍籬時精度範圍須完整落在單一地址內。座標只供有權本人及管理者查閱，禁止寫入公開摘要、事件或外部通知。移轉後新 Owner 只讀自己的活動範圍。
+
+Participants 由可見活動或 Issue 的作者、指派、留言推導，不持久化名單。Participant、Contributor、Watcher、Star 與未接受邀請皆無法授予協作權。角色變更比對授權版本，在庫內交易重查能力。[生命週期驗收](../../../tests/integration/resource-lifecycle.test.ts)
+
+Actions 的手動觸發、重跑與取消須先有核定的 Workflow 與執行權限。現行讀取範圍及後續啟用條件見 [Repository Actions 領域契約](domain/actions/README.md)。
+
+Repository 的 Issue 持有證據關係。固定檔案版次由 [Content File](../content/domain/file/README.md) 驗證。
+
+[洞察（Pulse）領域契約](domain/pulse/README.md)
+
+**模組決策。** 保留容器治理與各來源資源。將跨庫 Issue 關係分為 Repository 內的具名模組，圖上的不變量與單筆 Issue 的狀態分別裁決；打卡場次與活動統計分開命名。庫內 Actions 與 Wiki 各有實際消費者，跨資源自動化、獨立保管及知識發布仍依候選章程啟動。[模組與交易](model.md#模組裁定)
+
+**能力與事實邊界。** 庫容器設定歸屬與存取範圍，Issue、Discussion、Wiki、File、Label、Milestone 及出勤各維持自己的身分及狀態。跨庫 Issue 關係以來源／目標及圖版本判定；關閉或移轉單一來源資源按各自交易處理。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
+
+Project 草稿轉正與 Automation 跨庫後續工作，透過同一來源契約建立目的 Issue。Repository 保存 Issue、庫內編號、來源關閉事件和庫內 Workflow Run。Account 依關閉事實獨立決定成就，Automation 的執行結果由 Automation 管理。[Repository 協作](../../bootstrap/operations/repository/collaboration.server.ts)
+
+Interaction 擁有群組設定。 [群組綁定契約](../../../docs/design/line-group-interaction.md)

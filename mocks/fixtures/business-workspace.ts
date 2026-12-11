@@ -1,0 +1,72 @@
+import type { AccountDirectoryEntry } from '../../src/contexts/account/contracts/index.ts'
+import type {
+  TeamRecord,
+  TeamState,
+} from '../../src/contexts/account/application/ports/out/team/manage-teams.ts'
+import type { ProjectListEntry } from '../../src/contexts/project/application/ports/out/project/list-my-projects.ts'
+import { createRepository } from '../../src/contexts/repository/domain/repository/repository.ts'
+
+export function createBusinessWorkspaceFixture() {
+  const owner = 'fixture-owner'
+  const member = 'fixture-north-member'
+  function account(kind: 'Enterprise' | 'Organization', name: string): AccountDirectoryEntry {
+    return { kind, name, id: kind.toLowerCase() + ':' + crypto.randomUUID() }
+  }
+  const enterprise = account('Enterprise', '示範企業')
+  const north = account('Organization', '北區組織')
+  const south = account('Organization', '南區組織')
+  function team(ownerAccountId: string, members: string[]): TeamRecord {
+    return { id: ownerAccountId + '/' + crypto.randomUUID(), ownerAccountId, name: '營運', members }
+  }
+  const enterpriseTeam = team(enterprise.id, [owner])
+  const northTeam = team(north.id, [owner, member])
+  const southTeam = team(south.id, [owner])
+  const states = new Map<string, TeamState>([
+    [
+      enterprise.id,
+      { version: 1, members: [owner], directOwners: [owner], teams: [enterpriseTeam] },
+    ],
+    [
+      north.id,
+      {
+        version: 1,
+        members: [owner, member],
+        directOwners: [owner],
+        teams: [northTeam],
+        enterpriseId: enterprise.id,
+        linkedTeams: [enterpriseTeam.id],
+      },
+    ],
+    [
+      south.id,
+      {
+        version: 1,
+        members: [owner],
+        directOwners: [owner],
+        teams: [southTeam],
+        enterpriseId: enterprise.id,
+      },
+    ],
+  ])
+  const projects = new Map<string, ProjectListEntry[]>()
+  const repositories = [north, south].map((org) => {
+    projects.set(org.id, [
+      { id: crypto.randomUUID(), number: 1, title: '季度計畫', items: [], repositories: [] },
+    ])
+    return createRepository(crypto.randomUUID(), 'operations', { kind: 'Organization', id: org.id })
+  })
+  return {
+    owner,
+    member,
+    enterprise,
+    north,
+    south,
+    enterpriseTeam,
+    northTeam,
+    southTeam,
+    read: async (id: string) => structuredClone(states.get(id)),
+    listOwnedProjects: async (id: string) => structuredClone(projects.get(id) ?? []),
+    listOwnedRepositories: async (id: string) =>
+      structuredClone(repositories.filter((repo) => repo.owner.id === id)),
+  }
+}

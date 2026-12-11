@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="788" viewBox="0 0 1200 788" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">LINE MINI App 與 LIFF</title>
+  <desc id="diagram-desc">上列為 LIFF 原生呼叫，下列為憑證交換與 Session 階段。每列由左至右讀取。</desc>
+  <defs>
+    <marker id="run-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#087469"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="788" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">現行架構｜MINI App、LIFF 與登入</text>
+  <text x="40" y="89" class="title" text-anchor="start">LINE MINI App 與 LIFF</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">同一瀏覽器中，原生平台互動與伺服器憑證交換使用各自入口</text>
+  <path d="M40 180 h42" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <text x="94" y="185" class="legend" text-anchor="start">實線：執行期呼叫</text>
+  <text x="40" y="230" class="section" text-anchor="start">瀏覽器內的原生互動</text>
+  <g data-panel="App Feature">
+    <rect x="40" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="275" class="heading" text-anchor="start">App Feature</text>
+    <text x="56" y="300" class="body" text-anchor="start">保留目的地並恢復 Session</text>
+    <text x="56" y="324" class="body" text-anchor="start">需要時初始化 LIFF</text>
+  </g>
+  <g data-panel="公開 LINE Browser Adapter">
+    <rect x="328" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="344" y="275" class="heading" text-anchor="start">公開 LINE Browser Adapter</text>
+    <text x="344" y="300" class="body" text-anchor="start">LINE Integration 內的</text>
+    <text x="344" y="324" class="body" text-anchor="start">LIFF 具名介面</text>
+  </g>
+  <path d="M294 298 H328" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="LIFF SDK">
+    <rect x="616" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="632" y="275" class="heading" text-anchor="start">LIFF SDK</text>
+    <text x="632" y="300" class="body" text-anchor="start">使用具名原生 API</text>
+    <text x="632" y="324" class="body" text-anchor="start">依環境、scope 與可用性</text>
+  </g>
+  <path d="M582 298 H616" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="LINE Client">
+    <rect x="904" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="920" y="275" class="heading" text-anchor="start">LINE Client</text>
+    <text x="920" y="300" class="body" text-anchor="start">分享或聊天室操作</text>
+    <text x="920" y="324" class="body" text-anchor="start">對應 helper 依能力回報</text>
+  </g>
+  <path d="M870 298 H904" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <text x="40" y="397" class="section" text-anchor="start">登入與伺服器工作階段</text>
+  <g data-panel="瀏覽器">
+    <rect x="40" y="415" width="350" height="107" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="443" class="heading" text-anchor="start">瀏覽器</text>
+    <text x="56" y="468" class="body" text-anchor="start">必要時由 LIFF 取得 LINE ID Token</text>
+  </g>
+  <g data-panel="Token Exchange">
+    <rect x="424" y="415" width="350" height="107" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="440" y="443" class="heading" text-anchor="start">Token Exchange</text>
+    <text x="440" y="468" class="body" text-anchor="start">POST /api/firebase-token</text>
+    <text x="440" y="492" class="body" text-anchor="start">服務端驗證 LINE 憑證</text>
+  </g>
+  <path d="M390 468 H424" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="Account 與 Firebase Admin">
+    <rect x="808" y="415" width="350" height="107" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="824" y="443" class="heading" text-anchor="start">Account 與 Firebase Admin</text>
+    <text x="824" y="468" class="body" text-anchor="start">Account 判定有效映射</text>
+    <text x="824" y="492" class="body" text-anchor="start">依既有 UID 核發 Custom Token</text>
+  </g>
+  <path d="M774 468 H808" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="回到瀏覽器後建立 Session">
+    <rect x="40" y="545" width="1120" height="92" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="573" class="heading" text-anchor="start">回到瀏覽器後建立 Session</text>
+    <text x="56" y="598" class="body" text-anchor="start">Custom Token 回傳瀏覽器。Firebase Client 登入後取得 Firebase ID Token。</text>
+    <text x="56" y="622" class="body" text-anchor="start">瀏覽器將 Firebase ID Token 交給 POST /api/firebase-session，由服務端驗證並建立 Session。</text>
+  </g>
+  <g data-panel="後續資源操作">
+    <rect x="40" y="652" width="1120" height="68" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="680" class="heading" text-anchor="start">後續資源操作</text>
+    <text x="56" y="705" class="body" text-anchor="start">正式服務端入口取得可信 Principal；IAM 評估資源存取資格，來源用例判定業務政策。</text>
+  </g>
+  <path d="M40 732 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="756" class="small" text-anchor="start">依據  ·  mini-app-session.ts  ·  firebase-token／firebase-session 路由  ·  LINE Integration 清冊  ·  V2 M01、M04</text>
+</svg>

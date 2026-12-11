@@ -1,0 +1,199 @@
+name: Verification
+on:
+  pull_request:
+    branches: [work]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: verification-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  static:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check formatting
+        shell: bash
+        env:
+          VERIFY_FORMAT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ -z "$VERIFY_FORMAT_BASE" ]]; then
+            export VERIFY_FORMAT_BASE="$(git hash-object -t tree -w --stdin </dev/null)"
+          fi
+          pnpm format:check
+      - run: pnpm lint
+      - run: pnpm check:api-docs
+      - run: pnpm check:architecture
+      - run: pnpm test
+  build:
+    needs: static
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm typecheck
+      - run: pnpm check:bundle
+      - run: pnpm check:build-smoke
+  integration:
+    needs: static
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: .data/firebase/emulators
+          key: ${{ runner.os }}-${{ runner.arch }}-firebase-emulators-${{ hashFiles('pnpm-lock.yaml', 'firebase.json') }}
+      - run: pnpm test:integration
+  firebase:
+    needs: static
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: .data/firebase/emulators
+          key: ${{ runner.os }}-${{ runner.arch }}-firebase-emulators-${{ hashFiles('pnpm-lock.yaml', 'firebase.json') }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify:firebase
+  e2e:
+    needs: static
+    runs-on: ubuntu-24.04
+    # Shared mutable seed accounts require serial execution until fixture isolation is proven.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/cache@v4
+        with:
+          path: .data/firebase/emulators
+          key: ${{ runner.os }}-${{ runner.arch }}-firebase-emulators-${{ hashFiles('pnpm-lock.yaml', 'firebase.json') }}
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      # Cache only Vite's generated dependency output, not emulator business state.
+      - uses: actions/cache@v4
+        with:
+          path: .data/firebase/vite
+          key: ${{ runner.os }}-${{ runner.arch }}-vite-local-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'tsconfig.json', 'vite.config.ts', 'firebase.json', 'src/**', 'mocks/**') }}
+      - run: pnpm test:e2e
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/e2e-report.json
+      - name: Summarize browser test durations
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f test-results/e2e-report.json ]]; then
+            node --input-type=module -e '
+              import { readFileSync, appendFileSync } from "node:fs";
+              const report = JSON.parse(readFileSync("test-results/e2e-report.json", "utf8"));
+              const stats = report.stats;
+              const rows = [];
+              function visit(suite) {
+                for (const spec of suite.specs ?? []) {
+                  for (const test of spec.tests ?? []) {
+                    rows.push([spec.title, test.results.reduce((sum, r) => sum + r.duration, 0)]);
+                  }
+                }
+                for (const child of suite.suites ?? []) visit(child);
+              }
+              for (const suite of report.suites) visit(suite);
+              const top = rows.sort((a, b) => b[1] - a[1]).slice(0, 10);
+              appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## E2E measurements\n\n" +
+                "- Wall time: " + (stats.duration / 1000).toFixed(1) + " s\n" +
+                "- Expected: " + stats.expected + ", unexpected: " + stats.unexpected + ", flaky: " + stats.flaky + ", skipped: " + stats.skipped + "\n\n" +
+                top.map(([title, ms]) => "- " + (ms / 1000).toFixed(1) + " s — " + title.replace(/[\r\n]/g, " ")).join("\n") + "\n");
+            '
+          else
+            echo "E2E report unavailable; inspect the runner log." >> "$GITHUB_STEP_SUMMARY"
+          fi
+  rich-menu:
+    needs: static
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:rich-menu-render
+  regression:
+    if: always()
+    needs: [static, build, integration, firebase, e2e, rich-menu]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every verification job to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          node -e 'if (Object.values(JSON.parse(process.env.RESULTS)).some(job => job.result !== "success")) process.exit(1)'

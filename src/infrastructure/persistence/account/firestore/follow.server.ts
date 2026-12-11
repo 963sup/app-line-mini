@@ -1,0 +1,156 @@
+import { firestoreOwnership } from './ownership.server.ts'
+import {
+  activeProfileStatus,
+  canFollowProfile,
+  type ProfileStatus,
+} from '../../../../contexts/account/contracts/persistence.ts'
+import { createHash } from 'node:crypto'
+import type { Firestore, QueryDocumentSnapshot, Transaction } from 'firebase-admin/firestore'
+import type { ProfileRead } from '../../../../contexts/account/contracts/persistence.ts'
+import type { SetFollow } from '../../../../contexts/account/contracts/persistence.ts'
+
+function publicDetails(doc: { get: (field: string) => unknown }) {
+  const fields: { bio?: string; company?: string; location?: string; avatarUrl?: string } = {}
+  for (const key of ['bio', 'company', 'location', 'avatarUrl'] as const) {
+    const value = doc.get(key)
+    if (typeof value === 'string' && value) fields[key] = value
+  }
+  return fields
+}
+
+function validUid(uid: string) {
+  return uid.length > 0 && uid.length <= 128 && !uid.includes('/') && uid !== '.' && uid !== '..'
+}
+
+function followId(follower: string, followed: string) {
+  return createHash('sha256')
+    .update(JSON.stringify([follower, followed]))
+    .digest('hex')
+}
+
+export function setFirestoreFollow(db: Firestore, subject: string): SetFollow {
+  return async (id, following) => {
+    if (!validUid(subject) || !validUid(id) || !canFollowProfile(subject, id)) return false
+    const users = db.collection('users')
+    const reference = db.collection('accountFollows').doc(followId(subject, id))
+    return db.runTransaction(async (transaction) => {
+      const [viewer, profile] = await transaction.getAll(users.doc(subject), users.doc(id))
+      if (!viewer.exists || !profile.exists) return false
+      if (following) transaction.set(reference, { follower: subject, followed: id })
+      else transaction.delete(reference)
+      return true
+    })
+  }
+}
+
+export async function searchPublicProfiles(db: Firestore, subject: string, term: string) {
+  const users = db.collection('users')
+  if (!validUid(subject) || !(await users.doc(subject).get()).exists) return []
+  const needle = term.trim().toLowerCase()
+  const hits: { id: string; displayName: string }[] = []
+  if (!needle) return hits
+  const profiles = users.orderBy('displayName').select('displayName').limit(100)
+  let cursor: QueryDocumentSnapshot | undefined
+  do {
+    const page = await (cursor ? profiles.startAfter(cursor) : profiles).get()
+    for (const profile of page.docs) {
+      const displayName = profile.get('displayName')
+      if (typeof displayName === 'string' && displayName.toLowerCase().includes(needle))
+        hits.push({ id: profile.id, displayName })
+      if (hits.length === 50) return hits
+    }
+    cursor = page.size === 100 ? page.docs.at(-1) : undefined
+  } while (cursor)
+  return hits
+}
+
+export async function readPublicProfileLabels(
+  db: Firestore,
+  transaction: Transaction,
+  ids: readonly string[],
+) {
+  const users = db.collection('users')
+  const refs = ids.filter(validUid).map((id) => users.doc(id))
+  if (!refs.length) return new Map<string, { displayName?: string; avatarUrl?: string }>()
+  const profiles = await transaction.getAll(...refs, { fieldMask: ['displayName', 'avatarUrl'] })
+  return new Map(
+    profiles.map((profile) => {
+      const displayName = profile.get('displayName')
+      const avatarUrl = profile.get('avatarUrl')
+      return [
+        profile.id,
+        {
+          ...(typeof displayName === 'string' && displayName && { displayName }),
+          ...(typeof avatarUrl === 'string' && avatarUrl && { avatarUrl }),
+        },
+      ] as const
+    }),
+  )
+}
+
+export function readFirestoreProfile(db: Firestore, subject: string): ProfileRead {
+  return async (id, tab) => {
+    if (!validUid(subject) || !validUid(id)) return undefined
+    const users = db.collection('users')
+    const follows = db.collection('accountFollows')
+    return db.runTransaction(
+      async (transaction) => {
+        const [viewer, profile, relationship] = await transaction.getAll(
+          users.doc(subject),
+          users.doc(id),
+          follows.doc(followId(subject, id)),
+        )
+        const displayName = profile.get('displayName')
+        if (!viewer.exists || typeof displayName !== 'string') return undefined
+        const [followingTotal, followersTotal] = await Promise.all([
+          transaction.get(follows.where('follower', '==', id).count()),
+          transaction.get(follows.where('followed', '==', id).count()),
+        ])
+        const people = []
+        if (tab) {
+          const from = tab === 'followers' ? 'followed' : 'follower'
+          const to = tab === 'followers' ? 'follower' : 'followed'
+          const edges = await transaction.get(follows.where(from, '==', id))
+          const targets = edges.docs.map((edge) => users.doc(edge.get(to)))
+          const snapshots = targets.length ? await transaction.getAll(...targets) : []
+          const viewerEdges =
+            targets.length && !(subject === id && tab === 'following')
+              ? await transaction.getAll(
+                  ...targets.map((target) => follows.doc(followId(subject, target.id))),
+                )
+              : []
+          for (const [index, snapshot] of snapshots.entries()) {
+            const name = snapshot.get('displayName')
+            if (typeof name === 'string')
+              people.push({
+                id: snapshot.id,
+                displayName: name,
+                ...publicDetails(snapshot),
+                viewerFollows: viewerEdges[index]?.exists ?? true,
+              })
+          }
+          people.sort(
+            (a, b) => a.displayName.localeCompare(b.displayName) || a.id.localeCompare(b.id),
+          )
+        }
+        let status = activeProfileStatus(
+          profile.get('profileStatus') as ProfileStatus | undefined,
+          Date.now(),
+        )
+        if (status?.organizationId && subject !== id) {
+          const organization = await firestoreOwnership(db).read(status.organizationId, transaction)
+          if (!organization?.members.includes(id) || !organization.members.includes(subject))
+            status = undefined
+        }
+        return {
+          profile: { id, displayName, ...publicDetails(profile), ...(status && { status }) },
+          following: relationship.exists,
+          followingCount: followingTotal.data().count,
+          followersCount: followersTotal.data().count,
+          people,
+        }
+      },
+      { readOnly: true },
+    )
+  }
+}

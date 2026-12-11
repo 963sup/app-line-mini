@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="668" viewBox="0 0 1200 668" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">LINE 平台接點</title>
+  <desc id="diagram-desc">兩個 LINE 渠道與專案接入責任的對照，以及跨渠道身分驗證與選用平台能力。</desc>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="668" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">現行架構與平台能力｜LINE 渠道</text>
+  <text x="40" y="89" class="title" text-anchor="start">LINE 平台接點</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">MINI App 與 Messaging API 使用各自渠道、憑證及交互能力</text>
+  <text x="40" y="192" class="section" text-anchor="start">渠道與信任邊界</text>
+  <g data-panel="LINE MINI App Channel">
+    <rect x="40" y="211" width="540" height="140" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="239" class="heading" text-anchor="start">LINE MINI App Channel</text>
+    <text x="56" y="264" class="body" text-anchor="start">LINE Client 開啟 MINI App，瀏覽器載入 LIFF。</text>
+    <text x="56" y="288" class="body" text-anchor="start">使用者身分由伺服器驗證 LINE ID Token。</text>
+    <text x="56" y="312" class="body" text-anchor="start">適用條件依 Channel、scope 與平台權限。</text>
+  </g>
+  <g data-panel="Messaging API Channel">
+    <rect x="620" y="211" width="540" height="140" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="636" y="239" class="heading" text-anchor="start">Messaging API Channel</text>
+    <text x="636" y="264" class="body" text-anchor="start">Official Account 透過 Webhook 接收聊天事件。</text>
+    <text x="636" y="288" class="body" text-anchor="start">Webhook 驗簽使用服務端 Channel Secret。</text>
+    <text x="636" y="312" class="body" text-anchor="start">伺服器發送 Bot 訊息時使用該 Channel 的 Token。</text>
+  </g>
+  <g data-panel="跨渠道身分">
+    <rect x="40" y="375" width="1120" height="96" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="403" class="heading" text-anchor="start">跨渠道身分</text>
+    <text x="56" y="428" class="body" text-anchor="start">僅在同 Provider 且核對既有映射時使用對應的 LINE user ID。</text>
+    <text x="56" y="452" class="body" text-anchor="start">Account 持有核准帳戶映射；Interaction 持有外部群組綁定與能力。</text>
+  </g>
+  <g data-panel="平台能力與專案接線">
+    <rect x="40" y="493" width="1120" height="110" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="521" class="heading" text-anchor="start">平台能力與專案接線</text>
+    <text x="56" y="546" class="body" text-anchor="start">MINI App Service Message 使用獨立通知 Session 與資格；現有 Adapter 由契約測試覆蓋，正式入口待接。</text>
+    <text x="56" y="570" class="body" text-anchor="start">Messaging API 的 reply、push、Rich Menu 使用 Official Account 的具名接線。</text>
+    <text x="56" y="594" class="body" text-anchor="start">各功能的實作、測試與真機覆蓋依 LINE Integration 清冊。</text>
+  </g>
+  <path d="M40 612 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="636" class="small" text-anchor="start">閱讀方式  ·  兩欄是渠道對照。  依據  ·  LINE Integration 清冊  ·  LINE 開發指南  ·  V2「LINE 能力族群與路徑分類」</text>
+</svg>

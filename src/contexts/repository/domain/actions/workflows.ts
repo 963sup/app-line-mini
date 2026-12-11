@@ -1,0 +1,33 @@
+import type { IssueClosed } from '../issue/issue.ts'
+
+const issueClosureWorkflowId = 'record-issue-closure'
+// Only user-facing workflows belong in the Actions directory.
+export type WorkflowId = string
+export const repositoryWorkflows: readonly { id: WorkflowId; name: string }[] = []
+
+export function findWorkflow(value: unknown) {
+  return repositoryWorkflows.find((workflow) => workflow.id === value)
+}
+
+export type WorkflowRun = {
+  trigger: IssueClosed
+  workflow: WorkflowId
+  workflowVersion: 1
+  conclusion: 'success'
+  result: 'recorded' | 'earned' | 'already-earned' | 'not-applicable'
+}
+
+/** Keeps the recorded outcome for this Repository workflow independent of other subscribers. */
+export function issueClosureRun(trigger: IssueClosed): WorkflowRun {
+  return {
+    trigger,
+    workflow: issueClosureWorkflowId,
+    workflowVersion: 1,
+    conclusion: 'success',
+    result: 'recorded',
+  }
+}
+
+export function visibleWorkflowIds(directory: readonly { id: string }[], workflow?: string) {
+  return directory.filter(({ id }) => workflow === undefined || workflow === id).map(({ id }) => id)
+}

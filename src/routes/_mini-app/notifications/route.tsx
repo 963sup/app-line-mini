@@ -1,0 +1,125 @@
+import { lazy } from 'react'
+import { isInboxCursor } from '../../../contexts/notification/contracts/client'
+import type {
+  NotificationFilters,
+  InboxView,
+} from '../../../contexts/notification/contracts/client'
+import { createFileRoute, Link, useLocation } from '@tanstack/react-router'
+
+const NotificationsPage = lazy(async () => ({
+  default: (await import('../../../app/pages/notification/notifications-page')).NotificationsPage,
+}))
+
+export const Route = createFileRoute('/_mini-app/notifications')({
+  validateSearch: (raw): NotificationFilters => ({
+    cursor: isInboxCursor(raw.cursor) ? raw.cursor : undefined,
+    term:
+      typeof raw.term === 'string' && raw.term.trim().length <= 128
+        ? raw.term.trim() || undefined
+        : undefined,
+    sort: raw.sort === 'oldest' || raw.sort === 'newest' ? raw.sort : undefined,
+    group: raw.group === 'date' || raw.group === 'repository' ? raw.group : undefined,
+    panel:
+      raw.panel === 'watching' || raw.panel === 'subscriptions' || raw.panel === 'settings'
+        ? raw.panel
+        : undefined,
+    view: raw.view === 'saved' || raw.view === 'done' ? raw.view : undefined,
+    unread:
+      raw.view !== 'saved' && raw.view !== 'done' && (raw.unread === true || raw.unread === 'true')
+        ? true
+        : undefined,
+    repository:
+      typeof raw.repository === 'string' && raw.repository.length <= 512 && raw.repository
+        ? raw.repository
+        : undefined,
+  }),
+  component: RoutePage,
+})
+
+function RoutePage() {
+  const filters = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const hash = useLocation({ select: (location) => location.hash })
+  const token = new URLSearchParams(hash.replace(/^#/, '')).get('invite')
+  const renderFilter = (view: InboxView, unread: boolean, label: string, current: boolean) => (
+    <Link
+      from={Route.fullPath}
+      to="/notifications"
+      search={(previous) => ({
+        ...previous,
+        cursor: undefined,
+        panel: undefined,
+        view: view === 'saved' || view === 'done' ? view : undefined,
+        unread: unread || undefined,
+      })}
+      activeOptions={{ exact: true, explicitUndefined: true }}
+      aria-current={current ? 'page' : undefined}
+    >
+      {label}
+    </Link>
+  )
+
+  return (
+    <NotificationsPage
+      filters={filters}
+      token={token}
+      renderFilter={renderFilter}
+      renderRepository={(ownerId, repositoryId) => (
+        <Link to="/repositories/$ownerId/$repositoryId" params={{ ownerId, repositoryId }}>
+          開啟儲存庫
+        </Link>
+      )}
+      renderAcceptedTarget={(ownerId, repositoryId) =>
+        repositoryId ? (
+          <Link to="/repositories/$ownerId/$repositoryId" params={{ ownerId, repositoryId }}>
+            開啟 Repository
+          </Link>
+        ) : ownerId.startsWith('organization:') ? (
+          <Link
+            to="/organizations/$organizationId"
+            params={{ organizationId: ownerId }}
+            search={{ workspace: ownerId }}
+          >
+            開啟組織
+          </Link>
+        ) : (
+          <Link
+            to="/enterprises/$enterpriseId"
+            params={{ enterpriseId: ownerId }}
+            search={{ workspace: ownerId }}
+          >
+            開啟企業
+          </Link>
+        )
+      }
+      renderSource={(notice) => (
+        <Link
+          to="/repositories/$ownerId/$repositoryId/issues/$issueNumber"
+          params={{
+            ownerId: notice.ownerId,
+            repositoryId: notice.repositoryId,
+            issueNumber: String(notice.number),
+          }}
+        >
+          #{notice.number} {notice.title}
+        </Link>
+      )}
+      onPage={(cursor, sort) =>
+        void navigate({ search: (previous) => ({ ...previous, cursor, sort }) })
+      }
+      onFilters={(patch) =>
+        void navigate({ search: (previous) => ({ ...previous, ...patch, cursor: undefined }) })
+      }
+      renderWatched={(repository) => (
+        <Link to="/repositories/$ownerId/$repositoryId" params={repository}>
+          {repository.repositoryName}
+        </Link>
+      )}
+      lineSettings={
+        <Link to="/profile" search={{ tab: 'settings' }}>
+          開啟個人設定
+        </Link>
+      }
+    />
+  )
+}

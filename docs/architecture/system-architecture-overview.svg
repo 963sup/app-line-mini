@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="985" viewBox="0 0 1200 985" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">系統架構總覽</title>
+  <desc id="diagram-desc">系統入口、應用責任及外部平台的分組。圖面沒有連線，框線表示範圍。</desc>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="985" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">現行架構｜系統與外部邊界</text>
+  <text x="40" y="89" class="title" text-anchor="start">系統架構總覽</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">LINE MINI App 協作平台 · 模組化單體的責任分布</text>
+  <text x="40" y="192" class="section" text-anchor="start">互動入口</text>
+  <g data-panel="Web／LINE MINI App">
+    <rect x="40" y="210" width="350" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="238" class="heading" text-anchor="start">Web／LINE MINI App</text>
+    <text x="56" y="263" class="body" text-anchor="start">互動頁面與登入旅程</text>
+    <text x="56" y="287" class="body" text-anchor="start">經具名 RPC 或 HTTP 操作</text>
+  </g>
+  <g data-panel="LINE Official Account">
+    <rect x="425" y="210" width="350" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="441" y="238" class="heading" text-anchor="start">LINE Official Account</text>
+    <text x="441" y="263" class="body" text-anchor="start">聊天、postback 與群組通知</text>
+    <text x="441" y="287" class="body" text-anchor="start">Messaging API Webhook</text>
+  </g>
+  <g data-panel="外部呼叫與背景觸發">
+    <rect x="810" y="210" width="350" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="826" y="238" class="heading" text-anchor="start">外部呼叫與背景觸發</text>
+    <text x="826" y="263" class="body" text-anchor="start">HTTP 客戶端、排程與 worker</text>
+    <text x="826" y="287" class="body" text-anchor="start">各入口沿用具名協定</text>
+  </g>
+  <text x="40" y="349" class="section" text-anchor="start">應用程式責任</text>
+  <g data-panel="App、Routes、Bootstrap">
+    <rect x="40" y="369" width="1120" height="95" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="397" class="heading" text-anchor="start">App、Routes、Bootstrap</text>
+    <text x="56" y="422" class="body" text-anchor="start">App 組合 UI 與流程。Routes 接入傳輸。Bootstrap 組裝具名操作、依賴及事件訂閱。</text>
+    <text x="56" y="446" class="body" text-anchor="start">Thin Core 提供技術中立的身分、授權、交易與操作機制。</text>
+  </g>
+  <g data-panel="Bounded Contexts">
+    <rect x="40" y="482" width="1120" height="95" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="510" class="heading" text-anchor="start">Bounded Contexts</text>
+    <text x="56" y="535" class="body" text-anchor="start">每個 Context 維護自己的業務語意、來源事實、用例及公開契約。</text>
+    <text x="56" y="559" class="body" text-anchor="start">Infrastructure 實作持久化、外部整合、訊息投遞及技術機制。</text>
+  </g>
+  <g data-panel="外部平台">
+    <rect x="40" y="595" width="1120" height="70" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="623" class="heading" text-anchor="start">外部平台</text>
+    <text x="56" y="648" class="body" text-anchor="start">LINE、Firebase、OpenAI 與部署平台，各依具名 Adapter 或入口接入。</text>
+  </g>
+  <text x="40" y="708" class="section" text-anchor="start">實體目錄與框架入口</text>
+  <g data-panel="src/ · 互動、框架與組裝">
+    <rect x="40" y="728" width="540" height="95" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="756" class="heading" text-anchor="start">src/ · 互動、框架與組裝</text>
+    <text x="56" y="781" class="body" text-anchor="start">app/、routes/、bootstrap/、shadcn/</text>
+    <text x="56" y="805" class="body" text-anchor="start">router.tsx、start.ts、routeTree.gen.ts</text>
+  </g>
+  <g data-panel="src/ · 業務、機制與外部整合">
+    <rect x="620" y="728" width="540" height="95" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="636" y="756" class="heading" text-anchor="start">src/ · 業務、機制與外部整合</text>
+    <text x="636" y="781" class="body" text-anchor="start">contexts/、core/、infrastructure/、environments/</text>
+    <text x="636" y="805" class="body" text-anchor="start">Context 實作與候選文件目錄共存，見 Context Map。</text>
+  </g>
+  <g data-panel="庫根 · 配套目錄">
+    <rect x="40" y="840" width="1120" height="68" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="868" class="heading" text-anchor="start">庫根 · 配套目錄</text>
+    <text x="56" y="893" class="body" text-anchor="start">docs/、tests/、mocks/、scripts/。以上所列均為現行路徑摘要。</text>
+  </g>
+  <path d="M40 907 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="931" class="small" text-anchor="start">閱讀方式  ·  框線標示責任分組。匯入、業務所有權及執行流程各有專圖。</text>
+  <text x="40" y="953" class="small" text-anchor="start">依據  ·  architecture.md  ·  architecture-change-v2.md  ·  Domain Map</text>
+</svg>

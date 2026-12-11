@@ -1,0 +1,37 @@
+# Repository 操作、契約與驗收
+
+操作以當前來源庫及 actor 查權，公開標題、具名摘要與完整來源各依自己的查詢。建立意圖的收據、修改的版本檢查、事件的訂閱確認有不同用途。回應遺失按該用例的識別與來源對帳；禁止盲目用新 requestId 重建。相關的[Issue 證據](tests/integration/issue/manage-issue-evidence.test.ts)、[Label](tests/integration/label/manage-labels.test.ts)及[Pulse](tests/integration/pulse/read-pulse.test.ts)另有交易驗收。
+
+| 能力與用例          | 操作者、資源、授權及狀態效果                                                                                         | 模型／用例、入口或 Port                                                                                                                              | Adapter／組裝與驗收                                                                                                                                   |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 容器、可見性與移轉  | 操作者同時管理來源與目的 Owner，交易重驗歸屬與版本。移轉保留資源身分，撤銷舊授權。                                   | [transfer-repository](application/commands/repository/transfer-repository.ts) · [契約](contracts/operations/repository/transfer-repository.input.ts) | [接線](../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [驗收](tests/integration/repository/transfer-repository.test.ts)     |
+| 庫授權              | 管理者按版本調整庫的直接或團隊授權，inspect 可讀範圍須與異動授權一致。                                               | [授權政策用例](application/commands/access/access-policy.ts) · [契約](contracts/operations/access/manage-access.input.ts)                           | [接線](../../bootstrap/dependencies/repository/firestore/access.server.ts) · [驗收](../../../tests/integration/repository-named-access.test.ts)       |
+| Issue、留言與事件   | 具來源資格者依庫內編號操作；建立／留言依 requestId，狀態命令依 expectedVersion，只有已成立的指派或關閉觸發相應訂閱。 | [manage-issue](application/commands/issue/manage-issue.ts) · [契約](application/ports/out/issue/manage-issue.ts)                                     | [接線](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [驗收](../../../tests/integration/issue-achievement.test.ts)              |
+| 工作依賴與證據      | 管理者檢查關係兩端及圖中循環，證據須定位有效同庫 File Revision，連結不複製內容。                                     | [manage-issue-relations](application/commands/issue-relation-graph/manage-issue-relations.ts) · [契約](contracts/operations/issue/manage-issue-relations.input.ts)  | [接線](../../bootstrap/dependencies/repository/firestore/relations.server.ts) · [驗收](tests/integration/issue/manage-issue-relations.test.ts)        |
+| 分類與期限          | 具權限的庫管理者維護庫內標籤與里程碑。指派前查目標歸屬；過期版本不得覆寫。                                           | [manage-milestones](application/commands/milestone/manage-milestones.ts) · [契約](contracts/operations/milestone/manage-milestones.input.ts)         | [接線](../../bootstrap/dependencies/repository/firestore/classifications.server.ts) · [驗收](tests/integration/milestone/manage-milestones.test.ts)   |
+| 討論與答案          | 有來源資格者在指定分類發文／回覆；採納必須是該討論可用的答案。轉 Issue 時重送只對應一次建立。                        | [manage-discussions](application/commands/discussion/manage-discussions.ts) · [契約](contracts/operations/discussion/manage-discussions.input.ts)    | [接線](../../bootstrap/dependencies/repository/firestore/discussions.server.ts) · [驗收](tests/integration/discussion/manage-discussions.test.ts)     |
+| Wiki 修訂與重新命名 | 管理者對授權庫中的穩定頁面提交內容或名稱，過期修訂須重讀。                                                           | [revise-wiki](application/commands/wiki/revise-wiki.ts) · [契約](contracts/operations/wiki/revise-wiki.contract.ts)                                  | [接線](../../bootstrap/dependencies/repository/firestore/wiki.server.ts) · [驗收](tests/integration/wiki/revise-wiki.test.ts)                         |
+| 星標及私人清單      | 登入者設定本人與可讀庫的唯一關係；相同意圖重送後星數維持一致。                                                       | [set-star](application/commands/star/set-star.ts) · [契約](application/ports/out/star/set-star.ts)                                                   | [接線](../../bootstrap/dependencies/repository/firestore/stars.server.ts) · [驗收](tests/integration/star/set-star.test.ts)                           |
+| 活動與物理圍籬      | 有權組織成員為本人簽到簽退。場次與活動事件一起提交；撤權後限制紀錄與座標讀取。                                       | [check-out](domain/activity/check-out.ts) · [契約](contracts/activity.ts)                                                                            | [接線](../../infrastructure/persistence/repository/firestore/activity.server.ts) · [驗收](../../../tests/integration/activity.test.ts)                |
+| 活動洞察與貢獻      | 觀看者按當下庫讀權及期間取得來源統計；缺少來源建立資料的 Issue 不納入個人貢獻。                                      | [period](domain/contribution/period.ts) · [契約](../../routes/functions/repository/contribution/read-contributions.functions.ts)                     | [接線](../../bootstrap/dependencies/repository/firestore/contributions.server.ts) · [驗收](tests/integration/contribution/read-contributions.test.ts) |
+| Actions、Run 與用量 | 讀者查當前可見庫及 Workflow 目錄，只公開符合範圍的 Run 與七天統計；查詢無狀態寫入。                                  | [read-action-runs](application/queries/actions/read-action-runs.ts) · [契約](contracts/operations/actions/read-actions-usage.contract.ts)            | [接線](../../bootstrap/dependencies/repository/firestore/action-run.server.ts) · [驗收](../../../tests/integration/actions-usage.test.ts)             |
+
+## 對應的讀取與修改入口
+
+- 工作與討論各自重查來源權限。可從[列 Issue](application/queries/issue/list-issues.ts)、[列討論](application/queries/discussion/read-discussions.ts)回查來源模型與關聯；[Issue 清單驗收](tests/application/issue/list-issues.test.ts)涵蓋授權拒絕。
+- [維護 Label](application/commands/label/manage-labels.ts)、[讀 Label](application/queries/label/read-labels.ts)與[讀 Milestone](application/queries/milestone/read-milestones.ts)沿用庫內分類 Adapter。標籤可同時多選，里程碑採單一指派。
+- [Wiki 改名](application/commands/wiki/rename-wiki.ts)與[Wiki 讀取](application/queries/wiki/read-wiki.ts)分別處理路徑和內容；[改名驗收](tests/integration/wiki/rename-wiki.test.ts)涵蓋名稱衝突及舊定位。[星標查詢](application/queries/star/read-stars.ts)依觀看者讀權過濾，各人的清單名稱只對本人顯示。
+
+[模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+
+**Issue 關係模組的拆分驗收。** 保留既有 `manage-issue-relations` 入口；測跨庫改掛時舊父項、新父項與子項的權限，兩筆同時掛接只能形成一個父項。失敗後重讀圖與來源 Issue，不能留下半次改掛。測試應走現行寫入 Port，保留按關係種類競爭的交易。[整合案例](tests/integration/issue/manage-issue-relations.test.ts)
+
+**模組接線。** [關係圖寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)接收端點及關係意圖。[圖規則](domain/issue-relation-graph/relations.ts)檢查同類邊；[交易組裝](../../bootstrap/dependencies/repository/firestore/relations.server.ts)提供兩端事實、當前授權及版本。對外 Operation 仍以既有 Issue 路徑接入。
+
+[來源協作契約](../../bootstrap/operations/repository/collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
+
+角色欄位依 [IAM 角色契約](../iam/contracts/index.ts) 驗證。Repository 的[角色接點](contracts/repository-role.ts)供授權輸入與寫入 Port 共用，角色指派與庫版本仍由 Repository 提交。
+
+來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../../../docs/design/line-group-interaction.md)
+
+地址與描述更新經 [Repository 用例](application/commands/repository/update-repository-metadata.ts) 判定。請求指定的 Owner 必須與來源一致，操作者須具 Maintain 資格。封存或交易條件失效回傳衝突。寫入交易沿用版本與當前權限重驗。[Bootstrap 接線](../../bootstrap/operations/repository/repository/manage-repository.server.ts) · [驗收](../../../tests/integration/repository-named-access.test.ts)

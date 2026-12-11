@@ -1,0 +1,123 @@
+import { confirmedTools, type Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
+import {
+  awaitingEvidence,
+  candidateSourceText,
+  type Conversation,
+} from '../../../domain/conversation/conversation.ts'
+import type { ReadConversationRows } from '../../ports/out/conversation/read-conversation-rows.ts'
+
+export async function readConversationReviewInbox(subject: string, readRows: ReadConversationRows) {
+  const reviews = await readRows(subject, 'pending', (record, location) => {
+    const base = {
+      ...location,
+      resource: record.policy.resource,
+      policyId: record.policy.id,
+    }
+    const candidates = (awaitingEvidence(record) ? [] : (record.candidates ?? [])).filter(
+      (c) => c.status === 'pending',
+    )
+    const ai = candidates.map((candidate) => ({
+      ...base,
+      messageId: candidate.id,
+      sourceVersion: candidate.revision,
+      text: candidate.title,
+      candidate,
+      sources: candidate.sources.map((id) => {
+        const m = record.messages.find((m) => m.id === id)!
+        return {
+          id: m.id,
+          at: m.at,
+          text: candidateSourceText(m)!,
+          author: m.author!,
+          ...(m.attachment && { attachment: m.attachment, label: m.text }),
+        }
+      }),
+    }))
+    return [
+      ...ai,
+      ...record.messages
+        .filter((row) => row.review === 'pending')
+        .map((row) => ({
+          ...location,
+          resource: record.policy.resource,
+          policyId: record.policy.id,
+          messageId: row.id,
+          sourceVersion: row.at,
+          ...(row.attachment && { attachment: row.attachment }),
+          text: row.text,
+        })),
+    ]
+  })
+  return {
+    status: 'ok' as const,
+    reviews: reviews.sort((a, b) => b.sourceVersion - a.sourceVersion),
+  }
+}
+
+/** Tools and scheduled digests share the same projection of current confirmed evidence. */
+export async function readConversationTools(
+  subject: string,
+  readRows: ReadConversationRows,
+  includeDigestGroups = false,
+) {
+  const groups = await readRows(subject, 'managed', (record, location, tools = []) => {
+    const group = {
+      ...location,
+      policyId: record.policy.id,
+      repositoryId: record.policy.resource.id,
+    }
+    return [
+      {
+        group,
+        items: tools.map((row) => ({
+          ...group,
+          item: row.item,
+          sourceId: record.policy.id + ':' + row.id,
+          at: row.at,
+          itemId: row.id,
+          origin: row.origin,
+          sourceVersion: row.version,
+          completedAt: row.completedAt ?? null,
+          ...(row.expense && { expense: row.expense }),
+        })),
+      },
+    ]
+  })
+  return {
+    status: 'ok' as const,
+    items: groups.flatMap((g) => g.items).sort((a, b) => b.at - a.at),
+    ...(includeDigestGroups && { digestGroups: groups.map((g) => g.group) }),
+  }
+}
+
+/** Keep historical confirmations readable when no destination record has been created. */
+export async function resolveConversationToolRows(
+  record: Conversation,
+  connect: () => Promise<
+    (
+      row: Tool,
+    ) => Promise<
+      | { status: 'ok'; item?: Tool['item']; completedAt?: number; expense?: Tool['expense'] }
+      | { status: 'not-found' | 'forbidden' | 'invalid' | 'conflict' | 'inactive' }
+    >
+  >,
+): Promise<Tool[]> {
+  const rows = confirmedTools(record)
+  if (!rows.length) return rows
+  const read = await connect()
+  const resolved = await Promise.all(
+    rows.map(async (row) => {
+      const result = await read(row)
+      if (result.status === 'not-found') return row
+      if (result.status !== 'ok') return undefined
+      if (!result.item) return row
+      return {
+        ...row,
+        item: result.item,
+        completedAt: result.completedAt,
+        expense: result.expense,
+      }
+    }),
+  )
+  return resolved.filter((row) => row !== undefined)
+}

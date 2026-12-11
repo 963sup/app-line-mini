@@ -1,0 +1,16 @@
+# Integration Verification
+
+整合驗收查證正式服務端入口、來源用例、跨域交易、持久化、授權、重送與可靠交付。以隔離 Emulator 或適用的外部協定模擬驗證，不使用正式資料。
+
+| 代表案例 | 驗收目的 |
+| --- | --- |
+| [atomic-operation-contracts.test.ts](atomic-operation-contracts.test.ts)、[source-business-operation-contracts.test.ts](source-business-operation-contracts.test.ts) | 具名操作、結果及來源約束 |
+| [context-activation.test.ts](context-activation.test.ts)、[resource-lifecycle.test.ts](resource-lifecycle.test.ts) | 領域生效及生命週期 |
+| [ownership.test.ts](ownership.test.ts)、[team-membership.test.ts](team-membership.test.ts)、[repository-named-access.test.ts](repository-named-access.test.ts) | 所有權、授權及撤權 |
+| [retry-repository-events.test.ts](retry-repository-events.test.ts)、[worker.test.ts](worker.test.ts) | 重送與交付 |
+| [line-conversation.test.ts](line-conversation.test.ts)、[webhook.test.ts](webhook.test.ts) | LINE 來源及傳輸邊界 |
+| [client-bundle.ts](client-bundle.ts) | 瀏覽器產物隔離 |
+
+從根目錄依 [驗收指南](../../docs/development/pnpm.md) 選擇定向案例與正式入口；完整整合套件為 `pnpm test:integration`。本域內聚案例可位於來源 Context 的 tests；跨域、共同交易與端到端服務協作在此安置。驗證實際持久結果及適用的失敗後狀態。
+
+[作用域規則](AGENTS.md) · [測試支援](../support/) · [Firebase 驗收](../../docs/development/firebase.md)

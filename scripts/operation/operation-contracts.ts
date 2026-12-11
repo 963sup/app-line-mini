@@ -1,0 +1,619 @@
+import assert from 'node:assert/strict'
+import { existsSync, globSync, readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { parseSync } from 'vite'
+
+export interface ContractMetadata {
+  file: string
+  id: string
+  endpoint?: string
+  status?: number
+  action?: string
+  selectsOutput?: boolean
+  authentication: string
+  placeholder: boolean
+  exportName: string
+}
+
+/** Fields selected by the scaffold's ESTree shape checks. */
+interface SyntaxNode {
+  type: string
+  start: number
+  name: string
+  value: string | number | null
+  callee: SyntaxNode
+  arguments: SyntaxNode[]
+  argument: SyntaxNode
+  property: SyntaxNode
+  body: SyntaxNode & SyntaxNode[]
+  declaration: SyntaxNode
+  id: SyntaxNode
+  source: { value: string }
+  specifiers: SyntaxNode[]
+  params: SyntaxNode[]
+  properties: PropertyNode[]
+  computed: boolean
+  method: boolean
+  key?: SyntaxNode
+  init: SyntaxNode
+  expression: SyntaxNode
+  declarations?: SyntaxNode[]
+  importKind?: string
+  local: SyntaxNode
+  imported?: SyntaxNode
+  object: SyntaxNode
+  elements?: SyntaxNode[]
+}
+
+interface PropertyNode extends Omit<SyntaxNode, 'value'> {
+  value: SyntaxNode
+}
+
+function* nodes(value: unknown): Generator<SyntaxNode> {
+  if (!value || typeof value !== 'object') return
+  if ('type' in value && typeof value.type === 'string') yield value as SyntaxNode
+  for (const child of Object.values(value)) yield* nodes(child)
+}
+
+export function syntax(file: string) {
+  const parsed = parseSync(file, readFileSync(file, 'utf8'))
+  assert.equal(parsed.errors.length, 0, file + ' 無法解析')
+  return [...nodes(parsed.program)]
+}
+
+export function property(object: SyntaxNode | undefined, key: string | undefined) {
+  return object?.properties?.find((p) => (p.key?.name ?? p.key?.value) === key)?.value
+}
+
+export function* readApiRoutes() {
+  for (const file of globSync('src/routes/api/**/{route,index}.{ts,tsx}', {
+    exclude: ['src/routes/api/handlers/**'],
+  }).sort()) {
+    const ast = syntax(file)
+    const route = ast.find(
+      (n) => n.type === 'CallExpression' && n.callee.callee?.name === 'createFileRoute',
+    )
+    const path = route?.callee.arguments[0]?.value
+    const handlers = property(property(route?.arguments[0], 'server'), 'handlers')
+    assert.ok(
+      typeof path === 'string' && handlers?.type === 'ObjectExpression',
+      file + ' 無法辨識路由或 handlers',
+    )
+    yield { file, ast, path, handlers }
+  }
+}
+
+type ApiRoute = ReturnType<typeof readApiRoutes> extends Generator<infer Route> ? Route : never
+
+export function readOperationContracts(): ContractMetadata[] {
+  const ids = new Map()
+  const endpoints = new Map()
+  const operations = []
+  for (const file of globSync('src/**/*.contract.ts').sort()) {
+    assert.match(
+      file,
+      /^src\/contexts\/[^/]+\/contracts\/operations\/.+\.contract\.ts$/,
+      'Operation Contract must belong to its context contracts',
+    )
+    const ast = syntax(file)
+    const variables = new Map<string, SyntaxNode>()
+    for (const node of ast[0].body.flatMap(
+      (statement) => (statement.declaration ?? statement).declarations ?? [],
+    )) {
+      let value = node.init
+      while (value && ['TSAsExpression', 'TSSatisfiesExpression'].includes(value?.type))
+        value = value.expression
+      variables.set(node.id.name, value)
+    }
+    const declarations = ast
+      .filter((node) => node.type === 'ExportNamedDeclaration')
+      .flatMap((node) => node.declaration?.declarations ?? [])
+      .map((node) => ({ name: node.id.name, object: variables.get(node.id.name) }))
+      .filter(({ object }) => property(object, 'operationId') || property(object, 'actions'))
+    assert.equal(declarations.length, 1, file + ' requires one exported operation contract')
+    const { name: exportName, object } = declarations[0]
+    const authentication = property(object, 'authentication')?.value
+    assert.ok(
+      authentication === 'required' || authentication === 'anonymous-allowed',
+      file + ' missing actor policy',
+    )
+    const actions = property(object, 'actions')
+    assert.ok(property(object, 'input'), file + ' missing input schema')
+    const selectsOutput = Boolean(actions && property(object, 'outputFor'))
+    const commonOutput = property(object, 'output')
+    assert.ok(selectsOutput || commonOutput, file + ' missing output schema')
+    assert.ok(!(selectsOutput && commonOutput), file + ' ambiguous output schema')
+    const http = property(object, 'http')
+    let endpoint: string | undefined
+    let status: number | undefined
+    if (http) {
+      const method = property(http, 'method')?.value
+      const path = property(http, 'path')?.value
+      const httpStatus = property(http, 'status')?.value
+      assert.ok(
+        typeof method === 'string' &&
+          ['GET', 'POST', 'PATCH', 'PUT', 'DELETE'].includes(method) &&
+          typeof path === 'string' &&
+          path.startsWith('/api/') &&
+          typeof httpStatus === 'number' &&
+          Number.isInteger(httpStatus) &&
+          httpStatus >= 200 &&
+          httpStatus < 300,
+        file + ' invalid HTTP metadata',
+      )
+      endpoint = method + ' ' + path
+      status = httpStatus
+      assert.ok(!endpoints.has(endpoint), 'Duplicate HTTP operation ' + endpoint)
+      endpoints.set(endpoint, file)
+    }
+    let variants: [string | undefined, SyntaxNode | undefined][] = [[undefined, object]]
+    if (actions) {
+      const map = actions.type === 'Identifier' ? variables.get(actions.name) : actions
+      assert.ok(
+        map?.type === 'ObjectExpression' && map.properties.length,
+        file + ' missing action table',
+      )
+      variants = map.properties.map((entry) => {
+        const name = entry.key?.name ?? entry.key?.value
+        assert.ok(
+          typeof name === 'string' && name && !entry.computed && !entry.method,
+          file + ' invalid action mapping',
+        )
+        return [
+          name,
+          entry.value.type === 'Identifier' ? variables.get(entry.value.name) : entry.value,
+        ]
+      })
+    }
+    for (const [action, variant] of variants) {
+      const id = property(variant, 'operationId')?.value
+      assert.ok(
+        typeof id === 'string' &&
+          id.startsWith(file.split('/')[2] + '.') &&
+          /^[a-z][a-z0-9-]*\.(?:[a-z][a-zA-Z0-9]*\.[a-z][a-zA-Z0-9]*|[a-z][a-zA-Z0-9]*(?:-[a-z0-9]+)*)$/.test(
+            id,
+          ),
+        file + ' invalid operationId',
+      )
+      assert.ok(!ids.has(id), 'Duplicate operationId ' + id + ': ' + ids.get(id) + ', ' + file)
+      ids.set(id, file)
+      const input = property(variant, 'input')
+      const output = property(variant, 'output')
+      assert.ok(input, file + ' missing input schema')
+      if (actions && commonOutput) assert.ok(!output, file + ' action shadows shared output schema')
+      assert.ok(output || commonOutput, file + ' missing output schema')
+      const placeholder = [input, output ?? commonOutput].every(
+        (schema) => schema?.callee?.property?.name === 'never',
+      )
+      operations.push({
+        file,
+        id,
+        endpoint,
+        authentication,
+        placeholder,
+        exportName,
+        action,
+        selectsOutput,
+        status,
+      })
+    }
+  }
+  return operations
+}
+
+function operationRpc(contract: string) {
+  return contract
+    .replace(/^(?:src\/)contexts\/([^/]+)\/contracts\/operations\//, 'src/routes/functions/$1/')
+    .replace('.contract.ts', '.functions.ts')
+}
+
+export function inspectOperationWiring(
+  { file, endpoint, authentication, placeholder, exportName, selectsOutput }: ContractMetadata,
+  requireComposition = false,
+  routesByPath?: ReadonlyMap<string, ApiRoute[]>,
+): { module: string; symbol: string } | undefined {
+  const rpc = operationRpc(file)
+  let http
+  let handlerName
+  if (endpoint) {
+    const [method, path] = endpoint.split(' ')
+    const matches = routesByPath
+      ? (routesByPath.get(path) ?? [])
+      : [...readApiRoutes()].filter((route) => route.path === path)
+    assert.equal(matches.length, 1, file + ' requires one route for ' + path)
+    const [{ file: route, ast, handlers: handler }] = matches
+    const local = property(handler, method)?.name
+    assert.ok(local, route + ' missing named handler for ' + method)
+    const declaration = ast.find(
+      (n) => n.type === 'ImportDeclaration' && n.specifiers.some((s) => s.local.name === local),
+    )
+    handlerName = declaration?.specifiers.find((s) => s.local.name === local)?.imported?.name
+    assert.ok(declaration && handlerName, route + ' missing named HTTP adapter import')
+    http = resolve(dirname(route), declaration.source.value)
+    if (!existsSync(http)) http += '.ts'
+  }
+  assert.ok(endpoint || existsSync(rpc), file + ' missing transport')
+  const compositions = []
+  for (const adapter of [existsSync(rpc) ? rpc : undefined, http].filter(
+    (path) => path !== undefined,
+  )) {
+    const ast = syntax(adapter)
+    function namedImport(source: string, symbol: string) {
+      for (const node of ast) {
+        if (node.type !== 'ImportDeclaration' || node.importKind === 'type') continue
+        const path = node.source.value
+        const target = path.startsWith('.')
+          ? resolve(dirname(adapter), path).replace(/\.ts$/, '')
+          : path
+        if (target === source) {
+          const spec = node.specifiers.find(
+            (s) => s.imported?.name === symbol && s.importKind !== 'type',
+          )
+          if (spec) return spec.local.name
+        }
+      }
+    }
+    const binding = namedImport(resolve(file).replace(/\.ts$/, ''), exportName)
+    let execution
+    if (adapter === http) {
+      const fn: SyntaxNode | undefined = ast.find(
+        (n) => n.type === 'ExportNamedDeclaration' && n.declaration?.id?.name === handlerName,
+      )?.declaration
+      assert.ok(fn, http + ' missing exported handler ' + handlerName)
+      if (requireComposition)
+        assert.equal(
+          fn.body.body.length,
+          1,
+          http + ' cannot extend a handler with additional statements',
+        )
+      const result = fn.body.body.find((n) => n.type === 'ReturnStatement')?.argument
+      if (placeholder) {
+        assert.ok(
+          fn.body.body.length === 1 &&
+            result?.type === 'NewExpression' &&
+            result.callee.name === 'Response' &&
+            result.arguments[0]?.value === null &&
+            property(result.arguments[1], 'status')?.value === 404,
+          http + ' unfinished handler must refuse requests',
+        )
+        continue
+      }
+      assert.ok(
+        binding &&
+          result?.callee?.name === 'contractJsonEndpoint' &&
+          result.arguments[1]?.name === binding,
+        http + ' must return the contract response',
+      )
+      if (requireComposition) {
+        const endpoint = namedImport(
+          resolve('src/infrastructure/http/response/json-endpoint.server'),
+          'contractJsonEndpoint',
+        )
+        assert.ok(
+          endpoint && result.callee.name === endpoint && result.arguments[0]?.name === 'request',
+          http + ' cannot extend custom request handling',
+        )
+      }
+      execution = result.arguments[2]
+    } else {
+      const chains = ast.filter(
+        (n) =>
+          n.type === 'CallExpression' &&
+          n.callee.property?.name === 'handler' &&
+          n.callee.object?.callee?.property?.name === 'validator',
+      )
+      assert.equal(chains.length, 1, rpc + ' requires exactly one contract-bound server function')
+      const [chain] = chains
+      assert.ok(binding, rpc + ' missing contract-bound server function')
+      const schema = (n: SyntaxNode | undefined, key: string) =>
+        n?.type === 'MemberExpression' && n.object.name === binding && n.property.name === key
+      if (requireComposition) {
+        const middleware = chain.callee.object.callee.object
+        const core = middleware?.callee?.object
+        const items = middleware?.arguments?.[0]?.elements
+        const response = namedImport(
+          resolve('src/infrastructure/http/middleware/server-function-middleware'),
+          'operationResponse',
+        )
+        assert.ok(
+          core?.callee?.name === namedImport('@tanstack/react-start', 'createServerFn') &&
+            middleware?.callee?.property?.name === 'middleware' &&
+            items?.length === 1 &&
+            response &&
+            items[0]?.name === response,
+          adapter + ' cannot automatically extend custom RPC middleware',
+        )
+      }
+      const validator = chain.callee.object.arguments[0]
+      const parse = validator.body
+      const inputSchema = parse?.arguments?.[0]
+      // An RPC can intersect business input with transport-specific session data.
+      // That mapping requires explicit handling when extending to another transport.
+      const intersection =
+        !requireComposition &&
+        inputSchema?.type === 'Identifier' &&
+        ast.find((n) => n.type === 'VariableDeclarator' && n.id.name === inputSchema.name)?.init
+      const valibot = ast
+        .find((n) => n.type === 'ImportDeclaration' && n.source.value === 'valibot')
+        ?.specifiers.find((spec) => spec.type === 'ImportNamespaceSpecifier')?.local.name
+      const scoped =
+        intersection &&
+        valibot &&
+        intersection.callee?.object?.name === valibot &&
+        intersection.callee?.property?.name === 'intersect' &&
+        intersection.arguments[0]?.elements?.some((n) => schema(n, 'input'))
+      assert.ok(
+        schema(validator, 'input') ||
+          (parse?.callee?.property?.name === 'parse' &&
+            (schema(inputSchema, 'input') || scoped) &&
+            validator.params?.length === 1 &&
+            validator.params[0].type === 'Identifier' &&
+            (!requireComposition || parse.arguments[1]?.name === validator.params[0].name)),
+        rpc + ' missing contract input validation',
+      )
+      execution = chain.arguments[0].body
+      if (placeholder) {
+        assert.ok(
+          execution.body?.length === 1 && execution.body[0].type === 'ThrowStatement',
+          rpc + ' unfinished handler must refuse requests',
+        )
+        continue
+      }
+      const outputSchema = execution.arguments?.[0]
+      const outputSelector = namedImport(
+        resolve('src/core/operation/contract'),
+        'operationOutputFor',
+      )
+      const selectsFromRequest =
+        outputSelector &&
+        outputSchema?.type === 'CallExpression' &&
+        outputSchema.callee?.name === outputSelector &&
+        outputSchema.arguments?.length === 2 &&
+        outputSchema.arguments[0]?.name === binding &&
+        outputSchema.arguments[1]?.name === 'data'
+      assert.ok(
+        execution.callee?.property?.name === 'parse' &&
+          (selectsFromRequest ||
+            (selectsOutput
+              ? schema(outputSchema?.callee, 'outputFor') &&
+                outputSchema?.arguments[0]?.name === 'data'
+              : schema(outputSchema, 'output'))),
+        rpc + ' handler must return validated output',
+      )
+    }
+    let principal: string | undefined
+    if (authentication === 'required') {
+      principal = namedImport(resolve('src/bootstrap/index.server'), 'withPrincipal')
+      assert.ok(
+        principal &&
+          [...nodes(execution)].some(
+            (n) => n.type === 'CallExpression' && n.callee.name === principal,
+          ),
+        adapter + ' missing authenticated principal',
+      )
+    }
+    if (requireComposition || (endpoint && existsSync(rpc))) {
+      const invocation = adapter === http ? execution : execution.arguments[1]?.argument
+      const call = adapter === http ? invocation?.body : invocation
+      if (authentication === 'required') {
+        const requestArg = call?.arguments?.[0]
+        const input = adapter === http ? invocation?.params?.[0]?.name : 'data'
+        assert.ok(
+          principal &&
+            call?.callee?.name === principal &&
+            input &&
+            call.arguments.length === 3 &&
+            call.arguments[1].name === input &&
+            (adapter === http
+              ? requestArg?.name === 'request'
+              : requestArg?.callee?.name ===
+                (requireComposition
+                  ? namedImport('@tanstack/react-start/server', 'getRequest')
+                  : 'getRequest')),
+          adapter + ' cannot extend custom principal or input mapping',
+        )
+      } else if (adapter !== http) {
+        assert.ok(
+          invocation?.arguments?.length === 1 && invocation.arguments[0]?.name === 'data',
+          adapter + ' cannot extend custom input mapping',
+        )
+      }
+      const local =
+        authentication === 'required'
+          ? call?.arguments[2]?.name
+          : adapter === http
+            ? invocation?.name
+            : invocation?.callee?.name
+      const contextComposition = resolve('src/bootstrap/operations', file.split('/')[2]) + '/'
+      const declaration = ast.find(
+        (node) =>
+          node.type === 'ImportDeclaration' &&
+          resolve(dirname(adapter), node.source.value).startsWith(contextComposition) &&
+          node.specifiers.some((spec) => spec.local.name === local && spec.imported?.name),
+      )
+      assert.ok(declaration, adapter + ' missing direct shared composition binding')
+      const symbol = declaration.specifiers.find(
+        (spec) => spec.local.name === local && spec.imported?.name,
+      )?.imported?.name
+      assert.ok(symbol, adapter + ' missing direct shared composition binding')
+      compositions.push({
+        module: resolve(dirname(adapter), declaration.source.value).replace(/\.ts$/, '') + '.ts',
+        symbol,
+      })
+    }
+  }
+  if (compositions.length === 2)
+    assert.deepEqual(
+      compositions[0],
+      compositions[1],
+      file + ' mismatched HTTP and RPC composition',
+    )
+  return compositions[0]
+}
+
+// Published platform protocols and compatibility adapters are not new business operations.
+const retainedProtocols = new Set([
+  'account/firebase.exchangeToken',
+  'account/session.create',
+  'account/session.end',
+  'app/climate.forecast',
+  'app/cron.retry',
+  'app/distance.map',
+  'app/richMenu.renderPng',
+  'app/webhook.receive',
+  'content/file.download',
+  'contract/recognizeUpload',
+  'iam/compatibility/revoke-owner',
+  'interaction/groupBinding/compatibility',
+  'repository/issueTemplate.recognizeUpload',
+  'tools/native',
+])
+
+function checkInventory(file: string, operations: ContractMetadata[], routes: ApiRoute[]) {
+  const entries = new Map()
+  function record(module: string, name: string, method: string) {
+    const key = resolve(module) + '#' + name
+    assert.ok(!entries.has(key), 'Duplicate entry point: ' + key)
+    entries.set(key, method)
+  }
+  for (const { file: route, path, handlers } of routes) {
+    for (const handler of handlers.properties) {
+      const method = handler.key?.name ?? handler.key?.value
+      assert.ok(typeof method === 'string', route + ' invalid HTTP method')
+      record(route, method + ' ' + path, method)
+    }
+  }
+  for (const module of globSync('src/**/*.{ts,tsx}')) {
+    if (
+      /\/tests\/|\.test\.[^.]+$/.test(module) ||
+      !readFileSync(module, 'utf8').includes('createServerFn')
+    )
+      continue
+    const ast = syntax(module)
+    const imports = ast
+      .filter((n) => n.type === 'ImportDeclaration' && n.source.value === '@tanstack/react-start')
+      .flatMap((n) => n.specifiers)
+    const names = new Set(
+      imports
+        .filter((spec) => spec.imported?.name === 'createServerFn')
+        .map((spec) => spec.local.name),
+    )
+    const namespaces = new Set(
+      imports
+        .filter((spec) => spec.type === 'ImportNamespaceSpecifier')
+        .map((spec) => spec.local.name),
+    )
+    const declarations = new Map<SyntaxNode, string>()
+    for (const node of ast.filter((n) => n.type === 'VariableDeclarator')) {
+      let call = node.init
+      while (
+        call?.type === 'CallExpression' &&
+        call.callee.type === 'MemberExpression' &&
+        call.callee.object.type === 'CallExpression'
+      )
+        call = call.callee.object
+      if (call?.type === 'CallExpression') declarations.set(call, node.id.name)
+    }
+    for (const call of ast.filter((n) => n.type === 'CallExpression')) {
+      const callee = call.callee
+      if (
+        !names.has(callee.name) &&
+        !(namespaces.has(callee.object?.name) && callee.property?.name === 'createServerFn')
+      )
+        continue
+      const symbol = declarations.get(call)
+      assert.ok(symbol, module + ' contains an unnamed server function')
+      const method = property(call.arguments[0], 'method')
+      assert.ok(
+        !method || method.value === 'GET' || method.value === 'POST',
+        module + '#' + symbol + ' needs an explicit RPC method',
+      )
+      record(module, symbol, method ? String(method.value) : 'GET')
+    }
+  }
+  const source = readFileSync(file, 'utf8')
+  const inventory =
+    /<!-- operation-inventory -->\s*([\s\S]*?)\s*<!-- \/operation-inventory -->/.exec(source)
+  assert.ok(inventory, file + ' missing operation inventory')
+  const documented = new Set()
+  const known = new Map(operations.map((op) => [op.id, op]))
+  const boundIds = new Set()
+  for (const row of inventory[1].split('\n')) {
+    if (!row.startsWith('|')) continue
+    const [, intent, kind, transport, disposition] = row.split('|').map((cell) => cell.trim())
+    if (!['Query', 'Command', '協定'].includes(kind)) continue
+    const id = disposition.match(/`([^`]+)`/)?.[1]
+    const contract = id ? known.get(id) : undefined
+    if (id) assert.ok(contract, intent + ' missing registered operation ' + id)
+    else
+      assert.ok(
+        disposition === '保留協定' && retainedProtocols.has(intent),
+        intent + ' requires a named source operation or an explicit retained protocol',
+      )
+    const links = [...transport.matchAll(/(HTTP|RPC) \[([^\]]+)\]\(([^)]+)\)/g)]
+    assert.ok(links.length, intent + ' missing entry points')
+    for (const [, mode, name, link] of links) {
+      const module = resolve(dirname(file), decodeURIComponent(link))
+      const key = module + '#' + name
+      assert.ok(entries.has(key), intent + ' missing entry point ' + key)
+      documented.add(key)
+      if (kind === 'Command') assert.notEqual(entries.get(key), 'GET', intent + ' command uses GET')
+      if (!id || !contract) continue
+      boundIds.add(id)
+      if (contract.action)
+        assert.equal(
+          intent.split('/').at(-1),
+          contract.action,
+          intent + ' contract action mismatch',
+        )
+      if (mode === 'RPC')
+        assert.equal(
+          module,
+          resolve(operationRpc(contract.file)),
+          intent + ' RPC contract mismatch',
+        )
+      else assert.equal(name, contract.endpoint, intent + ' HTTP contract mismatch')
+    }
+  }
+  for (const id of known.keys()) assert.ok(boundIds.has(id), 'Missing inventory operation ' + id)
+  assert.deepEqual(
+    [...entries.keys()].filter((key) => !documented.has(key)),
+    [],
+    'Unregistered entry points in operation inventory',
+  )
+}
+
+if (import.meta.main && process.argv[2] === '--available') {
+  const [, , , id, endpoint] = process.argv
+  for (const operation of readOperationContracts()) {
+    assert.notEqual(operation.id, id, 'Duplicate operationId: ' + id)
+    if (endpoint)
+      assert.notEqual(operation.endpoint, endpoint, 'Duplicate HTTP endpoint: ' + endpoint)
+  }
+} else if (import.meta.main) {
+  const operations = readOperationContracts()
+  const contracts = new Set(operations.map(({ file }) => resolve(file)))
+  for (const adapter of globSync('src/**/*.{functions,http.server}.ts')) {
+    for (const node of syntax(adapter)) {
+      if (node.type !== 'ImportDeclaration') continue
+      const source = node.source.value
+      if (!source.startsWith('.') || !/\.contract(?:\.ts)?$/.test(source)) continue
+      const file = resolve(dirname(adapter), source.replace(/\.ts$/, '') + '.ts')
+      assert.ok(
+        contracts.has(file),
+        adapter + ' imports an unregistered operation contract: ' + source,
+      )
+    }
+  }
+  const inventory = process.argv[2] === '--inventory'
+  const routes =
+    inventory || operations.some(({ endpoint }) => endpoint) ? [...readApiRoutes()] : []
+  const routesByPath = new Map<string, ApiRoute[]>()
+  for (const route of routes) {
+    const matches = routesByPath.get(route.path)
+    if (matches) matches.push(route)
+    else routesByPath.set(route.path, [route])
+  }
+  for (const operation of operations) inspectOperationWiring(operation, false, routesByPath)
+  if (inventory) checkInventory(process.argv[3], operations, routes)
+}

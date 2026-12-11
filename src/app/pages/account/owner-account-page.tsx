@@ -1,0 +1,300 @@
+import { OrganizationSettingsPage } from './organization-settings-page'
+import type { OrganizationSetting } from './organization-settings-sections'
+import { LineGroupNotifications } from '../../features/interaction'
+import { AccountGovernance, AccountManagement } from '../../features/account'
+import { OrganizationInsights } from '../../widgets/organization'
+import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../shadcn/components/ui/tabs'
+import { AccessInvitations, Members } from '../../features/iam'
+import { useRefreshOwnerMembers } from '../../workflows/workspace'
+import { ProfileRepositories } from '../../features/repository'
+import type { ReactElement, ReactNode } from 'react'
+import { failureText } from '@/app/feedback/failure-text'
+import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+
+export interface OwnerAccountLinks {
+  repositories: ReactNode
+  projects: ReactNode
+  repository: (repositoryId: string, name: string) => ReactNode
+  enterpriseOverview: (section: 'organizations' | 'teams', count: number) => ReactNode
+  organization: (id: string, name: string) => ReactNode
+  permissions: (group: 'members' | 'owners', current: boolean) => ReactNode
+  manageRepository: (ownerId: string, repositoryId: string) => ReactNode
+  team: (team: { id: string; name: string }) => ReactNode
+}
+
+export function OwnerAccountPage({
+  id,
+  kind,
+  section,
+  people,
+  links,
+  selectTab,
+  setting,
+  renderSettingLink,
+}: {
+  id: string
+  section?: string
+  setting?: OrganizationSetting
+  renderSettingLink?: (setting: OrganizationSetting) => ReactElement
+  people?: string
+  kind: 'Organization' | 'Enterprise'
+  links: OwnerAccountLinks
+  selectTab: (section: string, people?: string) => void
+}) {
+  const miniApp = useMiniAppContext()
+  const refreshOwnerMembers = useRefreshOwnerMembers()
+  if (!miniApp) return null
+
+  const { directory } = miniApp
+  if (directory?.isError) return <p role="alert">{failureText(directory.error)}</p>
+  if (directory?.isPending || directory?.isPlaceholderData) return <p role="status">載入帳戶中…</p>
+  const data = directory?.data
+  if (data?.state !== 'ready' || data.selected.id !== id || data.selected.kind !== kind)
+    return <p role="alert">無法存取此帳戶。</p>
+
+  const teams = data.teams
+  const teamPanel = (
+    <>
+      <section aria-label="Teams" className="space-y-2 rounded-lg border p-4">
+        <h2 className="font-medium">Teams</h2>
+        {(kind === 'Enterprise'
+          ? ['Enterprise teams']
+          : ['Organization teams', 'Assigned enterprise teams']
+        ).map((group) => {
+          const own = group !== 'Assigned enterprise teams'
+          const entries = teams.filter((team) => (team.ownerAccountId === id) === own)
+          return (
+            <div key={group}>
+              <h3>{group}</h3>
+              {entries.length ? (
+                <ul>
+                  {entries.map((team) => (
+                    <li key={team.id}>
+                      {kind === 'Enterprise' ? (
+                        <details>
+                          <summary>{team.name}</summary>
+                          <h4>Organizations</h4>
+                          <AccountGovernance
+                            accountId={id}
+                            subject={miniApp.account.id}
+                            teamId={team.id}
+                            view="organizations"
+                          />
+                          <LineGroupNotifications
+                            resource={{ kind: 'Team', id: team.id }}
+                            subject={miniApp.account.id}
+                          />
+                        </details>
+                      ) : own ? (
+                        links.team(team)
+                      ) : (
+                        team.name
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>尚無可見團隊。</p>
+              )}
+            </div>
+          )
+        })}
+        <Members subject={miniApp.account.id} accountId={id} teamsOnly />
+      </section>
+      <AccountManagement
+        panel="teams"
+        accountId={id}
+        subject={miniApp.account.id}
+        kind={kind}
+        name={data.selected.name}
+        teams={teams}
+        onAccountChanged={() => refreshOwnerMembers(miniApp.account.id, id)}
+      />
+    </>
+  )
+  const organizations = data.accounts.filter(
+    (account) => account.kind === 'Organization' && account.enterpriseId === id,
+  )
+  const generalSettings = (
+    <>
+      <AccountManagement
+        key={id}
+        panel="settings"
+        accountId={id}
+        subject={miniApp.account.id}
+        kind={kind}
+        name={data.selected.name}
+        teams={teams}
+        onAccountChanged={() => refreshOwnerMembers(miniApp.account.id, id)}
+      />
+      <LineGroupNotifications
+        key={'line-group-' + id}
+        id="line-group-settings"
+        resource={{ kind, id }}
+        subject={miniApp.account.id}
+      />
+    </>
+  )
+  return (
+    <div className="grid min-w-0 gap-5">
+      <header>
+        <p className="text-sm text-muted-foreground">{kind}</p>
+        <h1>{data.selected.name}</h1>
+      </header>
+      <Tabs
+        key={`tabs-${id}`}
+        value={section ?? 'overview'}
+        onValueChange={(value) => selectTab(String(value))}
+      >
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b pb-1">
+          <TabsList
+            variant="line"
+            aria-label="帳戶管理"
+            className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto"
+          >
+            {kind === 'Enterprise' ? (
+              <>
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                <TabsTrigger value="organizations">Organizations</TabsTrigger>
+              </>
+            ) : (
+              <>
+                <TabsTrigger value="overview">Overview</TabsTrigger>
+                {links.repositories}
+                {links.projects}
+                <TabsTrigger value="teams">Teams</TabsTrigger>
+              </>
+            )}
+            <TabsTrigger value="people">People</TabsTrigger>
+            {kind === 'Enterprise' && <TabsTrigger value="teams">Teams</TabsTrigger>}
+            {kind === 'Organization' && <TabsTrigger value="insights">Insights</TabsTrigger>}
+            <TabsTrigger value="settings">Settings</TabsTrigger>
+          </TabsList>
+        </div>
+        {kind === 'Organization' && (
+          <TabsContent value="overview">
+            <h2>Repositories</h2>
+            <ProfileRepositories
+              subject={miniApp.account.id}
+              ownerId={id}
+              renderLink={(repo) => links.repository(repo.id, repo.name)}
+            />
+          </TabsContent>
+        )}
+        {kind === 'Enterprise' && (
+          <TabsContent value="overview">
+            <nav aria-label="企業概覽" className="grid gap-3 sm:grid-cols-2">
+              {links.enterpriseOverview('organizations', organizations.length)}
+              {links.enterpriseOverview(
+                'teams',
+                teams.filter((team) => team.ownerAccountId === id).length,
+              )}
+            </nav>
+          </TabsContent>
+        )}
+        {kind === 'Enterprise' && (
+          <TabsContent value="organizations">
+            {organizations.length ? (
+              <ul>
+                {organizations.map((org) => (
+                  <li key={org.id}>{links.organization(org.id, org.name)}</li>
+                ))}
+              </ul>
+            ) : (
+              <p>尚無可見組織。</p>
+            )}
+            <details>
+              <summary>企業治理名冊</summary>
+              <AccountGovernance
+                subject={miniApp.account.id}
+                accountId={id}
+                view="organizations"
+                renderOrganization={(orgId, name) => links.organization(orgId, name)}
+              />
+            </details>
+          </TabsContent>
+        )}
+        {kind === 'Organization' && (
+          <TabsContent value="insights">
+            <OrganizationInsights id={id} subject={miniApp.account.id} />
+          </TabsContent>
+        )}
+        <TabsContent value="teams">{teamPanel}</TabsContent>
+        <TabsContent value="people">
+          {kind === 'Organization' && (
+            <nav aria-label="Permission groups" className="resource-tabs">
+              {links.permissions('members', people !== 'owners')}
+              {links.permissions('owners', people === 'owners')}
+            </nav>
+          )}
+          <Tabs
+            value={people ?? 'members'}
+            onValueChange={(value) => selectTab('people', String(value))}
+          >
+            <TabsList
+              aria-label="People"
+              className="max-w-full flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto"
+            >
+              {(kind === 'Enterprise' || people !== 'owners') && (
+                <>
+                  <TabsTrigger value="members">Members</TabsTrigger>
+                  <TabsTrigger value="outside">Outside collaborators</TabsTrigger>
+                  <TabsTrigger value="invitations">Invitations</TabsTrigger>
+                  {kind === 'Organization' && (
+                    <>
+                      <TabsTrigger value="pending">Pending collaborators</TabsTrigger>
+                      <TabsTrigger value="failed">Failed invitations</TabsTrigger>
+                    </>
+                  )}
+                </>
+              )}
+              {(kind === 'Enterprise' || people === 'owners') && (
+                <TabsTrigger value="owners">
+                  {kind === 'Enterprise' ? 'Administrators' : 'Enterprise owners'}
+                </TabsTrigger>
+              )}
+              {kind === 'Enterprise' && (
+                <TabsTrigger value="enterprise-teams">Enterprise teams</TabsTrigger>
+              )}
+            </TabsList>
+            {(['outside', 'invitations', 'pending', 'failed'] as const).map((view) => (
+              <TabsContent key={view} value={view}>
+                <AccessInvitations
+                  subject={miniApp.account.id}
+                  ownerId={id}
+                  view={view}
+                  renderRepository={(ownerId, repositoryId) =>
+                    links.manageRepository(ownerId, repositoryId)
+                  }
+                />
+              </TabsContent>
+            ))}
+            <TabsContent value="owners">
+              <AccountGovernance accountId={id} subject={miniApp.account.id} view="owners" />
+            </TabsContent>
+            <TabsContent value="members">
+              <Members subject={miniApp.account.id} accountId={id} />
+            </TabsContent>
+            {kind === 'Enterprise' && (
+              <TabsContent value="enterprise-teams">{teamPanel}</TabsContent>
+            )}
+          </Tabs>
+        </TabsContent>
+        <TabsContent value="settings">
+          {kind === 'Organization' && renderSettingLink ? (
+            <OrganizationSettingsPage
+              key={id}
+              id={id}
+              subject={miniApp.account.id}
+              setting={setting}
+              renderLink={renderSettingLink}
+              general={generalSettings}
+            />
+          ) : (
+            generalSettings
+          )}
+        </TabsContent>
+      </Tabs>
+    </div>
+  )
+}

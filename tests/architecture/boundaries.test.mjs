@@ -1,0 +1,285 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { spawnSync } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
+
+test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
+  const cwd = mkdtempSync(join(tmpdir(), 'start-boundaries-'))
+  t.after(() => rmSync(cwd, { recursive: true, force: true }))
+
+  function save(path, content) {
+    const filename = join(cwd, 'src', path)
+    const previous = existsSync(filename) ? readFileSync(filename) : undefined
+    mkdirSync(dirname(filename), { recursive: true })
+    writeFileSync(filename, content)
+    return () => {
+      if (previous) writeFileSync(filename, previous)
+      else rmSync(filename)
+    }
+  }
+
+  function check() {
+    return spawnSync(
+      process.execPath,
+      [fileURLToPath(new URL('./architecture.ts', import.meta.url)), 'src/contexts'],
+      {
+        cwd,
+        encoding: 'utf8',
+      },
+    )
+  }
+
+  save('contexts/profile/domain/notice/notice.ts', 'export type Notice = string')
+  save(
+    'contexts/profile/contracts/index.ts',
+    "export type { Notice } from '../domain/notice/notice.ts'",
+  )
+  const input = 'contexts/inbox/contracts/operations/notice/read.input.ts'
+  save(input, "import type { Notice } from '@/contexts/profile/contracts'")
+  save('bootstrap/operations/inbox/read.server.ts', 'export function read() {}')
+  save('app/features/inbox/index.ts', 'export const Inbox = () => null')
+  save('app/features/inbox/notice.ts', 'export const Notice = () => null')
+  save('app/features/profile/index.ts', 'export const Profile = () => null')
+  save(
+    'app/workflows/inbox/open-notice.ts',
+    "import '@/app/features/inbox'; export const open = () => null",
+  )
+  save('app/workflows/inbox/index.ts', "export { open } from './open-notice'")
+  save(
+    'app/widgets/inbox/notice-widget.tsx',
+    "import '@/app/features/inbox'; import '@/app/features/profile'; import '@/app/workflows/inbox'; export const NoticeWidget = () => null",
+  )
+  save('app/widgets/inbox/index.ts', "export { NoticeWidget } from './notice-widget'")
+  save('app/pages/inbox/inbox-page.tsx', "import '@/app/widgets/inbox'")
+  save('routes/functions/inbox/read.functions.ts', 'export function read() {}')
+  save('infrastructure/integrations/firebase/client/client.browser.ts', 'export const client = {}')
+  save('routes/functions/inbox/read.server.ts', 'export function read() {}')
+  save('routes/index.tsx', "import '@/routes/functions/inbox/read.functions.ts'")
+  save('app/layouts/workspace/workspace-shell.tsx', 'export function WorkspaceShell() {}')
+  save('app/layouts/workspace/workspace-layout.tsx', 'export function WorkspaceLayout() {}')
+  save(
+    'infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts',
+    'export function firestoreTransaction(scope) { return scope }',
+  )
+  save(
+    'contexts/context-mapping.json',
+    JSON.stringify({ [input.slice('contexts/'.length)]: ['profile'] }),
+  )
+  symlinkSync(
+    fileURLToPath(new URL('../../node_modules', import.meta.url)),
+    join(cwd, 'node_modules'),
+    'dir',
+  )
+  save(
+    'infrastructure/integrations/line/liff/status.ts',
+    "import type { Client } from '@line/bot-sdk'",
+  )
+  const valid = check()
+  assert.equal(valid.status, 0, valid.stderr)
+
+  const restoreImport = save(input, 'export type Notice = string')
+  assert.match(check().stderr, /未使用的跨域契約登記/)
+  restoreImport()
+
+  for (const [path, source, reason] of [
+    [
+      'core/event/clock.ts',
+      "export const now = () => Date['now']()",
+      /Core 不可呼叫非確定性或 I\/O API/,
+    ],
+    [
+      'core/query/network.ts',
+      "export const read = () => globalThis.fetch('/api')",
+      /Core 不可呼叫非確定性或 I\/O API/,
+    ],
+    [
+      'core/query/external.ts',
+      "import type { ZodType } from 'zod'; export type Query = ZodType",
+      /Core 外部依賴須符合白名單/,
+    ],
+    ['core/query/external.ts', "export { object } from 'valibot'", /Core 外部依賴須符合白名單/],
+    [
+      'core/operation/contract.ts',
+      "import type { GenericSchema } from 'valibot'; export type Schema = GenericSchema",
+      /Core 外部依賴須符合白名單/,
+    ],
+    [
+      'core/query/external.ts',
+      "export const load = () => import('valibot')",
+      /Core 外部依賴須符合白名單/,
+    ],
+    [
+      'app/features/inbox/platform.ts',
+      "import '@/infrastructure/integrations/line/liff/status'",
+      /瀏覽器可達的 Bot SDK 引用未登記/,
+    ],
+    [
+      'app/features/inbox/contract.ts',
+      "export type { Notice } from '@/contexts/profile/contracts'",
+      /具名客戶端或操作契約/,
+    ],
+    [
+      'contexts/inbox/contracts/operations/notice/other.input.ts',
+      "export type { Notice } from '@/contexts/profile/contracts'",
+      /未登記跨域契約/,
+    ],
+    [
+      'app/features/inbox/sdk.ts',
+      "import type { Client } from '@line/bot-sdk'",
+      /LINE SDK 屬於 LINE Integration/,
+    ],
+    [
+      input,
+      "import type { Notice } from '@/contexts/profile/domain/notice/notice.ts'",
+      /跨模組私有匯入/,
+    ],
+    [
+      'bootstrap/operations/inbox/wire.server.ts',
+      "import {firestoreTransaction as unwrap} from '@/infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'; export function clean(scope) { const {db, transaction} = unwrap(scope); transaction.delete(db.collection('notifications').doc('n')) }",
+      /集合與文件讀寫應經來源持久化 Adapter/,
+    ],
+    [input, "export * from '@/bootstrap/operations/inbox/read.server.ts'", /違反架構依賴方向/],
+    [
+      'app/features/inbox/page.ts',
+      "import '@/bootstrap/operations/inbox/read.server.ts'",
+      /違反架構依賴方向/,
+    ],
+    [
+      'bootstrap/operations/inbox/wire.server.ts',
+      "import '@/infrastructure/integrations/firebase/client/client.browser.ts'",
+      /Server 不得匯入瀏覽器/,
+    ],
+    [
+      'infrastructure/persistence/inbox/store.ts',
+      "import '@/bootstrap/operations/inbox/read.server.ts'",
+      /違反架構依賴方向/,
+    ],
+    ['core/operation/value.ts', "import '@/contexts/profile/contracts'", /違反架構依賴方向/],
+    ['routes/index.tsx', "import '@/routes/functions/inbox/read.server.ts'", /頁面路由只可使用/],
+    [
+      'routes/index.tsx',
+      "import '@/app/layouts/workspace/workspace-shell.tsx'",
+      /請經由版型公開入口/,
+    ],
+    [
+      'app/pages/inbox/inbox-page.tsx',
+      "import '@/routes/functions/inbox/read.functions.ts'",
+      /頁面只組合 App/,
+    ],
+    [
+      'app/pages/_mini-app/$id/page.tsx',
+      'export function InboxPage() {}',
+      /頁面路徑須以業務語意命名/,
+    ],
+    [
+      'app/pages/inbox/inbox-page.tsx',
+      "import { useSearch } from '@tanstack/react-router'",
+      /App 必須透過 Props 或插槽取得路由資料與導航/,
+    ],
+    [
+      'app/pages/inbox/inbox-page.tsx',
+      "import { useQuery as readInbox } from '@tanstack/react-query'",
+      /須透過 Feature 或 Workflow 管理資料互動/,
+    ],
+    [
+      'app/layouts/workspace/workspace-shell.tsx',
+      "import * as Query from '@tanstack/react-query'",
+      /須透過 Feature 或 Workflow 管理資料互動/,
+    ],
+    [
+      'routes/index.tsx',
+      "import('@tanstack/react-form')",
+      /須透過 Feature 或 Workflow 管理資料互動/,
+    ],
+    [
+      'shadcn/components/icon.tsx',
+      "import type { Firestore } from 'firebase/firestore'",
+      /基礎 UI 不可依賴資料、路由或平台 SDK/,
+    ],
+    [
+      'app/features/inbox/cross-domain.ts',
+      "import type { Profile } from '@/app/features/profile'",
+      /領域 UI 只可依賴同一 Feature/,
+    ],
+    [
+      'app/features/inbox/composition.ts',
+      "import '@/app/widgets/inbox'",
+      /Feature 不可依賴頁面或版型、Widget 或 Workflow/,
+    ],
+    [
+      'app/widgets/inbox/rpc.ts',
+      "import '@/routes/functions/inbox/read.functions.ts'",
+      /跨域組合必須經由公開/,
+    ],
+    [
+      'app/workflows/inbox/layout.ts',
+      "import '@/app/layouts/workspace/workspace-layout.tsx'",
+      /跨域組合必須經由公開/,
+    ],
+    [
+      'app/workflows/inbox/private-feature.ts',
+      "export * from '@/app/features/inbox/notice'",
+      /請經由 Feature 公開入口/,
+    ],
+    [
+      'app/features/inbox/query-keys.ts',
+      "import { Inbox } from './index'",
+      /查詢鍵公開契約不可依賴執行期模組/,
+    ],
+    [
+      'app/widgets/invalid-index/index.ts',
+      "export * from './notice-widget'",
+      /組合入口須以具名再匯出/,
+    ],
+    [
+      'app/workflows/foreign-index/index.ts',
+      "export { Profile } from '@/app/features/profile'",
+      /組合入口僅能匯出本能力/,
+    ],
+    [
+      'app/pages/inbox/private-page.tsx',
+      "import('@/app/widgets/inbox/notice-widget')",
+      /請經由 Widget 或 Workflow 公開入口/,
+    ],
+    [
+      'app/layouts/inbox/inbox-layout.tsx',
+      "export const route = '/_mini-app/inbox'",
+      /App 不可引用 Route ID/,
+    ],
+    ['routes/api/inbox/route.ts', "import '@/app/features/inbox'", /傳輸入口不可依賴呈現層/],
+    ['contexts/inbox/application/commands/run.ts', 'export function run() {}', /須置於具名能力/],
+    [
+      'contexts/profile/domain/notice/another.ts',
+      'export type Notice = number',
+      /在 Domain 重複定義/,
+    ],
+    [
+      'routes/api/handlers/inbox/read.http.server.ts',
+      '/** @publicHttpRoute /api/read */\nexport function GET() {}',
+      /HTTP 路由 \/api\/read 未接入/,
+    ],
+  ]) {
+    const reset = save(path, source)
+    assert.match(check().stderr, reason)
+    reset()
+  }
+
+  const removeA = save('core/operation/a.ts', "import './b.ts'")
+  const removeB = save('core/operation/b.ts', "import './a.ts'")
+  assert.match(check().stderr, /循環依賴/)
+  removeB()
+  removeA()
+  const restored = check()
+  assert.equal(restored.status, 0, restored.stderr)
+})

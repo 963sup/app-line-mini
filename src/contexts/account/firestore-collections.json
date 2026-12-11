@@ -1,0 +1,10 @@
+[
+  "accountCreationReceipts",
+  "accountIdentityDeletions",
+  "accountFollows",
+  "accountGistLibraries",
+  "accounts",
+  "lineIdentities",
+  "users",
+  "workspaceAccessChanges"
+]

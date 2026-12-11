@@ -1,0 +1,171 @@
+import { failureText } from '@/app/feedback/failure-text'
+import { queryOptions, useQuery } from '@tanstack/react-query'
+import { useFormatForAria } from '@tanstack/react-hotkeys'
+import { useDebouncer } from '@tanstack/react-pacer/debouncer'
+import { useEffect, useRef, type ReactNode } from 'react'
+import { Button } from '../../../../shadcn/components/ui/button'
+import { Input } from '../../../../shadcn/components/ui/input'
+import { run } from '../../../../routes/functions/explore/search/search-resources.functions'
+import {
+  searchTermLimit,
+  sortSearchHits,
+  type SearchHit,
+} from '../../../../contexts/explore/contracts/client'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
+import { ResourceRow } from '../resource-row'
+import { SearchTools, type SearchOptions } from './search-tools'
+import { searchScope } from '../query-keys'
+
+function searchOptions(subject: string, term: string, ownerId?: string) {
+  return queryOptions({
+    queryKey: [...searchScope(subject, ownerId ?? null), term],
+    enabled: !!term,
+    queryFn: async ({ signal }) => {
+      const result = await run({ data: { subject, term, ...(ownerId ? { ownerId } : {}) }, signal })
+      if (result.status !== 'ok') throw result
+      return result.hits
+    },
+  })
+}
+export function ResourceSearch({
+  subject,
+  ownerId,
+  term,
+  onSearch,
+  renderHit,
+  kind,
+  live = false,
+  options,
+}: {
+  subject: string
+  ownerId?: string
+  term: string
+  onSearch: (term: string, replace?: boolean) => void
+  renderHit: (hit: SearchHit) => ReactNode
+  kind?: SearchHit['kind']
+  live?: boolean
+  options?: SearchOptions
+}) {
+  const query = useQuery(searchOptions(subject, term, ownerId))
+  const selectedKind = options?.kind ?? kind
+  const matches = query.data?.filter((hit) => !selectedKind || hit.kind === selectedKind)
+  const hits = options && matches ? sortSearchHits(matches, term, options.sort) : matches
+  return (
+    <div role="region" className="grid min-w-0 gap-4" aria-label="搜尋資源">
+      <SearchForm
+        key={JSON.stringify([subject, ownerId, kind])}
+        term={term}
+        live={live}
+        label={kind === 'account' ? '帳戶名稱' : '帳戶、儲存庫或專案名稱'}
+        onSearch={onSearch}
+        refetch={() => void query.refetch()}
+      />
+      {options && <SearchTools key={subject} subject={subject} term={term} options={options} />}
+      {term &&
+        (query.isFetching ? (
+          <p role="status">搜尋中…</p>
+        ) : query.isError ? (
+          <p role="alert">
+            {failureText(query.error)}
+            <Button onClick={() => void query.refetch()}>重試</Button>
+          </p>
+        ) : hits?.length ? (
+          <ul className="resource-list">
+            {hits.map((hit) => (
+              <ResourceRow
+                key={JSON.stringify([hit.kind, 'ownerId' in hit ? hit.ownerId : null, hit.id])}
+                hit={hit}
+              >
+                {renderHit(hit)}
+              </ResourceRow>
+            ))}
+          </ul>
+        ) : (
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>沒有可存取的符合項目</EmptyTitle>
+              <EmptyDescription>試試縮短關鍵字或變更資源類型。</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
+        ))}
+    </div>
+  )
+}
+
+function SearchForm({
+  term,
+  live,
+  label,
+  onSearch,
+  refetch,
+}: {
+  term: string
+  live: boolean
+  label: string
+  onSearch: (term: string, replace?: boolean) => void
+  refetch: () => void
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  const composing = useRef(false)
+  const published = useRef(term)
+  const search = useDebouncer(
+    (text: string) => {
+      if (text === term) return
+      published.current = text
+      onSearch(text, true)
+    },
+    { wait: 300 },
+  )
+  useEffect(() => {
+    if (term === published.current) return
+    search.cancel()
+    published.current = term
+    if (input.current) input.current.value = term
+  }, [search, term])
+  useEffect(() => {
+    if (live && window.location.hash === '#search-input') input.current?.focus()
+  }, [live])
+  const formatForAria = useFormatForAria()
+
+  return (
+    <form
+      className="grid max-w-xl justify-items-start gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (composing.current || !input.current) return
+        search.cancel()
+        const text = input.current.value.trim()
+        if (text && text === term) refetch()
+        else {
+          published.current = text
+          onSearch(text)
+        }
+      }}
+    >
+      <label className="grid w-full gap-1">
+        {label}
+        <Input
+          ref={input}
+          id={live ? 'search-input' : undefined}
+          name="term"
+          type="search"
+          maxLength={searchTermLimit}
+          defaultValue={term}
+          aria-keyshortcuts={live ? formatForAria('Mod+K') : undefined}
+          onCompositionStart={() => {
+            composing.current = true
+            search.cancel()
+          }}
+          onCompositionEnd={(event) => {
+            composing.current = false
+            if (live) search.maybeExecute(event.currentTarget.value.trim())
+          }}
+          onChange={(event) => {
+            if (live && !composing.current) search.maybeExecute(event.target.value.trim())
+          }}
+        />
+      </label>
+      <Button type="submit">搜尋</Button>
+    </form>
+  )
+}

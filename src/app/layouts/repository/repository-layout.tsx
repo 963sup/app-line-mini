@@ -1,0 +1,128 @@
+import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
+import './repository-layout.css'
+import { Suspense, type ReactNode } from 'react'
+import { failureText } from '@/app/feedback/failure-text'
+import { useMiniAppContext } from '../workspace/workspace-context'
+import { useRepositoryChangeRefresh } from '../../workflows/repository-changes'
+import { RepositoryWatch } from '../../features/notification'
+import {
+  useRepositoryList,
+  RepositoryStar,
+  RepositoryAttendanceButtons,
+} from '../../features/repository'
+import { Button } from '../../../shadcn/components/ui/button'
+import { RepositoryPageContext } from './repository-context'
+
+interface RepositoryLayoutProps {
+  ownerId: string
+  repositoryId: string
+  publicTitle?: string
+  backLink: ReactNode
+  renderNavigation: (showSettings: boolean, ownerSettings: boolean) => ReactNode
+  sectionNavigation: ReactNode
+  children: ReactNode
+}
+export function RepositoryLayout(props: RepositoryLayoutProps) {
+  const session = useMiniAppContext()
+  if (!session) return props.publicTitle ? <h1>{props.publicTitle}</h1> : null
+  return <RepositoryShell {...props} subject={session.account.id} owners={session.resourceOwners} />
+}
+function RepositoryShell({
+  subject,
+  owners,
+  ownerId,
+  repositoryId,
+  publicTitle,
+  backLink,
+  renderNavigation,
+  sectionNavigation,
+  children,
+}: RepositoryLayoutProps & {
+  subject: string
+  owners: NonNullable<ReturnType<typeof useMiniAppContext>>['resourceOwners']
+}) {
+  const { refreshProjects, refreshAfterTransfer } = useRepositoryChangeRefresh(subject)
+  const query = useRepositoryList(subject, ownerId, undefined, repositoryId)
+  const entry = query.data?.repositories.find((repository) => repository.id === repositoryId)
+  const canManage = query.data?.canCreate === true
+
+  if (query.isPending) return <p role="status">載入 Repository…</p>
+  if (query.isError)
+    return (
+      <Alert variant="destructive">
+        <AlertDescription className="flex flex-wrap items-center gap-2">
+          {failureText(query.error)}
+          <Button variant="outline" onClick={() => void query.refetch()}>
+            重試
+          </Button>
+        </AlertDescription>
+      </Alert>
+    )
+  if (!entry && publicTitle) return <h1>{publicTitle}</h1>
+  if (entry?.summaryOnly)
+    return (
+      <header>
+        <h1>{entry.name}</h1>
+        {entry.address && <p>地址：{entry.address}</p>}
+        <p>Repository 摘要讀取</p>
+      </header>
+    )
+  if (!entry) return <p role="status">找不到可存取的 Repository。</p>
+
+  return (
+    <>
+      <header className="grid gap-2">
+        {backLink}
+        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
+          <h1 className="min-w-0">{entry.name}</h1>
+          <Suspense fallback={null}>
+            <RepositoryWatch subject={subject} repositoryId={repositoryId} />
+          </Suspense>
+          <RepositoryStar subject={subject} repositoryId={repositoryId} />
+          {ownerId.startsWith('organization:') && (
+            <RepositoryAttendanceButtons
+              key={JSON.stringify([subject, ownerId, repositoryId])}
+              subject={subject}
+              ownerId={ownerId}
+              repositoryId={repositoryId}
+              archived={entry.archived === true}
+            />
+          )}
+        </div>
+        {entry.address && <p className="text-sm text-muted-foreground">地址：{entry.address}</p>}
+      </header>
+      {entry.archived && (
+        <Alert role="status">
+          <AlertDescription>此 Repository 已封存，來源內容為唯讀。</AlertDescription>
+        </Alert>
+      )}
+      {renderNavigation(
+        canManage || entry.collaborationRole === 'admin' || entry.collaborationRole === 'maintain',
+        canManage,
+      )}
+      <RepositoryPageContext.Provider
+        value={{
+          subject,
+          ownerId,
+          repositoryId,
+          name: entry.name,
+          address: entry.address,
+          addressCenter: entry.addressCenter,
+          addressRadiusMeters: entry.addressRadiusMeters,
+          description: entry.description,
+          visibility: entry.visibility,
+          ownerSettings: canManage,
+          collaborationRole: entry.collaborationRole,
+          canManage: canManage || Boolean(entry.collaborationRole),
+          archived: entry.archived === true,
+          owners,
+          refreshProjects,
+          refreshAfterTransfer,
+        }}
+      >
+        {sectionNavigation}
+        <div className="repository-content grid min-w-0 gap-4">{children}</div>
+      </RepositoryPageContext.Provider>
+    </>
+  )
+}

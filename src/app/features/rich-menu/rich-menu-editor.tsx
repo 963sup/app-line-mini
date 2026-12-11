@@ -1,0 +1,199 @@
+import {
+  nativeMenus,
+  workspaceMenuPages,
+  isNativeDraft,
+  type NativeDraft,
+} from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
+import { useEffect, useMemo, useState } from 'react'
+import { renderPng } from '../../../routes/functions/rich-menu/render.functions'
+import { Button } from '../../../shadcn/components/ui/button'
+import { Card, CardContent } from '../../../shadcn/components/ui/card'
+import {
+  gridMenu,
+  isGrid,
+  type Tile,
+} from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
+import { download } from './export-image'
+import { RichMenuPreview } from './rich-menu-preview'
+import { RichMenuTileFields } from './rich-menu-tile-fields'
+
+import configuredTiles from '../../../infrastructure/integrations/line/messaging/rich-menu/rich-menu.json'
+
+function configuredGrid(): Tile[] {
+  if (!isGrid(configuredTiles)) throw new Error('六格選單設定格式錯誤')
+  return configuredTiles
+}
+
+const storageKey = 'line-rich-menu:grid-v1'
+
+async function downloadPng(tiles: Tile[] | NativeDraft) {
+  const response = await renderPng({ data: tiles })
+  if (!response.ok) throw response
+  return response.blob()
+}
+
+export function RichMenuEditor() {
+  const [tiles, setTiles] = useState(configuredGrid)
+  const [native, setNative] = useState(true)
+  const [pages, setPages] = useState(() => workspaceMenuPages())
+  const [pageIndex, setPageIndex] = useState(0)
+  const [index, select] = useState(0)
+  const [status, setStatus] = useState('')
+  const currentTiles = native ? pages[pageIndex].sections : tiles
+  const tile = currentTiles[index]
+  const nativePreview = useMemo(() => {
+    try {
+      return { menu: nativeMenus(undefined, pages)[pageIndex + 1], error: '' }
+    } catch (error) {
+      return { menu: nativeMenus()[pageIndex + 1], error: String(error) }
+    }
+  }, [pages, pageIndex])
+  const nativeMenu = nativePreview.menu
+  useEffect(() => {
+    try {
+      const nativeRaw = localStorage.getItem('line-rich-menu:native-v1')
+      if (nativeRaw) {
+        const saved: unknown = JSON.parse(nativeRaw)
+        if (!isNativeDraft(saved)) throw new Error('本機原生選單草稿格式無效')
+        nativeMenus(undefined, saved.pages)
+        setPages(saved.pages)
+      }
+      const raw = localStorage.getItem(storageKey)
+      if (raw) {
+        const saved: unknown = JSON.parse(raw)
+        if (!isGrid(saved)) throw new Error('本機草稿的選單格式無效')
+        setTiles(saved)
+      }
+    } catch (error) {
+      setStatus(String(error))
+    }
+  }, [])
+  function edit(change: Partial<Tile>) {
+    setStatus('')
+    if (native) {
+      setPages((current) =>
+        current.map((page, i) =>
+          i === pageIndex
+            ? {
+                ...page,
+                sections: page.sections.map((entry, j) =>
+                  j === index ? { ...entry, ...change } : entry,
+                ),
+              }
+            : page,
+        ),
+      )
+      return
+    }
+    setTiles((current) =>
+      current.map((entry, i) => (i === index ? { ...entry, ...change } : entry)),
+    )
+  }
+  async function exportMenu(format: 'png' | 'json' | 'source') {
+    try {
+      if (native && nativePreview.error) throw new Error(nativePreview.error)
+      const definition = native ? nativeMenu.definition : gridMenu(tiles)
+      const source = native ? { pages, index: pageIndex } : tiles
+      if (native && !isNativeDraft(source)) throw new Error('頁籤及功能名稱須為兩字繁體中文')
+      const blob =
+        format === 'png'
+          ? await downloadPng(source)
+          : new Blob([JSON.stringify(format === 'source' ? source : definition, null, 2) + '\n'], {
+              type: 'application/json',
+            })
+      download(format === 'source' ? 'rich-menu.json' : 'rich-menu-definition.' + format, blob)
+      setStatus('已匯出 ' + format.toUpperCase())
+    } catch (error) {
+      setStatus(String(error))
+    }
+  }
+  return (
+    <div className="grid min-w-0 gap-4">
+      <h1 className="text-2xl font-semibold tracking-tight">Rich Menu 編輯器</h1>
+      <div className="flex gap-2">
+        <Button
+          aria-pressed={native}
+          onClick={() => {
+            setNative(true)
+            select(0)
+          }}
+        >
+          原生選單
+        </Button>
+        <Button
+          aria-pressed={!native}
+          onClick={() => {
+            setNative(false)
+            select(0)
+          }}
+        >
+          六格選單
+        </Button>
+      </div>
+      {native && nativePreview.error && <p role="alert">{nativePreview.error}</p>}
+      {native && (
+        <div className="flex gap-2">
+          {pages.map((page, i) => (
+            <Button
+              key={page.alias}
+              aria-pressed={pageIndex === i}
+              onClick={() => {
+                setPageIndex(i)
+                select(0)
+              }}
+            >
+              {page.title}
+            </Button>
+          ))}
+        </div>
+      )}
+      <div className="grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(16rem,1fr)]">
+        <RichMenuPreview
+          tiles={[...currentTiles]}
+          index={index}
+          select={select}
+          menu={native ? nativeMenu : undefined}
+        />
+        <RichMenuTileFields
+          tile={tile}
+          index={index}
+          edit={edit}
+          area={native ? nativeMenu.panels[index + 3].bounds : undefined}
+        />
+      </div>
+      <Card>
+        <CardContent>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              onClick={() => {
+                try {
+                  localStorage.setItem(
+                    native ? 'line-rich-menu:native-v1' : storageKey,
+                    JSON.stringify(native ? { pages, index: pageIndex } : tiles),
+                  )
+                  setStatus('已儲存本機草稿')
+                } catch (error) {
+                  setStatus(String(error))
+                }
+              }}
+            >
+              儲存本機草稿
+            </Button>
+            <Button variant="outline" onClick={() => void exportMenu('source')}>
+              匯出專案設定
+            </Button>
+            <Button variant="outline" onClick={() => void exportMenu('png')}>
+              匯出 PNG
+            </Button>
+            <Button variant="outline" onClick={() => void exportMenu('json')}>
+              匯出 LINE JSON
+            </Button>
+          </div>
+          <p role="status" className="empty:hidden mt-2 text-muted-foreground">
+            {status}
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}

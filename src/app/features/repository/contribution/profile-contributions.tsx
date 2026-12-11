@@ -1,0 +1,239 @@
+import { Button } from '@/shadcn/components/ui/button'
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
+import { useState, type ReactNode } from 'react'
+import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
+import {
+  readSummary,
+  readDetails,
+} from '../../../../routes/functions/repository/contribution/read-contributions.functions'
+import { failureText } from '@/app/feedback/failure-text'
+
+type Scope = { subject: string; profileId: string; year?: number }
+type IssueLink = (issue: {
+  ownerId: string
+  repositoryId: string
+  number: number
+  title: string
+}) => ReactNode
+
+function ContributionIssues({
+  scope,
+  repositoryId,
+  date,
+  renderLink,
+}: {
+  scope: Scope
+  repositoryId: string
+  date: string
+  renderLink: IssueLink
+}) {
+  const query = useInfiniteQuery({
+    queryKey: ['repository.contributions', scope, 'issues', repositoryId, date],
+    initialPageParam: undefined as { time: number; id: string } | undefined,
+    queryFn: async ({ pageParam, signal }) => {
+      const result = await readDetails({
+        data: {
+          profileId: scope.profileId,
+          year: scope.year,
+          repositoryId,
+          date,
+          after: pageParam,
+        },
+        signal,
+      })
+      if (result.status !== 'ok') throw result
+      return result
+    },
+    getNextPageParam: (last) => last.next ?? undefined,
+  })
+  if (query.isError) return <p role="alert">{failureText(query.error)}</p>
+  if (query.isPending) return <p role="status">載入 Issues…</p>
+  return (
+    <>
+      <ul className="divide-y">
+        {query.data.pages
+          .flatMap((page) => page.rows)
+          .map((issue) => (
+            <li key={issue.id} className="py-1">
+              {renderLink({ ...issue, repositoryId })}
+            </li>
+          ))}
+      </ul>
+      {query.hasNextPage && (
+        <Button
+          type="button"
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
+          顯示更多
+        </Button>
+      )}
+    </>
+  )
+}
+
+export function ProfileContributions({
+  subject,
+  profileId,
+  renderLink,
+}: {
+  subject: string
+  profileId: string
+  renderLink: IssueLink
+}) {
+  const [year, setYear] = useState<number>()
+  const [day, setDay] = useState('')
+  const [opened, setOpened] = useState('')
+  const scope = { subject, profileId, year }
+  const query = useQuery({
+    queryKey: ['repository.contributions', scope, 'summary'],
+    queryFn: async ({ signal }) => {
+      const result = await readSummary({ data: { profileId, year }, signal })
+      if (result.status !== 'ok') throw result
+      return result
+    },
+  })
+  const now = new Date().getUTCFullYear()
+  const daily = query.data?.daily ?? []
+  const first = daily[0]
+  const selected = daily.find((row) => row.date === day)
+  const total = daily.reduce((sum, row) => sum + row.count, 0)
+  const months = query.data?.months ?? []
+  const repoCount = new Set(months.flatMap((month) => month.repositories.map((repo) => repo.id)))
+    .size
+  return (
+    <section aria-label="Issue 貢獻" className="grid min-w-0 grid-cols-1 gap-3">
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 className="font-semibold">
+          {year ?? '過去一年'}
+          {year ? ' 年' : ''}建立的 Issues{query.isSuccess ? ' · ' + total : ''}
+        </h2>
+        <NativeSelect
+          aria-label="貢獻期間"
+          value={year ?? ''}
+          onChange={(e) => {
+            setYear(e.target.value ? Number(e.target.value) : undefined)
+            setDay('')
+            setOpened('')
+          }}
+        >
+          <NativeSelectOption value="">過去一年</NativeSelectOption>
+          {Array.from({ length: now - 1970 + 1 }, (_, i) => now - i).map((value) => (
+            <NativeSelectOption key={value}>{value}</NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </header>
+      {query.isError ? (
+        <p role="alert">{failureText(query.error)}</p>
+      ) : query.isPending ? (
+        <p role="status">載入貢獻活動…</p>
+      ) : (
+        <>
+          <div className="min-w-0 overflow-x-auto">
+            <div
+              aria-hidden="true"
+              className="grid w-max auto-cols-[0.75rem] grid-flow-col gap-1 px-1 text-xs text-muted-foreground"
+            >
+              {daily.map(({ date }, index) => {
+                if (!date.endsWith('-01') && index !== 0) return null
+                const week = Math.floor(
+                  (index + (first ? new Date(first.date).getUTCDay() : 0)) / 7,
+                )
+                if (index === 0 && !date.endsWith('-01') && Number(date.slice(8)) > 24) return null
+                return (
+                  <span key={date} className="whitespace-nowrap" style={{ gridColumn: week + 1 }}>
+                    {Number(date.slice(5, 7))}月
+                  </span>
+                )
+              })}
+            </div>
+            <div
+              className="grid w-max grid-flow-col grid-rows-7 gap-1 p-1"
+              aria-label="每日建立的 Issue 數量（UTC）"
+            >
+              {Array.from({ length: first ? new Date(first.date).getUTCDay() : 0 }, (_, i) => (
+                <span key={i} />
+              ))}
+              {daily.map(({ date, count }) => (
+                <Button
+                  variant="ghost"
+                  key={date}
+                  type="button"
+                  disabled={!count}
+                  aria-label={date + ' · ' + count + ' 個 Issue'}
+                  title={date + ' · ' + count + ' 個 Issue'}
+                  aria-pressed={date === day}
+                  onClick={() => {
+                    setDay(day === date ? '' : date)
+                    setOpened('')
+                  }}
+                  className={
+                    'size-3 rounded-sm p-0 aria-pressed:outline ' +
+                    (count === 0
+                      ? 'bg-muted'
+                      : count === 1
+                        ? 'bg-primary/40'
+                        : count < 5
+                          ? 'bg-primary/70'
+                          : 'bg-primary')
+                  }
+                />
+              ))}
+            </div>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {first?.date} 至 {daily.at(-1)?.date}（UTC） · {repoCount} 個儲存庫
+          </p>
+          <h3 className="font-medium">貢獻活動</h3>
+          {day && (
+            <Button
+              type="button"
+              className="w-fit underline"
+              onClick={() => {
+                setDay('')
+                setOpened('')
+              }}
+            >
+              {day} · 顯示整段期間
+            </Button>
+          )}
+          {!total && <p>這段期間沒有可見的 Issue 貢獻。</p>}
+          {months
+            .filter(({ month }) => !day || day.startsWith(month))
+            .map(({ month, repositories }) => (
+              <section key={month}>
+                <h4 className="text-sm font-medium">{month}</h4>
+                {repositories.map((repo) => {
+                  const count = selected ? (selected.repositories[repo.id] ?? 0) : repo.count
+                  if (!count) return null
+                  const date = day || month
+                  const key = date + ':' + repo.id
+                  return (
+                    <div key={repo.id} className="border-b py-2">
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        className="h-auto max-w-full py-1 text-left whitespace-normal [overflow-wrap:anywhere]"
+                        aria-expanded={opened === key}
+                        onClick={() => setOpened(opened === key ? '' : key)}
+                      >
+                        {repo.name} · 建立了 {count} 個 Issue
+                      </Button>
+                      {opened === key && (
+                        <ContributionIssues
+                          scope={scope}
+                          repositoryId={repo.id}
+                          date={date}
+                          renderLink={renderLink}
+                        />
+                      )}
+                    </div>
+                  )
+                })}
+              </section>
+            ))}
+        </>
+      )}
+    </section>
+  )
+}

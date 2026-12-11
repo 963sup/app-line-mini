@@ -1,0 +1,66 @@
+import {
+  ProfileRepositoryOverview,
+  type ProfileRepositoryLinks,
+} from './profile-repository-overview'
+import type { ComponentProps, ReactNode } from 'react'
+import { ProfileStars } from '../../features/repository'
+import { PublicProfile } from '../../features/account'
+import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+
+export function AccountProfilePage({
+  accountId,
+  tab,
+  overviewLinks,
+  starsLink,
+  gistsLink,
+  stars,
+  renderPerson,
+  renderTab,
+}: {
+  accountId: string
+  tab?: string
+  overviewLinks: ProfileRepositoryLinks
+  starsLink: ReactNode
+  gistsLink: ReactNode
+  stars: Pick<ComponentProps<typeof ProfileStars>, 'filters' | 'onFilter' | 'renderLink'>
+  renderPerson: (
+    actor: string,
+    person: Parameters<ComponentProps<typeof PublicProfile>['renderPerson']>[0],
+  ) => ReactNode
+  renderTab: ComponentProps<typeof PublicProfile>['renderTab']
+}) {
+  const session = useMiniAppContext()
+  if (!session) return null
+  return (
+    <>
+      <h1>Profile</h1>
+      {(!tab || tab === 'overview') && (
+        <ProfileRepositoryOverview
+          subject={session.account.id}
+          ownerId={accountId}
+          links={overviewLinks}
+        />
+      )}
+      <nav className="flex gap-3" aria-label="個人資源">
+        {starsLink}
+        {gistsLink}
+      </nav>
+      {tab === 'stars' && (
+        <ProfileStars
+          key={accountId}
+          subject={session.account.id}
+          profileId={accountId}
+          {...stars}
+        />
+      )}
+      <PublicProfile
+        key={accountId}
+        subject={session.account.id}
+        profileId={accountId}
+        tab={tab === 'following' || tab === 'followers' ? tab : undefined}
+        renderPerson={(person) => renderPerson(session.account.id, person)}
+        renderTab={renderTab}
+      />
+    </>
+  )
+}

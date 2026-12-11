@@ -1,0 +1,31 @@
+# Repository Actions 領域契約
+
+Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估資源存取，外部執行由具名 Integration 接線。
+
+現行交付涵蓋讀取 Run、用量與內部來源事件訂閱。下列觸發、重新執行、取消、Job、Step 與產物為目標規格，須先核定具名 Workflow、執行資格與對外操作。
+
+## 資源與歸屬
+
+- Workflow 歸屬唯一 Repository。一個 Repository 可有多個 Workflow，一個 Workflow 可有多筆 Workflow Run。Workflow 的穩定識別須能跨更名追溯；啟用與停用是具名操作。
+- Workflow Run 記錄一次觸發的執行，保存觸發來源、操作者或系統身分、輸入及實際採用的 Workflow 版本。重新執行在同一 Run 下新增 Attempt，保留舊次執行結果，並能分辨原觸發者與重新執行者。
+- Job 的結果歸屬特定 Attempt，Step 的結果歸屬特定 Job。Log 和 Artifact 是執行產物，透過所屬執行紀錄定位，保存期限依其契約管理。
+- 若需要可重用的 Action，將其定義為 Step 引用的獨立執行單元，明確記錄來源與版本。跨庫重用須有具名契約，並分別檢查來源政策與執行庫權限。
+- 不得將 Actions、Workflow、Workflow Run 與 IAM 的 Action 混作同一概念。Actions 是頁籤與能力名稱，IAM Action 是授權評估中的操作意圖。
+
+## 操作與授權
+
+- 分別定義讀取、手動觸發、取消、重新執行、啟用及停用的前置條件及授權。手動觸發要求 Repository Write 能力及 Workflow 明確開放手動執行。提交處重檢目前資格、Repository 狀態、Workflow 版本及政策。[0011](../../../../../docs/decisions/README.md#decision-0011)
+- 保留 Run 的狀態與結論。取消要求與取消完成分開記錄，完成後的同一 Attempt 不得改寫為另一個結論。重送同一觸發意圖不得建立第二筆 Run。並行重新執行不得重用 Attempt 序號。
+- 狀態、日誌與產物讀取遵循當下的 IAM 決策，包括直接連結與撤權後讀取。執行身分使用明確且最小的資源權限。重新執行須檢查目前政策，不得藉原有紀錄取得新增權限。機密值不得出現在持久化輸入、日誌、產物或瀏覽器。
+- 停用 Workflow 或封存 Repository 時阻止新的觸發，並保留依法可讀的歷史。執行中的 Attempt 如何終止、完成或保留，須由用例明確定義並驗收。
+- 不得以通用 CRUD 取代觸發、取消與重跑，或以假執行結果冒充正式能力。
+
+## 導覽與驗收
+
+- Actions 作為 Repository 頂層頁籤，沿用 GitHub 的 Workflow 篩選、Run 清單與 Run 詳情層級。詳情以穩定 Run ID 定位；有實際執行資料時，依 Attempt、Job 與 Step 呈現結果。App Pages 組裝 Repository 公開 Feature，Route 接入頁面，授權與狀態轉移由用例維護。
+- Actions 頁面僅列入公開目錄的工作流程；內部 Issue 關閉紀錄不出現在清單與直接詳情。內部訂閱者監聽 `issue.closed`。關閉交易依[父層 Event Bus 契約](../../CONTEXT.md#repository-event-bus)保存來源事件與各訂閱者的待投遞紀錄，提交後由 Actions 記錄 Run，Account 獨立判定個人成就。失敗保留待投遞紀錄。Vercel Cron 每日重送，正式設定須提供 CRON_SECRET。其他觸發方式須另有操作契約。
+- 讀取快取使用 Repository 擁有的 Query Key，包含登入主體與 Owner。Actions UI 與工作區撤權處理共用同一前綴。[現行接線](../../CONTEXT.md)
+- 不得在缺少正式執行能力與權限邊界時開放任意程式執行。
+- 避免在缺少具體使用情境時預建 YAML 相容層、Marketplace 或自架 Runner。
+
+[GitHub Actions 概念](https://docs.github.com/en/actions/get-started/understand-github-actions) · [手動執行 Workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/manually-running-a-workflow) · [重新執行 Workflow 與 Job](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/re-running-workflows-and-jobs)

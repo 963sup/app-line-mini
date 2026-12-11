@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="795" viewBox="0 0 1200 795" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">Bounded Context 的 Ports and Adapters</title>
+  <desc id="diagram-desc">圖面描述 V2 的構件責任及依賴注入。卡片是邏輯責任，紫色虛線表示 Bootstrap 注入。</desc>
+  <defs>
+    <marker id="inject-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#795591"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="795" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">V2 目標架構｜Context 內部構件</text>
+  <text x="40" y="89" class="title" text-anchor="start">Bounded Context 的 Ports and Adapters</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">用公開面區分傳輸、業務用例、瀏覽器模型與 I/O 實作需求</text>
+  <text x="40" y="192" class="section" text-anchor="start">公開契約依消費者提供</text>
+  <g data-panel="contracts/client.ts">
+    <rect x="40" y="212" width="350" height="78" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="240" class="heading" text-anchor="start">contracts/client.ts</text>
+    <text x="56" y="265" class="body" text-anchor="start">App：瀏覽器安全模型</text>
+  </g>
+  <g data-panel="contracts/operations/">
+    <rect x="425" y="212" width="350" height="78" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="441" y="240" class="heading" text-anchor="start">contracts/operations/</text>
+    <text x="441" y="265" class="body" text-anchor="start">RPC、HTTP：傳輸 schema 與 metadata</text>
+  </g>
+  <g data-panel="contracts/index.ts">
+    <rect x="810" y="212" width="350" height="78" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="826" y="240" class="heading" text-anchor="start">contracts/index.ts</text>
+    <text x="826" y="265" class="body" text-anchor="start">其他 Context：已登記跨域契約</text>
+  </g>
+  <g data-panel="contracts/application.ts">
+    <rect x="40" y="307" width="540" height="78" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="335" class="heading" text-anchor="start">contracts/application.ts</text>
+    <text x="56" y="360" class="body" text-anchor="start">Bootstrap：具名 Application 用例與組裝契約</text>
+  </g>
+  <g data-panel="contracts/persistence.ts 或具名 Port">
+    <rect x="620" y="307" width="540" height="78" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="636" y="335" class="heading" text-anchor="start">contracts/persistence.ts 或具名 Port</text>
+    <text x="636" y="360" class="body" text-anchor="start">Infrastructure 與 Bootstrap：公開 Port、資料協定</text>
+  </g>
+  <text x="40" y="431" class="section" text-anchor="start">來源 Context 內部責任</text>
+  <g data-panel="Domain">
+    <rect x="40" y="449" width="350" height="101" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="477" class="heading" text-anchor="start">Domain</text>
+    <text x="56" y="502" class="body" text-anchor="start">業務模型、不變量與合法狀態</text>
+    <text x="56" y="526" class="body" text-anchor="start">視用例需要建立構件</text>
+  </g>
+  <g data-panel="Application">
+    <rect x="425" y="449" width="350" height="101" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="441" y="477" class="heading" text-anchor="start">Application</text>
+    <text x="441" y="502" class="body" text-anchor="start">命令、查詢及事件處理</text>
+    <text x="441" y="526" class="body" text-anchor="start">協調 Domain 與所需 Port</text>
+  </g>
+  <g data-panel="application/ports/{in,out}">
+    <rect x="810" y="449" width="350" height="101" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="826" y="477" class="heading" text-anchor="start">application/ports/{in,out}</text>
+    <text x="826" y="502" class="body" text-anchor="start">按需要描述輸入或出站能力</text>
+    <text x="826" y="526" class="body" text-anchor="start">出站 Port 由需求方持有</text>
+  </g>
+  <text x="40" y="595" class="section" text-anchor="start">Bootstrap 組裝</text>
+  <g data-panel="Bootstrap">
+    <rect x="40" y="616" width="380" height="96" rx="10" fill="#f5edf9" stroke="#c9d6e4"/>
+    <text x="56" y="644" class="heading" text-anchor="start">Bootstrap</text>
+    <text x="56" y="669" class="body" text-anchor="start">以相符 Port 綁定具體 Adapter</text>
+    <text x="56" y="693" class="body" text-anchor="start">必要時提供同一交易範圍</text>
+  </g>
+  <g data-panel="Application 用例">
+    <rect x="780" y="616" width="380" height="96" rx="10" fill="#f5edf9" stroke="#c9d6e4"/>
+    <text x="796" y="644" class="heading" text-anchor="start">Application 用例</text>
+    <text x="796" y="669" class="body" text-anchor="start">取得已實作的 Port</text>
+    <text x="796" y="693" class="body" text-anchor="start">Infrastructure 負責技術 I/O</text>
+  </g>
+  <path d="M420 668 H780" fill="none" stroke="#795591" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="9 5" marker-end="url(#inject-arrow)"/>
+  <text x="600" y="652" class="legend" text-anchor="middle">注入符合出站 Port 的實作</text>
+  <path d="M40 739 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="763" class="small" text-anchor="start">依據  ·  architecture-change-v2.md「Context 公開契約與依賴反轉」  ·  各 Context 的 ports.md</text>
+</svg>

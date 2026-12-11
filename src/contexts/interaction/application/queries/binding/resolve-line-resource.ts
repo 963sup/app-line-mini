@@ -1,0 +1,118 @@
+import type { ResourceScope } from '../../../../../core/resource/scope.ts'
+import {
+  isOrganizationId,
+  isOwnerAccountId,
+  isTeamId,
+} from '../../../../account/contracts/index.ts'
+import { capabilitiesFor } from '../../../domain/capability/capabilities.ts'
+import type { ManagedLineResource } from '../../ports/out/binding/group-binding-settings.ts'
+
+/** 在呼叫者提供的同一交易視圖判定群組可管理範圍；個人身分不能替代組織管理權。 */
+export async function resolveLineResource(
+  resource: ResourceScope,
+  subject: string,
+  sources: {
+    project(
+      id: string,
+    ): Promise<{ ownerId: string; incarnation: string; manageable: boolean } | undefined>
+    userExists(id: string): Promise<boolean>
+    account(id: string): Promise<
+      | {
+          manageable: boolean
+          teams?: { id: string; ownerAccountId: string; incarnation?: string }[]
+        }
+      | undefined
+    >
+    repository(
+      id: string,
+    ): Promise<
+      { ownerId: string; archived: boolean; incarnation: string; public: boolean } | undefined
+    >
+  },
+) {
+  const { kind, id } = resource
+  if ((kind === 'Project' || kind === 'Repository') && !/^[a-z0-9_-]{1,128}$/i.test(id))
+    return { status: 'invalid' } as const
+  if (kind === 'Project') {
+    const project = await sources.project(id)
+    if (!project) return { status: 'not-found' } as const
+    if (!project.manageable) return { status: 'forbidden' } as const
+    return {
+      status: 'ok',
+      target: { ownerId: project.ownerId, incarnation: project.incarnation },
+    } as const
+  }
+  if (kind === 'User') {
+    if (id !== subject) return { status: 'forbidden' } as const
+    if (!(await sources.userExists(id))) return { status: 'not-found' } as const
+    return { status: 'ok', target: { ownerId: id } } as const
+  }
+  if (kind === 'Repository') {
+    const repository = await sources.repository(id)
+    if (!repository) return { status: 'not-found' } as const
+    const { ownerId, archived } = repository
+    const organizationOwned = isOrganizationId(ownerId)
+    if (organizationOwned) {
+      const facts = await sources.account(ownerId)
+      if (!facts || !facts.manageable) return { status: 'forbidden' } as const
+    } else if (ownerId !== subject) return { status: 'forbidden' } as const
+    return {
+      status: 'ok',
+      target: {
+        ownerId,
+        archived,
+        incarnation: repository.incarnation,
+        public: repository.public,
+        organizationOwned,
+      },
+    } as const
+  }
+  // 新種類須明確提供定位與授權，避免落入帳戶的授權規則。
+  if (kind !== 'Team' && kind !== 'Enterprise' && kind !== 'Organization') {
+    kind satisfies never
+    return { status: 'invalid' } as const
+  }
+  const ownerId = kind === 'Team' ? id.split('/')[0] : id
+  if (
+    !isOwnerAccountId(ownerId) ||
+    (kind === 'Team' && !isTeamId(id)) ||
+    (kind === 'Organization' && !isOrganizationId(id)) ||
+    (kind === 'Enterprise' && !id.startsWith('enterprise:'))
+  )
+    return { status: 'invalid' } as const
+  const account = await sources.account(ownerId)
+  if (!account) return { status: 'not-found' } as const
+  if (!account.manageable) return { status: 'forbidden' } as const
+  const team =
+    kind === 'Team'
+      ? account.teams?.find((entry) => entry.id === id && entry.ownerAccountId === ownerId)
+      : undefined
+  if (kind === 'Team' && !team) return { status: 'not-found' } as const
+  return { status: 'ok', target: { ownerId, incarnation: team?.incarnation } } as const
+}
+
+/** Binding settings advertise capabilities using the scope and the delivery policy supplied by Notification. */
+export function bindingSettingsTarget(
+  kind: ResourceScope['kind'],
+  target: {
+    ownerId: string
+    incarnation?: string
+    organizationOwned?: boolean
+    archived?: boolean
+  },
+  issueDelivery: boolean,
+): ManagedLineResource {
+  const allowed = capabilitiesFor(kind)
+  return {
+    ownerId: target.ownerId,
+    incarnation: target.incarnation,
+    allowed:
+      kind === 'Repository'
+        ? allowed.filter(
+            (id) =>
+              target.organizationOwned &&
+              (id === 'issue-closed' ? issueDelivery : !target.archived),
+          )
+        : allowed,
+  }
+}

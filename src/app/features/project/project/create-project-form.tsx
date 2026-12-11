@@ -1,0 +1,100 @@
+import { lazy, Suspense, useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import { createProject } from './project-queries'
+import { projectKeys } from '../query-keys'
+import { Button } from '../../../../shadcn/components/ui/button'
+import { Dialog, DialogTrigger } from '../../../../shadcn/components/ui/dialog'
+import { SidebarGroupAction } from '../../../../shadcn/components/ui/sidebar'
+
+const ProjectCreationDialog = lazy(() => import('./project-creation-dialog'))
+
+export function CreateProjectForm({
+  ownerId,
+  subject,
+  label,
+  sidebarOwner,
+  empty = false,
+  onCreated,
+  initialOpen = false,
+  onDismiss,
+}: {
+  ownerId: string
+  subject: string
+  label: string
+  sidebarOwner?: string
+  empty?: boolean
+  initialOpen?: boolean
+  onDismiss?: () => void
+  onCreated?: (number: number) => Promise<void>
+}) {
+  const client = useQueryClient()
+  const [open, setOpen] = useState(initialOpen)
+  const creation = useMutation({
+    mutationFn: (fields: { title: string; requestId: string }) =>
+      createProject(ownerId, subject, fields),
+    onSuccess: async (result) => {
+      if (result.status !== 'ok') return
+      setOpen(false)
+      onDismiss?.()
+      await client.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) })
+      if (result.project) await onCreated?.(result.project.number)
+    },
+  })
+  const unconfirmed = creation.isError
+  const rejected = creation.data?.status !== 'ok' ? creation.data?.status : undefined
+  const saving = creation.isPending
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && saving) return
+        if (next && !unconfirmed) creation.reset()
+        setOpen(next)
+        if (!next) onDismiss?.()
+      }}
+    >
+      {sidebarOwner === undefined ? (
+        <DialogTrigger render={<Button />}>{label}</DialogTrigger>
+      ) : empty ? (
+        <DialogTrigger
+          render={
+            <Button size="sm" variant="ghost" className="w-fit justify-start" aria-label={label} />
+          }
+        >
+          <Plus />
+          建立第一個專案
+        </DialogTrigger>
+      ) : (
+        <DialogTrigger
+          render={<SidebarGroupAction aria-label={label} title={label} className="top-2.5" />}
+        >
+          <Plus />
+        </DialogTrigger>
+      )}
+      {open && (
+        <Suspense fallback={null}>
+          <ProjectCreationDialog
+            sidebarOwner={sidebarOwner}
+            saving={saving}
+            retryTitle={unconfirmed ? creation.variables?.title : undefined}
+            error={creation.error}
+            rejected={rejected}
+            close={() => {
+              setOpen(false)
+              onDismiss?.()
+            }}
+            submit={(title) =>
+              creation.mutate(
+                unconfirmed && creation.variables
+                  ? creation.variables
+                  : { title, requestId: crypto.randomUUID() },
+              )
+            }
+          />
+        </Suspense>
+      )}
+    </Dialog>
+  )
+}

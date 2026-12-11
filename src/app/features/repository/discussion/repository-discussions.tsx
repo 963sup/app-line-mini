@@ -1,0 +1,502 @@
+import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
+import { Field, FieldGroup, FieldLabel } from '@/shadcn/components/ui/field'
+import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shadcn/components/ui/input-group'
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from '@/shadcn/components/ui/collapsible'
+import { ChevronDownIcon, Search } from 'lucide-react'
+import { Textarea } from '@/shadcn/components/ui/textarea'
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
+import { failureText } from '@/app/feedback/failure-text'
+import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { repositoryKeys } from '../query-keys'
+import { RepositoryLabels } from '../label/repository-labels'
+import { Button } from '../../../../shadcn/components/ui/button'
+import { Input } from '../../../../shadcn/components/ui/input'
+import { run as read } from '../../../../routes/functions/repository/discussion/read-discussions.functions'
+import { run as write } from '../../../../routes/functions/repository/discussion/manage-discussions.functions'
+import type { DiscussionCommand } from '../../../../contexts/repository/contracts/client.ts'
+type DiscussionFilters = {
+  category?: string
+  q?: string
+  state?: 'closed' | 'all'
+  sort?: 'newest'
+}
+
+type Scope = { subject: string; repositoryId: string }
+const discussionKey = ({ subject, repositoryId }: Scope) =>
+  ['repository.discussions', subject, repositoryId] as const
+function discussionOptions(scope: Scope, number?: number) {
+  return queryOptions({
+    queryKey: [...discussionKey(scope), number ?? null],
+    queryFn: async ({ signal }) => {
+      const result = await read({ data: { ...scope, number }, signal })
+      if (result.status === 'not-found') return null
+      if (result.status !== 'ok') throw result
+      return result
+    },
+  })
+}
+function DiscussionFormPanel({
+  label,
+  children,
+}: {
+  label: string
+  children: (close: () => void) => ReactNode
+}) {
+  const [open, setOpen] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
+
+  return (
+    <Collapsible open={open} onOpenChange={setOpen}>
+      <CollapsibleTrigger render={<Button ref={trigger} variant="outline" size="sm" />}>
+        {label}
+      </CollapsibleTrigger>
+      <CollapsibleContent keepMounted className="mt-2">
+        {children(() => {
+          setOpen(false)
+          trigger.current?.focus()
+        })}
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+
+export function RepositoryDiscussions({
+  scope,
+  number,
+  canManage,
+  archived,
+  renderThread,
+  renderIssue,
+  communityInsightsLink,
+  browse,
+}: {
+  scope: Scope
+  number?: number
+  canManage: boolean
+  archived: boolean
+  browse?: DiscussionFilters & { update: (patch: DiscussionFilters) => void }
+  renderIssue?: (number: number) => ReactNode
+  communityInsightsLink?: ReactNode
+  renderThread?: (number: number, title: string) => ReactNode
+}) {
+  const query = useQuery(discussionOptions(scope, number)),
+    cache = useQueryClient()
+  const searchId = useId()
+  const formId = useId()
+  const last = useRef<{ payload: string; id: string } | null>(null)
+  const save = useMutation({
+    mutationFn: async (command: DiscussionCommand) => {
+      const result = await write({ data: { ...scope, ...command } })
+      if (result.status !== 'ok') throw result
+    },
+    onSuccess: async (_, command) => {
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: discussionKey(scope) }),
+        command.action === 'create-issue' &&
+          cache.invalidateQueries({ queryKey: repositoryKeys.issueActor(scope.subject) }),
+      ])
+    },
+  })
+  function submit(
+    event: FormEvent<HTMLFormElement>,
+    intent: (form: FormData, id: string) => DiscussionCommand,
+    close?: () => void,
+  ) {
+    event.preventDefault()
+    const form = event.currentTarget,
+      data = new FormData(form),
+      payload = JSON.stringify([scope, number, [...data]])
+    if (last.current?.payload !== payload) last.current = { payload, id: crypto.randomUUID() }
+    save.mutate(intent(data, last.current.id), {
+      onSuccess: () => {
+        form.reset()
+        close?.()
+        last.current = null
+      },
+    })
+  }
+  if (query.isPending) return <p role="status">載入討論…</p>
+  if (query.isError)
+    return (
+      <p role="alert">
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+      </p>
+    )
+  if (!query.data) return <p>找不到可讀的討論。</p>
+  const detail = query.data.detail
+  const categories = query.data.categories ?? []
+  const discussions = query.data.discussions ?? []
+  const selectedCategory = categories.find((category) => category.id === browse?.category)
+  const term = browse?.q?.trim().toLowerCase() ?? ''
+  const shown = discussions.filter(
+    (discussion) =>
+      (!browse?.category || discussion.categoryId === browse.category) &&
+      (browse?.state === 'all' || discussion.closed === (browse?.state === 'closed')) &&
+      (discussion.title.toLowerCase().includes(term) || (term && '#' + discussion.number === term)),
+  )
+  if (browse?.sort === 'newest') shown.sort((a, b) => b.number - a.number)
+  return (
+    <div role="region" aria-label="儲存庫討論" className="grid min-w-0 gap-4">
+      {detail ? (
+        <>
+          <h2>
+            #{detail.number} {detail.title}
+          </h2>
+          <p className="whitespace-pre-wrap">{detail.body}</p>
+          {detail.issueNumbers.map((number) => (
+            <p key={number}>{renderIssue?.(number)}</p>
+          ))}
+          {canManage && !archived && (
+            <form
+              onSubmit={(event) =>
+                submit(event, (_, id) => ({ action: 'create-issue', discussionId: detail.id, id }))
+              }
+            >
+              <Button type="submit" disabled={save.isPending}>
+                從討論建立 Issue
+              </Button>
+            </form>
+          )}
+          <RepositoryLabels
+            scope={scope}
+            target={{ kind: 'discussion', id: detail.id }}
+            canWrite={canManage && !archived}
+          />
+          <p>{detail.closed ? '已關閉' : '開啟中'}</p>
+          {canManage && !archived && (
+            <Button
+              disabled={save.isPending}
+              onClick={() =>
+                save.mutate({
+                  action: detail.closed ? 'reopen' : 'close',
+                  discussionId: detail.id,
+                  version: detail.version,
+                })
+              }
+            >
+              {detail.closed ? '重開討論' : '關閉討論'}
+            </Button>
+          )}
+          <ul>
+            {detail.comments.map((c) => (
+              <li key={c.id} id={c.id} className="grid gap-2 border-t py-2">
+                {c.parentId && <a href={'#' + c.parentId}>回到原留言</a>}
+                <p className="whitespace-pre-wrap">{c.body}</p>
+                {!archived && !detail.closed && !c.parentId && (
+                  <DiscussionFormPanel label="回覆留言">
+                    {(close) => (
+                      <form
+                        onSubmit={(e) =>
+                          submit(
+                            e,
+                            (f, id) => ({
+                              action: 'comment',
+                              discussionId: detail.id,
+                              id,
+                              parentId: String(f.get('parentId')),
+                              body: String(f.get('reply')),
+                            }),
+                            close,
+                          )
+                        }
+                      >
+                        <FieldGroup className="gap-2">
+                          <input type="hidden" name="parentId" value={c.id} />
+                          <Field>
+                            <FieldLabel htmlFor={formId + '-reply-' + c.id}>回覆內容</FieldLabel>
+                            <Textarea
+                              id={formId + '-reply-' + c.id}
+                              name="reply"
+                              required
+                              maxLength={8192}
+                            />
+                          </Field>
+                          <Button type="submit" disabled={save.isPending}>
+                            送出回覆
+                          </Button>
+                        </FieldGroup>
+                      </form>
+                    )}
+                  </DiscussionFormPanel>
+                )}
+                {detail.answerId === c.id && <strong>已採納的答案</strong>}
+                {detail.question && canManage && !archived && (
+                  <Button
+                    disabled={save.isPending}
+                    onClick={() =>
+                      save.mutate(
+                        detail.answerId === c.id
+                          ? {
+                              action: 'clear-answer',
+                              discussionId: detail.id,
+                              version: detail.version,
+                            }
+                          : {
+                              action: 'answer',
+                              discussionId: detail.id,
+                              version: detail.version,
+                              commentId: c.id,
+                            },
+                      )
+                    }
+                  >
+                    {detail.answerId === c.id ? '取消採納' : '採納答案'}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+          {!archived && !detail.closed && (
+            <form
+              onSubmit={(e) =>
+                submit(e, (f, id) => ({
+                  action: 'comment',
+                  discussionId: detail.id,
+                  id,
+                  body: String(f.get('comment')),
+                }))
+              }
+            >
+              <Field>
+                <FieldLabel htmlFor={formId + '-comment'}>留言內容</FieldLabel>
+                <Textarea id={formId + '-comment'} name="comment" required maxLength={8192} />
+              </Field>
+              <Button type="submit" disabled={save.isPending}>
+                新增留言
+              </Button>
+            </form>
+          )}
+        </>
+      ) : (
+        <>
+          <div className="page-split">
+            <nav aria-label="討論分類" className="page-subnav">
+              <button
+                type="button"
+                aria-current={!browse?.category ? 'true' : undefined}
+                onClick={() => browse?.update({ category: undefined })}
+              >
+                所有討論
+              </button>
+              {categories.map((category) => (
+                <button
+                  key={category.id}
+                  type="button"
+                  aria-current={browse?.category === category.id ? 'true' : undefined}
+                  onClick={() => browse?.update({ category: category.id })}
+                >
+                  {category.name}
+                </button>
+              ))}
+            </nav>
+            {communityInsightsLink && (
+              <Collapsible>
+                <CollapsibleTrigger render={<Button variant="ghost" size="sm" className="group" />}>
+                  Resources
+                  <ChevronDownIcon
+                    aria-hidden="true"
+                    data-icon="inline-end"
+                    className="group-aria-expanded:rotate-180"
+                  />
+                </CollapsibleTrigger>
+                <CollapsibleContent className="p-2">{communityInsightsLink}</CollapsibleContent>
+              </Collapsible>
+            )}
+            <div className="grid gap-4">
+              <h2 className="text-lg font-semibold">{selectedCategory?.name ?? 'Discussions'}</h2>
+              {browse && (
+                <div className="resource-list-toolbar flex flex-wrap items-end gap-3">
+                  <form
+                    key={browse.q}
+                    className="flex items-end gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault()
+                      const q = String(new FormData(event.currentTarget).get('q') ?? '').trim()
+                      browse.update({ q: q || undefined })
+                    }}
+                  >
+                    <Field className="gap-1">
+                      <FieldLabel htmlFor={searchId}>搜尋討論</FieldLabel>
+                      <InputGroup>
+                        <InputGroupInput
+                          id={searchId}
+                          name="q"
+                          defaultValue={browse.q}
+                          maxLength={256}
+                          placeholder="標題或 #編號"
+                        />
+                        <InputGroupAddon>
+                          <Search aria-hidden="true" />
+                        </InputGroupAddon>
+                      </InputGroup>
+                    </Field>
+                    <Button type="submit" variant="secondary">
+                      搜尋
+                    </Button>
+                  </form>
+                  <label className="grid gap-1">
+                    狀態
+                    <NativeSelect
+                      value={browse.state ?? 'open'}
+                      onChange={(event) => {
+                        const state = event.currentTarget.value
+                        browse.update({
+                          state: state === 'closed' || state === 'all' ? state : undefined,
+                        })
+                      }}
+                    >
+                      <NativeSelectOption value="open">開啟</NativeSelectOption>
+                      <NativeSelectOption value="closed">已關閉</NativeSelectOption>
+                      <NativeSelectOption value="all">全部狀態</NativeSelectOption>
+                    </NativeSelect>
+                  </label>
+                  <label className="grid gap-1">
+                    排序
+                    <NativeSelect
+                      value={browse.sort ?? 'activity'}
+                      onChange={(event) =>
+                        browse.update({
+                          sort: event.currentTarget.value === 'newest' ? 'newest' : undefined,
+                        })
+                      }
+                    >
+                      <NativeSelectOption value="activity">最近活動</NativeSelectOption>
+                      <NativeSelectOption value="newest">最新建立</NativeSelectOption>
+                    </NativeSelect>
+                  </label>
+                </div>
+              )}
+              {canManage && !archived && (
+                <DiscussionFormPanel label="New category">
+                  {(close) => (
+                    <form
+                      onSubmit={(e) =>
+                        submit(
+                          e,
+                          (f, id) => ({
+                            action: 'create-category',
+                            id,
+                            name: String(f.get('name')),
+                            format: f.get('format') === 'question' ? 'question' : 'open',
+                          }),
+                          close,
+                        )
+                      }
+                    >
+                      <FieldGroup className="gap-2">
+                        <Field>
+                          <FieldLabel htmlFor={formId + '-name'}>分類名稱</FieldLabel>
+                          <Input id={formId + '-name'} name="name" required maxLength={128} />
+                        </Field>
+                        <Field>
+                          <FieldLabel htmlFor={formId + '-format'}>討論形式</FieldLabel>
+                          <NativeSelect id={formId + '-format'} name="format">
+                            <NativeSelectOption value="open">開放討論</NativeSelectOption>
+                            <NativeSelectOption value="question">問答</NativeSelectOption>
+                          </NativeSelect>
+                        </Field>
+                        <Button disabled={save.isPending} type="submit">
+                          建立分類
+                        </Button>
+                      </FieldGroup>
+                    </form>
+                  )}
+                </DiscussionFormPanel>
+              )}
+              {categories.length ? (
+                !archived && (
+                  <DiscussionFormPanel label="New discussion">
+                    {(close) => (
+                      <form
+                        className="grid max-w-lg gap-2"
+                        onSubmit={(e) =>
+                          submit(
+                            e,
+                            (f, id) => ({
+                              action: 'start',
+                              id,
+                              categoryId: String(f.get('category')),
+                              title: String(f.get('title')),
+                              body: String(f.get('body')),
+                            }),
+                            close,
+                          )
+                        }
+                      >
+                        <FieldGroup className="gap-2">
+                          <Field>
+                            <FieldLabel htmlFor={formId + '-category'}>討論分類</FieldLabel>
+                            <NativeSelect
+                              id={formId + '-category'}
+                              key={selectedCategory?.id}
+                              required
+                              name="category"
+                              defaultValue={selectedCategory?.id}
+                            >
+                              {categories.map((c) => (
+                                <NativeSelectOption key={c.id} value={c.id}>
+                                  {c.name}
+                                </NativeSelectOption>
+                              ))}
+                            </NativeSelect>
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor={formId + '-title'}>討論標題</FieldLabel>
+                            <Input id={formId + '-title'} name="title" required maxLength={256} />
+                          </Field>
+                          <Field>
+                            <FieldLabel htmlFor={formId + '-body'}>討論內容</FieldLabel>
+                            <Textarea id={formId + '-body'} name="body" required maxLength={8192} />
+                          </Field>
+                          <Button type="submit" disabled={save.isPending}>
+                            發起討論
+                          </Button>
+                        </FieldGroup>
+                      </form>
+                    )}
+                  </DiscussionFormPanel>
+                )
+              ) : (
+                <p>{canManage && !archived ? '請先建立分類，即可發起討論。' : '尚無討論分類。'}</p>
+              )}
+              {shown.length ? (
+                <ul className="resource-list">
+                  {shown.map((discussion) => (
+                    <li key={discussion.id} className="resource-list-row grid gap-1">
+                      <div className="font-semibold break-words">
+                        {renderThread?.(discussion.number, discussion.title)}
+                      </div>
+                      <p className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                        <span>
+                          {
+                            categories.find((category) => category.id === discussion.categoryId)
+                              ?.name
+                          }
+                        </span>
+                        <span>{discussion.closed ? '已關閉' : '開啟'}</span>
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <Empty role="status" className="border">
+                  <EmptyHeader>
+                    <EmptyTitle>
+                      {discussions.length ? '沒有符合條件的討論。' : '尚無討論。'}
+                    </EmptyTitle>
+                  </EmptyHeader>
+                </Empty>
+              )}
+            </div>
+          </div>
+        </>
+      )}
+      {save.isError && <p role="alert">{failureText(save.error)}</p>}
+    </div>
+  )
+}

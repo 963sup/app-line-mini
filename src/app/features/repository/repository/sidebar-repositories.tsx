@@ -1,0 +1,85 @@
+import { useRepositoryList } from './repository-directory'
+import type { ReactElement } from 'react'
+import { Button } from '@/shadcn/components/ui/button'
+import { Plus } from 'lucide-react'
+import { failureText } from '@/app/feedback/failure-text'
+import { RepositoryCreateForm } from './repository-create-form'
+import {
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarGroupAction,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  useSidebar,
+} from '../../../../shadcn/components/ui/sidebar'
+
+export function SidebarRepositories({
+  ownerId,
+  ownerName,
+  subject,
+  renderLink,
+  listLink,
+  openRepository,
+}: {
+  ownerId: string
+  ownerName: string
+  subject: string
+  renderLink: (id: string) => ReactElement
+  listLink: ReactElement
+  openRepository: (id: string) => Promise<void>
+}) {
+  const { setOpenMobile } = useSidebar()
+  const { data, error, isError, refetch } = useRepositoryList(subject, ownerId)
+  const allowed = ownerId === subject || (!isError && data?.canCreate === true)
+  if (data === null) return null
+  return (
+    <SidebarGroup aria-label="程式庫">
+      <SidebarGroupLabel render={listLink}>程式庫</SidebarGroupLabel>
+      {isError && (
+        <p role="alert">
+          {failureText(error)}{' '}
+          <Button type="button" onClick={() => void refetch()}>
+            重試
+          </Button>
+        </p>
+      )}
+      <SidebarMenu>
+        {data?.repositories.map((entry) => (
+          <SidebarMenuItem key={entry.id}>
+            <SidebarMenuButton render={renderLink(entry.id)}>{entry.name}</SidebarMenuButton>
+          </SidebarMenuItem>
+        ))}
+      </SidebarMenu>
+      {allowed && (
+        <RepositoryCreateForm
+          ownerId={ownerId}
+          ownerName={ownerName}
+          subject={subject}
+          trigger={
+            data?.repositories.length === 0 ? (
+              <Button
+                size="sm"
+                variant="ghost"
+                className="w-fit justify-start"
+                aria-label="建立程式庫"
+              />
+            ) : (
+              <SidebarGroupAction aria-label="建立程式庫" title="建立程式庫" className="top-2.5" />
+            )
+          }
+          label={
+            <>
+              <Plus />
+              {data?.repositories.length === 0 && '建立第一個程式庫'}
+            </>
+          }
+          onCreated={async (id) => {
+            setOpenMobile(false)
+            await openRepository(id)
+          }}
+        />
+      )}
+    </SidebarGroup>
+  )
+}

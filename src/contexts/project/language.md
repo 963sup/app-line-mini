@@ -1,0 +1,20 @@
+# Project 通用語言
+
+封存 Item 只調整專案中的呈現。關閉 Project 改變容器生命週期。轉正指草稿取得來源庫 Issue，原 project item ID 保留；解除收錄只解除該關係。
+
+- Project 是 Owner 名下獨立編號的專案，可跨 Repository 組織工作。
+- Draft Item 的內容由 Project 維護。Issue 收錄以穩定 ID 參照來源，來源內容與權限由 Repository 維護。
+- Repository 導覽連結與 Issue 收錄是獨立關係，各有建立及解除操作。
+
+- Draft Issue 是專案草稿內容；現有傳輸標記為 `kind: draft`。Project Item ID 定位專案中的收錄，Issue ID 定位來源。
+- Status 表示專案規劃狀態。Issue Status、開關狀態及結案原因由 Repository 維護。View 保存專案的呈現設定。目前的表格支援 Filter 與 Sort。Group 屬目標模型，Iteration 是指定迭代欄位中的時段。
+
+- 容器公開摘要包含顯示標題。Owner 依版本變更可見性，私人是初始狀態。
+
+專案項目、已儲存視圖與來源庫關聯的實作語意及來源規則見[業務模組](domain/project-item/project-item.ts)與[章程](CONTEXT.md)。
+
+**已解析項目**是給當前讀者的 Project Item 結果；其中的 Issue 標題和關閉原因由 Repository 供應。**導覽連結**以 Project 和 Repository 成對識別；解除它與移除單筆收錄是不同動作。
+
+**收錄（Inclusion）**是專案內 Item 與來源 Issue 的持久關係；**已解析項目（Projected Item）**是當前觀看者可見的 Item 與來源欄位。同一 Item 可在撤權後暫時不出現在結果中。
+
+- Project Field 是專案自有的型別化欄位定義；Field Value 是單一 Item 在該 Field 的版本化取值，不是 Repository Issue 欄位。Single select 使用欄位內 Option ID，不以選項名稱定位。

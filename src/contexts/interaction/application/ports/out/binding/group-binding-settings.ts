@@ -1,0 +1,28 @@
+import type { ResourceScope } from '../../../../../../core/resource/scope.ts'
+import type { GroupBinding, LineBindingInput } from '../../../../domain/binding/group-binding.ts'
+import type { LineCapability } from '../../../../domain/capability/capabilities.ts'
+
+export type ManagedLineResource = {
+  ownerId: string
+  incarnation?: string
+  allowed: LineCapability[]
+}
+
+export type GroupBindingSettings = {
+  recordChange(
+    input: Exclude<LineBindingInput, { action: 'inspect' }>,
+    subject: string,
+    ownerId: string,
+    occurredAt: number,
+  ): void
+  bindings(resource: ResourceScope, groupId?: string): Promise<GroupBinding[]>
+  isPresent(binding: Pick<GroupBinding, 'groupId' | 'capturedAt'>): Promise<boolean>
+  bind(
+    binding: Pick<
+      GroupBinding,
+      'resource' | 'ownerId' | 'incarnation' | 'groupId' | 'subject' | 'capabilities'
+    >,
+  ): Promise<boolean>
+  update(binding: GroupBinding, renewDeliveryRevision: boolean): void
+  remove(resource: ResourceScope, groupId: string): void
+}

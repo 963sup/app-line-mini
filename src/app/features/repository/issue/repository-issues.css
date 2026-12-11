@@ -1,0 +1,131 @@
+.repository-issues {
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.issue-directory {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.issue-directory > :not(h2, .issue-create),
+.issue-directory > .issue-create[data-open] {
+  grid-column: 1 / -1;
+}
+.issue-create {
+  justify-self: end;
+}
+.issue-create[data-open] {
+  width: 100%;
+}
+.issue-row-summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+}
+.issue-row-summary:hover,
+.issue-row-summary:focus-within {
+  background: var(--muted);
+}
+.issue-row-toggle {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.625rem;
+  text-align: start;
+  cursor: pointer;
+}
+.issue-state-icon {
+  width: 1rem;
+  height: 1rem;
+  margin-block-start: 0.125rem;
+}
+.issue-state-icon[data-state='open'] {
+  color: oklch(0.54 0.15 155);
+}
+.issue-state-icon[data-state='completed'] {
+  color: oklch(0.55 0.19 292);
+}
+.issue-row-text {
+  display: grid;
+  gap: 0.125rem;
+  overflow-wrap: anywhere;
+}
+.issue-row-title {
+  font-weight: 600;
+}
+.issue-row-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.125rem 0.625rem;
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+}
+.issue-row-summary > a {
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+.issue-row-summary > a:hover {
+  color: var(--foreground);
+  text-decoration: underline;
+}
+.issue-row-expanded {
+  display: grid;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border-top: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+:is(.issue-row, .issue-detail) h2 {
+  overflow-wrap: anywhere;
+  font-size: 1.25rem;
+}
+:is(.issue-row, .issue-detail) h3 {
+  font-weight: 600;
+}
+
+.issue-panels {
+  display: grid;
+  gap: 0.875rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+.issue-panels:empty,
+.issue-actions:empty {
+  display: none;
+}
+.issue-panels > section,
+:is(.issue-row, .issue-detail) > section {
+  min-width: 0;
+  padding: 1rem;
+  display: grid;
+  align-content: start;
+  gap: 0.625rem;
+}
+
+.issue-panels form,
+.issue-actions,
+.issue-actions form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.625rem;
+}
+.issue-panels label,
+.issue-actions label {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 100%;
+}
+:is(.issue-row, .issue-detail) textarea {
+  width: 100%;
+  min-height: 4rem;
+  margin-block: 0.25rem 0.5rem;
+}
+.issue-actions {
+  border-top: 1px solid var(--border);
+  padding-top: 0.875rem;
+}

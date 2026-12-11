@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="785" viewBox="0 0 1200 785" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">Context Mapping 模式</title>
+  <desc id="diagram-desc">八種上下文映射模式的選擇準則。標明有具名實例的模式，節點位置表示閱讀順序。</desc>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="785" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">戰略設計｜模式與適用條件</text>
+  <text x="40" y="89" class="title" text-anchor="start">Context Mapping 模式</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">以事實所有權、語意與一致性要求選擇協作方式</text>
+  <g data-panel="Published Language">
+    <rect x="40" y="180" width="550" height="98" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="56" y="208" class="heading" text-anchor="start">Published Language</text>
+    <text x="56" y="233" class="body" text-anchor="start">提供方維護公開詞彙與版本契約。</text>
+    <text x="56" y="257" class="body" text-anchor="start">現行實例：Repository IssueClosed。</text>
+  </g>
+  <g data-panel="Open Host Service">
+    <rect x="610" y="180" width="550" height="98" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="626" y="208" class="heading" text-anchor="start">Open Host Service</text>
+    <text x="626" y="233" class="body" text-anchor="start">以具名公開能力服務實際消費者。</text>
+    <text x="626" y="257" class="body" text-anchor="start">既有用例可直接在模組化單體內組裝。</text>
+  </g>
+  <g data-panel="Customer–Supplier">
+    <rect x="40" y="293" width="550" height="98" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="56" y="321" class="heading" text-anchor="start">Customer–Supplier</text>
+    <text x="56" y="346" class="body" text-anchor="start">消費方需求影響提供方的公開介面。</text>
+    <text x="56" y="370" class="body" text-anchor="start">具體雙方的協調已確認才標記。</text>
+  </g>
+  <g data-panel="Partnership">
+    <rect x="610" y="293" width="550" height="98" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="626" y="321" class="heading" text-anchor="start">Partnership</text>
+    <text x="626" y="346" class="body" text-anchor="start">雙方協調共同不變量。</text>
+    <text x="626" y="370" class="body" text-anchor="start">現行實例：Account／IAM 有效 Owner。</text>
+  </g>
+  <g data-panel="Anti-Corruption Layer">
+    <rect x="40" y="406" width="550" height="98" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="56" y="434" class="heading" text-anchor="start">Anti-Corruption Layer</text>
+    <text x="56" y="459" class="body" text-anchor="start">在邊界翻譯語意不相容的模型。</text>
+    <text x="56" y="483" class="body" text-anchor="start">按需求引入，翻譯留在適當的邊界。</text>
+  </g>
+  <g data-panel="Conformist">
+    <rect x="610" y="406" width="550" height="98" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="626" y="434" class="heading" text-anchor="start">Conformist</text>
+    <text x="626" y="459" class="body" text-anchor="start">消費方直接沿用提供方語意。</text>
+    <text x="626" y="483" class="body" text-anchor="start">消費方仍維護自己的不變量。</text>
+  </g>
+  <g data-panel="Shared Kernel">
+    <rect x="40" y="519" width="550" height="98" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="56" y="547" class="heading" text-anchor="start">Shared Kernel</text>
+    <text x="56" y="572" class="body" text-anchor="start">雙方共同維護一小塊穩定業務模型。</text>
+    <text x="56" y="596" class="body" text-anchor="start">Core 是技術中立的共同機制。</text>
+  </g>
+  <g data-panel="Separate Ways">
+    <rect x="610" y="519" width="550" height="98" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="626" y="547" class="heading" text-anchor="start">Separate Ways</text>
+    <text x="626" y="572" class="body" text-anchor="start">各自演進，維持獨立的業務模型。</text>
+    <text x="626" y="596" class="body" text-anchor="start">適用於沒有共享事實與協作需求。</text>
+  </g>
+  <g data-panel="閱讀方式">
+    <rect x="40" y="638" width="1120" height="67" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="666" class="heading" text-anchor="start">閱讀方式</text>
+    <text x="56" y="691" class="body" text-anchor="start">映射模式描述語意關係。同步查詢、交易與事件各有自己的執行期與失敗語意。</text>
+  </g>
+  <path d="M40 729 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="753" class="small" text-anchor="start">依據  ·  Domain Map「Context Mapping Patterns」  ·  architecture-change-v2.md「Context 內部構件與跨域協作」</text>
+</svg>

@@ -1,0 +1,231 @@
+import type { ComponentProps, ReactNode } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Button } from '@/shadcn/components/ui/button'
+import { Input } from '@/shadcn/components/ui/input'
+import { failureText } from '@/app/feedback/failure-text'
+import type {
+  InboxCursor,
+  InboxSort,
+  InboxView,
+  NotificationFilters,
+  NotificationRepository,
+} from '../../../../contexts/notification/contracts/client'
+import { NotificationInbox } from './notification-inbox'
+import { inboxOptions } from './inbox-query'
+import {
+  GroupControl,
+  ManageNotifications,
+  NotificationSidebar,
+  RepositorySelect,
+  SortControl,
+  WatchedRepositories,
+  useNotificationPreferences,
+} from './notification-controls'
+
+export function NotificationCenter({
+  subject,
+  filters,
+  onFilters,
+  onPage,
+  renderFilter,
+  renderSource,
+  renderWatched,
+  lineSettings,
+  invitations,
+}: {
+  subject: string
+  filters: NotificationFilters
+  onFilters: (patch: Partial<NotificationFilters>) => void
+  onPage: (cursor?: InboxCursor, sort?: InboxSort) => void
+  renderFilter: (view: InboxView, unread: boolean, label: string, current: boolean) => ReactNode
+  renderSource: ComponentProps<typeof NotificationInbox>['renderSource']
+  renderWatched: (repository: NotificationRepository) => ReactNode
+  lineSettings: ReactNode
+  invitations: ReactNode
+}) {
+  const settings = useNotificationPreferences(subject)
+  const summary = useQuery(inboxOptions(subject, { overview: 'repositories' }))
+  const subscriptions = useQuery({
+    ...inboxOptions(subject, { overview: 'subscriptions' }),
+    enabled: filters.panel === 'subscriptions',
+  })
+  const subscriptionRepositories = subscriptions.data?.repositories ?? []
+  const repositories = summary.data?.repositories ?? []
+  const view = filters.panel === 'subscriptions' ? 'subscriptions' : (filters.view ?? 'inbox')
+  const sort = filters.sort ?? (filters.cursor ? 'newest' : settings.preferences.sort)
+  const group = filters.group ?? settings.preferences.group
+  return (
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)]">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
+        <nav aria-label="通知檢視" className="page-subnav">
+          {renderFilter('inbox', false, 'Inbox', !filters.panel && view === 'inbox')}
+          {renderFilter('saved', false, 'Saved', !filters.panel && view === 'saved')}
+          {renderFilter('done', false, 'Done', !filters.panel && view === 'done')}
+        </nav>
+        <NotificationSidebar
+          repositories={repositories}
+          loading={summary.isPending}
+          repositoryError={summary.isError ? failureText(summary.error) : undefined}
+          filters={filters}
+          settings={settings}
+          sort={sort}
+          group={group}
+          onFilters={onFilters}
+          navigation={
+            <ManageNotifications
+              onPanel={(panel) =>
+                onFilters({ panel, repository: undefined, term: undefined, unread: undefined })
+              }
+            />
+          }
+        />
+      </div>
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
+        {filters.panel && (
+          <nav aria-label="通知管理" className="resource-tabs">
+            {(['watching', 'subscriptions', 'settings'] as const).map((panel) => (
+              <Button
+                key={panel}
+                variant={filters.panel === panel ? 'secondary' : 'ghost'}
+                aria-current={filters.panel === panel ? 'page' : undefined}
+                onClick={() =>
+                  onFilters({ panel, repository: undefined, term: undefined, unread: undefined })
+                }
+              >
+                {
+                  {
+                    watching: 'Watching',
+                    subscriptions: 'Subscriptions',
+                    settings: 'Notification settings',
+                  }[panel]
+                }
+              </Button>
+            ))}
+          </nav>
+        )}
+        {filters.panel === 'watching' ? (
+          <WatchedRepositories subject={subject} renderRepository={renderWatched} />
+        ) : filters.panel === 'settings' ? (
+          <section aria-label="Notification settings" className="grid gap-4 rounded-lg border p-4">
+            <h2 className="font-semibold">Notification settings</h2>
+            <div className="grid gap-2">
+              <h3 className="text-sm font-medium">站內收件匣</h3>
+              <p className="text-sm text-muted-foreground">在目前瀏覽器保留預設排序和分組。</p>
+              <fieldset disabled={!settings.ready} className="flex flex-wrap gap-3">
+                <SortControl
+                  value={settings.preferences.sort}
+                  onChange={(sort) => settings.save({ ...settings.preferences, sort })}
+                />
+                <GroupControl
+                  value={settings.preferences.group}
+                  onChange={(group) => settings.save({ ...settings.preferences, group })}
+                />
+              </fieldset>
+            </div>
+            <div className="grid gap-2 border-t pt-4">
+              <h3 className="text-sm font-medium">訂閱管理</h3>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" onClick={() => onFilters({ panel: 'watching' })}>
+                  Watched repositories
+                </Button>
+                <Button variant="outline" onClick={() => onFilters({ panel: 'subscriptions' })}>
+                  Subscriptions
+                </Button>
+              </div>
+            </div>
+            <div className="grid gap-2 border-t pt-4">
+              <h3 className="text-sm font-medium">LINE 群組通知</h3>
+              {lineSettings}
+            </div>
+          </section>
+        ) : (
+          <>
+            {!filters.panel && invitations}
+            {filters.panel === 'subscriptions' && (
+              <h2 className="font-semibold">
+                Subscriptions{' '}
+                {subscriptions.data && (
+                  <span>
+                    ({subscriptionRepositories.reduce((total, repo) => total + repo.count, 0)})
+                  </span>
+                )}{' '}
+                <span className="text-sm font-normal text-muted-foreground">· Issue 指派</span>
+              </h2>
+            )}
+            <div className="flex flex-wrap items-end gap-2">
+              {view === 'inbox' && (
+                <nav className="resource-tabs flex gap-3" aria-label="閱讀狀態">
+                  {renderFilter('inbox', false, 'All', !filters.unread)}
+                  {renderFilter('inbox', true, 'Unread', !!filters.unread)}
+                </nav>
+              )}
+              {view === 'subscriptions' && (
+                <RepositorySelect
+                  repositories={subscriptionRepositories}
+                  value={filters.repository ?? ''}
+                  onChange={(repository) => onFilters({ repository: repository || undefined })}
+                />
+              )}
+              <form
+                key={filters.term ?? ''}
+                className="flex min-w-40 flex-1 items-end gap-2"
+                onSubmit={(event) => {
+                  event.preventDefault()
+                  const term = new FormData(event.currentTarget).get('term')
+                  onFilters({
+                    term: typeof term === 'string' ? term.trim() || undefined : undefined,
+                  })
+                }}
+              >
+                <Input
+                  className="min-w-0 flex-1"
+                  name="term"
+                  aria-label="Search notifications"
+                  placeholder="Search notifications"
+                  type="search"
+                  defaultValue={filters.term}
+                  maxLength={128}
+                />
+                <Button type="submit" variant="outline">
+                  搜尋
+                </Button>
+                {filters.term && (
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => onFilters({ term: undefined })}
+                  >
+                    清除搜尋
+                  </Button>
+                )}
+              </form>
+              <SortControl value={sort} onChange={(sort) => onFilters({ sort })} />
+              <GroupControl value={group} onChange={(group) => onFilters({ group })} />
+            </div>
+            <NotificationInbox
+              key={JSON.stringify([
+                view,
+                filters.unread,
+                filters.repository,
+                filters.term,
+                filters.cursor,
+                sort,
+                group,
+              ])}
+              subject={subject}
+              view={view}
+              unread={!!filters.unread}
+              repositoryId={filters.repository}
+              term={filters.term}
+              sort={sort}
+              group={group}
+              cursor={filters.cursor}
+              onPage={(cursor) => onPage(cursor, cursor ? sort : filters.sort)}
+              renderSource={renderSource}
+            />
+          </>
+        )}
+      </div>
+    </div>
+  )
+}

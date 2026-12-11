@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1151" viewBox="0 0 1200 1151" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">Context Map</title>
+  <desc id="diagram-desc">圖中說明 15 個現行 Context 的事實所有權及業務供需，底部列出依 0022 生效的首批能力。</desc>
+  <defs>
+    <marker id="map-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#655192"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="1151" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">戰略設計｜現行所有權與業務供需</text>
+  <text x="40" y="89" class="title" text-anchor="start">Context Map</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">先看事實的所有者，再讀業務語意供需</text>
+  <text x="40" y="190" class="section" text-anchor="start">現行事實所有權</text>
+  <g data-panel="Account">
+    <rect x="40" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="237" class="heading" text-anchor="start">Account</text>
+    <text x="56" y="262" class="body" text-anchor="start">帳戶、組織名冊、Team</text>
+    <text x="56" y="286" class="body" text-anchor="start">直接 Owner 與 Profile</text>
+  </g>
+  <g data-panel="IAM">
+    <rect x="325" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="341" y="237" class="heading" text-anchor="start">IAM</text>
+    <text x="341" y="262" class="body" text-anchor="start">名稱空間與資源授權</text>
+    <text x="341" y="286" class="body" text-anchor="start">存取邀請與憑證核銷</text>
+  </g>
+  <g data-panel="Repository">
+    <rect x="610" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="626" y="237" class="heading" text-anchor="start">Repository</text>
+    <text x="626" y="262" class="body" text-anchor="start">Issue、File、Wiki 等來源資源</text>
+    <text x="626" y="286" class="body" text-anchor="start">庫內 Actions 與來源事件</text>
+  </g>
+  <g data-panel="Project">
+    <rect x="895" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="911" y="237" class="heading" text-anchor="start">Project</text>
+    <text x="911" y="262" class="body" text-anchor="start">專案、項目收錄與草稿</text>
+    <text x="911" y="286" class="body" text-anchor="start">已儲存視圖及專案連結</text>
+  </g>
+  <g data-panel="Contract">
+    <rect x="40" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="342" class="heading" text-anchor="start">Contract</text>
+    <text x="56" y="367" class="body" text-anchor="start">合約義務、履約及證據引用</text>
+    <text x="56" y="391" class="body" text-anchor="start">同一快照讀取基準與追溯</text>
+  </g>
+  <g data-panel="Notification">
+    <rect x="325" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="341" y="342" class="heading" text-anchor="start">Notification</text>
+    <text x="341" y="367" class="body" text-anchor="start">收件匣、訂閱與派送資格</text>
+    <text x="341" y="391" class="body" text-anchor="start">依當下來源資格判定</text>
+  </g>
+  <g data-panel="Interaction">
+    <rect x="610" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="626" y="342" class="heading" text-anchor="start">Interaction</text>
+    <text x="626" y="367" class="body" text-anchor="start">外部群組綁定與在席</text>
+    <text x="626" y="391" class="body" text-anchor="start">渠道能力與交互結果</text>
+  </g>
+  <g data-panel="Explore">
+    <rect x="895" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="911" y="342" class="heading" text-anchor="start">Explore</text>
+    <text x="911" y="367" class="body" text-anchor="start">依授權探索與查找資源</text>
+    <text x="911" y="391" class="body" text-anchor="start">依來源讀權涵蓋直接授權</text>
+  </g>
+  <text x="40" y="451" class="section" text-anchor="start">現行業務供需與共同治理</text>
+  <path d="M40 474 h42" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
+  <text x="94" y="479" class="legend" text-anchor="start">實線：提供方指向語意消費方</text>
+  <text x="455" y="479" class="small" text-anchor="start">共同治理列另用文字說明。直接 import 須查登記清單。</text>
+  <g data-panel="Account">
+    <rect x="40" y="497" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="55" y="523" class="heading" text-anchor="start">Account</text>
+    <path d="M345 517 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
+    <text x="410" y="523" class="heading" text-anchor="start">Repository、Project</text>
+    <text x="750" y="523" class="body" text-anchor="start">所有者類型、存在性及版本</text>
+  </g>
+  <g data-panel="Account、IAM">
+    <rect x="40" y="543" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="55" y="569" class="heading" text-anchor="start">Account、IAM</text>
+    <path d="M345 563 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
+    <text x="410" y="569" class="heading" text-anchor="start">Interaction</text>
+    <text x="750" y="569" class="body" text-anchor="start">帳戶識別、組織歸屬與管理資格</text>
+  </g>
+  <g data-panel="IAM">
+    <rect x="40" y="589" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="55" y="615" class="heading" text-anchor="start">IAM</text>
+    <path d="M345 609 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
+    <text x="410" y="615" class="heading" text-anchor="start">Notification、Explore</text>
+    <text x="750" y="615" class="body" text-anchor="start">當下的來源讀取資格</text>
+  </g>
+  <g data-panel="Repository">
+    <rect x="40" y="635" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="55" y="661" class="heading" text-anchor="start">Repository</text>
+    <path d="M345 655 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
+    <text x="410" y="661" class="heading" text-anchor="start">Project、Contract、Account</text>
+    <text x="750" y="661" class="body" text-anchor="start">Issue 收錄、合約追溯、關閉後評估成就</text>
+  </g>
+  <g data-panel="Repository、Interaction">
+    <rect x="40" y="681" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="55" y="707" class="heading" text-anchor="start">Repository、Interaction</text>
+    <path d="M345 701 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
+    <text x="410" y="707" class="heading" text-anchor="start">Notification</text>
+    <text x="750" y="707" class="body" text-anchor="start">來源事件、外部綁定與有效能力</text>
+  </g>
+  <g data-panel="Repository、Project、Account">
+    <rect x="40" y="727" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="55" y="753" class="heading" text-anchor="start">Repository、Project、Account</text>
+    <path d="M345 747 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
+    <text x="410" y="753" class="heading" text-anchor="start">Explore</text>
+    <text x="750" y="753" class="body" text-anchor="start">可見資源、公開與直接授權摘要</text>
+  </g>
+  <g data-panel="Interaction">
+    <rect x="40" y="773" width="1120" height="40" rx="6" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="55" y="799" class="heading" text-anchor="start">Interaction</text>
+    <path d="M345 793 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
+    <text x="410" y="799" class="heading" text-anchor="start">Repository</text>
+    <text x="750" y="799" class="body" text-anchor="start">出勤意圖由來源用例判定資格與場次</text>
+  </g>
+  <g data-panel="共同治理">
+    <rect x="40" y="827" width="1120" height="69" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="855" class="heading" text-anchor="start">共同治理</text>
+    <text x="56" y="880" class="body" text-anchor="start">Account 持有名冊與直接 Owner。IAM 評估資格；邀請核銷與 Account 或 Repository 的來源授權同筆提交。</text>
+  </g>
+  <g data-panel="0022 生效的事實所有權與能力">
+    <rect x="40" y="920" width="1120" height="164" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="56" y="948" class="heading" text-anchor="start">0022 生效的事實所有權與能力</text>
+    <text x="56" y="973" class="body" text-anchor="start">Interaction 提供群組綁定與在席，Conversation 裁定收集範圍及來源版本，並持有審核及摘要。</text>
+    <text x="56" y="997" class="body" text-anchor="start">Automation 管理同帳戶跨庫後續工作。Repository 持有目的 Issue 與庫內 Actions。</text>
+    <text x="56" y="1021" class="body" text-anchor="start">Content 持有文字公告，Schedule 持有單次正式安排，Finance 持有費用核銷，Knowledge 持有固定主張。</text>
+    <text x="56" y="1045" class="body" text-anchor="start">Repository 提供資源與證據讀權，Analytics 消費 Repository、Project 可見清單產出組織觀測。</text>
+  </g>
+  <path d="M40 1095 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="1119" class="small" text-anchor="start">依據  ·  Domain Map  ·  來源 Context 章程  ·  具名跨域契約  ·  編號決策索引</text>
+</svg>

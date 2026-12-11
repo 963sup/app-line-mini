@@ -1,0 +1,133 @@
+import { CircleCheck, CircleDot, CircleSlash } from 'lucide-react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useVirtualizer } from '@tanstack/react-virtual'
+import { Button } from '@/shadcn/components/ui/button'
+import { failureText } from '@/app/feedback/failure-text'
+import type { Issue } from '../../../../contexts/repository/contracts/client'
+export const issueCloseLabels = { completed: '完成', not_planned: '不處理', duplicate: '重複' }
+
+const activityDate = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short' })
+
+export function IssueRows({
+  issues,
+  showActivityDate,
+  renderIssueLink,
+  actions,
+  resetChange,
+  isError,
+  error,
+}: {
+  issues: Issue[]
+  showActivityDate: boolean
+  renderIssueLink?: (number: number) => ReactNode
+  actions: (issue: Issue) => ReactNode
+  resetChange: () => void
+  isError: boolean
+  error: unknown
+}) {
+  const scrollRef = useRef<HTMLDivElement>(null)
+  const [showAll, setShowAll] = useState(false)
+  const [expandedIssueId, expandIssue] = useState<string>()
+  const windowed = issues.length > 60 && !showAll
+  const virtual = useVirtualizer({
+    count: issues.length,
+    getScrollElement: () => scrollRef.current,
+    getItemKey: useCallback((index: number) => issues[index]!.id, [issues]),
+    estimateSize: () => 76,
+    overscan: 6,
+    enabled: windowed,
+    // Expanded rows can resize while scrolling. Measure in the browser frame.
+    useAnimationFrameWithResizeObserver: true,
+  })
+  const visible = windowed
+    ? virtual.getVirtualItems().map((item) => ({ index: item.index, item }))
+    : issues.map((_, index) => ({ index, item: undefined }))
+  return (
+    <>
+      {issues.length > 60 && (
+        <Button variant="outline" onClick={() => setShowAll(!showAll)}>
+          {showAll ? '使用捲動清單' : '顯示完整清單'}
+        </Button>
+      )}
+      <div
+        className="resource-list"
+        hidden={issues.length === 0}
+        ref={scrollRef}
+        style={windowed ? { maxHeight: '65vh', overflowY: 'auto' } : undefined}
+      >
+        <ul style={windowed ? { height: virtual.getTotalSize(), position: 'relative' } : undefined}>
+          {visible.map(({ index, item }) => {
+            const issue = issues[index]!
+            const expanded = issue.id === expandedIssueId
+            const status = issue.closeReason ? issueCloseLabels[issue.closeReason] : '開啟'
+            const StatusIcon = !issue.closeReason
+              ? CircleDot
+              : issue.closeReason === 'completed'
+                ? CircleCheck
+                : CircleSlash
+            return (
+              <li
+                key={issue.id}
+                data-index={index}
+                ref={windowed ? virtual.measureElement : undefined}
+                aria-posinset={index + 1}
+                aria-setsize={issues.length}
+                style={
+                  item
+                    ? {
+                        position: 'absolute',
+                        top: 0,
+                        insetInline: 0,
+                        transform: 'translateY(' + item.start + 'px)',
+                      }
+                    : undefined
+                }
+                className="issue-row resource-list-row"
+              >
+                <div className="issue-row-summary">
+                  <Button
+                    className="issue-row-toggle"
+                    type="button"
+                    aria-label={`#${issue.number} ${issue.title} · ${status}`}
+                    aria-expanded={expanded}
+                    onClick={() => {
+                      expandIssue(expanded ? undefined : issue.id)
+                      resetChange()
+                    }}
+                  >
+                    <StatusIcon
+                      aria-hidden="true"
+                      className="issue-state-icon"
+                      data-state={issue.closeReason ?? 'open'}
+                    />
+                    <span className="issue-row-text">
+                      <span className="issue-row-title">{issue.title}</span>
+                      <span className="issue-row-meta">
+                        <span>
+                          #{issue.number} · {status}
+                        </span>
+                        {showActivityDate && issue.updatedAt !== undefined && (
+                          <time dateTime={new Date(issue.updatedAt).toISOString()}>
+                            更新於 {activityDate.format(issue.updatedAt)}
+                          </time>
+                        )}
+                      </span>
+                    </span>
+                  </Button>
+                  {renderIssueLink?.(issue.number)}
+                </div>
+                {expanded && (
+                  <div className="issue-row-expanded">
+                    {issue.body && <p className="whitespace-pre-wrap">{issue.body}</p>}
+                    {isError && <p role="alert">{failureText(error)}</p>}
+                    {actions(issue)}
+                  </div>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </>
+  )
+}

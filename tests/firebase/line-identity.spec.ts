@@ -1,0 +1,337 @@
+import { lineEntries } from '../../src/environments/line.ts'
+import { personalAccount } from '../../src/infrastructure/persistence/account/firestore/personal-account.server.ts'
+import { accountOwnershipStore } from '../../src/bootstrap/operations/account/ownership/ownership-store.server.ts'
+import { ownershipServices } from '../../src/contexts/account/application/services/ownership/ownership.ts'
+import { mayManageOwners } from '../../src/bootstrap/operations/iam/account-access.server.ts'
+import assert from 'node:assert/strict'
+import { exchangeLineToken } from '../../src/bootstrap/operations/line-identity/line-firebase-token.server.ts'
+import { emulatorIdToken } from '../support/firebase-auth.ts'
+import { resolveLineResource } from '../../src/bootstrap/operations/line-messaging/line-resource-scope.server.ts'
+import { withFirestoreTransactionScope } from '../../src/infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import { createHash, randomUUID } from 'node:crypto'
+import test from 'node:test'
+import { getFirestore } from 'firebase-admin/firestore'
+import { adminApp } from '../../src/infrastructure/integrations/firebase/admin/app.server.ts'
+import { lineIdentity } from '../../src/bootstrap/operations/account/line-identity.server.ts'
+import { getAuth } from 'firebase-admin/auth'
+import {
+  principalForLineAccount,
+  withPrincipal,
+} from '../../src/bootstrap/operations/account/principal.server.ts'
+import { manageFirebaseSession } from '../../src/bootstrap/operations/account/identity/firebase-session.server.ts'
+
+function fixtureLineSubject() {
+  return 'U' + randomUUID().replaceAll('-', '')
+}
+
+async function removeFixtureProfile(firestore: ReturnType<typeof getFirestore>, uid: string) {
+  const profile = firestore.collection('users').doc(uid)
+  const bindingId = (await profile.get()).get('bindingId')
+  const batch = firestore.batch().delete(profile)
+  if (typeof bindingId === 'string')
+    batch.delete(firestore.collection('lineIdentities').doc(bindingId))
+  await batch.commit()
+}
+
+const { registerVerifiedLineIdentity, tokenForRegisteredLineUser, uidForRegisteredLineUser } =
+  lineIdentity
+
+test('LINE 註冊併發與重送只建立一個 Firebase UID', async () => {
+  const channel = lineEntries.full.channelId
+  const subject = fixtureLineSubject()
+  const app = adminApp()
+  let uid = ''
+  try {
+    const results = await Promise.all(
+      Array.from({ length: 4 }, () => registerVerifiedLineIdentity(channel, subject)),
+    )
+    uid = results[0]
+    assert.deepEqual(results, Array(4).fill(uid))
+    assert.equal((await getAuth(app).getUser(uid)).uid, uid)
+    assert.equal((await personalAccount(uid))?.name, 'LINE 使用者')
+    assert.deepEqual(await principalForLineAccount(subject), { subject: uid })
+    assert.equal(await uidForRegisteredLineUser(channel, subject), uid)
+    assert.equal(await uidForRegisteredLineUser(channel + '-other', subject), undefined)
+    assert.ok(await tokenForRegisteredLineUser(channel, subject))
+    const signedIn = await fetch(
+      `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/accounts:signInWithCustomToken?key=demo`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          token: await tokenForRegisteredLineUser(channel, subject),
+          returnSecureToken: true,
+        }),
+      },
+    )
+    assert.equal(signedIn.status, 200)
+    const { idToken } = await signedIn.json()
+    const request = new Request('http://localhost/private', {
+      headers: { authorization: 'Bearer ' + idToken },
+    })
+    assert.equal(await withPrincipal(request, null, ({ subject: actor }) => actor), uid)
+    const sessionResponse = await manageFirebaseSession(
+      new Request('http://localhost/api/firebase-session', {
+        method: 'POST',
+        headers: { origin: 'http://localhost', 'content-type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      }),
+    )
+    assert.equal(sessionResponse.status, 204)
+    const cookie = sessionResponse.headers.get('set-cookie')?.split(';')[0]
+    assert.ok(cookie?.startsWith('firebase_session='))
+    if (!cookie) throw new Error('Firebase Session 缺少 Cookie')
+    assert.equal(
+      await withPrincipal(
+        new Request('http://localhost/private', {
+          headers: { cookie },
+        }),
+        null,
+        ({ subject: actor }) => actor,
+      ),
+      uid,
+    )
+    assert.equal(
+      (
+        await manageFirebaseSession(
+          new Request('http://localhost/api/firebase-session', {
+            method: 'DELETE',
+            headers: { origin: 'http://malicious.local' },
+          }),
+        )
+      ).status,
+      403,
+    )
+    assert.deepEqual(
+      await withPrincipal(
+        new Request('http://localhost/private', {
+          headers: { authorization: 'Bearer invalid', cookie: 'session=legacy' },
+        }),
+        null,
+        ({ subject: actor }) => actor,
+      ),
+      { status: 'unauthenticated' },
+    )
+    await assert.rejects(registerVerifiedLineIdentity(channel, 'invalid'))
+  } finally {
+    if (uid) await removeFixtureProfile(getFirestore(app), uid)
+    await getAuth(app)
+      .deleteUser(uid)
+      .catch(() => {})
+  }
+})
+
+test('Firestore 在同一版本保護組織所有權、成員撤銷與刪除前置條件', async () => {
+  const app = adminApp()
+  const firestore = getFirestore(app)
+  const store = accountOwnershipStore(firestore)
+  const org = firestore.collection('accounts').doc()
+  const orgId = 'organization:' + org.id
+  const project = firestore.collection('projects').doc()
+  const first = await registerVerifiedLineIdentity('ownership-fixture', fixtureLineSubject())
+  const second = await registerVerifiedLineIdentity('ownership-fixture', fixtureLineSubject())
+  const ownership = ownershipServices(
+    store,
+    mayManageOwners,
+    async (id) => (await firestore.collection('users').doc(id).get()).exists,
+  )
+
+  try {
+    const creates = await Promise.all([
+      ownership.create(orgId, first, '組織'),
+      ownership.create(orgId, first, '組織'),
+    ])
+    assert.deepEqual(creates, [
+      { status: 'ok', version: 1 },
+      { status: 'ok', version: 1 },
+    ])
+    assert.deepEqual(await store.memberships(second), [])
+    assert.deepEqual(
+      await ownership.change(
+        first,
+        orgId,
+        1,
+        () => ({ members: [first, second], directOwners: [first, second] }),
+        second,
+      ),
+      { status: 'ok', version: 2 },
+    )
+    const changes = await Promise.all([
+      ownership.change(first, orgId, 2, () => ({ members: [first], directOwners: [first] })),
+      ownership.change(second, orgId, 2, () => ({ members: [second], directOwners: [second] })),
+    ])
+    assert.equal(changes.filter(({ status }) => status === 'ok').length, 1)
+    const facts = await store.read(orgId)
+    assert.ok(facts)
+    assert.equal(facts.version, 3)
+    assert.equal(facts.members.length, 1)
+    assert.deepEqual(facts.members, facts.directOwners)
+    const [owner] = facts.members
+    const removed = owner === first ? second : first
+    assert.deepEqual(await store.memberships(removed), [])
+    assert.deepEqual(await ownership.inspect(orgId, removed), { status: 'forbidden' })
+    assert.deepEqual(
+      await ownership.change(owner, orgId, 3, () => ({ members: [], directOwners: [] })),
+      { status: 'last-owner' },
+    )
+    await project.set({ ownerId: orgId })
+    assert.deepEqual(await ownership.remove(owner, orgId, 3), { status: 'conflict' })
+    await project.delete()
+    assert.deepEqual(await ownership.remove(owner, orgId, 3), { status: 'ok', version: 4 })
+    assert.deepEqual(await ownership.create(orgId, first, '組織'), { status: 'ok', version: 1 })
+    assert.equal(await store.read(orgId), undefined)
+  } finally {
+    await Promise.all([
+      firestore.collection('accounts').doc(orgId).delete(),
+      firestore.collection('accountCreationReceipts').doc(orgId).delete(),
+      removeFixtureProfile(firestore, first),
+      removeFixtureProfile(firestore, second),
+      project.delete(),
+      getAuth(app).deleteUsers([first, second]),
+    ])
+  }
+})
+
+test('四個入口沿用既有 UID 與 Repository 管理權，雙 UID 衝突拒絕登入及重註冊', async (t) => {
+  const db = getFirestore(adminApp())
+  const user = fixtureLineSubject()
+  const uid = 'existing-' + randomUUID()
+  const namespace = lineEntries.full.channelId
+  const binding = (channel: string) =>
+    db.collection('lineIdentities').doc(
+      createHash('sha256')
+        .update(JSON.stringify([channel, user]))
+        .digest('hex'),
+    )
+  const primary = binding(namespace)
+  const alternate = binding(lineEntries.miniApp.channelId)
+  const repo = db.collection('repositories').doc()
+  const auth = getAuth(adminApp())
+  await auth.createUser({ uid })
+  t.after(async () => {
+    await db
+      .batch()
+      .delete(repo)
+      .delete(primary)
+      .delete(alternate)
+      .delete(db.doc('users/' + uid))
+      .commit()
+    await auth.deleteUser(uid)
+  })
+  await db
+    .batch()
+    .create(primary, { uid })
+    .create(db.doc('users/' + uid), { type: 'user', bindingId: primary.id })
+    .create(repo, { ownerId: uid, archived: false })
+    .commit()
+  const originalFetch = globalThis.fetch
+  t.mock.method(globalThis, 'fetch', async (url: RequestInfo | URL, init?: RequestInit) => {
+    if (!String(url).endsWith('/oauth2/v2.1/verify')) return originalFetch(url, init)
+    const body = new URLSearchParams(String(init?.body))
+    const entry = Object.values(lineEntries).find((e) => e.liffId === body.get('id_token'))
+    if (!entry || body.get('client_id') !== entry.channelId)
+      return new Response(null, { status: 400 })
+    return Response.json({
+      iss: 'https://access.line.me',
+      sub: user,
+      aud: entry.channelId,
+      exp: Date.now() / 1000 + 3600,
+    })
+  })
+  const login = (idToken: string) =>
+    exchangeLineToken(
+      new Request('http://localhost/api/firebase-token', {
+        method: 'POST',
+        headers: { origin: 'http://localhost' },
+        body: JSON.stringify({ idToken }),
+      }),
+    )
+  // 已通過 LINE 驗證的憑證仍須先交換成 Firebase ID token 才能建立 Session。
+  const wrongSession = await manageFirebaseSession(
+    new Request('http://localhost/api/firebase-session', {
+      method: 'POST',
+      headers: { origin: 'http://localhost', 'content-type': 'application/json' },
+      body: JSON.stringify({ idToken: lineEntries.miniApp.liffId }),
+    }),
+  )
+  assert.equal(wrongSession.status, 401)
+  assert.equal(wrongSession.headers.has('set-cookie'), false)
+  for (const entry of Object.values(lineEntries)) {
+    const session = await login(entry.liffId)
+    assert.equal(session.status, 200)
+    const result = await emulatorIdToken((await session.json()).customToken)
+    assert.equal(result.uid, uid)
+    if (entry === lineEntries.miniApp) {
+      const wrongExchange = await login(result.idToken)
+      assert.equal(wrongExchange.status, 401)
+      assert.equal('customToken' in (await wrongExchange.json()), false)
+    }
+    const access = await withPrincipal(
+      new Request('http://localhost/private', {
+        headers: { authorization: 'Bearer ' + result.idToken },
+      }),
+      null,
+      (actor) =>
+        db.runTransaction((tx) =>
+          withFirestoreTransactionScope(db, tx, (scope) =>
+            resolveLineResource(scope, { kind: 'Repository', id: repo.id }, actor.subject),
+          ),
+        ),
+    )
+    assert.equal(access.status, 'ok')
+  }
+  await alternate.create({ uid: 'another-existing-uid' })
+  assert.equal((await login(lineEntries.miniApp.liffId)).status, 403)
+  await assert.rejects(registerVerifiedLineIdentity(namespace, user), /綁定衝突/)
+  assert.equal((await primary.get()).get('uid'), uid)
+  assert.equal((await alternate.get()).get('uid'), 'another-existing-uid')
+})
+
+test('推薦分享連結經首次確認建帳；並發及既有帳戶保留首次歸屬', async (t) => {
+  const { referralShareUrl } =
+    await import('../../src/infrastructure/integrations/line/liff/sharing.ts')
+  const subject = fixtureLineSubject()
+  const channel = lineEntries.full.channelId
+  const inviter = await registerVerifiedLineIdentity(channel, fixtureLineSubject())
+  const share = new URL(referralShareUrl(inviter))
+  const referral = new URL(share.searchParams.get('text')!.split(' ').at(-1)!).searchParams.get(
+    'ref',
+  )
+  assert.equal(referral, inviter)
+  const originalFetch = globalThis.fetch
+  t.mock.method(globalThis, 'fetch', (url: RequestInfo | URL, init?: RequestInit) => {
+    if (!String(url).endsWith('/oauth2/v2.1/verify')) return originalFetch(url, init)
+    return Promise.resolve(
+      Response.json({
+        iss: 'https://access.line.me',
+        aud: lineEntries.miniApp.channelId,
+        sub: subject,
+        exp: Date.now() / 1000 + 60,
+      }),
+    )
+  })
+  const exchange = (registerWithReferral?: string) =>
+    exchangeLineToken(
+      new Request('http://localhost/api/firebase-token', {
+        method: 'POST',
+        headers: { origin: 'http://localhost' },
+        body: JSON.stringify({ idToken: 'verified-fixture', registerWithReferral }),
+      }),
+    )
+  const initial = await exchange()
+  assert.equal(initial.status, 403)
+  assert.equal((await initial.json()).canRegister, true)
+  assert.equal((await exchange('../invalid')).status, 400)
+  const confirmations = await Promise.all([exchange(inviter), exchange(inviter)])
+  assert.deepEqual(
+    confirmations.map((r) => r.status),
+    [200, 200],
+  )
+  const uid = await uidForRegisteredLineUser(channel, subject)
+  assert.ok(uid)
+  assert.equal((await exchange(uid)).status, 200)
+  const db = getFirestore(adminApp())
+  assert.equal((await db.doc('users/' + uid).get()).get('referredBy'), inviter)
+  await getAuth(adminApp()).updateUser(uid, { disabled: true })
+  assert.equal((await (await exchange(inviter)).json()).canRegister, false)
+})

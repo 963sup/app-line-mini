@@ -1,0 +1,127 @@
+import { ProfileStatusDisplay } from './profile-status'
+import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
+import { failureText } from '@/app/feedback/failure-text'
+import type { ReactNode } from 'react'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '../../../../shadcn/components/ui/button'
+import type { PublicProfileSummary } from '../../../../contexts/account/contracts/client'
+import type { FollowList } from '../../../../contexts/account/contracts/client.ts'
+import { run as readProfile } from '../../../../routes/functions/account/profile/read-public-profile.functions'
+import { run as setFollow } from '../../../../routes/functions/account/follow/set-follow.functions'
+const publicProfileKey = (subject: string) => ['account.public-profile', subject] as const
+function profileOptions(subject: string, profileId: string, tab?: FollowList) {
+  return queryOptions({
+    queryKey: [...publicProfileKey(subject), profileId, tab ?? null],
+    queryFn: async ({ signal }) => {
+      const result = await readProfile({ data: { subject, profileId, tab }, signal })
+      if (result.status === 'not-found') return null
+      if (result.status !== 'ok') throw result
+      return result
+    },
+  })
+}
+export function useOwnPublicProfile(accountId: string) {
+  const cache = useQueryClient()
+  const profileQuery = useQuery(profileOptions(accountId, accountId))
+  const refreshProfile = () => cache.invalidateQueries({ queryKey: publicProfileKey(accountId) })
+  return { profileQuery, refreshProfile }
+}
+
+export function PublicProfile({
+  subject,
+  profileId,
+  tab,
+  renderPerson,
+  renderTab,
+}: {
+  subject: string
+  profileId: string
+  tab?: FollowList
+  renderPerson: (p: PublicProfileSummary) => ReactNode
+  renderTab?: (tab: FollowList) => ReactNode
+}) {
+  const query = useQuery(profileOptions(subject, profileId, tab)),
+    cache = useQueryClient()
+  const change = useMutation({
+    mutationFn: async ({ profileId, following }: { profileId: string; following: boolean }) => {
+      const result = await setFollow({ data: { subject, profileId, following } })
+      if (result.status !== 'ok') throw result
+    },
+    onSuccess: () => cache.invalidateQueries({ queryKey: publicProfileKey(subject) }),
+  })
+  if (query.isPending) return <p role="status">載入公開摘要…</p>
+  if (query.isError)
+    return (
+      <p role="alert">
+        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+      </p>
+    )
+  if (!query.data) return <p>找不到使用者。</p>
+  const { profile, following, people } = query.data
+  return (
+    <section aria-label={!renderTab && tab ? '追蹤名單' : '公開個人檔案'} className="grid gap-3">
+      {renderTab && (
+        <Avatar aria-hidden="true" className="size-24 md:size-40">
+          {profile.avatarUrl && (
+            <AvatarImage src={profile.avatarUrl} alt="" referrerPolicy="no-referrer" />
+          )}
+          <AvatarFallback className="text-3xl">{Array.from(profile.displayName)[0]}</AvatarFallback>
+        </Avatar>
+      )}
+      <h2>
+        {!renderTab && tab
+          ? tab === 'following'
+            ? 'Following'
+            : 'Followers'
+          : profile.displayName}
+      </h2>
+      {renderTab && <ProfileStatusDisplay status={profile.status} />}
+      {profile.bio && renderTab && <p>{profile.bio}</p>}
+      {profileId !== subject && (
+        <Button
+          disabled={change.isPending}
+          onClick={() => change.mutate({ profileId, following: !following })}
+        >
+          {following ? '取消追蹤' : '追蹤'}
+        </Button>
+      )}
+      {renderTab && (
+        <nav aria-label="追蹤關係" className="flex gap-3">
+          {renderTab('following')}
+          {renderTab('followers')}
+        </nav>
+      )}
+      {tab &&
+        (people.length ? (
+          <ul>
+            {people.map((p) => (
+              <li key={p.id}>
+                <Avatar aria-hidden="true" size="lg" className="inline-flex align-middle">
+                  {p.avatarUrl && (
+                    <AvatarImage src={p.avatarUrl} alt="" referrerPolicy="no-referrer" />
+                  )}
+                  <AvatarFallback>{Array.from(p.displayName)[0]}</AvatarFallback>
+                </Avatar>
+                {renderPerson(p)} <small>{p.id}</small>
+                {(p.company || p.location) && (
+                  <small>{[p.company, p.location].filter(Boolean).join(' · ')}</small>
+                )}
+                {p.bio && <p>{p.bio}</p>}
+                {p.id !== subject && (
+                  <Button
+                    disabled={change.isPending}
+                    onClick={() => change.mutate({ profileId: p.id, following: !p.viewerFollows })}
+                  >
+                    {p.viewerFollows ? '取消追蹤' : '追蹤'}
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>{tab === 'following' ? '尚未追蹤其他人。' : '目前沒有追蹤者。'}</p>
+        ))}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
+    </section>
+  )
+}

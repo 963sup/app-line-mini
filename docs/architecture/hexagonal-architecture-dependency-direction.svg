@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1030" viewBox="0 0 1200 1030" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">六邊形架構的靜態依賴方向</title>
+  <desc id="diagram-desc">圖面摘要 V2 的主要依賴。所有箭頭均由匯入方指向被匯入介面，包含型別及可解析的動態匯入、再匯出。</desc>
+  <defs>
+    <marker id="static-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#315d9b"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="1030" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">V2 目標架構｜主要靜態依賴</text>
+  <text x="40" y="89" class="title" text-anchor="start">六邊形架構的靜態依賴方向</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">消費者指向所需公開介面。完整允許清單與生效條件見 V2 矩陣。</text>
+  <path d="M40 179 h42" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <text x="94" y="184" class="legend" text-anchor="start">實線：匯入方指向被匯入的模組或介面</text>
+  <text x="40" y="229" class="section" text-anchor="start">App、傳輸與組裝</text>
+  <g data-panel="Page Route">
+    <rect x="40" y="247" width="254" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="56" y="275" class="heading" text-anchor="start">Page Route</text>
+    <text x="56" y="300" class="body" text-anchor="start">路由與 loader</text>
+  </g>
+  <g data-panel="App 組合層">
+    <rect x="328" y="247" width="254" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="344" y="275" class="heading" text-anchor="start">App 組合層</text>
+    <text x="344" y="300" class="body" text-anchor="start">Page、Layout 等公開面</text>
+  </g>
+  <path d="M294 285 H328" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="Feature">
+    <rect x="616" y="247" width="254" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="632" y="275" class="heading" text-anchor="start">Feature</text>
+    <text x="632" y="300" class="body" text-anchor="start">具名領域 UI</text>
+  </g>
+  <path d="M582 285 H616" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="Server Function">
+    <rect x="904" y="247" width="254" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="920" y="275" class="heading" text-anchor="start">Server Function</text>
+    <text x="920" y="300" class="body" text-anchor="start">具名 RPC</text>
+  </g>
+  <path d="M870 285 H904" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="RPC／HTTP">
+    <rect x="40" y="339" width="254" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="56" y="367" class="heading" text-anchor="start">RPC／HTTP</text>
+    <text x="56" y="392" class="body" text-anchor="start">入站 Adapter</text>
+  </g>
+  <g data-panel="Bootstrap">
+    <rect x="328" y="339" width="254" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="344" y="367" class="heading" text-anchor="start">Bootstrap</text>
+    <text x="344" y="392" class="body" text-anchor="start">具名操作</text>
+  </g>
+  <path d="M294 377 H328" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="公開 Application">
+    <rect x="616" y="339" width="254" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="632" y="367" class="heading" text-anchor="start">公開 Application</text>
+    <text x="632" y="392" class="body" text-anchor="start">contracts/application.ts</text>
+  </g>
+  <path d="M582 377 H616" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="來源 Application">
+    <rect x="904" y="339" width="254" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="920" y="367" class="heading" text-anchor="start">來源 Application</text>
+    <text x="920" y="392" class="body" text-anchor="start">同一 Context 用例</text>
+  </g>
+  <path d="M870 377 H904" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="其他主要公開面">
+    <rect x="40" y="430" width="1120" height="71" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="56" y="458" class="heading" text-anchor="start">其他主要公開面</text>
+    <text x="56" y="483" class="body" text-anchor="start">Feature 可使用 client 契約、shadcn 與公開 Browser Adapter。RPC／HTTP 使用 operations 傳輸契約。</text>
+  </g>
+  <text x="40" y="546" class="section" text-anchor="start">Context 與技術實作</text>
+  <g data-panel="Infrastructure Adapter">
+    <rect x="40" y="564" width="350" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="56" y="592" class="heading" text-anchor="start">Infrastructure Adapter</text>
+    <text x="56" y="617" class="body" text-anchor="start">持久化或外部 I/O</text>
+  </g>
+  <g data-panel="公開 Port">
+    <rect x="424" y="564" width="350" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="440" y="592" class="heading" text-anchor="start">公開 Port</text>
+    <text x="440" y="617" class="body" text-anchor="start">persistence 或具名契約</text>
+  </g>
+  <path d="M390 602 H424" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="來源 Context Port">
+    <rect x="808" y="564" width="350" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="824" y="592" class="heading" text-anchor="start">來源 Context Port</text>
+    <text x="824" y="617" class="body" text-anchor="start">application/ports</text>
+  </g>
+  <path d="M774 602 H808" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="來源 Application">
+    <rect x="40" y="656" width="253" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="56" y="684" class="heading" text-anchor="start">來源 Application</text>
+    <text x="56" y="709" class="body" text-anchor="start">Context 內部依賴</text>
+  </g>
+  <g data-panel="自身 Domain／Port">
+    <rect x="327" y="656" width="253" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="343" y="684" class="heading" text-anchor="start">自身 Domain／Port</text>
+    <text x="343" y="709" class="body" text-anchor="start">或必要 Core 協定</text>
+  </g>
+  <path d="M293 694 H327" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="消費 Context">
+    <rect x="620" y="656" width="253" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="636" y="684" class="heading" text-anchor="start">消費 Context</text>
+    <text x="636" y="709" class="body" text-anchor="start">已登記的跨域引用</text>
+  </g>
+  <g data-panel="提供 Context">
+    <rect x="907" y="656" width="253" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="923" y="684" class="heading" text-anchor="start">提供 Context</text>
+    <text x="923" y="709" class="body" text-anchor="start">index 或具名契約</text>
+  </g>
+  <path d="M873 694 H907" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <text x="40" y="781" class="section" text-anchor="start">LINE 技術套件的依賴邊界</text>
+  <g data-panel="LINE Browser Adapter">
+    <rect x="40" y="799" width="253" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="56" y="827" class="heading" text-anchor="start">LINE Browser Adapter</text>
+    <text x="56" y="852" class="body" text-anchor="start">集中 LIFF 瀏覽器接線</text>
+  </g>
+  <g data-panel="LIFF SDK">
+    <rect x="327" y="799" width="253" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="343" y="827" class="heading" text-anchor="start">LIFF SDK</text>
+    <text x="343" y="852" class="body" text-anchor="start">@line/liff</text>
+  </g>
+  <path d="M293 837 H327" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="LINE Server／Webhook">
+    <rect x="620" y="799" width="253" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="636" y="827" class="heading" text-anchor="start">LINE Server／Webhook</text>
+    <text x="636" y="852" class="body" text-anchor="start">LINE Integration 內的 Adapter</text>
+  </g>
+  <g data-panel="Bot SDK">
+    <rect x="907" y="799" width="253" height="77" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="923" y="827" class="heading" text-anchor="start">Bot SDK</text>
+    <text x="923" y="852" class="body" text-anchor="start">@line/bot-sdk</text>
+  </g>
+  <path d="M873 837 H907" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
+  <g data-panel="服務端邊界">
+    <rect x="40" y="893" width="1120" height="68" rx="10" fill="#edf4ff" stroke="#c9d6e4"/>
+    <text x="56" y="921" class="heading" text-anchor="start">服務端邊界</text>
+    <text x="56" y="946" class="body" text-anchor="start">LINE Integration 管理直接 SDK 匯入。Browser 可達模組使用瀏覽器安全的公開介面。</text>
+  </g>
+  <path d="M40 974 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="998" class="small" text-anchor="start">依據  ·  architecture-change-v2.md「跨邊界依賴矩陣」  ·  現行效力依 architecture.md 及架構檢查。</text>
+</svg>

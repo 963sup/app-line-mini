@@ -1,0 +1,84 @@
+import * as v from 'valibot'
+
+const id = v.pipe(
+  v.string(),
+  v.regex(/^[A-Za-z0-9_:.-]{1,128}$/),
+  v.check((value) => value !== '.' && value !== '..'),
+)
+const date = v.nullable(v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/u)))
+const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(512))
+const owner = { subject: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)), ownerId: id }
+const scope = { ...owner, repositoryId: v.optional(id) }
+const target = { ...scope, id }
+const personalTask = { ...owner, id, repositoryId: v.optional(v.undefined()) }
+const failure = v.object({
+  status: v.picklist(['invalid', 'forbidden', 'not-found', 'conflict', 'unauthenticated']),
+})
+const changed = v.union([v.object({ status: v.literal('ok') }), failure])
+const listed = v.union([
+  v.object({
+    status: v.literal('ok'),
+    rows: v.array(v.object({ id: v.string(), title: v.string(), date, completed: v.boolean() })),
+    nextCursor: v.nullable(v.string()),
+    canWrite: v.boolean(),
+  }),
+  failure,
+])
+
+const actions = {
+  list: {
+    operationId: 'project.task.list',
+    input: v.object({ ...scope, action: v.literal('list'), cursor: v.optional(id) }),
+    output: listed,
+  },
+  create: {
+    operationId: 'project.task.create',
+    input: v.object({ ...target, action: v.literal('create'), title, date }),
+    output: changed,
+  },
+  edit: {
+    operationId: 'project.task.edit',
+    input: v.object({
+      ...target,
+      action: v.literal('edit'),
+      title,
+      date,
+      expectedTitle: title,
+      expectedDate: date,
+    }),
+    output: changed,
+  },
+  complete: {
+    operationId: 'project.task.complete',
+    input: v.object({ ...target, action: v.literal('complete') }),
+    output: changed,
+  },
+  reopen: {
+    operationId: 'project.task.reopen',
+    input: v.object({ ...personalTask, action: v.literal('reopen') }),
+    output: changed,
+  },
+  delete: {
+    operationId: 'project.task.delete',
+    input: v.object({ ...personalTask, action: v.literal('delete') }),
+    output: changed,
+  },
+} as const
+
+export const contract = {
+  authentication: 'required',
+  actions,
+  input: v.variant('action', [
+    actions.list.input,
+    actions.create.input,
+    actions.edit.input,
+    actions.complete.input,
+    actions.reopen.input,
+    actions.delete.input,
+  ]),
+  outputFor({ action }: { action: keyof typeof actions }) {
+    return actions[action].output
+  },
+} as const
+
+export type TaskRequest = v.InferOutput<typeof contract.input>

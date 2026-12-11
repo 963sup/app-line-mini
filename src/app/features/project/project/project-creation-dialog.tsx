@@ -1,0 +1,101 @@
+import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
+import { Spinner } from '@/shadcn/components/ui/spinner'
+import { useId } from 'react'
+import { useForm } from '@tanstack/react-form'
+import { Button } from '../../../../shadcn/components/ui/button'
+import {
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '../../../../shadcn/components/ui/dialog'
+import { Field, FieldError, FieldGroup, FieldLabel } from '../../../../shadcn/components/ui/field'
+import { Input } from '../../../../shadcn/components/ui/input'
+import { failureText } from '@/app/feedback/failure-text'
+
+export default function ProjectCreationDialog({
+  sidebarOwner,
+  saving,
+  retryTitle,
+  error,
+  rejected,
+  submit,
+  close,
+}: {
+  sidebarOwner?: string
+  saving: boolean
+  retryTitle?: string
+  error: unknown
+  rejected?: string
+  submit: (title: string) => void
+  close: () => void
+}) {
+  const fieldId = useId()
+  const form = useForm({
+    defaultValues: { title: retryTitle ?? '' },
+    onSubmit: ({ value }) => {
+      if (!saving) submit(value.title.trim())
+    },
+  })
+  return (
+    <DialogContent showCloseButton={false} initialFocus={() => document.getElementById(fieldId)}>
+      <DialogHeader>
+        <DialogTitle>建立專案</DialogTitle>
+        <DialogDescription>
+          {sidebarOwner ? `所屬帳戶：${sidebarOwner}` : '在目前帳戶建立專案。'}
+        </DialogDescription>
+      </DialogHeader>
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault()
+          void form.handleSubmit()
+        }}
+      >
+        <FieldGroup>
+          <form.Field
+            name="title"
+            validators={{
+              onSubmit: ({ value }) => (value.trim() ? undefined : '請輸入專案名稱。'),
+            }}
+            children={(field) => (
+              <Field data-invalid={field.state.meta.errors.length > 0}>
+                <FieldLabel htmlFor={fieldId}>專案名稱</FieldLabel>
+                <Input
+                  id={fieldId}
+                  name={field.name}
+                  maxLength={512}
+                  required
+                  value={field.state.value}
+                  disabled={saving || retryTitle !== undefined}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => field.handleChange(event.target.value)}
+                  aria-invalid={field.state.meta.errors.length > 0}
+                />
+                <FieldError>{field.state.meta.errors[0]}</FieldError>
+              </Field>
+            )}
+          />
+          {(error || rejected) && (
+            <Alert variant="destructive">
+              <AlertDescription>
+                {error ? failureText(error) : rejected}
+                {retryTitle !== undefined && ' 可重送同一筆請求。'}
+              </AlertDescription>
+            </Alert>
+          )}
+        </FieldGroup>
+        <DialogFooter>
+          <Button type="button" variant="outline" disabled={saving} onClick={close}>
+            {retryTitle !== undefined ? '稍後確認' : '取消'}
+          </Button>
+          <Button type="submit" disabled={saving}>
+            {saving && <Spinner data-icon="inline-start" aria-hidden="true" />}
+            {saving ? '建立中…' : retryTitle !== undefined ? '確認建立結果' : '建立專案'}
+          </Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  )
+}

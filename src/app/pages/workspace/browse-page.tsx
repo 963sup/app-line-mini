@@ -1,0 +1,57 @@
+import type { ReactNode } from 'react'
+import { GlobalResources } from '../../features/explore'
+import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import type { GlobalResource, ResourceView } from '../../../contexts/explore/contracts/client'
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
+
+export function BrowsePage({
+  title,
+  view,
+  renderHit,
+  onView,
+}: {
+  title: string
+  view: ResourceView
+  renderHit: (hit: GlobalResource) => ReactNode
+  onView: (view: ResourceView) => void
+}) {
+  const session = useMiniAppContext()
+  if (!session) return null
+  const { account } = session
+  const description = {
+    issue: '跨程式庫查閱你有關聯的 Issue。',
+    repository: '查閱你有關聯的程式庫。',
+    project: '查閱你有關聯的專案。',
+    discussion: '跨程式庫查閱你有關聯的討論。',
+  }[view.kind]
+  return (
+    <>
+      <header className="grid gap-2">
+        <h1>{title}</h1>
+        <p className="text-muted-foreground">{description}</p>
+      </header>
+      {(view.kind === 'issue' || view.kind === 'discussion') && (
+        <section className="flex items-center" aria-label="篩選狀態">
+          <NativeSelect
+            aria-label="狀態"
+            value={view.state ?? ''}
+            onChange={(event) => {
+              const value = event.target.value
+              onView({ ...view, state: value === 'open' || value === 'closed' ? value : undefined })
+            }}
+          >
+            <NativeSelectOption value="">所有狀態</NativeSelectOption>
+            <NativeSelectOption value="open">開啟中</NativeSelectOption>
+            <NativeSelectOption value="closed">已關閉</NativeSelectOption>
+          </NativeSelect>
+        </section>
+      )}
+      <GlobalResources
+        key={JSON.stringify([account.id, view])}
+        subject={account.id}
+        view={view}
+        renderHit={renderHit}
+      />
+    </>
+  )
+}

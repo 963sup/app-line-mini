@@ -1,0 +1,68 @@
+name: Production Rich Menu
+on:
+  push:
+    branches: [work]
+    paths:
+      - 'src/infrastructure/integrations/line/index.ts'
+      - 'src/infrastructure/integrations/line/config/**'
+      - 'src/environments/line.ts'
+      - 'src/environments/required-env.server.ts'
+      - 'src/environments/server.server.ts'
+      - 'src/infrastructure/integrations/line/messaging/client.server.ts'
+      - 'src/infrastructure/integrations/line/messaging/config.server.ts'
+      - 'src/infrastructure/integrations/line/messaging/actions/rich-menu-switch.ts'
+      - 'src/infrastructure/integrations/line/messaging/rich-menu/**'
+      - 'src/infrastructure/integrations/line/mini-app/url.ts'
+      - 'src/shadcn/components/ui/**'
+      - 'src/routes/_mini-app/rich-menu/route.tsx'
+      - 'src/routes/functions/rich-menu/**'
+      - 'src/app/pages/tools/rich-menu-page.tsx'
+      - 'src/app/features/rich-menu/**'
+      - 'scripts/line/rich-menu.ts'
+      - 'src/bootstrap/operations/rich-menu/rich-menu-render.server.ts'
+      - 'tests/rich-menu-render/**'
+      - 'tests/rich-menu-publish.test.ts'
+      - 'package.json'
+      - '.github/workflows/rich-menu.yml'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: production-rich-menu
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.ref == 'refs/heads/work'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify:rich-menu
+  publish:
+    needs: render
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Render native menus for production
+        run: pnpm line:rich-menu render-native
+      - name: Synchronize native menus
+        run: pnpm line:rich-menu publish-native
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}

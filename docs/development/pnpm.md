@@ -1,0 +1,68 @@
+# pnpm 與 Node.js
+
+## 版本與安裝
+
+1. 根目錄 `package.json` 的 `packageManager` 指定 pnpm，`engines.node` 指定 Node.js 主版本。先執行 `pnpm --version` 與 `node --version`，核對兩者都符合宣告。CI 與部署入口使用各自的供應方式取得專案指定版本。
+2. 套件宣告可能是範圍。先讀 `pnpm-lock.yaml` 的根 importer `.`，再核對已安裝套件或 CLI。遇到多份相同套件時，從實際匯入端確認解析結果，必要時用 `pnpm why <套件>`。
+3. 用 `pnpm install --frozen-lockfile` 依鎖檔安裝。用 `pnpm run <指令>` 執行專案流程，用 `pnpm exec <工具>` 執行已安裝的工具。Repo 外部工具使用各自設定的固定版本。
+4. `pnpm-workspace.yaml` 以 isolated linker、project virtual store 及 `verifyDepsBeforeRun: error` 管理依賴，並以 `allowBuilds` 和 `overrides` 維護安裝政策。工具找不到或執行版不符時，先核對安裝和原始錯誤，依賴變更時一併檢閱宣告、鎖檔和呼叫端。
+
+[套件版本與指令](../../package.json) · [鎖檔](../../pnpm-lock.yaml) · [工作區設定](../../pnpm-workspace.yaml) · [pnpm 設定](https://pnpm.io/settings) · [pnpm exec](https://pnpm.io/cli/exec)
+
+新增或修改 `allowBuilds` 或 `overrides` 項目時，在設定旁記錄決策理由。若有對應議題或可移除的版本條件，一併註明，供依賴升級時核對。
+
+## 驗收入口
+
+Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 Context、公開契約、反向及傳遞依賴選擇最小充分驗收。先確定要證明的主張及影響範圍，再選擇下列獨立入口；不建立全量本機入口或自製選測引擎。
+
+### 獨立驗收能力
+
+| 指令 | 職責及前置條件 |
+| --- | --- |
+| `pnpm lint` | 靜態程式規則；局部可用 oxlint 指定檔案 |
+| `pnpm format:write` | 自動修復 Git 差異格式（提交前） |
+| `pnpm format:check` | 唯讀驗證 Git 差異格式 |
+| `pnpm check:api-docs` | API 文件清冊 |
+| `pnpm check:architecture` | 架構及契約；已涵蓋 check:contracts |
+| `pnpm test` | 純 Node 套件；局部可用 node --test 指定檔案 |
+| `pnpm build` | 正式產物與路由生成 |
+| `pnpm typecheck` | 型別；如需建置，使用建置後路由 |
+| `pnpm check:bundle` | 本輪 Build 產物隔離 |
+| `pnpm check:build-smoke` | 本輪 Build 冒煙 |
+| `pnpm test:integration` | 隔離 Node 套件 |
+| `pnpm test:e2e` | 隔離主瀏覽器套件 |
+| `pnpm verify:firebase` | Firebase 專項 |
+| `pnpm test:rich-menu-render` | Rich Menu 渲染；發布模擬另用 test:rich-menu-publish |
+
+`pnpm verify:rich-menu` 僅供該專項發布門檻，非全庫入口。Node 整合案例精準選測使用 `pnpm firebase:exec "node --test --test-global-setup=./tests/support/node-suite.ts -- path/to/test.ts"`；瀏覽器使用 `pnpm firebase:exec "pnpm exec playwright test tests/browser/example.spec.ts"`（替換為實際路徑）。
+
+### 按變更選擇
+
+| 影響範圍                                     | 最小充分證據                                                                                                   |
+| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| 純文件                                       | 差異、連結、命令、規則一致性；AGENTS 變更另核對指令鏈及適用架構檢查                                            |
+| 僅程式碼註釋                                 | 核對註釋語意、完整性及適用格式；涉及 JSDoc 型別或生成契約時加對應型別／契約檢查                                |
+| 一般程式修改                                 | 適用 typecheck／lint／格式與受影響測試；匯入、所有權或契約變更加 check:architecture                            |
+| HTTP／RPC 契約                               | check:architecture（已含 check:contracts）、適用 check:api-docs、正式入口案例                                  |
+| Firebase／跨域交易                           | 隔離 Emulator 內的受影響案例，驗證授權、回滾及適用重送；同次測試已涵蓋環境啟動則不重跑獨立檢查                 |
+| GitHub Actions                               | 校驗 YAML、觸發路徑、權限與對應具名命令。發布入口依 [GitHub 專案設定](../../.github/README.md#公開入口) 核對。 |
+| UI／路由／Bundle                             | 受影響 UI 行為；新增路由或客戶端依賴等需建置時，先 build，再適用 bundle／preview                               |
+| 重大跨層改動、影響不明 | 擴大至受影響依賴閉包；無法可靠限定時依完整回歸清單驗收 |
+
+保留命令、結果、阻礙及未覆蓋範圍，不逐項重複報告無關工具。不降低安全、業務不變量或既有完整驗收覆蓋。
+
+### 環境與精準選測
+
+環境檢查可獨立執行。依待確認的能力選用；同一環境、同次驗收的整合測試若已涵蓋該能力且通過，即可沿用結果。
+
+- `pnpm check:env:firebase` 啟動 Emulator，確認 Hub 列出 Auth、Firestore 與 Storage，並在結束時關閉服務。遇到連接埠占用時先辨認使用中的程序。
+- `pnpm check:env:playwright` 啟動 Chromium，讀回本機測試頁標題後關閉瀏覽器。
+- 純 Node 測試可直接執行 `node --test -- path/to/test.ts`。需要 Firebase 時，由 [Emulator](firebase.md#本機與驗收) 包住同一命令。
+- `pnpm test` 使用[純測試清冊](../../scripts/verify/pure-tests.json)，不啟動 Emulator；`pnpm test:integration` 對其餘 Node 測試啟動新隔離 Emulator，未分類案例保守歸此組。兩組完整且互斥；用 `node scripts/verify/node.mjs pure --list` 或 `node scripts/verify/node.mjs integration --list` 核對。全套 Node 入口沿用相同檔案清冊與 Emulator 檢查，可用 `node scripts/verify/node.mjs all --list` 核對；執行命令為 `pnpm firebase:exec "pnpm test:node:all"`。單檔驗收以實際案例數與退出碼為準。[Node 測試初始化](../../tests/support/node-suite.ts) · [Node 24 測試執行器](https://nodejs.org/dist/latest-v24.x/docs/api/test.html)
+- 乾淨的 PR checkout 需包含共同祖先提交，使用 `VERIFY_FORMAT_BASE=<共同祖先 SHA> pnpm format:check` 核對 PR 差異。檔案選取與 Markdown 格式檢查見 [Prettier](prettierrc.md)。
+
+## 分階段與並行驗收
+
+- **並行條件**：工作樹固定後，型別、Lint、格式與純 Node 檢查可並行。共用 Emulator 埠、種子帳戶或輸出目錄時依序執行。Bundle 與 preview 冒煙測試須使用本輪建置產物。[Bundle 檢查](vite.md#建置與驗收)
+- **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、設定及產物相同時可沿用已通過的結果。
+- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 或明確要求執行。獨立執行 static、build、integration、firebase、e2e、rich-menu Job；保留 build → typecheck → bundle → preview 的產物依賴及各驗收 Job 的原有命令，regression Gate 僅在所有必要 Job 成功時通過。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。

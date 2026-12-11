@@ -1,0 +1,50 @@
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { IdentityDeletionDelivery } from '../../../../contexts/account/contracts/persistence.ts'
+
+const leaseDuration = 5 * 60_000
+
+export function identityDeletions(db: Firestore, clock = Date.now) {
+  const pending = db.collection('accountIdentityDeletions')
+
+  async function settle(uid: string, attempt: number, delivered: boolean) {
+    const job = pending.doc(uid)
+    await db.runTransaction(async (transaction) => {
+      if ((await transaction.get(job)).get('attempt') !== attempt) return
+      if (delivered) transaction.delete(job)
+      else transaction.update(job, { available: clock() + 60_000 })
+    })
+  }
+
+  return {
+    enqueue(transaction: Transaction, uid: string) {
+      transaction.create(pending.doc(uid), { attempt: 0, available: clock() })
+    },
+    async due() {
+      const result = await pending
+        .where('available', '<=', clock())
+        .orderBy('available')
+        .limit(20)
+        .get()
+      return result.docs.map(({ id }) => id)
+    },
+    async claim(uid) {
+      const job = pending.doc(uid)
+      return db.runTransaction(async (transaction) => {
+        const snapshot = await transaction.get(job)
+        const now = clock()
+        const available: unknown = snapshot.get('available')
+        const previous: unknown = snapshot.get('attempt')
+        if (typeof available !== 'number' || available > now || typeof previous !== 'number')
+          return undefined
+        const attempt = previous + 1
+        transaction.update(job, { attempt, available: now + leaseDuration })
+        return attempt
+      })
+    },
+    complete: (uid, attempt) => settle(uid, attempt, true),
+    retry: (uid, attempt) => settle(uid, attempt, false),
+  } satisfies Omit<IdentityDeletionDelivery, 'deleteIdentity'> & {
+    enqueue(transaction: Transaction, uid: string): void
+    due(): Promise<string[]>
+  }
+}

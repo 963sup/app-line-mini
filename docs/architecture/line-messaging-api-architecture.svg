@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="905" viewBox="0 0 1200 905" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">LINE Messaging API 執行流程</title>
+  <desc id="diagram-desc">上半部表示驗簽後的主要批次順序，下半部表示背景工作及派送。箭頭均表示執行期交接。</desc>
+  <defs>
+    <marker id="run-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#087469"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="905" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">現行架構｜Webhook 與背景派送</text>
+  <text x="40" y="89" class="title" text-anchor="start">LINE Messaging API 執行流程</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">從原始 Request 到可靠收件、群組處理及背景工作</text>
+  <path d="M40 179 h42" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <text x="94" y="184" class="legend" text-anchor="start">實線：執行期請求或工作交接</text>
+  <text x="40" y="230" class="section" text-anchor="start">Webhook 入站</text>
+  <g data-panel="LINE Platform">
+    <rect x="40" y="248" width="254" height="80" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="276" class="heading" text-anchor="start">LINE Platform</text>
+    <text x="56" y="301" class="body" text-anchor="start">帶簽章的原始 HTTP 本文</text>
+  </g>
+  <g data-panel="Server Route">
+    <rect x="328" y="248" width="254" height="80" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="344" y="276" class="heading" text-anchor="start">Server Route</text>
+    <text x="344" y="301" class="body" text-anchor="start">POST /api/line/webhook</text>
+  </g>
+  <path d="M294 288 H328" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="Bootstrap">
+    <rect x="616" y="248" width="254" height="80" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="632" y="276" class="heading" text-anchor="start">Bootstrap</text>
+    <text x="632" y="301" class="body" text-anchor="start">handleLineWebhook</text>
+  </g>
+  <path d="M582 288 H616" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="LINE Webhook Adapter">
+    <rect x="904" y="248" width="254" height="80" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="920" y="276" class="heading" text-anchor="start">LINE Webhook Adapter</text>
+    <text x="920" y="301" class="body" text-anchor="start">驗簽、解析、選擇事件</text>
+  </g>
+  <path d="M870 288 H904" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="驗簽或解析失敗">
+    <rect x="40" y="342" width="1120" height="70" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="370" class="heading" text-anchor="start">驗簽或解析失敗</text>
+    <text x="56" y="395" class="body" text-anchor="start">回傳相應錯誤。成功驗簽後，個別業務行為仍依來源、綁定及授權判定。</text>
+  </g>
+  <text x="40" y="455" class="section" text-anchor="start">驗簽成功後的批次順序</text>
+  <g data-panel="先處理離群">
+    <rect x="40" y="472" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="500" class="heading" text-anchor="start">先處理離群</text>
+    <text x="56" y="525" class="body" text-anchor="start">先提交授權邊界變更</text>
+  </g>
+  <g data-panel="可靠工作收件">
+    <rect x="328" y="472" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="344" y="500" class="heading" text-anchor="start">可靠工作收件</text>
+    <text x="344" y="525" class="body" text-anchor="start">目的地與事件 ID 去重</text>
+    <text x="344" y="549" class="body" text-anchor="start">排隊工作先於即時回覆</text>
+  </g>
+  <path d="M294 523 H328" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="群聊來源收集">
+    <rect x="616" y="472" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="632" y="500" class="heading" text-anchor="start">群聊來源收集</text>
+    <text x="632" y="525" class="body" text-anchor="start">先保存來源，再回覆識別</text>
+    <text x="632" y="549" class="body" text-anchor="start">之後執行媒體解析</text>
+  </g>
+  <path d="M582 523 H616" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="剩餘事件">
+    <rect x="904" y="472" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="920" y="500" class="heading" text-anchor="start">剩餘事件</text>
+    <text x="920" y="525" class="body" text-anchor="start">依類型處理剩餘事件</text>
+    <text x="920" y="549" class="body" text-anchor="start">成功回應確認本次收件</text>
+  </g>
+  <path d="M870 523 H904" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <text x="40" y="621" class="section" text-anchor="start">背景處理與 Bot API</text>
+  <g data-panel="已持久化工作">
+    <rect x="40" y="638" width="350" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="666" class="heading" text-anchor="start">已持久化工作</text>
+    <text x="56" y="691" class="body" text-anchor="start">Line Inbox 與投遞紀錄</text>
+  </g>
+  <g data-panel="LINE worker">
+    <rect x="424" y="638" width="350" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="440" y="666" class="heading" text-anchor="start">LINE worker</text>
+    <text x="440" y="691" class="body" text-anchor="start">命令、reply、outbox</text>
+    <text x="440" y="715" class="body" text-anchor="start">各自推進</text>
+  </g>
+  <path d="M390 689 H424" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="Bot Adapter／LINE API">
+    <rect x="808" y="638" width="350" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="824" y="666" class="heading" text-anchor="start">Bot Adapter／LINE API</text>
+    <text x="824" y="691" class="body" text-anchor="start">Reply Token 用於回覆</text>
+    <text x="824" y="715" class="body" text-anchor="start">Push 視端點支援用重試鍵</text>
+  </g>
+  <path d="M774 689 H808" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="可觀察結果">
+    <rect x="40" y="756" width="1120" height="68" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="784" class="heading" text-anchor="start">可觀察結果</text>
+    <text x="56" y="809" class="body" text-anchor="start">HTTP 200 確認本次 Webhook 接收處理。各工作分別記錄平台接受、拒絕或結果未確認。</text>
+  </g>
+  <path d="M40 849 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="873" class="small" text-anchor="start">依據  ·  LINE Integration 清冊  ·  receive.server.ts  ·  line-worker.server.ts  ·  V2 M03 批次處理驗收</text>
+</svg>

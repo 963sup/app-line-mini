@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="823" viewBox="0 0 1200 823" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">操作執行流程</title>
+  <desc id="diagram-desc">第一部分為 Project 收錄 Issue 的執行期呼叫，第二部分是 Repository 關閉事件的投遞。兩段是獨立案例。</desc>
+  <defs>
+    <marker id="run-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#087469"/></marker>
+    <marker id="event-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#a24d2b"/></marker>
+  </defs>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="823" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">現行架構｜具名用例與事件接線</text>
+  <text x="40" y="89" class="title" text-anchor="start">操作執行流程</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">以 Project 的同步命令與 Repository 的已提交事件說明兩種協作</text>
+  <path d="M40 180 h42" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <text x="94" y="185" class="legend" text-anchor="start">實線：執行期呼叫</text>
+  <path d="M440 180 h42" fill="none" stroke="#a24d2b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="2 5" marker-end="url(#event-arrow)"/>
+  <text x="494" y="185" class="legend" text-anchor="start">點線：已成立事件的投遞</text>
+  <text x="40" y="230" class="section" text-anchor="start">同步命令 · Project 收錄 Issue</text>
+  <g data-panel="RPC／HTTP">
+    <rect x="40" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="275" class="heading" text-anchor="start">RPC／HTTP</text>
+    <text x="56" y="300" class="body" text-anchor="start">共用傳輸契約</text>
+    <text x="56" y="324" class="body" text-anchor="start">驗證入參並映射結果</text>
+  </g>
+  <g data-panel="Bootstrap">
+    <rect x="328" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="344" y="275" class="heading" text-anchor="start">Bootstrap</text>
+    <text x="344" y="300" class="body" text-anchor="start">解析可信 Principal</text>
+    <text x="344" y="324" class="body" text-anchor="start">組裝專案範圍與 Port</text>
+  </g>
+  <path d="M294 298 H328" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="Project 用例">
+    <rect x="616" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="632" y="275" class="heading" text-anchor="start">Project 用例</text>
+    <text x="632" y="300" class="body" text-anchor="start">manageIssueItems</text>
+    <text x="632" y="324" class="body" text-anchor="start">檢查管理資格</text>
+  </g>
+  <path d="M582 298 H616" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="出站 Port 實作">
+    <rect x="904" y="247" width="254" height="103" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="920" y="275" class="heading" text-anchor="start">出站 Port 實作</text>
+    <text x="920" y="300" class="body" text-anchor="start">交易中查來源讀權</text>
+    <text x="920" y="324" class="body" text-anchor="start">寫入專案收錄與連結</text>
+  </g>
+  <path d="M870 298 H904" fill="none" stroke="#087469" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#run-arrow)"/>
+  <g data-panel="結果沿原入口回傳">
+    <rect x="40" y="372" width="1120" height="95" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="400" class="heading" text-anchor="start">結果沿原入口回傳</text>
+    <text x="56" y="425" class="body" text-anchor="start">輸出依操作契約驗證。來源 Issue 仍歸 Repository。</text>
+    <text x="56" y="449" class="body" text-anchor="start">查詢依當前授權讀取。命令由來源判斷合法異動及必要的交易範圍。</text>
+  </g>
+  <text x="40" y="521" class="section" text-anchor="start">整合事件 · Repository 關閉 Issue</text>
+  <g data-panel="Repository 提交">
+    <rect x="40" y="538" width="350" height="103" rx="10" fill="#fff2e8" stroke="#c9d6e4"/>
+    <text x="56" y="566" class="heading" text-anchor="start">Repository 提交</text>
+    <text x="56" y="591" class="body" text-anchor="start">Issue 狀態與投遞紀錄</text>
+    <text x="56" y="615" class="body" text-anchor="start">依同一交易提交</text>
+  </g>
+  <g data-panel="既有 Event Bus">
+    <rect x="424" y="538" width="350" height="103" rx="10" fill="#fff2e8" stroke="#c9d6e4"/>
+    <text x="440" y="566" class="heading" text-anchor="start">既有 Event Bus</text>
+    <text x="440" y="591" class="body" text-anchor="start">提交後接續投遞</text>
+    <text x="440" y="615" class="body" text-anchor="start">Bootstrap 登記訂閱</text>
+  </g>
+  <path d="M390 589 H424" fill="none" stroke="#a24d2b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="2 5" marker-end="url(#event-arrow)"/>
+  <g data-panel="Notification 消費分支">
+    <rect x="808" y="538" width="350" height="103" rx="10" fill="#fff2e8" stroke="#c9d6e4"/>
+    <text x="824" y="566" class="heading" text-anchor="start">Notification 消費分支</text>
+    <text x="824" y="591" class="body" text-anchor="start">核對通知資格與外部綁定</text>
+    <text x="824" y="615" class="body" text-anchor="start">符合條件才登記派送</text>
+  </g>
+  <path d="M774 589 H808" fill="none" stroke="#a24d2b" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="2 5" marker-end="url(#event-arrow)"/>
+  <g data-panel="消費端與外部派送">
+    <rect x="40" y="664" width="1120" height="92" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="692" class="heading" text-anchor="start">消費端與外部派送</text>
+    <text x="56" y="717" class="body" text-anchor="start">訂閱消費與外部 LINE 派送各有交付邊界。派送前再查資格。</text>
+    <text x="56" y="741" class="body" text-anchor="start">失敗依各自協定重送。來源已提交的事實由 Repository 持有。</text>
+  </g>
+  <path d="M40 767 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="791" class="small" text-anchor="start">依據  ·  manage-issue-items 操作契約與 Project 用例  ·  repository-event-bus.server.ts  ·  現行執行流程</text>
+</svg>

@@ -1,0 +1,61 @@
+import { Button } from '@/shadcn/components/ui/button'
+import { RepositoryCreateForm, RepositoryRows, useRepositoryList } from '../../features/repository'
+import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+
+export function OwnerRepositoriesPage({
+  ownerId,
+  renderLink,
+  create,
+  dismissCreate,
+  openRepository,
+}: { ownerId: string } & {
+  create?: boolean
+  dismissCreate: () => void
+  openRepository: (repositoryId: string) => Promise<void>
+  renderLink: import('react').ComponentProps<typeof RepositoryRows>['renderLink']
+}) {
+  const miniApp = useMiniAppContext()
+  if (!miniApp) return null
+  return (
+    <div className="grid min-w-0 gap-5">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1>Repositories</h1>
+        <OwnerRepositoryCreate
+          {...{ ownerId, create, dismissCreate, openRepository }}
+          subject={miniApp.account.id}
+        />
+      </header>
+      <RepositoryRows subject={miniApp.account.id} ownerId={ownerId} renderLink={renderLink} />
+    </div>
+  )
+}
+
+function OwnerRepositoryCreate({
+  ownerId,
+  subject,
+  create,
+  dismissCreate,
+  openRepository,
+}: {
+  ownerId: string
+  subject: string
+  create?: boolean
+  dismissCreate: () => void
+  openRepository: (repositoryId: string) => Promise<void>
+}) {
+  const list = useRepositoryList(subject, ownerId)
+  return subject === ownerId || list.data?.canCreate ? (
+    <RepositoryCreateForm
+      key={JSON.stringify([ownerId, create])}
+      ownerId={ownerId}
+      subject={subject}
+      trigger={<Button />}
+      label="New repository"
+      initialOpen={create}
+      onDismiss={dismissCreate}
+      onCreated={openRepository}
+    />
+  ) : create && !list.isPending ? (
+    <p role="status">此帳戶目前無法建立程式庫。</p>
+  ) : null
+}

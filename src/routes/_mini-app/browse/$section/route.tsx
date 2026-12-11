@@ -1,0 +1,55 @@
+import { renderResourceLink } from '../../-resource-link'
+import type { ResourceView } from '../../../../contexts/explore/contracts/client'
+import { createFileRoute, notFound } from '@tanstack/react-router'
+import { lazy } from 'react'
+
+const BrowsePage = lazy(async () => ({
+  default: (await import('../../../../app/pages/workspace/browse-page')).BrowsePage,
+}))
+
+const browseSections = {
+  issues: 'All issues',
+  repositories: 'All repositories',
+  projects: 'All Projects',
+  discussions: 'All Discussions',
+} as const
+
+export const Route = createFileRoute('/_mini-app/browse/$section')({
+  validateSearch: (raw): Pick<ResourceView, 'state'> => ({
+    state: raw.state === 'open' || raw.state === 'closed' ? raw.state : undefined,
+  }),
+  beforeLoad: ({ params }) => {
+    if (!isBrowseSection(params.section)) throw notFound()
+    return { browseSection: params.section }
+  },
+  component: RoutePage,
+})
+
+function isBrowseSection(section: string): section is keyof typeof browseSections {
+  return Object.hasOwn(browseSections, section)
+}
+
+const resourceSections = {
+  issues: 'issue',
+  repositories: 'repository',
+  projects: 'project',
+  discussions: 'discussion',
+} as const
+
+function RoutePage() {
+  const { browseSection } = Route.useRouteContext()
+  const { workspace, team, state } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const kind = resourceSections[browseSection]
+  return (
+    <BrowsePage
+      title={browseSections[browseSection]}
+      view={{
+        kind,
+        state: kind === 'issue' || kind === 'discussion' ? state : undefined,
+      }}
+      onView={({ state }) => void navigate({ search: (previous) => ({ ...previous, state }) })}
+      renderHit={(hit) => renderResourceLink(hit, { workspace, team })}
+    />
+  )
+}

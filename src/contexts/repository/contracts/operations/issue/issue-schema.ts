@@ -1,0 +1,52 @@
+import * as v from 'valibot'
+
+export const closeReason = v.picklist(['completed', 'not_planned', 'duplicate'])
+export const issue = v.object({
+  id: v.string(),
+  repositoryId: v.string(),
+  number: v.number(),
+  title: v.string(),
+  participants: v.optional(v.array(v.string())),
+  comments: v.optional(
+    v.array(v.object({ id: v.string(), body: v.string(), authorId: v.string() })),
+  ),
+  body: v.optional(v.string()),
+  sourceDiscussionId: v.optional(v.string()),
+  createdBy: v.optional(v.string()),
+  createdAt: v.optional(v.number()),
+  updatedAt: v.optional(v.number()),
+  mentionedUserIds: v.optional(v.array(v.string())),
+  relations: v.optional(
+    v.array(
+      v.object({
+        kind: v.picklist(['blocks', 'sub-issue']),
+        incoming: v.boolean(),
+        repositoryId: v.string(),
+        ownerId: v.string(),
+        number: v.number(),
+        title: v.string(),
+      }),
+    ),
+  ),
+  evidence: v.optional(
+    v.array(
+      v.object({
+        fileId: v.string(),
+        revisionId: v.string(),
+        version: v.number(),
+        title: v.string(),
+      }),
+    ),
+  ),
+  assigneeId: v.nullable(v.string()),
+  closeReason: v.nullable(closeReason),
+  version: v.number(),
+})
+const failure = v.object({
+  status: v.picklist(['forbidden', 'unauthenticated', 'not-found', 'invalid', 'conflict']),
+})
+export const issueMutationOutput = v.union([v.object({ status: v.literal('ok'), issue }), failure])
+export const issueListOutput = v.union([
+  v.object({ status: v.literal('ok'), canManage: v.boolean(), issues: v.array(issue) }),
+  failure,
+])

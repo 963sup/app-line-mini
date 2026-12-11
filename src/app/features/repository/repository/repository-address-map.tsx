@@ -1,0 +1,146 @@
+import { Button } from '@/shadcn/components/ui/button'
+import { useEffect, useRef, useState } from 'react'
+import { coordinates } from '../../../../infrastructure/integrations/google-maps/coordinates'
+import {
+  browserKey,
+  loadMaps,
+  loadMapMarker,
+  searchMapAddress,
+} from '../../../../infrastructure/integrations/google-maps/interactive-map.browser'
+
+export function RepositoryAddressMap({
+  initialAddress,
+  initialCenter,
+  radiusMeters,
+  onSelect,
+}: {
+  initialAddress?: string
+  initialCenter?: string
+  radiusMeters?: number
+  onSelect: (value: string) => void
+}) {
+  const container = useRef<HTMLDivElement>(null)
+  const preview = useRef<(address: string, radius?: number) => () => void>(undefined)
+  const [selected, setSelected] = useState(initialCenter ?? '')
+  const [searchNotice, setSearchNotice] = useState('')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
+
+  useEffect(() => {
+    const element = container.current
+    if (!element || !browserKey) return
+    let mounted = true
+    let pickedOnMap = false
+    let listener: { remove(): void } | undefined
+
+    void loadMaps(browserKey)
+      .then(({ Map, Circle }) => {
+        if (!mounted) return
+        const point = coordinates(initialCenter || initialAddress || '')
+        const map = new Map(element, {
+          center: point ? { lat: point[0], lng: point[1] } : { lat: 23.7, lng: 120.95 },
+          zoom: point ? 16 : 8,
+        })
+        preview.current = (address, radius) => {
+          const point = coordinates(address)
+          if (!point) return () => {}
+          const position = { lat: point[0], lng: point[1] }
+          const circle =
+            radius === undefined
+              ? undefined
+              : new Circle({
+                  map,
+                  center: position,
+                  radius,
+                  clickable: false,
+                })
+          let active = true
+          let marker: { setMap(map: null): void } | undefined
+          void loadMapMarker()
+            .then((library) => {
+              if (active && library?.Marker) marker = new library.Marker({ map, position })
+            })
+            .catch(() => {})
+          return () => {
+            active = false
+            circle?.setMap(null)
+            marker?.setMap(null)
+          }
+        }
+        listener = map.addListener('click', ({ latLng }) => {
+          if (!latLng) return
+          pickedOnMap = true
+          const { lat, lng } = latLng.toJSON()
+          setSelected(lat.toFixed(6) + ', ' + lng.toFixed(6))
+          setSearchNotice('')
+        })
+        if (point && !initialCenter) setSelected(point.join(', '))
+        if (!point && initialAddress) {
+          void searchMapAddress(initialAddress)
+            .then((results) => {
+              if (!mounted || pickedOnMap) return
+              if (results.length !== 1) {
+                setSearchNotice('地址未找到唯一位置，請在地圖上選擇圍籬中心。')
+                return
+              }
+              const position = results[0]
+              map.setCenter(position)
+              map.setZoom(16)
+              setSelected(
+                (current) => current || position.lat.toFixed(6) + ', ' + position.lng.toFixed(6),
+              )
+            })
+            .catch(() => {
+              if (mounted && !pickedOnMap) setSearchNotice('無法搜尋地址，請在地圖上選擇圍籬中心。')
+            })
+        }
+        setStatus('ready')
+      })
+      .catch(() => {
+        if (mounted) setStatus('error')
+      })
+
+    return () => {
+      mounted = false
+      listener?.remove()
+      preview.current = undefined
+      element.replaceChildren()
+    }
+  }, [initialAddress, initialCenter])
+
+  useEffect(() => {
+    if (status === 'ready') return preview.current?.(selected, radiusMeters)
+  }, [radiusMeters, selected, status])
+
+  if (!browserKey || status === 'error')
+    return (
+      <p role="status">
+        {browserKey ? 'Google 地圖載入失敗。' : '站內 Google 地圖尚未設定。'}可開啟{' '}
+        <a
+          className="underline"
+          href="https://www.google.com/maps"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Google 地圖
+        </a>{' '}
+        查找位置，再貼上地址或座標。
+      </p>
+    )
+
+  return (
+    <div className="grid gap-2">
+      <p role="status">
+        {status === 'loading' ? '正在載入地圖…' : selected || searchNotice || '點選地圖上的位置。'}
+      </p>
+      <div ref={container} className="h-80 w-full" aria-label="Google 地圖選址" />
+      <Button
+        type="button"
+        className="w-fit"
+        disabled={!selected}
+        onClick={() => onSelect(selected)}
+      >
+        使用這個位置
+      </Button>
+    </div>
+  )
+}

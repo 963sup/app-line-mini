@@ -1,0 +1,73 @@
+import { createFileRoute, Link, notFound, Outlet } from '@tanstack/react-router'
+import { ProjectLayout } from '../../../../../app/layouts/project/project-layout'
+import { run as readPublicProject } from '../../../../functions/project/project/read-public-container.functions'
+
+export const Route = createFileRoute('/_mini-app/projects/$ownerId/$projectNumber')({
+  loader: async ({ params, abortController }) => {
+    const number = Number(params.projectNumber)
+    if (!/^[1-9]\d*$/.test(params.projectNumber) || !Number.isSafeInteger(number)) throw notFound()
+    return {
+      number,
+      summary: await readPublicProject({
+        signal: abortController.signal,
+        data: { ownerId: params.ownerId, number: params.projectNumber },
+      }),
+    }
+  },
+  component: RoutePage,
+})
+
+function RoutePage() {
+  const params = Route.useParams()
+  const { number, summary } = Route.useLoaderData()
+  const navigate = Route.useNavigate()
+  return (
+    <ProjectLayout
+      ownerId={params.ownerId}
+      number={number}
+      publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
+      backLink={<Link to="/">返回首頁</Link>}
+      onViewSaved={(viewId) =>
+        void navigate({
+          to: '/projects/$ownerId/$projectNumber/views/$viewId',
+          params: { ...params, viewId },
+        })
+      }
+      renderNavigation={(views, manage, newView) => (
+        <nav
+          aria-label="Project"
+          className="resource-tabs flex min-w-0 flex-wrap items-center gap-3 border-b pb-2 text-sm"
+        >
+          <Link
+            to="/projects/$ownerId/$projectNumber"
+            params={params}
+            activeOptions={{ exact: true }}
+          >
+            Table
+          </Link>
+          {views?.map((view) => (
+            <Link
+              key={view.id}
+              to="/projects/$ownerId/$projectNumber/views/$viewId"
+              params={{ ...params, viewId: view.id }}
+            >
+              {view.name}
+            </Link>
+          ))}
+          {newView}
+          <div className="flex-1" />
+          <Link to="/projects/$ownerId/$projectNumber/insights" params={params}>
+            Insights
+          </Link>
+          {manage && (
+            <Link to="/projects/$ownerId/$projectNumber/settings" params={params}>
+              設定
+            </Link>
+          )}
+        </nav>
+      )}
+    >
+      <Outlet />
+    </ProjectLayout>
+  )
+}

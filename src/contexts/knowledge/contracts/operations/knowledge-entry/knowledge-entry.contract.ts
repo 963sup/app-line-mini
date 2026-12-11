@@ -1,0 +1,64 @@
+import * as v from 'valibot'
+
+const id = v.pipe(
+  v.string(),
+  v.regex(/^[A-Za-z0-9_:.-]{1,128}$/),
+  v.check((value) => value !== '.' && value !== '..'),
+)
+const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
+const scope = { ownerId: id, repositoryId: id, id }
+const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(512))
+const claim = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(4_096))
+const evidence = v.object({ fileId: id, revisionId: id })
+
+const actions = {
+  read: {
+    operationId: 'knowledge.knowledgeEntry.read',
+    input: v.object({ ...scope, action: v.literal('read') }),
+  },
+  draft: {
+    operationId: 'knowledge.knowledgeEntry.draft',
+    input: v.object({ ...scope, action: v.literal('draft'), title, claim, evidence }),
+  },
+  verify: {
+    operationId: 'knowledge.knowledgeEntry.verify',
+    input: v.object({ ...scope, action: v.literal('verify'), version }),
+  },
+  publish: {
+    operationId: 'knowledge.knowledgeEntry.publish',
+    input: v.object({ ...scope, action: v.literal('publish'), version }),
+  },
+  withdraw: {
+    operationId: 'knowledge.knowledgeEntry.withdraw',
+    input: v.object({ ...scope, action: v.literal('withdraw'), version }),
+  },
+} as const
+
+const input = v.variant('action', [
+  actions.read.input,
+  actions.draft.input,
+  actions.verify.input,
+  actions.publish.input,
+  actions.withdraw.input,
+])
+const record = v.object({
+  id,
+  version,
+  title,
+  claim,
+  evidence,
+  state: v.picklist(['draft', 'verified', 'published', 'withdrawn']),
+})
+
+export const contract = {
+  authentication: 'required',
+  actions,
+  input,
+  output: v.union([
+    v.object({ status: v.literal('ok'), record: v.optional(record) }),
+    v.object({
+      status: v.picklist(['forbidden', 'unauthenticated', 'invalid', 'conflict', 'not-found']),
+    }),
+  ]),
+  http: { method: 'POST', path: '/api/knowledge/entries', status: 200 },
+} as const

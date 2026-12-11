@@ -1,0 +1,74 @@
+import * as v from 'valibot'
+import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+
+const scope = { subject: id, repositoryId: id }
+const number = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
+const failure = v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) })
+const summary = {
+  id: v.string(),
+  number: v.number(),
+  title: v.string(),
+  categoryId: v.string(),
+  closed: v.boolean(),
+  version: v.number(),
+  lastActivityAt: v.optional(v.number()),
+}
+const listOutput = v.union([
+  v.object({
+    status: v.literal('ok'),
+    detail: v.optional(v.undefined()),
+    categories: v.array(
+      v.object({
+        id: v.string(),
+        name: v.string(),
+        format: v.picklist(['open', 'question']),
+      }),
+    ),
+    discussions: v.array(v.object(summary)),
+  }),
+  failure,
+])
+const detailOutput = v.union([
+  v.object({
+    status: v.literal('ok'),
+    categories: v.optional(v.undefined()),
+    discussions: v.optional(v.undefined()),
+    detail: v.object({
+      ...summary,
+      body: v.string(),
+      question: v.boolean(),
+      answerId: v.nullable(v.string()),
+      issueNumbers: v.array(v.number()),
+      comments: v.array(
+        v.object({
+          id: v.string(),
+          body: v.string(),
+          parentId: v.optional(v.string()),
+        }),
+      ),
+    }),
+  }),
+  failure,
+])
+
+const actions = {
+  list: {
+    operationId: 'repository.discussion.list',
+    input: v.object({ ...scope, number: v.optional(v.undefined()) }),
+    output: listOutput,
+  },
+  read: {
+    operationId: 'repository.discussion.read',
+    input: v.object({ ...scope, number }),
+    output: detailOutput,
+  },
+}
+
+export const contract = {
+  authentication: 'required',
+  actions,
+  input: v.union([actions.list.input, actions.read.input]),
+  outputFor(input: { number?: number }) {
+    return input.number === undefined ? listOutput : detailOutput
+  },
+} as const

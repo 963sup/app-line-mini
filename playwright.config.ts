@@ -1,0 +1,36 @@
+import './mocks/firebase/require-emulators.ts'
+import { existsSync } from 'node:fs'
+import { chromium, defineConfig } from '@playwright/test'
+import { appOrigin as url, basePort } from './mocks/line/simulator/ports.ts'
+
+const systemChromium = '/usr/bin/chromium'
+const executablePath =
+  process.env.CHROMIUM_PATH ||
+  (!existsSync(chromium.executablePath()) && existsSync(systemChromium)
+    ? systemChromium
+    : undefined)
+
+const local = {
+  LINE_CHANNEL_SECRET: '',
+  LINE_CHANNEL_ACCESS_TOKEN: '',
+}
+export default defineConfig({
+  testDir: 'tests/browser',
+  testIgnore: 'build-smoke.spec.ts',
+  testMatch: '*.spec.ts',
+  // Tests use the same seeded accounts and observe their live access changes.
+  // The full suite still includes shared mutable state; only isolated tests may override.
+  workers: 1,
+  reporter: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
+    ? [['line'], ['json', { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE }]]
+    : [['list']],
+  use: { baseURL: url, launchOptions: { executablePath } },
+  webServer: {
+    command: `pnpm test:workspace --port ${basePort}`,
+    url,
+    // Cold runs seed Firebase and compile the first page before Playwright starts a test.
+    timeout: 180_000,
+    env: local,
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
+  },
+})
