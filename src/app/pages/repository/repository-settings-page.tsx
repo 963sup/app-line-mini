@@ -139,6 +139,7 @@ export function RepositorySettingsPage({
             <Suspense fallback={null}>
               <LineGroupNotifications
                 key={JSON.stringify([subject, ownerId, repositoryId])}
+                id="line-group-settings"
                 resource={{ kind: 'Repository', id: repositoryId }}
                 subject={subject}
                 repositoryStatus={JSON.stringify([ownerId, archived, visibility?.visible])}

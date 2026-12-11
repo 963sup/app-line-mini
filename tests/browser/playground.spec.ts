@@ -50,7 +50,11 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
     .getByRole('combobox', { name: 'Project', exact: true })
     .selectOption({ label: 'Demo Project' })
   await page.getByRole('button', { name: '確認收錄' }).click()
-  await expect(page.getByRole('list', { name: 'Demo Project 的項目' })).toContainText(issueTitle)
+  await expect(page.getByText('已加入 Project', { exact: true })).toBeVisible()
+  await page.goto(demoPath)
+  await playground.getByRole('link', { name: '業務情境' }).click()
+  await page.getByRole('link', { name: '開啟 Demo Project' }).click()
+  await expect(page.locator('.mini-app-content').getByText(issueTitle, { exact: true })).toBeVisible()
   await page.goto(demoPath)
   await playground.getByRole('link', { name: '業務工具' }).click()
   await playground.getByRole('link', { name: '操作與事件' }).click()
@@ -76,6 +80,26 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   })
   expect(rejected.status()).toBe(403)
   expect(await rejected.text()).not.toContain('C' + '2'.repeat(32))
+})
+
+test('Playground 完整能力可前往示範資源並查閱 API 入口', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  const demoPath = execFileSync(process.execPath, ['mocks/firebase/seed-playground.ts'], {
+    encoding: 'utf8',
+    timeout: 45_000,
+  }).trim()
+  await loginThroughWorkspace(page, baseURL!)
+  await page.goto(demoPath)
+  const playground = page.getByRole('navigation', { name: 'Playground' })
+  await playground.getByRole('link', { name: '完整能力' }).click()
+  const capabilities = page.getByRole('region', { name: '完整能力' })
+  await expect(capabilities.getByRole('heading', { level: 2 })).toHaveCount(16)
+  await expect(capabilities.getByText('POST /api/automation/follow-ups')).toBeVisible()
+  await expect(capabilities.getByText('POST /api/knowledge/entries')).toBeVisible()
+  await capabilities.getByRole('link', { name: '檔案上傳、下載與固定版次' }).click()
+  await expect(page).toHaveURL((url) => url.pathname.endsWith('/content/files'))
+  await page.goBack()
+  await expect(capabilities.getByRole('link', { name: '示範正式行程' })).toBeVisible()
 })
 
 test('從 Playground 安排跨日行程、處理版本衝突並取消', async ({ page, baseURL }) => {

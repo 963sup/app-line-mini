@@ -8,7 +8,10 @@ test('編輯單格後還原草稿並匯出六格圖與 LINE 熱區', async ({ pa
     timeout: 30_000,
   })
   await expect(page.getByRole('link', { name: 'Rich Menu', exact: true })).toHaveCount(0)
-  await page.goto('/rich-menu')
+  await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
+  await page.getByRole('link', { name: '業務工具', exact: true }).click()
+  await page.getByRole('link', { name: 'LINE 圖文選單編輯器' }).click()
+  await expect(page).toHaveURL(/\/rich-menu(?:\?|$)/)
   await page.getByRole('button', { name: '六格選單', exact: true }).click()
   const first = await page.getByRole('button', { name: /編輯第 1 格/ }).getAttribute('aria-label')
   await page.getByRole('button', { name: /編輯第 6 格/ }).click()

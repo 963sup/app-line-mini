@@ -32,10 +32,12 @@ async function boundRepository({
   page,
   request,
   baseURL,
+  fromCatalog = false,
 }: {
   page: Page
   request: APIRequestContext
   baseURL?: string
+  fromCatalog?: boolean
 }) {
   const origin = new URL(baseURL!).origin
   const headers = { origin }
@@ -67,7 +69,18 @@ async function boundRepository({
   ).toBe(403)
 
   const repositoryPath = '/repositories/' + encodeURIComponent(ownerId) + '/' + repositoryId
-  await page.goto(repositoryPath + '/settings')
+  if (fromCatalog) {
+    await page.goto('/tools?workspace=' + encodeURIComponent(ownerId))
+    const line = page.getByRole('navigation', { name: 'LINE 群組與選單' })
+    await line.getByRole('link', { name: '組織 LINE 群組設定' }).click()
+    await expect(page.locator('#line-group-settings')).toBeVisible()
+    await page.goBack()
+    await line.getByLabel('目標儲存庫').selectOption(repositoryId)
+    await line.getByRole('link', { name: '儲存庫 LINE 群組設定' }).click()
+    await expect(page).toHaveURL((url) => url.hash === '#line-group-settings')
+  } else {
+    await page.goto(repositoryPath + '/settings')
+  }
   const panel = page.getByRole('heading', { name: 'LINE 群組整合' }).locator('..')
   // 冷啟動需先載入設定路由，再驗證初始綁定狀態。
   await panel.getByRole('heading', { name: 'LINE 群組整合' }).waitFor()
@@ -94,7 +107,13 @@ async function boundRepository({
 }
 
 test('群組明確送審後可從通知收件匣確認', async ({ page, request, baseURL }) => {
-  const { headers, resource, groupId, deliver } = await boundRepository({ page, request, baseURL })
+  test.setTimeout(90_000)
+  const { headers, resource, groupId, deliver } = await boundRepository({
+    page,
+    request,
+    baseURL,
+    fromCatalog: true,
+  })
   const enabled = await page.request.post('/api/line/group-notifications', {
     headers,
     data: {

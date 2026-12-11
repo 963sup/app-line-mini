@@ -1,11 +1,16 @@
+import { useId, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { isOrganizationId, isOwnerAccountId } from '../../../contexts/account/contracts/client'
+import { PlaygroundCapabilities } from './-capabilities'
 import { DemoRoute, PlaygroundJourneyRoute } from './-demo-links'
 import { ToolsPage } from '../../../app/pages/tools/tools-page'
-import { buttonVariants } from '../../../shadcn/components/ui/button'
+import { WritableRepositoryPicker, useWritableRepositories } from '../../../app/features/repository'
+import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
+import { Button, buttonVariants } from '../../../shadcn/components/ui/button'
 
 const playgroundSections = {
   tools: '業務工具',
+  capabilities: '完整能力',
   demo: 'Demo 資源',
   scenarios: '業務情境',
   activity: '操作與事件',
@@ -58,6 +63,7 @@ function ToolsIndexRoute() {
   const { workspace, team, playground, enterprise, repository, project, appointment } =
     Route.useSearch()
   const search = { workspace, team }
+  const session = useMiniAppContext()
   const className = buttonVariants({ variant: 'outline', size: 'lg' })
 
   const organizationId = isOrganizationId(workspace) ? workspace : undefined
@@ -98,7 +104,9 @@ function ToolsIndexRoute() {
     return (
       <div className="grid gap-4">
         {navigation}
-        {playground === 'demo' ? (
+        {playground === 'capabilities' ? (
+          <PlaygroundCapabilities {...locators} />
+        ) : playground === 'demo' ? (
           <DemoRoute {...locators} />
         ) : (
           <PlaygroundJourneyRoute {...locators} section={playground} />
@@ -164,11 +172,51 @@ function ToolsIndexRoute() {
           ),
         },
         {
-          title: 'LINE 群組交互',
+          title: 'LINE 群組與選單',
           links: (
-            <p className="text-sm text-muted-foreground">
-              由已授權資源的群組設定管理綁定與渠道能力。
-            </p>
+            <>
+              <Link
+                to="/profile"
+                search={{ ...search, tab: 'settings' }}
+                hash="line-group-settings"
+                className={className}
+              >
+                個人 LINE 群組設定
+              </Link>
+              {session?.selected?.kind === 'Organization' && (
+                <Link
+                  to="/organizations/$organizationId"
+                  params={{ organizationId: session.selected.id }}
+                  search={{ ...search, section: 'settings' }}
+                  hash="line-group-settings"
+                  className={className}
+                >
+                  組織 LINE 群組設定
+                </Link>
+              )}
+              {session?.selected?.kind === 'Enterprise' && (
+                <Link
+                  to="/enterprises/$enterpriseId"
+                  params={{ enterpriseId: session.selected.id }}
+                  search={{ ...search, section: 'settings' }}
+                  hash="line-group-settings"
+                  className={className}
+                >
+                  企業 LINE 群組設定
+                </Link>
+              )}
+              <Link to="/rich-menu" search={search} className={className}>
+                LINE 圖文選單編輯器
+              </Link>
+              {session && session.selected?.kind !== 'Enterprise' && (
+                <RepositoryGroupSettingsLink
+                  key={JSON.stringify([session.account.id, session.selected?.id])}
+                  subject={session.account.id}
+                  ownerId={session.selected?.id ?? session.account.id}
+                  search={search}
+                />
+              )}
+            </>
           ),
         },
         {
@@ -177,14 +225,6 @@ function ToolsIndexRoute() {
             <Link to="/explore" search={search} className={className}>
               探索可見資源
             </Link>
-          ),
-        },
-        {
-          title: '自動化',
-          links: (
-            <p className="text-sm text-muted-foreground">
-              跨庫後續工作已有正式 API，操作頁待接線。
-            </p>
           ),
         },
         {
@@ -200,14 +240,6 @@ function ToolsIndexRoute() {
             </Link>
           ) : (
             <p className="text-sm text-muted-foreground">選定組織以檢視已授權資源的統計。</p>
-          ),
-        },
-        {
-          title: '知識管理',
-          links: (
-            <p className="text-sm text-muted-foreground">
-              條目查閱、驗證與發布已有正式 API，操作頁待接線。
-            </p>
           ),
         },
       ]}
@@ -258,5 +290,49 @@ function ToolsIndexRoute() {
         </>
       }
     />
+  )
+}
+
+function RepositoryGroupSettingsLink({
+  subject,
+  ownerId,
+  search,
+}: {
+  subject: string
+  ownerId: string
+  search: { workspace?: string; team?: string }
+}) {
+  const id = useId()
+  const [repositoryId, setRepositoryId] = useState('')
+  const directory = useWritableRepositories(subject, ownerId)
+  const selected = directory.repositories.find((repository) => repository.id === repositoryId)
+  return (
+    <div className="grid w-full gap-2 border-t pt-3">
+      <WritableRepositoryPicker
+        directory={directory}
+        id={id}
+        value={repositoryId}
+        onChange={setRepositoryId}
+      />
+      {selected ? (
+        <Link
+          to="/repositories/$ownerId/$repositoryId/settings"
+          params={{ ownerId, repositoryId: selected.id }}
+          search={{ ...search, panel: undefined }}
+          hash="line-group-settings"
+          className={buttonVariants({
+            variant: 'outline',
+            size: 'lg',
+            className: 'justify-self-start',
+          })}
+        >
+          儲存庫 LINE 群組設定
+        </Link>
+      ) : (
+        <Button variant="outline" size="lg" className="justify-self-start" disabled>
+          儲存庫 LINE 群組設定
+        </Button>
+      )}
+    </div>
   )
 }

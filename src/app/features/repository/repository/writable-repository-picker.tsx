@@ -27,7 +27,7 @@ export function WritableRepositoryPicker({
   id: string
   value: string
   onChange: (repositoryId: string) => void
-  onBlur: () => void
+  onBlur?: () => void
   validationError?: string
 }) {
   const { repositories, isPending, errorMessage } = directory

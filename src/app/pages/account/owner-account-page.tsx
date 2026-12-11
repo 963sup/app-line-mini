@@ -129,6 +129,7 @@ export function OwnerAccountPage({
       />
       <LineGroupNotifications
         key={'line-group-' + id}
+        id="line-group-settings"
         resource={{ kind, id }}
         subject={miniApp.account.id}
       />

@@ -16,6 +16,8 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 
 ## 能力與作用域
 
+在本機遊樂場切換至「完整能力」，可以查看 15 個 Context 與平台工具。示範網址提供組織、企業、儲存庫、專案及行程定位，清冊以這些參數開啟正式頁面。只有 API 的能力列出現有操作端點。正式業務工具目錄提供日常操作入口。
+
 「可操作」指已有正式 UI；「部分」指可由現有資源頁、群組渠道或正式 API 操作，Playground 尚未串完全部入口。待接項目按具體旅程驗收。表內作用域描述業務資源所有權或適用上下文，操作仍由當前資格決定。
 
 | Context | Domain Module 與業務能力 | 作用域 | Playground 現況 |
@@ -28,7 +30,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 | Notification | inbox 收件匣、delivery 群組派送 | User、Repository、群組綁定資源 | 收件匣可操作，群組派送需要適用渠道與授權 |
 | Interaction | binding 群組綁定、capability 渠道能力、interaction 交互 | 合法綁定的 User、Enterprise、Organization、Team、Project、Repository | 由具名資源設定進入，Demo 已用模擬群組驗收綁定，初始渠道能力為空 |
 | Explore | discovery 瀏覽、搜尋與已授權資源 | User 與具名查詢範圍 | 可操作 |
-| Conversation | conversation 收集與審核、confirmed-item 確認事項、daily-digest 摘要 | 已授權 Repository 群組政策及其管理者 | 時間軸、聊天匯入及附件入口已接，群聊政策及派送另行驗收 |
+| Conversation | conversation 收集與審核、confirmed-item 確認事項、daily-digest 摘要 | 已授權 Repository 群組政策及其管理者 | 時間軸位於首頁。聊天匯入、提醒、審核及檔案可從能力清冊前往各自入口，群聊政策及派送另行驗收 |
 | Automation | follow-up 後續工作、reminder-trigger 提醒觸發 | 來源與目的 Repository、適用摘要政策 | 部分，正式後續工作 API 已接，規則管理 UI 待接 |
 | Content | announcement 公告發布、修訂及撤回，file 版次、上傳與下載 | Repository | 公告可從 Tools 操作，檔案從 Content → Files 操作 |
 | Analytics | organization-visibility 組織可見資源統計 | Organization 及當前觀看者 | 選組織後可開啟洞察，通用報表管理待具體用例 |

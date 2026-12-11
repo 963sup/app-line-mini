@@ -7,8 +7,8 @@ function RoutePage() {
   return (
     <RichMenuPage
       backLink={
-        <Link to="/" className="underline">
-          返回側欄
+        <Link to="/tools" className="underline">
+          返回業務工具
         </Link>
       }
     />

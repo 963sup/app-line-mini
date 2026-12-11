@@ -6,12 +6,13 @@ Playground 是產品展示、能力探索、互動實驗與旅程設計的共用
 
 | 區塊 | 使用者能做什麼 | 目前交付 |
 | --- | --- | --- |
-| Tools | 從 Context 找到正式能力與操作入口 | 15 個 Context 的分類與具名入口。46 個 Domain Module 的作用域與接線狀態由開發清冊維護 |
+| Tools | 開啟日常業務操作 | 正式業務工具目錄 |
+| 完整能力 | 依 Context 探索既有功能 | 15 個 Context、平台工具、正式頁面及僅有 API 的操作契約 |
 | Demo Resources | 從資源及其關係探索正式頁面 | User、Enterprise、Organization、各自的 Team、Repository、Project、正式行程與模擬 LINE Group |
 | Scenarios | 按業務步驟走訪不同領域的操作 | 從 Repository 建立 Issue、加入 Project、重讀已收錄項目；改期並取消跨日示範行程 |
 | Activity | 核對目前登入者、資源、操作、資格和政策，重讀結果 | Issue 與專案的狀態入口、正式行程、出勤與通知。事件可見性取決於來源契約 |
 
-定位用的 URL 搜尋參數由 TanStack Router 驗證，四區切換時保留已選的資源定位。進入正式入口後，由來源頁面與用例取得最新狀態及實際權限。現行分類、僅有 API 的能力與待接能力見[能力與作用域](../development/playground.md#能力與作用域)。可操作能力從正式 UI 進入。只有 API 的能力維持原操作契約，尚未交付的能力維持明確標示。
+定位用的 URL 搜尋參數由 TanStack Router 驗證，各區切換時保留已選的資源定位。進入正式入口後，由來源頁面與用例取得最新狀態及實際權限。現行分類、僅有 API 的能力與待接能力見[能力與作用域](../development/playground.md#能力與作用域)。可操作能力從正式 UI 進入。只有 API 的能力維持原操作契約，尚未交付的能力維持明確標示。
 
 示範儲存庫的 Content → Files 沿用 Content File 的正式上傳、固定版次及下載。Issue 與 Contract 的證據連結回到相同的檔案詳情。
 

@@ -145,6 +145,7 @@ export default function PersonalProfilePage({
             <SignOutButton />
             <LineGroupNotifications
               key={account.id}
+              id="line-group-settings"
               resource={{ kind: 'User', id: account.id }}
               subject={account.id}
             />
