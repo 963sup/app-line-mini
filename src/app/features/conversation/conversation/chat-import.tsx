@@ -1,50 +1,153 @@
-import { useState, useRef } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
+import {
+  getCoreRowModel,
+  getFilteredRowModel,
+  useReactTable,
+  type ColumnDef,
+} from '@tanstack/react-table'
+import { useVirtualizer } from '@tanstack/react-virtual'
 import { parseChatExport } from '../../../../infrastructure/integrations/line/chat-export.browser'
 import { Input } from '@/shadcn/components/ui/input'
 
-/** 匯入前先在使用者裝置核對匯出格式，選取新檔即撤回舊檔的讀取結果。 */
+type Message = ReturnType<typeof parseChatExport>[number]
+
+const columns: ColumnDef<Message>[] = [
+  { accessorKey: 'date' },
+  { accessorKey: 'time' },
+  { accessorKey: 'sender' },
+  { accessorKey: 'text' },
+]
+
+/** Keep the parsed transcript on the device and discard results from superseded reads. */
 export function ChatImport() {
-  const [rows, setRows] = useState<ReturnType<typeof parseChatExport>>([])
+  const [messages, setMessages] = useState<Message[]>([])
+  const [filter, setFilter] = useState('')
   const [status, setStatus] = useState('')
   const revision = useRef(0)
+  const scroll = useRef<HTMLDivElement>(null)
+  const filterId = useId()
+  const table = useReactTable({
+    data: messages,
+    columns,
+    state: { globalFilter: filter.trim() },
+    globalFilterFn: 'includesString',
+    getColumnCanGlobalFilter: () => true,
+    getCoreRowModel: getCoreRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+  })
+  const rows = table.getRowModel().rows
+  const windowed = rows.length > 50
+  const virtual = useVirtualizer({
+    count: rows.length,
+    getScrollElement: () => scroll.current,
+    getItemKey: useCallback((index: number) => rows[index]!.id, [rows]),
+    estimateSize: () => 64,
+    overscan: 8,
+    enabled: windowed,
+    useAnimationFrameWithResizeObserver: true,
+  })
+  const visible = windowed
+    ? virtual.getVirtualItems().map((item) => ({ index: item.index, start: item.start }))
+    : rows.map((_, index) => ({ index, start: undefined }))
+
   return (
-    <section className="grid gap-3">
+    <section className="grid min-w-0 gap-3">
       <h1>聊天記錄匯入預覽</h1>
       <label>
         選擇 LINE 匯出的 TXT（僅在本機預覽，最多 5 MiB）
         <Input
           type="file"
           accept=".txt,text/plain"
-          onChange={async (e) => {
+          onChange={async (event) => {
             const version = ++revision.current
-            const file = e.target.files?.[0]
-            setRows([])
+            const file = event.target.files?.[0]
+            setMessages([])
+            setFilter('')
             setStatus('')
             if (!file) return
             if (file.size > 5 * 1024 * 1024) {
               setStatus('檔案超過 5 MiB。')
               return
             }
+            setStatus('正在讀取檔案。')
             try {
-              const rows = parseChatExport(await file.text())
+              const parsed = parseChatExport(await file.text())
               if (version !== revision.current) return
-              setRows(rows.slice(0, 50))
-              setStatus('辨識到 ' + rows.length + ' 則訊息，最多顯示前 50 則。')
+              setMessages(parsed)
+              setStatus(parsed.length ? '' : '此檔案未辨識到 LINE 訊息。')
             } catch {
               if (version === revision.current) setStatus('無法讀取檔案。')
             }
           }}
         />
       </label>
-      <p role="status">{status}</p>
-      <ol>
-        {rows.map((row, i) => (
-          <li key={i}>
-            {row.date} {row.time}　{row.sender}　
-            <span className="whitespace-pre-wrap">{row.text}</span>
-          </li>
-        ))}
-      </ol>
+      {messages.length > 0 && (
+        <div className="grid gap-2">
+          <label htmlFor={filterId}>篩選訊息</label>
+          <Input
+            id={filterId}
+            type="search"
+            placeholder="日期、時間、顯示名稱或訊息"
+            value={filter}
+            onChange={(event) => {
+              scroll.current?.scrollTo({ top: 0 })
+              setFilter(event.target.value)
+            }}
+          />
+        </div>
+      )}
+      <p role="status">
+        {messages.length > 0 ? `符合 ${rows.length} 則，共 ${messages.length} 則訊息。` : status}
+      </p>
+      {rows.length > 0 && (
+        <div
+          ref={scroll}
+          role={windowed ? 'region' : undefined}
+          aria-label={windowed ? '可捲動的聊天訊息' : undefined}
+          tabIndex={windowed ? 0 : undefined}
+          className={windowed ? 'max-h-[65vh] overflow-auto' : undefined}
+          onKeyDown={(event) => {
+            if (!windowed || event.target !== event.currentTarget || event.key !== 'End') return
+            event.preventDefault()
+            virtual.scrollToEnd()
+          }}
+        >
+          <ol
+            className="relative"
+            style={windowed ? { height: virtual.getTotalSize() } : undefined}
+          >
+            {visible.map(({ index, start }) => {
+              const row = rows[index]!
+              const { date, time, sender, text } = row.original
+              return (
+                <li
+                  key={row.id}
+                  data-index={index}
+                  ref={windowed ? virtual.measureElement : undefined}
+                  aria-posinset={index + 1}
+                  aria-setsize={rows.length}
+                  className="grid gap-1 border-b py-2 text-sm"
+                  style={
+                    start === undefined
+                      ? undefined
+                      : {
+                          position: 'absolute',
+                          top: 0,
+                          insetInline: 0,
+                          transform: `translateY(${start}px)`,
+                        }
+                  }
+                >
+                  <div className="break-words text-muted-foreground">
+                    {date} {time}　{sender}
+                  </div>
+                  <span className="whitespace-pre-wrap break-words">{text}</span>
+                </li>
+              )
+            })}
+          </ol>
+        </div>
+      )}
     </section>
   )
 }
