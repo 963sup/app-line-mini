@@ -5,14 +5,18 @@ import {
   performAnnouncementFeed,
   performAnnouncementInbox,
   markAnnouncementRead,
+  performAnnouncementList,
 } from '../../../../bootstrap/operations/content/announcement.server.ts'
 import { contract } from '../../../../contexts/content/contracts/operations/announcement/announcement.contract.ts'
 import { contractJsonEndpoint } from '../../../../infrastructure/http/response/json-endpoint.server.ts'
-import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
+import { matchesExpectedSubject, matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 
 export function POST({ request }: { request: Request }) {
   return contractJsonEndpoint(request, contract, (input) =>
     withPrincipal(request, input, (actor, command) => {
+      if (command.action === 'list') return performAnnouncementList(actor, command)
+      if ('subject' in command && !matchesExpectedSubject(actor.subject, command.subject))
+        return { status: 'forbidden' } as const
       if (command.action === 'inbox' || command.action === 'markRead') {
         if (!matchesRequiredSubject(actor.subject, command.expectedSubject))
           return { status: 'forbidden' } as const

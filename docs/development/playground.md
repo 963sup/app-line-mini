@@ -73,3 +73,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 5. 將新增跨域通用管理契約、無效 Resource × Action 組合與缺少來源契約的入口納入可重現的架構或契約檢查；不以名稱或檔案數代替語意審查。
 
 驗收：以變更差異、正式入口、具名契約、授權與拒絕後狀態、實際 UI 操作驗證，核對 Project 專屬路徑與業務行為未變更。清冊仍有待遷移項或 CI 失敗時不得宣稱全庫完成。
+
+### 來源操作接線：Schedule、Content、Finance
+
+新增曆日行程與提醒 9 個具名操作；Content 的公告清單與修訂、Finance 的庫內報銷清單納入既有來源契約。原始 Tools RPC 僅保留相容分派，不再集中各領域的交易、讀權、狀態轉移與資料投影；Project 待辦執行路徑保留。既有 HTTP 方法與操作 ID 不變。新增契約仍須通過 Schema、架構及正式入口的驗收，不以清冊登記代替結果。

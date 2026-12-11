@@ -497,6 +497,18 @@ Account 的 `manage-owners/remove` 與 IAM 的 `change-owner-eligibility/revoke-
 | schedule/appointment/reschedule | Command | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.reschedule` |
 | schedule/appointment/cancel | Command | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.cancel` |
 | tools/native | 協定 | RPC [run](../../src/routes/functions/tools/native.functions.ts) | 保留協定 | 將個人待辦或目標庫的查詢與具名命令交給目的域。 |
+| schedule/calendar-entry/listEvent | Query | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.calendarEvent.list` |
+| schedule/calendar-entry/createEvent | Command | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.calendarEvent.create` |
+| schedule/calendar-entry/rescheduleEvent | Command | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.calendarEvent.reschedule` |
+| schedule/calendar-entry/cancelEvent | Command | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.calendarEvent.cancel` |
+| schedule/calendar-entry/listReminder | Query | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.reminder.list` |
+| schedule/calendar-entry/createReminder | Command | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.reminder.create` |
+| schedule/calendar-entry/rescheduleReminder | Command | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.reminder.reschedule` |
+| schedule/calendar-entry/cancelReminder | Command | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.reminder.cancel` |
+| schedule/calendar-entry/completeReminder | Command | RPC [run](../../src/routes/functions/schedule/calendar-entry/calendar-entry.functions.ts) | `schedule.reminder.complete` |
+| content/announcement/list | Query | HTTP [POST /api/content/announcements](../../src/routes/api/content/announcements/route.ts) | `content.announcement.list` |
+| content/announcement/revise | Command | HTTP [POST /api/content/announcements](../../src/routes/api/content/announcements/route.ts) | `content.announcement.revise` |
+| finance/expense-claim/list | Query | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.list` |
 <!-- /operation-inventory -->
 
 ### Internal 與協定背後的呼叫鏈

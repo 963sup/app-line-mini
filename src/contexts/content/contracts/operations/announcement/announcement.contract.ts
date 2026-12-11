@@ -10,6 +10,7 @@ const scope = { ownerId: id, repositoryId: id, id }
 const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(512))
 const body = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(8_192))
 const expectedSubject = v.pipe(v.string(), v.nonEmpty(), v.maxLength(128))
+const commandScope = { ...scope, subject: v.optional(expectedSubject) }
 
 const actions = {
   inbox: {
@@ -29,15 +30,29 @@ const actions = {
   },
   read: {
     operationId: 'content.announcement.read',
-    input: v.object({ ...scope, action: v.literal('read') }),
+    input: v.object({ ...commandScope, action: v.literal('read') }),
   },
   publish: {
     operationId: 'content.announcement.publish',
-    input: v.object({ ...scope, action: v.literal('publish'), title, body }),
+    input: v.object({ ...commandScope, action: v.literal('publish'), title, body }),
+  },
+  revise: {
+    operationId: 'content.announcement.revise',
+    input: v.object({ ...commandScope, action: v.literal('revise'), version, title, body }),
+  },
+  list: {
+    operationId: 'content.announcement.list',
+    input: v.object({
+      ownerId: id,
+      repositoryId: id,
+      subject: expectedSubject,
+      action: v.literal('list'),
+      cursor: v.optional(id),
+    }),
   },
   withdraw: {
     operationId: 'content.announcement.withdraw',
-    input: v.object({ ...scope, action: v.literal('withdraw'), version }),
+    input: v.object({ ...commandScope, action: v.literal('withdraw'), version }),
   },
 } as const
 
@@ -48,6 +63,8 @@ const input = v.variant('action', [
   actions.feed.input,
   actions.publish.input,
   actions.withdraw.input,
+  actions.revise.input,
+  actions.list.input,
 ])
 const record = v.object({
   id,
@@ -62,6 +79,12 @@ export const contract = {
   actions,
   input,
   output: v.union([
+    v.object({
+      status: v.literal('ok'),
+      rows: v.array(v.object({ id, title, body, version, publishedAt: v.number() })),
+      nextCursor: v.nullable(id),
+      canWrite: v.boolean(),
+    }),
     v.object({
       status: v.literal('ok'),
       announcements: v.array(

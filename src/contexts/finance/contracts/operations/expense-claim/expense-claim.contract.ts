@@ -13,6 +13,7 @@ const amount = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
 const currency = v.picklist(['TWD', 'USD', 'JPY'])
 const evidence = v.object({ fileId: id, revisionId: id })
 const user = { expectedSubject: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)) }
+const commandScope = { ...scope, subject: v.optional(user.expectedSubject) }
 const draftAmount = v.pipe(v.string(), v.trim(), v.maxLength(12))
 const draftTitle = description
 const receiptName = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(255))
@@ -67,12 +68,22 @@ const actions = {
   },
   read: {
     operationId: 'finance.expenseClaim.read',
-    input: v.object({ ...scope, action: v.literal('read') }),
+    input: v.object({ ...commandScope, action: v.literal('read') }),
+  },
+  list: {
+    operationId: 'finance.expenseClaim.list',
+    input: v.object({
+      ownerId: id,
+      repositoryId: id,
+      subject: user.expectedSubject,
+      action: v.literal('list'),
+      cursor: v.optional(id),
+    }),
   },
   submit: {
     operationId: 'finance.expenseClaim.submit',
     input: v.object({
-      ...scope,
+      ...commandScope,
       action: v.literal('submit'),
       description,
       amount,
@@ -82,11 +93,11 @@ const actions = {
   },
   approve: {
     operationId: 'finance.expenseClaim.approve',
-    input: v.object({ ...scope, action: v.literal('approve'), version }),
+    input: v.object({ ...commandScope, action: v.literal('approve'), version }),
   },
   reject: {
     operationId: 'finance.expenseClaim.reject',
-    input: v.object({ ...scope, action: v.literal('reject'), version }),
+    input: v.object({ ...commandScope, action: v.literal('reject'), version }),
   },
 } as const
 
@@ -98,6 +109,7 @@ const input = v.variant('action', [
   actions.reviewPersonal.input,
   actions.read.input,
   actions.summarize.input,
+  actions.list.input,
   actions.submit.input,
   actions.approve.input,
   actions.reject.input,
@@ -128,6 +140,22 @@ export const contract = {
   actions,
   input,
   output: v.union([
+    v.object({
+      status: v.literal('ok'),
+      rows: v.array(v.object({
+        id,
+        title: description,
+        version,
+        expense: v.object({
+          amount,
+          currency,
+          state: v.picklist(['pending', 'approved', 'rejected']),
+          canReview: v.boolean(),
+        }),
+      })),
+      nextCursor: v.nullable(id),
+      canWrite: v.boolean(),
+    }),
     v.object({
       status: v.literal('ok'),
       drafts: v.array(draft),

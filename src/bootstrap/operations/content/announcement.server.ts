@@ -1,8 +1,10 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
 import {
   manageAnnouncement,
+  canWriteAnnouncement,
   isPublishedAnnouncement,
   type AnnouncementCommand,
   type AnnouncementReference,
@@ -148,5 +150,46 @@ export function markAnnouncementRead(
       if ((await receipt.read()) !== target.version) receipt.mark(target.version)
       return { status: 'ok' } as const
     }),
+  )
+}
+
+/** Lists published source announcements with write eligibility in one authorized snapshot. */
+export function performAnnouncementList(
+  { subject }: Principal,
+  input: { ownerId: string; repositoryId: string; subject: string; cursor?: string },
+  db = adminFirestore(),
+) {
+  if (!matchesRequiredSubject(subject, input.subject))
+    return Promise.resolve({ status: 'forbidden' } as const)
+  const { ownerId, repositoryId, cursor } = input
+  return db.runTransaction(
+    (tx) =>
+      withFirestoreTransactionScope(db, tx, async (scope) => {
+        const repository = await readRepositorySummary(scope, repositoryId, subject)
+        if (!repository || repository.ownerId !== ownerId)
+          return { status: 'not-found' } as const
+        const page = await listNativeAnnouncements(
+          db,
+          tx,
+          { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration },
+          cursor,
+        )
+        return {
+          status: 'ok',
+          rows: page.records.filter(isPublishedAnnouncement).map((row) => ({
+            id: row.id,
+            title: row.title,
+            body: row.body,
+            version: row.version,
+            publishedAt: row.publishedAt,
+          })),
+          nextCursor: page.nextCursor,
+          canWrite: canWriteAnnouncement({
+            canManage: repository.ownerAccess?.canManage === true,
+            archived: repository.archived,
+          }),
+        } as const
+      }),
+    { readOnly: true },
   )
 }
