@@ -37,3 +37,40 @@ jobs:
       - run: pnpm test:e2e
       - run: pnpm verify:firebase
       - run: pnpm test:rich-menu-render
+
+  draft-playground-diagnostics:
+    if: github.event.pull_request.number == 7
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Format changed UI files for diagnosis
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only --diff-filter=ACMR "$BASE" -- src/app src/routes tests/browser | while IFS= read -r file; do
+            case "$file" in
+              *.ts|*.tsx) pnpm exec prettier --write -- "$file" >&2 ;;
+            esac
+          done
+          git diff --name-only | while IFS= read -r file; do
+            printf 'FORMAT_FILE %s ' "$file"
+            base64 -w0 "$file"
+            printf '\n'
+          done
+      - run: pnpm check:architecture
+      - run: pnpm typecheck
+        if: always()
+      - run: pnpm lint
+        if: always()
+      - run: pnpm build
+        if: always()
+      - run: pnpm check:bundle
+        if: always()
