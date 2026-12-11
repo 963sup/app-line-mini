@@ -83,3 +83,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 ## 非 Project 操作契約對齊
 
 操作清冊共 223 筆：209 筆具名契約對照、14 筆平台／相容協定、0 筆待遷移。其中 Project 原 20 筆保留。HTTP 保留既有公開路徑，必要的路由參數由 Adapter 與請求 body 分開接入；RPC 使用來源 Schema。既有群組設定 HTTP 對非 Project 轉接 Interaction 具名契約，Project 保留原行為。氣象保留 CWA 外部唯讀轉接。清冊歸零是靜態接線證據，不能取代實際授權、結果重讀及瀏覽器驗收；僅頁面入口或 API-only 的能力仍不冒充直接操作元件。
+
+## 直接操作面板
+
+本機工具目錄依 Context → Resource → Operation 展開來源 Feature；帳戶及儲存庫選擇器只協調作用域，來源用例仍決定授權、版本與交易。Knowledge 與 Automation 新增來源表單及結果重讀，Owner 與企業歸附使用既有版本契約。Project 區塊、待辦與業務不變。個人報銷審核目前須輸入既有申報識別及版本；來源尚無承擔方的直接審核清單。平台協定、僅導航與逐操作執行期驗收另行核對，不以面板數宣稱完整驗收。

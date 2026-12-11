@@ -3,7 +3,7 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { isOrganizationId, isOwnerAccountId } from '../../../contexts/account/contracts/client'
 import { PlaygroundCapabilities } from './-capabilities'
 import { DemoRoute, PlaygroundJourneyRoute } from './-demo-links'
-import { RepositoryOperationsPlayground, ToolsPage } from '../../../app/pages/tools/tools-page'
+import { ToolsPage } from '../../../app/pages/tools/tools-page'
 import { AccountResourceOperations } from '../../../app/features/account'
 import { WritableRepositoryPicker, useWritableRepositories } from '../../../app/features/repository'
 import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
@@ -501,15 +501,7 @@ function ToolsIndexRoute() {
                   <Link to="/tools/announcements" search={search} className={className}>
                     開啟公告頁
                   </Link>
-                  {localAccounts && session && (
-                    <RepositoryOperationsPlayground
-                      key={session.account.id + ':announcement'}
-                      subject={session.account.id}
-                      owners={session.resourceOwners}
-                      defaultOwner={session.selected?.id ?? session.account.id}
-                      kind="announcement"
-                    />
-                  )}
+                  
                 </>
               ),
             },
@@ -545,15 +537,7 @@ function ToolsIndexRoute() {
                   <Link to="/tools/calendar" search={search} className={className}>
                     開啟行事曆
                   </Link>
-                  {localAccounts && session && (
-                    <RepositoryOperationsPlayground
-                      key={session.account.id + ':event'}
-                      subject={session.account.id}
-                      owners={session.resourceOwners}
-                      defaultOwner={session.selected?.id ?? session.account.id}
-                      kind="event"
-                    />
-                  )}
+                  
                 </>
               ),
             },
@@ -564,15 +548,7 @@ function ToolsIndexRoute() {
                   <Link to="/reminders" className={className}>
                     開啟提醒頁
                   </Link>
-                  {localAccounts && session && (
-                    <RepositoryOperationsPlayground
-                      key={session.account.id + ':reminder'}
-                      subject={session.account.id}
-                      owners={session.resourceOwners}
-                      defaultOwner={session.selected?.id ?? session.account.id}
-                      kind="reminder"
-                    />
-                  )}
+                  
                 </>
               ),
             },
@@ -588,15 +564,7 @@ function ToolsIndexRoute() {
                   <Link to="/tools/expenses" search={search} className={className}>
                     開啟報銷頁
                   </Link>
-                  {localAccounts && session && (
-                    <RepositoryOperationsPlayground
-                      key={session.account.id + ':expense'}
-                      subject={session.account.id}
-                      owners={session.resourceOwners}
-                      defaultOwner={session.selected?.id ?? session.account.id}
-                      kind="expense"
-                    />
-                  )}
+                  
                 </>
               ),
             },

@@ -119,6 +119,7 @@ export function RepositoryAnnouncements({
         {rows.map((row) => (
           <li key={row.id} className="resource-list-row">
             <strong>{row.title}</strong>
+            <small className="break-all">ID：{row.id}</small>
             <p className="whitespace-pre-wrap">{row.body}</p>
             {canWrite && (
               <div className="flex flex-wrap gap-2">

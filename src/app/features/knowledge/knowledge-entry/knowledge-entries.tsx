@@ -55,7 +55,7 @@ export function KnowledgeEntries({
     },
     onError: () => cache.invalidateQueries({ queryKey: prefix }),
   })
-  const record = read.data?.record
+  const record = read.isError ? undefined : read.data?.record
   return (
     <div className="grid min-w-0 gap-4">
       {canManage && (

@@ -50,13 +50,14 @@ import {
   type StarFilters,
 } from '../../features/repository'
 import { RepositoryFiles, RepositoryEvidencePicker } from '../../features/content/file'
-import { AnnouncementInbox } from '../../features/content/announcement'
+import { AnnouncementInbox, AnnouncementLookup, RepositoryAnnouncements } from '../../features/content/announcement'
 import { RepositoryContracts } from '../../features/contract'
 import { NotificationCenter, RepositoryWatch } from '../../features/notification'
 import { BrowseResources, GlobalResources, ResourceSearch } from '../../features/explore'
 import { ChatImport, ConversationReviews, ConversationTools } from '../../features/conversation'
-import { Appointments } from '../../features/schedule/appointment'
-import { UserExpenses } from '../../features/finance/expense-claim'
+import { Appointments, AppointmentAgenda } from '../../features/schedule/appointment'
+import { UserExpenses, ExpenseLookup, PersonalExpenseReview, RepositoryExpenseClaims } from '../../features/finance/expense-claim'
+import { RepositoryCalendarEntries } from '../../features/schedule/calendar-entry'
 import { KnowledgeEntries } from '../../features/knowledge'
 import { RecognitionReview } from '../../workflows/contract-registration'
 import { ContractItemTraces } from '../../widgets/contract-trace'
@@ -985,7 +986,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
       resources: [
         panel(
           '合約',
-          ['建立', '查閱', '版次', '追溯連結', '解除追溯'],
+          ['建立', '查閱', '追加履約標的', '版次', '追溯連結', '解除追溯'],
           repo((selection) => <ContractOperations selection={selection} />),
         ),
         panel(
@@ -1110,6 +1111,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
           ['建立', '查閱', '上傳版次', '下載'],
           repo((selection) => <FileOperations selection={selection} />),
         ),
+        panel('公告', ['發布', '修訂', '撤回', '清單', '查閱', 'Feed'], repo((selection) => <><RepositoryAnnouncements scope={scope(selection)} /><AnnouncementLookup scope={scope(selection)} /></>)),
         panel('個人公告', ['查閱', '標為已讀'], <AnnouncementInbox subject={subject} />),
       ],
     },
@@ -1129,6 +1131,8 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
     {
       context: 'Schedule',
       resources: [
+        panel('行程', ['建立', '查閱', '改期', '取消'], repo((selection) => <RepositoryCalendarEntries scope={scope(selection)} kind="event" />)),
+        panel('提醒', ['建立', '查閱', '改期', '完成', '取消'], repo((selection) => <RepositoryCalendarEntries scope={scope(selection)} kind="reminder" />)),
         panel(
           '個人行程',
           ['建立', '查閱', '改期', '取消'],
@@ -1136,14 +1140,16 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
         ),
         panel(
           '正式行程',
-          ['安排', '查閱', '改期', '取消'],
-          repo((selection) => <Appointments scope={scope(selection)} />),
+          ['安排', '查閱', '改期', '取消', '摘要'],
+          repo((selection) => <><Appointments scope={scope(selection)} /><AppointmentAgenda scope={scope(selection)} /></>),
         ),
       ],
     },
     {
       context: 'Finance',
       resources: [
+        panel('報銷', ['申報', '查閱', '核准', '駁回', '彙總'], repo((selection) => <><RepositoryExpenseClaims scope={scope(selection)} evidencePicker={<RepositoryEvidencePicker scope={scope(selection)} />} /><ExpenseLookup scope={scope(selection)} /></>)),
+        panel('個人報銷審核', ['核准', '駁回'], <PersonalExpenseReview subject={subject} />),
         panel(
           '個人報銷',
           ['查閱', '建立草稿', '更新草稿', '附收據', '申報'],

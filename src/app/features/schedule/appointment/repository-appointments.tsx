@@ -257,3 +257,33 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
     </section>
   )
 }
+
+export function AppointmentAgenda({ scope }: { scope: Scope & { repositoryId: string } }) {
+  const [draft, setDraft] = useState('')
+  const [ids, setIds] = useState<string[]>([])
+  const query = useQuery({
+    queryKey: ['schedule', 'appointment-agenda', scope, ids],
+    enabled: ids.length > 0,
+    retry: false,
+    queryFn: ({ signal }) => requestAppointment({
+      action: 'agenda',
+      expectedSubject: scope.subject,
+      references: ids.map((id) => ({ id, ownerId: scope.ownerId, repositoryId: scope.repositoryId })),
+    }, signal),
+  })
+  const entries = query.data && !query.isError && 'entries' in query.data ? query.data.entries : []
+  return <section className="grid gap-2" aria-label="正式行程摘要">
+    <form className="grid gap-2" onSubmit={(event) => {
+      event.preventDefault()
+      const next = [...new Set(draft.split(/[,\s]+/).filter(Boolean))]
+      if (next.length <= 30) setIds(next)
+    }}>
+      <label>行程 ID（最多 30 筆，以逗號分隔）<Input value={draft} onChange={(event) => setDraft(event.target.value)} required /></label>
+      <Button type="submit" disabled={query.isFetching || draft.split(/[,\s]+/).filter(Boolean).length > 30}>查閱行程摘要</Button>
+    </form>
+    {ids.length > 0 && <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>重讀摘要</Button>}
+    {query.isError && <p role="alert">{failureText(query.error)}</p>}
+    {query.isSuccess && !entries.length && <p>無可查閱行程。</p>}
+    {entries.map(({ record }) => <article key={record.id}><h4>{record.title}</h4><p>{new Date(record.startsAt).toISOString()} – {new Date(record.endsAt).toISOString()}</p><p>{record.state} · 版本 {record.version}</p></article>)}
+  </section>
+}

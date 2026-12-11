@@ -71,7 +71,7 @@ export function RepositoryContracts({
   })
   const submit = useMutation({
     mutationFn: async (data: {
-      fields: Record<string, FormDataEntryValue>
+      fields: Record<string, FormDataEntryValue | number>
       items: Record<string, string>[]
     }) => {
       const key = JSON.stringify(data)
@@ -197,6 +197,29 @@ export function RepositoryContracts({
   const latest = query.data.history?.[0]?.version
   return (
     <section className="grid gap-4">
+      {evidencePicker && contractId && latest !== undefined && (
+        <details>
+          <summary className="cursor-pointer">追加履約標的</summary>
+          <form className="grid gap-2" onSubmit={(event) => {
+            event.preventDefault()
+            const form = event.currentTarget
+            const data = new FormData(form)
+            const item = Object.fromEntries(itemFields.map(([name]) => {
+              const value = String(data.get(name) ?? '')
+              data.delete(name)
+              return [name, value]
+            }))
+            submit.mutate({ fields: { ...Object.fromEntries(data), contractId, expectedVersion: latest }, items: [item] }, { onSuccess: () => form.reset() })
+          }}>
+            <fieldset className="grid gap-2" disabled={submit.isPending}>
+              {itemFields.map(([name, label]) => <label key={name}>{label}<Input name={name} required maxLength={512} /></label>)}
+              {evidencePicker}
+              <Button type="submit">確認追加履約標的</Button>
+            </fieldset>
+            {submit.isError && <p role="alert">{failureText(submit.error)}</p>}
+          </form>
+        </details>
+      )}
       {query.data.history?.map(({ version, baseline }) => (
         <article key={version} className="grid gap-2">
           <h2 className="text-lg font-semibold">{baseline.title}</h2>

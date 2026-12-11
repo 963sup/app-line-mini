@@ -34,36 +34,3 @@ export function ToolsPage({
     )
   return <ToolsCatalog demoLink={demoLink} groups={groups} />
 }
-
-const RepositoryBusinessOperations = lazy(() =>
-  import('../../workflows/tools').then(({ RepositoryBusinessOperations }) => ({
-    default: RepositoryBusinessOperations,
-  })),
-)
-
-/** Opens actual source operations inside the resource card after the user selects the scope. */
-export function RepositoryOperationsPlayground({
-  subject,
-  owners,
-  defaultOwner,
-  kind,
-}: {
-  subject: string
-  owners: readonly { id: string; name: string }[]
-  defaultOwner: string
-  kind: 'event' | 'reminder' | 'announcement' | 'expense'
-}) {
-  return (
-    <details className="rounded-md border p-2">
-      <summary className="cursor-pointer">選擇資源並操作</summary>
-      <Suspense fallback={<p role="status">載入來源操作…</p>}>
-        <RepositoryBusinessOperations
-          subject={subject}
-          owners={owners}
-          defaultOwner={defaultOwner}
-          kind={kind}
-        />
-      </Suspense>
-    </details>
-  )
-}

@@ -4,3 +4,4 @@ export {
   useRepositoryAnnouncements,
   repositoryAnnouncementsKey,
 } from './repository-announcements'
+export { AnnouncementLookup } from './announcement-lookup'

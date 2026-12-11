@@ -4,3 +4,4 @@ export {
   useRepositoryExpenseClaims,
   repositoryExpenseClaimsKey,
 } from './repository-expense-claims'
+export { ExpenseLookup, PersonalExpenseReview } from './expense-lookup'
