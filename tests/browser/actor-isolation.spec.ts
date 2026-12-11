@@ -34,7 +34,7 @@ test('獨立 LINE fixture 經正式登入隔離 Actor 及個人資源', async ({
     expect.objectContaining({ id: repository.id }),
   )
 
-  const outside = scopedMockIdentities(crypto.randomUUID().replaceAll('-', '').slice(0, 31))
+  const outside = scopedMockIdentities(crypto.randomUUID().replaceAll('-', '').slice(0, 28))
   expect(await loginWithLine(request, origin, outside[0]!.token)).not.toBe(developer)
   const denied = await request.get(path)
   if (denied.ok()) {

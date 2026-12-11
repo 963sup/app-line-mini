@@ -21,6 +21,9 @@ export default defineConfig({
   // Tests use the same seeded accounts and observe their live access changes.
   // The full suite still includes shared mutable state; only isolated tests may override.
   workers: 1,
+  reporter: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
+    ? [['line'], ['json', { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE }]]
+    : [['list']],
   use: { baseURL: url, launchOptions: { executablePath } },
   webServer: {
     command: `pnpm test:workspace --port ${basePort}`,

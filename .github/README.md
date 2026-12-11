@@ -20,7 +20,7 @@
 | 構件 | 所有權 | 不負責 |
 | --- | --- | --- |
 | workflows/ | GitHub 事件、job、權限及環境 | 產品用例與發布實作 |
-| verification.yml | 13 個獨立驗收階段與完整回歸 | 正式發布 |
+| verification.yml | 獨立驗收 Job 與完整回歸 Gate | 正式發布 |
 | rich-menu.yml | 既有 Rich Menu 渲染與發布接線 | 重建驗收 CLI |
 
 ## 靜態依賴
@@ -117,3 +117,5 @@ runner 快取、artifact 與工作區不是業務事實；需對應本輪 SHA �
 ## 驗收
 
 依 [發布權限指引](AGENTS.md) 核對觸發、權限、先行驗收及實際執行結果。
+
+CI 的 E2E 額外保存 Vite 本機依賴預編譯快取，使用完整輸入雜湊，並於 Job Summary 列出 Playwright 耗時及最慢案例；不以技術快取取代驗收。

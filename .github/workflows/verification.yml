@@ -132,7 +132,42 @@ jobs:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
       - run: pnpm exec playwright install --with-deps chromium
+      # Cache only Vite's generated dependency output, not emulator business state.
+      - uses: actions/cache@v4
+        with:
+          path: .data/firebase/vite
+          key: ${{ runner.os }}-${{ runner.arch }}-vite-local-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'tsconfig.json', 'vite.config.ts', 'firebase.json', 'src/**', 'mocks/**') }}
       - run: pnpm test:e2e
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/e2e-report.json
+      - name: Summarize browser test durations
+        if: always()
+        shell: bash
+        run: |
+          if [[ -f test-results/e2e-report.json ]]; then
+            node --input-type=module -e '
+              import { readFileSync, appendFileSync } from "node:fs";
+              const report = JSON.parse(readFileSync("test-results/e2e-report.json", "utf8"));
+              const stats = report.stats;
+              const rows = [];
+              function visit(suite) {
+                for (const spec of suite.specs ?? []) {
+                  for (const test of spec.tests ?? []) {
+                    rows.push([spec.title, test.results.reduce((sum, r) => sum + r.duration, 0)]);
+                  }
+                }
+                for (const child of suite.suites ?? []) visit(child);
+              }
+              for (const suite of report.suites) visit(suite);
+              const top = rows.sort((a, b) => b[1] - a[1]).slice(0, 10);
+              appendFileSync(process.env.GITHUB_STEP_SUMMARY, "## E2E measurements\n\n" +
+                "- Wall time: " + (stats.duration / 1000).toFixed(1) + " s\n" +
+                "- Expected: " + stats.expected + ", unexpected: " + stats.unexpected + ", flaky: " + stats.flaky + ", skipped: " + stats.skipped + "\n\n" +
+                top.map(([title, ms]) => "- " + (ms / 1000).toFixed(1) + " s — " + title.replace(/[\r\n]/g, " ")).join("\n") + "\n");
+            '
+          else
+            echo "E2E report unavailable; inspect the runner log." >> "$GITHUB_STEP_SUMMARY"
+          fi
   rich-menu:
     needs: static
     runs-on: ubuntu-24.04

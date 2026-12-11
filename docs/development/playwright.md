@@ -13,7 +13,15 @@
 
 ## 分片與重跑
 
-主套件每片使用一個 worker，共用種子帳戶。兩片並行時各用獨立工作目錄、Emulator、種子資料、連接埠與 Vite 快取。[瀏覽器測試規則](../../tests/browser/AGENTS.md) · [分片編排](../../scripts/verify/browser.ts)
+主套件預設單一 worker，因為仍包含固定種子、Demo 資源與 LINE 渠道全域狀態。採用 `scopedTest` 的案例，經本地模擬身分、正式 Firebase 登入及獨立 BrowserContext 隔離 Actor；其他案例仍用既有種子。手動建立 BrowserContext 時，須明確注入相同或獨立作用域，不可假設其繼承 fixture。
+
+先以以下指令驗證隔離切片的獨立重跑與並行（不取代完整回歸）：
+
+```bash
+pnpm firebase:exec 'pnpm exec playwright test tests/browser/actor-isolation.spec.ts --workers=2 --repeat-each=2 --fully-parallel'
+```
+
+只在同一作用域內驗證自己的私有資源；全域查詢、固定 Demo、渠道級副作用仍須維持序列或獨立環境。並行度由實測與隔離證據決定。兩片並行時各用獨立工作目錄、Emulator、種子資料、連接埠與 Vite 快取。[瀏覽器測試規則](../../tests/browser/AGENTS.md) · [分片編排](../../scripts/verify/browser.ts)
 
 - **執行**：`pnpm verify:browser` 跑兩片，附加 `1` 或 `2` 可重跑指定分片。需要完整瀏覽器分片時，以 `pnpm verify:browser` 取代主瀏覽器套件，不重複執行。
 - **查產物**：各片依鎖檔獨立安裝。安裝目錄與測試產物保存在 `.data/verification/browser-*/shard-*/`，耗時見終端輸出。使用自訂 pnpm store 時，以 `pnpm_config_store_dir` 指回原位置重用下載。

@@ -50,7 +50,7 @@ export const scopedTest = base.extend<{
   scope: string
 }>({
   scope: async ({}, use) => {
-    await use(crypto.randomUUID().replaceAll('-', '').slice(0, 31))
+    await use(crypto.randomUUID().replaceAll('-', '').slice(0, 28))
   },
   actorScope: async ({ scope }, use) => {
     await use(scopedMockIdentities(scope))
