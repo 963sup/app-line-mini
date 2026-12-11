@@ -17,6 +17,7 @@
 | HTTP／RPC 新增或擴充 | [Operations](operations.md) | 依現有 Operation Scaffold 與正式入口 |
 | LINE Webhook／LIFF／群組 | [LINE](line.md) · [LIFF Mock](liff-mock.md) · [群組整合](line-group-integration.md) | 依實際協定、SDK 及隔離模擬 |
 | 全庫架構、跨域依賴、呼叫鏈 | [Graphify](graphify.md) · [AST](ast.md) | 路徑未知或橫跨多個所有者時用 Graphify 定位；靜態邊及消費者以 AST、LSP 或原始碼核對 |
+| Playground 能力與示範資源 | [產品 Playground](playground.md) | 核對可操作入口、資料作用域與隔離初始化 |
 | 大範圍來源封裝 | [Repomix](repomix.md) | 在有實際上下文需求時使用 |
 | 語法、型別與引用 | [ast-grep](ast-grep.md) · [TypeScript LSP](typescript-native-lsp.md) | 選適用工具，必要時 typecheck |
 | 第三方 API 查證 | [Context7](context7.md) | 查相符版本，核對本地型別／官方來源 |

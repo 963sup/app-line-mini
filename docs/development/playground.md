@@ -1,0 +1,47 @@
+# 產品 Playground
+
+`/tools` 是能力入口。使用者可從已接線的頁面操作，或者從 Demo 資源進入正式資源頁。應用程式沿用實際登入者、資源歸屬、授權、交易與來源事件。Playground 共用正式集合、權限與 API。[產品設計規格](../design/playground.md)。現行 15 個 Context、46 個 Domain Module 的所有權定義見 [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)。
+
+## 初始化與重置
+
+在專用本機環境執行：
+
+```sh
+pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217"
+```
+
+使用模擬器的預設 LINE 帳戶登入。開啟種子命令印出的 `/tools?playground=demo&…`，主機採工作區的本機網址。八個資源入口為 Demo User、Demo Enterprise、Demo Enterprise Teams、Demo Organization、Demo Organization Teams、Demo Repository、Demo Project 和 Demo LINE Group。組織隸屬示範企業，企業團隊連結到組織，儲存庫與專案由該組織持有並已建立導覽關係。Team 的隸屬與成員關係及 Repository／Project 的所有權沿用來源模型。
+
+種子命令需要同一 demo 專案的 loopback Auth、Firestore 和 Storage Emulator。它經公開組裝用例建立資源，使用固定示範識別和既有專案建立收據重用原結果。種子將 LINE 模擬器的合成群組綁到 Demo Repository，初始渠道能力為空。示範身分使用帳戶選單登出，再由本機 LINE 登入選擇器切換。重置時結束這個專用指令，退出後重新執行相同命令，取得新的暫存 Emulator 及資源網址。避免對共用或匯入正式資料的 Emulator 執行種子。正式建置停用 Demo 面板，由實際資源頁繼續驗證請求。[種子程式](../../mocks/firebase/seed-playground.ts) · [隔離驗收](../../tests/browser/playground.spec.ts)
+
+## 能力與作用域
+
+「可操作」指已有正式 UI；「部分」指可由現有資源頁、群組渠道或正式 API 操作，Playground 尚未串完全部入口。待接項目按具體旅程驗收。表內作用域描述業務資源所有權或適用上下文，操作仍由當前資格決定。
+
+| Context | Domain Module 與業務能力 | 作用域 | Playground 現況 |
+| --- | --- | --- | --- |
+| Account | identity 身分、ownership 治理、team 團隊與企業歸附、profile 個人資料、follow 追蹤、gist 個人庫、sponsors 刊登、achievement 成就 | User、Enterprise、Organization、Team | 個人入口可操作，治理與團隊從 Demo 資源頁操作 |
+| IAM | authorization 資格評估、membership 名冊與 Team 成員、access-invitation 邀請及接受 | User、Enterprise、Organization、Team、Repository | 組織人員與邀請可操作，庫角色從庫設定操作 |
+| Repository | repository 容器與歸屬、issue 工作、issue-relation-graph 關係、discussion 討論、label 標籤、milestone 里程碑、file 文件、wiki 版本、activity 出勤、contribution 貢獻、pulse 活動概況、actions 執行紀錄 | User／Organization 擁有 Repository，Team 依授權參與 | 從儲存庫入口使用正式分頁 |
+| Project | project 容器、project-item 規劃與草稿、project-view 視圖、repository-link 導覽關係、task 待辦 | User／Organization 擁有 Project，Repository 提供工作或待辦來源 | 待辦從 Tools 操作，規劃與關聯從 Demo 專案操作 |
+| Contract | contract 固定版本的合約、標的、證據與追溯 | Repository | 辨識與登錄可操作，資料管理從 Repository 合約頁進入 |
+| Notification | inbox 收件匣、delivery 群組派送 | User、Repository、群組綁定資源 | 收件匣可操作，群組派送需要適用渠道與授權 |
+| Interaction | binding 群組綁定、capability 渠道能力、interaction 交互 | 合法綁定的 User、Enterprise、Organization、Team、Project、Repository | 由具名資源設定進入，Demo 已用模擬群組驗收綁定，初始渠道能力為空 |
+| Explore | discovery 瀏覽、搜尋與已授權資源 | User 與具名查詢範圍 | 可操作 |
+| Conversation | conversation 收集與審核、confirmed-item 確認事項、daily-digest 摘要 | 已授權 Repository 群組政策及其管理者 | 時間軸、聊天匯入及附件入口已接，群聊政策及派送另行驗收 |
+| Automation | follow-up 後續工作、reminder-trigger 提醒觸發 | 來源與目的 Repository、適用摘要政策 | 部分，正式後續工作 API 已接，規則管理 UI 待接 |
+| Content | announcement 公告發布、修訂及撤回 | Repository | 可操作 |
+| Analytics | organization-visibility 組織可見資源統計 | Organization 及當前觀看者 | 選組織後可開啟洞察，通用報表管理待具體用例 |
+| Schedule | appointment 正式行程、calendar-entry 日期行程及提醒 | Repository | 日期行程及提醒可操作，正式行程走現有 API，週期排程待實作 |
+| Finance | expense-claim 固定收據、申報與獨立核銷 | Organization 的 Repository | 可操作 |
+| Knowledge | knowledge-entry 擬稿、固定證據、驗證、發布及撤回 | Repository | 部分，正式 API 已接，管理 UI 與分類搜尋待接 |
+
+進一步的公開操作及平台驗收依 [API 清冊](../../src/routes/api/README.md)、[現行架構](architecture.md)和 [V2 採納條件](architecture-change-v2.md#v2-遷移與驗收矩陣)。各來源用例的完整執行期驗收仍依原發布門檻。
+
+## 驗收紀錄
+
+2026-12-11 以 Graphify 的種子依賴、Repomix 48 個檔案、TypeScript Native LSP 7.0.2 的組裝呼叫定義及現行 AST 檢查核對入口。型別、架構、操作契約、正式建置與 Bundle 均通過。正式 client 產物搜尋未出現 Demo 入口字樣或種子識別。隔離 Emulator 連續初始化兩次取得相同網址，Playwright 同時驗證企業、團隊、儲存庫及專案的重讀，以及從示範庫建立 Issue、收錄到示範專案，再從專案重讀。
+
+四區導覽與群組切片以 Graphify 的 Repository／Project 公開入口、Repomix 的 Context 與 Operation Contract 盤點、TypeScript Native LSP 的群組設定和 Project 收錄引用，以及 AST 生效規則核對。型別、架構、契約、正式建置、Bundle 和變更檔格式均通過。正式客戶端產物已確認不含新示範頁面的文案。[設計與觀測範圍](../design/playground.md)。
+
+隔離 Playwright 定向案例通過。確認相同環境連跑 Seed 取得相同網址、正式設定頁可重讀模擬群組、Scenarios 可建立並收錄 Issue、Activity 可回到專案重讀。登出後改以 Local owner 登入，Activity 顯示切換後的會話，群組設定入口回傳 403，回應未揭露群組識別。

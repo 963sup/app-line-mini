@@ -37,7 +37,8 @@
     "verify:firebase": "pnpm firebase:exec \"node --import ./mocks/firebase/require-emulators.ts --test tests/firebase/line-identity.spec.ts && pnpm exec playwright test --config tests/firebase/playwright.config.ts\"",
     "test:rich-menu-publish": "node --test tests/rich-menu-publish.test.ts",
     "test:rich-menu-render": "playwright test --config tests/rich-menu-render/playwright.config.ts",
-    "verify:rich-menu": "pnpm test:rich-menu-publish && pnpm test:rich-menu-render"
+    "verify:rich-menu": "pnpm test:rich-menu-publish && pnpm test:rich-menu-render",
+    "dev:seed:playground": "node mocks/firebase/seed-playground.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

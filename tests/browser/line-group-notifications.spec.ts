@@ -1115,8 +1115,20 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
   const repositoryId = (await created.json()).repository.id
   const repositoryPath = '/repositories/' + encodeURIComponent(ownerId) + '/' + repositoryId
   const native = page.getByRole('region', { name: '直接管理事項' })
-  async function open(view: string) {
-    await openConversationPage(page, '/tools/' + view, 'conversation-tools')
+  const entries = {
+    tasks: '管理待辦',
+    calendar: '行事曆',
+    reminders: '提醒事項',
+    announcements: '管理公告',
+    expenses: '報銷與審批',
+  } as const
+  async function open(view: keyof typeof entries) {
+    await page.goto('/tools?workspace=' + encodeURIComponent(ownerId))
+    const catalog = page.getByRole('region', { name: '業務工具' })
+    await catalog.getByRole('link', { name: entries[view] }).click()
+    await expect(page).toHaveURL(
+      (url) => url.pathname === '/tools/' + view && url.searchParams.get('workspace') === ownerId,
+    )
     await native.getByLabel('業務帳戶').selectOption(ownerId)
     await native.getByLabel('業務儲存庫').selectOption(repositoryId)
   }
@@ -1126,7 +1138,7 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
     ['calendar', '日期行程'],
     ['reminders', '提醒'],
     ['announcements', '公告'],
-  ]) {
+  ] as const) {
     await open(view)
     await native.getByRole('button', { name: '建立' + noun, exact: true }).click()
     const form = native.getByRole('form', { name: '建立事項' })

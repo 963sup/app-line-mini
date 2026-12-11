@@ -1,16 +1,24 @@
-import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
+import { createFileRoute, Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { ToolsLayout } from '../../../app/layouts/tools/tools-layout'
 
 export const Route = createFileRoute('/_mini-app/tools')({
-  component: () => (
+  component: ToolsRoute,
+})
+
+function ToolsRoute() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const isCatalog = pathname === '/tools' || pathname === '/tools/'
+  return (
     <ToolsLayout
       backLink={
-        <Link to="/" className="text-sm underline">
-          返回首頁
-        </Link>
+        !isCatalog && (
+          <Link to="/tools" className="text-sm underline">
+            所有業務工具
+          </Link>
+        )
       }
     >
       <Outlet />
     </ToolsLayout>
-  ),
-})
+  )
+}

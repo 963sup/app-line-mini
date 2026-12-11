@@ -74,6 +74,7 @@ function RoutePage() {
     notifications: '/notifications',
   } as const
   const tools = {
+    catalog: '/tools',
     geolocation: '/tools/geolocation',
     recognition: '/tools/recognition',
     templates: '/tools/templates',
@@ -130,6 +131,10 @@ function RoutePage() {
       discussions: browse('discussions'),
     },
     tools: {
+      catalog: {
+        render: <Link to={tools.catalog} search={selection} />,
+        active: pathname === tools.catalog || pathname.startsWith('/tools/'),
+      },
       geolocation: tool(tools.geolocation),
       recognition: tool(tools.recognition),
       templates: tool(tools.templates),

@@ -2,6 +2,7 @@ import { lazy, Suspense, type ComponentProps, type ReactElement } from 'react'
 import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
 import { SidebarRepositories } from '../../features/repository/repository'
 import {
+  LayoutGrid,
   ListChecks,
   CalendarDays,
   FileInput,
@@ -53,6 +54,7 @@ const featureLinks = [
 ] as const
 
 const toolLinks = [
+  { id: 'catalog', label: '業務工具', Icon: LayoutGrid },
   { id: 'attachments', label: '群組附件', Icon: Paperclip },
   { id: 'chatImport', label: '聊天匯入', Icon: FileInput },
   { id: 'tasks', label: '待辦', Icon: ListChecks },
