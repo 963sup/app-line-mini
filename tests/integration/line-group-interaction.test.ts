@@ -1,3 +1,4 @@
+import { resolveLineResource } from '../../src/bootstrap/operations/line-messaging/line-resource-scope.server.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
@@ -193,12 +194,6 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
 
 test('Project 管理權、配對世代與能力隔離', async (t) => {
   const db = firestoreTest(t)
-  const { resolveLineResource } =
-    await import('../../src/bootstrap/operations/line-messaging/line-resource-scope.server.ts')
-  const { manageLineGroupBinding } =
-    await import('../../src/bootstrap/operations/interaction/line-group-bindings.server.ts')
-  const { withFirestoreTransactionScope } =
-    await import('../../src/infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts')
   const resource = { kind: 'Project', id: 'project' } as const
   const ref = db.doc('projects/project')
   const groupId = 'C' + '1'.repeat(32)

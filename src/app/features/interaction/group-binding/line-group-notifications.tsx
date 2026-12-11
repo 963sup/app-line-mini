@@ -13,6 +13,10 @@ import {
   type ResourceScope,
 } from '@/contexts/interaction/contracts/client'
 
+function bindingQueryKey(subject: string, resource: ResourceScope) {
+  return ['interaction.line-group', subject, resource.kind, resource.id]
+}
+
 async function groupSettings(input: LineBindingInput, subject: string) {
   const response = await fetch('/api/line/group-notifications', {
     method: 'POST',
@@ -34,18 +38,17 @@ export function LineGroupNotifications({
 }) {
   const [groupId, setGroupId] = useState('')
   const queryClient = useQueryClient()
-  const scopeKey = ['interaction.line-group', subject, resource.kind, resource.id]
   const settings = useQuery({
-    queryKey: [...scopeKey, repositoryStatus],
+    queryKey: [...bindingQueryKey(subject, resource), repositoryStatus],
     queryFn: async (): Promise<LineBindingSettings> =>
       (await groupSettings({ action: 'inspect', resource }, subject)).json(),
   })
   const change = useMutation({
     mutationFn: (input: LineBindingInput) => groupSettings(input, subject),
-    async onSuccess(_, input) {
-      if (input.action === 'bind') setGroupId('')
+    async onSettled(_, error, input) {
+      if (!error && input.action === 'bind') setGroupId('')
       await queryClient.invalidateQueries({
-        queryKey: ['interaction.line-group', subject, input.resource.kind, input.resource.id],
+        queryKey: bindingQueryKey(subject, input.resource),
       })
     },
   })
@@ -55,7 +58,7 @@ export function LineGroupNotifications({
       {settings.isPending && <p role="status">載入群組綁定中…</p>}
       {settings.isError && <p role="alert">{failureText(settings.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
-      {settings.data && (
+      {settings.isSuccess && (
         <>
           {settings.data.bindings.length ? (
             <ul className="grid gap-3">

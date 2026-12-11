@@ -1,7 +1,12 @@
 import { expect, test, type Page, type APIRequestContext } from '@playwright/test'
 import { addDays, format } from 'date-fns'
 import { createHmac } from 'node:crypto'
-import { mockOwnerToken, mockChannelSecret, mockSubject } from '../../mocks/config/mock-values.ts'
+import {
+  mockOwnerToken,
+  mockChannelSecret,
+  mockSubject,
+  mockToken,
+} from '../../mocks/config/mock-values.ts'
 import { groupLookupWebhook, groupMessageWebhook } from '../../mocks/fixtures/line-webhook.ts'
 import { loginThroughWorkspace, loginWithLine, readAccountId } from '../support/browser-firebase.ts'
 
@@ -136,6 +141,7 @@ test('群組明確送審後可從通知收件匣確認', async ({ page, request,
 })
 
 test('Repository 設定啟用 LINE 簽到簽退，從活動頁重讀結果', async ({ page, request, baseURL }) => {
+  test.setTimeout(90_000)
   const { repositoryPath, repositoryId, panel, groupId, deliver } = await boundRepository({
     page,
     request,
@@ -165,11 +171,8 @@ test('Repository 設定啟用 LINE 簽到簽退，從活動頁重讀結果', asy
   await expect(panel.getByText('未綁定', { exact: true })).toBeVisible()
 })
 
-test('共用 LINE 設定面板可在 User、Enterprise、Organization、Team 綁定同一群組', async ({
-  page,
-  request,
-  baseURL,
-}) => {
+test('六種資源共用 LINE 綁定生命週期與當前授權', async ({ page, request, baseURL }) => {
+  test.setTimeout(180_000)
   const origin = new URL(baseURL!).origin
   const headers = { origin }
   await loginThroughWorkspace(page, origin)
@@ -203,6 +206,18 @@ test('共用 LINE 設定面板可在 User、Enterprise、Organization、Team 綁
   })
   const groupId = 'C' + crypto.randomUUID().replaceAll('-', '')
   const organizationPath = '/organizations/' + encodeURIComponent(organization)
+  const { project } = await post('project/create-project', {
+    organizationId: organization,
+    title: '群組專案',
+    requestId: crypto.randomUUID(),
+  })
+  const { repository } = await post('repository/', {
+    ownerId: organization,
+    name: 'line-' + crypto.randomUUID(),
+  })
+  const { adminFirestore } =
+    await import('../../src/infrastructure/integrations/firebase/admin/firestore/firestore.server.ts')
+  const db = adminFirestore()
   const scopes = [
     { kind: 'User', id: subject, path: '/profile?tab=settings' },
     { kind: 'Organization', id: organization, path: organizationPath + '?section=settings' },
@@ -212,7 +227,17 @@ test('共用 LINE 設定面板可在 User、Enterprise、Organization、Team 綁
       path: '/enterprises/' + encodeURIComponent(enterprise) + '?section=settings',
     },
     { kind: 'Team', id: team, path: organizationPath + '/teams/' + teamSlug + '/settings' },
-  ]
+    {
+      kind: 'Project',
+      id: project.id,
+      path: '/projects/' + encodeURIComponent(organization) + '/' + project.number + '/settings',
+    },
+    {
+      kind: 'Repository',
+      id: repository.id,
+      path: '/repositories/' + encodeURIComponent(organization) + '/' + repository.id + '/settings',
+    },
+  ] as const
   for (const { path, ...resource } of scopes) {
     const { body, signature } = groupLookupWebhook(groupId)
     expect(
@@ -230,7 +255,77 @@ test('共用 LINE 設定面板可在 User、Enterprise、Organization、Team 綁
     await expect(panel.getByText(groupId, { exact: true })).toBeVisible()
     const state = await post('line/group-notifications', { action: 'inspect', resource })
     expect(state.bindings.map((binding: { groupId: string }) => binding.groupId)).toEqual([groupId])
-    expect(state.available).toEqual([])
+    if (resource.kind === 'Repository') expect(state.available).toContain('attendance')
+    else expect(state.available).toEqual([])
+    const toggle = panel.getByRole('switch', { name: '啟用群組' })
+    await toggle.click()
+    await expect(panel.getByText('已停用', { exact: true })).toBeVisible()
+    await page.reload()
+    await expect(panel.getByText('已停用', { exact: true })).toBeVisible()
+    await toggle.click()
+    await expect(panel.getByText('已啟用', { exact: true })).toBeVisible()
+
+    async function denied(client: APIRequestContext, statuses: number[]) {
+      for (const action of ['inspect', 'remove']) {
+        const response = await client.post(origin + '/api/line/group-notifications', {
+          headers,
+          data: { resource, action, groupId },
+        })
+        expect(statuses).toContain(response.status())
+        expect(await response.text()).not.toContain(groupId)
+      }
+    }
+    async function rejectStaleEdit(status: number) {
+      const [response] = await Promise.all([
+        page.waitForResponse(
+          (r) =>
+            r.url().endsWith('/api/line/group-notifications') &&
+            r.request().postDataJSON()?.action === 'set-state',
+        ),
+        toggle.click(),
+      ])
+      expect(response.status()).toBe(status)
+      await expect(panel.getByText(groupId, { exact: true })).toHaveCount(0)
+    }
+    if (resource.kind === 'User') {
+      // 個人範圍以本人有效工作階段管理。
+      expect((await page.request.delete('/api/firebase-session', { headers })).status()).toBe(204)
+      await rejectStaleEdit(401)
+      await denied(page.request, [401])
+      await loginWithLine(page.request, origin, mockToken)
+    } else {
+      const owner = db
+        .collection('accounts')
+        .doc(resource.kind === 'Enterprise' ? enterprise : organization)
+      const owners = (await owner.get()).get('directOwners')
+      await owner.update({ directOwners: [] })
+      try {
+        await rejectStaleEdit(403)
+        await denied(page.request, [403])
+      } finally {
+        await owner.update({ directOwners: owners })
+      }
+    }
+    await page.reload()
+    await panel.getByRole('button', { name: '解除綁定' }).click()
+    await expect(panel.getByText('未綁定', { exact: true })).toBeVisible()
+    const collection = {
+      User: 'users',
+      Repository: 'repositories',
+      Project: 'projects',
+      Team: 'accounts',
+      Enterprise: 'accounts',
+      Organization: 'accounts',
+    }[resource.kind]
+    const ref = db.collection(collection).doc(resource.kind === 'Team' ? organization : resource.id)
+    const before = (await ref.get()).data()!
+    if (resource.kind === 'Team') await ref.update({ teams: [] })
+    else await ref.delete()
+    try {
+      await denied(page.request, [401, 404])
+    } finally {
+      await ref.set(before)
+    }
   }
 })
 

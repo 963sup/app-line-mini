@@ -35,3 +35,5 @@ Repository 是容器根，以穩定庫 ID 辨識，名稱與 Owner 共同定位�
 **公開 Issue 語言。** [Issue 模組](domain/issue/issue.ts)定義合法關閉理由與狀態命令；[公開契約](contracts/index.ts)沿用同一型別。關係圖有自己的[命令及寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)，是與單筆 Issue 轉移不同的競爭邊界。
 
 從有完整讀權的 Repository 快照取得 Owner、歸屬世代、封存狀態及 IAM 的有效資格。具名來源建立用例共用 Issue 初始化、編號配置與提交。Project、Automation 各自在同交易提交自己的結果。
+
+Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；資源移轉後重新查核配對。 [群組綁定契約](../../../docs/design/line-group-interaction.md)

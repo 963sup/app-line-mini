@@ -51,3 +51,5 @@ Account 的帳戶種類為 User、Enterprise、Organization。Organization 可�
 **模組決策。** 帳戶治理以同一名冊版本管理 Owner 與 Team。個人資料、身分綁定和個人資源各自有寫入範圍；在 Account 內補列「贊助頁」的刊登與收藏政策，沿用既有公開操作。[模組裁定](model.md#模組裁定)
 
 **能力與事實邊界。** 登入身分、帳戶與名冊提供可追溯的治理事實。Owner 指派、企業歸附、團隊階層依帳戶版本寫入。IAM 可提供資格政策，簽到、合約、專案的狀態由各自的來源用例裁定。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
+
+Interaction 擁有群組設定。 [群組綁定契約](../../../docs/design/line-group-interaction.md)

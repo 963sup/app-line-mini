@@ -115,3 +115,5 @@ Actions 的手動觸發、重跑與取消須先有核定的 Workflow 與執行�
 **能力與事實邊界。** 庫容器設定歸屬與存取範圍，Issue、Discussion、Wiki、File、Label、Milestone 及出勤各維持自己的身分及狀態。跨庫 Issue 關係以來源／目標及圖版本判定；關閉或移轉單一來源資源按各自交易處理。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
 
 Project 草稿轉正與 Automation 跨庫後續工作，透過同一來源契約建立目的 Issue。Repository 保存 Issue、庫內編號、來源關閉事件和庫內 Workflow Run。Account 依關閉事實獨立決定成就，Automation 的執行結果由 Automation 管理。[Repository 協作](../../bootstrap/operations/repository/collaboration.server.ts)
+
+Interaction 擁有群組設定。 [群組綁定契約](../../../docs/design/line-group-interaction.md)

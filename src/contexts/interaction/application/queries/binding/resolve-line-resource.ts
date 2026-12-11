@@ -31,8 +31,9 @@ export async function resolveLineResource(
   },
 ) {
   const { kind, id } = resource
+  if ((kind === 'Project' || kind === 'Repository') && !/^[a-z0-9_-]{1,128}$/i.test(id))
+    return { status: 'invalid' } as const
   if (kind === 'Project') {
-    if (!/^[a-z0-9_-]{1,128}$/i.test(id)) return { status: 'invalid' } as const
     const project = await sources.project(id)
     if (!project) return { status: 'not-found' } as const
     if (!project.manageable) return { status: 'forbidden' } as const
@@ -47,7 +48,6 @@ export async function resolveLineResource(
     return { status: 'ok', target: { ownerId: id } } as const
   }
   if (kind === 'Repository') {
-    if (!/^[a-z0-9_-]{1,128}$/i.test(id)) return { status: 'invalid' } as const
     const repository = await sources.repository(id)
     if (!repository) return { status: 'not-found' } as const
     const { ownerId, archived } = repository
@@ -66,6 +66,11 @@ export async function resolveLineResource(
         organizationOwned,
       },
     } as const
+  }
+  // 新種類須明確提供定位與授權，避免落入帳戶的授權規則。
+  if (kind !== 'Team' && kind !== 'Enterprise' && kind !== 'Organization') {
+    kind satisfies never
+    return { status: 'invalid' } as const
   }
   const ownerId = kind === 'Team' ? id.split('/')[0] : id
   if (

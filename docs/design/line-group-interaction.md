@@ -12,6 +12,7 @@ LINE 群組提供已連結 LINE 身分的使用者操作資源的入口。Intera
 | Enterprise   | Enterprise 帳戶 ID   | 該帳戶有效 Owner                                       |
 | Organization | Organization 帳戶 ID | 該帳戶有效 Owner                                       |
 | Team         | 既有具名 Team ID     | 擁有此 Team 的 Enterprise 或 Organization 的有效 Owner |
+| Project | 穩定 Project ID | 個人或組織專案的當前管理者 |
 | Repository   | 穩定 Repository ID   | 個人庫的本人，或組織庫的有效 Organization Owner        |
 
 Team 依所屬帳戶和實例識別。Repository 使用既有 Owner 與 `ownerGeneration`，確保移轉再移回後仍須重新綁定。Enterprise 與 Organization 的關聯及 Team 的指派沿用來源模型。能力與綁定以各自的範圍獨立設定。
@@ -117,7 +118,7 @@ Conversation Scope 表示聊天來源（群組或 1:1）。Interaction Surface �
 
 ## 六種資源的綁定契約
 
-User 由本人管理，Enterprise、Organization 與 Team 使用所屬帳戶的管理資格。Repository 沿用個人或組織管理資格。Project 的目標契約使用專案 ID 定位，由 Project 提供當前 Owner 與建立世代，IAM 在同一交易判定專案管理權。Project 接入前，既有五種資源已共用設定入口。
+User 由本人管理，Enterprise、Organization 與 Team 使用所屬帳戶的管理資格。Repository 沿用個人或組織管理資格。Project 契約使用專案 ID 定位，由 Project 提供當前 Owner 與建立世代，IAM 在同一交易判定專案管理權。六種資源共用設定入口。
 
 |資源|可設定的能力|
 |---|---|
@@ -127,3 +128,11 @@ User 由本人管理，Enterprise、Organization 與 Team 使用所屬帳戶的�
 配對由群組及完整 ResourceScope 定位。查詢須重新授權；新增消耗限時查核憑據，停用保留配對，解除後重新綁定形成新 revision。能力生效時間與綁定世代限制過期事件。分派遇到多個合格目標時須停止並要求明確目標；綁定、在席與能力開關都不能授予來源操作權。群聊收集另由 Conversation 政策決定。
 
 依賴方向為 App → Interaction 公開契約；Bootstrap → Interaction、來源 Context 與 IAM；Firestore Adapter 實作 Interaction Port。設定頁共用同一 Query、Mutation 及操作輸入。新增種類時只擴充識別、來源定位及授權，按需登記能力與來源操作。
+
+綁定、解除及實際設定變更在同一交易建立 lineGroupBindingChanges，保存資源、群組、Owner、操作者、時間與動作。查詢、拒絕及無狀態變更的重送不產生異動紀錄。
+
+### 設定入口與相容契約
+
+六種資源的設定頁組合 Interaction 的 `LineGroupNotifications`。Enterprise 與 Organization 共用帳戶頁；Team 依所有者從團隊頁或企業團隊清單開啟面板。元件持有唯一的綁定 Query 與 Mutation，快取以操作者、種類及 ID 分區。同一 HTTP 路由解析 `LineBindingInput`；所有配對讀寫經 `manageLineGroup` 與同一 Firestore Port。舊 Repository 通知輸入保留單一啟用通知群組的選取規則，再委派同一用例。Conversation 在相同 URL 接收的命令由自己的政策裁定。
+
+新增種類須在 Core 登記識別、提供來源查詢與同交易授權，於 Capability Matrix 指定可用能力，再將共用面板掛入該資源的設定頁。定位器對未知種類拒絕存取，型別檢查會指出尚未覆蓋的分支。需要新來源操作時，該操作仍歸來源 Context。

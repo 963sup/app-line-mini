@@ -28,3 +28,5 @@ Gist 以 ID 識別，欄位內容、公開性及 revision 共同描述一版。�
 **企業歸附與團隊連結。** [歸附規則](domain/team/enterprise-affiliation.ts)以組織狀態與企業團隊快照裁定歸附、解除與連結。Organization 是歸附狀態的寫入根，Enterprise 是受版本防護的來源；Team Link 只保留來源識別。雙端管理權與版本護欄由用例取得，歸附與連結更新由同一寫入提交。
 
 首次完成 Issue 成就是 Account 依已提交的 Repository 關閉事實授予。Repository 的庫內 Workflow Run 各自保存來源執行結果。[成就](domain/achievement/issue-achievement.ts)
+
+User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識別與歸屬事實；Bootstrap 將有效治理資料提供給 IAM。 [群組綁定契約](../../../docs/design/line-group-interaction.md)
