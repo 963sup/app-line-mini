@@ -7,7 +7,7 @@
 在專用本機環境執行：
 
 ```sh
-pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217"
+pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:serve --port 43217"
 ```
 
 使用模擬器的預設 LINE 帳戶登入。開啟種子命令印出的 `/tools?playground=demo&…`，主機採工作區的本機網址。九個資源入口為 Demo User、Demo Enterprise、Demo Enterprise Teams、Demo Organization、Demo Organization Teams、Demo Repository、Demo Project、Demo LINE Group 和 Demo Appointment。組織隸屬示範企業，企業團隊連結到組織，儲存庫與專案由該組織持有並已建立導覽關係。Team 的隸屬與成員關係及 Repository／Project 的所有權沿用來源模型。

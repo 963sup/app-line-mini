@@ -41,6 +41,7 @@
   "src/contexts/repository/tests/domain/resources.test.ts",
   "tests/architecture/verification-suites.test.mjs",
   "tests/contract/core-foundation.test.ts",
+  "tests/contract/rich-menu-release-inputs.test.mjs",
   "tests/contract/vite-development.test.ts",
   "tests/integration/access-activity-operation-contracts.test.ts",
   "tests/integration/atomic-operation-contracts.test.ts",

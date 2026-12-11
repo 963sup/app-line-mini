@@ -149,7 +149,7 @@ Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既
 | --- | --- |
 | pnpm check:architecture（含 check:contracts） | 依賴、所有權及契約 |
 | pnpm test、pnpm test:integration | 互斥且完整的 Node 測試分組，隔離組使用 Emulator |
-| pnpm test:e2e、pnpm verify:firebase、pnpm verify:rich-menu | 相容主套件（browser、e2e、正式 HTTP／RPC spec）、Firebase 與 Rich Menu 專項；選測見 [Playwright 指南](../docs/development/playwright.md) |
+| pnpm test:playwright、pnpm verify:firebase、pnpm verify:rich-menu | 主套件（browser、e2e、正式 HTTP／RPC spec）、Firebase 與 Rich Menu 專項；選測見 [Playwright 指南](../docs/development/playwright.md) |
 | pnpm build；pnpm check:bundle；pnpm check:build-smoke | 本輪產物及 Runtime 隔離 |
 | CI 完整回歸 | 依驗收清單保留全部覆蓋及退出碼 |
 
@@ -159,4 +159,4 @@ Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既
 
 ## Playwright 分類與遷移
 
-主設定以原生 `testMatch` 發現 browser、e2e 與 integration 的 `.spec.ts`，不包含建置冒煙、Firebase 專項與 Rich Menu 渲染。既有 `pnpm test:e2e` 仍執行三類完整主套件。本機預設序列；CI 以 `@isolated` 與其補集在獨立 Runner 分組，兩組均成功才通過回歸；局部工作使用 Playwright 路徑或名稱選測。現有複合案例保留其斷言，待逐項證明替代證據後收斂，不將移檔視為完整語意重構。見 [Browser](browser/README.md) · [E2E](e2e/README.md)。
+主設定以原生 `testMatch` 發現 browser、e2e 與 integration 的 `.spec.ts`，不包含建置冒煙、Firebase 專項與 Rich Menu 渲染。`pnpm test:playwright` 執行三類完整主套件；依責任分別使用 `pnpm test:browser`、`pnpm test:e2e`、`pnpm test:api`。本機預設序列；CI 以 `pnpm test:playwright:isolated` 與 `pnpm test:playwright:shared` 在獨立 Runner 分組，兩組均成功才通過回歸；局部工作使用 Playwright 路徑或名稱選測。現有複合案例保留其斷言，待逐項證明替代證據後收斂，不將移檔視為完整語意重構。見 [Browser](browser/README.md) · [E2E](e2e/README.md)。

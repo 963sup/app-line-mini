@@ -28,19 +28,32 @@ jobs:
   render:
     if: github.ref == 'refs/heads/work'
     runs-on: ubuntu-24.04
+    outputs:
+      changed: ${{ steps.inputs.outputs.changed }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Detect native release inputs
+        id: inputs
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+        run: node scripts/line/rich-menu-release-inputs.mjs "$BEFORE_SHA" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
+        if: steps.inputs.outputs.changed == 'true'
       - run: pnpm install --frozen-lockfile
+        if: steps.inputs.outputs.changed == 'true'
       - run: pnpm exec playwright install --with-deps chromium
+        if: steps.inputs.outputs.changed == 'true'
       - run: pnpm verify:rich-menu
+        if: steps.inputs.outputs.changed == 'true'
   publish:
     needs: render
+    if: needs.render.outputs.changed == 'true'
     runs-on: ubuntu-24.04
     environment: production
     steps:

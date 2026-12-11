@@ -22,7 +22,8 @@ export default defineConfig({
   },
   webServer: {
     cwd: process.cwd(),
-    command: `pnpm test:workspace --port ${port}`,
+    // Start fixtures and the app inside the Emulator owned by the enclosing test command.
+    command: `pnpm test:serve --port ${port}`,
     url: baseURL,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
   },

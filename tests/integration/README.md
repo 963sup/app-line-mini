@@ -21,5 +21,5 @@
 - [resource-lifecycle](resource-lifecycle.spec.ts)：正式 HTTP 資源生命週期及重送。
 - [operation-contracts](operation-contracts.spec.ts)：正式 TanStack Server Function 與 HTTP 的一致性；僅 RPC 編譯接線需要瀏覽器執行。
 
-以上 `.spec.ts` 由根 Playwright 設定發現，不屬於 Node 純測試或 Emulator 測試清冊。可用 `pnpm firebase:exec 'pnpm exec playwright test tests/integration/'` 定向執行；完整主套件仍由 `pnpm test:e2e` 涵蓋。
+以上 `.spec.ts` 由根 Playwright 設定發現，不屬於 Node 純測試或 Emulator 測試清冊。可用 `pnpm test:api` 定向執行；完整主套件仍由 `pnpm test:playwright` 涵蓋。
 - [issue-project-contracts](issue-project-contracts.spec.ts)：跨所有者的正式 HTTP／RPC 授權、版本及重送，不重走 UI 協作旅程。

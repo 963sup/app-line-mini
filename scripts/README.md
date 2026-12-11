@@ -16,13 +16,13 @@ scripts/
 │   ├── line.ts
 │   └── setup.sh
 ├── line/
+│   ├── rich-menu-release-inputs.mjs
 │   └── rich-menu.ts
 ├── operation/
 │   ├── operation-api-route-table.ts
 │   ├── operation-contracts.ts
 │   └── operation-scaffold.ts
 └── verify/
-    ├── browser.ts
     ├── node.mjs
     └── pure-tests.json
 ```
@@ -31,7 +31,7 @@ scripts/
 | --- | --- |
 | check/ | 環境就緒診斷與共用 Git 格式選檔；僅明確 `--write` 修復格式 |
 | dev/ | 按需環境初始化、本機服務、Worker 及程序生命週期；LINE 真機模式須另行授權 |
-| verify/ | 測試分組與隔離分片編排 |
+| verify/ | Node 測試分組與清冊 |
 | operation/ | 既有 Operation scaffold、契約及 API 路由表 |
 | line/ | 具名 Rich Menu 維運入口 |
 
@@ -95,7 +95,7 @@ node scripts/verify/node.mjs integration --list
 node scripts/verify/node.mjs all --list
 ```
 
-主瀏覽器、Firebase 專項與隔離 Node 套件目前保留各自全新 Emulator。共享種子帳戶及狀態隔離尚未證實前，不合併生命週期或提高 workers。兩分片是明確選項，非預設。以同環境前後實測決定並行、共享及掃描優化，不承諾未測得的加速。
+主瀏覽器、Firebase 專項與隔離 Node 套件目前保留各自全新 Emulator。共享種子帳戶及狀態隔離尚未證實前，不合併生命週期或提高 workers。Playwright 的隔離組與序列組由 package.json 具名入口及 CI Matrix 分派，不再複製本機工作區。以同環境前後實測決定並行、共享及掃描優化，不承諾未測得的加速。
 
 ## 驗收要求
 

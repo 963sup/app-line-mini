@@ -12,5 +12,5 @@
 
 目前保留現存複合旅程；移除或下沉單一斷言前，先核對相同安全、業務、傳輸與 UI 證據。不以分片取代狀態隔離。
 
-局部執行：`pnpm firebase:exec 'pnpm exec playwright test tests/e2e/'`。完整主套件仍用 `pnpm test:e2e`；共享種子案例維持單 Worker。[Playwright 指南](../../docs/development/playwright.md) · [AGENTS.md](AGENTS.md)。
+局部執行：`pnpm test:e2e`。完整主套件仍用 `pnpm test:playwright`；共享種子案例維持單 Worker。[Playwright 指南](../../docs/development/playwright.md) · [AGENTS.md](AGENTS.md)。
 Issue／Project 關鍵旅程保留建立、收錄、解除、留言及狀態重讀；標籤／里程碑介面由 [Browser](../browser/issue-relations.spec.ts) 驗收，跨所有者版本及授權由 [Integration](../integration/issue-project-contracts.spec.ts) 驗收。

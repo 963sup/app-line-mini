@@ -28,7 +28,8 @@ export default defineConfig({
     : [['list']],
   use: { baseURL: url, launchOptions: { executablePath } },
   webServer: {
-    command: `pnpm test:workspace --port ${basePort}`,
+    // Start fixtures and the app inside the Emulator owned by the enclosing test command.
+    command: `pnpm test:serve --port ${basePort}`,
     url,
     // Cold runs seed Firebase and compile the first page before Playwright starts a test.
     timeout: 180_000,

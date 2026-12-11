@@ -15,4 +15,4 @@
 
 現存複合案例仍保留所有原始斷言；先確認來源 Domain／Application／Integration 的等價證據，再減少瀏覽器內的業務組合。不為分類或加速而削弱授權與持久化驗收。
 
-局部執行：`pnpm firebase:exec 'pnpm exec playwright test tests/browser/issue-views.spec.ts'`。完整主套件仍用 `pnpm test:e2e`；配置與隔離見 [Playwright 指南](../../docs/development/playwright.md) 及 [AGENTS.md](AGENTS.md)。
+局部執行：`pnpm firebase:exec 'pnpm exec playwright test tests/browser/issue-views.spec.ts'`。完整主套件仍用 `pnpm test:playwright`；配置與隔離見 [Playwright 指南](../../docs/development/playwright.md) 及 [AGENTS.md](AGENTS.md)。

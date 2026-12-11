@@ -47,7 +47,36 @@ test('驗收能力獨立且不存在本機全量入口', () => {
     'check:build-smoke',
     'test:integration',
     'test:e2e',
+    'test:api',
+    'test:browser',
+    'test:playwright',
+    'test:playwright:shared',
+    'test:playwright:isolated',
+    'test:serve',
     'verify:firebase',
     'test:rich-menu-render',
-  ]) assert.equal(typeof scripts[name], 'string', name)
+  ])
+    assert.equal(typeof scripts[name], 'string', name)
+})
+
+test('Playwright 具名命令依責任選測，CI 只組合既有互斥入口', () => {
+  const root = new URL('../../', import.meta.url)
+  const { scripts } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
+  const wrap = (args) =>
+    'pnpm firebase:exec "pnpm exec playwright test' + (args ? ' ' + args : '') + '"'
+  assert.equal(scripts['test:api'], wrap('tests/integration/'))
+  assert.equal(scripts['test:browser'], wrap('tests/browser/'))
+  assert.equal(scripts['test:e2e'], wrap('tests/e2e/'))
+  assert.equal(scripts['test:playwright'], wrap(''))
+  assert.equal(scripts['test:playwright:shared'], wrap('--grep-invert @isolated --workers=1'))
+  assert.equal(
+    scripts['test:playwright:isolated'],
+    wrap('--grep @isolated --workers=2 --fully-parallel'),
+  )
+  assert.ok(!('verify:browser' in scripts))
+  assert.ok(!('test:workspace' in scripts))
+  assert.equal(existsSync(new URL('scripts/verify/browser.ts', root)), false)
+  const workflow = readFileSync(new URL('.github/workflows/verification.yml', root), 'utf8')
+  assert.match(workflow, /suite: \[shared, isolated\]/)
+  assert.ok(workflow.includes('pnpm test:playwright:' + '$' + '{{ matrix.suite }}'))
 })

@@ -76,7 +76,7 @@ flowchart TD
 ## 公開入口
 
 - 僅 `work` push 的變更命中 YAML 的 `paths` 才啟動正式發布流程。清單限定 Rich Menu 定義、圖稿、渲染與發布實作、LINE 連線設定及可能影響產物的套件設定；共用 UI、編輯頁面、測試、文件與 workflow 本身的變更不單獨觸發正式發布。
-- 不提供 `workflow_dispatch`；失敗的發布可重跑原 workflow run。`render` 只在 `refs/heads/work` 執行。套件設定等依賴變更可能啟動驗收，但發布器依選單定義及 PNG 的 SHA-256 指紋沿用相同的選單與 Alias，不重複建立或切換已符合的選單；仍保留失敗恢復及既有淘汰選單清理。
+- 不提供 `workflow_dispatch`；失敗的發布可重跑原 workflow run。`render` 只在 `refs/heads/work` 執行。`package.json` 的粗粒度路徑命中後，由 [發布輸入判定](../scripts/line/rich-menu-release-inputs.mjs) 比較完整 push 的 before／after SHA；僅測試、驗收與格式腳本變更不渲染、不安裝發布依賴，也不進入 production job。原生輸入、鎖檔、依賴、runtime 或其他非驗收 manifest 語意變更仍觸發；無法讀取基準時失敗關閉。發布器依選單定義及 PNG 的 SHA-256 指紋沿用相同選單與 Alias，不重複建立或切換已符合的選單；保留失敗恢復及既有清理。
 - `render` 檢出事件 SHA，安裝鎖定依賴與 Chromium，執行 `pnpm verify:rich-menu`。
 - `publish` 等待 `render` 成功，在 `production` 環境檢出同一 SHA，重新執行 `render-native`，只在 `publish-native` 步驟注入 LINE Channel 權杖。
 
@@ -92,7 +92,7 @@ Draft PR 的事件仍建立 workflow run，但略過全部實質驗收 Job；reg
 
 Verification 將獨立驗收分為 static、build、integration、firebase、e2e、rich-menu；static 先檢查格式及其他低成本驗收；其餘五個 job 以 static 為前置條件，通過後並行執行。regression 必須確認全部成功（包括未因前置失敗而跳過）。Build、typecheck、bundle 與 preview 保留同一工作區及本輪產物。pnpm Store、Chromium 與 Emulator 下載檔可跨執行快取，不保存測試資料或歷史成功結果。
 
-CI 的 `e2e` matrix Job 在兩個獨立 Runner 分別執行 `@isolated`（2 workers、fully parallel）及其補集（1 worker），每組各自啟動 Emulator、Vite 與 Simulator。只有經獨立 Actor／私有資源及重複並行驗收的案例可標記；共享種子、Demo 或全域狀態仍保持序列。兩組互斥且完整，regression Gate 等待 matrix 全部成功。本機 `pnpm test:e2e` 保留相容語意與預設單 Worker。完整回歸仍涵蓋全部既有命令，未證明依賴閉包完整前不得以變更選測取代 CI 全量驗收。
+CI 的 `e2e` matrix Job（保留既有檢查識別，實際為主 Playwright 套件）在兩個獨立 Runner 分別執行 `pnpm test:playwright:isolated`（2 workers、fully parallel）及 `pnpm test:playwright:shared`（1 worker），每組各自啟動 Emulator、Vite 與 Simulator。只有經獨立 Actor／私有資源及重複並行驗收的案例可標記；共享種子、Demo 或全域狀態仍保持序列。兩組互斥且完整，regression Gate 等待 matrix 全部成功。本機 `pnpm test:playwright` 執行完整主套件且預設單 Worker；`test:e2e` 僅選取端到端旅程。完整回歸仍涵蓋全部既有命令，未證明依賴閉包完整前不得以變更選測取代 CI 全量驗收。
 
 runner 快取、artifact 與工作區不是業務事實；需對應本輪 SHA 與環境，不得以快取替代驗收。不得保存憑證至日誌或產物。
 

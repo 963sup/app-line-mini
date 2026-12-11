@@ -46,7 +46,13 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 | `pnpm check:bundle` | 本輪 Build 產物隔離 |
 | `pnpm check:build-smoke` | 本輪 Build 冒煙 |
 | `pnpm test:integration` | 隔離 Node 套件 |
-| `pnpm test:e2e` | 隔離主 Playwright 套件（browser、e2e 與正式 HTTP／RPC spec） |
+| `pnpm test:api` | 正式 HTTP／RPC Spec（需要原生 RPC 接線時使用瀏覽器） |
+| `pnpm test:browser` | UI、導覽、響應式及裝置行為 |
+| `pnpm test:e2e` | 完整跨系統使用者旅程 |
+| `pnpm test:playwright` | 三類主 Playwright 套件，預設序列；不含專項 |
+| `pnpm test:playwright:shared` | 未證明隔離的主套件案例，單 Worker |
+| `pnpm test:playwright:isolated` | 已證明隔離的主套件案例，兩個 Workers |
+| `pnpm test:serve` | 在既有隔離 Emulator 中建立種子、啟動 LINE Simulator 與 Vite；不執行測試 |
 | `pnpm verify:firebase` | Firebase 專項 |
 | `pnpm test:rich-menu-render` | Rich Menu 渲染；發布模擬另用 test:rich-menu-publish |
 
@@ -81,4 +87,4 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 
 - **並行條件**：工作樹固定後，型別、Lint、格式與純 Node 檢查可並行。共用 Emulator 埠、種子帳戶或輸出目錄時依序執行。Bundle 與 preview 冒煙測試須使用本輪建置產物。[Bundle 檢查](vite.md#建置與驗收)
 - **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、設定及產物相同時可沿用已通過的結果。
-- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 對 Ready PR 執行，或依明確要求執行；Draft PR 不啟動實質驗收 Job。獨立執行 static、build、integration、firebase、e2e、rich-menu Job；保留 build → typecheck → bundle → preview 的產物依賴及各驗收 Job 的具名入口；e2e Job 使用互斥的隔離／序列 matrix 完整覆蓋主套件，regression Gate 僅在所有必要 Job 成功時通過。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。
+- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 對 Ready PR 執行，或依明確要求執行；Draft PR 不啟動實質驗收 Job。獨立執行 static、build、integration、firebase、e2e、rich-menu Job；保留 build → typecheck → bundle → preview 的產物依賴及各驗收 Job 的具名入口；既有 e2e Job 使用互斥的 `test:playwright:isolated`／`test:playwright:shared` matrix 完整覆蓋主套件，regression Gate 僅在所有必要 Job 成功時通過。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。

@@ -92,7 +92,7 @@ flowchart TD
 
 ## 公開入口
 
-本機互動開發依 [LINE 指南](../docs/development/line.md#本機開發) 啟動 Emulator、種子與 LINE HTTP simulator。主瀏覽器和 Firebase 瀏覽器整合透過 `test:workspace` 建立測試身分與啟動 Vite，`start-simulator.ts` 在該程序啟動或連接 loopback LINE 模擬器。Webhook fixture 經正式原始本文驗簽。[命令定義](../package.json)
+本機互動開發依 [LINE 指南](../docs/development/line.md#本機開發) 啟動 Emulator、種子與 LINE HTTP simulator。主瀏覽器和 Firebase 瀏覽器整合透過 `test:serve` 建立測試身分與啟動 Vite，`start-simulator.ts` 在該程序啟動或連接 loopback LINE 模擬器。Webhook fixture 經正式原始本文驗簽。[命令定義](../package.json)
 
 ## 命名規範
 
