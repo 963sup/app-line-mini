@@ -46,8 +46,12 @@ test('原生頁籤切換、六格編輯與 PNG 匯出共用 LINE 熱區', async 
     await import('../../src/infrastructure/integrations/line/messaging/rich-menu/native-menu.ts')
   const { miniAppUrl } = await import('../../src/infrastructure/integrations/line/mini-app/url.ts')
   const menus = nativeMenus(miniAppUrl())
+  // Previous native drafts cannot restore obsolete default tabs after this revision.
+  await page.addInitScript(() => {
+    localStorage.setItem('line-rich-menu:native-v1', JSON.stringify({ pages: [], index: 0 }))
+  })
   await page.goto('/rich-menu')
-  for (const [index, title] of ['工作', '日常', '申請'].entries()) {
+  for (const [index, title] of ['業務', '日常', '服務'].entries()) {
     await page.getByRole('button', { name: title, exact: true }).click()
     await expect(page.getByRole('button', { name: /^編輯第/ })).toHaveCount(6)
     const download = page.waitForEvent('download')
@@ -55,8 +59,8 @@ test('原生頁籤切換、六格編輯與 PNG 匯出共用 LINE 熱區', async 
     const bytes = await readFile((await (await download).path())!)
     expect(JSON.parse(bytes.toString())).toEqual(menus[index + 1].definition)
   }
-  await page.getByRole('button', { name: '編輯第 6 格：支援', exact: true }).click()
-  await expect(page.getByLabel('功能名稱')).toHaveValue('支援')
+  await page.getByRole('button', { name: '編輯第 6 格：紀錄', exact: true }).click()
+  await expect(page.getByLabel('功能名稱')).toHaveValue('紀錄')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: '匯出 PNG', exact: true }).click()
   const png = await readFile((await (await download).path())!)

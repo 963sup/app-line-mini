@@ -17,10 +17,19 @@ import * as journal from 'lucide-react/icons/notebook-pen'
 import * as expense from 'lucide-react/icons/receipt'
 import * as purchase from 'lucide-react/icons/shopping-cart'
 import * as support from 'lucide-react/icons/life-buoy'
+import * as announcement from 'lucide-react/icons/megaphone'
+import * as rest from 'lucide-react/icons/coffee'
+import * as movement from 'lucide-react/icons/map-pin'
+import * as booking from 'lucide-react/icons/calendar-check'
 import type { LucideIconData } from 'lucide-react/types'
 import { bounds, size, type Tile } from './grid.ts'
 
+/** Shared icon registry for editor previews and production PNG rendering. */
 export const icons = {
+  announcement,
+  break: rest,
+  movement,
+  booking,
   dashboard,
   activity,
   leave,

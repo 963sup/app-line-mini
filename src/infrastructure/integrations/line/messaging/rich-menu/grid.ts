@@ -97,17 +97,18 @@ const accent = '#dcefe6'
 
 /** Resource-scoped features enter through authorized discovery before a resource is chosen. */
 export function workspaceMenuPages(appUrl = miniAppUrl()): Page[] {
+  // Keep deployed aliases stable; unsupported business intents never issue writes.
   const groups = [
     {
       alias: 'main',
-      title: '工作',
+      title: '業務',
       items: [
+        ['進度', 'tasks', '/dashboard'],
         ['問題', 'issues', '/browse/issues'],
-        ['任務', 'tasks', ''],
         ['討論', 'discussions', '/browse/discussions'],
-        ['專案', 'projects', '/browse/projects'],
+        ['協作', 'projects', '/browse/projects'],
+        ['通報', 'announcement', '/tools/announcements'],
         ['知識', 'knowledge', '/browse/repositories'],
-        ['審查', 'review', ''],
       ],
     },
     {
@@ -115,23 +116,23 @@ export function workspaceMenuPages(appUrl = miniAppUrl()): Page[] {
       title: '日常',
       items: [
         ['簽到', 'checkin', ''],
+        ['休息', 'break', ''],
         ['簽退', 'checkout', ''],
-        ['待辦', 'tasks', ''],
-        ['行程', 'leave', ''],
-        ['日誌', 'journal', ''],
-        ['簽核', 'approval', ''],
+        ['審查', 'review', ''],
+        ['移動', 'movement', ''],
+        ['排程', 'leave', '/tools/calendar'],
       ],
     },
     {
       alias: 'requests',
-      title: '申請',
+      title: '服務',
       items: [
         ['請假', 'leave', ''],
         ['加班', 'activity', ''],
-        ['補卡', 'correction', ''],
-        ['報銷', 'expense', ''],
-        ['採購', 'purchase', ''],
-        ['支援', 'support', ''],
+        ['異動', 'correction', ''],
+        ['費用', 'expense', '/tools/finance-applications'],
+        ['預約', 'booking', ''],
+        ['紀錄', 'journal', '/feed'],
       ],
     },
   ]
