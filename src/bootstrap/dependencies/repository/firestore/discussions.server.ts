@@ -23,6 +23,7 @@ type Discussion = Omit<DiscussionSummary, 'id'> & {
 }
 type Category = Omit<DiscussionCategory, 'id'> & { repositoryId: string }
 
+/** 以來源庫授權讀取討論及留言，並在來源交易提交異動。 */
 export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
   const { repositoryId, subject } = scope
   const discussions = db.collection('discussions')
@@ -35,7 +36,7 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
     categories: () =>
       db.runTransaction(
         async (transaction) => {
-          if (!(await repositories.readable(repositoryId, subject, transaction))) return []
+          if (!(await repositories.scope(transaction, scope, 'read'))) return []
           const result = await transaction.get(categories.where('repositoryId', '==', repositoryId))
           return result.docs
             .map((doc) => {
@@ -49,7 +50,7 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
     list: () =>
       db.runTransaction(
         async (transaction) => {
-          if (!(await repositories.readable(repositoryId, subject, transaction))) return []
+          if (!(await repositories.scope(transaction, scope, 'read'))) return []
           const result = await transaction.get(
             discussions.where('repositoryId', '==', repositoryId),
           )
@@ -68,7 +69,7 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
     detail: (number) =>
       db.runTransaction(
         async (transaction) => {
-          if (!(await repositories.readable(repositoryId, subject, transaction))) return undefined
+          if (!(await repositories.scope(transaction, scope, 'read'))) return undefined
           const result = await transaction.get(
             discussions
               .where('repositoryId', '==', repositoryId)
@@ -97,17 +98,26 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
               .filter((issue) => issue.get('repositoryId') === repositoryId)
               .map((issue) => Number(issue.get('number')))
               .sort((a, b) => a - b),
+            // 只投影已保存的中繼資料，舊資料缺值時維持未知。
             comments: entries.docs
+              .map((comment) => {
+                const authorId: unknown = comment.get('authorId')
+                const createdAt: unknown = comment.get('createdAt')
+                return {
+                  id: comment.id,
+                  body: String(comment.get('body')),
+                  ...(comment.get('parentId') ? { parentId: String(comment.get('parentId')) } : {}),
+                  ...(typeof authorId === 'string' && authorId ? { authorId } : {}),
+                  ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
+                    ? { createdAt }
+                    : {}),
+                }
+              })
               .sort(
                 (a, b) =>
-                  Number(a.get('createdAt')) - Number(b.get('createdAt')) ||
-                  a.id.localeCompare(b.id),
-              )
-              .map((comment) => ({
-                id: comment.id,
-                body: String(comment.get('body')),
-                ...(comment.get('parentId') ? { parentId: String(comment.get('parentId')) } : {}),
-              })),
+                  (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
+                    (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
+              ),
           }
         },
         { readOnly: true },

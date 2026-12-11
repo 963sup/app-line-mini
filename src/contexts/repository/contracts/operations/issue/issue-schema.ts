@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 
 export const closeReason = v.picklist(['completed', 'not_planned', 'duplicate'])
+/** Issue 讀取與異動共用的相容輸出，歷史留言時間可未知。 */
 export const issue = v.object({
   id: v.string(),
   repositoryId: v.string(),
@@ -8,7 +9,34 @@ export const issue = v.object({
   title: v.string(),
   participants: v.optional(v.array(v.string())),
   comments: v.optional(
-    v.array(v.object({ id: v.string(), body: v.string(), authorId: v.string() })),
+    v.array(
+      v.object({
+        id: v.string(),
+        body: v.string(),
+        authorId: v.string(),
+        createdAt: v.optional(v.number()),
+      }),
+    ),
+  ),
+  timelineEvents: v.optional(
+    v.array(
+      v.variant('type', [
+        v.object({
+          type: v.literal('issue.assigned'),
+          id: v.string(),
+          actorId: v.optional(v.string()),
+          occurredAt: v.number(),
+          recipientId: v.string(),
+        }),
+        v.object({
+          type: v.literal('issue.closed'),
+          id: v.string(),
+          actorId: v.optional(v.string()),
+          occurredAt: v.number(),
+          reason: closeReason,
+        }),
+      ]),
+    ),
   ),
   body: v.optional(v.string()),
   sourceDiscussionId: v.optional(v.string()),

@@ -118,7 +118,27 @@ test(
       expect((await readBack.json()).issues).toEqual([
         expect.objectContaining({
           id: issue.id,
-          comments: [expect.objectContaining({ body: comment.body })],
+          comments: [
+            expect.objectContaining({
+              body: comment.body,
+              authorId: subject,
+              createdAt: expect.any(Number),
+            }),
+          ],
+          timelineEvents: [
+            expect.objectContaining({
+              type: 'issue.assigned',
+              actorId: subject,
+              recipientId: subject,
+              occurredAt: expect.any(Number),
+            }),
+            expect.objectContaining({
+              type: 'issue.closed',
+              actorId: subject,
+              reason: 'not_planned',
+              occurredAt: expect.any(Number),
+            }),
+          ],
         }),
       ])
       const add = { action: 'add', projectId, issueId: issue.id }

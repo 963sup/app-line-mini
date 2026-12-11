@@ -38,6 +38,8 @@ Discussion 建立時從分類格式決定是否支援採納答案，初始為開
 
 具來源庫讀取權的操作者可依分類、標題或編號及開關狀態瀏覽討論，預設顯示開啟討論。發文、留言或回覆更新最近活動時間，來源交易保證留言與時間同時保存。缺少時間的舊討論按編號排序，首次新增留言後納入活動排序。[瀏覽器驗收](../../../tests/browser/repositories.spec.ts)
 
+Issue 與 Discussion 的留言讀取保留已保存的作者、時間及穩定識別；缺少的歷史中繼資料保持未知，不回填。Issue 詳情依留言時間與當前來源庫已保存的指派、關閉事件呈現線性時間軸；沒有可讀歷史的重開、解除指派或其他關係異動不推測。Discussion 依同一討論的頂層留言引用呈現單層討論串，採納答案仍引用原留言。這些呈現不改變留言、回覆或採納的寫入政策。
+
 Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存的庫留言，每筆留言綁定 Issue、操作者與請求識別；留言不推進 Issue 狀態版本。管理者從 Discussion 建立 Issue 時，由來源交易讀取討論標題、本文與穩定 ID，使用 Issue 的既有編號配置，保留討論、回答與原留言。討論詳情可重讀同庫衍生 Issue 的連結。[Emulator 驗收](tests/integration/discussion/manage-discussions.test.ts) · [瀏覽器驗收](../../../tests/browser/repositories.spec.ts)
 
 從討論建立 Issue 時，在首次建立的交易內複製來源標籤指派。之後兩端可各自調整標籤；重送原建立請求會保留後續編輯。[GitHub 從討論建立 Issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-discussion)

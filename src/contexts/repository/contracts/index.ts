@@ -20,13 +20,31 @@ export type IssueRelation = {
   title: string
 }
 
+/** 線性留言的來源讀取資料；不以目前 Issue 更新時間代替留言時間。 */
+export type IssueComment = {
+  id: string
+  body: string
+  authorId: string
+  createdAt?: number
+}
+
+/** 詳情僅揭露當前來源庫已保存的指派與關閉事實，不從狀態推測歷史。 */
+export type IssueTimelineEvent = {
+  id: string
+  actorId?: string
+  occurredAt: number
+} & (
+  { type: 'issue.assigned'; recipientId: string } | { type: 'issue.closed'; reason: CloseReason }
+)
+
 export type Issue = {
   id: string
   repositoryId: string
   number: number
   title: string
   participants?: string[]
-  comments?: { id: string; body: string; authorId: string }[]
+  comments?: IssueComment[]
+  timelineEvents?: IssueTimelineEvent[]
   body?: string
   sourceDiscussionId?: string
   createdBy?: string

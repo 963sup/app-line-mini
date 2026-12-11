@@ -8,12 +8,21 @@ export type DiscussionSummary = {
   version: number
   lastActivityAt?: number
 }
+/** 留言保留來源作者與時間；缺少歷史中繼資料時不推測。 */
+export type DiscussionComment = {
+  id: string
+  body: string
+  parentId?: string
+  authorId?: string
+  createdAt?: number
+}
+
 export type DiscussionDetail = DiscussionSummary & {
   body: string
   question: boolean
   answerId: string | null
   issueNumbers: number[]
-  comments: { id: string; body: string; parentId?: string }[]
+  comments: DiscussionComment[]
 }
 export type DiscussionReader = {
   categories: () => Promise<DiscussionCategory[]>

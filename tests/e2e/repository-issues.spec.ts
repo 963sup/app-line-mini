@@ -57,6 +57,9 @@ test(
     await page.reload()
     await expect(page.getByRole('button', { name: '重開 Issue' })).toBeVisible()
     await expect(page.getByText('閉環驗收留言', { exact: true })).toBeVisible()
+    const timeline = page.getByRole('list', { name: 'Issue 時間軸' })
+    await expect(timeline.getByText('關閉 Issue · 完成', { exact: true })).toBeVisible()
+    await expect(timeline.locator('time')).toHaveCount(2)
     await page.getByRole('button', { name: '重開 Issue' }).click()
     await expect(page.getByRole('button', { name: '關閉 Issue', exact: true })).toBeVisible()
     const source = await page.request.get(

@@ -93,7 +93,20 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.equal(await member({ ...reply, parentId: 'c2' }), false)
   assert.equal(await member({ ...reply, id: 'nested', parentId: 'reply' }), false)
   assert.equal(await member({ ...reply, id: 'cross', discussionId: 'd2' }), false)
-  assert.equal((await read.detail(1))?.comments.find((row) => row.id === 'reply')?.parentId, 'c')
+  // 重送保留原始作者、時間及父留言，不以目前操作者覆蓋。
+  const detail = await read.detail(1)
+  const savedComment = detail?.comments.find((row) => row.id === 'c')
+  const savedReply = detail?.comments.find((row) => row.id === 'reply')
+  assert.equal(savedReply?.parentId, 'c')
+  assert.equal(savedComment?.authorId, 'm')
+  assert.equal(savedReply?.authorId, 'm')
+  assert.equal(typeof savedComment?.createdAt, 'number')
+  assert.equal(typeof savedReply?.createdAt, 'number')
+  assert.ok(await member(reply))
+  assert.deepEqual(
+    (await read.detail(1))?.comments.find((row) => row.id === 'reply'),
+    savedReply,
+  )
   const answer = { action: 'answer' as const, discussionId: 'd', version: 1, commentId: 'c' }
   assert.equal(await admin({ ...answer, commentId: 'c2' }), false)
   assert.equal(await admin({ ...answer, commentId: 'c2', discussionId: 'd2' }), false)
@@ -107,6 +120,18 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.equal((await read.detail(1))?.comments.length, 2)
   await db.doc('repositories/r').update({ archived: true })
   assert.equal(await member({ ...comment, id: 'late' }), false)
+  assert.equal((await read.detail(1))?.comments.length, 2)
+  // A still-readable Actor cannot reuse an old ownership scope after transfer.
+  await db.doc('repositories/r').update({ ownerId: 'm' })
+  assert.equal(await read.detail(1), undefined)
+  const transferred = firestoreDiscussions(db, {
+    repositoryId: 'r',
+    ownerId: 'm',
+    ownerVersion: null,
+    subject: 'm',
+  }).reader
+  assert.equal((await transferred.detail(1))?.comments.length, 2)
+  await db.doc('repositories/r').update({ ownerId: 'organization:a' })
   await account.update({ version: 2, members: ['u'] })
   assert.deepEqual(await read.categories(), [])
   assert.equal(await read.detail(1), undefined)

@@ -18,13 +18,19 @@ import type {
   IssueClosed,
   IssueAssignment,
   IssueSource,
+  IssueTimelineEvent,
+  RepositoryEvent,
 } from '../../../../contexts/repository/contracts/index.ts'
 import type { ManageIssue } from '../../../../contexts/repository/contracts/persistence.ts'
 import { firestoreClassifications } from './classifications.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 
 type Scope = { id: string; ownerId: string; ownerVersion: number | null; subject: string }
-type IssueDocument = Omit<Issue, 'id' | 'evidence' | 'relations' | 'comments' | 'participants'>
+/** 持久化 Issue 狀態，不儲存查詢投影。 */
+type IssueDocument = Omit<
+  Issue,
+  'id' | 'evidence' | 'relations' | 'comments' | 'participants' | 'timelineEvents'
+>
 const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
 
 export function firestoreIssues(db: Firestore) {
@@ -355,14 +361,57 @@ export function firestoreIssues(db: Firestore) {
           if (detailNumber !== undefined) {
             const issue = [...results.values()].find((issue) => issue.number === detailNumber)
             if (issue) {
-              const comments = await transaction.get(
-                issues.doc(issue.id).collection('comments').orderBy('createdAt'),
-              )
-              issue.comments = comments.docs.map((doc) => ({
-                id: doc.id,
-                body: String(doc.get('body')),
-                authorId: doc.get('authorId') ?? '',
-              }))
+              // Read only source-owned facts under the same authorization snapshot.
+              const [comments, events] = await Promise.all([
+                transaction.get(issues.doc(issue.id).collection('comments')),
+                transaction.get(
+                  db
+                    .collection('repositories')
+                    .doc(scope.id)
+                    .collection('events')
+                    .where('issueId', '==', issue.id),
+                ),
+              ])
+              issue.timelineEvents = events.docs
+                .flatMap((doc): IssueTimelineEvent[] => {
+                  const event = doc.data() as RepositoryEvent
+                  if (
+                    (event.type !== 'issue.assigned' && event.type !== 'issue.closed') ||
+                    event.repositoryId !== scope.id ||
+                    event.issueId !== issue.id ||
+                    !Number.isFinite(event.occurredAt)
+                  )
+                    return []
+                  const common = {
+                    id: doc.id,
+                    occurredAt: event.occurredAt,
+                    ...(typeof event.actorId === 'string' && event.actorId
+                      ? { actorId: event.actorId }
+                      : {}),
+                  }
+                  return event.type === 'issue.assigned'
+                    ? [{ ...common, type: event.type, recipientId: event.recipientId }]
+                    : [{ ...common, type: event.type, reason: event.reason }]
+                })
+                .sort((a, b) => a.occurredAt - b.occurredAt || a.id.localeCompare(b.id))
+              // orderBy 會排除缺少時間的舊資料，改為完整讀取後穩定排序。
+              issue.comments = comments.docs
+                .map((doc) => {
+                  const createdAt: unknown = doc.get('createdAt')
+                  return {
+                    id: doc.id,
+                    body: String(doc.get('body')),
+                    authorId: doc.get('authorId') ?? '',
+                    ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
+                      ? { createdAt }
+                      : {}),
+                  }
+                })
+                .sort(
+                  (a, b) =>
+                    (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
+                      (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
+                )
               issue.participants = listIssueParticipants(issue)
             }
           }

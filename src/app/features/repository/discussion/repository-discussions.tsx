@@ -65,6 +65,7 @@ function DiscussionFormPanel({
   )
 }
 
+/** 討論詳情依來源留言引用呈現單層討論串，異動沿用具名操作。 */
 export function RepositoryDiscussions({
   scope,
   number,
@@ -129,6 +130,65 @@ export function RepositoryDiscussions({
     )
   if (!query.data) return <p>找不到可讀的討論。</p>
   const detail = query.data.detail
+  type Comment = NonNullable<typeof detail>['comments'][number]
+  const comments = detail?.comments ?? []
+  const topLevelIds = new Set(comments.filter((c) => !c.parentId).map((c) => c.id))
+  const replies = new Map<string, Comment[]>()
+  const roots: Comment[] = []
+  // 只將有效的頂層引用分組；未知父項的舊留言仍可見，但不可再回覆。
+  for (const comment of comments) {
+    if (comment.parentId && topLevelIds.has(comment.parentId)) {
+      const thread = replies.get(comment.parentId) ?? []
+      thread.push(comment)
+      replies.set(comment.parentId, thread)
+    } else {
+      roots.push(comment)
+    }
+  }
+
+  /** 呈現單筆留言及答案操作，頂層與回覆都沿用相同來源權限。 */
+  function commentContent(c: Comment) {
+    if (!detail) return null
+    return (
+      <>
+        <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+          <span>作者：{c.authorId || '未知'}</span>
+          {c.createdAt === undefined ? (
+            <span>時間未知</span>
+          ) : (
+            <time dateTime={new Date(c.createdAt).toISOString()}>
+              {new Date(c.createdAt).toLocaleString('zh-TW')}
+            </time>
+          )}
+        </p>
+        <p className="whitespace-pre-wrap break-words">{c.body}</p>
+        {detail.answerId === c.id && <strong>已採納的答案</strong>}
+        {detail.question && canManage && !archived && (
+          <Button
+            disabled={save.isPending}
+            onClick={() =>
+              save.mutate(
+                detail.answerId === c.id
+                  ? {
+                      action: 'clear-answer',
+                      discussionId: detail.id,
+                      version: detail.version,
+                    }
+                  : {
+                      action: 'answer',
+                      discussionId: detail.id,
+                      version: detail.version,
+                      commentId: c.id,
+                    },
+              )
+            }
+          >
+            {detail.answerId === c.id ? '取消採納' : '採納答案'}
+          </Button>
+        )}
+      </>
+    )
+  }
   const categories = query.data.categories ?? []
   const discussions = query.data.discussions ?? []
   const selectedCategory = categories.find((category) => category.id === browse?.category)
@@ -182,11 +242,27 @@ export function RepositoryDiscussions({
               {detail.closed ? '重開討論' : '關閉討論'}
             </Button>
           )}
-          <ul>
-            {detail.comments.map((c) => (
-              <li key={c.id} id={c.id} className="grid gap-2 border-t py-2">
-                {c.parentId && <a href={'#' + c.parentId}>回到原留言</a>}
-                <p className="whitespace-pre-wrap">{c.body}</p>
+          {detail.answerId && comments.some((c) => c.id === detail.answerId) && (
+            <p className="rounded-md border p-3">
+              <a href={'#' + detail.answerId} className="underline">
+                前往採納答案
+              </a>
+            </p>
+          )}
+          <ul aria-label="討論留言" className="grid gap-3">
+            {roots.map((c) => (
+              <li key={c.id} id={c.id} className="grid gap-2 rounded-md border p-3">
+                {c.parentId && <p className="text-xs text-muted-foreground">原留言無法定位</p>}
+                {commentContent(c)}
+                {!!replies.get(c.id)?.length && (
+                  <ul aria-label="留言回覆" className="grid gap-2 border-s ps-3">
+                    {replies.get(c.id)?.map((reply) => (
+                      <li key={reply.id} id={reply.id} className="grid gap-1 border-t py-2">
+                        {commentContent(reply)}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {!archived && !detail.closed && !c.parentId && (
                   <DiscussionFormPanel label="回覆留言">
                     {(close) => (
@@ -223,30 +299,6 @@ export function RepositoryDiscussions({
                       </form>
                     )}
                   </DiscussionFormPanel>
-                )}
-                {detail.answerId === c.id && <strong>已採納的答案</strong>}
-                {detail.question && canManage && !archived && (
-                  <Button
-                    disabled={save.isPending}
-                    onClick={() =>
-                      save.mutate(
-                        detail.answerId === c.id
-                          ? {
-                              action: 'clear-answer',
-                              discussionId: detail.id,
-                              version: detail.version,
-                            }
-                          : {
-                              action: 'answer',
-                              discussionId: detail.id,
-                              version: detail.version,
-                              commentId: c.id,
-                            },
-                      )
-                    }
-                  >
-                    {detail.answerId === c.id ? '取消採納' : '採納答案'}
-                  </Button>
                 )}
               </li>
             ))}

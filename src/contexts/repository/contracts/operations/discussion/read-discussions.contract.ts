@@ -28,6 +28,7 @@ const listOutput = v.union([
   }),
   failure,
 ])
+/** 正式詳情保留既有留言欄位，並相容缺少作者或時間的舊資料。 */
 const detailOutput = v.union([
   v.object({
     status: v.literal('ok'),
@@ -44,6 +45,8 @@ const detailOutput = v.union([
           id: v.string(),
           body: v.string(),
           parentId: v.optional(v.string()),
+          authorId: v.optional(v.string()),
+          createdAt: v.optional(v.number()),
         }),
       ),
     }),

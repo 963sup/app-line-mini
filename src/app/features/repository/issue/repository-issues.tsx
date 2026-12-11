@@ -333,6 +333,7 @@ function IssueList({
   )
 }
 
+/** 工作詳情維持平面留言順序，管理操作沿用來源契約。 */
 function IssueDetail({
   issue,
   canTriage,
@@ -386,6 +387,31 @@ function IssueDetail({
     },
   })
   const comment = useStore(reply.store, (state) => state.values.comment)
+  // Retain the published comment list; merge only recorded facts for the detail timeline.
+  const timeline = [
+    ...(issue.comments ?? []).map((entry) => ({
+      kind: 'comment' as const,
+      id: entry.id,
+      at: entry.createdAt,
+      actorId: entry.authorId,
+      body: entry.body,
+    })),
+    ...(issue.timelineEvents ?? []).map((event) => ({
+      kind: 'event' as const,
+      id: event.id,
+      at: event.occurredAt,
+      actorId: event.actorId,
+      body:
+        event.type === 'issue.assigned'
+          ? '指派給 ' + event.recipientId
+          : '關閉 Issue · ' + issueCloseLabels[event.reason],
+    })),
+  ].sort(
+    (a, b) =>
+      (a.at ?? Number.MAX_SAFE_INTEGER) - (b.at ?? Number.MAX_SAFE_INTEGER) ||
+      a.kind.localeCompare(b.kind) ||
+      a.id.localeCompare(b.id),
+  )
   return (
     <section
       aria-label="Repository Issues"
@@ -398,11 +424,32 @@ function IssueDetail({
       {issue.body && <p className="whitespace-pre-wrap">{issue.body}</p>}
       <section aria-label="Issue 留言">
         <p>參與者 · {issue.participants?.join('、') || '尚無紀錄'}</p>
-        {issue.comments?.map((c) => (
-          <p key={c.id} className="whitespace-pre-wrap">
-            {c.body}
-          </p>
-        ))}
+        <ol aria-label="Issue 時間軸" className="grid gap-2 border-s ps-3">
+          {timeline.map((entry) => (
+            <li
+              key={entry.kind + ':' + entry.id}
+              className={
+                entry.kind === 'comment'
+                  ? 'grid gap-1 rounded-md border p-3'
+                  : 'grid gap-1 px-3 py-2'
+              }
+            >
+              <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
+                <span>
+                  {entry.kind === 'comment' ? '作者' : '操作者'}：{entry.actorId || '未知'}
+                </span>
+                {entry.at === undefined ? (
+                  <span>時間未知</span>
+                ) : (
+                  <time dateTime={new Date(entry.at).toISOString()}>
+                    {new Date(entry.at).toLocaleString('zh-TW')}
+                  </time>
+                )}
+              </p>
+              <p className="whitespace-pre-wrap break-words">{entry.body}</p>
+            </li>
+          ))}
+        </ol>
         {!archived && (
           <>
             {renderMentionPicker?.((id) => {
