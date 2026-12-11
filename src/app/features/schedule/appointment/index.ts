@@ -1,1 +1,1 @@
-export { RepositoryAppointments } from './repository-appointments'
+export { Appointments } from './repository-appointments'

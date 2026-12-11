@@ -8,6 +8,7 @@ export type ExpenseClaim = {
   evidence: { fileId: string; revisionId: string }
   state: 'pending' | 'approved' | 'rejected'
   reviewer?: string
+  payerId?: string
   conversationSource?: {
     policyId: string
     origin: 'message' | 'candidate'
@@ -17,7 +18,9 @@ export type ExpenseClaim = {
   }
 }
 
-export type ExpenseClaimCommand = { ownerId: string; repositoryId: string; id: string } & (
+export type ExpenseClaimReference = { ownerId: string; repositoryId: string; id: string }
+
+export type ExpenseClaimCommand = { ownerId: string; repositoryId?: string; id: string } & (
   | { action: 'read' }
   | {
       action: 'submit'
@@ -25,6 +28,7 @@ export type ExpenseClaimCommand = { ownerId: string; repositoryId: string; id: s
       amount: number
       currency: ExpenseClaim['currency']
       evidence: ExpenseClaim['evidence']
+      payerId?: string
     }
   | { action: 'approve' | 'reject'; version: number }
 )
@@ -43,6 +47,7 @@ export function changeExpenseClaim(
         current.description === command.description &&
         current.amount === command.amount &&
         current.currency === command.currency &&
+        current.payerId === command.payerId &&
         current.evidence.fileId === command.evidence.fileId &&
         current.evidence.revisionId === command.evidence.revisionId
         ? current
@@ -54,6 +59,7 @@ export function changeExpenseClaim(
       amount: command.amount,
       currency: command.currency,
       evidence: command.evidence,
+      ...(command.payerId && { payerId: command.payerId }),
       state: 'pending',
       version: 1,
     }

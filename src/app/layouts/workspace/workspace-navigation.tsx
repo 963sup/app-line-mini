@@ -55,17 +55,17 @@ const resourceLinks = [
   { id: 'repositories', label: 'All repositories', Icon: FolderGit2 },
   { id: 'projects', label: 'All Projects', Icon: PanelsTopLeft },
   { id: 'discussions', label: 'All Discussions', Icon: MessageSquare },
+  { id: 'schedule', label: '行程', Icon: CalendarDays },
+  { id: 'tasks', label: '待辦', Icon: ListChecks },
+  { id: 'announcements', label: '公告', Icon: Megaphone },
+  { id: 'expenses', label: '核銷', Icon: Receipt },
 ] as const
 
 const toolLinks = [
   { id: 'catalog', label: '業務工具', Icon: LayoutGrid },
   { id: 'attachments', label: '群組附件', Icon: Paperclip },
   { id: 'chatImport', label: '聊天匯入', Icon: FileInput },
-  { id: 'tasks', label: '待辦', Icon: ListChecks },
-  { id: 'calendar', label: '月曆', Icon: CalendarDays },
   { id: 'timeline', label: '時間軸', Icon: History },
-  { id: 'announcements', label: '公告', Icon: Megaphone },
-  { id: 'expenses', label: '報帳', Icon: Receipt },
   { id: 'reminders', label: '提醒', Icon: AlarmClock },
 
   { id: 'geolocation', label: '定位', Icon: MapPin },

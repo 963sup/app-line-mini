@@ -461,9 +461,18 @@ Account 的 `manage-owners/remove` 與 IAM 的 `change-owner-eligibility/revoke-
 | automation/follow-up/read | Query | HTTP [POST /api/automation/follow-ups](../../src/routes/api/automation/follow-ups/route.ts) | `automation.followUp.read` |
 | automation/follow-up/run | Command | HTTP [POST /api/automation/follow-ups](../../src/routes/api/automation/follow-ups/route.ts) | `automation.followUp.run` |
 | content/announcement/read | Query | HTTP [POST /api/content/announcements](../../src/routes/api/content/announcements/route.ts) | `content.announcement.read` |
+| content/announcement/feed | Query | HTTP [POST /api/content/announcements](../../src/routes/api/content/announcements/route.ts) | `content.announcement.feed` |
+| content/announcement/inbox | Query | HTTP [POST /api/content/announcements](../../src/routes/api/content/announcements/route.ts) | `content.announcement.inbox` |
+| content/announcement/markRead | Command | HTTP [POST /api/content/announcements](../../src/routes/api/content/announcements/route.ts) | `content.announcement.markRead` |
 | content/announcement/publish | Command | HTTP [POST /api/content/announcements](../../src/routes/api/content/announcements/route.ts) | `content.announcement.publish` |
 | content/announcement/withdraw | Command | HTTP [POST /api/content/announcements](../../src/routes/api/content/announcements/route.ts) | `content.announcement.withdraw` |
 | finance/expense-claim/read | Query | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.read` |
+| finance/expense-claim/personal | Query | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.personal` |
+| finance/expense-claim/saveDraft | Command | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.saveDraft` |
+| finance/expense-claim/attachReceipt | Command | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.attachReceipt` |
+| finance/expense-claim/submitPersonal | Command | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.submitPersonal` |
+| finance/expense-claim/reviewPersonal | Command | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.reviewPersonal` |
+| finance/expense-claim/summarize | Query | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.summarize` |
 | finance/expense-claim/submit | Command | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.submit` |
 | finance/expense-claim/approve | Command | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.approve` |
 | finance/expense-claim/reject | Command | HTTP [POST /api/finance/claims](../../src/routes/api/finance/claims/route.ts) | `finance.expenseClaim.reject` |
@@ -473,10 +482,12 @@ Account 的 `manage-owners/remove` 與 IAM 的 `change-owner-eligibility/revoke-
 | knowledge/knowledge-entry/publish | Command | HTTP [POST /api/knowledge/entries](../../src/routes/api/knowledge/entries/route.ts) | `knowledge.knowledgeEntry.publish` |
 | knowledge/knowledge-entry/withdraw | Command | HTTP [POST /api/knowledge/entries](../../src/routes/api/knowledge/entries/route.ts) | `knowledge.knowledgeEntry.withdraw` |
 | schedule/appointment/read | Query | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.read` |
+| schedule/appointment/agenda | Query | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.agenda` |
+| schedule/appointment/list | Query | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.list` |
 | schedule/appointment/schedule | Command | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.schedule` |
 | schedule/appointment/reschedule | Command | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.reschedule` |
 | schedule/appointment/cancel | Command | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.cancel` |
-| tools/native | 協定 | RPC [run](../../src/routes/functions/tools/native.functions.ts) | 保留協定 | 將目標庫的查詢與具名命令交給目的域。 |
+| tools/native | 協定 | RPC [run](../../src/routes/functions/tools/native.functions.ts) | 保留協定 | 將個人待辦或目標庫的查詢與具名命令交給目的域。 |
 <!-- /operation-inventory -->
 
 ### Internal 與協定背後的呼叫鏈

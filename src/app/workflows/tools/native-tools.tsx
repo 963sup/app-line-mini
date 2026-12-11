@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { RepositoryAppointments } from '../../features/schedule/appointment'
+import { Appointments } from '../../features/schedule/appointment'
 import { useRepositoryList } from '../../features/repository'
 import { failureText } from '../../feedback/failure-text'
 import { RepositoryTools, type NativeToolsInput } from '../../features/tools/native'
@@ -74,7 +74,7 @@ export function NativeTools({
       {repositoryId && directory.isPending && <p role="status">載入儲存庫…</p>}
       {repositoryId && directory.data && !selected && <p role="status">無法選取指定的儲存庫。</p>}
       {selected && kind === 'event' && (
-        <RepositoryAppointments
+        <Appointments
           key={JSON.stringify(['appointment', ownerId, repositoryId])}
           scope={target}
           initialId={

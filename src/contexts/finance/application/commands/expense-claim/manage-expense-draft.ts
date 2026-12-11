@@ -8,12 +8,87 @@ import {
   type ExpenseClaim,
 } from '../../../domain/expense-claim/expense-claim.ts'
 import type { ExpenseClaimStore } from '../../ports/out/expense-claim/expense-claim-store.ts'
+import { manageExpenseClaim } from './manage-expense-claim.ts'
+import { expenseMinorUnits } from '../../../domain/expense-claim/expense-draft.ts'
 
 export type ExpenseDraftStore = {
   /** Null blocks access to an ID from an earlier ownership generation. */
   read(): Promise<ExpenseDraft | undefined | null>
   save(record: ExpenseDraft): void
   remove(): void
+}
+
+/** Update only the displayed personal draft revision; preserve any fixed receipt. */
+export async function saveUserExpenseDraft(
+  input: Pick<ExpenseDraft, 'id' | 'title' | 'amount' | 'currency'> & { version?: number },
+  subject: string,
+  store: ExpenseDraftStore,
+) {
+  const current = await store.read()
+  if (current === null || current?.version !== input.version) return { status: 'conflict' } as const
+  const draft: ExpenseDraft = {
+    ...current,
+    ...input,
+    sourceSubject: subject,
+    state: 'awaiting-evidence',
+    version: (current?.version ?? 0) + 1,
+  }
+  if (!validExpenseDraft(draft)) return { status: 'invalid' } as const
+  store.save(draft)
+  return { status: 'ok', draft } as const
+}
+
+export async function attachUserExpenseReceipt(
+  version: number,
+  store: ExpenseDraftStore,
+  attach: () => NonNullable<ExpenseDraft['receipt']>,
+) {
+  const current = await store.read()
+  if (!current) return { status: 'not-found' } as const
+  if (current.version !== version) return { status: 'conflict' } as const
+  const draft = { ...current, receipt: attach(), version: version + 1 }
+  store.save(draft)
+  return { status: 'ok', draft } as const
+}
+
+/** Replace the exact personal draft version with a claim against its nominated payer. */
+export async function submitUserExpenseDraft(
+  input: { id: string; version: number; payerId: string },
+  access: Parameters<typeof manageExpenseClaim>[1],
+  stores: { draft: ExpenseDraftStore; claim: ExpenseClaimStore },
+  evidenceExists: Parameters<typeof manageExpenseClaim>[3],
+) {
+  if (!access.organizationMember) return { status: 'forbidden' } as const
+  const prior = await stores.claim.read()
+  if (prior)
+    return prior.payerId === input.payerId
+      ? ({ status: 'ok', record: prior } as const)
+      : ({ status: 'conflict' } as const)
+  const draft = await stores.draft.read()
+  if (!draft) return { status: 'not-found' } as const
+  if (draft.version !== input.version) return { status: 'conflict' } as const
+  const { currency, receipt, title } = draft
+  if (currency !== 'TWD' && currency !== 'USD' && currency !== 'JPY')
+    return { status: 'invalid' } as const
+  const amount = expenseMinorUnits(draft.amount, currency)
+  if (amount === undefined || !receipt) return { status: 'invalid' } as const
+  const result = await manageExpenseClaim(
+    {
+      id: input.id,
+      ownerId: access.subject,
+      payerId: input.payerId,
+      action: 'submit',
+      description: title,
+      amount,
+      currency,
+      evidence: { fileId: receipt.fileId, revisionId: receipt.revisionId },
+    },
+    access,
+    stores.claim,
+    evidenceExists,
+  )
+  if (result.status === 'ok') stores.draft.remove()
+  return result
 }
 
 type Scope = {

@@ -17,7 +17,7 @@ import { nativeToolsKey } from './query-keys'
 
 type Target = {
   ownerId: string
-  repositoryId: string
+  repositoryId?: string
   subject: string
   kind: NativeToolsInput['kind']
 }
@@ -43,7 +43,7 @@ function repositoryToolsOptions(target: Target) {
   })
 }
 
-/** Owns the local query and mutation for a selected repository. */
+/** Owns the local query and mutation for the selected resource scope. */
 export function RepositoryTools({
   target,
   label,
@@ -52,7 +52,7 @@ export function RepositoryTools({
 }: {
   target: Target
   label: string
-  onChanged(): Promise<void>
+  onChanged?(): Promise<void>
   evidencePicker?: ReactNode
 }) {
   const client = useQueryClient()
@@ -66,13 +66,14 @@ export function RepositoryTools({
     },
     onSuccess: () => setEditing(undefined),
     onSettled: () =>
-      Promise.all([client.invalidateQueries({ queryKey: options.queryKey }), onChanged()]),
+      Promise.all([client.invalidateQueries({ queryKey: options.queryKey }), onChanged?.()]),
   })
   const rows = list.data?.pages.flatMap((page) => page.rows) ?? []
   const canWrite = list.data?.pages[0]?.canWrite
+  const personal = target.repositoryId === undefined
   return (
     <>
-      {list.isPending && <p role="status">載入儲存庫事項…</p>}
+      {list.isPending && <p role="status">{personal ? '載入個人待辦…' : '載入儲存庫事項…'}</p>}
       {list.isError && <p role="alert">{failureText(list.error)}</p>}
       {write.isError && <p role="alert">{failureText(write.error)}</p>}
       {canWrite && !editing && (
@@ -96,6 +97,7 @@ export function RepositoryTools({
           submit={(input) => write.mutate(input)}
         />
       )}
+      {personal && list.isSuccess && !rows.length && !list.hasNextPage && <p>目前沒有待辦。</p>}
       {!!rows.length && (
         <ul className="resource-list">
           {rows.map((row) => (
@@ -103,7 +105,7 @@ export function RepositoryTools({
               <strong>{row.title}</strong>
               {'date' in row && <span>{row.date ?? '日期未定'}</span>}
               {row.body && <p className="whitespace-pre-wrap">{row.body}</p>}
-              {row.completed && <span>已結案</span>}
+              {row.completed && <span>{personal ? '已完成' : '已結案'}</span>}
               {canWrite && !row.completed && !row.expense && (
                 <Button
                   size="sm"
@@ -126,9 +128,29 @@ export function RepositoryTools({
                     disabled={write.isPending}
                     onClick={() => write.mutate({ ...target, id: row.id, action: 'complete' })}
                   >
-                    結案
+                    {personal ? '完成' : '結案'}
                   </Button>
                 )}
+              {personal && canWrite && row.completed && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={write.isPending}
+                  onClick={() => write.mutate({ ...target, id: row.id, action: 'reopen' })}
+                >
+                  重新開啟
+                </Button>
+              )}
+              {personal && canWrite && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!!editing || write.isPending}
+                  onClick={() => write.mutate({ ...target, id: row.id, action: 'delete' })}
+                >
+                  刪除
+                </Button>
+              )}
               {canWrite &&
                 !row.completed &&
                 (target.kind === 'event' || target.kind === 'reminder') && (

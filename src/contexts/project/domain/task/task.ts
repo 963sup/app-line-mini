@@ -1,10 +1,11 @@
-/** A repository-scoped planning task, carrying no Repository Issue state. */
+/** A planning task in a User or Repository scope, carrying no Repository Issue state. */
 export type ProjectTask = {
   id: string
   title: string
   dueOn?: string | null
   assigneeLabel?: string | null
   completedAt?: number
+  deletedAt?: number
 }
 
 export type ProjectTaskCommand =
@@ -19,11 +20,20 @@ export type ProjectTaskCommand =
     }
   | { action: 'set-due-date'; task: ProjectTask; date: string | null; expectedDate: string | null }
   | { action: 'complete'; confirmed?: ProjectTask; now: number }
+  | { action: 'reopen' }
+  | { action: 'delete'; now: number }
 
 export function changeProjectTask(
   current: ProjectTask | undefined,
   command: Exclude<ProjectTaskCommand, { action: 'read' }>,
-) {
+): ProjectTask | undefined {
+  if (current?.deletedAt !== undefined) return command.action === 'delete' ? current : undefined
+  if (command.action === 'delete') return current && { ...current, deletedAt: command.now }
+  if (command.action === 'reopen') {
+    if (!current) return
+    const { completedAt, ...open } = current
+    return completedAt === undefined ? current : open
+  }
   if (command.action === 'adopt') return current ?? command.task
   if (command.action === 'create') {
     if (!taskDateIsValid(command.task.dueOn ?? null)) return

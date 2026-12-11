@@ -6,7 +6,7 @@ import { nativeTools } from '../../../bootstrap/operations/tools/native.server.t
 import { nativeToolsInput } from './native-input.ts'
 import { operationResponse } from '../../../infrastructure/http/middleware/server-function-middleware.ts'
 
-/** Repository-scoped product entry for destination-owned operations and queries. */
+/** Product entry for destination-owned operations and queries in User or Repository scope. */
 export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])
   .validator((data: unknown) => parse(nativeToolsInput, data))

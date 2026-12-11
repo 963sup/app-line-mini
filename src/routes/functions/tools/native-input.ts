@@ -10,7 +10,7 @@ const date = v.nullable(v.pipe(v.string(), v.regex(/^\d{4}-\d{2}-\d{2}$/u)))
 const scope = {
   subject: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
   ownerId: id,
-  repositoryId: id,
+  repositoryId: v.optional(id),
   kind: v.picklist(['task', 'event', 'reminder', 'announcement', 'expense']),
 }
 const target = { ...scope, id }
@@ -27,6 +27,8 @@ export const nativeToolsInput = v.variant('action', [
     expectedDate: date,
   }),
   v.object({ ...target, action: v.literal('complete') }),
+  v.object({ ...target, action: v.literal('reopen') }),
+  v.object({ ...target, action: v.literal('delete') }),
   v.object({ ...target, action: v.literal('cancel') }),
   v.object({
     ...target,

@@ -18,6 +18,7 @@ import {
 } from '../../../contexts/content/contracts/application.ts'
 import {
   expenseClaimAccess,
+  expenseClaimRepositoryAccess,
   manageExpenseClaim,
   readExpenseClaim,
   submitExpenseClaim,
@@ -27,6 +28,8 @@ import { withFirestoreTransactionScope } from '../../../infrastructure/integrati
 import {
   projectTaskStore,
   listNativeTasks,
+  listUserTasks,
+  userTaskStore,
 } from '../../../infrastructure/persistence/project/firestore/task.server.ts'
 import {
   calendarEntryStore,
@@ -41,6 +44,7 @@ import {
   listExpenseClaims,
 } from '../../../infrastructure/persistence/finance/firestore/expense-claim.server.ts'
 import { readRepositorySummary } from '../repository/collaboration.server.ts'
+import { readResourceOwnerAccess } from '../iam/resource-owner-access.server.ts'
 import type { NativeToolsInput } from './native-input.ts'
 
 export type NativeToolRow = {
@@ -70,14 +74,51 @@ export function nativeTools(
   const { action, kind, ownerId, repositoryId } = input
   return db.runTransaction((tx) =>
     withFirestoreTransactionScope(db, tx, async (txScope) => {
+      if (repositoryId === undefined) {
+        if (kind !== 'task' || ownerId !== subject) return { status: 'not-found' } as const
+        const ownerAccess = await readResourceOwnerAccess(subject, ownerId, txScope)
+        if (!ownerAccess?.canManage) return { status: 'forbidden' } as const
+        const access = { canManage: ownerAccess.canManage, archived: false }
+        if (action === 'list') {
+          const page = await listUserTasks(db, tx, ownerId, input.cursor)
+          return {
+            status: 'ok',
+            rows: page.records.map((row): NativeToolRow => ({
+              id: row.id,
+              title: row.title,
+              date: row.dueOn ?? null,
+              completed: row.completedAt !== undefined,
+            })),
+            nextCursor: page.nextCursor,
+            canWrite: true,
+          } as const
+        }
+        const store = userTaskStore(db, tx, ownerId, input.id)
+        if (action === 'create')
+          return {
+            status: (
+              await manageProjectTask(
+                { action, task: { id: input.id, title: input.title, dueOn: input.date } },
+                access,
+                store,
+              )
+            ).status,
+          }
+        if (action === 'edit' || action === 'reopen')
+          return { status: (await manageProjectTask(input, access, store)).status }
+        if (action === 'complete' || action === 'delete')
+          return {
+            status: (await manageProjectTask({ action, now: Date.now() }, access, store)).status,
+          }
+        return { status: 'invalid' } as const
+      }
       const repository = await readRepositorySummary(txScope, repositoryId, subject)
       if (!repository || repository.ownerId !== ownerId) return { status: 'not-found' } as const
       const access = {
         canManage: repository.ownerAccess?.canManage === true,
         archived: repository.archived,
-        organizationMember: ownerId.startsWith('organization:') && !!repository.ownerAccess,
-        subject,
       }
+      const expenseAccess = expenseClaimRepositoryAccess(repository, subject)
       const scope = { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration }
       const checkReceipt = (ref: { fileId: string; revisionId: string }) =>
         contentFileRevisionExists(txScope, repositoryId, ref.fileId, ref.revisionId)
@@ -86,7 +127,7 @@ export function nativeTools(
         event: calendarEntryAccess,
         reminder: calendarEntryAccess,
         announcement: () => ({ canRead: true, canWrite: canWriteAnnouncement(access) }),
-        expense: expenseClaimAccess,
+        expense: () => expenseClaimAccess(expenseAccess),
       }[kind](access)
       if (!eligibility.canRead) return { status: 'forbidden' } as const
       if (action === 'list') {
@@ -150,7 +191,7 @@ export function nativeTools(
         const result = await listExpenseClaims(db, tx, scope, input.cursor)
         const rows = await Promise.all(
           result.records.map(async (row) => {
-            const readable = await readExpenseClaim(row, access, checkReceipt)
+            const readable = await readExpenseClaim(row, expenseAccess, checkReceipt)
             if (!readable) return
             return {
               id: row.id,
@@ -216,7 +257,7 @@ export function nativeTools(
         return {
           status: (
             await manageAnnouncement(
-              input,
+              { ...input, repositoryId },
               access,
               announcementStore(db, tx, target, scope.ownerGeneration),
             )
@@ -228,8 +269,8 @@ export function nativeTools(
           return {
             status: (
               await submitExpenseClaim(
-                { ...input, description: input.title },
-                access,
+                { ...input, repositoryId, description: input.title },
+                expenseAccess,
                 store,
                 checkReceipt,
               )
@@ -237,7 +278,16 @@ export function nativeTools(
           }
         }
         if (action === 'approve' || action === 'reject')
-          return { status: (await manageExpenseClaim(input, access, store, checkReceipt)).status }
+          return {
+            status: (
+              await manageExpenseClaim(
+                { ...input, repositoryId },
+                expenseAccess,
+                store,
+                checkReceipt,
+              )
+            ).status,
+          }
       }
       return { status: 'invalid' } as const
     }),

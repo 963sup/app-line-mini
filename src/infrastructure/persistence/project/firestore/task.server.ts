@@ -52,3 +52,41 @@ export async function listNativeTasks(
     nextCursor: page.nextCursor,
   }
 }
+
+/** Retains deleted IDs so a delayed create cannot restore a deleted task. */
+export function userTaskStore(
+  db: Firestore,
+  tx: Transaction,
+  ownerId: string,
+  id: string,
+): ProjectTaskStore {
+  const key = createHash('sha256')
+    .update(JSON.stringify([ownerId, id]))
+    .digest('hex')
+  const reference = db.collection('projectTasks').doc(key)
+  return {
+    async read() {
+      return (await tx.get(reference)).data()?.value as ProjectTask | undefined
+    },
+    save(task) {
+      tx.set(reference, { userId: ownerId, value: task })
+    },
+  }
+}
+
+export async function listUserTasks(
+  db: Firestore,
+  tx: Transaction,
+  ownerId: string,
+  cursor?: string,
+) {
+  const base = db.collection('projectTasks').where('userId', '==', ownerId).orderBy('__name__')
+  const result = await tx.get((cursor ? base.startAfter(cursor) : base).limit(26))
+  const page = result.docs.slice(0, 25)
+  return {
+    records: page
+      .map((doc) => doc.data().value as ProjectTask)
+      .filter((task) => task.deletedAt === undefined),
+    nextCursor: result.size > 25 ? page.at(-1)!.id : null,
+  }
+}

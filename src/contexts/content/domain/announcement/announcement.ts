@@ -6,12 +6,15 @@ export type Announcement = {
   state: 'published' | 'withdrawn'
 }
 
-export type AnnouncementCommand = { ownerId: string; repositoryId: string; id: string } & (
-  | { action: 'read' }
-  | { action: 'publish'; title: string; body: string }
-  | { action: 'revise'; version: number; title: string; body: string }
-  | { action: 'withdraw'; version: number }
-)
+export type AnnouncementReference = { ownerId: string; repositoryId: string; id: string }
+
+export type AnnouncementCommand = AnnouncementReference &
+  (
+    | { action: 'read' }
+    | { action: 'publish'; title: string; body: string }
+    | { action: 'revise'; version: number; title: string; body: string }
+    | { action: 'withdraw'; version: number }
+  )
 
 /** Uses a versioned state transition for withdrawal. An ID is scoped by the original owner and repository. */
 export function changeAnnouncement(

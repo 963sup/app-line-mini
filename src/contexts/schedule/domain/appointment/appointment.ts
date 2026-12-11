@@ -7,10 +7,12 @@ export type Appointment = {
   state: 'scheduled' | 'cancelled'
 }
 
-export type AppointmentCommand = { ownerId: string; repositoryId: string; id: string } & (
+export type AppointmentReference = { ownerId: string; repositoryId: string; id: string }
+
+export type AppointmentCommand = { ownerId: string; repositoryId?: string; id: string } & (
   | { action: 'read' }
   | { action: 'schedule'; title: string; startsAt: number; endsAt: number }
-  | { action: 'reschedule'; version: number; startsAt: number; endsAt: number }
+  | { action: 'reschedule'; version: number; title?: string; startsAt: number; endsAt: number }
   | { action: 'cancel'; version: number }
 )
 
@@ -24,7 +26,7 @@ function validInterval(startsAt: number, endsAt: number) {
   )
 }
 
-/** Uses a versioned state transition for reschedule or cancel. An ID is scoped by the original owner and repository. */
+/** Uses a versioned state transition for edits and cancellation within the appointment's source scope. */
 export function changeAppointment(
   current: Appointment | undefined,
   command: Exclude<AppointmentCommand, { action: 'read' }>,
@@ -53,6 +55,7 @@ export function changeAppointment(
   if (!validInterval(command.startsAt, command.endsAt)) return
   return {
     ...current,
+    title: command.title ?? current.title,
     startsAt: command.startsAt,
     endsAt: command.endsAt,
     version: current.version + 1,

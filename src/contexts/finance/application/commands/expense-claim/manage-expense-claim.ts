@@ -29,6 +29,22 @@ type ExpenseClaimAccess = {
   subject: string
 }
 
+/** Translate current repository governance facts into Finance eligibility. */
+export function expenseClaimRepositoryAccess(
+  repository: { ownerId: string; archived: boolean; ownerAccess?: { canManage: boolean } },
+  subject: string,
+): ExpenseClaimAccess {
+  const ownerAccess = repository.ownerId.startsWith('organization:')
+    ? repository.ownerAccess
+    : undefined
+  return {
+    organizationMember: ownerAccess !== undefined,
+    canManage: ownerAccess?.canManage === true,
+    archived: repository.archived,
+    subject,
+  }
+}
+
 /** Repository-scoped claim lists and submissions require current organization membership. */
 export function expenseClaimAccess({
   organizationMember,

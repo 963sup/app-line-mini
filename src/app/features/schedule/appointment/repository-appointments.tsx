@@ -6,11 +6,12 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
 
-type Command = v.InferOutput<typeof contract.input>
+type InputCommand = v.InferOutput<typeof contract.input>
+type Command = Exclude<InputCommand, { action: 'agenda' | 'list' }>
 type Write = Exclude<Command, { action: 'read' }>
 type Scope = Pick<Command, 'ownerId' | 'repositoryId'> & { subject: string }
 
-async function operate(command: Command, signal?: AbortSignal) {
+async function requestAppointment(command: InputCommand, signal?: AbortSignal) {
   const response = await fetch(contract.http.path, {
     method: contract.http.method,
     headers: { 'Content-Type': 'application/json' },
@@ -20,28 +21,42 @@ async function operate(command: Command, signal?: AbortSignal) {
   const result = v.safeParse(contract.output, await response.json())
   if (!result.success) throw response
   if (result.output.status !== 'ok') throw result.output
-  if (!response.ok || !result.output.record) throw response
-  return result.output.record
+  if (!response.ok) throw response
+  return result.output
+}
+
+async function operate(command: Command, signal?: AbortSignal) {
+  const output = await requestAppointment(command, signal)
+  if (!('record' in output) || !output.record) throw new Error('Missing appointment')
+  return output.record
 }
 
 function readKey(scope: Scope, id: string) {
   return ['schedule', 'appointment', scope.subject, scope.ownerId, scope.repositoryId, id] as const
 }
 
-/** Uses the formal appointment contract, with a separate resource ID from calendar entries. */
-export function RepositoryAppointments({
-  scope,
-  initialId = '',
-}: {
-  scope: Scope
-  initialId?: string
-}) {
+/** Uses the same appointment contract for the User and Repository entry points. */
+export function Appointments({ scope, initialId = '' }: { scope: Scope; initialId?: string }) {
   const client = useQueryClient()
   const { ownerId, repositoryId } = scope
+  const personal = repositoryId === undefined
+  const listKey = ['schedule', 'appointments', scope.subject] as const
   const [id, setId] = useState(initialId)
   const [draftId, setDraftId] = useState<string>()
   const [editing, setEditing] = useState<Awaited<ReturnType<typeof operate>>>()
   const target = { ownerId, repositoryId, id, expectedSubject: scope.subject }
+  const list = useQuery({
+    queryKey: listKey,
+    enabled: personal,
+    queryFn: async ({ signal }) => {
+      const output = await requestAppointment(
+        { action: 'list', expectedSubject: scope.subject },
+        signal,
+      )
+      if (!('appointments' in output)) throw new Error('Missing appointment list')
+      return output.appointments
+    },
+  })
   const read = useQuery({
     queryKey: readKey(scope, id),
     queryFn: ({ signal }) => operate({ ...target, action: 'read' }, signal),
@@ -57,6 +72,7 @@ export function RepositoryAppointments({
       setId(command.id)
       setDraftId(undefined)
       setEditing(undefined)
+      if (personal) await client.invalidateQueries({ queryKey: listKey })
     },
   })
   const record = read.data
@@ -86,21 +102,57 @@ export function RepositoryAppointments({
         endsAt,
       })
     else if (editing)
-      write.mutate({ ...target, action: 'reschedule', version: editing.version, startsAt, endsAt })
+      write.mutate({
+        ...target,
+        action: 'reschedule',
+        version: editing.version,
+        title: personal ? String(fields.get('title')) : undefined,
+        startsAt,
+        endsAt,
+      })
   }
 
   return (
-    <section aria-label="正式行程" className="grid gap-3 border-t pt-4">
-      <h2>正式行程</h2>
-      <form onSubmit={lookup} key={id} className="flex flex-wrap items-end gap-2">
-        <label>
-          正式行程 ID
-          <Input name="appointmentId" required defaultValue={id} maxLength={128} />
-        </label>
-        <Button type="submit" variant="outline" disabled={write.isPending}>
-          查閱正式行程
-        </Button>
-      </form>
+    <section aria-label={personal ? '個人行程' : '正式行程'} className="grid gap-3 border-t pt-4">
+      <h2>{personal ? '個人行程' : '正式行程'}</h2>
+      {personal ? (
+        <>
+          {list.isPending && <p role="status">載入個人行程…</p>}
+          {list.isError && <p role="alert">{failureText(list.error)}</p>}
+          {list.data?.length === 0 && <p>目前沒有行程。</p>}
+          <ul className="grid gap-1">
+            {list.data?.map((entry) => (
+              <li key={entry.id}>
+                <Button
+                  variant="ghost"
+                  aria-pressed={id === entry.id}
+                  disabled={write.isPending}
+                  onClick={() => {
+                    write.reset()
+                    setDraftId(undefined)
+                    setEditing(undefined)
+                    setId(entry.id)
+                    if (id === entry.id) void read.refetch()
+                  }}
+                >
+                  {entry.title}
+                  {entry.state === 'cancelled' ? '（已取消）' : ''}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        </>
+      ) : (
+        <form onSubmit={lookup} key={id} className="flex flex-wrap items-end gap-2">
+          <label>
+            正式行程 ID
+            <Input name="appointmentId" required defaultValue={id} maxLength={128} />
+          </label>
+          <Button type="submit" variant="outline" disabled={write.isPending}>
+            查閱正式行程
+          </Button>
+        </form>
+      )}
       {read.isLoading && <p role="status">載入正式行程…</p>}
       {read.isError && <p role="alert">{failureText(read.error)}</p>}
       {write.isError && <p role="alert">{failureText(write.error)}。可重新查閱目前版本。</p>}
@@ -140,7 +192,7 @@ export function RepositoryAppointments({
                   setEditing(record)
                 }}
               >
-                改期
+                {personal ? '修改行程' : '改期'}
               </Button>
               <Button
                 variant="outline"
@@ -157,10 +209,10 @@ export function RepositoryAppointments({
       )}
       {(draftId || editing) && (
         <form onSubmit={submit} className="grid gap-2">
-          {draftId && (
+          {(draftId || personal) && (
             <label>
               行程標題
-              <Input name="title" required maxLength={512} />
+              <Input name="title" required maxLength={512} defaultValue={editing?.title} />
             </label>
           )}
           <label>

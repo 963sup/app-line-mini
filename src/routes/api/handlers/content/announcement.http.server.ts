@@ -1,11 +1,28 @@
 /** @publicHttpRoute /api/content/announcements */
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
-import { performAnnouncement } from '../../../../bootstrap/operations/content/announcement.server.ts'
+import {
+  performAnnouncement,
+  performAnnouncementFeed,
+  performAnnouncementInbox,
+  markAnnouncementRead,
+} from '../../../../bootstrap/operations/content/announcement.server.ts'
 import { contract } from '../../../../contexts/content/contracts/operations/announcement/announcement.contract.ts'
 import { contractJsonEndpoint } from '../../../../infrastructure/http/response/json-endpoint.server.ts'
+import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 
 export function POST({ request }: { request: Request }) {
   return contractJsonEndpoint(request, contract, (input) =>
-    withPrincipal(request, input, performAnnouncement),
+    withPrincipal(request, input, (actor, command) => {
+      if (command.action === 'inbox' || command.action === 'markRead') {
+        if (!matchesRequiredSubject(actor.subject, command.expectedSubject))
+          return { status: 'forbidden' } as const
+        return command.action === 'inbox'
+          ? performAnnouncementInbox(actor)
+          : markAnnouncementRead(actor, command)
+      }
+      return command.action === 'feed'
+        ? performAnnouncementFeed(actor, command.references)
+        : performAnnouncement(actor, command)
+    }),
   )
 }

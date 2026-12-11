@@ -27,3 +27,31 @@ export function appointmentStore(
     },
   }
 }
+
+/** Personal appointments use the same aggregate with identity scoped to the User. */
+export function userAppointmentStore(
+  db: Firestore,
+  tx: Transaction,
+  ownerId: string,
+  id: string,
+): AppointmentStore {
+  const key = createHash('sha256')
+    .update(JSON.stringify([ownerId, id]))
+    .digest('hex')
+  const reference = db.collection('scheduleAppointments').doc(key)
+  return {
+    async read() {
+      return (await tx.get(reference)).data() as Appointment | undefined
+    },
+    save(record) {
+      tx.set(reference, { ...record, userId: ownerId })
+    },
+  }
+}
+
+export async function listUserAppointments(db: Firestore, ownerId: string) {
+  const result = await db.collection('scheduleAppointments').where('userId', '==', ownerId).get()
+  return result.docs
+    .map((document) => document.data() as Appointment)
+    .sort((first, second) => first.startsAt - second.startsAt)
+}

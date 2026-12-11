@@ -1,5 +1,6 @@
 export { manageAppointment } from '../application/commands/appointment/manage-appointment.ts'
-export type { AppointmentCommand } from '../domain/appointment/appointment.ts'
+export { readAgenda } from '../application/queries/appointment/read-agenda.ts'
+export type { AppointmentCommand, AppointmentReference } from '../domain/appointment/appointment.ts'
 export {
   calendarEntryAccess,
   createCalendarEntry,

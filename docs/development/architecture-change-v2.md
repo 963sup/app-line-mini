@@ -681,3 +681,43 @@ Tools 沿用既有 LINE 群組操作入口，新增目的域日期修改、Sched
 逐份核對 28 份原始碼 README 的範圍與證據如下。根層及 Bootstrap 兩份核對根入口、操作、事件與依賴目錄。App 五份核對 Layout 與 Feature 匯出、Conversation 查詢鍵、Interaction 延遲入口及 Project Table 的 60 列虛擬化門檻。Contexts 八份核對公開面與映射，以及 Follow、綁定、Item、Actions、File、Issue、Pulse 的具名規則及消費路徑。Core 兩份與 Environments 一份核對共用契約、公開設定和服務端讀取。Infrastructure 六份核對實際技術目錄、Firebase SDK 與部署檔、LINE 的事件及交付 Adapter、Interaction 的 Firestore 集合。Routes 兩份核對具名 RPC、HTTP 生成清冊及路由樹。shadcn 的 README 核對 registry aliases、元件、Hook 及工具入口。Repomix 1.19.0 封裝這些 README 與 Tools 入口，共 38 個檔案。[原始碼導覽](../../src/README.md)
 
 架構、操作契約、HTTP 清冊、型別、定向 Lint、正式 Build 與 Bundle 檢查通過。Tools、Conversation 及 Context 啟用共 16 個隔離 Emulator 案例，另有 Pulse 1 個與 Tools 瀏覽器 2 個通過。正式 LINE 真機交付、部署端設定與逐條 Client Security Rules 驗收仍屬各自的外部或專項驗收。[V2 遷移與驗收矩陣](#v2-遷移與驗收矩陣)
+
+### 治理作用域與 Finance 資格接線
+
+以 `eb204d5` 為檢查基準。Graphify 索引與基準一致；Repomix 1.19.0 封裝 15 份章程及三份共用資源與依賴清冊。TypeScript Native LSP 7.0.2 解析 Finance 三個消費者至同一用例，並核對 Schedule 行程與 Content 公告的來源用例。
+
+| 採納項 | 實作與驗收 |
+| --- | --- |
+| Resource Scope／Business Capability | 現行架構、DDD 領域地圖及作用域指引採用七種治理作用域。具名能力依各來源用例判定資格及政策。[治理模型](../../src/contexts/domain-map.md#resource-scope-與-business-capability) |
+| Finance 資格與交易 | HTTP、直接 Tools 和群聊草稿共用 Finance 的 Repository 資格轉換。相同交易使用 IAM 的當前評估，並由 Content 查核固定收據版次。隔離案例覆蓋組織成員提交、另一位有效直接 Owner 核銷、原幣及固定版次。[Finance 用例](../../src/contexts/finance/application/commands/expense-claim/manage-expense-claim.ts) |
+| Schedule／Content 來源資格 | 隔離案例覆蓋改期競爭、行程取消、來源撤權、公告撤回、固定檔案版次與 HTTP 公告契約。[來源驗收](../../tests/integration/context-activation.test.ts) |
+
+`pnpm typecheck` 與 `pnpm check:architecture` 均通過。後者掃描 15 個 Context、1,158 個 TypeScript 檔案並核對操作契約。隔離 Firebase Emulator 定向回歸 18 項通過。各案例按既有 Repository 路徑及實際組織資格驗證；新增跨作用域查詢與聚合仍需具名用例及入口驗收。
+
+### 正式行程跨作用域查詢
+
+`schedule.appointment.agenda` 沿用既有 HTTP 路徑和 Principal，接受至多 30 筆具名行程引用。Schedule 把可見且仍有效的 User Repository 與 Organization Repository 行程合成唯讀議程。每筆在同一快照沿用單筆讀取的來源授權與歸屬世代；記錄仍由原 Appointment 保存。[操作清冊](operations.md) · [Schedule Port](../../src/contexts/schedule/ports.md)
+
+Graphify 以 `eb204d5` 定位既有路由、IAM 授權下游和交易組裝。Repomix 1.19.0 封裝 50 份章程、模型、Port、映射和議程接線。TypeScript Native LSP 7.0.2 從 HTTP 解析 Bootstrap 議程入口，並從 Bootstrap 解析 Schedule 查詢與 Repository 來源授權。現行 [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map) 列出 15 個 Context 的已知適用作用域及合法關係。
+
+`pnpm typecheck`、`pnpm check:architecture` 與受影響 TypeScript 的 Oxlint 均通過。隔離 Emulator 的 Context Activation 十項通過；新增 HTTP 案例涵蓋同 ID 跨庫、去重、改期版次、歸屬世代、撤權及取消後的明細重讀。既有 Finance 與 Content 回歸在同組驗收通過。[定向驗收](../../tests/integration/context-activation.test.ts)
+
+議程前後的 AST 視圖皆包含 46 個有程式的 Domain Module、12 組具名直接跨域依賴及 58 個根集合所有權。API 文件清冊檢查通過，Playground 安排跨日行程、版本衝突及取消的 Playwright 回歸一項通過。議程經 HTTP 正式身分與輸出契約驗收。
+
+### 核准費用與公告集合查詢
+
+| 正式操作 | 授權、資料及驗收 |
+| --- | --- |
+| `finance.expenseClaim.summarize` | 在單一唯讀交易逐筆沿用單筆 Finance 查詢的組織成員、來源完整讀權、申報人或直接 Owner 資格、歸屬世代及 Content 固定收據。只讀取指定引用，以原幣分組統計仍可讀的核准案件。HTTP 驗證跨組織庫、去重、金額超出安全整數範圍仍精確、收據失效及撤權。[Finance Port](../../src/contexts/finance/ports.md) |
+| `content.announcement.feed` | 在單一唯讀交易逐筆沿用 Content 的單筆披露規則。HTTP 驗證跨個人庫與組織庫、作用域隔離、去重與撤回；檔案回歸驗證固定版次、封存及撤權。[Content Port](../../src/contexts/content/ports.md) |
+| `schedule.appointment.agenda` | 同組 Emulator 重跑跨個人庫與組織庫的正式 HTTP 議程，覆蓋歸屬世代、改期、取消及撤權。[Schedule Port](../../src/contexts/schedule/ports.md) |
+
+Graphify 以 `eb204d5` 定位既有 Finance 單筆揭露規則。Repomix 1.19.0 封裝 52 份章程、模型、Port、映射和新查詢接線。TypeScript Native LSP 7.0.2 解析兩個 HTTP 入口、Bootstrap 組裝及其來源查詢。AST 前後核對 15 個 Context、46 個 Domain Module、12 組具名直接跨域依賴及 58 個根集合所有權。
+
+隔離 Firebase Emulator 十三項通過，外層退出碼 0。型別、架構及操作契約、API 文件與受影響 TypeScript 的 Oxlint 通過。三項查詢各自沿用既有治理政策，適用於已指明且當前可讀的資源。Enterprise 或 Team 全域發現、治理報表及跨來源事件仍依具名決策與逐條驗收生效。[驗收案例](../../tests/integration/context-activation.test.ts)
+
+### User 個人業務能力
+
+Features 依行程、待辦、公告、核銷排列，連向既有 TanStack 頁面，並以目前路由呈現選中。Schedule 與 Project 沿用既有聚合及交易，各依 User 限定清單及異動。Content 公告依本人可讀的來源收件，Notification 以公告來源世代和版次判定已讀。Finance 以 User 保存草稿與申報進度，依當前 IAM 成員資格接受明確指定的費用承擔組織。收據以 Content 固定版次保存，首版接受 256 KiB 以內的 PNG、JPEG 或 PDF，正式申報與草稿移除原子提交。[*Features* 與使用者旅程](../../tests/browser/workspace-navigation.spec.ts)
+
+Graphify 以 `eb204d5` 定位既有路徑。Repomix 1.19.0 對照操作契約與組裝，TypeScript Native LSP 7.0.2 驗證 Schedule、Project、Notification 與 Finance 的來源接線。隔離 Firebase 驗收涵蓋 User 資料隔離、公告來源撤權、更新競爭與重送、收據版次及費用承擔方的獨立審核。[定向整合案例](../../tests/integration/context-activation.test.ts)

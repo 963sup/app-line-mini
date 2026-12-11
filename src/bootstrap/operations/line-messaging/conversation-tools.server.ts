@@ -12,6 +12,7 @@ import {
 import { manageRestrictedAnnouncement } from '../../../contexts/content/contracts/application.ts'
 import {
   conversationClaimId,
+  expenseClaimRepositoryAccess,
   manageExpenseDraft,
 } from '../../../contexts/finance/contracts/application.ts'
 import {
@@ -64,7 +65,6 @@ export async function conversationToolOperations(
     const location = { id, ownerId, repositoryId, ownerGeneration, source }
     const access = {
       canManage: ownerAccess?.canManage === true,
-      organizationMember: ownerId.startsWith('organization:') && !!ownerAccess,
       archived,
       subject,
     }
@@ -157,7 +157,7 @@ export async function conversationToolOperations(
       const result = await manageExpenseDraft(
         action === 'submit' ? command : { action },
         { ...facts, amount: item.amount, currency: item.currency, state: 'awaiting-evidence' },
-        access,
+        expenseClaimRepositoryAccess(repository, subject),
         location,
         expenseDraftStore(db, tx, location),
         expenseClaimStore(db, tx, { ...location, id: conversationClaimId(id) }, ownerGeneration),

@@ -11,3 +11,5 @@
 ## Files
 
 Content 持有檔案和不可變修訂。讀取及寫入由來源 Repository 的現行資格決定，下載按固定版次解析實體物件。跨域消費者在原有交易內經 Content 查核版本。Issue 證據關係仍由 Repository 寫入。[領域契約](domain/file/README.md) · [Content 版本查核](../../bootstrap/operations/content/file/read-file-reference.server.ts) · [寫入驗收](tests/integration/file/write-file.test.ts) · [讀取驗收](tests/integration/file/read-files.test.ts)。
+
+公告集合查詢 `feed` 接受至多 30 筆明確公告引用，在同一快照依來源完整讀權及歸屬世代讀取個人庫與組織庫。Content 保留首次引用順序並去重；撤回後停止披露。

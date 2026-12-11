@@ -74,19 +74,21 @@ function RoutePage() {
     notifications: '/notifications',
     feed: '/feed',
   } as const
+  const personal = {
+    schedule: '/tools/calendar',
+    tasks: '/tools/tasks',
+    announcements: '/tools/announcements',
+    expenses: '/tools/expenses',
+  } as const
   const tools = {
     catalog: '/tools',
     geolocation: '/tools/geolocation',
     recognition: '/tools/recognition',
     templates: '/tools/templates',
     climate: '/tools/climate',
-    tasks: '/tools/tasks',
     chatImport: '/tools/chat-import',
     attachments: '/tools/attachments',
-    calendar: '/tools/calendar',
     timeline: '/tools/timeline',
-    announcements: '/tools/announcements',
-    expenses: '/tools/expenses',
     reminders: '/tools/reminders',
 
     distance: '/tools/distance',
@@ -112,7 +114,9 @@ function RoutePage() {
       active: pathname === '/browse/' + section,
     }
   }
-  function tool(to: (typeof tools)[keyof typeof tools]) {
+  function appLink(
+    to: (typeof personal)[keyof typeof personal] | (typeof tools)[keyof typeof tools],
+  ) {
     return {
       render: <Link to={to} activeOptions={{ exact: true, includeSearch: false }} />,
       active: pathname === to,
@@ -130,26 +134,28 @@ function RoutePage() {
       repositories: browse('repositories'),
       projects: browse('projects'),
       discussions: browse('discussions'),
+      schedule: appLink(personal.schedule),
+      tasks: appLink(personal.tasks),
+      announcements: appLink(personal.announcements),
+      expenses: appLink(personal.expenses),
     },
     tools: {
       catalog: {
-        render: <Link to={tools.catalog} search={selection} />,
-        active: pathname === tools.catalog || pathname.startsWith('/tools/'),
+        render: <Link to={tools.catalog} search={selection} activeOptions={{ exact: true }} />,
+        active:
+          (pathname === tools.catalog || pathname.startsWith('/tools/')) &&
+          !Object.values(personal).some((route) => pathname === route),
       },
-      geolocation: tool(tools.geolocation),
-      recognition: tool(tools.recognition),
-      templates: tool(tools.templates),
-      climate: tool(tools.climate),
-      tasks: tool(tools.tasks),
-      chatImport: tool(tools.chatImport),
-      attachments: tool(tools.attachments),
-      calendar: tool(tools.calendar),
-      timeline: tool(tools.timeline),
-      announcements: tool(tools.announcements),
-      expenses: tool(tools.expenses),
-      reminders: tool(tools.reminders),
+      geolocation: appLink(tools.geolocation),
+      recognition: appLink(tools.recognition),
+      templates: appLink(tools.templates),
+      climate: appLink(tools.climate),
+      chatImport: appLink(tools.chatImport),
+      attachments: appLink(tools.attachments),
+      timeline: appLink(tools.timeline),
+      reminders: appLink(tools.reminders),
 
-      distance: tool(tools.distance),
+      distance: appLink(tools.distance),
     },
     projects: (ownerId) => ({
       detail,

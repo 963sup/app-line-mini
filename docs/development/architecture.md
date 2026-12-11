@@ -20,6 +20,10 @@
 
 全域導覽由 Routes 提供具名連結與 Search Params，Workspace Layout 組合 shadcn 外框，Feature 依登入身分啟用來源查詢。Explore 公開目錄與全域授權清單各使用明確的 Repository 查詢契約，Feed 重用 Tools 的 Repository 公告讀取。 [全域入口與來源](../design/global-resource-views.md#全域入口)
 
+## 治理作用域與業務能力
+
+依 [Domain Map 的七種治理作用域](../../src/contexts/domain-map.md#resource-scope-與-business-capability) 描述操作和查詢所在的資源邊界。來源 Context 為每個具名能力定義適用作用域、資料所有權、授權資格與業務政策。跨作用域清單及統計沿來源契約取得同一權威資料，依當前查閱者的來源資格篩選。
+
 ## 原始碼分層
 
 靜態依賴從呼叫者指向公開介面。操作執行時可以呼叫組裝注入的 Adapter。兩個方向由 Port 接合，Context 的 Domain 與 Application 可獨立於 Firebase、LINE 和 TanStack Start 執行。

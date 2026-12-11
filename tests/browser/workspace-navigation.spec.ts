@@ -222,6 +222,10 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
     'All repositories',
     'All Projects',
     'All Discussions',
+    '行程',
+    '待辦',
+    '公告',
+    '核銷',
   ])
 
   const title = '! Explore-' + crypto.randomUUID()
@@ -625,6 +629,10 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
     'Search',
     'Notifications',
     ...entries.map(([label]) => label),
+    '行程',
+    '待辦',
+    '公告',
+    '核銷',
   ])
   for (const [label, path] of entries) {
     await features.getByRole('link', { name: label, exact: true }).click()
@@ -705,6 +713,173 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
   await projectDialog.getByRole('button', { name: '建立專案', exact: true }).click()
   await expect(projectDialog).toBeHidden()
   await expect(content.getByRole('link', { name: mobileProject, exact: true })).toBeVisible()
+})
+
+test('Features 依序導覽行程、待辦、公告及核銷', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  await loginThroughWorkspace(page, baseURL!)
+  const features = page.getByRole('group', { name: 'Features' })
+  const entries = [
+    ['行程', '/tools/calendar'],
+    ['待辦', '/tools/tasks'],
+    ['公告', '/tools/announcements'],
+    ['核銷', '/tools/expenses'],
+  ] as const
+  await expect(features.getByRole('link', { name: /^(行程|待辦|公告|核銷)$/ })).toHaveText(
+    entries.map(([name]) => name),
+  )
+  const catalog = page
+    .locator('a[href]')
+    .and(page.getByRole('link', { name: '業務工具', exact: true }))
+  for (const [name, path] of entries) {
+    const link = features.getByRole('link', { name, exact: true })
+    await link.click()
+    await expect(page).toHaveURL((url) => url.pathname === path)
+    await expect(features.locator('a[data-active]')).toHaveText(name)
+    await expect(link).toHaveAttribute('aria-current', 'page')
+    await expect(catalog).not.toHaveAttribute('aria-current', 'page')
+    await expect(catalog.and(page.locator('[data-active]'))).toHaveCount(0)
+  }
+})
+
+test('手機側欄在 Features 保留順序與選中狀態', async ({ page, baseURL }) => {
+  test.setTimeout(60_000)
+  await page.setViewportSize({ width: 390, height: 850 })
+  await loginThroughWorkspace(page, baseURL!)
+  const toggle = page.getByRole('button', { name: '切換側欄' })
+  const sidebar = page.getByRole('dialog', { name: 'Sidebar' })
+  const features = sidebar.getByRole('group', { name: 'Features' })
+  await toggle.click()
+  await expect(features.getByRole('link', { name: /^(行程|待辦|公告|核銷)$/ })).toHaveText([
+    '行程',
+    '待辦',
+    '公告',
+    '核銷',
+  ])
+  await features.getByRole('link', { name: '核銷' }).click()
+  await expect(sidebar).toHaveCount(0)
+  await expect(page.getByRole('region', { name: '個人核銷' })).toBeVisible()
+  await toggle.click()
+  await expect(features.getByRole('link', { name: '核銷' })).toHaveAttribute('aria-current', 'page')
+  await expect(features.locator('a[data-active]')).toHaveText('核銷')
+})
+
+test('個人行程可從 Features 建立、修改、取消並重新讀取', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  await loginThroughWorkspace(page, baseURL!)
+  await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '行程' }).click()
+  const appointments = page.getByRole('region', { name: '個人行程' })
+  const title = '個人行程 ' + crypto.randomUUID()
+  await appointments.getByRole('button', { name: '安排正式行程' }).click()
+  await appointments.getByLabel('行程標題').fill(title)
+  await appointments.getByLabel('開始（UTC）').fill('2027-01-01T23:30:00Z')
+  await appointments.getByLabel('結束（UTC）').fill('2027-01-02T00:30:00Z')
+  await appointments.getByRole('button', { name: '儲存正式行程' }).click()
+  await expect(appointments.getByRole('button', { name: title, exact: true })).toBeVisible()
+  await appointments.getByRole('button', { name: '修改行程' }).click()
+  await appointments.getByLabel('行程標題').fill(title + ' 修改')
+  await appointments.getByRole('button', { name: '儲存正式行程' }).click()
+  await expect(
+    appointments.getByRole('button', { name: title + ' 修改', exact: true }),
+  ).toBeVisible()
+  await appointments.getByRole('button', { name: '取消正式行程' }).click()
+  const cancelled = appointments.getByRole('button', { name: title + ' 修改（已取消）' })
+  await expect(cancelled).toBeVisible()
+  await page.reload()
+  await cancelled.click()
+  await expect(appointments.getByRole('definition').filter({ hasText: /^已取消$/ })).toBeVisible()
+})
+
+test('個人待辦可從 Features 完成完整狀態循環', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  await loginThroughWorkspace(page, baseURL!)
+  await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '待辦' }).click()
+  const tasks = page.getByRole('region', { name: '個人待辦' })
+  const title = '個人待辦 ' + crypto.randomUUID()
+  await tasks.getByRole('button', { name: '建立待辦' }).click()
+  await tasks.getByLabel('名稱', { exact: true }).fill(title)
+  await tasks.getByRole('button', { name: '建立', exact: true }).click()
+  const row = tasks.getByRole('listitem').filter({ hasText: title })
+  await row.getByRole('button', { name: '編輯' }).click()
+  await tasks.getByLabel('名稱', { exact: true }).fill(title + ' 修改')
+  await tasks.getByRole('button', { name: '儲存修改', exact: true }).click()
+  await expect(row).toContainText(title + ' 修改')
+  await row.getByRole('button', { name: '完成', exact: true }).click()
+  await expect(row.getByText('已完成', { exact: true })).toBeVisible()
+  await row.getByRole('button', { name: '重新開啟' }).click()
+  await expect(row.getByRole('button', { name: '完成', exact: true })).toBeVisible()
+  await row.getByRole('button', { name: '刪除' }).click()
+  await expect(row).toHaveCount(0)
+  await page.reload()
+  await expect(tasks.getByRole('button', { name: '建立待辦' })).toBeVisible()
+  await expect(row).toHaveCount(0)
+})
+
+test('個人公告可從 Features 收件、查閱及標為已讀', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  await loginThroughWorkspace(page, baseURL!)
+  const ownerId = await readAccountId(page.request, baseURL!)
+  const headers = { origin: baseURL! }
+  const repository = await page.request.post('/api/repository/', {
+    headers,
+    data: { ownerId, name: 'announcement-' + crypto.randomUUID() },
+  })
+  expect(repository.ok()).toBe(true)
+  const { id: repositoryId } = (await repository.json()).repository
+  const title = '個人公告 ' + crypto.randomUUID()
+  const published = await page.request.post('/api/content/announcements', {
+    headers,
+    data: {
+      action: 'publish',
+      id: crypto.randomUUID(),
+      ownerId,
+      repositoryId,
+      title,
+      body: '公告正文',
+    },
+  })
+  expect(published.ok()).toBe(true)
+  await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '公告' }).click()
+  const inbox = page.getByRole('region', { name: '個人公告' })
+  const row = inbox.getByRole('listitem').filter({ hasText: title })
+  await row.getByText(title + ' · 未讀', { exact: true }).click()
+  await expect(row.getByText('公告正文')).toBeVisible()
+  await row.getByRole('button', { name: '標為已讀' }).click()
+  await expect(row.getByText(title + ' · 已讀', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(row.getByText(title + ' · 已讀', { exact: true })).toBeVisible()
+})
+
+test('個人核銷可從 Features 選承擔方並申報固定收據', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  await loginThroughWorkspace(page, baseURL!)
+  const payerId = 'organization:' + crypto.randomUUID()
+  const created = await page.request.post('/api/account/manage-owners', {
+    headers: { origin: baseURL! },
+    data: { action: 'create', accountId: payerId, name: '測試費用承擔方' },
+  })
+  expect(created.ok()).toBe(true)
+  await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '核銷' }).click()
+  const expenses = page.getByRole('region', { name: '個人核銷' })
+  const title = '個人核銷 ' + crypto.randomUUID()
+  await expenses.getByRole('button', { name: '新增核銷草稿' }).click()
+  await expenses.getByLabel('費用說明').fill(title)
+  await expenses.getByLabel('金額', { exact: true }).fill('42.25')
+  await expenses.getByRole('button', { name: '儲存草稿' }).click()
+  await expenses.getByLabel(/收據（/).setInputFiles({
+    name: 'receipt.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.4\n%%EOF'),
+  })
+  await expenses.getByRole('button', { name: '附上收據' }).click()
+  await expect(expenses.getByText('已附收據：receipt.pdf')).toBeVisible()
+  await expenses.getByLabel('費用承擔方').selectOption(payerId)
+  await expenses.getByRole('button', { name: '正式申報' }).click()
+  const claim = expenses.getByRole('listitem').filter({ hasText: title })
+  await expect(claim).toContainText('待核銷')
+  await page.reload()
+  await expect(claim).toContainText('測試費用承擔方')
+  await expect(claim).toContainText('待核銷')
 })
 
 test('儀表板無重複導覽，Repository 日曆保留來源範圍', async ({ page, baseURL }) => {

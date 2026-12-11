@@ -11,6 +11,8 @@ export type ExpenseDraft = {
   amount: string
   currency: string
   state: 'awaiting-evidence'
+  version?: number
+  receipt?: ExpenseClaim['evidence'] & { name: string }
 }
 
 /** Keep the source decimal unchanged while validating the original currency and precision. */

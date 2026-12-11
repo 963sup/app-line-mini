@@ -2,7 +2,8 @@
 
 - **MUST** 以固定版次校驗引用，將取消讀取與實體清除分開驗收。
 - **MUST NOT** 未驗權即發布下載定位，或在有效保存約束仍存在時硬刪。
-- **SHOULD** 先核對 Content 的庫內 File 是否已能合法承接具體歸檔旅程。
+- **SHOULD** 分別核對 User Repository 與 Organization Repository 的當前讀權及操作資格；庫內 File 的固定版次由 Content 持有。
 - **SHOULD NOT** 為暫態 LINE 解析複製附件原檔。
 - **MAY** 在獨立保留目的獲批准後以原生 Storage 提供具名版本保存。
 - 現行模組為 announcement 與 file。File 以來源 Repository 的實際完整讀權、Owner 資格及封存狀態驗權，保留原始物件與固定版次。[移交決議](../../../docs/decisions/README.md#decision-0023)。[模型](model.md) · [Port](ports.md)
+- 聚合逐筆沿用來源授權及歸屬世代，驗收去重、撤權及失效。 公告撤回立即從集合移除。

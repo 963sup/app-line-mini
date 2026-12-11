@@ -137,7 +137,7 @@ Principal 是已驗證身分的表示，並非執行驗證的函式；TypeScript
 
 | 契約 | 現有落點與共用邊界 |
 | --- | --- |
-| ResourceRef | 各來源公開契約持有穩定識別及解析規則；Explore 的命中是查詢輸出。現有 ResourceScope 是治理範圍，僅在語意相符時沿用。Core 的 ResourceRef 由 ResourceScope 與 Repository 的 LabelTarget 共用；來源決定 kind、ID 與必要識別範圍。名稱、路由、當前 Owner、可見性、版本和 SDK 文件參照各由實際契約承擔。 |
+| ResourceRef | 各來源公開契約持有穩定識別及解析規則；Explore 的命中是查詢輸出。現有 ResourceScope 定位既有操作中的資源種類與 ID。七種治理作用域由來源依當前父資源或所有權解讀。[治理詞彙](../contexts/domain-map.md#resource-scope-與-business-capability)Core 的 ResourceRef 由 ResourceScope 與 Repository 的 LabelTarget 共用；來源決定 kind、ID 與必要識別範圍。名稱、路由、當前 Owner、可見性、版本和 SDK 文件參照各由實際契約承擔。 |
 | ActorRef | 沿用 Core Principal 傳遞已驗證 subject。若事件或稽核需引用行為人，引用本身只定位行為人，服務或委派語意由來源契約定義。信任來自伺服器認證入口。 |
 | Authorization | IAM 負責有效資格，來源定義 Action、揭露面與業務政策。Repository Issue 讀寫與 Project 清單沿用 matchesExpectedSubject；角色、授權快照、拒絕口徑與稽核歸原所有者。 |
 | Query | 重用 OperationContract 與具名查詢 Port。篩選、排序、授權範圍與結果由查詢所有者定義。收件匣的 URL 篩選、查詢 Port 與輸出沿用 Core 游標協定；Explore 全域清單也使用 CursorContinuation。TanStack Query options 留在 App。 |

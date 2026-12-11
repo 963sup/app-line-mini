@@ -9,8 +9,24 @@ const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
 const scope = { ownerId: id, repositoryId: id, id }
 const title = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(512))
 const body = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(8_192))
+const expectedSubject = v.pipe(v.string(), v.nonEmpty(), v.maxLength(128))
 
 const actions = {
+  inbox: {
+    operationId: 'content.announcement.inbox',
+    input: v.object({ action: v.literal('inbox'), expectedSubject }),
+  },
+  markRead: {
+    operationId: 'content.announcement.markRead',
+    input: v.object({ ...scope, action: v.literal('markRead'), version, expectedSubject }),
+  },
+  feed: {
+    operationId: 'content.announcement.feed',
+    input: v.object({
+      action: v.literal('feed'),
+      references: v.pipe(v.array(v.object(scope)), v.maxLength(30)),
+    }),
+  },
   read: {
     operationId: 'content.announcement.read',
     input: v.object({ ...scope, action: v.literal('read') }),
@@ -27,6 +43,9 @@ const actions = {
 
 const input = v.variant('action', [
   actions.read.input,
+  actions.inbox.input,
+  actions.markRead.input,
+  actions.feed.input,
   actions.publish.input,
   actions.withdraw.input,
 ])
@@ -43,6 +62,13 @@ export const contract = {
   actions,
   input,
   output: v.union([
+    v.object({
+      status: v.literal('ok'),
+      announcements: v.array(
+        v.object({ ...scope, record, read: v.boolean(), repositoryName: v.string() }),
+      ),
+    }),
+    v.object({ status: v.literal('ok'), entries: v.array(v.object({ ...scope, record })) }),
     v.object({ status: v.literal('ok'), record: v.optional(record) }),
     v.object({
       status: v.picklist(['forbidden', 'unauthenticated', 'invalid', 'conflict', 'not-found']),

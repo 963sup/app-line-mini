@@ -19,12 +19,15 @@ export async function manageProjectTask(
   const current = await store.read()
   if (current === null) return { status: 'forbidden' } as const
   if (command.action === 'read')
-    return current
+    return current && current.deletedAt === undefined
       ? ({ status: 'ok', record: current } as const)
       : ({ status: 'not-found' } as const)
   if (
     !current &&
-    (command.action === 'edit' || (command.action === 'complete' && !command.confirmed))
+    (command.action === 'edit' ||
+      command.action === 'reopen' ||
+      command.action === 'delete' ||
+      (command.action === 'complete' && !command.confirmed))
   )
     return { status: 'not-found' } as const
   const record = changeProjectTask(current, command)
