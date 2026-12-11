@@ -78,3 +78,5 @@ export {
   readManualWorkflow,
   retryManualWorkflows,
 } from '../application/commands/actions/manual-workflow.ts'
+
+export { submitManualWorkflow } from '../application/commands/actions/manual-workflow.ts'

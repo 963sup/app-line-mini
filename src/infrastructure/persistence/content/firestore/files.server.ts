@@ -2,6 +2,7 @@ type RepositoryScope = {
   repositoryId: string
   ownerId: string
   ownerVersion: number | null
+  ownerGeneration?: number
   subject: string
 }
 /** Source authorization is injected; Content owns the file and revision documents. */

@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { prepareConversationOperation } from '../../../application/commands/conversation/prepare-conversation-operation.ts'
+import {
+  sameAttachmentTarget,
+  archiveConversationAttachment,
+} from '../../../application/commands/conversation/archive-attachment.ts'
 import type { Conversation } from '../../../domain/conversation/conversation.ts'
 
 test('訂閱僅可送給本人，取消不需要收件人識別', async () => {
@@ -74,4 +78,35 @@ test('訂閱僅可送給本人，取消不需要收件人識別', async () => {
     'ok',
   )
   assert.ok(!record.digest)
+})
+
+test('附件發布必須維持原來源、操作者與歸屬世代，未授權及外部網址不下載', async () => {
+  const target = { repositoryId: 'repo', ownerId: 'org', subject: 'owner', ownerGeneration: 1 }
+  assert.equal(sameAttachmentTarget(target, { ...target }), true)
+  for (const changed of [
+    undefined,
+    { ...target, ownerGeneration: 2 },
+    { ...target, ownerId: 'other' },
+    { ...target, repositoryId: 'other' },
+    { ...target, subject: 'other' },
+  ])
+    assert.equal(sameAttachmentTarget(target, changed), false)
+  const event = {
+    kind: 'message',
+    id: 'message',
+    at: 1,
+    author: 'author',
+    text: 'receipt',
+    attachment: 'file',
+  } as const
+  const ports = {
+    authorize: async () => undefined,
+    download: async () => assert.fail('not authorized'),
+    publish: async () => assert.fail('not authorized'),
+  }
+  await archiveConversationAttachment(event, 10, ports)
+  await archiveConversationAttachment({ ...event, externalContent: true }, 10, {
+    ...ports,
+    authorize: async () => assert.fail('external'),
+  })
 })

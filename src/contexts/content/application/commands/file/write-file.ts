@@ -12,3 +12,19 @@ export async function writeFile(command: FileWrite, canManage: boolean, write: W
   )
   return revision ? ({ status: 'ok', ...revision } as const) : ({ status: 'conflict' } as const)
 }
+
+/**
+ * Stage an immutable object, then publish its revision through the source transaction.
+ * Acknowledged denial/replay permits cleanup of only this attempt's object.
+ * A thrown commit has unknown outcome: retain the object, since a committed revision may reference it.
+ */
+export async function publishFileRevision(
+  stage: () => Promise<FileWrite['file']>,
+  commit: (file: FileWrite['file']) => Promise<Awaited<ReturnType<typeof writeFile>> | undefined>,
+  discard: (path: string) => Promise<unknown>,
+) {
+  const file = await stage()
+  const result = await commit(file)
+  if (result?.status !== 'ok' || result.path !== file.path) await discard(file.path)
+  return result
+}

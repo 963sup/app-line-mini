@@ -171,3 +171,29 @@ export async function retryManualWorkflows(
   )
   return results.filter((r) => r.status === 'rejected').length
 }
+
+/**
+ * An accepted dispatch/rerun is durable before attempting execution.
+ * Failure of the opportunistic execution leaves the committed queue available for retry.
+ */
+export async function submitManualWorkflow(
+  subject: string,
+  input: WorkflowCommand,
+  store: WorkflowStore,
+  facts: Parameters<typeof manageManualWorkflow>[3],
+  reportPending: (error: unknown) => void,
+) {
+  const result = await manageManualWorkflow(subject, input, store, facts)
+  if (
+    result.status === 'ok' &&
+    result.runId &&
+    (input.action === 'dispatch' || input.action === 'rerun')
+  ) {
+    try {
+      await executeManualWorkflow(input, result.runId, store)
+    } catch (error) {
+      reportPending(error)
+    }
+  }
+  return result
+}

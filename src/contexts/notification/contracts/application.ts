@@ -7,3 +7,5 @@ export {
 } from '../application/event-handlers/delivery/line-group-issue-closed.ts'
 export { eligibleForGroupDelivery } from '../domain/delivery/group-delivery.ts'
 export { changeThreadFlags } from '../domain/inbox/thread.ts'
+
+export { markVisibleAnnouncementRead } from '../application/commands/inbox/mark-announcement-read.ts'

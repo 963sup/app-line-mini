@@ -1,3 +1,4 @@
+import { createHash, randomUUID } from 'node:crypto'
 import { serverEnv } from '../../../../../environments/server.server.ts'
 import { isLoopbackEmulator } from '../../emulators/address.ts'
 import { adminApp } from '../../admin/app.server.ts'
@@ -35,4 +36,19 @@ export function readObject(path: string) {
 }
 export function discardObject(path: string) {
   return objectRequest('/' + encodeURIComponent(path), { method: 'DELETE' })
+}
+
+/** Stage an immutable repository object at a fresh path; metadata becomes authoritative only on publication. */
+export async function stageRepositoryFile(repositoryId: string, file: File) {
+  const path = 'repositories/' + repositoryId + '/revisions/' + randomUUID()
+  const metadata = {
+    path,
+    name: file.name,
+    size: file.size,
+    sha256: createHash('sha256')
+      .update(Buffer.from(await file.arrayBuffer()))
+      .digest('hex'),
+  }
+  await saveObject(path, file)
+  return metadata
 }

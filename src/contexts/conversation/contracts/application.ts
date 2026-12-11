@@ -29,3 +29,13 @@ export {
   permitsConversationScope,
 } from '../application/queries/conversation/permits-conversation-policy.ts'
 export { confirmedTools, type Tool } from '../domain/confirmed-item/confirmed-tools.ts'
+
+export {
+  archiveConversationAttachment,
+  sameAttachmentTarget,
+  type AttachmentTarget,
+} from '../application/commands/conversation/archive-attachment.ts'
+
+export { continueConversationOperation } from '../application/commands/conversation/prepare-conversation-operation.ts'
+
+export { prepareConversationBatches } from '../application/commands/conversation/process-conversation-sources.ts'

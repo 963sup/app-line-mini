@@ -20,3 +20,10 @@ export {
   removeSponsorBookmark,
   unpublishSponsorPage,
 } from '../application/commands/sponsors/manage-sponsors.ts'
+
+export { joinInvitedMembership } from '../application/services/ownership/ownership.ts'
+
+export {
+  removeProfileWithIdentity,
+  retryIdentityDeletionJobs,
+} from '../application/commands/identity/delete-firebase-identity.ts'

@@ -9,10 +9,12 @@ import {
   readConversationReviewInbox,
   readConversationTools,
   prepareConversationOperation,
+  continueConversationOperation,
   commitConversationSummary,
   permitsConversationPolicy,
   permitsConversationScope,
   collectConversationBatch,
+  prepareConversationBatches,
   extractPendingCandidates,
   processConversationSources,
   type ConversationSourceStore,
@@ -95,60 +97,39 @@ export async function collectConversationEvents(
   events: { groupId: string; event: ConversationEvent }[],
   db = adminFirestore(),
 ) {
-  const groups = new Map<string, ConversationEvent[]>()
-  for (const { groupId, event } of events) {
-    const batch = groups.get(groupId) ?? []
-    batch.push(event)
-    groups.set(groupId, batch)
-  }
-  const pending: (() => Promise<unknown>)[] = []
-  for (const [groupId, batch] of groups) {
-    const collected = await collectBatch(destination, groupId, batch, db)
-    if (!collected) continue
-    const { archivePolicyId, pendingPolicyId } = collected
-    if (archivePolicyId) {
-      for (const event of batch) {
-        if (event.kind !== 'message' || !event.attachment) continue
-        pending.push(() =>
-          archiveLineAttachment(db, event, [destination, groupId, archivePolicyId], (tx) =>
-            withFirestoreTransactionScope(db, tx, async (scope) => {
-              const record = await conversations(db, destination, groupId).read(tx)
-              if (
-                record?.policy.id !== archivePolicyId ||
-                !record.policy.archiveAttachmentsToFiles ||
-                !record.policy.authors.includes(event.author) ||
-                !record.messages.some(
-                  (message) =>
-                    message.id === event.id &&
-                    message.at === event.at &&
-                    message.attachment === event.attachment,
-                ) ||
-                !(await conversationPermitted(scope, groupId, record))
-              )
-                return
-              const { resource, subject } = record.policy
-              const repository = await readRepositorySummary(scope, resource.id, subject)
-              if (repository?.ownerAccess?.canManage && !repository.archived)
-                return { repositoryId: resource.id, ownerId: repository.ownerId, subject }
-            }),
-          ),
-        )
-      }
-    }
-    if (pendingPolicyId)
-      pending.push(() => processLineConversationSources(destination, groupId, pendingPolicyId, db))
-  }
-  return async () => {
-    const errors: unknown[] = []
-    for (const work of pending) {
-      try {
-        await work()
-      } catch (error) {
-        errors.push(error)
-      }
-    }
-    if (errors.length) throw new AggregateError(errors, '群組待處理來源需要重送')
-  }
+  return prepareConversationBatches(events, {
+    collect: (groupId, batch) => collectBatch(destination, groupId, batch, db),
+    archive: (groupId, archivePolicyId, event) =>
+      archiveLineAttachment(db, event, [destination, groupId, archivePolicyId], (tx) =>
+        withFirestoreTransactionScope(db, tx, async (scope) => {
+          const record = await conversations(db, destination, groupId).read(tx)
+          if (
+            record?.policy.id !== archivePolicyId ||
+            !record.policy.archiveAttachmentsToFiles ||
+            !record.policy.authors.includes(event.author) ||
+            !record.messages.some(
+              (message) =>
+                message.id === event.id &&
+                message.at === event.at &&
+                message.attachment === event.attachment,
+            ) ||
+            !(await conversationPermitted(scope, groupId, record))
+          )
+            return
+          const { resource, subject } = record.policy
+          const repository = await readRepositorySummary(scope, resource.id, subject)
+          if (repository?.ownerAccess?.canManage && !repository.archived)
+            return {
+              repositoryId: resource.id,
+              ownerId: repository.ownerId,
+              ownerGeneration: repository.ownerGeneration,
+              subject,
+            }
+        }),
+      ),
+    process: (groupId, policyId) =>
+      processLineConversationSources(destination, groupId, policyId, db),
+  })
 }
 
 function conversationSourceStore(
@@ -251,44 +232,42 @@ export async function operateConversation(
       ? { readOnly: true }
       : { readOnly: false },
   )
-  if (prepare.status === 'retry') {
-    // 重送與人工恢復共用同一工作集合；政策失效時不得藉重試延長期限或復原舊來源。
-    await processLineConversationSources(destination, groupId, prepare.record.policy.id, db)
-    return { status: 'ok' } as const
-  }
-  if (prepare.status === 'recompute') {
-    await extractPendingCandidates(
-      conversationSourceStore(destination, groupId, prepare.record.policy.id, db),
-      extractConversationCandidates,
-      randomUUID,
-    )
-    return { status: 'ok' } as const
-  }
-  if (prepare.status !== 'ready') return prepare
-  const summary = await summarizeConversation(
-    prepare.record,
-    provider,
-    input.action === 'conversation-ask' ? input.question : undefined,
-    subject,
-  )
-  return db.runTransaction(
-    (tx) =>
-      withFirestoreTransactionScope(db, tx, async (scope) => {
-        const current = await store.read(tx)
-        return commitConversationSummary(
-          prepare.record,
-          current,
-          summary,
-          input.action === 'conversation-ask',
-          {
-            permitted: (record) => conversationPermitted(scope, groupId, record),
-            actorHasBinding: async () => !!(await activeBinding(scope, resource, groupId, subject)),
-            save: (next) => store.save(tx, next),
-          },
-        )
-      }),
-    action === 'conversation-ask' ? { readOnly: true } : { readOnly: false },
-  )
+  return continueConversationOperation(prepare, {
+    retry: (record) => processLineConversationSources(destination, groupId, record.policy.id, db),
+    recompute: (record) =>
+      extractPendingCandidates(
+        conversationSourceStore(destination, groupId, record.policy.id, db),
+        extractConversationCandidates,
+        randomUUID,
+      ),
+    summarize: async (record) => {
+      const summary = await summarizeConversation(
+        record,
+        provider,
+        input.action === 'conversation-ask' ? input.question : undefined,
+        subject,
+      )
+      return db.runTransaction(
+        (tx) =>
+          withFirestoreTransactionScope(db, tx, async (scope) => {
+            const current = await store.read(tx)
+            return commitConversationSummary(
+              record,
+              current,
+              summary,
+              input.action === 'conversation-ask',
+              {
+                permitted: (record) => conversationPermitted(scope, groupId, record),
+                actorHasBinding: async () =>
+                  !!(await activeBinding(scope, resource, groupId, subject)),
+                save: (next) => store.save(tx, next),
+              },
+            )
+          }),
+        input.action === 'conversation-ask' ? { readOnly: true } : { readOnly: false },
+      )
+    },
+  })
 }
 
 /** 群組指定摘要只私送已驗證且具有來源管理權的操作者。 */

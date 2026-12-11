@@ -214,3 +214,31 @@ export async function prepareConversationOperation(
     } as const
   return { status: 'ready', record } as const
 }
+
+/**
+ * Continue only the work accepted by the committed preparation. Provider work never runs
+ * inside the retriable preparation or publication transaction.
+ */
+export async function continueConversationOperation(
+  prepared: Awaited<ReturnType<typeof prepareConversationOperation>>,
+  ports: {
+    retry(record: Conversation): Promise<unknown>
+    recompute(record: Conversation): Promise<unknown>
+    summarize(
+      record: Conversation,
+    ): Promise<
+      Awaited<ReturnType<typeof import('./summarize-conversation.ts').commitConversationSummary>>
+    >
+  },
+) {
+  if (prepared.status === 'retry') {
+    await ports.retry(prepared.record)
+    return { status: 'ok' } as const
+  }
+  if (prepared.status === 'recompute') {
+    await ports.recompute(prepared.record)
+    return { status: 'ok' } as const
+  }
+  if (prepared.status === 'ready') return ports.summarize(prepared.record)
+  return prepared
+}

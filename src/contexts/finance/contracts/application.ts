@@ -19,3 +19,5 @@ export type { ExpenseDraft } from '../domain/expense-claim/expense-draft.ts'
 export { conversationClaimId } from '../domain/expense-claim/expense-claim.ts'
 export { expenseMinorUnits } from '../domain/expense-claim/expense-draft.ts'
 export { summarizeApprovedClaims } from '../application/queries/expense-claim/summarize-approved-claims.ts'
+
+export { managePersonalExpense } from '../application/commands/expense-claim/manage-expense-draft.ts'

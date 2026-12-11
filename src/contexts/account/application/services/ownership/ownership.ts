@@ -86,3 +86,25 @@ export function ownershipServices(
     },
   }
 }
+
+/**
+ * Complete IAM's already-authorized invitation grant within its transaction.
+ * The caller binds all ports to that same scope; no membership write occurs on stale versions.
+ */
+export async function joinInvitedMembership(
+  accountId: string,
+  uid: string,
+  version: number,
+  ports: {
+    read(id: string): Promise<OwnershipRecord | undefined>
+    save(id: string, version: number, members: string[]): Promise<boolean>
+    publishAccessChange(uid: string): void
+  },
+) {
+  const current = await ports.read(accountId)
+  if (!current || current.version !== version) return false
+  if (current.members.includes(uid)) return true
+  const saved = await ports.save(accountId, version, [...current.members, uid])
+  if (saved) ports.publishAccessChange(uid)
+  return saved
+}

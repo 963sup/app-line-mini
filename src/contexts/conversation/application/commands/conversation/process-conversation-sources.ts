@@ -105,3 +105,53 @@ export async function extractPendingCandidates(
   }
   if (record?.extractionPending?.length) throw Error('群組來源持續變更，請重送待抽取工作')
 }
+
+/**
+ * Persist every group's source batch before executing any external work. A failing attachment
+ * cannot prevent a later group's collection/revocation from being durably observed.
+ */
+export async function prepareConversationBatches(
+  events: { groupId: string; event: ConversationEvent }[],
+  ports: {
+    collect(
+      groupId: string,
+      events: ConversationEvent[],
+    ): Promise<{ archivePolicyId?: string; pendingPolicyId?: string } | undefined>
+    archive(
+      groupId: string,
+      policyId: string,
+      event: Extract<ConversationEvent, { kind: 'message' | 'edit' }>,
+    ): Promise<unknown>
+    process(groupId: string, policyId: string): Promise<unknown>
+  },
+) {
+  const groups = new Map<string, ConversationEvent[]>()
+  for (const { groupId, event } of events) {
+    const batch = groups.get(groupId) ?? []
+    batch.push(event)
+    groups.set(groupId, batch)
+  }
+  const pending: (() => Promise<unknown>)[] = []
+  for (const [groupId, batch] of groups) {
+    const collected = await ports.collect(groupId, batch)
+    if (!collected) continue
+    const { archivePolicyId, pendingPolicyId } = collected
+    if (archivePolicyId)
+      for (const event of batch) {
+        if (event.kind !== 'message' || !event.attachment) continue
+        pending.push(() => ports.archive(groupId, archivePolicyId, event))
+      }
+    if (pendingPolicyId) pending.push(() => ports.process(groupId, pendingPolicyId))
+  }
+  return async () => {
+    const errors: unknown[] = []
+    for (const work of pending) {
+      try {
+        await work()
+      } catch (error) {
+        errors.push(error)
+      }
+    }
+    if (errors.length) throw new AggregateError(errors, '群組待處理來源需要重送')
+  }
+}

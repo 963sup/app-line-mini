@@ -38,3 +38,64 @@ export async function runFollowUp(
   store.save(run)
   return { status: 'ok', run } as const
 }
+
+/**
+ * Resolve the two source endpoints within the caller's atomic scope before using a Run receipt.
+ * Store and Issue creation are provided by their respective owners, not by this policy.
+ */
+export async function runScopedFollowUp(
+  command: FollowUpCommand,
+  actor: string,
+  destinationIssueId: string,
+  ports: {
+    readOwner(): Promise<{ canManage: boolean; ownerVersion: number | null } | undefined>
+    readRepository(
+      id: string,
+    ): Promise<{ ownerId: string; ownerGeneration: number; canWrite: boolean } | undefined>
+    store(ownership: { sourceGeneration: number; destinationGeneration: number }): FollowUpStore
+    readIssue(): Promise<{ repositoryId: string; closeReason: string | null } | undefined>
+    createIssue(
+      target: {
+        repositoryId: string
+        ownerId: string
+        ownerVersion: number | null
+        subject: string
+      },
+      id: string,
+      title: string,
+    ): Promise<boolean>
+  },
+) {
+  const [owner, source, destination] = await Promise.all([
+    ports.readOwner(),
+    ports.readRepository(command.sourceRepositoryId),
+    ports.readRepository(command.destinationRepositoryId),
+  ])
+  if (
+    !source ||
+    source.ownerId !== command.ownerId ||
+    !destination ||
+    destination.ownerId !== command.ownerId
+  )
+    return owner?.canManage
+      ? ({ status: 'not-found' } as const)
+      : ({ status: 'forbidden' } as const)
+  const target = {
+    repositoryId: command.destinationRepositoryId,
+    ownerId: command.ownerId,
+    ownerVersion: owner?.ownerVersion ?? null,
+    subject: actor,
+  }
+  return runFollowUp(
+    command,
+    actor,
+    { canExecute: Boolean(owner?.canManage), destinationWritable: destination.canWrite },
+    ports.store({
+      sourceGeneration: source.ownerGeneration,
+      destinationGeneration: destination.ownerGeneration,
+    }),
+    ports.readIssue,
+    destinationIssueId,
+    (id, title) => ports.createIssue(target, id, title),
+  )
+}

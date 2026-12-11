@@ -171,3 +171,85 @@ export async function manageExpenseDraft(
   }
   return { status: 'ok', record: draft } as const
 }
+
+type PersonalExpenseIntent = (
+  | ({ action: 'createDraft'; version?: never } & {
+      title: string
+      amount: string
+      currency: ExpenseClaim['currency']
+    })
+  | ({ action: 'updateDraft'; version: number } & {
+      title: string
+      amount: string
+      currency: ExpenseClaim['currency']
+    })
+  | {
+      action: 'attachReceipt'
+      version: number
+      receipt: { name: string; mediaType: string; data: string }
+    }
+  | { action: 'submitPersonal'; payerId: string; version: number }
+  | { action: 'approvePersonal' | 'rejectPersonal'; submitter: string; version: number }
+) & { id: string }
+
+/** All personal draft/claim checks and evidence writes participate in the caller's one transaction. */
+export async function managePersonalExpense(
+  input: PersonalExpenseIntent,
+  subject: string,
+  ports: {
+    stores(
+      userId: string,
+      id: string,
+    ): { draft: ExpenseDraftStore<PersonalExpenseDraft>; claim: ExpenseClaimStore }
+    prepareReceipt(receipt: {
+      name: string
+      mediaType: string
+      data: string
+    }): (() => NonNullable<PersonalExpenseDraft['receipt']>) | undefined
+    evidenceExists(userId: string, ref: ExpenseClaim['evidence']): Promise<boolean>
+    payerAccess(payerId: string): Promise<{ canManage: boolean } | undefined>
+  },
+) {
+  const userId = 'submitter' in input ? input.submitter : subject
+  const stores = ports.stores(userId, input.id)
+  const checkReceipt = (reference: ExpenseClaim['evidence']) =>
+    ports.evidenceExists(userId, reference)
+  if (
+    input.action === 'createDraft' ||
+    input.action === 'updateDraft' ||
+    input.action === 'attachReceipt'
+  ) {
+    if (await stores.claim.read()) return { status: 'conflict' } as const
+    if (input.action !== 'attachReceipt') {
+      const { id, title, amount, currency } = input
+      const version = input.action === 'updateDraft' ? input.version : undefined
+      return saveUserExpenseDraft({ id, title, amount, currency, version }, subject, stores.draft)
+    }
+    const attach = ports.prepareReceipt(input.receipt)
+    if (!attach) return { status: 'invalid' } as const
+    return attachUserExpenseReceipt(input.version, stores.draft, attach)
+  }
+  const payerId =
+    input.action === 'submitPersonal' ? input.payerId : (await stores.claim.read())?.payerId
+  if (!payerId?.startsWith('organization:')) return { status: 'forbidden' } as const
+  const owner = await ports.payerAccess(payerId)
+  const access = {
+    subject,
+    archived: false,
+    canManage: owner?.canManage === true,
+    organizationMember: owner !== undefined,
+  }
+  if (input.action === 'submitPersonal')
+    return submitUserExpenseDraft(input, access, stores, checkReceipt)
+  return manageExpenseClaim(
+    {
+      ownerId: userId,
+      id: input.id,
+      action: input.action === 'approvePersonal' ? 'approve' : 'reject',
+      version: input.version,
+    },
+    access,
+    stores.claim,
+    checkReceipt,
+  )
+}

@@ -1,4 +1,5 @@
 /** @publicServerContract */
+import { joinInvitedMembership } from '../../../contexts/account/contracts/application.ts'
 import type { RepositoryRole } from '../../../contexts/iam/contracts/index.ts'
 import { firestoreOwnership } from '../../../infrastructure/persistence/account/firestore/ownership.server.ts'
 import { markAccountAccessChange } from '../../../infrastructure/persistence/account/firestore/mark-account-access-change.server.ts'
@@ -117,12 +118,9 @@ export async function joinInvitedAccount(
 ) {
   const { db, transaction } = firestoreTransaction(scope)
   const ownership = firestoreOwnership(db)
-  const current = await ownership.read(accountId, transaction)
-  if (!current || current.version !== version) return false
-  if (current.members.includes(uid)) return true
-  const saved = await ownership.saveWith(transaction, accountId, version, {
-    members: [...current.members, uid],
+  return joinInvitedMembership(accountId, uid, version, {
+    read: (id) => ownership.read(id, transaction),
+    save: (id, expected, members) => ownership.saveWith(transaction, id, expected, { members }),
+    publishAccessChange: (id) => publishAccountAccessChange(scope, id),
   })
-  if (saved) publishAccountAccessChange(scope, uid)
-  return saved
 }

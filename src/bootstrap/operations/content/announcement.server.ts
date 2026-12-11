@@ -16,6 +16,7 @@ import {
   announcementStore,
   listNativeAnnouncements,
 } from '../../../infrastructure/persistence/content/firestore/announcement.server.ts'
+import { markVisibleAnnouncementRead } from '../../../contexts/notification/contracts/application.ts'
 import { announcementReadReceipt } from '../../../infrastructure/persistence/notification/firestore/announcement-read.server.ts'
 import { listMyAccountsForActor } from '../account/directory/list-my-accounts.server.ts'
 import {
@@ -136,19 +137,19 @@ export function markAnnouncementRead(
       const repository = await readRepositorySummary(scope, target.repositoryId, subject)
       if (!repository || repository.ownerId !== target.ownerId)
         return { status: 'not-found' } as const
-      const current = await manageAnnouncement(
-        { ...target, action: 'read' },
-        { canManage: false, archived: repository.archived },
-        announcementStore(db, tx, target, repository.ownerGeneration),
+      return markVisibleAnnouncementRead(
+        target.version,
+        () =>
+          manageAnnouncement(
+            { ...target, action: 'read' },
+            { canManage: false, archived: repository.archived },
+            announcementStore(db, tx, target, repository.ownerGeneration),
+          ),
+        announcementReadReceipt(db, tx, subject, {
+          ...target,
+          ownerGeneration: repository.ownerGeneration,
+        }),
       )
-      if (current.status !== 'ok' || !current.record) return current
-      if (current.record.version !== target.version) return { status: 'conflict' } as const
-      const receipt = announcementReadReceipt(db, tx, subject, {
-        ...target,
-        ownerGeneration: repository.ownerGeneration,
-      })
-      if ((await receipt.read()) !== target.version) receipt.mark(target.version)
-      return { status: 'ok' } as const
     }),
   )
 }

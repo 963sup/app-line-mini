@@ -3,7 +3,7 @@ import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreFiles } from '../../../../../bootstrap/dependencies/content/firestore/files.server.ts'
 import { firestoreRepositories } from '../../../../../bootstrap/dependencies/repository/firestore/repository.server.ts'
-import { writeFile } from '../../../application/commands/file/write-file.ts'
+import { publishFileRevision, writeFile } from '../../../application/commands/file/write-file.ts'
 
 test('File 依請求重送、版本衝突及 Repository 封存保護不可變的歷史', async (t) => {
   const db = firestoreTest(t)
@@ -64,4 +64,69 @@ test('File 依請求重送、版本衝突及 Repository 封存保護不可變的
     ],
   )
   assert.equal(await store.remove('owner', 'repo'), false)
+})
+
+// Verify acknowledgement semantics at the real revision store, not a mock success response.
+test('檔案發布重送只清理本次暫存物件，提交結果未知時保留可能已被引用的物件', async (t) => {
+  const db = firestoreTest(t)
+  await db.doc('users/owner').set({ displayName: 'owner' })
+  await firestoreRepositories(db).create({
+    id: 'repo',
+    name: 'Docs',
+    owner: { id: 'owner', kind: 'User' },
+  })
+  const write = firestoreFiles(db).writer({
+    repositoryId: 'repo',
+    ownerId: 'owner',
+    subject: 'owner',
+    ownerVersion: null,
+  })
+  const removed: string[] = []
+  const object = (path: string) => ({ path, name: 'receipt', size: 4, sha256: 'stable-hash' })
+  const commit = (file: ReturnType<typeof object>) =>
+    writeFile({ action: 'create', requestId: 'fixed', title: 'Receipt', file }, true, write)
+  const discard = async (path: string) => {
+    removed.push(path)
+  }
+  const first = await publishFileRevision(async () => object('first'), commit, discard)
+  assert.equal(first?.status, 'ok')
+  assert.deepEqual(await publishFileRevision(async () => object('replay'), commit, discard), first)
+  assert.deepEqual(removed, ['replay'])
+  await assert.rejects(
+    publishFileRevision(
+      async () => object('uncertain'),
+      async (file) => {
+        await writeFile({ action: 'create', requestId: 'new', title: 'Receipt', file }, true, write)
+        throw Error('commit acknowledgement lost')
+      },
+      discard,
+    ),
+    /acknowledgement lost/,
+  )
+  assert.deepEqual(removed, ['replay'])
+  assert.equal((await db.collection('fileRevisions').get()).size, 2)
+})
+
+test('上傳前取得的庫歸屬世代不能在移轉後復用', async (t) => {
+  const db = firestoreTest(t)
+  await db.doc('users/owner').set({ displayName: 'owner' })
+  const repositories = firestoreRepositories(db)
+  await repositories.create({ id: 'repo', name: 'Docs', owner: { id: 'owner', kind: 'User' } })
+  const scope = { repositoryId: 'repo', ownerId: 'owner', subject: 'owner', ownerVersion: null }
+  const access = await repositories.actorAccess('repo', 'owner')
+  assert.equal(access?.ownerGeneration, 0)
+  const stale = firestoreFiles(db).writer({ ...scope, ownerGeneration: access!.ownerGeneration })
+  // A transfer out and back has the same owner but a different generation.
+  await db.doc('repositories/repo').update({ ownerGeneration: 2 })
+  const command = {
+    action: 'create',
+    requestId: 'after-transfer',
+    title: 'Evidence',
+    file: { path: 'staged', name: 'receipt', size: 4, sha256: 'hash' },
+  } as const
+  assert.deepEqual(await writeFile(command, true, stale), { status: 'conflict' })
+  assert.equal((await db.collection('fileRevisions').get()).size, 0)
+  const current = firestoreFiles(db).writer({ ...scope, ownerGeneration: 2 })
+  assert.equal((await writeFile(command, true, current)).status, 'ok')
+  assert.equal((await db.collection('fileRevisions').get()).size, 1)
 })

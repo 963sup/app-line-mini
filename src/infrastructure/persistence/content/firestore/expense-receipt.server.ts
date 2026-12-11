@@ -26,3 +26,17 @@ export async function expenseReceiptExists(
   const record = await tx.get(db.collection('fileRevisions').doc(reference.revisionId))
   return record.get('userId') === userId && record.get('fileId') === reference.fileId
 }
+
+/** Decode and check the receipt representation before the caller schedules an immutable evidence write. */
+export function decodeExpenseReceipt(receipt: { mediaType: string; data: string }) {
+  const bytes = Buffer.from(receipt.data, 'base64')
+  if (bytes.length > 262_144 || bytes.toString('base64') !== receipt.data) return
+  const signature = (
+    {
+      'image/png': '89504e470d0a1a0a',
+      'image/jpeg': 'ffd8ff',
+      'application/pdf': '255044462d',
+    } as Record<string, string>
+  )[receipt.mediaType]
+  if (signature && bytes.toString('hex', 0, signature.length / 2) === signature) return bytes
+}

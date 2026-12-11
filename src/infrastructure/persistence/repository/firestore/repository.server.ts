@@ -45,6 +45,8 @@ export type RepositoryScope = {
   repositoryId: string
   ownerId: string
   ownerVersion: number | null
+  /** When an external effect precedes this transaction, pin the observed ownership generation. */
+  ownerGeneration?: number
   subject: string
 }
 
@@ -415,10 +417,15 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     async actorAccess(id: string, subject: string, ownerId?: string) {
       return db.runTransaction(
         async (tx) => {
-          const access = await this.permission(tx, id, subject)
-          if (!access?.canRead || (ownerId !== undefined && access.ownerId !== ownerId))
+          const current = await authorization(tx, id, subject)
+          const access = current?.access
+          if (!current || !access?.canRead || (ownerId !== undefined && access.ownerId !== ownerId))
             return undefined
-          return { ...access, canManage: access.writeRole }
+          return {
+            ...access,
+            ownerGeneration: current.repository.ownerGeneration ?? 0,
+            canManage: access.writeRole,
+          }
         },
         { readOnly: true },
       )
@@ -463,7 +470,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       if (
         !result ||
         result.access.ownerId !== input.ownerId ||
-        (input.ownerVersion !== null && result.access.ownerVersion !== input.ownerVersion)
+        (input.ownerVersion !== null && result.access.ownerVersion !== input.ownerVersion) ||
+        (input.ownerGeneration !== undefined &&
+          (result.repository.ownerGeneration ?? 0) !== input.ownerGeneration)
       )
         return undefined
       if (
