@@ -34,6 +34,7 @@ import { Route as MiniAppToolsCalendarRouteRouteImport } from './routes/_mini-ap
 import { Route as MiniAppToolsChatImportRouteRouteImport } from './routes/_mini-app/tools/chat-import/route'
 import { Route as MiniAppToolsClimateRouteRouteImport } from './routes/_mini-app/tools/climate/route'
 import { Route as MiniAppToolsDistanceRouteRouteImport } from './routes/_mini-app/tools/distance/route'
+import { Route as MiniAppToolsExpenseReviewRouteRouteImport } from './routes/_mini-app/tools/expense-review/route'
 import { Route as MiniAppToolsExpensesRouteRouteImport } from './routes/_mini-app/tools/expenses/route'
 import { Route as MiniAppToolsGeolocationRouteRouteImport } from './routes/_mini-app/tools/geolocation/route'
 import { Route as MiniAppToolsRecognitionRouteRouteImport } from './routes/_mini-app/tools/recognition/route'
@@ -265,6 +266,12 @@ const MiniAppToolsDistanceRouteRoute =
   MiniAppToolsDistanceRouteRouteImport.update({
     id: '/distance',
     path: '/distance',
+    getParentRoute: () => MiniAppToolsRouteRoute,
+  } as any)
+const MiniAppToolsExpenseReviewRouteRoute =
+  MiniAppToolsExpenseReviewRouteRouteImport.update({
+    id: '/expense-review',
+    path: '/expense-review',
     getParentRoute: () => MiniAppToolsRouteRoute,
   } as any)
 const MiniAppToolsExpensesRouteRoute =
@@ -925,6 +932,7 @@ export interface FileRoutesByFullPath {
   '/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/tools/climate': typeof MiniAppToolsClimateRouteRoute
   '/tools/distance': typeof MiniAppToolsDistanceRouteRoute
+  '/tools/expense-review': typeof MiniAppToolsExpenseReviewRouteRoute
   '/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
   '/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
@@ -1048,6 +1056,7 @@ export interface FileRoutesByTo {
   '/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/tools/climate': typeof MiniAppToolsClimateRouteRoute
   '/tools/distance': typeof MiniAppToolsDistanceRouteRoute
+  '/tools/expense-review': typeof MiniAppToolsExpenseReviewRouteRoute
   '/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
   '/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
@@ -1169,6 +1178,7 @@ export interface FileRoutesById {
   '/_mini-app/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/_mini-app/tools/climate': typeof MiniAppToolsClimateRouteRoute
   '/_mini-app/tools/distance': typeof MiniAppToolsDistanceRouteRoute
+  '/_mini-app/tools/expense-review': typeof MiniAppToolsExpenseReviewRouteRoute
   '/_mini-app/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
   '/_mini-app/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/_mini-app/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
@@ -1296,6 +1306,7 @@ export interface FileRouteTypes {
     | '/tools/chat-import'
     | '/tools/climate'
     | '/tools/distance'
+    | '/tools/expense-review'
     | '/tools/expenses'
     | '/tools/geolocation'
     | '/tools/recognition'
@@ -1419,6 +1430,7 @@ export interface FileRouteTypes {
     | '/tools/chat-import'
     | '/tools/climate'
     | '/tools/distance'
+    | '/tools/expense-review'
     | '/tools/expenses'
     | '/tools/geolocation'
     | '/tools/recognition'
@@ -1539,6 +1551,7 @@ export interface FileRouteTypes {
     | '/_mini-app/tools/chat-import'
     | '/_mini-app/tools/climate'
     | '/_mini-app/tools/distance'
+    | '/_mini-app/tools/expense-review'
     | '/_mini-app/tools/expenses'
     | '/_mini-app/tools/geolocation'
     | '/_mini-app/tools/recognition'
@@ -1865,6 +1878,13 @@ declare module '@tanstack/react-router' {
       path: '/distance'
       fullPath: '/tools/distance'
       preLoaderRoute: typeof MiniAppToolsDistanceRouteRouteImport
+      parentRoute: typeof MiniAppToolsRouteRoute
+    }
+    '/_mini-app/tools/expense-review': {
+      id: '/_mini-app/tools/expense-review'
+      path: '/expense-review'
+      fullPath: '/tools/expense-review'
+      preLoaderRoute: typeof MiniAppToolsExpenseReviewRouteRouteImport
       parentRoute: typeof MiniAppToolsRouteRoute
     }
     '/_mini-app/tools/expenses': {
@@ -2582,6 +2602,7 @@ interface MiniAppToolsRouteRouteChildren {
   MiniAppToolsChatImportRouteRoute: typeof MiniAppToolsChatImportRouteRoute
   MiniAppToolsClimateRouteRoute: typeof MiniAppToolsClimateRouteRoute
   MiniAppToolsDistanceRouteRoute: typeof MiniAppToolsDistanceRouteRoute
+  MiniAppToolsExpenseReviewRouteRoute: typeof MiniAppToolsExpenseReviewRouteRoute
   MiniAppToolsExpensesRouteRoute: typeof MiniAppToolsExpensesRouteRoute
   MiniAppToolsGeolocationRouteRoute: typeof MiniAppToolsGeolocationRouteRoute
   MiniAppToolsRecognitionRouteRoute: typeof MiniAppToolsRecognitionRouteRoute
@@ -2596,6 +2617,7 @@ const MiniAppToolsRouteRouteChildren: MiniAppToolsRouteRouteChildren = {
   MiniAppToolsChatImportRouteRoute: MiniAppToolsChatImportRouteRoute,
   MiniAppToolsClimateRouteRoute: MiniAppToolsClimateRouteRoute,
   MiniAppToolsDistanceRouteRoute: MiniAppToolsDistanceRouteRoute,
+  MiniAppToolsExpenseReviewRouteRoute: MiniAppToolsExpenseReviewRouteRoute,
   MiniAppToolsExpensesRouteRoute: MiniAppToolsExpensesRouteRoute,
   MiniAppToolsGeolocationRouteRoute: MiniAppToolsGeolocationRouteRoute,
   MiniAppToolsRecognitionRouteRoute: MiniAppToolsRecognitionRouteRoute,

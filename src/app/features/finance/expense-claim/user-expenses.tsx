@@ -26,6 +26,7 @@ async function encodeReceipt(
   }
 }
 
+/** Personal reporting preserves the same draft and claim query for all entry points. */
 export function UserExpenses({
   subject,
   operation,
@@ -103,8 +104,8 @@ export function UserExpenses({
   }
 
   return (
-    <section aria-label="個人核銷" className="grid gap-3">
-      <h2>個人核銷</h2>
+    <section aria-label="個人報帳" className="grid gap-3">
+      <h2>個人報帳</h2>
       {overview.isPending && <p role="status">載入核銷案件…</p>}
       {overview.isError && <p role="alert">{failureText(overview.error)}</p>}
       {write.isError && <p role="alert">{failureText(write.error)}</p>}

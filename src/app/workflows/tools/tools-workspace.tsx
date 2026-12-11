@@ -24,6 +24,7 @@ type RepositoryTool = {
   render(scope: RepositoryToolTarget, initial: boolean): ReactNode
 }
 
+/** Composes reporting and other source tools; finance review has a separate workflow. */
 export function ToolsWorkspace({
   subject,
   view,
@@ -72,6 +73,7 @@ export function ToolsWorkspace({
       render: (scope) => (
         <RepositoryExpenseClaims
           scope={scope}
+          mode="report"
           evidencePicker={renderEvidencePicker(scope.repositoryId)}
           onChanged={onChanged}
         />

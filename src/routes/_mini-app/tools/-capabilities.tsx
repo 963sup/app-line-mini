@@ -391,7 +391,10 @@ export function PlaygroundCapabilities({
       title: '費用與核銷',
       entries: [
         <Link to="/tools/expenses" search={search}>
-          個人核銷與儲存庫報銷審批
+          個人與儲存庫報帳
+        </Link>,
+        <Link to="/tools/expense-review" search={search}>
+          核銷
         </Link>,
       ],
     },

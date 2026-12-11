@@ -80,6 +80,7 @@ function RoutePage() {
     reminders: '/reminders',
     announcements: '/tools/announcements',
     expenses: '/tools/expenses',
+    review: '/tools/expense-review',
   } as const
   function feature(to: (typeof features)[keyof typeof features]) {
     return {
@@ -124,7 +125,11 @@ function RoutePage() {
       tasks: appLink(personal.tasks),
       reminders: appLink(personal.reminders),
       announcements: appLink(personal.announcements),
+    },
+    // Finance routes share the personal navigation active-state policy.
+    finance: {
       expenses: appLink(personal.expenses),
+      review: appLink(personal.review),
     },
     tools: {
       render: <Link to="/tools" search={selection} activeOptions={{ exact: true }} />,
@@ -211,7 +216,13 @@ function RoutePage() {
   }
   const section = pathname.split('/').filter(Boolean)
   const label =
-    (section[0] === 'browse' ? browseLabels[section[1]] : pageLabels[section[0]]) ?? '工作區'
+    (pathname === personal.expenses
+      ? '報帳'
+      : pathname === personal.review
+        ? '核銷'
+        : section[0] === 'browse'
+          ? browseLabels[section[1]]
+          : pageLabels[section[0]]) ?? '工作區'
 
   const onIdentityChange = useCallback(() => {
     void router.invalidate()

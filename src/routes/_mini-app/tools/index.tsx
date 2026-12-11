@@ -590,7 +590,10 @@ function ToolsIndexRoute() {
               content: (
                 <>
                   <Link to="/tools/expenses" search={search} className={className}>
-                    開啟報銷頁
+                    開啟報帳頁
+                  </Link>
+                  <Link to="/tools/expense-review" search={search} className={className}>
+                    開啟核銷頁
                   </Link>
                 </>
               ),

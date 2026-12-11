@@ -35,13 +35,16 @@ export function useRepositoryExpenseClaims(scope: Scope) {
   )
 }
 
+/** Restricts visible actions by page intent; source authorization remains authoritative. */
 export function RepositoryExpenseClaims({
   scope,
   evidencePicker,
+  mode = 'all',
   onChanged,
 }: {
   scope: Scope
-  evidencePicker: ReactNode
+  evidencePicker?: ReactNode
+  mode?: 'all' | 'report' | 'review'
   onChanged?(): Promise<void>
 }) {
   const client = useQueryClient()
@@ -95,12 +98,12 @@ export function RepositoryExpenseClaims({
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {formError && <p role="alert">{formError}</p>}
-      {canWrite && !draftId && (
+      {mode !== 'review' && canWrite && !draftId && (
         <Button variant="outline" onClick={() => setDraftId(crypto.randomUUID())}>
           建立報帳
         </Button>
       )}
-      {canWrite && draftId && (
+      {mode !== 'review' && canWrite && draftId && (
         <form key={draftId} className="grid gap-3" aria-label="報銷申報" onSubmit={submit}>
           <label>
             名稱 <Input name="title" required maxLength={512} />
@@ -144,7 +147,7 @@ export function RepositoryExpenseClaims({
               }).format(expense.amount / (expense.currency === 'JPY' ? 1 : 100))}
               {' · ' + { pending: '待核銷', approved: '已核准', rejected: '已拒絕' }[expense.state]}
             </span>
-            {expense.canReview && expense.state === 'pending' && (
+            {mode !== 'report' && expense.canReview && expense.state === 'pending' && (
               <div className="flex gap-2">
                 <Button
                   size="sm"
