@@ -20,7 +20,8 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 | 指令 | 職責及前置條件 |
 | --- | --- |
 | `pnpm lint` | 靜態程式規則；局部可用 oxlint 指定檔案 |
-| `pnpm format:check` | Git 差異格式 |
+| `pnpm format:write` | 自動修復 Git 差異格式（提交前） |
+| `pnpm format:check` | 唯讀驗證 Git 差異格式 |
 | `pnpm check:api-docs` | API 文件清冊 |
 | `pnpm check:architecture` | 架構及契約；已涵蓋 check:contracts |
 | `pnpm test` | 純 Node 套件；局部可用 node --test 指定檔案 |
@@ -64,4 +65,4 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 
 - **並行條件**：工作樹固定後，型別、Lint、格式與純 Node 檢查可並行。共用 Emulator 埠、種子帳戶或輸出目錄時依序執行。Bundle 與 preview 冒煙測試須使用本輪建置產物。[Bundle 檢查](vite.md#建置與驗收)
 - **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、設定及產物相同時可沿用已通過的結果。
-- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 或明確要求執行。依序執行 lint、format:check、check:api-docs、check:architecture（含契約）、test、build、typecheck、check:bundle、check:build-smoke、test:integration、test:e2e、verify:firebase、test:rich-menu-render。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。
+- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 或明確要求執行。先執行 format:check、lint、check:api-docs、check:architecture（含契約）、test；靜態閘門通過後執行 build、typecheck、check:bundle、check:build-smoke、test:integration、test:e2e、verify:firebase、test:rich-menu-render。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。

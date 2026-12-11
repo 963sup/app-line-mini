@@ -10,6 +10,7 @@ scripts/
 ├── README.md
 ├── check/
 │   ├── firebase.ts
+│   ├── format.sh
 │   └── playwright.ts
 ├── dev/
 │   └── line.ts
@@ -27,7 +28,7 @@ scripts/
 
 | 位置 | 責任 |
 | --- | --- |
-| check/ | 環境就緒診斷，唯讀、可獨立執行 |
+| check/ | 環境就緒診斷與共用 Git 格式選檔；僅明確 `--write` 修復格式 |
 | dev/ | 本機服務、Worker 及程序生命週期；LINE 真機模式須另行授權 |
 | verify/ | 測試分組與隔離分片編排 |
 | operation/ | 既有 Operation scaffold、契約及 API 路由表 |

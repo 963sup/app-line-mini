@@ -21,14 +21,21 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm format:check
+      - name: Check formatting
+        shell: bash
         env:
-          VERIFY_FORMAT_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+          VERIFY_FORMAT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [[ -z "$VERIFY_FORMAT_BASE" ]]; then
+            export VERIFY_FORMAT_BASE="$(git hash-object -t tree -w --stdin </dev/null)"
+          fi
+          pnpm format:check
+      - run: pnpm lint
       - run: pnpm check:api-docs
       - run: pnpm check:architecture
       - run: pnpm test
   build:
+    needs: static
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -50,6 +57,7 @@ jobs:
       - run: pnpm check:bundle
       - run: pnpm check:build-smoke
   integration:
+    needs: static
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -71,6 +79,7 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-firebase-emulators-${{ hashFiles('pnpm-lock.yaml', 'firebase.json') }}
       - run: pnpm test:integration
   firebase:
+    needs: static
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -97,6 +106,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify:firebase
   e2e:
+    needs: static
     runs-on: ubuntu-24.04
     # Shared mutable seed accounts require serial execution until fixture isolation is proven.
     steps:
@@ -124,6 +134,7 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e
   rich-menu:
+    needs: static
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
