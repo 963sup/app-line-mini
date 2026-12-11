@@ -157,12 +157,16 @@ for (const width of [390, 1280]) {
     expect(recovered.hash).toBe('#menu')
     expect(submitted).not.toContain('  ')
 
+    if (width < 768) {
+      const drawer = page.getByRole('dialog', { name: 'Sidebar', exact: true })
+      await expect(drawer).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(drawer).toBeHidden()
+    }
     for (const [menu, name, path, id] of [
       ['Organizations', '北區組織', '/organizations/', org],
       ['Enterprises', enterpriseName, '/enterprises/', enterprise],
     ]) {
-      if (width < 768 && !(await page.getByRole('button', { name: 'Account menu' }).isVisible()))
-        await showSidebar()
       await page.getByRole('button', { name: 'Account menu' }).click()
       await page.getByRole('menuitem', { name: menu, exact: true }).press('ArrowRight')
       await page
