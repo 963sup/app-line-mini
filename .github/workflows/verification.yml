@@ -26,6 +26,23 @@ jobs:
       - run: pnpm format:check
         env:
           VERIFY_FORMAT_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+      # Temporary read-only formatting diagnostics for the draft PR; no gate is bypassed.
+      - name: Emit formatter corrections
+        if: failure()
+        env:
+          FORMAT_BASE: ${{ github.event.pull_request.base.sha || github.sha }}
+        run: |
+          git diff --name-only -z --diff-filter=ACMR "$FORMAT_BASE" -- | while IFS= read -r -d '' file; do
+            if [[ "$file" =~ \.(css|[cm]?[jt]s|[jt]sx)$ && -f "$file" && ! -L "$file" ]]; then
+              pnpm exec prettier --write -- "$file" >/dev/null
+              if ! git diff --quiet -- "$file"; then
+                printf 'FORMAT_FILE %s ' "$file"
+                base64 -w 0 "$file"
+                printf '\n'
+              fi
+              git restore -- "$file"
+            fi
+          done
       - run: pnpm check:api-docs
       - run: pnpm check:architecture
       - run: pnpm test
