@@ -87,6 +87,40 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成，保�
   }
   await db.doc('repositories/r').update({ directRoles: [{ uid: 'other', role: 'read' }] })
   const other = issues.commands({ ...issueScope, subject: 'other' }, firestoreEventBus(db, []))
+  const add = {
+    action: 'add-reaction' as const,
+    commentId: original.id,
+    reaction: 'heart' as const,
+  }
+  const removeReaction = { ...add, action: 'remove-reaction' as const }
+  assert.equal(
+    (
+      await Promise.all([
+        store.reactToComment(issueId, add),
+        store.reactToComment(issueId, add),
+        other.reactToComment(issueId, add),
+      ])
+    ).filter(Boolean).length,
+    3,
+  )
+  const readComment = (subject = issueScope.subject) =>
+    issues.list({ ...issueScope, subject }, issueNumber).then((items) => items[0]?.comments?.[0])
+  assert.deepEqual((await readComment())?.reactions, [
+    { kind: 'heart', count: 2, viewerHasReacted: true },
+  ])
+  assert.ok(await other.reactToComment(issueId, removeReaction))
+  assert.ok(await other.reactToComment(issueId, removeReaction))
+  assert.deepEqual((await readComment('other'))?.reactions, [
+    { kind: 'heart', count: 1, viewerHasReacted: false },
+  ])
+  const outsider = issues.commands(
+    { ...issueScope, subject: 'outsider' },
+    firestoreEventBus(db, []),
+  )
+  assert.equal(await outsider.reactToComment(issueId, add), undefined)
+  await db.doc('repositories/r').update({ archived: true })
+  assert.equal(await store.reactToComment(issueId, removeReaction), undefined)
+  await db.doc('repositories/r').update({ archived: false })
   assert.equal(await other.reviseComment(issueId, edit), undefined)
   assert.equal((await issues.list(issueScope, issueNumber))[0]?.comments?.[0]?.body, 'Working')
   const pair = await Promise.all([
@@ -97,6 +131,10 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成，保�
   const revised = (await issues.list(issueScope, issueNumber))[0]!.comments![0]!
   assert.equal(revised.version, 2)
   assert.equal(revised.createdAt, original.createdAt)
+  assert.equal(revised.history?.length, 1)
+  assert.equal(revised.history?.[0]?.version, 1)
+  assert.equal(revised.history?.[0]?.body, 'Working')
+  assert.equal(revised.history?.[0]?.replacedBy, 'owner')
   assert.equal(await store.reviseComment(issueId, edit), undefined)
   assert.ok(await store.comment(issueId, 'comment', 'Working'))
   assert.equal((await issues.list(issueScope, issueNumber))[0]!.comments![0]!.body, revised.body)
@@ -112,6 +150,28 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成，保�
   assert.equal(deleted.deleted, true)
   assert.equal(deleted.body, '')
   assert.equal(deleted.version, 3)
+  assert.deepEqual(deleted.reactions, [])
+  assert.deepEqual(deleted.history, [])
+  assert.equal(deleted.deletedBy, 'owner')
+  assert.ok(await other.comment(issueId, 'moderate-me', 'Other author'))
+  const otherComment = (await issues.list(issueScope, issueNumber))[0]!.comments!.find(
+    (c) => c.authorId === 'other',
+  )!
+  const moderation = {
+    action: 'moderate-comment' as const,
+    commentId: otherComment.id,
+    expectedVersion: 1,
+  }
+  assert.equal(await other.reviseComment(issueId, moderation), undefined)
+  assert.ok(await store.reviseComment(issueId, moderation))
+  const moderated = (await issues.list(issueScope, issueNumber))[0]!.comments!.find(
+    (c) => c.id === otherComment.id,
+  )!
+  assert.equal(moderated.moderated, true)
+  assert.equal(moderated.deletedBy, 'owner')
+  assert.equal(moderated.body, '')
+  assert.deepEqual(moderated.history, [])
+  assert.equal(await store.reactToComment(issueId, add), undefined)
   await db.doc('repositories/r').update({ archived: true })
   assert.equal(await store.reviseComment(issueId, { ...edit, expectedVersion: 3 }), undefined)
   await db.doc('repositories/r').update({ archived: false })

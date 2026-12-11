@@ -1,6 +1,15 @@
 import * as v from 'valibot'
+import { commentHistory } from '../comment-history-schema.ts'
+import { commentReactions } from '../comment-reaction-schema.ts'
 
 export const closeReason = v.picklist(['completed', 'not_planned', 'duplicate'])
+const timelineBase = { id: v.string(), actorId: v.optional(v.string()), occurredAt: v.number() }
+const labelFact = { ...timelineBase, labelId: v.string(), labelName: v.string() }
+const milestoneFact = {
+  ...timelineBase,
+  milestoneId: v.string(),
+  milestoneName: v.optional(v.string()),
+}
 /** Issue 讀取與異動共用的相容輸出，歷史留言時間可未知。 */
 export const issue = v.object({
   id: v.string(),
@@ -18,12 +27,22 @@ export const issue = v.object({
         version: v.optional(v.number()),
         updatedAt: v.optional(v.number()),
         deleted: v.optional(v.boolean()),
+        reactions: v.optional(commentReactions),
+        history: v.optional(commentHistory),
+        moderated: v.optional(v.boolean()),
+        deletedBy: v.optional(v.string()),
       }),
     ),
   ),
   timelineEvents: v.optional(
     v.array(
       v.variant('type', [
+        v.object({ ...timelineBase, type: v.literal('issue.reopened') }),
+        v.object({ ...timelineBase, type: v.literal('issue.unassigned'), recipientId: v.string() }),
+        v.object({ ...labelFact, type: v.literal('issue.labeled') }),
+        v.object({ ...labelFact, type: v.literal('issue.unlabeled') }),
+        v.object({ ...milestoneFact, type: v.literal('issue.milestoned') }),
+        v.object({ ...milestoneFact, type: v.literal('issue.demilestoned') }),
         v.object({
           type: v.literal('issue.assigned'),
           id: v.string(),

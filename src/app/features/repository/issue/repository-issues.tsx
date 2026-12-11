@@ -7,7 +7,10 @@ import {
 import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shadcn/components/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { Textarea } from '@/shadcn/components/ui/textarea'
+import { MarkdownField } from '../markdown-field'
+import { RepositoryMarkdown } from '../repository-markdown'
+import { CommentHistory } from '../comment-history'
+import { CommentReactions } from '../comment-reactions'
 import { Search } from 'lucide-react'
 import { useForm, useStore } from '@tanstack/react-form'
 import './repository-issues.css'
@@ -32,7 +35,6 @@ import type {
 } from '../../../../contexts/repository/contracts/client'
 import { IssueEvidenceReferences } from './issue-evidence'
 
-import { appendMention } from './issue-mention'
 import { IssueCreateForm } from './issue-create-form'
 
 import { IssueRows, issueCloseLabels } from './issue-rows'
@@ -338,6 +340,28 @@ function IssueList({
   )
 }
 
+/** Render only recorded timeline facts using the source event vocabulary. */
+function describeIssueTimeline(event: NonNullable<Issue['timelineEvents']>[number]) {
+  switch (event.type) {
+    case 'issue.assigned':
+      return '指派給 ' + event.recipientId
+    case 'issue.unassigned':
+      return '解除指派 ' + event.recipientId
+    case 'issue.closed':
+      return '關閉 Issue · ' + issueCloseLabels[event.reason]
+    case 'issue.reopened':
+      return '重開 Issue'
+    case 'issue.labeled':
+      return '新增標籤 · ' + event.labelName
+    case 'issue.unlabeled':
+      return '移除標籤 · ' + event.labelName
+    case 'issue.milestoned':
+      return '指派里程碑 · ' + (event.milestoneName ?? event.milestoneId)
+    case 'issue.demilestoned':
+      return '移除里程碑 · ' + (event.milestoneName ?? event.milestoneId)
+  }
+}
+
 /** 工作詳情維持平面留言順序，管理操作沿用來源契約。 */
 function IssueDetail({
   issue,
@@ -407,10 +431,7 @@ function IssueDetail({
       id: event.id,
       at: event.occurredAt,
       actorId: event.actorId,
-      body:
-        event.type === 'issue.assigned'
-          ? '指派給 ' + event.recipientId
-          : '關閉 Issue · ' + issueCloseLabels[event.reason],
+      body: describeIssueTimeline(event),
     })),
   ].sort(
     (a, b) =>
@@ -427,7 +448,7 @@ function IssueDetail({
         #{issue.number} {issue.title} ·{' '}
         {issue.closeReason ? issueCloseLabels[issue.closeReason] : '開啟'}
       </h2>
-      {issue.body && <p className="whitespace-pre-wrap">{issue.body}</p>}
+      {issue.body && <RepositoryMarkdown label="Issue 本文" content={issue.body} />}
       <section aria-label="Issue 留言">
         <p>參與者 · {issue.participants?.join('、') || '尚無紀錄'}</p>
         <ol aria-label="Issue 時間軸" className="grid gap-2 border-s ps-3">
@@ -453,7 +474,11 @@ function IssueDetail({
                 )}
               </p>
               {entry.kind === 'comment' && entry.comment.deleted ? (
-                <p className="text-muted-foreground">留言已刪除</p>
+                <p className="text-muted-foreground">
+                  {entry.comment.moderated ? '留言已由管理者移除' : '留言已刪除'}
+                </p>
+              ) : entry.kind === 'comment' ? (
+                <RepositoryMarkdown label="Issue 留言本文" content={entry.body} />
               ) : (
                 <p className="whitespace-pre-wrap break-words">{entry.body}</p>
               )}
@@ -462,6 +487,64 @@ function IssueDetail({
                 entry.comment.updatedAt !== undefined && (
                   <span className="text-xs text-muted-foreground">已編輯</span>
                 )}
+              {entry.kind === 'comment' && !entry.comment.deleted && (
+                <CommentHistory version={entry.comment.version} history={entry.comment.history} />
+              )}
+              {entry.kind === 'comment' && entry.comment.deleted && entry.comment.deletedBy && (
+                <span className="text-xs text-muted-foreground">
+                  移除者：{entry.comment.deletedBy}
+                </span>
+              )}
+              {entry.kind === 'comment' &&
+                !archived &&
+                canWrite &&
+                !entry.comment.deleted &&
+                entry.comment.authorId !== subject && (
+                  <Collapsible key={'moderate:' + entry.id + ':' + (entry.comment.version ?? 1)}>
+                    <CollapsibleTrigger
+                      render={<Button type="button" variant="outline" size="sm" />}
+                    >
+                      管理留言
+                    </CollapsibleTrigger>
+                    <CollapsibleContent>
+                      <Button
+                        type="button"
+                        variant="destructive"
+                        disabled={change.isPending}
+                        data-operation-id="repository.issueComment.moderate"
+                        onClick={() =>
+                          change.mutate({
+                            action: 'moderate-comment',
+                            issueNumber: issue.number,
+                            commentId: entry.id,
+                            expectedVersion: entry.comment.version ?? 1,
+                          })
+                        }
+                      >
+                        確認管理者移除 Issue 留言
+                      </Button>
+                    </CollapsibleContent>
+                  </Collapsible>
+                )}
+              {entry.kind === 'comment' && !entry.comment.deleted && (
+                <CommentReactions
+                  reactions={entry.comment.reactions}
+                  writable={!archived}
+                  pending={change.isPending}
+                  operationIds={{
+                    add: 'repository.issueCommentReaction.add',
+                    remove: 'repository.issueCommentReaction.remove',
+                  }}
+                  onChange={(reaction, remove) =>
+                    change.mutate({
+                      action: remove ? 'remove-reaction' : 'add-reaction',
+                      issueNumber: issue.number,
+                      commentId: entry.id,
+                      reaction,
+                    })
+                  }
+                />
+              )}
               {entry.kind === 'comment' &&
                 !archived &&
                 !entry.comment.deleted &&
@@ -489,16 +572,13 @@ function IssueDetail({
                           })
                         }}
                       >
-                        <label>
-                          編輯 Issue 留言內容
-                          <Textarea
-                            name="body"
-                            defaultValue={entry.body}
-                            required
-                            maxLength={8192}
-                            disabled={change.isPending}
-                          />
-                        </label>
+                        <MarkdownField
+                          label="編輯 Issue 留言內容"
+                          name="body"
+                          defaultValue={entry.body}
+                          disabled={change.isPending}
+                          renderMentionPicker={renderMentionPicker}
+                        />
                         <Button
                           type="submit"
                           disabled={change.isPending}
@@ -531,29 +611,22 @@ function IssueDetail({
         </ol>
         {!archived && (
           <>
-            {renderMentionPicker?.((id) => {
-              reply.setFieldValue('comment', appendMention(comment, id))
-              setCommentId(crypto.randomUUID())
-            })}
             <form
               onSubmit={(e) => {
                 e.preventDefault()
                 void reply.handleSubmit()
               }}
             >
-              <label>
-                Issue 留言內容
-                <Textarea
-                  value={comment}
-                  required
-                  maxLength={8192}
-                  disabled={change.isPending}
-                  onChange={(e) => {
-                    reply.setFieldValue('comment', e.target.value)
-                    setCommentId(crypto.randomUUID())
-                  }}
-                />
-              </label>
+              <MarkdownField
+                label="Issue 留言內容"
+                value={comment}
+                disabled={change.isPending}
+                renderMentionPicker={renderMentionPicker}
+                onValueChange={(value) => {
+                  reply.setFieldValue('comment', value)
+                  setCommentId(crypto.randomUUID())
+                }}
+              />
               <Button type="submit" disabled={change.isPending || !comment.trim()}>
                 新增 Issue 留言
               </Button>

@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+import { commentReactionKind } from '../comment-reaction-schema.ts'
 import { parseManageDiscussionsInput } from './manage-discussions.input.ts'
 import {
   parsedResourceInput,
@@ -15,6 +16,30 @@ const output = v.object({
 })
 
 const actions = {
+  'add-reaction': {
+    operationId: 'repository.discussionCommentReaction.add',
+    input: parsedResourceInput(
+      {
+        ...discussion,
+        action: v.literal('add-reaction'),
+        commentId: id,
+        reaction: commentReactionKind,
+      },
+      parseManageDiscussionsInput,
+    ),
+  },
+  'remove-reaction': {
+    operationId: 'repository.discussionCommentReaction.remove',
+    input: parsedResourceInput(
+      {
+        ...discussion,
+        action: v.literal('remove-reaction'),
+        commentId: id,
+        reaction: commentReactionKind,
+      },
+      parseManageDiscussionsInput,
+    ),
+  },
   'create-category': {
     operationId: 'repository.discussionCategory.create',
     input: parsedResourceInput(
@@ -75,6 +100,18 @@ const actions = {
         commentId: id,
         expectedVersion: v.number(),
         body: v.string(),
+      },
+      parseManageDiscussionsInput,
+    ),
+  },
+  'moderate-comment': {
+    operationId: 'repository.discussionComment.moderate',
+    input: parsedResourceInput(
+      {
+        ...discussion,
+        action: v.literal('moderate-comment'),
+        commentId: id,
+        expectedVersion: v.number(),
       },
       parseManageDiscussionsInput,
     ),
@@ -144,6 +181,9 @@ export const contract = {
     actions.comment.input,
     actions['edit-comment'].input,
     actions['delete-comment'].input,
+    actions['moderate-comment'].input,
+    actions['add-reaction'].input,
+    actions['remove-reaction'].input,
     actions.answer.input,
     actions['clear-answer'].input,
     actions.close.input,

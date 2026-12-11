@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import { recordIssueTimeline } from './issue-timeline.server.ts'
 import { firestoreRepositories, type RepositoryScope } from './repository.server.ts'
 import type { SaveLabel } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { SaveMilestone } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -18,6 +19,7 @@ type MilestoneRecord = {
 }
 const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
 
+/** Classification owns its assignment changes and records their Issue history atomically. */
 export function firestoreClassifications(db: Firestore, scope: RepositoryScope) {
   const { repositoryId, subject } = scope
   const repository = firestoreRepositories(db)
@@ -81,18 +83,42 @@ export function firestoreClassifications(db: Firestore, scope: RepositoryScope) 
         if ((await transaction.get(collection.doc(id))).get('repositoryId') !== repositoryId)
           return false
         const edge = labelAssignments.doc(key(kind, id, command.id))
-        if (command.action === 'assign')
+        const prior = await transaction.get(edge)
+        if (prior.exists && prior.get('repositoryId') !== repositoryId) return false
+        if (command.action === 'assign') {
+          if (prior.exists) return true
           transaction.set(edge, { repositoryId, labelId: command.id, targetId: id, kind })
-        else {
-          if (!(await transaction.get(edge)).exists) return false
+        } else {
+          if (!prior.exists) return false
           transaction.delete(edge)
         }
+        if (kind === 'issue')
+          recordIssueTimeline(transaction, issues.doc(id), repositoryId, subject, {
+            type: command.action === 'assign' ? 'issue.labeled' : 'issue.unlabeled',
+            labelId: command.id,
+            labelName: current.name,
+          })
         return true
       }
       if (command.action === 'delete') {
         if (current?.version !== command.version) return false
         const edges = await transaction.get(labelAssignments.where('labelId', '==', command.id))
-        for (const edge of edges.docs) transaction.delete(edge.ref)
+        for (const edge of edges.docs) {
+          if (edge.get('repositoryId') !== repositoryId) continue
+          if (edge.get('kind') === 'issue')
+            recordIssueTimeline(
+              transaction,
+              issues.doc(String(edge.get('targetId'))),
+              repositoryId,
+              subject,
+              {
+                type: 'issue.unlabeled',
+                labelId: command.id,
+                labelName: current.name,
+              },
+            )
+          transaction.delete(edge.ref)
+        }
         transaction.delete(labelNames.doc(key(repositoryId, current.name.toLowerCase())))
         transaction.update(reference, { deleted: true, version: current.version + 1 })
         return true
@@ -170,15 +196,39 @@ export function firestoreClassifications(db: Firestore, scope: RepositoryScope) 
         )
           return false
         const assignment = issueMilestones.doc(command.issueId)
-        const previous = (await transaction.get(assignment)).get('milestoneId')
+        const prior = await transaction.get(assignment)
+        if (prior.exists && prior.get('repositoryId') !== repositoryId) return false
+        const previous = prior.get('milestoneId') as string | undefined
+        const issue = issues.doc(command.issueId)
         if (command.action === 'unassign') {
           if (previous !== command.id) return false
           transaction.delete(assignment)
+          recordIssueTimeline(transaction, issue, repositoryId, subject, {
+            type: 'issue.demilestoned',
+            milestoneId: command.id,
+            milestoneName: current.title,
+          })
         } else {
           if (previous !== undefined && previous !== command.id && previous !== command.previousId)
             return false
           if (previous === undefined && command.previousId !== null) return false
+          if (previous === command.id) return true
+          if (previous !== undefined) {
+            const old = await transaction.get(milestones.doc(previous))
+            recordIssueTimeline(transaction, issue, repositoryId, subject, {
+              type: 'issue.demilestoned',
+              milestoneId: previous,
+              ...(old.get('repositoryId') === repositoryId && typeof old.get('title') === 'string'
+                ? { milestoneName: String(old.get('title')) }
+                : {}),
+            })
+          }
           transaction.set(assignment, { repositoryId, milestoneId: command.id })
+          recordIssueTimeline(transaction, issue, repositoryId, subject, {
+            type: 'issue.milestoned',
+            milestoneId: command.id,
+            milestoneName: current.title,
+          })
         }
         return true
       }
@@ -217,7 +267,15 @@ export function firestoreClassifications(db: Firestore, scope: RepositoryScope) 
         const assignments = await transaction.get(
           issueMilestones.where('milestoneId', '==', command.id),
         )
-        for (const assignment of assignments.docs) transaction.delete(assignment.ref)
+        for (const assignment of assignments.docs) {
+          if (assignment.get('repositoryId') !== repositoryId) continue
+          recordIssueTimeline(transaction, issues.doc(assignment.id), repositoryId, subject, {
+            type: 'issue.demilestoned',
+            milestoneId: command.id,
+            milestoneName: current.title,
+          })
+          transaction.delete(assignment.ref)
+        }
       }
       transaction.update(reference, { state, version: current.version + 1 })
       return true

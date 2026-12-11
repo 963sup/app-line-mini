@@ -4,7 +4,7 @@ import {
   CollapsibleTrigger,
 } from '@/shadcn/components/ui/collapsible'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/shadcn/components/ui/field'
-import { Textarea } from '@/shadcn/components/ui/textarea'
+import { MarkdownField } from '../markdown-field'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
@@ -13,7 +13,6 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm, useStore } from '@tanstack/react-form'
 import { repositoryKeys } from '../query-keys'
 import { writeIssue } from './issue-queries'
-import { appendMention } from './issue-mention'
 
 export function IssueCreateForm({
   subject,
@@ -66,7 +65,6 @@ export function IssueCreateForm({
         New issue
       </CollapsibleTrigger>
       <CollapsibleContent keepMounted className="mt-3">
-        {renderMentionPicker?.((id) => editDraft('body', appendMention(body, id)))}
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -86,13 +84,14 @@ export function IssueCreateForm({
               />
             </Field>
             <Field>
-              <FieldLabel htmlFor={draftId + '-body'}>Issue 內容</FieldLabel>
-              <Textarea
+              <MarkdownField
                 id={draftId + '-body'}
+                label="Issue 內容"
                 value={body}
+                required={false}
                 disabled={create.isPending}
-                maxLength={8192}
-                onChange={(event) => editDraft('body', event.target.value)}
+                renderMentionPicker={renderMentionPicker}
+                onValueChange={(value) => editDraft('body', value)}
               />
             </Field>
             <Button className="w-fit" type="submit" disabled={create.isPending || !title.trim()}>

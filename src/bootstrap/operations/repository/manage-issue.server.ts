@@ -44,6 +44,7 @@ async function perform(
     resolved,
     {
       canManage: access.triageRole,
+      canModerate: access.writeRole,
       canAssignTo: async (id) =>
         (await repositories.readableOwner(command.repositoryId, id)) !== undefined,
     },

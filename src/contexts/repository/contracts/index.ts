@@ -1,3 +1,5 @@
+import type { CommentRevision } from '../domain/repository/comment-history.ts'
+import type { CommentReaction } from './comment-reactions.ts'
 import type { EventFact, EventSubscription, VersionedOccurrence } from '../../../core/event/fact.ts'
 import type { CloseReason, IssueClosed } from '../domain/issue/issue.ts'
 
@@ -29,15 +31,28 @@ export type IssueComment = {
   version?: number
   updatedAt?: number
   deleted?: boolean
+  reactions?: CommentReaction[]
+  history?: CommentRevision[]
+  moderated?: boolean
+  deletedBy?: string
 }
 
-/** 詳情僅揭露當前來源庫已保存的指派與關閉事實，不從狀態推測歷史。 */
+/** Local history facts have no delivery consumers; each source command records its own transition. */
+export type IssueLocalTimelineChange =
+  | { type: 'issue.reopened' }
+  | { type: 'issue.unassigned'; recipientId: string }
+  | { type: 'issue.labeled' | 'issue.unlabeled'; labelId: string; labelName: string }
+  | { type: 'issue.milestoned' | 'issue.demilestoned'; milestoneId: string; milestoneName?: string }
+
+/** 詳情僅揭露當前來源庫已保存的事實，不從狀態推測歷史。 */
 export type IssueTimelineEvent = {
   id: string
   actorId?: string
   occurredAt: number
 } & (
-  { type: 'issue.assigned'; recipientId: string } | { type: 'issue.closed'; reason: CloseReason }
+  | { type: 'issue.assigned'; recipientId: string }
+  | { type: 'issue.closed'; reason: CloseReason }
+  | IssueLocalTimelineChange
 )
 
 export type Issue = {
@@ -96,3 +111,7 @@ export type RepositoryEventSubscription<Scope> = EventSubscription<Scope, Reposi
 export type { ActivityResult } from './activity.ts'
 
 export { parseActivity } from './activity.ts'
+
+export type { CommentReaction, CommentReactionChange } from './comment-reactions.ts'
+
+export type { CommentRevision } from '../domain/repository/comment-history.ts'

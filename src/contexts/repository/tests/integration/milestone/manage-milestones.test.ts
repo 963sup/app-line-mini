@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
+import { firestoreIssues } from '../../../../../bootstrap/dependencies/repository/firestore/issue.server.ts'
 import { firestoreClassifications } from '../../../../../bootstrap/dependencies/repository/firestore/classifications.server.ts'
 import { manageMilestones } from '../../../application/commands/milestone/manage-milestones.ts'
 
@@ -57,6 +58,13 @@ test('里程碑授權、穩定編號、替換與並行指派', async (t) => {
   )
   assert.ok(await save({ action: 'delete', version: 4, id: alternate }))
   assert.ok((await read('i')).every((m) => !m.assigned))
+  const timeline =
+    (await firestoreIssues(db).list({ ...scope, id: 'r', subject: 'm' }, 1))[0]?.timelineEvents ??
+    []
+  assert.equal(timeline.length, 4)
+  assert.equal(timeline.filter((row) => row.type === 'issue.milestoned').length, 2)
+  assert.equal(timeline.filter((row) => row.type === 'issue.demilestoned').length, 2)
+  assert.ok(timeline.every((row) => row.actorId === 'u'))
   assert.ok(await save({ ...create, id: crypto.randomUUID() }))
   assert.equal((await read()).at(-1)?.number, 3)
   await db.doc('repositories/r').update({ archived: true })

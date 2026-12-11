@@ -1,3 +1,5 @@
+import * as v from 'valibot'
+import { commentReactionKind } from '../comment-reaction-schema.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
 import type { DiscussionCommand } from '../../../application/ports/out/discussion/manage-discussions.ts'
 /** 驗證具名討論意圖及單筆留言的預期版本。 */
@@ -49,7 +51,16 @@ export function parseManageDiscussionsInput(
         ? { parentId: id('parentId') }
         : {}),
     }
-  if (action === 'edit-comment' || action === 'delete-comment') {
+  if (action === 'add-reaction' || action === 'remove-reaction') {
+    return {
+      ...scope,
+      action,
+      discussionId,
+      commentId: id('commentId'),
+      reaction: v.parse(commentReactionKind, Reflect.get(Object(input), 'reaction')),
+    }
+  }
+  if (action === 'edit-comment' || action === 'delete-comment' || action === 'moderate-comment') {
     const expectedVersion =
       input && typeof input === 'object' ? Reflect.get(input, 'expectedVersion') : undefined
     if (

@@ -32,14 +32,26 @@ export { checkOutTime, selectActivitySession } from '../domain/activity/check-ou
 export { contributionDays, contributionPeriod } from '../domain/contribution/period.ts'
 export {
   canPostDiscussionComment,
+  canReactToDiscussionComment,
   changeDiscussion,
   changeDiscussionComment,
   initialDiscussionState,
 } from '../domain/discussion/discussion.ts'
 export type { IssueChange } from '../domain/issue/issue.ts'
-export { changeIssue, changeIssueComment, initialIssueState } from '../domain/issue/issue.ts'
+export {
+  canReactToIssueComment,
+  changeIssue,
+  changeIssueComment,
+  initialIssueState,
+} from '../domain/issue/issue.ts'
 export { mentionedAccounts } from '../domain/issue/mentions.ts'
 export { permitsIssueRelation } from '../domain/issue-relation-graph/relations.ts'
 export { pulseWindow, summarizePulse } from '../domain/pulse/pulse.ts'
 export type { Repository, RepositoryOwner } from '../domain/repository/repository.ts'
 export { issueClosureRun } from '../domain/actions/workflows.ts'
+
+export { commentReactionKinds } from './comment-reactions.ts'
+export type { CommentReaction, CommentReactionChange } from './comment-reactions.ts'
+
+export { retainCommentHistory } from '../domain/repository/comment-history.ts'
+export type { CommentRevision } from '../domain/repository/comment-history.ts'

@@ -14,7 +14,7 @@ Repository 是容器根，以穩定庫 ID 辨識，名稱與 Owner 共同定位�
 
 [來源事件](contracts/index.ts)包括 Issue 指派、關閉與活動事實。事件 ID 供訂閱者辨別同次提交。狀態與待送資料同筆建立，消費者在自己的交易保存效果及確認，失敗後重試。使用者可選的 Workflow 依[目錄篩選](domain/actions/workflows.ts)；空目錄時不得將內部成就處理當成可執行的工作流程。[事件交易](../../bootstrap/events/repository-event-bus.server.ts)
 
-[根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
+[集合所有權登記](firestore-collections.json)（commentReactions 僅為 Issue／Discussion 留言下的子集合；issueTimeline 僅為 Issue 下的新歷史事實子集合） · [操作與驗收](ports.md)
 
 ## 模組裁定
 

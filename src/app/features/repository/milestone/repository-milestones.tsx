@@ -1,4 +1,5 @@
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
+import { repositoryKeys } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMutation, useQuery, useQueryClient, queryOptions } from '@tanstack/react-query'
 import { useState, type FormEvent } from 'react'
@@ -43,7 +44,10 @@ export function RepositoryMilestones({
     onSuccess: async () => {
       setFormId(null)
       setConfirm(null)
-      await client.invalidateQueries({ queryKey: milestoneKey(scope) })
+      await Promise.all([
+        client.invalidateQueries({ queryKey: milestoneKey(scope) }),
+        client.invalidateQueries({ queryKey: repositoryKeys.issueActor(scope.subject) }),
+      ])
     },
   })
   if (query.isPending) return <p role="status">載入里程碑…</p>

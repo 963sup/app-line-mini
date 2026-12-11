@@ -1,10 +1,13 @@
 import { contentFileReferences } from '../../content/firestore/file-references.server.ts'
 import { listIssueParticipants } from '../../../../contexts/repository/contracts/persistence.ts'
-import { mentionedAccounts } from '../../../../contexts/repository/contracts/persistence.ts'
+import { readableMentions } from './readable-mentions.server.ts'
 import {
+  canReactToIssueComment,
   changeIssue,
   changeIssueComment,
   initialIssueState,
+  retainCommentHistory,
+  type CommentRevision,
   type IssueChange,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
@@ -23,6 +26,8 @@ import type {
   RepositoryEvent,
 } from '../../../../contexts/repository/contracts/index.ts'
 import type { ManageIssue } from '../../../../contexts/repository/contracts/persistence.ts'
+import { readCommentReactions, writeCommentReaction } from './comment-reactions.server.ts'
+import { readIssueTimeline, recordIssueTimeline } from './issue-timeline.server.ts'
 import { firestoreClassifications } from './classifications.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 
@@ -105,19 +110,12 @@ export function firestoreIssues(db: Firestore) {
     }
   }
 
-  function readableScope(transaction: Transaction, scope: Scope, required: 'read' | 'triage') {
+  function readableScope(
+    transaction: Transaction,
+    scope: Scope,
+    required: 'read' | 'triage' | 'write',
+  ) {
     return repositories.scope(transaction, { ...scope, repositoryId: scope.id }, required)
-  }
-  async function readableMentions(transaction: Transaction, repositoryId: string, body = '') {
-    const checked = await Promise.all(
-      mentionedAccounts(body).map(async (id) => {
-        const exists = await withFirestoreTransactionScope(db, transaction, (atomic) =>
-          accountUserExists(atomic, id),
-        )
-        return exists && (await repositories.readable(repositoryId, id, transaction)) ? id : null
-      }),
-    )
-    return checked.filter((id) => id !== null)
   }
 
   async function create(
@@ -148,7 +146,7 @@ export function firestoreIssues(db: Firestore) {
     if (repository.archived) return undefined
     const number = Number(numbered.get('last') ?? 0) + 1
     const now = Date.now()
-    const mentionedUserIds = await readableMentions(transaction, scope.id, content.body)
+    const mentionedUserIds = await readableMentions(db, transaction, scope.id, content.body)
     const issue = {
       repositoryId: scope.id,
       number,
@@ -236,6 +234,20 @@ export function firestoreIssues(db: Firestore) {
         }
         published = event
       }
+      // No asynchronous consumer needs reopen or removal history; persist it locally instead of publishing.
+      if (command.action === 'reopen')
+        recordIssueTimeline(transaction, reference, scope.id, scope.subject, {
+          type: 'issue.reopened',
+        })
+      if (
+        command.action === 'assign' &&
+        current.assigneeId &&
+        current.assigneeId !== command.assigneeId
+      )
+        recordIssueTimeline(transaction, reference, scope.id, scope.subject, {
+          type: 'issue.unassigned',
+          recipientId: current.assigneeId,
+        })
       if (published) {
         const event = published
         await withFirestoreTransactionScope(db, transaction, (unit) => bus.publish(unit, event))
@@ -320,7 +332,7 @@ export function firestoreIssues(db: Firestore) {
               return undefined
             if (prior.exists) return { ...current, id }
             const now = Date.now()
-            const mentions = await readableMentions(transaction, scope.id, body)
+            const mentions = await readableMentions(db, transaction, scope.id, body)
             const activity = {
               updatedAt: Math.max(now, current.updatedAt ?? 0),
               mentionedUserIds: [...new Set([...(current.mentionedUserIds ?? []), ...mentions])],
@@ -336,9 +348,32 @@ export function firestoreIssues(db: Firestore) {
             transaction.update(issue, activity)
             return { ...current, ...activity, id }
           }),
-        reviseComment: (id, command) =>
+        reactToComment: (id, command) =>
           db.runTransaction(async (transaction) => {
             const repository = await readableScope(transaction, scope, 'read')
+            if (!repository || repository.archived) return undefined
+            const issue = issues.doc(id)
+            const comment = issue.collection('comments').doc(command.commentId)
+            const [source, record] = await transaction.getAll(issue, comment)
+            const current = source.data() as IssueDocument | undefined
+            if (
+              !record.exists ||
+              current?.repositoryId !== scope.id ||
+              (expectedNumber !== undefined && current.number !== expectedNumber) ||
+              !canReactToIssueComment({ deleted: record.get('deleted') })
+            )
+              return undefined
+            return (await writeCommentReaction(transaction, comment, scope.subject, command))
+              ? { ...current, id }
+              : undefined
+          }),
+        reviseComment: (id, command) =>
+          db.runTransaction(async (transaction) => {
+            const repository = await readableScope(
+              transaction,
+              scope,
+              command.action === 'moderate-comment' ? 'write' : 'read',
+            )
             if (!repository || repository.archived) return undefined
             const issue = issues.doc(id)
             const comment = issue.collection('comments').doc(command.commentId)
@@ -358,17 +393,25 @@ export function firestoreIssues(db: Firestore) {
               },
               scope.subject,
               command,
+              command.action === 'moderate-comment',
             )
             if (!revision) return undefined
             const now = Date.now()
-            const mentions = await readableMentions(transaction, scope.id, revision.body)
+            const mentions = await readableMentions(db, transaction, scope.id, revision.body)
             const activity = {
               updatedAt: Math.max(now, current.updatedAt ?? 0),
               mentionedUserIds: [...new Set([...(current.mentionedUserIds ?? []), ...mentions])],
             }
-            // Retain only the original intent digest, not the previous message body.
+            // Preserve actual previous revisions on live comments; removal clears all retained text.
             transaction.update(comment, {
               ...revision,
+              history: retainCommentHistory(
+                (record.get('history') ?? []) as CommentRevision[],
+                { version: record.get('version') ?? 1, body: String(record.get('body')) },
+                scope.subject,
+                now,
+                command.action !== 'edit-comment',
+              ),
               createBodyHash: record.get('createBodyHash') ?? key(String(record.get('body'))),
               updatedAt: now,
               mentionedUserIds: mentions,
@@ -410,7 +453,7 @@ export function firestoreIssues(db: Firestore) {
             const issue = [...results.values()].find((issue) => issue.number === detailNumber)
             if (issue) {
               // Read only source-owned facts under the same authorization snapshot.
-              const [comments, events] = await Promise.all([
+              const [comments, events, localTimeline] = await Promise.all([
                 transaction.get(issues.doc(issue.id).collection('comments')),
                 transaction.get(
                   db
@@ -419,6 +462,7 @@ export function firestoreIssues(db: Firestore) {
                     .collection('events')
                     .where('issueId', '==', issue.id),
                 ),
+                readIssueTimeline(transaction, issues.doc(issue.id), scope.id),
               ])
               issue.timelineEvents = events.docs
                 .flatMap((doc): IssueTimelineEvent[] => {
@@ -441,30 +485,43 @@ export function firestoreIssues(db: Firestore) {
                     ? [{ ...common, type: event.type, recipientId: event.recipientId }]
                     : [{ ...common, type: event.type, reason: event.reason }]
                 })
+                .concat(localTimeline)
                 .sort((a, b) => a.occurredAt - b.occurredAt || a.id.localeCompare(b.id))
               // orderBy 會排除缺少時間的舊資料，改為完整讀取後穩定排序。
-              issue.comments = comments.docs
-                .map((doc) => {
-                  const createdAt: unknown = doc.get('createdAt')
-                  return {
-                    id: doc.id,
-                    body: doc.get('deleted') ? '' : String(doc.get('body')),
-                    version: doc.get('version') ?? 1,
-                    ...(typeof doc.get('updatedAt') === 'number'
-                      ? { updatedAt: doc.get('updatedAt') }
-                      : {}),
-                    ...(doc.get('deleted') === true ? { deleted: true } : {}),
-                    authorId: doc.get('authorId') ?? '',
-                    ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
-                      ? { createdAt }
-                      : {}),
-                  }
-                })
-                .sort(
-                  (a, b) =>
-                    (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
-                      (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
+              issue.comments = (
+                await Promise.all(
+                  comments.docs.map(async (doc) => {
+                    const createdAt: unknown = doc.get('createdAt')
+                    return {
+                      id: doc.id,
+                      body: doc.get('deleted') ? '' : String(doc.get('body')),
+                      version: doc.get('version') ?? 1,
+                      ...(typeof doc.get('updatedAt') === 'number'
+                        ? { updatedAt: doc.get('updatedAt') }
+                        : {}),
+                      ...(doc.get('deleted') === true ? { deleted: true } : {}),
+                      authorId: doc.get('authorId') ?? '',
+                      history: doc.get('deleted')
+                        ? []
+                        : ((doc.get('history') ?? []) as CommentRevision[]),
+                      ...(doc.get('deleted') && typeof doc.get('deletedBy') === 'string'
+                        ? { deletedBy: doc.get('deletedBy') }
+                        : {}),
+                      ...(doc.get('moderated') === true ? { moderated: true } : {}),
+                      reactions: doc.get('deleted')
+                        ? []
+                        : await readCommentReactions(transaction, doc.ref, scope.subject),
+                      ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
+                        ? { createdAt }
+                        : {}),
+                    }
+                  }),
                 )
+              ).sort(
+                (a, b) =>
+                  (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
+                    (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
+              )
               issue.participants = listIssueParticipants(issue)
             }
           }

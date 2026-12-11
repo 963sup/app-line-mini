@@ -1,3 +1,5 @@
+import type { CommentRevision } from '../../../../domain/repository/comment-history.ts'
+import type { CommentReaction } from '../../../../contracts/index.ts'
 export type DiscussionCategory = { id: string; name: string; format: 'open' | 'question' }
 export type DiscussionSummary = {
   id: string
@@ -18,12 +20,18 @@ export type DiscussionComment = {
   version?: number
   updatedAt?: number
   deleted?: boolean
+  reactions?: CommentReaction[]
+  history?: CommentRevision[]
+  moderated?: boolean
+  deletedBy?: string
+  mentionedUserIds?: string[]
 }
 
 export type DiscussionDetail = DiscussionSummary & {
   body: string
   question: boolean
   answerId: string | null
+  mentionedUserIds?: string[]
   issueNumbers: number[]
   comments: DiscussionComment[]
 }

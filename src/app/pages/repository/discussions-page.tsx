@@ -1,3 +1,4 @@
+import { IssueMentionPicker } from '../../widgets/issue-mentions'
 import { RepositoryDiscussions } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
@@ -17,6 +18,7 @@ export function RepositoryDiscussionsPage({
   return (
     <RepositoryDiscussions
       scope={{ subject, repositoryId }}
+      renderMentionPicker={(insert) => <IssueMentionPicker subject={subject} insert={insert} />}
       canManage={canManage}
       browse={browse}
       archived={archived}

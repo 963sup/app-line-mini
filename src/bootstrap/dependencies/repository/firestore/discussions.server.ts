@@ -1,9 +1,14 @@
 import {
   canPostDiscussionComment,
+  canReactToDiscussionComment,
   changeDiscussion,
   changeDiscussionComment,
   initialDiscussionState,
+  retainCommentHistory,
+  type CommentRevision,
 } from '../../../../contexts/repository/contracts/persistence.ts'
+import { readCommentReactions, writeCommentReaction } from './comment-reactions.server.ts'
+import { readableMentions } from './readable-mentions.server.ts'
 import { firestoreIssues } from './issue.server.ts'
 import { createHash } from 'node:crypto'
 import type { Firestore } from 'firebase-admin/firestore'
@@ -21,6 +26,7 @@ type Discussion = Omit<DiscussionSummary, 'id'> & {
   question: boolean
   answerId: string | null
   authorId: string
+  mentionedUserIds?: string[]
 }
 type Category = Omit<DiscussionCategory, 'id'> & { repositoryId: string }
 
@@ -82,7 +88,7 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
           )
           const doc = result.docs[0]
           if (!doc) return undefined
-          const { title, categoryId, closed, version, body, question, answerId } =
+          const { title, categoryId, closed, version, body, question, answerId, mentionedUserIds } =
             doc.data() as Discussion
           const [entries, linkedIssues] = await Promise.all([
             transaction.get(doc.ref.collection('comments')),
@@ -98,35 +104,53 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
             body,
             question,
             answerId,
+            ...(mentionedUserIds ? { mentionedUserIds } : {}),
             issueNumbers: linkedIssues.docs
               .filter((issue) => issue.get('repositoryId') === repositoryId)
               .map((issue) => Number(issue.get('number')))
               .sort((a, b) => a - b),
             // 只投影已保存的中繼資料，舊資料缺值時維持未知。
-            comments: entries.docs
-              .map((comment) => {
-                const authorId: unknown = comment.get('authorId')
-                const createdAt: unknown = comment.get('createdAt')
-                return {
-                  id: comment.id,
-                  body: comment.get('deleted') ? '' : String(comment.get('body')),
-                  version: comment.get('version') ?? 1,
-                  ...(typeof comment.get('updatedAt') === 'number'
-                    ? { updatedAt: comment.get('updatedAt') }
-                    : {}),
-                  ...(comment.get('deleted') === true ? { deleted: true } : {}),
-                  ...(comment.get('parentId') ? { parentId: String(comment.get('parentId')) } : {}),
-                  ...(typeof authorId === 'string' && authorId ? { authorId } : {}),
-                  ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
-                    ? { createdAt }
-                    : {}),
-                }
-              })
-              .sort(
-                (a, b) =>
-                  (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
-                    (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
-              ),
+            comments: (
+              await Promise.all(
+                entries.docs.map(async (comment) => {
+                  const authorId: unknown = comment.get('authorId')
+                  const createdAt: unknown = comment.get('createdAt')
+                  return {
+                    id: comment.id,
+                    body: comment.get('deleted') ? '' : String(comment.get('body')),
+                    history: comment.get('deleted')
+                      ? []
+                      : ((comment.get('history') ?? []) as CommentRevision[]),
+                    ...(comment.get('deleted') && typeof comment.get('deletedBy') === 'string'
+                      ? { deletedBy: comment.get('deletedBy') }
+                      : {}),
+                    ...(comment.get('moderated') === true ? { moderated: true } : {}),
+                    reactions: comment.get('deleted')
+                      ? []
+                      : await readCommentReactions(transaction, comment.ref, subject),
+                    ...(Array.isArray(comment.get('mentionedUserIds')) && !comment.get('deleted')
+                      ? { mentionedUserIds: comment.get('mentionedUserIds') as string[] }
+                      : {}),
+                    version: comment.get('version') ?? 1,
+                    ...(typeof comment.get('updatedAt') === 'number'
+                      ? { updatedAt: comment.get('updatedAt') }
+                      : {}),
+                    ...(comment.get('deleted') === true ? { deleted: true } : {}),
+                    ...(comment.get('parentId')
+                      ? { parentId: String(comment.get('parentId')) }
+                      : {}),
+                    ...(typeof authorId === 'string' && authorId ? { authorId } : {}),
+                    ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
+                      ? { createdAt }
+                      : {}),
+                  }
+                }),
+              )
+            ).sort(
+              (a, b) =>
+                (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
+                  (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
+            ),
           }
         },
         { readOnly: true },
@@ -141,7 +165,9 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
         command.action === 'start' ||
           command.action === 'comment' ||
           command.action === 'edit-comment' ||
-          command.action === 'delete-comment'
+          command.action === 'delete-comment' ||
+          command.action === 'add-reaction' ||
+          command.action === 'remove-reaction'
           ? 'read'
           : 'write',
       )
@@ -185,6 +211,7 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
             record.get('body') === body
           )
         const number = Number(numbered.get('last') ?? 0) + 1
+        const mentionedUserIds = await readableMentions(db, transaction, repositoryId, body)
         transaction.set(counter, { last: number })
         transaction.create(reference, {
           repositoryId,
@@ -193,6 +220,7 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
           body,
           number,
           authorId: subject,
+          ...(mentionedUserIds.length ? { mentionedUserIds } : {}),
           lastActivityAt: Date.now(),
           ...initialDiscussionState(category.get('format')),
         } satisfies Discussion)
@@ -250,8 +278,10 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
               : 'comment'
         if (!canPostDiscussionComment(current, parentKind)) return false
         const now = Date.now()
+        const mentions = await readableMentions(db, transaction, repositoryId, command.body)
         transaction.create(comment, {
           body: command.body,
+          ...(mentions.length ? { mentionedUserIds: mentions } : {}),
           createBodyHash: bodyHash(command.body),
           version: 1,
           ...(command.parentId ? { parentId: command.parentId } : {}),
@@ -263,7 +293,21 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
         })
         return true
       }
-      if (command.action === 'edit-comment' || command.action === 'delete-comment') {
+      if (command.action === 'add-reaction' || command.action === 'remove-reaction') {
+        const comment = reference.collection('comments').doc(command.commentId)
+        const record = await transaction.get(comment)
+        if (
+          !record.exists ||
+          !canReactToDiscussionComment(current, { deleted: record.get('deleted') })
+        )
+          return false
+        return writeCommentReaction(transaction, comment, subject, command)
+      }
+      if (
+        command.action === 'edit-comment' ||
+        command.action === 'delete-comment' ||
+        command.action === 'moderate-comment'
+      ) {
         const comment = reference.collection('comments').doc(command.commentId)
         const record = await transaction.get(comment)
         if (!record.exists) return false
@@ -276,11 +320,21 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
           },
           subject,
           command,
+          command.action === 'moderate-comment',
         )
         if (!revision) return false
         const now = Date.now()
+        const mentions = await readableMentions(db, transaction, repositoryId, revision.body)
         transaction.update(comment, {
           ...revision,
+          history: retainCommentHistory(
+            (record.get('history') ?? []) as CommentRevision[],
+            { version: record.get('version') ?? 1, body: String(record.get('body')) },
+            subject,
+            now,
+            command.action !== 'edit-comment',
+          ),
+          mentionedUserIds: mentions,
           createBodyHash: record.get('createBodyHash') ?? bodyHash(String(record.get('body'))),
           updatedAt: now,
         })

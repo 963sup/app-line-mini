@@ -44,19 +44,35 @@ export function changeIssue(state: IssueState, version: number, command: IssueCh
 export type IssueCommentChange =
   | { action: 'edit-comment'; commentId: string; expectedVersion: number; body: string }
   | { action: 'delete-comment'; commentId: string; expectedVersion: number }
+  | { action: 'moderate-comment'; commentId: string; expectedVersion: number }
 
-/** 未知作者或已刪除留言不得變更；既有讀權及封存由來源交易查核。 */
+/** Author revision and moderator removal are distinct intents. A moderator cannot rewrite another author's text. */
 export function changeIssueComment(
   current: { authorId?: string; version?: number; deleted?: boolean },
   actorId: string,
   command: IssueCommentChange,
+  canModerate = false,
 ) {
   const version = current.version ?? 1
-  if (current.authorId !== actorId || current.deleted || version !== command.expectedVersion)
-    return undefined
+  const authorized =
+    command.action === 'moderate-comment'
+      ? canModerate && current.authorId !== actorId
+      : current.authorId === actorId
+  if (!authorized || current.deleted || version !== command.expectedVersion) return undefined
   return {
     version: version + 1,
     body: command.action === 'edit-comment' ? issueText(command.body, true) : '',
-    ...(command.action === 'delete-comment' ? { deleted: true as const } : {}),
+    ...(command.action !== 'edit-comment'
+      ? {
+          deleted: true as const,
+          deletedBy: actorId,
+          moderated: command.action === 'moderate-comment',
+        }
+      : {}),
   }
+}
+
+/** Issue reactions remain available on closed work, but never on a deleted comment. */
+export function canReactToIssueComment(current: { deleted?: boolean }) {
+  return !current.deleted
 }

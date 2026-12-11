@@ -1,4 +1,6 @@
 import test from 'node:test'
+import { retainCommentHistory } from '../../../domain/repository/comment-history.ts'
+import { changeIssueComment } from '../../../domain/issue/issue.ts'
 import assert from 'node:assert/strict'
 import { manageIssue } from '../../../application/commands/issue/manage-issue.ts'
 import { parseManageIssueInput } from '../../../contracts/operations/issue/manage-issue.input.ts'
@@ -20,6 +22,9 @@ test('成員可開 Issue，只有有效 Owner 可變更狀態及指派有來源�
     async comment() {
       assert.fail('未預期的留言')
     },
+    async reactToComment() {
+      assert.fail('未預期的留言反應')
+    },
     async reviseComment() {
       assert.fail('未預期的留言修訂')
     },
@@ -27,7 +32,7 @@ test('成員可開 Issue，只有有效 Owner 可變更狀態及指派有來源�
       assert.fail('拒絕的命令不得寫入')
     },
   }
-  const member = { canManage: false, canAssignTo: () => false }
+  const member = { canManage: false, canModerate: false, canAssignTo: () => false }
   assert.equal(
     (await manageIssue({ action: 'create', title: 'Issue', requestId: 'r' }, member, store)).status,
     'ok',
@@ -57,5 +62,60 @@ test('成員可開 Issue，只有有效 Owner 可變更狀態及指派有來源�
       { state: 'closed', expectedVersion: 0 },
       { ownerId: 'owner', repositoryId: 'repo', issueNumber: '1' },
     ),
+  )
+})
+
+/** Preserve actual recent versions, and never keep prior plaintext after either kind of deletion. */
+test('留言歷史保留最近二十版，管理者不可冒充作者', () => {
+  let history: ReturnType<typeof retainCommentHistory> = []
+  for (let version = 5; version <= 30; version++) {
+    history = retainCommentHistory(
+      history,
+      { version, body: 'v' + version },
+      'author',
+      version,
+      false,
+    )
+  }
+  assert.deepEqual(
+    history.map((row) => row.version),
+    Array.from({ length: 20 }, (_, i) => i + 11),
+  )
+  assert.deepEqual(
+    retainCommentHistory(history, { version: 31, body: 'current' }, 'moderator', 32, true),
+    [],
+  )
+  const current = { version: 31, authorId: 'author' }
+  assert.equal(
+    changeIssueComment(
+      current,
+      'moderator',
+      { action: 'edit-comment', commentId: 'c', expectedVersion: 31, body: 'changed' },
+      true,
+    ),
+    undefined,
+  )
+  assert.equal(
+    changeIssueComment(current, 'other', {
+      action: 'moderate-comment',
+      commentId: 'c',
+      expectedVersion: 31,
+    }),
+    undefined,
+  )
+  assert.deepEqual(
+    changeIssueComment(
+      current,
+      'moderator',
+      { action: 'moderate-comment', commentId: 'c', expectedVersion: 31 },
+      true,
+    ),
+    {
+      body: '',
+      version: 32,
+      deleted: true,
+      deletedBy: 'moderator',
+      moderated: true,
+    },
   )
 })

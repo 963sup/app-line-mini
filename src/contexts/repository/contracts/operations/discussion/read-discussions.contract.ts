@@ -1,4 +1,6 @@
 import * as v from 'valibot'
+import { commentHistory } from '../comment-history-schema.ts'
+import { commentReactions } from '../comment-reaction-schema.ts'
 import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
 
 const scope = { subject: id, repositoryId: id }
@@ -39,6 +41,7 @@ const detailOutput = v.union([
       body: v.string(),
       question: v.boolean(),
       answerId: v.nullable(v.string()),
+      mentionedUserIds: v.optional(v.array(v.string())),
       issueNumbers: v.array(v.number()),
       comments: v.array(
         v.object({
@@ -50,6 +53,11 @@ const detailOutput = v.union([
           version: v.optional(v.number()),
           updatedAt: v.optional(v.number()),
           deleted: v.optional(v.boolean()),
+          reactions: v.optional(commentReactions),
+          history: v.optional(commentHistory),
+          moderated: v.optional(v.boolean()),
+          deletedBy: v.optional(v.string()),
+          mentionedUserIds: v.optional(v.array(v.string())),
         }),
       ),
     }),

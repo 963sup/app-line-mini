@@ -13,7 +13,9 @@ export async function manageDiscussions(
     intent.action !== 'start' &&
     intent.action !== 'comment' &&
     intent.action !== 'edit-comment' &&
-    intent.action !== 'delete-comment'
+    intent.action !== 'delete-comment' &&
+    intent.action !== 'add-reaction' &&
+    intent.action !== 'remove-reaction'
   )
     return { status: 'forbidden' } as const
   return (await submit(intent)) ? ({ status: 'ok' } as const) : ({ status: 'conflict' } as const)

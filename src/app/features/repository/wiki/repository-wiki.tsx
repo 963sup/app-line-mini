@@ -1,13 +1,8 @@
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { failureText } from '@/app/feedback/failure-text'
-import { createHighlighter } from '@tanstack/highlight/core'
-import { js } from '@tanstack/highlight/languages/js'
-import { json } from '@tanstack/highlight/languages/json'
-import { shell } from '@tanstack/highlight/languages/shell'
-import { ts } from '@tanstack/highlight/languages/ts'
-import { createTanStackMarkdownHighlighter } from '@tanstack/highlight/markdown'
+import { RepositoryMarkdown } from '../repository-markdown'
 import { useMutation, useQuery, useQueryClient, queryOptions } from '@tanstack/react-query'
-import { lazy, Suspense, useState, type ReactNode, type FormEvent } from 'react'
+import { useState, type ReactNode, type FormEvent } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { run as readWiki } from '../../../../routes/functions/repository/wiki/read-wiki.functions'
@@ -16,12 +11,6 @@ import type { WikiEdit } from '../../../../contexts/repository/contracts/client.
 
 import { run as renameWiki } from '../../../../routes/functions/repository/wiki/rename-wiki.functions'
 type Scope = { subject: string; repositoryId: string }
-const Markdown = lazy(() =>
-  import('@tanstack/markdown/react').then(({ Markdown }) => ({ default: Markdown })),
-)
-const highlight = createTanStackMarkdownHighlighter(
-  createHighlighter({ languages: [js, ts, json, shell] }),
-)
 const wikiKey = ({ subject, repositoryId }: Scope) =>
   ['repository.wiki', subject, repositoryId] as const
 function wikiOptions(scope: Scope, slug?: string, version?: number) {
@@ -34,29 +23,6 @@ function wikiOptions(scope: Scope, slug?: string, version?: number) {
       return result
     },
   })
-}
-
-function WikiMarkdown({ content, label }: { content: string; label: string }) {
-  return (
-    <article
-      aria-label={label}
-      className="grid min-w-0 gap-3 break-words [&_a]:underline [&_h1]:text-xl [&_h2]:text-lg [&_h3]:text-base [&_h1]:font-semibold [&_h2]:font-semibold [&_h3]:font-semibold [&_ol]:list-decimal [&_ol]:ps-6 [&_p]:whitespace-pre-line [&_pre]:overflow-x-auto [&_pre]:rounded [&_pre]:bg-muted [&_pre]:p-3 [&_ul]:list-disc [&_ul]:ps-6 [&_.th-keyword]:text-violet-700 dark:[&_.th-keyword]:text-violet-300 [&_.th-string]:text-green-800 dark:[&_.th-string]:text-green-300 [&_.th-comment]:text-muted-foreground"
-    >
-      <Suspense fallback={<p className="whitespace-pre-wrap">{content}</p>}>
-        <Markdown
-          allowHtml={false}
-          frontmatter={false}
-          headingIds={false}
-          highlighter={highlight}
-          urlTransform={(_url, kind, defaultUrl) =>
-            kind === 'link' && defaultUrl && /^https?:\/\//i.test(defaultUrl) ? defaultUrl : null
-          }
-        >
-          {content}
-        </Markdown>
-      </Suspense>
-    </article>
-  )
 }
 
 export function RepositoryWiki({
@@ -104,7 +70,7 @@ export function RepositoryWiki({
     <section className="grid gap-4">
       <h2>{current.slug}</h2>
       <p>版本 {current.version}</p>
-      <WikiMarkdown content={current.content} label="Wiki 內容" />
+      <RepositoryMarkdown content={current.content} label="Wiki 內容" />
       <nav aria-label="Wiki 版本" className="resource-tabs repository-tabs">
         {current.version > 1 && renderPage(current.slug, '上一版本', current.version - 1)}
         {version
@@ -185,7 +151,7 @@ function WikiForm({
       <Button type="button" aria-expanded={preview} onClick={() => setPreview(!preview)}>
         Markdown 預覽
       </Button>
-      {preview && <WikiMarkdown content={content} label="Markdown 預覽" />}
+      {preview && <RepositoryMarkdown content={content} label="Markdown 預覽" />}
       <Button type="submit" disabled={mutation.isPending}>
         {current ? '儲存 Wiki 修訂' : '建立 Wiki 頁面'}
       </Button>

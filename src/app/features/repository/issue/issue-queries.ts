@@ -41,7 +41,13 @@ export async function writeIssue(
   repositoryId: string,
   command: IssueCommand,
 ) {
-  if (command.action === 'edit-comment' || command.action === 'delete-comment') {
+  if (
+    command.action === 'edit-comment' ||
+    command.action === 'delete-comment' ||
+    command.action === 'moderate-comment' ||
+    command.action === 'add-reaction' ||
+    command.action === 'remove-reaction'
+  ) {
     const result = await manageComments({
       data: { ...command, expectedSubject: subject, ownerId, repositoryId },
     })

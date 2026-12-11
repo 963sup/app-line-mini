@@ -1,3 +1,4 @@
+import { repositoryKeys } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
 import type { LabelTarget } from '../../../../contexts/repository/contracts/client.ts'
 import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -45,7 +46,10 @@ export function RepositoryLabels({
       setEditing(null)
       setCreating(null)
       setDeleting(null)
-      await cache.invalidateQueries({ queryKey: labelsKey(scope) })
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: labelsKey(scope) }),
+        cache.invalidateQueries({ queryKey: repositoryKeys.issueActor(scope.subject) }),
+      ])
     },
   })
   if (query.isPending) return <p role="status">載入標籤…</p>

@@ -14,3 +14,8 @@ export type { LabelTarget } from '../domain/label/label.ts'
 export { repositoryAddress } from '../domain/repository/repository.ts'
 export type { WorkflowRun, Issue, IssueEvidence, IssueRelation, WorkflowId } from './index.ts'
 export { findWorkflow, parseActivity, repositoryWorkflows } from './index.ts'
+
+export { commentReactionKinds } from './comment-reactions.ts'
+export type { CommentReaction, CommentReactionKind } from './comment-reactions.ts'
+
+export type { CommentRevision } from '../domain/repository/comment-history.ts'

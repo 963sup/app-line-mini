@@ -35,6 +35,7 @@ export function canPostDiscussionComment(
 export type DiscussionCommentChange =
   | { action: 'edit-comment'; commentId: string; expectedVersion: number; body: string }
   | { action: 'delete-comment'; commentId: string; expectedVersion: number }
+  | { action: 'moderate-comment'; commentId: string; expectedVersion: number }
 
 /** 採納答案須由原有管理操作解除後才能改寫，避免暗中變更已採納內容。 */
 export function changeDiscussionComment(
@@ -42,12 +43,17 @@ export function changeDiscussionComment(
   current: { authorId?: string; version?: number; deleted?: boolean },
   actorId: string,
   command: DiscussionCommentChange,
+  canModerate = false,
 ) {
   const version = current.version ?? 1
+  const authorized =
+    command.action === 'moderate-comment'
+      ? canModerate && current.authorId !== actorId
+      : current.authorId === actorId
   if (
     discussion.closed ||
     discussion.answerId === command.commentId ||
-    current.authorId !== actorId ||
+    !authorized ||
     current.deleted ||
     version !== command.expectedVersion
   )
@@ -57,6 +63,20 @@ export function changeDiscussionComment(
   return {
     version: version + 1,
     body,
-    ...(command.action === 'delete-comment' ? { deleted: true as const } : {}),
+    ...(command.action !== 'edit-comment'
+      ? {
+          deleted: true as const,
+          deletedBy: actorId,
+          moderated: command.action === 'moderate-comment',
+        }
+      : {}),
   }
+}
+
+/** Closed discussions and deleted comments are read-only. */
+export function canReactToDiscussionComment(
+  discussion: DiscussionState,
+  current: { deleted?: boolean },
+) {
+  return !discussion.closed && !current.deleted
 }

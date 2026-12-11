@@ -106,6 +106,7 @@ test(
         ).status(),
       ).toBe(200)
       expect((await patch({ state: 'open', expectedVersion: 3 })).status()).toBe(200)
+      expect((await patch({ assigneeId: null, expectedVersion: 4 })).status()).toBe(200)
       expect((await (await post(resourceIssues, create)).json()).issue).toEqual(issue)
       const comment = { body: 'One shared comment', requestId: crypto.randomUUID() }
       const resourceComment = await post(resourceIssues + issue.number + '/comments', comment)
@@ -115,7 +116,9 @@ test(
       expect(await replay.json()).toEqual(await resourceComment.json())
       const readBack = await request.get(issuePath, { headers })
       expect(readBack.status()).toBe(200)
-      expect((await readBack.json()).issues).toEqual([
+      const readResult = await readBack.json()
+      expect(readResult.issues[0].timelineEvents).toHaveLength(4)
+      expect(readResult.issues).toEqual([
         expect.objectContaining({
           id: issue.id,
           comments: [
@@ -125,7 +128,7 @@ test(
               createdAt: expect.any(Number),
             }),
           ],
-          timelineEvents: [
+          timelineEvents: expect.arrayContaining([
             expect.objectContaining({
               type: 'issue.assigned',
               actorId: subject,
@@ -138,7 +141,18 @@ test(
               reason: 'not_planned',
               occurredAt: expect.any(Number),
             }),
-          ],
+            expect.objectContaining({
+              type: 'issue.reopened',
+              actorId: subject,
+              occurredAt: expect.any(Number),
+            }),
+            expect.objectContaining({
+              type: 'issue.unassigned',
+              recipientId: subject,
+              actorId: subject,
+              occurredAt: expect.any(Number),
+            }),
+          ]),
         }),
       ])
       const add = { action: 'add', projectId, issueId: issue.id }

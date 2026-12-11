@@ -16,6 +16,9 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
       .set({ ownerId: 'organization:a', name: 'r', nameKey: 'r', archived: false }),
   ])
   await Promise.all([
+    db.doc('users/m').set({ displayName: 'Member' }),
+    db.doc('users/u').set({ displayName: 'Owner' }),
+    db.doc('users/outsider').set({ displayName: 'Outside' }),
     db.doc('repositories/other').set({ ownerId: 'm', name: 'o', nameKey: 'o', archived: false }),
     db
       .doc('issues/issue')
@@ -43,12 +46,13 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
     id: 'd',
     categoryId: 'cat',
     title: 'question',
-    body: 'body',
+    body: 'body @{u} @{outsider} @{missing}',
   }
   assert.equal(await other(start), false)
   assert.ok(await member(start))
   assert.ok(await member(start))
   assert.ok(await member({ ...start, id: 'd2', categoryId: 'open' }))
+  assert.deepEqual((await read.detail(1))?.mentionedUserIds, ['u'])
   assert.deepEqual(
     (await read.list()).map((d) => d.number),
     [2, 1],
@@ -83,10 +87,31 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.equal((await labels.listLabels(issueTarget))[0].assigned, false)
   assert.equal(linked.docs[0].get('body'), start.body)
   assert.deepEqual((await read.detail(1))?.issueNumbers, [linked.docs[0].get('number')])
-  const comment = { action: 'comment' as const, id: 'c', discussionId: 'd', body: 'answer' }
+  const comment = {
+    action: 'comment' as const,
+    id: 'c',
+    discussionId: 'd',
+    body: 'answer @{m} @{outsider} @{missing} @{m}',
+  }
   assert.ok(await member(comment))
   assert.ok(await member(comment))
   assert.ok(await member({ ...comment, id: 'c2', discussionId: 'd2' }))
+  const add = {
+    action: 'add-reaction' as const,
+    discussionId: 'd',
+    commentId: 'c',
+    reaction: '+1' as const,
+  }
+  const removeReaction = { ...add, action: 'remove-reaction' as const }
+  assert.deepEqual(await Promise.all([member(add), member(add), admin(add)]), [true, true, true])
+  const root = () => read.detail(1).then((d) => d?.comments.find((c) => c.id === 'c'))
+  assert.deepEqual((await root())?.reactions, [{ kind: '+1', count: 2, viewerHasReacted: true }])
+  assert.deepEqual((await root())?.mentionedUserIds, ['m'])
+  assert.equal(await other(add), false)
+  assert.equal(await member({ ...add, discussionId: 'd2' }), false)
+  assert.ok(await member(removeReaction))
+  assert.ok(await member(removeReaction))
+  assert.deepEqual((await root())?.reactions, [{ kind: '+1', count: 1, viewerHasReacted: false }])
   const reply = { ...comment, id: 'reply', parentId: 'c' }
   assert.ok(await member(reply))
   assert.ok(await member(reply))
@@ -127,6 +152,19 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   }
   assert.equal(await member(edit), false)
   assert.equal(await member(remove), false)
+  assert.equal(await admin({ ...remove, action: 'moderate-comment' }), false)
+  assert.equal(
+    await member({ ...remove, action: 'moderate-comment', discussionId: 'd2', commentId: 'c2' }),
+    false,
+  )
+  assert.ok(
+    await admin({ ...remove, action: 'moderate-comment', discussionId: 'd2', commentId: 'c2' }),
+  )
+  const moderated = (await read.detail(2))?.comments.find((row) => row.id === 'c2')
+  assert.equal(moderated?.moderated, true)
+  assert.equal(moderated?.deletedBy, 'u')
+  assert.equal(moderated?.body, '')
+  assert.deepEqual(moderated?.history, [])
   assert.equal(await admin({ ...edit, commentId: 'reply' }), false)
   const editReply = { ...edit, commentId: 'reply' }
   assert.deepEqual(
@@ -137,6 +175,11 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.equal(revised?.version, 2)
   assert.equal(revised?.createdAt, savedReply?.createdAt)
   assert.equal(revised?.parentId, 'c')
+  assert.deepEqual(revised?.mentionedUserIds, [])
+  assert.equal(revised?.history?.length, 1)
+  assert.equal(revised?.history?.[0]?.version, 1)
+  assert.equal(revised?.history?.[0]?.body, savedReply?.body)
+  assert.equal(revised?.history?.[0]?.replacedBy, 'm')
   assert.ok(await member(reply))
   assert.deepEqual(
     (await read.detail(1))?.comments.find((row) => row.id === 'reply'),
@@ -144,6 +187,8 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   )
   assert.equal(await member(editReply), false)
   assert.ok(await admin({ action: 'close', discussionId: 'd', version: 2 }))
+  assert.equal(await member(add), false)
+  assert.deepEqual((await root())?.reactions, [{ kind: '+1', count: 1, viewerHasReacted: false }])
   assert.equal(await member({ ...comment, id: 'late' }), false)
   assert.ok(await admin({ action: 'clear-answer', discussionId: 'd', version: 3 }))
   assert.equal((await read.detail(1))?.closed, true)
@@ -154,17 +199,22 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.equal(deleted?.deleted, true)
   assert.equal(deleted?.body, '')
   assert.equal(deleted?.version, 2)
+  assert.deepEqual(deleted?.reactions, [])
+  assert.deepEqual(deleted?.history, [])
+  assert.equal(await admin(add), false)
   assert.equal(await member(comment), false)
   assert.equal(await member({ ...reply, id: 'after-delete' }), false)
   assert.equal(await admin({ ...answer, version: 5 }), false)
   assert.equal((await read.detail(1))?.comments.find((row) => row.id === 'reply')?.parentId, 'c')
   await db.doc('repositories/r').update({ archived: true })
+  assert.equal(await member({ ...add, commentId: 'reply' }), false)
   assert.equal(await member({ ...editReply, expectedVersion: 2 }), false)
   assert.equal(await member({ ...comment, id: 'late' }), false)
   assert.equal((await read.detail(1))?.comments.length, 2)
   // A still-readable Actor cannot reuse an old ownership scope after transfer.
   await db.doc('repositories/r').update({ ownerId: 'm' })
   assert.equal(await read.detail(1), undefined)
+  assert.equal(await member({ ...add, commentId: 'reply' }), false)
   const transferred = firestoreDiscussions(db, {
     repositoryId: 'r',
     ownerId: 'm',

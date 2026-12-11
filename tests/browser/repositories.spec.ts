@@ -712,16 +712,49 @@ scopedTest(
     await expect(latest).toHaveText(['#2 另一個問題', '#1 設定問題'])
     await page.getByRole('link', { name: '#1 設定問題' }).click()
     await page.getByLabel('留言內容').fill('從設定頁開始。')
+    const mentionForm = page.getByLabel('留言內容').locator('xpath=ancestor::form')
+    await mentionForm.getByRole('button', { name: '提及使用者' }).click()
+    const mentionDialog = page.getByRole('dialog', { name: '提及使用者' })
+    await mentionDialog.getByLabel('帳戶名稱').fill('Local developer')
+    await mentionDialog.getByRole('button', { name: '搜尋', exact: true }).click()
+    await mentionDialog
+      .getByRole('button', { name: 'Local developer', exact: true })
+      .first()
+      .click()
+    await expect(mentionDialog).toHaveCount(0)
+    await expect(page.getByLabel('留言內容')).toHaveValue(/^從設定頁開始。 @\{[^}]+\}$/)
     await page.getByRole('button', { name: '新增留言' }).click()
     await page.getByRole('button', { name: '採納答案', exact: true }).click()
     await expect(page.getByText('已採納的答案')).toBeVisible()
     // 回覆在父留言下重讀；子留言不提供下一層回覆操作。
     const thread = page.getByRole('list', { name: '討論留言', exact: true })
     await thread.getByRole('button', { name: '回覆留言' }).click()
-    await page.getByLabel('回覆內容').fill('補充設定步驟。')
+    await page.getByLabel('回覆內容').fill('**補充設定步驟。**')
+    const replyForm = page.getByLabel('回覆內容').locator('xpath=ancestor::form')
+    await replyForm.getByRole('button', { name: 'Markdown 預覽' }).click()
+    await expect(
+      replyForm.getByRole('article', { name: 'Markdown 預覽' }).locator('strong'),
+    ).toHaveText('補充設定步驟。')
     await page.getByRole('button', { name: '送出回覆' }).click()
     const replies = thread.getByRole('list', { name: '留言回覆' })
-    await expect(replies.getByText('補充設定步驟。', { exact: true })).toBeVisible()
+    await expect(
+      replies.getByRole('article', { name: '討論留言本文' }).locator('strong'),
+    ).toHaveText('補充設定步驟。')
+    await replies.getByRole('button', { name: '👍 讚 0', exact: true }).click()
+    await expect(replies.getByRole('button', { name: '👍 讚 1', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await page.reload()
+    await expect(replies.getByRole('button', { name: '👍 讚 1', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await replies.getByRole('button', { name: '👍 讚 1', exact: true }).click()
+    await expect(replies.getByRole('button', { name: '👍 讚 0', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     await replies.getByText('編輯／刪除討論留言', { exact: true }).click()
     await replies.getByLabel('編輯討論留言內容').fill('更新補充設定步驟。')
     await replies.getByRole('button', { name: '儲存討論留言' }).click()
@@ -729,12 +762,18 @@ scopedTest(
     await page.reload()
     await expect(replies.getByText('更新補充設定步驟。', { exact: true })).toBeVisible()
     await expect(replies.getByText('已編輯', { exact: true })).toBeVisible()
+    await replies.getByRole('button', { name: '編輯歷史', exact: true }).click()
+    await expect(
+      replies.getByRole('article', { name: '版本 1 本文' }).locator('strong'),
+    ).toHaveText('補充設定步驟。')
+    await replies.getByRole('button', { name: '編輯歷史', exact: true }).click()
     await replies.getByText('編輯／刪除討論留言', { exact: true }).click()
     await replies.getByRole('button', { name: '確認刪除討論留言' }).click()
     await expect(replies.getByText('留言已刪除', { exact: true })).toBeVisible()
     await page.reload()
     await expect(replies.getByText('留言已刪除', { exact: true })).toBeVisible()
     await expect(replies.getByText('更新補充設定步驟。', { exact: true })).toHaveCount(0)
+    await expect(replies.getByRole('button', { name: '編輯歷史', exact: true })).toHaveCount(0)
     await expect(replies.locator('time')).toHaveCount(1)
     await expect(replies.getByRole('button', { name: '回覆留言' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: '前往採納答案' })).toBeVisible()
@@ -763,7 +802,12 @@ scopedTest(
     await expect(page.getByRole('heading', { name: /設定問題/ })).toBeVisible()
     await expect(page.getByText('如何設定？', { exact: true })).toBeVisible()
     await expect(page.getByRole('button', { name: '解除 問答' })).toBeVisible()
-    await page.getByLabel('Issue 留言內容').fill('開始追蹤')
+    await page.getByLabel('Issue 留言內容').fill('**開始追蹤**')
+    const issueForm = page.getByLabel('Issue 留言內容').locator('xpath=ancestor::form')
+    await issueForm.getByRole('button', { name: 'Markdown 預覽' }).click()
+    await expect(
+      issueForm.getByRole('article', { name: 'Markdown 預覽' }).locator('strong'),
+    ).toHaveText('開始追蹤')
     await page.getByRole('button', { name: '新增 Issue 留言' }).click()
     await expect(page.getByText('開始追蹤', { exact: true })).toBeVisible()
     await page.reload()
@@ -772,18 +816,43 @@ scopedTest(
     await expect(timeline.locator('time')).toHaveCount(1)
     await expect(timeline.getByText(/作者：/)).toHaveCount(1)
     await expect(timeline.getByRole('list')).toHaveCount(0)
+    await timeline.getByRole('button', { name: '👍 讚 0', exact: true }).click()
+    await expect(timeline.getByRole('button', { name: '👍 讚 1', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await page.reload()
+    await timeline.getByRole('button', { name: '👍 讚 1', exact: true }).click()
+    await expect(timeline.getByRole('button', { name: '👍 讚 0', exact: true })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    )
     await timeline.getByText('編輯／刪除 Issue 留言', { exact: true }).click()
     await timeline.getByLabel('編輯 Issue 留言內容').fill('更新追蹤')
     await timeline.getByRole('button', { name: '儲存 Issue 留言' }).click()
     await expect(timeline.getByText('更新追蹤', { exact: true })).toBeVisible()
     await page.reload()
     await expect(timeline.getByText('更新追蹤', { exact: true })).toBeVisible()
+    await timeline.getByRole('button', { name: '編輯歷史', exact: true }).click()
+    await expect(
+      timeline.getByRole('article', { name: '版本 1 本文' }).locator('strong'),
+    ).toHaveText('開始追蹤')
+    await timeline.getByRole('button', { name: '編輯歷史', exact: true }).click()
     await timeline.getByText('編輯／刪除 Issue 留言', { exact: true }).click()
     await timeline.getByRole('button', { name: '確認刪除 Issue 留言' }).click()
     await expect(timeline.getByText('留言已刪除', { exact: true })).toBeVisible()
     await page.reload()
     await expect(timeline.getByText('留言已刪除', { exact: true })).toBeVisible()
     await expect(timeline.getByText('更新追蹤', { exact: true })).toHaveCount(0)
+    await expect(timeline.getByRole('button', { name: '編輯歷史', exact: true })).toHaveCount(0)
+    const issueTags = page.getByRole('region', { name: 'Issue 標籤' })
+    await issueTags.getByRole('button', { name: '解除 問答' }).click()
+    await expect(timeline.getByText('移除標籤 · 問答', { exact: true })).toBeVisible()
+    await issueTags.getByRole('button', { name: '指派 問答' }).click()
+    await expect(timeline.getByText('新增標籤 · 問答', { exact: true })).toBeVisible()
+    await page.reload()
+    await expect(timeline.getByText('移除標籤 · 問答', { exact: true })).toBeVisible()
+    await expect(timeline.getByText('新增標籤 · 問答', { exact: true })).toBeVisible()
   },
 )
 

@@ -38,9 +38,11 @@ Discussion 建立時從分類格式決定是否支援採納答案，初始為開
 
 具來源庫讀取權的操作者可依分類、標題或編號及開關狀態瀏覽討論，預設顯示開啟討論。發文、留言或回覆更新最近活動時間，來源交易保證留言與時間同時保存。缺少時間的舊討論按編號排序，首次新增留言後納入活動排序。[瀏覽器驗收](../../../tests/browser/repositories.spec.ts)
 
-Issue 與 Discussion 的留言讀取保留已保存的作者、時間及穩定識別；缺少的歷史中繼資料保持未知，不回填。Issue 詳情依留言時間與當前來源庫已保存的指派、關閉事件呈現線性時間軸；沒有可讀歷史的重開、解除指派或其他關係異動不推測。Discussion 依同一討論的頂層留言引用呈現單層討論串，採納答案仍引用原留言。這些呈現不改變留言、回覆或採納的寫入政策。
+Issue 與 Discussion 的留言讀取保留已保存的作者、時間及穩定識別；缺少的歷史中繼資料保持未知，不回填。Issue 詳情依留言時間與當前來源庫已保存的指派、關閉事件及後續重開、解除指派、標籤、里程碑指派／解除事實呈現線性時間軸。來源狀態或分類交易原子記錄真正的轉移；不使用事件投遞執行歷史記錄，也不推測沒有可讀來源的舊歷史。Discussion 依同一討論的頂層留言引用呈現單層討論串，採納答案仍引用原留言。這些呈現不改變留言、回覆或採納的寫入政策。
 
-留言作者可在仍有完整來源庫讀權且庫未封存時，依單筆留言版本編輯或刪除自己的留言；未知作者、其他作者及已刪除留言不得異動。Issue 的工作狀態不限制其作者管理留言；Discussion 關閉後不接受留言異動，已採納的留言須先經既有管理操作解除採納。刪除清空本文、保留穩定識別與刪除標記，保留原回覆關係，禁止回覆或採納已刪除留言。原建立意圖摘要保護重送不覆蓋編輯、不復活已刪除留言；留言修訂不推進 Issue／Discussion 狀態版本。不授予管理者編輯其他作者的權限，也不新增舊文版次保管。來源寫入與活動時間同筆提交，修訂 Issue 留言的提及沿既有讀權規則驗證。[Issue 交易驗收](../../../tests/integration/discussion-issue-contract.test.ts) · [Discussion 交易驗收](tests/integration/discussion/manage-discussions.test.ts) · [正式頁面驗收](../../../tests/browser/repositories.spec.ts)
+留言作者可在仍有完整來源庫讀權且庫未封存時，依單筆留言版本編輯或刪除自己的留言；未知作者、其他作者及已刪除留言不得異動。Issue 的工作狀態不限制其作者管理留言；Discussion 關閉後不接受留言異動，已採納的留言須先經既有管理操作解除採納。刪除清空本文、保留穩定識別與刪除標記，保留原回覆關係，禁止回覆或採納已刪除留言。原建立意圖摘要保護重送不覆蓋編輯、不復活已刪除留言；留言修訂不推進 Issue／Discussion 狀態版本。不授予管理者編輯其他作者的權限。既有 write 或以上的管理角色可經獨立審核移除操作刪除他人留言，仍需來源交易重驗、單筆版本一致及未封存；關閉 Discussion 或採納答案仍依原規則先重開或解除採納。刪除保留操作者與管理移除標記，不保留任何舊本文。活躍留言在新編輯時保存最近 20 個實際被替換版本的原文、替換者與時間，依目前來源讀權查閱；不回填先前未保存的版本，較早缺失明確顯示。來源寫入與活動時間同筆提交，修訂 Issue 留言的提及沿既有讀權規則驗證。[Issue 交易驗收](../../../tests/integration/discussion-issue-contract.test.ts) · [Discussion 交易驗收](tests/integration/discussion/manage-discussions.test.ts) · [正式頁面驗收](../../../tests/browser/repositories.spec.ts)
+
+Issue 與 Discussion 留言反應使用八種固定類型，同一留言、目前操作者與類型的關係唯一；新增、取消各有具名操作及冪等效果，須在同一交易確認來源庫讀權、未封存及有效留言。Discussion 關閉後反應唯讀；Issue 不受工作結案限制。讀取只投影各類型數量及目前查閱者自身反應，刪除後不揭露反應。反應持久化於來源留言的 commentReactions 子集合，不是新根資源；不推進留言版本或活動時間。Discussion 本文、留言及回覆的提及與 Issue 共用帳戶存在性及來源讀權驗證（最多前 20 個不同帳戶），修訂後採當次有效提及；不新增通知政策。Issue、Discussion、Wiki 共用禁用原始 HTML 與遠端圖片的 Markdown 呈現，編輯預覽不改寫原始文字。[交易驗收](tests/integration/discussion/manage-discussions.test.ts) · [跨域驗收](../../../tests/integration/discussion-issue-contract.test.ts) · [正式頁面驗收](../../../tests/browser/repositories.spec.ts)
 
 Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存的庫留言，每筆留言綁定 Issue、操作者與請求識別；留言不推進 Issue 狀態版本。管理者從 Discussion 建立 Issue 時，由來源交易讀取討論標題、本文與穩定 ID，使用 Issue 的既有編號配置，保留討論、回答與原留言。討論詳情可重讀同庫衍生 Issue 的連結。[Emulator 驗收](tests/integration/discussion/manage-discussions.test.ts) · [瀏覽器驗收](../../../tests/browser/repositories.spec.ts)
 

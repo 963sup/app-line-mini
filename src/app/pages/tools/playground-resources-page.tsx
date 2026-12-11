@@ -359,6 +359,7 @@ function DiscussionOperations({ selection }: { selection: RepositorySelection })
       <RepositoryDiscussions
         key={number ?? 'list'}
         scope={{ subject, repositoryId }}
+        renderMentionPicker={(insert) => <IssueMentionPicker subject={subject} insert={insert} />}
         number={number}
         canManage={canWrite}
         archived={!!repository.archived}

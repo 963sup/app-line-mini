@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
+import { firestoreIssues } from '../../../../../bootstrap/dependencies/repository/firestore/issue.server.ts'
 import { firestoreClassifications } from '../../../../../bootstrap/dependencies/repository/firestore/classifications.server.ts'
 import { manageLabels } from '../../../application/commands/label/manage-labels.ts'
 
@@ -36,6 +37,7 @@ test('標籤改名保留指派，刪除與撤權後無投影', async (t) => {
   assert.equal(await save({ ...create, name: 'bug', id: crypto.randomUUID() }), false)
   assert.equal(await save({ action: 'assign', id, target: { kind: 'issue', id: 'j' } }), false)
   assert.ok(await save({ action: 'assign', id, target: { kind: 'issue', id: 'i' } }))
+  assert.ok(await save({ action: 'assign', id, target: { kind: 'issue', id: 'i' } }))
   assert.ok(await save({ ...create, action: 'edit', version: 1, name: 'Problem' }))
   assert.equal((await read({ kind: 'issue', id: 'i' }))[0]?.assigned, true)
   assert.equal((await read({ kind: 'issue', id: 'i' }))[0]?.name, 'Problem')
@@ -52,6 +54,15 @@ test('標籤改名保留指派，刪除與撤權後無投影', async (t) => {
     [false, true],
   )
   assert.deepEqual(await read({ kind: 'issue', id: 'i' }), [])
+  const timeline =
+    (await firestoreIssues(db).list({ ...scope, id: 'r', subject: 'm' }, 1))[0]?.timelineEvents ??
+    []
+  assert.equal(timeline.length, 4)
+  assert.equal(timeline.filter((row) => row.type === 'issue.labeled').length, 2)
+  assert.equal(timeline.filter((row) => row.type === 'issue.unlabeled').length, 2)
+  assert.ok(timeline.some((row) => row.type === 'issue.labeled' && row.labelName === 'Bug'))
+  assert.ok(timeline.some((row) => row.type === 'issue.unlabeled' && row.labelName === 'Problem'))
+  assert.ok(timeline.every((row) => row.actorId === 'u'))
   assert.equal(await save(create), false)
   assert.ok(await save({ ...create, id: crypto.randomUUID() }))
   await db.doc('repositories/r').update({ archived: true })

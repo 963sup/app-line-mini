@@ -7,7 +7,10 @@ import {
   CollapsibleContent,
 } from '@/shadcn/components/ui/collapsible'
 import { ChevronDownIcon, Search } from 'lucide-react'
-import { Textarea } from '@/shadcn/components/ui/textarea'
+import { MarkdownField } from '../markdown-field'
+import { RepositoryMarkdown } from '../repository-markdown'
+import { CommentHistory } from '../comment-history'
+import { CommentReactions } from '../comment-reactions'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
 import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
@@ -74,6 +77,7 @@ export function RepositoryDiscussions({
   renderThread,
   renderIssue,
   communityInsightsLink,
+  renderMentionPicker,
   browse,
 }: {
   scope: Scope
@@ -83,6 +87,7 @@ export function RepositoryDiscussions({
   browse?: DiscussionFilters & { update: (patch: DiscussionFilters) => void }
   renderIssue?: (number: number) => ReactNode
   communityInsightsLink?: ReactNode
+  renderMentionPicker?: (insert: (id: string) => void) => ReactNode
   renderThread?: (number: number, title: string) => ReactNode
 }) {
   const query = useQuery(discussionOptions(scope, number)),
@@ -162,9 +167,64 @@ export function RepositoryDiscussions({
           )}
         </p>
         {c.deleted ? (
-          <p className="text-muted-foreground">留言已刪除</p>
+          <p className="text-muted-foreground">
+            {c.moderated ? '留言已由管理者移除' : '留言已刪除'}
+          </p>
         ) : (
-          <p className="whitespace-pre-wrap break-words">{c.body}</p>
+          <RepositoryMarkdown label="討論留言本文" content={c.body} />
+        )}
+        {!c.deleted && <CommentHistory version={c.version} history={c.history} />}
+        {c.deleted && c.deletedBy && (
+          <span className="text-xs text-muted-foreground">移除者：{c.deletedBy}</span>
+        )}
+        {!archived &&
+          !detail.closed &&
+          canManage &&
+          !c.deleted &&
+          detail.answerId !== c.id &&
+          c.authorId !== scope.subject && (
+            <Collapsible key={'moderate:' + c.id + ':' + (c.version ?? 1)}>
+              <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
+                管理留言
+              </CollapsibleTrigger>
+              <CollapsibleContent>
+                <Button
+                  type="button"
+                  variant="destructive"
+                  disabled={save.isPending}
+                  data-operation-id="repository.discussionComment.moderate"
+                  onClick={() =>
+                    save.mutate({
+                      action: 'moderate-comment',
+                      discussionId: detail.id,
+                      commentId: c.id,
+                      expectedVersion: c.version ?? 1,
+                    })
+                  }
+                >
+                  確認管理者移除討論留言
+                </Button>
+              </CollapsibleContent>
+            </Collapsible>
+          )}
+        {!c.deleted && (
+          <CommentReactions
+            reactions={c.reactions}
+            writable={!archived && !detail.closed}
+            pending={save.isPending}
+            operationIds={{
+              add: 'repository.discussionCommentReaction.add',
+              remove: 'repository.discussionCommentReaction.remove',
+            }}
+            onChange={(reaction, remove) =>
+              save.mutate({
+                action: remove ? 'remove-reaction' : 'add-reaction',
+                discussionId: detail.id,
+                commentId: c.id,
+                reaction,
+              })
+            }
+          />
         )}
         {!c.deleted && c.updatedAt !== undefined && (
           <span className="text-xs text-muted-foreground">已編輯</span>
@@ -192,16 +252,13 @@ export function RepositoryDiscussions({
                     })
                   }}
                 >
-                  <label>
-                    編輯討論留言內容
-                    <Textarea
-                      name="body"
-                      defaultValue={c.body}
-                      required
-                      maxLength={8192}
-                      disabled={save.isPending}
-                    />
-                  </label>
+                  <MarkdownField
+                    label="編輯討論留言內容"
+                    name="body"
+                    defaultValue={c.body}
+                    disabled={save.isPending}
+                    renderMentionPicker={renderMentionPicker}
+                  />
                   <Button
                     type="submit"
                     disabled={save.isPending}
@@ -274,7 +331,7 @@ export function RepositoryDiscussions({
           <h2>
             #{detail.number} {detail.title}
           </h2>
-          <p className="whitespace-pre-wrap">{detail.body}</p>
+          <RepositoryMarkdown label="討論本文" content={detail.body} />
           {detail.issueNumbers.map((number) => (
             <p key={number}>{renderIssue?.(number)}</p>
           ))}
@@ -351,12 +408,12 @@ export function RepositoryDiscussions({
                         <FieldGroup className="gap-2">
                           <input type="hidden" name="parentId" value={c.id} />
                           <Field>
-                            <FieldLabel htmlFor={formId + '-reply-' + c.id}>回覆內容</FieldLabel>
-                            <Textarea
+                            <MarkdownField
                               id={formId + '-reply-' + c.id}
+                              label="回覆內容"
                               name="reply"
-                              required
-                              maxLength={8192}
+                              disabled={save.isPending}
+                              renderMentionPicker={renderMentionPicker}
                             />
                           </Field>
                           <Button type="submit" disabled={save.isPending}>
@@ -382,8 +439,13 @@ export function RepositoryDiscussions({
               }
             >
               <Field>
-                <FieldLabel htmlFor={formId + '-comment'}>留言內容</FieldLabel>
-                <Textarea id={formId + '-comment'} name="comment" required maxLength={8192} />
+                <MarkdownField
+                  id={formId + '-comment'}
+                  label="留言內容"
+                  name="comment"
+                  disabled={save.isPending}
+                  renderMentionPicker={renderMentionPicker}
+                />
               </Field>
               <Button type="submit" disabled={save.isPending}>
                 新增留言
@@ -569,8 +631,13 @@ export function RepositoryDiscussions({
                             <Input id={formId + '-title'} name="title" required maxLength={256} />
                           </Field>
                           <Field>
-                            <FieldLabel htmlFor={formId + '-body'}>討論內容</FieldLabel>
-                            <Textarea id={formId + '-body'} name="body" required maxLength={8192} />
+                            <MarkdownField
+                              id={formId + '-body'}
+                              label="討論內容"
+                              name="body"
+                              disabled={save.isPending}
+                              renderMentionPicker={renderMentionPicker}
+                            />
                           </Field>
                           <Button type="submit" disabled={save.isPending}>
                             發起討論
