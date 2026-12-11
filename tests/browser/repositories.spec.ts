@@ -583,7 +583,10 @@ scopedTest(
             .filter({ hasText: / · [1-9]\d* 個 Issue/ })
             .first(),
         ).toBeVisible()
-      else await expect(page.getByText('此洞察功能開發中。')).toBeVisible()
+      else if (['Commits', 'Frequency', 'Network', 'Forks'].includes(section)) {
+        await expect(page.getByText('尚未初始化版本化資料。', { exact: false })).toBeVisible()
+        await expect(page.getByRole('link', { name: 'Versions', exact: true })).toBeVisible()
+      } else await expect(page.getByText('此洞察功能開發中。')).toBeVisible()
     }
     await insights.getByRole('link', { name: 'Traffic', exact: true }).click()
     await page.reload()

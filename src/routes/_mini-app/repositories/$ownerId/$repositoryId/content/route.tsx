@@ -12,6 +12,9 @@ function ContentRoute() {
         <Link to="/repositories/$ownerId/$repositoryId/content/files" params={params}>
           Files
         </Link>
+        <Link to="/repositories/$ownerId/$repositoryId/content/versions" params={params}>
+          Versions
+        </Link>
       </nav>
       <Outlet />
     </>

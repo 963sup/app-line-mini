@@ -35,3 +35,7 @@
 來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../../../docs/design/line-group-interaction.md)
 
 地址與描述更新經 [Repository 用例](application/commands/repository/update-repository-metadata.ts) 判定。請求指定的 Owner 必須與來源一致，操作者須具 Maintain 資格。封存或交易條件失效回傳衝突。寫入交易沿用版本與當前權限重驗。[Bootstrap 接線](../../bootstrap/operations/repository/repository/manage-repository.server.ts) · [驗收](../../../tests/integration/repository-named-access.test.ts)
+
+## 資料版本控制
+
+[具名命令](contracts/operations/version-control/manage-version-control.contract.ts)包括 initialize、create-branch、push、fork、create-pull、close-pull、merge-pull；[讀取契約](contracts/operations/version-control/read-version-control.contract.ts)提供同一有界、授權後的版本工作區。各操作經[應用用例](application/commands/version-control/manage-version-control.ts)或[查詢](application/queries/version-control/read-version-control.ts)組合純 Domain，沿[交易 Port](application/ports/out/version-control/store.ts)與[原生 Firestore Adapter](../../bootstrap/dependencies/repository/firestore/version-control.server.ts)共用庫授權、名稱保留及一致性交易。[交易驗收](tests/integration/version-control/version-control.test.ts) · [正式頁面驗收](../../../tests/e2e/repository-versions.spec.ts)。

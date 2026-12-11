@@ -4,6 +4,7 @@ import {
   CommunityInsights,
   RepositoryContributors,
   RepositoryPeople,
+  RepositoryVersionInsights,
 } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
@@ -11,10 +12,12 @@ export function RepositoryInsightsPage({
   title,
   section,
   renderPerson,
+  renderRepository,
 }: {
   title: string
   section: string
   renderPerson: (uid: string, name: string) => ReactNode
+  renderRepository: (ownerId: string, repositoryId: string, label: string) => ReactNode
 }) {
   const context = useRepositoryPageContext()
   return (
@@ -41,6 +44,29 @@ export function RepositoryInsightsPage({
       ) : section === 'contributors' ? (
         <Suspense fallback={<p role="status">載入貢獻者…</p>}>
           <RepositoryContributors {...context} />
+          <RepositoryVersionInsights
+            scope={{
+              subject: context.subject,
+              ownerId: context.ownerId,
+              repositoryId: context.repositoryId,
+            }}
+            section={section}
+            renderPerson={renderPerson}
+            renderRepository={renderRepository}
+          />
+        </Suspense>
+      ) : ['commits', 'frequency', 'network', 'forks'].includes(section) ? (
+        <Suspense fallback={<p role="status">載入版本歷史…</p>}>
+          <RepositoryVersionInsights
+            scope={{
+              subject: context.subject,
+              ownerId: context.ownerId,
+              repositoryId: context.repositoryId,
+            }}
+            section={section}
+            renderPerson={renderPerson}
+            renderRepository={renderRepository}
+          />
         </Suspense>
       ) : (
         <p className="text-sm text-muted-foreground">此洞察功能開發中。</p>

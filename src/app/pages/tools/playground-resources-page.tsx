@@ -47,6 +47,7 @@ import {
   RepositorySettings,
   RepositoryStar,
   RepositoryWiki,
+  RepositoryVersions,
   type StarFilters,
 } from '../../features/repository'
 import { RepositoryEvidencePicker } from '../../features/content/file'
@@ -881,6 +882,30 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
           'Wiki',
           ['建立', '查閱', '修訂', '更名', '版次'],
           repo((selection) => <WikiOperations selection={selection} />),
+        ),
+        panel(
+          'Version control',
+          [
+            'repository.versionControl.read',
+            'repository.versionControl.initialize',
+            'repository.branch.create',
+            'repository.branch.push',
+            'repository.fork.create',
+            'repository.pullRequest.create',
+            'repository.pullRequest.close',
+            'repository.pullRequest.merge',
+          ],
+          repo((selection) => (
+            <RepositoryVersions
+              key={JSON.stringify(scope(selection))}
+              scope={scope(selection)}
+              renderRepository={(ownerId, repositoryId, label) => (
+                <span>
+                  {label} · {ownerId}/{repositoryId}
+                </span>
+              )}
+            />
+          )),
         ),
         panel(
           '直接存取',

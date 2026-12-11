@@ -41,3 +41,15 @@ export { createRepository, repositoryName } from '../domain/repository/repositor
 export { activityAccess } from '../domain/activity/activity-access.ts'
 export { mayWriteWiki } from '../domain/wiki/wiki.ts'
 export { readPulse } from '../application/queries/pulse/read-pulse.ts'
+
+export type {
+  VersionScope,
+  VersionCommand,
+  VersionState,
+  VersionReceipt,
+  VersionStore,
+  VersionReader,
+  VersionView,
+} from '../application/ports/out/version-control/store.ts'
+export { manageVersionControl } from '../application/commands/version-control/manage-version-control.ts'
+export { readVersionControl } from '../application/queries/version-control/read-version-control.ts'

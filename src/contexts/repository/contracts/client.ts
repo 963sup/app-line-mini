@@ -19,3 +19,13 @@ export { commentReactionKinds } from './comment-reactions.ts'
 export type { CommentReaction, CommentReactionKind } from './comment-reactions.ts'
 
 export type { CommentRevision } from '../domain/repository/comment-history.ts'
+
+export type {
+  VersionCommand,
+  VersionScope,
+  VersionView,
+} from '../application/ports/out/version-control/store.ts'
+
+export { compareCommits } from '../domain/commits/commit.ts'
+
+export { summarizeVersionHistory } from '../domain/commits/version-insights.ts'

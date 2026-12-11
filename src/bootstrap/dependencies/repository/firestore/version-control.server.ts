@@ -1,0 +1,84 @@
+import { createHash } from 'node:crypto'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type {
+  VersionScope,
+  VersionState,
+  VersionReceipt,
+  VersionStore,
+  VersionReader,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import { firestoreRepositories } from './repository.server.ts'
+
+/** Transaction-backed source adapter for the bounded data-history slice. */
+export function firestoreVersionControl(
+  db: Firestore,
+  scope: VersionScope,
+  requestId = '',
+): VersionStore {
+  const states = db.collection('repositoryVersionControls')
+  const receipts = db.collection('repositoryVersionReceipts')
+  const repositories = firestoreRepositories(db)
+  const receiptRef = receipts.doc(
+    createHash('sha256')
+      .update(JSON.stringify([scope.repositoryId, scope.subject, requestId]))
+      .digest('hex'),
+  )
+
+  /** Both access decisions and history reads use the same native transaction snapshot. */
+  function reader(tx: Transaction): VersionReader {
+    return {
+      access: async (id, subject) => {
+        const scope = await repositories.readableScope(tx, id, subject)
+        if (!scope) return
+        return {
+          ownerId: scope.repository.ownerId,
+          ownerGeneration: scope.repository.ownerGeneration ?? 0,
+          canRead: true,
+          canWrite: scope.canWrite,
+          owner: scope.ownerAccess?.canManage === true,
+          archived: scope.repository.archived === true,
+        }
+      },
+      state: async (id) => (await tx.get(states.doc(id))).data() as VersionState | undefined,
+      forks: async (id, subject) => {
+        const result = await tx.get(
+          states.where('fork.parentRepositoryId', '==', id).limit(33).select('repositoryId'),
+        )
+        // This is a bounded candidate list; inaccessible forks are never disclosed.
+        const rows = []
+        for (const doc of result.docs.slice(0, 32)) {
+          const repo = await repositories.readable(doc.id, subject, tx)
+          if (repo) rows.push({ repositoryId: doc.id, ownerId: repo.ownerId, name: repo.name })
+        }
+        return rows
+      },
+    }
+  }
+  return {
+    read: (work) => db.runTransaction((tx) => work(reader(tx)), { readOnly: true }),
+    write: (work) =>
+      db.runTransaction((tx) =>
+        work({
+          ...reader(tx),
+          receipt: async () => (await tx.get(receiptRef)).data() as VersionReceipt | undefined,
+          save: async (plan) => {
+            if (plan.newRepository) {
+              const { id, ownerId, name } = plan.newRepository
+              if (ownerId !== scope.subject || (await tx.get(states.doc(id))).exists) return false
+              if (
+                !(await repositories.createInTransaction(tx, {
+                  id,
+                  name,
+                  owner: { id: ownerId, kind: 'User' },
+                }))
+              )
+                return false
+            }
+            for (const state of plan.states) tx.set(states.doc(state.repositoryId), state)
+            tx.create(receiptRef, plan.receipt)
+            return true
+          },
+        }),
+      ),
+  }
+}

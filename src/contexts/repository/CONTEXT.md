@@ -2,7 +2,7 @@
 
 核心子域「業務資源管理」。庫提供來源身分與歸屬，庫內工作、活動及已成立的來源事件在此產生。Content 持有庫內檔案與固定版次；Repository 持有 Issue 的證據引用及來源庫授權。Project、Contract、Notification 以各自的用例採用來源事實。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
-[資料版本控制](model.md#資料版本控制最小-domain-module)提供 Branch、Fork、Pull Request、Commit 與 Push 的純領域規則，限定於 File／Wiki 版次引用。尚未接入正式 Operation、權限交易、持久化及頁面；不改變既有內容與業務狀態。
+[資料版本控制](model.md#資料版本控制最小-domain-module)提供 Branch、Fork、Pull Request、Commit 與 Push 的正式具名操作、授權交易及 Versions 頁面。第一切片只版本化獨立的文字 Data documents，避免另立 File／Wiki 的當前狀態或繞過其來源授權；不遷移既有內容，不複製或回滾 Issue、Discussion、IAM、活動及證據。
 
 Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/issues/index.tsx) · [寫入交易](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收](../../../tests/e2e/repository-issues.spec.ts)
 

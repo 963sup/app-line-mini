@@ -1,0 +1,67 @@
+import { compareCommits, isAncestor } from '../../../domain/commits/commit.ts'
+import { branchOf, pullSource } from '../../commands/version-control/manage-version-control.ts'
+import type {
+  VersionScope,
+  VersionStore,
+  VersionView,
+  VersionFailure,
+  PullView,
+} from '../../ports/out/version-control/store.ts'
+
+/** One bounded repository workspace projection; cross-repository PRs require current access to both ends. */
+export async function readVersionControl(
+  subject: string,
+  input: VersionScope,
+  store: VersionStore,
+): Promise<VersionView | VersionFailure> {
+  if (subject !== input.subject) return { status: 'forbidden' }
+  return store.read(async (tx) => {
+    const access = await tx.access(input.repositoryId, subject)
+    if (!access?.canRead || access.ownerId !== input.ownerId) return { status: 'not-found' }
+    const state = await tx.state(input.repositoryId)
+    const pulls: PullView[] = []
+    if (state) {
+      for (const stored of state.pulls) {
+        const source = await pullSource(tx, subject, access, stored)
+        if (!source) continue
+        const request = stored.request
+        const base = state.commits.find((commit) => commit.id === request.base.headCommitId)
+        const head = source.state.commits.find((commit) => commit.id === request.head.headCommitId)
+        if (!base || !head) continue
+        const changes = compareCommits(base, head)
+        if (!changes) continue
+        pulls.push({
+          request,
+          changes,
+          mergeable:
+            access.canWrite &&
+            source.approved &&
+            request.state === 'open' &&
+            branchOf(state, request.base.name)?.headCommitId === base.id &&
+            branchOf(source.state, request.head.name)?.headCommitId === head.id &&
+            isAncestor(
+              new Map(source.state.commits.map((commit) => [commit.id, commit])),
+              request.rootRepositoryId,
+              base.id,
+              head.id,
+            ),
+        })
+      }
+    }
+    const parentId = state?.fork?.parentRepositoryId
+    const parent = parentId ? await tx.access(parentId, subject) : undefined
+    return {
+      status: 'ok',
+      ...(parentId && parent?.canRead
+        ? { upstream: { repositoryId: parentId, ownerId: parent.ownerId } }
+        : {}),
+      canWrite: access.canWrite,
+      canFork: access.owner && access.canWrite,
+      defaultBranch: state?.defaultBranch ?? null,
+      branches: state?.branches ?? [],
+      commits: state?.commits ?? [],
+      pulls,
+      forks: await tx.forks(input.repositoryId, subject),
+    }
+  })
+}

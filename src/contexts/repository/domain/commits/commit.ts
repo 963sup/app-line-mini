@@ -1,10 +1,10 @@
 /** A logical resource key survives forks; the source identifies its immutable content revision. */
 export type SnapshotEntry = Readonly<{
-  kind: 'file' | 'wiki'
   resourceId: string
   sourceRepositoryId: string
   revisionId: string
-}>
+}> &
+  (Readonly<{ kind: 'file' | 'wiki' }> | Readonly<{ kind: 'data'; content: string }>)
 
 /** An immutable submitted snapshot in one repository lineage, with at most one parent in MVP. */
 export type Commit = Readonly<{
@@ -40,7 +40,9 @@ export function createCommit(input: CommitInput, parent: Commit | null): Commit 
   const seen = new Set<string>()
   for (const entry of input.snapshot) {
     if (
-      (entry.kind !== 'file' && entry.kind !== 'wiki') ||
+      (entry.kind !== 'file' && entry.kind !== 'wiki' && entry.kind !== 'data') ||
+      (entry.kind === 'data' &&
+        (typeof entry.content !== 'string' || entry.content.length > 2048)) ||
       ![entry.resourceId, entry.sourceRepositoryId, entry.revisionId].every(
         (id) => id.trim().length > 0,
       ) ||

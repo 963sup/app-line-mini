@@ -1,6 +1,6 @@
 # 儲存庫 Insights UI 組裝規格
 
-本規格涵蓋所有儲存庫共用的洞察入口，以及組織儲存庫專用的 People。Pulse 提供現有活動統計；Actions usage metrics 提供業務流程用量，Community 提供四項指標的資料狀態，Contributors 依可讀 Issue 彙總作者，其餘八個入口提供可分享的子頁與開發中狀態。適用範圍限於儲存庫。[子頁定義](../../src/routes/_mini-app/repositories/$ownerId/$repositoryId/-insight-sections.ts) · [Pulse 元件](../../src/app/features/repository/pulse/repository-pulse.tsx)
+本規格涵蓋所有儲存庫共用的洞察入口，以及組織儲存庫專用的 People。Pulse 提供現有活動統計；Actions usage metrics 提供業務流程用量，Community 提供四項指標的資料狀態，Contributors 分別彙總可讀 Issue 作者及預設分支 Commit 作者；Commits、Frequency、Network、Forks 取已保存的版本事實，其餘四個入口仍提供開發中狀態。適用範圍限於儲存庫。[子頁定義](../../src/routes/_mini-app/repositories/$ownerId/$repositoryId/-insight-sections.ts) · [Pulse 元件](../../src/app/features/repository/pulse/repository-pulse.tsx)
 
 ## 導覽契約
 
@@ -9,16 +9,16 @@
 | 入口                        | 路徑                                  | 顯示                                               |
 | --------------------------- | ------------------------------------- | -------------------------------------------------- |
 | Pulse                       | /pulse                                | Issue 關閉活動                                     |
-| Contributors                | /insights/contributors                | 依可讀 Issue 彙總建立者及成果數                    |
+| Contributors                | /insights/contributors                | 分列 Issue 成果及 Commit 貢獻者                    |
 | People                      | /insights/people                      | 組織儲存庫的有效角色與外部協作者                   |
 | Community                   | /insights/community                   | 貢獻活動、討論頁瀏覽量、每日及首次貢獻者的資料狀態 |
 | Community standards         | /insights/community-standards         | 開發中                                             |
 | Traffic                     | /insights/traffic                     | 開發中                                             |
-| Commits                     | /insights/commits                     | 開發中                                             |
-| Frequency                   | /insights/frequency                   | 開發中                                             |
+| Commits                     | /insights/commits                     | 預設分支每週提交數                                             |
+| Frequency                   | /insights/frequency                   | 預設分支每週新增、修改及移除文件數                                             |
 | Dependency                  | /insights/dependency                  | 開發中                                             |
-| Network                     | /insights/network                     | 開發中                                             |
-| Forks                       | /insights/forks                       | 開發中                                             |
+| Network                     | /insights/network                     | 本庫分支 HEAD 與保留的祖先關係                                             |
+| Forks                       | /insights/forks                       | 有權查閱的直接衍生庫                                             |
 | Actions usage metrics       | /insights/actions-usage-metrics       | 近七天業務流程用量                                 |
 | Actions performance metrics | /insights/actions-performance-metrics | 開發中                                             |
 
@@ -41,7 +41,7 @@ People 只在組織儲存庫提供導覽與直連。名單沿用 Repository 存�
 - 逐一直接開啟表列網址並重整，確認頁面標題、子導覽選取及 Insights 主頁籤一致；以鍵盤切換及瀏覽器前進、後退驗證導覽。未知 section 顯示找不到頁面。
 - 驗證 /insights 轉到 Pulse，上一頁不陷入重新導向循環；以 7 天、30 天及無效期間測試頁面、連結與查詢結果。
 - 在已授權儲存庫分別驗證 Pulse 載入、失敗、無活動與有活動。以同一 Issue 多筆關閉事件區分「次數」與「不同 Issue 數」。切換身份或儲存庫後不顯示前一範圍的統計；未授權者不能透過深連結讀取資料。
-- 分別驗證 Community 的四個指標及資料狀態、Contributors 的作者與 Issue 數，以及八個開發中頁的標題與提示。開發中頁不觸發 Pulse 或未實作的統計請求，切回 Pulse 正常載入。
+- 分別驗證 Community 的四個指標及資料狀態、Contributors 的作者與 Issue 數，版本化資料的提交、文件變更、祖先關係、衍生庫，以及四個開發中頁的標題與提示。開發中頁不觸發 Pulse 或未實作的統計請求，切回 Pulse 正常載入。
 - 桌面與手機驗證長名稱、目前位置與鍵盤焦點。實作時執行型別、架構與路由建置檢查，以及對應的導覽瀏覽器測試和 Pulse 資料驗證。
 
 ## 業務資料啟用條件
@@ -50,11 +50,15 @@ GitHub 的入口名稱保留導覽契約。每個洞察的內容依本庫能追�
 
 | 入口                           | 要先核實的問題與來源                                                                                                           |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Commits、Frequency             | 誰提交了哪份業務文件的哪一次修訂？先確認文件版本的作者、時間與可見性，再決定是否發布修訂明細、貢獻者或每週頻率。               |
+| Commits、Frequency             | 依已保存的 Data document Commit 作者、UTC 時間與 Snapshot 差異計量；不混入既有 File／Wiki 版次。               |
 | Community、Community standards | 互動參與統計需要可見的議題／討論事件。作業規範檢核另需適用條件、證據與檢查時間。                                               |
 | Traffic                        | 哪些資源的瀏覽可被合法記錄？定義訪次、去重、授權與開始收集日期。                                                               |
-| Dependency、Network、Forks     | 業務上已有議題阻擋與拆解關係。依賴與協作網路須先明確定義節點、方向、跨庫權限。若沒有受追溯的衍生儲存庫操作，Forks 保留開發中。 |
+| Dependency、Network、Forks     | 業務上已有議題阻擋與拆解關係。依賴與協作網路須先明確定義節點、方向、跨庫權限。Network 與 Forks 已依資料版本譜系啟用；Dependency 仍需另行確定邊的語意。 |
 | Actions performance metrics    | 只有觸發時間仍無法量測耗時；需可對應至同一執行的開始、完成及結果。                                                             |
+
+## 版本化資料洞察
+
+Content → Versions 可初始化、建立分支、提交或移除文字資料、比較歷史、Fork、提出與快轉合併 PR。Insights 與工作區共用 repository.versionControl.read 及依 Actor／Owner／Repository 區分的快取；週統計只包含預設分支可達歷史，UTC 每週日分組，未初始化顯示提示而非零值。Frequency 使用文件數而非程式碼行數，Fork 清單最多檢查 32 個候選，不宣稱完整計數。詳見[領域模型](../../src/contexts/repository/model.md#資料版本控制最小-domain-module)及[頁面驗收](../../tests/e2e/repository-versions.spec.ts)。
 
 ## Pulse 圖表
 

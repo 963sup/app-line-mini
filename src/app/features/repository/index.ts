@@ -54,3 +54,11 @@ export {
 } from './repository/writable-repository-picker'
 
 export { RepositoryCreateForm } from './repository/repository-create-form'
+
+export const RepositoryVersions = lazy(async () => ({
+  default: (await import('./version-control/repository-versions')).RepositoryVersions,
+}))
+
+export const RepositoryVersionInsights = lazy(async () => ({
+  default: (await import('./version-control/version-insights')).RepositoryVersionInsights,
+}))

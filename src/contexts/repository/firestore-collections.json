@@ -10,8 +10,8 @@
   "issueMilestones",
   "issueNumbers",
   "issueRelations",
-  "issues",
   "issueTimeline",
+  "issues",
   "labelAssignments",
   "labels",
   "milestoneNumbers",
@@ -24,6 +24,8 @@
   "repositoryStarLists",
   "repositoryStars",
   "repositoryTransfers",
+  "repositoryVersionControls",
+  "repositoryVersionReceipts",
   "wikiPages",
   "wikiSlugs"
 ]

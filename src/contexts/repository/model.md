@@ -40,18 +40,20 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 ## 資料版本控制：最小 Domain Module
 
-本切片僅交付純領域模型及組合驗收，尚未啟用正式操作、持久化或 UI。版本範圍為 File／Wiki 的不可變內容引用；Issue、Discussion、IAM、活動、合約證據與其他即時狀態不隨 Branch 或 Fork 回滾、複製或合併。
+本切片交付正式操作、交易持久化與 Content → Versions UI。版本範圍為獨立的 Data documents（每份文字上限 2048 字元）；File／Wiki 保持既有來源、固定版次及授權，尚不接受其引用進入已啟用的 Snapshot。Issue、Discussion、IAM、活動、合約證據與其他即時狀態不隨 Branch 或 Fork 回滾、複製或合併。
 
 | 模組 | 事實與不變量 |
 | --- | --- |
-| [commits](domain/commits/commit.ts) | Commit 固定作者、時間、來源庫、根庫、單一父提交與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Compare 推導新增、修改與移除，不複製內容。 |
+| [commits](domain/commits/commit.ts) | Commit 固定作者、時間、來源庫、根庫、單一父提交與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Data entry 另保留不可變文字；Compare 推導新增、修改與移除，不產生第二份可編輯狀態。 |
 | [branches](domain/branches/branch.ts) | Branch 是庫內唯一命名的 HEAD 指標，不持有另一份資料；名稱先採簡單 ASCII 路徑段。 |
-| [fork](domain/fork/fork.ts) | Fork 保留新庫、直接父庫、根庫及來源 Commit，初始 Branch 沿用來源指標。建立新 Owner 的 Repository、名稱保留與 Fork 資格由後續具名用例原子處理。 |
+| [fork](domain/fork/fork.ts) | Fork 保留新庫、直接父庫、根庫及來源 Commit，初始 Branch 沿用來源指標。當前來源 Owner 且可寫者才能衍生至自己的私人庫；建立 Repository、名稱保留、譜系及來源分支歷史在同一交易完成。 |
 | [pull](domain/pull/pull-request.ts) | Pull Request 屬於目標庫，固定兩端名稱與 HEAD；同譜系才可提出。只允許 open → closed 或 open → merged。Merge 與目標 HEAD 變更是同一候選轉移；來源指標不變。 |
 | [push](domain/push/push.ts) | 比對 Expected HEAD 並驗證完整單父祖先鏈；缺失、循環、倒退與分歧拒絕。只支援 fast-forward，無 force push。 |
 
 初始 Commit 只由根庫建立。新增 Branch 與 Fork 均引用已有 Commit；不同 Fork 可新增各自的 Commit，但沿用根庫識別。Pull Request 可提出分歧版本供比較，MVP 不自動解衝突；兩端任一 HEAD 改變或來源非目標的後代時拒絕合併，需重新提出。快轉合併沿用既有提交，不新增假 Commit。
 
-後續 Application 必須取得可信 Actor、確認兩端當前 Owner／讀寫權／封存及歸屬世代、建立唯一 ID／庫內編號、重驗 Expected HEAD 與當前 Pull Request 狀態，並在同一交易提交。譜系一致不授予任何權限；輸入的歷史與 Revision 引用必須從已授權、可持續保留的來源解析。Fork 或跨庫 Merge 的內容存取與保留期限尚未接線，不允許以原庫權限失效後的裸引用取代內容授權。資料實際讀寫仍由來源 Context 擁有。既有線性版本的遷移與預設 Branch 投影不在本切片。
+Application 取得可信 Actor、在 Firestore 交易中確認當前 Owner／讀寫權／封存與歸屬世代、建立唯一 ID／庫內編號、重驗 Expected HEAD 與 PR 狀態。跨庫 PR 必須由可寫的來源 Owner 提出並具目標讀權；Merge 須有目標寫權、來源讀權及提案人仍為來源 Owner。兩端移轉使提案失效，讀取亦重新檢查兩端，無權不得披露差異。Fork／跨庫 Merge 將獲授權的完整祖先歷史及文字內容複製至目的庫，由其當前讀權控制，來源撤權後不會破壞已接受的副本。譜系一致不授權。
 
-[純領域組合驗收](tests/domain/version-control.test.ts)涵蓋不可變提交、比較、分支隔離、Expected HEAD、拒絕分歧、Fork 譜系及同庫／跨庫 Pull Request；目前不代表正式入口可操作。
+MVP 每庫以一份有界狀態文件維護預設分支、分支指標、不可變提交和 PR；另以獨立請求收據維持冪等。原子交易不留下孤立提交、重複 Fork 或半次合併。最多 12 分支、64 提交、32 PR、每 Snapshot 12 文件，以及序列化狀態 350,000 bytes；超限回傳 limit，不裁剪歷史。啟用版本控制的庫不得沿空庫刪除入口清除已保存歷史。首次初始化顯式建立空 main，不推測或遷移既有歷史。Fork 清單至多檢查 32 個候選並逐一授權。尚不提供通用三方合併、遠端同步協定、File／Wiki 遷移、組織目的 Fork 或解除歷史限制。
+
+[純領域組合驗收](tests/domain/version-control.test.ts)涵蓋不可變提交、比較、分支隔離、Expected HEAD、拒絕分歧、Fork 譜系及同庫／跨庫 Pull Request；[交易驗收](tests/integration/version-control/version-control.test.ts)涵蓋實際持久化、競爭、重送、跨庫授權及封存。

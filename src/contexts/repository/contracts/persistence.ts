@@ -55,3 +55,13 @@ export type { CommentReaction, CommentReactionChange } from './comment-reactions
 
 export { retainCommentHistory } from '../domain/repository/comment-history.ts'
 export type { CommentRevision } from '../domain/repository/comment-history.ts'
+
+export type {
+  VersionScope,
+  VersionCommand,
+  VersionState,
+  VersionReceipt,
+  VersionStore,
+  VersionReader,
+  VersionView,
+} from '../application/ports/out/version-control/store.ts'

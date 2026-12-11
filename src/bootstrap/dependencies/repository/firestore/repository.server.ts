@@ -562,7 +562,11 @@ export function firestoreRepositories(db: Firestore) {
         { readOnly: true },
       )
     },
-    create(repository: Repository, ownerVersion?: number) {
+    async createInTransaction(
+      transaction: Transaction,
+      repository: Repository,
+      ownerVersion?: number,
+    ) {
       const {
         id,
         name,
@@ -571,23 +575,27 @@ export function firestoreRepositories(db: Firestore) {
       const nameKey = name.toLowerCase()
       const reference = repositories.doc(id)
       const reservation = nameRef(ownerId, nameKey)
-      return db.runTransaction(async (transaction) => {
-        const [record, reserved] = await transaction.getAll(reference, reservation)
-        if (
-          record.exists ||
-          reserved.exists ||
-          !(await matchesOwnerSnapshot(transaction, ownerId, ownerVersion))
-        )
-          return false
-        transaction.create(reference, {
-          ownerId,
-          name,
-          nameKey,
-          archived: false,
-        } satisfies RepositoryDocument)
-        transaction.create(reservation, { repositoryId: id })
-        return true
-      })
+      const [record, reserved] = await transaction.getAll(reference, reservation)
+      if (
+        record.exists ||
+        reserved.exists ||
+        !(await matchesOwnerSnapshot(transaction, ownerId, ownerVersion))
+      )
+        return false
+      transaction.create(reference, {
+        ownerId,
+        name,
+        nameKey,
+        archived: false,
+      } satisfies RepositoryDocument)
+      transaction.create(reservation, { repositoryId: id })
+      return true
+    },
+    /** Reuse repository identity and name reservation in an enclosing fork transaction. */
+    create(repository: Repository, ownerVersion?: number) {
+      return db.runTransaction((transaction) =>
+        this.createInTransaction(transaction, repository, ownerVersion),
+      )
     },
     rename(ownerId: string, id: string, name: string, version?: number) {
       return change(ownerId, id, version, async (transaction, current) => {
@@ -773,6 +781,9 @@ export function firestoreRepositories(db: Firestore) {
     remove(ownerId: string, id: string, version?: number) {
       return change(ownerId, id, version, async (transaction, current) => {
         const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
+        // Retained immutable history must not be silently deleted with an empty live repository.
+        if ((await transaction.get(db.collection('repositoryVersionControls').doc(id))).exists)
+          return false
         const dependencies = [
           ...['issues', 'discussions', 'wikiPages'].map(within),
           repositories.doc(id).collection('activityOwners'),

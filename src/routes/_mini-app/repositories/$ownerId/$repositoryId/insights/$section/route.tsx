@@ -18,6 +18,15 @@ function RoutePage() {
     <RepositoryInsightsPage
       title={Route.useLoaderData()}
       section={Route.useParams().section}
+      renderRepository={(ownerId, repositoryId, label) => (
+        <Link
+          className="underline"
+          to="/repositories/$ownerId/$repositoryId/content/versions"
+          params={{ ownerId, repositoryId }}
+        >
+          {label}
+        </Link>
+      )}
       renderPerson={(accountId, name) => (
         <Link
           className="font-medium text-primary hover:underline"
