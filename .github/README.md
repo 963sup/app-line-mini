@@ -1,6 +1,6 @@
 # GitHub 專案設定
 
-版本控制內的 GitHub Actions 包含 [Verification](workflows/verification.yml) 與 [Production Rich Menu](workflows/rich-menu.yml)。Verification 在對 work 的 PR 或手動觸發時執行完整回歸，不使用正式憑證；日常本機開發不執行全套。一般程式驗收依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測；PR 的外部檢查及部署預覽依 GitHub 上對應 SHA 的記錄核對。
+版本控制內的 GitHub Actions 包含 [Verification](workflows/verification.yml) 與 [Production Rich Menu](workflows/rich-menu.yml)。Verification 在對 work 的非 Draft PR 開啟、重開、更新、轉為 Ready for Review 或手動觸發時執行完整回歸，不使用正式憑證；日常本機開發不執行全套。一般程式驗收依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測；PR 的外部檢查及部署預覽依 GitHub 上對應 SHA 的記錄核對。
 
 繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)，[V2](../docs/development/architecture-change-v2.md) 為目標，不因 README 自動生效。
 
@@ -87,6 +87,8 @@ flowchart TD
 檔名採 kebab-case，job、step 名稱描述具體交付；保留既有 workflow 識別及引用。
 
 ## 狀態與快取管理
+
+Draft PR 的事件仍建立 workflow run，但略過全部實質驗收 Job；regression 明確未通過，不把跳過視為成功。轉回 Draft 取消同一 PR 尚在執行的驗收，轉為 Ready for Review 或 Ready PR 更新則啟動完整回歸。手動觸發保留完整回歸入口。合併前須核對當前候選版本的 regression 成功；GitHub 分支規則應要求 PR 與 regression 必要檢查，實際生效狀態以 Repository Settings 為準。
 
 Verification 將獨立驗收分為 static、build、integration、firebase、e2e、rich-menu；static 先檢查格式及其他低成本驗收；其餘五個 job 以 static 為前置條件，通過後並行執行。regression 必須確認全部成功（包括未因前置失敗而跳過）。Build、typecheck、bundle 與 preview 保留同一工作區及本輪產物。pnpm Store、Chromium 與 Emulator 下載檔可跨執行快取，不保存測試資料或歷史成功結果。
 
