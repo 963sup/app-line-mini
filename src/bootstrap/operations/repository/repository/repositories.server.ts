@@ -23,16 +23,16 @@ export async function createRepository(
   { subject }: Principal,
   { ownerId, name }: { ownerId: string; name: string },
 ) {
-  if (!isAccountId(ownerId) || !repositoryName(name)) return { status: 'invalid' }
+  if (!isAccountId(ownerId) || !repositoryName(name)) return { status: 'invalid' } as const
   const scope = await repositoryScope(subject, ownerId)
-  if (!scope?.canCreate) return { status: 'forbidden' }
+  if (!scope?.canCreate) return { status: 'forbidden' } as const
   const repo = repository(crypto.randomUUID(), name, {
     id: ownerId,
     kind: scope.personal ? 'User' : 'Organization',
   })
   return (await scope.store.create(repo, scope.version))
-    ? { status: 'ok', repository: { id: repo.id, name: repo.name } }
-    : { status: 'conflict' }
+    ? ({ status: 'ok', repository: { id: repo.id, name: repo.name } } as const)
+    : ({ status: 'conflict' } as const)
 }
 
 export async function listRepositories(
@@ -52,4 +52,14 @@ export async function listRepositories(
     canCreate: scope?.canCreate ?? false,
     repositories,
   } as const
+}
+
+/** The RPC expected subject is a session check, not a source of authority. */
+export function listRepositoriesForActor(
+  actor: Principal,
+  input: { ownerId: string; subject?: string; teamId?: string; repositoryId?: string },
+) {
+  if (input.subject !== undefined && actor.subject !== input.subject)
+    return Promise.resolve({ status: 'forbidden' } as const)
+  return listRepositories(actor, input)
 }

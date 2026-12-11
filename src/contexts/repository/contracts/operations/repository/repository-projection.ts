@@ -1,0 +1,16 @@
+import * as v from 'valibot'
+
+/** The directory and activity projections disclose only fields present in the authorized source row. */
+export const repositoryProjectionFields = {
+  id: v.string(),
+  name: v.string(),
+  collaborationRole: v.optional(v.picklist(['read', 'triage', 'write', 'maintain', 'admin'])),
+  address: v.optional(v.string()),
+  addressRadiusMeters: v.optional(v.number()),
+  addressCenter: v.optional(v.string()),
+  description: v.optional(v.string()),
+  modifiedAt: v.optional(v.number()),
+  summaryOnly: v.optional(v.literal(true)),
+  visibility: v.optional(v.object({ visible: v.boolean(), version: v.number() })),
+  archived: v.optional(v.literal(true)),
+}
