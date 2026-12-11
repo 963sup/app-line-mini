@@ -1,8 +1,8 @@
 import { expect } from '@playwright/test'
-import { scopedMockIdentities } from '../../mocks/config/mock-values.ts'
 import {
   loginThroughWorkspace,
   loginWithLine,
+  provisionScopedActors,
   readAccountId,
   scopedTest as test,
 } from '../support/browser-firebase.ts'
@@ -16,11 +16,12 @@ test('獨立 LINE fixture 經正式登入隔離 Actor 及個人資源', async ({
   test.slow()
   const origin = new URL(baseURL!).origin
   const headers = { origin }
-  await loginThroughWorkspace(page, origin)
-  const developer = await readAccountId(page.request, origin)
+  const developer = await loginThroughWorkspace(page, origin)
+  expect(developer).toBe(actorScope[0]!.accountId)
   const sameActor = await loginWithLine(request, origin, actorScope[0]!.token)
   expect(sameActor).toBe(developer)
   const owner = await loginWithLine(request, origin, actorScope[1]!.token)
+  expect(owner).toBe(actorScope[1]!.accountId)
   expect(owner).not.toBe(developer)
 
   const created = await page.request.post('/api/repository/', {
@@ -34,8 +35,11 @@ test('獨立 LINE fixture 經正式登入隔離 Actor 及個人資源', async ({
     expect.objectContaining({ id: repository.id }),
   )
 
-  const outside = scopedMockIdentities(crypto.randomUUID().replaceAll('-', '').slice(0, 28))
-  expect(await loginWithLine(request, origin, outside[0]!.token)).not.toBe(developer)
+  const [outside] = await provisionScopedActors(
+    crypto.randomUUID().replaceAll('-', '').slice(0, 28),
+  )
+  expect(await loginWithLine(request, origin, outside!.token)).toBe(outside!.accountId)
+  expect(outside!.accountId).not.toBe(developer)
   const denied = await request.get(path)
   if (denied.ok()) {
     expect((await denied.json()).repositories).not.toContainEqual(

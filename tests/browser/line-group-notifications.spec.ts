@@ -71,12 +71,15 @@ async function boundRepository({
   const repositoryPath = '/repositories/' + encodeURIComponent(ownerId) + '/' + repositoryId
   if (fromCatalog) {
     await page.goto('/tools?workspace=' + encodeURIComponent(ownerId))
-    const line = page.getByRole('navigation', { name: 'LINE 群組與選單' })
-    await line.getByRole('link', { name: '組織 LINE 群組設定' }).click()
+    await page
+      .getByRole('region', { name: '組織 LINE 群組綁定', exact: true })
+      .getByRole('link', { name: '開啟綁定設定', exact: true })
+      .click()
     await expect(page.locator('#line-group-settings')).toBeVisible()
     await page.goBack()
-    await line.getByLabel('目標儲存庫').selectOption(repositoryId)
-    await line.getByRole('link', { name: '儲存庫 LINE 群組設定' }).click()
+    const binding = page.getByRole('region', { name: '儲存庫 LINE 群組綁定', exact: true })
+    await binding.getByLabel('目標儲存庫').selectOption(repositoryId)
+    await binding.getByRole('link', { name: '儲存庫 LINE 群組設定', exact: true }).click()
     await expect(page).toHaveURL((url) => url.hash === '#line-group-settings')
   } else {
     await page.goto(repositoryPath + '/settings')
