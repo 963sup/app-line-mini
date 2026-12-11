@@ -126,16 +126,21 @@ test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人�
     actor.send(financeHttp, '/api/finance/claims', { id, ...input, expectedSubject: actor.subject })
   const save = { action: 'saveDraft', title: '交通費', amount: '42.25', currency: 'USD' }
   assert.equal((await send(submitter, save)).status, 200)
-  assert.equal((await send(submitter, save)).status, 409)
-  const submit = { action: 'submitPersonal', version: 2, payerId }
+  assert.equal((await send(submitter, { ...save, action: 'createDraft' })).status, 409)
+  assert.equal((await send(submitter, { ...save, action: 'updateDraft' })).status, 400)
+  const updated = await send(submitter, { ...save, action: 'updateDraft', version: 1 })
+  assert.equal(updated.status, 200)
+  assert.equal((await updated.json()).draft.version, 2)
+  assert.equal((await send(submitter, { ...save, action: 'updateDraft', version: 1 })).status, 409)
+  const submit = { action: 'submitPersonal', version: 3, payerId }
   assert.equal((await send(submitter, { ...submit, payerId: undefined })).status, 400)
-  assert.equal((await send(submitter, { ...submit, version: 1 })).status, 400)
+  assert.equal((await send(submitter, { ...submit, version: 2 })).status, 400)
   const receipt = {
     name: 'receipt.pdf',
     mediaType: 'application/pdf',
     data: Buffer.from('%PDF-1.4\n%%EOF').toString('base64'),
   }
-  const attach = { action: 'attachReceipt', version: 1, receipt }
+  const attach = { action: 'attachReceipt', version: 2, receipt }
   assert.equal((await send(other, attach)).status, 404)
   const attached = await send(submitter, attach)
   assert.equal(attached.status, 200)
@@ -161,11 +166,36 @@ test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人�
   }
   assert.equal((await send(submitter, review)).status, 403)
   assert.equal((await send(other, review)).status, 403)
-  assert.equal((await send(reviewer, review)).status, 200)
+  const approved = await send(reviewer, {
+    action: 'approvePersonal',
+    submitter: submitter.subject,
+    version: 1,
+  })
+  assert.equal(approved.status, 200)
+  assert.equal((await approved.json()).record.state, 'approved')
+  assert.equal(
+    (await send(reviewer, { action: 'rejectPersonal', submitter: submitter.subject, version: 1 }))
+      .status,
+    409,
+  )
   const view = await (await send(submitter, { action: 'personal' })).json()
   assert.deepEqual(view.drafts, [])
   assert.equal(view.claims[0].state, 'approved')
   assert.deepEqual((await (await send(other, { action: 'personal' })).json()).claims, [])
+
+  const rejectedId = randomUUID()
+  const created = await send(submitter, { ...save, id: rejectedId, action: 'createDraft' })
+  assert.equal(created.status, 200)
+  assert.equal((await send(submitter, { ...attach, id: rejectedId, version: 1 })).status, 200)
+  assert.equal((await send(submitter, { ...submit, id: rejectedId, version: 2 })).status, 200)
+  const rejected = await send(reviewer, {
+    id: rejectedId,
+    action: 'rejectPersonal',
+    submitter: submitter.subject,
+    version: 1,
+  })
+  assert.equal(rejected.status, 200)
+  assert.equal((await rejected.json()).record.state, 'rejected')
 })
 
 async function organization(t: TestContext) {

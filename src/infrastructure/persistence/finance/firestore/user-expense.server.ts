@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ExpenseClaim,
-  ExpenseDraft,
+  PersonalExpenseDraft,
 } from '../../../../contexts/finance/contracts/persistence.ts'
 
 export function userExpense(db: Firestore, tx: Transaction, userId: string, id: string) {
@@ -16,9 +16,9 @@ export function userExpense(db: Firestore, tx: Transaction, userId: string, id: 
   return {
     draft: {
       async read() {
-        return (await tx.get(draft)).data()?.draft as ExpenseDraft | undefined
+        return (await tx.get(draft)).data()?.draft as PersonalExpenseDraft | undefined
       },
-      save(value: ExpenseDraft) {
+      save(value: PersonalExpenseDraft) {
         tx.set(draft, { userId, draft: value })
       },
       remove() {
@@ -38,5 +38,7 @@ export function userExpense(db: Firestore, tx: Transaction, userId: string, id: 
 
 export async function listUserExpenses(db: Firestore, tx: Transaction, userId: string) {
   const rows = await tx.get(db.collection('financeExpenseClaims').where('userId', '==', userId))
-  return rows.docs.map((row) => row.data() as { draft?: ExpenseDraft; claim?: ExpenseClaim })
+  return rows.docs.map(
+    (row) => row.data() as { draft?: PersonalExpenseDraft; claim?: ExpenseClaim },
+  )
 }

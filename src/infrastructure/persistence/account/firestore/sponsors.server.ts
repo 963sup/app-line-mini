@@ -21,6 +21,22 @@ function account(doc: DocumentSnapshot, kind: SponsorAccount['kind']): SponsorAc
 export function firestoreSponsorPages(db: Firestore): SponsorPages {
   const users = db.collection('users')
   const accounts = db.collection('accounts')
+
+  async function readBookmarks(user: DocumentSnapshot): Promise<SponsorAccount[]> {
+    const savedIds = (user.get('savedSponsors') ?? []) as string[]
+    if (!savedIds.length) return []
+    const docs = await db.getAll(
+      ...savedIds.map((id) => (isOrganizationId(id) ? accounts : users).doc(id)),
+      { fieldMask: ['name', 'displayName', 'sponsorProfile', 'sponsorPublished'] },
+    )
+    return docs.map((doc) => {
+      const kind = isOrganizationId(doc.id) ? 'Organization' : 'User'
+      return doc.get('sponsorPublished') === true && doc.get('sponsorProfile')
+        ? account(doc, kind)
+        : { id: doc.id, name: doc.id, kind }
+    })
+  }
+
   return {
     async list(subject, canPublish) {
       const userRef = users.doc(subject)
@@ -61,18 +77,13 @@ export function firestoreSponsorPages(db: Firestore): SponsorPages {
           .filter((doc) => isOrganizationId(doc.id))
           .map((doc) => account(doc, 'Organization')),
       ].filter(({ profile }) => profile)
-      const savedIds = (user.get('savedSponsors') ?? []) as string[]
-      const savedDocs = savedIds.length
-        ? await db.getAll(
-            ...savedIds.map((id) => (isOrganizationId(id) ? accounts : users).doc(id)),
-            { fieldMask: ['name', 'displayName', 'sponsorProfile', 'sponsorPublished'] },
-          )
-        : []
-      const saved = savedDocs
-        .filter((doc) => doc.get('sponsorPublished') === true)
-        .map((doc) => account(doc, isOrganizationId(doc.id) ? 'Organization' : 'User'))
-        .filter(({ profile }) => profile)
+      const saved = (await readBookmarks(user)).filter(({ profile }) => profile)
       return { status: 'ok', owned, published, saved } as const
+    },
+    async listBookmarks(subject) {
+      const user = await users.doc(subject).get()
+      if (!user.exists) return { status: 'not-found' }
+      return { status: 'ok', bookmarks: await readBookmarks(user) }
     },
     save(subject, accountId, requirePublished, decide) {
       return db.runTransaction(async (tx) => {

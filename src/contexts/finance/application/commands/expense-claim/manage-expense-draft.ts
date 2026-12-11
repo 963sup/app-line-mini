@@ -2,6 +2,7 @@ import {
   expenseSubmission,
   validExpenseDraft,
   type ExpenseDraft,
+  type PersonalExpenseDraft,
 } from '../../../domain/expense-claim/expense-draft.ts'
 import {
   changeExpenseClaim,
@@ -11,28 +12,28 @@ import type { ExpenseClaimStore } from '../../ports/out/expense-claim/expense-cl
 import { manageExpenseClaim } from './manage-expense-claim.ts'
 import { expenseMinorUnits } from '../../../domain/expense-claim/expense-draft.ts'
 
-export type ExpenseDraftStore = {
+export type ExpenseDraftStore<Draft extends ExpenseDraft = ExpenseDraft> = {
   /** Null blocks access to an ID from an earlier ownership generation. */
-  read(): Promise<ExpenseDraft | undefined | null>
-  save(record: ExpenseDraft): void
+  read(): Promise<Draft | undefined | null>
+  save(record: Draft): void
   remove(): void
 }
 
 /** Update only the displayed personal draft revision; preserve any fixed receipt. */
 export async function saveUserExpenseDraft(
-  input: Pick<ExpenseDraft, 'id' | 'title' | 'amount' | 'currency'> & { version?: number },
+  input: Pick<PersonalExpenseDraft, 'id' | 'title' | 'amount' | 'currency'> & { version?: number },
   subject: string,
-  store: ExpenseDraftStore,
+  store: ExpenseDraftStore<PersonalExpenseDraft>,
 ) {
   const current = await store.read()
   if (current === null || current?.version !== input.version) return { status: 'conflict' } as const
-  const draft: ExpenseDraft = {
+  const draft = {
     ...current,
     ...input,
     sourceSubject: subject,
     state: 'awaiting-evidence',
     version: (current?.version ?? 0) + 1,
-  }
+  } satisfies PersonalExpenseDraft
   if (!validExpenseDraft(draft)) return { status: 'invalid' } as const
   store.save(draft)
   return { status: 'ok', draft } as const
@@ -40,8 +41,8 @@ export async function saveUserExpenseDraft(
 
 export async function attachUserExpenseReceipt(
   version: number,
-  store: ExpenseDraftStore,
-  attach: () => NonNullable<ExpenseDraft['receipt']>,
+  store: ExpenseDraftStore<PersonalExpenseDraft>,
+  attach: () => NonNullable<PersonalExpenseDraft['receipt']>,
 ) {
   const current = await store.read()
   if (!current) return { status: 'not-found' } as const
@@ -55,7 +56,7 @@ export async function attachUserExpenseReceipt(
 export async function submitUserExpenseDraft(
   input: { id: string; version: number; payerId: string },
   access: Parameters<typeof manageExpenseClaim>[1],
-  stores: { draft: ExpenseDraftStore; claim: ExpenseClaimStore },
+  stores: { draft: ExpenseDraftStore<PersonalExpenseDraft>; claim: ExpenseClaimStore },
   evidenceExists: Parameters<typeof manageExpenseClaim>[3],
 ) {
   if (!access.organizationMember) return { status: 'forbidden' } as const

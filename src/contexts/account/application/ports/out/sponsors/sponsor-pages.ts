@@ -22,6 +22,7 @@ export interface SponsorPages {
         saved: SponsorAccount[]
       }
   >
+  listBookmarks(subject: string): Promise<Missing | { status: 'ok'; bookmarks: SponsorAccount[] }>
   /** The transaction may retry the decision. Keep it side-effect free; removal also works after unpublication. */
   save(
     subject: string,

@@ -83,14 +83,20 @@ export function ExpenseLookup({ scope }: { scope: Scope }) {
   )
 }
 
-export function PersonalExpenseReview({ subject }: { subject: string }) {
+export function PersonalExpenseReview({
+  subject,
+  action,
+}: {
+  subject: string
+  action: 'approvePersonal' | 'rejectPersonal'
+}) {
   const review = useMutation({
-    mutationFn: (command: {
-      id: string
-      submitter: string
-      version: number
-      decision: 'approve' | 'reject'
-    }) => operateExpenseClaim({ action: 'reviewPersonal', expectedSubject: subject, ...command }),
+    mutationFn: (command: { id: string; submitter: string; version: number }) =>
+      operateExpenseClaim({
+        action,
+        expectedSubject: subject,
+        ...command,
+      }),
   })
   const record = review.data && 'record' in review.data ? review.data.record : undefined
   return (
@@ -99,13 +105,10 @@ export function PersonalExpenseReview({ subject }: { subject: string }) {
       onSubmit={(event) => {
         event.preventDefault()
         const data = new FormData(event.currentTarget)
-        const decision = data.get('decision')
-        if (decision !== 'approve' && decision !== 'reject') return
         review.mutate({
           id: String(data.get('id')).trim(),
           submitter: String(data.get('submitter')).trim(),
           version: Number(data.get('version')),
-          decision,
         })
       }}
     >
@@ -123,14 +126,7 @@ export function PersonalExpenseReview({ subject }: { subject: string }) {
           報銷版本
           <Input name="version" type="number" min={1} step={1} required />
         </label>
-        <label>
-          決定
-          <select name="decision">
-            <option value="approve">核准</option>
-            <option value="reject">駁回</option>
-          </select>
-        </label>
-        <Button type="submit">提交審核決定</Button>
+        <Button type="submit">{action === 'approvePersonal' ? '核准報銷' : '駁回報銷'}</Button>
       </fieldset>
       {review.isError && <p role="alert">{failureText(review.error)}</p>}
       {review.isSuccess && (

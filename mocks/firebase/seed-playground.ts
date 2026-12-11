@@ -153,6 +153,7 @@ console.log(
     new URLSearchParams({
       playground: 'demo',
       workspace: organizationId,
+      organization: organizationId,
       enterprise: enterpriseId,
       repository: repositoryId,
       appointment: appointment.id,

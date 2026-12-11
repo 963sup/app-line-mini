@@ -13,7 +13,7 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   }
   const demoPath = seed()
   expect(seed()).toBe(demoPath)
-  await loginThroughWorkspace(page, baseURL!)
+  const developer = await loginThroughWorkspace(page, baseURL!)
 
   await page.goto(demoPath)
   const demo = page.getByRole('region', { name: 'Demo 資源' })
@@ -68,11 +68,19 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   await page.getByRole('menuitem', { name: 'Sign out' }).click()
   await expect(page.getByRole('button', { name: 'Account menu' })).toHaveCount(0)
   await page.getByRole('button', { name: '重新登入', exact: true }).click()
-  await loginThroughWorkspace(page, baseURL!, 'Local owner')
+  const owner = await loginThroughWorkspace(page, baseURL!, 'Local owner')
+  expect(owner).not.toBe(developer)
   const activityUrl = new URL(demoPath, baseURL)
   activityUrl.searchParams.set('playground', 'activity')
+  expect(activityUrl.searchParams.get('organization')).toBe(
+    activityUrl.searchParams.get('workspace'),
+  )
+  activityUrl.searchParams.delete('workspace')
   await page.goto(activityUrl.href)
-  await expect(page.getByText(/目前登入：Local owner/)).toBeVisible()
+  const activity = page.getByRole('region', { name: '操作與事件', exact: true })
+  await expect(
+    activity.getByText(`目前登入：Local owner（${owner}）`, { exact: true }),
+  ).toBeVisible()
   const rejected = await page.request.post('/api/line/group-notifications', {
     headers: { origin: activityUrl.origin },
     data: {

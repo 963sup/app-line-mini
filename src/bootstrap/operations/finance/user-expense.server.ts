@@ -58,14 +58,19 @@ export async function performUserExpense(
   const { id } = input
   return db.runTransaction((tx) =>
     withFirestoreTransactionScope(db, tx, async (scope) => {
-      const userId = input.action === 'reviewPersonal' ? input.submitter : subject
+      const userId = 'submitter' in input ? input.submitter : subject
       const stores = userExpense(db, tx, userId, id)
       const checkReceipt = (reference: { fileId: string; revisionId: string }) =>
         expenseReceiptExists(db, tx, userId, reference)
-      if (input.action === 'saveDraft' || input.action === 'attachReceipt') {
+      if (
+        input.action === 'createDraft' ||
+        input.action === 'updateDraft' ||
+        input.action === 'attachReceipt'
+      ) {
         if (await stores.claim.read()) return { status: 'conflict' } as const
-        if (input.action === 'saveDraft') {
-          const { title, amount, currency, version } = input
+        if (input.action !== 'attachReceipt') {
+          const { title, amount, currency } = input
+          const version = input.action === 'updateDraft' ? input.version : undefined
           return saveUserExpenseDraft(
             { id, title, amount, currency, version },
             subject,
@@ -96,7 +101,12 @@ export async function performUserExpense(
       if (input.action === 'submitPersonal')
         return submitUserExpenseDraft(input, access, stores, checkReceipt)
       return manageExpenseClaim(
-        { ownerId: userId, id, action: input.decision, version: input.version },
+        {
+          ownerId: userId,
+          id,
+          action: input.action === 'approvePersonal' ? 'approve' : 'reject',
+          version: input.version,
+        },
         access,
         stores.claim,
         checkReceipt,

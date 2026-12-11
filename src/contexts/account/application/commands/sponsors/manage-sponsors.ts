@@ -3,30 +3,76 @@ import { changeSavedSponsors, type SponsorProfile } from '../../../domain/sponso
 import type { OwnershipFacts } from '../../../domain/ownership/ownership.ts'
 import type { SponsorPages } from '../../ports/out/sponsors/sponsor-pages.ts'
 
-type Command =
-  | { action: 'list' }
-  | { action: 'save'; subject: string; accountId: string; saved: boolean }
-  | ({ action: 'publish'; subject: string; organizationId?: string } & SponsorProfile)
-  | { action: 'unpublish'; subject: string; organizationId?: string }
+type Authority = (subject: string, facts: OwnershipFacts) => boolean
+type PageTarget = { subject: string; organizationId?: string }
+type BookmarkTarget = { subject: string; accountId: string }
 
-/** Personal pages belong to the actor. Organization pages require current owner eligibility. */
-export async function manageSponsors(
+export function listSponsorPages(subject: string, pages: SponsorPages, mayManage: Authority) {
+  return pages.list(subject, (facts) => mayManage(subject, facts))
+}
+
+export function listSponsorBookmarks(subject: string, pages: SponsorPages) {
+  return pages.listBookmarks(subject)
+}
+
+/** The adapter checks current organization ownership in the publication transaction. */
+function changePublication(
   subject: string,
-  input: Command,
+  target: PageTarget,
+  profile: SponsorProfile | null,
   pages: SponsorPages,
-  mayManageOwners: (subject: string, facts: OwnershipFacts) => boolean,
-): Promise<Awaited<ReturnType<SponsorPages[keyof SponsorPages]>>> {
-  const canPublish = (facts: OwnershipFacts) => mayManageOwners(subject, facts)
-  if (input.action === 'list') return pages.list(subject, canPublish)
-  if (!matchesRequiredSubject(subject, input.subject)) return { status: 'forbidden' } as const
-  if (input.action === 'save')
-    return pages.save(subject, input.accountId, input.saved, (ids, published) =>
-      changeSavedSponsors(ids, input.accountId, input.saved, published),
-    )
-  return pages.publish(
-    subject,
-    input.organizationId,
-    input.action === 'publish' ? { url: input.url, description: input.description } : null,
-    canPublish,
+  mayManage: Authority,
+) {
+  if (!matchesRequiredSubject(subject, target.subject)) return { status: 'forbidden' } as const
+  return pages.publish(subject, target.organizationId, profile, (facts) =>
+    mayManage(subject, facts),
   )
+}
+
+export function publishSponsorPage(
+  subject: string,
+  target: PageTarget & SponsorProfile,
+  pages: SponsorPages,
+  mayManage: Authority,
+) {
+  return changePublication(
+    subject,
+    target,
+    { url: target.url, description: target.description },
+    pages,
+    mayManage,
+  )
+}
+
+export function unpublishSponsorPage(
+  subject: string,
+  target: PageTarget,
+  pages: SponsorPages,
+  mayManage: Authority,
+) {
+  return changePublication(subject, target, null, pages, mayManage)
+}
+
+function changeBookmark(
+  subject: string,
+  target: BookmarkTarget,
+  pages: SponsorPages,
+  saved: boolean,
+) {
+  if (!matchesRequiredSubject(subject, target.subject)) return { status: 'forbidden' } as const
+  return pages.save(subject, target.accountId, saved, (ids, published) =>
+    changeSavedSponsors(ids, target.accountId, saved, published),
+  )
+}
+
+export function bookmarkSponsorPage(subject: string, target: BookmarkTarget, pages: SponsorPages) {
+  return changeBookmark(subject, target, pages, true)
+}
+
+export function removeSponsorBookmark(
+  subject: string,
+  target: BookmarkTarget,
+  pages: SponsorPages,
+) {
+  return changeBookmark(subject, target, pages, false)
 }

@@ -17,7 +17,7 @@ import {
   PersonalProfile,
   ProfileStatusEditor,
   PublicProfile,
-  Sponsors,
+  SponsorOperations,
   TeamSettings,
   useOwnPublicProfile,
 } from '../../features/account'
@@ -65,9 +65,8 @@ import {
 } from '../../features/conversation'
 import { Appointments, AppointmentAgenda } from '../../features/schedule/appointment'
 import {
-  UserExpenses,
   ExpenseLookup,
-  PersonalExpenseReview,
+  PersonalExpenseOperations,
   RepositoryExpenseClaims,
 } from '../../features/finance/expense-claim'
 import {
@@ -755,7 +754,16 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
         ),
         panel('追蹤關係', ['查閱', '追蹤', '取消追蹤'], <FollowOperations subject={subject} />),
         { id: 'account.gist', name: 'Gist', content: <GistOperations subject={subject} /> },
-        panel('贊助頁', ['查閱', '設定'], <Sponsors subject={subject} />),
+        {
+          id: 'account.sponsorPage',
+          name: '贊助頁',
+          content: <SponsorOperations subject={subject} resource="page" />,
+        },
+        {
+          id: 'account.sponsorBookmark',
+          name: '贊助收藏',
+          content: <SponsorOperations subject={subject} resource="bookmark" />,
+        },
         panel('成就', ['查閱'], <Achievements uid={subject} />),
       ],
     },
@@ -1191,12 +1199,16 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
             </>
           )),
         ),
-        panel('個人報銷審核', ['核准', '駁回'], <PersonalExpenseReview subject={subject} />),
-        panel(
-          '個人報銷',
-          ['查閱', '建立草稿', '更新草稿', '附收據', '申報'],
-          <UserExpenses subject={subject} />,
-        ),
+        {
+          id: 'finance.personalExpenseReview',
+          name: '個人報銷審核',
+          content: <PersonalExpenseOperations subject={subject} review />,
+        },
+        {
+          id: 'finance.personalExpenseClaim',
+          name: '個人報銷',
+          content: <PersonalExpenseOperations subject={subject} />,
+        },
       ],
     },
     {

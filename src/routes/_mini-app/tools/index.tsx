@@ -25,6 +25,7 @@ export const Route = createFileRoute('/_mini-app/tools/')({
     raw,
   ): {
     playground?: PlaygroundSection
+    organization?: string
     enterprise?: string
     repository?: string
     appointment?: string
@@ -38,6 +39,7 @@ export const Route = createFileRoute('/_mini-app/tools/')({
       return {}
     return {
       playground: raw.playground as PlaygroundSection,
+      organization: isOrganizationId(raw.organization) ? raw.organization : undefined,
       enterprise:
         isOwnerAccountId(raw.enterprise) && raw.enterprise.startsWith('enterprise:')
           ? raw.enterprise
@@ -62,8 +64,16 @@ export const Route = createFileRoute('/_mini-app/tools/')({
 })
 
 function ToolsIndexRoute() {
-  const { workspace, team, playground, enterprise, repository, project, appointment } =
-    Route.useSearch()
+  const {
+    workspace,
+    team,
+    playground,
+    organization,
+    enterprise,
+    repository,
+    project,
+    appointment,
+  } = Route.useSearch()
   const search = { workspace, team }
   const session = useMiniAppContext()
   const className = buttonVariants({ variant: 'outline', size: 'lg' })
@@ -80,6 +90,7 @@ function ToolsIndexRoute() {
             to="/tools"
             search={{
               ...search,
+              organization,
               enterprise,
               repository,
               project,
@@ -97,7 +108,7 @@ function ToolsIndexRoute() {
   )
   if (__FIREBASE_LOCAL__ && playground && playground !== 'tools') {
     const locators = {
-      organizationId,
+      organizationId: organization ?? organizationId,
       enterpriseId: enterprise,
       repositoryId: repository,
       projectNumber: project,

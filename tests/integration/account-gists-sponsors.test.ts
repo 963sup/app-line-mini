@@ -1,10 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { parse } from 'valibot'
 import { firestoreTest } from '../support/firestore.ts'
 import { gistsForActor } from '../../src/bootstrap/operations/account/gists/gists.server.ts'
 import type { GistCommand } from '../../src/contexts/account/contracts/operations/gists/gists.input.ts'
 import { sponsorsForActor } from '../../src/bootstrap/operations/account/sponsors/sponsors.server.ts'
 import { parseSponsors } from '../../src/contexts/account/contracts/operations/sponsors/sponsors.input.ts'
+import { contract as sponsors } from '../../src/contexts/account/contracts/operations/sponsors/sponsors.contract.ts'
 
 test('Gists enforce ownership, explicit public visibility and revisions', async (t) => {
   const db = firestoreTest(t)
@@ -99,17 +101,16 @@ test('Sponsors use current organization ownership and omit unpublished links', a
   assert.equal(
     (
       await run('guest', {
-        action: 'save',
+        action: 'bookmark',
         accountId: organizationId,
-        saved: true,
         subject: 'guest',
       })
     ).status,
     'ok',
   )
   const list = async () => {
-    const result = await run('guest', { action: 'list' })
-    assert.ok('saved' in result)
+    const result = parse(sponsors.actions.list.output, await run('guest', { action: 'list' }))
+    assert.equal(result.status, 'ok')
     return result
   }
   assert.equal((await list()).saved?.[0]?.id, organizationId)
@@ -128,6 +129,25 @@ test('Sponsors use current organization ownership and omit unpublished links', a
     'ok',
   )
   assert.deepEqual((await list()).saved, [])
+  const bookmarks = (subject: string) => run(subject, { action: 'listBookmarks' })
+  assert.deepEqual(await bookmarks('guest'), {
+    status: 'ok',
+    bookmarks: [{ id: organizationId, name: organizationId, kind: 'Organization' }],
+  })
+  assert.deepEqual(await bookmarks('owner'), { status: 'ok', bookmarks: [] })
+  assert.equal(
+    (await run('guest', { action: 'bookmark', accountId: organizationId, subject: 'guest' }))
+      .status,
+    'not-found',
+  )
+  assert.deepEqual((await db.doc('users/guest').get()).get('savedSponsors'), [organizationId])
+  assert.equal(
+    (await run('guest', { action: 'removeBookmark', accountId: organizationId, subject: 'guest' }))
+      .status,
+    'ok',
+  )
+  assert.deepEqual((await db.doc('users/guest').get()).get('savedSponsors'), [])
+  assert.deepEqual(await bookmarks('guest'), { status: 'ok', bookmarks: [] })
 })
 
 test('Concurrent saves compete for the final sponsor bookmark', async (t) => {
@@ -141,7 +161,7 @@ test('Concurrent saves compete for the final sponsor bookmark', async (t) => {
   ])
   const results = await Promise.all(
     ['a', 'b'].map((accountId) =>
-      sponsorsForActor({ subject }, { action: 'save', saved: true, subject, accountId }, db),
+      sponsorsForActor({ subject }, { action: 'bookmark', subject, accountId }, db),
     ),
   )
   assert.deepEqual(results.map((r) => r.status).sort(), ['conflict', 'ok'])

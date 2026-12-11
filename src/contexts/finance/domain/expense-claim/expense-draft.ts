@@ -15,6 +15,11 @@ export type ExpenseDraft = {
   receipt?: ExpenseClaim['evidence'] & { name: string }
 }
 
+export type PersonalExpenseDraft = ExpenseDraft & {
+  currency: ExpenseClaim['currency']
+  version: number
+}
+
 /** Keep the source decimal unchanged while validating the original currency and precision. */
 export function validExpenseDraft(draft: ExpenseDraft) {
   return !!draft.title.trim() && expenseMinorUnits(draft.amount, draft.currency) !== undefined

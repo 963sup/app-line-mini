@@ -12,6 +12,8 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 
 使用模擬器的預設 LINE 帳戶登入。開啟種子命令印出的 `/tools?playground=demo&…`，主機採工作區的本機網址。九個資源入口為 Demo User、Demo Enterprise、Demo Enterprise Teams、Demo Organization、Demo Organization Teams、Demo Repository、Demo Project、Demo LINE Group 和 Demo Appointment。組織隸屬示範企業，企業團隊連結到組織，儲存庫與專案由該組織持有並已建立導覽關係。Team 的隸屬與成員關係及 Repository／Project 的所有權沿用來源模型。
 
+`organization` 定位示範資源的組織，`workspace` 選擇登入者的工作區。以非成員驗證拒絕時，保留 `organization` 並使用登入者自己的工作區，正式入口依會話及資源查核存取權。舊網址可繼續以 `workspace` 定位示範組織。
+
 種子命令需要同一 demo 專案的 loopback Auth、Firestore 和 Storage Emulator。它經公開組裝用例建立資源，使用固定示範識別和既有專案建立收據重用原結果。種子將 LINE 模擬器的合成群組綁到 Demo Repository，初始渠道能力為空。示範身分使用帳戶選單登出，再由本機 LINE 登入選擇器切換。重置時結束這個專用指令，退出後重新執行相同命令，取得新的暫存 Emulator 及資源網址。避免對共用或匯入正式資料的 Emulator 執行種子。正式建置停用 Demo 面板，由實際資源頁繼續驗證請求。[種子程式](../../mocks/firebase/seed-playground.ts) · [隔離驗收](../../tests/browser/playground.spec.ts)
 
 ## 能力與作用域
