@@ -26,6 +26,8 @@ import { receive } from '../../src/infrastructure/integrations/line/messaging/we
 import { lineGroupBindings } from '../../src/infrastructure/persistence/interaction/firestore/line-group-bindings.server.ts'
 import { conversations } from '../../src/infrastructure/persistence/conversation/firestore/conversation.server.ts'
 import type { Conversation } from '../../src/contexts/conversation/contracts/persistence.ts'
+import { firestoreFiles } from '../../src/bootstrap/dependencies/content/firestore/files.server.ts'
+import { readObject } from '../../src/infrastructure/integrations/firebase/server/storage/objects.server.ts'
 import { firestoreTest } from '../support/firestore.ts'
 
 test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及撤權使摘要失效', async (t) => {
@@ -125,6 +127,74 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   assert.equal(audit.result, 'revoked')
   assert.equal(audit.policyId, original.policyId)
   assert.ok(audit.at.toMillis() > 0)
+  await t.test('群組已授權的附件匯入 Files，重送不新增版次', async (t) => {
+    const platform = await startPlatform()
+    t.after(() => platform.close())
+    for (const [key, value] of Object.entries({
+      LINE_MOCK_PLATFORM_URL: platform.baseURL,
+      LINE_CHANNEL_ACCESS_TOKEN: botToken,
+    })) {
+      const previous = process.env[key]
+      process.env[key] = value
+      t.after(() => {
+        if (previous === undefined) delete process.env[key]
+        else process.env[key] = previous
+      })
+    }
+    const archive = {
+      ...enabled,
+      archiveAttachmentsToFiles: true,
+      membersNotifiedAndAuthorized: true,
+    }
+    assert.deepEqual(await run('conversation-enable', archive), { status: 'ok' })
+    const reader = firestoreFiles(db).reader('repo', subject)
+    const file = {
+      ...message('media-text-archive', ''),
+      message: { type: 'file', id: 'media-text-archive', fileName: '群組紀錄.txt' },
+    }
+    const unauthorized = {
+      ...file,
+      source: { ...source, userId: 'U' + '0'.repeat(32) },
+    }
+    const unsent = {
+      ...file,
+      message: { ...file.message, id: 'media-text-unsent' },
+    }
+    assert.equal(
+      (
+        await sending([
+          unauthorized,
+          unsent,
+          {
+            mode: 'active',
+            type: 'unsend',
+            source,
+            timestamp: unsent.timestamp,
+            unsend: { messageId: unsent.message.id },
+          },
+        ])
+      ).status,
+      200,
+    )
+    assert.deepEqual(await reader.list(), [])
+    assert.equal((await sending([file])).status, 200)
+    assert.equal((await sending([file])).status, 200)
+    const rows = await reader.list()
+    assert.equal(rows?.length, 1)
+    const [stored] = rows!
+    assert.equal(stored.title, file.message.fileName)
+    assert.equal(stored.version, 1)
+    const versions = await reader.history(stored.fileId)
+    assert.equal(versions.length, 1)
+    assert.ok(versions[0].file)
+    assert.ok((await (await readObject(versions[0].file.path)).text()).length > 0)
+    assert.equal(await firestoreFiles(db).reader('repo', 'other').list(), undefined)
+    const active = await run('conversation-query')
+    assert.ok('policyId' in active)
+    assert.deepEqual(await run('conversation-disable', { policyId: active.policyId }), {
+      status: 'ok',
+    })
+  })
   const contentPolicy = {
     ...enabled,
     membersNotifiedAndAuthorized: true,

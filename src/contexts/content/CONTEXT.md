@@ -9,3 +9,5 @@
 [0022](../../../docs/decisions/README.md#decision-0022) · [0005](../../../docs/decisions/README.md#decision-0005) · [模型](model.md) · [Port](ports.md) · [集合清冊](firestore-collections.json) · [職責移交](../responsibility-transfer.md)
 
 公告集合查詢 `feed` 接受至多 30 筆明確公告引用，在同一快照依來源完整讀權及歸屬世代讀取個人庫與組織庫。Content 保留首次引用順序並去重；撤回後停止披露。
+
+儲存庫 Owner 明示授權並告知後，有效群組政策中的新 LINE 附件可匯入庫內 File。原始下載與發布前重驗來源及綁定；已提交檔案依 Content 與儲存庫權限查閱。[啟用方式](../../../docs/development/line-conversation.md#群組文字與側欄工具)

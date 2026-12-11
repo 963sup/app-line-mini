@@ -44,6 +44,7 @@ export const conversationInput = v.variant('action', [
       includeMediaInAnswers: v.optional(v.boolean()),
       processAttachmentContent: v.optional(v.boolean()),
       collectAttachmentMetadata: v.optional(v.boolean()),
+      archiveAttachmentsToFiles: v.optional(v.boolean()),
       membersNotifiedAndAuthorized: v.literal(true),
       notice: v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(300)),
       authors: v.pipe(v.array(destination), v.minLength(1), v.maxLength(50)),

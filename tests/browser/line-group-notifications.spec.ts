@@ -138,6 +138,11 @@ test('群組明確送審後可從通知收件匣確認', async ({ page, request,
   await expect(review).toHaveCount(0)
   await openConversationPage(page, '/tools/tasks', 'conversation-tools')
   await expect(page.getByRole('listitem').filter({ hasText: eventId })).toBeVisible()
+
+  await openConversationPage(page, '/', 'conversation-tools')
+  await expect(page).toHaveURL((url) => url.pathname === '/')
+  await expect(page.getByRole('heading', { name: '時間軸', level: 2 })).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: eventId })).toBeVisible()
 })
 
 test('Repository 設定啟用 LINE 簽到簽退，從活動頁重讀結果', async ({ page, request, baseURL }) => {
@@ -428,7 +433,7 @@ test('真實 OpenAI 將群聊改期收斂到一筆已把關的月曆與時間軸
   await review.getByRole('button', { name: '確認', exact: true }).click()
   await expect(review).toHaveCount(0)
   expect((await api({ ...decision, revision: row.candidate.revision })).status()).toBe(200)
-  await openConversationPage(page, '/tools/timeline', 'conversation-tools')
+  await openConversationPage(page, '/', 'conversation-tools')
   await expect(
     page.getByRole('listitem').filter({ hasText: row.candidate.title }).filter({ hasText: due }),
   ).toHaveCount(1)
@@ -612,7 +617,7 @@ test('真實 OpenAI 以群聊、圖片、附件與語音共編一筆行程，人
   await review.getByRole('button', { name: '確認', exact: true }).click()
   await expect(review).toHaveCount(0)
   expect((await api({ ...confirm, revision: edited.candidate.revision })).status()).toBe(200)
-  await openConversationPage(page, '/tools/timeline', 'conversation-tools')
+  await openConversationPage(page, '/', 'conversation-tools')
   const item = page.getByRole('listitem').filter({ hasText: title })
   await expect(item).toHaveCount(1)
   await expect(item).toContainText(date)
@@ -633,7 +638,7 @@ test('真實 OpenAI 以群聊、圖片、附件與語音共編一筆行程，人
   await expect(item).toContainText(date)
   await deliver(sign({ type: 'unsend', unsend: { messageId: audio } }))
   await deliver(voice)
-  await openConversationPage(page, '/tools/timeline', 'conversation-tools')
+  await openConversationPage(page, '/', 'conversation-tools')
   await expect(page.getByRole('heading', { name: '時間軸', exact: true })).toBeVisible()
   await expect(item).toHaveCount(0)
   expect((await api({ ...confirm, revision: edited.candidate.revision })).status()).toBe(409)
@@ -786,7 +791,7 @@ test('每日群組摘要與未結提醒經本人授權、確認、排程重送�
   }
   expect((await api({ ...subscription, recipient: 'U' + 'f'.repeat(32) })).status()).toBe(403)
   // 即使還沒有第一筆正式事項，管理者也能在提醒畫面找到並啟用訂閱。
-  await openConversationPage(page, '/tools/reminders', 'conversation-tools')
+  await openConversationPage(page, '/reminders', 'conversation-tools')
   await page.getByRole('button', { name: '每日群組摘要與提醒 · ' + groupId }).click()
   await page.getByLabel('本人的 LINE 使用者 ID').fill(mockSubject)
   await page.getByLabel('成員已同意每日摘要與提醒的告知紀錄').fill(notice)
@@ -955,7 +960,7 @@ test('每日群組摘要與未結提醒經本人授權、確認、排程重送�
     }
     expect(await enqueueConversationDigests(db, () => slot + 2 * day)).toBe(1)
     const cancel = { ...subscription, recipient: null, version: 1 }
-    await openConversationPage(page, '/tools/reminders', 'conversation-tools')
+    await openConversationPage(page, '/reminders', 'conversation-tools')
     await page.getByRole('button', { name: '每日群組摘要與提醒 · ' + groupId }).click()
     await page.getByRole('button', { name: '取消每日私訊' }).click()
     await expect(page.getByRole('button', { name: '啟用每日私訊' })).toBeVisible()
@@ -1032,7 +1037,11 @@ test('Tools 五類事項保留來源並走各域生命週期', async ({ page, re
   }
   const toolRow = (index: number) => page.getByRole('listitem').filter({ hasText: names[index] })
   const openTools = (view: string) =>
-    openConversationPage(page, '/tools/' + view, 'conversation-tools')
+    openConversationPage(
+      page,
+      view === 'reminders' ? '/reminders' : '/tools/' + view,
+      'conversation-tools',
+    )
   await openTools('tasks')
   const task = toolRow(0)
   await task.getByRole('button', { name: '更改日期' }).click()
@@ -1118,16 +1127,22 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
   const entries = {
     tasks: '管理待辦',
     calendar: '行事曆',
-    reminders: '提醒事項',
+    reminders: '提醒',
     announcements: '管理公告',
     expenses: '報銷與審批',
   } as const
   async function open(view: keyof typeof entries) {
     await page.goto('/tools?workspace=' + encodeURIComponent(ownerId))
     const catalog = page.getByRole('region', { name: '業務工具' })
-    await catalog.getByRole('link', { name: entries[view] }).click()
+    if (view === 'reminders') {
+      await expect(catalog.getByRole('link', { name: '提醒事項' })).toHaveCount(0)
+      await page.getByRole('link', { name: entries[view], exact: true }).click()
+    } else {
+      await catalog.getByRole('link', { name: entries[view] }).click()
+    }
+    const path = view === 'reminders' ? '/reminders' : '/tools/' + view
     await expect(page).toHaveURL(
-      (url) => url.pathname === '/tools/' + view && url.searchParams.get('workspace') === ownerId,
+      (url) => url.pathname === path && url.searchParams.get('workspace') === ownerId,
     )
     await native.getByLabel('業務帳戶').selectOption(ownerId)
     await native.getByLabel('業務儲存庫').selectOption(repositoryId)

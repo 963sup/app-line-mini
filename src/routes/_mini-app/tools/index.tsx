@@ -212,14 +212,9 @@ function ToolsIndexRoute() {
         },
       ]}
       schedule={
-        <>
-          <Link to="/tools/calendar" search={search} className={className}>
-            行事曆
-          </Link>
-          <Link to="/tools/reminders" search={search} className={className}>
-            提醒事項
-          </Link>
-        </>
+        <Link to="/tools/calendar" search={search} className={className}>
+          行事曆
+        </Link>
       }
       project={
         <Link to="/tools/tasks" search={search} className={className}>
@@ -233,14 +228,8 @@ function ToolsIndexRoute() {
       }
       conversation={
         <>
-          <Link to="/tools/timeline" search={search} className={className}>
-            已確認事項時間軸
-          </Link>
           <Link to="/tools/chat-import" search={search} className={className}>
             聊天匯入
-          </Link>
-          <Link to="/tools/attachments" search={search} className={className}>
-            群組附件
           </Link>
         </>
       }

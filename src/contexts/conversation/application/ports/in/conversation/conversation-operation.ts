@@ -17,6 +17,7 @@ export type ConversationInput = {
       includeMediaInAnswers?: boolean
       processAttachmentContent?: boolean
       collectAttachmentMetadata?: boolean
+      archiveAttachmentsToFiles?: boolean
     }
   | { action: 'conversation-query' }
   | { action: 'conversation-summary' }

@@ -6,8 +6,6 @@ import {
   ListChecks,
   CalendarDays,
   FileInput,
-  Paperclip,
-  History,
   Megaphone,
   Receipt,
   AlarmClock,
@@ -57,16 +55,14 @@ const resourceLinks = [
   { id: 'discussions', label: 'All Discussions', Icon: MessageSquare },
   { id: 'schedule', label: '行程', Icon: CalendarDays },
   { id: 'tasks', label: '待辦', Icon: ListChecks },
+  { id: 'reminders', label: '提醒', Icon: AlarmClock },
   { id: 'announcements', label: '公告', Icon: Megaphone },
   { id: 'expenses', label: '核銷', Icon: Receipt },
 ] as const
 
 const toolLinks = [
   { id: 'catalog', label: '業務工具', Icon: LayoutGrid },
-  { id: 'attachments', label: '群組附件', Icon: Paperclip },
   { id: 'chatImport', label: '聊天匯入', Icon: FileInput },
-  { id: 'timeline', label: '時間軸', Icon: History },
-  { id: 'reminders', label: '提醒', Icon: AlarmClock },
 
   { id: 'geolocation', label: '定位', Icon: MapPin },
   { id: 'recognition', label: '辨識', Icon: ScanLine },

@@ -17,7 +17,6 @@ const labels = {
   announcements: '公告',
   expenses: '報帳',
   reminders: '提醒',
-  attachments: '群組附件',
 } as const
 type View = keyof typeof labels
 type Row = {
@@ -145,7 +144,6 @@ export function ConversationTools({
     announcements: 'announcement',
     expenses: 'expense',
     reminders: 'reminder',
-    attachments: 'attachment',
   } as const
   const undated = items.filter(
     (row) => row.item.kind === 'event' && 'date' in row.item && row.item.date === null,
@@ -167,7 +165,7 @@ export function ConversationTools({
           )
   return (
     <section className="grid gap-3">
-      <h1>{labels[view]}</h1>
+      {view === 'timeline' ? <h2>{labels[view]}</h2> : <h1>{labels[view]}</h1>}
       {children}
       {view === 'reminders' &&
         query.data?.digestGroups?.map((row) => (

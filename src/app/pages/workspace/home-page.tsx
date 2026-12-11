@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
 import {
   Card,
@@ -8,6 +8,10 @@ import {
   CardTitle,
 } from '@/shadcn/components/ui/card'
 import { failureText } from '@/app/feedback/failure-text'
+
+const ConversationTimeline = lazy(async () => ({
+  default: (await import('../../features/conversation')).ConversationTools,
+}))
 
 export function WorkspaceHomePage({
   repositoriesLink,
@@ -61,6 +65,9 @@ export function WorkspaceHomePage({
           </CardContent>
         </Card>
       </div>
+      <Suspense fallback={<p role="status">載入時間軸…</p>}>
+        <ConversationTimeline key={account.id} view="timeline" subject={account.id} />
+      </Suspense>
     </>
   )
 }

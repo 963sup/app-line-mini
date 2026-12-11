@@ -4,7 +4,10 @@ import { HTTPFetchError } from '@line/bot-sdk'
 import { botClient } from '../client.server.ts'
 
 /** 只使用驗簽來源的 LINE 訊息 ID。外部提供者的網址不屬於此下載契約。 */
-export async function downloadConversationContent(id: string) {
+export async function downloadConversationContent(
+  id: string,
+  byteLimit = conversationMediaByteLimit,
+) {
   if (!serverEnv('LINE_CHANNEL_ACCESS_TOKEN')?.trim())
     return { blocked: 'missing-credential' as const }
   const client = await botClient()
@@ -28,7 +31,7 @@ export async function downloadConversationContent(id: string) {
   for await (const chunk of body) {
     const bytes = Buffer.from(chunk)
     length += bytes.length
-    if (length > conversationMediaByteLimit) return null
+    if (length > byteLimit) return null
     chunks.push(bytes)
   }
   return Buffer.concat(chunks, length)

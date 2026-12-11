@@ -16,6 +16,7 @@ export type ConversationPolicy = {
   includeMediaInAnswers?: boolean
   processAttachmentContent?: boolean
   collectAttachmentMetadata?: boolean
+  archiveAttachmentsToFiles?: boolean
   candidateTimeZone?: string
   authors: string[]
   notice: string
@@ -111,6 +112,7 @@ function collectMessage(state: Conversation, event: ConversationEvent, now: numb
     event.kind !== 'remove' &&
     event.attachment &&
     !policy.collectAttachmentMetadata &&
+    !policy.archiveAttachmentsToFiles &&
     !policy.processAttachmentContent
   )
     return state
@@ -163,7 +165,10 @@ function collectMessage(state: Conversation, event: ConversationEvent, now: numb
                 state: excluded ? ('excluded' as const) : ('pending' as const),
               },
             }
-          : (event.attachment || reviewRequested(event.text)) && { review: 'pending' as const }),
+          : ((event.attachment && policy.collectAttachmentMetadata) ||
+              (!event.attachment && reviewRequested(event.text))) && {
+              review: 'pending' as const,
+            }),
       },
     ],
     summary: current ? null : state.summary,

@@ -17,6 +17,7 @@ import { Route as MiniAppFeedRouteRouteImport } from './routes/_mini-app/feed/ro
 import { Route as MiniAppGistsRouteRouteImport } from './routes/_mini-app/gists/route'
 import { Route as MiniAppNotificationsRouteRouteImport } from './routes/_mini-app/notifications/route'
 import { Route as MiniAppProfileRouteRouteImport } from './routes/_mini-app/profile/route'
+import { Route as MiniAppRemindersRouteRouteImport } from './routes/_mini-app/reminders/route'
 import { Route as MiniAppRichMenuRouteRouteImport } from './routes/_mini-app/rich-menu/route'
 import { Route as MiniAppSearchRouteRouteImport } from './routes/_mini-app/search/route'
 import { Route as MiniAppSponsorsRouteRouteImport } from './routes/_mini-app/sponsors/route'
@@ -29,7 +30,6 @@ import { Route as MiniAppProfileIndexRouteImport } from './routes/_mini-app/prof
 import { Route as MiniAppProfileAccountIdRouteRouteImport } from './routes/_mini-app/profile/$accountId/route'
 import { Route as MiniAppToolsIndexRouteImport } from './routes/_mini-app/tools/index'
 import { Route as MiniAppToolsAnnouncementsRouteRouteImport } from './routes/_mini-app/tools/announcements/route'
-import { Route as MiniAppToolsAttachmentsRouteRouteImport } from './routes/_mini-app/tools/attachments/route'
 import { Route as MiniAppToolsCalendarRouteRouteImport } from './routes/_mini-app/tools/calendar/route'
 import { Route as MiniAppToolsChatImportRouteRouteImport } from './routes/_mini-app/tools/chat-import/route'
 import { Route as MiniAppToolsClimateRouteRouteImport } from './routes/_mini-app/tools/climate/route'
@@ -37,10 +37,8 @@ import { Route as MiniAppToolsDistanceRouteRouteImport } from './routes/_mini-ap
 import { Route as MiniAppToolsExpensesRouteRouteImport } from './routes/_mini-app/tools/expenses/route'
 import { Route as MiniAppToolsGeolocationRouteRouteImport } from './routes/_mini-app/tools/geolocation/route'
 import { Route as MiniAppToolsRecognitionRouteRouteImport } from './routes/_mini-app/tools/recognition/route'
-import { Route as MiniAppToolsRemindersRouteRouteImport } from './routes/_mini-app/tools/reminders/route'
 import { Route as MiniAppToolsTasksRouteRouteImport } from './routes/_mini-app/tools/tasks/route'
 import { Route as MiniAppToolsTemplatesRouteRouteImport } from './routes/_mini-app/tools/templates/route'
-import { Route as MiniAppToolsTimelineRouteRouteImport } from './routes/_mini-app/tools/timeline/route'
 import { Route as ApiAccountListMyAccountsRouteRouteImport } from './routes/api/account/list-my-accounts/route'
 import { Route as ApiAccountManageOwnersRouteRouteImport } from './routes/api/account/manage-owners/route'
 import { Route as ApiAccountManageTeamsRouteRouteImport } from './routes/api/account/manage-teams/route'
@@ -152,6 +150,11 @@ const MiniAppProfileRouteRoute = MiniAppProfileRouteRouteImport.update({
   path: '/profile',
   getParentRoute: () => MiniAppRouteRoute,
 } as any)
+const MiniAppRemindersRouteRoute = MiniAppRemindersRouteRouteImport.update({
+  id: '/reminders',
+  path: '/reminders',
+  getParentRoute: () => MiniAppRouteRoute,
+} as any)
 const MiniAppRichMenuRouteRoute = MiniAppRichMenuRouteRouteImport.update({
   id: '/rich-menu',
   path: '/rich-menu',
@@ -216,12 +219,6 @@ const MiniAppToolsAnnouncementsRouteRoute =
     path: '/announcements',
     getParentRoute: () => MiniAppToolsRouteRoute,
   } as any)
-const MiniAppToolsAttachmentsRouteRoute =
-  MiniAppToolsAttachmentsRouteRouteImport.update({
-    id: '/attachments',
-    path: '/attachments',
-    getParentRoute: () => MiniAppToolsRouteRoute,
-  } as any)
 const MiniAppToolsCalendarRouteRoute =
   MiniAppToolsCalendarRouteRouteImport.update({
     id: '/calendar',
@@ -264,12 +261,6 @@ const MiniAppToolsRecognitionRouteRoute =
     path: '/recognition',
     getParentRoute: () => MiniAppToolsRouteRoute,
   } as any)
-const MiniAppToolsRemindersRouteRoute =
-  MiniAppToolsRemindersRouteRouteImport.update({
-    id: '/reminders',
-    path: '/reminders',
-    getParentRoute: () => MiniAppToolsRouteRoute,
-  } as any)
 const MiniAppToolsTasksRouteRoute = MiniAppToolsTasksRouteRouteImport.update({
   id: '/tasks',
   path: '/tasks',
@@ -279,12 +270,6 @@ const MiniAppToolsTemplatesRouteRoute =
   MiniAppToolsTemplatesRouteRouteImport.update({
     id: '/templates',
     path: '/templates',
-    getParentRoute: () => MiniAppToolsRouteRoute,
-  } as any)
-const MiniAppToolsTimelineRouteRoute =
-  MiniAppToolsTimelineRouteRouteImport.update({
-    id: '/timeline',
-    path: '/timeline',
     getParentRoute: () => MiniAppToolsRouteRoute,
   } as any)
 const ApiAccountListMyAccountsRouteRoute =
@@ -739,6 +724,7 @@ export interface FileRoutesByFullPath {
   '/gists': typeof MiniAppGistsRouteRoute
   '/notifications': typeof MiniAppNotificationsRouteRoute
   '/profile': typeof MiniAppProfileRouteRouteWithChildren
+  '/reminders': typeof MiniAppRemindersRouteRoute
   '/rich-menu': typeof MiniAppRichMenuRouteRoute
   '/search': typeof MiniAppSearchRouteRoute
   '/sponsors': typeof MiniAppSponsorsRouteRoute
@@ -749,7 +735,6 @@ export interface FileRoutesByFullPath {
   '/enterprises/$enterpriseId': typeof MiniAppEnterprisesEnterpriseIdRouteRoute
   '/profile/$accountId': typeof MiniAppProfileAccountIdRouteRoute
   '/tools/announcements': typeof MiniAppToolsAnnouncementsRouteRoute
-  '/tools/attachments': typeof MiniAppToolsAttachmentsRouteRoute
   '/tools/calendar': typeof MiniAppToolsCalendarRouteRoute
   '/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/tools/climate': typeof MiniAppToolsClimateRouteRoute
@@ -757,10 +742,8 @@ export interface FileRoutesByFullPath {
   '/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
   '/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
-  '/tools/reminders': typeof MiniAppToolsRemindersRouteRoute
   '/tools/tasks': typeof MiniAppToolsTasksRouteRoute
   '/tools/templates': typeof MiniAppToolsTemplatesRouteRoute
-  '/tools/timeline': typeof MiniAppToolsTimelineRouteRoute
   '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
@@ -840,6 +823,7 @@ export interface FileRoutesByTo {
   '/feed': typeof MiniAppFeedRouteRoute
   '/gists': typeof MiniAppGistsRouteRoute
   '/notifications': typeof MiniAppNotificationsRouteRoute
+  '/reminders': typeof MiniAppRemindersRouteRoute
   '/rich-menu': typeof MiniAppRichMenuRouteRoute
   '/search': typeof MiniAppSearchRouteRoute
   '/sponsors': typeof MiniAppSponsorsRouteRoute
@@ -850,7 +834,6 @@ export interface FileRoutesByTo {
   '/enterprises/$enterpriseId': typeof MiniAppEnterprisesEnterpriseIdRouteRoute
   '/profile/$accountId': typeof MiniAppProfileAccountIdRouteRoute
   '/tools/announcements': typeof MiniAppToolsAnnouncementsRouteRoute
-  '/tools/attachments': typeof MiniAppToolsAttachmentsRouteRoute
   '/tools/calendar': typeof MiniAppToolsCalendarRouteRoute
   '/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/tools/climate': typeof MiniAppToolsClimateRouteRoute
@@ -858,10 +841,8 @@ export interface FileRoutesByTo {
   '/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
   '/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
-  '/tools/reminders': typeof MiniAppToolsRemindersRouteRoute
   '/tools/tasks': typeof MiniAppToolsTasksRouteRoute
   '/tools/templates': typeof MiniAppToolsTemplatesRouteRoute
-  '/tools/timeline': typeof MiniAppToolsTimelineRouteRoute
   '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
@@ -938,6 +919,7 @@ export interface FileRoutesById {
   '/_mini-app/gists': typeof MiniAppGistsRouteRoute
   '/_mini-app/notifications': typeof MiniAppNotificationsRouteRoute
   '/_mini-app/profile': typeof MiniAppProfileRouteRouteWithChildren
+  '/_mini-app/reminders': typeof MiniAppRemindersRouteRoute
   '/_mini-app/rich-menu': typeof MiniAppRichMenuRouteRoute
   '/_mini-app/search': typeof MiniAppSearchRouteRoute
   '/_mini-app/sponsors': typeof MiniAppSponsorsRouteRoute
@@ -949,7 +931,6 @@ export interface FileRoutesById {
   '/_mini-app/enterprises/$enterpriseId': typeof MiniAppEnterprisesEnterpriseIdRouteRoute
   '/_mini-app/profile/$accountId': typeof MiniAppProfileAccountIdRouteRoute
   '/_mini-app/tools/announcements': typeof MiniAppToolsAnnouncementsRouteRoute
-  '/_mini-app/tools/attachments': typeof MiniAppToolsAttachmentsRouteRoute
   '/_mini-app/tools/calendar': typeof MiniAppToolsCalendarRouteRoute
   '/_mini-app/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/_mini-app/tools/climate': typeof MiniAppToolsClimateRouteRoute
@@ -957,10 +938,8 @@ export interface FileRoutesById {
   '/_mini-app/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
   '/_mini-app/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/_mini-app/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
-  '/_mini-app/tools/reminders': typeof MiniAppToolsRemindersRouteRoute
   '/_mini-app/tools/tasks': typeof MiniAppToolsTasksRouteRoute
   '/_mini-app/tools/templates': typeof MiniAppToolsTemplatesRouteRoute
-  '/_mini-app/tools/timeline': typeof MiniAppToolsTimelineRouteRoute
   '/api/account/list-my-accounts': typeof ApiAccountListMyAccountsRouteRoute
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
@@ -1044,6 +1023,7 @@ export interface FileRouteTypes {
     | '/gists'
     | '/notifications'
     | '/profile'
+    | '/reminders'
     | '/rich-menu'
     | '/search'
     | '/sponsors'
@@ -1054,7 +1034,6 @@ export interface FileRouteTypes {
     | '/enterprises/$enterpriseId'
     | '/profile/$accountId'
     | '/tools/announcements'
-    | '/tools/attachments'
     | '/tools/calendar'
     | '/tools/chat-import'
     | '/tools/climate'
@@ -1062,10 +1041,8 @@ export interface FileRouteTypes {
     | '/tools/expenses'
     | '/tools/geolocation'
     | '/tools/recognition'
-    | '/tools/reminders'
     | '/tools/tasks'
     | '/tools/templates'
-    | '/tools/timeline'
     | '/api/account/list-my-accounts'
     | '/api/account/manage-owners'
     | '/api/account/manage-teams'
@@ -1145,6 +1122,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/gists'
     | '/notifications'
+    | '/reminders'
     | '/rich-menu'
     | '/search'
     | '/sponsors'
@@ -1155,7 +1133,6 @@ export interface FileRouteTypes {
     | '/enterprises/$enterpriseId'
     | '/profile/$accountId'
     | '/tools/announcements'
-    | '/tools/attachments'
     | '/tools/calendar'
     | '/tools/chat-import'
     | '/tools/climate'
@@ -1163,10 +1140,8 @@ export interface FileRouteTypes {
     | '/tools/expenses'
     | '/tools/geolocation'
     | '/tools/recognition'
-    | '/tools/reminders'
     | '/tools/tasks'
     | '/tools/templates'
-    | '/tools/timeline'
     | '/api/account/list-my-accounts'
     | '/api/account/manage-owners'
     | '/api/account/manage-teams'
@@ -1242,6 +1217,7 @@ export interface FileRouteTypes {
     | '/_mini-app/gists'
     | '/_mini-app/notifications'
     | '/_mini-app/profile'
+    | '/_mini-app/reminders'
     | '/_mini-app/rich-menu'
     | '/_mini-app/search'
     | '/_mini-app/sponsors'
@@ -1253,7 +1229,6 @@ export interface FileRouteTypes {
     | '/_mini-app/enterprises/$enterpriseId'
     | '/_mini-app/profile/$accountId'
     | '/_mini-app/tools/announcements'
-    | '/_mini-app/tools/attachments'
     | '/_mini-app/tools/calendar'
     | '/_mini-app/tools/chat-import'
     | '/_mini-app/tools/climate'
@@ -1261,10 +1236,8 @@ export interface FileRouteTypes {
     | '/_mini-app/tools/expenses'
     | '/_mini-app/tools/geolocation'
     | '/_mini-app/tools/recognition'
-    | '/_mini-app/tools/reminders'
     | '/_mini-app/tools/tasks'
     | '/_mini-app/tools/templates'
-    | '/_mini-app/tools/timeline'
     | '/api/account/list-my-accounts'
     | '/api/account/manage-owners'
     | '/api/account/manage-teams'
@@ -1432,6 +1405,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiniAppProfileRouteRouteImport
       parentRoute: typeof MiniAppRouteRoute
     }
+    '/_mini-app/reminders': {
+      id: '/_mini-app/reminders'
+      path: '/reminders'
+      fullPath: '/reminders'
+      preLoaderRoute: typeof MiniAppRemindersRouteRouteImport
+      parentRoute: typeof MiniAppRouteRoute
+    }
     '/_mini-app/rich-menu': {
       id: '/_mini-app/rich-menu'
       path: '/rich-menu'
@@ -1516,13 +1496,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiniAppToolsAnnouncementsRouteRouteImport
       parentRoute: typeof MiniAppToolsRouteRoute
     }
-    '/_mini-app/tools/attachments': {
-      id: '/_mini-app/tools/attachments'
-      path: '/attachments'
-      fullPath: '/tools/attachments'
-      preLoaderRoute: typeof MiniAppToolsAttachmentsRouteRouteImport
-      parentRoute: typeof MiniAppToolsRouteRoute
-    }
     '/_mini-app/tools/calendar': {
       id: '/_mini-app/tools/calendar'
       path: '/calendar'
@@ -1572,13 +1545,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiniAppToolsRecognitionRouteRouteImport
       parentRoute: typeof MiniAppToolsRouteRoute
     }
-    '/_mini-app/tools/reminders': {
-      id: '/_mini-app/tools/reminders'
-      path: '/reminders'
-      fullPath: '/tools/reminders'
-      preLoaderRoute: typeof MiniAppToolsRemindersRouteRouteImport
-      parentRoute: typeof MiniAppToolsRouteRoute
-    }
     '/_mini-app/tools/tasks': {
       id: '/_mini-app/tools/tasks'
       path: '/tasks'
@@ -1591,13 +1557,6 @@ declare module '@tanstack/react-router' {
       path: '/templates'
       fullPath: '/tools/templates'
       preLoaderRoute: typeof MiniAppToolsTemplatesRouteRouteImport
-      parentRoute: typeof MiniAppToolsRouteRoute
-    }
-    '/_mini-app/tools/timeline': {
-      id: '/_mini-app/tools/timeline'
-      path: '/timeline'
-      fullPath: '/tools/timeline'
-      preLoaderRoute: typeof MiniAppToolsTimelineRouteRouteImport
       parentRoute: typeof MiniAppToolsRouteRoute
     }
     '/api/account/list-my-accounts': {
@@ -2108,7 +2067,6 @@ const MiniAppProfileRouteRouteWithChildren =
 
 interface MiniAppToolsRouteRouteChildren {
   MiniAppToolsAnnouncementsRouteRoute: typeof MiniAppToolsAnnouncementsRouteRoute
-  MiniAppToolsAttachmentsRouteRoute: typeof MiniAppToolsAttachmentsRouteRoute
   MiniAppToolsCalendarRouteRoute: typeof MiniAppToolsCalendarRouteRoute
   MiniAppToolsChatImportRouteRoute: typeof MiniAppToolsChatImportRouteRoute
   MiniAppToolsClimateRouteRoute: typeof MiniAppToolsClimateRouteRoute
@@ -2116,16 +2074,13 @@ interface MiniAppToolsRouteRouteChildren {
   MiniAppToolsExpensesRouteRoute: typeof MiniAppToolsExpensesRouteRoute
   MiniAppToolsGeolocationRouteRoute: typeof MiniAppToolsGeolocationRouteRoute
   MiniAppToolsRecognitionRouteRoute: typeof MiniAppToolsRecognitionRouteRoute
-  MiniAppToolsRemindersRouteRoute: typeof MiniAppToolsRemindersRouteRoute
   MiniAppToolsTasksRouteRoute: typeof MiniAppToolsTasksRouteRoute
   MiniAppToolsTemplatesRouteRoute: typeof MiniAppToolsTemplatesRouteRoute
-  MiniAppToolsTimelineRouteRoute: typeof MiniAppToolsTimelineRouteRoute
   MiniAppToolsIndexRoute: typeof MiniAppToolsIndexRoute
 }
 
 const MiniAppToolsRouteRouteChildren: MiniAppToolsRouteRouteChildren = {
   MiniAppToolsAnnouncementsRouteRoute: MiniAppToolsAnnouncementsRouteRoute,
-  MiniAppToolsAttachmentsRouteRoute: MiniAppToolsAttachmentsRouteRoute,
   MiniAppToolsCalendarRouteRoute: MiniAppToolsCalendarRouteRoute,
   MiniAppToolsChatImportRouteRoute: MiniAppToolsChatImportRouteRoute,
   MiniAppToolsClimateRouteRoute: MiniAppToolsClimateRouteRoute,
@@ -2133,10 +2088,8 @@ const MiniAppToolsRouteRouteChildren: MiniAppToolsRouteRouteChildren = {
   MiniAppToolsExpensesRouteRoute: MiniAppToolsExpensesRouteRoute,
   MiniAppToolsGeolocationRouteRoute: MiniAppToolsGeolocationRouteRoute,
   MiniAppToolsRecognitionRouteRoute: MiniAppToolsRecognitionRouteRoute,
-  MiniAppToolsRemindersRouteRoute: MiniAppToolsRemindersRouteRoute,
   MiniAppToolsTasksRouteRoute: MiniAppToolsTasksRouteRoute,
   MiniAppToolsTemplatesRouteRoute: MiniAppToolsTemplatesRouteRoute,
-  MiniAppToolsTimelineRouteRoute: MiniAppToolsTimelineRouteRoute,
   MiniAppToolsIndexRoute: MiniAppToolsIndexRoute,
 }
 
@@ -2324,6 +2277,7 @@ interface MiniAppRouteRouteChildren {
   MiniAppGistsRouteRoute: typeof MiniAppGistsRouteRoute
   MiniAppNotificationsRouteRoute: typeof MiniAppNotificationsRouteRoute
   MiniAppProfileRouteRoute: typeof MiniAppProfileRouteRouteWithChildren
+  MiniAppRemindersRouteRoute: typeof MiniAppRemindersRouteRoute
   MiniAppRichMenuRouteRoute: typeof MiniAppRichMenuRouteRoute
   MiniAppSearchRouteRoute: typeof MiniAppSearchRouteRoute
   MiniAppSponsorsRouteRoute: typeof MiniAppSponsorsRouteRoute
@@ -2346,6 +2300,7 @@ const MiniAppRouteRouteChildren: MiniAppRouteRouteChildren = {
   MiniAppGistsRouteRoute: MiniAppGistsRouteRoute,
   MiniAppNotificationsRouteRoute: MiniAppNotificationsRouteRoute,
   MiniAppProfileRouteRoute: MiniAppProfileRouteRouteWithChildren,
+  MiniAppRemindersRouteRoute: MiniAppRemindersRouteRoute,
   MiniAppRichMenuRouteRoute: MiniAppRichMenuRouteRoute,
   MiniAppSearchRouteRoute: MiniAppSearchRouteRoute,
   MiniAppSponsorsRouteRoute: MiniAppSponsorsRouteRoute,

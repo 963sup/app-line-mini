@@ -22,7 +22,7 @@ export function ToolsPage({
   utilities: ReactNode
 }) {
   const groups = [
-    { title: '行程與提醒', links: schedule },
+    { title: '行程', links: schedule },
     { title: '專案工作', links: project },
     { title: '內容發布', links: content },
     { title: '對話與來源', links: conversation },

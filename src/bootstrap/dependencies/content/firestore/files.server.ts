@@ -64,9 +64,10 @@ export function firestoreFiles(db: Firestore) {
           ),
       }
     },
-    writer(scope: RepositoryScope): WriteFile {
-      return (command) =>
-        db.runTransaction(async (transaction) => {
+    // An imported file and its source authorization can share the caller's transaction.
+    writer(scope: RepositoryScope, tx?: Transaction): WriteFile {
+      return (command) => {
+        const commit = async (transaction: Transaction) => {
           const repository = await repositories.scope(transaction, scope)
           if (!repository) return undefined
           const { repositoryId, subject } = scope
@@ -106,7 +107,9 @@ export function firestoreFiles(db: Firestore) {
             title,
           } satisfies FileRecord)
           return { ...receipt, path: command.file.path }
-        })
+        }
+        return tx ? commit(tx) : db.runTransaction(commit)
+      }
     },
   }
 }

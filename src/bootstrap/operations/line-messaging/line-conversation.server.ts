@@ -36,6 +36,8 @@ import {
 } from '../../../infrastructure/persistence/conversation/firestore/conversation.server.ts'
 import { summarizeWithOpenAI } from '../../../infrastructure/integrations/openai/conversation-summary.server.ts'
 import { lineGroupBindingAccess } from '../interaction/line-group-bindings.server.ts'
+import { archiveLineAttachment } from './archive-line-attachment.server.ts'
+import { readRepositorySummary } from '../repository/collaboration.server.ts'
 import { resolveLineResource } from './line-resource-scope.server.ts'
 
 async function activeBinding(
@@ -79,7 +81,10 @@ async function collectBatch(
       }
       const { next, pendingPolicyId } = collectConversationBatch(record, events, Date.now())
       if (next !== record) store.save(tx, next)
-      return pendingPolicyId
+      return {
+        pendingPolicyId,
+        archivePolicyId: next.policy.archiveAttachmentsToFiles ? next.policy.id : undefined,
+      }
     }),
   )
 }
@@ -96,16 +101,48 @@ export async function collectConversationEvents(
     batch.push(event)
     groups.set(groupId, batch)
   }
-  const pending: [string, string][] = []
+  const pending: (() => Promise<unknown>)[] = []
   for (const [groupId, batch] of groups) {
-    const policyId = await collectBatch(destination, groupId, batch, db)
-    if (policyId) pending.push([groupId, policyId])
+    const collected = await collectBatch(destination, groupId, batch, db)
+    if (!collected) continue
+    const { archivePolicyId, pendingPolicyId } = collected
+    if (archivePolicyId) {
+      for (const event of batch) {
+        if (event.kind !== 'message' || !event.attachment) continue
+        pending.push(() =>
+          archiveLineAttachment(db, event, [destination, groupId, archivePolicyId], (tx) =>
+            withFirestoreTransactionScope(db, tx, async (scope) => {
+              const record = await conversations(db, destination, groupId).read(tx)
+              if (
+                record?.policy.id !== archivePolicyId ||
+                !record.policy.archiveAttachmentsToFiles ||
+                !record.policy.authors.includes(event.author) ||
+                !record.messages.some(
+                  (message) =>
+                    message.id === event.id &&
+                    message.at === event.at &&
+                    message.attachment === event.attachment,
+                ) ||
+                !(await conversationPermitted(scope, groupId, record))
+              )
+                return
+              const { resource, subject } = record.policy
+              const repository = await readRepositorySummary(scope, resource.id, subject)
+              if (repository?.ownerAccess?.canManage && !repository.archived)
+                return { repositoryId: resource.id, ownerId: repository.ownerId, subject }
+            }),
+          ),
+        )
+      }
+    }
+    if (pendingPolicyId)
+      pending.push(() => processLineConversationSources(destination, groupId, pendingPolicyId, db))
   }
   return async () => {
     const errors: unknown[] = []
-    for (const [groupId, policyId] of pending) {
+    for (const work of pending) {
       try {
-        await processLineConversationSources(destination, groupId, policyId, db)
+        await work()
       } catch (error) {
         errors.push(error)
       }

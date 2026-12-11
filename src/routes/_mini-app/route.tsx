@@ -77,6 +77,7 @@ function RoutePage() {
   const personal = {
     schedule: '/tools/calendar',
     tasks: '/tools/tasks',
+    reminders: '/reminders',
     announcements: '/tools/announcements',
     expenses: '/tools/expenses',
   } as const
@@ -87,9 +88,6 @@ function RoutePage() {
     templates: '/tools/templates',
     climate: '/tools/climate',
     chatImport: '/tools/chat-import',
-    attachments: '/tools/attachments',
-    timeline: '/tools/timeline',
-    reminders: '/tools/reminders',
 
     distance: '/tools/distance',
   } as const
@@ -136,6 +134,7 @@ function RoutePage() {
       discussions: browse('discussions'),
       schedule: appLink(personal.schedule),
       tasks: appLink(personal.tasks),
+      reminders: appLink(personal.reminders),
       announcements: appLink(personal.announcements),
       expenses: appLink(personal.expenses),
     },
@@ -151,9 +150,6 @@ function RoutePage() {
       templates: appLink(tools.templates),
       climate: appLink(tools.climate),
       chatImport: appLink(tools.chatImport),
-      attachments: appLink(tools.attachments),
-      timeline: appLink(tools.timeline),
-      reminders: appLink(tools.reminders),
 
       distance: appLink(tools.distance),
     },
@@ -303,6 +299,7 @@ const pageLabels: Record<string, string> = {
   search: 'Search',
   notifications: 'Notifications',
   feed: 'Feed',
+  reminders: '提醒',
   profile: 'Profile',
   repositories: 'Repositories',
   projects: 'Projects',

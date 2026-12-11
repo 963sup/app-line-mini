@@ -62,6 +62,7 @@ export async function prepareConversationOperation(
         ...(input.includeMediaInAnswers && { includeMediaInAnswers: true }),
         processAttachmentContent: input.processAttachmentContent === true,
         collectAttachmentMetadata: input.collectAttachmentMetadata === true,
+        archiveAttachmentsToFiles: input.archiveAttachmentsToFiles === true,
         ...(input.candidateTimeZone && { candidateTimeZone: input.candidateTimeZone }),
         authors: [...new Set(input.authors)],
         notice: input.notice,

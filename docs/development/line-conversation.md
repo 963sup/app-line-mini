@@ -73,11 +73,11 @@ Emulator 使用替身提供者及 LINE 客戶端驗證回覆。正式 LINE 私�
 
 ## 群組文字與側欄工具
 
-側欄「業務工具」開啟 `/tools`。登入者從行程與提醒、專案工作、內容發布、對話與來源及費用與核銷進入既有操作頁。導覽保留目前帳戶及團隊，直接管理正式事項仍以使用者在操作頁選定的儲存庫及伺服器查得的當前資格為準。行程和提醒由 Schedule 持有，待辦歸 Project，公告歸 Content，報銷歸 Finance。已確認事項時間軸、聊天匯入與群組附件沿用 Conversation 入口。各操作繼續使用來源用例的狀態、交易與既有事件。目錄只接已可操作的頁面，包含另外分組的裝置、辨識與模板工具。[入口](../../src/routes/_mini-app/tools/index.tsx) · [直接操作驗收](../../tests/browser/line-group-notifications.spec.ts)
+側欄「業務工具」開啟 `/tools`。登入者可從行程、專案工作、內容發布、對話與來源及費用與核銷開啟操作頁。提醒位於側欄「資源」，已確認事項時間軸位於首頁。導覽保留目前帳戶及團隊，直接管理正式事項仍以使用者在操作頁選定的儲存庫及伺服器查得的當前資格為準。行程和提醒由 Schedule 持有，待辦歸 Project，公告歸 Content，報銷歸 Finance。聊天匯入沿用 Conversation 入口。經授權匯入的群組附件原檔位於對應儲存庫的 Content → Files。各操作繼續使用來源用例的狀態、交易與既有事件。目錄只接已可操作的頁面，包含另外分組的裝置、辨識與模板工具。[入口](../../src/routes/_mini-app/tools/index.tsx) · [直接操作驗收](../../tests/browser/line-group-notifications.spec.ts)
 
 2026-12-11 的隔離 Emulator／Playwright 案例從總覽進入五類直接操作，驗證組織選擇保留、無群聊政策時的建立、修改及結案或撤回，以及報銷的收據和審批路徑。型別、架構與操作清冊、正式 Vite Build 和 Bundle 檢查通過。這一輪驗收以儲存庫作用域為主。
 
-收集政策允許的作者可在綁定群組傳送下表格式，在 Notifications 確認後，政策管理者可從側欄 Tools 看到相應事項。工具共用來源的保留期限、編輯與收回規則。編輯後需重新確認。月曆的「未來 90 天議程」依日期列出從裝置本地今天起 90 個日曆日內的已確認事項，再按一次可回到原本選取的日子。時間軸彙整已確認的這五類事項，有日期的依指定日，其餘依訊息日。
+收集政策允許的作者可在綁定群組傳送下表格式，在 Notifications 確認後，政策管理者可從首頁時間軸與側欄的對應入口看到事項。工具共用來源的保留期限、編輯與收回規則。編輯後需重新確認。月曆的「未來 90 天議程」依日期列出從裝置本地今天起 90 個日曆日內的已確認事項，再按一次可回到原本選取的日子。時間軸彙整已確認的這五類事項，有日期的依指定日，其餘依訊息日。
 
 | 群組文字範例              | 工具                            |
 | ------------------------- | ------------------------------- |
@@ -91,7 +91,9 @@ Emulator 使用替身提供者及 LINE 客戶端驗證回覆。正式 LINE 私�
 
 以「@機器人 問答：集合地點在哪裡？」向同一群組可用的來源提問，回答僅私訊提問者並附來源 ID。問答沿用摘要的提供者與交易前後核對，回答不覆寫摘要。聊天匯入工具可在本機預覽 LINE TXT 的日期、時間、暱稱與多行內容。預覽不將暱稱當成已授權作者，也不寫入群組記錄。
 
-若群組告知與授權涵蓋附件的類型及檔名，在啟用政策時傳入 `collectAttachmentMetadata: true`。預設只收文字。已授權作者的圖片、語音、PDF 與其他檔案事件可進入把關，確認後在 Tools → 群組附件查閱。此路徑只登記附件類型和可取得的檔名，沿用收回與期限，不下載或送往 AI。
+若群組告知與授權涵蓋附件的類型及檔名，在啟用政策時傳入 `collectAttachmentMetadata: true`。預設只收文字。已授權作者的圖片、語音、PDF 與其他檔案事件可進入把關，確認後可在首頁時間軸查閱。此路徑只登記附件類型和可取得的檔名，沿用收回與期限，不下載或送往 AI。
+
+儲存庫 Owner 若要將新附件原檔保存至 **Content → Files**，須在告知中載明儲存庫讀者可下載、正式檔案的保存方式，以及授權的作者與期間。以同一個 `conversation-enable` 入口傳入 `archiveAttachmentsToFiles: true`，並確認 `membersNotifiedAndAuthorized: true`。接收範圍沿用既有的群組綁定、組織儲存庫、授權作者及有效期間。只匯入 LINE 託管且符合 Files 4 MiB 上限的新附件。收回、撤權、到期或解除綁定會阻止尚未提交的匯入。已提交的正式檔案依 Content 與儲存庫的權限管理。
 
 ## 自然語言候選
 
@@ -115,7 +117,7 @@ LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/brows
 2. 政策管理者以既有已登入的群組設定 API 啟用政策。沿用上方 `conversation-enable` 範例，加入 `"processAttachmentContent": true` 和 `"candidateTimeZone": "Asia/Taipei"`。單獨啟用 `collectAttachmentMetadata` 只登記附件供人工查閱。已有有效政策時回傳衝突；切勿為測試而停用擁有真實訊息的政策，停用會刪除快照。
 3. 配置具有 Messaging API 內容讀取能力的 `LINE_CHANNEL_ACCESS_TOKEN`、Webhook 驗簽用 `LINE_CHANNEL_SECRET`，以及可使用 Responses 和音訊轉錄的 `OPENAI_API_KEY`。圖像與 PDF 沿用 `OPENAI_VISION_MODEL`（預設 `gpt-4.1-mini`），音訊使用 `gpt-4o-mini-transcribe`。LINE Developers 的 Messaging API 頁面需開啟 Webhook redelivery，使暫時失敗的群組事件可再送達。 [取得 LINE 內容](https://developers.line.biz/en/reference/messaging-api/#get-content) · [Webhook 重送](https://developers.line.biz/en/docs/messaging-api/receiving-messages/#webhook-redelivery)
 4. 已授權作者在相同群組以一般文字提出行程，再傳圖片補充日期、TXT 檔補充負責人、語音更正日期。可辨識 PNG、JPEG、WebP、PDF，以及 WAV、MP3、MP4 容器的語音；純文字附件限 UTF-8 的 `.txt`。每次下載限 8 MiB，解析結果限 1,000 個 UTF-16 碼元。過長內容整筆排除，避免一段截斷文字變成完整交辦。
-5. 開啟 Notifications → Inbox → 群組待確認事項。逐則核對時間、作者、原文或解析引用及媒體訊息 ID，可先編輯再確認。確認後到 Tools → 月曆及時間軸查閱。收回語音後，舊決定立即失效，剩餘來源需重新把關。
+5. 開啟 Notifications → Inbox → 群組待確認事項。逐則核對時間、作者、原文或解析引用及媒體訊息 ID，可先編輯再確認。確認後到月曆或首頁時間軸查閱。收回語音後，舊決定立即失效，剩餘來源需重新把關。
 6. 沒有待審項目時，以同一管理者呼叫 `conversation-query`。已開啟媒體處理的政策另回傳 `media`，可依 ID 查 `pending`（待重送）、`excluded`（不支援、無可讀內容、超限或來源已不可取）、`blocked`（修正服務配置後由管理者重試）、`ready`（已解析）。先核對授權、綁定與作者名單。外部 URL 不會下載。來源已收回或政策失效時，舊模型結果無法提交；可用原有管理操作刪除無法解析的來源。
 
 跨來源驗收使用前節的真實模型指令，包含暫時下載失敗後重送、並發語音、四則來源共同引用、人工修正、重複確認、月曆與時間軸重讀、收回後重新判定及 PDF 辨識。LINE 平台在測試中只提供合成來源檔，需真機另驗成員告知、媒體格式與保留期內的實際下載及收回。
@@ -129,8 +131,8 @@ LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/brows
 ## 每日摘要、未結事項與結案
 
 1. 用已綁定組織 Repository 的政策管理者帳戶操作。收集政策必須涵蓋下一次 UTC 03:00 且已取得成員對每日文字摘要及未結事項私訊的告知與授權，例如設 48 小時。一般群聊的 AI 抽取另需 `candidateTimeZone`。
-2. 作者在綁定群組提出具體交辦。管理者開啟 Notifications → Inbox → 群組待確認事項，核對原文後確認。Tools → 待辦顯示未結項目。「結案」後可按「查看已結案」讀回；重送同一版本保留第一次結案時間。明確送審的提醒可在 Tools → 提醒用相同步驟結案。
-3. 在 Tools → 提醒展開「每日群組摘要與提醒 · 群組 ID」，輸入已連結本帳戶的 LINE 使用者 ID 及成員授權紀錄，再按「啟用每日私訊」。面板列出本人管理且政策仍有效的群組。尚無工具事項，或最後一則來源已收回時，仍可在此管理訂閱。收件人必須與政策管理者是同一個已註冊且有效的身分。按「取消每日私訊」立即使該訂閱的待送工作失效。
+2. 作者在綁定群組提出具體交辦。管理者開啟 Notifications → Inbox → 群組待確認事項，核對原文後確認。Tools → 待辦顯示未結項目。「結案」後可按「查看已結案」讀回；重送同一版本保留第一次結案時間。明確送審的提醒可在 資源 → 提醒用相同步驟結案。
+3. 在 資源 → 提醒展開「每日群組摘要與提醒 · 群組 ID」，輸入已連結本帳戶的 LINE 使用者 ID 及成員授權紀錄，再按「啟用每日私訊」。面板列出本人管理且政策仍有效的群組。尚無工具事項，或最後一則來源已收回時，仍可在此管理訂閱。收件人必須與政策管理者是同一個已註冊且有效的身分。按「取消每日私訊」立即使該訂閱的待送工作失效。
 4. 每日 UTC 03:00 切分前 24 小時的文字來源。第一期從訂閱生效起算。LINE 私訊標示群組、Repository、實際窗口、AI 整理及來源訊息 ID，另列最多五筆正式未結事項或當日行程及總數。當期無文字且沒有到期／未結事項時不傳。未排日期的待辦持續提醒直到結案；有日期的待辦及提醒涵蓋到期日與逾期，行程只列當天。業務日依候選時區，未配置時採 UTC。原始對話中的提案只會列為 AI 整理。
 5. 同一個 `POST /api/line/group-notifications` 使用上方的已驗證工作階段及 `resource`、`destination`、`groupId`。提醒畫面使用 `conversation-tools` 加上 `includeDigestGroups: true` 讀取本人的有效政策範圍，各群組的訂閱設定按需讀取。送 `conversation-digest-settings` 讀取 `policyId`、訂閱 `version` 及 `nextAt`。送 `conversation-set-digest` 時帶入該 ID 與版本，以及 `recipient` 和 `notice`；取消時設 `recipient: null`。過期版本回 409，重新查詢後再決定。每次送出先重驗本人、授權、綁定、期限及來源。已經送達 LINE 的訊息無法由收回事件追回。
 6. 結案操作為 `conversation-complete-item`，由 `conversation-tools` 回傳的 `origin`、`itemId`、`sourceVersion` 與 `policyId` 定位，另帶相同資源範圍。直接結案未確認、已失效或其他資源的候選會被拒絕。工作階段切換請帶 `expectedSubject`。
