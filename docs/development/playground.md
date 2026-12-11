@@ -10,7 +10,7 @@
 pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217"
 ```
 
-使用模擬器的預設 LINE 帳戶登入。開啟種子命令印出的 `/tools?playground=demo&…`，主機採工作區的本機網址。八個資源入口為 Demo User、Demo Enterprise、Demo Enterprise Teams、Demo Organization、Demo Organization Teams、Demo Repository、Demo Project 和 Demo LINE Group。組織隸屬示範企業，企業團隊連結到組織，儲存庫與專案由該組織持有並已建立導覽關係。Team 的隸屬與成員關係及 Repository／Project 的所有權沿用來源模型。
+使用模擬器的預設 LINE 帳戶登入。開啟種子命令印出的 `/tools?playground=demo&…`，主機採工作區的本機網址。九個資源入口為 Demo User、Demo Enterprise、Demo Enterprise Teams、Demo Organization、Demo Organization Teams、Demo Repository、Demo Project、Demo LINE Group 和 Demo Appointment。組織隸屬示範企業，企業團隊連結到組織，儲存庫與專案由該組織持有並已建立導覽關係。Team 的隸屬與成員關係及 Repository／Project 的所有權沿用來源模型。
 
 種子命令需要同一 demo 專案的 loopback Auth、Firestore 和 Storage Emulator。它經公開組裝用例建立資源，使用固定示範識別和既有專案建立收據重用原結果。種子將 LINE 模擬器的合成群組綁到 Demo Repository，初始渠道能力為空。示範身分使用帳戶選單登出，再由本機 LINE 登入選擇器切換。重置時結束這個專用指令，退出後重新執行相同命令，取得新的暫存 Emulator 及資源網址。避免對共用或匯入正式資料的 Emulator 執行種子。正式建置停用 Demo 面板，由實際資源頁繼續驗證請求。[種子程式](../../mocks/firebase/seed-playground.ts) · [隔離驗收](../../tests/browser/playground.spec.ts)
 
@@ -32,7 +32,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 | Automation | follow-up 後續工作、reminder-trigger 提醒觸發 | 來源與目的 Repository、適用摘要政策 | 部分，正式後續工作 API 已接，規則管理 UI 待接 |
 | Content | announcement 公告發布、修訂及撤回 | Repository | 可操作 |
 | Analytics | organization-visibility 組織可見資源統計 | Organization 及當前觀看者 | 選組織後可開啟洞察，通用報表管理待具體用例 |
-| Schedule | appointment 正式行程、calendar-entry 日期行程及提醒 | Repository | 日期行程及提醒可操作，正式行程走現有 API，週期排程待實作 |
+| Schedule | appointment 正式行程、calendar-entry 日期行程及提醒 | Repository | 日期行程、提醒及正式行程可操作。正式行程按 ID 查閱，週期排程待實作 |
 | Finance | expense-claim 固定收據、申報與獨立核銷 | Organization 的 Repository | 可操作 |
 | Knowledge | knowledge-entry 擬稿、固定證據、驗證、發布及撤回 | Repository | 部分，正式 API 已接，管理 UI 與分類搜尋待接 |
 
@@ -45,3 +45,11 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 四區導覽與群組切片以 Graphify 的 Repository／Project 公開入口、Repomix 的 Context 與 Operation Contract 盤點、TypeScript Native LSP 的群組設定和 Project 收錄引用，以及 AST 生效規則核對。型別、架構、契約、正式建置、Bundle 和變更檔格式均通過。正式客戶端產物已確認不含新示範頁面的文案。[設計與觀測範圍](../design/playground.md)。
 
 隔離 Playwright 定向案例通過。確認相同環境連跑 Seed 取得相同網址、正式設定頁可重讀模擬群組、Scenarios 可建立並收錄 Issue、Activity 可回到專案重讀。登出後改以 Local owner 登入，Activity 顯示切換後的會話，群組設定入口回傳 403，回應未揭露群組識別。
+
+## 正式行程
+
+「變更跨日交接時段」以 Demo Repository 所屬的跨日行程為起點。Demo Resources、Scenarios 和 Activity 連到同一個行事曆頁，按 ID 從正式 Schedule 契約查閱。行事曆頁共用帳戶與儲存庫選擇器。可安排、以讀取的版本改期或取消，並用行程 ID 重讀已提交狀態。Seed 重跑保留已改期或取消的示範行程。
+
+行程時點以帶 `Z` 的 UTC 時間輸入。原 Repository 讀權與 Owner 寫入資格仍由正式入口查核。遇到版本衝突，可查閱目前行程再決定是否改期。正式契約提供單筆結果與狀態，行程清單、週期排程和通知派送各依來源能力交付。[公開操作契約](../../src/contexts/schedule/contracts/operations/appointment/appointment.contract.ts) · [定向驗收](../../tests/browser/playground.spec.ts)
+
+隔離 Playwright 通過跨日安排、舊版本改期衝突、查閱新版本後改期，以及取消後以深連結重讀。架構、契約、正式建置及 Bundle 檢查通過。定向型別檢查排除同工作樹中的 `external-tools.test.ts`，該檔的 `Promise.withResolvers` 需要高於現行 ES2022 的型別庫。

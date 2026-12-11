@@ -20,6 +20,7 @@ export const Route = createFileRoute('/_mini-app/tools/')({
     playground?: PlaygroundSection
     enterprise?: string
     repository?: string
+    appointment?: string
     project?: string
   } => {
     if (
@@ -38,6 +39,10 @@ export const Route = createFileRoute('/_mini-app/tools/')({
         typeof raw.repository === 'string' && /^[0-9a-f-]{36}$/i.test(raw.repository)
           ? raw.repository
           : undefined,
+      appointment:
+        typeof raw.appointment === 'string' && /^[a-z0-9-]{1,128}$/.test(raw.appointment)
+          ? raw.appointment
+          : undefined,
       project:
         (typeof raw.project === 'number' || typeof raw.project === 'string') &&
         /^[1-9][0-9]*$/.test(String(raw.project)) &&
@@ -50,7 +55,8 @@ export const Route = createFileRoute('/_mini-app/tools/')({
 })
 
 function ToolsIndexRoute() {
-  const { workspace, team, playground, enterprise, repository, project } = Route.useSearch()
+  const { workspace, team, playground, enterprise, repository, project, appointment } =
+    Route.useSearch()
   const search = { workspace, team }
   const className = buttonVariants({ variant: 'outline', size: 'lg' })
 
@@ -64,7 +70,14 @@ function ToolsIndexRoute() {
           <Link
             key={section}
             to="/tools"
-            search={{ ...search, enterprise, repository, project, playground: section }}
+            search={{
+              ...search,
+              enterprise,
+              repository,
+              project,
+              appointment,
+              playground: section,
+            }}
             aria-current={selected ? 'page' : undefined}
             className={buttonVariants({ variant: selected ? 'default' : 'outline' })}
           >
@@ -80,6 +93,7 @@ function ToolsIndexRoute() {
       enterpriseId: enterprise,
       repositoryId: repository,
       projectNumber: project,
+      appointmentId: appointment,
     }
     return (
       <div className="grid gap-4">

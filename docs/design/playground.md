@@ -7,9 +7,9 @@ Playground 是產品展示、能力探索、互動實驗與旅程設計的共用
 | 區塊 | 使用者能做什麼 | 目前交付 |
 | --- | --- | --- |
 | Tools | 從 Context 找到正式能力與操作入口 | 15 個 Context 的分類與具名入口。46 個 Domain Module 的作用域與接線狀態由開發清冊維護 |
-| Demo Resources | 從資源及其關係探索正式頁面 | User、Enterprise、Organization、各自的 Team、Repository、Project 與模擬 LINE Group |
-| Scenarios | 按業務步驟走訪不同領域的操作 | 從 Repository 建立 Issue、加入 Project、重讀已收錄項目 |
-| Activity | 核對目前登入者、資源、操作、資格和政策，重讀結果 | Issue 與專案的狀態入口、出勤與通知。事件可見性取決於來源契約 |
+| Demo Resources | 從資源及其關係探索正式頁面 | User、Enterprise、Organization、各自的 Team、Repository、Project、正式行程與模擬 LINE Group |
+| Scenarios | 按業務步驟走訪不同領域的操作 | 從 Repository 建立 Issue、加入 Project、重讀已收錄項目；改期並取消跨日示範行程 |
+| Activity | 核對目前登入者、資源、操作、資格和政策，重讀結果 | Issue 與專案的狀態入口、正式行程、出勤與通知。事件可見性取決於來源契約 |
 
 定位用的 URL 搜尋參數由 TanStack Router 驗證，四區切換時保留已選的資源定位。進入正式入口後，由來源頁面與用例取得最新狀態及實際權限。現行分類、僅有 API 的能力與待接能力見[能力與作用域](../development/playground.md#能力與作用域)。可操作能力從正式 UI 進入。只有 API 的能力維持原操作契約，尚未交付的能力維持明確標示。
 
@@ -22,6 +22,8 @@ Demo User 擔任資源建立者。Demo Organization 歸附 Demo Enterprise，兩
 ## 情境組裝與結果觀測
 
 「將儲存庫 Issue 納入專案規劃」從 Demo Repository 建立 Issue，在明細選擇「加入 Project」，再從 Demo Project 驗證結果。Repository 持有 Issue 與建立資格，Project 持有收錄狀態與管理資格。來源 Issue 的讀權與專案的寫權分別查核。重讀使用正式 Feature 與 Query，授權失敗沿既有入口回報。Repository 與 Project 的關聯和操作來源可由[正式操作清冊](../development/operations.md)追查。
+
+「變更跨日交接時段」從示範庫的正式行程進入行事曆。具安排資格的 Actor 提交 UTC 起訖及所見版本，Schedule 在原 Repository 歸屬世代檢查政策與合法轉移。使用者可從 Activity 返回同一行程，查閱狀態與版本。可觀測資訊由 Schedule 公開契約提供。
 
 Activity 中的 Actor 表示目前會話。Resource 和 Action 指出可查證的資源與旅程操作，Authorization 和 Policy 說明提交時適用的檢查，State 連到來源的實際讀取結果。此畫面未取得歷史操作者、個別拒絕原因或收錄事件的公開紀錄，因而保留來源頁的觀測範圍。出勤與通知各有正式可讀入口。內部事件與重送紀錄仍依原運維及驗收路徑。新增 Event 欄位須有來源發布的可見契約與觀測證據。
 

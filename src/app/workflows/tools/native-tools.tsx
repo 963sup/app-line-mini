@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react'
+import { RepositoryAppointments } from '../../features/schedule/appointment'
 import { useRepositoryList } from '../../features/repository'
 import { failureText } from '../../feedback/failure-text'
 import { RepositoryTools, type NativeToolsInput } from '../../features/tools/native'
@@ -18,6 +19,7 @@ export function NativeTools({
   owners,
   defaultOwner,
   defaultRepository = '',
+  appointmentId,
   onChanged,
   renderEvidencePicker,
 }: {
@@ -26,6 +28,7 @@ export function NativeTools({
   owners: readonly { id: string; name: string }[]
   defaultOwner: string
   defaultRepository?: string
+  appointmentId?: string
   onChanged(): Promise<void>
   renderEvidencePicker(repositoryId: string): ReactNode
 }) {
@@ -70,6 +73,17 @@ export function NativeTools({
       {directory.isError && <p role="alert">{failureText(directory.error)}</p>}
       {repositoryId && directory.isPending && <p role="status">載入儲存庫…</p>}
       {repositoryId && directory.data && !selected && <p role="status">無法選取指定的儲存庫。</p>}
+      {selected && kind === 'event' && (
+        <RepositoryAppointments
+          key={JSON.stringify(['appointment', ownerId, repositoryId])}
+          scope={target}
+          initialId={
+            ownerId === defaultOwner && repositoryId === defaultRepository
+              ? appointmentId
+              : undefined
+          }
+        />
+      )}
       {selected && (
         <RepositoryTools
           key={JSON.stringify(target)}

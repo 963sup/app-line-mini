@@ -17,7 +17,7 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
 
   await page.goto(demoPath)
   const demo = page.getByRole('region', { name: 'Demo 資源' })
-  await expect(demo.getByRole('listitem')).toHaveCount(8)
+  await expect(demo.getByRole('listitem')).toHaveCount(9)
   await demo.getByRole('link', { name: '企業及所屬組織' }).click()
   await expect(page.getByRole('heading', { name: 'Demo Enterprise', exact: true })).toBeVisible()
   await page.goBack()
@@ -76,4 +76,56 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   })
   expect(rejected.status()).toBe(403)
   expect(await rejected.text()).not.toContain('C' + '2'.repeat(32))
+})
+
+test('從 Playground 安排跨日行程、處理版本衝突並取消', async ({ page, baseURL }) => {
+  test.setTimeout(120_000)
+  const demoPath = execFileSync(process.execPath, ['mocks/firebase/seed-playground.ts'], {
+    encoding: 'utf8',
+    timeout: 45_000,
+  }).trim()
+  await loginThroughWorkspace(page, baseURL!)
+  await page.goto(demoPath)
+  await page.getByRole('link', { name: '開啟示範正式行程' }).click()
+  const official = page.getByRole('region', { name: '正式行程', exact: true })
+  await expect(official.getByText('Demo 跨日交接', { exact: true })).toBeVisible()
+
+  await official.getByRole('button', { name: '安排正式行程', exact: true }).click()
+  await official.getByLabel('行程標題').fill('驗收跨日交接')
+  await official.getByLabel('開始（UTC）').fill('2027-02-01T23:00:00Z')
+  await official.getByLabel('結束（UTC）').fill('2027-02-02T01:00:00Z')
+  await official.getByRole('button', { name: '儲存正式行程' }).click()
+  await expect(official.getByText('驗收跨日交接', { exact: true })).toBeVisible()
+  const id = await official.getByLabel('正式行程 ID').inputValue()
+
+  await official.getByRole('button', { name: '改期', exact: true }).click()
+  const url = new URL(page.url())
+  const concurrent = await page.request.post('/api/schedule/appointments', {
+    headers: { origin: url.origin },
+    data: {
+      action: 'reschedule',
+      ownerId: url.searchParams.get('workspace'),
+      repositoryId: url.searchParams.get('repository'),
+      id,
+      version: 1,
+      startsAt: Date.parse('2027-02-01T22:00:00Z'),
+      endsAt: Date.parse('2027-02-02T02:00:00Z'),
+    },
+  })
+  expect((await concurrent.json()).status).toBe('ok')
+  await official.getByRole('button', { name: '儲存正式行程' }).click()
+  await expect(official.getByRole('alert')).toContainText('conflict')
+  await official.getByRole('button', { name: '查閱正式行程' }).click()
+  await expect(official.getByText('2027-02-02T02:00:00.000Z')).toBeVisible()
+
+  await official.getByRole('button', { name: '改期', exact: true }).click()
+  await official.getByLabel('結束（UTC）').fill('2027-02-02T03:00:00Z')
+  await official.getByRole('button', { name: '儲存正式行程' }).click()
+  await expect(official.getByText('2027-02-02T03:00:00.000Z')).toBeVisible()
+  await official.getByRole('button', { name: '取消正式行程' }).click()
+  await expect(official.getByText('已取消', { exact: true })).toBeVisible()
+
+  url.searchParams.set('appointment', id)
+  await page.goto(url.href)
+  await expect(official.getByText('已取消', { exact: true })).toBeVisible()
 })

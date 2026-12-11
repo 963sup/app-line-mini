@@ -6,12 +6,14 @@ export function PlaygroundJourneyPage({
   section,
   repository,
   project,
+  appointment,
   attendance,
   notifications,
 }: {
   section: 'scenarios' | 'activity'
   repository?: ReactNode
   project?: ReactNode
+  appointment?: ReactNode
   attendance?: ReactNode
   notifications?: ReactNode
 }) {
@@ -24,20 +26,34 @@ export function PlaygroundJourneyPage({
       {!repository || !project ? (
         <p>請開啟 Playground 種子指令輸出的網址，載入示範資源。</p>
       ) : section === 'scenarios' ? (
-        <Card>
-          <CardHeader>
-            <CardTitle>
-              <h2>將儲存庫 Issue 納入專案規劃</h2>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ol className="list-decimal space-y-3 pl-5">
-              <li>{repository}，建立 Issue，並從明細選擇「加入 Project」。</li>
-              <li>選擇 Demo Project 並確認收錄。</li>
-              <li>{project}，確認 Issue 出現在專案項目中。</li>
-            </ol>
-          </CardContent>
-        </Card>
+        <>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>將儲存庫 Issue 納入專案規劃</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ol className="list-decimal space-y-3 pl-5">
+                <li>{repository}，建立 Issue，並從明細選擇「加入 Project」。</li>
+                <li>選擇 Demo Project 並確認收錄。</li>
+                <li>{project}，確認 Issue 出現在專案項目中。</li>
+              </ol>
+            </CardContent>
+          </Card>
+          {appointment && (
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  <h2>變更跨日交接時段</h2>
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                {appointment}，改期後重新整理，確認 UTC 起訖與版本，再取消安排。
+              </CardContent>
+            </Card>
+          )}
+        </>
       ) : (
         <>
           <Card>
@@ -78,6 +94,7 @@ export function PlaygroundJourneyPage({
             <CardContent className="flex flex-wrap gap-4">
               {attendance}
               {notifications}
+              {appointment}
             </CardContent>
           </Card>
         </>

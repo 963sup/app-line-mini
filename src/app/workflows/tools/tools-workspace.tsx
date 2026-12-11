@@ -22,7 +22,7 @@ export function ToolsWorkspace({
 }: Pick<ComponentProps<typeof ConversationTools>, 'view' | 'subject'> & {
   owners: readonly { id: string; name: string }[]
   defaultOwner: string
-  repositoryScope?: { ownerId: string; repositoryId: string }
+  repositoryScope?: { ownerId: string; repositoryId: string; appointmentId?: string }
 }) {
   const client = useQueryClient()
   const kind = view in nativeKinds ? nativeKinds[view as keyof typeof nativeKinds] : undefined
@@ -44,6 +44,7 @@ export function ToolsWorkspace({
           owners={owners}
           defaultOwner={repositoryScope?.ownerId ?? defaultOwner}
           defaultRepository={repositoryScope?.repositoryId}
+          appointmentId={repositoryScope?.appointmentId}
           onChanged={() => client.invalidateQueries({ queryKey: conversationToolsKey(subject) })}
           renderEvidencePicker={renderEvidencePicker}
         />

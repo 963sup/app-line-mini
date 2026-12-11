@@ -13,6 +13,7 @@ import { createProjectForActor } from '../../src/bootstrap/operations/project/pr
 import { manageRepositoryLinksForActor } from '../../src/bootstrap/operations/project/repository-link/manage-repository-links.server.ts'
 import { identifyLineGroup } from '../../src/bootstrap/operations/interaction/line-group-bindings.server.ts'
 import { operateGroupSettings } from '../../src/bootstrap/operations/line-messaging/line-group-notifications.server.ts'
+import { performAppointment } from '../../src/bootstrap/operations/schedule/appointment.server.ts'
 import { groupId } from '../fixtures/line-api-fixtures.ts'
 import { mockChannelId, mockIdentities } from '../config/mock-values.ts'
 
@@ -133,6 +134,19 @@ if (!groups.bindings.some((binding) => binding.groupId === groupId && binding.pr
   assert.equal(result.status, 'ok')
 }
 
+const appointment = { ownerId: organizationId, repositoryId, id: 'demo-kickoff' }
+const currentAppointment = await performAppointment(actor, { ...appointment, action: 'read' })
+if (currentAppointment.status === 'not-found') {
+  const result = await performAppointment(actor, {
+    ...appointment,
+    action: 'schedule',
+    title: 'Demo 跨日交接',
+    startsAt: Date.UTC(2027, 0, 1, 23, 30),
+    endsAt: Date.UTC(2027, 0, 2, 0, 30),
+  })
+  assert.equal(result.status, 'ok')
+} else assert.equal(currentAppointment.status, 'ok')
+
 // Share only resource locators. The application verifies the actual session and resource access.
 console.log(
   '/tools?' +
@@ -141,6 +155,7 @@ console.log(
       workspace: organizationId,
       enterprise: enterpriseId,
       repository: repositoryId,
+      appointment: appointment.id,
       project: String(project.project.number),
     }),
 )

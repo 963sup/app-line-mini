@@ -7,11 +7,13 @@ export function DemoRoute({
   enterpriseId,
   repositoryId,
   projectNumber,
+  appointmentId,
 }: {
   organizationId?: string
   enterpriseId?: string
   repositoryId?: string
   projectNumber?: string
+  appointmentId?: string
 }) {
   const resources =
     organizationId && enterpriseId
@@ -101,6 +103,25 @@ export function DemoRoute({
                 },
               ]
             : []),
+          ...(repositoryId && appointmentId
+            ? [
+                {
+                  label: 'Demo Appointment',
+                  link: (
+                    <Link
+                      to="/tools/calendar"
+                      search={{
+                        workspace: organizationId,
+                        repository: repositoryId,
+                        appointment: appointmentId,
+                      }}
+                    >
+                      開啟示範正式行程
+                    </Link>
+                  ),
+                },
+              ]
+            : []),
           {
             label: 'Demo Project',
             link: projectNumber ? (
@@ -131,11 +152,13 @@ export function PlaygroundJourneyRoute({
   organizationId,
   repositoryId,
   projectNumber,
+  appointmentId,
 }: {
   section: 'scenarios' | 'activity'
   organizationId?: string
   repositoryId?: string
   projectNumber?: string
+  appointmentId?: string
 }) {
   if (!organizationId || !repositoryId || !projectNumber)
     return <PlaygroundJourneyPage section={section} />
@@ -158,6 +181,16 @@ export function PlaygroundJourneyRoute({
         >
           {section === 'scenarios' ? '開啟 Demo Project' : '查閱專案收錄結果'}
         </Link>
+      }
+      appointment={
+        appointmentId && (
+          <Link
+            to="/tools/calendar"
+            search={{ ...search, repository: repositoryId, appointment: appointmentId }}
+          >
+            查閱示範正式行程
+          </Link>
+        )
       }
       attendance={
         <Link to="/repositories/$ownerId/$repositoryId/activity" params={params} search={search}>
