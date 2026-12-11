@@ -232,7 +232,7 @@ A、B 為任意兩個不同 Context 的角色示例，不是新增目錄。圖�
 
 ### LINE 整合與執行環境約束
 
-LINE 是外部平台，不是獨立 Bounded Context。沿用 @line/bot-sdk、@line/liff、既有 HTTP API 與 infrastructure/integrations/line/{authentication,config,liff,login,messaging,mini-app}。不新增 SDK、巨型 LineService 或逐一轉送所有 SDK 方法的 Wrapper。
+LINE 是外部平台，不是獨立 Bounded Context。沿用 @line/bot-sdk、@line/liff、既有 HTTP API 與 infrastructure/integrations/line/{authentication,config,login,messaging,mini-app}。不新增 SDK、巨型 LineService 或逐一轉送所有 SDK 方法的 Wrapper。
 
 | 責任               | 合法接線方式（依具名入口及業務政策）                                                                                                                                  |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

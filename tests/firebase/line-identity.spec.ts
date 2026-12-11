@@ -289,7 +289,7 @@ test('四個入口沿用既有 UID 與 Repository 管理權，雙 UID 衝突拒�
 
 test('推薦分享連結經首次確認建帳；並發及既有帳戶保留首次歸屬', async (t) => {
   const { referralShareUrl } =
-    await import('../../src/infrastructure/integrations/line/liff/sharing.ts')
+    await import('../../src/infrastructure/integrations/line/mini-app/sharing.ts')
   const subject = fixtureLineSubject()
   const channel = lineEntries.full.channelId
   const inviter = await registerVerifiedLineIdentity(channel, fixtureLineSubject())

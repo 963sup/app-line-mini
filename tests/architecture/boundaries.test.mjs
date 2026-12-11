@@ -81,10 +81,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     join(cwd, 'node_modules'),
     'dir',
   )
-  save(
-    'infrastructure/integrations/line/liff/status.ts',
-    "import type { Client } from '@line/bot-sdk'",
-  )
+  save('infrastructure/integrations/line/index.ts', "import type { Client } from '@line/bot-sdk'")
   const valid = check()
   assert.equal(valid.status, 0, valid.stderr)
 
@@ -121,7 +118,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     ],
     [
       'app/features/inbox/platform.ts',
-      "import '@/infrastructure/integrations/line/liff/status'",
+      "import '@/infrastructure/integrations/line/index'",
       /瀏覽器可達的 Bot SDK 引用未登記/,
     ],
     [

@@ -571,7 +571,7 @@ function checkLayerEdge(source: string, target: string, message: string, typeOnl
     )
   if (from === 'app' && to === 'infrastructure')
     assert.ok(
-      /^infrastructure\/integrations\/(?:firebase\/client\/|line\/(?:chat-export\.browser\.ts$|liff\/|messaging\/rich-menu\/(?:grid|artwork)\.ts)|google-maps\/(?:coordinates|interactive-map\.browser)\.ts)/.test(
+      /^infrastructure\/integrations\/(?:firebase\/client\/|line\/(?:index\.ts$|mini-app\/(?:initialize|session|sharing|messaging|url)\.ts$|messaging\/chat\/chat-export\.browser\.ts$|messaging\/rich-menu\/(?:grid|artwork)\.ts)|google-maps\/(?:coordinates|interactive-map\.browser)\.ts)/.test(
         target,
       ),
       message + ' App 只可使用公開的瀏覽器整合介面',
@@ -1000,7 +1000,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         const asset = /\.(?:css|json|svg|png|webp|woff2)$/.test(target) && existsSync(target)
         const mock =
           ref.kind === 'ImportExpression' &&
-          (source === 'infrastructure/integrations/line/liff/initialize.ts' ||
+          (source === 'infrastructure/integrations/line/mini-app/initialize.ts' ||
             source === 'app/features/iam/authorization/mini-app-access.tsx' ||
             source === 'app/features/iam/identity/mini-app-session.ts') &&
           content.includes('__FIREBASE_LOCAL__') &&

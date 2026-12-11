@@ -4,7 +4,7 @@ LINE MINI App 與 LINE Official Account 是兩個進入同一套業務能力的�
 
 ## 現行入口與操作
 
-`messaging/webhook` 驗簽及解析，`messaging/group` 轉換群組事件，`messaging/inbox` 與 `messaging/delivery` 保存及傳遞工作，`messaging/rich-menu` 管理選單。登入與啟動分別由 `login`、`authentication`、`liff` 和 `mini-app` 的具名入口提供。群組綁定及操作結果見 [Interaction](../../../contexts/interaction/README.md)。
+`messaging/webhook` 驗簽及解析，`messaging/group` 轉換群組事件，`messaging/inbox` 與 `messaging/delivery` 保存及傳遞工作，`messaging/rich-menu` 管理選單。登入與啟動分別由 `login`、`authentication` 和 `mini-app` 的具名入口提供。群組綁定及操作結果見 [Interaction](../../../contexts/interaction/README.md)。
 
 [使用者與平台設定手冊](../../../../docs/development/line.md)涵蓋 Console、環境變數、操作步驟與驗收。若 Webhook 遭拒，優先核對原始本文與 Messaging Channel secret；若 LINE 身分無法對應，核對 Provider、Channel 與 Account 註冊。擴充時依下方契約查現有入口及測試，只有交付實際用例時才增加 Adapter。
 
@@ -82,21 +82,21 @@ LIFF 每次最多五則；text 不帶 emojis 或 quoteToken，video 不帶 track
 | Deliver  | Composition 注入 client、資格與工作，delivery 接受收件者、完整訊息及適用的 token／retry key   | 收件、業務成功、API 接受、結果未明分開記錄；reply token 有效期短且一次使用，僅在支援的 endpoint 重送相同 retry key  |
 | Extend   | 新增一個事件、載體或 API 操作，先指明 owner、官方 operation、執行環境與使用案例               | 新 action 增補載體表；新 event 驗 source/mode、重送與缺欄；新傳輸操作驗證拒絕與部分失敗。更新狀態矩陣及正式入口證據 |
 
-純表示可由 browser/server 共用；`.server.ts` 才可匯入憑證、Node client、通知 session 或工作儲存。Browser LIFF 延遲載入；MINI App → LIFF → 官方 SDK；Login → 共用 authentication；Messaging → client/config 或純物件。根 `index.ts` 僅匯出可共用契約，禁止透過 barrel 轉出 server。App／Context Adapter 消費平台契約；Integration 不反向匯入 Account、IAM、Notification 或 App。SDK 已定義的 interface、HTTP client、OAuth 與 retry 支援應優先重用，不另建全域 registry、base class 或通用 Message DSL。
+純表示可由 browser/server 共用；`.server.ts` 才可匯入憑證、Node client、通知 session 或工作儲存。Browser LIFF 延遲載入；MINI App（含 LIFF adapters）→ 官方 SDK；Login → 共用 authentication；Messaging → client/config 或純物件。根 `index.ts` 僅匯出可共用契約，禁止透過 barrel 轉出 server。App／Context Adapter 消費平台契約；Integration 不反向匯入 Account、IAM、Notification 或 App。SDK 已定義的 interface、HTTP client、OAuth 與 retry 支援應優先重用，不另建全域 registry、base class 或通用 Message DSL。
 
 ## 目錄責任與執行環境
 
 | 位置                                                                    | 執行環境及實際責任                                                                                                                                                   |
 | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`index.ts`](index.ts)                                                  | 瀏覽器與伺服器共用入口，目前只匯出 `miniAppUrl`。                                                                                                                    |
+| [`index.ts`](index.ts)                                                  | 瀏覽器與伺服器共用入口，匯出 URL、分享、送訊、工作階段映射及聊天 TXT 解析等共用 adapter；SDK 初始化與 server client 直接匯入。                                                                                                                    |
 | [`config/`](config/)                                                    | 伺服器讀取環境變數。LINE HTTP 客戶端預設使用官方端點，測試可啟用受限的 loopback 模擬站。                                                                             |
 | [`authentication/`](authentication/)                                    | 伺服器提供共用 ID Token 驗證，以原生 `fetch` 呼叫 LINE Login API。`channel-token.server.ts` 提供 SDK Channel Token 客戶端工廠，現有正式入口未匯入該工廠。            |
-| [LIFF](liff/) · [LINE Login](login/)                                    | LIFF browser 管理初始化、工作階段與使用者互動，管理端由 Login Channel 提供憑證。Login 擁有 Channel 設定及 UserInfo。                                                 |
-| [`mini-app/`](mini-app/)                                                | 伺服器的 Service Message HTTP 協定及通知 Session 儲存。目前有契約測試與模擬器接線。                                                                                  |
+| [LINE Login](login/)                                    | Login 擁有 Channel 設定及 UserInfo；LIFF 管理端使用 Login Channel 憑證。                                                 |
+| [`mini-app/`](mini-app/)                                                | LIFF 初始化、工作階段、分享、送訊、管理端 client、官方入口 URL，以及 Service Message HTTP 協定和通知 Session；browser/server 依具名入口隔離。                                                                                  |
 | [`messaging/client.server.ts`](messaging/client.server.ts)              | 伺服器以 Messaging Channel Access Token 組成 `LineBotClient`。測試模式同時設定訊息、資料與管理 API 的模擬 origin。Channel secret 另由同目錄的設定提供 Webhook 驗簽。 |
 | [`messaging/webhook/`](messaging/webhook/)                              | Node HTTP 入站。驗簽、解析 envelope，並將群組或多人聊天指向 Bot 的文字正規化後交給事件選擇與回呼。                                                                   |
 | [`messaging/events/`](messaging/events/) · [`group/`](messaging/group/README.md) | 依聊天室選擇事件及持久化工作，也轉換群組互動、群聊收回與內容事件。群聊媒體與摘要傳輸見群組 Adapter 文件。                                                                    |
-| [`messaging/chat/`](messaging/chat/) · [`inbox/`](messaging/inbox/)     | Node worker 領取命令並執行已注入的處理器。收件匣以 Firestore 保存命令與 reply 的狀態、領取租約及重送所需資料。                                                       |
+| [`messaging/chat/`](messaging/chat/) · [`inbox/`](messaging/inbox/)     | Node worker 領取命令並執行已注入的處理器；聊天 TXT 解析為獨立 browser adapter。收件匣以 Firestore 保存命令與 reply 狀態、租約及重送資料。                                                       |
 | [`messaging/delivery/`](messaging/delivery/)                            | 傳送 reply token 對應的即時回覆，或從 Firestore outbox 執行可重送的推播；發送資格由呼叫端注入。                                                                      |
 | [`messaging/messages/`](messaging/messages/)                            | 以 LINE SDK 型別建立確認及 Flex 訊息表示。事件選擇會使用確認訊息，業務文案由登記的呼叫端提供。                                                                       |
 | [`messaging/rich-menu/`](messaging/rich-menu/)                          | 共用版型與 LINE Actions、Node 圖片渲染及管理發布。編輯與預覽由 [App Feature](../../../app/features/rich-menu/index.ts) 提供。                                                                     |
@@ -118,11 +118,11 @@ LINE 生產模組的依賴方向朝平台 SDK、基礎工具及同層能力。Ri
 ## MINI App、LIFF 與 LINE Login
 
 1. `miniAppUrl` 依公開配置組出 MINI App 或 LIFF 網址。LINE 導向應用端點後，由 [Mini App 路由](../../../routes/_mini-app/route.tsx) 保留應用目的地並掛載 [MiniAppAccess](../../../app/features/iam/authorization/mini-app-access.tsx)。LINE 的 LIFF URL 導向及 `liff.state` 處理由 SDK 及平台契約定義。
-2. `MiniAppAccess` 掛載後觸發 [瀏覽器工作階段接線](../../../app/features/iam/identity/mini-app-session.ts)，先等 Firebase Auth 恢復狀態並嘗試續用工作階段。需要 LINE 登入時才呼叫 [`miniAppSdk`](liff/initialize.ts) 動態載入 SDK：正式環境使用 LIFF ID 與 `withLoginOnExternalBrowser`，本機走 Mock。初始化共用一次 Promise，失敗時清除該 Promise，下一次呼叫可重新初始化。
-3. [`sessionFromLiff`](liff/session.ts) 讀取登入狀態和 ID Token。瀏覽器將 ID Token 送到 [`POST /api/firebase-token`](../../../routes/api/firebase-token/route.ts)。[交換入口](../../../bootstrap/operations/line-identity/line-firebase-token.server.ts) 驗證同源、方法和輸入。LINE Login 驗證器用 Channel ID 呼叫 `POST /oauth2/v2.1/verify`，核對 issuer、audience、期限和 subject，傳入 nonce 時也會核對。
+2. `MiniAppAccess` 掛載後觸發 [瀏覽器工作階段接線](../../../app/features/iam/identity/mini-app-session.ts)，先等 Firebase Auth 恢復狀態並嘗試續用工作階段。需要 LINE 登入時才呼叫 [`miniAppSdk`](mini-app/initialize.ts) 動態載入 SDK：正式環境使用 LIFF ID 與 `withLoginOnExternalBrowser`，本機走 Mock。初始化共用一次 Promise，失敗時清除該 Promise，下一次呼叫可重新初始化。
+3. [`sessionFromLiff`](mini-app/session.ts) 讀取登入狀態和 ID Token。瀏覽器將 ID Token 送到 [`POST /api/firebase-token`](../../../routes/api/firebase-token/route.ts)。[交換入口](../../../bootstrap/operations/line-identity/line-firebase-token.server.ts) 驗證同源、方法和輸入。LINE Login 驗證器用 Channel ID 呼叫 `POST /oauth2/v2.1/verify`，核對 issuer、audience、期限和 subject，傳入 nonce 時也會核對。
 4. [Account 身分接線](../../../bootstrap/operations/account/line-identity.server.ts) 依已註冊且有效的 LINE 身分核發 Firebase Custom Token。瀏覽器登入 Firebase 後，用 Firebase ID Token 呼叫 [`POST /api/firebase-session`](../../../routes/api/firebase-session/route.ts) 建立伺服器工作階段。介面顯示以 Firebase UID 為準，登出清除 Firebase session 與瀏覽器 Auth 狀態。
 
-[分享](liff/sharing.ts)與[聊天室送訊](liff/messaging.ts)各自處理 SDK 的執行條件。前者應在使用者手勢期間觸發，關閉未確認時回報 `unconfirmed`。後者檢查 LIFF 內的登入、可用聊天室與 `chat_message.write`。這些是 LIFF 使用者操作，與伺服器以 Official Account 發送訊息的 API 分開。目前應用主要使用 LIFF 登入，分享 helper 有本機契約測試。[LIFF URL 開啟流程](https://developers.line.biz/en/docs/liff/opening-liff-app/) · [LINE Login ID Token 驗證](https://developers.line.biz/en/reference/line-login/#verify-id-token) · [MINI App 架構圖](../../../../docs/architecture/app-line-mini-architecture.svg)
+[分享](mini-app/sharing.ts)與[聊天室送訊](mini-app/messaging.ts)各自處理 SDK 的執行條件。前者應在使用者手勢期間觸發，關閉未確認時回報 `unconfirmed`。後者檢查 LIFF 內的登入、可用聊天室與 `chat_message.write`。這些是 LIFF 使用者操作，與伺服器以 Official Account 發送訊息的 API 分開。目前應用主要使用 LIFF 登入，分享 helper 有本機契約測試。[LIFF URL 開啟流程](https://developers.line.biz/en/docs/liff/opening-liff-app/) · [LINE Login ID Token 驗證](https://developers.line.biz/en/reference/line-login/#verify-id-token) · [MINI App 架構圖](../../../../docs/architecture/app-line-mini-architecture.svg)
 
 ### Service Message
 
@@ -154,6 +154,6 @@ LINE 原生 Rich Menu 顯示於 Official Account 的一對一聊天。MINI App �
 - LINE Login、Messaging 和 Service Message 的協定用 [LINE Auth 測試](../../../../tests/contract/line-auth.test.ts)、[LINE API 契約](../../../../tests/contract/line-api-contract.test.ts)及 [Webhook 驗收](../../../../tests/integration/webhook.test.ts)。需要 Firestore 的測試由 [Firebase Emulator](../../../../docs/development/firebase.md#本機與驗收) 啟動，群組流程另跑 [群組通知整合測試](../../../../tests/integration/line-group-notifications.test.ts)。
 - Rich Menu 執行 `pnpm verify:rich-menu`。LINE Console、Provider、真機導流及正式 Channel 發布，依 [LINE 本機與真機指南](../../../../docs/development/line.md) 在對應環境驗收。
 
-瀏覽器的 [LINE 聊天記錄解析器](chat-export.browser.ts) 只解析使用者選取的本機 TXT，不依賴服務端 SDK 或憑證。
+瀏覽器的 [LINE 聊天記錄解析器](messaging/chat/chat-export.browser.ts) 只解析使用者選取的本機 TXT，不依賴服務端 SDK 或憑證。
 
 Conversation 經已驗簽群組事件取得平台訊息 ID。政策核准後，服務端使用 Messaging API Blob Client 下載限量內容；外部媒體 URL 排除。來源解析、重送及真機驗收依[媒體操作指南](../../../../docs/development/line-conversation.md#讓群組附件進入人工把關)。

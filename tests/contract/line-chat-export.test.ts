@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { parseChatExport } from '../../src/infrastructure/integrations/line/chat-export.browser.ts'
+import { parseChatExport } from '../../src/infrastructure/integrations/line/index.ts'
 
 test('匯入預覽依日期與時間辨識作者、續行，不沿用無效日期', () => {
   const parsed = parseChatExport(

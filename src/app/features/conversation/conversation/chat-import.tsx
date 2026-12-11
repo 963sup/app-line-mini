@@ -6,7 +6,7 @@ import {
   type ColumnDef,
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { parseChatExport } from '../../../../infrastructure/integrations/line/chat-export.browser'
+import { parseChatExport } from '../../../../infrastructure/integrations/line/messaging/chat/chat-export.browser'
 import { Input } from '@/shadcn/components/ui/input'
 
 type Message = ReturnType<typeof parseChatExport>[number]

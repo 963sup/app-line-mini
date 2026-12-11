@@ -1,4 +1,4 @@
-import { miniAppUrl } from '../mini-app/url.ts'
+import { miniAppUrl } from './url.ts'
 import type { Liff } from '@line/liff'
 
 type Picker = Pick<Liff, 'isApiAvailable' | 'shareTargetPicker'>

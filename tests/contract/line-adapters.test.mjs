@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { sendToChat } from '../../src/infrastructure/integrations/line/liff/messaging.ts'
-import { shareText } from '../../src/infrastructure/integrations/line/liff/sharing.ts'
+import { sendToChat, shareText } from '../../src/infrastructure/integrations/line/index.ts'
 
 test('report sharing only when the picker confirms success', async () => {
   assert.equal(await shareText({ isApiAvailable: () => false }, '測試'), 'unavailable')

@@ -1,6 +1,6 @@
 import type { MiniAppAccount } from '../../../../contexts/iam/contracts/client'
-import { miniAppSdk } from '../../../../infrastructure/integrations/line/liff/initialize'
-import { sessionFromLiff } from '../../../../infrastructure/integrations/line/liff/session'
+import { miniAppSdk } from '../../../../infrastructure/integrations/line/mini-app/initialize'
+import { sessionFromLiff } from '../../../../infrastructure/integrations/line/mini-app/session'
 
 function authenticated(user: { id: string; name: string; image?: string | null }): {
   state: 'authenticated'

@@ -1,4 +1,4 @@
-import { referralShareUrl } from '../../../../infrastructure/integrations/line/liff/sharing'
+import { referralShareUrl } from '../../../../infrastructure/integrations/line/mini-app/sharing'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
 import { Input } from '@/shadcn/components/ui/input'
 import { Textarea } from '@/shadcn/components/ui/textarea'

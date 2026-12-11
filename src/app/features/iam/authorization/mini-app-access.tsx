@@ -1,4 +1,4 @@
-import { openCurrentMiniApp } from '../../../../infrastructure/integrations/line/liff/sharing'
+import { openCurrentMiniApp } from '../../../../infrastructure/integrations/line/mini-app/sharing'
 import { failureText } from '@/app/feedback/failure-text'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'

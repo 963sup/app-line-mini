@@ -8,4 +8,4 @@
 - 工作階段回歸使用 `pnpm firebase:exec "pnpm exec playwright test tests/e2e/session.spec.ts"`。主套件在隔離 Emulator 以 `test:serve` 啟動種子、LINE 模擬器與 Vite 開發伺服器。建置預覽及連接埠設定見 [Playwright 驗收](playwright.md#本機連接埠)。
 - 正式輸出的 Mock 排除由 [Vite 建置](vite.md#建置與驗收)檢查，LIFF 瀏覽器實際導流與 Channel 設定由 [LINE 真機驗收](line.md#真機開發)確認。
 
-[Mock 初始化](../../mocks/line/mini-app/init-mock.ts) · [LIFF 入口](../../src/infrastructure/integrations/line/liff/initialize.ts) · [Playwright 設定](../../playwright.config.ts) · [工作階段測試](../../tests/e2e/session.spec.ts) · [LINE LIFF Mock 說明](https://developers.line.biz/en/docs/liff/liff-plugin/#liff-mock)
+[Mock 初始化](../../mocks/line/mini-app/init-mock.ts) · [LIFF 入口](../../src/infrastructure/integrations/line/mini-app/initialize.ts) · [Playwright 設定](../../playwright.config.ts) · [工作階段測試](../../tests/e2e/session.spec.ts) · [LINE LIFF Mock 說明](https://developers.line.biz/en/docs/liff/liff-plugin/#liff-mock)
