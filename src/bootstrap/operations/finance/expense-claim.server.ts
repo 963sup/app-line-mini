@@ -42,7 +42,12 @@ async function expenseClaimInScope(
     contentFileRevisionExists(scope, repositoryId, ref.fileId, ref.revisionId)
   if (command.action === 'submit') {
     if (typeof command.amount === 'string')
-      return submitExpenseClaim({ ...command, amount: command.amount }, access, store, evidenceExists)
+      return submitExpenseClaim(
+        { ...command, amount: command.amount },
+        access,
+        store,
+        evidenceExists,
+      )
     return manageExpenseClaim({ ...command, amount: command.amount }, access, store, evidenceExists)
   }
   return manageExpenseClaim(command, access, store, evidenceExists)
@@ -107,8 +112,7 @@ export function performExpenseClaimList(
     (tx) =>
       withFirestoreTransactionScope(db, tx, async (scope) => {
         const repository = await readRepositorySummary(scope, repositoryId, subject)
-        if (!repository || repository.ownerId !== ownerId)
-          return { status: 'not-found' } as const
+        if (!repository || repository.ownerId !== ownerId) return { status: 'not-found' } as const
         const access = expenseClaimRepositoryAccess(repository, subject)
         const eligibility = expenseClaimAccess(access)
         if (!eligibility.canRead) return { status: 'forbidden' } as const

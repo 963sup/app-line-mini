@@ -1,6 +1,9 @@
 import * as v from 'valibot'
 import { parseManageIssueTracesInput } from './manage-issue-traces.input.ts'
-import { parsedResourceInput, resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema as id,
+} from '../../../../../core/resource/input.ts'
 
 const scope = {
   subject: id,

@@ -1,6 +1,9 @@
 import * as v from 'valibot'
 import { parseManageDiscussionsInput } from './manage-discussions.input.ts'
-import { parsedResourceInput, resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema as id,
+} from '../../../../../core/resource/input.ts'
 
 const scope = { subject: id, repositoryId: id }
 const version = v.number()

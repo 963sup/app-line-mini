@@ -9,7 +9,10 @@ import {
 } from '../../../../bootstrap/operations/content/announcement.server.ts'
 import { contract } from '../../../../contexts/content/contracts/operations/announcement/announcement.contract.ts'
 import { contractJsonEndpoint } from '../../../../infrastructure/http/response/json-endpoint.server.ts'
-import { matchesExpectedSubject, matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
+import {
+  matchesExpectedSubject,
+  matchesRequiredSubject,
+} from '../../../../core/authorization/expected-subject.ts'
 
 export function POST({ request }: { request: Request }) {
   return contractJsonEndpoint(request, contract, (input) =>

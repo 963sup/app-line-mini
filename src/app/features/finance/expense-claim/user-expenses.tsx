@@ -10,7 +10,6 @@ import { operateExpenseClaim as operate } from './operation'
 type Command = Extract<v.InferOutput<typeof contract.input>, { expectedSubject: string }>
 type Overview = Extract<v.InferOutput<typeof contract.output>, { drafts: unknown }>
 
-
 async function encodeReceipt(
   file: File,
 ): Promise<Extract<Command, { action: 'attachReceipt' }>['receipt']> {

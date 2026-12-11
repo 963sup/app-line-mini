@@ -166,8 +166,7 @@ export function performAnnouncementList(
     (tx) =>
       withFirestoreTransactionScope(db, tx, async (scope) => {
         const repository = await readRepositorySummary(scope, repositoryId, subject)
-        if (!repository || repository.ownerId !== ownerId)
-          return { status: 'not-found' } as const
+        if (!repository || repository.ownerId !== ownerId) return { status: 'not-found' } as const
         const page = await listNativeAnnouncements(
           db,
           tx,

@@ -125,7 +125,14 @@ export const contract = {
       canWrite: v.boolean(),
     }),
     v.object({
-      status: v.picklist(['ok', 'invalid', 'forbidden', 'not-found', 'conflict', 'unauthenticated']),
+      status: v.picklist([
+        'ok',
+        'invalid',
+        'forbidden',
+        'not-found',
+        'conflict',
+        'unauthenticated',
+      ]),
     }),
   ]),
 } as const

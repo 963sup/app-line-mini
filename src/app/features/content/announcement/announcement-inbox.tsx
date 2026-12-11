@@ -7,7 +7,6 @@ import { operateAnnouncement as operate } from './operation'
 
 type Command = v.InferOutput<typeof contract.input>
 
-
 export function AnnouncementInbox({ subject }: { subject: string }) {
   const client = useQueryClient()
   const queryKey = ['content', 'announcement-inbox', subject] as const

@@ -61,9 +61,7 @@ export async function nativeTools(
         ...input,
         action: action === 'edit' ? 'reschedule' : action,
       })
-      return parsed.success
-        ? performCalendarEntry(actor, parsed.output, db)
-        : { status: 'invalid' }
+      return parsed.success ? performCalendarEntry(actor, parsed.output, db) : { status: 'invalid' }
     }
     if (kind === 'announcement') {
       if (action === 'list') return performAnnouncementList(actor, { ...input, repositoryId }, db)

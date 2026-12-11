@@ -15,4 +15,3 @@ export async function operateAnnouncement(command: Command, signal?: AbortSignal
   if (!response.ok) throw response
   return result
 }
-

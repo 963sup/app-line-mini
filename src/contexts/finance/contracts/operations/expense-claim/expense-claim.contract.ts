@@ -142,17 +142,19 @@ export const contract = {
   output: v.union([
     v.object({
       status: v.literal('ok'),
-      rows: v.array(v.object({
-        id,
-        title: description,
-        version,
-        expense: v.object({
-          amount,
-          currency,
-          state: v.picklist(['pending', 'approved', 'rejected']),
-          canReview: v.boolean(),
+      rows: v.array(
+        v.object({
+          id,
+          title: description,
+          version,
+          expense: v.object({
+            amount,
+            currency,
+            state: v.picklist(['pending', 'approved', 'rejected']),
+            canReview: v.boolean(),
+          }),
         }),
-      })),
+      ),
       nextCursor: v.nullable(id),
       canWrite: v.boolean(),
     }),

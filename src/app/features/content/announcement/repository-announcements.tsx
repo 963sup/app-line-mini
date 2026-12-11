@@ -1,5 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  infiniteQueryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
@@ -40,7 +45,12 @@ export function RepositoryAnnouncements({
 }) {
   const client = useQueryClient()
   const query = useRepositoryAnnouncements(scope)
-  const [draft, setDraft] = useState<{ id: string; title?: string; body?: string; version?: number }>()
+  const [draft, setDraft] = useState<{
+    id: string
+    title?: string
+    body?: string
+    version?: number
+  }>()
   const change = useMutation({
     mutationFn: (command: Write) => operateAnnouncement(command),
     onSuccess: () => setDraft(undefined),
@@ -94,7 +104,12 @@ export function RepositoryAnnouncements({
             <Button type="submit" disabled={change.isPending}>
               {draft.version === undefined ? '發布' : '修訂'}
             </Button>
-            <Button type="button" variant="outline" disabled={change.isPending} onClick={() => setDraft(undefined)}>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={change.isPending}
+              onClick={() => setDraft(undefined)}
+            >
               返回
             </Button>
           </div>
@@ -107,14 +122,26 @@ export function RepositoryAnnouncements({
             <p className="whitespace-pre-wrap">{row.body}</p>
             {canWrite && (
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" disabled={!!draft || change.isPending} onClick={() => setDraft(row)}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!!draft || change.isPending}
+                  onClick={() => setDraft(row)}
+                >
                   編輯
                 </Button>
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={change.isPending}
-                  onClick={() => change.mutate({ ...scope, id: row.id, action: 'withdraw', version: row.version })}
+                  onClick={() =>
+                    change.mutate({
+                      ...scope,
+                      id: row.id,
+                      action: 'withdraw',
+                      version: row.version,
+                    })
+                  }
                 >
                   撤回公告
                 </Button>
@@ -124,7 +151,11 @@ export function RepositoryAnnouncements({
         ))}
       </ul>
       {query.hasNextPage && (
-        <Button variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+        <Button
+          variant="outline"
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
           載入更多
         </Button>
       )}

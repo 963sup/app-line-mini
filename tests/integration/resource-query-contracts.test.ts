@@ -14,7 +14,10 @@ test('named queries preserve resource constraints and validate actual result sha
   const scope = { subject: 'actor', repositoryId: 'repository' }
   assert.equal(v.safeParse(directory.input, { teamId }).success, false)
   assert.equal(v.safeParse(directory.input, { accountId: owner, teamId }).success, true)
-  assert.equal(v.safeParse(directory.output, { status: 'ok', accounts: [], teams: [] }).success, true)
+  assert.equal(
+    v.safeParse(directory.output, { status: 'ok', accounts: [], teams: [] }).success,
+    true,
+  )
   assert.equal(v.safeParse(account.output, { status: 'ok' }).success, false)
   assert.equal(v.safeParse(governance.input, { subject: 'actor', accountId: owner }).success, true)
   assert.equal(

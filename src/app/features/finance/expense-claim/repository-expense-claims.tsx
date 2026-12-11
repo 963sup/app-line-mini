@@ -1,5 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  infiniteQueryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
@@ -13,19 +18,21 @@ export const repositoryExpenseClaimsKey = (subject: string) =>
   ['finance.expenseClaim.list', subject] as const
 
 export function useRepositoryExpenseClaims(scope: Scope) {
-  return useInfiniteQuery(infiniteQueryOptions({
-    queryKey: [...repositoryExpenseClaimsKey(scope.subject), scope] as const,
-    initialPageParam: null as string | null,
-    queryFn: async ({ pageParam, signal }) => {
-      const result = await operateExpenseClaim(
-        { ...scope, action: 'list', cursor: pageParam ?? undefined },
-        signal,
-      )
-      if (!('rows' in result)) throw new Error('Missing expense claim list')
-      return result
-    },
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  }))
+  return useInfiniteQuery(
+    infiniteQueryOptions({
+      queryKey: [...repositoryExpenseClaimsKey(scope.subject), scope] as const,
+      initialPageParam: null as string | null,
+      queryFn: async ({ pageParam, signal }) => {
+        const result = await operateExpenseClaim(
+          { ...scope, action: 'list', cursor: pageParam ?? undefined },
+          signal,
+        )
+        if (!('rows' in result)) throw new Error('Missing expense claim list')
+        return result
+      },
+      getNextPageParam: (page) => page.nextCursor ?? undefined,
+    }),
+  )
 }
 
 export function RepositoryExpenseClaims({
@@ -95,18 +102,31 @@ export function RepositoryExpenseClaims({
       )}
       {canWrite && draftId && (
         <form key={draftId} className="grid gap-3" aria-label="報銷申報" onSubmit={submit}>
-          <label>名稱 <Input name="title" required maxLength={512} /></label>
+          <label>
+            名稱 <Input name="title" required maxLength={512} />
+          </label>
           <label>
             幣別{' '}
             <select name="currency">
-              <option>TWD</option><option>USD</option><option>JPY</option>
+              <option>TWD</option>
+              <option>USD</option>
+              <option>JPY</option>
             </select>
           </label>
-          <label>報帳金額 <Input name="amount" required inputMode="decimal" maxLength={12} /></label>
+          <label>
+            報帳金額 <Input name="amount" required inputMode="decimal" maxLength={12} />
+          </label>
           {evidencePicker}
           <div className="flex gap-2">
-            <Button type="submit" disabled={change.isPending}>固定收據並申報</Button>
-            <Button type="button" variant="outline" disabled={change.isPending} onClick={() => setDraftId(undefined)}>
+            <Button type="submit" disabled={change.isPending}>
+              固定收據並申報
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={change.isPending}
+              onClick={() => setDraftId(undefined)}
+            >
               返回
             </Button>
           </div>
@@ -126,17 +146,33 @@ export function RepositoryExpenseClaims({
             </span>
             {expense.canReview && expense.state === 'pending' && (
               <div className="flex gap-2">
-                <Button size="sm" variant="outline" disabled={change.isPending}
-                  onClick={() => change.mutate({ ...scope, id, version, action: 'approve' })}>核准</Button>
-                <Button size="sm" variant="outline" disabled={change.isPending}
-                  onClick={() => change.mutate({ ...scope, id, version, action: 'reject' })}>拒絕</Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={change.isPending}
+                  onClick={() => change.mutate({ ...scope, id, version, action: 'approve' })}
+                >
+                  核准
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={change.isPending}
+                  onClick={() => change.mutate({ ...scope, id, version, action: 'reject' })}
+                >
+                  拒絕
+                </Button>
               </div>
             )}
           </li>
         ))}
       </ul>
       {query.hasNextPage && (
-        <Button variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+        <Button
+          variant="outline"
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
           載入更多
         </Button>
       )}

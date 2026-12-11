@@ -41,12 +41,14 @@ export function performCalendarEntry(
           status: 'ok',
           rows: page.records.flatMap((row) =>
             isCurrentCalendarEntry(row, kind)
-              ? [{
-                  id: row.id,
-                  title: row.title,
-                  date: row.date,
-                  completed: row.kind === 'reminder' && row.completedAt !== undefined,
-                }]
+              ? [
+                  {
+                    id: row.id,
+                    title: row.title,
+                    date: row.date,
+                    completed: row.kind === 'reminder' && row.completedAt !== undefined,
+                  },
+                ]
               : [],
           ),
           nextCursor: page.nextCursor,

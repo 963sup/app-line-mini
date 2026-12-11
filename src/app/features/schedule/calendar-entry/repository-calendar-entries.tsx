@@ -1,5 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { infiniteQueryOptions, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  infiniteQueryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
@@ -71,7 +76,12 @@ export function RepositoryCalendarEntries({
     }
     change.mutate(
       draft.current
-        ? { ...target, action: 'reschedule', expectedTitle: draft.current.title, expectedDate: draft.current.date }
+        ? {
+            ...target,
+            action: 'reschedule',
+            expectedTitle: draft.current.title,
+            expectedDate: draft.current.date,
+          }
         : { ...target, action: 'create' },
     )
   }
@@ -89,14 +99,30 @@ export function RepositoryCalendarEntries({
       )}
       {canWrite && draft && (
         <form key={draft.id} className="grid gap-3" aria-label={label + '表單'} onSubmit={save}>
-          <label>名稱 <Input name="title" required maxLength={512} defaultValue={draft.current?.title} /></label>
+          <label>
+            名稱 <Input name="title" required maxLength={512} defaultValue={draft.current?.title} />
+          </label>
           <label>
             日期{' '}
-            <Input name="date" type="date" required={kind === 'reminder'} defaultValue={draft.current?.date ?? ''} />
+            <Input
+              name="date"
+              type="date"
+              required={kind === 'reminder'}
+              defaultValue={draft.current?.date ?? ''}
+            />
           </label>
           <div className="flex gap-2">
-            <Button type="submit" disabled={change.isPending}>{draft.current ? '改期' : '建立'}</Button>
-            <Button type="button" variant="outline" disabled={change.isPending} onClick={() => setDraft(undefined)}>返回</Button>
+            <Button type="submit" disabled={change.isPending}>
+              {draft.current ? '改期' : '建立'}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={change.isPending}
+              onClick={() => setDraft(undefined)}
+            >
+              返回
+            </Button>
           </div>
         </form>
       )}
@@ -108,12 +134,33 @@ export function RepositoryCalendarEntries({
             {row.completed && <span>已結案</span>}
             {canWrite && !row.completed && (
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" variant="outline" disabled={!!draft || change.isPending} onClick={() => setDraft({ id: row.id, current: row })}>編輯</Button>
-                <Button size="sm" variant="outline" disabled={change.isPending}
-                  onClick={() => change.mutate({ ...scope, kind, id: row.id, action: 'cancel' })}>取消安排</Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!!draft || change.isPending}
+                  onClick={() => setDraft({ id: row.id, current: row })}
+                >
+                  編輯
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={change.isPending}
+                  onClick={() => change.mutate({ ...scope, kind, id: row.id, action: 'cancel' })}
+                >
+                  取消安排
+                </Button>
                 {kind === 'reminder' && (
-                  <Button size="sm" variant="outline" disabled={change.isPending}
-                    onClick={() => change.mutate({ ...scope, kind: 'reminder', id: row.id, action: 'complete' })}>結案</Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={change.isPending}
+                    onClick={() =>
+                      change.mutate({ ...scope, kind: 'reminder', id: row.id, action: 'complete' })
+                    }
+                  >
+                    結案
+                  </Button>
                 )}
               </div>
             )}
@@ -121,7 +168,11 @@ export function RepositoryCalendarEntries({
         ))}
       </ul>
       {query.hasNextPage && (
-        <Button variant="outline" disabled={query.isFetchingNextPage} onClick={() => void query.fetchNextPage()}>
+        <Button
+          variant="outline"
+          disabled={query.isFetchingNextPage}
+          onClick={() => void query.fetchNextPage()}
+        >
           載入更多
         </Button>
       )}

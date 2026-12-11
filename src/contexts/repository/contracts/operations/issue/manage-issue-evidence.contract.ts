@@ -1,6 +1,9 @@
 import * as v from 'valibot'
 import { parseManageIssueEvidenceInput } from './manage-issue-evidence.input.ts'
-import { parsedResourceInput, resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+import {
+  parsedResourceInput,
+  resourceFieldSchema as id,
+} from '../../../../../core/resource/input.ts'
 
 const scope = { subject: id, repositoryId: id, issueId: id, fileId: id, revisionId: id }
 
