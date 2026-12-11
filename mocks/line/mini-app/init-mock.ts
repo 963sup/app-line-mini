@@ -1,8 +1,11 @@
 import type { Liff } from '@line/liff'
 import { LiffMockPlugin, type LiffMockApi } from '@line/liff-mock'
-import { mockIdentities, mockScopeKey, scopedMockIdentities } from '../../config/mock-values'
-
-const loginKey = 'line-mock.subject'
+import {
+  mockIdentities,
+  mockLoginSubjectKey,
+  mockScopeKey,
+  scopedMockIdentities,
+} from '../../config/mock-values'
 
 export function browserMockIdentities() {
   const scope = typeof window === 'undefined' ? null : sessionStorage.getItem(mockScopeKey)
@@ -10,11 +13,11 @@ export function browserMockIdentities() {
 }
 
 export function clearMockLogin() {
-  sessionStorage.removeItem(loginKey)
+  sessionStorage.removeItem(mockLoginSubjectKey)
 }
 
 export function completeMockLogin(subject: string) {
-  sessionStorage.setItem(loginKey, subject)
+  sessionStorage.setItem(mockLoginSubjectKey, subject)
   window.location.reload()
 }
 
@@ -23,7 +26,7 @@ export async function initMock(sdk: Liff) {
   const config = { liffId: 'local-liff', mock: true }
   await sdk.init(config)
   const identity = browserMockIdentities().find(
-    (user) => user.subject === sessionStorage.getItem(loginKey),
+    (user) => user.subject === sessionStorage.getItem(mockLoginSubjectKey),
   )
   if (identity) sdk.login()
   // LIFF installs the plugin API dynamically under its registered name.

@@ -2,7 +2,9 @@ import { expect, test as base, type APIRequestContext, type Page } from '@playwr
 import { emulatorIdToken } from './firebase-auth.ts'
 import {
   mockChannelId,
+  mockLoginSubjectKey,
   mockScopeKey,
+  scopedMockIdentity,
   scopedMockIdentities,
 } from '../../mocks/config/mock-values.ts'
 
@@ -73,6 +75,42 @@ export async function provisionScopedActors(scope: string) {
       accountId: await registerVerifiedLineIdentity(mockChannelId, identity.subject, identity.name),
     })),
   )
+}
+
+/** Open the target page with an isolated LIFF identity, without retesting the local login picker.
+ * The real application must still exchange LINE and Firebase credentials and establish its session.
+ * Use only for fresh scoped browser contexts, never for authentication or logout journeys.
+ */
+export async function openScopedPage(
+  page: Page,
+  url: string,
+  actor: Awaited<ReturnType<typeof provisionScopedActors>>[number],
+) {
+  if (!scopedMockIdentity(actor.subject)) throw new Error('Expected a scoped LINE actor')
+  const origin = new URL(url).origin
+  await page.addInitScript(
+    ({ origin, key, subject }) => {
+      // Do not restore the mock identity after a subsequent logout or reload.
+      const initialized = key + '.test-initialized'
+      if (location.origin !== origin || sessionStorage.getItem(initialized)) return
+      sessionStorage.setItem(initialized, '1')
+      sessionStorage.setItem(key, subject)
+    },
+    { origin, key: mockLoginSubjectKey, subject: actor.subject },
+  )
+  const [session] = await Promise.all([
+    page.waitForResponse((response) => {
+      const target = new URL(response.url())
+      return (
+        target.origin === origin &&
+        target.pathname === '/api/firebase-session' &&
+        response.request().method() === 'POST'
+      )
+    }),
+    page.goto(url),
+  ])
+  expect(session.status(), '建立 scoped Firebase session').toBe(204)
+  expect(await readAccountId(page.request, origin)).toBe(actor.accountId)
 }
 
 /** Opt in only when the journey owns its mutable resources and does not touch global state. */

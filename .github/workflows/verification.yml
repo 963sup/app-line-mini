@@ -108,7 +108,16 @@ jobs:
   e2e:
     needs: static
     runs-on: ubuntu-24.04
-    # Shared mutable seed accounts require serial execution until fixture isolation is proven.
+    # Separate runners isolate Firebase state. Only explicitly proven isolated cases use parallel workers.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: shared
+            options: --grep-invert @isolated --workers=1
+          - suite: isolated
+            options: --grep @isolated --workers=2 --fully-parallel
+    name: e2e (${{ matrix.suite }})
     steps:
       - uses: actions/checkout@v4
         with:
@@ -137,8 +146,9 @@ jobs:
         with:
           path: .data/firebase/vite
           key: ${{ runner.os }}-${{ runner.arch }}-vite-local-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'tsconfig.json', 'vite.config.ts', 'firebase.json', 'src/**', 'mocks/**') }}
-      - run: pnpm test:e2e
+      - run: pnpm firebase:exec "pnpm exec playwright test $PLAYWRIGHT_SELECTION"
         env:
+          PLAYWRIGHT_SELECTION: ${{ matrix.options }}
           PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/e2e-report.json
       - name: Summarize browser test durations
         if: always()

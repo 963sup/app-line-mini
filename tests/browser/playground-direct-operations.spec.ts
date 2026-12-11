@@ -1,40 +1,43 @@
 import { execFileSync } from 'node:child_process'
 import { expect, test } from '@playwright/test'
-import { loginThroughWorkspace } from '../support/browser-firebase.ts'
+import { loginThroughWorkspace, openScopedPage, scopedTest } from '../support/browser-firebase.ts'
 
-test('Playground 分開建立與更新個人核銷草稿並重讀結果', async ({ page, baseURL }) => {
-  test.slow()
-  await loginThroughWorkspace(page, baseURL!)
-  await page.goto('/tools')
-  const panel = page.getByRole('region', { name: '個人報銷', exact: true })
-  const operations = panel.getByRole('group', { name: '個人報銷操作' })
-  const title = 'Playground expense ' + crypto.randomUUID()
-  async function choose(label: string, id: string) {
-    const button = operations.getByRole('button', { name: label, exact: true })
-    await button.click()
-    await expect(button).toHaveAttribute('data-operation-id', 'finance.expenseClaim.' + id)
-  }
-  await choose('建立草稿', 'createDraft')
-  await panel.getByRole('button', { name: '新增核銷草稿' }).click()
-  await panel.getByLabel('費用說明', { exact: true }).fill(title)
-  await panel.getByLabel('金額', { exact: true }).fill('20.00')
-  await panel.getByRole('button', { name: '儲存草稿', exact: true }).click()
-  await expect(panel.getByText('操作已完成', { exact: true })).toBeVisible()
-  await page.reload()
-  await choose('更新草稿', 'updateDraft')
-  await panel.getByRole('button', { name: title, exact: true }).click()
-  await expect(panel.getByLabel('金額', { exact: true })).toHaveValue('20.00')
-  const updated = title + ' updated'
-  await panel.getByLabel('費用說明', { exact: true }).fill(updated)
-  await panel.getByRole('button', { name: '儲存草稿', exact: true }).click()
-  await expect(panel.getByText('操作已完成', { exact: true })).toBeVisible()
-  await page.reload()
-  await choose('查閱', 'personal')
-  await expect(
-    panel.getByRole('list', { name: '核銷草稿' }).getByText(updated, { exact: true }),
-  ).toBeVisible()
-  await expect(panel.getByRole('button', { name: '儲存草稿' })).toHaveCount(0)
-})
+scopedTest(
+  'Playground 分開建立與更新個人核銷草稿並重讀結果',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.slow()
+    await openScopedPage(page, new URL('/tools', baseURL!).href, actorScope[0]!)
+    const panel = page.getByRole('region', { name: '個人報銷', exact: true })
+    const operations = panel.getByRole('group', { name: '個人報銷操作' })
+    const title = 'Playground expense ' + crypto.randomUUID()
+    async function choose(label: string, id: string) {
+      const button = operations.getByRole('button', { name: label, exact: true })
+      await button.click()
+      await expect(button).toHaveAttribute('data-operation-id', 'finance.expenseClaim.' + id)
+    }
+    await choose('建立草稿', 'createDraft')
+    await panel.getByRole('button', { name: '新增核銷草稿' }).click()
+    await panel.getByLabel('費用說明', { exact: true }).fill(title)
+    await panel.getByLabel('金額', { exact: true }).fill('20.00')
+    await panel.getByRole('button', { name: '儲存草稿', exact: true }).click()
+    await expect(panel.getByText('操作已完成', { exact: true })).toBeVisible()
+    await page.reload()
+    await choose('更新草稿', 'updateDraft')
+    await panel.getByRole('button', { name: title, exact: true }).click()
+    await expect(panel.getByLabel('金額', { exact: true })).toHaveValue('20.00')
+    const updated = title + ' updated'
+    await panel.getByLabel('費用說明', { exact: true }).fill(updated)
+    await panel.getByRole('button', { name: '儲存草稿', exact: true }).click()
+    await expect(panel.getByText('操作已完成', { exact: true })).toBeVisible()
+    await page.reload()
+    await choose('查閱', 'personal')
+    await expect(
+      panel.getByRole('list', { name: '核銷草稿' }).getByText(updated, { exact: true }),
+    ).toBeVisible()
+    await expect(panel.getByRole('button', { name: '儲存草稿' })).toHaveCount(0)
+  },
+)
 
 test('Playground 分別執行贊助頁與收藏的具名操作', async ({ page, baseURL }) => {
   test.slow()
@@ -93,47 +96,50 @@ test('Playground 分別執行贊助頁與收藏的具名操作', async ({ page, 
   await expect(unavailable).toHaveCount(0)
 })
 
-test('Playground 經具名操作建立、重讀、更新與刪除 Gist', async ({ page, baseURL }) => {
-  test.slow()
-  await loginThroughWorkspace(page, baseURL!)
-  await page.goto('/tools')
-  const panel = page.getByRole('region', { name: 'Gist', exact: true })
-  const choices = panel.getByRole('group', { name: 'Gist 操作', exact: true })
-  async function selectOperation(label: string, action: string) {
-    const button = choices.getByRole('button', { name: label, exact: true })
-    await button.click()
-    await expect(button).toHaveAttribute('data-operation-id', 'account.gist.' + action)
-  }
-  const title = 'Gist ' + crypto.randomUUID()
-  await selectOperation('建立', 'create')
-  await panel.getByRole('button', { name: 'Create a gist', exact: true }).click()
-  const create = page.getByRole('dialog', { name: 'Create a gist', exact: true })
-  await create.getByLabel('名稱').fill(title)
-  await create.getByLabel('檔名').fill('example.txt')
-  await create.getByLabel('內容').fill('第一版')
-  await create.getByRole('button', { name: '儲存 Gist', exact: true }).click()
-  await expect(panel.getByRole('heading', { name: title, exact: true })).toBeVisible()
-  await page.reload()
-  await selectOperation('查閱', 'list')
-  const item = panel.getByRole('button', { name: title, exact: true })
-  await item.click()
-  await expect(panel.getByText('第一版', { exact: true })).toBeVisible()
-  await expect(panel.getByRole('button', { name: '編輯', exact: true })).toHaveCount(0)
-  await selectOperation('更新', 'update')
-  await item.click()
-  await panel.getByRole('button', { name: '編輯', exact: true }).click()
-  const edit = page.getByRole('dialog', { name: '編輯 Gist', exact: true })
-  await edit.getByLabel('內容').fill('第二版')
-  await edit.getByRole('button', { name: '儲存 Gist', exact: true }).click()
-  await expect(panel.getByText('第二版', { exact: true })).toBeVisible()
-  await selectOperation('刪除', 'delete')
-  await item.click()
-  await panel.getByRole('article').getByRole('button', { name: '刪除', exact: true }).click()
-  const remove = page.getByRole('dialog', { name: '刪除 Gist', exact: true })
-  await remove.getByRole('button', { name: '確認刪除', exact: true }).click()
-  await expect(remove).toHaveCount(0)
-  await expect(item).toHaveCount(0)
-})
+scopedTest(
+  'Playground 經具名操作建立、重讀、更新與刪除 Gist',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.slow()
+    await openScopedPage(page, new URL('/tools', baseURL!).href, actorScope[0]!)
+    const panel = page.getByRole('region', { name: 'Gist', exact: true })
+    const choices = panel.getByRole('group', { name: 'Gist 操作', exact: true })
+    async function selectOperation(label: string, action: string) {
+      const button = choices.getByRole('button', { name: label, exact: true })
+      await button.click()
+      await expect(button).toHaveAttribute('data-operation-id', 'account.gist.' + action)
+    }
+    const title = 'Gist ' + crypto.randomUUID()
+    await selectOperation('建立', 'create')
+    await panel.getByRole('button', { name: 'Create a gist', exact: true }).click()
+    const create = page.getByRole('dialog', { name: 'Create a gist', exact: true })
+    await create.getByLabel('名稱').fill(title)
+    await create.getByLabel('檔名').fill('example.txt')
+    await create.getByLabel('內容').fill('第一版')
+    await create.getByRole('button', { name: '儲存 Gist', exact: true }).click()
+    await expect(panel.getByRole('heading', { name: title, exact: true })).toBeVisible()
+    await page.reload()
+    await selectOperation('查閱', 'list')
+    const item = panel.getByRole('button', { name: title, exact: true })
+    await item.click()
+    await expect(panel.getByText('第一版', { exact: true })).toBeVisible()
+    await expect(panel.getByRole('button', { name: '編輯', exact: true })).toHaveCount(0)
+    await selectOperation('更新', 'update')
+    await item.click()
+    await panel.getByRole('button', { name: '編輯', exact: true }).click()
+    const edit = page.getByRole('dialog', { name: '編輯 Gist', exact: true })
+    await edit.getByLabel('內容').fill('第二版')
+    await edit.getByRole('button', { name: '儲存 Gist', exact: true }).click()
+    await expect(panel.getByText('第二版', { exact: true })).toBeVisible()
+    await selectOperation('刪除', 'delete')
+    await item.click()
+    await panel.getByRole('article').getByRole('button', { name: '刪除', exact: true }).click()
+    const remove = page.getByRole('dialog', { name: '刪除 Gist', exact: true })
+    await remove.getByRole('button', { name: '確認刪除', exact: true }).click()
+    await expect(remove).toHaveCount(0)
+    await expect(item).toHaveCount(0)
+  },
+)
 
 test('Playground 標籤可直接建立、更新、重讀與刪除', async ({ page, baseURL }) => {
   test.setTimeout(120_000)

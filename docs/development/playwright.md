@@ -19,14 +19,16 @@
 
 `pnpm test:e2e` 保留相容語意，完整執行以上三類主套件；不重複執行其他專項。以 `pnpm firebase:exec 'pnpm exec playwright test tests/e2e/'` 選取旅程，或將路徑換為 `tests/browser/`、`tests/integration/` 選取對應 spec。不要把所有測試改成 E2E；UI 以正式 API 或隔離 fixture 準備非待測前置狀態。
 
-## 分片與重跑
+## 隔離與重跑
 
-主套件預設單一 worker，因為仍包含固定種子、Demo 資源與 LINE 渠道全域狀態。採用 `scopedTest` 的案例，經本地模擬身分、正式 Firebase 登入及獨立 BrowserContext 隔離 Actor；其他案例仍用既有種子。手動建立 BrowserContext 時，須明確注入相同或獨立作用域，不可假設其繼承 fixture。
+主套件本機完整執行預設單一 worker，因為仍包含固定種子、Demo 資源與 LINE 渠道全域狀態。CI 以原生 Playwright `--grep @isolated` 及 `--grep-invert @isolated` 分為兩個獨立 Runner；只有經並行取證的隔離案例使用 2 workers 與 `--fully-parallel`，其餘維持 1 worker。兩組互斥且合併等於主套件，回歸 Gate 仍要求兩組均通過。採用 `scopedTest` 的案例，經本地模擬身分、正式 Firebase 登入及獨立 BrowserContext 隔離 Actor；其他案例仍用既有種子。手動建立 BrowserContext 時，須明確注入相同或獨立作用域，不可假設其繼承 fixture。
+
+非登入待測案例可用 `openScopedPage` 只預選隔離的 LIFF Mock subject，直接導航到目標頁；應用仍完成正式 LINE／Firebase 憑證交換與 Session，fixture 再核對 Actor。登入／登出、重試與身分切換旅程保留實際 UI。資料前置優先使用正式 API，避免將其他功能的 CRUD 全部重走一遍。
 
 先以以下指令驗證隔離切片的獨立重跑與並行（不取代完整回歸）：
 
 ```bash
-pnpm firebase:exec 'pnpm exec playwright test tests/e2e/actor-isolation.spec.ts --workers=2 --repeat-each=2 --fully-parallel'
+pnpm firebase:exec 'pnpm exec playwright test --grep @isolated --workers=2 --repeat-each=2 --fully-parallel'
 ```
 
 只在同一作用域內驗證自己的私有資源；全域查詢、固定 Demo、渠道級副作用仍須維持序列或獨立環境。並行度由實測與隔離證據決定。兩片並行時各用獨立工作目錄、Emulator、種子資料、連接埠與 Vite 快取。[共用測試規則](../../tests/AGENTS.md) · [E2E 規則](../../tests/e2e/AGENTS.md) · [分片編排](../../scripts/verify/browser.ts)

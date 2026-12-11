@@ -159,4 +159,4 @@ Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既
 
 ## Playwright 分類與遷移
 
-主設定以原生 `testMatch` 發現 browser、e2e 與 integration 的 `.spec.ts`，不包含建置冒煙、Firebase 專項與 Rich Menu 渲染。既有 `pnpm test:e2e` 仍執行三類完整主套件以保留 CI 覆蓋；局部工作使用 Playwright 路徑或名稱選測。現有複合案例保留其斷言，待逐項證明替代證據後收斂，不將移檔視為完整語意重構。見 [Browser](browser/README.md) · [E2E](e2e/README.md)。
+主設定以原生 `testMatch` 發現 browser、e2e 與 integration 的 `.spec.ts`，不包含建置冒煙、Firebase 專項與 Rich Menu 渲染。既有 `pnpm test:e2e` 仍執行三類完整主套件。本機預設序列；CI 以 `@isolated` 與其補集在獨立 Runner 分組，兩組均成功才通過回歸；局部工作使用 Playwright 路徑或名稱選測。現有複合案例保留其斷言，待逐項證明替代證據後收斂，不將移檔視為完整語意重構。見 [Browser](browser/README.md) · [E2E](e2e/README.md)。

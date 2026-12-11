@@ -5,7 +5,7 @@
 | 案例 | 驗收責任 |
 | --- | --- |
 | [chat-import](chat-import.spec.ts)、[geolocation](geolocation.spec.ts) | 解析呈現、捲動、篩選、裝置能力；使用隔離 Actor |
-| [issue-views](issue-views.spec.ts)、[projects](projects.spec.ts) | 清單、視圖、正式 UI 接線與查詢行為 |
+| [issue-views](issue-views.spec.ts)、[issue-relations](issue-relations.spec.ts)、[projects](projects.spec.ts) | 清單、視圖、正式 UI 接線與查詢行為 |
 | [external-tools](external-tools.spec.ts)、[repository-address](repository-address.spec.ts) | 外部回應、表單、地圖及互動 |
 | [profile](profile.spec.ts)、[repositories](repositories.spec.ts)、[team-switcher](team-switcher.spec.ts) | 資源介面及治理呈現 |
 | [workspace-navigation](workspace-navigation.spec.ts) | 導覽、版型、即時更新及現存複合流程 |

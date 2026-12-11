@@ -1,100 +1,114 @@
 import { expect, test } from '@playwright/test'
-import { loginThroughWorkspace, readAccountId } from '../support/browser-firebase.ts'
+import {
+  loginThroughWorkspace,
+  openScopedPage,
+  readAccountId,
+  scopedTest,
+} from '../support/browser-firebase.ts'
 
-test('登入後可從工作區查氣象、開啟文件辨識並計算兩點距離', async ({ page, request }) => {
-  expect(
-    (await request.get('/api/tools/climate?county=%E8%87%BA%E5%8C%97%E5%B8%82')).status(),
-  ).toBe(401)
-  await page.route('**/api/tools/climate?*', (route) =>
-    route.fulfill({
-      json: {
-        periods: [
-          { start: '06:00', end: '18:00', weather: '晴時多雲', min: '20', max: '25', rain: '10' },
-        ],
-      },
-    }),
-  )
-  await page.route('**/api/tools/distance?*', (route) =>
-    route.fulfill({
-      contentType: 'image/svg+xml',
-      body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>',
-    }),
-  )
+scopedTest(
+  '登入後可從工作區查氣象、開啟文件辨識並計算兩點距離',
+  { tag: '@isolated' },
+  async ({ page, request, baseURL, actorScope }) => {
+    expect(
+      (await request.get('/api/tools/climate?county=%E8%87%BA%E5%8C%97%E5%B8%82')).status(),
+    ).toBe(401)
+    await page.route('**/api/tools/climate?*', (route) =>
+      route.fulfill({
+        json: {
+          periods: [
+            { start: '06:00', end: '18:00', weather: '晴時多雲', min: '20', max: '25', rain: '10' },
+          ],
+        },
+      }),
+    )
+    await page.route('**/api/tools/distance?*', (route) =>
+      route.fulfill({
+        contentType: 'image/svg+xml',
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"/>',
+      }),
+    )
 
-  await page.goto('/')
-  await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
-  const catalog = page
-    .getByRole('group', { name: 'Tools', exact: true })
-    .getByRole('link', { name: '業務工具', exact: true })
-  await catalog.click()
-  await page.getByRole('link', { name: '氣象', exact: true }).click()
-  await page.getByRole('button', { name: '查詢預報' }).click()
-  await expect(page.getByText('晴時多雲', { exact: false })).toBeVisible()
-  await catalog.click()
-  await page.getByRole('link', { name: '辨識', exact: true }).click()
-  await expect(page.getByRole('heading', { name: '辨識合約文件' })).toBeVisible()
-  await catalog.click()
-  await page.getByRole('link', { name: '測距', exact: true }).click()
-  await page.getByLabel('起點').fill('25,121')
-  await page.getByLabel('終點').fill('26,121')
-  await page.getByRole('button', { name: '計算距離' }).click()
-  await expect(page.getByRole('status')).toContainText('111.19')
-  await expect(page.getByRole('img', { name: 'Google 地圖上的 A、B 兩點與測距連線' })).toBeVisible()
-})
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const catalog = page
+      .getByRole('group', { name: 'Tools', exact: true })
+      .getByRole('link', { name: '業務工具', exact: true })
+    await catalog.click()
+    await page.getByRole('link', { name: '氣象', exact: true }).click()
+    await page.getByRole('button', { name: '查詢預報' }).click()
+    await expect(page.getByText('晴時多雲', { exact: false })).toBeVisible()
+    await catalog.click()
+    await page.getByRole('link', { name: '辨識', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '辨識合約文件' })).toBeVisible()
+    await catalog.click()
+    await page.getByRole('link', { name: '測距', exact: true }).click()
+    await page.getByLabel('起點').fill('25,121')
+    await page.getByLabel('終點').fill('26,121')
+    await page.getByRole('button', { name: '計算距離' }).click()
+    await expect(page.getByRole('status')).toContainText('111.19')
+    await expect(
+      page.getByRole('img', { name: 'Google 地圖上的 A、B 兩點與測距連線' }),
+    ).toBeVisible()
+  },
+)
 
-test('辨識後可在空儲存庫登錄新合約並下載原始證據', async ({ page, baseURL }) => {
-  test.setTimeout(60_000)
-  const origin = new URL(baseURL!).origin
-  await loginThroughWorkspace(page, origin)
-  const ownerId = await readAccountId(page.request, origin)
-  const created = await page.request.post('/api/repository/', {
-    headers: { origin },
-    data: { ownerId, name: 'recognition-' + crypto.randomUUID() },
-  })
-  expect(created.ok()).toBe(true)
-  const { repository } = await created.json()
-  await page.route('**/api/tools/recognition', (route) =>
-    route.fulfill({
-      json: { title: '辨識合約', partyA: '甲', partyB: '乙', terms: '依驗收結果付款', items: [] },
-    }),
-  )
+scopedTest(
+  '辨識後可在空儲存庫登錄新合約並下載原始證據',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(60_000)
+    const origin = new URL(baseURL!).origin
+    await openScopedPage(page, origin, actorScope[0]!)
+    const ownerId = await readAccountId(page.request, origin)
+    const created = await page.request.post('/api/repository/', {
+      headers: { origin },
+      data: { ownerId, name: 'recognition-' + crypto.randomUUID() },
+    })
+    expect(created.ok()).toBe(true)
+    const { repository } = await created.json()
+    await page.route('**/api/tools/recognition', (route) =>
+      route.fulfill({
+        json: { title: '辨識合約', partyA: '甲', partyB: '乙', terms: '依驗收結果付款', items: [] },
+      }),
+    )
 
-  const original = Buffer.from('%PDF-1.4\nRecognition evidence')
-  await page.goto('/tools/recognition')
-  await page.getByLabel('合約文件', { exact: true }).setInputFiles({
-    name: 'original.pdf',
-    mimeType: 'application/pdf',
-    buffer: original,
-  })
-  await page.getByRole('button', { name: '辨識文件' }).click()
-  await page.getByLabel('合約名稱').fill('核對後的合約')
-  await page.getByLabel('目標儲存庫').selectOption(repository.id)
-  const submit = page.getByRole('button', { name: '登錄合約' })
-  await submit.click()
-  await expect(page.getByText('至少需要一項履約標的。')).toBeVisible()
-  await page.getByRole('button', { name: '新增履約標的' }).click()
-  const item = page.getByRole('group', { name: '履約標的 1', exact: true })
-  await item.getByLabel('履約標的', { exact: true }).fill('測試交付')
-  await item.getByLabel('數量', { exact: true }).fill('1')
-  await item.getByLabel('單位', { exact: true }).fill('件')
-  await item.getByLabel('總價（最小貨幣單位）').fill('1000')
-  await item.getByLabel('貨幣代碼').fill('TWD')
-  await item.getByLabel('交付條件').fill('交付文件')
-  await item.getByLabel('驗收條件').fill('確認文件')
-  await submit.click()
-  await expect(page.getByText('已登錄合約並關聯原始檔案。')).toBeVisible()
+    const original = Buffer.from('%PDF-1.4\nRecognition evidence')
+    await page.goto('/tools/recognition')
+    await page.getByLabel('合約文件', { exact: true }).setInputFiles({
+      name: 'original.pdf',
+      mimeType: 'application/pdf',
+      buffer: original,
+    })
+    await page.getByRole('button', { name: '辨識文件' }).click()
+    await page.getByLabel('合約名稱').fill('核對後的合約')
+    await page.getByLabel('目標儲存庫').selectOption(repository.id)
+    const submit = page.getByRole('button', { name: '登錄合約' })
+    await submit.click()
+    await expect(page.getByText('至少需要一項履約標的。')).toBeVisible()
+    await page.getByRole('button', { name: '新增履約標的' }).click()
+    const item = page.getByRole('group', { name: '履約標的 1', exact: true })
+    await item.getByLabel('履約標的', { exact: true }).fill('測試交付')
+    await item.getByLabel('數量', { exact: true }).fill('1')
+    await item.getByLabel('單位', { exact: true }).fill('件')
+    await item.getByLabel('總價（最小貨幣單位）').fill('1000')
+    await item.getByLabel('貨幣代碼').fill('TWD')
+    await item.getByLabel('交付條件').fill('交付文件')
+    await item.getByLabel('驗收條件').fill('確認文件')
+    await submit.click()
+    await expect(page.getByText('已登錄合約並關聯原始檔案。')).toBeVisible()
 
-  const root = '/repositories/' + encodeURIComponent(ownerId) + '/' + repository.id
-  await page.goto(root + '/contracts')
-  await page.getByRole('link', { name: '核對後的合約' }).click()
-  await expect(page.getByText('測試交付')).toBeVisible()
-  const evidence = page.getByRole('link', { name: /^查看檔案版本 / })
-  await evidence.click()
-  const url = await page.getByRole('link', { name: '下載 original.pdf' }).getAttribute('href')
-  const file = await page.request.get(url!)
-  expect(file.ok()).toBe(true)
-  expect(await file.body()).toEqual(original)
-})
+    const root = '/repositories/' + encodeURIComponent(ownerId) + '/' + repository.id
+    await page.goto(root + '/contracts')
+    await page.getByRole('link', { name: '核對後的合約' }).click()
+    await expect(page.getByText('測試交付')).toBeVisible()
+    const evidence = page.getByRole('link', { name: /^查看檔案版本 / })
+    await evidence.click()
+    const url = await page.getByRole('link', { name: '下載 original.pdf' }).getAttribute('href')
+    const file = await page.request.get(url!)
+    expect(file.ok()).toBe(true)
+    expect(await file.body()).toEqual(original)
+  },
+)
 
 test('模板辨識失敗保留草稿，重試結果可修改並儲存', async ({ page, baseURL }) => {
   await loginThroughWorkspace(page, baseURL!)
