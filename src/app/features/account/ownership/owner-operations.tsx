@@ -9,7 +9,7 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { failureText } from '@/app/feedback/failure-text'
 import { accountManagementScope } from '../query-keys'
 import { accountDirectoryScope } from '../directory/account-directory'
-import { postAccountManagement } from './account-management'
+import { postAccountManagement } from './account-management-queries'
 
 /** Direct Owner changes share the source account version and the existing ownership transaction. */
 export function OwnerOperations({ subject, accountId }: { subject: string; accountId: string }) {

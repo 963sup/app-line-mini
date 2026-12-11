@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
 import { Button } from '@/shadcn/components/ui/button'
 import type { MiniAppAccount } from '../../features/iam'
-import type { useAccountDirectory } from '../../features/account'
+import type { useAccountDirectory } from '../../features/account/directory'
 import {
   DropdownMenu,
   DropdownMenuTrigger,

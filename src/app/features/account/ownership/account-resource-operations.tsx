@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { Suspense, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AccountDirectoryEntry } from '../../../../contexts/account/contracts/client'
 import { Button } from '../../../../shadcn/components/ui/button'
@@ -8,7 +8,8 @@ import { failureText } from '../../../feedback/failure-text'
 import { accountDirectoryScope } from '../directory/account-directory'
 import { accountManagementScope } from '../query-keys'
 import { CreateOwnerAccount } from './create-owner-account'
-import { AccountManagement, ownershipOptions, postAccountManagement } from './account-management'
+import { AccountManagement } from '../governance/governance-panels'
+import { ownershipOptions, postAccountManagement } from './account-management-queries'
 
 type Kind = 'Organization' | 'Enterprise'
 
@@ -157,15 +158,17 @@ function AccountTargetOperations({
       {version !== undefined && (
         <details className="rounded-md border p-3">
           <summary className="cursor-pointer font-medium">更新名稱</summary>
-          <AccountManagement
-            panel="settings"
-            accountId={account.id}
-            subject={subject}
-            kind={kind}
-            name={account.name}
-            teams={[]}
-            onAccountChanged={refreshDirectory}
-          />
+          <Suspense fallback={<p role="status">載入帳戶設定…</p>}>
+            <AccountManagement
+              panel="settings"
+              accountId={account.id}
+              subject={subject}
+              kind={kind}
+              name={account.name}
+              teams={[]}
+              onAccountChanged={refreshDirectory}
+            />
+          </Suspense>
         </details>
       )}
       {allowDelete && version !== undefined && (

@@ -12,9 +12,7 @@ export {
 } from './repository-link/repository-project-links'
 export { CreateDraftIssue } from './project-item/create-draft-issue'
 export { ConvertDraftIssue } from './project-item/convert-draft-issue'
-export const ProjectTableView = lazy(async () => ({
-  default: (await import('./views/project-table-view')).ProjectTableView,
-}))
+export { ProjectTableView } from './views/project-table'
 export const ViewForm = lazy(async () => ({
   default: (await import('./views/project-view-form')).ViewForm,
 }))

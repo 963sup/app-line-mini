@@ -3,7 +3,7 @@ import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { accountDirectoryScope } from '../directory/account-directory'
-import { ownershipOptions, postAccountManagement } from '../ownership/account-management'
+import { ownershipOptions, postAccountManagement } from '../ownership/account-management-queries'
 import { failureText } from '@/app/feedback/failure-text'
 import type { TeamSummary } from '../../../../contexts/account/contracts/client'
 export function TeamSettings({

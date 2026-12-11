@@ -5,6 +5,17 @@ import type { Manifest } from 'vite'
 
 const client = 'dist/client'
 const manifest: Manifest = JSON.parse(readFileSync(client + '/.vite/manifest.json', 'utf8'))
+const projectTable = 'src/app/features/project/views/project-table-view.tsx'
+const manifestChunks = Object.values(manifest)
+assert.ok(
+  manifest[projectTable] &&
+    manifestChunks.some((chunk) => chunk.dynamicImports?.includes(projectTable)),
+  'Project table must have an on-demand entry',
+)
+assert.ok(
+  !manifestChunks.some((chunk) => chunk.imports?.includes(projectTable)),
+  'Project table must be loaded through the shared async renderer',
+)
 const chunks = readdirSync(client + '/assets', { recursive: true, encoding: 'utf8' }).filter(
   (file) => file.endsWith('.js'),
 )

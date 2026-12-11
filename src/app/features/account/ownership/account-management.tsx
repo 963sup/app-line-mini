@@ -7,36 +7,9 @@ import { failureText } from '@/app/feedback/failure-text'
 import type { TeamSummary } from '../../../../contexts/account/contracts/client'
 import { accountDirectoryScope } from '../directory/account-directory'
 
-export async function postAccountManagement(
-  endpoint: 'manage-owners' | 'manage-teams',
-  data: object,
-) {
-  const response = await fetch('/api/account/' + endpoint, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(data),
-  })
-  if (!response.ok) throw response
-  return response
-}
-
 import { accountManagementScope } from '../query-keys'
+import { ownershipOptions, postAccountManagement } from './account-management-queries'
 
-export function ownershipOptions(subject: string, accountId: string) {
-  return {
-    queryKey: accountManagementScope(subject, accountId),
-    queryFn: async () => {
-      const response = await fetch('/api/account/manage-owners', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'inspect', accountId }),
-      })
-      if (response.status === 403) return null
-      if (!response.ok) throw response
-      return (await response.json()).ownership as { version: number }
-    },
-  }
-}
 export function AccountManagement({
   panel,
   accountId,

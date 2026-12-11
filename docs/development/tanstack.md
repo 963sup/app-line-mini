@@ -130,6 +130,8 @@ pnpm firebase:exec "pnpm exec playwright test tests/browser/repository-issues.sp
 
 變更路由、延遲載入或新增客戶端套件時，再執行 `pnpm typecheck`、`pnpm check:architecture`、`pnpm build` 與 `pnpm check:bundle`。Bundle 檢查讀取建置產物，應在建置完成後執行。
 
+工作區外框從目錄公開入口取得帳戶切換與查詢。單一工具的資源識別由瀏覽器安全契約提供。預設及已儲存的 Project Table 共用延遲入口。瀏覽器驗收走兩種視圖，Bundle 驗收核對表格模組的靜態與動態相依。
+
 ## 效能改善的取證
 
 以正式使用者旅程定位瓶頸，先記錄固定提交、合成資料規模、身分與資源範圍。以瀏覽器 Network／Playwright 計數同一正式 RPC 的請求及載入時間，以 Emulator 或隔離環境檢查 Firestore 查詢與讀取；比較相同資料及冷／暖載入條件。不得以請求數推定實際 Firestore 計費讀取量。依需求記錄 P50／P95、Bundle 及訂閱數；無實測的項目標示未驗證。

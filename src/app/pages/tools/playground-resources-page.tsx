@@ -72,9 +72,9 @@ import {
 } from '../../features/finance/expense-claim'
 import {
   CalendarEntryOperationPicker,
-  calendarEntryResources,
   RepositoryCalendarEntries,
 } from '../../features/schedule/calendar-entry'
+import { calendarEntryResources } from '../../../contexts/schedule/contracts/client'
 import { KnowledgeEntries } from '../../features/knowledge'
 import { RecognitionReview } from '../../workflows/contract-registration'
 import { ContractItemTraces } from '../../widgets/contract-trace'

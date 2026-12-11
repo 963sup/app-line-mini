@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
-import { useAccountDirectory } from '@/app/features/account'
+import { useAccountDirectory } from '@/app/features/account/directory'
 import { updateAccountResourceQueries } from './update-account-resource-queries'
 
 export function useAccountSelection(subject: string, selectedAccountId: string | undefined) {

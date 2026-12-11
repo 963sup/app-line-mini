@@ -1,6 +1,6 @@
 import { useMemo, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
-import { ProjectTableView } from '../views/project-table-view'
+import { ProjectTableView } from '../views/project-table'
 import type { FieldScope } from '../views/project-field-controls'
 import { Input } from '../../../../shadcn/components/ui/input'
 import type { ProjectListEntry } from '../../../../contexts/project/contracts/client.ts'

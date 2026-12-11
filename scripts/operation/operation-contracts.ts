@@ -545,11 +545,6 @@ function checkInventory(file: string, operations: ContractMetadata[], routes: Ap
     const id = disposition.match(/`([^`]+)`/)?.[1]
     const contract = id ? known.get(id) : undefined
     if (id) assert.ok(contract, intent + ' missing registered operation ' + id)
-    else if (intent.startsWith('project/'))
-      assert.ok(
-        ['待遷移', '保留協定'].includes(disposition),
-        intent + ' missing contract or disposition',
-      )
     else
       assert.ok(
         disposition === '保留協定' && retainedProtocols.has(intent),

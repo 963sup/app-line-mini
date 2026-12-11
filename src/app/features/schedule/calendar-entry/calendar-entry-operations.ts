@@ -2,12 +2,9 @@ import {
   contract,
   type CalendarEntryOperation,
 } from '../../../../contexts/schedule/contracts/operations/calendar-entry/calendar-entry.contract'
+import { calendarEntryResources } from '../../../../contexts/schedule/contracts/client'
 
 type Kind = CalendarEntryOperation['kind']
-export const calendarEntryResources = {
-  event: 'schedule.calendarEvent',
-  reminder: 'schedule.reminder',
-} as const
 type Resource = typeof calendarEntryResources
 type OperationIds = {
   [K in Kind]: {
