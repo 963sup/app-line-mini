@@ -20,8 +20,8 @@ export default defineConfig({
   testIgnore: '**/build-smoke.spec.ts',
   testMatch: ['**/browser/*.spec.ts', '**/e2e/*.spec.ts', '**/integration/*.spec.ts'],
   forbidOnly: Boolean(process.env.CI),
-  // Tests use the same seeded accounts and observe their live access changes.
-  // The full suite still includes shared mutable state; only isolated tests may override.
+  // Local full-suite execution includes shared mutable state and remains serial.
+  // CI selects the proven @isolated cases on a separate runner before overriding workers.
   workers: 1,
   reporter: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
     ? [['line'], ['json', { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE }]]

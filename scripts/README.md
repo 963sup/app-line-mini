@@ -13,7 +13,8 @@ scripts/
 │   ├── format.sh
 │   └── playwright.ts
 ├── dev/
-│   └── line.ts
+│   ├── line.ts
+│   └── setup.sh
 ├── line/
 │   └── rich-menu.ts
 ├── operation/
@@ -29,7 +30,7 @@ scripts/
 | 位置 | 責任 |
 | --- | --- |
 | check/ | 環境就緒診斷與共用 Git 格式選檔；僅明確 `--write` 修復格式 |
-| dev/ | 本機服務、Worker 及程序生命週期；LINE 真機模式須另行授權 |
+| dev/ | 按需環境初始化、本機服務、Worker 及程序生命週期；LINE 真機模式須另行授權 |
 | verify/ | 測試分組與隔離分片編排 |
 | operation/ | 既有 Operation scaffold、契約及 API 路由表 |
 | line/ | 具名 Rich Menu 維運入口 |
@@ -77,6 +78,8 @@ flowchart TD
 | verify／check | 原生 CLI、既有測試及環境檢查 | 不吞掉非零退出 |
 
 ## 公開入口
+
+[setup.sh](dev/setup.sh) 只準備指定的環境能力並傳遞呼叫者的命令與退出碼，缺少 pnpm 時可直接由 Bash 執行；已有相符版本可用 `pnpm dev:setup`。詳見 [環境準備](../docs/development/pnpm.md#新工作階段的環境準備)，不新增驗收編排器。
 
 具名命令由 [package.json](../package.json) 維護，依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測。`pnpm dev:vite` 與 `pnpm dev:worker` 透過 [LINE 啟動器](dev/line.ts) 管理子程序、停止訊號及失敗退出。[LINE 開發指南](../docs/development/line.md) · [Rich Menu 發布](../.github/README.md#公開入口)
 

@@ -23,6 +23,9 @@ export const mockIdentities = [
 /** Independent synthetic LINE subjects with the familiar local login labels. */
 export const mockScopeKey = 'line-mock.test-scope'
 
+/** Selected synthetic LINE subject, shared by the local mock and browser fixtures. */
+export const mockLoginSubjectKey = 'line-mock.subject'
+
 export function scopedMockIdentities(scope: string) {
   if (!/^[0-9a-f]{28}$/.test(scope)) throw new Error('Invalid LINE mock test scope')
   return mockIdentities.map(({ name }, index) => {

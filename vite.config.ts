@@ -65,6 +65,8 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
           }
         : {}),
     },
+    // Prerender and preview use the same loopback family regardless of DNS ordering.
+    preview: { host: '127.0.0.1' },
     define: {
       __FIREBASE_LOCAL__: firebaseLocal,
       __FIREBASE_EMULATOR_PORTS__: JSON.stringify(emulatorPorts),
