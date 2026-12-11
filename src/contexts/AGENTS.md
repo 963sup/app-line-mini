@@ -9,3 +9,5 @@
 - 文件中的候選操作和空集合清冊不授予依賴。現行接線依[生效矩陣](../../docs/development/architecture.md)，權威移交須先通過適用的 [V2 遷移驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
 
 - Resource Relationship 依 [Domain Map](domain-map.md#resource-relationship) 的具名來源。投影持有衍生輸出與重建責任；來源持有原始事實、關係寫入與當前揭露資格。
+
+- **MUST** 操作原子化、契約具名化、資源明確化、流程可組合化、基礎設施共用化。依單一業務意圖、來源不變量及作用域定義操作，使用 `context.resource.action` 具名契約；同域既有具名分派可共用傳輸。**MUST NOT** 以跨域 `kind × action` 通用管理工具反向決定 Domain Model，或為拆分操作而破壞同一交易的不變量。新增或變更操作時核對合法 Resource × Action、來源授權及結果重讀。

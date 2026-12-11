@@ -41,3 +41,9 @@ Seed 使用固定識別、正式查詢及建立收據重用已建立的資源。
 新增能力從領域地圖和操作清冊定位唯一所有者，確認具名契約、作用域與可見性，再把現有 Feature、Widget 或 Workflow 接入這個旅程。新增情境先說明 Actor、Resource、Action、Authorization、Policy、State、Event，定義跨步驟的部分成功與可重讀結果。依現行 UI 邊界由 Routes 組合具名導覽及 App 頁面。新增能力時同步更新來源文件、能力清冊和對應旅程，沿用既有契約驗收。
 
 本輪瀏覽器案例涵蓋種子重跑、群組綁定重讀、Scenarios 導覽、跨域收錄及從 Activity 重讀。[定向案例](../../tests/browser/playground.spec.ts) · [開發驗收入口](../development/pnpm.md#驗收入口)
+
+## 業務工具的資源粒度
+
+Tools 依 Context → Resource → Operation 排列。操作必須具備單一業務意圖、作用域、來源授權、業務規則、輸入、結果與驗收證據。操作粒度與頁面、HTTP path、檔案數無關；合法同域分派及共同交易保持內聚。以「與」「或」等複合語意作為審查訊號，不做機械拆分。
+
+Account 第一個垂直切片：在本機 Playground 分別選取組織或企業，建立、查閱、更新名稱、刪除均使用現有正式 ownership 用例。企業建立需要明確選取符合資格的起始組織；刪除仍由來源檢查版本、Owner 資格與依賴，僅在本機 Tools 提供確認入口。其他 Resource 若僅接到正式頁面，標示開啟頁面；API-only 能力不提供假操作。既有完整能力、Demo Resources、Scenarios 與 Activity 繼續保留。既有通用 Tools 的合法 action 配對先於服務分派驗證；來源具名契約遷移及其他資源的逐項操作接線仍須以實際測試完成。

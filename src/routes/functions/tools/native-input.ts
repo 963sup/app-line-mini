@@ -15,7 +15,7 @@ const scope = {
 }
 const target = { ...scope, id }
 
-export const nativeToolsInput = v.variant('action', [
+const actionInput = v.variant('action', [
   v.object({ ...scope, action: v.literal('list'), cursor: v.optional(id) }),
   v.object({ ...target, action: v.literal('create'), title, date }),
   v.object({
@@ -55,5 +55,24 @@ export const nativeToolsInput = v.variant('action', [
   v.object({ ...target, action: v.literal('approve'), version }),
   v.object({ ...target, action: v.literal('reject'), version }),
 ])
+
+/** Legacy transport must reject cross-resource actions before entering the shared dispatcher. */
+export const nativeToolsInput = v.pipe(actionInput, v.check((input) => {
+  switch (input.kind) {
+    case 'task':
+      return input.action === 'list' || input.action === 'create' || input.action === 'edit' ||
+        input.action === 'complete' || (!input.repositoryId && (input.action === 'reopen' || input.action === 'delete'))
+    case 'event':
+    case 'reminder':
+      return input.action === 'list' || input.action === 'create' || input.action === 'edit' ||
+        input.action === 'cancel' || input.action === 'complete'
+    case 'announcement':
+      return input.action === 'list' || input.action === 'publish' ||
+        input.action === 'revise' || input.action === 'withdraw'
+    case 'expense':
+      return input.action === 'list' || input.action === 'submit' ||
+        input.action === 'approve' || input.action === 'reject'
+  }
+}, '無效的資源操作組合'))
 
 export type NativeToolsInput = v.InferOutput<typeof nativeToolsInput>
