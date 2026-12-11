@@ -10,6 +10,7 @@ Vite 負責開發伺服器、HMR 和建置。從鎖檔核對 Vite、Rolldown 及
 
 ## 建置與驗收
 
+- Preview 預設綁定 IPv4 loopback（127.0.0.1），使 TanStack Start prerender 與 Vite preview 不受 localhost IPv4／IPv6 解析順序差異影響；不對外開放服務，也不改變真機開發設定。
 - 在本機 SPA 條件下執行 `pnpm build` 產出應用，`pnpm exec vite preview` 驗證靜態資產與深層頁面導流。要驗正式伺服器建置則依 [Nitro](nitro.md) 操作。
 - 入口或依賴變更後，建置成功再執行 `pnpm check:bundle`。建置外掛檢查 Mock、開發面板及指定伺服器套件的輸出邊界，包括 Firebase Admin、Google 聯合身分、Vercel OIDC 與 Rich Menu 原生渲染器。Bundle 腳本驗收個別 chunk 原始位元組與 SPA shell、訪客首頁、登入後首頁各自的靜態 JavaScript gzip 預算，並檢查身分 SDK 入口的延遲載入。限額和入口由測試程式維護。[Bundle 驗收入口](../../tests/integration/client-bundle.ts)
 - 體積超限時，依報錯入口和輸出 manifest 找出新帶入的靜態相依；再從原始碼核對路由分割和動態載入。現有 TanStack DB 分組由 client 環境的 Rolldown `output.codeSplitting.groups` 設定。驗收時確認首屏與後續頁面各自在需要時載入資料與功能。

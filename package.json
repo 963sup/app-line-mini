@@ -20,6 +20,7 @@
     "check:env:playwright": "node scripts/check/playwright.ts",
     "check:build-smoke": "playwright test --config tests/browser/preview.config.ts",
     "check:bundle": "node tests/integration/client-bundle.ts",
+    "dev:setup": "bash scripts/dev/setup.sh",
     "dev:firebase": "firebase emulators:start --only auth,firestore,storage --project demo-app-line-mini",
     "dev:seed": "node mocks/firebase/seed.ts",
     "dev:simulator": "node mocks/line/simulator/line-api-simulator.ts",
