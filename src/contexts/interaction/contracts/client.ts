@@ -6,5 +6,3 @@ export type {
   LineBindingView,
   LineBindingSettings,
 } from '../domain/binding/group-binding.ts'
-export type { ConversationItem } from '../domain/conversation/conversation-item.ts'
-export type { Candidate, CandidateFields } from '../domain/conversation/candidate.ts'

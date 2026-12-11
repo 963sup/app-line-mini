@@ -1,5 +1,27 @@
+import * as v from 'valibot'
 import { requiredProviderKey } from '../../../environments/server.server.ts'
 import { upstream } from '../../http/request/upstream.server.ts'
+
+const forecastPeriod = v.object({
+  startTime: v.string(),
+  endTime: v.string(),
+  parameter: v.object({ parameterName: v.string() }),
+})
+const forecastResponse = v.object({
+  records: v.optional(
+    v.object({
+      location: v.optional(
+        v.array(
+          v.object({
+            weatherElement: v.array(
+              v.object({ elementName: v.string(), time: v.array(forecastPeriod) }),
+            ),
+          }),
+        ),
+      ),
+    }),
+  ),
+})
 
 export async function forecast(county: string) {
   const url = new URL('https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001')
@@ -8,16 +30,7 @@ export async function forecast(county: string) {
     locationName: county,
     elementName: 'Wx,PoP,MinT,MaxT',
   }).toString()
-  const data = (await (await upstream(url)).json()) as {
-    records?: {
-      location?: {
-        weatherElement: {
-          elementName: string
-          time: { startTime: string; endTime: string; parameter: { parameterName: string } }[]
-        }[]
-      }[]
-    }
-  }
+  const data = v.parse(forecastResponse, await (await upstream(url)).json())
   const weather = data.records?.location?.[0]?.weatherElement
   const periods = weather?.find((element) => element.elementName === 'Wx')?.time
   if (!weather || !periods?.length) throw new Error('找不到預報')

@@ -1,19 +1,23 @@
 # Conversation
 
-**設計候選 · 核心子域「對話理解與證據把關」。** 讓有資格的人從可能修正或收回的群聊中判定「哪些話支持什麼意圖」，並在來源變動後知道哪個判斷仍可信。目標所有權為收集與用途政策、授權消息、解析證據、候選、審核決策和來源失效。群組作者提供證據，政策管理者授權用途，審核者判定候選，讀者在有效來源範圍內查閱。角色可由同一人擔任，資格各自檢查。
+核心子域「對話理解與證據把關」。Conversation 擁有政策、有效群聊來源與解析、候選、人工決定、已確認事項及完成時間、摘要訂閱與游標。群組作者提供證據，政策管理者核准用途，審核者判定候選，有資格的讀者查閱當前有效來源。Interaction 提供群組綁定、Bot 在席與資源世代；LINE 與 OpenAI 提供技術接入。[0022](../../../docs/decisions/README.md#decision-0022) · [模組](model.md) · [Port](ports.md)
 
-## 現行能力與證據
+群組訊息治理以 Conversation 的收集政策及用途授權為準。手動啟用後，Conversation 可收集有限的授權文字、產生摘要並以私訊交付。 [群組訊息治理](../../../docs/design/line-group-message-policy.md)
 
-現行全部由 [Interaction](../interaction/CONTEXT.md) 擁有。LINE 訊息在有效綁定及政策世代內收集，選擇性下載並解析圖片、PDF、TXT 和語音，模型提出有引用的變更，Notifications 呈現人工決策，Tools 投影已確認事項。即時摘要、單群問答及每日摘要使用有限且授權的來源。撤權、來源收回、舊世代拒絕、快照大小及重送都有驗收案例。TXT 匯入目前只在裝置預覽。[用例接線](../../bootstrap/operations/line-messaging/line-conversation.server.ts) · [操作輸入](../interaction/contracts/operations/conversation.input.ts) · [交易與保存](../../../docs/design/line-conversation-architecture.md) · [整合](../../../tests/integration/line-conversation.test.ts) · [瀏覽器](../../../tests/browser/line-group-notifications.spec.ts) · [匯入預覽](../../app/features/interaction/conversation/chat-import.tsx)
+Conversation 是現有及舊世代快照的唯一寫入方。開啟自然語言抽取的群聊維護候選、支持來源與審核決定。每次確認重新核對目前的政策、操作者、修訂與支持來源；無法查證的候選不得確認或列入 Tools。Notifications 畫面接入 Conversation 的人工決策，Tools 合併已確認來源與目的域資源。詳見[一般訊息候選的交易邊界](../../../docs/design/line-conversation-architecture.md#一般訊息的候選與人工決策)。
 
-## 邊界與交付
+Conversation 以獨立授權處理圖片、短檔與語音。解析後的文字與一般訊息共同支持候選，解析結果僅在來源仍有效時原子提交。[來源交易與保存](../../../docs/design/line-conversation-architecture.md#媒體來源的交易與保存) · [跨來源驗收](../../../tests/browser/line-group-notifications.spec.ts)
 
-Interaction 供應外部群組、Bot 在席、綁定世代及交互路由。Account／IAM 與 Repository 分別供應身分、存取決策及真實資源歸屬。Conversation 的「確認」成立的是一次對話判定。Repository Issue、Schedule 正式行程、Finance 費用與 Knowledge 發布各由目的用例決定。Notification 可承接呈現及派送資格，現有摘要訂閱／游標仍依 Interaction。完整方向見 [Context Map](../domain-map.md#候選協作)。
+政策管理者可在同一世代恢復未完成的來源處理。媒體問答需另授權，回答在現行政策與來源版本核對後交付。[對照清單與驗收](../../../docs/design/groupscribe-capability-extraction.md)
 
-**啟動條件。** 有一條具名來源或目的消費旅程需要獨立維護審核及失效語意，核定 Interaction → Conversation 的權威切換、舊世代與共存期間的單一寫入來源，並確認正式 Operation 相容性。第一個切片先以單群、單候選、一次人工決定與來源撤回驗收，沿用現有資料與授權語意。已有群聊功能不構成自行遷移資料的授權。
+每個群組政策可授權管理者訂閱每日私訊。Conversation 界定可引用的文字窗口，Automation 依日期和目的域的未結狀態評估摘要項目，派送工作保存定位及請求指紋，詳見[每日摘要與未結提醒](../../../docs/design/line-conversation-architecture.md#每日摘要與未結提醒)。
 
-**獨立驗收。** 兩則訊息把週五改到週一，審核只成立一個版本。重送不重建，配合離群、撤銷與收回拒絕確認舊版。無關消息處理失敗時，其餘有效事項仍可見。跨群長期搜尋、歷史回填與原媒體歸檔暫緩。匯入何種作者證明可接受、是否引入群組之外的來源，待決。
+停用針對查詢回傳的政策世代。新綁定只可接替已失效的舊政策。Tools 與提醒依各筆正式事項的來源決定可見性；其他來源等待處理不影響已確認事項。
 
-**提升判定。** 保留為獨立 Bounded Context 候選。對話審核有自己的語言與失效規則，現行與舊世代群聊均由 Interaction 單一寫入。以同一來源世代的收集、抽取、把關及收回作為最小交接單位。[決策 0001](../../../docs/decisions/README.md#decision-0001)
+撤銷政策時，以政策 ID 唯一記錄操作者、提交時間及結果；來源快照同時刪除。來源的解析失敗依可恢復性個別處理，詳見[操作與驗收](../../../docs/development/line-conversation.md#診斷與重送)。
 
-**能力與事實邊界。** 本候選針對需獨立審核的來源意圖設計證據與人工決策。現有及舊世代群聊由 Interaction 提供與寫入，另案裁決才可能具名移交。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
+每日摘要訂閱僅由收集政策管理者讀取、啟用及取消。變更綁定政策識別與訂閱版本；緊接一次相同變更的重送可成功，其他過時請求保留原狀。[用例](application/commands/conversation/prepare-conversation-operation.ts) · [決策驗收](tests/domain/conversation/digest-subscription.test.ts)
+
+Conversation 的確認成立對話判斷。Repository 的 Issue、Schedule 的正式行程、Finance 的核銷及 Knowledge 的發布，各由目的端按自己的身分與不變量提交。Notifications 提供審核畫面，技術派送結果由 LINE 交付記錄保存。[Domain Map](../domain-map.md) · [移交映射](../responsibility-transfer.md)
+
+可以開始或繼續收集的範圍為具管理資格、在席已綁定且未封存的組織 Repository。外部附件呼叫沿用原政策及實際來源版本。[收集範圍](application/queries/conversation/permits-conversation-policy.ts)

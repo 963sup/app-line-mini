@@ -1,5 +1,5 @@
 import { receiveIssueAssignment } from '../operations/notification/receive-issue-assignment.server.ts'
-import { enqueueGroupIssueClosure } from '../operations/line-messaging/line-group-notifications.server.ts'
+import { enqueueGroupIssueClosure } from '../operations/notification/line-group-delivery.server.ts'
 import {
   repositoryEvents,
   recordRepositoryClosureAction,

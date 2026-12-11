@@ -1,6 +1,6 @@
 # LINE Conversation 操作
 
-Conversation 從兩個參考專案採用群組摘要、私訊交付及來源引用的做法。政策授權、持久化與部署沿用本庫的 Interaction、Firebase 及 LINE 整合。 [私訊摘要參考](https://github.com/kkdai/LINE-Bot-ChatSummarizer) · [結構化摘要與來源引用參考](https://github.com/kiras0518/Line-Summary-Bot)
+Conversation 從兩個參考專案採用群組摘要、私訊交付及來源引用的做法。Conversation 維護用途政策及快照，沿用 Interaction 綁定、Firebase 持久化與 LINE 整合。 [私訊摘要參考](https://github.com/kkdai/LINE-Bot-ChatSummarizer) · [結構化摘要與來源引用參考](https://github.com/kiras0518/Line-Summary-Bot)
 
 ## 啟用與停用
 
@@ -45,7 +45,7 @@ Conversation 從兩個參考專案採用群組摘要、私訊交付及來源引�
 flowchart LR
   LINE --> Signed[Webhook 驗簽]
   Signed --> Policy[來源授權和收集政策]
-  Policy --> Store[Interaction 快照]
+  Policy --> Store[Conversation 快照]
   Store --> Op[手動摘要操作]
   Op --> AI[AI Provider Port]
   AI --> Review[來源引用、授權與版本重查]
@@ -56,7 +56,7 @@ flowchart LR
 
 收集接受白名單成員、非標註、最多 1000 字的文字，每份快照最多 100 則。編輯必須對應已收集來源；編輯、刪除與收回使舊摘要失效。容量滿時可先摘要，其後需在政策窗口結束或撤銷後重新啟用。自動私訊摘要另需下方的每日訂閱授權。版本比對防止較慢的 AI 回應覆蓋新資料；提供者失敗或版本衝突後，可以重送原操作。LINE 以事件 ID 導出的 retry key 防止重複私訊。
 
-Firestore `lineConversations` 為 Interaction 所有，以 Bot 與群組識別定位。到期立即阻止讀取及處理，實體清理由配置的 Firestore TTL 非同步執行。授權或綁定失效時立即阻止讀取及生成，收到下一事件時清除失效快照，否則由 TTL 清除。摘要提供者使用 `store: false`；仍須依部署的 OpenAI 資料處理設定確認外部保存政策。已送達 LINE 的訊息由平台管理。
+Firestore `lineConversations` 為 Conversation 所有，以 Bot 與群組識別定位。到期立即阻止讀取及處理，實體清理由配置的 Firestore TTL 非同步執行。授權或綁定失效時立即阻止讀取及生成，收到下一事件時清除失效快照，否則由 TTL 清除。摘要提供者使用 `store: false`；仍須依部署的 OpenAI 資料處理設定確認外部保存政策。已送達 LINE 的訊息由平台管理。
 
 ```sh
 pnpm firebase:exec 'node --test tests/integration/line-conversation.test.ts tests/integration/webhook.test.ts'
@@ -65,7 +65,7 @@ node --test src/contexts/interaction/tests/domain/conversation/conversation.test
 
 Emulator 使用替身提供者及 LINE 客戶端驗證回覆。正式 LINE 私訊、AI 憑證與 Firestore TTL 實際清除需部署驗收。
 
-[輸入契約](../../src/contexts/interaction/contracts/operations/conversation.input.ts) · [摘要用例](../../src/contexts/interaction/application/commands/conversation/summarize-conversation.ts) · [資料治理](../design/line-group-message-policy.md)
+[輸入契約](../../src/contexts/conversation/contracts/operations/conversation.input.ts) · [摘要用例](../../src/contexts/conversation/application/commands/conversation/summarize-conversation.ts) · [資料治理](../design/line-group-message-policy.md)
 
 ## 在通知收件匣確認群組事項
 
@@ -93,7 +93,7 @@ Emulator 使用替身提供者及 LINE 客戶端驗證回覆。正式 LINE 私�
 
 取得成員對 AI 抽取、用途及來源保存的授權後，在既有 `conversation-enable` 操作加入 `candidateTimeZone`，例如 `Asia/Taipei`。使用 IANA 時區，依各則訊息的發送日解讀相對日期。服務端需要配置可呼叫 Responses API 的 OpenAI 金鑰。
 
-一般群聊先進入 Interaction 的收集政策。到 Notifications 查閱候選與各則來源引用，編輯可修改類型、標題、日期及負責人，儲存後仍需確認。拒絕後不再列入把關。確認後，到對應 Tools 查閱；日期未知的行程不占月曆日期。過期畫面若收到 HTTP 409，重新讀取最新候選後再操作。
+一般群聊先依 Conversation 的收集政策處理。到 Notifications 查閱候選與各則來源引用，編輯可修改類型、標題、日期及負責人，儲存後仍需確認。拒絕後不再列入把關。確認後，到對應 Tools 查閱；日期未知的行程不占月曆日期。過期畫面若收到 HTTP 409，重新讀取最新候選後再操作。
 
 驗收使用專用合成群組、隔離的 Firebase Emulator 和真實 OpenAI。提供測試用金鑰後可執行：
 
@@ -141,7 +141,7 @@ LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/brows
 
 群組 ID 查核在同批離群、收回與收集交易完成後即可回覆。附件在交易外逐一處理。暫時失敗的來源留到重送，其他可用來源繼續處理。查詢的 `media` 中，`excluded` 表示來源已排除，`blocked` 附安全的 HTTP 狀態或缺少憑證標記。修正服務配置後由政策管理者執行 `conversation-retry`。未知的 HTTP 400 保留供查核。
 
-停用成功時，Interaction 在刪除快照的同一交易寫入 `lineConversationRevocations/{policyId}`。授權維運者可用政策 ID 查到操作者、提交時間及結果。重送保留首次紀錄；本文、檔名、群組內容及來源引文均不寫入此集合。
+停用成功時，Conversation 在刪除快照的同一交易寫入 `lineConversationRevocations/{policyId}`。授權維運者可用政策 ID 查到操作者、提交時間及結果。重送保留首次紀錄；本文、檔名、群組內容及來源引文均不寫入此集合。
 
 LINE 摘要派送在網路呼叫前固定收件人與訊息的指紋，每次重試重讀授權與來源。先前結果不明且內容或資格已改變時，工作以 `unconfirmed` 停止。人工指令的 `inline-attempted` 表示已準備傳送、尚未取得接受憑據。只有同一指紋的成功回應或附接受憑據的 LINE 409 可以確認原請求。
 

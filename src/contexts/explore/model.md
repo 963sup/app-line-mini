@@ -1,5 +1,7 @@
 # Explore 領域模型
 
+全域檢視沿用[來源關係矩陣](../domain-map.md#resource-relationship)與[Core 契約所有權](../../core/README.md#全域資源契約所有權)。Explore 的命中模型只表達查詢輸出，來源讀取契約決定可揭露的欄位。持久索引的生命週期與啟用條件見[全域資源計畫](../../../docs/design/global-resource-views.md#投影與可靠投遞)。
+
 ## 可讀來源與投影
 
 搜尋與瀏覽沒有可異動的聚合根或本域持久實體。[SearchScope、SearchSources](application/ports/out/search/search-resources.ts)描述查詢值與取得來源的介面。[matching](domain/discovery/matching.ts)與[標題排序](domain/discovery/title.ts)是純規則。[結果排序](domain/discovery/sort.ts)的最佳符合依完全相同、前綴、其他匹配分級，同分以標題及識別排序。結果中的 ID 和標題取自本次有權查閱的來源，使用者開啟目標時仍依目標自己的讀權。

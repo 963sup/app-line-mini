@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1103" viewBox="0 0 1200 1103" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1151" viewBox="0 0 1200 1151" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
   <title id="diagram-title">Context Map</title>
-  <desc id="diagram-desc">上半部是現行八個 Context 的所有權，中間是現行業務供需關係，底部為七個候選 Context 及生效條件。</desc>
+  <desc id="diagram-desc">圖中說明 15 個現行 Context 的事實所有權及業務供需，底部列出依 0022 生效的首批能力。</desc>
   <defs>
     <marker id="map-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#655192"/></marker>
   </defs>
@@ -15,9 +15,9 @@
     .small { font-size: 14px; fill: #40566f; }
     .legend { font-size: 14px; font-weight: 700; }
   </style>
-  <rect x="0" y="0" width="1200" height="1103" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="1151" rx="0" fill="#f2f6fa"/>
   <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
-  <text x="40" y="38" class="status" text-anchor="start">戰略設計｜現行所有權與候選邊界</text>
+  <text x="40" y="38" class="status" text-anchor="start">戰略設計｜現行所有權與業務供需</text>
   <text x="40" y="89" class="title" text-anchor="start">Context Map</text>
   <text x="40" y="125" class="subtitle" text-anchor="start">先看事實的所有者，再讀業務語意供需</text>
   <text x="40" y="190" class="section" text-anchor="start">現行事實所有權</text>
@@ -61,7 +61,7 @@
     <rect x="610" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
     <text x="626" y="342" class="heading" text-anchor="start">Interaction</text>
     <text x="626" y="367" class="body" text-anchor="start">外部群組綁定與在席</text>
-    <text x="626" y="391" class="body" text-anchor="start">來源、候選、審核與摘要</text>
+    <text x="626" y="391" class="body" text-anchor="start">渠道能力與交互結果</text>
   </g>
   <g data-panel="Explore">
     <rect x="895" y="314" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
@@ -127,12 +127,14 @@
     <text x="56" y="855" class="heading" text-anchor="start">共同治理</text>
     <text x="56" y="880" class="body" text-anchor="start">Account 持有名冊與直接 Owner。IAM 評估資格；邀請核銷與 Account 或 Repository 的來源授權同筆提交。</text>
   </g>
-  <g data-panel="候選 Context · 依章程核定與驗收後接線">
-    <rect x="40" y="920" width="1120" height="116" rx="10" fill="#f2eefb" stroke="#c9d6e4" stroke-dasharray="6 4"/>
-    <text x="56" y="948" class="heading" text-anchor="start">候選 Context · 依章程核定與驗收後接線</text>
-    <text x="56" y="973" class="body" text-anchor="start">Conversation、Automation、Content、Analytics、Schedule、Finance、Knowledge。</text>
-    <text x="56" y="997" class="body" text-anchor="start">群聊收集與審核目前屬 Interaction。Conversation 仍為候選，群聊權責依 0001。庫內 Actions 屬 Repository。</text>
+  <g data-panel="0022 生效的事實所有權與能力">
+    <rect x="40" y="920" width="1120" height="164" rx="10" fill="#f2eefb" stroke="#c9d6e4"/>
+    <text x="56" y="948" class="heading" text-anchor="start">0022 生效的事實所有權與能力</text>
+    <text x="56" y="973" class="body" text-anchor="start">Interaction 提供群組綁定與在席，Conversation 裁定收集範圍及來源版本，並持有審核及摘要。</text>
+    <text x="56" y="997" class="body" text-anchor="start">Automation 管理同帳戶跨庫後續工作。Repository 持有目的 Issue 與庫內 Actions。</text>
+    <text x="56" y="1021" class="body" text-anchor="start">Content 持有文字公告，Schedule 持有單次正式安排，Finance 持有費用核銷，Knowledge 持有固定主張。</text>
+    <text x="56" y="1045" class="body" text-anchor="start">Repository 提供資源與證據讀權，Analytics 消費 Repository、Project 可見清單產出組織觀測。</text>
   </g>
-  <path d="M40 1047 H1160" stroke="#c9d6e4"/>
-  <text x="40" y="1071" class="small" text-anchor="start">依據  ·  Domain Map  ·  來源 Context 章程  ·  具名跨域契約  ·  編號決策索引</text>
+  <path d="M40 1095 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="1119" class="small" text-anchor="start">依據  ·  Domain Map  ·  來源 Context 章程  ·  具名跨域契約  ·  編號決策索引</text>
 </svg>

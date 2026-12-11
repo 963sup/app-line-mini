@@ -28,3 +28,5 @@ Repository Participants 是本平台的活動投影。Collaborator 取自目前�
 **Issue 關係圖**按關係種類處理跨庫的父子或阻擋邊。「來源庫」用來查權與定位端點；「圖版本」序列化同種關係的競爭修改。**出勤場次**指一人的簽到至簽退；Pulse 中的「活動」則可指一次 Issue 關閉。
 
 **Issue Relation Graph（Issue 關係圖）**管理 Issue 間的父子及阻擋關係。關係具有端點、種類及方向，圖版本保護全圖規則；Issue 版本保護指派、關閉及重開等單筆狀態。
+
+**Workflow Run** 記錄庫內流程一次執行。**跨庫後續工作 Run** 描述 Automation 的跨資源意圖與結果。**個人成就**是 Account 對當事人的授予事實。三者可由同一 Issue 關閉起始。

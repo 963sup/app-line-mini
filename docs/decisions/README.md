@@ -21,7 +21,7 @@
 
 | 編號                                                                          | 範圍               | 決策問題                                     |
 | ----------------------------------------------------------------------------- | ------------------ | -------------------------------------------- |
-| <a id="decision-0001"></a>[0001](accepted/0001-conversation-ownership.md)      | Conversation       | 群聊核准對哪個版本有效，何時移交寫入責任？           |
+| <a id="decision-0001"></a>[0001](superseded/0001-conversation-ownership.md)      | Conversation       | 群聊核准對哪個版本有效，何時移交寫入責任？           |
 | <a id="decision-0002"></a>[0002](pending/0002-schedule-authority.md)          | Schedule           | 誰可代表 Repository 安排行程？               |
 | <a id="decision-0003"></a>[0003](pending/0003-finance-approval.md)            | Finance            | 誰承擔費用、核准核銷並認定結算？             |
 | <a id="decision-0004"></a>[0004](pending/0004-knowledge-publication.md)       | Knowledge          | 哪類主張需要驗證，誰可發布與撤回？           |
@@ -42,6 +42,7 @@
 | <a id="decision-0019"></a>[0019](accepted/0019-announcement-publication.md) | Content／Notification | 公告的發布與通知如何分工？ |
 | <a id="decision-0020"></a>[0020](accepted/0020-schedule-source-and-calendar.md) | Schedule | 正式排程與來源期限如何共存？ |
 | <a id="decision-0021"></a>[0021](accepted/0021-cross-context-capability-governance.md) | IAM／Analytics／Automation | 跨域功能如何統一治理、通知與報表？ |
+| <a id="decision-0022"></a>[0022](accepted/0022-context-activation.md) | 七個啟用 Context | 首批能力如何生效，現行群聊如何單一移交？ |
 
 ## 已查證的技術依據
 

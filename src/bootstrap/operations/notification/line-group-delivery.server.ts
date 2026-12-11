@@ -5,30 +5,51 @@ import type { IssueClosed } from '../../../contexts/repository/contracts/index.t
 import {
   mayDeliverLineGroupNotification,
   notifyLineGroupOfIssueClosure,
-  type GroupNotificationSources,
 } from '../../../contexts/notification/contracts/application.ts'
-import type {
-  LineGroupClosure,
-  LineGroupDelivery,
-} from '../../../contexts/notification/contracts/index.ts'
+import type { LineGroupDelivery } from '../../../contexts/notification/contracts/index.ts'
+import { readRepositoryScopeState } from '../repository/collaboration.server.ts'
+import { firestoreTransaction } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import { miniAppUrl } from '../../../infrastructure/integrations/line/index.ts'
+import {
+  deliveryOutbox,
+  deliveryRetryKey,
+} from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 
-export function notifyLineGroup(
-  scope: TransactionScope,
-  event: IssueClosed,
-  repository: GroupNotificationSources['repository'],
-  enqueue: (notification: LineGroupClosure) => void,
-) {
+/** Saves the eligible closure notification in the event handler's transaction. */
+export function enqueueGroupIssueClosure(scope: TransactionScope, event: IssueClosed) {
+  const { db, transaction } = firestoreTransaction(scope)
   return notifyLineGroupOfIssueClosure(
     event,
-    { ...lineGroupBindingAccess(scope), repository },
-    enqueue,
+    {
+      ...lineGroupBindingAccess(scope),
+      repository: (id) => readRepositoryScopeState(scope, id),
+    },
+    (notification) => {
+      const path = [notification.ownerId, notification.repositoryId]
+        .map(encodeURIComponent)
+        .join('/')
+      const url = miniAppUrl() + '/repositories/' + path + '/issues/' + notification.number
+      const key = deliveryRetryKey([notification.eventId, notification.revision])
+      deliveryOutbox(db).add(
+        transaction,
+        key,
+        {
+          method: 'pushMessage',
+          request: {
+            to: notification.groupId,
+            messages: [{ type: 'text', text: 'Issue 已關閉\n' + url }],
+          },
+        },
+        Date.now(),
+        notification.repositoryId + ':' + notification.revision,
+      )
+    },
   )
 }
 
-export function mayDeliverLineGroup(
-  scope: TransactionScope,
-  input: LineGroupDelivery,
-  repository: GroupNotificationSources['repository'],
-) {
-  return mayDeliverLineGroupNotification(input, { ...lineGroupBindingAccess(scope), repository })
+export function mayDeliverLineGroup(scope: TransactionScope, input: LineGroupDelivery) {
+  return mayDeliverLineGroupNotification(input, {
+    ...lineGroupBindingAccess(scope),
+    repository: (id) => readRepositoryScopeState(scope, id),
+  })
 }

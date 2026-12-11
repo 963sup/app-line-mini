@@ -71,3 +71,5 @@ Project 由 User 或 Organization 擁有，以 Owner 內獨立編號定位，清
 **模組決策。** 保留容器、Item、View 和導覽連結；以草稿轉正檢驗 Project 與 Repository 的分工。待逐專案角色核定後才擴充規劃寫權。[0010](../../../docs/decisions/README.md#decision-0010)
 
 **能力與事實邊界。** 規劃者在 Project 中收錄、組織及呈現有權工作的來源。專案對 Item 身分、草稿、可見性及視圖負責；來源 Issue 的標題、關閉理由與讀權在查閱當下解析。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
+
+Project 提供群組設定所需的專案識別、Owner 與建立世代。 [群組綁定設計](../../../docs/design/line-group-interaction.md)

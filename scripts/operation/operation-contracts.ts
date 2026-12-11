@@ -359,12 +359,25 @@ export function inspectOperationWiring(
         )
         continue
       }
+      const outputSchema = execution.arguments?.[0]
+      const outputSelector = namedImport(
+        resolve('src/core/operation/contract'),
+        'operationOutputFor',
+      )
+      const selectsFromRequest =
+        outputSelector &&
+        outputSchema?.type === 'CallExpression' &&
+        outputSchema.callee?.name === outputSelector &&
+        outputSchema.arguments?.length === 2 &&
+        outputSchema.arguments[0]?.name === binding &&
+        outputSchema.arguments[1]?.name === 'data'
       assert.ok(
         execution.callee?.property?.name === 'parse' &&
-          (selectsOutput
-            ? schema(execution.arguments[0]?.callee, 'outputFor') &&
-              execution.arguments[0].arguments[0]?.name === 'data'
-            : schema(execution.arguments[0], 'output')),
+          (selectsFromRequest ||
+            (selectsOutput
+              ? schema(outputSchema?.callee, 'outputFor') &&
+                outputSchema?.arguments[0]?.name === 'data'
+              : schema(outputSchema, 'output'))),
         rpc + ' handler must return validated output',
       )
     }

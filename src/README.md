@@ -25,16 +25,16 @@ src/
 
 ## 職責矩陣
 
-| 目錄 | 責任 | 開發規範 | 作用域指引 |
-| --- | --- | --- | --- |
-| app | 頁面、互動、版型、流程與樣式 | [README](app/README.md) | [AGENTS](app/AGENTS.md) |
-| bootstrap | 用例、Port、事件與交易組裝 | [README](bootstrap/README.md) | [AGENTS](bootstrap/AGENTS.md) |
-| contexts | 領域模型、業務用例與公開契約 | [README](contexts/README.md) | [AGENTS](contexts/AGENTS.md) |
-| core | 框架獨立的共用協定 | [README](core/README.md) | [AGENTS](core/AGENTS.md) |
-| environments | 公開及特權環境設定 | [README](environments/README.md) | [AGENTS](environments/AGENTS.md) |
+| 目錄           | 責任                              | 開發規範                           | 作用域指引                         |
+| -------------- | --------------------------------- | ---------------------------------- | ---------------------------------- |
+| app            | 頁面、互動、版型、流程與樣式      | [README](app/README.md)            | [AGENTS](app/AGENTS.md)            |
+| bootstrap      | 用例、Port、事件與交易組裝        | [README](bootstrap/README.md)      | [AGENTS](bootstrap/AGENTS.md)      |
+| contexts       | 領域模型、業務用例與公開契約      | [README](contexts/README.md)       | [AGENTS](contexts/AGENTS.md)       |
+| core           | 框架獨立的共用協定                | [README](core/README.md)           | [AGENTS](core/AGENTS.md)           |
+| environments   | 公開及特權環境設定                | [README](environments/README.md)   | [AGENTS](environments/AGENTS.md)   |
 | infrastructure | 持久化、訊息、HTTP 與平台技術實作 | [README](infrastructure/README.md) | [AGENTS](infrastructure/AGENTS.md) |
-| routes | 頁面、HTTP、RPC 請求入口 | [README](routes/README.md) | [AGENTS](routes/AGENTS.md) |
-| shadcn | 無業務語意的 registry UI 原語 | [README](shadcn/README.md) | [AGENTS](shadcn/AGENTS.md) |
+| routes         | 頁面、HTTP、RPC 請求入口          | [README](routes/README.md)         | [AGENTS](routes/AGENTS.md)         |
+| shadcn         | 無業務語意的 registry UI 原語     | [README](shadcn/README.md)         | [AGENTS](shadcn/AGENTS.md)         |
 
 ## 靜態依賴
 
@@ -133,16 +133,16 @@ Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許
 
 ## 文件權威與治理
 
-| 問題 | 權威來源 |
-| --- | --- |
-| 全庫強制規則與作用域 | [根 AGENTS.md](../AGENTS.md) |
-| 概念架構 | [圖面索引](../docs/architecture/README.md) |
-| 現行分層與依賴 | [architecture.md](../docs/development/architecture.md) |
-| 目標遷移與驗收 | [architecture-change-v2.md](../docs/development/architecture-change-v2.md) |
-| 各層開發細節 | 上方八層 README 與有效 AGENTS.md |
+| 問題                   | 權威來源                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------- |
+| 全庫強制規則與作用域   | [根 AGENTS.md](../AGENTS.md)                                                           |
+| 概念架構               | [圖面索引](../docs/architecture/README.md)                                             |
+| 現行分層與依賴         | [architecture.md](../docs/development/architecture.md)                                 |
+| 目標遷移與驗收         | [architecture-change-v2.md](../docs/development/architecture-change-v2.md)             |
+| 各層開發細節           | 上方八層 README 與有效 AGENTS.md                                                       |
 | 子域、現行與目標所有權 | [Domain Map](contexts/domain-map.md)                                                   |
 | 業務不變量、操作及驗收 | [領域文件閱讀索引](contexts/README.md#領域文件閱讀索引)所列來源章程、詞彙、模型及 Port |
-| 工具與版本 | [開發指南](../docs/development/README.md)、[package.json](../package.json)、鎖檔 |
+| 工具與版本             | [開發指南](../docs/development/README.md)、[package.json](../package.json)、鎖檔       |
 
 README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適用的約束。架構衝突以現行矩陣、實作與驗收證據處理。
 
@@ -152,13 +152,32 @@ README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適�
 
 ## 開發範例
 
-| 任務 | 首讀位置 |
-| --- | --- |
-| 新增頁面或領域 UI | [App](app/README.md)、[Routes](routes/README.md) |
-| 新增業務能力或跨域協作 | [Contexts](contexts/README.md)、來源章程 |
-| 新增 HTTP／RPC | [Routes](routes/README.md)、[Operation Contract](core/operation/README.md)、[Bootstrap](bootstrap/README.md) |
-| LINE／Firebase 技術整合 | [Infrastructure](infrastructure/README.md)、[Environments](environments/README.md) |
-| 共用協定或 UI 原語 | [Core](core/README.md)、[shadcn](shadcn/README.md)，依責任選擇 |
+| 任務                    | 首讀位置                                                                                                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
+| 新增頁面或領域 UI       | [App](app/README.md)、[Routes](routes/README.md)                                                             |
+| 新增業務能力或跨域協作  | [Contexts](contexts/README.md)、來源章程                                                                     |
+| 新增 HTTP／RPC          | [Routes](routes/README.md)、[Operation Contract](core/operation/README.md)、[Bootstrap](bootstrap/README.md) |
+| LINE／Firebase 技術整合 | [Infrastructure](infrastructure/README.md)、[Environments](environments/README.md)                           |
+| 共用協定或 UI 原語      | [Core](core/README.md)、[shadcn](shadcn/README.md)，依責任選擇                                               |
+
+## 完整執行路徑
+
+從既有業務操作追蹤正式入口、來源契約與驗收，新增需求優先沿用最接近的路徑。
+
+| 路徑                 | 正式接線與可觀察結果                                                                                                                                                                                                                                                                                   |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Query                | [資源瀏覽路由](routes/_mini-app/browse/$section/route.tsx)經 [Explore Server Function](routes/functions/explore/all/list-global-resources.functions.ts)執行來源分頁。游標綁定觀看者與查詢條件，每頁重新查來源讀權。[驗收](contexts/explore/tests/application/all/list-global-resources.test.ts)        |
+| Command              | [Content 操作](bootstrap/operations/content/announcement.server.ts)使用來源命令與持久化 Adapter，撤回後重讀停止揭露。[驗收](../tests/integration/context-activation.test.ts)                                                                                                                           |
+| Event                | [Repository 事件](bootstrap/events/repository-event-bus.server.ts)在提交後交付訂閱者，Notification 依來源狀態及收件資格更新收件匣。[驗收](../tests/integration/notification-inbox.test.ts)                                                                                                             |
+| Authorization        | [Bootstrap 身分入口](bootstrap/index.server.ts)取得 Session 主體，具名操作核對請求主體並使用當前來源資格。[驗收](../tests/browser/projects.spec.ts)                                                                                                                                                    |
+| Transaction          | [Firestore 交易範圍](infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts)接合 Core 交易契約；同一次 [Automation 操作](bootstrap/operations/automation/follow-up.server.ts)保存來源結果與 Run，並發重送只成立一次。[驗收](../tests/integration/context-activation.test.ts) |
+| Scheduled Job        | [平台排程](../vercel.json)呼叫[具名重送入口](routes/api/internal/retry-repository-events/route.ts)，先驗證憑證再處理持久工作。[驗收](../tests/integration/retry-repository-events.test.ts)                                                                                                             |
+| External Integration | [平台能力矩陣](infrastructure/integrations/README.md#能力矩陣)追蹤 SDK、協定、配置及正式入口。[模擬協定驗收](../tests/integration/external-tools.test.ts)                                                                                                                                              |
+| Reactive UI          | [全域資源 Feature](app/features/explore/all/global-resources.tsx)以 TanStack Query 管理頁面查詢與取消，Router 管理範圍，shadcn 元件提供互動。[瀏覽器入口驗收](../tests/browser/workspace-navigation.spec.ts)                                                                                           |
+
+共用日誌、排程、schema 轉換與通用訊息匯流排的啟用須分別有收集端及資料契約、具名排程消費者及重疊策略、跨邊界共用的轉換契約、具名訊息消費者及可靠交付需求。目前接線見 [Infrastructure](infrastructure/README.md#公開入口)。
+
+以資源清單為例，頁面以 Session 主體與篩選範圍建立查詢鍵，RPC 驗證輸入後交由 Bootstrap 核對主體，Explore 再透過注入的來源查詢讀取當前授權。指定 Owner 時直接查該來源。未指定時才探索跨 Owner 範圍。調整此路徑時，用 Explore 純測試驗證游標與範圍，再用隔離 Emulator 驗證來源撤權後的重讀。[App 查詢鍵](app/features/explore/query-keys.ts) · [Bootstrap 接線](bootstrap/operations/explore/all/list-global-resources.server.ts) · [來源分頁驗收](../tests/integration/global-resource-pages.test.ts)
 
 ## 機械化驗收
 

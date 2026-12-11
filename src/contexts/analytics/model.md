@@ -1,11 +1,11 @@
 # Analytics 領域模型
 
-**候選模型。** 指標以版本化 Metric Definition、Window 與 Observation 表達。計算前驗證 Project 收錄及 Repository 來源可提供的狀態變化、發生時間、有效範圍與當前讀取資格。各頁無法維持可解釋的觀測範圍時標示不完整或重讀。零值須有完整覆蓋。指標的歸屬時點、去重與重開口徑待來源取證後裁決。
+以[來源關係矩陣](../domain-map.md#resource-relationship)辨識歸屬、收錄和來源讀權。歷史指標若需關係生效時點，須由來源公開歷史與覆蓋契約取證；分析投影規格見[全域資源計畫](../../../docs/design/global-resource-views.md#投影與可靠投遞)。
 
-**演進。** 若有持久快照需求，依口徑版本、有效範圍、讀取資格邊界及時窗識別投影。來源修訂、權限變動或口徑版本變更使快照失效。增量投影按來源 ID 與修訂去重，落後水位的更新不得覆蓋較新觀測。無法證明更新完整性時回原本有界查詢或拒絕顯示。不同權限的觀測不得共用可直接回傳的計數快取。
+## organization-visibility
 
-**治理。** 即時讀取禁止另存原文、金額明細或來源副本。若加入快照，需核定重算窗口、保留期限、資料水位及刪除含來源的衍生結果的方式。隱藏或撤權造成的計數变化依當下讀者資格決定。若需要組織公開統計，先定獨立授權及避免以小樣本推知隱私的規則。
+純領域服務消費兩組獨立授權的資源識別，各自去重後計數。任一來源尚未有可讀結果時不產出觀測。兩個數字取各自的讀取時點。模型無持久根、寫入交易或新事件。
 
-**服務分界。** 以 Metric Definition、Window 與可見的來源事實為輸入，計算 Observation 的規則屬純 Domain Service；取頁、翻譯來源 ID 與處理讀取失敗屬查詢用例。首切片無命令、Entity 或 Aggregate Root。加入可修改的口徑或保存快照時才重新評估版本與發布責任。
+[計算](domain/organization-visibility/visible-resources.ts) · [模型驗證](tests/domain/organization-visibility/visible-resources.test.ts) · [集合清冊](firestore-collections.json)
 
-**候選模組邊界。** 指標計算以口徑、時窗、來源事實及覆蓋作為值；首切片只需要純計算服務與有界查詢。快照及目錄寫入需要新的業務生命週期證據。
+Repository 的 Pulse、個人 Contribution 及庫內 Actions 用量沿用各自來源口徑。Explore 的搜尋結果也不構成此處完整的組織觀測。

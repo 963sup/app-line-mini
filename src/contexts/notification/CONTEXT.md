@@ -1,6 +1,6 @@
 # Notification
 
-支援子域「業務通知管理」。管理收件者的 Thread、Watch 與通知資格。Repository 擁有觸發事件，Interaction 擁有群組綁定與待審候選；共用 Notifications 畫面不構成所有權轉移。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+支援子域「業務通知管理」。管理收件者的 Thread、Watch 與通知資格。Repository 擁有觸發事件，Interaction 擁有群組綁定，Conversation 擁有待審候選。Notifications 畫面透過具名操作使用兩側資料。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
 Notification 以接收者、儲存庫及 Issue 的穩定識別管理一條 Thread。Repository 保留每次指派，透過既有 Event Bus 重試投遞。更高指派版本更新 Thread，使其未讀且未完成，保留收藏。相同與較舊版本保留既有狀態。
 

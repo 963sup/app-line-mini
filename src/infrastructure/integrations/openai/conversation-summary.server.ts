@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import type { SummaryProvider } from '../../../contexts/interaction/contracts/index.ts'
+import type { SummaryProvider } from '../../../contexts/conversation/contracts/index.ts'
 import { structuredResponse } from './structured-response.server.ts'
 
 const topic = { title: v.string(), detail: v.string() }

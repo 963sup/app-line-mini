@@ -16,9 +16,16 @@ export function lineGroupBindingAccess(scope: TransactionScope) {
   const { db, transaction } = firestoreTransaction(scope)
   const store = lineGroupBindings(db)
   return {
+    recordChange: (
+      input: Exclude<LineBindingInput, { action: 'inspect' }>,
+      subject: string,
+      ownerId: string,
+      occurredAt: number,
+    ) => store.recordChange(transaction, input, subject, ownerId, occurredAt),
     bindings: (resource: ResourceScope, groupId?: string) =>
       store.list(resource, transaction, groupId),
-    isPresent: (binding: GroupBinding) => store.isPresent(binding, transaction),
+    isPresent: (binding: Parameters<typeof store.isPresent>[0]) =>
+      store.isPresent(binding, transaction),
     bind: (input: Parameters<typeof store.bind>[1]) => store.bind(transaction, input, Date.now()),
     update: (binding: GroupBinding, renewDeliveryRevision: boolean) =>
       store.update(transaction, binding, renewDeliveryRevision),

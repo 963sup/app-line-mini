@@ -1,8 +1,1 @@
-[
-  "lineConversationRevocations",
-  "lineConversations",
-  "lineGroupBindings",
-  "lineGroupDepartures",
-  "lineGroupInteractions",
-  "lineGroupLookups"
-]
+["lineGroupBindingChanges", "lineGroupBindings", "lineGroupDepartures", "lineGroupInteractions", "lineGroupLookups"]

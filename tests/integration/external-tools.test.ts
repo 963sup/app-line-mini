@@ -85,6 +85,23 @@ test('取消訊號與操作逾時均可中止上游請求', async (t) => {
   await assert.rejects(waiting, { name: 'AbortError' })
 })
 
+test('CWA 預報拒絕不符合資料契約的上游回應', async (t) => {
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      records: {
+        location: [{ weatherElement: [{ elementName: 'Wx', time: [{ parameter: {} }] }] }],
+      },
+    }),
+  )
+  const previousKey = process.env.CWA_API_KEY
+  process.env.CWA_API_KEY = 'test-placeholder'
+  t.after(() => {
+    if (previousKey === undefined) delete process.env.CWA_API_KEY
+    else process.env.CWA_API_KEY = previousKey
+  })
+  await assert.rejects(forecast('臺北市'), { name: 'ValiError' })
+})
+
 test('辨識拒絕未完成或含拒答的回應，即使其中有可解析的 JSON', async () => {
   const { readStructuredOutput } =
     await import('../../src/infrastructure/integrations/openai/request.server.ts')

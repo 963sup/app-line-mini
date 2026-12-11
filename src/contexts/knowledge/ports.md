@@ -1,16 +1,7 @@
-# Knowledge 操作、Port 與驗收
+# Knowledge 操作與 Port
 
-**候選契約。** 沿用 [Wiki 修訂](../repository/application/commands/wiki/revise-wiki.ts)與 [Explore 授權搜尋](../explore/CONTEXT.md#搜尋規則)的接線經驗。發布由 Knowledge 定義，AI 建議只輔助產生草稿。等真實需求確認再開契約檔。
+有固定證據的知識主張及其發布由 read、draft、verify、publish、withdraw 接入。來源 Repository 的個人本人或組織直接 Owner 撰寫、明示驗證、發布和撤回。草稿或已驗證尚未發布時僅 Owner 可讀。發布後，查閱者須具完整來源讀權。
 
-| 能力 → 用例 → 模型                       | Actor、Resource、Action、Authorization             | Policy、State、Event                                   | Inbound → Outbound／Adapter → Verification                                                                                  |
-| ---------------------------------------- | -------------------------------------------------- | ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| 整理 → 編輯主張／掛證據 → Entry Revision | 有寫權的作者操作同一 Repository 內的條目與有權來源 | 只接受穩定來源引用；新稿需新驗證                       | TanStack 編輯／Valibot → Repository File 或 Content 讀取、來源授權、Firestore 修訂交易 → 跨範圍、版本不一致或不可讀來源拒絕 |
-| 驗證 → 核准修訂 → Verification           | 有審閱資格且可讀必要來源的人明示核准               | 同版本可追溯決定。實際提交前複查證據。尚未公開         | 具名命令 → 核對引用及修訂交易 → 舊版、來源失效及並行重送                                                                    |
-| 發布 → 發布／撤回 → Publication          | 發布角色在核准範圍操作已驗證版                     | 發布資格與審核資格分開檢查。撤回遞增狀態版本並停止讀取 | 具名命令 → IAM、證據驗證及交易 → 撤權、重試及發布到撤回的可觀察結果                                                         |
-| 使用 → 讀有效發布 → 授權條目             | 讀者對發布與每個必要來源皆有讀權                   | 來源不可讀則收回讀取結果。查詢不改事實                 | TanStack 詳情，將來可供 Explore → 來源同步核對 → 來源收回、證據舊版與不可讀項不出現                                         |
+條目交易 Store 與同一交易中可重讀的 Repository File Revision。Bootstrap 注入 Repository 與 IAM 資格。
 
-首切片同步校驗、沒有跨域事件訂閱。若 Explore 有實際索引需求，才提供最小發布／撤回事實及版本，索引不攜帶不可讀全文，按 entry ID 與版本去重。來源清理可接最小失效事件，且不取代當下讀權核對。
-
-**版本反例（待驗）。** 審閱者核准第一版後作者改成第二版，以第一版驗證結果發布第二版應失敗。對可讀的已發布修訂撤去一份必要來源的讀權，從條目及將來任何搜尋入口都不能讀出該來源內容。
-
-**模組接線。** 來源版次查核供驗證及讀取使用；Explore 可在日後獲准接收最小發布摘要並重查可見性。現行 Wiki、群聊摘要的入口由原來源提供。
+[HTTP](../../routes/api/knowledge/entries/route.ts) · [輸入輸出及 Operation ID](contracts/operations/knowledge-entry/knowledge-entry.contract.ts) · [Bootstrap](../../bootstrap/operations/knowledge/knowledge-entry.server.ts) · [用例](application/commands/knowledge-entry/manage-knowledge-entry.ts) · [出站 Port](application/ports/out/knowledge-entry/knowledge-entry-store.ts) · [Firestore Adapter](../../infrastructure/persistence/knowledge/firestore/knowledge-entry.server.ts) · [隔離交易驗證](../../../tests/integration/context-activation.test.ts)

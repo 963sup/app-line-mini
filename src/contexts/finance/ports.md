@@ -1,16 +1,7 @@
-# Finance 操作、Port 與驗收
+# Finance 操作與 Port
 
-**候選契約。** 既有 [對話輸入](../interaction/contracts/operations/conversation.input.ts) 和 [File 寫入](../repository/application/commands/file/write-file.ts)可作接線證據。Finance 尚未發布提交、核銷或結算 Operation。
+組織費用申請與獨立人工核銷由 read、submit、approve、reject 接入。具有完整來源讀權的組織成員提交。具有同組織直接 Owner 資格的另一人可核准或拒絕。需有當前組織和來源資格才處理，讀取還須為申請人或有效 Owner。
 
-| 能力 → 用例 → 模型                 | Actor、Resource、Action、Authorization           | Policy、State、Event                                                               | Inbound → Outbound／Adapter → Verification                                                           |
-| ---------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| 申請 → 提交費用 → Claim／Money     | 具報帳資格的提交者選定 Repository 並提交可讀收據 | 固定幣別、金額及證據版次；有效意圖只建立一筆待核銷申請                             | TanStack 表單／Valibot → File 或 Content 版次查詢、IAM、Firestore → JPY 小數拒絕、重送、錯誤範圍拒絕 |
-| 核銷 → 核准／拒絕 → 決定           | 有核銷資格且與提交人不同的審核人                 | 依 [模型](model.md) 驗目前版次、證據保留與資格。提交後的核准是可選 Published Event | 具名命令 → 來源保留及 Claim 交易 → 兩人並發、證據在確認途中失效、相同鍵不同內容衝突                  |
-| 查詢 → 明細／原幣小計 → 授權 Claim | 具讀權的人依資源查閱                             | 小計與明細套同一權限及核准範圍。查詢無異動                                         | 具名查詢 → 有界讀取／整數合計 → 兩種幣別、零筆、失效證據隱藏與撤權                                   |
-| 結算 → 核對支付事實 → 待定         | 候選結算角色，需另行核定權責及外部證明來源       | 待核定付款結果、沖回及核對規則，首版不接線                                         | 啟動前先取得真實對帳旅程及失敗案例，禁止以核准事件作為已付款證明                                     |
+費用交易 Store 與同一交易中可重讀的 Repository File Revision。Bootstrap 注入組織、來源與核銷資格。
 
-預設用既有授權與同步來源校驗。若日後訂閱來源失效事件，只重檢證據狀態，禁止改寫核銷結果。若發布核銷結果，僅帶 claim ID、範圍、版本與狀態，需原子保存待送意圖；目的查閱仍須重驗權限。
-
-**授權反例（待驗）。** 即使同一位操作者具群聊審核資格且已確認費用列，也須透過明示的 Finance 命令提交；本人再次以審核角色操作時，核准、小計及成功事件都不能成立。
-
-**模組接線。** 固定收據由具授權的 File 讀取或日後核准的 Content 供給。候選端有待核定可重查的保留承諾與核銷資格；目前群聊核准仍經 Interaction。
+[HTTP](../../routes/api/finance/claims/route.ts) · [輸入輸出及 Operation ID](contracts/operations/expense-claim/expense-claim.contract.ts) · [Bootstrap](../../bootstrap/operations/finance/expense-claim.server.ts) · [用例](application/commands/expense-claim/manage-expense-claim.ts) · [出站 Port](application/ports/out/expense-claim/expense-claim-store.ts) · [Firestore Adapter](../../infrastructure/persistence/finance/firestore/expense-claim.server.ts) · [隔離交易驗證](../../../tests/integration/context-activation.test.ts)

@@ -1,5 +1,5 @@
 import { HTTPFetchError, type LineBotClient } from '@line/bot-sdk'
-import type { ConversationSummary } from '../../../../../contexts/interaction/contracts/index.ts'
+import type { ConversationSummary } from '../../../../../contexts/conversation/contracts/index.ts'
 import { deliveryRetryKey, deliveryOutbox } from '../delivery/outbox.server.ts'
 
 /** 摘要只推送給已通過授權的 LINE 使用者，群組回覆不得附上本文。 */

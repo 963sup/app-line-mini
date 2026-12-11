@@ -1,3 +1,4 @@
+import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
 import { changeGist, visibleGists, type GistMutation } from '../../../domain/gist/gist.ts'
 import type { GistLibrary } from '../../ports/out/gist/gist-library.ts'
 
@@ -20,6 +21,6 @@ export async function manageGists(
       gists: visibleGists(snapshot.gists, owner, subject),
     } as const
   }
-  if (input.subject !== subject) return { status: 'forbidden' } as const
+  if (!matchesRequiredSubject(subject, input.subject)) return { status: 'forbidden' } as const
   return library.change(subject, (gists) => changeGist(gists, input, newId, now))
 }

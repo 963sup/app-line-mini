@@ -1,6 +1,24 @@
 # TanStack Start 架構
 
-**狀態：現行生效架構。** 本文與適用 AGENTS.md、架構檢查共同界定現行分層及依賴。V1 是歷史證據，V2 是逐項採納的目標；兩者均不自行擴大現行權限。下方目錄樹是責任示意而非完整 Context 清冊，現行及候選領域狀態查 [Domain Map](../../src/contexts/domain-map.md)。
+**狀態：現行生效架構。** 本文與適用 AGENTS.md、架構檢查共同界定現行分層及依賴。V1 是歷史證據，V2 是逐項採納的目標；兩者均不自行擴大現行權限。下方目錄樹是責任示意而非完整 Context 清冊，現行領域與待核定能力查 [Domain Map](../../src/contexts/domain-map.md)。
+
+## 現行架構基準
+
+2026-12-11 採用 0022 架構穩定性複核完成後的工作樹為產品演進基準。本次從當前工作樹取證，Git HEAD 為 `f8c3745`，取證範圍包含工作樹上的實作及清冊。[V2 複核證據](architecture-change-v2.md#0022-架構穩定性複核)
+
+| 基準項目 | 數量 | 計數口徑與所有權來源 |
+| --- | ---: | --- |
+| Bounded Context | 15 | 現行章程及 Domain Map 的 Context 清冊。[Context 清冊](../../src/contexts/domain-map.md#bounded-contexts界限上下文) |
+| Domain Module | 43 | `src/contexts/<context>/domain/<module>/` 下有生產 TypeScript 的具名模組。[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map) |
+| 具名跨域依賴 | 12 | 以消費檔案與供應 Context 配對去重，和直接匯入登記逐筆相符。Bootstrap 注入及事件接線依各域協作契約核對。[直接匯入登記](../../src/contexts/context-mapping.json) · [執行期協作](../../src/contexts/README.md#具名跨域契約) |
+| 框架入口 | 157 | AST 辨識的 97 個 File Route、1 個根路由及 59 個 Server Function 宣告。[路由與操作清冊](operations.md#傳輸入口與意圖的雙向對照) |
+| Firestore 根集合所有權 | 55 | 逐域比對集合名稱與唯一所有者，以各 Context 的 `firestore-collections.json` 為準。[集合清冊索引](../../src/contexts/README.md#領域文件閱讀索引) |
+
+本次以 `node tests/architecture/architecture.ts --view` 取出 AST 並與清冊核對。數字供架構變更前後比較。治理依事實所有權、授權、交易與契約相容性判定，機械檢查沿用既有命令。
+
+產品演進從實際業務需求開始。出現可重現的架構問題或新的業務不變量時，才調整受影響的範圍。涉及生效架構時依適用的 V2 遷移與驗收條件處理。日常變更從來源 Context 的公開入口及定向測試開始。[局部產品開發](codex.md#產品任務的局部開發) · [V2 遷移與驗收](architecture-change-v2.md#v2-遷移與驗收矩陣)
+
+## 原始碼分層
 
 靜態依賴從呼叫者指向公開介面。操作執行時可以呼叫組裝注入的 Adapter。兩個方向由 Port 接合，Context 的 Domain 與 Application 可獨立於 Firebase、LINE 和 TanStack Start 執行。
 
@@ -13,7 +31,8 @@ src/
   core/               operation, command, query, event, identity,
                       authorization, transaction, resource
   contexts/           account, iam, repository, project, contract,
-                      notification, interaction, explore, automation
+                      notification, interaction, explore, conversation, automation,
+                      content, analytics, schedule, finance, knowledge
   infrastructure/     schema, persistence, messaging/{event-bus,command-bus,message-bus},
                       execution, scheduling, observability, http, integrations/{firebase,line,…}
   shadcn/
@@ -72,7 +91,8 @@ flowchart TD
 | Bootstrap                       | Core、Contexts 公開用例及 Port、Infrastructure、Environments。統一授權入口由 index.server.ts 具名匯出，大型操作依實際需求從 operations 子路徑載入。 |
 | Infrastructure                  | Core、Context 公開 Port 和現有資料協定、Environments。                                                                                              |
 | Contexts                        | Core 及其他 Context 的 contracts/index.ts。同一 Context 的 Application 使用 Domain、Port 與必要契約。                                               |
-| Core、Environments、shadcn      | 同層模組與各自的外部工具。                                                                                                                          |
+| Core                            | 同層具名純契約與既有 Valibot 白名單；禁止直接使用時鐘、隨機、計時器等非確定性 API 或網路 I/O。 |
+| Environments、shadcn           | 同層模組與各自的外部工具。                                                                                                                          |
 
 具名 Context 公開面由 `contracts/index.ts`（跨域契約）、`contracts/client.ts`（瀏覽器模型）、`contracts/application.ts`（組裝用例）、`contracts/persistence.ts`（Adapter Port、資料模型與不變量）和 `contracts/operations/`（單一用例的傳輸 schema）組成。依實際消費面提供公開檔案。領域事件、活動模型及合約文件格式保留原有具名公開契約。
 
@@ -80,13 +100,13 @@ flowchart TD
 
 [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)按能力、語言及不變量索引各 Context 的模型。Domain 維護純規則及狀態，Application 使用具名 Port 取得事實與提交，Contracts 按實際消費者提供公開型別或 Schema，Bootstrap 接合來源用例及交易。模組目錄、交易與集合的粒度分別由用語、競爭與持久化查詢選擇。
 
-實例包括 Project 的收錄模型與已解析 Item 查詢契約、Repository 的單筆 Issue 與關係圖交易、Contract 的合約基準與固定版本證據。資料整合端使用各來源公開契約；候選域的生效依權責決策及 V2 條件。
+實例包括 Project 的收錄模型與已解析 Item 查詢契約、Repository 的單筆 Issue 與關係圖交易、Contract 的合約基準與固定版本證據。資料整合端使用各來源公開契約。Conversation 依 0022 接管原群聊快照的單一寫入，其他六域的首批責任及現行協作列在決策與 Context Map。[0022](../decisions/README.md#decision-0022) · [Context Map](../../src/contexts/domain-map.md#context-map上下文關係)
 
 ## UI 組合與責任
 
 - **基礎 UI 原子化**。`shadcn` 提供按鈕、欄位、對話框等與業務無關的視覺及互動單位。全域主題與 Design Tokens 放在 `app/styles`。
 - **領域 UI 語意化**。`app/features/<context>` 按業務能力封裝 UI、查詢、表單與操作。跨邊界透過具名入口使用完整的能力，例如 Repository 的 `WritableRepositoryPicker` 與 `IssueTemplatePicker`。工具和 Rich Menu 各自保有能力入口。
-- **跨領域 UI 組合化**。`app/widgets/<capability>` 組合公開的領域元件與應用能力，負責顯示狀態與事件接線。組織洞察使用 Repository 與 Project 各自授權後的查詢結果。專案設定透過插槽呈現儲存庫連結。
+- **跨領域 UI 組合化**。`app/widgets/<capability>` 組合公開的領域元件與應用能力，負責顯示狀態與事件接線。組織洞察用 Analytics 公開模型計算 Repository 與 Project 各自授權後的查詢結果。專案設定透過插槽呈現儲存庫連結。
 - **應用流程編排化**。`app/workflows/<journey>` 管理跨域步驟、局部成功後重試及快取協調。合約辨識流程組合辨識、儲存庫選擇、檔案保存與合約登錄。履約工序流程依模板順序建立 Issue 並連結至合約項目，失敗後仍更新兩側查詢。工作區流程協調帳戶存取權限變更後的跨域快取。Workflow 與 Widget 經各領域公開入口取得能力，伺服器用例維護權限及資料不變量。
 - 頁面專用的組合可留在 Page，依實際責任抽出 Widget 或 Workflow。共用錯誤呈現工具放在 `app/feedback`。AST 驗收檢查依賴方向及公開匯入路徑。
 
@@ -160,6 +180,8 @@ Repository 的來源事件及投遞記錄與來源寫入同筆提交。Bootstrap
 - 根層及 src 指引維護共同決策；目錄只在有獨有約束時加入指引。業務使命及術語依來源章程與詞彙，一致性與操作驗收依各域模型及 Port。由[全域文件矩陣](../../src/contexts/README.md#領域文件閱讀索引)進入。
 - App 與 Routes 透過各 Context 的具名客戶端或傳輸契約取用模型。跨域 index 的直接消費者逐一登記於 [Context Mapping](../../src/contexts/context-mapping.json)。
 - LINE SDK 的直接引用（含型別與轉匯出）由 LINE Integration 擁有。Account 判定主綁定與替代入口的 UID 能否識別同一帳戶，Firestore Adapter 在原交易讀取及提交。
+- 全域資源讀取依 [Core 契約所有權](../../src/core/README.md#全域資源契約所有權) 與 [Resource Relationship](../../src/contexts/domain-map.md#resource-relationship) 安置。Explore、Notification 和 Analytics 透過 Bootstrap 注入的來源公開契約讀取；來源負責當前資格及原始事實。衍生索引和分析資料由消費者透過出站 Adapter 管理，啟用依[全域資源驗收矩陣](../design/global-resource-views.md#6-驗收矩陣)。
+- Core 的外部匯入只允許既有 `resource/input.ts` 的 Valibot 純驗證。正式 Operation 契約只使用 Standard Schema 的共通形狀，傳輸 Adapter 執行解析。新增准入同時更新 Core 文件、AST 檢查及相應反例。
 - `pnpm check:architecture` 驗證目錄結構、指令鏈容量與引用路徑、框架與 Bootstrap 入口、AST 匯入、循環、執行環境及 Firestore 所有權，並比對操作契約清冊。`node tests/architecture/architecture.ts --view` 產生可比對的有向 JSON。
 - 依影響範圍選擇獨立驗收能力；完整回歸依 CI 或明確要求執行。驗收範圍與順序見 [pnpm 指南](pnpm.md#分階段與並行驗收)。檢查外部 HTTP 契約時從 [API 路由清冊](../../src/routes/api/README.md) 反查已登記入口。
 

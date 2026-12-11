@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
-import type { SearchHit } from '../../contexts/explore/contracts/client'
+import type { GlobalResource, SearchHit } from '../../contexts/explore/contracts/client'
 
 export function renderResourceLink(
-  hit: SearchHit,
+  hit: SearchHit | GlobalResource,
   { workspace, team }: { workspace?: string; team?: string },
 ) {
   switch (hit.kind) {
@@ -23,6 +23,32 @@ export function renderResourceLink(
         <Link
           to="/repositories/$ownerId/$repositoryId"
           params={{ ownerId: hit.ownerId, repositoryId: hit.id }}
+        >
+          {hit.title}
+        </Link>
+      )
+    case 'issue':
+      return (
+        <Link
+          to="/repositories/$ownerId/$repositoryId/issues/$issueNumber"
+          params={{
+            ownerId: hit.ownerId,
+            repositoryId: hit.repositoryId,
+            issueNumber: String(hit.number),
+          }}
+        >
+          {hit.title}
+        </Link>
+      )
+    case 'discussion':
+      return (
+        <Link
+          to="/repositories/$ownerId/$repositoryId/discussions/$discussionNumber"
+          params={{
+            ownerId: hit.ownerId,
+            repositoryId: hit.repositoryId,
+            discussionNumber: String(hit.number),
+          }}
         >
           {hit.title}
         </Link>

@@ -1,11 +1,9 @@
-export type ActivitySessionEvent = {
-  type: 'activity.checked-in' | 'activity.checked-out'
-  id: string
+import type { EventFact } from '../../../core/event/fact.ts'
+export type ActivitySessionEvent = EventFact<'activity.checked-in' | 'activity.checked-out'> & {
   repositoryId: string
   ownerId: string
   sessionId: string
   actorId: string
-  occurredAt: number
 }
 
 export type ActivityLocation = {

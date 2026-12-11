@@ -2,7 +2,12 @@
 import { parse } from 'valibot'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import { operateGroupSettings } from '../../../../bootstrap/operations/line-messaging/line-group-notifications.server.ts'
-import { conversationInput } from '../../../../contexts/interaction/contracts/operations/conversation.input.ts'
+import {
+  conversationTools,
+  operateConversation,
+  conversationReviewInbox,
+} from '../../../../bootstrap/operations/line-messaging/line-conversation.server.ts'
+import { conversationInput } from '../../../../contexts/conversation/contracts/operations/conversation.input.ts'
 import { lineBindingInput } from '../../../../contexts/interaction/contracts/operations/group-binding.input.ts'
 import { expectedActor, publicSearch, resourceFields } from '../../../../core/resource/input.ts'
 import { jsonEndpoint } from '../../../../infrastructure/http/response/json-endpoint.server.ts'
@@ -17,6 +22,10 @@ export function groupNotificationSettings({ request }: { request: Request }) {
         command.expectedSubject !== subject
       )
         return { status: 'forbidden' } as const
+      if (command.kind === 'tools')
+        return conversationTools(subject, undefined, command.includeDigestGroups)
+      if (command.kind === 'reviews') return conversationReviewInbox(subject)
+      if (command.kind === 'conversation') return operateConversation(subject, command.data)
       return operateGroupSettings(subject, command)
     }),
   )

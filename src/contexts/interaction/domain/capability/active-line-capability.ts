@@ -2,7 +2,7 @@ import type { GroupBinding } from '../binding/group-binding.ts'
 import type { LineCapability } from '../capability/capabilities.ts'
 
 export function activeLineCapability(
-  binding: GroupBinding,
+  binding: Pick<GroupBinding, 'state' | 'activatedAt' | 'capabilities'>,
   capability: LineCapability,
   occurredAt: number,
 ) {

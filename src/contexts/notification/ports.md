@@ -14,3 +14,5 @@
 **派送政策驗收。** 在工作排入後、傳送前停用群組能力或換綁 Repository，舊工作應停止。個人同一來源 Issue 的 Thread 和 Watch 可按各自生命週期重讀。[群組派送](../../../tests/integration/line-group-notifications.test.ts) · [Watch](../../../tests/integration/subscription.test.ts)
 
 **模組接線。** [收件匣接線](../../bootstrap/dependencies/notification/firestore/inbox.server.ts)先在讀寫交易核對各筆收件者及來源可見性，再使用 [Thread 規則](domain/inbox/thread.ts)計算旗標 Patch。技術 Adapter 維持現有資料格式。
+
+群組 Issue 關閉事件的入列與重送資格由 [Notification 接線](../../bootstrap/operations/notification/line-group-delivery.server.ts)管理。Interaction 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前公開、封存狀態。

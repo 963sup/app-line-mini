@@ -1,6 +1,5 @@
 import { resolveConversationDigest } from './conversation-digest.server.ts'
 import { mayDeliverLineGroup } from '../notification/line-group-delivery.server.ts'
-import { readRepositoryNotificationState } from '../repository/collaboration.server.ts'
 import type { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { withFirestoreTransactionScope } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { botClient } from '../../../infrastructure/integrations/line/messaging/client.server.ts'
@@ -26,11 +25,7 @@ export function sendLineDelivery(
       return db.runTransaction(
         (tx) =>
           withFirestoreTransactionScope(db, tx, (scope) =>
-            mayDeliverLineGroup(
-              scope,
-              { repositoryId, revision, groupId: delivery.request.to },
-              (id) => readRepositoryNotificationState(scope, id),
-            ),
+            mayDeliverLineGroup(scope, { repositoryId, revision, groupId: delivery.request.to }),
           ),
         { readOnly: true },
       )

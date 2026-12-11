@@ -1,6 +1,6 @@
 # TanStack Start 架構
 
-**狀態：V2 目標架構，逐項採納，非全面生效。** 日常開發先查[現行架構](architecture.md)。本文件的目標規則、圖面與遷移要求僅適用於本次核定的 V2 切片；通過適用驗收並同步生效規範後才成為現行約束。核對採納條件時直接查 [V2 遷移與驗收矩陣](#v2-遷移與驗收矩陣)。開頭目錄樹記錄遷移基準。
+**狀態：V2 目標架構，逐項採納，非全面生效。** 日常產品開發從[現行架構基準](architecture.md#現行架構基準)開始。本文件的目標規則、圖面與遷移要求僅適用於本次核定的 V2 切片；通過適用驗收並同步生效規範後才成為現行約束。核對採納條件時直接查 [V2 遷移與驗收矩陣](#v2-遷移與驗收矩陣)。開頭目錄樹記錄遷移基準。
 
 靜態依賴從呼叫者指向公開介面。操作執行時可以呼叫組裝注入的 Adapter。兩個方向由 Port 接合，Context 的 Domain 與 Application 可獨立於 Firebase、LINE 和 TanStack Start 執行。
 
@@ -523,6 +523,8 @@ Webhook 為 Inbound Adapter。使用原始 request body 與服務端 Channel Sec
 
 ### V2 遷移與驗收矩陣
 
+0022 七個 Context 的來源對照、交接與接線狀態見[職責移交映射](../../src/contexts/responsibility-transfer.md)。
+
 以下以 [`507d4ba`](https://github.com/963sup/app-line-mini/commit/507d4bafbbde3a2acf486bc407ddde99613c94f8) 為遷移前基準。各列的結果只涵蓋列出的入口與證據。遷移後應在對應列記錄實作提交、驗收命令或案例，以及實際結果。
 
 | ID  | 適用入口與基準差異                                                                                                                                                                     | 通過條件                                                                                                                               | 證據與狀態                                                                                                                                  |
@@ -540,12 +542,12 @@ Webhook 為 Inbound Adapter。使用原始 request body 與服務端 Channel Sec
 **本地遷移比對（M01–M07）。** 對上述基準的獨立 Git 檔案樹與遷移工作樹分別執行架構 AST 與正式 Vite Build。兩份 SSR manifest 的 59 組 RPC ID 與 handler 名稱逐筆相同。92 個 File Route、根路由、32 組 HTTP 方法與路徑、操作清冊及 49 個集合的所有者均相同。首次遷移（ed0bf0d）有 938 個生產模組、2,672 筆依賴引用。新增模組涵蓋帳戶綁定判定、有效註冊身分查詢、憑證交換、群組資源查詢、交談私訊及 Explore 客戶端契約。App 與 Routes 對跨域 index 的 55 筆直接引用已改用具名客戶端契約。跨域直接引用從 9 筆增至 10 筆，新增 Interaction 管理查詢對 Account 識別規則的使用。[具名消費者](../../src/contexts/context-mapping.json)
 
 - M01、M04 的 LINE 驗證由平台 Adapter 執行，Account 用例決定已驗證身分能否交換登入憑證。Firebase Session 仍由原入口處理。[憑證交換](../../src/contexts/account/application/commands/identity/exchange-line-credential.ts)
-- M02、M03 的群組摘要私訊、資源授權經 Interaction 具名用例，Bot 官方帳號查核與標記已讀經 LINE Adapter。來源交易、Webhook 驗簽與 worker 的租約仍依原接線。197 個 Node／Emulator 案例通過，含 Webhook 批次失敗及重送。[私訊用例](../../src/contexts/interaction/application/commands/conversation/deliver-conversation-response.ts)
+- M02、M03 的群組摘要私訊、資源授權經 Interaction 具名用例，Bot 官方帳號查核與標記已讀經 LINE Adapter。來源交易、Webhook 驗簽與 worker 的租約仍依原接線。197 個 Node／Emulator 案例通過，含 Webhook 批次失敗及重送。[私訊用例](../../src/contexts/conversation/application/commands/conversation/deliver-conversation-response.ts)
 - M05、M06 的 SDK 所有權、App 與 Routes 的客戶端契約、具名跨域消費者已納入架構檢查，包含負向測試。以四個合成服務端設定值建立正式產物，201 個 Client 檔案均未出現這些值。從瀏覽器入口追蹤執行期依賴至 RPC 邊界，Rich Menu 的 grid 保留唯一 Bot SDK 型別引用。執行期證據以實際通過的環境為限，受控 LINE Channel 的平台送達與裝置驗收待執行。
 
 **本地驗收結果。** `pnpm verify:full` 外層退出碼為 0。主 Playwright 套件 65 項通過、4 項跳過，其中 3 項需啟用真實 OpenAI，1 項需 Google Maps 瀏覽器測試金鑰。Firebase 與 Rich Menu 專項通過。全庫命令執行期間另完成 Account 登入資格與瀏覽器依賴檢查調整；最終程式快照另跑 197 項 Node／Emulator 測試、3 項 Firebase 身分測試、架構、型別、格式、Lint、正式 Build 與 Bundle 檢查，均通過。正式 LINE 真機送達仍待驗收。
 
-**M02 接線複核。** 註冊 postback 交由 LINE Adapter 核對官方帳號，Account 決定既有綁定及註冊結果。Webhook 即時回覆與標記已讀由 LINE Adapter 執行；群組摘要的接收者及簽到資格由 Interaction 與來源 Repository 判定。背景 worker 的 command 分支執行登記的 handler，reply 分支使用原事件的回覆憑證，平台回覆 400 時結束該筆工作；outbox 分支重新查核來源資格，依固定 retry key 處理 Push 已接受、暫時失敗及拒絕。每日摘要只允許為本人設定，取消不需查核收件人。[簽到資格](../../src/contexts/interaction/application/queries/binding/authorize-bound-attendance.ts) · [摘要收件人驗收](../../src/contexts/interaction/tests/application/conversation/digest-recipient.test.ts) · [背景工作接線](../../src/bootstrap/operations/line-messaging/line-worker.server.ts)
+**M02 接線複核。** 註冊 postback 交由 LINE Adapter 核對官方帳號，Account 決定既有綁定及註冊結果。Webhook 即時回覆與標記已讀由 LINE Adapter 執行；群組摘要的接收者及簽到資格由 Interaction 與來源 Repository 判定。背景 worker 的 command 分支執行登記的 handler，reply 分支使用原事件的回覆憑證，平台回覆 400 時結束該筆工作；outbox 分支重新查核來源資格，依固定 retry key 處理 Push 已接受、暫時失敗及拒絕。每日摘要只允許為本人設定，取消不需查核收件人。[簽到資格](../../src/contexts/interaction/application/queries/binding/authorize-bound-attendance.ts) · [摘要收件人驗收](../../src/contexts/conversation/tests/application/conversation/digest-recipient.test.ts) · [背景工作接線](../../src/bootstrap/operations/line-messaging/line-worker.server.ts)
 
 **本次實作及回歸。** [85a4353](https://github.com/963sup/app-line-mini/commit/85a43536484cd093cfa5a73a5cc641cd24d5643a) 已整合簽到與摘要收件資格。`pnpm verify:full` 退出碼 0，198 項 Node／Emulator 測試通過，主 Playwright 65 項通過、4 項跳過（真實 OpenAI 3 項、地圖選址 1 項）。Firebase 與 Rich Menu 專項通過。M05 受控 LINE Channel 真機送達待驗收。
 
@@ -587,7 +589,49 @@ V1 歷史遷移紀錄所使用的工作樹以 `7074b2b32786` 為 HEAD，當時�
 - 根層及 src 指引維護共同決策；目錄只在有獨有約束時加入指引。業務規格與術語由來源 CONTEXT.md、language.md 維護。
 - `pnpm check:architecture` 驗證目錄結構、指令鏈容量與引用路徑、框架與 Bootstrap 入口、AST 匯入、循環、執行環境及 Firestore 所有權，並比對操作契約清冊。`node tests/architecture/architecture.ts --view` 產生可比對的有向 JSON。
 - 現行驗收入口與順序沿用 [pnpm 指南](pnpm.md#分階段與並行驗收)。各遷移項目的生效證據依 [V2 遷移與驗收矩陣](#v2-遷移與驗收矩陣) 確認。
+- 跨層開發可從[八種正式執行路徑](../../src/README.md#完整執行路徑)定位入口、來源契約與定向測試。各層依賴與啟用條件仍以生效矩陣及作用域指引為準。
 
 [原始碼指引](../../src/AGENTS.md) · [操作清冊](operations.md) · [架構檢查](../../tests/architecture/architecture.ts) · [TanStack 版本與驗收](tanstack.md)
 
 群組訊息收集能力的依賴、集合歸屬與驗收條件由[群組訊息治理契約](../design/line-group-message-policy.md#驗收)定義。交付該能力時，架構檢查與隔離環境的生命週期驗收須一併納入。
+
+### 0022 領域權責切換
+
+M06 的生效規則及範圍見 [0022](../decisions/README.md#decision-0022)、[現行架構](architecture.md)與各作用域指引。工作樹以 f8c3745 為基準比對。M07 的 AST 保留 152 個原框架入口及 13 筆具名直接跨域依賴，只有五個新 HTTP 檔案路由。隔離基準與變更後的正式 SSR 建置保留同一組 59 個 RPC ID 及 handler。全部 32 組既有 HTTP 方法與路徑保留，另新增五組有身分驗證的 POST。根集合由 50 增至 55，只有 Conversation 的兩個既有集合變更所有者，實體名稱、索引及 TTL 維持原設定。[移交映射](../../src/contexts/responsibility-transfer.md) · [HTTP 清冊](../../src/routes/api/README.md)
+
+### 0022 職責收斂複核
+
+以 0022 交付後的工作樹作為本輪基準。Graphify 和 Repomix 建立正反向依賴視圖，TypeScript Native LSP 追查 15 個 Context 的代表符號及受影響入口。AST 比對保留 43 個有程式的 Domain Module、157 個框架入口及 55 個根集合所有者。具名直接跨域匯入由 13 筆降為 12 筆，移除 Interaction 舊交談查核對 Account 的直接參照。掃描到的生產模組匯入圖無循環。正式建置維持 59 組 RPC ID 與 handler，HTTP 清冊維持 37 組方法及路徑。[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map) · [直接匯入](../../src/contexts/context-mapping.json)
+
+Conversation 持有適用的收集範圍、附件及候選重算。Interaction 提供在席、啟用狀態及歸屬世代。通知入列及重送路徑共用 Notification 的來源查核。Repository 同一快照提供完整讀權、有效 Owner 資格與歸屬世代，庫內 Workflow Run 與跨庫後續工作、個人成就各由自己的用例提交。目的 Issue 建立仍沿用同一 Repository 來源交易。[來源與協作](../../src/contexts/README.md#具名跨域契約) · [作用域驗證](../../tests/integration/context-activation.test.ts)
+
+### 0022 架構穩定性複核
+
+逐筆取自本輪 AST 的直接消費者。歸屬、公開入口與現行登記以 [Context Mapping](../../src/contexts/context-mapping.json) 和 [具名跨域契約](../../src/contexts/README.md#具名跨域契約) 為準。下表記錄本輪核對理由。
+
+| 消費端與檔案 | 提供端 | 現行用途與裁定 |
+| --- | --- | --- |
+| IAM [Owner 資格輸入](../../src/contexts/iam/contracts/operations/membership/change-owner-eligibility.input.ts) | Account | 共用帳戶識別、成員識別與名冊版本契約。資格命令由 IAM 定義。 |
+| IAM [Team 成員輸入](../../src/contexts/iam/contracts/operations/membership/change-team-membership.input.ts) | Account | 同時核對 Team 識別。Team 歸屬與名冊的版本由 Account 提供。 |
+| Interaction [群組設定](../../src/contexts/interaction/application/commands/binding/manage-line-group.ts) | Account | 保留舊 Repository 通知設定的組織作用域判斷。 |
+| Interaction [綁定出勤資格](../../src/contexts/interaction/application/queries/binding/authorize-bound-attendance.ts) | Account | 辨識組織來源後核對綁定歸屬。Repository 裁定出勤。 |
+| Interaction [綁定作用域](../../src/contexts/interaction/application/queries/binding/resolve-line-resource.ts) | Account | 按組織、Owner 與 Team 識別解析資源。當前治理資格由組裝取得。 |
+| Notification [關閉事件處理](../../src/contexts/notification/application/event-handlers/delivery/line-group-issue-closed.ts) | Interaction | 沿用能力生效時點與綁定世代規則。通知入列及派送由 Notification 裁定。 |
+| Notification [群組通知出站 Port](../../src/contexts/notification/application/ports/out/delivery/group-notification-sources.ts) | Interaction | 收斂到派送實際消費的綁定與能力欄位。 |
+| Project [建立輸入](../../src/contexts/project/contracts/operations/project/create-project.contract.ts) | Account | 共用可選組織作用域的輸入契約。Project 負責建立操作。 |
+| Project [清單輸入](../../src/contexts/project/contracts/operations/project/list-my-projects.contract.ts) | Account | 共用組織與會話主體的識別驗證。Project 負責查詢邊界與投影。 |
+| Project [生命週期輸入](../../src/contexts/project/contracts/operations/project/manage-project.contract.ts) | Account | 沿用組織識別規則。Project 管理改名、關閉、重開、刪除與版次。 |
+| Repository [授權輸入](../../src/contexts/repository/contracts/operations/access/manage-access.input.ts) | Account | 沿用組織與 Team 識別，Repository 核對庫和指派作用域。 |
+| Repository [角色接點](../../src/contexts/repository/contracts/repository-role.ts) | IAM | 角色值與驗證同源。傳輸驗證及資料寫入 Port 共用此接點。 |
+
+局部開發由 [需求索引](../../src/contexts/README.md#從需求找到修改點)定位模型、用例、接線及測試。固定證據、同交易來源查核與事件訂閱維持具名合作。源事件發布與目的消費分別沿用既有 Repository Event Bus 交易及去重條件。[執行期協作](../../src/contexts/README.md#具名跨域契約)
+
+TypeScript Native LSP 取樣 43 個 Domain Module 並追查跨域與組裝契約。AST 確認本輪前後均有 12 筆直接依賴，產生的靜態依賴圖無循環。157 個框架入口及 55 個根集合所有權維持一致。型別、架構、操作契約及 API 文件檢查通過。定向驗證包含 3 項純測試及 8 項 Emulator 整合案例。群組通知案例涵蓋離群與重送，庫授權案例涵蓋具名角色及當前來源權限。
+
+### Tools 語意移交
+
+既有 LINE 確認與 Tools 入口沿用原契約。Conversation 保存人工確認及來源證據，Bootstrap 在原交易組裝目的域命令。Project 持有獨立待辦，Schedule 持有曆日行程與提醒，Content 持有限制原讀者的公告，Finance 持有待補證據草稿。Automation 評估摘要觸發，派送沿用現有路徑。Project 與 Schedule 分別新增 `projectTasks` 和 `scheduleCalendarEntries` 根集合。以政策世代、來源類型、識別及版本建立冪等鍵，連同原始庫歸屬世代查核。歷史資料透過既有命令採納，查詢維持唯讀。[目的域接線](../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts)
+
+#### Tools 生命週期
+
+Tools 沿用既有 LINE 群組操作入口，新增目的域日期修改、Schedule 取消、Content 撤回及 Finance 申報的具名命令。Project 和 Schedule 以目前日期避免覆蓋較新的安排。取消與撤回保留原識別，背景摘要重新讀取有效日期及狀態。Finance 固定同庫收據版本後，在同一交易將草稿轉為正式核銷案件。[瀏覽器旅程](../../tests/browser/line-group-notifications.spec.ts) · [交易驗證](../../tests/integration/line-conversation.test.ts)

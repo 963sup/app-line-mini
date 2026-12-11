@@ -1,3 +1,4 @@
+import { performExpenseClaim } from '../../src/bootstrap/operations/finance/expense-claim.server.ts'
 import { startPlatform } from '../../mocks/line/simulator/line-api-simulator.ts'
 import { botToken } from '../../mocks/fixtures/line-api-fixtures.ts'
 import assert from 'node:assert/strict'
@@ -11,9 +12,9 @@ import {
   collectConversationEvents,
 } from '../../src/bootstrap/operations/line-messaging/line-conversation.server.ts'
 import { enqueueConversationDigests } from '../../src/bootstrap/operations/line-messaging/conversation-digest.server.ts'
-import { digestDay, nextDigestSlot } from '../../src/contexts/interaction/contracts/application.ts'
-import { conversationInput } from '../../src/contexts/interaction/contracts/operations/conversation.input.ts'
-import type { SummaryProvider } from '../../src/contexts/interaction/contracts/index.ts'
+import { digestDay, nextDigestSlot } from '../../src/contexts/conversation/contracts/application.ts'
+import { conversationInput } from '../../src/contexts/conversation/contracts/operations/conversation.input.ts'
+import type { SummaryProvider } from '../../src/contexts/conversation/contracts/index.ts'
 import { conversationEvents } from '../../src/infrastructure/integrations/line/messaging/group/conversation-event.ts'
 import {
   processDelivery,
@@ -23,8 +24,8 @@ import {
 import { deliverConversationSummary } from '../../src/infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
 import { receive } from '../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts'
 import { lineGroupBindings } from '../../src/infrastructure/persistence/interaction/firestore/line-group-bindings.server.ts'
-import { conversations } from '../../src/infrastructure/persistence/interaction/firestore/conversation.server.ts'
-import type { Conversation } from '../../src/contexts/interaction/contracts/persistence.ts'
+import { conversations } from '../../src/infrastructure/persistence/conversation/firestore/conversation.server.ts'
+import type { Conversation } from '../../src/contexts/conversation/contracts/persistence.ts'
 import { firestoreTest } from '../support/firestore.ts'
 
 test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及撤權使摘要失效', async (t) => {
@@ -368,6 +369,107 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   assert.deepEqual((await conversationReviewInbox(subject, db)).reviews, [])
   await run('conversation-delete-message', { messageId: 'review' })
   assert.deepEqual(await confirm(), { status: 'conflict' })
+  assert.deepEqual((await conversationTools(subject, db)).items, [])
+  const tools = [
+    message('tool-task', '待辦：查驗存貨'),
+    message('tool-reminder', '提醒：2026-12-15 通知值班'),
+    message('tool-announcement', '公告：工區暫停開放'),
+    message('tool-expense', '報帳：TWD 27.50 車資'),
+  ]
+  await sending(tools)
+  for (const row of (await conversationReviewInbox(subject, db)).reviews)
+    assert.equal((await run('conversation-confirm', row)).status, 'ok')
+  const toolRows = (await conversationTools(subject, db)).items
+  assert.equal(toolRows.length, tools.length)
+  for (const item of toolRows.filter((row) => ['task', 'reminder'].includes(row.item.kind))) {
+    const complete = () => run('conversation-complete-item', item)
+    assert.deepEqual(await Promise.all([complete(), complete()]), [
+      { status: 'ok' },
+      { status: 'ok' },
+    ])
+    const completed = (await conversationTools(subject, db)).items.find(
+      (row) => row.sourceId === item.sourceId,
+    )
+    assert.ok(completed?.completedAt)
+  }
+  const task = (await db.collection('projectTasks').get()).docs[0]!.data()
+  assert.equal(task.value.dueOn, null)
+  assert.equal('projectId' in task.value, false)
+  assert.equal(task.source.id, 'tool-task')
+  const calendar = (await db.collection('scheduleCalendarEntries').get()).docs.map((doc) =>
+    doc.data(),
+  )
+  assert.equal(calendar.length, 2)
+  assert.ok(calendar.every(({ value }) => value.date === '2026-12-15' && !('startsAt' in value)))
+  const announcement = (await db.collection('contentAnnouncements').get()).docs[0]!.data()
+  assert.equal(announcement.value.sourceSubject, subject)
+  const expense = (await db.collection('financeExpenseClaims').get()).docs[0]!.data()
+  assert.equal(expense.value.state, 'awaiting-evidence')
+  assert.equal(expense.value.amount, '27.50')
+  assert.equal('evidence' in expense.value, false)
+  const expenseRow = toolRows.find((row) => row.item.kind === 'expense')!
+  const receipt = { fileId: 'tool-receipt', revisionId: 'tool-revision' }
+  assert.equal(
+    (await run('conversation-submit-expense', { ...expenseRow, evidence: receipt })).status,
+    'invalid',
+  )
+  assert.equal((await db.collection('financeExpenseClaims').get()).size, 1)
+  await db
+    .doc('fileRevisions/' + receipt.revisionId)
+    .set({ repositoryId: 'repo', fileId: receipt.fileId, version: 1 })
+  const submit = () => run('conversation-submit-expense', { ...expenseRow, evidence: receipt })
+  assert.deepEqual(await Promise.all([submit(), submit()]), [{ status: 'ok' }, { status: 'ok' }])
+  assert.equal(
+    (
+      await run('conversation-submit-expense', {
+        ...expenseRow,
+        evidence: { ...receipt, revisionId: 'other' },
+      })
+    ).status,
+    'conflict',
+  )
+  const claims = await db.collection('financeExpenseClaims').get()
+  assert.equal(claims.size, 1)
+  const claim = claims.docs[0]!.data()
+  assert.equal(claim.amount, 2750)
+  assert.equal(claim.currency, 'TWD')
+  assert.deepEqual(claim.evidence, receipt)
+  assert.equal(claim.conversationSource.originalAmount, '27.50')
+  assert.equal(claim.conversationSource.id, 'tool-expense')
+  const approval = {
+    ownerId,
+    repositoryId: 'repo',
+    id: claim.id,
+    action: 'approve',
+    version: 1,
+  } as const
+  assert.equal((await performExpenseClaim({ subject }, approval, db)).status, 'conflict')
+  const otherOwner = 'finance-reviewer'
+  await db
+    .doc('accounts/' + ownerId)
+    .set({ members: [subject, otherOwner], directOwners: [subject, otherOwner] }, { merge: true })
+  assert.equal((await performExpenseClaim({ subject: otherOwner }, approval, db)).status, 'ok')
+  assert.equal((await submit()).status, 'ok')
+  assert.equal(
+    (await conversationTools(subject, db)).items.find((row) => row.item.kind === 'expense')?.expense
+      ?.state,
+    'approved',
+  )
+  assert.deepEqual((await conversationTools(otherOwner, db)).items, [])
+  const announcementRow = toolRows.find((row) => row.item.kind === 'announcement')!
+  assert.equal((await run('conversation-withdraw-announcement', announcementRow)).status, 'ok')
+  assert.equal((await run('conversation-withdraw-announcement', announcementRow)).status, 'ok')
+  assert.equal(
+    (await conversationTools(subject, db)).items.some((row) => row.item.kind === 'announcement'),
+    false,
+  )
+  const snapshot = await db.runTransaction((tx) =>
+    conversations(db, scope.destination, scope.groupId).read(tx),
+  )
+  assert.ok(snapshot?.messages.every((row) => row.completedAt === undefined))
+  for (const item of tools) await run('conversation-delete-message', { messageId: item.message.id })
+  assert.equal((await submit()).status, 'conflict')
+  assert.equal((await db.collection('financeExpenseClaims').get()).size, 1)
   assert.deepEqual((await conversationTools(subject, db)).items, [])
   const first = message('first', '第一則')
   assert.equal((await sending([first], false)).status, 403)

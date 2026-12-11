@@ -1,3 +1,4 @@
+import type { EventFact, VersionedOccurrence } from '../../../../core/event/fact.ts'
 export function issueText(value: unknown, required: boolean) {
   if (typeof value !== 'string' || value.length > 8192 || (required && !value.trim()))
     throw new Error('Issue 內容長度無效')
@@ -5,6 +6,15 @@ export function issueText(value: unknown, required: boolean) {
 }
 
 export type CloseReason = 'completed' | 'not_planned' | 'duplicate'
+
+export type IssueClosed = EventFact<'issue.closed'> &
+  VersionedOccurrence & {
+    repositoryId: string
+    issueId: string
+    number: number
+    actorId: string
+    reason: CloseReason
+  }
 
 export type IssueChange =
   | { action: 'assign'; assigneeId: string | null }

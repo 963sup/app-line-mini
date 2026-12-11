@@ -114,3 +114,16 @@ Conversation Scope 表示聊天來源（群組或 1:1）。Interaction Surface �
 [Webhook 及動作規格](https://developers.line.biz/en/reference/messaging-api/) · [LINE 事件入口](../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) · [Repository 活動](../../src/bootstrap/operations/repository/activity.server.ts)
 
 群組命令結果與訊息本文屬不同資料。Conversation 依[群組訊息治理契約](line-group-message-policy.md)決定範圍、處理與刪除。已有手動啟用的摘要入口，未提供聊天歷史瀏覽。
+
+## 六種資源的綁定契約
+
+User 由本人管理，Enterprise、Organization 與 Team 使用所屬帳戶的管理資格。Repository 沿用個人或組織管理資格。Project 的目標契約使用專案 ID 定位，由 Project 提供當前 Owner 與建立世代，IAM 在同一交易判定專案管理權。Project 接入前，既有五種資源已共用設定入口。
+
+|資源|可設定的能力|
+|---|---|
+|User、Enterprise、Organization、Team、Project|僅管理群組配對|
+|Repository|attendance、issue-closed，再依活動與通知政策篩選|
+
+配對由群組及完整 ResourceScope 定位。查詢須重新授權；新增消耗限時查核憑據，停用保留配對，解除後重新綁定形成新 revision。能力生效時間與綁定世代限制過期事件。分派遇到多個合格目標時須停止並要求明確目標；綁定、在席與能力開關都不能授予來源操作權。群聊收集另由 Conversation 政策決定。
+
+依賴方向為 App → Interaction 公開契約；Bootstrap → Interaction、來源 Context 與 IAM；Firestore Adapter 實作 Interaction Port。設定頁共用同一 Query、Mutation 及操作輸入。新增種類時只擴充識別、來源定位及授權，按需登記能力與來源操作。

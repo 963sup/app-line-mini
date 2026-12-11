@@ -1,3 +1,4 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { firestoreRepositoryScope } from '../../repository/access.server.ts'
 import { firestoreContracts } from '../../../dependencies/contract/firestore/contract.server.ts'
@@ -5,7 +6,7 @@ import { writeContract } from '../../../../contexts/contract/contracts/applicati
 import type { ContractWriteIntent } from '../../../../contexts/contract/contracts/application.ts'
 
 export async function writeContractForActor(
-  { subject }: { subject: string },
+  { subject }: Principal,
   { repositoryId, ...intent }: ContractWriteIntent & { repositoryId: string },
 ) {
   const db = adminFirestore()

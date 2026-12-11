@@ -1,0 +1,4 @@
+export { manageAnnouncement } from '../application/commands/announcement/manage-announcement.ts'
+export type { AnnouncementCommand } from '../domain/announcement/announcement.ts'
+export { manageRestrictedAnnouncement } from '../application/commands/announcement/manage-restricted-announcement.ts'
+export type { RestrictedAnnouncement } from '../domain/announcement/restricted-announcement.ts'

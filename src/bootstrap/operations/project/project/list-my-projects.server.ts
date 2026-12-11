@@ -1,10 +1,12 @@
+import { matchesExpectedSubject } from '../../../../core/authorization/expected-subject.ts'
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 import { listMyProjects } from '../../../../contexts/project/contracts/application.ts'
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
 
 export async function listMyProjectsForActor(
-  { subject }: { subject: string },
+  { subject }: Principal,
   {
     organizationId,
     expectedSubject,
@@ -16,8 +18,7 @@ export async function listMyProjectsForActor(
     summaryOnly?: true
   },
 ) {
-  if (expectedSubject !== undefined && expectedSubject !== subject)
-    return { status: 'forbidden' } as const
+  if (!matchesExpectedSubject(subject, expectedSubject)) return { status: 'forbidden' } as const
   const store = firestoreProjects(adminFirestore())
   if (organizationId) {
     const scope = await readResourceOwnerAccess(subject, organizationId)

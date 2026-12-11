@@ -1,3 +1,4 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
@@ -7,7 +8,7 @@ import {
 } from '../../../../contexts/project/contracts/application.ts'
 
 export async function manageIssueItemsForActor(
-  { subject }: { subject: string },
+  { subject }: Principal,
   command: ManageIssueItemsCommand & { projectId: string },
 ) {
   const store = firestoreProjects(adminFirestore())

@@ -1,7 +1,8 @@
+import type { Principal } from '../../../../../core/identity/principal.ts'
 import type { AccountAccess } from '../../ports/out/directory/read-account.ts'
 
 export async function readAccount(
-  actor: { subject: string },
+  actor: Principal,
   input: { accountId?: string },
   access: AccountAccess,
 ) {

@@ -476,6 +476,13 @@ function checkLayerEdge(source: string, target: string, message: string, typeOnl
     assert.ok(!serverModule.test(target), message + ' 瀏覽器不得匯入 Server')
   if (serverModule.test(source) && !typeOnly)
     assert.ok(!browserModule.test(target), message + ' Server 不得匯入瀏覽器實作')
+  if (to === 'infrastructure' && owner === 'execution')
+    assert.ok(
+      from === 'bootstrap' &&
+        source.endsWith('.server.ts') &&
+        target === 'infrastructure/execution/poll.server.ts',
+      message + ' 執行機制僅由 Bootstrap 經具名 Server 入口組裝',
+    )
   if (from === 'app' && to === 'routes')
     assert.ok(
       owner === 'functions' && target.endsWith('.functions.ts'),
@@ -608,6 +615,27 @@ function checkLayerEdge(source: string, target: string, message: string, typeOnl
   }
 }
 
+function checkCoreEffects(value: unknown, location: string) {
+  if (!value || typeof value !== 'object') return
+  const node = value as Expression
+  const callee = node.callee
+  if (node.type === 'CallExpression' || node.type === 'NewExpression') {
+    const member = callee?.computed ? callee.property?.value : callee?.property?.name
+    const api =
+      callee?.name ?? (callee?.object?.name && member && `${callee.object.name}.${member}`)
+    const ambientDate =
+      api === 'Date' && (node.type === 'CallExpression' || !node.arguments?.length)
+    assert.ok(
+      !ambientDate &&
+        !/^(?:fetch|setTimeout|setInterval|Date\.now|Math\.random|performance\.now|crypto\.(?:randomUUID|getRandomValues)|globalThis\.(?:fetch|setTimeout|setInterval))$/.test(
+          String(api),
+        ),
+      location + ' Core 不可呼叫非確定性或 I/O API ' + String(api),
+    )
+  }
+  for (const child of Object.values(node)) checkCoreEffects(child, location)
+}
+
 function checkPresentationCalls(value: unknown, location: string) {
   if (!value || typeof value !== 'object') return
   const node = value as Expression
@@ -737,6 +765,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       (layer === 'routes' && area !== 'api' && area !== 'functions')
     )
       checkPresentationCalls(parsed.program, source)
+    if (layer === 'core') checkCoreEffects(parsed.program, source)
     const lineAt = sourceLines(content)
     const imports = new Set<string>()
     edges.set(file, imports)
@@ -952,6 +981,11 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
           message,
         )
       if (!specifier.startsWith('.') && !specifier.startsWith('@/') && !isAbsolute(specifier)) {
+        if (layer === 'core')
+          assert.ok(
+            specifier === 'valibot' && source === 'core/resource/input.ts',
+            message + ' Core 外部依賴須符合白名單',
+          )
         assert.ok(
           isBuiltin(specifier) || findPackageJSON(specifier, pathToFileURL(file)),
           '無法解析 ' + message,

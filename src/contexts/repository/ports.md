@@ -28,3 +28,7 @@
 **Issue 關係模組的拆分驗收。** 保留既有 `manage-issue-relations` 入口；測跨庫改掛時舊父項、新父項與子項的權限，兩筆同時掛接只能形成一個父項。失敗後重讀圖與來源 Issue，不能留下半次改掛。測試應走現行寫入 Port，保留按關係種類競爭的交易。[整合案例](tests/integration/issue/manage-issue-relations.test.ts)
 
 **模組接線。** [關係圖寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)接收端點及關係意圖。[圖規則](domain/issue-relation-graph/relations.ts)檢查同類邊；[交易組裝](../../bootstrap/dependencies/repository/firestore/relations.server.ts)提供兩端事實、當前授權及版本。對外 Operation 仍以既有 Issue 路徑接入。
+
+[來源協作契約](../../bootstrap/operations/repository/collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
+
+角色欄位依 [IAM 角色契約](../iam/contracts/index.ts) 驗證。Repository 的[角色接點](contracts/repository-role.ts)供授權輸入與寫入 Port 共用，角色指派與庫版本仍由 Repository 提交。

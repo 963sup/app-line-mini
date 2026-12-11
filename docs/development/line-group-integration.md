@@ -57,3 +57,5 @@ pnpm firebase:exec 'pnpm exec playwright test tests/browser/line-group-notificat
 在合資格的公開、未封存組織庫啟用「Issue 關閉通知」。由具權限的操作者進入該庫 Issues，開啟一個 Issue 並按「關閉 Issue」。Repository 事件經 Notification 資格檢查後入列，由 LINE worker 發送。先用 Emulator 確認待送紀錄與送出前重查，再以正式或測試 Channel 的真實群組驗收收到通知。群組停用、解除綁定、Bot 離群或來源不再符合資格時，待送工作不投遞。 [Issue 操作](../../src/app/features/repository/issue/repository-issues.tsx) · [派送驗收](../../tests/integration/line-group-notifications.test.ts)
 
 群組內容收集依[群組訊息治理契約](../design/line-group-message-policy.md)定義授權、告知、用途及生命週期驗收。現有群組設定面板只管理綁定與已交付能力。
+
+新增資源先按[六種資源的綁定契約](../design/line-group-interaction.md#六種資源的綁定契約)核對種類與來源。使用持久 ID，於設定交易內讀取 Owner、建立世代與管理權，再將同一設定元件掛在資源管理頁。能力清單可為空。驗收至少覆蓋未授權讀寫、不同種類使用相同 ID、資源重建及既有 Repository 入口。

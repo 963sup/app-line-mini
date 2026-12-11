@@ -190,6 +190,16 @@ export const run = createServerFn({method:'POST'}).validator(contract.input).han
     rpc.replace('contract.outputFor(data)', 'contract.outputFor(otherInput)'),
   )
   assert.match(check().stderr, /handler must return validated output/)
+  const checkedSelector =
+    "import { operationOutputFor as selectOutput } from '../../../../core/operation/contract.ts'\n" +
+    rpc.replace('contract.outputFor(data)', 'selectOutput(contract, data)')
+  writeFileSync(join(cwd, module), checkedSelector)
+  const sharedSelector = check()
+  assert.equal(sharedSelector.status, 0, sharedSelector.stderr)
+  for (const args of ['otherContract, data', 'contract, otherInput']) {
+    writeFileSync(join(cwd, module), checkedSelector.replace('contract, data', args))
+    assert.match(check().stderr, /handler must return validated output/)
+  }
   const sameResult = definition
     .replace(', output: addResult', '')
     .replace(', output: removeResult', '')

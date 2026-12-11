@@ -1,4 +1,5 @@
 import { expect, test, type Page, type APIRequestContext } from '@playwright/test'
+import { addDays, format } from 'date-fns'
 import { createHmac } from 'node:crypto'
 import { mockOwnerToken, mockChannelSecret, mockSubject } from '../../mocks/config/mock-values.ts'
 import { groupLookupWebhook, groupMessageWebhook } from '../../mocks/fixtures/line-webhook.ts'
@@ -876,4 +877,115 @@ test('每日群組摘要與未結提醒經本人授權、確認、排程重送�
   } finally {
     await platform.close()
   }
+})
+
+test('Tools 五類事項保留來源並走各域生命週期', async ({ page, request, baseURL }) => {
+  test.setTimeout(150_000)
+  const { headers, repositoryPath, resource, groupId, deliver } = await boundRepository({
+    page,
+    request,
+    baseURL,
+  })
+  const scope = { resource, groupId, destination: mockSubject }
+  const enabled = await page.request.post('/api/line/group-notifications', {
+    headers,
+    data: {
+      ...scope,
+      action: 'conversation-enable',
+      authors: [mockSubject],
+      retentionHours: 1,
+      membersNotifiedAndAuthorized: true,
+      notice: '測試群組已告知',
+    },
+  })
+  expect(enabled.ok()).toBe(true)
+  const label = crypto.randomUUID().slice(0, 8)
+  const date = format(addDays(new Date(), 2), 'yyyy-MM-dd')
+  const later = format(addDays(new Date(), 5), 'yyyy-MM-dd')
+  const names = ['盤點', '會勘', '集合', '車資', '出發'].map((name) => name + label)
+  const messages = [
+    '待辦：' + names[0],
+    '行程：' + date + ' ' + names[1],
+    '公告：' + names[2],
+    '報帳：TWD 27.50 ' + names[3],
+    '提醒：' + date + ' ' + names[4],
+  ]
+  const body = JSON.stringify({
+    destination: mockSubject,
+    events: messages.map((text) => {
+      const id = crypto.randomUUID()
+      return {
+        mode: 'active',
+        type: 'message',
+        timestamp: Date.now(),
+        webhookEventId: id,
+        source: { type: 'group', groupId, userId: mockSubject },
+        message: { type: 'text', id, text },
+      }
+    }),
+  })
+  await deliver({
+    body,
+    eventId: crypto.randomUUID(),
+    signature: createHmac('sha256', mockChannelSecret).update(body).digest('base64'),
+  })
+  await openConversationPage(page, '/notifications', 'conversation-review-inbox')
+  for (const text of messages) {
+    const row = page.getByRole('listitem').filter({ hasText: text })
+    await row.getByRole('button', { name: '確認', exact: true }).click()
+    await expect(row).toHaveCount(0)
+  }
+  const toolRow = (index: number) => page.getByRole('listitem').filter({ hasText: names[index] })
+  const openTools = (view: string) =>
+    openConversationPage(page, '/tools/' + view, 'conversation-tools')
+  await openTools('tasks')
+  const task = toolRow(0)
+  await task.getByRole('button', { name: '更改日期' }).click()
+  await task.getByLabel('安排日期').fill(later)
+  await task.getByRole('button', { name: '儲存日期' }).click()
+  await expect(task).toContainText(later)
+  await task.getByRole('button', { name: '結案', exact: true }).click()
+  await expect(task).toHaveCount(0)
+  await page.getByRole('button', { name: '查看已結案' }).click()
+  await expect(task).toContainText('已結案')
+  await openTools('calendar')
+  await page.getByRole('button', { name: '未來 90 天議程' }).click()
+  const event = toolRow(1)
+  await event.getByRole('button', { name: '更改日期' }).click()
+  await event.getByLabel('安排日期').fill(later)
+  await event.getByRole('button', { name: '儲存日期' }).click()
+  await expect(event).toContainText(later)
+  await event.getByRole('button', { name: '取消安排' }).click()
+  await expect(event).toHaveCount(0)
+  await openTools('announcements')
+  const announcement = toolRow(2)
+  await announcement.getByRole('button', { name: '撤回公告' }).click()
+  await expect(announcement).toHaveCount(0)
+  await openTools('reminders')
+  const reminder = toolRow(4)
+  await reminder.getByRole('button', { name: '結案', exact: true }).click()
+  await expect(reminder).toHaveCount(0)
+  await page.getByRole('button', { name: '查看已結案' }).click()
+  await expect(reminder).toContainText('已結案')
+  await page.goto(repositoryPath)
+  await page.getByRole('link', { name: 'Files', exact: true }).click()
+  await page.getByText('New file', { exact: true }).click()
+  await page.getByLabel('檔案名稱').fill('車資收據')
+  await page.getByLabel('上傳檔案').setInputFiles({
+    name: 'receipt.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('TWD 27.50'),
+  })
+  await page.getByRole('button', { name: '建立檔案' }).click()
+  await expect(page.getByRole('link', { name: '車資收據', exact: true })).toBeVisible()
+  await openTools('expenses')
+  const expense = toolRow(3)
+  await expect(expense).toContainText('TWD 27.50 · 待補證據')
+  await expense.getByRole('button', { name: '補上收據' }).click()
+  await expense.getByLabel('證據檔案').selectOption({ label: '車資收據' })
+  await expense.getByLabel('證據版本').selectOption({ label: '版本 1' })
+  await expense.getByRole('button', { name: '固定收據並申報' }).click()
+  await expect(expense).toContainText('TWD 27.50 · 待核銷')
+  await openTools('expenses')
+  await expect(expense).toContainText('TWD 27.50 · 待核銷')
 })

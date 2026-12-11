@@ -1,3 +1,4 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { firestoreRepositoryScope } from '../access.server.ts'
 import { writeFile } from '../../../../contexts/repository/contracts/application.ts'
@@ -10,7 +11,7 @@ import {
 import type { parseWriteFileInput } from '../../../../contexts/repository/contracts/operations/file/write-file.input.ts'
 
 export async function writeFileForActor(
-  { subject }: { subject: string },
+  { subject }: Principal,
   command: ReturnType<typeof parseWriteFileInput>,
 ) {
   const db = adminFirestore()

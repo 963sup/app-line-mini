@@ -1,4 +1,4 @@
-import { setTimeout as wait } from 'node:timers/promises'
+import { pollUntilStopped } from '../../../infrastructure/execution/poll.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { openInbox } from '../../../infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
@@ -17,13 +17,11 @@ if (retry >= 0) {
   process.exit(0)
 }
 async function run(job: LineJob) {
-  let running = true
-  parentPort!.once('message', () => {
-    running = false
-  })
+  const stop = new AbortController()
+  parentPort!.once('message', () => stop.abort())
   const poll = lineJobProcessor(job, job === 'command' ? lineAccountRegistration() : [])
   try {
-    while (running) if (!(await poll())) await wait(250)
+    await pollUntilStopped(poll, stop.signal, 250)
   } finally {
     parentPort!.close()
   }

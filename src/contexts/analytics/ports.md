@@ -1,14 +1,5 @@
-# Analytics 操作、Port 與驗收
+# Analytics 操作與 Port
 
-**候選契約。** 首切片沒有 Published Event、Consumed Event 或寫入命令。使用 Project 與 Repository 的公開來源查詢，資料映射見 [Context Map](../domain-map.md#候選協作)。現行 Actions 的 [用量契約](../repository/contracts/operations/actions/read-actions-usage.contract.ts) 保留原歸屬。
+組織 Insights 的 Widget 取得 Repository 與 Project 的各自授權清單，透過 Analytics 客戶端契約組成計數。純模型直接接收最小來源輸入，現行切片無出站 I/O Port。來源等待及失敗由既有畫面處理。
 
-| 能力 → 用例 → 模型                       | Actor、Resource、Action、Authorization               | Policy、State、Event                                   | Inbound → Outbound／Adapter → Verification                                                                               |
-| ---------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------ |
-| 指標查詢 → 計算一週關閉數 → 口徑／觀測   | 有 Project 及來源讀權的查閱者查 Project 與核定時間窗 | 時窗有界、去重、讀取狀態截至時間明示，無業務異動或事件 | TanStack 查詢與 Valibot → Project 項目及 Repository 仔細授權的狀態查詢 → 覆蓋、重複觀測及撤權後計數不洩漏 |
-| 解釋與重算 → 讀定義及重新計算 → 定義版本 | 同作用域讀者查口徑與資料截至時間                     | 說明選取及排除規則，讀取遠端失敗或分頁未完標為不完整   | 同公開查詢輸出 → 注入時鐘及分頁 Adapter → 週界、跨時區、重開、零筆與失敗各有可觀察結果                                   |
-
-超出用例上限時明確拒絕或回報覆蓋。多來源讀取不共享寫入交易。若引入快照，使用 Firebase 原生有界投影，按來源識別、版本與水位提交；失效事件能清快取，資格仍同步重查。UI 可用既有圖表呈現，統計口徑留在 Analytics。
-
-**來源取證案例。** 一筆 Issue 建立後先關閉，再加入 Project，隨後重開、再關閉、封存及解除收錄。先確定兩個來源的版本、各轉移的時間與查詢覆蓋，才能判定是否足以支撐關閉時歸屬或當前收錄。最後一頁失敗則標示不完整。
-
-**模組接線。** 候選端取得經授權的 Repository 事件及 Project 收錄，再依度量政策計算。現行 Pulse 與 Project 計數沿用來源讀取，無 Analytics 接線。
+[消費者](../../app/widgets/organization/organization-insights.tsx) · [公開契約](contracts/client.ts) · [模型驗證](tests/domain/organization-visibility/visible-resources.test.ts)

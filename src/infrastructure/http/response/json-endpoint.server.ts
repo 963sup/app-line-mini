@@ -1,6 +1,11 @@
 import { readBoundedBody } from '../request/bounded-body.server.ts'
 import * as v from 'valibot'
-import type { OperationContract, OperationDispatch } from '../../../core/operation/contract.ts'
+import {
+  operationOutputFor,
+  type OperationContract,
+  type OperationDispatch,
+  type OperationOutput,
+} from '../../../core/operation/contract.ts'
 import { privateJson } from './private-json.server.ts'
 
 export async function jsonEndpoint<I, O extends { status: string }>(
@@ -48,17 +53,13 @@ export function contractJsonEndpoint<
   contract: (Pick<OperationContract, 'authentication' | 'operationId'> | OperationDispatch) & {
     input: I
     http: NonNullable<OperationContract['http']>
-  } & ({ output: O } | { outputFor: (input: v.InferOutput<I>) => O }),
+  } & OperationOutput<v.InferOutput<I>, O>,
   invoke: (input: v.InferOutput<I>) => Promise<v.InferInput<O>>,
 ) {
   return jsonEndpoint(
     request,
     (value) => v.parse(contract.input, value),
-    async (input) =>
-      v.parse(
-        'outputFor' in contract ? contract.outputFor(input) : contract.output,
-        await invoke(input),
-      ),
+    async (input) => v.parse(operationOutputFor(contract, input), await invoke(input)),
     {},
     contract.http.status,
   )

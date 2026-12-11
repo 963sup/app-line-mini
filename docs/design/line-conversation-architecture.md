@@ -9,8 +9,8 @@ GroupScribe 的正常路徑先驗簽並提交原始事件，再回應 LINE，背
 本專案的 Webhook 在同一請求內依序等待三個步驟，再回傳 HTTP 200。每個步驟有自己的提交點，整批事件沒有共用交易。[接收順序](../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts) · [Bootstrap 配線](../../src/bootstrap/operations/line-messaging/line-webhook.server.ts)
 
 1. 接受選出的工作。非 inline 回覆工作可進入 Firestore 的 lineJobs。LINE Infrastructure 用目的地與事件 ID 定位工作，用租約及狀態檢查保護更新。[工作收件實作](../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts)
-2. 從驗簽內容取出 Conversation 事件，依群組在同一交易檢查政策、綁定及各來源狀態，再更新 Interaction 持有的群組記錄。[收集 Operation](../../src/bootstrap/operations/line-messaging/line-conversation.server.ts)
-3. 先回覆群組 ID 查核，再處理附件與候選抽取，最後執行依賴來源的群組摘要、問答等指令。摘要先在交易內取得允許處理的版本，在交易外呼叫 OpenAI，再以交易核對後寫回。LINE 派送是另外的外部副作用。[摘要用例](../../src/contexts/interaction/application/commands/conversation/summarize-conversation.ts)
+2. 從驗簽內容取出 Conversation 事件，依群組在同一交易檢查政策、綁定及各來源狀態，再更新 Conversation 持有的群組記錄。[收集 Operation](../../src/bootstrap/operations/line-messaging/line-conversation.server.ts)
+3. 先回覆群組 ID 查核，再處理附件與候選抽取，最後執行依賴來源的群組摘要、問答等指令。摘要先在交易內取得允許處理的版本，在交易外呼叫 OpenAI，再以交易核對後寫回。LINE 派送是另外的外部副作用。[摘要用例](../../src/contexts/conversation/application/commands/conversation/summarize-conversation.ts)
 
 ## 架構取捨
 
@@ -25,13 +25,13 @@ GroupScribe 的正常路徑先驗簽並提交原始事件，再回應 LINE，背
 
 ## 一般訊息的候選與人工決策
 
-Interaction 在同一個 Conversation 快照維護訊息、待抽取來源 ID、候選與版本。事件先在 Firestore 交易內檢查政策、綁定與作者，再將本文及待處理 ID 原子提交。只有政策指定候選抽取時區的群組才啟動模型。舊政策保持原有行為。
+Conversation 在同一個政策快照維護訊息、待抽取來源 ID、候選與版本。事件先在 Firestore 交易內檢查政策、綁定與作者，再將本文及待處理 ID 原子提交。只有政策指定候選抽取時區的群組才啟動模型。舊政策保持原有行為。
 
 OpenAI Adapter 讀取同一範圍的有效文字、當地來源日期、週一起算的週界線及既有候選。模型可建議新增、關聯、更正與取消三類事項，也可傳回空結果。Bootstrap 在寫回前重查政策及快照版本。過期結果捨棄，重讀仍待處理的工作；模型失敗保留待處理來源，簽章事件重送可接續。這保證業務提交冪等，並發與重試可能產生多次模型呼叫。
 
 候選保留類型、標題、可空日期與負責人、來源 ID、穩定識別、版本與狀態。原文、發送者和時間從相同快照的來源解析，範圍取自目的地、群組及綁定資源。更正後升版並回到待確認；取消與拒絕離開待確認。來源編輯或收回立即移除受影響的衍生值，剩餘有效證據須重新判定。待重算期間暫停候選審核。已確認的 Tools 逐筆核對自己的來源；其他訊息等待抽取時，仍可查閱、結案及提醒。
 
-Notifications 讀取 Interaction 的候選及原文。人工修改、拒絕及確認透過既有群組 Operation 入口，交易核對操作者、來源政策、候選識別與版本。Tools 從已確認候選讀取一筆投影；同版本重複確認不增加資料。已授權的媒體解析結果與文字共用相同候選。歷史聊天匯入僅在本機預覽。
+Notifications 讀取 Conversation 的候選及原文。人工修改、拒絕及確認透過既有群組 Operation 入口，交易核對操作者、來源政策、候選識別與版本。Tools 從已確認候選讀取一筆投影；同版本重複確認不增加資料。已授權的媒體解析結果與文字共用相同候選。歷史聊天匯入僅在本機預覽。
 
 ### 群組快照容量與競爭
 
@@ -80,7 +80,7 @@ flowchart LR
     G --> P[LINE 本人私訊，當期固定 retry key]
 ```
 
-- Interaction 的政策保存接收者、告知紀錄、生效時間及遞增訂閱版本。Firestore 單欄索引只找出到期群組，每頁讀取 20 個位置，反覆查到本次啟動時刻之前到期的訂閱都已推進。每群在同一交易檢查目前世代、寫入以政策 ID 與 UTC 時段定位的工作，並更新下一次游標。工作以訂閱的下一個時間槽定位。跨日恢復按游標逐期推進；仍獲授權且已錯過交付窗口的期別記為 expired，保留可查的處理結果。現有 Cron 同步處理其他重送工作。
+- Conversation 的政策保存接收者、告知紀錄、生效時間及遞增訂閱版本。Firestore 單欄索引只找出到期群組，每頁讀取 20 個位置，反覆查到本次啟動時刻之前到期的訂閱都已推進。每群在同一交易檢查目前世代、寫入以政策 ID 與 UTC 時段定位的工作，並更新下一次游標。工作以訂閱的下一個時間槽定位。跨日恢復按游標逐期推進；仍獲授權且已錯過交付窗口的期別記為 expired，保留可查的處理結果。現有 Cron 同步處理其他重送工作。
 - LINE outbox 保存群組、目的地、政策 ID、訂閱版本、時間槽及到期時間。執行時才解析本文，首次送出前固定包含收件人的請求指紋。派送前後分別受本機交易及 LINE 外部接受邊界約束。當期內以同一個 LINE retry key 恢復，已接受的 409 回應須附平台接受識別；超出可重送窗口的工作失效。授權撤銷、取消、政策換代或刪除阻止尚未派出的資料；最後一次授權檢查與 LINE 接受之間無跨系統原子交易。
 - 摘要屬模型推論，引用限該群有效文字。排程的範圍為 `[max(訂閱開始, 政策開始, 時段終點 − 24h), 時段終點)`。手動摘要回傳實際涵蓋的來源時間範圍。排程只保留一份限當期與版本的推論快取，來源或人工決定改版後失效。Notifications 仍提供把關入口，Tools 同一個 `confirmedTools` 投影供畫面及提醒讀取。候選版本仍待審或者已收回時無法成為正式提醒。
 - 結案時間存在該筆已確認的待辦或提醒上，重送不改寫第一次結案時間。原始來源或候選更新後須依新版本重新審核。訂閱、結案與工作皆受現行政策保留期限約束。已在 LINE 客戶端呈現的私訊由平台保管。

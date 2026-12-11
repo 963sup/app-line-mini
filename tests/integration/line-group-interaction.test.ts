@@ -190,3 +190,36 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
   assert.equal((await activity(first.id).get()).size, 1)
   assert.equal((await audit()).filter((row) => row.result === 'ok').length, 2)
 })
+
+test('Project 管理權、配對世代與能力隔離', async (t) => {
+  const db = firestoreTest(t)
+  const { resolveLineResource } =
+    await import('../../src/bootstrap/operations/line-messaging/line-resource-scope.server.ts')
+  const { manageLineGroupBinding } =
+    await import('../../src/bootstrap/operations/interaction/line-group-bindings.server.ts')
+  const { withFirestoreTransactionScope } =
+    await import('../../src/infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts')
+  const resource = { kind: 'Project', id: 'project' } as const
+  const ref = db.doc('projects/project')
+  const groupId = 'C' + '1'.repeat(32)
+  const run = (subject: string, action: 'inspect' | 'bind') =>
+    db.runTransaction((tx) =>
+      withFirestoreTransactionScope(db, tx, async (scope) => {
+        const result = await resolveLineResource(scope, resource, subject)
+        if (result.status !== 'ok') return result
+        return manageLineGroupBinding(scope, { action, groupId, resource }, subject, {
+          ...result.target,
+          allowed: [],
+        })
+      }),
+    )
+  await ref.set({ ownerId: 'owner' })
+  assert.equal((await run('other', 'inspect')).status, 'forbidden')
+  await lineGroupBindings(db).identify('owner', groupId, Date.now())
+  assert.equal((await run('owner', 'bind')).status, 'ok')
+  assert.equal((await run('owner', 'bind')).status, 'conflict')
+  assert.equal((await db.collection('lineGroupBindingChanges').get()).size, 1)
+  await ref.delete()
+  await ref.set({ ownerId: 'owner' })
+  assert.deepEqual(await run('owner', 'inspect'), { status: 'ok', available: [], bindings: [] })
+})

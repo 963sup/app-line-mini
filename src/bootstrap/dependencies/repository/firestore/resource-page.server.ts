@@ -1,0 +1,39 @@
+import { FieldPath, type Firestore } from 'firebase-admin/firestore'
+import { firestoreRepositories } from './repository.server.ts'
+
+type ContentPage = {
+  kind: 'issue' | 'discussion'
+  subject: string
+  ownerId: string
+  repositoryId: string
+  assigned: boolean
+  after?: string
+  limit: number
+}
+
+/** Reads only the requested source slice, using the same transaction for current read rights. */
+export function firestoreRepositoryContentPage(db: Firestore, input: ContentPage) {
+  return db.runTransaction(
+    async (transaction) => {
+      const { kind, subject, ownerId, repositoryId, assigned, after, limit } = input
+      const access = await firestoreRepositories(db).readableScope(
+        transaction,
+        repositoryId,
+        subject,
+      )
+      if (access?.repository.ownerId !== ownerId) return []
+      const collection = kind === 'issue' ? db.collection('issues') : db.collection('discussions')
+      const source = collection.where('repositoryId', '==', repositoryId)
+      const matched =
+        kind === 'issue' && assigned ? source.where('assigneeId', '==', subject) : source
+      const ordered = matched.orderBy(FieldPath.documentId()).select('number', 'title').limit(limit)
+      const rows = await transaction.get(after === undefined ? ordered : ordered.startAfter(after))
+      return rows.docs.map((doc) => ({
+        id: doc.id,
+        number: doc.get('number') as number,
+        title: doc.get('title') as string,
+      }))
+    },
+    { readOnly: true },
+  )
+}

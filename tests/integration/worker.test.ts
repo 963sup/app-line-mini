@@ -9,6 +9,29 @@ import { adminFirestore } from '../../src/infrastructure/integrations/firebase/a
 import test from 'node:test'
 import { setTimeout as wait } from 'node:timers/promises'
 import { openInbox } from '../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
+import { pollUntilStopped } from '../../src/infrastructure/execution/poll.server.ts'
+
+test('Stopping an executor lets its current poll finish and prevents another claim', async () => {
+  const stop = new AbortController()
+  let finish!: () => void
+  const inFlight = new Promise<void>((resolve) => {
+    finish = resolve
+  })
+  let calls = 0
+  const running = pollUntilStopped(
+    async () => {
+      calls++
+      await inFlight
+      return true
+    },
+    stop.signal,
+    250,
+  )
+  stop.abort()
+  finish()
+  await running
+  assert.equal(calls, 1)
+})
 
 for (const preview of [false, true]) {
   test(

@@ -14,6 +14,14 @@ export type GroupBinding = {
   capabilities: Partial<Record<LineCapability, number>>
 }
 
+/** Resource transfers and recreated scopes invalidate earlier bindings. */
+export function matchesBindingScope(
+  binding: Pick<GroupBinding, 'ownerId' | 'incarnation'>,
+  scope: Pick<GroupBinding, 'ownerId' | 'incarnation'>,
+) {
+  return binding.ownerId === scope.ownerId && binding.incarnation === scope.incarnation
+}
+
 export function canConsumeGroupLookup(
   used: unknown,
   capturedAt: unknown,

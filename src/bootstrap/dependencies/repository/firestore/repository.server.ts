@@ -1,5 +1,6 @@
 import { queryDocuments } from '../../../../infrastructure/integrations/firebase/admin/firestore/query-documents.server.ts'
 import { repositoryRoles, type RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
+import { evaluateResourceOwnerAccess } from '../../../../contexts/iam/contracts/application.ts'
 import {
   prepareRepositorySubscriptionRemoval,
   repositoryWatchers,
@@ -22,7 +23,13 @@ import {
 } from '../../../operations/account/collaboration.server.ts'
 import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/persistence.ts'
 import { createHash } from 'node:crypto'
-import { FieldPath, FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore'
+import {
+  FieldPath,
+  FieldValue,
+  type Firestore,
+  type Query,
+  type Transaction,
+} from 'firebase-admin/firestore'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type { Repository } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { SetVisibility } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -104,6 +111,7 @@ export function firestoreRepositories(db: Firestore) {
       : undefined
     return {
       repository,
+      account,
       access: {
         ownerId: repository.ownerId,
         ownerVersion: account?.version ?? null,
@@ -378,6 +386,16 @@ export function firestoreRepositories(db: Firestore) {
       )
     },
     readable,
+    async readableScope(tx: Transaction, id: string, subject: string) {
+      const result = await authorization(tx, id, subject)
+      if (!result?.access.canRead) return
+      const { repository, access, account } = result
+      return {
+        repository,
+        canWrite: access.canWrite,
+        ownerAccess: evaluateResourceOwnerAccess(subject, repository.ownerId, account),
+      }
+    },
     async permission(tx: Transaction, id: string, subject: string) {
       return (await authorization(tx, id, subject))?.access
     },
@@ -441,6 +459,77 @@ export function firestoreRepositories(db: Firestore) {
             'directory',
             repositoryId,
           ),
+        { readOnly: true },
+      )
+    },
+    /** Merge the first page of each current grant so hidden rows never advance the cursor. */
+    summaryPage(
+      ownerId: string,
+      subject: string,
+      { after, inclusive, limit }: { after?: string; inclusive?: boolean; limit: number },
+    ) {
+      return db.runTransaction(
+        async (transaction) => {
+          const account = ownerId.startsWith('organization:')
+            ? await withFirestoreTransactionScope(db, transaction, (scope) =>
+                readAccountOwnership(ownerId, scope),
+              )
+            : undefined
+          const ordered = repositories
+            .where('ownerId', '==', ownerId)
+            .orderBy(FieldPath.documentId())
+            .limit(limit)
+          const withCursor = (query: Query) =>
+            after === undefined ? query : inclusive ? query.startAt(after) : query.startAfter(after)
+          if (effectiveRepositoryPermission({ ownerId }, subject, account).canRead) {
+            return (await transaction.get(withCursor(ordered.select('name')))).docs.map((doc) => ({
+              id: doc.id,
+              name: doc.get('name') as string,
+            }))
+          }
+          const queries = [
+            ordered.where('directReaders', 'array-contains', subject),
+            ordered.where(
+              'directRoles',
+              'array-contains-any',
+              repositoryRoles.map((role) => ({ uid: subject, role })),
+            ),
+          ]
+          const teams = isAccountMember(subject, account)
+            ? (account?.teams ?? []).filter(
+                (team) => team.ownerAccountId === ownerId && team.members.includes(subject),
+              )
+            : []
+          const grants = teams.flatMap(({ id, incarnation }) => {
+            const grant = { id, incarnation: incarnation ?? id }
+            // Legacy team grants omit the role and are equivalent to a read grant.
+            return [grant, ...repositoryRoles.map((role) => ({ ...grant, role }))]
+          })
+          for (let i = 0; i < grants.length; i += 30)
+            queries.push(ordered.where('teamReads', 'array-contains-any', grants.slice(i, i + 30)))
+          const pages = await Promise.all(
+            queries.map((query) =>
+              transaction.get(
+                withCursor(
+                  query.select('ownerId', 'name', 'directReaders', 'directRoles', 'teamReads'),
+                ),
+              ),
+            ),
+          )
+          const candidates = new Map(pages.flatMap(({ docs }) => docs.map((doc) => [doc.id, doc])))
+          return [...candidates.values()]
+            .filter((doc) => {
+              const permission = effectiveRepositoryPermission(
+                doc.data() as RepositoryDocument,
+                subject,
+                account,
+              )
+              return permission.canRead || permission.summaryOnly
+            })
+            .sort((a, b) => Buffer.compare(Buffer.from(a.id), Buffer.from(b.id)))
+            .slice(0, limit)
+            .map((doc) => ({ id: doc.id, name: doc.get('name') as string }))
+        },
         { readOnly: true },
       )
     },

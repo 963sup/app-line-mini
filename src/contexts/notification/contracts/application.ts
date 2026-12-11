@@ -5,6 +5,5 @@ export {
   mayDeliverLineGroupNotification,
   notifyLineGroupOfIssueClosure,
 } from '../application/event-handlers/delivery/line-group-issue-closed.ts'
-export type { GroupNotificationSources } from '../application/ports/out/delivery/group-notification-sources.ts'
 export { eligibleForGroupDelivery } from '../domain/delivery/group-delivery.ts'
 export { changeThreadFlags } from '../domain/inbox/thread.ts'

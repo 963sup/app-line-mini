@@ -17,3 +17,5 @@ Contract 是一份約定的根；Item 有合約內身分，不能脫離基準獨
 **分組依據。** Evidence 是本域對 Repository 版本的引用值；Item 是有身分的標的，獨立於前端排列。登錄與追加基準共用標的驗證，產生可重讀的不可變基準。Issue Trace 增刪只改標的與來源工作的配對，不產生新基準版次。Evidence 與 Baseline 的程式實作隨合約聚合放在同一模組。[固定證據](domain/contract/evidence.ts) · [追溯交易驗收](tests/integration/issue-trace/manage-issue-traces.test.ts)
 
 **模組歸位。** [合約登錄](domain/contract/contract.ts)、[基準追加](domain/contract/baseline.ts)、[標的](domain/contract/contract-item.ts)及[證據值](domain/contract/evidence.ts)共同構成合約基準模組。Issue Trace 是獨立的關係操作，依合約與來源 Issue 的真實狀態判斷。
+
+Contract Evidence 是履約基準引用的固定證據。Finance 收據與 Knowledge 主張證據可分別引用同一個 Repository File Revision，各用途的核對及決策由其來源用例處理。

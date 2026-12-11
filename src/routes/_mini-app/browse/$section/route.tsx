@@ -1,3 +1,5 @@
+import { renderResourceLink } from '../../-resource-link'
+import type { ResourceView } from '../../../../contexts/explore/contracts/client'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { lazy } from 'react'
 
@@ -14,6 +16,13 @@ const browseSections = {
 } as const
 
 export const Route = createFileRoute('/_mini-app/browse/$section')({
+  validateSearch: (raw): Pick<ResourceView, 'ownerId' | 'assigned'> => ({
+    ownerId:
+      typeof raw.ownerId === 'string' && raw.ownerId.trim() && raw.ownerId.length <= 512
+        ? raw.ownerId
+        : undefined,
+    assigned: raw.assigned === true ? true : undefined,
+  }),
   beforeLoad: ({ params }) => {
     if (!isBrowseSection(params.section)) throw notFound()
     return { browseSection: params.section }
@@ -25,41 +34,45 @@ function isBrowseSection(section: string): section is keyof typeof browseSection
   return Object.hasOwn(browseSections, section)
 }
 
+const resourceSections = {
+  issues: 'issue',
+  repositories: 'repository',
+  projects: 'project',
+  discussions: 'discussion',
+} as const
+
+const sectionsByKind = {
+  issue: 'issues',
+  repository: 'repositories',
+  project: 'projects',
+  discussion: 'discussions',
+} as const
+
 function RoutePage() {
   const { browseSection } = Route.useRouteContext()
-  const repositoryTarget =
-    browseSection === 'issues'
-      ? '/repositories/$ownerId/$repositoryId/issues'
-      : browseSection === 'discussions'
-        ? '/repositories/$ownerId/$repositoryId/discussions'
-        : '/repositories/$ownerId/$repositoryId'
+  const { workspace, team, ownerId, assigned } = Route.useSearch()
+  const navigate = Route.useNavigate()
+  const kind = browseSection === 'feed' ? undefined : resourceSections[browseSection]
   return (
     <BrowsePage
-      section={browseSection}
       title={browseSections[browseSection]}
-      links={{
-        repository: (ownerId, repositoryId, name) => (
-          <Link to={repositoryTarget} params={{ ownerId, repositoryId }}>
-            {name}
-          </Link>
-        ),
-        project: (ownerId, number, title) => (
-          <Link
-            to="/projects/$ownerId/$projectNumber"
-            params={{ ownerId, projectNumber: String(number) }}
-          >
-            {title}
-          </Link>
-        ),
-        notice: ({ ownerId, repositoryId, number, title }) => (
-          <Link
-            to="/repositories/$ownerId/$repositoryId/issues/$issueNumber"
-            params={{ ownerId, repositoryId, issueNumber: String(number) }}
-          >
-            #{number} {title}
-          </Link>
-        ),
-      }}
+      view={kind ? { kind, ownerId, assigned: kind === 'issue' ? assigned : undefined } : undefined}
+      onView={(view) =>
+        void navigate({
+          to: '/browse/$section',
+          params: { section: sectionsByKind[view.kind] },
+          search: { workspace, team, ownerId: view.ownerId, assigned: view.assigned },
+        })
+      }
+      renderHit={(hit) => renderResourceLink(hit, { workspace, team })}
+      renderNotice={({ ownerId, repositoryId, number, title }) => (
+        <Link
+          to="/repositories/$ownerId/$repositoryId/issues/$issueNumber"
+          params={{ ownerId, repositoryId, issueNumber: String(number) }}
+        >
+          #{number} {title}
+        </Link>
+      )}
     />
   )
 }

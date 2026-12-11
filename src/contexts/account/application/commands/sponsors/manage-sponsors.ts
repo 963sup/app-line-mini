@@ -1,3 +1,4 @@
+import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
 import { changeSavedSponsors, type SponsorProfile } from '../../../domain/sponsors/sponsor-page.ts'
 import type { OwnershipFacts } from '../../../domain/ownership/ownership.ts'
 import type { SponsorPages } from '../../ports/out/sponsors/sponsor-pages.ts'
@@ -17,7 +18,7 @@ export async function manageSponsors(
 ): Promise<Awaited<ReturnType<SponsorPages[keyof SponsorPages]>>> {
   const canPublish = (facts: OwnershipFacts) => mayManageOwners(subject, facts)
   if (input.action === 'list') return pages.list(subject, canPublish)
-  if (input.subject !== subject) return { status: 'forbidden' } as const
+  if (!matchesRequiredSubject(subject, input.subject)) return { status: 'forbidden' } as const
   if (input.action === 'save')
     return pages.save(subject, input.accountId, input.saved, (ids, published) =>
       changeSavedSponsors(ids, input.accountId, input.saved, published),

@@ -1,4 +1,4 @@
-import { conversationMediaByteLimit } from '../../../../../contexts/interaction/contracts/index.ts'
+import { conversationMediaByteLimit } from '../../../../../contexts/conversation/contracts/index.ts'
 import { serverEnv } from '../../../../../environments/server.server.ts'
 import { HTTPFetchError } from '@line/bot-sdk'
 import { botClient } from '../client.server.ts'

@@ -1,5 +1,6 @@
 # Interaction 開發指引
 
-- 改動綁定或交談處理時分別核對 Bot、群組、資源世代與操作者，並以先離群、後重送的順序驗收。
-- 調整模型或派送邊界時重播來源撤回、政策換代及回應遺失。以實際 Tools、摘要與來源讀權核對結果。
-- 候選與人工審核共用必要的輸入 schema，Domain 以當代快照核對來源與候選版次。群聊的寫入權責依 0001。 [模型](model.md) · [Port](ports.md)
+- 改動綁定或渠道交互時分別核對 Bot、群組、資源世代與操作者，並以先離群、後重送的順序驗證。
+- 出勤由 Repository 作最終判定。群聊收集、審核、工具和摘要由 Conversation 依實際來源權限處理。[模型](model.md) · [Port](ports.md) · [Conversation](../conversation/CONTEXT.md)
+
+- 共用綁定查核使用 Owner、歸屬世代、啟用與在席。Conversation 裁定收集範圍，Notification 裁定事件派送。

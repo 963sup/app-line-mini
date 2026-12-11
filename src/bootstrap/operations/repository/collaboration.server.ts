@@ -1,4 +1,5 @@
 /** @publicServerContract */
+import { firestoreRepositoryContentPage } from '../../dependencies/repository/firestore/resource-page.server.ts'
 import { canReadPublicRepositorySummary } from '../iam/account-access.server.ts'
 import { recentClosures } from '../../dependencies/repository/firestore/pulse.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
@@ -33,24 +34,33 @@ export async function readRepositoryList(
   )
 }
 
+export function readRepositorySummaryPage(
+  ownerId: string,
+  subject: string,
+  page: { after?: string; inclusive?: boolean; limit: number },
+) {
+  return firestoreRepositories(adminFirestore()).summaryPage(ownerId, subject, page)
+}
+
 /** Returns minimal search summaries backed by the actor's current direct repository grants. */
 export function readDirectRepositoryList(subject: string) {
   return firestoreRepositories(adminFirestore()).listDirectlyAccessible(subject)
 }
 
-export async function readRepositorySummary(
-  scope: TransactionScope,
-  id: string,
-  subject: string,
-): Promise<{ ownerId: string; name: string; archived: boolean } | undefined> {
+/** A full-read scope with current IAM results, derived from the same Repository and membership facts. */
+export async function readRepositorySummary(scope: TransactionScope, id: string, subject: string) {
   const { db, transaction } = firestoreTransaction(scope)
-  const repository = await firestoreRepositories(db).readable(id, subject, transaction)
-  if (repository)
-    return {
-      ownerId: repository.ownerId,
-      name: repository.name,
-      archived: Boolean(repository.archived),
-    }
+  const result = await firestoreRepositories(db).readableScope(transaction, id, subject)
+  if (!result) return
+  const { repository, canWrite, ownerAccess } = result
+  return {
+    ownerId: repository.ownerId,
+    ownerGeneration: repository.ownerGeneration ?? 0,
+    name: repository.name,
+    archived: Boolean(repository.archived),
+    canWrite,
+    ownerAccess,
+  }
 }
 
 export async function readRepositoryWriteState(
@@ -62,7 +72,10 @@ export async function readRepositoryWriteState(
   if (repository) return { archived: Boolean(repository.archived) }
 }
 
-export async function createIssueFromDraft(
+/** Creates a Repository Issue in the caller's transaction using the source creation policy.
+ * The caller supplies the accepted title and checks any additional eligibility for its own action.
+ */
+export async function createRepositoryIssue(
   scope: TransactionScope,
   target: RepositoryAccessTarget,
   issueId: string,
@@ -122,7 +135,8 @@ export function hasOwnedRepositories(scope: TransactionScope, ownerId: string): 
   return firestoreRepositories(db).hasOwnedRepositories(transaction, ownerId)
 }
 
-export async function readRepositoryNotificationState(scope: TransactionScope, id: string) {
+/** Supplies scope facts for channels. Callers must apply the eligibility policy for the intended action. */
+export async function readRepositoryScopeState(scope: TransactionScope, id: string) {
   const { db, transaction } = firestoreTransaction(scope)
   const repository = await firestoreRepositories(db).read(id, transaction)
   if (!repository) return
@@ -193,4 +207,10 @@ export async function readRecentClosures(
 ) {
   const { db, transaction } = firestoreTransaction(scope)
   return recentClosures(db, transaction, repositoryId, subject, since)
+}
+
+export function readRepositoryContentPage(
+  input: Parameters<typeof firestoreRepositoryContentPage>[1],
+) {
+  return firestoreRepositoryContentPage(adminFirestore(), input)
 }

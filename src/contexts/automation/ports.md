@@ -1,16 +1,7 @@
-# Automation 操作、Port 與驗收
+# Automation 操作與 Port
 
-**候選切片。** 目錄未發布新契約。下表的 I/O 在組裝邊界轉譯，來源 [Issue 事件](../repository/contracts/index.ts) 與 [既有事件重送](../../../tests/integration/retry-repository-events.test.ts) 可重用。確認已有安全委派與可查效果的目的端才接線。
+同一帳戶中的跨庫後續工作由 read、run 接入。同一個人帳戶的本人或同一組織的直接 Owner 明示發起，兩端以當前 Repository 資格驗證。讀取執行結果需由原操作者持當前資格重讀。
 
-| 能力 → 用例 → 模型                          | Actor、Resource、Action、Authorization                   | Policy、State、Event                                           | Inbound → Outbound／Adapter → Verification                                                              |
-| ------------------------------------------- | -------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| 設定規則 → 發布或停用 → 流程版本            | 管理者操作其範圍內流程。驗證來源讀權及目的委派資格       | 發布固定版本，停用阻止未開始的效果。發布是事實，首版不跨域投遞 | TanStack Server Function／Valibot → IAM 與來源公開能力、Firestore 版本交易 → 錯誤範圍與過期版本不能啟用 |
-| 接收觸發 → 開始執行 → Run                   | 可信事件接線處理已提交的來源事實，依當前委派資格建立執行 | 配對冪等，欄位不符合時終止。被拒絕不能作成目的成功             | 訂閱現有具名 Issue 關閉事件 → Firestore 交易與現行事件／工作接線 → 重送、亂序、修訂與撤權               |
-| 交付效果 → 調用／核對目的命令 → Run Outcome | 執行工作代表委派者對目標 Repository 提出具名意圖         | 目的端再次授權並去重，未知結果留待核對。確認結果後才可標記完成 | 已認領工作 → 注入目的公開命令及結果查詢 → 成功回應遺失、兩個 worker、重送後同一目的 ID                  |
-| 查閱結果 → 查 Run → 最小診斷                | 有來源及目的查閱權之管理者查詢執行                       | 對被撤權的細節採拒絕，讀取不改執行狀態                         | TanStack 查詢 → 有界讀取 → 跨庫測試明細與計數不外洩                                                     |
+同一交易的 Run Store，加上 Repository 的顯式來源查詢、可寫確認與目的建 Issue 能力。
 
-同步命令以目標資源、具名 Action、執行 Actor、委派版本和意圖識別查核或提交目的結果。來源事件非同步接入。目的交易與 Run 提交各自重試，非共同交易。僅在有具名消費者時才考慮發布最小 Run 終局事件，由提供方版本化並按執行 ID 去重。
-
-**交接反例（待驗）。** 目的 Issue 已建立、Run 尚未寫回時停用 Workflow，再由另一 worker 認領。應能查回原 Issue 並記錄舊 Run 的結果；重新建立第二筆 Issue 或以停用直接推論第一次失敗，皆不符合候選契約。
-
-**模組接線。** 任務送出與目的端承諾分屬兩個交易。候選端需要可辨識的回應與去重意圖；現行觸發由各自來源具名入口執行。
+[HTTP](../../routes/api/automation/follow-ups/route.ts) · [輸入輸出及 Operation ID](contracts/operations/follow-up/follow-up.contract.ts) · [Bootstrap](../../bootstrap/operations/automation/follow-up.server.ts) · [用例](application/commands/follow-up/run-follow-up.ts) · [出站 Port](application/ports/out/follow-up/follow-up-store.ts) · [Firestore Adapter](../../infrastructure/persistence/automation/firestore/follow-up.server.ts) · [隔離交易驗證](../../../tests/integration/context-activation.test.ts)

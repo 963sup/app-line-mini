@@ -4,7 +4,7 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 
 ## 領域文件閱讀索引
 
-由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位所有者。下表涵蓋全庫 15 個 Context，其中 8 個現行、7 個為候選設計。現行列的 Port 追到本庫入口、Adapter 與測試；候選列的章程說明現有能力的實際所有者、獨立交付條件及待決問題。Explore 的空清冊對應已交付的即時查詢；七個候選的空清冊則表示未接手任何根集合。
+由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位 15 個現行 Context。七域依 [0022](../../docs/decisions/README.md#decision-0022) 接手首批責任。Analytics 與 Explore 以查詢提供能力，兩域沒有持久根集合。
 
 | Context／交付 | 作用域 | 章程 | 統一語言 | 領域模型 | 操作與驗收 | 根集合 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -16,42 +16,25 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 | Contract／現行 | [指引](contract/AGENTS.md) | [章程](contract/CONTEXT.md) | [詞彙](contract/language.md) | [模型](contract/model.md) | [Port](contract/ports.md) | [清冊](contract/firestore-collections.json) |
 | Notification／現行 | [指引](notification/AGENTS.md) | [章程](notification/CONTEXT.md) | [詞彙](notification/language.md) | [模型](notification/model.md) | [Port](notification/ports.md) | [清冊](notification/firestore-collections.json) |
 | Explore／現行 | [指引](explore/AGENTS.md) | [章程](explore/CONTEXT.md) | [詞彙](explore/language.md) | [模型](explore/model.md) | [Port](explore/ports.md) | [清冊](explore/firestore-collections.json) |
-| Conversation／候選設計 | [指引](conversation/AGENTS.md) | [章程](conversation/CONTEXT.md) | [詞彙](conversation/language.md) | [模型](conversation/model.md) | [Port](conversation/ports.md) | [清冊](conversation/firestore-collections.json) |
-| Automation／候選設計 | [指引](automation/AGENTS.md) | [章程](automation/CONTEXT.md) | [詞彙](automation/language.md) | [模型](automation/model.md) | [Port](automation/ports.md) | [清冊](automation/firestore-collections.json) |
-| Content／候選設計 | [指引](content/AGENTS.md) | [章程](content/CONTEXT.md) | [詞彙](content/language.md) | [模型](content/model.md) | [Port](content/ports.md) | [清冊](content/firestore-collections.json) |
-| Analytics／候選設計 | [指引](analytics/AGENTS.md) | [章程](analytics/CONTEXT.md) | [詞彙](analytics/language.md) | [模型](analytics/model.md) | [Port](analytics/ports.md) | [清冊](analytics/firestore-collections.json) |
-| Schedule／候選設計 | [指引](schedule/AGENTS.md) | [章程](schedule/CONTEXT.md) | [詞彙](schedule/language.md) | [模型](schedule/model.md) | [Port](schedule/ports.md) | [清冊](schedule/firestore-collections.json) |
-| Finance／候選設計 | [指引](finance/AGENTS.md) | [章程](finance/CONTEXT.md) | [詞彙](finance/language.md) | [模型](finance/model.md) | [Port](finance/ports.md) | [清冊](finance/firestore-collections.json) |
-| Knowledge／候選設計 | [指引](knowledge/AGENTS.md) | [章程](knowledge/CONTEXT.md) | [詞彙](knowledge/language.md) | [模型](knowledge/model.md) | [Port](knowledge/ports.md) | [清冊](knowledge/firestore-collections.json) |
+| Conversation／首批生效 | [指引](conversation/AGENTS.md) | [章程](conversation/CONTEXT.md) | [詞彙](conversation/language.md) | [模型](conversation/model.md) | [Port](conversation/ports.md) | [清冊](conversation/firestore-collections.json) |
+| Automation／首批生效 | [指引](automation/AGENTS.md) | [章程](automation/CONTEXT.md) | [詞彙](automation/language.md) | [模型](automation/model.md) | [Port](automation/ports.md) | [清冊](automation/firestore-collections.json) |
+| Content／首批生效 | [指引](content/AGENTS.md) | [章程](content/CONTEXT.md) | [詞彙](content/language.md) | [模型](content/model.md) | [Port](content/ports.md) | [清冊](content/firestore-collections.json) |
+| Analytics／首批生效 | [指引](analytics/AGENTS.md) | [章程](analytics/CONTEXT.md) | [詞彙](analytics/language.md) | [模型](analytics/model.md) | [Port](analytics/ports.md) | [清冊](analytics/firestore-collections.json) |
+| Schedule／首批生效 | [指引](schedule/AGENTS.md) | [章程](schedule/CONTEXT.md) | [詞彙](schedule/language.md) | [模型](schedule/model.md) | [Port](schedule/ports.md) | [清冊](schedule/firestore-collections.json) |
+| Finance／首批生效 | [指引](finance/AGENTS.md) | [章程](finance/CONTEXT.md) | [詞彙](finance/language.md) | [模型](finance/model.md) | [Port](finance/ports.md) | [清冊](finance/firestore-collections.json) |
+| Knowledge／首批生效 | [指引](knowledge/AGENTS.md) | [章程](knowledge/CONTEXT.md) | [詞彙](knowledge/language.md) | [模型](knowledge/model.md) | [Port](knowledge/ports.md) | [清冊](knowledge/firestore-collections.json) |
 
 戰略與實施順序由 Domain Map 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。V2 生效須依 [遷移驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
 
-設計拆分與各域模組查 [Domain Module Map](domain-map.md#domain-module-map)。直接跨域匯入仍以具名檔案登記；執行期供需另以本頁具名契約與 Context Map 說明。以下為歷次複核紀錄。早期程式基準為 `8ec49e8`。以 Repomix 1.19.0 封裝 Context、Bootstrap 事件與架構文件共 457 檔，反查八個現行 Context 的 37 個 Domain 子目錄及 54 個 TypeScript 檔。TypeScript Native LSP 7.0.2 對每個 Domain 檔案選一個匯出符號查引用；沒有外部引用的局部值另查同檔使用者。Graphify 的 `7e40e4e` 索引提供 IAM 資格異動、Interaction 候選審核的依賴線索，未收錄的 activity-access 由本機 LSP 追到 Repository 出勤入口。各域 model.md 記錄模組裁定，ports.md 指出現行案例與設計反例。
+產品演進的現行口徑見[架構基準](../../docs/development/architecture.md#現行架構基準)。先前基準及複核見[歷次取證紀錄](#歷次取證紀錄)。
 
-本次以現行 AST 比對到 12 個具名消費檔案、13 組直接跨域配對與 50 個登記根集合。架構、操作契約、API 清冊與 64 項純測試通過。另以獨立 Firestore Emulator 重跑 [Issue 圖](repository/tests/integration/issue/manage-issue-relations.test.ts)、[Owner](../../tests/integration/ownership.test.ts)、[邀請](../../tests/integration/access-invitations.test.ts)、[Gist 與贊助頁](../../tests/integration/account-gists-sponsors.test.ts)、[草稿轉正](project/tests/integration/project-item/convert-draft-issue.test.ts)與[合約追溯](contract/tests/integration/issue-trace/manage-issue-traces.test.ts)，共 11 項通過。候選 Port 內的反例是未來切片的驗收條件。
+## 從需求找到修改點
 
-於 `b1b33de` 工作樹複核：相對上述基準，`src/` 的程式、具名映射及集合清冊無差異。Repomix 掃描 Domain 路徑得到 54 個生產檔與 11 個測試檔；TypeScript LSP 抽查 Project 命令到出站 Port、Repository 事件到通知接線。現行架構與 V2 仍以逐項採納為界；上列測試數沿用原基準。
+1. 知道資源或業務事實時，從 [Domain Module Map](domain-map.md#domain-module-map) 找所有者，再從該域 model.md 進入具名模型。
+2. 知道畫面、HTTP 或 RPC 時，從該域 ports.md 或[操作清冊](../../docs/development/operations.md#傳輸入口與意圖的雙向對照)回查輸入契約、Bootstrap、來源用例及對應測試。
+3. 改動跨及來源授權、固定證據、可靠事件或原子提交時，按本頁[具名跨域契約](#具名跨域契約)追到提供方。直接匯入以 [Context Mapping](context-mapping.json) 為準。
 
-## 本輪領域校準
-
-以 `0992560` 為基準，Graphify 0.9.126 本機圖譜比對前後符號與依賴；遠端 `7e40e4e` 索引只供定位。Repomix 1.19.0 封裝 Context、Bootstrap 與持久化來源共 527 檔。TypeScript Native LSP 7.0.2 對 61 個現行 Domain 檔案的代表符號及 7 個契約、用例與轉移做引用追蹤。採用規則見 [Domain Module Map](domain-map.md#domain-module-map) 及各域模型。
-
-AST 前後比對 13 個具名消費檔案及 13 組直接跨域配對，152 個框架入口宣告及 50 個登記根集合的所有權一致。七個候選 Context 與即時查詢的 Explore 維持空集合清冊。通知旗標轉移由原 Bootstrap 接線使用新增的具名組裝匯出，其餘既有公開匯出名稱保持相容。
-
-## 全域文件複核證據
-
-程式基準為 `71b7d83`。以下是文件判定的取樣及可重新核對的範圍。
-
-| 核對面向 | 取證方法與結果 |
-| --- | --- |
-| 資料所有權 | 逐域解析根集合清冊，再與 `node tests/architecture/architecture.ts --view` 的 collections 及 persistence.resourcePath 比對。50 個登記名稱均出現在持久化路徑。另辨識的 lineJobs、lineDeliveries、lineNotificationSessions 屬 [LINE 整合](../infrastructure/integrations/line/README.md)，其用途與接線狀態由該層說明。 |
-| 直接跨域依賴 | 從相同 AST 取來源、目的均在不同 Context 的依賴；按「消費檔案、提供 Context」去重，與 [context-mapping.json](context-mapping.json) 雙向比對。12 個檔案、13 組配對相符。透過 Bootstrap 注入的協作另見[具名跨域契約](#具名跨域契約)。 |
-| 現行接線 | Repomix 1.19.0 封裝模型、Application、契約、文件、交易組裝與整合測試共 453 檔。Graphify 的 7e40e4e 索引指出 Gist 與 Team membership 的呼叫者和出站 Port；索引缺少的交談入口改查本機。TypeScript Native LSP 7.0.2 從八個 Bootstrap 呼叫點查定義與引用，分別解析到 manageGists、changeTeamMembership、prepareConversationOperation、reviseWiki、convertDraftIssue、writeContract、setNoticeState、searchResources。各域 Port 表連至相應用例及驗收案例。 |
-| 反向覆蓋 | 列舉現行各域 domain/ 與 application/（排除 ports/）的 TypeScript 檔案，反查同域文件中可解析的直接連結。54 個 Domain 檔案、70 個 Application 檔案均有去向。Operation 的多入口及複合動作依[傳輸與意圖對照](../../docs/development/operations.md#傳輸入口與意圖的雙向對照)。 |
-| 基礎模型 | [Core](../core/README.md)提供 Principal、Resource Scope 與 TransactionScope。Account 將已驗證外部身分解析為平台使用者並持有名冊，IAM 決定動作資格，Interaction 以此約束渠道與政策。來源 Context 定義成功事實及不可分割的異動；Bootstrap 組裝交易，持久化及訊息 Adapter 執行 I/O。 |
-| 適用驗收 | `pnpm check:architecture`、`pnpm check:api-docs` 及 `pnpm test`。前兩者核對架構、公開契約與 API 清冊；純測試 58 項通過。本次文件另外逐項核對相對連結、章節錨點、六類文件與索引。另以隔離的 Auth／Firestore／Storage Emulator 重跑八個現行域的 13 項定向案例，全部通過。涵蓋最後一個 Gist 名額、團隊並行授權、撤權後的搜尋與通知、草稿轉正、合約修訂及追溯、Wiki 改名與摘要訂閱。其餘表列案例為可重跑證據。 |
-
-候選域的採用條件與仍待決定的權責見[演進順序](domain-map.md#建議實施順序與未決事項)。已接線域中，Contract 的履約驗收與終止、Project 的逐專案角色與欄位、Explore 的索引與排行、Repository 的手動 Workflow 也各有獨立的生效條件。對應規格見各列章程及模型。
+首批之後仍待決定的權責見[演進順序](domain-map.md#建議實施順序與未決事項)。已接線域中，Contract 的履約驗收與終止、Project 的逐專案角色與欄位、Explore 的索引與排行、Repository 的手動 Workflow 也各有獨立的生效條件。對應規格見各列章程及模型。
 
 ## 七項業務操作語意
 
@@ -281,9 +264,15 @@ sequenceDiagram
 
 ## 具名跨域契約
 
+### 0022 首批協作
+
+- Conversation 經 Interaction 查核當前綁定及在席，自己判定收集範圍及來源版本。群聊政策、審核與摘要沿用原交易。[接線](../bootstrap/operations/line-messaging/line-conversation.server.ts) · [Port](conversation/ports.md)
+- Schedule、Content、Finance、Knowledge 各有具名交易 Store，使用同一 Repository 快照的完整讀權、Owner 資格與歸屬世代。Finance 與 Knowledge 以 Repository File Revision 取得固定證據。[Schedule](schedule/ports.md) · [Content](content/ports.md) · [Finance](finance/ports.md) · [Knowledge](knowledge/ports.md)
+- Automation 同一提交保存 Run 和由 Repository 來源命令建立的目的 Issue。Project 草稿轉正使用同一來源建立契約。Analytics 在讀取端使用兩份已授權的來源結果。[Automation](automation/ports.md) · [Analytics](analytics/ports.md)
+
 ### Interaction × Account
 
-群組管理查詢使用 Account 公開的組織、Owner 與 Team 識別規則。[交談授權](interaction/application/queries/binding/authorize-conversation.ts)與[簽到授權](interaction/application/queries/binding/authorize-bound-attendance.ts)也使用同一組織識別規則，分別重驗交談政策與場次操作的綁定。Bootstrap 在同一交易內提供帳戶歸屬與 IAM 管理權，Interaction 據此決定可綁定資源及能力。任一來源讀取失敗會中止該次查詢。[管理範圍查詢](interaction/application/queries/binding/resolve-line-resource.ts) · [具名消費者](context-mapping.json)
+群組管理查詢使用 Account 公開的組織、Owner 與 Team 識別規則。[Repository 通知設定](interaction/application/commands/binding/manage-line-group.ts)、[簽到授權](interaction/application/queries/binding/authorize-bound-attendance.ts)及[綁定作用域](interaction/application/queries/binding/resolve-line-resource.ts)都消費 Account 的組織識別規則。Bootstrap 在同一交易內提供帳戶歸屬與 IAM 管理權，Interaction 據此決定可綁定資源及能力。任一來源讀取失敗會中止該次查詢。[管理範圍查詢](interaction/application/queries/binding/resolve-line-resource.ts) · [具名消費者](context-mapping.json)
 
 ### Account × IAM
 
@@ -385,3 +374,30 @@ AST 不能單獨證明業務語意、授權及原子性。依各章程與實際�
 [全庫目錄分類規範](../../docs/development/context-structure.md)
 
 依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別檢查；純規則以 node --test 執行，Firestore 整合測試由 pnpm firebase:exec 啟動隔離 Emulator。修改 tests/integration 時遵守 [整合測試規則](../../tests/integration/AGENTS.md)。必要時 pnpm verify；不得將文件更新視為實作驗收通過。
+
+## 歷次取證紀錄
+
+早期程式基準為 `8ec49e8`。以 Repomix 1.19.0 封裝 Context、Bootstrap 事件與架構文件共 457 檔，反查八個現行 Context 的 37 個 Domain 子目錄及 54 個 TypeScript 檔。TypeScript Native LSP 7.0.2 對每個 Domain 檔案選一個匯出符號查引用；沒有外部引用的局部值另查同檔使用者。Graphify 的 `7e40e4e` 索引提供 IAM 資格異動、Interaction 候選審核的依賴線索，未收錄的 activity-access 由本機 LSP 追到 Repository 出勤入口。各域 model.md 記錄模組裁定，ports.md 指出現行案例與設計反例。
+
+本次以現行 AST 比對到 12 個具名消費檔案、13 組直接跨域配對與 50 個登記根集合。架構、操作契約、API 清冊與 64 項純測試通過。另以獨立 Firestore Emulator 重跑 [Issue 圖](repository/tests/integration/issue/manage-issue-relations.test.ts)、[Owner](../../tests/integration/ownership.test.ts)、[邀請](../../tests/integration/access-invitations.test.ts)、[Gist 與贊助頁](../../tests/integration/account-gists-sponsors.test.ts)、[草稿轉正](project/tests/integration/project-item/convert-draft-issue.test.ts)與[合約追溯](contract/tests/integration/issue-trace/manage-issue-traces.test.ts)，共 11 項通過。候選 Port 內的反例是未來切片的驗收條件。
+
+於 `b1b33de` 工作樹複核：相對上述基準，`src/` 的程式、具名映射及集合清冊無差異。Repomix 掃描 Domain 路徑得到 54 個生產檔與 11 個測試檔；TypeScript LSP 抽查 Project 命令到出站 Port、Repository 事件到通知接線。現行架構與 V2 仍以逐項採納為界；上列測試數沿用原基準。
+
+### 以 0992560 為基準的領域校準
+
+以 `0992560` 為基準，Graphify 0.9.126 本機圖譜比對前後符號與依賴；遠端 `7e40e4e` 索引只供定位。Repomix 1.19.0 封裝 Context、Bootstrap 與持久化來源共 527 檔。TypeScript Native LSP 7.0.2 對 61 個現行 Domain 檔案的代表符號及 7 個契約、用例與轉移做引用追蹤。採用規則見 [Domain Module Map](domain-map.md#domain-module-map) 及各域模型。
+
+AST 前後比對 13 個具名消費檔案及 13 組直接跨域配對，152 個框架入口宣告及 50 個登記根集合的所有權一致。七個候選 Context 與即時查詢的 Explore 維持空集合清冊。通知旗標轉移由原 Bootstrap 接線使用新增的具名組裝匯出，其餘既有公開匯出名稱保持相容。
+
+### 全域文件複核證據
+
+程式基準為 `71b7d83`。以下是文件判定的取樣及可重新核對的範圍。
+
+| 核對面向 | 取證方法與結果 |
+| --- | --- |
+| 資料所有權 | 逐域解析根集合清冊，再與 `node tests/architecture/architecture.ts --view` 的 collections 及 persistence.resourcePath 比對。50 個登記名稱均出現在持久化路徑。另辨識的 lineJobs、lineDeliveries、lineNotificationSessions 屬 [LINE 整合](../infrastructure/integrations/line/README.md)，其用途與接線狀態由該層說明。 |
+| 直接跨域依賴 | 從相同 AST 取來源、目的均在不同 Context 的依賴；按「消費檔案、提供 Context」去重，與 [context-mapping.json](context-mapping.json) 雙向比對。12 個檔案、13 組配對相符。透過 Bootstrap 注入的協作另見[具名跨域契約](#具名跨域契約)。 |
+| 現行接線 | Repomix 1.19.0 封裝模型、Application、契約、文件、交易組裝與整合測試共 453 檔。Graphify 的 7e40e4e 索引指出 Gist 與 Team membership 的呼叫者和出站 Port；索引缺少的交談入口改查本機。TypeScript Native LSP 7.0.2 從八個 Bootstrap 呼叫點查定義與引用，分別解析到 manageGists、changeTeamMembership、prepareConversationOperation、reviseWiki、convertDraftIssue、writeContract、setNoticeState、searchResources。各域 Port 表連至相應用例及驗收案例。 |
+| 反向覆蓋 | 列舉現行各域 domain/ 與 application/（排除 ports/）的 TypeScript 檔案，反查同域文件中可解析的直接連結。54 個 Domain 檔案、70 個 Application 檔案均有去向。Operation 的多入口及複合動作依[傳輸與意圖對照](../../docs/development/operations.md#傳輸入口與意圖的雙向對照)。 |
+| 基礎模型 | [Core](../core/README.md)提供 Principal、Resource Scope 與 TransactionScope。Account 將已驗證外部身分解析為平台使用者並持有名冊，IAM 決定動作資格，Interaction 以此約束渠道與政策。來源 Context 定義成功事實及不可分割的異動；Bootstrap 組裝交易，持久化及訊息 Adapter 執行 I/O。 |
+| 適用驗收 | `pnpm check:architecture`、`pnpm check:api-docs` 及 `pnpm test`。前兩者核對架構、公開契約與 API 清冊；純測試 58 項通過。本次文件另外逐項核對相對連結、章節錨點、六類文件與索引。另以隔離的 Auth／Firestore／Storage Emulator 重跑八個現行域的 13 項定向案例，全部通過。涵蓋最後一個 Gist 名額、團隊並行授權、撤權後的搜尋與通知、草稿轉正、合約修訂及追溯、Wiki 改名與摘要訂閱。其餘表列案例為可重跑證據。 |

@@ -22,6 +22,8 @@ AccessInvitation 的實體識別及 attempt 區分邀請與一次發行；目標
 - **membership** 的 Eligibility 與 Account 的 OwnershipFacts 都含 members、directOwners。前者是提出資格異動所需的輸入，後者是必須維持有效 Owner 的來源事實。兩者透過注入的條件寫入對接；維持 Account 單一名冊，避免跨域共用可變實體。[資格用例](application/commands/membership/change-owner-eligibility.ts) · [交易組裝](../../bootstrap/operations/iam/membership/change-owner-eligibility.server.ts)
 - **存取邀請與核銷**的根是 AccessInvitation。目標 Scope 和 Attempt 定位一次發行，逾期是依時間判斷的狀態。此模組管理邀請生命週期。Repository 持有直接角色，Account 持有成員事實。核銷、寫入資格及記錄結果共用交易；獨立提交 accepted 會使拒絕與成功紀錄矛盾。
 
-**Repository 角色與優先順序。** IAM 的[角色值](domain/authorization/repository-role.ts)同時供授權評估與[公開契約](contracts/index.ts)使用。Repository 的[角色契約](../repository/contracts/operations/access/repository-role.ts)是唯一直接讀取 IAM 角色的 Repository 模組；[授權輸入](../repository/contracts/operations/access/manage-access.input.ts)以此驗證角色；[寫入 Port](../repository/application/ports/out/access/manage-access.ts)沿用該型別。
+**Repository 角色與優先順序。** IAM 的[角色值](domain/authorization/repository-role.ts)供[授權評估](domain/authorization/can-read-repository.ts)與公開驗證使用。[Repository 角色接點](../repository/contracts/repository-role.ts)由[授權輸入](../repository/contracts/operations/access/manage-access.input.ts)和[寫入 Port](../repository/application/ports/out/access/manage-access.ts)共用。
 
 **團隊資格轉移。** [團隊資格規則](domain/membership/team-membership.ts)從名冊與 Team 快照計算指派；Application 先確認管理資格及帳戶版本，再提交完整團隊清單。這個快照是本次決策輸入，Account 仍是團隊結構與名冊的唯一來源。
+
+對同一來源交易，以同一份 Repository 與 Account 事實分別評估完整庫讀權和有效 Owner 資格。具名用例再套用所需權限，直接庫角色或摘要讀權不會變成有效 Owner。

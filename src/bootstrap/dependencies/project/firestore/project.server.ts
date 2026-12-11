@@ -8,14 +8,14 @@ import {
   readVisibleIssueSource,
   readVisibleIssueSources,
   readIssueSource,
-  createIssueFromDraft,
+  createRepositoryIssue,
 } from '../../../operations/repository/collaboration.server.ts'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { projectRepositoryLinks } from '../../../../infrastructure/persistence/project/firestore/repository-links.server.ts'
 import { matchesResourceOwnerSnapshot } from '../../../operations/account/collaboration.server.ts'
 import { readResourceOwnerAccess } from '../../../operations/iam/resource-owner-access.server.ts'
 import { createHash } from 'node:crypto'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import { FieldPath, type Firestore, type Transaction } from 'firebase-admin/firestore'
 import type { ProjectListEntry } from '../../../../contexts/project/contracts/persistence.ts'
 import type { ProjectItem } from '../../../../contexts/project/contracts/persistence.ts'
 import type { ProjectViewSummary } from '../../../../contexts/project/contracts/persistence.ts'
@@ -74,6 +74,13 @@ export function firestoreProjects(db: Firestore) {
 
   return {
     read,
+    async bindingScope(transaction: Transaction, id: string) {
+      const snapshot = await transaction.get(projects.doc(id))
+      const ownerId: unknown = snapshot.get('ownerId')
+      if (typeof ownerId !== 'string' || !snapshot.createTime) return undefined
+      const { seconds, nanoseconds } = snapshot.createTime
+      return { ownerId, incarnation: [seconds, nanoseconds].join('.') }
+    },
     async hasOwnedProjects(transaction: Transaction, ownerId: string) {
       return !(await transaction.get(projects.where('ownerId', '==', ownerId).limit(1))).empty
     },
@@ -85,17 +92,22 @@ export function firestoreProjects(db: Firestore) {
         .get()
       return result.docs[0]?.data() as ProjectDocument | undefined
     },
-    async summaries(ownerId: string, subject: string) {
+    async summaries(ownerId: string, subject: string, page?: { after?: string; limit: number }) {
       return db.runTransaction(
         async (transaction) => {
           const access = await withFirestoreTransactionScope(db, transaction, (scope) =>
             readResourceOwnerAccess(subject, ownerId, scope),
           )
           if (!access) return []
-          const docs = await queryDocuments(
-            transaction,
-            projects.where('ownerId', '==', ownerId).select('title', 'number'),
-          )
+          const query = projects.where('ownerId', '==', ownerId).select('title', 'number')
+          const ordered = page && query.orderBy(FieldPath.documentId()).limit(page.limit)
+          const docs = ordered
+            ? (
+                await transaction.get(
+                  page?.after === undefined ? ordered : ordered.startAfter(page.after),
+                )
+              ).docs
+            : await queryDocuments(transaction, query)
           return docs.map((doc) => ({
             id: doc.id,
             ownerId,
@@ -305,7 +317,7 @@ export function firestoreProjects(db: Firestore) {
             const link = project.collection('issueLinks').doc(issueId)
             if ((await transaction.get(link)).exists) return false
             const issue = await withFirestoreTransactionScope(db, transaction, (atomic) =>
-              createIssueFromDraft(atomic, scope, issueId, item.title),
+              createRepositoryIssue(atomic, scope, issueId, item.title),
             )
             if (!issue) return false
             transaction.set(reference, {

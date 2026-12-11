@@ -1,16 +1,7 @@
-# Content 操作、Port 與驗收
+# Content 操作與 Port
 
-**候選契約。** 現有 [File 寫入用例](../repository/application/commands/file/write-file.ts)、[文件讀取](../repository/application/queries/file/read-files.ts)及測試可作設計基準。沿用 Firebase Storage 與 Firestore，只有引入消費者後才定公開契約。新資產目前沒有存放路徑。內容版次的用例取得形態、來源與用途；需要外置物件時才注入 Storage。
+獨立文字公告的發布與撤回由 read、publish、withdraw 接入。來源 Repository 的個人本人或組織直接 Owner 具有發布與撤回資格。具來源完整讀權的 Actor 可讀已發布公告。
 
-| 能力 → 用例 → 模型                      | Actor、Resource、Action、Authorization           | Policy、State、Event                                                         | Inbound → Outbound／Adapter → Verification                                                         |
-| --------------------------------------- | ------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| 保存 → 歸檔／追加版次 → Asset、Revision | 保管人對目標範圍有入庫資格，另有來源讀與保存許可 | 同一意圖只發布一版，追加攜預期版次。發布後可讀                               | TanStack 操作與 Valibot metadata → Storage、Firestore、來源查核 → 上傳中斷、發布重送、兩人同時追加 |
-| 引用／查閱 → 解析版次／下載 → Revision  | 呼叫端帶實際讀者與引用目的，驗證來源可見性       | 只解析指定版次，撤權後短時授權與快取依 [模型](model.md) 處理。查詢無業務事件 | 具名同步查詢 → 授權讀取 Adapter → 舊版可定位，跨租戶或撤權後無內容                                 |
-| 保存義務 → 登記或解除約束 → Asset       | 經核准的引用方具資源資格，帶來源目的與約束 ID    | 登記與清除決策原子競爭，重送不重複設約束                                     | 目的用例公開接線 → 資產交易 → 保護與清除並行只能有一個合法結果                                     |
-| 清除 → 請求及完成 → Asset               | 有資格保管人或具名清理工作，查目前保存約束       | 先關閉可讀狀態，實體刪除重試至完成。若需要衍生清理才發布最小版本失效通知     | 管理操作／清理工作 → Firestore、Storage → 模擬先提交後刪除失敗，讀取始終拒絕並最終完成             |
+按範圍讀與寫公告的交易 Store。Bootstrap 注入 Repository 與 IAM 資格。
 
-首切片只有同步查證目的資源與來源資格。若後續消費失效事件，按 asset ID 與版次去重，事件只能清理或標記衍生狀態，不能授權讀取。供應商解析在交易外，回寫時檢查當代可用性。
-
-**競爭反例（待驗）。** 對同一 Revision 同時新增第一個保存約束與啟動硬刪。只可有一方取得承諾；若先進入清除，新的引用方不能回報證據已受保護。
-
-**模組接線。** 先依當前 [Repository File](../repository/ports.md)找固定版次；獨立資產用途的 Port 待核定歸檔資格、保存責任與撤回契約才定義。
+[HTTP](../../routes/api/content/announcements/route.ts) · [輸入輸出及 Operation ID](contracts/operations/announcement/announcement.contract.ts) · [Bootstrap](../../bootstrap/operations/content/announcement.server.ts) · [用例](application/commands/announcement/manage-announcement.ts) · [出站 Port](application/ports/out/announcement/announcement-store.ts) · [Firestore Adapter](../../infrastructure/persistence/content/firestore/announcement.server.ts) · [隔離交易驗證](../../../tests/integration/context-activation.test.ts)

@@ -1,3 +1,5 @@
+import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { firestoreRepositoryScope } from '../access.server.ts'
 import { firestoreRelations } from '../../../dependencies/repository/firestore/relations.server.ts'
@@ -5,10 +7,11 @@ import { manageIssueRelations } from '../../../../contexts/repository/contracts/
 import type { RelationIntent } from '../../../../contexts/repository/contracts/application.ts'
 
 export async function manageIssueRelationsForActor(
-  actor: { subject: string },
+  actor: Principal,
   intent: RelationIntent & { subject: string; repositoryId: string },
 ) {
-  if (actor.subject !== intent.subject) return { status: 'forbidden' } as const
+  if (!matchesRequiredSubject(actor.subject, intent.subject))
+    return { status: 'forbidden' } as const
   function access(id: string) {
     return firestoreRepositoryScope(actor.subject, id)
   }

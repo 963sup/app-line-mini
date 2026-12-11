@@ -1,6 +1,6 @@
 # Operation Contract
 
-業務操作由 Context 的 contracts/operations 擁有。以具名 operationId、Valibot input 與 output 描述邊界。HTTP 的 method、path、status 描述成功回應。使用 v.InferInput 表達原始資料，使用 v.InferOutput 表達轉換後資料。Application 與 Domain 不依賴傳輸契約。HTTP 與 RPC 入口共用 Composition 與用例，並在回傳時驗證 output。既有授權與錯誤狀態由原入口及用例維護。
+業務操作由 Context 的 contracts/operations 擁有。以具名 operationId 和符合 Standard Schema v1 的 input 與 output 描述邊界。本庫的 Context 與 Adapter 沿用 Valibot。HTTP 的 method、path、status 描述成功回應。使用 v.InferInput 表達原始資料，使用 v.InferOutput 表達轉換後資料。Application 與 Domain 不依賴傳輸契約。HTTP 與 RPC 入口共用 Composition 與用例，並在回傳時驗證 output。既有授權與錯誤狀態由原入口及用例維護。
 
 範例見 [Repository 契約](../../contexts/repository/contracts/operations/repository/read-public-container.contract.ts)、[HTTP](../../routes/api/handlers/repository/repository/read-public-container.http.server.ts) 與 [RPC](../../routes/functions/repository/repository/read-public-container.functions.ts)。
 
@@ -23,7 +23,7 @@ pnpm scaffold:operation repository read-label --id=repository.label.read --authe
 pnpm scaffold:operation repository rename-label --id=repository.label.rename --authentication=required --status=200 --transport=both --method=PATCH --rpc-method=POST --path='/api/repositories/$repositoryId/labels/$labelId' --dry-run
 ```
 
-HTTP Adapter 應從 TanStack 的 params、query 或 body 組成契約輸入。資源識別以 URL 為準，完成操作時依用例設定成功狀態碼。RPC Adapter 以相同 Schema 驗證 data。兩者均須在回傳前驗證用例輸出。
+HTTP Adapter 應從 TanStack 的 params、query 或 body 組成契約輸入。資源識別以 URL 為準，完成操作時依用例設定成功狀態碼。RPC Adapter 以相同 Schema 驗證 data。兩者均須在回傳前驗證用例輸出。具名分派與固定回應共用 `operationOutputFor` 的 Schema 選擇規則，解析與執行由 Adapter 負責。
 
 Scaffold 使用 `--module=<業務模組>` 指定入站位置。省略時使用 Context 名稱，適用於容器本身的操作。HTTP 路徑及方法獨立指定。
 

@@ -13,5 +13,5 @@ export type { ActivityInput, ActivityLocation, ActivityResult } from './activity
 export { maxFileBytes } from '../domain/file/file.ts'
 export type { LabelTarget } from '../domain/label/label.ts'
 export { repositoryAddress } from '../domain/repository/repository.ts'
-export type { AchievementRun, Issue, IssueEvidence, IssueRelation, WorkflowId } from './index.ts'
+export type { WorkflowRun, Issue, IssueEvidence, IssueRelation, WorkflowId } from './index.ts'
 export { findWorkflow, parseActivity, repositoryWorkflows } from './index.ts'

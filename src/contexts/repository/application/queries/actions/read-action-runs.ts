@@ -1,5 +1,4 @@
-import { visibleWorkflowIds } from '../../../domain/actions/workflows.ts'
-import { repositoryWorkflows } from '../../../contracts/index.ts'
+import { repositoryWorkflows, visibleWorkflowIds } from '../../../domain/actions/workflows.ts'
 import type { LoadActionRuns } from '../../ports/out/actions/read-action-runs.ts'
 
 export async function readActionRuns(

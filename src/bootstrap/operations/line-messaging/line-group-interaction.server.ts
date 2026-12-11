@@ -14,7 +14,7 @@ import { openInbox } from '../../../infrastructure/integrations/line/messaging/i
 import { lineGroupBindings } from '../../../infrastructure/persistence/interaction/firestore/line-group-bindings.server.ts'
 import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
-import { readRepositoryNotificationState } from '../repository/collaboration.server.ts'
+import { readRepositoryScopeState } from '../repository/collaboration.server.ts'
 import {
   authorizeRepositoryAttendance,
   recordRepositoryAttendance,
@@ -24,7 +24,7 @@ const groupOperations = {
   attendance: {
     async authorize(scope: TransactionScope, subject: string, binding: GroupBinding) {
       return authorizeBoundAttendance(binding, {
-        repository: () => readRepositoryNotificationState(scope, binding.resource.id),
+        repository: () => readRepositoryScopeState(scope, binding.resource.id),
         attendance: () =>
           authorizeRepositoryAttendance(scope, binding.resource.id, subject, binding.ownerId),
       })

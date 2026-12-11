@@ -1,10 +1,9 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import type { LoadActionRuns } from '../../../../contexts/repository/contracts/persistence.ts'
 import {
-  issueClosureWorkflow,
-  type AchievementRun,
-  type IssueClosed,
-} from '../../../../contexts/repository/contracts/index.ts'
+  issueClosureRun,
+  type LoadActionRuns,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import type { WorkflowRun, IssueClosed } from '../../../../contexts/repository/contracts/index.ts'
 
 import { firestoreRepositories } from './repository.server.ts'
 
@@ -13,14 +12,7 @@ function actionRuns(db: Firestore, repositoryId: string) {
 }
 
 export function recordIssueClosure(db: Firestore, tx: Transaction, trigger: IssueClosed) {
-  const run: AchievementRun = {
-    trigger,
-    workflow: issueClosureWorkflow.id,
-    workflowVersion: 1,
-    conclusion: 'success',
-    result: 'recorded',
-  }
-  tx.create(actionRuns(db, trigger.repositoryId).doc(trigger.id), run)
+  tx.create(actionRuns(db, trigger.repositoryId).doc(trigger.id), issueClosureRun(trigger))
 }
 
 export function firestoreActionRuns(db: Firestore): LoadActionRuns {
@@ -34,12 +26,12 @@ export function firestoreActionRuns(db: Firestore): LoadActionRuns {
         const ref = actionRuns(db, repositoryId)
         if (runId) {
           const snapshot = await transaction.get(ref.doc(runId))
-          return snapshot.exists ? [snapshot.data() as AchievementRun] : []
+          return snapshot.exists ? [snapshot.data() as WorkflowRun] : []
         }
         const snapshots = await transaction.get(
           ref.where('workflow', 'in', workflows).orderBy('trigger.occurredAt', 'desc').limit(50),
         )
-        return snapshots.docs.map((doc) => doc.data() as AchievementRun)
+        return snapshots.docs.map((doc) => doc.data() as WorkflowRun)
       },
       { readOnly: true },
     )

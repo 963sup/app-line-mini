@@ -1,25 +1,28 @@
+import { isSupersededVersion, type VersionedOccurrence } from '../../../../core/event/fact.ts'
 import type { NoticeState } from './notice-state.ts'
 
 type Flags = { read: boolean; saved: boolean; done: boolean }
 
-type Assignment = { version: number; occurredAt: number }
-
 /** 以來源儲存庫、Issue 及接收者定位通知串，版本與時間用於辨識重送及重新訂閱。 */
-export type ThreadAssignment = Assignment & {
+export type ThreadAssignment = VersionedOccurrence & {
   repositoryId: string
   issueId: string
   recipientId: string
 }
 
-export type ThreadState = Assignment & Flags & { subscribed: boolean; subscribedSince?: number }
+export type ThreadState = VersionedOccurrence &
+  Flags & { subscribed: boolean; subscribedSince?: number }
 
-export function applyAssignment(current: ThreadState | undefined, event: Assignment): ThreadState {
+export function applyAssignment(
+  current: ThreadState | undefined,
+  event: VersionedOccurrence,
+): ThreadState {
   if (
     current &&
     (current.subscribed === false || event.occurredAt < (current.subscribedSince ?? 0))
   )
     return current
-  if (current && current.version >= event.version) return current
+  if (current && isSupersededVersion(current.version, event.version)) return current
   return {
     ...current,
     ...event,

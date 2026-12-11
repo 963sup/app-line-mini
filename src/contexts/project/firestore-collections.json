@@ -1,1 +1,7 @@
-["projectCreationReceipts", "projectNumbers", "projectRepositoryLinks", "projects"]
+[
+  "projectCreationReceipts",
+  "projectNumbers",
+  "projectRepositoryLinks",
+  "projectTasks",
+  "projects"
+]

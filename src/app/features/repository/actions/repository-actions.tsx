@@ -5,7 +5,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import {
   findWorkflow,
   type WorkflowId,
-  type AchievementRun,
+  type WorkflowRun,
 } from '../../../../contexts/repository/contracts/client'
 
 export function RepositoryActions({
@@ -40,7 +40,7 @@ export function RepositoryActions({
           : runs
       const response = await fetch(path, { signal })
       if (!response.ok) throw response
-      return ((await response.json()) as { runs: AchievementRun[] }).runs
+      return ((await response.json()) as { runs: WorkflowRun[] }).runs
     },
   })
   return (

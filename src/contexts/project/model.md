@@ -13,3 +13,9 @@ View 是以自身 ID 與版本維護的設定實體，Filter、Sort、Layout 為
 **邊界裁定。** `project-item` 維護草稿與收錄語意，「已解析項目」由查詢 Port 表達。寫入只認 Item 身分與來源定位，讀取按觀看者取得 Issue 欄位。`repository-link` 的同 Owner 規則僅適用導覽。`project-view` 的版本只保護設定；編輯 View 不需對每一筆 Issue 加鎖。四個現行模組均留在 Project。草稿轉正是具名跨域交易，未引入通用跨域事件。[草稿規則](domain/project-item/project-item.ts) · [轉正 Port](application/ports/out/project-item/convert-draft-issue.ts)
 
 **Item 與讀取契約。** [草稿規則](domain/project-item/project-item.ts)保護來源 Item 寫入；[查詢 Port](application/ports/out/project/list-my-projects.ts)擁有 ProjectItem 投影，包含每次讀取依 Repository 資格解析的 Issue 欄位。Item 狀態與查詢揭露各依自己的判準。
+
+## 工作清單
+
+Project 獨立工作清單持有待辦和完成時間。來源 Repository 用來重驗目前管理權與歸屬世代，待辦保留未知日期和原始指派標籤。未結待辦可更新或清除到期日，寫入前比對目前日期。完成後拒絕再修改。[程式入口](application/commands/task/manage-project-task.ts)
+
+群組設定以專案 ID 定位；顯示編號依 Owner 分區。 [群組綁定設計](../../../docs/design/line-group-interaction.md)

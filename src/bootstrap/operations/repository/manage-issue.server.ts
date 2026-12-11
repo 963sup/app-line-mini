@@ -1,4 +1,6 @@
 /** @publicServerContract */
+import { matchesExpectedSubject } from '../../../core/authorization/expected-subject.ts'
+import type { Principal } from '../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
@@ -10,7 +12,7 @@ import type { RepositoryEventBus } from '../../../contexts/repository/contracts/
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 
 async function perform(
-  { subject }: { subject: string },
+  { subject }: Principal,
   command: ManageIssueCommand<{ issueNumber: number }> & {
     ownerId: string
     repositoryId: string
@@ -19,7 +21,7 @@ async function perform(
   events: RepositoryEventBus<TransactionScope>,
   notify: () => Promise<unknown>,
 ) {
-  if (command.expectedSubject !== undefined && command.expectedSubject !== subject)
+  if (!matchesExpectedSubject(subject, command.expectedSubject))
     return { status: 'forbidden' } as const
   const db = adminFirestore()
   const repositories = firestoreRepositories(db)
@@ -65,6 +67,6 @@ export function createIssueOperation(
   events: RepositoryEventBus<TransactionScope>,
   notify: () => Promise<unknown>,
 ) {
-  return (actor: { subject: string }, command: Parameters<typeof perform>[1]) =>
+  return (actor: Principal, command: Parameters<typeof perform>[1]) =>
     perform(actor, command, events, notify)
 }

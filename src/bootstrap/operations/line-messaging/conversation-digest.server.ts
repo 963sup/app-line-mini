@@ -1,3 +1,5 @@
+import { dueDigestItems } from '../../../contexts/automation/contracts/application.ts'
+import { readConversationToolRows } from './conversation-tools.server.ts'
 import { conversationDigestPush } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
@@ -6,8 +8,8 @@ import {
   authorizedDigest,
   prepareDigestContent,
   finishDigestContent,
-} from '../../../contexts/interaction/contracts/application.ts'
-import type { SummaryProvider } from '../../../contexts/interaction/contracts/index.ts'
+} from '../../../contexts/conversation/contracts/application.ts'
+import type { SummaryProvider } from '../../../contexts/conversation/contracts/index.ts'
 import { withFirestoreTransactionScope } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import {
   deliveryOutbox,
@@ -18,7 +20,7 @@ import { summarizeWithOpenAI } from '../../../infrastructure/integrations/openai
 import {
   conversations,
   dueDigestLocations,
-} from '../../../infrastructure/persistence/interaction/firestore/conversation.server.ts'
+} from '../../../infrastructure/persistence/conversation/firestore/conversation.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
 import { conversationPermitted } from './line-conversation.server.ts'
 
@@ -94,6 +96,18 @@ export async function resolveConversationDigest(
     withFirestoreTransactionScope(db, tx, async (scope) => {
       const current = await read(scope, tx)
       if (!current) return
+      const rows = await readConversationToolRows(
+        db,
+        tx,
+        scope,
+        current.record.policy.subject,
+        current.record,
+      )
+      const outstanding = dueDigestItems(
+        rows,
+        job.slot,
+        current.record.policy.candidateTimeZone ?? 'UTC',
+      ).map((row) => row.item)
       const result = finishDigestContent(
         current,
         prepared,
@@ -101,6 +115,7 @@ export async function resolveConversationDigest(
         job.slot,
         content.summary,
         (entry) => store.cacheDigest(tx, entry),
+        outstanding,
       )
       if (result)
         return conversationDigestPush(

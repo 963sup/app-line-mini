@@ -1,4 +1,4 @@
-import type { ConversationAttachment } from '../../../contexts/interaction/contracts/index.ts'
+import type { ConversationAttachment } from '../../../contexts/conversation/contracts/index.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
 import { requestOpenAI } from './request.server.ts'
 import { recognizeDocument } from './recognition/recognition.server.ts'

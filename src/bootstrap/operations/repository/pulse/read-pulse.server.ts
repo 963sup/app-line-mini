@@ -1,8 +1,9 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { readRepositoryPulse } from '../../../dependencies/repository/firestore/pulse.server.ts'
 
 export function readPulseForActor(
-  { subject }: { subject: string },
+  { subject }: Principal,
   input: { repositoryId: string; days: 7 | 30; subject: string },
 ) {
   if (subject !== input.subject) return { status: 'forbidden' } as const

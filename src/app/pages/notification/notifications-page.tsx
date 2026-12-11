@@ -1,4 +1,4 @@
-import { ConversationReviews } from '../../features/interaction'
+import { ConversationReviews } from '../../features/conversation'
 import type { ComponentProps } from 'react'
 import type { NotificationFilters } from '../../../contexts/notification/contracts/client'
 import { AccessInvitations, CollaboratorInvitation } from '../../features/iam'

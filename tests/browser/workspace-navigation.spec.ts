@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Request } from '@playwright/test'
 import { loginThroughWorkspace, readAccountId } from '../support/browser-firebase'
 
 test('Mini App 各入口在手機與桌面共用內容起點', async ({ page, baseURL }) => {
@@ -494,17 +494,69 @@ test('跨頁共用外框在 Firebase 登出後清除個人資料', async ({ page
 })
 
 test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
   await loginThroughWorkspace(page, baseURL!)
   const ownerId = await readAccountId(page.request, baseURL!)
   const name = 'browse-' + crypto.randomUUID()
+  const headers = { origin: baseURL! }
+  const repository = await page.request.post('/api/repository/', {
+    headers,
+    data: { ownerId, name },
+  })
+  expect(repository.ok()).toBe(true)
+  const repositoryId = (await repository.json()).repository.id
+  const root = '/api/repositories/' + encodeURIComponent(ownerId) + '/' + repositoryId
+  const issueTitle = name + ' issue'
+  const discussionTitle = name + ' discussion'
+  const issue = await page.request.post(root + '/issues/', {
+    headers,
+    data: { title: issueTitle, requestId: crypto.randomUUID() },
+  })
+  expect(issue.ok()).toBe(true)
+  const { number } = (await issue.json()).issue
   expect(
     (
-      await page.request.post('/api/repository/', {
-        headers: { origin: baseURL! },
-        data: { ownerId, name },
+      await page.request.patch(root + '/issues/' + number, {
+        headers,
+        data: { assigneeId: ownerId, expectedVersion: 1 },
       })
     ).ok(),
   ).toBe(true)
+  const project = await page.request.post('/api/project/create-project', {
+    headers,
+    data: { title: name + ' project', requestId: crypto.randomUUID() },
+  })
+  expect(project.ok()).toBe(true)
+  const discussion = await page.evaluate(
+    async ({ subject, repositoryId, title }) => {
+      const path = '/src/routes/functions/repository/discussion/manage-discussions.functions.ts'
+      const { run } = await import(path)
+      const categoryId = crypto.randomUUID()
+      await run({
+        data: {
+          subject,
+          repositoryId,
+          action: 'create-category',
+          id: categoryId,
+          name: 'Test',
+          format: 'open',
+        },
+      })
+      return run({
+        data: {
+          subject,
+          repositoryId,
+          action: 'start',
+          id: crypto.randomUUID(),
+          categoryId,
+          title,
+          body: 'Body',
+        },
+      })
+    },
+    { subject: ownerId, repositoryId, title: discussionTitle },
+  )
+  expect(discussion.status).toBe('ok')
   const content = page.locator('.mini-app-content')
   const entries = [
     ['Feed', 'feed'],
@@ -531,18 +583,101 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
       'page',
     )
     if (path === 'issues' || path === 'discussions') {
-      const target = content.getByRole('link', { name, exact: true })
-      await expect(target).toHaveAttribute('href', new RegExp('/' + path + '(?:[?]|$)'))
+      await content.getByRole('button', { name: '目前帳戶' }).click()
+      const target = content.getByRole('link', {
+        name: path === 'issues' ? issueTitle : discussionTitle,
+        exact: true,
+      })
+      await expect(target).toHaveAttribute(
+        'href',
+        new RegExp('/' + path + '/(?:[1-9][0-9]*)(?:[?]|$)'),
+      )
       await target.click()
-      await expect(page).toHaveURL(new RegExp('/repositories/.+/' + path + '(?:[?]|$)'))
+      await expect(page).toHaveURL(new RegExp('/repositories/.+/' + path + '/[1-9][0-9]*'))
+      await expect(
+        content.getByRole('navigation', { name: 'Repository', exact: true }),
+      ).toBeVisible()
     }
   }
-  await page.goto('/browse/discussions')
+  const dashboardStart = performance.now()
+  await page.goto('/dashboard')
+  await expect(content.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
+  const shellReady = performance.now()
+  try {
+    await expect(content.getByRole('region', { name: '未讀通知' })).toContainText('則未讀通知')
+  } finally {
+    await test.info().attach('dashboard-unread-timing', {
+      body: JSON.stringify({
+        shellMs: Math.round(shellReady - dashboardStart),
+        unreadWaitMs: Math.round(performance.now() - shellReady),
+      }),
+      contentType: 'application/json',
+    })
+  }
+  await content.getByRole('link', { name: '查看指派給我的 Issue' }).click()
+  await content.getByRole('button', { name: '目前帳戶' }).click()
+  await expect(content.getByRole('link', { name: issueTitle, exact: true })).toBeVisible()
+  await content.getByText('已儲存檢視', { exact: true }).click()
+  await content.getByLabel('檢視名稱').fill('我的工作')
+  await content.getByRole('button', { name: '儲存目前檢視' }).click()
+  await content.getByRole('button', { name: '所有帳戶' }).click()
+  await content.getByRole('button', { name: '我的工作', exact: true }).click()
+  await expect(content.getByRole('button', { name: '目前帳戶' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await expect(content.getByRole('button', { name: '指派給我' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+
+  await features.getByRole('link', { name: 'All Discussions', exact: true }).click()
   await expect(content.getByRole('heading', { level: 1, name: 'All Discussions' })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 850 })
   await page.getByRole('button', { name: '切換側欄' }).click()
   const drawer = page.getByRole('dialog', { name: 'Sidebar' })
   await drawer.getByRole('link', { name: 'All repositories' }).click()
   await expect(drawer).toBeHidden()
+  await content.getByRole('button', { name: '目前帳戶' }).click()
   await expect(content.getByRole('link', { name, exact: true })).toBeVisible()
+})
+
+test('Dashboard 冷導航與暖返回都重新驗證未讀通知', async ({ page, baseURL }) => {
+  test.setTimeout(90_000)
+  await loginThroughWorkspace(page, baseURL!)
+  const sidebar = page.getByRole('group', { name: 'Features' })
+  const unread = page.getByRole('region', { name: '未讀通知' })
+  const samples = []
+  async function measure(phase: string, navigate: () => Promise<unknown>) {
+    let rpcCalls = 0
+    const pending = (request: Request) => {
+      if (request.headers()['x-tsr-serverfn'] && request.postData()?.includes('"unread"'))
+        rpcCalls++
+    }
+    page.on('request', pending)
+    const started = performance.now()
+    try {
+      await navigate()
+      await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
+      const shell = performance.now()
+      await expect(unread).toContainText('則未讀通知')
+      expect(rpcCalls).toBe(1)
+      return {
+        phase,
+        rpcCalls,
+        shellMs: Math.round(shell - started),
+        unreadWaitMs: Math.round(performance.now() - shell),
+      }
+    } finally {
+      page.off('request', pending)
+    }
+  }
+  samples.push(await measure('cold', () => page.goto('/dashboard')))
+  await sidebar.getByRole('link', { name: 'Explore', exact: true }).click()
+  await expect(page).toHaveURL(/\/explore(?:[?#]|$)/)
+  samples.push(await measure('warm', () => sidebar.getByRole('link', { name: '儀表板' }).click()))
+  await test.info().attach('dashboard-cache-timing', {
+    body: JSON.stringify(samples),
+    contentType: 'application/json',
+  })
 })

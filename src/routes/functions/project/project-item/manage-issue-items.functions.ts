@@ -1,3 +1,4 @@
+import { operationOutputFor } from '../../../../core/operation/contract.ts'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
 import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
@@ -10,7 +11,7 @@ export const run = createServerFn({ method: 'POST' })
   .validator((data: unknown) => v.parse(contract.input, data))
   .handler(async ({ data }) =>
     v.parse(
-      contract.outputFor(data),
+      operationOutputFor(contract, data),
       await withPrincipal(getRequest(), data, manageIssueItemsForActor),
     ),
   )

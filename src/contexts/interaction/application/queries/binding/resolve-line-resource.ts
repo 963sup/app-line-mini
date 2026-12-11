@@ -5,12 +5,16 @@ import {
   isTeamId,
 } from '../../../../account/contracts/index.ts'
 import { capabilitiesFor } from '../../../domain/capability/capabilities.ts'
+import type { ManagedLineResource } from '../../ports/out/binding/group-binding-settings.ts'
 
 /** 在呼叫者提供的同一交易視圖判定群組可管理範圍；個人身分不能替代組織管理權。 */
 export async function resolveLineResource(
   resource: ResourceScope,
   subject: string,
   sources: {
+    project(
+      id: string,
+    ): Promise<{ ownerId: string; incarnation: string; manageable: boolean } | undefined>
     userExists(id: string): Promise<boolean>
     account(id: string): Promise<
       | {
@@ -22,24 +26,33 @@ export async function resolveLineResource(
     repository(
       id: string,
     ): Promise<
-      | { ownerId: string; archived: boolean; incarnation: string; issueDelivery: boolean }
-      | undefined
+      { ownerId: string; archived: boolean; incarnation: string; public: boolean } | undefined
     >
   },
 ) {
   const { kind, id } = resource
-  const allowed = capabilitiesFor(kind)
+  if (kind === 'Project') {
+    if (!/^[a-z0-9_-]{1,128}$/i.test(id)) return { status: 'invalid' } as const
+    const project = await sources.project(id)
+    if (!project) return { status: 'not-found' } as const
+    if (!project.manageable) return { status: 'forbidden' } as const
+    return {
+      status: 'ok',
+      target: { ownerId: project.ownerId, incarnation: project.incarnation },
+    } as const
+  }
   if (kind === 'User') {
     if (id !== subject) return { status: 'forbidden' } as const
     if (!(await sources.userExists(id))) return { status: 'not-found' } as const
-    return { status: 'ok', target: { ownerId: id, allowed } } as const
+    return { status: 'ok', target: { ownerId: id } } as const
   }
   if (kind === 'Repository') {
     if (!/^[a-z0-9_-]{1,128}$/i.test(id)) return { status: 'invalid' } as const
     const repository = await sources.repository(id)
     if (!repository) return { status: 'not-found' } as const
     const { ownerId, archived } = repository
-    if (isOrganizationId(ownerId)) {
+    const organizationOwned = isOrganizationId(ownerId)
+    if (organizationOwned) {
       const facts = await sources.account(ownerId)
       if (!facts || !facts.manageable) return { status: 'forbidden' } as const
     } else if (ownerId !== subject) return { status: 'forbidden' } as const
@@ -49,11 +62,8 @@ export async function resolveLineResource(
         ownerId,
         archived,
         incarnation: repository.incarnation,
-        allowed: allowed.filter(
-          (id) =>
-            isOrganizationId(ownerId) &&
-            (id === 'issue-closed' ? repository.issueDelivery : !archived),
-        ),
+        public: repository.public,
+        organizationOwned,
       },
     } as const
   }
@@ -73,5 +83,31 @@ export async function resolveLineResource(
       ? account.teams?.find((entry) => entry.id === id && entry.ownerAccountId === ownerId)
       : undefined
   if (kind === 'Team' && !team) return { status: 'not-found' } as const
-  return { status: 'ok', target: { ownerId, incarnation: team?.incarnation, allowed } } as const
+  return { status: 'ok', target: { ownerId, incarnation: team?.incarnation } } as const
+}
+
+/** Binding settings advertise capabilities using the scope and the delivery policy supplied by Notification. */
+export function bindingSettingsTarget(
+  kind: ResourceScope['kind'],
+  target: {
+    ownerId: string
+    incarnation?: string
+    organizationOwned?: boolean
+    archived?: boolean
+  },
+  issueDelivery: boolean,
+): ManagedLineResource {
+  const allowed = capabilitiesFor(kind)
+  return {
+    ownerId: target.ownerId,
+    incarnation: target.incarnation,
+    allowed:
+      kind === 'Repository'
+        ? allowed.filter(
+            (id) =>
+              target.organizationOwned &&
+              (id === 'issue-closed' ? issueDelivery : !target.archived),
+          )
+        : allowed,
+  }
 }

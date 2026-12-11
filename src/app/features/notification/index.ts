@@ -12,3 +12,4 @@ export const RepositoryWatch = lazy(async () => ({
 export const NotificationFeed = lazy(async () => ({
   default: (await import('./inbox/notification-feed')).NotificationFeed,
 }))
+export { UnreadSummary } from './inbox/unread-summary'

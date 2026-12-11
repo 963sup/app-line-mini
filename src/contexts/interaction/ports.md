@@ -1,19 +1,12 @@
 # Interaction 操作、契約與驗收
 
-設定從[群組設定入口](../../routes/api/line/group-notifications/route.ts)進入。已驗簽 Webhook 與 Cron 是另兩個 inbound adapter，不以 UI 傳來的 UID 取代主體。附件取檔、抽取及排程可重試，提交或派送前要再次取得有效政策／綁定。Webhook、模型結果、送給 LINE 的請求與已成立的來源業務事件需要分別辨認。[收集、撤回及提交](../../../docs/design/line-conversation-architecture.md)
-
 | 能力與用例               | 操作者、資源、授權及狀態效果                                                                       | 模型／用例、入口或 Port                                                                                                                                    | Adapter／組裝與驗收                                                                                                                                              |
 | ------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 管理群組綁定             | 具來源管理權的操作者用已驗簽事件產生的查核憑據選定資源、群組及能力。能力起點與綁定版本限制舊事件。 | [manage-line-group](application/commands/binding/manage-line-group.ts) · [契約](contracts/operations/group-binding.input.ts)                               | [接線](../../infrastructure/persistence/interaction/firestore/line-group-bindings.server.ts) · [驗收](../../../tests/integration/line-group-interaction.test.ts) |
 | 渠道交互與打卡           | Webhook 驗簽建立外部事實，唯一且有效的在席綁定才可送來源命令，Repository 在活動交易內作最終判定。  | [dispatch-line-group](application/commands/interaction/dispatch-line-group.ts) · [契約](../../routes/api/line/webhook/route.ts)                            | [接線](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [驗收](../../../tests/integration/activity.test.ts)                         |
-| 收集、候選、把關及 Tools | 政策管理者按來源用途授權；編輯、確認與拒絕重驗候選版次及證據，舊世代停用與收回後的確認不得生效。   | [prepare-conversation-operation](application/commands/conversation/prepare-conversation-operation.ts) · [契約](contracts/operations/conversation.input.ts) | [接線](../../infrastructure/persistence/interaction/firestore/conversation.server.ts) · [驗收](../../../tests/integration/line-conversation.test.ts)             |
-| 摘要、附件解析與問答     | 政策允許才能讀取及解析證據。模型與 LINE I/O 在交易外，回答交付前查原文、引用及授權。               | [summarize-conversation](application/commands/conversation/summarize-conversation.ts) · [契約](application/ports/out/conversation/summary-provider.ts)     | [接線](../../bootstrap/operations/line-messaging/line-conversation.server.ts) · [驗收](../../../tests/browser/line-group-notifications.spec.ts)                  |
-| 每日私訊與結案           | 政策主體為本人設定或取消；系統工作依訂閱世代、窗口與當前來源選取未結事項。重送辨識同次派送。       | [scheduled-digest](application/commands/conversation/scheduled-digest.ts) · [契約](application/ports/in/conversation/conversation-operation.ts)            | [接線](../../bootstrap/operations/line-messaging/conversation-digest.server.ts) · [驗收](../../../tests/integration/line-conversation.test.ts)                   |
 
-資格查詢分為[資源解析](application/queries/binding/resolve-line-resource.ts)、[已綁定打卡](application/queries/binding/authorize-bound-attendance.ts)與[交談政策](application/queries/binding/authorize-conversation.ts)。[回應交付](application/commands/conversation/deliver-conversation-response.ts)另行處理收件者及派送，查詢成功不代表 LINE 已接受。
+有效綁定查核供 Conversation 取得當前群組及在席。Notification 需要綁定識別、能力時點及在席證據，Interaction 持有綁定設定及操作者。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](application/queries/binding/find-present-group-binding.ts) · [Conversation 輸入與輸出](../conversation/ports.md)
 
-[模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
+[模型](model.md) · [操作清冊](../../../docs/development/operations.md)
 
-**拆分讀寫後的對照案例。** 讓一筆待辦確認、另一筆來源等待解析，讀 Tools 與未結摘要都應看見第一筆；完成後重送保留完成時間。再收回第一筆來源，兩個讀取入口都應隱去該筆。獨立核對摘要改版或取消後，舊時段不能依先前授權派送。[事項](tests/domain/conversation/confirmed-tools.test.ts) · [訂閱](tests/domain/conversation/digest-subscription.test.ts) · [交付](../../../tests/integration/line-conversation.test.ts)
-
-**模組接線。** [候選供應 Port](application/ports/out/conversation/candidate-provider.ts)回傳候選提案；[輸入契約](contracts/conversation-candidate.ts)保留已發布的欄位語意。[審核轉移](domain/conversation/review-candidates.ts)在呼叫端載入當代快照後裁定來源綁定、候選去重及版本。
+Project 查核需要同交易的來源身分與 IAM 管理判定；回傳最小所有權及世代資料。 [群組綁定設計](../../../docs/design/line-group-interaction.md)

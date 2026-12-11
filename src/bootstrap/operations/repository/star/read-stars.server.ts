@@ -1,3 +1,5 @@
+import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import {
   firestoreStars,
@@ -6,23 +8,20 @@ import {
 } from '../../../dependencies/repository/firestore/stars.server.ts'
 import { readStars } from '../../../../contexts/repository/contracts/application.ts'
 export async function readStarsForActor(
-  actor: { subject: string },
+  actor: Principal,
   input: { subject: string; repositoryId?: string; profileId?: string },
 ) {
-  if (actor.subject !== input.subject) return { status: 'forbidden' } as const
+  if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
   return readStars(
     input.repositoryId,
     firestoreStars(adminFirestore(), actor.subject, input.profileId).reader,
   )
 }
 
-export function readPopularRepositoriesForActor(
-  actor: { subject: string },
-  input: { ownerId: string },
-) {
+export function readPopularRepositoriesForActor(actor: Principal, input: { ownerId: string }) {
   return popularRepositories(adminFirestore(), actor.subject, input.ownerId)
 }
 
-export function readRepositoryRowsForActor(actor: { subject: string }, input: { ownerId: string }) {
+export function readRepositoryRowsForActor(actor: Principal, input: { ownerId: string }) {
   return repositoryRows(adminFirestore(), actor.subject, input.ownerId)
 }

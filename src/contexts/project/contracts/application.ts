@@ -19,3 +19,5 @@ export type { RepositoryLink } from '../application/ports/out/repository-link/ma
 export { listMyProjects } from '../application/queries/project/list-my-projects.ts'
 export type { Locator } from '../application/queries/project/read-public-container.ts'
 export { readPublicProjectSummary } from '../application/queries/project/read-public-container.ts'
+export { manageProjectTask } from '../application/commands/task/manage-project-task.ts'
+export type { ProjectTask, ProjectTaskCommand } from '../domain/task/task.ts'

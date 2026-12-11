@@ -1,17 +1,15 @@
-# Conversation 操作、Port 與驗收
+# Conversation 操作、契約與驗收
 
-現行合約由 Interaction 維護。[輸入分支](../interaction/contracts/operations/conversation.input.ts) · [用例](../interaction/application/commands/conversation/prepare-conversation-operation.ts) · [推論 Port](../interaction/application/ports/out/conversation/candidate-provider.ts) · [Firestore Adapter](../../infrastructure/persistence/interaction/firestore/conversation.server.ts)。以下名稱描述擬議意圖，等具名消費者與實施核准才確定 Operation ID、schema 及公開檔。
+| 能力與用例               | 操作者、資源、授權及狀態效果                                                                       | 模型／用例、入口或 Port                                                                                                                                    | Adapter／組裝與驗收                                                                                                                                              |
+| ------------------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 收集、候選、把關及 Tools | 政策管理者按來源用途授權；編輯、確認與拒絕重驗候選版次及證據，舊世代停用與收回後的確認不得生效。   | [prepare-conversation-operation](application/commands/conversation/prepare-conversation-operation.ts) · [契約](contracts/operations/conversation.input.ts) | [接線](../../infrastructure/persistence/conversation/firestore/conversation.server.ts) · [驗收](../../../tests/integration/line-conversation.test.ts)             |
+| 摘要、附件解析與問答     | 政策允許才能讀取及解析證據。模型與 LINE I/O 在交易外，回答交付前查原文、引用及授權。               | [summarize-conversation](application/commands/conversation/summarize-conversation.ts) · [契約](application/ports/out/conversation/summary-provider.ts)     | [接線](../../bootstrap/operations/line-messaging/line-conversation.server.ts) · [驗收](../../../tests/browser/line-group-notifications.spec.ts)                  |
+| 每日私訊與結案           | 政策主體為本人設定或取消；系統工作依訂閱世代、窗口與當前來源選取未結事項。重送辨識同次派送。       | [scheduled-digest](application/commands/conversation/scheduled-digest.ts) · [契約](application/ports/in/conversation/conversation-operation.ts)            | [接線](../../bootstrap/operations/line-messaging/conversation-digest.server.ts) · [驗收](../../../tests/integration/line-conversation.test.ts)                   |
 
-| 能力 → 用例與模型                          | Actor、Resource、Action 與 Authorization                                | Policy、State、Event                                               | Inbound → Outbound／Adapter → Verification                                                          |
-| ------------------------------------------ | ----------------------------------------------------------------------- | ------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| 收集與收回 → 登記／撤回來源 → 交談範圍     | 驗簽渠道代表作者寫入該群訊息。檢查 Interaction 有效綁定、作者用途與時間 | 同一來源去重，收回先到也須阻止後到消息復活。來源已失效為業務事實   | 現行 LINE Webhook 接線 → 注入綁定查核與範圍交易。以亂序、重送、離群及跨組同 ID 驗收                 |
-| 證據理解 → 提出修訂 → 候選                 | 具名處理工作在有效版本讀取作用域。附件用途另查                          | 同一資料重試可收斂，舊快照輸出不可提交                             | 現行來源接線 → LINE 取檔、OpenAI 結構化輸出及 Valibot 驗證 → 以多來源改期、寒暄零候選與取檔重試驗收 |
-| 人工把關 → 決定候選 → 候選版本             | 已驗證審核者透過通知畫面送命令，查來源讀權及審核資格                    | 預期版本與有效引用都相符才確認。記錄候選已確認事實                 | TanStack 操作 → 範圍交易及授權 Port → 兩人並行僅一個決定可生效，重送回原結果                        |
-| 查閱／問答 → 讀決定與有引文答案 → 來源投影 | 現行政策管理者讀自己授權的群組                                          | 每次查閱重新解析可讀範圍，問答校驗引文與來源版本。查詢不改審核事實 | Server Function 或現行 LINE 入口 → 有界讀取，必要時 OpenAI → 收回唯一證據後不可再見答案             |
-| 下游採用 → 查證已確認修訂 → 引用           | 目的用例帶實際操作者查證引用                                            | 僅傳經授權的穩定引用、審核狀態及必要欄位。目的命令自行判定         | 目標同步公開契約 → 讀當前世代／版本 → 舊版或來源撤權時拒絕綁定                                      |
+[審核與 Tools](application/queries/conversation/read-conversation-projections.ts) 消費 [ReadConversationRows](application/ports/out/conversation/read-conversation-rows.ts)。Bootstrap 在原有分頁與來源交易核對主體、政策、資源資格與綁定世代。設定、Webhook 和 Cron 沿用既有 URL，摘要派送前重新核對收件者及來源。[操作入口](../../routes/api/line/group-notifications/route.ts) · [交付](application/commands/conversation/deliver-conversation-response.ts)
 
-首切片只需同步綁定查核及使用者操作。LINE 事件是外部輸入契約。尚無新的跨域訂閱。若有具名失效消費者，公開事件只在交易成功後投遞，按來源世代與版本冪等套用。授權失敗停止處理。可恢復的技術失敗沿既有重試接線，業務衝突要求重讀。
+[模型](model.md) · [操作清冊](../../../docs/development/operations.md)
 
-**交接驗收（候選）。** 經現行 Operation 送進舊世代的抽取結果與確認，在新授權成立後重播，兩者都不能改到新世代。核對 Notifications、Tools、摘要及完成時間的來源，確認每個狀態只有一個寫入方。現行所有權依 [0001](../../../docs/decisions/README.md#decision-0001) 裁決保留在 Interaction；未來移交另案決定。現行基準可由 [Interaction 操作](../interaction/ports.md) 重跑。
+[來源處理 Port](application/ports/out/conversation/source-processing.ts)分別提供有權快照、版次核對後的交易寫入、取檔、解析及受阻診斷。下載前、送往供應商前及寫回前都核對原來源。[來源處理用例](application/commands/conversation/process-conversation-sources.ts)
 
-**模組接線。** 會話來源供應與目的命令分屬兩側。現有可呼叫入口由 [Interaction](../interaction/ports.md)提供，候選 Port 無執行期接線。
+確認與目的域採納使用同一 Firestore 交易。Conversation 提供政策世代、來源種類、來源識別與版本，目的域各自驗證授權及適用規則。Tools 查詢和摘要重新核對來源資格與目的域狀態。歷史資料以唯讀相容投影呈現，在原有確認重送或結案時才採納。[目的域接線](../../bootstrap/operations/line-messaging/conversation-tools.server.ts)

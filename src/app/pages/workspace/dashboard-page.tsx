@@ -1,6 +1,13 @@
+import type { ComponentProps, ReactNode } from 'react'
+import { CollaborationOverview } from '../../widgets/workspace'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
 
-export function DashboardPage({ navigation }: { navigation: import('react').ReactNode }) {
+export function DashboardPage({
+  navigation,
+  ...overview
+}: {
+  navigation: ReactNode
+} & Omit<ComponentProps<typeof CollaborationOverview>, 'subject'>) {
   const session = useMiniAppContext()
   if (!session) return null
   const { account, selected } = session
@@ -23,6 +30,7 @@ export function DashboardPage({ navigation }: { navigation: import('react').Reac
             </dd>
           </div>
         </dl>
+        <CollaborationOverview {...overview} subject={account.id} />
       </div>
     </>
   )

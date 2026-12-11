@@ -1,3 +1,4 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { firestoreRepositoryScope } from '../../repository/access.server.ts'
 import { firestoreContracts } from '../../../dependencies/contract/firestore/contract.server.ts'
@@ -5,7 +6,7 @@ import { manageIssueTraces } from '../../../../contexts/contract/contracts/appli
 import type { IssueTraceIntent } from '../../../../contexts/contract/contracts/application.ts'
 
 export async function manageIssueTracesForActor(
-  { subject }: { subject: string },
+  { subject }: Principal,
   {
     subject: expectedSubject,
     repositoryId,

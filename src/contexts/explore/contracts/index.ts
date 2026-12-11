@@ -9,3 +9,5 @@ export const searchTermLimit = 128
 export function isSearchKind(value: unknown): value is SearchHit['kind'] {
   return searchKinds.some((kind) => kind === value)
 }
+
+export type { GlobalResource, ResourcePageInput } from './all-resources.ts'

@@ -1,4 +1,7 @@
-import { activeLineCapability } from '../../../../interaction/contracts/index.ts'
+import {
+  activeLineCapability,
+  matchesBindingScope,
+} from '../../../../interaction/contracts/index.ts'
 import { eligibleForGroupDelivery } from '../../../domain/delivery/group-delivery.ts'
 import type { GroupNotificationSources } from '../../ports/out/delivery/group-notification-sources.ts'
 import type { LineGroupClosure, LineGroupDelivery } from '../../../contracts/index.ts'
@@ -20,8 +23,7 @@ export async function notifyLineGroupOfIssueClosure(
   const bindings = await sources.bindings({ kind: 'Repository', id: event.repositoryId })
   const eligible = await Promise.all(
     bindings.map(async (binding) =>
-      binding.ownerId === repository.ownerId &&
-      binding.incarnation === repository.incarnation &&
+      matchesBindingScope(binding, repository) &&
       activeLineCapability(binding, 'issue-closed', event.occurredAt) &&
       (await sources.isPresent(binding))
         ? binding
@@ -55,8 +57,6 @@ export async function mayDeliverLineGroupNotification(
     return false
   const repository = await sources.repository(repositoryId)
   return (
-    repository?.ownerId === binding.ownerId &&
-    binding.incarnation === repository.incarnation &&
-    eligibleForGroupDelivery(repository)
+    !!repository && matchesBindingScope(binding, repository) && eligibleForGroupDelivery(repository)
   )
 }

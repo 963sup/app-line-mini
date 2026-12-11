@@ -1,4 +1,4 @@
-import type { ConversationEvent } from '../../../../../contexts/interaction/contracts/index.ts'
+import type { ConversationEvent } from '../../../../../contexts/conversation/contracts/index.ts'
 import { object, type WebhookBatch } from '../webhook/payload.ts'
 
 /** 收集入口使用驗簽後的事件；群組命令仍使用原有的標註過濾。 */

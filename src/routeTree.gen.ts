@@ -44,9 +44,13 @@ import { Route as ApiAccountListMyAccountsRouteRouteImport } from './routes/api/
 import { Route as ApiAccountManageOwnersRouteRouteImport } from './routes/api/account/manage-owners/route'
 import { Route as ApiAccountManageTeamsRouteRouteImport } from './routes/api/account/manage-teams/route'
 import { Route as ApiAccountReadAccountRouteRouteImport } from './routes/api/account/read-account/route'
+import { Route as ApiAutomationFollowUpsRouteRouteImport } from './routes/api/automation/follow-ups/route'
+import { Route as ApiContentAnnouncementsRouteRouteImport } from './routes/api/content/announcements/route'
+import { Route as ApiFinanceClaimsRouteRouteImport } from './routes/api/finance/claims/route'
 import { Route as ApiIamChangeOwnerEligibilityRouteRouteImport } from './routes/api/iam/change-owner-eligibility/route'
 import { Route as ApiIamChangeTeamMembershipRouteRouteImport } from './routes/api/iam/change-team-membership/route'
 import { Route as ApiInternalRetryRepositoryEventsRouteRouteImport } from './routes/api/internal/retry-repository-events/route'
+import { Route as ApiKnowledgeEntriesRouteRouteImport } from './routes/api/knowledge/entries/route'
 import { Route as ApiLineGroupNotificationsRouteRouteImport } from './routes/api/line/group-notifications/route'
 import { Route as ApiLineWebhookRouteRouteImport } from './routes/api/line/webhook/route'
 import { Route as ApiProjectCreateProjectRouteRouteImport } from './routes/api/project/create-project/route'
@@ -58,6 +62,7 @@ import { Route as ApiRepositoryIndexRouteImport } from './routes/api/repository/
 import { Route as ApiRepositoryManageRouteRouteImport } from './routes/api/repository/manage/route'
 import { Route as ApiRepositoryManageAccessRouteRouteImport } from './routes/api/repository/manage-access/route'
 import { Route as ApiRepositoryReadPublicContainerRouteRouteImport } from './routes/api/repository/read-public-container/route'
+import { Route as ApiScheduleAppointmentsRouteRouteImport } from './routes/api/schedule/appointments/route'
 import { Route as ApiToolsToolRouteRouteImport } from './routes/api/tools/$tool/route'
 import { Route as ApiUserProfileRouteRouteImport } from './routes/api/user/profile/route'
 import { Route as MiniAppOrganizationsOrganizationIdIndexRouteImport } from './routes/_mini-app/organizations/$organizationId/index'
@@ -296,6 +301,23 @@ const ApiAccountReadAccountRouteRoute =
     path: '/api/account/read-account',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAutomationFollowUpsRouteRoute =
+  ApiAutomationFollowUpsRouteRouteImport.update({
+    id: '/api/automation/follow-ups',
+    path: '/api/automation/follow-ups',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiContentAnnouncementsRouteRoute =
+  ApiContentAnnouncementsRouteRouteImport.update({
+    id: '/api/content/announcements',
+    path: '/api/content/announcements',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiFinanceClaimsRouteRoute = ApiFinanceClaimsRouteRouteImport.update({
+  id: '/api/finance/claims',
+  path: '/api/finance/claims',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiIamChangeOwnerEligibilityRouteRoute =
   ApiIamChangeOwnerEligibilityRouteRouteImport.update({
     id: '/api/iam/change-owner-eligibility',
@@ -312,6 +334,12 @@ const ApiInternalRetryRepositoryEventsRouteRoute =
   ApiInternalRetryRepositoryEventsRouteRouteImport.update({
     id: '/api/internal/retry-repository-events',
     path: '/api/internal/retry-repository-events',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiKnowledgeEntriesRouteRoute =
+  ApiKnowledgeEntriesRouteRouteImport.update({
+    id: '/api/knowledge/entries',
+    path: '/api/knowledge/entries',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiLineGroupNotificationsRouteRoute =
@@ -375,6 +403,12 @@ const ApiRepositoryReadPublicContainerRouteRoute =
   ApiRepositoryReadPublicContainerRouteRouteImport.update({
     id: '/api/repository/read-public-container',
     path: '/api/repository/read-public-container',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiScheduleAppointmentsRouteRoute =
+  ApiScheduleAppointmentsRouteRouteImport.update({
+    id: '/api/schedule/appointments',
+    path: '/api/schedule/appointments',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiToolsToolRouteRoute = ApiToolsToolRouteRouteImport.update({
@@ -691,9 +725,13 @@ export interface FileRoutesByFullPath {
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
   '/api/account/read-account': typeof ApiAccountReadAccountRouteRoute
+  '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
+  '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
+  '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
   '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRouteRoute
   '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRouteRoute
   '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
+  '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof ApiLineWebhookRouteRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
@@ -704,6 +742,7 @@ export interface FileRoutesByFullPath {
   '/api/repository/manage': typeof ApiRepositoryManageRouteRoute
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
   '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
+  '/api/schedule/appointments': typeof ApiScheduleAppointmentsRouteRoute
   '/api/tools/$tool': typeof ApiToolsToolRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
   '/profile/': typeof MiniAppProfileIndexRoute
@@ -782,9 +821,13 @@ export interface FileRoutesByTo {
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
   '/api/account/read-account': typeof ApiAccountReadAccountRouteRoute
+  '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
+  '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
+  '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
   '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRouteRoute
   '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRouteRoute
   '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
+  '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof ApiLineWebhookRouteRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
@@ -795,6 +838,7 @@ export interface FileRoutesByTo {
   '/api/repository/manage': typeof ApiRepositoryManageRouteRoute
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
   '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
+  '/api/schedule/appointments': typeof ApiScheduleAppointmentsRouteRoute
   '/api/tools/$tool': typeof ApiToolsToolRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
   '/profile': typeof MiniAppProfileIndexRoute
@@ -872,9 +916,13 @@ export interface FileRoutesById {
   '/api/account/manage-owners': typeof ApiAccountManageOwnersRouteRoute
   '/api/account/manage-teams': typeof ApiAccountManageTeamsRouteRoute
   '/api/account/read-account': typeof ApiAccountReadAccountRouteRoute
+  '/api/automation/follow-ups': typeof ApiAutomationFollowUpsRouteRoute
+  '/api/content/announcements': typeof ApiContentAnnouncementsRouteRoute
+  '/api/finance/claims': typeof ApiFinanceClaimsRouteRoute
   '/api/iam/change-owner-eligibility': typeof ApiIamChangeOwnerEligibilityRouteRoute
   '/api/iam/change-team-membership': typeof ApiIamChangeTeamMembershipRouteRoute
   '/api/internal/retry-repository-events': typeof ApiInternalRetryRepositoryEventsRouteRoute
+  '/api/knowledge/entries': typeof ApiKnowledgeEntriesRouteRoute
   '/api/line/group-notifications': typeof ApiLineGroupNotificationsRouteRoute
   '/api/line/webhook': typeof ApiLineWebhookRouteRoute
   '/api/project/create-project': typeof ApiProjectCreateProjectRouteRoute
@@ -885,6 +933,7 @@ export interface FileRoutesById {
   '/api/repository/manage': typeof ApiRepositoryManageRouteRoute
   '/api/repository/manage-access': typeof ApiRepositoryManageAccessRouteRoute
   '/api/repository/read-public-container': typeof ApiRepositoryReadPublicContainerRouteRoute
+  '/api/schedule/appointments': typeof ApiScheduleAppointmentsRouteRoute
   '/api/tools/$tool': typeof ApiToolsToolRouteRoute
   '/api/user/profile': typeof ApiUserProfileRouteRoute
   '/_mini-app/profile/': typeof MiniAppProfileIndexRoute
@@ -967,9 +1016,13 @@ export interface FileRouteTypes {
     | '/api/account/manage-owners'
     | '/api/account/manage-teams'
     | '/api/account/read-account'
+    | '/api/automation/follow-ups'
+    | '/api/content/announcements'
+    | '/api/finance/claims'
     | '/api/iam/change-owner-eligibility'
     | '/api/iam/change-team-membership'
     | '/api/internal/retry-repository-events'
+    | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
     | '/api/project/create-project'
@@ -980,6 +1033,7 @@ export interface FileRouteTypes {
     | '/api/repository/manage'
     | '/api/repository/manage-access'
     | '/api/repository/read-public-container'
+    | '/api/schedule/appointments'
     | '/api/tools/$tool'
     | '/api/user/profile'
     | '/profile/'
@@ -1058,9 +1112,13 @@ export interface FileRouteTypes {
     | '/api/account/manage-owners'
     | '/api/account/manage-teams'
     | '/api/account/read-account'
+    | '/api/automation/follow-ups'
+    | '/api/content/announcements'
+    | '/api/finance/claims'
     | '/api/iam/change-owner-eligibility'
     | '/api/iam/change-team-membership'
     | '/api/internal/retry-repository-events'
+    | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
     | '/api/project/create-project'
@@ -1071,6 +1129,7 @@ export interface FileRouteTypes {
     | '/api/repository/manage'
     | '/api/repository/manage-access'
     | '/api/repository/read-public-container'
+    | '/api/schedule/appointments'
     | '/api/tools/$tool'
     | '/api/user/profile'
     | '/profile'
@@ -1147,9 +1206,13 @@ export interface FileRouteTypes {
     | '/api/account/manage-owners'
     | '/api/account/manage-teams'
     | '/api/account/read-account'
+    | '/api/automation/follow-ups'
+    | '/api/content/announcements'
+    | '/api/finance/claims'
     | '/api/iam/change-owner-eligibility'
     | '/api/iam/change-team-membership'
     | '/api/internal/retry-repository-events'
+    | '/api/knowledge/entries'
     | '/api/line/group-notifications'
     | '/api/line/webhook'
     | '/api/project/create-project'
@@ -1160,6 +1223,7 @@ export interface FileRouteTypes {
     | '/api/repository/manage'
     | '/api/repository/manage-access'
     | '/api/repository/read-public-container'
+    | '/api/schedule/appointments'
     | '/api/tools/$tool'
     | '/api/user/profile'
     | '/_mini-app/profile/'
@@ -1216,9 +1280,13 @@ export interface RootRouteChildren {
   ApiAccountManageOwnersRouteRoute: typeof ApiAccountManageOwnersRouteRoute
   ApiAccountManageTeamsRouteRoute: typeof ApiAccountManageTeamsRouteRoute
   ApiAccountReadAccountRouteRoute: typeof ApiAccountReadAccountRouteRoute
+  ApiAutomationFollowUpsRouteRoute: typeof ApiAutomationFollowUpsRouteRoute
+  ApiContentAnnouncementsRouteRoute: typeof ApiContentAnnouncementsRouteRoute
+  ApiFinanceClaimsRouteRoute: typeof ApiFinanceClaimsRouteRoute
   ApiIamChangeOwnerEligibilityRouteRoute: typeof ApiIamChangeOwnerEligibilityRouteRoute
   ApiIamChangeTeamMembershipRouteRoute: typeof ApiIamChangeTeamMembershipRouteRoute
   ApiInternalRetryRepositoryEventsRouteRoute: typeof ApiInternalRetryRepositoryEventsRouteRoute
+  ApiKnowledgeEntriesRouteRoute: typeof ApiKnowledgeEntriesRouteRoute
   ApiLineGroupNotificationsRouteRoute: typeof ApiLineGroupNotificationsRouteRoute
   ApiLineWebhookRouteRoute: typeof ApiLineWebhookRouteRoute
   ApiProjectCreateProjectRouteRoute: typeof ApiProjectCreateProjectRouteRoute
@@ -1229,6 +1297,7 @@ export interface RootRouteChildren {
   ApiRepositoryManageRouteRoute: typeof ApiRepositoryManageRouteRoute
   ApiRepositoryManageAccessRouteRoute: typeof ApiRepositoryManageAccessRouteRoute
   ApiRepositoryReadPublicContainerRouteRoute: typeof ApiRepositoryReadPublicContainerRouteRoute
+  ApiScheduleAppointmentsRouteRoute: typeof ApiScheduleAppointmentsRouteRoute
   ApiToolsToolRouteRoute: typeof ApiToolsToolRouteRoute
   ApiUserProfileRouteRoute: typeof ApiUserProfileRouteRoute
   ApiRepositoryIndexRoute: typeof ApiRepositoryIndexRoute
@@ -1485,6 +1554,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAccountReadAccountRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/automation/follow-ups': {
+      id: '/api/automation/follow-ups'
+      path: '/api/automation/follow-ups'
+      fullPath: '/api/automation/follow-ups'
+      preLoaderRoute: typeof ApiAutomationFollowUpsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/content/announcements': {
+      id: '/api/content/announcements'
+      path: '/api/content/announcements'
+      fullPath: '/api/content/announcements'
+      preLoaderRoute: typeof ApiContentAnnouncementsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/finance/claims': {
+      id: '/api/finance/claims'
+      path: '/api/finance/claims'
+      fullPath: '/api/finance/claims'
+      preLoaderRoute: typeof ApiFinanceClaimsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/iam/change-owner-eligibility': {
       id: '/api/iam/change-owner-eligibility'
       path: '/api/iam/change-owner-eligibility'
@@ -1504,6 +1594,13 @@ declare module '@tanstack/react-router' {
       path: '/api/internal/retry-repository-events'
       fullPath: '/api/internal/retry-repository-events'
       preLoaderRoute: typeof ApiInternalRetryRepositoryEventsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/knowledge/entries': {
+      id: '/api/knowledge/entries'
+      path: '/api/knowledge/entries'
+      fullPath: '/api/knowledge/entries'
+      preLoaderRoute: typeof ApiKnowledgeEntriesRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/line/group-notifications': {
@@ -1581,6 +1678,13 @@ declare module '@tanstack/react-router' {
       path: '/api/repository/read-public-container'
       fullPath: '/api/repository/read-public-container'
       preLoaderRoute: typeof ApiRepositoryReadPublicContainerRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/schedule/appointments': {
+      id: '/api/schedule/appointments'
+      path: '/api/schedule/appointments'
+      fullPath: '/api/schedule/appointments'
+      preLoaderRoute: typeof ApiScheduleAppointmentsRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/tools/$tool': {
@@ -2161,11 +2265,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAccountManageOwnersRouteRoute: ApiAccountManageOwnersRouteRoute,
   ApiAccountManageTeamsRouteRoute: ApiAccountManageTeamsRouteRoute,
   ApiAccountReadAccountRouteRoute: ApiAccountReadAccountRouteRoute,
+  ApiAutomationFollowUpsRouteRoute: ApiAutomationFollowUpsRouteRoute,
+  ApiContentAnnouncementsRouteRoute: ApiContentAnnouncementsRouteRoute,
+  ApiFinanceClaimsRouteRoute: ApiFinanceClaimsRouteRoute,
   ApiIamChangeOwnerEligibilityRouteRoute:
     ApiIamChangeOwnerEligibilityRouteRoute,
   ApiIamChangeTeamMembershipRouteRoute: ApiIamChangeTeamMembershipRouteRoute,
   ApiInternalRetryRepositoryEventsRouteRoute:
     ApiInternalRetryRepositoryEventsRouteRoute,
+  ApiKnowledgeEntriesRouteRoute: ApiKnowledgeEntriesRouteRoute,
   ApiLineGroupNotificationsRouteRoute: ApiLineGroupNotificationsRouteRoute,
   ApiLineWebhookRouteRoute: ApiLineWebhookRouteRoute,
   ApiProjectCreateProjectRouteRoute: ApiProjectCreateProjectRouteRoute,
@@ -2178,6 +2286,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiRepositoryManageAccessRouteRoute: ApiRepositoryManageAccessRouteRoute,
   ApiRepositoryReadPublicContainerRouteRoute:
     ApiRepositoryReadPublicContainerRouteRoute,
+  ApiScheduleAppointmentsRouteRoute: ApiScheduleAppointmentsRouteRoute,
   ApiToolsToolRouteRoute: ApiToolsToolRouteRoute,
   ApiUserProfileRouteRoute: ApiUserProfileRouteRoute,
   ApiRepositoryIndexRoute: ApiRepositoryIndexRoute,

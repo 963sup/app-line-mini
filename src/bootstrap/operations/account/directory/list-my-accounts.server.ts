@@ -1,3 +1,4 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
 import { listMyAccounts } from '../../../../contexts/account/contracts/application.ts'
 import {
   directory,
@@ -5,7 +6,7 @@ import {
 } from '../../../dependencies/account/firestore/list-my-accounts.server.ts'
 
 export function listMyAccountsForActor(
-  actor: { subject: string },
+  actor: Principal,
   input: { accountId?: string; teamId?: string },
 ) {
   return listMyAccounts(actor.subject, input, directory, listTeams)

@@ -94,6 +94,32 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
 
   for (const [path, source, reason] of [
     [
+      'core/event/clock.ts',
+      "export const now = () => Date['now']()",
+      /Core 不可呼叫非確定性或 I\/O API/,
+    ],
+    [
+      'core/query/network.ts',
+      "export const read = () => globalThis.fetch('/api')",
+      /Core 不可呼叫非確定性或 I\/O API/,
+    ],
+    [
+      'core/query/external.ts',
+      "import type { ZodType } from 'zod'; export type Query = ZodType",
+      /Core 外部依賴須符合白名單/,
+    ],
+    ['core/query/external.ts', "export { object } from 'valibot'", /Core 外部依賴須符合白名單/],
+    [
+      'core/operation/contract.ts',
+      "import type { GenericSchema } from 'valibot'; export type Schema = GenericSchema",
+      /Core 外部依賴須符合白名單/,
+    ],
+    [
+      'core/query/external.ts',
+      "export const load = () => import('valibot')",
+      /Core 外部依賴須符合白名單/,
+    ],
+    [
       'app/features/inbox/platform.ts',
       "import '@/infrastructure/integrations/line/liff/status'",
       /瀏覽器可達的 Bot SDK 引用未登記/,

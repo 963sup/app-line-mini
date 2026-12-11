@@ -1,0 +1,107 @@
+import {
+  awaitingEvidence,
+  candidateSourceText,
+  collectConversationEvent,
+  pendingConversationMedia,
+  resolveConversationMedia,
+  type Conversation,
+  type ConversationEvent,
+  type ConversationMediaResolution,
+} from '../../../domain/conversation/conversation.ts'
+import { applyCandidateChanges } from '../../../domain/conversation/review-candidates.ts'
+import type { CandidateProvider } from '../../ports/out/conversation/candidate-provider.ts'
+import type {
+  ConversationMediaProvider,
+  ConversationSourceStore,
+} from '../../ports/out/conversation/source-processing.ts'
+
+/** Applies each observed change in arrival order to the same snapshot. */
+export function collectConversationBatch(
+  record: Conversation,
+  events: ConversationEvent[],
+  now: number,
+) {
+  const next = events.reduce(
+    (current, event) => collectConversationEvent(current, event, now),
+    record,
+  )
+  return { next, pendingPolicyId: awaitingEvidence(next) ? next.policy.id : undefined }
+}
+
+/** Only the sources observed at the start of this work can be processed by this attempt. */
+export async function processConversationSources(
+  store: ConversationSourceStore,
+  media: ConversationMediaProvider,
+  extract: CandidateProvider,
+  newId: () => string,
+) {
+  let snapshot = await store.read()
+  if (!snapshot) return
+  const pending = snapshot.messages.filter((message) => message.parsed?.state === 'pending')
+  const failures: unknown[] = []
+  for (const source of pending) {
+    if (!source.attachment) continue
+    snapshot = await store.read()
+    if (!snapshot || !pendingConversationMedia(snapshot, source)) continue
+    let result: ConversationMediaResolution
+    try {
+      const bytes = await media.download(source.id)
+      snapshot = await store.read()
+      if (!snapshot || !pendingConversationMedia(snapshot, source)) continue
+      result =
+        bytes && !('blocked' in bytes)
+          ? await media.parse(source.attachment, source.text, bytes)
+          : bytes
+    } catch (error) {
+      failures.push(error)
+      continue
+    }
+    snapshot = await store.write((current, save) => {
+      const next = resolveConversationMedia(current, current.policy.id, source, result)
+      if (next !== current) save(next)
+      return next
+    })
+    if (result && typeof result === 'object') media.reportBlocked(result.blocked)
+  }
+  if (snapshot?.extractionPending?.length) await extractPendingCandidates(store, extract, newId)
+  if (failures.length) throw new AggregateError(failures, '附件暫時無法處理')
+}
+
+/** Provider calls run outside the transaction. A changed snapshot can be retried once per attempt. */
+export async function extractPendingCandidates(
+  store: ConversationSourceStore,
+  provide: CandidateProvider,
+  newId: () => string,
+) {
+  let record = await store.read()
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!record?.policy.candidateTimeZone || !record.extractionPending?.length) return
+    const snapshot: Conversation = record
+    const messages = snapshot.messages
+      .flatMap((message) => {
+        const text = candidateSourceText(message)
+        return message.author && text
+          ? [
+              {
+                id: message.id,
+                at: message.at,
+                text,
+                author: 'member-' + snapshot.policy.authors.indexOf(message.author),
+              },
+            ]
+          : []
+      })
+      .sort((a, b) => a.at - b.at || a.id.localeCompare(b.id))
+    const changes = await provide({
+      timeZone: record.policy.candidateTimeZone,
+      pending: record.extractionPending,
+      candidates: record.candidates ?? [],
+      messages,
+    })
+    record = await store.write((current, save) => {
+      if (current.revision !== snapshot.revision) return current
+      save(applyCandidateChanges(current, changes, newId))
+    })
+  }
+  if (record?.extractionPending?.length) throw Error('群組來源持續變更，請重送待抽取工作')
+}

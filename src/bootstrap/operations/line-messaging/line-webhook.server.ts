@@ -1,6 +1,6 @@
 import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
 import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/native-menu.ts'
-import { deliverConversationResponse } from '../../../contexts/interaction/contracts/application.ts'
+import { deliverConversationResponse } from '../../../contexts/conversation/contracts/application.ts'
 import { deliveryOutbox } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import { deliverConversationSummary } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
 import { conversationEvents } from '../../../infrastructure/integrations/line/messaging/group/conversation-event.ts'

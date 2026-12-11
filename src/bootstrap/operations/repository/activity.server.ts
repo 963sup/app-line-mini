@@ -1,4 +1,5 @@
 /** @publicServerContract */
+import type { Principal } from '../../../core/identity/principal.ts'
 import { activityAccess } from '../../../contexts/repository/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
@@ -12,7 +13,7 @@ import { firestoreTransaction } from '../../../infrastructure/integrations/fireb
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 
 export function performActivity(
-  { subject }: { subject: string },
+  { subject }: Principal,
   input: ActivityInput,
   events: RepositoryEventBus<TransactionScope>,
 ) {
