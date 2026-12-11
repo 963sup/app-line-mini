@@ -20,20 +20,30 @@ export const Route = createFileRoute('/_mini-app/projects/$ownerId/$projectNumbe
 function RoutePage() {
   const params = Route.useParams()
   const { number, summary } = Route.useLoaderData()
+  const navigate = Route.useNavigate()
   return (
     <ProjectLayout
       ownerId={params.ownerId}
       number={number}
       publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
       backLink={<Link to="/">返回首頁</Link>}
-      renderNavigation={(views, manage) => (
-        <nav aria-label="Project" className="resource-tabs flex flex-wrap gap-4 border-b pb-2">
+      onViewSaved={(viewId) =>
+        void navigate({
+          to: '/projects/$ownerId/$projectNumber/views/$viewId',
+          params: { ...params, viewId },
+        })
+      }
+      renderNavigation={(views, manage, newView) => (
+        <nav
+          aria-label="Project"
+          className="resource-tabs flex min-w-0 flex-wrap items-center gap-3 border-b pb-2 text-sm"
+        >
           <Link
             to="/projects/$ownerId/$projectNumber"
             params={params}
             activeOptions={{ exact: true }}
           >
-            項目
+            Table
           </Link>
           {views?.map((view) => (
             <Link
@@ -44,6 +54,8 @@ function RoutePage() {
               {view.name}
             </Link>
           ))}
+          {newView}
+          <div className="flex-1" />
           <Link to="/projects/$ownerId/$projectNumber/insights" params={params}>
             Insights
           </Link>

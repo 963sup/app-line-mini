@@ -1,18 +1,22 @@
 import { failureText } from '@/app/feedback/failure-text'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
+import { Plus } from 'lucide-react'
 import { useMiniAppContext } from '../workspace/workspace-context'
-import { useProjectList } from '../../features/project'
+import { useProjectList, ViewForm } from '../../features/project'
 import { ProjectPageContext } from './project-context'
 import { Button } from '../../../shadcn/components/ui/button'
+import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
 
 interface ProjectFrameProps {
   ownerId: string
   number: number
   publicTitle?: string
   backLink: ReactNode
+  onViewSaved: (id: string) => void
   renderNavigation: (
     views: readonly { id: string; name: string }[] | undefined,
     manage: boolean,
+    newView: ReactNode,
   ) => ReactNode
   children: ReactNode
 }
@@ -29,6 +33,7 @@ function ProjectShell({
   number,
   publicTitle,
   backLink,
+  onViewSaved,
   renderNavigation,
   children,
 }: ProjectFrameProps & { subject: string }) {
@@ -46,14 +51,51 @@ function ProjectShell({
   const manage = subject === ownerId || query.data?.canCreate === true
   return (
     <ProjectPageContext.Provider value={{ project, manage, subject }}>
-      <div className="grid min-w-0 grid-cols-1 gap-5">
-        <header className="grid justify-items-start gap-3">
-          {backLink}
-          <h1>{project.title}</h1>
+      <div className="grid min-w-0 grid-cols-1 gap-3">
+        <header className="flex flex-wrap items-center gap-3 border-b pb-3">
+          <div className="text-sm text-muted-foreground">{backLink}</div>
+          <h1 className="min-w-0 flex-1 break-words text-xl! font-semibold!">{project.title}</h1>
         </header>
-        {renderNavigation(project.views, manage)}
+        {renderNavigation(
+          project.views,
+          manage,
+          manage ? (
+            <NewView
+              key={project.id}
+              scope={{ subject, ownerId, projectId: project.id }}
+              onSaved={onViewSaved}
+            />
+          ) : null,
+        )}
         {children}
       </div>
     </ProjectPageContext.Provider>
+  )
+}
+
+function NewView({
+  scope,
+  onSaved,
+}: {
+  scope: { subject: string; ownerId: string; projectId: string }
+  onSaved: (id: string) => void
+}) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button size="sm" variant="ghost" />}>
+        <Plus aria-hidden />
+        新增視圖
+      </PopoverTrigger>
+      <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
+        <ViewForm
+          scope={scope}
+          onSaved={(id) => {
+            setOpen(false)
+            onSaved(id)
+          }}
+        />
+      </PopoverContent>
+    </Popover>
   )
 }

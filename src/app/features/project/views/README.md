@@ -4,7 +4,11 @@
 
 ## Table（表格）
 
-以現有項目與授權驗證標題篩選、排序及超過 60 列時的虛擬顯示切換。欄位顯示、分組及行內編輯的交付範圍見章程。
+預設 Table 和已儲存 Table 共用 `ProjectTableView`、TanStack Table 的 Row Model 與 Virtual。空專案保留表頭與新增草稿入口；預設表格的篩選、封存及 Item 詳情由 Router Search Params 保存，寬畫面詳情位於右側，窄畫面依序呈現。新增視圖位於共用 View Tabs，使用既有 ViewForm；已儲存視圖的篩選及排序設定在表格上方。新增草稿使用表格底部既有 Mutation，不另建資料來源。
+
+以現有項目與授權驗證標題篩選、排序及超過 60 列時的虛擬顯示切換。表格只呈現真正存在的來源欄位；不把 Issue 結案原因當成 Project Status。已儲存視圖的項目連結仍導向預設 Table 的 Item 詳情。欄位顯示、分組及行內編輯的交付範圍見章程。
+
+產品對照：[GitHub Quickstart](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/quickstart-for-projects)、[Table layout](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-table-layout)、[Filtering](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/filtering-projects)。本切片未新增 Field、Board、Roadmap 或 Workflow；不宣稱完整產品對齊。
 
 ### 欄位與分組接線後的驗收
 

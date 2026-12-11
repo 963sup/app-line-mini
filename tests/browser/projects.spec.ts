@@ -109,10 +109,18 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page }) => {
   await projects.getByRole('link', { name: title }).click()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   const url = page.url()
+  const defaultTable = page.getByRole('region', { name: '所有項目', exact: true })
+  await expect(defaultTable.getByRole('table')).toBeVisible()
+  await expect(defaultTable.getByRole('columnheader', { name: '項目' })).toBeVisible()
+  await expect(defaultTable.getByLabel('草稿標題')).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Project', exact: true })).toContainText(
+    '新增視圖',
+  )
   await page.getByLabel('草稿標題').fill('獨立規劃')
   await page.getByRole('button', { name: '建立草稿' }).click()
   const detail = page.getByRole('complementary', { name: '項目詳情' })
   await expect(detail.getByRole('heading', { name: '獨立規劃' })).toBeVisible()
+  await expect(defaultTable.getByRole('row', { name: /獨立規劃/ })).toBeVisible()
   await page.reload()
   await expect(detail.getByText('專案草稿')).toBeVisible()
   await detail.getByRole('button', { name: '封存項目' }).click()

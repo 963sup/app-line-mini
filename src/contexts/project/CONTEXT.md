@@ -38,11 +38,11 @@ GitHub 的 ProjectV2、ProjectV2Item、DraftIssue 與各類 FieldValue 支持分
 
 ## 網頁入口與接線
 
-Project 容器以 `/projects/$ownerId/$projectNumber` 定位，名稱可變更。Layout 使用 Session 身分及 Owner 範圍共用清單 Query Options。頁首只呈現清單授權後取得的名稱。所有項目是即時清單；標題篩選與詳情面板分別用 URL 的 filter 與 item 保存。來源 Issue 連結使用授權查詢取得的來源 Owner、Repository 與庫內編號。
+Project 容器以 `/projects/$ownerId/$projectNumber` 定位，名稱可變更。Layout 使用 Session 身分及 Owner 範圍共用清單 Query Options。頁首只呈現清單授權後取得的名稱。所有項目以預設 Table 呈現，與已儲存 Table 共用表格實作；標題篩選與詳情面板分別用 URL 的 filter 與 item 保存。來源 Issue 連結使用授權查詢取得的來源 Owner、Repository 與庫內編號。
 
 | 入口               | Project UI 與後續操作契約                                                                                                                                                       |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 容器首頁與視圖頁籤 | 首頁列出可見項目。以 View ID 建立頁籤並導向 views/$viewId。解析範圍限定所屬 Project；缺少已授權定義時顯示找不到視圖。目前以 Table 呈現已儲存視圖。Board 與 Roadmap 屬目標模型。 |
+| 容器首頁與視圖頁籤 | 首頁以 Table 列出可見項目，包含空表格及底部草稿入口。以 View ID 建立頁籤並導向 views/$viewId；新增視圖位於共用頁籤列。解析範圍限定所屬 Project；缺少已授權定義時顯示找不到視圖。目前以 Table 呈現已儲存視圖。Board 與 Roadmap 屬目標模型。 |
 | View Toolbar       | 首頁可篩選標題。已儲存表格視圖可設定標題篩選與排序。Group、Slice 與版型選擇待交付。                                                                                             |
 | Item Detail        | 使用收錄 ID 開啟詳情，來源 Issue 可回原庫。收錄與解除沿用既有契約與入口。草稿建立後以 Item ID 開啟。轉正後同一 URL 可定位到來源 Issue。                                         |
 | Insights           | 固定頁面預留授權後的圖表與統計。                                                                                                                                                |
