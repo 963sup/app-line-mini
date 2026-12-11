@@ -5,7 +5,7 @@ import { addDays, format } from 'date-fns'
 import { zhTW } from 'date-fns/locale'
 import type { CandidateFields, ConversationItem } from '@/contexts/conversation/contracts/client'
 import { Button } from '@/shadcn/components/ui/button'
-import { DigestSettings } from './digest-settings'
+import { DigestOperationChoices, DigestSettings, type DigestAction } from './digest-settings'
 import { Calendar } from '@/shadcn/components/ui/calendar'
 import { ExpenseEvidenceForm } from './expense-evidence-form'
 import { failureText } from '@/app/feedback/failure-text'
@@ -71,10 +71,12 @@ export function ConversationTools({
   renderEvidencePicker,
   onChanged,
   children,
+  digestOperation,
 }: {
   view: View
   subject: string
   children?: ReactNode
+  digestOperation?: DigestAction
   onChanged?: () => void | Promise<unknown>
   renderEvidencePicker?: (repositoryId: string) => ReactNode
 }) {
@@ -139,6 +141,22 @@ export function ConversationTools({
     },
   })
   const items = query.data?.items ?? []
+  if (digestOperation)
+    return (
+      <>
+        {query.isPending && <p role="status">讀取可操作的群組…</p>}
+        {query.isError && <p role="alert">{failureText(query.error)}</p>}
+        {query.isSuccess && !query.data.digestGroups?.length && <p>沒有可操作的群組摘要</p>}
+        {query.data?.digestGroups?.map((row) => (
+          <DigestSettings
+            key={row.policyId}
+            subject={subject}
+            scope={row}
+            operation={digestOperation}
+          />
+        ))}
+      </>
+    )
   const kinds = {
     tasks: 'task',
     announcements: 'announcement',
@@ -348,5 +366,23 @@ export function ConversationTools({
         <p>目前沒有符合的已確認事項。</p>
       )}
     </section>
+  )
+}
+
+/** Selects a subscription operation before reading the existing source-authorized groups. */
+export function ConversationDigestOperations({ subject }: { subject: string }) {
+  const [operation, setOperation] = useState<DigestAction>()
+  return (
+    <>
+      <DigestOperationChoices operation={operation} select={setOperation} />
+      {operation && (
+        <ConversationTools
+          key={operation}
+          subject={subject}
+          view="reminders"
+          digestOperation={operation}
+        />
+      )}
+    </>
   )
 }

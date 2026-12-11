@@ -8,7 +8,13 @@ const resource = v.object({
   kind: v.literal('Repository'),
   id: v.pipe(v.string(), v.regex(/^[a-z0-9_-]{1,128}$/i)),
 })
-const scope = { groupId, destination, resource }
+export const conversationScope = { groupId, destination, resource }
+const scope = conversationScope
+export const digestRevision = {
+  policyId: v.pipe(v.string(), v.uuid()),
+  version: v.pipe(v.number(), v.integer(), v.minValue(0)),
+}
+export const digestNotice = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(300))
 const tool = {
   ...scope,
   policyId: v.pipe(v.string(), v.uuid()),
@@ -68,10 +74,9 @@ export const conversationInput = v.variant('action', [
   v.object({
     ...scope,
     action: v.literal('conversation-set-digest'),
-    policyId: v.pipe(v.string(), v.uuid()),
-    version: v.pipe(v.number(), v.integer(), v.minValue(0)),
+    ...digestRevision,
     recipient: v.nullable(destination),
-    notice: v.optional(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(300))),
+    notice: v.optional(digestNotice),
   }),
   v.object({ ...tool, action: v.literal('conversation-complete-item') }),
   v.object({

@@ -13,7 +13,7 @@ import {
   AccountGovernance,
   AccountManagement,
   Achievements,
-  Gists,
+  GistOperations,
   PersonalProfile,
   ProfileStatusEditor,
   PublicProfile,
@@ -58,7 +58,11 @@ import {
 import { RepositoryContracts } from '../../features/contract'
 import { NotificationCenter, RepositoryWatch } from '../../features/notification'
 import { BrowseResources, GlobalResources, ResourceSearch } from '../../features/explore'
-import { ChatImport, ConversationReviews, ConversationTools } from '../../features/conversation'
+import {
+  ChatImport,
+  ConversationDigestOperations,
+  ConversationReviews,
+} from '../../features/conversation'
 import { Appointments, AppointmentAgenda } from '../../features/schedule/appointment'
 import {
   UserExpenses,
@@ -248,29 +252,6 @@ function FollowOperations({ subject }: { subject: string }) {
         />
       )}
     </div>
-  )
-}
-
-function GistOperations({ subject }: { subject: string }) {
-  const [id, setId] = useState<string>()
-  return (
-    <Gists
-      subject={subject}
-      owner={subject}
-      selectedId={id}
-      onSelect={setId}
-      renderProfile={(_, name) => name}
-      renderGistLink={(gist) => (
-        <Button variant="link" onClick={() => setId(gist.id)}>
-          {gist.title}
-        </Button>
-      )}
-      renderAll={() => (
-        <Button variant="outline" onClick={() => setId(undefined)}>
-          全部 Gist
-        </Button>
-      )}
-    />
   )
 }
 
@@ -773,7 +754,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
           <ProfileOperations session={session} />,
         ),
         panel('追蹤關係', ['查閱', '追蹤', '取消追蹤'], <FollowOperations subject={subject} />),
-        panel('Gist', ['建立', '查閱', '更新', '刪除'], <GistOperations subject={subject} />),
+        { id: 'account.gist', name: 'Gist', content: <GistOperations subject={subject} /> },
         panel('贊助頁', ['查閱', '設定'], <Sponsors subject={subject} />),
         panel('成就', ['查閱'], <Achievements uid={subject} />),
       ],
@@ -1099,11 +1080,11 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
       resources: [
         panel('聊天紀錄', ['匯入', '預覽', '篩選'], <ChatImport />),
         panel('群組事項審核', ['查閱', '確認', '拒絕'], <ConversationReviews subject={subject} />),
-        panel(
-          '群組摘要',
-          ['查閱', '設定摘要'],
-          <ConversationTools subject={subject} view="reminders" />,
-        ),
+        {
+          id: 'conversation.digestSubscription',
+          name: '群組摘要',
+          content: <ConversationDigestOperations subject={subject} />,
+        },
       ],
     },
     {

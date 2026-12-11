@@ -20,25 +20,26 @@ const content = v.pipe(
 )
 export const fields = { title, filename, content, public: v.boolean() }
 const edit = { id, revision: v.pipe(v.number(), v.integer(), v.minValue(1)) }
-export const schema = v.variant('action', [
-  v.object({ action: v.literal('list'), owner: v.optional(owner) }),
-  v.object({
+export const inputs = {
+  list: v.object({ action: v.literal('list'), owner: v.optional(owner) }),
+  create: v.object({
     action: v.literal('create'),
     subject: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
     ...fields,
   }),
-  v.object({
+  edit: v.object({
     action: v.literal('edit'),
     subject: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
     ...edit,
     ...fields,
   }),
-  v.object({
+  delete: v.object({
     action: v.literal('delete'),
     subject: v.pipe(v.string(), v.nonEmpty(), v.maxLength(128)),
     ...edit,
   }),
-])
+}
+export const schema = v.variant('action', [inputs.list, inputs.create, inputs.edit, inputs.delete])
 export const parseGists = (input: unknown) => v.parse(schema, input)
 export type GistCommand = v.InferOutput<typeof schema>
 export type { Gist } from '../../../domain/gist/gist.ts'

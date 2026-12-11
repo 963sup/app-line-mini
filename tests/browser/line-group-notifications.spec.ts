@@ -747,6 +747,64 @@ test('近期議程依裝置日期跨月排序，排除昨天及第九十一天',
   await expect(visible.last()).toContainText(prefix + '/89')
 })
 
+test('Playground 經具名操作查閱、啟用及取消群組摘要', async ({ page, request, baseURL }) => {
+  test.slow()
+  const { headers, resource, groupId } = await boundRepository({ page, request, baseURL })
+  const scope = { resource, groupId, destination: mockSubject }
+  const response = await page.request.post('/api/line/group-notifications', {
+    headers,
+    data: {
+      ...scope,
+      action: 'conversation-enable',
+      authors: [mockSubject],
+      retentionHours: 168,
+      membersNotifiedAndAuthorized: true,
+      notice: '測試成員已同意摘要',
+    },
+  })
+  expect(response.status()).toBe(200)
+  await page.goto('/tools')
+  const rejected = await page.evaluate(async (target) => {
+    const module =
+      '/src/routes/functions/conversation/digest-subscription/digest-subscription.functions.ts'
+    const { run } = await import(module)
+    return run({ data: { ...target, action: 'read', subject: 'another-account' } })
+  }, scope)
+  expect(rejected).toMatchObject({ status: 'forbidden' })
+  const panel = page.getByRole('region', { name: '群組摘要', exact: true })
+  const choices = panel.getByRole('group', { name: '摘要訂閱操作', exact: true })
+  const digest = panel.getByRole('region', { name: '群組摘要 · ' + groupId, exact: true })
+  async function openOperation(label: string, action: string) {
+    const operation = choices.getByRole('button', { name: label, exact: true })
+    await operation.click()
+    await expect(operation).toHaveAttribute(
+      'data-operation-id',
+      'conversation.digestSubscription.' + action,
+    )
+    await digest
+      .getByRole('button', { name: '每日群組摘要與提醒 · ' + groupId, exact: true })
+      .click()
+  }
+  await openOperation('查閱', 'read')
+  await expect(digest.getByText('尚未啟用每日私訊', { exact: true })).toBeVisible()
+  await openOperation('啟用每日私訊', 'subscribe')
+  await digest.getByLabel('本人的 LINE 使用者 ID').fill(mockSubject)
+  await digest.getByLabel('成員已同意每日摘要與提醒的告知紀錄').fill('測試本人私訊')
+  await digest.getByRole('button', { name: '啟用每日私訊', exact: true }).click()
+  await expect(digest.getByText('下次排程')).toBeVisible()
+  await page.reload()
+  await openOperation('取消每日私訊', 'cancel')
+  await expect(digest.getByText('下次排程')).toBeVisible()
+  await digest.getByRole('button', { name: '取消每日私訊', exact: true }).click()
+  await expect(digest.getByText('尚未啟用每日私訊', { exact: true })).toBeVisible()
+  const reread = await page.request.post('/api/line/group-notifications', {
+    headers,
+    data: { ...scope, action: 'conversation-digest-settings' },
+  })
+  expect(reread.status()).toBe(200)
+  expect(await reread.json()).toMatchObject({ status: 'ok', version: 2, nextAt: null })
+})
+
 test('每日群組摘要與未結提醒經本人授權、確認、排程重送、收回、撤權及取消', async ({
   page,
   request,

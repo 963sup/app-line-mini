@@ -3,50 +3,58 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
+import { contract } from '../../../../contexts/conversation/contracts/operations/digest-subscription/digest-subscription.contract'
+import { run } from '../../../../routes/functions/conversation/digest-subscription/digest-subscription.functions'
 
 type Scope = { destination: string; groupId: string; repositoryId: string }
+export type DigestAction = keyof typeof contract.actions
 
 /** 每個群組獨立確認告知與接收者；伺服器依目前工作階段核對 LINE 帳戶。 */
-export function DigestSettings({ scope, subject }: { scope: Scope; subject: string }) {
+export function DigestSettings({
+  scope,
+  subject,
+  operation,
+}: {
+  scope: Scope
+  subject: string
+  operation?: DigestAction
+}) {
   const [open, setOpen] = useState(false)
   const [recipient, setRecipient] = useState('')
   const [notice, setNotice] = useState('')
   const client = useQueryClient()
   const key = ['conversation.digest', subject, scope.destination, scope.groupId, scope.repositoryId]
-  async function post(fields: object) {
-    const res = await fetch('/api/line/group-notifications', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({
-        expectedSubject: subject,
-        groupId: scope.groupId,
-        destination: scope.destination,
-        resource: { kind: 'Repository', id: scope.repositoryId },
-        ...fields,
-      }),
-    })
-    if (!res.ok) throw res
-    return res.json()
+  const target = {
+    subject,
+    groupId: scope.groupId,
+    destination: scope.destination,
+    resource: { kind: 'Repository', id: scope.repositoryId } as const,
   }
   const settings = useQuery({
     enabled: open,
     queryKey: key,
-    queryFn: (): Promise<{ policyId: string; version: number; nextAt: number | null }> =>
-      post({ action: 'conversation-digest-settings' }),
+    queryFn: async ({ signal }) => {
+      const result = await run({ data: { ...target, action: 'read' }, signal })
+      if (result.status !== 'ok' || !('nextAt' in result)) throw result
+      return result
+    },
   })
   const change = useMutation({
-    mutationFn: (to: string | null) =>
-      post({
-        action: 'conversation-set-digest',
-        policyId: settings.data!.policyId,
-        version: settings.data!.version,
-        recipient: to,
-        ...(to && { notice }),
-      }),
+    mutationFn: async (to: string | null) => {
+      if (!settings.data) throw new Error('Missing subscription revision')
+      const { policyId, version } = settings.data
+      const revision = { ...target, policyId, version }
+      const data =
+        to === null
+          ? { ...revision, action: 'cancel' as const }
+          : { ...revision, action: 'subscribe' as const, recipient: to, notice }
+      const result = await run({ data })
+      if (result.status !== 'ok') throw result
+    },
     onSettled: () => client.invalidateQueries({ queryKey: key }),
   })
   return (
-    <section>
+    <section aria-label={'群組摘要 · ' + scope.groupId}>
       <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
         每日群組摘要與提醒 · {scope.groupId}
       </Button>
@@ -62,11 +70,13 @@ export function DigestSettings({ scope, subject }: { scope: Scope; subject: stri
                   {new Date(settings.data.nextAt).toLocaleString()}
                 </time>
               </p>
-              <Button size="sm" disabled={change.isPending} onClick={() => change.mutate(null)}>
-                取消每日私訊
-              </Button>
+              {(!operation || operation === 'cancel') && (
+                <Button size="sm" disabled={change.isPending} onClick={() => change.mutate(null)}>
+                  取消每日私訊
+                </Button>
+              )}
             </>
-          ) : (
+          ) : !operation || operation === 'subscribe' ? (
             <form
               onSubmit={(e) => {
                 e.preventDefault()
@@ -95,11 +105,40 @@ export function DigestSettings({ scope, subject }: { scope: Scope; subject: stri
                 啟用每日私訊
               </Button>
             </form>
+          ) : (
+            <p>尚未啟用每日私訊</p>
           )
         ) : (
           <p role="status">讀取排程中…</p>
         ))}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>
+  )
+}
+
+const labels = { read: '查閱', subscribe: '啟用每日私訊', cancel: '取消每日私訊' }
+
+/** Displays the source IDs for the three independently selectable subscription operations. */
+export function DigestOperationChoices({
+  operation,
+  select,
+}: {
+  operation: DigestAction | undefined
+  select(action: DigestAction): void
+}) {
+  return (
+    <div className="flex flex-wrap gap-1" role="group" aria-label="摘要訂閱操作">
+      {(['read', 'subscribe', 'cancel'] as const).map((action) => (
+        <Button
+          key={action}
+          variant="outline"
+          aria-pressed={operation === action}
+          data-operation-id={contract.actions[action].operationId}
+          onClick={() => select(action)}
+        >
+          {labels[action]}
+        </Button>
+      ))}
+    </div>
   )
 }

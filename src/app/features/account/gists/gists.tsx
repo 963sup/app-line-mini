@@ -19,6 +19,9 @@ import type {
   GistCommand,
 } from '../../../../contexts/account/contracts/operations/gists/gists.input'
 import { run } from '../../../../routes/functions/account/gists/gists.functions'
+import { contract } from '../../../../contexts/account/contracts/operations/gists/gists.contract'
+
+type GistAction = GistCommand['action']
 
 export function Gists({
   subject,
@@ -28,6 +31,7 @@ export function Gists({
   renderGistLink,
   renderAll,
   onSelect,
+  operation,
 }: {
   subject: string
   owner: string
@@ -36,6 +40,7 @@ export function Gists({
   renderGistLink: (gist: Gist) => ReactNode
   renderAll: () => ReactNode
   onSelect: (id?: string) => void
+  operation?: GistAction
 }) {
   const queryKey = ['account.gists', subject, owner] as const
   const client = useQueryClient()
@@ -83,7 +88,7 @@ export function Gists({
               {renderProfile(owner, current.name)}
               <Badge variant="secondary">{current.gists.length} Gists</Badge>
             </div>
-            {owns && (
+            {owns && (!operation || operation === 'create') && (
               <Button
                 onClick={() => {
                   change.reset()
@@ -108,26 +113,30 @@ export function Gists({
                   <pre className="max-w-full overflow-auto rounded-md bg-muted p-3 text-sm">
                     <code>{selected.content}</code>
                   </pre>
-                  {owns && (
+                  {owns && (!operation || operation === 'edit' || operation === 'delete') && (
                     <div className="flex flex-wrap gap-2">
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          change.reset()
-                          setEditor(selected)
-                        }}
-                      >
-                        編輯
-                      </Button>
-                      <Button
-                        variant="outline"
-                        onClick={() => {
-                          change.reset()
-                          setRemove(selected)
-                        }}
-                      >
-                        刪除
-                      </Button>
+                      {(!operation || operation === 'edit') && (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            change.reset()
+                            setEditor(selected)
+                          }}
+                        >
+                          編輯
+                        </Button>
+                      )}
+                      {(!operation || operation === 'delete') && (
+                        <Button
+                          variant="outline"
+                          onClick={() => {
+                            change.reset()
+                            setRemove(selected)
+                          }}
+                        >
+                          刪除
+                        </Button>
+                      )}
                     </div>
                   )}
                 </article>
@@ -274,6 +283,60 @@ export function Gists({
           </DialogContent>
         )}
       </Dialog>
+    </div>
+  )
+}
+
+const operationLabels = {
+  list: '查閱',
+  create: '建立',
+  edit: '更新',
+  delete: '刪除',
+} satisfies Record<GistAction, string>
+
+/** Reuses the owner Feature while exposing one named Playground operation at a time. */
+export function GistOperations({ subject }: { subject: string }) {
+  const [operation, setOperation] = useState<GistAction>()
+  const [id, setId] = useState<string>()
+  return (
+    <div className="grid gap-3">
+      <div className="flex flex-wrap gap-1" role="group" aria-label="Gist 操作">
+        {(['list', 'create', 'edit', 'delete'] as const).map((action) => (
+          <Button
+            key={action}
+            variant="outline"
+            aria-pressed={operation === action}
+            data-operation-id={contract.actions[action].operationId}
+            onClick={() => {
+              setId(undefined)
+              setOperation(action)
+            }}
+          >
+            {operationLabels[action]}
+          </Button>
+        ))}
+      </div>
+      {operation && (
+        <Gists
+          key={operation}
+          subject={subject}
+          owner={subject}
+          operation={operation}
+          selectedId={id}
+          onSelect={setId}
+          renderProfile={(_, name) => name}
+          renderGistLink={(gist) => (
+            <Button variant="link" onClick={() => setId(gist.id)}>
+              {gist.title}
+            </Button>
+          )}
+          renderAll={() => (
+            <Button variant="outline" onClick={() => setId(undefined)}>
+              全部 Gist
+            </Button>
+          )}
+        />
+      )}
     </div>
   )
 }
