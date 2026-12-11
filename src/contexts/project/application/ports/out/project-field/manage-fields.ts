@@ -1,4 +1,7 @@
-import type { ProjectField, ProjectFieldValue } from '../../../../domain/project-field/project-field.ts'
+import type {
+  ProjectField,
+  ProjectFieldValue,
+} from '../../../../domain/project-field/project-field.ts'
 
 export type FieldAction =
   | { action: 'create'; projectId: string; field: ProjectField }

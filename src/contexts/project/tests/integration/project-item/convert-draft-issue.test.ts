@@ -22,6 +22,24 @@ test('草稿並行轉正保留 Item，撤銷收錄後重送不會重建', async 
   ])
   const owner = { ownerId: 'u', ownerVersion: null },
     convert = store.convertDraft('u', owner, owner)
+  const writeField = store.writeField('u', owner)
+  assert.ok(
+    await writeField({
+      action: 'create',
+      projectId: 'p',
+      field: { id: 'note', name: 'Note', kind: 'text', options: [] },
+    }),
+  )
+  assert.ok(
+    await writeField({
+      action: 'setValue',
+      projectId: 'p',
+      itemId: 'd',
+      fieldId: 'note',
+      value: 'keep on conversion',
+      expectedVersion: 0,
+    }),
+  )
   const intent = { projectId: 'p', itemId: 'd', repositoryId: 'r' }
   assert.equal((await convertDraftIssue(intent, false, convert)).status, 'forbidden')
   assert.equal(await convert({ ...intent, repositoryId: 's' }), false)
@@ -30,6 +48,9 @@ test('草稿並行轉正保留 Item，撤銷收錄後重送不會重建', async 
   assert.equal(items.length, 1)
   assert.equal(items[0].id, 'd')
   assert.equal(items[0].title, 'one')
+  assert.deepEqual(items[0].fieldValues, [
+    { fieldId: 'note', value: 'keep on conversion', version: 1 },
+  ])
   assert.deepEqual(
     (await store.list('u', 'u'))[0].items.filter((r) => r.kind === 'draft').map((r) => r.id),
     ['e'],

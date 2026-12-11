@@ -1,5 +1,8 @@
 import type { ProjectViewSummary } from '../../../../domain/project-view/project-view.ts'
-import type { ProjectField, ProjectFieldValue } from '../../../../domain/project-field/project-field.ts'
+import type {
+  ProjectField,
+  ProjectFieldValue,
+} from '../../../../domain/project-field/project-field.ts'
 
 /** Viewer-specific projection. Issue fields are resolved from the readable source at query time. */
 interface DraftProjectItem {

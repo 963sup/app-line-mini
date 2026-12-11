@@ -157,7 +157,7 @@ export function firestoreProjects(db: Firestore) {
               entries.push({ ...entry, items: [], repositories: [] })
               continue
             }
-            const [viewDocs, repositoryLinks, fieldDocs] = await Promise.all([
+            const [viewDocs, fieldDocs, repositoryLinks] = await Promise.all([
               queryDocuments(transaction, doc.ref.collection('views')),
               queryDocuments(transaction, doc.ref.collection('fields')),
               queryDocuments(transaction, links.where('projectId', '==', doc.id)),
