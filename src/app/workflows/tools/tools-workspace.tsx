@@ -69,11 +69,11 @@ export function ToolsWorkspace({
       render: (scope) => <RepositoryAnnouncements scope={scope} onChanged={onChanged} />,
     },
     expenses: {
-      label: '報帳',
+      label: '費用申請',
       render: (scope) => (
         <RepositoryExpenseClaims
           scope={scope}
-          mode="report"
+          mode="application"
           evidencePicker={renderEvidencePicker(scope.repositoryId)}
           onChanged={onChanged}
         />

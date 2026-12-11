@@ -25,6 +25,7 @@ const UserExpenses = lazy(() =>
   })),
 )
 
+/** Composes source features for the selected tool, including finance applications. */
 export function ConversationToolsPage({
   view,
   repositoryScope,
@@ -46,7 +47,9 @@ export function ConversationToolsPage({
       {view === 'announcements' && (
         <AnnouncementInbox key={'announcements:' + subject} subject={subject} />
       )}
-      {view === 'expenses' && <UserExpenses key={'expenses:' + subject} subject={subject} />}
+      {view === 'expenses' && (
+        <UserExpenses key={'expenses:' + subject} subject={subject} mode="application" />
+      )}
       <ToolsWorkspace
         key={subject}
         view={view}

@@ -388,13 +388,22 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Finance',
-      title: '費用與核銷',
+      title: '財務管理',
       entries: [
-        <Link to="/tools/expenses" search={search}>
-          個人與儲存庫報帳
+        <Link to="/tools/finance-ledger" search={search}>
+          帳表
         </Link>,
-        <Link to="/tools/expense-review" search={search}>
-          核銷
+        <Link to="/tools/finance-applications" search={search}>
+          申請
+        </Link>,
+        <Link to="/tools/finance-approvals" search={search}>
+          審批
+        </Link>,
+        <Link to="/tools/finance-reconciliation" search={search}>
+          對帳
+        </Link>,
+        <Link to="/tools/finance-budget" search={search}>
+          預算
         </Link>,
       ],
     },

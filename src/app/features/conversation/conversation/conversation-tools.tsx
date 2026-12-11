@@ -15,7 +15,7 @@ const labels = {
   calendar: '月曆',
   timeline: '時間軸',
   announcements: '公告',
-  expenses: '報帳',
+  expenses: '群聊費用申請',
   reminders: '提醒',
 } as const
 type View = keyof typeof labels
@@ -36,8 +36,8 @@ type Row = {
 
 const expenseLabels = {
   'awaiting-evidence': '待補證據',
-  pending: '待核銷',
-  approved: '已核准',
+  pending: '待審批',
+  approved: '已批准',
   rejected: '已拒絕',
 } as const
 
@@ -183,7 +183,11 @@ export function ConversationTools({
           )
   return (
     <section className="grid gap-3">
-      {view === 'timeline' ? <h2>{labels[view]}</h2> : <h1>{labels[view]}</h1>}
+      {view === 'timeline' || view === 'expenses' ? (
+        <h2>{labels[view]}</h2>
+      ) : (
+        <h1>{labels[view]}</h1>
+      )}
       {children}
       {view === 'reminders' &&
         query.data?.digestGroups?.map((row) => (

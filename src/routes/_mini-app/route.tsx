@@ -79,8 +79,11 @@ function RoutePage() {
     tasks: '/tools/tasks',
     reminders: '/reminders',
     announcements: '/tools/announcements',
-    expenses: '/tools/expenses',
-    review: '/tools/expense-review',
+    ledger: '/tools/finance-ledger',
+    applications: '/tools/finance-applications',
+    approvals: '/tools/finance-approvals',
+    reconciliation: '/tools/finance-reconciliation',
+    budget: '/tools/finance-budget',
   } as const
   function feature(to: (typeof features)[keyof typeof features]) {
     return {
@@ -128,8 +131,11 @@ function RoutePage() {
     },
     // Finance routes share the personal navigation active-state policy.
     finance: {
-      expenses: appLink(personal.expenses),
-      review: appLink(personal.review),
+      ledger: appLink(personal.ledger),
+      applications: appLink(personal.applications),
+      approvals: appLink(personal.approvals),
+      reconciliation: appLink(personal.reconciliation),
+      budget: appLink(personal.budget),
     },
     tools: {
       render: <Link to="/tools" search={selection} activeOptions={{ exact: true }} />,
@@ -216,13 +222,9 @@ function RoutePage() {
   }
   const section = pathname.split('/').filter(Boolean)
   const label =
-    (pathname === personal.expenses
-      ? '報帳'
-      : pathname === personal.review
-        ? '核銷'
-        : section[0] === 'browse'
-          ? browseLabels[section[1]]
-          : pageLabels[section[0]]) ?? '工作區'
+    financeLabels[pathname] ??
+    (section[0] === 'browse' ? browseLabels[section[1]] : pageLabels[section[0]]) ??
+    '工作區'
 
   const onIdentityChange = useCallback(() => {
     void router.invalidate()
@@ -274,6 +276,15 @@ function RoutePage() {
       <Outlet />
     </WorkspaceEntry>
   )
+}
+
+/** Labels for the five independent Finance destinations. */
+const financeLabels: Record<string, string> = {
+  '/tools/finance-ledger': '帳表',
+  '/tools/finance-applications': '申請',
+  '/tools/finance-approvals': '審批',
+  '/tools/finance-reconciliation': '對帳',
+  '/tools/finance-budget': '預算',
 }
 
 const browseLabels: Record<string, string> = {

@@ -34,8 +34,11 @@ import { Route as MiniAppToolsCalendarRouteRouteImport } from './routes/_mini-ap
 import { Route as MiniAppToolsChatImportRouteRouteImport } from './routes/_mini-app/tools/chat-import/route'
 import { Route as MiniAppToolsClimateRouteRouteImport } from './routes/_mini-app/tools/climate/route'
 import { Route as MiniAppToolsDistanceRouteRouteImport } from './routes/_mini-app/tools/distance/route'
-import { Route as MiniAppToolsExpenseReviewRouteRouteImport } from './routes/_mini-app/tools/expense-review/route'
-import { Route as MiniAppToolsExpensesRouteRouteImport } from './routes/_mini-app/tools/expenses/route'
+import { Route as MiniAppToolsFinanceApplicationsRouteRouteImport } from './routes/_mini-app/tools/finance-applications/route'
+import { Route as MiniAppToolsFinanceApprovalsRouteRouteImport } from './routes/_mini-app/tools/finance-approvals/route'
+import { Route as MiniAppToolsFinanceBudgetRouteRouteImport } from './routes/_mini-app/tools/finance-budget/route'
+import { Route as MiniAppToolsFinanceLedgerRouteRouteImport } from './routes/_mini-app/tools/finance-ledger/route'
+import { Route as MiniAppToolsFinanceReconciliationRouteRouteImport } from './routes/_mini-app/tools/finance-reconciliation/route'
 import { Route as MiniAppToolsGeolocationRouteRouteImport } from './routes/_mini-app/tools/geolocation/route'
 import { Route as MiniAppToolsRecognitionRouteRouteImport } from './routes/_mini-app/tools/recognition/route'
 import { Route as MiniAppToolsTasksRouteRouteImport } from './routes/_mini-app/tools/tasks/route'
@@ -268,16 +271,34 @@ const MiniAppToolsDistanceRouteRoute =
     path: '/distance',
     getParentRoute: () => MiniAppToolsRouteRoute,
   } as any)
-const MiniAppToolsExpenseReviewRouteRoute =
-  MiniAppToolsExpenseReviewRouteRouteImport.update({
-    id: '/expense-review',
-    path: '/expense-review',
+const MiniAppToolsFinanceApplicationsRouteRoute =
+  MiniAppToolsFinanceApplicationsRouteRouteImport.update({
+    id: '/finance-applications',
+    path: '/finance-applications',
     getParentRoute: () => MiniAppToolsRouteRoute,
   } as any)
-const MiniAppToolsExpensesRouteRoute =
-  MiniAppToolsExpensesRouteRouteImport.update({
-    id: '/expenses',
-    path: '/expenses',
+const MiniAppToolsFinanceApprovalsRouteRoute =
+  MiniAppToolsFinanceApprovalsRouteRouteImport.update({
+    id: '/finance-approvals',
+    path: '/finance-approvals',
+    getParentRoute: () => MiniAppToolsRouteRoute,
+  } as any)
+const MiniAppToolsFinanceBudgetRouteRoute =
+  MiniAppToolsFinanceBudgetRouteRouteImport.update({
+    id: '/finance-budget',
+    path: '/finance-budget',
+    getParentRoute: () => MiniAppToolsRouteRoute,
+  } as any)
+const MiniAppToolsFinanceLedgerRouteRoute =
+  MiniAppToolsFinanceLedgerRouteRouteImport.update({
+    id: '/finance-ledger',
+    path: '/finance-ledger',
+    getParentRoute: () => MiniAppToolsRouteRoute,
+  } as any)
+const MiniAppToolsFinanceReconciliationRouteRoute =
+  MiniAppToolsFinanceReconciliationRouteRouteImport.update({
+    id: '/finance-reconciliation',
+    path: '/finance-reconciliation',
     getParentRoute: () => MiniAppToolsRouteRoute,
   } as any)
 const MiniAppToolsGeolocationRouteRoute =
@@ -932,8 +953,11 @@ export interface FileRoutesByFullPath {
   '/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/tools/climate': typeof MiniAppToolsClimateRouteRoute
   '/tools/distance': typeof MiniAppToolsDistanceRouteRoute
-  '/tools/expense-review': typeof MiniAppToolsExpenseReviewRouteRoute
-  '/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
+  '/tools/finance-applications': typeof MiniAppToolsFinanceApplicationsRouteRoute
+  '/tools/finance-approvals': typeof MiniAppToolsFinanceApprovalsRouteRoute
+  '/tools/finance-budget': typeof MiniAppToolsFinanceBudgetRouteRoute
+  '/tools/finance-ledger': typeof MiniAppToolsFinanceLedgerRouteRoute
+  '/tools/finance-reconciliation': typeof MiniAppToolsFinanceReconciliationRouteRoute
   '/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
   '/tools/tasks': typeof MiniAppToolsTasksRouteRoute
@@ -1056,8 +1080,11 @@ export interface FileRoutesByTo {
   '/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/tools/climate': typeof MiniAppToolsClimateRouteRoute
   '/tools/distance': typeof MiniAppToolsDistanceRouteRoute
-  '/tools/expense-review': typeof MiniAppToolsExpenseReviewRouteRoute
-  '/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
+  '/tools/finance-applications': typeof MiniAppToolsFinanceApplicationsRouteRoute
+  '/tools/finance-approvals': typeof MiniAppToolsFinanceApprovalsRouteRoute
+  '/tools/finance-budget': typeof MiniAppToolsFinanceBudgetRouteRoute
+  '/tools/finance-ledger': typeof MiniAppToolsFinanceLedgerRouteRoute
+  '/tools/finance-reconciliation': typeof MiniAppToolsFinanceReconciliationRouteRoute
   '/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
   '/tools/tasks': typeof MiniAppToolsTasksRouteRoute
@@ -1178,8 +1205,11 @@ export interface FileRoutesById {
   '/_mini-app/tools/chat-import': typeof MiniAppToolsChatImportRouteRoute
   '/_mini-app/tools/climate': typeof MiniAppToolsClimateRouteRoute
   '/_mini-app/tools/distance': typeof MiniAppToolsDistanceRouteRoute
-  '/_mini-app/tools/expense-review': typeof MiniAppToolsExpenseReviewRouteRoute
-  '/_mini-app/tools/expenses': typeof MiniAppToolsExpensesRouteRoute
+  '/_mini-app/tools/finance-applications': typeof MiniAppToolsFinanceApplicationsRouteRoute
+  '/_mini-app/tools/finance-approvals': typeof MiniAppToolsFinanceApprovalsRouteRoute
+  '/_mini-app/tools/finance-budget': typeof MiniAppToolsFinanceBudgetRouteRoute
+  '/_mini-app/tools/finance-ledger': typeof MiniAppToolsFinanceLedgerRouteRoute
+  '/_mini-app/tools/finance-reconciliation': typeof MiniAppToolsFinanceReconciliationRouteRoute
   '/_mini-app/tools/geolocation': typeof MiniAppToolsGeolocationRouteRoute
   '/_mini-app/tools/recognition': typeof MiniAppToolsRecognitionRouteRoute
   '/_mini-app/tools/tasks': typeof MiniAppToolsTasksRouteRoute
@@ -1306,8 +1336,11 @@ export interface FileRouteTypes {
     | '/tools/chat-import'
     | '/tools/climate'
     | '/tools/distance'
-    | '/tools/expense-review'
-    | '/tools/expenses'
+    | '/tools/finance-applications'
+    | '/tools/finance-approvals'
+    | '/tools/finance-budget'
+    | '/tools/finance-ledger'
+    | '/tools/finance-reconciliation'
     | '/tools/geolocation'
     | '/tools/recognition'
     | '/tools/tasks'
@@ -1430,8 +1463,11 @@ export interface FileRouteTypes {
     | '/tools/chat-import'
     | '/tools/climate'
     | '/tools/distance'
-    | '/tools/expense-review'
-    | '/tools/expenses'
+    | '/tools/finance-applications'
+    | '/tools/finance-approvals'
+    | '/tools/finance-budget'
+    | '/tools/finance-ledger'
+    | '/tools/finance-reconciliation'
     | '/tools/geolocation'
     | '/tools/recognition'
     | '/tools/tasks'
@@ -1551,8 +1587,11 @@ export interface FileRouteTypes {
     | '/_mini-app/tools/chat-import'
     | '/_mini-app/tools/climate'
     | '/_mini-app/tools/distance'
-    | '/_mini-app/tools/expense-review'
-    | '/_mini-app/tools/expenses'
+    | '/_mini-app/tools/finance-applications'
+    | '/_mini-app/tools/finance-approvals'
+    | '/_mini-app/tools/finance-budget'
+    | '/_mini-app/tools/finance-ledger'
+    | '/_mini-app/tools/finance-reconciliation'
     | '/_mini-app/tools/geolocation'
     | '/_mini-app/tools/recognition'
     | '/_mini-app/tools/tasks'
@@ -1880,18 +1919,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiniAppToolsDistanceRouteRouteImport
       parentRoute: typeof MiniAppToolsRouteRoute
     }
-    '/_mini-app/tools/expense-review': {
-      id: '/_mini-app/tools/expense-review'
-      path: '/expense-review'
-      fullPath: '/tools/expense-review'
-      preLoaderRoute: typeof MiniAppToolsExpenseReviewRouteRouteImport
+    '/_mini-app/tools/finance-applications': {
+      id: '/_mini-app/tools/finance-applications'
+      path: '/finance-applications'
+      fullPath: '/tools/finance-applications'
+      preLoaderRoute: typeof MiniAppToolsFinanceApplicationsRouteRouteImport
       parentRoute: typeof MiniAppToolsRouteRoute
     }
-    '/_mini-app/tools/expenses': {
-      id: '/_mini-app/tools/expenses'
-      path: '/expenses'
-      fullPath: '/tools/expenses'
-      preLoaderRoute: typeof MiniAppToolsExpensesRouteRouteImport
+    '/_mini-app/tools/finance-approvals': {
+      id: '/_mini-app/tools/finance-approvals'
+      path: '/finance-approvals'
+      fullPath: '/tools/finance-approvals'
+      preLoaderRoute: typeof MiniAppToolsFinanceApprovalsRouteRouteImport
+      parentRoute: typeof MiniAppToolsRouteRoute
+    }
+    '/_mini-app/tools/finance-budget': {
+      id: '/_mini-app/tools/finance-budget'
+      path: '/finance-budget'
+      fullPath: '/tools/finance-budget'
+      preLoaderRoute: typeof MiniAppToolsFinanceBudgetRouteRouteImport
+      parentRoute: typeof MiniAppToolsRouteRoute
+    }
+    '/_mini-app/tools/finance-ledger': {
+      id: '/_mini-app/tools/finance-ledger'
+      path: '/finance-ledger'
+      fullPath: '/tools/finance-ledger'
+      preLoaderRoute: typeof MiniAppToolsFinanceLedgerRouteRouteImport
+      parentRoute: typeof MiniAppToolsRouteRoute
+    }
+    '/_mini-app/tools/finance-reconciliation': {
+      id: '/_mini-app/tools/finance-reconciliation'
+      path: '/finance-reconciliation'
+      fullPath: '/tools/finance-reconciliation'
+      preLoaderRoute: typeof MiniAppToolsFinanceReconciliationRouteRouteImport
       parentRoute: typeof MiniAppToolsRouteRoute
     }
     '/_mini-app/tools/geolocation': {
@@ -2602,8 +2662,11 @@ interface MiniAppToolsRouteRouteChildren {
   MiniAppToolsChatImportRouteRoute: typeof MiniAppToolsChatImportRouteRoute
   MiniAppToolsClimateRouteRoute: typeof MiniAppToolsClimateRouteRoute
   MiniAppToolsDistanceRouteRoute: typeof MiniAppToolsDistanceRouteRoute
-  MiniAppToolsExpenseReviewRouteRoute: typeof MiniAppToolsExpenseReviewRouteRoute
-  MiniAppToolsExpensesRouteRoute: typeof MiniAppToolsExpensesRouteRoute
+  MiniAppToolsFinanceApplicationsRouteRoute: typeof MiniAppToolsFinanceApplicationsRouteRoute
+  MiniAppToolsFinanceApprovalsRouteRoute: typeof MiniAppToolsFinanceApprovalsRouteRoute
+  MiniAppToolsFinanceBudgetRouteRoute: typeof MiniAppToolsFinanceBudgetRouteRoute
+  MiniAppToolsFinanceLedgerRouteRoute: typeof MiniAppToolsFinanceLedgerRouteRoute
+  MiniAppToolsFinanceReconciliationRouteRoute: typeof MiniAppToolsFinanceReconciliationRouteRoute
   MiniAppToolsGeolocationRouteRoute: typeof MiniAppToolsGeolocationRouteRoute
   MiniAppToolsRecognitionRouteRoute: typeof MiniAppToolsRecognitionRouteRoute
   MiniAppToolsTasksRouteRoute: typeof MiniAppToolsTasksRouteRoute
@@ -2617,8 +2680,14 @@ const MiniAppToolsRouteRouteChildren: MiniAppToolsRouteRouteChildren = {
   MiniAppToolsChatImportRouteRoute: MiniAppToolsChatImportRouteRoute,
   MiniAppToolsClimateRouteRoute: MiniAppToolsClimateRouteRoute,
   MiniAppToolsDistanceRouteRoute: MiniAppToolsDistanceRouteRoute,
-  MiniAppToolsExpenseReviewRouteRoute: MiniAppToolsExpenseReviewRouteRoute,
-  MiniAppToolsExpensesRouteRoute: MiniAppToolsExpensesRouteRoute,
+  MiniAppToolsFinanceApplicationsRouteRoute:
+    MiniAppToolsFinanceApplicationsRouteRoute,
+  MiniAppToolsFinanceApprovalsRouteRoute:
+    MiniAppToolsFinanceApprovalsRouteRoute,
+  MiniAppToolsFinanceBudgetRouteRoute: MiniAppToolsFinanceBudgetRouteRoute,
+  MiniAppToolsFinanceLedgerRouteRoute: MiniAppToolsFinanceLedgerRouteRoute,
+  MiniAppToolsFinanceReconciliationRouteRoute:
+    MiniAppToolsFinanceReconciliationRouteRoute,
   MiniAppToolsGeolocationRouteRoute: MiniAppToolsGeolocationRouteRoute,
   MiniAppToolsRecognitionRouteRoute: MiniAppToolsRecognitionRouteRoute,
   MiniAppToolsTasksRouteRoute: MiniAppToolsTasksRouteRoute,

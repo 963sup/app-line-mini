@@ -3,13 +3,13 @@ import { expect, test } from '@playwright/test'
 import { loginThroughWorkspace, openScopedPage, scopedTest } from '../support/browser-firebase.ts'
 
 scopedTest(
-  'Playground 分開建立與更新個人核銷草稿並重讀結果',
+  'Playground 分開建立與更新個人申請草稿並重讀結果',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.slow()
     await openScopedPage(page, new URL('/tools', baseURL!).href, actorScope[0]!)
     const panel = page.getByRole('region', { name: '個人報銷', exact: true })
-    const operations = panel.getByRole('group', { name: '個人報銷操作' })
+    const operations = panel.getByRole('group', { name: '個人申請操作' })
     const title = 'Playground expense ' + crypto.randomUUID()
     async function choose(label: string, id: string) {
       const button = operations.getByRole('button', { name: label, exact: true })
@@ -17,7 +17,7 @@ scopedTest(
       await expect(button).toHaveAttribute('data-operation-id', 'finance.expenseClaim.' + id)
     }
     await choose('建立草稿', 'createDraft')
-    await panel.getByRole('button', { name: '新增核銷草稿' }).click()
+    await panel.getByRole('button', { name: '新增申請草稿' }).click()
     await panel.getByLabel('費用說明', { exact: true }).fill(title)
     await panel.getByLabel('金額', { exact: true }).fill('20.00')
     await panel.getByRole('button', { name: '儲存草稿', exact: true }).click()
@@ -33,7 +33,7 @@ scopedTest(
     await page.reload()
     await choose('查閱', 'personal')
     await expect(
-      panel.getByRole('list', { name: '核銷草稿' }).getByText(updated, { exact: true }),
+      panel.getByRole('list', { name: '申請草稿' }).getByText(updated, { exact: true }),
     ).toBeVisible()
     await expect(panel.getByRole('button', { name: '儲存草稿' })).toHaveCount(0)
   },

@@ -16,6 +16,9 @@ import {
   ChevronDown,
   Wallet,
   ClipboardCheck,
+  ChartBar,
+  FileText,
+  Calculator,
 } from 'lucide-react'
 import {
   SidebarGroup,
@@ -67,7 +70,7 @@ const resourceLinks = [
 type NavLink = { render: ReactElement; active: boolean }
 export interface WorkspaceNavigationLinks {
   features: Record<(typeof featureLinks | typeof resourceLinks)[number]['id'], NavLink>
-  finance: Record<'review' | 'expenses', NavLink>
+  finance: Record<'ledger' | 'applications' | 'approvals' | 'reconciliation' | 'budget', NavLink>
   tools: NavLink
   projects: (
     ownerId: string,
@@ -83,9 +86,9 @@ export interface WorkspaceNavigationLinks {
   >
 }
 
-/** Finance disclosure defaults open on either child route, including mobile remounts. */
+/** Finance disclosure defaults open on any child route, including mobile remounts. */
 function FinanceNavigation({ links }: { links: WorkspaceNavigationLinks['finance'] }) {
-  const active = links.review.active || links.expenses.active
+  const active = Object.values(links).some((link) => link.active)
   return (
     <Collapsible key={String(active)} defaultOpen={active} render={<SidebarMenuItem />}>
       <CollapsibleTrigger
@@ -99,8 +102,11 @@ function FinanceNavigation({ links }: { links: WorkspaceNavigationLinks['finance
         <SidebarMenuSub>
           {(
             [
-              { id: 'review', label: '核銷', Icon: ClipboardCheck },
-              { id: 'expenses', label: '報帳', Icon: Receipt },
+              { id: 'ledger', label: '帳表', Icon: ChartBar },
+              { id: 'applications', label: '申請', Icon: FileText },
+              { id: 'approvals', label: '審批', Icon: ClipboardCheck },
+              { id: 'reconciliation', label: '對帳', Icon: Receipt },
+              { id: 'budget', label: '預算', Icon: Calculator },
             ] as const
           ).map(({ id, label, Icon }) => (
             <SidebarMenuSubItem key={id}>

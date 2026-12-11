@@ -763,24 +763,26 @@ scopedTest(
       ['行程', '/tools/calendar'],
       ['待辦', '/tools/tasks'],
       ['公告', '/tools/announcements'],
-      ['報帳', '/tools/expenses'],
-      ['核銷', '/tools/expense-review'],
+      ['帳表', '/tools/finance-ledger'],
+      ['申請', '/tools/finance-applications'],
+      ['審批', '/tools/finance-approvals'],
+      ['對帳', '/tools/finance-reconciliation'],
+      ['預算', '/tools/finance-budget'],
     ] as const
     const finance = features.getByRole('button', { name: 'Finance' })
     await expect(finance).toHaveAttribute('aria-expanded', 'false')
     await expect(features.getByRole('link', { name: '核銷' })).toBeHidden()
-    await expect(features.getByRole('link', { name: '報帳' })).toBeHidden()
+    await expect(features.getByRole('link', { name: '申請' })).toBeHidden()
     const catalog = page
       .locator('a[href]')
       .and(page.getByRole('link', { name: '業務工具', exact: true }))
     for (const [name, path] of entries) {
       const link = features.getByRole('link', { name, exact: true })
-      if (name === '報帳') {
+      if (name === '帳表') {
         await finance.click()
-        await expect(features.getByRole('link', { name: /^(核銷|報帳)$/ })).toHaveText([
-          '核銷',
-          '報帳',
-        ])
+        await expect(
+          features.getByRole('link', { name: /^(帳表|申請|審批|對帳|預算)$/ }),
+        ).toHaveText(['帳表', '申請', '審批', '對帳', '預算'])
         await finance.click()
         await expect(link).toBeHidden()
         await finance.click()
@@ -791,15 +793,13 @@ scopedTest(
       await expect(link).toHaveAttribute('aria-current', 'page')
       await expect(catalog).not.toHaveAttribute('aria-current', 'page')
       await expect(catalog.and(page.locator('[data-active]'))).toHaveCount(0)
-      // Each finance page exposes its own intent, including after a direct reload.
-      if (name === '核銷' || name === '報帳') {
-        const review = page.getByRole('region', { name: '個人申報核銷' })
-        const report = page.getByRole('region', { name: '個人報帳' })
-        await expect(name === '核銷' ? review : report).toBeVisible()
-        await expect(name === '核銷' ? report : review).toHaveCount(0)
+      // Each Finance destination has a distinct heading and survives reload.
+      if (path.startsWith('/tools/finance-')) {
+        await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
         await page.reload()
-        await expect(name === '核銷' ? review : report).toBeVisible()
+        await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
         await expect(link).toHaveAttribute('aria-current', 'page')
+        await expect(features.getByRole('link', { name: /^(核銷|報帳)$/ })).toHaveCount(0)
       }
     }
   },
@@ -823,15 +823,15 @@ scopedTest(
       '公告',
     ])
     await features.getByRole('button', { name: 'Finance' }).click()
-    await features.getByRole('link', { name: '報帳' }).click()
+    await features.getByRole('link', { name: '申請' }).click()
     await expect(sidebar).toHaveCount(0)
-    await expect(page.getByRole('region', { name: '個人報帳' })).toBeVisible()
+    await expect(page.getByRole('region', { name: '個人申請' })).toBeVisible()
     await toggle.click()
-    await expect(features.getByRole('link', { name: '報帳' })).toHaveAttribute(
+    await expect(features.getByRole('link', { name: '申請' })).toHaveAttribute(
       'aria-current',
       'page',
     )
-    await expect(features.locator('a[data-active]')).toHaveText('報帳')
+    await expect(features.locator('a[data-active]')).toHaveText('申請')
   },
 )
 
@@ -934,7 +934,7 @@ scopedTest(
 )
 
 scopedTest(
-  '個人報帳可從 Features 選承擔方並申報固定收據',
+  '個人申請可從 Features 選承擔方並申報固定收據',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
@@ -949,27 +949,33 @@ scopedTest(
       .getByRole('group', { name: 'Features' })
       .getByRole('button', { name: 'Finance' })
       .click()
-    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '報帳' }).click()
-    const expenses = page.getByRole('region', { name: '個人報帳' })
+    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '申請' }).click()
+    const expenses = page.getByRole('region', { name: '個人申請' })
     const title = '個人核銷 ' + crypto.randomUUID()
-    await expenses.getByRole('button', { name: '新增核銷草稿' }).click()
+    await expenses.getByRole('button', { name: '新增申請草稿' }).click()
     await expenses.getByLabel('費用說明').fill(title)
     await expenses.getByLabel('金額', { exact: true }).fill('42.25')
     await expenses.getByRole('button', { name: '儲存草稿' }).click()
-    await expenses.getByLabel(/收據（/).setInputFiles({
+    await expenses.getByLabel(/憑證（/).setInputFiles({
       name: 'receipt.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from('%PDF-1.4\n%%EOF'),
     })
-    await expenses.getByRole('button', { name: '附上收據' }).click()
-    await expect(expenses.getByText('已附收據：receipt.pdf')).toBeVisible()
+    await expenses.getByRole('button', { name: '附上憑證' }).click()
+    await expect(expenses.getByText('已附憑證：receipt.pdf')).toBeVisible()
     await expenses.getByLabel('費用承擔方').selectOption(payerId)
-    await expenses.getByRole('button', { name: '正式申報' }).click()
-    const claim = expenses.getByRole('listitem').filter({ hasText: title })
-    await expect(claim).toContainText('待核銷')
+    await expenses.getByRole('button', { name: '送出申請' }).click()
+    await expect(expenses.getByText('操作已完成', { exact: true })).toBeVisible()
+    await expect(expenses.getByRole('button', { name: '送出申請' })).toHaveCount(0)
+    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '對帳' }).click()
+    const claim = page
+      .getByRole('region', { name: '個人申請進度' })
+      .getByRole('listitem')
+      .filter({ hasText: title })
+    await expect(claim).toContainText('待審批')
     await page.reload()
     await expect(claim).toContainText('測試費用承擔方')
-    await expect(claim).toContainText('待核銷')
+    await expect(claim).toContainText('待審批')
   },
 )
 

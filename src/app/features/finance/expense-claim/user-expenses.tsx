@@ -30,9 +30,11 @@ async function encodeReceipt(
 export function UserExpenses({
   subject,
   operation,
+  mode = 'all',
 }: {
   subject: string
   operation?: UserExpenseAction
+  mode?: 'all' | 'application' | 'progress'
 }) {
   const client = useQueryClient()
   const queryKey = ['finance', 'user-expense-claims', subject] as const
@@ -55,7 +57,10 @@ export function UserExpenses({
     onSettled: () => client.invalidateQueries({ queryKey }),
   })
   const draft = overview.data?.drafts.find(({ id }) => id === draftId)
-  const show = (action: UserExpenseAction) => operation === undefined || operation === action
+  const show = (action: UserExpenseAction) =>
+    (mode !== 'application' || action !== 'personal') &&
+    (mode !== 'progress' || action === 'personal') &&
+    (operation === undefined || operation === action)
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -104,12 +109,12 @@ export function UserExpenses({
   }
 
   return (
-    <section aria-label="個人報帳" className="grid gap-3">
-      <h2>個人報帳</h2>
-      {overview.isPending && <p role="status">載入核銷案件…</p>}
+    <section aria-label={mode === 'progress' ? '個人申請進度' : '個人申請'} className="grid gap-3">
+      <h2>{mode === 'progress' ? '個人申請進度' : '個人申請'}</h2>
+      {overview.isPending && <p role="status">載入費用申請…</p>}
       {overview.isError && <p role="alert">{failureText(overview.error)}</p>}
       {write.isError && <p role="alert">{failureText(write.error)}</p>}
-      {operation && write.isSuccess && <p role="status">操作已完成</p>}
+      {(operation || mode === 'application') && write.isSuccess && <p role="status">操作已完成</p>}
       <div className="flex flex-wrap gap-2">
         {show('createDraft') && (
           <Button
@@ -117,17 +122,18 @@ export function UserExpenses({
             disabled={write.isPending}
             onClick={() => setDraftId(crypto.randomUUID())}
           >
-            新增核銷草稿
+            新增申請草稿
           </Button>
         )}
-        {operation === 'personal' && (
-          <ul aria-label="核銷草稿">
+        {mode !== 'progress' && operation === 'personal' && (
+          <ul aria-label="申請草稿">
             {overview.data?.drafts.map(({ id, title }) => (
               <li key={id}>{title}</li>
             ))}
           </ul>
         )}
-        {operation !== 'personal' &&
+        {mode !== 'progress' &&
+          operation !== 'personal' &&
           operation !== 'createDraft' &&
           overview.data?.drafts.map(({ id, title }) => (
             <Button
@@ -179,7 +185,7 @@ export function UserExpenses({
               className="grid max-w-lg gap-2"
             >
               <label>
-                收據（PNG、JPEG 或 PDF，最多 256 KiB）
+                憑證（PNG、JPEG 或 PDF，最多 256 KiB）
                 <Input
                   type="file"
                   name="receipt"
@@ -187,9 +193,9 @@ export function UserExpenses({
                   required
                 />
               </label>
-              {draft.receipt && <p>已附收據：{draft.receipt.name}</p>}
+              {draft.receipt && <p>已附憑證：{draft.receipt.name}</p>}
               <Button type="submit" variant="outline" disabled={write.isPending}>
-                附上收據
+                附上憑證
               </Button>
             </form>
           )}
@@ -211,7 +217,7 @@ export function UserExpenses({
                 type="submit"
                 disabled={write.isPending || !draft.receipt || !overview.data?.payers.length}
               >
-                正式申報
+                送出申請
               </Button>
             </form>
           )}
@@ -219,7 +225,7 @@ export function UserExpenses({
       )}
       {show('personal') && (
         <>
-          <h3>申報進度</h3>
+          <h3>申請進度</h3>
           {overview.data?.claims.length === 0 && <p>目前沒有已申報的案件。</p>}
           <ul className="resource-list">
             {overview.data?.claims.map((claim) => (
@@ -233,7 +239,7 @@ export function UserExpenses({
                     claim.payerId}
                 </span>
                 <span>
-                  {{ pending: '待核銷', approved: '已核准', rejected: '已拒絕' }[claim.state]}
+                  {{ pending: '待審批', approved: '已批准', rejected: '已拒絕' }[claim.state]}
                 </span>
               </li>
             ))}
