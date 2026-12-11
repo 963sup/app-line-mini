@@ -1,4 +1,10 @@
-import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test'
+import {
+  expect,
+  test as base,
+  type APIRequestContext,
+  type BrowserContext,
+  type Page,
+} from '@playwright/test'
 import { emulatorIdToken } from './firebase-auth.ts'
 import {
   mockChannelId,
@@ -113,6 +119,20 @@ export async function openScopedPage(
   expect(await readAccountId(page.request, origin)).toBe(actor.accountId)
 }
 
+/** Attach the same synthetic identity namespace to a manually created browser context.
+ * Call before creating pages; unlike browser cookies, this scope is not inherited across contexts.
+ */
+export async function scopeBrowserContext(context: BrowserContext, url: string, scope: string) {
+  // Validate the namespace before injecting it into the local LIFF mock.
+  scopedMockIdentities(scope)
+  await context.addInitScript(
+    ({ key, value, origin }) => {
+      if (location.origin === origin) sessionStorage.setItem(key, value)
+    },
+    { key: mockScopeKey, value: scope, origin: new URL(url).origin },
+  )
+}
+
 /** Opt in only when the journey owns its mutable resources and does not touch global state. */
 export const scopedTest = base.extend<{
   actorScope: Awaited<ReturnType<typeof provisionScopedActors>>
@@ -128,12 +148,7 @@ export const scopedTest = base.extend<{
     { auto: true },
   ],
   context: async ({ context, scope, baseURL }, use) => {
-    await context.addInitScript(
-      ({ key, value, origin }) => {
-        if (location.origin === origin) sessionStorage.setItem(key, value)
-      },
-      { key: mockScopeKey, value: scope, origin: new URL(baseURL!).origin },
-    )
+    await scopeBrowserContext(context, baseURL!, scope)
     await use(context)
   },
 })

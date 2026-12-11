@@ -21,7 +21,7 @@
 
 ## 隔離與重跑
 
-主套件本機完整執行預設單一 worker，因為仍包含固定種子、Demo 資源與 LINE 渠道全域狀態。CI 以 `pnpm test:playwright:isolated` 與 `pnpm test:playwright:shared` 分為兩個獨立 Runner；底層沿用原生 Playwright `--grep @isolated` 與 `--grep-invert @isolated`。只有經並行取證的隔離案例使用 2 workers 與 `--fully-parallel`，其餘維持 1 worker。兩組互斥且合併等於主套件，回歸 Gate 仍要求兩組均通過。採用 `scopedTest` 的案例，經本地模擬身分、正式 Firebase 登入及獨立 BrowserContext 隔離 Actor；其他案例仍用既有種子。手動建立 BrowserContext 時，須明確注入相同或獨立作用域，不可假設其繼承 fixture。
+主套件本機完整執行預設單一 worker，因為仍包含固定種子、Demo 資源與 LINE 渠道全域狀態。CI 以 `pnpm test:playwright:isolated` 與 `pnpm test:playwright:shared` 分為兩個獨立 Runner；底層沿用原生 Playwright `--grep @isolated` 與 `--grep-invert @isolated`。只有經並行取證的隔離案例使用 2 workers 與 `--fully-parallel`，其餘維持 1 worker。兩組互斥且合併等於主套件，回歸 Gate 仍要求兩組均通過。採用 `scopedTest` 的案例，經本地模擬身分、正式 Firebase 登入及獨立 BrowserContext 隔離 Actor；其他案例仍用既有種子。手動建立 BrowserContext 時，使用具名 `scopeBrowserContext(context, origin, scope)` 明確注入相同測試的作用域，再建立頁面；不可假設新 Context 繼承 fixture。採用 scopedTest 不等同於獲得並行資格：若重複並行未通過，保留隔離資料但移除 `@isolated`，以序列組驗收；不可把載入逾時或未執行的案例當成通過。
 
 非登入待測案例可用 `openScopedPage` 只預選隔離的 LIFF Mock subject，直接導航到目標頁；應用仍完成正式 LINE／Firebase 憑證交換與 Session，fixture 再核對 Actor。登入／登出、重試與身分切換旅程保留實際 UI。資料前置優先使用正式 API，避免將其他功能的 CRUD 全部重走一遍。
 

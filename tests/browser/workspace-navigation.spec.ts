@@ -1,178 +1,187 @@
 import { expect, test, type Request } from '@playwright/test'
-import { loginThroughWorkspace, readAccountId } from '../support/browser-firebase'
+import {
+  loginThroughWorkspace,
+  readAccountId,
+  scopedTest,
+  openScopedPage,
+} from '../support/browser-firebase.ts'
 
-test('Mini App 各入口在手機與桌面共用內容起點', async ({ page, baseURL }) => {
-  test.setTimeout(120_000)
-  page.setDefaultTimeout(8000)
-  await loginThroughWorkspace(page, baseURL!)
-  const sidebar = page.getByRole('button', { name: '切換側欄' })
-  const accountMenu = page.getByRole('button', { name: 'Account menu' })
-  const drawer = page.getByRole('dialog', { name: 'Sidebar' })
-  const content = page.locator('.mini-app-content')
-  await expect(content.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
-  const origin = new URL(page.url()).origin
-  const ownerId = await readAccountId(page.request, origin)
-  const project = '寬度驗收專案-' + crypto.randomUUID()
-  const repository = 'layout-' + crypto.randomUUID()
-  expect(
-    (
-      await page.request.post('/api/project/create-project', {
-        headers: { origin },
-        data: { title: project, requestId: crypto.randomUUID() },
-      })
-    ).ok(),
-  ).toBe(true)
-  expect(
-    (
-      await page.request.post('/api/repository/', {
-        headers: { origin },
-        data: { ownerId, name: repository },
-      })
-    ).ok(),
-  ).toBe(true)
-  const pages = [
-    ['首頁', '首頁'],
-    ['儀表板', '儀表板'],
-    ['Explore', 'Explore'],
-    ['Search', 'Search'],
-    ['Notifications', 'Notifications'],
-    [project, project],
-    [repository, repository],
-  ] as const
-
-  const tools = page.getByRole('group', { name: 'Tools', exact: true })
-  const catalog = tools.getByRole('link', { name: '業務工具', exact: true })
-  const catalogEntries = [
-    ['裝置定位', '定位'],
-    ['辨識', '辨識合約文件'],
-    ['Issue 模板', '工序模板'],
-    ['氣象', '氣象'],
-    ['測距', '測距'],
-  ] as const
-
-  async function verifyLayout(title: string) {
-    const heading = content.getByRole('heading', { level: 1, name: title, exact: true })
-    await expect(heading).toBeVisible()
-    await expect(page.getByRole('main')).toHaveCount(1)
-    const [frameX, headingX] = await heading.evaluate((element) => [
-      element.closest('.mini-app-content')!.getBoundingClientRect().x,
-      element.getBoundingClientRect().x,
-    ])
-    expect(headingX).toBe(frameX)
-    await expect
-      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
-      .toBeLessThanOrEqual(0)
-  }
-
-  async function verifySubnav(
-    pane = content.locator('.page-subnav:not([aria-label="Repository"])'),
-  ) {
-    await expect(pane).toBeVisible()
-    // Route transitions can briefly hide the outgoing panel while the new tab is active.
-    await expect(async () => {
-      const [nav, panel] = await pane.evaluate((element) => {
-        const sibling = element.nextElementSibling
-        if (!sibling) throw new Error('The navigation panel has not mounted')
-        return [element, sibling].map((node) => {
-          const { x, y, bottom, width } = node.getBoundingClientRect()
-          return { x, y, bottom, width }
+scopedTest(
+  'Mini App 各入口在手機與桌面共用內容起點',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(120_000)
+    page.setDefaultTimeout(8000)
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const sidebar = page.getByRole('button', { name: '切換側欄' })
+    const accountMenu = page.getByRole('button', { name: 'Account menu' })
+    const drawer = page.getByRole('dialog', { name: 'Sidebar' })
+    const content = page.locator('.mini-app-content')
+    await expect(content.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
+    const origin = new URL(page.url()).origin
+    const ownerId = await readAccountId(page.request, origin)
+    const project = '寬度驗收專案-' + crypto.randomUUID()
+    const repository = 'layout-' + crypto.randomUUID()
+    expect(
+      (
+        await page.request.post('/api/project/create-project', {
+          headers: { origin },
+          data: { title: project, requestId: crypto.randomUUID() },
         })
-      })
-      expect(nav.width).toBeGreaterThan(0)
-      expect(panel.width).toBeGreaterThan(0)
-      expect(panel.x).toBe(nav.x)
-      expect(panel.y).toBeGreaterThanOrEqual(nav.bottom)
-    }).toPass({ timeout: 5000 })
-  }
+      ).ok(),
+    ).toBe(true)
+    expect(
+      (
+        await page.request.post('/api/repository/', {
+          headers: { origin },
+          data: { ownerId, name: repository },
+        })
+      ).ok(),
+    ).toBe(true)
+    const pages = [
+      ['首頁', '首頁'],
+      ['儀表板', '儀表板'],
+      ['Explore', 'Explore'],
+      ['Search', 'Search'],
+      ['Notifications', 'Notifications'],
+      [project, project],
+      [repository, repository],
+    ] as const
 
-  for (const width of [390, 768, 1440, 1920]) {
-    await page.setViewportSize({ width, height: 850 })
-    async function openSidebar() {
-      if (width >= 768) return
-      await expect(drawer).toBeHidden()
-      await sidebar.click()
-      await expect(drawer).toBeVisible()
+    const tools = page.getByRole('group', { name: 'Tools', exact: true })
+    const catalog = tools.getByRole('link', { name: '業務工具', exact: true })
+    const catalogEntries = [
+      ['裝置定位', '定位'],
+      ['辨識', '辨識合約文件'],
+      ['Issue 模板', '工序模板'],
+      ['氣象', '氣象'],
+      ['測距', '測距'],
+    ] as const
+
+    async function verifyLayout(title: string) {
+      const heading = content.getByRole('heading', { level: 1, name: title, exact: true })
+      await expect(heading).toBeVisible()
+      await expect(page.getByRole('main')).toHaveCount(1)
+      const [frameX, headingX] = await heading.evaluate((element) => [
+        element.closest('.mini-app-content')!.getBoundingClientRect().x,
+        element.getBoundingClientRect().x,
+      ])
+      expect(headingX).toBe(frameX)
+      await expect
+        .poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth))
+        .toBeLessThanOrEqual(0)
     }
-    for (const [link, title] of pages) {
-      await openSidebar()
-      const primary = page
-        .getByRole('group', { name: 'Features' })
-        .getByRole('link', { name: link, exact: true })
-      await (
-        ['首頁', '儀表板', 'Explore', 'Search', 'Notifications'].includes(link)
-          ? primary
-          : page.getByRole('link', { name: link, exact: true })
-      ).click()
-      await verifyLayout(title)
-      if (link === 'Notifications') await verifySubnav()
-      if (link === repository && (width === 390 || width === 1440)) {
-        const navigation = content.getByRole('navigation', { name: 'Repository', exact: true })
-        for (const tab of [
-          'Content',
-          'Contracts',
-          'Issues',
-          'Discussions',
-          'Actions',
-          'Projects',
-          'Wiki',
-          'Insights',
-          'Settings',
-        ]) {
-          const entry = navigation.getByRole('link', { name: tab, exact: true })
-          await entry.click()
-          await expect(entry).toHaveAttribute('aria-current', 'page')
-          if (['Contracts', 'Actions', 'Wiki'].includes(tab)) {
-            await expect(
-              content.locator('.page-subnav:not([aria-label="Repository"])'),
-            ).toHaveCount(0)
-            await verifySubnav(navigation)
-          } else {
-            await verifySubnav()
+
+    async function verifySubnav(
+      pane = content.locator('.page-subnav:not([aria-label="Repository"])'),
+    ) {
+      await expect(pane).toBeVisible()
+      // Route transitions can briefly hide the outgoing panel while the new tab is active.
+      await expect(async () => {
+        const [nav, panel] = await pane.evaluate((element) => {
+          const sibling = element.nextElementSibling
+          if (!sibling) throw new Error('The navigation panel has not mounted')
+          return [element, sibling].map((node) => {
+            const { x, y, bottom, width } = node.getBoundingClientRect()
+            return { x, y, bottom, width }
+          })
+        })
+        expect(nav.width).toBeGreaterThan(0)
+        expect(panel.width).toBeGreaterThan(0)
+        expect(panel.x).toBe(nav.x)
+        expect(panel.y).toBeGreaterThanOrEqual(nav.bottom)
+      }).toPass({ timeout: 5000 })
+    }
+
+    for (const width of [390, 768, 1440, 1920]) {
+      await page.setViewportSize({ width, height: 850 })
+      async function openSidebar() {
+        if (width >= 768) return
+        await expect(drawer).toBeHidden()
+        await sidebar.click()
+        await expect(drawer).toBeVisible()
+      }
+      for (const [link, title] of pages) {
+        await openSidebar()
+        const primary = page
+          .getByRole('group', { name: 'Features' })
+          .getByRole('link', { name: link, exact: true })
+        await (
+          ['首頁', '儀表板', 'Explore', 'Search', 'Notifications'].includes(link)
+            ? primary
+            : page.getByRole('link', { name: link, exact: true })
+        ).click()
+        await verifyLayout(title)
+        if (link === 'Notifications') await verifySubnav()
+        if (link === repository && (width === 390 || width === 1440)) {
+          const navigation = content.getByRole('navigation', { name: 'Repository', exact: true })
+          for (const tab of [
+            'Content',
+            'Contracts',
+            'Issues',
+            'Discussions',
+            'Actions',
+            'Projects',
+            'Wiki',
+            'Insights',
+            'Settings',
+          ]) {
+            const entry = navigation.getByRole('link', { name: tab, exact: true })
+            await entry.click()
+            await expect(entry).toHaveAttribute('aria-current', 'page')
+            if (['Contracts', 'Actions', 'Wiki'].includes(tab)) {
+              await expect(
+                content.locator('.page-subnav:not([aria-label="Repository"])'),
+              ).toHaveCount(0)
+              await verifySubnav(navigation)
+            } else {
+              await verifySubnav()
+            }
+            await verifyLayout(title)
           }
-          await verifyLayout(title)
         }
       }
-    }
-    for (const [link, title] of catalogEntries) {
-      await openSidebar()
-      await expect(tools.getByRole('link')).toHaveText(['業務工具'])
-      await catalog.click()
-      await content.getByRole('link', { name: link, exact: true }).click()
-      await verifyLayout(title)
-      if (link === 'Issue 模板') {
-        await page.getByRole('button', { name: '新增模板' }).click()
-        const name = page.getByLabel('模板名稱')
-        await expect(name).toBeFocused()
-        const [frame, field] = await Promise.all([content.boundingBox(), name.boundingBox()])
-        expect(frame).not.toBeNull()
-        expect(field).not.toBeNull()
-        if (width >= 1440) expect(field!.x).toBeGreaterThan(frame!.x)
-        else expect(field!.x).toBe(frame!.x)
-        await page.getByRole('button', { name: '收合編輯器' }).click()
+      for (const [link, title] of catalogEntries) {
+        await openSidebar()
+        await expect(tools.getByRole('link')).toHaveText(['業務工具'])
+        await catalog.click()
+        await content.getByRole('link', { name: link, exact: true }).click()
+        await verifyLayout(title)
+        if (link === 'Issue 模板') {
+          await page.getByRole('button', { name: '新增模板' }).click()
+          const name = page.getByLabel('模板名稱')
+          await expect(name).toBeFocused()
+          const [frame, field] = await Promise.all([content.boundingBox(), name.boundingBox()])
+          expect(frame).not.toBeNull()
+          expect(field).not.toBeNull()
+          if (width >= 1440) expect(field!.x).toBeGreaterThan(frame!.x)
+          else expect(field!.x).toBe(frame!.x)
+          await page.getByRole('button', { name: '收合編輯器' }).click()
+        }
+      }
+      for (const [item, title] of [
+        ['Profile', 'Profile'],
+        ['Repositories', 'Repositories'],
+        ['Stars', 'Profile'],
+        ['Gists', 'Gists'],
+        ['Sponsors', 'Sponsors'],
+        ['Settings', 'Profile'],
+      ]) {
+        await accountMenu.click()
+        await page.getByRole('menuitem', { name: item, exact: true }).click()
+        await verifyLayout(title)
+      }
+      if (width >= 768) {
+        const desktopSidebar = page.locator('[data-slot="sidebar"]')
+        await sidebar.click()
+        await expect(desktopSidebar).toHaveAttribute('data-state', 'collapsed')
+        await verifyLayout('Profile')
+        await sidebar.click()
+        await expect(desktopSidebar).toHaveAttribute('data-state', 'expanded')
       }
     }
-    for (const [item, title] of [
-      ['Profile', 'Profile'],
-      ['Repositories', 'Repositories'],
-      ['Stars', 'Profile'],
-      ['Gists', 'Gists'],
-      ['Sponsors', 'Sponsors'],
-      ['Settings', 'Profile'],
-    ]) {
-      await accountMenu.click()
-      await page.getByRole('menuitem', { name: item, exact: true }).click()
-      await verifyLayout(title)
-    }
-    if (width >= 768) {
-      const desktopSidebar = page.locator('[data-slot="sidebar"]')
-      await sidebar.click()
-      await expect(desktopSidebar).toHaveAttribute('data-state', 'collapsed')
-      await verifyLayout('Profile')
-      await sidebar.click()
-      await expect(desktopSidebar).toHaveAttribute('data-state', 'expanded')
-    }
-  }
-})
+  },
+)
 
 test.describe('手機帳戶選單', () => {
   test.use({ hasTouch: true, viewport: { width: 390, height: 850 } })
@@ -335,109 +344,119 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
   await expect(page.getByRole('region', { name: '指派給我' })).toBeVisible()
 })
 
-test('Issue 指派產生接收者通知，已讀狀態持久化並可開啟來源', async ({ page, baseURL }) => {
-  test.setTimeout(90_000)
-  const name = 'assignment-' + crypto.randomUUID(),
-    title = '待處理-' + crypto.randomUUID()
-  await loginThroughWorkspace(page, baseURL!)
-  await page.getByRole('button', { name: '建立資源', exact: true }).click()
-  await page.getByRole('menuitem', { name: '建立程式庫', exact: true }).click()
-  const create = page.getByRole('dialog', { name: '建立程式庫' })
-  await create.getByLabel('程式庫名稱').fill(name)
-  await create.getByRole('button', { name: '建立程式庫', exact: true }).click()
-  await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
-  await page.getByRole('button', { name: '關注 Issue 關閉活動' }).click()
-  await expect(page.getByRole('button', { name: '取消關注' })).toBeVisible()
-  await page.getByText('New issue', { exact: true }).click()
-  await page.getByLabel('Issue 標題').fill(title)
-  await page.getByRole('button', { name: '建立 Issue', exact: true }).click()
-  await page.getByRole('button', { name: '#1 ' + title + ' · 開啟' }).click()
-  await page.getByRole('button', { name: '指派給我' }).click()
-  await expect(page.getByRole('button', { name: '解除自己的指派' })).toBeVisible()
-  await page.goto('/?view=notifications#inbox')
-  await expect(page).toHaveURL(
-    (url) =>
-      url.pathname === '/notifications' && url.hash === '#inbox' && !url.searchParams.has('view'),
-  )
-  const entry = page
-    .getByRole('listitem')
-    .filter({ has: page.getByRole('link', { name: '#1 ' + title, exact: true }) })
-  const views = page.getByRole('navigation', { name: '通知檢視' })
-  const states = page.getByRole('navigation', { name: '閱讀狀態' })
-  await page.setViewportSize({ width: 390, height: 850 })
-  const repositoryFilter = page.getByRole('button', { name: name + ' 1 則通知', exact: true })
-  await expect(repositoryFilter).toBeVisible()
-  await repositoryFilter.click()
-  await expect(repositoryFilter).toHaveAttribute('aria-pressed', 'true')
-  await page.getByLabel('Sort by').selectOption('oldest')
-  await page.getByLabel('Group by').selectOption('repository')
-  await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-  const search = page.getByRole('searchbox', { name: 'Search notifications' })
-  await search.fill('沒有符合的通知')
-  await search.press('Enter')
-  await expect(entry).toHaveCount(0)
-  await page.getByRole('button', { name: '清除搜尋' }).click()
-  await expect(entry).toBeVisible()
-  await page.getByRole('button', { name: 'Add new filter' }).click()
-  const filter = page.getByRole('dialog', { name: 'Add new filter' })
-  await filter.getByLabel('名稱').fill('我的指派')
-  await filter.getByLabel('關鍵字').fill(title)
-  await filter.getByRole('button', { name: '儲存篩選' }).click()
-  await page.reload()
-  await page.getByRole('button', { name: '我的指派', exact: true }).click()
-  await expect(search).toHaveValue(title)
-  await page.getByRole('button', { name: '清除搜尋' }).click()
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
-    .toBeLessThanOrEqual(0)
-  await states.getByRole('link', { name: 'Unread', exact: true }).click()
-  await expect(entry).toContainText(name)
-  await entry.getByRole('checkbox').check()
-  await page.getByRole('button', { name: '儲存（1）' }).click()
-  await expect(entry.getByRole('button', { name: '已儲存' })).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  )
-  await entry.getByRole('button', { name: '已讀' }).click()
-  await expect(entry).toHaveCount(0)
-  await states.getByRole('link', { name: 'All', exact: true }).click()
-  await entry.getByRole('button', { name: '已完成' }).click()
-  await expect(entry).toHaveCount(0)
-  await views.getByRole('link', { name: 'Saved', exact: true }).click()
-  await expect(entry).toBeVisible()
-  await views.getByRole('link', { name: 'Done', exact: true }).click()
-  await page.reload()
-  await entry.getByRole('button', { name: '已完成' }).click()
-  await expect(entry).toHaveCount(0)
-  await views.getByRole('link', { name: /Inbox/ }).click()
-  await expect(entry.getByRole('button', { name: '已讀' })).toHaveAttribute('aria-pressed', 'true')
-  await page.reload()
-  await expect(entry.getByRole('button', { name: '已讀' })).toHaveAttribute('aria-pressed', 'true')
-  const manage = page.getByRole('button', { name: 'Manage notifications', exact: true })
-  await manage.click()
-  await page.getByRole('menuitem', { name: 'Watched repositories' }).click()
-  const watching = page.getByRole('region', { name: 'Watched repositories' })
-  await expect(watching.getByRole('link', { name, exact: true })).toBeVisible()
-  await watching
-    .getByRole('listitem')
-    .filter({ hasText: name })
-    .getByRole('button', { name: '取消關注' })
-    .click()
-  await expect(watching.getByRole('link', { name, exact: true })).toHaveCount(0)
-  await page.getByRole('button', { name: 'Subscriptions', exact: true }).click()
-  await expect(entry).toBeVisible()
-  await entry.getByRole('button', { name: '取消訂閱', exact: true }).click()
-  await expect(entry).toHaveCount(0)
-  await manage.click()
-  await page.getByRole('menuitem', { name: 'Notification settings' }).click()
-  const settings = page.getByRole('region', { name: 'Notification settings' })
-  await settings.getByLabel('Sort by').selectOption('oldest')
-  await page.reload()
-  await expect(settings.getByLabel('Sort by')).toHaveValue('oldest')
-  await views.getByRole('link', { name: 'Inbox', exact: true }).click()
-  await entry.getByRole('link', { name: '#1 ' + title, exact: true }).click()
-  await expect(page.getByRole('heading', { name: '#1 ' + title + ' · 開啟' })).toBeVisible()
-})
+scopedTest(
+  'Issue 指派產生接收者通知，已讀狀態持久化並可開啟來源',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    const name = 'assignment-' + crypto.randomUUID(),
+      title = '待處理-' + crypto.randomUUID()
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await page.getByRole('button', { name: '建立資源', exact: true }).click()
+    await page.getByRole('menuitem', { name: '建立程式庫', exact: true }).click()
+    const create = page.getByRole('dialog', { name: '建立程式庫' })
+    await create.getByLabel('程式庫名稱').fill(name)
+    await create.getByRole('button', { name: '建立程式庫', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
+    await page.getByRole('button', { name: '關注 Issue 關閉活動' }).click()
+    await expect(page.getByRole('button', { name: '取消關注' })).toBeVisible()
+    await page.getByText('New issue', { exact: true }).click()
+    await page.getByLabel('Issue 標題').fill(title)
+    await page.getByRole('button', { name: '建立 Issue', exact: true }).click()
+    await page.getByRole('button', { name: '#1 ' + title + ' · 開啟' }).click()
+    await page.getByRole('button', { name: '指派給我' }).click()
+    await expect(page.getByRole('button', { name: '解除自己的指派' })).toBeVisible()
+    await page.goto('/?view=notifications#inbox')
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/notifications' && url.hash === '#inbox' && !url.searchParams.has('view'),
+    )
+    const entry = page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('link', { name: '#1 ' + title, exact: true }) })
+    const views = page.getByRole('navigation', { name: '通知檢視' })
+    const states = page.getByRole('navigation', { name: '閱讀狀態' })
+    await page.setViewportSize({ width: 390, height: 850 })
+    const repositoryFilter = page.getByRole('button', { name: name + ' 1 則通知', exact: true })
+    await expect(repositoryFilter).toBeVisible()
+    await repositoryFilter.click()
+    await expect(repositoryFilter).toHaveAttribute('aria-pressed', 'true')
+    await page.getByLabel('Sort by').selectOption('oldest')
+    await page.getByLabel('Group by').selectOption('repository')
+    await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+    const search = page.getByRole('searchbox', { name: 'Search notifications' })
+    await search.fill('沒有符合的通知')
+    await search.press('Enter')
+    await expect(entry).toHaveCount(0)
+    await page.getByRole('button', { name: '清除搜尋' }).click()
+    await expect(entry).toBeVisible()
+    await page.getByRole('button', { name: 'Add new filter' }).click()
+    const filter = page.getByRole('dialog', { name: 'Add new filter' })
+    await filter.getByLabel('名稱').fill('我的指派')
+    await filter.getByLabel('關鍵字').fill(title)
+    await filter.getByRole('button', { name: '儲存篩選' }).click()
+    await page.reload()
+    await page.getByRole('button', { name: '我的指派', exact: true }).click()
+    await expect(search).toHaveValue(title)
+    await page.getByRole('button', { name: '清除搜尋' }).click()
+    await expect
+      .poll(() => page.evaluate(() => document.documentElement.scrollWidth - innerWidth))
+      .toBeLessThanOrEqual(0)
+    await states.getByRole('link', { name: 'Unread', exact: true }).click()
+    await expect(entry).toContainText(name)
+    await entry.getByRole('checkbox').check()
+    await page.getByRole('button', { name: '儲存（1）' }).click()
+    await expect(entry.getByRole('button', { name: '已儲存' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await entry.getByRole('button', { name: '已讀' }).click()
+    await expect(entry).toHaveCount(0)
+    await states.getByRole('link', { name: 'All', exact: true }).click()
+    await entry.getByRole('button', { name: '已完成' }).click()
+    await expect(entry).toHaveCount(0)
+    await views.getByRole('link', { name: 'Saved', exact: true }).click()
+    await expect(entry).toBeVisible()
+    await views.getByRole('link', { name: 'Done', exact: true }).click()
+    await page.reload()
+    await entry.getByRole('button', { name: '已完成' }).click()
+    await expect(entry).toHaveCount(0)
+    await views.getByRole('link', { name: /Inbox/ }).click()
+    await expect(entry.getByRole('button', { name: '已讀' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    await page.reload()
+    await expect(entry.getByRole('button', { name: '已讀' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    const manage = page.getByRole('button', { name: 'Manage notifications', exact: true })
+    await manage.click()
+    await page.getByRole('menuitem', { name: 'Watched repositories' }).click()
+    const watching = page.getByRole('region', { name: 'Watched repositories' })
+    await expect(watching.getByRole('link', { name, exact: true })).toBeVisible()
+    await watching
+      .getByRole('listitem')
+      .filter({ hasText: name })
+      .getByRole('button', { name: '取消關注' })
+      .click()
+    await expect(watching.getByRole('link', { name, exact: true })).toHaveCount(0)
+    await page.getByRole('button', { name: 'Subscriptions', exact: true }).click()
+    await expect(entry).toBeVisible()
+    await entry.getByRole('button', { name: '取消訂閱', exact: true }).click()
+    await expect(entry).toHaveCount(0)
+    await manage.click()
+    await page.getByRole('menuitem', { name: 'Notification settings' }).click()
+    const settings = page.getByRole('region', { name: 'Notification settings' })
+    await settings.getByLabel('Sort by').selectOption('oldest')
+    await page.reload()
+    await expect(settings.getByLabel('Sort by')).toHaveValue('oldest')
+    await views.getByRole('link', { name: 'Inbox', exact: true }).click()
+    await entry.getByRole('link', { name: '#1 ' + title, exact: true }).click()
+    await expect(page.getByRole('heading', { name: '#1 ' + title + ' · 開啟' })).toBeVisible()
+  },
+)
 
 for (const width of [390, 1280]) {
   test('跨 Owner 開啟來源與 Tools 保留選定帳戶及團隊 ' + width, async ({ page, baseURL }) => {
@@ -525,7 +544,7 @@ for (const width of [390, 1280]) {
   })
 }
 
-test('跨頁共用外框在 Firebase 登出後清除個人資料', async ({ page }) => {
+scopedTest('跨頁共用外框在 Firebase 登出後清除個人資料', { tag: '@isolated' }, async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
   await page.getByRole('button', { name: 'Account menu' }).click()
@@ -730,240 +749,275 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
   await expect(content.getByRole('link', { name: mobileProject, exact: true })).toBeVisible()
 })
 
-test('Features 依序導覽行程、待辦、公告及核銷', async ({ page, baseURL }) => {
-  test.setTimeout(90_000)
-  await loginThroughWorkspace(page, baseURL!)
-  const features = page.getByRole('group', { name: 'Features' })
-  const entries = [
-    ['行程', '/tools/calendar'],
-    ['待辦', '/tools/tasks'],
-    ['公告', '/tools/announcements'],
-    ['核銷', '/tools/expenses'],
-  ] as const
-  await expect(features.getByRole('link', { name: /^(行程|待辦|公告|核銷)$/ })).toHaveText(
-    entries.map(([name]) => name),
-  )
-  const catalog = page
-    .locator('a[href]')
-    .and(page.getByRole('link', { name: '業務工具', exact: true }))
-  for (const [name, path] of entries) {
-    const link = features.getByRole('link', { name, exact: true })
-    await link.click()
-    await expect(page).toHaveURL((url) => url.pathname === path)
-    await expect(features.locator('a[data-active]')).toHaveText(name)
-    await expect(link).toHaveAttribute('aria-current', 'page')
-    await expect(catalog).not.toHaveAttribute('aria-current', 'page')
-    await expect(catalog.and(page.locator('[data-active]'))).toHaveCount(0)
-  }
-})
-
-test('手機側欄在 Features 保留順序與選中狀態', async ({ page, baseURL }) => {
-  test.setTimeout(60_000)
-  await page.setViewportSize({ width: 390, height: 850 })
-  await loginThroughWorkspace(page, baseURL!)
-  const toggle = page.getByRole('button', { name: '切換側欄' })
-  const sidebar = page.getByRole('dialog', { name: 'Sidebar' })
-  const features = sidebar.getByRole('group', { name: 'Features' })
-  await toggle.click()
-  await expect(features.getByRole('link', { name: /^(行程|待辦|提醒|公告|核銷)$/ })).toHaveText([
-    '行程',
-    '待辦',
-    '提醒',
-    '公告',
-    '核銷',
-  ])
-  await features.getByRole('link', { name: '核銷' }).click()
-  await expect(sidebar).toHaveCount(0)
-  await expect(page.getByRole('region', { name: '個人核銷' })).toBeVisible()
-  await toggle.click()
-  await expect(features.getByRole('link', { name: '核銷' })).toHaveAttribute('aria-current', 'page')
-  await expect(features.locator('a[data-active]')).toHaveText('核銷')
-})
-
-test('個人行程可從 Features 建立、修改、取消並重新讀取', async ({ page, baseURL }) => {
-  test.setTimeout(90_000)
-  await loginThroughWorkspace(page, baseURL!)
-  await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '行程' }).click()
-  const appointments = page.getByRole('region', { name: '個人行程' })
-  const title = '個人行程 ' + crypto.randomUUID()
-  await appointments.getByRole('button', { name: '安排正式行程' }).click()
-  await appointments.getByLabel('行程標題').fill(title)
-  await appointments.getByLabel('開始（UTC）').fill('2027-01-01T23:30:00Z')
-  await appointments.getByLabel('結束（UTC）').fill('2027-01-02T00:30:00Z')
-  await appointments.getByRole('button', { name: '儲存正式行程' }).click()
-  await expect(appointments.getByRole('button', { name: title, exact: true })).toBeVisible()
-  await appointments.getByRole('button', { name: '修改行程' }).click()
-  await appointments.getByLabel('行程標題').fill(title + ' 修改')
-  await appointments.getByRole('button', { name: '儲存正式行程' }).click()
-  await expect(
-    appointments.getByRole('button', { name: title + ' 修改', exact: true }),
-  ).toBeVisible()
-  await appointments.getByRole('button', { name: '取消正式行程' }).click()
-  const cancelled = appointments.getByRole('button', { name: title + ' 修改（已取消）' })
-  await expect(cancelled).toBeVisible()
-  await page.reload()
-  await cancelled.click()
-  await expect(appointments.getByRole('definition').filter({ hasText: /^已取消$/ })).toBeVisible()
-})
-
-test('個人待辦可從 Features 完成完整狀態循環', async ({ page, baseURL }) => {
-  test.setTimeout(90_000)
-  await loginThroughWorkspace(page, baseURL!)
-  await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '待辦' }).click()
-  const tasks = page.getByRole('region', { name: '個人待辦' })
-  const title = '個人待辦 ' + crypto.randomUUID()
-  await tasks.getByRole('button', { name: '建立待辦' }).click()
-  await tasks.getByLabel('名稱', { exact: true }).fill(title)
-  await tasks.getByRole('button', { name: '建立', exact: true }).click()
-  const row = tasks.getByRole('listitem').filter({ hasText: title })
-  await row.getByRole('button', { name: '編輯' }).click()
-  await tasks.getByLabel('名稱', { exact: true }).fill(title + ' 修改')
-  await tasks.getByRole('button', { name: '儲存修改', exact: true }).click()
-  await expect(row).toContainText(title + ' 修改')
-  await row.getByRole('button', { name: '完成', exact: true }).click()
-  await expect(row.getByText('已完成', { exact: true })).toBeVisible()
-  await row.getByRole('button', { name: '重新開啟' }).click()
-  await expect(row.getByRole('button', { name: '完成', exact: true })).toBeVisible()
-  await row.getByRole('button', { name: '刪除' }).click()
-  await expect(row).toHaveCount(0)
-  await page.reload()
-  await expect(tasks.getByRole('button', { name: '建立待辦' })).toBeVisible()
-  await expect(row).toHaveCount(0)
-})
-
-test('個人公告可從 Features 收件、查閱及標為已讀', async ({ page, baseURL }) => {
-  test.setTimeout(90_000)
-  await loginThroughWorkspace(page, baseURL!)
-  const ownerId = await readAccountId(page.request, baseURL!)
-  const headers = { origin: baseURL! }
-  const repository = await page.request.post('/api/repository/', {
-    headers,
-    data: { ownerId, name: 'announcement-' + crypto.randomUUID() },
-  })
-  expect(repository.ok()).toBe(true)
-  const { id: repositoryId } = (await repository.json()).repository
-  const title = '個人公告 ' + crypto.randomUUID()
-  const published = await page.request.post('/api/content/announcements', {
-    headers,
-    data: {
-      action: 'publish',
-      id: crypto.randomUUID(),
-      ownerId,
-      repositoryId,
-      title,
-      body: '公告正文',
-    },
-  })
-  expect(published.ok()).toBe(true)
-  await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '公告' }).click()
-  const inbox = page.getByRole('region', { name: '個人公告' })
-  const row = inbox.getByRole('listitem').filter({ hasText: title })
-  await row.getByText(title + ' · 未讀', { exact: true }).click()
-  await expect(row.getByText('公告正文')).toBeVisible()
-  await row.getByRole('button', { name: '標為已讀' }).click()
-  await expect(row.getByText(title + ' · 已讀', { exact: true })).toBeVisible()
-  await page.reload()
-  await expect(row.getByText(title + ' · 已讀', { exact: true })).toBeVisible()
-})
-
-test('個人核銷可從 Features 選承擔方並申報固定收據', async ({ page, baseURL }) => {
-  test.setTimeout(90_000)
-  await loginThroughWorkspace(page, baseURL!)
-  const payerId = 'organization:' + crypto.randomUUID()
-  const created = await page.request.post('/api/account/manage-owners', {
-    headers: { origin: baseURL! },
-    data: { action: 'create', accountId: payerId, name: '測試費用承擔方' },
-  })
-  expect(created.ok()).toBe(true)
-  await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '核銷' }).click()
-  const expenses = page.getByRole('region', { name: '個人核銷' })
-  const title = '個人核銷 ' + crypto.randomUUID()
-  await expenses.getByRole('button', { name: '新增核銷草稿' }).click()
-  await expenses.getByLabel('費用說明').fill(title)
-  await expenses.getByLabel('金額', { exact: true }).fill('42.25')
-  await expenses.getByRole('button', { name: '儲存草稿' }).click()
-  await expenses.getByLabel(/收據（/).setInputFiles({
-    name: 'receipt.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.4\n%%EOF'),
-  })
-  await expenses.getByRole('button', { name: '附上收據' }).click()
-  await expect(expenses.getByText('已附收據：receipt.pdf')).toBeVisible()
-  await expenses.getByLabel('費用承擔方').selectOption(payerId)
-  await expenses.getByRole('button', { name: '正式申報' }).click()
-  const claim = expenses.getByRole('listitem').filter({ hasText: title })
-  await expect(claim).toContainText('待核銷')
-  await page.reload()
-  await expect(claim).toContainText('測試費用承擔方')
-  await expect(claim).toContainText('待核銷')
-})
-
-test('儀表板無重複導覽，Repository 日曆保留來源範圍', async ({ page, baseURL }) => {
-  await loginThroughWorkspace(page, baseURL!)
-  const ownerId = await readAccountId(page.request, baseURL!)
-  const repository = await page.request.post('/api/repository/', {
-    headers: { origin: baseURL! },
-    data: { ownerId, name: 'calendar-' + crypto.randomUUID() },
-  })
-  expect(repository.ok()).toBe(true)
-  const { id } = (await repository.json()).repository
-
-  await page.goto('/dashboard?' + new URLSearchParams({ workspace: ownerId }))
-  const content = page.locator('.mini-app-content')
-  await expect(content.getByRole('heading', { level: 1, name: '儀表板' })).toBeVisible()
-  await expect(content.getByRole('navigation', { name: '儀表板導覽' })).toHaveCount(0)
-  for (const label of ['帳戶設定', '待辦', '日曆']) {
-    await expect(content.getByRole('link', { name: label, exact: true })).toHaveCount(0)
-  }
-
-  await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id + '/content/files')
-  await page
-    .getByRole('navigation', { name: 'Repository', exact: true })
-    .getByRole('link', { name: '日曆', exact: true })
-    .click()
-  await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)
-  await page.reload()
-  await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)
-})
-
-test('Dashboard 冷導航與暖返回都重新驗證未讀通知', async ({ page, baseURL }) => {
-  test.setTimeout(90_000)
-  await loginThroughWorkspace(page, baseURL!)
-  const sidebar = page.getByRole('group', { name: 'Features' })
-  const unread = page.getByRole('region', { name: '未讀通知' })
-  async function measure(phase: string, navigate: () => Promise<unknown>) {
-    let rpcCalls = 0
-    const pending = (request: Request) => {
-      if (request.headers()['x-tsr-serverfn'] && request.postData()?.includes('"unread"'))
-        rpcCalls++
+scopedTest(
+  'Features 依序導覽行程、待辦、公告及核銷',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const features = page.getByRole('group', { name: 'Features' })
+    const entries = [
+      ['行程', '/tools/calendar'],
+      ['待辦', '/tools/tasks'],
+      ['公告', '/tools/announcements'],
+      ['核銷', '/tools/expenses'],
+    ] as const
+    await expect(features.getByRole('link', { name: /^(行程|待辦|公告|核銷)$/ })).toHaveText(
+      entries.map(([name]) => name),
+    )
+    const catalog = page
+      .locator('a[href]')
+      .and(page.getByRole('link', { name: '業務工具', exact: true }))
+    for (const [name, path] of entries) {
+      const link = features.getByRole('link', { name, exact: true })
+      await link.click()
+      await expect(page).toHaveURL((url) => url.pathname === path)
+      await expect(features.locator('a[data-active]')).toHaveText(name)
+      await expect(link).toHaveAttribute('aria-current', 'page')
+      await expect(catalog).not.toHaveAttribute('aria-current', 'page')
+      await expect(catalog.and(page.locator('[data-active]'))).toHaveCount(0)
     }
-    page.on('request', pending)
-    const started = performance.now()
-    let shell: number | undefined
-    try {
-      await navigate()
-      // The Vite test server may compile the shell on first navigation.
-      await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible({
-        timeout: phase === 'cold' ? 20_000 : 5000,
-      })
-      shell = performance.now()
-      await expect(unread).toContainText('則未讀通知')
-      expect(rpcCalls).toBe(1)
-    } finally {
-      page.off('request', pending)
-      await test.info().attach('dashboard-cache-' + phase, {
-        body: JSON.stringify({
-          rpcCalls,
-          shellMs: shell === undefined ? null : Math.round(shell - started),
-          unreadWaitMs: shell === undefined ? null : Math.round(performance.now() - shell),
-        }),
-        contentType: 'application/json',
-      })
+  },
+)
+
+scopedTest(
+  '手機側欄在 Features 保留順序與選中狀態',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(60_000)
+    await page.setViewportSize({ width: 390, height: 850 })
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const toggle = page.getByRole('button', { name: '切換側欄' })
+    const sidebar = page.getByRole('dialog', { name: 'Sidebar' })
+    const features = sidebar.getByRole('group', { name: 'Features' })
+    await toggle.click()
+    await expect(features.getByRole('link', { name: /^(行程|待辦|提醒|公告|核銷)$/ })).toHaveText([
+      '行程',
+      '待辦',
+      '提醒',
+      '公告',
+      '核銷',
+    ])
+    await features.getByRole('link', { name: '核銷' }).click()
+    await expect(sidebar).toHaveCount(0)
+    await expect(page.getByRole('region', { name: '個人核銷' })).toBeVisible()
+    await toggle.click()
+    await expect(features.getByRole('link', { name: '核銷' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+    await expect(features.locator('a[data-active]')).toHaveText('核銷')
+  },
+)
+
+scopedTest(
+  '個人行程可從 Features 建立、修改、取消並重新讀取',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '行程' }).click()
+    const appointments = page.getByRole('region', { name: '個人行程' })
+    const title = '個人行程 ' + crypto.randomUUID()
+    await appointments.getByRole('button', { name: '安排正式行程' }).click()
+    await appointments.getByLabel('行程標題').fill(title)
+    await appointments.getByLabel('開始（UTC）').fill('2027-01-01T23:30:00Z')
+    await appointments.getByLabel('結束（UTC）').fill('2027-01-02T00:30:00Z')
+    await appointments.getByRole('button', { name: '儲存正式行程' }).click()
+    await expect(appointments.getByRole('button', { name: title, exact: true })).toBeVisible()
+    await appointments.getByRole('button', { name: '修改行程' }).click()
+    await appointments.getByLabel('行程標題').fill(title + ' 修改')
+    await appointments.getByRole('button', { name: '儲存正式行程' }).click()
+    await expect(
+      appointments.getByRole('button', { name: title + ' 修改', exact: true }),
+    ).toBeVisible()
+    await appointments.getByRole('button', { name: '取消正式行程' }).click()
+    const cancelled = appointments.getByRole('button', { name: title + ' 修改（已取消）' })
+    await expect(cancelled).toBeVisible()
+    await page.reload()
+    await cancelled.click()
+    await expect(appointments.getByRole('definition').filter({ hasText: /^已取消$/ })).toBeVisible()
+  },
+)
+
+scopedTest(
+  '個人待辦可從 Features 完成完整狀態循環',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '待辦' }).click()
+    const tasks = page.getByRole('region', { name: '個人待辦' })
+    const title = '個人待辦 ' + crypto.randomUUID()
+    await tasks.getByRole('button', { name: '建立待辦' }).click()
+    await tasks.getByLabel('名稱', { exact: true }).fill(title)
+    await tasks.getByRole('button', { name: '建立', exact: true }).click()
+    const row = tasks.getByRole('listitem').filter({ hasText: title })
+    await row.getByRole('button', { name: '編輯' }).click()
+    await tasks.getByLabel('名稱', { exact: true }).fill(title + ' 修改')
+    await tasks.getByRole('button', { name: '儲存修改', exact: true }).click()
+    await expect(row).toContainText(title + ' 修改')
+    await row.getByRole('button', { name: '完成', exact: true }).click()
+    await expect(row.getByText('已完成', { exact: true })).toBeVisible()
+    await row.getByRole('button', { name: '重新開啟' }).click()
+    await expect(row.getByRole('button', { name: '完成', exact: true })).toBeVisible()
+    await row.getByRole('button', { name: '刪除' }).click()
+    await expect(row).toHaveCount(0)
+    await page.reload()
+    await expect(tasks.getByRole('button', { name: '建立待辦' })).toBeVisible()
+    await expect(row).toHaveCount(0)
+  },
+)
+
+scopedTest(
+  '個人公告可從 Features 收件、查閱及標為已讀',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const ownerId = await readAccountId(page.request, baseURL!)
+    const headers = { origin: baseURL! }
+    const repository = await page.request.post('/api/repository/', {
+      headers,
+      data: { ownerId, name: 'announcement-' + crypto.randomUUID() },
+    })
+    expect(repository.ok()).toBe(true)
+    const { id: repositoryId } = (await repository.json()).repository
+    const title = '個人公告 ' + crypto.randomUUID()
+    const published = await page.request.post('/api/content/announcements', {
+      headers,
+      data: {
+        action: 'publish',
+        id: crypto.randomUUID(),
+        ownerId,
+        repositoryId,
+        title,
+        body: '公告正文',
+      },
+    })
+    expect(published.ok()).toBe(true)
+    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '公告' }).click()
+    const inbox = page.getByRole('region', { name: '個人公告' })
+    const row = inbox.getByRole('listitem').filter({ hasText: title })
+    await row.getByText(title + ' · 未讀', { exact: true }).click()
+    await expect(row.getByText('公告正文')).toBeVisible()
+    await row.getByRole('button', { name: '標為已讀' }).click()
+    await expect(row.getByText(title + ' · 已讀', { exact: true })).toBeVisible()
+    await page.reload()
+    await expect(row.getByText(title + ' · 已讀', { exact: true })).toBeVisible()
+  },
+)
+
+scopedTest(
+  '個人核銷可從 Features 選承擔方並申報固定收據',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const payerId = 'organization:' + crypto.randomUUID()
+    const created = await page.request.post('/api/account/manage-owners', {
+      headers: { origin: baseURL! },
+      data: { action: 'create', accountId: payerId, name: '測試費用承擔方' },
+    })
+    expect(created.ok()).toBe(true)
+    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '核銷' }).click()
+    const expenses = page.getByRole('region', { name: '個人核銷' })
+    const title = '個人核銷 ' + crypto.randomUUID()
+    await expenses.getByRole('button', { name: '新增核銷草稿' }).click()
+    await expenses.getByLabel('費用說明').fill(title)
+    await expenses.getByLabel('金額', { exact: true }).fill('42.25')
+    await expenses.getByRole('button', { name: '儲存草稿' }).click()
+    await expenses.getByLabel(/收據（/).setInputFiles({
+      name: 'receipt.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\n%%EOF'),
+    })
+    await expenses.getByRole('button', { name: '附上收據' }).click()
+    await expect(expenses.getByText('已附收據：receipt.pdf')).toBeVisible()
+    await expenses.getByLabel('費用承擔方').selectOption(payerId)
+    await expenses.getByRole('button', { name: '正式申報' }).click()
+    const claim = expenses.getByRole('listitem').filter({ hasText: title })
+    await expect(claim).toContainText('待核銷')
+    await page.reload()
+    await expect(claim).toContainText('測試費用承擔方')
+    await expect(claim).toContainText('待核銷')
+  },
+)
+
+scopedTest(
+  '儀表板無重複導覽，Repository 日曆保留來源範圍',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const ownerId = await readAccountId(page.request, baseURL!)
+    const repository = await page.request.post('/api/repository/', {
+      headers: { origin: baseURL! },
+      data: { ownerId, name: 'calendar-' + crypto.randomUUID() },
+    })
+    expect(repository.ok()).toBe(true)
+    const { id } = (await repository.json()).repository
+
+    await page.goto('/dashboard?' + new URLSearchParams({ workspace: ownerId }))
+    const content = page.locator('.mini-app-content')
+    await expect(content.getByRole('heading', { level: 1, name: '儀表板' })).toBeVisible()
+    await expect(content.getByRole('navigation', { name: '儀表板導覽' })).toHaveCount(0)
+    for (const label of ['帳戶設定', '待辦', '日曆']) {
+      await expect(content.getByRole('link', { name: label, exact: true })).toHaveCount(0)
     }
-  }
-  await measure('cold', () => page.goto('/dashboard'))
-  await sidebar.getByRole('link', { name: 'Explore', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Explore', exact: true })).toBeVisible()
-  await expect(unread).toHaveCount(0)
-  await measure('warm', () => sidebar.getByRole('link', { name: '儀表板' }).click())
-})
+
+    await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id + '/content/files')
+    await page
+      .getByRole('navigation', { name: 'Repository', exact: true })
+      .getByRole('link', { name: '日曆', exact: true })
+      .click()
+    await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)
+    await page.reload()
+    await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)
+  },
+)
+
+scopedTest(
+  'Dashboard 冷導航與暖返回都重新驗證未讀通知',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const sidebar = page.getByRole('group', { name: 'Features' })
+    const unread = page.getByRole('region', { name: '未讀通知' })
+    async function measure(phase: string, navigate: () => Promise<unknown>) {
+      let rpcCalls = 0
+      const pending = (request: Request) => {
+        if (request.headers()['x-tsr-serverfn'] && request.postData()?.includes('"unread"'))
+          rpcCalls++
+      }
+      page.on('request', pending)
+      const started = performance.now()
+      let shell: number | undefined
+      try {
+        await navigate()
+        // The Vite test server may compile the shell on first navigation.
+        await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible({
+          timeout: phase === 'cold' ? 20_000 : 5000,
+        })
+        shell = performance.now()
+        await expect(unread).toContainText('則未讀通知')
+        expect(rpcCalls).toBe(1)
+      } finally {
+        page.off('request', pending)
+        await test.info().attach('dashboard-cache-' + phase, {
+          body: JSON.stringify({
+            rpcCalls,
+            shellMs: shell === undefined ? null : Math.round(shell - started),
+            unreadWaitMs: shell === undefined ? null : Math.round(performance.now() - shell),
+          }),
+          contentType: 'application/json',
+        })
+      }
+    }
+    await measure('cold', () => page.goto('/dashboard'))
+    await sidebar.getByRole('link', { name: 'Explore', exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Explore', exact: true })).toBeVisible()
+    await expect(unread).toHaveCount(0)
+    await measure('warm', () => sidebar.getByRole('link', { name: '儀表板' }).click())
+  },
+)

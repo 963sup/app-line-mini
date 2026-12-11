@@ -1,10 +1,5 @@
 import { expect, test } from '@playwright/test'
-import {
-  loginThroughWorkspace,
-  openScopedPage,
-  readAccountId,
-  scopedTest,
-} from '../support/browser-firebase.ts'
+import { openScopedPage, readAccountId, scopedTest } from '../support/browser-firebase.ts'
 
 scopedTest(
   '登入後可從工作區查氣象、開啟文件辨識並計算兩點距離',
@@ -110,40 +105,46 @@ scopedTest(
   },
 )
 
-test('模板辨識失敗保留草稿，重試結果可修改並儲存', async ({ page, baseURL }) => {
-  await loginThroughWorkspace(page, baseURL!)
-  await page.goto('/tools/templates')
-  await page.getByRole('button', { name: '新增模板' }).click()
-  const name = page.getByLabel('模板名稱')
-  const titles = page.getByLabel('工序名稱')
-  await name.fill('手動草稿')
-  await titles.fill('手動工序')
-  await page.getByRole('button', { name: '從文件辨識' }).click()
-  const upload = page.getByLabel('工序文件')
-  const recognize = page.getByRole('button', { name: '辨識工序', exact: true })
-  let attempts = 0
-  const template = { name: '辨識-' + crypto.randomUUID(), titles: ['確認需求', '交付'] }
-  await page.route('**/_serverFn/**', async (route) => {
-    if (!route.request().postData()?.includes('template-fixture.pdf')) return route.fallback()
-    await route.fulfill({
-      json: { result: ++attempts === 1 ? { status: 'no-procedures' } : { status: 'ok', template } },
+scopedTest(
+  '模板辨識失敗保留草稿，重試結果可修改並儲存',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await page.goto('/tools/templates')
+    await page.getByRole('button', { name: '新增模板' }).click()
+    const name = page.getByLabel('模板名稱')
+    const titles = page.getByLabel('工序名稱')
+    await name.fill('手動草稿')
+    await titles.fill('手動工序')
+    await page.getByRole('button', { name: '從文件辨識' }).click()
+    const upload = page.getByLabel('工序文件')
+    const recognize = page.getByRole('button', { name: '辨識工序', exact: true })
+    let attempts = 0
+    const template = { name: '辨識-' + crypto.randomUUID(), titles: ['確認需求', '交付'] }
+    await page.route('**/_serverFn/**', async (route) => {
+      if (!route.request().postData()?.includes('template-fixture.pdf')) return route.fallback()
+      await route.fulfill({
+        json: {
+          result: ++attempts === 1 ? { status: 'no-procedures' } : { status: 'ok', template },
+        },
+      })
     })
-  })
-  await upload.setInputFiles({
-    name: 'template-fixture.pdf',
-    mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.4\nTemplate fixture'),
-  })
-  await recognize.click()
-  await expect(page.getByText('文件中未辨識到工序。')).toBeVisible()
-  await expect(name).toHaveValue('手動草稿')
-  await expect(titles).toHaveValue('手動工序')
-  await recognize.click()
-  await expect(name).toHaveValue(template.name)
-  await expect(titles).toHaveValue('確認需求\n交付')
-  await expect(titles).toBeFocused()
-  await titles.fill('確認需求\n交付並驗收')
-  await page.getByRole('button', { name: '儲存模板' }).click()
-  await page.getByRole('button', { name: `${template.name} 2 道工序` }).click()
-  await expect(page.getByText('交付並驗收', { exact: true })).toBeVisible()
-})
+    await upload.setInputFiles({
+      name: 'template-fixture.pdf',
+      mimeType: 'application/pdf',
+      buffer: Buffer.from('%PDF-1.4\nTemplate fixture'),
+    })
+    await recognize.click()
+    await expect(page.getByText('文件中未辨識到工序。')).toBeVisible()
+    await expect(name).toHaveValue('手動草稿')
+    await expect(titles).toHaveValue('手動工序')
+    await recognize.click()
+    await expect(name).toHaveValue(template.name)
+    await expect(titles).toHaveValue('確認需求\n交付')
+    await expect(titles).toBeFocused()
+    await titles.fill('確認需求\n交付並驗收')
+    await page.getByRole('button', { name: '儲存模板' }).click()
+    await page.getByRole('button', { name: `${template.name} 2 道工序` }).click()
+    await expect(page.getByText('交付並驗收', { exact: true })).toBeVisible()
+  },
+)
