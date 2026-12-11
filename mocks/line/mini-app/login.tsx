@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Button } from '../../../src/shadcn/components/ui/button'
-import { mockIdentities } from '../../config/mock-values'
-import { completeMockLogin } from './init-mock'
+import { browserMockIdentities, completeMockLogin } from './init-mock'
 
 export default function MockLogin() {
-  const [subject, select] = useState<string>(mockIdentities[0].subject)
+  const identities = browserMockIdentities()
+  const [subject, select] = useState<string>(identities[0]!.subject)
   return (
     <form
       className="grid gap-3"
@@ -16,7 +16,7 @@ export default function MockLogin() {
       <label>
         本機模擬的 LINE 使用者
         <select value={subject} onChange={(event) => select(event.target.value)}>
-          {mockIdentities.map((user) => (
+          {identities.map((user) => (
             <option key={user.subject} value={user.subject}>
               {user.name}
             </option>

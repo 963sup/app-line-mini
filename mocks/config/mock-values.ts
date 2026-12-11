@@ -19,3 +19,30 @@ export const mockIdentities = [
     accessToken: 'local-owner-access-token',
   },
 ] as const
+
+/** Independent synthetic LINE subjects with the familiar local login labels. */
+export const mockScopeKey = 'line-mock.test-scope'
+
+export function scopedMockIdentities(scope: string) {
+  if (!/^[0-9a-f]{31}$/.test(scope)) throw new Error('Invalid LINE mock test scope')
+  return mockIdentities.map(({ name }, index) => {
+    const subject = 'U' + index + scope
+    const claims = btoa(
+      JSON.stringify({ sub: subject, aud: mockChannelId, name, iss: 'https://access.line.me' }),
+    )
+      .replaceAll('+', '-')
+      .replaceAll('/', '_')
+      .replace(/=+$/, '')
+    return {
+      name,
+      subject,
+      token: 'eyJhbGciOiAiUlMyNTYifQ.' + claims + '.Zml4dHVyZQ',
+      accessToken: 'local-test-' + subject,
+    }
+  })
+}
+
+export function scopedMockIdentity(subject: string) {
+  const match = /^U([01])([0-9a-f]{31})$/.exec(subject)
+  return match ? scopedMockIdentities(match[2]!)[Number(match[1])] : undefined
+}

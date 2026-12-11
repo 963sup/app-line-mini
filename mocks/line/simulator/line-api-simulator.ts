@@ -8,7 +8,7 @@ import { richMenuSimulator } from './rich-menu.ts'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
 import { text, json } from 'node:stream/consumers'
-import { mockChannelId, mockIdentities } from '../../config/mock-values.ts'
+import { mockChannelId, mockIdentities, scopedMockIdentity } from '../../config/mock-values.ts'
 import {
   botToken,
   liffAdminToken,
@@ -20,6 +20,21 @@ import {
   content,
   readToken,
 } from '../../fixtures/line-api-fixtures.ts'
+
+// Only the local simulator accepts these exact synthetic fixture tokens.
+function scopedTokenIdentity(token: string | null) {
+  if (!token) return undefined
+  try {
+    const payload = token.split('.')[1]
+    if (!payload) return undefined
+    const { sub } = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
+    if (typeof sub !== 'string') return undefined
+    const identity = scopedMockIdentity(sub)
+    return identity?.token === token ? identity : undefined
+  } catch {
+    return undefined
+  }
+}
 
 export async function startPlatform(
   keepAlive = false,
@@ -63,7 +78,9 @@ export async function startPlatform(
     try {
       if (path === '/oauth2/v2.1/verify' && request.method === 'POST') {
         const body = new URLSearchParams(await text(request))
-        const identity = mockIdentities.find((user) => user.token === body.get('id_token'))
+        const token = body.get('id_token')
+        const identity =
+          mockIdentities.find((user) => user.token === token) ?? scopedTokenIdentity(token)
         if (!identity || body.get('client_id') !== mockChannelId)
           return send(400, { error: 'invalid_request' })
         return send(200, {
@@ -75,9 +92,13 @@ export async function startPlatform(
         })
       }
       if (path === '/oauth2/v2.1/userinfo' && request.method === 'GET') {
-        const identity = mockIdentities.find(
-          (user) => request.headers.authorization === 'Bearer ' + user.accessToken,
-        )
+        const authorization = request.headers.authorization ?? ''
+        const subject = authorization.startsWith('Bearer local-test-')
+          ? authorization.slice('Bearer local-test-'.length)
+          : ''
+        const identity =
+          mockIdentities.find((user) => authorization === 'Bearer ' + user.accessToken) ??
+          scopedMockIdentity(subject)
         return identity ? send(200, { sub: identity.subject }) : send(401, {})
       }
       if (path.startsWith('/oauth2/') || path.startsWith('/v2/oauth/')) {
@@ -173,6 +194,9 @@ export async function startPlatform(
           return
         }
         if (lookups.has(url.pathname)) return send(200, lookups.get(url.pathname))
+        const scopedProfile = /^\/v2\/bot\/profile\/(U[0-9a-f]{32})$/.exec(url.pathname)
+        const identity = scopedProfile && scopedMockIdentity(scopedProfile[1]!)
+        if (identity) return send(200, { userId: identity.subject, displayName: identity.name })
         if (
           ['/content', '/content/preview'].some(
             (suffix) => path === '/v2/bot/message/' + messageId + suffix,

@@ -19,12 +19,13 @@ export default defineConfig({
   testIgnore: 'build-smoke.spec.ts',
   testMatch: '*.spec.ts',
   // Tests use the same seeded accounts and observe their live access changes.
-  projects: [{ workers: 1 }],
+  // The full suite still includes shared mutable state; only isolated tests may override.
+  workers: 1,
   use: { baseURL: url, launchOptions: { executablePath } },
   webServer: {
     command: `pnpm test:workspace --port ${basePort}`,
     url,
-    // Cold shards seed Firebase and compile the first page before Playwright starts a test.
+    // Cold runs seed Firebase and compile the first page before Playwright starts a test.
     timeout: 180_000,
     env: local,
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },

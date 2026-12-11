@@ -1,5 +1,6 @@
-import { expect, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test as base, type APIRequestContext, type Page } from '@playwright/test'
 import { emulatorIdToken } from './firebase-auth.ts'
+import { mockScopeKey, scopedMockIdentities } from '../../mocks/config/mock-values.ts'
 
 export async function loginWithLine(request: APIRequestContext, origin: string, token: string) {
   const headers = { origin }
@@ -42,3 +43,25 @@ export async function loginThroughWorkspace(page: Page, url: string, identity = 
   expect(session.status()).toBe(204)
   await readAccountId(page.request, origin)
 }
+
+/** Opt in only when the journey owns its mutable resources and does not touch global state. */
+export const scopedTest = base.extend<{
+  actorScope: ReturnType<typeof scopedMockIdentities>
+  scope: string
+}>({
+  scope: async ({}, use) => {
+    await use(crypto.randomUUID().replaceAll('-', '').slice(0, 31))
+  },
+  actorScope: async ({ scope }, use) => {
+    await use(scopedMockIdentities(scope))
+  },
+  context: async ({ context, scope, baseURL }, use) => {
+    await context.addInitScript(
+      ({ key, value, origin }) => {
+        if (location.origin === origin) sessionStorage.setItem(key, value)
+      },
+      { key: mockScopeKey, value: scope, origin: new URL(baseURL!).origin },
+    )
+    await use(context)
+  },
+})

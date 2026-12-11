@@ -1,4 +1,5 @@
-import { expect, test } from '@playwright/test'
+import { expect } from '@playwright/test'
+import { scopedTest as test } from '../support/browser-firebase.ts'
 
 test.use({
   permissions: ['geolocation'],
