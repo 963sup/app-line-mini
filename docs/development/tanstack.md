@@ -98,7 +98,7 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 
 | 範圍 | 現行組合與取捨 |
 | --- | --- |
-| Router × Query | Repository／Project 的公開摘要 Loader 直接呼叫具名 GET Server Function 並轉送 abort signal，供訪客或無私有詳情時顯示。公開摘要由 Router 持有。登入後的專案明細由 Project Layout 取得，當前側欄訂閱同一 Query key，展開其他專案才自行發查詢，收合後釋放觀察者。清單摘要與單筆明細各用符合用途的投影。 |
+| Router × Query | Repository／Project 的公開摘要 Loader 直接呼叫具名 GET Server Function 並轉送 abort signal，供訪客或無私有詳情時顯示。公開摘要由 Router 持有。登入後的專案明細由 Project Layout 取得，當前側欄訂閱同一 Query key。側欄與 Owner Projects 一律共用 `summaryOnly` 清單投影；未展開不讀 Items、Views 或 Repository Links，展開非當前專案才讀單筆明細，收合後釋放觀察者。清單摘要與單筆明細各用符合用途的投影。 |
 | 私有 Query | QueryClient 由已驗證使用者的工作區建立。維持 `gcTime: 0` 與預設 `staleTime: 0`，以活躍查詢共享、來源失效與重新讀取為主。私有 Loader 預載需要有已建立的身分、可安全重用的 QueryClient 及同一 Query options 才能採用。 |
 | 存取訊號 | 個人存取變更訊號隨 Actor 訂閱，選定組織或企業的訊號獨立裝卸。同一個人明示選取與預設選取使用相同 key。只處理伺服器確認的訊號，撤權取消舊讀取並更新失效狀態。資源側欄的 Repository Directory 先提供共用資料，Sidebar 互動由具名 Feature 入口延遲載入。 |
 | Firebase × DB | Firebase Rules 與來源集合仍掌握資料。個人 Repository、成就及工序模板使用 Snapshot → DB Collection → Live Query。工序模板在登入工作區共用一個 Collection，多個合約項目各自使用 Live Query。Collection 由實際訂閱者啟動，最後一位離開後依既有 `gcTime: 0` 釋放。組織 Repository 與 Project 仍用具名 RPC 取得當下授權的查詢結果。 |
@@ -129,6 +129,17 @@ pnpm firebase:exec "pnpm exec playwright test tests/browser/repository-issues.sp
 ```
 
 變更路由、延遲載入或新增客戶端套件時，再執行 `pnpm typecheck`、`pnpm check:architecture`、`pnpm build` 與 `pnpm check:bundle`。Bundle 檢查讀取建置產物，應在建置完成後執行。
+
+## 效能改善的取證
+
+以正式使用者旅程定位瓶頸，先記錄固定提交、合成資料規模、身分與資源範圍。以瀏覽器 Network／Playwright 計數同一正式 RPC 的請求及載入時間，以 Emulator 或隔離環境檢查 Firestore 查詢與讀取；比較相同資料及冷／暖載入條件。不得以請求數推定實際 Firestore 計費讀取量。依需求記錄 P50／P95、Bundle 及訂閱數；無實測的項目標示未驗證。
+
+- Router：只在 Loader／BeforeLoad 可安全重跑，且預載成本有收益時使用原生 intent preload。不要全域預載昂貴或私有資料；私有預載必須先建立身分及同一 QueryClient，不能繞過來源授權。
+- Query：清單、摘要與明細分別以具名投影與完整 key 區隔；所有消費同一投影的畫面共享 options。只在實際需要時掛載明細觀察者，已由當前 Layout 讀取的側欄僅觀察。依異動影響精準失效，保留授權撤銷與取消機制，不全域放寬私有快取。
+- Start：應用內使用具名 Server Function，外部 HTTP 使用具名 Server Route；資源 URL 與方法描述外部契約，不因 REST 命名宣稱執行效能改善。兩種入口共用用例且不互相轉呼叫。已發布契約的變更須先核對消費者。
+- Firebase／DB：先縮小投影與授權範圍，再評估批次、Cursor、索引或增量集合；不把尚未需要的完整集合預載到客戶端。Table／Virtual 與延遲載入按實際列數及 Bundle 證據決定。
+
+Projects 側欄的回歸案例在 [projects.spec.ts](../../tests/browser/projects.spec.ts)；初始清單只允許摘要 RPC，展開後僅要求單筆 Project RPC，收合後不保留內容觀察者。另以既有共用詳情案例防止側欄重複讀取。這些是驗收條件，不是已測量的效能數值。
 
 ## 接線規格
 
