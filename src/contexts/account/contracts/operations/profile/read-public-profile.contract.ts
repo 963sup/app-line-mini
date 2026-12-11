@@ -1,0 +1,40 @@
+import * as v from 'valibot'
+import { resourceFieldSchema } from '../../../../../core/resource/input.ts'
+
+const status = v.object({
+  message: v.string(),
+  emoji: v.string(),
+  busy: v.boolean(),
+  organizationId: v.nullable(v.string()),
+  expiresAt: v.nullable(v.number()),
+})
+const profileFields = {
+  id: v.string(),
+  displayName: v.string(),
+  bio: v.optional(v.string()),
+  company: v.optional(v.string()),
+  location: v.optional(v.string()),
+  avatarUrl: v.optional(v.string()),
+  status: v.optional(status),
+}
+
+export const contract = {
+  operationId: 'account.profile.readPublic',
+  authentication: 'required',
+  input: v.object({
+    subject: resourceFieldSchema,
+    profileId: resourceFieldSchema,
+    tab: v.optional(v.picklist(['following', 'followers'])),
+  }),
+  output: v.union([
+    v.object({
+      status: v.literal('ok'),
+      profile: v.object(profileFields),
+      following: v.boolean(),
+      followingCount: v.optional(v.number()),
+      followersCount: v.optional(v.number()),
+      people: v.array(v.object({ ...profileFields, viewerFollows: v.boolean() })),
+    }),
+    v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) }),
+  ]),
+} as const

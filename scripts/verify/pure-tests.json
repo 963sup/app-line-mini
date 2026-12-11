@@ -44,6 +44,7 @@
   "tests/contract/vite-development.test.ts",
   "tests/integration/atomic-operation-contracts.test.ts",
   "tests/integration/native-tools-input.test.ts",
+  "tests/integration/resource-query-contracts.test.ts",
   "tests/integration/source-business-operation-contracts.test.ts",
   "tests/integration/ui-boundaries.test.ts",
   "tests/rich-menu-publish.test.ts"
