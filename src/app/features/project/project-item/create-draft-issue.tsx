@@ -1,5 +1,6 @@
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
+import { Plus } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
@@ -34,15 +35,17 @@ export function CreateDraftIssue({
   })
   return (
     <form
-      className="grid max-w-md gap-2"
+      className="flex flex-wrap items-center gap-2"
       onSubmit={(e) => {
         e.preventDefault()
         mutation.mutate()
       }}
     >
-      <label>
-        草稿標題
+      <Plus className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+      <label className="min-w-36 flex-1">
+        <span className="sr-only">草稿標題</span>
         <Input
+          placeholder="新增項目（輸入草稿標題）"
           required
           maxLength={512}
           value={title}
@@ -56,10 +59,14 @@ export function CreateDraftIssue({
           }}
         />
       </label>
-      <Button disabled={mutation.isPending || !title.trim()} type="submit">
+      <Button size="sm" disabled={mutation.isPending || !title.trim()} type="submit">
         建立草稿
       </Button>
-      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
+      {mutation.isError && (
+        <p role="alert" className="basis-full">
+          {failureText(mutation.error)}
+        </p>
+      )}
     </form>
   )
 }

@@ -20,3 +20,5 @@
 草稿轉正透過 [Repository 來源建立契約](../../bootstrap/operations/repository/collaboration.server.ts)提交目的 Issue，Project 在同一交易維護原 Item 的穩定身分。目的庫的 Issue 建立資格維持來源政策。
 
 群組設定的來源查詢在呼叫者交易中讀取專案 Owner 與建立世代。 [群組綁定設計](../../../docs/design/line-group-interaction.md)
+
+**欄位與欄位值。** [manage-fields](application/commands/project-field/manage-fields.ts) · [契約](contracts/operations/project-field/manage-fields.contract.ts) · [Port](application/ports/out/project-field/manage-fields.ts) · [Emulator 案例](tests/integration/project-field/manage-fields.test.ts)。新接線待執行驗收。

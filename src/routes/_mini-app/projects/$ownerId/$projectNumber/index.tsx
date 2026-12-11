@@ -60,12 +60,6 @@ function RoutePage() {
       params={params}
       search={search}
       onCreated={(id) => void navigate({ search: { item: id } })}
-      onViewSaved={(viewId) =>
-        void navigate({
-          to: '/projects/$ownerId/$projectNumber/views/$viewId',
-          params: { ...params, viewId },
-        })
-      }
       onFilter={(filter) =>
         void navigate({ search: { ...search, filter: filter || undefined }, replace: true })
       }

@@ -1,10 +1,15 @@
 import type { ProjectViewSummary } from '../../../../domain/project-view/project-view.ts'
+import type {
+  ProjectField,
+  ProjectFieldValue,
+} from '../../../../domain/project-field/project-field.ts'
 
 /** Viewer-specific projection. Issue fields are resolved from the readable source at query time. */
 interface DraftProjectItem {
   id: string
   kind: 'draft'
   title: string
+  fieldValues?: ProjectFieldValue[]
 }
 
 export type ProjectItem =
@@ -19,6 +24,7 @@ export type ProjectItem =
       number: number
       title: string
       closeReason: string | null
+      fieldValues?: ProjectFieldValue[]
     }
 
 export interface ProjectListEntry {
@@ -26,6 +32,7 @@ export interface ProjectListEntry {
   visibility?: { visible: boolean; version: number }
   lifecycle?: { closed: boolean; version: number }
   views?: ProjectViewSummary[]
+  fields?: ProjectField[]
   id: string
   number: number
   title: string

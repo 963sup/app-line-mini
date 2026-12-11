@@ -1,0 +1,235 @@
+import { useState } from 'react'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { Plus } from 'lucide-react'
+import { Button } from '@/shadcn/components/ui/button'
+import { Input } from '@/shadcn/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
+import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
+import { failureText } from '@/app/feedback/failure-text'
+import type {
+  FieldAction,
+  ProjectField,
+  ProjectFieldKind,
+  ProjectFieldValue,
+  ProjectItem,
+} from '../../../../contexts/project/contracts/client.ts'
+import { run } from '../../../../routes/functions/project/project-field/manage-fields.functions'
+import { projectKeys } from '../query-keys'
+
+export type FieldScope = { subject: string; ownerId: string; projectId: string }
+
+function useFieldMutation(scope: FieldScope, onSaved: () => void) {
+  const cache = useQueryClient()
+  return useMutation({
+    mutationFn: async (command: FieldAction) => {
+      const result = await run({ data: { ...command, subject: scope.subject } })
+      if (result.status !== 'ok') throw result
+    },
+    onSuccess: async () => {
+      await cache.invalidateQueries({ queryKey: projectKeys.list(scope.subject, scope.ownerId) })
+      onSaved()
+    },
+  })
+}
+
+export function AddProjectField({ scope }: { scope: FieldScope }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button variant="ghost" size="sm" />}>
+        <Plus aria-hidden />
+        新增欄位
+      </PopoverTrigger>
+      <PopoverContent align="end">
+        <FieldForm scope={scope} onSaved={() => setOpen(false)} />
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void }) {
+  const [id] = useState(() => crypto.randomUUID())
+  const [name, setName] = useState('')
+  const [kind, setKind] = useState<ProjectFieldKind>('text')
+  const [options, setOptions] = useState('')
+  const mutation = useFieldMutation(scope, onSaved)
+  const choices = options
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(Boolean)
+    .map((entry, index) => ({ id: 'option-' + (index + 1), name: entry }))
+  return (
+    <form
+      className="grid gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!name.trim() || mutation.isPending) return
+        mutation.mutate({
+          action: 'create',
+          projectId: scope.projectId,
+          field: {
+            id,
+            name: name.trim(),
+            kind,
+            options: kind === 'single-select' ? choices : [],
+          },
+        })
+      }}
+    >
+      <label>
+        欄位名稱
+        <Input
+          required
+          maxLength={128}
+          disabled={mutation.isPending}
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <label>
+        欄位類型
+        <NativeSelect
+          value={kind}
+          disabled={mutation.isPending}
+          onChange={(event) => {
+            const value = event.target.value
+            if (
+              value === 'text' ||
+              value === 'number' ||
+              value === 'date' ||
+              value === 'single-select'
+            )
+              setKind(value)
+          }}
+        >
+          <NativeSelectOption value="text">Text</NativeSelectOption>
+          <NativeSelectOption value="number">Number</NativeSelectOption>
+          <NativeSelectOption value="date">Date</NativeSelectOption>
+          <NativeSelectOption value="single-select">Single select</NativeSelectOption>
+        </NativeSelect>
+      </label>
+      {kind === 'single-select' && (
+        <label>
+          選項（逗號分隔）
+          <Input
+            required
+            disabled={mutation.isPending}
+            value={options}
+            onChange={(event) => setOptions(event.target.value)}
+            placeholder="Todo, In progress, Done"
+          />
+        </label>
+      )}
+      <Button type="submit" disabled={mutation.isPending || !name.trim()}>
+        儲存欄位
+      </Button>
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
+    </form>
+  )
+}
+
+export function ProjectFieldCell({
+  field,
+  item,
+  scope,
+}: {
+  field: ProjectField
+  item: ProjectItem
+  scope?: FieldScope
+}) {
+  const [open, setOpen] = useState(false)
+  const current = item.fieldValues?.find((entry) => entry.fieldId === field.id)
+  const value = current?.value
+  const label =
+    field.kind === 'single-select'
+      ? field.options.find((option) => option.id === value)?.name
+      : value
+  if (!scope) return <span>{label ?? '—'}</span>
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        render={<Button variant="ghost" size="sm" className="w-full justify-start truncate" />}
+        aria-label={item.title + '：' + field.name}
+      >
+        {label ?? '—'}
+      </PopoverTrigger>
+      <PopoverContent align="start">
+        {open && (
+          <ValueForm
+            scope={scope}
+            itemId={item.id}
+            field={field}
+            current={current}
+            onSaved={() => setOpen(false)}
+          />
+        )}
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+function ValueForm({
+  scope,
+  itemId,
+  field,
+  current,
+  onSaved,
+}: {
+  scope: FieldScope
+  itemId: string
+  field: ProjectField
+  current?: ProjectFieldValue
+  onSaved: () => void
+}) {
+  const [value, setValue] = useState(String(current?.value ?? ''))
+  const [version] = useState(current?.version ?? 0)
+  const mutation = useFieldMutation(scope, onSaved)
+  return (
+    <form
+      className="grid gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (mutation.isPending) return
+        mutation.mutate({
+          action: 'setValue',
+          projectId: scope.projectId,
+          itemId,
+          fieldId: field.id,
+          expectedVersion: version,
+          value: value === '' ? null : field.kind === 'number' ? Number(value) : value,
+        })
+      }}
+    >
+      <label>
+        {field.name}
+        {field.kind === 'single-select' ? (
+          <NativeSelect
+            value={value}
+            disabled={mutation.isPending}
+            onChange={(event) => setValue(event.target.value)}
+          >
+            <NativeSelectOption value="">未設定</NativeSelectOption>
+            {field.options.map((option) => (
+              <NativeSelectOption key={option.id} value={option.id}>
+                {option.name}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        ) : (
+          <Input
+            type={field.kind === 'text' ? 'text' : field.kind}
+            step={field.kind === 'number' ? 'any' : undefined}
+            maxLength={512}
+            value={value}
+            disabled={mutation.isPending}
+            onChange={(event) => setValue(event.target.value)}
+          />
+        )}
+      </label>
+      <Button type="submit" disabled={mutation.isPending}>
+        儲存欄位值
+      </Button>
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
+    </form>
+  )
+}

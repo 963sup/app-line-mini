@@ -21,3 +21,7 @@ Project 獨立工作清單持有待辦和完成時間。來源 Repository 用來
 群組設定以專案 ID 定位；顯示編號依 Owner 分區。 [群組綁定設計](../../../docs/design/line-group-interaction.md)
 
 直接建立時由使用者選定可管理的 Repository，仍可無 Project ID。未結待辦可更名及改期，寫入檢查先前讀到的名稱與日期，以防並行覆蓋。
+
+## Project Field
+
+Field 與 Field Value 由 Project 所有。新增欄位使用同 Project 的穩定 ID，欄位名稱在 Project 內不重複，最多 50 個；單選選項 ID 在欄位內唯一。欄位定義本切片不可修改；Item 內版本化欄位值經交易驗證型別、欄位歸屬、來源讀權及目前版本。清除保留 null 與版本，草稿轉正保留值，解除收錄刪除 Item 自有值。摘要不讀欄位或值，來源 Issue 不受欄位異動影響。欄位改名、刪除、選項演進、Iteration、Board 與 Roadmap 尚待交付。

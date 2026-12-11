@@ -1,0 +1,189 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
+import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
+import { manageFields } from '../../../application/commands/project-field/manage-fields.ts'
+import type { FieldAction } from '../../../application/ports/out/project-field/manage-fields.ts'
+import * as v from 'valibot'
+import { contract } from '../../../contracts/operations/project/list-my-projects.contract.ts'
+
+test('Project fields enforce type, scope, version, clear and retry', async (t) => {
+  const db = firestoreTest(t)
+  const account = db.doc('accounts/organization:a')
+  await Promise.all([
+    account.set({ version: 1, members: ['actor'], directOwners: ['actor'] }),
+    db.doc('projects/p').set({ ownerId: 'organization:a', number: 1, title: 'plan' }),
+    db.doc('projects/q').set({ ownerId: 'other', number: 1, title: 'private' }),
+    db.doc('projects/p/items/i').set({ kind: 'draft', title: 'work' }),
+  ])
+  const store = firestoreProjects(db)
+  const write = store.writeField('actor', { ownerId: 'organization:a', ownerVersion: 1 })
+  const create: FieldAction = {
+    action: 'create',
+    projectId: 'p',
+    field: {
+      id: 'status',
+      name: 'Status',
+      kind: 'single-select',
+      options: [{ id: 'todo', name: 'Todo' }],
+    },
+  }
+  assert.equal((await manageFields(create, false, write)).status, 'forbidden')
+  assert.equal(await write({ ...create, projectId: 'q' }), false)
+  assert.deepEqual(await Promise.all([write(create), write(create)]), [true, true])
+  const set = {
+    action: 'setValue',
+    projectId: 'p',
+    itemId: 'i',
+    fieldId: 'status',
+    value: 'todo',
+    expectedVersion: 0,
+  } as const
+  assert.equal(await write({ ...set, fieldId: 'missing' }), false)
+  assert.equal(await write({ ...set, value: 'invalid' }), false)
+  assert.equal(await write({ ...set, value: 1 }), false)
+  assert.equal(await write(set), true)
+  assert.equal(await write(set), true)
+  const [project] = await store.list('organization:a', 'actor', 1, { projectNumber: 1 })
+  assert.equal(project?.fields?.[0]?.id, 'status')
+  const expectedValue = { fieldId: 'status', value: 'todo', version: 1 }
+  assert.deepEqual(project?.items[0]?.fieldValues, [expectedValue])
+  const [summary] = await store.list('organization:a', 'actor', 1, { summaryOnly: true })
+  assert.equal(summary?.fields, undefined)
+  assert.deepEqual(summary?.items, [])
+  assert.equal(await write({ ...set, value: null, expectedVersion: 1 }), true)
+  assert.equal(await write(set), false)
+  await account.update({ version: 2 })
+  assert.equal(await write({ ...set, expectedVersion: 2 }), false)
+  const cleared = await db.doc('projects/p/items/i').get()
+  const clearedValue = { fieldId: 'status', value: null, version: 2 }
+  assert.deepEqual(cleared.get('fieldValues'), [clearedValue])
+})
+
+test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來源 Issue', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreProjects(db)
+  const subject = 'actor'
+  const scope = { ownerId: subject, ownerVersion: null }
+  const issueIds = ['issue-a', 'issue-b', 'issue-c']
+  const repositoryIds = ['repo-a', 'repo-b', 'repo-c']
+  await Promise.all([
+    db.doc('users/actor').set({ displayName: subject }),
+    db.doc('accounts/organization:b').set({
+      version: 1,
+      members: ['other'],
+      directOwners: ['other'],
+    }),
+    db.doc('projects/p').set({ ownerId: subject, number: 1, title: 'plan' }),
+    db.doc('projects/q').set({ ownerId: subject, number: 2, title: 'another plan' }),
+    ...repositoryIds.map((id, index) =>
+      db.doc('repositories/' + id).set({
+        ownerId: index === 2 ? 'organization:b' : subject,
+        name: id,
+        nameKey: id,
+        archived: false,
+        ...(index === 2 && { directRoles: [{ uid: subject, role: 'read' }] }),
+      }),
+    ),
+    ...issueIds.map((id, index) =>
+      db.doc('issues/' + id).set({
+        repositoryId: repositoryIds[index],
+        title: id,
+        number: 1,
+        closeReason: null,
+      }),
+    ),
+  ])
+
+  const included = store.issueItems('p', subject, scope)
+  const itemIds = await Promise.all(issueIds.map((id) => included.add(id)))
+  const [first, second, third] = itemIds
+  assert.ok(first && second && third)
+  assert.equal(new Set(itemIds).size, 3)
+  assert.equal(await included.add(issueIds[0]), first)
+  const otherItem = await store.issueItems('q', subject, scope).add(issueIds[0])
+  assert.ok(otherItem)
+
+  const write = store.writeField(subject, scope)
+  const options = [{ id: 'high', name: 'High' }, { id: 'low', name: 'Low' }]
+  const definition: FieldAction = {
+    action: 'create',
+    projectId: 'p',
+    field: { id: 'priority', name: 'Priority', kind: 'single-select', options },
+  }
+  assert.ok(await write(definition))
+  assert.ok(await write({ ...definition, projectId: 'q' }))
+  const set = {
+    action: 'setValue',
+    projectId: 'p',
+    fieldId: 'priority',
+    expectedVersion: 0,
+    value: 'high',
+  } as const
+  const assignments = [first, second, third].map((itemId) => write({ ...set, itemId }))
+  assert.deepEqual(await Promise.all(assignments), [true, true, true])
+  assert.equal(await write({ ...set, projectId: 'q', itemId: otherItem, value: 'low' }), true)
+  assert.equal(await write({ ...set, projectId: 'q', itemId: first }), false)
+
+  const link = store.writeRepositoryLink(subject, scope)
+  for (const repositoryId of repositoryIds.slice(0, 2)) {
+    assert.ok(await link({ action: 'link', projectId: 'p', repositoryId }))
+  }
+  assert.equal(await link({ action: 'link', projectId: 'p', repositoryId: 'repo-c' }), false)
+  const writeView = store.writeView(scope)
+  const viewCreated = await writeView({
+    action: 'create',
+    projectId: 'p',
+    viewId: 'table',
+    name: 'All work',
+    filter: '',
+    sort: 'source',
+  })
+  assert.ok(viewCreated)
+
+  async function readProject(projectNumber: number) {
+    const projects = await store.list(subject, subject, undefined, { projectNumber })
+    v.parse(contract.output, { status: 'ok', projects })
+    assert.equal(projects.length, 1)
+    return projects[0]!
+  }
+
+  const initial = await readProject(1)
+  assert.deepEqual(initial.repositories.map((repo) => repo.id).sort(), ['repo-a', 'repo-b'])
+  assert.equal(initial.fields?.[0]?.id, 'priority')
+  assert.equal(initial.views?.[0]?.id, 'table')
+  const sources = initial.items.flatMap((item) => {
+    if (item.kind !== 'issue') return []
+    return [[item.repositoryId, item.number, item.fieldValues?.[0]?.value]]
+  })
+  assert.deepEqual(sources.sort(), repositoryIds.map((id) => [id, 1, 'high']))
+  assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
+
+  await db.doc('repositories/repo-c').update({ directRoles: [] })
+  const revoked = await readProject(1)
+  assert.deepEqual(revoked.items.map((item) => item.id).sort(), [first, second].sort())
+  assert.equal(await write({ ...set, itemId: third, expectedVersion: 1, value: 'low' }), false)
+  const hidden = await db.doc('projects/p/items/' + third).get()
+  const retainedValue = { fieldId: 'priority', value: 'high', version: 1 }
+  assert.deepEqual(hidden.get('fieldValues'), [retainedValue])
+
+  assert.ok(await link({ action: 'unlink', projectId: 'p', repositoryId: 'repo-a' }))
+  const unlinked = await readProject(1)
+  assert.deepEqual(unlinked.repositories.map((repo) => repo.id), ['repo-b'])
+  assert.deepEqual(unlinked.items.map((item) => item.id).sort(), [first, second].sort())
+  assert.ok(await included.remove(first))
+  assert.equal((await readProject(1)).items.length, 1)
+  assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
+  assert.ok(await store.remove(subject, 'p'))
+  assert.equal((await db.doc('projects/p/fields/priority').get()).exists, false)
+  assert.equal((await db.collection('projects/p/items').get()).size, 0)
+  for (const [index, id] of issueIds.entries()) {
+    assert.deepEqual((await db.doc('issues/' + id).get()).data(), {
+      repositoryId: repositoryIds[index],
+      title: id,
+      number: 1,
+      closeReason: null,
+    })
+  }
+  assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
+})
