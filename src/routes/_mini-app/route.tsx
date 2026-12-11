@@ -81,16 +81,6 @@ function RoutePage() {
     announcements: '/tools/announcements',
     expenses: '/tools/expenses',
   } as const
-  const tools = {
-    catalog: '/tools',
-    geolocation: '/tools/geolocation',
-    recognition: '/tools/recognition',
-    templates: '/tools/templates',
-    climate: '/tools/climate',
-    chatImport: '/tools/chat-import',
-
-    distance: '/tools/distance',
-  } as const
   function feature(to: (typeof features)[keyof typeof features]) {
     return {
       render: (
@@ -112,9 +102,7 @@ function RoutePage() {
       active: pathname === '/browse/' + section,
     }
   }
-  function appLink(
-    to: (typeof personal)[keyof typeof personal] | (typeof tools)[keyof typeof tools],
-  ) {
+  function appLink(to: (typeof personal)[keyof typeof personal]) {
     return {
       render: <Link to={to} activeOptions={{ exact: true, includeSearch: false }} />,
       active: pathname === to,
@@ -139,19 +127,10 @@ function RoutePage() {
       expenses: appLink(personal.expenses),
     },
     tools: {
-      catalog: {
-        render: <Link to={tools.catalog} search={selection} activeOptions={{ exact: true }} />,
-        active:
-          (pathname === tools.catalog || pathname.startsWith('/tools/')) &&
-          !Object.values(personal).some((route) => pathname === route),
-      },
-      geolocation: appLink(tools.geolocation),
-      recognition: appLink(tools.recognition),
-      templates: appLink(tools.templates),
-      climate: appLink(tools.climate),
-      chatImport: appLink(tools.chatImport),
-
-      distance: appLink(tools.distance),
+      render: <Link to="/tools" search={selection} activeOptions={{ exact: true }} />,
+      active:
+        (pathname === '/tools' || pathname.startsWith('/tools/')) &&
+        !Object.values(personal).some((route) => pathname === route),
     },
     projects: (ownerId) => ({
       detail,

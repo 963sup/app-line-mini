@@ -8,7 +8,8 @@ test.use({
 test('從 Tools 開啟定位並取得裝置座標', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
-  await page.getByRole('link', { name: '定位', exact: true }).click()
+  await page.getByRole('link', { name: '業務工具', exact: true }).click()
+  await page.getByRole('link', { name: '裝置定位', exact: true }).click()
   await expect(page.getByRole('heading', { name: '定位', exact: true })).toBeVisible()
   const status = page.getByRole('status', { name: '定位結果' })
   await expect(status).toBeEmpty()

@@ -36,13 +36,18 @@ test('Mini App 各入口在手機與桌面共用內容起點', async ({ page, ba
     ['Explore', 'Explore'],
     ['Search', 'Search'],
     ['Notifications', 'Notifications'],
-    ['定位', '定位'],
-    ['辨識', '辨識合約文件'],
-    ['模板', '工序模板'],
-    ['氣象', '氣象'],
-    ['測距', '測距'],
     [project, project],
     [repository, repository],
+  ] as const
+
+  const tools = page.getByRole('group', { name: 'Tools', exact: true })
+  const catalog = tools.getByRole('link', { name: '業務工具', exact: true })
+  const catalogEntries = [
+    ['裝置定位', '定位'],
+    ['辨識', '辨識合約文件'],
+    ['Issue 模板', '工序模板'],
+    ['氣象', '氣象'],
+    ['測距', '測距'],
   ] as const
 
   async function verifyLayout(title: string) {
@@ -127,7 +132,14 @@ test('Mini App 各入口在手機與桌面共用內容起點', async ({ page, ba
           await verifyLayout(title)
         }
       }
-      if (link === '模板') {
+    }
+    for (const [link, title] of catalogEntries) {
+      await openSidebar()
+      await expect(tools.getByRole('link')).toHaveText(['業務工具'])
+      await catalog.click()
+      await content.getByRole('link', { name: link, exact: true }).click()
+      await verifyLayout(title)
+      if (link === 'Issue 模板') {
         await page.getByRole('button', { name: '新增模板' }).click()
         const name = page.getByLabel('模板名稱')
         await expect(name).toBeFocused()
@@ -488,7 +500,8 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('navigation', { name: '個人資源' })).toBeVisible()
     await selection()
     await openSidebar()
-    await page.getByRole('link', { name: '模板', exact: true }).click()
+    await page.getByRole('link', { name: '業務工具', exact: true }).click()
+    await page.getByRole('link', { name: 'Issue 模板', exact: true }).click()
     const templateName = '交付流程-' + crypto.randomUUID()
     await page.getByRole('button', { name: '新增模板' }).click()
     await page.getByLabel('模板名稱').fill(templateName)

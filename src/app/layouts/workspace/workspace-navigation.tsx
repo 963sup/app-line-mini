@@ -1,20 +1,7 @@
 import { lazy, Suspense, type ComponentProps, type ReactElement } from 'react'
 import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
 import { SidebarRepositories } from '../../features/repository/repository'
-import {
-  LayoutGrid,
-  ListChecks,
-  CalendarDays,
-  FileInput,
-  Megaphone,
-  Receipt,
-  AlarmClock,
-  CloudSun,
-  LayoutTemplate,
-  MapPin,
-  Ruler,
-  ScanLine,
-} from 'lucide-react'
+import { LayoutGrid, ListChecks, CalendarDays, Megaphone, Receipt, AlarmClock } from 'lucide-react'
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -60,21 +47,10 @@ const resourceLinks = [
   { id: 'expenses', label: '核銷', Icon: Receipt },
 ] as const
 
-const toolLinks = [
-  { id: 'catalog', label: '業務工具', Icon: LayoutGrid },
-  { id: 'chatImport', label: '聊天匯入', Icon: FileInput },
-
-  { id: 'geolocation', label: '定位', Icon: MapPin },
-  { id: 'recognition', label: '辨識', Icon: ScanLine },
-  { id: 'templates', label: '模板', Icon: LayoutTemplate },
-  { id: 'climate', label: '氣象', Icon: CloudSun },
-  { id: 'distance', label: '測距', Icon: Ruler },
-] as const
-
 type NavLink = { render: ReactElement; active: boolean }
 export interface WorkspaceNavigationLinks {
   features: Record<(typeof featureLinks | typeof resourceLinks)[number]['id'], NavLink>
-  tools: Record<(typeof toolLinks)[number]['id'], NavLink>
+  tools: NavLink
   projects: (
     ownerId: string,
   ) => Pick<
@@ -142,21 +118,19 @@ export function Navigation({
           />
         </Suspense>
       )}
-      <SidebarGroup>
+      <SidebarGroup role="group" aria-label="Tools">
         <SidebarGroupLabel>Tools</SidebarGroupLabel>
         <SidebarMenu>
-          {toolLinks.map(({ id, label, Icon }) => (
-            <SidebarMenuItem key={id}>
-              <SidebarMenuButton
-                isActive={links.tools[id].active}
-                render={links.tools[id].render}
-                tooltip={label}
-              >
-                <Icon />
-                <span>{label}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              isActive={links.tools.active}
+              render={links.tools.render}
+              tooltip="業務工具"
+            >
+              <LayoutGrid />
+              <span>業務工具</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
         </SidebarMenu>
       </SidebarGroup>
     </>
