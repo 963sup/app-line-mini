@@ -1,3 +1,4 @@
+import { Button } from '@/shadcn/components/ui/button'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { WorkspaceHomePage } from '../../app/pages/workspace/home-page'
 
@@ -23,19 +24,37 @@ export const Route = createFileRoute('/_mini-app/')({
 function RoutePage() {
   return (
     <WorkspaceHomePage
-      navigation={
-        <nav aria-label="首頁導覽" className="page-subnav">
-          <Link to="/" activeOptions={{ exact: true, includeSearch: false }}>
-            首頁總覽
-          </Link>
-          <Link to="/search">搜尋資源</Link>
-          <Link to="/notifications">通知收件匣</Link>
-        </nav>
+      repositoriesLink={(ownerId) => (
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={<Link to="/repositories/$ownerId" params={{ ownerId }} />}
+        >
+          工作區程式庫
+        </Button>
+      )}
+      projectsLink={(ownerId) => (
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={<Link to="/projects/$ownerId" params={{ ownerId }} />}
+        >
+          工作區專案
+        </Button>
+      )}
+      starsLink={
+        <Button
+          nativeButton={false}
+          variant="outline"
+          render={<Link to="/profile" search={{ tab: 'stars' }} />}
+        >
+          我的星標
+        </Button>
       }
-      dashboardLink={
-        <Link to="/dashboard" className="underline">
-          查看儀表板
-        </Link>
+      toolsLink={
+        <Button nativeButton={false} variant="outline" render={<Link to="/tools" />}>
+          開啟業務工具
+        </Button>
       }
     />
   )

@@ -26,12 +26,16 @@ export function firestoreRepositoryContentPage(db: Firestore, input: ContentPage
       const source = collection.where('repositoryId', '==', repositoryId)
       const matched =
         kind === 'issue' && assigned ? source.where('assigneeId', '==', subject) : source
-      const ordered = matched.orderBy(FieldPath.documentId()).select('number', 'title').limit(limit)
+      const ordered = matched
+        .orderBy(FieldPath.documentId())
+        .select('number', 'title', kind === 'issue' ? 'closeReason' : 'closed')
+        .limit(limit)
       const rows = await transaction.get(after === undefined ? ordered : ordered.startAfter(after))
       return rows.docs.map((doc) => ({
         id: doc.id,
         number: doc.get('number') as number,
         title: doc.get('title') as string,
+        closed: kind === 'issue' ? doc.get('closeReason') != null : doc.get('closed') === true,
       }))
     },
     { readOnly: true },

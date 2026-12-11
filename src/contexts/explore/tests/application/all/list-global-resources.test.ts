@@ -91,3 +91,34 @@ test('跨庫讀取預算與部分失敗提供續讀位置', async () => {
   assert.deepEqual(seen, ['r07', 'r08'])
   assert.ok(next.nextCursor)
 })
+
+test('狀態篩選跨過未命中頁面，並與游標綁定', async () => {
+  const rows = Array.from({ length: 22 }, (_, index) => ({
+    id: String(index).padStart(2, '0'),
+    number: index + 1,
+    title: 'Issue ' + index,
+    closed: index < 21,
+  }))
+  const source = {
+    ...sources(),
+    repositories: async () => [{ id: 'repo', name: 'Repository' }],
+    content: async ({ after, limit }: { after?: string; limit: number }) =>
+      rows.filter(({ id }) => after === undefined || id > after).slice(0, limit),
+  }
+  const input = { subject: 'a', ownerId: 'a', kind: 'issue', state: 'open' } as const
+  const first = await listGlobalResources(input, source)
+  assert.equal(first.status, 'ok')
+  assert.deepEqual(first.items, [])
+  assert.equal(first.coverage, 'continuing')
+  const cursor = first.nextCursor!
+  const second = await listGlobalResources({ ...input, cursor }, source)
+  assert.equal(second.status, 'ok')
+  assert.deepEqual(
+    second.items.map(({ id }) => id),
+    ['21'],
+  )
+  assert.equal(second.nextCursor, null)
+  assert.deepEqual(await listGlobalResources({ ...input, cursor, state: 'closed' }, source), {
+    status: 'invalid',
+  })
+})

@@ -49,6 +49,7 @@ export type NativeToolRow = {
   date?: string | null
   completed?: boolean
   body?: string
+  publishedAt?: number
   version?: number
   expense?: {
     amount: number
@@ -132,7 +133,15 @@ export function nativeTools(
           return page(
             result.records.flatMap((row) =>
               isPublishedAnnouncement(row)
-                ? [{ id: row.id, title: row.title, body: row.body, version: row.version }]
+                ? [
+                    {
+                      id: row.id,
+                      title: row.title,
+                      body: row.body,
+                      version: row.version,
+                      publishedAt: row.publishedAt,
+                    },
+                  ]
                 : [],
             ),
             result.nextCursor,

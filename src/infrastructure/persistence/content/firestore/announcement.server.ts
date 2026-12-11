@@ -35,9 +35,18 @@ export async function listNativeAnnouncements(
   scope: { ownerId: string; repositoryId: string; ownerGeneration: number },
   cursor?: string,
 ) {
-  const page = await ownerGenerationPage(tx, db.collection('contentAnnouncements'), scope, cursor)
+  const page = await ownerGenerationPage(
+    tx,
+    db.collection('contentAnnouncements'),
+    scope,
+    cursor,
+    (doc) => ({
+      ...(doc.data() as Announcement & { value?: unknown }),
+      publishedAt: doc.createTime.toMillis(),
+    }),
+  )
   return {
-    records: page.records.filter((row) => !row.value).map((row) => row as Announcement),
+    records: page.records.filter((row) => !row.value),
     nextCursor: page.nextCursor,
   }
 }

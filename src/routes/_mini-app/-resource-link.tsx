@@ -8,7 +8,11 @@ export function renderResourceLink(
   switch (hit.kind) {
     case 'organization':
       return (
-        <Link to="/" search={{ workspace: hit.id }}>
+        <Link
+          to="/organizations/$organizationId"
+          params={{ organizationId: hit.id }}
+          search={{ workspace: hit.id }}
+        >
           {hit.title}
         </Link>
       )

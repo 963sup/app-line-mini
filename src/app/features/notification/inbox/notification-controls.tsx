@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Trash2 } from 'lucide-react'
 import { failureText } from '@/app/feedback/failure-text'
 import { Badge } from '@/shadcn/components/ui/badge'
@@ -29,7 +29,7 @@ import type {
 } from '../../../../contexts/notification/contracts/client'
 import { run as setSubscription } from '../../../../routes/functions/notification/subscription/set-subscription.functions'
 import { notificationScope, repositoryWatchKey } from '../query-keys'
-import { inboxOptions } from './inbox-query'
+import { useWatchedRepositories } from './inbox-query'
 
 type Preset = Pick<NotificationFilters, 'repository' | 'term' | 'unread' | 'sort' | 'group'> & {
   id: string
@@ -375,7 +375,7 @@ export function WatchedRepositories({
   subject: string
   renderRepository: (repo: NotificationRepository) => ReactNode
 }) {
-  const query = useQuery(inboxOptions(subject, { overview: 'watching' }))
+  const query = useWatchedRepositories(subject)
   const cache = useQueryClient()
   const change = useMutation({
     mutationFn: async (repositoryId: string) => {

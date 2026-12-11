@@ -41,6 +41,7 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
       directRoles: [{ uid: member, role: 'read' }],
     }),
     fixture('repositories', 'summary').set({
+      visibility: { visible: true, version: 1 },
       ownerId: other,
       name: 'Search summary',
       nameKey: 'search summary',
@@ -69,26 +70,18 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
   assert.deepEqual(await lookup('%'), ['r'])
   assert.deepEqual(await lookup('SEARCH', other), ['outside', 'summary'])
   assert.deepEqual(await lookup('SEARCH', org), ['p', 'r'])
-  const browse = (ownerId: string) => browseResourcesForActor(actor, { subject: member, ownerId })
-  const visible = await browse(org)
+  const browse = () => browseResourcesForActor(actor, { subject: member, after: 'summary-' })
+  const visible = await browse()
   assert.equal(visible.status, 'ok')
-  assert.deepEqual(
-    visible.repositories.map(({ id }) => id),
-    ['r-' + suffix],
-  )
-  assert.deepEqual(
-    visible.projects.map(({ id }) => id),
-    ['p-' + suffix],
-  )
-  const empty = { status: 'ok', repositories: [], projects: [] }
+  assert.ok(visible.repositories.some(({ id }) => id === 'summary-' + suffix))
+  assert.ok(!visible.repositories.some(({ id }) => id === 'outside-' + suffix))
   await Promise.all([
     fixture('repositories', 'outside').update({ directRoles: [] }),
     fixture('repositories', 'summary').update({ directReaders: [] }),
   ])
   assert.deepEqual(await lookup('SEARCH'), ['own', 'p', 'r'])
   assert.deepEqual(await lookup('SEARCH', other), [])
-  assert.deepEqual(await browse(other), empty)
-  assert.deepEqual(await browseResourcesForActor(actor, { subject: other, ownerId: org }), {
+  assert.deepEqual(await browseResourcesForActor(actor, { subject: other }), {
     status: 'forbidden',
   })
   await owner.update({ version: 2, repositoryBasePermission: 'none' })
@@ -97,7 +90,10 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
   await owner.update({ version: 3, members: [] })
   assert.deepEqual(await lookup('studio'), [])
   assert.deepEqual(await lookup('search'), ['own'])
-  assert.deepEqual(await browse(org), empty)
+  await fixture('repositories', 'summary').update({ visibility: { visible: false, version: 2 } })
+  const unpublished = await browse()
+  assert.equal(unpublished.status, 'ok')
+  assert.ok(!unpublished.repositories.some(({ id }) => id === 'summary-' + suffix))
 })
 
 test('多個 Owner 依各自讀權查完後，最末 Owner 的高順位項目仍進入前五十名', async () => {

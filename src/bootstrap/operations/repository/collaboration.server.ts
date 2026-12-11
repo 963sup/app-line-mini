@@ -33,6 +33,11 @@ export async function readRepositoryList(
   )
 }
 
+/** Lists only explicitly published summaries from the Repository source. */
+export function readPublicRepositorySummaryPage(after: string | undefined, limit: number) {
+  return firestoreRepositories(adminFirestore()).publicSummaryPage(after, limit)
+}
+
 export function readRepositorySummaryPage(
   ownerId: string,
   subject: string,

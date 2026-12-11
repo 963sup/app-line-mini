@@ -1,22 +1,23 @@
-import { compareByTitle } from '../../../domain/discovery/title.ts'
-import type { ResourceLists } from '../../ports/out/resource/lists.ts'
+const pageSize = 20
 
-const previewLimit = 12
-
-export async function browseResources(subject: string, ownerId: string, sources: ResourceLists) {
-  const [repositories, projects] = await Promise.all([
-    sources.repositories(ownerId, subject),
-    sources.projects(ownerId, subject),
-  ])
+/** Browse published repository summaries in stable source order. */
+export async function browseResources(
+  after: string | undefined,
+  publicRepositories: (
+    after: string | undefined,
+    limit: number,
+  ) => Promise<{ id: string; ownerId: string; name: string }[]>,
+) {
+  const page = await publicRepositories(after, pageSize + 1)
+  const repositories = page.slice(0, pageSize).map(({ id, ownerId, name }) => ({
+    kind: 'repository' as const,
+    id,
+    ownerId,
+    title: name,
+  }))
   return {
     status: 'ok',
-    repositories: repositories
-      .map(({ id, name }) => ({ kind: 'repository' as const, id, ownerId, title: name }))
-      .sort(compareByTitle)
-      .slice(0, previewLimit),
-    projects: projects
-      .map((project) => ({ ...project, kind: 'project' as const }))
-      .sort(compareByTitle)
-      .slice(0, previewLimit),
+    repositories,
+    nextCursor: page.length > pageSize ? repositories.at(-1)!.id : null,
   } as const
 }

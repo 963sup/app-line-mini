@@ -20,6 +20,7 @@ Repository Watch 是 Repository Subscription 的本人查詢。Notification 以 
 
 通知管理提供本人關注的儲存庫與有效的 Issue 指派訂閱。已完成的 Thread 仍可管理訂閱。自訂篩選與預設排序、分組依登入帳戶保存在目前瀏覽器，套用時重新經過來源授權查詢。[通知中心](../../app/features/notification/inbox/notification-center.tsx)
 
+
 ## LINE 群組通知
 
 來源庫或帳戶刪除時，同交易清理關聯。事件重送只產生一次通知，發送與開啟時都重驗來源可見性。

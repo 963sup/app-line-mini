@@ -1,10 +1,10 @@
 # Explore 通用語言
 
-SearchHit 由 kind 與來源 ID 定位，庫與專案結果另帶 ownerId。瀏覽以選定 Owner 為起點。全域搜尋涵蓋可列的 Owner 和其他帳戶直接授權的 Repository 摘要。Saved Search 是裝置端的查詢條件。
+SearchHit 由 kind 與來源 ID 定位，庫與專案結果另帶 ownerId。探索瀏覽跨帳戶已公開的程式庫摘要。全域搜尋涵蓋可列的 Owner 和其他帳戶直接授權的 Repository 摘要。Saved Search 是裝置端的查詢條件。
 
 | 詞彙     | 本 Context 的可觀察語意                                              |
 | -------- | -------------------------------------------------------------------- |
-| 探索     | 在目前帳戶直接瀏覽可存取的 Repository 與 Project。                   |
+| 探索     | 逐頁瀏覽已明確公開的 Repository 摘要。                               |
 | 搜尋     | 依文字比對可存取的 Repository 名稱、Project 標題及帳戶名稱。         |
 | 搜尋範圍 | 省略 Owner 時跨工作區查詢，指定 Owner 時僅查該工作區。               |
 | 結果     | 包含來源類型、顯示名稱及可重返來源的定位。相同文字可以對應不同來源。 |
@@ -16,4 +16,4 @@ SearchHit 由 kind 與來源 ID 定位，庫與專案結果另帶 ownerId。瀏�
 
 **結果標題**是各來源提供的可顯示文字；同名只影響排序。結果定位需保留來源種類與 ID，不能依標題合併不同 Owner 的資源。
 
-**搜尋結果（Search Hit）**是按當前權限取得的來源摘要，保留來源識別。**瀏覽預覽（Browse Preview）**是同一 Owner 下分來源限量的清單；排序使用共同標題語意，預覽與搜尋各有呈現上限。
+**搜尋結果（Search Hit）**是按當前權限取得的來源摘要，保留來源識別。**公開目錄（Public Catalog）**包含 Repository 來源當前已發布的摘要，依穩定識別逐頁讀取。

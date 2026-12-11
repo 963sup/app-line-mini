@@ -13,6 +13,7 @@ import { Route as MiniAppRouteRouteImport } from './routes/_mini-app/route'
 import { Route as MiniAppIndexRouteImport } from './routes/_mini-app/index'
 import { Route as MiniAppDashboardRouteRouteImport } from './routes/_mini-app/dashboard/route'
 import { Route as MiniAppExploreRouteRouteImport } from './routes/_mini-app/explore/route'
+import { Route as MiniAppFeedRouteRouteImport } from './routes/_mini-app/feed/route'
 import { Route as MiniAppGistsRouteRouteImport } from './routes/_mini-app/gists/route'
 import { Route as MiniAppNotificationsRouteRouteImport } from './routes/_mini-app/notifications/route'
 import { Route as MiniAppProfileRouteRouteImport } from './routes/_mini-app/profile/route'
@@ -128,6 +129,11 @@ const MiniAppDashboardRouteRoute = MiniAppDashboardRouteRouteImport.update({
 const MiniAppExploreRouteRoute = MiniAppExploreRouteRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => MiniAppRouteRoute,
+} as any)
+const MiniAppFeedRouteRoute = MiniAppFeedRouteRouteImport.update({
+  id: '/feed',
+  path: '/feed',
   getParentRoute: () => MiniAppRouteRoute,
 } as any)
 const MiniAppGistsRouteRoute = MiniAppGistsRouteRouteImport.update({
@@ -729,6 +735,7 @@ export interface FileRoutesByFullPath {
   '/': typeof MiniAppIndexRoute
   '/dashboard': typeof MiniAppDashboardRouteRoute
   '/explore': typeof MiniAppExploreRouteRoute
+  '/feed': typeof MiniAppFeedRouteRoute
   '/gists': typeof MiniAppGistsRouteRoute
   '/notifications': typeof MiniAppNotificationsRouteRoute
   '/profile': typeof MiniAppProfileRouteRouteWithChildren
@@ -830,6 +837,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/dashboard': typeof MiniAppDashboardRouteRoute
   '/explore': typeof MiniAppExploreRouteRoute
+  '/feed': typeof MiniAppFeedRouteRoute
   '/gists': typeof MiniAppGistsRouteRoute
   '/notifications': typeof MiniAppNotificationsRouteRoute
   '/rich-menu': typeof MiniAppRichMenuRouteRoute
@@ -926,6 +934,7 @@ export interface FileRoutesById {
   '/_mini-app': typeof MiniAppRouteRouteWithChildren
   '/_mini-app/dashboard': typeof MiniAppDashboardRouteRoute
   '/_mini-app/explore': typeof MiniAppExploreRouteRoute
+  '/_mini-app/feed': typeof MiniAppFeedRouteRoute
   '/_mini-app/gists': typeof MiniAppGistsRouteRoute
   '/_mini-app/notifications': typeof MiniAppNotificationsRouteRoute
   '/_mini-app/profile': typeof MiniAppProfileRouteRouteWithChildren
@@ -1031,6 +1040,7 @@ export interface FileRouteTypes {
     | '/'
     | '/dashboard'
     | '/explore'
+    | '/feed'
     | '/gists'
     | '/notifications'
     | '/profile'
@@ -1132,6 +1142,7 @@ export interface FileRouteTypes {
   to:
     | '/dashboard'
     | '/explore'
+    | '/feed'
     | '/gists'
     | '/notifications'
     | '/rich-menu'
@@ -1227,6 +1238,7 @@ export interface FileRouteTypes {
     | '/_mini-app'
     | '/_mini-app/dashboard'
     | '/_mini-app/explore'
+    | '/_mini-app/feed'
     | '/_mini-app/gists'
     | '/_mini-app/notifications'
     | '/_mini-app/profile'
@@ -1390,6 +1402,13 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof MiniAppExploreRouteRouteImport
+      parentRoute: typeof MiniAppRouteRoute
+    }
+    '/_mini-app/feed': {
+      id: '/_mini-app/feed'
+      path: '/feed'
+      fullPath: '/feed'
+      preLoaderRoute: typeof MiniAppFeedRouteRouteImport
       parentRoute: typeof MiniAppRouteRoute
     }
     '/_mini-app/gists': {
@@ -2301,6 +2320,7 @@ const MiniAppRepositoriesOwnerIdRepositoryIdRouteRouteWithChildren =
 interface MiniAppRouteRouteChildren {
   MiniAppDashboardRouteRoute: typeof MiniAppDashboardRouteRoute
   MiniAppExploreRouteRoute: typeof MiniAppExploreRouteRoute
+  MiniAppFeedRouteRoute: typeof MiniAppFeedRouteRoute
   MiniAppGistsRouteRoute: typeof MiniAppGistsRouteRoute
   MiniAppNotificationsRouteRoute: typeof MiniAppNotificationsRouteRoute
   MiniAppProfileRouteRoute: typeof MiniAppProfileRouteRouteWithChildren
@@ -2322,6 +2342,7 @@ interface MiniAppRouteRouteChildren {
 const MiniAppRouteRouteChildren: MiniAppRouteRouteChildren = {
   MiniAppDashboardRouteRoute: MiniAppDashboardRouteRoute,
   MiniAppExploreRouteRoute: MiniAppExploreRouteRoute,
+  MiniAppFeedRouteRoute: MiniAppFeedRouteRoute,
   MiniAppGistsRouteRoute: MiniAppGistsRouteRoute,
   MiniAppNotificationsRouteRoute: MiniAppNotificationsRouteRoute,
   MiniAppProfileRouteRoute: MiniAppProfileRouteRouteWithChildren,

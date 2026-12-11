@@ -22,7 +22,10 @@ export function SearchPage({
   if (!session) return null
   return (
     <>
-      <h1>Search</h1>
+      <header className="grid gap-2">
+        <h1>Search</h1>
+        <p className="text-muted-foreground">以名稱查找帳戶、組織、程式庫與專案。</p>
+      </header>
       <ResourceSearch
         subject={session.account.id}
         term={term}

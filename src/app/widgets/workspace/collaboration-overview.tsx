@@ -21,7 +21,7 @@ export function CollaborationOverview({
         <GlobalResources
           key={subject}
           subject={subject}
-          view={{ kind: 'issue', assigned: true }}
+          view={{ kind: 'issue', assigned: true, state: 'open' }}
           renderHit={renderHit}
           preview
         />

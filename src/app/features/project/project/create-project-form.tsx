@@ -16,22 +16,27 @@ export function CreateProjectForm({
   sidebarOwner,
   empty = false,
   onCreated,
+  initialOpen = false,
+  onDismiss,
 }: {
   ownerId: string
   subject: string
   label: string
   sidebarOwner?: string
   empty?: boolean
+  initialOpen?: boolean
+  onDismiss?: () => void
   onCreated?: (number: number) => Promise<void>
 }) {
   const client = useQueryClient()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(initialOpen)
   const creation = useMutation({
     mutationFn: (fields: { title: string; requestId: string }) =>
       createProject(ownerId, subject, fields),
     onSuccess: async (result) => {
       if (result.status !== 'ok') return
       setOpen(false)
+      onDismiss?.()
       await client.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) })
       if (result.project) await onCreated?.(result.project.number)
     },
@@ -47,6 +52,7 @@ export function CreateProjectForm({
         if (!next && saving) return
         if (next && !unconfirmed) creation.reset()
         setOpen(next)
+        if (!next) onDismiss?.()
       }}
     >
       {sidebarOwner === undefined ? (
@@ -75,7 +81,10 @@ export function CreateProjectForm({
             retryTitle={unconfirmed ? creation.variables?.title : undefined}
             error={creation.error}
             rejected={rejected}
-            close={() => setOpen(false)}
+            close={() => {
+              setOpen(false)
+              onDismiss?.()
+            }}
             submit={(title) =>
               creation.mutate(
                 unconfirmed && creation.variables

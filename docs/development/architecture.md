@@ -18,6 +18,8 @@
 
 產品演進從實際業務需求開始。出現可重現的架構問題或新的業務不變量時，才調整受影響的範圍。涉及生效架構時依適用的 V2 遷移與驗收條件處理。日常變更從來源 Context 的公開入口及定向測試開始。[局部產品開發](codex.md#產品任務的局部開發) · [V2 遷移與驗收](architecture-change-v2.md#v2-遷移與驗收矩陣)
 
+全域導覽由 Routes 提供具名連結與 Search Params，Workspace Layout 組合 shadcn 外框，Feature 依登入身分啟用來源查詢。Explore 公開目錄與全域授權清單各使用明確的 Repository 查詢契約，Feed 重用 Tools 的 Repository 公告讀取。 [全域入口與來源](../design/global-resource-views.md#全域入口)
+
 ## 原始碼分層
 
 靜態依賴從呼叫者指向公開介面。操作執行時可以呼叫組裝注入的 Adapter。兩個方向由 Port 接合，Context 的 Domain 與 Application 可獨立於 Firebase、LINE 和 TanStack Start 執行。

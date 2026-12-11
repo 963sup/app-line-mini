@@ -23,6 +23,7 @@ import {
   SidebarMenu,
   SidebarMenuItem,
   SidebarMenuButton,
+  SidebarSeparator,
 } from '../../../shadcn/components/ui/sidebar'
 import {
   Bell,
@@ -47,6 +48,9 @@ const featureLinks = [
   { id: 'search', label: 'Search', Icon: Search },
   { id: 'notifications', label: 'Notifications', Icon: Bell },
   { id: 'feed', label: 'Feed', Icon: Rss },
+] as const
+
+const resourceLinks = [
   { id: 'issues', label: 'All issues', Icon: CircleDot },
   { id: 'repositories', label: 'All repositories', Icon: FolderGit2 },
   { id: 'projects', label: 'All Projects', Icon: PanelsTopLeft },
@@ -73,7 +77,7 @@ const toolLinks = [
 
 type NavLink = { render: ReactElement; active: boolean }
 export interface WorkspaceNavigationLinks {
-  features: Record<(typeof featureLinks)[number]['id'], NavLink>
+  features: Record<(typeof featureLinks | typeof resourceLinks)[number]['id'], NavLink>
   tools: Record<(typeof toolLinks)[number]['id'], NavLink>
   projects: (
     ownerId: string,
@@ -102,21 +106,29 @@ export function Navigation({
   return (
     <>
       <SidebarGroup role="group" aria-label="Features">
-        <SidebarGroupLabel>Features</SidebarGroupLabel>
-        <SidebarMenu>
-          {featureLinks.map(({ id, label, Icon }) => (
-            <SidebarMenuItem key={label}>
-              <SidebarMenuButton
-                isActive={links.features[id].active}
-                tooltip={label}
-                render={links.features[id].render}
-              >
-                <Icon />
-                <span>{label}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          ))}
-        </SidebarMenu>
+        {[
+          { label: '工作區', entries: featureLinks },
+          { label: '資源', entries: resourceLinks },
+        ].map(({ label, entries }, index) => (
+          <div key={label}>
+            {index > 0 && <SidebarSeparator className="mx-0 my-1" />}
+            <SidebarGroupLabel>{label}</SidebarGroupLabel>
+            <SidebarMenu>
+              {entries.map(({ id, label, Icon }) => (
+                <SidebarMenuItem key={id}>
+                  <SidebarMenuButton
+                    isActive={links.features[id].active}
+                    tooltip={label}
+                    render={links.features[id].render}
+                  >
+                    <Icon />
+                    <span>{label}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+            </SidebarMenu>
+          </div>
+        ))}
       </SidebarGroup>
       {ownerId && selected && (
         <Suspense key={ownerId} fallback={null}>

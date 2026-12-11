@@ -43,7 +43,10 @@ export function NotificationsPage({
   const { account } = session
   return (
     <>
-      <h1>Notifications</h1>
+      <header className="grid gap-2">
+        <h1>Notifications</h1>
+        <p className="text-muted-foreground">處理需要你注意的通知、邀請與審核。</p>
+      </header>
       <NotificationCenter
         key={account.id}
         subject={account.id}

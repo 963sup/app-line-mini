@@ -1,6 +1,6 @@
 # 全域資源檢視計畫書
 
-**狀態** · 目標設計與交付計畫。技術選型、資料保存及啟用條件依各階段驗收確認。
+**狀態** · 第一節記錄現行全域入口。後續的索引、投影與歷史分析依各階段驗收啟用。
 
 ## 1. 架構
 
@@ -10,12 +10,33 @@
 | --- | --- | --- |
 | Account、IAM | 提供帳戶、成員與授權評估 | 提供可信身分、有效 Owner 與授權事實；來源依自己的讀取規則交付資料 |
 | Repository、Project | 提供來源清單及資源操作，Issue 和 Discussion 以 Repository 為範圍讀取 | 持有資源生命週期、正式連結、公開讀取契約及已成立的事件 |
-| Explore | `/explore` 提供選定 Owner 的預覽；`/search` 提供跨來源標題搜尋 | 提供四種全域清單、搜尋與結果排序；全文索引由伺服器透過查詢 Port 存取 |
+| Explore | `/explore` 瀏覽已公開的 Repository 摘要；`/search` 提供跨來源名稱搜尋 | 提供四種全域清單、搜尋與結果排序；全文索引由伺服器透過查詢 Port 存取 |
 | Notification | 已有個人收件匣、指派通知與 Repository 訂閱 | 處理來源事件、收件者、通知串和個人狀態；提供授權後的明細與計數 |
 | Analytics | 有跨來源計算規則；每週關閉數的歷史口徑待決 | 先讀有界來源計算當前指標；啟用 BigQuery 後提供有覆蓋證據的歷史指標 |
 | App | 已有 Workspace、Explore、Search、Dashboard 與 Notifications 入口 | 組合前述能力；以 TanStack Query 管理遠端查詢，以 TanStack DB 維護有即時需求的局部集合 |
 
 Firestore 保存來源事實。全域清單先由伺服器組合有界來源查詢，經量測再決定是否建立可重建的讀取投影。全文搜尋規劃先以 Typesense 驗證，Elasticsearch 的採用以分析器、查詢能力及維運需求為依據。BigQuery 承接經核准的歷史分析資料。 [Explore 章程](../../src/contexts/explore/CONTEXT.md) · [架構矩陣](../development/architecture.md)
+
+### 全域入口
+
+| 入口             | 路徑與預設行為                               | 來源與操作                                                                     |
+| ---------------- | -------------------------------------------- | ------------------------------------------------------------------------------ |
+| Home             | `/` 顯示目前工作區與常用捷徑                 | 帳戶目錄決定選定 Owner，前往所屬程式庫、專案、個人星標與工具                   |
+| Dashboard        | `/dashboard` 顯示指派給我的未關閉 Issue 與未讀摘要 | 重用全域 Issue 清單首批及 Notification 收件匣查詢，連到完整清單與未讀收件匣    |
+| Explore          | `/explore` 逐頁瀏覽公開發布的程式庫          | Repository 依當前公開設定揭露摘要，依穩定 ID 接續                              |
+| Search           | `/search` 初始等待輸入，網址保存搜尋條件     | 以名稱比對有權查閱的帳戶、組織、程式庫和專案，可依類型篩選及名稱排序           |
+| Notifications    | `/notifications` 預設 Inbox                  | 處理通知、邀請與審核，提供未讀、已儲存、已完成、訂閱管理及通知設定             |
+| Feed | `/feed` 依目前帳戶與所選程式庫顯示公告卡片，並列專案更新時間線 | 沿用 Tools 的公告查詢與 Repository 授權，按已載入公告的發布時間排序 |
+| All Issues       | `/browse/issues` 預設所有可列帳戶            | 依登入者的資源關聯列出，支援狀態篩選，開啟來源 Issue                                       |
+| All Repositories | `/browse/repositories` 預設所有可列帳戶      | 依登入者的資源關聯列出，開啟來源 Repository                                           |
+| All Projects     | `/browse/projects` 預設所有可列帳戶          | 依登入者的資源關聯列出，以來源 Owner 與專案編號開啟                                   |
+| All Discussions  | `/browse/discussions` 預設所有可列帳戶       | 依登入者的資源關聯列出，支援狀態篩選，以來源 Repository 和討論編號開啟                              |
+
+四個資源清單按 Owner、Repository 和來源 ID 的固定順序接續。每頁重新確認來源讀權，顯示暫時無法讀取的來源與可續讀的範圍。LINE Rich Menu 沿用四個清單的既有網址。
+
+全域頁首提供位置導覽、搜尋、建立、通知與帳戶選單。桌面側欄可收合，手機使用抽屜。Search 的 Ctrl／⌘+K 可從其他頁開啟搜尋，或在 Search 中重新聚焦輸入。Create 以當前 Owner 開啟既有建立表單，來源用例判定建立資格。各頁使用同一登入邊界與依身分隔離的 Query Client。
+
+產品參考涵蓋個人工作起點、通知收件匣、公開探索與 Primer 的位置導覽和操作清單。 [GitHub 個人儀表板](https://github.com/dashboard) · [GitHub 通知](https://docs.github.com/en/subscriptions-and-notifications/concepts/about-notifications) · [GitHub Explore](https://github.com/explore) · [Primer Breadcrumbs](https://primer.style/product/components/breadcrumbs/) · [Primer ActionList](https://primer.style/product/components/action-list/)
 
 ## 2. 靜態依賴
 
@@ -77,10 +98,9 @@ flowchart LR
 | --- | --- | --- |
 | All Resources | All Repositories、All Projects、All Issues、All Discussions。類型、範圍、篩選及排序寫入網址；點列進正式來源路由 | Workspace 導覽與頁面，重用 Explore 查詢和來源摘要連結 |
 | Search | 沿用 `/search` 的搜尋輸入及類型篩選；全文索引啟用後再呈現有授權且有完整口徑的高亮和 facets | `app/features/explore` |
-| Saved Views | 個人儲存篩選、排序、種類及範圍；套用時重新查詢。首版沿用按帳戶分開的瀏覽器儲存方式 | Explore 功能元件；跨裝置同步另定契約 |
 | Notifications | 沿用明細、已讀、收藏、完成、計數與來源導覽 | `app/features/notification`，供通知頁及 Dashboard 使用 |
 | Dashboard | 從可讀的「指派給我」及「未讀通知」開始；指標成熟後加入期間、資料截至時間及涵蓋狀態 | `app/pages/workspace` 組合跨域 widget |
-| 待辦與日曆 | 從 Dashboard 沿用目前的工作區前往 Tools；從 Repository 的日曆入口定位至該 Repository 的正式行程 | Tools 沿用 Project 與 Schedule 的業務操作。Repository 選取及行程讀寫仍經既有來源查詢與授權 |
+| 待辦與日曆 | 從 Tools 開啟待辦與日曆；從 Repository 的日曆入口定位至該 Repository 的正式行程 | Tools 沿用 Project 與 Schedule 的業務操作。Repository 選取及行程讀寫仍經既有來源查詢與授權 |
 
 清單區分載入、完整空白、部分結果及查詢失敗。Dashboard 各區塊獨立重試。Project 內部的已儲存 Table 視圖依 Project 的項目與欄位契約呈現。 [Project 視圖](../../src/app/features/project/views/README.md)
 
@@ -99,7 +119,7 @@ flowchart LR
 
 以本庫既有驗收入口執行受影響的檢查，記錄版本、案例、環境與結果。階段 A、B 量測頁面延遲、Firestore 讀取量及候選掃描量；階段 C 補索引水位與撤權案例；階段 D 補時間窗覆蓋及查詢掃描量。效能和資料新鮮度門檻依驗收環境基線定案。 [專案驗收入口](../development/pnpm.md#驗收入口)
 
-目前 A、B 的全域清單使用固定的來源 ID 遍歷順序，網址承載資源種類、Owner 範圍及 Issue 的「指派給我」篩選。每頁最多交付 20 筆，並最多推進 8 次來源頁讀取。Repository 以當前帳戶名冊決定可用的原生索引分支，各分支依相同游標取有界候選，再於同一交易驗權、去重及排序。每頁的來源呼叫預算與 Firestore 文件預算分開計算。跨 Owner 的 Membership 與直接授權探索仍會讀完相符候選，Notification 也會跨候選頁查核仍可揭露的通知。 [全域查詢用例](../../src/contexts/explore/application/queries/all/list-global-resources.ts) · [Repository 來源讀取](../../src/bootstrap/dependencies/repository/firestore/repository.server.ts)
+目前 A、B 的全域清單使用固定的來源 ID 遍歷順序，全域清單依來源類型及登入者目前的資源關聯列出項目。Dashboard 的個人摘要仍使用指派篩選。每頁最多交付 20 筆，並最多推進 8 次來源頁讀取。Repository 以當前帳戶名冊決定可用的原生索引分支，各分支依相同游標取有界候選，再於同一交易驗權、去重及排序。每頁的來源呼叫預算與 Firestore 文件預算分開計算。跨 Owner 的 Membership 與直接授權探索仍會讀完相符候選，Notification 也會跨候選頁查核仍可揭露的通知。 [全域查詢用例](../../src/contexts/explore/application/queries/all/list-global-resources.ts) · [Repository 來源讀取](../../src/bootstrap/dependencies/repository/firestore/repository.server.ts)
 
 ### A、B 讀取成本與上線驗收
 
@@ -110,7 +130,7 @@ pnpm firebase:exec 'GLOBAL_RESOURCE_BASELINE=1 node --import ./tests/support/nod
 pnpm firebase:exec 'pnpm exec playwright test tests/browser/workspace-navigation.spec.ts --grep "全域入口|Dashboard 冷導航" --repeat-each=3 --retries=0 --reporter=line,json'
 ```
 
-- **資料路徑**。四個 All 入口共用 Explore server function。Saved View 從帳戶隔離的瀏覽器儲存還原條件，再跑同一個查詢。Dashboard 的指派項目使用 Explore，未讀區塊使用 Notification Inbox 的 unread 篩選。以 Graphify、Repomix 與 TypeScript LSP 核對入口和來源，並以 TanStack Intent 核對 URL 篩選及 server function 接線。
+- **資料路徑**。四個 All 入口共用 Explore server function。Dashboard 的指派項目使用 Explore，未讀區塊使用 Notification Inbox 的 unread 篩選。以 Graphify、Repomix 與 TypeScript LSP 核對入口和來源，並以 TanStack Intent 核對 URL 篩選及 server function 接線。
 - **量測口徑**。測試記錄 Firestore SDK 交付的查詢文件、點查文件及來源呼叫，讀取放大率為計到的文件數除以交付列數。零列時單獨讀絕對成本。每種查詢先執行一次，再量測 12 次同程序重讀及 12 次撤權後重讀，P50/P95 採 nearest-rank。首筆樣本反映各查詢首次執行，共用 Emulator 已啟動；同程序重讀仍執行伺服器查詢。SDK 計數無法取得空結果的計費下限、索引掃描量或服務端重試。代表性 `explain({ analyze: true })` 在 Emulator 回傳 `No explain results`。 [基線測試](../../tests/integration/global-resource-baseline.test.ts)
 - **最佳化**。稀疏授權的 Repository 以既有 directReaders、directRoles、teamReads 原生索引查找候選。保留省略 role 的 Team 格式，明示 role 與當前 Team 世代一併納入查詢。分頁合併後以既有 IAM 檢查每個候選；10 筆 Team 結果的逐候選驗權由 100 次降至 10 次，名冊點讀由 2 次降至 1 次。Saved View 直接受益於相同的來源查詢。TanStack Query 按觀看者和條件分隔資料，重新驗證仍走來源。此次瓶頸發生在 Firestore 交付候選之前，後續須有正式容量證據才啟用投影。 [索引清冊](../../src/infrastructure/integrations/firebase/deployment/firestore/firestore.indexes.json)
 - **瀏覽器穩定性**。正式入口案例三輪各自建立瀏覽器情境、零重試，全部通過。Dashboard 導航到標題可見分別為 5,356、3,155、4,621 ms，標題可見後到未讀數就緒為 1,164、362、1,403 ms。首輪導覽負擔超過 5 秒，後續未讀資料等待在 1.5 秒內。既有超時發生時未保存分段計時，因此根因仍未證實。測試保持未讀區塊的 5 秒等待，並分別記錄殼層與未讀就緒。 [瀏覽器案例](../../tests/browser/workspace-navigation.spec.ts)
@@ -196,7 +216,7 @@ Inbox 與 Dashboard 共用同一份 TanStack Query options、正規化篩選和�
 | --- | --- | --- |
 | 0 · Core Foundation | 遷移共享身分、資源參照、請求綁定、游標及事件版本至 Core | 架構、型別、契約及既有授權與事件行為通過驗收 |
 | A · 全域清單基礎 | 定義資源參照與共用分頁契約 → 串接來源授權 → 上線 All Repositories、All Projects | 授權、分頁及讀取成本有驗收證據 |
-| B · 協作檢視 | 源端提供跨庫有界讀取 → 加入 All Issues、All Discussions → 接 Saved Views、Notification、Dashboard | 跨庫查詢符合讀取預算，撤權案例覆蓋清單、通知與儀表板 |
+| B · 協作檢視 | 源端提供跨庫有界讀取 → 加入 All Issues、All Discussions → 接 Notification、Dashboard | 跨庫查詢符合讀取預算，撤權案例覆蓋清單、通知與儀表板 |
 | C · 全文搜尋 | 用驗收語料選引擎 → 建立投影與版本處理 → 接 Explore 搜尋 → 啟用已驗證的搜尋功能 | 相比現有搜尋有可觀察收益，已驗證索引延遲、撤權、重送與服務失敗。失敗時可沿用現有標題搜尋 |
 | D · 歷史分析 | 裁決首個指標 → 證明來源歷史覆蓋 → 啟用 BigQuery → 接 Analytics 報表 | 指標受眾、口徑、保存邊界及來源覆蓋均已確認 |
 

@@ -10,6 +10,12 @@ import { MiniAppContext } from './workspace-context'
 import { Navigation, type WorkspaceNavigationLinks } from './workspace-navigation'
 import { AccountMenu, type AccountMenuLinks } from './account-menu'
 
+import {
+  WorkspaceBreadcrumb,
+  WorkspaceHeaderActions,
+  type WorkspaceHeaderLinks,
+} from './workspace-header'
+
 declare const __TANSTACK_DEVTOOLS__: boolean
 
 const QueryDevtools = __TANSTACK_DEVTOOLS__
@@ -23,6 +29,8 @@ type ShellProps = {
   refreshSession: () => void
   selectedAccountId?: string
   navigation: WorkspaceNavigationLinks
+  headerLinks: (ownerId?: string) => WorkspaceHeaderLinks
+  onSearch: () => void
   accountMenu: (accountId: string) => AccountMenuLinks
   selectedTeamId?: string
   selectAccount: (id: string, team?: string, replace?: boolean) => void
@@ -57,6 +65,8 @@ function MiniAppSidebar({
   selectAccount,
   navigation,
   accountMenu,
+  headerLinks,
+  onSearch,
   children,
 }: ShellProps) {
   const subject = account.id
@@ -69,12 +79,14 @@ function MiniAppSidebar({
     directory.data?.state === 'ready'
       ? directory.data.accounts.filter((account) => account.kind !== 'Enterprise')
       : []
+  const links = headerLinks(selected && selected.kind !== 'Enterprise' ? selected.id : undefined)
   return (
     <MiniAppContext.Provider
       value={{ account, refreshSession, resourceOwners, selected, directory }}
     >
       <WorkspaceLayout
-        header={
+        breadcrumb={<WorkspaceBreadcrumb label={links.label} home={links.home} />}
+        accountSwitcher={
           <AccountSwitcher
             directory={directory}
             subject={account.id}
@@ -83,8 +95,11 @@ function MiniAppSidebar({
           />
         }
         navigation={<Navigation subject={subject} selected={selected} links={navigation} />}
-        footer={
-          <AccountMenu account={account} directory={directory} links={accountMenu(account.id)} />
+        actions={
+          <>
+            <WorkspaceHeaderActions {...links} onSearch={onSearch} />
+            <AccountMenu account={account} directory={directory} links={accountMenu(account.id)} />
+          </>
         }
       >
         {children}
