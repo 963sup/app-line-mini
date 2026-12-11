@@ -41,7 +41,13 @@ export function ProjectViewPage({
             </Popover>
           )}
         </div>
-        <ProjectTableView items={project.items} view={view} renderItem={renderItem} />
+        <ProjectTableView
+          items={project.items}
+          view={view}
+          renderItem={renderItem}
+          fields={project.fields}
+          fieldScope={manage ? { subject, ownerId, projectId: project.id } : undefined}
+        />
       </>
     )
   return (

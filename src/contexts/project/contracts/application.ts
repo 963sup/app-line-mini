@@ -24,3 +24,5 @@ export {
   projectTaskAccess,
 } from '../application/commands/task/manage-project-task.ts'
 export type { ProjectTask, ProjectTaskCommand } from '../domain/task/task.ts'
+export { manageFields } from '../application/commands/project-field/manage-fields.ts'
+export type { FieldAction } from '../application/ports/out/project-field/manage-fields.ts'

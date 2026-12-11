@@ -30,6 +30,7 @@ export function ProjectItemsPage({
   return (
     <ProjectItems
       toolbar={archiveLink}
+      fieldScope={manage ? { subject, ownerId: params.ownerId, projectId: project.id } : undefined}
       addItem={
         manage && !search.archived ? (
           <CreateDraftIssue

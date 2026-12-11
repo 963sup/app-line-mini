@@ -18,8 +18,14 @@ import {
   TableRow,
 } from '@/shadcn/components/ui/table'
 import { CircleDot, FileText } from 'lucide-react'
-import type { ProjectItem, ProjectViewSummary } from '../../../../contexts/project/contracts/client.ts'
+import type {
+  ProjectField,
+  ProjectItem,
+  ProjectViewSummary,
+} from '../../../../contexts/project/contracts/client.ts'
+import { AddProjectField, ProjectFieldCell, type FieldScope } from './project-field-controls'
 
+const emptyFields: ProjectField[] = []
 const projectColumns: ColumnDef<ProjectItem>[] = [
   {
     accessorKey: 'title',
@@ -38,12 +44,16 @@ export function ProjectTableView({
   view,
   renderItem,
   footer,
+  fields = emptyFields,
+  fieldScope,
   emptyText = '此視圖沒有可見的符合項目。',
 }: {
   items: ProjectItem[]
   view: Pick<ProjectViewSummary, 'name' | 'filter' | 'sort'>
   renderItem: (item: ProjectItem) => ReactNode
   footer?: ReactNode
+  fields?: ProjectField[]
+  fieldScope?: FieldScope
   emptyText?: string
 }) {
   const columnFilters = useMemo<ColumnFiltersState>(
@@ -60,9 +70,21 @@ export function ProjectTableView({
           ],
     [view.sort],
   )
+  const columns = useMemo<ColumnDef<ProjectItem>[]>(
+    () => [
+      ...projectColumns,
+      ...fields.map((field) => ({
+        id: 'field:' + field.id,
+        accessorFn: (item: ProjectItem) =>
+          item.fieldValues?.find((entry) => entry.fieldId === field.id)?.value,
+      })),
+    ],
+    [fields],
+  )
+  const columnCount = 3 + fields.length + (fieldScope ? 1 : 0)
   const table = useReactTable({
     data: items,
-    columns: projectColumns,
+    columns,
     getRowId: (item) => item.id,
     state: { columnFilters, sorting },
     getCoreRowModel: getCoreRowModel(),
@@ -116,6 +138,7 @@ export function ProjectTableView({
       >
         <table
           className="w-full min-w-[30rem] table-fixed text-left text-sm"
+          style={{ minWidth: 480 + fields.length * 160 + (fieldScope ? 112 : 0) }}
           aria-rowcount={windowed ? rows.length + 1 : undefined}
         >
           <TableHeader className="sticky top-0 z-10 bg-muted">
@@ -129,19 +152,29 @@ export function ProjectTableView({
               <TableHead scope="col" className="w-36 sm:w-52">
                 來源
               </TableHead>
+              {fields.map((field) => (
+                <TableHead key={field.id} scope="col" className="w-40 border-l">
+                  {field.name}
+                </TableHead>
+              ))}
+              {fieldScope && (
+                <TableHead scope="col" className="w-28 border-l">
+                  <AddProjectField scope={fieldScope} />
+                </TableHead>
+              )}
             </TableRow>
           </TableHeader>
           <TableBody>
             {!rows.length && (
               <TableRow>
-                <TableCell colSpan={3} className="h-24 text-center text-muted-foreground">
+                <TableCell colSpan={columnCount} className="h-24 text-center text-muted-foreground">
                   {emptyText}
                 </TableCell>
               </TableRow>
             )}
             {before > 0 && (
               <tr aria-hidden="true">
-                <td colSpan={3} style={{ height: before }} />
+                <td colSpan={columnCount} style={{ height: before }} />
               </tr>
             )}
             {displayedRows.map(({ id, original: item }, index) => {
@@ -169,12 +202,18 @@ export function ProjectTableView({
                   <TableCell className="truncate text-muted-foreground">
                     {item.kind === 'draft' ? '專案草稿' : item.repositoryName + ' #' + item.number}
                   </TableCell>
+                  {fields.map((field) => (
+                    <TableCell key={field.id} className="border-l p-1">
+                      <ProjectFieldCell field={field} item={item} scope={fieldScope} />
+                    </TableCell>
+                  ))}
+                  {fieldScope && <TableCell aria-hidden="true" />}
                 </TableRow>
               )
             })}
             {after > 0 && (
               <tr aria-hidden="true">
-                <td colSpan={3} style={{ height: after }} />
+                <td colSpan={columnCount} style={{ height: after }} />
               </tr>
             )}
           </TableBody>

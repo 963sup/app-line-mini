@@ -26,3 +26,7 @@
 - 調整排程時透過既有欄位用例驗證日期範圍與迭代歸屬，再提交變更。
 
 [GitHub Projects 視圖文件](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project)
+
+## 自訂欄位切片（待驗收）
+
+依 [GitHub Fields](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields) 在表格最右側建立 Text、Number、Date、Single select 欄位。預設與已儲存 Table 讀取同一份 Project 欄位定義及 Item 欄位值，儲存格使用 Popover、具名 Server Function 與 TanStack Mutation；非管理者只讀。保留清空及版本衝突。尚無欄位刪除／改名、選項異動、欄位篩選／排序、Iteration、Board 或 Roadmap，不以假資料呈現。

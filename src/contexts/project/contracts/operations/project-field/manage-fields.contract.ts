@@ -1,0 +1,44 @@
+import * as v from 'valibot'
+import { resourceFieldSchema as resourceId } from '../../../../../core/resource/input.ts'
+
+const fieldId = v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,128}$/i))
+const documentId = v.pipe(v.string(), v.regex(/^[a-z0-9_-]{1,128}$/i))
+const name = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(128))
+const value = v.nullable(v.union([v.pipe(v.string(), v.maxLength(512)), v.number()]))
+const version = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
+
+export const projectFieldSchema = v.object({
+  id: fieldId,
+  name,
+  kind: v.picklist(['text', 'number', 'date', 'single-select']),
+  options: v.pipe(v.array(v.object({ id: fieldId, name })), v.maxLength(50)),
+})
+
+export const projectFieldValueSchema = v.object({ fieldId, value, version })
+
+const target = { subject: resourceId, projectId: documentId }
+const create = {
+  operationId: 'project.field.create',
+  input: v.object({ action: v.literal('create'), ...target, field: projectFieldSchema }),
+} as const
+
+const setValue = {
+  operationId: 'project.field.setValue',
+  input: v.object({
+    action: v.literal('setValue'),
+    ...target,
+    itemId: documentId,
+    fieldId,
+    value,
+    expectedVersion: version,
+  }),
+} as const
+
+export const contract = {
+  authentication: 'required',
+  actions: { create, setValue },
+  input: v.variant('action', [create.input, setValue.input]),
+  output: v.object({
+    status: v.picklist(['ok', 'conflict', 'forbidden', 'not-found', 'unauthenticated']),
+  }),
+} as const

@@ -2,6 +2,10 @@ import * as v from 'valibot'
 import type { OperationContract } from '../../../../../core/operation/contract.ts'
 import type { ProjectListEntry } from '../../../application/ports/out/project/list-my-projects.ts'
 import { isAccountId, organizationScope } from '../../../../account/contracts/index.ts'
+import {
+  projectFieldSchema,
+  projectFieldValueSchema,
+} from '../project-field/manage-fields.contract.ts'
 
 function parseListMyProjectsInput(input: unknown): {
   organizationId?: string
@@ -37,7 +41,12 @@ function parseListMyProjectsInput(input: unknown): {
 }
 
 const item = v.variant('kind', [
-  v.object({ kind: v.literal('draft'), id: v.string(), title: v.string() }),
+  v.object({
+    kind: v.literal('draft'),
+    id: v.string(),
+    title: v.string(),
+    fieldValues: v.optional(v.array(projectFieldValueSchema)),
+  }),
   v.object({
     kind: v.literal('issue'),
     id: v.string(),
@@ -48,6 +57,7 @@ const item = v.variant('kind', [
     number: v.number(),
     title: v.string(),
     closeReason: v.nullable(v.string()),
+    fieldValues: v.optional(v.array(projectFieldValueSchema)),
   }),
 ])
 // Persisted project and view records can include older public fields alongside these current fields.
@@ -70,6 +80,7 @@ const project: v.GenericSchema<unknown, ProjectListEntry> = v.looseObject({
       }),
     ),
   ),
+  fields: v.optional(v.array(projectFieldSchema)),
   repositories: v.array(v.object({ id: v.string(), name: v.string() })),
   items: v.array(item),
   archivedItems: v.optional(v.array(item)),

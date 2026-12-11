@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { ProjectTableView } from '../views/project-table-view'
+import type { FieldScope } from '../views/project-field-controls'
 import { Input } from '../../../../shadcn/components/ui/input'
 import type { ProjectListEntry } from '../../../../contexts/project/contracts/client.ts'
 import type { ProjectItem } from '../../../../contexts/project/contracts/client.ts'
@@ -18,6 +19,7 @@ export function ProjectItems({
   closeDetail,
   toolbar,
   addItem,
+  fieldScope,
 }: {
   project: ProjectListEntry
   itemId?: string
@@ -31,6 +33,7 @@ export function ProjectItems({
   closeDetail: ReactNode
   toolbar?: ReactNode
   addItem?: ReactNode
+  fieldScope?: FieldScope
 }) {
   const archivedItems = useMemo(() => project.archivedItems ?? [], [project.archivedItems])
   const selectedArchived = archivedItems.find((item) => item.id === itemId)
@@ -63,6 +66,8 @@ export function ProjectItems({
           view={{ name: archived ? '已封存項目' : '所有項目', filter, sort: 'source' }}
           renderItem={renderItem}
           footer={addItem}
+          fields={project.fields}
+          fieldScope={fieldScope}
           emptyText={filter ? '沒有符合的項目。' : '尚無可見項目。'}
         />
         {itemId && (
