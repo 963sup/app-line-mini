@@ -13,7 +13,10 @@ export async function changeTeamMembership(
   subject: string,
   input: MembershipCommand,
   store: TeamMembershipStore,
-) {
+): Promise<
+  | { status: 'ok'; version: number }
+  | { status: 'forbidden' | 'conflict' | 'invalid' }
+> {
   const { accountId, expectedVersion, teamId, userId } = input
   const state = await store.read(accountId)
   if (!state || !mayManageOwners(subject, state)) return { status: 'forbidden' }

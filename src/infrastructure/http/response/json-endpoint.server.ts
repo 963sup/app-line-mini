@@ -55,12 +55,13 @@ export function contractJsonEndpoint<
     http: NonNullable<OperationContract['http']>
   } & OperationOutput<v.InferOutput<I>, O>,
   invoke: (input: v.InferOutput<I>) => Promise<v.InferInput<O>>,
+  errors: Readonly<Record<string, number>> = {},
 ) {
   return jsonEndpoint(
     request,
     (value) => v.parse(contract.input, value),
     async (input) => v.parse(operationOutputFor(contract, input), await invoke(input)),
-    {},
+    errors,
     contract.http.status,
   )
 }

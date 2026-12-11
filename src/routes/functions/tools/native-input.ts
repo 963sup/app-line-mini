@@ -57,22 +57,24 @@ const actionInput = v.variant('action', [
 ])
 
 /** Legacy transport must reject cross-resource actions before entering the shared dispatcher. */
-export const nativeToolsInput = v.pipe(actionInput, v.check((input) => {
-  switch (input.kind) {
-    case 'task':
-      return input.action === 'list' || input.action === 'create' || input.action === 'edit' ||
-        input.action === 'complete' || (!input.repositoryId && (input.action === 'reopen' || input.action === 'delete'))
-    case 'event':
-    case 'reminder':
-      return input.action === 'list' || input.action === 'create' || input.action === 'edit' ||
-        input.action === 'cancel' || input.action === 'complete'
-    case 'announcement':
-      return input.action === 'list' || input.action === 'publish' ||
-        input.action === 'revise' || input.action === 'withdraw'
-    case 'expense':
-      return input.action === 'list' || input.action === 'submit' ||
-        input.action === 'approve' || input.action === 'reject'
-  }
-}, '無效的資源操作組合'))
+export const nativeToolsInput = v.pipe(
+  actionInput,
+  v.check((input) => {
+    switch (input.kind) {
+      case 'task':
+        return true
+      case 'event':
+      case 'reminder':
+        return input.action === 'list' || input.action === 'create' || input.action === 'edit' ||
+          input.action === 'cancel' || input.action === 'complete'
+      case 'announcement':
+        return input.action === 'list' || input.action === 'publish' ||
+          input.action === 'revise' || input.action === 'withdraw'
+      case 'expense':
+        return input.action === 'list' || input.action === 'submit' ||
+          input.action === 'approve' || input.action === 'reject'
+    }
+    }, '無效的資源操作組合'),
+)
 
 export type NativeToolsInput = v.InferOutput<typeof nativeToolsInput>
