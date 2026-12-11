@@ -19,7 +19,10 @@ export type ManageRepositoryAccessCommand =
 export async function manageAccess(
   command: ManageRepositoryAccessCommand,
   store: ManageRepositoryAccess,
-) {
+): Promise<
+  | ({ status: 'ok' } & NonNullable<Awaited<ReturnType<ManageRepositoryAccess['inspect']>>>)
+  | { status: 'ok' | 'forbidden' | 'conflict' | 'invalid' }
+> {
   const settings = await store.inspect('repositoryId' in command ? command.repositoryId : undefined)
   if (!settings) return { status: 'forbidden' }
   if (command.action === 'inspect') return { status: 'ok', ...settings }

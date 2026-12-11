@@ -12,7 +12,9 @@ const input = v.intersect([
   v.object({
     subject: id,
     teamId: v.optional(id),
-    repositoryId: v.optional(v.pipe(v.string(), v.regex(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i))),
+    repositoryId: v.optional(
+      v.pipe(v.string(), v.regex(/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i)),
+    ),
   }),
 ])
 

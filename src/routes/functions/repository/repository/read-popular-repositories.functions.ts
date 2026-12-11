@@ -10,5 +10,8 @@ export const readPopularRepositories = createServerFn({ method: 'GET' })
   .middleware([operationResponse])
   .validator((data: unknown) => v.parse(contract.input, data))
   .handler(async ({ data }) =>
-    v.parse(contract.output, await withPrincipal(getRequest(), data, readPopularRepositoryProjectionForActor)),
+    v.parse(
+      contract.output,
+      await withPrincipal(getRequest(), data, readPopularRepositoryProjectionForActor),
+    ),
   )

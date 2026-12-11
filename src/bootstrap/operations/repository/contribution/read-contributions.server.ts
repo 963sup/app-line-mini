@@ -22,10 +22,16 @@ export function repositoryContributors(
   return readRepositoryContributors(adminFirestore(), actor.subject, input)
 }
 
-export async function contributionSummaryForActor(actor: Principal, input: Parameters<typeof contributionSummary>[1]) {
+export async function contributionSummaryForActor(
+  actor: Principal,
+  input: Parameters<typeof contributionSummary>[1],
+) {
   return { status: 'ok' as const, ...(await contributionSummary(actor, input)) }
 }
 
-export async function contributionDetailsForActor(actor: Principal, input: Parameters<typeof contributionDetails>[1]) {
+export async function contributionDetailsForActor(
+  actor: Principal,
+  input: Parameters<typeof contributionDetails>[1],
+) {
   return { status: 'ok' as const, ...(await contributionDetails(actor, input)) }
 }

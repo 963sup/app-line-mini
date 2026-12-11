@@ -17,8 +17,15 @@ function fileInput(action: 'create' | 'revise') {
 }
 
 const output = v.union([
-  v.object({ status: v.literal('ok'), fileId: v.string(), revisionId: v.string(), version: v.number() }),
-  v.object({ status: v.picklist(['invalid', 'conflict', 'forbidden', 'not-found', 'unauthenticated']) }),
+  v.object({
+    status: v.literal('ok'),
+    fileId: v.string(),
+    revisionId: v.string(),
+    version: v.number(),
+  }),
+  v.object({
+    status: v.picklist(['invalid', 'conflict', 'forbidden', 'not-found', 'unauthenticated']),
+  }),
 ])
 
 const actions = {

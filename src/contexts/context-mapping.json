@@ -1,4 +1,10 @@
 {
+  "iam/contracts/operations/invitation/invitation-input.ts": [
+    "account"
+  ],
+  "iam/contracts/operations/membership/change-owner-eligibility.contract.ts": [
+    "account"
+  ],
   "iam/contracts/operations/membership/change-owner-eligibility.input.ts": [
     "account"
   ],
@@ -35,7 +41,13 @@
   "project/contracts/operations/project/manage-project.contract.ts": [
     "account"
   ],
+  "repository/contracts/operations/access/manage-access.contract.ts": [
+    "account"
+  ],
   "repository/contracts/operations/access/manage-access.input.ts": [
+    "account"
+  ],
+  "repository/contracts/operations/activity/repository-activity.contract.ts": [
     "account"
   ],
   "repository/contracts/operations/repository/manage-repository.contract.ts": [

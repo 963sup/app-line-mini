@@ -9,10 +9,12 @@ export const contract = {
   output: v.union([
     v.object({
       status: v.literal('ok'),
-      repositories: v.array(v.object({
-        ...repositoryProjectionFields,
-        activity: v.nullable(v.object({ days: v.array(v.number()), starred: v.boolean() })),
-      })),
+      repositories: v.array(
+        v.object({
+          ...repositoryProjectionFields,
+          activity: v.nullable(v.object({ days: v.array(v.number()), starred: v.boolean() })),
+        }),
+      ),
     }),
     v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) }),
   ]),

@@ -11,7 +11,10 @@ export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])
   .validator((data: unknown) => v.parse(contract.input, data))
   .handler(async ({ data }) =>
-    v.parse(operationOutputFor(contract, data), await withPrincipal(getRequest(), data, readStarsForActor)),
+    v.parse(
+      operationOutputFor(contract, data),
+      await withPrincipal(getRequest(), data, readStarsForActor),
+    ),
   )
 
 export { readPopularRepositories } from '../repository/read-popular-repositories.functions.ts'

@@ -8,7 +8,11 @@ export const contract = {
   http: { method: 'GET', path: '/api/repository/', status: 200 },
   input: v.object({ ownerId: id }),
   output: v.union([
-    v.object({ status: v.literal('ok'), canCreate: v.boolean(), repositories: v.array(v.object(repositoryProjectionFields)) }),
+    v.object({
+      status: v.literal('ok'),
+      canCreate: v.boolean(),
+      repositories: v.array(v.object(repositoryProjectionFields)),
+    }),
     v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) }),
   ]),
 } as const

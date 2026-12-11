@@ -7,7 +7,10 @@ export const contract = {
   http: { method: 'POST', path: '/api/repository/', status: 200 },
   input: v.object({ ownerId: id, name: id }),
   output: v.union([
-    v.object({ status: v.literal('ok'), repository: v.object({ id: v.string(), name: v.string() }) }),
+    v.object({
+      status: v.literal('ok'),
+      repository: v.object({ id: v.string(), name: v.string() }),
+    }),
     v.object({ status: v.picklist(['invalid', 'forbidden', 'conflict', 'unauthenticated']) }),
   ]),
 } as const

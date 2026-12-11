@@ -17,13 +17,20 @@ const historyOutput = v.union([
   v.object({
     status: v.literal('ok'),
     files: v.optional(v.undefined()),
-    revisions: v.array(v.object({
-      ...summary,
-      content: v.optional(v.string()),
-      file: v.optional(v.object({
-        path: v.string(), name: v.string(), size: v.number(), sha256: v.string(),
-      })),
-    })),
+    revisions: v.array(
+      v.object({
+        ...summary,
+        content: v.optional(v.string()),
+        file: v.optional(
+          v.object({
+            path: v.string(),
+            name: v.string(),
+            size: v.number(),
+            sha256: v.string(),
+          }),
+        ),
+      }),
+    ),
   }),
   failure,
 ])
@@ -45,5 +52,7 @@ export const contract = {
   authentication: 'required',
   actions,
   input: v.union([actions.list.input, actions.history.input]),
-  outputFor(input: { fileId?: string }) { return input.fileId === undefined ? listOutput : historyOutput },
+  outputFor(input: { fileId?: string }) {
+    return input.fileId === undefined ? listOutput : historyOutput
+  },
 } as const

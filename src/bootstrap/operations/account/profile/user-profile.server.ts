@@ -28,7 +28,7 @@ export async function changeUserProfile(
   }
   if (command.action === 'delete') {
     const removed = await removeFirestoreProfile(subject)
-    return { status: removed ? 'ok' : 'conflict' }
+    return removed ? { status: 'ok' } : { status: 'conflict' }
   }
   const renamed = await renameFirestoreProfile(subject, command.name, command.bio, command.details)
   return renamed

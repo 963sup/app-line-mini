@@ -42,6 +42,7 @@
   "tests/architecture/verification-suites.test.mjs",
   "tests/contract/core-foundation.test.ts",
   "tests/contract/vite-development.test.ts",
+  "tests/integration/access-activity-operation-contracts.test.ts",
   "tests/integration/atomic-operation-contracts.test.ts",
   "tests/integration/native-tools-input.test.ts",
   "tests/integration/non-project-granularity.test.ts",

@@ -26,10 +26,19 @@ export function readRepositoryRowsForActor(actor: Principal, input: { ownerId: s
   return repositoryRows(adminFirestore(), actor.subject, input.ownerId)
 }
 
-export async function readPopularRepositoryProjectionForActor(actor: Principal, input: { ownerId: string }) {
-  return { status: 'ok' as const, repositories: await readPopularRepositoriesForActor(actor, input) }
+export async function readPopularRepositoryProjectionForActor(
+  actor: Principal,
+  input: { ownerId: string },
+) {
+  return {
+    status: 'ok' as const,
+    repositories: await readPopularRepositoriesForActor(actor, input),
+  }
 }
 
-export async function readRepositoryRowsProjectionForActor(actor: Principal, input: { ownerId: string }) {
+export async function readRepositoryRowsProjectionForActor(
+  actor: Principal,
+  input: { ownerId: string },
+) {
   return { status: 'ok' as const, repositories: await readRepositoryRowsForActor(actor, input) }
 }

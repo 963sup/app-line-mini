@@ -6,4 +6,7 @@ export type ChangeEligibility = (
   version: number,
   update: (facts: Eligibility) => Eligibility,
   userToVerify?: string,
-) => Promise<{ status: string; version?: number }>
+) => Promise<
+  | { status: 'ok'; version: number }
+  | { status: 'invalid' | 'forbidden' | 'conflict' | 'last-owner' }
+>
