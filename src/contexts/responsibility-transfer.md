@@ -1,6 +1,6 @@
 # Bounded Context 職責移交映射
 
-以 f8c3745 為盤點基準。20 項逐筆依 [0022](../../docs/decisions/README.md#decision-0022) 與其前序決策裁定。切換維持已發布的路徑、來源識別及交易，在 [M06／M07](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣) 核對實際差異。
+以 f8c3745 為盤點基準。20 項逐筆依 [0022](../../docs/decisions/README.md#decision-0022) 與其前序決策裁定。切換維持已發布的路徑、來源識別及交易，在 [M06／M07](../../docs/development/architecture.md#變更與驗收) 核對實際差異。
 
 | # | Context | 來源能力及權威證據 | 裁定與生效範圍 |
 | --- | --- | --- | --- |
@@ -35,4 +35,4 @@ Graphify 本機圖譜以來源路徑追蹤審核、工具、摘要、庫內 Run 
 
 ## 0022 切換證據
 
-Graphify 重新建立依賴圖，Repomix 1.19.0 重新封裝上下文與接線，TypeScript Native LSP 7.0.2 核對 11 個代表性符號的來源及引用。AST 逐筆比對，152 個原框架入口與 13 筆具名直接跨域依賴保留。新增五個 HTTP 入口與五個領域根集合。原有兩個 LINE 群聊根的實體名稱保留，唯一所有者改為 Conversation。兩份正式建置的 59 組 RPC ID 與 handler 名稱一致，32 組原 HTTP 方法及路徑全部保留。[V2 遷移證據](../../docs/development/architecture-change-v2.md#0022-領域權責切換) · [運算及交易驗證](../../tests/integration/context-activation.test.ts)
+Graphify 重新建立依賴圖，Repomix 1.19.0 重新封裝上下文與接線，TypeScript Native LSP 7.0.2 核對 11 個代表性符號的來源及引用。AST 逐筆比對，152 個原框架入口與 13 筆具名直接跨域依賴保留。新增五個 HTTP 入口與五個領域根集合。原有兩個 LINE 群聊根的實體名稱保留，唯一所有者改為 Conversation。兩份正式建置的 59 組 RPC ID 與 handler 名稱一致，32 組原 HTTP 方法及路徑全部保留。[變更證據](../../docs/development/architecture.md#變更與驗收) · [運算及交易驗證](../../tests/integration/context-activation.test.ts)

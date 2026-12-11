@@ -14,6 +14,6 @@ User、Enterprise、Organization、Team、Repository 為產品的五個基礎治
 
 核對新能力的 Actor、Owner、Resource 與治理關係均有明確來源，不以 UI 層級推導所有權。
 
-現行實作及所有權仍依來源章程；候選實施須依 [V2 架構](../../development/architecture-change-v2.md) 核定並同步生效規範。
+現行實作及所有權仍依來源章程；候選實施須依 [架構](../../development/architecture.md) 核定並同步生效規範。
 
 [account 章程](../../../src/contexts/account/CONTEXT.md) · [iam 章程](../../../src/contexts/iam/CONTEXT.md) · [repository 章程](../../../src/contexts/repository/CONTEXT.md) · [Domain Map](../../../src/contexts/domain-map.md) · [決策索引](../README.md)

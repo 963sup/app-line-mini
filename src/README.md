@@ -1,6 +1,6 @@
 # 原始碼導覽
 
-依變更責任選擇目錄。本文件是全庫原始碼的導覽及安置索引，不取代各層規範。[現行架構](../docs/development/architecture.md) · [V2 目標架構](../docs/development/architecture-change-v2.md) · [src 指引](AGENTS.md) · [專案根指引](../AGENTS.md)。V2 目標規則須完成遷移與驗收才生效。
+依變更責任選擇目錄。本文件是全庫原始碼的導覽及安置索引，不取代各層規範。[現行架構](../docs/development/architecture.md) · [src 指引](AGENTS.md) · [專案根指引](../AGENTS.md)。
 
 ## 目錄結構
 
@@ -79,7 +79,7 @@ flowchart TD
 
 ## Runtime 與一致性管理
 
-Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許 Browser Bundle 載入服務端實作。業務授權、狀態與不變量由來源 Context 持有，Adapter 實作 I/O，Bootstrap 組裝。既有受控 Firebase 直連依 Security Rules 及來源政策驗收。LINE 瀏覽器原生操作、Webhook、身分驗證與可靠投遞依現行平台規範及 [V2 執行流程](../docs/development/architecture-change-v2.md#執行流程) 區分。
+Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許 Browser Bundle 載入服務端實作。業務授權、狀態與不變量由來源 Context 持有，Adapter 實作 I/O，Bootstrap 組裝。既有受控 Firebase 直連依 Security Rules 及來源政策驗收。LINE 瀏覽器原生操作、Webhook、身分驗證與可靠投遞依現行平台規範及 [執行流程](../docs/development/architecture.md#執行流程) 區分。
 
 ## 文件權威與治理
 
@@ -88,7 +88,7 @@ Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許
 | 全庫強制規則與作用域   | [根 AGENTS.md](../AGENTS.md)                                                           |
 | 概念架構               | [圖面索引](../docs/architecture/README.md)                                             |
 | 現行分層與依賴         | [architecture.md](../docs/development/architecture.md)                                 |
-| 目標遷移與驗收         | [architecture-change-v2.md](../docs/development/architecture-change-v2.md)             |
+| 變更與驗收             | [變更與驗收](../docs/development/architecture.md#變更與驗收) |
 | 各層開發細節           | 上方八層 README 與有效 AGENTS.md                                                       |
 | 子域、現行與目標所有權 | [Domain Map](contexts/domain-map.md)                                                   |
 | 業務不變量、操作及驗收 | [領域文件閱讀索引](contexts/README.md#領域文件閱讀索引)所列來源章程、詞彙、模型及 Port |

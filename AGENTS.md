@@ -21,14 +21,14 @@
 - **MUST** 維持生效架構的責任邊界、依賴方向、事實所有權、公開契約及業務與安全不變量。
 - **SHOULD** 以第一性原理推導實際需求，依奧卡姆剃刀、極簡主義、KISS、YAGNI 與 Native First，在符合架構約束的可行方案中，選擇滿足當前需求且整體複雜度最低的實作。
 - **MUST** 依用例使用 Actor、Resource、Action、Authorization、Policy、State、Event 的適用語意，分別明確操作主體、資源、意圖、資格、業務允許條件、合法結果及已成立事實。
-- **MUST** 在模組化單體內依 DDD、Ports and Adapters、CQRS 與 Thin Core 維持單一事實所有者；跨域經提供方公開契約。現行邊界依[架構矩陣](docs/development/architecture.md)，V2 逐項驗收後生效。
+- **MUST** 在模組化單體內依 DDD、Ports and Adapters、CQRS 與 Thin Core 維持單一事實所有者；跨域經提供方公開契約。現行邊界依[架構矩陣](docs/development/architecture.md)。
 - **SHOULD** 優先組合現有 TypeScript、TanStack、Firebase、Valibot 及 UI 原語，以來源用例、實際消費者與執行環境決定技術。[模型與技術分工](docs/development/foundational-models.md)
 
 ## 產品與治理
 
 - **MUST** 以 GitHub 的帳戶、資源歸屬、治理及協作旅程作為全庫產品模型，沿用 LINE 的現行身分與交互渠道。
 - **MUST** 新增能力先定位資源、所有者與 Actor，再沿用 IAM 評估操作資格，由來源 Context 判定政策、狀態與事件。[統一治理模型](src/contexts/domain-map.md#統一治理模型)
-- **MUST** 依[現行架構基準](docs/development/architecture.md#現行架構基準)演進產品能力，從[局部開發入口](src/contexts/README.md#從需求找到修改點)工作；出現可重現的架構問題或新的業務不變量時，依 V2 處理受影響範圍。
+- **MUST** 依[現行架構基準](docs/development/architecture.md#現行架構基準)演進產品能力，從[局部開發入口](src/contexts/README.md#從需求找到修改點)工作；出現可重現的架構問題或新的業務不變量時，依來源契約及驗收處理受影響範圍。
 
 ## 全庫不變量
 

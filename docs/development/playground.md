@@ -40,7 +40,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:serve --port 43217"
 | Finance | expense-claim 固定收據、申報與獨立核銷 | Organization 的 Repository | 可操作 |
 | Knowledge | knowledge-entry 擬稿、固定證據、驗證、發布及撤回 | Repository | 部分，正式 API 已接，管理 UI 與分類搜尋待接 |
 
-進一步的公開操作及平台驗收依 [API 清冊](../../src/routes/api/README.md)、[現行架構](architecture.md)和 [V2 採納條件](architecture-change-v2.md#v2-遷移與驗收矩陣)。各來源用例的完整執行期驗收仍依原發布門檻。
+進一步的公開操作及平台驗收依 [API 清冊](../../src/routes/api/README.md)、[現行架構](architecture.md)和 [驗收條件](architecture.md#變更與驗收)。各來源用例的完整執行期驗收仍依原發布門檻。
 
 ## 驗收紀錄
 

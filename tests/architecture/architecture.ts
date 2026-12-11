@@ -798,11 +798,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       if (!['firebase-admin/firestore', 'firebase/firestore'].includes(call.package ?? '')) continue
       if (includeView) persistence.push({ source: pathOf(file), ...call })
       const collection = call.resourcePath?.[0]
-      if (
-        layer === 'bootstrap' &&
-        area === 'operations' &&
-        call.package === 'firebase-admin/firestore'
-      )
+      if (layer === 'bootstrap' && call.package === 'firebase-admin/firestore')
         assert.ok(
           call.api !== 'collection' && call.api !== 'doc',
           location + ' 集合與文件讀寫應經來源持久化 Adapter',
@@ -810,7 +806,6 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       const owner = collection && ownedCollections.get(collection)
       const storageArea =
         (layer === 'infrastructure' && area === 'persistence') ||
-        (layer === 'bootstrap' && area === 'dependencies') ||
         (layer === 'infrastructure' && area === 'messaging' && group === 'event-bus')
       if (call.package === 'firebase-admin/firestore' && storageArea && collection)
         assert.ok(owner, location + ' Firestore 集合缺少所有權宣告 ' + collection)

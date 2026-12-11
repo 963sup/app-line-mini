@@ -14,4 +14,4 @@
 
 對外傳輸沿用原有身分及來源授權組裝。新記錄固定其 Repository 歸屬世代，Automation 同時固定兩端世代。移出後轉回原 Owner 仍不能重開舊記錄，也不能重播成第二筆執行。新資料的歸屬、身份及寫入入口由各來源 Context 維護；不得把來源 File、Wiki、Issue、Milestone、Actions 或 Contract Evidence 複製成另一份可變事實。有效期限、跨帳戶委派與更廣的受眾權限須另依業務旅程決定。
 
-[移交映射](../../../src/contexts/responsibility-transfer.md) · [Domain Map](../../../src/contexts/domain-map.md) · [V2 遷移規範](../../development/architecture-change-v2.md)
+[移交映射](../../../src/contexts/responsibility-transfer.md) · [Domain Map](../../../src/contexts/domain-map.md) · [變更規範](../../development/architecture.md)

@@ -3,17 +3,9 @@ import {
   hasInvitationAuthority,
   newInvitation,
   type AccessInvitation,
-  type InvitationTarget,
 } from '../../../domain/access-invitation/access-invitation.ts'
 import type { InvitationCommand } from '../../../contracts/index.ts'
-type InvitationAuthority = { name?: string; version: number; generation: number; archived: boolean }
-type InvitationTransaction = {
-  authority(subject: string, target: InvitationTarget): Promise<InvitationAuthority | undefined>
-  userExists(uid: string): Promise<boolean>
-  usedAttempt(attempt: string): Promise<boolean>
-  record(invitation: AccessInvitation, previous?: AccessInvitation): void
-  grant(invitation: AccessInvitation, version: number): Promise<boolean>
-}
+import type { InvitationTransaction } from '../../ports/out/grant/invitation-transaction.ts'
 
 export async function changeAccessInvitation(
   subject: string,

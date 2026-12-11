@@ -240,6 +240,44 @@ Explore 與 Analytics 透過上述來源契約解析、篩選或聚合；索引�
 
 決策方向：Business（問題及事實）→ Architecture（Context、模型、Port 與契約）→ Technology（Adapter 與原生能力）→ Verification（行為及必要架構證據）。
 
+## 邊界複核
+
+基準為 `93c2f45` 及本次 Composition Root 修正。逐一核對 15 個來源章程、集合清冊、公開契約、具名操作及代表性協作，不以集合數量或靜態邊數判斷 Bounded Context。下列是業務邊界的實作證據與剩餘驗證問題，不是新增能力或移轉資料的決策。
+
+| Context | 可識別的業務所有權與獨立不變量 | 判定與後續問題 |
+| --- | --- | --- |
+| Account | 名冊、Team、身分映射及 Profile 生命週期；有效 Owner 不可被任意清除 | 保留；帳戶事實與 IAM 資格決策分離，刪除需來源清理協作。 |
+| IAM | 當前資格評估、邀請的版本、世代及單次核銷 | 保留；純評估重用來源事實，不建立平行角色紀錄。邀請與 grant 同提交。 |
+| Repository | 來源庫、Issue、Discussion、Wiki、固定提交、分支與庫內 Actions | 保留；庫內版本與 Content 原檔版次仍不同模型，需另驗證分支化範圍。 |
+| Project | Item 身分、收錄、欄位與視圖；收錄／解除不改來源 Issue | 保留；草稿轉正需要 Repository 來源建立與 Item 同提交。 |
+| Contract | 合約生效基準、履約標的與固定證據追溯 | 保留；Issue 關閉不是履約認定，Content 保有原始證據。 |
+| Notification | 收件者 Thread、Watch、已讀與當前派送資格 | 保留；來源事件及外部傳輸不由此擁有。 |
+| Interaction | 外部群組的資源綁定、能力窗口及離群狀態 | 保留；與 Conversation 的收集用途及 Notification 派送決策分離。 |
+| Explore | 來源篩選、搜尋、排序、有界分頁與可見性投影 | 暫保留獨立查詢語意；無自有根集合，不代表無邊界。只在產品語意可合併且驗證等價時調整。 |
+| Conversation | 收集政策、群聊來源、候選、人工決定與已確認事項 | 保留；有效來源、撤權及確認狀態獨立於渠道綁定和目的業務。 |
+| Automation | 同 Owner 跨庫後續工作 Run；來源關閉、兩端資格及重送去重 | 保留；與 Repository 內 Actions 的執行語意可能有共用，暫不合併 Run 所有權。 |
+| Content | 公告發布／撤回、固定 File Revision 與原檔 | 保留；原始內容保存不同於證據採納、Wiki、知識主張。 |
+| Analytics | 目前只對可見 Repository／Project 去重計數；無自有根集合 | 最弱獨立邊界候選。暫保留已具名觀測語意；若無獨立口徑、生命週期或產品需求，不擴成通用分析平台，後續可收斂為讀模型。 |
+| Schedule | 正式行程建立、改期、取消及時間承諾 | 保留；Issue 期限、提醒、聊天提案並非正式預約。 |
+| Finance | 費用申請、另一位 Owner 審核、原幣金額及固定收據 | 保留；與 Contract 價金、Conversation 提案及 Content 原檔分離。 |
+| Knowledge | 主張、固定證據、驗證、發布與撤回 | 保留；與 Wiki 修訂、原檔和聊天摘要不同；需持續證明獨立策展用途。 |
+
+### 靜態依賴與執行期協作
+
+本次 AST 顯示 19 筆 Context 間直接引用、6 組方向及 66 個唯一根集合所有者；這些只證明靜態匯入與持久化所有權，不能表示執行期協作完整。原 Bootstrap 的 Firestore Adapter 已歸回來源 Infrastructure，具名 callback 由 Bootstrap 注入。以下按實際強一致／讀取／事件用途核對高風險協作：
+
+| 具名協作 | 必須維持的契約 | 來源與既有驗收 |
+| --- | --- | --- |
+| Repository 生命週期／移轉與 Account、Content、Contract、Project、Notification | 同交易重驗 Owner／版本，查有保存義務的來源、讀後再清理、拒絕不留異動 | [Repository Adapter](../infrastructure/persistence/repository/firestore/repository.server.ts)、[生命週期](../../tests/integration/repository-lifecycle.test.ts)、[移轉](repository/tests/integration/repository/transfer-repository.test.ts) |
+| Project 草稿轉正 → Repository | 共用 Scope、雙端資格、重送不建立第二個 Issue | [Project Adapter](../infrastructure/persistence/project/firestore/project.server.ts)、[轉正](project/tests/integration/project-item/convert-draft-issue.test.ts) |
+| IAM 邀請 → Account／Repository | Application 裁定邀請狀態；授權及核銷同提交 | [邀請用例](iam/application/commands/grant/access-invitation.ts)、[邀請驗收](../../tests/integration/access-invitations.test.ts) |
+| Contract／Content／Finance／Knowledge | 固定版次、當前來源讀權及各用途政策分開；拒絕不產生新事實 | [合約驗收](contract/tests/integration/contract/write-contract.test.ts)、[來源跨域驗收](../../tests/integration/context-activation.test.ts) |
+| Repository Event → Account／Notification／庫內 Actions | 來源事實及待送同提交，訂閱端獨立語意、冪等重送與撤權 | [訂閱接線](../bootstrap/events/repository-event-bus.server.ts)、[事件重試](../../tests/integration/retry-repository-events.test.ts) |
+| Interaction → Conversation、Notification | 有效綁定及世代、收集用途與派送資格分開 | [群組通知](../../tests/integration/line-group-notifications.test.ts)、[Conversation](../../tests/integration/line-conversation.test.ts) |
+| Automation → Repository | 來源／目的資格、同 Owner、Issue 與 Run 原子成立 | [具名用例](automation/application/commands/follow-up/run-follow-up.ts)、[來源跨域驗收](../../tests/integration/context-activation.test.ts) |
+
+本次不根據上述候選直接拆併 Context，不改資料結構、歷史資料、業務政策或部署邊界。後續裁定須以實際業務旅程、獨立規則、變更原因及原子一致性證據為準。尚需逐一追蹤未重構的 Bootstrap LINE／跨域 operations 與 Adapter 內既有政策；不得因已無直接集合讀寫便宣稱所有 Runtime 耦合消失。
+
 ## 現況取證
 
 以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與六類文件。下列 c5585f7 紀錄是七個候選域的前期設計取樣。歷次複核見[取證紀錄](README.md#歷次取證紀錄)。

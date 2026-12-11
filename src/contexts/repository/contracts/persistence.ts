@@ -87,8 +87,8 @@ export type {
 export type { RepositoryMetadata } from '../domain/repository/metadata.ts'
 
 export { snapshotWorkflow } from '../domain/actions/manual-workflow.ts'
+/** The adapter persists workflow facts, not the workflow Application command. */
 export type { ManualRun } from '../domain/actions/manual-workflow.ts'
-export { executeManualWorkflow } from '../application/commands/actions/manual-workflow.ts'
 export type {
   WorkflowStore,
   WorkflowReceipt,

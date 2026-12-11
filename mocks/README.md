@@ -2,7 +2,7 @@
 
 建立可重建的本機資料、LINE HTTP simulator 與 LIFF Mock；驗收仍使用正式入口與隔離環境。
 
-繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)，[V2](../docs/development/architecture-change-v2.md) 為目標，不因 README 自動生效。
+繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)。
 
 ## 目錄結構
 

@@ -16,6 +16,6 @@
 
 每個切片須能說明來源 ID、作用範圍、權限及撤權後結果；跨範圍讀取不擴張來源授權。
 
-現行實作及所有權仍依來源章程；候選實施須依 [V2 架構](../../development/architecture-change-v2.md) 核定並同步生效規範。
+現行實作及所有權仍依來源章程；候選實施須依 [架構](../../development/architecture.md) 核定並同步生效規範。
 
 [account 章程](../../../src/contexts/account/CONTEXT.md) · [iam 章程](../../../src/contexts/iam/CONTEXT.md) · [repository 章程](../../../src/contexts/repository/CONTEXT.md) · [Domain Map](../../../src/contexts/domain-map.md) · [決策索引](../README.md)

@@ -1,6 +1,6 @@
 # UI 架構驗收
 
-規則來源為[靜態依賴矩陣](architecture.md#靜態依賴)、[職責與驗收矩陣](architecture.md#職責與驗收矩陣)（我們正在前往 [V2 目標架構](architecture-change-v2.md)）和各層 AGENTS.md。本頁記錄檢查方式及需要保留的既有接線。
+規則來源為[靜態依賴矩陣](architecture.md#靜態依賴)、[職責與驗收矩陣](architecture.md#職責與驗收矩陣)和各層 AGENTS.md。本頁記錄檢查方式及需要保留的既有接線。
 
 ## 覆蓋範圍與執行方式
 

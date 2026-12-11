@@ -13,6 +13,6 @@ Announcement 的獨立發布生命週期以 Content 為目標歸屬，前提是�
 
 以一個治理範圍、一筆公告、一次發布與撤回驗證，先核定保管和受眾政策；內容保存仍依 [0005](../README.md#decision-0005)。
 
-現行實作及所有權仍依來源章程；候選實施須依 [V2 架構](../../development/architecture-change-v2.md) 核定並同步生效規範。
+現行實作及所有權仍依來源章程；候選實施須依 [架構](../../development/architecture.md) 核定並同步生效規範。
 
 [content 章程](../../../src/contexts/content/CONTEXT.md) · [notification 章程](../../../src/contexts/notification/CONTEXT.md) · [repository 章程](../../../src/contexts/repository/CONTEXT.md) · [Domain Map](../../../src/contexts/domain-map.md) · [決策索引](../README.md)

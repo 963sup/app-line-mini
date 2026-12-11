@@ -13,6 +13,6 @@ Finance 是正式 Expense Claim、核銷決定及未來結算證明的目標所�
 
 首個切片依 Finance 章程及 [0003](../README.md#decision-0003)，明確裁決責任人、核准資格、幣別、收據保存與異常處置；不提前啟用付款或總帳。
 
-現行實作及所有權仍依來源章程；候選實施須依 [V2 架構](../../development/architecture-change-v2.md) 核定並同步生效規範。
+現行實作及所有權仍依來源章程；候選實施須依 [架構](../../development/architecture.md) 核定並同步生效規範。
 
 [finance 章程](../../../src/contexts/finance/CONTEXT.md) · [contract 章程](../../../src/contexts/contract/CONTEXT.md) · [repository 章程](../../../src/contexts/repository/CONTEXT.md) · [analytics 章程](../../../src/contexts/analytics/CONTEXT.md) · [Domain Map](../../../src/contexts/domain-map.md) · [決策索引](../README.md)

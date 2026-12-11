@@ -17,7 +17,7 @@
   </style>
   <rect x="0" y="0" width="1200" height="1030" rx="0" fill="#f2f6fa"/>
   <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
-  <text x="40" y="38" class="status" text-anchor="start">V2 目標架構｜主要靜態依賴</text>
+  <text x="40" y="38" class="status" text-anchor="start">架構｜主要靜態依賴</text>
   <text x="40" y="89" class="title" text-anchor="start">六邊形架構的靜態依賴方向</text>
   <text x="40" y="125" class="subtitle" text-anchor="start">消費者指向所需公開介面。完整允許清單與生效條件見 V2 矩陣。</text>
   <path d="M40 179 h42" fill="none" stroke="#315d9b" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#static-arrow)"/>
@@ -143,5 +143,5 @@
     <text x="56" y="946" class="body" text-anchor="start">LINE Integration 管理直接 SDK 匯入。Browser 可達模組使用瀏覽器安全的公開介面。</text>
   </g>
   <path d="M40 974 H1160" stroke="#c9d6e4"/>
-  <text x="40" y="998" class="small" text-anchor="start">依據  ·  architecture-change-v2.md「跨邊界依賴矩陣」  ·  現行效力依 architecture.md 及架構檢查。</text>
+  <text x="40" y="998" class="small" text-anchor="start">依據  ·  architecture.md「跨邊界依賴矩陣」  ·  現行效力依 architecture.md 及架構檢查。</text>
 </svg>

@@ -8,7 +8,7 @@ LINE MINI App 與 LINE Official Account 是兩個進入同一套業務能力的�
 
 [使用者與平台設定手冊](../../../../docs/development/line.md)涵蓋 Console、環境變數、操作步驟與驗收。若 Webhook 遭拒，優先核對原始本文與 Messaging Channel secret；若 LINE 身分無法對應，核對 Provider、Channel 與 Account 註冊。擴充時依下方契約查現有入口及測試，只有交付實際用例時才增加 Adapter。
 
-目標分層與採納條件見 [V2 遷移與驗收](../../../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
+目標分層與採納條件見 [變更與驗收](../../../../docs/development/architecture.md#變更與驗收)。
 
 ## 能力、限制與實作矩陣
 

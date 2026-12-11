@@ -13,6 +13,6 @@ Schedule 目標持有正式行程承諾、時段、改期、取消與時間協�
 
 首個正式行程切片依 [0002](../README.md#decision-0002) 核定 Repository 安排權；其他 Scope、週期和資源獨占另依需求評估。
 
-現行實作及所有權仍依來源章程；候選實施須依 [V2 架構](../../development/architecture-change-v2.md) 核定並同步生效規範。
+現行實作及所有權仍依來源章程；候選實施須依 [架構](../../development/architecture.md) 核定並同步生效規範。
 
 [schedule 章程](../../../src/contexts/schedule/CONTEXT.md) · [repository 章程](../../../src/contexts/repository/CONTEXT.md) · [project 章程](../../../src/contexts/project/CONTEXT.md) · [contract 章程](../../../src/contexts/contract/CONTEXT.md) · [Domain Map](../../../src/contexts/domain-map.md) · [決策索引](../README.md)

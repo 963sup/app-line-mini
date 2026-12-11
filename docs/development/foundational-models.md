@@ -2,7 +2,7 @@
 
 供 Codex 與開發者按需閱讀。目的不是增加固定工作流程，而是讓每次變更從同一套業務本質出發，使用現有架構及技術高效交付可驗證的結果。
 
-權威依 [根層指引](../../AGENTS.md)、[src 指引](../../src/AGENTS.md)、[現行架構](architecture.md)與來源 Context；本文件說明如何推導，不重新定義業務章程、依賴矩陣、工具規則或發布狀態。[V2 目標架構](architecture-change-v2.md) 仍須完成遷移驗收才生效。
+權威依 [根層指引](../../AGENTS.md)、[src 指引](../../src/AGENTS.md)、[現行架構](architecture.md)與來源 Context；本文件說明如何推導，不重新定義業務章程、依賴矩陣、工具規則或發布狀態。
 
 [基礎模型圖](../architecture/foundational-models.svg)以關閉 Issue 串起三個模型與驗證。
 

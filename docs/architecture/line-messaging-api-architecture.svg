@@ -104,5 +104,5 @@
     <text x="56" y="809" class="body" text-anchor="start">HTTP 200 確認本次 Webhook 接收處理。各工作分別記錄平台接受、拒絕或結果未確認。</text>
   </g>
   <path d="M40 849 H1160" stroke="#c9d6e4"/>
-  <text x="40" y="873" class="small" text-anchor="start">依據  ·  LINE Integration 清冊  ·  receive.server.ts  ·  line-worker.server.ts  ·  V2 M03 批次處理驗收</text>
+  <text x="40" y="873" class="small" text-anchor="start">依據  ·  LINE Integration 清冊  ·  receive.server.ts  ·  line-worker.server.ts  ·  批次處理驗收</text>
 </svg>

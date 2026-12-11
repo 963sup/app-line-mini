@@ -2,7 +2,7 @@
 
 驗證正式入口、跨域、平台、架構及瀏覽器；純單一 Context 業務測試跟隨來源。
 
-繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)，[V2](../docs/development/architecture-change-v2.md) 為目標，不因 README 自動生效。
+繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)。
 
 ## 目錄結構
 

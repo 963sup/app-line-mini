@@ -7,7 +7,7 @@
 | 任務                 | 現有入口                                                                                                                                                                                                                                                             |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 產品能力與使用者流程 | [Context 索引](../src/contexts/README.md)、[路由導覽](../src/routes/README.md)                                                                                                                                                                                       |
-| 架構                 | [圖面索引](architecture/README.md)、[現行架構](development/architecture.md)、[V2 目標](development/architecture-change-v2.md)                                                                                                                                        |
+| 架構                 | [圖面索引](architecture/README.md)、[現行架構](development/architecture.md)                                                                                                                                        |
 | 查找、提出或更新決策 | [編號決策索引](decisions/README.md)                                                                                                                                                                                                                                  |
 | 能力設計             | [GroupScribe](design/groupscribe-capability-extraction.md)、[LINE 交互](design/line-group-interaction.md)、[群組訊息治理](design/line-group-message-policy.md)、[交談架構雛形](design/line-conversation-architecture.md)、[指派通知](design/notification-threads.md) |
 | 開發                 | [依任務選開發指南與工具](development/README.md#任務路由矩陣)、[Operation 開發](development/operations.md)                                                                                                                                                            |
@@ -33,7 +33,7 @@
 ## 維護與驗收
 
 - 文件名稱採 kebab-case。目錄入口用 `README.md`；局部獨有的代理規則放在最近共同父層的 `AGENTS.md`。
-- 變更決策時同步來源規格及受影響引用。區分現行、候選、已驗收與歷史狀態；V2 各項完成遷移及驗收後才生效。引用文件不授予部署或正式寫入權限。
+- 變更決策時同步來源規格及受影響引用。區分現行、候選、已驗收與歷史狀態；責任變更需有相應驗收證據。引用文件不授予部署或正式寫入權限。
 - 數據、圖譜及測試結果記錄版本、環境、命令和範圍。規範衝突或證據不足時標明差異，回查來源所有者與實作。
 - 更名、移動或更改標題時，核對路徑、錨點與自動化引用。現行架構矩陣、Operation 指南與 API 路由表沿用既有位置。
 - 依[驗收入口](development/pnpm.md#驗收入口)核對連結、命令及權責一致性。本頁格式以 `pnpm exec prettier --check docs/README.md` 驗證。

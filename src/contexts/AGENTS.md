@@ -7,7 +7,7 @@
 - **MUST** 來源章程連到模組規格與驗收；新增跨域消費者時維護[具名映射](context-mapping.json)，集合所有權登記在來源 Context 的 firestore-collections.json，Context 內整合測試沿用[交易驗收](../../tests/integration/AGENTS.md)。
 - **MUST** 從 [局部開發入口](README.md#從需求找到修改點)選擇相關章程、模型或 Port。新增 Domain Module 時按實際用例查[現行能力矩陣](../../docs/development/architecture.md#領域模組的開發基線)，沿用適用公開契約與正式入口，核對受影響的不變量、授權、交易及公開契約；變更所有權或生效狀態時同步維護索引與資料清冊。
 - **MUST NOT** 以候選操作或空集合清冊授予依賴。
-- **MUST** 現行接線依[生效矩陣](../../docs/development/architecture.md)，權威移交先通過適用的 [V2 遷移驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
+- **MUST** 現行接線依[生效矩陣](../../docs/development/architecture.md)，權威移交先通過適用的 [變更驗收](../../docs/development/architecture.md#變更與驗收)。
 - **MUST** Resource Relationship 依 [Domain Map](domain-map.md#resource-relationship) 的具名來源；投影持有衍生輸出與重建責任，來源持有原始事實、關係寫入與當前揭露資格。
 
 ## Operation 與資源邊界

@@ -73,3 +73,8 @@ export {
   projectVersionResource,
   type VersionResource,
 } from '../application/queries/version-control/read-version-resource.ts'
+
+export {
+  readManualWorkflow,
+  retryManualWorkflows,
+} from '../application/commands/actions/manual-workflow.ts'

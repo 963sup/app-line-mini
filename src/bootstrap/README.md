@@ -140,7 +140,7 @@ Runtime 呼叫不表示 A 靜態匯入 B 的私有用例。跨域交易失敗須
 
 Repository 寫入與排程共用事件接線。排程入口協調 Repository 事件重送、Account 身分清理及 LINE outbox 派送。Firebase 管理操作維持環境隔離，Webhook、Worker 及排程依正式入口選用 LINE 能力。
 
-LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派送資格依 Account、Interaction、Notification 等來源政策，IAM 依可信 Principal 授權。保留現有 Token Exchange 與 Firebase Session 分離、Webhook Route → Bootstrap → LINE 驗簽 Adapter 接線；驗簽成功後才分派或持久收件。即時 Reply、Push、Service Message 分別遵循既有協定與重試政策，不將所有外部操作套用同一重試策略。排程與 Worker 不得繞過來源用例的業務資格及資料所有權。具體遷移依 [V2](../../docs/development/architecture-change-v2.md) 與 [LINE Integration](../infrastructure/integrations/line/AGENTS.md)。
+LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派送資格依 Account、Interaction、Notification 等來源政策，IAM 依可信 Principal 授權。保留現有 Token Exchange 與 Firebase Session 分離、Webhook Route → Bootstrap → LINE 驗簽 Adapter 接線；驗簽成功後才分派或持久收件。即時 Reply、Push、Service Message 分別遵循既有協定與重試政策，不將所有外部操作套用同一重試策略。排程與 Worker 不得繞過來源用例的業務資格及資料所有權。具體變更依 [架構](../../docs/development/architecture.md) 與 [LINE Integration](../infrastructure/integrations/line/AGENTS.md)。
 
 ## 開發範例
 
@@ -154,10 +154,16 @@ LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派�
 | LINE Webhook 接線 | operations/line-messaging/ |
 | 業務不變量或 Firestore 單域讀寫 | 來源 Context 或資料所有者 Adapter，不放 Bootstrap |
 
-範例為現有目錄與責任定位，不宣告所有 V2 遷移已完成。
+範例為現有目錄與責任定位，不宣告所有 變更已完成。
 
 ## 驗收
 
 從具名操作的正式入口核對成功、拒絕和回應。交易變更用隔離 Emulator 驗證提交、版本競爭及回滾。事件接線另驗證訂閱者失敗、重送與恢復。
 
 共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
+
+## 現行責任修正
+
+原 dependencies/*/firestore 中的來源資料 Adapter 已移入 [Infrastructure Persistence](../infrastructure/persistence/README.md)，保留既有 provider 的具名接線路徑，不改發布契約或資料模型。Repository、Project、Account、IAM、Content、Contract、Notification 的跨所有者能力透過明確的 callback 注入，持續使用原 TransactionScope；禁止 Bootstrap 直接操作集合及文件。Repository Workflow 的讀取及重試編排由來源 Application 持有，IAM 邀請命令也由 Application 接受 Adapter 提供的交易 Port。
+
+此修正處理持久化錯置與相關執行期接線，不宣稱所有 operations/ 的業務編排或各 Adapter 內既有政策已完成逐一抽離。剩餘責任依 [Domain Map 邊界複核](../contexts/domain-map.md#邊界複核) 的實際業務不變量及驗收逐項處理。

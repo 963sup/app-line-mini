@@ -8,7 +8,7 @@
 | [repository](repository/)、[project](project/) | 資源、治理、來源讀寫及跨域協作 |
 | [content](content/)、[contract](contract/)、[notification](notification/) | 來源資料及事件消費依賴 |
 
-具名 provider 可在當次交易組合多個所有者的 Port，具體持久化由 [Infrastructure Persistence](../../infrastructure/persistence/README.md) 或現行架構允許的來源提供者承接。現行 Firestore 接線包含歷史安排；集合所有權依來源清冊與架構驗證器，不能從目錄名稱推定額外寫入權。
+具名 provider 可在當次交易組合多個所有者的 Port，具體持久化由 [Infrastructure Persistence](../../infrastructure/persistence/README.md) 承接。原有 firestore/ 路徑保留薄型 provider 接線，不持有 Firestore 集合或文件讀寫。集合所有權依來源清冊與架構驗證器。
 
 生命週期：無狀態 SDK 可重用；Principal、交易 Scope 及請求狀態限當次執行。可重試交易回呼內不執行不可回滾的外部效果。
 

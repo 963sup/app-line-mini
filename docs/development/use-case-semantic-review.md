@@ -1,6 +1,6 @@
 # 逐用例語意審查清冊
 
-基準為 `67e8d612` 的工作樹。現行所有權與跨層約束依 [架構基準](architecture.md) 和各作用域指引。V2 規則依[遷移與驗收矩陣](architecture-change-v2.md#v2-遷移與驗收矩陣)的採納狀態適用。逐用例從[傳輸意圖清冊](operations.md#傳輸入口與意圖的雙向對照)及[事件、作業及維運入口](operations.md#internal-的事件作業及維運入口)追到來源政策與提交。以下有逐案證據者才計入審查。
+基準為 `67e8d612` 的工作樹。現行所有權與跨層約束依 [架構基準](architecture.md) 和各作用域指引。變更依[驗收規則](architecture.md#變更與驗收)驗收。逐用例從[傳輸意圖清冊](operations.md#傳輸入口與意圖的雙向對照)及[事件、作業及維運入口](operations.md#internal-的事件作業及維運入口)追到來源政策與提交。以下有逐案證據者才計入審查。
 
 工作期間基準前進至 `49edd84`。差異涵蓋 Playground 及正式行程新介面。已從行事曆頁沿 HTTP 契約重讀並修改正式行程；其他新增 Playground 旅程仍待逐案核對。原 Schedule 的 UTC 時段政策維持原樣。後續依已採納的 [0023 Content File 所有權裁決](../decisions/accepted/0023-content-file-ownership.md)，File 從 Repository 移交 Content，以下以移交後的模組歸屬列示；移交前的測試結果保留其當時基準。
 
@@ -151,4 +151,4 @@ LINE Webhook 與 worker 的 21 項定向案例已驗證原文驗簽、同批先�
 ## 待釐清
 
 - Content File 先上傳原檔，再提交固定版本。已知被拒絕與相同意圖重送時會清除多餘物件。Firestore 提交結果未知或 Storage 清理失敗時，尚無經驗證的對帳及回收路徑。回收須能證明物件沒有被任何已提交的固定版本引用。
-- 非本機 LINE 真實送達、正式 Firebase App Check 與存取規則等證據依現行 V2 驗收矩陣取得。隔離案例只證明平台介面與應用端可觀察結果。
+- 非本機 LINE 真實送達、正式 Firebase App Check 與存取規則等證據依現行 驗收矩陣取得。隔離案例只證明平台介面與應用端可觀察結果。

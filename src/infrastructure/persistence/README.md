@@ -9,7 +9,7 @@
 | [interaction](interaction/) | 群組綁定持久化 |
 | [repository](repository/) | Repository 來源持久化 |
 
-從 [Context 索引](../../contexts/README.md) 定位來源 `firestore-collections.json` 和 `contracts/persistence.ts`（存在時），再由 [Bootstrap 依賴提供者](../../bootstrap/dependencies/README.md) 查交易與消費者。既有依賴提供者仍有現行允許的持久化接線；以架構矩陣及集合所有權檢查為準，不把所有 Firestore 呼叫機械搬移。
+從 [Context 索引](../../contexts/README.md) 定位來源 `firestore-collections.json` 和 `contracts/persistence.ts`（存在時），再由 [Bootstrap 依賴提供者](../../bootstrap/dependencies/README.md) 查交易與消費者。資料讀寫實作歸本目錄；Bootstrap 的 provider 僅注入具名來源能力、用例與交易範圍。所有 Firestore 集合及文件讀寫遵循來源清冊與架構檢查。
 
 技術共用只承擔相同的交易、分頁或資料轉換語意，不共用業務授權及狀態轉移。
 

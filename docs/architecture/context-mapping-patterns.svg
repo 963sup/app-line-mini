@@ -71,5 +71,5 @@
     <text x="56" y="691" class="body" text-anchor="start">映射模式描述語意關係。同步查詢、交易與事件各有自己的執行期與失敗語意。</text>
   </g>
   <path d="M40 729 H1160" stroke="#c9d6e4"/>
-  <text x="40" y="753" class="small" text-anchor="start">依據  ·  Domain Map「Context Mapping Patterns」  ·  architecture-change-v2.md「Context 內部構件與跨域協作」</text>
+  <text x="40" y="753" class="small" text-anchor="start">依據  ·  Domain Map「Context Mapping Patterns」  ·  architecture.md「Context 內部構件與跨域協作」</text>
 </svg>

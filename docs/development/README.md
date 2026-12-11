@@ -27,7 +27,7 @@
 
 ## 指南索引
 
-- 確認現行邊界與構件位置時查[架構矩陣](architecture.md)及[構件放置](context-structure.md)。評估遷移條件時查 [V2 目標架構](architecture-change-v2.md)。
+- 確認現行邊界與構件位置時查[架構矩陣](architecture.md)及[構件放置](context-structure.md)。
 - 核對執行環境與型別設定時查 [pnpm／Node](pnpm.md) 及 [TypeScript](typescript.md)。調整靜態規則或格式時查 [Oxlint](oxlint.md) 或 [Prettier](prettierrc.md)。
 - 調整前端建置時查 [Vite](vite.md)，調整伺服器建置時查 [Nitro](nitro.md)。
 

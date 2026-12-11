@@ -74,5 +74,5 @@
   </g>
   <path d="M40 907 H1160" stroke="#c9d6e4"/>
   <text x="40" y="931" class="small" text-anchor="start">閱讀方式  ·  框線標示責任分組。匯入、業務所有權及執行流程各有專圖。</text>
-  <text x="40" y="953" class="small" text-anchor="start">依據  ·  architecture.md  ·  architecture-change-v2.md  ·  Domain Map</text>
+  <text x="40" y="953" class="small" text-anchor="start">依據  ·  architecture.md  ·  Domain Map</text>
 </svg>

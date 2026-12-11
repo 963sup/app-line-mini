@@ -1,6 +1,6 @@
 # 產品 Playground
 
-Playground 是產品展示、能力探索、互動實驗與旅程設計的共用工作區。從 `/tools` 進入，沿用實際登入者、正式頁面與公開操作契約。現行架構約束與候選規則的採納條件分別見[生效架構](../development/architecture.md)與 [V2 驗收矩陣](../development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
+Playground 是產品展示、能力探索、互動實驗與旅程設計的共用工作區。從 `/tools` 進入，沿用實際登入者、正式頁面與公開操作契約。架構約束與變更驗收見[架構](../development/architecture.md)。
 
 ## 資訊架構
 

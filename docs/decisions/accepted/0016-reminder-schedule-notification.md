@@ -13,6 +13,6 @@
 
 最小切片為一次性提醒、取消、到期及重送；實際交付需另核定 Scope、時區與投遞政策。關聯 [0002](../README.md#decision-0002)、[0013](../README.md#decision-0013)。
 
-現行實作及所有權仍依來源章程；候選實施須依 [V2 架構](../../development/architecture-change-v2.md) 核定並同步生效規範。
+現行實作及所有權仍依來源章程；候選實施須依 [架構](../../development/architecture.md) 核定並同步生效規範。
 
 [schedule 章程](../../../src/contexts/schedule/CONTEXT.md) · [notification 章程](../../../src/contexts/notification/CONTEXT.md) · [automation 章程](../../../src/contexts/automation/CONTEXT.md) · [Domain Map](../../../src/contexts/domain-map.md) · [決策索引](../README.md)

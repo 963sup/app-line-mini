@@ -144,3 +144,30 @@ export async function executeManualWorkflow(
     return true
   })
 }
+
+/** Read workflow controls from the current source authorization, not from a client claim. */
+export async function readManualWorkflow(subject: string, ownerId: string, store: WorkflowStore) {
+  return store.transact(async (tx) => {
+    const access = await tx.access(subject)
+    if (!access || access.ownerId !== ownerId) return { status: 'not-found' } as const
+    return {
+      status: 'ok',
+      enabled: access.enabled,
+      canManage: access.owner && access.canWrite,
+      canRun: access.canWrite,
+    } as const
+  })
+}
+
+/** Retry only the pending references returned by the bounded source queue; each run has its own transaction. */
+export async function retryManualWorkflows(
+  pending: () => Promise<{ repositoryId: string; runId: string }[]>,
+  storeFor: (id: string) => WorkflowStore,
+) {
+  const results = await Promise.allSettled(
+    (await pending()).map(({ repositoryId, runId }) =>
+      executeManualWorkflow({ repositoryId }, runId, storeFor(repositoryId)),
+    ),
+  )
+  return results.filter((r) => r.status === 'rejected').length
+}

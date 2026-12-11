@@ -146,6 +146,11 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
       "import {firestoreTransaction as unwrap} from '@/infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'; export function clean(scope) { const {db, transaction} = unwrap(scope); transaction.delete(db.collection('notifications').doc('n')) }",
       /集合與文件讀寫應經來源持久化 Adapter/,
     ],
+    [
+      'bootstrap/dependencies/inbox/firestore/store.server.ts',
+      "import type { Firestore } from 'firebase-admin/firestore'; export function store(db: Firestore) { return db.collection('notifications') }",
+      /集合與文件讀寫應經來源持久化 Adapter/,
+    ],
     [input, "export * from '@/bootstrap/operations/inbox/read.server.ts'", /違反架構依賴方向/],
     [
       'app/features/inbox/page.ts',

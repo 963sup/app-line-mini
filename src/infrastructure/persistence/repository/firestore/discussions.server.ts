@@ -1,0 +1,379 @@
+import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
+import type { Transaction } from 'firebase-admin/firestore'
+type ReadableMentions = (
+  db: Firestore,
+  tx: Transaction,
+  repositoryId: string,
+  body?: string,
+) => Promise<string[]>
+type IssueProvider = (
+  db: Firestore,
+) => Pick<ReturnType<typeof import('./issue.server.ts').firestoreIssues>, 'create'>
+
+import {
+  canPostDiscussionComment,
+  canReactToDiscussionComment,
+  changeDiscussion,
+  changeDiscussionComment,
+  initialDiscussionState,
+  retainCommentHistory,
+  type CommentRevision,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import {
+  readCommentReactions,
+  writeCommentReaction,
+} from '../../../../infrastructure/persistence/repository/firestore/comment-reactions.server.ts'
+import { createHash } from 'node:crypto'
+import type { Firestore } from 'firebase-admin/firestore'
+import type {
+  DiscussionCategory,
+  DiscussionReader,
+  DiscussionSummary,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import type { SubmitDiscussion } from '../../../../contexts/repository/contracts/persistence.ts'
+
+type Discussion = Omit<DiscussionSummary, 'id'> & {
+  repositoryId: string
+  body: string
+  question: boolean
+  answerId: string | null
+  authorId: string
+  createdAt?: number
+  mentionedUserIds?: string[]
+}
+type Category = Omit<DiscussionCategory, 'id'> & { repositoryId: string }
+
+/** Creation intent remains stable across edits without retaining the old plaintext. */
+const bodyHash = (body: string) => createHash('sha256').update(body).digest('hex')
+
+/** 以來源庫授權讀取討論及留言，並在來源交易提交異動。 */
+export function firestoreDiscussions(
+  firestoreRepositories: RepositoryProvider,
+  readableMentions: ReadableMentions,
+  firestoreIssues: IssueProvider,
+  db: Firestore,
+  scope: RepositoryScope,
+) {
+  const { repositoryId, subject } = scope
+  const discussions = db.collection('discussions')
+  const categories = db.collection('discussionCategories')
+  const categoryNames = db.collection('discussionCategoryNames')
+  const numbers = db.collection('discussionNumbers')
+  const repositories = firestoreRepositories(db)
+
+  const reader: DiscussionReader = {
+    categories: () =>
+      db.runTransaction(
+        async (transaction) => {
+          if (!(await repositories.scope(transaction, scope, 'read'))) return []
+          const result = await transaction.get(categories.where('repositoryId', '==', repositoryId))
+          return result.docs
+            .map((doc) => {
+              const { name, format } = doc.data() as Category
+              return { id: doc.id, name, format }
+            })
+            .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+        },
+        { readOnly: true },
+      ),
+    list: () =>
+      db.runTransaction(
+        async (transaction) => {
+          if (!(await repositories.scope(transaction, scope, 'read'))) return []
+          const result = await transaction.get(
+            discussions.where('repositoryId', '==', repositoryId),
+          )
+          return result.docs
+            .map((doc) => {
+              const { number, title, categoryId, closed, version, lastActivityAt } =
+                doc.data() as Discussion
+              return { id: doc.id, number, title, categoryId, closed, version, lastActivityAt }
+            })
+            .sort(
+              (a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0) || b.number - a.number,
+            )
+        },
+        { readOnly: true },
+      ),
+    detail: (number) =>
+      db.runTransaction(
+        async (transaction) => {
+          if (!(await repositories.scope(transaction, scope, 'read'))) return undefined
+          const result = await transaction.get(
+            discussions
+              .where('repositoryId', '==', repositoryId)
+              .where('number', '==', number)
+              .limit(1),
+          )
+          const doc = result.docs[0]
+          if (!doc) return undefined
+          const { title, categoryId, closed, version, body, question, answerId, mentionedUserIds } =
+            doc.data() as Discussion
+          const [entries, linkedIssues] = await Promise.all([
+            transaction.get(doc.ref.collection('comments')),
+            transaction.get(db.collection('issues').where('sourceDiscussionId', '==', doc.id)),
+          ])
+          return {
+            id: doc.id,
+            title,
+            categoryId,
+            closed,
+            version,
+            number,
+            body,
+            question,
+            answerId,
+            ...(mentionedUserIds ? { mentionedUserIds } : {}),
+            issueNumbers: linkedIssues.docs
+              .filter((issue) => issue.get('repositoryId') === repositoryId)
+              .map((issue) => Number(issue.get('number')))
+              .sort((a, b) => a - b),
+            // 只投影已保存的中繼資料，舊資料缺值時維持未知。
+            comments: (
+              await Promise.all(
+                entries.docs.map(async (comment) => {
+                  const authorId: unknown = comment.get('authorId')
+                  const createdAt: unknown = comment.get('createdAt')
+                  return {
+                    id: comment.id,
+                    body: comment.get('deleted') ? '' : String(comment.get('body')),
+                    history: comment.get('deleted')
+                      ? []
+                      : ((comment.get('history') ?? []) as CommentRevision[]),
+                    ...(comment.get('deleted') && typeof comment.get('deletedBy') === 'string'
+                      ? { deletedBy: comment.get('deletedBy') }
+                      : {}),
+                    ...(comment.get('moderated') === true ? { moderated: true } : {}),
+                    reactions: comment.get('deleted')
+                      ? []
+                      : await readCommentReactions(transaction, comment.ref, subject),
+                    ...(Array.isArray(comment.get('mentionedUserIds')) && !comment.get('deleted')
+                      ? { mentionedUserIds: comment.get('mentionedUserIds') as string[] }
+                      : {}),
+                    version: comment.get('version') ?? 1,
+                    ...(typeof comment.get('updatedAt') === 'number'
+                      ? { updatedAt: comment.get('updatedAt') }
+                      : {}),
+                    ...(comment.get('deleted') === true ? { deleted: true } : {}),
+                    ...(comment.get('parentId')
+                      ? { parentId: String(comment.get('parentId')) }
+                      : {}),
+                    ...(typeof authorId === 'string' && authorId ? { authorId } : {}),
+                    ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
+                      ? { createdAt }
+                      : {}),
+                  }
+                }),
+              )
+            ).sort(
+              (a, b) =>
+                (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
+                  (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
+            ),
+          }
+        },
+        { readOnly: true },
+      ),
+  }
+
+  const submit: SubmitDiscussion = (command) =>
+    db.runTransaction(async (transaction) => {
+      const repository = await repositories.scope(
+        transaction,
+        scope,
+        command.action === 'start' ||
+          command.action === 'comment' ||
+          command.action === 'edit-comment' ||
+          command.action === 'delete-comment' ||
+          command.action === 'add-reaction' ||
+          command.action === 'remove-reaction'
+          ? 'read'
+          : 'write',
+      )
+      if (!repository || repository.archived) return false
+      if (command.action === 'create-category') {
+        const { id, name, format } = command
+        const reference = categories.doc(id)
+        const reservation = categoryNames.doc(
+          createHash('sha256')
+            .update(JSON.stringify([repositoryId, name.toLowerCase()]))
+            .digest('hex'),
+        )
+        const [record, reserved] = await transaction.getAll(reference, reservation)
+        if (record.exists)
+          return (
+            record.get('repositoryId') === repositoryId &&
+            record.get('name') === name &&
+            record.get('format') === format
+          )
+        if (reserved.exists) return false
+        transaction.create(reservation, { categoryId: id })
+        transaction.create(reference, { repositoryId, name, format } satisfies Category)
+        return true
+      }
+      if (command.action === 'start') {
+        const { id, categoryId, title, body } = command
+        const reference = discussions.doc(id)
+        const counter = numbers.doc(repositoryId)
+        const [record, category, numbered] = await transaction.getAll(
+          reference,
+          categories.doc(categoryId),
+          counter,
+        )
+        if (category.get('repositoryId') !== repositoryId) return false
+        if (record.exists)
+          return (
+            record.get('repositoryId') === repositoryId &&
+            record.get('categoryId') === categoryId &&
+            record.get('authorId') === subject &&
+            record.get('title') === title &&
+            record.get('body') === body
+          )
+        const number = Number(numbered.get('last') ?? 0) + 1
+        const mentionedUserIds = await readableMentions(db, transaction, repositoryId, body)
+        const now = Date.now()
+        transaction.set(counter, { last: number })
+        transaction.create(reference, {
+          repositoryId,
+          categoryId,
+          title,
+          body,
+          number,
+          authorId: subject,
+          ...(mentionedUserIds.length ? { mentionedUserIds } : {}),
+          createdAt: now,
+          lastActivityAt: now,
+          ...initialDiscussionState(category.get('format')),
+        } satisfies Discussion)
+        return true
+      }
+      const reference = discussions.doc(command.discussionId)
+      const current = (await transaction.get(reference)).data() as Discussion | undefined
+      if (current?.repositoryId !== repositoryId) return false
+      if (command.action === 'create-issue') {
+        const id = createHash('sha256')
+          .update(
+            JSON.stringify([
+              'discussion-issue',
+              repositoryId,
+              command.discussionId,
+              subject,
+              command.id,
+            ]),
+          )
+          .digest('hex')
+        return Boolean(
+          await firestoreIssues(db).create(
+            transaction,
+            { ...scope, id: repositoryId },
+            id,
+            current.title,
+            {
+              body: current.body,
+              sourceDiscussionId: command.discussionId,
+            },
+          ),
+        )
+      }
+      if (command.action === 'comment') {
+        const comment = reference.collection('comments').doc(command.id)
+        const record = await transaction.get(comment)
+        if (record.exists)
+          return (
+            !current.closed &&
+            record.get('authorId') === subject &&
+            !record.get('deleted') &&
+            (record.get('createBodyHash') ?? bodyHash(String(record.get('body')))) ===
+              bodyHash(command.body) &&
+            record.get('parentId') === command.parentId
+          )
+        const parent = command.parentId
+          ? await transaction.get(reference.collection('comments').doc(command.parentId))
+          : undefined
+        const parentKind = !parent
+          ? 'none'
+          : !parent.exists || parent.get('deleted')
+            ? 'missing'
+            : parent.get('parentId')
+              ? 'reply'
+              : 'comment'
+        if (!canPostDiscussionComment(current, parentKind)) return false
+        const now = Date.now()
+        const mentions = await readableMentions(db, transaction, repositoryId, command.body)
+        transaction.create(comment, {
+          body: command.body,
+          ...(mentions.length ? { mentionedUserIds: mentions } : {}),
+          createBodyHash: bodyHash(command.body),
+          version: 1,
+          ...(command.parentId ? { parentId: command.parentId } : {}),
+          authorId: subject,
+          createdAt: now,
+        })
+        transaction.update(reference, {
+          lastActivityAt: Math.max(now, current.lastActivityAt ?? 0),
+        })
+        return true
+      }
+      if (command.action === 'add-reaction' || command.action === 'remove-reaction') {
+        const comment = reference.collection('comments').doc(command.commentId)
+        const record = await transaction.get(comment)
+        if (
+          !record.exists ||
+          !canReactToDiscussionComment(current, { deleted: record.get('deleted') })
+        )
+          return false
+        return writeCommentReaction(transaction, comment, subject, command)
+      }
+      if (
+        command.action === 'edit-comment' ||
+        command.action === 'delete-comment' ||
+        command.action === 'moderate-comment'
+      ) {
+        const comment = reference.collection('comments').doc(command.commentId)
+        const record = await transaction.get(comment)
+        if (!record.exists) return false
+        const revision = changeDiscussionComment(
+          current,
+          {
+            authorId: record.get('authorId'),
+            version: record.get('version'),
+            deleted: record.get('deleted'),
+          },
+          subject,
+          command,
+          command.action === 'moderate-comment',
+        )
+        if (!revision) return false
+        const now = Date.now()
+        const mentions = await readableMentions(db, transaction, repositoryId, revision.body)
+        transaction.update(comment, {
+          ...revision,
+          history: retainCommentHistory(
+            (record.get('history') ?? []) as CommentRevision[],
+            { version: record.get('version') ?? 1, body: String(record.get('body')) },
+            subject,
+            now,
+            command.action !== 'edit-comment',
+          ),
+          mentionedUserIds: mentions,
+          createBodyHash: record.get('createBodyHash') ?? bodyHash(String(record.get('body'))),
+          updatedAt: now,
+        })
+        transaction.update(reference, {
+          lastActivityAt: Math.max(now, current.lastActivityAt ?? 0),
+        })
+        return true
+      }
+      const change = changeDiscussion(current, command)
+      if (!change) return false
+      if (command.action === 'answer') {
+        const comment = await transaction.get(
+          reference.collection('comments').doc(command.commentId),
+        )
+        if (!comment.exists || comment.get('deleted')) return false
+      }
+      transaction.update(reference, change)
+      return true
+    })
+  return { reader, submit }
+}

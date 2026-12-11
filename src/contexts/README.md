@@ -24,7 +24,7 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 | Finance／首批生效 | [指引](finance/AGENTS.md) | [章程](finance/CONTEXT.md) | [詞彙](finance/language.md) | [模型](finance/model.md) | [Port](finance/ports.md) | [清冊](finance/firestore-collections.json) |
 | Knowledge／首批生效 | [指引](knowledge/AGENTS.md) | [章程](knowledge/CONTEXT.md) | [詞彙](knowledge/language.md) | [模型](knowledge/model.md) | [Port](knowledge/ports.md) | [清冊](knowledge/firestore-collections.json) |
 
-戰略與實施順序由 Domain Map 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。V2 生效須依 [遷移驗收](../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
+戰略與實施順序由 Domain Map 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。權責變更須依 [遷移驗收](../../docs/development/architecture.md#變更與驗收)。
 
 產品演進的現行口徑見[架構基準](../../docs/development/architecture.md#現行架構基準)。先前基準及複核見[歷次取證紀錄](#歷次取證紀錄)。
 

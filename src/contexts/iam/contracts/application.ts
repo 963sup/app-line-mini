@@ -18,3 +18,6 @@ export {
   isAccountMember,
   mayManageOwners,
 } from '../domain/authorization/effective-owner.ts'
+
+/** Public invitation command; persistence supplies the transaction ports. */
+export { changeAccessInvitation } from '../application/commands/grant/access-invitation.ts'

@@ -17,7 +17,7 @@
   </style>
   <rect x="0" y="0" width="1200" height="795" rx="0" fill="#f2f6fa"/>
   <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
-  <text x="40" y="38" class="status" text-anchor="start">V2 目標架構｜Context 內部構件</text>
+  <text x="40" y="38" class="status" text-anchor="start">架構｜Context 內部構件</text>
   <text x="40" y="89" class="title" text-anchor="start">Bounded Context 的 Ports and Adapters</text>
   <text x="40" y="125" class="subtitle" text-anchor="start">用公開面區分傳輸、業務用例、瀏覽器模型與 I/O 實作需求</text>
   <text x="40" y="192" class="section" text-anchor="start">公開契約依消費者提供</text>
@@ -81,5 +81,5 @@
   <path d="M420 668 H780" fill="none" stroke="#795591" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="9 5" marker-end="url(#inject-arrow)"/>
   <text x="600" y="652" class="legend" text-anchor="middle">注入符合出站 Port 的實作</text>
   <path d="M40 739 H1160" stroke="#c9d6e4"/>
-  <text x="40" y="763" class="small" text-anchor="start">依據  ·  architecture-change-v2.md「Context 公開契約與依賴反轉」  ·  各 Context 的 ports.md</text>
+  <text x="40" y="763" class="small" text-anchor="start">依據  ·  architecture.md「Context 公開契約與依賴反轉」  ·  各 Context 的 ports.md</text>
 </svg>
