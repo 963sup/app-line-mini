@@ -52,7 +52,7 @@ pnpm install --frozen-lockfile
 
 - 首頁、Dashboard、Explore、Notifications 與 Profile 的頁面組裝由各自的[目錄路由](src/routes/README.md)維護。TanStack 自動維護路由樹。
 - 從 [Context 目錄](src/contexts/README.md#領域文件閱讀索引) 查閱 15 個 Context 的交付狀態、所有權、章程及通用語言。
-- 建立 Context 或功能時，依[根層規範](AGENTS.md)與[驗收指南](docs/development/pnpm.md#驗收入口)選擇入口。
+- 新增領域能力時，從[領域模組的開發基線](docs/development/architecture.md#領域模組的開發基線)選用現行契約與接線，依[驗收指南](docs/development/pnpm.md#驗收入口)驗證受影響的正式入口。
 - 測試 LINE 聊天、Webhook、Rich Menu 或測試頻道時，查閱[LINE 整合](docs/development/line.md#真機開發)。
 - Firebase 登入、Session、跨域交易、開發資料及遠端專案操作見[Firebase 整合](src/infrastructure/integrations/firebase/README.md)。
 - Codex 的 Google Cloud、Firebase 與 TanStack 技能、MCP 和 CLI 見[官方 Agent 工具鏈](docs/development/README.md#任務路由矩陣)。

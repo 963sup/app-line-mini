@@ -102,6 +102,20 @@ flowchart TD
 
 實例包括 Project 的收錄模型與已解析 Item 查詢契約、Repository 的單筆 Issue 與關係圖交易、Contract 的合約基準與固定版本證據。資料整合端使用各來源公開契約。Conversation 依 0022 接管原群聊快照的單一寫入，其他六域的首批責任及現行協作列在決策與 Context Map。[0022](../decisions/README.md#decision-0022) · [Context Map](../../src/contexts/domain-map.md#context-map上下文關係)
 
+### 領域模組的開發基線
+
+Core Foundation 與 A、B 的已交付能力是日常產品開發的基線。依用例選用既有接線。
+
+| 用例需要 | 現行接線與所有權 |
+| --- | --- |
+| 共用身分、資源參照、分頁與版本 | 透過 [Core 公開契約](../../src/core/README.md#公開入口)沿用 `Principal`、`ResourceRef`、游標與事件形狀。來源 Context 解析實際資源與歸屬，依 IAM 評估操作資格並判定業務政策。 |
+| 使用者操作 | 來源 Application 持有具名 Command 或 Query。Routes 驗證傳輸輸入與身分，Bootstrap 綁定可信主體並組裝用例及交易。對外入口沿用 [Operation 契約及清冊](operations.md#傳輸入口與意圖的雙向對照)。 |
+| 全域清單、搜尋與 Saved View | Explore 透過 Bootstrap 注入的公開契約組合有界來源讀取。來源依當前觀看者決定可揭露欄位，Explore 回傳續頁與涵蓋狀態，Saved View 套用時重查同一入口。搜尋沿用現行標題查詢。 |
+| 事件與通知 | 來源定義已成立的事實，可靠投遞沿用現有事件接線與交易邊界。Notification 持有收件者狀態，依來源當前資格提供明細、計數與派送。Repository 的 `issue.assigned` 是既有接線實例。[事件訂閱](../../src/bootstrap/events/repository-event-bus.server.ts) |
+| 頁面、遠端狀態與即時集合 | Router 持有 URL 與 Search Params，Start 接正式入口。Inbox 與 Dashboard 未讀依觀看者及正規化條件共用 Query options，撤權時取消舊讀取並使受影響結果失效。局部即時需求沿用既有 Snapshot、DB Collection 與 Live Query 的訂閱邊界。[TanStack 原生資料流](tanstack.md#原生資料流與生命週期) |
+
+依變更選用既有 `pnpm check:architecture`、`pnpm typecheck` 及來源用例、Emulator 或瀏覽器案例。A、B 的本機證據與正式雲端 **Blocked** 狀態見[讀取成本與上線驗收](../design/global-resource-views.md#a-b-讀取成本與上線驗收)。C、D 依[原定啟用條件](../design/global-resource-views.md#交付順序與啟用條件)推進。Core 擴充、效能重構與新基礎設施須由實測證據及具體用例支持。
+
 ## UI 組合與責任
 
 - **基礎 UI 原子化**。`shadcn` 提供按鈕、欄位、對話框等與業務無關的視覺及互動單位。全域主題與 Design Tokens 放在 `app/styles`。
