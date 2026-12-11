@@ -18,7 +18,8 @@
 ## 產品與架構模型
 
 - **MUST** 以 MINI App、Messaging API 與正式操作入口支援有權資源上的協作，從業務事實與限制依 Business → Architecture → Technology 推導。
-- **SHOULD** 採 KISS、YAGNI、Native First，以能驗證需求的最小改動交付。
+- **MUST** 維持生效架構的責任邊界、依賴方向、事實所有權、公開契約及業務與安全不變量。
+- **SHOULD** 以第一性原理推導實際需求，依奧卡姆剃刀、極簡主義、KISS、YAGNI 與 Native First，在符合架構約束的可行方案中，選擇滿足當前需求且整體複雜度最低的實作。
 - **MUST** 依用例使用 Actor、Resource、Action、Authorization、Policy、State、Event 的適用語意，分別明確操作主體、資源、意圖、資格、業務允許條件、合法結果及已成立事實。
 - **MUST** 在模組化單體內依 DDD、Ports and Adapters、CQRS 與 Thin Core 維持單一事實所有者；跨域經提供方公開契約。現行邊界依[架構矩陣](docs/development/architecture.md)，V2 逐項驗收後生效。
 - **SHOULD** 優先組合現有 TypeScript、TanStack、Firebase、Valibot 及 UI 原語，以來源用例、實際消費者與執行環境決定技術。[模型與技術分工](docs/development/foundational-models.md)
