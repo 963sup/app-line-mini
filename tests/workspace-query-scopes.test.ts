@@ -4,7 +4,35 @@ import { QueryClient } from '@tanstack/react-query'
 import { projectKeys } from '../src/app/features/project/query-keys.ts'
 import { repositoryKeys } from '../src/app/features/repository/query-keys.ts'
 import { contractKeys } from '../src/app/features/contract/query-keys.ts'
+import { inboxKey } from '../src/app/features/notification/query-keys.ts'
 import { updateAccountResourceQueries } from '../src/app/workflows/workspace/update-account-resource-queries.ts'
+
+test('Dashboard 與未讀收件匣合併同一請求，撤權清除該身分的結果', async () => {
+  const client = new QueryClient()
+  const dashboard = inboxKey('member', { view: 'inbox', unread: true })
+  const inbox = inboxKey('member', { view: 'inbox', unread: true, sort: 'newest' })
+  const otherActor = inboxKey('other-member', { unread: true })
+  let requests = 0
+  const read = async () => ++requests
+  try {
+    assert.deepEqual(
+      await Promise.all([
+        client.fetchQuery({ queryKey: dashboard, queryFn: read }),
+        client.fetchQuery({ queryKey: inbox, queryFn: read }),
+      ]),
+      [1, 1],
+    )
+    assert.equal(requests, 1)
+    assert.equal(client.getQueryData(otherActor), undefined)
+    client.setQueryData(otherActor, 0)
+    updateAccountResourceQueries(client, 'member', 'org-a', 'revoked')
+    assert.equal(client.getQueryData(dashboard), undefined)
+    assert.equal(client.getQueryData(inbox), undefined)
+    assert.equal(client.getQueryData(otherActor), 0)
+  } finally {
+    client.clear()
+  }
+})
 
 test('重設撤權的帳戶查詢，丟棄舊回應並保留其他帳戶與身分的快取', async () => {
   const client = new QueryClient()

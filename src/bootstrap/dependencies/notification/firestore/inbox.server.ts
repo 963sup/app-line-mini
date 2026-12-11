@@ -4,7 +4,13 @@ import {
   readRepositorySummary,
   readVisibleIssueSources,
 } from '../../../operations/repository/collaboration.server.ts'
-import { FieldPath, Timestamp, type Firestore, type Transaction } from 'firebase-admin/firestore'
+import {
+  FieldPath,
+  Timestamp,
+  type DocumentSnapshot,
+  type Firestore,
+  type Transaction,
+} from 'firebase-admin/firestore'
 import type { ReadInbox } from '../../../../contexts/notification/contracts/persistence.ts'
 import type { SetNoticeState } from '../../../../contexts/notification/contracts/persistence.ts'
 import type {
@@ -15,8 +21,21 @@ import type {
 
 export function firestoreInbox(db: Firestore, subject: string) {
   const threads = db.collection('notificationThreads')
-  const sources = (tx: Transaction, ids: string[]) =>
-    withFirestoreTransactionScope(db, tx, (scope) => readVisibleIssueSources(scope, ids, subject))
+  function sources(tx: Transaction, docs: readonly DocumentSnapshot[]) {
+    const byRepository = new Map<string, string[]>()
+    for (const doc of docs) {
+      const repositoryId = doc.get('repositoryId')
+      const issueId = doc.get('issueId')
+      if (typeof repositoryId !== 'string' || !repositoryId || repositoryId.includes('/')) continue
+      if (typeof issueId !== 'string' || !issueId || issueId.includes('/')) continue
+      const hints = byRepository.get(repositoryId)
+      if (hints) hints.push(issueId)
+      else byRepository.set(repositoryId, [issueId])
+    }
+    return withFirestoreTransactionScope(db, tx, (scope) =>
+      readVisibleIssueSources(scope, { byRepository }, subject),
+    )
+  }
   async function watchedRepositories() {
     return db.runTransaction(
       (tx) =>
@@ -61,14 +80,7 @@ export function firestoreInbox(db: Firestore, subject: string) {
       .select('issueId', 'repositoryId')
     let page = await query.limit(100).get()
     for (;;) {
-      const visible = await db.runTransaction(
-        (tx) =>
-          sources(
-            tx,
-            page.docs.map((doc) => doc.get('issueId')),
-          ),
-        { readOnly: true },
-      )
+      const visible = await db.runTransaction((tx) => sources(tx, page.docs), { readOnly: true })
       for (const doc of page.docs) {
         const issue = visible.get(doc.get('issueId'))
         if (!issue || issue.repositoryId !== doc.get('repositoryId')) continue
@@ -120,14 +132,7 @@ export function firestoreInbox(db: Firestore, subject: string) {
         readTime: snapshotTime,
       })
       snapshotTime ??= page.readTime
-      const visible = await db.runTransaction(
-        (tx) =>
-          sources(
-            tx,
-            page.docs.map((doc) => doc.get('issueId')),
-          ),
-        { readOnly: true },
-      )
+      const visible = await db.runTransaction((tx) => sources(tx, page.docs), { readOnly: true })
       for (const doc of page.docs) {
         const { issueId, version, occurredAt, read, saved, done, repositoryId } = doc.data()
         const issue = visible.get(issueId)
@@ -168,10 +173,7 @@ export function firestoreInbox(db: Firestore, subject: string) {
     db.runTransaction(async (tx) => {
       const docs = await tx.getAll(...intent.threadIds.map((id) => threads.doc(id)))
       if (docs.some((doc) => !doc.exists || doc.get('recipientId') !== subject)) return false
-      const visible = await sources(
-        tx,
-        docs.map((doc) => doc.get('issueId')),
-      )
+      const visible = await sources(tx, docs)
       if (
         docs.some(
           (doc) => visible.get(doc.get('issueId'))?.repositoryId !== doc.get('repositoryId'),

@@ -171,6 +171,14 @@ test('Phase A/B 讀取基線', { skip: process.env.GLOBAL_RESOURCE_BASELINE !== 
         assert.ok(maximum.documents <= 12, 'sparse grants must avoid scanning the owner directory')
       if (phase === 'repeat-server' && scenario === 'saved-view-replay')
         assert.ok(maximum.documents <= 40, 'saved views must reuse the bounded source query')
+      if (scenario === 'inbox' || scenario === 'dashboard-unread') {
+        assert.equal(result?.rows, phase === 'revoked' ? 20 : 40)
+        assert.equal(result?.more, false)
+        assert.ok(
+          maximum.documents <= (phase === 'revoked' ? 115 : 135),
+          'repository authorization must precede Issue reads',
+        )
+      }
       t.diagnostic(
         JSON.stringify({
           scenario,

@@ -129,6 +129,10 @@ test('伺服器分頁、批次隔離、來源刪除與並行異動', async (t) =
   const first = await inbox.read({ repositoryId: 'r' })
   assert.equal(first.notices.length, 40)
   assert.ok(first.nextCursor)
+  const unread = await inbox.read({ unread: true })
+  assert.equal(unread.notices.length, 40)
+  assert.ok(unread.nextCursor)
+  assert.equal((await inbox.read({ unread: true, cursor: unread.nextCursor })).notices.length, 2)
   // Move a not-yet-returned thread ahead of page one while traversing the snapshot.
   await db.doc('notificationThreads/' + '0'.repeat(64)).update({ occurredAt: 10 })
   const second = await inbox.read({ repositoryId: 'r', cursor: first.nextCursor })
@@ -151,4 +155,28 @@ test('伺服器分頁、批次隔離、來源刪除與並行異動', async (t) =
   await db.doc('issues/' + second.notices[0].issueId).delete()
   assert.equal(await inbox.set({ threadIds: ids, field: 'saved', value: false }), false)
   assert.equal((await inbox.read({ view: 'done' })).notices.length, 1)
+})
+
+test('通知的庫提示必須與 Issue 的實際歸屬相符', async (t) => {
+  const db = firestoreTest(t)
+  const threadId = 'a'.repeat(64)
+  await Promise.all([
+    db.doc('repositories/visible').set({ ownerId: 'm', name: 'Visible' }),
+    db.doc('repositories/private').set({ ownerId: 'someone-else', name: 'Private' }),
+    db.doc('issues/i').set({ repositoryId: 'private', number: 1, title: 'Private' }),
+    db.doc('notificationThreads/' + threadId).set({
+      recipientId: 'm',
+      repositoryId: 'visible',
+      issueId: 'i',
+      occurredAt: 1,
+      version: 1,
+      read: false,
+      done: false,
+    }),
+  ])
+  const inbox = firestoreInbox(db, 'm')
+  assert.deepEqual(await inbox.read({ unread: true }), { notices: [], nextCursor: null })
+  assert.deepEqual((await inbox.read({ overview: 'repositories' })).repositories, [])
+  assert.equal(await inbox.set({ threadIds: [threadId], field: 'read', value: true }), false)
+  assert.equal((await db.doc('notificationThreads/' + threadId).get()).get('read'), false)
 })

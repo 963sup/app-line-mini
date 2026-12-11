@@ -189,14 +189,14 @@ export function repositoryEvents(
   return firestoreEventBus(adminFirestore(), subscribers)
 }
 
-/** Resolve a page of Issue links using the current transaction and source authorization. */
+/** Resolve Issue links against the current transaction. Repository hints can narrow reads and must match the source. */
 export async function readVisibleIssueSources(
   scope: TransactionScope,
-  ids: readonly string[],
+  input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
   subject: string,
 ) {
   const { db, transaction } = firestoreTransaction(scope)
-  return firestoreIssues(db).readableSources(transaction, ids, subject)
+  return firestoreIssues(db).readableSources(transaction, input, subject)
 }
 
 export async function readRecentClosures(

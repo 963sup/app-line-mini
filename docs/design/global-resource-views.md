@@ -114,6 +114,7 @@ pnpm firebase:exec 'pnpm exec playwright test tests/browser/workspace-navigation
 - **量測口徑**。測試記錄 Firestore SDK 交付的查詢文件、點查文件及來源呼叫，讀取放大率為計到的文件數除以交付列數。零列時單獨讀絕對成本。每種查詢先執行一次，再量測 12 次同程序重讀及 12 次撤權後重讀，P50/P95 採 nearest-rank。首筆樣本反映各查詢首次執行，共用 Emulator 已啟動；同程序重讀仍執行伺服器查詢。SDK 計數無法取得空結果的計費下限、索引掃描量或服務端重試。代表性 `explain({ analyze: true })` 在 Emulator 回傳 `No explain results`。 [基線測試](../../tests/integration/global-resource-baseline.test.ts)
 - **最佳化**。稀疏授權的 Repository 以既有 directReaders、directRoles、teamReads 原生索引查找候選。保留省略 role 的 Team 格式，明示 role 與當前 Team 世代一併納入查詢。分頁合併後以既有 IAM 檢查每個候選；10 筆 Team 結果的逐候選驗權由 100 次降至 10 次，名冊點讀由 2 次降至 1 次。Saved View 直接受益於相同的來源查詢。TanStack Query 按觀看者和條件分隔資料，重新驗證仍走來源。此次瓶頸發生在 Firestore 交付候選之前，後續須有正式容量證據才啟用投影。 [索引清冊](../../src/infrastructure/integrations/firebase/deployment/firestore/firestore.indexes.json)
 - **瀏覽器穩定性**。正式入口案例三輪各自建立瀏覽器情境、零重試，全部通過。Dashboard 導航到標題可見分別為 5,356、3,155、4,621 ms，標題可見後到未讀數就緒為 1,164、362、1,403 ms。首輪導覽負擔超過 5 秒，後續未讀資料等待在 1.5 秒內。既有超時發生時未保存分段計時，因此根因仍未證實。測試保持未讀區塊的 5 秒等待，並分別記錄殼層與未讀就緒。 [瀏覽器案例](../../tests/browser/workspace-navigation.spec.ts)
+- **冷導航與暖返回**。專項首輪有一次卡在殼層載入，另一次在 Explore 尚未完成切換前就返回 Dashboard，造成 RPC 斷言失敗。修正後，冷殼層有獨立的 Vite 環境等待，暖返回會先確認 Explore 已顯示且 Dashboard 已卸載。三輪零重試皆通過。冷導航到未讀就緒分別為 3,353、2,644、2,074 ms，暖返回為 464、438、209 ms。每次各送出 1 次未讀 RPC，暖返回的縮短主要出現在殼層，Firestore 重讀仍發生。
 
 | 同程序重讀 | 文件數，前 → 後 | 查詢候選列，前 → 後 | 放大率，前 → 後 | P50/P95 ms，前 → 後 | 結果／涵蓋 |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -132,10 +133,36 @@ pnpm firebase:exec 'pnpm exec playwright test tests/browser/workspace-navigation
 | --- | --- |
 | 授權與涵蓋狀態 | 各授權分布對照完整期望集合，逐頁無重複或遺漏；拒絕跨查詢游標；撤權後零失權列、計數或來源連結。隔離功能與撤權案例提供部分證據，視正式資料規模補齊。 |
 | 可重現的文件成本 | 固定合成資料中，稀疏 Repository 查詢最多 12 份文件，對應 Saved View 最多 40 份。保留每頁最多 20 列及 8 次來源頁呼叫檢查。雲端按資料分布與讀取配額驗收索引掃描、計費讀取與放大率。 |
-| 雲端 P95 與瀏覽器 | 在具正式索引與流量分布的隔離預備環境，先確認服務與頁面延遲預算。固定版本，各場景冷啟動、暖返回及撤權至少 30 筆；另以零重試完成 20 次端到端導航，並分段記錄 shell、RPC 與渲染。 |
+| 雲端 P95 與瀏覽器 | 提案門檻為單次資料查詢 P95 ≤ 750 ms，Dashboard 導航至未讀資料可用 P95 冷導航 ≤ 5 秒、暖返回 ≤ 2 秒。以具正式索引與流量分布的隔離預備環境驗證，固定版本，每個場景冷啟動、暖返回及撤權至少 30 筆；另以零重試完成 20 次端到端導航，分段記錄 shell、RPC 與渲染。 |
 | 快取與發版 | 暖返回以實際 RPC 次數驗證重讀或合併效益，收到撤權或登出後清除舊讀取結果。三個 Repository 原生索引須在目標環境建置完成，並以 Query Explain 的實際索引計畫和掃描量核對後才啟用。 |
 
-隔離資料的功能與本機成本證據可重現。正式上線驗收尚未關閉，仍需要已授權的雲端預備環境驗證索引、計費讀取與部署延遲。
+**驗收狀態** · A、B 本機驗收通過。正式雲端驗收為 **Blocked**，缺少已授權的雲端預備環境與驗收身分。
+
+### 通知共用讀取
+
+在上述 60 則通知資料集中，Inbox 與 Dashboard 未讀各讀取 155 份文件。60 份是由既有 recipientId、done、read 索引取得的通知串，60 份是授權前讀取的 Issue，另外 30 份是 Repository，5 份是組織名冊。同一個組織可以出現在兩個候選頁中，因此單一請求會重讀部分名冊。
+
+現在由 Repository 在每批來源驗證交易內先依通知串的 Repository 候選位置查核當前權限，再讀仍有機會回傳的 Issue，並逐筆比對 Issue 的實際 Repository。暫存或歷史通知串的 Repository ID 只縮小範圍。查詢與狀態異動均採同一來源查核。第一頁用既有游標區分精確未讀數及下限，保留通知串快照與當前來源資格的查詢語意。
+
+Inbox 與 Dashboard 共用同一份 TanStack Query options、正規化篩選和觀看者鍵。同鍵的進行中查詢只送一次，撤權訊號清除該身分的資料。無觀察者時沿用工作區的快取釋放設定，重新進入畫面時再次驗證權限。TanStack DB 增量處理需要先獲得可安全保留的來源集合，而本輪成本主要發生在資料交付前，因此沿用伺服器查詢。
+
+| 場景 | SDK 文件讀取，前 → 後 | 交付未讀列 | Inbox P50/P95，前 → 後（ms） | Dashboard P50/P95，前 → 後（ms） |
+| --- | ---: | ---: | ---: | ---: |
+| 同程序重讀 | 155 → 135 | 40 | 79/171 → 111/298 | 65/112 → 52/175 |
+| 撤權後重讀 | 155 → 115 | 20 | 50/121 → 56/190 | 39/80 → 44/160 |
+
+首次同程序取各查詢形狀的單筆耗時，Inbox 為 949 → 206 ms，Dashboard 為 305 → 194 ms。前後各輪的時序不同，首次值及 P95 只作本機診斷。兩個查詢在固定資料集均由測試檢查正常 ≤ 135 份、撤權後 ≤ 115 份，並驗證未讀列與續頁狀態。請求合併與撤權清快取以 QueryClient 驗證，錯誤來源提示、收件者隔離、重送、分頁與讀取狀態以實際 Emulator 用例驗證。 [讀取基線](../../tests/integration/global-resource-baseline.test.ts) · [快取測試](../../tests/workspace-query-scopes.test.ts) · [通知整合驗收](../../tests/integration/notification-inbox.test.ts)
+
+本輪的通知操作、Firebase 登出及 Dashboard 導航三個瀏覽器案例均通過。Dashboard 未讀可用時間在這輪冷導航為 3,296 ms、暖返回為 363 ms，各執行一次未讀 RPC。此單輪證據補查此次查詢變更，前節的三輪穩定性基線仍保留。
+
+### 正式雲端驗收解鎖程序
+
+1. 確認獨立預備環境的專案 ID、Firestore 資料庫 ID 與區域、部署 URL、版本及測試帳戶。以核准的種子身分在該環境建立合成資料、模擬授權與撤權。應用執行身分沿用部署環境既有最小權限，驗收讀取身分能查核種子資料與執行 Query Explain。
+2. 由有索引管理權的部署身分套用索引清冊。記錄 Repository 與 notificationThreads 所需複合索引的 READY 狀態，並從部署版實際請求核對 Admin SDK 使用的資料庫。 [索引清冊](../../src/infrastructure/integrations/firebase/deployment/firestore/firestore.indexes.json)
+3. 用各代表性查詢與分頁游標執行 `explain({ analyze: true })`，保留使用的索引、`index_entries_scanned`、`documents_scanned`、`readOperations` 與計費明細。只讀驗收身分需具備執行實際查詢的 IAM 權限。若需核對整條請求的讀取量，另由監控讀取身分在隔離時窗取 Firestore 讀取指標，記錄請求量、空查詢與點讀；Explain 的單一查詢統計與整條 RPC 的成本分列。 [Firestore Query Explain](https://cloud.google.com/firestore/docs/query-explain)
+4. 用部署版及同區域測試客戶端量測冷啟動、暖返回、撤權重讀各至少 30 筆，記錄 P50/P95、RPC 次數及授權結果。採上一節的延遲門檻及 20 次零重試導航，對照同份資料的通知讀取預算。索引或任一門檻缺證據時保留 **Blocked**。
+
+預備環境的種子身分須具備合成資料的寫入權，部署身分須具備索引管理權（例如 `roles/datastore.indexAdmin`）與既有發布權。預先核對 Explain 執行者的 `datastore.entities.get`、`datastore.entities.list` 等查詢所需權限，以及監控讀取者的 `monitoring.timeSeries.list`。只將這些權限授予核准的預備環境身分。
 
 ### 機械化約束與啟用門檻
 

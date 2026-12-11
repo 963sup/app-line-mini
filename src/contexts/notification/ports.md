@@ -2,6 +2,8 @@
 
 [收件匣查詢](application/queries/inbox/read-inbox.ts)按讀者逐頁解析可見來源。設定命令提交所選欄位的目標值；取消／重新訂閱之間的舊事件不能重新開啟 Thread。來源刪除時以同一 TransactionScope 交給 Notification 清理，提交失敗時一起回滾。[清理驗收](../../../tests/integration/resource-lifecycle.test.ts)
 
+Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及狀態異動都先以通知串的庫識別做候選查核，再由 Repository 核對 Issue 實際歸屬與當前讀權。Dashboard 未讀數採用已授權的第一頁，只有存在續頁時才顯示下限。
+
 | 能力與用例       | 操作者、資源、授權及狀態效果                                                                                            | 模型／用例、入口或 Port                                                                                                                                                                    | Adapter／組裝與驗收                                                                                                                                     |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 個人收件匣與狀態 | 登入收件者依 Thread ID 查閱／設定 read、saved、done、subscribed，批次操作逐筆驗當前資格。來源移除後計數及明細一起失效。 | [set-notice-state](application/commands/inbox/set-notice-state.ts) · [契約](contracts/operations/inbox/set-notice-state.contract.ts)                                                       | [接線](../../bootstrap/dependencies/notification/firestore/inbox.server.ts) · [驗收](../../../tests/integration/notification-inbox.test.ts)             |

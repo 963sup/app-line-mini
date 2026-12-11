@@ -675,7 +675,6 @@ test('Dashboard 冷導航與暖返回都重新驗證未讀通知', async ({ page
   await loginThroughWorkspace(page, baseURL!)
   const sidebar = page.getByRole('group', { name: 'Features' })
   const unread = page.getByRole('region', { name: '未讀通知' })
-  const samples = []
   async function measure(phase: string, navigate: () => Promise<unknown>) {
     let rpcCalls = 0
     const pending = (request: Request) => {
@@ -684,28 +683,31 @@ test('Dashboard 冷導航與暖返回都重新驗證未讀通知', async ({ page
     }
     page.on('request', pending)
     const started = performance.now()
+    let shell: number | undefined
     try {
       await navigate()
-      await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
-      const shell = performance.now()
+      // The Vite test server may compile the shell on first navigation.
+      await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible({
+        timeout: phase === 'cold' ? 20_000 : 5000,
+      })
+      shell = performance.now()
       await expect(unread).toContainText('則未讀通知')
       expect(rpcCalls).toBe(1)
-      return {
-        phase,
-        rpcCalls,
-        shellMs: Math.round(shell - started),
-        unreadWaitMs: Math.round(performance.now() - shell),
-      }
     } finally {
       page.off('request', pending)
+      await test.info().attach('dashboard-cache-' + phase, {
+        body: JSON.stringify({
+          rpcCalls,
+          shellMs: shell === undefined ? null : Math.round(shell - started),
+          unreadWaitMs: shell === undefined ? null : Math.round(performance.now() - shell),
+        }),
+        contentType: 'application/json',
+      })
     }
   }
-  samples.push(await measure('cold', () => page.goto('/dashboard')))
+  await measure('cold', () => page.goto('/dashboard'))
   await sidebar.getByRole('link', { name: 'Explore', exact: true }).click()
-  await expect(page).toHaveURL(/\/explore(?:[?#]|$)/)
-  samples.push(await measure('warm', () => sidebar.getByRole('link', { name: '儀表板' }).click()))
-  await test.info().attach('dashboard-cache-timing', {
-    body: JSON.stringify(samples),
-    contentType: 'application/json',
-  })
+  await expect(page.getByRole('heading', { name: 'Explore', exact: true })).toBeVisible()
+  await expect(unread).toHaveCount(0)
+  await measure('warm', () => sidebar.getByRole('link', { name: '儀表板' }).click())
 })

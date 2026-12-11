@@ -243,7 +243,21 @@ export function firestoreIssues(db: Firestore) {
     create,
     readSource,
     readableSource,
-    async readableSources(transaction: Transaction, ids: readonly string[], subject: string) {
+    async readableSources(
+      transaction: Transaction,
+      input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
+      subject: string,
+    ) {
+      const candidates = 'byRepository' in input ? input.byRepository : undefined
+      const checked = candidates
+        ? await repositories.readableMany([...candidates.keys()], subject, transaction)
+        : undefined
+      const ids =
+        'byRepository' in input
+          ? [...input.byRepository].flatMap(([repositoryId, ids]) =>
+              checked?.has(repositoryId) ? ids : [],
+            )
+          : input
       if (!ids.length)
         return new Map<string, NonNullable<Awaited<ReturnType<typeof readableSource>>>>()
       const snapshots = await transaction.getAll(...[...new Set(ids)].map((id) => issues.doc(id)))
@@ -251,15 +265,17 @@ export function firestoreIssues(db: Firestore) {
         const issue = source(doc.data() as IssueDocument | undefined)
         return issue ? [{ id: doc.id, issue }] : []
       })
-      const allowed = await repositories.readableMany(
-        [...new Set(rows.map((row) => row.issue.repositoryId))],
-        subject,
-        transaction,
-      )
+      const allowed =
+        checked ??
+        (await repositories.readableMany(
+          [...new Set(rows.map((row) => row.issue.repositoryId))],
+          subject,
+          transaction,
+        ))
       return new Map(
         rows.flatMap(({ id, issue }) => {
           const repo = allowed.get(issue.repositoryId)
-          return repo
+          return repo && (!candidates || candidates.get(issue.repositoryId)?.includes(id))
             ? [[id, { ...issue, ownerId: repo.ownerId, repositoryName: repo.name }] as const]
             : []
         }),
