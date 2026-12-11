@@ -108,7 +108,7 @@ Conversation Scope 表示聊天來源（群組或 1:1）。Interaction Surface �
 | MINI App                  | 已收斂／合理獨立 | 綁定設定進 Interaction。活動與群組共用 Repository 授權與寫入，保留 HTTP／RPC 契約及 requestId；認證與一般操作沿原 Context。Playwright 驗證群組簽到後在活動頁重讀。  |
 | 正式 LINE、部署、地圖金鑰 | 外部環境阻塞     | 本機證據涵蓋模擬與渲染。真機動作、正式部署及需地圖測試金鑰的案例分開驗收。                                                                                          |
 
-[群組活動整合](../../tests/integration/line-group-interaction.test.ts) · [群組活動旅程](../../tests/browser/line-group-notifications.spec.ts) · [Webhook](../../tests/integration/webhook.test.ts) · [Firebase 身分](../../tests/firebase/line-identity.spec.ts) · [Rich Menu](../../tests/rich-menu-render/render.spec.ts)
+[群組活動整合](../../tests/integration/line-group-interaction.test.ts) · [群組活動旅程](../../tests/e2e/line-group-notifications.spec.ts) · [Webhook](../../tests/integration/webhook.test.ts) · [Firebase 身分](../../tests/firebase/line-identity.spec.ts) · [Rich Menu](../../tests/rich-menu-render/render.spec.ts)
 
 群組簽到的 `InteractionIntent` 和解析後的 `InteractionResult` 維持在 Interaction 契約。群組結果由 LINE Adapter 轉為文字；MINI App 按來源 Operation 回傳業務結果，並以自身的登入與請求契約接入。
 

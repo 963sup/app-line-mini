@@ -93,4 +93,4 @@ flowchart LR
 
 以一個到期群組在 Emulator 同時執行兩次排程掃描，一次實測 3.264 秒，共產生一筆工作。LINE 模擬端接受後遺失回應，兩次派送嘗試只記錄一次接受。
 
-一個活躍訂閱每日最多產生一個時間槽工作。Cron 頻率依[部署設定](../../vercel.json)，每次最多認領 20 筆 LINE 工作，與其他 LINE 派送共用配額。空時段不呼叫模型；同版本已準備的摘要在重送時重用，消費者在推論後、保存前崩潰仍可能額外計費。以兩則合成文字呼叫相同的正式摘要 Provider，OpenAI 回報 316 個輸入及 100 個輸出 token（0 個快取 token），請求與引用驗證共 2.529 秒。一筆樣本無法外推每群月費。正式 Firestore 計費、實際群組的模型用量與延遲與超過喚起處理量的積壓要依部署觀測。[排程與時鐘驗收](../../tests/browser/line-group-notifications.spec.ts) · [容量驗收](../../tests/integration/line-conversation.test.ts)
+一個活躍訂閱每日最多產生一個時間槽工作。Cron 頻率依[部署設定](../../vercel.json)，每次最多認領 20 筆 LINE 工作，與其他 LINE 派送共用配額。空時段不呼叫模型；同版本已準備的摘要在重送時重用，消費者在推論後、保存前崩潰仍可能額外計費。以兩則合成文字呼叫相同的正式摘要 Provider，OpenAI 回報 316 個輸入及 100 個輸出 token（0 個快取 token），請求與引用驗證共 2.529 秒。一筆樣本無法外推每群月費。正式 Firestore 計費、實際群組的模型用量與延遲與超過喚起處理量的積壓要依部署觀測。[排程與時鐘驗收](../../tests/e2e/line-group-notifications.spec.ts) · [容量驗收](../../tests/integration/line-conversation.test.ts)

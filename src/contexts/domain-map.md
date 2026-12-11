@@ -246,7 +246,7 @@ Explore 與 Analytics 透過上述來源契約解析、篩選或聚合；索引�
 
 取證基準為本機 c5585f7 的工作樹，含當時已存在的未提交變更。Graphify 的 7e40e4e 索引只用來定位正向與反向依賴。Repomix 1.19.0 封裝了 30 個選定檔案，再以本機程式和測試逐項回查。TypeScript Native LSP 7.0.2 從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-conversation.server.ts)解析三條定義。工具讀取連到 [已確認投影](conversation/domain/confirmed-item/confirmed-tools.ts)，摘要連到 [Interaction 用例](conversation/application/commands/conversation/summarize-conversation.ts)，交易讀取連到 [Firestore Adapter](../infrastructure/persistence/conversation/firestore/conversation.server.ts)。
 
-[LINE 設定](../routes/api/line/group-notifications/route.ts)與 [Webhook](../routes/api/line/webhook/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line-conversation-architecture.md)，佐以 [Webhook 測試](../../tests/integration/webhook.test.ts)、[群聊整合測試](../../tests/integration/line-conversation.test.ts)與[正式瀏覽器旅程](../../tests/browser/line-group-notifications.spec.ts)。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
+[LINE 設定](../routes/api/line/group-notifications/route.ts)與 [Webhook](../routes/api/line/webhook/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line-conversation-architecture.md)，佐以 [Webhook 測試](../../tests/integration/webhook.test.ts)、[群聊整合測試](../../tests/integration/line-conversation.test.ts)與[正式瀏覽器旅程](../../tests/e2e/line-group-notifications.spec.ts)。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
 
 ## 文件權威與驗收
 

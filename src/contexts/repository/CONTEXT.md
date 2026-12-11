@@ -2,7 +2,7 @@
 
 核心子域「業務資源管理」。庫提供來源身分與歸屬，庫內工作、活動及已成立的來源事件在此產生。Content 持有庫內檔案與固定版次；Repository 持有 Issue 的證據引用及來源庫授權。Project、Contract、Notification 以各自的用例採用來源事實。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
-Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/issues/index.tsx) · [寫入交易](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts)
+Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/issues/index.tsx) · [寫入交易](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收](../../../tests/e2e/repository-issues.spec.ts)
 
 Issue 的指派、關閉及重開由[Issue 領域模型](domain/issue/issue.ts)決定。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](domain/discussion/discussion.ts)決定。版本衝突在來源交易內拒絕。回覆引用同一討論的一則頂層留言，重送須符合原作者、本文及父留言。
 
@@ -42,7 +42,7 @@ Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存�
 
 從討論建立 Issue 時，在首次建立的交易內複製來源標籤指派。之後兩端可各自調整標籤；重送原建立請求會保留後續編輯。[GitHub 從討論建立 Issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-discussion)
 
-具名單庫讀取由該庫管理者授予既有 UID。首版範圍為庫目錄及可直接載入的庫摘要；子資源操作仍各自核對原有資格。具名授權有獨立版本，單庫撤銷只移除直接來源；移轉清除舊 Owner 的具名授權並使讀者快取失效。封存庫只可撤回既有直接授權。[設定入口](../../app/features/repository/access/named-access.tsx) · [並行與隔離驗收](../../../tests/integration/repository-named-access.test.ts) · [直接網址與撤權](../../../tests/browser/named-access.spec.ts)
+具名單庫讀取由該庫管理者授予既有 UID。首版範圍為庫目錄及可直接載入的庫摘要；子資源操作仍各自核對原有資格。具名授權有獨立版本，單庫撤銷只移除直接來源；移轉清除舊 Owner 的具名授權並使讀者快取失效。封存庫只可撤回既有直接授權。[設定入口](../../app/features/repository/access/named-access.tsx) · [並行與隔離驗收](../../../tests/integration/repository-named-access.test.ts) · [直接網址與撤權](../../../tests/e2e/named-access.spec.ts)
 
 ### 庫內工作與活動
 
@@ -64,9 +64,9 @@ Repository 以 Issue 的建立者與伺服器建立時間計算一次建立貢�
 
 Repository 可保存一個選填地址。管理者在 Settings → 地址 儲存、替換或清除地址，可輸入文字或由地圖選取經緯度，確認後才儲存；封存後唯讀。已授權的儲存庫頁面可顯示地址，包含直接授權的讀者。移轉時地址隨穩定 Repository ID 保留。公開摘要仍只回傳名稱。缺少地址的舊文件無須遷移。[地址規則](domain/repository/repository.ts) · [操作驗收](../../../tests/browser/repository-address.spec.ts)
 
-Repository 的單一地址可啟用物理圍籬。地址文字與圍籬中心分開儲存。啟用圍籬時，管理者可依地址搜尋地圖後確認中心，或輸入中心經緯度，並設定正整數公尺半徑。編輯地址文字後須重新確認中心。既有以地址經緯度設定的圍籬仍可打卡。組織庫的簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於圓內（含邊界）。清除地址時一併清除圍籬。未啟用圍籬時保留原有打卡流程。[地址設定](../../app/features/repository/repository/repository-address-settings.tsx) · [活動驗收](../../../tests/browser/activity.spec.ts)
+Repository 的單一地址可啟用物理圍籬。地址文字與圍籬中心分開儲存。啟用圍籬時，管理者可依地址搜尋地圖後確認中心，或輸入中心經緯度，並設定正整數公尺半徑。編輯地址文字後須重新確認中心。既有以地址經緯度設定的圍籬仍可打卡。組織庫的簽到與簽退在活動交易中讀取目前圍籬，要求定位精度範圍完全位於圓內（含邊界）。清除地址時一併清除圍籬。未啟用圍籬時保留原有打卡流程。[地址設定](../../app/features/repository/repository/repository-address-settings.tsx) · [活動驗收](../../../tests/e2e/activity.spec.ts)
 
-Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../routes/api/README.md) · [瀏覽器驗收](../../../tests/browser/repository-issues.spec.ts) 應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](contracts/operations/issue/issue-resource.ts) · [命令契約](contracts/operations/issue/manage-issue.input.ts)
+Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../routes/api/README.md) · [瀏覽器驗收](../../../tests/e2e/repository-issues.spec.ts) 應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](contracts/operations/issue/issue-resource.ts) · [命令契約](contracts/operations/issue/manage-issue.input.ts)
 
 ### 個人星標清單
 
@@ -80,7 +80,7 @@ Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一
 
 組織 Repository 成員從儲存庫頁首簽到與簽退，並在 Activity 頁查閱紀錄。簽到建立一筆活動場次，簽退完成同一場次。場次、進行中指標、重送收據及活動事件在同一筆交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../routes/functions/activity/repository-activity.functions.ts) · [交易驗收](../../../tests/integration/activity.test.ts)
 
-有讀權的組織成員可在啟用能力的 LINE 群組為本人打卡。群組入口與 MINI App 共用來源授權、圍籬、活動交易及事件。群組簽退以操作者的進行中場次為目標，延遲抵達的指令不可簽退在指令之後建立的場次。[LINE 接入](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [閉環驗收](../../../tests/browser/line-group-notifications.spec.ts)
+有讀權的組織成員可在啟用能力的 LINE 群組為本人打卡。群組入口與 MINI App 共用來源授權、圍籬、活動交易及事件。群組簽退以操作者的進行中場次為目標，延遲抵達的指令不可簽退在指令之後建立的場次。[LINE 接入](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [閉環驗收](../../../tests/e2e/line-group-notifications.spec.ts)
 
 Repository Contributor 依可讀來源庫內 Issue 的 createdBy 與成果數量彙總。單庫查詢在同一讀取交易核對請求指定的 Owner 與操作者的讀權，歸屬不符回傳無此資源。[查詢入口](../../routes/functions/repository/contribution/read-contributions.functions.ts) · [歸屬與撤權驗收](tests/integration/contribution/read-contributions.test.ts)
 

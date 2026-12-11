@@ -24,7 +24,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 團隊父子關係限同組織、無環，解除父團隊後保留團隊自身與成員；追蹤雙方須為不同使用者。[領域實作](domain/team/parent-team.ts) · [相關構件](domain/follow/follow.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
 
-所有權管理入口的 `inspect` 讀取帳戶版本、成員與直接 Owner，沿用有效 Owner 檢查。讀取與異動共用 HTTP 路徑，異動命令只承接寫入。[請求分派](../../bootstrap/operations/account/ownership/manage-owners.server.ts) · [入口驗收](../../../tests/browser/resource-lifecycle.spec.ts)
+所有權管理入口的 `inspect` 讀取帳戶版本、成員與直接 Owner，沿用有效 Owner 檢查。讀取與異動共用 HTTP 路徑，異動命令只承接寫入。[請求分派](../../bootstrap/operations/account/ownership/manage-owners.server.ts) · [入口驗收](../../../tests/integration/resource-lifecycle.spec.ts)
 
 個人頁面的追蹤設定使用 POST RPC；驗證 Session 主體後由 Account 的用例判斷自我追蹤與目標可見性。 [Operation 入口與行為驗收](../../../docs/development/operations.md#傳輸入口與意圖的雙向對照)
 

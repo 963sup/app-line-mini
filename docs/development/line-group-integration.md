@@ -18,7 +18,7 @@
 
 ```sh
 pnpm firebase:exec 'node --test tests/integration/line-group-interaction.test.ts tests/integration/line-group-notifications.test.ts tests/integration/webhook.test.ts'
-pnpm firebase:exec 'pnpm exec playwright test tests/browser/line-group-notifications.spec.ts'
+pnpm firebase:exec 'pnpm exec playwright test tests/e2e/line-group-notifications.spec.ts'
 ```
 
 在共用設定面板綁定群組後，為組織庫啟用「簽到簽退」。在群組用 LINE 標註 Bot 並輸入「簽到」，從該庫的活動頁重讀紀錄。用「簽退」完成同一筆活動。多庫時使用「簽到 <Repository ID>」或「簽退 <Repository ID>」。需要座標的活動請由 MINI App 完成。
@@ -34,7 +34,7 @@ pnpm firebase:exec 'pnpm exec playwright test tests/browser/line-group-notificat
 ## 使用者操作
 
 1. **前置條件**。使用同一 LINE 帳戶完成 1:1 註冊及 MINI App 登入。測試 Channel 已開啟 Bot 加入群組及 Webhook，並在群組加入 Bot。
-2. **選資源**。本人從 Profile 的 Settings 開啟「LINE 群組整合」。Enterprise 或 Organization Owner 從該帳戶的 Settings 開啟面板。Team 從所屬帳戶的團隊 Settings 進入。Project 與 Repository 分別從專案與儲存庫的 Settings 進入。 [實際頁面路徑與測試](../../tests/browser/line-group-notifications.spec.ts)
+2. **選資源**。本人從 Profile 的 Settings 開啟「LINE 群組整合」。Enterprise 或 Organization Owner 從該帳戶的 Settings 開啟面板。Team 從所屬帳戶的團隊 Settings 進入。Project 與 Repository 分別從專案與儲存庫的 Settings 進入。 [實際頁面路徑與測試](../../tests/e2e/line-group-notifications.spec.ts)
 3. **綁定**。在 LINE 以原生標註選取 Bot，送出「查詢群組 ID」。十分鐘內將回覆的 ID 貼到同一帳戶下的「LINE 群組 ID」，按「綁定群組」。每個資源配對需要新的查核。過期、已使用、帳戶不符或缺少管理權時不建立綁定。
 4. **啟用能力**。符合資格的組織儲存庫可切換「簽到簽退」。公開且未封存的組織儲存庫可切換「Issue 關閉通知」。其他範圍可綁定，當前沒有可執行能力。
 5. **執行與重讀**。在 LINE 群組原生標註 Bot 並輸入「簽到」或「簽退」。同一群組有多個可操作庫時，在指令後加 Repository ID。收到成功回覆後，到 Repository 的 Insights → Activity 讀回。若需要座標，從活動頁完成操作。
@@ -69,7 +69,7 @@ Project 設定頁已使用共用面板。TypeScript、架構邊界與操作清�
 在隔離工作目錄、Firebase Emulator 和 LINE 模擬器執行以下旅程。
 
 ```sh
-pnpm firebase:exec 'pnpm exec playwright test tests/browser/line-group-notifications.spec.ts -g "六種資源|Repository 設定啟用"'
+pnpm firebase:exec 'pnpm exec playwright test tests/e2e/line-group-notifications.spec.ts -g "六種資源|Repository 設定啟用"'
 ```
 
 六種設定頁使用同一合成群組逐一綁定、重讀、停用、重啟及解除。User 以結束本人工作階段驗證失去管理資格；其他五種在 Emulator 移除有效 Owner 後驗證。失效案例移除來源文件或 Team 記錄，向正式設定端點查詢及寫入，再還原測試資料。六類皆通過 Chromium 實測，包括撤權後以已開啟頁面操作遭拒，並移除失效的群組清單。Repository 的獨立 Chromium 旅程亦已通過，涵蓋啟用出勤、簽到簽退、活動重讀及解除綁定。

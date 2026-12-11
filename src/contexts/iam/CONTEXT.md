@@ -12,7 +12,7 @@
 
 具名授權可獨立成立單庫摘要讀權，不等同 Owner、組織成員或團隊成員。企業 Administrators 首版只列同時具有效 membership 與直接 Owner 資格者。[讀權決策](domain/authorization/can-read-repository.ts) · [具名讀權驗收](../../../tests/integration/repository-named-access.test.ts)
 
-指定收件人的邀請使用站內 UID 收件匣。儲存庫管理者也可建立七日有效的單次分享連結；連結持有人需登入並主動接受，權限限於該庫讀取。IAM 只保存憑證摘要，預覽不寫入，核銷與新增直接讀者共用交易。IAM 擁有 accessInvitations 與每次重發的紀錄；受邀範圍為一個帳戶成員資格或一個 Repository 的具名授權。邀請七日內可接受。接受、撤銷及重送比對 attempt，重發保留前次紀錄。接受時在同一交易驗證受邀者、發起人現有資格、資源歸屬、移轉代次及期限，再經資料所有者的契約寫入授權。查詢以已驗證 Principal 決定本人收件匣或可治理範圍。Outside collaborators 由組織非成員且具有效單庫直接授權的 UID 推導。[伺服器入口](../../routes/functions/access/access-invitations.functions.ts) · [邀請用例](application/commands/grant/access-invitation.ts) · [交易與分類驗收](../../../tests/integration/access-invitations.test.ts) · [瀏覽器驗收](../../../tests/browser/named-access.spec.ts)
+指定收件人的邀請使用站內 UID 收件匣。儲存庫管理者也可建立七日有效的單次分享連結；連結持有人需登入並主動接受，權限限於該庫讀取。IAM 只保存憑證摘要，預覽不寫入，核銷與新增直接讀者共用交易。IAM 擁有 accessInvitations 與每次重發的紀錄；受邀範圍為一個帳戶成員資格或一個 Repository 的具名授權。邀請七日內可接受。接受、撤銷及重送比對 attempt，重發保留前次紀錄。接受時在同一交易驗證受邀者、發起人現有資格、資源歸屬、移轉代次及期限，再經資料所有者的契約寫入授權。查詢以已驗證 Principal 決定本人收件匣或可治理範圍。Outside collaborators 由組織非成員且具有效單庫直接授權的 UID 推導。[伺服器入口](../../routes/functions/access/access-invitations.functions.ts) · [邀請用例](application/commands/grant/access-invitation.ts) · [交易與分類驗收](../../../tests/integration/access-invitations.test.ts) · [瀏覽器驗收](../../../tests/e2e/named-access.spec.ts)
 
 ### 成員資格、直接授權與有效權限
 

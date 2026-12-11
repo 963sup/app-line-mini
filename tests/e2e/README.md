@@ -1,0 +1,15 @@
+# End-to-End Verification
+
+只在跨系統關鍵旅程需要完整接線時使用端到端驗收；來源規則、交易與契約應優先由較低成本且充分的測試證明。
+
+| 案例 | 驗收旅程 |
+| --- | --- |
+| [session](session.spec.ts)、[actor-isolation](actor-isolation.spec.ts) | LINE 身分、Firebase、Session、Actor 與資源隔離 |
+| [named-access](named-access.spec.ts)、[repository-access](repository-access.spec.ts) | 邀請、授權、來源讀權、撤權 |
+| [repository-issues](repository-issues.spec.ts)、[project-collaboration](project-collaboration.spec.ts) | Issue／Project 收錄、規劃、來源及持久化 |
+| [activity](activity.spec.ts) | 裝置定位、活動與治理 |
+| [line-group-notifications](line-group-notifications.spec.ts) | LINE Webhook、群組、人工確認、通知與目的域操作 |
+
+目前保留現存複合旅程；移除或下沉單一斷言前，先核對相同安全、業務、傳輸與 UI 證據。不以分片取代狀態隔離。
+
+局部執行：`pnpm firebase:exec 'pnpm exec playwright test tests/e2e/'`。完整主套件仍用 `pnpm test:e2e`；共享種子案例維持單 Worker。[Playwright 指南](../../docs/development/playwright.md) · [AGENTS.md](AGENTS.md)。

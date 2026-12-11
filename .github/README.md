@@ -90,7 +90,7 @@ flowchart TD
 
 Verification 將獨立驗收分為 static、build、integration、firebase、e2e、rich-menu；static 先檢查格式及其他低成本驗收；其餘五個 job 以 static 為前置條件，通過後並行執行。regression 必須確認全部成功（包括未因前置失敗而跳過）。Build、typecheck、bundle 與 preview 保留同一工作區及本輪產物。pnpm Store、Chromium 與 Emulator 下載檔可跨執行快取，不保存測試資料或歷史成功結果。
 
-E2E 暫維持單一 Runner 與單 Worker：現有測試共用可變種子帳戶。先以獨立 Actor、資源與會話的 Fixture 驗證狀態隔離，再量測 Workers 的效益；涉及全域狀態的案例仍須隔離環境。不得以固定分片掩蓋狀態耦合。完整回歸仍涵蓋全部既有命令，未證明依賴閉包完整前不得以變更選測取代 CI 全量驗收。
+CI 的 `e2e` Job 保留 `pnpm test:e2e` 相容入口，完整執行 browser、e2e 及正式 HTTP／RPC spec。主套件暫維持單一 Runner 與單 Worker：現有測試共用可變種子帳戶。先以獨立 Actor、資源與會話的 Fixture 驗證狀態隔離，再量測 Workers 的效益；涉及全域狀態的案例仍須隔離環境。不得以固定分片掩蓋狀態耦合。完整回歸仍涵蓋全部既有命令，未證明依賴閉包完整前不得以變更選測取代 CI 全量驗收。
 
 runner 快取、artifact 與工作區不是業務事實；需對應本輪 SHA 與環境，不得以快取替代驗收。不得保存憑證至日誌或產物。
 

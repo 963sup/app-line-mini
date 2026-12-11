@@ -731,7 +731,7 @@ PYTHON
 [review]: ../../src/app/features/conversation/conversation/conversation-reviews.tsx
 [candidate-test]: ../../src/contexts/conversation/tests/domain/conversation/candidate.test.ts
 [integration]: ../../tests/integration/line-conversation.test.ts
-[journey]: ../../tests/browser/line-group-notifications.spec.ts
+[journey]: ../../tests/e2e/line-group-notifications.spec.ts
 [guide]: ../development/line-conversation.md
 [grid]: https://github.com/0rigind1865-bit/GroupScribe/blob/9be781887cf9c5fd9e51f5e927e0f230c1ed9c07/src/core/grid.ts
 [fs]: ../../src/infrastructure/persistence/conversation/firestore/conversation.server.ts

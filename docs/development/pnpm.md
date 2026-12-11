@@ -30,7 +30,7 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 | `pnpm check:bundle` | 本輪 Build 產物隔離 |
 | `pnpm check:build-smoke` | 本輪 Build 冒煙 |
 | `pnpm test:integration` | 隔離 Node 套件 |
-| `pnpm test:e2e` | 隔離主瀏覽器套件 |
+| `pnpm test:e2e` | 隔離主 Playwright 套件（browser、e2e 與正式 HTTP／RPC spec） |
 | `pnpm verify:firebase` | Firebase 專項 |
 | `pnpm test:rich-menu-render` | Rich Menu 渲染；發布模擬另用 test:rich-menu-publish |
 

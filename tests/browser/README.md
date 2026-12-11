@@ -1,15 +1,18 @@
 # Browser Verification
 
-以正式頁面與瀏覽器行為驗證使用者旅程，包含導航、身分隔離、來源授權及持久化結果。純呈現與真實後端案例依 [AGENTS.md](AGENTS.md) 分開處理。
+驗證需要瀏覽器的 UI、表單、導覽、響應式、裝置能力及可觀察資料呈現。關鍵跨系統旅程歸 [E2E](../e2e/README.md)，正式 HTTP／RPC 入口契約歸 [Integration](../integration/README.md)。
 
-| 代表案例 | 驗收目的 |
+| 案例 | 驗收責任 |
 | --- | --- |
-| [playground.spec.ts](playground.spec.ts)、[playground-direct-operations.spec.ts](playground-direct-operations.spec.ts) | Playground 資源、情境與直接操作 |
-| [operation-contracts.spec.ts](operation-contracts.spec.ts) | HTTP/RPC 入口的可觀察結果 |
-| [actor-isolation.spec.ts](actor-isolation.spec.ts)、[session.spec.ts](session.spec.ts)、[team-switcher.spec.ts](team-switcher.spec.ts) | 身分、Session 及作用域 |
-| [repository-issues.spec.ts](repository-issues.spec.ts)、[projects.spec.ts](projects.spec.ts)、[repository-access.spec.ts](repository-access.spec.ts) | 來源工作、跨域收錄及授權 |
-| [build-smoke.spec.ts](build-smoke.spec.ts)、[preview.config.ts](preview.config.ts) | 正式建置預覽 |
+| [chat-import](chat-import.spec.ts)、[geolocation](geolocation.spec.ts) | 解析呈現、捲動、篩選、裝置能力；使用隔離 Actor |
+| [issue-views](issue-views.spec.ts)、[projects](projects.spec.ts) | 清單、視圖、正式 UI 接線與查詢行為 |
+| [external-tools](external-tools.spec.ts)、[repository-address](repository-address.spec.ts) | 外部回應、表單、地圖及互動 |
+| [profile](profile.spec.ts)、[repositories](repositories.spec.ts)、[team-switcher](team-switcher.spec.ts) | 資源介面及治理呈現 |
+| [workspace-navigation](workspace-navigation.spec.ts) | 導覽、版型、即時更新及現存複合流程 |
+| [playground](playground.spec.ts)、[playground-direct-operations](playground-direct-operations.spec.ts) | 具名操作的 UI 接線與現存 Demo 驗收 |
+| [rich-menu](rich-menu.spec.ts) | 編輯、還原及匯出 |
+| [build-smoke](build-smoke.spec.ts)、[preview.config.ts](preview.config.ts) | 獨立正式建置預覽 |
 
-從根目錄依 [Playwright 指南](../../docs/development/playwright.md) 使用隔離環境及定向案例；完整 E2E 入口為 `pnpm test:e2e`。以正式 UI 的狀態等待就緒，拒絕情境須檢查可見及持久結果，避免僅以成功提示推定提交完成。
+現存複合案例仍保留所有原始斷言；先確認來源 Domain／Application／Integration 的等價證據，再減少瀏覽器內的業務組合。不為分類或加速而削弱授權與持久化驗收。
 
-[測試分類](../README.md) · [測試支援](../support/)
+局部執行：`pnpm firebase:exec 'pnpm exec playwright test tests/browser/issue-views.spec.ts'`。完整主套件仍用 `pnpm test:e2e`；配置與隔離見 [Playwright 指南](../../docs/development/playwright.md) 及 [AGENTS.md](AGENTS.md)。

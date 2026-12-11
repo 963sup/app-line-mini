@@ -15,9 +15,11 @@ const local = {
   LINE_CHANNEL_ACCESS_TOKEN: '',
 }
 export default defineConfig({
-  testDir: 'tests/browser',
-  testIgnore: 'build-smoke.spec.ts',
-  testMatch: '*.spec.ts',
+  // The main runner covers three disjoint responsibilities; path filters select one locally.
+  testDir: 'tests',
+  testIgnore: '**/build-smoke.spec.ts',
+  testMatch: ['**/browser/*.spec.ts', '**/e2e/*.spec.ts', '**/integration/*.spec.ts'],
+  forbidOnly: Boolean(process.env.CI),
   // Tests use the same seeded accounts and observe their live access changes.
   // The full suite still includes shared mutable state; only isolated tests may override.
   workers: 1,

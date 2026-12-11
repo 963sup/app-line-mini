@@ -14,7 +14,7 @@ Issue 收錄以 Project 與來源 Issue 為唯一配對，與 Repository 導覽�
 
 ## 已驗證的 Issue 收錄路徑
 
-操作由 Project UI 發起。Server Function 和 HTTP Route 共用伺服器接線、輸入解析及 Project 用例。伺服器從 Session 取得操作者。收錄先確認 Project 管理權，再確認 Repository Issue 的讀取權。持久化以 Project 與來源 Issue 的配對維持唯一；解除只寫入 Project 的收錄資料。來源 Issue 的所有權仍屬 Repository。收錄成功回傳 itemId，解除成功僅回傳狀態。兩端按請求動作驗證結果。[用例](application/commands/project-item/manage-issue-items.ts) · [跨 Owner 與重送驗收](../../../tests/browser/repository-issues.spec.ts)
+操作由 Project UI 發起。Server Function 和 HTTP Route 共用伺服器接線、輸入解析及 Project 用例。伺服器從 Session 取得操作者。收錄先確認 Project 管理權，再確認 Repository Issue 的讀取權。持久化以 Project 與來源 Issue 的配對維持唯一；解除只寫入 Project 的收錄資料。來源 Issue 的所有權仍屬 Repository。收錄成功回傳 itemId，解除成功僅回傳狀態。兩端按請求動作驗證結果。[用例](application/commands/project-item/manage-issue-items.ts) · [跨 Owner 與重送驗收](../../../tests/e2e/repository-issues.spec.ts)
 
 ## 實作基準與目標模型
 
@@ -64,7 +64,7 @@ Repository 關聯須符合 Project Owner 且來源庫可寫。草稿名稱先去
 
 Project Item 草稿建立、轉正、封存及 Project 可見性由已驗證的 POST RPC 接入。草稿建立成功回傳 itemId，轉正與封存沿用同一項目識別。 [Operation 入口與行為驗收](../../../docs/development/operations.md#傳輸入口與意圖的雙向對照)
 
-建立 Project 的 HTTP 與 RPC 共用[輸入輸出契約](contracts/operations/project/create-project.contract.ts)與[建立用例](application/commands/project/create-project.ts)。相同 Owner、操作者、requestId 與標題重送時共用同一份建立收據；更換標題產生衝突。RPC 另核對發出命令時的 Session 主體。[雙傳輸驗收](../../../tests/browser/operation-contracts.spec.ts)
+建立 Project 的 HTTP 與 RPC 共用[輸入輸出契約](contracts/operations/project/create-project.contract.ts)與[建立用例](application/commands/project/create-project.ts)。相同 Owner、操作者、requestId 與標題重送時共用同一份建立收據；更換標題產生衝突。RPC 另核對發出命令時的 Session 主體。[雙傳輸驗收](../../../tests/integration/operation-contracts.spec.ts)
 
 ## 專案與來源資源
 

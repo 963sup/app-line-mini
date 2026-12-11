@@ -634,11 +634,11 @@ TypeScript Native LSP 取樣 43 個 Domain Module 並追查跨域與組裝契約
 
 #### Tools 生命週期
 
-Tools 沿用既有 LINE 群組操作入口，新增目的域日期修改、Schedule 取消、Content 撤回及 Finance 申報的具名命令。Project 和 Schedule 以目前日期避免覆蓋較新的安排。取消與撤回保留原識別，背景摘要重新讀取有效日期及狀態。Finance 固定同庫收據版本後，在同一交易將草稿轉為正式核銷案件。[瀏覽器旅程](../../tests/browser/line-group-notifications.spec.ts) · [交易驗證](../../tests/integration/line-conversation.test.ts)
+Tools 沿用既有 LINE 群組操作入口，新增目的域日期修改、Schedule 取消、Content 撤回及 Finance 申報的具名命令。Project 和 Schedule 以目前日期避免覆蓋較新的安排。取消與撤回保留原識別，背景摘要重新讀取有效日期及狀態。Finance 固定同庫收據版本後，在同一交易將草稿轉為正式核銷案件。[瀏覽器旅程](../../tests/e2e/line-group-notifications.spec.ts) · [交易驗證](../../tests/integration/line-conversation.test.ts)
 
 #### Tools 直接操作
 
-五個既有頁面提供按帳戶及儲存庫定位的直接管理入口。Project 工作清單與 Schedule 日期安排沿用採納時使用的集合和轉移規則。Content 公告在相同發布資源上按版次編輯或撤回。Finance 表單選擇同庫固定收據後送入既有申報及獨立核銷，正式案件可由適格操作者從任一入口查閱。群聊採納記錄維持來源資格查核與原歸屬世代；直接清單不讀出受群聊來源限制的候選或衍生項目。兩個畫面投影在操作後均依同一目的域狀態重新讀取。[操作清冊](operations.md) · [瀏覽器旅程](../../tests/browser/line-group-notifications.spec.ts)
+五個既有頁面提供按帳戶及儲存庫定位的直接管理入口。Project 工作清單與 Schedule 日期安排沿用採納時使用的集合和轉移規則。Content 公告在相同發布資源上按版次編輯或撤回。Finance 表單選擇同庫固定收據後送入既有申報及獨立核銷，正式案件可由適格操作者從任一入口查閱。群聊採納記錄維持來源資格查核與原歸屬世代；直接清單不讀出受群聊來源限制的候選或衍生項目。兩個畫面投影在操作後均依同一目的域狀態重新讀取。[操作清冊](operations.md) · [瀏覽器旅程](../../tests/e2e/line-group-notifications.spec.ts)
 
 ### 現行架構複核
 

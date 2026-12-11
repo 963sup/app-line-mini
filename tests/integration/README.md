@@ -14,3 +14,11 @@
 從根目錄依 [驗收指南](../../docs/development/pnpm.md) 選擇定向案例與正式入口；完整整合套件為 `pnpm test:integration`。本域內聚案例可位於來源 Context 的 tests；跨域、共同交易與端到端服務協作在此安置。驗證實際持久結果及適用的失敗後狀態。
 
 [作用域規則](AGENTS.md) · [測試支援](../support/) · [Firebase 驗收](../../docs/development/firebase.md)
+
+## 正式 HTTP／RPC 驗收
+
+- [account-session](account-session.spec.ts)：Session 解析、身分隔離與拒絕結果。
+- [resource-lifecycle](resource-lifecycle.spec.ts)：正式 HTTP 資源生命週期及重送。
+- [operation-contracts](operation-contracts.spec.ts)：正式 TanStack Server Function 與 HTTP 的一致性；僅 RPC 編譯接線需要瀏覽器執行。
+
+以上 `.spec.ts` 由根 Playwright 設定發現，不屬於 Node 純測試或 Emulator 測試清冊。可用 `pnpm firebase:exec 'pnpm exec playwright test tests/integration/'` 定向執行；完整主套件仍由 `pnpm test:e2e` 涵蓋。

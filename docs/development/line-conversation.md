@@ -73,7 +73,7 @@ Emulator 使用替身提供者及 LINE 客戶端驗證回覆。正式 LINE 私�
 
 ## 群組文字與側欄工具
 
-側欄「業務工具」開啟 `/tools`。登入者可從行程、專案工作、內容發布、對話與來源及費用與核銷開啟操作頁。提醒位於側欄「資源」，已確認事項時間軸位於首頁。導覽保留目前帳戶及團隊，直接管理正式事項仍以使用者在操作頁選定的儲存庫及伺服器查得的當前資格為準。行程和提醒由 Schedule 持有，待辦歸 Project，公告歸 Content，報銷歸 Finance。聊天匯入沿用 Conversation 入口。經授權匯入的群組附件原檔位於對應儲存庫的 Content → Files。各操作繼續使用來源用例的狀態、交易與既有事件。目錄連到可操作的頁面，包含裝置、辨識與模板工具。從「LINE 群組與選單」可開啟帳戶的群組設定、選擇可管理的儲存庫前往群組設定，或開啟 LINE 圖文選單編輯器。[入口](../../src/routes/_mini-app/tools/index.tsx) · [直接操作驗收](../../tests/browser/line-group-notifications.spec.ts)
+側欄「業務工具」開啟 `/tools`。登入者可從行程、專案工作、內容發布、對話與來源及費用與核銷開啟操作頁。提醒位於側欄「資源」，已確認事項時間軸位於首頁。導覽保留目前帳戶及團隊，直接管理正式事項仍以使用者在操作頁選定的儲存庫及伺服器查得的當前資格為準。行程和提醒由 Schedule 持有，待辦歸 Project，公告歸 Content，報銷歸 Finance。聊天匯入沿用 Conversation 入口。經授權匯入的群組附件原檔位於對應儲存庫的 Content → Files。各操作繼續使用來源用例的狀態、交易與既有事件。目錄連到可操作的頁面，包含裝置、辨識與模板工具。從「LINE 群組與選單」可開啟帳戶的群組設定、選擇可管理的儲存庫前往群組設定，或開啟 LINE 圖文選單編輯器。[入口](../../src/routes/_mini-app/tools/index.tsx) · [直接操作驗收](../../tests/e2e/line-group-notifications.spec.ts)
 
 2026-12-11 的隔離 Emulator／Playwright 案例從總覽進入五類直接操作，驗證組織選擇保留、無群聊政策時的建立、修改及結案或撤回，以及報銷的收據和審批路徑。型別、架構與操作清冊、正式 Vite Build 和 Bundle 檢查通過。這一輪驗收以儲存庫作用域為主。
 
@@ -104,7 +104,7 @@ Emulator 使用替身提供者及 LINE 客戶端驗證回覆。正式 LINE 私�
 驗收使用專用合成群組、隔離的 Firebase Emulator 和真實 OpenAI。提供測試用金鑰後可執行：
 
 ```sh
-LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/browser/line-group-notifications.spec.ts -g '真實 OpenAI'"
+LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/e2e/line-group-notifications.spec.ts -g '真實 OpenAI'"
 ```
 
 測試透過簽章 Webhook 送入寒暄、行程及改期，核對人工把關、月曆和時間軸。正式 LINE 真機的事件傳遞仍需另外驗收。
@@ -140,7 +140,7 @@ LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/brows
 部署需要有效的 `CRON_SECRET`、LINE push 權限、對應的已連結 LINE 帳戶及 OpenAI 設定。部署既有 Firestore 索引及 TTL 設定。受保護的 `GET /api/internal/retry-repository-events` 使用 `Authorization: Bearer <CRON_SECRET>`。UTC 03:00 切分每日摘要窗口。Vercel Hobby 暫用每日排程 `0 3 * * *`（台北時間 11:00 至 11:59 觸發）。日後方案支援更高頻率時，可將 `vercel.json` 的 `schedule` 改回 `*/15 * * * *`，每 15 分鐘接續派送與重試。每次最多處理 60 個到期期別及 20 筆 LINE 派送。未處理期別保留原游標，同一期內可用原排程入口接續。Cron 的 HTTP 200 表示本次掃描已返回；查該時間槽的 `lineDeliveries.state` 判定 LINE 是否已接受，以 `accepted` 為準。登入帳戶密碼及查詢字串都無法授權此操作。部署與實際 LINE 好友可達性須獨立驗收。
 
 ```sh
-LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/browser/line-group-notifications.spec.ts -g '每日群組摘要'"
+LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/e2e/line-group-notifications.spec.ts -g '每日群組摘要'"
 ```
 
 ## 診斷與重送
