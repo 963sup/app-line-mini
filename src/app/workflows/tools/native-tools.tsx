@@ -1,5 +1,8 @@
 import { useState, type ReactNode } from 'react'
 import { Appointments } from '../../features/schedule/appointment'
+import { RepositoryCalendarEntries } from '../../features/schedule/calendar-entry'
+import { RepositoryAnnouncements } from '../../features/content/announcement'
+import { RepositoryExpenseClaims } from '../../features/finance/expense-claim'
 import { useRepositoryList } from '../../features/repository'
 import { failureText } from '../../feedback/failure-text'
 import { RepositoryTools, type NativeToolsInput } from '../../features/tools/native'
@@ -84,13 +87,35 @@ export function NativeTools({
           }
         />
       )}
-      {selected && (
+      {selected && kind === 'task' && (
         <RepositoryTools
           key={JSON.stringify(target)}
           target={target}
           label={nouns[kind]}
           onChanged={onChanged}
-          evidencePicker={kind === 'expense' ? renderEvidencePicker(repositoryId) : undefined}
+        />
+      )}
+      {selected && (kind === 'event' || kind === 'reminder') && (
+        <RepositoryCalendarEntries
+          key={JSON.stringify(target)}
+          scope={{ subject, ownerId, repositoryId }}
+          kind={kind}
+          onChanged={onChanged}
+        />
+      )}
+      {selected && kind === 'announcement' && (
+        <RepositoryAnnouncements
+          key={JSON.stringify(target)}
+          scope={{ subject, ownerId, repositoryId }}
+          onChanged={onChanged}
+        />
+      )}
+      {selected && kind === 'expense' && (
+        <RepositoryExpenseClaims
+          key={JSON.stringify(target)}
+          scope={{ subject, ownerId, repositoryId }}
+          evidencePicker={renderEvidencePicker(repositoryId)}
+          onChanged={onChanged}
         />
       )}
     </section>

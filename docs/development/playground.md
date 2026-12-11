@@ -77,3 +77,5 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 ### 來源操作接線：Schedule、Content、Finance
 
 新增曆日行程與提醒 9 個具名操作；Content 的公告清單與修訂、Finance 的庫內報銷清單納入既有來源契約。原始 Tools RPC 僅保留相容分派，不再集中各領域的交易、讀權、狀態轉移與資料投影；Project 待辦執行路徑保留。既有 HTTP 方法與操作 ID 不變。新增契約仍須通過 Schema、架構及正式入口的驗收，不以清冊登記代替結果。
+
+公告 Feed 與直接公告操作共用 Content 清單查詢；行程與提醒、公告、報銷的正式工具頁及本機 Playground 接入各自來源 Feature。共用 Workflow 僅選擇作用域與組合 Feature，不再透過 NativeTools RPC 執行非 Project 的正式 UI 操作。原有 Project 待辦仍沿舊入口。

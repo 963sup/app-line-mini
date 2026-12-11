@@ -5,22 +5,11 @@ import { contract } from '../../../../contexts/finance/contracts/operations/expe
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
+import { operateExpenseClaim as operate } from './operation'
 
 type Command = Extract<v.InferOutput<typeof contract.input>, { expectedSubject: string }>
 type Overview = Extract<v.InferOutput<typeof contract.output>, { drafts: unknown }>
 
-async function operate(command: Command, signal?: AbortSignal) {
-  const response = await fetch(contract.http.path, {
-    method: contract.http.method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(v.parse(contract.input, command)),
-    signal,
-  })
-  const result = v.parse(contract.output, await response.json())
-  if (result.status !== 'ok') throw result
-  if (!response.ok) throw response
-  return result
-}
 
 async function encodeReceipt(
   file: File,

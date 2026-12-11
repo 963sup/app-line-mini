@@ -304,9 +304,11 @@ test('Tools 清單依來源狀態隱藏取消行程及撤回公告', async (t) =
   assert.equal((await nativeTools(owner, { ...revise, body: '過期修訂' }, db)).status, 'conflict')
   const updated = await nativeTools(owner, list, db)
   assert.ok(updated.status === 'ok' && 'rows' in updated)
-  assert.deepEqual(updated.rows, [
-    { id: announcement.id, title: revise.title, body: revise.body, version: 2 },
-  ])
+  assert.equal(typeof updated.rows[0]?.publishedAt, 'number')
+  assert.deepEqual(
+    updated.rows.map(({ publishedAt: _publishedAt, ...row }) => row),
+    [{ id: announcement.id, title: revise.title, body: revise.body, version: 2 }],
+  )
   assert.equal((await nativeTools(owner, { ...event, action: 'cancel' }, db)).status, 'ok')
   assert.equal(
     (await nativeTools(owner, { ...announcement, action: 'withdraw', version: 1 }, db)).status,

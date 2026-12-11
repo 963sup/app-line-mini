@@ -3,21 +3,10 @@ import * as v from 'valibot'
 import { contract } from '../../../../contexts/content/contracts/operations/announcement/announcement.contract'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { failureText } from '../../../feedback/failure-text'
+import { operateAnnouncement as operate } from './operation'
 
 type Command = v.InferOutput<typeof contract.input>
 
-async function operate(command: Command, signal?: AbortSignal) {
-  const response = await fetch(contract.http.path, {
-    method: contract.http.method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(command),
-    signal,
-  })
-  const result = v.parse(contract.output, await response.json())
-  if (result.status !== 'ok') throw result
-  if (!response.ok) throw response
-  return result
-}
 
 export function AnnouncementInbox({ subject }: { subject: string }) {
   const client = useQueryClient()

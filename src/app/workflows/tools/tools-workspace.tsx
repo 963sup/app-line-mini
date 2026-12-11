@@ -4,6 +4,9 @@ import { ConversationTools, conversationToolsKey } from '../../features/conversa
 import { RepositoryEvidencePicker } from '../../features/content/file'
 import { NativeTools } from './native-tools'
 import { nativeToolsKey } from '../../features/tools/native'
+import { repositoryAnnouncementsKey } from '../../features/content/announcement'
+import { repositoryExpenseClaimsKey } from '../../features/finance/expense-claim'
+import { repositoryCalendarEntriesKey } from '../../features/schedule/calendar-entry'
 
 const nativeKinds = {
   tasks: 'task',
@@ -33,7 +36,14 @@ export function ToolsWorkspace({
     <ConversationTools
       view={view}
       subject={subject}
-      onChanged={() => client.invalidateQueries({ queryKey: nativeToolsKey(subject) })}
+      onChanged={async () => {
+        await Promise.all([
+          client.invalidateQueries({ queryKey: nativeToolsKey(subject) }),
+          client.invalidateQueries({ queryKey: repositoryAnnouncementsKey(subject) }),
+          client.invalidateQueries({ queryKey: repositoryExpenseClaimsKey(subject) }),
+          client.invalidateQueries({ queryKey: repositoryCalendarEntriesKey(subject) }),
+        ])
+      }}
       renderEvidencePicker={view === 'expenses' ? renderEvidencePicker : undefined}
     >
       {kind && (

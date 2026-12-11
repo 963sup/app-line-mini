@@ -12,7 +12,7 @@ import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
 import { useRepositoryList } from '../../features/repository'
-import { useRepositoryTools } from '../../features/tools/native'
+import { useRepositoryAnnouncements } from '../../features/content/announcement'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
 
 const history = 'https://github.com/963sup/app-line-mini/commits/work/'
@@ -140,7 +140,7 @@ function AnnouncementCards({
   repositoryId: string
   source: ReactNode
 }) {
-  const query = useRepositoryTools({ ownerId, subject, repositoryId, kind: 'announcement' })
+  const query = useRepositoryAnnouncements({ ownerId, subject, repositoryId })
   if (query.isPending) return <p role="status">載入已發布公告…</p>
   if (query.isError && !query.isFetchNextPageError) {
     return (
