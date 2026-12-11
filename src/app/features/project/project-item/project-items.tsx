@@ -37,7 +37,7 @@ export function ProjectItems({
   const selected = selectedArchived ?? project.items.find((item) => item.id === itemId)
   const items = archived ? archivedItems : project.items
   return (
-    <section className="grid min-w-0 gap-3">
+    <div className="grid min-w-0 gap-3">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-40 flex-1">
           <Search className="absolute top-2 left-2 size-4 text-muted-foreground" aria-hidden />
@@ -84,6 +84,6 @@ export function ProjectItems({
           </aside>
         )}
       </div>
-    </section>
+    </div>
   )
 }

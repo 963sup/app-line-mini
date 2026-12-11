@@ -12,10 +12,7 @@ import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/shadcn/components/ui/button'
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shadcn/components/ui/table'
 import { CircleDot, FileText } from 'lucide-react'
-import type {
-  ProjectItem,
-  ProjectViewSummary,
-} from '../../../../contexts/project/contracts/client.ts'
+import type { ProjectItem, ProjectViewSummary } from '../../../../contexts/project/contracts/client.ts'
 
 const projectColumns: ColumnDef<ProjectItem>[] = [
   {
@@ -86,7 +83,7 @@ export function ProjectTableView({
   const after = windowed && last ? virtual.getTotalSize() - last.end : 0
   const titleSort = { source: 'none', asc: 'ascending', desc: 'descending' } as const
   return (
-    <section aria-label={view.name} className="min-w-0 overflow-hidden rounded-lg border">
+    <div role="region" aria-label={view.name} className="min-w-0 overflow-hidden rounded-lg border">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
         <h2 className="text-sm! font-semibold!">{view.name}</h2>
         <div className="flex items-center gap-2">
@@ -178,6 +175,6 @@ export function ProjectTableView({
         </table>
       </div>
       {footer && <div className="border-t bg-background px-3 py-2">{footer}</div>}
-    </section>
+    </div>
   )
 }
