@@ -609,6 +609,17 @@ function ToolsIndexRoute() {
           ],
         },
         {
+          context: 'Points',
+          resources: ['積分計畫', '積分帳戶', '積分交易'].map((name) => ({
+            name,
+            content: (
+              <Link to="/points" search={{ organization: org }} className={className}>
+                開啟積分頁
+              </Link>
+            ),
+          })),
+        },
+        {
           context: 'Platform',
           resources: [
             {

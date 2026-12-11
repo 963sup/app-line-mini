@@ -164,6 +164,7 @@ function RoutePage() {
       status: <Link to="/profile" search={{ ...selection, status: true }} />,
       stars: <Link to="/profile" search={{ ...selection, tab: 'stars' }} />,
       gists: <Link to="/gists" />,
+      points: <Link to="/points" />,
       sponsors: <Link to="/sponsors" />,
       profile: (
         <Link
@@ -287,5 +288,6 @@ const pageLabels: Record<string, string> = {
   tools: '業務工具',
   'rich-menu': 'LINE 選單',
   gists: 'Gists',
+  points: 'Points',
   sponsors: 'Sponsors',
 }

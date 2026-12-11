@@ -4,7 +4,7 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 
 ## 領域文件閱讀索引
 
-由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位 15 個現行 Context。七域依 [0022](../../docs/decisions/README.md#decision-0022) 接手首批責任。Analytics 與 Explore 以查詢提供能力，兩域沒有持久根集合。
+由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位 16 個現行 Context。七域依 [0022](../../docs/decisions/README.md#decision-0022) 接手首批責任。Analytics 與 Explore 以查詢提供能力，兩域沒有持久根集合。
 
 | Context／交付 | 作用域 | 章程 | 統一語言 | 領域模型 | 操作與驗收 | 根集合 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -23,6 +23,7 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 | Schedule／首批生效 | [指引](schedule/AGENTS.md) | [章程](schedule/CONTEXT.md) | [詞彙](schedule/language.md) | [模型](schedule/model.md) | [Port](schedule/ports.md) | [清冊](schedule/firestore-collections.json) |
 | Finance／首批生效 | [指引](finance/AGENTS.md) | [章程](finance/CONTEXT.md) | [詞彙](finance/language.md) | [模型](finance/model.md) | [Port](finance/ports.md) | [清冊](finance/firestore-collections.json) |
 | Knowledge／首批生效 | [指引](knowledge/AGENTS.md) | [章程](knowledge/CONTEXT.md) | [詞彙](knowledge/language.md) | [模型](knowledge/model.md) | [Port](knowledge/ports.md) | [清冊](knowledge/firestore-collections.json) |
+| Points／首批實施 | [指引](points/AGENTS.md) | [章程](points/CONTEXT.md) | [詞彙](points/language.md) | [模型](points/model.md) | [Port](points/ports.md) | [清冊](points/firestore-collections.json) |
 
 戰略與實施順序由 Domain Map 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。權責變更須依 [遷移驗收](../../docs/development/architecture.md#變更與驗收)。
 

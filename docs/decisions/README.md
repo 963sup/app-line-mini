@@ -44,6 +44,7 @@
 | <a id="decision-0021"></a>[0021](accepted/0021-cross-context-capability-governance.md) | IAM／Analytics／Automation | 跨域功能如何統一治理、通知與報表？ |
 | <a id="decision-0022"></a>[0022](accepted/0022-context-activation.md) | 七個啟用 Context | 首批能力如何生效，現行群聊如何單一移交？ |
 | <a id="decision-0023"></a>[0023](accepted/0023-content-file-ownership.md) | Content／Repository | 庫內檔案與固定版次由誰持有？ |
+| <a id="decision-0024"></a>[0024](accepted/0024-points-ownership-and-ledger.md) | Points | 組織積分所有權、交易及授權如何治理？ |
 
 ## 已查證的技術依據
 

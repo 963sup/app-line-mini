@@ -23,6 +23,7 @@
   "src/contexts/notification/tests/application/inbox/set-notice-state.test.ts",
   "src/contexts/notification/tests/contracts/subscription/repository-subscription.test.ts",
   "src/contexts/notification/tests/domain/inbox/thread.test.ts",
+  "src/contexts/points/tests/domain/points.test.ts",
   "src/contexts/project/tests/application/project-item/manage-issue-items.test.ts",
   "src/contexts/project/tests/application/project/read-public-container.test.ts",
   "src/contexts/project/tests/contracts/project-item/manage-issue-items.test.ts",

@@ -1,0 +1,14 @@
+# Points 開發導覽
+
+組織內部獎勵積分，不代表貨幣或薪資。從 [章程](CONTEXT.md)、[詞彙](language.md)、[模型](model.md)、[操作與驗收](ports.md) 進入來源規格。Firestore 根集合依 [清冊](firestore-collections.json)。
+
+| 位置 | 責任 |
+| --- | --- |
+| domain/program | 發行計畫 |
+| domain/account | 餘額與序號 |
+| domain/transaction | 發放、扣除、完整沖銷 |
+| application/commands/ledger | 具名寫入 |
+| application/queries/ledger | 授權查詢 |
+| contracts/operations/points | RPC 輸入輸出 |
+| contracts/application.ts | Bootstrap 公開入口 |
+| contracts/persistence.ts | 出站 Port 與資料協定 |

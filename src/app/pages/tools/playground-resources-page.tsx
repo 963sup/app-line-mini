@@ -78,6 +78,7 @@ import {
 } from '../../features/schedule/calendar-entry'
 import { calendarEntryResources } from '../../../contexts/schedule/contracts/client'
 import { KnowledgeEntries } from '../../features/knowledge'
+import { PointsOperations } from '../../features/points'
 import { RecognitionReview } from '../../workflows/contract-registration'
 import { ContractItemTraces } from '../../widgets/contract-trace'
 import { OrganizationInsights } from '../../widgets/organization'
@@ -1409,6 +1410,42 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
               evidencePicker={<RepositoryEvidencePicker scope={scope(selection)} />}
             />
           )),
+        ),
+      ],
+    },
+    {
+      context: 'Points',
+      resources: [
+        ...(
+          [
+            ['積分計畫', 'program', ['points.program.create']],
+            ['積分帳戶', 'account', ['points.account.read']],
+            [
+              '積分交易',
+              'transaction',
+              [
+                'points.transaction.grant',
+                'points.transaction.deduct',
+                'points.transaction.reverse',
+              ],
+            ],
+          ] as const
+        ).map(([name, resource, ids]) =>
+          panel(
+            name,
+            ids,
+            owner(
+              ({ account }) => (
+                <PointsOperations
+                  key={account.id}
+                  subject={subject}
+                  organizationId={account.id}
+                  resource={resource}
+                />
+              ),
+              'Organization',
+            ),
+          ),
         ),
       ],
     },

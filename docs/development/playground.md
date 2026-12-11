@@ -1,6 +1,6 @@
 # 產品 Playground
 
-`/tools` 是能力入口。使用者可從已接線的頁面操作，或者從 Demo 資源進入正式資源頁。應用程式沿用實際登入者、資源歸屬、授權、交易與來源事件。Playground 共用正式集合、權限與 API。[產品設計規格](../design/playground.md)。現行 15 個 Context、46 個 Domain Module 的所有權定義見 [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)。
+`/tools` 是能力入口。使用者可從已接線的頁面操作，或者從 Demo 資源進入正式資源頁。應用程式沿用實際登入者、資源歸屬、授權、交易與來源事件。Playground 共用正式集合、權限與 API。[產品設計規格](../design/playground.md)。現行 16 個 Context、49 個 Domain Module 的所有權定義見 [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)。
 
 ## 初始化與重置
 
@@ -18,7 +18,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:serve --port 43217"
 
 ## 能力與作用域
 
-在本機遊樂場切換至「完整能力」，可以查看 15 個 Context 與平台工具。示範網址提供組織、企業、儲存庫、專案及行程定位，清冊以這些參數開啟正式頁面。只有 API 的能力列出現有操作端點。正式業務工具目錄提供日常操作入口。
+在本機遊樂場切換至「完整能力」，可以查看 16 個 Context 與平台工具。示範網址提供組織、企業、儲存庫、專案及行程定位，清冊以這些參數開啟正式頁面。只有 API 的能力列出現有操作端點。正式業務工具目錄提供日常操作入口。
 
 「可操作」指已有正式 UI；「部分」指可由現有資源頁、群組渠道或正式 API 操作，Playground 尚未串完全部入口。待接項目按具體旅程驗收。表內作用域描述業務資源所有權或適用上下文，操作仍由當前資格決定。
 
@@ -39,6 +39,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:serve --port 43217"
 | Schedule | appointment 正式行程、calendar-entry 日期行程及提醒 | Repository | 日期行程、提醒及正式行程可操作。正式行程按 ID 查閱，週期排程待實作 |
 | Finance | expense-claim 固定收據、申報與獨立核銷 | Organization 的 Repository | 可操作 |
 | Knowledge | knowledge-entry 擬稿、固定證據、驗證、發布及撤回 | Repository | 部分，正式 API 已接，管理 UI 與分類搜尋待接 |
+| Points | 積分計畫、帳戶、交易 | Organization、User | 正式積分頁及本機具名操作 |
 
 進一步的公開操作及平台驗收依 [API 清冊](../../src/routes/api/README.md)、[現行架構](architecture.md)和 [驗收條件](architecture.md#變更與驗收)。各來源用例的完整執行期驗收仍依原發布門檻。
 

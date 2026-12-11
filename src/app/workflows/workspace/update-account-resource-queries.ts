@@ -3,6 +3,7 @@ import { accountManagementScope } from '../../features/account/query-keys.ts'
 import { contractKeys } from '../../features/contract/query-keys.ts'
 import { exploreScope } from '../../features/explore/query-keys.ts'
 import { invitationScope, membersScope } from '../../features/iam/query-keys.ts'
+import { pointsScope } from '../../features/points/query-keys.ts'
 import { notificationScope } from '../../features/notification/query-keys.ts'
 
 export function updateAccountResourceQueries(
@@ -33,6 +34,7 @@ export function updateAccountResourceQueries(
     membersScope(subject, ownerId),
     invitationScope(subject),
     notificationScope(subject),
+    pointsScope(subject),
     exploreScope(subject),
   ]
   for (const queryKey of scopes) {

@@ -20,6 +20,8 @@ export interface AccountMenuLinks {
   profile: ReactElement
   stars: ReactElement
   gists: ReactElement
+  /** Links to the authenticated organization reward ledger. */
+  points: ReactElement
   sponsors: ReactElement
   settings: ReactElement
   organization: (id: string) => ReactElement
@@ -59,6 +61,7 @@ export function AccountMenu({
         <DropdownMenuItem render={links.repositories}>Repositories</DropdownMenuItem>
         <DropdownMenuItem render={links.stars}>Stars</DropdownMenuItem>
         <DropdownMenuItem render={links.gists}>Gists</DropdownMenuItem>
+        <DropdownMenuItem render={links.points}>Points</DropdownMenuItem>
         {accountSubmenus.map(({ kind, label }) => {
           const accounts =
             directory.isPlaceholderData || directory.data?.state !== 'ready'

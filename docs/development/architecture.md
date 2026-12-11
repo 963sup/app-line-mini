@@ -18,7 +18,7 @@ src/
                       authorization, transaction, resource
   contexts/           account, iam, repository, project, contract,
                       notification, interaction, explore, conversation, automation,
-                      content, analytics, schedule, finance, knowledge
+                      content, analytics, schedule, finance, knowledge, points
   infrastructure/     schema, persistence, messaging/{event-bus,command-bus,message-bus},
                       execution, scheduling, observability, http, integrations/{firebase,line,…}
   shadcn/

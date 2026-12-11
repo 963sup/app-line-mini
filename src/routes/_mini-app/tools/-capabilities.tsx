@@ -406,6 +406,15 @@ export function PlaygroundCapabilities({
       ),
     },
     {
+      name: 'Points',
+      title: '組織積分帳本',
+      entries: [
+        <Link to="/points" search={{ organization: organizationId }}>
+          積分計畫、帳戶與交易
+        </Link>,
+      ],
+    },
+    {
       name: 'Platform',
       title: '平台輔助工具',
       entries: [

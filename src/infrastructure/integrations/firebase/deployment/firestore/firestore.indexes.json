@@ -1,5 +1,13 @@
 {
   "indexes": [
+    {
+      "collectionGroup": "pointsTransactions",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "accountId", "order": "ASCENDING" },
+        { "fieldPath": "version", "order": "DESCENDING" }
+      ]
+    },
     { "collectionGroup": "repositoryActionAttempts", "queryScope": "COLLECTION", "fields": [{"fieldPath":"repositoryId","order":"ASCENDING"},{"fieldPath":"startedAt","order":"DESCENDING"}] },
     {
       "collectionGroup": "repositories",

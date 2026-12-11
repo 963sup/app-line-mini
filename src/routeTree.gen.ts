@@ -16,6 +16,7 @@ import { Route as MiniAppExploreRouteRouteImport } from './routes/_mini-app/expl
 import { Route as MiniAppFeedRouteRouteImport } from './routes/_mini-app/feed/route'
 import { Route as MiniAppGistsRouteRouteImport } from './routes/_mini-app/gists/route'
 import { Route as MiniAppNotificationsRouteRouteImport } from './routes/_mini-app/notifications/route'
+import { Route as MiniAppPointsRouteRouteImport } from './routes/_mini-app/points/route'
 import { Route as MiniAppProfileRouteRouteImport } from './routes/_mini-app/profile/route'
 import { Route as MiniAppRemindersRouteRouteImport } from './routes/_mini-app/reminders/route'
 import { Route as MiniAppRichMenuRouteRouteImport } from './routes/_mini-app/rich-menu/route'
@@ -169,6 +170,11 @@ const MiniAppNotificationsRouteRoute =
     path: '/notifications',
     getParentRoute: () => MiniAppRouteRoute,
   } as any)
+const MiniAppPointsRouteRoute = MiniAppPointsRouteRouteImport.update({
+  id: '/points',
+  path: '/points',
+  getParentRoute: () => MiniAppRouteRoute,
+} as any)
 const MiniAppProfileRouteRoute = MiniAppProfileRouteRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -909,6 +915,7 @@ export interface FileRoutesByFullPath {
   '/feed': typeof MiniAppFeedRouteRoute
   '/gists': typeof MiniAppGistsRouteRoute
   '/notifications': typeof MiniAppNotificationsRouteRoute
+  '/points': typeof MiniAppPointsRouteRoute
   '/profile': typeof MiniAppProfileRouteRouteWithChildren
   '/reminders': typeof MiniAppRemindersRouteRoute
   '/rich-menu': typeof MiniAppRichMenuRouteRoute
@@ -1033,6 +1040,7 @@ export interface FileRoutesByTo {
   '/feed': typeof MiniAppFeedRouteRoute
   '/gists': typeof MiniAppGistsRouteRoute
   '/notifications': typeof MiniAppNotificationsRouteRoute
+  '/points': typeof MiniAppPointsRouteRoute
   '/reminders': typeof MiniAppRemindersRouteRoute
   '/rich-menu': typeof MiniAppRichMenuRouteRoute
   '/search': typeof MiniAppSearchRouteRoute
@@ -1152,6 +1160,7 @@ export interface FileRoutesById {
   '/_mini-app/feed': typeof MiniAppFeedRouteRoute
   '/_mini-app/gists': typeof MiniAppGistsRouteRoute
   '/_mini-app/notifications': typeof MiniAppNotificationsRouteRoute
+  '/_mini-app/points': typeof MiniAppPointsRouteRoute
   '/_mini-app/profile': typeof MiniAppProfileRouteRouteWithChildren
   '/_mini-app/reminders': typeof MiniAppRemindersRouteRoute
   '/_mini-app/rich-menu': typeof MiniAppRichMenuRouteRoute
@@ -1280,6 +1289,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/gists'
     | '/notifications'
+    | '/points'
     | '/profile'
     | '/reminders'
     | '/rich-menu'
@@ -1404,6 +1414,7 @@ export interface FileRouteTypes {
     | '/feed'
     | '/gists'
     | '/notifications'
+    | '/points'
     | '/reminders'
     | '/rich-menu'
     | '/search'
@@ -1522,6 +1533,7 @@ export interface FileRouteTypes {
     | '/_mini-app/feed'
     | '/_mini-app/gists'
     | '/_mini-app/notifications'
+    | '/_mini-app/points'
     | '/_mini-app/profile'
     | '/_mini-app/reminders'
     | '/_mini-app/rich-menu'
@@ -1739,6 +1751,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof MiniAppNotificationsRouteRouteImport
+      parentRoute: typeof MiniAppRouteRoute
+    }
+    '/_mini-app/points': {
+      id: '/_mini-app/points'
+      path: '/points'
+      fullPath: '/points'
+      preLoaderRoute: typeof MiniAppPointsRouteRouteImport
       parentRoute: typeof MiniAppRouteRoute
     }
     '/_mini-app/profile': {
@@ -2802,6 +2821,7 @@ interface MiniAppRouteRouteChildren {
   MiniAppFeedRouteRoute: typeof MiniAppFeedRouteRoute
   MiniAppGistsRouteRoute: typeof MiniAppGistsRouteRoute
   MiniAppNotificationsRouteRoute: typeof MiniAppNotificationsRouteRoute
+  MiniAppPointsRouteRoute: typeof MiniAppPointsRouteRoute
   MiniAppProfileRouteRoute: typeof MiniAppProfileRouteRouteWithChildren
   MiniAppRemindersRouteRoute: typeof MiniAppRemindersRouteRoute
   MiniAppRichMenuRouteRoute: typeof MiniAppRichMenuRouteRoute
@@ -2825,6 +2845,7 @@ const MiniAppRouteRouteChildren: MiniAppRouteRouteChildren = {
   MiniAppFeedRouteRoute: MiniAppFeedRouteRoute,
   MiniAppGistsRouteRoute: MiniAppGistsRouteRoute,
   MiniAppNotificationsRouteRoute: MiniAppNotificationsRouteRoute,
+  MiniAppPointsRouteRoute: MiniAppPointsRouteRoute,
   MiniAppProfileRouteRoute: MiniAppProfileRouteRouteWithChildren,
   MiniAppRemindersRouteRoute: MiniAppRemindersRouteRoute,
   MiniAppRichMenuRouteRoute: MiniAppRichMenuRouteRoute,
