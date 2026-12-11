@@ -1147,20 +1147,22 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
   const repositoryPath = '/repositories/' + encodeURIComponent(ownerId) + '/' + repositoryId
   const native = page.getByRole('region', { name: '直接管理事項' })
   const entries = {
-    tasks: '管理待辦',
-    calendar: '行事曆',
+    tasks: '開啟待辦頁',
+    calendar: '開啟行事曆',
     reminders: '提醒',
-    announcements: '管理公告',
-    expenses: '報銷與審批',
+    announcements: '開啟公告頁',
+    expenses: '開啟報銷頁',
   } as const
   async function open(view: keyof typeof entries) {
     await page.goto('/tools?workspace=' + encodeURIComponent(ownerId))
     const catalog = page.getByRole('region', { name: '業務工具' })
     if (view === 'reminders') {
-      await expect(catalog.getByRole('link', { name: '提醒事項' })).toHaveCount(0)
-      await page.getByRole('link', { name: entries[view], exact: true }).click()
+      await page
+        .getByRole('group', { name: 'Features' })
+        .getByRole('link', { name: entries[view], exact: true })
+        .click()
     } else {
-      await catalog.getByRole('link', { name: entries[view] }).click()
+      await catalog.getByRole('link', { name: entries[view], exact: true }).click()
     }
     const path = view === 'reminders' ? '/reminders' : '/tools/' + view
     await expect(page).toHaveURL(
@@ -1170,25 +1172,25 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
     await native.getByLabel('業務儲存庫').selectOption(repositoryId)
   }
   const date = format(addDays(new Date(), 2), 'yyyy-MM-dd')
-  for (const [view, noun] of [
-    ['tasks', '待辦'],
-    ['calendar', '日期行程'],
-    ['reminders', '提醒'],
-    ['announcements', '公告'],
+  for (const [view, noun, createForm, editForm, createLabel, editLabel] of [
+    ['tasks', '待辦', '建立事項', '編輯事項', '建立', '儲存修改'],
+    ['calendar', '日期行程', '日期行程表單', '日期行程表單', '建立', '改期'],
+    ['reminders', '提醒', '提醒表單', '提醒表單', '建立', '改期'],
+    ['announcements', '公告', '公告表單', '公告表單', '發布', '修訂'],
   ] as const) {
     await open(view)
     await native.getByRole('button', { name: '建立' + noun, exact: true }).click()
-    const form = native.getByRole('form', { name: '建立事項' })
+    const form = native.getByRole('form', { name: createForm, exact: true })
     await form.getByLabel('名稱').fill(noun + suffix)
     if (view === 'announcements') await form.getByLabel('公告內容').fill('初版內容')
     else if (view !== 'tasks') await form.getByLabel('日期').fill(date)
-    await form.getByRole('button', { name: '建立', exact: true }).click()
+    await form.getByRole('button', { name: createLabel, exact: true }).click()
     const row = native.getByRole('listitem').filter({ hasText: noun + suffix })
     await expect(row).toHaveCount(1)
     await row.getByRole('button', { name: '編輯' }).click()
-    const edit = native.getByRole('form', { name: '編輯事項' })
+    const edit = native.getByRole('form', { name: editForm, exact: true })
     await edit.getByLabel('名稱').fill(noun + suffix + '新版')
-    await edit.getByRole('button', { name: '儲存修改' }).click()
+    await edit.getByRole('button', { name: editLabel, exact: true }).click()
     await expect(row).toContainText('新版')
     if (view === 'tasks' || view === 'reminders') {
       await row.getByRole('button', { name: '結案' }).click()
@@ -1211,7 +1213,7 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
   await expect(page.getByRole('link', { name: '直接申報收據', exact: true })).toBeVisible()
   await open('expenses')
   await native.getByRole('button', { name: '建立報帳' }).click()
-  const expense = native.getByRole('form', { name: '建立事項' })
+  const expense = native.getByRole('form', { name: '報銷申報', exact: true })
   await expense.getByLabel('名稱').fill('直接報帳 ' + suffix)
   await expense.getByLabel('報帳金額').fill('12.50')
   await expense.getByLabel('證據檔案').selectOption({ label: '直接申報收據' })

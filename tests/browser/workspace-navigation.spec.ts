@@ -236,6 +236,7 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
     'All Discussions',
     '行程',
     '待辦',
+    '提醒',
     '公告',
     '核銷',
   ])
@@ -644,6 +645,7 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
     ...entries.map(([label]) => label),
     '行程',
     '待辦',
+    '提醒',
     '公告',
     '核銷',
   ])
@@ -763,9 +765,10 @@ test('手機側欄在 Features 保留順序與選中狀態', async ({ page, base
   const sidebar = page.getByRole('dialog', { name: 'Sidebar' })
   const features = sidebar.getByRole('group', { name: 'Features' })
   await toggle.click()
-  await expect(features.getByRole('link', { name: /^(行程|待辦|公告|核銷)$/ })).toHaveText([
+  await expect(features.getByRole('link', { name: /^(行程|待辦|提醒|公告|核銷)$/ })).toHaveText([
     '行程',
     '待辦',
+    '提醒',
     '公告',
     '核銷',
   ])
