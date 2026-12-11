@@ -1,3 +1,4 @@
+import { conversationToolsKey } from '../query-keys'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addDays, format } from 'date-fns'
@@ -69,9 +70,13 @@ export function ConversationTools({
   view,
   subject,
   renderEvidencePicker,
+  onChanged,
+  children,
 }: {
   view: View
   subject: string
+  children?: ReactNode
+  onChanged?: () => void | Promise<unknown>
   renderEvidencePicker?: (repositoryId: string) => ReactNode
 }) {
   const [selected, setSelected] = useState(() => new Date())
@@ -103,12 +108,16 @@ export function ConversationTools({
       if (!response.ok) throw response
     },
     onSuccess: () => setDateDraft(undefined),
-    onSettled: () => client.invalidateQueries({ queryKey: ['conversation.tools', subject] }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: conversationToolsKey(subject) }),
+        onChanged?.(),
+      ]),
   })
   const track = view === 'tasks' || view === 'reminders'
   const includeDigestGroups = view === 'reminders'
   const query = useQuery({
-    queryKey: ['conversation.tools', subject, includeDigestGroups],
+    queryKey: [...conversationToolsKey(subject), includeDigestGroups],
     enabled: !!subject,
     queryFn: async ({
       signal,
@@ -159,6 +168,7 @@ export function ConversationTools({
   return (
     <section className="grid gap-3">
       <h1>{labels[view]}</h1>
+      {children}
       {view === 'reminders' &&
         query.data?.digestGroups?.map((row) => (
           <DigestSettings key={row.policyId} subject={subject} scope={row} />

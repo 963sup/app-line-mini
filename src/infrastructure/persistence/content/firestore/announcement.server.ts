@@ -1,3 +1,4 @@
+import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
@@ -25,5 +26,18 @@ export function announcementStore(
     save(record) {
       tx.set(reference, { ...record, ownerId, repositoryId, ownerGeneration })
     },
+  }
+}
+
+export async function listNativeAnnouncements(
+  db: Firestore,
+  tx: Transaction,
+  scope: { ownerId: string; repositoryId: string; ownerGeneration: number },
+  cursor?: string,
+) {
+  const page = await ownerGenerationPage(tx, db.collection('contentAnnouncements'), scope, cursor)
+  return {
+    records: page.records.filter((row) => !row.value).map((row) => row as Announcement),
+    nextCursor: page.nextCursor,
   }
 }

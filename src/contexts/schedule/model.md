@@ -15,3 +15,5 @@ Milestone、Issue 或合約期限、Project 視圖與 Conversation 日期投影�
 ## 日期安排
 
 日期型行程與提醒以曆日表達。行程缺日期時仍可保留，Schedule 維護日期修改、完成與取消。日期修改比對畫面讀取的日期，完成或取消的提醒拒絕後續改期。Automation 依原摘要時區判定待送項目，Notification 沿用既有派送路徑。[程式入口](application/commands/calendar-entry/manage-calendar-entry.ts)
+
+直接操作沿用 calendar-entry 曆日模型及取消、完成規則。通知仍依具名訂閱及派送資格運作，直接建立的提醒可在 Tools 管理。

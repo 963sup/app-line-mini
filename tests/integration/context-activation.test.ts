@@ -1,3 +1,4 @@
+import { nativeTools } from '../../src/bootstrap/operations/tools/native.server.ts'
 import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
 import { randomBytes, randomUUID } from 'node:crypto'
@@ -38,6 +39,46 @@ async function organization(t: TestContext) {
   ])
   return db
 }
+
+test('Tools 原生入口核對主體、來源隔離與歸屬世代', async (t) => {
+  const db = await organization(t)
+  const task = {
+    ...target,
+    kind: 'task',
+    action: 'create',
+    subject: owner.subject,
+    title: '核對存貨',
+    date: null,
+  } as const
+  assert.equal((await nativeTools(reader, task, db)).status, 'forbidden')
+  assert.equal(
+    (await nativeTools(reader, { ...task, subject: reader.subject }, db)).status,
+    'forbidden',
+  )
+  assert.equal((await nativeTools(owner, task, db)).status, 'ok')
+  assert.equal((await nativeTools(owner, task, db)).status, 'ok')
+  const [stored] = (await db.collection('projectTasks').get()).docs
+  assert.ok(stored)
+  const change = { ...task, action: 'edit', expectedTitle: task.title, expectedDate: null } as const
+  const outcomes = await Promise.all([
+    nativeTools(owner, { ...change, title: '盤點材料' }, db),
+    nativeTools(owner, { ...change, title: '核對工具' }, db),
+  ])
+  assert.deepEqual(outcomes.map(({ status }) => status).sort(), ['invalid', 'ok'])
+  await stored.ref.update({
+    source: { policyId: 'restricted', origin: 'message', id: 'message', version: 1 },
+  })
+  const list = { ...task, action: 'list' } as const
+  const linked = await nativeTools(owner, list, db)
+  assert.ok(linked.status === 'ok' && 'rows' in linked)
+  assert.deepEqual(linked.rows, [])
+  assert.equal((await nativeTools(owner, { ...task, action: 'complete' }, db)).status, 'forbidden')
+  await db.doc('repositories/source').update({ ownerGeneration: 1 })
+  const stale = await nativeTools(owner, list, db)
+  assert.ok(stale.status === 'ok' && 'rows' in stale)
+  assert.deepEqual(stale.rows, [])
+  assert.equal((await nativeTools(owner, task, db)).status, 'forbidden')
+})
 
 test('Schedule 原子提交改期；撤權、過期版次與取消保護同一行程', async (t) => {
   const db = await organization(t)

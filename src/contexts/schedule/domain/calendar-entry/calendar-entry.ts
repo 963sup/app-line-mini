@@ -6,15 +6,17 @@ export type CalendarEntry = { cancelledAt?: number } & (
 
 export type CalendarEntryCommand =
   | { action: 'read' }
-  | { action: 'adopt'; entry: CalendarEntry }
+  | { action: 'adopt' | 'create'; entry: CalendarEntry }
   | {
       action: 'reschedule'
-      confirmed: CalendarEntry
+      confirmed?: CalendarEntry
+      title?: string
+      expectedTitle?: string
       date: string | null
       expectedDate: string | null
     }
-  | { action: 'cancel'; confirmed: CalendarEntry; now: number }
-  | { action: 'complete'; confirmed: Extract<CalendarEntry, { kind: 'reminder' }>; now: number }
+  | { action: 'cancel'; confirmed?: CalendarEntry; now: number }
+  | { action: 'complete'; confirmed?: Extract<CalendarEntry, { kind: 'reminder' }>; now: number }
 
 function validCalendarDay(date: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) return false
@@ -26,27 +28,44 @@ export function changeCalendarEntry(
   current: CalendarEntry | undefined,
   command: Exclude<CalendarEntryCommand, { action: 'read' }>,
 ) {
-  if (command.action === 'adopt') {
+  if (command.action === 'adopt' || command.action === 'create') {
     if (command.entry.date !== null && !validCalendarDay(command.entry.date)) return
-    return current ?? command.entry
+    if (!current || command.action === 'adopt') return current ?? command.entry
+    if (
+      current.kind === command.entry.kind &&
+      current.title === command.entry.title &&
+      current.date === command.entry.date
+    )
+      return current
+    return
   }
+  if (
+    !('confirmed' in command) &&
+    command.action !== 'cancel' &&
+    command.action !== 'complete' &&
+    command.action !== 'reschedule'
+  )
+    return
   const entry = current ?? command.confirmed
+  if (!entry) return
   if (command.action === 'reschedule') {
     if (
       entry.cancelledAt !== undefined ||
       (entry.kind === 'reminder' && entry.completedAt !== undefined)
     )
       return
-    if (entry.date === command.date) return entry
+    const title = command.title ?? entry.title
+    if (entry.date === command.date && entry.title === title) return entry
     if (
       entry.date !== command.expectedDate ||
+      (command.expectedTitle !== undefined && command.expectedTitle !== entry.title) ||
       (command.date !== null && !validCalendarDay(command.date))
     )
       return
     return entry.kind === 'event'
-      ? { ...entry, date: command.date }
+      ? { ...entry, date: command.date, title }
       : command.date !== null
-        ? { ...entry, date: command.date }
+        ? { ...entry, date: command.date, title }
         : undefined
   }
   if (command.action === 'cancel') {

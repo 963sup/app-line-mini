@@ -18,6 +18,13 @@ export async function manageCalendarEntry(
     return current
       ? ({ status: 'ok', record: current } as const)
       : ({ status: 'not-found' } as const)
+  if (
+    !current &&
+    command.action !== 'adopt' &&
+    command.action !== 'create' &&
+    !('confirmed' in command)
+  )
+    return { status: 'not-found' } as const
   const record = changeCalendarEntry(current, command)
   if (!record?.title.trim()) return { status: 'invalid' } as const
   if (record !== current) store.save(record)

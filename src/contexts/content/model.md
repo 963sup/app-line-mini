@@ -15,3 +15,5 @@ Repository File、Wiki 與 Discussion、Account Gist、Conversation 群聊公告
 ## 限制來源的公告
 
 群聊公告保留原始查閱主體，查詢重驗群聊證據、政策、綁定、目前庫授權與歸屬世代。撤回保留原公告識別並停止披露，確認重送沿用原記錄。其識別空間與 Repository 公告公開端點隔離。[程式入口](application/commands/announcement/manage-restricted-announcement.ts)
+
+直接操作使用既有公告與庫讀取權限。發布後可由具管理權者依版次修訂或撤回。群聊採納公告的限制來源維持原有讀者資格。

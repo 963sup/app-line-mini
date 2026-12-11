@@ -9,6 +9,7 @@ export type Announcement = {
 export type AnnouncementCommand = { ownerId: string; repositoryId: string; id: string } & (
   | { action: 'read' }
   | { action: 'publish'; title: string; body: string }
+  | { action: 'revise'; version: number; title: string; body: string }
   | { action: 'withdraw'; version: number }
 )
 
@@ -33,5 +34,8 @@ export function changeAnnouncement(
     }
   }
   if (!current || current.version !== command.version || current.state !== 'published') return
+  if (command.action === 'revise') {
+    return { ...current, title: command.title, body: command.body, version: current.version + 1 }
+  }
   return { ...current, version: current.version + 1, state: 'withdrawn' }
 }

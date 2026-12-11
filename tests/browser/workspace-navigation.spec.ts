@@ -642,6 +642,34 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
   await expect(content.getByRole('link', { name, exact: true })).toBeVisible()
 })
 
+test('Dashboard 與 Repository 可開啟既有待辦及日曆操作', async ({ page, baseURL }) => {
+  await loginThroughWorkspace(page, baseURL!)
+  const ownerId = await readAccountId(page.request, baseURL!)
+  const repository = await page.request.post('/api/repository/', {
+    headers: { origin: baseURL! },
+    data: { ownerId, name: 'calendar-' + crypto.randomUUID() },
+  })
+  expect(repository.ok()).toBe(true)
+  const { id } = (await repository.json()).repository
+
+  await page.goto('/dashboard?' + new URLSearchParams({ workspace: ownerId }))
+  const dashboard = page.getByRole('navigation', { name: '儀表板導覽' })
+  await dashboard.getByRole('link', { name: '待辦', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '直接管理待辦' })).toBeVisible()
+  await page.goBack()
+  await dashboard.getByRole('link', { name: '日曆', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '直接管理日期行程' })).toBeVisible()
+
+  await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id + '/files')
+  await page
+    .getByRole('navigation', { name: 'Repository', exact: true })
+    .getByRole('link', { name: '日曆', exact: true })
+    .click()
+  await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)
+  await page.reload()
+  await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)
+})
+
 test('Dashboard 冷導航與暖返回都重新驗證未讀通知', async ({ page, baseURL }) => {
   test.setTimeout(90_000)
   await loginThroughWorkspace(page, baseURL!)

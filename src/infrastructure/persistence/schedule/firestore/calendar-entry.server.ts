@@ -1,3 +1,4 @@
+import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
@@ -13,7 +14,7 @@ export function calendarEntryStore(
     repositoryId: string
     id: string
     ownerGeneration: number
-    source: { policyId: string; origin: 'message' | 'candidate'; id: string; version: number }
+    source?: { policyId: string; origin: 'message' | 'candidate'; id: string; version: number }
   },
 ): CalendarEntryStore {
   const key = createHash('sha256')
@@ -23,12 +24,36 @@ export function calendarEntryStore(
   return {
     async read() {
       const stored = (await transaction.get(ref)).data() as
-        { value: CalendarEntry; ownerGeneration: number } | undefined
-      if (stored && stored.ownerGeneration !== scope.ownerGeneration) return null
+        { value: CalendarEntry; ownerGeneration: number; source?: unknown } | undefined
+      if (
+        stored &&
+        (stored.ownerGeneration !== scope.ownerGeneration || !!stored.source !== !!scope.source)
+      )
+        return null
       return stored?.value
     },
     save(value) {
       transaction.set(ref, { ...scope, value })
     },
+  }
+}
+
+export async function listNativeCalendarEntries(
+  db: Firestore,
+  tx: Transaction,
+  scope: { ownerId: string; repositoryId: string; ownerGeneration: number },
+  cursor?: string,
+) {
+  const page = await ownerGenerationPage(
+    tx,
+    db.collection('scheduleCalendarEntries'),
+    scope,
+    cursor,
+  )
+  return {
+    records: page.records.flatMap((row) =>
+      row.value && !row.source ? [row.value as CalendarEntry] : [],
+    ),
+    nextCursor: page.nextCursor,
   }
 }

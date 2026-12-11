@@ -31,6 +31,12 @@ function RoutePage() {
           <Link to="/profile" search={{ tab: 'settings' }}>
             帳戶設定
           </Link>
+          <Link to="/tools/tasks" search={{ workspace, team }}>
+            待辦
+          </Link>
+          <Link to="/tools/calendar" search={{ workspace, team }}>
+            日曆
+          </Link>
         </nav>
       }
     />

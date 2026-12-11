@@ -975,7 +975,7 @@ test('每日群組摘要與未結提醒經本人授權、確認、排程重送�
 })
 
 test('Tools 五類事項保留來源並走各域生命週期', async ({ page, request, baseURL }) => {
-  test.setTimeout(150_000)
+  test.setTimeout(220_000)
   const { headers, repositoryPath, resource, groupId, deliver } = await boundRepository({
     page,
     request,
@@ -1083,4 +1083,92 @@ test('Tools 五類事項保留來源並走各域生命週期', async ({ page, re
   await expect(expense).toContainText('TWD 27.50 · 待核銷')
   await openTools('expenses')
   await expect(expense).toContainText('TWD 27.50 · 待核銷')
+  const direct = page.getByRole('region', { name: '直接管理事項' })
+  await direct.getByLabel('業務帳戶').selectOption(decodeURIComponent(repositoryPath.split('/')[2]))
+  await direct.getByLabel('業務儲存庫').selectOption(resource.id)
+  const claim = direct.getByRole('listitem').filter({ hasText: names[3] })
+  await expect(claim).toHaveCount(1)
+  await expect(claim).toContainText('待核銷')
+})
+
+test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({ page, baseURL }) => {
+  test.setTimeout(220_000)
+  const origin = new URL(baseURL!).origin
+  const headers = { origin }
+  await loginThroughWorkspace(page, origin)
+  const ownerId = 'organization:' + crypto.randomUUID()
+  const suffix = crypto.randomUUID().slice(0, 7)
+  const repositoryName = 'native-tools-' + suffix
+  expect(
+    (
+      await page.request.post('/api/account/manage-owners', {
+        headers,
+        data: { action: 'create', accountId: ownerId, name: '業務作業 ' + suffix },
+      })
+    ).ok(),
+  ).toBe(true)
+  const created = await page.request.post('/api/repository/', {
+    headers,
+    data: { ownerId, name: repositoryName },
+  })
+  expect(created.ok()).toBe(true)
+  const repositoryId = (await created.json()).repository.id
+  const repositoryPath = '/repositories/' + encodeURIComponent(ownerId) + '/' + repositoryId
+  const native = page.getByRole('region', { name: '直接管理事項' })
+  async function open(view: string) {
+    await openConversationPage(page, '/tools/' + view, 'conversation-tools')
+    await native.getByLabel('業務帳戶').selectOption(ownerId)
+    await native.getByLabel('業務儲存庫').selectOption(repositoryId)
+  }
+  const date = format(addDays(new Date(), 2), 'yyyy-MM-dd')
+  for (const [view, noun] of [
+    ['tasks', '待辦'],
+    ['calendar', '日期行程'],
+    ['reminders', '提醒'],
+    ['announcements', '公告'],
+  ]) {
+    await open(view)
+    await native.getByRole('button', { name: '建立' + noun, exact: true }).click()
+    const form = native.getByRole('form', { name: '建立事項' })
+    await form.getByLabel('名稱').fill(noun + suffix)
+    if (view === 'announcements') await form.getByLabel('公告內容').fill('初版內容')
+    else if (view !== 'tasks') await form.getByLabel('日期').fill(date)
+    await form.getByRole('button', { name: '建立', exact: true }).click()
+    const row = native.getByRole('listitem').filter({ hasText: noun + suffix })
+    await expect(row).toHaveCount(1)
+    await row.getByRole('button', { name: '編輯' }).click()
+    const edit = native.getByRole('form', { name: '編輯事項' })
+    await edit.getByLabel('名稱').fill(noun + suffix + '新版')
+    await edit.getByRole('button', { name: '儲存修改' }).click()
+    await expect(row).toContainText('新版')
+    if (view === 'tasks' || view === 'reminders') {
+      await row.getByRole('button', { name: '結案' }).click()
+      await expect(row).toContainText('已結案')
+    } else {
+      await row.getByRole('button', { name: view === 'calendar' ? '取消安排' : '撤回公告' }).click()
+      await expect(row).toHaveCount(0)
+    }
+  }
+  await page.goto(repositoryPath)
+  await page.getByRole('link', { name: 'Files', exact: true }).click()
+  await page.getByText('New file', { exact: true }).click()
+  await page.getByLabel('檔案名稱').fill('直接申報收據')
+  await page.getByLabel('上傳檔案').setInputFiles({
+    name: 'receipt.txt',
+    mimeType: 'text/plain',
+    buffer: Buffer.from('TWD 12.50'),
+  })
+  await page.getByRole('button', { name: '建立檔案' }).click()
+  await expect(page.getByRole('link', { name: '直接申報收據', exact: true })).toBeVisible()
+  await open('expenses')
+  await native.getByRole('button', { name: '建立報帳' }).click()
+  const expense = native.getByRole('form', { name: '建立事項' })
+  await expense.getByLabel('名稱').fill('直接報帳 ' + suffix)
+  await expense.getByLabel('報帳金額').fill('12.50')
+  await expense.getByLabel('證據檔案').selectOption({ label: '直接申報收據' })
+  await expense.getByLabel('證據版本').selectOption({ label: '版本 1' })
+  await expense.getByRole('button', { name: '固定收據並申報' }).click()
+  await expect(native.getByRole('listitem').filter({ hasText: suffix })).toContainText('待核銷')
+  await open('expenses')
+  await expect(native.getByRole('listitem').filter({ hasText: suffix })).toContainText('12.50')
 })

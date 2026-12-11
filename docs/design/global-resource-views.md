@@ -80,6 +80,7 @@ flowchart LR
 | Saved Views | 個人儲存篩選、排序、種類及範圍；套用時重新查詢。首版沿用按帳戶分開的瀏覽器儲存方式 | Explore 功能元件；跨裝置同步另定契約 |
 | Notifications | 沿用明細、已讀、收藏、完成、計數與來源導覽 | `app/features/notification`，供通知頁及 Dashboard 使用 |
 | Dashboard | 從可讀的「指派給我」及「未讀通知」開始；指標成熟後加入期間、資料截至時間及涵蓋狀態 | `app/pages/workspace` 組合跨域 widget |
+| 待辦與日曆 | 從 Dashboard 沿用目前的工作區前往 Tools；從 Repository 的日曆入口定位至該 Repository 的正式行程 | Tools 沿用 Project 與 Schedule 的業務操作。Repository 選取及行程讀寫仍經既有來源查詢與授權 |
 
 清單區分載入、完整空白、部分結果及查詢失敗。Dashboard 各區塊獨立重試。Project 內部的已儲存 Table 視圖依 Project 的項目與欄位契約呈現。 [Project 視圖](../../src/app/features/project/views/README.md)
 

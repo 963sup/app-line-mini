@@ -15,6 +15,11 @@ export async function manageProjectTask(
     return current
       ? ({ status: 'ok', record: current } as const)
       : ({ status: 'not-found' } as const)
+  if (
+    !current &&
+    (command.action === 'edit' || (command.action === 'complete' && !command.confirmed))
+  )
+    return { status: 'not-found' } as const
   const record = changeProjectTask(current, command)
   if (!record?.title.trim()) return { status: 'invalid' } as const
   if (record !== current) store.save(record)

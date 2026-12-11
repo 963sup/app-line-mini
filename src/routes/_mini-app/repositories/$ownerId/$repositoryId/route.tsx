@@ -109,7 +109,7 @@ function RoutePage() {
         </Link>
       }
       sectionNavigation={sectionNavigation}
-      renderNavigation={(showSettings) => (
+      renderNavigation={(showSettings, ownerSettings) => (
         <nav aria-label="Repository" className="page-subnav">
           {tabs.map(([label, to]) => (
             <Link
@@ -125,6 +125,18 @@ function RoutePage() {
               {label}
             </Link>
           ))}
+          {ownerSettings && (
+            <Link
+              to="/tools/calendar"
+              search={{
+                workspace: params.ownerId,
+                team: undefined,
+                repository: params.repositoryId,
+              }}
+            >
+              日曆
+            </Link>
+          )}
           {showSettings && (
             <Link to="/repositories/$ownerId/$repositoryId/settings" params={params}>
               Settings

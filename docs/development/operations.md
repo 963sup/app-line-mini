@@ -476,6 +476,7 @@ Account 的 `manage-owners/remove` 與 IAM 的 `change-owner-eligibility/revoke-
 | schedule/appointment/schedule | Command | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.schedule` |
 | schedule/appointment/reschedule | Command | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.reschedule` |
 | schedule/appointment/cancel | Command | HTTP [POST /api/schedule/appointments](../../src/routes/api/schedule/appointments/route.ts) | `schedule.appointment.cancel` |
+| tools/native | 協定 | RPC [run](../../src/routes/functions/tools/native.functions.ts) | 保留協定 | 將目標庫的查詢與具名命令交給目的域。 |
 <!-- /operation-inventory -->
 
 ### Internal 與協定背後的呼叫鏈

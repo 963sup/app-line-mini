@@ -18,7 +18,7 @@ interface RepositoryLayoutProps {
   repositoryId: string
   publicTitle?: string
   backLink: ReactNode
-  renderNavigation: (showSettings: boolean) => ReactNode
+  renderNavigation: (showSettings: boolean, ownerSettings: boolean) => ReactNode
   sectionNavigation: ReactNode
   children: ReactNode
 }
@@ -98,6 +98,7 @@ function RepositoryShell({
       )}
       {renderNavigation(
         canManage || entry.collaborationRole === 'admin' || entry.collaborationRole === 'maintain',
+        canManage,
       )}
       <RepositoryPageContext.Provider
         value={{

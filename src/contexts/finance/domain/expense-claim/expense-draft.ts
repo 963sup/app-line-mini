@@ -15,14 +15,17 @@ export type ExpenseDraft = {
 
 /** Keep the source decimal unchanged while validating the original currency and precision. */
 export function validExpenseDraft(draft: ExpenseDraft) {
-  const amount = /^(?:[1-9]\d{0,8}|0)(\.\d{1,2})?$/u.exec(draft.amount)
-  return (
-    draft.title.trim().length > 0 &&
-    ['TWD', 'USD', 'JPY'].includes(draft.currency) &&
-    !!amount &&
-    (draft.currency !== 'JPY' || !amount[1]) &&
-    /[1-9]/u.test(draft.amount)
-  )
+  return !!draft.title.trim() && expenseMinorUnits(draft.amount, draft.currency) !== undefined
+}
+
+/** Parse the source decimal into exact minor units without rounding. */
+export function expenseMinorUnits(amount: string, currency: string) {
+  const match = /^(?:[1-9]\d{0,8}|0)(\.\d{1,2})?$/u.exec(amount)
+  if (!match || !/[1-9]/u.test(amount)) return
+  if (currency === 'JPY') return match[1] ? undefined : Number(amount)
+  if (currency !== 'TWD' && currency !== 'USD') return
+  const [whole, fraction = ''] = amount.split('.')
+  return Number(whole + fraction.padEnd(2, '0'))
 }
 
 /** Convert the confirmed decimal to the existing currency's integer minor-unit representation. */
@@ -31,11 +34,11 @@ export function expenseSubmission(
   scope: { ownerId: string; repositoryId: string },
   evidence: ExpenseClaim['evidence'],
 ): Extract<ExpenseClaimCommand, { action: 'submit' }> | undefined {
-  if (!validExpenseDraft(draft) || draft.title.length > 512) return
-  const [whole, fraction = ''] = draft.amount.split('.')
-  const currency = draft.currency
+  if (!draft.title.trim() || draft.title.length > 512) return
+  const { currency } = draft
   if (currency !== 'JPY' && currency !== 'USD' && currency !== 'TWD') return
-  const amount = currency === 'JPY' ? Number(whole) : Number(whole + fraction.padEnd(2, '0'))
+  const amount = expenseMinorUnits(draft.amount, currency)
+  if (amount === undefined) return
   return {
     ownerId: scope.ownerId,
     repositoryId: scope.repositoryId,

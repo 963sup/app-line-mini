@@ -1,3 +1,4 @@
+import { conversationToolsKey } from '../query-keys'
 import { useState } from 'react'
 import type { Candidate, CandidateFields } from '@/contexts/conversation/contracts/client'
 import { Input } from '@/shadcn/components/ui/input'
@@ -175,7 +176,7 @@ export function ConversationReviews({ subject }: { subject: string }) {
     onSettled: async () => {
       await Promise.all([
         inbox.refetch(),
-        client.invalidateQueries({ queryKey: ['conversation.tools', subject] }),
+        client.invalidateQueries({ queryKey: conversationToolsKey(subject) }),
       ])
     },
   })
