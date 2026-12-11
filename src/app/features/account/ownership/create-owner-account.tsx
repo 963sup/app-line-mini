@@ -10,9 +10,11 @@ type Draft = { id: string; kind: 'organization' | 'enterprise' }
 export function CreateOwnerAccount({
   selected,
   onCreated,
+  only,
 }: {
   selected: AccountDirectoryEntry
   onCreated: (id: string) => void
+  only?: Draft['kind']
 }) {
   const [draft, setDraft] = useState<Draft>()
   const creation = useMutation({
@@ -30,7 +32,10 @@ export function CreateOwnerAccount({
       if (!response.ok) throw response
       return id
     },
-    onSuccess: onCreated,
+    onSuccess: (id) => {
+      setDraft(undefined)
+      onCreated(id)
+    },
   })
   const unconfirmed =
     creation.isError && (!(creation.error instanceof Response) || creation.error.status >= 500)
@@ -41,10 +46,12 @@ export function CreateOwnerAccount({
   if (!draft)
     return (
       <div className="grid gap-1 border-t pt-2">
-        <Button type="button" variant="ghost" onClick={() => begin('organization')}>
-          建立組織
-        </Button>
-        {selected.canCreateEnterprise && (
+        {only !== 'enterprise' && (
+          <Button type="button" variant="ghost" onClick={() => begin('organization')}>
+            建立組織
+          </Button>
+        )}
+        {only !== 'organization' && selected.canCreateEnterprise && (
           <Button type="button" variant="ghost" onClick={() => begin('enterprise')}>
             建立企業
           </Button>

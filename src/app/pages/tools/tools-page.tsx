@@ -1,60 +1,44 @@
 import type { ReactNode } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/components/ui/card'
 
-/** The route supplies links so account selection and navigation stay with TanStack Router. */
+/** Resource groups arrange existing features; operations and authorization stay with their owners. */
+export type ToolGroup = {
+  context: string
+  resources: readonly { name: string; content: ReactNode }[]
+}
+
 export function ToolsPage({
   demoLink,
-  additional,
-  schedule,
-  project,
-  content,
-  conversation,
-  finance,
-  utilities,
+  groups,
 }: {
   demoLink?: ReactNode
-  additional: readonly { title: string; links: ReactNode }[]
-  schedule: ReactNode
-  project: ReactNode
-  content: ReactNode
-  conversation: ReactNode
-  finance: ReactNode
-  utilities: ReactNode
+  groups: readonly ToolGroup[]
 }) {
-  const groups = [
-    { title: '行程', links: schedule },
-    { title: '專案工作', links: project },
-    { title: '內容發布', links: content },
-    { title: '對話與來源', links: conversation },
-    { title: '費用與核銷', links: finance },
-    ...additional,
-    { title: '輔助工具', links: utilities },
-  ]
-
   return (
-    <section className="grid gap-4" aria-labelledby="tools-heading">
+    <section className="grid gap-5" aria-labelledby="tools-heading">
       <header className="flex flex-wrap items-center justify-between gap-2">
         <h1 id="tools-heading" className="text-2xl font-semibold">
           業務工具
         </h1>
         {demoLink}
       </header>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {groups.map(({ title, links }) => (
-          <Card key={title}>
-            <CardHeader>
-              <CardTitle>
-                <h2>{title}</h2>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <nav aria-label={title} className="flex flex-wrap gap-2">
-                {links}
-              </nav>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
+      {groups.map(({ context, resources }) => (
+        <section key={context} aria-label={context} className="grid gap-2">
+          <h2 className="text-lg font-semibold">{context}</h2>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {resources.map(({ name, content }) => (
+              <Card key={name} aria-label={name} role="region">
+                <CardHeader>
+                  <CardTitle>
+                    <h3>{name}</h3>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="grid gap-2">{content}</CardContent>
+              </Card>
+            ))}
+          </div>
+        </section>
+      ))}
     </section>
   )
 }

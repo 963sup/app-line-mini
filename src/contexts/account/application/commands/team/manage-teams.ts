@@ -13,7 +13,13 @@ export type TeamCommand = { accountId: string; expectedVersion: number } & (
   | AffiliationChange
 )
 
-export async function manageTeams(subject: string, input: TeamCommand, services: TeamManagement) {
+export async function manageTeams(
+  subject: string,
+  input: TeamCommand,
+  services: TeamManagement,
+): Promise<
+  { status: 'ok'; version: number } | { status: 'forbidden' | 'conflict' | 'invalid' | 'not-found' }
+> {
   const { accountId, expectedVersion } = input
   const state = await services.read(accountId)
   if (!state || !services.mayManage(subject, state)) return { status: 'forbidden' }

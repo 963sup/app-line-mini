@@ -4,6 +4,7 @@ import { isOrganizationId, isOwnerAccountId } from '../../../contexts/account/co
 import { PlaygroundCapabilities } from './-capabilities'
 import { DemoRoute, PlaygroundJourneyRoute } from './-demo-links'
 import { ToolsPage } from '../../../app/pages/tools/tools-page'
+import { AccountResourceOperations } from '../../../app/features/account'
 import { WritableRepositoryPicker, useWritableRepositories } from '../../../app/features/repository'
 import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
 import { Button, buttonVariants } from '../../../shadcn/components/ui/button'
@@ -115,180 +116,478 @@ function ToolsIndexRoute() {
     )
   }
 
+  const directory = session?.directory
+  const accounts =
+    !directory?.isPlaceholderData && !directory?.isError && directory?.data?.state === 'ready'
+      ? directory.data.accounts
+      : undefined
+  const org = session?.selected?.kind === 'Organization' ? session.selected.id : organizationId
+  const ent = session?.selected?.kind === 'Enterprise' ? session.selected.id : undefined
+  const selectOrg = <p className="text-sm text-muted-foreground">請選擇組織帳戶。</p>
+  const selectEnterprise = <p className="text-sm text-muted-foreground">請選擇企業帳戶。</p>
+  const localAccounts = __FIREBASE_LOCAL__ && session && accounts
+
   return (
     <ToolsPage
       demoLink={navigation}
-      additional={[
+      groups={[
         {
-          title: '帳戶與團隊',
-          links: (
-            <Link to="/profile" search={search} className={className}>
-              個人資料與資源
-            </Link>
-          ),
+          context: 'Account',
+          resources: [
+            {
+              name: '組織',
+              content:
+                localAccounts && session && accounts ? (
+                  <AccountResourceOperations
+                    key={session.account.id + ':organization'}
+                    kind="Organization"
+                    subject={session.account.id}
+                    accounts={accounts}
+                    allowDelete={__FIREBASE_LOCAL__}
+                    renderReadLink={(account) => (
+                      <Link
+                        className={className}
+                        to="/organizations/$organizationId"
+                        params={{ organizationId: account.id }}
+                        search={{ workspace: account.id, team: undefined }}
+                      >
+                        查閱
+                      </Link>
+                    )}
+                  />
+                ) : org ? (
+                  <Link
+                    className={className}
+                    to="/organizations/$organizationId"
+                    params={{ organizationId: org }}
+                    search={search}
+                  >
+                    查閱組織
+                  </Link>
+                ) : (
+                  selectOrg
+                ),
+            },
+            {
+              name: '企業',
+              content:
+                localAccounts && session && accounts ? (
+                  <AccountResourceOperations
+                    key={session.account.id + ':enterprise'}
+                    kind="Enterprise"
+                    subject={session.account.id}
+                    accounts={accounts}
+                    allowDelete={__FIREBASE_LOCAL__}
+                    renderReadLink={(account) => (
+                      <Link
+                        className={className}
+                        to="/enterprises/$enterpriseId"
+                        params={{ enterpriseId: account.id }}
+                        search={{ workspace: account.id, team: undefined }}
+                      >
+                        查閱
+                      </Link>
+                    )}
+                  />
+                ) : ent ? (
+                  <Link
+                    className={className}
+                    to="/enterprises/$enterpriseId"
+                    params={{ enterpriseId: ent }}
+                    search={search}
+                  >
+                    查閱企業
+                  </Link>
+                ) : (
+                  selectEnterprise
+                ),
+            },
+            {
+              name: '組織團隊',
+              content: org ? (
+                <Link
+                  className={className}
+                  to="/organizations/$organizationId"
+                  params={{ organizationId: org }}
+                  search={{ ...search, section: 'teams' }}
+                >
+                  開啟團隊頁
+                </Link>
+              ) : (
+                selectOrg
+              ),
+            },
+            {
+              name: '企業團隊',
+              content: ent ? (
+                <Link
+                  className={className}
+                  to="/enterprises/$enterpriseId"
+                  params={{ enterpriseId: ent }}
+                  search={{ ...search, section: 'teams' }}
+                >
+                  開啟團隊頁
+                </Link>
+              ) : (
+                selectEnterprise
+              ),
+            },
+            {
+              name: '個人資料',
+              content: (
+                <Link to="/profile" search={search} className={className}>
+                  查閱個人資料
+                </Link>
+              ),
+            },
+          ],
         },
         {
-          title: '身分與存取',
-          links: organizationId ? (
-            <Link
-              to="/organizations/$organizationId"
-              params={{ organizationId }}
-              search={{ ...search, section: 'people' }}
-              className={className}
-            >
-              組織成員與邀請
-            </Link>
-          ) : (
-            <p className="text-sm text-muted-foreground">選定組織以管理成員與邀請。</p>
-          ),
-        },
-        {
-          title: '儲存庫協作',
-          links: (
-            <Link
-              to="/browse/$section"
-              params={{ section: 'repositories' }}
-              search={search}
-              className={className}
-            >
-              尋找儲存庫、Issue 與文件
-            </Link>
-          ),
-        },
-        {
-          title: '合約與履約',
-          links: (
-            <Link to="/tools/recognition" search={search} className={className}>
-              辨識與登錄合約
-            </Link>
-          ),
-        },
-        {
-          title: '通知與訂閱',
-          links: (
-            <Link to="/notifications" search={search} className={className}>
-              通知收件匣
-            </Link>
-          ),
-        },
-        {
-          title: 'LINE 群組與選單',
-          links: (
-            <>
-              <Link
-                to="/profile"
-                search={{ ...search, tab: 'settings' }}
-                hash="line-group-settings"
-                className={className}
-              >
-                個人 LINE 群組設定
-              </Link>
-              {session?.selected?.kind === 'Organization' && (
+          context: 'IAM',
+          resources: [
+            {
+              name: '組織成員',
+              content: org ? (
                 <Link
                   to="/organizations/$organizationId"
-                  params={{ organizationId: session.selected.id }}
+                  params={{ organizationId: org }}
+                  search={{ ...search, section: 'people' }}
+                  className={className}
+                >
+                  查閱名冊
+                </Link>
+              ) : (
+                selectOrg
+              ),
+            },
+            {
+              name: '組織邀請',
+              content: org ? (
+                <Link
+                  to="/organizations/$organizationId"
+                  params={{ organizationId: org }}
+                  search={{ ...search, section: 'people', people: 'invitations' }}
+                  className={className}
+                >
+                  開啟邀請頁
+                </Link>
+              ) : (
+                selectOrg
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Repository',
+          resources: [
+            {
+              name: '儲存庫',
+              content: (
+                <Link
+                  to="/browse/$section"
+                  params={{ section: 'repositories' }}
+                  search={search}
+                  className={className}
+                >
+                  瀏覽
+                </Link>
+              ),
+            },
+            {
+              name: 'Issue 模板',
+              content: (
+                <Link to="/tools/templates" search={search} className={className}>
+                  開啟模板頁
+                </Link>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Project',
+          resources: [
+            {
+              name: '專案',
+              content: (
+                <Link
+                  to="/browse/$section"
+                  params={{ section: 'projects' }}
+                  search={search}
+                  className={className}
+                >
+                  瀏覽
+                </Link>
+              ),
+            },
+            {
+              name: '待辦',
+              content: (
+                <Link to="/tools/tasks" search={search} className={className}>
+                  開啟待辦頁
+                </Link>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Contract',
+          resources: [
+            {
+              name: '合約',
+              content: (
+                <Link to="/tools/recognition" search={search} className={className}>
+                  辨識
+                </Link>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Notification',
+          resources: [
+            {
+              name: '通知',
+              content: (
+                <Link to="/notifications" search={search} className={className}>
+                  查閱收件匣
+                </Link>
+              ),
+            },
+            {
+              name: '訂閱',
+              content: (
+                <Link to="/notifications" search={{ panel: 'subscriptions' }} className={className}>
+                  開啟訂閱頁
+                </Link>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Interaction',
+          resources: [
+            {
+              name: '個人 LINE 群組綁定',
+              content: (
+                <Link
+                  to="/profile"
+                  search={{ ...search, tab: 'settings' }}
+                  hash="line-group-settings"
+                  className={className}
+                >
+                  開啟綁定設定
+                </Link>
+              ),
+            },
+            {
+              name: '組織 LINE 群組綁定',
+              content: org ? (
+                <Link
+                  to="/organizations/$organizationId"
+                  params={{ organizationId: org }}
                   search={{ ...search, section: 'settings' }}
                   hash="line-group-settings"
                   className={className}
                 >
-                  組織 LINE 群組設定
+                  開啟綁定設定
                 </Link>
-              )}
-              {session?.selected?.kind === 'Enterprise' && (
+              ) : (
+                selectOrg
+              ),
+            },
+            {
+              name: '企業 LINE 群組綁定',
+              content: ent ? (
                 <Link
                   to="/enterprises/$enterpriseId"
-                  params={{ enterpriseId: session.selected.id }}
+                  params={{ enterpriseId: ent }}
                   search={{ ...search, section: 'settings' }}
                   hash="line-group-settings"
                   className={className}
                 >
-                  企業 LINE 群組設定
+                  開啟綁定設定
                 </Link>
-              )}
-              <Link to="/rich-menu" search={search} className={className}>
-                LINE 圖文選單編輯器
-              </Link>
-              {session && session.selected?.kind !== 'Enterprise' && (
-                <RepositoryGroupSettingsLink
-                  key={JSON.stringify([session.account.id, session.selected?.id])}
-                  subject={session.account.id}
-                  ownerId={session.selected?.id ?? session.account.id}
-                  search={search}
-                />
-              )}
-            </>
-          ),
+              ) : (
+                selectEnterprise
+              ),
+            },
+            {
+              name: '儲存庫 LINE 群組綁定',
+              content:
+                session && session.selected?.kind !== 'Enterprise' ? (
+                  <RepositoryGroupSettingsLink
+                    key={JSON.stringify([session.account.id, session.selected?.id])}
+                    subject={session.account.id}
+                    ownerId={session.selected?.id ?? session.account.id}
+                    search={search}
+                  />
+                ) : (
+                  <p>請選擇個人或組織帳戶。</p>
+                ),
+            },
+            {
+              name: 'LINE 圖文選單',
+              content: (
+                <Link to="/rich-menu" search={search} className={className}>
+                  開啟編輯器
+                </Link>
+              ),
+            },
+          ],
         },
         {
-          title: '探索與查詢',
-          links: (
-            <Link to="/explore" search={search} className={className}>
-              探索可見資源
-            </Link>
-          ),
+          context: 'Explore',
+          resources: [
+            {
+              name: '資源探索',
+              content: (
+                <Link to="/explore" search={search} className={className}>
+                  瀏覽
+                </Link>
+              ),
+            },
+            {
+              name: '全域搜尋',
+              content: (
+                <Link to="/search" className={className}>
+                  搜尋
+                </Link>
+              ),
+            },
+          ],
         },
         {
-          title: '組織洞察',
-          links: organizationId ? (
-            <Link
-              to="/organizations/$organizationId"
-              params={{ organizationId }}
-              search={{ ...search, section: 'insights' }}
-              className={className}
-            >
-              檢視組織洞察
-            </Link>
-          ) : (
-            <p className="text-sm text-muted-foreground">選定組織以檢視已授權資源的統計。</p>
-          ),
+          context: 'Conversation',
+          resources: [
+            {
+              name: '聊天紀錄',
+              content: (
+                <Link to="/tools/chat-import" search={search} className={className}>
+                  匯入
+                </Link>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Automation',
+          resources: [
+            {
+              name: '後續工作',
+              content: (
+                <p className="text-sm text-muted-foreground">已有正式 API；操作 UI 待接。</p>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Content',
+          resources: [
+            {
+              name: '公告',
+              content: (
+                <Link to="/tools/announcements" search={search} className={className}>
+                  開啟公告頁
+                </Link>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Analytics',
+          resources: [
+            {
+              name: '組織洞察',
+              content: org ? (
+                <Link
+                  to="/organizations/$organizationId"
+                  params={{ organizationId: org }}
+                  search={{ ...search, section: 'insights' }}
+                  className={className}
+                >
+                  查閱統計
+                </Link>
+              ) : (
+                selectOrg
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Schedule',
+          resources: [
+            {
+              name: '行程',
+              content: (
+                <Link to="/tools/calendar" search={search} className={className}>
+                  開啟行事曆
+                </Link>
+              ),
+            },
+            {
+              name: '提醒',
+              content: (
+                <Link to="/reminders" className={className}>
+                  開啟提醒頁
+                </Link>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Finance',
+          resources: [
+            {
+              name: '報銷',
+              content: (
+                <Link to="/tools/expenses" search={search} className={className}>
+                  開啟報銷頁
+                </Link>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Knowledge',
+          resources: [
+            {
+              name: '知識條目',
+              content: (
+                <p className="text-sm text-muted-foreground">已有正式 API；操作 UI 待接。</p>
+              ),
+            },
+          ],
+        },
+        {
+          context: 'Platform',
+          resources: [
+            {
+              name: '裝置定位',
+              content: (
+                <Link to="/tools/geolocation" search={search} className={className}>
+                  定位
+                </Link>
+              ),
+            },
+            {
+              name: '距離',
+              content: (
+                <Link to="/tools/distance" search={search} className={className}>
+                  測距
+                </Link>
+              ),
+            },
+            {
+              name: '氣象',
+              content: (
+                <Link to="/tools/climate" search={search} className={className}>
+                  查閱預報
+                </Link>
+              ),
+            },
+          ],
         },
       ]}
-      schedule={
-        <Link to="/tools/calendar" search={search} className={className}>
-          行事曆
-        </Link>
-      }
-      project={
-        <Link to="/tools/tasks" search={search} className={className}>
-          管理待辦
-        </Link>
-      }
-      content={
-        <Link to="/tools/announcements" search={search} className={className}>
-          管理公告
-        </Link>
-      }
-      conversation={
-        <>
-          <Link to="/tools/chat-import" search={search} className={className}>
-            聊天匯入
-          </Link>
-        </>
-      }
-      finance={
-        <Link to="/tools/expenses" search={search} className={className}>
-          報銷與審批
-        </Link>
-      }
-      utilities={
-        <>
-          <Link to="/tools/geolocation" search={search} className={className}>
-            裝置定位
-          </Link>
-          <Link to="/tools/distance" search={search} className={className}>
-            測距
-          </Link>
-          <Link to="/tools/climate" search={search} className={className}>
-            氣象
-          </Link>
-          <Link to="/tools/recognition" search={search} className={className}>
-            辨識
-          </Link>
-          <Link to="/tools/templates" search={search} className={className}>
-            Issue 模板
-          </Link>
-        </>
-      }
     />
   )
 }

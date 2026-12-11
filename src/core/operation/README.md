@@ -40,3 +40,14 @@ HTTP 的 `--status` 必須明確指定；純 RPC 省略。使用 contractJsonEnd
 擴充已實作的操作時使用同一個 ID、業務模組與身分政策，指定新增的 transport。Scaffold 由原傳輸的實際 handler 追到具名 Composition，預覽和寫入使用同一份計畫；錯誤契約、不同用例或需要手動映射的輸入會產生診斷。新增傳輸的依據與協定例外記錄於[操作清冊](../../../docs/development/operations.md#傳輸入口與意圖的雙向對照)。
 
 已發布的分派端點可用同一份契約檔案維護多個 Operation ID。以 [Project 收錄與解除 Issue](../../contexts/project/contracts/operations/project-item/manage-issue-items.contract.ts) 為例，每個 action 有自己的 input 與 output，HTTP 與 RPC 以原請求選擇結果 Schema。兩個 ID 共用一次 HTTP method／path 登記。以任一 ID 重跑 Scaffold 都會核對既有接線；擴充需要自訂分派的傳輸時須明確實作映射。
+
+### 業務操作粒度
+
+- MUST 由來源 Context 以 Resource、Action、適用 Scope、Authorization、Policy 與可觀察結果定義具名意圖。Command 保持完整業務交易；Query 不改變業務事實。
+- MUST 將「與」「或」、manage、handle 等複合名稱視為審查訊號，而非機械式拆檔規則。同一交易不變量可包含多個狀態變更；合法同域分派可以共用 transport，但須逐一驗證輸入及結果。
+- MUST NOT 以跨 Context 的通用 CRUD 或 kind/action 交叉乘積作為新業務契約。既有相容分派需先拒絕無效組合，並按實際用例遷回來源契約；保留已發布行為。
+- MUST 明確區分已可執行的操作、僅有正式頁面的入口、API-only 與尚未實作。業務工具不成為另一份事實或政策所有者。
+
+### 既有解析器遷移
+
+仍有消費者的舊解析器可經 `parsedOperationInput` 組成具名 Schema。各資源／意圖先宣告自己的輸入欄位，再由來源解析器執行既有正規化與拒絕規則，Adapter 必須驗證同一具名契約的結果。此純技術橋接不持有業務分派、資源歸屬或授權政策；新操作優先直接使用來源 Schema。已發布別名不得為同一業務意圖建立重複權威 ID。

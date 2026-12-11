@@ -55,3 +55,9 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 行程時點以帶 `Z` 的 UTC 時間輸入。原 Repository 讀權與 Owner 寫入資格仍由正式入口查核。遇到版本衝突，可查閱目前行程再決定是否改期。正式契約提供單筆結果與狀態，行程清單、週期排程和通知派送各依來源能力交付。[公開操作契約](../../src/contexts/schedule/contracts/operations/appointment/appointment.contract.ts) · [定向驗收](../../tests/browser/playground.spec.ts)
 
 隔離 Playwright 通過跨日安排、舊版本改期衝突、查閱新版本後改期，以及取消後以深連結重讀。架構、契約、正式建置及 Bundle 檢查通過。定向型別檢查排除同工作樹中的 `external-tools.test.ts`，該檔的 `Promise.withResolvers` 需要高於現行 ES2022 的型別庫。
+
+## 原子操作驗收
+
+本次切片將 Tools 的資源分類按 15 Context 與 Platform 排列。組織及企業共用來源 Account Feature，但分別選取資源與操作，沿用現行 `/api/account/manage-owners` 入口與版本。新增 browser 案例驗證獨立組織操作及結果重讀；新增 transport schema 案例拒絕跨資源 action。此切片未完成 legacy Account Operation Contract 遷移、NativeTools 的來源域全面拆分或全庫原子操作覆蓋率；不得以清冊行數或導覽連結宣稱完成。
+
+本輪操作清冊遷移 Account、IAM、Repository、Contract 的 50 個具名意圖。組織與企業生命週期分開識別，子問題關係與阻擋關係分開識別；保留既有 HTTP/RPC 方法、路徑、業務政策及交易。Project 業務排除，不改其 Context、操作契約、用例及測試；共用 Tools 的待辦驗證沿原行為。IAM 的舊 revoke-owner HTTP 相容入口仍待同一意圖的別名接線。其餘未遷移操作仍留在權威清冊，不能以具名契約數代替全庫驗收。

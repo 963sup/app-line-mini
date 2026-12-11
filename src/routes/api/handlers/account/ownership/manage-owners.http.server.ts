@@ -1,15 +1,13 @@
 /** @publicHttpRoute /api/account/manage-owners */
-import { jsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
-import { parseManageOwnersInput } from '../../../../../contexts/account/contracts/operations/ownership/manage-owners.input.ts'
+import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
+import { contract } from '../../../../../contexts/account/contracts/operations/ownership/manage-owners.contract.ts'
 import { manageOwnersForActor } from '../../../../../bootstrap/operations/account/ownership/manage-owners.server.ts'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
 export function POST({ request }: { request: Request }) {
-  return jsonEndpoint(
+  return contractJsonEndpoint(
     request,
-    parseManageOwnersInput,
+    contract,
     (data) => withPrincipal(request, data, manageOwnersForActor),
-    {
-      'last-owner': 409,
-    },
+    { 'last-owner': 409 },
   )
 }

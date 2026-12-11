@@ -10,3 +10,5 @@ export { accountManagementScope } from './query-keys'
 
 export { Gists } from './gists/gists'
 export { Sponsors } from './sponsors/sponsors'
+
+export { AccountResourceOperations } from './ownership/account-resource-operations'
