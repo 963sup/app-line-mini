@@ -40,7 +40,7 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 ## 資料版本控制：最小 Domain Module
 
-本切片交付正式操作、交易持久化與 Content → Versions UI。版本範圍為獨立的 Data documents（每份文字上限 2048 字元）；File／Wiki 保持既有來源、固定版次及授權，尚不接受其引用進入已啟用的 Snapshot。Issue、Discussion、IAM、活動、合約證據與其他即時狀態不隨 Branch 或 Fork 回滾、複製或合併。
+本切片交付正式操作、交易持久化與 Repository Content 與版本專用頁面。版本範圍為獨立的 Data documents（每份文字上限 2048 字元）；File／Wiki 保持既有來源、固定版次及授權，尚不接受其引用進入已啟用的 Snapshot。Issue、Discussion、IAM、活動、合約證據與其他即時狀態不隨 Branch 或 Fork 回滾、複製或合併。
 
 | 模組 | 事實與不變量 |
 | --- | --- |
@@ -57,3 +57,7 @@ Application 取得可信 Actor、在 Firestore 交易中確認當前 Owner／讀
 MVP 每庫以一份有界狀態文件維護預設分支、分支指標、不可變提交和 PR；另以獨立請求收據維持冪等。原子交易不留下孤立提交、重複 Fork 或半次合併。最多 12 分支、64 提交、32 PR、每 Snapshot 12 文件，以及序列化狀態 350,000 bytes；超限回傳 limit，不裁剪歷史。啟用版本控制的庫不得沿空庫刪除入口清除已保存歷史。首次初始化顯式建立空 main，不推測或遷移既有歷史。Fork 清單至多檢查 32 個候選並逐一授權。尚不提供通用三方合併、遠端同步協定、File／Wiki 遷移、組織目的 Fork 或解除歷史限制。
 
 [純領域組合驗收](tests/domain/version-control.test.ts)涵蓋不可變提交、比較、分支隔離、Expected HEAD、拒絕分歧、Fork 譜系及同庫／跨庫 Pull Request；[交易驗收](tests/integration/version-control/version-control.test.ts)涵蓋實際持久化、競爭、重送、跨庫授權及封存。
+
+## Insights 來源事實
+
+版本洞察由 Commit、Branch、Fork、Pull Request 推導；規範檢核只讀預設分支 Data documents。Issue 阻擋邊是 Dependency 的直接依賴來源，不混入父子關係。Discussion 新建保存獨立 createdAt，留言使用既有作者及建立時間；未知舊資料不回填。Traffic 是已授權且可見頁面的日內去重觀測，沒有完整訪客追蹤。Actions DeliveryAttempt 是實際訂閱嘗試，成功與 Run 收據共同提交，已回報錯誤的觀測保留獨立事實，待投遞不等於失敗。各讀取具名契約、統計區間、候選上限、TTL 與可見性見[Insights 規格](../../../docs/architecture/repository-insights-ui-spec.md)。

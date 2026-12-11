@@ -29,3 +29,14 @@ export type {
 export { compareCommits } from '../domain/commits/commit.ts'
 
 export { summarizeVersionHistory } from '../domain/commits/version-insights.ts'
+
+export {
+  versionWindow,
+  versionGraph,
+  summarizeVersionPulse,
+  reachableVersionHistory,
+} from '../domain/commits/version-insights.ts'
+export type { VersionWeek } from '../domain/commits/version-insights.ts'
+
+export { trafficSections, type TrafficSection } from '../domain/traffic/traffic.ts'
+export { communityStandards } from '../domain/commits/community-standards.ts'

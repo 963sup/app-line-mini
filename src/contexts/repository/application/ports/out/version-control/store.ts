@@ -76,12 +76,19 @@ export type VersionReceipt = {
   ownerGeneration: number
   result: VersionSuccess
 }
-export type VersionForkSummary = { repositoryId: string; ownerId: string; name: string }
+export type VersionForkSummary = {
+  repositoryId: string
+  ownerId: string
+  name: string
+  createdAt: number
+  updatedAt: number
+}
 export type PullView = { request: PullRequest; changes: SnapshotChange[]; mergeable: boolean }
 
 /** A bounded page projection, not a second source of mutable version state. */
 export type VersionView = {
   status: 'ok'
+  observedAt: number
   canWrite: boolean
   canFork: boolean
   defaultBranch: string | null

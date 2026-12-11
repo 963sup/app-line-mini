@@ -1,9 +1,16 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import {
   issueClosureRun,
+  createDeliveryAttempt,
+  internalClosureWorkflow,
+  type AttemptObservation,
   type LoadActionRuns,
 } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { WorkflowRun, IssueClosed } from '../../../../contexts/repository/contracts/index.ts'
+import type {
+  WorkflowRun,
+  IssueClosed,
+  RepositoryEvent,
+} from '../../../../contexts/repository/contracts/index.ts'
 
 import { firestoreRepositories } from './repository.server.ts'
 
@@ -12,7 +19,10 @@ function actionRuns(db: Firestore, repositoryId: string) {
 }
 
 export function recordIssueClosure(db: Firestore, tx: Transaction, trigger: IssueClosed) {
-  tx.create(actionRuns(db, trigger.repositoryId).doc(trigger.id), issueClosureRun(trigger))
+  tx.create(
+    actionRuns(db, trigger.repositoryId).doc(trigger.id),
+    issueClosureRun(trigger, Date.now()),
+  )
 }
 
 export function firestoreActionRuns(db: Firestore): LoadActionRuns {
@@ -60,4 +70,26 @@ export function countRecentActionRuns(
     },
     { readOnly: true },
   )
+}
+
+/** Observe only actual execution outcomes. The successful receipt and observation commit together. */
+export async function recordClosureAttempt(
+  db: Firestore,
+  tx: Transaction,
+  event: RepositoryEvent,
+  observation: AttemptObservation,
+) {
+  if (event.type !== 'issue.closed') return
+  const attempt = createDeliveryAttempt({
+    ...observation,
+    repositoryId: event.repositoryId,
+    eventId: event.id,
+    workflow: internalClosureWorkflow,
+    triggeredAt: event.occurredAt,
+  })
+  if (!attempt) return
+  const ref = db.collection('repositoryActionAttempts').doc(attempt.id)
+  // A failed client acknowledgement may follow a successful transaction. Never overwrite success.
+  if (attempt.outcome === 'delivery-error' && (await tx.get(ref)).exists) return
+  tx.create(ref, { ...attempt, expiresAt: new Date(attempt.startedAt + 30 * 86_400_000) })
 }

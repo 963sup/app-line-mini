@@ -1,24 +1,49 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { RepositoryFilesPage } from '../../../../../../../app/pages/repository/files-page'
+import { VersionsPage } from '../../../../../../../app/pages/repository/versions-page'
+import {
+  renderVersionRepository,
+  versionNavigation,
+  versionSearch,
+} from '../../-version-navigation'
 
 export const Route = createFileRoute(
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/',
 )({
+  validateSearch: versionSearch,
   component: RoutePage,
 })
 
 function RoutePage() {
-  const { ownerId, repositoryId } = Route.useParams()
+  const params = Route.useParams()
+  const { branch } = Route.useSearch()
+  const navigate = Route.useNavigate()
   return (
-    <RepositoryFilesPage
-      renderFile={(fileId, title) => (
-        <Link
-          to="/repositories/$ownerId/$repositoryId/content/files/$fileId"
-          params={{ ownerId, repositoryId, fileId }}
-        >
-          {title}
-        </Link>
-      )}
-    />
+    <>
+      <VersionsPage
+        section="content"
+        selectedBranch={branch}
+        onBranchChange={(branch) =>
+          void navigate({ search: (previous) => ({ ...previous, branch }) })
+        }
+        renderRepository={renderVersionRepository}
+        renderNavigation={versionNavigation(params)}
+      />
+      <section aria-label="Uploaded files" className="grid gap-2 border-t pt-4">
+        <p className="text-xs text-muted-foreground">
+          既有上傳檔案維持獨立版次與證據引用，不屬於所選 Branch。
+        </p>
+        <RepositoryFilesPage
+          renderFile={(fileId, title) => (
+            <Link
+              to="/repositories/$ownerId/$repositoryId/content/files/$fileId"
+              params={{ ...params, fileId }}
+            >
+              {title}
+            </Link>
+          )}
+        />
+      </section>
+    </>
   )
 }

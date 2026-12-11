@@ -40,6 +40,7 @@
   "src/contexts/repository/tests/contracts/repository/read-public-container.test.ts",
   "src/contexts/repository/tests/domain/repository/repository.test.ts",
   "src/contexts/repository/tests/domain/resources.test.ts",
+  "src/contexts/repository/tests/domain/source-insights.test.ts",
   "src/contexts/repository/tests/domain/version-control.test.ts",
   "src/contexts/repository/tests/domain/version-insights.test.ts",
   "tests/architecture/boundaries.test.mjs",

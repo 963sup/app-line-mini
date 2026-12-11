@@ -1,25 +1,17 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { VersionsPage } from '../../../../../../../app/pages/repository/versions-page'
+import { createFileRoute, redirect } from '@tanstack/react-router'
+import { versionSearch } from '../../-version-navigation'
 
-/** Version workspace has a shareable repository-local route; mutations remain in the feature. */
+/** Existing links remain valid; versioned data now lives on the primary content surface. */
 export const Route = createFileRoute(
   '/_mini-app/repositories/$ownerId/$repositoryId/content/versions',
 )({
-  component: RoutePage,
+  validateSearch: versionSearch,
+  beforeLoad: ({ params, search }) => {
+    throw redirect({
+      to: '/repositories/$ownerId/$repositoryId/content/files',
+      params,
+      search,
+      replace: true,
+    })
+  },
 })
-
-function RoutePage() {
-  return (
-    <VersionsPage
-      renderRepository={(ownerId, repositoryId, label) => (
-        <Link
-          className="underline"
-          to="/repositories/$ownerId/$repositoryId/content/versions"
-          params={{ ownerId, repositoryId }}
-        >
-          {label}
-        </Link>
-      )}
-    />
-  )
-}

@@ -13,6 +13,8 @@ export const contract = {
     v.object({
       status: v.literal('ok'),
       pulse: v.object({
+        from: v.number(),
+        until: v.number(),
         daily: v.array(v.object({ date: v.string(), count: v.number() })),
         reasons: v.object({
           completed: v.number(),

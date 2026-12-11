@@ -32,6 +32,10 @@ test(
     await page.reload()
     await page.getByRole('link', { name: repoName, exact: true }).click()
     const issueTitle = '待確認項目 ' + crypto.randomUUID()
+    await page
+      .getByRole('navigation', { name: 'Repository', exact: true })
+      .getByRole('link', { name: 'Issues', exact: true })
+      .click()
     await page.getByText('New issue', { exact: true }).click()
     await page.getByLabel('Issue 標題').fill(issueTitle)
     await page.getByRole('button', { name: '建立 Issue', exact: true }).click()

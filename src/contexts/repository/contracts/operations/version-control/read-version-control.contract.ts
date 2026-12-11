@@ -61,13 +61,22 @@ export const contract = {
   output: v.union([
     v.object({
       status: v.literal('ok'),
+      observedAt: v.number(),
       canWrite: v.boolean(),
       canFork: v.boolean(),
       defaultBranch: v.nullable(id),
       branches: v.array(branch),
       commits: v.array(commit),
       pulls: v.array(v.object({ request, changes: v.array(change), mergeable: v.boolean() })),
-      forks: v.array(v.object({ repositoryId: id, ownerId: id, name: id })),
+      forks: v.array(
+        v.object({
+          repositoryId: id,
+          ownerId: id,
+          name: id,
+          createdAt: v.number(),
+          updatedAt: v.number(),
+        }),
+      ),
       upstream: v.optional(v.object({ repositoryId: id, ownerId: id })),
     }),
     v.object({

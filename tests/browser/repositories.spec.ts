@@ -435,6 +435,7 @@ scopedTest(
       'Content',
       'Contracts',
       'Issues',
+      'Pull requests',
       'Discussions',
       'Actions',
       'Projects',
@@ -555,6 +556,7 @@ scopedTest(
     ])
     await insights.getByRole('link', { name: 'Actions usage metrics', exact: true }).click()
     await expect(page.getByText('目前沒有開放的業務工作流程。')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Internal workflow usage' })).toBeVisible()
     for (const section of await insights.getByRole('link').allTextContents()) {
       if (section === 'Pulse' || section === 'Actions usage metrics') continue
       const link = insights.getByRole('link', { name: section, exact: true })
@@ -572,7 +574,9 @@ scopedTest(
         ]) {
           await expect(page.getByRole('heading', { name: metric, exact: true })).toBeVisible()
         }
-        await expect(page.getByText('目前尚未收集討論頁瀏覽量。')).toBeVisible()
+        await expect(
+          page.getByRole('list', { name: 'Discussions page views', exact: true }),
+        ).toBeVisible()
         continue
       }
       await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
@@ -586,12 +590,21 @@ scopedTest(
       else if (['Commits', 'Frequency', 'Network', 'Forks'].includes(section)) {
         await expect(page.getByText('尚未初始化版本化資料。', { exact: false })).toBeVisible()
         await expect(page.getByRole('link', { name: 'Versions', exact: true })).toBeVisible()
-      } else await expect(page.getByText('此洞察功能開發中。')).toBeVisible()
+      } else if (section === 'Community standards')
+        await expect(page.getByRole('link', { name: 'Manage versioned documents' })).toBeVisible()
+      else if (section === 'Traffic')
+        await expect(page.getByRole('heading', { name: 'Views', exact: true })).toBeVisible()
+      else if (section === 'Dependency')
+        await expect(page.getByRole('heading', { name: /^Dependencies ·/ })).toBeVisible()
+      else if (section === 'Actions performance metrics')
+        await expect(
+          page.getByRole('heading', { name: 'Internal workflow performance' }),
+        ).toBeVisible()
     }
     await insights.getByRole('link', { name: 'Traffic', exact: true }).click()
     await page.reload()
     await expect(page.getByRole('heading', { name: 'Traffic', exact: true })).toBeVisible()
-    await expect(page.getByText('此洞察功能開發中。')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Unique daily visitors' })).toBeVisible()
     await expect(insights.getByRole('link', { name: 'Traffic', exact: true })).toHaveAttribute(
       'aria-current',
       'page',

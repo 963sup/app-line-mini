@@ -13,6 +13,7 @@ export async function readVersionControl(
   subject: string,
   input: VersionScope,
   store: VersionStore,
+  now = Date.now(),
 ): Promise<VersionView | VersionFailure> {
   if (subject !== input.subject) return { status: 'forbidden' }
   return store.read(async (tx) => {
@@ -52,6 +53,7 @@ export async function readVersionControl(
     const parent = parentId ? await tx.access(parentId, subject) : undefined
     return {
       status: 'ok',
+      observedAt: now,
       ...(parentId && parent?.canRead
         ? { upstream: { repositoryId: parentId, ownerId: parent.ownerId } }
         : {}),
@@ -61,7 +63,7 @@ export async function readVersionControl(
       branches: state?.branches ?? [],
       commits: state?.commits ?? [],
       pulls,
-      forks: await tx.forks(input.repositoryId, subject),
+      forks: state ? await tx.forks(input.repositoryId, subject) : [],
     }
   })
 }

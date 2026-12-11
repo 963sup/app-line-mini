@@ -47,3 +47,5 @@ Seed 使用固定識別、正式查詢及建立收據重用已建立的資源。
 Tools 依 Context → Resource → Operation 排列。操作必須具備單一業務意圖、作用域、來源授權、業務規則、輸入、結果與驗收證據。操作粒度與頁面、HTTP path、檔案數無關；合法同域分派及共同交易保持內聚。以「與」「或」等複合語意作為審查訊號，不做機械拆分。
 
 Account 第一個垂直切片：在本機 Playground 分別選取組織或企業，建立、查閱、更新名稱、刪除均使用現有正式 ownership 用例。企業建立需要明確選取符合資格的起始組織；刪除仍由來源檢查版本、Owner 資格與依賴，僅在本機 Tools 提供確認入口。其他 Resource 若僅接到正式頁面，標示開啟頁面；API-only 能力不提供假操作。既有完整能力、Demo Resources、Scenarios 與 Activity 繼續保留。既有通用 Tools 的合法 action 配對先於服務分派驗證；來源具名契約遷移及其他資源的逐項操作接線仍須以實際測試完成。
+
+Repository Insights 的 Community、Community standards、Traffic、Dependency、Actions metrics 讀取面板共用正式具名 Query；Traffic observe 是頁面可見時的觀測能力，不提供人工造訪量按鈕。版本控制工作台沿用同一來源操作。詳細口徑見 [Repository Insights](../architecture/repository-insights-ui-spec.md)。

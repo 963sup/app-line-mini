@@ -1,0 +1,18 @@
+import * as v from 'valibot'
+import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+import { trafficSections } from '../../../domain/traffic/traffic.ts'
+
+export const contract = {
+  operationId: 'repository.traffic.observe',
+  authentication: 'required',
+  input: v.strictObject({
+    subject: id,
+    ownerId: id,
+    repositoryId: v.pipe(v.string(), v.uuid()),
+    requestId: v.pipe(v.string(), v.uuid()),
+    section: v.picklist(trafficSections),
+  }),
+  output: v.object({
+    status: v.picklist(['ok', 'forbidden', 'not-found', 'conflict', 'limit', 'unauthenticated']),
+  }),
+} as const

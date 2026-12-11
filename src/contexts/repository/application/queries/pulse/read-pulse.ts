@@ -24,6 +24,6 @@ export async function readPulse(
   )
   return {
     status: 'ok',
-    pulse: { ...summarizePulse(closures, from, until), participants },
+    pulse: { from, until, ...summarizePulse(closures, from, until), participants },
   } as const
 }

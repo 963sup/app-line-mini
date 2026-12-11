@@ -800,9 +800,13 @@ export function firestoreRepositories(db: Firestore) {
           const unlink = await prepareProjectRepositoryUnlink(scope, id)
           const affected = await affectedAccessScopes(scope, current)
           const remaining = await Promise.all([
-            ...['repositoryStars', 'labels', 'milestones', 'repositoryTransfers'].map((source) =>
-              transaction.get(within(source)),
-            ),
+            ...[
+              'repositoryStars',
+              'labels',
+              'milestones',
+              'repositoryTransfers',
+              'repositoryTrafficDays',
+            ].map((source) => transaction.get(within(source))),
             transaction.get(within('discussionCategories')),
           ])
           unlink()

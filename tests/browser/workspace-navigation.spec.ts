@@ -119,6 +119,7 @@ scopedTest(
             'Content',
             'Contracts',
             'Issues',
+            'Pull requests',
             'Discussions',
             'Actions',
             'Projects',
@@ -129,7 +130,7 @@ scopedTest(
             const entry = navigation.getByRole('link', { name: tab, exact: true })
             await entry.click()
             await expect(entry).toHaveAttribute('aria-current', 'page')
-            if (['Contracts', 'Actions', 'Wiki'].includes(tab)) {
+            if (['Contracts', 'Actions', 'Wiki', 'Pull requests'].includes(tab)) {
               await expect(
                 content.locator('.page-subnav:not([aria-label="Repository"])'),
               ).toHaveCount(0)
@@ -360,6 +361,10 @@ scopedTest(
     await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
     await page.getByRole('button', { name: '關注 Issue 關閉活動' }).click()
     await expect(page.getByRole('button', { name: '取消關注' })).toBeVisible()
+    await page
+      .getByRole('navigation', { name: 'Repository', exact: true })
+      .getByRole('link', { name: 'Issues', exact: true })
+      .click()
     await page.getByText('New issue', { exact: true }).click()
     await page.getByLabel('Issue 標題').fill(title)
     await page.getByRole('button', { name: '建立 Issue', exact: true }).click()

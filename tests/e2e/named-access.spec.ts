@@ -96,7 +96,11 @@ scopedTest(
       await row.getByRole('button', { name: '接受邀請' }).click()
       await expect(row).toContainText('已接受')
       await row.getByRole('link', { name: '開啟 Repository' }).click()
-      await expect(guest).toHaveURL((url) => url.pathname === path + '/issues')
+      await expect(guest).toHaveURL((url) => url.pathname === path + '/content/files')
+      await guest
+        .getByRole('navigation', { name: 'Repository', exact: true })
+        .getByRole('link', { name: 'Issues', exact: true })
+        .click()
       await guest.getByText('New issue', { exact: true }).click()
       const title = '協作者成果-' + crypto.randomUUID()
       await guest.getByLabel('Issue 標題').fill(title)

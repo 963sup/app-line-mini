@@ -1,5 +1,6 @@
 {
   "indexes": [
+    { "collectionGroup": "repositoryActionAttempts", "queryScope": "COLLECTION", "fields": [{"fieldPath":"repositoryId","order":"ASCENDING"},{"fieldPath":"startedAt","order":"DESCENDING"}] },
     {
       "collectionGroup": "repositories",
       "queryScope": "COLLECTION",
@@ -299,6 +300,9 @@
     }
   ],
   "fieldOverrides": [
+    {"collectionGroup":"repositoryActionAttempts","fieldPath":"expiresAt","ttl":true,"indexes":[]},
+    { "collectionGroup": "repositoryTrafficDays", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
+    { "collectionGroup": "repositoryTrafficDays", "fieldPath": "visits", "indexes": [] },
     { "collectionGroup": "lineDeliveries", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "lineConversations", "fieldPath": "digest.cached", "indexes": [] },
     {

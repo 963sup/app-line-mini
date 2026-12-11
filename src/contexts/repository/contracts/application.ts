@@ -53,3 +53,12 @@ export type {
 } from '../application/ports/out/version-control/store.ts'
 export { manageVersionControl } from '../application/commands/version-control/manage-version-control.ts'
 export { readVersionControl } from '../application/queries/version-control/read-version-control.ts'
+
+export type {
+  InsightScope,
+  ObserveVisit,
+  InsightReader,
+  InsightStore,
+} from '../application/ports/out/insights/read-insights.ts'
+export { readSourceInsights } from '../application/queries/insights/read-insights.ts'
+export { observeVisit } from '../application/commands/traffic/observe-visit.ts'

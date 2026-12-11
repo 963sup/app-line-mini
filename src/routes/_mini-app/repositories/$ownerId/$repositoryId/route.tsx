@@ -1,3 +1,9 @@
+import {
+  trafficSections,
+  type TrafficSection,
+} from '../../../../../contexts/repository/contracts/client.ts'
+import { GitFork } from 'lucide-react'
+import { buttonVariants } from '@/shadcn/components/ui/button'
 import { insightSections, insightSectionTitle } from './-insight-sections'
 import {
   createFileRoute,
@@ -32,6 +38,7 @@ const tabs = [
   ['Content', '/repositories/$ownerId/$repositoryId/content'],
   ['Contracts', '/repositories/$ownerId/$repositoryId/contracts'],
   ['Issues', '/repositories/$ownerId/$repositoryId/issues'],
+  ['Pull requests', '/repositories/$ownerId/$repositoryId/pulls'],
   ['Discussions', '/repositories/$ownerId/$repositoryId/discussions'],
   ['Actions', '/repositories/$ownerId/$repositoryId/actions'],
   ['Projects', '/repositories/$ownerId/$repositoryId/projects'],
@@ -49,6 +56,16 @@ const projectTools = [
 function RoutePage() {
   const params = Route.useParams()
   const summary = Route.useLoaderData()
+  const branch = useRouterState({
+    select: ({ location }) => {
+      const branch = location.search.branch
+      return typeof branch === 'string' ? branch : undefined
+    },
+  })
+  const path = useRouterState({ select: ({ location }) => location.pathname })
+  const part = path.split('/')[4] ?? 'content'
+  const visitSection: TrafficSection =
+    part === 'pulse' ? 'insights' : (trafficSections.find((section) => section === part) ?? 'other')
   const match = useMatchRoute()
   const pending = useRouterState({ select: ({ status }) => status === 'pending' })
   const matchOptions = { params, pending, includeSearch: false }
@@ -102,10 +119,21 @@ function RoutePage() {
   return (
     <RepositoryLayout
       {...params}
+      visit={{ key: path, section: visitSection }}
       publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
       backLink={
         <Link to="/" className="w-fit text-sm text-muted-foreground hover:underline">
           返回首頁
+        </Link>
+      }
+      headerActions={
+        <Link
+          to="/repositories/$ownerId/$repositoryId/fork"
+          params={params}
+          search={{ branch }}
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        >
+          <GitFork aria-hidden="true" /> Fork
         </Link>
       }
       sectionNavigation={sectionNavigation}

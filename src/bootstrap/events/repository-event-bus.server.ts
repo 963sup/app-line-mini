@@ -3,6 +3,7 @@ import { enqueueGroupIssueClosure } from '../operations/notification/line-group-
 import {
   repositoryEvents,
   recordRepositoryClosureAction,
+  recordRepositoryActionAttempt,
 } from '../operations/repository/collaboration.server.ts'
 import { applyIssueAchievement } from '../operations/account/collaboration.server.ts'
 import type { RepositoryEventSubscription } from '../../contexts/repository/contracts/index.ts'
@@ -19,6 +20,7 @@ export const repositoryEventSubscribers = [
     name: 'repository-actions',
     type: 'issue.closed',
     handle: recordRepositoryClosureAction,
+    recordAttempt: recordRepositoryActionAttempt,
   },
   {
     name: 'line-group-notification',

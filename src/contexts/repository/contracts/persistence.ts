@@ -65,3 +65,21 @@ export type {
   VersionReader,
   VersionView,
 } from '../application/ports/out/version-control/store.ts'
+
+export type {
+  InsightScope,
+  ObserveVisit,
+  InsightReader,
+  InsightStore,
+} from '../application/ports/out/insights/read-insights.ts'
+export { addVisit, trafficDay, trafficDayMs } from '../domain/traffic/traffic.ts'
+export type { TrafficDay } from '../domain/traffic/traffic.ts'
+export type { DiscussionContribution } from '../domain/discussion/contribution-insights.ts'
+export type { DependencyEdge } from '../domain/issue-relation-graph/dependency-insights.ts'
+export { internalClosureWorkflow, type RunMetric } from '../domain/actions/run-metrics.ts'
+
+export { createDeliveryAttempt } from '../domain/actions/delivery-attempt.ts'
+export type {
+  AttemptObservation,
+  MeasuredDeliveryAttempt,
+} from '../domain/actions/delivery-attempt.ts'

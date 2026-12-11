@@ -15,7 +15,6 @@ export { RepositoryStar, ProfileStars } from './star/repository-stars'
 export const RepositoryDiscussions = lazy(async () => ({
   default: (await import('./discussion/repository-discussions')).RepositoryDiscussions,
 }))
-export { CommunityInsights } from './discussion/community-insights'
 export const RepositoryMilestones = lazy(async () => ({
   default: (await import('./milestone/repository-milestones')).RepositoryMilestones,
 }))
@@ -61,4 +60,14 @@ export const RepositoryVersions = lazy(async () => ({
 
 export const RepositoryVersionInsights = lazy(async () => ({
   default: (await import('./version-control/version-insights')).RepositoryVersionInsights,
+}))
+
+export const SourceInsights = lazy(async () => ({
+  default: (await import('./insights/source-insights')).SourceInsights,
+}))
+export const CommunityStandards = lazy(async () => ({
+  default: (await import('./insights/community-standards')).CommunityStandards,
+}))
+export const RepositoryVisit = lazy(async () => ({
+  default: (await import('./traffic/repository-visit')).RepositoryVisit,
 }))

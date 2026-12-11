@@ -41,6 +41,10 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   await playground.getByRole('link', { name: '業務情境' }).click()
   await page.getByRole('link', { name: '開啟 Demo Repository' }).click()
   const issueTitle = 'Playground Issue ' + crypto.randomUUID()
+  await page
+    .getByRole('navigation', { name: 'Repository', exact: true })
+    .getByRole('link', { name: 'Issues', exact: true })
+    .click()
   await page.getByText('New issue', { exact: true }).click()
   await page.getByLabel('Issue 標題').fill(issueTitle)
   await page.getByRole('button', { name: '建立 Issue', exact: true }).click()

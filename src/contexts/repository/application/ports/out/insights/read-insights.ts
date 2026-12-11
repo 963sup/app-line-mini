@@ -1,0 +1,38 @@
+import type { VersionScope } from '../version-control/store.ts'
+import type { DiscussionContribution } from '../../../../domain/discussion/contribution-insights.ts'
+import type { TrafficDay, TrafficSection } from '../../../../domain/traffic/traffic.ts'
+import type { DependencyEdge } from '../../../../domain/issue-relation-graph/dependency-insights.ts'
+import type { MeasuredDeliveryAttempt } from '../../../../domain/actions/delivery-attempt.ts'
+import type { RunMetric } from '../../../../domain/actions/run-metrics.ts'
+
+export type InsightScope = VersionScope
+export type ObserveVisit = InsightScope & { requestId: string; section: TrafficSection }
+export type InsightAccess = { ownerId: string; canMaintain: boolean }
+export type InsightReader = {
+  access(repositoryId: string, subject: string): Promise<InsightAccess | undefined>
+  discussionFacts(
+    repositoryId: string,
+  ): Promise<{ facts: DiscussionContribution[]; limited: boolean }>
+  trafficDays(repositoryId: string, now: number): Promise<TrafficDay[]>
+  dependencies(
+    repositoryId: string,
+    subject: string,
+  ): Promise<{ edges: DependencyEdge[]; limited: boolean }>
+  actionRuns(
+    repositoryId: string,
+    now: number,
+  ): Promise<{
+    runs: RunMetric[]
+    attempts: MeasuredDeliveryAttempt[]
+    attemptsLimited: boolean
+    pending: number
+    limited: boolean
+  }>
+}
+export type InsightStore = {
+  read<T>(work: (reader: InsightReader) => Promise<T>): Promise<T>
+  observe(
+    input: ObserveVisit,
+    now: number,
+  ): Promise<{ status: 'ok' | 'forbidden' | 'not-found' | 'conflict' | 'limit' }>
+}

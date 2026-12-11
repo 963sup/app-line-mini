@@ -3,17 +3,22 @@ import { useQuery } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
 import { readPulse } from '../../../../routes/functions/repository/pulse/read-pulse.functions'
 
+const VersionPulse = lazy(() =>
+  import('../version-control/version-pulse').then((module) => ({ default: module.VersionPulse })),
+)
 const PulseChart = lazy(() => import('./pulse-chart'))
 
 const labels = { completed: '已完成', not_planned: '不計畫處理', duplicate: '重複' }
 export function RepositoryPulse({
   subject,
+  ownerId,
   repositoryId,
   days,
   periodLinks,
   renderIssue,
 }: {
   subject: string
+  ownerId: string
   repositoryId: string
   days: 7 | 30
   periodLinks: ReactNode
@@ -59,6 +64,15 @@ export function RepositoryPulse({
               僅涵蓋此儲存庫開始記錄關閉事件後的活動。
             </p>
           </section>
+          {pulse.daily.length > 0 && (
+            <Suspense fallback={<p role="status">載入版本活動…</p>}>
+              <VersionPulse
+                scope={{ subject, ownerId, repositoryId }}
+                from={pulse.from}
+                until={pulse.until}
+              />
+            </Suspense>
+          )}
           {pulse.closures === 0 ? (
             <p>此期間尚無 Issue 關閉紀錄。</p>
           ) : (

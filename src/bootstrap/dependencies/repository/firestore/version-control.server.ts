@@ -42,15 +42,27 @@ export function firestoreVersionControl(
       state: async (id) => (await tx.get(states.doc(id))).data() as VersionState | undefined,
       forks: async (id, subject) => {
         const result = await tx.get(
-          states.where('fork.parentRepositoryId', '==', id).limit(33).select('repositoryId'),
+          states
+            .where('fork.parentRepositoryId', '==', id)
+            .limit(33)
+            .select('repositoryId', 'fork.createdAt'),
         )
         // This is a bounded candidate list; inaccessible forks are never disclosed.
         const rows = []
         for (const doc of result.docs.slice(0, 32)) {
           const repo = await repositories.readable(doc.id, subject, tx)
-          if (repo) rows.push({ repositoryId: doc.id, ownerId: repo.ownerId, name: repo.name })
+          if (repo)
+            rows.push({
+              repositoryId: doc.id,
+              ownerId: repo.ownerId,
+              name: repo.name,
+              createdAt: doc.get('fork.createdAt') as number,
+              updatedAt: doc.updateTime.toMillis(),
+            })
         }
-        return rows
+        return rows.sort(
+          (a, b) => b.createdAt - a.createdAt || a.repositoryId.localeCompare(b.repositoryId),
+        )
       },
     }
   }

@@ -26,6 +26,7 @@ type Discussion = Omit<DiscussionSummary, 'id'> & {
   question: boolean
   answerId: string | null
   authorId: string
+  createdAt?: number
   mentionedUserIds?: string[]
 }
 type Category = Omit<DiscussionCategory, 'id'> & { repositoryId: string }
@@ -212,6 +213,7 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
           )
         const number = Number(numbered.get('last') ?? 0) + 1
         const mentionedUserIds = await readableMentions(db, transaction, repositoryId, body)
+        const now = Date.now()
         transaction.set(counter, { last: number })
         transaction.create(reference, {
           repositoryId,
@@ -221,7 +223,8 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
           number,
           authorId: subject,
           ...(mentionedUserIds.length ? { mentionedUserIds } : {}),
-          lastActivityAt: Date.now(),
+          createdAt: now,
+          lastActivityAt: now,
           ...initialDiscussionState(category.get('format')),
         } satisfies Discussion)
         return true

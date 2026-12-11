@@ -106,7 +106,13 @@ export interface RepositoryEventBus<Scope> {
   publish(scope: Scope, event: RepositoryEvent): void
   dispatch(event: RepositoryEvent): Promise<number>
 }
-export type RepositoryEventSubscription<Scope> = EventSubscription<Scope, RepositoryEvent>
+export type RepositoryEventSubscription<Scope> = EventSubscription<Scope, RepositoryEvent> & {
+  recordAttempt?: (
+    scope: Scope,
+    event: RepositoryEvent,
+    observation: import('../domain/actions/delivery-attempt.ts').AttemptObservation,
+  ) => Promise<void> | void
+}
 
 export type { ActivityResult } from './activity.ts'
 

@@ -16,28 +16,60 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   })
   expect(created.ok()).toBe(true)
   const { repository } = await created.json()
-  const url =
-    '/repositories/' +
-    encodeURIComponent(actor.accountId) +
-    '/' +
-    repository.id +
-    '/content/versions'
+  const url = '/repositories/' + encodeURIComponent(actor.accountId) + '/' + repository.id
+  const nav = page.getByRole('navigation', { name: 'Repository', exact: true })
+  const branch = page.getByRole('combobox', { name: 'Branch', exact: true })
+  const files = page.getByRole('article', { name: 'Data files' })
+  async function browse() {
+    await page.getByRole('link', { name: 'Browse data', exact: true }).click()
+    await expect(files).toBeVisible()
+  }
+  async function edit(content: string, message: string) {
+    await page.getByRole('button', { name: 'Add data' }).click()
+    const dialog = page.getByRole('dialog', { name: 'Commit data' })
+    await dialog.getByLabel('Data document ID').fill('guide')
+    await dialog.getByLabel('Data content').fill(content)
+    await dialog.getByLabel('Commit message').fill(message)
+    await dialog.getByRole('button', { name: 'Commit & push' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(files.getByText(message, { exact: true }).first()).toBeVisible()
+  }
+  async function expectContent(content: string) {
+    await expect(files.getByText('guide', { exact: true })).toBeVisible()
+    const detail = files.locator('details').filter({ hasText: 'guide' })
+    if (!((await detail.getAttribute('open')) !== null)) await detail.locator('summary').click()
+    await expect(detail.getByText(content, { exact: true })).toBeVisible()
+  }
   await page.goto(url)
+  await expect(page).toHaveURL(/\/content\/files$/)
+  await expect(nav.getByRole('link', { name: 'Content', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(nav.getByRole('link', { name: 'Pull requests', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Fork', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Initialize version control' }).click()
-  await expect(page.getByRole('heading', { name: 'Commits', exact: true })).toBeVisible()
+  await page.getByRole('link', { name: '1 branches' }).click()
+  await expect(page).toHaveURL(/\/content\/branches/)
   await page.getByLabel('New branch').fill('draft')
   await page.getByRole('button', { name: 'Create branch' }).click()
-  await expect(
-    page.getByRole('combobox', { name: 'Branch', exact: true }).locator('option[value="draft"]'),
-  ).toHaveCount(1)
-  await page.getByRole('combobox', { name: 'Branch', exact: true }).selectOption('draft')
-  await page.getByLabel('Data document ID').fill('guide')
-  await page.getByLabel('Data content').fill('Draft document')
-  await page.getByLabel('Commit message').fill('Add guide')
-  await page.getByRole('button', { name: 'Commit & push' }).click()
+  await expect(branch.locator('option[value="draft"]')).toHaveCount(1)
+  await branch.selectOption('draft')
+  await expect(page).toHaveURL(/branch=draft/)
+  await browse()
+  await edit('Draft document', 'Add guide')
+  await expectContent('Draft document')
+  await page.getByRole('link', { name: '2 commits' }).click()
+  await expect(page).toHaveURL(/\/content\/commits.*branch=draft/)
   await expect(page.getByRole('button', { name: /Add guide/ })).toBeVisible()
-  await page.getByRole('combobox', { name: 'Branch', exact: true }).selectOption('main')
+  await page.reload()
+  await expect(branch).toHaveValue('draft')
+  await expect(page.getByRole('button', { name: /Add guide/ })).toBeVisible()
+  await branch.selectOption('main')
+  await browse()
   await expect(page.getByText('此版本沒有資料文件。')).toBeVisible()
+  await nav.getByRole('link', { name: 'Pull requests', exact: true }).click()
+  await expect(page).toHaveURL(/\/pulls$/)
   await page.getByRole('combobox', { name: 'Head branch' }).selectOption('draft')
   await page.getByLabel('Pull request title').fill('Publish guide')
   await page.getByRole('button', { name: 'Create pull request' }).click()
@@ -45,28 +77,21 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   await expect(page.getByRole('button', { name: 'Merge pull request' })).toBeEnabled()
   await page.getByRole('button', { name: 'Merge pull request' }).click()
   await expect(page.getByText('#1 Publish guide · merged', { exact: true })).toBeVisible()
+  await browse()
   await page.reload()
-  await expect(page.getByRole('button', { name: /Add guide/ })).toBeVisible()
-  await expect(
-    page.getByRole('article', { name: 'Data files' }).getByText('Draft document', { exact: true }),
-  ).toBeVisible()
+  await expectContent('Draft document')
   const forkName = 'fork-' + crypto.randomUUID()
+  await page.getByRole('link', { name: 'Fork', exact: true }).click()
+  await expect(page).toHaveURL(/\/fork/)
   await page.getByLabel('Fork repository name').fill(forkName)
   await page.getByRole('button', { name: 'Fork', exact: true }).click()
   await page.getByRole('link', { name: 'Open new fork' }).click()
   await expect(page.getByRole('heading', { name: forkName, exact: true })).toBeVisible()
-  await expect(
-    page.getByRole('article', { name: 'Data files' }).getByText('Draft document', { exact: true }),
-  ).toBeVisible()
-  await page.getByLabel('Data document ID').fill('guide')
-  await page.getByLabel('Data content').fill('Fork updated')
-  await page.getByLabel('Commit message').fill('Fork change')
-  await page.getByRole('button', { name: 'Commit & push' }).click()
-  await expect(page.getByRole('button', { name: /Fork change/ })).toBeVisible()
+  await expectContent('Draft document')
+  await edit('Fork updated', 'Fork change')
   await page.getByRole('link', { name: 'upstream', exact: true }).click()
-  await expect(
-    page.getByRole('article', { name: 'Data files' }).getByText('Draft document', { exact: true }),
-  ).toBeVisible()
+  await expectContent('Draft document')
+  await nav.getByRole('link', { name: 'Pull requests', exact: true }).click()
   await page.getByRole('combobox', { name: 'Head repository' }).selectOption({ label: forkName })
   await expect(
     page.getByRole('combobox', { name: 'Head branch' }).locator('option[value="main"]'),
@@ -76,23 +101,43 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   await page.getByText('#2 Accept fork · open', { exact: true }).click()
   await page.getByRole('button', { name: 'Merge pull request' }).click()
   await expect(page.getByText('#2 Accept fork · merged', { exact: true })).toBeVisible()
+  await browse()
   await page.reload()
-  await expect(page.getByRole('button', { name: /Fork change/ })).toBeVisible()
-  await expect(
-    page.getByRole('article', { name: 'Data files' }).getByText('Fork updated', { exact: true }),
-  ).toBeVisible()
+  await expectContent('Fork updated')
+  await page.goto(url + '/content/versions')
+  await expect(page).toHaveURL(/\/content\/files$/)
+  await expectContent('Fork updated')
   await page.setViewportSize({ width: 390, height: 844 })
   await expect
     .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     .toBe(true)
   await page.getByRole('link', { name: 'Insights', exact: true }).click()
   const insights = page.getByRole('navigation', { name: 'Repository Insights' })
+  const pulse = page.getByRole('region', { name: '版本活動摘要' })
+  await expect(pulse.getByText('Merged pull requests', { exact: true }).locator('..')).toHaveText(
+    /Merged pull requests\s*2/,
+  )
+  await expect(pulse.getByText('Commits', { exact: true }).locator('..')).toHaveText(/Commits\s*2/)
   await insights.getByRole('link', { name: 'Commits', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Weekly commits' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Daily commit activity' })).toBeVisible()
+  await page.getByRole('link', { name: '4 週', exact: true }).click()
+  await expect(page).toHaveURL(/weeks=4/)
+  await page.reload()
+  await expect(page.getByRole('link', { name: '4 週', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  )
+  await expect(page.getByText('3 commits', { exact: true })).toBeVisible()
   await insights.getByRole('link', { name: 'Frequency', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Weekly document changes' })).toBeVisible()
   await insights.getByRole('link', { name: 'Network', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Commit ancestry' })).toBeVisible()
+  const dag = page.getByRole('img', { name: 'Commit DAG' })
+  await expect(dag).toBeVisible()
+  await expect(dag.locator('circle')).toHaveCount(3)
+  await expect(dag.locator('path[data-parent]')).toHaveCount(2)
+  await page.getByText('完整提交關係', { exact: true }).click()
   await expect(page.getByText(/← .*Fork change/)).toBeVisible()
   await insights.getByRole('link', { name: 'Forks', exact: true }).click()
   await expect(page.getByRole('link', { name: forkName, exact: true }).last()).toBeVisible()
@@ -100,4 +145,149 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   await expect(page.getByRole('heading', { name: 'Commit contributors' })).toBeVisible()
   await expect(page.getByText(/· 3 commits/)).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+})
+
+test('真實資料來源接通規範、社群、流量、依賴與 Actions 洞察', async ({
+  page,
+  baseURL,
+  actorScope,
+}) => {
+  test.setTimeout(120_000)
+  const origin = new URL(baseURL!).origin
+  const actor = actorScope[0]!
+  await openScopedPage(page, origin, actor)
+  const created = await page.request.post('/api/repository/', {
+    headers: { origin },
+    data: { ownerId: actor.accountId, name: 'insights-' + crypto.randomUUID() },
+  })
+  expect(created.ok()).toBe(true)
+  const { repository } = await created.json()
+  const url = '/repositories/' + encodeURIComponent(actor.accountId) + '/' + repository.id
+  const nav = page.getByRole('navigation', { name: 'Repository', exact: true })
+  const insights = page.getByRole('navigation', { name: 'Repository Insights' })
+  const show = async (name: string) => {
+    await nav.getByRole('link', { name: 'Insights', exact: true }).click()
+    if (name !== 'Pulse') await insights.getByRole('link', { name, exact: true }).click()
+  }
+  await page.goto(url)
+  await page.getByRole('button', { name: 'Initialize version control' }).click()
+  await page.getByRole('button', { name: 'Add data' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Commit data' })
+  await dialog.getByLabel('Data document ID').fill('README.md')
+  await dialog.getByLabel('Data content').fill('Repository guidance')
+  await dialog.getByLabel('Commit message').fill('Add README')
+  await dialog.getByRole('button', { name: 'Commit & push' }).click()
+  await expect(dialog).toBeHidden()
+  await show('Community standards')
+  await expect(page.getByRole('listitem').filter({ hasText: 'README' })).toHaveText(
+    /README\s*已存在/,
+  )
+  await nav.getByRole('link', { name: 'Discussions', exact: true }).click()
+  await page.getByText('New category', { exact: true }).click()
+  await page.getByLabel('分類名稱').fill('General')
+  await page.getByLabel('討論形式').selectOption('open')
+  await page.getByRole('button', { name: '建立分類' }).click()
+  await page
+    .getByRole('navigation', { name: '討論分類' })
+    .getByRole('button', { name: 'General' })
+    .click()
+  await page.getByText('New discussion', { exact: true }).click()
+  await page.getByLabel('討論標題').fill('Community topic')
+  await page.getByLabel('討論內容').fill('A recorded discussion')
+  await page.getByRole('button', { name: '發起討論' }).click()
+  await page.getByRole('link', { name: '#1 Community topic' }).click()
+  await page.getByLabel('留言內容').fill('Recorded comment')
+  await page.getByRole('button', { name: '新增留言' }).click()
+  await expect(page.getByText('Recorded comment', { exact: true })).toBeVisible()
+  await show('Community')
+  await expect(
+    page
+      .getByRole('list', { name: 'Contribution activity', exact: true })
+      .getByRole('listitem')
+      .last(),
+  ).toHaveText(/2 次/)
+  await expect(
+    page
+      .getByRole('list', { name: 'Discussions daily contributors', exact: true })
+      .getByRole('listitem')
+      .last(),
+  ).toHaveText(/1 人/)
+  await expect(
+    page
+      .getByRole('list', { name: 'Discussions new contributors', exact: true })
+      .getByRole('listitem')
+      .last(),
+  ).toHaveText(/1 人/)
+  await expect(
+    page
+      .getByRole('list', { name: 'Discussions page views', exact: true })
+      .getByRole('listitem')
+      .last(),
+  ).toHaveText(/[1-9][0-9]* 次/)
+  await show('Traffic')
+  await expect(
+    page.getByRole('list', { name: 'Views', exact: true }).getByRole('listitem').last(),
+  ).toHaveText(/[1-9][0-9]* 次/)
+  await expect(
+    page
+      .getByRole('list', { name: 'Unique daily visitors', exact: true })
+      .getByRole('listitem')
+      .last(),
+  ).toHaveText(/1 人/)
+  const issuePath = '/api' + url + '/issues'
+  const first = await page.request.post(issuePath, {
+    headers: { origin },
+    data: { title: 'Blocker', requestId: crypto.randomUUID() },
+  })
+  const second = await page.request.post(issuePath, {
+    headers: { origin },
+    data: { title: 'Dependent', requestId: crypto.randomUUID() },
+  })
+  expect(first.status()).toBe(201)
+  expect(second.status()).toBe(201)
+  const source = (await first.json()).issue
+  const result = await page.evaluate(
+    async ({ subject, repositoryId, sourceId }) => {
+      const path = '/src/routes/functions/repository/issue/manage-issue-relations.functions.ts'
+      const { run } = await import(path)
+      return run({
+        data: {
+          subject,
+          repositoryId,
+          sourceId,
+          kind: 'blocks',
+          action: 'link',
+          targetRepositoryId: repositoryId,
+          targetNumber: '2',
+        },
+      })
+    },
+    { subject: actor.accountId, repositoryId: repository.id, sourceId: source.id },
+  )
+  expect(result).toEqual({ status: 'ok' })
+  await show('Dependency')
+  await expect(page.getByRole('heading', { name: 'Dependencies · 1', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: '#1 Blocker', exact: true }).first()).toBeVisible()
+  await expect(page.getByRole('link', { name: '#2 Dependent', exact: true }).first()).toBeVisible()
+  expect(
+    (
+      await page.request.patch(issuePath + '/1', {
+        headers: { origin },
+        data: { state: 'closed', state_reason: 'completed', expectedVersion: 1 },
+      })
+    ).ok(),
+  ).toBe(true)
+  await show('Actions usage metrics')
+  await expect(page.getByRole('heading', { name: 'Internal workflow usage' })).toBeVisible()
+  await expect(
+    page.getByRole('list', { name: 'Recorded runs by trigger date' }).getByRole('listitem').last(),
+  ).toHaveText(/1 次/)
+  await show('Actions performance metrics')
+  await expect(page.getByRole('heading', { name: 'Internal workflow performance' })).toBeVisible()
+  await expect(page.getByText('Measured runs', { exact: true }).locator('..')).toHaveText(
+    /Measured runs\s*1/,
+  )
+  await expect(
+    page.getByRole('list', { name: 'Daily receipt latency' }).getByRole('listitem').last(),
+  ).toHaveText(/\d+ ms/)
 })

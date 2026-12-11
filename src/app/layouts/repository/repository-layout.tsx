@@ -9,6 +9,7 @@ import {
   useRepositoryList,
   RepositoryStar,
   RepositoryAttendanceButtons,
+  RepositoryVisit,
 } from '../../features/repository'
 import { Button } from '../../../shadcn/components/ui/button'
 import { RepositoryPageContext } from './repository-context'
@@ -18,6 +19,11 @@ interface RepositoryLayoutProps {
   repositoryId: string
   publicTitle?: string
   backLink: ReactNode
+  headerActions?: ReactNode
+  visit?: {
+    key: string
+    section: import('../../../contexts/repository/contracts/client.ts').TrafficSection
+  }
   renderNavigation: (showSettings: boolean, ownerSettings: boolean) => ReactNode
   sectionNavigation: ReactNode
   children: ReactNode
@@ -34,6 +40,8 @@ function RepositoryShell({
   repositoryId,
   publicTitle,
   backLink,
+  headerActions,
+  visit,
   renderNavigation,
   sectionNavigation,
   children,
@@ -71,6 +79,15 @@ function RepositoryShell({
 
   return (
     <>
+      {visit && (
+        <Suspense fallback={null}>
+          <RepositoryVisit
+            key={JSON.stringify([subject, ownerId, repositoryId, visit.key])}
+            scope={{ subject, ownerId, repositoryId }}
+            section={visit.section}
+          />
+        </Suspense>
+      )}
       <header className="grid gap-2">
         {backLink}
         <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
@@ -79,6 +96,7 @@ function RepositoryShell({
             <RepositoryWatch subject={subject} repositoryId={repositoryId} />
           </Suspense>
           <RepositoryStar subject={subject} repositoryId={repositoryId} />
+          {headerActions}
           {ownerId.startsWith('organization:') && (
             <RepositoryAttendanceButtons
               key={JSON.stringify([subject, ownerId, repositoryId])}

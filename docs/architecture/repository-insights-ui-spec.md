@@ -1,69 +1,37 @@
-# 儲存庫 Insights UI 組裝規格
+# Repository Insights UI 與來源契約
 
-本規格涵蓋所有儲存庫共用的洞察入口，以及組織儲存庫專用的 People。Pulse 提供現有活動統計；Actions usage metrics 提供業務流程用量，Community 提供四項指標的資料狀態，Contributors 分別彙總可讀 Issue 作者及預設分支 Commit 作者；Commits、Frequency、Network、Forks 取已保存的版本事實，其餘四個入口仍提供開發中狀態。適用範圍限於儲存庫。[子頁定義](../../src/routes/_mini-app/repositories/$ownerId/$repositoryId/-insight-sections.ts) · [Pulse 元件](../../src/app/features/repository/pulse/repository-pulse.tsx)
+所有十二個入口沿用 Repository 主導覽及現行 IAM。People 為組織庫額外治理頁，不計入十二項。統計均為唯讀投影；唯一新增的觀測命令是具名瀏覽事件，且不得由 loader、預取或讀取交易隱式寫入。
 
-## 導覽契約
+| 入口 | 來源與計量口徑 |
+| --- | --- |
+| Pulse | 現有 Issue 關閉事件及同 UTC 7／30 日區間的本庫原生 Commit、目前可讀 PR 建立／關閉／合併。 |
+| Contributors | 原 Issue 建立者與版本作者分列；預設分支可達提交按 4／12／52 週、作者及文件增改刪分組。 |
+| Community | 最近 14 個 UTC 日的已保存討論與留言建立、每日帳戶去重、最早可追溯參與、已登入討論頁瀏覽。舊資料或候選上限造成覆蓋不完整時明示。 |
+| Community standards | Description 與預設分支非空 Data document 的約定名稱；八項存在性檢查，不是合規認證或模板啟用。 |
+| Traffic | 最近 14 個 UTC 日已登入、完整讀權且可見頁面至少 500ms 的觀測。每日請求去重、每日帳戶去重、熱門頁區段；未觀測日未知。 |
+| Commits | 預設分支可達歷史，每週／每日提交量，4／12／52 週篩選；已覆蓋週補零，覆蓋前不推測。 |
+| Frequency | 同一可達歷史的每週文件新增、修改、移除；不是程式碼行數。 |
+| Dependency | 既有 Issue blocks 方向；同庫及跨庫兩端皆須可讀。每方向最多檢查 100 候選；不是傳遞依賴或套件圖。 |
+| Network | 本庫保留的單父 Commit DAG，真實父子連線與 Branch HEAD 標記。不是多父合併圖或所有 Fork 的完整拓撲。 |
+| Forks | 目前可讀直接衍生庫、所有者、來源建立時間與狀態文件更新時間；至多檢查 32 候選。 |
+| Actions usage metrics | 公開 Workflow 用量與內部 Issue 關閉訂閱分列。近 168 小時保存的 Run、已觀測投遞嘗試與總耗時，非計費 Runner 分鐘。 |
+| Actions performance metrics | 真實訂閱投遞嘗試結果、開始至持久化或錯誤觀測時間、收據平均排隊及持久化延遲、逐日平均、待投遞數。不是 Job 終態帳本；失敗後仍可重送。 |
 
-路徑相對於目前儲存庫，表列順序即顯示順序。開啟 `/insights` 時以 replace 前往 `/pulse`，保留既有書籤與上一頁行為。
+## 來源與授權
 
-| 入口                        | 路徑                                  | 顯示                                               |
-| --------------------------- | ------------------------------------- | -------------------------------------------------- |
-| Pulse                       | /pulse                                | Issue 關閉活動                                     |
-| Contributors                | /insights/contributors                | 分列 Issue 成果及 Commit 貢獻者                    |
-| People                      | /insights/people                      | 組織儲存庫的有效角色與外部協作者                   |
-| Community                   | /insights/community                   | 貢獻活動、討論頁瀏覽量、每日及首次貢獻者的資料狀態 |
-| Community standards         | /insights/community-standards         | 開發中                                             |
-| Traffic                     | /insights/traffic                     | 開發中                                             |
-| Commits                     | /insights/commits                     | 預設分支每週提交數                                             |
-| Frequency                   | /insights/frequency                   | 預設分支每週新增、修改及移除文件數                                             |
-| Dependency                  | /insights/dependency                  | 開發中                                             |
-| Network                     | /insights/network                     | 本庫分支 HEAD 與保留的祖先關係                                             |
-| Forks                       | /insights/forks                       | 有權查閱的直接衍生庫                                             |
-| Actions usage metrics       | /insights/actions-usage-metrics       | 近七天業務流程用量                                 |
-| Actions performance metrics | /insights/actions-performance-metrics | 開發中                                             |
+- 版本視圖共用 \`repository.versionControl.read\`；初始空 Commit 計入提交歷史，複製歷史不計為 Pulse 的本庫新增 Commit。未初始化與已初始化零活動是不同狀態。
+- \`repository.community.insights\`、\`repository.dependency.read\`、\`repository.traffic.read\`、\`repository.actionRun.metrics\` 依各自具名意圖讀取 Repository 的來源事實。Traffic 和內部 Actions metrics 須有 Maintain 或 Admin 角色（封存後仍可讀），Community／Dependency 使用完整讀權。Dependency 兩端重驗權限，不公開不可讀端點或其數量。
+- \`repository.traffic.observe\` 核對可信 Actor、當前 Owner 與完整讀權；日內雜湊識別、頁面區段、請求識別同交易保存與去重。每庫每日最多 1000 筆，拒絕不變更狀態。資料只回傳聚合，不存原始 IP、URL 或跨日識別；TTL 為 UTC 日起 14 日；讀取僅涵蓋最近十四個 UTC 日。瀏覽為最佳努力觀測，匿名、下載、Clone、外部來源尚無正式收集；未部署 TTL 前不宣稱自動過期已生效。
+- Discussion 建立交易新寫入獨立 createdAt；留言沿用既有不可變建立事實。不回填舊資料、Reaction 或答案歷史；最早可追溯不等於真正首次。討論候選 200、每串留言候選 100，顯示不完整標記。
+- Actions 的原有內部事件訂閱不加入公開 Workflow 目錄。成功的 DeliveryAttempt 與收據和待投遞移除共同提交；實際回報錯誤後以獨立交易記錄 delivery-error，不覆寫同 attempt 成功收據。失敗觀測亦可能不可用，故只計已保存嘗試；30 日 TTL。歷史 Run 未記 startedAt 不推測時間。每次讀取各最多 500 筆候選。
+- 無新統計資料庫、跨域雙寫或歷史重建。來源契約及實際讀取結果才是事實；所有畫面區分未知、零值、未初始化及容量限制。
 
-## 畫面與責任
+## 導覽
 
-儲存庫頁面提供標題、主頁籤及 Insights 子導覽。App 使用同一份子頁定義產生開發中入口、驗證路徑與取得標題；未知 section 回應路由的 not-found。每次只顯示選定子頁，主頁籤與子頁各標示目前位置。手機沿用共用版面，所有可用入口均可觸達，長名稱完整可讀。[共用版面規格](../archive/mini-app-layout-consistency.md)
+Repository 根網址與 Content 預設進入 /content/files。分支選擇及提交資訊在版本化資料清單上方；既有上傳 Files 明示為獨立版次及固定證據，不隨 Branch 切換。Branches /content/branches、Commits /content/commits 保留 branch search；Pull requests /pulls 為主頁籤，Fork /fork 為資源標頭入口。舊 /content/versions 重導向主要內容頁。未初始化顯式執行初始化命令。
 
-Pulse 路由管理可分享的期間；預設近 7 天，`?days=30` 表示近 30 天，其他值回到 7 天。Repository UI 使用既有 readPulse 與依使用者、儲存庫、期間區隔的快取。顯示 UTC 日期範圍、關閉次數、不同 Issue 數、關閉原因分布及統計涵蓋限制。有事件時顯示每日次數與最近活動，無事件時顯示該期間沒有關閉紀錄。查詢中與失敗時分別呈現載入狀態與可公開的錯誤。
+/insights 重導向 /pulse；其他維持 /insights/$section。版本週期由 weeks search（4、12、預設 52）定位，Pulse 由 days（7／30）定位。未知 section 回應 not-found。組織庫 People 與 Activity 維持現有授權及頁面。
 
-工作流程用量依登入者重新驗證儲存庫可讀性，計算同庫可見流程在過去 168 小時觸發的執行紀錄，每筆 Run 一次。內部 Issue 關閉訂閱不列入對使用者開放的流程。目錄為空時顯示沒有開放流程；有流程而期間無執行時顯示零筆。
+## 驗收
 
-Community 由 Discussions 內容上方的 Resources 連入，亦可直接開啟網址。四個指標區塊顯示目前的資料狀態，指標資料啟用後再接對應查詢與圖表。[Community 元件](../../src/app/features/repository/discussion/community-insights.tsx)
-
-People 只在組織儲存庫提供導覽與直連。名單沿用 Repository 存取管理的有效角色、外部協作者分類與管理權限，支援依公開名稱或 UID 搜尋及外部協作者篩選。
-
-其餘子頁共用一個路由內容元件，顯示子頁標題與「此洞察功能開發中。」。開發中頁面不發出指標查詢，也不以零值代替尚未取得的統計。某個洞察開始提供資料時，先定義它回答的問題、資料擁有者、事件來源、計量單位、時間窗口及讀取權限，再把該入口接到所屬領域的 UI。既有網址和儲存庫外框持續適用。
-
-## 實作驗收情境
-
-- 逐一直接開啟表列網址並重整，確認頁面標題、子導覽選取及 Insights 主頁籤一致；以鍵盤切換及瀏覽器前進、後退驗證導覽。未知 section 顯示找不到頁面。
-- 驗證 /insights 轉到 Pulse，上一頁不陷入重新導向循環；以 7 天、30 天及無效期間測試頁面、連結與查詢結果。
-- 在已授權儲存庫分別驗證 Pulse 載入、失敗、無活動與有活動。以同一 Issue 多筆關閉事件區分「次數」與「不同 Issue 數」。切換身份或儲存庫後不顯示前一範圍的統計；未授權者不能透過深連結讀取資料。
-- 分別驗證 Community 的四個指標及資料狀態、Contributors 的作者與 Issue 數，版本化資料的提交、文件變更、祖先關係、衍生庫，以及四個開發中頁的標題與提示。開發中頁不觸發 Pulse 或未實作的統計請求，切回 Pulse 正常載入。
-- 桌面與手機驗證長名稱、目前位置與鍵盤焦點。實作時執行型別、架構與路由建置檢查，以及對應的導覽瀏覽器測試和 Pulse 資料驗證。
-
-## 業務資料啟用條件
-
-GitHub 的入口名稱保留導覽契約。每個洞察的內容依本庫能追溯的業務事實決定。
-
-| 入口                           | 要先核實的問題與來源                                                                                                           |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Commits、Frequency             | 依已保存的 Data document Commit 作者、UTC 時間與 Snapshot 差異計量；不混入既有 File／Wiki 版次。               |
-| Community、Community standards | 互動參與統計需要可見的議題／討論事件。作業規範檢核另需適用條件、證據與檢查時間。                                               |
-| Traffic                        | 哪些資源的瀏覽可被合法記錄？定義訪次、去重、授權與開始收集日期。                                                               |
-| Dependency、Network、Forks     | 業務上已有議題阻擋與拆解關係。依賴與協作網路須先明確定義節點、方向、跨庫權限。Network 與 Forks 已依資料版本譜系啟用；Dependency 仍需另行確定邊的語意。 |
-| Actions performance metrics    | 只有觸發時間仍無法量測耗時；需可對應至同一執行的開始、完成及結果。                                                             |
-
-## 版本化資料洞察
-
-Content → Versions 可初始化、建立分支、提交或移除文字資料、比較歷史、Fork、提出與快轉合併 PR。Insights 與工作區共用 repository.versionControl.read 及依 Actor／Owner／Repository 區分的快取；週統計只包含預設分支可達歷史，UTC 每週日分組，未初始化顯示提示而非零值。Frequency 使用文件數而非程式碼行數，Fork 清單最多檢查 32 個候選，不宣稱完整計數。詳見[領域模型](../../src/contexts/repository/model.md#資料版本控制最小-domain-module)及[頁面驗收](../../tests/e2e/repository-versions.spec.ts)。
-
-## Pulse 圖表
-
-有關閉紀錄時，Pulse 按需載入 TanStack Charts 的 React adapter，使用查詢回傳的 UTC 每日關閉次數繪製長條圖。圖表與輔助科技可讀的逐日清單共用同一組資料，7 天及 30 天的期間由既有路由控制。
-
-## 本地驗收紀錄
-
-[歷史本地驗收紀錄](../archive/repository-insights-local-verification.md)
+[版本領域測試](../../src/contexts/repository/tests/domain/version-insights.test.ts) · [來源領域測試](../../src/contexts/repository/tests/domain/source-insights.test.ts) · [來源交易驗收](../../src/contexts/repository/tests/integration/insights/source-insights.test.ts) · [正式 UI 驗收](../../tests/e2e/repository-versions.spec.ts)。驗證實際提交、分支、Fork、合併、規範文件、討論、瀏覽、阻擋關係、Run 與投遞失敗／恢復；撤權後不得重讀舊範圍。既有主頁籤、手機版、舊網址及 Issue 來源入口持續驗收。

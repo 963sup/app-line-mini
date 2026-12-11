@@ -29,3 +29,7 @@ Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估
 - 避免在缺少具體使用情境時預建 YAML 相容層、Marketplace 或自架 Runner。
 
 [GitHub Actions 概念](https://docs.github.com/en/actions/get-started/understand-github-actions) · [手動執行 Workflow](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/manually-running-a-workflow) · [重新執行 Workflow 與 Job](https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/re-running-workflows-and-jobs)
+
+## 內部訂閱觀測
+
+維持公開 Workflow 目錄的既有政策。由來源 observer 記錄實際 Issue 關閉投遞的 DeliveryAttempt：成功與 Run 收據同交易，回報錯誤後的獨立觀測交易不得覆寫同一成功事實；不阻止原待投遞恢復。Maintain／Admin 可讀已保存的聚合結果，無個別內部 Run 詳情公開。平均耗時為從訂閱開始至持久化或錯誤觀測，錯誤比例僅代表已觀測投遞嘗試。不是 Job 或 Runner 計費、終態失敗率。保留期限及限制見 [Insights 規格](../../../../../docs/architecture/repository-insights-ui-spec.md)。

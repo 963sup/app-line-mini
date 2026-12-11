@@ -184,6 +184,10 @@ test('fork creates private independently retained history, cross-owner PR is sou
     (await f.read(org)).forks.map((r) => r.repositoryId),
     [child.repositoryId],
   )
+  const summary = (await f.read(org)).forks[0]
+  const forkState = await f.db.doc('repositoryVersionControls/' + child.repositoryId).get()
+  assert.equal(summary.createdAt, forkState.get('fork.createdAt'))
+  assert.equal(summary.updatedAt, forkState.updateTime!.toMillis())
   assert.equal((await f.read(reader)).forks.length, 0)
   assert.equal((await f.view({ ...child, subject: 'reader' })).status, 'not-found')
   const changed = await f.send(
@@ -351,7 +355,7 @@ test('deletion preserves history and capacity rejects without mutating HEAD or i
     message: 'over limit',
   })
   assert.equal((await f.send(overflow)).status, 'limit')
-  assert.deepEqual(await f.read(), before)
+  assert.deepEqual({ ...(await f.read()), observedAt: before.observedAt }, before)
   const deleted = await f.send(
     f.command({
       action: 'push',

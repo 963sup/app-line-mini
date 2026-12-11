@@ -1,37 +1,214 @@
 import { compareCommits, isAncestor, type Commit } from './commit.ts'
+import type { Branch } from '../branches/branch.ts'
+import type { PullRequest } from '../pull/pull-request.ts'
 
-/** Statistics use only the retained, reachable history of the selected branch. */
-export function summarizeVersionHistory(commits: readonly Commit[], headId: string) {
+const dayMs = 86_400_000
+const weekMs = 7 * dayMs
+
+function weekOf(at: number) {
+  const date = new Date(at)
+  return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - date.getUTCDay())
+}
+
+export type VersionWeek = {
+  week: number
+  count: number
+  added: number
+  modified: number
+  removed: number
+  days: number[]
+}
+type Period = { from: number; until: number }
+const emptyWeek = (week: number): VersionWeek => ({
+  week,
+  count: 0,
+  added: 0,
+  modified: 0,
+  removed: 0,
+  days: Array<number>(7).fill(0),
+})
+
+/** Include the current UTC week; never manufacture activity outside the observed interval. */
+export function versionWindow(weeks: 4 | 12 | 52, now: number): Period {
+  return { from: weekOf(now) - (weeks - 1) * weekMs, until: now + 1 }
+}
+
+/** Resolve the exact reachable history, rejecting missing, cyclic or duplicate identities. */
+export function reachableVersionHistory(commits: readonly Commit[], headId: string) {
   const map = new Map(commits.map((commit) => [commit.id, commit]))
   const head = map.get(headId)
-  if (!head || !isAncestor(map, head.rootRepositoryId, head.id, head.id)) return undefined
-  const weeks = new Map<
-    number,
-    { week: number; count: number; added: number; modified: number; removed: number }
-  >()
-  const authors = new Map<string, number>()
+  if (
+    map.size !== commits.length ||
+    !head ||
+    !isAncestor(map, head.rootRepositoryId, head.id, head.id)
+  )
+    return undefined
+  const history: Commit[] = []
   let cursor: Commit | undefined = head
   while (cursor) {
-    const date = new Date(cursor.committedAt)
-    const week = Date.UTC(
-      date.getUTCFullYear(),
-      date.getUTCMonth(),
-      date.getUTCDate() - date.getUTCDay(),
-    )
-    const row = weeks.get(week) ?? { week, count: 0, added: 0, modified: 0, removed: 0 }
-    row.count++
-    const parent: Commit | undefined = cursor.parentId ? map.get(cursor.parentId) : undefined
-    if (parent) {
-      for (const change of compareCommits(parent, cursor) ?? []) row[change.kind]++
-    } else row.added += cursor.snapshot.length
-    weeks.set(week, row)
-    authors.set(cursor.authorId, (authors.get(cursor.authorId) ?? 0) + 1)
-    cursor = parent
+    history.push(cursor)
+    cursor = cursor.parentId ? map.get(cursor.parentId) : undefined
+  }
+  return history.reverse()
+}
+
+/** Statistics use only retained reachable history. Zero-fill weeks after recorded history starts. */
+export function summarizeVersionHistory(
+  commits: readonly Commit[],
+  headId: string,
+  period: Period,
+) {
+  const history = reachableVersionHistory(commits, headId)
+  if (
+    !history ||
+    !Number.isFinite(period.from) ||
+    !Number.isFinite(period.until) ||
+    period.until <= period.from ||
+    period.until - period.from > 53 * weekMs
+  )
+    return undefined
+  const coverageStart = Math.min(...history.map((commit) => commit.committedAt))
+  const from = Math.max(period.from, coverageStart)
+  const weeks = new Map<number, VersionWeek>()
+  const authors = new Map<
+    string,
+    {
+      id: string
+      count: number
+      added: number
+      modified: number
+      removed: number
+      weeks: Map<number, VersionWeek>
+    }
+  >()
+  const map = new Map(history.map((commit) => [commit.id, commit]))
+  if (from < period.until) {
+    for (let week = weekOf(from); week <= weekOf(period.until - 1); week += weekMs)
+      weeks.set(week, emptyWeek(week))
+  }
+  for (const commit of history) {
+    if (commit.committedAt < from || commit.committedAt >= period.until) continue
+    const week = weekOf(commit.committedAt)
+    const parent = commit.parentId ? map.get(commit.parentId) : undefined
+    const changes = { added: 0, modified: 0, removed: 0 }
+    if (parent) for (const change of compareCommits(parent, commit) ?? []) changes[change.kind]++
+    else changes.added = commit.snapshot.length
+    const author = authors.get(commit.authorId) ?? {
+      id: commit.authorId,
+      count: 0,
+      added: 0,
+      modified: 0,
+      removed: 0,
+      weeks: new Map<number, VersionWeek>(),
+    }
+    const row = author.weeks.get(week) ?? emptyWeek(week)
+    for (const target of [weeks.get(week)!, row]) {
+      target.count++
+      target.days[new Date(commit.committedAt).getUTCDay()]++
+      target.added += changes.added
+      target.modified += changes.modified
+      target.removed += changes.removed
+    }
+    author.count++
+    author.added += changes.added
+    author.modified += changes.modified
+    author.removed += changes.removed
+    author.weeks.set(week, row)
+    authors.set(author.id, author)
   }
   return {
-    weeks: [...weeks.values()].sort((a, b) => a.week - b.week),
-    authors: [...authors]
-      .map(([id, count]) => ({ id, count }))
+    coverageStart,
+    from,
+    until: period.until,
+    weeks: [...weeks.values()],
+    authors: [...authors.values()]
+      .map(({ weeks: rows, ...author }) => ({
+        ...author,
+        weeks: [...weeks.keys()].map((week) => rows.get(week) ?? emptyWeek(week)),
+      }))
       .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id)),
+  }
+}
+
+/** Compute a local, single-parent DAG in parent-before-child order; labels are exact HEAD references. */
+export function versionGraph(
+  commits: readonly Commit[],
+  branches: readonly Branch[],
+  defaultBranch: string,
+) {
+  const first = branches.find((branch) => branch.name === defaultBranch)
+  if (!first || new Set(branches.map((branch) => branch.name)).size !== branches.length)
+    return undefined
+  const map = new Map(commits.map((commit) => [commit.id, commit]))
+  if (
+    map.size !== commits.length ||
+    commits.filter((commit) => commit.parentId === null).length !== 1
+  )
+    return undefined
+  const nodes: { commit: Commit; lane: number; row: number; branches: string[] }[] = []
+  const placed = new Map<string, (typeof nodes)[number]>()
+  const ordered = [
+    first,
+    ...branches.filter((branch) => branch !== first).sort((a, b) => a.name.localeCompare(b.name)),
+  ]
+  let lanes = 0
+  function place(headId: string, root: string) {
+    if (!isAncestor(map, root, headId, headId)) return false
+    const history = reachableVersionHistory(commits, headId)!
+    const missing = history.filter((commit) => !placed.has(commit.id))
+    if (!missing.length) return true
+    const lane = lanes++
+    for (const commit of missing) {
+      const node = { commit, lane, row: nodes.length, branches: [] as string[] }
+      nodes.push(node)
+      placed.set(commit.id, node)
+    }
+    return true
+  }
+  for (const branch of ordered) {
+    if (
+      branch.rootRepositoryId !== first.rootRepositoryId ||
+      !place(branch.headCommitId, first.rootRepositoryId)
+    )
+      return undefined
+    placed.get(branch.headCommitId)!.branches.push(branch.name)
+  }
+  // Retained commits not currently pointed to remain visible; no invented links.
+  for (const commit of commits)
+    if (!placed.has(commit.id) && !place(commit.id, first.rootRepositoryId)) return undefined
+  return {
+    nodes,
+    lanes,
+    edges: nodes.flatMap((node) =>
+      node.commit.parentId
+        ? [
+            {
+              from: node.commit.id,
+              to: node.commit.parentId,
+            },
+          ]
+        : [],
+    ),
+  }
+}
+
+/** Version activity is explicitly separate from issue activity; copied commits are not new pushes. */
+export function summarizeVersionPulse(
+  commits: readonly Commit[],
+  pulls: readonly PullRequest[],
+  repositoryId: string,
+  period: Period,
+) {
+  const inside = (at: number) => at >= period.from && at < period.until
+  const own = commits.filter(
+    (commit) => commit.repositoryId === repositoryId && inside(commit.committedAt),
+  )
+  const visible = pulls.filter((pull) => pull.repositoryId === repositoryId)
+  return {
+    commits: new Set(own.map((commit) => commit.id)).size,
+    contributors: new Set(own.map((commit) => commit.authorId)).size,
+    opened: visible.filter((pull) => inside(pull.createdAt)).length,
+    merged: visible.filter((pull) => pull.state === 'merged' && inside(pull.mergedAt)).length,
+    closed: visible.filter((pull) => pull.state === 'closed' && inside(pull.closedAt)).length,
   }
 }

@@ -48,6 +48,8 @@ import {
   RepositoryStar,
   RepositoryWiki,
   RepositoryVersions,
+  SourceInsights,
+  CommunityStandards,
   type StarFilters,
 } from '../../features/repository'
 import { RepositoryEvidencePicker } from '../../features/content/file'
@@ -483,6 +485,7 @@ function PulseOperations({ selection }: { selection: RepositorySelection }) {
   const [days, setDays] = useState<7 | 30>(7)
   return (
     <RepositoryPulse
+      ownerId={selection.ownerId}
       subject={selection.subject}
       repositoryId={selection.repositoryId}
       days={days}
@@ -905,6 +908,89 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
                 </span>
               )}
             />
+          )),
+        ),
+        panel(
+          'Community insights',
+          ['repository.community.insights'],
+          repo((selection) => (
+            <SourceInsights
+              scope={scope(selection)}
+              section="community"
+              renderIssue={(_, __, number, title) => (
+                <span>
+                  #{number} {title}
+                </span>
+              )}
+            />
+          )),
+        ),
+        panel(
+          'Community standards',
+          ['repository.versionControl.read'],
+          repo((selection) => (
+            <CommunityStandards
+              scope={scope(selection)}
+              description={selection.repository.description}
+              browse={null}
+            />
+          )),
+        ),
+        panel(
+          'Traffic',
+          ['repository.traffic.read'],
+          repo((selection) => (
+            <SourceInsights
+              scope={scope(selection)}
+              section="traffic"
+              renderIssue={(_, __, number, title) => (
+                <span>
+                  #{number} {title}
+                </span>
+              )}
+            />
+          )),
+        ),
+        panel(
+          'Dependency',
+          ['repository.dependency.read'],
+          repo((selection) => (
+            <SourceInsights
+              scope={scope(selection)}
+              section="dependency"
+              renderIssue={(_, __, number, title) => (
+                <span>
+                  #{number} {title}
+                </span>
+              )}
+            />
+          )),
+        ),
+        panel(
+          'Actions metrics',
+          ['repository.actionRun.metrics'],
+          repo((selection) => (
+            <>
+              <SourceInsights
+                scope={scope(selection)}
+                section="actions"
+                renderIssue={(_, __, number, title) => (
+                  <span>
+                    #{number} {title}
+                  </span>
+                )}
+              />
+              <SourceInsights
+                scope={scope(selection)}
+                section="actions"
+                performance
+                renderIssue={(_, __, number, title) => (
+                  <span>
+                    #{number} {title}
+                  </span>
+                )}
+              />
+            </>
           )),
         ),
         panel(

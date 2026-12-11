@@ -4,7 +4,10 @@ import { canReadPublicRepositorySummary } from '../iam/account-access.server.ts'
 import { recentClosures } from '../../dependencies/repository/firestore/pulse.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
-import { recordIssueClosure } from '../../dependencies/repository/firestore/action-run.server.ts'
+import {
+  recordIssueClosure,
+  recordClosureAttempt,
+} from '../../dependencies/repository/firestore/action-run.server.ts'
 import { prepareStarRemoval } from '../../dependencies/repository/firestore/stars.server.ts'
 import { firestoreEventBus } from '../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import type {
@@ -207,4 +210,14 @@ export function readRepositoryContentPage(
   input: Parameters<typeof firestoreRepositoryContentPage>[1],
 ) {
   return firestoreRepositoryContentPage(adminFirestore(), input)
+}
+
+/** Source-owned observer for the existing repository-actions subscription. */
+export function recordRepositoryActionAttempt(
+  scope: TransactionScope,
+  event: import('../../../contexts/repository/contracts/index.ts').RepositoryEvent,
+  observation: import('../../../contexts/repository/contracts/persistence.ts').AttemptObservation,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return recordClosureAttempt(db, transaction, event, observation)
 }
