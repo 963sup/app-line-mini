@@ -54,3 +54,5 @@ export {
 } from './repository/writable-repository-picker'
 
 export { RepositoryCreateForm } from './repository/repository-create-form'
+
+export { useRepositoryIssues } from './issue/use-repository-issues'
