@@ -103,10 +103,19 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page }) => {
   })
   expect(response.ok()).toBe(true)
   const { project } = await response.json()
-  await page.reload()
-  await expect(projects.getByText(title, { exact: true })).toBeVisible()
+  const [summary] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname.startsWith('/_serverFn/') &&
+        response.request().postData()?.includes('"summaryOnly"') === true,
+    ),
+    page.reload(),
+  ])
+  expect(summary.ok()).toBe(true)
+  const projectLink = projects.getByRole('link', { name: title, exact: true })
+  await expect(projectLink).toBeVisible()
   await expect(projects).not.toContainText('#' + project.number)
-  await projects.getByRole('link', { name: title }).click()
+  await projectLink.click()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   const url = page.url()
   const defaultTable = page.getByRole('region', { name: '所有項目', exact: true })
