@@ -451,6 +451,24 @@ export function inspectOperationWiring(
   return compositions[0]
 }
 
+// Published platform protocols and compatibility adapters are not new business operations.
+const retainedProtocols = new Set([
+  'account/firebase.exchangeToken',
+  'account/session.create',
+  'account/session.end',
+  'app/climate.forecast',
+  'app/cron.retry',
+  'app/distance.map',
+  'app/richMenu.renderPng',
+  'app/webhook.receive',
+  'content/file.download',
+  'contract/recognizeUpload',
+  'iam/compatibility/revoke-owner',
+  'interaction/groupBinding/compatibility',
+  'repository/issueTemplate.recognizeUpload',
+  'tools/native',
+])
+
 function checkInventory(file: string, operations: ContractMetadata[], routes: ApiRoute[]) {
   const entries = new Map()
   function record(module: string, name: string, method: string) {
@@ -527,10 +545,15 @@ function checkInventory(file: string, operations: ContractMetadata[], routes: Ap
     const id = disposition.match(/`([^`]+)`/)?.[1]
     const contract = id ? known.get(id) : undefined
     if (id) assert.ok(contract, intent + ' missing registered operation ' + id)
-    else
+    else if (intent.startsWith('project/'))
       assert.ok(
         ['待遷移', '保留協定'].includes(disposition),
         intent + ' missing contract or disposition',
+      )
+    else
+      assert.ok(
+        disposition === '保留協定' && retainedProtocols.has(intent),
+        intent + ' requires a named source operation or an explicit retained protocol',
       )
     const links = [...transport.matchAll(/(HTTP|RPC) \[([^\]]+)\]\(([^)]+)\)/g)]
     assert.ok(links.length, intent + ' missing entry points')

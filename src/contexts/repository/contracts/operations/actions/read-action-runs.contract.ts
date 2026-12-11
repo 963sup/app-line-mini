@@ -8,7 +8,10 @@ function input(detail: boolean) {
   return v.pipe(
     v.object({ resource, query: v.record(v.string(), v.string()) }),
     v.rawTransform(({ dataset, addIssue, NEVER }) => {
-      const { resource: { ownerId, repositoryId, runId: address }, query } = dataset.value
+      const {
+        resource: { ownerId, repositoryId, runId: address },
+        query,
+      } = dataset.value
       const runId = address ?? null
       const workflow = findWorkflow(query.workflow)?.id
       if (
@@ -48,7 +51,11 @@ const actions = {
 }
 export const contract = {
   authentication: 'required',
-  http: { method: 'GET', path: '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}', status: 200 },
+  http: {
+    method: 'GET',
+    path: '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}',
+    status: 200,
+  },
   actions,
   input: v.union([actions.list.input, actions.read.input]),
   output: v.union([

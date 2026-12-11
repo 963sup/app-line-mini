@@ -10,7 +10,11 @@ const actions = {
 
 export const contract = {
   authentication: 'required',
-  http: { method: 'PATCH', path: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber', status: 200 },
+  http: {
+    method: 'PATCH',
+    path: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber',
+    status: 200,
+  },
   actions,
   input: v.union([actions.assign.input, actions.close.input, actions.reopen.input]),
   output: issueMutationOutput,

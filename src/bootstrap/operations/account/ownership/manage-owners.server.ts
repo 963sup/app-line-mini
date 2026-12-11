@@ -11,6 +11,7 @@ export async function mutateOwnersForActor(
 }
 
 export async function manageOwnersForActor({ subject }: Principal, input: OwnershipRequest) {
-  if (input.action === 'inspect') return (await platformOwnership()).inspect(input.accountId, subject)
+  if (input.action === 'inspect')
+    return (await platformOwnership()).inspect(input.accountId, subject)
   return mutateOwnersForActor({ subject }, input)
 }

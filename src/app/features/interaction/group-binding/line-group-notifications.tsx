@@ -13,25 +13,18 @@ import {
   type ResourceScope,
 } from '@/contexts/interaction/contracts/client'
 
-import { run as manageGroupBinding } from '../../../../routes/functions/interaction/group-binding/manage-group-binding.functions.ts'
-
 function bindingQueryKey(subject: string, resource: ResourceScope) {
   return ['interaction.line-group', subject, resource.kind, resource.id]
 }
 
 async function groupSettings(input: LineBindingInput, subject: string) {
-  if (input.resource.kind !== 'Project') {
-    const result = await manageGroupBinding({ data: { ...input, expectedSubject: subject } })
-    if (result.status !== 'ok') throw result
-    return result
-  }
   const response = await fetch('/api/line/group-notifications', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ ...input, expectedSubject: subject }),
   })
   if (!response.ok) throw response
-  return response.json()
+  return response
 }
 
 export function LineGroupNotifications({
@@ -49,12 +42,8 @@ export function LineGroupNotifications({
   const queryClient = useQueryClient()
   const settings = useQuery({
     queryKey: [...bindingQueryKey(subject, resource), repositoryStatus],
-    queryFn: async (): Promise<LineBindingSettings> => {
-      const result = await groupSettings({ action: 'inspect', resource }, subject)
-      if (!result || !('bindings' in result) || !('available' in result))
-        throw new Error('無效的群組綁定查詢結果')
-      return result
-    },
+    queryFn: async (): Promise<LineBindingSettings> =>
+      (await groupSettings({ action: 'inspect', resource }, subject)).json(),
   })
   const change = useMutation({
     mutationFn: (input: LineBindingInput) => groupSettings(input, subject),

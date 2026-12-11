@@ -105,7 +105,7 @@ flowchart TD
 
 具名 Context 公開面由 `contracts/index.ts`（跨域契約）、`contracts/client.ts`（瀏覽器模型）、`contracts/application.ts`（組裝用例）、`contracts/persistence.ts`（Adapter Port、資料模型與不變量）和 `contracts/operations/`（單一用例的傳輸 schema）組成。依實際消費面提供公開檔案。領域事件、活動模型及合約文件格式保留原有具名公開契約。
 
-現有 Feature 表單可使用具名、可安全進入瀏覽器的 Operation Schema，例如 Project 視圖表單。跨 Context 的 Tools RPC 在 Routes 組合傳輸欄位，Application 契約保存各來源用例輸入與資格。Workspace Shell 可建立原生 Query Client 並掛載 Provider，Feature 仍持有查詢與異動。[Project 視圖表單](../../src/app/features/project/views/project-view-form.tsx) · [Tools Schema](../../src/routes/functions/tools/native-input.ts) · [Workspace Shell](../../src/app/layouts/workspace/workspace-shell.tsx)
+現有 Feature 表單可使用具名、可安全進入瀏覽器的 Operation Schema，例如 Project 視圖表單。非 Project 的業務工具透過來源 Context 具名契約、Feature 與 Composition 執行；舊 Tools RPC 保留相容轉接與原 Project 待辦入口，不再定義新業務意圖。Workspace Shell 可建立原生 Query Client 並掛載 Provider，Feature 仍持有查詢與異動。[Project 視圖表單](../../src/app/features/project/views/project-view-form.tsx) · [Tools Schema](../../src/routes/functions/tools/native-input.ts) · [Workspace Shell](../../src/app/layouts/workspace/workspace-shell.tsx)
 
 ## 領域模組
 

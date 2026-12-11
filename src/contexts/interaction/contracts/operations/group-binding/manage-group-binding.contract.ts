@@ -10,12 +10,14 @@ const changeOutput = v.union([v.object({ status: v.literal('ok') }), failure])
 const inspectOutput = v.union([
   v.object({
     status: v.literal('ok'),
-    bindings: v.array(v.object({
-      groupId,
-      state: v.picklist(['active', 'disabled']),
-      present: v.boolean(),
-      capabilities: v.array(capability),
-    })),
+    bindings: v.array(
+      v.object({
+        groupId,
+        state: v.picklist(['active', 'disabled']),
+        present: v.boolean(),
+        capabilities: v.array(capability),
+      }),
+    ),
     available: v.array(capability),
   }),
   failure,
@@ -44,7 +46,13 @@ const actions = {
   },
   'set-capability': {
     operationId: 'interaction.groupBinding.setCapability',
-    input: v.object({ ...scope, action: v.literal('set-capability'), groupId, capability, enabled: v.boolean() }),
+    input: v.object({
+      ...scope,
+      action: v.literal('set-capability'),
+      groupId,
+      capability,
+      enabled: v.boolean(),
+    }),
     output: changeOutput,
   },
 }
@@ -54,8 +62,11 @@ export const contract = {
   actions,
   input: v.pipe(
     v.union([
-      actions.bind.input, actions.inspect.input, actions.remove.input,
-      actions['set-state'].input, actions['set-capability'].input,
+      actions.bind.input,
+      actions.inspect.input,
+      actions.remove.input,
+      actions['set-state'].input,
+      actions['set-capability'].input,
     ]),
     v.check((input) => input.resource.kind !== 'Project', 'Project 保留既有入口'),
   ),

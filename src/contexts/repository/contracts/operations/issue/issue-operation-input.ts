@@ -34,7 +34,11 @@ export function issueQueryInput(detail: boolean) {
         const fields = Object(dataset.value.body)
         if (['ownerId', 'repositoryId', 'issueNumber', 'detailNumber'].some((key) => key in fields))
           throw new Error('資源識別須使用路徑')
-        const { ownerId, repositoryId, issueNumber: detailNumber } = parseIssueResource(dataset.value.resource)
+        const {
+          ownerId,
+          repositoryId,
+          issueNumber: detailNumber,
+        } = parseIssueResource(dataset.value.resource)
         if (detail !== (detailNumber !== undefined)) throw new Error('Issue query mismatch')
         return { ...expectedActor(fields), ownerId, repositoryId, detailNumber }
       } catch {

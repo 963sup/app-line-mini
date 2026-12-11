@@ -7,7 +7,9 @@ export const issue = v.object({
   number: v.number(),
   title: v.string(),
   participants: v.optional(v.array(v.string())),
-  comments: v.optional(v.array(v.object({ id: v.string(), body: v.string(), authorId: v.string() }))),
+  comments: v.optional(
+    v.array(v.object({ id: v.string(), body: v.string(), authorId: v.string() })),
+  ),
   body: v.optional(v.string()),
   sourceDiscussionId: v.optional(v.string()),
   createdBy: v.optional(v.string()),
@@ -15,17 +17,26 @@ export const issue = v.object({
   updatedAt: v.optional(v.number()),
   mentionedUserIds: v.optional(v.array(v.string())),
   relations: v.optional(
-    v.array(v.object({
-      kind: v.picklist(['blocks', 'sub-issue']),
-      incoming: v.boolean(),
-      repositoryId: v.string(),
-      ownerId: v.string(),
-      number: v.number(),
-      title: v.string(),
-    })),
+    v.array(
+      v.object({
+        kind: v.picklist(['blocks', 'sub-issue']),
+        incoming: v.boolean(),
+        repositoryId: v.string(),
+        ownerId: v.string(),
+        number: v.number(),
+        title: v.string(),
+      }),
+    ),
   ),
   evidence: v.optional(
-    v.array(v.object({ fileId: v.string(), revisionId: v.string(), version: v.number(), title: v.string() })),
+    v.array(
+      v.object({
+        fileId: v.string(),
+        revisionId: v.string(),
+        version: v.number(),
+        title: v.string(),
+      }),
+    ),
   ),
   assigneeId: v.nullable(v.string()),
   closeReason: v.nullable(closeReason),

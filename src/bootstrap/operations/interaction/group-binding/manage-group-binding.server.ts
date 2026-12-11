@@ -11,7 +11,8 @@ export async function manageGroupBindingForActor(
 ) {
   if (!matchesExpectedSubject(subject, input.expectedSubject))
     return { status: 'forbidden' } as const
-  return v.parse(operationOutputFor(contract, input),
+  return v.parse(
+    operationOutputFor(contract, input),
     await operateGroupSettings(subject, { kind: 'scoped', data: input }),
   )
 }

@@ -4,12 +4,20 @@ import { contractJsonEndpoint } from '../../../../../infrastructure/http/respons
 import { readRepositoryActionRuns } from '../../../../../bootstrap/operations/repository/actions/action-runs.server.ts'
 import { contract } from '../../../../../contexts/repository/contracts/operations/actions/read-action-runs.contract.ts'
 
-export function readActionRuns({ request, params }: {
+export function readActionRuns({
+  request,
+  params,
+}: {
   request: Request
   params: { ownerId: string; repositoryId: string; runId?: string }
 }) {
-  return contractJsonEndpoint(request, contract,
-    (input) => withPrincipal(request, input, ({ subject }, query) => readRepositoryActionRuns(subject, query)),
+  return contractJsonEndpoint(
+    request,
+    contract,
+    (input) =>
+      withPrincipal(request, input, ({ subject }, query) =>
+        readRepositoryActionRuns(subject, query),
+      ),
     {},
     () => {
       const query = Object.create(null) as Record<string, string>

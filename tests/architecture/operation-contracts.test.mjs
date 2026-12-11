@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { test } from 'node:test'
@@ -118,6 +118,13 @@ export const change = rpc({ method: 'POST' }).validator(contract.input).handler(
     )
   const valid = check()
   assert.equal(valid.status, 0, valid.stderr)
+  const inventoryPath = join(cwd, 'operations.md')
+  const namedInventory = readFileSync(inventoryPath, 'utf8')
+  for (const disposition of ['待遷移', '保留協定']) {
+    writeFileSync(inventoryPath, namedInventory.replace('契約 `catalog.item.change`', disposition))
+    assert.match(check().stderr, /requires a named source operation/)
+  }
+  writeFileSync(inventoryPath, namedInventory)
   writeFileSync(join(cwd, adapter), declaration.replace("'POST'", "'GET'"))
   assert.match(check().stderr, /command uses GET/)
   writeFileSync(

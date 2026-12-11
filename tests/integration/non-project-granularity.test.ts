@@ -8,6 +8,9 @@ import { contract as contracts } from '../../src/contexts/contract/contracts/ope
 import { contract as registration } from '../../src/contexts/contract/contracts/operations/contract/write-contract.contract.ts'
 import { contract as profile } from '../../src/contexts/account/contracts/operations/profile/user-profile.contract.ts'
 import { contract as repository } from '../../src/contexts/repository/contracts/operations/repository/manage-repository.contract.ts'
+import { contract as issue } from '../../src/contexts/repository/contracts/operations/issue/update-issue.contract.ts'
+import { contract as group } from '../../src/contexts/interaction/contracts/operations/group-binding/manage-group-binding.contract.ts'
+import { contract as runs } from '../../src/contexts/repository/contracts/operations/actions/read-action-runs.contract.ts'
 
 test('non-Project named operations preserve the source intent and reject incomplete inputs', () => {
   const scope = { subject: 'actor', repositoryId: 'repository' }
@@ -67,5 +70,36 @@ test('non-Project named operations preserve the source intent and reject incompl
       addressCenter: '23.5, 120.5',
     }).success,
     true,
+  )
+})
+
+test('resource addresses and non-Project bindings stay within their source operation', () => {
+  const resource = { ownerId: 'owner', repositoryId: 'repo', issueNumber: '1' }
+  const fields = { expectedVersion: 1, state: 'closed' }
+  assert.equal(v.safeParse(issue.actions.reopen.input, { resource, body: fields }).success, false)
+  assert.equal(
+    v.safeParse(issue.input, { resource, body: { ...fields, repositoryId: 'other' } }).success,
+    false,
+  )
+  assert.equal(
+    v.safeParse(group.input, {
+      action: 'inspect',
+      resource: { kind: 'Project', id: 'project' },
+    }).success,
+    false,
+  )
+  assert.equal(
+    v.safeParse(group.input, {
+      action: 'inspect',
+      resource: { kind: 'Repository', id: 'repo' },
+    }).success,
+    true,
+  )
+  assert.equal(
+    v.safeParse(runs.input, {
+      resource: { ownerId: 'owner', repositoryId: 'repo' },
+      query: { repositoryId: 'other' },
+    }).success,
+    false,
   )
 })

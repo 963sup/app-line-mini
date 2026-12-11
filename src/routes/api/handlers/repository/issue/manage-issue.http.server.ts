@@ -1,5 +1,8 @@
 import { issueOperation } from '../../../../../bootstrap/operations/issue/manage-issue.server.ts'
-import { jsonEndpoint, contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
+import {
+  jsonEndpoint,
+  contractJsonEndpoint,
+} from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 import { withPrincipal, type Principal } from '../../../../../bootstrap/index.server.ts'
 import { parseManageIssueInput } from '../../../../../contexts/repository/contracts/operations/issue/manage-issue.input.ts'
 
@@ -34,22 +37,31 @@ type IssueRequest = {
 }
 
 export function createIssue({ request, params }: IssueRequest) {
-  return contractJsonEndpoint(request, createContract,
-    (data) => withPrincipal(request, data, issueOperation(request)), {},
+  return contractJsonEndpoint(
+    request,
+    createContract,
+    (data) => withPrincipal(request, data, issueOperation(request)),
+    {},
     (body) => ({ resource: params, body }),
   )
 }
 
 export function commentOnIssue({ request, params }: IssueRequest) {
-  return contractJsonEndpoint(request, commentContract,
-    (data) => withPrincipal(request, data, issueOperation(request)), {},
+  return contractJsonEndpoint(
+    request,
+    commentContract,
+    (data) => withPrincipal(request, data, issueOperation(request)),
+    {},
     (body) => ({ resource: params, body }),
   )
 }
 
 export function updateIssue({ request, params }: IssueRequest) {
-  return contractJsonEndpoint(request, updateContract,
-    (data) => withPrincipal(request, data, issueOperation(request)), {},
+  return contractJsonEndpoint(
+    request,
+    updateContract,
+    (data) => withPrincipal(request, data, issueOperation(request)),
+    {},
     (body) => ({ resource: params, body }),
   )
 }

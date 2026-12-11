@@ -29,7 +29,10 @@ export function groupNotificationSettings({ request }: { request: Request }) {
       if (command.kind === 'reviews') return conversationReviewInbox(subject)
       if (command.kind === 'conversation') return operateConversation(subject, command.data)
       if (command.kind === 'scoped' && command.data.resource.kind !== 'Project')
-        return manageGroupBindingForActor({ subject }, { ...command.data, expectedSubject: command.expectedSubject })
+        return manageGroupBindingForActor(
+          { subject },
+          { ...command.data, expectedSubject: command.expectedSubject },
+        )
       return operateGroupSettings(subject, command)
     }),
   )
@@ -58,7 +61,10 @@ function parseSettings(value: unknown) {
     const actor = expectedActor(value)
     return {
       kind: 'scoped' as const,
-      data: data.resource.kind === 'Project' ? data : parse(bindingContract.input, { ...data, ...actor }),
+      data:
+        data.resource.kind === 'Project'
+          ? data
+          : parse(bindingContract.input, { ...data, ...actor }),
       ...actor,
     }
   }
