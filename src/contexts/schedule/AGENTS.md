@@ -5,4 +5,4 @@
 - **SHOULD** 用具名安排命令維護單次行程，議程另循來源查詢。
 - **SHOULD NOT** 以重疊預查宣稱已保證排他預約。
 - **MAY** 在預約資源及競爭前提明確後定義硬衝突與一致性。
-- 現行模組為 appointment，目標範圍與來源資格依 0022。[模型](model.md) · [Port](ports.md)
+- 現行 `appointment` 模組處理 UTC 起訖；`calendar-entry` 模組持有 Tools 的曆日行程與提醒，驗收保留曆日精度及取消、完成狀態。正式行程與曆日記錄各有入口及集合。[模型](model.md) · [Port](ports.md)

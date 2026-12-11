@@ -1,6 +1,6 @@
 # 應用呈現層
 
-`pages/` 組合完整頁面，`layouts/` 管理共用版型，`features/` 提供領域能力，`widgets/` 組合跨領域 UI，`workflows/` 編排使用者旅程，`feedback/` 維護共用錯誤呈現，`styles/` 維護全域樣式。路由入口在 [routes](../routes/README.md)，伺服器接線在 [bootstrap](../bootstrap/README.md)。[架構規範](../../docs/development/architecture.md)（我們正在前往 [V2 目標架構](../../docs/development/architecture-change-v2.md)）
+`pages/` 組合完整頁面，`layouts/` 管理共用版型，`features/` 提供領域能力，`widgets/` 組合跨領域 UI，`workflows/` 編排使用者旅程，`feedback/` 維護共用錯誤呈現，`styles/` 維護全域樣式。路由入口在 [routes](../routes/README.md)，伺服器接線在 [bootstrap](../bootstrap/README.md)。[現行架構](../../docs/development/architecture.md)
 
 ## 目錄結構
 
@@ -29,6 +29,8 @@ app/
     └── index.ts
 ```
 
+直接 Tools 的查詢、異動、表單、查詢鍵及局部快取失效由 [Tools Feature](features/tools/native/index.ts) 持有。[Tools Workflow](workflows/tools/index.ts) 協調帳戶與儲存庫選擇、Repository 收據選取插槽，以及群聊與直接清單的交互重讀。
+
 現行 Feature 也包含 `rich-menu/` 與 `tools/` 等具名平台工具能力，不要求為它們新增 Bounded Context。現有 `feedback/failure-text.ts` 和 `styles/globals.css` 足以表達目前責任時不再拆分。子目錄僅在多個構件有清楚共同責任時建立；優先延續來源能力現有檔案與命名。
 
 ## 職責矩陣
@@ -45,75 +47,7 @@ app/
 
 ## 靜態依賴
 
-```mermaid
-flowchart TD
-  subgraph ROUTES["routes/"]
-    R["Page Routes"]
-    RPC["Server Functions"]
-  end
-  subgraph APP["app/"]
-    subgraph COMPOSITION["畫面組合"]
-      P["pages/"]
-      L["layouts/"]
-      W["widgets/"]
-    end
-    subgraph ORCHESTRATION["流程編排"]
-      WF["workflows/"]
-    end
-    subgraph CAPABILITY["領域能力"]
-      F["features/"]
-    end
-    subgraph SHARED["共用呈現"]
-      FB["feedback/"]
-      ST["styles/"]
-    end
-    P --> L
-    P --> W
-    P --> WF
-    P --> F
-    L --> W
-    L --> WF
-    L --> F
-    W --> WF
-    W --> F
-    WF --> F
-    F --> FB
-  end
-  subgraph EXTERNAL["公開能力"]
-    UI["shadcn/"]
-    CC["Context Client Contracts"]
-    BA["公開 Browser Adapters"]
-  end
-  R --> P
-  R --> L
-  R --> F
-  R --> RPC
-  R --> ST
-  F --> RPC
-  F --> CC
-  F --> BA
-  F --> UI
-```
-
-箭頭為允許的主要靜態依賴，不是 Runtime 呼叫順序；subgraph 不授權組內任意互相匯入。圖省略共用呈現及客戶端契約的部分邊，以下白名單補充細部判定。現行 [架構矩陣](../../docs/development/architecture.md#靜態依賴)、各目錄 AGENTS.md 與驗收程式仍為生效規範；V2 是遷移目標，不因本 README 自動擴大匯入權限。
-
-## 依賴白名單
-
-| 匯入來源 | 可使用的其他 App 公開介面 | App 外部介面 |
-| --- | --- | --- |
-| pages | layouts、widgets、workflows、features、共用呈現工具 | shadcn、客戶端契約 |
-| layouts | 具名 layouts、widgets、workflows、features、共用呈現工具 | shadcn、客戶端契約 |
-| widgets | 具名 widgets、workflows、features、共用呈現工具 | shadcn、客戶端契約 |
-| workflows | 具名 workflows、features、共用呈現工具 | shadcn、客戶端契約 |
-| features | 同一 Feature 內部、共用呈現工具 | shadcn、客戶端契約、具名 RPC、公開 Browser Adapter |
-| feedback | 自身共用呈現實作 | 必要的通用呈現工具，依現行規範 |
-| styles | 自身樣式 | 樣式套件及平台字體 |
-
-共用呈現工具包括公開 feedback 工具及適用樣式；全域 CSS 由既有入口載入，不要求各構件重複匯入。Feature 的具名純 Query Key 契約可由 Workflow 依既有規則直接使用。Page Route 的 Loader 可使用具名查詢 RPC；Page 元件本身不得繞過 Feature。
-
-- MUST：跨責任邊界使用指定公開入口，檢查實際解析路徑、型別匯入、再匯出、動態匯入及循環。
-- MUST NOT：Feature 直接依賴其他 Feature；Page、Layout、Widget、Workflow 直接接入 RPC 或平台 Adapter；App 匯入服務端實作或 Context 私有業務模型。
-- MUST NOT：用 feedback、styles、共用 barrel 或任意 utils 目錄規避所有權。未列出的跨邊界依賴不得自行擴張；如現行具名例外與本表不同，先核對規範及檢查程式。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從頁面組合追到具名 Layout、Widget、Workflow 或 Feature。查遠端資料時，從來源 Feature 追到查詢 RPC 或公開瀏覽器 Adapter。
 
 ## 內部構件分類
 
@@ -189,11 +123,7 @@ MUST 先確認實際消費者再增加匯出；禁止用根層 barrel 暴露所�
 
 ## Mini App 帳戶與查詢
 
-Account 訂閱 Firestore 的帳戶存取權變更訊號，帳戶目錄經伺服器查詢取得授權後的資料。Mini App 的[帳戶選擇流程](workflows/workspace/use-account-selection.ts)更新各 Context 對應的查詢範圍，遇到撤權時重設範圍。查詢清單由 Context 的資料所有權與實際消費者決定。切換身分時重新建立 Mini App QueryClient。
-
-## 錯誤處理
-
-Router 錯誤頁由 TanStack Router 接管。建立帳戶、專案與儲存庫的表單使用 TanStack Query 的 mutation 狀態顯示失敗。專案表單直接呈現用例回傳的拒絕狀態。建立請求結果未確認時，帳戶與專案沿用原請求識別碼，讓使用者確認結果。[根層錯誤處理規則](../../AGENTS.md)
+[帳戶選擇 Workflow](workflows/workspace/use-account-selection.ts) 使用 Account Feature 的目錄資料，並在權限變更時更新相關 Query。身分切換時的 Query Client 生命週期見 [Workspace 外框](layouts/README.md)。
 
 ## 開發範例
 
@@ -213,19 +143,8 @@ Router 錯誤頁由 TanStack Router 接管。建立帳戶、專案與儲存庫�
 
 以上使用現有目錄作為定位示例，不宣告所有功能已完成或已通過驗收。
 
-## 機械化驗收
-
-| 檢查 | 通過條件 |
-| --- | --- |
-| pnpm check:architecture | 公開入口、AST 依賴、循環與 Runtime 邊界符合現行規範 |
-| pnpm typecheck | 具名契約與元件型別正確 |
-| pnpm build、pnpm check:bundle | 正式建置及瀏覽器依賴隔離通過 |
-| 受影響 Playwright 案例 | 直連、重載、返回、權限拒絕、身分切換與操作結果 |
-| Workflow 行為測試 | 局部成功、重送、受影響快取及恢復路徑 |
-| Layout / UI 行為測試 | 桌面、行動、鍵盤、焦點及 Outlet |
-
-AST 檢查無法單獨證明業務語意或可存取性；仍需來源審查及實際行為驗收。新增 V2 規則時同步核對架構檢查覆蓋，不將文件新增視為檢查已實作。
-
 ## 驗收
 
-重新生成路由樹後執行 `pnpm build`、`pnpm typecheck` 與 `pnpm check:bundle`。涉及全局行為時從應用正常入口核對冷啟動、直接重載、路由切換及錯誤重試。中介層變更另外驗證受保護的 Server Function 與適用的對外 HTTP 契約。 [TanStack 規範](../../docs/development/tanstack.md)
+從受影響的頁面驗證直連、重載、返回與拒絕。改動外框時涵蓋桌面、行動版、鍵盤、焦點與 Outlet。改動 Workflow 時涵蓋部分成功、重送與快取恢復。涉及瀏覽器依賴或路由接線時，依指南選用正式 Build、Bundle 與代表性的瀏覽器案例。
+
+共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。

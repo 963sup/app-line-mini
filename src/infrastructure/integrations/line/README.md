@@ -8,57 +8,7 @@ LINE MINI App 與 LINE Official Account 是兩個進入同一套業務能力的�
 
 [使用者與平台設定手冊](../../../../docs/development/line.md)涵蓋 Console、環境變數、操作步驟與驗收。若 Webhook 遭拒，優先核對原始本文與 Messaging Channel secret；若 LINE 身分無法對應，核對 Provider、Channel 與 Account 註冊。擴充時依下方契約查現有入口及測試，只有交付實際用例時才增加 Adapter。
 
-## 目標架構與適用範圍
-
-本文件是 `963sup/app-line-mini` 的 `work` 分支擴充基準。以下先描述目標，再列工作樹的接線證據。目標樹中的名稱指定責任歸屬；只有新增可驗收的行為時才產生實體檔。單一 SDK 呼叫可由既有 Adapter 直接使用，純型別採 `import type`。Scaffold 以操作、輸入、輸出、執行環境及失敗條件為起點，避免按樹批次生成空殼。
-
-LINE 產品區分四個邊界：Messaging API 以官方帳號身分收送訊息；Login 是使用者 OAuth/OIDC 協定；LIFF 是在瀏覽器執行的 SDK；MINI App 是有獨立 Channel、審核與服務規則的產品，可重用 LIFF。Firestore 是本產品會員註冊狀態的唯一來源，後端呼叫 Account 公開契約。LINE OA Membership 表示 OA 訂閱，Rich Menu 綁定表示顯示偏好。兩者都不得推導、儲存或同步本產品的會員資格。
-
-## 最終目標檔案樹
-
-同一行並列同目錄的檔名。每個名稱是一個可獨立驗收的能力位置。只有存在穩定公開消費者時才建立局部 `index.ts`；根入口保持瀏覽器安全。
-
-```text
-src/infrastructure/integrations/line/
-├─ AGENTS.md  README.md  index.ts
-├─ config/ api-origin.server.ts  required-env.server.ts
-├─ authentication/ channel-token.server.ts  config.server.ts  verify-id-token.server.ts
-├─ login/ config.server.ts  authorization.ts  oauth.server.ts  token.server.ts  profile.server.ts  friendship.server.ts
-├─ messaging/
-│  ├─ client.server.ts  config.server.ts
-│  ├─ messages/ index.ts  text.ts  text-v2.ts  sticker.ts  image.ts  video.ts  audio.ts  location.ts  coupon.ts
-│  │  ├─ confirmation.ts  validation.server.ts
-│  │  ├─ imagemap/ index.ts  message.ts  area.ts  action.ts  video.ts
-│  │  ├─ template/ index.ts  buttons.ts  confirm.ts  carousel.ts  image-carousel.ts
-│  │  ├─ flex/ index.ts  message.ts  bubble.ts  carousel.ts
-│  │  │  └─ components/ index.ts  box.ts  button.ts  image.ts  video.ts  icon.ts  text.ts  span.ts  separator.ts  filler.ts
-│  │  └─ components/ index.ts  quick-reply.ts  quote.ts  mention.ts  emoji.ts  sender.ts
-│  ├─ actions/ index.ts  postback.ts  message.ts  uri.ts  datetime-picker.ts  camera.ts  camera-roll.ts  location.ts  rich-menu-switch.ts  clipboard.ts  compatibility.ts
-│  ├─ webhook/ payload.ts  receive.server.ts  signed-body.server.ts  settings.server.ts
-│  ├─ events/ index.ts  events.ts  message.ts  message-edited.ts  unsend.ts  follow.ts  unfollow.ts  join.ts  leave.ts  member-joined.ts  member-left.ts  postback.ts  beacon.ts  account-link.ts  video-play-complete.ts  membership.ts
-│  ├─ delivery/ reply.server.ts  push.server.ts  multicast.server.ts  narrowcast.server.ts  broadcast.server.ts  outbox.server.ts  quota.server.ts  statistics.server.ts
-│  ├─ inbox/ inbox.server.ts
-│  ├─ content/ download.server.ts  preview.server.ts  transcoding.server.ts
-│  ├─ chat/ command.server.ts  mark-as-read.server.ts  loading.server.ts
-│  ├─ user/ profile.server.ts  followers.server.ts  account-link.server.ts  membership.server.ts
-│  ├─ group/ summary.server.ts  members.server.ts  leave.server.ts  group-events.ts
-│  ├─ room/ members.server.ts  leave.server.ts
-│  ├─ bot/ information.server.ts
-│  ├─ audience/ manage.server.ts  upload.server.ts  retargeting.server.ts  shared.server.ts
-│  ├─ insight/ messages.server.ts  followers.server.ts  demographic.server.ts  aggregation.server.ts  rich-menu.server.ts
-│  ├─ coupon/ manage.server.ts
-│  └─ rich-menu/ AGENTS.md  index.ts  artwork.ts  grid.ts  native-menu.ts  rich-menu.json
-│     └─ manage-menu.server.ts  image.server.ts  alias.server.ts  default.server.ts  user-link.server.ts  batch.server.ts  validation.server.ts  publish-grid.server.ts  publish-native.server.ts  render.server.ts
-├─ liff/ index.ts  initialize.ts  session.ts  authentication.ts  environment.ts  context.ts  profile.ts  friendship.ts  permission.ts  capabilities.ts  messaging.ts  sharing.ts  navigation.ts  permanent-link.ts  scanner.ts  plugin.ts  i18n.ts  url.ts
-│  └─ config.server.ts  admin.server.ts
-└─ mini-app/ index.ts  url.ts
-   ├─ service-message/ client.server.ts  token.server.ts  template.ts  send.server.ts  notification-sessions.server.ts
-   ├─ common-profile/ permission.ts  profile.ts
-   ├─ in-app-purchase/ client.ts  product.ts  reservation.server.ts  webhook.server.ts  history.server.ts
-   ├─ shortcut/ home-screen.ts
-   ├─ navigation/ action-button.ts  custom-path.ts
-   └─ friendship/ add-friend.ts
-```
+目標分層與採納條件見 [V2 遷移與驗收](../../../../docs/development/architecture-change-v2.md#v2-遷移與驗收矩陣)。
 
 ## 能力、限制與實作矩陣
 
@@ -71,7 +21,7 @@ src/infrastructure/integrations/line/
 | Webhook 驗簽、事件分派、重送；端點 URL 設定、讀取、測試                                                                                            | webhook 型別、驗簽、Messaging client                          | 入站、事件選擇、Inbox                        | Webhook route、worker    | webhook；模擬器測 endpoint 設定與讀取；正式管理待接                                 |
 | 表示：11 種 Message、Quick Reply、Action、Flex、Template、Imagemap                                                                                 | messagingApi 型別                                             | 確認回覆、Flex bubble、選單 actions          | 註冊確認、選單           | webhook、rich-menu-publish；其他依使用點驗證                                        |
 | 傳輸：reply、push、multicast、narrowcast（含進度）、broadcast、五種驗證端點、配額與已送數                                                          | MessagingApiClient                                            | reply、outbox push                           | worker、群組通知         | webhook、line-group-notifications；模擬器另測五種派送、額度、narrowcast 進度        |
-| 訊息內容、預覽、影音轉碼狀態；已讀與 loading                                                                                                       | Blob client、Messaging client                                 | 已讀在 webhook 流程                          | 已讀依事件 token         | line-api-contract 涵蓋下載、預覽、轉碼、loading 與已讀；媒體及 loading 正式入口待接 |
+| 訊息內容、預覽、影音轉碼狀態；已讀與 loading                                                                                                       | Blob client、Messaging client                                 | 群聊媒體與已讀各有具名 Adapter                          | Conversation 媒體下載、已讀依事件 token         | line-api-contract 涵蓋下載、預覽、轉碼、loading 與已讀；預覽與 loading 正式入口待接 |
 | 使用者 profile、followers、link token、OA 會員方案／訂閱；bot 資訊；group／room 摘要（group）、人數、成員 ID、成員 profile、離開                   | Messaging client                                              | 群組事件正規化、bot 資訊呼叫                 | 群組識別、註冊核對 bot   | 群組整合；模擬器測 followers、成員、link token；OA 訂閱待                           |
 | Audience 上傳／追加、點擊與曝光再行銷、共享與管理；Insight 派送、粉絲、人口、互動、彙總單位、Rich Menu 統計                                        | Manage Audience、Insight、Messaging clients 依 operation 分工 | 待                                           | 待                       | line-api-contract 涵蓋 audience CRUD／上傳與部分 Insight；其他統計待                |
 | Coupon 建立、查詢、列舉、停用；傳送 Coupon Message                                                                                                 | Messaging client 與 CouponMessage                             | 待                                           | 待                       | 待；管理操作與訊息表示分開                                                          |
@@ -134,24 +84,7 @@ LIFF 每次最多五則；text 不帶 emojis 或 quoteToken，video 不帶 track
 
 純表示可由 browser/server 共用；`.server.ts` 才可匯入憑證、Node client、通知 session 或工作儲存。Browser LIFF 延遲載入；MINI App → LIFF → 官方 SDK；Login → 共用 authentication；Messaging → client/config 或純物件。根 `index.ts` 僅匯出可共用契約，禁止透過 barrel 轉出 server。App／Context Adapter 消費平台契約；Integration 不反向匯入 Account、IAM、Notification 或 App。SDK 已定義的 interface、HTTP client、OAuth 與 retry 支援應優先重用，不另建全域 registry、base class 或通用 Message DSL。
 
-## 遷移順序與完成條件
-
-| 現況 → 目標                                                     | 遷移時機與驗收                                                                                                                                                                 |
-| --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| LIFF 共用初始化、session、分享、送訊及管理 → `liff/`            | 已分離 browser 與 server；MINI App 消費共用 SDK；原有分享取消、權限拒絕與登入狀態語意保留。                                                                                    |
-| MINI App 網址與 LIFF ID → `mini-app/url.ts`                     | 根入口 miniAppUrl 依公開配置選擇 MINI App 或 LIFF URL。                                                                                                                        |
-| Login Channel 與 UserInfo → `login/`                            | Login 擁有設定與 OAuth UserInfo；共用 authentication 保留 ID Token 驗證與 Channel Token 工廠。                                                                                 |
-| Service Message HTTP 與 session → `mini-app/service-message/`   | HTTP client 保留 token 與 send 操作；session 續用原集合、交易及輪替語意。                                                                                                      |
-| 現有事件選擇、命令、訊息、Rich Menu 發布 → 同名能力下的局部操作 | 先沿正式消費者拆出有獨立不變量的部分；保留事件 ID、租約、retry key、別名切換與清理順序；重送與失敗回復測試先通過                                                               |
-| Console／client 功能 → 產品配置或官方 SDK 呼叫                  | custom path 與 action button 只在確有 URL 組裝或官方程式入口時建立檔案。Quick-fill 權限由 plugin 與 Console 管理；捷徑、加好友入口由 MINI App 選用 LIFF。不得建立虛構 REST API |
-
-### 核對與後續更新
-
-官方文件定義可用條件，OpenAPI 與已鎖定 SDK 宣告定義本版可呼叫範圍。新增操作時比對 [本版 SDK 操作清冊](../../../../mocks/fixtures/line-sdk-operations.json) 與 [逐 operation 契約檢查](../../../../tests/contract/line-api-contract.test.ts)，以正式 caller、模擬器案例及真機紀錄分別更新矩陣。以本工作樹的 Graphify 圖譜定位 webhook receive，Repomix 限定 LINE TypeScript 原始碼；TypeScript Native LSP 7.0.2 從根入口解析 miniAppUrl 到現有 mini-app/url.ts。動態事件分派另沿 Composition 登記點核對。
-
-## 現有接線證據
-
-### 目錄責任與執行環境
+## 目錄責任與執行環境
 
 | 位置                                                                    | 執行環境及實際責任                                                                                                                                                   |
 | ----------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -162,7 +95,7 @@ LIFF 每次最多五則；text 不帶 emojis 或 quoteToken，video 不帶 track
 | [`mini-app/`](mini-app/)                                                | 伺服器的 Service Message HTTP 協定及通知 Session 儲存。目前有契約測試與模擬器接線。                                                                                  |
 | [`messaging/client.server.ts`](messaging/client.server.ts)              | 伺服器以 Messaging Channel Access Token 組成 `LineBotClient`。測試模式同時設定訊息、資料與管理 API 的模擬 origin。Channel secret 另由同目錄的設定提供 Webhook 驗簽。 |
 | [`messaging/webhook/`](messaging/webhook/)                              | Node HTTP 入站。驗簽、解析 envelope，並將群組或多人聊天指向 Bot 的文字正規化後交給事件選擇與回呼。                                                                   |
-| [`messaging/events/`](messaging/events/) · [`group/`](messaging/group/) | 依聊天室與登記項目選擇 LINE 事件，產生可持久化工作，或擷取群組查詢與離開事件供 Composition 處理。                                                                    |
+| [`messaging/events/`](messaging/events/) · [`group/`](messaging/group/README.md) | 依聊天室選擇事件及持久化工作，也轉換群組互動、群聊收回與內容事件。群聊媒體與摘要傳輸見群組 Adapter 文件。                                                                    |
 | [`messaging/chat/`](messaging/chat/) · [`inbox/`](messaging/inbox/)     | Node worker 領取命令並執行已注入的處理器。收件匣以 Firestore 保存命令與 reply 的狀態、領取租約及重送所需資料。                                                       |
 | [`messaging/delivery/`](messaging/delivery/)                            | 傳送 reply token 對應的即時回覆，或從 Firestore outbox 執行可重送的推播；發送資格由呼叫端注入。                                                                      |
 | [`messaging/messages/`](messaging/messages/)                            | 以 LINE SDK 型別建立確認及 Flex 訊息表示。事件選擇會使用確認訊息，業務文案由登記的呼叫端提供。                                                                       |
@@ -175,12 +108,12 @@ LIFF 每次最多五則；text 不帶 emojis 或 quoteToken，video 不帶 track
 | 邊界                                            | 本庫接線                                                                                                                                                                                                     |
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | App Route → Composition                         | TanStack Server Routes 接收外部 HTTP，Composition 串起 LINE、Firebase 和 Context 的公開入口。瀏覽器的 Rich Menu 編輯頁透過 Server Function 呼叫 PNG 渲染。                                                   |
-| Adapter → Application → Domain                  | Account 管理 LINE 身分對應與帳戶、IAM 提供資源授權決策、Repository 提供資源狀態與 `IssueClosed` 事件、Interaction 管理群組綁定與交互結果，Notification 判定派送資格。各 Context 的用例與政策使用自己的契約。 |
+| Adapter → Application → Domain                  | Account 管理 LINE 身分對應與帳戶、IAM 提供資源授權決策、Repository 提供資源狀態與 `IssueClosed` 事件、Interaction 管理群組綁定與交互結果，Conversation 管理群聊收集與人工確認，Notification 判定派送資格。各 Context 的用例與政策使用自己的契約。 |
 | Composition → Integration → SDK／Infrastructure | Composition 注入 Firestore、交易、事件處理器和派送資格。LINE Integration 維護平台憑證、協定、工作狀態及傳輸。命令處理器使用 Infrastructure 的租約心跳，Firestore 交易範圍接線由 Firebase Integration 提供。  |
 | Browser → 應用伺服器                            | Browser 可取得 LIFF ID、LINE 身分憑證及 Firebase 使用者憑證。伺服器核對請求、驗證憑證並解析 UID，業務操作再以該 UID 授權。LINE Channel 密鑰、Admin SDK 和通知 token 留在伺服器。                             |
 | LINE → Webhook                                  | Signed body 以 Messaging Channel secret 驗證傳輸來自 LINE，實際聊天室來源、操作者身分與業務資格分別從事件、帳戶及用例解析。Webhook 的 `destination` 是收件 Bot user ID。                                     |
 
-LINE 生產模組的依賴方向朝平台 SDK、基礎工具及同層能力。Rich Menu UI 使用本庫的 shadcn 元件；LIFF 有受建置條件控制的開發用 Mock 匯入。各 Context 的政策和 App 的案例接線由消費端透過公開入口提供。[App 組裝](../../../bootstrap/README.md) · [Context 依賴](../../../contexts/AGENTS.md) · [Infrastructure](../../README.md) · [瀏覽器輸出驗收](../../../../docs/development/vite.md#建置與驗收)
+LINE 生產模組的依賴方向朝平台 SDK、基礎工具及同層能力。Rich Menu Feature 在 App 層組合 shadcn 元件；LIFF 有受建置條件控制的開發用 Mock 匯入。各 Context 的政策和 App 的案例接線由消費端透過公開入口提供。[App 組裝](../../../bootstrap/README.md) · [Context 依賴](../../../contexts/AGENTS.md) · [Infrastructure](../../README.md) · [瀏覽器輸出驗收](../../../../docs/development/vite.md#建置與驗收)
 
 ## MINI App、LIFF 與 LINE Login
 

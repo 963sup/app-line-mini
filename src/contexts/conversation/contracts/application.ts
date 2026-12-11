@@ -22,6 +22,7 @@ export {
 export {
   readConversationReviewInbox,
   readConversationTools,
+  resolveConversationToolRows,
 } from '../application/queries/conversation/read-conversation-projections.ts'
 export {
   permitsConversationPolicy,

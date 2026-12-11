@@ -6,4 +6,4 @@
 - 驗收涵蓋區間邊界、儲存庫間的資料隔離與撤權後的統計結果。
 - 不得因查詢洞察而修改來源資源。
 
-[對應驗收](../../tests/integration/pulse/read-pulse.test.ts)
+Repository 的具名 Pulse 查詢先判定完整讀權，再在同一讀取交易依 UTC 區間取回事件。點名參與者前依原 Owner 歸屬及現行成員資格篩選簽到、簽退事件。[來源查詢](../../application/queries/pulse/read-pulse.ts) · [對應驗收](../../tests/integration/pulse/read-pulse.test.ts)

@@ -1,11 +1,25 @@
 import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
-import { manageProjectTask } from '../../../contexts/project/contracts/application.ts'
-import { manageCalendarEntry } from '../../../contexts/schedule/contracts/application.ts'
-import { manageAnnouncement } from '../../../contexts/content/contracts/application.ts'
 import {
-  expenseMinorUnits,
+  manageProjectTask,
+  projectTaskAccess,
+} from '../../../contexts/project/contracts/application.ts'
+import {
+  calendarEntryAccess,
+  createCalendarEntry,
+  isCurrentCalendarEntry,
+  manageCalendarEntry,
+} from '../../../contexts/schedule/contracts/application.ts'
+import {
+  canWriteAnnouncement,
+  isPublishedAnnouncement,
+  manageAnnouncement,
+} from '../../../contexts/content/contracts/application.ts'
+import {
+  expenseClaimAccess,
   manageExpenseClaim,
+  readExpenseClaim,
+  submitExpenseClaim,
 } from '../../../contexts/finance/contracts/application.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { withFirestoreTransactionScope } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
@@ -68,16 +82,21 @@ export function nativeTools(
       const scope = { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration }
       const checkReceipt = (ref: { fileId: string; revisionId: string }) =>
         repositoryFileRevisionExists(txScope, repositoryId, ref.fileId, ref.revisionId)
-      if ((kind === 'task' || kind === 'event' || kind === 'reminder') && !access.canManage)
-        return { status: 'forbidden' } as const
-      if (kind === 'expense' && !access.organizationMember) return { status: 'forbidden' } as const
+      const eligibility = {
+        task: projectTaskAccess,
+        event: calendarEntryAccess,
+        reminder: calendarEntryAccess,
+        announcement: () => ({ canRead: true, canWrite: canWriteAnnouncement(access) }),
+        expense: expenseClaimAccess,
+      }[kind](access)
+      if (!eligibility.canRead) return { status: 'forbidden' } as const
       if (action === 'list') {
         function page(rows: NativeToolRow[], nextCursor: string | null) {
           return {
             status: 'ok',
             rows,
             nextCursor,
-            canWrite: !access.archived && (access.canManage || kind === 'expense'),
+            canWrite: eligibility.canWrite,
           } as const
         }
         if (kind === 'task') {
@@ -96,7 +115,7 @@ export function nativeTools(
           const result = await listNativeCalendarEntries(db, tx, scope, input.cursor)
           return page(
             result.records.flatMap((row) =>
-              row.kind === kind && row.cancelledAt === undefined
+              isCurrentCalendarEntry(row, kind)
                 ? [
                     {
                       id: row.id,
@@ -114,7 +133,7 @@ export function nativeTools(
           const result = await listNativeAnnouncements(db, tx, scope, input.cursor)
           return page(
             result.records.flatMap((row) =>
-              row.state === 'published'
+              isPublishedAnnouncement(row)
                 ? [{ id: row.id, title: row.title, body: row.body, version: row.version }]
                 : [],
             ),
@@ -124,11 +143,8 @@ export function nativeTools(
         const result = await listExpenseClaims(db, tx, scope, input.cursor)
         const rows = await Promise.all(
           result.records.map(async (row) => {
-            if (
-              !(access.canManage || row.submitter === subject) ||
-              !(await checkReceipt(row.evidence))
-            )
-              return
+            const readable = await readExpenseClaim(row, access, checkReceipt)
+            if (!readable) return
             return {
               id: row.id,
               title: row.description,
@@ -137,7 +153,7 @@ export function nativeTools(
                 amount: row.amount,
                 currency: row.currency,
                 state: row.state,
-                canReview: access.canManage && !access.archived && row.submitter !== subject,
+                canReview: readable.canReview,
               },
             }
           }),
@@ -171,24 +187,16 @@ export function nativeTools(
       }
       if (kind === 'event' || kind === 'reminder') {
         const store = calendarEntryStore(db, tx, target)
-        if (action === 'create') {
-          if (kind === 'reminder' && input.date === null) return { status: 'invalid' } as const
-          const entry =
-            kind === 'reminder' && input.date !== null
-              ? { id: input.id, kind, title: input.title, date: input.date }
-              : { id: input.id, kind: 'event' as const, title: input.title, date: input.date }
-          return { status: (await manageCalendarEntry({ action, entry }, access, store)).status }
-        }
+        if (action === 'create')
+          return { status: (await createCalendarEntry({ ...input, kind }, access, store)).status }
         if (action === 'edit' || action === 'cancel' || action === 'complete') {
-          const current = await store.read()
-          if (current === null) return { status: 'forbidden' } as const
-          if (current?.kind !== kind) return { status: 'not-found' } as const
           return {
             status: (
               await manageCalendarEntry(
                 action === 'edit' ? { ...input, action: 'reschedule' } : { action, now },
                 access,
                 store,
+                kind,
               )
             ).status,
           }
@@ -210,12 +218,10 @@ export function nativeTools(
       if (kind === 'expense') {
         const store = expenseClaimStore(db, tx, target, scope.ownerGeneration)
         if (action === 'submit') {
-          const amount = expenseMinorUnits(input.amount, input.currency)
-          if (amount === undefined) return { status: 'invalid' } as const
           return {
             status: (
-              await manageExpenseClaim(
-                { ...input, amount, description: input.title },
+              await submitExpenseClaim(
+                { ...input, description: input.title },
                 access,
                 store,
                 checkReceipt,

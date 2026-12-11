@@ -14,7 +14,7 @@ import {
   manageExpenseDraft,
 } from '../../../contexts/finance/contracts/application.ts'
 import {
-  confirmedTools,
+  resolveConversationToolRows,
   type Conversation,
   type Tool,
 } from '../../../contexts/conversation/contracts/application.ts'
@@ -187,30 +187,15 @@ export async function conversationToolOperations(
   }
 }
 
-/** Historical confirmations remain readable without creating resources during queries. */
-export async function readConversationToolRows(
+export function readConversationToolRows(
   db: Firestore,
   tx: Transaction,
   scope: TransactionScope,
   subject: string,
   record: Conversation,
 ) {
-  const rows = confirmedTools(record)
-  if (!rows.length) return rows
-  const operate = await conversationToolOperations(db, tx, scope, subject, record)
-  const resolved = await Promise.all(
-    rows.map(async (row) => {
-      const result = await operate(row, { action: 'read' })
-      if (result.status === 'not-found') return row
-      if (result.status !== 'ok') return undefined
-      if (!result.item) return row
-      return {
-        ...row,
-        item: result.item,
-        completedAt: result.completedAt,
-        expense: result.expense,
-      }
-    }),
-  )
-  return resolved.filter((row) => row !== undefined)
+  return resolveConversationToolRows(record, async () => {
+    const operate = await conversationToolOperations(db, tx, scope, subject, record)
+    return (row) => operate(row, { action: 'read' })
+  })
 }

@@ -80,6 +80,69 @@ test('Tools 原生入口核對主體、來源隔離與歸屬世代', async (t) =
   assert.equal((await nativeTools(owner, task, db)).status, 'forbidden')
 })
 
+test('Tools 清單依來源狀態隱藏取消行程及撤回公告', async (t) => {
+  const db = await organization(t)
+  const scope = { ...target, subject: owner.subject, title: '核對事項' }
+  const event = { ...scope, id: 'event', kind: 'event', date: '2026-12-11' } as const
+  const reminder = { ...event, id: 'reminder', kind: 'reminder' } as const
+  const announcement = { ...scope, id: 'announcement', kind: 'announcement' } as const
+
+  assert.equal((await nativeTools(owner, { ...event, action: 'create' }, db)).status, 'ok')
+  assert.equal((await nativeTools(owner, { ...reminder, action: 'create' }, db)).status, 'ok')
+  assert.equal(
+    (await nativeTools(owner, { ...announcement, action: 'publish', body: '公告內容' }, db)).status,
+    'ok',
+  )
+
+  async function ids(kind: typeof event.kind | typeof reminder.kind | typeof announcement.kind) {
+    const result = await nativeTools(owner, { ...scope, kind, action: 'list' }, db)
+    assert.ok(result.status === 'ok' && 'rows' in result)
+    return result.rows?.map(({ id }) => id)
+  }
+
+  assert.deepEqual(await ids('event'), [event.id])
+  assert.deepEqual(await ids('reminder'), [reminder.id])
+  assert.deepEqual(await ids('announcement'), [announcement.id])
+  assert.equal((await nativeTools(owner, { ...event, action: 'cancel' }, db)).status, 'ok')
+  assert.equal(
+    (await nativeTools(owner, { ...announcement, action: 'withdraw', version: 1 }, db)).status,
+    'ok',
+  )
+  assert.deepEqual(await ids('event'), [])
+  assert.deepEqual(await ids('reminder'), [reminder.id])
+  assert.deepEqual(await ids('announcement'), [])
+})
+
+test('Tools 保留封存提示及日曆拒絕優先順序', async (t) => {
+  const db = await organization(t)
+  const event = {
+    ...target,
+    subject: owner.subject,
+    title: '項目',
+    kind: 'event',
+    date: '2026-12-11',
+  } as const
+  assert.equal((await nativeTools(owner, { ...event, action: 'create' }, db)).status, 'ok')
+  await db.doc('repositories/source').update({ archived: true })
+
+  const list = await nativeTools(owner, { ...event, action: 'list' }, db)
+  assert.ok(list.status === 'ok' && 'canWrite' in list)
+  assert.equal(list.canWrite, false)
+  assert.equal((await nativeTools(owner, { ...event, action: 'cancel' }, db)).status, 'forbidden')
+  assert.equal(
+    (await nativeTools(owner, { ...event, action: 'cancel', kind: 'reminder' }, db)).status,
+    'not-found',
+  )
+  assert.equal(
+    (await nativeTools(owner, { ...event, action: 'create', kind: 'reminder', date: null }, db))
+      .status,
+    'invalid',
+  )
+  const records = await db.collection('scheduleCalendarEntries').get()
+  assert.equal(records.size, 1)
+  assert.equal(records.docs[0]?.get('cancelledAt'), undefined)
+})
+
 test('Schedule 原子提交改期；撤權、過期版次與取消保護同一行程', async (t) => {
   const db = await organization(t)
   const schedule = {
@@ -214,6 +277,18 @@ test('Finance 只能由另一位組織 Owner 核銷；原幣、金額及固定�
     (await performExpenseClaim(reader, { ...target, action: 'read' }, db)).status,
     'not-found',
   )
+  async function listedClaims(subject: string) {
+    const page = await nativeTools(
+      { subject },
+      { ...target, kind: 'expense', action: 'list', subject },
+      db,
+    )
+    assert.ok(page.status === 'ok' && 'rows' in page)
+    return page.rows.map(({ id, expense }) => ({ id, canReview: expense?.canReview }))
+  }
+  assert.deepEqual(await listedClaims(owner.subject), [{ id: target.id, canReview: false }])
+  assert.deepEqual(await listedClaims(reviewer.subject), [{ id: target.id, canReview: true }])
+  assert.deepEqual(await listedClaims(reader.subject), [])
   assert.equal((await performExpenseClaim(owner, approve, db)).status, 'conflict')
   assert.equal((await performExpenseClaim(reader, approve, db)).status, 'forbidden')
   assert.equal((await performExpenseClaim(reviewer, approve, db)).status, 'ok')
@@ -231,6 +306,12 @@ test('Finance 只能由另一位組織 Owner 核銷；原幣、金額及固定�
       record?.get('evidence'),
     ],
     ['approved', reviewer.subject, 'JPY', 12345, evidence],
+  )
+  await db.doc('fileRevisions/revision').delete()
+  assert.deepEqual(await listedClaims(reviewer.subject), [])
+  assert.equal(
+    (await performExpenseClaim(reviewer, { ...target, action: 'read' }, db)).status,
+    'not-found',
   )
 })
 

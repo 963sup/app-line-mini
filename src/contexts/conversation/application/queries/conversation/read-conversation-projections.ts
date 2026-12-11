@@ -1,4 +1,9 @@
-import { awaitingEvidence, candidateSourceText } from '../../../domain/conversation/conversation.ts'
+import { confirmedTools, type Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
+import {
+  awaitingEvidence,
+  candidateSourceText,
+  type Conversation,
+} from '../../../domain/conversation/conversation.ts'
 import type { ReadConversationRows } from '../../ports/out/conversation/read-conversation-rows.ts'
 
 export async function readConversationReviewInbox(subject: string, readRows: ReadConversationRows) {
@@ -83,4 +88,36 @@ export async function readConversationTools(
     items: groups.flatMap((g) => g.items).sort((a, b) => b.at - a.at),
     ...(includeDigestGroups && { digestGroups: groups.map((g) => g.group) }),
   }
+}
+
+/** Keep historical confirmations readable when no destination record has been created. */
+export async function resolveConversationToolRows(
+  record: Conversation,
+  connect: () => Promise<
+    (
+      row: Tool,
+    ) => Promise<
+      | { status: 'ok'; item?: Tool['item']; completedAt?: number; expense?: Tool['expense'] }
+      | { status: 'not-found' | 'forbidden' | 'invalid' | 'conflict' | 'inactive' }
+    >
+  >,
+): Promise<Tool[]> {
+  const rows = confirmedTools(record)
+  if (!rows.length) return rows
+  const read = await connect()
+  const resolved = await Promise.all(
+    rows.map(async (row) => {
+      const result = await read(row)
+      if (result.status === 'not-found') return row
+      if (result.status !== 'ok') return undefined
+      if (!result.item) return row
+      return {
+        ...row,
+        item: result.item,
+        completedAt: result.completedAt,
+        expense: result.expense,
+      }
+    }),
+  )
+  return resolved.filter((row) => row !== undefined)
 }

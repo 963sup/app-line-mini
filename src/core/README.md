@@ -1,6 +1,6 @@
 # 共用核心層
 
-Core 提供與執行框架分離的共用型別、協定與純函式。業務語意與不變量由來源 Context 持有，技術實作由 Infrastructure 提供，Bootstrap 組裝依賴。全庫依賴依[架構規範](../../docs/development/architecture.md)（正在前往 [V2 目標架構](../../docs/development/architecture-change-v2.md)）；本文補充 Core 的開發與安置規則，與 [App 開發規範](../app/README.md) 採一致的章節結構。
+Core 提供與執行框架分離的共用型別、協定與純函式。業務語意與不變量由來源 Context 持有，技術實作由 Infrastructure 提供，Bootstrap 組裝依賴。由下方公開入口定位共用協定與其消費者。
 
 ## 開發基線
 
@@ -53,62 +53,7 @@ command 保留預留位置，由已有具名命令與 OperationContract 承擔�
 
 ## 靜態依賴
 
-```mermaid
-flowchart TD
-  subgraph CONSUMERS["指定消費者（依現行架構矩陣）"]
-    ROUTES["Routes / 傳輸"]
-    BOOT["Bootstrap / 組裝"]
-    CTX["Contexts / 業務"]
-    INFRA["Infrastructure / 技術"]
-  end
-  subgraph CORE["core/"]
-    subgraph OPERATION["操作與事件協定"]
-      OP["operation/"]
-      CMD["command/（預留）"]
-      Q["query/"]
-      EV["event/"]
-    end
-    subgraph ACCESS["身分與資源協定"]
-      ID["identity/"]
-      AUTH["authorization/"]
-      RES["resource/"]
-    end
-    subgraph CONSISTENCY["一致性協定"]
-      TX["transaction/"]
-    end
-  end
-  subgraph EXTERNAL["已使用的外部套件"]
-    VAL["Valibot"]
-  end
-  ROUTES --> OP
-  ROUTES --> RES
-  BOOT --> ID
-  BOOT --> TX
-  CTX --> ID
-  CTX --> RES
-  CTX --> TX
-  CTX -->|"傳輸公開契約"| OP
-  INFRA --> ID
-  INFRA --> TX
-  RES --> VAL
-```
-
-箭頭代表主要合法靜態依賴示例，不是完整消費者 AST 實測圖或 Runtime 呼叫順序。subgraph 只表示責任分組。預留節點沒有 API，不代表應實作。ResourceScope 以型別引用 ResourceRef；外部直接依賴只有 resource 的既有 Valibot 驗證函式。Operation 採 Standard Schema v1 的最小結構；傳輸 Adapter 選擇並執行實際 Schema。上層的實際允許範圍依現行架構矩陣及各目錄規範，不由圖擴權。App 仍使用指定客戶端契約及公開能力，不因 Core 是 Shared 而直接匯入任意 Core 構件。
-
-## 依賴白名單
-
-| 匯入來源 | 允許的 Core 依賴 | 外部依賴 |
-| --- | --- | --- |
-| identity | 必要具名純協定 | 目前無 |
-| operation | 必要具名純協定 | 無 |
-| resource | 必要具名純協定 | Valibot 純驗證 |
-| transaction | 必要具名純協定 | 目前無 |
-| authorization、event、query | 必要具名純協定 | 目前無 |
-| command | 首次實作時依准入規則核對 | 預留，無外部依賴 |
-
-MUST 依解析後的路徑核對 import、import type、re-export、可解析的 dynamic import 及循環。新增同層依賴須有實際消費需求；本表不要求建立相互依賴。新增通用外部工具須明確記錄目的、純度與執行環境，並符合現行架構驗收。
-
-MUST NOT 依賴 App、Routes、Bootstrap、Contexts、Infrastructure、Environments、shadcn、LINE/Firebase SDK 或 TanStack 框架；不得透過間接匯入或 barrel 規避。禁止讀取環境、DOM、網路、持久化、憑證、全域業務狀態或具副作用的執行機制。I/O 協定可定義型別，但實作及執行由實際所有者負責。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從下方具名公開檔案追查相同語意的消費者。既有 Valibot 使用位於 [資源輸入解析](resource/input.ts)。
 
 ## 內部構件分類
 
@@ -207,10 +152,6 @@ Principal 是已驗證身分的表示，並非執行驗證的函式；TypeScript
 - Repository 以事件聯集推導訂閱的參數型別。發布與消費確認仍由既有可靠投遞機制執行。事件 ID 識別已成立的來源事實；消費者名稱識別投遞目標；來源聚合版本才用於同一串流的先後順序。Notification 以來源事件 ID 關聯派送，ConversationEvent 的 ID 則是可編輯或撤回的訊息身分，沿用其來源契約。跨 Context 因果欄位須有具名生產者及消費者再抽取。
 - 必填與選填主體綁定各有純比對函式。Query 的游標終點只表示本次遍歷完成。需計算完整性或投影水位時，由實際查詢定義其來源、範圍及證據，再評估共用。
 
-## 錯誤處理
-
-Core 現有格式解析器的錯誤表示輸入不合法，不代表身分驗證失敗或業務拒絕。維持既有例外與 schema 行為；來源 Context 定義業務拒絕，Routes 映射 HTTP/RPC 回應，App feedback 呈現結果。未經實際共用需求與准入審查，不建立全域錯誤階層、Result wrapper 或重複驗證框架。Operation 的既有錯誤及輸出驗證依 [Operation Contract](operation/README.md) 與[全庫規則](../../AGENTS.md)。
-
 ## 開發範例
 
 | 需求 | 安置 |
@@ -228,22 +169,8 @@ Core 現有格式解析器的錯誤表示輸入不合法，不代表身分驗證
 
 上述安置描述責任，不要求建立新檔案或宣告未實作能力已完成。使用既有協定優先於新增通用抽象。
 
-## 機械化驗收
-
-| 檢查 | 通過條件 |
-| --- | --- |
-| pnpm check:architecture | Core 無反向匯入、越界依賴或循環；預留目錄按現行架構保留 |
-| pnpm typecheck | 共用型別、公開契約及實際消費者型別一致 |
-| pnpm check:contracts | 涉及 Operation 時，具名 ID、傳輸與契約接線符合清冊 |
-| 純函式 / 契約測試 | 格式、邊界、非法輸入與既有相容行為 |
-| 受影響 Context 行為測試 | 共同語意、身分與授權結果不因抽取而改變 |
-| 交易及事件整合測試 | 涉及相關協定時驗證提交、回滾、重送與資料所有權 |
-| pnpm build、pnpm check:bundle | 新增瀏覽器可達依賴時驗證正式建置與隔離 |
-
-AST 只能驗證可辨識的依賴結構，不能單獨證明共同語意、純度、授權與交易正確性。另以來源審查及實際消費者測試核對；新增目標規則需同步檢查現有檢查器覆蓋，不宣稱文件更新等同已通過驗收。
-
 ## 驗收
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選擇架構、型別與受影響契約測試。Operation 變更驗證 check:contracts（已跑 check:architecture 不重複），交易、授權及身分變更依正式入口及整合測試驗收，必要時執行 pnpm verify。操作契約變更時查 [Operation Contract](operation/README.md)。現行規範與 V2 目標不同時，先記錄差異並同步修正相關規範與驗收，不自行擴大匯入權限。
+從公開函式與實際消費者核對格式、非法輸入及相容性。Operation 變更依 [操作契約指南](operation/README.md#操作識別存取與驗收) 驗證傳輸。交易、事件或身分協定變更另查相應用例及整合測試。
 
-ResourceScope 以種類與來源持久 ID 定位；Project 接入時採專案 ID，Owner 與建立世代由來源交易解析。 [群組綁定設計](../../docs/design/line-group-interaction.md)
+共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。

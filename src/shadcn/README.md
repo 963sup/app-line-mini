@@ -1,87 +1,16 @@
 # shadcn/ui 基礎層
 
-提供無業務語意的 UI 原語、通用互動及 registry 支援。依 [AGENTS.md](AGENTS.md)、[現行架構](../../docs/development/architecture.md)及 [V2 目標架構](../../docs/development/architecture-change-v2.md)使用公開構件，不自行擴張匯入權限。
+提供無業務語意的 UI 原語、通用互動及 registry 支援。從下方具名入口查找元件、Hook 與工具。
 
 ## 目錄結構
 
-```text
-src/shadcn/
-├── AGENTS.md
-├── README.md
-├── components/
-│   └── ui/
-│       ├── accordion.tsx
-│       ├── alert-dialog.tsx
-│       ├── alert.tsx
-│       ├── aspect-ratio.tsx
-│       ├── attachment.tsx
-│       ├── avatar.tsx
-│       ├── badge.tsx
-│       ├── breadcrumb.tsx
-│       ├── bubble.tsx
-│       ├── button-group.tsx
-│       ├── button.tsx
-│       ├── calendar.tsx
-│       ├── card.tsx
-│       ├── carousel.tsx
-│       ├── chart.tsx
-│       ├── checkbox.tsx
-│       ├── code-block.tsx
-│       ├── collapsible.tsx
-│       ├── combobox.tsx
-│       ├── command.tsx
-│       ├── context-menu.tsx
-│       ├── dialog.tsx
-│       ├── direction.tsx
-│       ├── drawer.tsx
-│       ├── dropdown-menu.tsx
-│       ├── empty.tsx
-│       ├── field.tsx
-│       ├── hover-card.tsx
-│       ├── input-group.tsx
-│       ├── input-otp.tsx
-│       ├── input.tsx
-│       ├── item.tsx
-│       ├── kbd.tsx
-│       ├── label.tsx
-│       ├── marker.tsx
-│       ├── menubar.tsx
-│       ├── message-scroller.tsx
-│       ├── message.tsx
-│       ├── native-select.tsx
-│       ├── navigation-menu.tsx
-│       ├── pagination.tsx
-│       ├── popover.tsx
-│       ├── progress.tsx
-│       ├── questionnaire.tsx
-│       ├── radio-group.tsx
-│       ├── resizable.tsx
-│       ├── scroll-area.tsx
-│       ├── select.tsx
-│       ├── separator.tsx
-│       ├── sheet.tsx
-│       ├── sidebar.tsx
-│       ├── skeleton.tsx
-│       ├── slider.tsx
-│       ├── spinner.tsx
-│       ├── switch.tsx
-│       ├── table.tsx
-│       ├── tabs.tsx
-│       ├── textarea.tsx
-│       ├── toast.tsx
-│       ├── toggle-group.tsx
-│       ├── toggle.tsx
-│       ├── tooltip.tsx
-│       └── trace.tsx
-├── hooks/
-│   ├── use-highlighted-code.ts
-│   └── use-mobile.ts
-└── lib/
-    ├── highlighter.tsx
-    └── utils.ts
-```
+| 位置 | 內容 |
+| --- | --- |
+| [components/ui/](components/ui/) | 已安裝的 Base Nova 元件 |
+| [hooks/](hooks/) | 響應式及程式碼呈現 Hook |
+| [lib/](lib/) | 具名呈現工具 |
 
-[components.json](../../components.json) 定義 style、CSS 入口與引用 aliases。依 [AGENTS.md](AGENTS.md) 使用官方 registry 構件。需要業務樣式或行為時，在使用端組合元件的 props、slots 和 CSS class。頁面編排由 [routes](../routes/README.md) 管理，應用外框由 [layouts](../app/layouts/README.md) 管理。
+[components.json](../../components.json) 登記 registry、CSS 入口與 aliases。
 
 ## 職責矩陣
 
@@ -94,46 +23,7 @@ src/shadcn/
 
 ## 靜態依賴
 
-```mermaid
-flowchart TD
-  subgraph CONSUMERS["App 公開消費者"]
-    P["pages / layouts"]
-    W["widgets / workflows"]
-    F["features / feedback"]
-    R["Page Routes（依現行矩陣）"]
-  end
-  subgraph UI["shadcn/"]
-    C["components/ui/"]
-    H["hooks/"]
-    L["lib/"]
-  end
-  subgraph EXTERNAL["registry 所需技術"]
-    REACT["React"]
-    BASE["Base UI / registry dependencies"]
-  end
-  P --> C
-  W --> C
-  F --> C
-  R --> C
-  C --> H
-  C --> L
-  C --> REACT
-  C --> BASE
-  H --> REACT
-  L --> REACT
-```
-
-箭頭表示主要合法靜態依賴示例，不是完整 AST 實測圖；subgraph 只表達責任分組。實際依賴以本地 registry 構件、components.json、鎖檔及現行架構矩陣為準。App 主題透過 CSS 變數及既有樣式入口提供，不表示 shadcn 可以反向匯入 App。
-
-## 依賴白名單
-
-| 匯入來源 | 允許 | 禁止 |
-| --- | --- | --- |
-| components/ui/ | registry 所需同層元件、Hooks、工具、React 及鎖定的必要 UI 套件 | App、Routes、Context、業務資料或平台 SDK |
-| hooks/ | registry 所需 React、同層具名通用構件及必要 Browser API | 領域查詢、Session、特權模組 |
-| lib/ | registry 所需通用呈現工具及必要外部依賴 | 服務端業務、I/O Adapter、任意應用程式工具 |
-
-同層依賴以官方 registry 實際接線及無循環為準，不因本表增加自製通用層。禁止反向匯入 App、Routes、Bootstrap、Contexts、Core、Infrastructure、Environments 或 LINE/Firebase SDK。使用者操作由公開 props、slots 及事件回呼注入；樣式從使用端組合。型別匯入、轉匯出及可解析動態匯入同樣遵守邊界。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 [components.json](../../components.json) 的 alias 找元件與 registry 工具。全域 CSS 入口由 [App Styles](../app/styles/globals.css) 提供。
 
 ## 內部構件分類
 
@@ -211,10 +101,6 @@ Shared React 構件需維持 SSR 與 Browser 相容；涉及 DOM、視窗或瀏�
 | TanStack Highlight | [Repository Wiki](../app/features/repository/wiki/repository-wiki.tsx) | 使用明確語言集合為 Markdown 圍欄及獨立程式碼區塊上色。 |
 | Valibot | [Issue Templates](../app/features/repository/issue/issue-templates.tsx)、[Follow RPC](../routes/functions/account/follow/set-follow.functions.ts) | 驗證表單和外部輸入的資料結構，業務規則仍由用例判定。 |
 
-## 錯誤處理
-
-原語只提供通用呈現狀態、可存取名稱、焦點及互動事件。業務錯誤由來源 Feature、Workflow 或 app/feedback 映射；Router 錯誤邊界由 Routes 管理。不得在 registry 內加入業務錯誤碼、重試策略、通知派送或資料請求。保留官方構件既有錯誤與互動行為。
-
 ## 開發範例
 
 | 需求 | 安置 |
@@ -228,21 +114,8 @@ Shared React 構件需維持 SSR 與 Browser 相容；涉及 DOM、視窗或瀏�
 
 範例為責任定位，不宣告全部 registry 元件皆已被產品消費。不得直接修改官方元件、Hooks 或工具，包括整批格式化與自動修正。
 
-## 機械化驗收
-
-| 檢查 | 通過條件 |
-| --- | --- |
-| registry 來源及 CLI 預覽 | Base Nova、檔案、alias 與依賴變更符合既有規則，不覆寫官方來源 |
-| pnpm check:architecture | 無業務層或平台服務反向依賴、無循環 |
-| pnpm typecheck | 本地具名元件、props、alias 與消費者型別正確 |
-| pnpm build、pnpm check:bundle | 正式建置解析 registry aliases，瀏覽器隔離與預算符合既有規範 |
-| 受影響瀏覽器案例 | 鍵盤、焦點、可存取名稱、桌面與行動、主題及既有行為 |
-| 檔案樹核對 | README 清冊與實際 registry 產物一致 |
-
-AST 不足以證明可存取性或官方來源完整性；另需核對 registry 來源及使用端行為。現有檢查器的覆蓋依實際規則判定，不將文件新增視為測試通過。
-
 ## 驗收
 
-從使用到該構件的頁面檢查已支援的主題、桌面與行動版、鍵盤與焦點。共用樣式變更應核對代表性的表單、提示、對話框與導覽畫面。型別與 Production Build 須能解析 registry aliases。
+從 [registry 指南](../../docs/development/shadcn.md) 核對來源、檔名、具名匯出及 aliases。從受影響的使用頁驗證鍵盤、焦點、可存取名稱、桌面與行動版。調整全域樣式時取樣表單、提示、對話框和導覽。
 
-從專案根目錄依影響範圍執行 pnpm check:architecture、pnpm typecheck、pnpm build、pnpm check:bundle 與受影響 Playwright 案例；必要時 pnpm verify。修改前讀本目錄 AGENTS.md，不以 README 取代既有強制規則。
+共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。

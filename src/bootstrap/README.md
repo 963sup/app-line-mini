@@ -1,6 +1,6 @@
 # Bootstrap
 
-依實際用例接線。Bootstrap 是服務端唯一 Composition Root，負責具名操作、依賴注入、事件訂閱及跨域交易組裝，不成為新的業務事實所有者。[架構規範](../../docs/development/architecture.md)（正在前往 [V2 目標架構](../../docs/development/architecture-change-v2.md)）。本文補充本層開發規範，不自行擴大現行匯入權限。
+依實際用例接線。Bootstrap 是服務端唯一 Composition Root，負責具名操作、依賴注入、事件訂閱及跨域交易組裝，不成為新的業務事實所有者。[現行架構](../../docs/development/architecture.md) · [作用域指引](AGENTS.md)
 
 ## 目錄結構
 
@@ -12,18 +12,23 @@ bootstrap/
 │   ├── account/
 │   ├── activity/
 │   ├── automation/
+│   ├── content/
 │   ├── contract/
 │   ├── explore/
+│   ├── finance/
 │   ├── iam/
 │   ├── interaction/
 │   ├── issue/
+│   ├── knowledge/
 │   ├── line-identity/
 │   ├── line-messaging/
 │   ├── notification/
 │   ├── project/
 │   ├── repository-events/
 │   ├── repository/
-│   └── rich-menu/
+│   ├── rich-menu/
+│   ├── schedule/
+│   └── tools/
 ├── dependencies/
 │   ├── account/
 │   ├── contract/
@@ -48,72 +53,7 @@ bootstrap/
 
 ## 靜態依賴
 
-```mermaid
-flowchart TD
-  subgraph ENTRY["routes/ · 正式入口"]
-    RPC["Server Functions"]
-    HTTP["Server Routes / Webhook / Worker / 排程入口"]
-  end
-  subgraph BOOT["bootstrap/ · 組裝根"]
-    ROOT["index.server.ts"]
-    OPS["operations/"]
-    DEPS["dependencies/"]
-    EVENTS["events/"]
-    PRINCIPAL["operations/account/principal.server.ts"]
-  end
-  subgraph CT["contexts/"]
-    subgraph A["Context A"]
-      AU["contracts/application.ts"]
-      AP["contracts/persistence.ts / 具名 Port"]
-      AX["contracts/index.ts / events"]
-    end
-    subgraph B["Context B"]
-      BU["contracts/application.ts"]
-      BP["contracts/persistence.ts / 具名 Port"]
-    end
-  end
-  subgraph INFRA["infrastructure/"]
-    DATA["各資料所有者 Adapter"]
-    LINE["LINE / Firebase 技術 Adapter"]
-    BUS["messaging/event-bus/"]
-  end
-  subgraph FOUNDATION["基礎協定與設定"]
-    CORE["core/"]
-    ENV["environments/"]
-  end
-  RPC --> ROOT
-  HTTP --> ROOT
-  RPC --> OPS
-  HTTP --> OPS
-  ROOT --> PRINCIPAL
-  ROOT --> CORE
-  OPS --> DEPS
-  OPS --> AU
-  OPS --> EVENTS
-  OPS --> LINE
-  DEPS --> AP
-  DEPS --> BP
-  DEPS --> BU
-  DEPS --> DATA
-  DEPS --> CORE
-  EVENTS --> AX
-  EVENTS --> BU
-  EVENTS --> BUS
-  LINE --> ENV
-```
-
-箭頭為主要合法靜態依賴示例，不是 Runtime 呼叫順序或完整 AST 實測圖；subgraph 不授權組內任意匯入。Context A/B 是角色示例，實際關係以[具名跨域契約](../contexts/README.md#具名跨域契約)為準。events 可依現行具名接線使用已組裝 Handler，不得與 operations 形成循環。圖中未畫出的合法細部依賴依下表及現行架構規範判定。
-
-## 依賴白名單
-
-| 匯入來源 | 允許的依賴 | 限制 |
-| --- | --- | --- |
-| index.server.ts | 既有 Principal 入口、Core 必要型別 | 不擴張為全庫操作匯出 |
-| operations/ | Bootstrap 具名依賴、事件接線、Context 公開用例及必要契約、Infrastructure、Core、Environments | 依實際操作消費；不得直接取代來源業務政策 |
-| dependencies/ | 具名 Bootstrap 接線、Context 公開 Port 與必要用例、Infrastructure、Core、Environments | 跨域交易委派資料所有者；不得直接存取他域集合 |
-| events/ | 來源公開事件、已組裝 Handler、具名 Event Bus 及必要公開契約 | 註冊與接線，不自行決定業務效果 |
-
-MUST 核對解析後的 import、import type、re-export、可解析的 dynamic import 及循環。不得反向匯入 App、Routes、shadcn 或 Context 私有實作；不得經間接匯入規避公開入口。具名框架或 SDK 技術能力由 Infrastructure 接入，現有接線差異按 V2 遷移規範處理，不因文件更新自動擴權。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從傳輸入口所呼叫的具名操作往下追查來源用例、Port、交易與 Adapter。提交後的事件接線從 `events/` 開始。
 
 ## 內部構件分類
 
@@ -123,7 +63,7 @@ MUST 核對解析後的 import、import type、re-export、可解析的 dynamic 
 | Dependency provider | dependencies/ 所屬 Context 或跨域能力 |
 | Transaction composition | dependencies/；建立或傳遞共同交易範圍 |
 | Event subscription | events/；來源事件與消費 Handler 接線 |
-| Principal boundary | 既有 index.server.ts 與 account/principal.server.ts |
+| Principal boundary | [index.server.ts](index.server.ts) 與 [operations/account/principal.server.ts](operations/account/principal.server.ts) |
 | 技術 Adapter | Infrastructure |
 | 業務 Command、Query、Event Handler | 來源 Context Application |
 
@@ -160,6 +100,8 @@ flowchart TD
 | [events/repository-event-bus.server.ts](events/repository-event-bus.server.ts) | repositoryEventBus；Repository 事件接線 |
 
 新增公開操作先核對[操作清冊](../../docs/development/operations.md)與[操作契約](../core/operation/README.md)。保留已發布 Operation ID、RPC ID、HTTP 路徑、身分及結果格式。禁止為方便匯入而擴大根 barrel。
+
+直接 Tools 在同一交易取得 Repository 的完整讀權、Owner 資格與歸屬世代，再組裝來源用例及資料 Adapter。Project、Schedule、Content 與 Finance 判定各自讀寫資格及記錄有效性，Routes 持有 RPC 組合格式。[Tools 操作](operations/tools/native.server.ts) · [RPC](../routes/functions/tools/native.functions.ts)
 
 ## 命名規範
 
@@ -200,10 +142,6 @@ Repository 寫入與排程共用事件接線。排程入口協調 Repository 事
 
 LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派送資格依 Account、Interaction、Notification 等來源政策，IAM 依可信 Principal 授權。保留現有 Token Exchange 與 Firebase Session 分離、Webhook Route → Bootstrap → LINE 驗簽 Adapter 接線；驗簽成功後才分派或持久收件。即時 Reply、Push、Service Message 分別遵循既有協定與重試政策，不將所有外部操作套用同一重試策略。排程與 Worker 不得繞過來源用例的業務資格及資料所有權。具體遷移依 [V2](../../docs/development/architecture-change-v2.md) 與 [LINE Integration](../infrastructure/integrations/line/AGENTS.md)。
 
-## 錯誤處理
-
-來源用例決定業務拒絕；Adapter 處理技術錯誤；Routes 映射傳輸結果。Bootstrap 保留錯誤語意、交易回滾及既有接線的診斷資訊，不吞沒業務拒絕或將未確認結果宣告成功。記錄技術失敗時避免輸出憑證及敏感內容；重試依具名操作和可靠投遞契約，不自行建立全域錯誤階層。
-
 ## 開發範例
 
 | 需求 | 安置 |
@@ -218,23 +156,8 @@ LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派�
 
 範例為現有目錄與責任定位，不宣告所有 V2 遷移已完成。
 
-## 機械化驗收
-
-| 檢查 | 通過條件 |
-| --- | --- |
-| pnpm check:architecture | 公開入口、依賴方向、集合所有權、Server 邊界及無循環 |
-| pnpm typecheck | 注入 Port、操作與實際消費者型別一致 |
-| pnpm check:contracts | 操作 ID、傳輸、具名接線符合清冊 |
-| 正式入口測試 | 相同操作的成功、拒絕、錯誤及授權一致 |
-| Firestore Emulator 整合測試 | 跨域提交、版本衝突及回滾 |
-| 事件與 LINE 測試 | 重送、消費者失敗、恢復、驗簽及投遞結果 |
-| pnpm build、pnpm check:bundle | 特權組裝不進入 Browser Bundle |
-
-AST 不足以證明 Bootstrap 沒有業務政策，須配合來源審查與行為測試；V2 新增規則應核對現有檢查器覆蓋。
-
 ## 驗收
 
-執行 `pnpm check:architecture` 並從受影響的入口驗證成功、拒絕與錯誤傳遞。跨域寫入驗證提交與回滾。事件驗證包含重送、消費者失敗以及復原。
+從具名操作的正式入口核對成功、拒絕和回應。交易變更用隔離 Emulator 驗證提交、版本競爭及回滾。事件接線另驗證訂閱者失敗、重送與恢復。
 
-
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別與契約檢查（check:architecture 已含 check:contracts）；跨域交易及事件測試依受影響的交易與訂閱者選擇實際案例。必要時執行 pnpm verify。文件更新不代表已通過實作驗收。
+共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。

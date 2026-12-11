@@ -25,7 +25,7 @@ src/
 
 ## 職責矩陣
 
-| 目錄           | 責任                              | 開發規範                           | 作用域指引                         |
+| 目錄           | 責任                              | 開發導覽                           | 作用域指引                         |
 | -------------- | --------------------------------- | ---------------------------------- | ---------------------------------- |
 | app            | 頁面、互動、版型、流程與樣式      | [README](app/README.md)            | [AGENTS](app/AGENTS.md)            |
 | bootstrap      | 用例、Port、事件與交易組裝        | [README](bootstrap/README.md)      | [AGENTS](bootstrap/AGENTS.md)      |
@@ -38,57 +38,7 @@ src/
 
 ## 靜態依賴
 
-```mermaid
-flowchart TD
-  subgraph ENTRY["routes/"]
-    PAGE["Page Routes"]
-    RPC["Server Functions"]
-    HTTP["Server Routes"]
-  end
-  subgraph APP["app/"]
-    UI["Page / Layout / Widget / Workflow"]
-    F["Feature"]
-  end
-  subgraph TECH["技術與組裝"]
-    B["bootstrap/"]
-    IB["infrastructure/ · Browser Adapter"]
-    IS["infrastructure/ · Server Adapter"]
-  end
-  subgraph CT["contexts/"]
-    CC["公開 client / operations 契約"]
-    C["公開用例與 Port"]
-  end
-  CORE["core/"]
-  ENV["environments/"]
-  PRIM["shadcn/"]
-  PAGE --> UI
-  PAGE --> RPC
-  UI --> F
-  UI --> PRIM
-  F --> PRIM
-  F --> RPC
-  F --> CC
-  F --> IB
-  RPC --> CC
-  HTTP --> CC
-  RPC --> B
-  HTTP --> B
-  B --> C
-  B --> IS
-  B --> ENV
-  B --> CORE
-  IS --> C
-  IS --> CORE
-  IS --> ENV
-  IB --> ENV
-  C --> CORE
-```
-
-箭頭是主要允許靜態依賴的摘要，不是 Runtime 呼叫順序、完整 AST 或擴權依據。Page Route → App 與 Feature → RPC 是不同模組的依賴，不允許循環；Browser Adapter 不得載入 Server Adapter 或特權環境。完整規則依 [架構矩陣](../docs/development/architecture.md#靜態依賴) 與各層 README；跨 Context A/B 模式見 [Contexts](contexts/README.md#靜態依賴)。
-
-## 依賴白名單
-
-依現行架構矩陣及目標目錄規則核對解析後的 import、import type、re-export、可解析 dynamic import。只使用指定公開面，不從摘要圖推導權限；禁止跨層私有匯入及循環。跨域依[具名跨域契約](contexts/README.md#具名跨域契約)。
+依 [現行靜態依賴矩陣](../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../docs/development/ast.md) 核對。依各層公開入口追蹤匯入。跨 Context 消費者從 [具名協作與直接匯入登記](contexts/README.md#具名跨域契約) 開始。
 
 ## 內部構件分類
 
@@ -144,11 +94,7 @@ Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許
 | 業務不變量、操作及驗收 | [領域文件閱讀索引](contexts/README.md#領域文件閱讀索引)所列來源章程、詞彙、模型及 Port |
 | 工具與版本             | [開發指南](../docs/development/README.md)、[package.json](../package.json)、鎖檔       |
 
-README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適用的約束。架構衝突以現行矩陣、實作與驗收證據處理。
-
-## 錯誤處理
-
-依 [src 指引](AGENTS.md) 保留可公開的診斷，於協定邊界處理錯誤。
+README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適用的約束。遇到實作與生效架構不符，從來源與驗收證據定位差異。
 
 ## 開發範例
 
@@ -179,10 +125,6 @@ README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適�
 
 以資源清單為例，頁面以 Session 主體與篩選範圍建立查詢鍵，RPC 驗證輸入後交由 Bootstrap 核對主體，Explore 再透過注入的來源查詢讀取當前授權。指定 Owner 時直接查該來源。未指定時才探索跨 Owner 範圍。調整此路徑時，用 Explore 純測試驗證游標與範圍，再用隔離 Emulator 驗證來源撤權後的重讀。[App 查詢鍵](app/features/explore/query-keys.ts) · [Bootstrap 接線](bootstrap/operations/explore/all/list-global-resources.server.ts) · [來源分頁驗收](../tests/integration/global-resource-pages.test.ts)
 
-## 機械化驗收
-
-依 [pnpm 開發指引](../docs/development/pnpm.md#驗收入口) 選用 適用的 pnpm check:architecture（已含 check:contracts）、pnpm typecheck、pnpm build、pnpm check:bundle 與受影響行為測試。跨域及交易另核對來源契約；AST、圖譜與行為測試各有覆蓋範圍，不以文件或圖示代替實際結果。
-
 ## 驗收
 
-遵守[驗收入口](../docs/development/pnpm.md#驗收入口)，記錄命令、範圍、退出碼及未完成原因。文件改動核對路徑、錨點、命令及對應文件；需要完整跨層行為驗收時執行 pnpm verify。
+文件變更核對相對路徑、錨點、公開入口及命令。依賴或契約變更用 `pnpm check:architecture`，其中包含 `check:contracts`。其餘檢查按作用域和變更風險從 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選用。

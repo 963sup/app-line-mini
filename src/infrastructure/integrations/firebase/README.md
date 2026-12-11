@@ -10,6 +10,7 @@ src/infrastructure/integrations/firebase/
 │   │   └── session-http.server.ts
 │   ├── firestore/
 │   │   ├── firestore.server.ts
+│   │   ├── query-documents.server.ts
 │   │   └── transaction-scope.server.ts
 │   └── app.server.ts
 ├── client/

@@ -1,14 +1,21 @@
 import { changeProjectTask, type ProjectTaskCommand } from '../../../domain/task/task.ts'
 import type { ProjectTaskStore } from '../../ports/out/task/task-store.ts'
 
+type RepositoryAccess = { canManage: boolean; archived: boolean }
+
+/** Read and write eligibility for repository-scoped tasks. */
+export function projectTaskAccess({ canManage, archived }: RepositoryAccess) {
+  return { canRead: canManage, canWrite: canManage && !archived }
+}
+
 /** A Project worklist adopts source facts after authorization, without choosing or changing a Project container. */
 export async function manageProjectTask(
   command: ProjectTaskCommand,
-  access: { canManage: boolean; archived: boolean },
+  access: RepositoryAccess,
   store: ProjectTaskStore,
 ) {
-  if (!access.canManage || (command.action !== 'read' && access.archived))
-    return { status: 'forbidden' } as const
+  const { canRead, canWrite } = projectTaskAccess(access)
+  if (command.action === 'read' ? !canRead : !canWrite) return { status: 'forbidden' } as const
   const current = await store.read()
   if (current === null) return { status: 'forbidden' } as const
   if (command.action === 'read')

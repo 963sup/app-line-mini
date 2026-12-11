@@ -4,15 +4,15 @@
 
 ## 現行架構基準
 
-2026-12-11 採用 0022 架構穩定性複核完成後的工作樹為產品演進基準。本次從當前工作樹取證，Git HEAD 為 `f8c3745`，取證範圍包含工作樹上的實作及清冊。[V2 複核證據](architecture-change-v2.md#0022-架構穩定性複核)
+產品演進沿用 0022 架構穩定性複核的生效規則。下表以 2026-12-11 的 `00ceed2` 工作樹重新盤點目前實作及清冊，歷次數值與本輪驗收各自記錄。[0022 複核](architecture-change-v2.md#0022-架構穩定性複核) · [現行架構複核](architecture-change-v2.md#現行架構複核)
 
 | 基準項目 | 數量 | 計數口徑與所有權來源 |
 | --- | ---: | --- |
 | Bounded Context | 15 | 現行章程及 Domain Map 的 Context 清冊。[Context 清冊](../../src/contexts/domain-map.md#bounded-contexts界限上下文) |
-| Domain Module | 43 | `src/contexts/<context>/domain/<module>/` 下有生產 TypeScript 的具名模組。[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map) |
+| Domain Module | 46 | `src/contexts/<context>/domain/<module>/` 下有生產 TypeScript 的具名模組。[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map) |
 | 具名跨域依賴 | 12 | 以消費檔案與供應 Context 配對去重，和直接匯入登記逐筆相符。Bootstrap 注入及事件接線依各域協作契約核對。[直接匯入登記](../../src/contexts/context-mapping.json) · [執行期協作](../../src/contexts/README.md#具名跨域契約) |
-| 框架入口 | 157 | AST 辨識的 97 個 File Route、1 個根路由及 59 個 Server Function 宣告。[路由與操作清冊](operations.md#傳輸入口與意圖的雙向對照) |
-| Firestore 根集合所有權 | 55 | 逐域比對集合名稱與唯一所有者，以各 Context 的 `firestore-collections.json` 為準。[集合清冊索引](../../src/contexts/README.md#領域文件閱讀索引) |
+| 框架入口 | 159 | AST 辨識的 97 個 File Route、1 個根路由及 61 個 Server Function 宣告。[路由與操作清冊](operations.md#傳輸入口與意圖的雙向對照) |
+| Firestore 根集合所有權 | 58 | 逐域比對集合名稱與唯一所有者，以各 Context 的 `firestore-collections.json` 為準。[集合清冊索引](../../src/contexts/README.md#領域文件閱讀索引) |
 
 本次以 `node tests/architecture/architecture.ts --view` 取出 AST 並與清冊核對。數字供架構變更前後比較。治理依事實所有權、授權、交易與契約相容性判定，機械檢查沿用既有命令。
 
@@ -49,6 +49,7 @@ src/
 flowchart TD
   R[Page Routes] -->|Props 與連結插槽| P[App Pages]
   R --> F[領域 UI 與應用能力]
+  R -->|Loader 具名查詢| RPC
   R -->|導覽與 Outlet 插槽| L[Layouts]
   P --> F
   P --> L
@@ -81,7 +82,7 @@ flowchart TD
 
 | 匯入方                          | 可使用的公開介面                                                                                                                                    |
 | ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page Routes                     | App 的具名頁面、Layout、Feature 入口、shadcn、樣式、客戶端契約及其他頁面路由。                                                                      |
+| Page Routes                     | App 的具名頁面、Layout、Feature 入口、shadcn、樣式、客戶端契約及其他頁面路由。Loader 可呼叫具名查詢 Server Function。                                                                      |
 | App Pages                       | 公開 Layout、Widget、Workflow、Feature、shadcn、客戶端契約及共用呈現工具。                                                                          |
 | App Layouts                     | 公開 Layout、Widget、Workflow、Feature、shadcn、客戶端契約及共用呈現工具。                                                                          |
 | App Widgets                     | 公開 Widget、Workflow、Feature、客戶端契約、shadcn 及共用呈現工具。                                                                                 |
@@ -95,6 +96,8 @@ flowchart TD
 | Environments、shadcn           | 同層模組與各自的外部工具。                                                                                                                          |
 
 具名 Context 公開面由 `contracts/index.ts`（跨域契約）、`contracts/client.ts`（瀏覽器模型）、`contracts/application.ts`（組裝用例）、`contracts/persistence.ts`（Adapter Port、資料模型與不變量）和 `contracts/operations/`（單一用例的傳輸 schema）組成。依實際消費面提供公開檔案。領域事件、活動模型及合約文件格式保留原有具名公開契約。
+
+現有 Feature 表單可使用具名、可安全進入瀏覽器的 Operation Schema，例如 Project 視圖表單。跨 Context 的 Tools RPC 在 Routes 組合傳輸欄位，Application 契約保存各來源用例輸入與資格。Workspace Shell 可建立原生 Query Client 並掛載 Provider，Feature 仍持有查詢與異動。[Project 視圖表單](../../src/app/features/project/views/project-view-form.tsx) · [Tools Schema](../../src/routes/functions/tools/native-input.ts) · [Workspace Shell](../../src/app/layouts/workspace/workspace-shell.tsx)
 
 ## 領域模組
 

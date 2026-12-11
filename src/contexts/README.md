@@ -1,6 +1,6 @@
 # 限界上下文目錄
 
-Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain Map](domain-map.md)，本文負責六邊形構件安置、公開契約、依賴及具名協作。各 Context 的章程與通用語言記錄業務邊界及交付狀態。遵循[共同規則](AGENTS.md)、[現行架構](../../docs/development/architecture.md)及 [V2 目標架構](../../docs/development/architecture-change-v2.md)；本文不自行擴大現行匯入權限。
+Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain Map](domain-map.md)，本文負責六邊形構件安置、公開契約、依賴及具名協作。各 Context 的章程與通用語言記錄業務邊界及交付狀態。從下方索引進入來源章程、詞彙、模型及操作。
 
 ## 領域文件閱讀索引
 
@@ -105,80 +105,7 @@ src/contexts/<context>/
 
 ## 靜態依賴
 
-```mermaid
-flowchart TD
-  subgraph ENTRY["公開消費者"]
-    UI["App / Browser"]
-    R["Routes"]
-    O["Bootstrap operations / dependencies"]
-    S["Bootstrap events"]
-    I["Infrastructure Adapters"]
-    BUS["Event Bus"]
-  end
-  subgraph CT["contexts/"]
-    subgraph A["Context A · 消費能力 / 發布事件"]
-      AC["contracts/client.ts"]
-      AT["contracts/operations/"]
-      AU["contracts/application.ts"]
-      AX["contracts/index.ts / events"]
-      AP["contracts/persistence.ts / 具名 Port"]
-      AA["application/"]
-      AD["domain/"]
-      AO["application/ports/"]
-    end
-    subgraph B["Context B · 來源能力 / 消費事件"]
-      BX["contracts/index.ts"]
-      BU["contracts/application.ts"]
-      BP["contracts/persistence.ts / 具名 Port"]
-      BA["application/"]
-      BD["domain/"]
-      BO["application/ports/"]
-    end
-  end
-  CORE["core/"]
-  UI --> AC
-  R --> AT
-  O --> AU
-  O --> AP
-  O --> BU
-  O --> I
-  S --> AX
-  S --> BU
-  S --> BUS
-  AU --> AA
-  AA --> AD
-  AA --> AO
-  AP --> AO
-  AA -->|"已登記的跨域契約"| BX
-  BU --> BA
-  BA --> BD
-  BA --> BO
-  BP --> BO
-  BA -->|"已登記的整合事件契約"| AX
-  I --> AP
-  I --> BP
-  AA --> CORE
-  BA --> CORE
-  AD --> CORE
-  BD --> CORE
-```
-
-箭頭為主要靜態依賴示例，不是 Runtime 呼叫順序或完整 AST 清冊。subgraph 表示責任歸屬，不授權組內任意匯入。A/B 是角色示例，不表示所有配對都可雙向依賴；不得形成模組循環。B 的 client、operations 等公開面依需求存在，圖省略。事件發布者不匯入訂閱者；訂閱者消費來源事件契約。跨域協作的 Runtime 見「業務狀態與一致性管理」。
-
-## 依賴白名單
-
-| 匯入來源 | 允許依賴 | 禁止依賴 |
-| --- | --- | --- |
-| domain/ | 同域純業務構件、Core、已登記的必要純跨域契約 | Application、I/O 實作、傳輸 schema |
-| application/ | 同域 Domain、Port、必要契約、Core、已登記跨域契約 | 他域私有用例、Adapter、Bootstrap、傳輸 schema |
-| application/ports/ | 必要純型別、同域模型與 Core、已登記跨域契約 | 具體 Adapter、呼叫端用例、SDK |
-| contracts/index.ts、contracts/events/ | 來源公開型別、純業務契約、整合事件 | 私有用例實作及特權技術模組 |
-| contracts/client.ts | Browser-safe 模型與必要純契約 | 特權模組及服務端用例 |
-| contracts/operations/ | 輸入輸出 schema、Operation metadata、必要純契約 | 用例實作、Adapter、特權環境 |
-| contracts/application.ts | 同域具名用例及必要契約 | Bootstrap、Infrastructure |
-| contracts/persistence.ts | 同域 Port、必要模型與不變量 | Adapter 實作、Bootstrap |
-
-跨 Context 只使用來源 contracts/index.ts 或現行規範明確指定的具名契約；不得藉 barrel、型別匯入、動態匯入或間接依賴規避所有權。Domain 與 Application 不得匯入 App、Routes、Bootstrap、Infrastructure、Environments 或平台 SDK。必要純驗證工具依現行架構規範使用。禁止循環。遇到 V2 與現行檢查差異先記錄並同步修正，不自行新增例外。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從下方公開入口識別各類消費者。核對某筆跨域靜態匯入時，以 [直接匯入登記](context-mapping.json) 定位消費檔案與來源契約。要求執行期注入或訂閱時，循 [具名跨域契約](#具名跨域契約) 找 Bootstrap 接線。 Context 內部構件的安置另見 [Context 結構指南](../../docs/development/context-structure.md)。
 
 ## 內部構件分類
 
@@ -336,10 +263,6 @@ Repository 提供按 Owner 查閱的清單，以及依直接授權取得的最�
 - **MUST** 搜尋涵蓋 Project 或其項目時，分別套用 Project 與來源資源的可見性。
 - **MUST NOT** 因使用者能找到 Project 而顯示其無權讀取的來源摘要。
 
-## 錯誤處理
-
-來源用例定義業務拒絕與合法狀態轉移；技術 Adapter 映射 I/O 失敗，Routes 依既有協定映射傳輸結果，App 呈現回饋。不得以 UI 狀態、錯誤吞沒、快取或來源資料存在代替授權。跨域部分成功、重試、版本衝突、結果未確認需按具名契約定義；不另建全庫錯誤階層。遵守[根層規則](../../AGENTS.md)。
-
 ## 開發範例
 
 | 需求 | 安置 |
@@ -352,28 +275,11 @@ Repository 提供按 Owner 查閱的清單，以及依直接授權取得的最�
 | IssueClosed 通知 | Notification Event Handler；Repository 公開事件 |
 | 搜尋結果授權 | Explore 與來源 Context / IAM |
 
-## 機械化驗收
-
-| 檢查 | 通過條件 |
-| --- | --- |
-| pnpm check:architecture | 公開入口、跨域依賴、集合所有權及循環符合規範 |
-| pnpm typecheck | 用例、Port、契約及消費者型別一致 |
-| pnpm check:contracts | Operation ID、HTTP/RPC 接線與清冊一致 |
-| Domain / Application 測試 | 合法、不合法、授權、版本及業務不變量 |
-| 整合測試 | 交易回滾、來源讀寫、跨域授權、事件重送及冪等 |
-| 正式入口測試 | 相同業務操作的適用傳輸結果與授權一致 |
-
-AST 不能單獨證明業務語意、授權及原子性。依各章程與實際消費者驗證；新增 V2 規則需核對檢查器覆蓋。
-
 ## 驗收
 
-公開型別、伺服器接點及 UI 定義見[全庫架構規範](../AGENTS.md)。有效的跨域協作可由[上下文映射](#具名跨域契約)追到雙方契約。執行 `pnpm check:architecture` 與受影響的行為測試。
+依 [領域文件閱讀索引](#領域文件閱讀索引) 找來源章程和測試。先驗證受影響的規則、用例及公開契約。交易與跨域協作按 [整合測試指引](../../tests/integration/AGENTS.md) 用隔離 Emulator 驗證撤權、競爭、回滾及重送。
 
-[領域模組清冊、搬移對照與一致性邊界](../../docs/archive/domain-modules.md)
-
-[全庫目錄分類規範](../../docs/development/context-structure.md)
-
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選型別檢查；純規則以 node --test 執行，Firestore 整合測試由 pnpm firebase:exec 啟動隔離 Emulator。修改 tests/integration 時遵守 [整合測試規則](../../tests/integration/AGENTS.md)。必要時 pnpm verify；不得將文件更新視為實作驗收通過。
+共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
 
 ## 歷次取證紀錄
 

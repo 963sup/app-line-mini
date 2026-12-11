@@ -1,9 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query'
 import type { ComponentProps } from 'react'
-import { ConversationTools } from '../../features/conversation'
+import { ConversationTools, conversationToolsKey } from '../../features/conversation'
 import { RepositoryEvidencePicker } from '../../features/repository'
 import { NativeTools } from './native-tools'
-import { nativeToolsKey } from './query-keys'
+import { nativeToolsKey } from '../../features/tools/native'
 
 const nativeKinds = {
   tasks: 'task',
@@ -26,16 +26,15 @@ export function ToolsWorkspace({
 }) {
   const client = useQueryClient()
   const kind = view in nativeKinds ? nativeKinds[view as keyof typeof nativeKinds] : undefined
+  const renderEvidencePicker = (repositoryId: string) => (
+    <RepositoryEvidencePicker scope={{ subject, repositoryId }} />
+  )
   return (
     <ConversationTools
       view={view}
       subject={subject}
       onChanged={() => client.invalidateQueries({ queryKey: nativeToolsKey(subject) })}
-      renderEvidencePicker={
-        view === 'expenses'
-          ? (repositoryId) => <RepositoryEvidencePicker scope={{ subject, repositoryId }} />
-          : undefined
-      }
+      renderEvidencePicker={view === 'expenses' ? renderEvidencePicker : undefined}
     >
       {kind && (
         <NativeTools
@@ -45,6 +44,8 @@ export function ToolsWorkspace({
           owners={owners}
           defaultOwner={repositoryScope?.ownerId ?? defaultOwner}
           defaultRepository={repositoryScope?.repositoryId}
+          onChanged={() => client.invalidateQueries({ queryKey: conversationToolsKey(subject) })}
+          renderEvidencePicker={renderEvidencePicker}
         />
       )}
     </ConversationTools>

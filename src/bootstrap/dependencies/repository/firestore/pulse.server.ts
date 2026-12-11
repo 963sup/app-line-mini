@@ -1,14 +1,7 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import { listRepositoryParticipants } from '../../../../contexts/repository/contracts/persistence.ts'
-import type {
-  IssueClosed,
-  RepositoryEvent,
-} from '../../../../contexts/repository/contracts/index.ts'
+import { readPulse } from '../../../../contexts/repository/contracts/application.ts'
+import type { RepositoryEvent } from '../../../../contexts/repository/contracts/index.ts'
 import { firestoreRepositories } from './repository.server.ts'
-import {
-  pulseWindow,
-  summarizePulse,
-} from '../../../../contexts/repository/contracts/persistence.ts'
 
 export function readRepositoryPulse(
   db: Firestore,
@@ -17,30 +10,16 @@ export function readRepositoryPulse(
   days: 7 | 30,
   now = Date.now(),
 ) {
-  const { from, until } = pulseWindow(days, now)
   return db.runTransaction(
     async (tx) => {
       const access = await firestoreRepositories(db).permission(tx, repositoryId, subject)
-      if (!access?.canRead) return { status: 'not-found' } as const
-      const events = db.collection('repositories').doc(repositoryId).collection('events')
-      const snapshot = await tx.get(
-        events.where('occurredAt', '>=', from).where('occurredAt', '<', until),
-      )
-      const activities = snapshot.docs.map((doc) => doc.data() as RepositoryEvent)
-      const closures = activities.filter(
-        (event): event is IssueClosed => event.type === 'issue.closed',
-      )
-      const participants = listRepositoryParticipants(
-        activities,
-        (ownerId, actorId) =>
-          ownerId === access.ownerId &&
-          access.organizationMember &&
-          (actorId === subject || access.owner),
-      )
-      return {
-        status: 'ok',
-        pulse: { ...summarizePulse(closures, from, until), participants },
-      } as const
+      return readPulse(subject, days, now, access, async (from, until) => {
+        const events = db.collection('repositories').doc(repositoryId).collection('events')
+        const snapshot = await tx.get(
+          events.where('occurredAt', '>=', from).where('occurredAt', '<', until),
+        )
+        return snapshot.docs.map((doc) => doc.data() as RepositoryEvent)
+      })
     },
     { readOnly: true },
   )

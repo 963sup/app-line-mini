@@ -639,3 +639,45 @@ Tools 沿用既有 LINE 群組操作入口，新增目的域日期修改、Sched
 #### Tools 直接操作
 
 五個既有頁面提供按帳戶及儲存庫定位的直接管理入口。Project 工作清單與 Schedule 日期安排沿用採納時使用的集合和轉移規則。Content 公告在相同發布資源上按版次編輯或撤回。Finance 表單選擇同庫固定收據後送入既有申報及獨立核銷，正式案件可由適格操作者從任一入口查閱。群聊採納記錄維持來源資格查核與原歸屬世代；直接清單不讀出受群聊來源限制的候選或衍生項目。兩個畫面投影在操作後均依同一目的域狀態重新讀取。[操作清冊](operations.md) · [瀏覽器旅程](../../tests/browser/line-group-notifications.spec.ts)
+
+### 現行架構複核
+
+2026-12-11 以 `00ceed2` 為取證基準。Graphify 的索引 SHA 與工作樹起點一致，使用依賴與反向消費者定位 Conversation 接線。Repomix 1.19.0 封裝 Core、Bootstrap 與各 Context 章程，共 158 個檔案。TypeScript Native LSP 7.0.2 驗證 `resolveConversationToolRows`、`readExpenseClaim`、`repositoryEvents` 和 `withPrincipal` 的定義。既有 AST 掃描 1,138 個 TypeScript 檔案，生產視圖辨識 1,069 個模組、15 個 Context、46 個 Domain Module。修正前後的依賴引用為 3,106 與 3,107 筆，均有 12 筆直接跨域匯入、159 個框架入口與 58 個根集合所有者。HTTP 清冊有 37 組方法及路徑。[現行架構基準](architecture.md#現行架構基準) · [AST 檢查](../../tests/architecture/architecture.ts)
+
+| 分類 | 條款、實際路徑與根因 | 處理及證據 |
+| --- | --- | --- |
+| 現行規範違規 | 現行「領域模組」與「執行流程」由來源用例判定業務結果。原 `readConversationToolRows` 由 Tools 和每日摘要呼叫，Bootstrap 在接上目的域用例後，自行決定缺少目的資料、資格拒絕和失效如何影響已確認事項。歷史相容投影曾與交易接線放在同一函式。 | Conversation 的 `resolveConversationToolRows` 持有結果取捨。Bootstrap 經公開 Application 契約傳入原交易上的目的讀取，維持歷史回退及失效略過。Graphify 確認兩個消費者，LSP 解析至 Conversation，Emulator 覆蓋 Tools 與摘要的來源撤回、重送及分頁。[Tools／摘要接線](../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts) · [Conversation 查詢](../../src/contexts/conversation/application/queries/conversation/read-conversation-projections.ts) |
+| 現行規範違規 | 全庫「以當前來源授權決定明細、清單」與 Finance 作用域要求固定證據。Tools RPC → `nativeTools` → `listExpenseClaims` 曾在 Bootstrap 重複寫入申請人、Owner、證據與核銷提示判定。Finance 明細走 HTTP → `performExpenseClaim` → `manageExpenseClaim`，兩條入口各自維護讀取政策。 | Finance 的 `readExpenseClaim` 供清單和單筆使用，沿用原 Repository 資格與同一交易的收據檢查。LSP 解析到 Finance。隔離案例核對申請人、另一位 Owner、一般讀者，以及固定證據刪除後兩條用例的結果。[Tools 組裝](../../src/bootstrap/operations/tools/native.server.ts) · [Finance 用例](../../src/contexts/finance/application/commands/expense-claim/manage-expense-claim.ts) · [交易案例](../../tests/integration/context-activation.test.ts) |
+| 文件漂移 | 現行「架構基準」表沿用 0022 當時的 43／157／55。現有 Domain、`createServerFn` 與集合清冊已有新增用例，數值未隨實作更新。現行「靜態依賴」表也缺少同文件「頁面與導航」已允許的 Loader 查詢入口。 | 以 AST 重取數值，框架入口為 97 個 File Route、1 個根路由及 61 個 Server Function。明列 Loader 使用具名查詢 Server Function。歷史驗收保留供比較。[現行矩陣](architecture.md#靜態依賴) · [頁面與導航](architecture.md#頁面與導航) · [AST](../../tests/architecture/architecture.ts) |
+| 待採納的 V2 驗收規則 | 「機械化驗收規則」將 Bootstrap 業務所有權、交易重送及正式 Browser Bundle 列為分別驗收的條件。既有 AST 掃描路徑與宣告，無法從合法匯入判斷回傳分支的語意。 | 以兩條 Tools 路徑的來源查讀及定向 Emulator 補足證據。維持 M06 既有生效範圍。正式 Browser Bundle、真機 LINE 及其他 M05 條件各依適用範圍驗收。[M05／M06](#v2-遷移與驗收矩陣) · [V2 驗收規則](#機械化驗收規則) |
+| 驗收缺口 | 「Runtime Isolation」與「Real LINE Acceptance」需要當前正式建置產物及受控實機結果。`vite.config.ts` 的 Import Protection 和 `startInstance` 的 RPC CSRF 設定只提供靜態接線證據。 | 本輪未執行正式 Build、Bundle、Playwright 或真機 LINE。Firebase Rules 僅回查來源及 Emulator 載入，缺少本輪逐條直接用戶端 Rules 驗收。[Vite](../../vite.config.ts) · [Start](../../src/start.ts) · [Firestore Rules](../../src/infrastructure/integrations/firebase/deployment/firestore/firestore.rules) |
+
+全庫依賴檢查涵蓋 Core 公開機制、Bootstrap 入口、各 Context 的直接跨域匯入、Infrastructure SDK／集合所有權、App 公開入口和 Routes。代表路徑另追到執行責任。Core 的 `matchesRequiredSubject` 比對已驗證主體，業務授權仍由來源用例持有。Repository 事件的 `publish` 在來源交易建立事實和投遞紀錄，`consume` 在自己的交易呼叫 Bootstrap 登記的訂閱者後確認完成。Inbox 的 `inboxOptions` 經正式 RPC 讀取，Account 的 Snapshot 經 Firebase Client 與 Security Rules 接線。[Core 比對](../../src/core/authorization/expected-subject.ts) · [事件訂閱](../../src/bootstrap/events/repository-event-bus.server.ts) · [事件 Adapter](../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts) · [Inbox Query](../../src/app/features/notification/inbox/inbox-query.ts) · [Account Snapshot](../../src/app/features/account/directory/account-directory.ts)
+
+`pnpm check:architecture`（含操作契約）、`pnpm check:api-docs`、`pnpm typecheck` 均通過。架構邊界、操作契約及 Conversation 已確認來源投影共 5 項純測試通過。預設 Firestore 埠 8080 遭占用，改以獨立本機埠啟動 Emulator。Conversation、Repository 事件重試與 Context 啟用共 15 項通過，Finance 修改後另重跑 1 項並通過，兩次隔離命令皆以 0 結束。[Conversation](../../tests/integration/line-conversation.test.ts) · [Repository 重試](../../tests/integration/retry-repository-events.test.ts) · [Context 啟用](../../tests/integration/context-activation.test.ts)
+
+
+### Tools 邊界補查
+
+沿用 `00ceed2` 作為索引起點，並回查工作樹。Graphify 確認 LINE Tools 與每日摘要共同使用 Conversation 接線。Repomix 1.19.0 封裝當時的 28 份 README 與 Tools 展開路徑，共 37 個檔案。28 份 README 的相對檔案連結逐一解析。新增 RPC Schema 模組後，AST 檢查涵蓋 1,139 個 TypeScript 檔案，生產視圖含 1,070 個模組、3,107 筆依賴引用與 58 個根集合所有者，操作契約及 HTTP 清冊檢查通過。[架構基準](architecture.md#現行架構基準) · [AST](ast.md)
+
+| 分類 | 條款與調整 | 定向證據 |
+| --- | --- | --- |
+| 業務職責越界 | 依現行「領域模組」及 `src/AGENTS.md`，Schedule 負責日曆種類及取消狀態，Content 負責公告披露狀態。`nativeTools` 經兩域的公開 Application 契約使用 `isCurrentCalendarEntry`、`isPublishedAnnouncement`。保留頁面游標、列結構、原查詢範圍及交易。 | Native LSP 7.0.2 定位 Schedule 判定。整合案例從直接入口建立、讀取和取消日曆項目，以及發布和撤回公告。[組裝](../../src/bootstrap/operations/tools/native.server.ts) · [Schedule](../../src/contexts/schedule/ports.md) · [Content](../../src/contexts/content/ports.md) |
+| 職責錯置 | 依 Routes 的傳輸驗證責任，`nativeToolsInput` 移到具名 RPC 旁。Bootstrap 只接收已驗證的操作輸入，RPC 維持相同 Schema、方法及公開型別。依 App 的 Feature 與 Workflow 分工，Tools Feature 公開 `nativeToolsKey`，Workflow 繼續協調直接操作及群聊結果的交互重讀。 | Native LSP 7.0.2 定位 RPC Schema 與 Feature 查詢鍵。型別、正式 Build 和 Bundle 檢查通過。[RPC](../../src/routes/functions/tools/native.functions.ts) · [Feature](../../src/app/features/tools/native/index.ts) · [Workflow](../../src/app/workflows/tools/tools-workspace.tsx) |
+| 文件漂移 | 現行依賴矩陣允許 Loader 使用具名查詢 RPC，依賴圖補上相同方向。Routes 和 App README 登記 Tools 的公開入口。 | 架構及操作契約清冊檢查通過。[靜態依賴](architecture.md#靜態依賴) · [Routes](../../src/routes/README.md) · [App](../../src/app/README.md) |
+
+定向驗收涵蓋 15 個案例。13 個在 Firestore 隔離埠通過，另外 2 個在 Auth、Firestore 與 Storage 同時啟動時通過，包含先前因缺少 Auth 而失敗的 Content HTTP 案例，以及新增的直接 Tools 清單案例。正式 Build 與 Bundle 檢查通過。其他 V2 生效條件仍依遷移矩陣，部署及受控 LINE 真機交付待各自驗收。[整合案例](../../tests/integration/context-activation.test.ts) · [V2 遷移與驗收矩陣](#v2-遷移與驗收矩陣)
+
+### 資格、呈現與文件複核
+
+| 分類 | 規範與處理 | 驗證 |
+| --- | --- | --- |
+| 業務職責越界 | 依 Bootstrap 作用域的來源資格及拒絕口徑規則，直接 Tools 的清單資格及寫入提示使用 Project、Schedule、Content、Finance 的具名判定。Schedule 持有曆日輸入與種類比對，Finance 持有原幣轉換及會員資格的先後次序。Bootstrap 保留已驗證主體、完整來源讀取、Owner 對應、歸屬世代、收據存在性依賴及交易接線。 | Native LSP 7.0.2 定位 Schedule 與 Finance 用例。定向案例驗證正確種類在封存時回傳 forbidden，異種類回傳 not-found，無日期提醒仍回傳 invalid，且拒絕不改已存在的行程。[操作](../../src/bootstrap/operations/tools/native.server.ts) · [整合驗收](../../tests/integration/context-activation.test.ts) |
+| 讀取職責越界 | 依 Repository 的來源讀權與現行架構的 Application 責任，Pulse 查詢判定完整讀取、UTC 範圍及參與者可見性。Bootstrap 建立唯讀交易並注入事件查詢。 | Graphify 以 `00ceed2` 找到正式呼叫與測試，回查當前工作樹。隔離案例驗證同庫彙總、區間、重關及撤權。[Pulse 查詢](../../src/contexts/repository/application/queries/pulse/read-pulse.ts) · [Pulse 測試](../../src/contexts/repository/tests/integration/pulse/read-pulse.test.ts) |
+| 重複 Schema 與呈現職責 | Routes 的 Tools RPC 重用 Content 和 Finance 已發布 Schema 的共用欄位。Tools Feature 持有 TanStack 無限查詢、異動、表單及局部快取。Workflow 注入收據元件及跨 Feature 失效回呼。 | 對原 Tools Schema 比對 660 組解析結果及欄位錯誤。LSP 查到 Content 契約及 Feature。兩個 Tools 瀏覽器旅程驗證直接與群聊操作。[Schema](../../src/routes/functions/tools/native-input.ts) · [Feature](../../src/app/features/tools/native/repository-tools.tsx) · [Workflow](../../src/app/workflows/tools/tools-workspace.tsx) |
+| 文件漂移與既有例外 | Schedule 作用域補上曆日模組，LINE README 登記既有群聊媒體及摘要傳輸。現行矩陣說明 Feature 可取用瀏覽器安全的具名 Operation Schema，AST 指南記錄 Workspace Provider、Rich Menu SDK 型別、本機 Mock 及 Loader 語意的查核範圍。 | 比對公開入口、實際匯入與 AST 有向圖。現行規則與 V2 機械化目標依原採納條件生效。[Schedule 指引](../../src/contexts/schedule/AGENTS.md) · [LINE 群組 Adapter](../../src/infrastructure/integrations/line/messaging/group/README.md) · [現行矩陣](architecture.md#靜態依賴) · [AST](ast.md) |
+
+逐份核對 28 份原始碼 README 的範圍與證據如下。根層及 Bootstrap 兩份核對根入口、操作、事件與依賴目錄。App 五份核對 Layout 與 Feature 匯出、Conversation 查詢鍵、Interaction 延遲入口及 Project Table 的 60 列虛擬化門檻。Contexts 八份核對公開面與映射，以及 Follow、綁定、Item、Actions、File、Issue、Pulse 的具名規則及消費路徑。Core 兩份與 Environments 一份核對共用契約、公開設定和服務端讀取。Infrastructure 六份核對實際技術目錄、Firebase SDK 與部署檔、LINE 的事件及交付 Adapter、Interaction 的 Firestore 集合。Routes 兩份核對具名 RPC、HTTP 生成清冊及路由樹。shadcn 的 README 核對 registry aliases、元件、Hook 及工具入口。Repomix 1.19.0 封裝這些 README 與 Tools 入口，共 38 個檔案。[原始碼導覽](../../src/README.md)
+
+架構、操作契約、HTTP 清冊、型別、定向 Lint、正式 Build 與 Bundle 檢查通過。Tools、Conversation 及 Context 啟用共 16 個隔離 Emulator 案例，另有 Pulse 1 個與 Tools 瀏覽器 2 個通過。正式 LINE 真機交付、部署端設定與逐條 Client Security Rules 驗收仍屬各自的外部或專項驗收。[V2 遷移與驗收矩陣](#v2-遷移與驗收矩陣)

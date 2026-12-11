@@ -1,6 +1,6 @@
 # 環境設定層
 
-Environments 集中解讀部署環境值、公開設定及必要值驗證，不持有業務政策或執行平台操作。依[現行架構](../../docs/development/architecture.md)與 [V2 目標架構](../../docs/development/architecture-change-v2.md)，維持 Browser / Shared / Server 邊界。
+Environments 集中解讀部署環境值、公開設定及必要值驗證。從下方入口定位 Browser、Shared 與 Server 的設定。
 
 ## 目錄結構
 
@@ -27,48 +27,7 @@ environments/
 
 ## 靜態依賴
 
-```mermaid
-flowchart TD
-  subgraph CONSUMERS["指定技術消費者"]
-    B["公開 Browser Adapter"]
-    S["Server Adapter / Bootstrap"]
-  end
-  subgraph ENV["environments/"]
-    subgraph PUBLIC["Browser / Shared"]
-      C["client.browser.ts"]
-      L["line.ts"]
-    end
-    subgraph SERVER["Server only"]
-      R["required-env.server.ts"]
-      E["server.server.ts"]
-    end
-  end
-  subgraph PLATFORM["執行環境"]
-    V["Vite import.meta.env"]
-    P["Node process.env"]
-  end
-  B --> C
-  B --> L
-  S --> R
-  S --> E
-  S --> L
-  R --> E
-  C --> V
-  E --> P
-```
-
-箭頭為主要依賴或平台環境讀取關係；不是 Runtime 呼叫順序或完整消費者清冊。subgraph 只表示隔離邊界。實際四份 TS 中，required-env.server.ts 匯入 server.server.ts；其餘使用各自平台能力或純公開常數。合法消費者依現行架構矩陣及具名規範，不因本圖擴權。
-
-## 依賴白名單
-
-| 匯入來源 | 允許 | 禁止 |
-| --- | --- | --- |
-| client.browser.ts | Vite 公開設定、Browser-safe 同層純構件 | Server-only 模組、process.env、私密憑證 |
-| line.ts | 同層純公開設定與純解析 | Server-only 模組、業務模型、SDK、I/O |
-| required-env.server.ts | server.server.ts、必要純驗證工具 | 業務層、平台操作 |
-| server.server.ts | Node 環境與必要驗證工具 | 業務層、SDK Client、外部請求 |
-
-Environments 不反向依賴 App、Routes、Bootstrap、Contexts、Infrastructure、Core 或 shadcn。只允許必要的平台環境讀取與驗證工具；新增依賴先核對現行規範。瀏覽器及共享公開模組不得間接匯入特權模組；型別引用仍遵守所有權與執行環境規範。不得在讀取配置時呼叫 LINE、Firebase、Google Maps 或其他服務。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從使用者可見設定追到 [client.browser.ts](client.browser.ts) 與 [line.ts](line.ts)。服務端依消費者用途追到 [server.server.ts](server.server.ts) 或 [required-env.server.ts](required-env.server.ts)。
 
 ## 內部構件分類
 
@@ -110,7 +69,7 @@ flowchart TD
 | [server.server.ts](server.server.ts) | ServerKey、serverEnv、requiredProviderKey | 服務端環境值與必要 Provider Key |
 | [required-env.server.ts](required-env.server.ts) | requiredEnv | 必填設定驗證 |
 
-依實際消費者使用具名入口，不建立混合 Browser/Server 的根層 barrel。保留既有函式語意與缺值處理，不因文件統一而修改執行程式。
+依實際消費者使用具名入口，不建立混合 Browser/Server 的根層 barrel。`serverEnv` 保留原始值，可回傳 `undefined`。`requiredEnv` 與 `requiredProviderKey` 修剪空白並拒絕缺值。前者在錯誤中標出設定名稱，後者回傳通用的「服務未設定」錯誤。
 
 ## 命名規範
 
@@ -131,10 +90,6 @@ flowchart TD
 
 LINE Channel ID、LIFF ID 是公開入口識別；不得視為已驗證 audience 或授權依據。服務端依既有 LINE Authentication 規則驗證憑證及允許的 Channel。Channel Secret、服務端 Access Token 與 Admin 憑證不得進入 VITE_、Browser Bundle、公開回應、日誌或 README。Firebase Web 公開設定、App Check Site Key 與 Google Maps Browser Key 依現有公開用途使用；公開 Key 仍應按平台支援限制用途、來源與配額，不能視為服務端授權。相關平台規則見 [LINE Integration](../infrastructure/integrations/line/AGENTS.md)。
 
-## 錯誤處理
-
-requiredEnv 與 requiredProviderKey 按既有實作拒絕缺少或空白的必要設定。可選設定保留 serverEnv 的既有語意，不以臨時假值隱藏缺值。錯誤應指出設定名稱與問題，不輸出設定值或憑證；技術操作錯誤由實際 Adapter 處理。既有行為不得因統一文件而改變。
-
 ## 開發範例
 
 | 需求 | 安置 |
@@ -148,19 +103,8 @@ requiredEnv 與 requiredProviderKey 按既有實作拒絕缺少或空白的必�
 
 只記錄設定名稱、用途、公開性與消費者，不記錄真實憑證值。
 
-## 機械化驗收
-
-| 檢查 | 通過條件 |
-| --- | --- |
-| pnpm check:architecture | 無反向依賴、越界環境匯入或循環 |
-| pnpm typecheck | 具名 Key、公開入口及消費者型別一致 |
-| 缺值及空白測試 | 必填設定按既有行為拒絕，錯誤不洩露值 |
-| pnpm build、pnpm check:bundle | 正式 Browser Bundle 不含服務端模組及私密設定 |
-| 隔離環境驗收 | Emulator 與正式環境依各自配置接線，不混用資料與憑證 |
-| 受影響平台測試 | LINE 入口、Channel 對應及必要平台配置維持相容 |
-
-新增目標規則須核對現有檢查器覆蓋。AST 不足以證明憑證隔離；另需檢查正式 Bundle、公開回應及部署設定，測試使用隔離設定或替身。
-
 ## 驗收
 
-依 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選架構與型別檢查；新增瀏覽器可達設定時執行 pnpm build、pnpm check:bundle，按變更驗證缺值、Emulator 模式及正式入口。必要時 pnpm verify。文件更新不代表上述檢查已執行。
+依受影響設定核對缺值、空白與公開欄位。若改動瀏覽器可達設定，正式 Build 後檢查 Bundle 與公開輸出。部署設定改動另核對適用環境及平台入口。
+
+共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。

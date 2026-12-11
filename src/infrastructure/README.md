@@ -2,8 +2,6 @@
 
 提供跨 Context 的技術機制與外部 Adapter。Context 擁有業務語意及公開 Port，Bootstrap 選擇機制並注入依賴。
 
-本文件細化現行 [架構規範](../../docs/development/architecture.md) 與各目錄 AGENTS.md，不取代其限制。[V2](../../docs/development/architecture-change-v2.md) 為目標架構；未完成遷移及驗收的規則不得自動生效。
-
 ## 目錄結構
 
 ```text
@@ -18,7 +16,7 @@ infrastructure/
 └── schema/  # 預留，尚無正式實作
 ```
 
-以上為本次基準的實際第一層目錄。預留目錄維持僅有指引；存在具體消費者、技術責任與測試需求才新增實作。平台細節見 [integrations/README.md](integrations/README.md)。
+以上為本次基準的實際第一層目錄。預留目錄以 `.gitkeep` 保留；存在具體消費者、技術責任與測試需求才新增實作。平台細節見 [integrations/README.md](integrations/README.md)。
 
 ## 職責矩陣
 
@@ -39,75 +37,7 @@ infrastructure/
 
 ## 靜態依賴
 
-```mermaid
-flowchart TD
-  subgraph CONSUMERS["指定消費者"]
-    BOOT["bootstrap/ · 組裝"]
-    RPC["routes/ · 具名傳輸介面"]
-    FEATURE["app/features/"]
-  end
-  subgraph INFRA["infrastructure/"]
-    HTTP["http/"]
-    EXEC["execution/"]
-    PERSIST["persistence/"]
-    subgraph MSG["messaging/"]
-      EVENT["event-bus/"]
-      COMMAND["command-bus/"]
-      MESSAGE["message-bus/ · 預留"]
-    end
-    subgraph INT["integrations/"]
-      SERVER["具名 Server Adapter"]
-      BROWSER["公開 Browser Adapter"]
-      FIREBASE["Firebase 基礎設施"]
-    end
-    subgraph RESERVED["其他預留能力"]
-      SCHEMA["schema/"]
-      SCHED["scheduling/"]
-      OBS["observability/"]
-    end
-  end
-  subgraph CONTRACTS["公開契約與基礎"]
-    PORT["contexts/ · 公開 Port / 資料協定"]
-    CORE["core/"]
-    ENV["environments/ · 依 Runtime"]
-    SDK["外部 SDK"]
-  end
-  BOOT --> PERSIST
-  BOOT --> EXEC
-  BOOT --> EVENT
-  BOOT --> COMMAND
-  BOOT --> SERVER
-  RPC --> HTTP
-  RPC -->|具名傳輸入口| SERVER
-  FEATURE --> BROWSER
-  PERSIST --> PORT
-  PERSIST --> FIREBASE
-  SERVER --> PORT
-  SERVER --> HTTP
-  SERVER --> ENV
-  SERVER --> SDK
-  BROWSER --> SDK
-  PERSIST --> CORE
-  EVENT --> CORE
-  COMMAND --> CORE
-  FIREBASE --> SDK
-  FIREBASE --> ENV
-```
-
-箭頭表示允許的主要靜態匯入，不是 Runtime 呼叫順序。subgraph 不授權組內任意依賴。Firebase 節點含不同 Runtime 的公開入口，不允許 Browser 使用 Admin。SDK 節點為套件依賴；網路協定不當作 import。預留節點不表示已有實作。
-
-## 依賴白名單
-
-| 匯入來源               | 允許依賴                                                     | 禁止或限制                                          |
-| ---------------------- | ------------------------------------------------------------ | --------------------------------------------------- |
-| http/                  | 具名傳輸原語、必要的 Core／環境、現行公開技術介面            | 不引入業務政策或 Routes                             |
-| execution/             | Node.js 原生執行原語                                         | Bootstrap 依具名 Server 入口注入工作及停止訊號      |
-| persistence/<context>/ | 來源公開 persistence 契約、Core、Firebase 基礎設施、必要環境 | 禁止跨所有者直接存取集合、私有 Domain／Application  |
-| messaging/             | 公開訊息與交易協定、具名本層技術介面                         | 不直接匯入訂閱者用例；Bootstrap 接線                |
-| integrations/          | 公開 Port、環境、HTTP、必要 SDK 與具名本層技術               | 不引入 App、Routes、Bootstrap；隔離 Server／Browser |
-| 預留目錄               | 目前無正式匯入或執行入口                                     | 首次實作須核對父層架構及具體消費者                  |
-
-MUST 依解析後的來源與目標路徑、公開入口、型別匯入、再匯出、動態匯入及循環檢查判定。未明確允許的跨邊界依賴不得新增。Infrastructure 不得反向匯入 Bootstrap、Routes、App 或 Context 私有實作；SDK 例外依各平台指引。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從資料所有者的公開 Port 追到 Persistence Adapter 與 Bootstrap 接線。平台消費端從 [整合能力矩陣](integrations/README.md#能力矩陣) 找具名入口。
 
 ## 內部構件分類
 
@@ -168,30 +98,12 @@ flowchart TD
 
 來源 Context 擁有業務狀態、授權及資料不變量；Persistence Adapter 只依其契約讀寫。跨域強一致由 Bootstrap 注入共用交易範圍，各資料所有者分別讀寫。技術快取、租約、投遞與重送紀錄由對應機制管理，不得當作業務授權事實。Firestore transaction callback 不執行不可回滾外部副作用；依既有可靠交付機制處理提交後效果與重送。
 
-## Mini App 帳戶與查詢
-
-Firebase Client SDK／Admin SDK 依 [Firebase 整合](integrations/firebase/README.md) 分離；LINE 驗證、LIFF 與 Messaging 依 [LINE 整合](integrations/line/README.md) 接入。Account 保有外部身分映射，Session 沿用既有協定，IAM 與來源用例判定授權。具名 Browser Snapshot 等既有直接讀取例外須受 Security Rules 與明確所有權限制，不因新增 SDK 擴大直連。不得信任瀏覽器提交的未驗證身分或將服務端憑證輸出至瀏覽器。
-
-## 錯誤處理
-
-Adapter 保留技術失敗原因與可診斷資訊，依既有 Port 契約及根層錯誤規範回傳；不自行決定業務拒絕或 HTTP 狀態政策。HTTP 共用映射留在 http/；UI 回饋歸 app/feedback。重試依協定、冪等性與副作用決定，不能將所有失敗視為可重試。日誌與錯誤回傳不得洩漏憑證、個資及敏感內容。
-
 ## 開發範例
 
 現有 [Repository Event Bus](messaging/event-bus/repository/repository-event-bus.server.ts) 與 [LINE 持久收件匣](integrations/line/messaging/inbox/inbox.server.ts) 各自負責交付；[租約續期](messaging/command-bus/lease-heartbeat.server.ts) 負責計時、序列化續期及停止。[交易範圍](../core/transaction/scope.ts) 由 Core 定義。新增持久化操作時先定位來源 Port，再使用對應 persistence/<context> Adapter，由 Bootstrap 注入；新增 LINE 能力先查平台公開面與實際消費者，不安裝重複 SDK。
 
-## 機械化驗收
-
-| 檢查                          | 通過條件                                             |
-| ----------------------------- | ---------------------------------------------------- |
-| pnpm check:architecture       | 公開 Port、集合所有權、AST 邊界、循環及 Runtime 隔離 |
-| pnpm typecheck                | Port 與 Adapter 型別一致                             |
-| pnpm build；pnpm check:bundle | 瀏覽器可達依賴與正式 Bundle 隔離                     |
-| 受影響 Node／Emulator 測試    | 資料版本、交易回滾、重送、冪等性及失敗情境           |
-| 平台模擬器與契約測試          | 平台輸入輸出、驗簽、權限及恢復；真實平台必要時另驗收 |
-
-AST 不足以證明業務政策及外部協定行為；必須以來源審查與 Runtime 測試補足。
-
 ## 驗收
 
-手寫與生成程式共用 pnpm check:architecture。跨域資料所有權、交易提交、事件重送及消費者冪等性透過既有整合測試驗收。依 [架構規範](../../docs/development/architecture.md#runtime-與驗收) 執行受影響測試，重大跨層改動、發布完整驗收或明確要求時使用 pnpm verify；日常按 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口) 選測。
+按 Adapter 所實作的 Port 驗證解析、失敗及取消。持久化與交付機制變更以隔離 Emulator 核對版本、回滾與重送。外部協定先用平台模擬器核對，平台行為按各整合指南驗收。
+
+共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
