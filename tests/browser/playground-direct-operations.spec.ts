@@ -4,7 +4,10 @@ import { loginThroughWorkspace } from '../support/browser-firebase.ts'
 
 test('Playground 標籤可直接建立、更新、重讀與刪除', async ({ page, baseURL }) => {
   test.setTimeout(120_000)
-  const path = execFileSync(process.execPath, ['mocks/firebase/seed-playground.ts'], { encoding: 'utf8', timeout: 45_000 }).trim()
+  const path = execFileSync(process.execPath, ['mocks/firebase/seed-playground.ts'], {
+    encoding: 'utf8',
+    timeout: 45_000,
+  }).trim()
   await loginThroughWorkspace(page, baseURL!)
   const url = new URL(path, baseURL)
   url.searchParams.set('playground', 'tools')
@@ -21,7 +24,9 @@ test('Playground 標籤可直接建立、更新、重讀與刪除', async ({ pag
   await panel.getByRole('button', { name: '編輯 ' + name, exact: true }).click()
   await panel.getByLabel('標籤名稱').fill(name + ' updated')
   await panel.getByRole('button', { name: '儲存標籤', exact: true }).click()
-  await expect(panel.getByRole('button', { name: '編輯 ' + name + ' updated', exact: true })).toBeVisible()
+  await expect(
+    panel.getByRole('button', { name: '編輯 ' + name + ' updated', exact: true }),
+  ).toBeVisible()
   await panel.getByRole('button', { name: '收起操作', exact: true }).click()
   await panel.getByRole('button', { name: '直接操作', exact: true }).click()
   await panel.getByLabel('業務帳戶', { exact: true }).selectOption({ label: 'Demo Organization' })

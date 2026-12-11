@@ -501,7 +501,6 @@ function ToolsIndexRoute() {
                   <Link to="/tools/announcements" search={search} className={className}>
                     開啟公告頁
                   </Link>
-                  
                 </>
               ),
             },
@@ -537,7 +536,6 @@ function ToolsIndexRoute() {
                   <Link to="/tools/calendar" search={search} className={className}>
                     開啟行事曆
                   </Link>
-                  
                 </>
               ),
             },
@@ -548,7 +546,6 @@ function ToolsIndexRoute() {
                   <Link to="/reminders" className={className}>
                     開啟提醒頁
                   </Link>
-                  
                 </>
               ),
             },
@@ -564,7 +561,6 @@ function ToolsIndexRoute() {
                   <Link to="/tools/expenses" search={search} className={className}>
                     開啟報銷頁
                   </Link>
-                  
                 </>
               ),
             },

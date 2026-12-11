@@ -195,7 +195,9 @@ export function UserExpenses({ subject }: { subject: string }) {
         {overview.data?.claims.map((claim) => (
           <li key={claim.id} className="resource-list-row">
             <strong>{claim.description}</strong>
-            <small className="break-all">ID：{claim.id} · 版本 {claim.version}</small>
+            <small className="break-all">
+              ID：{claim.id} · 版本 {claim.version}
+            </small>
             <span>
               {overview.data?.payers.find(({ id }) => id === claim.payerId)?.name ?? claim.payerId}
             </span>
