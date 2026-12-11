@@ -1,5 +1,6 @@
 import { resourceFields } from '../../../../../core/resource/input.ts'
 import type { DiscussionCommand } from '../../../application/ports/out/discussion/manage-discussions.ts'
+/** 驗證具名討論意圖及單筆留言的預期版本。 */
 export function parseManageDiscussionsInput(
   input: unknown,
 ): DiscussionCommand & { subject: string; repositoryId: string } {
@@ -48,6 +49,20 @@ export function parseManageDiscussionsInput(
         ? { parentId: id('parentId') }
         : {}),
     }
+  if (action === 'edit-comment' || action === 'delete-comment') {
+    const expectedVersion =
+      input && typeof input === 'object' ? Reflect.get(input, 'expectedVersion') : undefined
+    if (
+      typeof expectedVersion !== 'number' ||
+      !Number.isSafeInteger(expectedVersion) ||
+      expectedVersion < 1
+    )
+      throw new Error('無效留言版本')
+    const target = { ...scope, discussionId, commentId: id('commentId'), expectedVersion }
+    return action === 'edit-comment'
+      ? { ...target, action, body: text('body', 8192) }
+      : { ...target, action }
+  }
   if (
     !input ||
     typeof input !== 'object' ||

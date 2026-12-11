@@ -26,6 +26,9 @@ export type IssueComment = {
   body: string
   authorId: string
   createdAt?: number
+  version?: number
+  updatedAt?: number
+  deleted?: boolean
 }
 
 /** 詳情僅揭露當前來源庫已保存的指派與關閉事實，不從狀態推測歷史。 */

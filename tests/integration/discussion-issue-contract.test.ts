@@ -78,6 +78,43 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成，保�
   assert.equal(await store.comment(issueId, 'comment', 'Different'), undefined)
   const [issue] = await issues.list(issueScope, issueNumber)
   assert.equal(issue?.comments?.length, 1)
+  const original = issue!.comments![0]!
+  const edit = {
+    action: 'edit-comment' as const,
+    commentId: original.id,
+    expectedVersion: 1,
+    body: 'Revised',
+  }
+  await db.doc('repositories/r').update({ directRoles: [{ uid: 'other', role: 'read' }] })
+  const other = issues.commands({ ...issueScope, subject: 'other' }, firestoreEventBus(db, []))
+  assert.equal(await other.reviseComment(issueId, edit), undefined)
+  assert.equal((await issues.list(issueScope, issueNumber))[0]?.comments?.[0]?.body, 'Working')
+  const pair = await Promise.all([
+    store.reviseComment(issueId, edit),
+    store.reviseComment(issueId, { ...edit, body: 'Competing' }),
+  ])
+  assert.equal(pair.filter(Boolean).length, 1)
+  const revised = (await issues.list(issueScope, issueNumber))[0]!.comments![0]!
+  assert.equal(revised.version, 2)
+  assert.equal(revised.createdAt, original.createdAt)
+  assert.equal(await store.reviseComment(issueId, edit), undefined)
+  assert.ok(await store.comment(issueId, 'comment', 'Working'))
+  assert.equal((await issues.list(issueScope, issueNumber))[0]!.comments![0]!.body, revised.body)
+  assert.ok(
+    await store.reviseComment(issueId, {
+      action: 'delete-comment',
+      commentId: original.id,
+      expectedVersion: 2,
+    }),
+  )
+  assert.equal(await store.comment(issueId, 'comment', 'Working'), undefined)
+  const deleted = (await issues.list(issueScope, issueNumber))[0]!.comments![0]!
+  assert.equal(deleted.deleted, true)
+  assert.equal(deleted.body, '')
+  assert.equal(deleted.version, 3)
+  await db.doc('repositories/r').update({ archived: true })
+  assert.equal(await store.reviseComment(issueId, { ...edit, expectedVersion: 3 }), undefined)
+  await db.doc('repositories/r').update({ archived: false })
   assert.equal(issue?.closeReason, null)
   assert.ok(await store.change(issueId, 1, { action: 'close', reason: 'completed' }))
   assert.deepEqual(await read.detail(contract.contractId), detail)

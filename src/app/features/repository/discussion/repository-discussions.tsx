@@ -95,7 +95,7 @@ export function RepositoryDiscussions({
       const result = await write({ data: { ...scope, ...command } })
       if (result.status !== 'ok') throw result
     },
-    onSuccess: async (_, command) => {
+    onSettled: async (_, _error, command) => {
       await Promise.all([
         cache.invalidateQueries({ queryKey: discussionKey(scope) }),
         command.action === 'create-issue' &&
@@ -161,9 +161,76 @@ export function RepositoryDiscussions({
             </time>
           )}
         </p>
-        <p className="whitespace-pre-wrap break-words">{c.body}</p>
+        {c.deleted ? (
+          <p className="text-muted-foreground">留言已刪除</p>
+        ) : (
+          <p className="whitespace-pre-wrap break-words">{c.body}</p>
+        )}
+        {!c.deleted && c.updatedAt !== undefined && (
+          <span className="text-xs text-muted-foreground">已編輯</span>
+        )}
+        {!archived &&
+          !detail.closed &&
+          !c.deleted &&
+          detail.answerId !== c.id &&
+          c.authorId === scope.subject && (
+            <Collapsible key={c.id + ':' + (c.version ?? 1)} className="grid gap-2">
+              <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
+                編輯／刪除討論留言
+              </CollapsibleTrigger>
+              <CollapsibleContent className="grid gap-2">
+                <form
+                  className="grid gap-2"
+                  onSubmit={(event) => {
+                    event.preventDefault()
+                    save.mutate({
+                      action: 'edit-comment',
+                      discussionId: detail.id,
+                      commentId: c.id,
+                      expectedVersion: c.version ?? 1,
+                      body: String(new FormData(event.currentTarget).get('body')),
+                    })
+                  }}
+                >
+                  <label>
+                    編輯討論留言內容
+                    <Textarea
+                      name="body"
+                      defaultValue={c.body}
+                      required
+                      maxLength={8192}
+                      disabled={save.isPending}
+                    />
+                  </label>
+                  <Button
+                    type="submit"
+                    disabled={save.isPending}
+                    data-operation-id="repository.discussionComment.update"
+                  >
+                    儲存討論留言
+                  </Button>
+                </form>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={save.isPending}
+                  data-operation-id="repository.discussionComment.delete"
+                  onClick={() =>
+                    save.mutate({
+                      action: 'delete-comment',
+                      discussionId: detail.id,
+                      commentId: c.id,
+                      expectedVersion: c.version ?? 1,
+                    })
+                  }
+                >
+                  確認刪除討論留言
+                </Button>
+              </CollapsibleContent>
+            </Collapsible>
+          )}
         {detail.answerId === c.id && <strong>已採納的答案</strong>}
-        {detail.question && canManage && !archived && (
+        {detail.question && canManage && !archived && !c.deleted && (
           <Button
             disabled={save.isPending}
             onClick={() =>
@@ -263,7 +330,7 @@ export function RepositoryDiscussions({
                     ))}
                   </ul>
                 )}
-                {!archived && !detail.closed && !c.parentId && (
+                {!archived && !detail.closed && !c.parentId && !c.deleted && (
                   <DiscussionFormPanel label="回覆留言">
                     {(close) => (
                       <form

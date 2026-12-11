@@ -1,4 +1,5 @@
 import { queryOptions } from '@tanstack/react-query'
+import { run as manageComments } from '../../../../routes/functions/repository/issue/manage-issue-comments.functions'
 import type { Issue } from '../../../../contexts/repository/contracts/client'
 import { repositoryKeys } from '../query-keys'
 
@@ -33,12 +34,20 @@ export function issueListOptions(
   })
 }
 
-export function writeIssue(
+/** Existing HTTP commands retain their contract; comment revisions use the source RPC. */
+export async function writeIssue(
   subject: string,
   ownerId: string,
   repositoryId: string,
   command: IssueCommand,
 ) {
+  if (command.action === 'edit-comment' || command.action === 'delete-comment') {
+    const result = await manageComments({
+      data: { ...command, expectedSubject: subject, ownerId, repositoryId },
+    })
+    if (result.status !== 'ok') throw result
+    return result
+  }
   const path = issuePath(
     ownerId,
     repositoryId,

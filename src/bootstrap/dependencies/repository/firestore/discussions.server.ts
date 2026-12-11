@@ -1,6 +1,7 @@
 import {
   canPostDiscussionComment,
   changeDiscussion,
+  changeDiscussionComment,
   initialDiscussionState,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import { firestoreIssues } from './issue.server.ts'
@@ -22,6 +23,9 @@ type Discussion = Omit<DiscussionSummary, 'id'> & {
   authorId: string
 }
 type Category = Omit<DiscussionCategory, 'id'> & { repositoryId: string }
+
+/** Creation intent remains stable across edits without retaining the old plaintext. */
+const bodyHash = (body: string) => createHash('sha256').update(body).digest('hex')
 
 /** 以來源庫授權讀取討論及留言，並在來源交易提交異動。 */
 export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
@@ -105,7 +109,12 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
                 const createdAt: unknown = comment.get('createdAt')
                 return {
                   id: comment.id,
-                  body: String(comment.get('body')),
+                  body: comment.get('deleted') ? '' : String(comment.get('body')),
+                  version: comment.get('version') ?? 1,
+                  ...(typeof comment.get('updatedAt') === 'number'
+                    ? { updatedAt: comment.get('updatedAt') }
+                    : {}),
+                  ...(comment.get('deleted') === true ? { deleted: true } : {}),
                   ...(comment.get('parentId') ? { parentId: String(comment.get('parentId')) } : {}),
                   ...(typeof authorId === 'string' && authorId ? { authorId } : {}),
                   ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
@@ -129,7 +138,12 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
       const repository = await repositories.scope(
         transaction,
         scope,
-        command.action === 'start' || command.action === 'comment' ? 'read' : 'write',
+        command.action === 'start' ||
+          command.action === 'comment' ||
+          command.action === 'edit-comment' ||
+          command.action === 'delete-comment'
+          ? 'read'
+          : 'write',
       )
       if (!repository || repository.archived) return false
       if (command.action === 'create-category') {
@@ -219,7 +233,9 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
           return (
             !current.closed &&
             record.get('authorId') === subject &&
-            record.get('body') === command.body &&
+            !record.get('deleted') &&
+            (record.get('createBodyHash') ?? bodyHash(String(record.get('body')))) ===
+              bodyHash(command.body) &&
             record.get('parentId') === command.parentId
           )
         const parent = command.parentId
@@ -227,7 +243,7 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
           : undefined
         const parentKind = !parent
           ? 'none'
-          : !parent.exists
+          : !parent.exists || parent.get('deleted')
             ? 'missing'
             : parent.get('parentId')
               ? 'reply'
@@ -236,6 +252,8 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
         const now = Date.now()
         transaction.create(comment, {
           body: command.body,
+          createBodyHash: bodyHash(command.body),
+          version: 1,
           ...(command.parentId ? { parentId: command.parentId } : {}),
           authorId: subject,
           createdAt: now,
@@ -245,13 +263,40 @@ export function firestoreDiscussions(db: Firestore, scope: RepositoryScope) {
         })
         return true
       }
+      if (command.action === 'edit-comment' || command.action === 'delete-comment') {
+        const comment = reference.collection('comments').doc(command.commentId)
+        const record = await transaction.get(comment)
+        if (!record.exists) return false
+        const revision = changeDiscussionComment(
+          current,
+          {
+            authorId: record.get('authorId'),
+            version: record.get('version'),
+            deleted: record.get('deleted'),
+          },
+          subject,
+          command,
+        )
+        if (!revision) return false
+        const now = Date.now()
+        transaction.update(comment, {
+          ...revision,
+          createBodyHash: record.get('createBodyHash') ?? bodyHash(String(record.get('body'))),
+          updatedAt: now,
+        })
+        transaction.update(reference, {
+          lastActivityAt: Math.max(now, current.lastActivityAt ?? 0),
+        })
+        return true
+      }
       const change = changeDiscussion(current, command)
       if (!change) return false
-      if (
-        command.action === 'answer' &&
-        !(await transaction.get(reference.collection('comments').doc(command.commentId))).exists
-      )
-        return false
+      if (command.action === 'answer') {
+        const comment = await transaction.get(
+          reference.collection('comments').doc(command.commentId),
+        )
+        if (!comment.exists || comment.get('deleted')) return false
+      }
       transaction.update(reference, change)
       return true
     })

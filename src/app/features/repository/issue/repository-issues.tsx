@@ -1,4 +1,9 @@
 import { ButtonGroup } from '@/shadcn/components/ui/button-group'
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from '@/shadcn/components/ui/collapsible'
 import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shadcn/components/ui/input-group'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -395,6 +400,7 @@ function IssueDetail({
       at: entry.createdAt,
       actorId: entry.authorId,
       body: entry.body,
+      comment: entry,
     })),
     ...(issue.timelineEvents ?? []).map((event) => ({
       kind: 'event' as const,
@@ -446,7 +452,80 @@ function IssueDetail({
                   </time>
                 )}
               </p>
-              <p className="whitespace-pre-wrap break-words">{entry.body}</p>
+              {entry.kind === 'comment' && entry.comment.deleted ? (
+                <p className="text-muted-foreground">留言已刪除</p>
+              ) : (
+                <p className="whitespace-pre-wrap break-words">{entry.body}</p>
+              )}
+              {entry.kind === 'comment' &&
+                !entry.comment.deleted &&
+                entry.comment.updatedAt !== undefined && (
+                  <span className="text-xs text-muted-foreground">已編輯</span>
+                )}
+              {entry.kind === 'comment' &&
+                !archived &&
+                !entry.comment.deleted &&
+                entry.comment.authorId === subject && (
+                  <Collapsible
+                    key={entry.id + ':' + (entry.comment.version ?? 1)}
+                    className="grid gap-2"
+                  >
+                    <CollapsibleTrigger
+                      render={<Button type="button" variant="outline" size="sm" />}
+                    >
+                      編輯／刪除 Issue 留言
+                    </CollapsibleTrigger>
+                    <CollapsibleContent className="grid gap-2">
+                      <form
+                        className="grid gap-2"
+                        onSubmit={(event) => {
+                          event.preventDefault()
+                          change.mutate({
+                            action: 'edit-comment',
+                            issueNumber: issue.number,
+                            commentId: entry.id,
+                            expectedVersion: entry.comment.version ?? 1,
+                            body: String(new FormData(event.currentTarget).get('body')),
+                          })
+                        }}
+                      >
+                        <label>
+                          編輯 Issue 留言內容
+                          <Textarea
+                            name="body"
+                            defaultValue={entry.body}
+                            required
+                            maxLength={8192}
+                            disabled={change.isPending}
+                          />
+                        </label>
+                        <Button
+                          type="submit"
+                          disabled={change.isPending}
+                          data-operation-id="repository.issueComment.update"
+                        >
+                          儲存 Issue 留言
+                        </Button>
+                      </form>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={change.isPending}
+                        data-operation-id="repository.issueComment.delete"
+                        onClick={() =>
+                          change.mutate({
+                            action: 'delete-comment',
+                            issueNumber: issue.number,
+                            commentId: entry.id,
+                            expectedVersion: entry.comment.version ?? 1,
+                          })
+                        }
+                      >
+                        確認刪除 Issue 留言
+                      </Button>
+                    </CollapsibleContent>
+                  </Collapsible>
+                )}
             </li>
           ))}
         </ol>

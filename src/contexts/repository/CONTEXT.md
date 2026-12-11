@@ -40,6 +40,8 @@ Discussion 建立時從分類格式決定是否支援採納答案，初始為開
 
 Issue 與 Discussion 的留言讀取保留已保存的作者、時間及穩定識別；缺少的歷史中繼資料保持未知，不回填。Issue 詳情依留言時間與當前來源庫已保存的指派、關閉事件呈現線性時間軸；沒有可讀歷史的重開、解除指派或其他關係異動不推測。Discussion 依同一討論的頂層留言引用呈現單層討論串，採納答案仍引用原留言。這些呈現不改變留言、回覆或採納的寫入政策。
 
+留言作者可在仍有完整來源庫讀權且庫未封存時，依單筆留言版本編輯或刪除自己的留言；未知作者、其他作者及已刪除留言不得異動。Issue 的工作狀態不限制其作者管理留言；Discussion 關閉後不接受留言異動，已採納的留言須先經既有管理操作解除採納。刪除清空本文、保留穩定識別與刪除標記，保留原回覆關係，禁止回覆或採納已刪除留言。原建立意圖摘要保護重送不覆蓋編輯、不復活已刪除留言；留言修訂不推進 Issue／Discussion 狀態版本。不授予管理者編輯其他作者的權限，也不新增舊文版次保管。來源寫入與活動時間同筆提交，修訂 Issue 留言的提及沿既有讀權規則驗證。[Issue 交易驗收](../../../tests/integration/discussion-issue-contract.test.ts) · [Discussion 交易驗收](tests/integration/discussion/manage-discussions.test.ts) · [正式頁面驗收](../../../tests/browser/repositories.spec.ts)
+
 Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存的庫留言，每筆留言綁定 Issue、操作者與請求識別；留言不推進 Issue 狀態版本。管理者從 Discussion 建立 Issue 時，由來源交易讀取討論標題、本文與穩定 ID，使用 Issue 的既有編號配置，保留討論、回答與原留言。討論詳情可重讀同庫衍生 Issue 的連結。[Emulator 驗收](tests/integration/discussion/manage-discussions.test.ts) · [瀏覽器驗收](../../../tests/browser/repositories.spec.ts)
 
 從討論建立 Issue 時，在首次建立的交易內複製來源標籤指派。之後兩端可各自調整標籤；重送原建立請求會保留後續編輯。[GitHub 從討論建立 Issue](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/creating-an-issue#creating-an-issue-from-discussion)

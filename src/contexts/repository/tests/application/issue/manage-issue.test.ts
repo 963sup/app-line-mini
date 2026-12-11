@@ -20,6 +20,9 @@ test('成員可開 Issue，只有有效 Owner 可變更狀態及指派有來源�
     async comment() {
       assert.fail('未預期的留言')
     },
+    async reviseComment() {
+      assert.fail('未預期的留言修訂')
+    },
     async change() {
       assert.fail('拒絕的命令不得寫入')
     },

@@ -1,16 +1,22 @@
-import type { IssueChange } from '../../../domain/issue/issue.ts'
+import type { IssueChange, IssueCommentChange } from '../../../domain/issue/issue.ts'
 import type { ManageIssue } from '../../ports/out/issue/manage-issue.ts'
 
 export type ManageIssueCommand<Target = { id: string }> =
   | { action: 'create'; requestId: string; title: string; body?: string }
   | (Target & { action: 'comment'; requestId: string; body: string })
+  | (Target & IssueCommentChange)
   | (Target & IssueChange & { expectedVersion: number })
 
+/** 來源工作與留言各自採用其版本及授權；作者資格由留言交易查核。 */
 export async function manageIssue(
   command: ManageIssueCommand,
   access: { canManage: boolean; canAssignTo: (id: string) => boolean | Promise<boolean> },
   store: ManageIssue,
 ) {
+  if (command.action === 'edit-comment' || command.action === 'delete-comment') {
+    const issue = await store.reviseComment(command.id, command)
+    return issue ? ({ status: 'ok', issue } as const) : ({ status: 'conflict' } as const)
+  }
   if (command.action !== 'create' && command.action !== 'comment' && !access.canManage)
     return { status: 'forbidden' } as const
   if (

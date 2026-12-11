@@ -3,6 +3,7 @@ import { listIssueParticipants } from '../../../../contexts/repository/contracts
 import { mentionedAccounts } from '../../../../contexts/repository/contracts/persistence.ts'
 import {
   changeIssue,
+  changeIssueComment,
   initialIssueState,
   type IssueChange,
 } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -311,7 +312,12 @@ export function firestoreIssues(db: Firestore) {
               (expectedNumber !== undefined && current.number !== expectedNumber)
             )
               return undefined
-            if (prior.exists && prior.get('body') !== body) return undefined
+            if (
+              prior.exists &&
+              (prior.get('deleted') ||
+                (prior.get('createBodyHash') ?? key(String(prior.get('body')))) !== key(body))
+            )
+              return undefined
             if (prior.exists) return { ...current, id }
             const now = Date.now()
             const mentions = await readableMentions(transaction, scope.id, body)
@@ -321,9 +327,51 @@ export function firestoreIssues(db: Firestore) {
             }
             transaction.create(comment, {
               body,
+              createBodyHash: key(body),
+              version: 1,
               authorId: scope.subject,
               createdAt: now,
               ...(mentions.length ? { mentionedUserIds: mentions } : {}),
+            })
+            transaction.update(issue, activity)
+            return { ...current, ...activity, id }
+          }),
+        reviseComment: (id, command) =>
+          db.runTransaction(async (transaction) => {
+            const repository = await readableScope(transaction, scope, 'read')
+            if (!repository || repository.archived) return undefined
+            const issue = issues.doc(id)
+            const comment = issue.collection('comments').doc(command.commentId)
+            const [source, record] = await transaction.getAll(issue, comment)
+            const current = source.data() as IssueDocument | undefined
+            if (
+              !record.exists ||
+              current?.repositoryId !== scope.id ||
+              (expectedNumber !== undefined && current.number !== expectedNumber)
+            )
+              return undefined
+            const revision = changeIssueComment(
+              {
+                authorId: record.get('authorId'),
+                version: record.get('version'),
+                deleted: record.get('deleted'),
+              },
+              scope.subject,
+              command,
+            )
+            if (!revision) return undefined
+            const now = Date.now()
+            const mentions = await readableMentions(transaction, scope.id, revision.body)
+            const activity = {
+              updatedAt: Math.max(now, current.updatedAt ?? 0),
+              mentionedUserIds: [...new Set([...(current.mentionedUserIds ?? []), ...mentions])],
+            }
+            // Retain only the original intent digest, not the previous message body.
+            transaction.update(comment, {
+              ...revision,
+              createBodyHash: record.get('createBodyHash') ?? key(String(record.get('body'))),
+              updatedAt: now,
+              mentionedUserIds: mentions,
             })
             transaction.update(issue, activity)
             return { ...current, ...activity, id }
@@ -400,7 +448,12 @@ export function firestoreIssues(db: Firestore) {
                   const createdAt: unknown = doc.get('createdAt')
                   return {
                     id: doc.id,
-                    body: String(doc.get('body')),
+                    body: doc.get('deleted') ? '' : String(doc.get('body')),
+                    version: doc.get('version') ?? 1,
+                    ...(typeof doc.get('updatedAt') === 'number'
+                      ? { updatedAt: doc.get('updatedAt') }
+                      : {}),
+                    ...(doc.get('deleted') === true ? { deleted: true } : {}),
                     authorId: doc.get('authorId') ?? '',
                     ...(typeof createdAt === 'number' && Number.isFinite(createdAt)
                       ? { createdAt }

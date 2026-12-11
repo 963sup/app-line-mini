@@ -15,6 +15,9 @@ export type DiscussionComment = {
   parentId?: string
   authorId?: string
   createdAt?: number
+  version?: number
+  updatedAt?: number
+  deleted?: boolean
 }
 
 export type DiscussionDetail = DiscussionSummary & {

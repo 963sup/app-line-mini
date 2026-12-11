@@ -33,10 +33,11 @@ export { contributionDays, contributionPeriod } from '../domain/contribution/per
 export {
   canPostDiscussionComment,
   changeDiscussion,
+  changeDiscussionComment,
   initialDiscussionState,
 } from '../domain/discussion/discussion.ts'
 export type { IssueChange } from '../domain/issue/issue.ts'
-export { changeIssue, initialIssueState } from '../domain/issue/issue.ts'
+export { changeIssue, changeIssueComment, initialIssueState } from '../domain/issue/issue.ts'
 export { mentionedAccounts } from '../domain/issue/mentions.ts'
 export { permitsIssueRelation } from '../domain/issue-relation-graph/relations.ts'
 export { pulseWindow, summarizePulse } from '../domain/pulse/pulse.ts'

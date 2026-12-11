@@ -66,6 +66,31 @@ const actions = {
       parseManageDiscussionsInput,
     ),
   },
+  'edit-comment': {
+    operationId: 'repository.discussionComment.update',
+    input: parsedResourceInput(
+      {
+        ...discussion,
+        action: v.literal('edit-comment'),
+        commentId: id,
+        expectedVersion: v.number(),
+        body: v.string(),
+      },
+      parseManageDiscussionsInput,
+    ),
+  },
+  'delete-comment': {
+    operationId: 'repository.discussionComment.delete',
+    input: parsedResourceInput(
+      {
+        ...discussion,
+        action: v.literal('delete-comment'),
+        commentId: id,
+        expectedVersion: v.number(),
+      },
+      parseManageDiscussionsInput,
+    ),
+  },
   answer: {
     operationId: 'repository.discussionAnswer.set',
     input: parsedResourceInput(
@@ -117,6 +142,8 @@ export const contract = {
     actions.start.input,
     actions['create-issue'].input,
     actions.comment.input,
+    actions['edit-comment'].input,
+    actions['delete-comment'].input,
     actions.answer.input,
     actions['clear-answer'].input,
     actions.close.input,

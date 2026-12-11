@@ -112,13 +112,54 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.equal(await admin({ ...answer, commentId: 'c2', discussionId: 'd2' }), false)
   assert.deepEqual((await Promise.all([admin(answer), admin(answer)])).sort(), [false, true])
   assert.equal((await read.detail(1))?.answerId, 'c')
+  const edit = {
+    action: 'edit-comment' as const,
+    discussionId: 'd',
+    commentId: 'c',
+    expectedVersion: 1,
+    body: 'Edited',
+  }
+  const remove = {
+    action: 'delete-comment' as const,
+    discussionId: 'd',
+    commentId: 'c',
+    expectedVersion: 1,
+  }
+  assert.equal(await member(edit), false)
+  assert.equal(await member(remove), false)
+  assert.equal(await admin({ ...edit, commentId: 'reply' }), false)
+  const editReply = { ...edit, commentId: 'reply' }
+  assert.deepEqual(
+    (await Promise.all([member(editReply), member({ ...editReply, body: 'Competing' })])).sort(),
+    [false, true],
+  )
+  const revised = (await read.detail(1))?.comments.find((row) => row.id === 'reply')
+  assert.equal(revised?.version, 2)
+  assert.equal(revised?.createdAt, savedReply?.createdAt)
+  assert.equal(revised?.parentId, 'c')
+  assert.ok(await member(reply))
+  assert.deepEqual(
+    (await read.detail(1))?.comments.find((row) => row.id === 'reply'),
+    revised,
+  )
+  assert.equal(await member(editReply), false)
   assert.ok(await admin({ action: 'close', discussionId: 'd', version: 2 }))
   assert.equal(await member({ ...comment, id: 'late' }), false)
   assert.ok(await admin({ action: 'clear-answer', discussionId: 'd', version: 3 }))
   assert.equal((await read.detail(1))?.closed, true)
   assert.ok(await admin({ action: 'reopen', discussionId: 'd', version: 4 }))
   assert.equal((await read.detail(1))?.comments.length, 2)
+  assert.ok(await member(remove))
+  const deleted = (await read.detail(1))?.comments.find((row) => row.id === 'c')
+  assert.equal(deleted?.deleted, true)
+  assert.equal(deleted?.body, '')
+  assert.equal(deleted?.version, 2)
+  assert.equal(await member(comment), false)
+  assert.equal(await member({ ...reply, id: 'after-delete' }), false)
+  assert.equal(await admin({ ...answer, version: 5 }), false)
+  assert.equal((await read.detail(1))?.comments.find((row) => row.id === 'reply')?.parentId, 'c')
   await db.doc('repositories/r').update({ archived: true })
+  assert.equal(await member({ ...editReply, expectedVersion: 2 }), false)
   assert.equal(await member({ ...comment, id: 'late' }), false)
   assert.equal((await read.detail(1))?.comments.length, 2)
   // A still-readable Actor cannot reuse an old ownership scope after transfer.

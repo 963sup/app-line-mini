@@ -2,7 +2,7 @@
 
 Owner ID 是當前歸屬，Repository ID 是跨更名與移轉的來源身分。Issue number 只在該庫的 Issue 命名空間內有意義。issue.closed 表示來源工作已關閉；履約驗收、個人成就與通知送達均另有成立條件。
 
-Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父留言 ID 與被採納答案 ID 各自表達不同關係。
+Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父留言 ID 與被採納答案 ID 各自表達不同關係。Comment Revision 是單筆留言目前本文的並行控制版次，不是 Issue 或 Discussion 的狀態版本；刪除標記保留識別與回覆關係，但不保留可讀本文。
 
 - Repository 是資源的來源容器及授權範圍。
 - Issue 是 Repository 內可指派、可追蹤的工作。結案原因和資料版本由來源維護。
