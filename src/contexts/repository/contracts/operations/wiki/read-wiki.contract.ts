@@ -1,5 +1,8 @@
 import * as v from 'valibot'
-import { resourceFieldSchema as id, parsedResourceInput } from '../../../../../core/resource/input.ts'
+import {
+  resourceFieldSchema as id,
+  parsedResourceInput,
+} from '../../../../../core/resource/input.ts'
 import { parseReadWikiInput } from './read-wiki.input.ts'
 
 const scope = { subject: id, repositoryId: id }
@@ -8,6 +11,7 @@ const failure = v.object({ status: v.picklist(['forbidden', 'not-found', 'unauth
 const listOutput = v.union([
   v.object({
     status: v.literal('ok'),
+    revision: v.optional(v.undefined()),
     pages: v.array(v.object({ slug: v.string(), version: v.number() })),
   }),
   failure,
@@ -15,8 +19,12 @@ const listOutput = v.union([
 const revisionOutput = v.union([
   v.object({
     status: v.literal('ok'),
+    pages: v.optional(v.undefined()),
     revision: v.object({
-      slug: v.string(), version: v.number(), content: v.string(), pathVersion: v.number(),
+      slug: v.string(),
+      version: v.number(),
+      content: v.string(),
+      pathVersion: v.number(),
     }),
   }),
   failure,
@@ -35,7 +43,10 @@ const actions = {
   },
   revision: {
     operationId: 'repository.wiki.revision',
-    input: parsedResourceInput({ ...scope, slug: v.string(), version: v.number() }, parseReadWikiInput),
+    input: parsedResourceInput(
+      { ...scope, slug: v.string(), version: v.number() },
+      parseReadWikiInput,
+    ),
     output: revisionOutput,
   },
 }
@@ -44,5 +55,7 @@ export const contract = {
   authentication: 'required',
   actions,
   input: v.union([actions.list.input, actions.read.input, actions.revision.input]),
-  outputFor(input: { slug?: string }) { return input.slug === undefined ? listOutput : revisionOutput },
+  outputFor(input: { slug?: string }) {
+    return input.slug === undefined ? listOutput : revisionOutput
+  },
 } as const

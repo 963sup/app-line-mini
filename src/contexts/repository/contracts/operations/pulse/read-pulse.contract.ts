@@ -1,5 +1,9 @@
 import * as v from 'valibot'
-const repositoryId = v.pipe(v.string(), v.nonEmpty(), v.check((value) => !value.includes('/')))
+const repositoryId = v.pipe(
+  v.string(),
+  v.nonEmpty(),
+  v.check((value) => !value.includes('/')),
+)
 
 export const contract = {
   operationId: 'repository.pulse.read',
@@ -10,12 +14,21 @@ export const contract = {
       status: v.literal('ok'),
       pulse: v.object({
         daily: v.array(v.object({ date: v.string(), count: v.number() })),
-        reasons: v.object({ completed: v.number(), not_planned: v.number(), duplicate: v.number() }),
+        reasons: v.object({
+          completed: v.number(),
+          not_planned: v.number(),
+          duplicate: v.number(),
+        }),
         issues: v.number(),
         closures: v.number(),
-        recent: v.array(v.object({
-          id: v.string(), number: v.number(), reason: v.picklist(['completed', 'not_planned', 'duplicate']), at: v.number(),
-        })),
+        recent: v.array(
+          v.object({
+            id: v.string(),
+            number: v.number(),
+            reason: v.picklist(['completed', 'not_planned', 'duplicate']),
+            at: v.number(),
+          }),
+        ),
         participants: v.array(v.string()),
       }),
     }),

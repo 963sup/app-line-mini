@@ -16,9 +16,14 @@ const summary = {
 const listOutput = v.union([
   v.object({
     status: v.literal('ok'),
-    categories: v.array(v.object({
-      id: v.string(), name: v.string(), format: v.picklist(['open', 'question']),
-    })),
+    detail: v.optional(v.undefined()),
+    categories: v.array(
+      v.object({
+        id: v.string(),
+        name: v.string(),
+        format: v.picklist(['open', 'question']),
+      }),
+    ),
     discussions: v.array(v.object(summary)),
   }),
   failure,
@@ -26,15 +31,21 @@ const listOutput = v.union([
 const detailOutput = v.union([
   v.object({
     status: v.literal('ok'),
+    categories: v.optional(v.undefined()),
+    discussions: v.optional(v.undefined()),
     detail: v.object({
       ...summary,
       body: v.string(),
       question: v.boolean(),
       answerId: v.nullable(v.string()),
       issueNumbers: v.array(v.number()),
-      comments: v.array(v.object({
-        id: v.string(), body: v.string(), parentId: v.optional(v.string()),
-      })),
+      comments: v.array(
+        v.object({
+          id: v.string(),
+          body: v.string(),
+          parentId: v.optional(v.string()),
+        }),
+      ),
     }),
   }),
   failure,
@@ -57,5 +68,7 @@ export const contract = {
   authentication: 'required',
   actions,
   input: v.union([actions.list.input, actions.read.input]),
-  outputFor(input: { number?: number }) { return input.number === undefined ? listOutput : detailOutput },
+  outputFor(input: { number?: number }) {
+    return input.number === undefined ? listOutput : detailOutput
+  },
 } as const

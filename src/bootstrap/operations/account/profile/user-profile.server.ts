@@ -19,7 +19,8 @@ export async function changeUserProfile(
       },
 ): Promise<
   | { status: 'ok'; user: { id: string; name: string } }
-  | { status: 'ok' | 'forbidden' | 'conflict' | 'not-found' }
+  | { status: 'ok' }
+  | { status: 'forbidden' | 'conflict' | 'not-found' }
 > {
   if (command.action === 'set-status' || command.action === 'clear-status') {
     if (command.expectedSubject !== subject) return { status: 'forbidden' } as const

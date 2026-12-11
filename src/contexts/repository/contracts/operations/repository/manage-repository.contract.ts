@@ -1,5 +1,8 @@
 import * as v from 'valibot'
-import { resourceFieldSchema as id, parsedResourceInput } from '../../../../../core/resource/input.ts'
+import {
+  resourceFieldSchema as id,
+  parsedResourceInput,
+} from '../../../../../core/resource/input.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
 import { coordinates } from '../../../../../core/resource/coordinates.ts'
 import { organizationScope, isOrganizationId } from '../../../../account/contracts/index.ts'
@@ -14,9 +17,7 @@ function parseRepositoryManagement(value: unknown) {
     return { action, target } as const
   if (action === 'set-description') {
     const description =
-      value && typeof value === 'object' && 'description' in value
-        ? value.description
-        : undefined
+      value && typeof value === 'object' && 'description' in value ? value.description : undefined
     if (description !== null && (typeof description !== 'string' || description.length > 512))
       throw new Error('描述最多 512 字元')
     return { action, target, description: description?.trim() || null } as const
@@ -30,9 +31,7 @@ function parseRepositoryManagement(value: unknown) {
         ? value.addressRadiusMeters
         : null
     const center =
-      value && typeof value === 'object' && 'addressCenter' in value
-        ? value.addressCenter
-        : address
+      value && typeof value === 'object' && 'addressCenter' in value ? value.addressCenter : address
     if (
       radius !== null &&
       (typeof radius !== 'number' ||
@@ -56,32 +55,58 @@ function parseRepositoryManagement(value: unknown) {
   return { action, target, ...resourceFields(value, ['name']) } as const
 }
 
-const output = v.object({ status: v.picklist(['ok', 'invalid', 'forbidden', 'conflict', 'unauthenticated']) })
+const output = v.object({
+  status: v.picklist(['ok', 'invalid', 'forbidden', 'conflict', 'unauthenticated']),
+})
 
 const actions = {
   rename: {
     operationId: 'repository.repository.rename',
-    input: parsedResourceInput({ ...target, action: v.literal('rename'), name: id }, parseRepositoryManagement),
+    input: parsedResourceInput(
+      { ...target, action: v.literal('rename'), name: id },
+      parseRepositoryManagement,
+    ),
   },
   delete: {
     operationId: 'repository.repository.delete',
-    input: parsedResourceInput({ ...target, action: v.literal('delete') }, parseRepositoryManagement),
+    input: parsedResourceInput(
+      { ...target, action: v.literal('delete') },
+      parseRepositoryManagement,
+    ),
   },
   archive: {
     operationId: 'repository.repository.archive',
-    input: parsedResourceInput({ ...target, action: v.literal('archive') }, parseRepositoryManagement),
+    input: parsedResourceInput(
+      { ...target, action: v.literal('archive') },
+      parseRepositoryManagement,
+    ),
   },
   unarchive: {
     operationId: 'repository.repository.unarchive',
-    input: parsedResourceInput({ ...target, action: v.literal('unarchive') }, parseRepositoryManagement),
+    input: parsedResourceInput(
+      { ...target, action: v.literal('unarchive') },
+      parseRepositoryManagement,
+    ),
   },
   'set-description': {
     operationId: 'repository.repository.setDescription',
-    input: parsedResourceInput({ ...target, action: v.literal('set-description'), description: v.nullable(v.string()) }, parseRepositoryManagement),
+    input: parsedResourceInput(
+      { ...target, action: v.literal('set-description'), description: v.nullable(v.string()) },
+      parseRepositoryManagement,
+    ),
   },
   'set-address': {
     operationId: 'repository.repository.setAddress',
-    input: parsedResourceInput({ ...target, action: v.literal('set-address'), address: v.nullable(v.string()), addressRadiusMeters: v.optional(v.nullable(v.number())), addressCenter: v.optional(v.unknown()) }, parseRepositoryManagement),
+    input: parsedResourceInput(
+      {
+        ...target,
+        action: v.literal('set-address'),
+        address: v.nullable(v.string()),
+        addressRadiusMeters: v.optional(v.nullable(v.number())),
+        addressCenter: v.optional(v.unknown()),
+      },
+      parseRepositoryManagement,
+    ),
   },
 }
 
@@ -89,6 +114,13 @@ export const contract = {
   authentication: 'required',
   http: { method: 'POST', path: '/api/repository/manage', status: 200 },
   actions,
-  input: v.union([actions.rename.input, actions.delete.input, actions.archive.input, actions.unarchive.input, actions['set-description'].input, actions['set-address'].input]),
+  input: v.union([
+    actions.rename.input,
+    actions.delete.input,
+    actions.archive.input,
+    actions.unarchive.input,
+    actions['set-description'].input,
+    actions['set-address'].input,
+  ]),
   output: output,
 } as const

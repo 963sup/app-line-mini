@@ -18,24 +18,54 @@ test('non-Project named operations preserve the source intent and reject incompl
   assert.equal(v.safeParse(transfer.input, { ...scope, sourceOwnerId: 'source' }).success, false)
   assert.equal(v.safeParse(contracts.actions.history.input, scope).success, false)
   const item = {
-    name: 'Item', quantity: '1', unit: 'piece', priceMinor: '100',
-    currency: 'TWD', delivery: 'Delivery', acceptance: 'Acceptance',
+    name: 'Item',
+    quantity: '1',
+    unit: 'piece',
+    priceMinor: '100',
+    currency: 'TWD',
+    delivery: 'Delivery',
+    acceptance: 'Acceptance',
   }
   const draft = {
-    ...item, repositoryId: 'repo', requestId: 'request', fileId: 'a'.repeat(64),
-    revisionId: 'b'.repeat(64), title: 'Contract', partyA: 'A', partyB: 'B', terms: 'Terms',
+    ...item,
+    repositoryId: 'repo',
+    requestId: 'request',
+    fileId: 'a'.repeat(64),
+    revisionId: 'b'.repeat(64),
+    title: 'Contract',
+    partyA: 'A',
+    partyB: 'B',
+    terms: 'Terms',
   }
   assert.equal(v.safeParse(registration.actions.create.input, draft).success, true)
   assert.equal(v.safeParse(registration.actions.revise.input, draft).success, false)
   assert.equal(v.safeParse(profile.actions.delete.input, { action: 'delete' }).success, false)
-  assert.equal(v.safeParse(profile.actions.delete.input, { action: 'delete', confirm: true }).success, true)
-  assert.equal(v.safeParse(repository.actions.rename.input, { action: 'rename', id: 'repo' }).success, false)
-  assert.equal(v.safeParse(repository.actions['set-address'].input, {
-    action: 'set-address', id: 'repo', address: 'address', addressRadiusMeters: 10,
-    addressCenter: '91, 0',
-  }).success, false)
-  assert.equal(v.safeParse(repository.actions['set-address'].input, {
-    action: 'set-address', id: 'repo', address: 'address', addressRadiusMeters: 10,
-    addressCenter: '23.5, 120.5',
-  }).success, true)
+  assert.equal(
+    v.safeParse(profile.actions.delete.input, { action: 'delete', confirm: true }).success,
+    true,
+  )
+  assert.equal(
+    v.safeParse(repository.actions.rename.input, { action: 'rename', id: 'repo' }).success,
+    false,
+  )
+  assert.equal(
+    v.safeParse(repository.actions['set-address'].input, {
+      action: 'set-address',
+      id: 'repo',
+      address: 'address',
+      addressRadiusMeters: 10,
+      addressCenter: '91, 0',
+    }).success,
+    false,
+  )
+  assert.equal(
+    v.safeParse(repository.actions['set-address'].input, {
+      action: 'set-address',
+      id: 'repo',
+      address: 'address',
+      addressRadiusMeters: 10,
+      addressCenter: '23.5, 120.5',
+    }).success,
+    true,
+  )
 })

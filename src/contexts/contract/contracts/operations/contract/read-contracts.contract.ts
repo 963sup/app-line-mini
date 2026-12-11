@@ -5,8 +5,14 @@ const scope = { subject: id, repositoryId: id }
 const contractId = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))
 const failure = v.object({ status: v.picklist(['forbidden', 'not-found', 'unauthenticated']) })
 const item = v.object({
-  id: v.string(), name: v.string(), quantity: v.string(), unit: v.string(),
-  priceMinor: v.number(), currency: v.string(), delivery: v.string(), acceptance: v.string(),
+  id: v.string(),
+  name: v.string(),
+  quantity: v.string(),
+  unit: v.string(),
+  priceMinor: v.number(),
+  currency: v.string(),
+  delivery: v.string(),
+  acceptance: v.string(),
 })
 const baseline = v.object({
   title: v.string(),
@@ -19,19 +25,32 @@ const baseline = v.object({
 const listOutput = v.union([
   v.object({
     status: v.literal('ok'),
-    contracts: v.array(v.object({
-      id: v.string(), version: v.number(), title: v.string(), state: v.literal('active'),
-    })),
+    history: v.optional(v.undefined()),
+    traces: v.optional(v.undefined()),
+    contracts: v.array(
+      v.object({
+        id: v.string(),
+        version: v.number(),
+        title: v.string(),
+        state: v.literal('active'),
+      }),
+    ),
   }),
   failure,
 ])
 const historyOutput = v.union([
   v.object({
     status: v.literal('ok'),
+    contracts: v.optional(v.undefined()),
     history: v.array(v.object({ version: v.number(), baseline })),
-    traces: v.array(v.object({
-      itemId: v.string(), issueId: v.string(), issueNumber: v.number(), title: v.string(),
-    })),
+    traces: v.array(
+      v.object({
+        itemId: v.string(),
+        issueId: v.string(),
+        issueNumber: v.number(),
+        title: v.string(),
+      }),
+    ),
   }),
   failure,
 ])
@@ -53,5 +72,7 @@ export const contract = {
   authentication: 'required',
   actions,
   input: v.union([actions.list.input, actions.history.input]),
-  outputFor(input: { contractId?: string }) { return input.contractId === undefined ? listOutput : historyOutput },
+  outputFor(input: { contractId?: string }) {
+    return input.contractId === undefined ? listOutput : historyOutput
+  },
 } as const

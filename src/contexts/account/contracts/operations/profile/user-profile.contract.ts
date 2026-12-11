@@ -1,5 +1,8 @@
 import * as v from 'valibot'
-import { resourceFieldSchema as id, parsedResourceInput } from '../../../../../core/resource/input.ts'
+import {
+  resourceFieldSchema as id,
+  parsedResourceInput,
+} from '../../../../../core/resource/input.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
 import { parseProfileStatus } from './status.input.ts'
 
@@ -33,8 +36,9 @@ function parseUserProfile(value: unknown) {
   } as const
 }
 
-
-const failure = v.object({ status: v.picklist(['invalid', 'forbidden', 'conflict', 'not-found', 'unauthenticated']) })
+const failure = v.object({
+  status: v.picklist(['invalid', 'forbidden', 'conflict', 'not-found', 'unauthenticated']),
+})
 const changeOutput = v.union([v.object({ status: v.literal('ok') }), failure])
 const renameOutput = v.union([
   v.object({ status: v.literal('ok'), user: v.object({ id: v.string(), name: v.string() }) }),
@@ -44,22 +48,49 @@ const renameOutput = v.union([
 const actions = {
   rename: {
     operationId: 'account.profile.update',
-    input: parsedResourceInput({ action: v.literal('rename'), name: id, bio: v.optional(v.string()), company: v.optional(v.string()), location: v.optional(v.string()), avatarUrl: v.optional(v.string()) }, parseUserProfile),
+    input: parsedResourceInput(
+      {
+        action: v.literal('rename'),
+        name: id,
+        bio: v.optional(v.string()),
+        company: v.optional(v.string()),
+        location: v.optional(v.string()),
+        avatarUrl: v.optional(v.string()),
+      },
+      parseUserProfile,
+    ),
     output: renameOutput,
   },
   delete: {
     operationId: 'account.profile.delete',
-    input: parsedResourceInput({ action: v.literal('delete'), confirm: v.literal(true) }, parseUserProfile),
+    input: parsedResourceInput(
+      { action: v.literal('delete'), confirm: v.literal(true) },
+      parseUserProfile,
+    ),
     output: changeOutput,
   },
   'set-status': {
     operationId: 'account.profileStatus.set',
-    input: parsedResourceInput({ action: v.literal('set-status'), expectedSubject: id, message: v.string(), emoji: v.string(), busy: v.boolean(), organizationId: v.nullable(v.string()), expiration: v.string() }, parseUserProfile),
+    input: parsedResourceInput(
+      {
+        action: v.literal('set-status'),
+        expectedSubject: id,
+        message: v.string(),
+        emoji: v.string(),
+        busy: v.boolean(),
+        organizationId: v.nullable(v.string()),
+        expiration: v.string(),
+      },
+      parseUserProfile,
+    ),
     output: changeOutput,
   },
   'clear-status': {
     operationId: 'account.profileStatus.clear',
-    input: parsedResourceInput({ action: v.literal('clear-status'), expectedSubject: id }, parseUserProfile),
+    input: parsedResourceInput(
+      { action: v.literal('clear-status'), expectedSubject: id },
+      parseUserProfile,
+    ),
     output: changeOutput,
   },
 }
@@ -68,6 +99,13 @@ export const contract = {
   authentication: 'required',
   http: { method: 'POST', path: '/api/user/profile', status: 200 },
   actions,
-  input: v.union([actions.rename.input, actions.delete.input, actions['set-status'].input, actions['clear-status'].input]),
-  outputFor(input: { action: string }) { return input.action === 'rename' ? renameOutput : changeOutput },
+  input: v.union([
+    actions.rename.input,
+    actions.delete.input,
+    actions['set-status'].input,
+    actions['clear-status'].input,
+  ]),
+  outputFor(input: { action: string }) {
+    return input.action === 'rename' ? renameOutput : changeOutput
+  },
 } as const

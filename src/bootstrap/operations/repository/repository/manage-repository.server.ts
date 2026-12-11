@@ -39,7 +39,7 @@ async function changeResource(
 
 export async function renameRepository(actor: Principal, input: Target & { name: string }) {
   const normalized = repositoryName(input.name)
-  if (!normalized) return { status: 'invalid' }
+  if (!normalized) return { status: 'invalid' } as const
   return changeResource(actor, input, (store, owner, id, version) =>
     store.rename(owner, id, normalized, version),
   )
@@ -91,7 +91,10 @@ export function setRepositoryArchived(actor: Principal, input: Target, archived:
 }
 
 /** Dispatches the existing lifecycle and metadata intents without duplicating their policies. */
-export function manageRepositoryForActor(actor: Principal, command: v.InferOutput<typeof contract.input>) {
+export function manageRepositoryForActor(
+  actor: Principal,
+  command: v.InferOutput<typeof contract.input>,
+) {
   switch (command.action) {
     case 'delete':
       return deleteRepository(actor, command.target)
@@ -100,11 +103,16 @@ export function manageRepositoryForActor(actor: Principal, command: v.InferOutpu
     case 'unarchive':
       return setRepositoryArchived(actor, command.target, false)
     case 'set-description':
-      return setRepositoryDescription(actor, { ...command.target, description: command.description })
+      return setRepositoryDescription(actor, {
+        ...command.target,
+        description: command.description,
+      })
     case 'set-address':
       return setRepositoryAddress(actor, {
-        ...command.target, address: command.address,
-        addressRadiusMeters: command.addressRadiusMeters, addressCenter: command.addressCenter,
+        ...command.target,
+        address: command.address,
+        addressRadiusMeters: command.addressRadiusMeters,
+        addressCenter: command.addressCenter,
       })
     case 'rename':
       return renameRepository(actor, { ...command.target, name: command.name })
