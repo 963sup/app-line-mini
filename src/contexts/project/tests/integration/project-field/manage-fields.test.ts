@@ -133,10 +133,7 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
     await Promise.all([first, second, third].map((itemId) => write({ ...set, itemId }))),
     [true, true, true],
   )
-  assert.equal(
-    await write({ ...set, projectId: 'q', itemId: otherItem, value: 'low' }),
-    true,
-  )
+  assert.equal(await write({ ...set, projectId: 'q', itemId: otherItem, value: 'low' }), true)
   assert.equal(await write({ ...set, projectId: 'q', itemId: first }), false)
 
   const link = store.writeRepositoryLink(subject, scope)
