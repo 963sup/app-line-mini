@@ -1,5 +1,10 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import {
+  infiniteQueryOptions,
+  useInfiniteQuery,
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query'
 import { failureText } from '../../../feedback/failure-text'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
@@ -18,6 +23,26 @@ type Target = {
 }
 type Write = Exclude<NativeToolsInput, { action: 'list' }>
 
+export function useRepositoryTools(target: Target) {
+  return useInfiniteQuery(repositoryToolsOptions(target))
+}
+
+function repositoryToolsOptions(target: Target) {
+  return infiniteQueryOptions({
+    queryKey: [...nativeToolsKey(target.subject), target] as const,
+    initialPageParam: null as string | null,
+    queryFn: async ({ pageParam, signal }) => {
+      const result = await operateNativeTools({
+        data: { ...target, action: 'list', cursor: pageParam ?? undefined },
+        signal,
+      })
+      if (result.status !== 'ok' || !('rows' in result) || !result.rows) throw result
+      return result
+    },
+    getNextPageParam: (page) => page.nextCursor ?? undefined,
+  })
+}
+
 /** Owns the local query and mutation for a selected repository. */
 export function RepositoryTools({
   target,
@@ -32,27 +57,16 @@ export function RepositoryTools({
 }) {
   const client = useQueryClient()
   const [editing, setEditing] = useState<NativeToolRow | 'new'>()
-  const queryKey = [...nativeToolsKey(target.subject), target] as const
-  const list = useInfiniteQuery({
-    queryKey,
-    initialPageParam: null as string | null,
-    queryFn: async ({ pageParam, signal }) => {
-      const result = await operateNativeTools({
-        data: { ...target, action: 'list', cursor: pageParam ?? undefined },
-        signal,
-      })
-      if (result.status !== 'ok' || !('rows' in result) || !result.rows) throw result
-      return result
-    },
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  })
+  const options = repositoryToolsOptions(target)
+  const list = useInfiniteQuery(options)
   const write = useMutation({
     mutationFn: async (data: Write) => {
       const result = await operateNativeTools({ data })
       if (result.status !== 'ok') throw result
     },
     onSuccess: () => setEditing(undefined),
-    onSettled: () => Promise.all([client.invalidateQueries({ queryKey }), onChanged()]),
+    onSettled: () =>
+      Promise.all([client.invalidateQueries({ queryKey: options.queryKey }), onChanged()]),
   })
   const rows = list.data?.pages.flatMap((page) => page.rows) ?? []
   const canWrite = list.data?.pages[0]?.canWrite

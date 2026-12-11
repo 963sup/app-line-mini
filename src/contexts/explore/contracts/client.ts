@@ -6,5 +6,4 @@ export {
   searchTermLimit,
   sortSearchHits,
 } from './index.ts'
-export { resourceView } from './all-resources.ts'
 export type { GlobalResource, ResourceView } from './all-resources.ts'

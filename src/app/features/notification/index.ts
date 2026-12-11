@@ -11,5 +11,3 @@ export const RepositoryWatch = lazy(async () => ({
 
 export { useWatchedRepositories } from './inbox/inbox-query'
 export { UnreadSummary } from './inbox/unread-summary'
-
-export { useRepositoryWatch } from './subscription/repository-watch-options'

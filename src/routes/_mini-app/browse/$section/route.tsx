@@ -15,12 +15,7 @@ const browseSections = {
 } as const
 
 export const Route = createFileRoute('/_mini-app/browse/$section')({
-  validateSearch: (raw): Pick<ResourceView, 'ownerId' | 'assigned' | 'state'> => ({
-    ownerId:
-      typeof raw.ownerId === 'string' && raw.ownerId.trim() && raw.ownerId.length <= 512
-        ? raw.ownerId
-        : undefined,
-    assigned: raw.assigned === true ? true : undefined,
+  validateSearch: (raw): Pick<ResourceView, 'state'> => ({
     state: raw.state === 'open' || raw.state === 'closed' ? raw.state : undefined,
   }),
   beforeLoad: ({ params }) => {
@@ -41,16 +36,9 @@ const resourceSections = {
   discussions: 'discussion',
 } as const
 
-const sectionsByKind = {
-  issue: 'issues',
-  repository: 'repositories',
-  project: 'projects',
-  discussion: 'discussions',
-} as const
-
 function RoutePage() {
   const { browseSection } = Route.useRouteContext()
-  const { workspace, team, ownerId, assigned, state } = Route.useSearch()
+  const { workspace, team, state } = Route.useSearch()
   const navigate = Route.useNavigate()
   const kind = resourceSections[browseSection]
   return (
@@ -58,23 +46,9 @@ function RoutePage() {
       title={browseSections[browseSection]}
       view={{
         kind,
-        ownerId,
-        assigned: kind === 'issue' ? assigned : undefined,
         state: kind === 'issue' || kind === 'discussion' ? state : undefined,
       }}
-      onView={(view) =>
-        void navigate({
-          to: '/browse/$section',
-          params: { section: sectionsByKind[view.kind] },
-          search: {
-            workspace,
-            team,
-            ownerId: view.ownerId,
-            assigned: view.assigned,
-            state: view.state,
-          },
-        })
-      }
+      onView={({ state }) => void navigate({ search: (previous) => ({ ...previous, state }) })}
       renderHit={(hit) => renderResourceLink(hit, { workspace, team })}
     />
   )

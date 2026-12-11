@@ -1,146 +1,148 @@
 import type { ReactNode } from 'react'
-import { Rss } from 'lucide-react'
+import { ListFilter, Megaphone } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
 import {
-  Empty,
-  EmptyContent,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/shadcn/components/ui/empty'
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/shadcn/components/ui/card'
+import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
-import type { NotificationRepository } from '../../../contexts/notification/contracts/client'
-import { useRepositoryWatch, useWatchedRepositories } from '../../features/notification'
+import { useRepositoryList } from '../../features/repository'
+import { useRepositoryTools } from '../../features/tools/native'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
 
-type FeedFilters = { repo?: string; days: 7 | 30 }
+const history = 'https://github.com/963sup/app-line-mini/commits/work/'
+const updates = [
+  { commit: 'bef8611', date: '2026-12-11', title: 'Playground 加入示範資源與操作旅程' },
+  { commit: '67e8d61', date: '2026-12-11', title: '整理 Tools 與 Repository Pulse 的來源接線' },
+  { commit: '785ee15', date: '2026-12-11', title: '收件匣共用查詢並減少 Issue 讀取' },
+]
+const date = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeZone: 'Asia/Taipei' })
 
-export function FeedPage(props: {
-  filters: FeedFilters
-  onFilters: (filters: FeedFilters) => void
-  renderIssue: (repository: NotificationRepository, number: number) => ReactNode
-  watchingLink: ReactNode
-}) {
-  const session = useMiniAppContext()
-  if (!session) return null
-  return <WatchedFeed {...props} subject={session.account.id} />
+type FeedProps = {
+  repositoryId?: string
+  onRepository: (id: string) => void
+  repositoryLink: (ownerId: string, repositoryId: string, name: string) => ReactNode
 }
 
-function WatchedFeed({
-  subject,
-  filters,
-  onFilters,
-  renderIssue,
-  watchingLink,
-}: Parameters<typeof FeedPage>[0] & { subject: string }) {
-  const query = useWatchedRepositories(subject)
-  const repositories = [...(query.data?.watching ?? [])].sort(
-    (a, b) =>
-      a.repositoryName.localeCompare(b.repositoryName) ||
-      a.repositoryId.localeCompare(b.repositoryId),
+export function FeedPage(props: FeedProps) {
+  const session = useMiniAppContext()
+  if (!session) return null
+  const owner = session.selected
+  return (
+    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,19rem)]">
+      <section className="grid min-w-0 gap-4">
+        <h1>Feed</h1>
+        {owner && owner.kind !== 'Enterprise' ? (
+          <RepositoryFeed {...props} ownerId={owner.id} subject={session.account.id} />
+        ) : session.directory?.isError ? (
+          <p role="alert">{failureText(session.directory.error)}</p>
+        ) : owner ? (
+          <p>請選擇個人帳戶或組織以查看程式庫公告。</p>
+        ) : (
+          <p role="status">載入工作區…</p>
+        )}
+      </section>
+      <aside aria-label="最新專案更新">
+        <Card>
+          <CardHeader>
+            <CardTitle>最新專案更新</CardTitle>
+          </CardHeader>
+          <CardContent className="grid gap-4">
+            <ol className="grid gap-3 border-s ps-4">
+              {updates.map((entry) => (
+                <li key={entry.commit} className="grid gap-1">
+                  <time className="text-xs text-muted-foreground" dateTime={entry.date}>
+                    {entry.date}
+                  </time>
+                  <a
+                    className="text-sm hover:underline"
+                    href={`https://github.com/963sup/app-line-mini/commit/${entry.commit}`}
+                  >
+                    {entry.title}
+                  </a>
+                </li>
+              ))}
+            </ol>
+            <a className="text-sm text-muted-foreground hover:underline" href={history}>
+              查看更新紀錄 →
+            </a>
+          </CardContent>
+        </Card>
+      </aside>
+    </div>
   )
-  const selected = filters.repo
-    ? repositories.find((repository) => repository.repositoryId === filters.repo)
-    : repositories[0]
+}
 
+function RepositoryFeed({
+  ownerId,
+  subject,
+  repositoryId,
+  onRepository,
+  repositoryLink,
+}: FeedProps & { ownerId: string; subject: string }) {
+  const directory = useRepositoryList(subject, ownerId)
+  if (directory.isPending) return <p role="status">載入程式庫…</p>
+  if (directory.isError) return <p role="alert">{failureText(directory.error)}</p>
+  const repositories = directory.data?.repositories.filter((entry) => !entry.summaryOnly) ?? []
+  const repository = repositoryId
+    ? repositories.find((entry) => entry.id === repositoryId)
+    : repositories[0]
+  if (!repositories.length)
+    return (
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>目前沒有可讀取公告的程式庫</EmptyTitle>
+        </EmptyHeader>
+      </Empty>
+    )
   return (
     <>
-      <header className="grid gap-2">
-        <h1>Feed</h1>
-        <p className="text-muted-foreground">查看程式庫開始關注後的近期 Issue 關閉活動。</p>
-      </header>
-      {query.isPending ? (
-        <p role="status">載入關注清單…</p>
-      ) : query.isError ? (
-        <p role="alert">
-          {failureText(query.error)}{' '}
-          <Button variant="outline" onClick={() => void query.refetch()}>
-            重試
-          </Button>
-        </p>
-      ) : repositories.length === 0 ? (
-        <Empty>
-          <EmptyHeader>
-            <EmptyMedia variant="icon">
-              <Rss />
-            </EmptyMedia>
-            <EmptyTitle>尚未關注程式庫</EmptyTitle>
-            <EmptyDescription>在程式庫中選擇 Watch，就能在這裡查閱活動。</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>{watchingLink}</EmptyContent>
-        </Empty>
-      ) : (
-        <>
-          <section aria-label="活動篩選" className="flex flex-wrap items-end gap-3">
-            <label className="grid min-w-0 max-w-full gap-1 text-sm">
-              關注的程式庫
-              <NativeSelect
-                className="max-w-full"
-                value={selected?.repositoryId ?? ''}
-                onChange={(event) =>
-                  onFilters({ ...filters, repo: event.target.value || undefined })
-                }
-              >
-                {!selected && <NativeSelectOption value="">請選擇程式庫</NativeSelectOption>}
-                {repositories.map((repository) => (
-                  <NativeSelectOption key={repository.repositoryId} value={repository.repositoryId}>
-                    {repository.repositoryName}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </label>
-            <label className="grid gap-1 text-sm">
-              期間
-              <NativeSelect
-                value={filters.days}
-                onChange={(event) =>
-                  onFilters({ ...filters, days: event.target.value === '30' ? 30 : 7 })
-                }
-              >
-                <NativeSelectOption value={7}>近 7 天</NativeSelectOption>
-                <NativeSelectOption value={30}>近 30 天</NativeSelectOption>
-              </NativeSelect>
-            </label>
-            {watchingLink}
-          </section>
-          {selected ? (
-            <RepositoryClosureFeed
-              subject={subject}
-              repositoryId={selected.repositoryId}
-              days={filters.days}
-              renderIssue={(number) => renderIssue(selected, number)}
-            />
-          ) : (
-            <p role="status">這個程式庫已不在你的關注清單中。</p>
-          )}
-        </>
+      <label className="flex flex-wrap items-center gap-2 justify-self-end text-sm">
+        <ListFilter className="size-4" aria-hidden="true" /> 程式庫
+        <NativeSelect
+          value={repository?.id ?? ''}
+          onChange={(event) => onRepository(event.currentTarget.value)}
+        >
+          {!repository && <NativeSelectOption value="">選擇程式庫</NativeSelectOption>}
+          {repositories.map(({ id, name }) => (
+            <NativeSelectOption key={id} value={id}>
+              {name}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
+      </label>
+      {repository && (
+        <AnnouncementCards
+          key={JSON.stringify([ownerId, repository.id])}
+          ownerId={ownerId}
+          subject={subject}
+          repositoryId={repository.id}
+          source={repositoryLink(ownerId, repository.id, repository.name)}
+        />
       )}
     </>
   )
 }
 
-const activityTime = new Intl.DateTimeFormat('zh-TW', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Taipei',
-})
-
-function RepositoryClosureFeed({
+function AnnouncementCards({
+  ownerId,
   subject,
   repositoryId,
-  days,
-  renderIssue,
+  source,
 }: {
+  ownerId: string
   subject: string
   repositoryId: string
-  days: 7 | 30
-  renderIssue: (number: number) => ReactNode
+  source: ReactNode
 }) {
-  const query = useRepositoryWatch({ subject, repositoryId })
-  if (query.isPending) return <p role="status">載入關閉活動…</p>
-  if (query.isError)
+  const query = useRepositoryTools({ ownerId, subject, repositoryId, kind: 'announcement' })
+  if (query.isPending) return <p role="status">載入已發布公告…</p>
+  if (query.isError && !query.isFetchNextPageError) {
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
@@ -149,33 +151,57 @@ function RepositoryClosureFeed({
         </Button>
       </p>
     )
-  const events = query.data.recent.filter(
-    (event) => event.occurredAt >= Date.now() - days * 86_400_000,
-  )
-  if (!query.data.watching || !events.length)
-    return (
-      <Empty>
-        <EmptyHeader>
-          <EmptyTitle>此期間尚無關注的 Issue 關閉活動</EmptyTitle>
-        </EmptyHeader>
-      </Empty>
-    )
+  }
+  const rows =
+    query.data?.pages
+      .flatMap((page) => page.rows)
+      .sort((left, right) => (right.publishedAt ?? 0) - (left.publishedAt ?? 0)) ?? []
   return (
-    <ul className="resource-list">
-      {events.map((event) => (
-        <li
-          key={event.id}
-          className="resource-list-row flex flex-wrap items-baseline justify-between gap-2 px-3 py-2"
-        >
-          {renderIssue(event.number)}
-          <time
-            className="text-sm text-muted-foreground"
-            dateTime={new Date(event.occurredAt).toISOString()}
-          >
-            {activityTime.format(event.occurredAt)}
-          </time>
-        </li>
+    <div className="grid gap-4">
+      {!rows.length && (
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>尚無已發布公告</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
+      )}
+      {rows.map((row) => (
+        <article key={row.id}>
+          <Card>
+            <CardHeader>
+              <CardDescription className="flex flex-wrap items-center gap-2">
+                <Megaphone aria-hidden="true" className="size-4" /> {source}
+                {row.publishedAt !== undefined && (
+                  <time dateTime={new Date(row.publishedAt).toISOString()}>
+                    {date.format(row.publishedAt)}
+                  </time>
+                )}
+              </CardDescription>
+              <h2 className="wrap-anywhere font-semibold">{row.title}</h2>
+            </CardHeader>
+            {row.body && (
+              <CardContent>
+                <p className="wrap-anywhere whitespace-pre-wrap">{row.body}</p>
+              </CardContent>
+            )}
+          </Card>
+        </article>
       ))}
-    </ul>
+      {query.isFetchNextPageError && <p role="alert">{failureText(query.error)}</p>}
+      {query.hasNextPage && (
+        <Button
+          className="justify-self-start"
+          variant="outline"
+          disabled={query.isFetching}
+          onClick={() => void query.fetchNextPage()}
+        >
+          {query.isFetchingNextPage
+            ? '載入中…'
+            : query.isFetchNextPageError
+              ? '重試'
+              : '載入更多公告'}
+        </Button>
+      )}
+    </div>
   )
 }

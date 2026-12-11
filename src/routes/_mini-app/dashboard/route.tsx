@@ -14,28 +14,14 @@ function RoutePage() {
     <DashboardPage
       renderHit={(hit) => renderResourceLink(hit, { workspace, team })}
       issuesLink={
-        <Link
-          to="/browse/$section"
-          params={{ section: 'issues' }}
-          search={{ workspace, team, assigned: true, state: 'open' }}
-        >
-          查看指派給我的 Issue
+        <Link to="/browse/$section" params={{ section: 'issues' }} search={{ workspace, team }}>
+          查看所有 Issue
         </Link>
       }
       inboxLink={
         <Link to="/notifications" search={{ workspace, team, unread: true }}>
           查看未讀通知
         </Link>
-      }
-      navigation={
-        <nav aria-label="儀表板導覽" className="page-subnav">
-          <Link to="/tools/tasks" search={{ workspace, team }}>
-            待辦
-          </Link>
-          <Link to="/tools/calendar" search={{ workspace, team }}>
-            日曆
-          </Link>
-        </nav>
       }
     />
   )
