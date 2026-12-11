@@ -4,6 +4,9 @@ import type { GlobalResource, ResourceView } from '../../../../contexts/explore/
 import { run } from '../../../../routes/functions/explore/all/list-global-resources.functions'
 import { failureText } from '../../../feedback/failure-text'
 import { resourceListKey } from '../query-keys'
+import { ResourceRow } from '../resource-row'
+import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
+import { Spinner } from '@/shadcn/components/ui/spinner'
 import { Button } from '../../../../shadcn/components/ui/button'
 
 export function GlobalResources({
@@ -28,7 +31,12 @@ export function GlobalResources({
       return result
     },
   })
-  if (query.isFetching) return <p role="status">載入資源中…</p>
+  if (query.isFetching)
+    return (
+      <p role="status" className="flex items-center gap-2">
+        <Spinner /> 載入資源中…
+      </p>
+    )
   if (query.isError)
     return (
       <p role="alert">
@@ -45,22 +53,26 @@ export function GlobalResources({
         <p className="text-sm text-muted-foreground">可在完整清單繼續查詢。</p>
       )}
       {visible.length ? (
-        <ul className="divide-y">
+        <ul className="resource-list">
           {visible.map((item) => (
-            <li
+            <ResourceRow
               key={JSON.stringify([
                 item.ownerId,
                 'repositoryId' in item ? item.repositoryId : null,
                 item.id,
               ])}
-              className="py-2 text-sm break-words [&_a]:hover:underline"
+              hit={item}
             >
               {renderHit(item)}
-            </li>
+            </ResourceRow>
           ))}
         </ul>
       ) : coverage === 'complete' ? (
-        <p>沒有符合條件的資源。</p>
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>沒有符合條件的資源</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       ) : coverage === 'continuing' && !preview ? (
         <p>此頁沒有符合項目，可繼續查詢。</p>
       ) : null}
@@ -76,7 +88,7 @@ export function GlobalResources({
           </Button>
         )}
         {!preview && nextCursor && coverage !== 'unavailable' && (
-          <Button variant="outline" onClick={() => setPages([...pages, nextCursor])}>
+          <Button variant="outline" onClick={() => setPages((current) => [...current, nextCursor])}>
             下一頁
           </Button>
         )}

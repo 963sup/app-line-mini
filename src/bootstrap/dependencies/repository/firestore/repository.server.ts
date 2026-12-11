@@ -462,6 +462,20 @@ export function firestoreRepositories(db: Firestore) {
         { readOnly: true },
       )
     },
+    /** The public catalog exposes the same fields as a public repository summary. */
+    async publicSummaryPage(after: string | undefined, limit: number) {
+      const source = repositories
+        .where('visibility.visible', '==', true)
+        .orderBy(FieldPath.documentId())
+        .select('ownerId', 'name')
+        .limit(limit)
+      const page = await (after === undefined ? source : source.startAfter(after)).get()
+      return page.docs.map((doc) => ({
+        id: doc.id,
+        ownerId: doc.get('ownerId') as string,
+        name: doc.get('name') as string,
+      }))
+    },
     /** Merge the first page of each current grant so hidden rows never advance the cursor. */
     summaryPage(
       ownerId: string,

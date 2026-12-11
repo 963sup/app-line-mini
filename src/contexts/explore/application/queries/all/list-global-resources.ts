@@ -3,7 +3,7 @@ import type { CursorContinuation } from '../../../../../core/query/cursor.ts'
 import type { GlobalResource, ResourcePageInput } from '../../../contracts/index.ts'
 import type { SearchSources } from '../../ports/out/search/search-resources.ts'
 
-type ContentRow = { id: string; number: number; title: string }
+type ContentRow = { id: string; number: number; title: string; closed: boolean }
 type Sources = Pick<SearchSources, 'memberships' | 'directlyGrantedRepositories'> & {
   repositories(
     ownerId: string,
@@ -46,9 +46,10 @@ type ResourcePage = CursorContinuation<string> & {
 
 /** Traverse owner and repository IDs in order, reading detail only for the current repository. */
 export async function listGlobalResources(input: ResourcePageInput, sources: Sources) {
-  const { subject, ownerId, kind, assigned, cursor } = input
+  const { subject, ownerId, kind, assigned, state, cursor } = input
   if (assigned && kind !== 'issue') return { status: 'invalid' } as const
-  const binding = JSON.stringify([1, subject, ownerId ?? null, kind, !!assigned])
+  if (state && kind !== 'issue' && kind !== 'discussion') return { status: 'invalid' } as const
+  const binding = JSON.stringify([2, subject, ownerId ?? null, kind, !!assigned, state ?? null])
   let position: Position = { owner: ownerId ?? '' }
   if (cursor !== undefined) {
     try {
@@ -125,14 +126,22 @@ export async function listGlobalResources(input: ResourcePageInput, sources: Sou
             assigned: !!assigned,
             limit: limit + 1,
           })
+          const scanned = rows.slice(0, limit)
           items.push(
-            ...rows
-              .slice(0, limit)
-              .map((row) => ({ ...row, kind, ownerId: owner, repositoryId: id })),
+            ...scanned
+              .filter((row) => !state || row.closed === (state === 'closed'))
+              .map((row) => ({
+                ...row,
+                kind,
+                ownerId: owner,
+                repositoryId: id,
+                repositoryName: name,
+              })),
           )
+          // Advance over examined source rows even when the filter matches none.
           position =
             rows.length > limit
-              ? { owner, repository: id, after: rows[limit - 1].id }
+              ? { owner, repository: id, after: scanned[scanned.length - 1].id }
               : { owner, repository: id }
           if (rows.length > limit) return page('continuing')
         }

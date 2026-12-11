@@ -3,7 +3,7 @@
 | 共用範圍 | 職責與公開入口 |
 | --- | --- |
 | Document | [DocumentLayout](document/document-layout.tsx) 組合 HTML、Head、內容與 Scripts 插槽。開發工具僅在文件殼層啟用時延遲載入。 |
-| Workspace | [WorkspaceEntry](workspace/workspace-entry.tsx) 組合 IAM 登入邊界與已登入的 Shell。Shell 在帳戶識別變更時重新掛載，保有各帳戶的 Query Client 與資料目錄生命週期。[WorkspaceLayout](workspace/workspace-layout.tsx) 提供桌面側欄、行動抽屜與內容插槽。[Workspace Context](workspace/workspace-context.ts) 向子頁公開工作區資料。 |
+| Workspace | [WorkspaceEntry](workspace/workspace-entry.tsx) 組合 IAM 登入邊界與已登入的 Shell。Shell 在帳戶識別變更時重新掛載，保有各帳戶的 Query Client 與資料目錄生命週期。[WorkspaceLayout](workspace/workspace-layout.tsx) 提供共用頁首、桌面側欄、行動抽屜與內容插槽。全域入口的資料來源與行為見[全域資源檢視](../../../docs/design/global-resource-views.md#全域入口)。[Workspace Context](workspace/workspace-context.ts) 向子頁公開工作區資料。 |
 | Repository | [RepositoryLayout](repository/repository-layout.tsx) 組合資源標頭、主次導航與子頁插槽。[Issues](repository/issues-layout.tsx) 及 [Actions](repository/actions-layout.tsx) 提供子區段外框。[Repository Context](repository/repository-context.ts) 提供子頁所需的資源資料。 |
 | Project | [ProjectLayout](project/project-layout.tsx) 組合專案標頭、導航與子頁插槽。[Project Context](project/project-context.ts) 提供子頁所需的專案資料。 |
 | Tools | [ToolsLayout](tools/tools-layout.tsx) 組合返回連結與共用內容區。 |

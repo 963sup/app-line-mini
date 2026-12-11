@@ -5,6 +5,7 @@ export const resourceView = v.object({
   kind: v.picklist(['repository', 'project', 'issue', 'discussion']),
   ownerId: v.optional(v.pipe(v.string(), v.nonEmpty(), v.maxLength(512))),
   assigned: v.optional(v.literal(true)),
+  state: v.optional(v.picklist(['open', 'closed'])),
 })
 export type ResourceView = v.InferOutput<typeof resourceView>
 
@@ -12,6 +13,8 @@ const content = {
   id: v.string(),
   ownerId: v.string(),
   repositoryId: v.string(),
+  repositoryName: v.string(),
+  closed: v.boolean(),
   number: v.number(),
   title: v.string(),
 }

@@ -1,10 +1,14 @@
+import { lazy } from 'react'
 import { isInboxCursor } from '../../../contexts/notification/contracts/client'
 import type {
   NotificationFilters,
   InboxView,
 } from '../../../contexts/notification/contracts/client'
 import { createFileRoute, Link, useLocation } from '@tanstack/react-router'
-import { NotificationsPage } from '../../../app/pages/notification/notifications-page'
+
+const NotificationsPage = lazy(async () => ({
+  default: (await import('../../../app/pages/notification/notifications-page')).NotificationsPage,
+}))
 
 export const Route = createFileRoute('/_mini-app/notifications')({
   validateSearch: (raw): NotificationFilters => ({

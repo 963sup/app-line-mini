@@ -72,6 +72,7 @@ function RoutePage() {
     explore: '/explore',
     search: '/search',
     notifications: '/notifications',
+    feed: '/feed',
   } as const
   const tools = {
     catalog: '/tools',
@@ -93,12 +94,12 @@ function RoutePage() {
   function feature(to: (typeof features)[keyof typeof features]) {
     return {
       render: (
-        <Link to={to} search={selection} activeOptions={{ exact: true, explicitUndefined: true }} />
+        <Link to={to} search={selection} activeOptions={{ exact: true, includeSearch: false }} />
       ),
       active: pathname === to,
     }
   }
-  function browse(section: 'feed' | 'issues' | 'repositories' | 'projects' | 'discussions') {
+  function browse(section: 'issues' | 'repositories' | 'projects' | 'discussions') {
     return {
       render: (
         <Link
@@ -124,7 +125,7 @@ function RoutePage() {
       explore: feature(features.explore),
       search: feature(features.search),
       notifications: feature(features.notifications),
-      feed: browse('feed'),
+      feed: feature(features.feed),
       issues: browse('issues'),
       repositories: browse('repositories'),
       projects: browse('projects'),
@@ -227,6 +228,10 @@ function RoutePage() {
       ),
     }
   }
+  const section = pathname.split('/').filter(Boolean)
+  const label =
+    (section[0] === 'browse' ? browseLabels[section[1]] : pageLabels[section[0]]) ?? '工作區'
+
   const onIdentityChange = useCallback(() => {
     void router.invalidate()
   }, [router])
@@ -246,10 +251,59 @@ function RoutePage() {
       selectedAccountId={selection.workspace}
       selectedTeamId={selection.team}
       navigation={navigation}
+      headerLinks={(ownerId) => ({
+        label: pathname === '/' ? '首頁' : label,
+        home: pathname === '/' ? undefined : <Link to="/" search={selection} />,
+        search: (
+          <Link
+            to="/search"
+            search={pathname === '/search' ? true : selection}
+            hash="search-input"
+            onClick={() => {
+              if (pathname === '/search') document.getElementById('search-input')?.focus()
+            }}
+          />
+        ),
+        notifications: <Link to="/notifications" search={selection} />,
+        createRepository: ownerId ? (
+          <Link to="/repositories/$ownerId" params={{ ownerId }} search={{ create: true }} />
+        ) : undefined,
+        createProject: ownerId ? (
+          <Link to="/projects/$ownerId" params={{ ownerId }} search={{ create: true }} />
+        ) : undefined,
+      })}
+      onSearch={() => {
+        if (pathname === '/search') document.getElementById('search-input')?.focus()
+        else void navigate({ to: '/search', search: selection, hash: 'search-input' })
+      }}
       accountMenu={accountMenu}
       selectAccount={selectAccount}
     >
       <Outlet />
     </WorkspaceEntry>
   )
+}
+
+const browseLabels: Record<string, string> = {
+  issues: 'All issues',
+  repositories: 'All repositories',
+  projects: 'All Projects',
+  discussions: 'All Discussions',
+}
+
+const pageLabels: Record<string, string> = {
+  dashboard: '儀表板',
+  explore: 'Explore',
+  search: 'Search',
+  notifications: 'Notifications',
+  feed: 'Feed',
+  profile: 'Profile',
+  repositories: 'Repositories',
+  projects: 'Projects',
+  organizations: 'Organizations',
+  enterprises: 'Enterprises',
+  tools: '業務工具',
+  'rich-menu': 'LINE 選單',
+  gists: 'Gists',
+  sponsors: 'Sponsors',
 }

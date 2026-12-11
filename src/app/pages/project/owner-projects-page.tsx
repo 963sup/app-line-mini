@@ -6,7 +6,7 @@ export function OwnerProjectsPage({
   ...links
 }: Pick<
   import('react').ComponentProps<typeof OwnerProjects>,
-  'ownerId' | 'renderProject' | 'renderSettings'
+  'ownerId' | 'renderProject' | 'renderSettings' | 'create' | 'dismissCreate'
 >) {
   const miniApp = useMiniAppContext()
   return miniApp ? (

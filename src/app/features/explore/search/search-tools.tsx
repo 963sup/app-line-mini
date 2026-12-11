@@ -115,6 +115,27 @@ export function SearchTools({
     <>
       <div className="flex flex-wrap items-end gap-2">
         <label className="grid gap-1 text-sm">
+          資源類型
+          <NativeSelect
+            value={options.kind ?? ''}
+            onChange={(event) => {
+              const kind = event.target.value
+              options.onChange({
+                term,
+                sort: options.sort,
+                kind: isSearchKind(kind) ? kind : undefined,
+              })
+            }}
+          >
+            <NativeSelectOption value="">所有類型</NativeSelectOption>
+            {searchKinds.map((kind) => (
+              <NativeSelectOption key={kind} value={kind}>
+                {kindLabels[kind]}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </label>
+        <label className="grid gap-1 text-sm">
           排序
           <NativeSelect
             value={options.sort}

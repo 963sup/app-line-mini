@@ -46,3 +46,25 @@
   background: var(--accent);
   font-weight: 600;
 }
+
+[data-slot='sidebar-wrapper']:has(> .workspace-header) {
+  --workspace-header-height: calc(3.5rem + env(safe-area-inset-top, 0px));
+}
+
+.workspace-header {
+  min-height: var(--workspace-header-height);
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.workspace-sidebar {
+  top: var(--workspace-header-height);
+  height: calc(100svh - var(--workspace-header-height));
+}
+
+[data-collapsible='offcanvas'] > .workspace-sidebar {
+  visibility: hidden;
+}
+
+.mini-app-content {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}

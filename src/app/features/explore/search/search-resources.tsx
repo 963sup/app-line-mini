@@ -1,6 +1,6 @@
 import { failureText } from '@/app/feedback/failure-text'
 import { queryOptions, useQuery } from '@tanstack/react-query'
-import { useFormatForAria, useHotkey } from '@tanstack/react-hotkeys'
+import { useFormatForAria } from '@tanstack/react-hotkeys'
 import { useDebouncer } from '@tanstack/react-pacer/debouncer'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
@@ -11,6 +11,8 @@ import {
   sortSearchHits,
   type SearchHit,
 } from '../../../../contexts/explore/contracts/client'
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
+import { ResourceRow } from '../resource-row'
 import { SearchTools, type SearchOptions } from './search-tools'
 import { searchScope } from '../query-keys'
 
@@ -68,26 +70,23 @@ export function ResourceSearch({
             <Button onClick={() => void query.refetch()}>重試</Button>
           </p>
         ) : hits?.length ? (
-          <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))] gap-3">
+          <ul className="resource-list">
             {hits.map((hit) => (
-              <li
-                key={hit.kind + hit.id}
-                className="min-w-0 break-words rounded-lg border bg-background p-3"
+              <ResourceRow
+                key={JSON.stringify([hit.kind, 'ownerId' in hit ? hit.ownerId : null, hit.id])}
+                hit={hit}
               >
-                {
-                  {
-                    account: 'Account',
-                    organization: 'Organization',
-                    project: 'Project',
-                    repository: 'Repository',
-                  }[hit.kind]
-                }{' '}
-                · {renderHit(hit)}
-              </li>
+                {renderHit(hit)}
+              </ResourceRow>
             ))}
           </ul>
         ) : (
-          <p>沒有可存取的符合項目。</p>
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>沒有可存取的符合項目</EmptyTitle>
+              <EmptyDescription>試試縮短關鍵字或變更資源類型。</EmptyDescription>
+            </EmptyHeader>
+          </Empty>
         ))}
     </div>
   )
@@ -123,8 +122,10 @@ function SearchForm({
     published.current = term
     if (input.current) input.current.value = term
   }, [search, term])
+  useEffect(() => {
+    if (live && window.location.hash === '#search-input') input.current?.focus()
+  }, [live])
   const formatForAria = useFormatForAria()
-  useHotkey('Mod+K', () => input.current?.focus(), { enabled: live })
 
   return (
     <form
@@ -145,6 +146,7 @@ function SearchForm({
         {label}
         <Input
           ref={input}
+          id={live ? 'search-input' : undefined}
           name="term"
           type="search"
           maxLength={searchTermLimit}

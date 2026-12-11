@@ -1,6 +1,6 @@
 # 全域資源檢視計畫書
 
-**狀態** · 目標設計與交付計畫。技術選型、資料保存及啟用條件依各階段驗收確認。
+**狀態** · 第一節記錄現行全域入口。後續的索引、投影與歷史分析依各階段驗收啟用。
 
 ## 1. 架構
 
@@ -10,12 +10,33 @@
 | --- | --- | --- |
 | Account、IAM | 提供帳戶、成員與授權評估 | 提供可信身分、有效 Owner 與授權事實；來源依自己的讀取規則交付資料 |
 | Repository、Project | 提供來源清單及資源操作，Issue 和 Discussion 以 Repository 為範圍讀取 | 持有資源生命週期、正式連結、公開讀取契約及已成立的事件 |
-| Explore | `/explore` 提供選定 Owner 的預覽；`/search` 提供跨來源標題搜尋 | 提供四種全域清單、搜尋與結果排序；全文索引由伺服器透過查詢 Port 存取 |
+| Explore | `/explore` 瀏覽已公開的 Repository 摘要；`/search` 提供跨來源名稱搜尋 | 提供四種全域清單、搜尋與結果排序；全文索引由伺服器透過查詢 Port 存取 |
 | Notification | 已有個人收件匣、指派通知與 Repository 訂閱 | 處理來源事件、收件者、通知串和個人狀態；提供授權後的明細與計數 |
 | Analytics | 有跨來源計算規則；每週關閉數的歷史口徑待決 | 先讀有界來源計算當前指標；啟用 BigQuery 後提供有覆蓋證據的歷史指標 |
 | App | 已有 Workspace、Explore、Search、Dashboard 與 Notifications 入口 | 組合前述能力；以 TanStack Query 管理遠端查詢，以 TanStack DB 維護有即時需求的局部集合 |
 
 Firestore 保存來源事實。全域清單先由伺服器組合有界來源查詢，經量測再決定是否建立可重建的讀取投影。全文搜尋規劃先以 Typesense 驗證，Elasticsearch 的採用以分析器、查詢能力及維運需求為依據。BigQuery 承接經核准的歷史分析資料。 [Explore 章程](../../src/contexts/explore/CONTEXT.md) · [架構矩陣](../development/architecture.md)
+
+### 全域入口
+
+| 入口             | 路徑與預設行為                               | 來源與操作                                                                     |
+| ---------------- | -------------------------------------------- | ------------------------------------------------------------------------------ |
+| Home             | `/` 顯示目前工作區與常用捷徑                 | 帳戶目錄決定選定 Owner，前往所屬程式庫、專案、個人星標與工具                   |
+| Dashboard        | `/dashboard` 顯示指派給我的未關閉 Issue 與未讀摘要 | 重用全域 Issue 清單首批及 Notification 收件匣查詢，連到完整清單、待辦與日曆    |
+| Explore          | `/explore` 逐頁瀏覽公開發布的程式庫          | Repository 依當前公開設定揭露摘要，依穩定 ID 接續                              |
+| Search           | `/search` 初始等待輸入，網址保存搜尋條件     | 以名稱比對有權查閱的帳戶、組織、程式庫和專案，可依類型篩選及名稱排序           |
+| Notifications    | `/notifications` 預設 Inbox                  | 處理通知、邀請與審核，提供未讀、已儲存、已完成、訂閱管理及通知設定             |
+| Feed             | `/feed` 預設關注清單中的第一個程式庫與近七天 | 使用 Watching 選擇程式庫，讀取開始關注後的近期關閉事件，依事件時間降冪 |
+| All Issues       | `/browse/issues` 預設所有可列帳戶            | Owner、狀態與「指派給我」篩選，開啟來源 Issue                                       |
+| All Repositories | `/browse/repositories` 預設所有可列帳戶      | 支援 Owner 篩選，開啟來源 Repository                                           |
+| All Projects     | `/browse/projects` 預設所有可列帳戶          | 支援 Owner 篩選，以來源 Owner 與專案編號開啟                                   |
+| All Discussions  | `/browse/discussions` 預設所有可列帳戶       | 支援 Owner 與狀態篩選，以來源 Repository 和討論編號開啟                              |
+
+四個資源清單按 Owner、Repository 和來源 ID 的固定順序接續。每頁重新確認來源讀權，顯示暫時無法讀取的來源與可續讀的範圍。已儲存檢視按登入帳戶保存在目前瀏覽器，套用後依條件重新取資料。LINE Rich Menu 沿用四個清單的既有網址。
+
+全域頁首提供位置導覽、搜尋、建立、通知與帳戶選單。桌面側欄可收合，手機使用抽屜。Search 的 Ctrl／⌘+K 可從其他頁開啟搜尋，或在 Search 中重新聚焦輸入。Create 以當前 Owner 開啟既有建立表單，來源用例判定建立資格。各頁使用同一登入邊界與依身分隔離的 Query Client。
+
+產品參考涵蓋個人工作起點、通知收件匣、公開探索與 Primer 的位置導覽和操作清單。 [GitHub 個人儀表板](https://github.com/dashboard) · [GitHub 通知](https://docs.github.com/en/subscriptions-and-notifications/concepts/about-notifications) · [GitHub Explore](https://github.com/explore) · [Primer Breadcrumbs](https://primer.style/product/components/breadcrumbs/) · [Primer ActionList](https://primer.style/product/components/action-list/)
 
 ## 2. 靜態依賴
 

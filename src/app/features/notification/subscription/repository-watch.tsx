@@ -1,20 +1,13 @@
 import { Button } from '@/shadcn/components/ui/button'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { run as readSubscription } from '../../../../routes/functions/notification/subscription/read-subscription.functions'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRepositoryWatch } from './repository-watch-options'
 import { run as setSubscription } from '../../../../routes/functions/notification/subscription/set-subscription.functions'
 import { notificationScope, repositoryWatchKey } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
 export function RepositoryWatch(scope: { subject: string; repositoryId: string }) {
   const client = useQueryClient()
   const key = repositoryWatchKey(scope)
-  const query = useQuery({
-    queryKey: key,
-    queryFn: async ({ signal }) => {
-      const result = await readSubscription({ data: scope, signal })
-      if (result.status !== 'ok') throw result
-      return result
-    },
-  })
+  const query = useRepositoryWatch(scope)
   const change = useMutation({
     mutationFn: async (watching: boolean) => {
       const result = await setSubscription({ data: { ...scope, watching } })

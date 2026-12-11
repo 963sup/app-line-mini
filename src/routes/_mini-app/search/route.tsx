@@ -1,6 +1,6 @@
+import { lazy } from 'react'
 import { renderResourceLink } from '../-resource-link'
 import { createFileRoute } from '@tanstack/react-router'
-import { SearchPage } from '../../../app/pages/explore/search-page'
 import {
   isSearchKind,
   isSearchSort,
@@ -8,6 +8,10 @@ import {
   type SearchHit,
   type SearchSort,
 } from '../../../contexts/explore/contracts/client'
+
+const SearchPage = lazy(async () => ({
+  default: (await import('../../../app/pages/explore/search-page')).SearchPage,
+}))
 
 export const Route = createFileRoute('/_mini-app/search')({
   validateSearch: (raw): { term?: string; sort?: SearchSort; kind?: SearchHit['kind'] } => ({

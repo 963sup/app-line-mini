@@ -28,12 +28,16 @@ export function OwnerProjects({
   ownerId,
   subject,
   heading: Heading = 'h1',
+  create,
+  dismissCreate,
   renderProject,
   renderSettings,
 }: {
   ownerId: string
   subject: string
   heading?: 'h1' | 'h2'
+  create?: boolean
+  dismissCreate?: () => void
   renderProject: (number: number, title: string) => ReactNode
   renderSettings: (number: number) => ReactNode
 }) {
@@ -70,7 +74,14 @@ export function OwnerProjects({
           </InputGroupAddon>
         </InputGroup>
         {(subject === ownerId || query.data?.canCreate) && (
-          <CreateProjectForm ownerId={ownerId} subject={subject} label="New project" />
+          <CreateProjectForm
+            key={JSON.stringify([ownerId, create])}
+            ownerId={ownerId}
+            subject={subject}
+            label="New project"
+            initialOpen={create}
+            onDismiss={dismissCreate}
+          />
         )}
       </div>
       {query.isError ? (
