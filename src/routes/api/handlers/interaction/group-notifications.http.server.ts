@@ -8,6 +8,8 @@ import {
   conversationReviewInbox,
 } from '../../../../bootstrap/operations/line-messaging/line-conversation.server.ts'
 import { conversationInput } from '../../../../contexts/conversation/contracts/operations/conversation.input.ts'
+import { contract as bindingContract } from '../../../../contexts/interaction/contracts/operations/group-binding/manage-group-binding.contract.ts'
+import { manageGroupBindingForActor } from '../../../../bootstrap/operations/interaction/group-binding/manage-group-binding.server.ts'
 import { lineBindingInput } from '../../../../contexts/interaction/contracts/operations/group-binding.input.ts'
 import { expectedActor, publicSearch, resourceFields } from '../../../../core/resource/input.ts'
 import { jsonEndpoint } from '../../../../infrastructure/http/response/json-endpoint.server.ts'
@@ -26,6 +28,8 @@ export function groupNotificationSettings({ request }: { request: Request }) {
         return conversationTools(subject, undefined, command.includeDigestGroups)
       if (command.kind === 'reviews') return conversationReviewInbox(subject)
       if (command.kind === 'conversation') return operateConversation(subject, command.data)
+      if (command.kind === 'scoped' && command.data.resource.kind !== 'Project')
+        return manageGroupBindingForActor({ subject }, { ...command.data, expectedSubject: command.expectedSubject })
       return operateGroupSettings(subject, command)
     }),
   )
@@ -49,12 +53,15 @@ function parseSettings(value: unknown) {
     if (value.action === 'conversation-review-inbox') return { kind: 'reviews' as const, ...actor }
     return { kind: 'conversation' as const, data: parse(conversationInput, value), ...actor }
   }
-  if (value && typeof value === 'object' && 'resource' in value)
+  if (value && typeof value === 'object' && 'resource' in value) {
+    const data = parse(lineBindingInput, value)
+    const actor = expectedActor(value)
     return {
       kind: 'scoped' as const,
-      data: parse(lineBindingInput, value),
-      ...expectedActor(value),
+      data: data.resource.kind === 'Project' ? data : parse(bindingContract.input, { ...data, ...actor }),
+      ...actor,
     }
+  }
   return {
     kind: 'legacy' as const,
     data: {

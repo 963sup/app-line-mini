@@ -5,9 +5,9 @@ import { lineCapabilities } from '../../domain/capability/capabilities.ts'
 
 import type { LineBindingInput } from '../../domain/binding/group-binding.ts'
 
-const groupId = v.pipe(v.string(), v.regex(/^C[0-9a-f]{32}$/i))
-const resource = v.object({ kind: v.picklist(resourceKinds), id: resourceFieldSchema })
-const capability = v.custom<keyof typeof lineCapabilities>(
+export const groupId = v.pipe(v.string(), v.regex(/^C[0-9a-f]{32}$/i))
+export const resource = v.object({ kind: v.picklist(resourceKinds), id: resourceFieldSchema })
+export const capability = v.custom<keyof typeof lineCapabilities>(
   (value) => typeof value === 'string' && Object.hasOwn(lineCapabilities, value),
 )
 
