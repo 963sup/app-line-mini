@@ -88,6 +88,10 @@ flowchart TD
 
 ## 狀態與快取管理
 
+Verification 將獨立驗收分為 static、build、integration、firebase、e2e、rich-menu；regression 必須確認全部成功。Build、typecheck、bundle 與 preview 保留同一工作區及本輪產物。pnpm Store、Chromium 與 Emulator 下載檔可跨執行快取，不保存測試資料或歷史成功結果。
+
+E2E 暫維持單一 Runner 與單 Worker：現有測試共用可變種子帳戶。先以獨立 Actor、資源與會話的 Fixture 驗證狀態隔離，再量測 Workers 的效益；涉及全域狀態的案例仍須隔離環境。不得以固定分片掩蓋狀態耦合。完整回歸仍涵蓋全部既有命令，未證明依賴閉包完整前不得以變更選測取代 CI 全量驗收。
+
 runner 快取、artifact 與工作區不是業務事實；需對應本輪 SHA 與環境，不得以快取替代驗收。不得保存憑證至日誌或產物。
 
 ## Mini App 帳戶與查詢
