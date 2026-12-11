@@ -46,9 +46,8 @@ test('Project fields enforce type, scope, version, clear and retry', async (t) =
   assert.equal(await write(set), true)
   const [project] = await store.list('organization:a', 'actor', 1, { projectNumber: 1 })
   assert.equal(project?.fields?.[0]?.id, 'status')
-  assert.deepEqual(project?.items[0]?.fieldValues, [
-    { fieldId: 'status', value: 'todo', version: 1 },
-  ])
+  const expectedValue = { fieldId: 'status', value: 'todo', version: 1 }
+  assert.deepEqual(project?.items[0]?.fieldValues, [expectedValue])
   const [summary] = await store.list('organization:a', 'actor', 1, { summaryOnly: true })
   assert.equal(summary?.fields, undefined)
   assert.deepEqual(summary?.items, [])
@@ -56,9 +55,9 @@ test('Project fields enforce type, scope, version, clear and retry', async (t) =
   assert.equal(await write(set), false)
   await account.update({ version: 2 })
   assert.equal(await write({ ...set, expectedVersion: 2 }), false)
-  assert.deepEqual((await db.doc('projects/p/items/i').get()).get('fieldValues'), [
-    { fieldId: 'status', value: null, version: 2 },
-  ])
+  const cleared = await db.doc('projects/p/items/i').get()
+  const clearedValue = { fieldId: 'status', value: null, version: 2 }
+  assert.deepEqual(cleared.get('fieldValues'), [clearedValue])
 })
 
 test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來源 Issue', async (t) => {
@@ -106,19 +105,11 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
   assert.ok(otherItem)
 
   const write = store.writeField(subject, scope)
-  const create = {
+  const options = [{ id: 'high', name: 'High' }, { id: 'low', name: 'Low' }]
+  const definition: FieldAction = {
     action: 'create',
     projectId: 'p',
-    field: {
-      id: 'priority',
-      name: 'Priority',
-      kind: 'single-select',
-      options: [{ id: 'high', name: 'High' }, { id: 'low', name: 'Low' }],
-    },
-  } as const
-  const definition: FieldAction = {
-    ...create,
-    field: { ...create.field, options: [...create.field.options] },
+    field: { id: 'priority', name: 'Priority', kind: 'single-select', options },
   }
   assert.ok(await write(definition))
   assert.ok(await write({ ...definition, projectId: 'q' }))
@@ -129,10 +120,8 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
     expectedVersion: 0,
     value: 'high',
   } as const
-  assert.deepEqual(
-    await Promise.all([first, second, third].map((itemId) => write({ ...set, itemId }))),
-    [true, true, true],
-  )
+  const assignments = [first, second, third].map((itemId) => write({ ...set, itemId }))
+  assert.deepEqual(await Promise.all(assignments), [true, true, true])
   assert.equal(await write({ ...set, projectId: 'q', itemId: otherItem, value: 'low' }), true)
   assert.equal(await write({ ...set, projectId: 'q', itemId: first }), false)
 
@@ -141,16 +130,16 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
     assert.ok(await link({ action: 'link', projectId: 'p', repositoryId }))
   }
   assert.equal(await link({ action: 'link', projectId: 'p', repositoryId: 'repo-c' }), false)
-  assert.ok(
-    await store.writeView(scope)({
-      action: 'create',
-      projectId: 'p',
-      viewId: 'table',
-      name: 'All work',
-      filter: '',
-      sort: 'source',
-    }),
-  )
+  const writeView = store.writeView(scope)
+  const viewCreated = await writeView({
+    action: 'create',
+    projectId: 'p',
+    viewId: 'table',
+    name: 'All work',
+    filter: '',
+    sort: 'source',
+  })
+  assert.ok(viewCreated)
 
   async function readProject(projectNumber: number) {
     const projects = await store.list(subject, subject, undefined, { projectNumber })
@@ -163,9 +152,10 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
   assert.deepEqual(initial.repositories.map((repo) => repo.id).sort(), ['repo-a', 'repo-b'])
   assert.equal(initial.fields?.[0]?.id, 'priority')
   assert.equal(initial.views?.[0]?.id, 'table')
-  const sources = initial.items.flatMap((item) =>
-    item.kind === 'issue' ? [[item.repositoryId, item.number, item.fieldValues?.[0]?.value]] : [],
-  )
+  const sources = initial.items.flatMap((item) => {
+    if (item.kind !== 'issue') return []
+    return [[item.repositoryId, item.number, item.fieldValues?.[0]?.value]]
+  })
   assert.deepEqual(sources.sort(), repositoryIds.map((id) => [id, 1, 'high']))
   assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
 
@@ -174,7 +164,8 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
   assert.deepEqual(revoked.items.map((item) => item.id).sort(), [first, second].sort())
   assert.equal(await write({ ...set, itemId: third, expectedVersion: 1, value: 'low' }), false)
   const hidden = await db.doc('projects/p/items/' + third).get()
-  assert.deepEqual(hidden.get('fieldValues'), [{ fieldId: 'priority', value: 'high', version: 1 }])
+  const retainedValue = { fieldId: 'priority', value: 'high', version: 1 }
+  assert.deepEqual(hidden.get('fieldValues'), [retainedValue])
 
   assert.ok(await link({ action: 'unlink', projectId: 'p', repositoryId: 'repo-a' }))
   const unlinked = await readProject(1)
