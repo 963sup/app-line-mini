@@ -37,3 +37,21 @@ Repository 是容器根，以穩定庫 ID 辨識，名稱與 Owner 共同定位�
 從有完整讀權的 Repository 快照取得 Owner、歸屬世代、封存狀態及 IAM 的有效資格。具名來源建立用例共用 Issue 初始化、編號配置與提交。Project、Automation 各自在同交易提交自己的結果。
 
 Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；資源移轉後重新查核配對。 [群組綁定契約](../../../docs/design/line-group-interaction.md)
+
+## 資料版本控制：最小 Domain Module
+
+本切片僅交付純領域模型及組合驗收，尚未啟用正式操作、持久化或 UI。版本範圍為 File／Wiki 的不可變內容引用；Issue、Discussion、IAM、活動、合約證據與其他即時狀態不隨 Branch 或 Fork 回滾、複製或合併。
+
+| 模組 | 事實與不變量 |
+| --- | --- |
+| [commits](domain/commits/commit.ts) | Commit 固定作者、時間、來源庫、根庫、單一父提交與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Compare 推導新增、修改與移除，不複製內容。 |
+| [branches](domain/branches/branch.ts) | Branch 是庫內唯一命名的 HEAD 指標，不持有另一份資料；名稱先採簡單 ASCII 路徑段。 |
+| [fork](domain/fork/fork.ts) | Fork 保留新庫、直接父庫、根庫及來源 Commit，初始 Branch 沿用來源指標。建立新 Owner 的 Repository、名稱保留與 Fork 資格由後續具名用例原子處理。 |
+| [pull](domain/pull/pull-request.ts) | Pull Request 屬於目標庫，固定兩端名稱與 HEAD；同譜系才可提出。只允許 open → closed 或 open → merged。Merge 與目標 HEAD 變更是同一候選轉移；來源指標不變。 |
+| [push](domain/push/push.ts) | 比對 Expected HEAD 並驗證完整單父祖先鏈；缺失、循環、倒退與分歧拒絕。只支援 fast-forward，無 force push。 |
+
+初始 Commit 只由根庫建立。新增 Branch 與 Fork 均引用已有 Commit；不同 Fork 可新增各自的 Commit，但沿用根庫識別。Pull Request 可提出分歧版本供比較，MVP 不自動解衝突；兩端任一 HEAD 改變或來源非目標的後代時拒絕合併，需重新提出。快轉合併沿用既有提交，不新增假 Commit。
+
+後續 Application 必須取得可信 Actor、確認兩端當前 Owner／讀寫權／封存及歸屬世代、建立唯一 ID／庫內編號、重驗 Expected HEAD 與當前 Pull Request 狀態，並在同一交易提交。譜系一致不授予任何權限；輸入的歷史與 Revision 引用必須從已授權、可持續保留的來源解析。Fork 或跨庫 Merge 的內容存取與保留期限尚未接線，不允許以原庫權限失效後的裸引用取代內容授權。資料實際讀寫仍由來源 Context 擁有。既有線性版本的遷移與預設 Branch 投影不在本切片。
+
+[純領域組合驗收](tests/domain/version-control.test.ts)涵蓋不可變提交、比較、分支隔離、Expected HEAD、拒絕分歧、Fork 譜系及同庫／跨庫 Pull Request；目前不代表正式入口可操作。

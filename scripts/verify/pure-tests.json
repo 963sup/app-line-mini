@@ -40,6 +40,7 @@
   "src/contexts/repository/tests/contracts/repository/read-public-container.test.ts",
   "src/contexts/repository/tests/domain/repository/repository.test.ts",
   "src/contexts/repository/tests/domain/resources.test.ts",
+  "src/contexts/repository/tests/domain/version-control.test.ts",
   "tests/architecture/boundaries.test.mjs",
   "tests/architecture/instruction-chain.test.mjs",
   "tests/architecture/lifecycle.test.mjs",
