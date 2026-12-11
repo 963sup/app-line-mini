@@ -4,7 +4,7 @@ import { privateJson } from '../../../../../infrastructure/http/response/private
 
 export async function serveRecognition(
   request: Request,
-  recognize: (image: File) => Promise<ContractDocument>,
+  recognize: (image: File, signal: AbortSignal) => Promise<ContractDocument>,
 ) {
   const max = 3 * 1024 * 1024
   if (!request.body) return privateJson({ error: '請上傳文件。' }, 400)
@@ -20,5 +20,5 @@ export async function serveRecognition(
     !['application/pdf', 'image/jpeg', 'image/png', 'image/webp'].includes(image.type)
   )
     return privateJson({ error: '請上傳 3 MB 以下的 PDF、JPEG、PNG 或 WebP。' }, 400)
-  return privateJson(await recognize(image))
+  return privateJson(await recognize(image, request.signal))
 }

@@ -12,7 +12,7 @@ View 是以自身 ID 與版本維護的設定實體，Filter、Sort、Layout 為
 
 **邊界裁定。** `project-item` 維護草稿與收錄語意，「已解析項目」由查詢 Port 表達。寫入只認 Item 身分與來源定位，讀取按觀看者取得 Issue 欄位。`repository-link` 的同 Owner 規則僅適用導覽。`project-view` 的版本只保護設定；編輯 View 不需對每一筆 Issue 加鎖。四個現行模組均留在 Project。草稿轉正是具名跨域交易，未引入通用跨域事件。[草稿規則](domain/project-item/project-item.ts) · [轉正 Port](application/ports/out/project-item/convert-draft-issue.ts)
 
-**Item 與讀取契約。** [草稿規則](domain/project-item/project-item.ts)保護來源 Item 寫入；[查詢 Port](application/ports/out/project/list-my-projects.ts)擁有 ProjectItem 投影，包含每次讀取依 Repository 資格解析的 Issue 欄位。Item 狀態與查詢揭露各依自己的判準。
+**Item 與讀取契約。** [草稿規則](domain/project-item/project-item.ts)保護來源 Item 寫入；[查詢 Port](application/ports/out/project/list-my-projects.ts)擁有 ProjectItem 投影，包含每次讀取依 Repository 資格解析的 Issue 欄位。轉正重送須指向由原草稿建立的 Issue，並重驗當前目的庫讀權。一般收錄保有自己的 Item 識別與操作入口。
 
 ## 工作清單
 

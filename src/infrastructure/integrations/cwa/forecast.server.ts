@@ -23,14 +23,14 @@ const forecastResponse = v.object({
   ),
 })
 
-export async function forecast(county: string) {
+export async function forecast(county: string, signal?: AbortSignal) {
   const url = new URL('https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001')
   url.search = new URLSearchParams({
     Authorization: requiredProviderKey('CWA_API_KEY'),
     locationName: county,
     elementName: 'Wx,PoP,MinT,MaxT',
   }).toString()
-  const data = v.parse(forecastResponse, await (await upstream(url)).json())
+  const data = v.parse(forecastResponse, await (await upstream(url, { signal })).json())
   const weather = data.records?.location?.[0]?.weatherElement
   const periods = weather?.find((element) => element.elementName === 'Wx')?.time
   if (!weather || !periods?.length) throw new Error('找不到預報')

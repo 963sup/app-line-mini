@@ -38,7 +38,7 @@ export function ToolsWorkspace({
     >
       {kind && (
         <NativeTools
-          key={JSON.stringify([kind, repositoryScope ?? defaultOwner])}
+          key={JSON.stringify([subject, kind, repositoryScope ?? defaultOwner])}
           subject={subject}
           kind={kind}
           owners={owners}

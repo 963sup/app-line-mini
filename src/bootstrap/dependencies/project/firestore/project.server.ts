@@ -300,7 +300,10 @@ export function firestoreProjects(db: Firestore) {
               ProjectItemDocument | undefined
             if (!item) return false
             const scope = { ...repositoryScope, repositoryId, subject }
+            const issueId = key('project-draft', projectId, itemId)
             if (item.kind === 'issue') {
+              // Only the source created from this draft can serve as its conversion receipt.
+              if (item.issueId !== issueId) return false
               const repository = await withFirestoreTransactionScope(db, transaction, (atomic) =>
                 readRepositorySummary(atomic, repositoryId, subject),
               )
@@ -313,7 +316,6 @@ export function firestoreProjects(db: Firestore) {
                 )?.repositoryId === repositoryId
               )
             }
-            const issueId = key('project-draft', projectId, itemId)
             const link = project.collection('issueLinks').doc(issueId)
             if ((await transaction.get(link)).exists) return false
             const issue = await withFirestoreTransactionScope(db, transaction, (atomic) =>

@@ -1,4 +1,7 @@
-import { repositoryName } from '../../../../contexts/repository/contracts/application.ts'
+import {
+  repositoryName,
+  updateRepositoryMetadata,
+} from '../../../../contexts/repository/contracts/application.ts'
 import { isResourceField } from '../../../../core/resource/input.ts'
 import { isOrganizationId } from '../../../../contexts/account/contracts/index.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
@@ -56,30 +59,22 @@ async function updateMetadata(
   input: Target & ({ description: string | null } | AddressUpdate),
 ) {
   const store = firestoreRepositories(adminFirestore())
-  const access = await store.actorAccess(input.id, actor.subject)
-  if (!access || access.ownerId !== (input.organizationId ?? actor.subject) || !access.maintainRole)
-    return { status: 'forbidden' } as const
-  if (access.archived) return { status: 'conflict' } as const
-  const version = access.ownerVersion ?? undefined
-  const ok =
-    'address' in input
-      ? await store.setAddress(
-          access.ownerId,
-          input.id,
-          input.address,
-          version,
-          actor.subject,
-          input.addressRadiusMeters,
-          input.addressCenter,
-        )
-      : await store.setDescription(
-          access.ownerId,
-          input.id,
-          input.description,
-          version,
-          actor.subject,
-        )
-  return { status: ok ? 'ok' : 'conflict' } as const
+  return updateRepositoryMetadata(
+    input.organizationId ?? actor.subject,
+    await store.actorAccess(input.id, actor.subject),
+    (ownerId, version) =>
+      'address' in input
+        ? store.setAddress(
+            ownerId,
+            input.id,
+            input.address,
+            version,
+            actor.subject,
+            input.addressRadiusMeters,
+            input.addressCenter,
+          )
+        : store.setDescription(ownerId, input.id, input.description, version, actor.subject),
+  )
 }
 export function deleteRepository(actor: Principal, input: Target) {
   return changeResource(actor, input, (store, owner, id, version) =>

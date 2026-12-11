@@ -103,9 +103,32 @@ test('Tools 清單依來源狀態隱藏取消行程及撤回公告', async (t) =
   assert.deepEqual(await ids('event'), [event.id])
   assert.deepEqual(await ids('reminder'), [reminder.id])
   assert.deepEqual(await ids('announcement'), [announcement.id])
+  const revise = {
+    ...announcement,
+    action: 'revise',
+    version: 1,
+    title: '更新公告',
+    body: '修訂內文',
+  } as const
+  const list = { ...announcement, action: 'list' } as const
+  assert.equal(
+    (await nativeTools(reader, { ...revise, subject: reader.subject }, db)).status,
+    'forbidden',
+  )
+  assert.equal((await nativeTools(owner, revise, db)).status, 'ok')
+  assert.equal((await nativeTools(owner, { ...revise, body: '過期修訂' }, db)).status, 'conflict')
+  const updated = await nativeTools(owner, list, db)
+  assert.ok(updated.status === 'ok' && 'rows' in updated)
+  assert.deepEqual(updated.rows, [
+    { id: announcement.id, title: revise.title, body: revise.body, version: 2 },
+  ])
   assert.equal((await nativeTools(owner, { ...event, action: 'cancel' }, db)).status, 'ok')
   assert.equal(
     (await nativeTools(owner, { ...announcement, action: 'withdraw', version: 1 }, db)).status,
+    'conflict',
+  )
+  assert.equal(
+    (await nativeTools(owner, { ...announcement, action: 'withdraw', version: 2 }, db)).status,
     'ok',
   )
   assert.deepEqual(await ids('event'), [])
@@ -149,13 +172,19 @@ test('Schedule 原子提交改期；撤權、過期版次與取消保護同一�
     ...target,
     action: 'schedule',
     title: '協調會議',
-    startsAt: 1_800_000_000_000,
-    endsAt: 1_800_003_600_000,
+    startsAt: Date.UTC(2026, 11, 15, 23, 30),
+    endsAt: Date.UTC(2026, 11, 16, 0, 30),
   } as const
   assert.equal((await performAppointment(reader, schedule, db)).status, 'forbidden')
   assert.equal((await db.collection('scheduleAppointments').get()).size, 0)
   assert.equal((await performAppointment(owner, schedule, db)).status, 'ok')
   assert.equal((await performAppointment(owner, schedule, db)).status, 'ok')
+  const first = await performAppointment(reader, { ...target, action: 'read' }, db)
+  assert.ok(first.status === 'ok')
+  assert.deepEqual(
+    [first.record.startsAt, first.record.endsAt],
+    [schedule.startsAt, schedule.endsAt],
+  )
   const move = {
     ...target,
     action: 'reschedule',
@@ -173,6 +202,9 @@ test('Schedule 原子提交改期；撤權、過期版次與取消保護同一�
     'ok',
   )
   assert.equal((await performAppointment(owner, { ...move, version: 3 }, db)).status, 'conflict')
+  const cancelled = await performAppointment(reader, { ...target, action: 'read' }, db)
+  assert.ok(cancelled.status === 'ok')
+  assert.equal(cancelled.record.state, 'cancelled')
   assert.equal(
     (await performAppointment(outsider, { ...target, action: 'read' }, db)).status,
     'not-found',
@@ -232,15 +264,24 @@ test('Knowledge 必須先驗證同庫固定證據；證據失效時停止披露�
     'invalid',
   )
   assert.equal((await performKnowledgeEntry(owner, draft, db)).status, 'ok')
+  assert.equal((await performKnowledgeEntry(owner, draft, db)).status, 'ok')
+  assert.equal(
+    (await performKnowledgeEntry(owner, { ...draft, claim: '另一主張' }, db)).status,
+    'conflict',
+  )
   assert.equal((await performKnowledgeEntry(reader, read, db)).status, 'not-found')
   assert.equal(
     (await performKnowledgeEntry(owner, { ...target, action: 'publish', version: 1 }, db)).status,
     'conflict',
   )
-  assert.equal(
-    (await performKnowledgeEntry(owner, { ...target, action: 'verify', version: 1 }, db)).status,
-    'ok',
-  )
+  const verify = { ...target, action: 'verify', version: 1 } as const
+  assert.equal((await performKnowledgeEntry(reader, verify, db)).status, 'forbidden')
+  const verification = await Promise.all([
+    performKnowledgeEntry(owner, verify, db),
+    performKnowledgeEntry(owner, verify, db),
+  ])
+  assert.deepEqual(verification.map(({ status }) => status).sort(), ['conflict', 'ok'])
+  assert.equal((await performKnowledgeEntry(reader, read, db)).status, 'not-found')
   assert.equal(
     (await performKnowledgeEntry(reviewer, { ...target, action: 'publish', version: 2 }, db))
       .status,
@@ -252,12 +293,22 @@ test('Knowledge 必須先驗證同庫固定證據；證據失效時停止披露�
     [record?.get('verifiedBy'), record?.get('publishedBy')],
     [owner.subject, reviewer.subject],
   )
+  await db.doc('accounts/' + ownerId).update({ members: [owner.subject, reviewer.subject] })
+  assert.equal((await performKnowledgeEntry(reader, read, db)).status, 'not-found')
+  await db
+    .doc('accounts/' + ownerId)
+    .update({ members: [owner.subject, reviewer.subject, reader.subject] })
   await db.doc('fileRevisions/revision').delete()
   assert.equal((await performKnowledgeEntry(reader, read, db)).status, 'not-found')
   assert.deepEqual(
     await performKnowledgeEntry(owner, { ...target, action: 'withdraw', version: 3 }, db),
     { status: 'ok' },
   )
+  await db.doc('fileRevisions/revision').set({ repositoryId: 'source', fileId: 'file', version: 1 })
+  assert.equal((await performKnowledgeEntry(reader, read, db)).status, 'not-found')
+  await db.doc('repositories/source').update({ ownerId: 'other', ownerGeneration: 1 })
+  await db.doc('repositories/source').update({ ownerId, ownerGeneration: 2 })
+  assert.equal((await performKnowledgeEntry(owner, draft, db)).status, 'not-found')
 })
 
 test('Finance 只能由另一位組織 Owner 核銷；原幣、金額及固定收據維持原值', async (t) => {
@@ -307,7 +358,18 @@ test('Finance 只能由另一位組織 Owner 核銷；原幣、金額及固定�
     ],
     ['approved', reviewer.subject, 'JPY', 12345, evidence],
   )
+  const pending = { ...submit, id: 'pending-claim' }
+  assert.equal((await performExpenseClaim(owner, pending, db)).status, 'ok')
+  assert.equal((await performExpenseClaim(owner, pending, db)).status, 'ok')
   await db.doc('fileRevisions/revision').delete()
+  const reviewPending = { ...approve, id: pending.id }
+  assert.equal((await performExpenseClaim(reviewer, reviewPending, db)).status, 'invalid')
+  const reject = { ...reviewPending, action: 'reject' } as const
+  const rejected = await performExpenseClaim(reviewer, reject, db)
+  assert.ok(rejected.status === 'ok' && rejected.record.state === 'rejected')
+  assert.deepEqual(rejected.record.evidence, evidence)
+  assert.equal(rejected.record.amount, pending.amount)
+  assert.equal((await performExpenseClaim(reviewer, reject, db)).status, 'conflict')
   assert.deepEqual(await listedClaims(reviewer.subject), [])
   assert.equal(
     (await performExpenseClaim(reviewer, { ...target, action: 'read' }, db)).status,
@@ -352,6 +414,26 @@ test('Automation 兩端授權及關閉來源是必要條件；並發重送只成
     (await db.collection('issues').where('repositoryId', '==', 'destination').get()).size,
     1,
   )
+  const read = { ...run, action: 'read' } as const
+  await db.doc('issues/origin').update({ closeReason: null })
+  await db.doc('repositories/destination').update({ archived: true })
+  await db.doc('accounts/' + ownerId).update({ directOwners: [reviewer.subject], version: 2 })
+  assert.deepEqual(await performFollowUp(owner, read, db), results[0])
+  assert.deepEqual(await performFollowUp(owner, run, db), results[0])
+  assert.equal((await performFollowUp(owner, { ...run, title: '不同意圖' }, db)).status, 'conflict')
+  assert.equal((await performFollowUp(reviewer, read, db)).status, 'conflict')
+  assert.equal((await performFollowUp(owner, { ...run, id: 'new-intent' }, db)).status, 'forbidden')
+  await db
+    .doc('accounts/' + ownerId)
+    .update({ members: [reviewer.subject, reader.subject], version: 3 })
+  assert.equal((await performFollowUp(owner, read, db)).status, 'forbidden')
+  assert.equal((await performFollowUp(owner, run, db)).status, 'forbidden')
+  assert.equal((await db.collection('automationFollowUpRuns').get()).size, 1)
+  await db.doc('accounts/' + ownerId).update({
+    members: [owner.subject, reviewer.subject, reader.subject],
+    directOwners: [owner.subject, reviewer.subject],
+    version: 4,
+  })
   await db.doc('repositories/source').update({ ownerId: 'other', ownerGeneration: 1 })
   assert.equal((await performFollowUp(owner, { ...run, action: 'read' }, db)).status, 'not-found')
   await db.doc('repositories/source').update({ ownerId, ownerGeneration: 2 })

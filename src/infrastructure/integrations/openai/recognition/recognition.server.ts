@@ -3,10 +3,11 @@ import { readStructuredOutput, requestOpenAI } from '../request.server.ts'
 
 export async function recognizeDocument(
   image: File,
-  options: { text: object; prompt: string; filename: string },
+  options: { text: object; prompt: string; filename: string; signal?: AbortSignal },
   failure?: (response: Response) => Promise<unknown>,
 ): Promise<unknown> {
   const encoded = Buffer.from(await image.arrayBuffer()).toString('base64')
+  options.signal?.throwIfAborted()
   const data = 'data:' + image.type + ';base64,' + encoded
   const response = await requestOpenAI(
     'responses',
@@ -30,6 +31,7 @@ export async function recognizeDocument(
       ],
     },
     failure,
+    options.signal,
   )
   return readStructuredOutput(response)
 }

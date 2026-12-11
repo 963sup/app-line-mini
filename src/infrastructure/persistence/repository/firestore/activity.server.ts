@@ -1,6 +1,8 @@
-import { listRepositoryParticipants } from '../../../../contexts/repository/contracts/persistence.ts'
 import {
+  attendanceReceiptStatus,
+  checkAttendanceRange,
   checkOutTime,
+  listRepositoryParticipants,
   selectActivitySession,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import { createHash } from 'node:crypto'
@@ -15,7 +17,6 @@ import { withFirestoreTransactionScope } from '../../../integrations/firebase/ad
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 
 import { coordinates, distanceInKm } from '../../../integrations/google-maps/coordinates.ts'
-import { checkAttendanceRange } from '../../../../contexts/repository/contracts/persistence.ts'
 
 const calendarDate = new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Taipei',
@@ -116,13 +117,16 @@ export async function writeRepositoryActivity(
   const receipt = container.collection('receipts').doc(eventId)
   const now = Date.now()
   const existing = (await tx.get(receipt)).data()
-  const requestedSession = input.action === 'check-out' ? (input.sessionId ?? null) : null
-  if (existing) {
-    return existing.action === input.action && existing.requestedSession === requestedSession
-      ? ({ status: 'ok' } as const)
-      : ({ status: 'conflict' } as const)
+  const intent = {
+    action: input.action,
+    requestedSession: input.action === 'check-out' ? (input.sessionId ?? null) : null,
   }
-  if (access.archived) return { status: 'conflict' } as const
+  const receiptStatus = attendanceReceiptStatus(
+    intent,
+    existing && { action: existing.action, requestedSession: existing.requestedSession },
+    access.archived,
+  )
+  if (receiptStatus) return { status: receiptStatus } as const
   const settings = await tx.get(repository)
   const radius: number | undefined = settings.get('addressRadiusMeters')
   if (radius !== undefined) {
@@ -172,7 +176,7 @@ export async function writeRepositoryActivity(
     type: input.action === 'check-in' ? 'activity.checked-in' : 'activity.checked-out',
     sessionId: currentId ?? eventId,
   }
-  tx.create(receipt, { action: input.action, requestedSession })
+  tx.create(receipt, intent)
   await withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, event))
   return { status: 'ok', event } as const
 }

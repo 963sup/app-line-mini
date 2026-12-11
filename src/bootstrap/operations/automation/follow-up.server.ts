@@ -22,39 +22,38 @@ export function performFollowUp(
   const issueId = randomUUID()
   return db.runTransaction((tx) =>
     withFirestoreTransactionScope(db, tx, async (scope) => {
-      const owner = await readResourceOwnerAccess(subject, command.ownerId, scope)
-      if (!owner?.canManage) return { status: 'forbidden' } as const
-      const [issue, source, destination] = await Promise.all([
-        readIssueSource(scope, command.sourceIssueId),
+      const [owner, source, destination] = await Promise.all([
+        readResourceOwnerAccess(subject, command.ownerId, scope),
         readRepositorySummary(scope, command.sourceRepositoryId, subject),
         readRepositorySummary(scope, command.destinationRepositoryId, subject),
       ])
       if (
-        !issue ||
-        issue.repositoryId !== command.sourceRepositoryId ||
         !source ||
         source.ownerId !== command.ownerId ||
         !destination ||
         destination.ownerId !== command.ownerId
       )
-        return { status: 'not-found' } as const
+        return owner?.canManage
+          ? ({ status: 'not-found' } as const)
+          : ({ status: 'forbidden' } as const)
       const target = {
         repositoryId: command.destinationRepositoryId,
-        ownerId: owner.ownerId,
-        ownerVersion: owner.ownerVersion,
+        ownerId: command.ownerId,
+        ownerVersion: owner?.ownerVersion ?? null,
         subject,
       }
       return runFollowUp(
         command,
         subject,
         {
-          sourceClosed: issue.closeReason !== null,
+          canExecute: Boolean(owner?.canManage),
           destinationWritable: destination.canWrite,
         },
         followUpStore(db, tx, command, {
           sourceGeneration: source.ownerGeneration,
           destinationGeneration: destination.ownerGeneration,
         }),
+        () => readIssueSource(scope, command.sourceIssueId),
         issueId,
         (id, title) => createRepositoryIssue(scope, target, id, title),
       )

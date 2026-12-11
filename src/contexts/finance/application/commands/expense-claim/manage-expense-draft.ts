@@ -58,6 +58,9 @@ export async function manageExpenseDraft(
         command.evidence.revisionId !== claim.evidence.revisionId)
     )
       return { status: 'conflict' } as const
+    // An existing claim without valid evidence must not fall back to the unadopted projection.
+    if (!(await evidenceExists(claim.evidence)))
+      return { status: command.action === 'read' ? 'inactive' : 'invalid' } as const
     return {
       status: 'ok',
       record: {

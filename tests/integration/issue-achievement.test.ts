@@ -12,6 +12,7 @@ test('並行完成 Issue、重開、重送與非完成理由都保留同一首�
   const scope = { id: 'r', ownerId: 'owner', subject: 'owner', ownerVersion: null }
   const repo = db.doc('repositories/r')
   await repo.set({ ownerId: 'owner', archived: false })
+  await db.doc('users/owner').set({ displayName: 'Owner' })
   const store = firestoreIssues(db).commands(
     scope,
     firestoreEventBus(db, repositoryEventSubscribers),
@@ -66,6 +67,7 @@ test('成就消費失敗仍提交 Issue 與 Run，重啟後並行重送只授予
     await import('../../src/bootstrap/operations/repository/collaboration.server.ts')
   const repo = db.doc('repositories/r')
   await repo.set({ ownerId: 'owner', archived: false })
+  await db.doc('users/owner').set({ displayName: 'Owner' })
   const bus = firestoreEventBus(db, [
     {
       name: 'account-achievements',
@@ -100,6 +102,22 @@ test('成就消費失敗仍提交 Issue 與 Run，重啟後並行重送只授予
   assert.equal((await badge.get()).exists, true)
   assert.equal((await db.collection('repositoryEventDeliveries').get()).size, 0)
   assert.equal((await repo.collection('actionRuns').get()).size, 1)
+
+  const pendingIssue = await store.create('b', 'B')
+  assert.ok(pendingIssue)
+  const former = db.doc('users/former')
+  await former.set({ displayName: 'Former collaborator' })
+  await repo.update({ directRoles: [{ uid: former.id, role: 'triage' }] })
+  const collaborator = firestoreIssues(db).commands(
+    { id: 'r', ownerId: 'owner', ownerVersion: null, subject: former.id },
+    bus,
+  )
+  assert.ok(await collaborator.change(pendingIssue.id, 1, { action: 'close', reason: 'completed' }))
+  await former.delete()
+  assert.equal(await recovered.retryPending(), 0)
+  assert.equal((await former.collection('achievements').doc(badge.id).get()).exists, false)
+  assert.equal((await db.collection('repositoryEventDeliveries').get()).empty, true)
+  assert.equal((await repo.collection('actionRuns').get()).size, 2)
 })
 
 test('事件重送每次最多四十筆，前頁失敗不阻塞末頁，下一輪仍能補送', async (t) => {

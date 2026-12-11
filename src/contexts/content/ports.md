@@ -6,7 +6,7 @@
 
 [HTTP](../../routes/api/content/announcements/route.ts) · [輸入輸出及 Operation ID](contracts/operations/announcement/announcement.contract.ts) · [Bootstrap](../../bootstrap/operations/content/announcement.server.ts) · [用例](application/commands/announcement/manage-announcement.ts) · [出站 Port](application/ports/out/announcement/announcement-store.ts) · [Firestore Adapter](../../infrastructure/persistence/content/firestore/announcement.server.ts) · [隔離交易驗證](../../../tests/integration/context-activation.test.ts)
 
-直接 Tools 清單與單筆讀取沿用公告的發布狀態。撤回後保留記錄，停止披露。[來源判定](application/commands/announcement/manage-announcement.ts) · [清單驗收](../../../tests/integration/context-activation.test.ts)
+直接 Tools 的清單與單筆讀取沿用公告的發布狀態，修訂經同一 Content 用例檢查管理資格、封存與當前版次。撤回後保留記錄，停止披露。[來源判定](application/commands/announcement/manage-announcement.ts) · [清單驗收](../../../tests/integration/context-activation.test.ts)
 
 ## Files
 

@@ -13,6 +13,7 @@ const fields = {
   sourceIssueId: id,
   destinationRepositoryId: id,
 }
+/** Read resolves an existing receipt by scope. Run also matches the title when replaying a receipt. */
 const actions = {
   read: {
     operationId: 'automation.followUp.read',

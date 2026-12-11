@@ -100,17 +100,23 @@ test('從 Playground 安排跨日行程、處理版本衝突並取消', async ({
 
   await official.getByRole('button', { name: '改期', exact: true }).click()
   const url = new URL(page.url())
+  const change = {
+    action: 'reschedule',
+    ownerId: url.searchParams.get('workspace'),
+    repositoryId: url.searchParams.get('repository'),
+    id,
+    version: 1,
+    startsAt: Date.parse('2027-02-01T22:00:00Z'),
+    endsAt: Date.parse('2027-02-02T02:00:00Z'),
+  }
+  const staleSession = await page.request.post('/api/schedule/appointments', {
+    headers: { origin: url.origin },
+    data: { ...change, expectedSubject: 'different-session' },
+  })
+  expect(staleSession.status()).toBe(403)
   const concurrent = await page.request.post('/api/schedule/appointments', {
     headers: { origin: url.origin },
-    data: {
-      action: 'reschedule',
-      ownerId: url.searchParams.get('workspace'),
-      repositoryId: url.searchParams.get('repository'),
-      id,
-      version: 1,
-      startsAt: Date.parse('2027-02-01T22:00:00Z'),
-      endsAt: Date.parse('2027-02-02T02:00:00Z'),
-    },
+    data: change,
   })
   expect((await concurrent.json()).status).toBe('ok')
   await official.getByRole('button', { name: '儲存正式行程' }).click()

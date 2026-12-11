@@ -7,6 +7,9 @@ import {
 import { distanceMap } from '../../src/infrastructure/integrations/google-maps/distance-map.server.ts'
 import { forecast } from '../../src/infrastructure/integrations/cwa/forecast.server.ts'
 import { recognize } from '../../src/infrastructure/integrations/openai/contract/recognition.server.ts'
+import { serveRecognition } from '../../src/routes/api/handlers/contract/recognition/recognition.http.server.ts'
+import { serveDistanceMap } from '../../src/infrastructure/integrations/google-maps/distance.http.server.ts'
+import { serveForecast } from '../../src/infrastructure/integrations/cwa/climate.http.server.ts'
 
 test('三個工具使用伺服器金鑰，並把上游資料轉為頁面結果', async (t) => {
   for (const key of ['CWA_API_KEY', 'OPENAI_API_KEY', 'GOOGLE_MAPS_API_KEY']) {
@@ -83,6 +86,42 @@ test('取消訊號與操作逾時均可中止上游請求', async (t) => {
   const waiting = upstream('https://example.test', { signal: caller.signal })
   caller.abort()
   await assert.rejects(waiting, { name: 'AbortError' })
+})
+
+test('合約辨識、地圖及預報將 HTTP 呼叫者取消傳給上游', async (t) => {
+  for (const key of ['OPENAI_API_KEY', 'GOOGLE_MAPS_API_KEY', 'CWA_API_KEY']) {
+    const original = process.env[key]
+    process.env[key] = 'test-placeholder'
+    t.after(() => {
+      if (original === undefined) delete process.env[key]
+      else process.env[key] = original
+    })
+  }
+  const form = new FormData()
+  form.set('document', new File(['sample'], 'sample.png', { type: 'image/png' }))
+  for (const handle of [
+    (signal: AbortSignal) =>
+      serveRecognition(
+        new Request('https://fixture.test', { method: 'POST', body: form, signal }),
+        recognize,
+      ),
+    (signal: AbortSignal) =>
+      serveDistanceMap(new Request('https://fixture.test?a=25,121&b=26,121', { signal })),
+    (signal: AbortSignal) =>
+      serveForecast(new Request('https://fixture.test?county=臺北市', { signal })),
+  ]) {
+    const caller = new AbortController()
+    const fetch = t.mock.method(globalThis, 'fetch', async (_url: unknown, init: RequestInit) => {
+      const signal = init.signal!
+      assert.equal(signal.aborted, false)
+      caller.abort()
+      signal.throwIfAborted()
+      throw new Error('HTTP cancellation did not reach upstream')
+    })
+    await assert.rejects(handle(caller.signal), { name: 'AbortError' })
+    assert.equal(fetch.mock.callCount(), 1)
+    fetch.mock.restore()
+  }
 })
 
 test('CWA 預報拒絕不符合資料契約的上游回應', async (t) => {

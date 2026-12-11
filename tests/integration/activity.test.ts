@@ -86,6 +86,11 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
   assert.deepEqual(restricted.participants, [])
 
   archived = true
+  assert.equal((await run('member', checkout)).status, 'ok')
+  assert.equal(
+    (await run('member', { ...checkout, sessionId: 'another-session' })).status,
+    'conflict',
+  )
   assert.equal((await run('member', { ...a, requestId: 'new' })).status, 'conflict')
   allowed = false
   assert.equal((await run('member', list)).status, 'forbidden')

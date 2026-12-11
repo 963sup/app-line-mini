@@ -7,6 +7,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { firestoreTest } from '../support/firestore.ts'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
+import { updateRepositoryMetadata } from '../../src/contexts/repository/contracts/application.ts'
 import { repositoryRoles } from '../../src/contexts/iam/contracts/index.ts'
 import { effectiveRepositoryPermission } from '../../src/contexts/iam/contracts/application.ts'
 import { parseManageAccessInput } from '../../src/contexts/repository/contracts/operations/access/manage-access.input.ts'
@@ -60,12 +61,27 @@ test('具名讀者只能發現獲授權的單庫，不取得履約、簽到或�
     ['conflict', 'ok'],
   )
   assert.deepEqual(await store.list('owner', 'guest'), [{ id: 'a', name: 'a', summaryOnly: true }])
-  assert.equal(await store.setAddress('owner', 'a', '臺南市中西區'), true)
+  const changeAddress = async (subject: string, expectedOwner: string, address: string | null) =>
+    updateRepositoryMetadata(
+      expectedOwner,
+      await store.actorAccess('a', subject),
+      (owner, version) => store.setAddress(owner, 'a', address, version, subject),
+    )
+  assert.deepEqual(await changeAddress('guest', 'owner', '其他地址'), { status: 'forbidden' })
+  assert.deepEqual(await changeAddress('owner', 'guest', '其他地址'), { status: 'forbidden' })
+  assert.deepEqual(await changeAddress('owner', 'owner', '臺南市中西區'), { status: 'ok' })
   assert.deepEqual(await store.list('owner', 'guest'), [
     { id: 'a', name: 'a', address: '臺南市中西區', summaryOnly: true },
   ])
+  const beforeArchive = await store.actorAccess('a', 'owner')
   assert.equal(await store.setArchived('owner', 'a', true), true)
-  assert.equal(await store.setAddress('owner', 'a', null), false)
+  assert.deepEqual(await changeAddress('owner', 'owner', null), { status: 'conflict' })
+  assert.deepEqual(
+    await updateRepositoryMetadata('owner', beforeArchive, (owner, version) =>
+      store.setAddress(owner, 'a', null, version, 'owner'),
+    ),
+    { status: 'conflict' },
+  )
   assert.equal((await db.doc('repositories/a').get()).get('address'), '臺南市中西區')
   assert.equal(await store.readableOwner('a', 'guest'), undefined)
   assert.equal(

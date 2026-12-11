@@ -1,7 +1,7 @@
 import { requiredProviderKey } from '../../../environments/server.server.ts'
 import { upstream } from '../../http/request/upstream.server.ts'
 
-export async function distanceMap(a: string, b: string) {
+export async function distanceMap(a: string, b: string, signal?: AbortSignal) {
   const url = new URL('https://maps.googleapis.com/maps/api/staticmap')
   url.search = new URLSearchParams([
     ['size', '560x320'],
@@ -10,7 +10,7 @@ export async function distanceMap(a: string, b: string) {
     ['path', 'geodesic:true|color:0x2563ebff|weight:4|' + a + '|' + b],
     ['key', requiredProviderKey('GOOGLE_MAPS_API_KEY')],
   ]).toString()
-  const response = await upstream(url)
+  const response = await upstream(url, { signal })
   const type = response.headers.get('content-type')
   if (!type?.startsWith('image/') || response.headers.has('x-staticmap-api-warning'))
     throw new Error('地圖不可用')

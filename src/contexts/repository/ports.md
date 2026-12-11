@@ -33,3 +33,5 @@
 角色欄位依 [IAM 角色契約](../iam/contracts/index.ts) 驗證。Repository 的[角色接點](contracts/repository-role.ts)供授權輸入與寫入 Port 共用，角色指派與庫版本仍由 Repository 提交。
 
 來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../../../docs/design/line-group-interaction.md)
+
+地址與描述更新經 [Repository 用例](application/commands/repository/update-repository-metadata.ts) 判定。請求指定的 Owner 必須與來源一致，操作者須具 Maintain 資格。封存或交易條件失效回傳衝突。寫入交易沿用版本與當前權限重驗。[Bootstrap 接線](../../bootstrap/operations/repository/repository/manage-repository.server.ts) · [驗收](../../../tests/integration/repository-named-access.test.ts)

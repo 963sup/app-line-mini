@@ -118,9 +118,22 @@ test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消
       return {}
     },
   } as Parameters<typeof sendLineDelivery>[1]
+  assert.ok(typeof bot === 'object')
   const contenders = await Promise.all([sendLineDelivery(db, bot), sendLineDelivery(db, bot)])
   assert.deepEqual(contenders.sort(), [false, true])
   assert.deepEqual(pushed, [groupId])
+
+  await publish({ ...closure, id: 'archived-before-send' })
+  const repository = db.doc('repositories/' + repositoryId)
+  assert.equal(
+    await sendLineDelivery(db, async () => {
+      await repository.update({ archived: true })
+      return bot
+    }),
+    true,
+  )
+  assert.deepEqual(pushed, [groupId])
+  await repository.update({ archived: false })
 
   await publish({ ...closure, id: 'third' })
   await bindings.leave(groupId, Date.now())
@@ -132,7 +145,7 @@ test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消
   })
   assert.equal(
     (await db.collection('lineDeliveries').where('state', '==', 'rejected').get()).size,
-    1,
+    2,
   )
 })
 

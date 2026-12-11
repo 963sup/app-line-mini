@@ -9,6 +9,7 @@ export function recordIssueAchievement(
 ) {
   return evaluateIssueAchievement(
     { ...event, completed: event.reason === 'completed' },
+    async (uid) => (await transaction.get(db.collection('users').doc(uid))).exists,
     async (uid, badge, earnedAt) => {
       const ref = db.collection('users').doc(uid).collection('achievements').doc(badge)
       const existing = await transaction.get(ref)

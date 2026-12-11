@@ -7,5 +7,5 @@ export async function serveDistanceMap(request: Request) {
   const a = coordinates(searchParams.get('a') ?? '')
   const b = coordinates(searchParams.get('b') ?? '')
   if (!a || !b) return privateJson({ error: '請輸入合法座標。' }, 400)
-  return distanceMap(a.join(','), b.join(','))
+  return distanceMap(a.join(','), b.join(','), request.signal)
 }

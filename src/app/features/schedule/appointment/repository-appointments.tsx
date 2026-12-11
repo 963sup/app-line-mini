@@ -41,7 +41,7 @@ export function RepositoryAppointments({
   const [id, setId] = useState(initialId)
   const [draftId, setDraftId] = useState<string>()
   const [editing, setEditing] = useState<Awaited<ReturnType<typeof operate>>>()
-  const target = { ownerId, repositoryId, id }
+  const target = { ownerId, repositoryId, id, expectedSubject: scope.subject }
   const read = useQuery({
     queryKey: readKey(scope, id),
     queryFn: ({ signal }) => operate({ ...target, action: 'read' }, signal),

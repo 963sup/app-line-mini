@@ -122,11 +122,26 @@ test('正式登錄固定證據版本，並保護 Repository 邊界與重送一�
     })
     assert.deepEqual(await read.detail(first.contractId), detail)
   }
-  assert.deepEqual(await writeContract({ ...revision, items: input.items }, true, write), {
-    status: 'ok',
-    contractId: first.contractId,
-    version: 2,
-  })
+  const competing = [
+    { ...revision, items: input.items },
+    {
+      ...revision,
+      requestId: 'competing-amend',
+      items: [{ ...input.items[0]!, name: 'Other delivery' }],
+    },
+  ]
+  const results = await Promise.all(competing.map((intent) => writeContract(intent, true, write)))
+  assert.deepEqual(results.map(({ status }) => status).sort(), ['conflict', 'ok'])
+  const winner = results.findIndex(({ status }) => status === 'ok')
+  assert.deepEqual(await writeContract(competing[winner]!, true, write), results[winner])
+  const revised = await read.detail(first.contractId)
+  assert.deepEqual(
+    revised?.history.map(({ version }) => version),
+    [2, 1],
+  )
+  assert.deepEqual(revised?.history[1], history[0])
+  assert.deepEqual(revised?.history[0]?.baseline.evidence, [input.evidence, revision.evidence])
+  assert.equal(revised?.history[0]?.baseline.items[1]?.name, competing[winner]?.items[0]?.name)
   await db.doc('repositories/repo').update({ archived: true })
   assert.deepEqual(await writeContract(input, true, write), first)
   assert.deepEqual(await writeContract({ ...input, requestId: 'new' }, true, write), {

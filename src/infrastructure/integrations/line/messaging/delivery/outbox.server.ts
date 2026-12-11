@@ -207,12 +207,12 @@ export async function processDelivery(
   try {
     if (job.guard && (!maySend || !job.delivery))
       throw new Error('LINE delivery requires an eligibility check')
+    if (job.digest && !resolveDigest) throw Error('缺少排程派送授權解析')
+    const client = typeof connection === 'function' ? await connection() : connection
     if (job.guard && !(await maySend!(job.guard, job.delivery!))) {
       await outbox.pin(key, undefined, clock, attempts)
       return true
     }
-    if (job.digest && !resolveDigest) throw Error('缺少排程派送授權解析')
-    const client = typeof connection === 'function' ? await connection() : connection
     const delivery = job.digest ? await resolveDigest!(job.digest) : job.delivery
     const decision = await outbox.pin(key, delivery, clock, attempts)
     if (decision !== 'send' || !delivery) return true

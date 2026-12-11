@@ -7,6 +7,7 @@ export function requestOpenAI(
   path: 'responses' | 'audio/transcriptions',
   body: object,
   failure?: (response: Response) => Promise<unknown>,
+  signal?: AbortSignal,
 ) {
   const headers = new Headers({ authorization: 'Bearer ' + requiredProviderKey('OPENAI_API_KEY') })
   if (!(body instanceof FormData)) headers.set('content-type', 'application/json')
@@ -16,6 +17,7 @@ export function requestOpenAI(
       method: 'POST',
       headers,
       body: body instanceof FormData ? body : JSON.stringify(body),
+      signal,
     },
     failure,
     60_000,

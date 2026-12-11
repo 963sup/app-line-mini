@@ -455,6 +455,14 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
       ?.state,
     'approved',
   )
+  const approvedClaim = (await claims.docs[0]!.ref.get()).data()
+  await db.doc('fileRevisions/' + receipt.revisionId).delete()
+  assert.equal(
+    (await conversationTools(subject, db)).items.some((row) => row.item.kind === 'expense'),
+    false,
+  )
+  assert.equal((await submit()).status, 'invalid')
+  assert.deepEqual((await claims.docs[0]!.ref.get()).data(), approvedClaim)
   assert.deepEqual((await conversationTools(otherOwner, db)).items, [])
   const announcementRow = toolRows.find((row) => row.item.kind === 'announcement')!
   assert.equal((await run('conversation-withdraw-announcement', announcementRow)).status, 'ok')

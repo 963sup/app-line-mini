@@ -107,4 +107,19 @@ test('草稿轉正使用 Project 管理權與目的庫的 Issue 建立資格', a
   assert.equal((await convert()).status, 'not-found')
   assert.equal((await issues.get()).size, 1)
   assert.deepEqual((await item.get()).data(), { kind: 'issue', issueId })
+
+  await repository.update({ directRoles: [{ uid: subject, role: 'read' }] })
+  const existingIssue = crypto.randomUUID()
+  await db.doc('issues/' + existingIssue).set({ repositoryId, number: 2, title: '既有工作' })
+  const linkedItemId = await firestoreProjects(db)
+    .issueItems(projectId, subject, { ownerId: subject, ownerVersion: null })
+    .add(existingIssue)
+  assert.ok(linkedItemId)
+  const existingLink = project.collection('items').doc(linkedItemId)
+  assert.equal(
+    (await convertDraftIssueForActor({ subject }, { ...intent, itemId: linkedItemId })).status,
+    'conflict',
+  )
+  assert.equal((await issues.get()).size, 2)
+  assert.deepEqual((await existingLink.get()).data(), { kind: 'issue', issueId: existingIssue })
 })
