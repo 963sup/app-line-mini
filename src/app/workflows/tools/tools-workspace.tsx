@@ -1,20 +1,28 @@
 import { useQueryClient } from '@tanstack/react-query'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { ConversationTools, conversationToolsKey } from '../../features/conversation'
 import { RepositoryEvidencePicker } from '../../features/content/file'
-import { NativeTools } from './native-tools'
-import { nativeToolsKey } from '../../features/tools/native'
-import { repositoryAnnouncementsKey } from '../../features/content/announcement'
-import { repositoryExpenseClaimsKey } from '../../features/finance/expense-claim'
-import { repositoryCalendarEntriesKey } from '../../features/schedule/calendar-entry'
+import { RepositoryToolScope, type RepositoryToolTarget } from './repository-tool-scope'
+import { RepositoryTools, nativeToolsKey } from '../../features/tools/native'
+import {
+  RepositoryAnnouncements,
+  repositoryAnnouncementsKey,
+} from '../../features/content/announcement'
+import {
+  RepositoryExpenseClaims,
+  repositoryExpenseClaimsKey,
+} from '../../features/finance/expense-claim'
+import {
+  RepositoryCalendarEntries,
+  repositoryCalendarEntriesKey,
+} from '../../features/schedule/calendar-entry'
+import { Appointments } from '../../features/schedule/appointment'
 
-const nativeKinds = {
-  tasks: 'task',
-  calendar: 'event',
-  reminders: 'reminder',
-  announcements: 'announcement',
-  expenses: 'expense',
-} as const
+type View = ComponentProps<typeof ConversationTools>['view']
+type RepositoryTool = {
+  label: string
+  render(scope: RepositoryToolTarget, initial: boolean): ReactNode
+}
 
 export function ToolsWorkspace({
   subject,
@@ -28,10 +36,51 @@ export function ToolsWorkspace({
   repositoryScope?: { ownerId: string; repositoryId: string; appointmentId?: string }
 }) {
   const client = useQueryClient()
-  const kind = view in nativeKinds ? nativeKinds[view as keyof typeof nativeKinds] : undefined
+  const onChanged = () => client.invalidateQueries({ queryKey: conversationToolsKey(subject) })
   const renderEvidencePicker = (repositoryId: string) => (
     <RepositoryEvidencePicker scope={{ subject, repositoryId }} />
   )
+  const tools: Partial<Record<View, RepositoryTool>> = {
+    tasks: {
+      label: '待辦',
+      render: (scope) => (
+        <RepositoryTools target={{ ...scope, kind: 'task' }} label="待辦" onChanged={onChanged} />
+      ),
+    },
+    calendar: {
+      label: '日期行程',
+      render: (scope, initial) => (
+        <>
+          <Appointments
+            scope={scope}
+            initialId={initial ? repositoryScope?.appointmentId : undefined}
+          />
+          <RepositoryCalendarEntries scope={scope} kind="event" onChanged={onChanged} />
+        </>
+      ),
+    },
+    reminders: {
+      label: '提醒',
+      render: (scope) => (
+        <RepositoryCalendarEntries scope={scope} kind="reminder" onChanged={onChanged} />
+      ),
+    },
+    announcements: {
+      label: '公告',
+      render: (scope) => <RepositoryAnnouncements scope={scope} onChanged={onChanged} />,
+    },
+    expenses: {
+      label: '報帳',
+      render: (scope) => (
+        <RepositoryExpenseClaims
+          scope={scope}
+          evidencePicker={renderEvidencePicker(scope.repositoryId)}
+          onChanged={onChanged}
+        />
+      ),
+    },
+  }
+  const tool = tools[view]
   return (
     <ConversationTools
       view={view}
@@ -46,17 +95,15 @@ export function ToolsWorkspace({
       }}
       renderEvidencePicker={view === 'expenses' ? renderEvidencePicker : undefined}
     >
-      {kind && (
-        <NativeTools
-          key={JSON.stringify([subject, kind, repositoryScope ?? defaultOwner])}
+      {tool && (
+        <RepositoryToolScope
+          key={JSON.stringify([subject, view, repositoryScope ?? defaultOwner])}
           subject={subject}
-          kind={kind}
+          label={tool.label}
           owners={owners}
           defaultOwner={repositoryScope?.ownerId ?? defaultOwner}
           defaultRepository={repositoryScope?.repositoryId}
-          appointmentId={repositoryScope?.appointmentId}
-          onChanged={() => client.invalidateQueries({ queryKey: conversationToolsKey(subject) })}
-          renderEvidencePicker={renderEvidencePicker}
+          render={tool.render}
         />
       )}
     </ConversationTools>
