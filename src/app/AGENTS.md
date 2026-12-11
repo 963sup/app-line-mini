@@ -12,3 +12,4 @@
 - **MUST NOT** 在前端複製來源業務政策、伺服器交易或授權。
 - **MUST** 不可接受部分成功的操作交由來源服務端交易。
 - **MUST** 變更 Playground 或 Feature 時依 [產品 Playground](../../docs/design/playground.md) 核對操作契約、作用域切換、成功與拒絕結果，以及適用的正式入口及瀏覽器驗收。
+- **MUST** 將程式碼安置於能完整承擔其語意與生命週期的最小責任單元；具名領域互動、表單、查詢及異動下沉至來源 Feature，跨域顯示組合歸 Widget，跨域操作流程歸 Workflow，通用無業務語意的 UI 原語歸 shadcn；Page 與 Layout 僅保留自身組合及呈現責任。

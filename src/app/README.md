@@ -1,6 +1,6 @@
 # 應用呈現層
 
-`pages/` 組合完整頁面，`layouts/` 管理共用版型，`features/` 提供領域能力，`widgets/` 組合跨領域 UI，`workflows/` 編排使用者旅程，`feedback/` 維護共用錯誤呈現，`styles/` 維護全域樣式。路由入口在 [routes](../routes/README.md)，伺服器接線在 [bootstrap](../bootstrap/README.md)。[現行架構](../../docs/development/architecture.md)
+`pages/` 組合完整頁面，`layouts/` 管理共用版型，`features/` 提供領域能力，`widgets/` 組合跨領域 UI，`workflows/` 編排使用者旅程，[feedback/](feedback/README.md) 維護共用操作回饋、錯誤呈現及通知提示，`styles/` 維護全域樣式。路由入口在 [routes](../routes/README.md)，伺服器接線在 [bootstrap](../bootstrap/README.md)。[現行架構](../../docs/development/architecture.md)
 
 ## 目錄結構
 
@@ -38,7 +38,7 @@ app/
 | 目錄 | 所有權 | 不負責 |
 | --- | --- | --- |
 | features | 來源領域能力、UI、表單、查詢、異動、草稿及訂閱 | 跨域流程、業務授權及持久化不變量 |
-| feedback | 共用錯誤文字、呈現用回饋工具；按需擴充 | 領域政策、Router 錯誤邊界、全域業務狀態 |
+| feedback | 共用操作回饋、錯誤呈現、通知提示及其呈現規則 | 業務錯誤語意、成功條件、重試政策、Router 錯誤邊界、領域狀態 |
 | layouts | 共用外框、側欄、內容槽、響應式及作用域 Provider | 頁面專屬內容、直接資料讀寫 |
 | pages | 完整畫面、頁面專用組合及排列 | Route 宣告、loader、直接資料讀寫 |
 | styles | 全域 CSS、主題、Design Tokens | 功能專屬 CSS、業務狀態 |
