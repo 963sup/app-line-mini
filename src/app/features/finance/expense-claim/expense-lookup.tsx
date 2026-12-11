@@ -16,7 +16,7 @@ export function ExpenseLookup({ scope }: { scope: Scope }) {
     enabled: !!target,
     retry: false,
     queryFn: ({ signal }) => {
-      if (!target) throw Error('請輸入報銷 ID')
+      if (!target) throw Error('請輸入申請 ID')
       return operateExpenseClaim(
         target.summarize
           ? {
@@ -36,7 +36,7 @@ export function ExpenseLookup({ scope }: { scope: Scope }) {
   return (
     <section className="grid gap-2" aria-label="報銷查閱">
       <label>
-        報銷 ID
+        申請 ID
         <Input
           value={id}
           onChange={(event) => {
@@ -83,6 +83,7 @@ export function ExpenseLookup({ scope }: { scope: Scope }) {
   )
 }
 
+/** Submits an explicit approval or rejection through the source contract. */
 export function PersonalExpenseReview({
   subject,
   action,
@@ -115,7 +116,7 @@ export function PersonalExpenseReview({
       <p>輸入既有申報的 ID、申報人及版本；來源仍須驗證審核資格。</p>
       <fieldset disabled={review.isPending} className="grid gap-2">
         <label>
-          報銷 ID
+          申請 ID
           <Input name="id" required />
         </label>
         <label>
@@ -123,10 +124,10 @@ export function PersonalExpenseReview({
           <Input name="submitter" required />
         </label>
         <label>
-          報銷版本
+          申請版本
           <Input name="version" type="number" min={1} step={1} required />
         </label>
-        <Button type="submit">{action === 'approvePersonal' ? '核准報銷' : '駁回報銷'}</Button>
+        <Button type="submit">{action === 'approvePersonal' ? '批准申請' : '拒絕申請'}</Button>
       </fieldset>
       {review.isError && <p role="alert">{failureText(review.error)}</p>}
       {review.isSuccess && (

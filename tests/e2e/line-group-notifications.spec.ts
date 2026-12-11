@@ -1119,7 +1119,11 @@ test('Tools 五類事項保留來源並走各域生命週期', async ({ page, re
   const openTools = (view: string) =>
     openConversationPage(
       page,
-      view === 'reminders' ? '/reminders' : '/tools/' + view,
+      view === 'reminders'
+        ? '/reminders'
+        : view === 'expenses'
+          ? '/tools/finance-applications'
+          : '/tools/' + view,
       'conversation-tools',
     )
   await openTools('tasks')
@@ -1165,19 +1169,20 @@ test('Tools 五類事項保留來源並走各域生命週期', async ({ page, re
   await openTools('expenses')
   const expense = toolRow(3)
   await expect(expense).toContainText('TWD 27.50 · 待補證據')
-  await expense.getByRole('button', { name: '補上收據' }).click()
+  await expense.getByRole('button', { name: '補上憑證' }).click()
   await expense.getByLabel('證據檔案').selectOption({ label: '車資收據' })
   await expense.getByLabel('證據版本').selectOption({ label: '版本 1' })
-  await expense.getByRole('button', { name: '固定收據並申報' }).click()
-  await expect(expense).toContainText('TWD 27.50 · 待核銷')
+  await expense.getByRole('button', { name: '固定憑證並送出' }).click()
+  await expect(expense).toContainText('TWD 27.50 · 待審批')
   await openTools('expenses')
-  await expect(expense).toContainText('TWD 27.50 · 待核銷')
+  await expect(expense).toContainText('TWD 27.50 · 待審批')
+  await page.goto('/tools/finance-reconciliation')
   const direct = page.getByRole('region', { name: '直接管理事項' })
   await direct.getByLabel('業務帳戶').selectOption(decodeURIComponent(repositoryPath.split('/')[2]))
   await direct.getByLabel('業務儲存庫').selectOption(resource.id)
   const claim = direct.getByRole('listitem').filter({ hasText: names[3] })
   await expect(claim).toHaveCount(1)
-  await expect(claim).toContainText('待核銷')
+  await expect(claim).toContainText('待審批')
 })
 
 test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({ page, baseURL }) => {
@@ -1209,7 +1214,7 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
     calendar: '開啟行事曆',
     reminders: '提醒',
     announcements: '開啟公告頁',
-    expenses: '開啟報銷頁',
+    expenses: '申請',
   } as const
   async function open(view: keyof typeof entries) {
     await page.goto('/tools?workspace=' + encodeURIComponent(ownerId))
@@ -1222,7 +1227,12 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
     } else {
       await catalog.getByRole('link', { name: entries[view], exact: true }).click()
     }
-    const path = view === 'reminders' ? '/reminders' : '/tools/' + view
+    const path =
+      view === 'reminders'
+        ? '/reminders'
+        : view === 'expenses'
+          ? '/tools/finance-applications'
+          : '/tools/' + view
     await expect(page).toHaveURL(
       (url) => url.pathname === path && url.searchParams.get('workspace') === ownerId,
     )
@@ -1270,14 +1280,17 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
   await page.getByRole('button', { name: '建立檔案' }).click()
   await expect(page.getByRole('link', { name: '直接申報收據', exact: true })).toBeVisible()
   await open('expenses')
-  await native.getByRole('button', { name: '建立報帳' }).click()
-  const expense = native.getByRole('form', { name: '報銷申報', exact: true })
+  await native.getByRole('button', { name: '建立申請' }).click()
+  const expense = native.getByRole('form', { name: '費用申請', exact: true })
   await expense.getByLabel('名稱').fill('直接報帳 ' + suffix)
-  await expense.getByLabel('報帳金額').fill('12.50')
+  await expense.getByLabel('申請金額').fill('12.50')
   await expense.getByLabel('證據檔案').selectOption({ label: '直接申報收據' })
   await expense.getByLabel('證據版本').selectOption({ label: '版本 1' })
-  await expense.getByRole('button', { name: '固定收據並申報' }).click()
-  await expect(native.getByRole('listitem').filter({ hasText: suffix })).toContainText('待核銷')
-  await open('expenses')
+  await expense.getByRole('button', { name: '固定憑證並送出' }).click()
+  await expect(native.getByText('操作已完成')).toBeVisible()
+  await page.goto('/tools/finance-reconciliation?workspace=' + encodeURIComponent(ownerId))
+  await native.getByLabel('業務帳戶').selectOption(ownerId)
+  await native.getByLabel('業務儲存庫').selectOption(repositoryId)
+  await expect(native.getByRole('listitem').filter({ hasText: suffix })).toContainText('待審批')
   await expect(native.getByRole('listitem').filter({ hasText: suffix })).toContainText('12.50')
 })

@@ -24,6 +24,7 @@ type RepositoryTool = {
   render(scope: RepositoryToolTarget, initial: boolean): ReactNode
 }
 
+/** Composes reporting and other source tools; finance review has a separate workflow. */
 export function ToolsWorkspace({
   subject,
   view,
@@ -68,10 +69,11 @@ export function ToolsWorkspace({
       render: (scope) => <RepositoryAnnouncements scope={scope} onChanged={onChanged} />,
     },
     expenses: {
-      label: '報帳',
+      label: '費用申請',
       render: (scope) => (
         <RepositoryExpenseClaims
           scope={scope}
+          mode="application"
           evidencePicker={renderEvidencePicker(scope.repositoryId)}
           onChanged={onChanged}
         />

@@ -177,14 +177,14 @@ test('三個頁籤的六格功能與固定操作熱區完整覆蓋版型', async
     await import('../src/infrastructure/integrations/line/messaging/rich-menu/native-menu.ts')
   const menus = nativeMenus('https://miniapp.line.me/example')
   const titles = [
-    ['問題', '任務', '討論', '專案', '知識', '審查'],
-    ['簽到', '簽退', '待辦', '行程', '日誌', '簽核'],
-    ['請假', '加班', '補卡', '報銷', '採購', '支援'],
+    ['進度', '問題', '討論', '協作', '通報', '知識'],
+    ['簽到', '休息', '簽退', '審查', '移動', '排程'],
+    ['請假', '加班', '異動', '費用', '預約', '紀錄'],
   ]
   for (const [index, menu] of menus.slice(1).entries()) {
     assert.deepEqual(
       menu.panels.slice(0, 3).map(({ tile }) => tile.title),
-      ['工作', '日常', '申請'],
+      ['業務', '日常', '服務'],
     )
     assert.deepEqual(
       menu.panels.slice(3, 9).map(({ tile }) => tile.title),
@@ -202,5 +202,45 @@ test('三個頁籤的六格功能與固定操作熱區完整覆蓋版型', async
       if (panel.action?.type === 'message') assert.match(panel.action.text ?? '', /尚未開放$/)
     }
   }
-  assert.equal(menus[1].panels[3].action?.type, 'uri')
+  // Every tile has either the intended existing destination or an explicit unavailable message.
+  const destinations = [
+    [
+      '/dashboard',
+      '/browse/issues',
+      '/browse/discussions',
+      '/browse/projects',
+      '/tools/announcements',
+      '/browse/repositories',
+    ],
+    ['', '', '', '', '', '/tools/calendar'],
+    ['', '', '', '/tools/finance-applications', '', '/feed'],
+  ]
+  for (const [index, menu] of menus.slice(1).entries()) {
+    for (const [tileIndex, panel] of menu.panels.slice(3, 9).entries()) {
+      const path = destinations[index][tileIndex]
+      assert.deepEqual(
+        panel.action,
+        path
+          ? {
+              type: 'uri',
+              label: titles[index][tileIndex],
+              uri: 'https://miniapp.line.me/example' + path,
+            }
+          : {
+              type: 'message',
+              label: titles[index][tileIndex],
+              text: titles[index][tileIndex] + '尚未開放',
+            },
+      )
+    }
+  }
+  assert.deepEqual(
+    menus.map((menu) => menu.alias),
+    [
+      'workspace-menu-compact',
+      'workspace-menu-main',
+      'workspace-menu-daily',
+      'workspace-menu-requests',
+    ],
+  )
 })

@@ -83,19 +83,13 @@ MINI App 端點沿用原路由。Full、Tall、Compact 的 LINE Login Channel �
 
 原生選單由既有瀏覽器公開介面 `grid.ts` 的 `workspaceMenuPages()` 定義（`native-menu.ts` 保留原有匯出入口），編輯器、預覽、PNG 匯出及 `render-native` 共用 `nativeMenus()` 與 `nativeArtwork()`。舊六格設定可從編輯器的「六格選單」入口維護。原生草稿使用獨立儲存鍵；匯出草稿仍需經審查納入版本化來源，發布不讀取瀏覽器草稿。
 
-展開版維持 2500 × 1686，上方頁籤 320 px、中間兩列各 523 px、底部 320 px。工作、日常、申請各含六個功能。底部固定為收合選單及開啟 MINI App；收合切換至既有 250 px compact Alias，LINE 聊天列仍使用原生選單開關。
+展開版維持 2500 × 1686，上方頁籤 320 px、中間兩列各 523 px、底部 320 px。業務、日常、服務各含六個功能。既有 Alias main、daily、requests 保持不變。新版原生草稿使用 native-v2，舊草稿保留但不再自動套用。底部固定為收合選單及開啟 MINI App；收合切換至既有 250 px compact Alias，LINE 聊天列仍使用原生選單開關。
 
-| 功能 | 現行入口與能力核對 |
-| --- | --- |
-| 問題 | `/browse/issues`，Repository 可見儲存庫清單與 Issue 讀取，依現行 IAM 及來源授權顯示資源 |
-| 討論 | `/browse/discussions`，Repository 可見儲存庫清單及 Discussion 讀取 |
-| 專案 | `/browse/projects`，Project 可見專案清單、公開容器與工作項目 |
-| 知識 | `/browse/repositories`，先選有權存取的儲存庫，再進入 Wiki；Knowledge 獨立發布能力仍為候選設計 |
-| 任務、待辦 | 尚無對應獨立正式入口；Project Item 與 Repository Issue 不自行等同此能力 |
-| 簽到、簽退、日誌 | 尚無正式業務模型、Operation 與路由 |
-| 行程 | Schedule 為候選設計，現有行程投影不代表可操作的正式行程入口 |
-| 審查、簽核 | 尚無此選單語意的正式審批入口；Contract 履約不自行等同簽核 |
-| 請假、加班、補卡、報銷、採購、支援 | 尚無對應完整正式入口；候選 Finance 及既有投影不代表已交付申請能力 |
+| 頁籤 | 功能順序 | 現行入口與能力核對 |
+| --- | --- | --- |
+| 業務 | 進度、問題、討論、協作、通報、知識 | 依序開啟 `/dashboard`（個人工作概況）、`/browse/issues`、`/browse/discussions`、`/browse/projects`、`/tools/announcements`（公告）、`/browse/repositories`（選擇有權存取的庫再進 Wiki） |
+| 日常 | 簽到、休息、簽退、審查、移動、排程 | 排程開啟 `/tools/calendar`；其他五項尚無明確的正式業務入口 |
+| 服務 | 請假、加班、異動、費用、預約、紀錄 | 費用開啟 `/tools/finance-applications`，紀錄開啟 `/feed`（活動紀錄）；其餘四項尚未開放，排他預約不等同一般行程 |
 
 未開放功能以 LINE Message Action 傳送「功能名稱尚未開放」。已驗簽 Webhook 的既有即時回覆流程會回覆相同狀態與公告提示，並沿用既有收件及回覆機制。這些動作不執行業務寫入。
 

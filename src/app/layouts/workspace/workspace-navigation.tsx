@@ -1,7 +1,25 @@
 import { lazy, Suspense, type ComponentProps, type ReactElement } from 'react'
 import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
+import {
+  Collapsible,
+  CollapsibleTrigger,
+  CollapsibleContent,
+} from '../../../shadcn/components/ui/collapsible'
 import { SidebarRepositories } from '../../features/repository/repository'
-import { LayoutGrid, ListChecks, CalendarDays, Megaphone, Receipt, AlarmClock } from 'lucide-react'
+import {
+  LayoutGrid,
+  ListChecks,
+  CalendarDays,
+  Megaphone,
+  Receipt,
+  AlarmClock,
+  ChevronDown,
+  Wallet,
+  ClipboardCheck,
+  ChartBar,
+  FileText,
+  Calculator,
+} from 'lucide-react'
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -9,6 +27,9 @@ import {
   SidebarMenuItem,
   SidebarMenuButton,
   SidebarSeparator,
+  SidebarMenuSub,
+  SidebarMenuSubItem,
+  SidebarMenuSubButton,
 } from '../../../shadcn/components/ui/sidebar'
 import {
   Bell,
@@ -44,12 +65,12 @@ const resourceLinks = [
   { id: 'tasks', label: '待辦', Icon: ListChecks },
   { id: 'reminders', label: '提醒', Icon: AlarmClock },
   { id: 'announcements', label: '公告', Icon: Megaphone },
-  { id: 'expenses', label: '核銷', Icon: Receipt },
 ] as const
 
 type NavLink = { render: ReactElement; active: boolean }
 export interface WorkspaceNavigationLinks {
   features: Record<(typeof featureLinks | typeof resourceLinks)[number]['id'], NavLink>
+  finance: Record<'ledger' | 'applications' | 'approvals' | 'reconciliation' | 'budget', NavLink>
   tools: NavLink
   projects: (
     ownerId: string,
@@ -65,6 +86,43 @@ export interface WorkspaceNavigationLinks {
   >
 }
 
+/** Finance disclosure defaults open on any child route, including mobile remounts. */
+function FinanceNavigation({ links }: { links: WorkspaceNavigationLinks['finance'] }) {
+  const active = Object.values(links).some((link) => link.active)
+  return (
+    <Collapsible key={String(active)} defaultOpen={active} render={<SidebarMenuItem />}>
+      <CollapsibleTrigger
+        render={<SidebarMenuButton tooltip="Finance" className="group/finance" />}
+      >
+        <Wallet />
+        <span>Finance</span>
+        <ChevronDown className="ml-auto -rotate-90 group-aria-expanded/finance:rotate-0" />
+      </CollapsibleTrigger>
+      <CollapsibleContent>
+        <SidebarMenuSub>
+          {(
+            [
+              { id: 'ledger', label: '帳表', Icon: ChartBar },
+              { id: 'applications', label: '申請', Icon: FileText },
+              { id: 'approvals', label: '審批', Icon: ClipboardCheck },
+              { id: 'reconciliation', label: '對帳', Icon: Receipt },
+              { id: 'budget', label: '預算', Icon: Calculator },
+            ] as const
+          ).map(({ id, label, Icon }) => (
+            <SidebarMenuSubItem key={id}>
+              <SidebarMenuSubButton isActive={links[id].active} render={links[id].render}>
+                <Icon />
+                <span>{label}</span>
+              </SidebarMenuSubButton>
+            </SidebarMenuSubItem>
+          ))}
+        </SidebarMenuSub>
+      </CollapsibleContent>
+    </Collapsible>
+  )
+}
+
+/** Renders workspace navigation without owning source business state. */
 export function Navigation({
   subject,
   selected,
@@ -98,6 +156,7 @@ export function Navigation({
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              {label === '資源' && <FinanceNavigation links={links.finance} />}
             </SidebarMenu>
           </div>
         ))}

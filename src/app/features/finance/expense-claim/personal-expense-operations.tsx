@@ -10,8 +10,8 @@ const labels = {
   updateDraft: '更新草稿',
   attachReceipt: '附收據',
   submitPersonal: '申報',
-  approvePersonal: '核准',
-  rejectPersonal: '駁回',
+  approvePersonal: '批准',
+  rejectPersonal: '拒絕',
 } satisfies Record<UserExpenseAction | 'approvePersonal' | 'rejectPersonal', string>
 
 /** Selects the source operation before mounting its form or query. */
@@ -30,7 +30,7 @@ export function PersonalExpenseOperations({
     <div className="grid gap-3">
       <div
         role="group"
-        aria-label={review ? '報銷審核操作' : '個人報銷操作'}
+        aria-label={review ? '個人審批操作' : '個人申請操作'}
         className="flex flex-wrap gap-1"
       >
         {choices.map((choice) => (

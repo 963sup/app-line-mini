@@ -35,13 +35,16 @@ export function useRepositoryExpenseClaims(scope: Scope) {
   )
 }
 
+/** Restricts visible actions by page intent; source authorization remains authoritative. */
 export function RepositoryExpenseClaims({
   scope,
   evidencePicker,
+  mode = 'all',
   onChanged,
 }: {
   scope: Scope
-  evidencePicker: ReactNode
+  evidencePicker?: ReactNode
+  mode?: 'all' | 'application' | 'review' | 'progress'
   onChanged?(): Promise<void>
 }) {
   const client = useQueryClient()
@@ -89,19 +92,19 @@ export function RepositoryExpenseClaims({
   }
 
   return (
-    <section aria-label="報銷操作" className="grid gap-2">
-      <h3>報銷清單</h3>
-      {query.isPending && <p role="status">載入報銷…</p>}
+    <section aria-label="費用操作" className="grid gap-2">
+      <h3>{mode === 'review' ? '待審批清單' : mode === 'progress' ? '費用進度' : '費用申請'}</h3>
+      {query.isPending && <p role="status">載入費用…</p>}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {formError && <p role="alert">{formError}</p>}
-      {canWrite && !draftId && (
+      {(mode === 'all' || mode === 'application') && canWrite && !draftId && (
         <Button variant="outline" onClick={() => setDraftId(crypto.randomUUID())}>
-          建立報帳
+          建立申請
         </Button>
       )}
-      {canWrite && draftId && (
-        <form key={draftId} className="grid gap-3" aria-label="報銷申報" onSubmit={submit}>
+      {(mode === 'all' || mode === 'application') && canWrite && draftId && (
+        <form key={draftId} className="grid gap-3" aria-label="費用申請" onSubmit={submit}>
           <label>
             名稱 <Input name="title" required maxLength={512} />
           </label>
@@ -114,12 +117,12 @@ export function RepositoryExpenseClaims({
             </select>
           </label>
           <label>
-            報帳金額 <Input name="amount" required inputMode="decimal" maxLength={12} />
+            申請金額 <Input name="amount" required inputMode="decimal" maxLength={12} />
           </label>
           {evidencePicker}
           <div className="flex gap-2">
             <Button type="submit" disabled={change.isPending}>
-              固定收據並申報
+              固定憑證並送出
             </Button>
             <Button
               type="button"
@@ -132,42 +135,53 @@ export function RepositoryExpenseClaims({
           </div>
         </form>
       )}
-      <ul className="resource-list">
-        {rows.map(({ id, title, version, expense }) => (
-          <li key={id} className="resource-list-row">
-            <strong>{title}</strong>
-            <span>
-              {new Intl.NumberFormat('zh-TW', {
-                style: 'currency',
-                currency: expense.currency,
-                currencyDisplay: 'code',
-              }).format(expense.amount / (expense.currency === 'JPY' ? 1 : 100))}
-              {' · ' + { pending: '待核銷', approved: '已核准', rejected: '已拒絕' }[expense.state]}
-            </span>
-            {expense.canReview && expense.state === 'pending' && (
-              <div className="flex gap-2">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={change.isPending}
-                  onClick={() => change.mutate({ ...scope, id, version, action: 'approve' })}
-                >
-                  核准
-                </Button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={change.isPending}
-                  onClick={() => change.mutate({ ...scope, id, version, action: 'reject' })}
-                >
-                  拒絕
-                </Button>
-              </div>
-            )}
-          </li>
-        ))}
-      </ul>
-      {query.hasNextPage && (
+      {change.isSuccess && <p role="status">操作已完成</p>}
+      {mode !== 'application' && (
+        <ul className="resource-list">
+          {rows
+            .filter(
+              ({ expense }) =>
+                mode !== 'review' || (expense.canReview && expense.state === 'pending'),
+            )
+            .map(({ id, title, version, expense }) => (
+              <li key={id} className="resource-list-row">
+                <strong>{title}</strong>
+                <span>
+                  {new Intl.NumberFormat('zh-TW', {
+                    style: 'currency',
+                    currency: expense.currency,
+                    currencyDisplay: 'code',
+                  }).format(expense.amount / (expense.currency === 'JPY' ? 1 : 100))}
+                  {' · ' +
+                    { pending: '待審批', approved: '已批准', rejected: '已拒絕' }[expense.state]}
+                </span>
+                {(mode === 'all' || mode === 'review') &&
+                  expense.canReview &&
+                  expense.state === 'pending' && (
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={change.isPending}
+                        onClick={() => change.mutate({ ...scope, id, version, action: 'approve' })}
+                      >
+                        批准
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={change.isPending}
+                        onClick={() => change.mutate({ ...scope, id, version, action: 'reject' })}
+                      >
+                        拒絕
+                      </Button>
+                    </div>
+                  )}
+              </li>
+            ))}
+        </ul>
+      )}
+      {mode !== 'application' && query.hasNextPage && (
         <Button
           variant="outline"
           disabled={query.isFetchingNextPage}

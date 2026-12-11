@@ -586,11 +586,23 @@ function ToolsIndexRoute() {
           context: 'Finance',
           resources: [
             {
-              name: '報銷',
+              name: '財務管理',
               content: (
                 <>
-                  <Link to="/tools/expenses" search={search} className={className}>
-                    開啟報銷頁
+                  <Link to="/tools/finance-ledger" search={search} className={className}>
+                    帳表
+                  </Link>
+                  <Link to="/tools/finance-applications" search={search} className={className}>
+                    申請
+                  </Link>
+                  <Link to="/tools/finance-approvals" search={search} className={className}>
+                    審批
+                  </Link>
+                  <Link to="/tools/finance-reconciliation" search={search} className={className}>
+                    對帳
+                  </Link>
+                  <Link to="/tools/finance-budget" search={search} className={className}>
+                    預算
                   </Link>
                 </>
               ),

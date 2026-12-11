@@ -15,7 +15,7 @@ export function ExpenseEvidenceForm({
   if (!open)
     return (
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        補上收據
+        補上憑證
       </Button>
     )
   return (
@@ -32,7 +32,7 @@ export function ExpenseEvidenceForm({
     >
       {evidencePicker}
       <Button type="submit" size="sm" disabled={pending}>
-        固定收據並申報
+        固定憑證並送出
       </Button>
       <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>
         返回

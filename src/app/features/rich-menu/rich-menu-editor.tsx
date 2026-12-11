@@ -25,6 +25,8 @@ function configuredGrid(): Tile[] {
 }
 
 const storageKey = 'line-rich-menu:grid-v1'
+// Old native drafts remain stored, but cannot silently override the new menu structure.
+const nativeStorageKey = 'line-rich-menu:native-v2'
 
 async function downloadPng(tiles: Tile[] | NativeDraft) {
   const response = await renderPng({ data: tiles })
@@ -32,6 +34,7 @@ async function downloadPng(tiles: Tile[] | NativeDraft) {
   return response.blob()
 }
 
+/** Edits versioned native drafts without changing the published source. */
 export function RichMenuEditor() {
   const [tiles, setTiles] = useState(configuredGrid)
   const [native, setNative] = useState(true)
@@ -51,7 +54,7 @@ export function RichMenuEditor() {
   const nativeMenu = nativePreview.menu
   useEffect(() => {
     try {
-      const nativeRaw = localStorage.getItem('line-rich-menu:native-v1')
+      const nativeRaw = localStorage.getItem(nativeStorageKey)
       if (nativeRaw) {
         const saved: unknown = JSON.parse(nativeRaw)
         if (!isNativeDraft(saved)) throw new Error('本機原生選單草稿格式無效')
@@ -168,7 +171,7 @@ export function RichMenuEditor() {
               onClick={() => {
                 try {
                   localStorage.setItem(
-                    native ? 'line-rich-menu:native-v1' : storageKey,
+                    native ? nativeStorageKey : storageKey,
                     JSON.stringify(native ? { pages, index: pageIndex } : tiles),
                   )
                   setStatus('已儲存本機草稿')
