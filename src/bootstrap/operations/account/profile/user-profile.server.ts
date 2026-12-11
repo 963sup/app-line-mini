@@ -17,7 +17,10 @@ export async function changeUserProfile(
         bio?: string
         details?: { company?: string; location?: string; avatarUrl?: string }
       },
-) {
+): Promise<
+  | { status: 'ok'; user: { id: string; name: string } }
+  | { status: 'ok' | 'forbidden' | 'conflict' | 'not-found' }
+> {
   if (command.action === 'set-status' || command.action === 'clear-status') {
     if (command.expectedSubject !== subject) return { status: 'forbidden' } as const
     return writeFirestoreProfileStatus(subject, command)

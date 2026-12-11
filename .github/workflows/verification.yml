@@ -37,3 +37,45 @@ jobs:
       - run: pnpm test:e2e
       - run: pnpm verify:firebase
       - run: pnpm test:rich-menu-render
+
+  # Temporary draft diagnostics. The regression job and its gates remain unchanged.
+  draft-diagnostics:
+    if: github.event_name == 'pull_request' && github.event.pull_request.number == 7
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Generate formatter and API index corrections
+        env:
+          FORMAT_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git diff --name-only -z --diff-filter=ACMR "$FORMAT_BASE" -- | while IFS= read -r -d '' file; do
+            if [[ "$file" =~ \.(css|[cm]?[jt]s|[jt]sx)$ && -f "$file" && ! -L "$file" ]]; then
+              pnpm exec prettier --write -- "$file" >/dev/null
+              if ! git diff --quiet -- "$file"; then
+                printf 'FORMAT_FILE %s ' "$file"
+                base64 -w 0 "$file"
+                printf '\n'
+              fi
+            fi
+          done
+          pnpm docs:api
+          if ! git diff --quiet -- src/routes/api/README.md; then
+            printf 'FORMAT_FILE src/routes/api/README.md '
+            base64 -w 0 src/routes/api/README.md
+            printf '\n'
+          fi
+      - name: Architecture diagnostics
+        run: pnpm check:architecture
+      - name: Type diagnostics
+        if: always()
+        run: pnpm typecheck
+      - name: Contract tests
+        if: always()
+        run: node --test tests/integration/non-project-granularity.test.ts

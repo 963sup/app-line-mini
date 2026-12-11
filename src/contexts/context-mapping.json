@@ -8,6 +8,9 @@
   "iam/contracts/operations/membership/change-team-membership.input.ts": [
     "account"
   ],
+  "iam/contracts/operations/membership/read-members.contract.ts": [
+    "account"
+  ],
   "interaction/application/commands/binding/manage-line-group.ts": [
     "account"
   ],
@@ -33,6 +36,9 @@
     "account"
   ],
   "repository/contracts/operations/access/manage-access.input.ts": [
+    "account"
+  ],
+  "repository/contracts/operations/repository/manage-repository.contract.ts": [
     "account"
   ],
   "repository/contracts/repository-role.ts": [

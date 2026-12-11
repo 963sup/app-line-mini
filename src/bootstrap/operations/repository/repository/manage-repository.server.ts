@@ -7,6 +7,8 @@ import { isOrganizationId } from '../../../../contexts/account/contracts/index.t
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { type Principal } from '../../account/principal.server.ts'
+import type * as v from 'valibot'
+import type { contract } from '../../../../contexts/repository/contracts/operations/repository/manage-repository.contract.ts'
 import { resolveResourceWriteOwner } from '../../iam/resource-owner-access.server.ts'
 
 type AddressUpdate = {
@@ -26,7 +28,7 @@ async function changeResource(
     id: string,
     version?: number,
   ) => Promise<boolean>,
-) {
+): Promise<{ status: 'invalid' | 'forbidden' | 'ok' | 'conflict' }> {
   if (!isResourceField(id) || (organizationId !== undefined && !isOrganizationId(organizationId)))
     return { status: 'invalid' }
   const owner = await resolveResourceWriteOwner(subject, organizationId)
@@ -86,4 +88,25 @@ export function setRepositoryArchived(actor: Principal, input: Target, archived:
   return changeResource(actor, input, (store, owner, id, version) =>
     store.setArchived(owner, id, archived, version),
   )
+}
+
+/** Dispatches the existing lifecycle and metadata intents without duplicating their policies. */
+export function manageRepositoryForActor(actor: Principal, command: v.InferOutput<typeof contract.input>) {
+  switch (command.action) {
+    case 'delete':
+      return deleteRepository(actor, command.target)
+    case 'archive':
+      return setRepositoryArchived(actor, command.target, true)
+    case 'unarchive':
+      return setRepositoryArchived(actor, command.target, false)
+    case 'set-description':
+      return setRepositoryDescription(actor, { ...command.target, description: command.description })
+    case 'set-address':
+      return setRepositoryAddress(actor, {
+        ...command.target, address: command.address,
+        addressRadiusMeters: command.addressRadiusMeters, addressCenter: command.addressCenter,
+      })
+    case 'rename':
+      return renameRepository(actor, { ...command.target, name: command.name })
+  }
 }
