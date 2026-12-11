@@ -75,8 +75,8 @@ flowchart TD
 
 ## 公開入口
 
-- `work` push 的變更命中 YAML 的 `paths` 才啟動發布流程。清單包含 Rich Menu 頁面、渲染與發布來源，以及相關測試與套件設定。
-- 手動啟動的 `workflow_dispatch` 無自訂輸入，`render` 只在 `refs/heads/work` 執行。
+- 僅 `work` push 的變更命中 YAML 的 `paths` 才啟動正式發布流程。清單限定 Rich Menu 定義、圖稿、渲染與發布實作、LINE 連線設定及可能影響產物的套件設定；共用 UI、編輯頁面、測試、文件與 workflow 本身的變更不單獨觸發正式發布。
+- 不提供 `workflow_dispatch`；失敗的發布可重跑原 workflow run。`render` 只在 `refs/heads/work` 執行。套件設定等依賴變更可能啟動驗收，但發布器依選單定義及 PNG 的 SHA-256 指紋沿用相同的選單與 Alias，不重複建立或切換已符合的選單；仍保留失敗恢復及既有淘汰選單清理。
 - `render` 檢出事件 SHA，安裝鎖定依賴與 Chromium，執行 `pnpm verify:rich-menu`。
 - `publish` 等待 `render` 成功，在 `production` 環境檢出同一 SHA，重新執行 `render-native`，只在 `publish-native` 步驟注入 LINE Channel 權杖。
 
