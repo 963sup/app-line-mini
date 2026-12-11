@@ -28,6 +28,8 @@
   "repositoryTransfers",
   "repositoryVersionControls",
   "repositoryVersionReceipts",
+  "repositoryWorkflowQueue",
+  "repositoryWorkflowReceipts",
   "wikiPages",
   "wikiSlugs"
 ]

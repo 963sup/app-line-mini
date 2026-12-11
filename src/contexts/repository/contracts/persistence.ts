@@ -83,3 +83,13 @@ export type {
   AttemptObservation,
   MeasuredDeliveryAttempt,
 } from '../domain/actions/delivery-attempt.ts'
+
+export type { RepositoryMetadata } from '../domain/repository/metadata.ts'
+
+export { snapshotWorkflow } from '../domain/actions/manual-workflow.ts'
+export type { ManualRun } from '../domain/actions/manual-workflow.ts'
+export { executeManualWorkflow } from '../application/commands/actions/manual-workflow.ts'
+export type {
+  WorkflowStore,
+  WorkflowReceipt,
+} from '../application/ports/out/actions/manual-workflow.ts'

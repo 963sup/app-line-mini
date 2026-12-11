@@ -44,20 +44,29 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 | 模組 | 事實與不變量 |
 | --- | --- |
-| [commits](domain/commits/commit.ts) | Commit 固定作者、時間、來源庫、根庫、單一父提交與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Data entry 另保留不可變文字；Compare 推導新增、修改與移除，不產生第二份可編輯狀態。 |
+| [commits](domain/commits/commit.ts) | Commit 固定作者、時間、來源庫、根庫、有序父提交（零、一或二）與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Data entry 另保留不可變文字；Compare 推導新增、修改與移除，不產生第二份可編輯狀態。 |
 | [branches](domain/branches/branch.ts) | Branch 是庫內唯一命名的 HEAD 指標，不持有另一份資料；名稱先採簡單 ASCII 路徑段。 |
 | [fork](domain/fork/fork.ts) | Fork 保留新庫、直接父庫、根庫及來源 Commit，初始 Branch 沿用來源指標。當前來源 Owner 且可寫者才能衍生至自己的私人庫；建立 Repository、名稱保留、譜系及來源分支歷史在同一交易完成。 |
-| [pull](domain/pull/pull-request.ts) | Pull Request 屬於目標庫，固定兩端名稱與 HEAD；同譜系才可提出。只允許 open → closed 或 open → merged。Merge 與目標 HEAD 變更是同一候選轉移；來源指標不變。 |
-| [push](domain/push/push.ts) | 比對 Expected HEAD 並驗證完整單父祖先鏈；缺失、循環、倒退與分歧拒絕。只支援 fast-forward，無 force push。 |
+| [pull](domain/pull/pull-request.ts) | Pull Request 屬於目標庫，固定兩端名稱與 HEAD；同譜系才可提出。可 open → closed、closed → open 或 open → merged；草稿禁止合併，Review 與文件留言保留所見 HEAD。Merge 與目標 HEAD 變更是同一候選轉移；來源指標不變。 |
+| [push](domain/push/push.ts) | 比對 Expected HEAD 並驗證完整 DAG 祖先鏈；缺失、循環、倒退與分歧拒絕。只支援 fast-forward，無 force push。 |
 
-初始 Commit 只由根庫建立。新增 Branch 與 Fork 均引用已有 Commit；不同 Fork 可新增各自的 Commit，但沿用根庫識別。Pull Request 可提出分歧版本供比較，MVP 不自動解衝突；兩端任一 HEAD 改變或來源非目標的後代時拒絕合併，需重新提出。快轉合併沿用既有提交，不新增假 Commit。
+初始 Commit 只由根庫建立。新增 Branch 與 Fork 均引用已有 Commit；不同 Fork 可新增各自的 Commit，但沿用根庫識別。Pull Request 可提出分歧版本；有唯一共同祖先且不同邏輯資源無衝突時進行資料級三方合併，新增雙父 Commit；同一文件衝突、共同祖先歧義或 HEAD 過期拒絕。快轉沿用既有提交。Refresh proposal 重新固定所見兩端 HEAD；Update source branch 在一次交易將目標分支無衝突變更併入來源分支並重新固定 PR，跨庫須兩端 Owner 及寫權，受保護來源分支拒絕直接更新。舊單父 Commit 不遷移。
 
 Application 取得可信 Actor、在 Firestore 交易中確認當前 Owner／讀寫權／封存與歸屬世代、建立唯一 ID／庫內編號、重驗 Expected HEAD 與 PR 狀態。跨庫 PR 必須由可寫的來源 Owner 提出並具目標讀權；Merge 須有目標寫權、來源讀權及提案人仍為來源 Owner。兩端移轉使提案失效，讀取亦重新檢查兩端，無權不得披露差異。Fork／跨庫 Merge 將獲授權的完整祖先歷史及文字內容複製至目的庫，由其當前讀權控制，來源撤權後不會破壞已接受的副本。譜系一致不授權。
 
-MVP 每庫以一份有界狀態文件維護預設分支、分支指標、不可變提交和 PR；另以獨立請求收據維持冪等。原子交易不留下孤立提交、重複 Fork 或半次合併。最多 12 分支、64 提交、32 PR、每 Snapshot 12 文件，以及序列化狀態 350,000 bytes；超限回傳 limit，不裁剪歷史。啟用版本控制的庫不得沿空庫刪除入口清除已保存歷史。首次初始化顯式建立空 main，不推測或遷移既有歷史。Fork 清單至多檢查 32 個候選並逐一授權。尚不提供通用三方合併、遠端同步協定、File／Wiki 遷移、組織目的 Fork 或解除歷史限制。
+MVP 每庫以一份有界狀態文件維護預設分支、分支指標、不可變提交和 PR；另以獨立請求收據維持冪等。原子交易不留下孤立提交、重複 Fork 或半次合併。最多 12 分支、64 提交、32 PR、每 Snapshot 12 文件，以及序列化狀態 350,000 bytes；超限回傳 limit，不裁剪歷史。啟用版本控制的庫不得沿空庫刪除入口清除已保存歷史。首次初始化顯式建立空 main，不推測或遷移既有歷史。Fork 清單至多檢查 32 個候選並逐一授權。尚不提供行級自動衝突解決、遠端 Git 協定、File／Wiki 遷移、組織目的 Fork 或解除歷史限制。
 
 [純領域組合驗收](tests/domain/version-control.test.ts)涵蓋不可變提交、比較、分支隔離、Expected HEAD、拒絕分歧、Fork 譜系及同庫／跨庫 Pull Request；[交易驗收](tests/integration/version-control/version-control.test.ts)涵蓋實際持久化、競爭、重送、跨庫授權及封存。
 
 ## Insights 來源事實
 
 版本洞察由 Commit、Branch、Fork、Pull Request 推導；規範檢核只讀預設分支 Data documents。Issue 阻擋邊是 Dependency 的直接依賴來源，不混入父子關係。Discussion 新建保存獨立 createdAt，留言使用既有作者及建立時間；未知舊資料不回填。Traffic 是已授權且可見頁面的日內去重觀測，沒有完整訪客追蹤。Actions DeliveryAttempt 是實際訂閱嘗試，成功與 Run 收據共同提交，已回報錯誤的觀測保留獨立事實，待投遞不等於失敗。各讀取具名契約、統計區間、候選上限、TTL 與可見性見[Insights 規格](../../../docs/architecture/repository-insights-ui-spec.md)。
+
+### Repository 治理擴充
+
+- Branch 更名、刪除、預設分支變更及保護均使用 Expected HEAD；退休名稱保留，避免舊 PR 重新指向不同資源。保護分支禁止直接 Push，合併需非作者現行有效核准且無有效變更要求。只實施此單一保護政策，不建置通用 Ruleset 引擎。
+- Tag 是庫內固定 Commit 引用，最多 64 筆；刪除 Tag 不刪除歷史。退休 Branch 名稱最多 64 筆。所有版本治理沿原狀態文件與收據交易。
+- Fork 同步只允許有權保留來源資料的 Owner 對未受保護的目的分支快轉，重查兩端 HEAD。
+- Topics、Repository-local string properties、Template 開關歸 Repository 根；各次更新使用 metadata version。Template 複製顯式選定的預設分支資料至新私人庫，建立獨立初始歷史，不複製來源授權、Issue、Wiki、File 或 PR。
+- PR Review 固定 base/head，當前有效核准由兩端讀寫資格判定；已撤權或過期核准不得滿足保護政策。留言可依資料文件定位，非程式碼行級註解。
+- 新 REST 資源查詢由同一授權 VersionView 投影，寫入共用原命令、IAM、收據及交易。公開 Actions 實際運作範圍另見 [Actions](domain/actions/README.md)。

@@ -1,7 +1,26 @@
 import type { Branch } from '../branches/branch.ts'
 import type { Commit } from '../commits/commit.ts'
+import { createMergeCommit } from '../commits/merge.ts'
 import { push } from '../push/push.ts'
 
+export type Review = Readonly<{
+  id: string
+  actorId: string
+  headCommitId: string
+  baseCommitId: string
+  verdict: 'approved' | 'changes-requested' | 'commented'
+  body: string
+  submittedAt: number
+  dismissedAt?: number
+}>
+export type PullComment = Readonly<{
+  id: string
+  actorId: string
+  body: string
+  createdAt: number
+  resourceId?: string
+  headCommitId?: string
+}>
 /** A proposal fixes both endpoint identities and their observed HEADs. */
 export type PullEndpoint = Readonly<Pick<Branch, 'repositoryId' | 'name' | 'headCommitId'>>
 
@@ -12,6 +31,13 @@ export type PullRequest = Readonly<{
   repositoryId: string
   rootRepositoryId: string
   title: string
+  body?: string
+  draft?: boolean
+  revision?: number
+  closedHistory?: readonly { actorId: string; at: number }[]
+  requestedReviewers?: readonly string[]
+  reviews?: readonly Review[]
+  comments?: readonly PullComment[]
   authorId: string
   createdAt: number
   base: PullEndpoint
@@ -98,9 +124,11 @@ export function mergePullRequest(
   actorId: string,
   at: number,
   commits: ReadonlyMap<string, Commit>,
-): { pullRequest: PullRequest; branch: Branch } | undefined {
+  merge?: { id: string; message: string },
+): { pullRequest: PullRequest; branch: Branch; commit?: Commit } | undefined {
   if (
     request.state !== 'open' ||
+    request.draft ||
     !actorId.trim() ||
     !Number.isSafeInteger(at) ||
     at < request.createdAt ||
@@ -109,10 +137,25 @@ export function mergePullRequest(
   )
     return undefined
 
-  const branch = push(base, request.base.headCommitId, request.head.headCommitId, commits)
+  let branch = push(base, request.base.headCommitId, request.head.headCommitId, commits)
+  let commit: Commit | undefined
+  if (!branch && merge) {
+    const b = commits.get(base.headCommitId),
+      h = commits.get(head.headCommitId)
+    if (b && h)
+      commit = createMergeCommit(commits, b, h, {
+        ...merge,
+        repositoryId: base.repositoryId,
+        authorId: actorId,
+        committedAt: at,
+      })
+    if (commit)
+      branch = push(base, base.headCommitId, commit.id, new Map([...commits, [commit.id, commit]]))
+  }
   if (!branch) return undefined
   return {
     branch,
+    ...(commit ? { commit } : {}),
     pullRequest: Object.freeze({
       ...request,
       state: 'merged' as const,

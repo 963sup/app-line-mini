@@ -1,0 +1,25 @@
+import type { WorkflowCommand } from '../../../../contexts/repository/contracts/client'
+type Result =
+  | { status: 'ok'; runId?: string }
+  | { status: 'forbidden' | 'not-found' | 'conflict' | 'invalid' | 'limit' | 'unauthenticated' }
+export async function manageWorkflow({ data }: { data: WorkflowCommand }): Promise<Result> {
+  const root =
+    '/api/repositories/' +
+    encodeURIComponent(data.ownerId) +
+    '/' +
+    encodeURIComponent(data.repositoryId) +
+    '/actions'
+  const path =
+    data.action === 'cancel' || data.action === 'rerun'
+      ? '/runs/' + encodeURIComponent(data.runId) + '/' + data.action
+      : '/workflows/snapshot-inventory/' + (data.action === 'dispatch' ? 'dispatches' : data.action)
+  const response = await fetch(root + path, {
+    method: data.action === 'enable' || data.action === 'disable' ? 'PUT' : 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  const result = (await response.json()) as Result
+  if (!result || typeof result.status !== 'string' || (result.status === 'ok' && !response.ok))
+    throw Error('Workflow response not confirmed')
+  return result
+}

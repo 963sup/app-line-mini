@@ -386,3 +386,417 @@ test('deletion preserves history and capacity rejects without mutating HEAD or i
     'ok',
   )
 })
+
+test('branch lifecycle, tags, protected reviews, multi-parent merge and template preserve actual history', async (t) => {
+  const f = fixture(t)
+  await f.seed
+  const send = async (intent: Parameters<typeof f.command>[0], scope = f.scope) =>
+    f.send(f.command(intent, scope))
+  assert.equal(
+    (await send({ action: 'set-topics', topics: ['Business', 'data'], expectedVersion: 0 })).status,
+    'ok',
+  )
+  assert.deepEqual((await f.read()).metadata.topics, ['business', 'data'])
+  assert.equal(
+    (
+      await send({
+        action: 'set-properties',
+        properties: [{ name: 'stage', value: 'planning' }],
+        expectedVersion: 1,
+      })
+    ).status,
+    'ok',
+  )
+  assert.equal((await send({ action: 'initialize' })).status, 'ok')
+  const root = (await f.read()).branches[0].headCommitId
+  assert.equal(
+    (await send({ action: 'delete-branch', branch: 'main', expectedHeadCommitId: root })).status,
+    'conflict',
+  )
+  assert.equal(
+    (
+      await send({
+        action: 'create-branch',
+        name: 'draft',
+        sourceBranch: 'main',
+        expectedHeadCommitId: root,
+      })
+    ).status,
+    'ok',
+  )
+  const a = await send({
+    action: 'push',
+    branch: 'main',
+    expectedHeadCommitId: root,
+    resourceId: 'a',
+    content: 'base change',
+    message: 'A',
+  })
+  const d = await send({
+    action: 'push',
+    branch: 'draft',
+    expectedHeadCommitId: root,
+    resourceId: 'b',
+    content: 'head change',
+    message: 'B',
+  })
+  assert.equal(a.status, 'ok')
+  assert.equal(d.status, 'ok')
+  const main = a.commitId!,
+    head = d.commitId!
+  assert.equal(
+    (
+      await send({
+        action: 'protect-branch',
+        branch: 'main',
+        expectedHeadCommitId: main,
+        protected: true,
+      })
+    ).status,
+    'ok',
+  )
+  assert.equal(
+    (
+      await send({
+        action: 'push',
+        branch: 'main',
+        expectedHeadCommitId: main,
+        resourceId: 'c',
+        content: 'blocked',
+        message: 'blocked',
+      })
+    ).status,
+    'forbidden',
+  )
+  assert.equal(
+    (
+      await send({
+        action: 'create-pull',
+        title: 'Merge documents',
+        baseBranch: 'main',
+        expectedBaseCommitId: main,
+        headRepositoryId: f.scope.repositoryId,
+        headOwnerId: f.scope.ownerId,
+        headBranch: 'draft',
+        expectedHeadCommitId: head,
+        draft: true,
+      })
+    ).status,
+    'ok',
+  )
+  assert.equal((await send({ action: 'merge-pull', number: 1 })).status, 'forbidden')
+  assert.equal(
+    (
+      await send({
+        action: 'update-pull',
+        number: 1,
+        expectedRevision: 1,
+        title: 'Merge documents',
+        body: 'review',
+        draft: false,
+      })
+    ).status,
+    'ok',
+  )
+  assert.equal(
+    (
+      await send({
+        action: 'submit-review',
+        number: 1,
+        expectedRevision: 2,
+        verdict: 'approved',
+        body: '',
+      })
+    ).status,
+    'conflict',
+  )
+  await f.root.update({ directRoles: [{ uid: 'reviewer', role: 'write' }] })
+  await f.db.doc('users/reviewer').set({ displayName: 'Reviewer' })
+  const reviewer = { ...f.scope, subject: 'reviewer' }
+  assert.equal(
+    (
+      await send({
+        action: 'request-review',
+        number: 1,
+        expectedRevision: 2,
+        reviewerId: 'reviewer',
+      })
+    ).status,
+    'ok',
+  )
+  assert.equal(
+    (
+      await send(
+        {
+          action: 'submit-review',
+          number: 1,
+          expectedRevision: 3,
+          verdict: 'approved',
+          body: 'accepted',
+        },
+        reviewer,
+      )
+    ).status,
+    'ok',
+  )
+  assert.equal((await f.read()).pulls[0].mergeable, true)
+  await f.root.update({ directRoles: [] })
+  assert.equal((await f.read()).pulls[0].mergeable, false)
+  assert.equal(
+    (await send({ action: 'merge-pull', number: 1, expectedRevision: 4 })).status,
+    'forbidden',
+  )
+  await f.root.update({ directRoles: [{ uid: 'reviewer', role: 'write' }] })
+  const merged = await send({ action: 'merge-pull', number: 1, expectedRevision: 4 })
+  assert.equal(merged.status, 'ok')
+  const after = await f.read(),
+    commit = after.commits.find((c) => c.id === merged.commitId)!
+  assert.deepEqual(commit.parentIds, [main, head])
+  assert.deepEqual(
+    commit.snapshot.map((e) => e.resourceId),
+    ['a', 'b'],
+  )
+  assert.equal(after.branches.find((b) => b.name === 'draft')!.headCommitId, head)
+  assert.equal((await send({ action: 'create-tag', name: 'v1', commitId: commit.id })).status, 'ok')
+  assert.equal(
+    (
+      await send({
+        action: 'rename-branch',
+        branch: 'draft',
+        name: 'next',
+        expectedHeadCommitId: head,
+      })
+    ).status,
+    'ok',
+  )
+  assert.equal(
+    (
+      await send({
+        action: 'create-branch',
+        name: 'draft',
+        sourceBranch: 'main',
+        expectedHeadCommitId: commit.id,
+      })
+    ).status,
+    'conflict',
+  )
+  assert.equal(
+    (await send({ action: 'delete-branch', branch: 'next', expectedHeadCommitId: head })).status,
+    'ok',
+  )
+  assert.equal((await f.read()).commits.length, 4)
+  assert.equal(
+    (await send({ action: 'set-template', enabled: true, expectedVersion: 2 })).status,
+    'ok',
+  )
+  const generated = await send({
+    action: 'generate-template',
+    name: 'independent',
+    expectedVersion: 3,
+    expectedHeadCommitId: commit.id,
+  })
+  assert.equal(generated.status, 'ok')
+  assert.ok(generated.repositoryId)
+  const copied = await f.read({ ...f.scope, repositoryId: generated.repositoryId })
+  assert.equal(copied.commits.length, 1)
+  assert.equal(copied.commits[0].parentId, null)
+  assert.equal(copied.commits[0].rootRepositoryId, generated.repositoryId)
+  assert.equal(copied.commits[0].snapshot.length, 2)
+  assert.equal(copied.upstream, undefined)
+  assert.equal(
+    (await send({ action: 'delete-tag', name: 'v1', expectedCommitId: commit.id })).status,
+    'ok',
+  )
+  assert.equal((await f.read()).tags.length, 0)
+})
+
+test('fork sync accepts authorized fast-forward only and replays one receipt', async (t) => {
+  const f = fixture(t)
+  await f.seed
+  const initial = await f.send(f.command({ action: 'initialize' }))
+  assert.equal(initial.status, 'ok')
+  assert.ok(initial.commitId)
+  const fork = await f.send(
+    f.command({
+      action: 'fork',
+      branch: 'main',
+      expectedHeadCommitId: initial.commitId!,
+      name: 'sync-copy',
+    }),
+  )
+  assert.equal(fork.status, 'ok')
+  assert.ok(fork.repositoryId)
+  const child = { ...f.scope, repositoryId: fork.repositoryId }
+  const updated = await f.send(
+    f.command({
+      action: 'push',
+      branch: 'main',
+      expectedHeadCommitId: initial.commitId!,
+      resourceId: 'data',
+      message: 'upstream',
+      content: 'new',
+    }),
+  )
+  assert.equal(updated.status, 'ok')
+  assert.ok(updated.commitId)
+  const sync = f.command(
+    {
+      action: 'sync-fork',
+      branch: 'main',
+      expectedHeadCommitId: initial.commitId!,
+      upstreamBranch: 'main',
+      expectedUpstreamHeadCommitId: updated.commitId!,
+    },
+    child,
+  )
+  const result = await f.send(sync)
+  assert.equal(result.status, 'ok')
+  assert.deepEqual(await f.send(sync), result)
+  assert.equal((await f.read(child)).branches[0].headCommitId, updated.commitId)
+  assert.equal((await f.read()).branches[0].headCommitId, updated.commitId)
+  const own = await f.send(
+    f.command(
+      {
+        action: 'push',
+        branch: 'main',
+        expectedHeadCommitId: updated.commitId!,
+        resourceId: 'data',
+        message: 'child',
+        content: 'child',
+      },
+      child,
+    ),
+  )
+  assert.equal(own.status, 'ok')
+  assert.ok(own.commitId)
+  const next = await f.send(
+    f.command({
+      action: 'push',
+      branch: 'main',
+      expectedHeadCommitId: updated.commitId!,
+      resourceId: 'data',
+      message: 'parent',
+      content: 'parent',
+    }),
+  )
+  assert.equal(next.status, 'ok')
+  assert.ok(next.commitId)
+  assert.equal(
+    (
+      await f.send(
+        f.command(
+          {
+            action: 'sync-fork',
+            branch: 'main',
+            expectedHeadCommitId: own.commitId!,
+            upstreamBranch: 'main',
+            expectedUpstreamHeadCommitId: next.commitId!,
+          },
+          child,
+        ),
+      )
+    ).status,
+    'conflict',
+  )
+  await f.root.update({
+    ownerId: 'new-owner',
+    ownerGeneration: 1,
+    directRoles: [{ uid: f.scope.subject, role: 'read' }],
+  })
+  assert.equal(
+    (
+      await f.send(
+        f.command(
+          {
+            action: 'sync-fork',
+            branch: 'main',
+            expectedHeadCommitId: own.commitId!,
+            upstreamBranch: 'main',
+            expectedUpstreamHeadCommitId: next.commitId!,
+          },
+          child,
+        ),
+      )
+    ).status,
+    'forbidden',
+  )
+})
+
+test('update pull source branch integrates base history atomically and rejects stale revision', async (t) => {
+  const f = fixture(t)
+  await f.seed
+  const init = await f.send(f.command({ action: 'initialize' }))
+  assert.equal(init.status, 'ok')
+  assert.ok(init.commitId)
+  const send = async (intent: Parameters<typeof f.command>[0]) => f.send(f.command(intent))
+  assert.equal(
+    (
+      await send({
+        action: 'create-branch',
+        name: 'draft',
+        sourceBranch: 'main',
+        expectedHeadCommitId: init.commitId,
+      })
+    ).status,
+    'ok',
+  )
+  const draft = await send({
+    action: 'push',
+    branch: 'draft',
+    expectedHeadCommitId: init.commitId,
+    resourceId: 'draft',
+    message: 'draft',
+    content: 'draft',
+  })
+  assert.equal(draft.status, 'ok')
+  assert.ok(draft.commitId)
+  const base = await send({
+    action: 'push',
+    branch: 'main',
+    expectedHeadCommitId: init.commitId,
+    resourceId: 'base',
+    message: 'base',
+    content: 'base',
+  })
+  assert.equal(base.status, 'ok')
+  assert.ok(base.commitId)
+  const pr = await send({
+    action: 'create-pull',
+    baseBranch: 'main',
+    expectedBaseCommitId: base.commitId,
+    headRepositoryId: f.scope.repositoryId,
+    headOwnerId: f.scope.ownerId,
+    headBranch: 'draft',
+    expectedHeadCommitId: draft.commitId,
+    title: 'merge',
+  })
+  assert.equal(pr.status, 'ok')
+  assert.ok(pr.number)
+  const update = f.command({
+    action: 'update-pull-branch',
+    number: pr.number,
+    expectedRevision: 1,
+    expectedBaseCommitId: base.commitId,
+    expectedHeadCommitId: draft.commitId,
+  })
+  const result = await f.send(update)
+  assert.equal(result.status, 'ok')
+  assert.ok(result.commitId)
+  assert.deepEqual(await f.send(update), result)
+  const view = await f.read()
+  assert.equal(view.branches.find((b) => b.name === 'main')!.headCommitId, base.commitId)
+  assert.equal(view.branches.find((b) => b.name === 'draft')!.headCommitId, result.commitId)
+  const commit = view.commits.find((c) => c.id === result.commitId)!
+  assert.deepEqual(commit.parentIds, [draft.commitId, base.commitId])
+  assert.equal(commit.snapshot.length, 2)
+  assert.equal(view.pulls[0].request.head.headCommitId, result.commitId)
+  assert.equal(view.pulls[0].request.revision, 2)
+  assert.equal(
+    (await send({ action: 'merge-pull', number: pr.number, expectedRevision: 1 })).status,
+    'conflict',
+  )
+  assert.equal(
+    (await send({ action: 'merge-pull', number: pr.number, expectedRevision: 2 })).status,
+    'ok',
+  )
+})

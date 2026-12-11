@@ -87,6 +87,13 @@ import { Route as MiniAppRepositoriesOwnerIdRepositoryIdPullsRouteRouteImport } 
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdPulseRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/pulse/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdSettingsRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/settings/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdViewsRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/views/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/branches/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/commits/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdForksRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/forks/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/pulls/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdTagsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/tags/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/topics/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/version-control/route'
 import { Route as MiniAppOrganizationsOrganizationIdTeamsTeamIdChar123TeamPageChar125RouteRouteImport } from './routes/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}/route'
 import { Route as MiniAppProjectsOwnerIdProjectNumberViewsViewIdRouteRouteImport } from './routes/_mini-app/projects/$ownerId/$projectNumber/views/$viewId/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/actions/index'
@@ -107,13 +114,25 @@ import { Route as MiniAppRepositoriesOwnerIdRepositoryIdIssuesIndexRouteImport }
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdWikiIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/wiki/index'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/branches/$branch/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/commits/$ref/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/compare/$basehead/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/contents/$resourceId/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/index'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/properties/values/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/content/files/index'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches/route'
+import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable/route'
 
 const MiniAppRouteRoute = MiniAppRouteRouteImport.update({
   id: '/_mini-app',
@@ -559,6 +578,48 @@ const MiniAppRepositoriesOwnerIdRepositoryIdViewsRouteRoute =
     path: '/views',
     getParentRoute: () => MiniAppRepositoriesOwnerIdRepositoryIdRouteRoute,
   } as any)
+const ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/branches',
+    path: '/api/repositories/$ownerId/$repositoryId/branches',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/commits',
+    path: '/api/repositories/$ownerId/$repositoryId/commits',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdForksRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/forks',
+    path: '/api/repositories/$ownerId/$repositoryId/forks',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdPullsRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/pulls',
+    path: '/api/repositories/$ownerId/$repositoryId/pulls',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdTagsRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/tags',
+    path: '/api/repositories/$ownerId/$repositoryId/tags',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/topics',
+    path: '/api/repositories/$ownerId/$repositoryId/topics',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/version-control',
+    path: '/api/repositories/$ownerId/$repositoryId/version-control',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const MiniAppOrganizationsOrganizationIdTeamsTeamIdChar123TeamPageChar125RouteRoute =
   MiniAppOrganizationsOrganizationIdTeamsTeamIdChar123TeamPageChar125RouteRouteImport.update(
     {
@@ -699,6 +760,30 @@ const MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRoute =
     path: '/wiki/$slug',
     getParentRoute: () => MiniAppRepositoriesOwnerIdRepositoryIdRouteRoute,
   } as any)
+const ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRouteImport.update({
+    id: '/$branch',
+    path: '/$branch',
+    getParentRoute: () => ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRoute,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRouteImport.update({
+    id: '/$ref',
+    path: '/$ref',
+    getParentRoute: () => ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRoute,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/compare/$basehead',
+    path: '/api/repositories/$ownerId/$repositoryId/compare/$basehead',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/contents/$resourceId',
+    path: '/api/repositories/$ownerId/$repositoryId/contents/$resourceId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute =
   ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRouteImport.update({
     id: '/api/repositories/$ownerId/$repositoryId/issues/',
@@ -710,6 +795,18 @@ const ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute =
     id: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber',
     path: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber',
     getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRouteImport.update({
+    id: '/api/repositories/$ownerId/$repositoryId/properties/values',
+    path: '/api/repositories/$ownerId/$repositoryId/properties/values',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRouteImport.update({
+    id: '/$pullNumber',
+    path: '/$pullNumber',
+    getParentRoute: () => ApiRepositoriesOwnerIdRepositoryIdPullsRouteRoute,
   } as any)
 const MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRoute =
   MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRouteImport.update(
@@ -744,6 +841,14 @@ const ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
       getParentRoute: () => rootRouteImport,
     } as any,
   )
+const ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteImport.update(
+    {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory',
+      path: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory',
+      getParentRoute: () => rootRouteImport,
+    } as any,
+  )
 const ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute =
   ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRouteImport.update(
     {
@@ -751,6 +856,49 @@ const ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute =
       path: '/comments',
       getParentRoute: () =>
         ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute,
+    } as any,
+  )
+const ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRouteImport.update(
+    {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel',
+      path: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel',
+      getParentRoute: () => rootRouteImport,
+    } as any,
+  )
+const ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRouteImport.update(
+    {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun',
+      path: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun',
+      getParentRoute: () => rootRouteImport,
+    } as any,
+  )
+const ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRouteImport.update(
+    {
+      id: '/disable',
+      path: '/disable',
+      getParentRoute: () =>
+        ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute,
+    } as any,
+  )
+const ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport.update(
+    {
+      id: '/dispatches',
+      path: '/dispatches',
+      getParentRoute: () =>
+        ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute,
+    } as any,
+  )
+const ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute =
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRouteImport.update(
+    {
+      id: '/enable',
+      path: '/enable',
+      getParentRoute: () =>
+        ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute,
     } as any,
   )
 
@@ -830,6 +978,13 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/pulse': typeof MiniAppRepositoriesOwnerIdRepositoryIdPulseRouteRoute
   '/repositories/$ownerId/$repositoryId/settings': typeof MiniAppRepositoriesOwnerIdRepositoryIdSettingsRouteRoute
   '/repositories/$ownerId/$repositoryId/views': typeof MiniAppRepositoriesOwnerIdRepositoryIdViewsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/branches': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/commits': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/forks': typeof ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/pulls': typeof ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
   '/projects/$ownerId/$projectNumber/': typeof MiniAppProjectsOwnerIdProjectNumberIndexRoute
   '/repositories/$ownerId/$repositoryId/': typeof MiniAppRepositoriesOwnerIdRepositoryIdIndexRoute
   '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof MiniAppOrganizationsOrganizationIdTeamsTeamIdChar123TeamPageChar125RouteRoute
@@ -844,7 +999,13 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/insights/activity': typeof MiniAppRepositoriesOwnerIdRepositoryIdInsightsActivityRouteRoute
   '/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof MiniAppRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute
   '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/branches/$branch': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/commits/$ref': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/compare/$basehead': typeof ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/contents/$resourceId': typeof ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
   '/repositories/$ownerId/$repositoryId/actions/': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRoute
   '/repositories/$ownerId/$repositoryId/content/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute
   '/repositories/$ownerId/$repositoryId/contracts/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRoute
@@ -857,8 +1018,14 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRoute
   '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
   '/repositories/$ownerId/$repositoryId/content/files/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute
 }
 export interface FileRoutesByTo {
   '/dashboard': typeof MiniAppDashboardRouteRoute
@@ -928,6 +1095,13 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/pulse': typeof MiniAppRepositoriesOwnerIdRepositoryIdPulseRouteRoute
   '/repositories/$ownerId/$repositoryId/settings': typeof MiniAppRepositoriesOwnerIdRepositoryIdSettingsRouteRoute
   '/repositories/$ownerId/$repositoryId/views': typeof MiniAppRepositoriesOwnerIdRepositoryIdViewsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/branches': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/commits': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/forks': typeof ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/pulls': typeof ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
   '/projects/$ownerId/$projectNumber': typeof MiniAppProjectsOwnerIdProjectNumberIndexRoute
   '/repositories/$ownerId/$repositoryId': typeof MiniAppRepositoriesOwnerIdRepositoryIdIndexRoute
   '/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof MiniAppOrganizationsOrganizationIdTeamsTeamIdChar123TeamPageChar125RouteRoute
@@ -942,7 +1116,13 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/insights/activity': typeof MiniAppRepositoriesOwnerIdRepositoryIdInsightsActivityRouteRoute
   '/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof MiniAppRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute
   '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/branches/$branch': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/commits/$ref': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/compare/$basehead': typeof ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/contents/$resourceId': typeof ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
   '/repositories/$ownerId/$repositoryId/actions': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRoute
   '/repositories/$ownerId/$repositoryId/content': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute
   '/repositories/$ownerId/$repositoryId/contracts': typeof MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRoute
@@ -955,8 +1135,14 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRoute
   '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
   '/repositories/$ownerId/$repositoryId/content/files': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -1036,6 +1222,13 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/pulse': typeof MiniAppRepositoriesOwnerIdRepositoryIdPulseRouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/settings': typeof MiniAppRepositoriesOwnerIdRepositoryIdSettingsRouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/views': typeof MiniAppRepositoriesOwnerIdRepositoryIdViewsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/branches': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/commits': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/forks': typeof ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/pulls': typeof ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/tags': typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/topics': typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/version-control': typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
   '/_mini-app/projects/$ownerId/$projectNumber/': typeof MiniAppProjectsOwnerIdProjectNumberIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/': typeof MiniAppRepositoriesOwnerIdRepositoryIdIndexRoute
   '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}': typeof MiniAppOrganizationsOrganizationIdTeamsTeamIdChar123TeamPageChar125RouteRoute
@@ -1050,7 +1243,13 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/insights/activity': typeof MiniAppRepositoriesOwnerIdRepositoryIdInsightsActivityRouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof MiniAppRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/branches/$branch': typeof ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/commits/$ref': typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/compare/$basehead': typeof ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/contents/$resourceId': typeof ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
+  '/api/repositories/$ownerId/$repositoryId/properties/values': typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/contracts/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRoute
@@ -1063,8 +1262,14 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRoute
+  '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable': typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1144,6 +1349,13 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/pulse'
     | '/repositories/$ownerId/$repositoryId/settings'
     | '/repositories/$ownerId/$repositoryId/views'
+    | '/api/repositories/$ownerId/$repositoryId/branches'
+    | '/api/repositories/$ownerId/$repositoryId/commits'
+    | '/api/repositories/$ownerId/$repositoryId/forks'
+    | '/api/repositories/$ownerId/$repositoryId/pulls'
+    | '/api/repositories/$ownerId/$repositoryId/tags'
+    | '/api/repositories/$ownerId/$repositoryId/topics'
+    | '/api/repositories/$ownerId/$repositoryId/version-control'
     | '/projects/$ownerId/$projectNumber/'
     | '/repositories/$ownerId/$repositoryId/'
     | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
@@ -1158,7 +1370,13 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/insights/activity'
     | '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
+    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
+    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
+    | '/api/repositories/$ownerId/$repositoryId/properties/values'
+    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
     | '/repositories/$ownerId/$repositoryId/actions/'
     | '/repositories/$ownerId/$repositoryId/content/'
     | '/repositories/$ownerId/$repositoryId/contracts/'
@@ -1171,8 +1389,14 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
     | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
     | '/repositories/$ownerId/$repositoryId/content/files/'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/dashboard'
@@ -1242,6 +1466,13 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/pulse'
     | '/repositories/$ownerId/$repositoryId/settings'
     | '/repositories/$ownerId/$repositoryId/views'
+    | '/api/repositories/$ownerId/$repositoryId/branches'
+    | '/api/repositories/$ownerId/$repositoryId/commits'
+    | '/api/repositories/$ownerId/$repositoryId/forks'
+    | '/api/repositories/$ownerId/$repositoryId/pulls'
+    | '/api/repositories/$ownerId/$repositoryId/tags'
+    | '/api/repositories/$ownerId/$repositoryId/topics'
+    | '/api/repositories/$ownerId/$repositoryId/version-control'
     | '/projects/$ownerId/$projectNumber'
     | '/repositories/$ownerId/$repositoryId'
     | '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
@@ -1256,7 +1487,13 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/insights/activity'
     | '/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
+    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
+    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
+    | '/api/repositories/$ownerId/$repositoryId/properties/values'
+    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
     | '/repositories/$ownerId/$repositoryId/actions'
     | '/repositories/$ownerId/$repositoryId/content'
     | '/repositories/$ownerId/$repositoryId/contracts'
@@ -1269,8 +1506,14 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
     | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
     | '/repositories/$ownerId/$repositoryId/content/files'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
   id:
     | '__root__'
     | '/_mini-app'
@@ -1349,6 +1592,13 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/pulse'
     | '/_mini-app/repositories/$ownerId/$repositoryId/settings'
     | '/_mini-app/repositories/$ownerId/$repositoryId/views'
+    | '/api/repositories/$ownerId/$repositoryId/branches'
+    | '/api/repositories/$ownerId/$repositoryId/commits'
+    | '/api/repositories/$ownerId/$repositoryId/forks'
+    | '/api/repositories/$ownerId/$repositoryId/pulls'
+    | '/api/repositories/$ownerId/$repositoryId/tags'
+    | '/api/repositories/$ownerId/$repositoryId/topics'
+    | '/api/repositories/$ownerId/$repositoryId/version-control'
     | '/_mini-app/projects/$ownerId/$projectNumber/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/'
     | '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}'
@@ -1363,7 +1613,13 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/insights/activity'
     | '/_mini-app/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug'
+    | '/api/repositories/$ownerId/$repositoryId/branches/$branch'
+    | '/api/repositories/$ownerId/$repositoryId/commits/$ref'
+    | '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+    | '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
+    | '/api/repositories/$ownerId/$repositoryId/properties/values'
+    | '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/contracts/'
@@ -1376,8 +1632,14 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId'
     | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
     | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
+    | '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
+    | '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1410,9 +1672,22 @@ export interface RootRouteChildren {
   ApiUserProfileRouteRoute: typeof ApiUserProfileRouteRoute
   ApiRepositoryIndexRoute: typeof ApiRepositoryIndexRoute
   ApiRepositoryFilesDownloadRouteRoute: typeof ApiRepositoryFilesDownloadRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren
+  ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren
+  ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdPullsRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteWithChildren
+  ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRoute
   ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
+  ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute
   ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute: typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren
+  ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1963,6 +2238,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdViewsRouteRouteImport
       parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdRouteRoute
     }
+    '/api/repositories/$ownerId/$repositoryId/branches': {
+      id: '/api/repositories/$ownerId/$repositoryId/branches'
+      path: '/api/repositories/$ownerId/$repositoryId/branches'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/branches'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/commits': {
+      id: '/api/repositories/$ownerId/$repositoryId/commits'
+      path: '/api/repositories/$ownerId/$repositoryId/commits'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/commits'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/forks': {
+      id: '/api/repositories/$ownerId/$repositoryId/forks'
+      path: '/api/repositories/$ownerId/$repositoryId/forks'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/forks'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdForksRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/pulls': {
+      id: '/api/repositories/$ownerId/$repositoryId/pulls'
+      path: '/api/repositories/$ownerId/$repositoryId/pulls'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/pulls'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/tags': {
+      id: '/api/repositories/$ownerId/$repositoryId/tags'
+      path: '/api/repositories/$ownerId/$repositoryId/tags'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/tags'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdTagsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/topics': {
+      id: '/api/repositories/$ownerId/$repositoryId/topics'
+      path: '/api/repositories/$ownerId/$repositoryId/topics'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/topics'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/version-control': {
+      id: '/api/repositories/$ownerId/$repositoryId/version-control'
+      path: '/api/repositories/$ownerId/$repositoryId/version-control'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/version-control'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}': {
       id: '/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}'
       path: '/organizations/$organizationId/teams/$teamId/{-$teamPage}'
@@ -2103,6 +2427,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRouteImport
       parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdRouteRoute
     }
+    '/api/repositories/$ownerId/$repositoryId/branches/$branch': {
+      id: '/api/repositories/$ownerId/$repositoryId/branches/$branch'
+      path: '/$branch'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/branches/$branch'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRouteImport
+      parentRoute: typeof ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRoute
+    }
+    '/api/repositories/$ownerId/$repositoryId/commits/$ref': {
+      id: '/api/repositories/$ownerId/$repositoryId/commits/$ref'
+      path: '/$ref'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/commits/$ref'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRouteImport
+      parentRoute: typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRoute
+    }
+    '/api/repositories/$ownerId/$repositoryId/compare/$basehead': {
+      id: '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+      path: '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/compare/$basehead'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/contents/$resourceId': {
+      id: '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
+      path: '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/contents/$resourceId'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/repositories/$ownerId/$repositoryId/issues/': {
       id: '/api/repositories/$ownerId/$repositoryId/issues/'
       path: '/api/repositories/$ownerId/$repositoryId/issues'
@@ -2116,6 +2468,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
       preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/properties/values': {
+      id: '/api/repositories/$ownerId/$repositoryId/properties/values'
+      path: '/api/repositories/$ownerId/$repositoryId/properties/values'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/properties/values'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber': {
+      id: '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
+      path: '/$pullNumber'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/pulls/$pullNumber'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRouteImport
+      parentRoute: typeof ApiRepositoriesOwnerIdRepositoryIdPullsRouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId'
@@ -2145,12 +2511,54 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory': {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
+      path: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': {
       id: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
       path: '/comments'
       fullPath: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
       preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRouteImport
       parentRoute: typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute
+    }
+    '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel': {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
+      path: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/cancel'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun': {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
+      path: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/actions/runs/$runId/rerun'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable': {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
+      path: '/disable'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/disable'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRouteImport
+      parentRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute
+    }
+    '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches': {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
+      path: '/dispatches'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRouteImport
+      parentRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute
+    }
+    '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable': {
+      id: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
+      path: '/enable'
+      fullPath: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/enable'
+      preLoaderRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRouteImport
+      parentRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute
     }
   }
 }
@@ -2443,6 +2851,51 @@ const MiniAppRouteRouteWithChildren = MiniAppRouteRoute._addFileChildren(
   MiniAppRouteRouteChildren,
 )
 
+interface ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteChildren {
+  ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute
+}
+
+const ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteChildren: ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteChildren =
+  {
+    ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute:
+      ApiRepositoriesOwnerIdRepositoryIdBranchesBranchRouteRoute,
+  }
+
+const ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren =
+  ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRoute._addFileChildren(
+    ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteChildren,
+  )
+
+interface ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteChildren {
+  ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute
+}
+
+const ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteChildren: ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteChildren =
+  {
+    ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute:
+      ApiRepositoriesOwnerIdRepositoryIdCommitsRefRouteRoute,
+  }
+
+const ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren =
+  ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRoute._addFileChildren(
+    ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteChildren,
+  )
+
+interface ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteChildren {
+  ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute
+}
+
+const ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteChildren: ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteChildren =
+  {
+    ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute:
+      ApiRepositoriesOwnerIdRepositoryIdPullsPullNumberRouteRoute,
+  }
+
+const ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteWithChildren =
+  ApiRepositoriesOwnerIdRepositoryIdPullsRouteRoute._addFileChildren(
+    ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteChildren,
+  )
+
 interface ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteChildren {
   ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
 }
@@ -2456,6 +2909,27 @@ const ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteChildren: Api
 const ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren =
   ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute._addFileChildren(
     ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteChildren,
+  )
+
+interface ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteChildren {
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRoute
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute: typeof ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute
+}
+
+const ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteChildren: ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteChildren =
+  {
+    ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute:
+      ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDisableRouteRoute,
+    ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRoute:
+      ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryDispatchesRouteRoute,
+    ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute:
+      ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryEnableRouteRoute,
+  }
+
+const ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren =
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute._addFileChildren(
+    ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteChildren,
   )
 
 const rootRouteChildren: RootRouteChildren = {
@@ -2492,12 +2966,38 @@ const rootRouteChildren: RootRouteChildren = {
   ApiUserProfileRouteRoute: ApiUserProfileRouteRoute,
   ApiRepositoryIndexRoute: ApiRepositoryIndexRoute,
   ApiRepositoryFilesDownloadRouteRoute: ApiRepositoryFilesDownloadRouteRoute,
+  ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdBranchesRouteRouteWithChildren,
+  ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdCommitsRouteRouteWithChildren,
+  ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdForksRouteRoute,
+  ApiRepositoriesOwnerIdRepositoryIdPullsRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdPullsRouteRouteWithChildren,
+  ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdTagsRouteRoute,
+  ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdTopicsRouteRoute,
+  ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdVersionControlRouteRoute,
+  ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdCompareBaseheadRouteRoute,
+  ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdContentsResourceIdRouteRoute,
   ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRoute:
     ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren,
+  ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdPropertiesValuesRouteRoute,
   ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute:
     ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute,
   ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute:
     ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute,
+  ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdActionsWorkflowsSnapshotInventoryRouteRouteWithChildren,
+  ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdCancelRouteRoute,
+  ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute:
+    ApiRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRerunRouteRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,0 +1,75 @@
+import { compareCommits } from '../../../domain/commits/commit.ts'
+import { reachableVersionHistory } from '../../../domain/commits/version-insights.ts'
+import type { VersionView } from '../../ports/out/version-control/store.ts'
+export type VersionResource =
+  | { kind: 'branches' | 'tags' | 'forks' | 'pulls' | 'topics' | 'properties' }
+  | { kind: 'branch'; branch: string }
+  | { kind: 'commits'; ref?: string }
+  | { kind: 'commit'; ref: string }
+  | { kind: 'compare'; basehead: string }
+  | { kind: 'pull'; pullNumber: string }
+  | { kind: 'content'; resourceId: string; ref?: string }
+/** Resolve authorized retained resources only; no global lookup or alternate permission policy. */
+export function projectVersionResource(view: VersionView, query: VersionResource) {
+  const missing = { status: 'not-found' } as const
+  const resolve = (ref: string) =>
+    view.commits.find(
+      (c) =>
+        c.id ===
+        (view.branches.find((b) => b.name === ref)?.headCommitId ??
+          view.tags.find((t) => t.name === ref)?.commitId ??
+          ref),
+    )
+  switch (query.kind) {
+    case 'branches':
+      return { status: 'ok', branches: view.branches } as const
+    case 'branch': {
+      const branch = view.branches.find((b) => b.name === query.branch)
+      return branch ? ({ status: 'ok', branch } as const) : missing
+    }
+    case 'tags':
+      return { status: 'ok', tags: view.tags } as const
+    case 'commits': {
+      const head = resolve(query.ref ?? view.defaultBranch ?? '')
+      if (!head)
+        return !query.ref && !view.defaultBranch
+          ? ({ status: 'ok', commits: [] } as const)
+          : missing
+      const history = reachableVersionHistory(view.commits, head.id)
+      return history ? ({ status: 'ok', commits: [...history].reverse() } as const) : missing
+    }
+    case 'commit': {
+      const commit = resolve(query.ref)
+      return commit ? ({ status: 'ok', commit } as const) : missing
+    }
+    case 'compare': {
+      const refs = query.basehead.split('...')
+      if (refs.length !== 2) return { status: 'invalid' } as const
+      const base = resolve(refs[0]),
+        head = resolve(refs[1])
+      const changes = base && head && compareCommits(base, head)
+      return changes ? ({ status: 'ok', changes } as const) : missing
+    }
+    case 'forks':
+      return { status: 'ok', forks: view.forks } as const
+    case 'pulls':
+      return { status: 'ok', pulls: view.pulls } as const
+    case 'pull': {
+      const pull = view.pulls.find((p) => p.request.number === Number(query.pullNumber))
+      return pull ? ({ status: 'ok', pull } as const) : missing
+    }
+    case 'content': {
+      const commit = resolve(query.ref ?? view.defaultBranch ?? '')
+      const entry = commit?.snapshot.find((e) => e.resourceId === query.resourceId)
+      return entry ? ({ status: 'ok', entry } as const) : missing
+    }
+    case 'topics':
+      return { status: 'ok', topics: view.metadata.topics, version: view.metadata.version } as const
+    case 'properties':
+      return {
+        status: 'ok',
+        properties: view.metadata.properties,
+        version: view.metadata.version,
+      } as const
+  }
+}

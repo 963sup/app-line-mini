@@ -5,6 +5,7 @@ export type Branch = Readonly<{
   repositoryId: string
   rootRepositoryId: string
   name: string
+  protected?: boolean
   headCommitId: string
   createdBy: string
   createdAt: number

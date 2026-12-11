@@ -1,13 +1,24 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { repositoryKeys } from '../query-keys'
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
+import { Button } from '@/shadcn/components/ui/button'
 import {
   findWorkflow,
+  snapshotWorkflow,
+  type WorkflowCommand,
   type WorkflowId,
   type WorkflowRun,
 } from '../../../../contexts/repository/contracts/client'
+import { versionOptions } from '../version-control/version-queries'
+import { run as readWorkflow } from '../../../../routes/functions/repository/actions/read-manual-workflow.functions'
+import { manageWorkflow } from './workflow-client'
 
+type Intent = WorkflowCommand extends infer T
+  ? T extends WorkflowCommand
+    ? Omit<T, 'subject' | 'ownerId' | 'repositoryId' | 'requestId'>
+    : never
+  : never
 export function RepositoryActions({
   subject,
   ownerId,
@@ -23,64 +34,257 @@ export function RepositoryActions({
   renderRun?: (id: string, label: string) => ReactNode
   runId?: string
 }) {
+  const scope = { subject, ownerId, repositoryId }
+  const cache = useQueryClient()
+  const prefix = [...repositoryKeys.actions(subject, ownerId), repositoryId]
   const query = useQuery({
-    queryKey: [
-      ...repositoryKeys.actions(subject, ownerId),
-      repositoryId,
-      runId ?? null,
-      runId ? null : (workflow ?? null),
-    ],
+    queryKey: [...prefix, runId ?? null, runId ? null : (workflow ?? null)],
     refetchOnMount: 'always',
     queryFn: async ({ signal }) => {
-      const runs = `/api/repositories/${encodeURIComponent(ownerId)}/${encodeURIComponent(repositoryId)}/actions/runs`
+      const runs =
+        '/api/repositories/' +
+        encodeURIComponent(ownerId) +
+        '/' +
+        encodeURIComponent(repositoryId) +
+        '/actions/runs'
       const path = runId
-        ? `${runs}/${encodeURIComponent(runId)}`
+        ? runs + '/' + encodeURIComponent(runId)
         : workflow
-          ? `${runs}?${new URLSearchParams({ workflow })}`
+          ? runs + '?' + new URLSearchParams({ workflow })
           : runs
       const response = await fetch(path, { signal })
       if (!response.ok) throw response
       return ((await response.json()) as { runs: WorkflowRun[] }).runs
     },
+    refetchInterval: (query) =>
+      query.state.data?.some((run) => run.conclusion === null) ? 5000 : false,
   })
+  const settings = useQuery({
+    queryKey: [...prefix, 'workflow'],
+    queryFn: async ({ signal }) => {
+      const result = await readWorkflow({ data: scope, signal })
+      if (result.status !== 'ok') throw result
+      return result
+    },
+  })
+  const versions = useQuery({ ...versionOptions(scope), enabled: !runId })
+  const [selected, setSelected] = useState('')
+  const branch = versions.data?.branches.find(
+    (b) => b.name === (selected || versions.data?.defaultBranch),
+  )
+  const [pending, setPending] = useState<WorkflowCommand>()
+  const [status, setStatus] = useState('')
+  const mutation = useMutation({
+    mutationFn: (data: WorkflowCommand) => manageWorkflow({ data }),
+    onSuccess: async (result) => {
+      setPending(undefined)
+      setStatus(result.status === 'ok' ? '已提交，請核對 Run 結果' : failureText(result))
+      await cache.invalidateQueries({ queryKey: prefix })
+      await cache.invalidateQueries({
+        queryKey: ['repository.source-insights', subject, ownerId, repositoryId, 'actions'],
+      })
+    },
+    onError: () => setStatus('結果尚未確認，請以原請求重試。'),
+  })
+  const busy = mutation.isPending || Boolean(pending)
+  function send(intent: Intent) {
+    if (busy) return
+    const data = { ...scope, ...intent, requestId: crypto.randomUUID() } as WorkflowCommand
+    setPending(data)
+    setStatus('')
+    mutation.mutate(data)
+  }
   return (
     <section className="grid gap-3">
       <h2>{runId ? 'Run details' : 'Actions'}</h2>
+      {status && <p role="status">{status}</p>}
+      {mutation.isError && pending && (
+        <Button disabled={mutation.isPending} onClick={() => mutation.mutate(pending)}>
+          重試原請求
+        </Button>
+      )}
+      {!runId && (!workflow || workflow === snapshotWorkflow) && (
+        <article className="grid gap-2 rounded-lg border p-3">
+          <h3 className="font-semibold">Snapshot inventory</h3>
+          <p className="text-sm text-muted-foreground">
+            Read a pinned branch snapshot and produce an actual document inventory. No arbitrary
+            code execution.
+          </p>
+          {settings.isError ? (
+            <p role="alert">{failureText(settings.error)}</p>
+          ) : settings.isPending ? (
+            <p role="status">載入 Workflow…</p>
+          ) : (
+            <>
+              <p>{settings.data.enabled ? 'Enabled' : 'Disabled'}</p>
+              {settings.data.canManage && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-fit"
+                  disabled={busy}
+                  onClick={() => send({ action: settings.data.enabled ? 'disable' : 'enable' })}
+                >
+                  {settings.data.enabled ? 'Disable workflow' : 'Enable workflow'}
+                </Button>
+              )}
+              {settings.data.canRun && settings.data.enabled && (
+                <>
+                  {branch ? (
+                    <label className="grid gap-1 text-sm">
+                      Workflow branch
+                      <select
+                        className="rounded border bg-background p-2"
+                        value={branch.name}
+                        onChange={(e) => setSelected(e.target.value)}
+                      >
+                        {versions.data!.branches.map((b) => (
+                          <option key={b.name}>{b.name}</option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Initialize versioned data in Content before dispatching.
+                    </p>
+                  )}
+                  {branch && (
+                    <Button
+                      className="w-fit"
+                      disabled={busy}
+                      onClick={() =>
+                        send({
+                          action: 'dispatch',
+                          branch: branch.name,
+                          expectedHeadCommitId: branch.headCommitId,
+                        })
+                      }
+                    >
+                      Run workflow
+                    </Button>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </article>
+      )}
       {query.isError ? (
         <p role="alert">{failureText(query.error)}</p>
       ) : !query.data ? (
-        <p>載入中…</p>
+        <p role="status">載入中…</p>
       ) : !query.data.length ? (
         <p role="status" className="text-sm text-muted-foreground">
           尚無執行紀錄
         </p>
       ) : (
         query.data.map((run) => (
-          <article key={run.trigger.id}>
-            {runId ? (
+          <article key={run.trigger.id} className="grid gap-2 rounded-lg border p-3">
+            <h3 className="font-medium">
+              {findWorkflow(run.workflow)?.name ?? run.workflow} · v{run.workflowVersion}
+            </h3>
+            {!runId &&
+              renderRun?.(
+                run.trigger.id,
+                new Date(run.trigger.occurredAt).toLocaleString() +
+                  ' · ' +
+                  (run.conclusion ?? 'queued'),
+              )}
+            {runId && (
               <>
-                <h3>
-                  {findWorkflow(run.workflow)?.name ?? run.workflow} · v{run.workflowVersion}
-                </h3>
                 <p>觸發事件：{run.trigger.type}</p>
                 <p>
-                  {new Date(run.trigger.occurredAt).toLocaleString()} · {run.conclusion}
+                  {new Date(run.trigger.occurredAt).toLocaleString()} · {run.conclusion ?? 'queued'}
                 </p>
-              </>
-            ) : (
-              <>
-                <p className="text-sm text-muted-foreground">
-                  {findWorkflow(run.workflow)?.name ?? run.workflow}
-                </p>
-                {renderRun?.(
-                  run.trigger.id,
-                  new Date(run.trigger.occurredAt).toLocaleString() + ' · ' + run.conclusion,
+                {'attempts' in run && (
+                  <>
+                    <p className="break-all text-sm">
+                      {run.trigger.ref} · {run.trigger.commitId}
+                    </p>
+                    <h4 className="font-semibold">Attempts / Jobs</h4>
+                    <ol className="grid gap-2">
+                      {run.attempts.map((attempt) => (
+                        <li key={attempt.number} className="grid gap-1 rounded border p-2 text-sm">
+                          <strong>
+                            Attempt {attempt.number} · {attempt.conclusion ?? attempt.status}
+                          </strong>
+                          <p>Job: Snapshot inventory · Step: Read pinned snapshot</p>
+                          {attempt.startedAt !== undefined && attempt.completedAt !== undefined && (
+                            <p>{Math.max(0, attempt.completedAt - attempt.startedAt)} ms</p>
+                          )}
+                          {attempt.log && <p>Log: {attempt.log}</p>}
+                          {attempt.artifact && (
+                            <details>
+                              <summary>Artifact: inventory.json</summary>
+                              <pre className="whitespace-pre-wrap break-all">
+                                {JSON.stringify(attempt.artifact, null, 2)}
+                              </pre>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() => {
+                                  const url = URL.createObjectURL(
+                                    new Blob([JSON.stringify(attempt.artifact, null, 2)], {
+                                      type: 'application/json',
+                                    }),
+                                  )
+                                  const a = document.createElement('a')
+                                  a.href = url
+                                  a.download = 'inventory.json'
+                                  a.click()
+                                  setTimeout(() => URL.revokeObjectURL(url), 1000)
+                                }}
+                              >
+                                Download artifact
+                              </Button>
+                            </details>
+                          )}
+                        </li>
+                      ))}
+                    </ol>
+                    {settings.data?.canRun && run.attempts.length > 0 && (
+                      <div className="flex flex-wrap gap-2">
+                        {run.conclusion === null ? (
+                          <Button
+                            variant="outline"
+                            disabled={busy}
+                            onClick={() =>
+                              send({
+                                action: 'cancel',
+                                runId: run.trigger.id,
+                                expectedAttempt: run.attempts.at(-1)!.number,
+                              })
+                            }
+                          >
+                            Cancel workflow
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            disabled={busy || !settings.data.enabled || run.attempts.length >= 10}
+                            onClick={() =>
+                              send({
+                                action: 'rerun',
+                                runId: run.trigger.id,
+                                expectedAttempt: run.attempts.at(-1)!.number,
+                              })
+                            }
+                          >
+                            Re-run workflow
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </>
                 )}
               </>
             )}
           </article>
         ))
       )}
+      <Button className="w-fit" variant="outline" size="sm" onClick={() => void query.refetch()}>
+        Refresh runs
+      </Button>
     </section>
   )
 }

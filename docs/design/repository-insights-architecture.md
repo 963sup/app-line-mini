@@ -78,3 +78,11 @@ flowchart LR
 - [Branches](https://docs.github.com/en/rest/branches/branches) · [Protection](https://docs.github.com/en/rest/branches/branch-protection) · [Git refs](https://docs.github.com/en/rest/git/refs)
 - [Pull requests](https://docs.github.com/en/rest/pulls/pulls) · [Reviews](https://docs.github.com/en/rest/pulls/reviews) · [Review requests](https://docs.github.com/en/rest/pulls/review-requests)
 - [Commit statuses](https://docs.github.com/en/rest/commits/statuses) · [Actions](https://docs.github.com/en/rest/actions)
+
+## 2026-12-12 範圍裁定與最小實施
+
+使用者排除第 4 Releases、第 7 Checks / Commit Status、第 9 Repository Webhooks；其他選定能力由來源 Domain Module 接入既有 Application、契約、交易及 UI。Actions 依更新後的 [Decision 0011](../decisions/README.md#decision-0011) 進行最小具名工作流，不新增通用 Runner。
+
+本次實施範圍：Branch lifecycle、單一保護政策、PR 草稿／審查／留言／重開／固定版本更新及資料級雙父合併、Tag、Fork 快轉同步、Topics／Properties／Template，以及公開 Snapshot inventory Workflow。REST 提供資源化讀取及共享版本控制具名寫入入口；Actions 使用獨立 dispatch、enable、disable、cancel、rerun URL。沒有宣稱完整 GitHub API 相容。保留既有容量限制及未版本化 File/Wiki 邊界。
+
+資料與狀態規則以 [Repository 模型](../../src/contexts/repository/model.md)、[Actions 契約](../../src/contexts/repository/domain/actions/README.md)、[生成的 HTTP 清冊](../../src/routes/api/README.md) 為準。上節原始架構圖及盤點保留歷史意義。

@@ -1,4 +1,8 @@
-import { versionGraph, type VersionView } from '../../../../contexts/repository/contracts/client.ts'
+import {
+  versionGraph,
+  commitParents,
+  type VersionView,
+} from '../../../../contexts/repository/contracts/client.ts'
 
 /** Small, bounded SVG graph with real edges and an accessible textual representation. */
 export function VersionNetwork({ view }: { view: VersionView }) {
@@ -14,8 +18,7 @@ export function VersionNetwork({ view }: { view: VersionView }) {
     <section className="grid min-w-0 gap-2">
       <h3 className="font-semibold">Commit ancestry</h3>
       <p className="text-xs text-muted-foreground">
-        本庫已保留的單父 DAG；線條連至父提交。分支標籤表示目前 HEAD，不代表合併節點或其他 Fork
-        的全部歷史。
+        本庫已保留的 DAG；線條連至父提交。分支標籤表示目前 HEAD，不代表其他 Fork 的全部歷史。
       </p>
       <div className="max-w-full overflow-x-auto rounded-lg border">
         <div className="flex min-w-[300px] items-start gap-2 p-2">
@@ -32,7 +35,7 @@ export function VersionNetwork({ view }: { view: VersionView }) {
               const parent = byId.get(edge.to)!
               return (
                 <path
-                  key={edge.from}
+                  key={edge.from + ':' + edge.to}
                   data-parent={edge.to}
                   data-child={edge.from}
                   d={`M${x(parent.lane)} ${y(parent.row)} V${y(child.row) - 12} Q${x(parent.lane)} ${y(child.row)} ${x(child.lane)} ${y(child.row)}`}
@@ -75,7 +78,9 @@ export function VersionNetwork({ view }: { view: VersionView }) {
                     {node.branches.join(', ')}
                   </span>
                 )}
-                <span className="sr-only">父提交：{node.commit.parentId ?? 'root'}</span>
+                <span className="sr-only">
+                  父提交：{commitParents(node.commit).join(', ') || 'root'}
+                </span>
               </li>
             ))}
           </ol>
@@ -86,7 +91,11 @@ export function VersionNetwork({ view }: { view: VersionView }) {
         <ol className="grid gap-1 text-xs">
           {graph.nodes.map(({ commit }) => (
             <li key={commit.id} className="break-all">
-              {commit.id.slice(0, 8)} ← {commit.parentId?.slice(0, 8) ?? 'root'} · {commit.message}
+              {commit.id.slice(0, 8)} ←{' '}
+              {commitParents(commit)
+                .map((id) => id.slice(0, 8))
+                .join(', ') || 'root'}{' '}
+              · {commit.message}
             </li>
           ))}
         </ol>

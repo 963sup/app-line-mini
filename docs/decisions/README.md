@@ -31,7 +31,7 @@
 | <a id="decision-0008"></a>[0008](accepted/0008-account-identity.md)            | Account／IAM       | 現行 LINE 身分如何解析到平台帳戶？ |
 | <a id="decision-0009"></a>[0009](pending/0009-contract-acceptance.md)         | Contract           | 誰能認定履約完成或終止？                     |
 | <a id="decision-0010"></a>[0010](pending/0010-project-planning-rights.md)     | Project／IAM       | 專案角色可改哪些規劃資料與來源狀態？         |
-| <a id="decision-0011"></a>[0011](pending/0011-repository-workflow.md)         | Repository Actions | 哪個 Workflow 可開放手動執行？               |
+| <a id="decision-0011"></a>[0011](accepted/0011-repository-workflow.md)         | Repository Actions | Repository Actions 最小可執行 Workflow               |
 | <a id="decision-0012"></a>[0012](pending/0012-explore-discovery.md)           | Explore            | 哪些探索入口需要新的資料來源或索引？         |
 | <a id="decision-0013"></a>[0013](pending/0013-notification-project-events.md) | Notification       | 哪些 Project 事件值得通知哪些人？            |
 | <a id="decision-0014"></a>[0014](accepted/0014-foundational-entities.md) | Account／Repository | 五個基礎實體如何定位？ |

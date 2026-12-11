@@ -1,0 +1,132 @@
+import { reachableCommits, type Commit } from '../commits/commit.ts'
+
+export const snapshotWorkflow = 'snapshot-inventory'
+export type Inventory = Readonly<{ commitId: string; documents: number; characters: number }>
+export type WorkflowAttempt = Readonly<{
+  number: number
+  actorId: string
+  queuedAt: number
+  status: 'queued' | 'completed'
+  conclusion?: 'success' | 'failure' | 'cancelled'
+  startedAt?: number
+  completedAt?: number
+  log?: string
+  artifact?: Inventory
+}>
+export type ManualRun = Readonly<{
+  workflow: typeof snapshotWorkflow
+  workflowVersion: 1
+  trigger: Readonly<{
+    type: 'workflow_dispatch'
+    id: string
+    repositoryId: string
+    actorId: string
+    occurredAt: number
+    ref: string
+    commitId: string
+  }>
+  ownerId: string
+  ownerGeneration: number
+  attempts: readonly WorkflowAttempt[]
+  conclusion: 'success' | 'failure' | 'cancelled' | null
+}>
+export function queueRun(input: {
+  id: string
+  repositoryId: string
+  actorId: string
+  at: number
+  ref: string
+  commitId: string
+  ownerId: string
+  ownerGeneration: number
+}): ManualRun {
+  return {
+    workflow: snapshotWorkflow,
+    workflowVersion: 1,
+    trigger: {
+      type: 'workflow_dispatch',
+      id: input.id,
+      repositoryId: input.repositoryId,
+      actorId: input.actorId,
+      occurredAt: input.at,
+      ref: input.ref,
+      commitId: input.commitId,
+    },
+    ownerId: input.ownerId,
+    ownerGeneration: input.ownerGeneration,
+    attempts: [{ number: 1, actorId: input.actorId, queuedAt: input.at, status: 'queued' }],
+    conclusion: null,
+  }
+}
+export function retryRun(run: ManualRun, actorId: string, at: number): ManualRun | undefined {
+  const previous = run.attempts.at(-1)
+  if (
+    !previous ||
+    previous.status !== 'completed' ||
+    run.attempts.length >= 10 ||
+    at < (previous.completedAt ?? previous.queuedAt)
+  )
+    return
+  return {
+    ...run,
+    attempts: [
+      ...run.attempts,
+      { number: previous.number + 1, actorId, queuedAt: at, status: 'queued' },
+    ],
+    conclusion: null,
+  }
+}
+export function finishRun(
+  run: ManualRun,
+  expectedAttempt: number,
+  at: number,
+  outcome:
+    | { conclusion: 'success'; startedAt: number; artifact: Inventory }
+    | { conclusion: 'failure' | 'cancelled'; startedAt?: number; log: string },
+): ManualRun | undefined {
+  const previous = run.attempts.at(-1)
+  if (
+    !previous ||
+    previous.status !== 'queued' ||
+    previous.number !== expectedAttempt ||
+    at < previous.queuedAt
+  )
+    return
+  if (
+    outcome.startedAt !== undefined &&
+    (outcome.startedAt < previous.queuedAt || outcome.startedAt > at)
+  )
+    return
+  const attempt: WorkflowAttempt = {
+    ...previous,
+    status: 'completed',
+    conclusion: outcome.conclusion,
+    completedAt: at,
+    ...(outcome.startedAt === undefined ? {} : { startedAt: outcome.startedAt }),
+    ...(outcome.conclusion === 'success'
+      ? { artifact: outcome.artifact, log: 'Snapshot inventory completed' }
+      : { log: outcome.log }),
+  }
+  return {
+    ...run,
+    attempts: [...run.attempts.slice(0, -1), attempt],
+    conclusion: outcome.conclusion,
+  }
+}
+/** The only public workflow reads a pinned immutable snapshot and produces real inventory data. */
+export function inventorySnapshot(commits: readonly Commit[], id: string): Inventory | undefined {
+  const map = new Map(commits.map((c) => [c.id, c]))
+  const commit = map.get(id)
+  if (
+    !commit ||
+    map.size !== commits.length ||
+    !reachableCommits(map, commit.rootRepositoryId, id) ||
+    commit.snapshot.some((e) => e.kind !== 'data')
+  )
+    return
+  return {
+    commitId: id,
+    documents: commit.snapshot.length,
+    characters: commit.snapshot.reduce((n, e) => n + (e.kind === 'data' ? e.content.length : 0), 0),
+  }
+}

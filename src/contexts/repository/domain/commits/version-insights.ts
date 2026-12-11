@@ -1,4 +1,10 @@
-import { compareCommits, isAncestor, type Commit } from './commit.ts'
+import {
+  compareCommits,
+  isAncestor,
+  commitParents,
+  reachableCommits,
+  type Commit,
+} from './commit.ts'
 import type { Branch } from '../branches/branch.ts'
 import type { PullRequest } from '../pull/pull-request.ts'
 
@@ -43,13 +49,7 @@ export function reachableVersionHistory(commits: readonly Commit[], headId: stri
     !isAncestor(map, head.rootRepositoryId, head.id, head.id)
   )
     return undefined
-  const history: Commit[] = []
-  let cursor: Commit | undefined = head
-  while (cursor) {
-    history.push(cursor)
-    cursor = cursor.parentId ? map.get(cursor.parentId) : undefined
-  }
-  return history.reverse()
+  return reachableCommits(map, head.rootRepositoryId, headId)
 }
 
 /** Statistics use only retained reachable history. Zero-fill weeks after recorded history starts. */
@@ -130,7 +130,7 @@ export function summarizeVersionHistory(
   }
 }
 
-/** Compute a local, single-parent DAG in parent-before-child order; labels are exact HEAD references. */
+/** Compute a local, DAG in parent-before-child order; labels are exact HEAD references. */
 export function versionGraph(
   commits: readonly Commit[],
   branches: readonly Branch[],
@@ -152,13 +152,16 @@ export function versionGraph(
     ...branches.filter((branch) => branch !== first).sort((a, b) => a.name.localeCompare(b.name)),
   ]
   let lanes = 0
+  const continued = new Set<string>()
   function place(headId: string, root: string) {
     if (!isAncestor(map, root, headId, headId)) return false
     const history = reachableVersionHistory(commits, headId)!
     const missing = history.filter((commit) => !placed.has(commit.id))
     if (!missing.length) return true
-    const lane = lanes++
     for (const commit of missing) {
+      const parent = commit.parentId ? placed.get(commit.parentId) : undefined
+      const lane = parent && !continued.has(parent.commit.id) ? parent.lane : lanes++
+      if (parent && lane === parent.lane) continued.add(parent.commit.id)
       const node = { commit, lane, row: nodes.length, branches: [] as string[] }
       nodes.push(node)
       placed.set(commit.id, node)
@@ -180,14 +183,7 @@ export function versionGraph(
     nodes,
     lanes,
     edges: nodes.flatMap((node) =>
-      node.commit.parentId
-        ? [
-            {
-              from: node.commit.id,
-              to: node.commit.parentId,
-            },
-          ]
-        : [],
+      commitParents(node.commit).map((parent) => ({ from: node.commit.id, to: parent })),
     ),
   }
 }
@@ -209,6 +205,12 @@ export function summarizeVersionPulse(
     contributors: new Set(own.map((commit) => commit.authorId)).size,
     opened: visible.filter((pull) => inside(pull.createdAt)).length,
     merged: visible.filter((pull) => pull.state === 'merged' && inside(pull.mergedAt)).length,
-    closed: visible.filter((pull) => pull.state === 'closed' && inside(pull.closedAt)).length,
+    closed: visible.reduce(
+      (count, pull) =>
+        count +
+        (pull.closedHistory ?? []).filter((fact) => inside(fact.at)).length +
+        (pull.state === 'closed' && inside(pull.closedAt) ? 1 : 0),
+      0,
+    ),
   }
 }

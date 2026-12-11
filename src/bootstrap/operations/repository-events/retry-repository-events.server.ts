@@ -2,6 +2,7 @@ import { enqueueConversationDigests } from '../line-messaging/conversation-diges
 import { serverEnv } from '../../../environments/server.server.ts'
 import { sendLineDelivery } from '../line-messaging/line-delivery.server.ts'
 import { retryIdentityDeletions } from '../account/identity-deletion.server.ts'
+import { retryManualWorkflows } from '../../dependencies/repository/firestore/manual-workflow.server.ts'
 import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'
 
 export async function retryRepositoryEvents(request: Request) {
@@ -12,11 +13,12 @@ export async function retryRepositoryEvents(request: Request) {
   const { adminFirestore } =
     await import('../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts')
   const db = adminFirestore()
-  const [repositoryFailures, identityFailures] = await Promise.all([
+  const [repositoryFailures, identityFailures, workflowFailures] = await Promise.all([
     repositoryEventBus().retryPending(),
     retryIdentityDeletions(),
+    retryManualWorkflows(db),
   ])
-  const failed = repositoryFailures + identityFailures
+  const failed = repositoryFailures + identityFailures + workflowFailures
   await enqueueConversationDigests(db)
   for (let count = 0; count < 20 && (await sendLineDelivery(db)); count++) {
     // Bound work per cron invocation.

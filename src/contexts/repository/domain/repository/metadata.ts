@@ -1,0 +1,44 @@
+export type RepositoryMetadata = Readonly<{
+  version: number
+  topics: readonly string[]
+  properties: readonly { name: string; value: string }[]
+  isTemplate: boolean
+}>
+export const emptyMetadata: RepositoryMetadata = {
+  version: 0,
+  topics: [],
+  properties: [],
+  isTemplate: false,
+}
+export type MetadataIntent =
+  | { action: 'set-topics'; topics: string[] }
+  | { action: 'set-properties'; properties: { name: string; value: string }[] }
+  | { action: 'set-template'; enabled: boolean }
+
+/** Repository-local metadata; organization-wide property definitions are a separate policy. */
+export function changeMetadata(
+  current: RepositoryMetadata,
+  expectedVersion: number,
+  intent: MetadataIntent,
+): RepositoryMetadata | undefined {
+  if (current.version !== expectedVersion) return
+  const version = current.version + 1
+  if (intent.action === 'set-topics') {
+    const topics = [...new Set(intent.topics.map((t) => t.trim().toLowerCase()))].sort()
+    if (topics.length > 20 || topics.some((t) => !/^[a-z0-9][a-z0-9-]{0,49}$/.test(t))) return
+    return { ...current, version, topics }
+  }
+  if (intent.action === 'set-properties') {
+    const props = intent.properties.map((p) => ({ name: p.name.trim(), value: p.value.trim() }))
+    if (
+      props.length > 20 ||
+      new Set(props.map((p) => p.name)).size !== props.length ||
+      props.some(
+        (p) => !/^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(p.name) || !p.value || p.value.length > 512,
+      )
+    )
+      return
+    return { ...current, version, properties: props.sort((a, b) => a.name.localeCompare(b.name)) }
+  }
+  return { ...current, version, isTemplate: intent.enabled }
+}

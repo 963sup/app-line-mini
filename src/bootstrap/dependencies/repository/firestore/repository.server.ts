@@ -41,6 +41,8 @@ export type RepositoryDocument = {
   ownerId: string
   name: string
   description?: string
+  snapshotWorkflowEnabled?: boolean
+  metadata?: import('../../../../contexts/repository/contracts/persistence.ts').RepositoryMetadata
   address?: string
   addressCenter?: string
   addressRadiusMeters?: number

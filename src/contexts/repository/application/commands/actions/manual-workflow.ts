@@ -1,0 +1,146 @@
+import {
+  finishRun,
+  inventorySnapshot,
+  queueRun,
+  retryRun,
+  type ManualRun,
+} from '../../../domain/actions/manual-workflow.ts'
+import type {
+  WorkflowCommand,
+  WorkflowResult,
+  WorkflowStore,
+} from '../../ports/out/actions/manual-workflow.ts'
+import type { VersionScope } from '../../ports/out/version-control/store.ts'
+
+export async function manageManualWorkflow(
+  subject: string,
+  input: WorkflowCommand,
+  store: WorkflowStore,
+  facts: { id: string; at: number; fingerprint: string },
+): Promise<WorkflowResult> {
+  if (subject !== input.subject) return { status: 'forbidden' }
+  return store.transact(async (tx) => {
+    const access = await tx.access(subject)
+    if (!access?.canRead || access.ownerId !== input.ownerId) return { status: 'not-found' }
+    if (!access.canWrite || access.archived) return { status: 'forbidden' }
+    const prior = await tx.receipt()
+    if (prior)
+      return prior.fingerprint === facts.fingerprint &&
+        prior.ownerGeneration === access.ownerGeneration
+        ? prior.result
+        : { status: 'conflict' }
+    const receipt = (result: Extract<WorkflowResult, { status: 'ok' }>) => ({
+      fingerprint: facts.fingerprint,
+      ownerGeneration: access.ownerGeneration,
+      result,
+    })
+    if (input.action === 'enable' || input.action === 'disable') {
+      if (!access.owner) return { status: 'forbidden' }
+      const result = { status: 'ok' } as const
+      tx.save({ enabled: input.action === 'enable', receipt: receipt(result) })
+      return result
+    }
+    let run: ManualRun | undefined
+    if (input.action === 'dispatch') {
+      if (!access.enabled) return { status: 'forbidden' }
+      const state = await tx.state()
+      const branch = state?.branches.find((b) => b.name === input.branch)
+      if (!branch || branch.headCommitId !== input.expectedHeadCommitId)
+        return { status: 'conflict' }
+      if (await tx.run(facts.id)) return { status: 'conflict' }
+      run = queueRun({
+        id: facts.id,
+        repositoryId: input.repositoryId,
+        actorId: subject,
+        at: facts.at,
+        ref: branch.name,
+        commitId: branch.headCommitId,
+        ownerId: access.ownerId,
+        ownerGeneration: access.ownerGeneration,
+      })
+    } else if (input.action === 'cancel' || input.action === 'rerun') {
+      const existing = await tx.run(input.runId)
+      if (!existing) return { status: 'not-found' }
+      if (
+        existing.ownerId !== access.ownerId ||
+        existing.ownerGeneration !== access.ownerGeneration ||
+        existing.attempts.at(-1)?.number !== input.expectedAttempt
+      )
+        return { status: 'conflict' }
+      if (input.action === 'cancel')
+        run = finishRun(existing, input.expectedAttempt, facts.at, {
+          conclusion: 'cancelled',
+          log: 'Cancelled before execution',
+        })
+      else {
+        if (!access.enabled) return { status: 'forbidden' }
+        const original = await tx.access(existing.trigger.actorId)
+        if (!original?.canWrite || original.ownerGeneration !== access.ownerGeneration)
+          return { status: 'forbidden' }
+        run = retryRun(existing, subject, facts.at)
+      }
+    }
+    if (!run) return { status: 'conflict' }
+    const result = { status: 'ok', runId: run.trigger.id } as const
+    tx.save({
+      run,
+      queue: run.conclusion === null ? 'enqueue' : 'remove',
+      receipt: receipt(result),
+    })
+    return result
+  })
+}
+
+/** One bounded job; the actual artifact, terminal attempt and queue acknowledgement commit together. */
+export async function executeManualWorkflow(
+  scope: Pick<VersionScope, 'repositoryId'>,
+  runId: string,
+  store: WorkflowStore,
+  clock = Date.now,
+): Promise<boolean> {
+  return store.transact(async (tx) => {
+    const run = await tx.run(runId)
+    const attempt = run?.attempts.at(-1)
+    if (
+      !run ||
+      run.trigger.repositoryId !== scope.repositoryId ||
+      !attempt ||
+      attempt.status !== 'queued'
+    )
+      return false
+    const original = await tx.access(run.trigger.actorId)
+    const requester =
+      attempt.actorId === run.trigger.actorId ? original : await tx.access(attempt.actorId)
+    const startedAt = Math.max(clock(), attempt.queuedAt)
+    let next: ManualRun | undefined
+    if (
+      !original?.canWrite ||
+      !requester?.canWrite ||
+      original.archived ||
+      !original.enabled ||
+      original.ownerId !== run.ownerId ||
+      original.ownerGeneration !== run.ownerGeneration ||
+      requester.ownerGeneration !== run.ownerGeneration
+    ) {
+      next = finishRun(run, attempt.number, startedAt, {
+        conclusion: 'cancelled',
+        log: 'Current execution authorization or workflow configuration no longer permits execution',
+      })
+    } else {
+      const state = await tx.state()
+      const artifact = state && inventorySnapshot(state.commits, run.trigger.commitId)
+      const completedAt = Math.max(clock(), startedAt)
+      next = finishRun(
+        run,
+        attempt.number,
+        completedAt,
+        artifact
+          ? { conclusion: 'success', startedAt, artifact }
+          : { conclusion: 'failure', startedAt, log: 'Pinned snapshot is missing or invalid' },
+      )
+    }
+    if (!next) return false
+    tx.save({ run: next, queue: 'remove' })
+    return true
+  })
+}

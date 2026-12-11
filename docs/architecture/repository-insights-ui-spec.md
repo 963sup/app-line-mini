@@ -12,7 +12,7 @@
 | Commits | 預設分支可達歷史，每週／每日提交量，4／12／52 週篩選；已覆蓋週補零，覆蓋前不推測。 |
 | Frequency | 同一可達歷史的每週文件新增、修改、移除；不是程式碼行數。 |
 | Dependency | 既有 Issue blocks 方向；同庫及跨庫兩端皆須可讀。每方向最多檢查 100 候選；不是傳遞依賴或套件圖。 |
-| Network | 本庫保留的單父 Commit DAG，真實父子連線與 Branch HEAD 標記。不是多父合併圖或所有 Fork 的完整拓撲。 |
+| Network | 本庫保留的多父 Commit DAG，真實父子連線與 Branch HEAD 標記。不是多父合併圖或所有 Fork 的完整拓撲。 |
 | Forks | 目前可讀直接衍生庫、所有者、來源建立時間與狀態文件更新時間；至多檢查 32 候選。 |
 | Actions usage metrics | 公開 Workflow 用量與內部 Issue 關閉訂閱分列。近 168 小時保存的 Run、已觀測投遞嘗試與總耗時，非計費 Runner 分鐘。 |
 | Actions performance metrics | 真實訂閱投遞嘗試結果、開始至持久化或錯誤觀測時間、收據平均排隊及持久化延遲、逐日平均、待投遞數。不是 Job 終態帳本；失敗後仍可重送。 |
@@ -35,3 +35,5 @@ Repository 根網址與 Content 預設進入 /content/files。分支選擇及提
 ## 驗收
 
 [版本領域測試](../../src/contexts/repository/tests/domain/version-insights.test.ts) · [來源領域測試](../../src/contexts/repository/tests/domain/source-insights.test.ts) · [來源交易驗收](../../src/contexts/repository/tests/integration/insights/source-insights.test.ts) · [正式 UI 驗收](../../tests/e2e/repository-versions.spec.ts)。驗證實際提交、分支、Fork、合併、規範文件、討論、瀏覽、阻擋關係、Run 與投遞失敗／恢復；撤權後不得重讀舊範圍。既有主頁籤、手機版、舊網址及 Issue 來源入口持續驗收。
+
+版本治理擴充後，Network 依完整可達 DAG 呈現每個實際父提交。每週文件變更沿第一父提交比較，提交統計按可達 Commit 去重；PR 重新開啟保留先前關閉事實。公開 Actions 目錄包含 Snapshot inventory；公開 Run 及內部訂閱投遞仍為不同來源，不混用 Runner 計費或成功率。

@@ -2,7 +2,7 @@
 
 Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估資源存取，外部執行由具名 Integration 接線。
 
-現行交付涵蓋讀取 Run、用量與內部來源事件訂閱。下列觸發、重新執行、取消、Job、Step 與產物為目標規格，須先核定具名 Workflow、執行資格與對外操作。
+現行交付涵蓋公開 Snapshot inventory、手動觸發、啟停、排隊取消、重跑、固定產物與 Run 詳情，以及內部來源事件訂閱。依 [0011](../../../../../docs/decisions/README.md#decision-0011) 生效；通用多 Job、外部 Runner、YAML 與可重用 Action 仍非本次範圍。
 
 ## 資源與歸屬
 
@@ -15,7 +15,7 @@ Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估
 ## 操作與授權
 
 - 分別定義讀取、手動觸發、取消、重新執行、啟用及停用的前置條件及授權。手動觸發要求 Repository Write 能力及 Workflow 明確開放手動執行。提交處重檢目前資格、Repository 狀態、Workflow 版本及政策。[0011](../../../../../docs/decisions/README.md#decision-0011)
-- 保留 Run 的狀態與結論。取消要求與取消完成分開記錄，完成後的同一 Attempt 不得改寫為另一個結論。重送同一觸發意圖不得建立第二筆 Run。並行重新執行不得重用 Attempt 序號。
+- 保留 Run 的狀態與結論。本次唯一原子 Job 允許排隊取消直接成立，完成後的同一 Attempt 不得改寫為另一個結論。重送同一觸發意圖不得建立第二筆 Run。並行重新執行不得重用 Attempt 序號。
 - 狀態、日誌與產物讀取遵循當下的 IAM 決策，包括直接連結與撤權後讀取。執行身分使用明確且最小的資源權限。重新執行須檢查目前政策，不得藉原有紀錄取得新增權限。機密值不得出現在持久化輸入、日誌、產物或瀏覽器。
 - 停用 Workflow 或封存 Repository 時阻止新的觸發，並保留依法可讀的歷史。執行中的 Attempt 如何終止、完成或保留，須由用例明確定義並驗收。
 - 不得以通用 CRUD 取代觸發、取消與重跑，或以假執行結果冒充正式能力。
@@ -33,3 +33,7 @@ Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估
 ## 內部訂閱觀測
 
 維持公開 Workflow 目錄的既有政策。由來源 observer 記錄實際 Issue 關閉投遞的 DeliveryAttempt：成功與 Run 收據同交易，回報錯誤後的獨立觀測交易不得覆寫同一成功事實；不阻止原待投遞恢復。Maintain／Admin 可讀已保存的聚合結果，無個別內部 Run 詳情公開。平均耗時為從訂閱開始至持久化或錯誤觀測，錯誤比例僅代表已觀測投遞嘗試。不是 Job 或 Runner 計費、終態失敗率。保留期限及限制見 [Insights 規格](../../../../../docs/architecture/repository-insights-ui-spec.md)。
+
+## 最小可執行切片
+
+[manual-workflow.ts](manual-workflow.ts) 定義固定快照、Run 與有界 Attempt；[應用流程](../../application/commands/actions/manual-workflow.ts) 負責授權、排隊、完成、取消及重跑。Run/Attempt 是唯一成果來源，Job/Step/Log/Artifact 由其實際結果呈現，非另一份工作狀態。每個 Run 最多 10 個 Attempt；重跑使用原 Commit，不使用最新 HEAD。公開目錄僅包含 snapshot-inventory；內部來源訂閱依舊不對外可執行。入口與操作 ID 見 [API 清冊](../../../../routes/api/README.md) 與 [操作清冊](../../../../../docs/development/operations.md)。

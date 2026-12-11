@@ -1,5 +1,12 @@
-import { compareCommits, isAncestor } from '../../../domain/commits/commit.ts'
-import { branchOf, pullSource } from '../../commands/version-control/manage-version-control.ts'
+import { emptyMetadata } from '../../../domain/repository/metadata.ts'
+import { compareCommits } from '../../../domain/commits/commit.ts'
+import { previewMerge } from '../../../domain/commits/merge.ts'
+import {
+  branchOf,
+  combineHistory,
+  pullSource,
+  permitsProtectedPull,
+} from '../../commands/version-control/manage-version-control.ts'
 import type {
   VersionScope,
   VersionStore,
@@ -31,21 +38,25 @@ export async function readVersionControl(
         if (!base || !head) continue
         const changes = compareCommits(base, head)
         if (!changes) continue
+        const combined = combineHistory(state.commits, source.state.commits)
+        const plan = combined && previewMerge(new Map(combined.map((c) => [c.id, c])), base, head)
+        const baseBranch = branchOf(state, request.base.name),
+          headBranch = branchOf(source.state, request.head.name)
+        const permitted = !baseBranch?.protected || (await permitsProtectedPull(tx, request))
         pulls.push({
+          ...(baseBranch ? { currentBaseCommitId: baseBranch.headCommitId } : {}),
+          ...(headBranch ? { currentHeadCommitId: headBranch.headCommitId } : {}),
           request,
           changes,
           mergeable:
             access.canWrite &&
             source.approved &&
             request.state === 'open' &&
+            !request.draft &&
+            permitted &&
             branchOf(state, request.base.name)?.headCommitId === base.id &&
             branchOf(source.state, request.head.name)?.headCommitId === head.id &&
-            isAncestor(
-              new Map(source.state.commits.map((commit) => [commit.id, commit])),
-              request.rootRepositoryId,
-              base.id,
-              head.id,
-            ),
+            Boolean(plan && (plan.kind === 'fast-forward' || !plan.conflicts.length)),
         })
       }
     }
@@ -59,6 +70,9 @@ export async function readVersionControl(
         : {}),
       canWrite: access.canWrite,
       canFork: access.owner && access.canWrite,
+      canManage: access.owner && access.canWrite,
+      metadata: access.metadata ?? emptyMetadata,
+      tags: state?.tags ?? [],
       defaultBranch: state?.defaultBranch ?? null,
       branches: state?.branches ?? [],
       commits: state?.commits ?? [],

@@ -6,12 +6,13 @@ export type SnapshotEntry = Readonly<{
 }> &
   (Readonly<{ kind: 'file' | 'wiki' }> | Readonly<{ kind: 'data'; content: string }>)
 
-/** An immutable submitted snapshot in one repository lineage, with at most one parent in MVP. */
+/** An immutable submitted snapshot in one repository lineage, with ordered parent references. */
 export type Commit = Readonly<{
   id: string
   repositoryId: string
   rootRepositoryId: string
   parentId: string | null
+  parentIds?: readonly string[]
   authorId: string
   committedAt: number
   message: string
@@ -19,16 +20,25 @@ export type Commit = Readonly<{
 }>
 
 /** The application supplies a fresh identity, verified revisions, trusted author and time. */
-export type CommitInput = Omit<Commit, 'parentId'>
+export type CommitInput = Omit<Commit, 'parentId' | 'parentIds'>
 
 const key = (entry: SnapshotEntry) => JSON.stringify([entry.kind, entry.resourceId])
 
 /** Create a candidate fact without mutating the parent; persistence must enforce identity uniqueness. */
-export function createCommit(input: CommitInput, parent: Commit | null): Commit | undefined {
+export function createCommit(
+  input: CommitInput,
+  parent: Commit | null,
+  mergeParent?: Commit,
+): Commit | undefined {
   if (
     ![input.id, input.repositoryId, input.rootRepositoryId, input.authorId].every(
       (id) => id.trim().length > 0,
     ) ||
+    (mergeParent !== undefined &&
+      (!parent ||
+        mergeParent.id === parent.id ||
+        mergeParent.id === input.id ||
+        mergeParent.rootRepositoryId !== input.rootRepositoryId)) ||
     !Number.isSafeInteger(input.committedAt) ||
     input.committedAt < 0 ||
     (parent
@@ -52,8 +62,14 @@ export function createCommit(input: CommitInput, parent: Commit | null): Commit 
     seen.add(key(entry))
   }
   return Object.freeze({
-    ...input,
+    id: input.id,
+    repositoryId: input.repositoryId,
+    rootRepositoryId: input.rootRepositoryId,
+    authorId: input.authorId,
+    committedAt: input.committedAt,
+    message: input.message,
     parentId: parent?.id ?? null,
+    ...(mergeParent && parent ? { parentIds: Object.freeze([parent.id, mergeParent.id]) } : {}),
     snapshot: Object.freeze(input.snapshot.map((entry) => Object.freeze({ ...entry }))),
   })
 }
@@ -85,24 +101,55 @@ export function compareCommits(base: Commit, head: Commit): SnapshotChange[] | u
   return changes
 }
 
-/** Verify a single-parent ancestry path in the resolved, authorized history; missing or cyclic paths fail closed. */
+/** Legacy single-parent commits stay readable; new merges record ordered parents. */
+export function commitParents(commit: Commit): readonly string[] {
+  return commit.parentIds ?? (commit.parentId ? [commit.parentId] : [])
+}
+
+/** Validate all reachable edges before returning topological parent-before-child history. */
+export function reachableCommits(
+  commits: ReadonlyMap<string, Commit>,
+  root: string,
+  headId: string,
+): Commit[] | undefined {
+  const active = new Set<string>(),
+    seen = new Set<string>(),
+    roots = new Set<string>()
+  const result: Commit[] = []
+  function visit(id: string): boolean {
+    if (active.has(id)) return false
+    if (seen.has(id)) return true
+    const commit = commits.get(id)
+    if (!commit || commit.id !== id || commit.rootRepositoryId !== root) return false
+    const parents = commitParents(commit)
+    if (
+      parents.length > 2 ||
+      new Set(parents).size !== parents.length ||
+      (parents[0] ?? null) !== commit.parentId
+    )
+      return false
+    if (!parents.length) {
+      if (commit.repositoryId !== root) return false
+      roots.add(id)
+    }
+    active.add(id)
+    for (const parent of parents) if (!visit(parent)) return false
+    active.delete(id)
+    seen.add(id)
+    result.push(commit)
+    return true
+  }
+  return visit(headId) && roots.size === 1 ? result : undefined
+}
+
 export function isAncestor(
   commits: ReadonlyMap<string, Commit>,
   rootRepositoryId: string,
   ancestorId: string,
   descendantId: string,
 ): boolean {
-  const visited = new Set<string>()
-  let found = false
-  let id: string | null = descendantId
-  while (id !== null) {
-    if (visited.has(id)) return false
-    visited.add(id)
-    const commit = commits.get(id)
-    if (!commit || commit.id !== id || commit.rootRepositoryId !== rootRepositoryId) return false
-    if (id === ancestorId) found = true
-    if (commit.parentId === null) return found && commit.repositoryId === rootRepositoryId
-    id = commit.parentId
-  }
-  return false
+  return (
+    reachableCommits(commits, rootRepositoryId, descendantId)?.some((c) => c.id === ancestorId) ??
+    false
+  )
 }

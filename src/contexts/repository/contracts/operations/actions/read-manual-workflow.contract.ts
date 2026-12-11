@@ -1,0 +1,25 @@
+import * as v from 'valibot'
+import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+export const contract = {
+  operationId: 'repository.workflow.read',
+  authentication: 'required',
+  http: {
+    method: 'GET',
+    path: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory',
+    status: 200,
+  },
+  input: v.strictObject({
+    subject: v.optional(id),
+    ownerId: id,
+    repositoryId: v.pipe(v.string(), v.uuid()),
+  }),
+  output: v.union([
+    v.object({
+      status: v.literal('ok'),
+      enabled: v.boolean(),
+      canManage: v.boolean(),
+      canRun: v.boolean(),
+    }),
+    v.object({ status: v.picklist(['not-found', 'forbidden', 'unauthenticated']) }),
+  ]),
+} as const

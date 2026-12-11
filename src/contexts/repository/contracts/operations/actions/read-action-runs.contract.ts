@@ -28,7 +28,7 @@ function input(detail: boolean) {
     }),
   )
 }
-const run = v.object({
+const closureRun = v.object({
   trigger: v.object({
     type: v.literal('issue.closed'),
     id: v.string(),
@@ -45,6 +45,37 @@ const run = v.object({
   conclusion: v.literal('success'),
   result: v.picklist(['recorded', 'earned', 'already-earned', 'not-applicable']),
 })
+const inventory = v.object({ commitId: id, documents: v.number(), characters: v.number() })
+const manualRun = v.object({
+  workflow: v.literal('snapshot-inventory'),
+  workflowVersion: v.literal(1),
+  trigger: v.object({
+    type: v.literal('workflow_dispatch'),
+    id,
+    repositoryId: id,
+    actorId: id,
+    occurredAt: v.number(),
+    ref: id,
+    commitId: id,
+  }),
+  ownerId: id,
+  ownerGeneration: v.number(),
+  attempts: v.array(
+    v.object({
+      number: v.number(),
+      actorId: id,
+      queuedAt: v.number(),
+      status: v.picklist(['queued', 'completed']),
+      conclusion: v.optional(v.picklist(['success', 'failure', 'cancelled'])),
+      startedAt: v.optional(v.number()),
+      completedAt: v.optional(v.number()),
+      log: v.optional(v.string()),
+      artifact: v.optional(inventory),
+    }),
+  ),
+  conclusion: v.nullable(v.picklist(['success', 'failure', 'cancelled'])),
+})
+const run = v.union([closureRun, manualRun])
 const actions = {
   list: { operationId: 'repository.actionRun.list', input: input(false) },
   read: { operationId: 'repository.actionRun.read', input: input(true) },

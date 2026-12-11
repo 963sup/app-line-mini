@@ -32,6 +32,7 @@ export function firestoreVersionControl(
         if (!scope) return
         return {
           ownerId: scope.repository.ownerId,
+          ...(scope.repository.metadata ? { metadata: scope.repository.metadata } : {}),
           ownerGeneration: scope.repository.ownerGeneration ?? 0,
           canRead: true,
           canWrite: scope.canWrite,
@@ -86,6 +87,10 @@ export function firestoreVersionControl(
               )
                 return false
             }
+            if (plan.metadata)
+              tx.update(db.collection('repositories').doc(scope.repositoryId), {
+                metadata: plan.metadata,
+              })
             for (const state of plan.states) tx.set(states.doc(state.repositoryId), state)
             tx.create(receiptRef, plan.receipt)
             return true

@@ -291,3 +291,105 @@ test('真實資料來源接通規範、社群、流量、依賴與 Actions 洞�
     page.getByRole('list', { name: 'Daily receipt latency' }).getByRole('listitem').last(),
   ).toHaveText(/\d+ ms/)
 })
+
+test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, baseURL, actorScope }) => {
+  test.setTimeout(120_000)
+  const origin = new URL(baseURL!).origin,
+    actor = actorScope[0]!
+  await openScopedPage(page, origin, actor)
+  const created = await page.request.post('/api/repository/', {
+    headers: { origin },
+    data: { ownerId: actor.accountId, name: 'governance-' + crypto.randomUUID() },
+  })
+  expect(created.ok()).toBe(true)
+  const { repository } = await created.json()
+  const url = '/repositories/' + encodeURIComponent(actor.accountId) + '/' + repository.id,
+    api = '/api' + url
+  const write = async (data: object) => {
+    const response = await page.request.post(api + '/version-control', {
+      headers: { origin },
+      data: { ...data, subject: actor.accountId, requestId: crypto.randomUUID() },
+    })
+    expect(response.ok()).toBe(true)
+    return response.json()
+  }
+  const root = await write({ action: 'initialize' })
+  const pushed = await write({
+    action: 'push',
+    branch: 'main',
+    expectedHeadCommitId: root.commitId,
+    resourceId: 'sample',
+    message: 'first',
+    content: 'hello',
+  })
+  const head = pushed.commitId
+  await write({
+    action: 'create-branch',
+    name: 'next',
+    sourceBranch: 'main',
+    expectedHeadCommitId: head,
+  })
+  await write({ action: 'set-default-branch', branch: 'next', expectedHeadCommitId: head })
+  await write({
+    action: 'rename-branch',
+    branch: 'next',
+    name: 'ready',
+    expectedHeadCommitId: head,
+  })
+  await write({ action: 'create-tag', name: 'v1', commitId: head })
+  await write({ action: 'set-topics', topics: ['business'], expectedVersion: 0 })
+  await write({
+    action: 'set-properties',
+    properties: [{ name: 'stage', value: 'ready' }],
+    expectedVersion: 1,
+  })
+  const get = async (path: string) => {
+    const response = await page.request.get(api + path)
+    expect(response.ok()).toBe(true)
+    return response.json()
+  }
+  expect((await get('/branches/ready')).branch.headCommitId).toBe(head)
+  expect((await get('/branches')).branches.map((x: { name: string }) => x.name)).toContain('ready')
+  expect((await get('/commits/v1')).commit.id).toBe(head)
+  expect((await get('/commits')).commits).toHaveLength(2)
+  expect((await get('/tags')).tags[0].name).toBe('v1')
+  expect((await get('/compare/' + root.commitId + '...v1')).changes).toHaveLength(1)
+  expect((await get('/contents/sample?ref=v1')).entry.content).toBe('hello')
+  expect((await get('/topics')).topics).toEqual(['business'])
+  expect((await get('/properties/values')).properties).toEqual([{ name: 'stage', value: 'ready' }])
+  expect((await get('/forks')).forks).toEqual([])
+  expect((await get('/pulls')).pulls).toEqual([])
+  expect((await page.request.get(api + '/pulls/1')).status()).toBe(404)
+  expect(
+    (
+      await page.request.get('/api/repositories/another-owner/' + repository.id + '/branches')
+    ).status(),
+  ).toBe(404)
+  const mismatched = await page.request.post(api + '/version-control', {
+    headers: { origin },
+    data: {
+      action: 'initialize',
+      subject: actor.accountId,
+      ownerId: 'another-owner',
+      requestId: crypto.randomUUID(),
+    },
+  })
+  expect(mismatched.status()).toBe(400)
+  await page.goto(url + '/content/branches')
+  await expect(page.getByRole('combobox', { name: 'Branch', exact: true })).toHaveValue('ready')
+  await page.getByRole('link', { name: 'Actions', exact: true }).click()
+  await expect(page.getByRole('button', { name: 'Run workflow', exact: true })).toBeEnabled()
+  await page.getByRole('button', { name: 'Run workflow', exact: true }).click()
+  await expect(page.getByRole('link', { name: / · success$/ })).toBeVisible()
+  await page.getByRole('link', { name: / · success$/ }).click()
+  await expect(page.getByText('Attempt 1 · success', { exact: true })).toBeVisible()
+  await page.getByText('Artifact: inventory.json', { exact: true }).click()
+  await expect(page.getByText(/"characters": 5/)).toBeVisible()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'Download artifact' }).click()
+  expect((await download).suggestedFilename()).toBe('inventory.json')
+  await page.getByRole('button', { name: 'Re-run workflow' }).click()
+  await expect(page.getByText('Attempt 2 · success', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByText('Attempt 2 · success', { exact: true })).toBeVisible()
+})

@@ -535,7 +535,7 @@ scopedTest(
     await expect(
       page.locator('details[open]').getByText('Issue #' + issue.number, { exact: true }),
     ).toBeVisible()
-    await expect(page.getByRole('navigation', { name: 'Workflows', exact: true })).toHaveCount(0)
+    await expect(page.getByRole('navigation', { name: 'Workflows', exact: true })).toBeVisible()
     await expect(page.getByText('尚無執行紀錄')).toBeVisible()
     await page.getByRole('link', { name: 'Insights', exact: true }).click()
     await expect(page.getByRole('heading', { name: 'Pulse' })).toBeVisible()
@@ -555,7 +555,7 @@ scopedTest(
       'Actions performance metrics',
     ])
     await insights.getByRole('link', { name: 'Actions usage metrics', exact: true }).click()
-    await expect(page.getByText('目前沒有開放的業務工作流程。')).toBeVisible()
+    await expect(page.getByText(/最近 7 天觸發的業務工作流程執行紀錄/)).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Internal workflow usage' })).toBeVisible()
     for (const section of await insights.getByRole('link').allTextContents()) {
       if (section === 'Pulse' || section === 'Actions usage metrics') continue

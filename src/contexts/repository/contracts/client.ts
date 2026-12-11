@@ -40,3 +40,8 @@ export type { VersionWeek } from '../domain/commits/version-insights.ts'
 
 export { trafficSections, type TrafficSection } from '../domain/traffic/traffic.ts'
 export { communityStandards } from '../domain/commits/community-standards.ts'
+
+export { commitParents } from '../domain/commits/commit.ts'
+
+export type { WorkflowCommand } from '../application/ports/out/actions/manual-workflow.ts'
+export { snapshotWorkflow, type ManualRun } from '../domain/actions/manual-workflow.ts'

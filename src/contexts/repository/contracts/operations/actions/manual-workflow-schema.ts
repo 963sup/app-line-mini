@@ -1,0 +1,64 @@
+import * as v from 'valibot'
+import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+import { validBranchName } from '../../../domain/branches/branch.ts'
+const scope = {
+  subject: id,
+  ownerId: id,
+  repositoryId: v.pipe(v.string(), v.uuid()),
+  requestId: v.pipe(v.string(), v.uuid()),
+}
+const attempt = {
+  runId: v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/)),
+  expectedAttempt: v.pipe(v.number(), v.safeInteger(), v.minValue(1)),
+}
+export const workflowActions = {
+  dispatch: {
+    operationId: 'repository.workflow.dispatch',
+    input: v.strictObject({
+      ...scope,
+      action: v.literal('dispatch'),
+      branch: v.pipe(v.string(), v.check(validBranchName)),
+      expectedHeadCommitId: id,
+    }),
+  },
+  enable: {
+    operationId: 'repository.workflow.enable',
+    input: v.strictObject({ ...scope, action: v.literal('enable') }),
+  },
+  disable: {
+    operationId: 'repository.workflow.disable',
+    input: v.strictObject({ ...scope, action: v.literal('disable') }),
+  },
+  cancel: {
+    operationId: 'repository.actionRun.cancel',
+    input: v.strictObject({ ...scope, action: v.literal('cancel'), ...attempt }),
+  },
+  rerun: {
+    operationId: 'repository.actionRun.rerun',
+    input: v.strictObject({ ...scope, action: v.literal('rerun'), ...attempt }),
+  },
+}
+export const workflowCommandSchema = {
+  authentication: 'required',
+  actions: workflowActions,
+  input: v.variant('action', [
+    workflowActions.dispatch.input,
+    workflowActions.enable.input,
+    workflowActions.disable.input,
+    workflowActions.cancel.input,
+    workflowActions.rerun.input,
+  ]),
+  output: v.union([
+    v.object({ status: v.literal('ok'), runId: v.optional(id) }),
+    v.object({
+      status: v.picklist([
+        'forbidden',
+        'not-found',
+        'conflict',
+        'invalid',
+        'limit',
+        'unauthenticated',
+      ]),
+    }),
+  ]),
+} as const
