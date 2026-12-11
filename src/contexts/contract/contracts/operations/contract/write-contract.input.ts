@@ -1,5 +1,8 @@
 import { resourceFields } from '../../../../../core/resource/input.ts'
-import { validContractItem } from '../../../domain/contract/contract-item.ts'
+import {
+  isContractItemConditionText,
+  validContractItem,
+} from '../../../domain/contract/contract-item.ts'
 import { type ContractWriteIntent } from '../../../domain/contract/contract.ts'
 
 function identifier(value: string) {
@@ -7,6 +10,7 @@ function identifier(value: string) {
   return value
 }
 
+/** Preserve the existing baseline shape; optional condition text is normalized at the boundary. */
 export function parseWriteContractInput(
   input: unknown,
 ): ContractWriteIntent & { repositoryId: string } {
@@ -45,15 +49,7 @@ export function parseWriteContractInput(
 }
 
 function parseItem(input: unknown) {
-  const fields = resourceFields(input, [
-    'name',
-    'quantity',
-    'unit',
-    'priceMinor',
-    'currency',
-    'delivery',
-    'acceptance',
-  ])
+  const fields = resourceFields(input, ['name', 'quantity', 'unit', 'priceMinor', 'currency'])
   const quantity = fields.quantity.trim()
   const priceMinor = Number(fields.priceMinor)
   const currency = fields.currency.trim().toUpperCase()
@@ -64,9 +60,20 @@ function parseItem(input: unknown) {
     quantity,
     priceMinor,
     currency,
-    delivery: fields.delivery.trim(),
-    acceptance: fields.acceptance.trim(),
+    delivery: parseCondition(input, 'delivery'),
+    acceptance: parseCondition(input, 'acceptance'),
   }
   if (!validContractItem(item)) throw new Error('無效的履約標的、數量、價金或貨幣')
   return item
+}
+
+/** Omitted or blank conditions share one canonical representation for request replay. */
+function parseCondition(input: unknown, key: 'delivery' | 'acceptance'): string {
+  const value: unknown =
+    input && typeof input === 'object' && Object.hasOwn(input, key)
+      ? Reflect.get(input, key)
+      : undefined
+  if (value === undefined) return ''
+  if (!isContractItemConditionText(value)) throw new Error('無效的交付或驗收條件')
+  return value.trim()
 }

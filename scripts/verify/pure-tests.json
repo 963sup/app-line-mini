@@ -6,6 +6,7 @@
   "src/contexts/account/tests/domain/ownership/direct-owners.test.ts",
   "src/contexts/analytics/tests/domain/organization-visibility/visible-resources.test.ts",
   "src/contexts/contract/tests/application/contract/read-contracts.test.ts",
+  "src/contexts/contract/tests/contracts/contract/write-contract.test.ts",
   "src/contexts/conversation/tests/application/conversation/digest-recipient.test.ts",
   "src/contexts/conversation/tests/application/conversation/scheduled-digest.test.ts",
   "src/contexts/conversation/tests/domain/conversation/candidate.test.ts",

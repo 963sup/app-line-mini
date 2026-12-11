@@ -1,6 +1,6 @@
 # Contract 通用語言
 
-Contract Item ID 在一份合約內識別標的；issueNumber 是庫內定位，追溯時解析為穩定 issueId。acceptance 是標的的驗收條件文字；履約驗收結果另有目標模型。
+Contract Item ID 在一份合約內識別標的；issueNumber 是庫內定位，追溯時解析為穩定 issueId。delivery 與 acceptance 分別是標的的交付及驗收條件文字，均選填；空字串表示未記載，不是履約或驗收判定。履約驗收結果另有目標模型。
 
 | 詞彙 | 意義 |
 |---|---|

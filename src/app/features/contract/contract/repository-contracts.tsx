@@ -27,14 +27,15 @@ export const registrationFields = [
   ['partyB', '當事人二'],
   ['terms', '生效條款'],
 ] as const
+/** Shared form labels and required-state metadata for manual and recognized items. */
 export const itemFields = [
-  ['name', '履約標的'],
-  ['quantity', '數量'],
-  ['unit', '單位'],
-  ['priceMinor', '總價（最小貨幣單位）'],
-  ['currency', '貨幣代碼'],
-  ['delivery', '交付條件'],
-  ['acceptance', '驗收條件'],
+  ['name', '履約標的', true],
+  ['quantity', '數量', true],
+  ['unit', '單位', true],
+  ['priceMinor', '總價（最小貨幣單位）', true],
+  ['currency', '貨幣代碼', true],
+  ['delivery', '交付條件', false],
+  ['acceptance', '驗收條件', false],
 ] as const
 
 export function RepositoryContracts({
@@ -146,10 +147,15 @@ export function RepositoryContracts({
                 {itemRows.map((row, index) => (
                   <fieldset className="grid gap-2" key={row}>
                     <legend>履約標的 {index + 1}</legend>
-                    {itemFields.map(([name, label]) => (
+                    {itemFields.map(([name, label, required]) => (
                       <label key={name}>
                         {label}
-                        <Input required name={row + '.' + name} maxLength={512} />
+                        <Input
+                          required={required}
+                          name={row + '.' + name}
+                          maxLength={512}
+                          placeholder={required ? undefined : '未記載可留空'}
+                        />
                       </label>
                     ))}
                     {itemRows.length > 1 && (
@@ -223,10 +229,15 @@ export function RepositoryContracts({
             }}
           >
             <fieldset className="grid gap-2" disabled={submit.isPending}>
-              {itemFields.map(([name, label]) => (
+              {itemFields.map(([name, label, required]) => (
                 <label key={name}>
                   {label}
-                  <Input name={name} required maxLength={512} />
+                  <Input
+                    name={name}
+                    required={required}
+                    maxLength={512}
+                    placeholder={required ? undefined : '未記載可留空'}
+                  />
                 </label>
               ))}
               {evidencePicker}
@@ -256,8 +267,8 @@ export function RepositoryContracts({
                 <p>
                   數量：{item.quantity} {item.unit}
                 </p>
-                <p>交付：{item.delivery}</p>
-                <p>驗收：{item.acceptance}</p>
+                <p>交付：{item.delivery || '未記載'}</p>
+                <p>驗收：{item.acceptance || '未記載'}</p>
                 {version === latest &&
                   contractId &&
                   renderItemTraces?.({

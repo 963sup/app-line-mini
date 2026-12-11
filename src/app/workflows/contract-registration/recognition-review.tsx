@@ -206,7 +206,7 @@ function Registration({
                     {items.state.value.map((_, index) => (
                       <FieldSet key={index}>
                         <FieldLegend variant="label">履約標的 {index + 1}</FieldLegend>
-                        {itemFields.map(([name, label]) => (
+                        {itemFields.map(([name, label, required]) => (
                           <form.Field
                             key={name}
                             name={`items[${index}].${name}`}
@@ -224,6 +224,7 @@ function Registration({
                                   onChange={field.handleChange}
                                   onBlur={field.handleBlur}
                                   error={error?.message}
+                                  required={required}
                                 />
                               )
                             }}
@@ -298,6 +299,7 @@ function Registration({
   )
 }
 
+/** Render reviewed text without requiring facts absent from the original document. */
 function ReviewTextField({
   id,
   label,
@@ -306,6 +308,7 @@ function ReviewTextField({
   onBlur,
   error,
   multiline = false,
+  required = true,
 }: {
   id: string
   label: string
@@ -314,6 +317,7 @@ function ReviewTextField({
   onBlur: () => void
   error?: string
   multiline?: boolean
+  required?: boolean
 }) {
   const Control = multiline ? Textarea : Input
   const errorId = id + '-error'
@@ -325,7 +329,8 @@ function ReviewTextField({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
-        required
+        required={required}
+        placeholder={required ? undefined : '未記載可留空'}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
       />

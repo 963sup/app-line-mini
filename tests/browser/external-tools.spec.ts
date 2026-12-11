@@ -63,7 +63,23 @@ scopedTest(
     const { repository } = await created.json()
     await page.route('**/api/tools/recognition', (route) =>
       route.fulfill({
-        json: { title: '辨識合約', partyA: '甲', partyB: '乙', terms: '依驗收結果付款', items: [] },
+        json: {
+          title: '辨識合約',
+          partyA: '甲',
+          partyB: '乙',
+          terms: '依原文件付款',
+          items: [
+            {
+              name: '原文服務',
+              quantity: '1',
+              unit: '次',
+              priceMinor: '1000',
+              currency: 'TWD',
+              delivery: '',
+              acceptance: '',
+            },
+          ],
+        },
       }),
     )
 
@@ -78,17 +94,40 @@ scopedTest(
     await page.getByLabel('合約名稱').fill('核對後的合約')
     await page.getByLabel('目標儲存庫').selectOption(repository.id)
     const submit = page.getByRole('button', { name: '登錄合約' })
+    const recognized = page.getByRole('group', { name: '履約標的 1', exact: true })
+    for (const label of ['交付條件', '驗收條件']) {
+      await expect(recognized.getByLabel(label)).toHaveValue('')
+      await expect(recognized.getByLabel(label)).toHaveJSProperty('required', false)
+    }
+    await page.getByRole('button', { name: '移除履約標的 1', exact: true }).click()
     await submit.click()
     await expect(page.getByText('至少需要一項履約標的。')).toBeVisible()
-    await page.getByRole('button', { name: '新增履約標的' }).click()
+    // Re-read the actual recognition response and register its blank conditions directly.
+    await page.getByRole('button', { name: '重新上傳' }).click()
+    await page.getByLabel('合約文件', { exact: true }).setInputFiles({
+      name: 'original.pdf',
+      mimeType: 'application/pdf',
+      buffer: original,
+    })
+    await page.getByRole('button', { name: '辨識文件' }).click()
+    await page.getByLabel('合約名稱').fill('核對後的合約')
+    await page.getByLabel('目標儲存庫').selectOption(repository.id)
     const item = page.getByRole('group', { name: '履約標的 1', exact: true })
+    await expect(item.getByLabel('履約標的', { exact: true })).toHaveValue('原文服務')
     await item.getByLabel('履約標的', { exact: true }).fill('測試交付')
-    await item.getByLabel('數量', { exact: true }).fill('1')
-    await item.getByLabel('單位', { exact: true }).fill('件')
-    await item.getByLabel('總價（最小貨幣單位）').fill('1000')
-    await item.getByLabel('貨幣代碼').fill('TWD')
-    await item.getByLabel('交付條件').fill('交付文件')
-    await item.getByLabel('驗收條件').fill('確認文件')
+    // Leave both conditions blank; another item preserves explicitly agreed text.
+    await page.getByRole('button', { name: '新增履約標的' }).click()
+    const explicit = page.getByRole('group', { name: '履約標的 2', exact: true })
+    for (const [label, value] of Object.entries({
+      履約標的: '已約定交付',
+      數量: '1',
+      單位: '件',
+      '總價（最小貨幣單位）': '1000',
+      貨幣代碼: 'TWD',
+      交付條件: '交付文件',
+      驗收條件: '確認文件',
+    }))
+      await explicit.getByLabel(label, { exact: true }).fill(value)
     await submit.click()
     await expect(page.getByText('已登錄合約並關聯原始檔案。')).toBeVisible()
 
@@ -96,6 +135,13 @@ scopedTest(
     await page.goto(root + '/contracts')
     await page.getByRole('link', { name: '核對後的合約' }).click()
     await expect(page.getByText('測試交付')).toBeVisible()
+    const unspecified = page
+      .getByRole('listitem')
+      .filter({ has: page.getByText('測試交付', { exact: true }) })
+    await expect(unspecified.getByText('交付：未記載', { exact: true })).toBeVisible()
+    await expect(unspecified.getByText('驗收：未記載', { exact: true })).toBeVisible()
+    await expect(page.getByText('交付：交付文件', { exact: true })).toBeVisible()
+    await expect(page.getByText('驗收：確認文件', { exact: true })).toBeVisible()
     const evidence = page.getByRole('link', { name: /^查看檔案版本 / })
     await evidence.click()
     const url = await page.getByRole('link', { name: '下載 original.pdf' }).getAttribute('href')

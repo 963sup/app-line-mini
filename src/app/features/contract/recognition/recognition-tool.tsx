@@ -95,6 +95,10 @@ const requiredItemText = v.pipe(
   v.check((text) => text.trim().length > 0, '請填寫此欄位。'),
   v.maxLength(512, '請輸入 512 字元以內的內容。'),
 )
+// The recognition schema permits an empty condition while retaining the existing text limit.
+const optionalItemText = v.pipe(v.string(), v.maxLength(512, '請輸入 512 字元以內的內容。'))
+
+/** Validate editable extracted fields before the source operation is submitted. */
 export const recognitionItemSchemas: Record<
   keyof ContractDocument['items'][number],
   v.GenericSchema<string>
@@ -109,6 +113,6 @@ export const recognitionItemSchemas: Record<
   currency: v.pipe(requiredItemText, v.trim(), v.regex(/^[A-Z]{3}$/i, '請輸入三碼貨幣代碼。')),
   name: requiredItemText,
   unit: requiredItemText,
-  delivery: requiredItemText,
-  acceptance: requiredItemText,
+  delivery: optionalItemText,
+  acceptance: optionalItemText,
 }

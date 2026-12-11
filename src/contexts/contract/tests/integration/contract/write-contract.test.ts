@@ -75,7 +75,9 @@ test('正式登錄固定證據版本，並保護 Repository 邊界與重送一�
     { priceMinor: -1 },
     { priceMinor: 1.5 },
     { currency: 'US' },
-    { acceptance: ' ' },
+    { delivery: 'x'.repeat(513) },
+    { acceptance: 'x'.repeat(513) },
+    { name: ' ' },
   ]) {
     const item = { ...input.items[0]!, ...patch }
     assert.deepEqual(
@@ -122,12 +124,13 @@ test('正式登錄固定證據版本，並保護 Repository 邊界與重送一�
     })
     assert.deepEqual(await read.detail(first.contractId), detail)
   }
+  const optionalConditions = { ...input.items[0]!, delivery: '', acceptance: '' }
   const competing = [
-    { ...revision, items: input.items },
+    { ...revision, items: [optionalConditions] },
     {
       ...revision,
       requestId: 'competing-amend',
-      items: [{ ...input.items[0]!, name: 'Other delivery' }],
+      items: [{ ...optionalConditions, name: 'Other delivery' }],
     },
   ]
   const results = await Promise.all(competing.map((intent) => writeContract(intent, true, write)))
@@ -142,10 +145,26 @@ test('正式登錄固定證據版本，並保護 Repository 邊界與重送一�
   assert.deepEqual(revised?.history[1], history[0])
   assert.deepEqual(revised?.history[0]?.baseline.evidence, [input.evidence, revision.evidence])
   assert.equal(revised?.history[0]?.baseline.items[1]?.name, competing[winner]?.items[0]?.name)
+  assert.equal(revised?.history[0]?.baseline.items[1]?.delivery, '')
+  assert.equal(revised?.history[0]?.baseline.items[1]?.acceptance, '')
+  assert.equal(revised?.history[0]?.baseline.items[0]?.delivery, 'Deliver')
+  assert.equal(revised?.history[0]?.baseline.items[0]?.acceptance, 'Inspect')
+  // A new baseline can omit both conditions; it still pins evidence and supports exact replay.
+  const without = { ...input, requestId: 'without-conditions', items: [optionalConditions] }
+  const savedWithout = await writeContract(without, true, write)
+  assert.equal(savedWithout.status, 'ok')
+  assert.deepEqual(await writeContract(without, true, write), savedWithout)
+  assert.deepEqual(await writeContract({ ...without, items: input.items }, true, write), {
+    status: 'conflict',
+  })
+  const missingDetail = await read.detail(savedWithout.contractId)
+  assert.equal(missingDetail?.history[0]?.baseline.items[0]?.delivery, '')
+  assert.equal(missingDetail?.history[0]?.baseline.items[0]?.acceptance, '')
+  assert.deepEqual(missingDetail?.history[0]?.baseline.evidence, [input.evidence])
   await db.doc('repositories/repo').update({ archived: true })
   assert.deepEqual(await writeContract(input, true, write), first)
   assert.deepEqual(await writeContract({ ...input, requestId: 'new' }, true, write), {
     status: 'conflict',
   })
-  assert.equal((await read.list())?.length, 1)
+  assert.equal((await read.list())?.length, 2)
 })

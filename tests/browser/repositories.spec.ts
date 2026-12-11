@@ -290,10 +290,15 @@ scopedTest('Contracts 直接登錄已生效基準並連回證據版本', async (
     單位: '次',
     '總價（最小貨幣單位）': '50',
     貨幣代碼: 'TWD',
-    交付條件: '排程',
     驗收條件: '服務紀錄',
   }))
     await additional.getByLabel(label, { exact: true }).fill(value)
+  // The manual form must accept an independently absent delivery condition.
+  await expect(additional.getByLabel('交付條件', { exact: true })).toHaveJSProperty(
+    'required',
+    false,
+  )
+  await expect(additional.getByLabel('交付條件', { exact: true })).toHaveValue('')
   await page.getByLabel('證據檔案').selectOption({ label: '簽署文件' })
   await page.getByLabel('證據版本').selectOption({ label: '版本 1' })
   await page.getByRole('button', { name: '登錄合約' }).click()
@@ -302,6 +307,12 @@ scopedTest('Contracts 直接登錄已生效基準並連回證據版本', async (
   await expect(page.getByText('生效基準 1 · 甲方／乙方')).toBeVisible()
   await expect(page.getByText('驗收：核對內容')).toBeVisible()
   await expect(page.getByText('驗收：服務紀錄')).toBeVisible()
+  await expect(
+    page
+      .getByRole('listitem')
+      .filter({ hasText: '獨立服務' })
+      .getByText('交付：未記載', { exact: true }),
+  ).toBeVisible()
   const contractUrl = page.url()
   const delivery = page.getByRole('listitem').filter({ hasText: '交付設備' })
   await delivery.getByLabel('同庫 Issue 編號').fill('1')
