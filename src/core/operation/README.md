@@ -50,4 +50,6 @@ HTTP 的 `--status` 必須明確指定；純 RPC 省略。使用 contractJsonEnd
 
 ### 既有解析器遷移
 
-仍有消費者的舊解析器可經 `parsedOperationInput` 組成具名 Schema。各資源／意圖先宣告自己的輸入欄位，再由來源解析器執行既有正規化與拒絕規則，Adapter 必須驗證同一具名契約的結果。此純技術橋接不持有業務分派、資源歸屬或授權政策；新操作優先直接使用來源 Schema。已發布別名不得為同一業務意圖建立重複權威 ID。
+仍有消費者的舊解析器可經 `parsedResourceInput`（`core/resource/input.ts`） 組成具名 Schema。各資源／意圖先宣告自己的輸入欄位，再由來源解析器執行既有正規化與拒絕規則，Adapter 必須驗證同一具名契約的結果。此純技術橋接不持有業務分派、資源歸屬或授權政策；新操作優先直接使用來源 Schema。已發布別名不得為同一業務意圖建立重複權威 ID。
+
+資源欄位的 Valibot 接線限既有 `core/resource/input.ts` 的准入範圍，來源操作的正規化由 Context 提供；`core/operation` 保持框架中立，不擴大 Core 的套件白名單。

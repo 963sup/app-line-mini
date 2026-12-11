@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { parsedOperationInput } from '../../../../../core/operation/parsed-input.ts'
+import { parsedResourceInput } from '../../../../../core/resource/input.ts'
 import { parseManageTeamsInput } from './manage-teams.input.ts'
 import { isOwnerAccountId, isTeamId } from '../../account-selection.ts'
 
@@ -21,7 +21,7 @@ const output = v.union([
 const actions = {
   create: {
     operationId: 'account.team.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         teamId,
@@ -34,7 +34,7 @@ const actions = {
   },
   rename: {
     operationId: 'account.team.rename',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         teamId,
@@ -46,7 +46,7 @@ const actions = {
   },
   delete: {
     operationId: 'account.team.delete',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         teamId,
@@ -57,7 +57,7 @@ const actions = {
   },
   'set-parent': {
     operationId: 'account.team.setParent',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         teamId,
@@ -69,7 +69,7 @@ const actions = {
   },
   affiliate: {
     operationId: 'account.enterpriseAffiliation.attach',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         enterpriseId,
@@ -80,7 +80,7 @@ const actions = {
   },
   detach: {
     operationId: 'account.enterpriseAffiliation.detach',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         enterpriseId,
@@ -91,7 +91,7 @@ const actions = {
   },
   link: {
     operationId: 'account.enterpriseTeamLink.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         teamId,
@@ -102,7 +102,7 @@ const actions = {
   },
   unlink: {
     operationId: 'account.enterpriseTeamLink.delete',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         teamId,

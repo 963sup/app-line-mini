@@ -1,7 +1,6 @@
 import * as v from 'valibot'
-import { parsedOperationInput } from '../../../../../core/operation/parsed-input.ts'
 import { parseManageMilestonesInput } from './manage-milestones.input.ts'
-import { resourceFieldSchema } from '../../../../../core/resource/input.ts'
+import { parsedResourceInput, resourceFieldSchema } from '../../../../../core/resource/input.ts'
 
 const scope = {
   subject: resourceFieldSchema,
@@ -23,7 +22,7 @@ const output = v.object({
 const actions = {
   create: {
     operationId: 'repository.milestone.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         ...fields,
@@ -35,7 +34,7 @@ const actions = {
   },
   edit: {
     operationId: 'repository.milestone.update',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         ...fields,
@@ -47,7 +46,7 @@ const actions = {
   },
   delete: {
     operationId: 'repository.milestone.delete',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         version,
@@ -58,7 +57,7 @@ const actions = {
   },
   close: {
     operationId: 'repository.milestone.close',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         version,
@@ -69,7 +68,7 @@ const actions = {
   },
   reopen: {
     operationId: 'repository.milestone.reopen',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         version,
@@ -80,7 +79,7 @@ const actions = {
   },
   assign: {
     operationId: 'repository.milestoneAssignment.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         issueId,
@@ -92,7 +91,7 @@ const actions = {
   },
   unassign: {
     operationId: 'repository.milestoneAssignment.delete',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         issueId,

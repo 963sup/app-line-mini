@@ -1,7 +1,6 @@
 import * as v from 'valibot'
-import { parsedOperationInput } from '../../../../../core/operation/parsed-input.ts'
 import { parseManageIssueRelationsInput } from './manage-issue-relations.input.ts'
-import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+import { parsedResourceInput, resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
 
 const scope = {
   subject: id,
@@ -20,7 +19,7 @@ const output = v.object({
 const actions = {
   linkSubIssue: {
     operationId: 'repository.subIssue.link',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         kind: v.literal('sub-issue'),
@@ -31,7 +30,7 @@ const actions = {
   },
   unlinkSubIssue: {
     operationId: 'repository.subIssue.unlink',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         kind: v.literal('sub-issue'),
@@ -42,7 +41,7 @@ const actions = {
   },
   reparent: {
     operationId: 'repository.subIssue.reparent',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         kind: v.literal('sub-issue'),
@@ -54,7 +53,7 @@ const actions = {
   },
   linkDependency: {
     operationId: 'repository.issueDependency.link',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         kind: v.literal('blocks'),
@@ -65,7 +64,7 @@ const actions = {
   },
   unlinkDependency: {
     operationId: 'repository.issueDependency.unlink',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         kind: v.literal('blocks'),

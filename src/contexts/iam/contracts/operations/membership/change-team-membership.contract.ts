@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { parsedOperationInput } from '../../../../../core/operation/parsed-input.ts'
+import { parsedResourceInput } from '../../../../../core/resource/input.ts'
 import { parseChangeTeamMembershipInput } from './change-team-membership.input.ts'
 import { isOwnerAccountId, isTeamId } from '../../../../account/contracts/index.ts'
 
@@ -20,7 +20,7 @@ const output = v.union([
 const actions = {
   grant: {
     operationId: 'iam.teamMembership.grant',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         action: v.literal('grant'),
@@ -30,7 +30,7 @@ const actions = {
   },
   revoke: {
     operationId: 'iam.teamMembership.revoke',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         action: v.literal('revoke'),

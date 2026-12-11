@@ -1,7 +1,6 @@
 import * as v from 'valibot'
-import { parsedOperationInput } from '../../../../../core/operation/parsed-input.ts'
 import { parseManageIssueTracesInput } from './manage-issue-traces.input.ts'
-import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+import { parsedResourceInput, resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
 
 const scope = {
   subject: id,
@@ -18,7 +17,7 @@ const output = v.object({
 const actions = {
   link: {
     operationId: 'contract.issueTrace.link',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         action: v.literal('link'),
@@ -28,7 +27,7 @@ const actions = {
   },
   unlink: {
     operationId: 'contract.issueTrace.unlink',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         action: v.literal('unlink'),

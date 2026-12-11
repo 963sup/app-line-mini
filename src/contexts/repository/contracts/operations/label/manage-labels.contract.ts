@@ -1,7 +1,6 @@
 import * as v from 'valibot'
-import { parsedOperationInput } from '../../../../../core/operation/parsed-input.ts'
 import { parseManageLabelsInput } from './manage-labels.input.ts'
-import { resourceFieldSchema } from '../../../../../core/resource/input.ts'
+import { parsedResourceInput, resourceFieldSchema } from '../../../../../core/resource/input.ts'
 
 const scope = {
   subject: resourceFieldSchema,
@@ -26,7 +25,7 @@ const output = v.object({
 const actions = {
   create: {
     operationId: 'repository.label.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         ...fields,
@@ -38,7 +37,7 @@ const actions = {
   },
   edit: {
     operationId: 'repository.label.update',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         ...fields,
@@ -50,7 +49,7 @@ const actions = {
   },
   delete: {
     operationId: 'repository.label.delete',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         version,
@@ -61,7 +60,7 @@ const actions = {
   },
   assign: {
     operationId: 'repository.labelAssignment.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         target,
@@ -72,7 +71,7 @@ const actions = {
   },
   unassign: {
     operationId: 'repository.labelAssignment.delete',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         target,

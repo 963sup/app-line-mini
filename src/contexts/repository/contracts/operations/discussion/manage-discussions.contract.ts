@@ -1,7 +1,6 @@
 import * as v from 'valibot'
-import { parsedOperationInput } from '../../../../../core/operation/parsed-input.ts'
 import { parseManageDiscussionsInput } from './manage-discussions.input.ts'
-import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
+import { parsedResourceInput, resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
 
 const scope = { subject: id, repositoryId: id }
 const version = v.number()
@@ -15,7 +14,7 @@ const output = v.object({
 const actions = {
   'create-category': {
     operationId: 'repository.discussionCategory.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         id,
@@ -28,7 +27,7 @@ const actions = {
   },
   start: {
     operationId: 'repository.discussion.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...scope,
         id,
@@ -42,7 +41,7 @@ const actions = {
   },
   'create-issue': {
     operationId: 'repository.discussion.createIssue',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...discussion,
         id,
@@ -53,7 +52,7 @@ const actions = {
   },
   comment: {
     operationId: 'repository.discussionComment.create',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...discussion,
         id,
@@ -66,7 +65,7 @@ const actions = {
   },
   answer: {
     operationId: 'repository.discussionAnswer.set',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...versionedDiscussion,
         commentId: id,
@@ -77,7 +76,7 @@ const actions = {
   },
   'clear-answer': {
     operationId: 'repository.discussionAnswer.clear',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...versionedDiscussion,
         action: v.literal('clear-answer'),
@@ -87,7 +86,7 @@ const actions = {
   },
   close: {
     operationId: 'repository.discussion.close',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...versionedDiscussion,
         action: v.literal('close'),
@@ -97,7 +96,7 @@ const actions = {
   },
   reopen: {
     operationId: 'repository.discussion.reopen',
-    input: parsedOperationInput(
+    input: parsedResourceInput(
       {
         ...versionedDiscussion,
         action: v.literal('reopen'),
