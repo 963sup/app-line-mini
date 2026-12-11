@@ -1,10 +1,10 @@
+import { contentFileRevisionExists } from '../../../operations/content/file/read-file-reference.server.ts'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import {
   readRepositoryWriteState,
   readRepositorySummary,
   readVisibleIssueSources,
   findRepositoryIssueId,
-  repositoryFileRevisionExists,
 } from '../../../operations/repository/collaboration.server.ts'
 import { contractRecords } from '../../../../infrastructure/persistence/contract/firestore/contract-records.server.ts'
 import { createHash } from 'node:crypto'
@@ -64,7 +64,7 @@ export function firestoreContracts(db: Firestore) {
               return Boolean(
                 repository &&
                 (await withFirestoreTransactionScope(db, transaction, (atomic) =>
-                  repositoryFileRevisionExists(atomic, scope.repositoryId, fileId, revisionId),
+                  contentFileRevisionExists(atomic, scope.repositoryId, fileId, revisionId),
                 )),
               )
             },

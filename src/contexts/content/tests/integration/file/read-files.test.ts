@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
-import { firestoreFiles } from '../../../../../bootstrap/dependencies/repository/firestore/files.server.ts'
+import { firestoreFiles } from '../../../../../bootstrap/dependencies/content/firestore/files.server.ts'
 import { firestoreRepositories } from '../../../../../bootstrap/dependencies/repository/firestore/repository.server.ts'
 import { readFiles } from '../../../application/queries/file/read-files.ts'
 
@@ -20,6 +20,8 @@ test('File 讀取只返回來源庫可讀的資料，撤權後清單及版本均
     subject: 'owner',
     ownerVersion: 1,
   })
+  const reader = firestoreFiles(db).reader('repo', 'member')
+  assert.deepEqual(await readFiles(undefined, reader), { status: 'ok', files: [] })
   const first = await create({
     action: 'create',
     title: 'Evidence',
@@ -27,7 +29,6 @@ test('File 讀取只返回來源庫可讀的資料，撤權後清單及版本均
     requestId: 'first',
   })
   assert.ok(first)
-  const reader = firestoreFiles(db).reader('repo', 'member')
   assert.deepEqual(await readFiles(undefined, reader), {
     status: 'ok',
     files: [{ id: first.revisionId, fileId: first.fileId, version: 1, title: 'Evidence' }],
@@ -36,7 +37,7 @@ test('File 讀取只返回來源庫可讀的資料，撤權後清單及版本均
     status: 'not-found',
   })
   await account.update({ version: 2, members: ['owner'] })
-  assert.deepEqual(await readFiles(undefined, reader), { status: 'ok', files: [] })
+  assert.deepEqual(await readFiles(undefined, reader), { status: 'not-found' })
   assert.deepEqual(await readFiles(first.fileId, reader), { status: 'not-found' })
   assert.equal(
     await create({

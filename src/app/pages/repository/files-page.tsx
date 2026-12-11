@@ -1,4 +1,4 @@
-import { RepositoryFiles } from '../../features/repository'
+import { RepositoryFiles } from '../../features/content/file'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
 export function RepositoryFilesPage({

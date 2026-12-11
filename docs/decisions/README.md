@@ -43,6 +43,7 @@
 | <a id="decision-0020"></a>[0020](accepted/0020-schedule-source-and-calendar.md) | Schedule | 正式排程與來源期限如何共存？ |
 | <a id="decision-0021"></a>[0021](accepted/0021-cross-context-capability-governance.md) | IAM／Analytics／Automation | 跨域功能如何統一治理、通知與報表？ |
 | <a id="decision-0022"></a>[0022](accepted/0022-context-activation.md) | 七個啟用 Context | 首批能力如何生效，現行群聊如何單一移交？ |
+| <a id="decision-0023"></a>[0023](accepted/0023-content-file-ownership.md) | Content／Repository | 庫內檔案與固定版次由誰持有？ |
 
 ## 已查證的技術依據
 

@@ -22,7 +22,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 | --- | --- | --- | --- |
 | Account | identity 身分、ownership 治理、team 團隊與企業歸附、profile 個人資料、follow 追蹤、gist 個人庫、sponsors 刊登、achievement 成就 | User、Enterprise、Organization、Team | 個人入口可操作，治理與團隊從 Demo 資源頁操作 |
 | IAM | authorization 資格評估、membership 名冊與 Team 成員、access-invitation 邀請及接受 | User、Enterprise、Organization、Team、Repository | 組織人員與邀請可操作，庫角色從庫設定操作 |
-| Repository | repository 容器與歸屬、issue 工作、issue-relation-graph 關係、discussion 討論、label 標籤、milestone 里程碑、file 文件、wiki 版本、activity 出勤、contribution 貢獻、pulse 活動概況、actions 執行紀錄 | User／Organization 擁有 Repository，Team 依授權參與 | 從儲存庫入口使用正式分頁 |
+| Repository | repository 容器與歸屬、issue 工作、issue-relation-graph 關係、discussion 討論、label 標籤、milestone 里程碑、file 文件、wiki 版本、activity 出勤、contribution 貢獻、pulse 活動概況、actions 執行紀錄 | User／Organization 擁有 Repository，Team 依授權參與 | 從儲存庫入口使用正式分頁，檔案從 Content → Files 進入 Content File |
 | Project | project 容器、project-item 規劃與草稿、project-view 視圖、repository-link 導覽關係、task 待辦 | User／Organization 擁有 Project，Repository 提供工作或待辦來源 | 待辦從 Tools 操作，規劃與關聯從 Demo 專案操作 |
 | Contract | contract 固定版本的合約、標的、證據與追溯 | Repository | 辨識與登錄可操作，資料管理從 Repository 合約頁進入 |
 | Notification | inbox 收件匣、delivery 群組派送 | User、Repository、群組綁定資源 | 收件匣可操作，群組派送需要適用渠道與授權 |
@@ -30,7 +30,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 | Explore | discovery 瀏覽、搜尋與已授權資源 | User 與具名查詢範圍 | 可操作 |
 | Conversation | conversation 收集與審核、confirmed-item 確認事項、daily-digest 摘要 | 已授權 Repository 群組政策及其管理者 | 時間軸、聊天匯入及附件入口已接，群聊政策及派送另行驗收 |
 | Automation | follow-up 後續工作、reminder-trigger 提醒觸發 | 來源與目的 Repository、適用摘要政策 | 部分，正式後續工作 API 已接，規則管理 UI 待接 |
-| Content | announcement 公告發布、修訂及撤回 | Repository | 可操作 |
+| Content | announcement 公告發布、修訂及撤回，file 版次、上傳與下載 | Repository | 公告可從 Tools 操作，檔案從 Content → Files 操作 |
 | Analytics | organization-visibility 組織可見資源統計 | Organization 及當前觀看者 | 選組織後可開啟洞察，通用報表管理待具體用例 |
 | Schedule | appointment 正式行程、calendar-entry 日期行程及提醒 | Repository | 日期行程、提醒及正式行程可操作。正式行程按 ID 查閱，週期排程待實作 |
 | Finance | expense-claim 固定收據、申報與獨立核銷 | Organization 的 Repository | 可操作 |

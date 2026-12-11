@@ -2,7 +2,7 @@
 
 [0022](../README.md#decision-0022) 已採納純文字獨立公告及撤回。本案其餘範圍依下文持續裁決。
 
-**現行做法**　庫內可重用的原檔已有 Repository File Revision。群聊附件的解析授權只涵蓋當次政策允許的用途。
+**現行做法**　庫內可重用的原檔由 Content File Revision 持有，見 [0023](../README.md#decision-0023)。群聊附件的解析授權只涵蓋當次政策允許的用途。
 
 **待決事項**　先選定需要獨立保管的內容用途與保管方，再核定取得、發布、再利用、保存期限、保留約束與清除權。
 
@@ -14,7 +14,7 @@
 
 ## Content 的業務邊界
 
-內容先按用途和生命週期定位。庫內 Wiki、Discussion、Issue 內容及 File Revision 由 Repository 管理；個人 Gist 由 Account 管理；Project 草稿、Interaction 訊息與解析結果、Knowledge 的驗證主張分別由其來源維護。可重用的內容資產可以是文字、結構化內容、媒體或檔案。是否建立 Content 資產取決於有沒有明示接收與版控責任、再利用契約、可見性和保存承諾。
+內容先按用途和生命週期定位。庫內 Wiki、Discussion 與 Issue 內容由 Repository 管理，File Revision 由 Content 管理；個人 Gist 由 Account 管理；Project 草稿、Interaction 訊息與解析結果、Knowledge 的驗證主張分別由其來源維護。可重用的內容資產可以是文字、結構化內容、媒體或檔案。是否建立 Content 資產取決於有沒有明示接收與版控責任、再利用契約、可見性和保存承諾。
 
 | 能力 | 所有權與政策 |
 | --- | --- |

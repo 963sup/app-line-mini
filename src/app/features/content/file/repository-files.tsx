@@ -19,7 +19,7 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { run as readFiles } from '../../../../routes/functions/repository/file/read-files.functions'
 import { run as writeFile } from '../../../../routes/functions/repository/file/write-file.functions'
-import { maxFileBytes } from '../../../../contexts/repository/contracts/client.ts'
+import { maxFileBytes } from '../../../../contexts/content/contracts/client.ts'
 
 type Scope = { subject: string; repositoryId: string }
 

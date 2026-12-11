@@ -106,11 +106,11 @@ Participants 由可見活動或 Issue 的作者、指派、留言推導，不持
 
 Actions 的手動觸發、重跑與取消須先有核定的 Workflow 與執行權限。現行讀取範圍及後續啟用條件見 [Repository Actions 領域契約](domain/actions/README.md)。
 
-[File 領域契約](domain/file/README.md)
+Repository 的 Issue 持有證據關係。固定檔案版次由 [Content File](../content/domain/file/README.md) 驗證。
 
 [洞察（Pulse）領域契約](domain/pulse/README.md)
 
-**模組決策。** 保留容器治理與各來源資源。將跨庫 Issue 關係分為 Repository 內的具名模組，圖上的不變量與單筆 Issue 的狀態分別裁決；打卡場次與活動統計分開命名。庫內 Actions、File 與 Wiki 各有實際消費者，跨資源自動化、獨立保管及知識發布仍依候選章程啟動。[模組與交易](model.md#模組裁定)
+**模組決策。** 保留容器治理與各來源資源。將跨庫 Issue 關係分為 Repository 內的具名模組，圖上的不變量與單筆 Issue 的狀態分別裁決；打卡場次與活動統計分開命名。庫內 Actions 與 Wiki 各有實際消費者，跨資源自動化、獨立保管及知識發布仍依候選章程啟動。[模組與交易](model.md#模組裁定)
 
 **能力與事實邊界。** 庫容器設定歸屬與存取範圍，Issue、Discussion、Wiki、File、Label、Milestone 及出勤各維持自己的身分及狀態。跨庫 Issue 關係以來源／目標及圖版本判定；關閉或移轉單一來源資源按各自交易處理。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
 

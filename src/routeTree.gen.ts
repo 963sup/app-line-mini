@@ -77,6 +77,7 @@ import { Route as MiniAppProjectsOwnerIdProjectNumberSettingsRouteRouteImport } 
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/index'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/actions/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/activity/route'
+import { Route as MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/content/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/insights/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdIssuesRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/issues/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdLabelsRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/labels/route'
@@ -88,6 +89,7 @@ import { Route as MiniAppRepositoriesOwnerIdRepositoryIdViewsRouteRouteImport } 
 import { Route as MiniAppOrganizationsOrganizationIdTeamsTeamIdChar123TeamPageChar125RouteRouteImport } from './routes/_mini-app/organizations/$organizationId/teams/$teamId/{-$teamPage}/route'
 import { Route as MiniAppProjectsOwnerIdProjectNumberViewsViewIdRouteRouteImport } from './routes/_mini-app/projects/$ownerId/$projectNumber/views/$viewId/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/actions/index'
+import { Route as MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/content/index'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/contracts/index'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdContractsContractIdRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/contracts/$contractId/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdDiscussionsIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/discussions/index'
@@ -104,6 +106,8 @@ import { Route as MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRouteImport
 import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/index'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/route'
 import { Route as MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId/route'
+import { Route as MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/content/files/index'
+import { Route as MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRouteImport } from './routes/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}/route'
 import { Route as ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRouteImport } from './routes/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments/route'
 
@@ -493,6 +497,12 @@ const MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRoute =
     path: '/activity',
     getParentRoute: () => MiniAppRepositoriesOwnerIdRepositoryIdRouteRoute,
   } as any)
+const MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute =
+  MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteImport.update({
+    id: '/content',
+    path: '/content',
+    getParentRoute: () => MiniAppRepositoriesOwnerIdRepositoryIdRouteRoute,
+  } as any)
 const MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRoute =
   MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRouteImport.update({
     id: '/insights',
@@ -561,6 +571,13 @@ const MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRoute =
     path: '/',
     getParentRoute: () =>
       MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRoute,
+  } as any)
+const MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute =
+  MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () =>
+      MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute,
   } as any)
 const MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRoute =
   MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRouteImport.update({
@@ -674,6 +691,22 @@ const MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRoute =
         MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRoute,
     } as any,
   )
+const MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute =
+  MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRouteImport.update({
+    id: '/files/',
+    path: '/files/',
+    getParentRoute: () =>
+      MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute,
+  } as any)
+const MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute =
+  MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRouteImport.update(
+    {
+      id: '/files/$fileId',
+      path: '/files/$fileId',
+      getParentRoute: () =>
+        MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute,
+    } as any,
+  )
 const ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute =
   ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRouteImport.update(
     {
@@ -758,6 +791,7 @@ export interface FileRoutesByFullPath {
   '/projects/$ownerId/$projectNumber/settings': typeof MiniAppProjectsOwnerIdProjectNumberSettingsRouteRoute
   '/repositories/$ownerId/$repositoryId/actions': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId/activity': typeof MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRoute
+  '/repositories/$ownerId/$repositoryId/content': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId/insights': typeof MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId/issues': typeof MiniAppRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId/labels': typeof MiniAppRepositoriesOwnerIdRepositoryIdLabelsRouteRoute
@@ -779,6 +813,7 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId/actions/': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRoute
+  '/repositories/$ownerId/$repositoryId/content/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute
   '/repositories/$ownerId/$repositoryId/contracts/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRoute
   '/repositories/$ownerId/$repositoryId/discussions/': typeof MiniAppRepositoriesOwnerIdRepositoryIdDiscussionsIndexRoute
   '/repositories/$ownerId/$repositoryId/files/': typeof MiniAppRepositoriesOwnerIdRepositoryIdFilesIndexRoute
@@ -787,8 +822,10 @@ export interface FileRoutesByFullPath {
   '/repositories/$ownerId/$repositoryId/wiki/': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiIndexRoute
   '/api/repositories/$ownerId/$repositoryId/issues/': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRoute
+  '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
+  '/repositories/$ownerId/$repositoryId/content/files/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute
 }
 export interface FileRoutesByTo {
   '/dashboard': typeof MiniAppDashboardRouteRoute
@@ -870,6 +907,7 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/wiki/$slug': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/repositories/$ownerId/$repositoryId/actions': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRoute
+  '/repositories/$ownerId/$repositoryId/content': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute
   '/repositories/$ownerId/$repositoryId/contracts': typeof MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRoute
   '/repositories/$ownerId/$repositoryId/discussions': typeof MiniAppRepositoriesOwnerIdRepositoryIdDiscussionsIndexRoute
   '/repositories/$ownerId/$repositoryId/files': typeof MiniAppRepositoriesOwnerIdRepositoryIdFilesIndexRoute
@@ -878,8 +916,10 @@ export interface FileRoutesByTo {
   '/repositories/$ownerId/$repositoryId/wiki': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiIndexRoute
   '/api/repositories/$ownerId/$repositoryId/issues': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRoute
+  '/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
+  '/repositories/$ownerId/$repositoryId/content/files': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -949,6 +989,7 @@ export interface FileRoutesById {
   '/_mini-app/projects/$ownerId/$projectNumber/settings': typeof MiniAppProjectsOwnerIdProjectNumberSettingsRouteRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRouteWithChildren
   '/_mini-app/repositories/$ownerId/$repositoryId/activity': typeof MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteWithChildren
   '/_mini-app/repositories/$ownerId/$repositoryId/insights': typeof MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRouteWithChildren
   '/_mini-app/repositories/$ownerId/$repositoryId/issues': typeof MiniAppRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren
   '/_mini-app/repositories/$ownerId/$repositoryId/labels': typeof MiniAppRepositoriesOwnerIdRepositoryIdLabelsRouteRoute
@@ -970,6 +1011,7 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiSlugRouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberRouteRouteWithChildren
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/contracts/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContractsIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/discussions/': typeof MiniAppRepositoriesOwnerIdRepositoryIdDiscussionsIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/files/': typeof MiniAppRepositoriesOwnerIdRepositoryIdFilesIndexRoute
@@ -978,8 +1020,10 @@ export interface FileRoutesById {
   '/_mini-app/repositories/$ownerId/$repositoryId/wiki/': typeof MiniAppRepositoriesOwnerIdRepositoryIdWikiIndexRoute
   '/api/repositories/$ownerId/$repositoryId/issues/': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIndexRoute
   '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId': typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute
   '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': typeof ApiRepositoriesOwnerIdRepositoryIdActionsRunsChar123RunIdChar125RouteRoute
   '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments': typeof ApiRepositoriesOwnerIdRepositoryIdIssuesIssueNumberCommentsRouteRoute
+  '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -1049,6 +1093,7 @@ export interface FileRouteTypes {
     | '/projects/$ownerId/$projectNumber/settings'
     | '/repositories/$ownerId/$repositoryId/actions'
     | '/repositories/$ownerId/$repositoryId/activity'
+    | '/repositories/$ownerId/$repositoryId/content'
     | '/repositories/$ownerId/$repositoryId/insights'
     | '/repositories/$ownerId/$repositoryId/issues'
     | '/repositories/$ownerId/$repositoryId/labels'
@@ -1070,6 +1115,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/wiki/$slug'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/repositories/$ownerId/$repositoryId/actions/'
+    | '/repositories/$ownerId/$repositoryId/content/'
     | '/repositories/$ownerId/$repositoryId/contracts/'
     | '/repositories/$ownerId/$repositoryId/discussions/'
     | '/repositories/$ownerId/$repositoryId/files/'
@@ -1078,8 +1124,10 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/wiki/'
     | '/api/repositories/$ownerId/$repositoryId/issues/'
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
+    | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
     | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
+    | '/repositories/$ownerId/$repositoryId/content/files/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/dashboard'
@@ -1161,6 +1209,7 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/wiki/$slug'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/repositories/$ownerId/$repositoryId/actions'
+    | '/repositories/$ownerId/$repositoryId/content'
     | '/repositories/$ownerId/$repositoryId/contracts'
     | '/repositories/$ownerId/$repositoryId/discussions'
     | '/repositories/$ownerId/$repositoryId/files'
@@ -1169,8 +1218,10 @@ export interface FileRouteTypes {
     | '/repositories/$ownerId/$repositoryId/wiki'
     | '/api/repositories/$ownerId/$repositoryId/issues'
     | '/repositories/$ownerId/$repositoryId/actions/runs/$runId'
+    | '/repositories/$ownerId/$repositoryId/content/files/$fileId'
     | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
+    | '/repositories/$ownerId/$repositoryId/content/files'
   id:
     | '__root__'
     | '/_mini-app'
@@ -1239,6 +1290,7 @@ export interface FileRouteTypes {
     | '/_mini-app/projects/$ownerId/$projectNumber/settings'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions'
     | '/_mini-app/repositories/$ownerId/$repositoryId/activity'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/content'
     | '/_mini-app/repositories/$ownerId/$repositoryId/insights'
     | '/_mini-app/repositories/$ownerId/$repositoryId/issues'
     | '/_mini-app/repositories/$ownerId/$repositoryId/labels'
@@ -1260,6 +1312,7 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/wiki/$slug'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/content/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/contracts/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/discussions/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/files/'
@@ -1268,8 +1321,10 @@ export interface FileRouteTypes {
     | '/_mini-app/repositories/$ownerId/$repositoryId/wiki/'
     | '/api/repositories/$ownerId/$repositoryId/issues/'
     | '/_mini-app/repositories/$ownerId/$repositoryId/actions/runs/$runId'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId'
     | '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
     | '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber/comments'
+    | '/_mini-app/repositories/$ownerId/$repositoryId/content/files/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -1785,6 +1840,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRouteImport
       parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdRouteRoute
     }
+    '/_mini-app/repositories/$ownerId/$repositoryId/content': {
+      id: '/_mini-app/repositories/$ownerId/$repositoryId/content'
+      path: '/content'
+      fullPath: '/repositories/$ownerId/$repositoryId/content'
+      preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteImport
+      parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdRouteRoute
+    }
     '/_mini-app/repositories/$ownerId/$repositoryId/insights': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/insights'
       path: '/insights'
@@ -1861,6 +1923,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/repositories/$ownerId/$repositoryId/actions/'
       preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsIndexRouteImport
       parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRoute
+    }
+    '/_mini-app/repositories/$ownerId/$repositoryId/content/': {
+      id: '/_mini-app/repositories/$ownerId/$repositoryId/content/'
+      path: '/'
+      fullPath: '/repositories/$ownerId/$repositoryId/content/'
+      preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRouteImport
+      parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute
     }
     '/_mini-app/repositories/$ownerId/$repositoryId/contracts/': {
       id: '/_mini-app/repositories/$ownerId/$repositoryId/contracts/'
@@ -1974,6 +2043,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRunsRunIdRouteRouteImport
       parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRoute
     }
+    '/_mini-app/repositories/$ownerId/$repositoryId/content/files/': {
+      id: '/_mini-app/repositories/$ownerId/$repositoryId/content/files/'
+      path: '/files'
+      fullPath: '/repositories/$ownerId/$repositoryId/content/files/'
+      preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRouteImport
+      parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute
+    }
+    '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId': {
+      id: '/_mini-app/repositories/$ownerId/$repositoryId/content/files/$fileId'
+      path: '/files/$fileId'
+      fullPath: '/repositories/$ownerId/$repositoryId/content/files/$fileId'
+      preLoaderRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRouteImport
+      parentRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute
+    }
     '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}': {
       id: '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
       path: '/api/repositories/$ownerId/$repositoryId/actions/runs/{-$runId}'
@@ -2083,6 +2166,27 @@ const MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRouteWithChildren =
     MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRouteChildren,
   )
 
+interface MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteChildren {
+  MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute
+  MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute
+  MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute
+}
+
+const MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteChildren: MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteChildren =
+  {
+    MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute:
+      MiniAppRepositoriesOwnerIdRepositoryIdContentIndexRoute,
+    MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute:
+      MiniAppRepositoriesOwnerIdRepositoryIdContentFilesFileIdRouteRoute,
+    MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute:
+      MiniAppRepositoriesOwnerIdRepositoryIdContentFilesIndexRoute,
+  }
+
+const MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteWithChildren =
+  MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute._addFileChildren(
+    MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteChildren,
+  )
+
 interface MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRouteChildren {
   MiniAppRepositoriesOwnerIdRepositoryIdInsightsSectionRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdInsightsSectionRouteRoute
   MiniAppRepositoriesOwnerIdRepositoryIdInsightsActivityRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdInsightsActivityRouteRoute
@@ -2125,6 +2229,7 @@ const MiniAppRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren =
 interface MiniAppRepositoriesOwnerIdRepositoryIdRouteRouteChildren {
   MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRouteWithChildren
   MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRoute
+  MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteWithChildren
   MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRouteWithChildren
   MiniAppRepositoriesOwnerIdRepositoryIdIssuesRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdIssuesRouteRouteWithChildren
   MiniAppRepositoriesOwnerIdRepositoryIdLabelsRouteRoute: typeof MiniAppRepositoriesOwnerIdRepositoryIdLabelsRouteRoute
@@ -2150,6 +2255,8 @@ const MiniAppRepositoriesOwnerIdRepositoryIdRouteRouteChildren: MiniAppRepositor
       MiniAppRepositoriesOwnerIdRepositoryIdActionsRouteRouteWithChildren,
     MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRoute:
       MiniAppRepositoriesOwnerIdRepositoryIdActivityRouteRoute,
+    MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRoute:
+      MiniAppRepositoriesOwnerIdRepositoryIdContentRouteRouteWithChildren,
     MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRoute:
       MiniAppRepositoriesOwnerIdRepositoryIdInsightsRouteRouteWithChildren,
     MiniAppRepositoriesOwnerIdRepositoryIdIssuesRouteRoute:

@@ -1,3 +1,4 @@
+import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { createHash } from 'node:crypto'
 import {
@@ -24,10 +25,7 @@ import { calendarEntryStore } from '../../../infrastructure/persistence/schedule
 import { restrictedAnnouncementStore } from '../../../infrastructure/persistence/content/firestore/restricted-announcement.server.ts'
 import { expenseDraftStore } from '../../../infrastructure/persistence/finance/firestore/expense-draft.server.ts'
 import { expenseClaimStore } from '../../../infrastructure/persistence/finance/firestore/expense-claim.server.ts'
-import {
-  readRepositorySummary,
-  repositoryFileRevisionExists,
-} from '../repository/collaboration.server.ts'
+import { readRepositorySummary } from '../repository/collaboration.server.ts'
 
 /** Each destination receives its own authorized command under the source review's transaction. */
 export async function conversationToolOperations(
@@ -163,7 +161,7 @@ export async function conversationToolOperations(
         location,
         expenseDraftStore(db, tx, location),
         expenseClaimStore(db, tx, { ...location, id: conversationClaimId(id) }, ownerGeneration),
-        (ref) => repositoryFileRevisionExists(scope, repositoryId, ref.fileId, ref.revisionId),
+        (ref) => contentFileRevisionExists(scope, repositoryId, ref.fileId, ref.revisionId),
       )
       if (result.status !== 'ok') return result
       const { title, amount, currency } = result.record

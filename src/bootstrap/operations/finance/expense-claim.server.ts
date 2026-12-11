@@ -1,3 +1,4 @@
+import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import {
   manageExpenseClaim,
@@ -6,10 +7,7 @@ import {
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { withFirestoreTransactionScope } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { expenseClaimStore } from '../../../infrastructure/persistence/finance/firestore/expense-claim.server.ts'
-import {
-  readRepositorySummary,
-  repositoryFileRevisionExists,
-} from '../repository/collaboration.server.ts'
+import { readRepositorySummary } from '../repository/collaboration.server.ts'
 
 export function performExpenseClaim(
   { subject }: Principal,
@@ -31,8 +29,7 @@ export function performExpenseClaim(
           subject,
         },
         expenseClaimStore(db, tx, command, repository.ownerGeneration),
-        (ref) =>
-          repositoryFileRevisionExists(scope, command.repositoryId, ref.fileId, ref.revisionId),
+        (ref) => contentFileRevisionExists(scope, command.repositoryId, ref.fileId, ref.revisionId),
       )
     }),
   )

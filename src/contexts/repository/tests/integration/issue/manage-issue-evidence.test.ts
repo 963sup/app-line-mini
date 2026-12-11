@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
-import { firestoreFiles } from '../../../../../bootstrap/dependencies/repository/firestore/files.server.ts'
+import { issueEvidenceWriter } from '../../../../../bootstrap/dependencies/repository/firestore/issue-evidence.server.ts'
 import { firestoreIssues } from '../../../../../bootstrap/dependencies/repository/firestore/issue.server.ts'
 import { manageIssueEvidence } from '../../../application/commands/issue/manage-issue-evidence.ts'
 
@@ -30,7 +30,7 @@ test('Issue 固定引用同庫版本，拒絕錯庫與封存寫入，撤權隱�
     }),
   ])
   const scope = { repositoryId: 'r', ownerId: 'owner', ownerVersion: null, subject: 'owner' }
-  const write = firestoreFiles(db).evidenceWriter(scope)
+  const write = issueEvidenceWriter(db, scope)
   const ref = { action: 'link', issueId: 'i', fileId: 'doc', revisionId: '1' } as const
   assert.equal((await manageIssueEvidence(ref, false, write)).status, 'forbidden')
   assert.equal(await write({ ...ref, fileId: 'foreign', revisionId: '2' }), false)

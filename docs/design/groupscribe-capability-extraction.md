@@ -736,7 +736,7 @@ PYTHON
 [grid]: https://github.com/0rigind1865-bit/GroupScribe/blob/9be781887cf9c5fd9e51f5e927e0f230c1ed9c07/src/core/grid.ts
 [fs]: ../../src/infrastructure/persistence/conversation/firestore/conversation.server.ts
 [objects]: ../../src/infrastructure/integrations/firebase/server/storage/objects.server.ts
-[rfile]: ../../src/bootstrap/operations/repository/file/write-file.server.ts
+[rfile]: ../../src/bootstrap/operations/content/file/write-file.server.ts
 [jobs]: ../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts
 [outbox]: ../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts
 [daily]: ../../src/bootstrap/operations/line-messaging/conversation-digest.server.ts

@@ -26,7 +26,7 @@ function RoutePage() {
       )}
       renderEvidence={({ fileId, revisionId }) => (
         <Link
-          to="/repositories/$ownerId/$repositoryId/files/$fileId"
+          to="/repositories/$ownerId/$repositoryId/content/files/$fileId"
           params={{ ownerId, repositoryId, fileId }}
           hash={revisionId}
         >

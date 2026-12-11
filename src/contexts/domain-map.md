@@ -74,7 +74,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Explore | 依授權探索、搜尋與瀏覽資源；索引及選集依交付狀態 | 來源資源權威、來源授權與業務狀態 | [章程](explore/CONTEXT.md) · [詞彙](explore/language.md) |
 | Conversation | 收集授權、來源、候選、人工決策、失效、已確認事項、摘要訂閱 | 外部綁定、目的領域的正式資料                           | [章程](conversation/CONTEXT.md) · [詞彙](conversation/language.md) |
 | Automation | 同帳戶跨庫後續工作與 Run | Repository Actions、各來源用例、LINE 交付與技術租約    | [章程](automation/CONTEXT.md) · [詞彙](automation/language.md)     |
-| Content | 獨立文字公告、固定版次及撤回 | Repository File、Contract 履約認定及知識發布           | [章程](content/CONTEXT.md) · [詞彙](content/language.md)           |
+| Content | 獨立文字公告、庫內檔案及不可變版次 | Repository 資源授權、Contract 履約認定及知識發布           | [章程](content/CONTEXT.md) · [詞彙](content/language.md)           |
 | Analytics | 組織可見資源觀測口徑與計數 | 來源業務事實、財務對帳及 Explore 搜尋                  | [章程](analytics/CONTEXT.md) · [詞彙](analytics/language.md)       |
 | Schedule | 正式單次行程與時間承諾 | 期限、聊天提案、Notification 派送時間                  | [章程](schedule/CONTEXT.md) · [詞彙](schedule/language.md)         |
 | Finance | 具同庫固定收據的組織費用及獨立核銷 | 聊天報帳列、履約認定、外部金流                         | [章程](finance/CONTEXT.md) · [詞彙](finance/language.md)           |
@@ -127,7 +127,8 @@ Explore 與 Analytics 透過上述來源契約解析、篩選或聚合；索引�
 | IAM | Account、Repository | 同交易核銷：IAM 驗本次邀請的狀態與世代，Account 或 Repository 寫入各自的授權事實，結果與授權共同成立。 |
 | IAM | Notification、Explore | 當下來源授權；撤權不因通知或搜尋索引延遲而失效 |
 | Repository | Project | 來源 Issue 與穩定識別；Project 收錄不移轉來源事實 |
-| Repository | Contract | Repository 歸屬、授權、File Revision 證據與 Issue 工作追溯。合約詳情以同一快照解析來源讀權、基準及追溯；履約認定屬 Contract |
+| Repository | Contract | Repository 歸屬、授權與 Issue 工作追溯。合約詳情以同一快照解析來源讀權、基準及追溯；履約認定屬 Contract |
+| Content | Repository、Contract、Finance、Knowledge、Conversation | 透過具名 Content 入口取得同庫固定版次、檔案存在性及最新檔名。消費者沿用原交易重驗來源資格。 |
 | Repository | Account | 已提交的 `issue.closed` 經事件訂閱送交 Account 判定首次完成成就。Repository 自己的 Actions Run 有獨立消費結果。[訂閱組裝](../bootstrap/events/repository-event-bus.server.ts) |
 | Repository | Notification | Issue 指派及關閉等已定義來源事件；消費方依當下資格處理 |
 | Interaction | Notification | 外部群組綁定與有效能力；通知派送資格屬 Notification |
@@ -163,15 +164,15 @@ Explore 與 Analytics 透過上述來源契約解析、篩選或聚合；索引�
 | --- | --- | --- |
 | [Account](account/model.md) | `identity` 身分綁定；`ownership` 名冊與 Owner；`team` 團隊、企業歸附及連結；`profile` 資料與狀態；`follow` 追蹤；`gist` 個人庫；`sponsors` 刊登、收藏；`achievement` 首次成就。Directory 組合讀取。 | 帳戶治理以帳戶版本守住名冊與 Owner 交集；歸附由組織寫入並核對企業端。身分綁定、Gist 版本／容量、追蹤配對、刊登／收藏及徽章各自有範圍。消費 Repository 的關閉事實。 |
 | [IAM](iam/model.md) | `authorization` 存取評估；`membership` 成員與 Team 資格異動；`access-invitation` 邀請與核銷。 | 資格從來源事實計算。Account 寫名冊，Repository 寫庫角色，IAM 管邀請與 attempt。核銷與來源 Grant 同交易。 |
-| [Repository](repository/model.md) | `repository` 庫與歸屬、存取指派；`issue` 工作與證據；`issue-relation-graph` 父子／依賴；`discussion` 討論與答案；`label` 標籤；`milestone` 里程碑；`file` 文件版次；`wiki` 頁面版次；`activity` 出勤；`contribution`、`pulse` 依來源統計；`actions` 流程與 Run。星標與私人清單沿用具名用例。 | 容器、Issue、討論、檔案及 Wiki 依各自識別與版本；關係圖以類型版本同步多端；出勤按作用域與參與者保護唯一開放場次。Repository 提供同交易的讀權、歸屬與 File Revision 事實，執行 Issue 建立並發布指派／關閉／出勤。庫內 Workflow Run 屬 Actions。 |
+| [Repository](repository/model.md) | `repository` 庫與歸屬、存取指派；`issue` 工作與證據；`issue-relation-graph` 父子／依賴；`discussion` 討論與答案；`label` 標籤；`milestone` 里程碑；`wiki` 頁面版次；`activity` 出勤；`contribution`、`pulse` 依來源統計；`actions` 流程與 Run。星標與私人清單沿用具名用例。 | 容器、Issue、討論及 Wiki 依各自識別與版本；關係圖以類型版本同步多端；出勤按作用域與參與者保護唯一開放場次。Repository 提供同交易的讀權與歸屬，執行 Issue 建立並發布指派／關閉／出勤。證據版次經 Content 查證。庫內 Workflow Run 屬 Actions。 |
 | [Project](project/model.md) | `project` 容器；`project-item` 規劃收錄及草稿；`project-view` 視圖；`repository-link` 同 Owner 導覽；task 獨立工作清單。 | Item 原身分在轉正交易中保留；草稿轉正消費 Repository 的來源 Issue 建立契約，目的庫資格由來源查核。視圖按設定版本，清單按看得見的來源投影。導覽連結的同 Owner 條件獨立於跨庫收錄。 |
-| [Contract](contract/model.md) | `contract` 合約基準，含標的與證據；Issue Trace 由具名關係用例維護。 | Contract 的登錄與修訂使用版本及收據；Evidence 固定引用同庫 Repository 檔案版次。Trace 維護標的配對，來源 Issue 的關閉不形成履約結果。 |
+| [Contract](contract/model.md) | `contract` 合約基準，含標的與證據；Issue Trace 由具名關係用例維護。 | Contract 的登錄與修訂使用版本及收據；Evidence 固定引用同庫 Content 檔案版次。Trace 維護標的配對，來源 Issue 的關閉不形成履約結果。 |
 | [Notification](notification/model.md) | `inbox` 收件匣；`delivery` 群組派送政策；Repository Watch 沿用訂閱接線。 | 收件者／庫／Issue 識別通知串，Watch 以收件者與庫識別。Repository 發布事件，Interaction 提供綁定與能力時點，Notification 判斷入列與派送。 |
 | [Interaction](interaction/model.md) | 綁定 binding、能力 capability、渠道交互 interaction。 | 綁定以資源歸屬世代和事件作用域查核，提供在席及渠道能力。Repository 決定正式出勤。 |
 | [Explore](explore/model.md) | `discovery` 資源探索，提供搜尋與瀏覽的標題比較、比對及排序。 | 無寫入聚合；依 Account、Repository、Project 的有權來源即時組合。 |
 | [Conversation](conversation/model.md) | 群聊 conversation、已確認事項 confirmed-item、每日摘要 daily-digest。 | 原文、修訂、候選、審核事實、訂閱與游標在同一政策快照內維護。附件處理在交易外，提交按政策世代與來源版本重驗。 |
 | [Automation](automation/model.md) | 後續工作 follow-up、提醒觸發 reminder-trigger。 | 執行按來源與目的歸屬世代查核。Automation Run 和 Repository 的目的 Issue 共用一次提交。 |
-| [Content](content/model.md) | 文字公告 announcement。 | 固定首版、已發布 → 已撤回，依來源讀權及原歸屬世代披露。 |
+| [Content](content/model.md) | 文字公告 announcement、庫內檔案及固定版次 file。 | 公告依來源讀權及原歸屬世代披露；File 保護固定版本，讀寫沿用來源庫資格。 |
 | [Analytics](analytics/model.md) | 組織可見資源 organization-visibility。 | 域服務只計算兩份已授權的結果，無持久根。 |
 | [Schedule](schedule/model.md) | 單次正式行程 appointment、日期安排 calendar-entry。 | 行程根保護版次、UTC 時段與取消終態，提交依原歸屬世代。 |
 | [Finance](finance/model.md) | 費用核銷 expense-claim。 | 原幣及收據版次固定，核銷由另一位現行 Owner 提交。調閱依組織成員資格、來源及原歸屬世代。 |

@@ -7,8 +7,6 @@ export type {
   DiscussionReader,
   DiscussionSummary,
 } from '../application/ports/out/discussion/read-discussions.ts'
-export type { ReadFiles } from '../application/ports/out/file/read-files.ts'
-export type { WriteFile } from '../application/ports/out/file/write-file.ts'
 export type { WriteEvidenceReference } from '../application/ports/out/issue/manage-issue-evidence.ts'
 export type {
   RelationIntent,
@@ -36,7 +34,6 @@ export {
   changeDiscussion,
   initialDiscussionState,
 } from '../domain/discussion/discussion.ts'
-export type { FileRevision, FileSummary } from '../domain/file/file.ts'
 export type { IssueChange } from '../domain/issue/issue.ts'
 export { changeIssue, initialIssueState } from '../domain/issue/issue.ts'
 export { mentionedAccounts } from '../domain/issue/mentions.ts'

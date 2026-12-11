@@ -51,6 +51,7 @@ type IssueProps = {
   renderMentionPicker?: (insert: (id: string) => void) => ReactNode
   archived?: boolean
   renderRelation?: (ref: IssueRelation) => ReactNode
+  evidencePicker?: ReactNode
   renderEvidence?: (ref: IssueEvidence) => ReactNode
   renderIssueLink?: (number: number) => ReactNode
 }
@@ -68,6 +69,7 @@ export function RepositoryIssues({
   archived,
   renderIssueLink,
   renderEvidence,
+  evidencePicker,
   renderRelation,
 }: IssueProps) {
   const options = issueListOptions(subject, ownerId, repositoryId, issueNumber)
@@ -168,6 +170,7 @@ export function RepositoryIssues({
         archived={archived}
         renderRelation={renderRelation}
         renderEvidence={renderEvidence}
+        evidencePicker={evidencePicker}
         renderMentionPicker={renderMentionPicker}
         change={change}
         actions={actions(issue)}
@@ -340,6 +343,7 @@ function IssueDetail({
   archived,
   renderRelation,
   renderEvidence,
+  evidencePicker,
   renderMentionPicker,
   change,
   actions,
@@ -351,6 +355,7 @@ function IssueDetail({
   | 'archived'
   | 'renderRelation'
   | 'renderEvidence'
+  | 'evidencePicker'
   | 'renderMentionPicker'
 > & {
   issue: Issue
@@ -439,6 +444,7 @@ function IssueDetail({
             ownerId={ownerId}
             canManage={canWrite}
             renderEvidence={renderEvidence}
+            evidencePicker={evidencePicker}
           />
         )}
         <RepositoryLabels

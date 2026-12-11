@@ -11,7 +11,7 @@ Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父
 
 - Discussion 是以 Category 組織的討論。答案是討論內被採納的留言。
 - Wiki 是庫內文件區，Wiki Page 是可編輯與定址的頁面。
-- File 是庫內可保存原始檔及證據引用的資源，適用於文件、圖片及其他格式。File Revision 是可獨立引用的不可變版本。
+- Issue 的檔案證據引用 [Content File Revision](../content/domain/file/README.md) 的既有固定版次。
 - Label 是庫內可多選的分類。Milestone 是庫內具期限或狀態的工作目標，每筆 Issue 同時至多指向一個 Milestone。
 - Reference 以來源 Repository 與穩定資源 ID 定位；顯示編號仍須連同資源路徑命名空間使用。
 

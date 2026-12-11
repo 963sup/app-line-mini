@@ -1,6 +1,6 @@
 /** @publicHttpRoute /api/repository/files/download */
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
-import { readStoredFile } from '../../../../../bootstrap/operations/repository/file/download-file.server.ts'
+import { readStoredFile } from '../../../../../bootstrap/operations/content/file/download-file.server.ts'
 
 async function downloadFile({ subject }: { subject: string }, params: URLSearchParams) {
   const repositoryId = params.get('repositoryId')

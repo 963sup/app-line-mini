@@ -5,7 +5,6 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import type { Issue, IssueEvidence } from '../../../../contexts/repository/contracts/client'
 import { run } from '../../../../routes/functions/repository/issue/manage-issue-evidence.functions'
 import { repositoryKeys } from '../query-keys'
-import { RepositoryEvidencePicker } from '../file/repository-files'
 
 export function IssueEvidenceReferences({
   issue,
@@ -13,11 +12,13 @@ export function IssueEvidenceReferences({
   ownerId,
   canManage,
   renderEvidence,
+  evidencePicker,
 }: {
   issue: Issue
   subject: string
   ownerId: string
   canManage: boolean
+  evidencePicker?: ReactNode
   renderEvidence: (e: IssueEvidence) => ReactNode
 }) {
   const repositoryId = issue.repositoryId
@@ -42,7 +43,7 @@ export function IssueEvidenceReferences({
           {issue.evidence.map((ref) => (
             <li key={ref.revisionId}>
               {renderEvidence(ref)}{' '}
-              {canManage && (
+              {canManage && evidencePicker && (
                 <Button
                   disabled={change.isPending}
                   onClick={() =>
@@ -62,7 +63,7 @@ export function IssueEvidenceReferences({
       ) : (
         <p>尚無證據引用。</p>
       )}
-      {canManage && (
+      {canManage && evidencePicker && (
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -73,7 +74,7 @@ export function IssueEvidenceReferences({
               change.mutate({ action: 'link', fileId: doc, revisionId: rev })
           }}
         >
-          <RepositoryEvidencePicker scope={{ subject, repositoryId }} />
+          {evidencePicker}
           <Button type="submit" disabled={change.isPending}>
             引用版本
           </Button>

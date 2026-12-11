@@ -1,22 +1,13 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
-import { RepositoryFilesPage } from '../../../../../../app/pages/repository/files-page'
+import { createFileRoute, redirect } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/files/')({
-  component: RoutePage,
+  beforeLoad: ({ params, search, location }) => {
+    throw redirect({
+      to: '/repositories/$ownerId/$repositoryId/content/files',
+      params,
+      search,
+      hash: location.hash || undefined,
+      replace: true,
+    })
+  },
 })
-
-function RoutePage() {
-  const { ownerId, repositoryId } = Route.useParams()
-  return (
-    <RepositoryFilesPage
-      renderFile={(fileId, title) => (
-        <Link
-          to="/repositories/$ownerId/$repositoryId/files/$fileId"
-          params={{ ownerId, repositoryId, fileId }}
-        >
-          {title}
-        </Link>
-      )}
-    />
-  )
-}

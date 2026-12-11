@@ -66,6 +66,8 @@ flowchart TD
 
 Page Route 匯出 TanStack 原生 Route；HTTP 使用 server.handlers 與具名 handler；RPC 使用具名 createServerFn 宣告。頁面資料、回呼及連結插槽經 Props 傳入 App。以 Route.useSearch、Route.useNavigate、Link 與原生型別推導接線，不下放 Route 物件給 Feature。跨域 Tools 的 RPC 專用輸入由 [Tools 傳輸 Schema](functions/tools/native-input.ts) 驗證，經具名 Bootstrap 操作接到各來源用例。共用操作契約見 [操作清冊](../../docs/development/operations.md)，HTTP 清冊見 [api/README.md](api/README.md)。新增操作先定位來源契約及 Bootstrap 公開操作。
 
+儲存庫主分頁的 Content 預設開啟 Files。清單使用 `/repositories/$ownerId/$repositoryId/content/files`，詳情在下一層的 `$fileId`，固定版次以 URL fragment 定位。舊 `/files` 清單與詳情連結會導向相對應的新頁面。檔案查詢、異動、下載與版次由 Content 的 file 模組持有。來源 Repository 的現行作用域與授權透過既有契約取得。[Content 路由](_mini-app/repositories/$ownerId/$repositoryId/content/route.tsx) · [檔案模型](../contexts/content/domain/file/README.md)。
+
 ## 命名規範
 
 | 原檔案寫法 | Directory Routes 寫法 |

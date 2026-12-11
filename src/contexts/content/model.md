@@ -6,7 +6,7 @@ Announcement 是公告聚合根。現有識別以 Owner、Repository 與 ID 定�
 
 發布須在未封存的來源提交，撤回須匹配版次並保留終態識別以防復活。每次讀取重查來源資格，撤回即停止披露。
 
-Repository File、Wiki 與 Discussion、Account Gist、Conversation 群聊公告仍屬原來源。首批公告的發布範圍限於該 Repository，物件儲存、版本分支及 Notification 派送待另案。
+庫內原檔及其固定版本由 Content 的 [file 模組](domain/file/README.md) 持有，透過來源 Repository 每次重查資格。Wiki、Discussion、Account Gist 與群聊公告由各來源持有。
 
 [實作](domain/announcement/announcement.ts) · [集合清冊](firestore-collections.json) · [Port](ports.md)
 

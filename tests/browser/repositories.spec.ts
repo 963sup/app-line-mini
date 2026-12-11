@@ -175,7 +175,13 @@ test('Files 建立後可追加版本並從穩定位置回讀歷史', async ({ pa
   await page.getByLabel('程式庫名稱').fill(title)
   await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
   await page.getByRole('link', { name: title, exact: true }).click()
-  await page.getByRole('link', { name: 'Files', exact: true }).click()
+  await page.getByRole('link', { name: 'Content', exact: true }).click()
+  await expect(page).toHaveURL(/\/content\/files$/)
+  await expect(
+    page
+      .getByRole('navigation', { name: 'Repository Content' })
+      .getByRole('link', { name: 'Files' }),
+  ).toBeVisible()
   await page.getByText('New file', { exact: true }).click()
   await page.getByLabel('檔案名稱').fill('版本驗收')
   await page.getByLabel('上傳檔案').setInputFiles({
@@ -200,6 +206,13 @@ test('Files 建立後可追加版本並從穩定位置回讀歷史', async ({ pa
   const downloaded = await page.request.get(url!)
   expect(downloaded.status()).toBe(200)
   expect(await downloaded.body()).toEqual(original)
+  const current = new URL(page.url())
+  const revision = new URL(url!, current).searchParams.get('revisionId')
+  expect(revision).toBeTruthy()
+  const legacy = current.pathname.replace('/content/files/', '/files/') + '#' + revision
+  await page.goto(legacy)
+  await expect(page).toHaveURL(current.origin + current.pathname + '#' + revision)
+  await expect(page.getByRole('link', { name: '下載 原始內容.bin' })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 850 })
   const back = page.getByRole('link', { name: '返回檔案清單' })
   await expect(back).toBeVisible()
@@ -207,7 +220,7 @@ test('Files 建立後可追加版本並從穩定位置回讀歷史', async ({ pa
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   await back.focus()
   await page.keyboard.press('Enter')
-  await expect(page).toHaveURL(/\/files$/)
+  await expect(page).toHaveURL(/\/content\/files$/)
   await expect(page.getByRole('link', { name: '版本驗收', exact: true })).toBeVisible()
 })
 
@@ -220,7 +233,7 @@ test('Contracts 直接登錄已生效基準並連回證據版本', async ({ page
   await page.getByLabel('程式庫名稱').fill(name)
   await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
   await page.getByRole('link', { name, exact: true }).click()
-  await page.getByRole('link', { name: 'Files', exact: true }).click()
+  await page.getByRole('link', { name: 'Content', exact: true }).click()
   const [, , ownerSegment, repositorySegment] = new URL(page.url()).pathname.split('/')
   const issuesPath = `/api/repositories/${ownerSegment}/${repositorySegment}/issues`
   const created = await page.request.post(issuesPath, {
@@ -393,7 +406,7 @@ test('儲存庫所有主分頁共用選取樣式，並可在桌面及窄畫面�
   await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id)
   const tabs = page.getByRole('navigation', { name: 'Repository', exact: true })
   const names = [
-    'Files',
+    'Content',
     'Contracts',
     'Issues',
     'Discussions',
@@ -403,7 +416,7 @@ test('儲存庫所有主分頁共用選取樣式，並可在桌面及窄畫面�
     'Insights',
     'Settings',
   ]
-  await expect(tabs.getByRole('link')).toHaveText(names)
+  await expect(tabs.getByRole('link')).toHaveText([...names.slice(0, -1), '日曆', names.at(-1)!])
   for (const width of [1280, 390]) {
     await page.setViewportSize({ width, height: 850 })
     for (const name of names) {
@@ -412,7 +425,12 @@ test('儲存庫所有主分頁共用選取樣式，並可在桌面及窄畫面�
       await expect(tabs.locator('[aria-current="page"]')).toHaveText([name])
       await expect(link).toHaveCSS('font-weight', '600')
       await expect(link).toHaveCSS('line-height', '20px')
-      const heading = name === 'Insights' ? 'Pulse' : name === 'Settings' ? '描述' : name
+      const headings: Record<string, string> = {
+        Content: 'Files',
+        Insights: 'Pulse',
+        Settings: '描述',
+      }
+      const heading = headings[name] ?? name
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
       const navFitsViewport = await tabs.evaluate((nav) => {
         const { left, right } = nav.getBoundingClientRect()

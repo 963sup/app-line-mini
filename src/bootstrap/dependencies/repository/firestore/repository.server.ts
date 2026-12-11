@@ -1,3 +1,4 @@
+import { contentFileReferences } from '../../content/firestore/file-references.server.ts'
 import { queryDocuments } from '../../../../infrastructure/integrations/firebase/admin/firestore/query-documents.server.ts'
 import { repositoryRoles, type RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
 import { evaluateResourceOwnerAccess } from '../../../../contexts/iam/contracts/application.ts'
@@ -759,7 +760,7 @@ export function firestoreRepositories(db: Firestore) {
       return change(ownerId, id, version, async (transaction, current) => {
         const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
         const dependencies = [
-          ...['issues', 'files', 'fileRevisions', 'discussions', 'wikiPages'].map(within),
+          ...['issues', 'discussions', 'wikiPages'].map(within),
           repositories.doc(id).collection('activityOwners'),
           within('labels').where('deleted', '==', false),
           within('milestones').where('state', 'in', ['open', 'closed']),
@@ -768,6 +769,7 @@ export function firestoreRepositories(db: Firestore) {
           if (!(await transaction.get(query.limit(1))).empty) return false
         }
         return withFirestoreTransactionScope(db, transaction, async (scope) => {
+          if (await contentFileReferences(db).hasFiles(transaction, id)) return false
           if (await repositoryHasContracts(scope, id)) return false
           const clearSubscriptions = await prepareRepositorySubscriptionRemoval(scope, id)
           const unlink = await prepareProjectRepositoryUnlink(scope, id)

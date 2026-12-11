@@ -1,5 +1,5 @@
 import { RepositoryContracts } from '../../features/contract'
-import { RepositoryEvidencePicker } from '../../features/repository'
+import { RepositoryEvidencePicker } from '../../features/content/file'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
 export function RepositoryContractsPage({

@@ -5,3 +5,5 @@
 - 關係圖的命令與 Port 歸 issue-relation-graph；單筆 Issue 狀態歸 issue。變更跨庫端點時沿用現行具名方向、授權與圖版本。 [模型](model.md) · [Port](ports.md)
 
 - 目的 Issue 與庫內編號經 Repository 的既有建立交易分配。跨域用例各自判斷資格與提交結果，不複製來源寫入或權限評估。
+
+- Issue 持有證據關係。檔案、固定版次及檔案存在性由 Content 的具名入口提供。

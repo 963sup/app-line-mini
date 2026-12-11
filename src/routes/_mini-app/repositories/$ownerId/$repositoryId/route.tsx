@@ -29,7 +29,7 @@ export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$reposito
 })
 
 const tabs = [
-  ['Files', '/repositories/$ownerId/$repositoryId/files'],
+  ['Content', '/repositories/$ownerId/$repositoryId/content'],
   ['Contracts', '/repositories/$ownerId/$repositoryId/contracts'],
   ['Issues', '/repositories/$ownerId/$repositoryId/issues'],
   ['Discussions', '/repositories/$ownerId/$repositoryId/discussions'],

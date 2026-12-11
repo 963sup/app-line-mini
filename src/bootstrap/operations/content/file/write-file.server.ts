@@ -1,14 +1,14 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
-import { firestoreRepositoryScope } from '../access.server.ts'
-import { writeFile } from '../../../../contexts/repository/contracts/application.ts'
-import { firestoreFiles } from '../../../dependencies/repository/firestore/files.server.ts'
+import { firestoreRepositoryScope } from '../../repository/access.server.ts'
+import { writeFile } from '../../../../contexts/content/contracts/application.ts'
+import { firestoreFiles } from '../../../dependencies/content/firestore/files.server.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import {
   saveObject,
   discardObject,
 } from '../../../../infrastructure/integrations/firebase/server/storage/objects.server.ts'
-import type { parseWriteFileInput } from '../../../../contexts/repository/contracts/operations/file/write-file.input.ts'
+import type { parseWriteFileInput } from '../../../../contexts/content/contracts/operations/file/write-file.input.ts'
 
 export async function writeFileForActor(
   { subject }: Principal,

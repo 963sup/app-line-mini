@@ -25,7 +25,7 @@ export function issueLinks(params: { ownerId: string; repositoryId: string }): I
     ),
     renderEvidence: (ref) => (
       <Link
-        to="/repositories/$ownerId/$repositoryId/files/$fileId"
+        to="/repositories/$ownerId/$repositoryId/content/files/$fileId"
         params={{ ...params, fileId: ref.fileId }}
         hash={ref.revisionId}
       >

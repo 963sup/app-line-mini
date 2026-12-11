@@ -1,3 +1,4 @@
+import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import {
@@ -39,10 +40,7 @@ import {
   expenseClaimStore,
   listExpenseClaims,
 } from '../../../infrastructure/persistence/finance/firestore/expense-claim.server.ts'
-import {
-  readRepositorySummary,
-  repositoryFileRevisionExists,
-} from '../repository/collaboration.server.ts'
+import { readRepositorySummary } from '../repository/collaboration.server.ts'
 import type { NativeToolsInput } from './native-input.ts'
 
 export type NativeToolRow = {
@@ -81,7 +79,7 @@ export function nativeTools(
       }
       const scope = { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration }
       const checkReceipt = (ref: { fileId: string; revisionId: string }) =>
-        repositoryFileRevisionExists(txScope, repositoryId, ref.fileId, ref.revisionId)
+        contentFileRevisionExists(txScope, repositoryId, ref.fileId, ref.revisionId)
       const eligibility = {
         task: projectTaskAccess,
         event: calendarEntryAccess,

@@ -1,3 +1,4 @@
+import { contentFileReferences } from '../../content/firestore/file-references.server.ts'
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { firestoreRepositories } from './repository.server.ts'
@@ -127,12 +128,6 @@ export function firestoreStars(db: Firestore, subject: string, profileId = subje
             const row = await repositories.readable(id, subject, transaction)
             if (row) {
               const count = await transaction.get(stars.where('repositoryId', '==', id).count())
-              const files = await transaction.get(
-                db.collection('files').where('repositoryId', '==', id).select('id'),
-              )
-              const revisions = files.docs.map((file) =>
-                db.collection('fileRevisions').doc(file.get('id')),
-              )
               const extensions: Record<string, string> = {
                 ts: 'TypeScript',
                 tsx: 'TypeScript',
@@ -154,19 +149,13 @@ export function firestoreStars(db: Firestore, subject: string, profileId = subje
                 sh: 'Shell',
               }
               const languages = new Set<string>()
-              for (let offset = 0; offset < revisions.length; offset += 100) {
-                const docs = await transaction.getAll(...revisions.slice(offset, offset + 100), {
-                  fieldMask: ['file.name'],
-                })
-                for (const doc of docs) {
-                  const filename = doc.get('file.name')
-                  const extension =
-                    typeof filename === 'string'
-                      ? /[.]([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase()
-                      : undefined
-                  if (extension && Object.hasOwn(extensions, extension))
-                    languages.add(extensions[extension])
-                }
+              for (const filename of await contentFileReferences(db).latestFilenames(
+                transaction,
+                id,
+              )) {
+                const extension = /[.]([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase()
+                if (extension && Object.hasOwn(extensions, extension))
+                  languages.add(extensions[extension])
               }
               const modifiedAt = (
                 await transaction.get(db.collection('repositories').doc(id))

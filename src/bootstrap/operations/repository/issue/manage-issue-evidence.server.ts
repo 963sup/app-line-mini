@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { firestoreRepositoryScope } from '../access.server.ts'
-import { firestoreFiles } from '../../../dependencies/repository/firestore/files.server.ts'
+import { issueEvidenceWriter } from '../../../dependencies/repository/firestore/issue-evidence.server.ts'
 import { manageIssueEvidence } from '../../../../contexts/repository/contracts/application.ts'
 import type { EvidenceReference } from '../../../../contexts/repository/contracts/application.ts'
 
@@ -20,7 +20,7 @@ export async function manageIssueEvidenceForActor(
   return manageIssueEvidence(
     intent,
     access.canManage,
-    firestoreFiles(db).evidenceWriter({
+    issueEvidenceWriter(db, {
       repositoryId,
       ownerId: access.ownerId,
       ownerVersion: access.ownerVersion,

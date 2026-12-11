@@ -10,8 +10,6 @@ export {
 } from './repository/settings-panel'
 export { useRepositoryList } from './repository/repository-directory'
 
-export { RepositoryFiles, RepositoryEvidencePicker, fileScope } from './file/repository-files'
-
 export { RepositoryActions } from './actions/repository-actions'
 export { RepositoryStar, ProfileStars } from './star/repository-stars'
 export const RepositoryDiscussions = lazy(async () => ({
@@ -37,7 +35,6 @@ export { RepositoryAccessSettings } from './access/repository-access'
 export { RepositoryAttendanceButtons } from './activity/repository-attendance-buttons'
 export { RepositoryActivity } from './activity/repository-activity'
 export { repositoryKeys } from './query-keys'
-export { run as writeFile } from '../../../routes/functions/repository/file/write-file.functions'
 export { ActionsUsage } from './actions/actions-usage'
 
 export { PopularRepositories } from './repository/popular-repositories'

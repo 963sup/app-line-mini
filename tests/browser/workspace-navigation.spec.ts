@@ -96,7 +96,7 @@ test('Mini App 各入口在手機與桌面共用內容起點', async ({ page, ba
       if (link === repository && (width === 390 || width === 1440)) {
         const navigation = content.getByRole('navigation', { name: 'Repository', exact: true })
         for (const tab of [
-          'Files',
+          'Content',
           'Contracts',
           'Issues',
           'Discussions',
@@ -109,7 +109,7 @@ test('Mini App 各入口在手機與桌面共用內容起點', async ({ page, ba
           const entry = navigation.getByRole('link', { name: tab, exact: true })
           await entry.click()
           await expect(entry).toHaveAttribute('aria-current', 'page')
-          if (['Files', 'Contracts', 'Actions', 'Wiki'].includes(tab)) {
+          if (['Contracts', 'Actions', 'Wiki'].includes(tab)) {
             await expect(
               content.locator('.page-subnav:not([aria-label="Repository"])'),
             ).toHaveCount(0)
@@ -660,7 +660,7 @@ test('Dashboard 與 Repository 可開啟既有待辦及日曆操作', async ({ p
   await dashboard.getByRole('link', { name: '日曆', exact: true }).click()
   await expect(page.getByRole('heading', { name: '直接管理日期行程' })).toBeVisible()
 
-  await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id + '/files')
+  await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id + '/content/files')
   await page
     .getByRole('navigation', { name: 'Repository', exact: true })
     .getByRole('link', { name: '日曆', exact: true })

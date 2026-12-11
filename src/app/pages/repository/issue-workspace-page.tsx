@@ -1,5 +1,6 @@
 import { Suspense, type ComponentProps } from 'react'
 import { AddIssueToProject } from '../../features/project'
+import { RepositoryEvidencePicker } from '../../features/content/file'
 import { RepositoryIssues } from '../../features/repository'
 import { IssueMentionPicker } from '../../widgets/issue-mentions'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
@@ -32,6 +33,7 @@ export function IssueWorkspacePage({
         list={list}
         renderMentionPicker={(insert) => <IssueMentionPicker subject={subject} insert={insert} />}
         archived={archived}
+        evidencePicker={<RepositoryEvidencePicker scope={{ subject, repositoryId }} />}
         {...links}
         onIssueChanged={refreshProjects}
         renderIssueActions={(issueId) => (

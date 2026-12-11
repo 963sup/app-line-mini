@@ -2,12 +2,8 @@ import * as v from 'valibot'
 import { useForm } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
 import { useRef, useState } from 'react'
-import {
-  fileScope,
-  WritableRepositoryPicker,
-  useWritableRepositories,
-  writeFile,
-} from '@/app/features/repository'
+import { WritableRepositoryPicker, useWritableRepositories } from '@/app/features/repository'
+import { fileScope, writeFile } from '@/app/features/content/file'
 import {
   contractKeys,
   itemFields,

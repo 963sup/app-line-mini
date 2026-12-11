@@ -1063,7 +1063,7 @@ test('Tools 五類事項保留來源並走各域生命週期', async ({ page, re
   await page.getByRole('button', { name: '查看已結案' }).click()
   await expect(reminder).toContainText('已結案')
   await page.goto(repositoryPath)
-  await page.getByRole('link', { name: 'Files', exact: true }).click()
+  await page.getByRole('link', { name: 'Content', exact: true }).click()
   await page.getByText('New file', { exact: true }).click()
   await page.getByLabel('檔案名稱').fill('車資收據')
   await page.getByLabel('上傳檔案').setInputFiles({
@@ -1162,7 +1162,7 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
     }
   }
   await page.goto(repositoryPath)
-  await page.getByRole('link', { name: 'Files', exact: true }).click()
+  await page.getByRole('link', { name: 'Content', exact: true }).click()
   await page.getByText('New file', { exact: true }).click()
   await page.getByLabel('檔案名稱').fill('直接申報收據')
   await page.getByLabel('上傳檔案').setInputFiles({

@@ -1,3 +1,4 @@
+import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import {
   manageKnowledgeEntry,
@@ -6,10 +7,7 @@ import {
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import { withFirestoreTransactionScope } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { knowledgeEntryStore } from '../../../infrastructure/persistence/knowledge/firestore/knowledge-entry.server.ts'
-import {
-  readRepositorySummary,
-  repositoryFileRevisionExists,
-} from '../repository/collaboration.server.ts'
+import { readRepositorySummary } from '../repository/collaboration.server.ts'
 
 export function performKnowledgeEntry(
   { subject }: Principal,
@@ -29,8 +27,7 @@ export function performKnowledgeEntry(
           subject,
         },
         knowledgeEntryStore(db, tx, command, repository.ownerGeneration),
-        (ref) =>
-          repositoryFileRevisionExists(scope, command.repositoryId, ref.fileId, ref.revisionId),
+        (ref) => contentFileRevisionExists(scope, command.repositoryId, ref.fileId, ref.revisionId),
       )
     }),
   )

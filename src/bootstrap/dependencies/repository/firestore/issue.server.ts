@@ -1,3 +1,4 @@
+import { contentFileReferences } from '../../content/firestore/file-references.server.ts'
 import { listIssueParticipants } from '../../../../contexts/repository/contracts/persistence.ts'
 import { mentionedAccounts } from '../../../../contexts/repository/contracts/persistence.ts'
 import {
@@ -369,13 +370,17 @@ export function firestoreIssues(db: Firestore) {
             const local = results.get(entry.get('issueId'))
             if (!local) continue
             const revisionId = String(entry.get('revisionId'))
-            const revision = await transaction.get(db.collection('fileRevisions').doc(revisionId))
-            if (revision.get('repositoryId') === scope.id)
+            const revision = await contentFileReferences(db).revision(
+              transaction,
+              scope.id,
+              revisionId,
+            )
+            if (revision)
               (local.evidence ??= []).push({
                 revisionId,
-                fileId: String(revision.get('fileId')),
-                title: String(revision.get('title')),
-                version: Number(revision.get('version')),
+                fileId: revision.fileId,
+                title: revision.title,
+                version: revision.version,
               })
           }
           for (const { records, incoming } of [

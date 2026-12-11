@@ -2,3 +2,6 @@ export type { AnnouncementStore } from '../application/ports/out/announcement/an
 export type { Announcement } from '../domain/announcement/announcement.ts'
 export type { RestrictedAnnouncementStore } from '../application/commands/announcement/manage-restricted-announcement.ts'
 export type { RestrictedAnnouncement } from '../domain/announcement/restricted-announcement.ts'
+export type { ReadFiles } from '../application/ports/out/file/read-files.ts'
+export type { WriteFile } from '../application/ports/out/file/write-file.ts'
+export type { FileRevision, FileSummary } from '../domain/file/file.ts'

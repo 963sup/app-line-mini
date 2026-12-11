@@ -11,7 +11,7 @@
 | 5 | Automation | Repository 以 [來源事件接線](../bootstrap/events/repository-event-bus.server.ts) 交付關閉事實，由來源記錄 Actions Run，Account 決定自身成就。 | **保留來源**。Repository 持有 Issue 關閉與庫內 Actions Run，Account 持有成就。各依已發布事件與交付契約運作。 |
 | 6 | Automation | [每日摘要](conversation/application/commands/conversation/scheduled-digest.ts) 與 LINE worker 各有訂閱、游標、租約與交付結果。 | **保留來源／隨群聊快照移交**。摘要訂閱、游標與來源一起移交 Conversation。LINE worker 租約屬技術機制。 |
 | 7 | Automation | 跨庫版本化委派、端到端 Run、目的端操作的對帳與重試。 | **首批接線，進階未實作**。Automation 可由同 Owner 明示啟動關閉 Issue 的跨庫後續工作，目的 Issue 與 Run 同交易提交。通用委派及事件訂閱仍依 0006／0021。 |
-| 8 | Content | Repository File、修訂、原檔與 [固定版本引用](repository/domain/file/file.ts)，以及 Account [Gist](account/domain/gist/gist.ts) 各由原來源交易處理。 | **保留來源**。Repository File 與 Account Gist 維持物件、固定版次及授權。Contract Evidence 沿用固定 File Revision。 |
+| 8 | Content | Content 持有檔案、修訂、原檔及 [固定版本](content/domain/file/file.ts)，Account [Gist](account/domain/gist/gist.ts) 由 Account 持有。 | **依 [0023](../../docs/decisions/README.md#decision-0023) 移交**。Content 接管既有檔案用例與集合。Contract Evidence 經 Content 查核固定版次。 |
 | 9 | Content | [群聊附件](conversation/domain/conversation/conversation.ts) 和公告條目使用既有政策期限與來源版本，Repository Wiki／Discussion 使用庫的治理語意。 | **保留來源**。群聊解析與 Tool 公告由 Conversation 按對話政策處理。Repository Wiki、Discussion 屬庫內資源。 |
 | 10 | Content | 獨立保管的 Asset／Revision、保留約束及公告發布。 | **首批接線，進階未實作**。Content 擁有獨立純文字公告的發布、固定首版及撤回。一般 Asset／Revision 與跨用途保存依 0005／0019。 |
 | 11 | Analytics | [Pulse](repository/domain/pulse/pulse.ts)、[Contribution](repository/domain/contribution/period.ts)、[Actions 用量](repository/application/queries/actions/read-action-runs.ts) 是庫內或個人的來源統計。 | **保留來源**。Repository 統計與 Actions 用量沿用來源口徑與存取。 |
@@ -19,7 +19,7 @@
 | 13 | Analytics | 以歷史收錄及當時資格計閉合與重開的跨來源指標。 | **尚未實作**。0007／0021 的週報仍依歷史覆蓋、當時資格及時間口徑核定。 |
 | 14 | Schedule | [月曆、時間軸與提醒](../app/features/conversation/conversation/conversation-tools.tsx) 呈現 Conversation 已確認來源，另有 Repository [Milestone](repository/domain/milestone/milestone.ts) 期限。Project／Contract 維持各自規劃與履約。 | **跨域協作**。Conversation 保有聊天確認日期；Milestone、Project 和 Contract 各自管理原始日期，Notification 管派送。 |
 | 15 | Schedule | 由具安排權的 Actor 建立、改期、取消正式行程或一次性提醒。 | **首批接線，進階未實作**。Schedule 擁有單次 UTC 時段與安排、改期、取消。提醒、週期、排他預約仍依 0002／0016／0020。 |
-| 16 | Finance | [群聊報帳](conversation/domain/conversation/conversation-item.ts) 是對話事項。Contract [基準](contract/domain/contract/baseline.ts) 管合約標的、金額義務與證據，Repository File 保有版次。 | **保留來源**。群聊報帳由 Conversation 投影，履約與價金由 Contract 保有。收據版次由 Repository 提供。 |
+| 16 | Finance | [群聊報帳](conversation/domain/conversation/conversation-item.ts) 是對話事項。Contract [基準](contract/domain/contract/baseline.ts) 管合約標的、金額義務與證據，Content File 保有版次。 | **保留來源**。群聊報帳由 Conversation 投影，履約與價金由 Contract 保有。收據版次由 Content 提供。 |
 | 17 | Finance | Expense Claim、核准金額、結算證明、財務摘要。 | **首批接線，進階未實作**。Finance 以組織歸屬接受費用，在同庫固定收據上按原幣獨立核銷。結算及跨幣小計仍依 0003／0018。 |
 | 18 | Knowledge | Repository [Wiki](repository/domain/wiki/wiki.ts)、Account Gist、Conversation 摘要／有效引文與 Explore 結果。 | **保留來源**。Wiki、Gist、群聊摘要與引文、Explore 結果各有自己的授權及生命週期。 |
 | 19 | Knowledge | 可引用的主張、證據驗證、讀取範圍、發布及撤回。 | **首批接線，進階未實作**。Knowledge 擁有固定主張的草稿、具名驗證、發布及撤回。同庫 File Revision 失效即停止披露。 |

@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import type { ComponentProps } from 'react'
 import { ConversationTools, conversationToolsKey } from '../../features/conversation'
-import { RepositoryEvidencePicker } from '../../features/repository'
+import { RepositoryEvidencePicker } from '../../features/content/file'
 import { NativeTools } from './native-tools'
 import { nativeToolsKey } from '../../features/tools/native'
 

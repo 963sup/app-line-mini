@@ -11,7 +11,7 @@
 | Bounded Context | 15 | 現行章程及 Domain Map 的 Context 清冊。[Context 清冊](../../src/contexts/domain-map.md#bounded-contexts界限上下文) |
 | Domain Module | 46 | `src/contexts/<context>/domain/<module>/` 下有生產 TypeScript 的具名模組。[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map) |
 | 具名跨域依賴 | 12 | 以消費檔案與供應 Context 配對去重，和直接匯入登記逐筆相符。Bootstrap 注入及事件接線依各域協作契約核對。[直接匯入登記](../../src/contexts/context-mapping.json) · [執行期協作](../../src/contexts/README.md#具名跨域契約) |
-| 框架入口 | 159 | AST 辨識的 97 個 File Route、1 個根路由及 61 個 Server Function 宣告。[路由與操作清冊](operations.md#傳輸入口與意圖的雙向對照) |
+| 框架入口 | 163 | AST 辨識的 101 個 File Route、1 個根路由及 61 個 Server Function 宣告。[路由與操作清冊](operations.md#傳輸入口與意圖的雙向對照) |
 | Firestore 根集合所有權 | 58 | 逐域比對集合名稱與唯一所有者，以各 Context 的 `firestore-collections.json` 為準。[集合清冊索引](../../src/contexts/README.md#領域文件閱讀索引) |
 
 本次以 `node tests/architecture/architecture.ts --view` 取出 AST 並與清冊核對。數字供架構變更前後比較。治理依事實所有權、授權、交易與契約相容性判定，機械檢查沿用既有命令。
@@ -42,6 +42,8 @@ src/
 ```
 
 [系統與目錄總覽](../architecture/system-architecture-overview.svg) · [現行操作執行流程](../architecture/operation-execution-flow.svg) · [架構圖面索引](../architecture/README.md)
+
+Files 的所有權依 [0023](../decisions/README.md#decision-0023) 歸 Content。Repository 繼續持有資源授權與 Issue 證據關係。既有檔案集合、物件路徑及公開下載協定沿用。
 
 ## 靜態依賴
 

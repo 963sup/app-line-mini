@@ -1,13 +1,15 @@
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import { firestoreRepositories, type RepositoryScope } from './repository.server.ts'
+import {
+  firestoreRepositories,
+  type RepositoryScope,
+} from '../../repository/firestore/repository.server.ts'
 import type {
   FileRevision,
   FileSummary,
-} from '../../../../contexts/repository/contracts/persistence.ts'
-import type { ReadFiles } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { WriteFile } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { WriteEvidenceReference } from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/content/contracts/persistence.ts'
+import type { ReadFiles } from '../../../../contexts/content/contracts/persistence.ts'
+import type { WriteFile } from '../../../../contexts/content/contracts/persistence.ts'
 
 type Revision = Omit<FileRevision, 'id'> & { repositoryId: string }
 type FileRecord = Omit<FileSummary, 'fileId'> & { repositoryId: string }
@@ -17,7 +19,6 @@ export function firestoreFiles(db: Firestore) {
   const files = db.collection('files')
   const revisions = db.collection('fileRevisions')
   const repositories = firestoreRepositories(db)
-  const evidence = db.collection('issueEvidence')
 
   async function revision(
     transaction: Transaction,
@@ -36,7 +37,7 @@ export function firestoreFiles(db: Firestore) {
         list: () =>
           db.runTransaction(
             async (transaction) => {
-              if (!(await repositories.readable(repositoryId, subject, transaction))) return []
+              if (!(await repositories.readable(repositoryId, subject, transaction))) return
               const records = await transaction.get(files.where('repositoryId', '==', repositoryId))
               return records.docs
                 .map((doc) => {
@@ -105,29 +106,6 @@ export function firestoreFiles(db: Firestore) {
             title,
           } satisfies FileRecord)
           return { ...receipt, path: command.file.path }
-        })
-    },
-    evidenceWriter(scope: RepositoryScope): WriteEvidenceReference {
-      return (command) =>
-        db.runTransaction(async (transaction) => {
-          const { issueId, fileId, revisionId, action } = command
-          const { repositoryId } = scope
-          const repository = await repositories.scope(transaction, scope)
-          if (!repository || repository.archived) return false
-          const issue = await transaction.get(db.collection('issues').doc(issueId))
-          if (
-            issue.get('repositoryId') !== repositoryId ||
-            !(await revision(transaction, repositoryId, fileId, revisionId))
-          )
-            return false
-          const reference = evidence.doc(key(issueId, revisionId))
-          if (action === 'link')
-            transaction.set(reference, { repositoryId, issueId, fileId, revisionId })
-          else {
-            if (!(await transaction.get(reference)).exists) return false
-            transaction.delete(reference)
-          }
-          return true
         })
     },
   }

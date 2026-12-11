@@ -13,6 +13,8 @@ Playground 是產品展示、能力探索、互動實驗與旅程設計的共用
 
 定位用的 URL 搜尋參數由 TanStack Router 驗證，四區切換時保留已選的資源定位。進入正式入口後，由來源頁面與用例取得最新狀態及實際權限。現行分類、僅有 API 的能力與待接能力見[能力與作用域](../development/playground.md#能力與作用域)。可操作能力從正式 UI 進入。只有 API 的能力維持原操作契約，尚未交付的能力維持明確標示。
 
+示範儲存庫的 Content → Files 沿用 Content File 的正式上傳、固定版次及下載。Issue 與 Contract 的證據連結回到相同的檔案詳情。
+
 ## 示範資源與身分
 
 Demo User 擔任資源建立者。Demo Organization 歸附 Demo Enterprise，兩者分別擁有 Team，企業 Team 透過正式連結參與組織。組織持有 Repository 與 Project，Project 保存同 Owner 的庫導覽連結，個別 Issue 收錄另由 Project 持有項目關係。Demo LINE Group 是既有 LINE 模擬器的合成群組，經 Interaction 的群組觀測與綁定操作接到 Repository，初始未啟用任何渠道能力。具體關係與查閱權限依[領域地圖](../../src/contexts/domain-map.md#resource-relationship)。

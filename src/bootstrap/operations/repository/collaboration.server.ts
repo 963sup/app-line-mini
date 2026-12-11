@@ -4,7 +4,6 @@ import { canReadPublicRepositorySummary } from '../iam/account-access.server.ts'
 import { recentClosures } from '../../dependencies/repository/firestore/pulse.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
-import { firestoreFiles } from '../../dependencies/repository/firestore/files.server.ts'
 import { recordIssueClosure } from '../../dependencies/repository/firestore/action-run.server.ts'
 import { prepareStarRemoval } from '../../dependencies/repository/firestore/stars.server.ts'
 import { firestoreEventBus } from '../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
@@ -166,16 +165,6 @@ export async function prepareRepositoryAccountRemoval(
       removeAssignments.apply()
     },
   }
-}
-
-export async function repositoryFileRevisionExists(
-  scope: TransactionScope,
-  repositoryId: string,
-  fileId: string,
-  revisionId: string,
-): Promise<boolean> {
-  const { db, transaction } = firestoreTransaction(scope)
-  return Boolean(await firestoreFiles(db).revision(transaction, repositoryId, fileId, revisionId))
 }
 
 export function recordRepositoryClosureAction(scope: TransactionScope, event: IssueClosed) {

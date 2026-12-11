@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
-import { firestoreFiles } from '../../../../../bootstrap/dependencies/repository/firestore/files.server.ts'
+import { firestoreFiles } from '../../../../../bootstrap/dependencies/content/firestore/files.server.ts'
 import { firestoreRepositories } from '../../../../../bootstrap/dependencies/repository/firestore/repository.server.ts'
 import { writeFile } from '../../../application/commands/file/write-file.ts'
 
