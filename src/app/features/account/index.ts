@@ -13,4 +13,3 @@ export { Sponsors } from './sponsors/sponsors'
 
 export { AccountResourceOperations } from './ownership/account-resource-operations'
 
-export { OwnerOperations, EnterpriseAffiliation } from './ownership/owner-operations'

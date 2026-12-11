@@ -55,4 +55,3 @@ export {
 
 export { RepositoryCreateForm } from './repository/repository-create-form'
 
-export { useRepositoryIssues } from './issue/use-repository-issues'

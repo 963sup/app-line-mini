@@ -130,10 +130,17 @@ function ToolsIndexRoute() {
   return (
     <ToolsPage
       demoLink={navigation}
-      local={localAccounts && session && accounts ? {
-        account: session.account, accounts, owners: session.resourceOwners,
-        defaultOwner: session.selected?.id ?? session.account.id, refreshSession: session.refreshSession,
-      } : undefined}
+      local={
+        localAccounts && session && accounts
+          ? {
+              account: session.account,
+              accounts,
+              owners: session.resourceOwners,
+              defaultOwner: session.selected?.id ?? session.account.id,
+              refreshSession: session.refreshSession,
+            }
+          : undefined
+      }
       groups={[
         {
           context: 'Account',
@@ -478,8 +485,8 @@ function ToolsIndexRoute() {
           resources: [
             {
               name: '後續工作',
-              content: (
-                localAccounts ? null : <p className="text-sm text-muted-foreground">於本機 Playground 直接操作。</p>
+              content: localAccounts ? null : (
+                <p className="text-sm text-muted-foreground">於本機 Playground 直接操作。</p>
               ),
             },
           ],
@@ -600,8 +607,8 @@ function ToolsIndexRoute() {
           resources: [
             {
               name: '知識條目',
-              content: (
-                localAccounts ? null : <p className="text-sm text-muted-foreground">於本機 Playground 直接操作。</p>
+              content: localAccounts ? null : (
+                <p className="text-sm text-muted-foreground">於本機 Playground 直接操作。</p>
               ),
             },
           ],
