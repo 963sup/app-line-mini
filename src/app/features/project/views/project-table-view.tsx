@@ -10,7 +10,13 @@ import {
 } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/shadcn/components/ui/button'
-import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/shadcn/components/ui/table'
+import {
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/shadcn/components/ui/table'
 import { CircleDot, FileText } from 'lucide-react'
 import type { ProjectItem, ProjectViewSummary } from '../../../../contexts/project/contracts/client.ts'
 

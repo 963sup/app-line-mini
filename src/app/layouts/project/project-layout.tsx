@@ -54,7 +54,9 @@ function ProjectShell({
       <div className="grid min-w-0 grid-cols-1 gap-3">
         <header className="flex flex-wrap items-center gap-3 border-b pb-3">
           <div className="text-sm text-muted-foreground">{backLink}</div>
-          <h1 className="mb-0! min-w-0 flex-1 break-words text-xl! font-semibold!">{project.title}</h1>
+          <h1 className="mb-0! min-w-0 flex-1 break-words text-xl! font-semibold!">
+            {project.title}
+          </h1>
         </header>
         {renderNavigation(
           project.views,

@@ -62,7 +62,11 @@ export function CreateDraftIssue({
       <Button size="sm" disabled={mutation.isPending || !title.trim()} type="submit">
         建立草稿
       </Button>
-      {mutation.isError && <p role="alert" className="basis-full">{failureText(mutation.error)}</p>}
+      {mutation.isError && (
+        <p role="alert" className="basis-full">
+          {failureText(mutation.error)}
+        </p>
+      )}
     </form>
   )
 }
