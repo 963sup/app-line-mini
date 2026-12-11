@@ -17,8 +17,11 @@ export async function listIssuesForActor(
   if (!matchesExpectedSubject(subject, expectedSubject)) return { status: 'forbidden' } as const
   const db = adminFirestore()
   const access = await firestoreRepositories(db).actorAccess(repositoryId, subject, ownerId)
-  if (!access) return { status: 'not-found' }
-  return listIssues(repositoryId, access.canTriage, (id) =>
+  if (!access) return { status: 'not-found' } as const
+  const result = await listIssues(repositoryId, access.canTriage, (id) =>
     firestoreIssues(db).list({ ...access, id, subject }, detailNumber),
   )
+  if (detailNumber === undefined) return result
+  const issues = result.issues.filter((issue) => issue.number === detailNumber)
+  return issues.length ? { ...result, issues } : ({ status: 'not-found' } as const)
 }

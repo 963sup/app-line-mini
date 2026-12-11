@@ -12,18 +12,18 @@ export async function manageIssue(
   store: ManageIssue,
 ) {
   if (command.action !== 'create' && command.action !== 'comment' && !access.canManage)
-    return { status: 'forbidden' }
+    return { status: 'forbidden' } as const
   if (
     command.action === 'assign' &&
     command.assigneeId !== null &&
     !(await access.canAssignTo(command.assigneeId))
   )
-    return { status: 'invalid' }
+    return { status: 'invalid' } as const
   const issue =
     command.action === 'create'
       ? await store.create(command.requestId, command.title, command.body)
       : command.action === 'comment'
         ? await store.comment(command.id, command.requestId, command.body)
         : await store.change(command.id, command.expectedVersion, command)
-  return issue ? { status: 'ok', issue } : { status: 'conflict' }
+  return issue ? ({ status: 'ok', issue } as const) : ({ status: 'conflict' } as const)
 }

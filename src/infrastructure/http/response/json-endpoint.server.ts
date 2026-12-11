@@ -56,10 +56,11 @@ export function contractJsonEndpoint<
   } & OperationOutput<v.InferOutput<I>, O>,
   invoke: (input: v.InferOutput<I>) => Promise<v.InferInput<O>>,
   errors: Readonly<Record<string, number>> = {},
+  prepareInput: (value: unknown) => unknown = (value) => value,
 ) {
   return jsonEndpoint(
     request,
-    (value) => v.parse(contract.input, value),
+    (value) => v.parse(contract.input, prepareInput(value)),
     async (input) => v.parse(operationOutputFor(contract, input), await invoke(input)),
     errors,
     contract.http.status,

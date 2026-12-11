@@ -1,0 +1,17 @@
+import * as v from 'valibot'
+import { issueCommandInput } from './issue-operation-input.ts'
+import { issueMutationOutput } from './issue-schema.ts'
+
+const actions = {
+  assign: { operationId: 'repository.issue.assign', input: issueCommandInput('assign') },
+  close: { operationId: 'repository.issue.close', input: issueCommandInput('close') },
+  reopen: { operationId: 'repository.issue.reopen', input: issueCommandInput('reopen') },
+}
+
+export const contract = {
+  authentication: 'required',
+  http: { method: 'PATCH', path: '/api/repositories/$ownerId/$repositoryId/issues/$issueNumber', status: 200 },
+  actions,
+  input: v.union([actions.assign.input, actions.close.input, actions.reopen.input]),
+  output: issueMutationOutput,
+} as const

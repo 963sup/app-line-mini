@@ -26,7 +26,7 @@ async function perform(
   const db = adminFirestore()
   const repositories = firestoreRepositories(db)
   const access = await repositories.actorAccess(command.repositoryId, subject, command.ownerId)
-  if (!access) return { status: 'not-found' }
+  if (!access) return { status: 'not-found' } as const
   const issues = firestoreIssues(db)
   const expectedNumber = command.action === 'create' ? undefined : command.issueNumber
   let resolved: ManageIssueCommand
@@ -37,7 +37,7 @@ async function perform(
       (transaction) => issues.findIssueId(transaction, command.repositoryId, issueNumber),
       { readOnly: true },
     )
-    if (!id) return { status: 'not-found' }
+    if (!id) return { status: 'not-found' } as const
     resolved = { ...command, id }
   }
   const result = await manageIssue(
