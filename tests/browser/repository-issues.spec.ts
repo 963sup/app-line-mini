@@ -33,6 +33,8 @@ test('Repository 建立 Issue 並在 Project 收錄與解除後保有來源', as
     .getByRole('combobox', { name: 'Project', exact: true })
     .selectOption({ label: projectTitle })
   await page.getByRole('button', { name: '確認收錄' }).click()
+  await expect(page.getByRole('status').filter({ hasText: '已加入 Project' })).toBeVisible()
+  await page.getByText(projectTitle + ' 的內容', { exact: true }).click()
   const items = page.getByRole('list', { name: projectTitle + ' 的項目' })
   await expect(items).toContainText(issueTitle)
   await items.getByRole('button', { name: '從 Project 移除' }).click()

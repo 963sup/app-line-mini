@@ -11,8 +11,7 @@ type Props = { project: ProjectListEntry; subject: string; ownerId: string; canC
 export default function SidebarProjectItems({
   initiallyExpanded,
   ...props
-}: Props & { initiallyExpanded?: boolean }) {
-  if (initiallyExpanded === undefined) return <ProjectContents {...props} />
+}: Props & { initiallyExpanded: boolean }) {
   return (
     <ProjectDisclosure
       key={String(initiallyExpanded)}
@@ -41,9 +40,20 @@ function ProjectDisclosureContents({ observeOnly, ...props }: Props & { observeO
     // The active project layout already fetches this exact key.
     enabled: !observeOnly,
   })
-  if (query.isError) return <p role="alert">{failureText(query.error)}</p>
+  if (query.isError)
+    return (
+      <p role="alert">
+        {failureText(query.error)}{' '}
+        {!observeOnly && <Button onClick={() => void query.refetch()}>重試</Button>}
+      </p>
+    )
+  if (query.isPending) return <p role="status">載入專案內容中…</p>
   const project = query.data?.projects[0]
-  return project ? <ProjectContents {...props} project={project} /> : null
+  return project ? (
+    <ProjectContents {...props} project={project} />
+  ) : (
+    <p role="status">找不到可存取的專案。</p>
+  )
 }
 
 function ProjectContents({ project, subject, ownerId, canCreate }: Props) {

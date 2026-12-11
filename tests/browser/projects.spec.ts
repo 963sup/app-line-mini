@@ -242,6 +242,51 @@ test('專案詳情與側欄共用一次來源查詢', async ({ page, baseURL }) 
   expect(detailReads).toBe(1)
 })
 
+test('專案側欄只讀摘要，展開才取得單筆專案內容', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL!).origin
+  await loginThroughWorkspace(page, origin)
+  const title = '延遲載入-' + crypto.randomUUID()
+  const created = await page.request.post('/api/project/create-project', {
+    headers: { origin },
+    data: { title, requestId: crypto.randomUUID() },
+  })
+  expect(created.ok()).toBe(true)
+  const { project } = await created.json()
+  const itemTitle = '延遲項目-' + crypto.randomUUID()
+  await adminFirestore()
+    .collection('projects')
+    .doc(project.id)
+    .collection('items')
+    .doc('probe')
+    .set({
+      kind: 'draft',
+      title: itemTitle,
+    })
+  const requests: { path: string; payload: string }[] = []
+  page.on('request', (request) => {
+    const path = new URL(request.url()).pathname
+    if (path.startsWith('/_serverFn/')) {
+      requests.push({ path, payload: request.postData() ?? '' })
+    }
+  })
+  await page.goto('/')
+  const sidebar = page.getByLabel('專案', { exact: true })
+  const disclosure = sidebar.getByText(title + ' 的內容', { exact: true })
+  await expect(disclosure).toBeVisible()
+  const summary = requests.find(({ payload }) => payload.includes('"summaryOnly"'))
+  expect(summary).toBeDefined()
+  const projectReads = () => requests.filter(({ path }) => path === summary!.path)
+  expect(projectReads().every(({ payload }) => payload.includes('"summaryOnly"'))).toBe(true)
+  await expect(sidebar.getByText(itemTitle, { exact: true })).toHaveCount(0)
+  await disclosure.click()
+  await expect(sidebar.getByText(itemTitle, { exact: true })).toBeVisible()
+  const detailReads = projectReads().filter(({ payload }) => !payload.includes('"summaryOnly"'))
+  expect(detailReads).toHaveLength(1)
+  expect(detailReads[0]?.payload).toContain('"projectNumber"')
+  await disclosure.click()
+  await expect(sidebar.getByText(itemTitle, { exact: true })).toHaveCount(0)
+})
+
 test('長專案視圖可捲動至最後一列並切換完整表格', async ({ page, baseURL }) => {
   const origin = new URL(baseURL!).origin
   await loginThroughWorkspace(page, origin)

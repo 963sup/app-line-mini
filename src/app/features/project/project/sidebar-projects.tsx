@@ -35,7 +35,7 @@ export function SidebarProjects({
   const { setOpenMobile } = useSidebar()
   const organizationId = ownerId === subject ? undefined : ownerId
   const { data, error, status, refetch } = useQuery(
-    projectListOptions(subject, ownerId, detail ? { summaryOnly: true } : undefined),
+    projectListOptions(subject, ownerId, { summaryOnly: true }),
   )
   const [closed, setClosed] = useState(false)
   const projects =
@@ -77,22 +77,18 @@ export function SidebarProjects({
             {projects.map((project) => (
               <SidebarMenuItem key={project.id} className="px-2 py-1 text-sm">
                 {renderProject(project.number, project.title)}
-                {(detail || project.repositories.length > 0 || project.items.length > 0) && (
-                  <Suspense fallback={null}>
-                    <SidebarProjectItems
-                      project={project}
-                      subject={subject}
-                      ownerId={ownerId}
-                      canCreate={canCreate}
-                      initiallyExpanded={
-                        detail
-                          ? detail.ownerId === ownerId &&
-                            Number(detail.projectNumber) === project.number
-                          : undefined
-                      }
-                    />
-                  </Suspense>
-                )}
+                <Suspense fallback={null}>
+                  <SidebarProjectItems
+                    project={project}
+                    subject={subject}
+                    ownerId={ownerId}
+                    canCreate={canCreate}
+                    initiallyExpanded={
+                      detail?.ownerId === ownerId &&
+                      Number(detail.projectNumber) === project.number
+                    }
+                  />
+                </Suspense>
               </SidebarMenuItem>
             ))}
           </SidebarMenu>
