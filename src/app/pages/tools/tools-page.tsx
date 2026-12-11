@@ -1,46 +1,24 @@
 import { lazy, Suspense, type ReactNode } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/components/ui/card'
+import { ToolsCatalog, type ToolGroup } from './tools-catalog'
+import type { PlaygroundSession } from './playground-types'
 
-/** Resource groups arrange existing features; operations and authorization stay with their owners. */
-export type ToolGroup = {
-  context: string
-  resources: readonly { name: string; content: ReactNode }[]
-}
+export type { ToolGroup } from './tools-catalog'
 
-export function ToolsPage({
-  demoLink,
-  groups,
-}: {
+const LocalToolsCatalog = __FIREBASE_LOCAL__ ? lazy(() =>
+  import('./playground-resource-panels').then(({ LocalToolsCatalog }) => ({ default: LocalToolsCatalog })),
+) : null
+
+export function ToolsPage({ demoLink, groups, local }: {
   demoLink?: ReactNode
   groups: readonly ToolGroup[]
+  local?: PlaygroundSession
 }) {
-  return (
-    <section className="grid gap-5" aria-labelledby="tools-heading">
-      <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="tools-heading" className="text-2xl font-semibold">
-          業務工具
-        </h1>
-        {demoLink}
-      </header>
-      {groups.map(({ context, resources }) => (
-        <section key={context} aria-label={context} className="grid gap-2">
-          <h2 className="text-lg font-semibold">{context}</h2>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {resources.map(({ name, content }) => (
-              <Card key={name} aria-label={name} role="region">
-                <CardHeader>
-                  <CardTitle>
-                    <h3>{name}</h3>
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid gap-2">{content}</CardContent>
-              </Card>
-            ))}
-          </div>
-        </section>
-      ))}
-    </section>
+  if (LocalToolsCatalog && local) return (
+    <Suspense fallback={<p role="status">載入業務工具…</p>}>
+      <LocalToolsCatalog key={local.account.id} demoLink={demoLink} groups={groups} session={local} />
+    </Suspense>
   )
+  return <ToolsCatalog demoLink={demoLink} groups={groups} />
 }
 
 const RepositoryBusinessOperations = lazy(() =>

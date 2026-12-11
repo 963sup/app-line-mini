@@ -130,6 +130,10 @@ function ToolsIndexRoute() {
   return (
     <ToolsPage
       demoLink={navigation}
+      local={localAccounts && session && accounts ? {
+        account: session.account, accounts, owners: session.resourceOwners,
+        defaultOwner: session.selected?.id ?? session.account.id, refreshSession: session.refreshSession,
+      } : undefined}
       groups={[
         {
           context: 'Account',
@@ -297,7 +301,7 @@ function ToolsIndexRoute() {
               name: 'Issue 模板',
               content: (
                 <Link to="/tools/templates" search={search} className={className}>
-                  開啟模板頁
+                  Issue 模板
                 </Link>
               ),
             },
@@ -429,7 +433,7 @@ function ToolsIndexRoute() {
               name: 'LINE 圖文選單',
               content: (
                 <Link to="/rich-menu" search={search} className={className}>
-                  開啟編輯器
+                  LINE 圖文選單編輯器
                 </Link>
               ),
             },
@@ -475,7 +479,7 @@ function ToolsIndexRoute() {
             {
               name: '後續工作',
               content: (
-                <p className="text-sm text-muted-foreground">已有正式 API；操作 UI 待接。</p>
+                localAccounts ? null : <p className="text-sm text-muted-foreground">於本機 Playground 直接操作。</p>
               ),
             },
           ],
@@ -597,7 +601,7 @@ function ToolsIndexRoute() {
             {
               name: '知識條目',
               content: (
-                <p className="text-sm text-muted-foreground">已有正式 API；操作 UI 待接。</p>
+                localAccounts ? null : <p className="text-sm text-muted-foreground">於本機 Playground 直接操作。</p>
               ),
             },
           ],
@@ -609,7 +613,7 @@ function ToolsIndexRoute() {
               name: '裝置定位',
               content: (
                 <Link to="/tools/geolocation" search={search} className={className}>
-                  定位
+                  裝置定位
                 </Link>
               ),
             },
@@ -625,7 +629,7 @@ function ToolsIndexRoute() {
               name: '氣象',
               content: (
                 <Link to="/tools/climate" search={search} className={className}>
-                  查閱預報
+                  氣象
                 </Link>
               ),
             },
