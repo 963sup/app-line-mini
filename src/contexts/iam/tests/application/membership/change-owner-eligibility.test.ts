@@ -12,7 +12,7 @@ test('membership and direct Owner are both required; revocation keeps membership
     { accountId: 'org', action: 'revoke-owner', userId: 'former', expectedVersion: 1 },
     async (_, __, ___, update) => {
       assert.deepEqual(update(facts), { members: facts.members, directOwners: ['alice'] })
-      return { status: 'ok' }
+      return { status: 'ok', version: 2 }
     },
   )
 })

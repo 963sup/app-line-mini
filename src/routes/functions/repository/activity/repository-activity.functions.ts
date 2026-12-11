@@ -11,5 +11,8 @@ export const repositoryActivity = createServerFn({ method: 'POST' })
   .middleware([operationResponse])
   .validator((data: unknown) => v.parse(contract.input, data))
   .handler(async ({ data }) =>
-    v.parse(operationOutputFor(contract, data), await withPrincipal(getRequest(), data, repositoryActivityForActor)),
+    v.parse(
+      operationOutputFor(contract, data),
+      await withPrincipal(getRequest(), data, repositoryActivityForActor),
+    ),
   )

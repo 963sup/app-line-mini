@@ -1,5 +1,8 @@
 import * as v from 'valibot'
-import { resourceFieldSchema as id, parsedResourceInput } from '../../../../../core/resource/input.ts'
+import {
+  resourceFieldSchema as id,
+  parsedResourceInput,
+} from '../../../../../core/resource/input.ts'
 import { parseInvitationQuery } from './invitation-input.ts'
 
 const target = v.object({ ownerId: id, repositoryId: v.optional(id) })
@@ -23,12 +26,16 @@ const output = v.union([
   v.object({
     status: v.literal('ok'),
     rows: v.array(v.object({ id: v.string(), invitation, canAccept: v.boolean() })),
-    outside: v.array(v.object({
-      uid: v.string(),
-      sources: v.array(v.object({ ownerId: id, repositoryId: id, canManage: v.boolean() })),
-    })),
+    outside: v.array(
+      v.object({
+        uid: v.string(),
+        sources: v.array(v.object({ ownerId: id, repositoryId: id, canManage: v.boolean() })),
+      }),
+    ),
   }),
-  v.object({ status: v.picklist(['forbidden', 'not-found', 'conflict', 'invalid', 'unauthenticated']) }),
+  v.object({
+    status: v.picklist(['forbidden', 'not-found', 'conflict', 'invalid', 'unauthenticated']),
+  }),
 ])
 
 const actions = {
