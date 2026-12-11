@@ -6,6 +6,7 @@ export {
   createCalendarEntry,
   isCurrentCalendarEntry,
   manageCalendarEntry,
+  operateNativeCalendarEntry,
 } from '../application/commands/calendar-entry/manage-calendar-entry.ts'
 export type {
   CalendarEntry,

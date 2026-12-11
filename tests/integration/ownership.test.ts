@@ -87,3 +87,43 @@ test('保護所有權，並行帳戶與 IAM 操作維持有效 Owner', async (t)
     assert.equal((await first.read(accountId))?.version, 4)
   }
 })
+
+test('Owner 移交原子更新治理名冊，競爭請求及非成員不得產生部分授權', async (t) => {
+  const db = firestoreTest(t)
+  const accountId = 'organization:' + crypto.randomUUID()
+  await Promise.all(['a', 'b', 'c'].map((id) => db.doc('users/' + id).set({ displayName: id })))
+  const store = accountOwnershipStore(db)
+  const service = ownershipServices(
+    store,
+    mayManageOwners,
+    async (id) => (await db.doc('users/' + id).get()).exists,
+  )
+  assert.equal((await service.create(accountId, 'a', 'Owners')).status, 'ok')
+  assert.equal(
+    (
+      await eligibility(
+        'a',
+        { action: 'add-member', accountId, userId: 'b', expectedVersion: 1 },
+        service.change,
+      )
+    ).status,
+    'ok',
+  )
+  const intent = { action: 'transfer', accountId, userId: 'b', expectedVersion: 2 } as const
+  const before = await store.read(accountId)
+  assert.equal((await manageOwners('a', { ...intent, userId: 'c' }, service)).status, 'invalid')
+  assert.deepEqual(await store.read(accountId), before)
+  const results = await Promise.all([
+    manageOwners('a', intent, service),
+    manageOwners('a', intent, service),
+  ])
+  assert.equal(results.filter((r) => r.status === 'ok').length, 1)
+  assert.deepEqual((await store.read(accountId))?.directOwners, ['b'])
+  assert.deepEqual((await store.read(accountId))?.members, ['a', 'b'])
+  assert.equal((await store.read(accountId))?.version, 3)
+  assert.equal(
+    (await manageOwners('a', { ...intent, expectedVersion: 3 }, service)).status,
+    'forbidden',
+  )
+  assert.deepEqual((await store.read(accountId))?.directOwners, ['b'])
+})

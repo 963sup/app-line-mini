@@ -76,6 +76,16 @@ test('具名讀者只能發現獲授權的單庫，不取得履約、簽到或�
   assert.deepEqual(await store.list('owner', 'guest'), [
     { id: 'a', name: 'a', address: '臺南市中西區', summaryOnly: true },
   ])
+  const changeDescription = async (subject: string, description: string | null) =>
+    updateRepositoryMetadata('owner', await store.actorAccess('a', subject), (owner, version) =>
+      store.setDescription(owner, 'a', description, version, subject),
+    )
+  assert.deepEqual(await changeDescription('guest', 'Unauthorized'), { status: 'forbidden' })
+  assert.equal((await db.doc('repositories/a').get()).get('description'), undefined)
+  assert.deepEqual(await changeDescription('owner', 'Approved'), { status: 'ok' })
+  assert.equal((await db.doc('repositories/a').get()).get('description'), 'Approved')
+  assert.deepEqual(await changeDescription('owner', null), { status: 'ok' })
+  assert.equal((await db.doc('repositories/a').get()).get('description'), undefined)
   const beforeArchive = await store.actorAccess('a', 'owner')
   assert.equal(await store.setArchived('owner', 'a', true), true)
   assert.deepEqual(await changeAddress('owner', 'owner', null), { status: 'conflict' })

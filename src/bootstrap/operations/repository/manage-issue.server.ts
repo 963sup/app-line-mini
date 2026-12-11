@@ -5,7 +5,7 @@ import { adminFirestore } from '../../../infrastructure/integrations/firebase/ad
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
 import {
-  manageIssue,
+  manageIssueAndNotify,
   type ManageIssueCommand,
 } from '../../../contexts/repository/contracts/application.ts'
 import type { RepositoryEventBus } from '../../../contexts/repository/contracts/index.ts'
@@ -40,7 +40,7 @@ async function perform(
     if (!id) return { status: 'not-found' } as const
     resolved = { ...command, id }
   }
-  const result = await manageIssue(
+  return manageIssueAndNotify(
     resolved,
     {
       canManage: access.triageRole,
@@ -49,19 +49,10 @@ async function perform(
         (await repositories.readableOwner(command.repositoryId, id)) !== undefined,
     },
     issues.commands({ ...access, id: command.repositoryId, subject }, events, expectedNumber),
+    access.ownerId.startsWith('organization:'),
+    notify,
+    (error) => console.error(error),
   )
-  if (
-    command.action === 'close' &&
-    result.status === 'ok' &&
-    access.ownerId.startsWith('organization:')
-  ) {
-    try {
-      await notify()
-    } catch (error) {
-      console.error(error)
-    }
-  }
-  return result
 }
 
 export function createIssueOperation(

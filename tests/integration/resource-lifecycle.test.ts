@@ -11,6 +11,7 @@ import {
   renameFirestoreProfile,
   stageFirestoreProfileRemoval,
 } from '../../src/bootstrap/dependencies/account/firestore/profile.server.ts'
+import { changeUserProfile } from '../../src/bootstrap/operations/account/profile/user-profile.server.ts'
 import { removeFirestoreProfile } from '../../src/bootstrap/operations/account/identity-deletion.server.ts'
 import { identityDeletions } from '../../src/infrastructure/persistence/account/firestore/identity-deletions.server.ts'
 import { deliverIdentityDeletion } from '../../src/contexts/account/application/commands/identity/delete-firebase-identity.ts'
@@ -171,6 +172,40 @@ test('LINE registration and workspace resource writes preserve identity and depe
   assert.equal(await firebaseSessionPrincipal(new Request(origin, { headers })), userId)
   assert.ok(await renameFirestoreProfile(userId, '新名稱'))
   assert.equal(decodeURIComponent((await login()).headers.get('x-account-display-name')!), '新名稱')
+  const actor = { subject: userId }
+  const profile = db.doc('users/' + userId)
+  const status = {
+    action: 'set-status',
+    expectedSubject: userId,
+    message: 'Working',
+    emoji: '',
+    busy: true,
+    organizationId: null,
+    expiration: 'never',
+  } as const
+  assert.equal(
+    (await changeUserProfile(actor, { ...status, expectedSubject: 'other' })).status,
+    'forbidden',
+  )
+  assert.equal((await profile.get()).get('profileStatus'), undefined)
+  assert.equal((await changeUserProfile(actor, status)).status, 'ok')
+  assert.deepEqual((await profile.get()).get('profileStatus'), {
+    message: 'Working',
+    emoji: '',
+    busy: true,
+    organizationId: null,
+    expiresAt: null,
+  })
+  assert.equal(
+    (await changeUserProfile(actor, { action: 'clear-status', expectedSubject: 'other' })).status,
+    'forbidden',
+  )
+  assert.equal((await profile.get()).get('profileStatus').message, 'Working')
+  assert.equal(
+    (await changeUserProfile(actor, { action: 'clear-status', expectedSubject: userId })).status,
+    'ok',
+  )
+  assert.equal((await profile.get()).get('profileStatus'), undefined)
 
   const organization = 'organization:' + crypto.randomUUID()
   const enterprise = 'enterprise:' + crypto.randomUUID()

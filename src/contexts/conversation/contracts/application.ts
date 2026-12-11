@@ -15,6 +15,9 @@ export { deliverConversationResponse } from '../application/commands/conversatio
 export type { ConversationInput } from '../application/ports/in/conversation/conversation-operation.ts'
 export {
   scheduleConversationDigest,
+  commitDigestPeriod,
+  enqueueDueDigests,
+  resolveDigestContent,
   authorizedDigest,
   prepareDigestContent,
   finishDigestContent,
@@ -32,6 +35,7 @@ export { confirmedTools, type Tool } from '../domain/confirmed-item/confirmed-to
 
 export {
   archiveConversationAttachment,
+  authorizeAttachmentArchive,
   sameAttachmentTarget,
   type AttachmentTarget,
 } from '../application/commands/conversation/archive-attachment.ts'
@@ -39,3 +43,5 @@ export {
 export { continueConversationOperation } from '../application/commands/conversation/prepare-conversation-operation.ts'
 
 export { prepareConversationBatches } from '../application/commands/conversation/process-conversation-sources.ts'
+
+export { operateConfirmedTool } from '../application/commands/conversation/operate-confirmed-tool.ts'

@@ -100,3 +100,71 @@ export function finishDigestContent(
   if (!reusable) cache({ slot, revision: record.revision, summary: canonical })
   if (canonical || outstanding.length) return { summary: canonical, outstanding }
 }
+
+/**
+ * Commit one due period. The cursor and its outbox entry share the supplied
+ * transaction; expired periods are still accounted for.
+ */
+export async function commitDigestPeriod(
+  record: Conversation | undefined,
+  cutoff: number,
+  now: number,
+  ports: {
+    permitted: Permitted
+    remove(): void
+    enqueue(period: DigestPeriod, expiresAt: number, state: 'pending' | 'expired'): void
+    advance(nextAt: number): void
+  },
+) {
+  const decision = await scheduleConversationDigest(record, cutoff, now, ports.permitted)
+  if (!decision) return false
+  if (decision.action === 'remove') {
+    ports.remove()
+    return false
+  }
+  ports.enqueue(decision.period, decision.expiresAt, decision.state)
+  ports.advance(decision.nextAt)
+  return decision.state === 'pending'
+}
+
+/** Each period is independently committed; the persistent cursor carries remaining work. */
+export async function enqueueDueDigests<Location>(
+  cutoff: number,
+  due: (cutoff: number, limit: number) => Promise<Location[]>,
+  commit: (location: Location, cutoff: number) => Promise<boolean>,
+) {
+  let queued = 0
+  for (let page = 0; page < 3; page++) {
+    const locations = await due(cutoff, 20)
+    if (!locations.length) break
+    for (const location of locations) if (await commit(location, cutoff)) queued++
+  }
+  return queued
+}
+
+/** Provider calls occur between two authorized snapshots, never inside a retriable transaction. */
+export async function resolveDigestContent<Result>(
+  slot: number,
+  ports: {
+    prepare(): Promise<AuthorizedDigest | undefined>
+    subjectFor(recipient: string): Promise<string | undefined>
+    provide: SummaryProvider
+    commit(
+      prepared: AuthorizedDigest,
+      recipientSubject: string | undefined,
+      content: NonNullable<Awaited<ReturnType<typeof prepareDigestContent>>>,
+    ): Promise<Result | undefined>
+  },
+) {
+  const prepared = await ports.prepare()
+  if (!prepared) return
+  const recipient = prepared.subscription.recipient
+  const content = await prepareDigestContent(
+    prepared,
+    slot,
+    await ports.subjectFor(recipient),
+    ports.provide,
+  )
+  if (!content) return
+  return ports.commit(prepared, await ports.subjectFor(recipient), content)
+}

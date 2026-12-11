@@ -237,3 +237,23 @@ LINE Webhook 與 worker 的 21 項定向案例已驗證原文驗簽、同批先�
 - 203 筆意圖索引完整對照至 62 組提交責任；201 筆具名意圖、200 個不同 Operation ID、2 筆保留協定。這是按目前正式清冊盤點的數字，而非測試案例數。
 - 最終 Node 純測試 153 通過；隔離 Emulator 整合測試 144 通過、1 項既有效能基準跳過、0 失敗。新增驗收包括邀請版本／重送、附件歸屬核對、未知提交回覆時保留物件，以及歸屬世代過期時禁止建立 File Revision。
 - `typecheck`、`format:check`、`check:architecture`（含 contracts）、`check:api-docs` 通過。沒有執行真實平台寫入或變更資料模型。
+
+### e628de9 後的動態驗收補證
+
+沿用上方 203 筆／62 組的責任清冊，不另建平行命令或測試框架。本輪補強 22 個具名 Operation ID 的實際寫入證據；以下是新增或強化的斷言，不是聲稱此前均無測試。
+
+| 具名意圖 | 實際提交證據 |
+| --- | --- |
+| `repository.branch.setDefault`、`repository.pullRequest.removeReviewRequest`、`repository.pullRequest.comment`、`repository.pullRequest.dismissReview`、`repository.pullRequest.reopen`、`repository.pullRequest.refresh` | 原生 Firestore 交易；驗證成功後的狀態與收據、同一請求重送不新增收據或異動狀態，以及適用的拒絕／過期版本情境。既有及新增案例合計涵蓋版本控制 27 種具名動作。[驗收](../../src/contexts/repository/tests/integration/version-control/version-control.test.ts) |
+| `account.owner.transfer` | 非成員拒絕、有效成員移交、競爭提交僅一方成功、舊 Owner 不得再次移交。[驗收](../../tests/integration/ownership.test.ts) |
+| `iam.teamMembership.revoke`、`account.team.setParent`、`account.enterpriseAffiliation.attach` | 競爭撤銷與重新授權、父子環路拒絕不異動、解除父項、並行歸附。[驗收](../../tests/integration/team-membership.test.ts) |
+| `schedule.calendarEvent.create`、`schedule.calendarEvent.reschedule`、`schedule.calendarEvent.cancel`、`schedule.reminder.create`、`schedule.reminder.reschedule`、`schedule.reminder.cancel`、`schedule.reminder.complete` | 七個命令實際建立、改期及終止狀態；過期寫入與不相容終止操作保存原快照，驗證重送。[驗收](../../tests/integration/context-activation.test.ts) |
+| `account.profileStatus.set`、`account.profileStatus.clear` | 經正式身分入口保存或清除狀態，錯誤 expectedSubject 不改原值。[驗收](../../tests/integration/resource-lifecycle.test.ts) |
+| `repository.repository.setDescription` | 具名授權更新與清除描述，無資格者不得寫入。[驗收](../../tests/integration/repository-named-access.test.ts) |
+| `conversation.digestSubscription.subscribe`、`conversation.digestSubscription.cancel` | 具名契約及來源交易：非本人收件者拒絕、訂閱版次保存、過期版本拒絕、同意圖重送、取消；訂閱操作不提前建立派送工作。[驗收](../../tests/integration/line-conversation.test.ts) |
+
+LINE 群組交互另以實際 Firestore 故障驗證跨資料所有者的原子性：在出勤事件、交互稽核及回覆工作已進入交易時觸發既有回覆文件的 create precondition 衝突；驗證來源出勤、事件及稽核均未部分提交，既有回覆未被覆寫。另注入來源事件發布後的例外，驗證回滾；解除測試故障後，同事件可成功執行且並行重送僅有一次效果。[驗收](../../tests/integration/line-group-interaction.test.ts)
+
+本輪將群組交互去重／稽核／回覆暫存決策移至 Interaction；附件政策授權、摘要週期與準備／提交、確認工具動作與結果投影移至 Conversation；直接 Task 作用域與命令決策移至 Project；曆日行程與提醒決策移至 Schedule；Issue 關閉後通知選擇移至 Repository。Bootstrap 保留交易開啟、來源能力注入、技術映射及提交後執行。未新增資料模型、交易框架或跨 Context 私有匯入。
+
+驗收：Node 純測試 153 通過；完整 Emulator 整合測試 148 通過、1 項既有效能基準依設定跳過；其後新增訂閱具名動態案例定向執行 1 通過。共 149 項不同整合案例通過，無失敗；最後一項新增後未重跑整套整合測試。仍不得將這些結果解讀為全部 201 筆具名意圖的所有成功、拒絕、競爭、回滾與重送分支均已逐項動態結案。剩餘 Bootstrap 相容分派、排程傳輸及 Adapter 政策仍需審查；Storage 未確認提交的持久化對帳與安全回收、真實外部平台故障也未結案。

@@ -101,7 +101,56 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
   await send('簽到 ' + first.id)
   assert.ok((await audit()).some((row) => row.result === 'location-required'))
   await db.doc('repositories/' + first.id).set({ ownerId, archived: false })
-  const eventId = randomUUID()
+  const failedEvent = randomUUID()
+  const auditBefore = (await audit()).length
+  const failingBus = {
+    ...bus,
+    publish(scope: Parameters<typeof bus.publish>[0], event: Parameters<typeof bus.publish>[1]) {
+      bus.publish(scope, event)
+      throw Error('injected event publication failure')
+    },
+  }
+  await assert.rejects(
+    handleLineGroupInteraction(
+      {
+        destination: 'bot',
+        eventId: failedEvent,
+        groupId,
+        userId: mockSubject,
+        text: '簽到 ' + first.id,
+        timestamp: Date.now(),
+        replyToken: failedEvent,
+      },
+      { identity: async () => ({ subject: actor }), db, events: failingBus },
+    ),
+    /injected event publication failure/,
+  )
+  assert.equal((await activity(first.id).get()).size, 0)
+  assert.equal((await audit()).length, auditBefore)
+  assert.equal((await db.collection('repositories/' + first.id + '/events').get()).size, 0)
+  // Force a real Firestore create-precondition failure after the source and audit writes
+  // have both been staged. Only the fixture's pre-existing reply may remain.
+  const collisionEvent = randomUUID()
+  const collisionJob = await db.runTransaction(async (tx) =>
+    openInbox(db).stageReply(
+      tx,
+      'bot',
+      collisionEvent,
+      'token',
+      { type: 'text', text: 'Existing reply' },
+      Date.now(),
+    ),
+  )
+  const job = db.doc('lineJobs/' + collisionJob)
+  const originalJob = (await job.get()).data()
+  await assert.rejects(send('簽到 ' + first.id, groupId, actor, collisionEvent))
+  assert.equal((await activity(first.id).get()).size, 0)
+  assert.equal((await audit()).length, auditBefore)
+  assert.equal((await db.collection('repositories/' + first.id + '/events').get()).size, 0)
+  assert.deepEqual((await job.get()).data(), originalJob)
+  await job.delete()
+  // The same event can now complete; there was no partial durable trace.
+  const eventId = failedEvent
   const results = await Promise.all([
     send('簽到 ' + first.id, groupId, actor, eventId),
     send('簽到 ' + first.id, groupId, actor, eventId),

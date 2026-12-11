@@ -22,6 +22,7 @@ export { readPublicProjectSummary } from '../application/queries/project/read-pu
 export {
   manageProjectTask,
   projectTaskAccess,
+  operateDirectTask,
 } from '../application/commands/task/manage-project-task.ts'
 export type { ProjectTask, ProjectTaskCommand } from '../domain/task/task.ts'
 export { manageFields } from '../application/commands/project-field/manage-fields.ts'

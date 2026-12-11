@@ -15,6 +15,7 @@ import {
   permitsConversationScope,
   collectConversationBatch,
   prepareConversationBatches,
+  authorizeAttachmentArchive,
   extractPendingCandidates,
   processConversationSources,
   type ConversationSourceStore,
@@ -103,28 +104,10 @@ export async function collectConversationEvents(
       archiveLineAttachment(db, event, [destination, groupId, archivePolicyId], (tx) =>
         withFirestoreTransactionScope(db, tx, async (scope) => {
           const record = await conversations(db, destination, groupId).read(tx)
-          if (
-            record?.policy.id !== archivePolicyId ||
-            !record.policy.archiveAttachmentsToFiles ||
-            !record.policy.authors.includes(event.author) ||
-            !record.messages.some(
-              (message) =>
-                message.id === event.id &&
-                message.at === event.at &&
-                message.attachment === event.attachment,
-            ) ||
-            !(await conversationPermitted(scope, groupId, record))
-          )
-            return
-          const { resource, subject } = record.policy
-          const repository = await readRepositorySummary(scope, resource.id, subject)
-          if (repository?.ownerAccess?.canManage && !repository.archived)
-            return {
-              repositoryId: resource.id,
-              ownerId: repository.ownerId,
-              ownerGeneration: repository.ownerGeneration,
-              subject,
-            }
+          return authorizeAttachmentArchive(record, archivePolicyId, event, {
+            permitted: (current) => conversationPermitted(scope, groupId, current),
+            repository: (id, subject) => readRepositorySummary(scope, id, subject),
+          })
         }),
       ),
     process: (groupId, policyId) =>

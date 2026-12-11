@@ -800,3 +800,204 @@ test('update pull source branch integrates base history atomically and rejects s
     'ok',
   )
 })
+
+test('default branch and PR review lifecycle commit exactly one version and receipt; stale intents leave both unchanged', async (t) => {
+  const f = fixture(t)
+  await f.seed
+  const send = (intent: Parameters<typeof f.command>[0], scope = f.scope) =>
+    f.send(f.command(intent, scope))
+  const initial = await send({ action: 'initialize' })
+  assert.equal(initial.status, 'ok')
+  const base = initial.commitId!
+  assert.equal(
+    (
+      await send({
+        action: 'create-branch',
+        name: 'topic',
+        sourceBranch: 'main',
+        expectedHeadCommitId: base,
+      })
+    ).status,
+    'ok',
+  )
+  const pushed = await send({
+    action: 'push',
+    branch: 'topic',
+    expectedHeadCommitId: base,
+    message: 'topic',
+    resourceId: 'doc',
+    content: 'content',
+  })
+  assert.equal(pushed.status, 'ok')
+  const head = pushed.commitId!
+  const state = f.db.doc('repositoryVersionControls/' + f.scope.repositoryId)
+  const receipts = f.db.collection('repositoryVersionReceipts')
+  async function reject(input: VersionCommand, status: string) {
+    const before = (await state.get()).data()
+    const count = (await receipts.get()).size
+    assert.equal((await f.send(input)).status, status)
+    assert.deepEqual((await state.get()).data(), before)
+    assert.equal((await receipts.get()).size, count)
+  }
+  async function accept(input: VersionCommand) {
+    const count = (await receipts.get()).size
+    const result = await f.send(input)
+    assert.equal(result.status, 'ok')
+    const after = (await state.get()).data()
+    assert.equal((await receipts.get()).size, count + 1)
+    assert.deepEqual(await f.send(input), result)
+    assert.deepEqual((await state.get()).data(), after)
+    assert.equal((await receipts.get()).size, count + 1)
+  }
+  await reject(
+    f.command({ action: 'set-default-branch', branch: 'topic', expectedHeadCommitId: base }),
+    'conflict',
+  )
+  await accept(
+    f.command({ action: 'set-default-branch', branch: 'topic', expectedHeadCommitId: head }),
+  )
+  assert.equal((await f.read()).defaultBranch, 'topic')
+  await accept(
+    f.command({ action: 'set-default-branch', branch: 'main', expectedHeadCommitId: base }),
+  )
+  assert.equal((await f.read()).defaultBranch, 'main')
+  await f.root.update({ directRoles: [{ uid: 'reviewer', role: 'write' }] })
+  await f.db.doc('users/reviewer').set({ displayName: 'Reviewer' })
+  const reviewer = { ...f.scope, subject: 'reviewer' }
+  await accept(
+    f.command({
+      action: 'create-pull',
+      title: 'Review',
+      baseBranch: 'main',
+      expectedBaseCommitId: base,
+      headRepositoryId: f.scope.repositoryId,
+      headOwnerId: f.scope.ownerId,
+      headBranch: 'topic',
+      expectedHeadCommitId: head,
+    }),
+  )
+  await accept(
+    f.command({ action: 'request-review', number: 1, expectedRevision: 1, reviewerId: 'reviewer' }),
+  )
+  await reject(
+    f.command({
+      action: 'remove-review-request',
+      number: 1,
+      expectedRevision: 1,
+      reviewerId: 'reviewer',
+    }),
+    'conflict',
+  )
+  await accept(
+    f.command({
+      action: 'remove-review-request',
+      number: 1,
+      expectedRevision: 2,
+      reviewerId: 'reviewer',
+    }),
+  )
+  assert.deepEqual((await f.read()).pulls[0].request.requestedReviewers, [])
+  await reject(
+    f.command({
+      action: 'comment-pull',
+      number: 1,
+      expectedRevision: 3,
+      body: 'wrong document',
+      resourceId: 'missing',
+    }),
+    'invalid',
+  )
+  await accept(
+    f.command({
+      action: 'comment-pull',
+      number: 1,
+      expectedRevision: 3,
+      body: 'Review this',
+      resourceId: 'doc',
+    }),
+  )
+  assert.equal((await f.read()).pulls[0].request.comments?.length, 1)
+  await accept(
+    f.command(
+      {
+        action: 'submit-review',
+        number: 1,
+        expectedRevision: 4,
+        verdict: 'approved',
+        body: 'approved',
+      },
+      reviewer,
+    ),
+  )
+  const review = (await f.read()).pulls[0].request.reviews![0]
+  await reject(
+    f.command(
+      { action: 'dismiss-review', number: 1, expectedRevision: 5, reviewId: review.id },
+      reviewer,
+    ),
+    'forbidden',
+  )
+  await accept(
+    f.command({ action: 'dismiss-review', number: 1, expectedRevision: 5, reviewId: review.id }),
+  )
+  assert.equal(typeof (await f.read()).pulls[0].request.reviews![0].dismissedAt, 'number')
+  await accept(f.command({ action: 'close-pull', number: 1, expectedRevision: 6 }))
+  const closed = (await f.read()).pulls[0].request
+  assert.equal(closed.state, 'closed')
+  const revision = closed.revision ?? 1
+  await reject(
+    f.command({
+      action: 'reopen-pull',
+      number: 1,
+      expectedRevision: revision,
+      expectedBaseCommitId: base,
+      expectedHeadCommitId: base,
+    }),
+    'conflict',
+  )
+  await accept(
+    f.command({
+      action: 'reopen-pull',
+      number: 1,
+      expectedRevision: revision,
+      expectedBaseCommitId: base,
+      expectedHeadCommitId: head,
+    }),
+  )
+  const reopened = (await f.read()).pulls[0].request
+  assert.equal(reopened.state, 'open')
+  assert.equal(reopened.closedHistory?.length, 1)
+  assert.equal(reopened.comments?.length, 1)
+  const next = await send({
+    action: 'push',
+    branch: 'topic',
+    expectedHeadCommitId: head,
+    resourceId: 'doc',
+    content: 'updated',
+    message: 'update',
+  })
+  assert.equal(next.status, 'ok')
+  await reject(
+    f.command({
+      action: 'refresh-pull',
+      number: 1,
+      expectedRevision: reopened.revision!,
+      expectedBaseCommitId: base,
+      expectedHeadCommitId: head,
+    }),
+    'conflict',
+  )
+  await accept(
+    f.command({
+      action: 'refresh-pull',
+      number: 1,
+      expectedRevision: reopened.revision!,
+      expectedBaseCommitId: base,
+      expectedHeadCommitId: next.commitId!,
+    }),
+  )
+  const refreshed = (await f.read()).pulls[0].request
+  assert.equal(refreshed.head.headCommitId, next.commitId)
+  assert.equal(refreshed.comments?.length, 1)
+  assert.equal(refreshed.reviews?.length, 1)
+})

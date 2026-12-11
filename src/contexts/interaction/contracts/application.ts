@@ -2,7 +2,10 @@ export {
   manageLineGroup,
   manageRepositoryGroupNotification,
 } from '../application/commands/binding/manage-line-group.ts'
-export { dispatchLineGroup } from '../application/commands/interaction/dispatch-line-group.ts'
+export {
+  dispatchLineGroup,
+  commitLineGroupInteraction,
+} from '../application/commands/interaction/dispatch-line-group.ts'
 export type { ManagedLineResource } from '../application/ports/out/binding/group-binding-settings.ts'
 export {
   bindingSettingsTarget,

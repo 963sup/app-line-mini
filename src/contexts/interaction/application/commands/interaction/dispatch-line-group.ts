@@ -44,3 +44,42 @@ export async function dispatchLineGroup<Access, Outcome extends { status: string
   const { binding, access } = permitted[0]
   return { ...(await sources.perform(binding, access)), resource: binding.resource }
 }
+
+/**
+ * Execute a verified interaction once. The source result, interaction record and
+ * reply staging must all participate in the caller's transaction. A denied
+ * business action is still a recorded interaction; an exception aborts all writes.
+ */
+export async function commitLineGroupInteraction<Access, Event>(
+  command: InteractionIntent,
+  input: { eventId: string; groupId: string; subject: string | null; occurredAt: number },
+  ports: {
+    exists(): Promise<boolean>
+    bindings(): Promise<GroupBinding[]>
+    isPresent(binding: GroupBinding): Promise<boolean>
+    authorize(binding: GroupBinding): Promise<Access | undefined>
+    perform(binding: GroupBinding, access: Access): Promise<{ status: string; event?: Event }>
+    record(
+      entry: import('../../../domain/interaction/line-group-interaction.ts').LineGroupInteraction,
+    ): void
+    stageReply(
+      result: import('../../../domain/interaction/interaction-intent.ts').InteractionResult,
+    ): string
+  },
+) {
+  if (await ports.exists()) return
+  const outcome = input.subject
+    ? await dispatchLineGroup(command, input.occurredAt, ports)
+    : ({ status: 'unauthenticated', resource: null } as const)
+  ports.record({
+    ...input,
+    resource: outcome.resource,
+    capability: command.capability,
+    action: command.action,
+    result: outcome.status,
+  })
+  return {
+    replyId: ports.stageReply(outcome),
+    event: 'event' in outcome ? outcome.event : undefined,
+  }
+}

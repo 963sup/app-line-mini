@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import {
-  dispatchLineGroup,
+  commitLineGroupInteraction,
   authorizeBoundAttendance,
   type GroupBinding,
 } from '../../../contexts/interaction/contracts/application.ts'
@@ -67,45 +67,38 @@ export async function handleLineGroupInteraction(
   ].join('-')
 
   const committed = await db.runTransaction((tx) =>
-    withFirestoreTransactionScope(db, tx, async (scope) => {
-      if (await bindings.hasInteraction(tx, destination, eventId)) return
-      const outcome = subject
-        ? await dispatchLineGroup(command, timestamp, {
-            bindings: () => bindings.forGroup(groupId, tx),
-            isPresent: (binding) => bindings.isPresent(binding, tx),
-            authorize: (binding) => operation.authorize(scope, subject, binding),
-            perform: ({ resource, ownerId }, access) =>
-              operation.record(scope, access, events, subject, {
-                ...(command.action === 'check-out'
-                  ? { action: 'check-out' as const, requestedAt: timestamp }
-                  : { action: 'check-in' as const }),
-                repositoryId: resource.id,
-                ownerId,
-                requestId,
-                location: null,
-              }),
-          })
-        : { status: 'unauthenticated', resource: null }
-      bindings.recordInteraction(tx, destination, {
-        eventId,
-        groupId,
-        subject,
-        resource: outcome.resource,
-        capability: command.capability,
-        action: command.action,
-        result: outcome.status,
-        occurredAt: timestamp,
-      })
-      const replyId = inbox.stageReply(
-        tx,
-        destination,
-        eventId,
-        replyToken,
-        lineGroupReply(command, outcome),
-        receivedAt,
-      )
-      return { replyId, event: 'event' in outcome ? outcome.event : undefined }
-    }),
+    withFirestoreTransactionScope(db, tx, (scope) =>
+      commitLineGroupInteraction(
+        command,
+        { eventId, groupId, subject, occurredAt: timestamp },
+        {
+          exists: () => bindings.hasInteraction(tx, destination, eventId),
+          bindings: () => bindings.forGroup(groupId, tx),
+          isPresent: (binding) => bindings.isPresent(binding, tx),
+          authorize: (binding) => operation.authorize(scope, subject!, binding),
+          perform: ({ resource, ownerId }, access) =>
+            operation.record(scope, access, events, subject!, {
+              ...(command.action === 'check-out'
+                ? { action: 'check-out' as const, requestedAt: timestamp }
+                : { action: 'check-in' as const }),
+              repositoryId: resource.id,
+              ownerId,
+              requestId,
+              location: null,
+            }),
+          record: (entry) => bindings.recordInteraction(tx, destination, entry),
+          stageReply: (outcome) =>
+            inbox.stageReply(
+              tx,
+              destination,
+              eventId,
+              replyToken,
+              lineGroupReply(command, outcome),
+              receivedAt,
+            ),
+        },
+      ),
+    ),
   )
   if (committed?.event) await events.dispatch(committed.event)
   return committed?.replyId

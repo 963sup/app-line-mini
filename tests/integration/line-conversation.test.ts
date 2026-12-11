@@ -1,8 +1,13 @@
+import { operateDigestSubscription } from '../../src/bootstrap/operations/conversation/digest-subscription.server.ts'
+import { contract as digestContract } from '../../src/contexts/conversation/contracts/operations/digest-subscription/digest-subscription.contract.ts'
+import { lineIdentity } from '../../src/bootstrap/operations/account/line-identity.server.ts'
+import { loginChannelId } from '../../src/infrastructure/integrations/line/login/config.server.ts'
+import { removeFirestoreProfile } from '../../src/bootstrap/operations/account/identity-deletion.server.ts'
 import { performExpenseClaim } from '../../src/bootstrap/operations/finance/expense-claim.server.ts'
 import { startPlatform } from '../../mocks/line/simulator/line-api-simulator.ts'
 import { botToken } from '../../mocks/fixtures/line-api-fixtures.ts'
 import assert from 'node:assert/strict'
-import { createHmac } from 'node:crypto'
+import { createHmac, randomBytes } from 'node:crypto'
 import test from 'node:test'
 import { parse, safeParse } from 'valibot'
 import {
@@ -1024,4 +1029,100 @@ test('取得連線後租約已到期，舊消費者無法開始派送或覆寫�
   await outbox.settle(key, 1, 'accepted', () => now)
   assert.equal(await outbox.status(key), 'pending')
   assert.equal((await outbox.claim(now))?.attempts, 2)
+})
+
+test('摘要訂閱具名命令在同一政策交易提交，競爭版本及非本人收件者不修改狀態', async (t) => {
+  const db = firestoreTest(t)
+  const recipient = 'U' + randomBytes(16).toString('hex')
+  const subject = await lineIdentity.registerVerifiedLineIdentity(loginChannelId(), recipient)
+  t.after(() => removeFirestoreProfile(subject))
+  const ownerId = 'organization:' + crypto.randomUUID()
+  const scope = {
+    destination: 'U' + 'a'.repeat(32),
+    groupId: 'C' + 'b'.repeat(32),
+    resource: { kind: 'Repository', id: 'digest' } as const,
+  }
+  await db
+    .doc('accounts/' + ownerId)
+    .set({ members: [subject], directOwners: [subject], version: 1 })
+  await db.doc('repositories/digest').set({ ownerId, archived: false })
+  const bindings = lineGroupBindings(db)
+  await bindings.identify(subject, scope.groupId, Date.now())
+  assert.ok(
+    await db.runTransaction((tx) =>
+      bindings.bind(
+        tx,
+        { ...scope, subject, ownerId, incarnation: '0', capabilities: {} },
+        Date.now(),
+      ),
+    ),
+  )
+  assert.equal(
+    (
+      await operateConversation(
+        subject,
+        parse(conversationInput, {
+          ...scope,
+          action: 'conversation-enable',
+          authors: [recipient],
+          notice: '已告知',
+          retentionHours: 168,
+          membersNotifiedAndAuthorized: true,
+        }),
+        db,
+      )
+    ).status,
+    'ok',
+  )
+  const store = conversations(db, scope.destination, scope.groupId)
+  const read = () => db.runTransaction((tx) => store.read(tx), { readOnly: true })
+  const original = await read()
+  assert.ok(original)
+  const input = {
+    ...scope,
+    subject,
+    action: 'subscribe',
+    policyId: original.policy.id,
+    version: 0,
+    recipient,
+    notice: '每日摘要',
+  } as const
+  const send = async (data: unknown) => {
+    const parsed = parse(digestContract.input, data)
+    return parse(
+      digestContract.outputFor(parsed),
+      await operateDigestSubscription({ subject }, parsed, db),
+    )
+  }
+  assert.equal((await send({ ...input, recipient: 'U' + 'f'.repeat(32) })).status, 'forbidden')
+  assert.deepEqual(await read(), original)
+  const accepted = await send(input)
+  assert.deepEqual(accepted, { status: 'ok', state: 'subscribed', policyId: original.policy.id })
+  const subscribed = await read()
+  assert.equal(subscribed?.digestVersion, 1)
+  assert.equal(subscribed?.digest?.recipient, recipient)
+  assert.deepEqual(await send(input), accepted)
+  assert.deepEqual(await read(), subscribed)
+  assert.equal((await send({ ...input, notice: '不同意圖' })).status, 'conflict')
+  assert.deepEqual(await read(), subscribed)
+  const cancel = {
+    ...scope,
+    subject,
+    action: 'cancel',
+    policyId: original.policy.id,
+    version: 1,
+  } as const
+  assert.equal((await send({ ...cancel, version: 0 })).status, 'conflict')
+  assert.deepEqual(await read(), subscribed)
+  assert.deepEqual(await send(cancel), {
+    status: 'ok',
+    state: 'cancelled',
+    policyId: original.policy.id,
+  })
+  const cancelled = await read()
+  assert.equal(cancelled?.digestVersion, 2)
+  assert.equal(cancelled?.digest, undefined)
+  assert.equal((await send(cancel)).status, 'ok')
+  assert.deepEqual(await read(), cancelled)
+  assert.equal((await db.collection('lineDeliveries').get()).size, 0)
 })

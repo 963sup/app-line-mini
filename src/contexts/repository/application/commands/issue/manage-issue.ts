@@ -49,3 +49,26 @@ export async function manageIssue(
         : await store.change(command.id, command.expectedVersion, command)
   return issue ? ({ status: 'ok', issue } as const) : ({ status: 'conflict' } as const)
 }
+
+/**
+ * A committed close may trigger a best-effort delivery drain; the durable source event
+ * remains authoritative even when that independent drain fails.
+ */
+export async function manageIssueAndNotify(
+  command: ManageIssueCommand,
+  access: Parameters<typeof manageIssue>[1],
+  store: ManageIssue,
+  organizationOwned: boolean,
+  notify: () => Promise<unknown>,
+  report: (error: unknown) => void,
+) {
+  const result = await manageIssue(command, access, store)
+  if (command.action === 'close' && result.status === 'ok' && organizationOwned) {
+    try {
+      await notify()
+    } catch (error) {
+      report(error)
+    }
+  }
+  return result
+}

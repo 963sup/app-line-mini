@@ -8,7 +8,7 @@ export { manageDiscussions } from '../application/commands/discussion/manage-dis
 export { manageIssueEvidence } from '../application/commands/issue/manage-issue-evidence.ts'
 export { manageIssueRelations } from '../application/commands/issue-relation-graph/manage-issue-relations.ts'
 export type { ManageIssueCommand } from '../application/commands/issue/manage-issue.ts'
-export { manageIssue } from '../application/commands/issue/manage-issue.ts'
+export { manageIssue, manageIssueAndNotify } from '../application/commands/issue/manage-issue.ts'
 export { manageLabels } from '../application/commands/label/manage-labels.ts'
 export { manageMilestones } from '../application/commands/milestone/manage-milestones.ts'
 export { setRepositoryVisibility } from '../application/commands/repository/set-visibility.ts'

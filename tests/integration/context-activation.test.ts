@@ -1,3 +1,4 @@
+import { performCalendarEntry } from '../../src/bootstrap/operations/schedule/calendar-entry/calendar-entry.server.ts'
 import { nativeTools } from '../../src/bootstrap/operations/tools/native.server.ts'
 import assert from 'node:assert/strict'
 import test, { type TestContext } from 'node:test'
@@ -965,4 +966,56 @@ test('Finance 與 Content HTTP 聚合沿用各來源讀權及當前記錄', asyn
     status: 'ok',
     entries: [before.entries[1]],
   })
+})
+
+test('直接行程與提醒的全部七個具名命令，在同一來源交易核對當前狀態', async (t) => {
+  const db = await organization(t)
+  const scope = { ...target, subject: owner.subject }
+  const event = { ...scope, id: 'event-atomic', kind: 'event' as const }
+  const reminder = { ...scope, id: 'reminder-atomic', kind: 'reminder' as const }
+  const cancelReminder = { ...reminder, id: 'cancel-reminder' }
+  const send = (input: Parameters<typeof performCalendarEntry>[1]) =>
+    performCalendarEntry(owner, input, db)
+  const date = '2026-12-11',
+    nextDate = '2026-12-12',
+    title = 'Plan'
+  for (const input of [event, reminder, cancelReminder])
+    assert.equal((await send({ ...input, action: 'create', title, date })).status, 'ok')
+  const snapshot = async () =>
+    (await db.collection('scheduleCalendarEntries').get()).docs.map((doc) => [doc.id, doc.data()])
+  const before = await snapshot()
+  assert.notEqual(
+    (
+      await send({
+        ...event,
+        action: 'reschedule',
+        title,
+        date: nextDate,
+        expectedDate: null,
+        expectedTitle: title,
+      })
+    ).status,
+    'ok',
+  )
+  assert.deepEqual(await snapshot(), before)
+  for (const input of [event, reminder]) {
+    const change = {
+      ...input,
+      action: 'reschedule' as const,
+      title,
+      date: nextDate,
+      expectedTitle: title,
+      expectedDate: date,
+    }
+    assert.equal((await send(change)).status, 'ok')
+    assert.equal((await send(change)).status, 'ok')
+  }
+  assert.equal((await send({ ...event, action: 'cancel' })).status, 'ok')
+  assert.equal((await send({ ...cancelReminder, action: 'cancel' })).status, 'ok')
+  assert.equal((await send({ ...reminder, action: 'complete' })).status, 'ok')
+  const completed = await snapshot()
+  assert.notEqual((await send({ ...reminder, action: 'cancel' })).status, 'ok')
+  assert.notEqual((await send({ ...cancelReminder, action: 'complete' })).status, 'ok')
+  assert.deepEqual(await snapshot(), completed)
+  assert.equal(completed.length, 3)
 })

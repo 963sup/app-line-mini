@@ -55,3 +55,53 @@ export function sameAttachmentTarget(
     expected.ownerGeneration === current.ownerGeneration
   )
 }
+
+/**
+ * Resolve a current collected attachment. Both the pre-download read and final
+ * publication call this policy against their own authorized snapshot.
+ */
+export async function authorizeAttachmentArchive(
+  record: import('../../../domain/conversation/conversation.ts').Conversation | undefined,
+  policyId: string,
+  event: Extract<ConversationEvent, { kind: 'message' | 'edit' }>,
+  ports: {
+    permitted(
+      record: import('../../../domain/conversation/conversation.ts').Conversation,
+    ): Promise<boolean>
+    repository(
+      id: string,
+      subject: string,
+    ): Promise<
+      | {
+          ownerId: string
+          ownerGeneration: number
+          archived: boolean
+          ownerAccess?: { canManage: boolean }
+        }
+      | undefined
+    >
+  },
+): Promise<AttachmentTarget | undefined> {
+  if (
+    record?.policy.id !== policyId ||
+    !record.policy.archiveAttachmentsToFiles ||
+    !record.policy.authors.includes(event.author) ||
+    !record.messages.some(
+      (message) =>
+        message.id === event.id &&
+        message.at === event.at &&
+        message.attachment === event.attachment,
+    ) ||
+    !(await ports.permitted(record))
+  )
+    return
+  const { resource, subject } = record.policy
+  const repository = await ports.repository(resource.id, subject)
+  if (repository?.ownerAccess?.canManage && !repository.archived)
+    return {
+      repositoryId: resource.id,
+      ownerId: repository.ownerId,
+      ownerGeneration: repository.ownerGeneration,
+      subject,
+    }
+}
