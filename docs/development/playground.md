@@ -61,3 +61,15 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:workspace --port 43217
 本次切片將 Tools 的資源分類按 15 Context 與 Platform 排列。組織及企業共用來源 Account Feature，但分別選取資源與操作，沿用現行 `/api/account/manage-owners` 入口與版本。新增 browser 案例驗證獨立組織操作及結果重讀；新增 transport schema 案例拒絕跨資源 action。此切片未完成 legacy Account Operation Contract 遷移、NativeTools 的來源域全面拆分或全庫原子操作覆蓋率；不得以清冊行數或導覽連結宣稱完成。
 
 本輪操作清冊遷移 Account、IAM、Repository、Contract 的 50 個具名意圖。組織與企業生命週期分開識別，子問題關係與阻擋關係分開識別；保留既有 HTTP/RPC 方法、路徑、業務政策及交易。Project 業務排除，不改其 Context、操作契約、用例及測試；共用 Tools 的待辦驗證沿原行為。IAM 的舊 revoke-owner HTTP 相容入口仍待同一意圖的別名接線。其餘未遷移操作仍留在權威清冊，不能以具名契約數代替全庫驗收。
+
+## 合併後非 Project 操作收斂
+
+基準：`e70b4dd`（PR #5、#6 合併後）。現行 [Operation 清冊](operations.md) 有 206 筆登記，其中 Project 20 筆、具名非 Project 95 筆、待遷移 80 筆、保留協定 11 筆。此為清冊基準，非執行期驗收結果；後續依權威清冊更新，不另建平行清冊。
+
+1. 修復非 Project 的 API 文件同步、契約檢查及受影響的型別與測試；原 CI 驗收標準不變。若失敗來源屬 Project，記錄阻礙，不在本切片改動該業務。
+2. 將 Schedule、Content、Finance 的 NativeTools 操作依來源 Resource 與 Action 接回具名契約、用例及 Feature；保留相容入口及 Project 待辦的既有行為。只共用交易、驗證、查詢、表單原語等語意一致的基礎設施，不共用跨域業務分派。
+3. 依現行清冊完成非 Project 待遷移意圖，優先 Repository、IAM；避免同一意圖重複命名，協定例外須有具體原因及來源用例。
+4. Playground 依 Context → Resource → Operation 呈現實際可執行的操作；各操作依來源授權、作用域與交易提交，並能獨立重讀結果。單純導覽、API-only、未實作能力不得計入可執行覆蓋率。
+5. 將新增跨域通用管理契約、無效 Resource × Action 組合與缺少來源契約的入口納入可重現的架構或契約檢查；不以名稱或檔案數代替語意審查。
+
+驗收：以變更差異、正式入口、具名契約、授權與拒絕後狀態、實際 UI 操作驗證，核對 Project 專屬路徑與業務行為未變更。清冊仍有待遷移項或 CI 失敗時不得宣稱全庫完成。
