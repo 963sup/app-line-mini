@@ -8,16 +8,23 @@ import type { PointsInput } from '../../../contexts/points/contracts/operations/
 import { pointsScope } from './query-keys'
 import { run } from '../../../routes/functions/points/points/points.functions'
 
-/** The ledger is keyed by actor and organization; shared list rows present confirmed balances. */
+/** Account identity uses the issuer; the selected source is a distinct authorization and query scope. */
 export function PointsLedger({
   subject,
+  enterpriseId,
   organizationId,
+  personal = false,
+  organizationNames = {},
   operation,
 }: {
   subject: string
-  organizationId: string
+  enterpriseId?: string
+  organizationId?: string
+  personal?: boolean
+  organizationNames?: Readonly<Record<string, string>>
   operation?: PointsInput['action']
 }) {
+  const [source, setSource] = useState(organizationId)
   const [userId, setUserId] = useState(subject)
   const [cursor, setCursor] = useState<number>()
   const [name, setName] = useState('Points')
@@ -29,10 +36,10 @@ export function PointsLedger({
   const [original, setOriginal] = useState<string>()
   const [requestId, setRequestId] = useState(() => crypto.randomUUID())
   const queryClient = useQueryClient()
-  const scope = { expectedSubject: subject, organizationId }
-  const key = [...pointsScope(subject), organizationId] as const
+  const scope = { expectedSubject: subject, enterpriseId, organizationId: source }
+  const key = [...pointsScope(subject), enterpriseId ?? organizationId] as const
   const query = useQuery({
-    queryKey: [...key, userId, cursor ?? null],
+    queryKey: [...key, source ?? null, userId, cursor ?? null],
     queryFn: async () => {
       const result = await run({
         data: { ...scope, action: 'read', userId, beforeVersion: cursor },
@@ -42,7 +49,7 @@ export function PointsLedger({
     },
   })
   const mutation = useMutation({
-    mutationFn: async (data: Exclude<PointsInput, { action: 'read' }>) => {
+    mutationFn: async (data: Exclude<PointsInput, { action: 'read' | 'list' }>) => {
       const result = await run({ data })
       if (result.status !== 'ok') throw result
       return result
@@ -67,11 +74,82 @@ export function PointsLedger({
     return (
       <p role="alert">
         {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {userId !== subject && (
+          <Button
+            onClick={() => {
+              setUserId(subject)
+              setCursor(undefined)
+              setOriginal(undefined)
+              changed()
+            }}
+          >
+            返回本人帳戶
+          </Button>
+        )}
       </p>
     )
+  const manage = !personal && current.canManage
+  const grant =
+    !personal && current.canGrant && (current.members.includes(userId) || (!source && manage))
+  const mayAdjust = grant || (manage && current.members.includes(userId))
+  const allowedAction = manage ? action : 'grant'
   return (
     <section className="grid min-w-0 gap-4">
-      {current.canManage && (
+      {current.legacy && <p role="status">歷史組織帳本（唯讀），未轉換為企業積分。</p>}
+      {manage && enterpriseId && !organizationId && (!operation || operation !== 'create') && (
+        <label className="grid gap-1">
+          發放來源
+          <NativeSelect
+            value={source ?? ''}
+            disabled={mutation.isPending}
+            onChange={(e) => {
+              setSource(e.target.value || undefined)
+              setUserId(subject)
+              setCursor(undefined)
+              setOriginal(undefined)
+              setAction(operation === 'deduct' ? 'deduct' : 'grant')
+              setAmount('')
+              setReason('')
+              changed()
+            }}
+          >
+            <NativeSelectOption value="">企業直接發放</NativeSelectOption>
+            {current.organizations.map((id) => (
+              <NativeSelectOption key={id} value={id}>
+                {organizationNames[id] ?? id}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </label>
+      )}
+      {source &&
+        enterpriseId &&
+        current.delegation &&
+        current.program &&
+        (!operation || operation === 'authorize') && (
+          <div className="ui-panel grid gap-2">
+            <p>組織發放授權：{current.delegation.enabled ? '已啟用' : '未啟用'}</p>
+            {manage && (
+              <Button
+                type="button"
+                disabled={mutation.isPending}
+                onClick={() =>
+                  mutation.mutate({
+                    expectedSubject: subject,
+                    enterpriseId,
+                    organizationId: source,
+                    action: 'authorize',
+                    enabled: !current.delegation!.enabled,
+                    expectedVersion: current.delegation!.version,
+                  })
+                }
+              >
+                {current.delegation.enabled ? '撤銷發放授權' : '啟用發放授權'}
+              </Button>
+            )}
+          </div>
+        )}
+      {!personal && current.members.length > 0 && (
         <label className="grid gap-1">
           積分持有者
           <NativeSelect
@@ -87,7 +165,7 @@ export function PointsLedger({
               changed()
             }}
           >
-            {current.members.map((member) => (
+            {[...new Set([subject, ...current.members])].map((member) => (
               <NativeSelectOption key={member} value={member}>
                 {member === subject ? '本人' : member}
               </NativeSelectOption>
@@ -97,8 +175,8 @@ export function PointsLedger({
       )}
       {!current.program ? (
         <div className="grid gap-2 ui-panel">
-          <p>此組織尚未啟用積分計畫。</p>
-          {current.canManage && (!operation || operation === 'create') && (
+          <p>{current.legacy ? '此組織沒有歷史積分計畫。' : '此企業尚未啟用積分計畫。'}</p>
+          {manage && !source && (!operation || operation === 'create') && (
             <form
               className="grid gap-2"
               onSubmit={(e) => {
@@ -124,17 +202,21 @@ export function PointsLedger({
         </div>
       ) : (
         <>
-          <div className="ui-panel-spacious">
-            <p className="text-muted-foreground">{current.program.name} · 可用積分</p>
-            <p className="text-3xl font-semibold tabular-nums">
-              {current.account.balance.toLocaleString()}
-            </p>
-          </div>
-          {current.canManage &&
+          {current.account ? (
+            <div className="ui-panel-spacious">
+              <p className="text-muted-foreground">{current.program.name} · 可用積分</p>
+              <p className="text-3xl font-semibold tabular-nums">
+                {current.account.balance.toLocaleString()}
+              </p>
+            </div>
+          ) : (
+            <p>此組織僅有發放權，不可查看其他持有者的企業餘額或交易。</p>
+          )}
+          {mayAdjust &&
             (!operation ||
               operation === 'grant' ||
-              operation === 'deduct' ||
-              (operation === 'reverse' && original)) && (
+              (operation === 'deduct' && manage) ||
+              (operation === 'reverse' && manage && original)) && (
               <form
                 className="grid gap-2 ui-panel"
                 onSubmit={(e) => {
@@ -150,7 +232,7 @@ export function PointsLedger({
                   else
                     mutation.mutate({
                       ...scope,
-                      action,
+                      action: allowedAction,
                       userId,
                       requestId,
                       amount: Number(amount),
@@ -162,7 +244,7 @@ export function PointsLedger({
                   <p>沖銷交易：{original.slice(0, 12)}</p>
                 ) : (
                   <>
-                    {!operation && (
+                    {!operation && manage && (
                       <label className="grid gap-1">
                         操作
                         <NativeSelect
@@ -234,8 +316,8 @@ export function PointsLedger({
                 )}
               </form>
             )}
-          <h2 className="font-semibold">交易紀錄</h2>
-          {current.transactions.length === 0 && <p>尚無交易</p>}
+          {current.account && <h2 className="font-semibold">交易紀錄</h2>}
+          {current.account && current.transactions.length === 0 && <p>尚無交易</p>}
           <ul className="resource-list">
             {current.transactions.map((entry) => (
               <li key={entry.id} className="grid gap-1 resource-list-row">
@@ -247,13 +329,17 @@ export function PointsLedger({
                   </span>
                 </div>
                 <p className="text-sm text-muted-foreground">
+                  {'sourceOrganizationId' in entry && entry.sourceOrganizationId
+                    ? (organizationNames[entry.sourceOrganizationId] ??
+                        entry.sourceOrganizationId) + ' · '
+                    : ''}
                   {new Date(entry.occurredAt).toLocaleString()} · 餘額 {entry.balanceAfter} · #
                   {entry.version}
                 </p>
                 {entry.reversalOf && (
                   <p className="text-sm">沖銷 {entry.reversalOf.slice(0, 12)}</p>
                 )}
-                {current.canManage &&
+                {manage &&
                   (!operation || operation === 'reverse') &&
                   entry.type !== 'reverse' &&
                   !current.transactions.some((other) => other.reversalOf === entry.id) && (
@@ -289,7 +375,14 @@ export function PointsLedger({
         </>
       )}
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
-      {mutation.isSuccess && <p role="status">操作成功</p>}
+      {mutation.isSuccess && (
+        <p role="status">
+          操作成功
+          {'receipt' in mutation.data
+            ? ' · +' + mutation.data.receipt.delta + ' P · ' + mutation.data.receipt.id.slice(0, 12)
+            : ''}
+        </p>
+      )}
     </section>
   )
 }

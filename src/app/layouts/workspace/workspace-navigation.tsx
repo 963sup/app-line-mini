@@ -19,6 +19,7 @@ import {
   ChartBar,
   FileText,
   Calculator,
+  Coins,
 } from 'lucide-react'
 import {
   SidebarGroup,
@@ -65,6 +66,7 @@ const resourceLinks = [
   { id: 'tasks', label: '待辦', Icon: ListChecks },
   { id: 'reminders', label: '提醒', Icon: AlarmClock },
   { id: 'announcements', label: '公告', Icon: Megaphone },
+  { id: 'points', label: 'Points', Icon: Coins },
 ] as const
 
 type NavLink = { render: ReactElement; active: boolean }

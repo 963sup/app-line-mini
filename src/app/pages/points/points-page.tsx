@@ -1,57 +1,85 @@
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { PointsLedger } from '../../features/points'
+import { PointsLedger, usePointsWallets } from '../../features/points'
+import { failureText } from '@/app/feedback/failure-text'
+import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
 
-/** Composes the organization selector and the scoped ledger; routes own URL state. */
+/** Workspace defines the operating scope; the user's wallet selector is not a second authority. */
 export function PointsPage({
   subject,
-  organizations,
-  organizationId,
-  selectOrganization,
+  accounts,
+  selected,
+  enterprise,
+  legacy,
+  selectWallet,
 }: {
   subject: string
-  organizations: readonly { id: string; name: string }[]
-  organizationId?: string
-  selectOrganization: (id: string) => void
+  accounts: readonly AccountDirectoryEntry[]
+  selected?: AccountDirectoryEntry
+  enterprise?: string
+  legacy?: string
+  selectWallet: (id: string) => void
 }) {
-  const selected = organizationId
-    ? organizations.find(({ id }) => id === organizationId)
-    : organizations[0]
+  const wallets = usePointsWallets(subject)
+  const names = Object.fromEntries(accounts.map(({ id, name }) => [id, name]))
+  const organization = selected?.kind === 'Organization' ? selected : undefined
+  const personal = !selected || selected.kind === 'User'
+  const enterpriseId = personal
+    ? (enterprise ?? wallets.data?.enterpriseIds[0])
+    : selected.kind === 'Enterprise'
+      ? selected.id
+      : organization?.enterpriseId
+  const legacyId = personal
+    ? (legacy ?? (!enterpriseId ? wallets.data?.legacyOrganizationIds[0] : undefined))
+    : organization && !enterpriseId
+      ? organization.id
+      : undefined
+  const issuerId = legacyId ?? enterpriseId
   return (
     <div className="grid gap-4">
       <h1>Points</h1>
-      {organizations.length > 0 ? (
-        <>
-          <label className="grid gap-1">
-            發行組織
-            <NativeSelect
-              className="w-full max-w-full"
-              value={selected?.id ?? ''}
-              onChange={(e) => selectOrganization(e.target.value)}
-            >
-              {!selected && (
-                <NativeSelectOption value="" disabled>
-                  選擇組織
+      {personal && (
+        <label className="grid gap-1">
+          積分帳戶
+          <NativeSelect value={issuerId ?? ''} onChange={(e) => selectWallet(e.target.value)}>
+            <NativeSelectOption value="" disabled>
+              選擇積分帳戶
+            </NativeSelectOption>
+            {(wallets.data?.enterpriseIds ?? []).map((id) => (
+              <NativeSelectOption key={id} value={id}>
+                {names[id] ?? id}
+              </NativeSelectOption>
+            ))}
+            {(wallets.data?.legacyOrganizationIds ?? []).map((id) => (
+              <NativeSelectOption key={id} value={id}>
+                {names[id] ?? id}（歷史）
+              </NativeSelectOption>
+            ))}
+            {issuerId &&
+              ![
+                ...(wallets.data?.enterpriseIds ?? []),
+                ...(wallets.data?.legacyOrganizationIds ?? []),
+              ].includes(issuerId) && (
+                <NativeSelectOption value={issuerId}>
+                  {names[issuerId] ?? issuerId}
                 </NativeSelectOption>
               )}
-              {organizations.map(({ id, name }) => (
-                <NativeSelectOption key={id} value={id}>
-                  {name}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </label>
-          {selected ? (
-            <PointsLedger
-              key={JSON.stringify([subject, selected.id])}
-              subject={subject}
-              organizationId={selected.id}
-            />
-          ) : (
-            <p role="alert">無法存取指定組織的積分帳本。</p>
-          )}
-        </>
+          </NativeSelect>
+        </label>
+      )}
+      {wallets.isError && <p role="alert">{failureText(wallets.error)}</p>}
+      {personal && wallets.isPending && <p role="status">載入積分帳戶…</p>}
+      {organization && !enterpriseId && <p>獨立組織不可發行新積分，須先隸屬企業。</p>}
+      {issuerId ? (
+        <PointsLedger
+          key={JSON.stringify([subject, issuerId, organization?.id, personal])}
+          subject={subject}
+          enterpriseId={legacyId ? undefined : enterpriseId}
+          organizationId={legacyId ?? organization?.id}
+          personal={personal}
+          organizationNames={names}
+        />
       ) : (
-        <p>目前沒有可使用的組織積分計畫。</p>
+        !wallets.isPending && <p>目前沒有企業積分帳戶。</p>
       )}
     </div>
   )

@@ -35,8 +35,20 @@ export async function readAccountsOwnership(scope: TransactionScope, ids: readon
 }
 
 function ownershipFacts(facts: AccountOwnershipFacts) {
-  const { version, members, directOwners, repositoryBasePermission, teams } = facts
+  const {
+    enterpriseId,
+    enterpriseAffiliationVersion,
+    version,
+    members,
+    directOwners,
+    repositoryBasePermission,
+    teams,
+  } = facts
   return {
+    ...(enterpriseId && {
+      enterpriseId,
+      enterpriseAffiliationVersion: enterpriseAffiliationVersion ?? 0,
+    }),
     version,
     members,
     directOwners,
@@ -123,4 +135,10 @@ export async function joinInvitedAccount(
     save: (id, expected, members) => ownership.saveWith(transaction, id, expected, { members }),
     publishAccessChange: (id) => publishAccountAccessChange(scope, id),
   })
+}
+
+/** Provide current membership and affiliation candidates in the same source transaction. */
+export function readAccountMembershipsInScope(scope: TransactionScope, subject: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return firestoreOwnership(db).memberships(subject, transaction)
 }

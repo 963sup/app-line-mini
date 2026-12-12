@@ -1,9 +1,10 @@
 import { applyPointsDelta, type PointsAccount } from '../account/points-account.ts'
+import type { PointsIssuer } from '../program/points-program.ts'
 
 /** Every successful change appends one immutable transaction with the resulting balance. */
-export interface PointsTransaction {
+export type PointsTransaction = PointsIssuer & {
   id: string
-  organizationId: string
+  sourceOrganizationId?: string
   userId: string
   actorId: string
   type: 'grant' | 'deduct' | 'reverse'
@@ -25,9 +26,11 @@ export function matchesPointsIntent(
   record: PointsTransaction,
   command: PointsChange,
   actorId: string,
+  sourceOrganizationId?: string,
 ) {
   if (
     record.actorId !== actorId ||
+    record.sourceOrganizationId !== sourceOrganizationId ||
     record.type !== command.action ||
     record.reason !== command.reason
   )
@@ -45,7 +48,9 @@ export function recordPointsTransaction(
   id: string,
   occurredAt: number,
   original?: PointsTransaction,
+  sourceOrganizationId?: string,
 ) {
+  if (!account.enterpriseId) return // Legacy organization records are never extended.
   const reason = command.reason.trim()
   if (!reason || reason !== command.reason || reason.length > 512) return
   let delta: number
@@ -54,6 +59,7 @@ export function recordPointsTransaction(
       !original ||
       original.id !== command.transactionId ||
       original.type === 'reverse' ||
+      original.enterpriseId !== account.enterpriseId ||
       original.organizationId !== account.organizationId ||
       original.userId !== account.userId
     )
@@ -67,7 +73,8 @@ export function recordPointsTransaction(
   if (!next) return
   const transaction: PointsTransaction = {
     id,
-    organizationId: account.organizationId,
+    enterpriseId: account.enterpriseId,
+    ...(sourceOrganizationId && { sourceOrganizationId }),
     userId: account.userId,
     actorId,
     type: command.action,

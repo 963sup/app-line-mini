@@ -78,7 +78,7 @@ import {
 } from '../../features/schedule/calendar-entry'
 import { calendarEntryResources } from '../../../contexts/schedule/contracts/client'
 import { KnowledgeEntries } from '../../features/knowledge'
-import { PointsOperations } from '../../features/points'
+import { PointsOperations, PointsWalletList } from '../../features/points'
 import { RecognitionReview } from '../../workflows/contract-registration'
 import { ContractItemTraces } from '../../widgets/contract-trace'
 import { OrganizationInsights } from '../../widgets/organization'
@@ -1416,10 +1416,12 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
     {
       context: 'Points',
       resources: [
+        panel('個人積分帳戶', ['points.account.list'], <PointsWalletList subject={subject} />),
         ...(
           [
             ['積分計畫', 'program', ['points.program.create']],
             ['積分帳戶', 'account', ['points.account.read']],
+            ['發放授權', 'authorization', ['points.authorization.set']],
             [
               '積分交易',
               'transaction',
@@ -1435,15 +1437,21 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
             name,
             ids,
             owner(
-              ({ account }) => (
-                <PointsOperations
-                  key={account.id}
-                  subject={subject}
-                  organizationId={account.id}
-                  resource={resource}
-                />
-              ),
-              'Organization',
+              ({ account }) => {
+                const issuer = account.kind === 'Enterprise' ? account.id : account.enterpriseId
+                return issuer ? (
+                  <PointsOperations
+                    key={account.id}
+                    subject={subject}
+                    enterpriseId={issuer}
+                    organizationId={account.kind === 'Organization' ? account.id : undefined}
+                    resource={resource}
+                  />
+                ) : (
+                  <p>此組織尚未隸屬企業。</p>
+                )
+              },
+              resource === 'program' || resource === 'authorization' ? 'Enterprise' : undefined,
             ),
           ),
         ),

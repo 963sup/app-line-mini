@@ -28,6 +28,9 @@ export type TeamSummary = {
 }
 
 export type AccountOwnershipFacts = {
+  /** Current affiliation and its independent generation, when applicable. */
+  enterpriseId?: string | null
+  enterpriseAffiliationVersion?: number
   version: number
   members: string[]
   directOwners: string[]

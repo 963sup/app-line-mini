@@ -419,9 +419,9 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Points',
-      title: '組織積分帳本',
+      title: '企業積分帳本',
       entries: [
-        <Link to="/points" search={{ organization: organizationId }}>
+        <Link to="/points" search={{ workspace: organizationId, organization: organizationId }}>
           積分計畫、帳戶與交易
         </Link>,
       ],

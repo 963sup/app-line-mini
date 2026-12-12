@@ -9,9 +9,12 @@ import { PointsLedger } from './points-ledger'
 const operations = {
   program: ['create'],
   account: ['read'],
+  authorization: ['authorize'],
   transaction: ['grant', 'deduct', 'reverse'],
 } as const
 const labels: Record<PointsInput['action'], string> = {
+  list: '我的積分帳戶',
+  authorize: '設定發放授權',
   create: '建立積分計畫',
   read: '查閱帳本',
   grant: '發放',
@@ -22,11 +25,13 @@ const labels: Record<PointsInput['action'], string> = {
 /** Playground uses the same source forms and RPCs, constrained to the selected operation. */
 export function PointsOperations({
   subject,
+  enterpriseId,
   organizationId,
   resource,
 }: {
   subject: string
-  organizationId: string
+  enterpriseId: string
+  organizationId?: string
   resource: keyof typeof operations
 }) {
   const [operation, select] = useState<PointsInput['action']>()
@@ -47,8 +52,9 @@ export function PointsOperations({
       </div>
       {operation && (
         <PointsLedger
-          key={JSON.stringify([subject, organizationId, operation])}
+          key={JSON.stringify([subject, enterpriseId, organizationId, operation])}
           subject={subject}
+          enterpriseId={enterpriseId}
           organizationId={organizationId}
           operation={operation}
         />

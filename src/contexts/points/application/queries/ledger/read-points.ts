@@ -1,24 +1,37 @@
 import type { PointsAccess, PointsStore } from '../../ports/out/ledger/points-store.ts'
+import { issuerIdentity } from '../../../domain/program/points-program.ts'
 
-/** Disclose only a current member's own ledger, or one explicitly inspected by an effective Owner. */
+/** Holders see their own account; enterprise managers see eligible or historical holders; delegates see no other holder's balance. */
 export async function readPoints(
   userId: string,
   access: PointsAccess,
   store: PointsStore,
   beforeVersion?: number,
 ) {
-  if (!access.member || !access.targetMember || (userId !== access.actorId && !access.canManage))
+  const self = userId === access.actorId
+  if (!self && !access.canManage && !access.canGrant && !access.canReadHistory)
+    return { status: 'forbidden' } as const
+  if (
+    access.legacy &&
+    (!access.member || !access.targetMember || (!self && !access.canReadHistory))
+  )
     return { status: 'forbidden' } as const
   const program = await store.readProgram()
-  const account = program ? await store.readAccount(userId) : undefined
+  const canRead = self || access.canManage || access.canReadHistory
+  const account = program && canRead ? await store.readAccount(userId) : undefined
+  // A former member can still view an existing enterprise wallet, but cannot open a new one.
+  if (!access.targetMember && (!canRead || !account)) return { status: 'forbidden' } as const
   const records = account ? await store.listTransactions(userId, beforeVersion) : []
   const transactions = records.slice(0, 50)
   return {
     status: 'ok',
     program: program ?? null,
-    account: account ?? { organizationId: access.organizationId, userId, balance: 0, version: 0 },
+    account: canRead
+      ? (account ?? { ...issuerIdentity(access.issuerId), userId, balance: 0, version: 0 })
+      : null,
     transactions,
     nextCursor: records.length > 50 ? transactions.at(-1)!.version : null,
     canManage: access.canManage,
+    canGrant: access.canManage || access.canGrant,
   } as const
 }

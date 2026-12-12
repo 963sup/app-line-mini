@@ -53,3 +53,5 @@ Account 的帳戶種類為 User、Enterprise、Organization。Organization 可�
 **能力與事實邊界。** 登入身分、帳戶與名冊提供可追溯的治理事實。Owner 指派、企業歸附、團隊階層依帳戶版本寫入。IAM 可提供資格政策，簽到、合約、專案的狀態由各自的來源用例裁定。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
 
 Interaction 擁有群組設定。 [群組綁定契約](../../../docs/design/line-group-interaction.md)
+
+企業歸附變更保存獨立 `enterpriseAffiliationVersion`（沿用該次帳戶版本），供 Points 委派在退出及重新歸附後判定失效。既有缺少世代的當前歸附以 0 解讀，不回填；一般名冊或 Team 異動不推進歸附世代。[0025](../../../docs/decisions/README.md#decision-0025)

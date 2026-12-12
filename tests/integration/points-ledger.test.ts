@@ -1,106 +1,314 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import * as v from 'valibot'
 import { firestoreTest } from '../support/firestore.ts'
 import { pointsForActor } from '../../src/bootstrap/operations/points/points.server.ts'
 import { contract } from '../../src/contexts/points/contracts/operations/points/points.contract.ts'
+import { firestoreOwnership } from '../../src/infrastructure/persistence/account/firestore/ownership.server.ts'
 
-/** Exercise the production composition and schemas against isolated Firestore. */
-test('組織帳本原子提交、冪等、撤權、隔離及完整沖銷', async (t) => {
+/** Exercise source authorization, the public schemas and atomic enterprise ledger against isolated Firestore. */
+test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與歷史隔離', async (t) => {
   const db = firestoreTest(t)
-  const organizationId = 'organization:a'
-  const owner = 'owner'
-  const userId = 'member'
-  const other = 'other'
-  for (const uid of [owner, userId, other]) await db.doc('users/' + uid).set({ displayName: uid })
-  const org = db.doc('accounts/' + organizationId)
-  await org.set({
-    version: 1,
-    members: [owner, userId],
-    directOwners: [owner],
-    kind: 'Organization',
-    name: 'A',
-  })
-  await db.doc('accounts/organization:b').set({
-    version: 1,
-    members: [owner, userId],
-    directOwners: [owner],
-    kind: 'Organization',
-    name: 'B',
-  })
+  const enterpriseId = 'enterprise:' + randomUUID()
+  const secondEnterprise = 'enterprise:' + randomUUID()
+  const orgA = 'organization:' + randomUUID()
+  const orgB = 'organization:' + randomUUID()
+  const independent = 'organization:' + randomUUID()
+  const owner = 'enterprise-owner',
+    a = 'org-a-owner',
+    b = 'org-b-owner',
+    userId = 'member',
+    other = 'other'
+  for (const uid of [owner, a, b, userId, other])
+    await db.doc('users/' + uid).set({ displayName: uid })
+  await Promise.all([
+    db
+      .doc('accounts/' + enterpriseId)
+      .set({ version: 1, members: [owner], directOwners: [owner], name: 'Enterprise' }),
+    db.doc('accounts/' + secondEnterprise).set({
+      version: 1,
+      members: [owner, userId],
+      directOwners: [owner],
+      name: 'Other enterprise',
+    }),
+    db
+      .doc('accounts/' + orgA)
+      .set({ version: 1, enterpriseId, members: [a, userId], directOwners: [a], name: 'A' }),
+    db
+      .doc('accounts/' + orgB)
+      .set({ version: 1, enterpriseId, members: [b, userId, other], directOwners: [b], name: 'B' }),
+    db
+      .doc('accounts/' + independent)
+      .set({ version: 1, members: [a, userId], directOwners: [a], name: 'Independent' }),
+  ])
   const run = async (subject: string, input: Record<string, unknown>) => {
     const data = v.parse(contract.input, {
       expectedSubject: subject,
-      organizationId,
+      enterpriseId,
       userId,
       ...input,
     })
     return v.parse(contract.outputFor(data), await pointsForActor({ subject }, data, db))
   }
   const grant = { action: 'grant', amount: 100, reason: 'reward', requestId: randomUUID() }
-  assert.equal((await run(userId, { action: 'create', name: 'Points' })).status, 'forbidden')
+  assert.equal((await run(a, { action: 'create', name: 'Points' })).status, 'forbidden')
+  assert.equal(
+    (
+      await run(a, {
+        action: 'create',
+        enterpriseId: undefined,
+        organizationId: independent,
+        name: 'Legacy',
+      })
+    ).status,
+    'forbidden',
+  )
   assert.equal((await run(owner, grant)).status, 'not-found')
   assert.equal((await run(owner, { action: 'create', name: 'Points' })).status, 'ok')
   assert.equal((await run(owner, { action: 'create', name: 'Other' })).status, 'conflict')
-  assert.equal((await run(userId, grant)).status, 'forbidden')
-  assert.equal((await run(owner, { ...grant, userId: other })).status, 'forbidden')
-  assert.equal((await run(other, { action: 'read' })).status, 'forbidden')
-  assert.equal((await run(userId, { action: 'read', userId: owner })).status, 'forbidden')
-  const grants = await Promise.all([run(owner, grant), run(owner, grant)])
-  const first = grants[0]
-  assert.ok(first.status === 'ok' && 'transaction' in first)
-  assert.deepEqual(grants[0], grants[1])
-  assert.equal((await run(owner, { ...grant, amount: 200 })).status, 'conflict')
-  const debit = { action: 'deduct', amount: 80, reason: 'adjustment' }
+  assert.equal((await run(a, { ...grant, organizationId: orgA })).status, 'forbidden')
+  const authorize = (
+    subject: string,
+    organizationId: string,
+    enabled = true,
+    expectedVersion = 0,
+  ) => run(subject, { action: 'authorize', organizationId, enabled, expectedVersion })
+  assert.equal((await authorize(a, orgA)).status, 'forbidden')
+  assert.equal((await authorize(owner, independent)).status, 'forbidden')
+  assert.equal((await authorize(owner, orgA)).status, 'ok')
+  assert.equal((await authorize(owner, orgB)).status, 'ok')
+  const delegatedRead = await run(a, { action: 'read', organizationId: orgA })
+  assert.ok('account' in delegatedRead)
+  assert.equal(delegatedRead.account, null)
+  assert.deepEqual(delegatedRead.transactions, [])
+  assert.equal(delegatedRead.canGrant, true)
+  assert.equal(
+    (await run(a, { ...grant, organizationId: orgA, userId: other })).status,
+    'forbidden',
+  )
+  assert.equal((await run(a, { ...grant, organizationId: orgB })).status, 'forbidden')
+  assert.equal((await run(userId, { ...grant, organizationId: orgA })).status, 'forbidden')
+  assert.equal((await run(userId, { action: 'read', userId: a })).status, 'forbidden')
+  const first = await Promise.all([
+    run(a, { ...grant, organizationId: orgA }),
+    run(a, { ...grant, organizationId: orgA }),
+  ])
+  assert.ok('receipt' in first[0])
+  assert.equal('balanceAfter' in first[0].receipt, false)
+  assert.deepEqual(first[0], first[1])
+  assert.equal((await run(a, { ...grant, organizationId: orgA, amount: 200 })).status, 'conflict')
+  assert.equal((await run(b, { ...grant, organizationId: orgB })).status, 'conflict')
+  const second = await run(b, {
+    ...grant,
+    amount: 200,
+    requestId: randomUUID(),
+    organizationId: orgB,
+  })
+  assert.ok('receipt' in second)
+  assert.equal(
+    (await run(a, { ...grant, organizationId: orgA, action: 'deduct' })).status,
+    'forbidden',
+  )
+  assert.equal(
+    (
+      await run(a, {
+        action: 'reverse',
+        organizationId: orgA,
+        transactionId: first[0].receipt.id,
+        reason: 'correction',
+      })
+    ).status,
+    'forbidden',
+  )
+  const ledger = await run(userId, { action: 'read' })
+  assert.ok('account' in ledger && ledger.account)
+  assert.equal(ledger.account.balance, 300)
+  assert.deepEqual(
+    ledger.transactions.map((row) =>
+      'sourceOrganizationId' in row ? row.sourceOrganizationId : null,
+    ),
+    [orgB, orgA],
+  )
+  const debit = { action: 'deduct', amount: 250, reason: 'adjustment' }
   const debits = await Promise.all([
     run(owner, { ...debit, requestId: randomUUID() }),
     run(owner, { ...debit, requestId: randomUUID() }),
   ])
   assert.deepEqual(debits.map((r) => r.status).sort(), ['conflict', 'ok'])
-  const reverseGrant = {
-    action: 'reverse',
-    transactionId: first.transaction.id,
-    reason: 'correction',
-  }
-  assert.equal((await run(owner, reverseGrant)).status, 'conflict')
-  const successfulDebit = debits.find((r) => r.status === 'ok' && 'transaction' in r)
-  assert.ok(successfulDebit?.status === 'ok' && 'transaction' in successfulDebit)
+  const successful = debits.find((r) => r.status === 'ok' && 'transaction' in r)
+  assert.ok(successful && 'transaction' in successful)
   const reverse = {
     action: 'reverse',
-    transactionId: successfulDebit.transaction.id,
+    transactionId: successful.transaction.id,
     reason: 'correction',
   }
-  const reversed = await Promise.all([run(owner, reverse), run(owner, reverse)])
-  assert.equal(reversed[0].status, 'ok')
-  assert.deepEqual(reversed[0], reversed[1])
+  assert.equal((await run(owner, reverse)).status, 'ok')
+  assert.equal((await run(owner, reverse)).status, 'ok')
   assert.equal((await run(owner, { ...reverse, reason: 'different' })).status, 'conflict')
-  const ledger = await run(userId, { action: 'read' })
-  assert.ok(ledger.status === 'ok' && 'account' in ledger)
-  assert.equal(ledger.account.balance, 100)
-  assert.equal(ledger.transactions.length, 3)
   assert.equal(
-    ledger.transactions.reduce((sum, r) => sum + r.delta, 0),
-    ledger.account.balance,
-  )
-  assert.deepEqual(ledger.members, [])
-  assert.equal(
-    (await run(owner, { action: 'create', name: 'B Points', organizationId: 'organization:b' }))
-      .status,
+    (await run(owner, { action: 'create', enterpriseId: secondEnterprise, name: 'Other' })).status,
     'ok',
   )
-  const foreign = await run(userId, { action: 'read', organizationId: 'organization:b' })
-  assert.ok(foreign.status === 'ok' && 'account' in foreign)
-  assert.equal(foreign.account.balance, 0)
   assert.equal(
-    (await run(owner, { ...reverse, organizationId: 'organization:b' })).status,
+    (await run(owner, { ...reverse, enterpriseId: secondEnterprise })).status,
     'conflict',
   )
-  await org.update({ members: [userId], directOwners: [userId], version: 2 })
-  assert.equal((await run(owner, grant)).status, 'forbidden')
-  assert.equal((await run(owner, { action: 'read' })).status, 'forbidden')
-  assert.equal((await db.collection('pointsTransactions').get()).size, 3)
-  await org.delete()
-  assert.equal((await run(userId, { action: 'read' })).status, 'forbidden')
-  assert.equal((await db.collection('pointsTransactions').get()).size, 3)
+  const foreign = await run(userId, { action: 'read', enterpriseId: secondEnterprise })
+  assert.ok('account' in foreign && foreign.account)
+  assert.equal(foreign.account.balance, 0)
+  // Revocation denies even an otherwise matching committed receipt.
+  assert.equal((await authorize(owner, orgA, false, 1)).status, 'ok')
+  assert.equal((await run(a, { ...grant, organizationId: orgA })).status, 'forbidden')
+  assert.equal((await authorize(owner, orgA, true, 1)).status, 'conflict')
+  assert.equal((await authorize(owner, orgA, true, 2)).status, 'ok')
+  const ownership = firestoreOwnership(db)
+  assert.ok(await ownership.save(orgA, 1, { enterpriseId: null }))
+  assert.equal((await run(a, { ...grant, organizationId: orgA })).status, 'forbidden')
+  assert.ok(await ownership.save(orgA, 2, { enterpriseId }))
+  assert.equal(
+    (await run(a, { ...grant, requestId: randomUUID(), organizationId: orgA })).status,
+    'forbidden',
+  )
+  assert.equal((await authorize(owner, orgA, true, 3)).status, 'ok')
+  assert.equal((await run(a, { ...grant, organizationId: orgA })).status, 'ok')
+  await db.doc('accounts/' + orgA).update({ members: [a] })
+  await db.doc('accounts/' + orgB).update({ members: [b, other] })
+  assert.equal((await run(a, { ...grant, organizationId: orgA })).status, 'forbidden')
+  const retained = await run(userId, { action: 'read' })
+  assert.ok('account' in retained && retained.account)
+  assert.equal(retained.account.balance, 300)
+  assert.equal((await run(owner, { ...grant, requestId: randomUUID() })).status, 'forbidden')
+  const wallets = await run(userId, { action: 'list' })
+  assert.ok('enterpriseIds' in wallets)
+  assert.ok(wallets.enterpriseIds.includes(enterpriseId))
+  assert.equal((await db.collection('pointsTransactions').get()).size, 4)
+})
+
+/** Original organization hashes and document fields remain byte-for-byte unchanged. */
+test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t) => {
+  const db = firestoreTest(t)
+  const organizationId = 'organization:' + randomUUID(),
+    enterpriseId = 'enterprise:' + randomUUID(),
+    userId = 'holder'
+  await db.doc('users/' + userId).set({ displayName: userId })
+  await db
+    .doc('accounts/' + organizationId)
+    .set({ version: 1, enterpriseId, members: [userId], directOwners: [userId] })
+  await db
+    .doc('accounts/' + enterpriseId)
+    .set({ version: 1, members: [userId], directOwners: [userId] })
+  const key = (parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+  const program = db.doc('pointsPrograms/' + key([organizationId]))
+  const account = db.doc('pointsAccounts/' + key([organizationId, userId]))
+  const original = { organizationId, userId, balance: 17, version: 1 }
+  await program.set({ organizationId, name: '舊制', createdBy: userId, createdAt: 1 })
+  await account.set(original)
+  const run = async (input: Record<string, unknown>) => {
+    const data = v.parse(contract.input, { expectedSubject: userId, userId, ...input })
+    return v.parse(contract.outputFor(data), await pointsForActor({ subject: userId }, data, db))
+  }
+  const history = await run({ action: 'read', organizationId })
+  assert.ok('account' in history && history.account)
+  assert.equal(history.account.balance, 17)
+  assert.equal(history.legacy, true)
+  assert.equal(history.canManage, false)
+  assert.equal(
+    (
+      await run({
+        action: 'grant',
+        organizationId,
+        amount: 1,
+        reason: 'forbidden',
+        requestId: randomUUID(),
+      })
+    ).status,
+    'forbidden',
+  )
+  assert.equal((await run({ action: 'create', enterpriseId, name: '新制' })).status, 'ok')
+  const next = await run({ action: 'read', enterpriseId })
+  assert.ok('account' in next && next.account)
+  assert.equal(next.account.balance, 0)
+  assert.deepEqual((await account.get()).data(), original)
+  const wallets = await run({ action: 'list' })
+  assert.ok('legacyOrganizationIds' in wallets)
+  assert.deepEqual(wallets.legacyOrganizationIds, [organizationId])
+})
+
+/** A new transaction between pages must not duplicate or skip an older ledger entry. */
+test('企業帳本以序號分頁，跨來源且新交易不改變較早游標', async (t) => {
+  const db = firestoreTest(t)
+  const enterpriseId = 'enterprise:' + randomUUID()
+  const organizationId = 'organization:' + randomUUID()
+  const userId = 'holder'
+  await db.doc('users/' + userId).set({ displayName: userId })
+  await db
+    .doc('accounts/' + enterpriseId)
+    .set({ version: 1, members: [userId], directOwners: [userId] })
+  await db
+    .doc('accounts/' + organizationId)
+    .set({ version: 1, enterpriseId, members: [userId], directOwners: [userId] })
+  const key = (parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+  const accountId = key([enterpriseId, userId])
+  const batch = db.batch()
+  batch.create(db.doc('pointsPrograms/' + key([enterpriseId])), {
+    enterpriseId,
+    name: 'Points',
+    createdBy: userId,
+    createdAt: 1,
+  })
+  batch.create(db.doc('pointsAccounts/' + accountId), {
+    enterpriseId,
+    userId,
+    balance: 51,
+    version: 51,
+  })
+  for (let version = 1; version <= 51; version++) {
+    const id = key([accountId, 'request', randomUUID()])
+    batch.create(db.doc('pointsTransactions/' + id), {
+      id,
+      accountId,
+      enterpriseId,
+      userId,
+      actorId: userId,
+      type: 'grant',
+      delta: 1,
+      reason: 'fixture',
+      balanceAfter: version,
+      version,
+      occurredAt: version,
+      ...(version % 2 === 0 && { sourceOrganizationId: organizationId }),
+    })
+  }
+  await batch.commit()
+  const run = async (input: Record<string, unknown>) => {
+    const data = v.parse(contract.input, {
+      expectedSubject: userId,
+      enterpriseId,
+      userId,
+      ...input,
+    })
+    return v.parse(contract.outputFor(data), await pointsForActor({ subject: userId }, data, db))
+  }
+  const first = await run({ action: 'read' })
+  assert.ok('account' in first && first.account)
+  assert.equal(first.account.balance, 51)
+  assert.equal(first.transactions.length, 50)
+  assert.equal(first.nextCursor, 2)
+  assert.equal(
+    (await run({ action: 'grant', requestId: randomUUID(), amount: 1, reason: 'new' })).status,
+    'ok',
+  )
+  const second = await run({ action: 'read', beforeVersion: first.nextCursor })
+  assert.ok('account' in second && second.account)
+  assert.equal(second.account.balance, 52)
+  assert.deepEqual(
+    second.transactions.map(({ version }) => version),
+    [1],
+  )
+  assert.equal(second.nextCursor, null)
+  assert.equal(
+    new Set([...first.transactions, ...second.transactions].map(({ id }) => id)).size,
+    51,
+  )
 })

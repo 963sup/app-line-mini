@@ -80,7 +80,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Schedule | 正式單次行程與時間承諾 | 期限、聊天提案、Notification 派送時間                  | [章程](schedule/CONTEXT.md) · [詞彙](schedule/language.md)         |
 | Finance | 具同庫固定收據的組織費用及獨立核銷 | 聊天報帳列、履約認定、外部金流                         | [章程](finance/CONTEXT.md) · [詞彙](finance/language.md)           |
 | Knowledge | 固定主張、證據驗證、發布與撤回 | Wiki 修訂、群聊摘要、附件原檔、搜尋索引                | [章程](knowledge/CONTEXT.md) · [詞彙](knowledge/language.md)       |
-| Points | 組織積分計畫、個人餘額與不可變交易 | Account 成員／成就、IAM 授權及 Finance 金額 | [章程](points/CONTEXT.md) · [詞彙](points/language.md) |
+| Points | 企業積分計畫、組織委派、個人餘額與不可變交易 | Account 成員／成就、IAM 授權及 Finance 金額 | [章程](points/CONTEXT.md) · [詞彙](points/language.md) |
 
 單一事實由來源 Context 維護，IAM 評估存取資格，來源用例維護業務政策。衍生索引、通知、畫面、快取與引用不得取得來源事實所有權。實際持久化根集合依各 Context 的 firestore-collections.json；不得由此表推定每個事實各有獨立集合或交易。
 
@@ -196,7 +196,7 @@ Explore 與 Analytics 透過上述來源契約解析、篩選或聚合；索引�
 | [Schedule](schedule/model.md) | 單次正式行程 appointment、日期安排 calendar-entry。 | 行程根保護版次、UTC 時段與取消終態，提交依原歸屬世代。 | User Repository、Organization Repository 的正式行程及曆日安排；議程可同時讀兩種來源庫。 |
 | [Finance](finance/model.md) | 費用核銷 expense-claim。 | 原幣及收據版次固定，核銷由另一位現行 Owner 提交。調閱依組織成員資格、來源及原歸屬世代。 | User 申報、Organization 核銷治理、Organization Repository 的當前完整讀權及固定收據；群聊草稿另查來源資格；核准費用彙總跨已指定的組織庫依原幣統計。 |
 | [Knowledge](knowledge/model.md) | 知識條目 knowledge-entry。 | 固定主張、具名驗證與發布共用條目根，必要證據或歸屬世代失效即停止披露。 | User Repository、Organization Repository 的固定主張與發布。 |
-| [Points](points/model.md) | 計畫 program、帳戶 account、交易 transaction | 組織及持有者唯一，餘額與不可變交易原子提交，授權由 IAM 依當前 Account 事實判定。 | Organization 發行、User 持有；有效 Owner 與本人依來源政策讀取。 |
+| [Points](points/model.md) | 計畫 program、授權 authorization、帳戶 account、交易 transaction | 企業及持有者唯一，餘額與不可變交易原子提交；Account 歸附世代與 IAM 有效資格在同交易重驗。 | Enterprise 發行、Organization 授權發放、User 持有；舊組織帳本唯讀。 |
 
 靜態跨域引用仍依 [Context Mapping](context-mapping.json)。同步執行、同交易協作與事件投遞另見[具名跨域契約](README.md#具名跨域契約)。Firestore 清冊記錄根集合，子集合、同文件欄位、技術索引及讀取投影的業務語意依來源模型解讀。
 

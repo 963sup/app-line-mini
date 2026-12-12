@@ -1,6 +1,7 @@
+import type { PointsIssuer } from '../program/points-program.ts'
+
 /** The version is also the sequential ledger position; the initial balance is zero. */
-export interface PointsAccount {
-  organizationId: string
+export type PointsAccount = PointsIssuer & {
   userId: string
   balance: number
   version: number

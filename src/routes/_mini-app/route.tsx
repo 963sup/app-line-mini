@@ -128,6 +128,7 @@ function RoutePage() {
       tasks: appLink(personal.tasks),
       reminders: appLink(personal.reminders),
       announcements: appLink(personal.announcements),
+      points: { render: <Link to="/points" search={selection} />, active: pathname === '/points' },
     },
     // Finance routes share the personal navigation active-state policy.
     finance: {

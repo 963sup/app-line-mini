@@ -5,6 +5,7 @@ import type {
   PointsAccount,
   PointsProgram,
   PointsTransaction,
+  PointsAuthorization,
 } from '../../../../contexts/points/contracts/persistence.ts'
 
 /** Hash structured identity components instead of accepting arbitrary document paths. */
@@ -13,16 +14,14 @@ function key(parts: string[]) {
 }
 
 /** All authorization, balance and deduplication reads precede the atomic append. */
-export function firestorePoints(
-  db: Firestore,
-  tx: Transaction,
-  organizationId: string,
-): PointsStore {
+export function firestorePoints(db: Firestore, tx: Transaction, issuerId: string): PointsStore {
   const programs = db.collection('pointsPrograms')
   const accounts = db.collection('pointsAccounts')
   const transactions = db.collection('pointsTransactions')
-  const program = programs.doc(key([organizationId]))
-  const accountId = (userId: string) => key([organizationId, userId])
+  const authorizations = db.collection('pointsAuthorizations')
+  const authorizationId = (organizationId: string) => key([issuerId, organizationId])
+  const program = programs.doc(key([issuerId]))
+  const accountId = (userId: string) => key([issuerId, userId])
   return {
     async readProgram() {
       return (await tx.get(program)).data() as PointsProgram | undefined
@@ -51,10 +50,23 @@ export function firestorePoints(
     async readTransaction(id) {
       return (await tx.get(transactions.doc(id))).data() as PointsTransaction | undefined
     },
+    async readAuthorization(organizationId) {
+      return (await tx.get(authorizations.doc(authorizationId(organizationId)))).data() as
+        PointsAuthorization | undefined
+    },
+    saveAuthorization(value) {
+      tx.set(authorizations.doc(authorizationId(value.organizationId)), value)
+    },
     append(account, transaction) {
       const id = accountId(account.userId)
       tx.set(accounts.doc(id), account)
       tx.create(transactions.doc(transaction.id), { ...transaction, accountId: id })
     },
   }
+}
+
+/** Discover only the authenticated holder's saved accounts, including historical enterprise wallets. */
+export async function listPointWallets(db: Firestore, tx: Transaction, userId: string) {
+  const rows = await tx.get(db.collection('pointsAccounts').where('userId', '==', userId))
+  return rows.docs.map((doc) => doc.data() as PointsAccount)
 }

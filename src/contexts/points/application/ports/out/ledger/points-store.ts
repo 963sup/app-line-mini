@@ -1,11 +1,12 @@
 import type { PointsProgram } from '../../../../domain/program/points-program.ts'
 import type { PointsAccount } from '../../../../domain/account/points-account.ts'
+import type { PointsAuthorization } from '../../../../domain/authorization/points-authorization.ts'
 import type {
   PointsChange,
   PointsTransaction,
 } from '../../../../domain/transaction/points-transaction.ts'
 
-/** The adapter binds all reads and writes to the same transaction as authorization. */
+/** All source facts, ledger and delegation changes share one native transaction. */
 export interface PointsStore {
   readProgram(): Promise<PointsProgram | undefined>
   createProgram(program: PointsProgram): void
@@ -14,13 +15,20 @@ export interface PointsStore {
   transactionId(userId: string, change: PointsChange): string
   readTransaction(id: string): Promise<PointsTransaction | undefined>
   append(account: PointsAccount, transaction: PointsTransaction): void
+  readAuthorization(organizationId: string): Promise<PointsAuthorization | undefined>
+  saveAuthorization(value: PointsAuthorization): void
 }
 
-/** IAM decisions and current Account facts are supplied by the composition root. */
+/** Only the composition root supplies current Account/IAM qualification. */
 export interface PointsAccess {
   actorId: string
-  organizationId: string
+  issuerId: string
+  sourceOrganizationId?: string
+  affiliationVersion?: number
   canManage: boolean
+  canGrant: boolean
   member: boolean
   targetMember: boolean
+  legacy: boolean
+  canReadHistory: boolean
 }

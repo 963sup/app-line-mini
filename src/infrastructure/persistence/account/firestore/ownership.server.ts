@@ -14,6 +14,7 @@ type Account = TeamStructure &
   OwnershipFacts & {
     version: number
     name?: string
+    enterpriseAffiliationVersion?: number
     repositoryBasePermission?: 'none' | RepositoryRole
   }
 
@@ -57,7 +58,11 @@ export function firestoreOwnership(db: Firestore) {
         const current = await read(organization.id, transaction)
         if (!current || current.version !== organization.version || current.enterpriseId)
           return false
-        transaction.update(organizationRef, { enterpriseId: id, version: current.version + 1 })
+        transaction.update(organizationRef, {
+          enterpriseId: id,
+          enterpriseAffiliationVersion: current.version + 1,
+          version: current.version + 1,
+        })
         markAccountAccessChange(db, transaction, organization.id)
       }
       transaction.create(account, initialAccount(subject, name))
@@ -81,7 +86,12 @@ export function firestoreOwnership(db: Firestore) {
     const current = await read(id, transaction)
     if (!current || current.version !== version) return false
     if (guard && (await read(guard.id, transaction))?.version !== guard.version) return false
-    transaction.update(accounts.doc(id), { ...patch, version: version + 1 })
+    // Only an affiliation transition advances its generation; ordinary roster edits do not revoke delegation.
+    const affiliation =
+      Object.hasOwn(patch, 'enterpriseId') && patch.enterpriseId !== current.enterpriseId
+        ? { enterpriseAffiliationVersion: version + 1 }
+        : {}
+    transaction.update(accounts.doc(id), { ...patch, ...affiliation, version: version + 1 })
     markAccountAccessChange(db, transaction, id)
     if (
       patch.repositoryBasePermission !== undefined &&
@@ -128,8 +138,10 @@ export function firestoreOwnership(db: Firestore) {
     async userExists(transaction: Transaction, subject: string) {
       return (await transaction.get(users.doc(subject))).exists
     },
-    async memberships(subject: string) {
-      const { docs } = await accounts.where('members', 'array-contains', subject).get()
+    /** Membership discovery can share the consumer's transaction snapshot. */
+    async memberships(subject: string, transaction?: Transaction) {
+      const query = accounts.where('members', 'array-contains', subject)
+      const { docs } = transaction ? await transaction.get(query) : await query.get()
       return docs
         .sort((a, b) => a.id.localeCompare(b.id))
         .map((doc) => {
