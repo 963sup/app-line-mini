@@ -1,4 +1,5 @@
 import { Button } from '@/shadcn/components/ui/button'
+import { Badge } from '@/shadcn/components/ui/badge'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { readRepositoryRows } from '../../../../routes/functions/repository/star/read-stars.functions'
@@ -77,9 +78,7 @@ export function RepositoryRows({
             <span className="min-w-0 text-sm font-semibold text-primary [overflow-wrap:anywhere] hover:underline">
               {renderLink(repo)}
             </span>
-            <span className="rounded-full border px-2 text-xs">
-              {repo.visibility?.visible ? 'Public' : 'Private'}
-            </span>
+            <Badge variant="outline">{repo.visibility?.visible ? 'Public' : 'Private'}</Badge>
           </div>
           {repo.activity && (
             <div className="justify-self-end">

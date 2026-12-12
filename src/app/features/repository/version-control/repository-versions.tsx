@@ -10,6 +10,8 @@ import {
   DialogDescription,
 } from '@/shadcn/components/ui/dialog'
 import { Button } from '@/shadcn/components/ui/button'
+import { Checkbox } from '@/shadcn/components/ui/checkbox'
+import { Badge } from '@/shadcn/components/ui/badge'
 import { Input } from '@/shadcn/components/ui/input'
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { failureText } from '@/app/feedback/failure-text'
@@ -280,14 +282,14 @@ function VersionWorkspace({
       {status}
       {metadataPanel}
       {isContent && (
-        <article aria-label="Data files" className="grid min-w-0 overflow-hidden rounded-lg border">
+        <article aria-label="Data files" className="resource-list grid overflow-hidden">
           <div className="flex min-w-0 flex-wrap items-center gap-2 border-b bg-muted/50 p-3 text-sm">
             <GitCommitHorizontal className="size-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 flex-1 break-words font-medium">{head.message}</span>
             <span className="text-xs text-muted-foreground">{head.id.slice(0, 8)}</span>
           </div>
           {head.snapshot.length ? (
-            <ul className="resource-list">
+            <ul className="divide-y">
               {head.snapshot.map((entry) => {
                 const revision = view.commits.find((commit) => commit.id === entry.revisionId)
                 return (
@@ -340,12 +342,8 @@ function VersionWorkspace({
               >
                 <GitBranch className="size-4 text-muted-foreground" aria-hidden="true" />
                 <strong className="break-all">{item.name}</strong>
-                {item.name === view.defaultBranch && (
-                  <span className="rounded-full border px-2 text-xs">default</span>
-                )}
-                {item.protected && (
-                  <span className="rounded-full border px-2 text-xs">protected</span>
-                )}
+                {item.name === view.defaultBranch && <Badge variant="outline">default</Badge>}
+                {item.protected && <Badge variant="outline">protected</Badge>}
                 <span className="ml-auto font-mono text-xs text-muted-foreground">
                   {item.headCommitId.slice(0, 8)}
                 </span>
@@ -892,7 +890,7 @@ function PullRequests({
           <Textarea maxLength={2048} value={body} onChange={(e) => setBody(e.target.value)} />
         </label>
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={draft} onChange={(e) => setDraft(e.target.checked)} />
+          <Checkbox checked={draft} onCheckedChange={(checked) => setDraft(checked === true)} />
           Draft pull request
         </label>
         <Button
@@ -1116,7 +1114,7 @@ function PullReviewPanel({
           </li>
         ))}
         {(request.reviews ?? []).map((review) => (
-          <li key={review.id} className="rounded border p-2">
+          <li key={review.id} className="ui-panel">
             <p>
               {review.actorId} · {review.verdict}
               {review.dismissedAt !== undefined ? ' · dismissed' : ''} ·{' '}
@@ -1137,7 +1135,7 @@ function PullReviewPanel({
         ))}
       </ul>
       {(request.comments ?? []).map((c) => (
-        <div key={c.id} className="rounded border p-2 text-sm">
+        <div key={c.id} className="ui-panel text-sm">
           <p>
             {c.actorId}
             {c.resourceId ? ' · ' + c.resourceId + ' @ ' + c.headCommitId?.slice(0, 8) : ''}
@@ -1167,12 +1165,11 @@ function PullReviewPanel({
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
               />
-              <label>
-                <input
-                  type="checkbox"
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox
                   checked={draft}
-                  onChange={(e) => setDraft(e.target.checked)}
-                />{' '}
+                  onCheckedChange={(checked) => setDraft(checked === true)}
+                />
                 Draft
               </label>
               <Button size="sm" variant="default" disabled={disabled}>
@@ -1335,9 +1332,9 @@ function MetadataPanel({
       <div className="mt-2 grid gap-3">
         <div className="flex flex-wrap gap-1">
           {metadata.topics.map((topic) => (
-            <span className="rounded-full border px-2 py-1 text-xs" key={topic}>
+            <Badge variant="outline" key={topic}>
               {topic}
-            </span>
+            </Badge>
           ))}
         </div>
         <dl className="grid gap-1 text-sm">

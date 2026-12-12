@@ -1,6 +1,7 @@
 import { coordinates } from '../../../../infrastructure/integrations/google-maps/coordinates'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
+import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
@@ -122,11 +123,10 @@ export function RepositoryAddressSettings({
           {field === 'address' && (
             <>
               <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={fenceEnabled}
                   disabled={change.isPending}
-                  onChange={(event) => setFenceEnabled(event.target.checked)}
+                  onCheckedChange={(checked) => setFenceEnabled(checked === true)}
                 />
                 啟用物理圍籬
               </label>

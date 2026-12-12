@@ -567,11 +567,7 @@ function IssueDetail({
           {timeline.map((entry) => (
             <li
               key={entry.kind + ':' + entry.id}
-              className={
-                entry.kind === 'comment'
-                  ? 'grid gap-1 rounded-md border p-3'
-                  : 'grid gap-1 px-3 py-2'
-              }
+              className={entry.kind === 'comment' ? 'ui-panel grid gap-1' : 'grid gap-1 px-3 py-2'}
             >
               <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <span>

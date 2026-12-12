@@ -1,4 +1,5 @@
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { buttonVariants } from '@/shadcn/components/ui/button'
 import { insightSectionTitle } from '../../-insight-sections'
 import { RepositoryInsightsPage } from '../../../../../../../app/pages/repository/insights-page'
 
@@ -30,11 +31,10 @@ function RoutePage() {
           params={params}
           search={{ weeks: period }}
           aria-current={weeks === period ? 'true' : undefined}
-          className={
-            weeks === period
-              ? 'rounded border bg-muted px-3 py-1 font-semibold'
-              : 'rounded border px-3 py-1'
-          }
+          className={buttonVariants({
+            variant: weeks === period ? 'secondary' : 'outline',
+            size: 'sm',
+          })}
         >
           {period} 週
         </Link>

@@ -1129,6 +1129,7 @@ test('Tools 五類事項保留來源並走各域生命週期', async ({ page, re
   await openTools('tasks')
   const task = toolRow(0)
   await task.getByRole('button', { name: '更改日期' }).click()
+  await expect(task.getByLabel('安排日期')).toHaveAttribute('data-slot', 'input')
   await task.getByLabel('安排日期').fill(later)
   await task.getByRole('button', { name: '儲存日期' }).click()
   await expect(task).toContainText(later)

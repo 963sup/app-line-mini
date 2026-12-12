@@ -23,6 +23,8 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   async function browse() {
     await page.getByRole('link', { name: 'Browse data', exact: true }).click()
     await expect(files).toBeVisible()
+    await expect(files).toHaveClass(/resource-list/)
+    await expect(files.locator('ul.resource-list')).toHaveCount(0)
   }
   async function edit(content: string, message: string) {
     await page.getByRole('button', { name: 'Add data' }).click()

@@ -217,10 +217,7 @@ export function RepositoryActions({
                       <h4 className="font-semibold">Attempts / Jobs</h4>
                       <ol className="grid gap-2">
                         {run.attempts.map((attempt) => (
-                          <li
-                            key={attempt.number}
-                            className="grid gap-1 rounded border p-2 text-sm"
-                          >
+                          <li key={attempt.number} className="ui-panel grid gap-1 text-sm">
                             <strong>
                               Attempt {attempt.number} · {attempt.conclusion ?? attempt.status}
                             </strong>

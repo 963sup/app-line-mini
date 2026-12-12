@@ -115,7 +115,9 @@ test('地圖搜尋地址並確認圍籬中心，儲存後分別重讀地址及�
 
   await page.reload()
   await page.getByRole('button', { name: '新增地址' }).click()
-  await page.getByRole('checkbox', { name: '啟用物理圍籬' }).check()
+  const fence = page.getByRole('checkbox', { name: '啟用物理圍籬' })
+  await expect(fence).toHaveAttribute('data-slot', 'checkbox')
+  await fence.check()
   const address = page.getByRole('textbox', { name: '儲存庫地址' })
   const center = page.getByRole('textbox', { name: '圍籬中心（經緯度）' })
   const street = '臺北市信義區市府路 1 號'

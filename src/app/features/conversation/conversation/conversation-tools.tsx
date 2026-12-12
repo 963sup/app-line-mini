@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addDays, format } from 'date-fns'
 import type { CandidateFields, ConversationItem } from '@/contexts/conversation/contracts/client'
 import { Button } from '@/shadcn/components/ui/button'
+import { Input } from '@/shadcn/components/ui/input'
 import type { DigestAction } from './digest-settings'
 import { failureText } from '@/app/feedback/failure-text'
 
@@ -284,7 +285,7 @@ export function ConversationTools({
                   >
                     <label>
                       安排日期{' '}
-                      <input
+                      <Input
                         type="date"
                         required={row.item.kind === 'reminder'}
                         value={dateDraft.date}
