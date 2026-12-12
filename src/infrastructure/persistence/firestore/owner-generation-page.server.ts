@@ -1,5 +1,5 @@
+import { documentIdPage } from './document-id-page.server.ts'
 import {
-  FieldPath,
   type CollectionReference,
   type QueryDocumentSnapshot,
   type Transaction,
@@ -17,11 +17,6 @@ export async function ownerGenerationPage<Record = FirebaseFirestore.DocumentDat
     .where('repositoryId', '==', scope.repositoryId)
     .where('ownerId', '==', scope.ownerId)
     .where('ownerGeneration', '==', scope.ownerGeneration)
-    .orderBy(FieldPath.documentId())
-  const page = await tx.get((cursor ? base.startAfter(cursor) : base).limit(26))
-  const records = page.docs.slice(0, 25)
-  return {
-    records: records.map(read),
-    nextCursor: page.size > 25 ? records.at(-1)!.id : null,
-  }
+  const page = await documentIdPage(tx, base, cursor)
+  return { records: page.documents.map(read), nextCursor: page.nextCursor }
 }

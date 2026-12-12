@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 type RepositoryScope = {
   repositoryId: string
   ownerId: string
@@ -11,7 +13,6 @@ type ContentRepositoryAccess = (db: Firestore) => {
   scope(tx: Transaction, scope: RepositoryScope): Promise<{ archived: boolean } | undefined>
 }
 
-import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   FileRevision,
@@ -22,7 +23,7 @@ import type { WriteFile } from '../../../../contexts/content/contracts/persisten
 
 type Revision = Omit<FileRevision, 'id'> & { repositoryId: string }
 type FileRecord = Omit<FileSummary, 'fileId'> & { repositoryId: string }
-const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+const key = (...parts: string[]) => stableTupleKey(parts)
 
 export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, db: Firestore) {
   const files = db.collection('files')
@@ -44,7 +45,8 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
     reader(repositoryId: string, subject: string): ReadFiles {
       return {
         list: () =>
-          db.runTransaction(
+          runFirestoreTransaction(
+            db,
             async (transaction) => {
               if (!(await repositories.readable(repositoryId, subject, transaction))) return
               const records = await transaction.get(files.where('repositoryId', '==', repositoryId))
@@ -58,7 +60,8 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
             { readOnly: true },
           ),
         history: (fileId) =>
-          db.runTransaction(
+          runFirestoreTransaction(
+            db,
             async (transaction) => {
               if (!(await repositories.readable(repositoryId, subject, transaction))) return []
               const records = await transaction.get(revisions.where('fileId', '==', fileId))
@@ -117,7 +120,7 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
           } satisfies FileRecord)
           return { ...receipt, path: command.file.path }
         }
-        return tx ? commit(tx) : db.runTransaction(commit)
+        return tx ? commit(tx) : runFirestoreTransaction(db, commit)
       }
     },
   }

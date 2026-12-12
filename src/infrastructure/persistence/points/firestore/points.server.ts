@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type {
@@ -11,7 +11,7 @@ import type {
 
 /** Hash structured identity components instead of accepting arbitrary document paths. */
 function key(parts: string[]) {
-  return createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+  return stableTupleKey(parts)
 }
 
 /** All authorization, balance and deduplication reads precede the atomic append. */

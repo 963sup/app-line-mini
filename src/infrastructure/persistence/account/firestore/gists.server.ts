@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { Gist, GistLibrary } from '../../../../contexts/account/contracts/persistence.ts'
 
@@ -18,7 +19,7 @@ export function firestoreGistLibrary(db: Firestore): GistLibrary {
     },
     change(owner, decide) {
       const ref = libraries.doc(owner)
-      return db.runTransaction(async (tx) => {
+      return runFirestoreTransaction(db, async (tx) => {
         const [profile, library] = await tx.getAll(users.doc(owner), ref, { fieldMask: ['gists'] })
         if (!profile.exists) return { status: 'not-found' } as const
         const decision = decide((library.get('gists') ?? []) as Gist[])

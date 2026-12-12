@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import { resourceRefKey } from '../../../../core/resource/ref.ts'
 import { queryDocuments } from '../../../integrations/firebase/admin/firestore/query-documents.server.ts'
 import { canConsumeGroupLookup } from '../../../../contexts/interaction/contracts/persistence.ts'
@@ -61,7 +62,7 @@ export function lineGroupBindings(db: Firestore) {
     isPresent,
     async identify(subject: string, groupId: string, timestamp: number) {
       const ref = lookup(subject, groupId)
-      await db.runTransaction(async (tx) => {
+      await runFirestoreTransaction(db, async (tx) => {
         const previous = (await tx.get(ref)).get('timestamp')
         if (typeof previous !== 'number' || previous < timestamp) tx.set(ref, { timestamp })
       })
@@ -103,7 +104,7 @@ export function lineGroupBindings(db: Firestore) {
       tx.delete(bindingRef(resource, groupId))
     },
     async leave(groupId: string, timestamp: number) {
-      await db.runTransaction(async (tx) => {
+      await runFirestoreTransaction(db, async (tx) => {
         const ref = departures.doc(groupId)
         const previous = (await tx.get(ref)).get('timestamp')
         if (typeof previous !== 'number' || previous < timestamp) tx.set(ref, { timestamp })

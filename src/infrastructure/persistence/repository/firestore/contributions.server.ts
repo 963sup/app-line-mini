@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import { FieldPath, type Firestore } from 'firebase-admin/firestore'
 import type { RepositoryProvider } from './repository.server.ts'
 import {
@@ -13,7 +14,8 @@ export function readContributions(
   year?: number,
 ) {
   const { from, until } = contributionPeriod(year)
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (tx) => {
       const issues = await tx.get(
         db
@@ -85,7 +87,8 @@ export function readContributionIssues(
   if (date.length === 7) next.setUTCMonth(next.getUTCMonth() + 1)
   else next.setUTCDate(next.getUTCDate() + 1)
   const period = contributionPeriod(input.year)
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (tx) => {
       const repo = await firestoreRepositories(db).readable(input.repositoryId, subject, tx)
       if (!repo || next.getTime() <= period.from || start >= period.until)
@@ -120,7 +123,8 @@ export function readRepositoryContributors(
   subject: string,
   { ownerId, repositoryId }: { ownerId: string; repositoryId: string },
 ) {
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (tx) => {
       const repository = await firestoreRepositories(db).readable(repositoryId, subject, tx)
       if (repository?.ownerId !== ownerId) return { status: 'not-found' } as const

@@ -1,5 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ExpenseClaim,
@@ -12,9 +12,7 @@ export function expenseClaimStore(
   { ownerId, repositoryId, id }: { ownerId: string; repositoryId: string; id: string },
   ownerGeneration: number,
 ): ExpenseClaimStore {
-  const key = createHash('sha256')
-    .update(JSON.stringify([ownerId, repositoryId, id]))
-    .digest('hex')
+  const key = stableTupleKey([ownerId, repositoryId, id])
   const reference = db.collection('financeExpenseClaims').doc(key)
   return {
     async read() {

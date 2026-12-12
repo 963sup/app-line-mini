@@ -4,21 +4,51 @@ import {
   type TransactionScope,
 } from '../../../../../core/transaction/scope.ts'
 
-const active = new WeakMap<TransactionScope, { db: Firestore; transaction: Transaction }>()
+type Handles = { db: Firestore; transaction: Transaction }
+const active = new WeakMap<TransactionScope, Handles>()
+const attempts = new WeakMap<Transaction, TransactionScope>()
 
-/** Bind native handles only for the current attempt; keep legacy compositions on the same registry. */
+async function bind<T>(
+  db: Firestore,
+  transaction: Transaction,
+  work: (scope: TransactionScope) => T | Promise<T>,
+  attempt: boolean,
+) {
+  const scope: TransactionScope = Object.freeze({ [transactionScopeBrand]: true })
+  active.set(scope, { db, transaction })
+  if (attempt) attempts.set(transaction, scope)
+  try {
+    return await work(scope)
+  } finally {
+    if (attempt) attempts.delete(transaction)
+    active.delete(scope)
+  }
+}
+
+/** One root scope per native callback attempt. SDK retries may reuse the Transaction object,
+ * so the registry is installed and removed at each callback boundary, not per SDK instance.
+ */
+export function withFirestoreAttemptScope<T>(
+  db: Firestore,
+  transaction: Transaction,
+  work: (scope: TransactionScope) => T | Promise<T>,
+) {
+  if (attempts.has(transaction)) throw Error('交易嘗試已存在有效範圍')
+  return bind(db, transaction, work, true)
+}
+
+/** Join the root attempt when available. Legacy native callers retain their short-lived
+ * binding until migrated; neither branch opens a native transaction.
+ */
 export async function withFirestoreTransactionScope<T>(
   db: Firestore,
   transaction: Transaction,
   work: (scope: TransactionScope) => T | Promise<T>,
 ) {
-  const scope: TransactionScope = Object.freeze({ [transactionScopeBrand]: true })
-  active.set(scope, { db, transaction })
-  try {
-    return await work(scope)
-  } finally {
-    active.delete(scope)
-  }
+  const scope = attempts.get(transaction)
+  if (!scope) return bind(db, transaction, work, false)
+  if (firestoreTransaction(scope).db !== db) throw Error('交易範圍與資料庫不一致')
+  return work(scope)
 }
 
 /** Only technology adapters may resolve a live scope to native handles. */

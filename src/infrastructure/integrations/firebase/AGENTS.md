@@ -14,3 +14,5 @@
 
 - **MUST** Resolve Auth, Firestore and Storage server targets from one validated provider configuration before SDK acquisition. Pin that configuration for the active Admin App lifetime; reject mixed emulator/cloud targets, configuration drift and missing federation bindings.
 - **MUST** Treat only snapshots with neither fromCache nor hasPendingWrites as authoritative for source projections; clear unconfirmed rows and rebuild on the next authoritative snapshot.
+
+- **MUST** Bind one fresh canonical scope per shared native transaction callback attempt, even when the SDK reuses its Transaction object on replay. Nested adapter bindings join the root scope and must match the same database. Invalidate root scope on callback completion or rejection; do not extend its lifetime through orphan work.

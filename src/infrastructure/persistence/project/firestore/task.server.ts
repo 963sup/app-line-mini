@@ -1,5 +1,6 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { documentIdPage } from '../../firestore/document-id-page.server.ts'
 import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ProjectTask,
@@ -17,9 +18,7 @@ export function projectTaskStore(
     source?: { policyId: string; origin: 'message' | 'candidate'; id: string; version: number }
   },
 ): ProjectTaskStore {
-  const key = createHash('sha256')
-    .update(JSON.stringify([scope.ownerId, scope.repositoryId, scope.id]))
-    .digest('hex')
+  const key = stableTupleKey([scope.ownerId, scope.repositoryId, scope.id])
   const ref = db.collection('projectTasks').doc(key)
   return {
     async read() {
@@ -60,9 +59,7 @@ export function userTaskStore(
   ownerId: string,
   id: string,
 ): ProjectTaskStore {
-  const key = createHash('sha256')
-    .update(JSON.stringify([ownerId, id]))
-    .digest('hex')
+  const key = stableTupleKey([ownerId, id])
   const reference = db.collection('projectTasks').doc(key)
   return {
     async read() {
@@ -80,13 +77,12 @@ export async function listUserTasks(
   ownerId: string,
   cursor?: string,
 ) {
-  const base = db.collection('projectTasks').where('userId', '==', ownerId).orderBy('__name__')
-  const result = await tx.get((cursor ? base.startAfter(cursor) : base).limit(26))
-  const page = result.docs.slice(0, 25)
+  const base = db.collection('projectTasks').where('userId', '==', ownerId)
+  const page = await documentIdPage(tx, base, cursor)
   return {
-    records: page
+    records: page.documents
       .map((doc) => doc.data().value as ProjectTask)
       .filter((task) => task.deletedAt === undefined),
-    nextCursor: result.size > 25 ? page.at(-1)!.id : null,
+    nextCursor: page.nextCursor,
   }
 }

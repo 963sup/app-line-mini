@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { recordIssueTimeline } from './issue-timeline.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
@@ -17,7 +18,7 @@ type MilestoneRecord = {
   state: 'open' | 'closed' | 'deleted'
   version: number
 }
-const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+const key = (...parts: string[]) => stableTupleKey(parts)
 
 /** Classification owns its assignment changes and records their Issue history atomically. */
 export function firestoreClassifications(
@@ -46,7 +47,8 @@ export function firestoreClassifications(
   }
 
   const listLabels: ReadLabels = (target) =>
-    db.runTransaction(
+    runFirestoreTransaction(
+      db,
       async (transaction) => {
         if (!(await repository.readable(repositoryId, subject, transaction))) return []
         const entries = await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
@@ -75,7 +77,7 @@ export function firestoreClassifications(
     )
 
   const saveLabel: SaveLabel = (command) =>
-    db.runTransaction(async (transaction) => {
+    runFirestoreTransaction(db, async (transaction) => {
       if (!(await writable(transaction))) return false
       const reference = labels.doc(command.id)
       const current = (await transaction.get(reference)).data() as LabelRecord | undefined
@@ -157,7 +159,8 @@ export function firestoreClassifications(
     })
 
   const listMilestones: ReadMilestones = (issueId) =>
-    db.runTransaction(
+    runFirestoreTransaction(
+      db,
       async (transaction) => {
         if (!(await repository.readable(repositoryId, subject, transaction))) return []
         const entries = await readAt<MilestoneRecord>(transaction, milestones)
@@ -187,7 +190,7 @@ export function firestoreClassifications(
     )
 
   const saveMilestone: SaveMilestone = (command) =>
-    db.runTransaction(async (transaction) => {
+    runFirestoreTransaction(db, async (transaction) => {
       if (!(await writable(transaction))) return false
       const reference = milestones.doc(command.id)
       const current = (await transaction.get(reference)).data() as MilestoneRecord | undefined

@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { AccountOwnershipFacts } from '../../../../contexts/account/contracts/index.ts'
 import type { InvitationTransaction } from '../../../../contexts/iam/contracts/persistence.ts'
 type InvitationSources = {
@@ -82,20 +84,16 @@ export function firestoreInvitations(
       ports: InvitationTransaction,
     ) => Promise<T>,
   ) {
-    return db.runTransaction((tx) =>
+    return runFirestoreTransaction(db, (tx) =>
       withFirestoreTransactionScope(db, tx, async (scope) => {
         const now = Date.now()
         const key =
           command.action === 'send'
-            ? createHash('sha256')
-                .update(
-                  JSON.stringify([
-                    command.target.ownerId,
-                    command.target.repositoryId ?? null,
-                    command.uid,
-                  ]),
-                )
-                .digest('hex')
+            ? stableTupleKey([
+                command.target.ownerId,
+                command.target.repositoryId ?? null,
+                command.uid,
+              ])
             : 'token' in command
               ? createHash('sha256')
                   .update('repository-invitation:' + command.token)
@@ -134,7 +132,8 @@ export function firestoreInvitations(
     )
   }
   function query(subject: string, query: InvitationQuery) {
-    return db.runTransaction(
+    return runFirestoreTransaction(
+      db,
       (tx) =>
         withFirestoreTransactionScope(db, tx, async (scope) => {
           const rows: { id: string; invitation: AccessInvitation; canAccept: boolean }[] = []

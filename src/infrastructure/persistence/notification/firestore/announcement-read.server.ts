@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 
 /** Announcement receipts are independent of Issue subscriptions and state. */
@@ -8,18 +8,14 @@ export function announcementReadReceipt(
   recipientId: string,
   source: { ownerId: string; repositoryId: string; ownerGeneration: number; id: string },
 ) {
-  const key = createHash('sha256')
-    .update(
-      JSON.stringify([
-        'announcement',
-        recipientId,
-        source.ownerId,
-        source.repositoryId,
-        source.ownerGeneration,
-        source.id,
-      ]),
-    )
-    .digest('hex')
+  const key = stableTupleKey([
+    'announcement',
+    recipientId,
+    source.ownerId,
+    source.repositoryId,
+    source.ownerGeneration,
+    source.id,
+  ])
   const reference = db.collection('notificationThreads').doc(key)
   return {
     async read() {

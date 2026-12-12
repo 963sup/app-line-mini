@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { AccountOwnershipFacts } from '../../../../contexts/account/contracts/index.ts'
 import {
   evaluateResourceOwnerAccess,
@@ -9,7 +11,6 @@ import {
 import { queryDocuments } from '../../../../infrastructure/integrations/firebase/admin/firestore/query-documents.server.ts'
 import { repositoryRoles, type RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
 import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/persistence.ts'
-import { createHash } from 'node:crypto'
 import {
   FieldPath,
   FieldValue,
@@ -105,9 +106,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
   const transfers = db.collection('repositoryTransfers')
 
   function nameRef(ownerId: string, nameKey: string) {
-    const key = createHash('sha256')
-      .update(JSON.stringify([ownerId, nameKey]))
-      .digest('hex')
+    const key = stableTupleKey([ownerId, nameKey])
     return names.doc(key)
   }
 
@@ -257,7 +256,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     version: number | undefined,
     write: (transaction: Transaction, current: RepositoryDocument) => Promise<boolean>,
   ) {
-    return db.runTransaction(async (transaction) => {
+    return runFirestoreTransaction(db, async (transaction) => {
       const current = await read(id, transaction)
       if (
         !current ||
@@ -415,7 +414,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         }
     },
     async actorAccess(id: string, subject: string, ownerId?: string) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         async (tx) => {
           const current = await authorization(tx, id, subject)
           const access = current?.access
@@ -486,7 +486,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       return result.repository
     },
     async readableOwner(id: string, subject: string, expectedOwnerId?: string) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         async (transaction) => {
           const ownerId = (await readable(id, subject, transaction))?.ownerId
           return expectedOwnerId === undefined || expectedOwnerId === ownerId ? ownerId : undefined
@@ -496,7 +497,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     },
     listVisibleInTransaction,
     list(ownerId: string, subject: string, teamId?: string, repositoryId?: string) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         (transaction) =>
           listVisibleInTransaction(
             transaction,
@@ -529,7 +531,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       subject: string,
       { after, inclusive, limit }: { after?: string; inclusive?: boolean; limit: number },
     ) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         async (transaction) => {
           const account = ownerId.startsWith('organization:')
             ? await withFirestoreTransactionScope(db, transaction, (scope) =>
@@ -596,7 +599,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     },
     /** Finds current direct grants without requiring entry into the owner's account. */
     listDirectlyAccessible(subject: string) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         async (transaction) =>
           (await directAccessDocuments(transaction, subject)).flatMap((doc) => {
             const repository = doc.data() as RepositoryDocument
@@ -639,7 +643,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     },
     /** Reuse repository identity and name reservation in an enclosing fork transaction. */
     create(repository: Repository, ownerVersion?: number) {
-      return db.runTransaction((transaction) =>
+      return runFirestoreTransaction(db, (transaction) =>
         this.createInTransaction(transaction, repository, ownerVersion),
       )
     },
@@ -717,12 +721,10 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         },
       )) satisfies SetVisibility,
     transfer: ((intent, sourceVersion, destinationVersion) =>
-      db.runTransaction(async (transaction) => {
+      runFirestoreTransaction(db, async (transaction) => {
         const { repositoryId, subject, requestId, sourceOwnerId, destinationOwnerId } = intent
         if (sourceOwnerId === destinationOwnerId) return false
-        const id = createHash('sha256')
-          .update(JSON.stringify([repositoryId, subject, requestId]))
-          .digest('hex')
+        const id = stableTupleKey([repositoryId, subject, requestId])
         const receipt = transfers.doc(id)
         const current = await read(repositoryId, transaction)
         if (
@@ -768,7 +770,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       })) satisfies Transfer,
     namedAccessWith,
     namedAccess(subject: string, command: NamedAccessCommand) {
-      return db.runTransaction((tx) => namedAccessWith(tx, subject, command))
+      return runFirestoreTransaction(db, (tx) => namedAccessWith(tx, subject, command))
     },
     async directCollaboratorsByRepository(tx: Transaction, ownerId: string) {
       const result = await tx.get(repositories.where('ownerId', '==', ownerId))
@@ -858,9 +860,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           unlink()
           clearSubscriptions()
           for (const category of remaining.at(-1)!.docs) {
-            const key = createHash('sha256')
-              .update(JSON.stringify([id, String(category.get('name')).toLowerCase()]))
-              .digest('hex')
+            const key = stableTupleKey([id, String(category.get('name')).toLowerCase()])
             transaction.delete(db.collection('discussionCategoryNames').doc(key))
           }
           for (const collection of remaining) {

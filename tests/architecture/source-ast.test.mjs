@@ -3,6 +3,7 @@ import test from 'node:test'
 import { parseSync } from 'vite'
 import {
   checkProviderHttpBoundary,
+  checkPersistenceTransactionBoundary,
   checkBootstrapTransactionBoundary,
   isReexportsOnly,
   scanSdkCalls,
@@ -190,5 +191,36 @@ test('provider HTTP boundary rejects direct fetch without banning SDK clients or
       parseSync('browser.ts', 'fetch(url)').program,
       'infrastructure/integrations/provider/client.browser.ts',
     ),
+  )
+})
+
+test('canonical persistence transaction keeps native collection ownership and rejects bypass', () => {
+  const source = [
+    "import type { Firestore } from 'firebase-admin/firestore'",
+    "import { runFirestoreTransaction as execute } from './firebase/admin/firestore/unit-of-work.server.ts'",
+    "function write(db: Firestore) { const ref = db.collection('owned').doc('item'); return execute(db, async tx => { tx.update(ref, { value: 1 }); await tx.get(ref) }) }",
+  ].join('\n')
+  const path = 'infrastructure/persistence/example/firestore/adapter.server.ts'
+  const calls = scanSdkCalls(parseSync('adapter.ts', source), source)
+  assert.deepEqual(
+    calls.filter((c) => c.api === 'update' || c.api === 'get').map((c) => c.resourcePath),
+    [
+      ['owned', 'item'],
+      ['owned', 'item'],
+    ],
+  )
+  checkPersistenceTransactionBoundary(path, calls)
+  assert.throws(
+    () => checkPersistenceTransactionBoundary('bootstrap/operations/example.server.ts', calls),
+    /Native executor belongs/,
+  )
+  const legacy = source.replace('execute(db, async tx', 'db.runTransaction(async tx')
+  assert.throws(
+    () =>
+      checkPersistenceTransactionBoundary(
+        path,
+        scanSdkCalls(parseSync('legacy.ts', legacy), legacy),
+      ),
+    /Persistence native transaction/,
   )
 })

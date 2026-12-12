@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
 import { markAccountAccessChange } from './mark-account-access-change.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
@@ -47,7 +48,7 @@ export function firestoreOwnership(db: Firestore) {
     const account = accounts.doc(id)
     const receipt = receipts.doc(id)
     const organizationRef = organization && accounts.doc(organization.id)
-    return db.runTransaction(async (transaction) => {
+    return runFirestoreTransaction(db, async (transaction) => {
       const [existing, recorded, user] = await transaction.getAll(
         account,
         receipt,
@@ -73,7 +74,9 @@ export function firestoreOwnership(db: Firestore) {
   }
 
   function save(id: string, version: number, patch: AccountPatch, guard?: Version) {
-    return db.runTransaction((transaction) => saveWith(transaction, id, version, patch, guard))
+    return runFirestoreTransaction(db, (transaction) =>
+      saveWith(transaction, id, version, patch, guard),
+    )
   }
 
   async function saveWith(
@@ -159,7 +162,7 @@ export function firestoreOwnership(db: Firestore) {
         })
     },
     removeTeam(id: string, version: number, teamId: string, teams: TeamRecord[]) {
-      return db.runTransaction(async (transaction) => {
+      return runFirestoreTransaction(db, async (transaction) => {
         const current = await read(id, transaction)
         if (!current || current.version !== version) return false
         const links = await transaction.get(
@@ -178,7 +181,7 @@ export function firestoreOwnership(db: Firestore) {
       version: number,
       hasOwnedResources: (transaction: Transaction, ownerId: string) => Promise<boolean>,
     ) {
-      return db.runTransaction(async (transaction) => {
+      return runFirestoreTransaction(db, async (transaction) => {
         const current = await read(id, transaction)
         if (!current || current.version !== version) return false
         const children = await transaction.get(accounts.where('enterpriseId', '==', id).limit(1))
@@ -190,7 +193,7 @@ export function firestoreOwnership(db: Firestore) {
       })
     },
     replace(id: string, version: number, facts: OwnershipFacts, userToVerify?: string) {
-      return db.runTransaction(async (transaction) => {
+      return runFirestoreTransaction(db, async (transaction) => {
         const current = await read(id, transaction)
         if (!current || current.version !== version || !preservesOwner(facts)) return false
         if (userToVerify && !(await transaction.get(users.doc(userToVerify))).exists) return false

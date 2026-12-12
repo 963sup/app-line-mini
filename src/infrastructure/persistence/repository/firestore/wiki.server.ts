@@ -1,11 +1,12 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { WikiReader } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { RenameWiki } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { SaveWikiRevision } from '../../../../contexts/repository/contracts/persistence.ts'
 
 type Page = { repositoryId: string; slug: string; version: number; pathVersion: number }
-const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+const key = (...parts: string[]) => stableTupleKey(parts)
 
 /** 讀寫 Wiki 版本及路徑收據，在同一交易重驗當前儲存庫的權限。 */
 export function wikiStore(
@@ -29,7 +30,8 @@ export function wikiStore(
 
   const reader: WikiReader = {
     list: () =>
-      db.runTransaction(
+      runFirestoreTransaction(
+        db,
         async (transaction) => {
           if (!(await access.mayRead(transaction))) return []
           const result = await transaction.get(pages.where('repositoryId', '==', repositoryId))
@@ -40,7 +42,8 @@ export function wikiStore(
         { readOnly: true },
       ),
     revision: (slug, version) =>
-      db.runTransaction(
+      runFirestoreTransaction(
+        db,
         async (transaction) => {
           if (!(await access.mayRead(transaction))) return undefined
           const { ref, page } = await resolve(transaction, slug)
@@ -58,7 +61,7 @@ export function wikiStore(
   }
 
   const save: SaveWikiRevision = ({ slug, expectedVersion, content }) =>
-    db.runTransaction(async (transaction) => {
+    runFirestoreTransaction(db, async (transaction) => {
       if (!(await access.mayWrite(transaction))) return false
       const { ref, page } = await resolve(transaction, slug)
       const nextVersion = expectedVersion + 1
@@ -87,7 +90,7 @@ export function wikiStore(
     })
 
   const rename: RenameWiki = ({ slug, newSlug, expectedPathVersion }) =>
-    db.runTransaction(async (transaction) => {
+    runFirestoreTransaction(db, async (transaction) => {
       if (!(await access.mayWrite(transaction)) || slug === newSlug) return false
       const { ref, page } = await resolve(transaction, slug)
       if (!page) return false

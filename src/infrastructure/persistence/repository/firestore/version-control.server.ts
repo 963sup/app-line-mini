@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   RepositoryEventBus,
@@ -7,7 +9,6 @@ import {
   withFirestoreTransactionScope,
   firestoreTransaction,
 } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   VersionScope,
@@ -30,11 +31,7 @@ export function firestoreVersionControl(
   const states = db.collection('repositoryVersionControls')
   const receipts = db.collection('repositoryVersionReceipts')
   const repositories = firestoreRepositories(db)
-  const receiptRef = receipts.doc(
-    createHash('sha256')
-      .update(JSON.stringify([scope.repositoryId, scope.subject, requestId]))
-      .digest('hex'),
-  )
+  const receiptRef = receipts.doc(stableTupleKey([scope.repositoryId, scope.subject, requestId]))
 
   /** Both access decisions and history reads use the same native transaction snapshot. */
   function reader(tx: Transaction): VersionReader {
@@ -81,9 +78,9 @@ export function firestoreVersionControl(
   }
   return {
     readerForScope: (scope) => reader(firestoreTransaction(scope).transaction),
-    read: (work) => db.runTransaction((tx) => work(reader(tx)), { readOnly: true }),
+    read: (work) => runFirestoreTransaction(db, (tx) => work(reader(tx)), { readOnly: true }),
     write: async (work) => {
-      const committed = await db.runTransaction(async (tx) => {
+      const committed = await runFirestoreTransaction(db, async (tx) => {
         let event: CollaborationEvent | undefined
         const result = await work({
           ...reader(tx),

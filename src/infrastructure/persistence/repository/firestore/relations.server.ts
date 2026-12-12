@@ -1,5 +1,6 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import { permitsIssueRelation } from '../../../../contexts/repository/contracts/persistence.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { RepositoryProvider } from './repository.server.ts'
 import type {
@@ -28,7 +29,7 @@ export function firestoreRelations(firestoreRepositories: RepositoryProvider, db
       replacement?: Scope,
     ): WriteRelation =>
     (intent) =>
-      db.runTransaction(async (transaction) => {
+      runFirestoreTransaction(db, async (transaction) => {
         const graph = db.collection('issueGraphVersions').doc(intent.kind)
         const epoch = (await transaction.get(graph)).get('version') ?? 0
         const subIssue = intent.kind === 'sub-issue'
@@ -60,11 +61,7 @@ export function firestoreRelations(firestoreRepositories: RepositoryProvider, db
         const child = endpoint.docs[0]?.id
         if (!child || child === intent.sourceId) return false
         const reference = (parent: string) =>
-          edges.doc(
-            createHash('sha256')
-              .update(JSON.stringify([intent.kind, parent, child]))
-              .digest('hex'),
-          )
+          edges.doc(stableTupleKey([intent.kind, parent, child]))
         const previous = reference(intent.sourceId)
         const existing = (await transaction.get(previous)).exists
         if (intent.action === 'unlink') {

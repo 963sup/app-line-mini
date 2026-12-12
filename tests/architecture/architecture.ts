@@ -246,7 +246,7 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
       }
     }
 
-    let transaction = false
+    let transactionArgument = -1
     if (node.type === 'CallExpression' || node.type === 'JSXOpeningElement') {
       const callee = node.callee ?? (node.name as Expression | undefined)
       const name = callee?.name ?? memberName(callee)
@@ -261,7 +261,14 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
           ? { package: namespace.package, api: name }
           : undefined) ??
         (firestore ? { package: 'firebase-admin/firestore', api: name } : undefined)
-      transaction = Boolean(firestore && name === 'runTransaction')
+      if (firestore && name === 'runTransaction') transactionArgument = 0
+      // The canonical native executor takes the database first and callback second.
+      // Preserve resource-path ownership checks when an Adapter migrates from the SDK call.
+      if (
+        direct?.api === 'runFirestoreTransaction' &&
+        /(?:^|\/)firebase\/admin\/firestore\/unit-of-work\.server(?:\.ts)?$/.test(direct.package)
+      )
+        transactionArgument = 1
       if (name && callee?.start !== undefined && alias) {
         const path = firestore
           ? (expressionReceiver(node, scope)?.path ??
@@ -280,8 +287,9 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
       }
     }
     for (const [field, child] of Object.entries(node)) {
-      if (field === 'arguments' && transaction && Array.isArray(child)) {
-        for (const [index, argument] of child.entries()) visit(argument, scope, index === 0)
+      if (field === 'arguments' && transactionArgument >= 0 && Array.isArray(child)) {
+        for (const [index, argument] of child.entries())
+          visit(argument, scope, index === transactionArgument)
       } else visit(child, scope)
     }
   }
@@ -695,6 +703,34 @@ export function checkProviderHttpBoundary(value: unknown, location: string) {
   for (const child of Object.values(node)) checkProviderHttpBoundary(child, location)
 }
 
+/** Persistence has one native opening mechanism; ownership scanning follows its callback. */
+export function checkPersistenceTransactionBoundary(source: string, calls: readonly Call[]) {
+  for (const call of calls) {
+    if (
+      source.startsWith('infrastructure/persistence/') &&
+      call.package === 'firebase-admin/firestore' &&
+      call.api === 'runTransaction'
+    )
+      assert.fail(
+        source +
+          ':' +
+          call.line +
+          ' Persistence native transaction must use runFirestoreTransaction',
+      )
+    if (
+      call.api === 'runFirestoreTransaction' &&
+      /(?:^|\/)firebase\/admin\/firestore\/unit-of-work\.server(?:\.ts)?$/.test(call.package ?? '')
+    )
+      assert.ok(
+        source.startsWith('infrastructure/'),
+        source +
+          ':' +
+          call.line +
+          ' Native executor belongs to Infrastructure; use UnitOfWork/readFirestoreSnapshot',
+      )
+  }
+}
+
 /** A migration baseline records existing native openings only. New openings and stale allowances both fail. */
 export function checkBootstrapTransactionBoundary(
   source: string,
@@ -851,6 +887,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     staticEdges.set(file, staticImports)
     const calls = scanSdkCalls(parsed, content)
     checkBootstrapTransactionBoundary(source, calls, legacyTransactions[source] ?? 0)
+    checkPersistenceTransactionBoundary(source, calls)
     if (Object.hasOwn(legacyTransactions, source)) checkedTransactions.add(source)
     const httpPath = /\/\*\* @publicHttpRoute (\/api\/\S+) \*\//.exec(content)?.[1]
     if (httpPath) {

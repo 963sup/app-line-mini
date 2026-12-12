@@ -1,10 +1,12 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import { mayManageOwners } from '../../../../contexts/iam/contracts/persistence.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { firestoreOwnership } from '../../../../infrastructure/persistence/account/firestore/ownership.server.ts'
 
 export function readAccountGovernance(db: Firestore, subject: string, accountId: string) {
   const store = firestoreOwnership(db)
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (tx) => {
       const state = await store.read(accountId, tx)
       if (!state || !mayManageOwners(subject, state)) return { status: 'forbidden' } as const

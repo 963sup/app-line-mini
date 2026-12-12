@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import {
   attendanceReceiptStatus,
   checkAttendanceRange,
@@ -5,7 +7,6 @@ import {
   listRepositoryParticipants,
   selectActivitySession,
 } from '../../../../contexts/repository/contracts/persistence.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ActivitySessionEvent,
@@ -40,7 +41,8 @@ export function activity(
   const sessions = container.collection('activitySessions')
   const active = container.collection('active').doc(subject)
   if (input.action === 'list' || input.action === 'participation') {
-    return db.runTransaction(
+    return runFirestoreTransaction(
+      db,
       async (tx) => {
         const access = await authorize(tx)
         if (!access) return { status: 'forbidden' } as const
@@ -80,17 +82,15 @@ export function activity(
     )
   }
 
-  return db
-    .runTransaction(async (tx) => {
-      const access = await authorize(tx)
-      if (!access) return { status: 'forbidden' } as const
-      return writeRepositoryActivity(db, tx, access, bus, subject, input)
-    })
-    .then(async (result) => {
-      if (result.status === 'ok' && 'event' in result && result.event)
-        await bus.dispatch(result.event)
-      return { status: result.status }
-    })
+  return runFirestoreTransaction(db, async (tx) => {
+    const access = await authorize(tx)
+    if (!access) return { status: 'forbidden' } as const
+    return writeRepositoryActivity(db, tx, access, bus, subject, input)
+  }).then(async (result) => {
+    if (result.status === 'ok' && 'event' in result && result.event)
+      await bus.dispatch(result.event)
+    return { status: result.status }
+  })
 }
 
 type ActivityWrite =
@@ -111,9 +111,7 @@ export async function writeRepositoryActivity(
   const container = repository.collection('activityOwners').doc(ownerId)
   const sessions = container.collection('activitySessions')
   const active = container.collection('active').doc(subject)
-  const eventId = createHash('sha256')
-    .update(JSON.stringify(['activity', repositoryId, ownerId, subject, input.requestId]))
-    .digest('hex')
+  const eventId = stableTupleKey(['activity', repositoryId, ownerId, subject, input.requestId])
   const receipt = container.collection('receipts').doc(eventId)
   const now = Date.now()
   const existing = (await tx.get(receipt)).data()

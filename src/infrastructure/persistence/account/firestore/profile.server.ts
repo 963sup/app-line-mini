@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 
 type ProfileRemovalSources = {
@@ -31,7 +32,7 @@ export async function renameFirestoreProfile(
 ) {
   const firestore = adminFirestore()
   const reference = firestore.collection('users').doc(uid)
-  return firestore.runTransaction(async (transaction) => {
+  return runFirestoreTransaction(firestore, async (transaction) => {
     if (!(await transaction.get(reference)).exists) return false
     transaction.update(reference, {
       displayName,
@@ -45,7 +46,7 @@ export async function renameFirestoreProfile(
 export function writeFirestoreProfileStatus(uid: string, command: ProfileStatusCommand) {
   const db = adminFirestore()
   const ref = db.collection('users').doc(uid)
-  return db.runTransaction(async (tx) => {
+  return runFirestoreTransaction(db, async (tx) => {
     const profile = await tx.get(ref)
     if (!profile.exists) return { status: 'not-found' } as const
     if (command.action === 'clear-status') {
@@ -86,7 +87,7 @@ export function stageFirestoreProfileRemoval(sources: ProfileRemovalSources, uid
   } = sources
   const firestore = adminFirestore()
   const reference = firestore.collection('users').doc(uid)
-  return firestore.runTransaction((transaction) =>
+  return runFirestoreTransaction(firestore, (transaction) =>
     withFirestoreTransactionScope(firestore, transaction, async (scope) => {
       const profile = await transaction.get(reference)
       if (!profile.exists) return false

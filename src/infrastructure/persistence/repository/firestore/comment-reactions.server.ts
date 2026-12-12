@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
 import {
   commentReactionKinds,
@@ -14,9 +14,7 @@ export async function writeCommentReaction(
   command: CommentReactionChange,
 ) {
   if (!commentReactionKinds.includes(command.reaction)) return false
-  const id = createHash('sha256')
-    .update(JSON.stringify([subject, command.reaction]))
-    .digest('hex')
+  const id = stableTupleKey([subject, command.reaction])
   const ref = comment.collection('commentReactions').doc(id)
   const prior = await tx.get(ref)
   if (command.action === 'add-reaction') {

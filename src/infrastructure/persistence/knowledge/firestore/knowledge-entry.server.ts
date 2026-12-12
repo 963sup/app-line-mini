@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type {
@@ -12,9 +12,7 @@ export function knowledgeEntryStore(
   ownerGeneration: number,
 ): KnowledgeEntryStore {
   const { db, transaction: tx } = firestoreTransaction(scope)
-  const key = createHash('sha256')
-    .update(JSON.stringify([ownerId, repositoryId, id]))
-    .digest('hex')
+  const key = stableTupleKey([ownerId, repositoryId, id])
   const reference = db.collection('knowledgeEntries').doc(key)
   return {
     async read() {

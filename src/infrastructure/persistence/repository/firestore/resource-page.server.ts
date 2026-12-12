@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import { FieldPath, type Firestore } from 'firebase-admin/firestore'
 import type { RepositoryProvider } from './repository.server.ts'
 
@@ -17,7 +18,8 @@ export function firestoreRepositoryContentPage(
   db: Firestore,
   input: ContentPage,
 ) {
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (transaction) => {
       const { kind, subject, ownerId, repositoryId, assigned, after, limit } = input
       const access = await firestoreRepositories(db).readableScope(

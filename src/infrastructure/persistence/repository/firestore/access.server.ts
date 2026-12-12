@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { AccountOwnershipFacts } from '../../../../contexts/account/contracts/index.ts'
@@ -31,7 +32,8 @@ export function firestoreRepositoryAccess(
 ): ManageRepositoryAccess {
   const repositories = firestoreRepositories(db)
   function readOrg() {
-    return db.runTransaction(
+    return runFirestoreTransaction(
+      db,
       (tx) =>
         withFirestoreTransactionScope(db, tx, (scope) =>
           readAccountOwnership(organizationId, scope),
@@ -41,7 +43,8 @@ export function firestoreRepositoryAccess(
   }
   return {
     async inspect(repositoryId) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         async (tx) => {
           const facts = await withFirestoreTransactionScope(db, tx, (scope) =>
             readAccountOwnership(organizationId, scope),
@@ -87,7 +90,7 @@ export function firestoreRepositoryAccess(
       )
     },
     async setBase(version, value) {
-      return db.runTransaction((tx) =>
+      return runFirestoreTransaction(db, (tx) =>
         withFirestoreTransactionScope(db, tx, async (scope) => {
           const facts = await readAccountOwnership(organizationId, scope)
           if (!facts || facts.version !== version || !mayManageOwners(subject, facts)) return false

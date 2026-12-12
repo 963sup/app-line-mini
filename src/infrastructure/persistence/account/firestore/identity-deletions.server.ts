@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { IdentityDeletionDelivery } from '../../../../contexts/account/contracts/persistence.ts'
 
@@ -8,7 +9,7 @@ export function identityDeletions(db: Firestore, clock = Date.now) {
 
   async function settle(uid: string, attempt: number, delivered: boolean) {
     const job = pending.doc(uid)
-    await db.runTransaction(async (transaction) => {
+    await runFirestoreTransaction(db, async (transaction) => {
       if ((await transaction.get(job)).get('attempt') !== attempt) return
       if (delivered) transaction.delete(job)
       else transaction.update(job, { available: clock() + 60_000 })
@@ -29,7 +30,7 @@ export function identityDeletions(db: Firestore, clock = Date.now) {
     },
     async claim(uid) {
       const job = pending.doc(uid)
-      return db.runTransaction(async (transaction) => {
+      return runFirestoreTransaction(db, async (transaction) => {
         const snapshot = await transaction.get(job)
         const now = clock()
         const available: unknown = snapshot.get('available')

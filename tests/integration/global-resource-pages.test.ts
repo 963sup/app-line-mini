@@ -148,3 +148,77 @@ test('來源分頁維持現行 Team、摘要、內容與 Owner 授權', async (t
     ['a', 'b'],
   )
 })
+
+test('physical document continuation survives empty filtered pages and legacy key lookup', async (t) => {
+  const { createHash } = await import('node:crypto')
+  const { runFirestoreTransaction } =
+    await import('../../src/infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts')
+  const { listUserTasks, userTaskStore } =
+    await import('../../src/infrastructure/persistence/project/firestore/task.server.ts')
+  const { ownerGenerationPage } =
+    await import('../../src/infrastructure/persistence/firestore/owner-generation-page.server.ts')
+  const db = firestoreTest(t)
+  const tasks = db.collection('projectTasks')
+  const oldKey = createHash('sha256')
+    .update(JSON.stringify(['legacy-user', 'legacy/task']))
+    .digest('hex')
+  await tasks
+    .doc(oldKey)
+    .set({ userId: 'legacy-user', value: { id: 'legacy/task', title: 'Legacy' } })
+  assert.deepEqual(
+    await runFirestoreTransaction(
+      db,
+      (tx) => userTaskStore(db, tx, 'legacy-user', 'legacy/task').read(),
+      { readOnly: true },
+    ),
+    { id: 'legacy/task', title: 'Legacy' },
+  )
+  await Promise.all([
+    ...Array.from({ length: 25 }, (_, i) =>
+      tasks
+        .doc('a' + String(i).padStart(2, '0'))
+        .set({ userId: 'user', value: { id: 'deleted-' + i, title: 'Deleted', deletedAt: 1 } }),
+    ),
+    tasks.doc('b').set({ userId: 'user', value: { id: 'b', title: 'Visible' } }),
+    tasks.doc('c').set({ userId: 'other', value: { id: 'c', title: 'Private' } }),
+    ...Array.from({ length: 26 }, (_, i) =>
+      tasks.doc('g' + String(i).padStart(2, '0')).set({
+        ownerId: 'owner',
+        repositoryId: 'repo',
+        ownerGeneration: 2,
+        value: { id: 'g' + i, title: 'Generation' },
+      }),
+    ),
+    tasks.doc('g-old').set({
+      ownerId: 'owner',
+      repositoryId: 'repo',
+      ownerGeneration: 1,
+      value: { id: 'old', title: 'Old generation' },
+    }),
+  ])
+  const read = (cursor?: string) =>
+    runFirestoreTransaction(db, (tx) => listUserTasks(db, tx, 'user', cursor), { readOnly: true })
+  const first = await read()
+  assert.deepEqual(first, { records: [], nextCursor: 'a24' })
+  assert.deepEqual(await read(first.nextCursor!), {
+    records: [{ id: 'b', title: 'Visible' }],
+    nextCursor: null,
+  })
+  const generation = (cursor?: string) =>
+    runFirestoreTransaction(
+      db,
+      (tx) =>
+        ownerGenerationPage(
+          tx,
+          tasks,
+          { ownerId: 'owner', repositoryId: 'repo', ownerGeneration: 2 },
+          cursor,
+          (doc) => doc.id,
+        ),
+      { readOnly: true },
+    )
+  const page = await generation()
+  assert.equal(page.records.length, 25)
+  assert.equal(page.nextCursor, 'g24')
+  assert.deepEqual(await generation(page.nextCursor!), { records: ['g25'], nextCursor: null })
+})

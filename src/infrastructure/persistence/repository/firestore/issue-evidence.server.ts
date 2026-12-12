@@ -1,10 +1,11 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 
-import { createHash } from 'node:crypto'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { WriteEvidenceReference } from '../../../../contexts/repository/contracts/persistence.ts'
 
-const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+const key = (...parts: string[]) => stableTupleKey(parts)
 
 export function issueEvidenceWriter(
   firestoreRepositories: RepositoryProvider,
@@ -23,7 +24,7 @@ export function issueEvidenceWriter(
   const evidence = db.collection('issueEvidence')
   const revision = fileRevision(db)
   return (command) =>
-    db.runTransaction(async (transaction) => {
+    runFirestoreTransaction(db, async (transaction) => {
       const { issueId, fileId, revisionId, action } = command
       const { repositoryId } = scope
       const repository = await repositories.scope(transaction, scope)

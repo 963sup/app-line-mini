@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   ReadableIssueSource,
@@ -58,7 +60,6 @@ import type {
 } from '../../../../contexts/project/contracts/persistence.ts'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { projectRepositoryLinks } from '../../../../infrastructure/persistence/project/firestore/repository-links.server.ts'
-import { createHash } from 'node:crypto'
 import { FieldPath, type Firestore, type Transaction } from 'firebase-admin/firestore'
 import type { ProjectListEntry } from '../../../../contexts/project/contracts/persistence.ts'
 import type { ProjectItem } from '../../../../contexts/project/contracts/persistence.ts'
@@ -79,7 +80,7 @@ type ProjectItemDocument = (
   | { kind: 'issue'; issueId: string; archived?: boolean }
 ) & { fieldValues?: ProjectFieldValue[] }
 type Scope = { ownerId: string; ownerVersion: number | null }
-const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+const key = (...parts: string[]) => stableTupleKey(parts)
 
 /** Project owns its items and views; source Issue creation and authorization are injected. */
 export function firestoreProjects(sources: ProjectSources, db: Firestore) {
@@ -115,7 +116,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     version: number | undefined,
     write: (transaction: Transaction, project: ProjectDocument) => Promise<T>,
   ) {
-    return db.runTransaction(async (transaction) => {
+    return runFirestoreTransaction(db, async (transaction) => {
       const project = await read(id, transaction)
       if (
         !project ||
@@ -148,7 +149,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       return result.docs[0]?.data() as ProjectDocument | undefined
     },
     async summaries(ownerId: string, subject: string, page?: { after?: string; limit: number }) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         async (transaction) => {
           const access = await withFirestoreTransactionScope(db, transaction, (scope) =>
             readResourceOwnerAccess(subject, ownerId, scope),
@@ -179,7 +181,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       ownerVersion?: number,
       { projectNumber, summaryOnly }: { projectNumber?: number; summaryOnly?: true } = {},
     ) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         async (transaction) => {
           if (
             ownerId !== subject &&
@@ -280,7 +283,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     create(ownerId: string, id: string, title: string, ownerVersion?: number) {
       const receipt = receipts.doc(id)
       const counter = numbers.doc(ownerId)
-      return db.runTransaction(async (transaction) => {
+      return runFirestoreTransaction(db, async (transaction) => {
         if (!(await matchesOwnerSnapshot(transaction, ownerId, ownerVersion))) return undefined
         const [recorded, numbered] = await transaction.getAll(receipt, counter)
         if (recorded.exists)
