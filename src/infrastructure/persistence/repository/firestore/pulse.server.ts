@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { RepositoryEvent } from '../../../../contexts/repository/contracts/index.ts'
 import type { RepositoryProvider } from './repository.server.ts'
@@ -13,7 +14,8 @@ export function withRepositoryPulseFacts<T>(
     events: (from: number, until: number) => Promise<RepositoryEvent[]>,
   ) => Promise<T>,
 ) {
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (tx) => {
       const access = await firestoreRepositories(db).permission(tx, repositoryId, subject)
       return read(access, async (from, until) => {

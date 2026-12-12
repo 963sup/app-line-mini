@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { DocumentSnapshot } from 'firebase-admin/firestore'
 import { isOrganizationId } from '../../../../contexts/account/contracts/index.ts'
 import type {
@@ -86,7 +87,7 @@ export function firestoreSponsorPages(db: Firestore): SponsorPages {
       return { status: 'ok', bookmarks: await readBookmarks(user) }
     },
     save(subject, accountId, requirePublished, decide) {
-      return db.runTransaction(async (tx) => {
+      return runFirestoreTransaction(db, async (tx) => {
         const userRef = users.doc(subject)
         const user = await tx.get(userRef)
         if (!user.exists) return { status: 'not-found' }
@@ -100,7 +101,7 @@ export function firestoreSponsorPages(db: Firestore): SponsorPages {
       })
     },
     publish(subject, organizationId, profile, canPublish) {
-      return db.runTransaction(async (tx) => {
+      return runFirestoreTransaction(db, async (tx) => {
         const userRef = users.doc(subject)
         if (!(await tx.get(userRef)).exists) return { status: 'not-found' }
         if (organizationId) {

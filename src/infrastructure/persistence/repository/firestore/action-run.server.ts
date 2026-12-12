@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import {
   issueClosureRun,
@@ -31,7 +32,8 @@ export function firestoreActionRuns(
 ): LoadActionRuns {
   const repositories = firestoreRepositories(db)
   return (subject, { ownerId, repositoryId, runId, workflows }) =>
-    db.runTransaction(
+    runFirestoreTransaction(
+      db,
       async (transaction) => {
         const repository = await repositories.readable(repositoryId, subject, transaction)
         if (repository?.ownerId !== ownerId) return undefined
@@ -58,7 +60,8 @@ export function countRecentActionRuns(
   workflows: readonly string[],
   now = Date.now(),
 ) {
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (transaction) => {
       if (!(await firestoreRepositories(db).readable(repositoryId, subject, transaction)))
         return { status: 'not-found' } as const

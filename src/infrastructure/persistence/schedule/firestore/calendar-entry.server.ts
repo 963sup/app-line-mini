@@ -1,5 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   CalendarEntry,
@@ -17,9 +17,7 @@ export function calendarEntryStore(
     source?: { policyId: string; origin: 'message' | 'candidate'; id: string; version: number }
   },
 ): CalendarEntryStore {
-  const key = createHash('sha256')
-    .update(JSON.stringify([scope.ownerId, scope.repositoryId, scope.id]))
-    .digest('hex')
+  const key = stableTupleKey([scope.ownerId, scope.repositoryId, scope.id])
   const ref = db.collection('scheduleCalendarEntries').doc(key)
   return {
     async read() {

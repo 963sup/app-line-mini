@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 type AccountExists = (scope: TransactionScope, uid: string) => Promise<boolean>
 type FileRevisionProvider = (
@@ -39,7 +41,6 @@ import {
 } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type { RepositoryEventBus } from '../../../../contexts/repository/contracts/index.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   Issue,
@@ -79,7 +80,7 @@ type IssueDocument = Omit<
   | 'contentHistory'
   | 'canEditContent'
 > & { createIntentHash?: string }
-const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+const key = (...parts: string[]) => stableTupleKey(parts)
 const createIntentHash = (title: string, content: Pick<Issue, 'body' | 'sourceDiscussionId'>) =>
   key(title, content.body ?? '', content.sourceDiscussionId ?? '')
 
@@ -253,7 +254,7 @@ export function firestoreIssues(
     command: IssueChange,
     expectedNumber?: number,
   ) {
-    const committed = await db.runTransaction(async (transaction) => {
+    const committed = await runFirestoreTransaction(db, async (transaction) => {
       const repository = await readableScope(transaction, scope, 'triage')
       if (!repository || repository.archived) return undefined
       const reference = issues.doc(id)
@@ -473,7 +474,7 @@ export function firestoreIssues(
     ): ManageIssue {
       return {
         comment: async (id, requestId, body) => {
-          const committed = await db.runTransaction(async (transaction) => {
+          const committed = await runFirestoreTransaction(db, async (transaction) => {
             const repository = await readableScope(transaction, scope, 'read')
             if (!repository || repository.archived) return undefined
             const issue = issues.doc(id)
@@ -532,7 +533,7 @@ export function firestoreIssues(
           return committed?.issue
         },
         reactToComment: (id, command) =>
-          db.runTransaction(async (transaction) => {
+          runFirestoreTransaction(db, async (transaction) => {
             const repository = await readableScope(transaction, scope, 'read')
             if (!repository || repository.archived) return undefined
             const issue = issues.doc(id)
@@ -551,7 +552,7 @@ export function firestoreIssues(
               : undefined
           }),
         reviseComment: (id, command) =>
-          db.runTransaction(async (transaction) => {
+          runFirestoreTransaction(db, async (transaction) => {
             const repository = await readableScope(
               transaction,
               scope,
@@ -603,7 +604,7 @@ export function firestoreIssues(
             return { ...current, ...activity, id }
           }),
         create: async (requestId, title, body) => {
-          const created = await db.runTransaction((transaction) =>
+          const created = await runFirestoreTransaction(db, (transaction) =>
             create(
               transaction,
               scope,
@@ -634,7 +635,8 @@ export function firestoreIssues(
       }
     },
     list(scope: Scope, detailNumber?: number) {
-      return db.runTransaction(
+      return runFirestoreTransaction(
+        db,
         async (transaction) => {
           if (!(await readableScope(transaction, scope, 'read'))) return []
           const edges = db.collection('issueRelations')

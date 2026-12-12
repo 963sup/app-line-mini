@@ -1,5 +1,5 @@
-import { createHash } from 'node:crypto'
-import { FieldPath } from 'firebase-admin/firestore'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { documentIdPage } from '../../firestore/document-id-page.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   Budget,
@@ -9,10 +9,6 @@ import type {
 } from '../../../../contexts/finance/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 
-function key(parts: (string | number | null)[]) {
-  return createHash('sha256').update(JSON.stringify(parts)).digest('hex')
-}
-
 /** Finance owns budget capacity and immutable operation receipts; never writes Points documents. */
 export function firestoreBudget(scope: TransactionScope): BudgetStore {
   const { db, transaction } = firestoreTransaction(scope)
@@ -20,7 +16,7 @@ export function firestoreBudget(scope: TransactionScope): BudgetStore {
   const receipts = db.collection('financeBudgetReceipts')
   const budgetRef = (target: BudgetScope, affiliationVersion = 0, ownerGeneration = 0) =>
     budgets.doc(
-      key([
+      stableTupleKey([
         target.enterpriseId,
         target.organizationId ?? null,
         target.repositoryId ?? null,
@@ -29,7 +25,7 @@ export function firestoreBudget(scope: TransactionScope): BudgetStore {
       ]),
     )
   const receiptRef = (enterpriseId: string, requestId: string) =>
-    receipts.doc(key([enterpriseId, requestId]))
+    receipts.doc(stableTupleKey([enterpriseId, requestId]))
   return {
     async read(target, affiliationVersion, ownerGeneration) {
       return (
@@ -37,15 +33,9 @@ export function firestoreBudget(scope: TransactionScope): BudgetStore {
       ).data() as Budget | undefined
     },
     async listChildren(parent, affiliationVersion, after) {
-      let query = budgets
-        .where('parentKey', '==', budgetRef(parent, affiliationVersion).id)
-        .orderBy(FieldPath.documentId())
-      if (after) query = query.startAfter(after)
-      const { docs } = await transaction.get(query.limit(31))
-      return {
-        records: docs.slice(0, 30).map((doc) => doc.data() as Budget),
-        nextCursor: docs.length > 30 ? docs[29]!.id : null,
-      }
+      const source = budgets.where('parentKey', '==', budgetRef(parent, affiliationVersion).id)
+      const { documents, nextCursor } = await documentIdPage(transaction, source, after)
+      return { records: documents.map((doc) => doc.data() as Budget), nextCursor }
     },
     async readReceipt(enterpriseId, requestId) {
       return (await transaction.get(receiptRef(enterpriseId, requestId))).data() as

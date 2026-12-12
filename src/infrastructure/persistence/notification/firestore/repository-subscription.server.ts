@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import {
   legacyWatch,
@@ -14,11 +14,7 @@ function ref(scope: TransactionScope, subject: string, repositoryId: string) {
   const { db, transaction } = firestoreTransaction(scope)
   return {
     transaction,
-    document: db.collection('repositorySubscriptions').doc(
-      createHash('sha256')
-        .update(JSON.stringify([subject, repositoryId]))
-        .digest('hex'),
-    ),
+    document: db.collection('repositorySubscriptions').doc(stableTupleKey([subject, repositoryId])),
   }
 }
 function decode(since: unknown, policy: unknown): ActiveWatch | undefined {

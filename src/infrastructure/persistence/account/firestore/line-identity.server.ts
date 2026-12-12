@@ -1,7 +1,9 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import { resolveLineBinding } from '../../../../contexts/account/contracts/persistence.ts'
 import { lineEntries } from '../../../../environments/line.ts'
 import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore'
-import { createHash, randomUUID } from 'node:crypto'
+import { randomUUID } from 'node:crypto'
 import { adminFirestore } from '../../../integrations/firebase/admin/firestore/firestore.server.ts'
 import { ensureFirebaseUser } from '../../../integrations/firebase/admin/auth/identity.server.ts'
 
@@ -16,9 +18,7 @@ export async function readIdentityProfile(uid: string) {
 
 function lineBindingId(channelId: string, subject: string) {
   if (!channelId || !/^U[0-9a-f]{32}$/i.test(subject)) throw new Error('無效的 LINE 身分')
-  return createHash('sha256')
-    .update(JSON.stringify([channelId, subject]))
-    .digest('hex')
+  return stableTupleKey([channelId, subject])
 }
 
 export function deleteLineIdentity(
@@ -64,7 +64,7 @@ export async function registerVerifiedLineIdentity(
   const bindingId = lineBindingId(channelId, subject)
   const binding = db.collection('lineIdentities').doc(bindingId)
   const candidate = 'line-' + randomUUID()
-  const uid = await db.runTransaction(async (transaction) => {
+  const uid = await runFirestoreTransaction(db, async (transaction) => {
     const identity = await readBinding(transaction, binding, channelId, subject)
     if (identity.state === 'conflict') throw Error('LINE 身分綁定衝突，需核實既有帳戶')
     if (identity.state === 'registered') return identity.uid

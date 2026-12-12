@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   Appointment,
@@ -11,9 +11,7 @@ export function appointmentStore(
   { ownerId, repositoryId, id }: { ownerId: string; repositoryId: string; id: string },
   ownerGeneration: number,
 ): AppointmentStore {
-  const key = createHash('sha256')
-    .update(JSON.stringify([ownerId, repositoryId, id]))
-    .digest('hex')
+  const key = stableTupleKey([ownerId, repositoryId, id])
   const reference = db.collection('scheduleAppointments').doc(key)
   return {
     async read() {
@@ -35,9 +33,7 @@ export function userAppointmentStore(
   ownerId: string,
   id: string,
 ): AppointmentStore {
-  const key = createHash('sha256')
-    .update(JSON.stringify([ownerId, id]))
-    .digest('hex')
+  const key = stableTupleKey([ownerId, id])
   const reference = db.collection('scheduleAppointments').doc(key)
   return {
     async read() {

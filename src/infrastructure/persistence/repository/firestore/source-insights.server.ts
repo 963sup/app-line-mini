@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import {
   addVisit,
@@ -187,21 +188,17 @@ export function firestoreSourceInsights(
     }
   }
   return {
-    read: (work) => db.runTransaction((tx) => work(reader(tx)), { readOnly: true }),
+    read: (work) => runFirestoreTransaction(db, (tx) => work(reader(tx)), { readOnly: true }),
     observe: (input, now) =>
-      db.runTransaction(async (tx) => {
+      runFirestoreTransaction(db, async (tx) => {
         const access = await repositories.permission(tx, input.repositoryId, input.subject)
         if (!access?.canRead || access.ownerId !== input.ownerId)
           return { status: 'not-found' } as const
         const day = trafficDay(now)
         const ref = dayRef(input.repositoryId, day)
         const current = (await tx.get(ref)).data() as TrafficDay | undefined
-        const visitor = createHash('sha256')
-          .update(JSON.stringify([input.repositoryId, day, input.subject]))
-          .digest('hex')
-        const id = createHash('sha256')
-          .update(JSON.stringify([input.subject, input.requestId]))
-          .digest('hex')
+        const visitor = stableTupleKey([input.repositoryId, day, input.subject])
+        const id = stableTupleKey([input.subject, input.requestId])
         const result = addVisit(current ?? { day, visits: [], limited: false }, {
           id,
           visitor,

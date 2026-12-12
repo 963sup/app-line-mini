@@ -1,6 +1,6 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { FieldPath, FieldValue } from 'firebase-admin/firestore'
-import { createHash } from 'node:crypto'
 import {
   awaitingEvidence,
   type Conversation,
@@ -28,9 +28,7 @@ function packCandidates(record: Conversation) {
 
 /** 政策與內容限同一個有期限的快照，交易可同時檢查綁定及摘要版本。 */
 export function conversations(db: Firestore, destination: string, groupId: string) {
-  const id = createHash('sha256')
-    .update(JSON.stringify([destination, groupId]))
-    .digest('hex')
+  const id = stableTupleKey([destination, groupId])
   const ref = db.collection('lineConversations').doc(id)
   return {
     async read(tx: Transaction): Promise<Conversation | undefined> {

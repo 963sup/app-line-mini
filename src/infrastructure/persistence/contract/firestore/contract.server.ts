@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   ReadableIssueSource,
@@ -36,7 +38,6 @@ type ContractSources = {
 
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { contractRecords } from '../../../../infrastructure/persistence/contract/firestore/contract-records.server.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore } from 'firebase-admin/firestore'
 import { registrationFingerprint } from '../../../../contexts/contract/contracts/persistence.ts'
 import { type Baseline } from '../../../../contexts/contract/contracts/persistence.ts'
@@ -53,7 +54,7 @@ type Contract = {
   revisionId: string
 }
 type Revision = { contractId: string; version: number; baseline: Baseline; fingerprint: string }
-const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+const key = (...parts: string[]) => stableTupleKey(parts)
 
 /** Persist fixed baselines and traces; external source facts are read in the caller's transaction. */
 export function firestoreContracts(sources: ContractSources, db: Firestore) {
@@ -70,7 +71,7 @@ export function firestoreContracts(sources: ContractSources, db: Firestore) {
   return {
     writer(scope: Scope): ContractWriter {
       return (intent, work) =>
-        db.runTransaction(async (transaction) => {
+        runFirestoreTransaction(db, async (transaction) => {
           const repository = await withFirestoreTransactionScope(db, transaction, (atomic) =>
             readRepositoryWriteState(atomic, scope),
           )
@@ -135,7 +136,8 @@ export function firestoreContracts(sources: ContractSources, db: Firestore) {
     reader(repositoryId: string, subject: string): ReadContracts {
       return {
         list: () =>
-          db.runTransaction(
+          runFirestoreTransaction(
+            db,
             async (transaction) => {
               if (
                 !(await withFirestoreTransactionScope(db, transaction, (atomic) =>
@@ -154,7 +156,8 @@ export function firestoreContracts(sources: ContractSources, db: Firestore) {
             { readOnly: true },
           ),
         detail: (contractId) =>
-          db.runTransaction(
+          runFirestoreTransaction(
+            db,
             (transaction) =>
               withFirestoreTransactionScope(db, transaction, async (atomic) => {
                 if (!(await readRepositorySummary(atomic, repositoryId, subject))) return
@@ -196,7 +199,7 @@ export function firestoreContracts(sources: ContractSources, db: Firestore) {
     },
     traceWriter(scope: Scope): WriteIssueTrace {
       return ({ contractId, itemId, issueNumber, action }) =>
-        db.runTransaction(async (transaction) => {
+        runFirestoreTransaction(db, async (transaction) => {
           const repository = await withFirestoreTransactionScope(db, transaction, (atomic) =>
             readRepositoryWriteState(atomic, scope),
           )

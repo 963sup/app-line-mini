@@ -1,6 +1,7 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
-import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { StarReader } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { SetStar } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -10,11 +11,7 @@ function repositoryStars(db: Firestore) {
 }
 
 function starReference(db: Firestore, subject: string, repositoryId: string) {
-  return repositoryStars(db).doc(
-    createHash('sha256')
-      .update(JSON.stringify([subject, repositoryId]))
-      .digest('hex'),
-  )
+  return repositoryStars(db).doc(stableTupleKey([subject, repositoryId]))
 }
 
 export function popularRepositories(
@@ -23,7 +20,8 @@ export function popularRepositories(
   subject: string,
   ownerId: string,
 ) {
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (transaction) => {
       const visible = await firestoreRepositories(db).listVisibleInTransaction(
         transaction,
@@ -65,7 +63,8 @@ export function repositoryRows(
   const dayMs = 86_400_000
   const until = (Math.floor(Date.now() / dayMs) + 1) * dayMs
   const from = until - 30 * dayMs
-  return db.runTransaction(
+  return runFirestoreTransaction(
+    db,
     async (tx) => {
       const visible = await firestoreRepositories(db).listVisibleInTransaction(
         tx,
@@ -135,7 +134,8 @@ export function firestoreStars(
   const repositories = firestoreRepositories(db)
   const reader: StarReader = {
     list: () =>
-      db.runTransaction(
+      runFirestoreTransaction(
+        db,
         async (transaction) => {
           const existing = await transaction.get(stars.where('subject', '==', profileId))
           const results = []
@@ -198,7 +198,8 @@ export function firestoreStars(
         { readOnly: true },
       ),
     summary: (repositoryId) =>
-      db.runTransaction(
+      runFirestoreTransaction(
+        db,
         async (transaction) => {
           if (!(await repositories.readable(repositoryId, subject, transaction))) return undefined
           const entries = await transaction.get(stars.where('repositoryId', '==', repositoryId))
@@ -211,7 +212,7 @@ export function firestoreStars(
       ),
   }
   const set: SetStar = (repositoryId, starred) =>
-    db.runTransaction(async (transaction) => {
+    runFirestoreTransaction(db, async (transaction) => {
       if (!(await repositories.readable(repositoryId, subject, transaction))) return false
       const ref = starReference(db, subject, repositoryId)
       if (starred) {
@@ -224,7 +225,7 @@ export function firestoreStars(
     return (await catalog.get()).get('names') ?? []
   }
   async function updateList(name: string, repositoryId?: string, included = true) {
-    return db.runTransaction(async (transaction) => {
+    return runFirestoreTransaction(db, async (transaction) => {
       const names: string[] = (await transaction.get(catalog)).get('names') ?? []
       if (!repositoryId) {
         if (!names.includes(name)) transaction.set(catalog, { names: [...names, name] })

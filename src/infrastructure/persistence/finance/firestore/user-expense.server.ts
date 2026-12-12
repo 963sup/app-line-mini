@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ExpenseClaim,
@@ -7,10 +7,7 @@ import type {
 
 export function userExpense(db: Firestore, tx: Transaction, userId: string, id: string) {
   const collection = db.collection('financeExpenseClaims')
-  const key = (kind: string) =>
-    createHash('sha256')
-      .update(JSON.stringify([kind, userId, id]))
-      .digest('hex')
+  const key = (kind: string) => stableTupleKey([kind, userId, id])
   const draft = collection.doc(key('User draft'))
   const claim = collection.doc(key('User claim'))
   return {

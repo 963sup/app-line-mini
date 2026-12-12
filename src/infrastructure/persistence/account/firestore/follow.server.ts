@@ -1,10 +1,11 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import { firestoreOwnership } from './ownership.server.ts'
 import {
   activeProfileStatus,
   canFollowProfile,
   type ProfileStatus,
 } from '../../../../contexts/account/contracts/persistence.ts'
-import { createHash } from 'node:crypto'
 import type { Firestore, QueryDocumentSnapshot, Transaction } from 'firebase-admin/firestore'
 import type { ProfileRead } from '../../../../contexts/account/contracts/persistence.ts'
 import type { SetFollow } from '../../../../contexts/account/contracts/persistence.ts'
@@ -23,9 +24,7 @@ function validUid(uid: string) {
 }
 
 function followId(follower: string, followed: string) {
-  return createHash('sha256')
-    .update(JSON.stringify([follower, followed]))
-    .digest('hex')
+  return stableTupleKey([follower, followed])
 }
 
 export function setFirestoreFollow(db: Firestore, subject: string): SetFollow {
@@ -33,7 +32,7 @@ export function setFirestoreFollow(db: Firestore, subject: string): SetFollow {
     if (!validUid(subject) || !validUid(id) || !canFollowProfile(subject, id)) return false
     const users = db.collection('users')
     const reference = db.collection('accountFollows').doc(followId(subject, id))
-    return db.runTransaction(async (transaction) => {
+    return runFirestoreTransaction(db, async (transaction) => {
       const [viewer, profile] = await transaction.getAll(users.doc(subject), users.doc(id))
       if (!viewer.exists || !profile.exists) return false
       if (following) transaction.set(reference, { follower: subject, followed: id })
@@ -93,7 +92,8 @@ export function readFirestoreProfile(db: Firestore, subject: string): ProfileRea
     if (!validUid(subject) || !validUid(id)) return undefined
     const users = db.collection('users')
     const follows = db.collection('accountFollows')
-    return db.runTransaction(
+    return runFirestoreTransaction(
+      db,
       async (transaction) => {
         const [viewer, profile, relationship] = await transaction.getAll(
           users.doc(subject),

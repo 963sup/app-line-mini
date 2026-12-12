@@ -1,3 +1,4 @@
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { ReadableIssueSource } from '../../../../contexts/repository/contracts/index.ts'
 type RepositorySummaryReader = (
@@ -82,7 +83,8 @@ export function firestoreInbox(
     })
   }
   async function watchedRepositories() {
-    return db.runTransaction(
+    return runFirestoreTransaction(
+      db,
       (tx) =>
         withFirestoreTransactionScope(db, tx, async (scope) => {
           const query = db
@@ -125,7 +127,9 @@ export function firestoreInbox(
       .select('issueId', 'repositoryId', 'resourceKind', 'resourceId', 'resourceSubscribed')
     let page = await query.limit(100).get()
     for (;;) {
-      const visible = await db.runTransaction((tx) => sources(tx, page.docs), { readOnly: true })
+      const visible = await runFirestoreTransaction(db, (tx) => sources(tx, page.docs), {
+        readOnly: true,
+      })
       for (const doc of page.docs) {
         if (subscriptions && doc.get('resourceSubscribed') === false) continue
         const issue = visible.get(doc.id)
@@ -173,12 +177,14 @@ export function firestoreInbox(
     let nextCursor: InboxCursor | null = null
     let snapshotTime = cursor && new Timestamp(cursor.seconds, cursor.nanos)
     for (;;) {
-      const page = await db.runTransaction((tx) => tx.get(query.limit(41)), {
+      const page = await runFirestoreTransaction(db, (tx) => tx.get(query.limit(41)), {
         readOnly: true,
         readTime: snapshotTime,
       })
       snapshotTime ??= page.readTime
-      const visible = await db.runTransaction((tx) => sources(tx, page.docs), { readOnly: true })
+      const visible = await runFirestoreTransaction(db, (tx) => sources(tx, page.docs), {
+        readOnly: true,
+      })
       for (const doc of page.docs) {
         if (view === 'subscriptions' && doc.get('resourceSubscribed') === false) continue
         const { issueId, version, occurredAt, read, saved, done, repositoryId } = doc.data()
@@ -221,7 +227,7 @@ export function firestoreInbox(
     }
   }
   const set: SetNoticeState = (intent) =>
-    db.runTransaction(async (tx) => {
+    runFirestoreTransaction(db, async (tx) => {
       const docs = await tx.getAll(...intent.threadIds.map((id) => threads.doc(id)))
       if (docs.some((doc) => !doc.exists || doc.get('recipientId') !== subject)) return false
       const visible = await sources(tx, docs)

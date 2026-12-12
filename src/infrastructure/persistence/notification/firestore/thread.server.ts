@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
@@ -12,9 +12,7 @@ import {
 } from '../../../../contexts/notification/contracts/persistence.ts'
 
 function threadId(repositoryId: string, issueId: string, recipientId: string) {
-  return createHash('sha256')
-    .update(JSON.stringify(['notification.thread', repositoryId, issueId, recipientId]))
-    .digest('hex')
+  return stableTupleKey(['notification.thread', repositoryId, issueId, recipientId])
 }
 
 /** 僅在指派版本前進時更新接收者的通知串，沿用事件處理交易。 */
@@ -67,17 +65,13 @@ function collaborationRef(scope: TransactionScope, fact: CollaborationFact, reci
   const id =
     fact.resourceKind === 'issue'
       ? threadId(fact.repositoryId, fact.resourceId, recipientId)
-      : createHash('sha256')
-          .update(
-            JSON.stringify([
-              'notification.thread',
-              fact.resourceKind,
-              fact.repositoryId,
-              fact.resourceId,
-              recipientId,
-            ]),
-          )
-          .digest('hex')
+      : stableTupleKey([
+          'notification.thread',
+          fact.resourceKind,
+          fact.repositoryId,
+          fact.resourceId,
+          recipientId,
+        ])
   return { transaction, ref: db.collection('notificationThreads').doc(id) }
 }
 export async function readCollaborationThread(

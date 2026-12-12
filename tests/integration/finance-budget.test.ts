@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import * as v from 'valibot'
 import { firestoreTest } from '../support/firestore.ts'
 import { budgetForActor } from '../../src/bootstrap/operations/finance/budget.server.ts'
@@ -288,4 +288,69 @@ test('預算契約拒絕非整數、負數與缺少重送識別', () => {
     v.safeParse(contract.input, { ...base, requestId: undefined, amount: 1 }).success,
     false,
   )
+})
+
+test('共用持久化鍵保持既有編碼，撥配清單使用實體游標完整續頁', async (t) => {
+  const db = firestoreTest(t)
+  const dependencies = budgetDependencies(firestoreUnitOfWork(db))
+  const enterpriseId = 'enterprise:' + randomUUID()
+  const subject = 'owner'
+  const oldKey = (tuple: (string | number | null)[]) =>
+    createHash('sha256').update(JSON.stringify(tuple)).digest('hex')
+  const rootKey = oldKey([enterpriseId, null, null, 0, 0])
+  await db.doc('users/' + subject).set({ displayName: subject })
+  await db
+    .doc('accounts/' + enterpriseId)
+    .set({ version: 1, name: 'Enterprise', members: [subject], directOwners: [subject] })
+  const root = {
+    enterpriseId,
+    affiliationVersion: 0,
+    ownerGeneration: 0,
+    capacity: 26,
+    allocated: 26,
+    consumed: 0,
+    version: 1,
+  }
+  const children = Array.from({ length: 26 }, (_, i) => ({
+    enterpriseId,
+    organizationId: 'organization:' + i,
+    affiliationVersion: 1,
+    ownerGeneration: 0,
+    capacity: 1,
+    allocated: 0,
+    consumed: 0,
+    version: 1,
+  }))
+  // Seed pre-refactor document keys, then reread and write through the official source operation.
+  const batch = db.batch()
+  batch.set(db.doc('financeBudgets/' + rootKey), root)
+  for (const child of children) {
+    batch.set(
+      db.doc('financeBudgets/' + oldKey([enterpriseId, child.organizationId, null, 1, 0])),
+      { ...child, parentKey: rootKey },
+    )
+  }
+  await batch.commit()
+  const run = async (input: object) => {
+    const data = v.parse(contract.input, { expectedSubject: subject, enterpriseId, ...input })
+    return v.parse(contract.outputFor(data), await budgetForActor({ subject }, data, dependencies))
+  }
+  const first = await run({ action: 'list' })
+  assert.ok('records' in first && first.records.length === 25 && first.nextCursor)
+  const second = await run({ action: 'list', after: first.nextCursor })
+  assert.ok('records' in second && second.records.length === 1 && second.nextCursor === null)
+  assert.deepEqual(
+    new Set([...first.records, ...second.records].map((row) => row.budget.organizationId)),
+    new Set(children.map((child) => child.organizationId)),
+  )
+  const requestId = randomUUID()
+  const adjusted = await run({ action: 'adjust', amount: 30, version: 1, requestId })
+  assert.equal(adjusted.status, 'ok')
+  assert.deepEqual(await run({ action: 'adjust', amount: 30, version: 1, requestId }), adjusted)
+  assert.equal((await db.doc('financeBudgets/' + rootKey).get()).get('capacity'), 30)
+  assert.equal(
+    (await db.doc('financeBudgetReceipts/' + oldKey([enterpriseId, requestId])).get()).exists,
+    true,
+  )
+  assert.equal((await db.collection('financeBudgets').get()).size, 27)
 })

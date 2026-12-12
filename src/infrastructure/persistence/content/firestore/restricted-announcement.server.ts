@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   RestrictedAnnouncement,
@@ -16,11 +16,12 @@ export function restrictedAnnouncementStore(
     source: { policyId: string; origin: 'message' | 'candidate'; id: string; version: number }
   },
 ): RestrictedAnnouncementStore {
-  const key = createHash('sha256')
-    .update(
-      JSON.stringify(['restricted-announcement', scope.ownerId, scope.repositoryId, scope.id]),
-    )
-    .digest('hex')
+  const key = stableTupleKey([
+    'restricted-announcement',
+    scope.ownerId,
+    scope.repositoryId,
+    scope.id,
+  ])
   const ref = db.collection('contentAnnouncements').doc(key)
   return {
     async read() {

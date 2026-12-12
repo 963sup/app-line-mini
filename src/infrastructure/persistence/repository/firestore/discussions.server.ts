@@ -1,3 +1,5 @@
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 import type { Transaction } from 'firebase-admin/firestore'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
@@ -76,7 +78,8 @@ export function firestoreDiscussions(
 
   const reader: DiscussionReader = {
     categories: () =>
-      db.runTransaction(
+      runFirestoreTransaction(
+        db,
         async (transaction) => {
           if (!(await repositories.scope(transaction, scope, 'read'))) return []
           const result = await transaction.get(categories.where('repositoryId', '==', repositoryId))
@@ -90,7 +93,8 @@ export function firestoreDiscussions(
         { readOnly: true },
       ),
     list: () =>
-      db.runTransaction(
+      runFirestoreTransaction(
+        db,
         async (transaction) => {
           if (!(await repositories.scope(transaction, scope, 'read'))) return []
           const result = await transaction.get(
@@ -109,7 +113,8 @@ export function firestoreDiscussions(
         { readOnly: true },
       ),
     detail: (number) =>
-      db.runTransaction(
+      runFirestoreTransaction(
+        db,
         async (transaction) => {
           if (!(await repositories.scope(transaction, scope, 'read'))) return undefined
           const result = await transaction.get(
@@ -196,7 +201,7 @@ export function firestoreDiscussions(
     return event
   }
   const submit: SubmitDiscussion = async (command) => {
-    const committed = await db.runTransaction(async (transaction) => {
+    const committed = await runFirestoreTransaction(db, async (transaction) => {
       const repository = await repositories.scope(
         transaction,
         scope,
@@ -213,11 +218,7 @@ export function firestoreDiscussions(
       if (command.action === 'create-category') {
         const { id, name, format } = command
         const reference = categories.doc(id)
-        const reservation = categoryNames.doc(
-          createHash('sha256')
-            .update(JSON.stringify([repositoryId, name.toLowerCase()]))
-            .digest('hex'),
-        )
+        const reservation = categoryNames.doc(stableTupleKey([repositoryId, name.toLowerCase()]))
         const [record, reserved] = await transaction.getAll(reference, reservation)
         if (record.exists)
           return (
@@ -285,17 +286,13 @@ export function firestoreDiscussions(
       const current = (await transaction.get(reference)).data() as Discussion | undefined
       if (current?.repositoryId !== repositoryId) return false
       if (command.action === 'create-issue') {
-        const id = createHash('sha256')
-          .update(
-            JSON.stringify([
-              'discussion-issue',
-              repositoryId,
-              command.discussionId,
-              subject,
-              command.id,
-            ]),
-          )
-          .digest('hex')
+        const id = stableTupleKey([
+          'discussion-issue',
+          repositoryId,
+          command.discussionId,
+          subject,
+          command.id,
+        ])
         return Boolean(
           await firestoreIssues(db).create(
             transaction,

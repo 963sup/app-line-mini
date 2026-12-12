@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   FollowUpRun,
@@ -13,9 +13,7 @@ export function followUpStore(
   { ownerId, sourceRepositoryId, id }: Pick<FollowUpRun, 'ownerId' | 'sourceRepositoryId' | 'id'>,
   ownership: Ownership,
 ): FollowUpStore {
-  const key = createHash('sha256')
-    .update(JSON.stringify([ownerId, sourceRepositoryId, id]))
-    .digest('hex')
+  const key = stableTupleKey([ownerId, sourceRepositoryId, id])
   const reference = db.collection('automationFollowUpRuns').doc(key)
   return {
     async read() {

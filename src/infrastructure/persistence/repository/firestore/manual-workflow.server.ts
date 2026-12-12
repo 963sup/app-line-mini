@@ -1,4 +1,5 @@
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type {
   ManualRun,
@@ -20,14 +21,12 @@ export function firestoreManualWorkflow(
   const repo = db.collection('repositories').doc(repositoryId)
   const runs = repo.collection('actionRuns')
   const queue = db.collection('repositoryWorkflowQueue')
-  const receipt = db.collection('repositoryWorkflowReceipts').doc(
-    createHash('sha256')
-      .update(JSON.stringify([repositoryId, actorId, requestId]))
-      .digest('hex'),
-  )
+  const receipt = db
+    .collection('repositoryWorkflowReceipts')
+    .doc(stableTupleKey([repositoryId, actorId, requestId]))
   return {
     transact: (work) =>
-      db.runTransaction(async (tx) =>
+      runFirestoreTransaction(db, async (tx) =>
         work({
           access: async (subject) => {
             const scope = await repositories.readableScope(tx, repositoryId, subject)
