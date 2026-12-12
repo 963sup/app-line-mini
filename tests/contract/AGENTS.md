@@ -1,7 +1,7 @@
-# 契約驗收
+# Contract verification
 
-- **MUST** 以已發布契約、平台公開協定及鎖定 SDK 版本定義預期，不以 Adapter 或 Simulator 現行輸出反向定義契約。
-- **MUST** 依適用契約驗證請求與回應形狀、身分或憑證範圍、錯誤映射及相容性；涉及權杖或重送時驗證其失效與拒絕語意。
-- **SHOULD** 外部 HTTP 協定使用實際 SDK 或正式 Adapter 經隔離 loopback Simulator 驗收，而非僅替換被測方法。
-- **MUST** 明確區分程序內契約、模擬平台、Emulator 與真實平台的證據；不得將任一替代環境的成功宣稱為正式平台成功。
-- **MUST** 依實際 I/O 與傳遞依賴維護既有 Node 測試分組，不因目錄名稱將依賴 Emulator 的案例列為純測試。[測試責任矩陣](../README.md)
+- **MUST** Derive expectations from published contracts, public platform protocols and pinned SDK versions, not current Adapter or Simulator output.
+- **MUST** Verify applicable request/response shapes, identity or credential scope, error mappings and compatibility. For tokens or replay, verify expiry and rejection semantics.
+- **SHOULD** Verify external HTTP protocols through actual SDKs or official Adapters against isolated loopback simulators rather than merely replacing tested methods.
+- **MUST** Distinguish in-process contract, simulated platform, Emulator and real-platform evidence; success in substitute environments cannot establish production-platform success.
+- **MUST** Maintain existing Node test groups by actual I/O and transitive dependencies; directory names cannot classify Emulator-dependent cases as pure. [Test responsibility matrix](../README.md)

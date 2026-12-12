@@ -1,12 +1,12 @@
 # routes
 
-- **MUST** Loader／BeforeLoad 只讀取或決定導航，容許預載重跑；以服務端驗證的 Principal 執行 RPC，expectedSubject 只比對會話；Path、Search、SSR 輸出及私有快取守住信任邊界。[路由契約](README.md)
+- **MUST** Limit Loader/BeforeLoad to reads or navigation decisions and allow preload replay. Execute RPC with server-verified Principals; expectedSubject only matches the session. Preserve trust boundaries for Path, Search, SSR output and private cache. [Routing contract](README.md)
 
-## Operation 傳輸邊界
+## Operation transport boundaries
 
-- **MUST** Server Functions［對內］：供本應用程式內部 UI 與 Loader 透過 RPC 呼叫具名 Operation。
-- **MUST** Server Routes［對外］：供外部系統及客戶端透過具名 HTTP API 呼叫 Operation，維持方法、URL 與傳輸契約；仍須依操作驗證身分及授權。
-- **MUST** 將 HTTP、RPC 等正式入站操作映射至來源具名 Operation，驗證輸入、可信 Principal、資源定位與合法 Resource × Action；同一公開分派在進入用例前驗證合法組合。
-- **MUST** 同一業務意圖的不同傳輸沿用來源契約、用例及授權，保留已發布方法、路徑、狀態碼及相容格式；明確區分業務操作與平台協定。
-- **MUST NOT** 在 Route、Loader 或 Adapter 實作業務政策、狀態轉移及平行業務邏輯，或由 Tools 頁面反向定義跨域業務契約。
-- **MUST** 依 [路由契約](README.md) 與 [Operation 開發指南](../../docs/development/operations.md) 核對正式入口、輸入拒絕及來源結果。
+- **MUST** Server Functions (internal): serve internal UI and Loader calls to named Operations via RPC.
+- **MUST** Server Routes (external): serve external systems and clients through named HTTP APIs; preserve methods, URLs and transport contracts. Verify identity and authorization per operation.
+- **MUST** Map official inbound HTTP/RPC operations to named source Operations; validate inputs, trusted Principals, resource identity and legal Resource × Action. Validate legal combinations in shared public dispatch before entering use cases.
+- **MUST** Reuse source contracts, use cases and authorization across transports for the same intent; preserve published methods, paths, status codes and compatible formats. Distinguish business operations from platform protocols.
+- **MUST NOT** Implement business policies, transitions or parallel business logic in Routes, Loaders or Adapters, or let Tools pages define cross-context business contracts.
+- **MUST** Verify official entry points, input rejection and source outcomes per [routing contracts](README.md) and the [Operation guide](../../docs/development/operations.md).

@@ -1,27 +1,27 @@
 # contexts
 
-- **MUST** Account 持有帳戶、Membership 和直接 Owner，IAM 評估 Role、Permission、Grant 與 Action 資格；新增跨域命令逐端確認目標資源、資格及提交條件。[統一治理模型](domain-map.md#統一治理模型)
-- **MUST** 依 [七種治理作用域](domain-map.md#resource-scope-與-business-capability) 定位資源，逐項定義具名操作的適用作用域、來源資格及業務政策；跨作用域查詢沿來源公開契約重新授權。
-- **MUST** 跨庫關係預設拒絕，以穩定 ID 解析兩端來源與各自資格，僅採用[具名跨域契約](README.md#具名跨域契約)允許的關係。
-- **MUST NOT** 以事件或搜尋結果授予新權限。
-- **MUST** 來源章程連到模組規格與驗收；新增跨域消費者時維護[具名映射](context-mapping.json)，集合所有權登記在來源 Context 的 firestore-collections.json，Context 內整合測試沿用[交易驗收](../../tests/integration/AGENTS.md)。
-- **MUST** 從 [局部開發入口](README.md#從需求找到修改點)選擇相關章程、模型或 Port。新增 Domain Module 時按實際用例查[現行能力矩陣](../../docs/development/architecture.md#領域模組的開發基線)，沿用適用公開契約與正式入口，核對受影響的不變量、授權、交易及公開契約；變更所有權或生效狀態時同步維護索引與資料清冊。
-- **MUST NOT** 以候選操作或空集合清冊授予依賴。
-- **MUST** 現行接線依[生效矩陣](../../docs/development/architecture.md)，權威移交先通過適用的 [變更驗收](../../docs/development/architecture.md#變更與驗收)。
-- **MUST** Resource Relationship 依 [Domain Map](domain-map.md#resource-relationship) 的具名來源；投影持有衍生輸出與重建責任，來源持有原始事實、關係寫入與當前揭露資格。
+- **MUST** Account owns accounts, Membership and direct Owners; IAM evaluates Role, Permission, Grant and Action eligibility. For new cross-context commands, verify target resources, eligibility and commit conditions at each end. [Unified governance](domain-map.md#統一治理模型)
+- **MUST** Locate resources using the [seven governance scopes](domain-map.md#resource-scope-與-business-capability); define each named operation's applicable scope, source eligibility and business policy. Reauthorize cross-scope queries through public source contracts.
+- **MUST** Deny cross-repository relationships by default; resolve both source endpoints and their eligibility by stable IDs. Use only relationships admitted by [named cross-context contracts](README.md#具名跨域契約).
+- **MUST NOT** Grant new permissions through events or search results.
+- **MUST** Link source charters to module specifications and verification; maintain [named mappings](context-mapping.json) for new cross-context consumers and register collection ownership in source Context firestore-collections.json. Follow [transaction verification](../../tests/integration/AGENTS.md) for Context integration tests.
+- **MUST** Select relevant charters, models or Ports from the [local development entry](README.md#從需求找到修改點). For new Domain Modules, consult the [current capability matrix](../../docs/development/architecture.md#領域模組的開發基線) by actual use case; reuse applicable public contracts and official entry points and verify affected invariants, authorization, transactions and contracts. Update indexes and data inventories for ownership or activation changes.
+- **MUST NOT** Grant dependencies through candidate operations or empty collection inventories.
+- **MUST** Follow the [active matrix](../../docs/development/architecture.md) for current wiring; complete applicable [change verification](../../docs/development/architecture.md#變更與驗收) before authority transfer.
+- **MUST** Use named sources for Resource Relationships per the [Domain Map](domain-map.md#resource-relationship). Projections own derived outputs and reconstruction; sources own original facts, relationship writes and current disclosure eligibility.
 
-## Operation 與資源邊界
+## Operation and resource boundaries
 
-- **MUST** 依單一業務意圖、來源不變量及作用域定義 Operation；新契約以 `context.resource.action` 具名識別，由來源 Context 持有輸入、輸出與用例，沿用已發布 ID 與相容協定。
-- **MAY** 同域既有具名分派共用傳輸。
-- **MUST** 新增能力先定位資源、所有者及 Actor，沿用 IAM 評估操作資格；明確定義適用的 Actor、Resource、Action、Authorization、Policy、State、Event，由來源 Context 判定政策、狀態與事件，來源用例驗證資格及合法狀態轉移。
-- **MUST** 透過提供方的公開具名契約組合跨域能力，保留單一事實所有者與共同提交邊界。
-- **MUST NOT** 以跨域 `kind × action` 通用管理工具反向決定 Domain Model、跨域匯入私有實作、複製來源政策，或為拆分操作而破壞同一交易的不變量。
-- **MUST** 新增或變更操作時核對合法 Resource × Action、契約與正式入口、來源授權、拒絕後狀態及結果重讀；依風險驗證重送與並行。參照 [領域開發基線](README.md) 及 [Operation 契約](../core/operation/README.md)。
+- **MUST** Define Operations by a single business intent, source invariants and scope. Identify new contracts as `context.resource.action`; source Contexts own inputs, outputs and use cases. Preserve published IDs and compatibility protocols.
+- **MAY** Share transport for existing named dispatch within one Context.
+- **MUST** For new capabilities, locate resource, owner and Actor first; reuse IAM to evaluate action eligibility. Define applicable Actor, Resource, Action, Authorization, Policy, State and Event. Source Context decides policy, state and events; source use cases verify eligibility and legal transitions.
+- **MUST** Compose cross-context capabilities through providers' named public contracts; preserve single fact ownership and joint-commit boundaries.
+- **MUST NOT** Let generic cross-context `kind × action` management define domain models, import private cross-context implementations, duplicate source policies or break transaction invariants by splitting operations.
+- **MUST** For new or changed operations, verify legal Resource × Action, contracts and official entry points, source authorization, post-rejection state and reread outcomes; verify replay and concurrency as risk warrants. See [domain baseline](README.md) and [Operation contract](../core/operation/README.md).
 
-## 業務規則與持久化解耦
+## Business and persistence separation
 
-- **MUST** Domain 以確定性規則裁定合法狀態轉移；Application 協調具名用例及來源 Outbound Ports。由需要外部能力的 Application 定義其 Outbound Port，明確所需事實、排序、游標、原子提交與重送語意；提供方 Context 持有自身事實及公開契約，消費方 Port 不授予讀寫提供方私有資料的權限。
-- **MUST NOT** Domain、Application 或業務契約直接匯入資料庫 SDK、Infrastructure、Bootstrap 或環境設定；業務規則不得下沉至技術 Adapter。
-- **MUST** 明確界定每個聚合的一致性邊界；跨 Context 強一致的必要讀寫經各來源 Port 共用同一 Core TransactionScope，禁止自行開啟獨立交易或將原子性改成非同步補償而未取得架構裁決。
-- **MUST** 按來源不變量決定帳本、投影、版本及冪等策略；具體資料模型留在來源 Context，不因共用技術而套用到其他領域。
+- **MUST** Domain decides legal transitions deterministically; Application coordinates named use cases and source Outbound Ports. The Application requiring external capabilities defines its Port, including required facts, ordering, cursors, atomic commit and replay semantics. Provider Contexts own their facts and public contracts; consumer Ports grant no access to provider private data.
+- **MUST NOT** Import database SDKs, Infrastructure, Bootstrap or environment configuration directly into Domain, Application or business contracts; business rules cannot descend into technical Adapters.
+- **MUST** Define each aggregate's consistency boundary. Required strongly consistent cross-Context reads/writes share one Core TransactionScope through source Ports; no independent transactions or replacement of atomicity with asynchronous compensation without an architecture decision.
+- **MUST** Choose ledgers, projections, versions and idempotency from source invariants. Keep concrete data models in source Contexts; shared technology does not justify imposing them on other domains.

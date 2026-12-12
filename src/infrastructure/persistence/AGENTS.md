@@ -1,10 +1,10 @@
 # persistence
 
-- **MUST** 依授權、排序及分頁語意限定讀取，核對缺值、null、版本及不存在的文件；將可能競態的檢查及寫入放進同一交易。
+- **MUST** Bound reads by authorization, ordering and pagination semantics; check missing values, null, versions and absent documents. Keep potentially racing checks and writes in one transaction.
 
-## 資料模型、索引與競爭
+## Data models, indexes and contention
 
-- **MUST** Adapter 依消費方 Port 與來源契約負責文件／資料表映射、資料驗證、穩定鍵、索引、條件寫入及游標。
-- **MUST** 在已有交易作用域時加入同一原生交易，不另開交易；新交易入口交由共用 Unit of Work／Integration 執行，依來源要求維持讀取快照、授權重驗、原子提交、重送及衝突語意。
-- **MUST** 依最小一致性邊界安排競爭鍵，避免每筆操作更新不必要的全域共用文件；依實際查詢配置索引，穩定排序與游標不得因新增資料而任意漏筆或重複。先量測延遲、重試與 contention，再決定分片或其他擴充。
-- **MUST** 保留來源所需的強一致讀寫、歷史、版本及序號；投影依可重建性、覆蓋及失效契約服務查詢，不參與無權威資格的命令判定。[Firestore 接線](../integrations/firebase/README.md)
+- **MUST** Adapters own document/table mapping, validation, stable keys, indexes, conditional writes and cursors per consumer Ports and source contracts.
+- **MUST** Join the same native transaction when a scope exists, rather than opening another. Delegate new transaction entry points to shared Unit of Work/Integration; preserve source-required read snapshots, reauthorization, atomic commit, replay and conflict semantics.
+- **MUST** Arrange contention keys by the smallest consistency boundary; avoid updating unnecessary global shared documents for each operation. Index actual queries; stable ordering and cursors cannot arbitrarily omit or duplicate items after insertion. Measure latency, retries and contention before sharding or other expansion.
+- **MUST** Preserve source-required strong consistency, history, versions and sequences. Projections serve queries under rebuildability, coverage and invalidation contracts; they cannot decide commands without authoritative eligibility. [Firestore wiring](../integrations/firebase/README.md)

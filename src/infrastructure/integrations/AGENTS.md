@@ -1,12 +1,12 @@
 # Platform Integrations
 
-- **MUST** 依 [平台能力矩陣](README.md) 將 SDK Client、協定映射及技術 Adapter 安置於提供能力的平台；透過 environments 取得對應執行環境設定。
-- **MUST NOT** 將平台 SDK 回應或平台身分直接視為業務事實、授權或操作成功，或在公開領域契約洩漏供應商型別。
-- **MUST** 依官方協定、實際消費者、執行環境及失敗語意驗收；區分本機模擬通過與真實平台已驗證。
+- **MUST** Place SDK Clients, protocol mappings and technical Adapters in their provider platform per the [platform capability matrix](README.md); obtain runtime configuration through environments.
+- **MUST NOT** Treat SDK responses or platform identities directly as business facts, authorization or operation success, or expose provider types in public domain contracts.
+- **MUST** Verify official protocols, actual consumers, runtime and failure semantics; distinguish local simulation success from real-platform verification.
 
-## 原生 SDK 與交易執行
+## Native SDK and transaction execution
 
-- **MUST** 將平台專屬 Client、原生交易、隔離設定、提交／回滾、供應商重試與原生作用域生命週期封裝在對應平台的 Integration；對外使用 Core 技術中立的 Unit of Work／TransactionScope 契約，原生控制代碼僅供適用的技術 Adapter 解析。
-- **MUST** 每次原生交易回呼（含重試）建立獨立有效作用域，回呼結束即失效，禁止將已失效作用域重新使用或跨資料庫／跨執行嘗試混用；原生錯誤保留診斷語意，不將失敗偽裝為成功。
-- **MUST NOT** Integration 持有來源業務事實、政策或資料集合所有權；不為每個 Context 複製同一平台的交易執行器。
-- **MUST** 優先採原生交易保證，依實際供應商能力驗收隔離、回滾與重試；原生 SDK 不支援所需保證時須明確提出裁決，不以通用介面假裝等價。
+- **MUST** Encapsulate platform-specific Clients, native transactions, isolation settings, commit/rollback, provider retries and native scope lifecycle in corresponding Integrations. Expose Core technology-neutral Unit of Work/TransactionScope contracts; only applicable technical Adapters resolve native handles.
+- **MUST** Create a separate valid scope for each native transaction callback, including retries; invalidate it on exit. Never reuse invalid scopes or mix databases/attempts. Preserve native error diagnostics; do not disguise failure as success.
+- **MUST NOT** Own source business facts, policies or collection ownership in Integrations, or duplicate one platform's transaction executor per Context.
+- **MUST** Prefer native transaction guarantees; verify isolation, rollback and retries against actual provider capabilities. Seek an explicit decision if native SDKs lack required guarantees; generic interfaces cannot pretend equivalence.

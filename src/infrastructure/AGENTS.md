@@ -1,16 +1,16 @@
 # infrastructure
 
-- **MUST** Adapter 實作消費方 Outbound Port 並尊重提供方的公開契約、資料所有權及授權；驗證外部結果，僅傳送核准用途所需資料；依供應商協定及副作用可重送性判定重試。[技術分工](README.md)
-- **MUST** Server 輪詢由 Bootstrap 注入具名工作及停止訊號，循序執行並讓當前工作完成；租約、重送及完成確認由來源交付機制管理。[執行入口](execution/poll.server.ts)
+- **MUST** Implement consumer Outbound Ports in Adapters and respect provider public contracts, data ownership and authorization. Validate external results; transmit only data needed for approved purposes. Determine retries by provider protocol and side-effect replay safety. [Technical responsibilities](README.md)
+- **MUST** Inject named server polling jobs and stop signals from Bootstrap; execute sequentially and let current work finish. Source delivery mechanisms own leases, replay and completion confirmation. [Execution entry](execution/poll.server.ts)
 
-## 基礎設施共用邊界
+## Shared infrastructure boundaries
 
-- **MUST** 依相同技術責任與已存在的實際消費者共用 SDK Client、HTTP、持久化、交易、訊息及可靠投遞機制；依提供能力的技術與消費 Port 安置 Adapter，保持來源契約及資料所有權。
-- **MUST NOT** 因共用技術機制而合併不同業務意圖、重新定義領域模型與政策、直接繞過來源用例授權，或以技術分派取代來源具名 Operation。
-- **MUST** 依 [技術分工](README.md) 與適用子層指引驗證執行環境、外部結果、失敗與重送、交易及副作用邊界。
+- **MUST** Share SDK Clients, HTTP, persistence, transactions, messaging and reliable delivery by identical technical responsibility and existing actual consumers. Place Adapters by technology provider and consumer Port; preserve source contracts and ownership.
+- **MUST NOT** Merge different business intents, redefine domain models or policies, bypass source authorization or replace named source Operations with technical dispatch for reuse.
+- **MUST** Verify runtime, external results, failure/replay, transactions and side effects per [technical responsibilities](README.md) and applicable child rules.
 
-## Adapter 與一致性責任
+## Adapter and consistency responsibilities
 
-- **MUST** 按消費方 Port 與來源資料所有權實作可觀察的持久化、隔離、錯誤及冪等語意；具體 DB 與平台 SDK 留在技術 Adapter，原生交易由相應 Integration 執行。
-- **MUST** 可能重跑的交易及交付機制保留原業務意圖識別，外部效果僅在安全提交邊界後執行。
-- **MUST** 替換 Adapter 須以契約、並行、拒絕與回滾等適用案例證明相同可觀察結果；快取與投影不得取代來源的權威資格。
+- **MUST** Implement observable persistence, isolation, error and idempotency semantics per consumer Ports and source ownership. Keep concrete DB and SDKs in technical Adapters; execute native transactions in corresponding Integrations.
+- **MUST** Preserve original business intent identity across replayable transactions and delivery; execute external effects only after the safe commit boundary.
+- **MUST** Prove equivalent observable outcomes when replacing Adapters through applicable contract, concurrency, rejection and rollback cases. Caches and projections cannot replace source authority.

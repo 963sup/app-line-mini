@@ -1,11 +1,11 @@
 # firebase
 
-- **MUST** 由 Auth 驗證身分、App Check 驗證呼叫來源，Client Rules 與 Admin 用例分別授權；Firestore 與 Storage 存取預設拒絕。
-- **MUST NOT** 在正式環境使用 App Check debug token。
-- **MUST** 本地 SDK 讀寫前接到同一 demo 專案的 loopback Auth、Firestore、Storage，失聯即停止。
-- **MUST** Firestore 交易回呼可重跑，相依寫入與待送紀錄原子提交，外部投遞在提交後執行；集合契約、查詢及索引需求由來源所有者決定。[專案接線](README.md)
-- **MUST** 前端登入、登出及身分狀態使用 Firebase Auth Client SDK；外部身分驗證、Custom Token 簽發及帳戶特權管理使用後端。
-- **SHOULD** 已由來源契約開放且可由 Security Rules 完整授權的查詢、即時訂閱及檔案傳輸直接使用 Client SDK。
-- **MUST** 業務命令、狀態轉換、跨資源一致性、特權操作及外部副作用經後端來源 Operation 執行；Admin SDK 的 IAM 特權不取代來源用例對實際操作者與資源的授權。
-- **SHOULD** 單筆原子寫入使用原生寫入操作，無相依讀取的共同提交使用 Write Batch，依賴當前狀態的共同提交使用 Transaction。
-- **MUST** 沿用既有 Firebase Client、Admin 及 Emulator 接線。
+- **MUST** Use Auth for identity and App Check for caller provenance; authorize Client Rules and Admin use cases separately. Deny Firestore and Storage access by default.
+- **MUST NOT** Use App Check debug tokens in production.
+- **MUST** Connect local SDKs to loopback Auth, Firestore and Storage in the same demo project before I/O; stop on disconnection.
+- **MUST** Keep Firestore transaction callbacks replayable; atomically commit dependent writes and pending delivery records; deliver externally after commit. Source owners determine collection contracts, queries and index requirements. [Project wiring](README.md)
+- **MUST** Use Firebase Auth Client SDK for frontend login, logout and identity state; use backend for external identity verification, Custom Token issuance and privileged account administration.
+- **SHOULD** Use Client SDK directly for queries, live subscriptions and transfers opened by source contracts and fully authorizable by Security Rules.
+- **MUST** Execute business commands, state transitions, cross-resource consistency, privileged operations and external effects through backend source Operations. Admin SDK IAM privileges do not replace source use-case authorization of actual actors and resources.
+- **SHOULD** Use native writes for single atomic writes, Write Batch for joint commits without dependent reads and Transaction for joint commits dependent on current state.
+- **MUST** Reuse existing Firebase Client, Admin and Emulator wiring.

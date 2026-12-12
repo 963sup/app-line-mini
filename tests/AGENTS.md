@@ -1,38 +1,38 @@
-# 全庫驗收測試
+# Repository verification tests
 
-- **MUST** 以能證明主張的入口驗收，驗證拒絕時檢查持久狀態與副作用。[套件入口](README.md)
-- **MUST NOT** 為修正失敗而略過案例、吞掉例外或削弱斷言。
-- **MUST** 新增 Node 測試時以實際 I/O 與傳遞依賴核對分組；只有不依賴外部服務的測試可加入[純測試清冊](../scripts/verify/pure-tests.json)，其餘由隔離套件執行。
-- **SHOULD** 優先選擇受影響的單檔、案例與正式入口。
-- **MUST** 依待證明行為安置案例：純業務規則跟隨 Context；正式 API／RPC 與交易歸 integration；瀏覽器特有行為歸 browser；跨系統關鍵旅程歸 e2e。
-- **MUST** 共享可變種子帳戶的 Playwright 案例維持單一 worker；只有已驗證隔離的 Actor、資源、會話及環境可並行。
-- **SHOULD** 非待測的前置操作使用既有正式 API 或隔離 fixture；不反覆經 UI 建立無關前置狀態。
-- **MUST NOT** 在證明低成本測試提供等價證據前移除既有授權、持久化及正式入口斷言。
-- **MUST** 只有經隔離 Actor／私有資源及重複並行驗收的案例可標記 `@isolated`；其餘保留序列組。修改隔離前置或作用域時重驗，不以標記取代證據。
+- **MUST** Verify through entry points capable of proving the claim; inspect persistent state and side effects for rejection cases. [Suite entry points](README.md)
+- **MUST NOT** Skip cases, swallow exceptions or weaken assertions to fix failures.
+- **MUST** Classify new Node tests by actual I/O and transitive dependencies; only tests without external service dependencies enter the [pure test inventory](../scripts/verify/pure-tests.json). Run others in isolated suites.
+- **SHOULD** Prefer affected individual files, cases and official entry points.
+- **MUST** Place cases by proof obligation: pure business rules with Contexts; official API/RPC and transactions in integration; browser-specific behavior in browser; key cross-system journeys in e2e.
+- **MUST** Keep Playwright cases sharing mutable seed accounts on one worker; parallelize only verified isolated Actors, resources, sessions and environments.
+- **SHOULD** Use existing official APIs or isolated fixtures for setup outside the tested behavior; avoid repeatedly creating unrelated prerequisites through UI.
+- **MUST NOT** Remove authorization, persistence or official-entry assertions before proving cheaper tests provide equivalent evidence.
+- **MUST** Mark cases `@isolated` only after Actor/private-resource isolation and repeated parallel verification; keep other cases serial. Reverify changed isolation prerequisites or scope; tags cannot replace evidence.
 
-## 測試安置與執行分組
+## Test placement and execution groups
 
-- **MUST** 新增或修改測試前，確認待證明行為、來源所有者、既有案例及正式執行入口。
-- **SHOULD** 優先擴充來源所有者的既有案例。
-- **MUST NOT** 跨測試層級重複枚舉相同業務規則，除非各層具有獨立證明責任。
-- **MUST NOT** 未經架構裁決新增測試分類、Runner 或平行驗收入口。
+- **MUST** Identify behavior to prove, source owner, existing cases and official runner before adding or changing tests.
+- **SHOULD** Extend existing source-owner cases first.
+- **MUST NOT** Enumerate identical business rules across test layers without independent proof obligations.
+- **MUST NOT** Add test categories, runners or parallel verification entry points without an architecture decision.
 
-## 測試預期與證據
+## Expectations and evidence
 
-- **MUST** 以業務規格、公開契約及可觀察結果作為測試預期的依據。
-- **MUST NOT** 以目前實作輸出反向定義預期結果。
-- **MUST NOT** 以 Mock 成功代替被模擬邊界的真實驗收。
-- **MUST** 確認新增、移動及重命名的正式測試可由對應驗收入口發現。
+- **MUST** Base expectations on business specifications, public contracts and observable outcomes.
+- **MUST NOT** Derive expected results from current implementation output.
+- **MUST NOT** Substitute mock success for verification of the real simulated boundary.
+- **MUST** Confirm new, moved and renamed official tests are discoverable by corresponding verification entry points.
 
-## 執行隔離與資源所有權
+## Execution isolation and resource ownership
 
-- **MUST** 由執行者明確持有測試程序、環境、可變資源及測試產物。
-- **MUST NOT** 依賴其他案例的執行順序、殘留狀態或成功結果。
-- **MUST NOT** 重置、終止或清理其他任務持有的環境與資源。
-- **SHOULD** 使用可觀察的就緒條件取代固定等待。
+- **MUST** Executors explicitly own test processes, environments, mutable resources and artifacts.
+- **MUST NOT** Depend on other cases' execution order, residual state or success.
+- **MUST NOT** Reset, terminate or clean up environments or resources owned by other tasks.
+- **SHOULD** Prefer observable readiness over fixed waits.
 
-## 失敗診斷與修正
+## Failure diagnosis and correction
 
-- **MUST** 區分產品缺陷、測試缺陷、環境故障及不穩定案例，再決定修正範圍。
-- **MUST NOT** 將重試成功視為原始失敗已修復的證據。
-- **MUST NOT** 未定位失敗原因即任意擴大重跑範圍、增加重試次數或延長逾時設定。
+- **MUST** Distinguish product defects, test defects, environment failures and flaky cases before choosing correction scope.
+- **MUST NOT** Treat a successful retry as proof the original failure was fixed.
+- **MUST NOT** Arbitrarily expand reruns, retry counts or timeouts before identifying failure causes.

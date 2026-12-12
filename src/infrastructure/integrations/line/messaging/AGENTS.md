@@ -1,9 +1,9 @@
-# LINE Messaging 交付生命週期
+# LINE Messaging delivery lifecycle
 
-- **MUST** 收件去重鍵保留目的地與事件 ID 的共同作用域；同批及平台重送不得重建已受理的工作。
-- **MUST** Inbox 與 Outbox 的認領、續租及結果提交以當前工作狀態和認領版本為條件；到期或被取代的工作不得開始派送或提交結果，交易重試重新核對時間。
-- **MUST** 需共同成立的來源提交與待送工作沿用同一交易，外部 API 呼叫在提交後執行；傳輸工作不得持有平行業務政策。
-- **MUST** Reply Token 依有效期限及一次性語意使用；到期不得以未經來源允許的 Push 取代。
-- **MUST** 支援重送的投遞沿用固定 Retry Key，綁定相同請求與收件人；超出平台有效重送期間、請求指紋不符或無法證明歷史時停止重送。
-- **MUST** 保留平台接受、拒絕、到期與結果未確認的不同狀態；平台接受不得宣稱使用者已收到或讀取。
-- **MUST** 變更交付機制時驗證重送、租約失效、並行認領、交易失敗及結果未確認的適用案例。
+- **MUST** Preserve destination and event ID as the joint intake deduplication scope; batch duplicates and platform replays cannot recreate accepted jobs.
+- **MUST** Condition Inbox/Outbox claims, renewals and settlement on current job state and claim version. Expired or superseded jobs cannot start delivery or settle; recheck time on transaction retries.
+- **MUST** Commit jointly required source changes and pending work in one transaction; call external APIs afterward. Transport jobs cannot own parallel business policies.
+- **MUST** Respect Reply Token expiry and single-use semantics; do not substitute Push after expiry without source permission.
+- **MUST** Reuse fixed Retry Keys for replayable delivery, bound to identical requests and recipients. Stop retries outside the provider replay window, on fingerprint mismatch or when history cannot be established.
+- **MUST** Distinguish platform acceptance, rejection, expiry and unconfirmed outcomes; acceptance does not establish user receipt or reading.
+- **MUST** Verify applicable replay, lease expiry, concurrent claims, transaction failure and unconfirmed outcomes when changing delivery mechanisms.

@@ -1,39 +1,39 @@
-# 開發與維運指令
+# Development and operations commands
 
-## 命令契約與責任矩陣
+## Command contracts and responsibilities
 
-- **MUST** 依[命令契約與責任矩陣](README.md)安置腳本，由 package.json 提供具名公開入口。
-- **MUST NOT** 在腳本中持有產品業務規則、測試斷言或模擬資料。
-- **MUST NOT** 使正式 Runtime 依賴 scripts。
-- **SHOULD** 優先使用平台原生 CLI、框架能力及既有命令。
-- **MUST** 新增腳本前確認既有能力與原生工具無法充分滿足需求。
-- **MUST NOT** 為相同責任建立重複入口或不必要的包裝層。
-- **MUST NOT** 增設自製生成器、通用任務框架、全庫驗收總入口或選測引擎。
-- **MUST NOT** 將一次性操作固化為無持續需求的正式腳本。
-- **MUST** 環境診斷放 check/、本機程序放 dev/、Node 測試分組與清冊放 verify/。
+- **MUST** Place scripts per the [command responsibility matrix](README.md); expose named public commands in package.json.
+- **MUST NOT** Own product business rules, test assertions or simulated data in scripts.
+- **MUST NOT** Make production runtime depend on scripts.
+- **SHOULD** Prefer native platform CLIs, framework capabilities and existing commands.
+- **MUST** Confirm existing capabilities and native tools are insufficient before adding scripts.
+- **MUST NOT** Create duplicate entry points or unnecessary wrappers for the same responsibility.
+- **MUST NOT** Add custom generators, generic task frameworks, repository-wide verification orchestrators or test-selection engines.
+- **MUST NOT** Formalize one-off operations as scripts without recurring need.
+- **MUST** Place environment diagnostics in check/, local processes in dev/, and Node test grouping and inventories in verify/.
 
-## 命令行為與輸出
+## Command behavior and output
 
-- **MUST** 明確界定命令的輸入、執行環境、輸出、副作用及失敗條件。
-- **MUST** 保留子程序退出碼與診斷資訊。
-- **MUST NOT** 吞掉錯誤、掩蓋失敗或降低驗收要求。
-- **MUST** 維持既有 Operation Scaffold 與 API 路由表產生器的可重現輸出。
-- **MUST** 保持 `--dry-run`、`--check`、`--list` 為唯讀操作。
-- **MUST** 失敗傳回非零退出碼。
+- **MUST** Define inputs, runtime, outputs, side effects and failure conditions.
+- **MUST** Preserve subprocess exit codes and diagnostics.
+- **MUST NOT** Swallow errors, conceal failures or lower verification requirements.
+- **MUST** Preserve reproducible outputs of the existing Operation Scaffold and API route inventory generator.
+- **MUST** Keep `--dry-run`, `--check` and `--list` read-only.
+- **MUST** Return nonzero exit codes on failure.
 
-## 驗收入口與選測
+## Verification and test selection
 
-- **MUST** 維持具名驗收能力可獨立執行，Node 測試分組完整且互斥。
-- **MUST** 由任務依影響範圍及風險選擇驗收入口。
-- **MUST NOT** 以自製調度邏輯取代 Runner 原生選測能力。
+- **MUST** Keep named checks independently executable and Node test groups complete and mutually exclusive.
+- **MUST** Select checks per task impact and risk.
+- **MUST NOT** Replace native runner selection with custom scheduling logic.
 
-## 程序與環境隔離
+## Process and environment isolation
 
-- **MUST** 管理自身建立的子程序、環境、暫存資源及生命週期。
-- **MUST NOT** 終止、重置或清理其他任務持有的資源。
+- **MUST** Manage the lifecycle of owned subprocesses, environments and temporary resources.
+- **MUST NOT** Terminate, reset or clean up resources owned by other tasks.
 
-## LINE 開發環境
+## LINE development environment
 
-- **MUST** 使 [LINE 啟動器](dev/line.ts)預設使用本機模擬器，模擬器失聯時終止。
-- **MUST** 在明確選用 `--real` 時核對專用開發專案與 Bot。
-- **MUST NOT** 自動回退至正式服務。
+- **MUST** Default the [LINE launcher](dev/line.ts) to the local simulator; stop on disconnection.
+- **MUST** Verify the dedicated development project and Bot when explicitly selecting `--real`.
+- **MUST NOT** Automatically fall back to production services.

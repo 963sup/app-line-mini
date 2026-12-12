@@ -1,32 +1,32 @@
-# 模擬環境與測試資料
+# Simulation and test data
 
-## 責任與安置
+## Responsibilities and placement
 
-- **MUST** 依 [職責矩陣](README.md#職責矩陣)安置模擬設定、Fixture、Seed、Emulator 守衛及平台 Simulator。
-- **MUST** 新增或修改 Mock 前確認待模擬邊界、公開契約、實際消費者及驗收責任。
-- **SHOULD** 優先沿用官方 Emulator、官方 Mock、既有 Simulator 與 Fixture，僅補足實際需要的能力。
-- **MUST NOT** 在 mocks 持有產品業務規則、業務授權、持久化不變量或測試斷言。
-- **MUST NOT** 建立重複的模擬服務、通用 Mock 框架或無實際消費者的假資料生成層。
+- **MUST** Place mock configuration, fixtures, seeds, Emulator guards and platform simulators per the [responsibility matrix](README.md#職責矩陣).
+- **MUST** Identify the simulated boundary, public contract, actual consumers and verification responsibility before changing mocks.
+- **SHOULD** Prefer official Emulators, official mocks and existing simulators and fixtures; add only needed capabilities.
+- **MUST NOT** Own product business rules, business authorization, persistence invariants or test assertions in mocks.
+- **MUST NOT** Create duplicate simulation services, generic mock frameworks or synthetic data generators without actual consumers.
 
-## 協定與驗收邊界
+## Protocol and evidence boundaries
 
-- **MUST** 依平台公開協定、來源契約及可觀察行為實作模擬，不以目前產品實作反向定義協定。
-- **MUST** LINE 模擬器使用正式請求、回應與原始本文驗簽協定；依驗收需求模擬成功、拒絕、重送及不支援情境。
-- **MUST NOT** 為使測試通過而略過協定驗證、固定成功結果或放寬正式授權。
-- **MUST** 業務操作透過正式入口及來源用例執行；Mock 身分與模擬回應不得直接成為可信 Principal 或業務成功依據。
-- **MUST NOT** 以模擬成功代替真實平台驗收；已知協定差異及未覆蓋能力須明確記錄。
+- **MUST** Implement simulation from public platform protocols, source contracts and observable behavior, not reverse-engineer the protocol from current product behavior.
+- **MUST** Use official request, response and raw-body signature verification protocols in the LINE simulator; simulate success, rejection, replay and unsupported cases as verification requires.
+- **MUST NOT** Skip protocol verification, hardcode success or relax official authorization to pass tests.
+- **MUST** Execute business operations through official entry points and source use cases; mock identities and responses cannot directly establish trusted Principals or business success.
+- **MUST NOT** Substitute simulation success for real-platform verification; document known protocol differences and uncovered capabilities.
 
-## 資料與環境隔離
+## Data and environment isolation
 
-- **MUST** 只使用合成 Fixture 與測試帳號；禁止真實個資、正式憑證及預載有效權杖。
-- **MUST** Seed 寫入前核對 Auth、Firestore、Storage 均為同一 demo 專案的 loopback Emulator。[環境檢查](firebase/require-emulators.ts)
-- **MUST** 初始資料可重建，案例可變資料依實際 Actor、資源與環境隔離；避免依賴其他案例的殘留狀態。
-- **MUST** 缺少必要本機設定、目標驗證失敗或模擬服務失聯時終止，保留診斷資訊。
-- **MUST NOT** 自動回退至正式服務、寫入正式資料或以 Mock 取代正式安全邊界。
-- **MUST NOT** 終止、重置或清理其他任務持有的程序、環境及資料。
+- **MUST** Use only synthetic fixtures and test accounts; prohibit real personal data, production credentials and preloaded valid tokens.
+- **MUST** Before seed writes, confirm Auth, Firestore and Storage use loopback Emulators for the same demo project. [Environment guard](firebase/require-emulators.ts)
+- **MUST** Keep initial data reproducible; isolate mutable case data by actual Actor, resource and environment. Avoid relying on residue from other cases.
+- **MUST** Stop with diagnostics if required local configuration is missing, target verification fails or simulation services disconnect.
+- **MUST NOT** Automatically fall back to production services, write production data or replace production security boundaries with mocks.
+- **MUST NOT** Terminate, reset or clean up processes, environments or data owned by other tasks.
 
-## 接線與生命週期
+## Wiring and lifecycle
 
-- **MUST** 沿用既有本機啟動、Emulator 與測試入口；模擬程序的建立、就緒及清理由實際執行者持有。
-- **MUST** Mock 接線僅限明確的開發或測試模式；正式 Runtime 與 Bundle 不得啟用或包含非預期測試替身。
-- **MUST** 變更模擬協定、資料契約或接線時，依受影響範圍驗收正式入口、拒絕行為、隔離及必要的 Bundle 邊界；遵循 [測試規則](../tests/AGENTS.md)與[腳本規則](../scripts/AGENTS.md)。
+- **MUST** Reuse existing local startup, Emulator and test entry points; the actual executor owns simulator creation, readiness and cleanup.
+- **MUST** Enable mock wiring only in explicit development or test modes; production runtime and bundles cannot enable or contain unintended test doubles.
+- **MUST** Verify official entry points, rejections, isolation and necessary bundle boundaries when changing simulated protocols, data contracts or wiring. Follow [test rules](../tests/AGENTS.md) and [script rules](../scripts/AGENTS.md).

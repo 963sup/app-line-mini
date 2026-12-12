@@ -1,6 +1,6 @@
 # messaging
 
-- **MUST** 以穩定事件 ID 及消費者範圍對帳，區分平台接受、業務完成及結果未確認；依可恢復性、現行授權與實際負載限制批量及並行。
-- **MUST NOT** 租約失效時以舊持有者提交。
-- **MUST** 新增外部投影消費者時，依[投影與可靠投遞](../../../docs/design/global-resource-views.md#投影與可靠投遞)驗證重送、倒序、外部已寫入但待確認及失敗對帳。
-- **MUST NOT** 將外部 I/O 置於可自動重跑的交易回呼。
+- **MUST** Reconcile by stable event ID and consumer scope; distinguish platform acceptance, business completion and unconfirmed outcomes. Bound batches and concurrency by recoverability, current authorization and actual load.
+- **MUST NOT** Let a previous lease holder commit after lease expiry.
+- **MUST** For new external projection consumers, verify replay, out-of-order delivery, external writes awaiting confirmation and failure reconciliation per [projection and reliable delivery](../../../docs/design/global-resource-views.md#投影與可靠投遞).
+- **MUST NOT** Perform external I/O inside automatically replayable transaction callbacks.
