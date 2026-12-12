@@ -11,10 +11,7 @@ import {
   identifyGroupCommand,
 } from '../../../infrastructure/integrations/line/messaging/group/group-events'
 import { identifyLineGroup, leaveLineGroup } from '../interaction/line-group-bindings.server'
-import {
-  botClient,
-  markLineMessageRead,
-} from '../../../infrastructure/integrations/line/messaging/client.server'
+import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import {
   lineReply,
   processReply,
@@ -42,14 +39,14 @@ export async function handleLineWebhook(request: Request) {
       publicReply: text + '，請留意後續公告。',
     })),
   ]
-  let client: Awaited<ReturnType<typeof botClient>> | undefined
+  let client: ReturnType<typeof runtimeMessagingClient> | undefined
   async function reply(
     token: string,
     message: Parameters<ReturnType<typeof lineReply>>[1],
     operation: string,
   ) {
     try {
-      await lineReply((client ??= await botClient()))(token, message)
+      await lineReply((client ??= runtimeMessagingClient()))(token, message)
     } catch (error) {
       console.warn(
         'LINE inline reply failed',
@@ -68,7 +65,9 @@ export async function handleLineWebhook(request: Request) {
       for (const job of batch.jobs) {
         if (job.readToken) {
           try {
-            await markLineMessageRead((client ??= await botClient()), job.readToken)
+            await (client ??= runtimeMessagingClient()).markMessagesAsReadByToken({
+              markAsReadToken: job.readToken,
+            })
           } catch (error) {
             console.warn(
               'LINE mark as read failed',
@@ -120,7 +119,7 @@ export async function handleLineWebhook(request: Request) {
                 ),
               deliver: async (id, summary) =>
                 deliverConversationSummary(
-                  (client ??= await botClient()),
+                  (client ??= runtimeMessagingClient()),
                   id,
                   message.destination,
                   message.eventId,
@@ -149,7 +148,8 @@ export async function handleLineWebhook(request: Request) {
           if (replyId) {
             await processReply(
               openInbox(adminFirestore()),
-              async (token, response) => lineReply((client ??= await botClient()))(token, response),
+              async (token, response) =>
+                lineReply((client ??= runtimeMessagingClient()))(token, response),
               replyId,
             )
           }

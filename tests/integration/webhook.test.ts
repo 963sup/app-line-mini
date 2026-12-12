@@ -567,3 +567,48 @@ test('跨群附件失敗前已完成 @Bot 查核，重送沿用同一筆查核',
   assert.deepEqual(order, ['collect', 'identify', 'parse', 'collect', 'identify', 'parse'])
   assert.equal((await db.collection('lineGroupLookups').get()).size, 1)
 })
+
+test('reply replay cannot turn earlier unconfirmed acceptance into a definite rejection or expiry', async (t) => {
+  const { HTTPFetchError } = await import('@line/bot-sdk')
+  const db = firestoreTest(t)
+  const queue = openInbox(db)
+  const stage = (eventId: string, at: number) =>
+    db.runTransaction(async (tx) =>
+      queue.stageReply(
+        tx,
+        'channel',
+        eventId,
+        'token-' + eventId,
+        { type: 'text', text: 'fixture' },
+        at,
+      ),
+    )
+  const invalid = () => {
+    throw new HTTPFetchError('fixture', {
+      status: 400,
+      statusText: '',
+      headers: new Headers(),
+      body: '',
+    })
+  }
+  const unknown = () => {
+    throw Error('transport unconfirmed')
+  }
+  const first = await stage('definite', Date.now())
+  await processReply(queue, async () => invalid(), first)
+  assert.equal((await db.doc('lineJobs/' + first).get()).get('state'), 'rejected')
+  const replay = await stage('replayed', Date.now())
+  await processReply(queue, async () => unknown(), replay)
+  await db.doc('lineJobs/' + replay).update({ available: Date.now() - 1 })
+  await processReply(queue, async () => invalid(), replay)
+  const ambiguous = await db.doc('lineJobs/' + replay).get()
+  assert.equal(ambiguous.get('state'), 'unconfirmed')
+  assert.equal(ambiguous.get('token'), null)
+  const expired = await stage('expiry', Date.now())
+  await processReply(queue, async () => unknown(), expired)
+  assert.equal(await queue.claim(Date.now() + 60_000, expired), undefined)
+  assert.equal((await db.doc('lineJobs/' + expired).get()).get('state'), 'unconfirmed')
+  const never = await stage('never', 0)
+  assert.equal(await queue.claim(Date.now(), never), undefined)
+  assert.equal((await db.doc('lineJobs/' + never).get()).get('state'), 'expired')
+})

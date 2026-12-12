@@ -1090,6 +1090,15 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       }
       assert.ok(production(destination), message + ' 生產程式不可匯入測試')
       const destinationName = localName(destination)
+      if (
+        !typeOnly &&
+        destinationName === 'infrastructure/integrations/line/messaging/client.server.ts'
+      )
+        assert.ok(
+          source.startsWith('infrastructure/integrations/line/messaging/rich-menu/'),
+          message +
+            ' LINE runtime 必須使用 bounded runtime-client；原生 SDK client 僅保留管理發布入口',
+        )
       // TanStack emits a router type augmentation alongside its generated routes.
       if (
         source === generatedRouteTree &&

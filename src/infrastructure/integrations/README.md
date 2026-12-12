@@ -36,7 +36,7 @@ src/infrastructure/integrations/
 
 已收斂所有可辨識的直接 server-side Integration Fetch 至 [HTTP 單次請求機制](../http/request/upstream.server.ts)，並以現有 Architecture AST 防止新增旁路。SDK 原生 HTTP、Web SDK 與平台認證仍由各 Integration 管理；Provider-specific 期限、認證、結果分類、重試、資料限制不得移入通用 HTTP helper。
 
-Provider 收斂門檻：先完成已確認的環境、憑證、SDK 初始化、權威快照、傳輸邊界及原生重送語意的本機驗收。Firebase 共用目標配置、LINE Retry Key 接受證明、媒體有界讀取及 Maps／LIFF 文件生命週期已接線；尚未解決的鎖定 LINE SDK 傳輸期限限制見 [LINE 整合](line/README.md)，正式 WIF、App Check、LINE／Maps 真機及其他外部服務驗收仍獨立於本機證據。在 Provider 缺口取得可驗證的實施或具名決策前，不宣告整層收斂或擴大上層遷移。之後再收斂實際共用的 Persistence／Messaging／Execution／Observability 機制。剩餘 Bootstrap 原生交易依 [遷移基線](../../../tests/architecture/bootstrap-transaction-baseline.json) 按實際業務邊界遷移。不新增 Redis、通用 CRUD 或全域工作框架，除非具體量測或已驗證消費者證明必要性。
+Provider 收斂門檻：先完成已確認的環境、憑證、SDK 初始化、權威快照、傳輸邊界及原生重送語意的本機驗收。Firebase 共用目標配置、LINE Retry Key 接受證明、實際 Messaging runtime 有界請求、媒體有界讀取及 Maps／LIFF 文件生命週期已接線。管理型 LINE SDK 原生傳輸限制採具名隔離決策，不進入 runtime；正式 WIF、App Check、LINE／Maps 真機及其他外部服務驗收仍獨立於本機證據。在 Provider 缺口取得可驗證的實施或具名決策前，不宣告整層收斂或擴大上層遷移。之後再收斂實際共用的 Persistence／Messaging／Execution／Observability 機制。剩餘 Bootstrap 原生交易依 [遷移基線](../../../tests/architecture/bootstrap-transaction-baseline.json) 按實際業務邊界遷移。不新增 Redis、通用 CRUD 或全域工作框架，除非具體量測或已驗證消費者證明必要性。
 
 ## 驗收
 

@@ -1,11 +1,11 @@
-import type { LineBotClient } from '@line/bot-sdk'
+import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
 import { acceptedLineRetry, lineRetryWindowMs } from '../delivery/retry-protocol.server.ts'
 import type { ConversationSummary } from '../../../../../contexts/conversation/contracts/index.ts'
 import { deliveryRetryKey, deliveryOutbox } from '../delivery/outbox.server.ts'
 
 /** 摘要只推送給已通過授權的 LINE 使用者，群組回覆不得附上本文。 */
 export async function deliverConversationSummary(
-  client: Pick<LineBotClient, 'pushMessage'>,
+  client: Pick<RuntimeMessagingClient, 'pushMessage'>,
   userId: string,
   destination: string,
   eventId: string,

@@ -200,3 +200,144 @@ test('WIF rejects expired or absent access tokens without a credential fallback'
   assert.equal(result.access_token, token)
   assert.ok(result.expires_in > 0 && result.expires_in <= 60)
 })
+
+test('runtime LINE client preserves native method, credential, retry identity and acceptance evidence', async (t) => {
+  const { runtimeMessagingClient, verifyRuntimeBotDestination } =
+    await import('../../src/infrastructure/integrations/line/messaging/runtime-client.server.ts')
+  const previous = process.env.LINE_CHANNEL_ACCESS_TOKEN
+  process.env.LINE_CHANNEL_ACCESS_TOKEN = 'fixture-runtime-token'
+  t.after(() => {
+    if (previous === undefined) delete process.env.LINE_CHANNEL_ACCESS_TOKEN
+    else process.env.LINE_CHANNEL_ACCESS_TOKEN = previous
+  })
+  const key = '123e4567-e89b-12d3-a456-426614174000'
+  const messages = [{ type: 'text' as const, text: 'fixture' }]
+  const requests: { path: string; retry: string | null; body: unknown }[] = []
+  let status = 200
+  let cancelled = 0
+  let info: unknown = { userId: 'fixture-bot' }
+  const fetch = t.mock.method(
+    globalThis,
+    'fetch',
+    async (input: URL | string, init: RequestInit) => {
+      const path = new URL(input).pathname
+      const headers = new Headers(init.headers)
+      assert.equal(headers.get('authorization'), 'Bearer fixture-runtime-token')
+      assert.equal(init.redirect, 'error')
+      assert.ok(init.signal)
+      if (path === '/v2/bot/info') {
+        assert.equal(init.method ?? 'GET', 'GET')
+        return Response.json(info)
+      }
+      assert.equal(init.method, 'POST')
+      assert.equal(headers.get('content-type'), 'application/json')
+      requests.push({
+        path,
+        retry: headers.get('x-line-retry-key'),
+        body: JSON.parse(String(init.body)),
+      })
+      return new Response(
+        new ReadableStream({
+          cancel() {
+            cancelled++
+          },
+        }),
+        {
+          status,
+          headers: {
+            'x-line-request-id': 'fixture-request',
+            'x-line-accepted-request-id': 'fixture-accepted',
+            'x-private': 'must-not-expose',
+          },
+        },
+      )
+    },
+  )
+  const client = runtimeMessagingClient()
+  await client.pushMessage({ to: 'fixture-user', messages }, key)
+  await client.multicast({ to: ['fixture-user'], messages }, key)
+  status = 202
+  await client.narrowcast({ messages }, key)
+  status = 200
+  await client.broadcast({ messages }, key)
+  await client.replyMessage({ replyToken: 'fixture-reply', messages })
+  await client.markMessagesAsReadByToken({ markAsReadToken: 'fixture-read' })
+  assert.deepEqual(
+    requests.map(({ path, retry }) => [path, retry]),
+    [
+      ['/v2/bot/message/push', key],
+      ['/v2/bot/message/multicast', key],
+      ['/v2/bot/message/narrowcast', key],
+      ['/v2/bot/message/broadcast', key],
+      ['/v2/bot/message/reply', null],
+      ['/v2/bot/chat/markAsRead', null],
+    ],
+  )
+  assert.equal(cancelled, 6)
+  assert.throws(() => client.pushMessage({ to: 'fixture-user', messages }, ''), /固定 UUID/)
+  assert.equal(fetch.mock.callCount(), 6)
+  status = 409
+  await assert.rejects(client.pushMessage({ to: 'fixture-user', messages }, key), (error) => {
+    assert.ok(error instanceof HTTPFetchError)
+    assert.equal(acceptedLineRetry(error), true)
+    assert.equal(error.headers.get('x-private'), null)
+    assert.equal(error.body, '')
+    return true
+  })
+  status = 503
+  await assert.rejects(
+    client.broadcast({ messages }, key),
+    (error) => error instanceof HTTPFetchError && error.status === 503,
+  )
+  assert.equal(cancelled, 8)
+  assert.deepEqual(await client.getBotInfo(), { userId: 'fixture-bot' })
+  await verifyRuntimeBotDestination('fixture-bot')
+  await assert.rejects(verifyRuntimeBotDestination('other'), /不一致/)
+  info = { userId: '' }
+  await assert.rejects(client.getBotInfo(), /格式錯誤/)
+  info = { userId: 'x'.repeat(70_000) }
+  await assert.rejects(client.getBotInfo(), /超出限制/)
+})
+
+test('runtime LINE reply aborts a stalled native request, without silently retrying', async (t) => {
+  const { createServer } = await import('node:http')
+  const { runtimeMessagingClient } =
+    await import('../../src/infrastructure/integrations/line/messaging/runtime-client.server.ts')
+  const previous = process.env.LINE_CHANNEL_ACCESS_TOKEN
+  const priorOrigin = process.env.LINE_MOCK_PLATFORM_URL
+  let calls = 0
+  let closed = false
+  const server = createServer((request, response) => {
+    calls++
+    assert.equal(request.url, '/v2/bot/message/reply')
+    assert.equal(request.headers['x-line-retry-key'], undefined)
+    request.resume()
+    response.on('close', () => {
+      closed = true
+    })
+  })
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const address = server.address()
+  assert.ok(address && typeof address === 'object')
+  process.env.LINE_CHANNEL_ACCESS_TOKEN = 'fixture-runtime-token'
+  process.env.LINE_MOCK_PLATFORM_URL = 'http://127.0.0.1:' + address.port
+  t.after(() => {
+    server.closeAllConnections()
+    server.close()
+    if (previous === undefined) delete process.env.LINE_CHANNEL_ACCESS_TOKEN
+    else process.env.LINE_CHANNEL_ACCESS_TOKEN = previous
+    if (priorOrigin === undefined) delete process.env.LINE_MOCK_PLATFORM_URL
+    else process.env.LINE_MOCK_PLATFORM_URL = priorOrigin
+  })
+  await assert.rejects(
+    runtimeMessagingClient().replyMessage({
+      replyToken: 'fixture',
+      messages: [{ type: 'text', text: 'fixture' }],
+    }),
+    { name: 'TimeoutError' },
+  )
+  const { setTimeout: wait } = await import('node:timers/promises')
+  for (let attempt = 0; attempt < 20 && !closed; attempt++) await wait(20)
+  assert.equal(calls, 1)
+  assert.equal(closed, true)
+})

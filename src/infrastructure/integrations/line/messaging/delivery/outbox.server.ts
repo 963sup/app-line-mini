@@ -1,6 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { createHash } from 'node:crypto'
-import type { LineBotClient, messagingApi } from '@line/bot-sdk'
+import type { messagingApi } from '@line/bot-sdk'
+import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
 import {
   linePushFailure,
   lineRetryKeyLifetimeMs,
@@ -197,9 +198,10 @@ export function deliveryOutbox(db: Firestore) {
 export async function processDelivery(
   outbox: ReturnType<typeof deliveryOutbox>,
   connection:
-    | Pick<LineBotClient, Delivery['method']>
+    | Pick<RuntimeMessagingClient, Delivery['method']>
     | (() =>
-        Pick<LineBotClient, Delivery['method']> | Promise<Pick<LineBotClient, Delivery['method']>>),
+        | Pick<RuntimeMessagingClient, Delivery['method']>
+        | Promise<Pick<RuntimeMessagingClient, Delivery['method']>>),
   time: number | (() => number) = Date.now,
   maySend?: (guard: string, delivery: Delivery) => Promise<boolean>,
   resolveDigest?: (location: DigestLocation) => Promise<Delivery | undefined>,
@@ -248,7 +250,13 @@ export async function processDelivery(
     await outbox.settle(
       key,
       attempts,
-      accepted ? 'accepted' : retry ? 'pending' : job.previouslySent ? 'unconfirmed' : 'rejected',
+      accepted
+        ? 'accepted'
+        : retry
+          ? 'pending'
+          : job.previouslySent || (sending && status === 409)
+            ? 'unconfirmed'
+            : 'rejected',
       clock,
     )
     return true
