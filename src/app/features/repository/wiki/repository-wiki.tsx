@@ -55,15 +55,17 @@ export function RepositoryWiki({
       <section className="grid gap-4">
         <h2>Wiki</h2>
         {query.data.pages.length ? (
-          <ul>
+          <ul className="resource-list">
             {query.data.pages.map((p) => (
-              <li key={p.slug}>
+              <li key={p.slug} className="resource-list-row break-words">
                 {renderPage(p.slug, p.slug)} · 版本 {p.version}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">尚無 Wiki 頁面。</p>
+          <p className="resource-list-empty" role="status">
+            尚無 Wiki 頁面。
+          </p>
         )}
         {canWrite && <WikiForm scope={scope} />}
       </section>

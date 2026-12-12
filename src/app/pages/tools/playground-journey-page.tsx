@@ -20,9 +20,7 @@ export function PlaygroundJourneyPage({
   const account = useMiniAppContext()?.account
   return (
     <section className="grid gap-4" aria-labelledby="playground-journey-heading">
-      <h1 id="playground-journey-heading" className="text-2xl font-semibold">
-        {section === 'scenarios' ? '業務情境' : '操作與事件'}
-      </h1>
+      <h1 id="playground-journey-heading">{section === 'scenarios' ? '業務情境' : '操作與事件'}</h1>
       {!repository || !project ? (
         <p>請開啟 Playground 種子指令輸出的網址，載入示範資源。</p>
       ) : section === 'scenarios' ? (

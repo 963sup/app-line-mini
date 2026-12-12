@@ -441,9 +441,7 @@ export function PlaygroundCapabilities({
 
   return (
     <section className="grid gap-4" aria-labelledby="playground-capabilities">
-      <h1 id="playground-capabilities" className="text-2xl font-semibold">
-        完整能力
-      </h1>
+      <h1 id="playground-capabilities">完整能力</h1>
       {(!repository || !project || !enterprise) && (
         <p>開啟種子指令輸出的網址，即可使用需要示範資源的入口。</p>
       )}

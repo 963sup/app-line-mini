@@ -44,7 +44,11 @@ function ProjectDisclosureContents({ observeOnly, ...props }: Props & { observeO
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
-        {!observeOnly && <Button onClick={() => void query.refetch()}>重試</Button>}
+        {!observeOnly && (
+          <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+            重試
+          </Button>
+        )}
       </p>
     )
   if (query.isPending) return <p role="status">載入專案內容中…</p>

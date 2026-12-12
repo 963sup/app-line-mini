@@ -66,7 +66,7 @@ export function SidebarProjects({
       {status === 'error' && (
         <p role="alert">
           {failureText(error)}{' '}
-          <Button variant="outline" onClick={() => void refetch()}>
+          <Button size="sm" variant="outline" onClick={() => void refetch()}>
             重試
           </Button>
         </p>
@@ -84,8 +84,7 @@ export function SidebarProjects({
                     ownerId={ownerId}
                     canCreate={canCreate}
                     initiallyExpanded={
-                      detail?.ownerId === ownerId &&
-                      Number(detail.projectNumber) === project.number
+                      detail?.ownerId === ownerId && Number(detail.projectNumber) === project.number
                     }
                   />
                 </Suspense>

@@ -90,16 +90,21 @@ export function RepositoryFiles({
           </Collapsible>
         )}
         {query.data.files.length ? (
-          <ul className="divide-y">
+          <ul className="resource-list">
             {query.data.files.map((file) => (
-              <li key={file.fileId} className="flex justify-between py-2">
+              <li
+                key={file.fileId}
+                className="resource-list-row flex flex-wrap justify-between gap-2"
+              >
                 {renderFile?.(file.fileId, file.title)}
                 {showVersions && <span className="text-muted-foreground">版本 {file.version}</span>}
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-muted-foreground">尚無檔案。</p>
+          <p className="resource-list-empty" role="status">
+            尚無檔案。
+          </p>
         )}
       </section>
     )

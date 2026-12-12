@@ -162,7 +162,9 @@ export function NotificationInbox({
     return (
       <p role="alert">
         {failureText(query.error)} {cursor && <Button onClick={() => onPage()}>回到第一頁</Button>}{' '}
-        <Button onClick={() => void query.refetch()}>重試</Button>
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   const visible = query.data.notices

@@ -87,6 +87,16 @@ test('Fork 與 Finance、Points、Dashboard、Profile、Tools 共用版型，手
   await page.reload()
   await expect(insightPeriod).toHaveAttribute('aria-current', 'page')
 
+  await page.goto(repositoryPath + '/content/files')
+  const filesEmpty = page.getByText('尚無檔案。', { exact: true })
+  await expect(filesEmpty).toHaveClass(/resource-list-empty/)
+  await expect(filesEmpty).toHaveAttribute('role', 'status')
+  const emptyStyle = await panelStyle(filesEmpty)
+  await page.goto(repositoryPath + '/wiki')
+  const wikiEmpty = page.getByText('尚無 Wiki 頁面。', { exact: true })
+  await expect(wikiEmpty).toHaveAttribute('role', 'status')
+  expect(await panelStyle(wikiEmpty)).toEqual(emptyStyle)
+
   await page.goto('/tools/finance-applications')
   const application = page.getByRole('region', { name: '個人申請', exact: true })
   expect(await panelStyle(application)).toEqual(expected)
@@ -112,7 +122,21 @@ test('Fork 與 Finance、Points、Dashboard、Profile、Tools 共用版型，手
     )
     .toBeLessThanOrEqual(1)
 
+  // Compare the same heading and theme tokens at each viewport, without imposing a new theme switcher.
+  const heading = page.locator('.mini-app-content h1').first()
+  const mobileHeadingSize = await heading.evaluate((element) => getComputedStyle(element).fontSize)
+  await page.evaluate(() => document.documentElement.classList.add('dark'))
+  const darkPanel = await panelStyle(application)
+  expect(darkPanel.background).not.toBe(expected.background)
+  expect(darkPanel.padding).toBe(expected.padding)
+  await page.evaluate(() => document.documentElement.classList.remove('dark'))
+  expect(await panelStyle(application)).toEqual(expected)
+
   await page.goto('/dashboard')
+  await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toHaveCSS(
+    'font-size',
+    mobileHeadingSize,
+  )
   const dashboard = page.getByRole('region', { name: '指派給我' })
   expect(await panelStyle(dashboard)).toEqual({ ...expected, padding: '16px' })
   const organization = 'organization:' + crypto.randomUUID()

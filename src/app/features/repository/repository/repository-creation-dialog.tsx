@@ -70,11 +70,7 @@ export default function RepositoryCreationDialog({
             </Field>
           )}
         />
-        {error != null && (
-          <p role="alert" className="text-sm text-destructive">
-            {failureText(error)}
-          </p>
-        )}
+        {error != null && <p role="alert">{failureText(error)}</p>}
         <DialogFooter>
           <Button
             size="sm"

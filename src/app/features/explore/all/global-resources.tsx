@@ -34,13 +34,16 @@ export function GlobalResources({
   if (query.isFetching)
     return (
       <p role="status" className="flex items-center gap-2">
-        <Spinner /> 載入資源中…
+        <Spinner aria-hidden="true" /> 載入資源中…
       </p>
     )
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   if (!query.data) return null

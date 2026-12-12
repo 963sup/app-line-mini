@@ -43,7 +43,10 @@ function ProjectShell({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   if (!project && publicTitle) return <h1>{publicTitle}</h1>
@@ -53,9 +56,7 @@ function ProjectShell({
     <ProjectPageContext.Provider value={{ project, manage, subject }}>
       <div className="grid min-w-0 grid-cols-1 gap-3">
         <header className="flex flex-wrap items-center gap-3 border-b pb-3">
-          <h1 className="mb-0! min-w-0 flex-1 break-words text-xl! font-semibold!">
-            {project.title}
-          </h1>
+          <h1 className="min-w-0 flex-1">{project.title}</h1>
           <div className="text-sm text-muted-foreground">{backLink}</div>
         </header>
         {renderNavigation(

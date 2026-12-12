@@ -46,6 +46,7 @@ export function BrowseResources({
         <p role="alert">
           {failureText(query.error)}{' '}
           <Button
+            size="sm"
             variant="outline"
             onClick={() =>
               void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())

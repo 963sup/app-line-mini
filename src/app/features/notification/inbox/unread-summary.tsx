@@ -9,7 +9,7 @@ export function UnreadSummary({ subject }: { subject: string }) {
     return (
       <p role="alert">
         無法讀取通知。{' '}
-        <Button variant="outline" onClick={() => void query.refetch()}>
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
           重試
         </Button>
       </p>

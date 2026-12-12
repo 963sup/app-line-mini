@@ -17,9 +17,7 @@ export function ToolsCatalog({
   return (
     <section className="grid gap-5" role="region" aria-labelledby="tools-heading">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="tools-heading" className="text-2xl font-semibold">
-          業務工具
-        </h1>
+        <h1 id="tools-heading">業務工具</h1>
         {demoLink}
       </header>
       {groups.map(({ context, resources }) => (

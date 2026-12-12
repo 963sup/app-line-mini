@@ -10,9 +10,7 @@ export function DemoPage({
   return (
     <section className="grid gap-4" aria-labelledby="demo-heading">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="demo-heading" className="text-2xl font-semibold">
-          Demo 資源
-        </h1>
+        <h1 id="demo-heading">Demo 資源</h1>
       </header>
       {resources.length === 0 ? (
         <p>請在隔離的 Firebase Emulator 初始化 Playground，再開啟種子指令輸出的網址。</p>

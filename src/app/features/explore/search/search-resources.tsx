@@ -67,7 +67,9 @@ export function ResourceSearch({
         ) : query.isError ? (
           <p role="alert">
             {failureText(query.error)}
-            <Button onClick={() => void query.refetch()}>重試</Button>
+            <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+              重試
+            </Button>
           </p>
         ) : hits?.length ? (
           <ul className="resource-list">

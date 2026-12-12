@@ -112,7 +112,7 @@ export function RichMenuEditor() {
   }
   return (
     <div className="grid min-w-0 gap-4">
-      <h1 className="text-2xl font-semibold tracking-tight">Rich Menu 編輯器</h1>
+      <h1>Rich Menu 編輯器</h1>
       <div className="flex gap-2">
         <Button
           aria-pressed={native}

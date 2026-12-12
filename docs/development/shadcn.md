@@ -20,6 +20,9 @@
 - 清單沿用 `resource-list` 及 `resource-list-row`；只在明確需要的功能邊界建立區塊，不另建平行設計系統。連續記錄採單一清單容器與分隔列；獨立表單、設定群組及留言才使用個別 panel。
 - 儲存庫一般操作以正式 Fork 入口的 Base Nova `variant="outline"`、`size="sm"` 為基準；操作連結使用 `buttonVariants` 保留連結語意。適合辨識的 Lucide 圖示搭配可存取文字，狀態型控制保留選取狀態；主要提交用 default，破壞性確認用 destructive，專用內容列、圖表與編輯器不強制套用按鈕尺寸。
 
+- 一般頁面標題沿用全域響應式 h1 樣式，不重複指定字級；查詢失敗的重試按鈕沿用 Base Nova `outline`、`sm`。保留來源的重試行為、未確認結果與登入恢復差異。
+- 清單空狀態沿用 `resource-list-empty` 或既有 Empty 元件；載入與操作結果依語意使用 status，錯誤使用 alert。Spinner 與已有 status 文字同時出現時避免重複朗讀。
+
 ## 操作規格
 
 - 先查現有元件與本地展示，再用 shadcn MCP 或 CLI 的 `view` 查 registry。專案以 `pnpm exec shadcn mcp` 啟動 MCP，查詢時保留目前設定的 registry 與樣式。
