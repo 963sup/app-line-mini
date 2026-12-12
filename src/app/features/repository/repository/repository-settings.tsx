@@ -154,6 +154,7 @@ export function RepositorySettings({
       >
         <div className="flex flex-wrap gap-4">
           <Button
+            size="sm"
             type="button"
             variant="outline"
             disabled={busy || archived}
@@ -162,12 +163,13 @@ export function RepositorySettings({
             重新命名
           </Button>
           <AlertDialogTrigger
-            render={<Button variant="outline" disabled={busy} />}
+            render={<Button size="sm" variant="outline" disabled={busy} />}
             onClick={() => start(archiveAction)}
           >
             {confirmations[archiveAction].title}
           </AlertDialogTrigger>
           <Button
+            size="sm"
             type="button"
             variant="outline"
             disabled={busy || archived}
@@ -176,7 +178,7 @@ export function RepositorySettings({
             移轉 Repository
           </Button>
           <AlertDialogTrigger
-            render={<Button variant="destructive" disabled={busy} />}
+            render={<Button size="sm" variant="destructive" disabled={busy} />}
             onClick={() => start('delete')}
           >
             刪除 Repository
@@ -248,12 +250,14 @@ export function RepositorySettings({
           )}
           <div className="flex gap-2">
             <Button
+              size="sm"
+              variant="default"
               type="submit"
               disabled={busy || (mode === 'rename' && (!draft.trim() || draft.trim() === name))}
             >
               {mode === 'rename' ? '儲存名稱' : '確認移轉'}
             </Button>
-            <Button type="button" variant="ghost" disabled={busy} onClick={() => start()}>
+            <Button size="sm" type="button" variant="ghost" disabled={busy} onClick={() => start()}>
               取消
             </Button>
           </div>

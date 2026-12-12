@@ -28,3 +28,22 @@ test('setting a subscription requires an explicit boolean', () => {
     assert.deepEqual(v.parse(set.input, input), input)
   }
 })
+
+test('Watch modes preserve explicit scope and reject ambiguous or unsupported input', () => {
+  for (const policy of [
+    { mode: 'participating' },
+    { mode: 'all' },
+    { mode: 'custom', kinds: ['issue', 'pull'] },
+  ])
+    assert.ok(v.safeParse(set.input, { ...scope, policy }).success)
+  for (const policy of [
+    { mode: 'ignore' },
+    { mode: 'custom', kinds: [] },
+    { mode: 'custom', kinds: ['release'] },
+  ])
+    assert.equal(v.safeParse(set.input, { ...scope, policy }).success, false)
+  assert.equal(
+    v.safeParse(set.input, { ...scope, watching: true, policy: { mode: 'all' } }).success,
+    false,
+  )
+})

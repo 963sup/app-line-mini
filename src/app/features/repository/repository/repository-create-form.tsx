@@ -117,6 +117,7 @@ export function RepositoryCreateForm({
           )}
           <DialogFooter>
             <Button
+              size="sm"
               type="button"
               variant="outline"
               disabled={busy}
@@ -128,7 +129,7 @@ export function RepositoryCreateForm({
             >
               取消
             </Button>
-            <Button type="submit" disabled={busy}>
+            <Button size="sm" variant="default" type="submit" disabled={busy}>
               {busy ? '建立中…' : '建立程式庫'}
             </Button>
           </DialogFooter>

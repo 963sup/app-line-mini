@@ -61,7 +61,11 @@ export function IssueCreateForm({
   }
   return (
     <Collapsible open={createOpen} onOpenChange={setCreateOpen} className="issue-create">
-      <CollapsibleTrigger render={<Button ref={createTrigger} className="ms-auto flex w-fit" />}>
+      <CollapsibleTrigger
+        render={
+          <Button size="sm" variant="outline" ref={createTrigger} className="ms-auto flex w-fit" />
+        }
+      >
         New issue
       </CollapsibleTrigger>
       <CollapsibleContent keepMounted className="mt-3">
@@ -94,7 +98,13 @@ export function IssueCreateForm({
                 onValueChange={(value) => editDraft('body', value)}
               />
             </Field>
-            <Button className="w-fit" type="submit" disabled={create.isPending || !title.trim()}>
+            <Button
+              size="sm"
+              variant="default"
+              className="w-fit"
+              type="submit"
+              disabled={create.isPending || !title.trim()}
+            >
               建立 Issue
             </Button>
             {create.isError && (

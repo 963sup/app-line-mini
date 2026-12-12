@@ -90,7 +90,7 @@ export function RepositoryIssues({
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
-        <Button type="button" onClick={() => void query.refetch()}>
+        <Button size="sm" variant="outline" type="button" onClick={() => void query.refetch()}>
           重試
         </Button>
       </p>
@@ -102,6 +102,8 @@ export function RepositoryIssues({
       {canManage && (
         <>
           <Button
+            size="sm"
+            variant="outline"
             type="button"
             disabled={change.isPending}
             onClick={() =>
@@ -117,6 +119,8 @@ export function RepositoryIssues({
           </Button>
           {issue.closeReason ? (
             <Button
+              size="sm"
+              variant="outline"
               type="button"
               disabled={change.isPending}
               onClick={() =>
@@ -154,7 +158,7 @@ export function RepositoryIssues({
                   ))}
                 </NativeSelect>
               </label>
-              <Button type="submit" disabled={change.isPending}>
+              <Button size="sm" variant="outline" type="submit" disabled={change.isPending}>
                 關閉 Issue
               </Button>
             </form>
@@ -291,7 +295,7 @@ function IssueList({
                 <Search aria-hidden="true" />
               </InputGroupAddon>
             </InputGroup>
-            <Button type="submit" variant="outline">
+            <Button size="sm" type="submit" variant="outline">
               搜尋
             </Button>
           </form>
@@ -301,6 +305,7 @@ function IssueList({
             ) : (
               <ButtonGroup aria-label="Issue 狀態">
                 <Button
+                  size="sm"
                   type="button"
                   variant={list.closed ? 'outline' : 'default'}
                   aria-pressed={!list.closed}
@@ -309,6 +314,7 @@ function IssueList({
                   Open · {openCount}
                 </Button>
                 <Button
+                  size="sm"
                   type="button"
                   variant={list.closed ? 'default' : 'outline'}
                   aria-pressed={list.closed}
@@ -493,6 +499,8 @@ function IssueDetail({
           />
           <div className="flex flex-wrap gap-2">
             <Button
+              size="sm"
+              variant="default"
               data-operation-id="repository.issue.edit"
               type="submit"
               disabled={change.isPending || !contentDraft.title.trim()}
@@ -612,6 +620,7 @@ function IssueDetail({
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <Button
+                        size="sm"
                         type="button"
                         variant="destructive"
                         disabled={change.isPending}
@@ -684,6 +693,8 @@ function IssueDetail({
                           renderMentionPicker={renderMentionPicker}
                         />
                         <Button
+                          size="sm"
+                          variant="default"
                           type="submit"
                           disabled={change.isPending}
                           data-operation-id="repository.issueComment.update"
@@ -692,8 +703,9 @@ function IssueDetail({
                         </Button>
                       </form>
                       <Button
+                        size="sm"
                         type="button"
-                        variant="outline"
+                        variant="destructive"
                         disabled={change.isPending}
                         data-operation-id="repository.issueComment.delete"
                         onClick={() =>
@@ -731,7 +743,12 @@ function IssueDetail({
                   setCommentId(crypto.randomUUID())
                 }}
               />
-              <Button type="submit" disabled={change.isPending || !comment.trim()}>
+              <Button
+                size="sm"
+                variant="default"
+                type="submit"
+                disabled={change.isPending || !comment.trim()}
+              >
                 新增 Issue 留言
               </Button>
             </form>

@@ -506,8 +506,9 @@ scopedTest(
     })
     expect(created.status()).toBe(201)
     const { issue } = await created.json()
-    await page.getByRole('button', { name: '關注 Issue 關閉活動' }).click()
-    await expect(page.getByRole('button', { name: '取消關注' })).toBeVisible()
+    await page.getByRole('button', { name: 'Watch', exact: true }).click()
+    await page.getByRole('menuitemradio', { name: /All supported activity/ }).click()
+    await expect(page.getByRole('button', { name: 'Watching', exact: true })).toBeVisible()
     const contributors = await page.evaluate(
       async ({ ownerId, repositoryId }) => {
         const root = '/src/routes/functions/repository/contribution/'
@@ -531,10 +532,12 @@ scopedTest(
     expect((await close()).ok()).toBe(true)
     expect((await close()).status()).toBe(409)
     await page.reload()
-    await page.getByText('關注後最近的關閉活動', { exact: true }).click()
+    await page.getByRole('button', { name: 'Watching', exact: true }).click()
     await expect(
-      page.locator('details[open]').getByText('Issue #' + issue.number, { exact: true }),
+      page.getByRole('menu').getByText('Issue #' + issue.number, { exact: true }),
     ).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('button', { name: 'Watching', exact: true })).toBeFocused()
     await expect(page.getByRole('navigation', { name: 'Workflows', exact: true })).toBeVisible()
     await expect(page.getByText('尚無執行紀錄')).toBeVisible()
     await page.getByRole('link', { name: 'Insights', exact: true }).click()

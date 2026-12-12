@@ -45,6 +45,8 @@ export function IssueEvidenceReferences({
               {renderEvidence(ref)}{' '}
               {canManage && evidencePicker && (
                 <Button
+                  size="sm"
+                  variant="outline"
                   disabled={change.isPending}
                   onClick={() =>
                     change.mutate({
@@ -75,7 +77,7 @@ export function IssueEvidenceReferences({
           }}
         >
           {evidencePicker}
-          <Button type="submit" disabled={change.isPending}>
+          <Button size="sm" variant="default" type="submit" disabled={change.isPending}>
             引用版本
           </Button>
         </form>

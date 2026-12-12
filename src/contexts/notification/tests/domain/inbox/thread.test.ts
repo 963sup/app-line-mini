@@ -60,3 +60,42 @@ test('independent mention revisions do not compare with assignment versions; rep
   const resumed = { ...muted, subscribed: true, subscribedSince: 205 }
   assert.equal(applyMention(resumed, { contentRevision: 101, occurredAt: 202 }), resumed)
 })
+
+test('Watch-only threads keep flags on replay, and a direct newer occurrence subscribes the resource', async () => {
+  const { applyCollaboration } = await import('../../../domain/inbox/collaboration.ts')
+  const { changeWatch, watchesActivity } =
+    await import('../../../domain/subscription/repository-watch.ts')
+  const fact = {
+    type: 'issue.created',
+    repositoryId: 'r',
+    resourceKind: 'issue' as const,
+    resourceId: 'i',
+    actorId: 'a',
+    occurredAt: 100,
+    collaborationRevision: 1,
+    mentionedUserIds: [],
+    participantIds: [],
+  }
+  const first = applyCollaboration(undefined, fact, 'watch')!
+  assert.equal(first.resourceSubscribed, false)
+  const saved = { ...first, read: true, saved: true, done: true }
+  assert.equal(applyCollaboration(saved, fact, 'watch'), saved)
+  const next = applyCollaboration(
+    saved,
+    { ...fact, collaborationRevision: 2, occurredAt: 101 },
+    'mention',
+  )!
+  assert.equal(next.resourceSubscribed, true)
+  assert.equal(next.saved, true)
+  assert.equal(next.done, false)
+  assert.equal(next.read, false)
+  assert.equal(applyCollaboration(next, fact, 'participation'), next)
+  const legacy = changeWatch(undefined, true, 90)!
+  assert.equal(watchesActivity(legacy, 'issue', 'issue.created', 100), false)
+  assert.equal(watchesActivity(legacy, 'issue', 'issue.closed', 100), true)
+  const all = changeWatch(legacy, { mode: 'all' }, 110)!
+  assert.equal(watchesActivity(all, 'pull', 'pull.created', 109), false)
+  assert.equal(watchesActivity(all, 'pull', 'pull.created', 110), true)
+  assert.equal(changeWatch(all, { mode: 'all' }, 120), all)
+  assert.equal(changeWatch(all, false, 120), undefined)
+})

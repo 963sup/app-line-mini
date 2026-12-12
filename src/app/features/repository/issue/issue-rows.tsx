@@ -45,7 +45,7 @@ export function IssueRows({
   return (
     <>
       {issues.length > 60 && (
-        <Button variant="outline" onClick={() => setShowAll(!showAll)}>
+        <Button size="sm" variant="outline" onClick={() => setShowAll(!showAll)}>
           {showAll ? '使用捲動清單' : '顯示完整清單'}
         </Button>
       )}

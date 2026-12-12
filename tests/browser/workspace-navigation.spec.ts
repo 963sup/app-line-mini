@@ -130,13 +130,23 @@ scopedTest(
             const entry = navigation.getByRole('link', { name: tab, exact: true })
             await entry.click()
             await expect(entry).toHaveAttribute('aria-current', 'page')
-            if (['Contracts', 'Actions', 'Wiki', 'Pull requests'].includes(tab)) {
+            if (['Contracts', 'Wiki', 'Pull requests'].includes(tab)) {
               await expect(
                 content.locator('.page-subnav:not([aria-label="Repository"])'),
               ).toHaveCount(0)
               await verifySubnav(navigation)
             } else {
-              await verifySubnav()
+              const subnavNames = {
+                Content: 'Repository Content',
+                Issues: 'Issue views',
+                Discussions: '討論分類',
+                Actions: 'Workflows',
+                Projects: 'Repository project tools',
+                Insights: 'Repository Insights',
+                Settings: 'Repository settings',
+              } as const
+              const name = subnavNames[tab as keyof typeof subnavNames]
+              await verifySubnav(content.getByRole('navigation', { name, exact: true }))
             }
             await verifyLayout(title)
           }
@@ -248,6 +258,7 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
     '待辦',
     '提醒',
     '公告',
+    'Points',
   ])
 
   const title = '! Explore-' + crypto.randomUUID()
@@ -358,8 +369,10 @@ scopedTest(
     await create.getByLabel('程式庫名稱').fill(name)
     await create.getByRole('button', { name: '建立程式庫', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
-    await page.getByRole('button', { name: '關注 Issue 關閉活動' }).click()
-    await expect(page.getByRole('button', { name: '取消關注' })).toBeVisible()
+    await page.getByRole('button', { name: 'Watch', exact: true }).click()
+    await page.getByRole('menuitemradio', { name: /All supported activity/ }).click()
+    await expect(page.getByRole('button', { name: 'Watching', exact: true })).toBeVisible()
+    await expect(page.getByRole('menu')).toHaveCount(0)
     await page
       .getByRole('navigation', { name: 'Repository', exact: true })
       .getByRole('link', { name: 'Issues', exact: true })
@@ -670,6 +683,7 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
     '待辦',
     '提醒',
     '公告',
+    'Points',
   ])
   for (const [label, path] of entries) {
     await features.getByRole('link', { name: label, exact: true }).click()

@@ -70,7 +70,7 @@ export function RepositoryPeople({
       ) : access.isPending ? (
         <p role="status">Loading people…</p>
       ) : (
-        <div className="overflow-hidden rounded-lg border">
+        <div className="resource-list overflow-hidden">
           <p
             aria-live="polite"
             className="border-b bg-muted/45 px-4 py-3 text-sm text-muted-foreground"
@@ -85,11 +85,11 @@ export function RepositoryPeople({
                 : 'have access to this repository'}
           </p>
           {people.length ? (
-            <ul className="divide-y" aria-label="People with repository access">
+            <ul aria-label="People with repository access">
               {people.map(({ uid, role, displayName, avatarUrl }) => {
                 const name = displayName || uid
                 return (
-                  <li key={uid} className="flex items-center gap-3 px-4 py-3">
+                  <li key={uid} className="resource-list-row flex items-center gap-3">
                     <Avatar size="lg">
                       {avatarUrl && (
                         <AvatarImage src={avatarUrl} alt="" referrerPolicy="no-referrer" />

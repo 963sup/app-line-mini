@@ -61,6 +61,8 @@ function ContributionIssues({
       </ul>
       {query.hasNextPage && (
         <Button
+          size="sm"
+          variant="outline"
           type="button"
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
@@ -156,6 +158,7 @@ export function ProfileContributions({
               ))}
               {daily.map(({ date, count }) => (
                 <Button
+                  size="sm"
                   variant="ghost"
                   key={date}
                   type="button"
@@ -187,6 +190,8 @@ export function ProfileContributions({
           <h3 className="font-medium">貢獻活動</h3>
           {day && (
             <Button
+              size="sm"
+              variant="outline"
               type="button"
               className="w-fit underline"
               onClick={() => {
@@ -211,6 +216,7 @@ export function ProfileContributions({
                   return (
                     <div key={repo.id} className="border-b py-2">
                       <Button
+                        size="sm"
                         type="button"
                         variant="ghost"
                         className="h-auto max-w-full py-1 text-left whitespace-normal [overflow-wrap:anywhere]"

@@ -49,6 +49,8 @@ export function IssueTemplatePicker({
         </ol>
       )}
       <Button
+        size="sm"
+        variant="outline"
         type="button"
         className="w-fit"
         disabled={!template || run.isPending || run.isSuccess}

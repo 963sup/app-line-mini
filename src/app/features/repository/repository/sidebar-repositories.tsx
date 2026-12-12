@@ -39,7 +39,7 @@ export function SidebarRepositories({
       {isError && (
         <p role="alert">
           {failureText(error)}{' '}
-          <Button type="button" onClick={() => void refetch()}>
+          <Button size="sm" variant="outline" type="button" onClick={() => void refetch()}>
             重試
           </Button>
         </p>

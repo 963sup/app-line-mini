@@ -37,7 +37,9 @@ export type InboxPage = CursorContinuation<InboxCursor> & {
 
 export type AssignmentNotice = {
   threadId: string
-  issueId: string
+  issueId?: string
+  resourceKind?: 'pull' | 'discussion'
+  resourceId?: string
   version: number
   occurredAt: number
   repositoryName: string
@@ -45,8 +47,9 @@ export type AssignmentNotice = {
   repositoryId: string
   number: number
   title: string
-  reason?: 'assignment' | 'mention'
+  reason?: 'assignment' | import('../domain/inbox/thread.ts').CollaborationReason
   subscribed?: boolean
+  resourceSubscribed?: boolean
   read: boolean
   saved: boolean
   done: boolean

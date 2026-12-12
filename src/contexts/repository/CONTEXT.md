@@ -98,7 +98,7 @@ Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派�
 
 個人及組織庫共用同一 Repository ID、定位與生命週期。直接角色與團隊角色由庫文件保存。IAM 以授權時的組織及 Repository 快照決定能力。直接摘要讀者、公開摘要及業務成果各自具備獨立的可見性規則。
 
-Repository 事件與訂閱投遞工作同筆建立。排程以獨立游標每次輪巡最多 40 個待送識別，訂閱效果與工作刪除仍由同一消費交易提交。失敗或中斷的工作保留至下輪。[重送與並行驗收](../../../tests/integration/issue-achievement.test.ts)
+Repository 事件與訂閱投遞工作同筆建立。排程以獨立游標每次輪巡最多 40 個待送識別，按待送數分配每筆至多 8 頁的配額，總計至多 40 頁，訂閱效果與工作刪除或分頁游標推進由同一消費交易提交。失敗或中斷的工作保留至下輪。[重送與並行驗收](../../../tests/integration/issue-achievement.test.ts)
 
 ## Repository Event Bus
 
@@ -129,3 +129,7 @@ Interaction 擁有群組設定。 [群組綁定契約](../../../docs/design/line
 ### Issue 內容修訂與來源事件
 
 Issue 作者或當前 Write 角色可在可讀、未封存的來源庫編輯標題及本文；內容版次從 1 起獨立於工作版本及留言版本。相同版次的無變更意圖不產生修訂或事件，過期版次拒絕。實際修訂在共享 UnitOfWork 保存當前內容、不可變前版快照與 IssueEdited 事件及待投遞工作；詳情顯示最近 20 個前版。新提及帳戶先經來源可讀性核對，再交 Notification 決定通知資格。原建立意圖摘要保留，舊記錄首次實際編輯時取其原有內容，不批次回填。 [用例](application/commands/issue/edit-issue.ts) · [驗收](../../../tests/integration/issue-edit-notification.test.ts)
+
+### 資源協作 occurrence
+
+Issue 建立（含跨 Context 共用建立入口）、留言、重開；Discussion 建立、留言／回覆、採納答案；Pull Request 建立、審查請求／提交、留言及合併，在來源交易內保存 [協作事實](domain/repository/collaboration-event.ts) 與待投遞。Issue 既有指派、內容修訂、關閉事實增補獨立協作版次，不改變既有消費者的業務序列。直接命令提交後嘗試有界投遞；外層交易建立的 Issue 由既有待投遞排程恢復。未變更或重送命令不重複建立 occurrence。Notification 自行決定收件人，不回寫來源狀態。 [驗收](../../../tests/integration/repository-collaboration-notifications.test.ts)

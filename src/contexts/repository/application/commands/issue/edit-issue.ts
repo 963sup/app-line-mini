@@ -34,6 +34,7 @@ export async function editIssue(
       actorId: target.subject,
       occurredAt: now,
       contentRevision: next.contentRevision,
+      collaborationRevision: (issue.collaborationRevision ?? 0) + 1,
       titleChanged: next.titleChanged,
       bodyChanged: next.bodyChanged,
       newMentionedUserIds: mentions.filter((uid) => !previous.has(uid)),
@@ -42,6 +43,7 @@ export async function editIssue(
       title: next.title,
       body: next.body,
       contentRevision: next.contentRevision,
+      collaborationRevision: event.collaborationRevision,
       updatedAt: Math.max(issue.updatedAt ?? 0, now),
       mentionedUserIds: [...new Set([...(issue.mentionedUserIds ?? []), ...mentions])],
     }

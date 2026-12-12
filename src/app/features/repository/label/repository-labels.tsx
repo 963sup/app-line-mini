@@ -56,7 +56,10 @@ export function RepositoryLabels({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   const visible = target && !canWrite ? query.data.filter((l) => l.assigned) : query.data
@@ -83,7 +86,12 @@ export function RepositoryLabels({
             cancel={() => setCreating(null)}
           />
         ) : (
-          <Button className="w-fit" onClick={() => setCreating(crypto.randomUUID())}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="w-fit"
+            onClick={() => setCreating(crypto.randomUUID())}
+          >
             新增標籤
           </Button>
         ))}
@@ -100,14 +108,14 @@ export function RepositoryLabels({
           {visible.length ? '沒有符合搜尋的標籤。' : '尚無標籤。'}
         </p>
       )}
-      <ul className={!target && shown.length ? 'divide-y border-y' : undefined}>
+      <ul className={!target && shown.length ? 'resource-list' : undefined}>
         {shown.map((l) => (
           <li
             key={l.id}
             className={
               target
                 ? 'flex flex-wrap items-center gap-2 py-1'
-                : 'flex flex-wrap items-center gap-2 px-4 py-3'
+                : 'resource-list-row flex flex-wrap items-center gap-2'
             }
           >
             <span
@@ -124,6 +132,8 @@ export function RepositoryLabels({
             {canWrite &&
               (target ? (
                 <Button
+                  size="sm"
+                  variant="outline"
                   disabled={save.isPending}
                   aria-pressed={l.assigned}
                   onClick={() =>
@@ -143,17 +153,25 @@ export function RepositoryLabels({
               ) : deleting === l.id ? (
                 <>
                   <Button
+                    size="sm"
+                    variant="destructive"
                     disabled={save.isPending}
                     onClick={() => save.mutate({ action: 'delete', id: l.id, version: l.version })}
                   >
                     確認刪除 {l.name}
                   </Button>
-                  <Button onClick={() => setDeleting(null)}>取消</Button>
+                  <Button size="sm" variant="outline" onClick={() => setDeleting(null)}>
+                    取消
+                  </Button>
                 </>
               ) : (
                 <>
-                  <Button onClick={() => setEditing(l.id)}>編輯 {l.name}</Button>
-                  <Button onClick={() => setDeleting(l.id)}>刪除 {l.name}</Button>
+                  <Button size="sm" variant="outline" onClick={() => setEditing(l.id)}>
+                    編輯 {l.name}
+                  </Button>
+                  <Button size="sm" variant="outline" onClick={() => setDeleting(l.id)}>
+                    刪除 {l.name}
+                  </Button>
                 </>
               ))}
           </li>
@@ -189,7 +207,7 @@ function LabelForm({
     })
   }
   return (
-    <form onSubmit={onSubmit} className="grid gap-2">
+    <form onSubmit={onSubmit} className="grid gap-2 ui-panel">
       <label>
         標籤名稱
         <Input name="name" required maxLength={128} defaultValue={current?.name} />
@@ -202,10 +220,10 @@ function LabelForm({
         描述
         <Input name="description" maxLength={512} defaultValue={current?.description} />
       </label>
-      <Button type="submit" disabled={pending}>
+      <Button size="sm" variant="default" type="submit" disabled={pending}>
         儲存標籤
       </Button>
-      <Button type="button" onClick={cancel}>
+      <Button size="sm" variant="outline" type="button" onClick={cancel}>
         取消
       </Button>
     </form>

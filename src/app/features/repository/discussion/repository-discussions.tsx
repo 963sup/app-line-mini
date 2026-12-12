@@ -131,7 +131,10 @@ export function RepositoryDiscussions({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   if (!query.data) return <p>找不到可讀的討論。</p>
@@ -190,6 +193,7 @@ export function RepositoryDiscussions({
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <Button
+                  size="sm"
                   type="button"
                   variant="destructive"
                   disabled={save.isPending}
@@ -261,6 +265,8 @@ export function RepositoryDiscussions({
                     renderMentionPicker={renderMentionPicker}
                   />
                   <Button
+                    size="sm"
+                    variant="default"
                     type="submit"
                     disabled={save.isPending}
                     data-operation-id="repository.discussionComment.update"
@@ -269,8 +275,9 @@ export function RepositoryDiscussions({
                   </Button>
                 </form>
                 <Button
+                  size="sm"
                   type="button"
-                  variant="outline"
+                  variant="destructive"
                   disabled={save.isPending}
                   data-operation-id="repository.discussionComment.delete"
                   onClick={() =>
@@ -290,6 +297,8 @@ export function RepositoryDiscussions({
         {detail.answerId === c.id && <strong>已採納的答案</strong>}
         {detail.question && canManage && !archived && !c.deleted && (
           <Button
+            size="sm"
+            variant="outline"
             disabled={save.isPending}
             onClick={() =>
               save.mutate(
@@ -342,7 +351,7 @@ export function RepositoryDiscussions({
                 submit(event, (_, id) => ({ action: 'create-issue', discussionId: detail.id, id }))
               }
             >
-              <Button type="submit" disabled={save.isPending}>
+              <Button size="sm" variant="default" type="submit" disabled={save.isPending}>
                 從討論建立 Issue
               </Button>
             </form>
@@ -355,6 +364,8 @@ export function RepositoryDiscussions({
           <p>{detail.closed ? '已關閉' : '開啟中'}</p>
           {canManage && !archived && (
             <Button
+              size="sm"
+              variant="outline"
               disabled={save.isPending}
               onClick={() =>
                 save.mutate({
@@ -417,7 +428,12 @@ export function RepositoryDiscussions({
                               renderMentionPicker={renderMentionPicker}
                             />
                           </Field>
-                          <Button type="submit" disabled={save.isPending}>
+                          <Button
+                            size="sm"
+                            variant="default"
+                            type="submit"
+                            disabled={save.isPending}
+                          >
                             送出回覆
                           </Button>
                         </FieldGroup>
@@ -448,7 +464,7 @@ export function RepositoryDiscussions({
                   renderMentionPicker={renderMentionPicker}
                 />
               </Field>
-              <Button type="submit" disabled={save.isPending}>
+              <Button size="sm" variant="default" type="submit" disabled={save.isPending}>
                 新增留言
               </Button>
             </form>
@@ -517,7 +533,7 @@ export function RepositoryDiscussions({
                         </InputGroupAddon>
                       </InputGroup>
                     </Field>
-                    <Button type="submit" variant="secondary">
+                    <Button size="sm" type="submit" variant="outline">
                       搜尋
                     </Button>
                   </form>
@@ -582,7 +598,7 @@ export function RepositoryDiscussions({
                             <NativeSelectOption value="question">問答</NativeSelectOption>
                           </NativeSelect>
                         </Field>
-                        <Button disabled={save.isPending} type="submit">
+                        <Button size="sm" variant="default" disabled={save.isPending} type="submit">
                           建立分類
                         </Button>
                       </FieldGroup>
@@ -640,7 +656,12 @@ export function RepositoryDiscussions({
                               renderMentionPicker={renderMentionPicker}
                             />
                           </Field>
-                          <Button type="submit" disabled={save.isPending}>
+                          <Button
+                            size="sm"
+                            variant="default"
+                            type="submit"
+                            disabled={save.isPending}
+                          >
                             發起討論
                           </Button>
                         </FieldGroup>

@@ -3,14 +3,19 @@ import { firestoreRepositories } from './repository.server.ts'
 import { accountUserExists } from '../../../operations/account/collaboration.server.ts'
 import { contentFileReferences } from '../../../../infrastructure/persistence/content/firestore/file-references.server.ts'
 import { readableMentions } from './readable-mentions.server.ts'
+import { collaborationRoutes } from '../../../events/repository-collaboration-routes.ts'
+import { firestoreEventPublisher } from '../../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { firestoreClassifications } from './classifications.server.ts'
 
 /** Bind only the source dependencies required by the persistence adapter. */
-export const firestoreIssues = sourceFirestoreIssues.bind(
+export const firestoreIssues: (
+  db: import('firebase-admin/firestore').Firestore,
+) => ReturnType<typeof sourceFirestoreIssues> = sourceFirestoreIssues.bind(
   undefined,
   firestoreRepositories,
   accountUserExists,
   (db: import('firebase-admin/firestore').Firestore) => contentFileReferences(db).revision,
   readableMentions,
   firestoreClassifications,
+  firestoreEventPublisher(collaborationRoutes),
 )

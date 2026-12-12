@@ -86,3 +86,5 @@ export type {
   EditIssueDependencies,
   IssueEditTarget,
 } from '../application/ports/out/issue/edit-issue.ts'
+
+export { readPullNotificationSource } from '../application/queries/version-control/read-version-control.ts'

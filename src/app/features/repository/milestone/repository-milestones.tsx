@@ -54,7 +54,10 @@ export function RepositoryMilestones({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   const current = query.data.find((m) => m.assigned)
@@ -91,7 +94,12 @@ export function RepositoryMilestones({
       ) : (
         <>
           {canWrite && (
-            <Button className="w-fit" onClick={() => setFormId(crypto.randomUUID())}>
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-fit"
+              onClick={() => setFormId(crypto.randomUUID())}
+            >
               新增里程碑
             </Button>
           )}
@@ -105,11 +113,23 @@ export function RepositoryMilestones({
               cancel={() => setFormId(null)}
             />
           )}
-          <div className="repository-tabs" role="group" aria-label="里程碑狀態">
-            <Button type="button" aria-pressed={state === 'open'} onClick={() => setState('open')}>
+          <div
+            className="flex flex-wrap gap-1 resource-list-toolbar"
+            role="group"
+            aria-label="里程碑狀態"
+          >
+            <Button
+              size="sm"
+              variant={state === 'open' ? 'default' : 'outline'}
+              type="button"
+              aria-pressed={state === 'open'}
+              onClick={() => setState('open')}
+            >
               開啟 · {open.length}
             </Button>
             <Button
+              size="sm"
+              variant={state === 'closed' ? 'default' : 'outline'}
               type="button"
               aria-pressed={state === 'closed'}
               onClick={() => setState('closed')}
@@ -122,50 +142,64 @@ export function RepositoryMilestones({
               {state === 'open' ? '尚無開啟的里程碑。' : '尚無已關閉的里程碑。'}
             </p>
           )}
-          {shown.map((m) => (
-            <article key={m.id} className="grid gap-2 border-b py-3">
-              <h3>
-                #{m.number} {m.title}
-              </h3>
-              <p>
-                {m.state === 'open' ? '開啟' : '已關閉'}
-                {m.dueOn && ' · ' + m.dueOn}
-              </p>
-              {m.description && <p>{m.description}</p>}
-              {canWrite && (
-                <div className="flex flex-wrap gap-2">
-                  <Button onClick={() => setFormId(m.id)}>編輯 {m.title}</Button>
-                  <Button
-                    disabled={save.isPending}
-                    onClick={() =>
-                      save.mutate({
-                        id: m.id,
-                        version: m.version,
-                        action: m.state === 'open' ? 'close' : 'reopen',
-                      })
-                    }
-                  >
-                    {m.state === 'open' ? '關閉' : '重開'} {m.title}
-                  </Button>
-                  {confirm === m.id ? (
-                    <>
+          {shown.length > 0 && (
+            <div className="resource-list">
+              {shown.map((m) => (
+                <article key={m.id} className="grid gap-2 resource-list-row">
+                  <h3>
+                    #{m.number} {m.title}
+                  </h3>
+                  <p>
+                    {m.state === 'open' ? '開啟' : '已關閉'}
+                    {m.dueOn && ' · ' + m.dueOn}
+                  </p>
+                  {m.description && <p>{m.description}</p>}
+                  {canWrite && (
+                    <div className="flex flex-wrap gap-2">
+                      <Button size="sm" variant="outline" onClick={() => setFormId(m.id)}>
+                        編輯 {m.title}
+                      </Button>
                       <Button
+                        size="sm"
+                        variant="outline"
                         disabled={save.isPending}
                         onClick={() =>
-                          save.mutate({ action: 'delete', id: m.id, version: m.version })
+                          save.mutate({
+                            id: m.id,
+                            version: m.version,
+                            action: m.state === 'open' ? 'close' : 'reopen',
+                          })
                         }
                       >
-                        確認刪除 {m.title}
+                        {m.state === 'open' ? '關閉' : '重開'} {m.title}
                       </Button>
-                      <Button onClick={() => setConfirm(null)}>取消</Button>
-                    </>
-                  ) : (
-                    <Button onClick={() => setConfirm(m.id)}>刪除 {m.title}</Button>
+                      {confirm === m.id ? (
+                        <>
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            disabled={save.isPending}
+                            onClick={() =>
+                              save.mutate({ action: 'delete', id: m.id, version: m.version })
+                            }
+                          >
+                            確認刪除 {m.title}
+                          </Button>
+                          <Button size="sm" variant="outline" onClick={() => setConfirm(null)}>
+                            取消
+                          </Button>
+                        </>
+                      ) : (
+                        <Button size="sm" variant="outline" onClick={() => setConfirm(m.id)}>
+                          刪除 {m.title}
+                        </Button>
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
-            </article>
-          ))}
+                </article>
+              ))}
+            </div>
+          )}
         </>
       )}
       {save.isError && <p role="alert">{failureText(save.error)}</p>}
@@ -198,7 +232,7 @@ function MilestoneForm({
     })
   }
   return (
-    <form onSubmit={submit} className="grid max-w-md gap-2">
+    <form onSubmit={submit} className="grid max-w-md gap-2 ui-panel">
       <label>
         里程碑名稱
         <Input name="title" required maxLength={256} defaultValue={current?.title} />
@@ -211,10 +245,10 @@ function MilestoneForm({
         描述
         <Input name="description" maxLength={2048} defaultValue={current?.description} />
       </label>
-      <Button type="submit" disabled={pending}>
+      <Button size="sm" variant="default" type="submit" disabled={pending}>
         儲存里程碑
       </Button>
-      <Button type="button" onClick={cancel}>
+      <Button size="sm" variant="outline" type="button" onClick={cancel}>
         取消
       </Button>
     </form>

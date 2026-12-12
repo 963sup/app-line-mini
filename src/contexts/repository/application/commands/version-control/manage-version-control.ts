@@ -1,3 +1,7 @@
+import {
+  collaborationEvent,
+  type CollaborationEventType,
+} from '../../../domain/repository/collaboration-event.ts'
 import { changeBranchDirectory } from '../../../domain/branches/lifecycle.ts'
 import { createTag } from '../../../domain/tags/tag.ts'
 import { createBranch } from '../../../domain/branches/branch.ts'
@@ -178,9 +182,61 @@ export async function manageVersionControl(
       newRepository?: { id: string; ownerId: string; name: string },
       metadata?: import('../../../domain/repository/metadata.ts').RepositoryMetadata,
     ): Promise<VersionResult> => {
+      const eventTypes: Partial<Record<VersionCommand['action'], CollaborationEventType>> = {
+        'create-pull': 'pull.created',
+        'request-review': 'pull.review-requested',
+        'submit-review': 'pull.reviewed',
+        'comment-pull': 'pull.commented',
+        'merge-pull': 'pull.merged',
+      }
+      const type = eventTypes[input.action]
+      const accepted =
+        type && result.number !== undefined
+          ? states
+              .find((s) => s.repositoryId === input.repositoryId)
+              ?.pulls.find((p) => p.request.number === result.number)
+          : undefined
+      const event =
+        type && accepted
+          ? collaborationEvent({
+              type,
+              repositoryId: input.repositoryId,
+              resourceKind: 'pull',
+              resourceId: accepted.request.id,
+              number: accepted.request.number,
+              actorId: subject,
+              occurredAt: facts.at,
+              collaborationRevision: (stored?.collaborationRevision ?? 0) + 1,
+              mentionedUserIds: [],
+              participantIds: stored
+                ? [
+                    ...new Set([
+                      stored.request.authorId,
+                      ...(stored.request.comments ?? []).map((c) => c.actorId),
+                      ...(stored.request.reviews ?? []).map((r) => r.actorId),
+                    ]),
+                  ]
+                : [],
+              ...(input.action === 'request-review' ? { reviewRequestedId: input.reviewerId } : {}),
+            })
+          : undefined
+      if (event)
+        states = states.map((s) =>
+          s.repositoryId === input.repositoryId
+            ? {
+                ...s,
+                pulls: s.pulls.map((p) =>
+                  p.request.id === event.resourceId
+                    ? { ...p, collaborationRevision: event.collaborationRevision }
+                    : p,
+                ),
+              }
+            : s,
+        )
       if (!states.every(withinVersionLimits)) return { status: 'limit' }
       const ok = await tx.save({
         states,
+        ...(event ? { event } : {}),
         ...(metadata ? { metadata } : {}),
         receipt: {
           fingerprint: facts.fingerprint,

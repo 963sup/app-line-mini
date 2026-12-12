@@ -75,7 +75,10 @@ test('Issue edit commits independent revision and source fact, mention retries a
       .status,
     'ok',
   )
-  assert.equal((await repository.collection('events').get()).size, 0)
+  assert.deepEqual(
+    (await repository.collection('events').get()).docs.map((doc) => doc.get('type')),
+    ['issue.created'],
+  )
   const edited = await editIssue(deps, target, command, 100)
   assert.equal(edited.status, 'ok')
   assert.equal((await db.doc('issues/' + issue.id).get()).get('contentRevision'), 2)
@@ -84,14 +87,14 @@ test('Issue edit commits independent revision and source fact, mention retries a
     (await db.doc('issues/' + issue.id + '/contentRevisions/1').get()).get('title'),
     'Original',
   )
-  const facts = await repository.collection('events').get()
+  const facts = await repository.collection('events').where('type', '==', 'issue.edited').get()
   assert.equal(facts.size, 1)
   assert.deepEqual(facts.docs[0].get('newMentionedUserIds'), ['m', 'n', 'owner'])
   assert.equal(facts.docs[0].get('body'), undefined)
   assert.equal((await db.collection('repositoryEventDeliveries').get()).size, 1)
   assert.equal((await firestoreInbox(db, 'm').read()).notices.length, 0)
   assert.equal((await editIssue(deps, target, command, 101)).status, 'conflict')
-  assert.equal((await repository.collection('events').get()).size, 1)
+  assert.equal((await repository.collection('events').get()).size, 2)
   const duplicate = await store.create('create-1', 'Original', 'Old content')
   assert.equal(duplicate?.id, issue.id)
   assert.equal(await store.create('create-1', 'Revised', command.body), undefined)
@@ -187,7 +190,12 @@ test('Issue edit commits independent revision and source fact, mention retries a
     'ok',
   )
   assert.equal(reported, true)
-  assert.equal((await db.collection('repositoryEventDeliveries').get()).size, 1)
+  assert.deepEqual(
+    (await db.collection('repositoryEventDeliveries').get()).docs
+      .map((doc) => doc.get('subscriber'))
+      .sort(),
+    ['notification-collaboration-issue.edited', 'notification-issue-mention'],
+  )
   assert.equal(await realBus.retryPending(), 0)
   const firstMention = (await firestoreInbox(db, 'm').read()).notices.find(
     (n) => n.issueId === another.id,

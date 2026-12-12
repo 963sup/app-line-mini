@@ -36,6 +36,7 @@ type Intent = VersionCommand extends infer T
 type Presentation = {
   section?: VersionSection
   selectedBranch?: string
+  selectedPull?: number
   onBranchChange?: (branch: string) => void
   renderNavigation?: VersionNavigation
 }
@@ -71,7 +72,10 @@ export function RepositoryVersions({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   return (
@@ -91,6 +95,7 @@ function VersionWorkspace({
   renderRepository,
   section = 'workspace',
   selectedBranch,
+  selectedPull,
   onBranchChange,
   renderNavigation,
 }: {
@@ -161,6 +166,8 @@ function VersionWorkspace({
       )}
       {mutation.isError && lastInput && (
         <Button
+          size="sm"
+          variant="outline"
           className="w-fit"
           disabled={mutation.isPending}
           onClick={() => mutation.mutate(lastInput)}
@@ -195,6 +202,8 @@ function VersionWorkspace({
           </p>
           {view.canWrite && (
             <Button
+              size="sm"
+              variant="default"
               className="w-fit"
               disabled={busy}
               onClick={() => send({ action: 'initialize' })}
@@ -278,7 +287,7 @@ function VersionWorkspace({
             <span className="text-xs text-muted-foreground">{head.id.slice(0, 8)}</span>
           </div>
           {head.snapshot.length ? (
-            <ul className="divide-y">
+            <ul className="resource-list">
               {head.snapshot.map((entry) => {
                 const revision = view.commits.find((commit) => commit.id === entry.revisionId)
                 return (
@@ -323,9 +332,12 @@ function VersionWorkspace({
       {(full || section === 'branches') && (
         <article aria-label="Branches" className="grid gap-3 ui-panel">
           {full && <h3 className="font-semibold">Branches</h3>}
-          <ul className="divide-y">
+          <ul className="resource-list">
             {view.branches.map((item) => (
-              <li key={item.name} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+              <li
+                key={item.name}
+                className="resource-list-row flex flex-wrap items-center gap-2 text-sm"
+              >
                 <GitBranch className="size-4 text-muted-foreground" aria-hidden="true" />
                 <strong className="break-all">{item.name}</strong>
                 {item.name === view.defaultBranch && (
@@ -362,6 +374,7 @@ function VersionWorkspace({
               <div className="flex flex-wrap gap-2">
                 {view.canManage && branch.name !== view.defaultBranch && (
                   <Button
+                    size="sm"
                     variant="outline"
                     disabled={busy}
                     onClick={() =>
@@ -377,6 +390,7 @@ function VersionWorkspace({
                 )}
                 {view.canManage && (
                   <Button
+                    size="sm"
                     variant="outline"
                     disabled={busy}
                     onClick={() =>
@@ -437,11 +451,15 @@ function VersionWorkspace({
           <p className="text-xs text-muted-foreground">
             Fork 會複製目前分支的已提交資料與歷史至自己的私人庫。最多檢查 32 個候選衍生庫。
           </p>
-          {view.forks.map((fork) => (
-            <div key={fork.repositoryId}>
-              {renderRepository(fork.ownerId, fork.repositoryId, fork.name)}
-            </div>
-          ))}
+          {view.forks.length > 0 && (
+            <ul className="resource-list">
+              {view.forks.map((fork) => (
+                <li key={fork.repositoryId} className="resource-list-row">
+                  {renderRepository(fork.ownerId, fork.repositoryId, fork.name)}
+                </li>
+              ))}
+            </ul>
+          )}
           {forkId && view.forks.some((fork) => fork.repositoryId === forkId) && (
             <div>{renderRepository(scope.subject, forkId, 'Open new fork')}</div>
           )}
@@ -465,9 +483,12 @@ function VersionWorkspace({
       {(full || section === 'commits') && (
         <article aria-label="Tags" className="grid gap-3 ui-panel">
           <h3 className="font-semibold">Tags</h3>
-          <ul className="divide-y">
+          <ul className="resource-list">
             {view.tags.map((tag) => (
-              <li key={tag.name} className="flex flex-wrap items-center gap-2 py-2 text-sm">
+              <li
+                key={tag.name}
+                className="resource-list-row flex flex-wrap items-center gap-2 text-sm"
+              >
                 <strong>{tag.name}</strong>
                 <span className="font-mono">{tag.commitId.slice(0, 8)}</span>
                 {view.canWrite && (
@@ -498,7 +519,15 @@ function VersionWorkspace({
       )}
 
       {(full || section === 'pulls') && (
-        <PullRequests scope={scope} view={view} baseBranch={branch} disabled={busy} send={send} />
+        <PullRequests
+          key={selectedPull ?? 'list'}
+          scope={scope}
+          view={view}
+          baseBranch={branch}
+          disabled={busy}
+          send={send}
+          selectedPull={selectedPull}
+        />
       )}
     </section>
   )
@@ -611,13 +640,14 @@ function DataEditor({
         />
       </label>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" disabled={disabled || !message.trim()}>
+        <Button size="sm" variant="default" type="submit" disabled={disabled || !message.trim()}>
           Commit &amp; push
         </Button>
         {existing && (
           <Button
+            size="sm"
             type="button"
-            variant="outline"
+            variant="destructive"
             disabled={disabled || !message.trim()}
             onClick={() =>
               send({
@@ -663,7 +693,13 @@ function NameForm({
         {label}
         <Input required value={name} onChange={(e) => setName(e.target.value)} />
       </label>
-      <Button className="w-fit" type="submit" disabled={disabled || !name.trim()}>
+      <Button
+        size="sm"
+        variant="default"
+        className="w-fit"
+        type="submit"
+        disabled={disabled || !name.trim()}
+      >
         {button}
       </Button>
     </form>
@@ -749,10 +785,12 @@ function PullRequests({
   baseBranch,
   disabled,
   send,
+  selectedPull,
 }: {
   scope: VersionScope
   view: VersionView
   baseBranch: VersionView['branches'][number]
+  selectedPull?: number
   disabled: boolean
   send: (intent: Intent) => void
 }) {
@@ -858,6 +896,8 @@ function PullRequests({
           Draft pull request
         </label>
         <Button
+          size="sm"
+          variant="default"
           type="submit"
           className="w-fit"
           disabled={
@@ -876,7 +916,12 @@ function PullRequests({
       )}
       {view.pulls.map(
         ({ request, changes, mergeable, currentBaseCommitId, currentHeadCommitId }) => (
-          <details className="ui-panel" key={request.id}>
+          <details
+            id={'pull-' + request.number}
+            open={selectedPull === request.number ? true : undefined}
+            className="ui-panel"
+            key={request.id}
+          >
             <summary className="cursor-pointer font-medium">
               #{request.number} {request.title} · {request.state}
               {request.draft ? ' · draft' : ''}
@@ -906,6 +951,8 @@ function PullRequests({
                   )}
                   <div className="flex flex-wrap gap-2">
                     <Button
+                      size="sm"
+                      variant="default"
                       disabled={disabled || !mergeable}
                       onClick={() =>
                         send({
@@ -918,6 +965,7 @@ function PullRequests({
                       Merge pull request
                     </Button>
                     <Button
+                      size="sm"
                       variant="outline"
                       disabled={disabled}
                       onClick={() =>
@@ -961,7 +1009,7 @@ function ConfirmAction({
       <DialogContent>
         <DialogTitle>{label}</DialogTitle>
         <DialogDescription>{description}</DialogDescription>
-        <Button disabled={disabled} onClick={confirm}>
+        <Button size="sm" variant="destructive" disabled={disabled} onClick={confirm}>
           Confirm {label}
         </Button>
       </DialogContent>
@@ -997,6 +1045,8 @@ function SyncFork({
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {head && (
         <Button
+          size="sm"
+          variant="default"
           className="w-fit"
           disabled={
             busy ||
@@ -1125,7 +1175,9 @@ function PullReviewPanel({
                 />{' '}
                 Draft
               </label>
-              <Button disabled={disabled}>Save pull request</Button>
+              <Button size="sm" variant="default" disabled={disabled}>
+                Save pull request
+              </Button>
             </form>
           </details>
           <NameForm
@@ -1166,6 +1218,8 @@ function PullReviewPanel({
               onChange={(e) => setReviewBody(e.target.value)}
             />
             <Button
+              size="sm"
+              variant="default"
               disabled={disabled || (scope.subject === request.authorId && verdict !== 'commented')}
             >
               Submit review
@@ -1193,7 +1247,9 @@ function PullReviewPanel({
               value={comment}
               onChange={(e) => setComment(e.target.value)}
             />
-            <Button disabled={disabled || !comment.trim()}>Add comment</Button>
+            <Button size="sm" variant="default" disabled={disabled || !comment.trim()}>
+              Add comment
+            </Button>
           </form>
         </>
       )}
@@ -1203,6 +1259,7 @@ function PullReviewPanel({
         currentHeadCommitId &&
         currentBaseCommitId !== currentHeadCommitId && (
           <Button
+            size="sm"
             variant="outline"
             disabled={disabled}
             onClick={() =>
@@ -1225,6 +1282,7 @@ function PullReviewPanel({
           currentBaseCommitId !== request.base.headCommitId ||
           currentHeadCommitId !== request.head.headCommitId) && (
           <Button
+            size="sm"
             variant="outline"
             disabled={disabled}
             onClick={() =>
@@ -1311,7 +1369,7 @@ function MetadataPanel({
                 Topics (comma separated)
                 <Input value={topics} onChange={(e) => setTopics(e.target.value)} />
               </label>
-              <Button className="w-fit" disabled={busy}>
+              <Button size="sm" variant="default" className="w-fit" disabled={busy}>
                 Save topics
               </Button>
             </form>
@@ -1331,6 +1389,8 @@ function MetadataPanel({
                 <Textarea value={properties} onChange={(e) => setProperties(e.target.value)} />
               </label>
               <Button
+                size="sm"
+                variant="default"
                 className="w-fit"
                 disabled={busy || rows.some((p) => !p.name.trim() || !p.value.trim())}
               >
@@ -1338,6 +1398,7 @@ function MetadataPanel({
               </Button>
             </form>
             <Button
+              size="sm"
               className="w-fit"
               variant="outline"
               disabled={busy || (!head && !metadata.isTemplate)}
@@ -1368,7 +1429,12 @@ function MetadataPanel({
                   New repository name
                   <Input required value={name} onChange={(e) => setName(e.target.value)} />
                 </label>
-                <Button disabled={busy || !name.trim()} className="w-fit">
+                <Button
+                  size="sm"
+                  variant="default"
+                  disabled={busy || !name.trim()}
+                  className="w-fit"
+                >
                   Use this template
                 </Button>
                 <p className="text-xs text-muted-foreground">

@@ -98,7 +98,7 @@ export function RepositoryActivity({
             簽到日期
             <Input type="date" name="day" />
           </label>
-          <Button type="submit" variant="outline">
+          <Button size="sm" type="submit" variant="outline">
             篩選紀錄
           </Button>
         </form>

@@ -1,7 +1,7 @@
 import { lazy, Suspense, type ComponentProps } from 'react'
 
 const MiniAppAccess = lazy(async () => ({
-  default: (await import('../../features/iam')).MiniAppAccess,
+  default: (await import('../../features/iam/authorization')).MiniAppAccess,
 }))
 
 const MiniAppShell = lazy(() => import('./workspace-shell'))

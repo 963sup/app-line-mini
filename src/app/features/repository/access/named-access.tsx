@@ -65,6 +65,7 @@ export function NamedAccess({
             <p key={grant.uid}>
               {grant.uid} · {grant.role}{' '}
               <Button
+                size="sm"
                 variant="outline"
                 disabled={change.isPending}
                 onClick={() =>
@@ -102,6 +103,7 @@ export function NamedAccess({
                 {reader} · 摘要讀取{' '}
                 {data.alsoHasAccess.includes(reader) && <small>撤回後仍有其他有效授權。</small>}
                 <Button
+                  size="sm"
                   variant="outline"
                   disabled={change.isPending}
                   onClick={() =>
@@ -154,7 +156,12 @@ export function NamedAccess({
                   ))}
                 </NativeSelect>
               </label>
-              <Button type="submit" disabled={change.isPending || !uid.trim()}>
+              <Button
+                size="sm"
+                variant="default"
+                type="submit"
+                disabled={change.isPending || !uid.trim()}
+              >
                 {role === 'summary' ? '授予讀取權' : '儲存協作角色'}
               </Button>
             </form>

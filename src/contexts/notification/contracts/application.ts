@@ -12,3 +12,11 @@ export { markVisibleAnnouncementRead } from '../application/commands/inbox/mark-
 
 export { receiveIssueMention } from '../application/event-handlers/inbox/receive-issue-mention.ts'
 export type { IssueMentionDependencies } from '../application/ports/out/inbox/issue-mention.ts'
+
+export { receiveCollaboration } from '../application/event-handlers/inbox/receive-collaboration.ts'
+export type { CollaborationDependencies } from '../application/ports/out/inbox/collaboration.ts'
+export type { CollaborationFact } from '../domain/inbox/collaboration.ts'
+export { changeWatch, legacyWatch } from '../domain/subscription/repository-watch.ts'
+export type { WatchChange, ActiveWatch } from '../domain/subscription/repository-watch.ts'
+
+export { manageWatch } from '../application/commands/subscription/manage-watch.ts'

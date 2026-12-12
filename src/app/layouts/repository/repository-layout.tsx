@@ -60,7 +60,7 @@ function RepositoryShell({
       <Alert variant="destructive">
         <AlertDescription className="flex flex-wrap items-center gap-2">
           {failureText(query.error)}
-          <Button variant="outline" onClick={() => void query.refetch()}>
+          <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
             重試
           </Button>
         </AlertDescription>
@@ -90,8 +90,8 @@ function RepositoryShell({
       )}
       <header className="grid gap-2">
         {backLink}
-        <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-          <h1 className="min-w-0">{entry.name}</h1>
+        <div className="flex min-w-0 flex-wrap items-center gap-2">
+          <h1 className="min-w-0 basis-full sm:basis-auto sm:mr-2">{entry.name}</h1>
           <Suspense fallback={null}>
             <RepositoryWatch subject={subject} repositoryId={repositoryId} />
           </Suspense>

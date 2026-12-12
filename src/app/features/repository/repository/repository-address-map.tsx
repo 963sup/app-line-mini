@@ -134,6 +134,8 @@ export function RepositoryAddressMap({
       </p>
       <div ref={container} className="h-80 w-full" aria-label="Google 地圖選址" />
       <Button
+        size="sm"
+        variant="default"
         type="button"
         className="w-fit"
         disabled={!selected}

@@ -1,6 +1,8 @@
 import { isSupersededVersion, type VersionedOccurrence } from '../../../../core/event/fact.ts'
 import type { NoticeState } from './notice-state.ts'
 
+export type CollaborationReason = 'mention' | 'participation' | 'subscription' | 'watch' | 'review'
+
 type Flags = { read: boolean; saved: boolean; done: boolean }
 
 /** 以來源儲存庫、Issue 及接收者定位通知串，版本與時間用於辨識重送及重新訂閱。 */
@@ -14,8 +16,10 @@ export type ThreadState = VersionedOccurrence &
   Flags & {
     subscribed: boolean
     subscribedSince?: number
+    resourceSubscribed?: boolean
     mentionRevision?: number
-    reason?: 'assignment' | 'mention'
+    collaborationRevision?: number
+    reason?: 'assignment' | CollaborationReason
   }
 
 export function applyAssignment(
@@ -31,6 +35,7 @@ export function applyAssignment(
   return {
     ...current,
     ...event,
+    ...(current?.resourceSubscribed === false && { resourceSubscribed: true }),
     occurredAt: Math.max(current?.occurredAt ?? 0, event.occurredAt),
     ...(current?.reason && {
       reason: event.occurredAt >= current.occurredAt ? ('assignment' as const) : current.reason,
@@ -47,9 +52,18 @@ export function changeThreadFlags(
   currentSubscription: boolean | undefined,
   { field, value }: Pick<NoticeState, 'field' | 'value'>,
   now: number,
+  resourceSubscribed?: boolean,
 ) {
-  if (field === 'subscribed' && value && currentSubscription === false)
-    return { subscribed: true, subscribedSince: now }
+  if (
+    field === 'subscribed' &&
+    value &&
+    (currentSubscription === false || resourceSubscribed === false)
+  )
+    return {
+      subscribed: true,
+      subscribedSince: now,
+      ...(resourceSubscribed === false ? { resourceSubscribed: true } : {}),
+    }
   return { [field]: value }
 }
 
@@ -68,6 +82,7 @@ export function applyMention(
     ...current,
     version: current?.version ?? 0,
     mentionRevision: event.contentRevision,
+    ...(current?.resourceSubscribed === false && { resourceSubscribed: true }),
     occurredAt: Math.max(current?.occurredAt ?? 0, event.occurredAt),
     reason:
       !current || event.occurredAt >= current.occurredAt

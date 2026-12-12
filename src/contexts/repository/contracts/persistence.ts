@@ -101,3 +101,9 @@ export type {
 } from '../application/ports/out/issue/edit-issue.ts'
 
 export { canEditIssueContent } from '../domain/issue/issue.ts'
+
+export { collaborationEvent } from '../domain/repository/collaboration-event.ts'
+export type {
+  CollaborationEvent,
+  CollaborationResourceKind,
+} from '../domain/repository/collaboration-event.ts'

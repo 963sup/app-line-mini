@@ -88,7 +88,13 @@ export function RepositoryAccessSettings({
   return (
     <section aria-label="Repository 存取設定" className="grid gap-2 px-2 py-1 text-sm">
       {!section && (
-        <Button type="button" aria-expanded={open} onClick={() => setExpanded(!open)}>
+        <Button
+          size="sm"
+          variant="outline"
+          type="button"
+          aria-expanded={open}
+          onClick={() => setExpanded(!open)}
+        >
           {fixedRepositoryId ? '管理團隊授權' : 'Repository 存取設定'}
         </Button>
       )}
@@ -96,7 +102,7 @@ export function RepositoryAccessSettings({
       {open && settings.isError && (
         <p role="alert">
           {failureText(settings.error)}{' '}
-          <Button type="button" onClick={() => void settings.refetch()}>
+          <Button size="sm" variant="outline" type="button" onClick={() => void settings.refetch()}>
             重試
           </Button>
         </p>
@@ -131,7 +137,7 @@ export function RepositoryAccessSettings({
                   ))}
                 </NativeSelect>
               </label>
-              <Button type="submit" disabled={busy}>
+              <Button size="sm" variant="default" type="submit" disabled={busy}>
                 儲存基礎權限
               </Button>
             </form>
@@ -203,7 +209,12 @@ export function RepositoryAccessSettings({
                   ))}
                 </NativeSelect>
               </label>
-              <Button type="submit" disabled={!selected || !teamId || busy}>
+              <Button
+                size="sm"
+                variant="default"
+                type="submit"
+                disabled={!selected || !teamId || busy}
+              >
                 {assigned &&
                 (selected?.teamRoles.find((team) => team.id === teamId)?.role ?? 'read') ===
                   teamRole

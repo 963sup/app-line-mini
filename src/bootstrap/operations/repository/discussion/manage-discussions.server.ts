@@ -4,6 +4,7 @@ import { adminFirestore } from '../../../../infrastructure/integrations/firebase
 import { firestoreRepositoryScope } from '../access.server.ts'
 import { manageDiscussions } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreDiscussions } from '../../../dependencies/repository/firestore/discussions.server.ts'
+import { repositoryEventBus } from '../../../events/repository-event-bus.server.ts'
 import type { DiscussionCommand } from '../../../../contexts/repository/contracts/application.ts'
 export async function manageDiscussionsForActor(
   actor: Principal,
@@ -17,10 +18,14 @@ export async function manageDiscussionsForActor(
   return manageDiscussions(
     access.canManage,
     intent,
-    firestoreDiscussions(db, {
-      ...access,
-      repositoryId: intent.repositoryId,
-      subject: actor.subject,
-    }).submit,
+    firestoreDiscussions(
+      db,
+      {
+        ...access,
+        repositoryId: intent.repositoryId,
+        subject: actor.subject,
+      },
+      repositoryEventBus(),
+    ).submit,
   )
 }

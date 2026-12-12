@@ -12,8 +12,18 @@ test('個人庫關注依本人授權，重送保留訂閱起點，取消後隱�
   await db.doc('repositories/r').set({ ownerId: 'owner', name: 'test', nameKey: 'test' })
   assert.equal((await repositorySubscription(db, 'other', 'r', true)).status, 'not-found')
   const query = (value?: boolean) => repositorySubscription(db, 'owner', 'r', value)
-  assert.deepEqual(await query(), { status: 'ok', watching: false, recent: [] })
-  assert.deepEqual(await query(true), { status: 'ok', watching: true, recent: [] })
+  assert.deepEqual(await query(), {
+    status: 'ok',
+    watching: false,
+    recent: [],
+    policy: { mode: 'participating' },
+  })
+  assert.deepEqual(await query(true), {
+    status: 'ok',
+    watching: true,
+    recent: [],
+    policy: { mode: 'legacy-closures' },
+  })
   const subscriptions = db.collection('repositorySubscriptions')
   const initial = await subscriptions.get()
   assert.equal(initial.size, 1)
@@ -45,7 +55,12 @@ test('個人庫關注依本人授權，重送保留訂閱起點，取消後隱�
     replayed.docs.map((doc) => [doc.id, doc.get('since')]),
     [[record.id, since]],
   )
-  assert.deepEqual(await query(false), { status: 'ok', watching: false, recent: [] })
+  assert.deepEqual(await query(false), {
+    status: 'ok',
+    watching: false,
+    recent: [],
+    policy: { mode: 'participating' },
+  })
   assert.deepEqual(await repositories.namedAccess('owner', people), {
     status: 'ok',
     watchers: [],

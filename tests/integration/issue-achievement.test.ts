@@ -93,7 +93,10 @@ test('成就消費失敗仍提交 Issue 與 Run，重啟後並行重送只授予
     'completed',
   )
   assert.equal((await repo.collection('actionRuns').get()).size, 1)
-  assert.equal((await repo.collection('events').get()).size, 1)
+  assert.deepEqual(
+    (await repo.collection('events').get()).docs.map((doc) => doc.get('type')).sort(),
+    ['issue.closed', 'issue.created'],
+  )
   assert.equal((await db.collection('repositoryEventDeliveries').get()).size, 1)
   const badge = db.doc('users/owner/achievements/first-completed-issue')
   assert.equal((await badge.get()).exists, false)

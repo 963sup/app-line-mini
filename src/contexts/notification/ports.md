@@ -2,7 +2,7 @@
 
 [收件匣查詢](application/queries/inbox/read-inbox.ts)按讀者逐頁解析可見來源。設定命令提交所選欄位的目標值；取消／重新訂閱之間的舊事件不能重新開啟 Thread。來源刪除時以同一 TransactionScope 交給 Notification 清理，提交失敗時一起回滾。[清理驗收](../../../tests/integration/resource-lifecycle.test.ts)
 
-Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及狀態異動都先以通知串的庫識別做候選查核，再由 Repository 核對 Issue 實際歸屬與當前讀權。Dashboard 未讀數採用已授權的第一頁，只有存在續頁時才顯示下限。
+Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及狀態異動都先以通知串的庫識別做候選查核，再由 Repository 核對來源資源實際歸屬與當前讀權。Dashboard 未讀數採用已授權的第一頁，只有存在續頁時才顯示下限。
 
 | 能力與用例       | 操作者、資源、授權及狀態效果                                                                                            | 模型／用例、入口或 Port                                                                                                                                                                    | Adapter／組裝與驗收                                                                                                                                     |
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -20,3 +20,5 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 群組 Issue 關閉事件的入列與重送資格由 [Notification 接線](../../bootstrap/operations/notification/line-group-delivery.server.ts)管理。Interaction 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前公開、封存狀態。
 
 [Issue 新提及](application/event-handlers/inbox/receive-issue-mention.ts) 透過 [Port](application/ports/out/inbox/issue-mention.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。 [驗收](../../../tests/integration/issue-edit-notification.test.ts)
+
+[協作消費](application/event-handlers/inbox/receive-collaboration.ts) 透過 [Port](application/ports/out/inbox/collaboration.ts) 分頁查取來源參與、訂閱及 Watch 候選，核對來源讀權後在同筆交易更新 Thread 與待投遞游標。[Watch 用例](application/commands/subscription/manage-watch.ts) 依政策及原有訂閱關係寫入。[交易驗收](../../../tests/integration/repository-collaboration-notifications.test.ts)

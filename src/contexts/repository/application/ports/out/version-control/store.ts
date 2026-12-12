@@ -4,6 +4,7 @@ import type { Fork } from '../../../../domain/fork/fork.ts'
 import type { Tag } from '../../../../domain/tags/tag.ts'
 import type { RepositoryMetadata, MetadataIntent } from '../../../../domain/repository/metadata.ts'
 import type { ReviewIntent } from '../../../../domain/pull/review.ts'
+import type { CollaborationEvent } from '../../../../domain/repository/collaboration-event.ts'
 import type { PullRequest } from '../../../../domain/pull/pull-request.ts'
 
 /** Repository ownership and IAM decisions from the same current transaction. */
@@ -31,6 +32,7 @@ export type VersionState = {
 
 /** Pins ownership as well as the two HEADs; a transfer invalidates outstanding proposals. */
 export type StoredPull = {
+  collaborationRevision?: number
   request: PullRequest
   baseOwnerId: string
   baseGeneration: number
@@ -155,6 +157,7 @@ export type VersionReader = {
 
 /** Specific atomic write plan; adapters may not commit a partial plan. */
 export type VersionWrite = {
+  event?: CollaborationEvent
   states: VersionState[]
   metadata?: RepositoryMetadata
   receipt: VersionReceipt

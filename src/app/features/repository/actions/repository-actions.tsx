@@ -100,7 +100,12 @@ export function RepositoryActions({
       <h2>{runId ? 'Run details' : 'Actions'}</h2>
       {status && <p role="status">{status}</p>}
       {mutation.isError && pending && (
-        <Button disabled={mutation.isPending} onClick={() => mutation.mutate(pending)}>
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={mutation.isPending}
+          onClick={() => mutation.mutate(pending)}
+        >
           重試原請求
         </Button>
       )}
@@ -151,6 +156,8 @@ export function RepositoryActions({
                   )}
                   {branch && (
                     <Button
+                      size="sm"
+                      variant="default"
                       className="w-fit"
                       disabled={busy}
                       onClick={() =>
@@ -179,109 +186,121 @@ export function RepositoryActions({
           尚無執行紀錄
         </p>
       ) : (
-        query.data.map((run) => (
-          <article key={run.trigger.id} className="grid gap-2 ui-panel">
-            <h3 className="font-medium">
-              {findWorkflow(run.workflow)?.name ?? run.workflow} · v{run.workflowVersion}
-            </h3>
-            {!runId &&
-              renderRun?.(
-                run.trigger.id,
-                new Date(run.trigger.occurredAt).toLocaleString() +
-                  ' · ' +
-                  (run.conclusion ?? 'queued'),
-              )}
-            {runId && (
-              <>
-                <p>觸發事件：{run.trigger.type}</p>
-                <p>
-                  {new Date(run.trigger.occurredAt).toLocaleString()} · {run.conclusion ?? 'queued'}
-                </p>
-                {'attempts' in run && (
-                  <>
-                    <p className="break-all text-sm">
-                      {run.trigger.ref} · {run.trigger.commitId}
-                    </p>
-                    <h4 className="font-semibold">Attempts / Jobs</h4>
-                    <ol className="grid gap-2">
-                      {run.attempts.map((attempt) => (
-                        <li key={attempt.number} className="grid gap-1 rounded border p-2 text-sm">
-                          <strong>
-                            Attempt {attempt.number} · {attempt.conclusion ?? attempt.status}
-                          </strong>
-                          <p>Job: Snapshot inventory · Step: Read pinned snapshot</p>
-                          {attempt.startedAt !== undefined && attempt.completedAt !== undefined && (
-                            <p>{Math.max(0, attempt.completedAt - attempt.startedAt)} ms</p>
-                          )}
-                          {attempt.log && <p>Log: {attempt.log}</p>}
-                          {attempt.artifact && (
-                            <details>
-                              <summary>Artifact: inventory.json</summary>
-                              <pre className="whitespace-pre-wrap break-all">
-                                {JSON.stringify(attempt.artifact, null, 2)}
-                              </pre>
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => {
-                                  const url = URL.createObjectURL(
-                                    new Blob([JSON.stringify(attempt.artifact, null, 2)], {
-                                      type: 'application/json',
-                                    }),
-                                  )
-                                  const a = document.createElement('a')
-                                  a.href = url
-                                  a.download = 'inventory.json'
-                                  a.click()
-                                  setTimeout(() => URL.revokeObjectURL(url), 1000)
-                                }}
-                              >
-                                Download artifact
-                              </Button>
-                            </details>
-                          )}
-                        </li>
-                      ))}
-                    </ol>
-                    {settings.data?.canRun && run.attempts.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
-                        {run.conclusion === null ? (
-                          <Button
-                            variant="outline"
-                            disabled={busy}
-                            onClick={() =>
-                              send({
-                                action: 'cancel',
-                                runId: run.trigger.id,
-                                expectedAttempt: run.attempts.at(-1)!.number,
-                              })
-                            }
-                          >
-                            Cancel workflow
-                          </Button>
-                        ) : (
-                          <Button
-                            variant="outline"
-                            disabled={busy || !settings.data.enabled || run.attempts.length >= 10}
-                            onClick={() =>
-                              send({
-                                action: 'rerun',
-                                runId: run.trigger.id,
-                                expectedAttempt: run.attempts.at(-1)!.number,
-                              })
-                            }
-                          >
-                            Re-run workflow
-                          </Button>
-                        )}
-                      </div>
-                    )}
-                  </>
+        <div className={runId ? 'grid gap-2' : 'resource-list'}>
+          {query.data.map((run) => (
+            <article
+              key={run.trigger.id}
+              className={runId ? 'grid gap-2 ui-panel' : 'grid gap-2 resource-list-row'}
+            >
+              <h3 className="font-medium">
+                {findWorkflow(run.workflow)?.name ?? run.workflow} · v{run.workflowVersion}
+              </h3>
+              {!runId &&
+                renderRun?.(
+                  run.trigger.id,
+                  new Date(run.trigger.occurredAt).toLocaleString() +
+                    ' · ' +
+                    (run.conclusion ?? 'queued'),
                 )}
-              </>
-            )}
-          </article>
-        ))
+              {runId && (
+                <>
+                  <p>觸發事件：{run.trigger.type}</p>
+                  <p>
+                    {new Date(run.trigger.occurredAt).toLocaleString()} ·{' '}
+                    {run.conclusion ?? 'queued'}
+                  </p>
+                  {'attempts' in run && (
+                    <>
+                      <p className="break-all text-sm">
+                        {run.trigger.ref} · {run.trigger.commitId}
+                      </p>
+                      <h4 className="font-semibold">Attempts / Jobs</h4>
+                      <ol className="grid gap-2">
+                        {run.attempts.map((attempt) => (
+                          <li
+                            key={attempt.number}
+                            className="grid gap-1 rounded border p-2 text-sm"
+                          >
+                            <strong>
+                              Attempt {attempt.number} · {attempt.conclusion ?? attempt.status}
+                            </strong>
+                            <p>Job: Snapshot inventory · Step: Read pinned snapshot</p>
+                            {attempt.startedAt !== undefined &&
+                              attempt.completedAt !== undefined && (
+                                <p>{Math.max(0, attempt.completedAt - attempt.startedAt)} ms</p>
+                              )}
+                            {attempt.log && <p>Log: {attempt.log}</p>}
+                            {attempt.artifact && (
+                              <details>
+                                <summary>Artifact: inventory.json</summary>
+                                <pre className="whitespace-pre-wrap break-all">
+                                  {JSON.stringify(attempt.artifact, null, 2)}
+                                </pre>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => {
+                                    const url = URL.createObjectURL(
+                                      new Blob([JSON.stringify(attempt.artifact, null, 2)], {
+                                        type: 'application/json',
+                                      }),
+                                    )
+                                    const a = document.createElement('a')
+                                    a.href = url
+                                    a.download = 'inventory.json'
+                                    a.click()
+                                    setTimeout(() => URL.revokeObjectURL(url), 1000)
+                                  }}
+                                >
+                                  Download artifact
+                                </Button>
+                              </details>
+                            )}
+                          </li>
+                        ))}
+                      </ol>
+                      {settings.data?.canRun && run.attempts.length > 0 && (
+                        <div className="flex flex-wrap gap-2">
+                          {run.conclusion === null ? (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={busy}
+                              onClick={() =>
+                                send({
+                                  action: 'cancel',
+                                  runId: run.trigger.id,
+                                  expectedAttempt: run.attempts.at(-1)!.number,
+                                })
+                              }
+                            >
+                              Cancel workflow
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              disabled={busy || !settings.data.enabled || run.attempts.length >= 10}
+                              onClick={() =>
+                                send({
+                                  action: 'rerun',
+                                  runId: run.trigger.id,
+                                  expectedAttempt: run.attempts.at(-1)!.number,
+                                })
+                              }
+                            >
+                              Re-run workflow
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </>
+              )}
+            </article>
+          ))}
+        </div>
       )}
       <Button className="w-fit" variant="outline" size="sm" onClick={() => void query.refetch()}>
         Refresh runs

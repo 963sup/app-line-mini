@@ -1,3 +1,4 @@
+import { Star } from 'lucide-react'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Input } from '@/shadcn/components/ui/input'
@@ -38,7 +39,10 @@ export function RepositoryStar({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   if (!query.data.summary) return null
@@ -70,15 +74,17 @@ export function StarToggle({
   return (
     <div>
       <Button
+        size="sm"
         variant="outline"
         aria-pressed={starred}
         disabled={change.isPending}
         onClick={() => change.mutate(!starred)}
       >
+        <Star aria-hidden="true" className={starred ? 'fill-current' : undefined} />
         {count === undefined
           ? starred
-            ? '★ Starred'
-            : '☆ Star'
+            ? 'Starred'
+            : 'Star'
           : (starred ? '取消星標' : '加星') + ' · ' + count}
       </Button>
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
@@ -131,7 +137,9 @@ export function ProfileStars({
     return (
       <p role="alert">
         {failureText(query.error)}
-        <Button onClick={() => void query.refetch()}>重試</Button>
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   const rows = (query.data.repositories ?? [])
@@ -174,7 +182,12 @@ export function ProfileStars({
                   : [...(catalog.data ?? [])].reverse()
                 ).map((n) => (
                   <li key={n}>
-                    <Button type="button" onClick={() => filter('list', n)}>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      type="button"
+                      onClick={() => filter('list', n)}
+                    >
                       {n}
                     </Button>
                   </li>
@@ -194,7 +207,12 @@ export function ProfileStars({
               清單名稱{' '}
               <Input maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
             </label>
-            <Button type="submit" disabled={!name.trim() || change.isPending}>
+            <Button
+              size="sm"
+              variant="default"
+              type="submit"
+              disabled={!name.trim() || change.isPending}
+            >
               建立清單
             </Button>
           </form>
@@ -250,9 +268,9 @@ export function ProfileStars({
       </div>
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {rows.length ? (
-        <ul>
+        <ul className="resource-list">
           {rows.map((row) => (
-            <li key={row.id} className="grid gap-2 border-b py-3">
+            <li key={row.id} className="resource-list-row grid gap-2">
               {renderLink(row)}
               {row.description && <p>{row.description}</p>}
               <small>

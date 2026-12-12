@@ -10,6 +10,20 @@ type VisibleIssues = (
   input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
   subject: string,
 ) => Promise<ReadonlyMap<string, ReadableIssueSource>>
+type ResourceSource = {
+  repositoryId: string
+  ownerId: string
+  repositoryName: string
+  number: number
+  title: string
+}
+type VisibleResource = (
+  scope: TransactionScope,
+  kind: 'pull' | 'discussion',
+  repositoryId: string,
+  resourceId: string,
+  subject: string,
+) => Promise<ResourceSource | undefined>
 import { changeThreadFlags } from '../../../../contexts/notification/contracts/persistence.ts'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import {
@@ -31,24 +45,41 @@ import type {
 export function firestoreInbox(
   readRepositorySummary: RepositorySummaryReader,
   readVisibleIssueSources: VisibleIssues,
+  readVisibleResource: VisibleResource,
   db: Firestore,
   subject: string,
 ) {
   const threads = db.collection('notificationThreads')
   function sources(tx: Transaction, docs: readonly DocumentSnapshot[]) {
     const byRepository = new Map<string, string[]>()
+    const valid = (id: unknown): id is string => typeof id === 'string' && !!id && !id.includes('/')
     for (const doc of docs) {
-      const repositoryId = doc.get('repositoryId')
-      const issueId = doc.get('issueId')
-      if (typeof repositoryId !== 'string' || !repositoryId || repositoryId.includes('/')) continue
-      if (typeof issueId !== 'string' || !issueId || issueId.includes('/')) continue
+      const repositoryId = doc.get('repositoryId'),
+        issueId = doc.get('issueId')
+      if (doc.get('resourceKind') !== undefined || !valid(repositoryId) || !valid(issueId)) continue
       const hints = byRepository.get(repositoryId)
       if (hints) hints.push(issueId)
       else byRepository.set(repositoryId, [issueId])
     }
-    return withFirestoreTransactionScope(db, tx, (scope) =>
-      readVisibleIssueSources(scope, { byRepository }, subject),
-    )
+    return withFirestoreTransactionScope(db, tx, async (scope) => {
+      const issues = await readVisibleIssueSources(scope, { byRepository }, subject)
+      const rows = await Promise.all(
+        docs.map(async (doc) => {
+          const repositoryId = doc.get('repositoryId'),
+            kind = doc.get('resourceKind')
+          if (!valid(repositoryId)) return
+          if (kind === undefined) {
+            const issue = issues.get(doc.get('issueId'))
+            return issue?.repositoryId === repositoryId ? ([doc.id, issue] as const) : undefined
+          }
+          const id = doc.get('resourceId')
+          if ((kind !== 'pull' && kind !== 'discussion') || !valid(id)) return
+          const source = await readVisibleResource(scope, kind, repositoryId, id, subject)
+          return source?.repositoryId === repositoryId ? ([doc.id, source] as const) : undefined
+        }),
+      )
+      return new Map<string, ResourceSource>(rows.filter((row) => row !== undefined))
+    })
   }
   async function watchedRepositories() {
     return db.runTransaction(
@@ -91,12 +122,13 @@ export function firestoreInbox(
     const query = threads
       .where('recipientId', '==', subject)
       .where(subscriptions ? 'subscribed' : 'done', '==', subscriptions)
-      .select('issueId', 'repositoryId')
+      .select('issueId', 'repositoryId', 'resourceKind', 'resourceId', 'resourceSubscribed')
     let page = await query.limit(100).get()
     for (;;) {
       const visible = await db.runTransaction((tx) => sources(tx, page.docs), { readOnly: true })
       for (const doc of page.docs) {
-        const issue = visible.get(doc.get('issueId'))
+        if (subscriptions && doc.get('resourceSubscribed') === false) continue
+        const issue = visible.get(doc.id)
         if (!issue || issue.repositoryId !== doc.get('repositoryId')) continue
         const entry = counts.get(issue.repositoryId) ?? {
           ownerId: issue.ownerId,
@@ -148,8 +180,9 @@ export function firestoreInbox(
       snapshotTime ??= page.readTime
       const visible = await db.runTransaction((tx) => sources(tx, page.docs), { readOnly: true })
       for (const doc of page.docs) {
+        if (view === 'subscriptions' && doc.get('resourceSubscribed') === false) continue
         const { issueId, version, occurredAt, read, saved, done, repositoryId } = doc.data()
-        const issue = visible.get(issueId)
+        const issue = visible.get(doc.id)
         if (!issue || issue.repositoryId !== repositoryId) continue
         if (
           needle &&
@@ -159,9 +192,12 @@ export function firestoreInbox(
         if (notices.length === 40) return { notices, nextCursor }
         notices.push({
           subscribed: doc.get('subscribed'),
+          ...(doc.get('resourceSubscribed') === false && { resourceSubscribed: false }),
           ...(doc.get('reason') && { reason: doc.get('reason') }),
           threadId: doc.id,
-          issueId,
+          ...(doc.get('resourceKind')
+            ? { resourceKind: doc.get('resourceKind'), resourceId: doc.get('resourceId') }
+            : { issueId }),
           version,
           occurredAt,
           read,
@@ -189,14 +225,18 @@ export function firestoreInbox(
       const docs = await tx.getAll(...intent.threadIds.map((id) => threads.doc(id)))
       if (docs.some((doc) => !doc.exists || doc.get('recipientId') !== subject)) return false
       const visible = await sources(tx, docs)
-      if (
-        docs.some(
-          (doc) => visible.get(doc.get('issueId'))?.repositoryId !== doc.get('repositoryId'),
-        )
-      )
+      if (docs.some((doc) => visible.get(doc.id)?.repositoryId !== doc.get('repositoryId')))
         return false
       for (const doc of docs)
-        tx.update(doc.ref, changeThreadFlags(doc.get('subscribed'), intent, Date.now()))
+        tx.update(
+          doc.ref,
+          changeThreadFlags(
+            doc.get('subscribed'),
+            intent,
+            Date.now(),
+            doc.get('resourceSubscribed'),
+          ),
+        )
       return true
     })
   return { read, set }

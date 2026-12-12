@@ -43,7 +43,10 @@ export function RepositoryWiki({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   if (!query.data) return <p role="status">找不到可讀的 Wiki 頁面或版本。</p>
@@ -149,11 +152,17 @@ function WikiForm({
           onChange={(event) => setContent(event.target.value)}
         />
       </label>
-      <Button type="button" aria-expanded={preview} onClick={() => setPreview(!preview)}>
+      <Button
+        size="sm"
+        variant="outline"
+        type="button"
+        aria-expanded={preview}
+        onClick={() => setPreview(!preview)}
+      >
         Markdown 預覽
       </Button>
       {preview && <RepositoryMarkdown content={content} label="Markdown 預覽" />}
-      <Button type="submit" disabled={mutation.isPending}>
+      <Button size="sm" variant="default" type="submit" disabled={mutation.isPending}>
         {current ? '儲存 Wiki 修訂' : '建立 Wiki 頁面'}
       </Button>
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
@@ -192,7 +201,7 @@ function RenameWiki({
         新 Wiki 路徑
         <Input name="newSlug" required maxLength={100} />
       </label>
-      <Button type="submit" disabled={mutation.isPending}>
+      <Button size="sm" variant="outline" type="submit" disabled={mutation.isPending}>
         變更 Wiki 路徑
       </Button>
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}

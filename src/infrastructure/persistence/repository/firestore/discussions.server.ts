@@ -1,5 +1,14 @@
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 import type { Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import type {
+  RepositoryEventBus,
+  CollaborationEvent,
+} from '../../../../contexts/repository/contracts/index.ts'
+import {
+  withFirestoreTransactionScope,
+  firestoreTransaction,
+} from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 type ReadableMentions = (
   db: Firestore,
   tx: Transaction,
@@ -12,6 +21,7 @@ type IssueProvider = (
 
 import {
   canPostDiscussionComment,
+  collaborationEvent,
   canReactToDiscussionComment,
   changeDiscussion,
   changeDiscussionComment,
@@ -40,6 +50,7 @@ type Discussion = Omit<DiscussionSummary, 'id'> & {
   authorId: string
   createdAt?: number
   mentionedUserIds?: string[]
+  collaborationRevision?: number
 }
 type Category = Omit<DiscussionCategory, 'id'> & { repositoryId: string }
 
@@ -51,8 +62,10 @@ export function firestoreDiscussions(
   firestoreRepositories: RepositoryProvider,
   readableMentions: ReadableMentions,
   firestoreIssues: IssueProvider,
+  publisher: Pick<RepositoryEventBus<TransactionScope>, 'publish'>,
   db: Firestore,
   scope: RepositoryScope,
+  bus?: RepositoryEventBus<TransactionScope>,
 ) {
   const { repositoryId, subject } = scope
   const discussions = db.collection('discussions')
@@ -176,8 +189,14 @@ export function firestoreDiscussions(
       ),
   }
 
-  const submit: SubmitDiscussion = (command) =>
-    db.runTransaction(async (transaction) => {
+  const publish = async (transaction: Transaction, event: CollaborationEvent) => {
+    await withFirestoreTransactionScope(db, transaction, (atomic) =>
+      (bus ?? publisher).publish(atomic, event),
+    )
+    return event
+  }
+  const submit: SubmitDiscussion = async (command) => {
+    const committed = await db.runTransaction(async (transaction) => {
       const repository = await repositories.scope(
         transaction,
         scope,
@@ -242,10 +261,25 @@ export function firestoreDiscussions(
           authorId: subject,
           ...(mentionedUserIds.length ? { mentionedUserIds } : {}),
           createdAt: now,
+          collaborationRevision: 1,
           lastActivityAt: now,
           ...initialDiscussionState(category.get('format')),
         } satisfies Discussion)
-        return true
+        return publish(
+          transaction,
+          collaborationEvent({
+            type: 'discussion.created',
+            repositoryId,
+            resourceKind: 'discussion',
+            resourceId: id,
+            number,
+            actorId: subject,
+            occurredAt: now,
+            collaborationRevision: 1,
+            mentionedUserIds,
+            participantIds: [],
+          }),
+        )
       }
       const reference = discussions.doc(command.discussionId)
       const current = (await transaction.get(reference)).data() as Discussion | undefined
@@ -300,6 +334,7 @@ export function firestoreDiscussions(
         if (!canPostDiscussionComment(current, parentKind)) return false
         const now = Date.now()
         const mentions = await readableMentions(db, transaction, repositoryId, command.body)
+        const collaborationRevision = (current.collaborationRevision ?? 0) + 1
         transaction.create(comment, {
           body: command.body,
           ...(mentions.length ? { mentionedUserIds: mentions } : {}),
@@ -308,11 +343,29 @@ export function firestoreDiscussions(
           ...(command.parentId ? { parentId: command.parentId } : {}),
           authorId: subject,
           createdAt: now,
+          collaborationRevision,
         })
         transaction.update(reference, {
           lastActivityAt: Math.max(now, current.lastActivityAt ?? 0),
+          collaborationRevision,
         })
-        return true
+        return publish(
+          transaction,
+          collaborationEvent({
+            type: 'discussion.commented',
+            repositoryId,
+            resourceKind: 'discussion',
+            resourceId: reference.id,
+            number: current.number,
+            actorId: subject,
+            occurredAt: now,
+            collaborationRevision,
+            mentionedUserIds: mentions,
+            participantIds: [current.authorId, parent?.get('authorId')].filter(
+              (id): id is string => typeof id === 'string' && !!id,
+            ),
+          }),
+        )
       }
       if (command.action === 'add-reaction' || command.action === 'remove-reaction') {
         const comment = reference.collection('comments').doc(command.commentId)
@@ -371,9 +424,82 @@ export function firestoreDiscussions(
           reference.collection('comments').doc(command.commentId),
         )
         if (!comment.exists || comment.get('deleted')) return false
+        if (current.answerId !== command.commentId) {
+          const collaborationRevision = (current.collaborationRevision ?? 0) + 1
+          transaction.update(reference, { ...change, collaborationRevision })
+          return publish(
+            transaction,
+            collaborationEvent({
+              type: 'discussion.answered',
+              repositoryId,
+              resourceKind: 'discussion',
+              resourceId: reference.id,
+              number: current.number,
+              actorId: subject,
+              occurredAt: Date.now(),
+              collaborationRevision,
+              mentionedUserIds: [],
+              participantIds: [current.authorId, comment.get('authorId')].filter(
+                (id): id is string => typeof id === 'string' && !!id,
+              ),
+            }),
+          )
+        }
       }
       transaction.update(reference, change)
       return true
     })
+    if (typeof committed === 'boolean') return committed
+    if (bus) await bus.dispatch(committed)
+    return true
+  }
   return { reader, submit }
+}
+
+/** Resolve the source discussion using the existing live repository permission snapshot. */
+export async function readDiscussionNotificationSource(
+  firestoreRepositories: RepositoryProvider,
+  scope: TransactionScope,
+  repositoryId: string,
+  resourceId: string,
+  subject: string,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const repo = await firestoreRepositories(db).readable(repositoryId, subject, transaction)
+  if (!repo) return undefined
+  const doc = await transaction.get(db.collection('discussions').doc(resourceId))
+  if (doc.get('repositoryId') !== repositoryId) return undefined
+  return {
+    repositoryId,
+    ownerId: repo.ownerId,
+    repositoryName: repo.name,
+    number: Number(doc.get('number')),
+    title: String(doc.get('title')),
+  }
+}
+export async function readDiscussionParticipantPage(
+  scope: TransactionScope,
+  repositoryId: string,
+  resourceId: string,
+  occurredAt: number,
+  revision: number,
+  after?: string,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const ref = db.collection('discussions').doc(resourceId)
+  if ((await transaction.get(ref)).get('repositoryId') !== repositoryId) return { recipients: [] }
+  const query = ref.collection('comments').orderBy('__name__').limit(20)
+  const page = await transaction.get(after ? query.startAfter(after) : query)
+  return {
+    recipients: page.docs.flatMap((doc) =>
+      typeof doc.get('createdAt') === 'number' &&
+      doc.get('createdAt') <= occurredAt &&
+      (doc.get('collaborationRevision') === undefined ||
+        doc.get('collaborationRevision') < revision) &&
+      typeof doc.get('authorId') === 'string'
+        ? [doc.get('authorId') as string]
+        : [],
+    ),
+    ...(page.size === 20 ? { next: page.docs.at(-1)!.id } : {}),
+  }
 }

@@ -10,14 +10,19 @@ const repository = {
 }
 const assignmentNotice = v.object({
   threadId: v.string(),
-  issueId: v.string(),
+  issueId: v.optional(v.string()),
+  resourceKind: v.optional(v.picklist(['pull', 'discussion'])),
+  resourceId: v.optional(v.string()),
   version: v.number(),
   ...repository,
   number: v.number(),
   title: v.string(),
-  reason: v.optional(v.picklist(['assignment', 'mention'])),
+  reason: v.optional(
+    v.picklist(['assignment', 'mention', 'participation', 'subscription', 'watch', 'review']),
+  ),
   occurredAt: v.number(),
   subscribed: v.optional(v.boolean()),
+  resourceSubscribed: v.optional(v.boolean()),
   read: v.boolean(),
   saved: v.boolean(),
   done: v.boolean(),

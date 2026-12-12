@@ -122,7 +122,10 @@ export function RepositoryContracts({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   if (!query.data) return <p role="status">找不到可存取的合約。</p>
@@ -160,6 +163,8 @@ export function RepositoryContracts({
                     ))}
                     {itemRows.length > 1 && (
                       <Button
+                        size="sm"
+                        variant="outline"
                         type="button"
                         onClick={() => setItemRows((rows) => rows.filter((key) => key !== row))}
                       >
@@ -169,13 +174,17 @@ export function RepositoryContracts({
                   </fieldset>
                 ))}
                 <Button
+                  size="sm"
+                  variant="outline"
                   type="button"
                   onClick={() => setItemRows((rows) => [...rows, crypto.randomUUID()])}
                 >
                   新增履約標的
                 </Button>
                 {evidencePicker}
-                <Button type="submit">登錄合約</Button>
+                <Button size="sm" variant="default" type="submit">
+                  登錄合約
+                </Button>
               </fieldset>
               {submit.isError && (
                 <p role="alert">
@@ -241,7 +250,9 @@ export function RepositoryContracts({
                 </label>
               ))}
               {evidencePicker}
-              <Button type="submit">確認追加履約標的</Button>
+              <Button size="sm" variant="default" type="submit">
+                確認追加履約標的
+              </Button>
             </fieldset>
             {submit.isError && <p role="alert">{failureText(submit.error)}</p>}
           </form>

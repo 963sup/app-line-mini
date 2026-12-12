@@ -3,6 +3,12 @@ import { firestoreRepositoryContentPage } from '../../dependencies/repository/fi
 import { canReadPublicRepositorySummary } from '../iam/account-access.server.ts'
 import { recentClosures } from '../../dependencies/repository/firestore/pulse.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
+import { readPullNotificationSource } from '../../../contexts/repository/contracts/application.ts'
+import { firestoreVersionControl } from '../../dependencies/repository/firestore/version-control.server.ts'
+import {
+  readDiscussionNotificationSource,
+  readDiscussionParticipantPage,
+} from '../../../infrastructure/persistence/repository/firestore/discussions.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
 import {
   recordIssueClosure,
@@ -220,4 +226,71 @@ export function recordRepositoryActionAttempt(
 ) {
   const { db, transaction } = firestoreTransaction(scope)
   return recordClosureAttempt(db, transaction, event, observation)
+}
+
+/** Page previously committed issue participants without crossing the consumer's transaction boundary. */
+export function readIssueParticipantPage(
+  scope: TransactionScope,
+  repositoryId: string,
+  id: string,
+  occurredAt: number,
+  revision: number,
+  after?: string,
+) {
+  const { db } = firestoreTransaction(scope)
+  return firestoreIssues(db).participantPage(scope, repositoryId, id, occurredAt, revision, after)
+}
+
+/** Reauthorize an inbox reference through the owning resource; no visibility granted by Thread state. */
+export async function readVisibleCollaborationSource(
+  scope: TransactionScope,
+  kind: 'issue' | 'discussion' | 'pull',
+  repositoryId: string,
+  resourceId: string,
+  subject: string,
+) {
+  if (kind === 'issue') {
+    const issue = await readVisibleIssueSource(scope, resourceId, subject)
+    return issue?.repositoryId === repositoryId ? issue : undefined
+  }
+  if (kind === 'discussion')
+    return readDiscussionNotificationSource(
+      firestoreRepositories,
+      scope,
+      repositoryId,
+      resourceId,
+      subject,
+    )
+  const repo = await readRepositorySummary(scope, repositoryId, subject)
+  if (!repo) return undefined
+  const { db } = firestoreTransaction(scope)
+  const reader = firestoreVersionControl(db, {
+    ownerId: repo.ownerId,
+    repositoryId,
+    subject,
+  }).readerForScope(scope)
+  const pull = await readPullNotificationSource(reader, repositoryId, resourceId, subject)
+  return pull && { ...pull, repositoryId, ownerId: repo.ownerId, repositoryName: repo.name }
+}
+export function readCollaborationParticipantPage(
+  scope: TransactionScope,
+  kind: 'issue' | 'discussion' | 'pull',
+  repositoryId: string,
+  resourceId: string,
+  occurredAt: number,
+  revision: number,
+  after?: string,
+) {
+  if (kind === 'issue')
+    return readIssueParticipantPage(scope, repositoryId, resourceId, occurredAt, revision, after)
+  if (kind === 'discussion')
+    return readDiscussionParticipantPage(
+      scope,
+      repositoryId,
+      resourceId,
+      occurredAt,
+      revision,
+      after,
+    )
+  return Promise.resolve({ recipients: [] }) // Pull participants are captured by its bounded source write plan.
 }

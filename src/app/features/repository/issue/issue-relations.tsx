@@ -117,13 +117,15 @@ export function IssueRelations({
                     新父議題編號或網址
                     <Input name="parent" required />
                   </label>
-                  <Button type="submit" disabled={change.isPending}>
+                  <Button size="sm" variant="default" type="submit" disabled={change.isPending}>
                     移動子議題
                   </Button>
                 </form>
               )}
               {canManage && !r.incoming && (
                 <Button
+                  size="sm"
+                  variant="outline"
                   disabled={change.isPending}
                   onClick={() =>
                     change.mutate({
@@ -165,7 +167,7 @@ export function IssueRelations({
             同庫編號或 Issue 網址
             <Input required name="target" />
           </label>
-          <Button type="submit" disabled={change.isPending}>
+          <Button size="sm" variant="default" type="submit" disabled={change.isPending}>
             連結 Issue
           </Button>
         </form>

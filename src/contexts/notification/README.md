@@ -20,6 +20,7 @@ notification/
 | --------------------------------------------------------- | ------------------------------ |
 | [domain/delivery](domain/delivery/)                       | 群組派送資格                   |
 | [domain/inbox](domain/inbox/)                             | 通知串、旗標與狀態             |
+| [domain/subscription](domain/subscription/) | 庫級 Watch 政策與生效窗口 |
 | [application/commands](application/commands/)             | 具名寫入用例                   |
 | [application/event-handlers](application/event-handlers/) | 來源事件消費用例               |
 | [application/ports](application/ports/)                   | 來源出站依賴                   |

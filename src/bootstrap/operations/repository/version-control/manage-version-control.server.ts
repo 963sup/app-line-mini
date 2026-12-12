@@ -1,3 +1,4 @@
+import { repositoryEventBus } from '../../../events/repository-event-bus.server.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import {
@@ -16,6 +17,7 @@ export function manageVersionControlForActor(actor: Principal, input: VersionCom
       adminFirestore(),
       { ...input, subject: actor.subject },
       input.requestId,
+      repositoryEventBus(),
     ),
     {
       id: randomUUID(),

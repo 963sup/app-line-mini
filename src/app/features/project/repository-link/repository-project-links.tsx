@@ -37,7 +37,10 @@ export function RepositoryProjectLinks({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   const linked = query.data.projects.filter((p) =>
@@ -66,6 +69,8 @@ export function RepositoryProjectLinks({
               {renderLink(p.number, p.title)}{' '}
               {manage && (
                 <Button
+                  size="sm"
+                  variant="outline"
                   disabled={change.isPending}
                   onClick={() => change.mutate({ action: 'unlink', projectId: p.id })}
                 >
@@ -105,7 +110,12 @@ export function RepositoryProjectLinks({
                   ))}
                 </NativeSelect>
               </label>
-              <Button type="submit" disabled={!selection || change.isPending}>
+              <Button
+                size="sm"
+                variant="default"
+                type="submit"
+                disabled={!selection || change.isPending}
+              >
                 連結專案
               </Button>
             </form>
@@ -135,7 +145,10 @@ export function RepositoryProjectViews({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   const projects = query.data.projects.filter(

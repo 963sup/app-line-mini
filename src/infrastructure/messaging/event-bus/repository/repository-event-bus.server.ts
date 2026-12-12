@@ -10,6 +10,30 @@ import {
 } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 
+/** Stage producer facts and named pending work without depending on consumer implementation modules. */
+export function firestoreEventPublisher(
+  routes: readonly { name: string; type: RepositoryEvent['type'] }[],
+) {
+  return {
+    publish(scope: TransactionScope, event: RepositoryEvent) {
+      const { db, transaction } = firestoreTransaction(scope)
+      transaction.create(
+        db.collection('repositories').doc(event.repositoryId).collection('events').doc(event.id),
+        event,
+      )
+      for (const route of routes.filter((route) => route.type === event.type))
+        transaction.create(
+          db.collection('repositoryEventDeliveries').doc(event.id + '.' + route.name),
+          {
+            subscriber: route.name,
+            repositoryId: event.repositoryId,
+            eventId: event.id,
+          },
+        )
+    },
+  }
+}
+
 export function firestoreEventBus(
   db: Firestore,
   subscribers: RepositoryEventSubscription<TransactionScope>[],
@@ -29,7 +53,7 @@ export function firestoreEventBus(
       | { subscriber: RepositoryEventSubscription<TransactionScope>; event: RepositoryEvent }
       | undefined
     try {
-      await db.runTransaction(async (tx) => {
+      return await db.runTransaction(async (tx) => {
         const ref = pending.doc(id)
         const task = await tx.get(ref)
         if (!task.exists) return
@@ -41,20 +65,25 @@ export function firestoreEventBus(
         if (!event || event.type !== subscriber.type)
           throw new Error('Missing or unexpected Repository event')
         attempted = { subscriber, event }
-        await withFirestoreTransactionScope(db, tx, async (scope) => {
+        const next = await withFirestoreTransactionScope(db, tx, async (scope) => {
+          if (subscriber.page) return subscriber.page(scope, event, task.get('cursor'))
           if (event.type === 'issue.closed' && subscriber.type === 'issue.closed')
             await subscriber.handle(scope, event)
           else if (event.type === 'issue.assigned' && subscriber.type === 'issue.assigned')
             await subscriber.handle(scope, event)
           else if (event.type === 'issue.edited' && subscriber.type === 'issue.edited')
             await subscriber.handle(scope, event)
+          else if ('resourceKind' in event)
+            throw Error('Collaboration events require a paged consumer')
           else if (
             event.type !== 'issue.edited' &&
             subscriber.type !== 'issue.edited' &&
             event.type !== 'issue.assigned' &&
             subscriber.type !== 'issue.assigned' &&
             event.type !== 'issue.closed' &&
-            subscriber.type !== 'issue.closed'
+            subscriber.type !== 'issue.closed' &&
+            (subscriber.type === 'activity.checked-in' ||
+              subscriber.type === 'activity.checked-out')
           )
             await subscriber.handle(scope, event)
           await subscriber.recordAttempt?.(scope, event, {
@@ -64,7 +93,11 @@ export function firestoreEventBus(
             observedAt: Date.now(),
           })
         })
-        tx.delete(ref)
+        if (next !== undefined) {
+          if (next === task.get('cursor')) throw Error('Delivery cursor did not advance')
+          tx.update(ref, { cursor: next })
+        } else tx.delete(ref)
+        return next !== undefined
       })
     } catch (error) {
       const failed = attempted
@@ -91,26 +124,23 @@ export function firestoreEventBus(
     }
   }
 
-  async function attempt(ids: string[]) {
-    const results = await Promise.allSettled(ids.map(consume))
+  async function attempt(ids: string[], maxPages = 1) {
+    const results = await Promise.allSettled(
+      ids.map(async (id) => {
+        for (let page = 0; page < maxPages; page++) if (!(await consume(id))) break
+      }),
+    )
     for (const result of results) if (result.status === 'rejected') console.error(result.reason)
     return results.filter((result) => result.status === 'rejected').length
   }
 
   return {
-    publish(scope: TransactionScope, event: RepositoryEvent) {
-      const { transaction: tx } = firestoreTransaction(scope)
-      tx.create(source(event.repositoryId, event.id), event)
-      for (const subscriber of matching(event)) {
-        tx.create(delivery(event.id, subscriber.name), {
-          subscriber: subscriber.name,
-          repositoryId: event.repositoryId,
-          eventId: event.id,
-        })
-      }
-    },
+    ...firestoreEventPublisher(subscribers),
     dispatch(event: RepositoryEvent) {
-      return attempt(matching(event).map((s) => delivery(event.id, s.name).id))
+      return attempt(
+        matching(event).map((s) => delivery(event.id, s.name).id),
+        8,
+      )
     },
     /** 單次領取至多四十筆。游標順序輪巡，失敗或中斷的投遞仍保留至下一輪。 */
     async retryPending() {
@@ -125,7 +155,9 @@ export function firestoreEventBus(
         else if (position.exists) tx.delete(cursor)
         return page.docs.map((doc) => doc.id)
       })
-      return attempt(ids)
+      // Reuse the forty-page invocation budget: a short queue can drain continuations now.
+      const pages = Math.max(1, Math.min(8, Math.floor(40 / Math.max(1, ids.length))))
+      return attempt(ids, pages)
     },
   }
 }

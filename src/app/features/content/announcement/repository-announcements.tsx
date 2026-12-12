@@ -89,7 +89,7 @@ export function RepositoryAnnouncements({
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {canWrite && !draft && (
-        <Button variant="outline" onClick={() => setDraft({ id: crypto.randomUUID() })}>
+        <Button size="sm" variant="outline" onClick={() => setDraft({ id: crypto.randomUUID() })}>
           建立公告
         </Button>
       )}
@@ -102,10 +102,11 @@ export function RepositoryAnnouncements({
             公告內容 <Textarea name="body" required maxLength={8192} defaultValue={draft.body} />
           </label>
           <div className="flex gap-2">
-            <Button type="submit" disabled={change.isPending}>
+            <Button size="sm" variant="default" type="submit" disabled={change.isPending}>
               {draft.version === undefined ? '發布' : '修訂'}
             </Button>
             <Button
+              size="sm"
               type="button"
               variant="outline"
               disabled={change.isPending}
@@ -154,6 +155,7 @@ export function RepositoryAnnouncements({
       </ul>
       {query.hasNextPage && (
         <Button
+          size="sm"
           variant="outline"
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}

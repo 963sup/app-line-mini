@@ -70,7 +70,17 @@ function NotificationRow({
         </span>
         <p className="col-start-2 text-xs text-muted-foreground">
           <span className="break-all">{notice.repositoryName}</span> ·{' '}
-          {notice.reason === 'mention' ? '提及你' : '指派給你'} ·{' '}
+          {
+            {
+              assignment: '指派給你',
+              mention: '提及你',
+              participation: '參與的活動',
+              subscription: '訂閱的活動',
+              watch: '關注的儲存庫',
+              review: '審查請求',
+            }[notice.reason ?? 'assignment']
+          }{' '}
+          ·{' '}
           <time dateTime={new Date(notice.occurredAt).toISOString()}>
             {new Date(notice.occurredAt).toLocaleTimeString('zh-TW', {
               hour: '2-digit',
@@ -89,18 +99,25 @@ function NotificationRow({
             variant="ghost"
             size="sm"
             disabled={update.isPending}
-            aria-pressed={notice[field]}
+            aria-pressed={
+              field === 'subscribed'
+                ? notice.subscribed !== false && notice.resourceSubscribed !== false
+                : notice[field]
+            }
             onClick={() =>
               update.mutate({
                 field,
-                value: !notice[field],
+                value:
+                  field === 'subscribed'
+                    ? notice.subscribed === false || notice.resourceSubscribed === false
+                    : !notice[field],
                 threadIds: [notice.threadId],
               })
             }
           >
             {subscriptions
               ? '取消訂閱'
-              : { read: '已讀', saved: '已儲存', done: '已完成', subscribed: '訂閱 Issue 通知' }[
+              : { read: '已讀', saved: '已儲存', done: '已完成', subscribed: '訂閱來源通知' }[
                   field
                 ]}
           </Button>

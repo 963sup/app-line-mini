@@ -1,3 +1,12 @@
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import type {
+  RepositoryEventBus,
+  CollaborationEvent,
+} from '../../../../contexts/repository/contracts/index.ts'
+import {
+  withFirestoreTransactionScope,
+  firestoreTransaction,
+} from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
@@ -12,10 +21,12 @@ import type { RepositoryProvider } from './repository.server.ts'
 /** Transaction-backed source adapter for the bounded data-history slice. */
 export function firestoreVersionControl(
   firestoreRepositories: RepositoryProvider,
+  publisher: Pick<RepositoryEventBus<TransactionScope>, 'publish'>,
   db: Firestore,
   scope: VersionScope,
   requestId = '',
-): VersionStore {
+  bus?: RepositoryEventBus<TransactionScope>,
+): VersionStore & { readerForScope(scope: TransactionScope): VersionReader } {
   const states = db.collection('repositoryVersionControls')
   const receipts = db.collection('repositoryVersionReceipts')
   const repositories = firestoreRepositories(db)
@@ -69,10 +80,12 @@ export function firestoreVersionControl(
     }
   }
   return {
+    readerForScope: (scope) => reader(firestoreTransaction(scope).transaction),
     read: (work) => db.runTransaction((tx) => work(reader(tx)), { readOnly: true }),
-    write: (work) =>
-      db.runTransaction((tx) =>
-        work({
+    write: async (work) => {
+      const committed = await db.runTransaction(async (tx) => {
+        let event: CollaborationEvent | undefined
+        const result = await work({
           ...reader(tx),
           receipt: async () => (await tx.get(receiptRef)).data() as VersionReceipt | undefined,
           save: async (plan) => {
@@ -94,9 +107,20 @@ export function firestoreVersionControl(
               })
             for (const state of plan.states) tx.set(states.doc(state.repositoryId), state)
             tx.create(receiptRef, plan.receipt)
+            if (plan.event) {
+              const fact = plan.event
+              await withFirestoreTransactionScope(db, tx, (scope) =>
+                (bus ?? publisher).publish(scope, fact),
+              )
+              event = fact
+            }
             return true
           },
-        }),
-      ),
+        })
+        return { result, event }
+      })
+      if (bus && committed.event) await bus.dispatch(committed.event)
+      return committed.result
+    },
   }
 }

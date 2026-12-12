@@ -84,12 +84,13 @@ export function RepositoryAttendanceButtons({
   }
 
   return (
-    <div className="ml-auto grid justify-items-end gap-1">
+    <div className="grid min-w-0 gap-1">
       <span id={locationNotice} className="sr-only">
         {locationText}
       </span>
-      <div className="flex gap-2" role="group" aria-label="出勤打卡">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="出勤打卡">
         <Button
+          size="sm"
           type="button"
           variant="outline"
           aria-describedby={locationNotice}
@@ -100,6 +101,7 @@ export function RepositoryAttendanceButtons({
           <LogIn aria-hidden="true" /> 簽到
         </Button>
         <Button
+          size="sm"
           type="button"
           variant="outline"
           aria-describedby={locationNotice}
@@ -113,9 +115,9 @@ export function RepositoryAttendanceButtons({
       {!archived && query.isError && (
         <p role="alert" className="text-sm">
           {failureText(query.error)}{' '}
-          <button type="button" className="underline" onClick={() => void query.refetch()}>
+          <Button type="button" size="sm" variant="link" onClick={() => void query.refetch()}>
             重載打卡狀態
-          </button>
+          </Button>
         </p>
       )}
       {change.isError && (

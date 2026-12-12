@@ -13,6 +13,7 @@ import type {
   VersionView,
   VersionFailure,
   PullView,
+  VersionReader,
 } from '../../ports/out/version-control/store.ts'
 
 /** One bounded repository workspace projection; cross-repository PRs require current access to both ends. */
@@ -80,4 +81,24 @@ export async function readVersionControl(
       forks: state ? await tx.forks(input.repositoryId, subject) : [],
     }
   })
+}
+
+/** Minimal source read for inbox; both endpoints and retained snapshots must still be readable. */
+export async function readPullNotificationSource(
+  tx: VersionReader,
+  repositoryId: string,
+  resourceId: string,
+  subject: string,
+) {
+  const access = await tx.access(repositoryId, subject)
+  if (!access?.canRead) return undefined
+  const state = await tx.state(repositoryId)
+  const stored = state?.pulls.find((p) => p.request.id === resourceId)
+  if (!stored || stored.request.repositoryId !== repositoryId) return undefined
+  const source = await pullSource(tx, subject, access, stored)
+  if (!source) return undefined
+  const base = state?.commits.find((commit) => commit.id === stored.request.base.headCommitId)
+  const head = source.state.commits.find((commit) => commit.id === stored.request.head.headCommitId)
+  if (!base || !head || !compareCommits(base, head)) return undefined
+  return { number: stored.request.number, title: stored.request.title }
 }

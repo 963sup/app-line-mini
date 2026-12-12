@@ -55,7 +55,7 @@ export function RepositoryRows({
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
-        <Button variant="outline" onClick={() => void query.refetch()}>
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
           重試
         </Button>
       </p>

@@ -1,3 +1,5 @@
+import { collaborationRoutes } from './repository-collaboration-routes.ts'
+import { receiveRepositoryCollaboration } from '../operations/notification/receive-collaboration.server.ts'
 import { receiveIssueEdited } from '../operations/notification/receive-issue-edited.server.ts'
 import { receiveIssueAssignment } from '../operations/notification/receive-issue-assignment.server.ts'
 import { enqueueGroupIssueClosure } from '../operations/notification/line-group-delivery.server.ts'
@@ -10,9 +12,14 @@ import { applyIssueAchievement } from '../operations/account/collaboration.serve
 import type { RepositoryEventSubscription } from '../../contexts/repository/contracts/index.ts'
 import type { TransactionScope } from '../../core/transaction/scope.ts'
 
-export const repositoryEventSubscribers = [
+export const repositoryEventSubscribers: RepositoryEventSubscription<TransactionScope>[] = [
   { name: 'notification-inbox', type: 'issue.assigned', handle: receiveIssueAssignment },
   { name: 'notification-issue-mention', type: 'issue.edited', handle: receiveIssueEdited },
+  ...collaborationRoutes.map((route) => ({
+    ...route,
+    handle: receiveRepositoryCollaboration,
+    page: receiveRepositoryCollaboration,
+  })),
   {
     name: 'account-achievements',
     type: 'issue.closed',

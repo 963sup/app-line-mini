@@ -1,5 +1,6 @@
 import type { CommentRevision } from '../domain/repository/comment-history.ts'
 import type { CommentReaction } from './comment-reactions.ts'
+import type { CollaborationEvent } from '../domain/repository/collaboration-event.ts'
 import type { EventFact, EventSubscription, VersionedOccurrence } from '../../../core/event/fact.ts'
 import type {
   CloseReason,
@@ -78,6 +79,7 @@ export type Issue = {
   timelineEvents?: IssueTimelineEvent[]
   body?: string
   contentRevision?: number
+  collaborationRevision?: number
   contentHistory?: IssueContentRevision[]
   canEditContent?: boolean
   sourceDiscussionId?: string
@@ -110,6 +112,7 @@ export type IssueAssigned = IssueAssignment &
   EventFact<'issue.assigned'> & {
     actorId?: string
     repositoryId: string
+    collaborationRevision?: number
   }
 
 export { findWorkflow, repositoryWorkflows } from '../domain/actions/workflows.ts'
@@ -117,12 +120,18 @@ export type { WorkflowId, WorkflowRun } from '../domain/actions/workflows.ts'
 
 export type { ActivitySessionEvent, ActivityInput, ActivitySession } from './activity.ts'
 export type RepositoryEvent =
-  IssueAssigned | IssueClosed | IssueEdited | import('./activity.ts').ActivitySessionEvent
+  | IssueAssigned
+  | IssueClosed
+  | IssueEdited
+  | CollaborationEvent
+  | import('./activity.ts').ActivitySessionEvent
 export interface RepositoryEventBus<Scope> {
   publish(scope: Scope, event: RepositoryEvent): void
   dispatch(event: RepositoryEvent): Promise<number>
 }
 export type RepositoryEventSubscription<Scope> = EventSubscription<Scope, RepositoryEvent> & {
+  /** An explicitly paged consumer returns a continuation; its writes and cursor advance commit together. */
+  page?: (scope: Scope, event: RepositoryEvent, cursor?: string) => Promise<string | undefined>
   recordAttempt?: (
     scope: Scope,
     event: RepositoryEvent,
@@ -137,3 +146,9 @@ export { parseActivity } from './activity.ts'
 export type { CommentReaction, CommentReactionChange } from './comment-reactions.ts'
 
 export type { CommentRevision } from '../domain/repository/comment-history.ts'
+
+export type {
+  CollaborationEvent,
+  CollaborationResourceKind,
+  CollaborationEventType,
+} from '../domain/repository/collaboration-event.ts'

@@ -92,18 +92,40 @@ function RoutePage() {
           </Link>
         )
       }
-      renderSource={(notice) => (
-        <Link
-          to="/repositories/$ownerId/$repositoryId/issues/$issueNumber"
-          params={{
-            ownerId: notice.ownerId,
-            repositoryId: notice.repositoryId,
-            issueNumber: String(notice.number),
-          }}
-        >
-          #{notice.number} {notice.title}
-        </Link>
-      )}
+      renderSource={(notice) =>
+        notice.resourceKind === 'discussion' ? (
+          <Link
+            to="/repositories/$ownerId/$repositoryId/discussions/$discussionNumber"
+            params={{
+              ownerId: notice.ownerId,
+              repositoryId: notice.repositoryId,
+              discussionNumber: String(notice.number),
+            }}
+          >
+            Discussion #{notice.number} {notice.title}
+          </Link>
+        ) : notice.resourceKind === 'pull' ? (
+          <Link
+            to="/repositories/$ownerId/$repositoryId/pulls"
+            params={{ ownerId: notice.ownerId, repositoryId: notice.repositoryId }}
+            search={{ pull: notice.number }}
+            hash={'pull-' + notice.number}
+          >
+            PR #{notice.number} {notice.title}
+          </Link>
+        ) : (
+          <Link
+            to="/repositories/$ownerId/$repositoryId/issues/$issueNumber"
+            params={{
+              ownerId: notice.ownerId,
+              repositoryId: notice.repositoryId,
+              issueNumber: String(notice.number),
+            }}
+          >
+            #{notice.number} {notice.title}
+          </Link>
+        )
+      }
       onPage={(cursor, sort) =>
         void navigate({ search: (previous) => ({ ...previous, cursor, sort }) })
       }

@@ -130,6 +130,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
         <header className="col-span-full flex flex-wrap items-center justify-between gap-3">
           <h1>工序模板</h1>
           <Button
+            size="sm"
             ref={newTemplateButton}
             aria-expanded={editing}
             aria-controls={`${fieldId}-editor`}
@@ -157,6 +158,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
           <div className="grid gap-5 border-y py-4">
             <div>
               <Button
+                size="sm"
                 variant="outline"
                 className="min-h-11"
                 aria-expanded={showRecognition}
@@ -216,7 +218,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                             </FieldError>
                           )}
                         </Field>
-                        <Button type="submit" className="w-fit">
+                        <Button size="sm" variant="default" type="submit" className="w-fit">
                           {recognition.isPending ? '辨識中…' : '辨識工序'}
                         </Button>
                       </FieldSet>
@@ -309,7 +311,13 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                           )
                         }}
                       </form.Field>
-                      <Button type="submit" className="min-h-11 w-fit" disabled={isSubmitting}>
+                      <Button
+                        size="sm"
+                        variant="default"
+                        type="submit"
+                        className="min-h-11 w-fit"
+                        disabled={isSubmitting}
+                      >
                         {isSubmitting ? '儲存中…' : '儲存模板'}
                       </Button>
                     </FieldGroup>

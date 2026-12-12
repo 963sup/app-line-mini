@@ -1,0 +1,37 @@
+import type { EventFact } from '../../../../core/event/fact.ts'
+
+export type CollaborationResourceKind = 'issue' | 'pull' | 'discussion'
+export type CollaborationEventType =
+  | 'issue.created'
+  | 'issue.commented'
+  | 'issue.reopened'
+  | 'discussion.created'
+  | 'discussion.commented'
+  | 'discussion.answered'
+  | 'pull.created'
+  | 'pull.review-requested'
+  | 'pull.reviewed'
+  | 'pull.commented'
+  | 'pull.merged'
+
+/** Immutable source occurrence; recipients and notification policy belong to Notification. */
+export type CollaborationEvent = EventFact<CollaborationEventType> & {
+  repositoryId: string
+  resourceKind: CollaborationResourceKind
+  resourceId: string
+  number: number
+  actorId: string
+  collaborationRevision: number
+  mentionedUserIds: readonly string[]
+  participantIds: readonly string[]
+  reviewRequestedId?: string
+}
+
+/** Stable event identity for the independent, per-resource collaboration stream. */
+export function collaborationEvent(input: Omit<CollaborationEvent, 'id'>): CollaborationEvent {
+  return {
+    ...input,
+    id:
+      input.resourceKind + '.' + input.resourceId + '.collaboration.' + input.collaborationRevision,
+  }
+}

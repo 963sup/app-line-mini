@@ -60,7 +60,10 @@ export function RepositoryFiles({
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} <Button onClick={() => void query.refetch()}>重試</Button>
+        {failureText(query.error)}{' '}
+        <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
+          重試
+        </Button>
       </p>
     )
   if (!query.data) return <p role="status">找不到可存取的檔案。</p>
@@ -70,7 +73,9 @@ export function RepositoryFiles({
         <h2 className="text-lg font-semibold">Files</h2>
         {canWrite && (
           <Collapsible open={newFileOpen} onOpenChange={setNewFileOpen}>
-            <CollapsibleTrigger render={<Button ref={newFileTrigger} />}>
+            <CollapsibleTrigger
+              render={<Button size="sm" variant="outline" ref={newFileTrigger} />}
+            >
               New file
             </CollapsibleTrigger>
             <CollapsibleContent keepMounted className="mt-3">
@@ -237,7 +242,13 @@ function FileForm({
         </Field>
         {mutation.isError && <FieldError>{failureText(mutation.error)}</FieldError>}
       </FieldGroup>
-      <Button type="submit" className="w-fit" disabled={mutation.isPending}>
+      <Button
+        size="sm"
+        variant="default"
+        type="submit"
+        className="w-fit"
+        disabled={mutation.isPending}
+      >
         {current ? '追加版本' : '建立檔案'}
       </Button>
     </form>

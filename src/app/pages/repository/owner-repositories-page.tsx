@@ -49,7 +49,7 @@ function OwnerRepositoryCreate({
       key={JSON.stringify([ownerId, create])}
       ownerId={ownerId}
       subject={subject}
-      trigger={<Button />}
+      trigger={<Button size="sm" variant="outline" />}
       label="New repository"
       initialOpen={create}
       onDismiss={dismissCreate}

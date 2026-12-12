@@ -82,6 +82,8 @@ export function RepositoryAddressSettings({
             <p className="text-sm text-muted-foreground">物理圍籬半徑 {addressRadiusMeters} 公尺</p>
           )}
           <Button
+            size="sm"
+            variant="outline"
             type="button"
             className="w-fit disabled:opacity-50"
             disabled={archived}
@@ -159,6 +161,7 @@ export function RepositoryAddressSettings({
                 </>
               )}
               <Button
+                size="sm"
                 type="button"
                 variant="outline"
                 className="w-fit"
@@ -189,12 +192,16 @@ export function RepositoryAddressSettings({
           <p className="text-sm text-muted-foreground">留空並儲存即可清除{label}。</p>
           <div className="flex gap-2">
             <Button
+              size="sm"
+              variant="default"
               type="submit"
               disabled={mapOpen || change.isPending || unchanged || invalidFence}
             >
               儲存{label}
             </Button>
             <Button
+              size="sm"
+              variant="outline"
               type="button"
               disabled={change.isPending}
               onClick={() => {

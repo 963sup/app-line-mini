@@ -14,6 +14,8 @@ export type IssueClosed = EventFact<'issue.closed'> &
     number: number
     actorId: string
     reason: CloseReason
+    collaborationRevision?: number
+    participantIds?: string[]
   }
 
 export type IssueChange =
@@ -102,6 +104,7 @@ export type IssueEdited = EventFact<'issue.edited'> & {
   titleChanged: boolean
   bodyChanged: boolean
   newMentionedUserIds: string[]
+  collaborationRevision?: number
 }
 
 /** Determine the source-owned content edit capability, independently of work-state authority. */

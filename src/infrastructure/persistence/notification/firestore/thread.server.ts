@@ -7,6 +7,8 @@ import {
   type ThreadState,
   type ThreadAssignment,
   type IssueMentionFact,
+  type CollaborationFact,
+  type CandidatePage,
 } from '../../../../contexts/notification/contracts/persistence.ts'
 
 function threadId(repositoryId: string, issueId: string, recipientId: string) {
@@ -58,4 +60,78 @@ export function saveIssueMentionThread(
     { repositoryId: event.repositoryId, issueId: event.issueId, recipientId, ...state },
     { merge: true },
   )
+}
+
+function collaborationRef(scope: TransactionScope, fact: CollaborationFact, recipientId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const id =
+    fact.resourceKind === 'issue'
+      ? threadId(fact.repositoryId, fact.resourceId, recipientId)
+      : createHash('sha256')
+          .update(
+            JSON.stringify([
+              'notification.thread',
+              fact.resourceKind,
+              fact.repositoryId,
+              fact.resourceId,
+              recipientId,
+            ]),
+          )
+          .digest('hex')
+  return { transaction, ref: db.collection('notificationThreads').doc(id) }
+}
+export async function readCollaborationThread(
+  scope: TransactionScope,
+  fact: CollaborationFact,
+  recipientId: string,
+) {
+  const { transaction, ref } = collaborationRef(scope, fact, recipientId)
+  return (await transaction.get(ref)).data() as ThreadState | undefined
+}
+export function saveCollaborationThread(
+  scope: TransactionScope,
+  fact: CollaborationFact,
+  recipientId: string,
+  state: ThreadState,
+) {
+  const { transaction, ref } = collaborationRef(scope, fact, recipientId)
+  transaction.set(
+    ref,
+    {
+      repositoryId: fact.repositoryId,
+      ...(fact.resourceKind === 'issue'
+        ? { issueId: fact.resourceId }
+        : { resourceKind: fact.resourceKind, resourceId: fact.resourceId }),
+      recipientId,
+      ...state,
+    },
+    { merge: true },
+  )
+}
+/** Personal resource subscriptions are read in bounded pages; legacy Issue keys remain valid. */
+export async function subscribedCandidatePage(
+  scope: TransactionScope,
+  fact: CollaborationFact,
+  cursor?: string,
+): Promise<CandidatePage> {
+  const { db, transaction } = firestoreTransaction(scope)
+  const query = db
+    .collection('notificationThreads')
+    .where(fact.resourceKind === 'issue' ? 'issueId' : 'resourceId', '==', fact.resourceId)
+    .orderBy('__name__')
+    .limit(20)
+  const page = await transaction.get(cursor ? query.startAfter(cursor) : query)
+  return {
+    candidates: page.docs.flatMap((doc) =>
+      doc.get('repositoryId') === fact.repositoryId &&
+      (doc.get('resourceKind') ?? 'issue') === fact.resourceKind &&
+      doc.get('subscribed') !== false &&
+      doc.get('resourceSubscribed') !== false &&
+      doc.get('occurredAt') <= fact.occurredAt &&
+      typeof doc.get('recipientId') === 'string'
+        ? [{ recipientId: doc.get('recipientId') as string, reason: 'subscription' as const }]
+        : [],
+    ),
+    ...(page.size === 20 ? { next: page.docs.at(-1)!.id } : {}),
+  }
 }
