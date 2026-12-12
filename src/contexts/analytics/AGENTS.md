@@ -1,9 +1,9 @@
-# Analytics 作用域指引
+# Analytics
 
-- **MUST** 定義時間窗、來源、去重、讀取資格及完整性，並驗證不可讀項目對計數無貢獻。
-- **MUST NOT** 把缺頁當作零，或把衍生結果當來源權威。
-- **SHOULD** 先查詢有界可讀來源並即時計算，量測後才考慮持久化。
-- **SHOULD NOT** 因查詢方便複製與長期保存來源明細。
-- **MAY** 經量測有需要後建立可重算或失效的衍生快照。
-- **MUST** 計算按實際觀看者的範圍與覆蓋進行；未定的口徑或保存方案仍依 0007 決定。[模型](model.md) · [Port](ports.md)
-- **MUST** 歷史投影使用來源公開歷史事實與覆蓋證據，聚合依當前觀看者可讀範圍交付；回填、重建及資料保存依[全域資源計畫](../../../docs/design/global-resource-views.md#投影與可靠投遞)的啟用條件。
+- **MUST** Define time windows, sources, deduplication, read eligibility and completeness; verify unreadable items contribute nothing to counts.
+- **MUST NOT** Treat missing pages as zero or derived results as source authority.
+- **SHOULD** Query bounded readable sources and compute on demand first; measure before considering persistence.
+- **SHOULD NOT** Duplicate and retain source details long-term for query convenience.
+- **MAY** Create recomputable or invalidatable derived snapshots after demonstrating need through measurement.
+- **MUST** Calculate within the actual viewer's scope and coverage; unresolved metrics or retention schemes remain subject to decision 0007. [Model](model.md) · [Ports](ports.md)
+- **MUST** Use published source historical facts and coverage evidence for historical projections; deliver aggregates within current viewer eligibility. Follow activation conditions in the [global resource plan](../../../docs/design/global-resource-views.md#投影與可靠投遞) for backfill, reconstruction and retention.

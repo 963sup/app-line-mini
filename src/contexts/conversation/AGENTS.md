@@ -1,8 +1,8 @@
-# Conversation 作用域指引
+# Conversation
 
-- **MUST** 解析寫回、人工決策與來源撤回核對同一政策世代及來源版本；附件以訊息識別與來源時點定位，下載和呼叫供應商之間重驗授權。
-- **MUST NOT** 以群組成員身分代替資源授權，或把確認直接當作下游建立事實。
-- **SHOULD** 先用保留同一來源識別的單群案例驗證編輯、重送、改期、撤回。
-- **SHOULD NOT** 為歷史回填猜測作者身分，或在下游保存原始逐字稿。
-- **MAY** 在有具名失效消費者時，依來源版本提供最小失效事實。
-- **MUST** Conversation 依 0022 接管現有及舊世代寫入，在交易內經 Interaction 查核綁定及資源世代。[模型](model.md) · [Port](ports.md)
+- **MUST** Match policy generation and source revision for parsing writeback, human decisions and source withdrawal. Locate attachments by message identity and source time; recheck authorization between download and provider calls.
+- **MUST NOT** Substitute group membership for resource authorization or treat confirmation as downstream fact creation.
+- **SHOULD** First verify edits, replay, rescheduling and withdrawal in a single-group case preserving source identity.
+- **SHOULD NOT** Guess authors during historical backfill or retain original transcripts downstream.
+- **MAY** Provide minimal invalidation facts by source revision when named invalidation consumers exist.
+- **MUST** Let Conversation take over current and legacy-generation writes per decision 0022; check binding and resource generations through Interaction within the transaction. [Model](model.md) · [Ports](ports.md)

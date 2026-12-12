@@ -1,6 +1,6 @@
-# Contract 開發指引
+# Contract
 
-- **MUST** 登錄與修訂測固定證據版本、同一 requestId 換內容、兩人同時追加同一版。
-- **MUST** 變更追溯時驗證同庫、標的與工作兩端，關閉來源 Issue 後重讀歷史基準。
-- **MUST** 詳情在同一快照驗證庫讀權並解析基準與追溯；讀取變更須驗證撤除完整讀權後，僅有摘要資格無法取回清單或詳情。
-- **MUST** Baseline、ContractItem 與 Evidence 由合約模組持有，保留固定版本及舊登錄收據的相容格式；Issue Trace 按自身關係交易更新。[模型](model.md) · [Port](ports.md)
+- **MUST** Test fixed evidence revisions, changed content under the same requestId and concurrent appends to the same revision for registration and amendment.
+- **MUST** Verify same-repository scope and both subject and work endpoints when changing traceability; reread historical baselines after closing source Issues.
+- **MUST** Verify Repository read access and resolve baselines and traces in one snapshot for detail reads. Verify that summary-only eligibility cannot retrieve lists or details after full read access is revoked.
+- **MUST** Keep Baseline, ContractItem and Evidence in the contract module; preserve fixed revisions and compatible historical registration receipts. Update Issue Trace through its own relationship transaction. [Model](model.md) · [Ports](ports.md)

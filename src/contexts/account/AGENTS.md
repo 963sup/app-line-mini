@@ -1,5 +1,5 @@
-# Account 開發指引
+# Account
 
-- **MUST** 變更組織結構前查同一帳戶的版本、直接 Owner 與成員交集，以最後一位 Owner 的並發異動驗收。
-- **MUST** 調整憑證交換時追到 LINE 驗證與 Firebase 發證兩端，測試同一人跨入口及對應衝突；個人資料讀取另查實際觀看者。
-- **MUST** 企業歸附與連結由 Account 的 Team 模型持有，依現行兩端資格及來源版本執行；組織解除歸附時清除自身企業團隊連結。[模型](model.md) · [Port](ports.md)
+- **MUST** Check the same account's version, direct Owners and membership intersection before organizational changes; verify concurrent changes involving the last Owner.
+- **MUST** Trace credential exchange changes through LINE verification and Firebase issuance; test the same person across entry points and mapping conflicts. Check the actual viewer separately for profile reads.
+- **MUST** Keep enterprise affiliation and links in Account's Team model; enforce current eligibility at both ends and source versions. Remove an organization's enterprise team links when disaffiliating it. [Model](model.md) · [Ports](ports.md)

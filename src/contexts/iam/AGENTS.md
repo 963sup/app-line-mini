@@ -1,7 +1,7 @@
-# IAM 開發指引
+# IAM
 
-- **MUST** 分別判定進入 Owner 名稱空間與操作個別資源的資格；沿用 IAM 的名冊與有效 Owner 評估，資源角色依來源事實推導。
-- **MUST NOT** 將 Summary Grant 用於摘要以外的權限。
-- **MUST** 修改授權來源時分別測有效成員、直接角色、僅摘要讀者及已撤權者，使用來源當前世代。
-- **MUST** 邀請接受與授權寫入使用同一交易；重新發送後，以舊 attempt 驗證無法接受新邀請。
-- **MUST** 團隊資格轉移使用同一 Account 版本中的名冊及 Team；新增授權政策沿用來源快照，命令仍經 Account 的版本條件儲存。[模型](model.md) · [Port](ports.md)
+- **MUST** Evaluate Owner namespace entry separately from individual resource action eligibility. Reuse IAM roster and valid Owner evaluation; derive resource roles from source facts.
+- **MUST NOT** Use Summary Grants for non-summary permissions.
+- **MUST** Test valid members, direct roles, summary-only readers and revoked users separately when changing authorization sources; use current source generations.
+- **MUST** Accept invitations and write grants in one transaction; after resend, verify an old attempt cannot accept the new invitation.
+- **MUST** Use roster and Team from the same Account version for team eligibility transfers; new authorization policies reuse source snapshots, and commands retain Account version-conditional writes. [Model](model.md) · [Ports](ports.md)

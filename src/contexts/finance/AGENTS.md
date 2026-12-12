@@ -1,10 +1,10 @@
-# Finance 作用域指引
+# Finance
 
-- **MUST** 核對核銷角色、原幣金額與固定證據版本，驗證核准重送及原幣保存。
-- **MUST NOT** 藉群聊確認或付款請求直接標記已結算。
-- **SHOULD** 驗證組織成員在 Organization Repository 提交，同組織另一位有效直接 Owner 核銷，固定收據版次由 Content 查核。
-- **SHOULD NOT** 在對帳及保存責任未定前引入匯率或結算模型。
-- **MAY** 經審核政策明確後讀取已獲准的案件摘要。
-- **MUST** 讀取上述案件摘要時查核當前權限。
-- **MUST** 依現行 expense-claim 模組分配責任，目標範圍與來源資格依 0022。[模型](model.md) · [Port](ports.md)
-- **MUST** 聚合逐筆沿用來源授權及歸屬世代，驗收去重、撤權及失效；費用依原幣統計，使用精確最小貨幣單位。
+- **MUST** Check reimbursement roles, original-currency amounts and fixed evidence revisions; verify approval replay and original-currency retention.
+- **MUST NOT** Mark claims settled directly from group chat confirmation or payment requests.
+- **SHOULD** Verify an organization member submitting in an Organization Repository and another valid direct Owner of that organization approving reimbursement; validate fixed receipt revisions through Content.
+- **SHOULD NOT** Introduce exchange-rate or settlement models before reconciliation and retention responsibilities are defined.
+- **MAY** Read approved claim summaries once review policy is explicit.
+- **MUST** Check current permissions when reading those summaries.
+- **MUST** Allocate responsibilities to the existing expense-claim module; follow decision 0022 for target scope and source eligibility. [Model](model.md) · [Ports](ports.md)
+- **MUST** Apply source authorization and ownership generation per aggregate item; verify deduplication, revocation and invalidation. Aggregate expenses by original currency using exact minor units.
