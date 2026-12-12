@@ -63,6 +63,75 @@ function fixture(t: Parameters<typeof firestoreTest>[0]) {
   return { db, root, scope, seed, send, command, view, read }
 }
 
+test('new repository atomically provisions its root, rejects duplicate creation and retains used history', async (t) => {
+  const db = firestoreTest(t)
+  const subject = 'owner'
+  const owner = { id: 'organization:org', kind: 'Organization' } as const
+  await db
+    .doc('accounts/' + owner.id)
+    .set({ version: 1, members: [subject], directOwners: [subject] })
+  await db.doc('users/' + subject).set({ displayName: subject })
+  const store = firestoreRepositories(db)
+  const repository = { id: 'new-root', name: 'New root', owner }
+  const results = await Promise.all([
+    store.create(repository, subject, 1),
+    store.create({ ...repository, id: 'duplicate-root' }, subject, 1),
+  ])
+  assert.deepEqual(results.sort(), [false, true])
+  const ids = ['new-root', 'duplicate-root']
+  const states = await Promise.all(ids.map((id) => db.doc('repositoryVersionControls/' + id).get()))
+  const created = states.find((state) => state.exists)!
+  const missing = states.find((state) => !state.exists)!
+  assert.equal((await db.doc('repositories/' + missing.id).get()).exists, false)
+  const scope = { subject, ownerId: owner.id, repositoryId: created.id }
+  const read = () => readVersionControl(subject, scope, firestoreVersionControl(db, scope))
+  const initial = await read()
+  assert.equal(initial.status, 'ok')
+  if (initial.status !== 'ok') return
+  assert.equal(initial.defaultBranch, 'main')
+  assert.equal(initial.branches.length, 1)
+  assert.equal(initial.commits.length, 1)
+  const [root] = initial.commits
+  assert.equal(root.authorId, subject)
+  assert.equal(root.parentId, null)
+  assert.deepEqual(root.snapshot, [])
+  assert.equal(initial.branches[0].headCommitId, root.id)
+  async function send(intent: VersionCommand) {
+    return manageVersionControl(
+      subject,
+      intent,
+      firestoreVersionControl(db, scope, intent.requestId),
+      {
+        id: randomUUID(),
+        at: Date.now(),
+        fingerprint: createHash('sha256').update(JSON.stringify(intent)).digest('hex'),
+      },
+    )
+  }
+  const initialize = { ...scope, requestId: randomUUID(), action: 'initialize' } as const
+  assert.equal((await send(initialize)).status, 'conflict')
+  assert.deepEqual(
+    (await db.doc('repositoryVersionControls/' + created.id).get()).data(),
+    created.data(),
+  )
+  const fork = {
+    ...scope,
+    requestId: randomUUID(),
+    action: 'fork',
+    branch: 'main',
+    expectedHeadCommitId: root.id,
+    name: 'Fork root',
+  } as const
+  const result = await send(fork)
+  assert.equal(result.status, 'ok')
+  assert.equal(await store.remove(owner.id, created.id, 1), false)
+  assert.equal(
+    (await db.doc('repositoryVersionControls/' + created.id).get()).get('creationOnly'),
+    undefined,
+  )
+  assert.equal((await read()).status, 'ok')
+})
+
 test('initialize, push, branch isolation, concurrent conflicts, pinned PR and idempotent merge', async (t) => {
   const f = fixture(t)
   await f.seed

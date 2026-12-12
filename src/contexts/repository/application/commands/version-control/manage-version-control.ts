@@ -33,6 +33,7 @@ import type {
 } from '../../ports/out/version-control/store.ts'
 import { changeMetadata, emptyMetadata } from '../../../domain/repository/metadata.ts'
 import { repositoryName } from '../../../domain/repository/repository.ts'
+import { initialVersionHistory } from '../../../domain/repository/initial-version.ts'
 
 /** MVP caps bound the single transactional history document and reads; no silent pruning. */
 export function withinVersionLimits(state: VersionState): boolean {
@@ -233,6 +234,14 @@ export async function manageVersionControl(
               }
             : s,
         )
+      // Even an accepted fork or metadata intent can leave durable references to the initial history.
+      // Consume the creation-only marker in the same transaction as the first accepted version command.
+      if (state?.creationOnly) {
+        const source = states.find((s) => s.repositoryId === input.repositoryId) ?? state
+        const retained = { ...source }
+        delete retained.creationOnly
+        states = [...states.filter((s) => s.repositoryId !== input.repositoryId), retained]
+      }
       if (!states.every(withinVersionLimits)) return { status: 'limit' }
       const ok = await tx.save({
         states,
@@ -313,42 +322,9 @@ export async function manageVersionControl(
     }
     if (input.action === 'initialize') {
       if (state) return { status: 'conflict' }
-      const commit = createCommit(
-        {
-          id: facts.id,
-          repositoryId: input.repositoryId,
-          rootRepositoryId: input.repositoryId,
-          authorId: subject,
-          committedAt: facts.at,
-          message: 'Initialize versioned data',
-          snapshot: [],
-        },
-        null,
-      )
-      if (!commit) return { status: 'invalid' }
-      const branch = createBranch(
-        {
-          repositoryId: input.repositoryId,
-          rootRepositoryId: input.repositoryId,
-          name: 'main',
-          createdBy: subject,
-          createdAt: facts.at,
-        },
-        commit,
-      )
-      if (!branch) return { status: 'invalid' }
-      return save(
-        [
-          {
-            repositoryId: input.repositoryId,
-            defaultBranch: branch.name,
-            branches: [branch],
-            commits: [commit],
-            pulls: [],
-          },
-        ],
-        { status: 'ok', commitId: commit.id },
-      )
+      const initial = initialVersionHistory(input.repositoryId, subject, facts, 'explicit')
+      if (!initial) return { status: 'invalid' }
+      return save([initial], { status: 'ok', commitId: facts.id })
     }
     if (!state) return { status: 'not-found' }
     if (

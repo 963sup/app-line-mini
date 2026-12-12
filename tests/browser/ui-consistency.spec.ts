@@ -51,7 +51,7 @@ test('Fork 與 Finance、Points、Dashboard、Profile、Tools 共用版型，手
   const fork =
     '/repositories/' + encodeURIComponent(actor.accountId) + '/' + repository.id + '/fork'
   await page.goto(fork)
-  await page.getByRole('button', { name: 'Initialize version control' }).click()
+  await expect(page.getByRole('button', { name: 'Initialize version control' })).toHaveCount(0)
   const source = page.getByRole('article', { name: 'Forks' })
   const expected = await panelStyle(source)
   expect(expected.border).toBe('1px')

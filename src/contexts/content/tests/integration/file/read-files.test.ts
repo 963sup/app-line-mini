@@ -12,6 +12,7 @@ test('File 讀取只返回來源庫可讀的資料，撤權後清單及版本均
   const store = firestoreRepositories(db)
   await store.create(
     { id: 'repo', name: 'Docs', owner: { id: 'organization:test', kind: 'Organization' } },
+    'owner',
     1,
   )
   const create = firestoreFiles(db).writer({

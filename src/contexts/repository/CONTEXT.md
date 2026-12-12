@@ -16,7 +16,7 @@ Issue 資源 API 使用 Owner、來源庫 ID 及庫內編號定位。Owner 與�
 
 容器驗收：個人所有者或有效組織 Owner 由清單建立、改名和刪除空庫。每次成功後清單重新讀取，同一庫改名保留 ID，重新載入仍顯示新名稱。重複名稱、非 Owner 寫入或刪除仍含 Issue 的庫都被拒絕。刪除空庫後，清單與原 ID 的 Issue 查詢均無法取得該庫。
 
-建立 Repository 時，寫入交易以 Owner 與正規化名稱保留唯一名稱。重送同名請求時，若名稱仍被占用，入口回傳 `conflict`。Project 的建立入口以操作者、選用的 Organization 與請求 ID 對帳，同一請求可重讀先前建立的專案。兩者的資源識別與重送結果屬現有契約。[Repository 建立入口](../../bootstrap/operations/repository/repository/repositories.server.ts) · [名稱交易](../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [Project 建立入口](../../bootstrap/operations/project/project/create-project.server.ts)
+建立 Repository 時，寫入交易以 Owner 與正規化名稱保留唯一名稱，同時建立空 Snapshot 的初始 Commit 與預設 main；既有 File／Wiki 不納入初始版本。未使用的自動初始結構可與空庫一起刪除，已接受版本命令的庫或具有 Workflow Run 的庫保留歷史。既有未初始化資料仍沿原顯式操作處理，不執行回填。重送同名請求時，若名稱仍被占用，入口回傳 `conflict`。Project 的建立入口以操作者、選用的 Organization 與請求 ID 對帳，同一請求可重讀先前建立的專案。兩者的資源識別與重送結果屬現有契約。[Repository 建立入口](../../bootstrap/operations/repository/repository/repositories.server.ts) · [名稱交易](../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [Project 建立入口](../../bootstrap/operations/project/project/create-project.server.ts)
 
 [Issue 規則](domain/issue/README.md) · [建立與管理契約](application/commands/issue/manage-issue.ts)
 

@@ -22,6 +22,8 @@ export type VersionAccess = {
 export type VersionState = {
   repositoryId: string
   defaultBranch: string
+  /** Present only on an automatically created root before any accepted version command. */
+  creationOnly?: true
   fork?: Fork
   branches: Branch[]
   retiredBranches?: string[]

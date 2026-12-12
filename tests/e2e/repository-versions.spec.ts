@@ -50,7 +50,7 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   )
   await expect(nav.getByRole('link', { name: 'Pull requests', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Fork', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Initialize version control' }).click()
+  await expect(page.getByRole('button', { name: 'Initialize version control' })).toHaveCount(0)
   await page.getByRole('link', { name: '1 branches' }).click()
   await expect(page).toHaveURL(/\/content\/branches/)
   await page.getByLabel('New branch').fill('draft')
@@ -172,7 +172,7 @@ test('真實資料來源接通規範、社群、流量、依賴與 Actions 洞�
     if (name !== 'Pulse') await insights.getByRole('link', { name, exact: true }).click()
   }
   await page.goto(url)
-  await page.getByRole('button', { name: 'Initialize version control' }).click()
+  await expect(page.getByRole('button', { name: 'Initialize version control' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Add data' }).click()
   const dialog = page.getByRole('dialog', { name: 'Commit data' })
   await dialog.getByLabel('Data document ID').fill('README.md')
@@ -315,11 +315,13 @@ test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, ba
     expect(response.ok()).toBe(true)
     return response.json()
   }
-  const root = await write({ action: 'initialize' })
+  const initial = await page.request.get(api + '/branches/main')
+  expect(initial.ok()).toBe(true)
+  const { branch: root } = await initial.json()
   const pushed = await write({
     action: 'push',
     branch: 'main',
-    expectedHeadCommitId: root.commitId,
+    expectedHeadCommitId: root.headCommitId,
     resourceId: 'sample',
     message: 'first',
     content: 'hello',
@@ -355,7 +357,7 @@ test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, ba
   expect((await get('/commits/v1')).commit.id).toBe(head)
   expect((await get('/commits')).commits).toHaveLength(2)
   expect((await get('/tags')).tags[0].name).toBe('v1')
-  expect((await get('/compare/' + root.commitId + '...v1')).changes).toHaveLength(1)
+  expect((await get('/compare/' + root.headCommitId + '...v1')).changes).toHaveLength(1)
   expect((await get('/contents/sample?ref=v1')).entry.content).toBe('hello')
   expect((await get('/topics')).topics).toEqual(['business'])
   expect((await get('/properties/values')).properties).toEqual([{ name: 'stage', value: 'ready' }])

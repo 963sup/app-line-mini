@@ -19,7 +19,12 @@ import {
   type Transaction,
 } from 'firebase-admin/firestore'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
-import type { Repository } from '../../../../contexts/repository/contracts/persistence.ts'
+import {
+  initialVersionHistory,
+  canDiscardInitialVersionHistory,
+  type Repository,
+  type VersionState,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 import type { SetVisibility } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Transfer } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -641,11 +646,24 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       transaction.create(reservation, { repositoryId: id })
       return true
     },
-    /** Reuse repository identity and name reservation in an enclosing fork transaction. */
-    create(repository: Repository, ownerVersion?: number) {
-      return runFirestoreTransaction(db, (transaction) =>
-        this.createInTransaction(transaction, repository, ownerVersion),
+    /** Reserve the name, create the container and provision its initial history in one transaction.
+     * Fork and template creation supply their own history through createInTransaction instead.
+     */
+    create(repository: Repository, actorId: string, ownerVersion?: number) {
+      const initial = initialVersionHistory(
+        repository.id,
+        actorId,
+        { id: crypto.randomUUID(), at: Date.now() },
+        'automatic',
       )
+      if (!initial) return Promise.resolve(false)
+      const history = db.collection('repositoryVersionControls').doc(repository.id)
+      return runFirestoreTransaction(db, async (transaction) => {
+        if ((await transaction.get(history)).exists) return false
+        if (!(await this.createInTransaction(transaction, repository, ownerVersion))) return false
+        transaction.create(history, initial)
+        return true
+      })
     },
     rename(ownerId: string, id: string, name: string, version?: number) {
       return change(ownerId, id, version, async (transaction, current) => {
@@ -829,8 +847,15 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     remove(ownerId: string, id: string, version?: number) {
       return change(ownerId, id, version, async (transaction, current) => {
         const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
-        // Retained immutable history must not be silently deleted with an empty live repository.
-        if ((await transaction.get(db.collection('repositoryVersionControls').doc(id))).exists)
+        // A creation-only root is structural; any retained history or workflow reference blocks deletion.
+        const history = db.collection('repositoryVersionControls').doc(id)
+        const version = (await transaction.get(history)).data() as VersionState | undefined
+        if (
+          version &&
+          (version.repositoryId !== id ||
+            !canDiscardInitialVersionHistory(version) ||
+            !(await transaction.get(repositories.doc(id).collection('actionRuns').limit(1))).empty)
+        )
           return false
         const dependencies = [
           ...['issues', 'discussions', 'wikiPages'].map(within),
@@ -871,6 +896,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           }
           transaction.delete(nameRef(ownerId, current.nameKey))
           for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
+          if (version) transaction.delete(history)
           transaction.delete(repositories.doc(id))
           return true
         })

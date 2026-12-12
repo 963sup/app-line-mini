@@ -30,7 +30,7 @@ export async function createRepository(
     id: ownerId,
     kind: scope.personal ? 'User' : 'Organization',
   })
-  return (await scope.store.create(repo, scope.version))
+  return (await scope.store.create(repo, subject, scope.version))
     ? ({ status: 'ok', repository: { id: repo.id, name: repo.name } } as const)
     : ({ status: 'conflict' } as const)
 }

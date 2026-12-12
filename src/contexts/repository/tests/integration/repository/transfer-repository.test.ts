@@ -18,10 +18,11 @@ test('Repository 移轉保留來源與收錄，清除導覽與授權，舊意圖
       .doc('fileRevisions/rev')
       .set({ repositoryId: 'r', fileId: 'doc', version: 1, title: 'D', content: 'Evidence' }),
   ])
-  assert.ok(await store.create({ id: 'r', name: 'R', owner: { id: 'a', kind: 'User' } }))
+  assert.ok(await store.create({ id: 'r', name: 'R', owner: { id: 'a', kind: 'User' } }, 'a'))
   assert.ok(
     await store.create(
       { id: 'collision', name: 'R', owner: { id: 'organization:b', kind: 'Organization' } },
+      'a',
       2,
     ),
   )
@@ -79,7 +80,7 @@ test('Repository 移轉保留來源與收錄，清除導覽與授權，舊意圖
   assert.equal((await store.read('r'))?.ownerId, 'a')
 
   const empty = { id: 'empty', name: 'Empty', owner: { id: 'a', kind: 'User' } } as const
-  assert.ok(await store.create(empty))
+  assert.ok(await store.create(empty, 'a'))
   await db
     .doc('discussionCategories/unused')
     .set({ repositoryId: 'empty', name: 'C', format: 'open' })
@@ -92,7 +93,7 @@ test('Repository 移轉保留來源與收錄，清除導覽與授權，舊意圖
     ['contracts', {}],
     ['wikiPages', {}],
   ] as const) {
-    assert.ok(await store.create(empty))
+    assert.ok(await store.create(empty, 'a'))
     const record = db.doc(source + '/dependency')
     await record.set({ repositoryId: 'empty', ...fields })
     assert.equal(await store.remove('a', 'empty'), false, source)

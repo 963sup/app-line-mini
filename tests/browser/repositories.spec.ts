@@ -591,8 +591,8 @@ scopedTest(
             .first(),
         ).toBeVisible()
       else if (['Commits', 'Frequency', 'Network', 'Forks'].includes(section)) {
-        await expect(page.getByText('尚未初始化版本化資料。', { exact: false })).toBeVisible()
-        await expect(page.getByRole('link', { name: 'Versions', exact: true })).toBeVisible()
+        await expect(page.getByText('尚未初始化版本化資料。', { exact: false })).toHaveCount(0)
+        await expect(page.getByRole('link', { name: 'Open version workspace' })).toBeVisible()
       } else if (section === 'Community standards')
         await expect(page.getByRole('link', { name: 'Manage versioned documents' })).toBeVisible()
       else if (section === 'Traffic')

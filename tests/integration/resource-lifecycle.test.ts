@@ -352,6 +352,7 @@ test('LINE registration and workspace resource writes preserve identity and depe
   assert.equal(
     await repos.create(
       { id: 'repo', name: '舊庫', owner: { id: organization, kind: 'Organization' } },
+      userId,
       8,
     ),
     true,
@@ -359,6 +360,7 @@ test('LINE registration and workspace resource writes preserve identity and depe
   assert.equal(
     await repos.create(
       { id: 'other', name: 'Taken', owner: { id: organization, kind: 'Organization' } },
+      userId,
       8,
     ),
     true,
@@ -440,6 +442,7 @@ test('LINE registration and workspace resource writes preserve identity and depe
   assert.equal(
     await repos.create(
       { id: 'stale-org-repo', name: '過期請求', owner: { id: organization, kind: 'Organization' } },
+      userId,
       9,
     ),
     false,
@@ -452,7 +455,10 @@ test('LINE registration and workspace resource writes preserve identity and depe
   assert.equal(await firebaseSessionPrincipal(new Request(origin, { headers })), undefined)
   assert.equal(await accounts.create('organization:' + crypto.randomUUID(), userId), false)
   assert.equal(
-    await repos.create({ id: 'stale-repo', name: '過期請求', owner: { id: userId, kind: 'User' } }),
+    await repos.create(
+      { id: 'stale-repo', name: '過期請求', owner: { id: userId, kind: 'User' } },
+      userId,
+    ),
     false,
   )
   assert.equal(await projects.create(userId, 'stale-project', '過期請求'), undefined)

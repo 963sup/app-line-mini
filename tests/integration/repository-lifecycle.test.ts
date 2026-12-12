@@ -11,8 +11,8 @@ test('Repository 寫入保護歸屬、名稱唯一與庫內資源', async (t) =>
   await db.doc('users/owner').set({ displayName: 'owner' })
   const store = firestoreRepositories(db)
   const owner = { id: 'owner', kind: 'User' } as const
-  assert.equal(await store.create({ id: 'repo', name: 'Original', owner }), true)
-  assert.equal(await store.create({ id: 'other', name: 'Taken', owner }), true)
+  assert.equal(await store.create({ id: 'repo', name: 'Original', owner }, owner.id), true)
+  assert.equal(await store.create({ id: 'other', name: 'Taken', owner }, owner.id), true)
   assert.equal(await store.rename('different-owner', 'repo', 'Unauthorized'), false)
   assert.equal(await store.remove('different-owner', 'repo'), false)
   assert.equal(await store.rename(owner.id, 'repo', 'TAKEN'), false)
@@ -26,6 +26,8 @@ test('Repository 寫入保護歸屬、名稱唯一與庫內資源', async (t) =>
   assert.equal((await store.read('repo'))?.ownerId, owner.id)
   assert.equal(await store.remove(owner.id, 'other'), true)
   assert.equal(await store.read('other'), undefined)
+  assert.equal((await db.doc('repositoryVersionControls/other').get()).exists, false)
+  assert.equal((await db.doc('repositoryVersionControls/repo').get()).exists, true)
 })
 
 test('封存使 Repository 唯讀，解除後可寫且過期 Owner 版本無效', async (t) => {
@@ -40,6 +42,7 @@ test('封存使 Repository 唯讀，解除後可寫且過期 Owner 版本無效'
   assert.ok(
     await store.create(
       { id: 'repo', name: 'Existing', owner: { id: ownerId, kind: 'Organization' } },
+      subject,
       2,
     ),
   )
