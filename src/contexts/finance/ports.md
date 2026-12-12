@@ -18,4 +18,16 @@
 | finance.allocation.allocate | 父子原子撥配 |
 | finance.allocation.reclaim | 父子原子收回 |
 
-[RPC](../../routes/functions/finance/budget/budget.functions.ts) · [契約](contracts/operations/budget/budget.contract.ts) · [用例](application/commands/budget/operate-budget.ts) · [Port](application/ports/out/budget/budget-dependencies.ts) · [隔離驗收](../../../tests/integration/finance-budget.test.ts)。候選未接正式 UI，不啟用財務支出或 Points 共同交易。
+[RPC](../../routes/functions/finance/budget/budget.functions.ts) · [契約](contracts/operations/budget/budget.contract.ts) · [用例](application/commands/budget/operate-budget.ts) · [Port](application/ports/out/budget/budget-dependencies.ts) · [隔離驗收](../../../tests/integration/finance-budget.test.ts)。候選僅於分支驗證。
+
+| Operation | 意圖 |
+| --- | --- |
+| finance.allocation.list | 原父層的現行及歷史直接撥配分頁 |
+| finance.allocation.readHistorical / recover | 原父層讀取及回收凍結額度 |
+| finance.request.submit / read / list | 本人提交、依當前資格查閱 |
+| finance.request.approve / reject / withdraw | 具名獨立審核或本人撤回 |
+| finance.reward.grant | 指定預算發放獎勵 |
+| finance.disbursement.reconcile | 依來源授權核對原始及沖銷回執，不披露餘額 |
+| finance.disbursement.reverse | 合法原交易沖銷及返還原消耗 |
+
+[財務意圖 RPC](../../routes/functions/finance/disbursement/disbursement.functions.ts) · [契約](contracts/operations/disbursement/disbursement.contract.ts) · [交易用例](application/commands/disbursement/operate-disbursement.ts) · [隔離驗收](../../../tests/integration/finance-disbursement.test.ts)。

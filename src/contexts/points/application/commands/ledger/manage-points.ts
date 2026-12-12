@@ -72,6 +72,8 @@ export async function changePoints(
   access: PointsAccess,
   store: PointsStore,
   now: number,
+  financeIntentId?: string,
+  budgetRequired = false,
 ) {
   if (
     access.legacy ||
@@ -98,9 +100,16 @@ export async function changePoints(
   if (previous)
     return previous.enterpriseId === access.issuerId &&
       previous.userId === userId &&
-      matchesPointsIntent(previous, change, access.actorId, access.sourceOrganizationId)
+      matchesPointsIntent(
+        previous,
+        change,
+        access.actorId,
+        access.sourceOrganizationId,
+        financeIntentId,
+      )
       ? result(previous)
       : ({ status: 'conflict' } as const)
+  if (budgetRequired && !financeIntentId) return { status: 'forbidden' } as const
   const account = (await store.readAccount(userId)) ?? {
     ...issuerIdentity(access.issuerId),
     userId,
@@ -117,6 +126,7 @@ export async function changePoints(
     now,
     original,
     access.sourceOrganizationId,
+    financeIntentId,
   )
   if (!next) return { status: 'conflict' } as const
   await store.append(next.account, next.transaction)

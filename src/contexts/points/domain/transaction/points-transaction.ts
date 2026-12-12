@@ -14,6 +14,7 @@ export type PointsTransaction = PointsIssuer & {
   version: number
   occurredAt: number
   reversalOf?: string
+  financeIntentId?: string
 }
 
 /** Commands express intent rather than permitting direct balance updates. */
@@ -27,8 +28,10 @@ export function matchesPointsIntent(
   command: PointsChange,
   actorId: string,
   sourceOrganizationId?: string,
+  financeIntentId?: string,
 ) {
   if (
+    record.financeIntentId !== financeIntentId ||
     record.actorId !== actorId ||
     record.sourceOrganizationId !== sourceOrganizationId ||
     record.type !== command.action ||
@@ -49,6 +52,7 @@ export function recordPointsTransaction(
   occurredAt: number,
   original?: PointsTransaction,
   sourceOrganizationId?: string,
+  financeIntentId?: string,
 ) {
   if (!account.enterpriseId) return // Legacy organization records are never extended.
   const reason = command.reason.trim()
@@ -59,6 +63,7 @@ export function recordPointsTransaction(
       !original ||
       original.id !== command.transactionId ||
       original.type === 'reverse' ||
+      original.financeIntentId !== financeIntentId ||
       original.enterpriseId !== account.enterpriseId ||
       original.organizationId !== account.organizationId ||
       original.userId !== account.userId
@@ -75,6 +80,7 @@ export function recordPointsTransaction(
     id,
     enterpriseId: account.enterpriseId,
     ...(sourceOrganizationId && { sourceOrganizationId }),
+    ...(financeIntentId && { financeIntentId }),
     userId: account.userId,
     actorId,
     type: command.action,

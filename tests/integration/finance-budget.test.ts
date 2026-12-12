@@ -75,6 +75,10 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
     results.find((r) => r.status === 'ok'),
   )
   assert.equal((await read(owner)).available, 200)
+  const children = await run(owner, { action: 'list' })
+  assert.ok('records' in children && children.records.length === 1)
+  assert.equal(children.records[0]!.budget.organizationId, chosen)
+  assert.equal((await run(member, { action: 'list', organizationId: chosen })).status, 'forbidden')
   assert.equal((await read(orgOwner, { organizationId: chosen })).budget.capacity, 800)
   assert.equal((await run(member, { action: 'read', organizationId: chosen })).status, 'forbidden')
   // If the sibling won the race, establish the repository under that same winning scope.
@@ -163,22 +167,88 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
   await db.doc('repositories/' + repositoryId).update({ ownerGeneration: 2 })
   assert.equal(
     (await run(orgOwner, { action: 'read', organizationId: chosen, repositoryId })).status,
-    'conflict',
+    'not-found',
   )
   assert.equal((await run(orgOwner, reclaim)).status, 'conflict')
+  const historical = {
+    organizationId: chosen,
+    repositoryId,
+    affiliationVersion: 1,
+    ownerGeneration: 1,
+  }
+  const historicalChildren = await run(orgOwner, { action: 'list', organizationId: chosen })
+  assert.ok('records' in historicalChildren && historicalChildren.records.length === 1)
+  assert.equal(historicalChildren.records[0]!.budget.ownerGeneration, 1)
+  const oldRepo = await run(orgOwner, { ...historical, action: 'readHistorical' })
+  assert.ok('budget' in oldRepo && oldRepo.budget.capacity === 300)
+  const recovery = {
+    ...historical,
+    action: 'recover',
+    amount: 300,
+    version: 2,
+    parentVersion: 3,
+    requestId: randomUUID(),
+  }
+  assert.equal((await run(member, recovery)).status, 'forbidden')
+  assert.equal((await run(owner, recovery)).status, 'forbidden')
+  const recovered = await run(orgOwner, recovery)
+  assert.equal(recovered.status, 'ok')
+  assert.deepEqual(await run(orgOwner, recovery), recovered)
+  assert.equal((await read(orgOwner, { organizationId: chosen })).available, 800)
+  const newRepo = { ...repoAllocation, amount: 100, parentVersion: 4, requestId: randomUUID() }
+  assert.equal((await run(orgOwner, newRepo)).status, 'ok')
+  assert.equal(
+    (await read(orgOwner, { organizationId: chosen, repositoryId })).budget.ownerGeneration,
+    2,
+  )
   await db
     .doc('accounts/' + chosen)
     .update({ enterpriseId: otherEnterprise, enterpriseAffiliationVersion: 2 })
   assert.equal((await run(owner, { action: 'read', organizationId: chosen })).status, 'forbidden')
   await db.doc('accounts/' + chosen).update({ enterpriseId, enterpriseAffiliationVersion: 3 })
-  assert.equal((await run(orgOwner, { action: 'read', organizationId: chosen })).status, 'conflict')
+  assert.equal(
+    (await run(orgOwner, { action: 'read', organizationId: chosen })).status,
+    'not-found',
+  )
+  const detachRecovery = {
+    ...historical,
+    ownerGeneration: 2,
+    action: 'recover',
+    amount: 100,
+    version: 1,
+    parentVersion: 5,
+    requestId: randomUUID(),
+  }
+  assert.equal((await run(orgOwner, detachRecovery)).status, 'forbidden')
+  const detachedChildren = await run(owner, {
+    action: 'list',
+    organizationId: chosen,
+    affiliationVersion: 1,
+  })
+  assert.ok('records' in detachedChildren && detachedChildren.records.length === 2)
+  assert.equal(
+    (await run(orgOwner, { action: 'list', organizationId: chosen, affiliationVersion: 1 })).status,
+    'forbidden',
+  )
+  assert.equal((await run(owner, detachRecovery)).status, 'ok')
+  const recoverOrg = {
+    action: 'recover',
+    organizationId: chosen,
+    affiliationVersion: 1,
+    ownerGeneration: 0,
+    amount: 800,
+    version: 6,
+    parentVersion: 2,
+    requestId: randomUUID(),
+  }
+  assert.equal((await run(owner, recoverOrg)).status, 'ok')
   assert.equal((await run(owner, winner)).status, 'conflict')
-  assert.equal((await read(owner)).available, 200)
-  const adjust = { action: 'adjust', amount: 1100, version: 2, requestId: randomUUID() }
+  assert.equal((await read(owner)).available, 1000)
+  const adjust = { action: 'adjust', amount: 1100, version: 3, requestId: randomUUID() }
   const adjusted = await run(owner, adjust)
   assert.equal(adjusted.status, 'ok')
   assert.deepEqual(await run(owner, adjust), adjusted)
-  assert.equal((await read(owner)).available, 300)
+  assert.equal((await read(owner)).available, 1100)
   assert.equal((await db.collection('pointsTransactions').get()).size, 0)
   assert.equal((await db.collection('pointsAccounts').get()).size, 0)
 })

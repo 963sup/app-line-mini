@@ -1,3 +1,4 @@
+import { financeBudgetEnabled } from '../finance/budget.server.ts'
 import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
 import type { PointsDependencies } from '../../../contexts/points/contracts/application.ts'
 import { isAccountMember, mayManageOwners } from '../../../contexts/iam/contracts/application.ts'
@@ -19,6 +20,7 @@ export function pointsDependencies(
 ): PointsDependencies {
   return {
     unitOfWork,
+    requiresBudget: financeBudgetEnabled,
     store: firestorePoints,
     listWallets: listPointWallets,
     userExists: accountUserExists,

@@ -8,3 +8,5 @@ export type {
   BudgetReceipt,
   BudgetStore,
 } from '../application/ports/out/budget/budget-dependencies.ts'
+export type { Disbursement } from '../domain/disbursement/disbursement.ts'
+export type { DisbursementStore } from '../application/ports/out/disbursement/disbursement-dependencies.ts'

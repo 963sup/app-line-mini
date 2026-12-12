@@ -11,7 +11,16 @@ export type BudgetReceipt = {
 }
 
 export interface BudgetStore {
-  read(target: BudgetScope): Promise<Budget | undefined>
+  read(
+    target: BudgetScope,
+    affiliationVersion?: number,
+    ownerGeneration?: number,
+  ): Promise<Budget | undefined>
+  listChildren(
+    parent: BudgetScope,
+    affiliationVersion: number,
+    after?: string,
+  ): Promise<{ records: Budget[]; nextCursor: string | null }>
   readReceipt(enterpriseId: string, requestId: string): Promise<BudgetReceipt | undefined>
   save(record: Budget): void | Promise<void>
   createReceipt(enterpriseId: string, receipt: BudgetReceipt): void | Promise<void>

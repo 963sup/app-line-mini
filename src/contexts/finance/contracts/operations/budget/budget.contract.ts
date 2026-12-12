@@ -2,7 +2,7 @@ import * as v from 'valibot'
 
 const id = v.pipe(
   v.string(),
-  v.regex(/^[A-Za-z0-9_:.-]{1,128}$/),
+  v.regex(/^[^/]{1,128}$/),
   v.check((s) => s !== '.' && s !== '..'),
 )
 const enterpriseId = v.pipe(
@@ -28,6 +28,15 @@ const rootOnly = {
 }
 const create = v.object({ ...rootOnly, action: v.literal('create'), amount, requestId })
 const read = v.object({ ...actor, ...scope, action: v.literal('read') })
+const list = v.object({
+  ...actor,
+  enterpriseId,
+  organizationId: v.optional(organizationId),
+  repositoryId: v.optional(v.never()),
+  affiliationVersion: v.optional(count),
+  after: v.optional(v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))),
+  action: v.literal('list'),
+})
 const adjust = v.object({
   ...rootOnly,
   action: v.literal('adjust'),
@@ -51,23 +60,38 @@ const reclaim = v.object({
   parentVersion: amount,
   requestId,
 })
+const historical = { ...child, affiliationVersion: count, ownerGeneration: count }
+const readHistorical = v.object({ ...historical, action: v.literal('readHistorical') })
+const recover = v.object({
+  ...historical,
+  action: v.literal('recover'),
+  amount,
+  version: amount,
+  parentVersion: amount,
+  requestId,
+})
 const failure = v.object({
   status: v.picklist(['unauthenticated', 'forbidden', 'invalid', 'not-found', 'conflict']),
 })
+const budgetRecord = v.object({
+  ...scope,
+  affiliationVersion: count,
+  ownerGeneration: count,
+  capacity: count,
+  allocated: count,
+  consumed: count,
+  version: amount,
+})
 const readOutput = v.union([
+  failure,
+  v.object({ status: v.literal('ok'), budget: budgetRecord, available: count }),
+])
+const listOutput = v.union([
   failure,
   v.object({
     status: v.literal('ok'),
-    budget: v.object({
-      ...scope,
-      affiliationVersion: count,
-      ownerGeneration: count,
-      capacity: count,
-      allocated: count,
-      consumed: count,
-      version: amount,
-    }),
-    available: count,
+    records: v.array(v.object({ budget: budgetRecord, available: count })),
+    nextCursor: v.nullable(v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))),
   }),
 ])
 const writeOutput = v.union([
@@ -80,16 +104,32 @@ const writeOutput = v.union([
 const actions = {
   create: { operationId: 'finance.budget.create', input: create, output: writeOutput },
   read: { operationId: 'finance.budget.read', input: read, output: readOutput },
+  list: { operationId: 'finance.allocation.list', input: list, output: listOutput },
   adjust: { operationId: 'finance.budget.adjust', input: adjust, output: writeOutput },
   allocate: { operationId: 'finance.allocation.allocate', input: allocate, output: writeOutput },
   reclaim: { operationId: 'finance.allocation.reclaim', input: reclaim, output: writeOutput },
+  readHistorical: {
+    operationId: 'finance.allocation.readHistorical',
+    input: readHistorical,
+    output: readOutput,
+  },
+  recover: { operationId: 'finance.allocation.recover', input: recover, output: writeOutput },
 } as const
 
 /** Budget capacity is a positive integer Points limit, not an issued balance. */
 export const contract = {
   authentication: 'required',
   actions,
-  input: v.variant('action', [create, read, adjust, allocate, reclaim]),
+  input: v.variant('action', [
+    create,
+    read,
+    list,
+    adjust,
+    allocate,
+    reclaim,
+    readHistorical,
+    recover,
+  ]),
   outputFor({ action }: { action: keyof typeof actions }) {
     return actions[action].output
   },

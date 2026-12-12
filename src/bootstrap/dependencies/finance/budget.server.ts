@@ -1,5 +1,8 @@
 import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import type { BudgetDependencies } from '../../../contexts/finance/contracts/application.ts'
+import {
+  budgetGovernanceEnabled,
+  type BudgetDependencies,
+} from '../../../contexts/finance/contracts/application.ts'
 import { mayManageOwners } from '../../../contexts/iam/contracts/application.ts'
 import { firestoreBudget } from '../../../infrastructure/persistence/finance/firestore/budget.server.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts'
@@ -21,4 +24,12 @@ export function budgetDependencies(
     repository: readRepositorySummary,
     mayManage: mayManageOwners,
   }
+}
+
+/** Same-scope source policy for Points direct-entry enforcement. */
+export function financeBudgetEnabled(
+  scope: import('../../../core/transaction/scope.ts').TransactionScope,
+  enterpriseId: string,
+) {
+  return budgetGovernanceEnabled(enterpriseId, firestoreBudget(scope))
 }

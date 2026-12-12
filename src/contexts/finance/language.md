@@ -8,5 +8,8 @@
 | Budget | 指定承擔範圍的 Points 授權容量，不是積分餘額。 |
 | Allocation | 上層額度撥配至合法下層；不發行積分。 |
 | Reclaim | 收回下層未消耗且未再撥配的額度。 |
+| Disbursement | 指定承擔範圍與受益人的 Points 財務意圖；含請款或獎勵。 |
+| Consumption | 已確認 Points 發放對原預算的消耗，沖銷依原意圖恢復。 |
+| Reconciliation | 授權核對 Finance 原交易引用與 Points 來源回執，不代表現金結算。 |
 
 [模型與狀態](model.md)

@@ -24,4 +24,8 @@ Finance 從當前來源快照判斷組織資格，並固定申請的 Repository 
 
 ## budget（候選）
 
-Budget 以 enterpriseId、可選 organizationId、可選 repositoryId 的結構化路徑唯一定位，固定歸附與庫所有權世代。capacity、allocated（尚未收回的直接子層額度，包含其已花費部分）、consumed（本層直接消耗）均為非負安全整數，available = capacity - allocated - consumed 不得為負。撥配與收回在同一交易更新父 allocated 和子 capacity；根調整不得低於既有義務。每次異動按企業及 requestId 保存不可變回執，核對 Actor、完整意圖、版本與世代；重送回原回執而非重複異動。當前版本需重新讀取。沒有週期、自動到期、錢包、匯率或預留；consumed 暫無寫入操作。
+Budget 以 enterpriseId、可選 organizationId、可選 repositoryId、當前歸附及庫所有權世代唯一定位。capacity、allocated（尚未收回的直接子層額度，包含其已花費部分）、consumed（本層直接消耗）為非負安全整數，available = capacity - allocated - consumed 不得為負。撥配、收回與歷史回收同時更新父 allocated 和子 capacity，按企業及 requestId 保存不可變回執。歷史額度依原父層 Owner 資格讀取及回收，新世代另建；不能回收已消耗或仍分配的部分。
+
+## disbursement（候選）
+
+以企業 + UUID 識別財務意圖；固定預算路徑與世代、受益人、數量、用途、申請人及請款的同庫固定收據。Request 由 pending 進入 executed / rejected / withdrawn；Reward 直接 executed。executed 必有 Points 交易 ID，完整沖銷後為 reversed 且保留原 ID、沖銷 ID、原因及操作者。Finance 不保存 Points 餘額或交易副本。批准、獎勵與沖銷同時變更 Budget、Finance 意圖與 Points 來源帳本；任何拒絕或儲存失敗均不部分提交。授權、重送與證據依章程。

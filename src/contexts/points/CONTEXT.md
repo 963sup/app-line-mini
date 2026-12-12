@@ -7,3 +7,7 @@ Supporting 子域：企業非貨幣獎勵積分。Enterprise 為唯一新發行�
 Points 持有計畫、授權、餘額及交易。Account 提供當前名冊、企業歸附與世代；IAM 判定有效 Owner；透過技術中立 Unit of Work，在同一交易查權、重送與提交；Firestore 為目前 Adapter。不移交 Finance、Achievement、Repository 事實。不提供現金價值、轉讓、兌換、到期、個人自主扣點、自動發放或跨企業合併；預算及兌換政策另案。
 
 企業統一發行取代舊組織發行設計；舊帳本保留前述唯讀政策。[語言](language.md) · [模型](model.md) · [驗收](ports.md) · [集合](firestore-collections.json)。
+
+## Finance 協作（候選，未發布）
+
+Finance 持有預算限制與財務意圖；建立根預算後該企業新發放必須透過具名 Finance 來源操作。Points 仍決定當前成員、委派、合法餘額及完整沖銷。Finance 交易以來源意圖 ID 關聯；直接入口不可建立此引用、發放繞過或沖銷該交易。未啟用企業與舊交易維持既有規則。共同提交使用同一 TransactionScope，非同步事件不替代交易。

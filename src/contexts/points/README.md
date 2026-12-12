@@ -25,4 +25,5 @@ points/
 | contracts/application.ts     | Bootstrap 公開入口                    |
 | contracts/persistence.ts     | 出站 Port 與資料協定                  |
 
-Finance 的 [Points First 預算候選](../finance/CONTEXT.md#points-first-預算操作候選版本) 不建立或變更積分帳本。
+
+[Finance 財務治理候選](../finance/CONTEXT.md) 以根預算啟用發放治理，使用 Points 具名同作用域交易及來源回執；不建立第二帳本。
