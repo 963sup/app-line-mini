@@ -12,7 +12,7 @@ LINE 群組提供已連結 LINE 身分的使用者操作資源的入口。Intera
 | Enterprise   | Enterprise 帳戶 ID   | 該帳戶有效 Owner                                       |
 | Organization | Organization 帳戶 ID | 該帳戶有效 Owner                                       |
 | Team         | 既有具名 Team ID     | 擁有此 Team 的 Enterprise 或 Organization 的有效 Owner |
-| Project | 穩定 Project ID | 個人或組織專案的當前管理者 |
+| Project      | 穩定 Project ID      | 個人或組織專案的當前管理者                             |
 | Repository   | 穩定 Repository ID   | 個人庫的本人，或組織庫的有效 Organization Owner        |
 
 Team 依所屬帳戶和實例識別。Repository 使用既有 Owner 與 `ownerGeneration`，確保移轉再移回後仍須重新綁定。Enterprise 與 Organization 的關聯及 Team 的指派沿用來源模型。能力與綁定以各自的範圍獨立設定。
@@ -23,7 +23,7 @@ Team 依所屬帳戶和實例識別。Repository 使用既有 Owner 與 `ownerGe
 
 機器人離群後，離群時間會使所有較早的查核失效。設定可顯示離群狀態，重新加入並查核後可重綁。停用保留設定，解除綁定會刪除該配對。停用、離群、移轉或公開資格變更後，待送 Issue 關閉通知於發送前重查。
 
-Capability Registry 將能力限制在支援的資源類型。MVP 提供組織 Repository 的簽到簽退，以及公開且未封存的組織 Repository 的 Issue 關閉通知。簽到簽退沿用來源權限與定位圍籬。其他資源可管理綁定，能力清單暫時為空。
+Capability Registry 將能力限制在支援的資源類型。現行能力包含組織 Repository 的簽到簽退，以及公開且未封存的組織 Repository 的 Issue 關閉通知。簽到簽退沿用來源權限與定位圍籬。其他資源可管理綁定，能力清單暫時為空。
 
 ## 執行與一致性
 
@@ -80,18 +80,6 @@ flowchart LR
 
 [LINE Webhook 事件與動作規格](https://developers.line.biz/en/reference/messaging-api/)
 
-## 構件移交
-
-| 原責任位置                                    | 現行位置                                                                                                                                                                                                                                                                                 |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Notification 群組綁定、限時憑據               | [Interaction Domain](../../src/contexts/interaction/domain/binding/group-binding.ts)                                                                                                                                                                                                     |
-| Notification 交互指令與紀錄                   | [Interaction 用例](../../src/contexts/interaction/application/commands/interaction/dispatch-line-group.ts)、[意圖](../../src/contexts/interaction/domain/interaction/interaction-intent.ts)、[結果紀錄](../../src/contexts/interaction/domain/interaction/line-group-interaction.ts)     |
-| Notification 能力配置與生效判斷               | [Interaction 能力](../../src/contexts/interaction/domain/capability/capabilities.ts)、[生效判斷](../../src/contexts/interaction/domain/capability/active-line-capability.ts)                                                                                                             |
-| Notification 設定用例、Port 及輸入            | [Interaction 設定](../../src/contexts/interaction/application/commands/binding/manage-line-group.ts)、[Port](../../src/contexts/interaction/application/ports/out/binding/group-binding-settings.ts)、[輸入](../../src/contexts/interaction/contracts/operations/group-binding.input.ts) |
-| Notification Firestore Adapter 與群組設定畫面 | [Interaction 持久化](../../src/infrastructure/persistence/interaction/firestore/line-group-bindings.server.ts)、[Interaction Feature](../../src/app/features/interaction/index.ts)                                                                                                       |
-| 混合綁定與派送的 Bootstrap                    | [Interaction 綁定操作](../../src/bootstrap/operations/interaction/line-group-bindings.server.ts)、[Notification 派送組裝](../../src/bootstrap/operations/notification/line-group-delivery.server.ts)                                                                                     |
-| 領域層的 LINE 文字解析                        | [LINE 訊息 Adapter](../../src/infrastructure/integrations/line/messaging/group/group-command.ts)                                                                                                                                                                                         |
-
 ## 交互入口與驗收
 
 Conversation Scope 表示聊天來源（群組或 1:1）。Interaction Surface 表示使用者看到的介面，包含 Rich Menu、Quick Reply、Flex 與 MINI App。Interaction Trigger 表示文字、URI 或 Postback。Transport Adapter 則負責簽章、HTTP 或 RPC 邊界。訊息外觀不改變動作的業務身分。
@@ -120,10 +108,10 @@ Conversation Scope 表示聊天來源（群組或 1:1）。Interaction Surface �
 
 User 由本人管理，Enterprise、Organization 與 Team 使用所屬帳戶的管理資格。Repository 沿用個人或組織管理資格。Project 契約使用專案 ID 定位，由 Project 提供當前 Owner 與建立世代，IAM 在同一交易判定專案管理權。六種資源共用設定入口。
 
-|資源|可設定的能力|
-|---|---|
-|User、Enterprise、Organization、Team、Project|僅管理群組配對|
-|Repository|attendance、issue-closed，再依活動與通知政策篩選|
+| 資源                                          | 可設定的能力                                     |
+| --------------------------------------------- | ------------------------------------------------ |
+| User、Enterprise、Organization、Team、Project | 僅管理群組配對                                   |
+| Repository                                    | attendance、issue-closed，再依活動與通知政策篩選 |
 
 配對由群組及完整 ResourceScope 定位。查詢須重新授權；新增消耗限時查核憑據，停用保留配對，解除後重新綁定形成新 revision。能力生效時間與綁定世代限制過期事件。分派遇到多個合格目標時須停止並要求明確目標；綁定、在席與能力開關都不能授予來源操作權。群聊收集另由 Conversation 政策決定。
 

@@ -6,10 +6,10 @@
 
 | 邊界                        | 責任                                                                                   |
 | --------------------------- | -------------------------------------------------------------------------------------- |
-| Interaction                 | 維護群組綁定、在席及資源世代。 |
-| Conversation | 管理收集政策、告知與用途授權、訊息、候選、審核及摘要的生命週期。               |
+| Interaction                 | 維護群組綁定、在席及資源世代。                                                         |
+| Conversation                | 管理收集政策、告知與用途授權、訊息、候選、審核及摘要的生命週期。                       |
 | Account／IAM 與來源 Context | 確認操作者、管理權、資源歸屬及處理、讀取、撤銷的授權。群組成員資格不產生平台資源權限。 |
-| LINE Infrastructure         | 驗簽、擷取平台訊息識別及事件、轉換協定。訊息能否保存或供下游處理由 Conversation 決定。  |
+| LINE Infrastructure         | 驗簽、擷取平台訊息識別及事件、轉換協定。訊息能否保存或供下游處理由 Conversation 決定。 |
 | Bootstrap                   | 注入授權、政策與持久化依賴，維護跨用例交易及可觀察結果。                               |
 | Notification                | 依通知用途使用授權後的結果，維護通知派送政策及收件者狀態。                             |
 
@@ -35,6 +35,6 @@
 
 [最小閉環、API 與測試說明](../development/line-conversation.md)
 
-[群組交談架構雛形與 GroupScribe 對照](line-conversation-architecture.md)
+[群組交談交易設計](line-conversation-architecture.md)
 
 媒體政策須明列可下載及送往模型的用途，並告知逐字稿、OCR 與候選的查閱者和保存期限。撤權會阻止後續處理及已送出請求的結果提交；外部供應商已收到的內容受該服務的契約與保存設定約束。[媒體來源的交易與保存](line-conversation-architecture.md#媒體來源的交易與保存)

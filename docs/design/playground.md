@@ -4,13 +4,13 @@ Playground 是產品展示、能力探索、互動實驗與旅程設計的共用
 
 ## 資訊架構
 
-| 區塊 | 使用者能做什麼 | 目前交付 |
-| --- | --- | --- |
-| Tools | 開啟日常業務操作 | 正式業務工具目錄 |
-| 完整能力 | 依 Context 探索既有功能 | 16 個 Context、平台工具、正式頁面及僅有 API 的操作契約 |
-| Demo Resources | 從資源及其關係探索正式頁面 | User、Enterprise、Organization、各自的 Team、Repository、Project、正式行程與模擬 LINE Group |
-| Scenarios | 按業務步驟走訪不同領域的操作 | 從 Repository 建立 Issue、加入 Project、重讀已收錄項目；改期並取消跨日示範行程 |
-| Activity | 核對目前登入者、資源、操作、資格和政策，重讀結果 | Issue 與專案的狀態入口、正式行程、出勤與通知。事件可見性取決於來源契約 |
+| 區塊           | 使用者能做什麼                                   | 目前交付                                                                                    |
+| -------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Tools          | 開啟日常業務操作                                 | 正式業務工具目錄                                                                            |
+| 完整能力       | 依 Context 探索既有功能                          | 16 個 Context、平台工具、正式頁面及僅有 API 的操作契約                                      |
+| Demo Resources | 從資源及其關係探索正式頁面                       | User、Enterprise、Organization、各自的 Team、Repository、Project、正式行程與模擬 LINE Group |
+| Scenarios      | 按業務步驟走訪不同領域的操作                     | 從 Repository 建立 Issue、加入 Project、重讀已收錄項目；改期並取消跨日示範行程              |
+| Activity       | 核對目前登入者、資源、操作、資格和政策，重讀結果 | Issue 與專案的狀態入口、正式行程、出勤與通知。事件可見性取決於來源契約                      |
 
 定位用的 URL 搜尋參數由 TanStack Router 驗證，各區切換時保留已選的資源定位。進入正式入口後，由來源頁面與用例取得最新狀態及實際權限。現行分類、僅有 API 的能力與待接能力見[能力與作用域](../development/playground.md#能力與作用域)。可操作能力從正式 UI 進入。只有 API 的能力維持原操作契約，尚未交付的能力維持明確標示。
 
@@ -40,12 +40,12 @@ Seed 使用固定識別、正式查詢及建立收據重用已建立的資源。
 
 新增能力從領域地圖和操作清冊定位唯一所有者，確認具名契約、作用域與可見性，再把現有 Feature、Widget 或 Workflow 接入這個旅程。新增情境先說明 Actor、Resource、Action、Authorization、Policy、State、Event，定義跨步驟的部分成功與可重讀結果。依現行 UI 邊界由 Routes 組合具名導覽及 App 頁面。新增能力時同步更新來源文件、能力清冊和對應旅程，沿用既有契約驗收。
 
-本輪瀏覽器案例涵蓋種子重跑、群組綁定重讀、Scenarios 導覽、跨域收錄及從 Activity 重讀。[定向案例](../../tests/browser/playground.spec.ts) · [開發驗收入口](../development/pnpm.md#驗收入口)
+瀏覽器驗收應涵蓋種子重跑、群組綁定重讀、Scenarios 導覽、跨域收錄及從 Activity 重讀。[定向案例](../../tests/browser/playground.spec.ts) · [開發驗收入口](../development/pnpm.md#驗收入口)
 
 ## 業務工具的資源粒度
 
 Tools 依 Context → Resource → Operation 排列。操作必須具備單一業務意圖、作用域、來源授權、業務規則、輸入、結果與驗收證據。操作粒度與頁面、HTTP path、檔案數無關；合法同域分派及共同交易保持內聚。以「與」「或」等複合語意作為審查訊號，不做機械拆分。
 
-Account 第一個垂直切片：在本機 Playground 分別選取組織或企業，建立、查閱、更新名稱、刪除均使用現有正式 ownership 用例。企業建立需要明確選取符合資格的起始組織；刪除仍由來源檢查版本、Owner 資格與依賴，僅在本機 Tools 提供確認入口。其他 Resource 若僅接到正式頁面，標示開啟頁面；API-only 能力不提供假操作。既有完整能力、Demo Resources、Scenarios 與 Activity 繼續保留。既有通用 Tools 的合法 action 配對先於服務分派驗證；來源具名契約遷移及其他資源的逐項操作接線仍須以實際測試完成。
+Account 操作範例：在本機 Playground 分別選取組織或企業，建立、查閱、更新名稱、刪除均使用現有正式 ownership 用例。企業建立需要明確選取符合資格的起始組織；刪除仍由來源檢查版本、Owner 資格與依賴，僅在本機 Tools 提供確認入口。其他 Resource 若僅接到正式頁面，標示開啟頁面；API-only 能力不提供假操作。既有完整能力、Demo Resources、Scenarios 與 Activity 繼續保留。既有通用 Tools 的合法 action 配對先於服務分派驗證；來源具名契約遷移及其他資源的逐項操作接線仍須以實際測試完成。
 
 Repository Insights 的 Community、Community standards、Traffic、Dependency、Actions metrics 讀取面板共用正式具名 Query；Traffic observe 是頁面可見時的觀測能力，不提供人工造訪量按鈕。版本控制工作台沿用同一來源操作。詳細口徑見 [Repository Insights](../architecture/repository-insights-ui-spec.md)。
