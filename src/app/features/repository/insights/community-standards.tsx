@@ -9,6 +9,7 @@ import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
 import type { ReactNode } from 'react'
 
+/** Renders the source checklist as a shared resource list. */
 export function CommunityStandards({
   scope,
   description,
@@ -39,9 +40,9 @@ export function CommunityStandards({
       <p className="text-sm font-medium">
         {rows.filter((r) => r.present).length} / {rows.length} 已存在
       </p>
-      <ul className="divide-y rounded-lg border">
+      <ul className="resource-list">
         {rows.map((row) => (
-          <li key={row.name} className="flex items-center gap-2 p-3 text-sm">
+          <li key={row.name} className="resource-list-row flex items-center gap-2 text-sm">
             {row.present ? (
               <CheckCircle2 className="size-4 text-emerald-600" aria-hidden="true" />
             ) : (

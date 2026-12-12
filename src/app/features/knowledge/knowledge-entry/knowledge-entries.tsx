@@ -23,6 +23,7 @@ async function operate(command: Command, signal?: AbortSignal) {
 }
 
 /** Knowledge owns its form and versioned commands; evidence is provided by the Content feature. */
+/** Uses neutral panels to distinguish editable drafts from read results. */
 export function KnowledgeEntries({
   scope,
   canManage,
@@ -60,7 +61,7 @@ export function KnowledgeEntries({
     <div className="grid min-w-0 gap-4">
       {canManage && (
         <form
-          className="grid gap-2 rounded-md border p-3"
+          className="grid gap-2 ui-panel"
           onSubmit={(event) => {
             event.preventDefault()
             const data = new FormData(event.currentTarget)
@@ -121,7 +122,7 @@ export function KnowledgeEntries({
         </p>
       )}
       {record && (
-        <article className="grid gap-2 rounded-md border p-3">
+        <article className="grid gap-2 ui-panel">
           <h4>{record.title}</h4>
           <p className="whitespace-pre-wrap">{record.claim}</p>
           <p>

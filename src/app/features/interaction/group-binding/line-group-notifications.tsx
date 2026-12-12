@@ -109,6 +109,7 @@ export function LineGroupNotifications({
   )
 }
 
+/** Groups each binding and its controls in the shared neutral panel. */
 function GroupSettings({
   group,
   available,
@@ -124,7 +125,7 @@ function GroupSettings({
 }) {
   const { groupId } = group
   return (
-    <li className="grid gap-2 rounded-md border p-3">
+    <li className="grid gap-2 ui-panel">
       <code className="break-all">{groupId}</code>
       <p>{!group.present ? '機器人已離群' : group.state === 'active' ? '已啟用' : '已停用'}</p>
       <label className="flex items-center gap-2">

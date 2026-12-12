@@ -45,7 +45,7 @@ export function AccountResourceOperations({
 
   return (
     <div className="grid gap-3">
-      <details className="rounded-md border p-3">
+      <details className="ui-panel">
         <summary className="cursor-pointer font-medium">建立</summary>
         {kind === 'Enterprise' && (
           <label className="mt-2 grid gap-1">
@@ -156,7 +156,7 @@ function AccountTargetOperations({
       {ownership.isError && <p role="alert">{failureText(ownership.error)}</p>}
       {ownership.isSuccess && !ownership.data && <p>需要帳戶管理資格。</p>}
       {version !== undefined && (
-        <details className="rounded-md border p-3">
+        <details className="ui-panel">
           <summary className="cursor-pointer font-medium">更新名稱</summary>
           <Suspense fallback={<p role="status">載入帳戶設定…</p>}>
             <AccountManagement
@@ -172,7 +172,7 @@ function AccountTargetOperations({
         </details>
       )}
       {allowDelete && version !== undefined && (
-        <details className="rounded-md border p-3">
+        <details className="ui-panel">
           <summary className="cursor-pointer font-medium">刪除</summary>
           <form
             className="mt-2 grid gap-2"

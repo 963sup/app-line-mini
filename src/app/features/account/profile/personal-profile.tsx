@@ -9,6 +9,7 @@ import { useState, type ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import type { MiniAppAccount } from '../../../../contexts/iam/contracts/client'
 
+/** Keeps profile editing on the shared Base Nova form controls without local visual overrides. */
 export function PersonalProfile({
   account,
   onNameChange,
@@ -77,7 +78,6 @@ export function PersonalProfile({
               value={name}
               disabled={save.isPending}
               onChange={(event) => setName(event.target.value)}
-              className="mt-1 w-full rounded-md border p-2"
             />
           </label>
           <label>
@@ -101,14 +101,15 @@ export function PersonalProfile({
             </label>
           ))}
           <div className="flex gap-3">
-            <Button
-              type="submit"
-              disabled={save.isPending || !name.trim()}
-              className="rounded-md bg-primary px-3 py-2 text-primary-foreground"
-            >
+            <Button type="submit" disabled={save.isPending || !name.trim()}>
               儲存
             </Button>
-            <Button type="button" disabled={save.isPending} onClick={() => setEditing(false)}>
+            <Button
+              variant="outline"
+              type="button"
+              disabled={save.isPending}
+              onClick={() => setEditing(false)}
+            >
               取消
             </Button>
           </div>
@@ -117,7 +118,8 @@ export function PersonalProfile({
       ) : (
         <Button
           type="button"
-          className="w-fit rounded-md border px-3 py-2 text-sm"
+          variant="outline"
+          className="w-fit"
           disabled={bio === undefined}
           onClick={() => {
             setDraft({

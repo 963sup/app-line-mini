@@ -6,6 +6,7 @@ import { Input } from '../../../../shadcn/components/ui/input'
 import type { ProjectListEntry } from '../../../../contexts/project/contracts/client.ts'
 import type { ProjectItem } from '../../../../contexts/project/contracts/client.ts'
 
+/** Keeps the item detail panel aligned with workspace surfaces while preserving the sticky layout. */
 export function ProjectItems({
   project,
   itemId,
@@ -71,10 +72,7 @@ export function ProjectItems({
           emptyText={filter ? '沒有符合的項目。' : '尚無可見項目。'}
         />
         {itemId && (
-          <aside
-            aria-label="項目詳情"
-            className="grid min-w-0 gap-3 rounded-lg border bg-background p-4 lg:sticky lg:top-16"
-          >
+          <aside aria-label="項目詳情" className="grid gap-3 ui-panel-spacious lg:sticky lg:top-16">
             <div className="flex justify-end border-b pb-2 text-sm">{closeDetail}</div>
             {selected ? (
               <>

@@ -69,6 +69,7 @@ function DiscussionFormPanel({
 }
 
 /** 討論詳情依來源留言引用呈現單層討論串，異動沿用具名操作。 */
+/** Presents individual discussion comments as shared neutral panels. */
 export function RepositoryDiscussions({
   scope,
   number,
@@ -367,7 +368,7 @@ export function RepositoryDiscussions({
             </Button>
           )}
           {detail.answerId && comments.some((c) => c.id === detail.answerId) && (
-            <p className="rounded-md border p-3">
+            <p className="ui-panel">
               <a href={'#' + detail.answerId} className="underline">
                 前往採納答案
               </a>
@@ -375,7 +376,7 @@ export function RepositoryDiscussions({
           )}
           <ul aria-label="討論留言" className="grid gap-3">
             {roots.map((c) => (
-              <li key={c.id} id={c.id} className="grid gap-2 rounded-md border p-3">
+              <li key={c.id} id={c.id} className="grid gap-2 ui-panel">
                 {c.parentId && <p className="text-xs text-muted-foreground">原留言無法定位</p>}
                 {commentContent(c)}
                 {!!replies.get(c.id)?.length && (

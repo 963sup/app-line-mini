@@ -15,6 +15,7 @@ import {
   type Tile,
 } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
 
+/** Uses the registry control surface for editing; the actual LINE artwork is independent. */
 export function RichMenuTileFields({
   tile,
   index,
@@ -73,7 +74,7 @@ export function RichMenuTileFields({
           <label className="grid gap-1.5 font-medium">
             點擊動作{' '}
             <NativeSelect
-              className="h-9 rounded-md border bg-background px-3 text-sm"
+              className="w-full"
               value={tile.kind}
               onChange={(e) =>
                 edit({

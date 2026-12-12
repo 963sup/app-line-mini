@@ -30,6 +30,7 @@ function Location({ value }: { value?: ActivityLocation | null }) {
   )
 }
 
+/** Uses the registry form controls for activity filters and source operations. */
 export function RepositoryActivity({
   ownerId,
   repositoryId,
@@ -91,11 +92,11 @@ export function RepositoryActivity({
         >
           <label className="grid gap-1">
             成員 ID
-            <Input name="member" maxLength={128} className="rounded border px-2 py-1" />
+            <Input name="member" maxLength={128} />
           </label>
           <label className="grid gap-1">
             簽到日期
-            <Input type="date" name="day" className="rounded border px-2 py-1" />
+            <Input type="date" name="day" />
           </label>
           <Button type="submit" variant="outline">
             篩選紀錄

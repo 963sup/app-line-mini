@@ -30,6 +30,7 @@ const confirmations = {
   unarchive: { title: '解除封存 Repository', action: '確認解除封存' },
 }
 
+/** Uses shared controls for settings while preserving the existing confirmation flow. */
 export function RepositorySettings({
   subject,
   ownerId,
@@ -242,7 +243,6 @@ export function RepositorySettings({
                 value={draft}
                 disabled={busy}
                 onChange={(event) => setDraft(event.target.value)}
-                className="w-full rounded border px-2 py-1"
               />
             </label>
           )}

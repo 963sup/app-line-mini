@@ -8,6 +8,7 @@ import { failureText } from '@/app/feedback/failure-text'
 
 import { membersScope } from '../query-keys'
 
+/** Renders scoped membership operations with the shared form controls. */
 export function Members({
   subject,
   accountId,
@@ -123,7 +124,6 @@ export function Members({
               maxLength={512}
               value={userId}
               onChange={(event) => setUserId(event.target.value)}
-              className="rounded border px-2 py-1"
             />
           </label>
           <Button type="submit" disabled={change.isPending}>

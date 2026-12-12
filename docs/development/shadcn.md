@@ -16,8 +16,8 @@
 - 頁面以透明內容外框、清楚的標題層級和既有 Workspace Layout 呈現；語意 `section` 不自動加框。
 - 實際功能區塊使用 `ui-panel`（12 px 內距）或 `ui-panel-spacious`（16 px 內距）；複合卡片沿用 shadcn Card，避免在頁面外框、分類與實際卡片上重複加框。
 - 標題、表單欄位標籤、操作回饋由 `app/styles/globals.css` 提供低優先級基準；特殊文件、圖表、行事曆及資料表保留其內容需求。
-- 表單沿用本地 Base Nova Button、Input、Textarea、NativeSelect 等具名元件；維持原生表單、可存取名稱、鍵盤及焦點契約。
-- 清單沿用 `resource-list` 及 `resource-list-row`；只在明確需要的功能邊界建立區塊，不另建平行設計系統。
+- 表單沿用本地 Base Nova Button、Input、Textarea、NativeSelect 等具名元件；維持原生表單、可存取名稱、鍵盤及焦點契約。不在使用端重複設定既有控制項的邊框、圓角、背景或內距；只調整必要的排列、寬度與官方 variant／size。
+- 清單沿用 `resource-list` 及 `resource-list-row`；只在明確需要的功能邊界建立區塊，不另建平行設計系統。連續記錄採單一清單容器與分隔列；獨立表單、設定群組及留言才使用個別 panel。
 
 ## 操作規格
 

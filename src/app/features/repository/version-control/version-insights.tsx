@@ -14,6 +14,7 @@ import { failureText } from '@/app/feedback/failure-text'
 const date = (at: number) => new Date(at).toISOString().slice(0, 10)
 
 /** Uses the same authorized version projection as the workspace; no derived write model. */
+/** Displays fork and other insight rows using the shared resource-list presentation. */
 export function RepositoryVersionInsights({
   scope,
   section,
@@ -142,9 +143,9 @@ export function RepositoryVersionInsights({
             直接衍生庫；最多檢查 32 個候選，再依目前讀權過濾。非完整譜系計數。
           </p>
           {view.forks.length ? (
-            <ul className="divide-y rounded-lg border">
+            <ul className="resource-list">
               {view.forks.map((fork) => (
-                <li key={fork.repositoryId} className="grid gap-1 p-3">
+                <li key={fork.repositoryId} className="grid gap-1 resource-list-row">
                   <div className="break-words font-medium">
                     {renderRepository(fork.ownerId, fork.repositoryId, fork.name)}
                   </div>

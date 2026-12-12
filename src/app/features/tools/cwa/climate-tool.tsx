@@ -15,6 +15,7 @@ type Period = {
   max: string
 }
 
+/** Uses the common form and result-panel presentation for forecast queries. */
 export function ClimateTool() {
   const [data, setData] = useState<{ county: string; periods: Period[] }>()
   const [error, setError] = useState('')
@@ -51,17 +52,13 @@ export function ClimateTool() {
       >
         <label className="grid gap-1">
           縣市
-          <NativeSelect name="county" className="rounded border p-2" defaultValue="臺北市">
+          <NativeSelect name="county" defaultValue="臺北市">
             {counties.map((county) => (
               <NativeSelectOption key={county}>{county}</NativeSelectOption>
             ))}
           </NativeSelect>
         </label>
-        <Button
-          type="submit"
-          disabled={busy}
-          className="rounded bg-primary p-2 text-primary-foreground"
-        >
+        <Button type="submit" disabled={busy}>
           {busy ? '查詢中…' : '查詢預報'}
         </Button>
       </form>
@@ -74,7 +71,7 @@ export function ClimateTool() {
         >
           <h2 className="col-span-full font-semibold">{data.county} · 中央氣象署</h2>
           {data.periods.map((period) => (
-            <article key={period.start} className="rounded border p-3">
+            <article key={period.start} className="ui-panel">
               <p className="text-sm">
                 {period.start} ～ {period.end}
               </p>

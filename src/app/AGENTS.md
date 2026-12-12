@@ -2,6 +2,7 @@
 
 - **MUST** 由 Router 負責 URL，使用本地 Base Nova 原語組合互動；中斷後先重讀已提交結果。
 - **MUST** 調整共用外框時涵蓋桌面與手機的導航、焦點及 Outlet。[安置與驗收](README.md)
+- **MUST** 功能畫面沿用 [Fork 版型基準](../../docs/development/shadcn.md#全庫版型基準fork)，共用中性區塊、清單與 Base Nova 控制項；保留具語意的專用內容版型。
 
 ## 原子操作與流程組合
 

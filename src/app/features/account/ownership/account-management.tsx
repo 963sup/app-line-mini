@@ -10,6 +10,7 @@ import { accountDirectoryScope } from '../directory/account-directory'
 import { accountManagementScope } from '../query-keys'
 import { ownershipOptions, postAccountManagement } from './account-management-queries'
 
+/** Composes account settings with registry controls and shared panel styling. */
 export function AccountManagement({
   panel,
   accountId,
@@ -105,7 +106,7 @@ export function AccountManagement({
             {organization && teams.some((team) => team.ownerAccountId === accountId) && (
               <label className="grid gap-1">
                 上層團隊
-                <NativeSelect name="parentTeamId" className="rounded-md border bg-background p-2">
+                <NativeSelect name="parentTeamId">
                   <NativeSelectOption value="">無</NativeSelectOption>
                   {teams
                     .filter((team) => team.ownerAccountId === accountId)

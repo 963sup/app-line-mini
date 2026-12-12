@@ -8,6 +8,7 @@ import { repositoryKeys } from '../query-keys'
 import { RepositoryAddressMap } from './repository-address-map'
 import { writeRepository } from './repository-queries'
 
+/** Uses the registry input for address settings without changing source validation. */
 export function RepositoryAddressSettings({
   subject,
   ownerId,
@@ -114,7 +115,6 @@ export function RepositoryAddressSettings({
                 setDraft(event.target.value)
                 if (event.target.value.trim() !== value) setCenter('')
               }}
-              className="w-full rounded border px-2 py-1"
             />
           </label>
           {field === 'address' && (

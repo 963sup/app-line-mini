@@ -511,14 +511,14 @@ type Change = NonNullable<ReturnType<typeof compareCommits>>[number]
 function Changes({ changes }: { changes: readonly Change[] }) {
   if (!changes.length) return <p className="text-sm text-muted-foreground">沒有資料差異。</p>
   return (
-    <ul className="grid gap-2">
+    <ul className="resource-list">
       {changes.map((change) => {
         const before = 'before' in change ? change.before : undefined
         const after = 'after' in change ? change.after : undefined
         return (
           <li
             key={(before ?? after)!.kind + ':' + (before ?? after)!.resourceId}
-            className="min-w-0 rounded border p-2"
+            className="resource-list-row"
           >
             <p className="break-all font-medium">
               {change.kind} · {(before ?? after)!.resourceId}
@@ -876,7 +876,7 @@ function PullRequests({
       )}
       {view.pulls.map(
         ({ request, changes, mergeable, currentBaseCommitId, currentHeadCommitId }) => (
-          <details className="rounded border p-3" key={request.id}>
+          <details className="ui-panel" key={request.id}>
             <summary className="cursor-pointer font-medium">
               #{request.number} {request.title} · {request.state}
               {request.draft ? ' · draft' : ''}
@@ -969,6 +969,7 @@ function ConfirmAction({
   )
 }
 
+/** Uses the same panel surface as the fork creation form. */
 function SyncFork({
   scope,
   upstream,
@@ -986,7 +987,7 @@ function SyncFork({
   const source = query.isSuccess ? query.data : undefined
   const head = source?.branches.find((b) => b.name === source.defaultBranch)
   return (
-    <article className="grid gap-2 rounded border p-3">
+    <article className="grid gap-2 ui-panel">
       <h3 className="font-semibold">Sync fork</h3>
       <p className="text-xs text-muted-foreground">
         Fast-forward from upstream default branch; requires source ownership and current write

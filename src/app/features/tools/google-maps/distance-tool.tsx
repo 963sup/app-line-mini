@@ -6,6 +6,7 @@ import {
   distanceInKm,
 } from '../../../../infrastructure/integrations/google-maps/coordinates'
 
+/** Uses common form controls while retaining the map-specific layout. */
 export function DistanceTool() {
   const [result, setResult] = useState<{ km: number; map: string }>()
   const [error, setError] = useState('')
@@ -36,25 +37,13 @@ export function DistanceTool() {
       >
         <label className="grid gap-1">
           起點
-          <Input
-            name="a"
-            required
-            maxLength={96}
-            placeholder="25.033, 121.5654"
-            className="rounded border p-2"
-          />
+          <Input name="a" required maxLength={96} placeholder="25.033, 121.5654" />
         </label>
         <label className="grid gap-1">
           終點
-          <Input
-            name="b"
-            required
-            maxLength={96}
-            placeholder="25.0478, 121.517"
-            className="rounded border p-2"
-          />
+          <Input name="b" required maxLength={96} placeholder="25.0478, 121.517" />
         </label>
-        <Button type="submit" className="w-fit rounded bg-primary p-2 text-primary-foreground">
+        <Button type="submit" className="w-fit">
           計算距離
         </Button>
       </form>
@@ -69,7 +58,7 @@ export function DistanceTool() {
               key={result.map}
               src={result.map}
               alt="Google 地圖上的 A、B 兩點與測距連線"
-              className="h-auto w-full max-w-3xl rounded border"
+              className="h-auto w-full max-w-3xl rounded-lg border"
               onError={() => setMapError(true)}
             />
           )}

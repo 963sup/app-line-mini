@@ -8,7 +8,7 @@ import type { PointsInput } from '../../../contexts/points/contracts/operations/
 import { pointsScope } from './query-keys'
 import { run } from '../../../routes/functions/points/points/points.functions'
 
-/** The mounted ledger is keyed by actor and organization; no optimistic balance is displayed. */
+/** The ledger is keyed by actor and organization; shared list rows present confirmed balances. */
 export function PointsLedger({
   subject,
   organizationId,
@@ -236,9 +236,9 @@ export function PointsLedger({
             )}
           <h2 className="font-semibold">交易紀錄</h2>
           {current.transactions.length === 0 && <p>尚無交易</p>}
-          <ul className="grid gap-2">
+          <ul className="resource-list">
             {current.transactions.map((entry) => (
-              <li key={entry.id} className="grid gap-1 rounded-md border p-3">
+              <li key={entry.id} className="grid gap-1 resource-list-row">
                 <div className="flex justify-between gap-2">
                   <span className="wrap-anywhere">{entry.reason}</span>
                   <span className="tabular-nums">

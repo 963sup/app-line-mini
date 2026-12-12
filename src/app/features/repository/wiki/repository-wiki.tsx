@@ -91,6 +91,7 @@ export function RepositoryWiki({
     </section>
   )
 }
+/** Uses the shared textarea treatment with the larger document-editing minimum height. */
 function WikiForm({
   scope,
   current,
@@ -140,7 +141,7 @@ function WikiForm({
       <label>
         頁面內容
         <Textarea
-          className="block w-full min-h-28 rounded border p-2"
+          className="min-h-28"
           name="content"
           required
           maxLength={65536}

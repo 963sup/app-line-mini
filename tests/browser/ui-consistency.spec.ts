@@ -16,7 +16,23 @@ async function panelStyle(panel: Locator) {
   })
 }
 
-test('Fork 與 Finance、Points、Dashboard 共用版型，手機無額外水平溢位', async ({
+/** Compare registry controls without requiring identical widths in different form layouts. */
+async function controlStyle(control: Locator) {
+  await expect(control).toBeVisible()
+  return control.evaluate((element) => {
+    const style = getComputedStyle(element)
+    return {
+      height: style.height,
+      radius: style.borderTopLeftRadius,
+      border: style.borderTopWidth,
+      borderColor: style.borderTopColor,
+      padding: style.paddingLeft,
+      background: style.backgroundColor,
+    }
+  })
+}
+
+test('Fork 與 Finance、Points、Dashboard、Profile、Tools 共用版型，手機無額外水平溢位', async ({
   page,
   baseURL,
   actorScope,
@@ -59,6 +75,9 @@ test('Fork 與 Finance、Points、Dashboard 共用版型，手機無額外水平
   await expect(currency).toBeFocused()
   await currency.selectOption('JPY')
   await expect(currency).toHaveValue('JPY')
+  await currency.blur()
+  const selectStyle = await controlStyle(currency)
+  const inputStyle = await controlStyle(application.getByLabel('費用說明'))
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await panelStyle(application)).toEqual(expected)
   await expect
@@ -83,4 +102,34 @@ test('Fork 與 Finance、Points、Dashboard 共用版型，手機無額外水平
     'data-slot',
     'native-select',
   )
+
+  // Profile and tool forms inherit the same registry treatment rather than local borders.
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/profile')
+  const profile = page.getByRole('region', { name: '個人資料' })
+  await profile.getByRole('button', { name: '編輯個人資料' }).click()
+  expect(await controlStyle(profile.getByLabel('顯示名稱'))).toEqual(inputStyle)
+  await profile.getByRole('button', { name: '取消', exact: true }).click()
+
+  await page.route('**/api/tools/climate?*', (route) =>
+    route.fulfill({
+      json: {
+        periods: [
+          { start: '06:00', end: '18:00', weather: '晴時多雲', min: '20', max: '25', rain: '10' },
+        ],
+      },
+    }),
+  )
+  await page.goto('/tools/climate')
+  expect(await controlStyle(page.getByRole('combobox', { name: '縣市' }))).toEqual(selectStyle)
+  await page.getByRole('button', { name: '查詢預報' }).click()
+  const forecast = page.getByRole('region', { name: '臺北市預報' }).getByRole('article')
+  expect(await panelStyle(forecast)).toEqual(expected)
+  await page.goto('/tools/distance')
+  expect(await controlStyle(page.getByLabel('起點'))).toEqual(inputStyle)
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.getByLabel('起點')).toBeVisible()
+  await expect
+    .poll(() => page.locator('.mini-app-content').evaluate((el) => el.scrollWidth - el.clientWidth))
+    .toBeLessThanOrEqual(1)
 })
