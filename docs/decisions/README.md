@@ -47,6 +47,7 @@
 | <a id="decision-0024"></a>[0024](superseded/0024-points-ownership-and-ledger.md) | Points | 組織積分所有權、交易及授權如何治理？ |
 | <a id="decision-0025"></a>[0025](accepted/0025-enterprise-points-issuance.md) | Points | 企業統一發行、組織委派與個人帳本如何治理？ |
 | <a id="decision-0026"></a>[0026](accepted/0026-transaction-boundary-and-dependency-inversion.md) | Core／Bootstrap／Infrastructure | 交易邊界與持久化依賴反轉如何治理？ |
+| <a id="decision-0027"></a>[0027](accepted/0027-axiomatic-architecture-governance.md) | 全庫 | 如何由公理推導規則並約束架構持續演進？ |
 
 ## 已查證的技術依據
 

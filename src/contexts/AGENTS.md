@@ -1,6 +1,6 @@
 # contexts
 
-- **MUST** 以慣用的 GitHub 資源與協作語意推導用例；Account 持有帳戶、Membership 和直接 Owner，IAM 評估 Role、Permission、Grant 與 Action 資格，來源 Context 持有資源業務規則與狀態。新增跨域命令逐端確認目標資源、資格及提交條件。[統一治理模型](domain-map.md#統一治理模型)
+- **MUST** Account 持有帳戶、Membership 和直接 Owner，IAM 評估 Role、Permission、Grant 與 Action 資格；新增跨域命令逐端確認目標資源、資格及提交條件。[統一治理模型](domain-map.md#統一治理模型)
 - **MUST** 依 [七種治理作用域](domain-map.md#resource-scope-與-business-capability) 定位資源，逐項定義具名操作的適用作用域、來源資格及業務政策；跨作用域查詢沿來源公開契約重新授權。
 - **MUST** 跨庫關係預設拒絕，以穩定 ID 解析兩端來源與各自資格，僅採用[具名跨域契約](README.md#具名跨域契約)允許的關係。
 - **MUST NOT** 以事件或搜尋結果授予新權限。
@@ -21,7 +21,7 @@
 
 ## 業務規則與持久化解耦
 
-- **MUST** Domain 以確定性規則裁定合法狀態轉移；Application 協調具名用例及來源 Outbound Ports。Port 定義業務所需的資料、授權事實、排序、游標、原子提交及重送語意，不以供應商的集合、查詢物件、ORM 或原生交易型別作為公開契約。
+- **MUST** Domain 以確定性規則裁定合法狀態轉移；Application 協調具名用例及來源 Outbound Ports。由需要外部能力的 Application 定義其 Outbound Port，明確所需事實、排序、游標、原子提交與重送語意；提供方 Context 持有自身事實及公開契約，消費方 Port 不授予讀寫提供方私有資料的權限。
 - **MUST NOT** Domain、Application 或業務契約直接匯入資料庫 SDK、Infrastructure、Bootstrap 或環境設定；業務規則不得下沉至技術 Adapter。
 - **MUST** 明確界定每個聚合的一致性邊界；跨 Context 強一致的必要讀寫經各來源 Port 共用同一 Core TransactionScope，禁止自行開啟獨立交易或將原子性改成非同步補償而未取得架構裁決。
-- **MUST** 按業務需要決定帳本、投影、版本及冪等策略；Append-only Ledger、Materialized Balance 及單帳戶序號是 Points 的來源不變量，不是所有 Context 的通用資料模型。
+- **MUST** 按來源不變量決定帳本、投影、版本及冪等策略；具體資料模型留在來源 Context，不因共用技術而套用到其他領域。

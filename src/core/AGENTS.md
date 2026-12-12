@@ -14,5 +14,5 @@
 ## Transaction 協定
 
 - **MUST** 由 Core 的 transaction 模組承擔已證明共用的 Unit of Work（交易執行契約）與 [TransactionScope](transaction/scope.ts)（不透明作用域）；契約表達共同提交、讀取一致性、回呼可能重跑及失敗傳遞的語意，不暴露 DB Client、原生 Transaction 或供應商選項。
-- **MUST NOT** 在 Core 實作資料庫交易、持久化、重試迴圈、SDK Client、全域交易狀態或業務 Repository 基底；不得以框架中立的命名包裝供應商型別。
-- **MUST** 維持交易協定最小且由真實消費者證明；作用域只在單次執行嘗試的回呼期間有效。具體生命週期、提交、回滾及隔離由 Infrastructure Adapter 實現，業務不變量由來源 Context 決定。
+- **MUST NOT** 以框架中立的命名包裝供應商型別，或在 Core 實作交易執行、持久化、重試及業務 Repository 基底。
+- **MUST** TransactionScope 表達單次執行嘗試的有效能力，不是可跨回呼保存的資料或授權憑證。
