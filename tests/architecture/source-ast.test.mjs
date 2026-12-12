@@ -3,7 +3,7 @@ import test from 'node:test'
 import { parseSync } from 'vite'
 import { checkBootstrapTransactionBoundary, isReexportsOnly, scanSdkCalls } from './architecture.ts'
 import { literalQueryKeys } from './context-boundaries.ts'
-import { references } from './module-graph.ts'
+import { references, loadingBoundaryViolation } from './module-graph.ts'
 
 test('AST 辨識直接拼寫的 Query Key 前綴', () => {
   const source = [
@@ -136,5 +136,35 @@ test('Bootstrap 原生交易基線只允許既有接線，移除時必須收斂'
     path,
     scanSdkCalls(parseSync('other.ts', unrelated), unrelated),
     0,
+  )
+})
+
+test('loading boundary rejects transitive static capability imports, not deferred or transport leaves', () => {
+  const graph = new Map([
+    ['shell', new Set(['barrel', 'rpc'])],
+    ['barrel', new Set(['form'])],
+    ['rpc', new Set(['server'])],
+  ])
+  assert.deepEqual(
+    loadingBoundaryViolation('shell', graph, (name) => name === 'form'),
+    ['shell', 'barrel', 'form'],
+  )
+  assert.equal(
+    loadingBoundaryViolation(
+      'shell',
+      graph,
+      (name) => name === 'server',
+      (name) => name === 'rpc',
+    ),
+    undefined,
+  )
+  const source =
+    "import type { A } from './type'; const x = import('./deferred'); import { run } from './immediate'"
+  const edges = [...references(parseSync('entry.ts', source).program)].filter(
+    (ref) => !ref.typeOnly && ref.kind !== 'ImportExpression',
+  )
+  assert.deepEqual(
+    edges.map((ref) => ref.value),
+    ['./immediate'],
   )
 })

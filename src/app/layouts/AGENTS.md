@@ -5,3 +5,5 @@
 - **MUST** Verify Outlet, desktop/mobile navigation, focus and identity/scope switching when changing shells or Providers.
 - **MUST NOT** Promote page-specific width, scrolling, arrangement or interaction state to shared Layout.
 - **MUST** Centralize global shells, headers, navigation, content spacing, responsive configuration and Providers in global Layout; use corresponding Layouts for resource-scoped shared shells. Pages reuse existing shells and slots.
+
+- **MUST** Keep Session shells limited to shared navigation, identity and scope. Business-specific live collections, forms and renderers belong to their actual readers or interactions; required access monitoring starts promptly and cannot be disabled as a performance optimization.

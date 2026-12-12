@@ -124,6 +124,33 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
         },
       },
       {
+        name: 'client-loading-membership',
+        apply: 'build',
+        generateBundle(_options, bundle) {
+          if (this.environment.name !== 'client') return
+          const members: Record<string, string[]> = {}
+          const root = process.cwd().replaceAll('\\\\', '/') + '/'
+          for (const output of Object.values(bundle)) {
+            if (output.type !== 'chunk') continue
+            members[output.fileName] = Object.entries(output.modules)
+              .flatMap(([id, info]) => {
+                if (!info.renderedLength) return []
+                const normalized = id.replaceAll('\\\\', '/')
+                const packagePath = normalized.lastIndexOf('/node_modules/')
+                if (packagePath !== -1) return [normalized.slice(packagePath + 1)]
+                if (normalized.startsWith(root + 'src/')) return [normalized.slice(root.length)]
+                return []
+              })
+              .sort()
+          }
+          this.emitFile({
+            type: 'asset',
+            fileName: '.vite/loading-membership.json',
+            source: JSON.stringify(members),
+          })
+        },
+      },
+      {
         name: 'exclude-line-mocks',
         apply: 'build',
         generateBundle(_options, bundle) {

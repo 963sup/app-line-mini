@@ -1,20 +1,9 @@
-import { useForm } from '@tanstack/react-form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useId, useState, type ReactElement, type ReactNode } from 'react'
-import { Button } from '@/shadcn/components/ui/button'
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from '@/shadcn/components/ui/dialog'
-import { Field, FieldError, FieldLabel } from '@/shadcn/components/ui/field'
-import { Input } from '@/shadcn/components/ui/input'
-import { failureText } from '@/app/feedback/failure-text'
+import { lazy, Suspense, useState, type ReactElement, type ReactNode } from 'react'
+import { Dialog, DialogTrigger } from '@/shadcn/components/ui/dialog'
 import { repositoryListOptions, writeRepository } from './repository-queries'
+
+const RepositoryCreationDialog = lazy(() => import('./repository-creation-dialog'))
 
 export function RepositoryCreateForm({
   ownerId,
@@ -36,7 +25,6 @@ export function RepositoryCreateForm({
   onCreated?: (id: string) => Promise<void>
 }) {
   const client = useQueryClient()
-  const fieldId = useId()
   const options = repositoryListOptions(subject, ownerId)
   const [creating, setCreating] = useState(initialOpen)
   const change = useMutation({
@@ -44,17 +32,10 @@ export function RepositoryCreateForm({
     onSuccess: async (repository) => {
       setCreating(false)
       onDismiss?.()
-      form.reset()
       if (ownerId !== subject) await client.invalidateQueries({ queryKey: options.queryKey })
       if (repository) {
         await onCreated?.(repository.id)
       }
-    },
-  })
-  const form = useForm({
-    defaultValues: { name: '' },
-    onSubmit: ({ value }) => {
-      if (!change.isPending) change.mutate(value.name.trim())
     },
   })
   const busy = change.isPending
@@ -66,75 +47,26 @@ export function RepositoryCreateForm({
         if (busy) return
         if (next) change.reset()
         else {
-          form.reset()
           onDismiss?.()
         }
         setCreating(next)
       }}
     >
       <DialogTrigger render={trigger}>{label}</DialogTrigger>
-      <DialogContent showCloseButton={false} initialFocus={() => document.getElementById(fieldId)}>
-        <DialogHeader>
-          <DialogTitle>建立程式庫</DialogTitle>
-          <DialogDescription>
-            {ownerName ? `所屬帳戶：${ownerName}` : '輸入新程式庫的名稱。'}
-          </DialogDescription>
-        </DialogHeader>
-        <form
-          className="grid gap-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            void form.handleSubmit()
-          }}
-        >
-          <form.Field
-            name="name"
-            validators={{
-              onSubmit: ({ value }) => (value.trim() ? undefined : '請輸入程式庫名稱。'),
+      {creating && (
+        <Suspense fallback={null}>
+          <RepositoryCreationDialog
+            ownerName={ownerName}
+            busy={busy}
+            error={change.error}
+            close={() => {
+              setCreating(false)
+              onDismiss?.()
             }}
-            children={(field) => (
-              <Field data-invalid={field.state.meta.errors.length > 0}>
-                <FieldLabel htmlFor={fieldId}>程式庫名稱</FieldLabel>
-                <Input
-                  id={fieldId}
-                  name={field.name}
-                  maxLength={512}
-                  required
-                  value={field.state.value}
-                  disabled={busy}
-                  onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={field.state.meta.errors.length > 0}
-                />
-                <FieldError>{field.state.meta.errors[0]}</FieldError>
-              </Field>
-            )}
+            submit={(name) => change.mutate(name)}
           />
-          {change.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {failureText(change.error)}
-            </p>
-          )}
-          <DialogFooter>
-            <Button
-              size="sm"
-              type="button"
-              variant="outline"
-              disabled={busy}
-              onClick={() => {
-                form.reset()
-                setCreating(false)
-                onDismiss?.()
-              }}
-            >
-              取消
-            </Button>
-            <Button size="sm" variant="default" type="submit" disabled={busy}>
-              {busy ? '建立中…' : '建立程式庫'}
-            </Button>
-          </DialogFooter>
-        </form>
-      </DialogContent>
+        </Suspense>
+      )}
     </Dialog>
   )
 }

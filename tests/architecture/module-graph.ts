@@ -92,3 +92,21 @@ export function* references(value: unknown): Generator<ModuleReference> {
   }
   for (const child of Object.values(node)) yield* references(child)
 }
+
+/** Return a concrete dependency path through the static runtime graph, including package leaves. */
+export function loadingBoundaryViolation(
+  root: string,
+  edges: ReadonlyMap<string, ReadonlySet<string>>,
+  forbidden: (file: string) => boolean,
+  terminal: (file: string) => boolean = () => false,
+): string[] | undefined {
+  const queue = [[root]]
+  const seen = new Set<string>()
+  for (const path of queue) {
+    const file = path.at(-1)!
+    if (seen.has(file)) continue
+    seen.add(file)
+    if (forbidden(file)) return path
+    if (!terminal(file)) for (const child of edges.get(file) ?? []) queue.push([...path, child])
+  }
+}

@@ -146,7 +146,9 @@ for (const width of [390, 1280]) {
       const switcher = page.getByRole('button', { name: /切換帳戶，/ })
       await expect(switcher).toBeVisible()
       expect(sessionReads).toBe(1)
-      expect(directoryReads).toBe(1)
+      // The HTTP read and first authoritative access signal can race; at most one catch-up read.
+      expect(directoryReads).toBeGreaterThanOrEqual(1)
+      expect(directoryReads).toBeLessThanOrEqual(2)
       await switcher.click()
       const pending = page.waitForRequest(
         (req) => new URL(req.url()).pathname === '/api/account/list-my-accounts',

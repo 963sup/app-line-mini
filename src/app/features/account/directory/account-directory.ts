@@ -1,5 +1,3 @@
-import { doc, onSnapshot, Timestamp, type FirestoreError } from 'firebase/firestore'
-import { firebaseFirestore } from '../../../../infrastructure/integrations/firebase/client/firestore/firestore.browser'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { keepPreviousData, queryOptions, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -68,7 +66,13 @@ export function useAccountDirectory(
     attempt,
     invalidateAccess,
     (scopeId, error) => {
-      if (error.code !== 'permission-denied') return false
+      if (
+        !error ||
+        typeof error !== 'object' ||
+        !('code' in error) ||
+        error.code !== 'permission-denied'
+      )
+        return false
       // Query cancels and reverts synchronously before returning the settlement promise.
       void client.cancelQueries({ queryKey: options.queryKey, exact: true })
       client.setQueryData(options.queryKey, { state: 'revoked' })
@@ -95,18 +99,18 @@ function useAccessSignal(
   scopeId: string | undefined,
   attempt: number,
   onChange: (scopeId: string) => void,
-  onError?: (scopeId: string, error: FirestoreError) => boolean,
+  onError?: (scopeId: string, error: unknown) => boolean,
 ) {
   const [failure, setFailure] = useState<{
     scopeId: string
     attempt: number
-    error: FirestoreError
+    error: unknown
   }>()
   // A callback can arrive after a new scope commits but before the old listener is disposed.
   const changed = useEffectEvent((id: string, revision: number) => {
     if (id === scopeId && revision === attempt) onChange(id)
   })
-  const failed = useEffectEvent((id: string, revision: number, error: FirestoreError) => {
+  const failed = useEffectEvent((id: string, revision: number, error: unknown) => {
     if (id !== scopeId || revision !== attempt) return
     if (!onError?.(id, error)) setFailure({ scopeId: id, attempt: revision, error })
   })
@@ -114,26 +118,26 @@ function useAccessSignal(
     setFailure(undefined)
     if (!scopeId) return
     let active = true
-    let lastServerChange: Timestamp | null | undefined
-    const unsubscribe = onSnapshot(
-      doc(firebaseFirestore(), 'workspaceAccessChanges', scopeId),
-      { includeMetadataChanges: true },
-      (snapshot) => {
-        if (!active || snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return
-        const value: unknown = snapshot.get('changedAt')
-        const change = value instanceof Timestamp ? value : null
-        const previous = lastServerChange
-        lastServerChange = change
-        if (previous !== undefined && (change ? !previous?.isEqual(change) : previous !== null))
-          changed(scopeId, attempt)
-      },
-      (error) => {
+    let unsubscribe: (() => void) | undefined
+    void import('./workspace-access-signal')
+      .then(({ watchWorkspaceAccess }) => {
+        if (!active) return
+        unsubscribe = watchWorkspaceAccess(
+          scopeId,
+          () => {
+            if (active) changed(scopeId, attempt)
+          },
+          (error) => {
+            if (active) failed(scopeId, attempt, error)
+          },
+        )
+      })
+      .catch((error) => {
         if (active) failed(scopeId, attempt, error)
-      },
-    )
+      })
     return () => {
       active = false
-      unsubscribe()
+      unsubscribe?.()
     }
   }, [scopeId, attempt])
   if (scopeId === failure?.scopeId && attempt === failure?.attempt) return failure.error

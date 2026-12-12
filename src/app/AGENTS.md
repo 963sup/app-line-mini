@@ -18,3 +18,8 @@
 ## Financial presentation
 
 - **MUST** Distinguish budget capacity, commitments, request decisions and confirmed Points movements in labels and read models. Compose the authorized source views without a client-maintained balance or financial authorization rule; do not display an unconfirmed or rejected movement as successful.
+
+## Loading boundaries
+
+- **MUST** Load only runtime code and data required by the active Runtime → Session → Route → Interaction demand. Keep loading boundaries aligned with responsibility and authorization scope; measure the complete activated dependency graph rather than counting chunks.
+- **MUST** Verify static dependency closure, production module membership and byte budgets plus representative cold navigation, actual browser requests and scope lifecycle. Tighten budgets only after measured improvement; do not increase them to conceal regressions. [Loading contract](README.md#載入邊界)

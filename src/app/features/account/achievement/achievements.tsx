@@ -1,25 +1,24 @@
-import { useMemo } from 'react'
-import { useLiveQuery } from '@tanstack/react-db'
+import { useObservedCollection } from '../../../../infrastructure/integrations/firebase/client/firestore/use-observed-collection.browser'
 import { collection } from 'firebase/firestore'
 import { firebaseFirestore } from '../../../../infrastructure/integrations/firebase/client/firestore/firestore.browser'
 import { firestoreCollection } from '../../../../infrastructure/integrations/firebase/client/firestore/collection.browser'
 import { failureText } from '@/app/feedback/failure-text'
 
 export function Achievements({ uid, compact = false }: { uid: string; compact?: boolean }) {
-  const badges = useMemo(
-    () =>
-      firestoreCollection(collection(firebaseFirestore(), 'users', uid, 'achievements'), (doc) => ({
+  const query = useObservedCollection('account.achievements', uid, (subject) =>
+    firestoreCollection(
+      collection(firebaseFirestore(), 'users', subject, 'achievements'),
+      (doc) => ({
         id: doc.id,
         earnedAt: Number(doc.get('earnedAt')),
-      })),
-    [uid],
+      }),
+    ),
   )
-  const query = useLiveQuery(badges)
   return (
     <section>
       <h3>{compact ? '成就' : '已取得的成就'}</h3>
       {query.status === 'error' ? (
-        <p role="alert">{failureText(badges.getFailure())}</p>
+        <p role="alert">{failureText(query.error)}</p>
       ) : query.status !== 'ready' ? (
         <p>載入中…</p>
       ) : query.data.length === 0 ? (

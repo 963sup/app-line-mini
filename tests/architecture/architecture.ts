@@ -17,7 +17,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseSync } from 'vite'
 import { collectionOwners, literalQueryKeys } from './context-boundaries.ts'
 import { checkInstructionChains } from './instruction-chain.ts'
-import { checkModuleCycles, referencedModule, references } from './module-graph.ts'
+import {
+  checkModuleCycles,
+  referencedModule,
+  references,
+  loadingBoundaryViolation,
+} from './module-graph.ts'
 
 export function isReexportsOnly(program: ReturnType<typeof parseSync>['program']) {
   return (
@@ -742,6 +747,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
   )
   const edges = new Map<string, Set<string>>()
   const runtimeEdges = new Map<string, Set<string>>()
+  const staticEdges = new Map<string, Set<string>>()
   const restrictedBrowserImports = new Map<string, string>()
   const domainDefinitions = new Set<string>()
   const httpEntries = new Map<string, string>()
@@ -816,6 +822,8 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     edges.set(file, imports)
     const runtimeImports = new Set<string>()
     runtimeEdges.set(file, runtimeImports)
+    const staticImports = new Set<string>()
+    staticEdges.set(file, staticImports)
     const calls = scanSdkCalls(parsed, content)
     checkBootstrapTransactionBoundary(source, calls, legacyTransactions[source] ?? 0)
     if (Object.hasOwn(legacyTransactions, source)) checkedTransactions.add(source)
@@ -993,6 +1001,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
           message + ' App 必須透過 Props 或插槽取得路由資料與導航',
         )
       const typeOnly = Boolean(ref.typeOnly)
+      const staticRuntime = !typeOnly && ref.kind !== 'ImportExpression' && !ref.glob
       if (
         /^@line\/bot-sdk(?:\/|$)/.test(specifier) &&
         !(typeOnly && source === 'infrastructure/integrations/line/messaging/rich-menu/grid.ts')
@@ -1032,6 +1041,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
           isBuiltin(specifier) || findPackageJSON(specifier, pathToFileURL(file)),
           '無法解析 ' + message,
         )
+        if (staticRuntime) staticImports.add('package:' + specifier)
         continue
       }
       const target = specifier.startsWith('@/')
@@ -1064,6 +1074,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         continue
       imports.add(destination)
       if (!typeOnly) runtimeImports.add(destination)
+      if (staticRuntime) staticImports.add(destination)
       if (includeView)
         dependencies.push({
           source: pathOf(file),
@@ -1098,6 +1109,36 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       checkedTransactions.has(path),
       '已移除 Bootstrap 交易路徑，須同步移除遷移基線：' + path,
     )
+  if (requireLayout) {
+    const transport = (file: string) =>
+      /^routes\/functions\/.+\.functions\.ts$/.test(localName(file))
+    const sessionForbidden = (file: string) => {
+      const name = file.startsWith('package:') ? file : localName(file)
+      return (
+        /^(?:package:firebase\/firestore|package:@tanstack\/(?:react-db|db|react-form|form-core)|package:react-day-picker)(?:\/|$)/.test(
+          name,
+        ) ||
+        /^(?:app\/features\/repository\/(?:issue-template\/|issue\/issue-template|repository\/(?:repository-directory|repository-creation-dialog))|app\/features\/account\/achievement\/|app\/features\/conversation\/conversation\/(?:conversation-calendar|digest-settings)|infrastructure\/integrations\/firebase\/client\/firestore\/)/.test(
+          name,
+        )
+      )
+    }
+    for (const [entry, forbidden] of [
+      [
+        'app/layouts/workspace/workspace-entry.tsx',
+        (file: string) =>
+          sessionForbidden(file) || localName(file) === 'app/layouts/workspace/workspace-shell.tsx',
+      ],
+      ['app/layouts/workspace/workspace-shell.tsx', sessionForbidden],
+    ] as const) {
+      const path = loadingBoundaryViolation(resolve(src, entry), staticEdges, forbidden, transport)
+      assert.ok(
+        !path,
+        'Loading boundary crossed: ' +
+          path?.map((file) => (file.startsWith('package:') ? file : localName(file))).join(' → '),
+      )
+    }
+  }
   checkModuleCycles(edges)
   // 跨域契約核對到具名消費者，避免公開 barrel 意外授權整個 Context。
   const mappingPath = resolve(root, 'context-mapping.json')

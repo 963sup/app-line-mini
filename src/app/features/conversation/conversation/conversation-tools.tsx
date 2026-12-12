@@ -1,14 +1,22 @@
 import { conversationToolsKey } from '../query-keys'
-import { useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { addDays, format } from 'date-fns'
-import { zhTW } from 'date-fns/locale'
 import type { CandidateFields, ConversationItem } from '@/contexts/conversation/contracts/client'
 import { Button } from '@/shadcn/components/ui/button'
-import { DigestOperationChoices, DigestSettings, type DigestAction } from './digest-settings'
-import { Calendar } from '@/shadcn/components/ui/calendar'
-import { ExpenseEvidenceForm } from './expense-evidence-form'
+import type { DigestAction } from './digest-settings'
 import { failureText } from '@/app/feedback/failure-text'
+
+const DigestSettings = lazy(async () => ({
+  default: (await import('./digest-settings')).DigestSettings,
+}))
+const DigestOperationChoices = lazy(async () => ({
+  default: (await import('./digest-settings')).DigestOperationChoices,
+}))
+const ExpenseEvidenceForm = lazy(async () => ({
+  default: (await import('./expense-evidence-form')).ExpenseEvidenceForm,
+}))
+const ConversationCalendar = lazy(() => import('./conversation-calendar'))
 
 const labels = {
   tasks: '待辦',
@@ -148,12 +156,9 @@ export function ConversationTools({
         {query.isError && <p role="alert">{failureText(query.error)}</p>}
         {query.isSuccess && !query.data.digestGroups?.length && <p>沒有可操作的群組摘要</p>}
         {query.data?.digestGroups?.map((row) => (
-          <DigestSettings
-            key={row.policyId}
-            subject={subject}
-            scope={row}
-            operation={digestOperation}
-          />
+          <Suspense key={row.policyId} fallback={<p role="status">載入群組摘要…</p>}>
+            <DigestSettings subject={subject} scope={row} operation={digestOperation} />
+          </Suspense>
         ))}
       </>
     )
@@ -191,7 +196,9 @@ export function ConversationTools({
       {children}
       {view === 'reminders' &&
         query.data?.digestGroups?.map((row) => (
-          <DigestSettings key={row.policyId} subject={subject} scope={row} />
+          <Suspense key={row.policyId} fallback={<p role="status">載入群組摘要…</p>}>
+            <DigestSettings subject={subject} scope={row} />
+          </Suspense>
         ))}
       {track && (
         <Button
@@ -217,15 +224,13 @@ export function ConversationTools({
         </Button>
       )}
       {view === 'calendar' && !agenda && (
-        <Calendar
-          locale={zhTW}
-          mode="single"
-          required
-          selected={selected}
-          onSelect={setSelected}
-          modifiers={{ scheduled: scheduled.map((row) => new Date(day(row) + 'T12:00:00')) }}
-          modifiersClassNames={{ scheduled: 'underline font-bold' }}
-        />
+        <Suspense fallback={<p role="status">載入月曆…</p>}>
+          <ConversationCalendar
+            selected={selected}
+            onSelect={setSelected}
+            scheduled={scheduled.map((row) => new Date(day(row) + 'T12:00:00'))}
+          />
+        </Suspense>
       )}
       {!subject ? (
         <p>請先登入。</p>
@@ -350,16 +355,18 @@ export function ConversationTools({
                   {view === 'expenses' &&
                     renderEvidencePicker &&
                     (!row.expense || row.expense.state === 'awaiting-evidence') && (
-                      <ExpenseEvidenceForm
-                        evidencePicker={renderEvidencePicker(row.repositoryId)}
-                        pending={change.isPending}
-                        submit={(evidence) =>
-                          change.mutate({
-                            row,
-                            command: { action: 'conversation-submit-expense', evidence },
-                          })
-                        }
-                      />
+                      <Suspense fallback={<p role="status">載入憑證操作…</p>}>
+                        <ExpenseEvidenceForm
+                          evidencePicker={renderEvidencePicker(row.repositoryId)}
+                          pending={change.isPending}
+                          submit={(evidence) =>
+                            change.mutate({
+                              row,
+                              command: { action: 'conversation-submit-expense', evidence },
+                            })
+                          }
+                        />
+                      </Suspense>
                     )}
                 </>
               )}
@@ -378,7 +385,9 @@ export function ConversationDigestOperations({ subject }: { subject: string }) {
   const [operation, setOperation] = useState<DigestAction>()
   return (
     <>
-      <DigestOperationChoices operation={operation} select={setOperation} />
+      <Suspense fallback={<p role="status">載入群組摘要操作…</p>}>
+        <DigestOperationChoices operation={operation} select={setOperation} />
+      </Suspense>
       {operation && (
         <ConversationTools
           key={operation}

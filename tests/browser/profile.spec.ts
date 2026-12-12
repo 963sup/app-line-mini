@@ -262,6 +262,7 @@ test('帳戶選單開啟狀態、建立可分享 Gist 並刊登贊助頁', async
     'Repositories',
     'Stars',
     'Gists',
+    'Points',
     'Organizations',
     'Enterprises',
     'Sponsors',

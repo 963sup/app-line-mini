@@ -10,7 +10,7 @@ import {
 import { failureText } from '@/app/feedback/failure-text'
 
 const ConversationTimeline = lazy(async () => ({
-  default: (await import('../../features/conversation')).ConversationTools,
+  default: (await import('../../features/conversation/conversation')).ConversationTools,
 }))
 
 export function WorkspaceHomePage({

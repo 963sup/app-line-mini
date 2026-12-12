@@ -101,7 +101,7 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 | Router × Query | Repository／Project 的公開摘要 Loader 直接呼叫具名 GET Server Function 並轉送 abort signal，供訪客或無私有詳情時顯示。公開摘要由 Router 持有。登入後的專案明細由 Project Layout 取得，當前側欄訂閱同一 Query key。側欄與 Owner Projects 一律共用 `summaryOnly` 清單投影；未展開不讀 Items、Views 或 Repository Links，展開非當前專案才讀單筆明細，收合後釋放觀察者。清單摘要與單筆明細各用符合用途的投影。 |
 | 私有 Query | QueryClient 由已驗證使用者的工作區建立。維持 `gcTime: 0` 與預設 `staleTime: 0`，以活躍查詢共享、來源失效與重新讀取為主。私有 Loader 預載需要有已建立的身分、可安全重用的 QueryClient 及同一 Query options 才能採用。 |
 | 存取訊號 | 個人存取變更訊號隨 Actor 訂閱，選定組織或企業的訊號獨立裝卸。同一個人明示選取與預設選取使用相同 key。只處理伺服器確認的訊號，撤權取消舊讀取並更新失效狀態。資源側欄的 Repository Directory 先提供共用資料，Sidebar 互動由具名 Feature 入口延遲載入。 |
-| Firebase × DB | Firebase Rules 與來源集合仍掌握資料。個人 Repository、成就及工序模板使用 Snapshot → DB Collection → Live Query。工序模板在登入工作區共用一個 Collection，多個合約項目各自使用 Live Query。Collection 由實際訂閱者啟動，最後一位離開後依既有 `gcTime: 0` 釋放。組織 Repository 與 Project 仍用具名 RPC 取得當下授權的查詢結果。 |
+| Firebase × DB | Firebase Rules 與來源集合仍掌握資料。個人 Repository、成就及工序模板使用 Snapshot → DB Collection → Live Query。三種能力皆以 Session QueryClient 依 subject 與具名能力共用 Collection 身分，多個讀者各自使用 Live Query；Query 僅保存 Collection 身分而非業務資料。Collection 由實際訂閱者啟動，最後一位離開後依既有 `gcTime: 0` 釋放；未掛載的功能不建立來源。組織 Repository 與 Project 仍用具名 RPC 取得當下授權的查詢結果。 |
 | Start | HTTP 與 RPC 各自處理信任邊界，再呼叫同一業務用例。Operation 沿用 `private, no-store` middleware 與具名公開契約。新 schema 可直接交給 Standard Schema validator；遷移既有的 `v.parse` 時先比對拒絕、轉換、轉輸錯誤和工作階段語意。 |
 | Form × Valibot | Project View 由 Form 使用公開 `viewFields` 做 Standard Schema 草稿驗證；提交原始欄位，由伺服器契約正規化。Issue 建立表單承擔草稿與重送識別，輸入只更新表單範圍。 |
 | Table × Virtual | Issue 視圖查詢已產生順序與計數，清單用 Issue ID 管理展開，交給獨立的 Virtual 渲染構件。捲動與量測只更新列，展開高度的 ResizeObserver 在動畫影格處理。Project 已儲存視圖確實需要 Table 的過濾及排序列模型，依設定內容保留穩定輸入；按最終 Row ID 保留量測。兩處都保留完整清單模式。 |

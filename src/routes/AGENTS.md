@@ -10,3 +10,5 @@
 - **MUST** Reuse source contracts, use cases and authorization across transports for the same intent; preserve published methods, paths, status codes and compatible formats. Distinguish business operations from platform protocols.
 - **MUST NOT** Implement business policies, transitions or parallel business logic in Routes, Loaders or Adapters, or let Tools pages define cross-context business contracts.
 - **MUST** Verify official entry points, input rejection and source outcomes per [routing contracts](README.md) and the [Operation guide](../../docs/development/operations.md).
+
+- **MUST** Use the existing Router splitting and intent-based loading; keep route configuration, loaders and preloads free of unrelated feature implementations. Preload is read-only, bounded by navigation intent, and never grants authority or starts hidden business subscriptions.

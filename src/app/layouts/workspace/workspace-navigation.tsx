@@ -164,20 +164,24 @@ export function Navigation({
         ))}
       </SidebarGroup>
       {ownerId && selected && (
-        <Suspense key={ownerId} fallback={null}>
-          <SidebarProjects
-            subject={subject}
-            ownerId={ownerId}
-            ownerName={selected.name}
-            {...links.projects(ownerId)}
-          />
-          <SidebarRepositories
-            ownerName={selected.name}
-            subject={subject}
-            ownerId={ownerId}
-            {...links.repositories(ownerId)}
-          />
-        </Suspense>
+        <div key={ownerId} className="contents">
+          <Suspense fallback={null}>
+            <SidebarProjects
+              subject={subject}
+              ownerId={ownerId}
+              ownerName={selected.name}
+              {...links.projects(ownerId)}
+            />
+          </Suspense>
+          <Suspense fallback={null}>
+            <SidebarRepositories
+              ownerName={selected.name}
+              subject={subject}
+              ownerId={ownerId}
+              {...links.repositories(ownerId)}
+            />
+          </Suspense>
+        </div>
       )}
       <SidebarGroup role="group" aria-label="Tools">
         <SidebarGroupLabel>Tools</SidebarGroupLabel>

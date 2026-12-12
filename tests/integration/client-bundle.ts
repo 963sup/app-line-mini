@@ -5,6 +5,9 @@ import type { Manifest } from 'vite'
 
 const client = 'dist/client'
 const manifest: Manifest = JSON.parse(readFileSync(client + '/.vite/manifest.json', 'utf8'))
+const membership: Record<string, string[]> = JSON.parse(
+  readFileSync(client + '/.vite/loading-membership.json', 'utf8'),
+)
 const projectTable = 'src/app/features/project/views/project-table-view.tsx'
 const manifestChunks = Object.values(manifest)
 assert.ok(
@@ -38,7 +41,7 @@ const shellKeys = shellFiles.map((file) => {
   return key
 })
 
-function checkGzip(label: string, entries: string[], limit: number) {
+function checkGzip(label: string, entries: string[], limit: number, includeIdentity = false) {
   const visited = new Set<string>()
   const files = new Set<string>()
   const pending = [...entries]
@@ -48,7 +51,8 @@ function checkGzip(label: string, entries: string[], limit: number) {
     const chunk = manifest[key]
     assert.ok(chunk, 'Chunk missing from Vite manifest: ' + key)
     assert.ok(
-      !/\/node_modules\/@line\/liff\/|\/firebase\/client\/auth\/auth\.browser\.ts$/.test(key),
+      includeIdentity ||
+        !/\/node_modules\/@line\/liff\/|\/firebase\/client\/auth\/auth\.browser\.ts$/.test(key),
       'Identity SDK must remain on demand: ' + key,
     )
     files.add(chunk.file)
@@ -60,9 +64,19 @@ function checkGzip(label: string, entries: string[], limit: number) {
   )
   console.log(`${label}: ${bytes} / ${limit} gzip bytes (${files.size} JavaScript chunks)`)
   assert.ok(bytes <= limit, `${label} exceeds ${limit} gzip bytes`)
+  const modules = [...files].flatMap((file) => {
+    assert.ok(membership[file], 'Missing actual module membership: ' + file)
+    return membership[file]
+  })
+  return { modules: new Set(modules), files, bytes }
 }
 
-checkGzip('SPA shell JavaScript', shellKeys, 195_000)
+function absent(label: string, modules: ReadonlySet<string>, excluded: RegExp) {
+  const found = [...modules].filter((module) => excluded.test(module))
+  assert.deepEqual(found, [], label + ' includes deferred implementation')
+}
+
+const runtime = checkGzip('SPA shell JavaScript', shellKeys, 145_000)
 const sessionRoute = 'src/routes/_mini-app/route.tsx?tsr-split=component'
 const authenticatedShell = 'src/app/layouts/workspace/workspace-shell.tsx'
 const guestDependencies = manifest[sessionRoute].dynamicImports?.filter(
@@ -75,9 +89,47 @@ const homeKeys = [
   ...guestDependencies,
   'src/routes/_mini-app/index.tsx?tsr-split=component',
 ]
-checkGzip('Guest Mini App home static JavaScript', homeKeys, 220_000)
-checkGzip(
+const guest = checkGzip('Guest Mini App home static JavaScript', homeKeys, 165_000)
+const authenticated = checkGzip(
   'Authenticated Mini App home static JavaScript',
   [...homeKeys, authenticatedShell],
-  500_000,
+  285_000,
 )
+
+// Inspect emitted module membership, not only filenames or the number of chunks.
+const interactionOnly =
+  /(?:src\/app\/features\/repository\/(?:issue-template\/|issue\/issue-template|repository\/repository-creation-dialog)|src\/app\/features\/account\/achievement\/|src\/app\/features\/conversation\/conversation\/(?:conversation-calendar|digest-settings|expense-evidence-form)|src\/shadcn\/components\/ui\/calendar\.tsx|node_modules\/(?:@tanstack\/(?:react-form|form-core)|react-day-picker)\/)/
+const liveOnly =
+  /(?:src\/infrastructure\/integrations\/firebase\/client\/firestore\/|node_modules\/(?:@firebase\/firestore|firebase\/firestore|@tanstack\/(?:react-db|db|db-ivm))\/)/
+for (const [label, closure] of [
+  ['Runtime', runtime],
+  ['Guest', guest],
+  ['Session', authenticated],
+] as const) {
+  absent(label, closure.modules, interactionOnly)
+  absent(label, closure.modules, liveOnly)
+}
+
+// Desktop home with an already authenticated session and a nonempty sidebar.
+// These named roots are automatically mounted; count them even if imported dynamically.
+// The browser demand test guards the actual requests and operation activation.
+const autoHome = [
+  'src/infrastructure/integrations/firebase/client/auth/auth.browser.ts',
+  'src/app/features/account/directory/workspace-access-signal.ts',
+  'src/app/features/repository/repository/sidebar-repositories.tsx',
+  'src/app/features/project/project/index.ts',
+  'src/app/features/project/project/sidebar-project-items.tsx',
+  'src/app/features/conversation/conversation/index.ts',
+]
+for (const entry of autoHome)
+  assert.ok(
+    manifest[entry] && manifestChunks.some((chunk) => chunk.dynamicImports?.includes(entry)),
+    'Home activation entry missing: ' + entry,
+  )
+const activated = checkGzip(
+  'Authenticated desktop home activated JavaScript',
+  [...homeKeys, authenticatedShell, ...autoHome],
+  550_000,
+  true,
+)
+absent('Activated home', activated.modules, interactionOnly)

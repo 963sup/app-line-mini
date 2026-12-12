@@ -4,8 +4,6 @@ import { WorkspaceLayout } from './workspace-layout'
 import { AccountSwitcher } from '../../features/account/directory'
 import { useAccountSelection } from '../../workflows/workspace'
 import type { MiniAppAccount } from '../../features/iam'
-import { RepositoryDirectory } from '../../features/repository/repository'
-import { IssueTemplateSource } from '../../features/repository/issue-template'
 import { MiniAppContext } from './workspace-context'
 import { Navigation, type WorkspaceNavigationLinks } from './workspace-navigation'
 import { AccountMenu, type AccountMenuLinks } from './account-menu'
@@ -43,11 +41,7 @@ export default function MiniAppShell(props: ShellProps) {
   )
   return (
     <QueryClientProvider client={client}>
-      <RepositoryDirectory subject={props.account.id}>
-        <IssueTemplateSource subject={props.account.id}>
-          <MiniAppSidebar {...props} />
-        </IssueTemplateSource>
-      </RepositoryDirectory>
+      <MiniAppSidebar {...props} />
       {QueryDevtools && (
         <Suspense fallback={null}>
           <QueryDevtools buttonPosition="bottom-left" />

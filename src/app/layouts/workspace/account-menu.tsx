@@ -13,7 +13,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSeparator,
 } from '../../../shadcn/components/ui/dropdown-menu'
-import { SignOutButton } from '../../features/iam'
+import { SignOutButton } from '../../features/iam/identity'
 
 export interface AccountMenuLinks {
   status: ReactElement
