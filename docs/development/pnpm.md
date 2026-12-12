@@ -86,5 +86,9 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 ## 分階段與並行驗收
 
 - **並行條件**：工作樹固定後，型別、Lint、格式與純 Node 檢查可並行。共用 Emulator 埠、種子帳戶或輸出目錄時依序執行。Bundle 與 preview 冒煙測試須使用本輪建置產物。[Bundle 檢查](vite.md#建置與驗收)
-- **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、設定及產物相同時可沿用已通過的結果。
+- **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、執行環境、設定及產物相同且證據仍有效時可沿用已通過的結果。影響無法可靠限定時擴大驗收。
 - **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 對 Ready PR 執行，或依明確要求執行；Draft PR 不啟動實質驗收 Job。獨立執行 static、build、integration、firebase、e2e、rich-menu Job；保留 build → typecheck → bundle → preview 的產物依賴及各驗收 Job 的具名入口；既有 e2e Job 使用互斥的 `test:playwright:isolated`／`test:playwright:shared` matrix 完整覆蓋主套件，regression Gate 僅在所有必要 Job 成功時通過。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。
+
+## PR 生命週期與回歸門檻
+
+使用 PR 時，開發中維持 Draft；完成最小充分驗收後才轉 Ready for Review。需要繼續高頻迭代時先轉回 Draft。合併前核對目前候選 SHA 的 regression Gate 成功結果，不以舊 SHA 的回歸證據替代。直接提交不等於已通過 PR 回歸，亦不因此擴大部署權限。

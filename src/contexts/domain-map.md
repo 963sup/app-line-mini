@@ -86,7 +86,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 ## 統一治理模型
 
-產品以 GitHub 的個人帳戶、組織所有權、資源範圍授權與協作旅程為基準。個人使用者代表自己或在獲授權時代表組織。資源具有一個來源所有者和可追溯的作用域。Enterprise 聚合組織治理；現行 Repository 與 Project 的所有者是 User 或 Organization。[GitHub 帳戶類型](https://docs.github.com/en/get-started/learning-about-github/types-of-github-accounts) · [GitHub 資源角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
+產品以 GitHub 的個人帳戶、組織所有權、資源範圍授權與協作旅程作為優先語意參考（SHOULD）；自身來源業務規則優先於參考產品。個人使用者代表自己或在獲授權時代表組織。資源具有一個來源所有者和可追溯的作用域。Enterprise 聚合組織治理；現行 Repository 與 Project 的所有者是 User 或 Organization。[GitHub 帳戶類型](https://docs.github.com/en/get-started/learning-about-github/types-of-github-accounts) · [GitHub 資源角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
 
 | 概念 | 事實與權威 |
 | --- | --- |

@@ -17,3 +17,7 @@
 - **MUST** 以單一一致性邊界決定交易執行者；涉及強一致的跨 Context 操作，經各來源 Port 共用同一不透明 Transaction Scope。授權、競爭條件與必要寫入不得拆成互不原子的交易。
 - **MUST** 新增交易入口或重構既有交易入口時，沿用 Core 的技術中立交易協定及 Infrastructure 的共用執行機制；若目前缺少共用執行契約，先補足並以真實消費者驗收。不得為每個 Context 另建交易框架。
 - **MUST** 依 [0026](../docs/decisions/README.md#decision-0026) 漸進收斂既有直接原生交易入口，不新增或擴張例外。
+
+## 程式碼註釋
+
+- **MUST** 新增或變更 TypeScript 公開 API 時使用符合 [TSDoc](https://tsdoc.org/) 的 `/** ... */` 文件註釋，說明用途、使用契約及適用的限制；依[註釋與風格規範](../docs/development/typescript.md#註釋與風格規範)撰寫及審查。

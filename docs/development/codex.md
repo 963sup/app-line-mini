@@ -75,3 +75,9 @@
 - [Rethinking skills and prompts for GPT-6 Astra](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra)
 - [Codex AGENTS.md](https://developers.openai.com/codex/guides/agents-md/)
 - [Codex Skills](https://developers.openai.com/codex/skills/)
+
+## 工作資源與收尾
+
+- 多個任務同時寫入時各用獨立工作樹。推送前核對目標分支及全部待推送提交，推送後比對遠端分支與預期提交；不覆蓋其他任務變更。
+- 啟動測試的任務須等待最外層程序退出，記錄退出碼並保留診斷所需日誌；尚未退出不得宣稱測試完成。
+- 建立臨時工作樹、stash 或副本的任務負責回收。清理前確認使用者變更可還原、所需產物已保存且無程序占用；清理後核對結果。需要保留時交代位置、負責任務與回收條件。

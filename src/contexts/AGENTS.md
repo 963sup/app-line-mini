@@ -14,7 +14,7 @@
 
 - **MUST** 依單一業務意圖、來源不變量及作用域定義 Operation；新契約以 `context.resource.action` 具名識別，由來源 Context 持有輸入、輸出與用例，沿用已發布 ID 與相容協定。
 - **MAY** 同域既有具名分派共用傳輸。
-- **MUST** 明確定義適用的 Actor、Resource、Action、Authorization、Policy、State、Event；以來源資源識別、所有權及治理作用域決定操作，並由來源用例驗證資格、政策及合法狀態轉移。
+- **MUST** 新增能力先定位資源、所有者及 Actor，沿用 IAM 評估操作資格；明確定義適用的 Actor、Resource、Action、Authorization、Policy、State、Event，由來源 Context 判定政策、狀態與事件，來源用例驗證資格及合法狀態轉移。
 - **MUST** 透過提供方的公開具名契約組合跨域能力，保留單一事實所有者與共同提交邊界。
 - **MUST NOT** 以跨域 `kind × action` 通用管理工具反向決定 Domain Model、跨域匯入私有實作、複製來源政策，或為拆分操作而破壞同一交易的不變量。
 - **MUST** 新增或變更操作時核對合法 Resource × Action、契約與正式入口、來源授權、拒絕後狀態及結果重讀；依風險驗證重送與並行。參照 [領域開發基線](README.md) 及 [Operation 契約](../core/operation/README.md)。
