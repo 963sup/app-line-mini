@@ -2,3 +2,9 @@ export type { ExpenseClaimStore } from '../application/ports/out/expense-claim/e
 export type { ExpenseClaim } from '../domain/expense-claim/expense-claim.ts'
 export type { ExpenseDraftStore } from '../application/commands/expense-claim/manage-expense-draft.ts'
 export type { ExpenseDraft, PersonalExpenseDraft } from '../domain/expense-claim/expense-draft.ts'
+
+export type { Budget, BudgetScope } from '../domain/budget/budget.ts'
+export type {
+  BudgetReceipt,
+  BudgetStore,
+} from '../application/ports/out/budget/budget-dependencies.ts'

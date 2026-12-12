@@ -1,6 +1,6 @@
 # Finance 開發導覽
 
-個人費用草稿、申報、原幣金額、固定收據及獨立人工核銷。
+個人費用草稿、申報、原幣金額、固定收據及獨立人工核銷。Points First 預算候選從 [章程](CONTEXT.md) 與 [預算模型](model.md#budget候選) 進入；現有 Points 帳本維持唯一所有者。
 
 **責任邊界：** Content 持有收據版次；群聊報帳不是核銷或結算，外部付款未由本域實現。
 
@@ -10,7 +10,8 @@
 finance/
 ├── application/
 ├── contracts/
-└── domain/
+├── domain/
+└── tests/
 ```
 
 ## 程式安置

@@ -1,0 +1,24 @@
+import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
+import type { BudgetDependencies } from '../../../contexts/finance/contracts/application.ts'
+import { mayManageOwners } from '../../../contexts/iam/contracts/application.ts'
+import { firestoreBudget } from '../../../infrastructure/persistence/finance/firestore/budget.server.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts'
+import {
+  accountUserExists,
+  readAccountOwnership,
+} from '../../operations/account/collaboration.server.ts'
+import { readRepositorySummary } from '../../operations/repository/collaboration.server.ts'
+
+/** Inject current source facts through named contracts in the caller's transaction. */
+export function budgetDependencies(
+  unitOfWork: UnitOfWork = firestoreUnitOfWork(),
+): BudgetDependencies {
+  return {
+    unitOfWork,
+    store: firestoreBudget,
+    userExists: accountUserExists,
+    ownership: (scope, id) => readAccountOwnership(id, scope),
+    repository: readRepositorySummary,
+    mayManage: mayManageOwners,
+  }
+}

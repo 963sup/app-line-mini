@@ -465,6 +465,11 @@ Account 的 `manage-owners/remove` 與 IAM 的 `change-owner-eligibility/revoke-
 | points/points/read | Query | RPC [run](../../src/routes/functions/points/points/points.functions.ts) | `points.account.read` | RPC（應用內呼叫） | [驗收](../../tests/integration/points-ledger.test.ts) |
 | points/points/create | Command | RPC [run](../../src/routes/functions/points/points/points.functions.ts) | `points.program.create` | RPC（應用內呼叫） | [驗收](../../tests/integration/points-ledger.test.ts) |
 | points/points/authorize | Command | RPC [run](../../src/routes/functions/points/points/points.functions.ts) | `points.authorization.set` | RPC（應用內呼叫） | [驗收](../../tests/integration/points-ledger.test.ts) |
+| finance/budget/create | Command | RPC [run](../../src/routes/functions/finance/budget/budget.functions.ts) | `finance.budget.create` | RPC（應用內呼叫） | [驗收](../../tests/integration/finance-budget.test.ts) |
+| finance/budget/read | Query | RPC [run](../../src/routes/functions/finance/budget/budget.functions.ts) | `finance.budget.read` | RPC（應用內呼叫） | [驗收](../../tests/integration/finance-budget.test.ts) |
+| finance/budget/adjust | Command | RPC [run](../../src/routes/functions/finance/budget/budget.functions.ts) | `finance.budget.adjust` | RPC（應用內呼叫） | [驗收](../../tests/integration/finance-budget.test.ts) |
+| finance/budget/allocate | Command | RPC [run](../../src/routes/functions/finance/budget/budget.functions.ts) | `finance.allocation.allocate` | RPC（應用內呼叫） | [驗收](../../tests/integration/finance-budget.test.ts) |
+| finance/budget/reclaim | Command | RPC [run](../../src/routes/functions/finance/budget/budget.functions.ts) | `finance.allocation.reclaim` | RPC（應用內呼叫） | [驗收](../../tests/integration/finance-budget.test.ts) |
 | points/points/grant | Command | RPC [run](../../src/routes/functions/points/points/points.functions.ts) | `points.transaction.grant` | RPC（應用內呼叫） | [驗收](../../tests/integration/points-ledger.test.ts) |
 | points/points/deduct | Command | RPC [run](../../src/routes/functions/points/points/points.functions.ts) | `points.transaction.deduct` | RPC（應用內呼叫） | [驗收](../../tests/integration/points-ledger.test.ts) |
 | points/points/reverse | Command | RPC [run](../../src/routes/functions/points/points/points.functions.ts) | `points.transaction.reverse` | RPC（應用內呼叫） | [驗收](../../tests/integration/points-ledger.test.ts) |

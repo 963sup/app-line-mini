@@ -7,3 +7,15 @@
 [HTTP](../../routes/api/finance/claims/route.ts) · [輸入輸出及 Operation ID](contracts/operations/expense-claim/expense-claim.contract.ts) · [Bootstrap](../../bootstrap/operations/finance/expense-claim.server.ts) · [用例](application/commands/expense-claim/manage-expense-claim.ts) · [出站 Port](application/ports/out/expense-claim/expense-claim-store.ts) · [Firestore Adapter](../../infrastructure/persistence/finance/firestore/expense-claim.server.ts) · [隔離交易驗證](../../../tests/integration/context-activation.test.ts)
 
 已具名的核准費用彙總 `summarize` 接受至多 30 筆明確申報引用，逐筆沿用單筆讀取的組織成員、來源完全讀權、申報人或核銷者資格及固定收據查核。只統計仍可讀的核准申報，依原幣回傳件數與十進位最小貨幣單位字串。彙總涵蓋提供的引用。
+
+## 預算候選入口
+
+| Operation | 意圖 |
+| --- | --- |
+| finance.budget.create | 企業根預算建立 |
+| finance.budget.read | 單一授權範圍及可用容量 |
+| finance.budget.adjust | 企業根容量調整 |
+| finance.allocation.allocate | 父子原子撥配 |
+| finance.allocation.reclaim | 父子原子收回 |
+
+[RPC](../../routes/functions/finance/budget/budget.functions.ts) · [契約](contracts/operations/budget/budget.contract.ts) · [用例](application/commands/budget/operate-budget.ts) · [Port](application/ports/out/budget/budget-dependencies.ts) · [隔離驗收](../../../tests/integration/finance-budget.test.ts)。候選未接正式 UI，不啟用財務支出或 Points 共同交易。

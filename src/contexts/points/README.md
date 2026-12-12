@@ -24,3 +24,5 @@ points/
 | contracts/operations/points  | RPC 輸入輸出                          |
 | contracts/application.ts     | Bootstrap 公開入口                    |
 | contracts/persistence.ts     | 出站 Port 與資料協定                  |
+
+Finance 的 [Points First 預算候選](../finance/CONTEXT.md#points-first-預算操作候選版本) 不建立或變更積分帳本。
