@@ -7,7 +7,9 @@ const resource = v.object({ ownerId: id, repositoryId: id, issueNumber: v.option
 const envelope = v.object({ resource, body: v.unknown() })
 
 /** Route-supplied addresses remain separate from untrusted request fields. */
-export function issueCommandInput(action: 'create' | 'comment' | 'assign' | 'close' | 'reopen') {
+export function issueCommandInput(
+  action: 'create' | 'comment' | 'assign' | 'close' | 'reopen' | 'edit',
+) {
   return v.pipe(
     envelope,
     v.rawTransform(({ dataset, addIssue, NEVER }) => {

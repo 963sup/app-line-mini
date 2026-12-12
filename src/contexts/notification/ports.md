@@ -18,3 +18,5 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 **模組接線。** [收件匣接線](../../bootstrap/dependencies/notification/firestore/inbox.server.ts)先在讀寫交易核對各筆收件者及來源可見性，再使用 [Thread 規則](domain/inbox/thread.ts)計算旗標 Patch。技術 Adapter 維持現有資料格式。
 
 群組 Issue 關閉事件的入列與重送資格由 [Notification 接線](../../bootstrap/operations/notification/line-group-delivery.server.ts)管理。Interaction 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前公開、封存狀態。
+
+[Issue 新提及](application/event-handlers/inbox/receive-issue-mention.ts) 透過 [Port](application/ports/out/inbox/issue-mention.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。 [驗收](../../../tests/integration/issue-edit-notification.test.ts)

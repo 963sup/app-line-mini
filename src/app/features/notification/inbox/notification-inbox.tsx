@@ -69,7 +69,8 @@ function NotificationRow({
           {renderSource(notice)}
         </span>
         <p className="col-start-2 text-xs text-muted-foreground">
-          <span className="break-all">{notice.repositoryName}</span> · 指派給你 ·{' '}
+          <span className="break-all">{notice.repositoryName}</span> ·{' '}
+          {notice.reason === 'mention' ? '提及你' : '指派給你'} ·{' '}
           <time dateTime={new Date(notice.occurredAt).toISOString()}>
             {new Date(notice.occurredAt).toLocaleTimeString('zh-TW', {
               hour: '2-digit',
@@ -99,7 +100,7 @@ function NotificationRow({
           >
             {subscriptions
               ? '取消訂閱'
-              : { read: '已讀', saved: '已儲存', done: '已完成', subscribed: '訂閱指派通知' }[
+              : { read: '已讀', saved: '已儲存', done: '已完成', subscribed: '訂閱 Issue 通知' }[
                   field
                 ]}
           </Button>

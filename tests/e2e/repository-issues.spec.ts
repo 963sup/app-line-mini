@@ -178,3 +178,93 @@ test('管理者分別移除 Issue 與 Discussion 的他人留言', async ({
     await memberContext.close()
   }
 })
+
+test(
+  'Issue 內容編輯保留來源身分、前版與工作狀態並接收新增提及',
+  { tag: '@isolated' },
+  async ({ page, browser, baseURL, actorScope, scope }) => {
+    test.setTimeout(120_000)
+    const origin = new URL(baseURL!).origin
+    const headers = { origin }
+    const [owner, member] = actorScope
+    await openScopedPage(page, origin, owner!)
+    const organizationId = 'organization:' + crypto.randomUUID()
+    const post = (path: string, data: object) =>
+      page.request.post('/api/' + path, { headers, data })
+    expect(
+      (
+        await post('account/manage-owners', {
+          action: 'create',
+          accountId: organizationId,
+          name: 'edit-' + crypto.randomUUID(),
+        })
+      ).ok(),
+    ).toBe(true)
+    expect(
+      (
+        await post('iam/change-owner-eligibility', {
+          action: 'add-member',
+          accountId: organizationId,
+          userId: member!.accountId,
+          expectedVersion: 1,
+        })
+      ).ok(),
+    ).toBe(true)
+    const repository = await post('repository/', {
+      ownerId: organizationId,
+      name: 'edit-' + crypto.randomUUID(),
+    })
+    expect(repository.ok()).toBe(true)
+    const repositoryId = (await repository.json()).repository.id
+    const path =
+      '/repositories/' + encodeURIComponent(organizationId) + '/' + repositoryId + '/issues'
+    const requestId = crypto.randomUUID()
+    const created = await post(path.slice(1), {
+      title: 'Original issue',
+      body: 'Original content',
+      requestId,
+    })
+    expect(created.status()).toBe(201)
+    const { issue } = await created.json()
+    await page.goto(path + '/1')
+    const region = page.getByRole('region', { name: 'Repository Issues' })
+    await expect(region.getByRole('heading', { name: '#1 Original issue · 開啟' })).toBeVisible()
+    await region.getByRole('button', { name: '編輯 Issue', exact: true }).click()
+    await region.getByLabel('Issue 新標題').fill('Edited issue')
+    await region.getByLabel('Issue 新本文').fill('Mention @{' + member!.accountId + '}')
+    await region.getByRole('button', { name: '儲存 Issue 內容' }).click()
+    await expect(region.getByRole('heading', { name: '#1 Edited issue · 開啟' })).toBeVisible()
+    await expect(
+      region.getByRole('list', { name: 'Issue 時間軸' }).getByText('編輯 Issue · 內容版次 2'),
+    ).toBeVisible()
+    await page.reload()
+    await region.getByText('Issue 內容修訂紀錄', { exact: true }).click()
+    await expect(region.getByText('Original content', { exact: true })).toBeVisible()
+    const rejected = await page.request.patch('/api' + path + '/1', {
+      headers,
+      data: { title: 'Stale', body: '', expectedContentRevision: 1 },
+    })
+    expect(rejected.status()).toBe(409)
+    const reread = await page.request.get('/api' + path + '/1')
+    expect(await reread.json()).toMatchObject({
+      issues: [{ id: issue.id, title: 'Edited issue', contentRevision: 2, version: 1 }],
+    })
+    const recipient = await browser.newContext({ baseURL: origin })
+    try {
+      await scopeBrowserContext(recipient, origin, scope)
+      const other = await recipient.newPage()
+      await openScopedPage(other, origin, member!)
+      await other.goto('/?view=notifications#inbox')
+      await expect(
+        other
+          .getByRole('listitem')
+          .filter({ has: other.getByRole('link', { name: '#1 Edited issue', exact: true }) }),
+      ).toContainText('提及你')
+      await other.goto(path + '/1')
+      await expect(other.getByRole('heading', { name: '#1 Edited issue · 開啟' })).toBeVisible()
+      await expect(other.getByRole('button', { name: '編輯 Issue', exact: true })).toHaveCount(0)
+    } finally {
+      await recipient.close()
+    }
+  },
+)

@@ -271,6 +271,8 @@ Repository 的 IssueClosed 也經[訂閱組裝](../bootstrap/events/repository-e
 
 ### Repository × Notification
 
+- **MUST** Repository 提供 IssueEdited 來源事實；Notification 透過具名來源讀取核對接收資格並依自身提及政策更新個人 Thread。來源事實不攜帶歷史正文，也不授予讀權。[提及用例](notification/application/event-handlers/inbox/receive-issue-mention.ts)
+
 - **MUST** Repository 以 Published Language 提供 `IssueClosed` 事件。Notification 消費該事件，透過 Interaction 讀取 LINE 群組綁定並判定派送資格，並取得 Repository 提供的來源可見性。LINE Integration 負責傳輸與重試，事件組裝負責接線。[事件契約](repository/contracts/index.ts) · [群組通知用例](notification/application/event-handlers/delivery/line-group-issue-closed.ts)
 
 ### Repository × Explore

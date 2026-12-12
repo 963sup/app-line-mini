@@ -4,3 +4,5 @@ export type { ThreadAssignment, ThreadState } from '../domain/inbox/thread.ts'
 export { applyAssignment } from '../domain/inbox/thread.ts'
 
 export { changeThreadFlags } from '../domain/inbox/thread.ts'
+
+export type { IssueMentionFact } from '../application/ports/out/inbox/issue-mention.ts'

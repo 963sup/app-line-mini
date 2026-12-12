@@ -1,4 +1,8 @@
-import type { IssueChange, IssueCommentChange } from '../../../domain/issue/issue.ts'
+import type {
+  IssueChange,
+  IssueCommentChange,
+  IssueContentEdit,
+} from '../../../domain/issue/issue.ts'
 import type { CommentReactionChange } from '../../../contracts/index.ts'
 import type { ManageIssue } from '../../ports/out/issue/manage-issue.ts'
 
@@ -8,10 +12,11 @@ export type ManageIssueCommand<Target = { id: string }> =
   | (Target & IssueCommentChange)
   | (Target & CommentReactionChange)
   | (Target & IssueChange & { expectedVersion: number })
+  | (Target & IssueContentEdit)
 
 /** 來源工作與留言各自採用其版本及授權；作者資格由留言交易查核。 */
 export async function manageIssue(
-  command: ManageIssueCommand,
+  command: Exclude<ManageIssueCommand, { action: 'edit' }>,
   access: {
     canManage: boolean
     canModerate: boolean
@@ -55,7 +60,7 @@ export async function manageIssue(
  * remains authoritative even when that independent drain fails.
  */
 export async function manageIssueAndNotify(
-  command: ManageIssueCommand,
+  command: Exclude<ManageIssueCommand, { action: 'edit' }>,
   access: Parameters<typeof manageIssue>[1],
   store: ManageIssue,
   organizationOwned: boolean,

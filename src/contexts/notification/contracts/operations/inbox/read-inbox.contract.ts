@@ -15,6 +15,7 @@ const assignmentNotice = v.object({
   ...repository,
   number: v.number(),
   title: v.string(),
+  reason: v.optional(v.picklist(['assignment', 'mention'])),
   occurredAt: v.number(),
   subscribed: v.optional(v.boolean()),
   read: v.boolean(),

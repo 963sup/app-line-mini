@@ -159,6 +159,7 @@ export function firestoreInbox(
         if (notices.length === 40) return { notices, nextCursor }
         notices.push({
           subscribed: doc.get('subscribed'),
+          ...(doc.get('reason') && { reason: doc.get('reason') }),
           threadId: doc.id,
           issueId,
           version,

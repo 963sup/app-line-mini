@@ -32,3 +32,5 @@ Repository Participants 是本平台的活動投影。Collaborator 取自目前�
 **Workflow Run** 記錄庫內流程一次執行。**跨庫後續工作 Run** 描述 Automation 的跨資源意圖與結果。**個人成就**是 Account 對當事人的授予事實。三者可由同一 Issue 關閉起始。
 
 Commit 是一次不可變的版本化內容 Snapshot；Parent Commit 表示直接前一提交。Branch 是庫內命名的 HEAD 指標，Push 是核對預期 HEAD 後的快轉候選。Fork 是獨立 Repository 的衍生譜系，不複製即時業務狀態。Pull Request 固定來源與目標 HEAD 並提出整合意圖；Merge 以同一轉移接受快轉結果。Data document 是獨立版本化文字文件，邏輯 ID 在同一譜系保持穩定，不是既有 File／Wiki 資源。Fast-forward 只接受目標 HEAD 的後代；跨庫接受時在目的庫保留合法複製的不可變歷史。詳見[最小模型與正式操作](model.md#資料版本控制最小-domain-module)。
+
+Issue Content Revision 是標題／本文的來源版本；它不是指派、關閉或留言序列。IssueEdited 是實際內容變更成立的來源事實。

@@ -38,3 +38,7 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 ## 擴展與生效條件
 
 Project 活動通知尚待指名來源事件、需要採取行動的收件者、訂閱及通知量政策。以來源事件和收件者去重；派送前及開啟時重驗當前來源及關聯 Issue 讀權，不因入匣或 Project 管理資格而擴張披露。
+
+### 內容提及第一切片
+
+消費 Repository 的 IssueEdited 時，Notification 針對新提及、非操作者且仍存在、可讀來源的接收者更新同一 Issue Thread；重送不重設旗標。指派版本與內容提及版次分開比較；通知排序時間不倒退。既有取消訂閱及恢復時間界線適用兩個原因，收藏保留。收件匣標示最近來源活動原因，舊資料缺少 reason 時視為 assignment。仍未接通建立／留言提及、參與者及 Repository Watch 主動入匣；不可將此切片視為完整 GitHub 通知。 [用例](application/event-handlers/inbox/receive-issue-mention.ts) · [驗收](../../../tests/integration/issue-edit-notification.test.ts)

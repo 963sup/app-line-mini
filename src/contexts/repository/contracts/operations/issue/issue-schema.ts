@@ -38,6 +38,13 @@ export const issue = v.object({
     v.array(
       v.variant('type', [
         v.object({ ...timelineBase, type: v.literal('issue.reopened') }),
+        v.object({
+          ...timelineBase,
+          type: v.literal('issue.edited'),
+          contentRevision: v.number(),
+          titleChanged: v.boolean(),
+          bodyChanged: v.boolean(),
+        }),
         v.object({ ...timelineBase, type: v.literal('issue.unassigned'), recipientId: v.string() }),
         v.object({ ...labelFact, type: v.literal('issue.labeled') }),
         v.object({ ...labelFact, type: v.literal('issue.unlabeled') }),
@@ -61,6 +68,19 @@ export const issue = v.object({
     ),
   ),
   body: v.optional(v.string()),
+  contentRevision: v.optional(v.number()),
+  canEditContent: v.optional(v.boolean()),
+  contentHistory: v.optional(
+    v.array(
+      v.object({
+        revision: v.number(),
+        title: v.string(),
+        body: v.string(),
+        replacedBy: v.string(),
+        replacedAt: v.number(),
+      }),
+    ),
+  ),
   sourceDiscussionId: v.optional(v.string()),
   createdBy: v.optional(v.string()),
   createdAt: v.optional(v.number()),

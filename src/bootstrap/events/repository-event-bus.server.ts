@@ -1,3 +1,4 @@
+import { receiveIssueEdited } from '../operations/notification/receive-issue-edited.server.ts'
 import { receiveIssueAssignment } from '../operations/notification/receive-issue-assignment.server.ts'
 import { enqueueGroupIssueClosure } from '../operations/notification/line-group-delivery.server.ts'
 import {
@@ -11,6 +12,7 @@ import type { TransactionScope } from '../../core/transaction/scope.ts'
 
 export const repositoryEventSubscribers = [
   { name: 'notification-inbox', type: 'issue.assigned', handle: receiveIssueAssignment },
+  { name: 'notification-issue-mention', type: 'issue.edited', handle: receiveIssueEdited },
   {
     name: 'account-achievements',
     type: 'issue.closed',

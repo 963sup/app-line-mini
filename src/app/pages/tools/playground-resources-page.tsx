@@ -855,7 +855,18 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
         ),
         panel(
           'Issue',
-          ['建立', '查閱', '指派', '留言', '關閉', '重開', '證據連結', '子問題', '依賴關係'],
+          [
+            '建立',
+            '查閱',
+            'repository.issue.edit',
+            '指派',
+            '留言',
+            '關閉',
+            '重開',
+            '證據連結',
+            '子問題',
+            '依賴關係',
+          ],
           repo((selection) => <IssueOperations selection={selection} owners={owners} />),
         ),
         panel(

@@ -76,3 +76,63 @@ export function changeIssueComment(
 export function canReactToIssueComment(current: { deleted?: boolean }) {
   return !current.deleted
 }
+
+/** Edit content without altering work state, assignment or comment versions. */
+export type IssueContentEdit = {
+  action: 'edit'
+  expectedContentRevision: number
+  title: string
+  body: string
+}
+export type IssueContentRevision = {
+  revision: number
+  title: string
+  body: string
+  replacedBy: string
+  replacedAt: number
+}
+
+/** A source occurrence carries no old or new plaintext; consumers resolve current source facts. */
+export type IssueEdited = EventFact<'issue.edited'> & {
+  repositoryId: string
+  issueId: string
+  actorId: string
+  number: number
+  contentRevision: number
+  titleChanged: boolean
+  bodyChanged: boolean
+  newMentionedUserIds: string[]
+}
+
+/** Determine the source-owned content edit capability, independently of work-state authority. */
+export function canEditIssueContent(
+  current: { createdBy?: string },
+  actorId: string,
+  canWrite: boolean,
+) {
+  return current.createdBy === actorId || canWrite
+}
+
+export function editIssueContent(
+  current: { title: string; body?: string; contentRevision?: number; createdBy?: string },
+  actorId: string,
+  canWrite: boolean,
+  command: IssueContentEdit,
+) {
+  if (!canEditIssueContent(current, actorId, canWrite)) return { status: 'forbidden' } as const
+  const revision = current.contentRevision ?? 1
+  if (revision !== command.expectedContentRevision) return { status: 'conflict' } as const
+  const title = command.title.trim()
+  if (!title || title.length > 512) return { status: 'invalid' } as const
+  const body = issueText(command.body, false)
+  const titleChanged = title !== current.title
+  const bodyChanged = body !== (current.body ?? '')
+  return {
+    status: 'ok',
+    title,
+    body,
+    contentRevision: revision + Number(titleChanged || bodyChanged),
+    titleChanged,
+    bodyChanged,
+  } as const
+}

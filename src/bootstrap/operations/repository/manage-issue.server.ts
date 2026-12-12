@@ -6,9 +6,11 @@ import { firestoreRepositories } from '../../dependencies/repository/firestore/r
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
 import {
   manageIssueAndNotify,
+  editIssue,
   type ManageIssueCommand,
 } from '../../../contexts/repository/contracts/application.ts'
 import type { RepositoryEventBus } from '../../../contexts/repository/contracts/index.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 
 async function perform(
@@ -24,12 +26,33 @@ async function perform(
   if (!matchesExpectedSubject(subject, command.expectedSubject))
     return { status: 'forbidden' } as const
   const db = adminFirestore()
+  if (command.action === 'edit') {
+    const { readEdit, editMentions, saveEdit } = firestoreIssues(db)
+    return editIssue(
+      {
+        unitOfWork: firestoreUnitOfWork(db),
+        events,
+        reportDeliveryError: (error) => console.error(error),
+        read: readEdit,
+        mentions: editMentions,
+        save: saveEdit,
+      },
+      {
+        subject,
+        ownerId: command.ownerId,
+        repositoryId: command.repositoryId,
+        issueNumber: command.issueNumber,
+      },
+      command,
+      Date.now(),
+    )
+  }
   const repositories = firestoreRepositories(db)
   const access = await repositories.actorAccess(command.repositoryId, subject, command.ownerId)
   if (!access) return { status: 'not-found' } as const
   const issues = firestoreIssues(db)
   const expectedNumber = command.action === 'create' ? undefined : command.issueNumber
-  let resolved: ManageIssueCommand
+  let resolved: Exclude<ManageIssueCommand, { action: 'edit' }>
   if (command.action === 'create') resolved = command
   else {
     const { issueNumber } = command

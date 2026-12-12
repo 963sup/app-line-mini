@@ -93,3 +93,11 @@ export type {
   WorkflowStore,
   WorkflowReceipt,
 } from '../application/ports/out/actions/manual-workflow.ts'
+
+export type {
+  IssueContentPatch,
+  IssueEditFacts,
+  IssueEditTarget,
+} from '../application/ports/out/issue/edit-issue.ts'
+
+export { canEditIssueContent } from '../domain/issue/issue.ts'

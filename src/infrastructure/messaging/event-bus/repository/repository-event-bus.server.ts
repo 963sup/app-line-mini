@@ -46,7 +46,11 @@ export function firestoreEventBus(
             await subscriber.handle(scope, event)
           else if (event.type === 'issue.assigned' && subscriber.type === 'issue.assigned')
             await subscriber.handle(scope, event)
+          else if (event.type === 'issue.edited' && subscriber.type === 'issue.edited')
+            await subscriber.handle(scope, event)
           else if (
+            event.type !== 'issue.edited' &&
+            subscriber.type !== 'issue.edited' &&
             event.type !== 'issue.assigned' &&
             subscriber.type !== 'issue.assigned' &&
             event.type !== 'issue.closed' &&

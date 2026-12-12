@@ -45,6 +45,7 @@ export type AssignmentNotice = {
   repositoryId: string
   number: number
   title: string
+  reason?: 'assignment' | 'mention'
   subscribed?: boolean
   read: boolean
   saved: boolean

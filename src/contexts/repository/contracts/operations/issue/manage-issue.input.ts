@@ -37,6 +37,27 @@ export function parseManageIssueInput(
       requestId: resourceFields(input, ['requestId']).requestId,
       body: issueText(fields.body, true),
     }
+  if ('title' in fields || 'expectedContentRevision' in fields || 'body' in fields) {
+    if (['state', 'state_reason', 'assigneeId', 'expectedVersion'].some((field) => field in fields))
+      throw new Error('Issue content and lifecycle are separate commands')
+    const expectedContentRevision = fields.expectedContentRevision
+    if (
+      typeof expectedContentRevision !== 'number' ||
+      !Number.isSafeInteger(expectedContentRevision) ||
+      expectedContentRevision < 1
+    )
+      throw new Error('需要有效的 Issue 內容版次')
+    const title = resourceFields(input, ['title']).title.trim()
+    if (!title || title.length > 512) throw new Error('Issue 標題長度無效')
+    return {
+      ...actor,
+      issueNumber,
+      action: 'edit',
+      expectedContentRevision,
+      title,
+      body: issueText(fields.body, false),
+    }
+  }
   const expectedVersion = Number(fields.expectedVersion)
   if (
     typeof fields.expectedVersion !== 'number' ||

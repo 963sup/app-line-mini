@@ -24,6 +24,7 @@ type ClassificationProvider = (
 import { listIssueParticipants } from '../../../../contexts/repository/contracts/persistence.ts'
 import {
   canReactToIssueComment,
+  canEditIssueContent,
   changeIssue,
   changeIssueComment,
   initialIssueState,
@@ -31,7 +32,10 @@ import {
   type CommentRevision,
   type IssueChange,
 } from '../../../../contexts/repository/contracts/persistence.ts'
-import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import {
+  firestoreTransaction,
+  withFirestoreTransactionScope,
+} from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type { RepositoryEventBus } from '../../../../contexts/repository/contracts/index.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { createHash } from 'node:crypto'
@@ -43,9 +47,15 @@ import type {
   IssueAssignment,
   IssueSource,
   IssueTimelineEvent,
+  IssueContentRevision,
   RepositoryEvent,
 } from '../../../../contexts/repository/contracts/index.ts'
-import type { ManageIssue } from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  ManageIssue,
+  IssueContentPatch,
+  IssueEditTarget,
+  IssueEditFacts,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 import {
   readCommentReactions,
   writeCommentReaction,
@@ -59,9 +69,18 @@ type Scope = { id: string; ownerId: string; ownerVersion: number | null; subject
 /** 持久化 Issue 狀態，不儲存查詢投影。 */
 type IssueDocument = Omit<
   Issue,
-  'id' | 'evidence' | 'relations' | 'comments' | 'participants' | 'timelineEvents'
->
+  | 'id'
+  | 'evidence'
+  | 'relations'
+  | 'comments'
+  | 'participants'
+  | 'timelineEvents'
+  | 'contentHistory'
+  | 'canEditContent'
+> & { createIntentHash?: string }
 const key = (...parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+const createIntentHash = (title: string, content: Pick<Issue, 'body' | 'sourceDiscussionId'>) =>
+  key(title, content.body ?? '', content.sourceDiscussionId ?? '')
 
 export function firestoreIssues(
   firestoreRepositories: RepositoryProvider,
@@ -164,14 +183,18 @@ export function firestoreIssues(
     const current = snapshot.data() as IssueDocument | undefined
     if (current)
       return current.repositoryId === scope.id &&
-        current.title === title &&
-        current.body === content.body &&
-        current.sourceDiscussionId === content.sourceDiscussionId
+        (current.createIntentHash !== undefined
+          ? current.createIntentHash === createIntentHash(title, content)
+          : current.title === title &&
+            current.body === content.body &&
+            current.sourceDiscussionId === content.sourceDiscussionId)
         ? {
             ...current,
             id,
-            ...(current.createdAt !== undefined && { updatedAt: current.createdAt }),
-            ...initialIssueState(),
+            ...((current.contentRevision ?? 1) === 1 && {
+              ...(current.createdAt !== undefined && { updatedAt: current.createdAt }),
+              ...initialIssueState(),
+            }),
           }
         : undefined
     if (repository.archived) return undefined
@@ -186,6 +209,7 @@ export function firestoreIssues(
       createdBy: scope.subject,
       createdAt: now,
       updatedAt: now,
+      createIntentHash: createIntentHash(title, content),
       ...(mentionedUserIds.length ? { mentionedUserIds } : {}),
       ...initialIssueState(),
     } satisfies IssueDocument
@@ -291,6 +315,43 @@ export function firestoreIssues(
   }
 
   return {
+    async readEdit(
+      scope: TransactionScope,
+      target: IssueEditTarget,
+    ): Promise<IssueEditFacts | undefined> {
+      const { transaction } = firestoreTransaction(scope)
+      const access = await repositories.permission(transaction, target.repositoryId, target.subject)
+      if (!access?.canRead || access.ownerId !== target.ownerId) return undefined
+      const id = await findIssueId(transaction, target.repositoryId, target.issueNumber)
+      if (!id) return undefined
+      const current = (await transaction.get(issues.doc(id))).data() as IssueDocument | undefined
+      if (
+        !current ||
+        current.repositoryId !== target.repositoryId ||
+        current.number !== target.issueNumber
+      )
+        return undefined
+      return { issue: { ...current, id }, canWrite: access.writeRole, archived: access.archived }
+    },
+    editMentions(scope: TransactionScope, repositoryId: string, body: string) {
+      return readableMentions(db, firestoreTransaction(scope).transaction, repositoryId, body)
+    },
+    saveEdit(
+      scope: TransactionScope,
+      issue: Issue,
+      patch: IssueContentPatch,
+      history: IssueContentRevision,
+    ) {
+      const { transaction } = firestoreTransaction(scope)
+      const ref = issues.doc(issue.id)
+      transaction.create(ref.collection('contentRevisions').doc(String(history.revision)), history)
+      // Older records had no creation receipt. Capture the known original intent on their first actual edit.
+      const existing = issue as IssueDocument
+      transaction.update(ref, {
+        ...patch,
+        createIntentHash: existing.createIntentHash ?? createIntentHash(issue.title, issue),
+      })
+    },
     create,
     readSource,
     readableSource,
@@ -483,8 +544,14 @@ export function firestoreIssues(
           if (detailNumber !== undefined) {
             const issue = [...results.values()].find((issue) => issue.number === detailNumber)
             if (issue) {
+              const access = await repositories.permission(transaction, scope.id, scope.subject)
+              issue.canEditContent = Boolean(
+                access?.canRead &&
+                !access.archived &&
+                canEditIssueContent(issue, scope.subject, access.writeRole),
+              )
               // Read only source-owned facts under the same authorization snapshot.
-              const [comments, events, localTimeline] = await Promise.all([
+              const [comments, events, localTimeline, contentHistory] = await Promise.all([
                 transaction.get(issues.doc(issue.id).collection('comments')),
                 transaction.get(
                   db
@@ -494,12 +561,24 @@ export function firestoreIssues(
                     .where('issueId', '==', issue.id),
                 ),
                 readIssueTimeline(transaction, issues.doc(issue.id), scope.id),
+                transaction.get(
+                  issues
+                    .doc(issue.id)
+                    .collection('contentRevisions')
+                    .orderBy('revision', 'desc')
+                    .limit(20),
+                ),
               ])
+              issue.contentHistory = contentHistory.docs.map(
+                (doc) => doc.data() as IssueContentRevision,
+              )
               issue.timelineEvents = events.docs
                 .flatMap((doc): IssueTimelineEvent[] => {
                   const event = doc.data() as RepositoryEvent
                   if (
-                    (event.type !== 'issue.assigned' && event.type !== 'issue.closed') ||
+                    (event.type !== 'issue.assigned' &&
+                      event.type !== 'issue.closed' &&
+                      event.type !== 'issue.edited') ||
                     event.repositoryId !== scope.id ||
                     event.issueId !== issue.id ||
                     !Number.isFinite(event.occurredAt)
@@ -512,6 +591,16 @@ export function firestoreIssues(
                       ? { actorId: event.actorId }
                       : {}),
                   }
+                  if (event.type === 'issue.edited')
+                    return [
+                      {
+                        ...common,
+                        type: event.type,
+                        contentRevision: event.contentRevision,
+                        titleChanged: event.titleChanged,
+                        bodyChanged: event.bodyChanged,
+                      },
+                    ]
                   return event.type === 'issue.assigned'
                     ? [{ ...common, type: event.type, recipientId: event.recipientId }]
                     : [{ ...common, type: event.type, reason: event.reason }]

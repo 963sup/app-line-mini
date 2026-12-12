@@ -6,3 +6,5 @@
 - **MUST** Allocate destination Issues and repository-local numbers through existing Repository creation transactions; cross-context use cases independently determine eligibility and commit outcomes.
 - **MUST NOT** Duplicate source writes or permission evaluation.
 - **MUST** Keep evidence relationships in Issue; obtain files, fixed revisions and file existence through named Content entry points.
+
+- **MUST** Separate Issue content revision from work-state and comment versions; preserve original creation intent across later edits, and record actual accepted changes without reconstructing history.

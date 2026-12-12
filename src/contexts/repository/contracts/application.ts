@@ -80,3 +80,9 @@ export {
 } from '../application/commands/actions/manual-workflow.ts'
 
 export { submitManualWorkflow } from '../application/commands/actions/manual-workflow.ts'
+
+export { editIssue } from '../application/commands/issue/edit-issue.ts'
+export type {
+  EditIssueDependencies,
+  IssueEditTarget,
+} from '../application/ports/out/issue/edit-issue.ts'

@@ -15,3 +15,5 @@ Repository 的 IssueClosed 是已成立的事實。Notification 依[來源庫條
 **服務與事件。** inbox 的 ThreadState 包含訂閱窗口及旗標值，applyAssignment 是依來源版本更新根的純轉移。delivery 的 eligibleForGroupDelivery 只判斷來源庫條件，應以「庫可供群組派送」解讀；完整資格還需綁定世代、能力及在席。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。[派送條件](domain/delivery/group-delivery.ts) · [兩階段檢查](application/event-handlers/delivery/line-group-issue-closed.ts)
 
 **旗標轉移。** [Thread 模組](domain/inbox/thread.ts)同時定義來源指派與人工旗標的轉移。從停收改成恢復才推進 cutoff，其他旗標更新保留既有訂閱窗。舊資料缺少 subscribed 時保留既有解讀。
+
+同一收件者與 Issue 的 Thread 共用旗標；version 保留原指派游標，mentionRevision 是內容提及的獨立游標。無指派的新提及串使用 version 0。reason 表示最近已知發生時間的來源原因，同時間以接受次序決定；不同序列的有效較早事件仍可更新未讀／完成旗標，不倒退排序時間。

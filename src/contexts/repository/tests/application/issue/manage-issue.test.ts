@@ -1,6 +1,6 @@
 import test from 'node:test'
 import { retainCommentHistory } from '../../../domain/repository/comment-history.ts'
-import { changeIssueComment } from '../../../domain/issue/issue.ts'
+import { changeIssueComment, editIssueContent } from '../../../domain/issue/issue.ts'
 import assert from 'node:assert/strict'
 import { manageIssue } from '../../../application/commands/issue/manage-issue.ts'
 import { parseManageIssueInput } from '../../../contracts/operations/issue/manage-issue.input.ts'
@@ -118,4 +118,21 @@ test('留言歷史保留最近二十版，管理者不可冒充作者', () => {
       moderated: true,
     },
   )
+})
+
+test('Issue content revision and lifecycle are independent, and mixed intents are rejected', () => {
+  const current = { title: 'A', body: 'Body', createdBy: 'author', version: 8 }
+  const command = { action: 'edit', title: 'B', body: '', expectedContentRevision: 1 } as const
+  assert.equal(editIssueContent(current, 'reader', false, command).status, 'forbidden')
+  assert.equal(editIssueContent(current, 'author', false, command).status, 'ok')
+  assert.equal(editIssueContent(current, 'writer', true, command).status, 'ok')
+  assert.equal(
+    editIssueContent({ ...current, contentRevision: 2 }, 'author', false, command).status,
+    'conflict',
+  )
+  const resource = { ownerId: 'o', repositoryId: 'r', issueNumber: '1' }
+  const body = { title: 'B', body: '', expectedContentRevision: 1 }
+  assert.equal(parseManageIssueInput(body, resource).action, 'edit')
+  assert.throws(() => parseManageIssueInput({ ...body, state: 'closed' }, resource))
+  assert.throws(() => parseManageIssueInput({ ...body, expectedVersion: 8 }, resource))
 })

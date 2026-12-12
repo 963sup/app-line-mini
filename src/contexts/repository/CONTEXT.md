@@ -125,3 +125,7 @@ Repository 的 Issue 持有證據關係。固定檔案版次由 [Content File](.
 Project 草稿轉正與 Automation 跨庫後續工作，透過同一來源契約建立目的 Issue。Repository 保存 Issue、庫內編號、來源關閉事件和庫內 Workflow Run。Account 依關閉事實獨立決定成就，Automation 的執行結果由 Automation 管理。[Repository 協作](../../bootstrap/operations/repository/collaboration.server.ts)
 
 Interaction 擁有群組設定。 [群組綁定契約](../../../docs/design/line-group-interaction.md)
+
+### Issue 內容修訂與來源事件
+
+Issue 作者或當前 Write 角色可在可讀、未封存的來源庫編輯標題及本文；內容版次從 1 起獨立於工作版本及留言版本。相同版次的無變更意圖不產生修訂或事件，過期版次拒絕。實際修訂在共享 UnitOfWork 保存當前內容、不可變前版快照與 IssueEdited 事件及待投遞工作；詳情顯示最近 20 個前版。新提及帳戶先經來源可讀性核對，再交 Notification 決定通知資格。原建立意圖摘要保留，舊記錄首次實際編輯時取其原有內容，不批次回填。 [用例](application/commands/issue/edit-issue.ts) · [驗收](../../../tests/integration/issue-edit-notification.test.ts)

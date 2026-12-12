@@ -11,7 +11,12 @@ export type ThreadAssignment = VersionedOccurrence & {
 }
 
 export type ThreadState = VersionedOccurrence &
-  Flags & { subscribed: boolean; subscribedSince?: number }
+  Flags & {
+    subscribed: boolean
+    subscribedSince?: number
+    mentionRevision?: number
+    reason?: 'assignment' | 'mention'
+  }
 
 export function applyAssignment(
   current: ThreadState | undefined,
@@ -26,6 +31,10 @@ export function applyAssignment(
   return {
     ...current,
     ...event,
+    occurredAt: Math.max(current?.occurredAt ?? 0, event.occurredAt),
+    ...(current?.reason && {
+      reason: event.occurredAt >= current.occurredAt ? ('assignment' as const) : current.reason,
+    }),
     subscribed: true,
     read: false,
     saved: current?.saved ?? false,
@@ -42,4 +51,31 @@ export function changeThreadFlags(
   if (field === 'subscribed' && value && currentSubscription === false)
     return { subscribed: true, subscribedSince: now }
   return { [field]: value }
+}
+
+/** Apply a content-stream occurrence without comparing its revision to the assignment stream. */
+export function applyMention(
+  current: ThreadState | undefined,
+  event: { contentRevision: number; occurredAt: number },
+): ThreadState | undefined {
+  if (
+    current &&
+    (current.subscribed === false || event.occurredAt < (current.subscribedSince ?? 0))
+  )
+    return current
+  if ((current?.mentionRevision ?? 0) >= event.contentRevision) return current
+  return {
+    ...current,
+    version: current?.version ?? 0,
+    mentionRevision: event.contentRevision,
+    occurredAt: Math.max(current?.occurredAt ?? 0, event.occurredAt),
+    reason:
+      !current || event.occurredAt >= current.occurredAt
+        ? 'mention'
+        : (current.reason ?? 'assignment'),
+    subscribed: true,
+    read: false,
+    saved: current?.saved ?? false,
+    done: false,
+  }
 }

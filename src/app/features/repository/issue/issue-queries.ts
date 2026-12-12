@@ -66,27 +66,37 @@ export async function writeIssue(
           method: 'POST',
           body: { title: command.title, body: command.body, requestId: command.requestId },
         }
-      : command.action === 'assign'
+      : command.action === 'edit'
         ? {
             path,
             method: 'PATCH',
-            body: { assigneeId: command.assigneeId, expectedVersion: command.expectedVersion },
+            body: {
+              title: command.title,
+              body: command.body,
+              expectedContentRevision: command.expectedContentRevision,
+            },
           }
-        : command.action === 'comment'
+        : command.action === 'assign'
           ? {
-              path: `${path}/comments`,
-              method: 'POST',
-              body: { body: command.body, requestId: command.requestId },
-            }
-          : {
               path,
               method: 'PATCH',
-              body: {
-                state: command.action === 'close' ? 'closed' : 'open',
-                state_reason: command.action === 'close' ? command.reason : undefined,
-                expectedVersion: command.expectedVersion,
-              },
+              body: { assigneeId: command.assigneeId, expectedVersion: command.expectedVersion },
             }
+          : command.action === 'comment'
+            ? {
+                path: `${path}/comments`,
+                method: 'POST',
+                body: { body: command.body, requestId: command.requestId },
+              }
+            : {
+                path,
+                method: 'PATCH',
+                body: {
+                  state: command.action === 'close' ? 'closed' : 'open',
+                  state_reason: command.action === 'close' ? command.reason : undefined,
+                  expectedVersion: command.expectedVersion,
+                },
+              }
   return issueRequest<{ status: 'ok'; issue: Issue }>(request.path, {
     method: request.method,
     headers: { 'content-type': 'application/json' },

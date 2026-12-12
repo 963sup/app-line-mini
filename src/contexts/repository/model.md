@@ -70,3 +70,5 @@ MVP 每庫以一份有界狀態文件維護預設分支、分支指標、不可�
 - Topics、Repository-local string properties、Template 開關歸 Repository 根；各次更新使用 metadata version。Template 複製顯式選定的預設分支資料至新私人庫，建立獨立初始歷史，不複製來源授權、Issue、Wiki、File 或 PR。
 - PR Review 固定 base/head，當前有效核准由兩端讀寫資格判定；已撤權或過期核准不得滿足保護政策。留言可依資料文件定位，非程式碼行級註解。
 - 新 REST 資源查詢由同一授權 VersionView 投影，寫入共用原命令、IAM、收據及交易。公開 Actions 實際運作範圍另見 [Actions](domain/actions/README.md)。
+
+Issue Content Revision 獨立於 Issue Lifecycle version。來源編輯以期望內容版次及當前作者／Write 資格判定；舊內容保存於 Issue 的 contentRevisions 子集合。IssueEdited 僅含事件定位、變更欄位標誌、內容版次及有效新提及，不攜帶歷史本文。原始建立意圖摘要保證後續編輯不破壞建立重送。

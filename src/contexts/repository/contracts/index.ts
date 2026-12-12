@@ -1,10 +1,22 @@
 import type { CommentRevision } from '../domain/repository/comment-history.ts'
 import type { CommentReaction } from './comment-reactions.ts'
 import type { EventFact, EventSubscription, VersionedOccurrence } from '../../../core/event/fact.ts'
-import type { CloseReason, IssueClosed } from '../domain/issue/issue.ts'
+import type {
+  CloseReason,
+  IssueClosed,
+  IssueEdited,
+  IssueContentRevision,
+} from '../domain/issue/issue.ts'
 
 export type { RepositoryRole } from './repository-role.ts'
-export type { CloseReason, IssueChange, IssueClosed } from '../domain/issue/issue.ts'
+export type {
+  CloseReason,
+  IssueChange,
+  IssueClosed,
+  IssueEdited,
+  IssueContentEdit,
+  IssueContentRevision,
+} from '../domain/issue/issue.ts'
 
 export type IssueEvidence = {
   fileId: string
@@ -52,6 +64,7 @@ export type IssueTimelineEvent = {
 } & (
   | { type: 'issue.assigned'; recipientId: string }
   | { type: 'issue.closed'; reason: CloseReason }
+  | { type: 'issue.edited'; contentRevision: number; titleChanged: boolean; bodyChanged: boolean }
   | IssueLocalTimelineChange
 )
 
@@ -64,6 +77,9 @@ export type Issue = {
   comments?: IssueComment[]
   timelineEvents?: IssueTimelineEvent[]
   body?: string
+  contentRevision?: number
+  contentHistory?: IssueContentRevision[]
+  canEditContent?: boolean
   sourceDiscussionId?: string
   createdBy?: string
   createdAt?: number
@@ -101,7 +117,7 @@ export type { WorkflowId, WorkflowRun } from '../domain/actions/workflows.ts'
 
 export type { ActivitySessionEvent, ActivityInput, ActivitySession } from './activity.ts'
 export type RepositoryEvent =
-  IssueAssigned | IssueClosed | import('./activity.ts').ActivitySessionEvent
+  IssueAssigned | IssueClosed | IssueEdited | import('./activity.ts').ActivitySessionEvent
 export interface RepositoryEventBus<Scope> {
   publish(scope: Scope, event: RepositoryEvent): void
   dispatch(event: RepositoryEvent): Promise<number>

@@ -11,7 +11,8 @@ import { MarkdownField } from '../markdown-field'
 import { RepositoryMarkdown } from '../repository-markdown'
 import { CommentHistory } from '../comment-history'
 import { CommentReactions } from '../comment-reactions'
-import { Search } from 'lucide-react'
+import { Pencil, Search } from 'lucide-react'
+import { Input } from '@/shadcn/components/ui/input'
 import { useForm, useStore } from '@tanstack/react-form'
 import './repository-issues.css'
 import { failureText } from '@/app/feedback/failure-text'
@@ -349,6 +350,8 @@ function describeIssueTimeline(event: NonNullable<Issue['timelineEvents']>[numbe
       return '解除指派 ' + event.recipientId
     case 'issue.closed':
       return '關閉 Issue · ' + issueCloseLabels[event.reason]
+    case 'issue.edited':
+      return '編輯 Issue · 內容版次 ' + event.contentRevision
     case 'issue.reopened':
       return '重開 Issue'
     case 'issue.labeled':
@@ -394,6 +397,11 @@ function IssueDetail({
   actions: ReactNode
   change: ReturnType<typeof useIssueChange>
 }) {
+  const [contentDraft, setContentDraft] = useState<{
+    title: string
+    body: string
+    revision: number
+  }>()
   const [commentId, setCommentId] = useState(() => crypto.randomUUID())
   const reply = useForm({
     defaultValues: { comment: '' },
@@ -448,7 +456,103 @@ function IssueDetail({
         #{issue.number} {issue.title} ·{' '}
         {issue.closeReason ? issueCloseLabels[issue.closeReason] : '開啟'}
       </h2>
-      {issue.body && <RepositoryMarkdown label="Issue 本文" content={issue.body} />}
+      {contentDraft && issue.canEditContent && !archived ? (
+        <form
+          className="grid gap-2 ui-panel"
+          onSubmit={(event) => {
+            event.preventDefault()
+            change.mutate(
+              {
+                action: 'edit',
+                issueNumber: issue.number,
+                expectedContentRevision: contentDraft.revision,
+                title: contentDraft.title,
+                body: contentDraft.body,
+              },
+              { onSuccess: () => setContentDraft(undefined) },
+            )
+          }}
+        >
+          <label>
+            Issue 新標題
+            <Input
+              required
+              maxLength={512}
+              value={contentDraft.title}
+              disabled={change.isPending}
+              onChange={(event) => setContentDraft({ ...contentDraft, title: event.target.value })}
+            />
+          </label>
+          <MarkdownField
+            label="Issue 新本文"
+            required={false}
+            disabled={change.isPending}
+            value={contentDraft.body}
+            onValueChange={(body) => setContentDraft({ ...contentDraft, body })}
+            renderMentionPicker={renderMentionPicker}
+          />
+          <div className="flex flex-wrap gap-2">
+            <Button
+              data-operation-id="repository.issue.edit"
+              type="submit"
+              disabled={change.isPending || !contentDraft.title.trim()}
+            >
+              儲存 Issue 內容
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={change.isPending}
+              onClick={() => setContentDraft(undefined)}
+            >
+              取消
+            </Button>
+          </div>
+        </form>
+      ) : (
+        <>
+          {issue.body && <RepositoryMarkdown label="Issue 本文" content={issue.body} />}
+          {!archived && issue.canEditContent && (
+            <Button
+              data-operation-id="repository.issue.edit"
+              type="button"
+              variant="outline"
+              size="sm"
+              className="w-fit"
+              disabled={change.isPending}
+              onClick={() =>
+                setContentDraft({
+                  title: issue.title,
+                  body: issue.body ?? '',
+                  revision: issue.contentRevision ?? 1,
+                })
+              }
+            >
+              <Pencil aria-hidden="true" /> 編輯 Issue
+            </Button>
+          )}
+        </>
+      )}
+      {!!issue.contentHistory?.length && (
+        <details className="ui-panel">
+          <summary>Issue 內容修訂紀錄</summary>
+          <ul className="grid gap-2">
+            {issue.contentHistory.map((revision) => (
+              <li key={revision.revision} className="grid gap-1">
+                <p className="text-xs text-muted-foreground">
+                  版次 {revision.revision} · {revision.replacedBy} ·{' '}
+                  {new Date(revision.replacedAt).toLocaleString('zh-TW')}
+                </p>
+                <p>{revision.title}</p>
+                {revision.body && (
+                  <RepositoryMarkdown label="Issue 舊本文" content={revision.body} />
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <section aria-label="Issue 留言">
         <p>參與者 · {issue.participants?.join('、') || '尚無紀錄'}</p>
         <ol aria-label="Issue 時間軸" className="grid gap-2 border-s ps-3">

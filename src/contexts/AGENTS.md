@@ -19,6 +19,12 @@
 - **MUST NOT** Let generic cross-context `kind × action` management define domain models, import private cross-context implementations, duplicate source policies or break transaction invariants by splitting operations.
 - **MUST** For new or changed operations, verify legal Resource × Action, contracts and official entry points, source authorization, post-rejection state and reread outcomes; verify replay and concurrency as risk warrants. See [domain baseline](README.md) and [Operation contract](../core/operation/README.md).
 
+## Source facts and independent consumers
+
+- **MUST** Stage immutable source facts only for accepted business occurrences; schedule cross-context delivery only for named independent reactions. Record source-owned history without delivery when no independent reaction is required.
+- **MUST** Commit the accepted source transition, its immutable event and required pending deliveries together; consumer failure cannot revoke the committed source fact.
+- **MUST** Apply consumer effects and delivery acknowledgment in one consumer consistency boundary; preserve stable event identity, current source eligibility and replay semantics.
+
 ## Business and persistence separation
 
 - **MUST** Domain decides legal transitions deterministically; Application coordinates named use cases and source Outbound Ports. The Application requiring external capabilities defines its Port, including required facts, ordering, cursors, atomic commit and replay semantics. Provider Contexts own their facts and public contracts; consumer Ports grant no access to provider private data.
