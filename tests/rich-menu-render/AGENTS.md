@@ -1,6 +1,6 @@
-# Rich Menu 渲染驗收
+# Rich Menu render verification
 
-- **MUST** 由版本化選單設定及來源渲染契約取得預期結果，經正式瀏覽器匯出與 CLI 渲染比對 JSON、PNG 及熱區語意。
-- **MUST** 依適用選單定義驗證圖片尺寸、檔案大小限制、頁籤與動作對應；不得以截圖外觀取代可機械判定的輸出斷言。
-- **MUST** 將 CLI 對照產物放在案例持有的輸出目錄，驗收結束後清理。
-- **MUST NOT** 將本機渲染成功視為 LINE Channel 發布或真機切換成功。[LINE 指南](../../docs/development/line.md)
+- **MUST** Derive expectations from versioned menu configuration and source rendering contracts; compare JSON, PNG and hit-area semantics through official browser exports and CLI renders.
+- **MUST** Verify image dimensions, file size limits, tabs and action mappings per applicable menu definitions; screenshots cannot replace mechanically decidable output assertions.
+- **MUST** Keep CLI comparison artifacts in case-owned output directories and clean them after verification.
+- **MUST NOT** Treat local rendering success as LINE Channel publication or real-device switching success. [LINE guide](../../docs/development/line.md)

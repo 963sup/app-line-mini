@@ -1,6 +1,6 @@
-# 瀏覽器流程驗收
+# Browser verification
 
-- **MUST** 經正式頁面操作，測試連結、重新整理或返回時實際導航，以可觀察狀態等待就緒。
-- **MAY** 只操作自身資源且不涉及全域可變狀態的案例採用 `scopedTest` 隔離 LINE Actor、Firebase 帳戶及 BrowserContext。
-- **MAY** 純呈現案例攔截資料。
-- **MUST** 手動新建的 Context 明確隔離；持久化或授權驗收走真實後端。[設定與執行](../../docs/development/playwright.md)
+- **MUST** Operate through official pages; test actual link, reload and back navigation. Wait for observable readiness.
+- **MAY** Use scopedTest to isolate LINE Actors, Firebase accounts and BrowserContexts for cases touching only owned resources and no global mutable state.
+- **MAY** Intercept data for presentation-only cases.
+- **MUST** Explicitly isolate manually created contexts; use real backends for persistence or authorization verification. [Configuration and execution](../../docs/development/playwright.md)

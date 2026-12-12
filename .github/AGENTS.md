@@ -1,6 +1,6 @@
-# GitHub 專案設定
+# GitHub configuration
 
-- **MUST** 一般驗收使用專案具名指令及隔離環境；發布工作僅在受信任分支通過同一 SHA 的先行驗收後，使用對應發布環境及最小權限。
-- **MUST NOT** 讓未受信任的 PR 程式碼取得正式密鑰或發布能力，或讓日誌與產物含密鑰。[驗收與發布](README.md)
-- **MUST** 在 Verification workflow 明確列出完整回歸的獨立命令。
-- **MUST NOT** 依賴本機全量編排器，或在 CI 尚未執行或未通過時宣稱完整驗收成立。
+- **MUST** Use named project commands and isolated environments for routine verification. Release only from trusted branches after prerequisite checks pass for the same SHA, using the corresponding release environment and least privilege.
+- **MUST NOT** Expose production secrets or release capabilities to untrusted PR code, or secrets in logs or artifacts. [Verification and release](README.md)
+- **MUST** List independent full-regression commands explicitly in the Verification workflow.
+- **MUST NOT** Depend on a local all-in-one orchestrator or claim full verification before CI runs successfully.

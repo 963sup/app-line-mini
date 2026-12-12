@@ -1,4 +1,4 @@
-# Codex 專案設定
+# Codex configuration
 
-- **MUST** 共用設定只引用環境提供的憑證，維持服務端點、權限及路徑可攜，變更前查官方 schema。
-- **MUST NOT** 未有對應環境證據即宣稱 Cloud 或桌面行為已生效。[設定與工具](README.md)
+- **MUST** Reference only environment-provided credentials in shared configuration; preserve portability of endpoints, permissions and paths. Check the official schema before changes.
+- **MUST NOT** Claim Cloud or desktop behavior is active without evidence from that environment. [Configuration and tools](README.md)

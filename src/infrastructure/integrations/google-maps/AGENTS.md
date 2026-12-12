@@ -1,6 +1,6 @@
 # Google Maps
 
-- **MUST** 沿用 Core 座標契約驗證輸入，明確區分經緯度順序、公里與公尺；球面直線距離不得表述為道路距離或行程時間。
-- **MUST** 分離瀏覽器與伺服器地圖金鑰；Static Maps 伺服器金鑰不得進入瀏覽器 Bundle、公開回應或診斷輸出。
-- **MUST** Static Maps 回應驗證圖片型別及平台警告，保留請求取消語意與私有不快取行為。
-- **MUST** 瀏覽器 SDK 共用載入生命週期，載入失敗允許重試；SDK 不可用或查址失敗不得視為已確認位置。
+- **MUST** Validate input using the Core coordinate contract; distinguish latitude/longitude order, kilometers and meters. Never describe spherical straight-line distance as road distance or travel time.
+- **MUST** Separate browser and server map keys; keep Static Maps server keys out of browser bundles, public responses and diagnostics.
+- **MUST** Validate Static Maps image content types and platform warnings; preserve cancellation and private no-store behavior.
+- **MUST** Share browser SDK loading lifecycle and allow retries after failure. SDK unavailability or failed geocoding cannot establish a confirmed location.

@@ -1,5 +1,5 @@
 # feedback
 
-- **MUST** 將全域共用的操作回饋、錯誤呈現、通知提示及其呈現規則收斂至 feedback；各呈現層沿用既有具名入口。
-- **MUST** 依來源操作結果呈現回饋，僅揭露可公開資訊。
-- **MUST NOT** 在 feedback 定義業務錯誤語意、操作成功條件、重試政策或領域狀態。
+- **MUST** Centralize shared operation feedback, error presentation, notifications and their presentation rules in feedback; reuse named entry points across presentation layers.
+- **MUST** Present source operation outcomes and disclose only public information.
+- **MUST NOT** Define business error semantics, success conditions, retry policies or domain state in feedback.

@@ -1,5 +1,5 @@
-# 端到端旅程驗收
+# End-to-end verification
 
-- **MUST** 經正式入口驗證跨系統關鍵旅程及可觀察結果；持久化或授權驗收使用真實隔離後端。
-- **MUST** 實際測試導覽、重新整理、返回及拒絕後狀態，不以 mock 或直接寫入代替待測操作。
-- **MUST** 手動新建的 BrowserContext 明確隔離。[設定與執行](../../docs/development/playwright.md)
+- **MUST** Verify key cross-system journeys and observable results through official entry points; use real isolated backends for persistence or authorization.
+- **MUST** Test actual navigation, reload, back and post-rejection state; do not replace the operation under test with mocks or direct writes.
+- **MUST** Explicitly isolate manually created BrowserContexts. [Configuration and execution](../../docs/development/playwright.md)
