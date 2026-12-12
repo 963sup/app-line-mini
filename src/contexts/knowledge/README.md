@@ -4,21 +4,30 @@
 
 **責任邊界：** Wiki、原始檔及摘要維持來源所有權；索引不等同驗證或發布資格。
 
+## 目錄樹
+
+```text
+knowledge/
+├── application/
+├── contracts/
+└── domain/
+```
+
 ## 程式安置
 
-| 位置 | 責任 |
-| --- | --- |
+| 位置                                              | 責任                   |
+| ------------------------------------------------- | ---------------------- |
 | [domain/knowledge-entry](domain/knowledge-entry/) | 知識條目與發布生命週期 |
-| [application/commands](application/commands/) | 具名寫入用例 |
-| [application/ports](application/ports/) | 來源出站依賴 |
+| [application/commands](application/commands/)     | 具名寫入用例           |
+| [application/ports](application/ports/)           | 來源出站依賴           |
 
 ## 公開入口
 
-| 位置 | 消費用途 |
-| --- | --- |
-| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口 |
+| 位置                                                 | 消費用途               |
+| ---------------------------------------------------- | ---------------------- |
+| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口     |
 | [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定 |
-| [contracts/operations](contracts/operations/) | 具名入站操作契約 |
+| [contracts/operations](contracts/operations/)        | 具名入站操作契約       |
 
 ## 開發路徑與驗收
 

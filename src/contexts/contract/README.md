@@ -4,25 +4,35 @@
 
 **責任邊界：** Content 持有原始 File Revision；Repository 持有 Issue 來源事實。履約驗收及終止以章程的生效範圍為準。
 
+## 目錄樹
+
+```text
+contract/
+├── application/
+├── contracts/
+├── domain/
+└── tests/
+```
+
 ## 程式安置
 
-| 位置 | 責任 |
-| --- | --- |
-| [domain/contract](domain/contract/) | 合約聚合、標的、基準及證據 |
-| [application/commands](application/commands/) | 具名寫入用例 |
-| [application/ports](application/ports/) | 來源出站依賴 |
-| [application/queries](application/queries/) | 查詢及投影用例 |
-| [tests](tests/) | 本域規則及適用的契約、用例驗收 |
+| 位置                                          | 責任                           |
+| --------------------------------------------- | ------------------------------ |
+| [domain/contract](domain/contract/)           | 合約聚合、標的、基準及證據     |
+| [application/commands](application/commands/) | 具名寫入用例                   |
+| [application/ports](application/ports/)       | 來源出站依賴                   |
+| [application/queries](application/queries/)   | 查詢及投影用例                 |
+| [tests](tests/)                               | 本域規則及適用的契約、用例驗收 |
 
 ## 公開入口
 
-| 位置 | 消費用途 |
-| --- | --- |
-| [contracts/index.ts](contracts/index.ts) | 其他 Context 的公開契約 |
-| [contracts/client.ts](contracts/client.ts) | 客戶端公開契約 |
-| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口 |
-| [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定 |
-| [contracts/operations](contracts/operations/) | 具名入站操作契約 |
+| 位置                                                 | 消費用途                |
+| ---------------------------------------------------- | ----------------------- |
+| [contracts/index.ts](contracts/index.ts)             | 其他 Context 的公開契約 |
+| [contracts/client.ts](contracts/client.ts)           | 客戶端公開契約          |
+| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口      |
+| [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定  |
+| [contracts/operations](contracts/operations/)        | 具名入站操作契約        |
 
 ## 開發路徑與驗收
 

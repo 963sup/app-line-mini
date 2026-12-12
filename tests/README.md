@@ -2,7 +2,7 @@
 
 驗證正式入口、跨域、平台、架構及瀏覽器；純單一 Context 業務測試跟隨來源。
 
-繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)。
+繼承 `../AGENTS.md` 與 `AGENTS.md`。現行架構依 [architecture.md](../docs/development/architecture.md)。
 
 ## 目錄結構
 
@@ -26,17 +26,17 @@ tests/
 
 ## 職責矩陣
 
-| 構件 | 所有權 | 不負責 |
-| --- | --- | --- |
-| architecture/ | AST、契約與所有權 | 取代 Runtime 驗收 |
-| contract/ | 外部與傳輸協定 | 宣告真實平台已驗收 |
-| integration/ | 跨域、交易、事件及 Bundle | 以 mock 代替授權證據 |
-| browser/ | 表單、導覽、響應式與瀏覽器能力 | 重複枚舉業務規則 |
-| e2e/ | 關鍵跨系統使用者旅程 | 全量 CRUD 或政策組合 |
-| firebase/ | Firebase 專項 | 正式資料測試 |
-| rich-menu-render/ | 選單渲染 | 發布成功證據 |
-| support/ | 測試工具 | 產品用例 |
-| 具名根層案例 | 既有專項測試 | 無責任雜物 |
+| 構件              | 所有權                         | 不負責               |
+| ----------------- | ------------------------------ | -------------------- |
+| architecture/     | AST、契約與所有權              | 取代 Runtime 驗收    |
+| contract/         | 外部與傳輸協定                 | 宣告真實平台已驗收   |
+| integration/      | 跨域、交易、事件及 Bundle      | 以 mock 代替授權證據 |
+| browser/          | 表單、導覽、響應式與瀏覽器能力 | 重複枚舉業務規則     |
+| e2e/              | 關鍵跨系統使用者旅程           | 全量 CRUD 或政策組合 |
+| firebase/         | Firebase 專項                  | 正式資料測試         |
+| rich-menu-render/ | 選單渲染                       | 發布成功證據         |
+| support/          | 測試工具                       | 產品用例             |
+| 具名根層案例      | 既有專項測試                   | 無責任雜物           |
 
 ## 靜態依賴
 
@@ -78,22 +78,22 @@ flowchart TD
 
 ## 依賴白名單
 
-| 來源 | 允許依賴 | 禁止或限制 |
-| --- | --- | --- |
-| architecture/ | 原始碼、AST、契約及設定 | 不藉修改白名單掩蓋缺陷 |
-| contract/ | 公開協定、必要 SDK、fixture | 模擬不等同真實平台 |
-| integration/、firebase/ | 正式入口、support、Emulator | Admin 成功不能代替 Rules |
-| browser/、e2e/、rich-menu-render/ | Playwright、正式畫面與隔離服務 | 不得繞過待測操作 |
-| support/ | 測試工具及 mocks | 不承擔業務政策 |
+| 來源                              | 允許依賴                       | 禁止或限制               |
+| --------------------------------- | ------------------------------ | ------------------------ |
+| architecture/                     | 原始碼、AST、契約及設定        | 不藉修改白名單掩蓋缺陷   |
+| contract/                         | 公開協定、必要 SDK、fixture    | 模擬不等同真實平台       |
+| integration/、firebase/           | 正式入口、support、Emulator    | Admin 成功不能代替 Rules |
+| browser/、e2e/、rich-menu-render/ | Playwright、正式畫面與隔離服務 | 不得繞過待測操作         |
+| support/                          | 測試工具及 mocks               | 不承擔業務政策           |
 
 ## 內部構件分類
 
-| 構件 | 安置規則 |
-| --- | --- |
+| 構件                | 安置規則             |
+| ------------------- | -------------------- |
 | .test.ts／.test.mjs | Node；依來源責任安置 |
-| .spec.ts | 依各 runner 設定選檔 |
-| 共用測試工具 | support/ |
-| 種子、fixture | mocks/ |
+| .spec.ts            | 依各 runner 設定選檔 |
+| 共用測試工具        | support/             |
+| 種子、fixture       | mocks/               |
 
 ## 程式安置決策樹
 
@@ -141,17 +141,17 @@ Node 使用 .test.ts／.test.mjs；Playwright 及專項套件依 .spec.ts 與既
 
 ## 開發範例
 
-依 [整合規則](integration/AGENTS.md) 驗收交易，依 [瀏覽器規則](browser/AGENTS.md) 驗收正式旅程；[architecture.ts](architecture/architecture.ts) 與 [client-bundle.ts](integration/client-bundle.ts) 為既有檢查。
+依 [整合規則](integration/AGENTS.md) 驗收交易，依 `browser/AGENTS.md` 驗收正式旅程；[architecture.ts](architecture/architecture.ts) 與 [client-bundle.ts](integration/client-bundle.ts) 為既有檢查。
 
 ## 機械化驗收
 
-| 檢查 | 通過條件 |
-| --- | --- |
-| pnpm check:architecture（含 check:contracts） | 依賴、所有權及契約 |
-| pnpm test、pnpm test:integration | 互斥且完整的 Node 測試分組，隔離組使用 Emulator |
+| 檢查                                                              | 通過條件                                                                                                                             |
+| ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| pnpm check:architecture（含 check:contracts）                     | 依賴、所有權及契約                                                                                                                   |
+| pnpm test、pnpm test:integration                                  | 互斥且完整的 Node 測試分組，隔離組使用 Emulator                                                                                      |
 | pnpm test:playwright、pnpm verify:firebase、pnpm verify:rich-menu | 主套件（browser、e2e、正式 HTTP／RPC spec）、Firebase 與 Rich Menu 專項；選測見 [Playwright 指南](../docs/development/playwright.md) |
-| pnpm build；pnpm check:bundle；pnpm check:build-smoke | 本輪產物及 Runtime 隔離 |
-| CI 完整回歸 | 依驗收清單保留全部覆蓋及退出碼 |
+| pnpm build；pnpm check:bundle；pnpm check:build-smoke             | 本輪產物及 Runtime 隔離                                                                                                              |
+| CI 完整回歸                                                       | 依驗收清單保留全部覆蓋及退出碼                                                                                                       |
 
 ## 驗收
 

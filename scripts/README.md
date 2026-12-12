@@ -1,6 +1,6 @@
 # 專案指令
 
-Scripts 將開發意圖轉換為可重複執行的命令；不持有產品業務規則、測試斷言或模擬資料。繼承[根層規則](../AGENTS.md)與[本目錄指引](AGENTS.md)。以 [package.json](../package.json) 為公開命令權威；選測依 [pnpm 指南](../docs/development/pnpm.md#驗收入口)。
+Scripts 將開發意圖轉換為可重複執行的命令；不持有產品業務規則、測試斷言或模擬資料。繼承`../AGENTS.md`與`AGENTS.md`。以 [package.json](../package.json) 為公開命令權威；選測依 [pnpm 指南](../docs/development/pnpm.md#驗收入口)。
 
 ## 目錄與所有權
 
@@ -27,13 +27,13 @@ scripts/
     └── pure-tests.json
 ```
 
-| 位置 | 責任 |
-| --- | --- |
-| check/ | 環境就緒診斷與共用 Git 格式選檔；僅明確 `--write` 修復格式 |
-| dev/ | 按需環境初始化、本機服務、Worker 及程序生命週期；LINE 真機模式須另行授權 |
-| verify/ | Node 測試分組與清冊 |
-| operation/ | 既有 Operation scaffold、契約及 API 路由表 |
-| line/ | 具名 Rich Menu 維運入口 |
+| 位置       | 責任                                                                     |
+| ---------- | ------------------------------------------------------------------------ |
+| check/     | 環境就緒診斷與共用 Git 格式選檔；僅明確 `--write` 修復格式               |
+| dev/       | 按需環境初始化、本機服務、Worker 及程序生命週期；LINE 真機模式須另行授權 |
+| verify/    | Node 測試分組與清冊                                                      |
+| operation/ | 既有 Operation scaffold、契約及 API 路由表                               |
+| line/      | 具名 Rich Menu 維運入口                                                  |
 
 原生 CLI 能直接完成的工作留在 package.json。測試與斷言留在 tests 或來源 Context，fixture、seed 與模擬器留在 mocks，產品 Adapter 留在 src。正式 Runtime 不依賴 scripts。禁止新增通用任務框架或未核准生成器。
 
@@ -70,12 +70,12 @@ flowchart TD
 
 ## 依賴白名單
 
-| 來源 | 允許依賴 | 禁止或限制 |
-| --- | --- | --- |
-| operation/ | 公開契約、既有 AST／框架介面 | check／dry-run 唯讀；不新增未核准生成器 |
-| line/ | 既有平台發布契約及具名技術能力 | 不擴大副作用或發布目標 |
-| dev/line.ts | Node 子程序、本機模擬器、LINE 配置、Vite 與 Worker | 真機須明確選用 --real 並核對開發專案與 Bot；禁止自動回退正式服務 |
-| verify／check | 原生 CLI、既有測試及環境檢查 | 不吞掉非零退出 |
+| 來源          | 允許依賴                                           | 禁止或限制                                                       |
+| ------------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| operation/    | 公開契約、既有 AST／框架介面                       | check／dry-run 唯讀；不新增未核准生成器                          |
+| line/         | 既有平台發布契約及具名技術能力                     | 不擴大副作用或發布目標                                           |
+| dev/line.ts   | Node 子程序、本機模擬器、LINE 配置、Vite 與 Worker | 真機須明確選用 --real 並核對開發專案與 Bot；禁止自動回退正式服務 |
+| verify／check | 原生 CLI、既有測試及環境檢查                       | 不吞掉非零退出                                                   |
 
 ## 公開入口
 

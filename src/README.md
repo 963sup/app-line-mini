@@ -1,6 +1,6 @@
 # 原始碼導覽
 
-依變更責任選擇目錄。本文件是全庫原始碼的導覽及安置索引，不取代各層規範。[現行架構](../docs/development/architecture.md) · [src 指引](AGENTS.md) · [專案根指引](../AGENTS.md)。
+依變更責任選擇目錄。本文件是全庫原始碼的導覽及安置索引，不取代各層規範。[現行架構](../docs/development/architecture.md) · `AGENTS.md` · `../AGENTS.md`。
 
 ## 目錄結構
 
@@ -25,20 +25,20 @@ src/
 
 ## 職責矩陣
 
-| 目錄           | 責任                              | 開發導覽                           | 作用域指引                         |
-| -------------- | --------------------------------- | ---------------------------------- | ---------------------------------- |
-| app            | 頁面、互動、版型、流程與樣式      | [README](app/README.md)            | [AGENTS](app/AGENTS.md)            |
-| bootstrap      | 用例、Port、事件與交易組裝        | [README](bootstrap/README.md)      | [AGENTS](bootstrap/AGENTS.md)      |
-| contexts       | 領域模型、業務用例與公開契約      | [README](contexts/README.md)       | [AGENTS](contexts/AGENTS.md)       |
-| core           | 框架獨立的共用協定                | [README](core/README.md)           | [AGENTS](core/AGENTS.md)           |
-| environments   | 公開及特權環境設定                | [README](environments/README.md)   | [AGENTS](environments/AGENTS.md)   |
-| infrastructure | 持久化、訊息、HTTP 與平台技術實作 | [README](infrastructure/README.md) | [AGENTS](infrastructure/AGENTS.md) |
-| routes         | 頁面、HTTP、RPC 請求入口          | [README](routes/README.md)         | [AGENTS](routes/AGENTS.md)         |
-| shadcn         | 無業務語意的 registry UI 原語     | [README](shadcn/README.md)         | [AGENTS](shadcn/AGENTS.md)         |
+| 目錄           | 責任                              | 開發導覽                           | 作用域指引                 |
+| -------------- | --------------------------------- | ---------------------------------- | -------------------------- |
+| app            | 頁面、互動、版型、流程與樣式      | [README](app/README.md)            | `app/AGENTS.md`            |
+| bootstrap      | 用例、Port、事件與交易組裝        | [README](bootstrap/README.md)      | `bootstrap/AGENTS.md`      |
+| contexts       | 領域模型、業務用例與公開契約      | [README](contexts/README.md)       | `contexts/AGENTS.md`       |
+| core           | 框架獨立的共用協定                | [README](core/README.md)           | `core/AGENTS.md`           |
+| environments   | 公開及特權環境設定                | [README](environments/README.md)   | `environments/AGENTS.md`   |
+| infrastructure | 持久化、訊息、HTTP 與平台技術實作 | [README](infrastructure/README.md) | `infrastructure/AGENTS.md` |
+| routes         | 頁面、HTTP、RPC 請求入口          | [README](routes/README.md)         | `routes/AGENTS.md`         |
+| shadcn         | 無業務語意的 registry UI 原語     | [README](shadcn/README.md)         | `shadcn/AGENTS.md`         |
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../docs/development/ast.md) 核對。依各層公開入口追蹤匯入。跨 Context 消費者從 [具名協作與直接匯入登記](contexts/README.md#具名跨域契約) 開始。
+依 [現行靜態依賴矩陣](../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../docs/development/ast.md) 核對。依各層公開入口追蹤匯入。跨 Context 消費者從 [具名協作與直接匯入登記](contexts/README.md#具名跨域契約) 開始。
 
 ## 內部構件分類
 
@@ -75,7 +75,7 @@ flowchart TD
 
 ## 命名規範
 
-依 [src/AGENTS.md](AGENTS.md)、來源 Context 通用語言及框架／registry 規則。目錄與檔案採具體責任的 kebab-case，型別及元件採 PascalCase，函式採 camelCase；保留已發布識別與框架專屬命名。
+依 `AGENTS.md`、來源 Context 通用語言及框架／registry 規則。目錄與檔案採具體責任的 kebab-case，型別及元件採 PascalCase，函式採 camelCase；保留已發布識別與框架專屬命名。
 
 ## Runtime 與一致性管理
 
@@ -85,10 +85,10 @@ Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許
 
 | 問題                   | 權威來源                                                                               |
 | ---------------------- | -------------------------------------------------------------------------------------- |
-| 全庫強制規則與作用域   | [根 AGENTS.md](../AGENTS.md)                                                           |
+| 全庫強制規則與作用域   | `../AGENTS.md`                                                                         |
 | 概念架構               | [圖面索引](../docs/architecture/README.md)                                             |
 | 現行分層與依賴         | [architecture.md](../docs/development/architecture.md)                                 |
-| 變更與驗收             | [變更與驗收](../docs/development/architecture.md#變更與驗收) |
+| 變更與驗收             | [變更與驗收](../docs/development/architecture.md#變更與驗收)                           |
 | 各層開發細節           | 上方八層 README 與有效 AGENTS.md                                                       |
 | 子域、現行與目標所有權 | [Domain Map](contexts/domain-map.md)                                                   |
 | 業務不變量、操作及驗收 | [領域文件閱讀索引](contexts/README.md#領域文件閱讀索引)所列來源章程、詞彙、模型及 Port |

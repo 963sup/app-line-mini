@@ -20,24 +20,24 @@ infrastructure/
 
 ## 職責矩陣
 
-| 目錄                                 | 所有權                                                | 不負責                                 |
-| ------------------------------------ | ----------------------------------------------------- | -------------------------------------- |
-| [http](http/AGENTS.md)               | 共用請求、回應、中介層及外部 HTTP 技術                | 資源授權、業務操作、路由宣告           |
-| [persistence](persistence/AGENTS.md) | 依 Context 分組的持久化 Adapter、投影與交易內資料操作 | 跨域資料所有權、交易組裝               |
-| `messaging/event-bus`                | 事件紀錄、待送與投遞確認                              | 事件業務語意、訂閱業務政策             |
-| `messaging/command-bus`              | 現有命令協調及租約續期                                | Command 業務決策                       |
-| `messaging/message-bus`              | 預留通用訊息交付                                      | 取代既有 Event Bus 或 LINE 收件／派送  |
-| `integrations`                       | 平台 SDK、協定、憑證與執行環境隔離                    | 跨平台業務編排                         |
-| `schema`                             | 預留技術 schema 轉換                                  | 不得以預留分類取代既有來源責任         |
-| `execution`                          | 循序輪詢、空閒間隔及停止後排空當次工作                | 工作選擇、排程政策、持久狀態與重試決策 |
-| `scheduling`                         | 預留共用排程機制                                      | 不得以預留分類取代既有來源責任         |
-| `observability`                      | 預留日誌及指標整合                                    | 不得以預留分類取代既有來源責任         |
+| 目錄                    | 所有權                                                | 不負責                                 |
+| ----------------------- | ----------------------------------------------------- | -------------------------------------- |
+| [http](http/AGENTS.md)  | 共用請求、回應、中介層及外部 HTTP 技術                | 資源授權、業務操作、路由宣告           |
+| `persistence/AGENTS.md` | 依 Context 分組的持久化 Adapter、投影與交易內資料操作 | 跨域資料所有權、交易組裝               |
+| `messaging/event-bus`   | 事件紀錄、待送與投遞確認                              | 事件業務語意、訂閱業務政策             |
+| `messaging/command-bus` | 現有命令協調及租約續期                                | Command 業務決策                       |
+| `messaging/message-bus` | 預留通用訊息交付                                      | 取代既有 Event Bus 或 LINE 收件／派送  |
+| `integrations`          | 平台 SDK、協定、憑證與執行環境隔離                    | 跨平台業務編排                         |
+| `schema`                | 預留技術 schema 轉換                                  | 不得以預留分類取代既有來源責任         |
+| `execution`             | 循序輪詢、空閒間隔及停止後排空當次工作                | 工作選擇、排程政策、持久狀態與重試決策 |
+| `scheduling`            | 預留共用排程機制                                      | 不得以預留分類取代既有來源責任         |
+| `observability`         | 預留日誌及指標整合                                    | 不得以預留分類取代既有來源責任         |
 
 預留分類待實際消費需求成立才建立實作。可靠工作須保存可恢復狀態，具名排程依時間基準、重疊、錯過時段與重送條件處理。診斷只記必要且非敏感的操作、耗時或關聯識別，排除憑證、原始私密內容與高基數個資。
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從資料所有者的公開 Port 追到 Persistence Adapter 與 Bootstrap 接線。平台消費端從 [整合能力矩陣](integrations/README.md#能力矩陣) 找具名入口。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從資料所有者的公開 Port 追到 Persistence Adapter 與 Bootstrap 接線。平台消費端從 [整合能力矩陣](integrations/README.md#能力矩陣) 找具名入口。
 
 ## 內部構件分類
 

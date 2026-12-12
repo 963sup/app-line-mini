@@ -4,27 +4,37 @@
 
 **責任邊界：** 來源事件屬 Repository，群組綁定屬 Interaction，候選屬 Conversation；技術投遞不授予讀權。
 
+## 目錄樹
+
+```text
+notification/
+├── application/
+├── contracts/
+├── domain/
+└── tests/
+```
+
 ## 程式安置
 
-| 位置 | 責任 |
-| --- | --- |
-| [domain/delivery](domain/delivery/) | 群組派送資格 |
-| [domain/inbox](domain/inbox/) | 通知串、旗標與狀態 |
-| [application/commands](application/commands/) | 具名寫入用例 |
-| [application/event-handlers](application/event-handlers/) | 來源事件消費用例 |
-| [application/ports](application/ports/) | 來源出站依賴 |
-| [application/queries](application/queries/) | 查詢及投影用例 |
-| [tests](tests/) | 本域規則及適用的契約、用例驗收 |
+| 位置                                                      | 責任                           |
+| --------------------------------------------------------- | ------------------------------ |
+| [domain/delivery](domain/delivery/)                       | 群組派送資格                   |
+| [domain/inbox](domain/inbox/)                             | 通知串、旗標與狀態             |
+| [application/commands](application/commands/)             | 具名寫入用例                   |
+| [application/event-handlers](application/event-handlers/) | 來源事件消費用例               |
+| [application/ports](application/ports/)                   | 來源出站依賴                   |
+| [application/queries](application/queries/)               | 查詢及投影用例                 |
+| [tests](tests/)                                           | 本域規則及適用的契約、用例驗收 |
 
 ## 公開入口
 
-| 位置 | 消費用途 |
-| --- | --- |
-| [contracts/index.ts](contracts/index.ts) | 其他 Context 的公開契約 |
-| [contracts/client.ts](contracts/client.ts) | 客戶端公開契約 |
-| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口 |
-| [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定 |
-| [contracts/operations](contracts/operations/) | 具名入站操作契約 |
+| 位置                                                 | 消費用途                |
+| ---------------------------------------------------- | ----------------------- |
+| [contracts/index.ts](contracts/index.ts)             | 其他 Context 的公開契約 |
+| [contracts/client.ts](contracts/client.ts)           | 客戶端公開契約          |
+| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口      |
+| [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定  |
+| [contracts/operations](contracts/operations/)        | 具名入站操作契約        |
 
 ## 開發路徑與驗收
 

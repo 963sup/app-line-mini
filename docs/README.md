@@ -2,6 +2,15 @@
 
 依[根層規則](../AGENTS.md)與[文件指引](AGENTS.md)，從本次任務對應的入口查找來源。
 
+## 目錄樹
+
+```text
+docs/
+├── architecture/
+├── design/
+└── development/
+```
+
 ## 文件索引
 
 | 任務                 | 現有入口                                                                                                                                                                                                                                                                                                                                                                                                                 |

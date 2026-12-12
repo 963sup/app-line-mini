@@ -4,27 +4,37 @@
 
 **責任邊界：** Interaction 持有綁定；下游正式業務資料仍由目的 Context 提交；LINE/OpenAI 為技術整合。
 
+## 目錄樹
+
+```text
+conversation/
+├── application/
+├── contracts/
+├── domain/
+└── tests/
+```
+
 ## 程式安置
 
-| 位置 | 責任 |
-| --- | --- |
-| [domain/confirmed-item](domain/confirmed-item/) | 已確認事項 |
-| [domain/conversation](domain/conversation/) | 來源、候選、人工決策 |
-| [domain/daily-digest](domain/daily-digest/) | 摘要訂閱及時間窗 |
-| [application/commands](application/commands/) | 具名寫入用例 |
-| [application/ports](application/ports/) | 來源出站依賴 |
-| [application/queries](application/queries/) | 查詢及投影用例 |
-| [tests](tests/) | 本域規則及適用的契約、用例驗收 |
+| 位置                                            | 責任                           |
+| ----------------------------------------------- | ------------------------------ |
+| [domain/confirmed-item](domain/confirmed-item/) | 已確認事項                     |
+| [domain/conversation](domain/conversation/)     | 來源、候選、人工決策           |
+| [domain/daily-digest](domain/daily-digest/)     | 摘要訂閱及時間窗               |
+| [application/commands](application/commands/)   | 具名寫入用例                   |
+| [application/ports](application/ports/)         | 來源出站依賴                   |
+| [application/queries](application/queries/)     | 查詢及投影用例                 |
+| [tests](tests/)                                 | 本域規則及適用的契約、用例驗收 |
 
 ## 公開入口
 
-| 位置 | 消費用途 |
-| --- | --- |
-| [contracts/index.ts](contracts/index.ts) | 其他 Context 的公開契約 |
-| [contracts/client.ts](contracts/client.ts) | 客戶端公開契約 |
-| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口 |
-| [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定 |
-| [contracts/operations](contracts/operations/) | 具名入站操作契約 |
+| 位置                                                 | 消費用途                |
+| ---------------------------------------------------- | ----------------------- |
+| [contracts/index.ts](contracts/index.ts)             | 其他 Context 的公開契約 |
+| [contracts/client.ts](contracts/client.ts)           | 客戶端公開契約          |
+| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口      |
+| [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定  |
+| [contracts/operations](contracts/operations/)        | 具名入站操作契約        |
 
 ## 開發路徑與驗收
 

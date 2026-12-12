@@ -4,25 +4,35 @@
 
 **責任邊界：** 來源 Repository 決定資源資格；Wiki、Discussion、Gist 及群聊事實不歸 Content。
 
+## 目錄樹
+
+```text
+content/
+├── application/
+├── contracts/
+├── domain/
+└── tests/
+```
+
 ## 程式安置
 
-| 位置 | 責任 |
-| --- | --- |
-| [domain/announcement](domain/announcement/) | 公告發布、修訂及撤回 |
-| [domain/file](domain/file/) | 檔案與固定版次 |
-| [application/commands](application/commands/) | 具名寫入用例 |
-| [application/ports](application/ports/) | 來源出站依賴 |
-| [application/queries](application/queries/) | 查詢及投影用例 |
-| [tests](tests/) | 本域規則及適用的契約、用例驗收 |
+| 位置                                          | 責任                           |
+| --------------------------------------------- | ------------------------------ |
+| [domain/announcement](domain/announcement/)   | 公告發布、修訂及撤回           |
+| [domain/file](domain/file/)                   | 檔案與固定版次                 |
+| [application/commands](application/commands/) | 具名寫入用例                   |
+| [application/ports](application/ports/)       | 來源出站依賴                   |
+| [application/queries](application/queries/)   | 查詢及投影用例                 |
+| [tests](tests/)                               | 本域規則及適用的契約、用例驗收 |
 
 ## 公開入口
 
-| 位置 | 消費用途 |
-| --- | --- |
-| [contracts/client.ts](contracts/client.ts) | 客戶端公開契約 |
-| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口 |
+| 位置                                                 | 消費用途               |
+| ---------------------------------------------------- | ---------------------- |
+| [contracts/client.ts](contracts/client.ts)           | 客戶端公開契約         |
+| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口     |
 | [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定 |
-| [contracts/operations](contracts/operations/) | 具名入站操作契約 |
+| [contracts/operations](contracts/operations/)        | 具名入站操作契約       |
 
 ## 開發路徑與驗收
 

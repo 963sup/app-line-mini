@@ -25,6 +25,9 @@
 - **MUST** Encode mechanically decidable, risk-bearing requirements in applicable architecture, type, contract or test checks. Otherwise use reproducible cases or concrete review evidence. Fix implementation or prove the check wrong; never lower axioms to pass existing code.
 - **MUST** Review necessity, scope, derivability, strength and verification when adding, changing or removing rules. Resolve superseded, duplicate or conflicting requirements and distinguish target, migration and verified state.
 
+- **MUST NOT** Create documentation link cycles involving AGENTS.md. Directory inheritance is implicit; other documents may name applicable instructions without linking back.
+- **SHOULD** Keep README navigation local and concise: show immediate tracked subdirectories or an equivalent generated inventory, and omit redundant trees for leaf directories.
+
 ## Product and architecture
 
 - **MUST** Support authorized resource collaboration through MINI App, Messaging API and official operation entry points. Preserve active DDD, Ports and Adapters, CQRS and Thin Core boundaries in the modular monolith. [Architecture matrix](docs/development/architecture.md)

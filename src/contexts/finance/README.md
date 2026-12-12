@@ -4,23 +4,32 @@
 
 **責任邊界：** Content 持有收據版次；群聊報帳不是核銷或結算，外部付款未由本域實現。
 
+## 目錄樹
+
+```text
+finance/
+├── application/
+├── contracts/
+└── domain/
+```
+
 ## 程式安置
 
-| 位置 | 責任 |
-| --- | --- |
+| 位置                                          | 責任                     |
+| --------------------------------------------- | ------------------------ |
 | [domain/expense-claim](domain/expense-claim/) | 費用草稿、正式申報與核銷 |
-| [application/commands](application/commands/) | 具名寫入用例 |
-| [application/ports](application/ports/) | 來源出站依賴 |
-| [application/queries](application/queries/) | 查詢及投影用例 |
+| [application/commands](application/commands/) | 具名寫入用例             |
+| [application/ports](application/ports/)       | 來源出站依賴             |
+| [application/queries](application/queries/)   | 查詢及投影用例           |
 
 ## 公開入口
 
-| 位置 | 消費用途 |
-| --- | --- |
-| [contracts/client.ts](contracts/client.ts) | 客戶端公開契約 |
-| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口 |
+| 位置                                                 | 消費用途               |
+| ---------------------------------------------------- | ---------------------- |
+| [contracts/client.ts](contracts/client.ts)           | 客戶端公開契約         |
+| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口     |
 | [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定 |
-| [contracts/operations](contracts/operations/) | 具名入站操作契約 |
+| [contracts/operations](contracts/operations/)        | 具名入站操作契約       |
 
 ## 開發路徑與驗收
 

@@ -2,6 +2,19 @@
 
 以 TanStack Start 建立的 LINE MINI App 與 Messaging API 應用。業務能力依 DDD 與六邊形架構組織，透過功能契約接入頁面、Server Function、HTTP 或聊天。[架構圖面索引](docs/architecture/README.md)
 
+## 目錄樹
+
+```text
+./
+├── .codex/
+├── .github/
+├── docs/
+├── mocks/
+├── scripts/
+├── src/
+└── tests/
+```
+
 ## 快速開始
 
 準備 Git、Bash、Node.js 24、Java 21+ 與 `package.json` 宣告的 pnpm。Firebase CLI 隨專案依賴安裝。瀏覽器驗收需執行 `pnpm exec playwright install --with-deps chromium`。
@@ -18,27 +31,27 @@ pnpm install --frozen-lockfile
 
 ## 專案結構與文件導覽
 
-| 位置 | 責任 |
-| --- | --- |
-| [src/](src/README.md) | 八個原始碼架構層、依賴與安置導覽 |
-| [docs/](docs) | 架構、設計、開發指南與歷史資料 |
-| [tests/](tests) | 架構、整合與行為驗收 |
-| [mocks/](mocks) | 模擬平台 |
-| [scripts/](scripts) | 開發、驗收、生成及維運指令編排 |
+| 位置                                                       | 責任                                    |
+| ---------------------------------------------------------- | --------------------------------------- |
+| [src/](src/README.md)                                      | 八個原始碼架構層、依賴與安置導覽        |
+| [docs/](docs)                                              | 架構、設計與開發指南；歷史由 Git 保存   |
+| [tests/](tests)                                            | 架構、整合與行為驗收                    |
+| [mocks/](mocks)                                            | 模擬平台                                |
+| [scripts/](scripts)                                        | 開發、驗收、生成及維運指令編排          |
 | [.github/](.github/README.md)、[.codex/](.codex/README.md) | Rich Menu 發布工作流程與 Codex 專案設定 |
 
 ### 原始碼開發入口
 
-| 架構層 | 開發規範 | 作用域指引 |
-| --- | --- | --- |
-| app | [README](src/app/README.md) | [AGENTS](src/app/AGENTS.md) |
-| bootstrap | [README](src/bootstrap/README.md) | [AGENTS](src/bootstrap/AGENTS.md) |
-| contexts | [README](src/contexts/README.md) | [AGENTS](src/contexts/AGENTS.md) |
-| core | [README](src/core/README.md) | [AGENTS](src/core/AGENTS.md) |
-| environments | [README](src/environments/README.md) | [AGENTS](src/environments/AGENTS.md) |
+| 架構層         | 開發規範                               | 作用域指引                             |
+| -------------- | -------------------------------------- | -------------------------------------- |
+| app            | [README](src/app/README.md)            | [AGENTS](src/app/AGENTS.md)            |
+| bootstrap      | [README](src/bootstrap/README.md)      | [AGENTS](src/bootstrap/AGENTS.md)      |
+| contexts       | [README](src/contexts/README.md)       | [AGENTS](src/contexts/AGENTS.md)       |
+| core           | [README](src/core/README.md)           | [AGENTS](src/core/AGENTS.md)           |
+| environments   | [README](src/environments/README.md)   | [AGENTS](src/environments/AGENTS.md)   |
 | infrastructure | [README](src/infrastructure/README.md) | [AGENTS](src/infrastructure/AGENTS.md) |
-| routes | [README](src/routes/README.md) | [AGENTS](src/routes/AGENTS.md) |
-| shadcn | [README](src/shadcn/README.md) | [AGENTS](src/shadcn/AGENTS.md) |
+| routes         | [README](src/routes/README.md)         | [AGENTS](src/routes/AGENTS.md)         |
+| shadcn         | [README](src/shadcn/README.md)         | [AGENTS](src/shadcn/AGENTS.md)         |
 
 ### 規範與閱讀順序
 

@@ -77,7 +77,7 @@ flowchart LR
 - **清單契約** · 輸入包括種類、範圍、支援的篩選、排序及不透明游標。輸出包括有界摘要、下一頁游標及涵蓋狀態。排序包含穩定識別作為同值排序鍵。游標綁定觀看者、查詢條件及來源進度，每頁重新確認授權。資料變動時依來源分頁語意處理；需要一致快照的用例須另行證明支援。
 - **揭露範圍** · 當前讀權涵蓋明細、搜尋建議、高亮、facets、總筆數和指標。無法證明完整授權選集時，省略全量計數及 facets。分頁不完整時揭露涵蓋狀態。Admin SDK 路徑由用例執行來源授權。 [Firestore 查詢與安全規則](https://firebase.google.com/docs/firestore/security/rules-query)
 - **快取與增量** · TanStack Query 以登入觀看者及查詢範圍隔離快取；切換身分、收到授權失效訊號或重新驗證失敗時，移除受影響資料並重新查詢。局部即時集合可沿用 Firestore adapter。鎖檔中的 TanStack DB 透過 `@tanstack/db-ivm` 使用源自 d2ts 的增量維護。Live Query 只對它收到的資料運算；已載入頁面的聚合只代表該資料窗口。 [鎖檔](../../pnpm-lock.yaml#L9664) · [現有 Adapter](../../src/infrastructure/integrations/firebase/client/firestore/collection.browser.ts) · [TanStack IVM](https://github.com/tanstack/db/blob/main/packages/db-ivm/README.md)
-- **分析完整性** · 指標定義包含時間窗、時區、來源、去重、受眾及資料水位；完整窗且無符合事件時回零。BigQuery 查詢以分區欄位限制掃描，應用程式服務身分執行查詢時仍帶入實際觀看者的授權範圍。 [Analytics 指引](../../src/contexts/analytics/AGENTS.md) · [歷史指標生效條件](../../src/contexts/analytics/CONTEXT.md#擴展與生效條件)
+- **分析完整性** · 指標定義包含時間窗、時區、來源、去重、受眾及資料水位；完整窗且無符合事件時回零。BigQuery 查詢以分區欄位限制掃描，應用程式服務身分執行查詢時仍帶入實際觀看者的授權範圍。 `../../src/contexts/analytics/AGENTS.md` · [歷史指標生效條件](../../src/contexts/analytics/CONTEXT.md#擴展與生效條件)
 
 ### 投影與可靠投遞
 

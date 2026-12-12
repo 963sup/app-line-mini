@@ -2,14 +2,37 @@
 
 此目錄負責 TanStack Directory Routes 的 URL、Path/Search 驗證、Loader、BeforeLoad、導航及頁面組裝。業務互動與資料生命週期由 App 的來源能力持有。
 
-| 位置 | 責任 |
-| --- | --- |
-| `route.tsx`、`index.tsx` | MINI App 外框及首頁路由 |
-| [organizations](organizations/)、[enterprises](enterprises/)、[profile](profile/) | 帳戶與治理路由 |
-| [repositories](repositories/)、[projects](projects/) | 具名資源定位 |
-| [tools](tools/) | Tools 與隔離 Playground 導航 |
-| `-*.ts(x)` | 不被掃描為正式 Route 的局部接線 |
+## 目錄樹
+
+```text
+_mini-app/
+├── browse/
+├── dashboard/
+├── enterprises/
+├── explore/
+├── feed/
+├── gists/
+├── notifications/
+├── organizations/
+├── points/
+├── profile/
+├── projects/
+├── reminders/
+├── repositories/
+├── rich-menu/
+├── search/
+├── sponsors/
+└── tools/
+```
+
+| 位置                                                                              | 責任                            |
+| --------------------------------------------------------------------------------- | ------------------------------- |
+| `route.tsx`、`index.tsx`                                                          | MINI App 外框及首頁路由         |
+| [organizations](organizations/)、[enterprises](enterprises/)、[profile](profile/) | 帳戶與治理路由                  |
+| [repositories](repositories/)、[projects](projects/)                              | 具名資源定位                    |
+| [tools](tools/)                                                                   | Tools 與隔離 Playground 導航    |
+| `-*.ts(x)`                                                                        | 不被掃描為正式 Route 的局部接線 |
 
 具名 Page 由 [App Pages](../../app/pages/README.md) 提供。Path/Search 不是授權依據；正式資源讀寫仍由來源操作決定。Loader 只讀取或決定導航，可能因預載重跑。HTTP 與 RPC 位於相鄰 [api](../api/) 和 [functions](../functions/README.md)。
 
-[Routes 安置](../README.md) · [作用域規則](AGENTS.md)
+[Routes 安置](../README.md) · `AGENTS.md`

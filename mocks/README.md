@@ -2,7 +2,7 @@
 
 建立可重建的本機資料、LINE HTTP simulator 與 LIFF Mock；驗收仍使用正式入口與隔離環境。
 
-繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)。
+繼承 `../AGENTS.md` 與 `AGENTS.md`。現行架構依 [architecture.md](../docs/development/architecture.md)。
 
 ## 目錄結構
 
@@ -20,12 +20,12 @@ mocks/
 
 ## 職責矩陣
 
-| 構件 | 所有權 | 不負責 |
-| --- | --- | --- |
-| config/ | 模擬模式及測試值 | 正式配置 |
-| firebase/ | 本機 Emulator 守衛及種子 | 正式資料重置或遷移 |
-| fixtures/ | 合成事件、資料與協定樣本 | 真實個資或有效憑證 |
-| line/ | LINE Messaging、MINI App Mock 與 HTTP simulator | 業務授權政策 |
+| 構件      | 所有權                                          | 不負責             |
+| --------- | ----------------------------------------------- | ------------------ |
+| config/   | 模擬模式及測試值                                | 正式配置           |
+| firebase/ | 本機 Emulator 守衛及種子                        | 正式資料重置或遷移 |
+| fixtures/ | 合成事件、資料與協定樣本                        | 真實個資或有效憑證 |
+| line/     | LINE Messaging、MINI App Mock 與 HTTP simulator | 業務授權政策       |
 
 ## 靜態依賴
 
@@ -58,21 +58,21 @@ flowchart TD
 
 ## 依賴白名單
 
-| 來源 | 允許依賴 | 禁止或限制 |
-| --- | --- | --- |
-| config/、fixtures/ | 合成資料、必要公開契約 | 禁止真實個資、有效權杖及正式憑證 |
-| firebase/ | 本機 Emulator、來源資料契約 | 寫入前檢查 Auth、Firestore、Storage |
-| line/ | 官方 Mock、公開平台協定及本機 HTTP | 禁止正式平台回退 |
+| 來源               | 允許依賴                           | 禁止或限制                          |
+| ------------------ | ---------------------------------- | ----------------------------------- |
+| config/、fixtures/ | 合成資料、必要公開契約             | 禁止真實個資、有效權杖及正式憑證    |
+| firebase/          | 本機 Emulator、來源資料契約        | 寫入前檢查 Auth、Firestore、Storage |
+| line/              | 官方 Mock、公開平台協定及本機 HTTP | 禁止正式平台回退                    |
 
 ## 內部構件分類
 
-| 構件 | 安置規則 |
-| --- | --- |
-| fixture | fixtures/ |
-| seed／環境守衛 | firebase/ |
-| LINE HTTP simulator | line/simulator/ |
-| LIFF Mock | line/mini-app/ |
-| 模擬接線 | line/start-simulator.ts、config/ |
+| 構件                | 安置規則                         |
+| ------------------- | -------------------------------- |
+| fixture             | fixtures/                        |
+| seed／環境守衛      | firebase/                        |
+| LINE HTTP simulator | line/simulator/                  |
+| LIFF Mock           | line/mini-app/                   |
+| 模擬接線            | line/start-simulator.ts、config/ |
 
 ## 程式安置決策樹
 
@@ -116,13 +116,13 @@ flowchart TD
 
 ## 機械化驗收
 
-| 檢查 | 通過條件 |
-| --- | --- |
-| pnpm check:env:firebase | 三個 Emulator 可用且目標正確 |
-| 受影響 Node／Emulator 測試 | 資料可重建、隔離與拒絕 |
-| LINE 協定、驗簽測試 | 符合測試涵蓋協定 |
-| pnpm build；pnpm check:bundle（接線變更） | 正式產物隔離 |
-| 真實平台差異記錄 | 不以模擬替代實際平台驗收 |
+| 檢查                                      | 通過條件                     |
+| ----------------------------------------- | ---------------------------- |
+| pnpm check:env:firebase                   | 三個 Emulator 可用且目標正確 |
+| 受影響 Node／Emulator 測試                | 資料可重建、隔離與拒絕       |
+| LINE 協定、驗簽測試                       | 符合測試涵蓋協定             |
+| pnpm build；pnpm check:bundle（接線變更） | 正式產物隔離                 |
+| 真實平台差異記錄                          | 不以模擬替代實際平台驗收     |
 
 ## 驗收
 

@@ -211,7 +211,7 @@ A、B 為任意兩個不同 Context 的角色示例，不是新增目錄。圖�
 
 [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)記錄現行模組及候選設計。模組的角色依業務事實及交易競爭決定；部署圖、傳輸路徑與 Firestore 集合沿各自的既有治理。候選模組對資料或依賴的接管仍需另行決策並逐項採納。
 
-依 [Context 共同規則](../../src/contexts/AGENTS.md)、[具名跨域契約](../../src/contexts/README.md#具名跨域契約) 及各 Context 章程判定業務所有權。構件位置沿用既有 domain/、application/{commands,queries,event-handlers,ports/{in,out}}、contracts/，不另造跨域層。
+依 `../../src/contexts/AGENTS.md`、[具名跨域契約](../../src/contexts/README.md#具名跨域契約) 及各 Context 章程判定業務所有權。構件位置沿用既有 domain/、application/{commands,queries,event-handlers,ports/{in,out}}、contracts/，不另造跨域層。
 
 | 構件                                      | 允許依賴                                                         | 禁止依賴                                         |
 | ----------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
@@ -253,7 +253,7 @@ LINE 是外部平台，不是獨立 Bounded Context。沿用 @line/bot-sdk、@li
 | Webhook            | routes/api/ → Bootstrap 既有 Webhook 操作 → LINE Webhook Adapter 驗簽與解析；成功後才分派事件或持久收件。                                                             |
 | 純 LIFF 瀏覽器操作 | App Feature 使用公開 Browser Adapter；不經 RPC 或 Bootstrap。                                                                                                         |
 | LINE 身分驗證      | Browser 提供憑證；服務端驗證，Account 持有帳戶映射政策，Firebase Authentication / 既有 Session 機制建立可信 Principal，IAM 依 Principal 授權；保留現有 Session 接線。 |
-| Firebase 受控直連  | 保留既有明確授權的 Snapshot、Storage 等例外；不得擴大來源契約或 Security Rules 已授權的範圍。                                                                                                   |
+| Firebase 受控直連  | 保留既有明確授權的 Snapshot、Storage 等例外；不得擴大來源契約或 Security Rules 已授權的範圍。                                                                         |
 
 - **MUST** 正式程式對 LINE SDK 的直接匯入集中於 LINE Integration。瀏覽器側使用 LIFF SDK；Bot SDK 在 LINE 瀏覽器模組中僅允許既有型別引用，不得產生 Bot SDK 的 Runtime 依賴。
 - **MUST** Browser 可達模組不得匯入特權 Server Adapter、服務端環境或憑證；唯一明確登記的 SDK 型別引用不等同 Runtime 依賴，仍須遵守所有權與公開面。Server Functions 的框架 RPC 轉換是傳輸邊界，不允許 Browser Bundle 包含其服務端實作。以 Import Protection、AST 及正式 Bundle 驗證，不單靠副檔名。
@@ -271,13 +271,13 @@ LINE 是外部平台，不是獨立 Bounded Context。沿用 @line/bot-sdk、@li
 
 Core Foundation 與 A、B 的已交付能力是日常產品開發的基線。依用例選用既有接線。
 
-| 用例需要 | 現行接線與所有權 |
-| --- | --- |
-| 共用身分、資源參照、分頁與版本 | 透過 [Core 公開契約](../../src/core/README.md#公開入口)沿用 `Principal`、`ResourceRef`、游標與事件形狀。來源 Context 解析實際資源與歸屬，依 IAM 評估操作資格並判定業務政策。 |
-| 使用者操作 | 來源 Application 持有具名 Command 或 Query。Routes 驗證傳輸輸入與身分，Bootstrap 綁定可信主體並組裝用例及交易。對外入口沿用 [Operation 契約及清冊](operations.md#傳輸入口與意圖的雙向對照)。 |
-| 全域清單、搜尋與 Saved View | Explore 透過 Bootstrap 注入的公開契約組合有界來源讀取。來源依當前觀看者決定可揭露欄位，Explore 回傳續頁與涵蓋狀態，Saved View 套用時重查同一入口。搜尋沿用現行標題查詢。 |
-| 事件與通知 | 來源定義已成立的事實，可靠投遞沿用現有事件接線與交易邊界。Notification 持有收件者狀態，依來源當前資格提供明細、計數與派送。Repository 的 `issue.assigned` 是既有接線實例。[事件訂閱](../../src/bootstrap/events/repository-event-bus.server.ts) |
-| 頁面、遠端狀態與即時集合 | Router 持有 URL 與 Search Params，Start 接正式入口。Inbox 與 Dashboard 未讀依觀看者及正規化條件共用 Query options，撤權時取消舊讀取並使受影響結果失效。局部即時需求沿用既有 Snapshot、DB Collection 與 Live Query 的訂閱邊界。[TanStack 原生資料流](tanstack.md#原生資料流與生命週期) |
+| 用例需要                       | 現行接線與所有權                                                                                                                                                                                                                                                                      |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 共用身分、資源參照、分頁與版本 | 透過 [Core 公開契約](../../src/core/README.md#公開入口)沿用 `Principal`、`ResourceRef`、游標與事件形狀。來源 Context 解析實際資源與歸屬，依 IAM 評估操作資格並判定業務政策。                                                                                                          |
+| 使用者操作                     | 來源 Application 持有具名 Command 或 Query。Routes 驗證傳輸輸入與身分，Bootstrap 綁定可信主體並組裝用例及交易。對外入口沿用 [Operation 契約及清冊](operations.md#傳輸入口與意圖的雙向對照)。                                                                                          |
+| 全域清單、搜尋與 Saved View    | Explore 透過 Bootstrap 注入的公開契約組合有界來源讀取。來源依當前觀看者決定可揭露欄位，Explore 回傳續頁與涵蓋狀態，Saved View 套用時重查同一入口。搜尋沿用現行標題查詢。                                                                                                              |
+| 事件與通知                     | 來源定義已成立的事實，可靠投遞沿用現有事件接線與交易邊界。Notification 持有收件者狀態，依來源當前資格提供明細、計數與派送。Repository 的 `issue.assigned` 是既有接線實例。[事件訂閱](../../src/bootstrap/events/repository-event-bus.server.ts)                                       |
+| 頁面、遠端狀態與即時集合       | Router 持有 URL 與 Search Params，Start 接正式入口。Inbox 與 Dashboard 未讀依觀看者及正規化條件共用 Query options，撤權時取消舊讀取並使受影響結果失效。局部即時需求沿用既有 Snapshot、DB Collection 與 Live Query 的訂閱邊界。[TanStack 原生資料流](tanstack.md#原生資料流與生命週期) |
 
 依變更選用既有 `pnpm check:architecture`、`pnpm typecheck` 及來源用例、Emulator 或瀏覽器案例。A、B 的本機證據與正式雲端 **Blocked** 狀態見[讀取成本與上線驗收](../design/global-resource-views.md#ab-讀取成本與上線驗收)。C、D 依[原定啟用條件](../design/global-resource-views.md#交付順序與啟用條件)推進。Core 擴充、效能重構與新基礎設施須由實測證據及具體用例支持。
 
@@ -564,7 +564,7 @@ Webhook 為 Inbound Adapter。使用原始 request body 與服務端 Channel Sec
 - `pnpm check:architecture` 驗證目錄結構、指令鏈容量與引用路徑、框架與 Bootstrap 入口、AST 匯入、循環、執行環境及 Firestore 所有權，並比對操作契約清冊。`node tests/architecture/architecture.ts --view` 產生可比對的有向 JSON。
 - 依影響範圍選擇獨立驗收能力；完整回歸依 CI 或明確要求執行。驗收範圍與順序見 [pnpm 指南](pnpm.md#分階段與並行驗收)。檢查外部 HTTP 契約時從 [API 路由清冊](../../src/routes/api/README.md) 反查已登記入口。
 
-[原始碼指引](../../src/AGENTS.md) · [操作清冊](operations.md) · [架構檢查](../../tests/architecture/architecture.ts) · [TanStack 版本與驗收](tanstack.md)
+`../../src/AGENTS.md` · [操作清冊](operations.md) · [架構檢查](../../tests/architecture/architecture.ts) · [TanStack 版本與驗收](tanstack.md)
 
 群組訊息收集能力的依賴、集合歸屬與驗收條件由[群組訊息治理契約](../design/line-group-message-policy.md#驗收)定義。交付該能力時，架構檢查與隔離環境的生命週期驗收須一併納入。
 

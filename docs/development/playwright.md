@@ -2,12 +2,12 @@
 
 從專案根目錄依變更選擇套件。命令由 [package.json](../../package.json) 定義。
 
-| 套件                                                                | 命令                                         | 驗收範圍                                                                           |
-| ------------------------------------------------------------------- | -------------------------------------------- | ---------------------------------------------------------------------------------- |
-| [主瀏覽器](../../playwright.config.ts)                              | `pnpm test:playwright`                              | 隔離 Emulator、LIFF Mock 與 Vite 開發伺服器上的 browser、e2e 與正式 HTTP／RPC spec。                    |
-| [建置產物冒煙測試](../../tests/browser/preview.config.ts)           | `pnpm build` 後執行 `pnpm check:build-smoke` | 使用 Vite preview 檢查既有產物的 SPA 深層連結、HTML 與 API 回應。                  |
-| [Firebase 瀏覽器整合](../../tests/firebase/playwright.config.ts)    | `pnpm verify:firebase`                       | 同一隔離 Emulator 先驗 Firebase 身分交換，再驗瀏覽器登入、重讀、Rules 與即時撤權。 |
-| [Rich Menu 渲染](../../tests/rich-menu-render/playwright.config.ts) | `pnpm verify:rich-menu`                      | 模擬發布的 Node 測試及瀏覽器渲染；瀏覽器以本機 Vite 開啟編輯器。                   |
+| 套件                                                                | 命令                                         | 驗收範圍                                                                             |
+| ------------------------------------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------------------------ |
+| [主瀏覽器](../../playwright.config.ts)                              | `pnpm test:playwright`                       | 隔離 Emulator、LIFF Mock 與 Vite 開發伺服器上的 browser、e2e 與正式 HTTP／RPC spec。 |
+| [建置產物冒煙測試](../../tests/browser/preview.config.ts)           | `pnpm build` 後執行 `pnpm check:build-smoke` | 使用 Vite preview 檢查既有產物的 SPA 深層連結、HTML 與 API 回應。                    |
+| [Firebase 瀏覽器整合](../../tests/firebase/playwright.config.ts)    | `pnpm verify:firebase`                       | 同一隔離 Emulator 先驗 Firebase 身分交換，再驗瀏覽器登入、重讀、Rules 與即時撤權。   |
+| [Rich Menu 渲染](../../tests/rich-menu-render/playwright.config.ts) | `pnpm verify:rich-menu`                      | 模擬發布的 Node 測試及瀏覽器渲染；瀏覽器以本機 Vite 開啟編輯器。                     |
 
 日常修改單一旅程或瀏覽器行為時，先[重跑該流程](#重跑單一流程)。修改共用登入或導覽時，以 `pnpm test:playwright` 驗證主套件。跨層交付的完整驗收時機依 [pnpm 指南](pnpm.md#驗收入口)。
 
@@ -31,7 +31,7 @@
 pnpm firebase:exec 'pnpm exec playwright test --grep @isolated --workers=2 --repeat-each=2 --fully-parallel'
 ```
 
-只在同一作用域內驗證自己的私有資源；全域查詢、固定 Demo、渠道級副作用仍須維持序列或獨立環境。並行度由實測與隔離證據決定。兩組在 CI 各用獨立 Runner 與 Emulator，本機預設一次只啟動一個具名套件。[共用測試規則](../../tests/AGENTS.md) · [E2E 規則](../../tests/e2e/AGENTS.md)
+只在同一作用域內驗證自己的私有資源；全域查詢、固定 Demo、渠道級副作用仍須維持序列或獨立環境。並行度由實測與隔離證據決定。兩組在 CI 各用獨立 Runner 與 Emulator，本機預設一次只啟動一個具名套件。`../../tests/AGENTS.md` · `../../tests/e2e/AGENTS.md`
 
 - **執行**：日常按責任選測，需整組時使用 `pnpm test:playwright:shared` 或 `pnpm test:playwright:isolated`。完整主套件用 `pnpm test:playwright`；CI Matrix 已執行兩個互斥組時不另跑完整主套件。
 - **查產物**：使用 Playwright 預設輸出及 `PLAYWRIGHT_JSON_OUTPUT_FILE` 報表；CI Job Summary 分別列出組別及最慢案例。

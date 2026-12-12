@@ -2,7 +2,7 @@
 
 版本控制內的 GitHub Actions 包含 [Verification](workflows/verification.yml) 與 [Production Rich Menu](workflows/rich-menu.yml)。Verification 在對 work 的非 Draft PR 開啟、重開、更新、轉為 Ready for Review 或手動觸發時執行完整回歸，不使用正式憑證；日常本機開發不執行全套。一般程式驗收依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測；PR 的外部檢查及部署預覽依 GitHub 上對應 SHA 的記錄核對。
 
-繼承 [根層規則](../AGENTS.md) 與 [本目錄指引](AGENTS.md)。現行架構依 [architecture.md](../docs/development/architecture.md)。
+繼承 `../AGENTS.md` 與 `AGENTS.md`。現行架構依 [architecture.md](../docs/development/architecture.md)。
 
 ## 目錄結構
 
@@ -17,11 +17,11 @@
 
 ## 職責矩陣
 
-| 構件 | 所有權 | 不負責 |
-| --- | --- | --- |
-| workflows/ | GitHub 事件、job、權限及環境 | 產品用例與發布實作 |
-| verification.yml | 獨立驗收 Job 與完整回歸 Gate | 正式發布 |
-| rich-menu.yml | 既有 Rich Menu 渲染與發布接線 | 重建驗收 CLI |
+| 構件             | 所有權                        | 不負責             |
+| ---------------- | ----------------------------- | ------------------ |
+| workflows/       | GitHub 事件、job、權限及環境  | 產品用例與發布實作 |
+| verification.yml | 獨立驗收 Job 與完整回歸 Gate  | 正式發布           |
+| rich-menu.yml    | 既有 Rich Menu 渲染與發布接線 | 重建驗收 CLI       |
 
 ## 靜態依賴
 
@@ -46,18 +46,18 @@ flowchart TD
 
 ## 依賴白名單
 
-| 來源 | 允許依賴 | 禁止或限制 |
-| --- | --- | --- |
-| workflow | GitHub Actions、既有 CLI、平台契約 | 禁止重複產品邏輯 |
-| 發布 job | 核准的分支、SHA、環境及前置驗收 | 未受信任 PR 不得取得正式憑證或發布權限 |
+| 來源     | 允許依賴                           | 禁止或限制                             |
+| -------- | ---------------------------------- | -------------------------------------- |
+| workflow | GitHub Actions、既有 CLI、平台契約 | 禁止重複產品邏輯                       |
+| 發布 job | 核准的分支、SHA、環境及前置驗收    | 未受信任 PR 不得取得正式憑證或發布權限 |
 
 ## 內部構件分類
 
-| 構件 | 安置規則 |
-| --- | --- |
+| 構件          | 安置規則                    |
+| ------------- | --------------------------- |
 | workflow YAML | workflows/；觸發及 job 編排 |
-| 發布命令 | scripts/line/ |
-| 驗收邏輯 | tests/ 或既有 scripts/ |
+| 發布命令      | scripts/line/               |
+| 驗收邏輯      | tests/ 或既有 scripts/      |
 
 ## 程式安置決策樹
 
@@ -110,14 +110,14 @@ runner 快取、artifact 與工作區不是業務事實；需對應本輪 SHA �
 
 ## 機械化驗收
 
-| 檢查 | 通過條件 |
-| --- | --- |
+| 檢查                                                 | 通過條件                             |
+| ---------------------------------------------------- | ------------------------------------ |
 | [GitHub 指南](../docs/development/github.md) 與 YAML | 事件、權限、分支、命令與前置條件正確 |
-| 指定 SHA 的 workflow run | 工作及產物可追溯 |
-| 另行授權的正式發布回讀 | 平台結果與目標一致 |
+| 指定 SHA 的 workflow run                             | 工作及產物可追溯                     |
+| 另行授權的正式發布回讀                               | 平台結果與目標一致                   |
 
 ## 驗收
 
-依 [發布權限指引](AGENTS.md) 核對觸發、權限、先行驗收及實際執行結果。
+依 `AGENTS.md` 核對觸發、權限、先行驗收及實際執行結果。
 
 CI 的 E2E 額外保存 Vite 本機依賴預編譯快取，使用完整輸入雜湊，並於 Job Summary 列出 Playwright 耗時及最慢案例；不以技術快取取代驗收。

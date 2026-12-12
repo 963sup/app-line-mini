@@ -4,24 +4,33 @@
 
 **責任邊界：** 其他 Context 的期限、聊天確認及派送時間不是正式行程；排他與週期依章程的生效範圍。
 
+## 目錄樹
+
+```text
+schedule/
+├── application/
+├── contracts/
+└── domain/
+```
+
 ## 程式安置
 
-| 位置 | 責任 |
-| --- | --- |
-| [domain/appointment](domain/appointment/) | UTC 起訖的正式行程 |
-| [domain/calendar-entry](domain/calendar-entry/) | 曆日行程與提醒 |
-| [application/commands](application/commands/) | 具名寫入用例 |
-| [application/ports](application/ports/) | 來源出站依賴 |
-| [application/queries](application/queries/) | 查詢及投影用例 |
+| 位置                                            | 責任               |
+| ----------------------------------------------- | ------------------ |
+| [domain/appointment](domain/appointment/)       | UTC 起訖的正式行程 |
+| [domain/calendar-entry](domain/calendar-entry/) | 曆日行程與提醒     |
+| [application/commands](application/commands/)   | 具名寫入用例       |
+| [application/ports](application/ports/)         | 來源出站依賴       |
+| [application/queries](application/queries/)     | 查詢及投影用例     |
 
 ## 公開入口
 
-| 位置 | 消費用途 |
-| --- | --- |
-| [contracts/client.ts](contracts/client.ts) | 客戶端公開契約 |
-| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口 |
+| 位置                                                 | 消費用途               |
+| ---------------------------------------------------- | ---------------------- |
+| [contracts/client.ts](contracts/client.ts)           | 客戶端公開契約         |
+| [contracts/application.ts](contracts/application.ts) | Bootstrap 組裝入口     |
 | [contracts/persistence.ts](contracts/persistence.ts) | 持久化 Port 與資料協定 |
-| [contracts/operations](contracts/operations/) | 具名入站操作契約 |
+| [contracts/operations](contracts/operations/)        | 具名入站操作契約       |
 
 ## 開發路徑與驗收
 

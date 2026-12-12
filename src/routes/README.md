@@ -16,28 +16,28 @@ src/routes/
 
 ## 職責矩陣
 
-| 構件 | 所有權 | 不負責 |
-| --- | --- | --- |
-| __root.tsx | 根文件及框架殼層接線 | 來源業務能力 |
-| _mini-app/ | 頁面 Route、參數、搜尋、Loader、BeforeLoad、導覽與 Outlet | 頁面組合私有實作、表單異動 |
-| api/ | HTTP URL、方法、傳輸驗證、狀態碼及回應 | 業務授權與狀態轉移 |
-| api/handlers/ | 具名 HTTP Adapter、請求及結果映射 | 路由掃描、業務政策 |
-| functions/ | 具名 createServerFn、RPC 輸入與身分一致性 | HTTP URL 宣告、私有業務實作 |
+| 構件          | 所有權                                                    | 不負責                      |
+| ------------- | --------------------------------------------------------- | --------------------------- |
+| __root.tsx    | 根文件及框架殼層接線                                      | 來源業務能力                |
+| _mini-app/    | 頁面 Route、參數、搜尋、Loader、BeforeLoad、導覽與 Outlet | 頁面組合私有實作、表單異動  |
+| api/          | HTTP URL、方法、傳輸驗證、狀態碼及回應                    | 業務授權與狀態轉移          |
+| api/handlers/ | 具名 HTTP Adapter、請求及結果映射                         | 路由掃描、業務政策          |
+| functions/    | 具名 createServerFn、RPC 輸入與身分一致性                 | HTTP URL 宣告、私有業務實作 |
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 File Route 的具名頁面或 Loader 追查 App 與讀取 RPC。Loader 查詢的實例見 [Repository 資源路由](_mini-app/repositories/$ownerId/$repositoryId/route.tsx)。外部 HTTP 和 Server Function 的執行端接線可從 [操作清冊](../../docs/development/operations.md) 定位。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 File Route 的具名頁面或 Loader 追查 App 與讀取 RPC。Loader 查詢的實例見 [Repository 資源路由](_mini-app/repositories/$ownerId/$repositoryId/route.tsx)。外部 HTTP 和 Server Function 的執行端接線可從 [操作清冊](../../docs/development/operations.md) 定位。
 
 ## 內部構件分類
 
-| 構件 | 安置規則 |
-| --- | --- |
-| route.tsx / index.tsx | 頁面 Route、參數、loader、beforeLoad 與具名頁面接線 |
-| route.ts / index.ts | HTTP 方法與 server.handlers 綁定 |
-| -<responsibility>.tsx | 相鄰路由專用且排除掃描的呈現接線輔助檔 |
-| <operation>.http.server.ts | api/handlers/ 下來源能力的 HTTP Adapter |
-| <operation>.functions.ts | functions/ 下具名 RPC |
-| Operation Contract | contexts/<context>/contracts/operations 持有共用 Valibot Schema 及 metadata。RPC 專用的組合格式可取用來源欄位 Schema，由 Routes 驗證該入口的欄位與選項。 |
+| 構件                       | 安置規則                                                                                                                                                 |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| route.tsx / index.tsx      | 頁面 Route、參數、loader、beforeLoad 與具名頁面接線                                                                                                      |
+| route.ts / index.ts        | HTTP 方法與 server.handlers 綁定                                                                                                                         |
+| -<responsibility>.tsx      | 相鄰路由專用且排除掃描的呈現接線輔助檔                                                                                                                   |
+| <operation>.http.server.ts | api/handlers/ 下來源能力的 HTTP Adapter                                                                                                                  |
+| <operation>.functions.ts   | functions/ 下具名 RPC                                                                                                                                    |
+| Operation Contract         | contexts/<context>/contracts/operations 持有共用 Valibot Schema 及 metadata。RPC 專用的組合格式可取用來源欄位 Schema，由 Routes 驗證該入口的欄位與選項。 |
 
 頁面專用排列歸 app/pages，共用殼層歸 app/layouts，業務 UI、異動與快取歸 Feature／Workflow；Route 僅負責 URL 與傳輸接入。
 
@@ -70,12 +70,12 @@ Page Route 匯出 TanStack 原生 Route；HTTP 使用 server.handlers 與具名 
 
 ## 命名規範
 
-| 原檔案寫法 | Directory Routes 寫法 |
-| --- | --- |
-| organizations.$organizationId.tsx | organizations/$organizationId/index.tsx |
-| actions.index.tsx、actions.runs.$runId.tsx | actions/index.tsx、actions/runs/$runId/route.tsx |
+| 原檔案寫法                                        | Directory Routes 寫法                                         |
+| ------------------------------------------------- | ------------------------------------------------------------- |
+| organizations.$organizationId.tsx                 | organizations/$organizationId/index.tsx                       |
+| actions.index.tsx、actions.runs.$runId.tsx        | actions/index.tsx、actions/runs/$runId/route.tsx              |
 | discussions.$discussionNumber.tsx、wiki.$slug.tsx | discussions/$discussionNumber/route.tsx、wiki/$slug/route.tsx |
-| api/line/webhook.ts | api/line/webhook/route.ts |
+| api/line/webhook.ts                               | api/line/webhook/route.ts                                     |
 
 Path Params 沿用領域模型 Id、Number、Slug，例如 fileId、discussionNumber、slug；索引與父路由依既有 Route ID，不以改檔名為由改 URL。HTTP Adapter 採 <operation>.http.server.ts，RPC 採 <operation>.functions.ts；具名頁面元件歸 App。[TanStack 檔案命名規範](https://tanstack.com/router/latest/docs/framework/react/routing/file-naming-conventions)。
 
@@ -92,3 +92,5 @@ Routes 擁有 Path Params、Search Params、Loader、BeforeLoad、redirect、導
 從實際 URL 驗證直連、重載、參數、搜尋與拒絕。異動後重讀結果。外部 HTTP 另核對方法、狀態與回應，使用 `pnpm check:api-docs` 確認清冊同步，必要時以 `pnpm docs:api` 重新產生。涉及框架入口或瀏覽器依賴時，依指南核對正式建置與 Bundle。
 
 共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
+
+HTTP API 的 README 由既有生成器維護方法、路徑、Route、服務端模組與契約清冊，作為該目錄的結構索引，不手動複製路由樹。

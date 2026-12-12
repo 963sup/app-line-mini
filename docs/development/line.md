@@ -1,6 +1,6 @@
 # LINE
 
-Messaging API 處理 Webhook、回覆、推播和 Rich Menu。LINE Login 驗證 LINE 身分，MINI App 透過 LIFF 啟動。平台和 Channel 的責任見[整合規則](../../src/infrastructure/integrations/line/AGENTS.md)。查 SDK 時依[鎖檔](../../pnpm-lock.yaml)分別核對 `@line/bot-sdk`、`@line/liff` 與 `@line/liff-mock`，查 Webhook、Token 或 Rich Menu 的遠端契約時用 LINE 平台文件。
+Messaging API 處理 Webhook、回覆、推播和 Rich Menu。LINE Login 驗證 LINE 身分，MINI App 透過 LIFF 啟動。平台和 Channel 的責任見`../../src/infrastructure/integrations/line/AGENTS.md`。查 SDK 時依[鎖檔](../../pnpm-lock.yaml)分別核對 `@line/bot-sdk`、`@line/liff` 與 `@line/liff-mock`，查 Webhook、Token 或 Rich Menu 的遠端契約時用 LINE 平台文件。
 
 [群組交互設計](../design/line-group-interaction.md) · [群組能力與 UI 接入](line-group-integration.md)
 
@@ -29,14 +29,14 @@ Firebase CLI 可用 `pnpm dev:firebase --import .data/firebase/workspace --expor
 
 - Rich Menu 的管理、渲染與發布共用一份 CLI。用 `pnpm line:rich-menu render` 渲染六格選單，`pnpm line:rich-menu render-native` 渲染原生選單，`pnpm verify:rich-menu` 驗證發布行為與渲染。單跑瀏覽器匯出比對可執行 `pnpm exec playwright test --config tests/rich-menu-render/playwright.config.ts`，Playwright 會為該測試產生與清除 CLI 對照檔。正式狀態以指定 Channel 的重新讀取結果驗收。
 
-[開發環境啟動程式](../../scripts/dev/line.ts) · [LINE 整合規則](../../src/infrastructure/integrations/line/AGENTS.md) · [Rich Menu CLI](../../scripts/line/rich-menu.ts) · [發布流程](../../.github/workflows/rich-menu.yml) · [Messaging API](https://developers.line.biz/en/reference/messaging-api/) · [LINE Login](https://developers.line.biz/en/reference/line-login/) · [MINI App](https://developers.line.biz/en/docs/line-mini-app/) · [cloudflared 指令](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-useful-commands/)
+[開發環境啟動程式](../../scripts/dev/line.ts) · `../../src/infrastructure/integrations/line/AGENTS.md` · [Rich Menu CLI](../../scripts/line/rich-menu.ts) · [發布流程](../../.github/workflows/rich-menu.yml) · [Messaging API](https://developers.line.biz/en/reference/messaging-api/) · [LINE Login](https://developers.line.biz/en/reference/line-login/) · [MINI App](https://developers.line.biz/en/docs/line-mini-app/) · [cloudflared 指令](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-useful-commands/)
 
 ## LINE 操作入口
 
 | 能力         | 入口與操作                                                                                                                            | 結果及驗收                                                                                                                                                 |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 1:1 註冊     | 開啟官方帳號私聊，輸入「註冊」，按 Quick Reply「確認」。                                                                              | 送出 `account.register` Postback，由 Account 建立或重用 Firebase UID。已註冊時會提示開啟 MINI App。 [身分驗收](../../tests/firebase/line-identity.spec.ts) |
-| MINI App     | 從已配置的 LINE URI 開啟 LIFF endpoint，完成 LIFF 初始化及 Firebase 身分交換。                                                        | 已註冊使用者取得工作階段並回到目的頁。身分交換失敗可依頁面提示重試。 [登入旅程](../../tests/e2e/session.spec.ts)                                       |
+| MINI App     | 從已配置的 LINE URI 開啟 LIFF endpoint，完成 LIFF 初始化及 Firebase 身分交換。                                                        | 已註冊使用者取得工作階段並回到目的頁。身分交換失敗可依頁面提示重試。 [登入旅程](../../tests/e2e/session.spec.ts)                                           |
 | Group Chat   | 在選定群組原生標註 Bot 並送出指令。                                                                                                   | 完成查核、綁定、能力設定後操作。 [群組操作](line-group-integration.md#使用者操作)                                                                          |
 | Webhook      | 在 [LINE Developers Console](https://developers.line.biz/console/) 的 Messaging API 設定 HTTPS `/api/line/webhook`，啟用並按 Verify。 | 原始本文驗簽後解析，測試事件可依事件 ID 追蹤。簽章不符先核對 Messaging Channel secret。 [Webhook 驗收](../../tests/integration/webhook.test.ts)            |
 | Rich Menu    | 瀏覽 MINI App 的 `/rich-menu` 編輯及匯出；用本頁 CLI 從版本化設定渲染。                                                               | URI 格開啟網址，文字格送訊息，切換格切換選單。匯出後由發布流程更新指定 Channel。 [瀏覽器驗收](../../tests/browser/rich-menu.spec.ts)                       |
@@ -85,11 +85,11 @@ MINI App 端點沿用原路由。Full、Tall、Compact 的 LINE Login Channel �
 
 展開版維持 2500 × 1686，上方頁籤 320 px、中間兩列各 523 px、底部 320 px。業務、日常、服務各含六個功能。既有 Alias main、daily、requests 保持不變。新版原生草稿使用 native-v2，舊草稿保留但不再自動套用。底部固定為收合選單及開啟 MINI App；收合切換至既有 250 px compact Alias，LINE 聊天列仍使用原生選單開關。
 
-| 頁籤 | 功能順序 | 現行入口與能力核對 |
-| --- | --- | --- |
+| 頁籤 | 功能順序                           | 現行入口與能力核對                                                                                                                                                                      |
+| ---- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 業務 | 進度、問題、討論、協作、通報、知識 | 依序開啟 `/dashboard`（個人工作概況）、`/browse/issues`、`/browse/discussions`、`/browse/projects`、`/tools/announcements`（公告）、`/browse/repositories`（選擇有權存取的庫再進 Wiki） |
-| 日常 | 簽到、休息、簽退、審查、移動、排程 | 排程開啟 `/tools/calendar`；其他五項尚無明確的正式業務入口 |
-| 服務 | 請假、加班、異動、費用、預約、紀錄 | 費用開啟 `/tools/finance-applications`，紀錄開啟 `/feed`（活動紀錄）；其餘四項尚未開放，排他預約不等同一般行程 |
+| 日常 | 簽到、休息、簽退、審查、移動、排程 | 排程開啟 `/tools/calendar`；其他五項尚無明確的正式業務入口                                                                                                                              |
+| 服務 | 請假、加班、異動、費用、預約、紀錄 | 費用開啟 `/tools/finance-applications`，紀錄開啟 `/feed`（活動紀錄）；其餘四項尚未開放，排他預約不等同一般行程                                                                          |
 
 未開放功能以 LINE Message Action 傳送「功能名稱尚未開放」。已驗簽 Webhook 的既有即時回覆流程會回覆相同狀態與公告提示，並沿用既有收件及回覆機制。這些動作不執行業務寫入。
 

@@ -25,4 +25,4 @@
 - 需要引入元件時，先以 `pnpm exec shadcn add <元件> --dry-run` 看檔案和依賴變動，確認範圍後再以相同 CLI 加入。依共用 UI 規則保留既有元件，從使用端透過公開介面組合狀態與業務互動。
 - 核對新增路徑、套件鎖檔及樣式來源。從實際畫面驗收鍵盤操作、焦點、可存取名稱、響應式樣式與適用狀態。
 
-[共用 UI 規則](../../src/shadcn/AGENTS.md) · [本地元件導覽](../../src/shadcn/README.md) · [MCP 設定](../../.codex/config.toml) · [shadcn CLI](https://ui.shadcn.com/docs/cli) · [shadcn MCP](https://ui.shadcn.com/docs/mcp) · [版本鎖定](../../pnpm-lock.yaml)
+`../../src/shadcn/AGENTS.md` · [本地元件導覽](../../src/shadcn/README.md) · [MCP 設定](../../.codex/config.toml) · [shadcn CLI](https://ui.shadcn.com/docs/cli) · [shadcn MCP](https://ui.shadcn.com/docs/mcp) · [版本鎖定](../../pnpm-lock.yaml)

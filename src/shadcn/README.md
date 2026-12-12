@@ -2,40 +2,49 @@
 
 提供無業務語意的 UI 原語、通用互動及 registry 支援。從下方具名入口查找元件、Hook 與工具。
 
+## 目錄樹
+
+```text
+shadcn/
+├── components/
+├── hooks/
+└── lib/
+```
+
 ## 目錄結構
 
-| 位置 | 內容 |
-| --- | --- |
+| 位置                             | 內容                    |
+| -------------------------------- | ----------------------- |
 | [components/ui/](components/ui/) | 已安裝的 Base Nova 元件 |
-| [hooks/](hooks/) | 響應式及程式碼呈現 Hook |
-| [lib/](lib/) | 具名呈現工具 |
+| [hooks/](hooks/)                 | 響應式及程式碼呈現 Hook |
+| [lib/](lib/)                     | 具名呈現工具            |
 
 [components.json](../../components.json) 登記 registry、CSS 入口與 aliases。
 
 ## 職責矩陣
 
-| 構件 | 所有權 | 不負責 |
-| --- | --- | --- |
-| components/ui/ | 官方 registry 元件、通用視覺狀態、可存取互動與組合原語 | 產品文案、領域資料、資源授權、應用流程 |
-| hooks/ | 官方 registry 的通用 Hook、瀏覽器互動支援 | 來源 Feature 狀態、查詢、平台登入 |
-| lib/ | 官方 registry 的通用工具及必要呈現支援 | 業務服務、跨域資料處理 |
-| app/styles/globals.css（外部所有者） | 共用主題、CSS 變數與 Design Tokens | 不在 shadcn 重複定義全域主題 |
+| 構件                                 | 所有權                                                 | 不負責                                 |
+| ------------------------------------ | ------------------------------------------------------ | -------------------------------------- |
+| components/ui/                       | 官方 registry 元件、通用視覺狀態、可存取互動與組合原語 | 產品文案、領域資料、資源授權、應用流程 |
+| hooks/                               | 官方 registry 的通用 Hook、瀏覽器互動支援              | 來源 Feature 狀態、查詢、平台登入      |
+| lib/                                 | 官方 registry 的通用工具及必要呈現支援                 | 業務服務、跨域資料處理                 |
+| app/styles/globals.css（外部所有者） | 共用主題、CSS 變數與 Design Tokens                     | 不在 shadcn 重複定義全域主題           |
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、[作用域指引](AGENTS.md) 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 [components.json](../../components.json) 的 alias 找元件與 registry 工具。全域 CSS 入口由 [App Styles](../app/styles/globals.css) 提供。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 [components.json](../../components.json) 的 alias 找元件與 registry 工具。全域 CSS 入口由 [App Styles](../app/styles/globals.css) 提供。
 
 ## 內部構件分類
 
-| 構件 | 安置原則 |
-| --- | --- |
+| 構件                            | 安置原則                                           |
+| ------------------------------- | -------------------------------------------------- |
 | Primitive / Composite primitive | components/ui/；沿用官方 registry 的粒度與具名匯出 |
-| Generic Hook | hooks/；沿用 registry 檔案 |
-| Registry utility | lib/；沿用 registry 工具與 alias |
-| 業務 UI、表單、查詢 | 來源 App Feature |
-| 跨域畫面及流程 | App Widget / Workflow |
-| 共用外框、頁面組合 | App Layout / Page |
-| 全域樣式及 Design Tokens | app/styles/ |
+| Generic Hook                    | hooks/；沿用 registry 檔案                         |
+| Registry utility                | lib/；沿用 registry 工具與 alias                   |
+| 業務 UI、表單、查詢             | 來源 App Feature                                   |
+| 跨域畫面及流程                  | App Widget / Workflow                              |
+| 共用外框、頁面組合              | App Layout / Page                                  |
+| 全域樣式及 Design Tokens        | app/styles/                                        |
 
 官方 registry 的群組式原語（例如 Dialog、Field）維持原本組合契約，不拆分為自製 wrapper。不得因 UI 看似通用便將業務構件移入 shadcn。
 
@@ -59,12 +68,12 @@ flowchart TD
 
 ## 公開入口
 
-| 公開面 | 使用方式 |
-| --- | --- |
-| components/ui/*.tsx | 依 components.json alias 及本地具名匯出使用 |
-| hooks/use-mobile.ts | registry 的通用響應式 Hook |
-| hooks/use-highlighted-code.ts | registry 的程式碼呈現支援 |
-| lib/highlighter.tsx、lib/utils.ts | registry 具名呈現工具 |
+| 公開面                            | 使用方式                                    |
+| --------------------------------- | ------------------------------------------- |
+| components/ui/*.tsx               | 依 components.json alias 及本地具名匯出使用 |
+| hooks/use-mobile.ts               | registry 的通用響應式 Hook                  |
+| hooks/use-highlighted-code.ts     | registry 的程式碼呈現支援                   |
+| lib/highlighter.tsx、lib/utils.ts | registry 具名呈現工具                       |
 
 保留 registry 的具名匯出及組合粒度，不新增根 barrel 或自製平行 UI API。實際元件參數及可存取語意以本地原始碼及適用 registry 文件為準。
 
@@ -74,13 +83,13 @@ flowchart TD
 
 ## 互動狀態與執行環境管理
 
-| 狀態或行為 | 所有者 |
-| --- | --- |
+| 狀態或行為                             | 所有者                        |
+| -------------------------------------- | ----------------------------- |
 | 通用展開、焦點、選取、鍵盤、可存取互動 | registry 原語與其公開控制介面 |
-| 業務表單、草稿、資料查詢及異動 | App Feature |
-| 跨域流程與恢復 | App Workflow |
-| 路由及共用外框 | Routes / App Layout |
-| 權限及真實業務狀態 | 來源 Context |
+| 業務表單、草稿、資料查詢及異動         | App Feature                   |
+| 跨域流程與恢復                         | App Workflow                  |
+| 路由及共用外框                         | Routes / App Layout           |
+| 權限及真實業務狀態                     | 來源 Context                  |
 
 Shared React 構件需維持 SSR 與 Browser 相容；涉及 DOM、視窗或瀏覽器專屬能力時遵循既有客戶端生命週期。通用互動狀態不表示業務操作成功或取得權限。受控與非受控模式依原語契約使用，不新增全域業務 store。
 
@@ -88,29 +97,29 @@ Shared React 構件需維持 SSR 與 Browser 相容；涉及 DOM、視窗或瀏�
 
 套件版本以 [鎖檔](../../pnpm-lock.yaml) 為準。TanStack 技能的探索與載入方式見 [Intent 指南](../../docs/development/tanstack.md#intent)。以下是目前的使用入口與適用範圍。
 
-| 工具 | 現有入口 | 適用範圍 |
-| --- | --- | --- |
-| TanStack Table | [Project Views](../app/features/project/views/project-table-view.tsx) | 有排序、展開、選取等列狀態的資料表。 |
-| TanStack Virtual | [Issues](../app/features/repository/issue/repository-issues.tsx)、[Project Views](../app/features/project/views/project-table-view.tsx) | 實測大量列造成渲染成本時，限制掛載到 DOM 的列數。 |
-| TanStack Form | [Issue Templates](../app/features/repository/issue/issue-templates.tsx) | 需要欄位錯誤、草稿狀態及跨欄位驗證的表單。 |
-| TanStack Charts | [Pulse](../app/features/repository/pulse/pulse-chart.tsx) | 應用圖表的比例尺、標記與互動。 |
-| TanStack Ranger | [Pulse](../app/features/repository/pulse/pulse-chart.tsx) | 與圖表或其他檢視連動的區間控制。 |
-| TanStack Pacer | [資源搜尋](../app/features/explore/search/search-resources.tsx) | 高頻輸入觸發查詢或網址更新時的防抖與取消。 |
-| TanStack Markdown | [Repository Wiki](../app/features/repository/wiki/repository-wiki.tsx) | 依產品內容契約呈現 Markdown。 |
-| TanStack Hotkeys | [資源搜尋](../app/features/explore/search/search-resources.tsx) | 有明確範圍且可提示的應用快捷鍵。 |
-| TanStack Highlight | [Repository Wiki](../app/features/repository/wiki/repository-wiki.tsx) | 使用明確語言集合為 Markdown 圍欄及獨立程式碼區塊上色。 |
-| Valibot | [Issue Templates](../app/features/repository/issue/issue-templates.tsx)、[Follow RPC](../routes/functions/account/follow/set-follow.functions.ts) | 驗證表單和外部輸入的資料結構，業務規則仍由用例判定。 |
+| 工具               | 現有入口                                                                                                                                          | 適用範圍                                               |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| TanStack Table     | [Project Views](../app/features/project/views/project-table-view.tsx)                                                                             | 有排序、展開、選取等列狀態的資料表。                   |
+| TanStack Virtual   | [Issues](../app/features/repository/issue/repository-issues.tsx)、[Project Views](../app/features/project/views/project-table-view.tsx)           | 實測大量列造成渲染成本時，限制掛載到 DOM 的列數。      |
+| TanStack Form      | [Issue Templates](../app/features/repository/issue/issue-templates.tsx)                                                                           | 需要欄位錯誤、草稿狀態及跨欄位驗證的表單。             |
+| TanStack Charts    | [Pulse](../app/features/repository/pulse/pulse-chart.tsx)                                                                                         | 應用圖表的比例尺、標記與互動。                         |
+| TanStack Ranger    | [Pulse](../app/features/repository/pulse/pulse-chart.tsx)                                                                                         | 與圖表或其他檢視連動的區間控制。                       |
+| TanStack Pacer     | [資源搜尋](../app/features/explore/search/search-resources.tsx)                                                                                   | 高頻輸入觸發查詢或網址更新時的防抖與取消。             |
+| TanStack Markdown  | [Repository Wiki](../app/features/repository/wiki/repository-wiki.tsx)                                                                            | 依產品內容契約呈現 Markdown。                          |
+| TanStack Hotkeys   | [資源搜尋](../app/features/explore/search/search-resources.tsx)                                                                                   | 有明確範圍且可提示的應用快捷鍵。                       |
+| TanStack Highlight | [Repository Wiki](../app/features/repository/wiki/repository-wiki.tsx)                                                                            | 使用明確語言集合為 Markdown 圍欄及獨立程式碼區塊上色。 |
+| Valibot            | [Issue Templates](../app/features/repository/issue/issue-templates.tsx)、[Follow RPC](../routes/functions/account/follow/set-follow.functions.ts) | 驗證表單和外部輸入的資料結構，業務規則仍由用例判定。   |
 
 ## 開發範例
 
-| 需求 | 安置 |
-| --- | --- |
-| 通用 Button、Dialog、Field | components/ui/ 的既有具名原語 |
-| Issue 表單與提交錯誤 | App Feature，組合 Field、Input 等 |
-| 群組訊息或合約證據呈現 | 來源 Feature / Widget，組合 Message、Attachment 等既有原語 |
-| 共用導覽側欄 | App Layout 組合 Sidebar |
-| 全域顏色、主題與 token | app/styles/globals.css |
-| 新增官方 registry 元件 | 依 CLI dry-run、components.json 及鎖檔驗收 |
+| 需求                       | 安置                                                       |
+| -------------------------- | ---------------------------------------------------------- |
+| 通用 Button、Dialog、Field | components/ui/ 的既有具名原語                              |
+| Issue 表單與提交錯誤       | App Feature，組合 Field、Input 等                          |
+| 群組訊息或合約證據呈現     | 來源 Feature / Widget，組合 Message、Attachment 等既有原語 |
+| 共用導覽側欄               | App Layout 組合 Sidebar                                    |
+| 全域顏色、主題與 token     | app/styles/globals.css                                     |
+| 新增官方 registry 元件     | 依 CLI dry-run、components.json 及鎖檔驗收                 |
 
 範例為責任定位，不宣告全部 registry 元件皆已被產品消費。不得直接修改官方元件、Hooks 或工具，包括整批格式化與自動修正。
 
