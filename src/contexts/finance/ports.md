@@ -8,7 +8,7 @@
 
 已具名的核准費用彙總 `summarize` 接受至多 30 筆明確申報引用，逐筆沿用單筆讀取的組織成員、來源完全讀權、申報人或核銷者資格及固定收據查核。只統計仍可讀的核准申報，依原幣回傳件數與十進位最小貨幣單位字串。彙總涵蓋提供的引用。
 
-## 預算候選入口
+## 預算入口
 
 | Operation | 意圖 |
 | --- | --- |
@@ -18,7 +18,7 @@
 | finance.allocation.allocate | 父子原子撥配 |
 | finance.allocation.reclaim | 父子原子收回 |
 
-[RPC](../../routes/functions/finance/budget/budget.functions.ts) · [契約](contracts/operations/budget/budget.contract.ts) · [用例](application/commands/budget/operate-budget.ts) · [Port](application/ports/out/budget/budget-dependencies.ts) · [隔離驗收](../../../tests/integration/finance-budget.test.ts)。候選僅於分支驗證。
+[RPC](../../routes/functions/finance/budget/budget.functions.ts) · [契約](contracts/operations/budget/budget.contract.ts) · [用例](application/commands/budget/operate-budget.ts) · [Port](application/ports/out/budget/budget-dependencies.ts) · [隔離驗收](../../../tests/integration/finance-budget.test.ts)。正式生效依章程及發布驗收。
 
 | Operation | 意圖 |
 | --- | --- |
@@ -26,6 +26,8 @@
 | finance.allocation.readHistorical / recover | 原父層讀取及回收凍結額度 |
 | finance.request.submit / read / list | 本人提交、依當前資格查閱 |
 | finance.request.approve / reject / withdraw | 具名獨立審核或本人撤回 |
+| finance.request.history | 本人歷史，僅本人財務投影；可依原意圖撤回及核對 |
+| finance.reward.recipients | 已授權管理範圍內分頁名冊選擇，不授予發放資格 |
 | finance.reward.grant | 指定預算發放獎勵 |
 | finance.disbursement.reconcile | 依來源授權核對原始及沖銷回執，不披露餘額 |
 | finance.disbursement.reverse | 合法原交易沖銷及返還原消耗 |

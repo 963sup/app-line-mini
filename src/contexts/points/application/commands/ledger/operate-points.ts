@@ -238,12 +238,17 @@ export async function readFinancialPointsReceipt(
 ) {
   if (!(await deps.userExists(scope, subject))) return
   const issuer = await deps.ownership(scope, target.enterpriseId)
-  if (!issuer) return
+  if (!issuer && subject !== target.userId) return
   const store = deps.store(scope, target.enterpriseId)
   const organization = target.organizationId
     ? await deps.ownership(scope, target.organizationId)
     : undefined
-  if (target.organizationId && organization?.enterpriseId !== target.enterpriseId) return
+  if (
+    subject !== target.userId &&
+    target.organizationId &&
+    organization?.enterpriseId !== target.enterpriseId
+  )
+    return
   const delegation = target.organizationId
     ? await store.readAuthorization(target.organizationId)
     : undefined
@@ -252,7 +257,8 @@ export async function readFinancialPointsReceipt(
     deps.mayManage(subject, organization) &&
     deps.isMember(target.userId, organization) &&
     isActiveAuthorization(delegation, organization.enterpriseAffiliationVersion ?? 0)
-  if (subject !== target.userId && !deps.mayManage(subject, issuer) && !delegated) return
+  if (subject !== target.userId && !(issuer && deps.mayManage(subject, issuer)) && !delegated)
+    return
   const row = await store.readTransaction(target.transactionId)
   if (
     !row ||

@@ -26,4 +26,4 @@ points/
 | contracts/persistence.ts     | 出站 Port 與資料協定                  |
 
 
-[Finance 財務治理候選](../finance/CONTEXT.md) 以根預算啟用發放治理，使用 Points 具名同作用域交易及來源回執；不建立第二帳本。
+[Finance 財務治理](../finance/CONTEXT.md) 以根預算啟用發放治理，使用 Points 具名同作用域交易及來源回執；不建立第二帳本。

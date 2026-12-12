@@ -50,5 +50,10 @@ export interface BudgetDependencies {
       }
     | undefined
   >
+  /** Minimal lifecycle facts, used only after the original funding parent is authorized. */
+  repositoryState(
+    scope: TransactionScope,
+    id: string,
+  ): Promise<{ ownerId: string; ownerGeneration: number; archived: boolean } | undefined>
   mayManage(actor: string, ownership: Ownership): boolean
 }

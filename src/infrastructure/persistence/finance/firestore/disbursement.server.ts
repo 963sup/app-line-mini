@@ -39,6 +39,17 @@ export function firestoreDisbursements(scope: TransactionScope): DisbursementSto
         nextCursor: docs.length > 30 ? docs[29]!.id : null,
       }
     },
+    async listOwn(beneficiaryId, after) {
+      let query = collection
+        .where('beneficiaryId', '==', beneficiaryId)
+        .orderBy(FieldPath.documentId())
+      if (after) query = query.startAfter(after)
+      const { docs } = await transaction.get(query.limit(31))
+      return {
+        records: docs.slice(0, 30).map((doc) => doc.data() as Disbursement),
+        nextCursor: docs.length > 30 ? docs[29]!.id : null,
+      }
+    },
     create(record) {
       transaction.create(ref(record.enterpriseId, record.id), {
         ...record,

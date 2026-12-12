@@ -22,10 +22,12 @@ Finance 從當前來源快照判斷組織資格，並固定申請的 Repository 
 
 已具名的核准費用彙總 `summarize` 接受至多 30 筆明確申報引用，逐筆沿用單筆讀取的組織成員、來源完全讀權、申報人或核銷者資格及固定收據查核。只統計仍可讀的核准申報，依原幣回傳件數與十進位最小貨幣單位字串。彙總涵蓋提供的引用。
 
-## budget（候選）
+## budget
 
 Budget 以 enterpriseId、可選 organizationId、可選 repositoryId、當前歸附及庫所有權世代唯一定位。capacity、allocated（尚未收回的直接子層額度，包含其已花費部分）、consumed（本層直接消耗）為非負安全整數，available = capacity - allocated - consumed 不得為負。撥配、收回與歷史回收同時更新父 allocated 和子 capacity，按企業及 requestId 保存不可變回執。歷史額度依原父層 Owner 資格讀取及回收，新世代另建；不能回收已消耗或仍分配的部分。
 
-## disbursement（候選）
+## disbursement
 
 以企業 + UUID 識別財務意圖；固定預算路徑與世代、受益人、數量、用途、申請人及請款的同庫固定收據。Request 由 pending 進入 executed / rejected / withdrawn；Reward 直接 executed。executed 必有 Points 交易 ID，完整沖銷後為 reversed 且保留原 ID、沖銷 ID、原因及操作者。Finance 不保存 Points 餘額或交易副本。批准、獎勵與沖銷同時變更 Budget、Finance 意圖與 Points 來源帳本；任何拒絕或儲存失敗均不部分提交。授權、重送與證據依章程。
+
+原預算歸附／所有權世代及父子版本是普通撥配與回收的共同前置條件。本人歷史只投影既有財務意圖，不複製帳本；原申請人可在失去來源資格後撤回尚未執行的意圖。

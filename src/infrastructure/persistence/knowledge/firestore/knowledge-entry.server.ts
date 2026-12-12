@@ -1,16 +1,17 @@
 import { createHash } from 'node:crypto'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type {
   KnowledgeEntry,
   KnowledgeEntryStore,
 } from '../../../../contexts/knowledge/contracts/persistence.ts'
 
 export function knowledgeEntryStore(
-  db: Firestore,
-  tx: Transaction,
+  scope: TransactionScope,
   { ownerId, repositoryId, id }: { ownerId: string; repositoryId: string; id: string },
   ownerGeneration: number,
 ): KnowledgeEntryStore {
+  const { db, transaction: tx } = firestoreTransaction(scope)
   const key = createHash('sha256')
     .update(JSON.stringify([ownerId, repositoryId, id]))
     .digest('hex')

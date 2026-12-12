@@ -19,7 +19,9 @@ src/infrastructure/integrations/firebase/
 │   │   └── auth.browser.ts
 │   ├── firestore/
 │   │   ├── collection.browser.ts
-│   │   └── firestore.browser.ts
+│   │   ├── firestore.browser.ts
+│   │   ├── snapshot-authority.ts
+│   │   └── use-observed-collection.browser.ts
 │   ├── app.browser.ts
 │   └── emulator.browser.ts
 ├── deployment/
@@ -34,6 +36,7 @@ src/infrastructure/integrations/firebase/
 ├── server/
 │   ├── storage/
 │   │   └── objects.server.ts
+│   ├── environment.server.ts
 │   └── workload-identity.server.ts
 ├── AGENTS.md
 └── README.md
@@ -42,7 +45,7 @@ src/infrastructure/integrations/firebase/
 | 目錄                                 | SDK、使用者與信任邊界                                                                                                                                                                                                     |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `client/`                            | 瀏覽器使用 Firebase Web SDK。設定 site key 的瀏覽器在 App Check 註冊成功後共用 App。IAM 使用 Auth 登入與登出，資料所有者的 Adapter 建立 Firestore 查詢並解碼文件。公開 Web 設定可進入瀏覽器，服務帳戶憑證只在伺服器使用。 |
-| `client/firestore/`                  | 將伺服器確認的 Snapshot 寫入 TanStack DB Collection。快取快照會清除當前檢視；首份伺服器快照重建資料。訂閱取消時停止寫入。呼叫者決定查詢、集合鍵與身分範圍。                                                               |
+| `client/firestore/`                  | 將伺服器確認的 Snapshot 寫入 TanStack DB Collection。快取或包含本機待提交寫入的快照清除當前檢視；下一份權威快照重建資料。訂閱取消時停止寫入。呼叫者決定查詢、集合鍵與身分範圍。                                                               |
 | `admin/`                             | Node 伺服器依專案共用 Admin App。Auth 驗證撤銷狀態、管理帳戶與簽發 token；Firestore 提供資料庫與回呼期間有效的交易範圍。Admin 具 IAM 特權，Context 用例負責操作者及資源授權。                                             |
 | `server/workload-identity.server.ts` | Vercel OIDC 透過 Google STS 與服務帳戶 impersonation 取得短效憑證。Admin App 持有對應的 GoogleAuth 與 Firestore 用戶端，依 App 隔離。                                                                                     |
 | `server/storage/`                    | Repository 檔案 Adapter 經 Cloud Storage JSON API 讀寫物件，以 Admin App 憑證取得短效 access token。上傳以 generation 前置條件防止覆寫。模擬器使用獨立 bucket 與 loopback。                                               |
@@ -55,7 +58,7 @@ src/infrastructure/integrations/firebase/
 
 | 執行環境          | App、憑證與端點                                                                                                                                                                      |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Firebase Emulator | Web 使用具名 `demo-app-line-mini` App。Admin 要求 Auth 與 Firestore 同時指定 loopback。Storage REST 另外檢查 Storage Emulator 位址，使用 `demo-app-line-mini.appspot.com`。          |
+| Firebase Emulator | Web 使用具名 `demo-app-line-mini` App。Admin 在取得 SDK 前要求 Auth、Firestore、Storage 同時指定有效 loopback；Storage REST 使用同一設定及 `demo-app-line-mini.appspot.com`。          |
 | 真機開發          | `line-development` 的 Web SDK 使用 `VITE_FIREBASE_*` 設定。伺服器使用開發專案的 `FIREBASE_PROJECT_ID` 與 ADC；自訂或舊式 Bucket 以 `FIREBASE_STORAGE_BUCKET` 指定。                  |
 | 正式 Web 與伺服器 | Web 使用登記的正式 App，正式網域啟動 reCAPTCHA Enterprise。Vercel 伺服器使用 OIDC 聯合身分，Production 拒絕 Emulator。Storage 預設使用所選專案的 `<projectId>.firebasestorage.app`。 |
 
@@ -128,3 +131,11 @@ LINE 身分交換與 Session 在受信任的伺服器使用 Firebase Admin SDK�
 停止開發服務後，執行 `pnpm verify:firebase`，以全新模擬器驗證身分、規則與瀏覽器流程。[指令表](../../../../package.json)
 
 [Firestore UnitOfWork](admin/firestore/unit-of-work.server.ts) 以 SDK 原生 Transaction 實現 Core 契約；每次嘗試新建作用域、回呼退出即失效，保留 SDK 的提交、回滾、隔離、有限重試及錯誤語意。既有作用域接線使用同一 registry。Firestore 交易依提交時點提供 Serializable Isolation；需以實際負載量測同文件 contention，不以 Emulator 宣稱正式吞吐量。[官方交易隔離](https://firebase.google.com/docs/firestore/transaction-data-contention) · [索引最佳做法](https://firebase.google.com/docs/firestore/best-practices)
+
+同一 [Firestore executor](admin/firestore/unit-of-work.server.ts) 保留 SDK 原生 write transaction（預設有限重試）與 read-only snapshot（不允許寫入）的差異。readFirestoreSnapshot 用於純來源查詢及派送前資格重讀；它不是長期授權快取，也不取代命令提交內的資格查核。Knowledge 的 Application 已持有 UnitOfWork，Repository Issue 編號定位與 LINE Delivery 資格查詢已使用唯讀入口。原生交易基線記錄其餘待遷移 Bootstrap 呼叫。 [實際 Emulator 驗收](../../../../tests/integration/firebase-transaction-boundary.test.ts)
+
+[Storage JSON API](server/storage/objects.server.ts) 沿用原生 ifGenerationMatch=0 及不可變修訂路徑，HTTP 單次媒體操作使用 60 秒期限；下載繼承 HTTP 呼叫者取消，成功下載串流交消費者，其他不需要的本文取消。上傳逾時不代表未建立物件；不隱式重送或刪除可能已被提交引用的物件。既有來源發布及補償契約不變。[Cloud Storage 前置條件](https://cloud.google.com/storage/docs/request-preconditions) · [Storage 驗收](../../../../tests/integration/firebase-storage-boundary.test.ts)
+
+[Server Environment](server/environment.server.ts) 是 Admin App、Firestore、Auth、Storage 與聯合身分的共同伺服器目標解析。完整 loopback 模擬環境、一般雲端 ambient credentials、Vercel 聯合身分為互斥模式；模擬器缺項、無效位址或部署環境使用模擬器立即拒絕。原生 App 維持相同配置生命週期，設定改變需重啟；聯合身分 App 不得回退成 ambient credential。Google Auth 仍負責權杖取得／更新，拒絕已過期或缺少權杖的結果。Web SDK 的 Auth 與 Firestore emulator 依實際 SDK 實例接線，未增加 SDK cache 框架。[Provider 契約](../../../../tests/contract/provider-boundaries.test.ts)
+
+[Snapshot Authority](client/firestore/snapshot-authority.ts) 共用原生 metadata 判定：快取及待提交的本機寫入不代表來源確認。[實際 Web SDK Emulator 驗收](../../../../tests/integration/firebase-client-snapshot-boundary.test.ts) 覆蓋斷線、待提交寫入、Rules 拒絕、重新連線及觀察者清理；正式環境 App Check enforcement、Google WIF 與真機延遲仍需獨立驗收。

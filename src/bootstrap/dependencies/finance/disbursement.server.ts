@@ -6,6 +6,7 @@ import {
   readFinancialPointsReceipt,
 } from '../../../contexts/points/contracts/application.ts'
 import { firestoreDisbursements } from '../../../infrastructure/persistence/finance/firestore/disbursement.server.ts'
+import { accountPublicProfileLabels } from '../../operations/account/collaboration.server.ts'
 import { contentFileRevisionExists } from '../../operations/content/file/read-file-reference.server.ts'
 import { pointsDependencies } from '../points/points.server.ts'
 import { budgetDependencies } from './budget.server.ts'
@@ -18,6 +19,7 @@ export function disbursementDependencies(unitOfWork?: UnitOfWork): DisbursementD
     ...budget,
     disbursements: firestoreDisbursements,
     isMember: isAccountMember,
+    memberLabels: accountPublicProfileLabels,
     evidenceExists: (scope, repositoryId, evidence) =>
       contentFileRevisionExists(scope, repositoryId, evidence.fileId, evidence.revisionId),
     readPointsReceipt: (scope, actor, target) =>

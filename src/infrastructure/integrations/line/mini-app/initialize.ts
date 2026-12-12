@@ -1,9 +1,13 @@
-import { lineEntries, resolveLineEntry } from '../../../../environments/line.ts'
+import { lineEntries, resolveLineEntry, type LineEntry } from '../../../../environments/line.ts'
 import type { Liff } from '@line/liff'
 
 let initialization: Promise<Liff> | undefined
+let initializedEntry: LineEntry | undefined
 
-function initializeLiff(start: (sdk: Liff) => Promise<void>) {
+function initializeLiff(entry: LineEntry, start: (sdk: Liff) => Promise<void>) {
+  if (initializedEntry !== undefined && initializedEntry !== entry)
+    throw Error('LINE LIFF 入口已變更，請由對應入口重新開啟')
+  initializedEntry = entry
   initialization ??= import('@line/liff')
     .then(async ({ default: sdk }) => {
       await start(sdk)
@@ -11,6 +15,7 @@ function initializeLiff(start: (sdk: Liff) => Promise<void>) {
     })
     .catch((error) => {
       initialization = undefined
+      initializedEntry = undefined
       throw error
     })
   return initialization
@@ -18,9 +23,13 @@ function initializeLiff(start: (sdk: Liff) => Promise<void>) {
 
 /** Run after hydration, before changing the LIFF callback URL. */
 export async function miniAppSdk() {
-  const entry = resolveLineEntry(new URLSearchParams(window.location.search).get('lineEntry'))
+  const hint = new URLSearchParams(window.location.search).get('lineEntry')
+  const entry =
+    hint !== null && Object.hasOwn(lineEntries, hint)
+      ? resolveLineEntry(hint)
+      : (initializedEntry ?? resolveLineEntry(hint))
   const mockLine = __FIREBASE_LOCAL__
-  return initializeLiff(async (sdk) => {
+  return initializeLiff(entry, async (sdk) => {
     if (mockLine) {
       const { initMock } = await import('../../../../../mocks/line/mini-app/init-mock')
       await initMock(sdk)

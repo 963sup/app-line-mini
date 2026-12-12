@@ -1416,7 +1416,8 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
               ],
             ],
             ['Points 審批', 'review', ['finance.request.approve', 'finance.request.reject']],
-            ['Points 獎勵', 'reward', ['finance.reward.grant']],
+            ['Points 獎勵', 'reward', ['finance.reward.recipients', 'finance.reward.grant']],
+            ['本人財務歷史', 'history', ['finance.request.history']],
             [
               'Points 對帳',
               'reconcile',

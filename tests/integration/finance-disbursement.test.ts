@@ -48,7 +48,13 @@ test('財務預算、請款、獎勵與沖銷共同提交；拒絕、重送、�
   const evidence = { fileId: 'receipt', revisionId: 'revision' }
   await db.doc('fileRevisions/revision').set({ repositoryId, fileId: evidence.fileId, version: 1 })
   const budget = async (subject: string, input: object) => {
-    const data = v.parse(budgetContract.input, { expectedSubject: subject, enterpriseId, ...input })
+    const data = v.parse(budgetContract.input, {
+      expectedSubject: subject,
+      enterpriseId,
+      affiliationVersion: 1,
+      ownerGeneration: 'repositoryId' in input ? 1 : 0,
+      ...input,
+    })
     return v.parse(budgetContract.outputFor(data), await budgetForActor({ subject }, data, budgets))
   }
   const move = async (subject: string, input: object, deps = finance) => {
@@ -280,4 +286,38 @@ test('財務預算、請款、獎勵與沖銷共同提交；拒絕、重送、�
     'ok',
   )
   await assertState(400, 100, 100, 5)
+  const recipients = await move(delegate, { action: 'recipients' })
+  assert.ok('recipients' in recipients && recipients.recipients.some((row) => row.id === member))
+  assert.equal((await move(member, { action: 'recipients' })).status, 'forbidden')
+  const pending = { ...claim, id: randomUUID() }
+  assert.equal((await move(member, pending)).status, 'ok')
+  await db.doc('repositories/' + repositoryId).update({ ownerGeneration: 2 })
+  assert.equal(
+    (await move(delegate, { action: 'approve', id: pending.id, version: 1 })).status,
+    'forbidden',
+  )
+  const history = await move(member, { action: 'history' })
+  assert.ok('records' in history && history.records.some((row) => row.id === pending.id))
+  assert.ok(
+    history.records.every(
+      (row) => row.beneficiaryId === member && !('evidence' in row) && !('decidedBy' in row),
+    ),
+  )
+  assert.deepEqual(await move(member, { action: 'reconcile', id: claim.id }), {
+    status: 'ok',
+    reconciliation: 'matched',
+  })
+  assert.equal(
+    (await move(other, { action: 'withdraw', id: pending.id, version: 1 })).status,
+    'forbidden',
+  )
+  assert.equal(
+    (await move(member, { action: 'withdraw', id: pending.id, version: 1 })).status,
+    'ok',
+  )
+  const after = await move(member, { action: 'history' })
+  assert.ok(
+    'records' in after &&
+      after.records.some((row) => row.id === pending.id && row.state === 'withdrawn'),
+  )
 })

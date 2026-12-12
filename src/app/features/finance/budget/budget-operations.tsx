@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '../../../feedback/failure-text'
 import {
   contract,
@@ -36,13 +37,12 @@ function BudgetAction({
 }: {
   subject: string
   target: FinancialTarget
-  action: Exclude<Action, 'list'>
+  action: Exclude<Action, 'list' | 'readHistorical' | 'recover'>
   onCommitted?: () => Promise<unknown>
 }) {
   const cache = useQueryClient()
-  const historical = action === 'readHistorical' || action === 'recover'
   const rootOnly = action === 'create' || action === 'adjust'
-  const childOnly = action === 'allocate' || action === 'reclaim' || historical
+  const childOnly = action === 'allocate' || action === 'reclaim'
   const validScope =
     (!rootOnly || !target.organizationId) && (!childOnly || !!target.organizationId)
   const parent = target.repositoryId
@@ -52,13 +52,13 @@ function BudgetAction({
   const current = useQuery({
     queryKey: [...budgetQueryScope(subject), target],
     queryFn: () => run({ data: { ...base, action: 'read' } }),
-    enabled: validScope && !historical,
+    enabled: validScope,
     retry: false,
   })
   const parentQuery = useQuery({
     queryKey: [...budgetQueryScope(subject), parent],
     queryFn: () => run({ data: { expectedSubject: subject, ...parent, action: 'read' } }),
-    enabled: validScope && !historical && childOnly,
+    enabled: validScope && childOnly,
     retry: false,
   })
   const [inputError, setInputError] = useState(false)
@@ -71,14 +71,16 @@ function BudgetAction({
     },
   })
   const budget = current.data && 'budget' in current.data ? current.data.budget : undefined
+  const generation =
+    budget ?? (current.data && 'affiliationVersion' in current.data ? current.data : undefined)
   const parentBudget =
     parentQuery.data && 'budget' in parentQuery.data ? parentQuery.data.budget : undefined
   if (!validScope) return <p>請選擇符合此操作的企業或下層預算範圍。</p>
   function reread() {
     void current.refetch()
-    if (childOnly && !historical) void parentQuery.refetch()
+    if (childOnly) void parentQuery.refetch()
   }
-  const result = historical ? mutation.data : current.data
+  const result = current.isFetching || current.isError ? undefined : current.data
   const record = result && 'budget' in result ? result.budget : undefined
   return (
     <section aria-label={labels[action]} className="ui-panel grid min-w-0 gap-3">
@@ -100,12 +102,12 @@ function BudgetAction({
           </dd>
         </dl>
       )}
-      {!historical && current.data && current.data.status !== 'ok' && (
+      {current.data && current.data.status !== 'ok' && (
         <p role="status">
           {current.data.status === 'not-found' ? '此範圍尚無預算' : failureText(current.data)}
         </p>
       )}
-      {!historical && (
+      {
         <Button
           variant="outline"
           type="button"
@@ -114,8 +116,8 @@ function BudgetAction({
         >
           重新讀取預算
         </Button>
-      )}
-      {parentBudget && childOnly && !historical && (
+      }
+      {parentBudget && childOnly && (
         <p>
           上層可用額度{' '}
           {parentQuery.data && 'available' in parentQuery.data ? parentQuery.data.available : '—'} P
@@ -131,23 +133,7 @@ function BudgetAction({
             const number = (key: string) => Number(fields.get(key))
             const common = { ...base, action }
             let input: unknown
-            if (historical) {
-              const identity = {
-                ...common,
-                affiliationVersion: number('affiliationVersion'),
-                ownerGeneration: number('ownerGeneration'),
-              }
-              input =
-                action === 'readHistorical'
-                  ? identity
-                  : {
-                      ...identity,
-                      amount: number('amount'),
-                      version: number('version'),
-                      parentVersion: number('parentVersion'),
-                      requestId: crypto.randomUUID(),
-                    }
-            } else if (action === 'create')
+            if (action === 'create')
               input = { ...common, amount: number('amount'), requestId: crypto.randomUUID() }
             else if (action === 'adjust')
               input = {
@@ -161,6 +147,8 @@ function BudgetAction({
                 ...common,
                 amount: number('amount'),
                 version: budget?.version ?? 0,
+                affiliationVersion: generation?.affiliationVersion,
+                ownerGeneration: generation?.ownerGeneration,
                 parentVersion: parentBudget?.version,
                 requestId: crypto.randomUUID(),
               }
@@ -174,38 +162,7 @@ function BudgetAction({
               建立後，此企業的新積分發放必須使用指定預算。
             </p>
           )}
-          {historical && (
-            <>
-              <label className="grid gap-1">
-                原歸附世代
-                <Input name="affiliationVersion" type="number" min={0} step={1} required />
-              </label>
-              <label className="grid gap-1">
-                原所有權世代
-                <Input
-                  name="ownerGeneration"
-                  type="number"
-                  min={0}
-                  step={1}
-                  defaultValue={0}
-                  required
-                />
-              </label>
-            </>
-          )}
-          {action === 'recover' && (
-            <>
-              <label className="grid gap-1">
-                原預算版本
-                <Input name="version" type="number" min={1} step={1} required />
-              </label>
-              <label className="grid gap-1">
-                原父層版本
-                <Input name="parentVersion" type="number" min={1} step={1} required />
-              </label>
-            </>
-          )}
-          {action !== 'readHistorical' && (
+          {
             <label className="grid gap-1">
               Points 數量
               <Input
@@ -217,23 +174,23 @@ function BudgetAction({
                 required
               />
             </label>
-          )}
+          }
           <Button
             type="submit"
             disabled={
               mutation.isPending ||
               mutation.isError ||
-              (!historical &&
-                (current.isFetching ||
-                  current.isError ||
-                  !current.data ||
-                  (action === 'create'
-                    ? current.data.status !== 'not-found'
-                    : action === 'adjust'
-                      ? !budget
-                      : !parentBudget ||
-                        parentQuery.isFetching ||
-                        (action === 'reclaim' && !budget))))
+              current.isFetching ||
+              current.isError ||
+              !current.data ||
+              (action === 'create'
+                ? current.data.status !== 'not-found'
+                : action === 'adjust'
+                  ? !budget
+                  : !parentBudget ||
+                    parentQuery.isFetching ||
+                    (action === 'reclaim' && !budget) ||
+                    !generation)
             }
           >
             {labels[action]}
@@ -262,97 +219,318 @@ function BudgetAction({
       {mutation.data && mutation.data.status !== 'ok' && (
         <p role="alert">{failureText(mutation.data)}</p>
       )}
-      {current.isError && !historical && <p role="alert">{failureText(current.error)}</p>}
-      {parentQuery.isError && childOnly && !historical && (
-        <p role="alert">{failureText(parentQuery.error)}</p>
-      )}
+      {current.isError && <p role="alert">{failureText(current.error)}</p>}
+      {parentQuery.isError && childOnly && <p role="alert">{failureText(parentQuery.error)}</p>}
     </section>
   )
 }
 
-/** Bounded source listing, including historical allocations, without a client rollup. */
-function BudgetList({ subject, target }: { subject: string; target: FinancialTarget }) {
-  const [generation, setGeneration] = useState('')
-  const [selection, setSelection] = useState<{ affiliationVersion?: number }>()
+/** Select a funded child by source record; the recovery command uses the observed versions. */
+function BudgetList({
+  subject,
+  target,
+  action,
+  onCommitted,
+}: {
+  subject: string
+  target: FinancialTarget
+  action: 'list' | 'readHistorical' | 'recover'
+  onCommitted?: () => Promise<unknown>
+}) {
+  const cache = useQueryClient()
+  const [started, setStarted] = useState(false)
+  const [oldParent, setOldParent] = useState(false)
+  const [generation, setGeneration] = useState<number>()
+  const [rootAfter, setRootAfter] = useState<string>()
   const [after, setAfter] = useState<string>()
-  const query = useQuery({
-    queryKey: [...budgetQueryScope(subject), 'allocations', target, selection, after ?? null],
-    enabled: !!selection && !target.repositoryId,
+  const [selectedKey, setSelectedKey] = useState('')
+  const parent = {
+    enterpriseId: target.enterpriseId,
+    ...(target.organizationId && { organizationId: target.organizationId }),
+  }
+  const base = { expectedSubject: subject, ...parent }
+  const root = useQuery({
+    queryKey: [
+      ...budgetQueryScope(subject),
+      'historical-parents',
+      target.enterpriseId,
+      rootAfter ?? null,
+    ],
+    enabled: !!target.organizationId && oldParent,
     queryFn: () =>
-      run({ data: { ...target, expectedSubject: subject, action: 'list', ...selection, after } }),
+      run({
+        data: {
+          expectedSubject: subject,
+          enterpriseId: target.enterpriseId,
+          action: 'list',
+          after: rootAfter,
+        },
+      }),
     retry: false,
   })
-  if (target.repositoryId) return <p>請選擇企業或組織父層預算。</p>
-  const result = query.data && 'records' in query.data ? query.data : undefined
+  const query = useQuery({
+    queryKey: [
+      ...budgetQueryScope(subject),
+      'allocations',
+      parent,
+      generation ?? null,
+      after ?? null,
+    ],
+    enabled: started && (!oldParent || generation !== undefined),
+    queryFn: () =>
+      run({ data: { ...base, action: 'list', affiliationVersion: generation, after } }),
+    retry: false,
+  })
+  const result =
+    query.data && 'records' in query.data && !query.isFetching && !query.isError
+      ? query.data
+      : undefined
+  const rowKey = (row: NonNullable<typeof result>['records'][number]) =>
+    JSON.stringify([
+      row.budget.organizationId,
+      row.budget.repositoryId,
+      row.budget.affiliationVersion,
+      row.budget.ownerGeneration,
+    ])
+  const rows =
+    result?.records.filter(
+      (row) => !target.repositoryId || row.budget.repositoryId === target.repositoryId,
+    ) ?? []
+  const selected = rows.find((row) => rowKey(row) === selectedKey)
+  const mutation = useMutation({
+    mutationFn: (data: BudgetInput) => run({ data }),
+    onSuccess: async (value) => {
+      if (value.status === 'ok' && 'receipt' in value) {
+        await cache.invalidateQueries({ queryKey: budgetQueryScope(subject) })
+        await onCommitted?.()
+      }
+    },
+  })
+  const historical = action !== 'list'
+  function changePage(next?: string) {
+    setAfter(next)
+    setSelectedKey('')
+    mutation.reset()
+  }
   return (
-    <section className="ui-panel grid min-w-0 gap-3" aria-label="下層預算清單">
-      <form
-        className="grid gap-2"
-        onSubmit={(event) => {
-          event.preventDefault()
-          setAfter(undefined)
-          setSelection(generation.trim() ? { affiliationVersion: Number(generation) } : {})
-        }}
-      >
-        {target.organizationId && (
-          <label className="grid gap-1">
-            原歸附世代（留空為目前世代）
-            <Input
-              type="number"
-              min={0}
-              step={1}
-              value={generation}
-              onChange={(e) => {
-                setGeneration(e.target.value)
-                setSelection(undefined)
-              }}
-            />
-          </label>
-        )}
-        <Button type="submit" disabled={query.isFetching}>
-          查詢下層預算
+    <section className="ui-panel grid min-w-0 gap-3" aria-label={labels[action]}>
+      <p className="text-sm text-muted-foreground">
+        以實際父層撥配紀錄為準；版本及歸屬世代由系統帶入。
+      </p>
+      {target.organizationId && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={mutation.isPending}
+          onClick={() => {
+            setOldParent(!oldParent)
+            setGeneration(undefined)
+            setStarted(false)
+            changePage()
+          }}
+        >
+          {oldParent ? '使用現行組織預算' : '選擇歷史組織預算'}
         </Button>
-      </form>
+      )}
+      {oldParent && (
+        <>
+          {root.data && 'records' in root.data && (
+            <label className="grid gap-1">
+              原組織預算
+              <NativeSelect
+                value={generation ?? ''}
+                onChange={(e) => {
+                  setGeneration(e.target.value === '' ? undefined : Number(e.target.value))
+                  setStarted(false)
+                  changePage()
+                }}
+              >
+                <NativeSelectOption value="">選擇原世代</NativeSelectOption>
+                {root.data.records
+                  .filter((row) => row.budget.organizationId === target.organizationId)
+                  .map(({ budget }) => (
+                    <NativeSelectOption
+                      key={budget.affiliationVersion}
+                      value={budget.affiliationVersion}
+                    >
+                      世代 {budget.affiliationVersion} · 核定 {budget.capacity} P
+                    </NativeSelectOption>
+                  ))}
+              </NativeSelect>
+            </label>
+          )}
+          {root.data && 'nextCursor' in root.data && root.data.nextCursor && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                setRootAfter(
+                  root.data && 'nextCursor' in root.data
+                    ? (root.data.nextCursor ?? undefined)
+                    : undefined,
+                )
+              }
+            >
+              下一頁歷史組織
+            </Button>
+          )}
+          {root.data && root.data.status !== 'ok' && <p role="alert">{failureText(root.data)}</p>}
+          {root.isError && <p role="alert">{failureText(root.error)}</p>}
+        </>
+      )}
+      <Button
+        type="button"
+        onClick={() => {
+          setStarted(true)
+          changePage()
+          if (started) void query.refetch()
+        }}
+        disabled={query.isFetching || mutation.isPending || (oldParent && generation === undefined)}
+      >
+        查詢下層預算
+      </Button>
       {query.isFetching && <p role="status">載入下層預算…</p>}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {query.data && query.data.status !== 'ok' && <p role="alert">{failureText(query.data)}</p>}
-      {result && (
+      {result && !historical && (
         <ul className="resource-list">
-          {result.records.map(({ budget, available }) => (
-            <li
-              className="resource-list-row grid gap-1 text-sm"
-              key={JSON.stringify([
-                budget.enterpriseId,
-                budget.organizationId,
-                budget.repositoryId,
-                budget.affiliationVersion,
-                budget.ownerGeneration,
-              ])}
-            >
+          {rows.map((row) => (
+            <li className="resource-list-row grid gap-1 text-sm" key={rowKey(row)}>
               <p className="break-all font-medium">
-                {budget.repositoryId ?? budget.organizationId}
+                {row.budget.repositoryId ?? row.budget.organizationId}
               </p>
               <p>
-                核定 {budget.capacity} P · 下層 {budget.allocated} P · 本層直接消耗{' '}
-                {budget.consumed} P
+                核定 {row.budget.capacity} P · 下層 {row.budget.allocated} P · 本層直接消耗{' '}
+                {row.budget.consumed} P
               </p>
               <p>
-                可用 {available} P · 版本 {budget.version} · 原世代 {budget.affiliationVersion}/
-                {budget.ownerGeneration}
+                可用 {row.available} P · 原世代 {row.budget.affiliationVersion}/
+                {row.budget.ownerGeneration}
               </p>
             </li>
           ))}
         </ul>
       )}
-      {result && !result.records.length && <p>此頁無直接撥配紀錄。</p>}
+      {result && historical && (
+        <label className="grid gap-1">
+          原撥配紀錄
+          <NativeSelect
+            value={selectedKey}
+            disabled={mutation.isPending || mutation.isError}
+            onChange={(e) => {
+              setSelectedKey(e.target.value)
+              mutation.reset()
+            }}
+          >
+            <NativeSelectOption value="">選擇原撥配</NativeSelectOption>
+            {rows.map((row) => (
+              <NativeSelectOption value={rowKey(row)} key={rowKey(row)}>
+                {row.budget.repositoryId ?? row.budget.organizationId} ·{' '}
+                {row.budget.affiliationVersion}/{row.budget.ownerGeneration} · {row.available} P
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </label>
+      )}
+      {result && rows.length === 0 && <p>此頁無直接撥配紀錄。</p>}
+      {selected && historical && (
+        <form
+          className="grid gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            const b = selected.budget
+            const identity = {
+              expectedSubject: subject,
+              enterpriseId: b.enterpriseId,
+              organizationId: b.organizationId,
+              repositoryId: b.repositoryId,
+              affiliationVersion: b.affiliationVersion,
+              ownerGeneration: b.ownerGeneration,
+            }
+            const data = v.safeParse(
+              contract.input,
+              action === 'readHistorical'
+                ? { ...identity, action }
+                : {
+                    ...identity,
+                    action,
+                    amount: Number(new FormData(e.currentTarget).get('amount')),
+                    version: b.version,
+                    parentVersion: result?.parentVersion,
+                    requestId: crypto.randomUUID(),
+                  },
+            )
+            if (data.success) mutation.mutate(data.output)
+          }}
+        >
+          <p>
+            原核定 {selected.budget.capacity} P · 可用 {selected.available} P
+          </p>
+          {action === 'recover' && (
+            <label className="grid gap-1">
+              Points 數量
+              <Input
+                name="amount"
+                type="number"
+                min={1}
+                max={selected.available}
+                step={1}
+                required
+              />
+            </label>
+          )}
+          <Button
+            type="submit"
+            disabled={
+              mutation.isPending ||
+              mutation.isError ||
+              (action === 'recover' && selected.available === 0)
+            }
+          >
+            {labels[action]}
+          </Button>
+        </form>
+      )}
+      {mutation.data?.status === 'ok' && 'budget' in mutation.data && (
+        <p role="status">
+          原核定 {mutation.data.budget.capacity} P · 可用 {mutation.data.available} P · 已消耗{' '}
+          {mutation.data.budget.consumed} P
+        </p>
+      )}
+      {mutation.data?.status === 'ok' && 'receipt' in mutation.data && (
+        <p role="status">操作已完成 · 回執 {mutation.data.receipt.requestId}</p>
+      )}
+      {mutation.data && mutation.data.status !== 'ok' && (
+        <p role="alert">{failureText(mutation.data)}</p>
+      )}
+      {mutation.isError && (
+        <>
+          <p role="alert">{failureText(mutation.error)}</p>
+          {mutation.variables && (
+            <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
+              重送原操作
+            </Button>
+          )}
+        </>
+      )}
       <div className="flex flex-wrap gap-2">
-        {selection && (
-          <Button type="button" variant="outline" onClick={() => void query.refetch()}>
+        {started && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={mutation.isPending || mutation.isError}
+            onClick={() => void query.refetch()}
+          >
             重新讀取清單
           </Button>
         )}
         {after && (
-          <Button type="button" variant="outline" onClick={() => setAfter(undefined)}>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={mutation.isPending || mutation.isError}
+            onClick={() => changePage()}
+          >
             第一頁
           </Button>
         )}
@@ -360,7 +538,8 @@ function BudgetList({ subject, target }: { subject: string; target: FinancialTar
           <Button
             type="button"
             variant="outline"
-            onClick={() => setAfter(result.nextCursor ?? undefined)}
+            disabled={mutation.isPending || mutation.isError}
+            onClick={() => changePage(result.nextCursor ?? undefined)}
           >
             下一頁
           </Button>
@@ -399,10 +578,16 @@ export function BudgetOperations({
           </Button>
         ))}
       </div>
-      {action === 'list' && (
-        <BudgetList key={JSON.stringify([subject, target])} subject={subject} target={target} />
+      {(action === 'list' || action === 'readHistorical' || action === 'recover') && (
+        <BudgetList
+          key={JSON.stringify([subject, target, action])}
+          subject={subject}
+          target={target}
+          action={action}
+          onCommitted={onCommitted}
+        />
       )}
-      {action && action !== 'list' && (
+      {action && action !== 'list' && action !== 'readHistorical' && action !== 'recover' && (
         <BudgetAction
           key={JSON.stringify([subject, target, action])}
           subject={subject}

@@ -46,6 +46,8 @@ const adjust = v.object({
 })
 const allocate = v.object({
   ...child,
+  affiliationVersion: count,
+  ownerGeneration: count,
   action: v.literal('allocate'),
   amount,
   version: count,
@@ -54,6 +56,8 @@ const allocate = v.object({
 })
 const reclaim = v.object({
   ...child,
+  affiliationVersion: count,
+  ownerGeneration: count,
   action: v.literal('reclaim'),
   amount,
   version: amount,
@@ -83,6 +87,7 @@ const budgetRecord = v.object({
   version: amount,
 })
 const readOutput = v.union([
+  v.object({ status: v.literal('not-found'), affiliationVersion: count, ownerGeneration: count }),
   failure,
   v.object({ status: v.literal('ok'), budget: budgetRecord, available: count }),
 ])
@@ -92,6 +97,7 @@ const listOutput = v.union([
     status: v.literal('ok'),
     records: v.array(v.object({ budget: budgetRecord, available: count })),
     nextCursor: v.nullable(v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))),
+    parentVersion: amount,
   }),
 ])
 const writeOutput = v.union([

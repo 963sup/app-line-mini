@@ -1,6 +1,6 @@
 # Finance 開發導覽
 
-個人費用草稿、申報、原幣金額、固定收據及獨立人工核銷。Points First 財務治理候選從 [章程](CONTEXT.md)、[模型](model.md) 與 [Ports](ports.md) 進入；Points 維持唯一帳本。
+個人費用草稿、申報、原幣金額、固定收據及獨立人工核銷。Points First 財務治理從 [章程](CONTEXT.md)、[模型](model.md) 與 [Ports](ports.md) 進入；Points 維持唯一帳本。
 
 **責任邊界：** Content 持有收據版次；群聊報帳不是核銷或結算，外部付款未由本域實現。
 

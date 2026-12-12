@@ -1,10 +1,11 @@
-import { HTTPFetchError, type LineBotClient } from '@line/bot-sdk'
+import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
+import { acceptedLineRetry, lineRetryWindowMs } from '../delivery/retry-protocol.server.ts'
 import type { ConversationSummary } from '../../../../../contexts/conversation/contracts/index.ts'
 import { deliveryRetryKey, deliveryOutbox } from '../delivery/outbox.server.ts'
 
 /** 摘要只推送給已通過授權的 LINE 使用者，群組回覆不得附上本文。 */
 export async function deliverConversationSummary(
-  client: Pick<LineBotClient, 'pushMessage'>,
+  client: Pick<RuntimeMessagingClient, 'pushMessage'>,
   userId: string,
   destination: string,
   eventId: string,
@@ -15,7 +16,7 @@ export async function deliverConversationSummary(
   if (!/^U[0-9a-f]{32}$/i.test(userId)) throw new Error('摘要需要私訊接收者')
   const key = deliveryRetryKey(['conversation-summary', destination, eventId])
   // LINE 重送可能晚於 key 的有效期；舊 Webhook 不得重開派送。
-  if (eventTime <= Date.now() - 86_340_000) return false
+  if (eventTime <= Date.now() - lineRetryWindowMs) return false
   const messages = summary?.topics.map(({ title, detail, sources }) => ({
     type: 'text' as const,
     text:
@@ -38,12 +39,7 @@ export async function deliverConversationSummary(
   try {
     await client.pushMessage(delivery.request, key)
   } catch (error) {
-    if (
-      !(error instanceof HTTPFetchError) ||
-      error.status !== 409 ||
-      !error.headers.has('x-line-accepted-request-id')
-    )
-      throw error
+    if (!acceptedLineRetry(error)) throw error
   }
   await outbox.acceptInline(key)
   return true

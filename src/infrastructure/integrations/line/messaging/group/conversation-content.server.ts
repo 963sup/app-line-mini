@@ -1,38 +1,32 @@
 import { conversationMediaByteLimit } from '../../../../../contexts/conversation/contracts/index.ts'
 import { serverEnv } from '../../../../../environments/server.server.ts'
-import { HTTPFetchError } from '@line/bot-sdk'
-import { botClient } from '../client.server.ts'
+import { readBoundedBody } from '../../../../http/request/bounded-body.server.ts'
+import { discardUpstreamBody, upstreamResponse } from '../../../../http/request/upstream.server.ts'
+import { lineSimulatorOrigin } from '../../config/api-origin.server.ts'
 
-/** 只使用驗簽來源的 LINE 訊息 ID。外部提供者的網址不屬於此下載契約。 */
+/** The pinned SDK Blob method has no cancellation argument. Use the same native LINE
+ * data endpoint through the bounded HTTP transport for this read-only operation.
+ * Only the signed message ID is used; external media URLs are not accepted.
+ */
 export async function downloadConversationContent(
   id: string,
   byteLimit = conversationMediaByteLimit,
 ) {
-  if (!serverEnv('LINE_CHANNEL_ACCESS_TOKEN')?.trim())
-    return { blocked: 'missing-credential' as const }
-  const client = await botClient()
-  const content = await client.getMessageContentWithHttpInfo(id).catch((error: unknown) => {
-    if (!(error instanceof HTTPFetchError)) throw error
-    if (error.status === 404 || error.status === 410) return null
-    if (error.status >= 400 && error.status < 500 && ![408, 409, 429].includes(error.status))
-      return { blocked: error.status }
-    // SDK 例外含完整回應標頭及本文；提供可重送診斷時只傳遞平台狀態碼。
-    throw Error('LINE 內容下載失敗（HTTP ' + error.status + '）')
-  })
-  if (!content || 'blocked' in content) return content
-  const { body, httpResponse } = content
-  // LINE 轉碼中的語音可能回傳 202；讓 Webhook 重送，不能把空內容標成解析完成。
-  if (httpResponse.status !== 200) {
-    body.destroy()
-    throw Error('LINE 媒體尚未就緒（' + httpResponse.status + '）')
-  }
-  const chunks: Buffer[] = []
-  let length = 0
-  for await (const chunk of body) {
-    const bytes = Buffer.from(chunk)
-    length += bytes.length
-    if (length > byteLimit) return null
-    chunks.push(bytes)
-  }
-  return Buffer.concat(chunks, length)
+  const token = serverEnv('LINE_CHANNEL_ACCESS_TOKEN')?.trim()
+  if (!token) return { blocked: 'missing-credential' as const }
+  const origin = lineSimulatorOrigin() ?? 'https://api-data.line.me'
+  const response = await upstreamResponse(
+    origin + '/v2/bot/message/' + encodeURIComponent(id) + '/content',
+    {
+      headers: { Authorization: 'Bearer ' + token },
+    },
+  )
+  const status = response.status
+  if (status === 200) return readBoundedBody(response, byteLimit)
+  await discardUpstreamBody(response)
+  if (status === 404 || status === 410) return null
+  if (status >= 400 && status < 500 && ![408, 409, 429].includes(status)) return { blocked: status }
+  // LINE may return 202 while a media conversion is still processing.
+  if (response.ok) throw Error('LINE 媒體尚未就緒（' + status + '）')
+  throw Error('LINE 內容下載失敗（HTTP ' + status + '）')
 }

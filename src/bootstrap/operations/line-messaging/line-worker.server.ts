@@ -1,5 +1,5 @@
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
-import { botClient } from '../../../infrastructure/integrations/line/messaging/client.server.ts'
+import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import { processCommand } from '../../../infrastructure/integrations/line/messaging/chat/command.server.ts'
 import {
   lineReply,
@@ -12,8 +12,8 @@ import { sendLineDelivery } from './line-delivery.server.ts'
 export type LineJob = 'command' | 'reply' | 'outbox'
 
 export function lineJobProcessor(job: LineJob, entries: ChatEntry[]) {
-  let client: Awaited<ReturnType<typeof botClient>> | undefined
-  const connection = async () => (client ??= await botClient())
+  let client: Awaited<ReturnType<typeof runtimeMessagingClient>> | undefined
+  const connection = async () => (client ??= runtimeMessagingClient())
   const db = adminFirestore()
   const inbox = openInbox(db)
   return job === 'command'

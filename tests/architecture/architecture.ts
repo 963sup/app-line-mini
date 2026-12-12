@@ -671,6 +671,30 @@ function checkPresentationCalls(value: unknown, location: string) {
   for (const child of Object.values(node)) checkPresentationCalls(child, location)
 }
 
+/** Raw server provider requests use the shared single-attempt HTTP transport.
+ * Detect direct native fetch calls, including conventional global member access.
+ * SDK-internal requests and browser adapters have their own runtime boundary.
+ */
+export function checkProviderHttpBoundary(value: unknown, location: string) {
+  if (
+    !/^infrastructure\/integrations\/.+\.server\.ts$/.test(location) ||
+    !value ||
+    typeof value !== 'object'
+  )
+    return
+  const node = value as Expression
+  if (node.type === 'CallExpression') {
+    const member = node.callee?.computed ? node.callee.property?.value : node.callee?.property?.name
+    const globalMember =
+      ['globalThis', 'global'].includes(node.callee?.object?.name ?? '') && member === 'fetch'
+    assert.ok(
+      node.callee?.name !== 'fetch' && !globalMember,
+      location + ' provider HTTP must use upstream/upstreamResponse',
+    )
+  }
+  for (const child of Object.values(node)) checkProviderHttpBoundary(child, location)
+}
+
 /** A migration baseline records existing native openings only. New openings and stale allowances both fail. */
 export function checkBootstrapTransactionBoundary(
   source: string,
@@ -817,6 +841,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     )
       checkPresentationCalls(parsed.program, source)
     if (layer === 'core') checkCoreEffects(parsed.program, source)
+    checkProviderHttpBoundary(parsed.program, source)
     const lineAt = sourceLines(content)
     const imports = new Set<string>()
     edges.set(file, imports)
@@ -1065,6 +1090,15 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       }
       assert.ok(production(destination), message + ' 生產程式不可匯入測試')
       const destinationName = localName(destination)
+      if (
+        !typeOnly &&
+        destinationName === 'infrastructure/integrations/line/messaging/client.server.ts'
+      )
+        assert.ok(
+          source.startsWith('infrastructure/integrations/line/messaging/rich-menu/'),
+          message +
+            ' LINE runtime 必須使用 bounded runtime-client；原生 SDK client 僅保留管理發布入口',
+        )
       // TanStack emits a router type augmentation alongside its generated routes.
       if (
         source === generatedRouteTree &&

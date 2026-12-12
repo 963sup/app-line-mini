@@ -1,3 +1,4 @@
+import { upstream } from '../../../../http/request/upstream.server.ts'
 import { lineApiOrigin } from '../../config/api-origin.server.ts'
 // The MINI App notifier endpoints are not part of @line/bot-sdk.
 export type NotificationSession = {
@@ -11,22 +12,25 @@ export function serviceMessages(channelAccessToken: string | (() => Promise<stri
   async function post(path: string, body: object): Promise<NotificationSession> {
     const token =
       typeof channelAccessToken === 'string' ? channelAccessToken : await channelAccessToken()
-    const response = await fetch(lineApiOrigin() + '/message/v3/notifier/' + path, {
-      method: 'POST',
-      signal: AbortSignal.timeout(5000),
-      redirect: 'error',
-      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    if (!response.ok) throw response.status
+    const response = await upstream(
+      lineApiOrigin() + '/message/v3/notifier/' + path,
+      {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      },
+      undefined,
+      5000,
+    )
     const value = await response.json()
     if (
       typeof value?.notificationToken !== 'string' ||
       typeof value?.sessionId !== 'string' ||
       !value.sessionId ||
-      !Number.isInteger(value.expiresIn) ||
+      !Number.isSafeInteger(value.expiresIn) ||
       value.expiresIn < 0 ||
-      !Number.isInteger(value.remainingCount) ||
+      !Number.isSafeInteger(Date.now() + value.expiresIn * 1000) ||
+      !Number.isSafeInteger(value.remainingCount) ||
       value.remainingCount < 0 ||
       (value.remainingCount > 0 && value.expiresIn > 0 && !value.notificationToken)
     )

@@ -17,12 +17,16 @@ const BudgetOperations = lazy(async () => ({
 const DisbursementOperations = lazy(async () => ({
   default: (await import('../../features/finance/disbursement')).DisbursementOperations,
 }))
+const PersonalFinancialHistory = lazy(async () => ({
+  default: (await import('../../features/finance/disbursement')).PersonalFinancialHistory,
+}))
 const EvidencePicker = lazy(async () => ({
   default: (await import('../../features/content/file')).RepositoryEvidencePicker,
 }))
 export type FinancialMode =
   | 'budget'
   | 'allocation'
+  | 'history'
   | 'request'
   | 'review'
   | 'review-and-reward'
@@ -93,14 +97,20 @@ export function FinancialOperationsWorkspace({
       : mode === 'review'
         ? (['list', 'approve', 'reject'] as const)
         : mode === 'review-and-reward'
-          ? (['list', 'approve', 'reject', 'grant'] as const)
+          ? (['list', 'approve', 'reject', 'recipients', 'grant'] as const)
           : mode === 'reward'
-            ? (['grant', 'read', 'reverse'] as const)
+            ? (['recipients', 'grant', 'read', 'reverse'] as const)
             : mode === 'ledger' && ledgerView === 'records'
               ? (['list', 'read'] as const)
               : mode === 'reconcile'
                 ? (['list', 'reconcile', 'reverse'] as const)
                 : []
+  if (mode === 'history')
+    return (
+      <Suspense fallback={<p role="status">載入本人歷史…</p>}>
+        <PersonalFinancialHistory subject={subject} />
+      </Suspense>
+    )
   return (
     <section className="ui-panel grid min-w-0 gap-3" aria-label="Points 財務範圍">
       <h2>Points 財務操作</h2>

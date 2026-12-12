@@ -41,6 +41,12 @@ const grant = v.object({
 const read = v.object({ ...recordScope, action: v.literal('read') })
 const reconcile = v.object({ ...recordScope, action: v.literal('reconcile') })
 const list = v.object({ ...actor, action: v.literal('list'), after: v.optional(transactionId) })
+const history = v.object({
+  expectedSubject: id,
+  action: v.literal('history'),
+  after: v.optional(transactionId),
+})
+const recipients = v.object({ ...actor, action: v.literal('recipients'), after: v.optional(id) })
 const approve = v.object({ ...recordScope, action: v.literal('approve'), version })
 const reject = v.object({ ...recordScope, action: v.literal('reject'), version })
 const withdraw = v.object({ ...recordScope, action: v.literal('withdraw'), version })
@@ -86,7 +92,36 @@ const reconciliationOutput = v.union([
     reconciliation: v.picklist(['matched', 'mismatch', 'not-executed']),
   }),
 ])
+const historyRecord = v.omit(record, [
+  'submittedBy',
+  'evidence',
+  'decidedBy',
+  'reversedBy',
+  'reversalReason',
+])
+const historyOutput = v.union([
+  failure,
+  v.object({
+    status: v.literal('ok'),
+    records: v.array(historyRecord),
+    nextCursor: v.nullable(transactionId),
+  }),
+])
+const recipientsOutput = v.union([
+  failure,
+  v.object({
+    status: v.literal('ok'),
+    recipients: v.array(v.object({ id, name: v.string() })),
+    nextCursor: v.nullable(id),
+  }),
+])
 const actions = {
+  history: { operationId: 'finance.request.history', input: history, output: historyOutput },
+  recipients: {
+    operationId: 'finance.reward.recipients',
+    input: recipients,
+    output: recipientsOutput,
+  },
   submit: { operationId: 'finance.request.submit', input: submit, output: recordOutput },
   read: { operationId: 'finance.request.read', input: read, output: recordOutput },
   reconcile: {
@@ -106,6 +141,8 @@ export const contract = {
   authentication: 'required',
   actions,
   input: v.variant('action', [
+    history,
+    recipients,
     submit,
     read,
     list,

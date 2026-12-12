@@ -11,6 +11,7 @@ type Job = {
     | 'sent'
     | 'rejected'
     | 'expired'
+    | 'unconfirmed'
     | 'done'
     | 'authentication-required'
     | 'failed'
@@ -20,6 +21,7 @@ type Job = {
   position: number
   available: number
   attempts: number
+  replyAttempted?: boolean
 }
 type Lease = { id: string; available: number }
 
@@ -72,7 +74,14 @@ export function openInbox(db: Firestore) {
         const job = record.data() as Job | undefined
         if (!job || job.state !== state || job.available > now) continue
         if (state === 'pending' && (job.received <= now - 55_000 || !job.token)) {
-          transaction.update(record.ref, { state: 'expired', token: null, payload: null })
+          transaction.update(record.ref, {
+            state:
+              job.replyAttempted || (job.replyAttempted === undefined && job.attempts > 0)
+                ? 'unconfirmed'
+                : 'expired',
+            token: null,
+            payload: null,
+          })
           continue
         }
         if (state === 'command' && job.attempts >= 8) {
@@ -81,7 +90,11 @@ export function openInbox(db: Firestore) {
         }
         const available = now + (state === 'command' ? 30_000 : 10_000)
         const attempts = job.attempts + 1
-        transaction.update(record.ref, { available, attempts })
+        transaction.update(record.ref, {
+          available,
+          attempts,
+          ...(state === 'pending' && { replyAttempted: true }),
+        })
         return { ...job, id: record.id, available, attempts }
       }
       return undefined
@@ -139,7 +152,12 @@ export function openInbox(db: Firestore) {
           if (command.delivery !== 'reply') return { state: 'done', token: null, payload: null }
           if (!current.token || current.received <= at - 55_000)
             return { state: 'expired', token: null, payload: null }
-          return { state: 'pending', available: at, payload: { type: 'text', text } }
+          return {
+            state: 'pending',
+            available: at,
+            replyAttempted: false,
+            payload: { type: 'text', text },
+          }
         },
         clock,
       )
@@ -185,6 +203,7 @@ export function openInbox(db: Firestore) {
             received: now,
             available: now,
             attempts: 0,
+            ...(!job.command && { replyAttempted: false }),
             position: index,
           } satisfies Job)
         }
@@ -206,6 +225,7 @@ export function openInbox(db: Firestore) {
         received: now,
         available: now,
         attempts: 0,
+        replyAttempted: false,
         position: 0,
       } satisfies Job)
       return ref.id
@@ -218,11 +238,12 @@ export function openInbox(db: Firestore) {
           token: job.token,
           available: job.available,
           message: job.payload as messagingApi.Message,
+          previouslyAttempted: job.replyAttempted ?? job.attempts > 1,
         }) ||
         undefined
       )
     },
-    finish(job: Lease, state: 'sent' | 'rejected', clock = Date.now) {
+    finish(job: Lease, state: 'sent' | 'rejected' | 'unconfirmed', clock = Date.now) {
       return withLease(job, 'pending', () => ({ state, token: null, payload: null }), clock)
     },
   }

@@ -31,6 +31,8 @@ export type BudgetOperation = BudgetScope &
     | { action: 'adjust'; amount: number; version: number; requestId: string }
     | {
         action: 'allocate' | 'reclaim'
+        affiliationVersion: number
+        ownerGeneration: number
         amount: number
         parentVersion: number
         version: number
@@ -100,7 +102,12 @@ export function operateBudget(actor: string, input: BudgetOperation, deps: Budge
           )
         })
         .map((budget) => ({ budget, available: availableBudget(budget) }))
-      return { status: 'ok' as const, records, nextCursor: page.nextCursor }
+      return {
+        status: 'ok' as const,
+        records,
+        nextCursor: page.nextCursor,
+        parentVersion: parent.version,
+      }
     }
     const historical = action === 'readHistorical' || action === 'recover'
     if (!historical && organizationId && organization?.enterpriseId !== enterpriseId)
@@ -124,7 +131,11 @@ export function operateBudget(actor: string, input: BudgetOperation, deps: Budge
             : !enterpriseOwner
     )
       return forbidden
-    const repository = repositoryId ? await deps.repository(tx, repositoryId, actor) : undefined
+    const repository = repositoryId
+      ? historical
+        ? await deps.repositoryState(tx, repositoryId)
+        : await deps.repository(tx, repositoryId, actor)
+      : undefined
     if (
       !historical &&
       repositoryId &&
@@ -155,6 +166,11 @@ export function operateBudget(actor: string, input: BudgetOperation, deps: Budge
           repository.ownerGeneration !== ownerGeneration ||
           repository.archived))
     if (action === 'recover' && !frozen) return conflict
+    if (
+      (action === 'allocate' || action === 'reclaim') &&
+      (input.affiliationVersion !== affiliationVersion || input.ownerGeneration !== ownerGeneration)
+    )
+      return conflict
     const store = deps.store(tx)
     const current = await store.read(target, affiliationVersion, ownerGeneration)
     if (
@@ -168,7 +184,9 @@ export function operateBudget(actor: string, input: BudgetOperation, deps: Budge
     if (action === 'read' || action === 'readHistorical')
       return current
         ? { status: 'ok' as const, budget: current, available: availableBudget(current) }
-        : notFound
+        : action === 'read'
+          ? { status: 'not-found' as const, affiliationVersion, ownerGeneration }
+          : notFound
     if (!Number.isSafeInteger(input.amount) || input.amount <= 0) return invalid
     const parentScope = parentBudgetScope(target)
     const parent = parentScope

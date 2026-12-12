@@ -42,7 +42,15 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
     .doc('repositories/' + repositoryId)
     .set({ ownerId: organizationId, ownerGeneration: 1, name: 'Repo', visibility: 'private' })
   const run = async (subject: string, input: Record<string, unknown>) => {
-    const data = v.parse(contract.input, { enterpriseId, expectedSubject: subject, ...input })
+    const data = v.parse(contract.input, {
+      enterpriseId,
+      expectedSubject: subject,
+      ...(['allocate', 'reclaim'].includes(String(input.action)) && {
+        affiliationVersion: 1,
+        ownerGeneration: input.repositoryId ? 1 : 0,
+      }),
+      ...input,
+    })
     return v.parse(contract.outputFor(data), await budgetForActor({ subject }, data, dependencies))
   }
   const read = async (subject: string, scope: Record<string, unknown> = {}) => {
@@ -152,6 +160,8 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
     organizationId: chosen,
     repositoryId,
     amount: 10,
+    affiliationVersion: 1,
+    ownerGeneration: 1,
     version: 2,
     parentVersion: 3,
     requestId: randomUUID(),
@@ -195,7 +205,14 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
   assert.equal(recovered.status, 'ok')
   assert.deepEqual(await run(orgOwner, recovery), recovered)
   assert.equal((await read(orgOwner, { organizationId: chosen })).available, 800)
-  const newRepo = { ...repoAllocation, amount: 100, parentVersion: 4, requestId: randomUUID() }
+  const newRepo = {
+    ...repoAllocation,
+    amount: 100,
+    parentVersion: 4,
+    requestId: randomUUID(),
+    ownerGeneration: 2,
+  }
+  assert.equal((await run(orgOwner, { ...newRepo, ownerGeneration: 1 })).status, 'conflict')
   assert.equal((await run(orgOwner, newRepo)).status, 'ok')
   assert.equal(
     (await read(orgOwner, { organizationId: chosen, repositoryId })).budget.ownerGeneration,

@@ -45,6 +45,11 @@ export function FinancePage({ view }: { view: keyof typeof labels }) {
           }
         />
       </Suspense>
+      {view === 'applications' && (
+        <Suspense fallback={<p role="status">載入本人財務歷史…</p>}>
+          <FinancialOperationsWorkspace subject={subject} accounts={[]} mode="history" />
+        </Suspense>
+      )}
       {view === 'applications' ? (
         <ConversationToolsPage key={subject} view="expenses" />
       ) : view === 'budget' ? null : (

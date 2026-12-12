@@ -10,6 +10,10 @@ export interface DisbursementStore {
     beneficiaryId: string | undefined,
     after?: string,
   ): Promise<{ records: Disbursement[]; nextCursor: string | null }>
+  listOwn(
+    beneficiaryId: string,
+    after?: string,
+  ): Promise<{ records: Disbursement[]; nextCursor: string | null }>
   create(record: Disbursement): void | Promise<void>
   save(record: Disbursement): void | Promise<void>
 }
@@ -32,6 +36,10 @@ export interface DisbursementDependencies extends BudgetDependencies {
     repositoryId: string,
     evidence: FixedEvidence,
   ): Promise<boolean>
+  memberLabels(
+    scope: TransactionScope,
+    ids: readonly string[],
+  ): Promise<ReadonlyMap<string, { displayName?: string }>>
   readPointsReceipt(
     scope: TransactionScope,
     actor: string,

@@ -364,3 +364,56 @@ test('managed service sessions authorize the subject and serialize rotation acro
     assert.equal((await notify(userId)).remainingCount, remaining)
   await assert.rejects(notify(userId))
 })
+
+test('bounded runtime client and official SDK interoperate on the same simulator retry key', async (t) => {
+  const { runtimeMessagingClient, verifyRuntimeBotDestination } =
+    await import('../../src/infrastructure/integrations/line/messaging/runtime-client.server.ts')
+  const { acceptedLineRetry } =
+    await import('../../src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts')
+  const origin = await startLineFixtures(t)
+  const previous = process.env.LINE_CHANNEL_ACCESS_TOKEN
+  process.env.LINE_CHANNEL_ACCESS_TOKEN = botToken
+  t.after(() => {
+    if (previous === undefined) delete process.env.LINE_CHANNEL_ACCESS_TOKEN
+    else process.env.LINE_CHANNEL_ACCESS_TOKEN = previous
+  })
+  const runtime = runtimeMessagingClient()
+  const bot = messagingClient(origin)
+  const key = randomUUID()
+  const payload = { to: userId, messages }
+  await runtime.pushMessage(payload, key)
+  await assert.rejects(bot.pushMessage(payload, key), acceptedLineRetry)
+  await assert.rejects(runtime.pushMessage(payload, key), acceptedLineRetry)
+  assert.equal((await bot.getMessageQuotaConsumption()).totalUsage, 1)
+  await verifyRuntimeBotDestination((await bot.getBotInfo()).userId)
+  await runtime.replyMessage({ replyToken: 'runtime-fixture-reply', messages })
+  await assert.rejects(
+    runtime.replyMessage({ replyToken: 'runtime-fixture-reply', messages }),
+    (error) => error instanceof HTTPFetchError && error.status === 400,
+  )
+})
+
+test('outbox retains an unproven retry conflict as unconfirmed', async (t) => {
+  const { deliveryOutbox, processDelivery } =
+    await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
+  const { runtimeMessagingClient } =
+    await import('../../src/infrastructure/integrations/line/messaging/runtime-client.server.ts')
+  const db = firestoreTest(t)
+  const previous = process.env.LINE_CHANNEL_ACCESS_TOKEN
+  process.env.LINE_CHANNEL_ACCESS_TOKEN = 'fixture-token'
+  t.after(() => {
+    if (previous === undefined) delete process.env.LINE_CHANNEL_ACCESS_TOKEN
+    else process.env.LINE_CHANNEL_ACCESS_TOKEN = previous
+  })
+  const queue = deliveryOutbox(db)
+  const key = randomUUID()
+  await queue.enqueue(key, { method: 'pushMessage', request: { to: userId, messages } }, Date.now())
+  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 409 }))
+  try {
+    assert.equal(await processDelivery(queue, runtimeMessagingClient()), true)
+    assert.equal(fetch.mock.callCount(), 1)
+    assert.equal(await queue.status(key), 'unconfirmed')
+  } finally {
+    fetch.mock.restore()
+  }
+})

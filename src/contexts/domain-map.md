@@ -78,7 +78,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Content      | 獨立文字公告、庫內檔案及不可變版次                                                       | Repository 資源授權、Contract 履約認定及知識發布                | [章程](content/CONTEXT.md) · [詞彙](content/language.md)           |
 | Analytics    | 組織可見資源觀測口徑與計數                                                               | 來源業務事實、財務對帳及 Explore 搜尋                           | [章程](analytics/CONTEXT.md) · [詞彙](analytics/language.md)       |
 | Schedule     | 正式單次行程與時間承諾                                                                   | 期限、聊天提案、Notification 派送時間                           | [章程](schedule/CONTEXT.md) · [詞彙](schedule/language.md)         |
-| Finance      | 具同庫固定收據的組織費用及獨立核銷；預算、撥配與 Points 財務治理候選                                                       | Points 餘額與交易、聊天報帳列、履約認定、外部金流                                  | [章程](finance/CONTEXT.md) · [詞彙](finance/language.md)           |
+| Finance      | 具同庫固定收據的組織費用及獨立核銷；預算、撥配與 Points 財務治理                                                       | Points 餘額與交易、聊天報帳列、履約認定、外部金流                                  | [章程](finance/CONTEXT.md) · [詞彙](finance/language.md)           |
 | Knowledge    | 固定主張、證據驗證、發布與撤回                                                           | Wiki 修訂、群聊摘要、附件原檔、搜尋索引                         | [章程](knowledge/CONTEXT.md) · [詞彙](knowledge/language.md)       |
 | Points       | 企業積分計畫、組織委派、個人餘額與不可變交易                                             | Account 成員／成就、IAM 授權及 Finance 金額                     | [章程](points/CONTEXT.md) · [詞彙](points/language.md)             |
 

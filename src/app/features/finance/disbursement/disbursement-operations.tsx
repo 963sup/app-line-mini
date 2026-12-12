@@ -11,8 +11,11 @@ import {
 } from '../../../../contexts/finance/contracts/operations/disbursement/disbursement.contract'
 import { run } from '../../../../routes/functions/finance/disbursement/disbursement.functions'
 
-type Target = Pick<DisbursementInput, 'enterpriseId' | 'organizationId' | 'repositoryId'>
-type Action = DisbursementInput['action']
+type Target = Pick<
+  Exclude<DisbursementInput, { action: 'history' }>,
+  'enterpriseId' | 'organizationId' | 'repositoryId'
+>
+type Action = Exclude<DisbursementInput['action'], 'history'>
 const labels: Record<Action, string> = {
   submit: '提交 Points 請款',
   read: '查閱請款或獎勵',
@@ -21,6 +24,7 @@ const labels: Record<Action, string> = {
   reject: '拒絕請款',
   withdraw: '撤回請款',
   grant: '發放預算獎勵',
+  recipients: '查閱發放對象',
   reverse: '沖銷並返還預算',
   reconcile: '核對來源交易',
 }
@@ -49,16 +53,32 @@ function FinancialAction({
   const cache = useQueryClient()
   const [after, setAfter] = useState<string>()
   const [recordId, setRecordId] = useState('')
+  const [recipientId, setRecipientId] = useState('')
+  const [recipientAfter, setRecipientAfter] = useState<string>()
   const base = { ...target, expectedSubject: subject }
   const decision =
     action === 'approve' || action === 'reject' || action === 'withdraw' || action === 'reverse'
+  const needsRecord = decision || action === 'read' || action === 'reconcile'
+  const roster = useQuery({
+    queryKey: [...disbursementQueryScope(subject), 'recipients', target, recipientAfter ?? null],
+    queryFn: () => run({ data: { ...base, action: 'recipients', after: recipientAfter } }),
+    enabled: action === 'grant' || action === 'recipients',
+    retry: false,
+  })
+  const recipients =
+    roster.data && 'recipients' in roster.data && !roster.isFetching && !roster.isError
+      ? roster.data
+      : undefined
   const list = useQuery({
     queryKey: [...disbursementQueryScope(subject), target, after ?? null],
     queryFn: () => run({ data: { ...base, action: 'list', after } }),
-    enabled: action === 'list' || decision,
+    enabled: action === 'list' || needsRecord,
     retry: false,
   })
-  const records = list.data && 'records' in list.data ? list.data.records : []
+  const records =
+    list.data && 'records' in list.data && !list.isFetching && !list.isError
+      ? list.data.records
+      : []
   const selected = records.find((record) => record.id === recordId)
   const [inputError, setInputError] = useState(false)
   const mutation = useMutation({
@@ -72,7 +92,19 @@ function FinancialAction({
   if (action === 'submit' && (!target.repositoryId || !target.organizationId))
     return <p>成員請款必須選擇組織儲存庫及其固定收據。</p>
   const result = mutation.data && 'record' in mutation.data ? mutation.data.record : undefined
-  const display = (record: NonNullable<typeof result>) => (
+  const display = (
+    record: Pick<
+      NonNullable<typeof result>,
+      | 'id'
+      | 'reason'
+      | 'amount'
+      | 'state'
+      | 'beneficiaryId'
+      | 'version'
+      | 'transactionId'
+      | 'reversalId'
+    >,
+  ) => (
     <div className="grid gap-1 text-sm">
       <p className="font-medium">
         {record.reason} · {record.amount.toLocaleString()} P · {states[record.state]}
@@ -87,7 +119,7 @@ function FinancialAction({
   )
   return (
     <section aria-label={labels[action]} className="ui-panel grid min-w-0 gap-3">
-      {(action === 'list' || decision) && (
+      {(action === 'list' || needsRecord) && (
         <>
           {list.isFetching && <p role="status">載入財務紀錄…</p>}
           {list.isError && <p role="alert">{failureText(list.error)}</p>}
@@ -104,11 +136,12 @@ function FinancialAction({
               ))}
             </ul>
           )}
-          {decision && (
+          {needsRecord && (
             <label className="grid gap-1">
               財務紀錄
               <NativeSelect
                 value={recordId}
+                disabled={mutation.isPending || mutation.isError}
                 onChange={(e) => {
                   setRecordId(e.target.value)
                   mutation.reset()
@@ -137,6 +170,7 @@ function FinancialAction({
               <Button
                 type="button"
                 variant="outline"
+                disabled={mutation.isPending || mutation.isError}
                 onClick={() => {
                   setAfter(undefined)
                   setRecordId('')
@@ -149,6 +183,7 @@ function FinancialAction({
               <Button
                 type="button"
                 variant="outline"
+                disabled={mutation.isPending || mutation.isError}
                 onClick={() => {
                   setAfter(
                     list.data && 'nextCursor' in list.data
@@ -164,7 +199,53 @@ function FinancialAction({
           </div>
         </>
       )}
-      {action !== 'list' && (
+      {(action === 'grant' || action === 'recipients') && (
+        <>
+          {roster.isFetching && <p role="status">載入現行名冊…</p>}
+          {roster.isError && <p role="alert">{failureText(roster.error)}</p>}
+          {roster.data && roster.data.status !== 'ok' && (
+            <p role="alert">{failureText(roster.data)}</p>
+          )}
+          {action === 'recipients' && (
+            <ul className="resource-list">
+              {recipients?.recipients.map((row) => (
+                <li key={row.id} className="resource-list-row">
+                  {row.name}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex gap-2">
+            {recipientAfter && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={mutation.isPending || mutation.isError}
+                onClick={() => {
+                  setRecipientAfter(undefined)
+                  setRecipientId('')
+                }}
+              >
+                第一頁成員
+              </Button>
+            )}
+            {recipients?.nextCursor && (
+              <Button
+                type="button"
+                variant="outline"
+                disabled={mutation.isPending || mutation.isError}
+                onClick={() => {
+                  setRecipientAfter(recipients.nextCursor ?? undefined)
+                  setRecipientId('')
+                }}
+              >
+                下一頁成員
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+      {action !== 'list' && action !== 'recipients' && (
         <form
           className="grid gap-3"
           onSubmit={(e) => {
@@ -196,22 +277,29 @@ function FinancialAction({
                 version: selected?.version,
                 ...(action === 'reverse' && { reason: string('reason') }),
               }
-            else input = { ...common, id: string('id') }
+            else input = { ...common, id: selected?.id }
             const parsed = v.safeParse(contract.input, input)
             setInputError(!parsed.success)
             if (parsed.success) mutation.mutate(parsed.output)
           }}
         >
-          {(action === 'read' || action === 'reconcile') && (
-            <label className="grid gap-1">
-              財務意圖 ID
-              <Input name="id" required />
-            </label>
-          )}
           {action === 'grant' && (
             <label className="grid gap-1">
-              受益用戶 ID
-              <Input name="beneficiaryId" required />
+              受益用戶
+              <NativeSelect
+                name="beneficiaryId"
+                value={recipientId}
+                disabled={mutation.isPending || mutation.isError}
+                onChange={(e) => setRecipientId(e.target.value)}
+                required
+              >
+                <NativeSelectOption value="">選擇成員</NativeSelectOption>
+                {recipients?.recipients.map((row) => (
+                  <NativeSelectOption key={row.id} value={row.id}>
+                    {row.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
             </label>
           )}
           {(action === 'submit' || action === 'grant') && (
@@ -239,7 +327,9 @@ function FinancialAction({
             disabled={
               mutation.isPending ||
               mutation.isError ||
-              (decision && !selected) ||
+              (needsRecord && !selected) ||
+              (action === 'grant' &&
+                !recipients?.recipients.some((row) => row.id === recipientId)) ||
               (action === 'submit' && !evidencePicker)
             }
           >

@@ -6,16 +6,20 @@ import {
 } from '../../../domain/disbursement/disbursement.ts'
 import type { DisbursementDependencies } from '../../ports/out/disbursement/disbursement-dependencies.ts'
 
-export type DisbursementOperation = BudgetScope &
-  (
-    | { action: 'submit'; id: string; amount: number; reason: string; evidence: FixedEvidence }
-    | { action: 'grant'; id: string; amount: number; reason: string; beneficiaryId: string }
-    | { action: 'read'; id: string }
-    | { action: 'reconcile'; id: string }
-    | { action: 'list'; after?: string }
-    | { action: 'approve' | 'reject' | 'withdraw'; id: string; version: number }
-    | { action: 'reverse'; id: string; version: number; reason: string }
-  )
+export type DisbursementOperation =
+  | { action: 'history'; after?: string }
+  | (BudgetScope &
+      (
+        | { action: 'submit'; id: string; amount: number; reason: string; evidence: FixedEvidence }
+        | { action: 'grant'; id: string; amount: number; reason: string; beneficiaryId: string }
+        | { action: 'read'; id: string }
+        | { action: 'reconcile'; id: string }
+        | { action: 'list'; after?: string }
+        | { action: 'recipients'; after?: string }
+        | { action: 'approve' | 'reject'; id: string; version: number }
+        | { action: 'withdraw'; id: string; version: number }
+        | { action: 'reverse'; id: string; version: number; reason: string }
+      ))
 
 /** Financial intent, authority and consumption are verified before the source Points operation writes. */
 export function operateDisbursement(
@@ -29,6 +33,36 @@ export function operateDisbursement(
     const conflict = { status: 'conflict' } as const
     const invalid = { status: 'invalid' } as const
     const missing = { status: 'not-found' } as const
+    if (!(await deps.userExists(scope, actor))) return forbidden
+    const store = deps.disbursements(scope)
+    if (input.action === 'history') {
+      const page = await store.listOwn(actor, input.after)
+      return {
+        status: 'ok' as const,
+        records: page.records
+          .filter((row) => row.beneficiaryId === actor)
+          .map((row) => ({
+            enterpriseId: row.enterpriseId,
+            organizationId: row.organizationId,
+            repositoryId: row.repositoryId,
+            id: row.id,
+            affiliationVersion: row.affiliationVersion,
+            ownerGeneration: row.ownerGeneration,
+            kind: row.kind,
+            beneficiaryId: row.beneficiaryId,
+            amount: row.amount,
+            reason: row.reason,
+            state: row.state,
+            version: row.version,
+            submittedAt: row.submittedAt,
+            decidedAt: row.decidedAt,
+            transactionId: row.transactionId,
+            reversalId: row.reversalId,
+            reversedAt: row.reversedAt,
+          })),
+        nextCursor: page.nextCursor,
+      }
+    }
     const { enterpriseId, organizationId, repositoryId, action } = input
     if (
       !enterpriseId.startsWith('enterprise:') ||
@@ -37,7 +71,44 @@ export function operateDisbursement(
       (action === 'submit' && !repositoryId)
     )
       return invalid
-    if (!(await deps.userExists(scope, actor))) return forbidden
+    // The original claimant may close an unpaid intent without gaining current resource authority.
+    if (action === 'withdraw') {
+      const current = await store.read(enterpriseId, input.id)
+      if (
+        !current ||
+        !sameBudgetScope(current, input) ||
+        current.kind !== 'claim' ||
+        current.submittedBy !== actor
+      )
+        return forbidden
+      if (
+        current.state === 'withdrawn' &&
+        current.decidedBy === actor &&
+        current.version === input.version + 1
+      )
+        return { status: 'ok' as const, record: current }
+      if (
+        current.state !== 'pending' ||
+        current.version !== input.version ||
+        !Number.isSafeInteger(current.version + 1)
+      )
+        return conflict
+      const record = {
+        ...current,
+        state: 'withdrawn' as const,
+        version: current.version + 1,
+        decidedBy: actor,
+        decidedAt: now,
+      }
+      await store.save(record)
+      return { status: 'ok' as const, record }
+    }
+    // Own receipts remain verifiable after a resource moves; no other scope data is disclosed.
+    if (action === 'reconcile') {
+      const own = await store.read(enterpriseId, input.id)
+      if (own && own.beneficiaryId === actor && sameBudgetScope(own, input))
+        return reconcileReceipt(own, actor, scope, deps)
+    }
     const enterprise = await deps.ownership(scope, enterpriseId)
     if (!enterprise) return forbidden
     const enterpriseOwner = deps.mayManage(actor, enterprise)
@@ -58,9 +129,22 @@ export function operateDisbursement(
       sameBudgetScope(record, target) &&
       record.affiliationVersion === affiliationVersion &&
       record.ownerGeneration === ownerGeneration
-    const store = deps.disbursements(scope)
     const readable = (record: Disbursement) =>
       matches(record) && (manager || record.beneficiaryId === actor)
+    if (action === 'recipients') {
+      if (!manager || repository?.archived) return forbidden
+      const ids = [...new Set((organization ?? enterprise).members)]
+        .sort()
+        .filter((id) => !input.after || id > input.after)
+        .slice(0, 31)
+      const page = ids.slice(0, 30)
+      const labels = await deps.memberLabels(scope, page)
+      return {
+        status: 'ok' as const,
+        recipients: page.map((id) => ({ id, name: labels.get(id)?.displayName ?? id })),
+        nextCursor: ids.length > 30 ? page[29]! : null,
+      }
+    }
     if (action === 'list') {
       const page = await store.list(
         { ...target, affiliationVersion, ownerGeneration },
@@ -76,53 +160,9 @@ export function operateDisbursement(
     const current = await store.read(enterpriseId, input.id)
     if (current && !readable(current)) return forbidden
     if (action === 'read') return current ? { status: 'ok' as const, record: current } : missing
-    if (action === 'reconcile') {
-      if (!current) return missing
-      if (!current.transactionId)
-        return { status: 'ok' as const, reconciliation: 'not-executed' as const }
-      const receiptScope = {
-        enterpriseId,
-        organizationId,
-        userId: current.beneficiaryId,
-        financeIntentId: current.id,
-      }
-      const original = await deps.readPointsReceipt(scope, actor, {
-        ...receiptScope,
-        transactionId: current.transactionId,
-      })
-      if (!original) return forbidden
-      const valid = original.type === 'grant' && original.delta === current.amount
-      if (!valid) return { status: 'ok' as const, reconciliation: 'mismatch' as const }
-      if (current.state === 'reversed') {
-        if (!current.reversalId)
-          return { status: 'ok' as const, reconciliation: 'mismatch' as const }
-        const reversal = await deps.readPointsReceipt(scope, actor, {
-          ...receiptScope,
-          transactionId: current.reversalId,
-        })
-        if (!reversal) return forbidden
-        return {
-          status: 'ok' as const,
-          reconciliation:
-            reversal.type === 'reverse' &&
-            reversal.delta === -current.amount &&
-            reversal.reversalOf === original.id
-              ? ('matched' as const)
-              : ('mismatch' as const),
-        }
-      }
-      return {
-        status: 'ok' as const,
-        reconciliation: current.state === 'executed' ? ('matched' as const) : ('mismatch' as const),
-      }
-    }
-    if (
-      repository?.archived &&
-      action !== 'reject' &&
-      action !== 'withdraw' &&
-      action !== 'reverse'
-    )
-      return forbidden
+    if (action === 'reconcile')
+      return current ? reconcileReceipt(current, actor, scope, deps) : missing
+    if (repository?.archived && action !== 'reject' && action !== 'reverse') return forbidden
     const output = (record: Disbursement) => ({ status: 'ok' as const, record })
     const budgetStore = deps.store(scope)
     const budget = await budgetStore.read(target, affiliationVersion, ownerGeneration)
@@ -252,15 +292,8 @@ export function operateDisbursement(
       await store.save(reversed)
       return output(reversed)
     }
-    if (
-      current.kind !== 'claim' ||
-      (action === 'withdraw'
-        ? current.submittedBy !== actor
-        : !manager || current.submittedBy === actor)
-    )
-      return forbidden
-    const state: Disbursement['state'] =
-      action === 'approve' ? 'executed' : action === 'reject' ? 'rejected' : 'withdrawn'
+    if (current.kind !== 'claim' || !manager || current.submittedBy === actor) return forbidden
+    const state: Disbursement['state'] = action === 'approve' ? 'executed' : 'rejected'
     if (
       current.state === state &&
       current.decidedBy === actor &&
@@ -307,4 +340,48 @@ export function operateDisbursement(
     await store.save(executed)
     return output(executed)
   })
+}
+
+async function reconcileReceipt(
+  current: Disbursement,
+  actor: string,
+  scope: import('../../../../../core/transaction/scope.ts').TransactionScope,
+  deps: DisbursementDependencies,
+) {
+  if (!current.transactionId)
+    return { status: 'ok' as const, reconciliation: 'not-executed' as const }
+  const receiptScope = {
+    enterpriseId: current.enterpriseId,
+    organizationId: current.organizationId,
+    userId: current.beneficiaryId,
+    financeIntentId: current.id,
+  }
+  const original = await deps.readPointsReceipt(scope, actor, {
+    ...receiptScope,
+    transactionId: current.transactionId,
+  })
+  if (!original) return { status: 'forbidden' } as const
+  const valid = original.type === 'grant' && original.delta === current.amount
+  if (!valid) return { status: 'ok' as const, reconciliation: 'mismatch' as const }
+  if (current.state === 'reversed') {
+    if (!current.reversalId) return { status: 'ok' as const, reconciliation: 'mismatch' as const }
+    const reversal = await deps.readPointsReceipt(scope, actor, {
+      ...receiptScope,
+      transactionId: current.reversalId,
+    })
+    if (!reversal) return { status: 'forbidden' } as const
+    return {
+      status: 'ok' as const,
+      reconciliation:
+        reversal.type === 'reverse' &&
+        reversal.delta === -current.amount &&
+        reversal.reversalOf === original.id
+          ? ('matched' as const)
+          : ('mismatch' as const),
+    }
+  }
+  return {
+    status: 'ok' as const,
+    reconciliation: current.state === 'executed' ? ('matched' as const) : ('mismatch' as const),
+  }
 }

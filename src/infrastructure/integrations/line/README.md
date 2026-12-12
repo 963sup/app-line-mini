@@ -104,7 +104,7 @@ LIFF 每次最多五則；text 不帶 emojis 或 quoteToken，video 不帶 track
 | [`authentication/`](authentication/)                                             | 伺服器提供共用 ID Token 驗證，以原生 `fetch` 呼叫 LINE Login API。`channel-token.server.ts` 提供 SDK Channel Token 客戶端工廠，現有正式入口未匯入該工廠。            |
 | [LINE Login](login/)                                                             | Login 擁有 Channel 設定及 UserInfo；LIFF 管理端使用 Login Channel 憑證。                                                                                             |
 | [`mini-app/`](mini-app/)                                                         | LIFF 初始化、工作階段、分享、送訊、管理端 client、官方入口 URL，以及 Service Message HTTP 協定和通知 Session；browser/server 依具名入口隔離。                        |
-| [`messaging/client.server.ts`](messaging/client.server.ts)                       | 伺服器以 Messaging Channel Access Token 組成 `LineBotClient`。測試模式同時設定訊息、資料與管理 API 的模擬 origin。Channel secret 另由同目錄的設定提供 Webhook 驗簽。 |
+| [Messaging runtime](messaging/runtime-client.server.ts) · [管理 SDK](messaging/client.server.ts) | 正式執行中的 Messaging 操作採有界原生 HTTP；Rich Menu 管理及發布沿用原生 SDK。兩者使用 Messaging Channel 憑證及既有受限模擬 origin。 |
 | [`messaging/webhook/`](messaging/webhook/)                                       | Node HTTP 入站。驗簽、解析 envelope，並將群組或多人聊天指向 Bot 的文字正規化後交給事件選擇與回呼。                                                                   |
 | [`messaging/events/`](messaging/events/) · [`group/`](messaging/group/README.md) | 依聊天室選擇事件及持久化工作，也轉換群組互動、群聊收回與內容事件。群聊媒體與摘要傳輸見群組 Adapter 文件。                                                            |
 | [`messaging/chat/`](messaging/chat/) · [`inbox/`](messaging/inbox/)              | Node worker 領取命令並執行已注入的處理器；聊天 TXT 解析為獨立 browser adapter。收件匣以 Firestore 保存命令與 reply 狀態、租約及重送資料。                            |
@@ -151,7 +151,7 @@ LINE 生產模組的依賴方向朝平台 SDK、基礎工具及同層能力。Ri
 
 一般命令／回覆工作由 [收件匣](messaging/inbox/inbox.server.ts) 寫到 `lineJobs`，以 destination 與 `webhookEventId` 去重。Node [worker 入口](../../../bootstrap/operations/line-messaging/line-worker-entry.server.ts) 分開執行 command、reply 與 outbox。命令工作依來源、事件與操作找回登記處理器，回覆工作沿原 reply token 執行；目前正式 Webhook 僅登記上述個人即時項目與明確的群組處理器。[LINE 收件事件](https://developers.line.biz/en/docs/messaging-api/receiving-messages/) · [LINE 群組與多人聊天室](https://developers.line.biz/en/docs/messaging-api/group-chats/)
 
-Repository 發布 `IssueClosed` → [App 事件接線](../../../bootstrap/events/repository-event-bus.server.ts) → Notification 檢查來源與綁定 → [群組通知組裝](../../../bootstrap/operations/line-messaging/line-group-notifications.server.ts) 在傳入的交易內將群組 push 與固定 retry key 保存到 `lineDeliveries`。Issue 操作後、worker 與排程可觸發同一 [派送入口](../../../bootstrap/operations/line-messaging/line-delivery.server.ts)，在送出前依當下綁定及 Repository 狀態重新檢查資格。outbox 沿用同一請求與 retry key，記錄 LINE 已接受、明確拒絕、待重試或過期；LINE 接受 API 請求後，實際送達仍由 LINE 平台決定。[排程入口](../../../routes/api/internal/retry-repository-events/route.ts) · [LINE API retry key](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/)
+Repository 發布 `IssueClosed` → [App 事件接線](../../../bootstrap/events/repository-event-bus.server.ts) → Notification 檢查來源與綁定 → [群組通知組裝](../../../bootstrap/operations/line-messaging/line-group-notifications.server.ts) 在傳入的交易內將群組 push 與固定 retry key 保存到 `lineDeliveries`。Issue 操作後、worker 與排程可觸發同一 [派送入口](../../../bootstrap/operations/line-messaging/line-delivery.server.ts)，在送出前依當下綁定及 Repository 狀態重新檢查資格。outbox 沿用同一請求與 retry key，記錄 LINE 已接受、明確拒絕、待重試、過期或未確認；LINE 接受 API 請求後，實際送達仍由 LINE 平台決定。[排程入口](../../../routes/api/internal/retry-repository-events/route.ts) · [LINE API retry key](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/)
 
 ## Rich Menu
 
@@ -167,4 +167,14 @@ LINE 原生 Rich Menu 顯示於 Official Account 的一對一聊天。MINI App �
 
 瀏覽器的 [LINE 聊天記錄解析器](messaging/chat/chat-export.browser.ts) 只解析使用者選取的本機 TXT，不依賴服務端 SDK 或憑證。
 
-Conversation 經已驗簽群組事件取得平台訊息 ID。政策核准後，服務端使用 Messaging API Blob Client 下載限量內容；外部媒體 URL 排除。來源解析、重送及真機驗收依[媒體操作指南](../../../../docs/development/line-conversation.md#讓群組附件進入人工把關)。
+Conversation 經已驗簽群組事件取得平台訊息 ID。政策核准後，服務端使用原生 Messaging API Data GET 經共用單次 HTTP 與有界本文讀取下載限量內容；外部媒體 URL 排除。來源解析、重送及真機驗收依[媒體操作指南](../../../../docs/development/line-conversation.md#讓群組附件進入人工把關)。
+
+LINE Login 的 ID Token 驗證、UserInfo 與 MINI App notifier 非 SDK HTTP 接線共用 [upstream](../../http/request/upstream.server.ts) 的一次請求、禁止轉址及原有 5 秒期限。保留各協定的拒絕、失敗與未確認結果；ID Token 的 400/401 仍是明確憑證拒絕，而其他非成功狀態仍為 provider failure。Bot SDK、Webhook 原始位元組驗簽、Retry Key、Reply Token 及 Service Message token rotation 仍使用各自原生契約；不得將 LINE 接受請求視為接收者已收到訊息。 [LINE 驗證](../../../../tests/contract/line-auth.test.ts) · [平台協定](../../../../tests/contract/line-api-contract.test.ts)
+
+[Retry Protocol](messaging/delivery/retry-protocol.server.ts) 統一 inline 與 durable push 的 24 小時 provider window、60 秒安全裕度與非空 accepted-request ID。HTTP 409 本身不構成接受證明，Reply Token 與 notifier token rotation 保留各自語意。[契約驗收](../../../../tests/contract/provider-boundaries.test.ts)
+
+目前鎖定的 Bot SDK 11.4.0 公開 Client Config／FetchRequestConfig 不提供 AbortSignal、請求期限或 custom fetch。實際 runtime 的 [Messaging client](messaging/runtime-client.server.ts) 因此使用固定官方端點及既有 upstream HTTP 邊界：Push／Multicast／Narrowcast／Broadcast 15 秒，Reply／已讀／Bot Info 5 秒，[媒體 GET](messaging/group/conversation-content.server.ts) 20 秒。期限內取消實際 Fetch，不用 Promise.race 假取消。傳輸只接受 provider 2xx 或後續 409 帶接受證明，不把 unused success body 的解析當成派送必要條件；Bot Info 仍有界解析及核對 subject。逾時不能證明未送達，四種可重送方法必須原始 UUID key；Reply 不加 retry key。已領取的 Reply 若曾可能派送，後續 400 或過期只能標為 unconfirmed；未曾領取的新回覆可明確過期。 [原生契約](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/) · [Provider 驗收](../../../../tests/contract/provider-boundaries.test.ts) · [Webhook 驗收](../../../../tests/integration/webhook.test.ts)
+
+管理型 Rich Menu、Channel Token 與 LIFF 管理 SDK 不進入已啟用的 runtime delivery；保留官方 SDK 的既有管理工作流與測試，不重造未接入的管理 API。SDK 的原生傳輸期限限制仍適用管理工作流，屬獨立發布授權與驗收範圍。本次不修改任何會觸發正式 Rich Menu 發布的輸入。[發布輸入](../../../../scripts/line/rich-menu-release-inputs.mjs)
+
+LIFF SDK 在一個文件中依首次選定入口共用初始化；不同入口的明確提示拒絕混用，同文件導覽移除提示不改變身分。Google Maps 與 LIFF 的本機初始化、明確失敗及等待邊界見 [Browser 驗收](../../../../tests/browser/provider-boundaries.spec.ts)。

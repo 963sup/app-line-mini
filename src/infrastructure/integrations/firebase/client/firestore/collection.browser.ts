@@ -1,3 +1,4 @@
+import { isAuthoritativeSnapshot } from './snapshot-authority.ts'
 import { createCollection } from '@tanstack/react-db'
 import { onSnapshot, type Query, type QueryDocumentSnapshot } from 'firebase/firestore'
 
@@ -14,6 +15,7 @@ export function firestoreCollection<T extends { id: string }>(
         failure = undefined
         let stopped = false
         const reject = (error: unknown) => {
+          if (stopped) return
           stopped = true
           failure = error
           begin()
@@ -27,7 +29,7 @@ export function firestoreCollection<T extends { id: string }>(
           { includeMetadataChanges: true },
           (snapshot) => {
             if (stopped) return
-            if (snapshot.metadata.fromCache) {
+            if (!isAuthoritativeSnapshot(snapshot.metadata)) {
               initialized = false
               begin()
               truncate({ markReady: false })

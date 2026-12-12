@@ -55,7 +55,7 @@ export async function loadMapMarker() {
 export const browserKey = clientEnv('VITE_GOOGLE_MAPS_BROWSER_KEY')?.trim()
 let mapsLibrary: Promise<MapsLibrary> | undefined
 
-export function loadMaps(key: string) {
+export function loadMaps(key: string, waitMs = 20_000) {
   const browser = window as MapsWindow
   mapsLibrary ??= new Promise<MapsLibrary>((resolve, reject) => {
     const existing = browser.google?.maps
@@ -72,7 +72,10 @@ export function loadMaps(key: string) {
     script.onload = () => {
       const maps = browser.google?.maps
       if (maps) resolve(maps.importLibrary('maps'))
-      else reject(new Error('Google 地圖初始化失敗'))
+      else {
+        script.remove()
+        reject(new Error('Google 地圖初始化失敗'))
+      }
     }
     script.onerror = () => {
       script.remove()
@@ -83,5 +86,11 @@ export function loadMaps(key: string) {
     mapsLibrary = undefined
     throw error
   })
-  return mapsLibrary
+  // A caller timing out cannot prove that the platform script stopped. Retain the
+  // in-flight attempt, so another view never inserts a duplicate script.
+  const pending = mapsLibrary
+  return new Promise<MapsLibrary>((resolve, reject) => {
+    const timeout = setTimeout(() => reject(new Error('Google 地圖載入逾時')), waitMs)
+    pending.then(resolve, reject).finally(() => clearTimeout(timeout))
+  })
 }

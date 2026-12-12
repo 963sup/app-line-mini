@@ -10,7 +10,10 @@ import {
   accountUserExists,
   readAccountOwnership,
 } from '../../operations/account/collaboration.server.ts'
-import { readRepositorySummary } from '../../operations/repository/collaboration.server.ts'
+import {
+  readRepositorySummary,
+  readRepositoryScopeState,
+} from '../../operations/repository/collaboration.server.ts'
 
 /** Inject current source facts through named contracts in the caller's transaction. */
 export function budgetDependencies(
@@ -22,6 +25,16 @@ export function budgetDependencies(
     userExists: accountUserExists,
     ownership: (scope, id) => readAccountOwnership(id, scope),
     repository: readRepositorySummary,
+    repositoryState: async (scope, id) => {
+      const value = await readRepositoryScopeState(scope, id)
+      return (
+        value && {
+          ownerId: value.ownerId,
+          ownerGeneration: Number(value.incarnation),
+          archived: value.archived,
+        }
+      )
+    },
     mayManage: mayManageOwners,
   }
 }

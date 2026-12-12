@@ -1,6 +1,12 @@
 import { isDeepStrictEqual } from 'node:util'
 import { createHash } from 'node:crypto'
-import { HTTPFetchError, type LineBotClient, type messagingApi } from '@line/bot-sdk'
+import type { messagingApi } from '@line/bot-sdk'
+import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
+import {
+  linePushFailure,
+  lineRetryKeyLifetimeMs,
+  lineRetryWindowMs,
+} from './retry-protocol.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 
 export type Delivery =
@@ -96,7 +102,7 @@ export function deliveryOutbox(db: Firestore) {
         )
         for (const doc of due.docs) {
           const job = doc.data() as Dispatch
-          if (job.firstAttempt !== undefined && job.firstAttempt <= now - 86_340_000) {
+          if (job.firstAttempt !== undefined && job.firstAttempt <= now - lineRetryWindowMs) {
             transaction.update(doc.ref, { state: job.fingerprint ? 'unconfirmed' : 'expired' })
             continue
           }
@@ -149,7 +155,7 @@ export function deliveryOutbox(db: Firestore) {
         if (
           !fingerprint ||
           (job?.fingerprint && job.fingerprint !== fingerprint) ||
-          (job?.firstAttempt !== undefined && job.firstAttempt <= now - 86_340_000)
+          (job?.firstAttempt !== undefined && job.firstAttempt <= now - lineRetryWindowMs)
         ) {
           if (job) tx.update(ref, { state: job.fingerprint ? 'unconfirmed' : 'rejected' })
           return 'stop'
@@ -159,7 +165,7 @@ export function deliveryOutbox(db: Firestore) {
             fingerprint,
             state: 'inline-attempted',
             firstAttempt: now,
-            expiresAt: new Date(now + 86_400_000),
+            expiresAt: new Date(now + lineRetryKeyLifetimeMs),
           })
         else if (!job.fingerprint) tx.update(ref, { fingerprint })
         return 'send'
@@ -192,9 +198,10 @@ export function deliveryOutbox(db: Firestore) {
 export async function processDelivery(
   outbox: ReturnType<typeof deliveryOutbox>,
   connection:
-    | Pick<LineBotClient, Delivery['method']>
+    | Pick<RuntimeMessagingClient, Delivery['method']>
     | (() =>
-        Pick<LineBotClient, Delivery['method']> | Promise<Pick<LineBotClient, Delivery['method']>>),
+        | Pick<RuntimeMessagingClient, Delivery['method']>
+        | Promise<Pick<RuntimeMessagingClient, Delivery['method']>>),
   time: number | (() => number) = Date.now,
   maySend?: (guard: string, delivery: Delivery) => Promise<boolean>,
   resolveDigest?: (location: DigestLocation) => Promise<Delivery | undefined>,
@@ -232,13 +239,7 @@ export async function processDelivery(
         break
     }
   } catch (error) {
-    const status = error instanceof HTTPFetchError ? error.status : 0
-    const accepted =
-      sending &&
-      error instanceof HTTPFetchError &&
-      status === 409 &&
-      error.headers.has('x-line-accepted-request-id')
-    const retry = !status || status >= 500 || status === 429 || status === 408
+    const { status, accepted, retryable: retry } = linePushFailure(error, sending)
     if (!accepted)
       console.warn(
         'LINE delivery failed',
@@ -249,7 +250,13 @@ export async function processDelivery(
     await outbox.settle(
       key,
       attempts,
-      accepted ? 'accepted' : retry ? 'pending' : job.previouslySent ? 'unconfirmed' : 'rejected',
+      accepted
+        ? 'accepted'
+        : retry
+          ? 'pending'
+          : job.previouslySent || (sending && status === 409)
+            ? 'unconfirmed'
+            : 'rejected',
       clock,
     )
     return true
