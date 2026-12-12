@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseSync } from 'vite'
-import { checkBootstrapTransactionBoundary, isReexportsOnly, scanSdkCalls } from './architecture.ts'
+import {
+  checkProviderHttpBoundary,
+  checkBootstrapTransactionBoundary,
+  isReexportsOnly,
+  scanSdkCalls,
+} from './architecture.ts'
 import { literalQueryKeys } from './context-boundaries.ts'
 import { references, loadingBoundaryViolation } from './module-graph.ts'
 
@@ -166,5 +171,24 @@ test('loading boundary rejects transitive static capability imports, not deferre
   assert.deepEqual(
     edges.map((ref) => ref.value),
     ['./immediate'],
+  )
+})
+
+test('provider HTTP boundary rejects direct fetch without banning SDK clients or browser fetch', () => {
+  const provider = 'infrastructure/integrations/line/login/profile.server.ts'
+  for (const expression of ['fetch(url)', 'globalThis.fetch(url)', "global['fetch'](url)"])
+    assert.throws(
+      () => checkProviderHttpBoundary(parseSync('provider.ts', expression).program, provider),
+      /provider HTTP/,
+    )
+  for (const expression of ['upstream(url)', 'client.pushMessage(request, key)'])
+    assert.doesNotThrow(() =>
+      checkProviderHttpBoundary(parseSync('provider.ts', expression).program, provider),
+    )
+  assert.doesNotThrow(() =>
+    checkProviderHttpBoundary(
+      parseSync('browser.ts', 'fetch(url)').program,
+      'infrastructure/integrations/provider/client.browser.ts',
+    ),
   )
 })

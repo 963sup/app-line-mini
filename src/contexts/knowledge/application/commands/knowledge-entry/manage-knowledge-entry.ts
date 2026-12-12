@@ -3,7 +3,10 @@ import {
   type KnowledgeEntryCommand,
   type KnowledgeEntry,
 } from '../../../domain/knowledge-entry/knowledge-entry.ts'
-import type { KnowledgeEntryStore } from '../../ports/out/knowledge-entry/knowledge-entry-store.ts'
+import type {
+  KnowledgeEntryDependencies,
+  KnowledgeEntryStore,
+} from '../../ports/out/knowledge-entry/knowledge-entry-store.ts'
 
 /** Authorization facts and the versioned record must come from the same transaction. */
 export async function manageKnowledgeEntry(
@@ -29,4 +32,27 @@ export async function manageKnowledgeEntry(
   if (next !== current) store.save(next)
   if (next.state === 'withdrawn') return { status: 'ok' } as const
   return { status: 'ok', record: next } as const
+}
+
+/** Application selects the joint consistency boundary; every attempt re-reads source facts. */
+export function operateKnowledgeEntry(
+  subject: string,
+  command: KnowledgeEntryCommand,
+  dependencies: KnowledgeEntryDependencies,
+) {
+  return dependencies.unitOfWork.run(async (scope) => {
+    const repository = await dependencies.repository(scope, command.repositoryId, subject)
+    if (!repository || repository.ownerId !== command.ownerId)
+      return { status: 'not-found' } as const
+    return manageKnowledgeEntry(
+      command,
+      {
+        canManage: repository.ownerAccess?.canManage === true,
+        archived: repository.archived,
+        subject,
+      },
+      dependencies.store(scope, command, repository.ownerGeneration),
+      (ref) => dependencies.evidenceExists(scope, command.repositoryId, ref),
+    )
+  })
 }

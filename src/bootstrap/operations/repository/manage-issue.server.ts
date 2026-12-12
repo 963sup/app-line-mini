@@ -10,7 +10,11 @@ import {
   type ManageIssueCommand,
 } from '../../../contexts/repository/contracts/application.ts'
 import type { RepositoryEventBus } from '../../../contexts/repository/contracts/index.ts'
-import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts'
+import { findRepositoryIssueId } from './collaboration.server.ts'
+import {
+  firestoreUnitOfWork,
+  readFirestoreSnapshot,
+} from '../../../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 
 async function perform(
@@ -56,9 +60,8 @@ async function perform(
   if (command.action === 'create') resolved = command
   else {
     const { issueNumber } = command
-    const id = await db.runTransaction(
-      (transaction) => issues.findIssueId(transaction, command.repositoryId, issueNumber),
-      { readOnly: true },
+    const id = await readFirestoreSnapshot(db, (scope) =>
+      findRepositoryIssueId(scope, command.repositoryId, issueNumber),
     )
     if (!id) return { status: 'not-found' } as const
     resolved = { ...command, id }

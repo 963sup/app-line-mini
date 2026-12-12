@@ -19,7 +19,8 @@ src/infrastructure/integrations/firebase/
 │   │   └── auth.browser.ts
 │   ├── firestore/
 │   │   ├── collection.browser.ts
-│   │   └── firestore.browser.ts
+│   │   ├── firestore.browser.ts
+│   │   └── use-observed-collection.browser.ts
 │   ├── app.browser.ts
 │   └── emulator.browser.ts
 ├── deployment/
@@ -128,3 +129,7 @@ LINE 身分交換與 Session 在受信任的伺服器使用 Firebase Admin SDK�
 停止開發服務後，執行 `pnpm verify:firebase`，以全新模擬器驗證身分、規則與瀏覽器流程。[指令表](../../../../package.json)
 
 [Firestore UnitOfWork](admin/firestore/unit-of-work.server.ts) 以 SDK 原生 Transaction 實現 Core 契約；每次嘗試新建作用域、回呼退出即失效，保留 SDK 的提交、回滾、隔離、有限重試及錯誤語意。既有作用域接線使用同一 registry。Firestore 交易依提交時點提供 Serializable Isolation；需以實際負載量測同文件 contention，不以 Emulator 宣稱正式吞吐量。[官方交易隔離](https://firebase.google.com/docs/firestore/transaction-data-contention) · [索引最佳做法](https://firebase.google.com/docs/firestore/best-practices)
+
+同一 [Firestore executor](admin/firestore/unit-of-work.server.ts) 保留 SDK 原生 write transaction（預設有限重試）與 read-only snapshot（不允許寫入）的差異。readFirestoreSnapshot 用於純來源查詢及派送前資格重讀；它不是長期授權快取，也不取代命令提交內的資格查核。Knowledge 的 Application 已持有 UnitOfWork，Repository Issue 編號定位與 LINE Delivery 資格查詢已使用唯讀入口。原生交易基線記錄其餘待遷移 Bootstrap 呼叫。 [實際 Emulator 驗收](../../../../tests/integration/firebase-transaction-boundary.test.ts)
+
+[Storage JSON API](server/storage/objects.server.ts) 沿用原生 ifGenerationMatch=0 及不可變修訂路徑，HTTP 單次媒體操作使用 60 秒期限；下載繼承 HTTP 呼叫者取消，成功下載串流交消費者，其他不需要的本文取消。上傳逾時不代表未建立物件；不隱式重送或刪除可能已被提交引用的物件。既有來源發布及補償契約不變。[Cloud Storage 前置條件](https://cloud.google.com/storage/docs/request-preconditions) · [Storage 驗收](../../../../tests/integration/firebase-storage-boundary.test.ts)

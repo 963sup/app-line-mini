@@ -168,3 +168,5 @@ LINE 原生 Rich Menu 顯示於 Official Account 的一對一聊天。MINI App �
 瀏覽器的 [LINE 聊天記錄解析器](messaging/chat/chat-export.browser.ts) 只解析使用者選取的本機 TXT，不依賴服務端 SDK 或憑證。
 
 Conversation 經已驗簽群組事件取得平台訊息 ID。政策核准後，服務端使用 Messaging API Blob Client 下載限量內容；外部媒體 URL 排除。來源解析、重送及真機驗收依[媒體操作指南](../../../../docs/development/line-conversation.md#讓群組附件進入人工把關)。
+
+LINE Login 的 ID Token 驗證、UserInfo 與 MINI App notifier 非 SDK HTTP 接線共用 [upstream](../../http/request/upstream.server.ts) 的一次請求、禁止轉址及原有 5 秒期限。保留各協定的拒絕、失敗與未確認結果；ID Token 的 400/401 仍是明確憑證拒絕，而其他非成功狀態仍為 provider failure。Bot SDK、Webhook 原始位元組驗簽、Retry Key、Reply Token 及 Service Message token rotation 仍使用各自原生契約；不得將 LINE 接受請求視為接收者已收到訊息。 [LINE 驗證](../../../../tests/contract/line-auth.test.ts) · [平台協定](../../../../tests/contract/line-api-contract.test.ts)
