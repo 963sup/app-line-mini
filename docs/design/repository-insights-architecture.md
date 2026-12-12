@@ -61,7 +61,7 @@ flowchart LR
 | P1 | Repository Template | POST /repos/{template_owner}/{template_repo}/generate（完整路徑） | repository：明確可複製的內容範圍 |
 | P1 | Topics、Custom Properties | PUT /topics；PATCH /properties/values | repository：受治理分類及型別屬性；先核定需求 |
 | P1 | Commit Status、Checks | POST /statuses/{sha}；POST /check-runs | commits：具名檢查、固定版本、可信結果來源 |
-| P1 | 公開 Workflow 觸發、取消、重跑、Job／Step／Artifact | POST /actions/workflows/{workflow_id}/dispatches；POST /actions/runs/{run_id}/cancel；POST /actions/runs/{run_id}/rerun；GET /actions/runs/{run_id}/jobs；GET /actions/runs/{run_id}/artifacts | actions：依待決 0011 核定首個具名業務 Workflow；保留 Attempt 終態 |
+| P1 | 公開 Workflow 觸發、取消、重跑、Job／Step／Artifact | POST /actions/workflows/{workflow_id}/dispatches；POST /actions/runs/{run_id}/cancel；POST /actions/runs/{run_id}/rerun；GET /actions/runs/{run_id}/jobs；GET /actions/runs/{run_id}/artifacts | actions：依來源 Actions 契約核定首個具名業務 Workflow；保留 Attempt 終態 |
 | P2 | Repository Webhook 訂閱及派送管理 | POST /hooks；GET /hooks/{hook_id}/deliveries | Interaction / Repository：復用來源事件、具名綁定及可靠交付；先核定外部端點政策 |
 
 以上是 Repository 範圍的優先候選清冊，並非 GitHub 全 API 覆蓋率。現有 File/Wiki 版次、Issues、Labels、Milestones、Discussion、IAM、Notification、Project、Contract、內部 Actions 不重造。版本控制已有 Data document、單父 DAG、快轉、Fork、PR；缺少既有 File/Wiki 的分支化、容量演進及完整 Fork 拓撲，屬部分實施而非全新模組。Issue 標題/本文修改、移轉與 PR 共用分類及指派亦須逐項核對現有契約。現有 LINE Webhook 不等同任意 Repository Webhook。
@@ -70,7 +70,7 @@ flowchart LR
 
 現行 HTTP 已有 /api/repositories/$ownerId/$repositoryId/issues、Issue 明細/留言、Actions Run 讀取等；版本控制主要由 RPC 提供。下一步可提供與 GitHub 類似的 /api/repositories/{ownerId}/{repositoryId}/branches、/commits、/compare/{base}...{head}、/forks、/pulls、/contents/{path}、/stats/contributors 等資源路徑。每項輸入、輸出、授權、狀態碼及分頁須有明確契約；舊入口保留，同一意圖共用同一來源用例。GitHub SHA 與本庫 UUID 不能假裝等價；不宣稱 GitHub API 完全相容。
 
-建議先補分支生命週期，再做 PR 審查與保護、分歧合併、Tag/Release；公開 Workflow 依 [0011](../decisions/README.md#decision-0011) 核定。完整 Git Protocol、任意程式 Runner、Package Registry、Pages、程式碼掃描等非目前業務資料治理的必要前提。新增能力均由 Domain → Application/Contracts → 原生交易 → HTTP/RPC → UI → 定向驗收垂直打通，不預建通用框架。
+建議先補分支生命週期，再做 PR 審查與保護、分歧合併、Tag/Release；公開 Workflow 依 [Actions 來源契約](../../src/contexts/repository/domain/actions/README.md) 核定。完整 Git Protocol、任意程式 Runner、Package Registry、Pages、程式碼掃描等非目前業務資料治理的必要前提。新增能力均由 Domain → Application/Contracts → 原生交易 → HTTP/RPC → UI → 定向驗收垂直打通，不預建通用框架。
 
 ## 4. 官方參考
 
@@ -81,7 +81,7 @@ flowchart LR
 
 ## 2026-12-12 範圍裁定與最小實施
 
-使用者排除第 4 Releases、第 7 Checks / Commit Status、第 9 Repository Webhooks；其他選定能力由來源 Domain Module 接入既有 Application、契約、交易及 UI。Actions 依更新後的 [Decision 0011](../decisions/README.md#decision-0011) 進行最小具名工作流，不新增通用 Runner。
+使用者排除第 4 Releases、第 7 Checks / Commit Status、第 9 Repository Webhooks；其他選定能力由來源 Domain Module 接入既有 Application、契約、交易及 UI。Actions 依 [來源契約](../../src/contexts/repository/domain/actions/README.md) 進行最小具名工作流，不新增通用 Runner。
 
 本次實施範圍：Branch lifecycle、單一保護政策、PR 草稿／審查／留言／重開／固定版本更新及資料級雙父合併、Tag、Fork 快轉同步、Topics／Properties／Template，以及公開 Snapshot inventory Workflow。REST 提供資源化讀取及共享版本控制具名寫入入口；Actions 使用獨立 dispatch、enable、disable、cancel、rerun URL。沒有宣稱完整 GitHub API 相容。保留既有容量限制及未版本化 File/Wiki 邊界。
 

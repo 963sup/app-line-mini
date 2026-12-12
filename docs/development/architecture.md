@@ -265,7 +265,7 @@ LINE 是外部平台，不是獨立 Bounded Context。沿用 @line/bot-sdk、@li
 
 [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)按能力、語言及不變量索引各 Context 的模型。Domain 維護純規則及狀態，Application 使用具名 Port 取得事實與提交，Contracts 按實際消費者提供公開型別或 Schema，Bootstrap 接合來源用例及交易。模組目錄、交易與集合的粒度分別由用語、競爭與持久化查詢選擇。
 
-實例包括 Project 的收錄模型與已解析 Item 查詢契約、Repository 的單筆 Issue 與關係圖交易、Contract 的合約基準與固定版本證據。資料整合端使用各來源公開契約。Conversation 依 0022 接管原群聊快照的單一寫入，其他六域的首批責任及現行協作列在決策與 Context Map。[0022](../decisions/README.md#decision-0022) · [Context Map](../../src/contexts/domain-map.md#context-map上下文關係)
+實例包括 Project 的收錄模型與已解析 Item 查詢契約、Repository 的單筆 Issue 與關係圖交易、Contract 的合約基準與固定版本證據。資料整合端使用各來源公開契約。Conversation 持有群聊快照的單一寫入；各域的現行責任及協作以來源章程及 Context Map 為準。[Context Map](../../src/contexts/domain-map.md#context-map上下文關係)
 
 ### 領域模組的開發基線
 
@@ -570,7 +570,7 @@ Webhook 為 Inbound Adapter。使用原始 request body 與服務端 Channel Sec
 
 ## 變更與驗收
 
-按影響範圍選擇既有具名檢查，保存操作、交易與依賴行為的證據。既有歷史遷移及基準數量由 Git 歷史與 [決策索引](../decisions/README.md) 保留；不再為每次變更增設平行架構版本或重複清冊。權責切換維持來源業務契約，不因架構描述宣告已驗收。
+按影響範圍選擇既有具名檢查，保存操作、交易與依賴行為的證據。既有歷史遷移及基準數量由 Git 歷史 保留；不再為每次變更增設平行架構版本或重複清冊。權責切換維持來源業務契約，不因架構描述宣告已驗收。
 
 ## Runtime 協作與領域邊界複核
 

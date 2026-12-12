@@ -60,7 +60,7 @@ Settings 的改名與永久刪除表單共用既有管理用例與 HTTP 入口�
 
 ### 專案項目、已儲存視圖與來源庫關聯
 
-Repository 關聯須符合 Project Owner 且來源庫可寫。草稿名稱先去除空白再檢查長度。Project 清單型別組合可見項目與視圖摘要。[領域實作](domain/project-item/project-item.ts) · [相關構件](domain/repository-link/repository-link.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
+Repository 關聯須符合 Project Owner 且來源庫可寫。草稿名稱先去除空白再檢查長度。Project 清單型別組合可見項目與視圖摘要。[領域實作](domain/project-item/project-item.ts) · [相關構件](domain/repository-link/repository-link.ts) · [交易與驗收](ports.md)
 
 Project Item 草稿建立、轉正、封存及 Project 可見性由已驗證的 POST RPC 接入。草稿建立成功回傳 itemId，轉正與封存沿用同一項目識別。 [Operation 入口與行為驗收](../../../docs/development/operations.md#傳輸入口與意圖的雙向對照)
 
@@ -70,8 +70,12 @@ Project Item 草稿建立、轉正、封存及 Project 可見性由已驗證的 
 
 Project 由 User 或 Organization 擁有，以 Owner 內獨立編號定位，清單與側欄顯示專案名稱。Project 擁有收錄、排序、規劃狀態、Field、View 與草稿；欄位值符合欄位型別，Iteration 僅能引用該欄位定義的期間。跨庫顯示來源庫與 Issue 編號。改來源欄位須經來源用例再授權。同 Owner 的庫頁導覽連結與跨 Owner 的 Issue 收錄獨立維護。關閉可重開，永久刪除保留被引用的來源資源。[收錄與狀態同步](domain/project-item/README.md)
 
-**模組決策。** 保留容器、Item、View 和導覽連結；以草稿轉正檢驗 Project 與 Repository 的分工。待逐專案角色核定後才擴充規劃寫權。[0010](../../../docs/decisions/README.md#decision-0010)
+**模組決策。** 保留容器、Item、View 和導覽連結；以草稿轉正檢驗 Project 與 Repository 的分工。待逐專案角色核定後才擴充規劃寫權。
 
 **能力與事實邊界。** 規劃者在 Project 中收錄、組織及呈現有權工作的來源。專案對 Item 身分、草稿、可見性及視圖負責；來源 Issue 的標題、關閉理由與讀權在查閱當下解析。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
 
 Project 提供群組設定所需的專案識別、Owner 與建立世代。 [群組綁定設計](../../../docs/design/line-group-interaction.md)
+
+## 擴展與生效條件
+
+逐專案角色、個別 Project Grant、欄位及值的可寫範圍尚待核定。規劃操作在 Project 授權，來源 Issue 異動在 Repository 授權；跨域轉正保留兩端資格與原子提交。Todo 優先由來源 Issue 或既有 Project 規劃呈現，不為投影另造可變工作事實。

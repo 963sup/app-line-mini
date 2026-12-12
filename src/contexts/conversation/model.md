@@ -17,7 +17,7 @@
 | 區分事項讀取與完成命令 | [confirmed-tools](domain/confirmed-item/confirmed-tools.ts) 依有效來源投影已確認事項。[移交命令](application/commands/conversation/prepare-conversation-operation.ts)核對該訊息或候選的版本。 | 指定來源、世代、版本及類型才能將結案命令交給 Project 或 Schedule。重送由目的域保留首次完成時間。 |
 | 摘要時段歸入摘要訂閱 | [每日摘要時段](domain/daily-digest/digest-window.ts)供訂閱決策與排程用例共用。摘要從同一份已確認事項投影選取到期項目。 | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。 |
 
-每個政策快照由 Conversation 單一寫入，lineConversations 的實體識別、政策世代和 lineConversationRevocations 的撤權收據沿用既有交易。Interaction 的綁定狀態仍須在交易內查核。[0022](../../../docs/decisions/README.md#decision-0022)
+每個政策快照由 Conversation 單一寫入，lineConversations 的實體識別、政策世代和 lineConversationRevocations 的撤權收據沿用既有交易。Interaction 的綁定狀態仍須在交易內查核。
 
 **相同欄位的不同規則。** 明示訊息和 AI 候選都檢查真實日曆日期。兩者共用本域的日期值規則，但標記行程必須有日期，候選允許未知；明示報帳亦有 AI 候選未提供的幣別與金額。保留各自的輸入型別與來源身分，僅在投影時轉為可顯示的事項。[標記語法](domain/conversation/conversation-item.ts) · [候選欄位](domain/conversation/candidate.ts)
 

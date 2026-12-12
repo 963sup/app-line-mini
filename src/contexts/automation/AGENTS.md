@@ -7,4 +7,4 @@
 - **SHOULD** Verify cross-repository slices using an existing Issue closure fact and one verifiable destination action.
 - **SHOULD NOT** Prebuild a scheduler or workflow DSL for one workflow.
 - **MAY** Publish minimal Run outcomes when actual consumers and compatible contracts are identified.
-- **MUST** Allocate responsibilities to existing follow-up and reminder-trigger modules; follow decision 0022 for follow-up target scope and source eligibility. [Model](model.md) · [Ports](ports.md)
+- **MUST** Allocate responsibilities to existing follow-up and reminder-trigger modules; follow the source charter for follow-up target scope and source eligibility. [Model](model.md) · [Ports](ports.md)

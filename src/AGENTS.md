@@ -16,7 +16,7 @@
 - **MUST** Apply axioms through the distinct responsibilities and static dependency matrices of [Core](core/AGENTS.md), [Contexts](contexts/AGENTS.md), [Bootstrap](bootstrap/AGENTS.md) and [Infrastructure](infrastructure/AGENTS.md). Define invariants before Ports and technology.
 - **MUST** Select the transaction executor by a single consistency boundary. Strongly consistent cross-Context operations share one opaque Transaction Scope through source Ports. Authorization, race conditions and necessary writes cannot be split into non-atomic transactions.
 - **MUST** Reuse Core's technology-neutral transaction protocol and Infrastructure's shared execution mechanism for new or refactored transaction entry points. If a shared contract is missing, establish and verify it with actual consumers first. Do not build a separate transaction framework per Context.
-- **MUST** Progressively converge existing direct native transaction entry points per [0026](../docs/decisions/README.md#decision-0026); do not add or expand exceptions.
+- **MUST** Progressively converge existing direct native transaction entry points per the existing transaction baseline; do not add or expand exceptions.
 
 ## Code comments
 

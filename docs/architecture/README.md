@@ -1,6 +1,6 @@
 # 架構圖面索引
 
-現行規範依 [TanStack Start 架構](../development/architecture.md)、適用的 AGENTS.md、來源 Context 章程及 [架構檢查](../../tests/architecture/architecture.ts)。首批 Context 權威交接依 [Domain Map](../../src/contexts/domain-map.md) 與 [編號決策索引](../decisions/README.md)。
+現行規範依 [TanStack Start 架構](../development/architecture.md)、適用的 AGENTS.md、來源 Context 章程及 [架構檢查](../../tests/architecture/architecture.ts)。首批 Context 權威交接依 [Domain Map](../../src/contexts/domain-map.md)。
 
 ## 圖面與來源
 

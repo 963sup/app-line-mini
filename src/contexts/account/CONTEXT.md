@@ -1,6 +1,6 @@
 # Account
 
-Account 是 LINE 身分到平台 UID、組織 Membership、直接 Owner 與 Team 的來源。IAM 消費這些事實評估資格。涉及資源的操作另走其來源，參見[統一治理模型](../domain-map.md#統一治理模型)及 [0008](../../../docs/decisions/README.md#decision-0008)。
+Account 是 LINE 身分到平台 UID、組織 Membership、直接 Owner 與 Team 的來源。IAM 消費這些事實評估資格。涉及資源的操作另走其來源，參見[統一治理模型](../domain-map.md#統一治理模型)。
 
 支援子域「帳戶與組織治理」。以帳戶、個人檔案與組織名冊回答「這是誰、屬於哪個帳戶」。Account 保存身分對應及組織事實。IAM 評估資格，Repository／Project 各自保存資源歸屬。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
@@ -22,7 +22,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 ### 所有權、團隊與追蹤
 
-團隊父子關係限同組織、無環，解除父團隊後保留團隊自身與成員；追蹤雙方須為不同使用者。[領域實作](domain/team/parent-team.ts) · [相關構件](domain/follow/follow.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
+團隊父子關係限同組織、無環，解除父團隊後保留團隊自身與成員；追蹤雙方須為不同使用者。[領域實作](domain/team/parent-team.ts) · [相關構件](domain/follow/follow.ts) · [交易與驗收](ports.md)
 
 所有權管理入口的 `inspect` 讀取帳戶版本、成員與直接 Owner，沿用有效 Owner 檢查。讀取與異動共用 HTTP 路徑，異動命令只承接寫入。[請求分派](../../bootstrap/operations/account/ownership/manage-owners.server.ts) · [入口驗收](../../../tests/integration/resource-lifecycle.spec.ts)
 
@@ -54,4 +54,8 @@ Account 的帳戶種類為 User、Enterprise、Organization。Organization 可�
 
 Interaction 擁有群組設定。 [群組綁定契約](../../../docs/design/line-group-interaction.md)
 
-企業歸附變更保存獨立 `enterpriseAffiliationVersion`（沿用該次帳戶版本），供 Points 委派在退出及重新歸附後判定失效。既有缺少世代的當前歸附以 0 解讀，不回填；一般名冊或 Team 異動不推進歸附世代。[0025](../../../docs/decisions/README.md#decision-0025)
+企業歸附變更保存獨立 `enterpriseAffiliationVersion`（沿用該次帳戶版本），供 Points 委派在退出及重新歸附後判定失效。既有缺少世代的當前歸附以 0 解讀，不回填；一般名冊或 Team 異動不推進歸附世代。
+
+## 身分映射的生效條件
+
+主綁定以經渠道驗證的 LINE Subject 解析唯一平台 UID；替代入口僅佐證同一主綁定。主綁定缺失而替代綁定已存在，或兩端指向不同 UID，均拒絕交換及註冊；不得以名稱或組織關係推定同一人。未登記者依現行註冊用例原子建立主綁定與使用者。新增渠道須驗證重登、跨入口一致、衝突無副作用及撤權後不能取得原資格。

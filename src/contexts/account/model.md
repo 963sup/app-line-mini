@@ -17,7 +17,7 @@ Gist 以 ID 識別，欄位內容、公開性及 revision 共同描述一版。�
 | 模組 | 權威、角色與一致性 |
 | --- | --- |
 | ownership、team | 同一治理根的兩組規則。直接 Owner 是名冊上的指派，Team 是有身分的實體。改父團隊檢查整條祖先鏈；成員與 Owner 的交集須在相同帳戶版本成立。Directory 組合讀取，沒有自己的名冊。 |
-| identity | 綁定以已驗證身分解析 UID，登入及群組操作共用解析。個人刪除與技術清理可分次完成。保留 Account，其他登入渠道依 [0008](../../../docs/decisions/README.md#decision-0008) 決定。 |
+| identity | 綁定以已驗證身分解析 UID，登入及群組操作共用解析。個人刪除與技術清理可分次完成。保留 Account，其他登入渠道依 [來源章程](CONTEXT.md) 的身分映射與衝突條件核定。 |
 | profile、follow | Profile Status 是依時限及觀看者評估的值，Follow 以兩個 UID 識別一條有向關係。追蹤不授予目標資源資格。 |
 | gist | 個人 Gist 庫承擔容量不變量，Gist 是其中有版本的實體。剩一個名額的競爭建立需在同一個庫裁決。 |
 | achievement | 以來源關閉事實判定是否取得個人徽章，首次取得結果屬 Account。Repository 依自己的訂閱另記 Run。 |

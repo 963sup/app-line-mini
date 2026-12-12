@@ -29,8 +29,12 @@ Repository Watch 是 Repository Subscription 的本人查詢。Notification 以 
 
 Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源庫；離群、解綁、移轉、封存或改為私有後重查尚未派送的工作。群組成員資格、Star、指派與活動均無法授予資源權或推定 Watch。部署驗收以實際簽章、Channel、Cron 與真實群組送達為證。[派送與測試](../../../docs/development/line-group-integration.md)
 
-新增通知原因前須有具名來源事件、可解析的收件者、去重依據與撤權後的讀取規則。Project 活動通知仍屬候選。Project 提供已提交的來源事件，Notification 記錄收件理由、Thread 及派送；關聯 Issue 時逐端重驗讀權。[0013](../../../docs/decisions/README.md#decision-0013)已接入的指派與關閉各依[操作表](ports.md)驗收。
+新增通知原因前須有具名來源事件、可解析的收件者、去重依據與撤權後的讀取規則。Project 活動通知仍屬候選。Project 提供已提交的來源事件，Notification 記錄收件理由、Thread 及派送；關聯 Issue 時逐端重驗讀權。已接入的指派與關閉各依[操作表](ports.md)驗收。
 
 **模組決策。** 保留 inbox 與 delivery；在訂閱用例中明確區分 Thread 重新訂閱和 Repository Watch。Watch 的狀態與使用者維護的庫星標各有所有者。[模型](model.md)
 
 **能力與事實邊界。** 向有權收件者呈現來源變更或傳送訊息，保存接收者的 Thread 旗標與 Repository Watch。群組通知還需有效 Interaction 綁定及能力；平台受理回應屬技術交付狀態。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
+
+## 擴展與生效條件
+
+Project 活動通知尚待指名來源事件、需要採取行動的收件者、訂閱及通知量政策。以來源事件和收件者去重；派送前及開啟時重驗當前來源及關聯 Issue 讀權，不因入匣或 Project 管理資格而擴張披露。

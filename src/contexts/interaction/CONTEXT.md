@@ -16,6 +16,6 @@ LINE 1:1 Chat 的帳戶連結仍由 Account 流程處理。Rich Menu、Quick Rep
 
 [模組目錄與操作入口](README.md)
 
-群組查核憑據限原帳戶於捕捉後十分鐘內使用一次。群組能力須同時具有有效綁定、啟用狀態及來源當下授權。群組命令的來源異動、交互結果與待回覆工作原子提交。Conversation 每次政策提交、查閱或派送前消費現行綁定、在席及資源世代。群組設定面板另使用 Notification 提供的派送資格計算可用能力。[Conversation](../conversation/CONTEXT.md) · [0022](../../../docs/decisions/README.md#decision-0022)
+群組查核憑據限原帳戶於捕捉後十分鐘內使用一次。群組能力須同時具有有效綁定、啟用狀態及來源當下授權。群組命令的來源異動、交互結果與待回覆工作原子提交。Conversation 每次政策提交、查閱或派送前消費現行綁定、在席及資源世代。群組設定面板另使用 Notification 提供的派送資格計算可用能力。[Conversation](../conversation/CONTEXT.md)
 
 六種資源共用綁定生命週期。來源管理資格須於操作時重讀。 [群組綁定設計](../../../docs/design/line-group-interaction.md)

@@ -57,7 +57,7 @@ pnpm install --frozen-lockfile
 - Firebase 登入、Session、跨域交易、開發資料及遠端專案操作見[Firebase 整合](src/infrastructure/integrations/firebase/README.md)。
 - Codex 的 Google Cloud、Firebase 與 TanStack 技能、MCP 和 CLI 見[官方 Agent 工具鏈](docs/development/README.md#任務路由矩陣)。
 - 查全庫邊界、Context、構件或符號時，使用 [Graphify 的圖譜查詢](docs/development/graphify.md#查詢規則)。
-- 全庫命名及分層差異的處置見 [架構一致性盤點](docs/archive/consistency-review.md)。
+- 全庫命名、分層及現行檢查以 [架構基準](docs/development/architecture.md) 與適用的 AGENTS.md 為準。
 - 依影響範圍選擇開發、整合與瀏覽器驗收入口。完整回歸由 CI 或明確要求按清單執行。[pnpm 開發指引](docs/development/pnpm.md#驗收入口)
 
 個人通知的 Thread、授權分頁與資料遷移見[通知設計](docs/design/notification-threads.md)。

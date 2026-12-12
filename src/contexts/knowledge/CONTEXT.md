@@ -4,4 +4,8 @@
 
 Wiki 修訂、File 版本、群聊摘要和 AI 建議保留原所有者。分類、版本修訂、更正、索引及發布通知待另案。
 
-[0022](../../../docs/decisions/README.md#decision-0022) · [0004](../../../docs/decisions/README.md#decision-0004) · [模型](model.md) · [Port](ports.md) · [集合清冊](firestore-collections.json) · [職責移交](../responsibility-transfer.md)
+[模型](model.md) · [Port](ports.md) · [集合清冊](firestore-collections.json) · [職責移交](../responsibility-transfer.md)
+
+## 擴展與生效條件
+
+擴展主張類型、審閱及發布職務、受眾、驗證效期、分類、更正及留存前，須經具名用例核定。來源失效時停止披露所依賴主張；不得因 AI 建議或既有 Wiki 修訂直接視為驗證完成。

@@ -16,7 +16,7 @@
 
 ### 成員資格、直接授權與有效權限
 
-撤銷 Owner 移除直接 Owner 身分，移除成員一併移除直接 Owner 身分。具名邀請的到期狀態、Repository 可讀性及成員資格由各自模型判定。[領域實作](domain/membership/owner-eligibility.ts) · [相關構件](domain/authorization/can-read-repository.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
+撤銷 Owner 移除直接 Owner 身分，移除成員一併移除直接 Owner 身分。具名邀請的到期狀態、Repository 可讀性及成員資格由各自模型判定。[領域實作](domain/membership/owner-eligibility.ts) · [相關構件](domain/authorization/can-read-repository.ts) · [交易與驗收](ports.md)
 
 單庫具名邀請可指定協作角色。個人庫接受 write，組織庫接受本平台目前的 Read、Triage、Write、Maintain、Admin。GitHub 的 Moderate 另有內容管理權限，採納時須先列出適用操作及其授權規則。未帶角色的舊邀請和分享連結沿用摘要讀權。接受時以該次邀請保存的角色寫入 Repository 的直接授權。[GitHub 組織庫角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
 

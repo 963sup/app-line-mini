@@ -17,11 +17,11 @@
 
 ### 各來源的搜尋結果
 
-儲存庫、專案及組織各自按不分大小寫的包含關係比對，依名稱及穩定 ID 排序，各取五十筆。Profile 依 Account 的公開查詢取回。[領域實作](domain/discovery/matching.ts) · [相關構件](application/queries/search/search-resources.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
+儲存庫、專案及組織各自按不分大小寫的包含關係比對，依名稱及穩定 ID 排序，各取五十筆。Profile 依 Account 的公開查詢取回。[領域實作](domain/discovery/matching.ts) · [相關構件](application/queries/search/search-resources.ts) · [交易與驗收](ports.md)
 
 ## 待開發探索入口的驗收條件
 
-依 GitHub 的產品模型，Repository 決定自己的 Topics 指派，Explore 組合公開可發現的主題、策展集合及期間排名。Collections 需要具名策展者與選錄責任，Trending 需要可驗證的公開期間活動。Search 依查詢者當前來源權限查詢及比對。[0012](../../../docs/decisions/README.md#decision-0012)
+依 GitHub 的產品模型，Repository 決定自己的 Topics 指派，Explore 組合公開可發現的主題、策展集合及期間排名。Collections 需要具名策展者與選錄責任，Trending 需要可驗證的公開期間活動。Search 依查詢者當前來源權限查詢及比對。
 
 ### Topics（主題）
 
@@ -48,6 +48,10 @@
 
 跨域及指定 Scope 的查詢先按來源可見性與當前 IAM 授權篩選，再提供建議、結果、摘要與計數。若實作持久索引，每筆來源類型與穩定 ID 對應一筆有效紀錄，去重重送；舊版本無法覆寫新版本或刪除標記。索引落後期間仍以當前權限過濾。以同一選集在授權與撤權後分別驗證結果與計數。
 
-**模組決策。** 保留無寫入根的查詢 Context；`domain/discovery` 維護標題比對、排序及最佳符合分級。新增來源或長期索引的需求依 [0012](../../../docs/decisions/README.md#decision-0012) 評估。
+**模組決策。** 保留無寫入根的查詢 Context；`domain/discovery` 維護標題比對、排序及最佳符合分級。新增來源或長期索引前，須依下方生效條件評估實際需求與來源覆蓋。
 
 **能力與事實邊界。** 讓觀看者在當前有權的來源中找到目標。搜尋與瀏覽共用標題語意，由各來源決定可揭露範圍；本域只負責比對、排序及有界結果。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
+
+## 擴展與生效條件
+
+新增公開探索來源、Topics、Collections、Trending 或長期索引前，須核定可主動發現範圍、指派者／策展者、活動窗口與可驗證來源。索引只可定位候選；揭露仍按查詢者的當前來源資格。先證明即時查詢的實際限制及撤權後不洩露，再評估持久化。

@@ -54,7 +54,7 @@ Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存�
 
 ### 庫內工作與活動
 
-Issue 本文及留言每次最多解析二十個不同提及帳戶。來源交易確認可見性。Pulse 使用 UTC 日界，重關可增加事件數，同一 Issue 只計一次。[領域實作](domain/issue/mentions.ts) · [相關構件](domain/pulse/pulse.ts) · [交易與驗收索引](../../../docs/archive/domain-modules.md)
+Issue 本文及留言每次最多解析二十個不同提及帳戶。來源交易確認可見性。Pulse 使用 UTC 日界，重關可增加事件數，同一 Issue 只計一次。[領域實作](domain/issue/mentions.ts) · [相關構件](domain/pulse/pulse.ts) · [交易與驗收](ports.md)
 
 ## 星標契約
 

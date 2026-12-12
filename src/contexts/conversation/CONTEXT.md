@@ -1,6 +1,6 @@
 # Conversation
 
-核心子域「對話理解與證據把關」。Conversation 擁有政策、有效群聊來源與解析、候選、人工決定、已確認事項及完成時間、摘要訂閱與游標。群組作者提供證據，政策管理者核准用途，審核者判定候選，有資格的讀者查閱當前有效來源。Interaction 提供群組綁定、Bot 在席與資源世代；LINE 與 OpenAI 提供技術接入。[0022](../../../docs/decisions/README.md#decision-0022) · [模組](model.md) · [Port](ports.md)
+核心子域「對話理解與證據把關」。Conversation 擁有政策、有效群聊來源與解析、候選、人工決定、已確認事項及完成時間、摘要訂閱與游標。群組作者提供證據，政策管理者核准用途，審核者判定候選，有資格的讀者查閱當前有效來源。Interaction 提供群組綁定、Bot 在席與資源世代；LINE 與 OpenAI 提供技術接入。[模組](model.md) · [Port](ports.md)
 
 群組訊息治理以 Conversation 的收集政策及用途授權為準。手動啟用後，Conversation 可收集有限的授權文字、產生摘要並以私訊交付。 [群組訊息治理](../../../docs/design/line-group-message-policy.md)
 

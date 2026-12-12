@@ -59,7 +59,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 ## Bounded Contexts（界限上下文）
 
-16 個 Context 已各自承擔現行業務責任。七域首批權責依 [0022](../../docs/decisions/README.md#decision-0022) 生效。各域的交付狀態與章程見[領域文件閱讀索引](README.md#領域文件閱讀索引)。
+16 個 Context 已各自承擔現行業務責任。各域的現行權責依來源章程及正式入口確認。各域的交付狀態與章程見[領域文件閱讀索引](README.md#領域文件閱讀索引)。
 
 以下清冊統一維護現有 Context 的戰略責任及排除邊界；詳細資源、用例與交付狀態以來源章程為準。
 
@@ -97,7 +97,7 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 | Action、Authorization、Policy | 先解析實際資源與具名操作，向 IAM 與來源公開契約查資格，再由來源用例驗證政策。跨域命令逐端按用途判定；摘要授權只能取得摘要。 |
 | State、Event | 唯一來源驗證版本與業務不變量，再原子提交必要變更。已成立事實提供具名事件；派送、索引、分析及收錄各擁有自己的衍生狀態。 |
 
-實作使用 [IAM 名稱空間政策](iam/domain/authorization/effective-owner.ts) 及[來源 Repository 權限](iam/domain/authorization/can-read-repository.ts)。Bootstrap 載入 Account 名冊及資源事實，交易內按來源契約重驗。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[0010](../../docs/decisions/README.md#decision-0010)
+實作使用 [IAM 名稱空間政策](iam/domain/authorization/effective-owner.ts) 及[來源 Repository 權限](iam/domain/authorization/can-read-repository.ts)。Bootstrap 載入 Account 名冊及資源事實，交易內按來源契約重驗。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[Project 章程](project/CONTEXT.md)
 
 ### Resource Scope 與 Business Capability
 
@@ -216,7 +216,7 @@ Explore 與 Analytics 透過上述來源契約解析、篩選或聚合；索引�
 
 ### 建議實施順序與未決事項
 
-[0022](../../docs/decisions/README.md#decision-0022)列出本次已落地的七種責任。後續依獨立旅程、依賴成熟度及來源覆蓋推進。資格、保存及更正的擴展依[編號決策索引](../../docs/decisions/README.md)和各域章程核定。
+各域的現行責任依上方矩陣與來源章程。後續依獨立旅程、依賴成熟度及來源覆蓋推進；資格、保存及更正的擴展須經來源權責方核定，未定政策不授予能力。
 
 ### Context Mapping Patterns
 

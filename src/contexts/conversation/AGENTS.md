@@ -5,4 +5,4 @@
 - **SHOULD** First verify edits, replay, rescheduling and withdrawal in a single-group case preserving source identity.
 - **SHOULD NOT** Guess authors during historical backfill or retain original transcripts downstream.
 - **MAY** Provide minimal invalidation facts by source revision when named invalidation consumers exist.
-- **MUST** Let Conversation take over current and legacy-generation writes per decision 0022; check binding and resource generations through Interaction within the transaction. [Model](model.md) · [Ports](ports.md)
+- **MUST** Let Conversation take over current and legacy-generation writes under the source charter; check binding and resource generations through Interaction within the transaction. [Model](model.md) · [Ports](ports.md)

@@ -26,25 +26,13 @@ pnpm check:bundle
 pnpm check:build-smoke
 ```
 
-本輪 AST 視圖涵蓋 411 個 UI 與傳輸模組，包括 67 個基礎 UI、103 個 Feature、9 個 Widget、9 個 Workflow、45 個 Page、15 個 Layout、1 個共用呈現工具、63 個頁面路由及 99 個 HTTP／RPC 模組。模組計數依檔案歸屬，路由 ID 與 RPC 宣告另由 AST 擷取。
-
 架構檢查使用真實模組路徑。外部套件使用已知名稱辨識，傳遞依賴、動態執行及領域語意由 Bundle 檢查、來源審查及代表性瀏覽器流程補足。工具覆蓋與使用者旅程的驗收範圍分別記錄。
-
-## 本輪違規與調整
-
-| 原因                                                             | 原責任位置               | 調整後                                                 |
-| ---------------------------------------------------------------- | ------------------------ | ------------------------------------------------------ |
-| Account 畫面兩處接線直接更新 IAM 成員查詢。                      | Owner Account Page       | 重用 Workspace Workflow 的具名更新回呼。               |
-| 儲存庫移轉後的快取更新位於設定頁。                               | Repository Settings Page | 使用儲存庫變更 Workflow 提供的移轉後回呼。             |
-| Issue 異動及刪除儲存庫後的 Project 更新由版型持有 Query Client。 | Repository Layout        | 版型透過 Context 傳遞 Workflow 的更新回呼。            |
-| 只比對呼叫名稱會漏掉重新命名或命名空間匯入。                     | AST 架構檢查             | 在匯入邊檢查呈現層資料套件及基礎 UI 隔離，並保留反例。 |
-| 搜尋 Feature 指引將網址搜尋詞歸給 Feature。                      | Explore 搜尋 AGENTS.md   | Routes 提供網址和搜尋接線，Feature 管理輸入及送出。    |
 
 ## 保留接線與例外
 
 - 工作區 shell 建立登入範圍的 Query Client 並掛載 Provider。靜態例外允許該檔的兩個具名匯入，查詢與異動 Hooks 由 Feature 或 Workflow 管理。
 - Repository 及 Project 版型使用具名 Feature 讀取所需的資源範圍並呈現載入、拒絕及重試。網址與導航由 Routes 接線。
-- 移轉儲存庫可同時影響來源與目的 Owner 的多種投影。本輪保留既有工作區 Query Client 的全範圍失效，將責任放入 Workflow。
+- 移轉儲存庫可同時影響來源與目的 Owner 的多種投影。保留既有工作區 Query Client 的全範圍失效，將責任放入 Workflow。
 - Page Route 的公開查詢 RPC 仍用於 loader 與存取條件。靜態邊界能檢查傳輸入口與依賴方向，操作用途由用例與呼叫位置確認。
 - 基礎 UI 的外部 UI、圖表與語法顯示套件屬 registry 公開依賴。Firebase、LIFF 與地圖由具名瀏覽器介面供來源 Feature 使用。
 

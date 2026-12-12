@@ -2,7 +2,7 @@
 
 Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估資源存取，外部執行由具名 Integration 接線。
 
-現行交付涵蓋公開 Snapshot inventory、手動觸發、啟停、排隊取消、重跑、固定產物與 Run 詳情，以及內部來源事件訂閱。依 [0011](../../../../../docs/decisions/README.md#decision-0011) 生效；通用多 Job、外部 Runner、YAML 與可重用 Action 仍非本次範圍。
+現行交付涵蓋公開 Snapshot inventory、手動觸發、啟停、排隊取消、重跑、固定產物與 Run 詳情，以及內部來源事件訂閱。通用多 Job、外部 Runner、YAML 與可重用 Action 仍非本次範圍。
 
 ## 資源與歸屬
 
@@ -14,7 +14,7 @@ Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估
 
 ## 操作與授權
 
-- 分別定義讀取、手動觸發、取消、重新執行、啟用及停用的前置條件及授權。手動觸發要求 Repository Write 能力及 Workflow 明確開放手動執行。提交處重檢目前資格、Repository 狀態、Workflow 版本及政策。[0011](../../../../../docs/decisions/README.md#decision-0011)
+- 分別定義讀取、手動觸發、取消、重新執行、啟用及停用的前置條件及授權。手動觸發要求 Repository Write 能力及 Workflow 明確開放手動執行。提交處重檢目前資格、Repository 狀態、Workflow 版本及政策。
 - 保留 Run 的狀態與結論。本次唯一原子 Job 允許排隊取消直接成立，完成後的同一 Attempt 不得改寫為另一個結論。重送同一觸發意圖不得建立第二筆 Run。並行重新執行不得重用 Attempt 序號。
 - 狀態、日誌與產物讀取遵循當下的 IAM 決策，包括直接連結與撤權後讀取。執行身分使用明確且最小的資源權限。重新執行須檢查目前政策，不得藉原有紀錄取得新增權限。機密值不得出現在持久化輸入、日誌、產物或瀏覽器。
 - 停用 Workflow 或封存 Repository 時阻止新的觸發，並保留依法可讀的歷史。執行中的 Attempt 如何終止、完成或保留，須由用例明確定義並驗收。

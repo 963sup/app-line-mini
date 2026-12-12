@@ -4,7 +4,7 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 
 ## 領域文件閱讀索引
 
-由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位 16 個現行 Context。七域依 [0022](../../docs/decisions/README.md#decision-0022) 接手首批責任。Analytics 與 Explore 以查詢提供能力，兩域沒有持久根集合。
+由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位 16 個現行 Context。各域依來源章程及現行公開契約承擔責任。Analytics 與 Explore 以查詢提供能力，兩域沒有持久根集合。
 
 | Context／交付 | 作用域 | 章程 | 統一語言 | 領域模型 | 操作與驗收 | 根集合 |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -192,7 +192,7 @@ sequenceDiagram
 
 ## 具名跨域契約
 
-### 0022 首批協作
+### 現行首批協作
 
 - Conversation 經 Interaction 查核當前綁定及在席，自己判定收集範圍及來源版本。群聊政策、審核與摘要沿用原交易。[接線](../bootstrap/operations/line-messaging/line-conversation.server.ts) · [Port](conversation/ports.md)
 - Schedule、Content、Finance、Knowledge 各有具名交易 Store，使用同一 Repository 快照的完整讀權、Owner 資格與歸屬世代。Finance 與 Knowledge 以 Repository File Revision 取得固定證據。[Schedule](schedule/ports.md) · [Content](content/ports.md) · [Finance](finance/ports.md) · [Knowledge](knowledge/ports.md)

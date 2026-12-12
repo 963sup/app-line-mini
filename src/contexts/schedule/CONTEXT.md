@@ -6,4 +6,8 @@ User 直接擁有的行程由本人建立、修改、取消及查閱。清單依
 
 Milestone、Issue 或合約期限、Project 視圖與 Conversation 日期投影保留原語意。週期、排他預約、時區換算與 Notification 提醒待另案。議程從明確提供的個人庫及組織庫行程引用讀取當前有效版本；每筆沿用來源完整讀權及歸屬世代。
 
-[0022](../../../docs/decisions/README.md#decision-0022) · [0002](../../../docs/decisions/README.md#decision-0002) · [模型](model.md) · [Port](ports.md) · [集合清冊](firestore-collections.json) · [職責移交](../responsibility-transfer.md)
+[模型](model.md) · [Port](ports.md) · [集合清冊](firestore-collections.json) · [職責移交](../responsibility-transfer.md)
+
+## 擴展與生效條件
+
+正式 Repository 行程仍按現行來源契約安排。跨午夜、整日、時區、週期、參與者及排他資源的政策須按具名需求核定；重疊預查不等於排他保證。獨立時間意圖由 Schedule 持有，來源期限保持原所有者；Notification 管投遞及已讀，Automation 管具名自動化意圖。跨域提醒觸發須有穩定識別、當前資格及取消／重送語意，未核定前不得啟用。

@@ -6,5 +6,5 @@
 - **SHOULD NOT** Introduce exchange-rate or settlement models before reconciliation and retention responsibilities are defined.
 - **MAY** Read approved claim summaries once review policy is explicit.
 - **MUST** Check current permissions when reading those summaries.
-- **MUST** Allocate responsibilities to the existing expense-claim module; follow decision 0022 for target scope and source eligibility. [Model](model.md) · [Ports](ports.md)
+- **MUST** Allocate responsibilities to the existing expense-claim module; follow the source charter for target scope and source eligibility. [Model](model.md) · [Ports](ports.md)
 - **MUST** Apply source authorization and ownership generation per aggregate item; verify deduplication, revocation and invalidation. Aggregate expenses by original currency using exact minor units.

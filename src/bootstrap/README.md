@@ -172,4 +172,4 @@ LINE 群組交互的去重、結果紀錄及回覆工作由 Interaction 用例�
 
 ## 共用交易執行入口
 
-依 [0026](../../docs/decisions/README.md#decision-0026)，新交易入口組裝 [Core UnitOfWork](../core/transaction/unit-of-work.ts) 與各來源 Port。Points 由 [具名 provider](dependencies/points/points.server.ts) 選擇 Adapter，來源 [Application](../contexts/points/application/commands/ledger/operate-points.ts) 決定交易範圍及積分政策；[Firestore UnitOfWork](../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts) 執行原生交易。舊接線依 [遷移基線](../../tests/architecture/bootstrap-transaction-baseline.json) 逐步收斂，新增原生交易接線及移除後未清理基線均由架構檢查拒絕。基線不授予新增例外。
+依現行交易治理規範，新交易入口組裝 [Core UnitOfWork](../core/transaction/unit-of-work.ts) 與各來源 Port。Points 由 [具名 provider](dependencies/points/points.server.ts) 選擇 Adapter，來源 [Application](../contexts/points/application/commands/ledger/operate-points.ts) 決定交易範圍及積分政策；[Firestore UnitOfWork](../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts) 執行原生交易。舊接線依 [遷移基線](../../tests/architecture/bootstrap-transaction-baseline.json) 逐步收斂，新增原生交易接線及移除後未清理基線均由架構檢查拒絕。基線不授予新增例外。
