@@ -167,6 +167,12 @@ LINE 原生 Rich Menu 顯示於 Official Account 的一對一聊天。MINI App �
 
 瀏覽器的 [LINE 聊天記錄解析器](messaging/chat/chat-export.browser.ts) 只解析使用者選取的本機 TXT，不依賴服務端 SDK 或憑證。
 
-Conversation 經已驗簽群組事件取得平台訊息 ID。政策核准後，服務端使用 Messaging API Blob Client 下載限量內容；外部媒體 URL 排除。來源解析、重送及真機驗收依[媒體操作指南](../../../../docs/development/line-conversation.md#讓群組附件進入人工把關)。
+Conversation 經已驗簽群組事件取得平台訊息 ID。政策核准後，服務端使用原生 Messaging API Data GET 經共用單次 HTTP 與有界本文讀取下載限量內容；外部媒體 URL 排除。來源解析、重送及真機驗收依[媒體操作指南](../../../../docs/development/line-conversation.md#讓群組附件進入人工把關)。
 
 LINE Login 的 ID Token 驗證、UserInfo 與 MINI App notifier 非 SDK HTTP 接線共用 [upstream](../../http/request/upstream.server.ts) 的一次請求、禁止轉址及原有 5 秒期限。保留各協定的拒絕、失敗與未確認結果；ID Token 的 400/401 仍是明確憑證拒絕，而其他非成功狀態仍為 provider failure。Bot SDK、Webhook 原始位元組驗簽、Retry Key、Reply Token 及 Service Message token rotation 仍使用各自原生契約；不得將 LINE 接受請求視為接收者已收到訊息。 [LINE 驗證](../../../../tests/contract/line-auth.test.ts) · [平台協定](../../../../tests/contract/line-api-contract.test.ts)
+
+[Retry Protocol](messaging/delivery/retry-protocol.server.ts) 統一 inline 與 durable push 的 24 小時 provider window、60 秒安全裕度與非空 accepted-request ID。HTTP 409 本身不構成接受證明，Reply Token 與 notifier token rotation 保留各自語意。[契約驗收](../../../../tests/contract/provider-boundaries.test.ts)
+
+目前鎖定的 Bot SDK 11.4.0 公開 Client Config／FetchRequestConfig 不提供 AbortSignal、請求期限或 custom fetch。對有明確有界讀取需求的 [媒體 GET](messaging/group/conversation-content.server.ts) 使用固定 LINE Data endpoint、20 秒 HTTP 期限及原生本文取消；保留 202 待轉碼、404／410 缺失、平台拒絕與可恢復失敗。其餘原生 SDK 呼叫仍有此限制，不以 Promise.race、全域 fetch patch 或假取消掩蓋。若需對 push／reply 等生產 SDK 操作保證傳輸級取消，先評估官方支援或具名 native HTTP adapter、實際未確認結果／重送及正式發布影響，不能直接聲稱已完成。 [驗收](../../../../tests/integration/line-conversation.test.ts)
+
+LIFF SDK 在一個文件中依首次選定入口共用初始化；不同入口的明確提示拒絕混用，同文件導覽移除提示不改變身分。Google Maps 與 LIFF 的本機初始化、明確失敗及等待邊界見 [Browser 驗收](../../../../tests/browser/provider-boundaries.spec.ts)。

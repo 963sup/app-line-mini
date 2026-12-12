@@ -1,3 +1,4 @@
+import { isAuthoritativeSnapshot } from '../../../../infrastructure/integrations/firebase/client/firestore/snapshot-authority'
 import { doc, onSnapshot, Timestamp, type FirestoreError } from 'firebase/firestore'
 import { firebaseFirestore } from '../../../../infrastructure/integrations/firebase/client/firestore/firestore.browser'
 
@@ -12,7 +13,7 @@ export function watchWorkspaceAccess(
     doc(firebaseFirestore(), 'workspaceAccessChanges', scopeId),
     { includeMetadataChanges: true },
     (snapshot) => {
-      if (snapshot.metadata.fromCache || snapshot.metadata.hasPendingWrites) return
+      if (!isAuthoritativeSnapshot(snapshot.metadata)) return
       const value: unknown = snapshot.get('changedAt')
       const next = value instanceof Timestamp ? value : null
       const previous = last

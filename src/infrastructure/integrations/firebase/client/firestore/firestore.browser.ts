@@ -2,14 +2,14 @@ import { connectFirestoreEmulator, getFirestore } from 'firebase/firestore'
 import { firebaseApp } from '../app.browser'
 import { emulatorApp, emulatorHost, firestoreEmulatorPort } from '../emulator.browser'
 
-let connected = false
+const connected = new WeakSet<ReturnType<typeof getFirestore>>()
 
 export function firebaseFirestore() {
   if (!__FIREBASE_LOCAL__) return getFirestore(firebaseApp())
   const db = getFirestore(emulatorApp())
-  if (!connected) {
+  if (!connected.has(db)) {
     connectFirestoreEmulator(db, emulatorHost, firestoreEmulatorPort)
-    connected = true
+    connected.add(db)
   }
   return db
 }

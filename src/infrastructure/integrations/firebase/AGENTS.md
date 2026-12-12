@@ -11,3 +11,6 @@
 - **MUST** Reuse existing Firebase Client, Admin and Emulator wiring.
 
 - **MUST** Preserve the SDK's distinct read-only snapshot and read-write transaction modes through the shared Firestore executor. Supply a fresh scope per attempt; source Application chooses write consistency, and technical adapters resolve native handles. Use read-only mode only for operations that perform no writes.
+
+- **MUST** Resolve Auth, Firestore and Storage server targets from one validated provider configuration before SDK acquisition. Pin that configuration for the active Admin App lifetime; reject mixed emulator/cloud targets, configuration drift and missing federation bindings.
+- **MUST** Treat only snapshots with neither fromCache nor hasPendingWrites as authoritative for source projections; clear unconfirmed rows and rebuild on the next authoritative snapshot.

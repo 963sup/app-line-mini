@@ -27,9 +27,10 @@ export function serviceMessages(channelAccessToken: string | (() => Promise<stri
       typeof value?.notificationToken !== 'string' ||
       typeof value?.sessionId !== 'string' ||
       !value.sessionId ||
-      !Number.isInteger(value.expiresIn) ||
+      !Number.isSafeInteger(value.expiresIn) ||
       value.expiresIn < 0 ||
-      !Number.isInteger(value.remainingCount) ||
+      !Number.isSafeInteger(Date.now() + value.expiresIn * 1000) ||
+      !Number.isSafeInteger(value.remainingCount) ||
       value.remainingCount < 0 ||
       (value.remainingCount > 0 && value.expiresIn > 0 && !value.notificationToken)
     )

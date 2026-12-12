@@ -1,19 +1,14 @@
 import { discardUpstreamBody, upstream } from '../../../../http/request/upstream.server.ts'
 import { createHash, randomUUID } from 'node:crypto'
-import { serverEnv } from '../../../../../environments/server.server.ts'
-import { emulatorProject, isLoopbackEmulator } from '../../emulators/address.ts'
+import { firebaseServerEnvironment } from '../environment.server.ts'
 import { adminApp } from '../../admin/app.server.ts'
 
 async function objectRequest(path: string, init: RequestInit, upload = false) {
+  const configuration = firebaseServerEnvironment()
   const app = adminApp()
-  const local = app.options.projectId === emulatorProject
-  const emulator = serverEnv('FIREBASE_STORAGE_EMULATOR_HOST')
-  if (!local && emulator) throw new Error('Storage 與 Auth、Firestore 須使用相同環境')
-  if (local && !isLoopbackEmulator(emulator)) throw new Error('Storage 模擬器未連線')
-  const host = local ? 'http://' + emulator : 'https://storage.googleapis.com'
-  const bucket = local
-    ? emulatorProject + '.appspot.com'
-    : serverEnv('FIREBASE_STORAGE_BUCKET') || app.options.projectId + '.firebasestorage.app'
+  const local = configuration.mode === 'emulator'
+  const host = local ? 'http://' + configuration.storage : 'https://storage.googleapis.com'
+  const bucket = configuration.bucket
   const base =
     host + (upload ? '/upload' : '') + '/storage/v1/b/' + encodeURIComponent(bucket) + '/o'
   const headers = new Headers(init.headers)

@@ -58,6 +58,7 @@
   "tests/contract/line-adapters.test.mjs",
   "tests/contract/line-auth.test.ts",
   "tests/contract/line-chat-export.test.ts",
+  "tests/contract/provider-boundaries.test.ts",
   "tests/contract/rich-menu-release-inputs.test.mjs",
   "tests/contract/vite-development.test.ts",
   "tests/integration/access-activity-operation-contracts.test.ts",
