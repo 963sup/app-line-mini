@@ -279,7 +279,7 @@ Core Foundation 與 A、B 的已交付能力是日常產品開發的基線。依
 | 事件與通知 | 來源定義已成立的事實，可靠投遞沿用現有事件接線與交易邊界。Notification 持有收件者狀態，依來源當前資格提供明細、計數與派送。Repository 的 `issue.assigned` 是既有接線實例。[事件訂閱](../../src/bootstrap/events/repository-event-bus.server.ts) |
 | 頁面、遠端狀態與即時集合 | Router 持有 URL 與 Search Params，Start 接正式入口。Inbox 與 Dashboard 未讀依觀看者及正規化條件共用 Query options，撤權時取消舊讀取並使受影響結果失效。局部即時需求沿用既有 Snapshot、DB Collection 與 Live Query 的訂閱邊界。[TanStack 原生資料流](tanstack.md#原生資料流與生命週期) |
 
-依變更選用既有 `pnpm check:architecture`、`pnpm typecheck` 及來源用例、Emulator 或瀏覽器案例。A、B 的本機證據與正式雲端 **Blocked** 狀態見[讀取成本與上線驗收](../design/global-resource-views.md#a-b-讀取成本與上線驗收)。C、D 依[原定啟用條件](../design/global-resource-views.md#交付順序與啟用條件)推進。Core 擴充、效能重構與新基礎設施須由實測證據及具體用例支持。
+依變更選用既有 `pnpm check:architecture`、`pnpm typecheck` 及來源用例、Emulator 或瀏覽器案例。A、B 的本機證據與正式雲端 **Blocked** 狀態見[讀取成本與上線驗收](../design/global-resource-views.md#ab-讀取成本與上線驗收)。C、D 依[原定啟用條件](../design/global-resource-views.md#交付順序與啟用條件)推進。Core 擴充、效能重構與新基礎設施須由實測證據及具體用例支持。
 
 ## UI 組合與責任
 
