@@ -14,3 +14,7 @@
 - **MUST** Delegate operations that cannot accept partial success to source server transactions.
 - **MUST** Verify operation contracts, scope switching, success and rejection, applicable official entry points and browser behavior for Playground or Feature changes per the [product Playground](../../docs/design/playground.md).
 - **MUST** Place code in the smallest responsibility unit that fully owns its semantics and lifecycle: named domain interactions, forms, queries and mutations in source Features; cross-context display in Widgets; cross-context operations in Workflows; generic non-business UI primitives in shadcn. Pages and Layouts retain only their composition and presentation responsibilities.
+
+## Financial presentation
+
+- **MUST** Distinguish budget capacity, commitments, request decisions and confirmed Points movements in labels and read models. Compose the authorized source views without a client-maintained balance or financial authorization rule; do not display an unconfirmed or rejected movement as successful.
