@@ -1,3 +1,5 @@
+import * as m from '@/app/i18n/generated/messages.js'
+import { getLocale } from '@/app/i18n/generated/runtime.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { useQuery } from '@tanstack/react-query'
@@ -8,11 +10,11 @@ import { failureText } from '@/app/feedback/failure-text'
 
 function updated(time: number) {
   const minutes = Math.max(0, Math.floor((Date.now() - time) / 60000))
-  if (minutes < 1) return '剛剛更新'
-  if (minutes < 60) return minutes + ' 分鐘前更新'
-  if (minutes < 1440) return Math.floor(minutes / 60) + ' 小時前更新'
-  if (minutes < 43200) return Math.floor(minutes / 1440) + ' 天前更新'
-  return new Date(time).toLocaleDateString('zh-TW') + ' 更新'
+  if (minutes < 1) return m.updated_now()
+  if (minutes < 60) return m.updated_minutes({ count: minutes })
+  if (minutes < 1440) return m.updated_hours({ count: Math.floor(minutes / 60) })
+  if (minutes < 43200) return m.updated_days({ count: Math.floor(minutes / 1440) })
+  return m.updated_date({ date: new Date(time).toLocaleDateString(getLocale()) })
 }
 
 function ActivityTrend({ days }: { days: number[] }) {
@@ -57,7 +59,7 @@ export function RepositoryRows({
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -93,7 +95,7 @@ export function RepositoryRows({
             <time
               className="col-start-1 self-end text-xs text-muted-foreground"
               dateTime={new Date(repo.modifiedAt).toISOString()}
-              title={new Date(repo.modifiedAt).toLocaleString('zh-TW')}
+              title={new Date(repo.modifiedAt).toLocaleString(getLocale())}
             >
               {updated(repo.modifiedAt)}
             </time>

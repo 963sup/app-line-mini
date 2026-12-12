@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import {
   Sidebar,
@@ -38,7 +39,7 @@ function WorkspaceFrame({
   return (
     <>
       <header className="workspace-header sticky top-0 z-20 flex min-w-0 items-center gap-2 border-b bg-background px-3 sm:px-4">
-        <SidebarTrigger aria-label="切換側欄" />
+        <SidebarTrigger aria-label={m.toggle_sidebar()} />
         <div className="min-w-0 flex-1">{breadcrumb}</div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">{actions}</div>
       </header>

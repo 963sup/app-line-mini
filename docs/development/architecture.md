@@ -188,7 +188,7 @@ A、B 為任意兩個不同 Context 的角色示例，不是新增目錄。圖�
 | core/                                             | 同層模組及必要外部通用工具。                                                                                                                          |
 | environments/、shadcn/                            | 各自同層模組及各自必要的外部工具。                                                                                                                    |
 
-共用呈現工具指既有 app/feedback、app/styles 及具名呈現工具，不是任意 app/ 私有實作。框架根入口 router.tsx、start.ts、生成的 routeTree.gen.ts 與測試替身維持現有專屬規則，不由本矩陣推導新的例外。
+共用呈現工具指既有 app/feedback、app/styles、app/i18n 的具名 Locale 與翻譯入口及具名呈現工具，不是任意 app/ 私有實作。框架根入口 router.tsx、start.ts、server.ts、生成的 routeTree.gen.ts 與測試替身維持現有專屬規則，不由本矩陣推導新的例外。
 
 ### Context 公開契約與依賴反轉
 

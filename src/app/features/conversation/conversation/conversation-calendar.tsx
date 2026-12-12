@@ -1,4 +1,5 @@
-import { zhTW } from 'date-fns/locale'
+import { zhTW, enUS } from 'date-fns/locale'
+import { getLocale } from '@/app/i18n/generated/runtime.js'
 import { Calendar } from '@/shadcn/components/ui/calendar'
 
 export default function ConversationCalendar({
@@ -12,7 +13,7 @@ export default function ConversationCalendar({
 }) {
   return (
     <Calendar
-      locale={zhTW}
+      locale={getLocale() === 'en' ? enUS : zhTW}
       mode="single"
       required
       selected={selected}

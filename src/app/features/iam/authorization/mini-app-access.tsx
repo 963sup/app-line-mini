@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { openCurrentMiniApp } from '../../../../infrastructure/integrations/line/mini-app/sharing'
 import { failureText } from '@/app/feedback/failure-text'
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
@@ -87,7 +88,7 @@ export function MiniAppAccess({
       generation++
     }
   }, [attempt, onIdentityChange])
-  if (!session) return <p>正在確認 LINE 登入狀態…</p>
+  if (!session) return <p>{m.checking_line()}</p>
   if (session.state === 'registration')
     return (
       <Button
@@ -105,7 +106,7 @@ export function MiniAppAccess({
           }
         }}
       >
-        接受推薦並建立帳號
+        {m.accept_referral()}
       </Button>
     )
   if (session.state === 'error')
@@ -129,7 +130,7 @@ export function MiniAppAccess({
             retry((n) => n + 1)
           }}
         >
-          {session.recover ? '重新登入 LINE' : '重試'}
+          {session.recover ? m.sign_in_again_line() : m.retry()}
         </Button>
       </>
     )
@@ -157,12 +158,12 @@ export function SessionNotice({
   state: 'login' | 'expired' | 'signed-out'
   onResume?: () => void
 }) {
-  if (state === 'signed-out') return <Button onClick={onResume}>重新登入</Button>
+  if (state === 'signed-out') return <Button onClick={onResume}>{m.sign_in_again()}</Button>
   if (state === 'login' && MockLogin)
     return (
-      <Suspense fallback={<p>載入登入選項…</p>}>
+      <Suspense fallback={<p>{m.loading_login()}</p>}>
         <MockLogin />
       </Suspense>
     )
-  return <a href={openCurrentMiniApp(window.location)}>在 LINE 開啟 MINI App</a>
+  return <a href={openCurrentMiniApp(window.location)}>{m.open_line()}</a>
 }

@@ -82,12 +82,31 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     'dir',
   )
   save('infrastructure/integrations/line/index.ts', "import type { Client } from '@line/bot-sdk'")
+  save('app/i18n/generated/messages.js', 'export const message = () => "hello"')
+  save('app/i18n/generated/messages.d.ts', 'export declare const message: () => string')
+  save('app/i18n/generated/server.js', 'export const middleware = () => null')
+  save('app/i18n/generated/server.d.ts', 'export declare const middleware: () => null')
+  save('app/features/inbox/i18n.ts', "import '@/app/i18n/generated/messages.js'")
+  save('server.ts', "import './app/i18n/generated/server.js'")
   const valid = check()
   assert.equal(valid.status, 0, valid.stderr)
 
   const restoreImport = save(input, 'export type Notice = string')
   assert.match(check().stderr, /未使用的跨域契約登記/)
   restoreImport()
+
+  const restoreServer = save(
+    'app/features/inbox/i18n.ts',
+    "import '@/app/i18n/generated/server.js'",
+  )
+  assert.match(check().stderr, /i18n Server middleware 僅限框架入口/)
+  restoreServer()
+  const restoreDomain = save(
+    'contexts/profile/domain/notice/localized.ts',
+    "import '@/app/i18n/generated/messages.js'",
+  )
+  assert.match(check().stderr, /i18n 僅屬於呈現層/)
+  restoreDomain()
 
   for (const [path, source, reason] of [
     [

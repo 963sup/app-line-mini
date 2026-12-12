@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { LogOut } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
@@ -15,7 +16,7 @@ export function SignOutButton({ menu = false }: { menu?: boolean } = {}) {
           disabled={logout.isPending}
           onClick={() => logout.mutate()}
         >
-          <LogOut aria-hidden="true" /> Sign out
+          <LogOut aria-hidden="true" /> {m.sign_out_menu()}
         </DropdownMenuItem>
       ) : (
         <Button
@@ -24,7 +25,7 @@ export function SignOutButton({ menu = false }: { menu?: boolean } = {}) {
           disabled={logout.isPending}
           onClick={() => logout.mutate()}
         >
-          登出
+          {m.sign_out()}
         </Button>
       )}
       {logout.isError && <p role="alert">{failureText(logout.error)}</p>}

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ComponentProps } from 'react'
 
 const MiniAppAccess = lazy(async () => ({
@@ -14,10 +15,10 @@ export function WorkspaceEntry({
   onIdentityChange: () => void
 }) {
   return (
-    <Suspense fallback={<p>正在確認 LINE 登入狀態…</p>}>
+    <Suspense fallback={<p>{m.checking_line()}</p>}>
       <MiniAppAccess onIdentityChange={onIdentityChange} guestContent={children}>
         {(account, refreshSession) => (
-          <Suspense fallback={<p>載入中…</p>}>
+          <Suspense fallback={<p>{m.loading()}</p>}>
             <MiniAppShell
               key={account.id}
               account={account}

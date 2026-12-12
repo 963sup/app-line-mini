@@ -7,7 +7,7 @@
     "node": "24.x"
   },
   "scripts": {
-    "test": "node scripts/verify/node.mjs pure",
+    "test": "pnpm i18n:compile && node scripts/verify/node.mjs pure",
     "test:integration": "pnpm firebase:exec \"node scripts/verify/node.mjs integration\"",
     "test:api": "pnpm firebase:exec \"pnpm exec playwright test tests/integration/\"",
     "test:browser": "pnpm firebase:exec \"pnpm exec playwright test tests/browser/\"",
@@ -20,7 +20,7 @@
     "check:api-docs": "node scripts/operation/operation-api-route-table.ts --check",
     "scaffold:operation": "node scripts/operation/operation-scaffold.ts",
     "check:contracts": "node scripts/operation/operation-contracts.ts --inventory docs/development/operations.md",
-    "check:architecture": "node tests/architecture/architecture.ts && pnpm check:contracts",
+    "check:architecture": "pnpm i18n:compile && node tests/architecture/architecture.ts && pnpm check:contracts",
     "check:env:firebase": "pnpm firebase:exec \"node scripts/check/firebase.ts\"",
     "check:env:playwright": "node scripts/check/playwright.ts",
     "check:build-smoke": "playwright test --config tests/browser/preview.config.ts",
@@ -38,13 +38,14 @@
     "format:check": "bash scripts/check/format.sh --check",
     "line:rich-menu": "node --env-file-if-exists=.env scripts/line/rich-menu.ts",
     "lint": "oxlint src scripts tests mocks vite.config.ts playwright.config.ts",
-    "test:node:all": "node scripts/verify/node.mjs all",
-    "typecheck": "tsc",
+    "test:node:all": "pnpm i18n:compile && node scripts/verify/node.mjs all",
+    "typecheck": "pnpm i18n:compile && tsc",
     "verify:firebase": "pnpm firebase:exec \"node --import ./mocks/firebase/require-emulators.ts --test tests/firebase/line-identity.spec.ts && pnpm exec playwright test --config tests/firebase/playwright.config.ts\"",
     "test:rich-menu-publish": "node --test tests/rich-menu-publish.test.ts",
     "test:rich-menu-render": "playwright test --config tests/rich-menu-render/playwright.config.ts",
     "verify:rich-menu": "pnpm test:rich-menu-publish && pnpm test:rich-menu-render",
-    "dev:seed:playground": "node mocks/firebase/seed-playground.ts"
+    "dev:seed:playground": "node mocks/firebase/seed-playground.ts",
+    "i18n:compile": "paraglide-js compile --project ./project.inlang"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -92,6 +93,8 @@
   },
   "devDependencies": {
     "@ast-grep/cli": "0.51.3",
+    "@inlang/paraglide-js": "3.5.1",
+    "@inlang/plugin-message-format": "4.6.4",
     "@line/liff-mock": "^1.1.0",
     "@playwright/test": "^1.65.2",
     "@tailwindcss/vite": "^4.3.5",

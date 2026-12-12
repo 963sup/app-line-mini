@@ -16,3 +16,6 @@ playwright-report/
 /firestore-debug.log
 /ui-debug.log
 /.agents/skills/
+/src/app/i18n/generated/
+/project.inlang/cache/
+/project.inlang/.cache/

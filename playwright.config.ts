@@ -26,7 +26,7 @@ export default defineConfig({
   reporter: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE
     ? [['line'], ['json', { outputFile: process.env.PLAYWRIGHT_JSON_OUTPUT_FILE }]]
     : [['list']],
-  use: { baseURL: url, launchOptions: { executablePath } },
+  use: { baseURL: url, locale: 'zh-TW', launchOptions: { executablePath } },
   webServer: {
     // Start fixtures and the app inside the Emulator owned by the enclosing test command.
     command: `pnpm test:serve --port ${basePort}`,

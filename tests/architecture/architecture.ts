@@ -469,6 +469,29 @@ const operationInput = /^contracts\/operations\/[\w./-]+\.ts$/
 const serverModule = /\.server\.[cm]?tsx?$/
 const browserModule = /\.browser\.[cm]?tsx?$/
 const generatedRouteTree = 'routeTree.gen.ts'
+const i18nGenerated = 'app/i18n/generated/'
+const i18nPublic = new Set([
+  'app/i18n/locale.ts',
+  i18nGenerated + 'messages.js',
+  i18nGenerated + 'runtime.js',
+])
+
+/** Generated compiler artifacts are external-runtime leaves, not authored business modules.
+ * Only the server entry can import the server artifact; UI consumers use public generated entries.
+ */
+function checkI18nEdge(source: string, target: string, message: string) {
+  if (target === i18nGenerated + 'server.js') {
+    assert.equal(source, 'server.ts', message + ' i18n Server middleware 僅限框架入口')
+    return
+  }
+  assert.ok(i18nPublic.has(target), message + ' i18n 僅限公開呈現入口')
+  assert.ok(
+    source.startsWith('app/') ||
+      source === 'router.tsx' ||
+      /^routes\/(?!api\/|functions\/)/.test(source),
+    message + ' i18n 僅屬於呈現層',
+  )
+}
 
 function browserSource(path: string) {
   return (
@@ -499,6 +522,11 @@ function checkLayerEdge(source: string, target: string, message: string, typeOnl
         message + ' 頁面路由只可使用 App、客戶端契約、頁面路由與公開 RPC',
       )
   }
+  if (to === 'app' && owner === 'i18n') {
+    checkI18nEdge(source, target, message)
+    return
+  }
+  if (from === 'app' && area === 'i18n') assert.fail(message + ' i18n 不可依賴業務或其他呈現模組')
   const browser = browserSource(source)
   if (browser && !typeOnly)
     assert.ok(!serverModule.test(target), message + ' 瀏覽器不得匯入 Server')
@@ -797,7 +825,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     }
   }
   const files = readdirSync(src, { recursive: true, encoding: 'utf8' })
-    .filter((file) => /\.[cm]?tsx?$/.test(file))
+    .filter((file) => /\.[cm]?tsx?$/.test(file) && !file.startsWith(i18nGenerated))
     .map((file) => resolve(src, file))
     .sort()
   const modules = new Set(files)
@@ -862,7 +890,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     if (!source.includes('/'))
       assert.match(
         source,
-        /^(?:router\.tsx|start\.ts|routeTree\.gen\.ts)$/,
+        /^(?:router\.tsx|start\.ts|server\.ts|routeTree\.gen\.ts)$/,
         source + ' 須由具名層級管理',
       )
     if (layer !== 'environments')
@@ -1109,6 +1137,16 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       const target = specifier.startsWith('@/')
         ? resolve(src, specifier.slice(2))
         : resolve(dirname(file), specifier)
+      const targetName = localName(target)
+      if (targetName.startsWith(i18nGenerated)) {
+        checkI18nEdge(source, targetName, message)
+        assert.ok(
+          existsSync(target) && existsSync(target.replace(/\.js$/, '.d.ts')),
+          '未產生 i18n 模組：' + message,
+        )
+        if (staticRuntime) staticImports.add('generated:' + targetName)
+        continue
+      }
       const destination = referencedModule(target, (candidate) => modules.has(candidate))
       if (!destination) {
         const asset = /\.(?:css|json|svg|png|webp|woff2)$/.test(target) && existsSync(target)

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createRootRoute, HeadContent, Link, Scripts } from '@tanstack/react-router'
 import { NotFoundPage } from '../app/pages/not-found-page'
 import styles from '../app/styles/globals.css?url'
@@ -12,7 +13,7 @@ export const Route = createRootRoute({
       { title: 'LINE Mini App' },
     ],
   }),
-  notFoundComponent: () => <NotFoundPage backLink={<Link to="/">返回首頁</Link>} />,
+  notFoundComponent: () => <NotFoundPage backLink={<Link to="/">{m.back_home()}</Link>} />,
   shellComponent: ({ children }) => (
     <DocumentLayout head={<HeadContent />} scripts={<Scripts />}>
       {children}

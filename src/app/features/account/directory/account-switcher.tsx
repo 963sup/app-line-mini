@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
 import { CreateOwnerAccount } from '../ownership/create-owner-account'
@@ -21,7 +22,11 @@ import {
 
 import type { TeamSummary } from '../../../../contexts/account/contracts/client'
 
-const labels = { User: '個人帳戶', Enterprise: '企業帳戶', Organization: '組織帳戶' }
+const labels = {
+  User: m.personal_account,
+  Enterprise: m.enterprise_account,
+  Organization: m.organization_account,
+}
 
 interface SwitcherProps {
   subject: string
@@ -47,16 +52,16 @@ export default function AccountSwitcher({
   if (isError)
     return (
       <Button variant="outline" onClick={() => void refetch()}>
-        {failureText(directory.error)} 重試
+        {failureText(directory.error)} {m.retry()}
       </Button>
     )
   if (data?.state === 'login')
     return (
       <Button variant="outline" onClick={() => window.location.reload()}>
-        重新驗證 LINE 身分
+        {m.verify_line()}
       </Button>
     )
-  if (data?.state !== 'ready') return <p>載入帳戶中…</p>
+  if (data?.state !== 'ready') return <p>{m.loading_accounts()}</p>
   const { accounts, selected, teams } = data
   const selectedTeam = teams.find((entry) => entry.id === team)
   const optionLabels = teamOptionLabels(teams)
@@ -64,19 +69,19 @@ export default function AccountSwitcher({
     ? selected.name + ' › ' + optionLabels.get(selectedTeam.id)
     : selected.name
   const teamLabel = (entry: TeamSummary) =>
-    entry.ownerAccountId.startsWith('enterprise:') ? '企業團隊' : '組織團隊'
+    entry.ownerAccountId.startsWith('enterprise:') ? m.enterprise_team() : m.organization_team()
   const trigger = (
     <Button
       type="button"
       variant="ghost"
-      aria-label={'切換帳戶，' + title}
+      aria-label={m.switch_account_named({ name: title })}
       className="h-auto min-h-10 w-full gap-2 p-2 text-left"
     >
       <Building2 className="size-8 rounded-lg bg-sidebar-primary p-1.5 text-sidebar-primary-foreground" />
       <span className="min-w-0 flex-1">
         <strong className="block truncate text-sm">{title}</strong>
         <span className="block truncate text-xs text-muted-foreground">
-          {selectedTeam ? teamLabel(selectedTeam) : labels[selected.kind]}
+          {selectedTeam ? teamLabel(selectedTeam) : labels[selected.kind]()}
         </span>
       </span>
       <ChevronsUpDown className="size-4" />
@@ -97,12 +102,16 @@ export default function AccountSwitcher({
           }}
         >
           <span>{account.name}</span>
-          <small>{labels[account.kind]}</small>
+          <small>{labels[account.kind]()}</small>
           {!selectedTeam && account.id === selected.id && <Check className="size-4" />}
         </Button>
       ))}
       {!isPlaceholderData && teams.length > 0 && (
-        <div role="group" aria-label={selected.name + '的團隊'} className="border-t pt-1">
+        <div
+          role="group"
+          aria-label={m.account_teams({ name: selected.name })}
+          className="border-t pt-1"
+        >
           {teams.map((entry) => (
             <Button
               key={entry.id}
@@ -138,7 +147,7 @@ export default function AccountSwitcher({
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger render={trigger} />
       <SheetContent side="bottom" className="rounded-t-xl p-4">
-        <SheetTitle>切換帳戶</SheetTitle>
+        <SheetTitle>{m.switch_account()}</SheetTitle>
         {list}
       </SheetContent>
     </Sheet>
@@ -146,7 +155,7 @@ export default function AccountSwitcher({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={trigger} />
       <PopoverContent align="start">
-        <PopoverTitle>切換帳戶</PopoverTitle>
+        <PopoverTitle>{m.switch_account()}</PopoverTitle>
         {list}
       </PopoverContent>
     </Popover>

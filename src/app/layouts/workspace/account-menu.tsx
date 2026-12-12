@@ -1,3 +1,6 @@
+import { getLocale } from '@/app/i18n/generated/runtime.js'
+import { chooseLocale } from '@/app/i18n/locale'
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactElement } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
 import { Button } from '@/shadcn/components/ui/button'
@@ -12,6 +15,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
   DropdownMenuSeparator,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
 } from '../../../shadcn/components/ui/dropdown-menu'
 import { SignOutButton } from '../../features/iam/identity'
 
@@ -30,8 +35,8 @@ export interface AccountMenuLinks {
 }
 
 const accountSubmenus = [
-  { kind: 'Organization', label: 'Organizations' },
-  { kind: 'Enterprise', label: 'Enterprises' },
+  { kind: 'Organization', label: m.organizations },
+  { kind: 'Enterprise', label: m.enterprises },
 ] as const
 
 export function AccountMenu({
@@ -46,7 +51,7 @@ export function AccountMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        render={<Button variant="ghost" size="icon" aria-label="Account menu" />}
+        render={<Button variant="ghost" size="icon" aria-label={m.account_menu()} />}
       >
         <Avatar>
           {account.pictureUrl && <AvatarImage src={account.pictureUrl} alt="" />}
@@ -55,28 +60,32 @@ export function AccountMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="max-w-[calc(100vw-2rem)]">
         <DropdownMenuItem disabled>{account.displayName}</DropdownMenuItem>
-        <DropdownMenuItem render={links.status}>Set status</DropdownMenuItem>
+        <DropdownMenuItem render={links.status}>{m.set_status()}</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={links.profile}>Profile</DropdownMenuItem>
-        <DropdownMenuItem render={links.repositories}>Repositories</DropdownMenuItem>
-        <DropdownMenuItem render={links.stars}>Stars</DropdownMenuItem>
-        <DropdownMenuItem render={links.gists}>Gists</DropdownMenuItem>
-        <DropdownMenuItem render={links.points}>Points</DropdownMenuItem>
+        <DropdownMenuItem render={links.profile}>{m.profile()}</DropdownMenuItem>
+        <DropdownMenuItem render={links.repositories}>{m.repositories()}</DropdownMenuItem>
+        <DropdownMenuItem render={links.stars}>{m.stars()}</DropdownMenuItem>
+        <DropdownMenuItem render={links.gists}>{m.gists()}</DropdownMenuItem>
+        <DropdownMenuItem render={links.points}>{m.points()}</DropdownMenuItem>
         {accountSubmenus.map(({ kind, label }) => {
           const accounts =
             directory.isPlaceholderData || directory.data?.state !== 'ready'
               ? []
               : directory.data.accounts.filter((entry) => entry.kind === kind)
           return (
-            <DropdownMenuSub key={label}>
-              <DropdownMenuSubTrigger>{label}</DropdownMenuSubTrigger>
+            <DropdownMenuSub key={kind}>
+              <DropdownMenuSubTrigger>{label()}</DropdownMenuSubTrigger>
               <DropdownMenuSubContent className="max-h-(--available-height) max-w-[min(18rem,calc(100vw-2rem))] overflow-y-auto">
                 {directory.isError ? (
-                  <DropdownMenuItem disabled>Unable to load {label}</DropdownMenuItem>
+                  <DropdownMenuItem disabled>
+                    {m.unable_load_accounts({ kind: label() })}
+                  </DropdownMenuItem>
                 ) : directory.isPending || directory.isPlaceholderData ? (
-                  <DropdownMenuItem disabled>Loading {label}…</DropdownMenuItem>
+                  <DropdownMenuItem disabled>
+                    {m.loading_accounts_kind({ kind: label() })}
+                  </DropdownMenuItem>
                 ) : accounts.length === 0 ? (
-                  <DropdownMenuItem disabled>No {label}</DropdownMenuItem>
+                  <DropdownMenuItem disabled>{m.no_accounts({ kind: label() })}</DropdownMenuItem>
                 ) : (
                   accounts.map((entry) => (
                     <DropdownMenuItem
@@ -96,9 +105,23 @@ export function AccountMenu({
             </DropdownMenuSub>
           )
         })}
-        <DropdownMenuItem render={links.sponsors}>Sponsors</DropdownMenuItem>
+        <DropdownMenuItem render={links.sponsors}>{m.sponsors()}</DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem render={links.settings}>Settings</DropdownMenuItem>
+        <DropdownMenuItem render={links.settings}>{m.settings()}</DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>{m.language()}</DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup
+              value={getLocale()}
+              onValueChange={(value) => {
+                if (value === 'zh-TW' || value === 'en') void chooseLocale(value)
+              }}
+            >
+              <DropdownMenuRadioItem value="zh-TW">{m.language_zh()}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="en">{m.language_en()}</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
         <SignOutButton menu />
       </DropdownMenuContent>
     </DropdownMenu>

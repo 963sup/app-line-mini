@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ComponentProps, type ReactElement } from 'react'
 import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
 import {
@@ -49,24 +50,24 @@ const SidebarProjects = lazy(async () => ({
 }))
 
 const featureLinks = [
-  { id: 'home', label: '首頁', Icon: House },
-  { id: 'dashboard', label: '儀表板', Icon: LayoutDashboard },
-  { id: 'explore', label: 'Explore', Icon: Compass },
-  { id: 'search', label: 'Search', Icon: Search },
-  { id: 'notifications', label: 'Notifications', Icon: Bell },
-  { id: 'feed', label: 'Feed', Icon: Rss },
+  { id: 'home', label: m.home, Icon: House },
+  { id: 'dashboard', label: m.dashboard, Icon: LayoutDashboard },
+  { id: 'explore', label: m.explore, Icon: Compass },
+  { id: 'search', label: m.search, Icon: Search },
+  { id: 'notifications', label: m.notifications, Icon: Bell },
+  { id: 'feed', label: m.feed, Icon: Rss },
 ] as const
 
 const resourceLinks = [
-  { id: 'issues', label: 'All issues', Icon: CircleDot },
-  { id: 'repositories', label: 'All repositories', Icon: FolderGit2 },
-  { id: 'projects', label: 'All Projects', Icon: PanelsTopLeft },
-  { id: 'discussions', label: 'All Discussions', Icon: MessageSquare },
-  { id: 'schedule', label: '行程', Icon: CalendarDays },
-  { id: 'tasks', label: '待辦', Icon: ListChecks },
-  { id: 'reminders', label: '提醒', Icon: AlarmClock },
-  { id: 'announcements', label: '公告', Icon: Megaphone },
-  { id: 'points', label: 'Points', Icon: Coins },
+  { id: 'issues', label: m.all_issues, Icon: CircleDot },
+  { id: 'repositories', label: m.all_repositories, Icon: FolderGit2 },
+  { id: 'projects', label: m.all_projects, Icon: PanelsTopLeft },
+  { id: 'discussions', label: m.all_discussions, Icon: MessageSquare },
+  { id: 'schedule', label: m.schedule, Icon: CalendarDays },
+  { id: 'tasks', label: m.tasks, Icon: ListChecks },
+  { id: 'reminders', label: m.reminders, Icon: AlarmClock },
+  { id: 'announcements', label: m.announcements, Icon: Megaphone },
+  { id: 'points', label: m.points, Icon: Coins },
 ] as const
 
 type NavLink = { render: ReactElement; active: boolean }
@@ -94,27 +95,27 @@ function FinanceNavigation({ links }: { links: WorkspaceNavigationLinks['finance
   return (
     <Collapsible key={String(active)} defaultOpen={active} render={<SidebarMenuItem />}>
       <CollapsibleTrigger
-        render={<SidebarMenuButton tooltip="Finance" className="group/finance" />}
+        render={<SidebarMenuButton tooltip={m.finance()} className="group/finance" />}
       >
         <Wallet />
-        <span>Finance</span>
+        <span>{m.finance()}</span>
         <ChevronDown className="ml-auto -rotate-90 group-aria-expanded/finance:rotate-0" />
       </CollapsibleTrigger>
       <CollapsibleContent>
         <SidebarMenuSub>
           {(
             [
-              { id: 'ledger', label: '帳表', Icon: ChartBar },
-              { id: 'applications', label: '申請', Icon: FileText },
-              { id: 'approvals', label: '審批', Icon: ClipboardCheck },
-              { id: 'reconciliation', label: '對帳', Icon: Receipt },
-              { id: 'budget', label: '預算', Icon: Calculator },
+              { id: 'ledger', label: m.ledger, Icon: ChartBar },
+              { id: 'applications', label: m.applications, Icon: FileText },
+              { id: 'approvals', label: m.approvals, Icon: ClipboardCheck },
+              { id: 'reconciliation', label: m.reconciliation, Icon: Receipt },
+              { id: 'budget', label: m.budget, Icon: Calculator },
             ] as const
           ).map(({ id, label, Icon }) => (
             <SidebarMenuSubItem key={id}>
               <SidebarMenuSubButton isActive={links[id].active} render={links[id].render}>
                 <Icon />
-                <span>{label}</span>
+                <span>{label()}</span>
               </SidebarMenuSubButton>
             </SidebarMenuSubItem>
           ))}
@@ -137,10 +138,10 @@ export function Navigation({
   const ownerId = selected && selected.kind !== 'Enterprise' ? selected.id : undefined
   return (
     <>
-      <SidebarGroup role="group" aria-label="Features">
+      <SidebarGroup role="group" aria-label={m.features()}>
         {[
-          { label: '工作區', entries: featureLinks },
-          { label: '資源', entries: resourceLinks },
+          { label: m.workspace(), entries: featureLinks },
+          { label: m.resources(), entries: resourceLinks },
         ].map(({ label, entries }, index) => (
           <div key={label}>
             {index > 0 && <SidebarSeparator className="mx-0 my-1" />}
@@ -150,15 +151,15 @@ export function Navigation({
                 <SidebarMenuItem key={id}>
                   <SidebarMenuButton
                     isActive={links.features[id].active}
-                    tooltip={label}
+                    tooltip={label()}
                     render={links.features[id].render}
                   >
                     <Icon />
-                    <span>{label}</span>
+                    <span>{label()}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
-              {label === '資源' && <FinanceNavigation links={links.finance} />}
+              {index === 1 && <FinanceNavigation links={links.finance} />}
             </SidebarMenu>
           </div>
         ))}
@@ -183,17 +184,17 @@ export function Navigation({
           </Suspense>
         </div>
       )}
-      <SidebarGroup role="group" aria-label="Tools">
-        <SidebarGroupLabel>Tools</SidebarGroupLabel>
+      <SidebarGroup role="group" aria-label={m.tools()}>
+        <SidebarGroupLabel>{m.tools()}</SidebarGroupLabel>
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
               isActive={links.tools.active}
               render={links.tools.render}
-              tooltip="業務工具"
+              tooltip={m.business_tools()}
             >
               <LayoutGrid />
-              <span>業務工具</span>
+              <span>{m.business_tools()}</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

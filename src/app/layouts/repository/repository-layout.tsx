@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { Suspense, type ReactNode } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
@@ -54,14 +55,14 @@ function RepositoryShell({
   const entry = query.data?.repositories.find((repository) => repository.id === repositoryId)
   const canManage = query.data?.canCreate === true
 
-  if (query.isPending) return <p role="status">載入 Repository…</p>
+  if (query.isPending) return <p role="status">{m.loading_repository()}</p>
   if (query.isError)
     return (
       <Alert variant="destructive">
         <AlertDescription className="flex flex-wrap items-center gap-2">
           {failureText(query.error)}
           <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-            重試
+            {m.retry()}
           </Button>
         </AlertDescription>
       </Alert>
@@ -71,11 +72,11 @@ function RepositoryShell({
     return (
       <header>
         <h1>{entry.name}</h1>
-        {entry.address && <p>地址：{entry.address}</p>}
-        <p>Repository 摘要讀取</p>
+        {entry.address && <p>{m.address({ address: entry.address })}</p>}
+        <p>{m.repository_summary()}</p>
       </header>
     )
-  if (!entry) return <p role="status">找不到可存取的 Repository。</p>
+  if (!entry) return <p role="status">{m.repository_unavailable()}</p>
 
   return (
     <>
@@ -107,7 +108,9 @@ function RepositoryShell({
             />
           )}
         </div>
-        {entry.address && <p className="text-sm text-muted-foreground">地址：{entry.address}</p>}
+        {entry.address && (
+          <p className="text-sm text-muted-foreground">{m.address({ address: entry.address })}</p>
+        )}
       </header>
       {entry.archived && (
         <Alert role="status">

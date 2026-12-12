@@ -63,6 +63,7 @@
   "tests/contract/provider-boundaries.test.ts",
   "tests/contract/rich-menu-release-inputs.test.mjs",
   "tests/contract/vite-development.test.ts",
+  "tests/i18n.test.ts",
   "tests/integration/access-activity-operation-contracts.test.ts",
   "tests/integration/account-selection.test.ts",
   "tests/integration/atomic-operation-contracts.test.ts",

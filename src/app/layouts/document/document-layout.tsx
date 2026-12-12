@@ -1,4 +1,5 @@
-import { lazy, Suspense, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { getLocale } from '@/app/i18n/generated/runtime.js'
 
 declare const __TANSTACK_DEVTOOLS__: boolean
 
@@ -13,8 +14,13 @@ export function DocumentLayout({
   head: ReactNode
   scripts: ReactNode
 }) {
+  const locale = getLocale()
+  // A prerendered SPA shell has no per-request cookie. Synchronize only the lang attribute after hydration.
+  useEffect(() => {
+    document.documentElement.lang = locale
+  }, [locale])
   return (
-    <html lang="zh-Hant">
+    <html lang={locale} suppressHydrationWarning>
       <head>{head}</head>
       <body>
         <main>{children}</main>

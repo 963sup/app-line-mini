@@ -6,6 +6,7 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
 import tailwindcss from '@tailwindcss/vite'
+import { paraglideVitePlugin } from '@inlang/paraglide-js'
 
 // Start hashes the source filename and extracted export for production RPC URLs.
 function migratedServerFunctionId({
@@ -97,6 +98,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
     },
     plugins: [
       ...(devtools ? (await import('@tanstack/devtools-vite')).devtools() : []),
+      paraglideVitePlugin({ project: './project.inlang' }),
       tailwindcss(),
       tanstackStart({
         router: { routeFileIgnorePattern: '^(functions|handlers)$' },

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { createRouter, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
@@ -5,7 +6,7 @@ import { routeTree } from './routeTree.gen'
 export function getRouter() {
   return createRouter({
     routeTree,
-    defaultPendingComponent: () => <p role="status">載入中…</p>,
+    defaultPendingComponent: () => <p role="status">{m.loading()}</p>,
     defaultErrorComponent: RouteError,
   })
 }
@@ -15,7 +16,7 @@ function RouteError({ error }: ErrorComponentProps) {
   return (
     <>
       <p role="alert">{failureText(error)}</p>
-      <button onClick={() => router.invalidate()}>重試</button>
+      <button onClick={() => router.invalidate()}>{m.retry()}</button>
     </>
   )
 }

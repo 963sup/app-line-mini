@@ -1,3 +1,5 @@
+import { getLocale } from '@/app/i18n/generated/runtime.js'
+import { applyLineLocale } from '@/app/i18n/locale'
 import type { MiniAppAccount } from '../../../../contexts/iam/contracts/client'
 import { miniAppSdk } from '../../../../infrastructure/integrations/line/mini-app/initialize'
 import { sessionFromLiff } from '../../../../infrastructure/integrations/line/mini-app/session'
@@ -39,6 +41,7 @@ export async function readPlatformSession() {
   const { firebaseAuth, signOut } =
     await import('../../../../infrastructure/integrations/firebase/client/auth/auth.browser')
   const auth = firebaseAuth()
+  auth.languageCode = getLocale()
   await auth.authStateReady()
   const user = auth.currentUser
   if (!user) {
@@ -111,8 +114,19 @@ async function authenticate(registerWithReferral?: string) {
     throw new Error('Missing customToken in firebase-token response')
   const { firebaseAuth, signInWithCustomToken } =
     await import('../../../../infrastructure/integrations/firebase/client/auth/auth.browser')
-  await signInWithCustomToken(firebaseAuth(), customToken)
-  return readPlatformSession()
+  const auth = firebaseAuth()
+  auth.languageCode = getLocale()
+  await signInWithCustomToken(auth, customToken)
+  const session = await readPlatformSession()
+  if (session.state === 'authenticated' && sdk.isInClient() && !__FIREBASE_LOCAL__) {
+    // The language hint is optional and must not revoke a confirmed Firebase session.
+    try {
+      await applyLineLocale(sdk.getAppLanguage())
+    } catch (error) {
+      console.warn('LINE language hint unavailable', error)
+    }
+  }
+  return session
 }
 
 /** 使用者確認後重新取得登入憑證，再提交推薦註冊。 */
