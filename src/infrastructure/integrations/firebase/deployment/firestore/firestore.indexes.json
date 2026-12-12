@@ -308,6 +308,12 @@
     }
   ],
   "fieldOverrides": [
+    { "collectionGroup": "pointsTransactions", "fieldPath": "occurredAt", "indexes": [] },
+    { "collectionGroup": "pointsTransactions", "fieldPath": "version", "indexes": [] },
+    { "collectionGroup": "pointsTransactions", "fieldPath": "balanceAfter", "indexes": [] },
+    { "collectionGroup": "pointsTransactions", "fieldPath": "reason", "indexes": [] },
+    { "collectionGroup": "pointsAccounts", "fieldPath": "balance", "indexes": [] },
+    { "collectionGroup": "pointsAccounts", "fieldPath": "version", "indexes": [] },
     {"collectionGroup":"repositoryActionAttempts","fieldPath":"expiresAt","ttl":true,"indexes":[]},
     { "collectionGroup": "repositoryTrafficDays", "fieldPath": "expiresAt", "ttl": true, "indexes": [] },
     { "collectionGroup": "repositoryTrafficDays", "fieldPath": "visits", "indexes": [] },

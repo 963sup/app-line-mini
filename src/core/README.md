@@ -10,7 +10,7 @@ Core 提供與執行框架分離的共用型別、協定與純函式。業務語
 | ------------------------ | ------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
 | 誰在操作？請求指向什麼？ | 已驗證的 `Principal`、共用資源欄位解析；需要既有範圍詞彙時使用 `ResourceScope` | 伺服器建立可信身分，來源 Context 解析資源，依 IAM 與來源政策判定權限               |
 | 呼叫者可以依賴什麼？     | 對外操作沿用 `OperationContract` 描述輸入、輸出及認證需求                      | 來源 Context 決定 Query 可見的結果、Command 的合法狀態轉移，以及有業務意義的 Event |
-| 哪些變更必須一起成功？   | 多個 Port 需共用既有交易時傳遞 `TransactionScope`                              | 用例界定提交邊界，Adapter 執行交易；從正式入口驗證拒絕、回滾及適用的重送結果       |
+| 哪些變更必須一起成功？   | 以 `UnitOfWork.run` 建立共同交易，跨 Port 傳遞 `TransactionScope`                              | 用例界定提交邊界，Adapter 執行交易；從正式入口驗證拒絕、回滾及適用的重送結果       |
 
 例如「開啟 All issues」是讀取。入口提供已驗證的查閱者，Repository 定義哪些 Issue 與他相關且可讀。開發者可以先寫出「直接受邀者可看到該筆 Issue，撤權後重新查詢就看不到」的案例，再設計查詢。這個功能可以沿用身分與操作契約，無須先實作通用 Query。
 
@@ -33,7 +33,8 @@ core/
 │   ├── ref.ts
 │   └── scope.ts
 └── transaction/
-    └── scope.ts
+    ├── scope.ts
+    └── unit-of-work.ts
 ```
 
 command 保留預留位置，由已有具名命令與 OperationContract 承擔現行用途。各能力的現況與入口見下表。
@@ -49,7 +50,7 @@ command 保留預留位置，由已有具名命令與 OperationContract 承擔�
 | operation | 跨傳輸操作契約形狀 | 具名 Operation ID、Schema、HTTP 接線與業務用例 |
 | query | 游標輸入及續頁形狀 | 具體資源查詢、投影、可見性與 UI 快取 |
 | resource | ResourceRef、共用資源欄位解析與既有 ResourceScope 詞彙 | 實際資源歸屬、生命週期、授權 |
-| transaction | 交易範圍的共用協定 | Firestore Transaction、交易生命週期與跨域業務政策 |
+| transaction | UnitOfWork 與交易範圍的共用協定 | Firestore Transaction、交易生命週期與跨域業務政策 |
 
 ## 靜態依賴
 
@@ -104,6 +105,7 @@ flowchart TD
 | [query/cursor.ts](query/cursor.ts) | CursorInput、CursorContinuation | 查詢所有者定義游標；null 表示本次查詢的遍歷終點 |
 | [event/fact.ts](event/fact.ts) | EventFact、VersionedOccurrence、isSupersededVersion、EventSubscription | 事件識別、來源時間及同一串流的版本比較 |
 | [transaction/scope.ts](transaction/scope.ts) | transactionScopeBrand、TransactionScope | 不含 Firestore 實作的交易範圍協定 |
+| [transaction/unit-of-work.ts](transaction/unit-of-work.ts) | UnitOfWork | 技術中立的共同提交、重跑與失敗傳遞契約 |
 
 command 目前沒有 API。依現有具名檔案使用公開能力，不新增根層 barrel 暴露全部構件。新增匯出須核對消費者與相容性；具名業務 operation schema、ID、HTTP metadata 歸來源 Context 的 contracts/operations/，詳細操作規則見 [Operation Contract](operation/README.md)。
 

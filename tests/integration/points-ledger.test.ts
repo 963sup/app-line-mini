@@ -4,12 +4,18 @@ import { createHash, randomUUID } from 'node:crypto'
 import * as v from 'valibot'
 import { firestoreTest } from '../support/firestore.ts'
 import { pointsForActor } from '../../src/bootstrap/operations/points/points.server.ts'
+import { pointsDependencies } from '../../src/bootstrap/dependencies/points/points.server.ts'
+import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts'
+import type { UnitOfWork } from '../../src/core/transaction/unit-of-work.ts'
+import type { PointsStore } from '../../src/contexts/points/contracts/persistence.ts'
+import { firestorePoints } from '../../src/infrastructure/persistence/points/firestore/points.server.ts'
 import { contract } from '../../src/contexts/points/contracts/operations/points/points.contract.ts'
 import { firestoreOwnership } from '../../src/infrastructure/persistence/account/firestore/ownership.server.ts'
 
 /** Exercise source authorization, the public schemas and atomic enterprise ledger against isolated Firestore. */
 test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與歷史隔離', async (t) => {
   const db = firestoreTest(t)
+  const dependencies = pointsDependencies(firestoreUnitOfWork(db))
   const enterpriseId = 'enterprise:' + randomUUID()
   const secondEnterprise = 'enterprise:' + randomUUID()
   const orgA = 'organization:' + randomUUID()
@@ -49,7 +55,7 @@ test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與�
       userId,
       ...input,
     })
-    return v.parse(contract.outputFor(data), await pointsForActor({ subject }, data, db))
+    return v.parse(contract.outputFor(data), await pointsForActor({ subject }, data, dependencies))
   }
   const grant = { action: 'grant', amount: 100, reason: 'reward', requestId: randomUUID() }
   assert.equal((await run(a, { action: 'create', name: 'Points' })).status, 'forbidden')
@@ -188,6 +194,7 @@ test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與�
 /** Original organization hashes and document fields remain byte-for-byte unchanged. */
 test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t) => {
   const db = firestoreTest(t)
+  const dependencies = pointsDependencies(firestoreUnitOfWork(db))
   const organizationId = 'organization:' + randomUUID(),
     enterpriseId = 'enterprise:' + randomUUID(),
     userId = 'holder'
@@ -206,7 +213,10 @@ test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t) => {
   await account.set(original)
   const run = async (input: Record<string, unknown>) => {
     const data = v.parse(contract.input, { expectedSubject: userId, userId, ...input })
-    return v.parse(contract.outputFor(data), await pointsForActor({ subject: userId }, data, db))
+    return v.parse(
+      contract.outputFor(data),
+      await pointsForActor({ subject: userId }, data, dependencies),
+    )
   }
   const history = await run({ action: 'read', organizationId })
   assert.ok('account' in history && history.account)
@@ -238,6 +248,7 @@ test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t) => {
 /** A new transaction between pages must not duplicate or skip an older ledger entry. */
 test('企業帳本以序號分頁，跨來源且新交易不改變較早游標', async (t) => {
   const db = firestoreTest(t)
+  const dependencies = pointsDependencies(firestoreUnitOfWork(db))
   const enterpriseId = 'enterprise:' + randomUUID()
   const organizationId = 'organization:' + randomUUID()
   const userId = 'holder'
@@ -288,7 +299,10 @@ test('企業帳本以序號分頁，跨來源且新交易不改變較早游標',
       userId,
       ...input,
     })
-    return v.parse(contract.outputFor(data), await pointsForActor({ subject: userId }, data, db))
+    return v.parse(
+      contract.outputFor(data),
+      await pointsForActor({ subject: userId }, data, dependencies),
+    )
   }
   const first = await run({ action: 'read' })
   assert.ok('account' in first && first.account)
@@ -311,4 +325,114 @@ test('企業帳本以序號分頁，跨來源且新交易不改變較早游標',
     new Set([...first.transactions, ...second.transactions].map(({ id }) => id)).size,
     51,
   )
+})
+
+/** The native UoW must roll back the whole operation even after both ledger writes are staged. */
+test('Unit of Work 回滾、失敗傳遞與作用域失效；成功後餘額及交易不可拆分', async (t) => {
+  const db = firestoreTest(t)
+  const unit = firestoreUnitOfWork(db)
+  const dependencies = pointsDependencies(unit)
+  const enterpriseId = 'enterprise:' + randomUUID(),
+    userId = 'owner'
+  await db.doc('users/' + userId).set({ displayName: userId })
+  await db
+    .doc('accounts/' + enterpriseId)
+    .set({ version: 1, members: [userId], directOwners: [userId] })
+  const run = async (input: Record<string, unknown>, uow = unit) => {
+    const data = v.parse(contract.input, {
+      expectedSubject: userId,
+      enterpriseId,
+      userId,
+      ...input,
+    })
+    return v.parse(
+      contract.outputFor(data),
+      await pointsForActor({ subject: userId }, data, pointsDependencies(uow)),
+    )
+  }
+  assert.equal((await run({ action: 'create', name: 'Points' })).status, 'ok')
+  let expired: PointsStore | undefined
+  const failure = new Error('rollback after staged writes')
+  const rollback: UnitOfWork = {
+    run: (work) =>
+      unit.run(async (scope) => {
+        expired = firestorePoints(scope, enterpriseId)
+        const result = await work(scope)
+        assert.ok(
+          result && typeof result === 'object' && 'status' in result && result.status === 'ok',
+        )
+        throw failure
+      }),
+  }
+  const grant = { action: 'grant', requestId: randomUUID(), amount: 50, reason: 'grant' }
+  await assert.rejects(run(grant, rollback), (error) => error === failure)
+  assert.equal((await db.collection('pointsAccounts').get()).size, 0)
+  assert.equal((await db.collection('pointsTransactions').get()).size, 0)
+  assert.ok(expired)
+  await assert.rejects(expired.readAccount(userId), /交易範圍已結束/)
+  const committed = await run(grant)
+  assert.ok('transaction' in committed)
+  const original = committed.transaction
+  const account = (await db.collection('pointsAccounts').get()).docs[0].data()
+  // An attempted duplicate immutable receipt must abort a staged balance overwrite as well.
+  await assert.rejects(
+    unit.run(async (scope) => {
+      const store = dependencies.store(scope, enterpriseId)
+      const current = await store.readAccount(userId)
+      assert.ok(current)
+      await store.append({ ...current, balance: 999, version: current.version + 1 }, original)
+    }),
+  )
+  assert.deepEqual((await db.collection('pointsAccounts').get()).docs[0].data(), account)
+  assert.equal((await db.collection('pointsTransactions').get()).size, 1)
+  assert.deepEqual(await run(grant), committed)
+  let completed: PointsStore | undefined
+  await unit.run(async (scope) => {
+    completed = firestorePoints(scope, enterpriseId)
+    await completed.readAccount(userId)
+  })
+  assert.ok(completed)
+  await assert.rejects(completed.readAccount(userId), /交易範圍已結束/)
+})
+
+/** Concurrency correctness, not a production throughput benchmark. */
+test('多帳戶並行各自提交；同帳戶並行累積且序號連續', async (t) => {
+  const db = firestoreTest(t)
+  const dependencies = pointsDependencies(firestoreUnitOfWork(db))
+  const enterpriseId = 'enterprise:' + randomUUID(),
+    owner = 'owner'
+  const users = ['user-a', 'user-b', 'user-c', 'user-d']
+  await Promise.all(
+    [owner, ...users].map((uid) => db.doc('users/' + uid).set({ displayName: uid })),
+  )
+  await db
+    .doc('accounts/' + enterpriseId)
+    .set({ version: 1, members: [owner, ...users], directOwners: [owner] })
+  const run = async (subject: string, input: Record<string, unknown>) => {
+    const data = v.parse(contract.input, { expectedSubject: subject, enterpriseId, ...input })
+    return v.parse(contract.outputFor(data), await pointsForActor({ subject }, data, dependencies))
+  }
+  assert.equal((await run(owner, { action: 'create', name: 'Points' })).status, 'ok')
+  const grant = (userId: string) =>
+    run(owner, { action: 'grant', userId, requestId: randomUUID(), amount: 10, reason: 'parallel' })
+  const parallel = await Promise.all(users.map(grant))
+  assert.ok(parallel.every((r) => r.status === 'ok'))
+  const same = await Promise.all([grant(users[0]), grant(users[0]), grant(users[0])])
+  assert.ok(same.every((r) => r.status === 'ok'))
+  for (const [index, userId] of users.entries()) {
+    const result = await run(userId, { action: 'read', userId })
+    assert.ok('account' in result && result.account)
+    const count = index === 0 ? 4 : 1
+    assert.equal(result.account.balance, count * 10)
+    assert.equal(result.account.version, count)
+    assert.deepEqual(
+      result.transactions.map((entry) => entry.version),
+      Array.from({ length: count }, (_, i) => count - i),
+    )
+    assert.equal(
+      result.transactions.reduce((sum, entry) => sum + entry.delta, 0),
+      result.account.balance,
+    )
+  }
+  assert.equal((await db.collection('pointsTransactions').get()).size, 7)
 })

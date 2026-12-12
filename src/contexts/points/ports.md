@@ -13,3 +13,5 @@
 入口：[RPC](../../routes/functions/points/points/points.functions.ts) · [Composition](../../bootstrap/operations/points/points.server.ts) · [Store](../../infrastructure/persistence/points/firestore/points.server.ts) · [頁面](../../routes/_mini-app/points/route.tsx)。
 
 [純測試](tests/domain/points.test.ts) 驗證整數、來源重送及沖銷。[隔離交易測試](../../../tests/integration/points-ledger.test.ts) 驗證跨組織累積、分權、重送、並行扣除、撤銷、重新歸附及歷史隔離。[正式頁面](../../../tests/browser/points.spec.ts) 驗證建立、授權、發放、扣除及沖銷後重讀。交付依實際驗收。
+
+[PointsDependencies](application/ports/out/ledger/points-dependencies.ts) 是消費方所需的技術中立能力；[operatePoints](application/commands/ledger/operate-points.ts) 在 [UnitOfWork](../../core/transaction/unit-of-work.ts) 回呼內完成來源資格及帳本操作。所有 Port 必須加入同一作用域，append 不得獨立提交；重試沿用相同意圖及時間，每次嘗試重新取得來源事實。另有[非 Firestore Application 案例](tests/application/ledger/operate-points.test.ts) 驗證可替換 Port；隔離整合案例驗證原子回滾、重送、作用域失效及單／多帳戶並行，不代表正式負載上限。

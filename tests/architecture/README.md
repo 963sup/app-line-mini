@@ -6,6 +6,7 @@
 | --- | --- |
 | [architecture.ts](architecture.ts) | AST、安置、依賴、公開入口及平台邊界 |
 | [module-graph.ts](module-graph.ts) | 模組關係與循環 |
+| [bootstrap-transaction-baseline.json](bootstrap-transaction-baseline.json) | 已存在的 Bootstrap 原生交易呼叫遷移基線（按檔案及 AST 辨識的呼叫數）；不得新增或擴張，移除呼叫須同步刪減 |
 | [context-boundaries.ts](context-boundaries.ts) | 集合所有權與查詢鍵 |
 | [instruction-chain.ts](instruction-chain.ts) | AGENTS 指令鏈、引用及容量 |
 | [boundaries.test.mjs](boundaries.test.mjs)、[source-ast.test.mjs](source-ast.test.mjs) | 正反例與語法辨識 |

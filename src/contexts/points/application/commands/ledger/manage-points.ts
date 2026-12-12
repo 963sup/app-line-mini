@@ -29,7 +29,7 @@ export async function createPointsProgram(
     createdAt: now,
     createdBy: access.actorId,
   }
-  store.createProgram(program)
+  await store.createProgram(program)
   return { status: 'ok', program } as const
 }
 
@@ -61,7 +61,7 @@ export async function changePointsAuthorization(
     now,
   )
   if (!authorization) return { status: 'conflict' } as const
-  if (authorization !== previous) store.saveAuthorization(authorization)
+  if (authorization !== previous) await store.saveAuthorization(authorization)
   return { status: 'ok', authorization } as const
 }
 
@@ -119,6 +119,6 @@ export async function changePoints(
     access.sourceOrganizationId,
   )
   if (!next) return { status: 'conflict' } as const
-  store.append(next.account, next.transaction)
+  await store.append(next.account, next.transaction)
   return result(next.transaction)
 }

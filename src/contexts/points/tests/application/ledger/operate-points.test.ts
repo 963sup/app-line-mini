@@ -1,0 +1,170 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import {
+  transactionScopeBrand,
+  type TransactionScope,
+} from '../../../../../core/transaction/scope.ts'
+import {
+  operatePoints,
+  type PointsDependencies,
+  type PointsOperation,
+} from '../../../contracts/application.ts'
+import type {
+  PointsAccount,
+  PointsAuthorization,
+  PointsProgram,
+  PointsStore,
+  PointsTransaction,
+} from '../../../contracts/persistence.ts'
+
+/** A second, in-memory port implementation proves the use case does not need a database or SDK. */
+test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派寫入無多餘名冊掃描', async () => {
+  const enterpriseId = 'enterprise:example',
+    organizationId = 'organization:a'
+  const member = 'member',
+    owner = 'owner',
+    delegate = 'delegate'
+  const facts = new Map([
+    [enterpriseId, { members: [owner], directOwners: [owner] }],
+    [organizationId, { members: [delegate, member], directOwners: [delegate], enterpriseId }],
+  ])
+  let program: PointsProgram | undefined
+  const accounts = new Map<string, PointsAccount>()
+  const transactions = new Map<string, PointsTransaction>()
+  let authorization: PointsAuthorization | undefined
+  let active: TransactionScope | undefined
+  let membershipReads = 0
+  const check = (scope: TransactionScope) => assert.equal(scope, active)
+  const dependencies: PointsDependencies = {
+    unitOfWork: {
+      async run(work) {
+        const scope: TransactionScope = { [transactionScopeBrand]: true }
+        active = scope
+        try {
+          return await work(scope)
+        } finally {
+          active = undefined
+        }
+      },
+    },
+    store(scope, issuer): PointsStore {
+      check(scope)
+      assert.equal(issuer, enterpriseId)
+      return {
+        async readProgram() {
+          check(scope)
+          return program
+        },
+        createProgram(value) {
+          check(scope)
+          program = value
+        },
+        async readAccount(user) {
+          check(scope)
+          return accounts.get(user)
+        },
+        async listTransactions(user, before) {
+          check(scope)
+          return [...transactions.values()]
+            .filter(
+              (entry) => entry.userId === user && (before === undefined || entry.version < before),
+            )
+            .sort((a, b) => b.version - a.version)
+            .slice(0, 51)
+        },
+        transactionId(user, change) {
+          return change.action === 'reverse'
+            ? user + '/reverse/' + change.transactionId
+            : user + '/request/' + change.requestId
+        },
+        async readTransaction(id) {
+          check(scope)
+          return transactions.get(id)
+        },
+        async readAuthorization() {
+          check(scope)
+          return authorization
+        },
+        saveAuthorization(value) {
+          check(scope)
+          authorization = value
+        },
+        async append(account, transaction) {
+          check(scope)
+          assert.ok(!transactions.has(transaction.id))
+          accounts.set(account.userId, account)
+          transactions.set(transaction.id, transaction)
+        },
+      }
+    },
+    async listWallets(scope, userId) {
+      check(scope)
+      return [...accounts.values()].filter((entry) => entry.userId === userId)
+    },
+    async userExists(scope, uid) {
+      check(scope)
+      return [member, owner, delegate].includes(uid)
+    },
+    async ownership(scope, id) {
+      check(scope)
+      return facts.get(id)
+    },
+    async memberships(scope, uid) {
+      check(scope)
+      membershipReads++
+      return uid === member ? [{ id: organizationId, enterpriseId }] : []
+    },
+    async organizations(scope) {
+      check(scope)
+      return [organizationId]
+    },
+    isMember(uid, entry) {
+      return entry?.members.includes(uid) === true
+    },
+    mayManage(uid, entry) {
+      return entry.members.includes(uid) && entry.directOwners.includes(uid)
+    },
+  }
+  const run = (actor: string, intent: PointsOperation) =>
+    operatePoints(actor, intent, dependencies, 123)
+  assert.equal((await run(owner, { action: 'create', enterpriseId, name: 'Points' })).status, 'ok')
+  assert.equal(
+    (
+      await run(owner, {
+        action: 'authorize',
+        enterpriseId,
+        organizationId,
+        enabled: true,
+        expectedVersion: 0,
+      })
+    ).status,
+    'ok',
+  )
+  const grant = {
+    action: 'grant',
+    enterpriseId,
+    organizationId,
+    userId: member,
+    requestId: 'request-a',
+    amount: 100,
+    reason: 'reward',
+  } as const
+  const first = await run(delegate, grant)
+  assert.ok('receipt' in first && first.receipt)
+  assert.equal(first.receipt.occurredAt, 123)
+  assert.equal('balanceAfter' in first.receipt, false)
+  assert.deepEqual(await run(delegate, grant), first)
+  assert.equal(
+    membershipReads,
+    0,
+    'delegated grant needs only issuer/source facts, not all actor memberships',
+  )
+  assert.equal((await run(delegate, { ...grant, amount: 101 })).status, 'conflict')
+  assert.equal((await run(delegate, { ...grant, action: 'deduct' })).status, 'forbidden')
+  const read = await run(member, { action: 'read', enterpriseId, userId: member })
+  assert.ok('account' in read && read.account)
+  assert.equal(read.account.balance, 100)
+  assert.equal(read.account.version, 1)
+  assert.equal(read.transactions.length, 1)
+  assert.equal(membershipReads, 1, 'reuse the holder membership lookup within the same attempt')
+})

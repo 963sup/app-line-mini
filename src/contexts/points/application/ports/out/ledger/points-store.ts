@@ -6,20 +6,21 @@ import type {
   PointsTransaction,
 } from '../../../../domain/transaction/points-transaction.ts'
 
-/** All source facts, ledger and delegation changes share one native transaction. */
+/** Every read and write joins the supplied unit of work. The adapter never commits independently. */
 export interface PointsStore {
   readProgram(): Promise<PointsProgram | undefined>
-  createProgram(program: PointsProgram): void
+  createProgram(program: PointsProgram): void | Promise<void>
   readAccount(userId: string): Promise<PointsAccount | undefined>
   listTransactions(userId: string, beforeVersion?: number): Promise<PointsTransaction[]>
   transactionId(userId: string, change: PointsChange): string
   readTransaction(id: string): Promise<PointsTransaction | undefined>
-  append(account: PointsAccount, transaction: PointsTransaction): void
+  /** Insert the immutable receipt and update the resulting account atomically; duplicate IDs must fail. */
+  append(account: PointsAccount, transaction: PointsTransaction): void | Promise<void>
   readAuthorization(organizationId: string): Promise<PointsAuthorization | undefined>
-  saveAuthorization(value: PointsAuthorization): void
+  saveAuthorization(value: PointsAuthorization): void | Promise<void>
 }
 
-/** Only the composition root supplies current Account/IAM qualification. */
+/** Points-specific decisions derived from current Account/IAM facts within the same unit of work. */
 export interface PointsAccess {
   actorId: string
   issuerId: string
@@ -27,7 +28,8 @@ export interface PointsAccess {
   affiliationVersion?: number
   canManage: boolean
   canGrant: boolean
-  member: boolean
+  /** Legacy organization read policy only. */
+  member?: boolean
   targetMember: boolean
   legacy: boolean
   canReadHistory: boolean

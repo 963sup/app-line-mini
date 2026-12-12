@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseSync } from 'vite'
-import { isReexportsOnly, scanSdkCalls } from './architecture.ts'
+import { checkBootstrapTransactionBoundary, isReexportsOnly, scanSdkCalls } from './architecture.ts'
 import { literalQueryKeys } from './context-boundaries.ts'
 import { references } from './module-graph.ts'
 
@@ -101,4 +101,40 @@ test('交易範圍的解構別名與成員保留 Firestore 所有權，遮蔽名
     'notificationThreads',
     'n',
   ])
+})
+
+test('Bootstrap 原生交易基線只允許既有接線，移除時必須收斂', () => {
+  const source = [
+    "import { adminFirestore as firestore } from './firebase/admin/firestore/firestore.server.ts'",
+    "import { withFirestoreTransactionScope as bind } from './firebase/admin/firestore/transaction-scope.server.ts'",
+    'function legacy(db = firestore()) {',
+    "  const alias = db; return alias['runTransaction'](tx => bind(db, tx, scope => scope))",
+    '}',
+  ].join('\n')
+  const calls = scanSdkCalls(parseSync('legacy.ts', source), source)
+  assert.ok(calls.some(({ api, line }) => api === 'runTransaction' && line === 4))
+  assert.ok(calls.some(({ api, line }) => api === 'withFirestoreTransactionScope' && line === 4))
+  const path = 'bootstrap/operations/example/example.server.ts'
+  assert.throws(
+    () => checkBootstrapTransactionBoundary(path, calls, 0),
+    /原生交易應由共用 UnitOfWork/,
+  )
+  assert.throws(() => checkBootstrapTransactionBoundary(path, calls, 1), /禁止新增/)
+  checkBootstrapTransactionBoundary(path, calls, 2)
+  const migrated = 'function operate(unitOfWork) { return unitOfWork.run(async scope => scope) }'
+  const neutral = scanSdkCalls(parseSync('migrated.ts', migrated), migrated)
+  checkBootstrapTransactionBoundary(path, neutral, 0)
+  assert.throws(() => checkBootstrapTransactionBoundary(path, neutral, 2), /移除遷移基線/)
+  // The native runner belongs in Integration; unrelated methods with the same name are not banned.
+  checkBootstrapTransactionBoundary(
+    'infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts',
+    calls,
+    0,
+  )
+  const unrelated = 'function other(db) { return db.runTransaction() }'
+  checkBootstrapTransactionBoundary(
+    path,
+    scanSdkCalls(parseSync('other.ts', unrelated), unrelated),
+    0,
+  )
 })

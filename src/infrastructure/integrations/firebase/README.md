@@ -11,7 +11,8 @@ src/infrastructure/integrations/firebase/
 │   ├── firestore/
 │   │   ├── firestore.server.ts
 │   │   ├── query-documents.server.ts
-│   │   └── transaction-scope.server.ts
+│   │   ├── transaction-scope.server.ts
+│   │   └── unit-of-work.server.ts
 │   └── app.server.ts
 ├── client/
 │   ├── auth/
@@ -125,3 +126,5 @@ LINE 身分交換與 Session 在受信任的伺服器使用 Firebase Admin SDK�
 開發時可在 `http://127.0.0.1:4000` 檢視資料。`pnpm dev:seed` 在本機 Emulator 建立測試身分並更新顯示名稱。需要保留工作資料時，依 [LINE 本機開發](../../../../docs/development/line.md#本機開發) 選用匯入及離開時匯出參數。
 
 停止開發服務後，執行 `pnpm verify:firebase`，以全新模擬器驗證身分、規則與瀏覽器流程。[指令表](../../../../package.json)
+
+[Firestore UnitOfWork](admin/firestore/unit-of-work.server.ts) 以 SDK 原生 Transaction 實現 Core 契約；每次嘗試新建作用域、回呼退出即失效，保留 SDK 的提交、回滾、隔離、有限重試及錯誤語意。既有作用域接線使用同一 registry。Firestore 交易依提交時點提供 Serializable Isolation；需以實際負載量測同文件 contention，不以 Emulator 宣稱正式吞吐量。[官方交易隔離](https://firebase.google.com/docs/firestore/transaction-data-contention) · [索引最佳做法](https://firebase.google.com/docs/firestore/best-practices)

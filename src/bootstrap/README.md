@@ -169,3 +169,7 @@ LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派�
 此修正處理持久化錯置與相關執行期接線，不宣稱所有 operations/ 的業務編排或各 Adapter 內既有政策已完成逐一抽離。剩餘責任依 [Domain Map 邊界複核](../contexts/domain-map.md#邊界複核) 的實際業務不變量及驗收逐項處理。
 
 LINE 群組交互的去重、結果紀錄及回覆工作由 Interaction 用例決定；Conversation 持有附件政策、摘要週期及確認工具動作，Project、Schedule 分別持有直接待辦與行程的命令判斷，Repository 持有 Issue 關閉後通知選擇。Bootstrap 注入既有來源 Port 與交易範圍，不重新定義這些決策。具名命令的動態驗收及尚未結案的責任見 [用例語意複核](../../docs/development/use-case-semantic-review.md)。
+
+## 共用交易執行入口
+
+依 [0026](../../docs/decisions/README.md#decision-0026)，新交易入口組裝 [Core UnitOfWork](../core/transaction/unit-of-work.ts) 與各來源 Port。Points 由 [具名 provider](dependencies/points/points.server.ts) 選擇 Adapter，來源 [Application](../contexts/points/application/commands/ledger/operate-points.ts) 決定交易範圍及積分政策；[Firestore UnitOfWork](../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts) 執行原生交易。舊接線依 [遷移基線](../../tests/architecture/bootstrap-transaction-baseline.json) 逐步收斂，新增原生交易接線及移除後未清理基線均由架構檢查拒絕。基線不授予新增例外。

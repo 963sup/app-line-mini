@@ -8,7 +8,8 @@
 | domain/authorization | 組織發放授權與歸附世代 |
 | domain/account | 餘額與序號 |
 | domain/transaction | 發放、扣除、完整沖銷 |
-| application/commands/ledger | 具名寫入 |
+| application/commands/ledger | 具名用例與共同交易編排 |
+| application/ports/out/ledger | 消費方帳本及 Account/IAM 所需能力契約 |
 | application/queries/ledger | 授權查詢 |
 | contracts/operations/points | RPC 輸入輸出 |
 | contracts/application.ts | Bootstrap 公開入口 |

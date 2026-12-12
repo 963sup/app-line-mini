@@ -1,0 +1,28 @@
+import type { TransactionScope } from '../../../../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../../../../core/transaction/unit-of-work.ts'
+import type { PointsAccount } from '../../../../domain/account/points-account.ts'
+import type { PointsStore } from './points-store.ts'
+
+/** Only the Account facts required by the Points policy, in the current transaction. */
+export type PointsOwnership = {
+  members: readonly string[]
+  directOwners: readonly string[]
+  enterpriseId?: string | null
+  enterpriseAffiliationVersion?: number
+}
+
+/** Consumer-owned outbound capabilities; source Account and IAM contracts are supplied by composition. */
+export interface PointsDependencies {
+  unitOfWork: UnitOfWork
+  store(scope: TransactionScope, issuerId: string): PointsStore
+  listWallets(scope: TransactionScope, userId: string): Promise<PointsAccount[]>
+  userExists(scope: TransactionScope, userId: string): Promise<boolean>
+  ownership(scope: TransactionScope, accountId: string): Promise<PointsOwnership | undefined>
+  memberships(
+    scope: TransactionScope,
+    userId: string,
+  ): Promise<readonly { id: string; enterpriseId?: string | null }[]>
+  organizations(scope: TransactionScope, enterpriseId: string): Promise<string[]>
+  isMember(userId: string, facts?: PointsOwnership): boolean
+  mayManage(userId: string, facts: PointsOwnership): boolean
+}

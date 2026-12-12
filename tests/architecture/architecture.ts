@@ -50,6 +50,8 @@ type Expression = {
   value?: unknown
   id?: Expression
   init?: Expression
+  left?: Expression
+  right?: Expression
   callee?: Expression
   object?: Expression
   property?: Expression
@@ -130,6 +132,15 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
     return kind ? { kind } : undefined
   }
 
+  /** Recognize both member syntax and literal computed member syntax, not arbitrary dynamic keys. */
+  function memberName(node?: Expression) {
+    return node?.computed
+      ? typeof node.property?.value === 'string'
+        ? node.property.value
+        : undefined
+      : node?.property?.name
+  }
+
   // 從共用交易範圍取出的 Admin SDK 物件，與直接注入的 Firestore 具有相同所有權限制。
   function transactionMember(name?: string): FirestoreReceiver | undefined {
     if (name === 'db') return { kind: 'store' }
@@ -176,7 +187,7 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
       }
     }
     const receiver = expressionReceiver(callee?.object, scope)
-    const method = callee?.property?.name
+    const method = memberName(callee)
     if (!receiver || !method) return undefined
     if (receiver.kind === 'store' && method === 'batch') return { kind: 'batch' }
     const args = literalArguments(expression)
@@ -204,10 +215,14 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
     ) {
       scope = new Map(parent)
       for (const [index, parameter] of (node.params ?? []).entries()) {
-        if (parameter.name)
+        const binding = parameter.type === 'AssignmentPattern' ? parameter.left : parameter
+        if (binding?.name)
           scope.set(
-            parameter.name,
-            firebaseType(parameter) ??
+            binding.name,
+            firebaseType(binding) ??
+              (parameter.type === 'AssignmentPattern'
+                ? expressionReceiver(parameter.right, scope)
+                : undefined) ??
               (index === 0 && inTransaction ? { kind: 'transaction' } : undefined),
           )
       }
@@ -229,7 +244,7 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
     let transaction = false
     if (node.type === 'CallExpression' || node.type === 'JSXOpeningElement') {
       const callee = node.callee ?? (node.name as Expression | undefined)
-      const name = callee?.name ?? callee?.property?.name
+      const name = callee?.name ?? memberName(callee)
       const direct = callee?.name && !scope.has(callee.name) ? aliases.get(callee.name) : undefined
       const object = callee?.object?.name
       const namespace = object && !scope.has(object) ? aliases.get(object) : undefined
@@ -651,6 +666,31 @@ function checkPresentationCalls(value: unknown, location: string) {
   for (const child of Object.values(node)) checkPresentationCalls(child, location)
 }
 
+/** A migration baseline records existing native openings only. New openings and stale allowances both fail. */
+export function checkBootstrapTransactionBoundary(
+  source: string,
+  calls: readonly Call[],
+  legacy: number,
+) {
+  if (!source.startsWith('bootstrap/')) return
+  const native = calls.filter(
+    (call) =>
+      (call.package === 'firebase-admin/firestore' && call.api === 'runTransaction') ||
+      (call.api === 'withFirestoreTransactionScope' &&
+        /(?:^|\/)firebase\/admin\/firestore\/transaction-scope\.server(?:\.ts)?$/.test(
+          call.package ?? '',
+        )),
+  )
+  assert.ok(
+    native.length <= legacy,
+    source +
+      ':' +
+      (native[legacy]?.line ?? 0) +
+      ' 原生交易應由共用 UnitOfWork 執行；禁止新增 Bootstrap 直接交易接線',
+  )
+  assert.equal(native.length, legacy, source + ' 已收斂原生交易，須同步移除遷移基線')
+}
+
 function verifyArchitecture(root: string, includeView: boolean, requireLayout: boolean) {
   const src = resolve(root, '..')
   const pathOf = (file: string) => relative(resolve(src, '..'), file).replaceAll(sep, '/')
@@ -706,6 +746,11 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
   const domainDefinitions = new Set<string>()
   const httpEntries = new Map<string, string>()
   const apiRoutes = new Map<string, string>()
+  const baselinePath = resolve(src, '../tests/architecture/bootstrap-transaction-baseline.json')
+  const legacyTransactions: Record<string, number> = requireLayout
+    ? JSON.parse(readFileSync(baselinePath, 'utf8'))
+    : {}
+  const checkedTransactions = new Set<string>()
   const nodes = []
   const dependencies = []
   const persistence = []
@@ -772,6 +817,8 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     const runtimeImports = new Set<string>()
     runtimeEdges.set(file, runtimeImports)
     const calls = scanSdkCalls(parsed, content)
+    checkBootstrapTransactionBoundary(source, calls, legacyTransactions[source] ?? 0)
+    if (Object.hasOwn(legacyTransactions, source)) checkedTransactions.add(source)
     const httpPath = /\/\*\* @publicHttpRoute (\/api\/\S+) \*\//.exec(content)?.[1]
     if (httpPath) {
       assert.ok(!httpEntries.has(httpPath), 'HTTP 路由重複登記 ' + httpPath)
@@ -1046,6 +1093,11 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     )
     for (const child of runtimeEdges.get(file) ?? []) reachable.add(child)
   }
+  for (const path of Object.keys(legacyTransactions))
+    assert.ok(
+      checkedTransactions.has(path),
+      '已移除 Bootstrap 交易路徑，須同步移除遷移基線：' + path,
+    )
   checkModuleCycles(edges)
   // 跨域契約核對到具名消費者，避免公開 barrel 意外授權整個 Context。
   const mappingPath = resolve(root, 'context-mapping.json')
