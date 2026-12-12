@@ -1,0 +1,19 @@
+import type { Principal } from '../../../core/identity/principal.ts'
+import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
+import {
+  operateBudget,
+  type BudgetDependencies,
+} from '../../../contexts/finance/contracts/application.ts'
+import type { BudgetInput } from '../../../contexts/finance/contracts/operations/budget/budget.contract.ts'
+import { budgetDependencies } from '../../dependencies/finance/budget.server.ts'
+
+/** Match the actual actor before handing the intent to the source use case. */
+export function budgetForActor(
+  { subject }: Principal,
+  input: BudgetInput,
+  dependencies?: BudgetDependencies,
+) {
+  if (!matchesRequiredSubject(subject, input.expectedSubject))
+    return Promise.resolve({ status: 'forbidden' } as const)
+  return operateBudget(subject, input, dependencies ?? budgetDependencies())
+}

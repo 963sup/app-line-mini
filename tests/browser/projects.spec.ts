@@ -5,6 +5,7 @@ import {
   openScopedPage,
 } from '../support/browser-firebase.ts'
 import { expect, test } from '@playwright/test'
+import { FieldValue } from 'firebase-admin/firestore'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 
 scopedTest(
@@ -110,24 +111,36 @@ scopedTest('專案詳情與側欄共用一次來源查詢', async ({ page, baseU
       kind: 'draft',
       title: itemTitle,
     })
-  let releaseSummary!: () => void
-  const detailReady = new Promise<void>((resolve) => {
-    releaseSummary = resolve
-  })
+  // Measure two observers in one established authorization scope, not the intentional
+  // cold-start revalidation when the first authoritative access snapshot arrives.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto(`/projects/${encodeURIComponent(ownerId)}`)
+  const link = page
+    .getByRole('region', { name: 'Project list' })
+    .getByRole('link', { name: title, exact: true })
+  await expect(link).toBeVisible()
+  await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/account/list-my-accounts' && response.ok(),
+    ),
+    adminFirestore()
+      .collection('workspaceAccessChanges')
+      .doc(ownerId)
+      .set({ changedAt: FieldValue.serverTimestamp() }),
+  ])
+  await expect(link).toBeVisible()
   let detailReads = 0
   await page.route('**/_serverFn/**', async (route) => {
-    const payload = route.request().postData() ?? ''
-    if (payload.includes('"projectNumber"')) detailReads++
-    if (payload.includes('"summaryOnly"')) await detailReady
+    if ((route.request().postData() ?? '').includes('"projectNumber"')) detailReads++
     await route.continue()
   })
-  try {
-    await page.goto(`/projects/${encodeURIComponent(ownerId)}/${project.number}`)
-    await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
-  } finally {
-    releaseSummary()
-  }
-  const sidebar = page.getByLabel('專案', { exact: true })
+  await link.click()
+  await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
+  expect(detailReads).toBe(1)
+  // The mobile sidebar mounts its observer after the active detail read has finished.
+  await page.getByRole('button', { name: '切換側欄' }).click()
+  const sidebar = page.getByRole('dialog', { name: 'Sidebar' }).getByLabel('專案', { exact: true })
   await expect(sidebar.getByText(title + ' 的內容', { exact: true })).toBeVisible()
   await expect(sidebar.getByText(itemTitle, { exact: true })).toBeVisible()
   expect(detailReads).toBe(1)

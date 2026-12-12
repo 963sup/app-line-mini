@@ -15,6 +15,7 @@
   "src/contexts/conversation/tests/domain/conversation/conversation.test.ts",
   "src/contexts/conversation/tests/domain/conversation/digest-subscription.test.ts",
   "src/contexts/explore/tests/application/all/list-global-resources.test.ts",
+  "src/contexts/finance/tests/domain/budget.test.ts",
   "src/contexts/iam/tests/application/membership/change-owner-eligibility.test.ts",
   "src/contexts/iam/tests/application/membership/change-team-membership.test.ts",
   "src/contexts/iam/tests/domain/authorization/can-read-account.test.ts",

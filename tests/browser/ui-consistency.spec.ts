@@ -96,9 +96,10 @@ test('Fork 與 Finance、Points、Dashboard、Profile、Tools 共用版型，手
   })
   expect(org.ok()).toBe(true)
   await page.goto('/points?' + new URLSearchParams({ organization }))
-  const points = page.locator('.ui-panel').filter({ hasText: '此組織尚未啟用積分計畫。' })
+  const points = page.locator('.ui-panel').filter({ hasText: '此組織沒有歷史積分計畫。' })
   expect(await panelStyle(points)).toEqual(expected)
-  await expect(page.getByRole('combobox', { name: '發行組織' })).toHaveAttribute(
+  await expect(page.getByText('歷史組織帳本（唯讀），未轉換為企業積分。')).toBeVisible()
+  await expect(page.getByRole('combobox', { name: '積分帳戶' })).toHaveAttribute(
     'data-slot',
     'native-select',
   )

@@ -216,6 +216,8 @@ sequenceDiagram
 
 ### 現行首批協作
 
+- Finance 候選透過同一交易的 Account 歸附、IAM Owner 評估、Repository 歸屬與完整讀權及 Content 固定版次；Points 接受具名財務交易來源，直接發放查根預算生效狀態；不取得 Points 私有資料。[候選 Port](finance/ports.md)
+
 - Conversation 經 Interaction 查核當前綁定及在席，自己判定收集範圍及來源版本。群聊政策、審核與摘要沿用原交易。[接線](../bootstrap/operations/line-messaging/line-conversation.server.ts) · [Port](conversation/ports.md)
 - Schedule、Content、Finance、Knowledge 各有具名交易 Store，使用同一 Repository 快照的完整讀權、Owner 資格與歸屬世代。Finance 與 Knowledge 以 Repository File Revision 取得固定證據。[Schedule](schedule/ports.md) · [Content](content/ports.md) · [Finance](finance/ports.md) · [Knowledge](knowledge/ports.md)
 - Automation 同一提交保存 Run 和由 Repository 來源命令建立的目的 Issue。Project 草稿轉正使用同一來源建立契約。Analytics 在讀取端使用兩份已授權的來源結果。[Automation](automation/ports.md) · [Analytics](analytics/ports.md)

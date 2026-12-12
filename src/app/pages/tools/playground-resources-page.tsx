@@ -1,4 +1,4 @@
-import { Suspense, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -104,6 +104,10 @@ import { TaskList } from '../../features/project/task'
 import { LinkedRepositories } from '../../widgets/project-repositories'
 import { ToolsCatalog, type ToolGroup } from './tools-catalog-page'
 import type { PlaygroundSession } from './playground-types'
+
+const FinancialOperationsWorkspace = lazy(async () => ({
+  default: (await import('../../workflows/finance')).FinancialOperationsWorkspace,
+}))
 
 /** Only the opened resource mounts its actual source Feature and queries. */
 function OperationPanel({
@@ -1383,6 +1387,56 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
     {
       context: 'Finance',
       resources: [
+        ...(
+          [
+            [
+              'Points 預算',
+              'budget',
+              ['finance.budget.create', 'finance.budget.read', 'finance.budget.adjust'],
+            ],
+            [
+              'Points 撥配',
+              'allocation',
+              [
+                'finance.allocation.list',
+                'finance.allocation.allocate',
+                'finance.allocation.reclaim',
+                'finance.allocation.readHistorical',
+                'finance.allocation.recover',
+              ],
+            ],
+            [
+              'Points 請款',
+              'request',
+              [
+                'finance.request.submit',
+                'finance.request.read',
+                'finance.request.list',
+                'finance.request.withdraw',
+              ],
+            ],
+            ['Points 審批', 'review', ['finance.request.approve', 'finance.request.reject']],
+            ['Points 獎勵', 'reward', ['finance.reward.recipients', 'finance.reward.grant']],
+            ['本人財務歷史', 'history', ['finance.request.history']],
+            [
+              'Points 對帳',
+              'reconcile',
+              ['finance.disbursement.reconcile', 'finance.disbursement.reverse'],
+            ],
+          ] as const
+        ).map(([name, mode, operations]) =>
+          panel(
+            name,
+            operations,
+            <FinancialOperationsWorkspace
+              subject={subject}
+              accounts={accounts}
+              defaultAccount={defaultOwner}
+              mode={mode}
+            />,
+          ),
+        ),
+
         panel(
           '報銷',
           ['申報', '查閱', '核准', '駁回', '彙總'],

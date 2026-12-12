@@ -1,3 +1,4 @@
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import type { PointsDependencies } from '../../ports/out/ledger/points-dependencies.ts'
 import type { PointsChange } from '../../../domain/transaction/points-transaction.ts'
 import { isActiveAuthorization } from '../../../domain/authorization/points-authorization.ts'
@@ -28,147 +29,244 @@ export function operatePoints(
   dependencies: PointsDependencies,
   now: number,
 ) {
-  return dependencies.unitOfWork.run(async (scope) => {
-    if (!(await dependencies.userExists(scope, subject))) return { status: 'forbidden' } as const
-    const currentMemberships = new Map<string, ReturnType<PointsDependencies['memberships']>>()
-    const memberships = (uid: string) => {
-      const previous = currentMemberships.get(uid)
-      if (previous) return previous
-      const current = dependencies.memberships(scope, uid)
-      currentMemberships.set(uid, current)
-      return current
+  return dependencies.unitOfWork.run((scope) =>
+    operatePointsInScope(subject, input, dependencies, now, scope),
+  )
+}
+
+/** Trusted Finance composition only; the caller must own all budget and intent checks in this scope. */
+export async function executeFinancialPoints(
+  subject: string,
+  input: HolderScope &
+    (
+      | Extract<PointsChange, { action: 'reverse' }>
+      | { action: 'grant'; requestId: string; amount: number; reason: string }
+    ),
+  dependencies: PointsDependencies,
+  now: number,
+  scope: TransactionScope,
+  financeIntentId: string,
+) {
+  if (
+    !input.enterpriseId ||
+    !financeIntentId ||
+    !(await dependencies.requiresBudget(scope, input.enterpriseId))
+  )
+    return { status: 'forbidden' } as const
+  const result = await operatePointsInScope(
+    subject,
+    input,
+    dependencies,
+    now,
+    scope,
+    financeIntentId,
+  )
+  if (result.status !== 'ok') return result
+  if ('transaction' in result && result.transaction)
+    return { status: 'ok' as const, transactionId: result.transaction.id }
+  if ('receipt' in result && result.receipt)
+    return { status: 'ok' as const, transactionId: result.receipt.id }
+  return { status: 'conflict' } as const
+}
+
+async function operatePointsInScope(
+  subject: string,
+  input: PointsOperation,
+  dependencies: PointsDependencies,
+  now: number,
+  scope: TransactionScope,
+  financeIntentId?: string,
+) {
+  if (!(await dependencies.userExists(scope, subject))) return { status: 'forbidden' } as const
+  const currentMemberships = new Map<string, ReturnType<PointsDependencies['memberships']>>()
+  const memberships = (uid: string) => {
+    const previous = currentMemberships.get(uid)
+    if (previous) return previous
+    const current = dependencies.memberships(scope, uid)
+    currentMemberships.set(uid, current)
+    return current
+  }
+  if (input.action === 'list') {
+    const roster = await memberships(subject)
+    const wallets = await dependencies.listWallets(scope, subject)
+    const enterpriseIds = new Set<string>()
+    for (const member of roster) {
+      if (member.id.startsWith('enterprise:')) enterpriseIds.add(member.id)
+      if (member.id.startsWith('organization:') && member.enterpriseId)
+        enterpriseIds.add(member.enterpriseId)
     }
-    if (input.action === 'list') {
-      const roster = await memberships(subject)
-      const wallets = await dependencies.listWallets(scope, subject)
-      const enterpriseIds = new Set<string>()
-      for (const member of roster) {
-        if (member.id.startsWith('enterprise:')) enterpriseIds.add(member.id)
-        if (member.id.startsWith('organization:') && member.enterpriseId)
-          enterpriseIds.add(member.enterpriseId)
-      }
-      for (const wallet of wallets) if (wallet.enterpriseId) enterpriseIds.add(wallet.enterpriseId)
-      const legacyOrganizationIds = wallets.flatMap((wallet) =>
-        wallet.organizationId && roster.some(({ id }) => id === wallet.organizationId)
-          ? [wallet.organizationId]
-          : [],
-      )
-      return {
-        status: 'ok',
-        enterpriseIds: [...enterpriseIds].sort(),
-        legacyOrganizationIds: [...new Set(legacyOrganizationIds)].sort(),
-      } as const
-    }
-    const legacy = !input.enterpriseId
-    const issuerId = input.enterpriseId ?? input.organizationId
-    if (!issuerId || issuerId === subject || (legacy && input.action !== 'read'))
-      return { status: 'forbidden' } as const
-    const userId =
-      input.action === 'create' || input.action === 'authorize' ? subject : input.userId
-    if (userId !== subject && !(await dependencies.userExists(scope, userId)))
-      return { status: 'forbidden' } as const
-    const issuer = await dependencies.ownership(scope, issuerId)
-    const store = dependencies.store(scope, issuerId)
-    if (legacy) {
-      const member = dependencies.isMember(subject, issuer)
-      const canReadHistory = !!issuer && dependencies.mayManage(subject, issuer)
-      const result = await readPoints(
-        userId,
-        {
-          actorId: subject,
-          issuerId,
-          legacy: true,
-          member,
-          targetMember: dependencies.isMember(userId, issuer),
-          canManage: false,
-          canGrant: false,
-          canReadHistory,
-        },
-        store,
-        input.action === 'read' ? input.beforeVersion : undefined,
-      )
-      return result.status === 'ok'
-        ? {
-            ...result,
-            legacy: true,
-            members: canReadHistory ? [...issuer!.members] : [],
-            organizations: [],
-            delegation: null,
-          }
-        : result
-    }
-    const canManage = !!issuer && dependencies.mayManage(subject, issuer)
-    const sourceOrganizationId = input.organizationId
-    const organization = sourceOrganizationId
-      ? await dependencies.ownership(scope, sourceOrganizationId)
-      : undefined
-    if (sourceOrganizationId && (!issuer || organization?.enterpriseId !== issuerId))
-      return { status: 'forbidden' } as const
-    const affiliationVersion = organization?.enterpriseAffiliationVersion ?? 0
-    const delegation = sourceOrganizationId
-      ? await store.readAuthorization(sourceOrganizationId)
-      : undefined
-    const delegated = !!organization && isActiveAuthorization(delegation, affiliationVersion)
-    const canGrant = delegated && !!organization && dependencies.mayManage(subject, organization)
-    if (
-      input.action !== 'read' &&
-      input.action !== 'create' &&
-      input.action !== 'authorize' &&
-      !canManage &&
-      !(canGrant && input.action === 'grant')
+    for (const wallet of wallets) if (wallet.enterpriseId) enterpriseIds.add(wallet.enterpriseId)
+    const legacyOrganizationIds = wallets.flatMap((wallet) =>
+      wallet.organizationId && roster.some(({ id }) => id === wallet.organizationId)
+        ? [wallet.organizationId]
+        : [],
     )
-      return { status: 'forbidden' } as const
-    // Direct membership or current affiliation can qualify a holder. An explicit source additionally limits writes to that roster.
-    const qualified = async (uid: string) =>
-      !!issuer &&
-      (dependencies.isMember(uid, issuer) ||
-        (await memberships(uid)).some(
-          (member) => member.id.startsWith('organization:') && member.enterpriseId === issuerId,
-        ))
-    const targetMember =
-      input.action === 'create' || input.action === 'authorize'
-        ? false
-        : input.action === 'read'
-          ? userId === subject || canManage
-            ? await qualified(userId)
-            : dependencies.isMember(userId, organization)
-          : sourceOrganizationId
-            ? dependencies.isMember(userId, organization)
-            : await qualified(userId)
-    const access = {
-      actorId: subject,
-      issuerId,
-      sourceOrganizationId,
-      affiliationVersion,
+    return {
+      status: 'ok',
+      enterpriseIds: [...enterpriseIds].sort(),
+      legacyOrganizationIds: [...new Set(legacyOrganizationIds)].sort(),
+    } as const
+  }
+  const legacy = !input.enterpriseId
+  const issuerId = input.enterpriseId ?? input.organizationId
+  if (!issuerId || issuerId === subject || (legacy && input.action !== 'read'))
+    return { status: 'forbidden' } as const
+  const userId = input.action === 'create' || input.action === 'authorize' ? subject : input.userId
+  if (userId !== subject && !(await dependencies.userExists(scope, userId)))
+    return { status: 'forbidden' } as const
+  const issuer = await dependencies.ownership(scope, issuerId)
+  const store = dependencies.store(scope, issuerId)
+  if (legacy) {
+    const member = dependencies.isMember(subject, issuer)
+    const canReadHistory = !!issuer && dependencies.mayManage(subject, issuer)
+    const result = await readPoints(
+      userId,
+      {
+        actorId: subject,
+        issuerId,
+        legacy: true,
+        member,
+        targetMember: dependencies.isMember(userId, issuer),
+        canManage: false,
+        canGrant: false,
+        canReadHistory,
+      },
+      store,
+      input.action === 'read' ? input.beforeVersion : undefined,
+    )
+    return result.status === 'ok'
+      ? {
+          ...result,
+          legacy: true,
+          budgetGoverned: false,
+          members: canReadHistory ? [...issuer!.members] : [],
+          organizations: [],
+          delegation: null,
+        }
+      : result
+  }
+  const canManage = !!issuer && dependencies.mayManage(subject, issuer)
+  const sourceOrganizationId = input.organizationId
+  const organization = sourceOrganizationId
+    ? await dependencies.ownership(scope, sourceOrganizationId)
+    : undefined
+  if (sourceOrganizationId && (!issuer || organization?.enterpriseId !== issuerId))
+    return { status: 'forbidden' } as const
+  const affiliationVersion = organization?.enterpriseAffiliationVersion ?? 0
+  const delegation = sourceOrganizationId
+    ? await store.readAuthorization(sourceOrganizationId)
+    : undefined
+  const delegated = !!organization && isActiveAuthorization(delegation, affiliationVersion)
+  const canGrant = delegated && !!organization && dependencies.mayManage(subject, organization)
+  if (
+    input.action !== 'read' &&
+    input.action !== 'create' &&
+    input.action !== 'authorize' &&
+    !canManage &&
+    !(canGrant && input.action === 'grant')
+  )
+    return { status: 'forbidden' } as const
+  // Direct membership or current affiliation can qualify a holder. An explicit source additionally limits writes to that roster.
+  const qualified = async (uid: string) =>
+    !!issuer &&
+    (dependencies.isMember(uid, issuer) ||
+      (await memberships(uid)).some(
+        (member) => member.id.startsWith('organization:') && member.enterpriseId === issuerId,
+      ))
+  const targetMember =
+    input.action === 'create' || input.action === 'authorize'
+      ? false
+      : input.action === 'read'
+        ? userId === subject || canManage
+          ? await qualified(userId)
+          : dependencies.isMember(userId, organization)
+        : sourceOrganizationId
+          ? dependencies.isMember(userId, organization)
+          : await qualified(userId)
+  const access = {
+    actorId: subject,
+    issuerId,
+    sourceOrganizationId,
+    affiliationVersion,
+    legacy: false,
+    targetMember,
+    canManage,
+    canGrant,
+    canReadHistory: false,
+  }
+  if (input.action === 'create') return createPointsProgram(input.name, access, store, now)
+  if (input.action === 'authorize')
+    return changePointsAuthorization(input.enabled, input.expectedVersion, access, store, now)
+  if (input.action === 'read') {
+    const result = await readPoints(userId, access, store, input.beforeVersion)
+    if (result.status !== 'ok') return result
+    const organizations = canManage
+      ? await dependencies.organizations(scope, issuerId)
+      : (await memberships(subject))
+          .filter((member) => member.enterpriseId === issuerId)
+          .map(({ id }) => id)
+    return {
+      ...result,
       legacy: false,
-      targetMember,
-      canManage,
-      canGrant,
-      canReadHistory: false,
+      budgetGoverned: await dependencies.requiresBudget(scope, issuerId),
+      members: canManage || canGrant ? [...(organization?.members ?? issuer?.members ?? [])] : [],
+      organizations,
+      delegation:
+        sourceOrganizationId &&
+        (canManage || canGrant || dependencies.isMember(subject, organization))
+          ? { enabled: delegated, version: delegation?.version ?? 0 }
+          : null,
     }
-    if (input.action === 'create') return createPointsProgram(input.name, access, store, now)
-    if (input.action === 'authorize')
-      return changePointsAuthorization(input.enabled, input.expectedVersion, access, store, now)
-    if (input.action === 'read') {
-      const result = await readPoints(userId, access, store, input.beforeVersion)
-      if (result.status !== 'ok') return result
-      const organizations = canManage
-        ? await dependencies.organizations(scope, issuerId)
-        : (await memberships(subject))
-            .filter((member) => member.enterpriseId === issuerId)
-            .map(({ id }) => id)
-      return {
-        ...result,
-        legacy: false,
-        members: canManage || canGrant ? [...(organization?.members ?? issuer?.members ?? [])] : [],
-        organizations,
-        delegation:
-          sourceOrganizationId &&
-          (canManage || canGrant || dependencies.isMember(subject, organization))
-            ? { enabled: delegated, version: delegation?.version ?? 0 }
-            : null,
-      }
-    }
-    return changePoints(userId, input, access, store, now)
-  })
+  }
+  const requiresBudget =
+    input.action === 'grant' && (await dependencies.requiresBudget(scope, issuerId))
+  return changePoints(userId, input, access, store, now, financeIntentId, requiresBudget)
+}
+
+/** Verify only a named Finance receipt, not a holder's unrelated ledger or balance. */
+export async function readFinancialPointsReceipt(
+  scope: TransactionScope,
+  subject: string,
+  target: {
+    enterpriseId: string
+    organizationId?: string
+    userId: string
+    financeIntentId: string
+    transactionId: string
+  },
+  deps: PointsDependencies,
+) {
+  if (!(await deps.userExists(scope, subject))) return
+  const issuer = await deps.ownership(scope, target.enterpriseId)
+  if (!issuer && subject !== target.userId) return
+  const store = deps.store(scope, target.enterpriseId)
+  const organization = target.organizationId
+    ? await deps.ownership(scope, target.organizationId)
+    : undefined
+  if (
+    subject !== target.userId &&
+    target.organizationId &&
+    organization?.enterpriseId !== target.enterpriseId
+  )
+    return
+  const delegation = target.organizationId
+    ? await store.readAuthorization(target.organizationId)
+    : undefined
+  const delegated =
+    !!organization &&
+    deps.mayManage(subject, organization) &&
+    deps.isMember(target.userId, organization) &&
+    isActiveAuthorization(delegation, organization.enterpriseAffiliationVersion ?? 0)
+  if (subject !== target.userId && !(issuer && deps.mayManage(subject, issuer)) && !delegated)
+    return
+  const row = await store.readTransaction(target.transactionId)
+  if (
+    !row ||
+    row.enterpriseId !== target.enterpriseId ||
+    row.userId !== target.userId ||
+    row.sourceOrganizationId !== target.organizationId ||
+    row.financeIntentId !== target.financeIntentId
+  )
+    return
+  return { id: row.id, delta: row.delta, type: row.type, reversalOf: row.reversalOf }
 }

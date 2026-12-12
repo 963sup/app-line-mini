@@ -52,6 +52,7 @@ const transactionFields = {
   version: amount,
   occurredAt: version,
   reversalOf: v.optional(transactionId),
+  financeIntentId: v.optional(v.pipe(v.string(), v.uuid())),
 }
 const transaction = v.union([
   v.object({
@@ -91,6 +92,7 @@ const readOutput = v.union([
     canManage: v.boolean(),
     canGrant: v.boolean(),
     legacy: v.boolean(),
+    budgetGoverned: v.optional(v.boolean()),
     members: v.array(id),
     organizations: v.array(org),
     delegation: v.nullable(v.object({ enabled: v.boolean(), version })),

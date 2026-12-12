@@ -5,6 +5,9 @@ import { ConversationToolsPage } from './conversation-tools-page'
 const FinanceWorkspace = lazy(() =>
   import('../../workflows/tools').then(({ FinanceWorkspace }) => ({ default: FinanceWorkspace })),
 )
+const FinancialOperationsWorkspace = lazy(async () => ({
+  default: (await import('../../workflows/finance')).FinancialOperationsWorkspace,
+}))
 const labels = {
   ledger: '帳表',
   applications: '申請',
@@ -13,7 +16,7 @@ const labels = {
   budget: '預算',
 } as const
 
-/** Five distinct Finance destinations; unavailable capabilities are explicitly identified. */
+/** Five Finance destinations sharing the Points financial operations and existing currency workflows. */
 export function FinancePage({ view }: { view: keyof typeof labels }) {
   const session = useMiniAppContext()
   if (!session) return <p>請先登入。</p>
@@ -21,13 +24,35 @@ export function FinancePage({ view }: { view: keyof typeof labels }) {
   return (
     <section aria-label={labels[view]} className="grid gap-4">
       <h1>{labels[view]}</h1>
+      <Suspense fallback={<p role="status">載入 Points 財務…</p>}>
+        <FinancialOperationsWorkspace
+          key={JSON.stringify([subject, session.selected?.id, view])}
+          subject={subject}
+          accounts={
+            session.directory?.data?.state === 'ready' ? session.directory.data.accounts : []
+          }
+          defaultAccount={session.selected?.id}
+          mode={
+            view === 'budget'
+              ? 'all-budget'
+              : view === 'applications'
+                ? 'request'
+                : view === 'approvals'
+                  ? 'review-and-reward'
+                  : view === 'reconciliation'
+                    ? 'reconcile'
+                    : 'ledger'
+          }
+        />
+      </Suspense>
+      {view === 'applications' && (
+        <Suspense fallback={<p role="status">載入本人財務歷史…</p>}>
+          <FinancialOperationsWorkspace subject={subject} accounts={[]} mode="history" />
+        </Suspense>
+      )}
       {view === 'applications' ? (
         <ConversationToolsPage key={subject} view="expenses" />
-      ) : view === 'budget' ? (
-        <p className="ui-panel text-sm text-muted-foreground">
-          預算管理尚未實作。待確認預算責任範圍、期間、幣別與批准規則後接入正式操作。
-        </p>
-      ) : (
+      ) : view === 'budget' ? null : (
         <Suspense fallback={<p role="status">載入財務資料…</p>}>
           <FinanceWorkspace
             key={subject + ':' + view}

@@ -90,11 +90,17 @@ export function PointsLedger({
     )
   const manage = !personal && current.canManage
   const grant =
-    !personal && current.canGrant && (current.members.includes(userId) || (!source && manage))
+    !personal &&
+    !current.budgetGoverned &&
+    current.canGrant &&
+    (current.members.includes(userId) || (!source && manage))
   const mayAdjust = grant || (manage && current.members.includes(userId))
-  const allowedAction = manage ? action : 'grant'
+  const allowedAction = manage ? (current.budgetGoverned ? 'deduct' : action) : 'grant'
   return (
     <section className="grid min-w-0 gap-4">
+      {current.budgetGoverned && (
+        <p role="status">企業已啟用財務預算；新發放請使用 Finance 預算獎勵或請款審批。</p>
+      )}
       {current.legacy && <p role="status">歷史組織帳本（唯讀），未轉換為企業積分。</p>}
       {manage && enterpriseId && !organizationId && (!operation || operation !== 'create') && (
         <label className="grid gap-1">
@@ -214,7 +220,7 @@ export function PointsLedger({
           )}
           {mayAdjust &&
             (!operation ||
-              operation === 'grant' ||
+              (operation === 'grant' && !current.budgetGoverned) ||
               (operation === 'deduct' && manage) ||
               (operation === 'reverse' && manage && original)) && (
               <form
@@ -244,7 +250,7 @@ export function PointsLedger({
                   <p>沖銷交易：{original.slice(0, 12)}</p>
                 ) : (
                   <>
-                    {!operation && manage && (
+                    {!operation && manage && !current.budgetGoverned && (
                       <label className="grid gap-1">
                         操作
                         <NativeSelect
@@ -336,12 +342,16 @@ export function PointsLedger({
                   {new Date(entry.occurredAt).toLocaleString()} · 餘額 {entry.balanceAfter} · #
                   {entry.version}
                 </p>
+                {entry.financeIntentId && (
+                  <p className="text-sm break-all">Finance 意圖 {entry.financeIntentId}</p>
+                )}
                 {entry.reversalOf && (
                   <p className="text-sm">沖銷 {entry.reversalOf.slice(0, 12)}</p>
                 )}
                 {manage &&
                   (!operation || operation === 'reverse') &&
                   entry.type !== 'reverse' &&
+                  !entry.financeIntentId &&
                   !current.transactions.some((other) => other.reversalOf === entry.id) && (
                     <Button
                       type="button"

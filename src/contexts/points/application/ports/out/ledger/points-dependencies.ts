@@ -14,6 +14,7 @@ export type PointsOwnership = {
 /** Consumer-owned outbound capabilities; source Account and IAM contracts are supplied by composition. */
 export interface PointsDependencies {
   unitOfWork: UnitOfWork
+  requiresBudget(scope: TransactionScope, issuerId: string): Promise<boolean>
   store(scope: TransactionScope, issuerId: string): PointsStore
   listWallets(scope: TransactionScope, userId: string): Promise<PointsAccount[]>
   userExists(scope: TransactionScope, userId: string): Promise<boolean>

@@ -36,6 +36,10 @@ test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派寫�
   let membershipReads = 0
   const check = (scope: TransactionScope) => assert.equal(scope, active)
   const dependencies: PointsDependencies = {
+    async requiresBudget(scope) {
+      check(scope)
+      return false
+    },
     unitOfWork: {
       async run(work) {
         const scope: TransactionScope = { [transactionScopeBrand]: true }
