@@ -79,7 +79,7 @@ export function RepositoryVersionInsights({
           )}
           <ol className="grid gap-3 sm:grid-cols-2">
             {stats.authors.map((author) => (
-              <li key={author.id} className="grid min-w-0 gap-2 rounded-lg border p-3">
+              <li key={author.id} className="grid min-w-0 gap-2 ui-panel">
                 <div className="break-all font-medium">
                   {renderPerson(author.id, author.id)} · {author.count} commits
                 </div>

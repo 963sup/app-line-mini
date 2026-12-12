@@ -106,7 +106,7 @@ export function NotificationCenter({
         {filters.panel === 'watching' ? (
           <WatchedRepositories subject={subject} renderRepository={renderWatched} />
         ) : filters.panel === 'settings' ? (
-          <section aria-label="Notification settings" className="grid gap-4 rounded-lg border p-4">
+          <section aria-label="Notification settings" className="grid gap-4 ui-panel-spacious">
             <h2 className="font-semibold">Notification settings</h2>
             <div className="grid gap-2">
               <h3 className="text-sm font-medium">站內收件匣</h3>

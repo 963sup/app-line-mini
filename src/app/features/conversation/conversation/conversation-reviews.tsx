@@ -1,3 +1,4 @@
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { conversationToolsKey } from '../query-keys'
 import { useState } from 'react'
 import type { Candidate, CandidateFields } from '@/contexts/conversation/contracts/client'
@@ -72,16 +73,17 @@ function CandidateReview({
         >
           <label>
             類型
-            <select
+            <NativeSelect
+              className="w-full max-w-full"
               value={fields.kind}
               onChange={(e) =>
                 setFields({ ...fields, kind: e.target.value as CandidateFields['kind'] })
               }
             >
-              <option value="task">待辦</option>
-              <option value="event">行程</option>
-              <option value="announcement">公告</option>
-            </select>
+              <NativeSelectOption value="task">待辦</NativeSelectOption>
+              <NativeSelectOption value="event">行程</NativeSelectOption>
+              <NativeSelectOption value="announcement">公告</NativeSelectOption>
+            </NativeSelect>
           </label>
           <label>
             標題

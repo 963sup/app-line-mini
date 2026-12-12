@@ -149,10 +149,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
             {owned
               .filter((entry) => operation !== 'unpublish' || entry.profile)
               .map((entry) => (
-                <li
-                  key={entry.id}
-                  className="flex flex-wrap items-center gap-3 rounded-lg border p-4"
-                >
+                <li key={entry.id} className="flex flex-wrap items-center gap-3 ui-panel-spacious">
                   <Avatar>
                     <AvatarFallback>{Array.from(entry.name)[0]}</AvatarFallback>
                   </Avatar>

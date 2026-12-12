@@ -47,7 +47,7 @@ export function RepositoryPulse({
         <p role="status">載入活動…</p>
       ) : (
         <>
-          <section className="grid gap-3 rounded-lg border p-4">
+          <section className="grid gap-3 ui-panel-spacious">
             <h3 className="font-semibold">Issue 活動摘要</h3>
             <p>
               {pulse.daily[0].date} 至 {pulse.daily[pulse.daily.length - 1].date}（UTC）

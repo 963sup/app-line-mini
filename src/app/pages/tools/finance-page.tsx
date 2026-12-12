@@ -24,7 +24,9 @@ export function FinancePage({ view }: { view: keyof typeof labels }) {
       {view === 'applications' ? (
         <ConversationToolsPage key={subject} view="expenses" />
       ) : view === 'budget' ? (
-        <p>預算管理尚未實作。待確認預算責任範圍、期間、幣別與批准規則後接入正式操作。</p>
+        <p className="ui-panel text-sm text-muted-foreground">
+          預算管理尚未實作。待確認預算責任範圍、期間、幣別與批准規則後接入正式操作。
+        </p>
       ) : (
         <Suspense fallback={<p role="status">載入財務資料…</p>}>
           <FinanceWorkspace

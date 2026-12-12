@@ -1,5 +1,4 @@
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
-import './repository-layout.css'
 import { Suspense, type ReactNode } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMiniAppContext } from '../workspace/workspace-context'
@@ -28,6 +27,7 @@ interface RepositoryLayoutProps {
   sectionNavigation: ReactNode
   children: ReactNode
 }
+/** Resource-specific navigation reuses the global workspace typography and surface rules. */
 export function RepositoryLayout(props: RepositoryLayoutProps) {
   const session = useMiniAppContext()
   if (!session) return props.publicTitle ? <h1>{props.publicTitle}</h1> : null

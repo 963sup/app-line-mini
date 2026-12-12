@@ -100,6 +100,9 @@
 .issue-panels > section,
 :is(.issue-row, .issue-detail) > section {
   min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
   padding: 1rem;
   display: grid;
   align-content: start;

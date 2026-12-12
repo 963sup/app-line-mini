@@ -21,7 +21,7 @@ export function FinanceWorkspace({
   return (
     <>
       {view === 'approvals' && (
-        <section aria-label="個人審批" className="grid gap-3">
+        <section aria-label="個人審批" className="ui-panel grid gap-3">
           <h2>個人審批</h2>
           <PersonalExpenseOperations key={subject} subject={subject} review />
         </section>

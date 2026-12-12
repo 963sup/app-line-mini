@@ -1,3 +1,4 @@
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { PointsLedger } from '../../features/points'
 
 /** Composes the organization selector and the scoped ledger; routes own URL state. */
@@ -22,22 +23,22 @@ export function PointsPage({
         <>
           <label className="grid gap-1">
             發行組織
-            <select
-              className="rounded-md border bg-background p-2"
+            <NativeSelect
+              className="w-full max-w-full"
               value={selected?.id ?? ''}
               onChange={(e) => selectOrganization(e.target.value)}
             >
               {!selected && (
-                <option value="" disabled>
+                <NativeSelectOption value="" disabled>
                   選擇組織
-                </option>
+                </NativeSelectOption>
               )}
               {organizations.map(({ id, name }) => (
-                <option key={id} value={id}>
+                <NativeSelectOption key={id} value={id}>
                   {name}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           </label>
           {selected ? (
             <PointsLedger

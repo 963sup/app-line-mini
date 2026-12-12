@@ -1,3 +1,4 @@
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState, type ReactNode } from 'react'
 import { repositoryKeys } from '../query-keys'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -104,7 +105,7 @@ export function RepositoryActions({
         </Button>
       )}
       {!runId && (!workflow || workflow === snapshotWorkflow) && (
-        <article className="grid gap-2 rounded-lg border p-3">
+        <article className="grid gap-2 ui-panel">
           <h3 className="font-semibold">Snapshot inventory</h3>
           <p className="text-sm text-muted-foreground">
             Read a pinned branch snapshot and produce an actual document inventory. No arbitrary
@@ -133,15 +134,15 @@ export function RepositoryActions({
                   {branch ? (
                     <label className="grid gap-1 text-sm">
                       Workflow branch
-                      <select
-                        className="rounded border bg-background p-2"
+                      <NativeSelect
+                        className="w-full max-w-full"
                         value={branch.name}
                         onChange={(e) => setSelected(e.target.value)}
                       >
                         {versions.data!.branches.map((b) => (
-                          <option key={b.name}>{b.name}</option>
+                          <NativeSelectOption key={b.name}>{b.name}</NativeSelectOption>
                         ))}
-                      </select>
+                      </NativeSelect>
                     </label>
                   ) : (
                     <p className="text-sm text-muted-foreground">
@@ -179,7 +180,7 @@ export function RepositoryActions({
         </p>
       ) : (
         query.data.map((run) => (
-          <article key={run.trigger.id} className="grid gap-2 rounded-lg border p-3">
+          <article key={run.trigger.id} className="grid gap-2 ui-panel">
             <h3 className="font-medium">
               {findWorkflow(run.workflow)?.name ?? run.workflow} · v{run.workflowVersion}
             </h3>

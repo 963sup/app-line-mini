@@ -93,7 +93,7 @@ export function AccountManagement({
   return (
     <>
       {panel === 'teams' ? (
-        <details className="rounded-lg border p-4">
+        <details className="ui-panel-spacious">
           <summary className="cursor-pointer font-medium">
             {organization ? '建立組織團隊' : '建立企業團隊'}
           </summary>
@@ -123,7 +123,7 @@ export function AccountManagement({
           </form>
         </details>
       ) : (
-        <div className="rounded-lg border p-4">
+        <div className="ui-panel-spacious">
           <form
             key={name}
             className="mt-3 grid max-w-sm gap-3"

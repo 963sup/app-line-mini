@@ -1,3 +1,4 @@
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -73,8 +74,8 @@ export function PointsLedger({
       {current.canManage && (
         <label className="grid gap-1">
           積分持有者
-          <select
-            className="rounded-md border bg-background p-2"
+          <NativeSelect
+            className="w-full max-w-full"
             value={userId}
             disabled={mutation.isPending}
             onChange={(e) => {
@@ -87,15 +88,15 @@ export function PointsLedger({
             }}
           >
             {current.members.map((member) => (
-              <option key={member} value={member}>
+              <NativeSelectOption key={member} value={member}>
                 {member === subject ? '本人' : member}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </label>
       )}
       {!current.program ? (
-        <div className="grid gap-2 rounded-lg border p-3">
+        <div className="grid gap-2 ui-panel">
           <p>此組織尚未啟用積分計畫。</p>
           {current.canManage && (!operation || operation === 'create') && (
             <form
@@ -123,7 +124,7 @@ export function PointsLedger({
         </div>
       ) : (
         <>
-          <div className="rounded-lg border p-4">
+          <div className="ui-panel-spacious">
             <p className="text-muted-foreground">{current.program.name} · 可用積分</p>
             <p className="text-3xl font-semibold tabular-nums">
               {current.account.balance.toLocaleString()}
@@ -135,7 +136,7 @@ export function PointsLedger({
               operation === 'deduct' ||
               (operation === 'reverse' && original)) && (
               <form
-                className="grid gap-2 rounded-lg border p-3"
+                className="grid gap-2 ui-panel"
                 onSubmit={(e) => {
                   e.preventDefault()
                   if (original)
@@ -164,8 +165,8 @@ export function PointsLedger({
                     {!operation && (
                       <label className="grid gap-1">
                         操作
-                        <select
-                          className="rounded-md border bg-background p-2"
+                        <NativeSelect
+                          className="w-full max-w-full"
                           value={action}
                           disabled={mutation.isPending}
                           onChange={(e) => {
@@ -173,9 +174,9 @@ export function PointsLedger({
                             changed()
                           }}
                         >
-                          <option value="grant">發放</option>
-                          <option value="deduct">扣除</option>
-                        </select>
+                          <NativeSelectOption value="grant">發放</NativeSelectOption>
+                          <NativeSelectOption value="deduct">扣除</NativeSelectOption>
+                        </NativeSelect>
                       </label>
                     )}
                     <label>

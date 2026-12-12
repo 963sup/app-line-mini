@@ -36,7 +36,7 @@ function Series({
 }) {
   const max = Math.max(1, ...rows.map((row) => row.value ?? 0))
   return (
-    <article className="grid min-w-0 gap-2 rounded-lg border p-3">
+    <article className="grid min-w-0 gap-2 ui-panel">
       <h3 className="font-semibold">{title}</h3>
       <ol aria-label={title} className="grid gap-1">
         {rows.map((row) => (
@@ -142,7 +142,7 @@ export function SourceInsights({
             unit="人"
           />
         </div>
-        <article className="grid gap-2 rounded-lg border p-3">
+        <article className="grid gap-2 ui-panel">
           <h3 className="font-semibold">Popular content</h3>
           {result.sections.length ? (
             <ol className="divide-y">
@@ -168,7 +168,7 @@ export function SourceInsights({
   if (result.section === 'dependency') {
     function list(title: string, edges: Edge[]) {
       return (
-        <article className="grid gap-2 rounded-lg border p-3">
+        <article className="grid gap-2 ui-panel">
           <h3 className="font-semibold">
             {title} · {edges.length}
           </h3>
@@ -263,7 +263,7 @@ export function SourceInsights({
                 : Math.round(result.deliveryAttempts.averageMs) + ' ms',
             ],
           ].map(([label, value]) => (
-            <div key={label} className="rounded-lg border p-3">
+            <div key={label} className="ui-panel">
               <dt className="text-xs text-muted-foreground">{label}</dt>
               <dd className="mt-1 break-words text-xl font-semibold">{value}</dd>
             </div>
@@ -303,11 +303,11 @@ export function SourceInsights({
         筆（不限制觸發期間）。
       </p>
       <dl className="grid grid-cols-2 gap-2">
-        <div className="rounded-lg border p-3">
+        <div className="ui-panel">
           <dt className="text-xs text-muted-foreground">Observed attempts</dt>
           <dd className="text-xl font-semibold">{result.deliveryAttempts.attempts}</dd>
         </div>
-        <div className="rounded-lg border p-3">
+        <div className="ui-panel">
           <dt className="text-xs text-muted-foreground">Total observed attempt duration</dt>
           <dd className="text-xl font-semibold">
             {Math.round(result.deliveryAttempts.totalMs)} ms

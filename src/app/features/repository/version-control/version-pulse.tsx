@@ -29,7 +29,7 @@ export function VersionPulse({
     { from, until },
   )
   return (
-    <section aria-label="版本活動摘要" className="grid gap-3 rounded-lg border p-4">
+    <section aria-label="版本活動摘要" className="grid gap-3 ui-panel-spacious">
       <h3 className="font-semibold">版本活動摘要</h3>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[

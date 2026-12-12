@@ -23,7 +23,7 @@ export function AnnouncementInbox({ subject }: { subject: string }) {
     onSettled: () => client.invalidateQueries({ queryKey }),
   })
   return (
-    <section aria-label="個人公告" className="grid gap-3">
+    <section aria-label="個人公告" className="ui-panel grid gap-3">
       <h2>個人公告</h2>
       {inbox.isPending && <p role="status">載入公告…</p>}
       {inbox.isError && <p role="alert">{failureText(inbox.error)}</p>}

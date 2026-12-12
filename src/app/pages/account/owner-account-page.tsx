@@ -55,7 +55,7 @@ export function OwnerAccountPage({
   const teams = data.teams
   const teamPanel = (
     <>
-      <section aria-label="Teams" className="space-y-2 rounded-lg border p-4">
+      <section aria-label="Teams" className="space-y-2 ui-panel-spacious">
         <h2 className="font-medium">Teams</h2>
         {(kind === 'Enterprise'
           ? ['Enterprise teams']

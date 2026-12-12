@@ -140,7 +140,7 @@ export default function PersonalProfilePage({
         ) : tab === 'achievements' ? (
           <Achievements uid={account.id} />
         ) : tab === 'settings' ? (
-          <section aria-label="個人設定" className="min-w-0 rounded-lg border p-3">
+          <section aria-label="個人設定" className="min-w-0 ui-panel">
             <h2 className="font-semibold">帳戶設定</h2>
             <SignOutButton />
             <LineGroupNotifications

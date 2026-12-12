@@ -1,3 +1,4 @@
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { FileText, GitBranch, GitCommitHorizontal, History, Plus } from 'lucide-react'
@@ -83,7 +84,7 @@ export function RepositoryVersions({
   )
 }
 
-/** Versioned data is an independent content surface, not a second latest File/Wiki state. */
+/** Versioned data is independent of latest File/Wiki state; explicit panels establish the shared workspace visual pattern. */
 function VersionWorkspace({
   scope,
   view,
@@ -187,7 +188,7 @@ function VersionWorkspace({
     return (
       <section className="grid gap-3">
         <h2 className="text-lg font-semibold">{heading}</h2>
-        <div className="grid gap-3 rounded-lg border p-4">
+        <div className="grid gap-3 ui-panel-spacious">
           <p className="text-sm text-muted-foreground">
             尚未初始化版本化資料。建立空的 main 分支後，即可提交、建立分支及提出 Pull Request；既有
             Files 與 Wiki 不受影響。
@@ -227,21 +228,21 @@ function VersionWorkspace({
         <label className="flex min-w-0 items-center gap-2 text-sm">
           <GitBranch className="size-4 shrink-0" aria-hidden="true" />
           <span className="sr-only">Branch</span>
-          <select
+          <NativeSelect
             aria-label="Branch"
-            className="max-w-48 rounded-md border bg-background p-2"
+            className="max-w-48"
             value={branch.name}
             onChange={(e) =>
               onBranchChange ? onBranchChange(e.target.value) : setSelected(e.target.value)
             }
           >
             {view.branches.map((item) => (
-              <option key={item.name} value={item.name}>
+              <NativeSelectOption key={item.name} value={item.name}>
                 {item.name}
                 {item.name === view.defaultBranch ? ' (default)' : ''}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         {renderNavigation ? (
           renderNavigation(branch.name, view.branches.length, history.length)
@@ -320,7 +321,7 @@ function VersionWorkspace({
         </article>
       )}
       {(full || section === 'branches') && (
-        <article aria-label="Branches" className="grid gap-3 rounded-lg border p-3">
+        <article aria-label="Branches" className="grid gap-3 ui-panel">
           {full && <h3 className="font-semibold">Branches</h3>}
           <ul className="divide-y">
             {view.branches.map((item) => (
@@ -431,7 +432,7 @@ function VersionWorkspace({
         </article>
       )}
       {(full || section === 'fork') && (
-        <article aria-label="Forks" className="grid gap-3 rounded-lg border p-3">
+        <article aria-label="Forks" className="grid gap-3 ui-panel">
           <h3 className="font-semibold">Forks</h3>
           <p className="text-xs text-muted-foreground">
             Fork 會複製目前分支的已提交資料與歷史至自己的私人庫。最多檢查 32 個候選衍生庫。
@@ -462,7 +463,7 @@ function VersionWorkspace({
         <CommitHistory key={branch.name + ':' + head.id} head={head} commits={view.commits} />
       )}
       {(full || section === 'commits') && (
-        <article aria-label="Tags" className="grid gap-3 rounded-lg border p-3">
+        <article aria-label="Tags" className="grid gap-3 ui-panel">
           <h3 className="font-semibold">Tags</h3>
           <ul className="divide-y">
             {view.tags.map((tag) => (
@@ -684,7 +685,7 @@ function CommitHistory({ head, commits }: { head: Commit; commits: Commit[] }) {
   const base = byId.get(baseId)
   const changes = base ? compareCommits(base, commit) : undefined
   return (
-    <article className="grid gap-3 rounded-lg border p-3">
+    <article className="grid gap-3 ui-panel">
       <h3 className="flex items-center gap-2 font-semibold">
         <History className="size-4" aria-hidden="true" /> Commit history
       </h3>
@@ -710,17 +711,17 @@ function CommitHistory({ head, commits }: { head: Commit; commits: Commit[] }) {
       </p>
       <label className="grid gap-1 text-sm">
         Compare from
-        <select
-          className="rounded-md border bg-background p-2"
+        <NativeSelect
+          className="w-full max-w-full"
           value={baseId}
           onChange={(e) => setBaseId(e.target.value)}
         >
           {commits.map((item) => (
-            <option key={item.id} value={item.id}>
+            <NativeSelectOption key={item.id} value={item.id}>
               {item.message} · {item.id.slice(0, 8)}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </NativeSelect>
       </label>
       <h4 className="text-sm font-medium">Changes in {commit.id.slice(0, 8)}</h4>
       <Changes changes={changes ?? []} />
@@ -781,7 +782,7 @@ function PullRequests({
   const head = choices.find((item) => item.name === headName) ?? choices[0]
   const canPropose = other ? Boolean(sourceView?.canFork) : view.canWrite
   return (
-    <article className="grid gap-3 rounded-lg border p-3">
+    <article className="grid gap-3 ui-panel">
       <h3 className="font-semibold">Pull requests</h3>
       <form
         className="grid gap-2"
@@ -807,8 +808,8 @@ function PullRequests({
         </p>
         <label className="grid gap-1 text-sm">
           Head repository
-          <select
-            className="rounded-md border bg-background p-2"
+          <NativeSelect
+            className="w-full max-w-full"
             value={source.repositoryId}
             onChange={(e) => {
               setSourceId(e.target.value)
@@ -816,28 +817,28 @@ function PullRequests({
             }}
           >
             {sources.map((item) => (
-              <option key={item.repositoryId} value={item.repositoryId}>
+              <NativeSelectOption key={item.repositoryId} value={item.repositoryId}>
                 {item.name}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         {other && query.isPending && <p role="status">載入來源分支…</p>}
         {other && query.isError && <p role="alert">{failureText(query.error)}</p>}
         <label className="grid gap-1 text-sm">
           Head branch
-          <select
-            className="rounded-md border bg-background p-2"
+          <NativeSelect
+            className="w-full max-w-full"
             value={head?.name ?? ''}
             onChange={(e) => setHeadName(e.target.value)}
           >
-            {choices.length === 0 && <option value="">無可用分支</option>}
+            {choices.length === 0 && <NativeSelectOption value="">無可用分支</NativeSelectOption>}
             {choices.map((item) => (
-              <option key={item.name} value={item.name}>
+              <NativeSelectOption key={item.name} value={item.name}>
                 {item.name} · {item.headCommitId.slice(0, 8)}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         </label>
         <label className="grid gap-1 text-sm">
           Pull request title
@@ -1141,19 +1142,22 @@ function PullReviewPanel({
           >
             <label>
               Review decision
-              <select
-                className="ml-2 rounded border p-1"
+              <NativeSelect
+                className="w-full max-w-full"
                 value={verdict}
                 onChange={(e) => setVerdict(e.target.value as typeof verdict)}
               >
-                <option value="approved" disabled={scope.subject === request.authorId}>
+                <NativeSelectOption value="approved" disabled={scope.subject === request.authorId}>
                   Approve
-                </option>
-                <option value="changes-requested" disabled={scope.subject === request.authorId}>
+                </NativeSelectOption>
+                <NativeSelectOption
+                  value="changes-requested"
+                  disabled={scope.subject === request.authorId}
+                >
                   Request changes
-                </option>
-                <option value="commented">Comment</option>
-              </select>
+                </NativeSelectOption>
+                <NativeSelectOption value="commented">Comment</NativeSelectOption>
+              </NativeSelect>
             </label>
             <Textarea
               aria-label="Review body"
@@ -1267,7 +1271,7 @@ function MetadataPanel({
       }
     })
   return (
-    <details className="rounded-lg border p-3">
+    <details className="ui-panel">
       <summary className="cursor-pointer font-medium">Repository metadata</summary>
       <div className="mt-2 grid gap-3">
         <div className="flex flex-wrap gap-1">

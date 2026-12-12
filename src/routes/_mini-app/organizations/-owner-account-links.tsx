@@ -49,7 +49,7 @@ export function ownerAccountLinks(id: string): OwnerAccountLinks {
         to="/enterprises/$enterpriseId"
         params={{ enterpriseId: id }}
         search={{ workspace: id, section }}
-        className="rounded-lg border p-4 hover:underline"
+        className="ui-panel-spacious hover:underline"
       >
         {section === 'organizations' ? '可見組織' : '可見企業團隊'} · {count}
       </Link>

@@ -27,7 +27,7 @@ export function Achievements({ uid, compact = false }: { uid: string; compact?: 
       ) : (
         <ul className="flex flex-wrap gap-3">
           {(compact ? query.data.slice(0, 3) : query.data).map((badge) => (
-            <li key={badge.id} className="grid gap-1 rounded-lg border p-3">
+            <li key={badge.id} className="grid gap-1 ui-panel">
               <span aria-hidden="true">🏅</span>
               {badge.id === 'first-completed-issue' ? '首次完成 Issue' : badge.id}{' '}
               {compact ? null : new Date(badge.earnedAt).toLocaleDateString()}

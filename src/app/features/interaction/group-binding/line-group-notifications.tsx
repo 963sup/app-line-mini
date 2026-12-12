@@ -55,7 +55,7 @@ export function LineGroupNotifications({
     },
   })
   return (
-    <section id={id} className="grid gap-3 rounded-lg border p-4">
+    <section id={id} className="grid gap-3 ui-panel-spacious">
       <h2 className="font-semibold">LINE 群組整合</h2>
       {settings.isPending && <p role="status">載入群組綁定中…</p>}
       {settings.isError && <p role="alert">{failureText(settings.error)}</p>}

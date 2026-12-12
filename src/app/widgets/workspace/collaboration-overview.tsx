@@ -16,7 +16,7 @@ export function CollaborationOverview({
 }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <section className="rounded-lg border p-4" aria-label="指派給我">
+      <section className="ui-panel-spacious" aria-label="指派給我">
         <h2 className="font-semibold">指派給我</h2>
         <GlobalResources
           key={subject}
@@ -27,7 +27,7 @@ export function CollaborationOverview({
         />
         {issuesLink}
       </section>
-      <section className="rounded-lg border p-4" aria-label="未讀通知">
+      <section className="ui-panel-spacious" aria-label="未讀通知">
         <h2 className="font-semibold">未讀通知</h2>
         <UnreadSummary subject={subject} />
         {inboxLink}

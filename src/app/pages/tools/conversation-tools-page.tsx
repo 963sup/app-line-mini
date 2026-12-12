@@ -39,7 +39,7 @@ export function ConversationToolsPage({
         <Appointments key={'appointments:' + subject} scope={{ ownerId: subject, subject }} />
       )}
       {view === 'tasks' && (
-        <section aria-label="個人待辦" className="grid gap-3">
+        <section aria-label="個人待辦" className="ui-panel grid gap-3">
           <h2>個人待辦</h2>
           <TaskList key={subject} scope={{ ownerId: subject, subject }} />
         </section>

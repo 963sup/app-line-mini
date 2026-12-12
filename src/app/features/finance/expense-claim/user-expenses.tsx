@@ -1,3 +1,4 @@
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as v from 'valibot'
@@ -109,7 +110,10 @@ export function UserExpenses({
   }
 
   return (
-    <section aria-label={mode === 'progress' ? '個人申請進度' : '個人申請'} className="grid gap-3">
+    <section
+      aria-label={mode === 'progress' ? '個人申請進度' : '個人申請'}
+      className={mode === 'all' ? 'grid gap-3' : 'ui-panel grid gap-3'}
+    >
       <h2>{mode === 'progress' ? '個人申請進度' : '個人申請'}</h2>
       {overview.isPending && <p role="status">載入費用申請…</p>}
       {overview.isError && <p role="alert">{failureText(overview.error)}</p>}
@@ -165,11 +169,15 @@ export function UserExpenses({
           </label>
           <label>
             幣別{' '}
-            <select name="currency" defaultValue={draft?.currency ?? 'TWD'}>
-              <option>TWD</option>
-              <option>USD</option>
-              <option>JPY</option>
-            </select>
+            <NativeSelect
+              className="w-full max-w-full"
+              name="currency"
+              defaultValue={draft?.currency ?? 'TWD'}
+            >
+              <NativeSelectOption>TWD</NativeSelectOption>
+              <NativeSelectOption>USD</NativeSelectOption>
+              <NativeSelectOption>JPY</NativeSelectOption>
+            </NativeSelect>
           </label>
           <Button type="submit" disabled={write.isPending}>
             儲存草稿
@@ -203,14 +211,14 @@ export function UserExpenses({
             <form onSubmit={(event) => submit(event, draft)} className="grid max-w-lg gap-2">
               <label>
                 費用承擔方{' '}
-                <select name="payerId" required defaultValue="">
-                  <option value="">選擇費用承擔方</option>
+                <NativeSelect className="w-full max-w-full" name="payerId" required defaultValue="">
+                  <NativeSelectOption value="">選擇費用承擔方</NativeSelectOption>
                   {overview.data?.payers.map((payer) => (
-                    <option key={payer.id} value={payer.id}>
+                    <NativeSelectOption key={payer.id} value={payer.id}>
                       {payer.name}
-                    </option>
+                    </NativeSelectOption>
                   ))}
-                </select>
+                </NativeSelect>
               </label>
               {overview.data?.payers.length === 0 && <p>目前沒有具申報資格的費用承擔方。</p>}
               <Button

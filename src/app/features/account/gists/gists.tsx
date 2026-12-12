@@ -82,7 +82,7 @@ export function Gists({
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {current && (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 ui-panel">
             <div className="flex min-w-0 items-center gap-3">
               <Code aria-hidden="true" className="size-5 shrink-0" />
               {renderProfile(owner, current.name)}
@@ -104,7 +104,7 @@ export function Gists({
             <>
               {renderAll()}
               {selected ? (
-                <article className="grid min-w-0 gap-3 rounded-lg border p-4">
+                <article className="grid min-w-0 gap-3 ui-panel-spacious">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="min-w-0 wrap-anywhere font-semibold">{selected.title}</h2>
                     <Badge variant="outline">{selected.public ? '公開' : '私人'}</Badge>

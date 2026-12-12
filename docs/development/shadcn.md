@@ -9,6 +9,16 @@
 - **MAY** 以原生 HTML 表達語意、容器與 registry 未涵蓋的合理需求；不為達成元件使用率而強迫無關組合。
 - **MUST** 驗收實際匯入與 JSX 組合、受影響的可存取名稱、焦點、鍵盤及響應式行為；不以單純 import 次數判定。
 
+## 全庫版型基準（Fork）
+
+以 Repository Fork 的現行 UI 為視覺基準，其他功能頁沿用相同的排版語言，不複製其業務流程。
+
+- 頁面以透明內容外框、清楚的標題層級和既有 Workspace Layout 呈現；語意 `section` 不自動加框。
+- 實際功能區塊使用 `ui-panel`（12 px 內距）或 `ui-panel-spacious`（16 px 內距）；複合卡片沿用 shadcn Card，避免在頁面外框、分類與實際卡片上重複加框。
+- 標題、表單欄位標籤、操作回饋由 `app/styles/globals.css` 提供低優先級基準；特殊文件、圖表、行事曆及資料表保留其內容需求。
+- 表單沿用本地 Base Nova Button、Input、Textarea、NativeSelect 等具名元件；維持原生表單、可存取名稱、鍵盤及焦點契約。
+- 清單沿用 `resource-list` 及 `resource-list-row`；只在明確需要的功能邊界建立區塊，不另建平行設計系統。
+
 ## 操作規格
 
 - 先查現有元件與本地展示，再用 shadcn MCP 或 CLI 的 `view` 查 registry。專案以 `pnpm exec shadcn mcp` 啟動 MCP，查詢時保留目前設定的 registry 與樣式。

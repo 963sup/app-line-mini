@@ -18,20 +18,8 @@ main {
   margin: clamp(2rem, 12vh, 7rem) auto;
   padding: 2rem;
 }
-h1 {
-  font-size: 2rem;
-  font-weight: 700;
-  margin-bottom: 1rem;
-}
-section {
-  background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: clamp(0.875rem, 3vw, 1.5rem);
-}
-section p + button {
-  margin-top: 1rem;
-}
+/* A semantic section is layout, not automatically a bordered card.
+   Login/public content keeps its narrow document frame; actual panels opt in. */
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -155,8 +143,62 @@ section p + button {
   html {
     @apply font-sans;
   }
+
+  /* Fork is the reference: plain page headings and compact section hierarchy.
+     Low specificity lets Markdown and specialized views retain their own typography. */
+  :where(h1) {
+    @apply mb-4 text-3xl font-semibold tracking-tight wrap-anywhere;
+  }
+  :where(.mini-app-content h1) {
+    margin: 0;
+    font-size: clamp(1.5rem, 1.1rem + 1vw, 2rem);
+    line-height: 1.2;
+  }
+  :where(h2) {
+    @apply text-lg leading-normal font-semibold wrap-anywhere;
+  }
+  :where(h3) {
+    @apply text-base font-semibold wrap-anywhere;
+  }
+  :where(h4) {
+    @apply text-sm font-medium wrap-anywhere;
+  }
+  :where(section, article, form, fieldset) {
+    min-width: 0;
+  }
+  :where(
+    label:has(
+      > :is([data-slot='input'], [data-slot='textarea'], [data-slot='native-select-wrapper'])
+    )
+  ) {
+    @apply grid min-w-0 gap-1 text-sm;
+  }
+  :where(form > [data-slot='button']) {
+    justify-self: start;
+  }
+  :where(p[role='status']) {
+    @apply text-sm text-muted-foreground wrap-anywhere;
+  }
+  :where(p[role='alert']) {
+    @apply text-sm text-destructive wrap-anywhere;
+  }
 }
 @layer components {
+  /* Explicit neutral surfaces share Fork's border, radius and spacing.
+     Use shadcn Card for composed cards; never turn every section into a card. */
+  .ui-panel,
+  .ui-panel-spacious {
+    @apply min-w-0 rounded-lg border bg-card text-card-foreground;
+  }
+
+  .ui-panel {
+    @apply p-3;
+  }
+
+  .ui-panel-spacious {
+    @apply p-4;
+  }
+
   .resource-list {
     @apply min-w-0 rounded-lg border bg-card text-card-foreground;
   }

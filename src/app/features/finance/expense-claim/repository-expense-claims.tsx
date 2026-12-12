@@ -1,3 +1,4 @@
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import {
   infiniteQueryOptions,
@@ -92,7 +93,10 @@ export function RepositoryExpenseClaims({
   }
 
   return (
-    <section aria-label="費用操作" className="grid gap-2">
+    <section
+      aria-label="費用操作"
+      className={mode === 'all' ? 'grid gap-2' : 'ui-panel grid gap-3'}
+    >
       <h3>{mode === 'review' ? '待審批清單' : mode === 'progress' ? '費用進度' : '費用申請'}</h3>
       {query.isPending && <p role="status">載入費用…</p>}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
@@ -110,11 +114,11 @@ export function RepositoryExpenseClaims({
           </label>
           <label>
             幣別{' '}
-            <select name="currency">
-              <option>TWD</option>
-              <option>USD</option>
-              <option>JPY</option>
-            </select>
+            <NativeSelect className="w-full max-w-full" name="currency">
+              <NativeSelectOption>TWD</NativeSelectOption>
+              <NativeSelectOption>USD</NativeSelectOption>
+              <NativeSelectOption>JPY</NativeSelectOption>
+            </NativeSelect>
           </label>
           <label>
             申請金額 <Input name="amount" required inputMode="decimal" maxLength={12} />

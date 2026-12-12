@@ -1,3 +1,4 @@
+import { Textarea } from '@/shadcn/components/ui/textarea'
 import { useState, type FormEvent } from 'react'
 import {
   infiniteQueryOptions,
@@ -98,7 +99,7 @@ export function RepositoryAnnouncements({
             名稱 <Input name="title" required maxLength={512} defaultValue={draft.title} />
           </label>
           <label>
-            公告內容 <textarea name="body" required maxLength={8192} defaultValue={draft.body} />
+            公告內容 <Textarea name="body" required maxLength={8192} defaultValue={draft.body} />
           </label>
           <div className="flex gap-2">
             <Button type="submit" disabled={change.isPending}>

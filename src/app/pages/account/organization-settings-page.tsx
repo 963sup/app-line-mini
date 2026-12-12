@@ -104,7 +104,7 @@ export function OrganizationSettingsPage({
         {setting === 'general' ? (
           general
         ) : setting === 'role-management' ? (
-          <dl className="grid gap-3 rounded-lg border p-4 text-sm">
+          <dl className="grid gap-3 ui-panel-spacious text-sm">
             <div>
               <dt className="font-semibold">Owner</dt>
               <dd>組織成員獲直接授予 Owner 資格後，可管理該組織的成員、團隊與設定。</dd>
@@ -116,11 +116,11 @@ export function OrganizationSettingsPage({
           </dl>
         ) : setting === 'role-assignments' ? (
           <>
-            <section aria-label="Owners" className="grid gap-2 rounded-lg border p-4">
+            <section aria-label="Owners" className="grid gap-2 ui-panel-spacious">
               <h3 className="font-medium">Owners</h3>
               <AccountGovernance accountId={id} subject={subject} view="owners" />
             </section>
-            <section aria-label="Members" className="grid gap-2 rounded-lg border p-4">
+            <section aria-label="Members" className="grid gap-2 ui-panel-spacious">
               <h3 className="font-medium">Members</h3>
               <Members accountId={id} subject={subject} />
             </section>
