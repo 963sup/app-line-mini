@@ -18,3 +18,10 @@
 - **MUST** 透過提供方的公開具名契約組合跨域能力，保留單一事實所有者與共同提交邊界。
 - **MUST NOT** 以跨域 `kind × action` 通用管理工具反向決定 Domain Model、跨域匯入私有實作、複製來源政策，或為拆分操作而破壞同一交易的不變量。
 - **MUST** 新增或變更操作時核對合法 Resource × Action、契約與正式入口、來源授權、拒絕後狀態及結果重讀；依風險驗證重送與並行。參照 [領域開發基線](README.md) 及 [Operation 契約](../core/operation/README.md)。
+
+## 業務規則與持久化解耦
+
+- **MUST** Domain 以確定性規則裁定合法狀態轉移；Application 協調具名用例及來源 Outbound Ports。Port 定義業務所需的資料、授權事實、排序、游標、原子提交及重送語意，不以供應商的集合、查詢物件、ORM 或原生交易型別作為公開契約。
+- **MUST NOT** Domain、Application 或業務契約直接匯入資料庫 SDK、Infrastructure、Bootstrap 或環境設定；業務規則不得下沉至技術 Adapter。
+- **MUST** 明確界定每個聚合的一致性邊界；跨 Context 強一致的必要讀寫經各來源 Port 共用同一 Core TransactionScope，禁止自行開啟獨立交易或將原子性改成非同步補償而未取得架構裁決。
+- **MUST** 按業務需要決定帳本、投影、版本及冪等策略；Append-only Ledger、Materialized Balance 及單帳戶序號是 Points 的來源不變量，不是所有 Context 的通用資料模型。

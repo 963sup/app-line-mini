@@ -10,3 +10,9 @@
 - **MUST** 依已證明的共同穩定語意及實際消費者共用框架中立的純函式及 Operation、Resource、Principal、Event、Transaction 等既有協定；具名業務契約、業務政策與專屬 Port 保留在來源 Context。
 - **MUST NOT** 以共用協定引入具體業務操作、資源狀態、授權政策、平台 SDK、外部 I/O、環境讀取或可變狀態，或因檔案形狀相似就抽取共用業務模型。
 - **MUST** 變更共用協定時核對 [README](README.md) 的所有權及依賴規則、現有消費者與適用架構及契約檢查。
+
+## Transaction 協定
+
+- **MUST** 由 Core 的 transaction 模組承擔已證明共用的 Unit of Work（交易執行契約）與 [TransactionScope](transaction/scope.ts)（不透明作用域）；契約表達共同提交、讀取一致性、回呼可能重跑及失敗傳遞的語意，不暴露 DB Client、原生 Transaction 或供應商選項。
+- **MUST NOT** 在 Core 實作資料庫交易、持久化、重試迴圈、SDK Client、全域交易狀態或業務 Repository 基底；不得以框架中立的命名包裝供應商型別。
+- **MUST** 維持交易協定最小且由真實消費者證明；作用域只在單次執行嘗試的回呼期間有效。具體生命週期、提交、回滾及隔離由 Infrastructure Adapter 實現，業務不變量由來源 Context 決定。
