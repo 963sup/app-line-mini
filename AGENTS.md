@@ -13,7 +13,7 @@
 - **MUST** **Consistency**: Place jointly required invariants within a sufficient consistency boundary. Define success, replay, rejection and unconfirmed outcome semantics.
 - **MUST** **Authorization**: Evaluate protected actions and disclosure using a trusted principal, current resource and minimum necessary eligibility. Deny by default; valid intent, eligibility and state transition jointly determine command validity.
 - **MUST** **Contract**: Collaborate through explicit inputs, outputs, preconditions, postconditions, failures and applicable consistency guarantees. Preserve published observable commitments; breaking changes require an explicit decision and handover verification.
-- **SHOULD** **Simplicity**: Minimize total complexity and lifecycle cost while satisfying business, security, architecture and quality constraints. Apply first principles, Business → Architecture → Technology, KISS, YAGNI and Native First; avoid speculative mechanisms.
+- **MUST** **Simplicity**: Minimize total system complexity and lifecycle cost while preserving required behavior, business invariants, security, contracts, architecture, maintainability and testability. Justify new and affected retained mechanisms by concrete needs and verifiable benefit; prefer elimination, consolidation, existing capabilities and direct implementation over speculative abstraction.
 - **MUST NOT** **Verification**: Accept claims without sufficient evidence. Structural, contract, runtime and real-platform evidence have distinct proof boundaries.
 
 ## Rule governance and evolution
@@ -71,6 +71,8 @@
 - **SHOULD** Limit documents and evidence to task and risk; do not load unrelated material from indexes.
 - **MUST** Before execution or pre-commit verification, confirm runtime and pinned tools per [environment preparation](docs/development/pnpm.md#新工作階段的環境準備). If inadequate, use an authorized isolated executable environment rather than lowering versions or skipping verification.
 - **MUST** Within task scope and existing permissions, complete implementation, checks, tests and fixes until applicable verification passes or an unsafe-to-resolve blocker remains.
+- **MUST** During development and review, proactively identify avoidable complexity in the affected scope. Correct the authoritative causal source instead of accumulating compensating mechanisms; remove or consolidate proven unnecessary or superseded mechanisms within authorized scope after resolving consumers, compatibility and retention obligations, and verify affected invariants. Report material out-of-scope findings with causal source, impact and proposed remediation.
+- **MUST NOT** Treat reduced lines, files, symbols or layers as proof of simplification, merge distinct business semantics for reuse, or remove required behavior, safeguards or verification to reduce code.
 - **MUST** Enumerate the scope of repository-wide reviews, apply consistent criteria, fix confirmed same-class issues in the same pass when asked, and report coverage and blockers against the list.
 - **MAY** Perform reversible operations in isolated environments within existing permissions without repeated confirmation.
 - **MUST** Respect existing authorization limits for production deployment, production/shared data changes, irreversible actions, business policy or authorization scope changes.
