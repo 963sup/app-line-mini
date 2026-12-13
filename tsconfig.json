@@ -10,6 +10,8 @@
     "strict": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "incremental": true,
+    "tsBuildInfoFile": "./.data/dev/typecheck.tsbuildinfo",
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"]
   },
