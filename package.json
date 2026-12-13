@@ -41,7 +41,7 @@
     "test:node:all": "pnpm i18n:compile && node scripts/verify/node.mjs all",
     "typecheck": "pnpm i18n:compile && tsc",
     "verify:firebase": "pnpm firebase:exec \"node --import ./mocks/firebase/require-emulators.ts --test tests/firebase/line-identity.spec.ts && pnpm exec playwright test --config tests/firebase/playwright.config.ts\"",
-    "test:rich-menu-publish": "node --test tests/rich-menu-publish.test.ts",
+    "test:rich-menu-publish": "node --test tests/contract/rich-menu-release-inputs.test.mjs tests/rich-menu-publish.test.ts",
     "test:rich-menu-render": "playwright test --config tests/rich-menu-render/playwright.config.ts",
     "verify:rich-menu": "pnpm test:rich-menu-publish && pnpm test:rich-menu-render",
     "dev:seed:playground": "node mocks/firebase/seed-playground.ts",

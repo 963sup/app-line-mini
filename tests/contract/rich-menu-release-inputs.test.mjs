@@ -6,54 +6,51 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import {
   nativeReleasePaths,
-  releaseManifest,
+  richMenuVerificationPaths,
   requiresRichMenuRelease,
 } from '../../scripts/line/rich-menu-release-inputs.mjs'
 
-test('Rich Menu 粗粒度 push 路徑與精確發布判定保持一致', () => {
+test('Rich Menu 驗證路徑覆蓋發布輸入與編輯器；發布須為 work 同一 SHA 且驗證成功', () => {
   const yaml = readFileSync(
     new URL('../../.github/workflows/rich-menu.yml', import.meta.url),
     'utf8',
   )
   const paths = [...yaml.matchAll(/^      - '([^']+)'$/gm)].map((match) => match[1])
-  assert.deepEqual(paths.sort(), [...nativeReleasePaths, 'package.json'].sort())
-  assert.match(yaml, /if: needs\.render\.outputs\.changed == 'true'/)
-})
-
-test('測試腳本命名與排序不改變發布輸入；其他套件設定維持保守判定', () => {
-  const before = {
-    engines: { node: '24.x' },
-    dependencies: { x: '1.0.0' },
-    scripts: { 'line:rich-menu': 'node release', 'test:e2e': 'old', 'test:workspace': 'serve' },
+  assert.deepEqual(paths.sort(), [...richMenuVerificationPaths].sort())
+  for (const path of nativeReleasePaths) assert.ok(paths.includes(path))
+  for (const path of [
+    'package.json',
+    'pnpm-lock.yaml',
+    'pnpm-workspace.yaml',
+    'messages/**',
+    'src/app/features/rich-menu/**',
+    'tests/rich-menu-render/**',
+  ]) {
+    assert.ok(paths.includes(path))
+    assert.ok(!nativeReleasePaths.includes(path))
   }
-  const after = {
-    ...before,
-    scripts: {
-      'test:serve': 'serve',
-      'test:playwright': 'all',
-      'test:e2e': 'journeys',
-      'line:rich-menu': 'node release',
-    },
-  }
-  assert.deepEqual(releaseManifest(before), releaseManifest(after))
-  assert.notDeepEqual(
-    releaseManifest(after),
-    releaseManifest({ ...after, dependencies: { x: '2.0.0' } }),
-  )
-  assert.notDeepEqual(
-    releaseManifest(after),
-    releaseManifest({
-      ...after,
-      scripts: { ...after.scripts, 'line:rich-menu': 'node updated-release' },
-    }),
-  )
-  assert.notDeepEqual(
-    releaseManifest(after),
-    releaseManifest({ ...after, scripts: { ...after.scripts, postinstall: 'node setup' } }),
+  assert.match(yaml, /workflow_dispatch:\s+inputs:\s+publish:[\s\S]*?default: false/)
+  const render = yaml.split('  render:\n')[1].split('  publish:\n')[0]
+  assert.match(render, /if: github.ref == 'refs\/heads\/work'/)
+  assert.match(render, /if: github.event_name == 'push'/)
+  assert.match(render, /run: pnpm verify:rich-menu/)
+  assert.doesNotMatch(render, /if: steps\.inputs\.outputs\.changed/)
+  const publish = yaml.split('  publish:\n').at(-1)
+  assert.match(publish, /github.ref == 'refs\/heads\/work'/)
+  assert.match(publish, /needs.render.result == 'success'/)
+  assert.match(publish, /github.event_name == 'push' && needs.render.outputs.changed == 'true'/)
+  assert.match(publish, /github.event_name == 'workflow_dispatch' && inputs.publish == true/)
+  assert.match(publish, /environment: production/)
+  for (const job of [render, publish]) assert.match(job, /ref: \$\{\{ github.sha \}\}/)
+  assert.doesNotMatch(render, /secrets\.LINE_CHANNEL_ACCESS_TOKEN/)
+  const manifest = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+  assert.match(
+    manifest.scripts['test:rich-menu-publish'],
+    /tests\/contract\/rich-menu-release-inputs\.test\.mjs/,
   )
 })
 
-test('Rich Menu 判定使用完整 Git 差異；測試與文件無發布，原生輸入增刪及依賴變更仍發布', (t) => {
+test('Rich Menu 完整 Git 差異：依賴、編輯器與測試變更只驗證，原生輸入增刪才自動發布', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'rich-menu-release-inputs-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
@@ -98,10 +95,19 @@ test('Rich Menu 判定使用完整 Git 差異；測試與文件無發布，原�
   assert.equal(requiresRichMenuRelease(later, removed, cwd), true)
   write('package.json', JSON.stringify({ ...manifest, dependencies: { x: '2' } }))
   const dependency = commit()
-  assert.equal(requiresRichMenuRelease(removed, dependency, cwd), true)
+  assert.equal(requiresRichMenuRelease(removed, dependency, cwd), false)
   write('pnpm-lock.yaml', 'lockfileVersion: 9')
   const lock = commit()
-  assert.equal(requiresRichMenuRelease(dependency, lock, cwd), true)
+  assert.equal(requiresRichMenuRelease(dependency, lock, cwd), false)
+  write('messages/zh-TW.json', '{"six_tile_menu":"六格選單"}')
+  write('src/app/features/rich-menu/editor.tsx', '// label fix')
+  write('tests/rich-menu-render/render.spec.ts', '// verify')
+  const ui = commit()
+  assert.equal(requiresRichMenuRelease(lock, ui, cwd), false)
+  write(path, '{"native":true}')
+  write('pnpm-lock.yaml', 'lockfileVersion: 9\n# dependency update')
+  const both = commit()
+  assert.equal(requiresRichMenuRelease(lock, both, cwd), true)
   assert.throws(() => requiresRichMenuRelease('invalid', lock, cwd), /full before\/after/)
   assert.throws(() => requiresRichMenuRelease('0'.repeat(40), lock, cwd))
 })

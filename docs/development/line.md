@@ -93,4 +93,4 @@ MINI App 端點沿用原路由。Full、Tall、Compact 的 LINE Login Channel �
 
 未開放功能以 LINE Message Action 傳送「功能名稱尚未開放」。已驗簽 Webhook 的既有即時回覆流程會回覆相同狀態與公告提示，並沿用既有收件及回覆機制。這些動作不執行業務寫入。
 
-本機驗收使用 `pnpm verify:rich-menu`。正式發布仍使用既有 `render-native`、`publish-native` 與 Production Rich Menu 工作流程，上傳、Alias 讀回及切換預設的順序沿用原契約。正式 Channel 發布及 LINE 真機切換需另行授權驗收。
+本機驗收使用 `pnpm verify:rich-menu`。繁中／英文編輯器均驗證同一組 LINE 原生中文資產及匯出內容。共用依賴、翻譯與編輯器變更只觸發驗證；原生來源變更才自動進入發布候選，共用依賴若需要重發須另行明確授權手動發布。正式發布仍使用既有 `render-native`、`publish-native` 與 Production Rich Menu 工作流程，上傳、Alias 讀回及切換預設的順序沿用原契約。正式 Channel 發布及 LINE 真機切換需另行授權驗收。

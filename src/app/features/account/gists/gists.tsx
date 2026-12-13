@@ -246,7 +246,7 @@ export function Gists({
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox name="public" defaultChecked={editor !== 'create' && editor.public} />
-                {m.six_tile_menu()}
+                {m.public_to_signed_in_users()}
               </label>
               {change.isError && <p role="alert">{failureText(change.error)}</p>}
               <DialogFooter>

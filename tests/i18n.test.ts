@@ -25,6 +25,11 @@ test('message catalog keys and interpolation arguments agree', () => {
     assert.deepEqual(placeholders(zh[key]), placeholders(en[key]), key)
   }
   assert.equal(m.switch_account_named({ name: 'Alice' }, { locale: 'en' }), 'Switch account, Alice')
+  // Matching keys and placeholders alone cannot detect swapped business labels.
+  assert.equal(m.six_tile_menu({}, { locale: 'zh-TW' }), '六格選單')
+  assert.equal(m.six_tile_menu({}, { locale: 'en' }), 'Six-tile menu')
+  assert.equal(m.public_to_signed_in_users({}, { locale: 'zh-TW' }), '公開給已登入的使用者')
+  assert.equal(m.public_to_signed_in_users({}, { locale: 'en' }), 'Public to signed-in users')
 })
 
 test('device language mapping is bounded to supported locales', () => {

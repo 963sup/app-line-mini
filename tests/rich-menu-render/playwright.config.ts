@@ -11,6 +11,12 @@ export default defineConfig({
   testDir: '.',
   outputDir: '../../.data/rich-menu/test-results',
   testMatch: 'render.spec.ts',
+  // Both locales must satisfy exactly the same source-artifact contract. Do not use the runner's locale.
+  workers: 1,
+  projects: [
+    { name: 'zh-TW', use: { locale: 'zh-TW' } },
+    { name: 'en', use: { locale: 'en' } },
+  ],
   use: { baseURL: 'http://127.0.0.1:43220', launchOptions: { executablePath } },
   webServer: {
     command:

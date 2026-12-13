@@ -75,12 +75,12 @@ flowchart TD
 
 ## 公開入口
 
-- 僅 `work` push 的變更命中 YAML 的 `paths` 才啟動正式發布流程。清單限定 Rich Menu 定義、圖稿、渲染與發布實作、LINE 連線設定及可能影響產物的套件設定；共用 UI、編輯頁面、測試、文件與 workflow 本身的變更不單獨觸發正式發布。
-- 不提供 `workflow_dispatch`；失敗的發布可重跑原 workflow run。`render` 只在 `refs/heads/work` 執行。`package.json` 的粗粒度路徑命中後，由 [發布輸入判定](../scripts/line/rich-menu-release-inputs.mjs) 比較完整 push 的 before／after SHA；僅測試、驗收與格式腳本變更不渲染、不安裝發布依賴，也不進入 production job。原生輸入、鎖檔、依賴、runtime 或其他非驗收 manifest 語意變更仍觸發；無法讀取基準時失敗關閉。發布器依選單定義及 PNG 的 SHA-256 指紋沿用相同選單與 Alias，不重複建立或切換已符合的選單；保留失敗恢復及既有清理。
+- `work` push 命中 Rich Menu 驗證路徑時，無論是否需要發布，均執行專項驗收。原生來源、共用依賴、i18n、編輯器、相關共用 UI、渲染入口與驗收設定均納入；驗證 job 不接觸正式憑證。
+- [發布輸入判定](../scripts/line/rich-menu-release-inputs.mjs) 比較完整 push 的 before／after SHA，僅原生選單定義、圖稿、渲染／發布實作及既有 LINE 設定來源變更自動進入發布候選。套件或鎖檔、翻譯、編輯器與測試變更只驗證；若共用依賴更新確需重發，另以 `workflow_dispatch` 明確勾選 `publish`，預設 false，限定 `work` 同一 SHA 驗收通過及 production 環境。未知 push 基準失敗關閉。發布器沿用相同選單與 Alias 指紋，不重複建立或切換已符合的選單。
 - `render` 檢出事件 SHA，安裝鎖定依賴與 Chromium，執行 `pnpm verify:rich-menu`。
 - `publish` 等待 `render` 成功，在 `production` 環境檢出同一 SHA，重新執行 `render-native`，只在 `publish-native` 步驟注入 LINE Channel 權杖。
 
-工作流程只授予 `contents: read`，未訂閱 `pull_request`。分支、路徑、job 條件及憑證使用位置以 [YAML](workflows/rich-menu.yml) 為準。Vercel 的建置和排程配置由 [vercel.json](../vercel.json) 維護。
+工作流程只授予 `contents: read`，未訂閱 `pull_request`（手動驗證預設不發布）。分支、路徑、job 條件及憑證使用位置以 [YAML](workflows/rich-menu.yml) 為準。Vercel 的建置和排程配置由 [vercel.json](../vercel.json) 維護。
 
 ## 命名規範
 

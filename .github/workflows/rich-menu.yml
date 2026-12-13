@@ -3,7 +3,8 @@ on:
   push:
     branches: [work]
     paths:
-      # Native menu inputs and their rendering/publishing dependencies.
+      # Verification includes native sources, shared dependencies, editor and i18n.
+      # The release predicate below is deliberately narrower.
       - 'src/infrastructure/integrations/line/index.ts'
       - 'src/infrastructure/integrations/line/config/api-origin.server.ts'
       - 'src/environments/line.ts'
@@ -19,6 +20,36 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
+      - 'messages/**'
+      - 'project.inlang/**'
+      - 'src/app/i18n/**'
+      - 'src/app/features/rich-menu/**'
+      - 'src/app/pages/tools/rich-menu-page.tsx'
+      - 'src/app/layouts/workspace/**'
+      - 'src/app/styles/**'
+      - 'src/shadcn/**'
+      - 'src/routes/_mini-app/rich-menu/**'
+      - 'src/routes/_mini-app/route.tsx'
+      - 'src/routes/__root.tsx'
+      - 'src/routes/functions/rich-menu/**'
+      - 'src/bootstrap/operations/rich-menu/**'
+      - 'src/server.ts'
+      - 'src/start.ts'
+      - 'vite.config.ts'
+      - 'tsconfig.json'
+      - 'scripts/line/rich-menu-release-inputs.mjs'
+      - 'tests/rich-menu-render/**'
+      - 'tests/i18n.test.ts'
+      - 'tests/rich-menu-publish.test.ts'
+      - 'tests/contract/rich-menu-release-inputs.test.mjs'
+      - '.github/workflows/rich-menu.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Explicitly authorize publishing the verified work SHA to the production LINE channel'
+        type: boolean
+        required: true
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -40,20 +71,21 @@ jobs:
           node-version: 24
       - name: Detect native release inputs
         id: inputs
+        if: github.event_name == 'push'
         env:
           BEFORE_SHA: ${{ github.event.before }}
         run: node scripts/line/rich-menu-release-inputs.mjs "$BEFORE_SHA" "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
       - uses: pnpm/action-setup@v4
-        if: steps.inputs.outputs.changed == 'true'
       - run: pnpm install --frozen-lockfile
-        if: steps.inputs.outputs.changed == 'true'
       - run: pnpm exec playwright install --with-deps chromium
-        if: steps.inputs.outputs.changed == 'true'
       - run: pnpm verify:rich-menu
-        if: steps.inputs.outputs.changed == 'true'
   publish:
     needs: render
-    if: needs.render.outputs.changed == 'true'
+    if: >-
+      github.ref == 'refs/heads/work' &&
+      needs.render.result == 'success' &&
+      ((github.event_name == 'push' && needs.render.outputs.changed == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish == true))
     runs-on: ubuntu-24.04
     environment: production
     steps:

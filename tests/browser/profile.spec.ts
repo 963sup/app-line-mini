@@ -310,3 +310,32 @@ test('帳戶選單開啟狀態、建立可分享 Gist 並刊登贊助頁', async
   await publish.getByRole('button', { name: '下架贊助頁' }).click()
   await expect(discovery.getByRole('link', { name: '前往贊助頁' })).toHaveCount(0)
 })
+
+/** The Gist visibility checkbox must not inherit the Rich Menu mode label in either locale. */
+scopedTest('Gist 公開設定在兩種語系具有正確語義', async ({ page, baseURL, actorScope }) => {
+  const origin = new URL(baseURL!).origin
+  const subject = actorScope[0]!.accountId
+  await openScopedPage(page, origin, actorScope[0]!)
+  for (const [locale, label] of [
+    ['zh-TW', '公開給已登入的使用者'],
+    ['en', 'Public to signed-in users'],
+  ] as const) {
+    const response = await page.request.post(origin + '/api/user/profile', {
+      headers: { origin },
+      data: { action: 'set-interface-locale', expectedSubject: subject, locale },
+    })
+    expect(response.ok()).toBe(true)
+    await page.goto(origin + '/gists')
+    await expect(page.locator('html')).toHaveAttribute('lang', locale)
+    await page.getByRole('button', { name: 'Create a gist', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: 'Create a gist' })
+    const visibility = dialog.getByRole('checkbox', { name: label, exact: true })
+    await expect(visibility).toBeVisible()
+    await expect(visibility).not.toBeChecked()
+    await visibility.check()
+    await expect(visibility).toBeChecked()
+    await expect(dialog.getByRole('checkbox', { name: /六格選單|Six-tile menu/ })).toHaveCount(0)
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+  }
+})

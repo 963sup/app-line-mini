@@ -131,7 +131,7 @@ export function RichMenuEditor() {
             select(0)
           }}
         >
-          {m.public_to_signed_in_users()}
+          {m.six_tile_menu()}
         </Button>
       </div>
       {native && nativePreview.error && <p role="alert">{nativePreview.error}</p>}

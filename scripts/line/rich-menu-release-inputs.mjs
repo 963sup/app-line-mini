@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process'
-import { isDeepStrictEqual } from 'node:util'
 
-// GitHub paths are the coarse event filter. Git compares exactly the same native inputs,
-// while package.json is compared by meaning instead of being treated as a release signal.
+// Only source-owned native menu and publishing inputs imply automatic release intent.
+// Shared dependency updates, UI copy and verification infrastructure must be checked
+// but cannot independently authorize a production side effect.
 export const nativeReleasePaths = Object.freeze([
   'src/infrastructure/integrations/line/index.ts',
   'src/infrastructure/integrations/line/config/api-origin.server.ts',
@@ -16,22 +16,39 @@ export const nativeReleasePaths = Object.freeze([
   'src/infrastructure/integrations/line/messaging/rich-menu/**/*.json',
   'src/infrastructure/integrations/line/mini-app/url.ts',
   'scripts/line/rich-menu.ts',
-  'pnpm-lock.yaml',
-  'pnpm-workspace.yaml',
 ])
 
-/** Exclude verification-only commands; preserve dependency, runtime and publishing semantics. */
-export function releaseManifest(manifest) {
-  const { scripts = {}, ...fields } = manifest
-  return {
-    ...fields,
-    scripts: Object.fromEntries(
-      Object.entries(scripts).filter(
-        ([name]) => !/^(?:(?:test|check|verify|format)(?::|$)|lint$)/.test(name),
-      ),
-    ),
-  }
-}
+// The workflow's path filter is an independent verification boundary. Shared packages may
+// affect rendering through transitive dependencies, so never skip verification on a lock change.
+export const richMenuVerificationPaths = Object.freeze([
+  ...nativeReleasePaths,
+  'package.json',
+  'pnpm-lock.yaml',
+  'pnpm-workspace.yaml',
+  'messages/**',
+  'project.inlang/**',
+  'src/app/i18n/**',
+  'src/app/features/rich-menu/**',
+  'src/app/pages/tools/rich-menu-page.tsx',
+  'src/app/layouts/workspace/**',
+  'src/app/styles/**',
+  'src/shadcn/**',
+  'src/routes/_mini-app/rich-menu/**',
+  'src/routes/_mini-app/route.tsx',
+  'src/routes/__root.tsx',
+  'src/routes/functions/rich-menu/**',
+  'src/bootstrap/operations/rich-menu/**',
+  'src/server.ts',
+  'src/start.ts',
+  'vite.config.ts',
+  'tsconfig.json',
+  'scripts/line/rich-menu-release-inputs.mjs',
+  'tests/rich-menu-render/**',
+  'tests/i18n.test.ts',
+  'tests/rich-menu-publish.test.ts',
+  'tests/contract/rich-menu-release-inputs.test.mjs',
+  '.github/workflows/rich-menu.yml',
+])
 
 /** Compare the entire push, not only HEAD's last commit; unknown history fails closed. */
 export function requiresRichMenuRelease(before, after, cwd = process.cwd()) {
@@ -53,9 +70,7 @@ export function requiresRichMenuRelease(before, after, cwd = process.cwd()) {
     '--',
     ...nativeReleasePaths.map((path) => ':(glob)' + path),
   ])
-  if (changes.length) return true
-  const manifest = (sha) => JSON.parse(git(['show', sha + ':package.json']))
-  return !isDeepStrictEqual(releaseManifest(manifest(before)), releaseManifest(manifest(after)))
+  return changes.length > 0
 }
 
 if (import.meta.main) {
