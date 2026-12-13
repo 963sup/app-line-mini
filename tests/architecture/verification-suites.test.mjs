@@ -77,14 +77,24 @@ test('Playwright 具名命令依責任選測，CI 只組合既有互斥入口', 
   assert.ok(!('test:workspace' in scripts))
   assert.equal(existsSync(new URL('scripts/verify/browser.ts', root)), false)
   const workflow = readFileSync(new URL('.github/workflows/verification.yml', root), 'utf8')
-  assert.match(workflow, /suite: \[shared, isolated\]/)
-  assert.ok(workflow.includes('pnpm test:playwright:' + '$' + '{{ matrix.suite }}'))
   const job = (name) => workflow.split(`\n  ${name}:\n`)[1].split(/\n  [\w-]+:\n/)[0]
   const eligibility =
     "if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false"
   assert.ok(job('static').includes(eligibility))
   assert.ok(job('e2e').includes(eligibility))
   assert.doesNotMatch(job('e2e'), /^    needs:/m)
+  const browser = job('e2e')
+  // Native file-level shards cover the shared group without changing its worker isolation.
+  const matrix = browser.match(/      matrix:\n        include:\n([\s\S]*?)(?=^    name:)/m)?.[1]
+  assert.equal(
+    matrix,
+    "          - name: shared 1/2\n            shard: '1/2'\n          - name: shared 2/2\n            shard: '2/2'\n          - name: isolated\n            shard: ''\n",
+  )
+  assert.ok(browser.includes("if: matrix.shard != ''"))
+  assert.ok(browser.includes("if: matrix.shard == ''"))
+  assert.ok(browser.includes('SHARD: ' + '$' + '{{ matrix.shard }}'))
+  assert.ok(browser.includes('run: ' + wrap('--grep-invert @isolated --workers=1 --shard=$SHARD')))
+  assert.ok(browser.includes('run: pnpm test:playwright:isolated'))
   assert.match(job('regression'), /^    if: always\(\)$/m)
   assert.match(
     job('regression'),

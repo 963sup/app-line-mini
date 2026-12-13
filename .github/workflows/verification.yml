@@ -113,12 +113,20 @@ jobs:
     # Keep the same Draft exclusion without delaying browser verification.
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
-    # Separate runners isolate Firebase state. Only explicitly proven isolated cases use parallel workers.
+    # Each shard owns its Firebase state, Vite and LINE simulator. Shared cases stay serial within a runner.
     strategy:
       fail-fast: false
       matrix:
-        suite: [shared, isolated]
-    name: e2e (${{ matrix.suite }})
+        include:
+          - name: shared 1/2
+            shard: '1/2'
+          - name: shared 2/2
+            shard: '2/2'
+          - name: isolated
+            shard: ''
+    name: e2e (${{ matrix.name }})
+    env:
+      PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/e2e-report.json
     steps:
       - uses: actions/checkout@v4
         with:
@@ -147,9 +155,14 @@ jobs:
         with:
           path: .data/firebase/vite
           key: ${{ runner.os }}-${{ runner.arch }}-vite-local-${{ hashFiles('pnpm-lock.yaml', 'package.json', 'tsconfig.json', 'vite.config.ts', 'firebase.json', 'src/**', 'mocks/**') }}
-      - run: pnpm test:playwright:${{ matrix.suite }}
+      - name: Verify shared shard
+        if: matrix.shard != ''
         env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/e2e-report.json
+          SHARD: ${{ matrix.shard }}
+        run: pnpm firebase:exec "pnpm exec playwright test --grep-invert @isolated --workers=1 --shard=$SHARD"
+      - name: Verify isolated cases
+        if: matrix.shard == ''
+        run: pnpm test:playwright:isolated
       - name: Summarize browser test durations
         if: always()
         shell: bash

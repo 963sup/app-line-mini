@@ -87,7 +87,7 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 
 - **並行條件**：工作樹固定後，型別、Lint、格式與純 Node 檢查可並行。共用 Emulator 埠、種子帳戶或輸出目錄時依序執行。Bundle 與 preview 冒煙測試須使用本輪建置產物。[Bundle 檢查](vite.md#建置與驗收)
 - **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、執行環境、設定及產物相同且證據仍有效時可沿用已通過的結果。影響無法可靠限定時擴大驗收。
-- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 對 Ready PR 執行，或依明確要求執行；Draft PR 不啟動實質驗收 Job。獨立執行 static、build、integration、firebase、e2e、rich-menu Job；保留 build → typecheck → bundle → preview 的產物依賴及各驗收 Job 的具名入口；既有 e2e Job 使用互斥的 `test:playwright:isolated`／`test:playwright:shared` matrix 完整覆蓋主套件，regression Gate 僅在所有必要 Job 成功時通過。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。
+- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 對 Ready PR 執行，或依明確要求執行；Draft PR 不啟動實質驗收 Job。獨立執行 static、build、integration、firebase、e2e、rich-menu Job；保留 build → typecheck → bundle → preview 的產物依賴及各驗收 Job 的具名入口；e2e Job 與 static 同時啟動，使用 `test:playwright:isolated` 及 shared 原生兩個 `--shard` 的 matrix 完整覆蓋主套件，regression Gate 僅在所有必要 Job 成功時通過。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。
 
 ## PR 生命週期與回歸門檻
 
