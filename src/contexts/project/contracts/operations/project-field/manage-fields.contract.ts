@@ -10,6 +10,7 @@ const version = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 const definition = {
   id: fieldId,
   name,
+  role: v.optional(v.literal('status')),
   kind: v.picklist(['text', 'number', 'date', 'single-select']),
   options: v.pipe(v.array(v.object({ id: fieldId, name })), v.maxLength(50)),
 }

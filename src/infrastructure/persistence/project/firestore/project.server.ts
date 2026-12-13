@@ -51,6 +51,7 @@ import {
 import {
   canLinkRepository,
   changeFieldDefinition,
+  defaultStatusField,
   validFieldValue,
   validProjectField,
 } from '../../../../contexts/project/contracts/persistence.ts'
@@ -298,6 +299,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             : undefined
         const number = Number(numbered.get('last') ?? 0) + 1
         transaction.create(projects.doc(id), { ownerId, number, title } satisfies ProjectDocument)
+        const status = defaultStatusField()
+        transaction.create(projects.doc(id).collection('fields').doc(status.id), status)
         transaction.create(receipt, { ownerId, number, title })
         transaction.set(counter, { last: number })
         return { id, number, title }
@@ -427,6 +430,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                   (existing.version ?? 0) <= 1 &&
                   existing.name === command.field.name &&
                   existing.kind === command.field.kind &&
+                  existing.role === command.field.role &&
                   existing.options.length === command.field.options.length &&
                   existing.options.every(
                     (option, index) =>
@@ -440,7 +444,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                 definitions.some(
                   (doc) =>
                     !doc.get('retired') &&
-                    String(doc.get('name')).toLowerCase() === command.field.name.toLowerCase(),
+                    (String(doc.get('name')).toLowerCase() === command.field.name.toLowerCase() ||
+                      (command.field.role === 'status' && doc.get('role') === 'status')),
                 )
               )
                 return false

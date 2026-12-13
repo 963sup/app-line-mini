@@ -20,6 +20,7 @@ export type {
   ProjectFieldValue,
 } from '../domain/project-field/project-field.ts'
 export {
+  defaultStatusField,
   validProjectField,
   validFieldValue,
   changeFieldDefinition,

@@ -20,3 +20,5 @@
 - Project Field 是專案自有的型別化欄位定義；Field Value 是單一 Item 在該 Field 的版本化取值，不是 Repository Issue 欄位。Single select 使用欄位內 Option ID，不以選項名稱定位。
 
 - Table、Board、Roadmap 是 Project View 的版型，不是獨立的工作資源。Date Field 是項目的規劃日期；Iteration 是規劃週期，不會觸發執行。Status 使用 Project 自有的單選選項，不推定 Issue 結案。獨立 ProjectTask 在等價草稿生命週期與遷移驗收前保持原責任。
+
+Status 是具 status 角色的 Project 單選欄位；其值僅描述該 Project 中的 Item 規劃狀態，不等於來源 Issue 的開關狀態。

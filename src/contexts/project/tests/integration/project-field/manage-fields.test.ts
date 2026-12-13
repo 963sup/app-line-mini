@@ -283,3 +283,54 @@ test('欄位定義的版本、選項身分、退役及跨庫引用保持一致',
     { fieldId: 'status', value: 'todo', version: 1 },
   ])
 })
+
+test('new projects have one independent planning Status', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreProjects(db)
+  const subject = 'actor'
+  const scope = { ownerId: subject, ownerVersion: null }
+  await db.doc('users/actor').set({ displayName: subject })
+  await db.doc('repositories/r').set({ ownerId: subject, name: 'r', nameKey: 'r', archived: false })
+  await db
+    .doc('issues/source')
+    .set({ repositoryId: 'r', title: 'work', number: 1, closeReason: null })
+  assert.ok(await store.create(subject, 'p', 'plan'))
+  assert.ok(await store.create(subject, 'q', 'other'))
+  assert.ok(await store.create(subject, 'p', 'plan'))
+  const first = await store.issueItems('p', subject, scope).add('source')
+  const second = await store.issueItems('q', subject, scope).add('source')
+  assert.ok(first && second)
+  const write = store.writeField(subject, scope)
+  const [p] = await store.list(subject, subject, undefined, { projectNumber: 1 })
+  const field = p?.fields?.find((field) => field.role === 'status')
+  assert.ok(field)
+  assert.deepEqual(
+    field.options.map((option) => option.id),
+    ['todo', 'in-progress', 'done'],
+  )
+  assert.equal(
+    await write({
+      action: 'create',
+      projectId: 'p',
+      field: { ...field, id: 'other-status', name: 'Other status' },
+    }),
+    false,
+  )
+  assert.equal(
+    await write({
+      action: 'setValue',
+      projectId: 'p',
+      itemId: first,
+      fieldId: field.id,
+      value: 'done',
+      expectedVersion: 0,
+    }),
+    true,
+  )
+  const [updated] = await store.list(subject, subject, undefined, { projectNumber: 1 })
+  const [other] = await store.list(subject, subject, undefined, { projectNumber: 2 })
+  assert.equal(updated?.items[0]?.fieldValues?.[0]?.value, 'done')
+  assert.equal(other?.items[0]?.fieldValues?.[0]?.value, undefined)
+  assert.equal((await db.doc('issues/source').get()).get('closeReason'), null)
+  v.parse(contract.output, { status: 'ok', projects: [updated] })
+})

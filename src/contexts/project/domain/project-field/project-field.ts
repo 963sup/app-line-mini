@@ -4,6 +4,7 @@ export interface ProjectField {
   id: string
   name: string
   kind: ProjectFieldKind
+  role?: 'status'
   options: { id: string; name: string }[]
   /** Absent on legacy definitions, whose initial revision is zero. */
   version?: number
@@ -15,10 +16,26 @@ export interface ProjectFieldValue {
   version: number
 }
 
+export function defaultStatusField(): ProjectField {
+  return {
+    id: 'status',
+    name: 'Status',
+    kind: 'single-select',
+    role: 'status',
+    options: [
+      { id: 'todo', name: 'Todo' },
+      { id: 'in-progress', name: 'In progress' },
+      { id: 'done', name: 'Done' },
+    ],
+    version: 1,
+  }
+}
+
 /** Validates a definition independently of its storage revision. Option identities are local. */
 export function validProjectField(field: ProjectField) {
   const names = field.options.map((option) => option.name.toLowerCase())
   return (
+    (field.role === undefined || (field.role === 'status' && field.kind === 'single-select')) &&
     /^[a-z0-9-]{1,128}$/i.test(field.id) &&
     field.name.trim() === field.name &&
     field.name.length > 0 &&

@@ -51,7 +51,7 @@ export function AddProjectField({ scope }: { scope: FieldScope }) {
 function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void }) {
   const [id] = useState(() => crypto.randomUUID())
   const [name, setName] = useState('')
-  const [kind, setKind] = useState<ProjectFieldKind>('text')
+  const [kind, setKind] = useState<ProjectFieldKind | 'status'>('text')
   const [options, setOptions] = useState('')
   const mutation = useFieldMutation(scope, onSaved)
   const choices = options
@@ -71,8 +71,9 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
           field: {
             id,
             name: name.trim(),
-            kind,
-            options: kind === 'single-select' ? choices : [],
+            kind: kind === 'status' ? 'single-select' : kind,
+            ...(kind === 'status' ? { role: 'status' as const } : {}),
+            options: kind === 'single-select' || kind === 'status' ? choices : [],
           },
         })
       }}
@@ -94,6 +95,12 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
           disabled={mutation.isPending}
           onChange={(event) => {
             const value = event.target.value
+            if (value === 'status') {
+              setKind(value)
+              setName('Status')
+              setOptions('Todo, In progress, Done')
+              return
+            }
             if (
               value === 'text' ||
               value === 'number' ||
@@ -107,9 +114,10 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
           <NativeSelectOption value="number">Number</NativeSelectOption>
           <NativeSelectOption value="date">Date</NativeSelectOption>
           <NativeSelectOption value="single-select">Single select</NativeSelectOption>
+          <NativeSelectOption value="status">Status</NativeSelectOption>
         </NativeSelect>
       </label>
-      {kind === 'single-select' && (
+      {(kind === 'single-select' || kind === 'status') && (
         <label>
           {m.comma_separated_options()}
           <Input
