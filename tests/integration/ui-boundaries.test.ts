@@ -29,22 +29,22 @@ test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', (t) =
   assert.equal(valid.status, 0, valid.stderr)
 
   for (const [path, source, diagnostic] of [
-    [route, "import '../app/features/account/private'", /公開入口/],
-    [account, "import '../project/private'", /公開入口/],
+    [route, "import '../app/features/account/private'", /feature-public-entry/],
+    [account, "import '../project/private'", /feature-no-cross-owner/],
     [
       'app/layouts/mini-app/mini-app-layout.tsx',
       "import '../../pages/settings/settings-page'",
-      /Layout 只組合共用 UI/,
+      /layout-composition-only/,
     ],
     [
       'shadcn/components/button.tsx',
       "import '../../app/layouts/mini-app/mini-app-layout'",
-      /違反架構依賴方向/,
+      /layer-direction-shadcn/,
     ],
     [
       'app/features/account/route.tsx',
       "import '../../pages/settings/settings-page'",
-      /Feature 不可依賴頁面或版型/,
+      /feature-no-composition-layer/,
     ],
     [route, 'export const submit = () => fetch("/api/project/manage")', /應由具名 Feature 管理/],
   ] as const) {

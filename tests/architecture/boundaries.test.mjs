@@ -40,6 +40,12 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     )
   }
 
+  // The isolated fixture has no application tsconfig, but its aliases must be
+  // resolved by the same dependency rules as the production tree.
+  writeFileSync(
+    join(cwd, 'tsconfig.dependency-cruiser.json'),
+    JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } }),
+  )
   save('contexts/profile/domain/notice/notice.ts', 'export type Notice = string')
   save(
     'contexts/profile/contracts/index.ts',
@@ -143,7 +149,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     [
       'app/features/inbox/contract.ts',
       "export type { Notice } from '@/contexts/profile/contracts'",
-      /具名客戶端或操作契約/,
+      /app-transport-no-domain-barrel/,
     ],
     [
       'contexts/inbox/contracts/operations/notice/other.input.ts',
@@ -158,7 +164,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     [
       input,
       "import type { Notice } from '@/contexts/profile/domain/notice/notice.ts'",
-      /跨模組私有匯入/,
+      /context-cross-owner-public-entry/,
     ],
     [
       'bootstrap/operations/inbox/wire.server.ts',
@@ -170,11 +176,16 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
       "import type { Firestore } from 'firebase-admin/firestore'; export function store(db: Firestore) { return db.collection('notifications') }",
       /集合與文件讀寫應經來源持久化 Adapter/,
     ],
-    [input, "export * from '@/bootstrap/operations/inbox/read.server.ts'", /違反架構依賴方向/],
+    [input, "export * from '@/bootstrap/operations/inbox/read.server.ts'", /layer-direction-/],
+    [
+      'app/features/inbox/page.ts',
+      "import type { read } from '@/bootstrap/operations/inbox/read.server.ts'",
+      /layer-direction-app/,
+    ],
     [
       'app/features/inbox/page.ts',
       "import '@/bootstrap/operations/inbox/read.server.ts'",
-      /違反架構依賴方向/,
+      /瀏覽器不得匯入 Server/,
     ],
     [
       'bootstrap/operations/inbox/wire.server.ts',
@@ -184,19 +195,23 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     [
       'infrastructure/persistence/inbox/store.ts',
       "import '@/bootstrap/operations/inbox/read.server.ts'",
-      /違反架構依賴方向/,
+      /layer-direction-/,
     ],
-    ['core/operation/value.ts', "import '@/contexts/profile/contracts'", /違反架構依賴方向/],
-    ['routes/index.tsx', "import '@/routes/functions/inbox/read.server.ts'", /頁面路由只可使用/],
+    ['core/operation/value.ts', "import '@/contexts/profile/contracts'", /layer-direction-/],
+    [
+      'routes/index.tsx',
+      "import type { read } from '@/routes/functions/inbox/read.server.ts'",
+      /page-route-public-dependencies/,
+    ],
     [
       'routes/index.tsx',
       "import '@/app/layouts/mini-app/mini-app-shell.tsx'",
-      /請經由版型公開入口/,
+      /layout-public-entry/,
     ],
     [
       'app/pages/inbox/inbox-page.tsx',
       "import '@/routes/functions/inbox/read.functions.ts'",
-      /頁面只組合 App/,
+      /page-composition-only/,
     ],
     [
       'app/pages/_mini-app/$id/page.tsx',
@@ -231,27 +246,27 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     [
       'app/features/inbox/cross-domain.ts',
       "import type { Profile } from '@/app/features/profile'",
-      /領域 UI 只可依賴同一 Feature/,
+      /feature-no-cross-owner/,
     ],
     [
       'app/features/inbox/composition.ts',
       "import '@/app/widgets/inbox'",
-      /Feature 不可依賴頁面或版型、Widget 或 Workflow/,
+      /feature-no-composition-layer/,
     ],
     [
       'app/widgets/inbox/rpc.ts',
       "import '@/routes/functions/inbox/read.functions.ts'",
-      /跨域組合必須經由公開/,
+      /(?:widget|workflow)-composition-only/,
     ],
     [
       'app/workflows/inbox/layout.ts',
       "import '@/app/layouts/mini-app/mini-app-layout.tsx'",
-      /跨域組合必須經由公開/,
+      /(?:widget|workflow)-composition-only/,
     ],
     [
       'app/workflows/inbox/private-feature.ts',
       "export * from '@/app/features/inbox/notice'",
-      /請經由 Feature 公開入口/,
+      /workflow-feature-public-entry/,
     ],
     [
       'app/features/inbox/query-keys.ts',
@@ -266,19 +281,19 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     [
       'app/workflows/foreign-index/index.ts',
       "export { Profile } from '@/app/features/profile'",
-      /組合入口僅能匯出本能力/,
+      /composition-index-own-capability/,
     ],
     [
       'app/pages/inbox/private-page.tsx',
       "import('@/app/widgets/inbox/notice-widget')",
-      /請經由 Widget 或 Workflow 公開入口/,
+      /composition-public-entry/,
     ],
     [
       'app/layouts/inbox/inbox-layout.tsx',
       "export const route = '/_mini-app/inbox'",
       /App 不可引用 Route ID/,
     ],
-    ['routes/api/inbox/route.ts', "import '@/app/features/inbox'", /傳輸入口不可依賴呈現層/],
+    ['routes/api/inbox/route.ts', "import '@/app/features/inbox'", /transport-no-presentation/],
     ['contexts/inbox/application/commands/run.ts', 'export function run() {}', /須置於具名能力/],
     [
       'contexts/profile/domain/notice/another.ts',
@@ -296,11 +311,30 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     reset()
   }
 
+  const removeMissing = save('core/operation/unresolved.ts', "import './missing'")
+  assert.match(check().stderr, /無法解析/)
+  removeMissing()
+  const removeTest = save('core/operation/fixture.test.ts', 'export const fixture = 1')
+  const removeTestImport = save('core/operation/fixture-consumer.ts', "import './fixture.test.ts'")
+  assert.match(check().stderr, /生產程式不可匯入測試|無法解析/)
+  removeTestImport()
+  removeTest()
+
   const removeA = save('core/operation/a.ts', "import './b.ts'")
   const removeB = save('core/operation/b.ts', "import './a.ts'")
-  assert.match(check().stderr, /循環依賴/)
+  assert.match(check().stderr, /no-circular/)
   removeB()
   removeA()
+  const removeTypeA = save('core/operation/a.ts', "export type { B } from './b.ts'")
+  const removeTypeB = save('core/operation/b.ts', "export type B = import('./a.ts').A")
+  assert.match(check().stderr, /no-circular/)
+  removeTypeB()
+  removeTypeA()
+  const removeDynamicA = save('core/operation/a.ts', "export const load = () => import('./b.ts')")
+  const removeDynamicB = save('core/operation/b.ts', "import './a.ts'")
+  assert.match(check().stderr, /no-circular/)
+  removeDynamicB()
+  removeDynamicA()
   const restored = check()
   assert.equal(restored.status, 0, restored.stderr)
 })

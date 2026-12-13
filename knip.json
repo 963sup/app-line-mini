@@ -1,0 +1,24 @@
+{
+  "$schema": "https://unpkg.com/knip@6.55.0/schema.json",
+  "entry": [
+    "src/{router.tsx,start.ts,server.ts}!",
+    "src/routeTree.gen.ts!",
+    "src/routes/**/{route,index,__root}.tsx!",
+    "src/**/*.test.{ts,tsx}",
+    "tests/**/*.{test,spec}.{ts,tsx,mjs}",
+    "mocks/**/*.ts",
+    "playwright.config.ts",
+    "tests/**/playwright.config.ts",
+    "tests/**/preview.config.ts",
+    "scripts/verify/node.mjs",
+    "scripts/dev/line.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "tests/**/*.{ts,tsx,mjs}",
+    "scripts/**/*.{ts,mjs}",
+    "mocks/**/*.{ts,tsx,mjs}"
+  ],
+  "ignore": ["src/app/i18n/generated/**"],
+  "playwright": false
+}

@@ -17,12 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseSync } from 'vite'
 import { collectionOwners, literalQueryKeys } from './context-boundaries.ts'
 import { checkInstructionChains } from './instruction-chain.ts'
-import {
-  checkModuleCycles,
-  referencedModule,
-  references,
-  loadingBoundaryViolation,
-} from './module-graph.ts'
+import { checkContextCycles, references, loadingBoundaryViolation } from './module-graph.ts'
 
 export function isReexportsOnly(program: ReturnType<typeof parseSync>['program']) {
   return (
@@ -389,26 +384,16 @@ function checkPublicDeclarations(contextRoot: string) {
   }
 }
 
-const layers: Record<string, readonly string[]> = {
-  framework: ['framework', 'routes', 'app'],
-  app: ['app', 'contexts', 'routes', 'infrastructure', 'shadcn'],
-  routes: [
-    'routes',
-    'app',
-    'bootstrap',
-    'contexts',
-    'core',
-    'environments',
-    'infrastructure',
-    'shadcn',
-  ],
-  bootstrap: ['bootstrap', 'contexts', 'core', 'environments', 'infrastructure'],
-  contexts: ['contexts', 'core'],
-  infrastructure: ['infrastructure', 'core', 'contexts', 'environments'],
-  core: ['core'],
-  environments: ['environments'],
-  shadcn: ['shadcn'],
-}
+const sourceOwners = new Set([
+  'app',
+  'routes',
+  'bootstrap',
+  'contexts',
+  'infrastructure',
+  'core',
+  'environments',
+  'shadcn',
+])
 
 const requiredDirectories = [
   '',
@@ -465,7 +450,6 @@ const requiredDirectories = [
 
 const contextEntry =
   /^contracts\/(?:index|client|application|persistence|activity|contract-document)\.ts$/
-const operationInput = /^contracts\/operations\/[\w./-]+\.ts$/
 const serverModule = /\.server\.[cm]?tsx?$/
 const browserModule = /\.browser\.[cm]?tsx?$/
 const generatedRouteTree = 'routeTree.gen.ts'
@@ -502,173 +486,72 @@ function browserSource(path: string) {
   )
 }
 
-function checkLayerEdge(source: string, target: string, message: string, typeOnly: boolean) {
-  const [from, area, ...sourceParts] = source.split('/')
-  const [to, owner, ...targetParts] = target.split('/')
-  const sourceLayer = source.includes('/') ? from : 'framework'
-  const targetLayer = target.includes('/') ? to : 'framework'
-  assert.ok(layers[sourceLayer]?.includes(targetLayer), message + ' 違反架構依賴方向')
-
-  const transport = from === 'routes' && (area === 'api' || area === 'functions')
-  if (from === 'routes') {
-    if (transport) assert.notEqual(to, 'app', message + ' 傳輸入口不可依賴呈現層')
-    else
-      assert.ok(
-        to === 'app' ||
-          to === 'shadcn' ||
-          to === 'contexts' ||
-          (to === 'routes' &&
-            owner !== 'api' &&
-            (owner !== 'functions' || target.endsWith('.functions.ts'))),
-        message + ' 頁面路由只可使用 App、客戶端契約、頁面路由與公開 RPC',
-      )
-  }
-  if (to === 'app' && owner === 'i18n') {
+// The cruiser owns resolved module dependency rules. Keep explicit-type and
+// generated i18n semantics in the AST, which has the original import syntax.
+function checkSourceEnvironment(
+  source: string,
+  target: string,
+  message: string,
+  typeOnly: boolean,
+) {
+  if (target.startsWith('app/i18n/')) {
     checkI18nEdge(source, target, message)
     return
   }
-  if (from === 'app' && area === 'i18n') assert.fail(message + ' i18n 不可依賴業務或其他呈現模組')
-  const browser = browserSource(source)
-  if (browser && !typeOnly)
+  if (source.startsWith('app/i18n/')) assert.fail(message + ' i18n 不可依賴業務或其他呈現模組')
+  if (!typeOnly && browserSource(source))
     assert.ok(!serverModule.test(target), message + ' 瀏覽器不得匯入 Server')
-  if (serverModule.test(source) && !typeOnly)
+  if (!typeOnly && serverModule.test(source))
     assert.ok(!browserModule.test(target), message + ' Server 不得匯入瀏覽器實作')
-  if (to === 'infrastructure' && owner === 'execution')
-    assert.ok(
-      from === 'bootstrap' &&
-        source.endsWith('.server.ts') &&
-        target === 'infrastructure/execution/poll.server.ts',
-      message + ' 執行機制僅由 Bootstrap 經具名 Server 入口組裝',
-    )
-  if (from === 'app' && to === 'routes')
-    assert.ok(
-      owner === 'functions' && target.endsWith('.functions.ts'),
-      message + ' App 僅可呼叫 RPC',
-    )
-  if (from === 'app' && area === 'layouts')
-    assert.ok(
-      to === 'shadcn' ||
-        to === 'contexts' ||
-        (to === 'app' &&
-          ['layouts', 'widgets', 'workflows', 'features', 'feedback'].includes(owner)),
-      message + ' Layout 只組合共用 UI、公開呈現入口與客戶端契約',
-    )
-  if (
-    to === 'app' &&
-    owner === 'layouts' &&
-    (from !== 'app' || area !== 'layouts' || sourceParts[0] !== targetParts[0])
-  )
-    assert.match(
-      target,
-      /^app\/layouts\/[a-z-]+\/[a-z-]+-(?:layout|context|entry)\.tsx?$/,
-      message + ' 請經由版型公開入口，Shell、導航與選單屬於版型內部',
-    )
-  if (from === 'app' && area === 'pages')
-    assert.ok(
-      to === 'shadcn' ||
-        to === 'contexts' ||
-        (to === 'app' &&
-          ['pages', 'layouts', 'widgets', 'workflows', 'features', 'feedback'].includes(owner)),
-      message + ' 頁面只組合 App、shadcn 與客戶端契約',
-    )
-  if (from === 'app' && (area === 'widgets' || area === 'workflows'))
-    assert.ok(
-      to === 'shadcn' ||
-        to === 'contexts' ||
-        (to === 'app' &&
-          (['features', 'feedback', 'workflows'].includes(owner) ||
-            (area === 'widgets' && owner === 'widgets'))),
-      message + ' 跨域組合必須經由公開的領域 UI、應用能力或客戶端契約',
-    )
-  if (from === 'app' && area === 'feedback')
-    assert.equal(to, 'shadcn', message + ' 共用呈現工具須與領域無關')
-  if (to === 'app' && from === 'routes')
-    assert.ok(
-      ['pages', 'layouts', 'styles', 'features'].includes(owner),
-      message + ' 請使用 App 公開入口',
-    )
+}
 
-  if (
-    to === 'app' &&
-    owner === 'features' &&
-    (area !== 'features' || sourceParts[0] !== targetParts[0])
-  )
-    assert.ok(
-      /^index\.tsx?$/.test(targetParts[1] ?? '') ||
-        (from === 'app' && area === 'workflows' && targetParts[1] === 'query-keys.ts') ||
-        /^app\/features\/[^/]+\/[^/]+\/index\.ts$/.test(target),
-      message + ' 請經由 Feature 公開入口',
-    )
-  if (from === 'app' && area === 'features' && to === 'app') {
-    assert.ok(
-      owner === 'features' || owner === 'feedback',
-      message + ' Feature 不可依賴頁面或版型、Widget 或 Workflow',
-    )
-    if (owner === 'features')
-      assert.equal(
-        sourceParts[0],
-        targetParts[0],
-        message + ' 領域 UI 只可依賴同一 Feature 或共用呈現工具',
-      )
+type DependencyCruiseReport = {
+  modules: {
+    source: string
+    dependencies: { module: string; resolved: string; couldNotResolve: boolean }[]
+  }[]
+  summary: {
+    advisedExitCode: number
+    violations: { from: string; to: string; rule: { name: string } }[]
   }
-  if (
-    to === 'app' &&
-    (owner === 'widgets' || owner === 'workflows') &&
-    (from !== 'app' || area !== owner || sourceParts[0] !== targetParts[0])
-  )
-    assert.match(
-      target,
-      /^app\/(?:widgets|workflows)\/[a-z-]+\/index\.ts$/,
-      message + ' 請經由 Widget 或 Workflow 公開入口',
-    )
-  if (from === 'app' && ['widgets', 'workflows'].includes(area) && sourceParts[1] === 'index.ts')
-    assert.ok(
-      to === 'app' && owner === area && sourceParts[0] === targetParts[0],
-      message + ' 組合入口僅能匯出本能力',
-    )
-  if (from === 'app' && to === 'infrastructure')
-    assert.ok(
-      /^infrastructure\/integrations\/(?:firebase\/client\/|line\/(?:index\.ts$|mini-app\/(?:initialize|session|sharing|messaging|url)\.ts$|messaging\/chat\/chat-export\.browser\.ts$|messaging\/rich-menu\/(?:grid|artwork)\.ts)|google-maps\/(?:coordinates|interactive-map\.browser)\.ts)/.test(
-        target,
+}
+
+/** Resolve authored imports once using the standard tool. AST checks consume
+ * the same graph while preserving original syntax, positions and type-only intent.
+ */
+function cruiseDependencies(root: string) {
+  const result = spawnSync(
+    process.execPath,
+    [
+      fileURLToPath(
+        new URL(
+          '../../node_modules/dependency-cruiser/bin/dependency-cruiser.mjs',
+          import.meta.url,
+        ),
       ),
-      message + ' App 只可使用公開的瀏覽器整合介面',
-    )
-  if (to === 'bootstrap' && from === 'routes')
-    assert.ok(
-      transport && (owner === 'operations' || owner === 'index.server.ts'),
-      message + ' 請使用 Bootstrap 操作入口',
-    )
-  if (to === 'contexts' && (from !== 'contexts' || area !== owner)) {
-    const entry = targetParts.join('/')
-    assert.ok(
-      contextEntry.test(entry) ||
-        ((transport || browser || from === 'bootstrap') && operationInput.test(entry)),
-      message + ' 跨模組私有匯入',
-    )
-    if (from === 'app' || from === 'routes')
-      assert.notEqual(entry, 'contracts/index.ts', message + ' 呈現與傳輸使用具名客戶端或操作契約')
-    if (from === 'contexts')
-      assert.equal(entry, 'contracts/index.ts', message + ' 跨域只可依賴公開契約')
-    if (browser)
-      assert.ok(
-        /^contracts\/(?:index|client|activity|contract-document)\.ts$/.test(entry) ||
-          operationInput.test(entry),
-        message,
-      )
-    if (from === 'infrastructure')
-      assert.notEqual(entry, 'contracts/application.ts', message + ' 出站 Adapter 不可執行用例')
-  }
-  if (from === 'contexts' && to === 'contexts' && area === owner) {
-    const part = sourceParts[0]
-    const other = targetParts[0]
-    if (part === 'domain') assert.equal(other, 'domain', message)
-    if (part === 'application')
-      assert.ok(
-        other === 'application' ||
-          other === 'domain' ||
-          /^contracts\/(?:index|activity|contract-document)\.ts$/.test(targetParts.join('/')),
-        message,
-      )
+      '--config',
+      fileURLToPath(new URL('../../.dependency-cruiser.mjs', import.meta.url)),
+      '--output-type',
+      'json',
+      'src',
+    ],
+    { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 },
+  )
+  if (result.error) throw result.error
+  assert.ok(result.status === 0 && result.stdout, 'dependency-cruiser 執行失敗：' + result.stderr)
+  const report = JSON.parse(result.stdout) as DependencyCruiseReport
+  return {
+    modules: new Map(
+      report.modules.map(({ source, dependencies }) => [
+        source,
+        new Map(
+          dependencies
+            .filter((edge) => !edge.couldNotResolve)
+            .map(({ module, resolved }) => [module, resolved]),
+        ),
+      ]),
+    ),
+    summary: report.summary,
   }
 }
 
@@ -807,10 +690,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
   }
   for (const entry of readdirSync(src, { withFileTypes: true }))
     if (entry.isDirectory())
-      assert.ok(
-        entry.name !== 'framework' && entry.name in layers,
-        '原始碼缺少架構所有者：' + entry.name,
-      )
+      assert.ok(sourceOwners.has(entry.name), '原始碼缺少架構所有者：' + entry.name)
   for (const name of contextNames) {
     for (const document of ['CONTEXT.md', 'language.md']) {
       const file = resolve(root, name, document)
@@ -830,6 +710,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     .map((file) => resolve(src, file))
     .sort()
   const modules = new Set(files)
+  const graph = cruiseDependencies(resolve(src, '..'))
   const production = (file: string) => !/(?:^|\/)tests\/|\.test\.[^.]+$/.test(localName(file))
   const ownedCollections = collectionOwners(root, contextNames, (file) =>
     readFileSync(file, 'utf8'),
@@ -852,6 +733,8 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
   for (const file of files) {
     if (!production(file)) continue
     const source = localName(file)
+    const resolvedImports = graph.modules.get(pathOf(file))
+    assert.ok(resolvedImports, 'dependency-cruiser 未掃描模組：' + source)
     const [layer, area, group, capability] = source.split('/')
     const content = readFileSync(file, 'utf8')
     const parsed = parseSync(file, content)
@@ -1148,8 +1031,9 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         if (staticRuntime) staticImports.add('generated:' + targetName)
         continue
       }
-      const destination = referencedModule(target, (candidate) => modules.has(candidate))
-      if (!destination) {
+      const resolvedImport = resolvedImports.get(ref.value)
+      const destination = resolvedImport && resolve(src, '..', resolvedImport)
+      if (!destination || !modules.has(destination)) {
         const asset = /\.(?:css|json|svg|png|webp|woff2)$/.test(target) && existsSync(target)
         const mock =
           ref.kind === 'ImportExpression' &&
@@ -1157,8 +1041,9 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
             source === 'app/features/iam/authorization/mini-app-access.tsx' ||
             source === 'app/features/iam/identity/mini-app-session.ts') &&
           content.includes('__FIREBASE_LOCAL__') &&
-          relative(src, target).startsWith('../mocks/') &&
-          Boolean(referencedModule(target, existsSync))
+          destination &&
+          relative(src, destination).startsWith('../mocks/') &&
+          existsSync(destination)
         assert.ok(asset || mock, '無法解析 ' + message)
         if (asset && localName(target).startsWith('contexts/'))
           assert.fail(message + ' 跨模組私有資產匯入')
@@ -1193,7 +1078,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
           ...(typeOnly && { typeOnly }),
           line: lineAt(ref.start ?? 0),
         })
-      checkLayerEdge(source, destinationName, message, typeOnly)
+      checkSourceEnvironment(source, destinationName, message, typeOnly)
     }
   }
   for (const [route, entry] of httpEntries)
@@ -1249,7 +1134,13 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       )
     }
   }
-  checkModuleCycles(edges)
+  assert.equal(
+    graph.summary.advisedExitCode,
+    0,
+    graph.summary.violations
+      .map(({ from, to, rule }) => rule.name + ': ' + from + ' → ' + to)
+      .join('\n'),
+  )
   // 跨域契約核對到具名消費者，避免公開 barrel 意外授權整個 Context。
   const mappingPath = resolve(root, 'context-mapping.json')
   const consumers: Record<string, string[]> = existsSync(mappingPath)
@@ -1276,7 +1167,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       const edge = consumer + ' → ' + target
       assert.ok(observedConsumers.has(edge), '未使用的跨域契約登記 ' + edge)
     }
-  checkModuleCycles(contextEdges)
+  checkContextCycles(contextEdges)
   return {
     contexts: contextNames.length,
     count: files.length,

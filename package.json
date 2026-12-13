@@ -45,7 +45,10 @@
     "test:rich-menu-render": "playwright test --config tests/rich-menu-render/playwright.config.ts",
     "verify:rich-menu": "pnpm test:rich-menu-publish && pnpm test:rich-menu-render",
     "dev:seed:playground": "node mocks/firebase/seed-playground.ts",
-    "i18n:compile": "paraglide-js compile --project ./project.inlang"
+    "i18n:compile": "paraglide-js compile --project ./project.inlang",
+    "analyze:knip": "knip --no-progress",
+    "analyze:duplication": "jscpd --fail-on-empty",
+    "check:dependencies": "depcruise --config .dependency-cruiser.mjs src"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -108,7 +111,10 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "6.3.1",
+    "dependency-cruiser": "18.9.1",
     "firebase-tools": "15.38.1",
+    "jscpd": "5.4.3",
+    "knip": "6.55.0",
     "nitro": "3.0.261103-rc",
     "oxlint": "1.96.0",
     "prettier": "3.10.2",

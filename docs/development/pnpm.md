@@ -39,7 +39,10 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 | `pnpm format:write` | 自動修復 Git 差異格式（提交前） |
 | `pnpm format:check` | 唯讀驗證 Git 差異格式 |
 | `pnpm check:api-docs` | API 文件清冊 |
-| `pnpm check:architecture` | 架構及契約；已涵蓋 check:contracts |
+| `pnpm check:architecture` | 架構及契約；含 dependency-cruiser、AST 與 check:contracts |
+| `pnpm check:dependencies` | dependency-cruiser 宣告式模組依賴規則 |
+| `pnpm analyze:knip` | 未使用檔案、匯出、型別及依賴候選 |
+| `pnpm analyze:duplication` | src/app 重複片段候選與 JSON 報告 |
 | `pnpm test` | 純 Node 套件；局部可用 node --test 指定檔案 |
 | `pnpm build` | 正式產物與路由生成 |
 | `pnpm typecheck` | 型別；如需建置，使用建置後路由 |
