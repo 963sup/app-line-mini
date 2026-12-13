@@ -5,7 +5,7 @@ import {
   type WorkflowId,
 } from '../../../../../../contexts/repository/contracts/client'
 import { createFileRoute, Link, Outlet } from '@tanstack/react-router'
-import { ActionsLayout } from '../../../../../../app/layouts/repository/actions-layout'
+import { RepositorySectionLayout } from '../../../../../../app/layouts/repository/section-layout'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/actions')({
   validateSearch: (search: Record<string, unknown>): { workflow?: WorkflowId } => ({
@@ -18,7 +18,7 @@ function RoutePage() {
   const params = Route.useParams()
   const { workflow } = Route.useSearch()
   return (
-    <ActionsLayout
+    <RepositorySectionLayout
       navigation={
         repositoryWorkflows.length > 0 && (
           <nav aria-label={msg.workflows_nav()} className="page-subnav">
@@ -43,6 +43,6 @@ function RoutePage() {
       }
     >
       <Outlet />
-    </ActionsLayout>
+    </RepositorySectionLayout>
   )
 }

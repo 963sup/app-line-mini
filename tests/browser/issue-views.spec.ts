@@ -20,11 +20,11 @@ test(
     await page.goto(issuesUrl)
     const nav = page.getByRole('navigation', { name: '議題檢視' })
     await expect(nav.getByRole('link')).toHaveText([
-      'Issues',
-      'Assigned to me',
-      'Created by me',
-      'Mentioned',
-      'Recent activity',
+      '議題',
+      '指派給我',
+      '由我建立',
+      '提及我',
+      '最近活動',
     ])
     const list = page.getByRole('region', { name: 'Repository Issues' })
     for (const title of ['第一筆', '第二筆']) {

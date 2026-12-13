@@ -2,7 +2,7 @@ import * as navMsg from '@/app/i18n/generated/messages.js'
 import { issueViews } from './-issue-views'
 import { issueLabels } from './-issue-labels'
 import { createFileRoute, Link, Outlet, useLocation } from '@tanstack/react-router'
-import { IssueLayout } from '../../../../../../app/layouts/repository/issues-layout'
+import { RepositorySectionLayout } from '../../../../../../app/layouts/repository/section-layout'
 
 export type IssueView = (typeof issueViews)[number]
 
@@ -17,7 +17,7 @@ function RoutePage() {
   const currentView = issueViews.find((id) => id === search.view) ?? 'all'
   const list = pathname.replace(/\/$/, '').endsWith('/issues')
   return (
-    <IssueLayout
+    <RepositorySectionLayout
       navigation={
         <nav aria-label={navMsg.issue_views_nav()} className="page-subnav">
           {issueViews.map((id) => (
@@ -41,6 +41,6 @@ function RoutePage() {
       }
     >
       <Outlet />
-    </IssueLayout>
+    </RepositorySectionLayout>
   )
 }

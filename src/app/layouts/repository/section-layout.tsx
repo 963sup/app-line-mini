@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-export function ActionsLayout({
+/** Shared repository subsection shell; routes supply navigation and content. */
+export function RepositorySectionLayout({
   navigation,
   children,
 }: {
