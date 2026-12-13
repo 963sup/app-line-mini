@@ -48,7 +48,9 @@ export function ViewForm({
       }
     },
   })
-  const groupFields = fields.filter((field) => field.kind === 'single-select')
+  const groupFields = fields.filter(
+    (field) => field.kind === 'single-select' || field.kind === 'iteration',
+  )
   const defaultValues: {
     name: string
     filter: string

@@ -11,8 +11,18 @@ const definition = {
   id: fieldId,
   name,
   role: v.optional(v.literal('status')),
-  kind: v.picklist(['text', 'number', 'date', 'single-select']),
-  options: v.pipe(v.array(v.object({ id: fieldId, name })), v.maxLength(50)),
+  kind: v.picklist(['text', 'number', 'date', 'single-select', 'iteration']),
+  options: v.pipe(
+    v.array(
+      v.object({
+        id: fieldId,
+        name,
+        startOn: v.optional(v.string()),
+        endOn: v.optional(v.string()),
+      }),
+    ),
+    v.maxLength(50),
+  ),
 }
 export const projectFieldSchema = v.object({ ...definition, version: v.optional(version) })
 

@@ -234,7 +234,7 @@ test('欄位定義的版本、選項身分、退役及跨庫引用保持一致',
   } as const
   assert.equal(await write(set), true)
   assert.equal(await write({ ...set, itemId: 'j' }), true)
-  const update = {
+  const update: Extract<FieldAction, { action: 'update' }> = {
     action: 'update',
     projectId: 'p',
     fieldId: 'status',
@@ -369,4 +369,66 @@ test('milestone projection follows source assignment, date and repository author
   assert.equal(await read(), undefined)
   await db.doc('repositories/r').update({ ownerId: 'other' })
   assert.equal(await read(), undefined)
+})
+
+test('Iteration periods keep stable identity and reject overlap or invalid value', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreProjects(db)
+  await db.doc('users/actor').set({ displayName: 'actor' })
+  await store.create('actor', 'p', 'plan')
+  const scope = { ownerId: 'actor', ownerVersion: null }
+  const write = store.writeField('actor', scope)
+  const periods = [
+    { id: 's1', name: 'Sprint 1', startOn: '2027-01-01', endOn: '2027-01-14' },
+    { id: 's2', name: 'Sprint 2', startOn: '2027-01-15', endOn: '2027-01-28' },
+  ]
+  const intent: Extract<FieldAction, { action: 'create' }> = {
+    action: 'create',
+    projectId: 'p',
+    field: { id: 'sprint', name: 'Iteration', kind: 'iteration', options: periods },
+  }
+  assert.equal(
+    await write({
+      ...intent,
+      field: { ...intent.field, options: [periods[0]!, { ...periods[1]!, startOn: '2027-01-14' }] },
+    }),
+    false,
+  )
+  assert.equal(await write(intent), true)
+  assert.equal(await write(intent), true)
+  assert.equal(
+    await write({
+      ...intent,
+      field: { ...intent.field, options: [periods[0]!, { ...periods[1]!, endOn: '2027-01-29' }] },
+    }),
+    false,
+  )
+  const itemId = await store.createDraft(
+    'actor',
+    scope,
+  )({ projectId: 'p', title: 'work', requestId: 'req' })
+  assert.ok(itemId)
+  const set = {
+    action: 'setValue',
+    projectId: 'p',
+    itemId,
+    fieldId: 'sprint',
+    value: 's1',
+    expectedVersion: 0,
+  } as const
+  assert.equal(await write({ ...set, value: 'unknown' }), false)
+  assert.equal(await write(set), true)
+  const update: Extract<FieldAction, { action: 'update' }> = {
+    action: 'update',
+    projectId: 'p',
+    fieldId: 'sprint',
+    name: 'Iteration',
+    options: [{ ...periods[0]!, name: 'Renamed' }, periods[1]!],
+    expectedVersion: 1,
+  } as const
+  assert.equal(await write(update), true)
+  const [project] = await store.list('actor', 'actor')
+  v.parse(contract.output, { status: 'ok', projects: [project] })
+  assert.equal(project?.fields?.find((field) => field.id === 'sprint')?.options[0]?.name, 'Renamed')
+  assert.equal(project?.items[0]?.fieldValues?.[0]?.value, 's1')
 })

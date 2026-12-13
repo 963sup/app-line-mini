@@ -21,7 +21,9 @@ export function ProjectBoardView({
   fieldScope?: FieldScope
 }) {
   const field = fields.find(
-    (field) => field.id === view.groupFieldId && field.kind === 'single-select',
+    (field) =>
+      field.id === view.groupFieldId &&
+      (field.kind === 'single-select' || field.kind === 'iteration'),
   )
   const visible = items.filter((item) =>
     item.title.toLocaleLowerCase().includes(view.filter.toLocaleLowerCase()),

@@ -54,6 +54,7 @@ import {
   canLinkRepository,
   changeFieldDefinition,
   defaultStatusField,
+  sameFieldOption,
   validFieldValue,
   validProjectField,
 } from '../../../../contexts/project/contracts/persistence.ts'
@@ -503,10 +504,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                   existing.kind === command.field.kind &&
                   existing.role === command.field.role &&
                   existing.options.length === command.field.options.length &&
-                  existing.options.every(
-                    (option, index) =>
-                      option.id === command.field.options[index]?.id &&
-                      option.name === command.field.options[index]?.name,
+                  existing.options.every((option, index) =>
+                    sameFieldOption(option, command.field.options[index]),
                   )
                 )
               const definitions = await queryDocuments(transaction, fields)
@@ -622,7 +621,12 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                     projects.doc(command.projectId).collection('fields').doc(groupFieldId),
                   )
                 ).data() as ProjectFieldDefinition | undefined
-                if (!field || field.retired || field.kind !== 'single-select') return false
+                if (
+                  !field ||
+                  field.retired ||
+                  (field.kind !== 'single-select' && field.kind !== 'iteration')
+                )
+                  return false
               }
               const { name, filter, sort } = command
               const definition = { layout, groupFieldId, name, filter, sort }

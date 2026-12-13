@@ -1,11 +1,11 @@
-export type ProjectFieldKind = 'text' | 'number' | 'date' | 'single-select'
+export type ProjectFieldKind = 'text' | 'number' | 'date' | 'single-select' | 'iteration'
 
 export interface ProjectField {
   id: string
   name: string
   kind: ProjectFieldKind
   role?: 'status'
-  options: { id: string; name: string }[]
+  options: { id: string; name: string; startOn?: string; endOn?: string }[]
   /** Absent on legacy definitions, whose initial revision is zero. */
   version?: number
 }
@@ -31,6 +31,36 @@ export function defaultStatusField(): ProjectField {
   }
 }
 
+function validDate(value: unknown): value is string {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const parsed = new Date(value + 'T00:00:00Z')
+  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value
+}
+
+export function sameFieldOption(
+  a: ProjectField['options'][number],
+  b: ProjectField['options'][number] | undefined,
+) {
+  return !!b && a.id === b.id && a.name === b.name && a.startOn === b.startOn && a.endOn === b.endOn
+}
+
+function validPeriods(field: ProjectField) {
+  if (field.kind !== 'iteration')
+    return field.options.every(
+      (option) => option.startOn === undefined && option.endOn === undefined,
+    )
+  const periods = [...field.options].sort((a, b) =>
+    (a.startOn ?? '').localeCompare(b.startOn ?? ''),
+  )
+  return periods.every(
+    (period, index) =>
+      validDate(period.startOn) &&
+      validDate(period.endOn) &&
+      period.startOn <= period.endOn &&
+      (index === 0 || periods[index - 1]!.endOn! < period.startOn),
+  )
+}
+
 /** Validates a definition independently of its storage revision. Option identities are local. */
 export function validProjectField(field: ProjectField) {
   const names = field.options.map((option) => option.name.toLowerCase())
@@ -40,7 +70,8 @@ export function validProjectField(field: ProjectField) {
     field.name.trim() === field.name &&
     field.name.length > 0 &&
     field.name.length <= 128 &&
-    (field.kind === 'single-select'
+    validPeriods(field) &&
+    (field.kind === 'single-select' || field.kind === 'iteration'
       ? field.options.length > 0 &&
         field.options.length <= 50 &&
         new Set(field.options.map((option) => option.id)).size === field.options.length &&
@@ -63,11 +94,9 @@ export function validFieldValue(field: ProjectField, value: ProjectFieldValue['v
       return typeof value === 'string' && value.length > 0 && value.length <= 512
     case 'number':
       return typeof value === 'number' && Number.isFinite(value)
-    case 'date': {
-      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-      const parsed = new Date(value + 'T00:00:00Z')
-      return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value
-    }
+    case 'date':
+      return validDate(value)
+    case 'iteration':
     case 'single-select':
       return field.options.some((option) => option.id === value)
   }
@@ -100,10 +129,7 @@ export function changeFieldDefinition(
   const unchanged =
     current.name === next.name &&
     current.options.length === next.options.length &&
-    current.options.every(
-      (option, index) =>
-        option.id === next.options[index]?.id && option.name === next.options[index]?.name,
-    )
+    current.options.every((option, index) => sameFieldOption(option, next.options[index]))
   if (version === command.expectedVersion + 1 && unchanged) return current
   if (version !== command.expectedVersion) return
   return unchanged ? current : { ...next, version: version + 1 }

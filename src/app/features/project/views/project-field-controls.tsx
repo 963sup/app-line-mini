@@ -53,6 +53,7 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
   const [name, setName] = useState('')
   const [kind, setKind] = useState<ProjectFieldKind | 'status'>('text')
   const [options, setOptions] = useState('')
+  const [periods, setPeriods] = useState<ProjectField['options']>([])
   const mutation = useFieldMutation(scope, onSaved)
   const choices = options
     .split(',')
@@ -73,7 +74,12 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
             name: name.trim(),
             kind: kind === 'status' ? 'single-select' : kind,
             ...(kind === 'status' ? { role: 'status' as const } : {}),
-            options: kind === 'single-select' || kind === 'status' ? choices : [],
+            options:
+              kind === 'iteration'
+                ? periods.map((p) => ({ ...p, name: p.name.trim() }))
+                : kind === 'single-select' || kind === 'status'
+                  ? choices
+                  : [],
           },
         })
       }}
@@ -105,7 +111,8 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
               value === 'text' ||
               value === 'number' ||
               value === 'date' ||
-              value === 'single-select'
+              value === 'single-select' ||
+              value === 'iteration'
             )
               setKind(value)
           }}
@@ -115,6 +122,7 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
           <NativeSelectOption value="date">Date</NativeSelectOption>
           <NativeSelectOption value="single-select">Single select</NativeSelectOption>
           <NativeSelectOption value="status">Status</NativeSelectOption>
+          <NativeSelectOption value="iteration">Iteration</NativeSelectOption>
         </NativeSelect>
       </label>
       {(kind === 'single-select' || kind === 'status') && (
@@ -129,11 +137,80 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
           />
         </label>
       )}
-      <Button type="submit" disabled={mutation.isPending || !name.trim()}>
+      {kind === 'iteration' && (
+        <PeriodFields periods={periods} setPeriods={setPeriods} disabled={mutation.isPending} />
+      )}
+      <Button
+        type="submit"
+        disabled={mutation.isPending || !name.trim() || (kind === 'iteration' && !periods.length)}
+      >
         {m.save_field()}
       </Button>
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>
+  )
+}
+
+function PeriodFields({
+  periods,
+  setPeriods,
+  disabled,
+}: {
+  periods: ProjectField['options']
+  setPeriods: (options: ProjectField['options']) => void
+  disabled: boolean
+}) {
+  return (
+    <div className="grid gap-2">
+      {periods.map((period, index) => {
+        const update = (patch: Partial<typeof period>) =>
+          setPeriods(periods.map((p) => (p.id === period.id ? { ...p, ...patch } : p)))
+        return (
+          <fieldset key={period.id} className="grid gap-1 rounded border p-2">
+            <label>
+              {m.field_option({ number: index + 1 })}
+              <Input
+                required
+                maxLength={128}
+                value={period.name}
+                disabled={disabled}
+                onChange={(event) => update({ name: event.target.value })}
+              />
+            </label>
+            <label>
+              {m.iteration_start()}
+              <Input
+                type="date"
+                required
+                value={period.startOn ?? ''}
+                disabled={disabled}
+                onChange={(event) => update({ startOn: event.target.value })}
+              />
+            </label>
+            <label>
+              {m.iteration_end()}
+              <Input
+                type="date"
+                required
+                value={period.endOn ?? ''}
+                disabled={disabled}
+                onChange={(event) => update({ endOn: event.target.value })}
+              />
+            </label>
+          </fieldset>
+        )
+      })}
+      <Button
+        type="button"
+        variant="outline"
+        disabled={disabled || periods.length >= 50}
+        onClick={() =>
+          setPeriods([...periods, { id: crypto.randomUUID(), name: '', startOn: '', endOn: '' }])
+        }
+      >
+        {m.add_iteration()}
+      </Button>
+    </div>
   )
 }
 
@@ -191,24 +268,32 @@ function FieldDefinitionForm({
           onChange={(event) => setName(event.target.value)}
         />
       </label>
-      {options.map((option, index) => (
-        <label key={option.id}>
-          {m.field_option({ number: index + 1 })}
-          <Input
-            required
-            maxLength={128}
-            value={option.name}
-            disabled={mutation.isPending || confirm}
-            onChange={(event) =>
-              setOptions(
-                options.map((entry) =>
-                  entry.id === option.id ? { ...entry, name: event.target.value } : entry,
-                ),
-              )
-            }
-          />
-        </label>
-      ))}
+      {field.kind === 'iteration' && (
+        <PeriodFields
+          periods={options}
+          setPeriods={setOptions}
+          disabled={mutation.isPending || confirm}
+        />
+      )}
+      {field.kind !== 'iteration' &&
+        options.map((option, index) => (
+          <label key={option.id}>
+            {m.field_option({ number: index + 1 })}
+            <Input
+              required
+              maxLength={128}
+              value={option.name}
+              disabled={mutation.isPending || confirm}
+              onChange={(event) =>
+                setOptions(
+                  options.map((entry) =>
+                    entry.id === option.id ? { ...entry, name: event.target.value } : entry,
+                  ),
+                )
+              }
+            />
+          </label>
+        ))}
       {field.kind === 'single-select' && (
         <Button
           type="button"
@@ -263,7 +348,7 @@ export function ProjectFieldCell({
   const current = item.fieldValues?.find((entry) => entry.fieldId === field.id)
   const value = current?.value
   const label =
-    field.kind === 'single-select'
+    field.kind === 'single-select' || field.kind === 'iteration'
       ? field.options.find((option) => option.id === value)?.name
       : value
   if (!scope) return <span>{label ?? '—'}</span>
@@ -324,7 +409,7 @@ function ValueForm({
     >
       <label>
         {field.name}
-        {field.kind === 'single-select' ? (
+        {field.kind === 'single-select' || field.kind === 'iteration' ? (
           <NativeSelect
             value={value}
             disabled={mutation.isPending}
@@ -334,6 +419,7 @@ function ValueForm({
             {field.options.map((option) => (
               <NativeSelectOption key={option.id} value={option.id}>
                 {option.name}
+                {field.kind === 'iteration' && ' (' + option.startOn + ' – ' + option.endOn + ')'}
               </NativeSelectOption>
             ))}
           </NativeSelect>
