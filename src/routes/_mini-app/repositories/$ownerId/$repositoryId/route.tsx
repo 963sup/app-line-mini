@@ -3,6 +3,7 @@ import {
   trafficSections,
   type TrafficSection,
 } from '../../../../../contexts/repository/contracts/client.ts'
+import { isOrganizationId } from '../../../../../contexts/account/contracts/client'
 import { GitFork } from 'lucide-react'
 import { buttonVariants } from '@/shadcn/components/ui/button'
 import { insightSections, isInsightSection } from './-insight-sections'
@@ -106,7 +107,7 @@ function RoutePage() {
             {insightLabels[section]()}
           </Link>
         ))}
-      {params.ownerId.startsWith('organization:') && (
+      {isOrganizationId(params.ownerId) && (
         <Link
           to="/repositories/$ownerId/$repositoryId/insights/activity"
           params={params}

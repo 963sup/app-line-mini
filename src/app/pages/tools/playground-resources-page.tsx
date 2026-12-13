@@ -9,7 +9,7 @@ import type {
   ResourceView,
 } from '../../../contexts/explore/contracts/client'
 import type { NotificationFilters } from '../../../contexts/notification/contracts/client'
-import type { FollowList } from '../../../contexts/account/contracts/client'
+import { isOrganizationId, type FollowList } from '../../../contexts/account/contracts/client'
 import {
   AccountGovernance,
   AccountManagement,
@@ -1083,7 +1083,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
           '出勤',
           ['簽到', '簽退', '查閱', '參與日曆'],
           repo((selection) =>
-            selection.ownerId === subject ? (
+            !isOrganizationId(selection.ownerId) ? (
               <p>{m.attendance_org_only()}</p>
             ) : (
               <>

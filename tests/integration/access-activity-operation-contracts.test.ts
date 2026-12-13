@@ -56,6 +56,20 @@ test('source contracts distinguish access and activity commands', () => {
     }).success,
     true,
   )
+  for (const unsupported of ['personal-owner', 'enterprise:' + uuid, 'organization:invalid']) {
+    for (const action of ['list', 'participation', 'check-in', 'check-out'] as const) {
+      assert.equal(
+        v.safeParse(activity.input, {
+          ownerId: unsupported,
+          repositoryId: uuid,
+          action,
+          requestId: uuid,
+          sessionId: 'a'.repeat(64),
+        }).success,
+        false,
+      )
+    }
+  }
   assert.equal(
     v.safeParse(activity.actions.checkOut.input, {
       action: 'check-out',

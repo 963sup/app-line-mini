@@ -355,3 +355,65 @@ test('授權政策相容入口按意圖驗證，撤銷後重讀不再有團隊�
   assert.deepEqual(await execute(owner, setBase), { status: 'ok' })
   assert.equal((await repos.actorAccess(repositoryId, reviewer))?.role, 'read')
 })
+
+test('personal repositories and external collaborators cannot create attendance records; organization members retain access', async () => {
+  const db = adminFirestore()
+  const ownerId = 'organization:' + crypto.randomUUID()
+  const member = crypto.randomUUID()
+  const outsider = crypto.randomUUID()
+  const personal = crypto.randomUUID()
+  const organization = crypto.randomUUID()
+  await db.doc('accounts/' + ownerId).set({ members: [member], directOwners: [member], version: 1 })
+  await db
+    .doc('repositories/' + personal)
+    .set({ ownerId: member, name: 'Personal', nameKey: 'personal', archived: false })
+  await db.doc('repositories/' + organization).set({
+    ownerId,
+    name: 'Organization',
+    nameKey: 'organization',
+    archived: false,
+    directRoles: [{ uid: outsider, role: 'write' }],
+  })
+  const bus = repositoryEventBus()
+  for (const [subject, owner, repositoryId] of [
+    [member, member, personal],
+    [outsider, ownerId, organization],
+    [member, ownerId, personal],
+  ]) {
+    for (const action of ['list', 'participation', 'check-in', 'check-out'] as const) {
+      const input = {
+        ownerId: owner,
+        repositoryId,
+        action,
+        requestId: crypto.randomUUID(),
+        sessionId: 'a'.repeat(64),
+      }
+      assert.equal((await performActivity({ subject }, input, bus)).status, 'forbidden')
+    }
+    assert.equal(
+      (
+        await db
+          .doc('repositories/' + repositoryId)
+          .collection('activityOwners')
+          .get()
+      ).size,
+      0,
+    )
+    assert.equal(
+      (
+        await db
+          .doc('repositories/' + repositoryId)
+          .collection('events')
+          .get()
+      ).size,
+      0,
+    )
+  }
+  const result = await performActivity(
+    { subject: member },
+    { ownerId, repositoryId: organization, action: 'list' },
+    bus,
+  )
+  assert.ok(result.status === 'ok' && 'sessions' in result)
+  assert.deepEqual(result.sessions, [])
+})

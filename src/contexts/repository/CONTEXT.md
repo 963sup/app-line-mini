@@ -86,7 +86,7 @@ Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一
 
 ### Repository Activity 與具名關係
 
-組織 Repository 成員從儲存庫頁首簽到與簽退，並在 Activity 頁查閱紀錄。簽到建立一筆活動場次，簽退完成同一場次。場次、進行中指標、重送收據及活動事件在同一筆交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../routes/functions/activity/repository-activity.functions.ts) · [交易驗收](../../../tests/integration/activity.test.ts)
+組織 Repository 成員從儲存庫頁首簽到與簽退，並在 Activity 頁查閱紀錄。個人庫不適用出勤，不顯示打卡操作或 Activity 導覽，也不查詢出勤。組織庫須先取得來源確認的成員與庫讀權才顯示打卡；查詢未完成或拒絕時不顯示操作。簽到建立一筆活動場次，簽退完成同一場次。場次、進行中指標、重送收據及活動事件在同一筆交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../routes/functions/activity/repository-activity.functions.ts) · [交易驗收](../../../tests/integration/activity.test.ts)
 
 有讀權的組織成員可在啟用能力的 LINE 群組為本人打卡。群組入口與 MINI App 共用來源授權、圍籬、活動交易及事件。群組簽退以操作者的進行中場次為目標，延遲抵達的指令不可簽退在指令之後建立的場次。[LINE 接入](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [閉環驗收](../../../tests/e2e/line-group-notifications.spec.ts)
 

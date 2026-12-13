@@ -1,5 +1,6 @@
 /** @publicServerContract */
 import type { Principal } from '../../../core/identity/principal.ts'
+import { isOrganizationId } from '../../../contexts/account/contracts/index.ts'
 import { activityAccess } from '../../../contexts/repository/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
@@ -34,6 +35,7 @@ async function repositoryActivityAccess(
   subject: string,
   ownerId: string,
 ) {
+  if (!isOrganizationId(ownerId)) return undefined
   const access = await firestoreRepositories(db).permission(transaction, repositoryId, subject)
   return activityAccess(ownerId, access)
 }

@@ -2,6 +2,7 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LogIn, LogOut } from 'lucide-react'
 import { useId, useState } from 'react'
+import { isOrganizationId } from '../../../../contexts/account/contracts/client'
 import type {
   ActivityInput,
   ActivityLocation,
@@ -25,26 +26,38 @@ function captureLocation(): Promise<ActivityLocation | null> {
   )
 }
 
-export function RepositoryAttendanceButtons({
-  ownerId,
-  repositoryId,
-  subject,
-  archived,
-}: {
+type AttendanceScope = {
   ownerId: string
   repositoryId: string
   subject: string
   archived: boolean
-}) {
+}
+
+/** Attendance is applicable only to organization repositories. The source list response
+ * must also confirm current membership and repository access before exposing any action.
+ */
+export function RepositoryAttendanceButtons(props: AttendanceScope) {
+  if (!isOrganizationId(props.ownerId)) return null
+  return (
+    <AuthorizedAttendance
+      key={JSON.stringify([props.subject, props.ownerId, props.repositoryId])}
+      {...props}
+    />
+  )
+}
+
+function AuthorizedAttendance({ ownerId, repositoryId, subject, archived }: AttendanceScope) {
   const client = useQueryClient()
   const locationNotice = useId()
   const [retry, setRetry] = useState<Command>()
   const scope = [...repositoryKeys.activity(subject, ownerId), repositoryId]
   const query = useQuery({
     queryKey: [...scope, { member: subject }],
-    enabled: !archived,
-    queryFn: () =>
-      repositoryActivity({ data: { action: 'list', ownerId, repositoryId, member: subject } }),
+    queryFn: ({ signal }) =>
+      repositoryActivity({
+        signal,
+        data: { action: 'list', ownerId, repositoryId, member: subject },
+      }),
   })
   const change = useMutation({
     async mutationFn(command: Command) {
@@ -55,16 +68,32 @@ export function RepositoryAttendanceButtons({
     },
     async onSuccess(result) {
       setRetry(undefined)
-      if (result.status === 'ok' || result.status === 'conflict')
+      if (
+        result.status === 'ok' ||
+        result.status === 'conflict' ||
+        result.status === 'forbidden' ||
+        result.status === 'unauthenticated'
+      )
         await client.invalidateQueries({ queryKey: scope })
     },
   })
 
   const data = query.data
-  if (data?.status === 'forbidden' || data?.status === 'unauthenticated') return null
-  const current = data && 'sessions' in data ? data.current : undefined
-  const disabled =
-    archived || change.isPending || query.isError || !data || !('sessions' in data) || data.archived
+  // Do not render even disabled buttons during the initial eligibility check,
+  // after denial, or when the server cannot confirm the current scope.
+  if (query.isError)
+    return (
+      <p role="alert" className="text-sm">
+        {failureText(query.error)}{' '}
+        <Button type="button" size="sm" variant="link" onClick={() => void query.refetch()}>
+          {m.reload_attendance()}
+        </Button>
+      </p>
+    )
+  if (!data || data.status !== 'ok' || !('sessions' in data)) return null
+  if (change.data?.status === 'forbidden' || change.data?.status === 'unauthenticated') return null
+  const current = data.current
+  const disabled = archived || change.isPending || data.archived
   const locationErrors = {
     'location-required': m.attendance_location_required(),
     'outside-geofence': m.attendance_outside_geofence(),
@@ -113,14 +142,6 @@ export function RepositoryAttendanceButtons({
           <LogOut aria-hidden="true" /> {m.check_out()}
         </Button>
       </div>
-      {!archived && query.isError && (
-        <p role="alert" className="text-sm">
-          {failureText(query.error)}{' '}
-          <Button type="button" size="sm" variant="link" onClick={() => void query.refetch()}>
-            {m.reload_attendance()}
-          </Button>
-        </p>
-      )}
       {change.isError && (
         <p role="alert" className="text-sm">
           {failureText(change.error)}

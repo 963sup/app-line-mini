@@ -1,4 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
+import { isOrganizationId } from '../../../contexts/account/contracts/client'
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { Suspense, type ReactNode } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
@@ -98,7 +99,7 @@ function RepositoryShell({
           </Suspense>
           <RepositoryStar subject={subject} repositoryId={repositoryId} />
           {headerActions}
-          {ownerId.startsWith('organization:') && (
+          {isOrganizationId(ownerId) && (
             <RepositoryAttendanceButtons
               key={JSON.stringify([subject, ownerId, repositoryId])}
               subject={subject}

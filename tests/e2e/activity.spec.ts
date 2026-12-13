@@ -111,3 +111,72 @@ scopedTest(
     }
   },
 )
+
+scopedTest(
+  '個人儲存庫沒有簽到簽退入口，組織庫仍保留出勤能力',
+  async ({ page, baseURL, actorScope }) => {
+    const origin = new URL(baseURL!).origin
+    const headers = { origin }
+    const subject = actorScope[0]!.accountId
+    await openScopedPage(page, origin, actorScope[0]!)
+    const ownerId = 'organization:' + crypto.randomUUID()
+    expect(
+      (
+        await page.request.post('/api/account/manage-owners', {
+          headers,
+          data: { action: 'create', accountId: ownerId, name: '出勤組織' },
+        })
+      ).ok(),
+    ).toBe(true)
+    async function create(ownerId: string, name: string) {
+      const response = await page.request.post('/api/repository/', {
+        headers,
+        data: { ownerId, name },
+      })
+      expect(response.ok()).toBe(true)
+      const { repository } = await response.json()
+      return '/repositories/' + encodeURIComponent(ownerId) + '/' + repository.id
+    }
+    const personal = await create(subject, '個人出勤範圍驗收')
+    const organization = await create(ownerId, '組織出勤範圍驗收')
+    const attendance = page.getByRole('group', { name: '出勤打卡' })
+    for (const width of [1280, 390]) {
+      await page.setViewportSize({ width, height: 850 })
+      await page.goto(organization)
+      await expect(
+        page.getByRole('heading', { name: '組織出勤範圍驗收', exact: true }),
+      ).toBeVisible()
+      await expect(attendance.getByRole('button', { name: '簽到', exact: true })).toBeEnabled()
+      await page.goto(personal)
+      await expect(
+        page.getByRole('heading', { name: '個人出勤範圍驗收', exact: true }),
+      ).toBeVisible()
+      await expect(attendance).toHaveCount(0)
+      await expect(page.getByRole('button', { name: '簽到', exact: true })).toHaveCount(0)
+      await expect(page.getByRole('button', { name: '簽退', exact: true })).toHaveCount(0)
+      await page
+        .getByRole('navigation', { name: '儲存庫', exact: true })
+        .getByRole('link', { name: '洞察', exact: true })
+        .click()
+      await expect(page.getByRole('navigation', { name: '儲存庫洞察' })).toBeVisible()
+      await expect(
+        page
+          .getByRole('navigation', { name: '儲存庫洞察' })
+          .getByRole('link', { name: '活動', exact: true }),
+      ).toHaveCount(0)
+      await page.goto(personal + '/activity')
+      await expect(page.getByText('此功能適用於組織 Repository。', { exact: true })).toBeVisible()
+      await expect(attendance).toHaveCount(0)
+      await page.reload()
+      await expect(page.getByText('此功能適用於組織 Repository。', { exact: true })).toBeVisible()
+      await expect(attendance).toHaveCount(0)
+    }
+    const personalId = personal.split('/').at(-1)
+    const inspect = await page.request.post('/api/line/group-notifications', {
+      headers,
+      data: { action: 'inspect', resource: { kind: 'Repository', id: personalId } },
+    })
+    expect(inspect.ok()).toBe(true)
+    expect((await inspect.json()).available).not.toContain('attendance')
+  },
+)
