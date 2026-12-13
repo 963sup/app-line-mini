@@ -19,3 +19,5 @@ Repository 的 IssueClosed 是已成立的事實。Notification 依[來源庫條
 同一收件者與 Issue 的 Thread 共用旗標；version 保留原指派游標，mentionRevision 是內容提及的獨立游標。無指派的新提及串使用 version 0。reason 表示最近已知發生時間的來源原因，同時間以接受次序決定；不同序列的有效較早事件仍可更新未讀／完成旗標，不倒退排序時間。
 
 [協作轉移](domain/inbox/collaboration.ts) 使用來源資源的 collaborationRevision，不比較指派 version 或 mentionRevision。同一協作序列只接受較新 occurrence；直接原因優先於參與、訂閱及 Watch。resourceSubscribed 明確區別僅由 Watch 觸發的 Thread 與資源訂閱；前者不因收到通知而擴大日後資格。跨頁消費以待投遞工作游標持久化，不另建 Queue。
+
+來源期限訂閱由收件者與具名來源識別定位，固定來源歸屬世代／建立識別。Reminder delivery 是應用內收件的日期與已讀憑據，不是來源期限副本；重新安排日期即隱藏舊憑據。取消及來源失效使後續派送停止；重送不重設已讀。

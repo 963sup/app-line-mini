@@ -1988,5 +1988,15 @@
   "insight_person_unit": "person",
   "insight_document_singular": "document",
   "insight_commit_singular": "commit",
-  "integrations_nav": "Integrations"
+  "integrations_nav": "Integrations",
+  "source_deadline_reminders": "Source deadline reminders",
+  "subscribe_deadline_reminder": "Subscribe to deadline",
+  "cancel_reminder_subscription": "Cancel deadline reminder",
+  "source_deadline_explanation": "Current source dates are checked daily. Delivered reminders appear here and can be marked read.",
+  "no_source_deadline_reminders": "No source deadline subscriptions.",
+  "reminder_subscription_active": "Subscribed",
+  "reminder_subscription_inactive": "Not subscribed",
+  "reminder_delivery_read": "Delivered · Read",
+  "reminder_delivery_unread": "Delivered · Unread",
+  "reminder_pending_delivery": "Waiting for deadline"
 }

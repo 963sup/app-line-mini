@@ -6,6 +6,7 @@ import {
   retryManualWorkflows,
   triggerDueWorkflows,
 } from '../../dependencies/repository/firestore/manual-workflow.server.ts'
+import { processDueSourceReminders } from '../notification/subscription/source-reminder.server.ts'
 import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'
 
 export async function retryRepositoryEvents(request: Request) {
@@ -16,14 +17,21 @@ export async function retryRepositoryEvents(request: Request) {
   const { adminFirestore } =
     await import('../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts')
   const db = adminFirestore()
-  const [repositoryFailures, identityFailures, workflowFailures, scheduleFailures] =
-    await Promise.all([
-      repositoryEventBus().retryPending(),
-      retryIdentityDeletions(),
-      retryManualWorkflows(db),
-      triggerDueWorkflows(db),
-    ])
-  const failed = repositoryFailures + identityFailures + workflowFailures + scheduleFailures
+  const [
+    repositoryFailures,
+    identityFailures,
+    workflowFailures,
+    scheduleFailures,
+    reminderFailures,
+  ] = await Promise.all([
+    repositoryEventBus().retryPending(),
+    retryIdentityDeletions(),
+    retryManualWorkflows(db),
+    triggerDueWorkflows(db),
+    processDueSourceReminders(db),
+  ])
+  const failed =
+    repositoryFailures + identityFailures + workflowFailures + scheduleFailures + reminderFailures
   await enqueueConversationDigests(db)
   for (let count = 0; count < 20 && (await sendLineDelivery(db)); count++) {
     // Bound work per cron invocation.

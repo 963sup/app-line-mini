@@ -1,5 +1,7 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
+import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { recordIssueTimeline } from './issue-timeline.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
@@ -321,4 +323,31 @@ export function firestoreClassifications(
   }
 
   return { listLabels, saveLabel, listMilestones, saveMilestone, copyDiscussionLabels }
+}
+
+/** Current open Milestone deadline for an authorized recipient, in the caller's transaction. */
+export async function readMilestoneDeadline(
+  provider: RepositoryProvider,
+  scope: TransactionScope,
+  subject: string,
+  repositoryId: string,
+  milestoneId: string,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const repo = await provider(db).readable(repositoryId, subject, transaction)
+  if (!repo || repo.archived) return
+  const snapshot = await transaction.get(db.collection('milestones').doc(milestoneId))
+  const row = snapshot.data() as MilestoneRecord | undefined
+  if (!row || row.repositoryId !== repositoryId || row.state !== 'open' || !row.dueOn) return
+  return {
+    identity: JSON.stringify([
+      repo.ownerId,
+      repo.ownerGeneration ?? 0,
+      snapshot.createTime?.toMillis(),
+    ]),
+    ownerId: repo.ownerId,
+    title: row.title,
+    dueOn: row.dueOn,
+    number: row.number,
+  }
 }

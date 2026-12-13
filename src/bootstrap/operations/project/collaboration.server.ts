@@ -21,3 +21,22 @@ export function readProjectBindingScope(scope: TransactionScope, projectId: stri
   const { db, transaction } = firestoreTransaction(scope)
   return firestoreProjects(db).bindingScope(transaction, projectId)
 }
+
+/** Project-owned deadline projection with the caller's read/commit scope. */
+export function readProjectDateDeadline(
+  scope: TransactionScope,
+  subject: string,
+  projectId: string,
+  itemId: string,
+  fieldId: string,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return firestoreProjects(db).readDateDeadline(
+    transaction,
+    scope,
+    subject,
+    projectId,
+    itemId,
+    fieldId,
+  )
+}

@@ -1,3 +1,5 @@
+import { SourceReminderDisclosure } from '../../features/notification'
+import { Suspense } from 'react'
 import { useProjectPageContext } from '../../layouts/project/project-context'
 import {
   ItemArchiveButton,
@@ -74,6 +76,34 @@ export function ProjectItemsPage({
               />
             )
           : undefined
+      }
+      renderDeadlines={(item) =>
+        project.fields
+          ?.filter(
+            (field) =>
+              field.kind === 'date' &&
+              typeof item.fieldValues?.find((value) => value.fieldId === field.id)?.value ===
+                'string',
+          )
+          .map((field) => (
+            <section key={field.id} className="grid gap-1">
+              <p>
+                {field.name} ·{' '}
+                {item.fieldValues?.find((value) => value.fieldId === field.id)?.value}
+              </p>
+              <Suspense fallback={null}>
+                <SourceReminderDisclosure
+                  subject={subject}
+                  target={{
+                    kind: 'project-date',
+                    projectId: project.id,
+                    itemId: item.id,
+                    fieldId: field.id,
+                  }}
+                />
+              </Suspense>
+            </section>
+          ))
       }
       renderSource={renderSource}
       closeDetail={closeDetail}

@@ -23,6 +23,7 @@ export function ProjectItems({
   toolbar,
   addItem,
   fieldScope,
+  renderDeadlines,
 }: {
   project: ProjectListEntry
   itemId?: string
@@ -37,6 +38,7 @@ export function ProjectItems({
   toolbar?: ReactNode
   addItem?: ReactNode
   fieldScope?: FieldScope
+  renderDeadlines?: (item: ProjectItem) => ReactNode
 }) {
   const archivedItems = useMemo(() => project.archivedItems ?? [], [project.archivedItems])
   const selectedArchived = archivedItems.find((item) => item.id === itemId)
@@ -93,6 +95,7 @@ export function ProjectItems({
                     scope={fieldScope}
                   />
                 )}
+                {!selectedArchived && renderDeadlines?.(selected)}
                 {selected.kind === 'draft' && renderDraftAction?.(selected.id)}
                 {renderArchive?.(selected.id, Boolean(selectedArchived))}
               </>

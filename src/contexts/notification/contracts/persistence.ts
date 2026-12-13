@@ -19,3 +19,9 @@ export type {
   WatchPolicy,
   WatchKind,
 } from '../domain/subscription/repository-watch.ts'
+
+export { reminderTargetParts } from '../domain/subscription/source-reminder.ts'
+export type {
+  SourceReminder,
+  SourceReminderTarget,
+} from '../domain/subscription/source-reminder.ts'

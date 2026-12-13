@@ -152,6 +152,65 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       const { seconds, nanoseconds } = snapshot.createTime
       return { ownerId, incarnation: [seconds, nanoseconds].join('.') }
     },
+    /** Resolve a current date Field Value without disclosing a revoked included Issue. */
+    async readDateDeadline(
+      transaction: Transaction,
+      scope: TransactionScope,
+      subject: string,
+      projectId: string,
+      itemId: string,
+      fieldId: string,
+    ) {
+      const ref = projects.doc(projectId)
+      const [snapshot, itemDoc, fieldDoc] = await transaction.getAll(
+        ref,
+        ref.collection('items').doc(itemId),
+        ref.collection('fields').doc(fieldId),
+      )
+      const project = snapshot.data() as ProjectDocument | undefined
+      const item = itemDoc.data() as ProjectItemDocument | undefined
+      const field = fieldDoc.data() as ProjectFieldDefinition | undefined
+      if (
+        !project ||
+        !snapshot.createTime ||
+        project.lifecycle?.closed ||
+        !item ||
+        item.archived ||
+        (item.kind === 'draft' && item.deleted) ||
+        !field ||
+        field.retired ||
+        field.kind !== 'date'
+      )
+        return
+      if (!(await readResourceOwnerAccess(subject, project.ownerId, scope))) return
+      const dueOn = item.fieldValues?.find((value) => value.fieldId === fieldId)?.value
+      if (typeof dueOn !== 'string' || !validFieldValue(field, dueOn)) return
+      let title: string
+      if (item.kind === 'draft') title = item.title
+      else {
+        const source = await readVisibleIssueSource(scope, item.issueId, subject)
+        if (!source || source.closeReason !== null) return
+        title = source.title
+      }
+      // Only the initial built-in Done identity is completion; custom labels are not interpreted.
+      const statusDoc = await transaction.get(ref.collection('fields').doc('status'))
+      const status = statusDoc.data() as ProjectFieldDefinition | undefined
+      if (
+        status?.role === 'status' &&
+        !status.retired &&
+        status.options.some((option) => option.id === 'done') &&
+        item.fieldValues?.some((value) => value.fieldId === 'status' && value.value === 'done')
+      )
+        return
+      const { seconds, nanoseconds } = snapshot.createTime
+      return {
+        identity: JSON.stringify([project.ownerId, seconds, nanoseconds]),
+        ownerId: project.ownerId,
+        title: title + ' · ' + field.name,
+        dueOn,
+        number: project.number,
+      }
+    },
     async hasOwnedProjects(transaction: Transaction, ownerId: string) {
       return !(await transaction.get(projects.where('ownerId', '==', ownerId).limit(1))).empty
     },

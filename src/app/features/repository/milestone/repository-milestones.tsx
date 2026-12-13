@@ -3,7 +3,7 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { repositoryKeys } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMutation, useQuery, useQueryClient, queryOptions } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import { useState, type FormEvent, type ReactNode } from 'react'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { run as read } from '../../../../routes/functions/repository/milestone/read-milestones.functions'
@@ -27,10 +27,12 @@ export function RepositoryMilestones({
   scope,
   issueId,
   canWrite,
+  renderReminder,
 }: {
   scope: Scope
   issueId?: string
   canWrite: boolean
+  renderReminder?: (milestone: Milestone) => ReactNode
 }) {
   const query = useQuery(milestoneOptions(scope, issueId))
   const [state, setState] = useState<'open' | 'closed'>('open')
@@ -158,6 +160,7 @@ export function RepositoryMilestones({
                     {m.dueOn && ' · ' + m.dueOn}
                   </p>
                   {m.description && <p>{m.description}</p>}
+                  {m.state === 'open' && m.dueOn && renderReminder?.(m)}
                   {canWrite && (
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="outline" onClick={() => setFormId(m.id)}>

@@ -12,8 +12,12 @@ export async function prepareThreadRemoval(
   const watches = await transaction.get(
     db.collection('repositorySubscriptions').where('subject', '==', recipientId),
   )
+  const reminders = await transaction.get(
+    db.collection('sourceReminderSubscriptions').where('recipientId', '==', recipientId),
+  )
   return () => {
-    for (const doc of [...docs.docs, ...watches.docs]) transaction.delete(doc.ref)
+    for (const doc of [...docs.docs, ...watches.docs, ...reminders.docs])
+      transaction.delete(doc.ref)
   }
 }
 
@@ -26,8 +30,11 @@ export async function prepareRepositorySubscriptionRemoval(
   const records = await transaction.get(
     db.collection('repositorySubscriptions').where('repositoryId', '==', repositoryId),
   )
+  const reminders = await transaction.get(
+    db.collection('sourceReminderSubscriptions').where('target.repositoryId', '==', repositoryId),
+  )
   return () => {
-    for (const record of records.docs) transaction.delete(record.ref)
+    for (const record of [...records.docs, ...reminders.docs]) transaction.delete(record.ref)
   }
 }
 

@@ -334,3 +334,48 @@ test(
     await expect(page.getByText('Second revision', { exact: true })).toHaveCount(0)
   },
 )
+
+test(
+  'Milestone 期限訂閱從來源頁進入個人提醒並取消',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    const origin = new URL(baseURL!).origin
+    await openScopedPage(page, origin, actorScope[0]!)
+    const subject = await readAccountId(page.request, origin)
+    const repo = await page.request.post('/api/repository/', {
+      headers: { origin },
+      data: { ownerId: subject, name: 'reminder-' + crypto.randomUUID() },
+    })
+    expect(repo.ok()).toBe(true)
+    const id = (await repo.json()).repository.id
+    const path = '/repositories/' + encodeURIComponent(subject) + '/' + id + '/milestones'
+    await page.goto(path)
+    await page.getByRole('button', { name: '新增里程碑' }).click()
+    await page.getByLabel('里程碑名稱').fill('Release deadline')
+    await page.getByLabel('期限', { exact: true }).fill('2027-01-15')
+    await page.getByRole('button', { name: '儲存里程碑' }).click()
+    const row = page.getByRole('article').filter({ hasText: 'Release deadline' })
+    await row.getByRole('button', { name: '來源期限提醒' }).click()
+    await row.getByRole('button', { name: '訂閱期限提醒' }).click()
+    await expect(row.getByRole('button', { name: '取消期限提醒' })).toBeVisible()
+    await page.goto('/reminders')
+    const list = page.getByRole('region', { name: '來源期限提醒' })
+    await expect(list).toHaveCount(1)
+    await expect(list.getByRole('link', { name: 'Release deadline' })).toBeVisible()
+    await expect(list.getByRole('article').filter({ hasText: 'Release deadline' })).toContainText(
+      '2027-01-15',
+    )
+    await page.reload()
+    await expect(list.getByRole('link', { name: 'Release deadline' })).toBeVisible()
+    await list
+      .getByRole('article')
+      .filter({ hasText: 'Release deadline' })
+      .getByRole('button', { name: '取消期限提醒' })
+      .click()
+    await expect(list.getByRole('link', { name: 'Release deadline' })).toHaveCount(0)
+    await page.goto(path)
+    await row.getByRole('button', { name: '來源期限提醒' }).click()
+    await expect(row.getByRole('button', { name: '訂閱期限提醒' })).toBeVisible()
+  },
+)

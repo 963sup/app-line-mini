@@ -1,3 +1,4 @@
+import { SourceReminderList } from '../../features/notification'
 import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ComponentProps } from 'react'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
@@ -30,7 +31,10 @@ const UserExpenses = lazy(() =>
 export function ConversationToolsPage({
   view,
   repositoryScope,
-}: Pick<ComponentProps<typeof ToolsWorkspace>, 'view' | 'repositoryScope'>) {
+  renderReminderSource,
+}: Pick<ComponentProps<typeof ToolsWorkspace>, 'view' | 'repositoryScope'> & {
+  renderReminderSource?: ComponentProps<typeof SourceReminderList>['renderSource']
+}) {
   const session = useMiniAppContext()
   if (!session) return <p>{m.sign_in_required()}</p>
   const subject = session.account.id
@@ -44,6 +48,13 @@ export function ConversationToolsPage({
           <h2>{m.personal_tasks()}</h2>
           <TaskList key={subject} scope={{ ownerId: subject, subject }} />
         </section>
+      )}
+      {view === 'reminders' && (
+        <SourceReminderList
+          key={'source-reminders:' + subject}
+          subject={subject}
+          renderSource={renderReminderSource ?? ((row) => row.source.title)}
+        />
       )}
       {view === 'announcements' && (
         <AnnouncementInbox key={'announcements:' + subject} subject={subject} />

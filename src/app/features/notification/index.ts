@@ -11,3 +11,10 @@ export const RepositoryWatch = lazy(async () => ({
 
 export { useWatchedRepositories } from './inbox/inbox-query'
 export { UnreadSummary } from './inbox/unread-summary'
+
+export const SourceReminderDisclosure = lazy(async () => ({
+  default: (await import('./subscription/source-reminder')).SourceReminderDisclosure,
+}))
+export const SourceReminderList = lazy(async () => ({
+  default: (await import('./subscription/source-reminder')).SourceReminderList,
+}))

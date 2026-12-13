@@ -81,3 +81,5 @@ Project 提供群組設定所需的專案識別、Owner 與建立世代。 [群�
 逐專案角色、個別 Project Grant、欄位及值的可寫範圍尚待核定。規劃操作在 Project 授權，來源 Issue 異動在 Repository 授權；跨域轉正保留兩端資格與原子提交。Todo 優先由來源 Issue 或既有 Project 規劃呈現，不為投影另造可變工作事實。
 
 Board 與 Table 共用已授權 Item 及欄位值；Board 設定引用同一 Project 內有效的單選或 Iteration 欄位，未填值為獨立群組，群組移動使用既有欄位值命令。引用中的欄位不可退役，應先變更或刪除視圖。
+
+來源 Date Field 的期限提醒透過 Notification 個人訂閱；Project 在每次評估與披露時查核目前 Item、Field、來源 Issue 讀權及未結狀態。退休欄位、封存／刪除項目、關閉 Project 或 Issue 停止提醒。內建 status 欄位原始 done 選項視為完成，不推斷自訂標籤語意。

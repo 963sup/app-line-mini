@@ -17,3 +17,5 @@ Follow-up Run 是一次成功的業務執行。其識別以原 Owner、來源 Re
 ## 摘要觸發
 
 每日摘要由既有訂閱喚起。Automation 依曆日判定行程與到期或逾期待辦及提醒，Schedule 和 Project 供應狀態，現行派送路徑繼續負責送達。[程式入口](domain/reminder-trigger/digest-items.ts)
+
+Source deadline reminder：具名來源限未結案 Milestone 或活躍 Project Item 的 Date Field。既有 UTC 每日排程評估目前日期（到期或逾期），Notification 負責個人訂閱與實際送達收據；不複製來源日期，不新建排程引擎。

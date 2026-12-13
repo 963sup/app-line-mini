@@ -22,3 +22,5 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 [Issue 新提及](application/event-handlers/inbox/receive-issue-mention.ts) 透過 [Port](application/ports/out/inbox/issue-mention.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。 [驗收](../../../tests/integration/issue-edit-notification.test.ts)
 
 [協作消費](application/event-handlers/inbox/receive-collaboration.ts) 透過 [Port](application/ports/out/inbox/collaboration.ts) 分頁查取來源參與、訂閱及 Watch 候選，核對來源讀權後在同筆交易更新 Thread 與待投遞游標。[Watch 用例](application/commands/subscription/manage-watch.ts) 依政策及原有訂閱關係寫入。[交易驗收](../../../tests/integration/repository-collaboration-notifications.test.ts)
+
+[來源期限提醒](../../bootstrap/operations/notification/subscription/source-reminder.server.ts) 提供讀取、訂閱、取消、清單及已讀；Automation 每日評估來源，Notification 在同一交易提交實際應用內派送。[契約](contracts/operations/subscription/source-reminder.contract.ts) · [驗收](../../../tests/integration/source-reminder.test.ts)

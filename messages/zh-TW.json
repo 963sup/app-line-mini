@@ -1988,5 +1988,15 @@
   "insight_person_unit": "人",
   "insight_document_singular": "份",
   "insight_commit_singular": "筆",
-  "integrations_nav": "集成"
+  "integrations_nav": "集成",
+  "source_deadline_reminders": "來源期限提醒",
+  "subscribe_deadline_reminder": "訂閱期限提醒",
+  "cancel_reminder_subscription": "取消期限提醒",
+  "source_deadline_explanation": "提醒以來源的目前期限為準，每日檢查；送達後在此顯示，並可標為已讀。",
+  "no_source_deadline_reminders": "目前沒有來源期限訂閱。",
+  "reminder_subscription_active": "已訂閱",
+  "reminder_subscription_inactive": "未訂閱",
+  "reminder_delivery_read": "已送達 · 已讀",
+  "reminder_delivery_unread": "已送達 · 未讀",
+  "reminder_pending_delivery": "等待期限觸發"
 }

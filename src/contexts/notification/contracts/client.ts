@@ -13,3 +13,5 @@ export type {
 export { isInboxCursor } from './index.ts'
 
 export type { WatchPolicy, WatchKind } from '../domain/subscription/repository-watch.ts'
+
+export type { SourceReminderTarget } from '../domain/subscription/source-reminder.ts'

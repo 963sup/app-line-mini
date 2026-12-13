@@ -20,3 +20,12 @@ export { changeWatch, legacyWatch } from '../domain/subscription/repository-watc
 export type { WatchChange, ActiveWatch } from '../domain/subscription/repository-watch.ts'
 
 export { manageWatch } from '../application/commands/subscription/manage-watch.ts'
+
+export { advanceSourceReminder, currentDelivery } from '../domain/subscription/source-reminder.ts'
+export type {
+  ReminderSource,
+  SourceReminder,
+  SourceReminderTarget,
+} from '../domain/subscription/source-reminder.ts'
+
+export { manageSourceReminder } from '../application/commands/subscription/manage-source-reminder.ts'
