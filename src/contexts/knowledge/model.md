@@ -10,4 +10,4 @@ Wiki 修訂、File 版本、群聊摘要和 AI 建議保留原所有者。分類
 
 [實作](domain/knowledge-entry/knowledge-entry.ts) · [集合清冊](firestore-collections.json) · [Port](ports.md)
 
-條目固定於原 Repository 歸屬世代。文件版本由 Repository 維護，Knowledge 只記錄屬於此主張的驗證與發布決定。
+條目固定於原 Repository 歸屬世代。固定 File Revision 由 Content 維護，Repository 提供來源歸屬及當前讀權；Knowledge 只記錄屬於此主張的驗證與發布決定。

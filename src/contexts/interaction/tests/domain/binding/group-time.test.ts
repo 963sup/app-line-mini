@@ -26,7 +26,7 @@ test('事件發生時須已啟用綁定及能力', () => {
   } as const
   assert.equal(activeLineCapability(binding, 'issue-closed', 100), true)
   assert.equal(activeLineCapability(binding, 'issue-closed', 99), false)
-  assert.equal(activeLineCapability(binding, 'attendance', 100), false)
+  assert.equal(activeLineCapability(binding, 'check-in-out', 100), false)
   for (const activatedAt of [101, NaN, Infinity, -Infinity])
     assert.equal(activeLineCapability({ ...binding, activatedAt }, 'issue-closed', 100), false)
   assert.equal(activeLineCapability({ ...binding, state: 'disabled' }, 'issue-closed', 100), false)

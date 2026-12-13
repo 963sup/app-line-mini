@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1151" viewBox="0 0 1200 1151" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
   <title id="diagram-title">Context Map</title>
-  <desc id="diagram-desc">圖中說明 15 個現行 Context 的事實所有權及業務供需，底部列出已生效的首批能力。</desc>
+  <desc id="diagram-desc">圖中說明 16 個現行 Context 的事實所有權及業務供需，底部列出已生效的首批能力。</desc>
   <defs>
     <marker id="map-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#655192"/></marker>
   </defs>
@@ -36,8 +36,8 @@
   <g data-panel="Repository">
     <rect x="610" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
     <text x="626" y="237" class="heading" text-anchor="start">Repository</text>
-    <text x="626" y="262" class="body" text-anchor="start">Issue、File、Wiki 等來源資源</text>
-    <text x="626" y="286" class="body" text-anchor="start">庫內 Actions 與來源事件</text>
+    <text x="626" y="262" class="body" text-anchor="start">Issue、Discussion、Wiki</text>
+    <text x="626" y="286" class="body" text-anchor="start">簽到、版本控制與 Actions</text>
   </g>
   <g data-panel="Project">
     <rect x="895" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
@@ -132,8 +132,9 @@
     <text x="56" y="948" class="heading" text-anchor="start">已生效的事實所有權與能力</text>
     <text x="56" y="973" class="body" text-anchor="start">Interaction 提供群組綁定與在席，Conversation 裁定收集範圍及來源版本，並持有審核及摘要。</text>
     <text x="56" y="997" class="body" text-anchor="start">Automation 管理同帳戶跨庫後續工作。Repository 持有目的 Issue 與庫內 Actions。</text>
-    <text x="56" y="1021" class="body" text-anchor="start">Content 持有文字公告，Schedule 持有單次正式安排，Finance 持有費用核銷，Knowledge 持有固定主張。</text>
-    <text x="56" y="1045" class="body" text-anchor="start">Repository 提供資源與證據讀權，Analytics 消費 Repository、Project 可見清單產出組織觀測。</text>
+    <text x="56" y="1021" class="body" text-anchor="start">Content 持有公告及 File Revision，Schedule 持有行程，Knowledge 持有固定主張。</text>
+    <text x="56" y="1045" class="body" text-anchor="start">Finance 持有核銷、預算與財務意圖；Points 持有企業計畫、委派、User 餘額及交易。</text>
+    <text x="56" y="1069" class="body" text-anchor="start">Account、IAM 提供 Points 資格；Finance 與 Points 共治原子提交。Analytics 觀測可見 Repository／Project。</text>
   </g>
   <path d="M40 1095 H1160" stroke="#c9d6e4"/>
   <text x="40" y="1119" class="small" text-anchor="start">依據  ·  Domain Map  ·  來源 Context 章程  ·  具名跨域契約  ·  編號決策索引</text>

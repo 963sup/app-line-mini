@@ -178,10 +178,10 @@ test('Repository 設定啟用 LINE 簽到簽退，從活動頁重讀結果', asy
     request,
     baseURL,
   })
-  const attendanceSwitch = panel.getByRole('switch', { name: '簽到簽退' })
-  await expect(attendanceSwitch).toHaveAttribute('aria-checked', 'false')
-  await attendanceSwitch.click()
-  await expect(attendanceSwitch).toHaveAttribute('aria-checked', 'true')
+  const checkInOutSwitch = panel.getByRole('switch', { name: '簽到簽退' })
+  await expect(checkInOutSwitch).toHaveAttribute('aria-checked', 'false')
+  await checkInOutSwitch.click()
+  await expect(checkInOutSwitch).toHaveAttribute('aria-checked', 'true')
 
   const entry = groupMessageWebhook(groupId, '簽到')
   await Promise.all([deliver(entry), deliver(entry)])
@@ -352,7 +352,7 @@ test('六種資源的集成子頁共用 LINE 綁定生命週期與當前授權',
     await expect(panel.getByText(groupId, { exact: true })).toBeVisible()
     const state = await post('line/group-notifications', { action: 'inspect', resource })
     expect(state.bindings.map((binding: { groupId: string }) => binding.groupId)).toEqual([groupId])
-    if (resource.kind === 'Repository') expect(state.available).toContain('attendance')
+    if (resource.kind === 'Repository') expect(state.available).toContain('check-in-out')
     else expect(state.available).toEqual([])
     const toggle = panel.getByRole('switch', { name: '啟用群組' })
     await toggle.click()

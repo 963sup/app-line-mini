@@ -27,7 +27,14 @@ export type { SaveWikiRevision } from '../application/ports/out/wiki/revise-wiki
 export { listIssueParticipants } from '../application/queries/issue/list-participants.ts'
 export { checkInReceiptStatus } from '../domain/activity/check-in-receipt.ts'
 export { checkGeofence } from '../domain/activity/check-geofence.ts'
-export { checkOutTime, currentCheckIn } from '../domain/activity/check-out.ts'
+export {
+  activeCheckInSession,
+  activeCheckInSource,
+  checkInOutDecision,
+  checkOutTime,
+  currentCheckIn,
+  type ActiveCheckIn,
+} from '../domain/activity/check-out.ts'
 export { contributionDays, contributionPeriod } from '../domain/contribution/period.ts'
 export {
   canPostDiscussionComment,

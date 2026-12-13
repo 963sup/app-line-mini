@@ -41,9 +41,9 @@ scopedTest(
     await page.getByRole('button', { name: '儲存地址' }).click()
     await expect(page.getByText('物理圍籬半徑 500 公尺')).toBeVisible()
     await page.goto(repositoryPath)
-    const attendance = page.getByRole('group', { name: '簽到簽退' })
-    const checkIn = attendance.getByRole('button', { name: '簽到', exact: true })
-    const checkOut = attendance.getByRole('button', { name: '簽退', exact: true })
+    const checkInControls = page.getByRole('group', { name: '簽到簽退' })
+    const checkIn = checkInControls.getByRole('button', { name: '簽到', exact: true })
+    const checkOut = checkInControls.getByRole('button', { name: '簽退', exact: true })
     await expect(checkOut).toBeDisabled()
     await page.context().setGeolocation(null)
     await checkIn.click()
@@ -166,19 +166,19 @@ scopedTest(
     }
     const personal = await create(subject, '個人打卡範圍驗收')
     const organization = await create(ownerId, '組織打卡範圍驗收')
-    const attendance = page.getByRole('group', { name: '簽到簽退' })
+    const checkInControls = page.getByRole('group', { name: '簽到簽退' })
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 850 })
       await page.goto(organization)
       await expect(
         page.getByRole('heading', { name: '組織打卡範圍驗收', exact: true }),
       ).toBeVisible()
-      await expect(attendance.getByRole('button', { name: '簽到', exact: true })).toBeEnabled()
+      await expect(checkInControls.getByRole('button', { name: '簽到', exact: true })).toBeEnabled()
       await page.goto(personal)
       await expect(
         page.getByRole('heading', { name: '個人打卡範圍驗收', exact: true }),
       ).toBeVisible()
-      await expect(attendance).toHaveCount(0)
+      await expect(checkInControls).toHaveCount(0)
       await expect(page.getByRole('button', { name: '簽到', exact: true })).toHaveCount(0)
       await expect(page.getByRole('button', { name: '簽退', exact: true })).toHaveCount(0)
       await page
@@ -193,10 +193,10 @@ scopedTest(
       ).toHaveCount(0)
       await page.goto(personal + '/activity')
       await expect(page.getByText('此功能適用於組織 Repository。', { exact: true })).toBeVisible()
-      await expect(attendance).toHaveCount(0)
+      await expect(checkInControls).toHaveCount(0)
       await page.reload()
       await expect(page.getByText('此功能適用於組織 Repository。', { exact: true })).toBeVisible()
-      await expect(attendance).toHaveCount(0)
+      await expect(checkInControls).toHaveCount(0)
     }
     const personalId = personal.split('/').at(-1)
     const inspect = await page.request.post('/api/line/group-notifications', {
@@ -204,6 +204,6 @@ scopedTest(
       data: { action: 'inspect', resource: { kind: 'Repository', id: personalId } },
     })
     expect(inspect.ok()).toBe(true)
-    expect((await inspect.json()).available).not.toContain('attendance')
+    expect((await inspect.json()).available).not.toContain('check-in-out')
   },
 )

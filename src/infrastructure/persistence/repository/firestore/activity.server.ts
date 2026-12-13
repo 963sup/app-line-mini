@@ -1,10 +1,12 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import {
+  activeCheckInSession,
+  activeCheckInSource,
+  checkInOutDecision,
   checkInReceiptStatus,
   checkGeofence,
-  checkOutTime,
-  currentCheckIn,
+  type ActiveCheckIn,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
@@ -62,8 +64,8 @@ async function readActiveCheckIn(
     return
   const here = ownerId === scope.ownerId && repositoryId === scope.repositoryId
   const source = here ? access : await authorize(tx, { ownerId, repositoryId })
-  if (!source || source.ownerGeneration !== ownerGeneration || (!here && source.archived))
-    return null
+  const reference: ActiveCheckIn = { ownerId, repositoryId, sessionId, ownerGeneration }
+  if (!activeCheckInSource(reference, source, here)) return null
   const session = (
     await tx.get(
       db
@@ -75,9 +77,9 @@ async function readActiveCheckIn(
         .doc(sessionId),
     )
   ).data() as CheckInSession | undefined
-  if (!session || session.id !== sessionId || !currentCheckIn(session, subject, ownerGeneration))
-    return
-  return { here, session }
+  const paired = activeCheckInSession(reference, session, subject)
+  if (!paired) return
+  return { here, session: paired }
 }
 
 export function activity(
@@ -204,10 +206,9 @@ export async function writeRepositoryActivity(
     if (status) return { status } as const
   }
   const pointed = await readActiveCheckIn(db, tx, subject, input, access, authorize)
-  if (pointed === undefined) return { status: 'conflict' } as const
-  const current = pointed?.here ? pointed.session : null
-  if (input.action === 'check-in') {
-    if (pointed) return { status: 'conflict' } as const
+  const decision = checkInOutDecision(pointed, input, now)
+  if (decision.status !== 'ok') return { status: decision.status } as const
+  if (decision.action === 'check-in') {
     if (!(await tx.get(container)).exists) tx.create(container, { ownerId })
     tx.create(sessions.doc(eventId), {
       id: eventId,
@@ -222,18 +223,10 @@ export async function writeRepositoryActivity(
       repositoryId,
       sessionId: eventId,
       ownerGeneration: access.ownerGeneration,
-    })
+    } satisfies ActiveCheckIn)
   } else {
-    if (!current || (input.sessionId !== undefined && input.sessionId !== current.id))
-      return { status: 'conflict' } as const
-    const checkedOutAt = checkOutTime(
-      current,
-      now,
-      'requestedAt' in input ? input.requestedAt : undefined,
-    )
-    if (checkedOutAt === undefined) return { status: 'conflict' } as const
-    tx.update(sessions.doc(current.id), {
-      checkedOutAt,
+    tx.update(sessions.doc(decision.session.id), {
+      checkedOutAt: decision.checkedOutAt,
       checkOutLocation: input.location ?? null,
     })
     tx.delete(active)
@@ -245,7 +238,7 @@ export async function writeRepositoryActivity(
     actorId: subject,
     occurredAt: now,
     type: input.action === 'check-in' ? 'activity.checked-in' : 'activity.checked-out',
-    sessionId: current?.id ?? eventId,
+    sessionId: decision.action === 'check-out' ? decision.session.id : eventId,
   }
   tx.create(receipt, { ownerGeneration: intent.ownerGeneration, fingerprint: intent.fingerprint })
   await withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, event))

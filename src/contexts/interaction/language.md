@@ -11,7 +11,7 @@
 | 群組查核憑據       | 已驗簽群組事件所建立、供同一帳戶一次使用的限時證明。                       |
 | Interaction Result | 具名業務結果與解析出的資源，依 LINE destination 和 webhook event ID 去重。 |
 
-Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Interaction Trigger 是觸發動作，Transport Adapter 是協定邊界。業務能力與資源範圍依來源操作定義。
+Conversation Scope 是聊天來源，Interaction Surface 是呈現介面，Interaction Trigger 是觸發動作，Transport Adapter 是協定邊界。業務能力與資源範圍依來源操作定義。`check-in-out` 是簽到簽退渠道能力；`check-in`、`check-out` 是具名意圖，正式場次及位置由 Repository Activity 決定。
 
 「啟用群組」指配對狀態，「啟用能力」指該配對的特定能力生效。操作者的來源權限在執行時另行核對。按鈕與指令見[使用者操作](../../../docs/development/line-group-integration.md#使用者操作)。
 

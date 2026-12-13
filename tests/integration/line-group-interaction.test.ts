@@ -22,7 +22,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
   const unboundGroup = 'C' + 'c'.repeat(32)
   const ownerId = 'organization:' + randomUUID()
   const actor = 'owner'
-  const target = { ownerId, incarnation: '0', allowed: ['attendance' as const] }
+  const target = { ownerId, incarnation: '0', allowed: ['check-in-out' as const] }
   const first = { kind: 'Repository', id: randomUUID() } as const
   const second = { kind: 'Repository', id: randomUUID() } as const
   await db.doc('accounts/' + ownerId).set({ members: [actor], directOwners: [actor], version: 1 })
@@ -46,7 +46,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
       action: 'set-capability',
       resource,
       groupId: group,
-      capability: 'attendance',
+      capability: 'check-in-out',
       enabled: true,
     })
   }
@@ -184,7 +184,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
       {
         subject: actor,
         resource: first,
-        capability: 'attendance',
+        capability: 'check-in-out',
         action: 'check-in',
         result: 'ok',
         groupId,
@@ -224,7 +224,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
     action: 'set-capability',
     resource: first,
     groupId,
-    capability: 'attendance',
+    capability: 'check-in-out',
     enabled: false,
   })
   await expectDenied(first.id, 'disabled')
@@ -232,7 +232,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
     action: 'set-capability',
     resource: first,
     groupId,
-    capability: 'attendance',
+    capability: 'check-in-out',
     enabled: true,
   })
   const owner = db.doc('accounts/' + ownerId)

@@ -111,7 +111,7 @@ User 由本人管理，Enterprise、Organization 與 Team 使用所屬帳戶的�
 | 資源                                          | 可設定的能力                                     |
 | --------------------------------------------- | ------------------------------------------------ |
 | User、Enterprise、Organization、Team、Project | 僅管理群組配對                                   |
-| Repository                                    | attendance、issue-closed，再依活動與通知政策篩選 |
+| Repository                                    | check-in-out、issue-closed，再依活動與通知政策篩選 |
 
 配對由群組及完整 ResourceScope 定位。查詢須重新授權；新增消耗限時查核憑據，停用保留配對，解除後重新綁定形成新 revision。能力生效時間與綁定世代限制過期事件。分派遇到多個合格目標時須停止並要求明確目標；綁定、在席與能力開關都不能授予來源操作權。群聊收集另由 Conversation 政策決定。
 

@@ -6,8 +6,8 @@ export function resolveLineCommand(text: string): InteractionIntent | undefined 
   if (extra || (target && !isResourceField(target))) return
   switch (command) {
     case '簽到':
-      return { capability: 'attendance', action: 'check-in', target }
+      return { capability: 'check-in-out', action: 'check-in', target }
     case '簽退':
-      return { capability: 'attendance', action: 'check-out', target }
+      return { capability: 'check-in-out', action: 'check-out', target }
   }
 }

@@ -1,7 +1,7 @@
 import type { ResourceScope } from '../../../../core/resource/scope.ts'
 
 export type InteractionIntent = {
-  capability: 'attendance'
+  capability: 'check-in-out'
   action: 'check-in' | 'check-out'
   target?: string
 }

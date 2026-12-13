@@ -1,7 +1,7 @@
 import type { ResourceScope } from '../../../../core/resource/scope.ts'
 
 export const lineCapabilities = {
-  attendance: {
+  'check-in-out': {
     label: '簽到簽退',
     kinds: ['Repository'],
   },
