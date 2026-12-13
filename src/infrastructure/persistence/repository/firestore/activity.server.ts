@@ -26,7 +26,7 @@ const calendarDate = new Intl.DateTimeFormat('en-CA', {
   day: '2-digit',
 })
 
-type Access = { canManage: boolean; archived: boolean }
+type Access = { canManage: boolean; archived: boolean; ownerGeneration: number }
 
 export function activity(
   db: Firestore,
@@ -73,6 +73,7 @@ export function activity(
         return {
           status: 'ok',
           archived: access.archived,
+          ownerGeneration: access.ownerGeneration,
           canManage: access.canManage,
           current,
           sessions: snapshot.docs.map((doc) => doc.data() as ActivitySession),
@@ -106,6 +107,11 @@ export async function writeRepositoryActivity(
   subject: string,
   input: ActivityWrite,
 ) {
+  if (
+    input.expectedOwnerGeneration !== undefined &&
+    input.expectedOwnerGeneration !== access.ownerGeneration
+  )
+    return { status: 'conflict' } as const
   const { ownerId, repositoryId } = input
   const repository = db.collection('repositories').doc(repositoryId)
   const container = repository.collection('activityOwners').doc(ownerId)
@@ -115,16 +121,28 @@ export async function writeRepositoryActivity(
   const receipt = container.collection('receipts').doc(eventId)
   const now = Date.now()
   const existing = (await tx.get(receipt)).data()
+  const requestedSession = input.action === 'check-out' ? (input.sessionId ?? null) : null
   const intent = {
     action: input.action,
-    requestedSession: input.action === 'check-out' ? (input.sessionId ?? null) : null,
+    requestedSession,
+    ownerGeneration: access.ownerGeneration,
+    fingerprint: stableTupleKey([
+      input.action,
+      requestedSession,
+      'requestedAt' in input ? (input.requestedAt ?? null) : null,
+      input.location?.latitude ?? null,
+      input.location?.longitude ?? null,
+      input.location?.accuracy ?? null,
+      input.location?.capturedAt ?? null,
+    ]),
   }
   const receiptStatus = attendanceReceiptStatus(
     intent,
-    existing && { action: existing.action, requestedSession: existing.requestedSession },
-    access.archived,
+    existing as Parameters<typeof attendanceReceiptStatus>[1],
   )
   if (receiptStatus) return { status: receiptStatus } as const
+  // Only new mutations are subject to the container's write lifecycle.
+  if (access.archived) return { status: 'conflict' } as const
   const settings = await tx.get(repository)
   const radius: number | undefined = settings.get('addressRadiusMeters')
   if (radius !== undefined) {
@@ -146,6 +164,7 @@ export async function writeRepositoryActivity(
       id: eventId,
       subject,
       checkedInAt: now,
+      ownerGeneration: access.ownerGeneration,
       checkInLocation: input.location ?? null,
     } satisfies ActivitySession)
     tx.create(active, { sessionId: eventId })
@@ -158,7 +177,8 @@ export async function writeRepositoryActivity(
       now,
       'requestedAt' in input ? input.requestedAt : undefined,
     )
-    if (checkedOutAt === undefined) return { status: 'conflict' } as const
+    if (checkedOutAt === undefined || (current?.ownerGeneration ?? 0) !== access.ownerGeneration)
+      return { status: 'conflict' } as const
     tx.update(sessions.doc(transition.sessionId), {
       checkedOutAt,
       checkOutLocation: input.location ?? null,
@@ -174,7 +194,7 @@ export async function writeRepositoryActivity(
     type: input.action === 'check-in' ? 'activity.checked-in' : 'activity.checked-out',
     sessionId: currentId ?? eventId,
   }
-  tx.create(receipt, intent)
+  tx.create(receipt, { ownerGeneration: intent.ownerGeneration, fingerprint: intent.fingerprint })
   await withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, event))
   return { status: 'ok', event } as const
 }

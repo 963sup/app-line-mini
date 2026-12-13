@@ -28,7 +28,8 @@ export function RepositoryCreateForm({
   const options = repositoryListOptions(subject, ownerId)
   const [creating, setCreating] = useState(initialOpen)
   const change = useMutation({
-    mutationFn: (name: string) => writeRepository(ownerId, subject, { action: 'create', name }),
+    mutationFn: (intent: { name: string; requestId: string }) =>
+      writeRepository(ownerId, subject, { action: 'create', ...intent }),
     onSuccess: async (repository) => {
       setCreating(false)
       onDismiss?.()
@@ -63,7 +64,13 @@ export function RepositoryCreateForm({
               setCreating(false)
               onDismiss?.()
             }}
-            submit={(name) => change.mutate(name)}
+            submit={(name) =>
+              change.mutate(
+                change.variables?.name === name
+                  ? change.variables
+                  : { name, requestId: crypto.randomUUID() },
+              )
+            }
           />
         </Suspense>
       )}

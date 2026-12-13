@@ -16,7 +16,7 @@ Issue 資源 API 使用 Owner、來源庫 ID 及庫內編號定位。Owner 與�
 
 容器驗收：個人所有者或有效組織 Owner 由清單建立、改名和刪除空庫。每次成功後清單重新讀取，同一庫改名保留 ID，重新載入仍顯示新名稱。重複名稱、非 Owner 寫入或刪除仍含 Issue 的庫都被拒絕。刪除空庫後，清單與原 ID 的 Issue 查詢均無法取得該庫。
 
-建立 Repository 時，寫入交易以 Owner 與正規化名稱保留唯一名稱，同時建立空 Snapshot 的初始 Commit 與預設 main；既有 File／Wiki 不納入初始版本。未使用的自動初始結構可與空庫一起刪除，已接受版本命令的庫或具有 Workflow Run 的庫保留歷史。既有未初始化資料仍沿原顯式操作處理，不執行回填。重送同名請求時，若名稱仍被占用，入口回傳 `conflict`。Project 的建立入口以操作者、選用的 Organization 與請求 ID 對帳，同一請求可重讀先前建立的專案。兩者的資源識別與重送結果屬現有契約。[Repository 建立入口](../../bootstrap/operations/repository/repository/repositories.server.ts) · [名稱交易](../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [Project 建立入口](../../bootstrap/operations/project/project/create-project.server.ts)
+建立 Repository 時，寫入交易以 Owner 與正規化名稱保留唯一名稱，同時建立空 Snapshot 的初始 Commit 與預設 main；既有 File／Wiki 不納入初始版本。未使用的自動初始結構可與空庫一起刪除，已接受版本命令的庫或具有 Workflow Run 的庫保留歷史。既有未初始化資料仍沿原顯式操作處理，不執行回填。無 requestId 的既有客戶端重送同名請求時，若名稱仍被占用，入口回傳 `conflict`；帶 requestId 的建立意圖依下列治理契約對帳。Project 的建立入口以操作者、選用的 Organization 與請求 ID 對帳，同一請求可重讀先前建立的專案。兩者的資源識別與重送結果屬現有契約。[Repository 建立入口](../../bootstrap/operations/repository/repository/repositories.server.ts) · [名稱交易](../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [Project 建立入口](../../bootstrap/operations/project/project/create-project.server.ts)
 
 [Issue 規則](domain/issue/README.md) · [建立與管理契約](application/commands/issue/manage-issue.ts)
 
@@ -136,15 +136,24 @@ Issue 建立（含跨 Context 共用建立入口）、留言、重開；Discussi
 
 Repository Insights 的統計圖表使用已授權的既有版本、議題事件、討論、觀測及投遞投影。週／日提交以 UTC 與預設分支可達歷史為準；Pulse 保留本庫各分支新提交及目前可讀合併請求事件的原口徑。Frequency 以文件數而非程式碼行數，移除在圖上以負軸表示、資料表保留非負數量。未觀測區間保留 null；已知零值不視為缺失。流量每日不重複訪客不可跨日加總為唯一訪客。DAG 只顯示本庫真實父提交、Fork 篩選只作用於已獲授權的候選清單。
 
-## 統一治理契約差距（待實作驗收）
+## 統一治理契約：容器生命週期與意圖
 
-共同目標與驗收依 [統一治理模型](../domain-map.md#統一治理模型)。以下為容器原始碼審查辨識的非完整差距清單，非已發生資料事故或已交付的新政策；Repository 負責容器治理轉移，各依賴的業務處置由事實所有者決定。
+共同目標與驗收依 [統一治理模型](../domain-map.md#統一治理模型)。Repository 負責容器治理轉移，各依賴的業務處置由事實所有者決定。
 
-| 契約 | 現行行為／待驗證缺口 | 負責與驗收目標 |
+| 契約 | 實作邊界 | 尚待決策／限制 |
 | --- | --- | --- |
-| RG-05 | 空庫刪除已查 Issue、Discussion、Wiki、File、Contract、出勤及版本等依賴；未見 Content 公告的明確處置。 | Repository 與 Content 以具名來源契約確認保留／阻止／失效政策，在同一適用一致性邊界驗證僅有公告的容器及拒絕後狀態；不得自行刪公告。 |
-| RG-05、RG-06 | 封存與移轉未見進行中出勤場次的前置檢查；活動依 Owner ID 分隔，回到原 Owner 時的歸屬世代語義待核定。 | Repository 與 activity 模組核定合法處置，驗證進行中場次、並行簽到及移轉、返回原 Owner 與延遲指令，不留下無法合法完成的場次。 |
-| RG-06 | 改名、描述、地址及封存等容器管理意圖未見完整的資源級過期意圖條件；已有 Owner／授權／可見性等獨立版本。 | Repository 核定各治理事實競爭邊界及等效條件，驗證過期意圖拒絕、重讀及不覆寫後續狀態。 |
-| RG-07 | 建立以 Owner／正規化名稱唯一性拒絕重複；同名衝突不等同原建立結果對帳。 | Repository 核定建立意圖與相容的重送契約，驗證回應遺失及並行重送只產生一個合法資源，且不將不同意圖誤認為同一建立。 |
+| RG-05 | 刪除前同一交易檢查來源保留事實；Content 的公告（含撤回）、File、Revision，Finance 的費用、預算、撥付，以及 Schedule 的行程、日曆均阻止空庫刪除。不刪除來源歷史。Actions Run 即使沒有版本狀態也阻止刪除。 | 不從既有資料推定清除或更正授權；歷史孤立資料另行對帳，不回填。 |
+| RG-05、RG-06 | 封存及移轉與進行中場次競爭；以既有 active 指標作有界查詢，場次完成前拒絕治理轉移。移轉亦拒絕目的 Owner 的舊未完成指標。新場次及收據固定當前歸屬世代；新 MINI App 命令帶預期世代。 | 保留即時撤權；撤權或舊異常場次的處置須另定來源政策，不能冒充簽退或放寬讀權。舊世代資料不推算、不重寫。 |
+| RG-06 | 單一 governanceVersion 保護名稱、描述、地址、封存／解除、移轉及刪除的競爭；不存在欄位時為 0。新正式設定表單固定開啟時的版本；交易仍核對當前資格及來源。授權、可見性、版本內容及歸屬世代各維持其既有獨立規則。 | 舊 API 未帶 expectedVersion 仍維持原契約，無法辨識其畫面過期；強制所有呼叫者帶版本需另行相容決策。 |
+| RG-07 | 帶 requestId 的建立交易以 Actor + requestId 定位收據，內容摘要固定 Owner 與正規化名稱；收據、名稱保留、容器、初始歷史一起提交。相同意圖及原歸屬且仍有管理權時返回現行 ID／名稱；不同內容、撤權、刪除或移轉（含移回）拒絕。收據在刪除後保留，防止復活。 | 舊請求無 ID 不可追認為同意圖；表單在同一開啟期間以同名重試沿用 ID，不保證跨重新載入。收據不授權、不保存明文姓名或名稱，也不設可導致復活的 TTL。 |
+| RG-08 | LINE 出勤以一次共用 UnitOfWork、同一來源資格快照及綁定世代判斷；活動、收據、事件、群組紀錄和回覆工作同筆提交，提交後才投遞。 | 未核定的異常處置、已承諾行程／財務案件的封存或移轉續辦規則不由容器自行決定。 |
 
-現行建立時自動初始化版本歷史仍屬已發布契約；是否解除耦合待獨立業務必要性審查與相容決策，本節不改變其行為。原始碼取證：[容器 Adapter](../../infrastructure/persistence/repository/firestore/repository.server.ts) · [建立入口](../../bootstrap/operations/repository/repository/repositories.server.ts) · [出勤 Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts) · [公告 Adapter](../../infrastructure/persistence/content/firestore/announcement.server.ts)。上述缺口尚需隔離 Emulator／官方入口的專項取證，不以規則更新視為實作完成。
+出勤收據只對帳已接受意圖，先核當前授權及預期世代，再比較請求指紋；封存不否定已成立結果，僅拒絕新寫入。新收據保存世代與指紋，含動作、目標場次或群組時間及定位；舊收據只有動作／場次證據，僅按舊契約在世代 0 對帳，不推定未知定位。舊移轉收據無目的世代時無法證明目前狀態屬該次結果，安全拒絕對帳；不重新執行。
+
+封存維持既有唯讀語義，與「封存後仍可完成場次」相比，不需要新例外授權或修改所有入口；代價是有未完成場次時須先合法完成。已封存的歷史進行中場次可依既有解除封存及合法資格處理；若資格已撤銷，管理者不應偽造時間，需另核定獨立的異常結案或歷史本人完成政策。圍籬變更造成的異常完成與跨域承諾亦待明確政策。
+
+依賴分流：Issue、Discussion、Wiki、有效 Label／Milestone、活動歷史與已使用版本保留；Knowledge 的合法固定證據由 Content 保留；Automation 已成立的兩端 Issue 由各自來源保留。Project 導覽及 Notification 訂閱沿既有具名來源操作解除；Interaction／Conversation 沿既有來源存在性、歸屬世代、權限及政策期限失效，不以刪庫權限清除其事實。Finance 的移轉及歷史預算仍依原來源契約，不由 Repository 更改金額、返還或核銷。上述相依性推論適用合法寫入資料，不保證既有異常孤兒資料完整性。
+
+Version Control 自動建立初始 main 與空 Snapshot 仍為公開契約，現有消費者與驗收要求該初始狀態；不可為減行擅自移除。是否改為顯式初始化待另行核定相容性。
+
+[容器 Adapter](../../infrastructure/persistence/repository/firestore/repository.server.ts) · [出勤 Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts) · [交易驗收](../../../tests/integration/repository-lifecycle.test.ts) · [活動驗收](../../../tests/integration/activity.test.ts) · [正式入口](../../../tests/browser/repositories.spec.ts)

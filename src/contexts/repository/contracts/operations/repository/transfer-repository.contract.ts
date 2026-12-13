@@ -10,6 +10,7 @@ export const contract = {
     sourceOwnerId: id,
     destinationOwnerId: id,
     requestId: id,
+    expectedVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
   }),
   output: v.object({
     status: v.picklist(['ok', 'invalid', 'forbidden', 'conflict', 'unauthenticated']),

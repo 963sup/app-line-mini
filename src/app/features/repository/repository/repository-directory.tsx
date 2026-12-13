@@ -17,6 +17,7 @@ function personalRepositories(subject: string) {
     addressCenter: doc.get('addressCenter'),
     addressRadiusMeters: doc.get('addressRadiusMeters'),
     description: doc.get('description'),
+    governanceVersion: doc.get('governanceVersion'),
     ...(doc.get('archived') === true && { archived: true }),
     ...(doc.get('visibility') && { visibility: doc.get('visibility') }),
   }))

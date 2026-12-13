@@ -41,6 +41,7 @@ export type RepositoryDocument = {
   directRoles?: { uid: string; role: RepositoryRole }[]
   directReaders?: string[]
   ownerGeneration?: number
+  governanceVersion?: number
   accessVersion?: number
   nameKey: string
   archived: boolean
@@ -81,7 +82,9 @@ export type RepositoryCollaborators = {
   ): Promise<() => void>
   prepareProjectRepositoryUnlink(scope: TransactionScope, repositoryId: string): Promise<() => void>
   repositoryHasContracts(scope: TransactionScope, repositoryId: string): Promise<boolean>
-  hasFiles(transaction: Transaction, repositoryId: string): Promise<boolean>
+  repositoryHasFinancialFacts(scope: TransactionScope, repositoryId: string): Promise<boolean>
+  repositoryHasSchedule(scope: TransactionScope, repositoryId: string): Promise<boolean>
+  hasRepositoryContent(transaction: Transaction, repositoryId: string): Promise<boolean>
 }
 
 /** Owns Repository records and native transactions; other owners are reached only through injected operations. */
@@ -97,12 +100,15 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     prepareRepositorySubscriptionRemoval,
     prepareProjectRepositoryUnlink,
     repositoryHasContracts,
-    hasFiles,
+    repositoryHasFinancialFacts,
+    repositoryHasSchedule,
+    hasRepositoryContent,
   } = collaborators
 
   const repositories = db.collection('repositories')
   const names = db.collection('repositoryNames')
   const transfers = db.collection('repositoryTransfers')
+  const creations = db.collection('repositoryCreationReceipts')
 
   function nameRef(ownerId: string, nameKey: string) {
     const key = stableTupleKey([ownerId, nameKey])
@@ -139,8 +145,13 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       RepositoryDocument | undefined
   }
 
-  async function authorization(transaction: Transaction, id: string, subject: string) {
-    const repository = await read(id, transaction)
+  async function authorization(
+    transaction: Transaction,
+    id: string,
+    subject: string,
+    current?: RepositoryDocument,
+  ) {
+    const repository = current ?? (await read(id, transaction))
     if (!repository) return
     const account = repository.ownerId.startsWith('organization:')
       ? await withFirestoreTransactionScope(db, transaction, (scope) =>
@@ -153,6 +164,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       access: {
         ownerId: repository.ownerId,
         ownerVersion: account?.version ?? null,
+        ownerGeneration: repository.ownerGeneration ?? 0,
         archived: repository.archived === true,
         ...effectiveRepositoryPermission(repository, subject, account),
       },
@@ -240,6 +252,11 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                 ...(permission.summaryOnly && {
                   summaryOnly: true as const,
                 }),
+                ...(projection === 'directory' &&
+                  permission.maintainRole &&
+                  repository.governanceVersion !== undefined && {
+                    governanceVersion: repository.governanceVersion,
+                  }),
                 ...(repository.visibility && { visibility: repository.visibility }),
                 ...(repository.archived && { archived: true as const }),
               },
@@ -249,17 +266,33 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
   }
 
+  /** A current-owner open pointer blocks destructive attendance-scope transitions. */
+  async function hasActiveAttendance(transaction: Transaction, id: string, ownerId: string) {
+    return !(
+      await transaction.get(
+        repositories
+          .doc(id)
+          .collection('activityOwners')
+          .doc(ownerId)
+          .collection('active')
+          .limit(1),
+      )
+    ).empty
+  }
+
   function change(
     ownerId: string,
     id: string,
     version: number | undefined,
     write: (transaction: Transaction, current: RepositoryDocument) => Promise<boolean>,
+    expectedVersion?: number,
   ) {
     return runFirestoreTransaction(db, async (transaction) => {
       const current = await read(id, transaction)
       if (
         !current ||
         current.ownerId !== ownerId ||
+        (expectedVersion !== undefined && expectedVersion !== (current.governanceVersion ?? 0)) ||
         !(await matchesOwnerSnapshot(transaction, ownerId, version))
       )
         return false
@@ -422,7 +455,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             return undefined
           return {
             ...access,
-            ownerGeneration: current.repository.ownerGeneration ?? 0,
             canManage: access.writeRole,
           }
         },
@@ -640,38 +672,73 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       transaction.create(reservation, { repositoryId: id })
       return true
     },
-    /** Reserve the name, create the container and provision its initial history in one transaction.
-     * Fork and template creation supply their own history through createInTransaction instead.
+    /** Create once for an optional actor-scoped intent; retain its receipt beyond container deletion.
+     * Older callers without requestId retain name-conflict behavior. Fork/template use createInTransaction.
      */
-    create(repository: Repository, actorId: string, ownerVersion?: number) {
+    create(repository: Repository, actorId: string, ownerVersion?: number, requestId?: string) {
       const initial = initialVersionHistory(
         repository.id,
         actorId,
         { id: crypto.randomUUID(), at: Date.now() },
         'automatic',
       )
-      if (!initial) return Promise.resolve(false)
+      if (!initial) return Promise.resolve(false as const)
       const history = db.collection('repositoryVersionControls').doc(repository.id)
+      const receipt =
+        requestId === undefined ? undefined : creations.doc(stableTupleKey([actorId, requestId]))
+      const fingerprint = stableTupleKey([repository.owner.id, repository.name])
       return runFirestoreTransaction(db, async (transaction) => {
-        if ((await transaction.get(history)).exists) return false
-        if (!(await this.createInTransaction(transaction, repository, ownerVersion))) return false
+        if (receipt) {
+          const recorded = await transaction.get(receipt)
+          if (recorded.exists) {
+            if (
+              recorded.get('fingerprint') !== fingerprint ||
+              !(await matchesOwnerSnapshot(transaction, repository.owner.id, ownerVersion))
+            )
+              return false as const
+            const id = recorded.get('repositoryId')
+            const current = typeof id === 'string' ? await read(id, transaction) : undefined
+            // A receipt is not authorization and cannot recreate a deleted or transferred resource.
+            if (
+              !current ||
+              current.ownerId !== repository.owner.id ||
+              (current.ownerGeneration ?? 0) !== 0
+            )
+              return false as const
+            return { id: id as string, name: current.name }
+          }
+        }
+        if ((await transaction.get(history)).exists) return false as const
+        if (!(await this.createInTransaction(transaction, repository, ownerVersion)))
+          return false as const
         transaction.create(history, initial)
-        return true
+        if (receipt) transaction.create(receipt, { repositoryId: repository.id, fingerprint })
+        return { id: repository.id, name: repository.name }
       })
     },
-    rename(ownerId: string, id: string, name: string, version?: number) {
-      return change(ownerId, id, version, async (transaction, current) => {
-        if (current.archived) return false
-        const nameKey = name.toLowerCase()
-        if (nameKey !== current.nameKey) {
-          const reservation = nameRef(ownerId, nameKey)
-          if ((await transaction.get(reservation)).exists) return false
-          transaction.create(reservation, { repositoryId: id })
-          transaction.delete(nameRef(ownerId, current.nameKey))
-        }
-        transaction.update(repositories.doc(id), { name, nameKey })
-        return true
-      })
+    rename(ownerId: string, id: string, name: string, version?: number, expectedVersion?: number) {
+      return change(
+        ownerId,
+        id,
+        version,
+        async (transaction, current) => {
+          if (current.archived) return false
+          const nameKey = name.toLowerCase()
+          if (nameKey !== current.nameKey) {
+            const reservation = nameRef(ownerId, nameKey)
+            if ((await transaction.get(reservation)).exists) return false
+            transaction.create(reservation, { repositoryId: id })
+            transaction.delete(nameRef(ownerId, current.nameKey))
+          }
+          transaction.update(repositories.doc(id), {
+            name,
+            nameKey,
+            governanceVersion: (current.governanceVersion ?? 0) + 1,
+          })
+          return true
+        },
+        expectedVersion,
+      )
     },
     setAddress(
       ownerId: string,
@@ -681,17 +748,26 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       actor?: string,
       addressRadiusMeters: number | null = null,
       addressCenter: string | null = null,
+      expectedVersion?: number,
     ) {
-      return change(ownerId, id, version, async (transaction, current) => {
-        if (actor && !(await this.permission(transaction, id, actor))?.canMaintain) return false
-        if (current.archived) return false
-        transaction.update(repositories.doc(id), {
-          address: address ?? FieldValue.delete(),
-          addressRadiusMeters: addressRadiusMeters ?? FieldValue.delete(),
-          addressCenter: addressCenter ?? FieldValue.delete(),
-        })
-        return true
-      })
+      return change(
+        ownerId,
+        id,
+        version,
+        async (transaction, current) => {
+          if (actor && !(await authorization(transaction, id, actor, current))?.access.canMaintain)
+            return false
+          if (current.archived) return false
+          transaction.update(repositories.doc(id), {
+            address: address ?? FieldValue.delete(),
+            addressRadiusMeters: addressRadiusMeters ?? FieldValue.delete(),
+            addressCenter: addressCenter ?? FieldValue.delete(),
+            governanceVersion: (current.governanceVersion ?? 0) + 1,
+          })
+          return true
+        },
+        expectedVersion,
+      )
     },
     setDescription(
       ownerId: string,
@@ -699,21 +775,47 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       description: string | null,
       version?: number,
       actor?: string,
+      expectedVersion?: number,
     ) {
-      return change(ownerId, id, version, async (transaction, current) => {
-        if (actor && !(await this.permission(transaction, id, actor))?.canMaintain) return false
-        if (current.archived) return false
-        transaction.update(repositories.doc(id), {
-          description: description ?? FieldValue.delete(),
-        })
-        return true
-      })
+      return change(
+        ownerId,
+        id,
+        version,
+        async (transaction, current) => {
+          if (actor && !(await authorization(transaction, id, actor, current))?.access.canMaintain)
+            return false
+          if (current.archived) return false
+          transaction.update(repositories.doc(id), {
+            description: description ?? FieldValue.delete(),
+            governanceVersion: (current.governanceVersion ?? 0) + 1,
+          })
+          return true
+        },
+        expectedVersion,
+      )
     },
-    setArchived(ownerId: string, id: string, archived: boolean, version?: number) {
-      return change(ownerId, id, version, async (transaction) => {
-        transaction.update(repositories.doc(id), { archived })
-        return true
-      })
+    setArchived(
+      ownerId: string,
+      id: string,
+      archived: boolean,
+      version?: number,
+      expectedVersion?: number,
+    ) {
+      return change(
+        ownerId,
+        id,
+        version,
+        async (transaction, current) => {
+          if (current.archived === archived) return true
+          if (archived && (await hasActiveAttendance(transaction, id, ownerId))) return false
+          transaction.update(repositories.doc(id), {
+            archived,
+            governanceVersion: (current.governanceVersion ?? 0) + 1,
+          })
+          return true
+        },
+        expectedVersion,
+      )
     },
     setVisibility: ((input, ownerVersion) =>
       change(
@@ -755,20 +857,39 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           return (
             current.ownerId === destinationOwnerId &&
             recorded.get('sourceOwnerId') === sourceOwnerId &&
-            recorded.get('destinationOwnerId') === destinationOwnerId
+            recorded.get('destinationOwnerId') === destinationOwnerId &&
+            recorded.get('destinationGeneration') === (current.ownerGeneration ?? 0) &&
+            recorded.get('expectedVersion') === intent.expectedVersion
           )
-        if (current.ownerId !== sourceOwnerId) return false
+        if (
+          current.ownerId !== sourceOwnerId ||
+          (intent.expectedVersion !== undefined &&
+            intent.expectedVersion !== (current.governanceVersion ?? 0)) ||
+          (await hasActiveAttendance(transaction, repositoryId, sourceOwnerId)) ||
+          (await hasActiveAttendance(transaction, repositoryId, destinationOwnerId))
+        )
+          return false
         const reservation = nameRef(destinationOwnerId, current.nameKey)
         if ((await transaction.get(reservation)).exists) return false
         return withFirestoreTransactionScope(db, transaction, async (scope) => {
           const unlink = await prepareProjectRepositoryUnlink(scope, repositoryId)
           const affected = await affectedAccessScopes(scope, current, destinationOwnerId)
-          transaction.create(receipt, { repositoryId, sourceOwnerId, destinationOwnerId })
+          const destinationGeneration = (current.ownerGeneration ?? 0) + 1
+          transaction.create(receipt, {
+            repositoryId,
+            sourceOwnerId,
+            destinationOwnerId,
+            destinationGeneration,
+            ...(intent.expectedVersion !== undefined && {
+              expectedVersion: intent.expectedVersion,
+            }),
+          })
           transaction.create(reservation, { repositoryId })
           transaction.delete(nameRef(sourceOwnerId, current.nameKey))
           transaction.update(repositories.doc(repositoryId), {
             ownerId: destinationOwnerId,
-            ownerGeneration: (current.ownerGeneration ?? 0) + 1,
+            ownerGeneration: destinationGeneration,
+            governanceVersion: (current.governanceVersion ?? 0) + 1,
             teamReads: [],
             directReaders: [],
             directRoles: [],
@@ -838,63 +959,70 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         })
       })
     },
-    remove(ownerId: string, id: string, version?: number) {
-      return change(ownerId, id, version, async (transaction, current) => {
-        const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
-        // A creation-only root is structural; any retained history or workflow reference blocks deletion.
-        const history = db.collection('repositoryVersionControls').doc(id)
-        const version = (await transaction.get(history)).data() as VersionState | undefined
-        if (
-          version &&
-          (version.repositoryId !== id ||
-            !canDiscardInitialVersionHistory(version) ||
-            !(await transaction.get(repositories.doc(id).collection('actionRuns').limit(1))).empty)
-        )
-          return false
-        const dependencies = [
-          ...['issues', 'discussions', 'wikiPages'].map(within),
-          repositories.doc(id).collection('activityOwners'),
-          within('labels').where('deleted', '==', false),
-          within('milestones').where('state', 'in', ['open', 'closed']),
-        ]
-        for (const query of dependencies) {
-          if (!(await transaction.get(query.limit(1))).empty) return false
-        }
-        return withFirestoreTransactionScope(db, transaction, async (scope) => {
-          if (await hasFiles(transaction, id)) return false
-          if (await repositoryHasContracts(scope, id)) return false
-          const clearSubscriptions = await prepareRepositorySubscriptionRemoval(scope, id)
-          const unlink = await prepareProjectRepositoryUnlink(scope, id)
-          const affected = await affectedAccessScopes(scope, current)
-          const remaining = await Promise.all([
-            ...[
-              'repositoryStars',
-              'labels',
-              'milestones',
-              'repositoryTransfers',
-              'repositoryTrafficDays',
-            ].map((source) => transaction.get(within(source))),
-            transaction.get(within('discussionCategories')),
-          ])
-          unlink()
-          clearSubscriptions()
-          for (const category of remaining.at(-1)!.docs) {
-            const key = stableTupleKey([id, String(category.get('name')).toLowerCase()])
-            transaction.delete(db.collection('discussionCategoryNames').doc(key))
+    remove(ownerId: string, id: string, version?: number, expectedVersion?: number) {
+      return change(
+        ownerId,
+        id,
+        version,
+        async (transaction, current) => {
+          const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
+          // A creation-only root is structural; any retained history or workflow reference blocks deletion.
+          const history = db.collection('repositoryVersionControls').doc(id)
+          const version = (await transaction.get(history)).data() as VersionState | undefined
+          if (
+            (version &&
+              (version.repositoryId !== id || !canDiscardInitialVersionHistory(version))) ||
+            !(await transaction.get(repositories.doc(id).collection('actionRuns').limit(1))).empty
+          )
+            return false
+          const dependencies = [
+            ...['issues', 'discussions', 'wikiPages'].map(within),
+            repositories.doc(id).collection('activityOwners'),
+            within('labels').where('deleted', '==', false),
+            within('milestones').where('state', 'in', ['open', 'closed']),
+          ]
+          for (const query of dependencies) {
+            if (!(await transaction.get(query.limit(1))).empty) return false
           }
-          for (const collection of remaining) {
-            for (const record of collection.docs) transaction.delete(record.ref)
-          }
-          for (const counter of ['issueNumbers', 'milestoneNumbers', 'discussionNumbers']) {
-            transaction.delete(db.collection(counter).doc(id))
-          }
-          transaction.delete(nameRef(ownerId, current.nameKey))
-          for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
-          if (version) transaction.delete(history)
-          transaction.delete(repositories.doc(id))
-          return true
-        })
-      })
+          return withFirestoreTransactionScope(db, transaction, async (scope) => {
+            if (await hasRepositoryContent(transaction, id)) return false
+            if (await repositoryHasContracts(scope, id)) return false
+            if (await repositoryHasFinancialFacts(scope, id)) return false
+            if (await repositoryHasSchedule(scope, id)) return false
+            const clearSubscriptions = await prepareRepositorySubscriptionRemoval(scope, id)
+            const unlink = await prepareProjectRepositoryUnlink(scope, id)
+            const affected = await affectedAccessScopes(scope, current)
+            const remaining = await Promise.all([
+              ...[
+                'repositoryStars',
+                'labels',
+                'milestones',
+                'repositoryTransfers',
+                'repositoryTrafficDays',
+              ].map((source) => transaction.get(within(source))),
+              transaction.get(within('discussionCategories')),
+            ])
+            unlink()
+            clearSubscriptions()
+            for (const category of remaining.at(-1)!.docs) {
+              const key = stableTupleKey([id, String(category.get('name')).toLowerCase()])
+              transaction.delete(db.collection('discussionCategoryNames').doc(key))
+            }
+            for (const collection of remaining) {
+              for (const record of collection.docs) transaction.delete(record.ref)
+            }
+            for (const counter of ['issueNumbers', 'milestoneNumbers', 'discussionNumbers']) {
+              transaction.delete(db.collection(counter).doc(id))
+            }
+            transaction.delete(nameRef(ownerId, current.nameKey))
+            for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
+            if (version) transaction.delete(history)
+            transaction.delete(repositories.doc(id))
+            return true
+          })
+        },
+        expectedVersion,
+      )
     },
   }
 }

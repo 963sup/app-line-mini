@@ -30,6 +30,7 @@ export function RepositorySettingsPage({
     addressCenter,
     addressRadiusMeters,
     description,
+    governanceVersion,
     ownerSettings,
     collaborationRole,
     archived,
@@ -47,6 +48,7 @@ export function RepositorySettingsPage({
           subject={subject}
           ownerId={ownerId}
           id={repositoryId}
+          governanceVersion={governanceVersion}
           address={address}
           addressCenter={addressCenter}
           addressRadiusMeters={addressRadiusMeters}
@@ -56,6 +58,7 @@ export function RepositorySettingsPage({
           subject={subject}
           ownerId={ownerId}
           id={repositoryId}
+          governanceVersion={governanceVersion}
           address={description}
           archived={archived}
           field="description"
@@ -116,6 +119,7 @@ export function RepositorySettingsPage({
             subject={subject}
             ownerId={ownerId}
             id={repositoryId}
+            governanceVersion={governanceVersion}
             address={address}
             addressCenter={addressCenter}
             addressRadiusMeters={addressRadiusMeters}
@@ -129,6 +133,7 @@ export function RepositorySettingsPage({
               subject={subject}
               ownerId={ownerId}
               id={repositoryId}
+              governanceVersion={governanceVersion}
               address={description}
               archived={archived}
             />
@@ -136,6 +141,7 @@ export function RepositorySettingsPage({
               subject={subject}
               ownerId={ownerId}
               id={repositoryId}
+              governanceVersion={governanceVersion}
               name={name}
               visibility={visibility}
               owners={owners}

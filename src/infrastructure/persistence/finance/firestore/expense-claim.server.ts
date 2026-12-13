@@ -1,5 +1,7 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ExpenseClaim,
@@ -38,4 +40,22 @@ export async function listExpenseClaims(
     records: page.records.filter((row) => !row.value).map((row) => row as ExpenseClaim),
     nextCursor: page.nextCursor,
   }
+}
+
+/** Retained financial intent, allocation or expense prevents empty-container deletion.
+ * Old generations remain financial facts; no cross-domain clearing or generation filter.
+ */
+export async function repositoryHasFinancialFacts(scope: TransactionScope, repositoryId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  for (const collection of ['financeExpenseClaims', 'financeBudgets', 'financeDisbursements']) {
+    if (
+      !(
+        await transaction.get(
+          db.collection(collection).where('repositoryId', '==', repositoryId).limit(1),
+        )
+      ).empty
+    )
+      return true
+  }
+  return false
 }

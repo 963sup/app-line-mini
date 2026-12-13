@@ -132,6 +132,7 @@ function RepositoryShell({
           addressCenter: entry.addressCenter,
           addressRadiusMeters: entry.addressRadiusMeters,
           description: entry.description,
+          governanceVersion: entry.governanceVersion ?? 0,
           visibility: entry.visibility,
           ownerSettings: canManage,
           collaborationRole: entry.collaborationRole,

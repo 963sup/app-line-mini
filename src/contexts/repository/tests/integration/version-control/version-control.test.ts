@@ -77,7 +77,8 @@ test('new repository atomically provisions its root, rejects duplicate creation 
     store.create(repository, subject, 1),
     store.create({ ...repository, id: 'duplicate-root' }, subject, 1),
   ])
-  assert.deepEqual(results.sort(), [false, true])
+  assert.equal(results.filter((result) => result === false).length, 1)
+  assert.equal(results.filter((result) => result && result.name === repository.name).length, 1)
   const ids = ['new-root', 'duplicate-root']
   const states = await Promise.all(ids.map((id) => db.doc('repositoryVersionControls/' + id).get()))
   const created = states.find((state) => state.exists)!

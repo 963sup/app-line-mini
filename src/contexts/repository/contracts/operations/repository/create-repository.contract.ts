@@ -5,7 +5,7 @@ export const contract = {
   operationId: 'repository.repository.create',
   authentication: 'required',
   http: { method: 'POST', path: '/api/repository/', status: 200 },
-  input: v.object({ ownerId: id, name: id }),
+  input: v.object({ ownerId: id, name: id, requestId: v.optional(v.pipe(v.string(), v.uuid())) }),
   output: v.union([
     v.object({
       status: v.literal('ok'),

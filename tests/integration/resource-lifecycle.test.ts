@@ -349,21 +349,21 @@ test('LINE registration and workspace resource writes preserve identity and depe
     'conflict',
   )
 
-  assert.equal(
+  assert.deepEqual(
     await repos.create(
       { id: 'repo', name: '舊庫', owner: { id: organization, kind: 'Organization' } },
       userId,
       8,
     ),
-    true,
+    { id: 'repo', name: '舊庫' },
   )
-  assert.equal(
+  assert.deepEqual(
     await repos.create(
       { id: 'other', name: 'Taken', owner: { id: organization, kind: 'Organization' } },
       userId,
       8,
     ),
-    true,
+    { id: 'other', name: 'Taken' },
   )
   assert.equal(await repos.rename(organization, 'repo', 'taken', 8), false)
   assert.equal(await repos.rename(organization, 'repo', '新庫', 8), true)

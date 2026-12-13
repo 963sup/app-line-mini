@@ -37,6 +37,7 @@ export function RepositorySettings({
   ownerId,
   id,
   name,
+  governanceVersion,
   onDelete,
   onTransfer,
   archived,
@@ -47,6 +48,7 @@ export function RepositorySettings({
   ownerId: string
   id: string
   name: string
+  governanceVersion: number
   visibility?: { visible: boolean; version: number }
   owners: readonly { id: string; name: string }[]
   archived: boolean
@@ -57,11 +59,19 @@ export function RepositorySettings({
   const [mode, setMode] = useState<Action>()
   const cancelConfirmation = useRef<HTMLButtonElement>(null)
   const [draft, setDraft] = useState('')
+  const [expectedVersion, setExpectedVersion] = useState(governanceVersion)
   const [requestId, setRequestId] = useState('')
   const transfer = useMutation({
     mutationFn: async (destinationOwnerId: string) => {
       const result = await transferRepository({
-        data: { subject, repositoryId: id, sourceOwnerId: ownerId, destinationOwnerId, requestId },
+        data: {
+          subject,
+          repositoryId: id,
+          sourceOwnerId: ownerId,
+          destinationOwnerId,
+          requestId,
+          expectedVersion,
+        },
       })
       if (result.status !== 'ok')
         throw Error(
@@ -70,6 +80,7 @@ export function RepositorySettings({
             : '移轉失敗，請重新核對來源、名稱與封存狀態。',
         )
     },
+    onError: () => client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
     onSuccess: async (_, destination) => {
       setMode(undefined)
       await onTransfer(destination)
@@ -94,7 +105,8 @@ export function RepositorySettings({
     mutationFn: (
       operation:
         { action: 'rename'; name: string } | { action: Exclude<Action, 'rename' | 'transfer'> },
-    ) => writeRepository(ownerId, subject, { ...operation, id }),
+    ) => writeRepository(ownerId, subject, { ...operation, id, expectedVersion }),
+    onError: () => client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
     onSuccess: (_, operation) => {
       setMode(undefined)
       return Promise.all([
@@ -113,6 +125,7 @@ export function RepositorySettings({
     change.reset()
     transfer.reset()
     if (action === 'transfer') setRequestId(crypto.randomUUID())
+    setExpectedVersion(governanceVersion)
     setDraft(action === 'rename' ? name : '')
     setMode(action)
   }

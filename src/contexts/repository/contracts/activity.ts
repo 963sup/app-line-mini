@@ -17,6 +17,8 @@ export type ActivitySession = {
   id: string
   subject: string
   checkedInAt: number
+  /** Historical rows without a generation remain legacy; new sessions pin the observed Owner generation. */
+  ownerGeneration?: number
   checkedOutAt?: number
   checkInLocation?: ActivityLocation | null
   checkOutLocation?: ActivityLocation | null
@@ -28,11 +30,17 @@ export type ActivityInput = {
 } & (
   | { action: 'list'; member?: string; from?: number; until?: number }
   | { action: 'participation'; member?: string; from?: number; until?: number }
-  | { action: 'check-in'; requestId: string; location?: ActivityLocation | null }
+  | {
+      action: 'check-in'
+      requestId: string
+      expectedOwnerGeneration?: number
+      location?: ActivityLocation | null
+    }
   | {
       action: 'check-out'
       requestId: string
       sessionId: string
+      expectedOwnerGeneration?: number
       location?: ActivityLocation | null
     }
 )
@@ -52,6 +60,7 @@ export type ActivityResult =
   | {
       status: 'ok'
       archived: boolean
+      ownerGeneration: number
       canManage: boolean
       current: ActivitySession | null | undefined
       sessions: ActivitySession[]
@@ -82,6 +91,9 @@ export function parseActivity(input: ActivityInput, isOrganizationId: (value: st
     (input.action !== 'check-in' && input.action !== 'check-out') ||
     typeof input.requestId !== 'string' ||
     !uuid.test(input.requestId) ||
+    (input.expectedOwnerGeneration !== undefined &&
+      (!Number.isSafeInteger(input.expectedOwnerGeneration) ||
+        input.expectedOwnerGeneration < 0)) ||
     (input.action === 'check-out' &&
       (typeof input.sessionId !== 'string' || !/^[0-9a-f]{64}$/.test(input.sessionId)))
   )

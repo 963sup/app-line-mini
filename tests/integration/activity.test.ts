@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
+import { activityAccess } from '../../src/contexts/repository/contracts/application.ts'
 import { firestoreTest } from '../support/firestore.ts'
 import { activity } from '../../src/infrastructure/persistence/repository/firestore/activity.server.ts'
 import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
@@ -25,7 +27,8 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
   const run = (subject: string, input: Parameters<typeof activity>[4]) =>
     activity(
       db,
-      async () => (allowed ? { canManage: subject === 'manager', archived } : undefined),
+      async () =>
+        allowed ? { canManage: subject === 'manager', archived, ownerGeneration: 0 } : undefined,
       bus,
       subject,
       input,
@@ -36,6 +39,15 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
   assert.equal(attempts.filter(({ status }) => status === 'ok').length, 1)
   const winner = attempts[0].status === 'ok' ? a : b
   assert.equal((await run('member', winner)).status, 'ok')
+  assert.equal(
+    (
+      await run('member', {
+        ...winner,
+        location: { latitude: 25, longitude: 121, accuracy: 5, capturedAt: 1 },
+      })
+    ).status,
+    'conflict',
+  )
 
   const list = { ...scope, action: 'list' } as const
   const entered = await run('member', list)
@@ -94,4 +106,115 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
   assert.equal((await run('member', { ...a, requestId: 'new' })).status, 'conflict')
   allowed = false
   assert.equal((await run('member', list)).status, 'forbidden')
+})
+
+test('進行中場次阻止容器封存與移轉，完成後才可治理；歸屬世代隔離舊收據', async (t) => {
+  const db = firestoreTest(t)
+  const ownerId = 'organization:sample'
+  const subject = 'member'
+  const repositoryId = 'repo'
+  const scope = { ownerId, repositoryId }
+  await Promise.all([
+    db.doc('users/member').set({ displayName: 'Member' }),
+    db.doc('accounts/' + ownerId).set({ version: 1, members: [subject], directOwners: [subject] }),
+  ])
+  const store = firestoreRepositories(db)
+  assert.ok(
+    await store.create(
+      { id: repositoryId, name: 'Repo', owner: { id: ownerId, kind: 'Organization' } },
+      subject,
+      1,
+    ),
+  )
+  const bus = firestoreEventBus(db, [])
+  const run = (input: Parameters<typeof activity>[4]) =>
+    activity(
+      db,
+      async (tx) => activityAccess(ownerId, await store.permission(tx, repositoryId, subject)),
+      bus,
+      subject,
+      input,
+    )
+  const start = { ...scope, action: 'check-in', requestId: 'start' } as const
+  const transfer = {
+    repositoryId,
+    subject,
+    sourceOwnerId: ownerId,
+    destinationOwnerId: subject,
+    requestId: 'transfer',
+  }
+  assert.equal((await run(start)).status, 'ok')
+  const list = await run({ ...scope, action: 'list' })
+  assert.ok('current' in list && list.current)
+  const checkout = {
+    ...scope,
+    action: 'check-out',
+    requestId: 'finish',
+    sessionId: list.current.id,
+  } as const
+  assert.equal(await store.setArchived(ownerId, repositoryId, true, 1), false)
+  assert.equal(await store.transfer(transfer, 1, null), false)
+  assert.equal((await store.read(repositoryId))?.archived, false)
+  assert.equal((await run(checkout)).status, 'ok')
+  assert.equal(await store.setArchived(ownerId, repositoryId, true, 1), true)
+  assert.equal((await run(checkout)).status, 'ok')
+  assert.equal((await run({ ...start, requestId: 'new' })).status, 'conflict')
+  assert.equal(await store.setArchived(ownerId, repositoryId, false, 1), true)
+  assert.equal(await store.transfer(transfer, 1, null), true)
+  assert.equal(
+    await store.transfer(
+      { ...transfer, requestId: 'back', sourceOwnerId: subject, destinationOwnerId: ownerId },
+      null,
+      1,
+    ),
+    true,
+  )
+  assert.equal((await run(start)).status, 'conflict')
+  assert.equal((await run(checkout)).status, 'conflict')
+  assert.equal(
+    (await run({ ...start, requestId: 'delayed-new-id', expectedOwnerGeneration: 0 })).status,
+    'conflict',
+  )
+  assert.equal(
+    (await run({ ...start, requestId: 'new-generation', expectedOwnerGeneration: 2 })).status,
+    'ok',
+  )
+  const next = await run({ ...scope, action: 'list' })
+  assert.ok('current' in next && next.current)
+  assert.notEqual(next.current.id, checkout.sessionId)
+  assert.equal((await run({ ...checkout, requestId: 'late' })).status, 'conflict')
+  assert.equal(
+    (await run({ ...checkout, requestId: 'finish-next', sessionId: next.current.id })).status,
+    'ok',
+  )
+})
+
+test('封存與新場次並行，不能同時成立', async (t) => {
+  const db = firestoreTest(t)
+  const ownerId = 'organization:sample'
+  const subject = 'member'
+  const repositoryId = 'repo'
+  await db
+    .doc('accounts/' + ownerId)
+    .set({ version: 1, members: [subject], directOwners: [subject] })
+  const store = firestoreRepositories(db)
+  assert.ok(
+    await store.create(
+      { id: repositoryId, name: 'Repo', owner: { id: ownerId, kind: 'Organization' } },
+      subject,
+      1,
+    ),
+  )
+  const [start, archive] = await Promise.all([
+    activity(
+      db,
+      async (tx) => activityAccess(ownerId, await store.permission(tx, repositoryId, subject)),
+      firestoreEventBus(db, []),
+      subject,
+      { ownerId, repositoryId, action: 'check-in', requestId: 'start' },
+    ),
+    store.setArchived(ownerId, repositoryId, true, 1),
+  ])
+  assert.notEqual(start.status === 'ok', archive)
+  assert.equal((await store.read(repositoryId))?.archived, archive)
 })

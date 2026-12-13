@@ -14,8 +14,9 @@ export function contentFileReferences(db: Firestore) {
         Revision | undefined
       return result?.repositoryId === repositoryId ? result : undefined
     },
-    async hasFiles(transaction: Transaction, repositoryId: string) {
-      for (const collection of [files, revisions]) {
+    /** Any retained Content fact prevents container deletion, including withdrawn/old-generation announcements. */
+    async hasRepositoryContent(transaction: Transaction, repositoryId: string) {
+      for (const collection of [files, revisions, db.collection('contentAnnouncements')]) {
         const result = await transaction.get(
           collection.where('repositoryId', '==', repositoryId).limit(1),
         )

@@ -18,6 +18,7 @@
   "milestones",
   "repositories",
   "repositoryActionAttempts",
+  "repositoryCreationReceipts",
   "repositoryEventDeliveries",
   "repositoryEventRetryCursors",
   "repositoryLabelNames",

@@ -705,6 +705,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
           subject={subject}
           ownerId={selection.ownerId}
           id={selection.repositoryId}
+          governanceVersion={selection.repository.governanceVersion ?? 0}
           name={selection.repository.name}
           owners={owners}
           archived={!!selection.repository.archived}
@@ -719,6 +720,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
             subject={subject}
             ownerId={selection.ownerId}
             id={selection.repositoryId}
+            governanceVersion={selection.repository.governanceVersion ?? 0}
             field="description"
             address={selection.repository.description}
             archived={!!selection.repository.archived}
@@ -727,6 +729,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
             subject={subject}
             ownerId={selection.ownerId}
             id={selection.repositoryId}
+            governanceVersion={selection.repository.governanceVersion ?? 0}
             address={selection.repository.address}
             addressCenter={selection.repository.addressCenter}
             addressRadiusMeters={selection.repository.addressRadiusMeters}

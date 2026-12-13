@@ -103,7 +103,12 @@ function AuthorizedAttendance({ ownerId, repositoryId, subject, archived }: Atte
 
   const submit = (action: Command['action']) => {
     if (disabled || (action === 'check-out' ? !current : current)) return
-    const identity = { ownerId, repositoryId, requestId: crypto.randomUUID() }
+    const identity = {
+      ownerId,
+      repositoryId,
+      requestId: crypto.randomUUID(),
+      expectedOwnerGeneration: data.ownerGeneration,
+    }
     change.mutate(
       retry?.action === action
         ? retry

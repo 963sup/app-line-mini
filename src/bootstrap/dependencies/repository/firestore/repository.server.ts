@@ -13,6 +13,8 @@ import {
   prepareRepositorySubscriptionRemoval,
   repositoryWatchers,
 } from '../../../operations/notification/remove-repository-subscriptions.server.ts'
+import { repositoryHasFinancialFacts } from '../../../../infrastructure/persistence/finance/firestore/expense-claim.server.ts'
+import { repositoryHasSchedule } from '../../../../infrastructure/persistence/schedule/firestore/appointment.server.ts'
 import { repositoryHasContracts } from '../../../operations/contract/repository-dependencies.server.ts'
 import { prepareProjectRepositoryUnlink } from '../../../operations/project/repository-links.server.ts'
 
@@ -34,6 +36,8 @@ export function firestoreRepositories(db: Firestore) {
     prepareRepositorySubscriptionRemoval,
     prepareProjectRepositoryUnlink,
     repositoryHasContracts,
-    hasFiles: contentFileReferences(db).hasFiles,
+    repositoryHasFinancialFacts,
+    repositoryHasSchedule,
+    hasRepositoryContent: contentFileReferences(db).hasRepositoryContent,
   })
 }

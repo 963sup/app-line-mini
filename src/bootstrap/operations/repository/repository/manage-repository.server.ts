@@ -51,8 +51,16 @@ async function updateMetadata(
             actor.subject,
             command.addressRadiusMeters,
             command.addressCenter,
+            command.target.expectedVersion,
           )
-        : store.setDescription(ownerId, id, command.description, version, actor.subject),
+        : store.setDescription(
+            ownerId,
+            id,
+            command.description,
+            version,
+            actor.subject,
+            command.target.expectedVersion,
+          ),
   )
 }
 
@@ -62,12 +70,12 @@ export function manageRepositoryForActor(actor: Principal, command: Management) 
   switch (command.action) {
     case 'delete':
       return changeResource(actor, target, (store, owner, id, version) =>
-        store.remove(owner, id, version),
+        store.remove(owner, id, version, target.expectedVersion),
       )
     case 'archive':
     case 'unarchive':
       return changeResource(actor, target, (store, owner, id, version) =>
-        store.setArchived(owner, id, command.action === 'archive', version),
+        store.setArchived(owner, id, command.action === 'archive', version, target.expectedVersion),
       )
     case 'set-description':
     case 'set-address':
@@ -76,7 +84,7 @@ export function manageRepositoryForActor(actor: Principal, command: Management) 
       const name = repositoryName(command.name)
       if (!name) return { status: 'invalid' } as const
       return changeResource(actor, target, (store, owner, id, version) =>
-        store.rename(owner, id, name, version),
+        store.rename(owner, id, name, version, target.expectedVersion),
       )
     }
   }

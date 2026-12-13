@@ -78,6 +78,9 @@ test('Repository 移轉保留來源與收錄，清除導覽與授權，舊意圖
   assert.deepEqual((await store.read('r'))?.teamReads, [])
   assert.equal((await move()).status, 'conflict')
   assert.equal((await store.read('r'))?.ownerId, 'a')
+  assert.equal(await transfer({ ...intent, requestId: 'second-move' }, null, 2), true)
+  assert.equal((await move()).status, 'conflict')
+  assert.equal((await store.read('r'))?.ownerGeneration, 3)
 
   const empty = { id: 'empty', name: 'Empty', owner: { id: 'a', kind: 'User' } } as const
   assert.ok(await store.create(empty, 'a'))
@@ -90,6 +93,12 @@ test('Repository 移轉保留來源與收錄，清除導覽與授權，舊意圖
     ['labels', { deleted: false }],
     ['milestones', { state: 'open' }],
     ['fileRevisions', {}],
+    ['contentAnnouncements', {}],
+    ['financeExpenseClaims', {}],
+    ['financeBudgets', {}],
+    ['financeDisbursements', {}],
+    ['scheduleAppointments', {}],
+    ['scheduleCalendarEntries', {}],
     ['contracts', {}],
     ['wikiPages', {}],
   ] as const) {
@@ -100,4 +109,10 @@ test('Repository 移轉保留來源與收錄，清除導覽與授權，舊意圖
     await record.delete()
     assert.equal(await store.remove('a', 'empty'), true)
   }
+  await db
+    .doc('repositories/legacy')
+    .set({ ownerId: 'a', name: 'Legacy', nameKey: 'legacy', archived: false })
+  await db.doc('repositories/legacy/actionRuns/run').set({ status: 'completed' })
+  assert.equal(await store.remove('a', 'legacy'), false)
+  assert.equal((await db.doc('repositories/legacy/actionRuns/run').get()).exists, true)
 })

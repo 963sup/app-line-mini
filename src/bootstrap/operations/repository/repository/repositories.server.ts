@@ -21,7 +21,7 @@ async function repositoryScope(subject: string, ownerId: string) {
 
 export async function createRepository(
   { subject }: Principal,
-  { ownerId, name }: { ownerId: string; name: string },
+  { ownerId, name, requestId }: { ownerId: string; name: string; requestId?: string },
 ) {
   if (!isAccountId(ownerId) || !repositoryName(name)) return { status: 'invalid' } as const
   const scope = await repositoryScope(subject, ownerId)
@@ -30,8 +30,9 @@ export async function createRepository(
     id: ownerId,
     kind: scope.personal ? 'User' : 'Organization',
   })
-  return (await scope.store.create(repo, subject, scope.version))
-    ? ({ status: 'ok', repository: { id: repo.id, name: repo.name } } as const)
+  const created = await scope.store.create(repo, subject, scope.version, requestId)
+  return created
+    ? ({ status: 'ok', repository: created } as const)
     : ({ status: 'conflict' } as const)
 }
 

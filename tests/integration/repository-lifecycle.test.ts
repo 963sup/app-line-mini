@@ -11,15 +11,21 @@ test('Repository 寫入保護歸屬、名稱唯一與庫內資源', async (t) =>
   await db.doc('users/owner').set({ displayName: 'owner' })
   const store = firestoreRepositories(db)
   const owner = { id: 'owner', kind: 'User' } as const
-  assert.equal(await store.create({ id: 'repo', name: 'Original', owner }, owner.id), true)
-  assert.equal(await store.create({ id: 'other', name: 'Taken', owner }, owner.id), true)
+  assert.deepEqual(await store.create({ id: 'repo', name: 'Original', owner }, owner.id), {
+    id: 'repo',
+    name: 'Original',
+  })
+  assert.deepEqual(await store.create({ id: 'other', name: 'Taken', owner }, owner.id), {
+    id: 'other',
+    name: 'Taken',
+  })
   assert.equal(await store.rename('different-owner', 'repo', 'Unauthorized'), false)
   assert.equal(await store.remove('different-owner', 'repo'), false)
   assert.equal(await store.rename(owner.id, 'repo', 'TAKEN'), false)
   assert.equal(await store.rename(owner.id, 'repo', 'Renamed'), true)
   assert.deepEqual(
     (await store.list(owner.id, owner.id)).find((repo) => repo.id === 'repo'),
-    { id: 'repo', name: 'Renamed' },
+    { id: 'repo', name: 'Renamed', governanceVersion: 1 },
   )
   await db.doc('issues/issue').set({ repositoryId: 'repo', number: 1, title: 'Existing issue' })
   assert.equal(await store.remove(owner.id, 'repo'), false)
@@ -56,7 +62,7 @@ test('封存使 Repository 唯讀，解除後可寫且過期 Owner 版本無效'
   assert.equal(await store.setArchived(ownerId, 'repo', true, 2), true)
   assert.equal(await store.setArchived(ownerId, 'repo', true, 2), true)
   assert.deepEqual(await store.list(ownerId, subject), [
-    { id: 'repo', name: 'Existing', archived: true },
+    { id: 'repo', name: 'Existing', archived: true, governanceVersion: 1 },
   ])
   assert.deepEqual(await issues.list(scope), [original])
   assert.equal(await store.rename(ownerId, 'repo', 'Rename blocked', 2), false)
@@ -191,4 +197,94 @@ test('Issue 詳情只讀取指定庫內編號的證據、關係與歷史，清�
     [['r', 2]],
   )
   assert.deepEqual(after.evidence, detail[0].evidence)
+})
+
+test('容器建立意圖與名稱獨立，並行重送、改名、移轉、撤權、刪除均不重建', async (t) => {
+  const db = firestoreTest(t)
+  const actor = 'a'
+  const owner = { id: 'organization:org', kind: 'Organization' } as const
+  await Promise.all([
+    db.doc('users/a').set({ displayName: 'a' }),
+    db.doc('accounts/' + owner.id).set({ version: 1, members: [actor], directOwners: [actor] }),
+  ])
+  const store = firestoreRepositories(db)
+  const create = (id: string, name = 'Original', version = 1, requestId = 'intent') =>
+    store.create({ id, name, owner }, actor, version, requestId)
+  const results = await Promise.all([create('first'), create('second')])
+  assert.ok(results[0])
+  assert.deepEqual(results[0], results[1])
+  const original = results[0].id
+  assert.equal((await db.collection('repositories').get()).size, 1)
+  assert.equal((await db.collection('repositoryVersionControls').get()).size, 1)
+  assert.equal((await db.collection('repositoryCreationReceipts').get()).size, 1)
+  assert.equal(await create('different', 'Different'), false)
+  assert.equal(await store.rename(owner.id, original, 'Renamed', 1, 0), true)
+  assert.deepEqual(await create('retry'), { id: original, name: 'Renamed' })
+  await db
+    .doc('accounts/' + owner.id)
+    .update({ version: 2, members: ['other'], directOwners: ['other'] })
+  assert.equal(await create('revoked'), false)
+  await db
+    .doc('accounts/' + owner.id)
+    .update({ version: 3, members: [actor], directOwners: [actor] })
+  const move = {
+    repositoryId: original,
+    subject: actor,
+    sourceOwnerId: owner.id,
+    destinationOwnerId: actor,
+    requestId: 'move',
+    expectedVersion: 1,
+  }
+  assert.equal(await store.transfer(move, 3, null), true)
+  assert.equal(await create('moved', 'Original', 3), false)
+  assert.equal(
+    await store.transfer(
+      {
+        ...move,
+        requestId: 'back',
+        sourceOwnerId: actor,
+        destinationOwnerId: owner.id,
+        expectedVersion: 2,
+      },
+      null,
+      3,
+    ),
+    true,
+  )
+  assert.equal(await create('returned', 'Original', 3), false)
+  assert.equal(await store.remove(owner.id, original, 3, 3), true)
+  assert.equal(await create('deleted', 'Original', 3), false)
+  assert.equal((await db.collection('repositories').get()).size, 0)
+  assert.equal((await db.collection('repositoryCreationReceipts').get()).size, 1)
+  assert.deepEqual(await create('new', 'Original', 3, 'new-intent'), {
+    id: 'new',
+    name: 'Original',
+  })
+})
+
+test('容器治理版本拒絕過期畫面與並行覆寫，歸屬版本不能替代資源版本', async (t) => {
+  const db = firestoreTest(t)
+  await db.doc('users/a').set({ displayName: 'a' })
+  const store = firestoreRepositories(db)
+  assert.ok(
+    await store.create({ id: 'r', name: 'Original', owner: { id: 'a', kind: 'User' } }, 'a'),
+  )
+  const results = await Promise.all([
+    store.rename('a', 'r', 'First', undefined, 0),
+    store.setDescription('a', 'r', 'Second', undefined, 'a', 0),
+  ])
+  assert.equal(results.filter(Boolean).length, 1)
+  const after = await store.read('r')
+  assert.equal(after?.governanceVersion, 1)
+  assert.equal(
+    await store.setAddress('a', 'r', 'Old address', undefined, 'a', null, null, 0),
+    false,
+  )
+  assert.equal(await store.setArchived('a', 'r', true, undefined, 0), false)
+  assert.equal(await store.remove('a', 'r', undefined, 0), false)
+  assert.deepEqual(await store.read('r'), after)
+  assert.equal(await store.setArchived('a', 'r', true, undefined, 1), true)
+  assert.equal(await store.setArchived('a', 'r', false, undefined, 1), false)
+  assert.equal(await store.setArchived('a', 'r', false, undefined, 2), true)
+  assert.equal((await store.read('r'))?.governanceVersion, 3)
 })

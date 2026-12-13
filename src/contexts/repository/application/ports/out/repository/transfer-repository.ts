@@ -4,6 +4,7 @@ export type TransferIntent = {
   sourceOwnerId: string
   destinationOwnerId: string
   requestId: string
+  expectedVersion?: number
 }
 export type Transfer = (
   intent: TransferIntent,

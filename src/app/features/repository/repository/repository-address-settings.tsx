@@ -15,6 +15,7 @@ export function RepositoryAddressSettings({
   subject,
   ownerId,
   id,
+  governanceVersion,
   address,
   addressCenter,
   addressRadiusMeters,
@@ -24,6 +25,7 @@ export function RepositoryAddressSettings({
   subject: string
   ownerId: string
   id: string
+  governanceVersion: number
   field?: 'address' | 'description'
   address?: string
   addressCenter?: string
@@ -33,6 +35,7 @@ export function RepositoryAddressSettings({
   const label = field === 'address' ? '地址' : '描述'
   const client = useQueryClient()
   const [draft, setDraft] = useState<string>()
+  const [expectedVersion, setExpectedVersion] = useState(governanceVersion)
   const [mapOpen, setMapOpen] = useState(false)
   const [fenceEnabled, setFenceEnabled] = useState(false)
   const [radius, setRadius] = useState('')
@@ -57,12 +60,14 @@ export function RepositoryAddressSettings({
           ? {
               action: 'set-address',
               id,
+              expectedVersion,
               address: value,
               addressCenter: centerValue,
               addressRadiusMeters: radiusMeters,
             }
-          : { action: 'set-description', id, description: value },
+          : { action: 'set-description', id, description: value, expectedVersion },
       ),
+    onError: () => client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
     onSuccess: async () => {
       await Promise.all([
         client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
@@ -92,6 +97,7 @@ export function RepositoryAddressSettings({
             className="w-fit disabled:opacity-50"
             disabled={archived}
             onClick={() => {
+              setExpectedVersion(governanceVersion)
               setDraft(address ?? '')
               setFenceEnabled(addressRadiusMeters !== undefined)
               setRadius(String(addressRadiusMeters ?? 500))

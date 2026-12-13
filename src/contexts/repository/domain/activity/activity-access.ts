@@ -8,10 +8,16 @@ export function activityAccess(
         ownerId: string
         owner: boolean
         archived: boolean
+        ownerGeneration: number
       }
     | undefined
     | null,
 ) {
   if (!access?.canRead || !access.organizationMember || access.ownerId !== ownerId) return
-  return { canManage: access.owner, archived: access.archived }
+  return {
+    ownerId: access.ownerId,
+    canManage: access.owner,
+    archived: access.archived,
+    ownerGeneration: access.ownerGeneration,
+  }
 }

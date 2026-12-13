@@ -8,11 +8,19 @@ import { coordinates } from '../../../../../core/resource/coordinates.ts'
 import { organizationScope, isOrganizationId } from '../../../../account/contracts/index.ts'
 import { repositoryAddress } from '../../../domain/repository/repository.ts'
 
-const target = { id, organizationId: v.optional(v.custom<string>(isOrganizationId)) }
+const target = {
+  id,
+  organizationId: v.optional(v.custom<string>(isOrganizationId)),
+  expectedVersion: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
+}
 
 function parseRepositoryManagement(value: unknown) {
   const { action, id } = resourceFields(value, ['action', 'id'])
-  const target = { id, ...organizationScope(value) }
+  const expectedVersion =
+    value && typeof value === 'object' && 'expectedVersion' in value
+      ? (value.expectedVersion as number | undefined)
+      : undefined
+  const target = { id, ...organizationScope(value), expectedVersion }
   if (action === 'delete' || action === 'archive' || action === 'unarchive')
     return { action, target } as const
   if (action === 'set-description') {

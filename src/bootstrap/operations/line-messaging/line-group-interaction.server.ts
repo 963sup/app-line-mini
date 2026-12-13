@@ -8,13 +8,13 @@ import {
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/group-reply.ts'
 import { resolveLineCommand } from '../../../infrastructure/integrations/line/messaging/group/group-command.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
-import { withFirestoreTransactionScope } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import { firestoreTransaction } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import type { LineGroupMessage } from '../../../infrastructure/integrations/line/messaging/group/group-events.ts'
 import { openInbox } from '../../../infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
 import { lineGroupBindings } from '../../../infrastructure/persistence/interaction/firestore/line-group-bindings.server.ts'
 import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
-import { readRepositoryScopeState } from '../repository/collaboration.server.ts'
 import {
   authorizeRepositoryAttendance,
   recordRepositoryAttendance,
@@ -23,11 +23,9 @@ import {
 const groupOperations = {
   attendance: {
     async authorize(scope: TransactionScope, subject: string, binding: GroupBinding) {
-      return authorizeBoundAttendance(binding, {
-        repository: () => readRepositoryScopeState(scope, binding.resource.id),
-        attendance: () =>
-          authorizeRepositoryAttendance(scope, binding.resource.id, subject, binding.ownerId),
-      })
+      return authorizeBoundAttendance(binding, () =>
+        authorizeRepositoryAttendance(scope, binding.resource.id, subject, binding.ownerId),
+      )
     },
     record: recordRepositoryAttendance,
   },
@@ -66,40 +64,39 @@ export async function handleLineGroupInteraction(
     digest.slice(20, 32),
   ].join('-')
 
-  const committed = await db.runTransaction((tx) =>
-    withFirestoreTransactionScope(db, tx, (scope) =>
-      commitLineGroupInteraction(
-        command,
-        { eventId, groupId, subject, occurredAt: timestamp },
-        {
-          exists: () => bindings.hasInteraction(tx, destination, eventId),
-          bindings: () => bindings.forGroup(groupId, tx),
-          isPresent: (binding) => bindings.isPresent(binding, tx),
-          authorize: (binding) => operation.authorize(scope, subject!, binding),
-          perform: ({ resource, ownerId }, access) =>
-            operation.record(scope, access, events, subject!, {
-              ...(command.action === 'check-out'
-                ? { action: 'check-out' as const, requestedAt: timestamp }
-                : { action: 'check-in' as const }),
-              repositoryId: resource.id,
-              ownerId,
-              requestId,
-              location: null,
-            }),
-          record: (entry) => bindings.recordInteraction(tx, destination, entry),
-          stageReply: (outcome) =>
-            inbox.stageReply(
-              tx,
-              destination,
-              eventId,
-              replyToken,
-              lineGroupReply(command, outcome),
-              receivedAt,
-            ),
-        },
-      ),
-    ),
-  )
+  const committed = await firestoreUnitOfWork(db).run((scope) => {
+    const { transaction: tx } = firestoreTransaction(scope)
+    return commitLineGroupInteraction(
+      command,
+      { eventId, groupId, subject, occurredAt: timestamp },
+      {
+        exists: () => bindings.hasInteraction(tx, destination, eventId),
+        bindings: () => bindings.forGroup(groupId, tx),
+        isPresent: (binding) => bindings.isPresent(binding, tx),
+        authorize: (binding) => operation.authorize(scope, subject!, binding),
+        perform: ({ resource, ownerId }, access) =>
+          operation.record(scope, access, events, subject!, {
+            ...(command.action === 'check-out'
+              ? { action: 'check-out' as const, requestedAt: timestamp }
+              : { action: 'check-in' as const }),
+            repositoryId: resource.id,
+            ownerId,
+            requestId,
+            location: null,
+          }),
+        record: (entry) => bindings.recordInteraction(tx, destination, entry),
+        stageReply: (outcome) =>
+          inbox.stageReply(
+            tx,
+            destination,
+            eventId,
+            replyToken,
+            lineGroupReply(command, outcome),
+            receivedAt,
+          ),
+      },
+    )
+  })
   if (committed?.event) await events.dispatch(committed.event)
   return committed?.replyId
 }

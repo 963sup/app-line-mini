@@ -50,6 +50,7 @@ const listOutput = v.union([
   v.object({
     status: v.literal('ok'),
     archived: v.boolean(),
+    ownerGeneration: v.number(),
     canManage: v.boolean(),
     current: v.union([v.nullable(session), v.undefined()]),
     sessions: v.array(session),
@@ -83,6 +84,7 @@ const actions = {
       v.object({
         ...scope,
         requestId: id,
+        expectedOwnerGeneration: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
         location: v.optional(v.nullable(location)),
         action: v.literal('check-in'),
       }),
@@ -95,6 +97,7 @@ const actions = {
       v.object({
         ...scope,
         requestId: id,
+        expectedOwnerGeneration: v.optional(v.pipe(v.number(), v.safeInteger(), v.minValue(0))),
         sessionId: id,
         location: v.optional(v.nullable(location)),
         action: v.literal('check-out'),

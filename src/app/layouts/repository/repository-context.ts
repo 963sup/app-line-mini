@@ -6,6 +6,7 @@ export const RepositoryPageContext = createContext<{
   repositoryId: string
   name: string
   description?: string
+  governanceVersion: number
   address?: string
   addressCenter?: string
   addressRadiusMeters?: number

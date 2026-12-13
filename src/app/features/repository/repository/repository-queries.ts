@@ -6,6 +6,7 @@ export type RepositoryDirectoryEntry = {
   id: string
   name: string
   description?: string
+  governanceVersion?: number
   address?: string
   addressCenter?: string
   addressRadiusMeters?: number
@@ -15,17 +16,18 @@ export type RepositoryDirectoryEntry = {
   visibility?: { visible: boolean; version: number }
 }
 type Operation =
-  | { action: 'create'; name: string }
-  | { action: 'rename'; id: string; name: string }
-  | { action: 'set-description'; id: string; description: string | null }
+  | { action: 'create'; name: string; requestId: string }
+  | { action: 'rename'; id: string; name: string; expectedVersion: number }
+  | { action: 'set-description'; id: string; description: string | null; expectedVersion: number }
   | {
       action: 'set-address'
       id: string
+      expectedVersion: number
       address: string | null
       addressCenter: string | null
       addressRadiusMeters: number | null
     }
-  | { action: 'delete' | 'archive' | 'unarchive'; id: string }
+  | { action: 'delete' | 'archive' | 'unarchive'; id: string; expectedVersion: number }
 
 export async function writeRepository(ownerId: string, subject: string, operation: Operation) {
   const creating = operation.action === 'create'
@@ -34,7 +36,9 @@ export async function writeRepository(ownerId: string, subject: string, operatio
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(
-      creating ? { ownerId, name: operation.name } : { organizationId, ...operation },
+      creating
+        ? { ownerId, name: operation.name, requestId: operation.requestId }
+        : { organizationId, ...operation },
     ),
   })
   if (!response.ok) throw response

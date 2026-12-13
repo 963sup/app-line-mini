@@ -114,7 +114,7 @@ scopedTest(
     await expect(page.getByRole('heading', { name: renamed, exact: true })).toBeVisible()
     await expect(page.getByRole('region', { name: 'Repository 設定' })).toBeVisible()
     expect((await (await page.request.get(listUrl)).json()).repositories).toEqual([
-      { id, name: renamed },
+      { id, name: renamed, governanceVersion: 1 },
     ])
 
     await page.getByRole('button', { name: '封存 Repository', exact: true }).click()
@@ -146,6 +146,59 @@ scopedTest(
     await expect(page.getByRole('button', { name: '建立程式庫', exact: true })).toBeEnabled()
     expect((await (await page.request.get(listUrl)).json()).repositories).toEqual([])
     expect((await page.request.get(issuesPath)).status()).toBe(404)
+  },
+)
+
+scopedTest(
+  '建立意圖回應遺失、改名、過期治理與刪除後重送',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const ownerId = await readAccountId(page.request, new URL(baseURL!).origin)
+    const headers = { origin: new URL(baseURL!).origin }
+    const name = 'creation-' + crypto.randomUUID()
+    const intent = { ownerId, name, requestId: crypto.randomUUID() }
+    const create = (data = intent) => page.request.post('/api/repository/', { headers, data })
+    const [first, replay] = await Promise.all([create(), create()])
+    expect(first.ok()).toBe(true)
+    expect(replay.ok()).toBe(true)
+    const original = await first.json()
+    expect(await replay.json()).toEqual(original)
+    const id = original.repository.id
+    const manage = (action: string, expectedVersion: number, fields = {}) =>
+      page.request.post('/api/repository/manage', {
+        headers,
+        data: { id, action, expectedVersion, ...fields },
+      })
+    expect((await create({ ...intent, name: name + '-different' })).status()).toBe(409)
+    expect((await manage('rename', 0, { name: name + '-renamed' })).ok()).toBe(true)
+    expect((await manage('set-description', 0, { description: 'stale' })).status()).toBe(409)
+    expect((await create()).ok()).toBe(true)
+    expect((await (await create()).json()).repository).toEqual({
+      id,
+      name: name + '-renamed',
+    })
+    const listing = await page.request.get('/api/repository/?' + new URLSearchParams({ ownerId }))
+    expect(
+      (await listing.json()).repositories.filter((row: { id: string }) => row.id === id),
+    ).toEqual([{ id, name: name + '-renamed', governanceVersion: 1 }])
+    expect((await manage('archive', 1)).ok()).toBe(true)
+    expect((await manage('unarchive', 1)).status()).toBe(409)
+    expect((await manage('unarchive', 2)).ok()).toBe(true)
+    expect((await manage('delete', 3)).ok()).toBe(true)
+    expect((await create()).status()).toBe(409)
+    const fresh = await create({ ...intent, requestId: crypto.randomUUID() })
+    expect(fresh.ok()).toBe(true)
+    const freshId = (await fresh.json()).repository.id
+    expect(freshId).not.toBe(id)
+    expect(
+      (
+        await page.request.post('/api/repository/manage', {
+          headers,
+          data: { id: freshId, action: 'delete', expectedVersion: 0 },
+        })
+      ).ok(),
+    ).toBe(true)
   },
 )
 
