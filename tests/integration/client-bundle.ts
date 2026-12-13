@@ -86,6 +86,17 @@ assert.deepEqual(
   new Set([...guestDependencies, authenticatedShell, quickSearch]),
   'Session imports must be classified as guest, authenticated, or explicitly user-activated',
 )
+// The root entry and its session feedback must not load the destination shell or business features.
+const entry = checkGzip(
+  'Root entry static JavaScript',
+  [...shellKeys, sessionRoute, ...guestDependencies],
+  165_000,
+)
+absent(
+  'Root entry',
+  entry.modules,
+  /src\/app\/(?:layouts\/mini-app\/mini-app-shell\.tsx|features\/account\/directory\/|pages\/global\/home-page\.tsx)/,
+)
 const homeKeys = [
   ...shellKeys,
   sessionRoute,
@@ -101,7 +112,7 @@ const authenticated = checkGzip(
 
 // Inspect emitted module membership, not only filenames or the number of chunks.
 const dialogsOnly =
-  /src\/app\/features\/(?:explore\/search\/quick-search|account\/profile\/status-dialog)\.tsx$|src\/routes\/_mini-app\/-quick-search\.tsx$/
+  /src\/app\/features\/(?:explore\/search\/quick-search|account\/profile\/status-dialog|account\/ownership\/create-owner-account)\.tsx$|src\/routes\/_mini-app\/-quick-search\.tsx$/
 const interactionOnly =
   /(?:src\/app\/features\/repository\/(?:issue-template\/|issue\/issue-template|repository\/repository-creation-dialog)|src\/app\/features\/account\/achievement\/|src\/app\/features\/conversation\/conversation\/(?:conversation-calendar|digest-settings|expense-evidence-form)|src\/shadcn\/components\/ui\/calendar\.tsx|node_modules\/(?:@tanstack\/(?:react-form|form-core)|react-day-picker)\/)/
 const insightsOnly =
@@ -112,6 +123,7 @@ const liveOnly =
   /(?:src\/infrastructure\/integrations\/firebase\/client\/firestore\/|node_modules\/(?:@firebase\/firestore|firebase\/firestore|@tanstack\/(?:react-db|db|db-ivm))\/)/
 for (const [label, closure] of [
   ['Runtime', runtime],
+  ['Root entry', entry],
   ['Guest', guest],
   ['Session', authenticated],
 ] as const) {

@@ -1,3 +1,4 @@
+import { resolveLineEntry } from '../../../../environments/line.ts'
 import { miniAppUrl } from './url.ts'
 import type { Liff } from '@line/liff'
 
@@ -24,10 +25,18 @@ export function referralShareUrl(accountId: string) {
   return 'https://line.me/R/share?text=' + encodeURIComponent('邀請你加入 ' + destination.href)
 }
 
-/** 外部瀏覽器回到官方入口時保留原站內目的地與推薦參數。 */
+/** Build a fresh official LIFF URL with the application destination, not old OAuth credentials. */
 export function openCurrentMiniApp(location: Pick<Location, 'pathname' | 'search' | 'hash'>) {
   const params = new URLSearchParams(location.search)
-  for (const key of ['code', 'state', 'liff.state', 'access_token', 'id_token']) params.delete(key)
+  const entry = resolveLineEntry(params.get('lineEntry'))
+  const protocolKey = (key: string) =>
+    key.startsWith('liff.') ||
+    ['code', 'state', 'access_token', 'id_token', 'refresh_token'].includes(key)
+  // Snapshot keys because deleting during live iteration can skip the next key.
+  for (const key of Array.from(params.keys())) if (protocolKey(key)) params.delete(key)
   const query = params.toString()
-  return miniAppUrl() + location.pathname + (query ? '?' + query : '')
+  // Application fragments (including invitation capabilities) must survive; never forward OAuth fragments.
+  const fragment = new URLSearchParams(location.hash.slice(1))
+  const hash = [...fragment.keys()].some(protocolKey) ? '' : location.hash
+  return miniAppUrl(entry) + location.pathname + (query ? '?' + query : '') + hash
 }

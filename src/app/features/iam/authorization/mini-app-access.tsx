@@ -18,11 +18,13 @@ const MockLogin = __FIREBASE_LOCAL__
 export function MiniAppAccess({
   children,
   guestContent,
+  renderNotice = (content) => content,
   onIdentityChange,
 }: {
   children: (account: MiniAppAccount, refreshSession: () => void) => ReactNode
   onIdentityChange?: () => void
   guestContent?: ReactNode
+  renderNotice?: (content: ReactNode) => ReactNode
 }) {
   const [session, setSession] = useState<
     | Awaited<ReturnType<typeof miniAppSession>>
@@ -88,64 +90,94 @@ export function MiniAppAccess({
       generation++
     }
   }, [attempt, onIdentityChange])
-  if (!session) return <p>{m.checking_line()}</p>
-  if (session.state === 'registration')
-    return (
-      <Button
-        onClick={async () => {
-          setSession(undefined)
-          try {
-            const result = await acceptReferral(session.referral)
-            if (result.state === 'authenticated') {
-              knownActor.current = result.account.id
-              onIdentityChange?.()
-            }
-            setSession(result)
-          } catch (error) {
-            setSession({ state: 'error', message: failureText(error) })
-          }
-        }}
-      >
-        {m.accept_referral()}
-      </Button>
+  if (!session)
+    return renderNotice(
+      <p role="status" className="text-muted-foreground">
+        {m.checking_line()}
+      </p>,
     )
+  if (session.state === 'registration') {
+    const referral = session.referral
+    if (!referral)
+      return renderNotice(
+        <>
+          <p>{m.line_registration_required()}</p>
+          <Button
+            onClick={() => {
+              setSession(undefined)
+              retry((n) => n + 1)
+            }}
+          >
+            {m.retry()}
+          </Button>
+        </>,
+      )
+    return renderNotice(
+      <>
+        <p>{m.line_referral_registration()}</p>
+        <Button
+          onClick={async () => {
+            setSession(undefined)
+            try {
+              const result = await acceptReferral(referral)
+              if (result.state === 'authenticated') {
+                knownActor.current = result.account.id
+                onIdentityChange?.()
+              }
+              setSession(result)
+            } catch (error) {
+              setSession({ state: 'error', message: failureText(error) })
+            }
+          }}
+        >
+          {m.accept_referral()}
+        </Button>
+      </>,
+    )
+  }
   if (session.state === 'error')
     return (
       <>
+        {renderNotice(
+          <>
+            <p role="alert">{session.message}</p>
+            <Button
+              onClick={() => {
+                if (session.recover) {
+                  setSession(undefined)
+                  void session.recover().catch((error: unknown) => {
+                    setSession({
+                      ...session,
+                      message: failureText(error),
+                    })
+                  })
+                  return
+                }
+                setSession(undefined)
+                retry((n) => n + 1)
+              }}
+            >
+              {session.recover ? m.sign_in_again_line() : m.retry()}
+            </Button>
+          </>,
+        )}
         {guestContent}
-        <p role="alert">{session.message}</p>
-        <Button
-          onClick={() => {
-            if (session.recover) {
-              setSession(undefined)
-              void session.recover().catch((error: unknown) => {
-                setSession({
-                  ...session,
-                  message: failureText(error),
-                })
-              })
-              return
-            }
-            setSession(undefined)
-            retry((n) => n + 1)
-          }}
-        >
-          {session.recover ? m.sign_in_again_line() : m.retry()}
-        </Button>
       </>
     )
   return session.state === 'authenticated' ? (
     children(session.account, () => retry((n) => n + 1))
   ) : (
     <>
-      <SessionNotice
-        state={session.state}
-        onResume={() => {
-          resumeMiniAppLogin()
-          setSession(undefined)
-          retry((n) => n + 1)
-        }}
-      />
+      {renderNotice(
+        <SessionNotice
+          state={session.state}
+          onResume={() => {
+            resumeMiniAppLogin()
+            setSession(undefined)
+            retry((n) => n + 1)
+          }}
+        />,
+      )}
       {guestContent}
     </>
   )
@@ -165,5 +197,9 @@ export function SessionNotice({
         <MockLogin />
       </Suspense>
     )
-  return <a href={openCurrentMiniApp(window.location)}>{m.open_line()}</a>
+  return (
+    <Button nativeButton={false} render={<a href={openCurrentMiniApp(window.location)} />}>
+      {m.open_line()}
+    </Button>
+  )
 }

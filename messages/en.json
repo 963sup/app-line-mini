@@ -54,6 +54,8 @@
   "language_zh": "繁體中文",
   "language_en": "English",
   "checking_line": "Checking LINE sign-in…",
+  "line_registration_required": "Register through the official LINE account: send “註冊” in the private chat, confirm, then retry here.",
+  "line_referral_registration": "Confirm the referral to create your account and continue.",
   "accept_referral": "Accept referral and create account",
   "sign_in_again_line": "Sign in to LINE again",
   "sign_in_again": "Sign in again",

@@ -8,6 +8,7 @@ import { lineVerifier } from '../../src/infrastructure/integrations/line/authent
 
 import { lineEntries, resolveLineEntry } from '../../src/environments/line.ts'
 import { miniAppUrl } from '../../src/infrastructure/integrations/line/index.ts'
+import { openCurrentMiniApp } from '../../src/infrastructure/integrations/line/mini-app/sharing.ts'
 
 test('公開 LINE 入口選擇對應 LIFF ID、Channel 與連結', () => {
   assert.equal(resolveLineEntry(null), 'miniApp')
@@ -20,6 +21,33 @@ test('公開 LINE 入口選擇對應 LIFF ID、Channel 與連結', () => {
   }
   assert.equal(new Set(Object.values(lineEntries).map(({ liffId }) => liffId)).size, 4)
   assert.notEqual(lineEntries.miniApp.channelId, lineEntries.full.channelId)
+})
+
+test('重新開啟官方入口保留目的地及邀請片段，不轉送舊 LINE 憑證', () => {
+  const invite = 'a'.repeat(64)
+  const target = new URL(
+    openCurrentMiniApp({
+      pathname: '/notifications',
+      search:
+        '?lineEntry=tall&panel=invitations&ref=referrer&code=old&state=old&liff.state=old&liff.referrer=old&access_token=old&id_token=old&refresh_token=old',
+      hash: '#invite=' + invite,
+    }),
+  )
+  assert.equal(target.origin + target.pathname, miniAppUrl('tall') + '/notifications')
+  assert.deepEqual(Object.fromEntries(target.searchParams), {
+    lineEntry: 'tall',
+    panel: 'invitations',
+    ref: 'referrer',
+  })
+  assert.equal(target.hash, '#invite=' + invite)
+  assert.equal(
+    openCurrentMiniApp({ pathname: '/home', search: '', hash: '#inbox' }),
+    miniAppUrl() + '/home#inbox',
+  )
+  assert.equal(
+    openCurrentMiniApp({ pathname: '/home', search: '', hash: '#access_token=old&id_token=old' }),
+    miniAppUrl() + '/home',
+  )
 })
 
 test('token parser 只傳回憑證', () => {

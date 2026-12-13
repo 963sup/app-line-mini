@@ -54,6 +54,8 @@
   "language_zh": "繁體中文",
   "language_en": "English",
   "checking_line": "正在確認 LINE 登入狀態…",
+  "line_registration_required": "請在 LINE 官方帳號的私聊輸入「註冊」並確認，再回到此處重試。",
+  "line_referral_registration": "確認推薦後建立帳號，即可繼續使用。",
   "accept_referral": "接受推薦並建立帳號",
   "sign_in_again_line": "重新登入 LINE",
   "sign_in_again": "重新登入",

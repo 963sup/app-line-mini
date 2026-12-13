@@ -1,4 +1,4 @@
-import { lazy, useCallback, useEffect } from 'react'
+import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   createFileRoute,
   retainSearchParams,
@@ -11,10 +11,10 @@ import {
 import { parseAccountSelectionSearch } from '../../contexts/account/contracts/client'
 import {
   MiniAppEntry,
+  MiniAppEntryPending,
   type MiniAppNavigationLinks,
   type AccountMenuLinks,
 } from '../../app/layouts/mini-app/mini-app-entry'
-import { useMiniAppContext } from '../../app/layouts/mini-app/mini-app-context'
 
 export const Route = createFileRoute('/_mini-app')({
   validateSearch: (raw): { workspace?: string; team?: string } => {
@@ -207,6 +207,7 @@ function RoutePage() {
   return (
     <MiniAppEntry
       onIdentityChange={onIdentityChange}
+      destination={EntryDestination}
       selectedAccountId={selection.workspace}
       selectedTeamId={selection.team}
       navigation={navigation}
@@ -235,25 +236,30 @@ function RoutePage() {
       accountMenu={accountMenu}
       selectAccount={selectAccount}
     >
-      <AuthenticatedOutlet />
+      <Outlet />
     </MiniAppEntry>
   )
 }
 
-/** Normalize only after the session boundary has completed LIFF initialization. Guest deep links remain available. */
-function AuthenticatedOutlet() {
-  const authenticated = Boolean(useMiniAppContext())
+/** Resolve the hydrated, SDK-restored URL before activating the authenticated shell.
+ * Keep the gate mounted across ordinary SPA navigation to preserve the session and query client.
+ */
+function EntryDestination({ children }: { children: ReactNode }) {
   const router = useRouter()
   const location = useRouterState({ select: (state) => state.location.href })
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const [ready, setReady] = useState(false)
+  const resolving = useRef(false)
   useEffect(() => {
-    if (!authenticated) return
-    // LIFF may have updated the browser URL during initialization; read the current URL, not an earlier route snapshot.
-    const url = new URL(window.location.href)
+    // The router may publish its next location before history commits. Do not
+    // start the shell or repeat the initial navigation until it settles.
+    if (!ready && resolving.current) return
+    const url = new URL(ready ? location : window.location.href, window.location.origin)
+    let changed = false
     const params = url.searchParams
-    // A primary LIFF redirect is owned by the SDK. Never carry its state into an application route.
+    // A primary LIFF redirect is owned by the SDK, not application navigation.
     if (params.has('liff.state')) return
     const selection = parseAccountSelectionSearch(router.options.parseSearch(url.search))
-    let changed = false
     for (const key of ['workspace', 'team'] as const) {
       if (params.has(key) && selection[key] === undefined) {
         params.delete(key)
@@ -268,7 +274,13 @@ function AuthenticatedOutlet() {
       } else url.pathname = '/home'
       changed = true
     }
-    if (changed) void router.navigate({ href: url.pathname + url.search + url.hash, replace: true })
-  }, [authenticated, router, location])
-  return <Outlet />
+    const href = url.pathname + url.search + url.hash
+    if (changed || (!ready && url.pathname !== pathname)) {
+      resolving.current = true
+      void router.navigate({ href, replace: true }).then(() => setReady(true))
+      return
+    }
+    setReady(true)
+  }, [router, location, pathname, ready])
+  return ready && pathname !== '/' ? children : <MiniAppEntryPending />
 }

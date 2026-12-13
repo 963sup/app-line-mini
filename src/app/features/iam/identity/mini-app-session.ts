@@ -101,14 +101,11 @@ async function authenticate(registerWithReferral?: string) {
       ? await response.json().catch(() => null)
       : null
     const referral = new URLSearchParams(window.location.search).get('ref')
-    if (
-      !registerWithReferral &&
-      response.status === 403 &&
-      body?.canRegister === true &&
-      referral &&
-      /^[a-zA-Z0-9_-]{1,128}$/.test(referral)
-    )
-      return { state: 'registration', referral } as const
+    if (!registerWithReferral && response.status === 403 && body?.canRegister === true)
+      return {
+        state: 'registration',
+        referral: referral && /^[a-zA-Z0-9_-]{1,128}$/.test(referral) ? referral : undefined,
+      } as const
     const message = [
       m.line_identity_exchange_failed({ status: response.status }),
       response.statusText,

@@ -1,9 +1,8 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
-import { CreateOwnerAccount } from '../ownership/create-owner-account'
 import { teamOptionLabels } from '../team/team-option-labels'
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { useAccountDirectory } from './account-directory'
 import { Building2, Check, ChevronsUpDown } from 'lucide-react'
 import { useIsMobile } from '../../../../shadcn/hooks/use-mobile'
@@ -21,6 +20,10 @@ import {
 } from '../../../../shadcn/components/ui/sheet'
 
 import type { TeamSummary } from '../../../../contexts/account/contracts/client'
+
+const CreateOwnerAccount = lazy(async () => ({
+  default: (await import('../ownership/create-owner-account')).CreateOwnerAccount,
+}))
 
 const labels = {
   User: m.personal_account,
@@ -131,15 +134,17 @@ export default function AccountSwitcher({
           ))}
         </div>
       )}
-      {!isPlaceholderData && (
-        <CreateOwnerAccount
-          key={selected.id}
-          selected={selected}
-          onCreated={(id) => {
-            setOpen(false)
-            onSelect(id)
-          }}
-        />
+      {open && !isPlaceholderData && (
+        <Suspense fallback={<p role="status">{m.loading()}</p>}>
+          <CreateOwnerAccount
+            key={selected.id}
+            selected={selected}
+            onCreated={(id) => {
+              setOpen(false)
+              onSelect(id)
+            }}
+          />
+        </Suspense>
       )}
     </div>
   )
