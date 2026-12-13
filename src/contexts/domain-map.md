@@ -86,22 +86,41 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 ## 統一治理模型
 
-產品以 GitHub 的個人帳戶、組織所有權、資源範圍授權與協作旅程作為優先語意參考（SHOULD）；自身來源業務規則優先於參考產品。個人使用者代表自己或在獲授權時代表組織。資源具有一個來源所有者和可追溯的作用域。Enterprise 聚合組織治理；現行 Repository 與 Project 的所有者是 User 或 Organization。[GitHub 帳戶類型](https://docs.github.com/en/get-started/learning-about-github/types-of-github-accounts) · [GitHub 資源角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
+本節是 **Unified Resource Governance Contract（統一資源治理契約）** 的唯一共同權威，衍生自根目錄的 Ownership、Responsibility、Dependency、Consistency、Authorization 與 Contract 公理。RG-01～RG-08 適用所有 Context 的業務資源及操作，不限定資料庫、介面或傳輸。來源章程、模型與具名 Operation 契約決定各資源實際支援的能力、角色、合法轉移與保存義務。
+
+以下規則是治理目標，不是現行所有操作已符合的證明。既有可觀察契約仍須相容；已知差距由來源權責方記錄與驗收，尚未核定的業務政策不得因本節自動啟用。統一的是語義、可觀察保障與取證責任，不是 Aggregate、Schema、共用基類、CRUD 引擎或全域狀態機。
+
+產品以 GitHub 的帳戶、組織治理及協作旅程作為優先語意參考（SHOULD）；採用前以來源必要需求及不變量驗證，不以參考產品功能推定必要能力。[GitHub 帳戶類型](https://docs.github.com/en/get-started/learning-about-github/types-of-github-accounts) · [GitHub 資源角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
+
+### 共同治理不變量
+
+- **MUST** **RG-01 Identity**：由來源定義穩定識別及其唯一性作用域；名稱、路由、可變屬性與當前歸屬是定位或治理事實，不是可任意替換的身分。合法改名、移轉或父資源變更須保留來源身分；刪除後不得讓舊引用、延遲命令或舊授權誤認新資源為原資源。既有複合識別及公開引用保持相容。
+- **MUST** **RG-02 Ownership**：每項權威事實、規則與寫入具有唯一來源 Context；區分事實所有權、資源 Owner、容納作用域及有效治理資格。具有治理歸屬的資源須能唯一解析其當前歸屬；多位直接 Owner 是治理資格，並非多重資源所有權。變更歸屬須經來源具名契約，維持應保存的來源事實與歷史歸屬。引用或衍生資料不取得來源權威。
+- **MUST** **RG-03 Authorization**：按可信 Actor、實際資源、具名 Action、當前資格及來源政策預設拒絕；對可競爭的授權事實在提交邊界重驗。區分目錄／摘要、完整讀取、管理及各操作資格；所有揭露含明細、清單、計數、衍生結果均受當前來源資格限制。角色與名冊、平台身分與業務授權分別判定；匿名僅依來源明示的公開揭露契約取得資料。
+- **MUST** **RG-04 Relationship**：由具名來源契約定義每種關係的兩端識別、權威、建立／解除／失效、兩端揭露及操作資格。不得僅因 Ownership、Containment、Membership、Grant、Association、Reference、Binding 或 Derivation 中一種關係存在，就推定其他關係成立；明示來源政策可將關係事實作為資格輸入。同域跨資源、跨 Owner 及跨 Context 分別依其適用邊界驗證，關係本身不授予未明示的存取權。
+- **MUST** **RG-05 Lifecycle**：來源定義適用狀態、合法轉移、Actor、前置／後置條件及失敗結果。對建立、封存／關閉、恢復、移轉、刪除等實際支援的治理意圖，識別受影響的進行中業務、子資源、跨域關係、授權、外部綁定、延遲效果與保存義務；由各事實所有者明定阻止、保留、解除、失效或其他合法處置，並在充分一致性邊界保證必要條件。不能證明合法處置時不得接受破壞性轉移；不得以容器刪除或改名自行推導跨域刪除、履約完成或重寫歷史。
+- **MUST** **RG-06 Concurrency**：由業務競爭邊界決定版本、世代、條件寫入或等效機制，保護過期意圖與並行不變量。當舊意圖可能覆寫新事實時，明定可比較的預期狀態及衝突／重讀語義；Owner 資格版本、歸屬世代、內容、關係、消費串流的版本不能互相代替。單一全庫版本並非必要。
+- **MUST** **RG-07 Replay**：對可重送且可能產生重複業務效果的命令，定義意圖身分、作用域、必要指紋或等效識別、適用期限及結果對帳。相同有效意圖不得再次產生業務效果；相同識別但不相容意圖須拒絕，舊結果只在來源允許的重讀資格內揭露。區分成功、拒絕、衝突及不確定結果；重試不能復活失效資源或覆蓋後續已成立事實。
+- **MUST** **RG-08 Consistency**：依來源不變量選擇充分且最小的共同一致性邊界，原子提交必須共同成立的決策、寫入、必要歷史、收據及待送事實。跨 Context 強一致協作使用具名來源 Port 與同一 TransactionScope；獨立後續效果按具名事件交付及重送規則處理。拒絕不得留下不合法的業務效果；後續效果失敗不得否定已成立的獨立來源事實。
+
+### 治理通用語言
 
 | 概念                          | 事實與權威                                                                                                                                                            |
 | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Actor                         | 信任邊界以已驗證身分解析操作者。現行 LINE 的渠道和 Subject 經 Account 綁定到平台 UID；委派若採納，另記實際執行 Actor 與原操作者。                                     |
-| Resource、Owner               | 來源 Context 持有資源身分、當前 Owner、狀態與原始事件。父資源的歸屬定義其子資源作用域；收錄或引用保留來源所有權。                                                     |
+| Resource、Owner               | 來源 Context 持有資源身分、當前 Owner、狀態與原始事件。Container 是提供歸屬與治理作用域的資源；父資源的歸屬定義子資源作用域，收錄或引用保留來源所有權。 |
 | Membership、Owner             | Account 持有名冊與直接 Owner。同帳戶內仍在籍的直接 Owner 才有治理資格。成為成員提供可評估的名冊事實，各資源採自己的操作政策。                                         |
 | Role、Permission、Grant       | Role 是對應能力的名稱，Permission 是具名動作可否執行，Grant 是來源範圍提供的授權事實。Account 持有組織及 Team 事實；Repository 持有庫的角色指派。IAM 依當前事實評估。 |
 | Action、Authorization、Policy | 先解析實際資源與具名操作，向 IAM 與來源公開契約查資格，再由來源用例驗證政策。跨域命令逐端按用途判定；摘要授權只能取得摘要。                                           |
 | State、Event                  | 唯一來源驗證版本與業務不變量，再原子提交必要變更。已成立事實提供具名事件；派送、索引、分析及收錄各擁有自己的衍生狀態。                                                |
+| Lifecycle、Revision、Generation | Lifecycle 描述合法狀態與轉移；Revision 描述同一事實的競爭版本；Generation 區隔不同歸屬或身分世代。三者依來源規則獨立判定。 |
+| Reference、Intent | Reference 以來源認可的穩定身分定位資源或固定版次；Intent 表示具名業務決定及其重送身分，不等同傳輸請求或技術執行嘗試。 |
 
 實作使用 [IAM 名稱空間政策](iam/domain/authorization/effective-owner.ts) 及[來源 Repository 權限](iam/domain/authorization/can-read-repository.ts)。Bootstrap 載入 Account 名冊及資源事實，交易內按來源契約重驗。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[Project 章程](project/CONTEXT.md)
 
 ### Resource Scope 與 Business Capability
 
-Resource Scope 描述業務操作或查詢所在的治理邊界。Business Capability 描述操作所交付的業務結果。來源 Context 為具名操作決定適用作用域、資源關係、當前授權及業務政策。
+Resource Scope 描述業務操作或查詢所在的治理邊界。Business Capability 描述操作所交付的業務結果。來源 Context 為具名操作決定適用作用域、資源關係、當前授權及業務政策。下列是現行治理作用域清冊，不是封閉列舉；資源種類不等於治理作用域，新增作用域須先核定來源責任及契約。
 
 | 治理作用域              | 現有資源及關係                                             |
 | ----------------------- | ---------------------------------------------------------- |
@@ -114,6 +133,32 @@ Resource Scope 描述業務操作或查詢所在的治理邊界。Business Capab
 | Organization Repository | Organization 擁有的 Repository                             |
 
 Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用原有資源識別。Project 保留自己的容器、來源授權及合法連結。每個操作仍依來源資源、現行資格及具名政策判定。
+
+### 治理適用與驗收
+
+所有 RG 不變量適用於各資源的實際業務能力；不支援的轉移不因共同契約而啟用。以下為第一批容器的現行權責及驗收定位，不是新增操作清單。其他資源依來源章程及相同不變量逐一核對。
+
+| 資源容器 | 權威與治理歸屬 | 現行操作與適用邊界 |
+| --- | --- | --- |
+| User | Account；本人身分及個人資源 | 註冊、個人資料、帳戶移除；保護 UID、身分綁定及依賴。[章程](account/CONTEXT.md) |
+| Enterprise | Account；企業治理、有效 Owner | 建立、名稱及治理變更、依賴檢查後移除；企業關聯不取得組織來源權威。[章程](account/CONTEXT.md) |
+| Organization | Account；獨立或企業歸附 | 建立、名稱、成員與 Owner、企業歸附及依賴檢查後移除；維持有效 Owner 與歸附世代。[章程](account/CONTEXT.md) |
+| Team | Account；Enterprise 或 Organization | 建立、名稱、成員、適用父子與指派關係、依賴檢查後移除；維持原歸屬及有效 Team 世代。[章程](account/CONTEXT.md) |
+| Repository | Repository；User 或 Organization | 建立、名稱、封存／解除、所有權移轉、空庫刪除、來源授權與可見性；其他 Context 仍持有各自的業務事實。[章程](repository/CONTEXT.md) |
+| Project | Project；User 或 Organization | 建立、名稱、關閉／重開、刪除、摘要可見性；Item 收錄和導覽連結不改變來源 Issue 或 Repository 的所有權。[章程](project/CONTEXT.md) |
+
+來源 Context 在既有模型記錄不變量與依賴處置，在 Ports 記錄適用操作、契約與驗收證據；已知差距依來源章程列明目前行為、目標及負責方。下表是共同驗收義務，依操作風險與適用性使用既有測試入口，不能以文字、型別或靜態掃描替代交易與正式入口的行為證明。
+
+| 契約 | 適用的可觀察證據 |
+| --- | --- |
+| RG-01 | 改名或合法移轉後同一資源仍可重新定位；舊引用不命中新身分；拒絕歸屬錯配。 |
+| RG-02 | 唯一寫入權威與具名公開契約；解除收錄不刪來源；移轉維持合法歷史及來源識別。 |
+| RG-03 | 實際 Actor、摘要／完整讀權、跨 Owner、撤權及提交競爭的允許與拒絕；拒絕後權威狀態不變。 |
+| RG-04 | 建立／解除／失效兩端驗收；不從關係推導額外授權或事實；適用時檢查跨域及循環。 |
+| RG-05 | 存在進行中業務或保存依賴時的轉移；合法轉移後重讀來源及各受影響權威；延遲效果不操作失效資源。 |
+| RG-06 | 同資源並行命令、過期意圖及歸屬／資格變更競爭；無靜默覆寫，衝突後重讀。 |
+| RG-07 | 相同意圖重送、不同意圖共用識別、結果遺失後對帳、撤權後重讀及失效資源不復活。 |
+| RG-08 | 共同必要事實原子成立、失敗回滾、後續獨立效果失敗與重送；透過來源入口重新核對。 |
 
 ## Resource Relationship
 
@@ -128,6 +173,10 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | Project 連結 Repository              | Project 持有導覽 Link                                                      | 同 Owner 的導覽，目標摘要與內容仍依 Repository 當前讀權。                                                 |
 | Membership、直接角色與團隊授權       | Account 持名冊與 Team；Repository 持庫直接角色等來源事實；IAM 評估有效資格 | 產生候選範圍及來源資格。Summary Grant 僅可揭露摘要，Team 存取使用有效世代。                               |
 | Issue 指派、Repository Watch、通知串 | Repository 持指派；Notification 持 Watch 訂閱與收件匣                      | 「指派給我」、事件接收與個人通知狀態各自查詢。收到事件、訂閱或收藏皆不授予來源讀權。                      |
+| Issue 父子與阻擋關係 | Repository 的 Issue relation graph | 兩端來源資格及同種關係圖的不變量獨立核對；跨庫不必然跨 Context。 |
+| Contract／Finance／Knowledge 引用 File Revision | 引用由消費 Context 持有；固定版次由 Content 持有 | 依具名用途查固定證據；引用不授予新的來源讀權，也不改寫歷史版次。 |
+| LINE Group 綁定資源 | Interaction 持有綁定；各來源持有資源與具名能力 | 核對實際資源、歸屬世代及能力資格；群組成員或 Bot 在席不授予資源讀寫權。 |
+| Fork 衍生 Repository | Repository 版本控制模組 | 譜系記錄來源與被接受的版本；衍生資源不繼承未授予的來源權限，合法保留副本沿既有版本契約。 |
 
 Explore 與 Analytics 透過上述來源契約解析、篩選或聚合；索引保存必要的派生引用即可。新增關係時先定義所有者、生命週期、兩端的資料揭露與操作資格，再按具名映射接線。
 

@@ -29,7 +29,7 @@ src/
 
 ## 治理作用域與業務能力
 
-依 [Domain Map 的七種治理作用域](../../src/contexts/domain-map.md#resource-scope-與-business-capability) 描述操作和查詢所在的資源邊界。來源 Context 為每個具名能力定義適用作用域、資料所有權、授權資格與業務政策。跨作用域清單及統計沿來源契約取得同一權威資料，依當前查閱者的來源資格篩選。
+依 [Domain Map 的現行治理作用域](../../src/contexts/domain-map.md#resource-scope-與-business-capability) 描述操作和查詢所在的資源邊界。來源 Context 為每個具名能力定義適用作用域、資料所有權、授權資格與業務政策。跨作用域清單及統計沿來源契約取得同一權威資料，依當前查閱者的來源資格篩選。
 
 ## 原始碼分層
 

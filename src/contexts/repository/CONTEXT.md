@@ -135,3 +135,16 @@ Issue 作者或當前 Write 角色可在可讀、未封存的來源庫編輯標�
 Issue 建立（含跨 Context 共用建立入口）、留言、重開；Discussion 建立、留言／回覆、採納答案；Pull Request 建立、審查請求／提交、留言及合併，在來源交易內保存 [協作事實](domain/repository/collaboration-event.ts) 與待投遞。Issue 既有指派、內容修訂、關閉事實增補獨立協作版次，不改變既有消費者的業務序列。直接命令提交後嘗試有界投遞；外層交易建立的 Issue 由既有待投遞排程恢復。未變更或重送命令不重複建立 occurrence。Notification 自行決定收件人，不回寫來源狀態。 [驗收](../../../tests/integration/repository-collaboration-notifications.test.ts)
 
 Repository Insights 的統計圖表使用已授權的既有版本、議題事件、討論、觀測及投遞投影。週／日提交以 UTC 與預設分支可達歷史為準；Pulse 保留本庫各分支新提交及目前可讀合併請求事件的原口徑。Frequency 以文件數而非程式碼行數，移除在圖上以負軸表示、資料表保留非負數量。未觀測區間保留 null；已知零值不視為缺失。流量每日不重複訪客不可跨日加總為唯一訪客。DAG 只顯示本庫真實父提交、Fork 篩選只作用於已獲授權的候選清單。
+
+## 統一治理契約差距（待實作驗收）
+
+共同目標與驗收依 [統一治理模型](../domain-map.md#統一治理模型)。以下為容器原始碼審查辨識的非完整差距清單，非已發生資料事故或已交付的新政策；Repository 負責容器治理轉移，各依賴的業務處置由事實所有者決定。
+
+| 契約 | 現行行為／待驗證缺口 | 負責與驗收目標 |
+| --- | --- | --- |
+| RG-05 | 空庫刪除已查 Issue、Discussion、Wiki、File、Contract、出勤及版本等依賴；未見 Content 公告的明確處置。 | Repository 與 Content 以具名來源契約確認保留／阻止／失效政策，在同一適用一致性邊界驗證僅有公告的容器及拒絕後狀態；不得自行刪公告。 |
+| RG-05、RG-06 | 封存與移轉未見進行中出勤場次的前置檢查；活動依 Owner ID 分隔，回到原 Owner 時的歸屬世代語義待核定。 | Repository 與 activity 模組核定合法處置，驗證進行中場次、並行簽到及移轉、返回原 Owner 與延遲指令，不留下無法合法完成的場次。 |
+| RG-06 | 改名、描述、地址及封存等容器管理意圖未見完整的資源級過期意圖條件；已有 Owner／授權／可見性等獨立版本。 | Repository 核定各治理事實競爭邊界及等效條件，驗證過期意圖拒絕、重讀及不覆寫後續狀態。 |
+| RG-07 | 建立以 Owner／正規化名稱唯一性拒絕重複；同名衝突不等同原建立結果對帳。 | Repository 核定建立意圖與相容的重送契約，驗證回應遺失及並行重送只產生一個合法資源，且不將不同意圖誤認為同一建立。 |
+
+現行建立時自動初始化版本歷史仍屬已發布契約；是否解除耦合待獨立業務必要性審查與相容決策，本節不改變其行為。原始碼取證：[容器 Adapter](../../infrastructure/persistence/repository/firestore/repository.server.ts) · [建立入口](../../bootstrap/operations/repository/repository/repositories.server.ts) · [出勤 Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts) · [公告 Adapter](../../infrastructure/persistence/content/firestore/announcement.server.ts)。上述缺口尚需隔離 Emulator／官方入口的專項取證，不以規則更新視為實作完成。

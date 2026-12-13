@@ -36,7 +36,7 @@
 ## Product governance
 
 - **MUST** Preserve established LINE identity and interaction-channel contracts.
-- **MUST** Follow [Context governance](src/contexts/AGENTS.md) and the [unified governance model](src/contexts/domain-map.md#統一治理模型) for new or changed business capabilities, regardless of edit location.
+- **MUST** Apply the [Unified Resource Governance Contract](src/contexts/domain-map.md#統一治理模型) (RG-01–RG-08) and [Context governance](src/contexts/AGENTS.md) when designing, changing or reviewing business capabilities, regardless of edit location. Preserve source-owned policies and distinguish target compliance from verified implementation.
 - **MUST** Evolve capabilities from the [current architecture baseline](docs/development/architecture.md#現行架構基準) and [local development entry](src/contexts/README.md#從需求找到修改點). Address reproducible architecture issues or new business invariants through source contracts and verification of affected scope.
 
 ## Repository invariants
