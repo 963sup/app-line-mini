@@ -76,6 +76,22 @@ test(
       `/api/repositories/${encodeURIComponent(subject)}/${repositoryId}/issues`,
     )
     expect(await source.json()).toMatchObject({ issues: [{ number: 1, title: issueTitle }] })
+    const resource = `/api/repositories/${encodeURIComponent(subject)}/${repositoryId}/issues`
+    const another = await page.request.post(resource, {
+      headers,
+      data: { title: 'Different issue', requestId: crypto.randomUUID() },
+    })
+    expect(another.status()).toBe(201)
+    const detail = await page.request.get(resource + '/1')
+    expect(detail.ok()).toBe(true)
+    expect((await detail.json()).issues.map((entry: { number: number }) => entry.number)).toEqual([
+      1,
+    ])
+    const updatedList = await page.request.get(resource)
+    expect(
+      (await updatedList.json()).issues.map((entry: { number: number }) => entry.number),
+    ).toEqual([2, 1])
+    expect((await page.request.get(resource + '/3')).status()).toBe(404)
   },
 )
 

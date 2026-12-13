@@ -47,14 +47,8 @@ export type RepositoryDocument = {
   visibility?: { visible: boolean; version: number }
   teamReads?: { id: string; incarnation: string; role?: RepositoryRole }[]
 }
-export type RepositoryScope = {
-  repositoryId: string
-  ownerId: string
-  ownerVersion: number | null
-  /** When an external effect precedes this transaction, pin the observed ownership generation. */
-  ownerGeneration?: number
-  subject: string
-}
+export type RepositoryScope =
+  import('../../../../contexts/repository/contracts/index.ts').RepositoryAccessTarget
 
 /**
  * Cross-owner dependencies needed by Repository persistence. Composition supplies source-owned

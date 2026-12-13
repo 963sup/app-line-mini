@@ -21,6 +21,9 @@ export function repositoryName(value: unknown): string | undefined {
 }
 
 export function createRepository(id: string, name: string, owner: RepositoryOwner): Repository {
+  if (owner.kind !== 'User' && owner.kind !== 'Organization') {
+    throw new Error('A repository owner must be a User or an Organization')
+  }
   const normalized = repositoryName(name)
   if (!id.trim() || !normalized || !owner.id.trim()) {
     throw new Error('Repository ID, name and owner ID are required')

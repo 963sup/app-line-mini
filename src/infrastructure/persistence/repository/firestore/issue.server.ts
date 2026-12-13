@@ -1,6 +1,6 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
-import type { RepositoryProvider } from './repository.server.ts'
+import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 type AccountExists = (scope: TransactionScope, uid: string) => Promise<boolean>
 type FileRevisionProvider = (
   db: Firestore,
@@ -17,7 +17,7 @@ type ReadableMentions = (
 ) => Promise<string[]>
 type ClassificationProvider = (
   db: Firestore,
-  scope: import('./repository.server.ts').RepositoryScope,
+  scope: RepositoryScope,
 ) => Pick<
   ReturnType<typeof import('./classifications.server.ts').firestoreClassifications>,
   'copyDiscussionLabels'
@@ -67,7 +67,7 @@ import {
   recordIssueTimeline,
 } from '../../../../infrastructure/persistence/repository/firestore/issue-timeline.server.ts'
 
-type Scope = { id: string; ownerId: string; ownerVersion: number | null; subject: string }
+type Scope = Omit<RepositoryScope, 'repositoryId'> & { id: string }
 /** 持久化 Issue 狀態，不儲存查詢投影。 */
 type IssueDocument = Omit<
   Issue,
@@ -639,12 +639,25 @@ export function firestoreIssues(
         db,
         async (transaction) => {
           if (!(await readableScope(transaction, scope, 'read'))) return []
+          const localIssues = issues.where('repositoryId', '==', scope.id)
+          const detail =
+            detailNumber === undefined
+              ? undefined
+              : await transaction.get(localIssues.where('number', '==', detailNumber))
+          if (detail?.empty) return []
+          const detailId = detail?.size === 1 ? detail.docs[0].id : undefined
           const edges = db.collection('issueRelations')
+          const evidenceQuery = db.collection('issueEvidence').where('repositoryId', '==', scope.id)
+          const sourceQuery = edges.where('sourceRepositoryId', '==', scope.id)
+          const targetQuery = edges.where('targetRepositoryId', '==', scope.id)
+          // Detail reads narrow dependent facts to the resolved source identity. Lists retain their original scope.
           const [snapshots, evidence, source, target] = await Promise.all([
-            transaction.get(issues.where('repositoryId', '==', scope.id)),
-            transaction.get(db.collection('issueEvidence').where('repositoryId', '==', scope.id)),
-            transaction.get(edges.where('sourceRepositoryId', '==', scope.id)),
-            transaction.get(edges.where('targetRepositoryId', '==', scope.id)),
+            detail ?? transaction.get(localIssues),
+            transaction.get(
+              detailId ? evidenceQuery.where('issueId', '==', detailId) : evidenceQuery,
+            ),
+            transaction.get(detailId ? sourceQuery.where('sourceId', '==', detailId) : sourceQuery),
+            transaction.get(detailId ? targetQuery.where('targetId', '==', detailId) : targetQuery),
           ])
           const results = new Map(
             snapshots.docs.map((doc): [string, Issue] => [

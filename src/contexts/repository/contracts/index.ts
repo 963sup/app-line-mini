@@ -96,10 +96,13 @@ export type Issue = {
 
 export type IssueSource = Pick<Issue, 'repositoryId' | 'number' | 'title' | 'closeReason'>
 export type ReadableIssueSource = IssueSource & { ownerId: string; repositoryName: string }
+/** Locates a source operation's observed scope; the transaction must reauthorize it. */
 export type RepositoryAccessTarget = {
   repositoryId: string
   ownerId: string
   ownerVersion: number | null
+  /** Pin the observed ownership generation when stale effects must not cross a transfer. */
+  ownerGeneration?: number
   subject: string
 }
 

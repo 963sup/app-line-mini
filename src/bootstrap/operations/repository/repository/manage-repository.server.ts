@@ -11,13 +11,8 @@ import type * as v from 'valibot'
 import type { contract } from '../../../../contexts/repository/contracts/operations/repository/manage-repository.contract.ts'
 import { resolveResourceWriteOwner } from '../../iam/resource-owner-access.server.ts'
 
-type AddressUpdate = {
-  address: string | null
-  addressRadiusMeters: number | null
-  addressCenter: string | null
-}
-
-type Target = { id: string; organizationId?: string }
+type Management = v.InferOutput<typeof contract.input>
+type Target = Management['target']
 
 async function changeResource(
   { subject }: Principal,
@@ -37,84 +32,52 @@ async function changeResource(
   return { status: changed ? 'ok' : 'conflict' }
 }
 
-export async function renameRepository(actor: Principal, input: Target & { name: string }) {
-  const normalized = repositoryName(input.name)
-  if (!normalized) return { status: 'invalid' } as const
-  return changeResource(actor, input, (store, owner, id, version) =>
-    store.rename(owner, id, normalized, version),
-  )
-}
-
-export function setRepositoryAddress(actor: Principal, input: Target & AddressUpdate) {
-  return updateMetadata(actor, input)
-}
-
-export function setRepositoryDescription(
-  actor: Principal,
-  input: Target & { description: string | null },
-) {
-  return updateMetadata(actor, input)
-}
-
 async function updateMetadata(
   actor: Principal,
-  input: Target & ({ description: string | null } | AddressUpdate),
+  command: Extract<Management, { action: 'set-address' | 'set-description' }>,
 ) {
+  const { id, organizationId } = command.target
   const store = firestoreRepositories(adminFirestore())
   return updateRepositoryMetadata(
-    input.organizationId ?? actor.subject,
-    await store.actorAccess(input.id, actor.subject),
+    organizationId ?? actor.subject,
+    await store.actorAccess(id, actor.subject),
     (ownerId, version) =>
-      'address' in input
+      command.action === 'set-address'
         ? store.setAddress(
             ownerId,
-            input.id,
-            input.address,
+            id,
+            command.address,
             version,
             actor.subject,
-            input.addressRadiusMeters,
-            input.addressCenter,
+            command.addressRadiusMeters,
+            command.addressCenter,
           )
-        : store.setDescription(ownerId, input.id, input.description, version, actor.subject),
-  )
-}
-export function deleteRepository(actor: Principal, input: Target) {
-  return changeResource(actor, input, (store, owner, id, version) =>
-    store.remove(owner, id, version),
-  )
-}
-
-export function setRepositoryArchived(actor: Principal, input: Target, archived: boolean) {
-  return changeResource(actor, input, (store, owner, id, version) =>
-    store.setArchived(owner, id, archived, version),
+        : store.setDescription(ownerId, id, command.description, version, actor.subject),
   )
 }
 
 /** Dispatches the existing lifecycle and metadata intents without duplicating their policies. */
-export function manageRepositoryForActor(
-  actor: Principal,
-  command: v.InferOutput<typeof contract.input>,
-) {
+export function manageRepositoryForActor(actor: Principal, command: Management) {
+  const target = command.target
   switch (command.action) {
     case 'delete':
-      return deleteRepository(actor, command.target)
+      return changeResource(actor, target, (store, owner, id, version) =>
+        store.remove(owner, id, version),
+      )
     case 'archive':
-      return setRepositoryArchived(actor, command.target, true)
     case 'unarchive':
-      return setRepositoryArchived(actor, command.target, false)
+      return changeResource(actor, target, (store, owner, id, version) =>
+        store.setArchived(owner, id, command.action === 'archive', version),
+      )
     case 'set-description':
-      return setRepositoryDescription(actor, {
-        ...command.target,
-        description: command.description,
-      })
     case 'set-address':
-      return setRepositoryAddress(actor, {
-        ...command.target,
-        address: command.address,
-        addressRadiusMeters: command.addressRadiusMeters,
-        addressCenter: command.addressCenter,
-      })
-    case 'rename':
-      return renameRepository(actor, { ...command.target, name: command.name })
+      return updateMetadata(actor, command)
+    case 'rename': {
+      const name = repositoryName(command.name)
+      if (!name) return { status: 'invalid' } as const
+      return changeResource(actor, target, (store, owner, id, version) =>
+        store.rename(owner, id, name, version),
+      )
+    }
   }
 }

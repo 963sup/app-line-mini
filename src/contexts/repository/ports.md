@@ -16,6 +16,28 @@
 | 活動洞察與貢獻      | 觀看者按當下庫讀權及期間取得來源統計；缺少來源建立資料的 Issue 不納入個人貢獻。                                      | [period](domain/contribution/period.ts) · [契約](../../routes/functions/repository/contribution/read-contributions.functions.ts)                     | [接線](../../bootstrap/dependencies/repository/firestore/contributions.server.ts) · [驗收](tests/integration/contribution/read-contributions.test.ts) |
 | Actions、Run 與用量 | 讀者查當前可見庫及 Workflow 目錄，只公開符合範圍的 Run 與七天統計；查詢無狀態寫入。                                  | [read-action-runs](application/queries/actions/read-action-runs.ts) · [契約](contracts/operations/actions/read-actions-usage.contract.ts)            | [接線](../../bootstrap/dependencies/repository/firestore/action-run.server.ts) · [驗收](../../../tests/integration/actions-usage.test.ts)             |
 
+## 資源與具名能力
+
+本表按現行 Operation ID 的 resource 段分組，而非新增根集合或 CRUD。來源權威依 [模型](model.md)；完整 action、輸入輸出及 HTTP/RPC 入口以[現有 Operation 清冊](../../../docs/development/operations.md)為準。個別資源可共用一個提交邊界，但其身分、版本與來源政策不互換。
+
+| Resource／Operation resource 段（既有） | Capability／事實權威 |
+| --- | --- |
+| repository、readPublicRepositorySummary、people | Repository 容器、摘要、名稱、設定、可見性與所有權；people 為來源關係的授權查詢。 |
+| accessPolicy、basePermission、directAccess、directRole、teamGrant | Repository 直接授權、團隊授權與 Account 的組織基礎權限事實；IAM 決定有效資格。 |
+| issue、issueComment、issueCommentReaction、issueEvidence、subIssue、issueDependency | Repository 工作、留言、反應、固定證據引用及具名工作關係；Content 持有被引用版次。 |
+| discussion、discussionCategory、discussionAnswer、discussionComment、discussionCommentReaction | Repository 討論、分類、回覆、採納關係與反應。 |
+| label、labelAssignment、milestone、milestoneAssignment、wiki | Repository 分類、期限、指派與 Wiki 內容修訂；各自版本及有效關係。 |
+| activity | Repository 組織出勤場次與當前場次指標；地點／圍籬為值。 |
+| versionControl、versionContent、branch、commit、tag、fork、pullRequest | Repository 版本化資料、不可變提交、具名指標、衍生譜系、提案與審查；Push、Merge 是具名轉移。 |
+| workflow、actionRun、read-actions-usage | Repository 庫內流程及 Run，投遞嘗試為執行事實；用量是查詢。 |
+| star、starList | Repository 收藏關係及私人分類；非來源授權。 |
+| pulse、contribution、community、dependency、traffic | 來源事件、工作關係、版本及日內觀測所形成的查詢；Traffic 的觀測命令保存觀測事實，不賦予讀權。 |
+| 跨域資源 | Content File／Announcement、Project Item／Link、Contract、Notification Watch、Interaction LINE Binding、Finance、Schedule、Knowledge、Automation 均由其來源 Context 維護；容器授權與具名協作不移轉其事實所有權。 |
+
+有 required subject 的討論、分類、Wiki 及 Issue 證據入口共用[來源作用域接線](../../bootstrap/operations/repository/access.server.ts)，由可信 Actor 解析庫 ID、Owner、資格版本及歸屬世代；具名用例仍決定動作，Adapter 在來源交易重驗。Issue 證據以同一觀測世代寫入，避免移轉後又回到原 Owner 時接受舊意圖。[驗收](tests/integration/issue/manage-issue-evidence.test.ts)
+
+Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交易定位；證據及關係按該 Issue ID 縮小查詢，不再把完整 Issue 清單傳至 Bootstrap 過濾。清單投影、歷史、跨庫關係及來源讀權維持原契約。[交易驗收](../../../tests/integration/repository-lifecycle.test.ts) · [正式入口](../../../tests/e2e/repository-issues.spec.ts)
+
 ## 對應的讀取與修改入口
 
 - 工作與討論各自重查來源權限。可從[列 Issue](application/queries/issue/list-issues.ts)、[列討論](application/queries/discussion/read-discussions.ts)回查來源模型與關聯；[Issue 清單驗收](tests/application/issue/list-issues.test.ts)涵蓋授權拒絕。

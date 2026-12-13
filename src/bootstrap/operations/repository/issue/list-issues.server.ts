@@ -22,6 +22,5 @@ export async function listIssuesForActor(
     firestoreIssues(db).list({ ...access, id, subject }, detailNumber),
   )
   if (detailNumber === undefined) return result
-  const issues = result.issues.filter((issue) => issue.number === detailNumber)
-  return issues.length ? { ...result, issues } : ({ status: 'not-found' } as const)
+  return result.issues.length ? result : ({ status: 'not-found' } as const)
 }

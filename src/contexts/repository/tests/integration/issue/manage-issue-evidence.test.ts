@@ -29,7 +29,13 @@ test('Issue 固定引用同庫版本，拒絕錯庫與封存寫入，撤權隱�
       content: 'secret',
     }),
   ])
-  const scope = { repositoryId: 'r', ownerId: 'owner', ownerVersion: null, subject: 'owner' }
+  const scope = {
+    repositoryId: 'r',
+    ownerId: 'owner',
+    ownerVersion: null,
+    ownerGeneration: 0,
+    subject: 'owner',
+  }
   const write = issueEvidenceWriter(db, scope)
   const ref = { action: 'link', issueId: 'i', fileId: 'doc', revisionId: '1' } as const
   assert.equal((await manageIssueEvidence(ref, false, write)).status, 'forbidden')
@@ -47,7 +53,16 @@ test('Issue 固定引用同庫版本，拒絕錯庫與封存寫入，撤權隱�
   await db.doc('repositories/r').update({ archived: true })
   assert.equal(await write({ ...ref, action: 'unlink' }), false)
   await db.doc('repositories/r').update({ archived: false })
-  assert.equal(await write({ ...ref, action: 'unlink' }), true)
-  assert.equal((await store.list(issueScope))[0]?.evidence, undefined)
+  // Returning to the same Owner does not make a previous ownership-generation locator current.
+  await db.doc('repositories/r').update({ ownerGeneration: 2 })
+  assert.equal(await write({ ...ref, action: 'unlink' }), false)
+  assert.deepEqual((await store.list({ ...issueScope, ownerGeneration: 2 }))[0]?.evidence, [
+    { fileId: 'doc', revisionId: '1', version: 1, title: 'first' },
+  ])
+  assert.equal(
+    await issueEvidenceWriter(db, { ...scope, ownerGeneration: 2 })({ ...ref, action: 'unlink' }),
+    true,
+  )
+  assert.equal((await store.list({ ...issueScope, ownerGeneration: 2 }))[0]?.evidence, undefined)
   assert.equal((await db.doc('fileRevisions/1').get()).get('content'), 'old')
 })

@@ -1,23 +1,29 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { toRepositoryOwner } from '../../../../../infrastructure/persistence/repository/repository/account-owner.ts'
 import {
   initialVersionHistory,
   canDiscardInitialVersionHistory,
 } from '../../../domain/repository/initial-version.ts'
-import { createRepository, repositoryAddress } from '../../../domain/repository/repository.ts'
+import {
+  createRepository,
+  repositoryAddress,
+  type RepositoryOwner,
+} from '../../../domain/repository/repository.ts'
 
 for (const kind of ['User', 'Organization'] as const) {
   test(`a ${kind} account can own a repository`, () => {
-    const owner = toRepositoryOwner({ id: 'owner-1', name: 'Owner', kind })
-    const repository = createRepository('repo-1', ' Demo ', owner)
+    const repository = createRepository('repo-1', ' Demo ', { id: 'owner-1', kind })
     assert.deepEqual(repository, { id: 'repo-1', name: 'Demo', owner: { id: 'owner-1', kind } })
   })
 }
 
 test('an Enterprise account cannot own a repository', () => {
   assert.throws(
-    () => toRepositoryOwner({ id: 'enterprise-1', name: 'Enterprise', kind: 'Enterprise' }),
+    () =>
+      createRepository('repo-1', 'Demo', {
+        id: 'enterprise-1',
+        kind: 'Enterprise',
+      } as unknown as RepositoryOwner),
     /must be a User or an Organization/,
   )
 })

@@ -112,3 +112,83 @@ test('指派和提交間撤銷團隊讀權，不得儲存已失去來源資格�
   assert.equal(await issue.change('i', 1, { action: 'assign', assigneeId: 'member' }), undefined)
   assert.equal((await db.doc('issues/i').get()).get('version'), 1)
 })
+
+test('Issue 詳情只讀取指定庫內編號的證據、關係與歷史，清單仍包含所有來源 Issue', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreRepositories(db)
+  const owner = { id: 'owner', kind: 'User' } as const
+  await db.doc('users/owner').set({ displayName: 'owner' })
+  assert.ok(await store.create({ id: 'r', name: 'R', owner }, owner.id))
+  assert.ok(await store.create({ id: 's', name: 'S', owner }, owner.id))
+  const issue = (repositoryId: string, number: number, title: string) => ({
+    repositoryId,
+    number,
+    title,
+    version: 1,
+    assigneeId: null,
+    closeReason: null,
+  })
+  const scope = { id: 'r', ownerId: owner.id, ownerVersion: null, subject: owner.id }
+  await Promise.all([
+    db.doc('issues/a').set(issue('r', 1, 'A')),
+    db.doc('issues/b').set(issue('r', 2, 'B')),
+    db.doc('issues/c').set(issue('s', 1, 'C')),
+    db
+      .doc('fileRevisions/va')
+      .set({ repositoryId: 'r', fileId: 'fa', title: 'Evidence A', version: 1 }),
+    db
+      .doc('fileRevisions/vb')
+      .set({ repositoryId: 'r', fileId: 'fb', title: 'Evidence B', version: 1 }),
+    db
+      .doc('issueEvidence/ea')
+      .set({ repositoryId: 'r', issueId: 'a', fileId: 'fa', revisionId: 'va' }),
+    db
+      .doc('issueEvidence/eb')
+      .set({ repositoryId: 'r', issueId: 'b', fileId: 'fb', revisionId: 'vb' }),
+    db.doc('issueRelations/ab').set({
+      kind: 'sub-issue',
+      sourceId: 'a',
+      sourceRepositoryId: 'r',
+      targetId: 'b',
+      targetRepositoryId: 'r',
+    }),
+    db.doc('issueRelations/ca').set({
+      kind: 'blocks',
+      sourceId: 'c',
+      sourceRepositoryId: 's',
+      targetId: 'a',
+      targetRepositoryId: 'r',
+    }),
+    db.doc('issues/a/comments/one').set({ body: 'A comment', authorId: owner.id, createdAt: 1 }),
+    db.doc('issues/b/comments/two').set({ body: 'B comment', authorId: owner.id, createdAt: 2 }),
+  ])
+  const reader = firestoreIssues(db)
+  const listed = await reader.list(scope)
+  assert.deepEqual(
+    listed.map(({ id }) => id),
+    ['b', 'a'],
+  )
+  assert.deepEqual(
+    listed.map(({ evidence }) => evidence?.map(({ revisionId }) => revisionId)),
+    [['vb'], ['va']],
+  )
+  const detail = await reader.list(scope, 1)
+  assert.equal(detail.length, 1)
+  assert.equal(detail[0].id, 'a')
+  assert.deepEqual(detail[0].evidence, listed[1].evidence)
+  assert.deepEqual(detail[0].relations, listed[1].relations)
+  assert.deepEqual(
+    detail[0].comments?.map(({ body }) => body),
+    ['A comment'],
+  )
+  assert.deepEqual(await reader.list(scope, 3), [])
+  assert.deepEqual(await reader.list({ ...scope, ownerId: 'wrong' }, 1), [])
+  assert.deepEqual(await reader.list({ ...scope, subject: 'outsider' }, 1), [])
+  await db.doc('repositories/s').update({ ownerId: 'other' })
+  const after = (await reader.list(scope, 1))[0]
+  assert.deepEqual(
+    after.relations?.map(({ repositoryId, number }) => [repositoryId, number]),
+    [['r', 2]],
+  )
+  assert.deepEqual(after.evidence, detail[0].evidence)
+})

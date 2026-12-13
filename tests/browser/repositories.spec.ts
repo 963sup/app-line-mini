@@ -456,7 +456,13 @@ scopedTest(
           設定: '描述',
         }
         const heading = headings[name] ?? name
-        await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
+        await expect(
+          page.getByRole('heading', {
+            name: heading,
+            exact: true,
+            ...(name === '合併請求' ? { level: 2 } : {}),
+          }),
+        ).toBeVisible()
         const navFitsViewport = await tabs.evaluate((nav) => {
           const { left, right } = nav.getBoundingClientRect()
           return left >= 0 && right <= window.innerWidth
@@ -696,10 +702,10 @@ scopedTest(
     const tools = page.getByRole('navigation', { name: '儲存庫專案工具' })
     await expect(tabs.getByRole('link', { name: /^(標籤|里程碑)$/ })).toHaveCount(0)
     await projects.click()
-    await expect(tools.getByRole('link')).toHaveText(['視圖', 'Projects', 'Milestones', 'Labels'])
+    await expect(tools.getByRole('link')).toHaveText(['視圖', '專案', '里程碑', '標籤'])
     await tools.getByRole('link', { name: '視圖' }).click()
     await expect(page).toHaveURL(/\/views$/)
-    await expect(page.getByRole('heading', { name: '瀏覽與訪客趨勢', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '視圖', exact: true, level: 2 })).toBeVisible()
     await expect(projects).toHaveAttribute('aria-current', 'page')
     await tools.getByRole('link', { name: '里程碑' }).click()
     await expect(page).toHaveURL(/\/milestones$/)
@@ -919,21 +925,23 @@ test('所有者公開與撤銷兩種容器，移轉 Repository 後舊網址不�
   const guest = await browser.newContext({ baseURL })
   try {
     const reader = await guest.newPage()
-    for (const [kind, url, params, title] of [
+    for (const [kind, resource, url, params, title] of [
       [
         '專案',
+        'project',
         '/projects/' + owner + '/' + number,
         new URLSearchParams({ ownerId: owner, number: String(number) }),
         projectTitle,
       ],
       [
         '儲存庫',
+        'repository',
         '/repositories/' + owner + '/' + id,
         new URLSearchParams({ ownerId: owner, id }),
         repoTitle,
       ],
     ] as const) {
-      const endpoint = '/api/' + kind.toLowerCase() + '/read-public-container?' + params
+      const endpoint = '/api/' + resource + '/read-public-container?' + params
       const read = async () => {
         const response = await request.get(endpoint)
         const body = await response.json()
@@ -945,16 +953,20 @@ test('所有者公開與撤銷兩種容器，移轉 Repository 後舊網址不�
       expect(await invalid.json()).toEqual({ status: 'invalid' })
       expect(await read()).toEqual({ status: 'not-found' })
       await page.goto(url + '/settings')
-      await page.getByRole('switch', { name: '公開 ' + kind + ' 摘要' }).click()
-      await expect(page.getByRole('switch', { name: '公開 ' + kind + ' 摘要' })).toBeChecked()
+      const visibility = page.getByRole('switch', {
+        name: resource === 'project' ? '公開 Project 摘要' : '公開 Repository 摘要',
+        exact: true,
+      })
+      await visibility.click()
+      await expect(visibility).toBeChecked()
       expect(await read()).toEqual({ status: 'ok', container: { title } })
       await reader.goto(url)
       // 訪客頁冷啟動先解析匿名工作階段，公開標題與導覽應在該身分就緒後檢查。
       await reader.getByRole('button', { name: '使用 LINE 登入', exact: true }).waitFor()
       await expect(reader.getByRole('heading', { name: title })).toBeVisible()
       await expect(reader.getByRole('navigation', { name: kind, exact: true })).toHaveCount(0)
-      await page.getByRole('switch', { name: '公開 ' + kind + ' 摘要' }).click()
-      await expect(page.getByRole('switch', { name: '公開 ' + kind + ' 摘要' })).not.toBeChecked()
+      await visibility.click()
+      await expect(visibility).not.toBeChecked()
       expect(await read()).toEqual({ status: 'not-found' })
       await reader.reload()
       await expect(

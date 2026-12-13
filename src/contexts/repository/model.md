@@ -2,7 +2,7 @@
 
 ## 聚合與資源歸屬
 
-Repository 是容器根，以穩定庫 ID 辨識，名稱與 Owner 共同定位。移轉維持庫及庫內資源身分，重驗兩端管理權、舊授權與公開性。封存限制來源命令。Scope 值不能證明當前歸屬。單庫直接角色與團隊世代是授權輸入，IAM 計算有效權限。[容器與地址](domain/repository/repository.ts) · [移轉](application/commands/repository/transfer-repository.ts)
+Repository 是 Resource Container（資源容器），不是庫內所有業務資料的共同 Aggregate。依[統一資源治理契約](../domain-map.md#統一治理模型)，以資源與具名能力定位業務，按各來源不變量決定交易邊界。Repository 以穩定庫 ID 辨識，名稱與 Owner 共同定位。移轉維持庫及庫內資源身分，重驗兩端管理權、舊授權與公開性。封存限制來源命令。Scope 值不能證明當前歸屬。單庫直接角色與團隊世代是授權輸入，IAM 計算有效權限。[容器與地址](domain/repository/repository.ts) · [移轉](application/commands/repository/transfer-repository.ts)
 
 | 模組與一致性邊界                                                                                                  | 不變量及可觀察轉移                                                                                                                                                                         |
 | ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -25,7 +25,7 @@ Repository 是容器根，以穩定庫 ID 辨識，名稱與 Owner 共同定位�
 | issue-relation-graph | 父子與阻擋關係都依同種關係的全圖檢查循環；父子關係另受唯一父項、深度與廣度限制。 | 改掛父項時，原邊、新邊及按關係種類共用的圖版本一起提交。即使兩端分屬不同庫，也要阻止第二個父項和循環。[規則](domain/issue-relation-graph/relations.ts) · [交易](../../bootstrap/dependencies/repository/firestore/relations.server.ts) |
 | discussion | Discussion 根管理留言、回覆與答案引用。Category 決定可用格式，採納及關閉分別轉移。 | 回覆既有回覆或選取另一討論的留言不能建立合法關係。轉成 Issue 保留來源身分。 |
 | label、milestone | 保留兩種可獨立維護的分類資源。Label 的正規化名稱、顏色和 Milestone 的期限是值。指派是資源間關係。 | 同一 Issue 可有兩個 Label；第二個 Milestone 必須取代原指派。不可用同一個多選模型表示兩者。 |
-| file、wiki | File 根維護可被引用的 Revision 實體；Wiki Page 根維護頁面與修訂。證據固定版次，頁面按穩定 ID 改名。 | File 新增一版仍可核對舊版，Wiki 改 slug 仍是原頁。兩者各自處理版本競爭。 |
+| wiki、Content File（外部來源） | Repository 的 Wiki Page 維護頁面與修訂；Content 的 File 根維護可被引用的固定 Revision。Repository 持有 Issue 證據關係，頁面按穩定 ID 改名。 | File 新增一版仍可核對舊版，Wiki 改 slug 仍是原頁。兩者各自處理版本競爭。 |
 | activity | 以「出勤場次」命名簽到／簽退子模組。場次有穩定身分，位置及精度是值；活動資格、圍籬、可結束的場次是政策。保留每人當前場次指標與事件的交易。 | 晚到的群組簽退不可關閉之後才開始的場次。[場次驗收](../../../tests/integration/activity.test.ts) |
 | pulse、contribution | 同域讀取分組。Pulse 計來源事件，Contribution 依個人及期間取來源活動，兩者沒有獨立寫入根。 | 同一 Issue 關閉兩次時，Pulse 的關閉次數與相異 Issue 數應可不同。[彙總](domain/pulse/pulse.ts) |
 | actions、星標 | Actions 維護庫內流程語意與具名 Run 查詢；星標為 User–Repository 關係，私人清單屬該使用者。兩者分別保留。 | 內部成就 Run 不因有資料即可手動觸發。重送星標不增加第二筆關係。[Actions](domain/actions/README.md) · [星標驗收](tests/integration/star/set-star.test.ts) |
