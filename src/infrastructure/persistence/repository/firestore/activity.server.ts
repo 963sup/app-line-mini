@@ -46,9 +46,16 @@ async function readActiveCheckIn(
   if (!pointer.exists) return null
   const { ownerId, repositoryId, sessionId, ownerGeneration } = pointer.data() ?? {}
   if (
-    [ownerId, repositoryId, sessionId].some(
-      (id) => typeof id !== 'string' || !id || id.includes('/'),
-    ) ||
+    typeof ownerId !== 'string' ||
+    !ownerId ||
+    ownerId.includes('/') ||
+    typeof repositoryId !== 'string' ||
+    !repositoryId ||
+    repositoryId.includes('/') ||
+    typeof sessionId !== 'string' ||
+    !sessionId ||
+    sessionId.includes('/') ||
+    typeof ownerGeneration !== 'number' ||
     !Number.isSafeInteger(ownerGeneration) ||
     ownerGeneration < 0
   )
@@ -68,7 +75,8 @@ async function readActiveCheckIn(
         .doc(sessionId),
     )
   ).data() as CheckInSession | undefined
-  if (session?.id !== sessionId || !currentCheckIn(session, subject, ownerGeneration)) return
+  if (!session || session.id !== sessionId || !currentCheckIn(session, subject, ownerGeneration))
+    return
   return { here, session }
 }
 

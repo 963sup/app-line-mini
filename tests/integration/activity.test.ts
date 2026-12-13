@@ -351,4 +351,18 @@ test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失效來�
   assert.equal((await enter(destination, 'after-revocation')).status, 'ok')
   assert.deepEqual((await beforeRevocation.ref.get()).data(), beforeRevocation.data())
   assert.equal((await pointer.get()).get('repositoryId'), destination.repositoryId)
+  const legacy = db.doc(
+    'repositories/' + destination.repositoryId + '/activityOwners/' + destination.ownerId,
+  )
+  assert.equal((await legacy.collection('active').get()).size, 0)
+  // A damaged pointer must not be mistaken for an unused slot or overwritten.
+  const corrupt = { ...destination, sessionId: 'missing', ownerGeneration: 0 }
+  await pointer.set(corrupt)
+  const beforeCorrupt = await history(destination).get()
+  assert.equal((await enter(destination, 'corrupt')).status, 'conflict')
+  assert.deepEqual((await pointer.get()).data(), corrupt)
+  assert.deepEqual(
+    (await history(destination).get()).docs.map((doc) => doc.data()),
+    beforeCorrupt.docs.map((doc) => doc.data()),
+  )
 })

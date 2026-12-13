@@ -74,7 +74,7 @@ function AuthorizedCheckIn({ ownerId, repositoryId, subject, archived }: CheckIn
         result.status === 'forbidden' ||
         result.status === 'unauthenticated'
       )
-        await client.invalidateQueries({ queryKey: scope.slice(0, 2) })
+        await client.invalidateQueries({ queryKey: repositoryKeys.activityActor(subject) })
     },
   })
 
