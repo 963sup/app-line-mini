@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useForm } from '@tanstack/react-form'
 import { useId } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -35,9 +36,9 @@ export default function RepositoryCreationDialog({
   return (
     <DialogContent showCloseButton={false} initialFocus={() => document.getElementById(fieldId)}>
       <DialogHeader>
-        <DialogTitle>建立程式庫</DialogTitle>
+        <DialogTitle>{m.create_repository()}</DialogTitle>
         <DialogDescription>
-          {ownerName ? `所屬帳戶：${ownerName}` : '輸入新程式庫的名稱。'}
+          {ownerName ? `所屬帳戶：${ownerName}` : m.enter_new_repository_name()}
         </DialogDescription>
       </DialogHeader>
       <form
@@ -54,7 +55,7 @@ export default function RepositoryCreationDialog({
           }}
           children={(field) => (
             <Field data-invalid={field.state.meta.errors.length > 0}>
-              <FieldLabel htmlFor={fieldId}>程式庫名稱</FieldLabel>
+              <FieldLabel htmlFor={fieldId}>{m.repository_name()}</FieldLabel>
               <Input
                 id={fieldId}
                 name={field.name}
@@ -81,10 +82,10 @@ export default function RepositoryCreationDialog({
               close()
             }}
           >
-            取消
+            {m.cancel()}
           </Button>
           <Button size="sm" variant="default" type="submit" disabled={busy}>
-            {busy ? '建立中…' : '建立程式庫'}
+            {busy ? m.creating() : m.create_repository()}
           </Button>
         </DialogFooter>
       </form>

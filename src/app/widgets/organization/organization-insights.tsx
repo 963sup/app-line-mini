@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { organizationVisibility } from '@/contexts/analytics/contracts/client'
 import { useRepositoryList } from '@/app/features/repository'
 import { useProjectList } from '@/app/features/project'
@@ -9,14 +10,14 @@ export function OrganizationInsights({ id, subject }: { id: string; subject: str
   if (repositories.isError || projects.isError)
     return <p role="alert">{failureText(repositories.error ?? projects.error)}</p>
   const report = organizationVisibility(repositories.data?.repositories, projects.data?.projects)
-  if (!report) return <p role="status">載入組織統計中…</p>
+  if (!report) return <p role="status">{m.loading_org_statistics()}</p>
   return (
     <section aria-label="Organization Insights">
       <h2>Insights</h2>
       <dl>
-        <dt>可見儲存庫</dt>
+        <dt>{m.visible_repositories()}</dt>
         <dd>{report.repositories}</dd>
-        <dt>可見專案</dt>
+        <dt>{m.visible_projects()}</dt>
         <dd>{report.projects}</dd>
       </dl>
     </section>

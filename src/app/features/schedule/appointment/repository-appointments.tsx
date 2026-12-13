@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as v from 'valibot'
@@ -113,13 +114,16 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
   }
 
   return (
-    <section aria-label={personal ? '個人行程' : '正式行程'} className="grid gap-3 border-t pt-4">
-      <h2>{personal ? '個人行程' : '正式行程'}</h2>
+    <section
+      aria-label={personal ? m.personal_schedule() : m.official_schedule()}
+      className="grid gap-3 border-t pt-4"
+    >
+      <h2>{personal ? m.personal_schedule() : m.official_schedule()}</h2>
       {personal ? (
         <>
-          {list.isPending && <p role="status">載入個人行程…</p>}
+          {list.isPending && <p role="status">{m.loading_personal_schedules()}</p>}
           {list.isError && <p role="alert">{failureText(list.error)}</p>}
-          {list.data?.length === 0 && <p>目前沒有行程。</p>}
+          {list.data?.length === 0 && <p>{m.no_schedules()}</p>}
           <ul className="grid gap-1">
             {list.data?.map((entry) => (
               <li key={entry.id}>
@@ -136,7 +140,7 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
                   }}
                 >
                   {entry.title}
-                  {entry.state === 'cancelled' ? '（已取消）' : ''}
+                  {entry.state === 'cancelled' ? m.canceled_parenthetical() : ''}
                 </Button>
               </li>
             ))}
@@ -145,28 +149,28 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
       ) : (
         <form onSubmit={lookup} key={id} className="flex flex-wrap items-end gap-2">
           <label>
-            正式行程 ID
+            {m.official_schedule_id()}
             <Input name="appointmentId" required defaultValue={id} maxLength={128} />
           </label>
           <Button type="submit" variant="outline" disabled={write.isPending}>
-            查閱正式行程
+            {m.view_official_schedule()}
           </Button>
         </form>
       )}
-      {read.isLoading && <p role="status">載入正式行程…</p>}
+      {read.isLoading && <p role="status">{m.loading_official_schedule()}</p>}
       {read.isError && <p role="alert">{failureText(read.error)}</p>}
       {write.isError && <p role="alert">{failureText(write.error)}。可重新查閱目前版本。</p>}
       {record && !read.isError && (
         <dl className="grid gap-1">
-          <dt>行程</dt>
+          <dt>{m.schedule()}</dt>
           <dd>{record.title}</dd>
-          <dt>開始（UTC）</dt>
+          <dt>{m.start_utc()}</dt>
           <dd>{new Date(record.startsAt).toISOString()}</dd>
-          <dt>結束（UTC）</dt>
+          <dt>{m.end_utc()}</dt>
           <dd>{new Date(record.endsAt).toISOString()}</dd>
-          <dt>狀態</dt>
-          <dd>{record.state === 'scheduled' ? '已安排' : '已取消'}</dd>
-          <dt>版本</dt>
+          <dt>{m.status()}</dt>
+          <dd>{record.state === 'scheduled' ? m.scheduled() : m.canceled()}</dd>
+          <dt>{m.version()}</dt>
           <dd>{record.version}</dd>
         </dl>
       )}
@@ -180,7 +184,7 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
               setDraftId(crypto.randomUUID())
             }}
           >
-            安排正式行程
+            {m.arrange_official_schedule()}
           </Button>
           {!read.isError && record?.state === 'scheduled' && (
             <>
@@ -192,7 +196,7 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
                   setEditing(record)
                 }}
               >
-                {personal ? '修改行程' : '改期'}
+                {personal ? m.edit_schedule() : m.reschedule()}
               </Button>
               <Button
                 variant="outline"
@@ -201,7 +205,7 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
                   write.mutate({ ...target, action: 'cancel', version: record.version })
                 }}
               >
-                取消正式行程
+                {m.cancel_official_schedule()}
               </Button>
             </>
           )}
@@ -211,12 +215,12 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
         <form onSubmit={submit} className="grid gap-2">
           {(draftId || personal) && (
             <label>
-              行程標題
+              {m.schedule_title()}
               <Input name="title" required maxLength={512} defaultValue={editing?.title} />
             </label>
           )}
           <label>
-            開始（UTC）
+            {m.start_utc()}
             <Input
               name="startsAt"
               required
@@ -226,7 +230,7 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
             />
           </label>
           <label>
-            結束（UTC）
+            {m.end_utc()}
             <Input
               name="endsAt"
               required
@@ -237,7 +241,7 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
           </label>
           <div className="flex gap-2">
             <Button type="submit" disabled={write.isPending}>
-              儲存正式行程
+              {m.save_official_schedule()}
             </Button>
             <Button
               type="button"
@@ -249,7 +253,7 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
                 setEditing(undefined)
               }}
             >
-              關閉表單
+              {m.close_form()}
             </Button>
           </div>
         </form>
@@ -281,7 +285,7 @@ export function AppointmentAgenda({ scope }: { scope: Scope & { repositoryId: st
   })
   const entries = query.data && !query.isError && 'entries' in query.data ? query.data.entries : []
   return (
-    <section className="grid gap-2" aria-label="正式行程摘要">
+    <section className="grid gap-2" aria-label={m.official_schedule_summary()}>
       <form
         className="grid gap-2"
         onSubmit={(event) => {
@@ -291,23 +295,23 @@ export function AppointmentAgenda({ scope }: { scope: Scope & { repositoryId: st
         }}
       >
         <label>
-          行程 ID（最多 30 筆，以逗號分隔）
+          {m.schedule_ids()}
           <Input value={draft} onChange={(event) => setDraft(event.target.value)} required />
         </label>
         <Button
           type="submit"
           disabled={query.isFetching || draft.split(/[,\s]+/).filter(Boolean).length > 30}
         >
-          查閱行程摘要
+          {m.view_schedule_summary()}
         </Button>
       </form>
       {ids.length > 0 && (
         <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
-          重讀摘要
+          {m.reload_summary()}
         </Button>
       )}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
-      {query.isSuccess && !entries.length && <p>無可查閱行程。</p>}
+      {query.isSuccess && !entries.length && <p>{m.no_accessible_schedules()}</p>}
       {entries.map(({ record }) => (
         <article key={record.id}>
           <h4>{record.title}</h4>

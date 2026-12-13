@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -87,17 +88,17 @@ export function ProjectSettings({
   const lifecycleAction = project.lifecycle?.closed ? 'reopen' : 'close'
   return (
     <section className="grid max-w-lg gap-4">
-      {!operation && <h2>專案設定</h2>}
+      {!operation && <h2>{m.project_settings()}</h2>}
       {linkedRepositories}
       {(!operation || operation === 'setVisibility') && (
         <label className="flex w-fit items-center gap-3">
           <Switch
-            aria-label="公開 Project 摘要"
+            aria-label={m.public_project_summary()}
             checked={!!visibility?.visible}
             disabled={publish.isPending}
             onCheckedChange={() => publish.mutate()}
           />
-          公開 Project 摘要
+          {m.public_project_summary()}
         </label>
       )}
       {publish.isError && (
@@ -117,7 +118,7 @@ export function ProjectSettings({
         >
           <FieldGroup>
             <Field>
-              <FieldLabel htmlFor={titleId}>專案名稱</FieldLabel>
+              <FieldLabel htmlFor={titleId}>{m.project_name()}</FieldLabel>
               <Input
                 id={titleId}
                 key={project.title}
@@ -129,7 +130,7 @@ export function ProjectSettings({
             </Field>
           </FieldGroup>
           <Button type="submit" disabled={change.isPending}>
-            儲存名稱
+            {m.save_name()}
           </Button>
         </form>
       )}
@@ -144,7 +145,7 @@ export function ProjectSettings({
             })
           }
         >
-          {(operation ?? lifecycleAction) === 'reopen' ? '重新開啟專案' : '關閉專案'}
+          {(operation ?? lifecycleAction) === 'reopen' ? m.reopen_project() : m.close_project()}
         </Button>
       )}
       {(!operation || operation === 'delete') && (
@@ -160,13 +161,13 @@ export function ProjectSettings({
           }}
         >
           <AlertDialogTrigger render={<Button variant="destructive" disabled={change.isPending} />}>
-            刪除專案
+            {m.delete_project()}
           </AlertDialogTrigger>
           <AlertDialogContent initialFocus={cancelDelete}>
             <AlertDialogHeader>
-              <AlertDialogTitle>刪除專案</AlertDialogTitle>
+              <AlertDialogTitle>{m.delete_project()}</AlertDialogTitle>
               <AlertDialogDescription>
-                永久刪除「{project.title}」及其收錄？來源 Issue 會保留。
+                {m.confirm_project_permanent_delete({ name: project.title })}
               </AlertDialogDescription>
             </AlertDialogHeader>
             {change.isError && (
@@ -176,14 +177,14 @@ export function ProjectSettings({
             )}
             <AlertDialogFooter>
               <AlertDialogCancel ref={cancelDelete} disabled={change.isPending}>
-                取消
+                {m.cancel()}
               </AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
                 disabled={change.isPending}
                 onClick={() => change.mutate({ action: 'delete' })}
               >
-                確認刪除
+                {m.confirm_delete()}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -194,7 +195,9 @@ export function ProjectSettings({
           <AlertDescription>{failureText(change.error)}</AlertDescription>
         </Alert>
       )}
-      {operation && (change.isSuccess || publish.isSuccess) && <p role="status">專案操作完成</p>}
+      {operation && (change.isSuccess || publish.isSuccess) && (
+        <p role="status">{m.project_operation_completed()}</p>
+      )}
     </section>
   )
 }

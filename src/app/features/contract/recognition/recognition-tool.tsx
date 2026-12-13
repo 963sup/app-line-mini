@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import * as v from 'valibot'
 import {
   isContractDocument,
@@ -23,9 +24,7 @@ export function RecognitionTool({
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">
-        送出後，文件會傳給 OpenAI 擷取欄位。請確認有權上傳，並在登錄前核對結果。
-      </p>
+      <p className="text-sm text-muted-foreground">{m.contract_extraction_notice()}</p>
       <form
         className="grid gap-3"
         onSubmit={async (event) => {
@@ -63,7 +62,7 @@ export function RecognitionTool({
         }}
       >
         <Field data-invalid={!!error}>
-          <FieldLabel htmlFor="recognition-file">合約文件</FieldLabel>
+          <FieldLabel htmlFor="recognition-file">{m.contract_document()}</FieldLabel>
           <Input
             id="recognition-file"
             name="document"
@@ -78,12 +77,12 @@ export function RecognitionTool({
             onChange={() => setError('')}
           />
           <FieldDescription id="recognition-file-help">
-            PDF、JPEG、PNG 或 WebP，最多 3 MB。
+            {m.document_upload_limit()}
           </FieldDescription>
           {error && <FieldError id="recognition-file-error">{error}</FieldError>}
         </Field>
         <Button type="submit" disabled={busy} className="w-fit">
-          {busy ? '辨識中…' : '辨識文件'}
+          {busy ? m.recognizing() : m.recognize_document()}
         </Button>
       </form>
     </>

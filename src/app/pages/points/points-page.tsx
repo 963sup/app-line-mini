@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { PointsLedger, usePointsWallets } from '../../features/points'
 import { failureText } from '@/app/feedback/failure-text'
@@ -39,10 +40,10 @@ export function PointsPage({
       <h1>Points</h1>
       {personal && (
         <label className="grid gap-1">
-          積分帳戶
+          {m.points_account()}
           <NativeSelect value={issuerId ?? ''} onChange={(e) => selectWallet(e.target.value)}>
             <NativeSelectOption value="" disabled>
-              選擇積分帳戶
+              {m.select_points_account()}
             </NativeSelectOption>
             {(wallets.data?.enterpriseIds ?? []).map((id) => (
               <NativeSelectOption key={id} value={id}>
@@ -67,8 +68,8 @@ export function PointsPage({
         </label>
       )}
       {wallets.isError && <p role="alert">{failureText(wallets.error)}</p>}
-      {personal && wallets.isPending && <p role="status">載入積分帳戶…</p>}
-      {organization && !enterpriseId && <p>獨立組織不可發行新積分，須先隸屬企業。</p>}
+      {personal && wallets.isPending && <p role="status">{m.loading_points_account()}</p>}
+      {organization && !enterpriseId && <p>{m.independent_org_cannot_issue()}</p>}
       {issuerId ? (
         <PointsLedger
           key={JSON.stringify([subject, issuerId, organization?.id, personal])}
@@ -79,7 +80,7 @@ export function PointsPage({
           organizationNames={names}
         />
       ) : (
-        !wallets.isPending && <p>目前沒有企業積分帳戶。</p>
+        !wallets.isPending && <p>{m.no_enterprise_points_accounts()}</p>
       )}
     </div>
   )

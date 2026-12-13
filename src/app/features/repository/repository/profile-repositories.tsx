@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useRepositoryList } from './repository-directory'
 import type { ReactNode } from 'react'
@@ -17,13 +18,13 @@ export function ProfileRepositories({
   renderLink: (repo: { id: string; name: string }) => ReactNode
 }) {
   const query = useRepositoryList(subject, ownerId, teamId)
-  if (query.isPending) return <p role="status">載入 Repositories…</p>
+  if (query.isPending) return <p role="status">{m.loading_repositories()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -38,7 +39,7 @@ export function ProfileRepositories({
           ))}
         </ul>
       ) : (
-        <p>沒有可顯示的 Repositories。</p>
+        <p>{m.no_repositories()}</p>
       )}
     </>
   )

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import {
@@ -31,13 +32,13 @@ export function RepositoryVersionInsights({
   periodLinks?: ReactNode
 }) {
   const query = useQuery(versionOptions(scope))
-  if (query.isPending) return <p role="status">載入版本歷史…</p>
+  if (query.isPending) return <p role="status">{m.loading_version_history()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -46,7 +47,8 @@ export function RepositoryVersionInsights({
   if (!head)
     return (
       <p className="text-sm text-muted-foreground">
-        尚未初始化版本化資料。{renderRepository(scope.ownerId, scope.repositoryId, 'Versions')}
+        {m.versions_not_initialized()}
+        {renderRepository(scope.ownerId, scope.repositoryId, 'Versions')}
       </p>
     )
   // Use the last successful read time, not a continually moving clock during render.
@@ -55,7 +57,7 @@ export function RepositoryVersionInsights({
     head.headCommitId,
     versionWindow(weeks, view.observedAt),
   )
-  if (!stats) return <p role="alert">版本歷史不完整。</p>
+  if (!stats) return <p role="alert">{m.incomplete_version_history()}</p>
   const isTimeSeries = ['contributors', 'commits', 'frequency'].includes(section)
   const total = stats.weeks.reduce((sum, w) => sum + w.count, 0)
   return (
@@ -63,10 +65,9 @@ export function RepositoryVersionInsights({
       {isTimeSeries && (
         <>
           <p className="text-sm text-muted-foreground">
-            版本化資料 · {view.defaultBranch}{' '}
-            可達歷史（含已接受的衍生歷史）。只計已保存的版本，不推測初始化前活動。
+            版本化資料 · {view.defaultBranch} {m.reachable_history()}
           </p>
-          <nav aria-label="版本統計期間" className="flex flex-wrap gap-2">
+          <nav aria-label={m.version_statistics_period()} className="flex flex-wrap gap-2">
             {periodLinks}
           </nav>
           <p className="text-xs text-muted-foreground">
@@ -79,7 +80,7 @@ export function RepositoryVersionInsights({
         <>
           <h3 className="font-semibold">Commit contributors</h3>
           {!stats.authors.length && (
-            <p className="text-sm text-muted-foreground">此期間沒有提交。</p>
+            <p className="text-sm text-muted-foreground">{m.no_commits_in_period()}</p>
           )}
           <ol className="grid gap-3 sm:grid-cols-2">
             {stats.authors.map((author) => (
@@ -88,7 +89,8 @@ export function RepositoryVersionInsights({
                   {renderPerson(author.id, author.id)} · {author.count} commits
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  文件新增 {author.added} · 修改 {author.modified} · 移除 {author.removed}
+                  {m.documents_added()} {author.added} · 修改 {author.modified} · 移除{' '}
+                  {author.removed}
                 </p>
                 <WeeklyBars weeks={author.weeks} frequency={false} compact />
               </li>
@@ -105,7 +107,7 @@ export function RepositoryVersionInsights({
             <table className="w-full text-left text-xs">
               <thead>
                 <tr>
-                  <th className="p-1">UTC 週起始</th>
+                  <th className="p-1">{m.utc_week_start()}</th>
                   {['日', '一', '二', '三', '四', '五', '六'].map((day) => (
                     <th key={day} className="p-1 text-center">
                       {day}
@@ -142,9 +144,7 @@ export function RepositoryVersionInsights({
       {section === 'network' && <VersionNetwork view={view} />}
       {section === 'forks' && (
         <>
-          <p className="text-sm text-muted-foreground">
-            直接衍生庫；最多檢查 32 個候選，再依目前讀權過濾。非完整譜系計數。
-          </p>
+          <p className="text-sm text-muted-foreground">{m.direct_forks_description()}</p>
           {view.forks.length ? (
             <ul className="resource-list">
               {view.forks.map((fork) => (
@@ -154,13 +154,13 @@ export function RepositoryVersionInsights({
                   </div>
                   <p className="break-all text-xs text-muted-foreground">Owner: {fork.ownerId}</p>
                   <p className="text-xs text-muted-foreground">
-                    建立 {date(fork.createdAt)} · 版本狀態更新 {date(fork.updatedAt)}
+                    {m.create()} {date(fork.createdAt)} · 版本狀態更新 {date(fork.updatedAt)}
                   </p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p>尚無可讀衍生庫。</p>
+            <p>{m.no_readable_forks()}</p>
           )}
         </>
       )}
@@ -192,10 +192,7 @@ function WeeklyBars({
           </h3>
           <p className="text-xs text-muted-foreground">
             UTC 每週日分組；
-            {frequency
-              ? '單位：文件數（新增／修改／移除），不是程式碼行數。'
-              : '單位：提交次數。'}{' '}
-            首尾可能為未滿一週。
+            {frequency ? m.document_count_units() : m.commit_count_units()} {m.partial_weeks()}
           </p>
         </>
       )}
@@ -207,9 +204,12 @@ function WeeklyBars({
         </p>
       )}
       {!weeks.length && (
-        <p className="text-sm text-muted-foreground">此期間沒有已保存的版本資料。</p>
+        <p className="text-sm text-muted-foreground">{m.no_version_data_in_period()}</p>
       )}
-      <ol aria-label={frequency ? '每週文件變更' : '每週提交'} className="grid gap-1">
+      <ol
+        aria-label={frequency ? m.weekly_document_changes() : m.weekly_commits()}
+        className="grid gap-1"
+      >
         {weeks.map((w) => (
           <li
             key={w.week}

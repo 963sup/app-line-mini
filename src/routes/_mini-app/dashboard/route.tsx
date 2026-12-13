@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy } from 'react'
 import { renderResourceLink } from '../-resource-link'
 import { createFileRoute, Link } from '@tanstack/react-router'
@@ -15,12 +16,12 @@ function RoutePage() {
       renderHit={(hit) => renderResourceLink(hit, { workspace, team })}
       issuesLink={
         <Link to="/browse/$section" params={{ section: 'issues' }} search={{ workspace, team }}>
-          查看所有 Issue
+          {m.view_all_issues()}
         </Link>
       }
       inboxLink={
         <Link to="/notifications" search={{ workspace, team, unread: true }}>
-          查看未讀通知
+          {m.view_unread_notifications()}
         </Link>
       }
     />

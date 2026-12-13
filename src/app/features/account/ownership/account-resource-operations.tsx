@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Suspense, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { AccountDirectoryEntry } from '../../../../contexts/account/contracts/client'
@@ -46,15 +47,15 @@ export function AccountResourceOperations({
   return (
     <div className="grid gap-3">
       <details className="ui-panel">
-        <summary className="cursor-pointer font-medium">建立</summary>
+        <summary className="cursor-pointer font-medium">{m.create()}</summary>
         {kind === 'Enterprise' && (
           <label className="mt-2 grid gap-1">
-            起始組織
+            {m.initial_organization()}
             <NativeSelect
               value={creationScope?.id ?? ''}
               onChange={(event) => setInitialOrganizationId(event.target.value)}
             >
-              <NativeSelectOption value="">選擇起始組織</NativeSelectOption>
+              <NativeSelectOption value="">{m.select_initial_organization()}</NativeSelectOption>
               {eligibleOrganizations.map((entry) => (
                 <NativeSelectOption key={entry.id} value={entry.id}>
                   {entry.name}
@@ -75,17 +76,23 @@ export function AccountResourceOperations({
           />
         ) : (
           <p className="mt-2 text-sm text-muted-foreground">
-            {kind === 'Enterprise' ? '請選擇有建立企業資格的起始組織。' : '需要個人帳戶。'}
+            {kind === 'Enterprise'
+              ? m.select_eligible_initial_org()
+              : m.personal_account_required()}
           </p>
         )}
       </details>
       <label className="grid gap-1">
-        選擇{label}
+        {m.select()}
+        {label}
         <NativeSelect
           value={target?.id ?? ''}
           onChange={(event) => setTargetId(event.target.value)}
         >
-          <NativeSelectOption value="">選擇{label}</NativeSelectOption>
+          <NativeSelectOption value="">
+            {m.select()}
+            {label}
+          </NativeSelectOption>
           {targets.map((entry) => (
             <NativeSelectOption key={entry.id} value={entry.id}>
               {entry.name}
@@ -105,7 +112,7 @@ export function AccountResourceOperations({
           onDeleted={() => setTargetId('')}
         />
       ) : (
-        <p className="text-sm text-muted-foreground">選定資源後可查閱、更新名稱及檢查刪除資格。</p>
+        <p className="text-sm text-muted-foreground">{m.selected_resource_actions()}</p>
       )}
     </div>
   )
@@ -152,13 +159,15 @@ function AccountTargetOperations({
   return (
     <div className="grid gap-2">
       {renderReadLink(account)}
-      {ownership.isPending && <p role="status">載入管理資格…</p>}
+      {ownership.isPending && <p role="status">{m.loading_management_eligibility()}</p>}
       {ownership.isError && <p role="alert">{failureText(ownership.error)}</p>}
-      {ownership.isSuccess && !ownership.data && <p>需要帳戶管理資格。</p>}
+      {ownership.isSuccess && !ownership.data && (
+        <p>{m.account_management_eligibility_required()}</p>
+      )}
       {version !== undefined && (
         <details className="ui-panel">
-          <summary className="cursor-pointer font-medium">更新名稱</summary>
-          <Suspense fallback={<p role="status">載入帳戶設定…</p>}>
+          <summary className="cursor-pointer font-medium">{m.update_name()}</summary>
+          <Suspense fallback={<p role="status">{m.loading_account_settings()}</p>}>
             <AccountManagement
               panel="settings"
               accountId={account.id}
@@ -173,7 +182,7 @@ function AccountTargetOperations({
       )}
       {allowDelete && version !== undefined && (
         <details className="ui-panel">
-          <summary className="cursor-pointer font-medium">刪除</summary>
+          <summary className="cursor-pointer font-medium">{m.delete()}</summary>
           <form
             className="mt-2 grid gap-2"
             onSubmit={(event) => {
@@ -182,10 +191,10 @@ function AccountTargetOperations({
             }}
           >
             <p className="text-sm text-muted-foreground">
-              僅於本機 Playground 提供此入口；來源用例會重新驗證版本、資格及資源依賴。
+              {m.local_playground_entry_description()}
             </p>
             <label className="grid gap-1">
-              輸入「{account.name}」確認刪除
+              {m.type_name_confirm_delete({ name: account.name })}
               <Input
                 value={confirmation}
                 onChange={(event) => setConfirmation(event.target.value)}
@@ -196,7 +205,7 @@ function AccountTargetOperations({
               variant="destructive"
               disabled={remove.isPending || confirmation !== account.name}
             >
-              確認刪除
+              {m.confirm_delete()}
             </Button>
             {remove.isError && <p role="alert">{failureText(remove.error)}</p>}
           </form>

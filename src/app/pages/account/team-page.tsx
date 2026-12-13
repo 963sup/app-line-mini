@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { LineGroupNotifications } from '../../features/interaction'
 import type { ReactNode } from 'react'
 import { TeamSettings } from '../../features/account'
@@ -28,14 +29,15 @@ export function TeamPage({
 
   const { directory } = miniApp
   if (directory?.isError) return <p role="alert">{failureText(directory.error)}</p>
-  if (directory?.isPending || directory?.isPlaceholderData) return <p role="status">載入帳戶中…</p>
+  if (directory?.isPending || directory?.isPlaceholderData)
+    return <p role="status">{m.loading_accounts()}</p>
   const data = directory?.data
   if (data?.state !== 'ready' || data.selected.id !== id || data.selected.kind !== 'Organization')
-    return <p role="alert">無法存取此帳戶。</p>
+    return <p role="alert">{m.account_unavailable()}</p>
 
   const teams = data.teams
   const team = teams.find((t) => t.id === id + '/' + teamId && t.ownerAccountId === id)
-  if (!team) return <p role="status">找不到可見團隊。</p>
+  if (!team) return <p role="status">{m.team_unavailable()}</p>
   const children = teams.filter((t) => t.parentTeamId === team.id)
   return (
     <article>
@@ -55,7 +57,7 @@ export function TeamPage({
             ))}
           </ul>
         ) : (
-          <p>尚無可見子團隊。</p>
+          <p>{m.no_visible_child_teams()}</p>
         ))}
       {teamPage === 'settings' && (
         <>

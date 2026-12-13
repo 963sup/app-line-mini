@@ -1,3 +1,5 @@
+import { currencyFormatter } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -12,30 +14,26 @@ import { contractKeys } from '../query-keys'
 type Scope = { ownerId: string; repositoryId: string; subject: string }
 
 function formatContractPrice(priceMinor: number, currency: string) {
-  const format = new Intl.NumberFormat('zh-TW', {
-    style: 'currency',
-    currency,
-    currencyDisplay: 'code',
-  })
+  const format = currencyFormatter(currency)
   const digits = format.resolvedOptions().maximumFractionDigits ?? 2
   return format.format(priceMinor / 10 ** digits)
 }
 
 export const registrationFields = [
-  ['title', '合約名稱'],
-  ['partyA', '當事人一'],
-  ['partyB', '當事人二'],
-  ['terms', '生效條款'],
+  ['title', m.label_contract_name],
+  ['partyA', m.label_party_a],
+  ['partyB', m.label_party_b],
+  ['terms', m.label_effective_terms],
 ] as const
 /** Shared form labels and required-state metadata for manual and recognized items. */
 export const itemFields = [
-  ['name', '履約標的', true],
-  ['quantity', '數量', true],
-  ['unit', '單位', true],
-  ['priceMinor', '總價（最小貨幣單位）', true],
-  ['currency', '貨幣代碼', true],
-  ['delivery', '交付條件', false],
-  ['acceptance', '驗收條件', false],
+  ['name', m.contract_item, true],
+  ['quantity', m.label_quantity, true],
+  ['unit', m.label_unit, true],
+  ['priceMinor', m.label_total_price_minor_currency_units, true],
+  ['currency', m.label_currency_code, true],
+  ['delivery', m.label_delivery_conditions, false],
+  ['acceptance', m.label_acceptance_conditions, false],
 ] as const
 
 export function RepositoryContracts({
@@ -118,17 +116,17 @@ export function RepositoryContracts({
       },
     )
   }
-  if (query.isPending) return <p role="status">載入合約…</p>
+  if (query.isPending) return <p role="status">{m.loading_contracts()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
-  if (!query.data) return <p role="status">找不到可存取的合約。</p>
+  if (!query.data) return <p role="status">{m.contract_unavailable()}</p>
   if (query.data.contracts)
     return (
       <section className="grid gap-4">
@@ -140,24 +138,26 @@ export function RepositoryContracts({
             </summary>
             <form onSubmit={register} className="grid max-w-xl gap-3">
               <fieldset disabled={submit.isPending} className="grid gap-2">
-                <legend>登錄已生效合約</legend>
+                <legend>{m.register_effective_contract()}</legend>
                 {registrationFields.map(([name, label]) => (
                   <label className="grid gap-1" key={name}>
-                    {label}
+                    {label()}
                     <Input required name={name} maxLength={512} />
                   </label>
                 ))}
                 {itemRows.map((row, index) => (
                   <fieldset className="grid gap-2" key={row}>
-                    <legend>履約標的 {index + 1}</legend>
+                    <legend>
+                      {m.contract_item()} {index + 1}
+                    </legend>
                     {itemFields.map(([name, label, required]) => (
                       <label key={name}>
-                        {label}
+                        {label()}
                         <Input
                           required={required}
                           name={row + '.' + name}
                           maxLength={512}
-                          placeholder={required ? undefined : '未記載可留空'}
+                          placeholder={required ? undefined : m.optional_if_unrecorded()}
                         />
                       </label>
                     ))}
@@ -168,7 +168,7 @@ export function RepositoryContracts({
                         type="button"
                         onClick={() => setItemRows((rows) => rows.filter((key) => key !== row))}
                       >
-                        移除此標的
+                        {m.remove_contract_item()}
                       </Button>
                     )}
                   </fieldset>
@@ -179,11 +179,11 @@ export function RepositoryContracts({
                   type="button"
                   onClick={() => setItemRows((rows) => [...rows, crypto.randomUUID()])}
                 >
-                  新增履約標的
+                  {m.add_contract_item()}
                 </Button>
                 {evidencePicker}
                 <Button size="sm" variant="default" type="submit">
-                  登錄合約
+                  {m.register_contract()}
                 </Button>
               </fieldset>
               {submit.isError && (
@@ -204,7 +204,7 @@ export function RepositoryContracts({
             ))}
           </ul>
         ) : (
-          <p>尚無合約。</p>
+          <p>{m.no_contracts()}</p>
         )}
       </section>
     )
@@ -214,7 +214,7 @@ export function RepositoryContracts({
     <section className="grid gap-4">
       {evidencePicker && contractId && latest !== undefined && (
         <details>
-          <summary className="cursor-pointer">追加履約標的</summary>
+          <summary className="cursor-pointer">{m.append_contract_items()}</summary>
           <form
             className="grid gap-2"
             onSubmit={(event) => {
@@ -240,18 +240,18 @@ export function RepositoryContracts({
             <fieldset className="grid gap-2" disabled={submit.isPending}>
               {itemFields.map(([name, label, required]) => (
                 <label key={name}>
-                  {label}
+                  {label()}
                   <Input
                     name={name}
                     required={required}
                     maxLength={512}
-                    placeholder={required ? undefined : '未記載可留空'}
+                    placeholder={required ? undefined : m.optional_if_unrecorded()}
                   />
                 </label>
               ))}
               {evidencePicker}
               <Button size="sm" variant="default" type="submit">
-                確認追加履約標的
+                {m.confirm_append_contract_items()}
               </Button>
             </fieldset>
             {submit.isError && <p role="alert">{failureText(submit.error)}</p>}
@@ -262,24 +262,31 @@ export function RepositoryContracts({
         <article key={version} className="grid gap-2">
           <h2 className="text-lg font-semibold">{baseline.title}</h2>
           <p>
-            生效基準 {version} · {baseline.parties.join('／')}
+            {m.effective_baseline()} {version} · {baseline.parties.join('／')}
           </p>
           <p className="whitespace-pre-wrap">{baseline.terms}</p>
-          <h3 className="font-semibold">履約標的</h3>
+          <h3 className="font-semibold">{m.contract_item()}</h3>
           <ul className="grid max-w-3xl gap-3">
             {baseline.items.map((item) => (
               <li key={item.id} className="grid min-w-0 gap-2 border-b py-4">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <strong className="break-words">{item.name}</strong>
                   <span className="tabular-nums">
-                    總價 {formatContractPrice(item.priceMinor, item.currency)}
+                    {m.total_price()} {formatContractPrice(item.priceMinor, item.currency)}
                   </span>
                 </div>
                 <p>
-                  數量：{item.quantity} {item.unit}
+                  {m.quantity_label()}
+                  {item.quantity} {item.unit}
                 </p>
-                <p>交付：{item.delivery || '未記載'}</p>
-                <p>驗收：{item.acceptance || '未記載'}</p>
+                <p>
+                  {m.delivery_label()}
+                  {item.delivery || m.not_recorded()}
+                </p>
+                <p>
+                  {m.acceptance_label()}
+                  {item.acceptance || m.not_recorded()}
+                </p>
                 {version === latest &&
                   contractId &&
                   renderItemTraces?.({
@@ -290,7 +297,7 @@ export function RepositoryContracts({
               </li>
             ))}
           </ul>
-          <h3>證據版本</h3>
+          <h3>{m.evidence_revision()}</h3>
           <ul>
             {baseline.evidence.map((ref) => (
               <li key={ref.revisionId}>{renderEvidence?.(ref)}</li>

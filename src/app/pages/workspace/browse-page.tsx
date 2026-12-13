@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { GlobalResources } from '../../features/explore'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
@@ -31,18 +32,18 @@ export function BrowsePage({
         <p className="text-muted-foreground">{description}</p>
       </header>
       {(view.kind === 'issue' || view.kind === 'discussion') && (
-        <section className="flex items-center" aria-label="篩選狀態">
+        <section className="flex items-center" aria-label={m.filter_status()}>
           <NativeSelect
-            aria-label="狀態"
+            aria-label={m.status()}
             value={view.state ?? ''}
             onChange={(event) => {
               const value = event.target.value
               onView({ ...view, state: value === 'open' || value === 'closed' ? value : undefined })
             }}
           >
-            <NativeSelectOption value="">所有狀態</NativeSelectOption>
-            <NativeSelectOption value="open">開啟中</NativeSelectOption>
-            <NativeSelectOption value="closed">已關閉</NativeSelectOption>
+            <NativeSelectOption value="">{m.all_statuses()}</NativeSelectOption>
+            <NativeSelectOption value="open">{m.opening()}</NativeSelectOption>
+            <NativeSelectOption value="closed">{m.closed()}</NativeSelectOption>
           </NativeSelect>
         </section>
       )}

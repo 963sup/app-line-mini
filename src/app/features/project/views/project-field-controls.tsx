@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
@@ -38,7 +39,7 @@ export function AddProjectField({ scope }: { scope: FieldScope }) {
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={<Button variant="ghost" size="sm" />}>
         <Plus aria-hidden />
-        新增欄位
+        {m.add_field()}
       </PopoverTrigger>
       <PopoverContent align="end">
         <FieldForm scope={scope} onSaved={() => setOpen(false)} />
@@ -77,7 +78,7 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
       }}
     >
       <label>
-        欄位名稱
+        {m.field_name()}
         <Input
           required
           maxLength={128}
@@ -87,7 +88,7 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
         />
       </label>
       <label>
-        欄位類型
+        {m.field_type()}
         <NativeSelect
           value={kind}
           disabled={mutation.isPending}
@@ -110,7 +111,7 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
       </label>
       {kind === 'single-select' && (
         <label>
-          選項（逗號分隔）
+          {m.comma_separated_options()}
           <Input
             required
             disabled={mutation.isPending}
@@ -121,7 +122,7 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
         </label>
       )}
       <Button type="submit" disabled={mutation.isPending || !name.trim()}>
-        儲存欄位
+        {m.save_field()}
       </Button>
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>
@@ -208,7 +209,7 @@ function ValueForm({
             disabled={mutation.isPending}
             onChange={(event) => setValue(event.target.value)}
           >
-            <NativeSelectOption value="">未設定</NativeSelectOption>
+            <NativeSelectOption value="">{m.not_set()}</NativeSelectOption>
             {field.options.map((option) => (
               <NativeSelectOption key={option.id} value={option.id}>
                 {option.name}
@@ -227,7 +228,7 @@ function ValueForm({
         )}
       </label>
       <Button type="submit" disabled={mutation.isPending}>
-        儲存欄位值
+        {m.save_field_value()}
       </Button>
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>

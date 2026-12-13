@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { WikiArticlePage } from '../../../../../../../app/pages/repository/wiki-article-page'
 
@@ -26,7 +27,7 @@ function RoutePage() {
       )}
       backLink={
         <Link to="/repositories/$ownerId/$repositoryId/wiki" params={{ ownerId, repositoryId }}>
-          Wiki 清單
+          {m.wiki_list()}
         </Link>
       }
       slug={Route.useParams().slug}

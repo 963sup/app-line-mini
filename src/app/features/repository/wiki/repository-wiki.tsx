@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { failureText } from '@/app/feedback/failure-text'
 import { RepositoryMarkdown } from '../repository-markdown'
@@ -39,17 +40,17 @@ export function RepositoryWiki({
   renderPage: (slug: string, label: string, version?: number) => ReactNode
 }) {
   const query = useQuery(wikiOptions(scope, slug, version))
-  if (query.isPending) return <p role="status">載入 Wiki…</p>
+  if (query.isPending) return <p role="status">{m.loading_wiki()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
-  if (!query.data) return <p role="status">找不到可讀的 Wiki 頁面或版本。</p>
+  if (!query.data) return <p role="status">{m.wiki_unavailable()}</p>
   if (query.data.pages)
     return (
       <section className="grid gap-4">
@@ -64,7 +65,7 @@ export function RepositoryWiki({
           </ul>
         ) : (
           <p className="resource-list-empty" role="status">
-            尚無 Wiki 頁面。
+            {m.no_wiki_pages()}
           </p>
         )}
         {canWrite && <WikiForm scope={scope} />}
@@ -74,9 +75,11 @@ export function RepositoryWiki({
   return (
     <section className="grid gap-4">
       <h2>{current.slug}</h2>
-      <p>版本 {current.version}</p>
-      <RepositoryMarkdown content={current.content} label="Wiki 內容" />
-      <nav aria-label="Wiki 版本" className="resource-tabs repository-tabs">
+      <p>
+        {m.version()} {current.version}
+      </p>
+      <RepositoryMarkdown content={current.content} label={m.wiki_content()} />
+      <nav aria-label={m.wiki_version()} className="resource-tabs repository-tabs">
         {current.version > 1 && renderPage(current.slug, '上一版本', current.version - 1)}
         {version
           ? renderPage(current.slug, '最新版本')
@@ -139,12 +142,12 @@ function WikiForm({
     <form className="grid gap-2 max-w-2xl" onSubmit={submit}>
       {!current && (
         <label>
-          Wiki 路徑
+          {m.wiki_path()}
           <Input name="slug" required maxLength={100} />
         </label>
       )}
       <label>
-        頁面內容
+        {m.page_content()}
         <Textarea
           className="min-h-28"
           name="content"
@@ -161,11 +164,11 @@ function WikiForm({
         aria-expanded={preview}
         onClick={() => setPreview(!preview)}
       >
-        Markdown 預覽
+        {m.markdown_preview()}
       </Button>
-      {preview && <RepositoryMarkdown content={content} label="Markdown 預覽" />}
+      {preview && <RepositoryMarkdown content={content} label={m.markdown_preview()} />}
       <Button size="sm" variant="default" type="submit" disabled={mutation.isPending}>
-        {current ? '儲存 Wiki 修訂' : '建立 Wiki 頁面'}
+        {current ? m.save_wiki_revision() : m.create_wiki_page()}
       </Button>
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>
@@ -200,11 +203,11 @@ function RenameWiki({
       }}
     >
       <label>
-        新 Wiki 路徑
+        {m.new_wiki_path()}
         <Input name="newSlug" required maxLength={100} />
       </label>
       <Button size="sm" variant="outline" type="submit" disabled={mutation.isPending}>
-        變更 Wiki 路徑
+        {m.change_wiki_path()}
       </Button>
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>

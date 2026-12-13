@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useId, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ExternalLink, Heart } from 'lucide-react'
@@ -25,12 +26,24 @@ import { contract } from '../../../../contexts/account/contracts/operations/spon
 type SponsorAction = SponsorCommand['action']
 type SponsorChange = Exclude<SponsorCommand, { action: 'list' | 'listBookmarks' }>
 const labels = {
-  list: '查閱',
-  listBookmarks: '查閱',
-  publish: '刊登',
-  unpublish: '下架',
-  bookmark: '收藏',
-  removeBookmark: '移除收藏',
+  get list() {
+    return m.view()
+  },
+  get listBookmarks() {
+    return m.view()
+  },
+  get publish() {
+    return m.label_publish()
+  },
+  get unpublish() {
+    return m.label_unpublish()
+  },
+  get bookmark() {
+    return m.favorite()
+  },
+  get removeBookmark() {
+    return m.remove_favorite()
+  },
 } satisfies Record<SponsorAction, string>
 
 export function Sponsors({ subject, operation }: { subject: string; operation?: SponsorAction }) {
@@ -66,7 +79,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
       setEdit(null)
     },
   })
-  if (query.isPending) return <p role="status">載入贊助頁…</p>
+  if (query.isPending) return <p role="status">{m.loading_sponsor_page()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const { owned, published, saved } = query.data
   const needle = search.trim().toLowerCase()
@@ -82,7 +95,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
         <div className="min-w-0">
           <span className="font-medium wrap-anywhere">{entry.name}</span>
           {readBookmarks && !entry.profile && (
-            <p className="text-sm text-muted-foreground">贊助頁已下架或無法使用</p>
+            <p className="text-sm text-muted-foreground">{m.sponsor_page_unavailable()}</p>
           )}
           {entry.profile?.description && (
             <p className="wrap-anywhere text-sm text-muted-foreground">
@@ -103,7 +116,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
                 })
               }
             >
-              {alreadySaved ? '移除收藏' : '收藏'}
+              {alreadySaved ? m.remove_favorite() : m.favorite()}
             </Button>
           )}
           {entry.profile && (
@@ -113,7 +126,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
               target="_blank"
               rel="noopener noreferrer"
             >
-              前往贊助頁 <ExternalLink aria-hidden="true" />
+              {m.go_sponsor_page()} <ExternalLink aria-hidden="true" />
             </a>
           )}
         </div>
@@ -123,17 +136,22 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
   return (
     <div className="grid min-w-0 gap-6">
       {change.isError && !edit && <p role="alert">{failureText(change.error)}</p>}
-      {operation && change.isSuccess && <p role="status">{labels[operation]}完成</p>}
+      {operation && change.isSuccess && (
+        <p role="status">
+          {labels[operation]}
+          {m.done_zh()}
+        </p>
+      )}
       {(!operation || operation === 'list' || readBookmarks) && (
         <section className="grid gap-3" aria-labelledby={savedHeading}>
           <h2 id={savedHeading} className="text-lg font-semibold">
-            已收藏的贊助頁
+            {m.saved_sponsor_pages()}
           </h2>
-          <p className="text-sm text-muted-foreground">贊助由外部網站處理，這裡只管理連結。</p>
+          <p className="text-sm text-muted-foreground">{m.sponsorship_external_notice()}</p>
           {saved.length ? (
             <ul className="resource-list">{saved.map((entry) => linkRow(entry, true))}</ul>
           ) : (
-            <p className="resource-list-empty">目前沒有收藏的贊助頁。</p>
+            <p className="resource-list-empty">{m.no_saved_sponsor_pages()}</p>
           )}
         </section>
       )}
@@ -143,7 +161,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
         operation === 'unpublish') && (
         <section className="grid gap-3" aria-labelledby={eligibleHeading}>
           <h2 id={eligibleHeading} className="text-lg font-semibold">
-            可設定贊助頁的帳戶
+            {m.sponsor_page_accounts()}
           </h2>
           <ul className="grid gap-2">
             {owned
@@ -157,7 +175,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
                     <span className="font-medium wrap-anywhere">{entry.name}</span>{' '}
                     <Badge variant="outline">{entry.kind}</Badge>
                     <p className="text-sm text-muted-foreground">
-                      {entry.profile ? '已刊登贊助頁' : '尚未刊登贊助頁'}
+                      {entry.profile ? m.sponsor_page_published() : m.sponsor_page_unpublished()}
                     </p>
                   </div>
                   {operation !== 'list' && (
@@ -169,9 +187,9 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
                     >
                       <Heart aria-hidden="true" />
                       {operation === 'unpublish'
-                        ? '下架贊助頁'
+                        ? m.unpublish_sponsor_page()
                         : entry.profile
-                          ? '編輯贊助頁'
+                          ? m.edit_sponsor_page()
                           : 'Get sponsored'}
                     </Button>
                   )}
@@ -183,11 +201,11 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
       {(!operation || operation === 'list' || operation === 'bookmark') && (
         <section className="grid gap-3" aria-labelledby={discoveryHeading}>
           <h2 id={discoveryHeading} className="text-lg font-semibold">
-            尋找贊助對象
+            {m.find_sponsors()}
           </h2>
           <Input
             type="search"
-            aria-label="搜尋贊助對象"
+            aria-label={m.search_sponsorship_recipients()}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
@@ -201,7 +219,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
               )}
             </ul>
           ) : (
-            <p className="resource-list-empty">沒有符合條件的贊助頁。</p>
+            <p className="resource-list-empty">{m.no_matching_sponsor_pages()}</p>
           )}
         </section>
       )}
@@ -214,7 +232,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
         {edit && (
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>設定贊助頁</DialogTitle>
+              <DialogTitle>{m.configure_sponsor_page()}</DialogTitle>
               <DialogDescription>{edit.name}</DialogDescription>
             </DialogHeader>
             <form
@@ -234,7 +252,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
               {operation !== 'unpublish' && (
                 <>
                   <label className="grid gap-1 text-sm">
-                    外部贊助網址
+                    {m.external_sponsor_url()}
                     <Input
                       name="url"
                       type="url"
@@ -244,7 +262,7 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
                     />
                   </label>
                   <label className="grid gap-1 text-sm">
-                    說明
+                    {m.explanation()}
                     <Textarea
                       name="description"
                       maxLength={240}
@@ -268,12 +286,12 @@ export function Sponsors({ subject, operation }: { subject: string; operation?: 
                       })
                     }
                   >
-                    下架贊助頁
+                    {m.unpublish_sponsor_page()}
                   </Button>
                 )}
                 {operation !== 'unpublish' && (
                   <Button type="submit" disabled={change.isPending}>
-                    刊登贊助頁
+                    {m.publish_sponsor_page()}
                   </Button>
                 )}
               </DialogFooter>
@@ -300,7 +318,7 @@ export function SponsorOperations({
       : (['listBookmarks', 'bookmark', 'removeBookmark'] as const)
   return (
     <div className="grid gap-3">
-      <div role="group" aria-label="贊助操作" className="flex flex-wrap gap-1">
+      <div role="group" aria-label={m.sponsorship_operations()} className="flex flex-wrap gap-1">
         {actions.map((action) => (
           <Button
             key={action}

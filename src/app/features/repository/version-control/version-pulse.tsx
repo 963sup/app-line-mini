@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
 import {
   summarizeVersionPulse,
@@ -17,11 +18,11 @@ export function VersionPulse({
   until: number
 }) {
   const query = useQuery(versionOptions(scope))
-  if (query.isPending) return <p role="status">載入版本活動…</p>
+  if (query.isPending) return <p role="status">{m.loading_version_activity()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const view = query.data
   if (!view.defaultBranch)
-    return <p className="text-sm text-muted-foreground">尚未初始化版本化資料。</p>
+    return <p className="text-sm text-muted-foreground">{m.versions_not_initialized()}</p>
   const stats = summarizeVersionPulse(
     view.commits,
     view.pulls.map((p) => p.request),
@@ -29,8 +30,8 @@ export function VersionPulse({
     { from, until },
   )
   return (
-    <section aria-label="版本活動摘要" className="grid gap-3 ui-panel-spacious">
-      <h3 className="font-semibold">版本活動摘要</h3>
+    <section aria-label={m.version_activity_summary()} className="grid gap-3 ui-panel-spacious">
+      <h3 className="font-semibold">{m.version_activity_summary()}</h3>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
           ['Commits', stats.commits],
@@ -45,10 +46,7 @@ export function VersionPulse({
           </div>
         ))}
       </dl>
-      <p className="text-xs text-muted-foreground">
-        統計本庫建立的提交（所有分支、不重複計入複製的歷史）及目前可讀的 PR；與 Issue
-        活動分別查詢，不代表完整歷史。
-      </p>
+      <p className="text-xs text-muted-foreground">{m.version_pulse_description()}</p>
     </section>
   )
 }

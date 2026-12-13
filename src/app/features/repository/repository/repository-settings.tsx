@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -128,16 +129,16 @@ export function RepositorySettings({
   }
 
   return (
-    <section className="grid max-w-xl gap-4" aria-label="Repository 設定">
-      <h2 className="text-lg font-semibold">設定</h2>
+    <section className="grid max-w-xl gap-4" aria-label={m.repository_settings()}>
+      <h2 className="text-lg font-semibold">{m.settings_zh()}</h2>
       <label className="flex w-fit items-center gap-3">
         <Switch
-          aria-label="公開 Repository 摘要"
+          aria-label={m.public_repository_summary()}
           checked={!!visibility?.visible}
           disabled={publish.isPending || (archived && !visibility?.visible)}
           onCheckedChange={() => publish.mutate()}
         />
-        公開 Repository 摘要
+        {m.public_repository_summary()}
       </label>
       {publish.isError && <p role="alert">{failureText(publish.error)}</p>}
       {transfer.isError && <p role="alert">{failureText(transfer.error)}</p>}
@@ -160,7 +161,7 @@ export function RepositorySettings({
             disabled={busy || archived}
             onClick={() => start('rename')}
           >
-            重新命名
+            {m.rename()}
           </Button>
           <AlertDialogTrigger
             render={<Button size="sm" variant="outline" disabled={busy} />}
@@ -175,13 +176,13 @@ export function RepositorySettings({
             disabled={busy || archived}
             onClick={() => start('transfer')}
           >
-            移轉 Repository
+            {m.transfer_repository()}
           </Button>
           <AlertDialogTrigger
             render={<Button size="sm" variant="destructive" disabled={busy} />}
             onClick={() => start('delete')}
           >
-            刪除 Repository
+            {m.delete_repository()}
           </AlertDialogTrigger>
         </div>
         <AlertDialogContent initialFocus={cancelConfirmation}>
@@ -191,16 +192,16 @@ export function RepositorySettings({
                 <AlertDialogTitle>{confirmations[confirmation].title}</AlertDialogTitle>
                 <AlertDialogDescription>
                   {confirmation === 'archive'
-                    ? '封存後可讀取既有 Issue，來源內容暫停寫入。'
+                    ? m.archive_repository_description()
                     : confirmation === 'unarchive'
-                      ? '解除封存後將恢復 Repository 的寫入操作。'
+                      ? m.unarchive_repository_description()
                       : '確定刪除「' + name + '」？'}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               {change.isError && <p role="alert">{failureText(change.error)}</p>}
               <AlertDialogFooter>
                 <AlertDialogCancel ref={cancelConfirmation} disabled={busy}>
-                  取消
+                  {m.cancel()}
                 </AlertDialogCancel>
                 <AlertDialogAction
                   variant={confirmation === 'delete' ? 'destructive' : 'default'}
@@ -218,14 +219,14 @@ export function RepositorySettings({
         <form onSubmit={submit} className="grid gap-2 py-1">
           {mode === 'transfer' ? (
             <label>
-              目的所有者 ID
+              {m.destination_owner_id()}
               <NativeSelect
                 required
                 value={draft}
                 disabled={busy}
                 onChange={(event) => setDraft(event.target.value)}
               >
-                <NativeSelectOption value="">選擇目的所有者</NativeSelectOption>
+                <NativeSelectOption value="">{m.select_destination_owner()}</NativeSelectOption>
                 {owners
                   .filter((owner) => owner.id !== ownerId)
                   .map((owner) => (
@@ -237,7 +238,7 @@ export function RepositorySettings({
             </label>
           ) : (
             <label>
-              新名稱
+              {m.new_name()}
               <Input
                 autoFocus
                 required
@@ -255,10 +256,10 @@ export function RepositorySettings({
               type="submit"
               disabled={busy || (mode === 'rename' && (!draft.trim() || draft.trim() === name))}
             >
-              {mode === 'rename' ? '儲存名稱' : '確認移轉'}
+              {mode === 'rename' ? m.save_name() : m.confirm_transfer()}
             </Button>
             <Button size="sm" type="button" variant="ghost" disabled={busy} onClick={() => start()}>
-              取消
+              {m.cancel()}
             </Button>
           </div>
         </form>

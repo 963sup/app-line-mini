@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
@@ -27,7 +28,7 @@ export function ItemArchiveButton({
   return (
     <div>
       <Button disabled={change.isPending} onClick={() => change.mutate()}>
-        {archived ? '還原項目' : '封存項目'}
+        {archived ? msg.restore_item() : msg.archive_item()}
       </Button>
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </div>

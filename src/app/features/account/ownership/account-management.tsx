@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { FormEvent } from 'react'
@@ -96,18 +97,18 @@ export function AccountManagement({
       {panel === 'teams' ? (
         <details className="ui-panel-spacious">
           <summary className="cursor-pointer font-medium">
-            {organization ? '建立組織團隊' : '建立企業團隊'}
+            {organization ? m.create_org_team() : m.create_enterprise_team()}
           </summary>
           <form className="mt-3 grid max-w-sm gap-3" onSubmit={(event) => submit(event, true)}>
             <label className="grid gap-1">
-              團隊名稱
+              {m.team_name()}
               <Input name="name" required maxLength={120} />
             </label>
             {organization && teams.some((team) => team.ownerAccountId === accountId) && (
               <label className="grid gap-1">
-                上層團隊
+                {m.parent_team()}
                 <NativeSelect name="parentTeamId">
-                  <NativeSelectOption value="">無</NativeSelectOption>
+                  <NativeSelectOption value="">{m.none()}</NativeSelectOption>
                   {teams
                     .filter((team) => team.ownerAccountId === accountId)
                     .map((team) => (
@@ -119,7 +120,7 @@ export function AccountManagement({
               </label>
             )}
             <Button type="submit" disabled={change.isPending}>
-              建立團隊
+              {m.create_team()}
             </Button>
           </form>
         </details>
@@ -131,11 +132,11 @@ export function AccountManagement({
             onSubmit={(event) => submit(event, false)}
           >
             <label className="grid gap-1">
-              名稱
+              {m.name()}
               <Input name="name" defaultValue={name} required maxLength={120} />
             </label>
             <Button type="submit" disabled={change.isPending}>
-              儲存名稱
+              {m.save_name()}
             </Button>
           </form>
         </div>

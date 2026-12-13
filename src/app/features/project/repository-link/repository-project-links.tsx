@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState, type ReactNode } from 'react'
@@ -33,13 +34,13 @@ export function RepositoryProjectLinks({
       await client.invalidateQueries({ queryKey: options.queryKey })
     },
   })
-  if (query.isPending) return <p role="status">載入專案中…</p>
+  if (query.isPending) return <p role="status">{m.loading_projects()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -54,11 +55,11 @@ export function RepositoryProjectLinks({
   )
   const manage = canEdit && (subject === ownerId || query.data.canCreate === true)
   return (
-    <section aria-label="專案連結" className="grid gap-3">
+    <section aria-label={m.project_links()} className="grid gap-3">
       <h2 className="text-lg font-semibold">Projects</h2>
       <Input
-        aria-label="搜尋已連結的專案"
-        placeholder="搜尋專案名稱"
+        aria-label={m.search_linked_projects()}
+        placeholder={m.search_project_name()}
         value={search}
         onChange={(event) => setSearch(event.target.value)}
       />
@@ -74,7 +75,7 @@ export function RepositoryProjectLinks({
                   disabled={change.isPending}
                   onClick={() => change.mutate({ action: 'unlink', projectId: p.id })}
                 >
-                  解除連結
+                  {m.unlink()}
                 </Button>
               )}
             </li>
@@ -82,7 +83,7 @@ export function RepositoryProjectLinks({
         </ul>
       ) : (
         <p className="py-3 text-sm text-muted-foreground">
-          {linked.length ? '沒有符合搜尋的專案。' : '尚無可見的專案連結。'}
+          {linked.length ? m.no_search_matching_projects() : m.no_visible_project_links()}
         </p>
       )}
       {manage && (
@@ -96,13 +97,13 @@ export function RepositoryProjectLinks({
               }}
             >
               <label>
-                可連結的專案
+                {m.linkable_projects()}
                 <NativeSelect
                   required
                   value={selection}
                   onChange={(event) => setSelection(event.target.value)}
                 >
-                  <NativeSelectOption value="">選擇專案</NativeSelectOption>
+                  <NativeSelectOption value="">{m.select_project()}</NativeSelectOption>
                   {available.map((p) => (
                     <NativeSelectOption key={p.id} value={p.id}>
                       {p.title}
@@ -116,11 +117,11 @@ export function RepositoryProjectLinks({
                 type="submit"
                 disabled={!selection || change.isPending}
               >
-                連結專案
+                {m.link_project()}
               </Button>
             </form>
           ) : (
-            <p>目前沒有可連結的專案。</p>
+            <p>{m.no_linkable_projects()}</p>
           )}
         </details>
       )}
@@ -141,13 +142,13 @@ export function RepositoryProjectViews({
   renderLink: (number: number, viewId: string, name: string) => ReactNode
 }) {
   const query = useQuery(projectListOptions(subject, ownerId))
-  if (query.isPending) return <p role="status">載入視圖中…</p>
+  if (query.isPending) return <p role="status">{m.loading_views()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -156,7 +157,7 @@ export function RepositoryProjectViews({
       project.views?.length && project.repositories.some((repo) => repo.id === repositoryId),
   )
   return (
-    <section aria-label="專案視圖" className="grid gap-4">
+    <section aria-label={m.project_view()} className="grid gap-4">
       <h2 className="text-lg font-semibold">Views</h2>
       {projects.length ? (
         <div className="grid gap-3">
@@ -174,7 +175,7 @@ export function RepositoryProjectViews({
           ))}
         </div>
       ) : (
-        <p className="py-3 text-sm text-muted-foreground">已連結的專案尚無可見的已儲存視圖。</p>
+        <p className="py-3 text-sm text-muted-foreground">{m.linked_project_no_views()}</p>
       )}
     </section>
   )

@@ -1,12 +1,19 @@
+import * as msg from '@/app/i18n/generated/messages.js'
+import { formatDateTime } from '@/app/i18n/formatting'
 import { CircleCheck, CircleDot, CircleSlash } from 'lucide-react'
 import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
 import type { Issue } from '../../../../contexts/repository/contracts/client'
-export const issueCloseLabels = { completed: '完成', not_planned: '不處理', duplicate: '重複' }
+export const issueCloseLabels = {
+  completed: msg.issue_completed,
+  not_planned: msg.issue_not_planned,
+  duplicate: msg.duplicate,
+}
 
-const activityDate = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeStyle: 'short' })
+const activityDate = (value: number) =>
+  formatDateTime(value, { dateStyle: 'medium', timeStyle: 'short' })
 
 export function IssueRows({
   issues,
@@ -46,7 +53,7 @@ export function IssueRows({
     <>
       {issues.length > 60 && (
         <Button size="sm" variant="outline" onClick={() => setShowAll(!showAll)}>
-          {showAll ? '使用捲動清單' : '顯示完整清單'}
+          {showAll ? msg.use_scrollable_list() : msg.show_full_list()}
         </Button>
       )}
       <div
@@ -59,7 +66,7 @@ export function IssueRows({
           {visible.map(({ index, item }) => {
             const issue = issues[index]!
             const expanded = issue.id === expandedIssueId
-            const status = issue.closeReason ? issueCloseLabels[issue.closeReason] : '開啟'
+            const status = issue.closeReason ? issueCloseLabels[issue.closeReason]() : msg.open()
             const StatusIcon = !issue.closeReason
               ? CircleDot
               : issue.closeReason === 'completed'
@@ -108,7 +115,7 @@ export function IssueRows({
                         </span>
                         {showActivityDate && issue.updatedAt !== undefined && (
                           <time dateTime={new Date(issue.updatedAt).toISOString()}>
-                            更新於 {activityDate.format(issue.updatedAt)}
+                            {msg.updated_at({ date: activityDate(issue.updatedAt) })}
                           </time>
                         )}
                       </span>

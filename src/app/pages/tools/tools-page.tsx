@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, useState, type ComponentProps, type ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { RepositoryFiles } from '../../features/content/file'
@@ -26,7 +27,7 @@ export function ToolsPage({
 }) {
   if (LocalToolsCatalog && local)
     return (
-      <Suspense fallback={<p role="status">載入業務工具…</p>}>
+      <Suspense fallback={<p role="status">{m.loading_business_tools()}</p>}>
         <LocalToolsCatalog
           key={local.account.id}
           demoLink={demoLink}
@@ -48,7 +49,7 @@ export function FileTool(props: ScopeProps) {
   return (
     <>
       <Button variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? '收起操作' : '直接操作'}
+        {open ? m.collapse_operations() : m.direct_operation()}
       </Button>
       {open && (
         <RepositoryOperationScope
@@ -66,7 +67,7 @@ function FileOperations({ selection }: { selection: RepositorySelection }) {
     <div className="grid gap-2">
       {fileId && (
         <Button variant="outline" onClick={() => setFileId(undefined)}>
-          返回檔案清單
+          {m.back_file_list()}
         </Button>
       )}
       <RepositoryFiles

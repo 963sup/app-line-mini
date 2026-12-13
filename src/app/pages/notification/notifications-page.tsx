@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { ConversationReviews } from '../../features/conversation'
 import type { ComponentProps } from 'react'
 import type { NotificationFilters } from '../../../contexts/notification/contracts/client'
@@ -29,8 +30,8 @@ export function NotificationsPage({
   lineSettings: ComponentProps<typeof NotificationCenter>['lineSettings']
 }) {
   const session = useMiniAppContext()
-  if (token !== null && !/^[0-9a-f]{64}$/.test(token)) return <p>邀請連結無效。</p>
-  if (!session) return token ? <p>請先登入以查看協作者邀請。</p> : null
+  if (token !== null && !/^[0-9a-f]{64}$/.test(token)) return <p>{m.invalid_invitation_link()}</p>
+  if (!session) return token ? <p>{m.sign_in_invitation()}</p> : null
   if (token)
     return (
       <CollaboratorInvitation
@@ -45,7 +46,7 @@ export function NotificationsPage({
     <>
       <header className="grid gap-2">
         <h1>Notifications</h1>
-        <p className="text-muted-foreground">處理需要你注意的通知、邀請與審核。</p>
+        <p className="text-muted-foreground">{m.notification_description()}</p>
       </header>
       <NotificationCenter
         key={account.id}

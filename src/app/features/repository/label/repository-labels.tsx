@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { repositoryKeys } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
 import type { LabelTarget } from '../../../../contexts/repository/contracts/client.ts'
@@ -52,13 +53,13 @@ export function RepositoryLabels({
       ])
     },
   })
-  if (query.isPending) return <p role="status">載入標籤…</p>
+  if (query.isPending) return <p role="status">{m.loading_labels()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -71,10 +72,16 @@ export function RepositoryLabels({
       )
   return (
     <section
-      aria-label={target ? (target.kind === 'issue' ? 'Issue 標籤' : '討論標籤') : '儲存庫標籤'}
+      aria-label={
+        target
+          ? target.kind === 'issue'
+            ? m.issue_labels()
+            : m.discussion_labels()
+          : m.repository_labels()
+      }
       className="grid gap-3"
     >
-      <h2 className="text-lg font-semibold">{target ? '標籤' : 'Labels'}</h2>
+      <h2 className="text-lg font-semibold">{target ? m.label() : 'Labels'}</h2>
       {!target &&
         canWrite &&
         (creating ? (
@@ -92,20 +99,20 @@ export function RepositoryLabels({
             className="w-fit"
             onClick={() => setCreating(crypto.randomUUID())}
           >
-            新增標籤
+            {m.add_label()}
           </Button>
         ))}
       {!target && (
         <Input
-          aria-label="搜尋標籤"
-          placeholder="搜尋名稱或說明"
+          aria-label={m.search_labels()}
+          placeholder={m.search_name_description()}
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
       )}
       {shown.length === 0 && (
         <p className={target ? undefined : 'py-3 text-sm text-muted-foreground'}>
-          {visible.length ? '沒有符合搜尋的標籤。' : '尚無標籤。'}
+          {visible.length ? m.no_matching_labels() : m.no_labels()}
         </p>
       )}
       <ul className={!target && shown.length ? 'resource-list' : undefined}>
@@ -140,7 +147,7 @@ export function RepositoryLabels({
                     save.mutate({ action: l.assigned ? 'unassign' : 'assign', id: l.id, target })
                   }
                 >
-                  {l.assigned ? '解除' : '指派'} {l.name}
+                  {l.assigned ? m.remove() : m.assign()} {l.name}
                 </Button>
               ) : editing === l.id ? (
                 <LabelForm
@@ -158,19 +165,19 @@ export function RepositoryLabels({
                     disabled={save.isPending}
                     onClick={() => save.mutate({ action: 'delete', id: l.id, version: l.version })}
                   >
-                    確認刪除 {l.name}
+                    {m.confirm_delete()} {l.name}
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => setDeleting(null)}>
-                    取消
+                    {m.cancel()}
                   </Button>
                 </>
               ) : (
                 <>
                   <Button size="sm" variant="outline" onClick={() => setEditing(l.id)}>
-                    編輯 {l.name}
+                    {m.edit()} {l.name}
                   </Button>
                   <Button size="sm" variant="outline" onClick={() => setDeleting(l.id)}>
-                    刪除 {l.name}
+                    {m.delete()} {l.name}
                   </Button>
                 </>
               ))}
@@ -209,22 +216,22 @@ function LabelForm({
   return (
     <form onSubmit={onSubmit} className="grid gap-2 ui-panel">
       <label>
-        標籤名稱
+        {m.label_name()}
         <Input name="name" required maxLength={128} defaultValue={current?.name} />
       </label>
       <label>
-        顏色
+        {m.color()}
         <Input type="color" name="color" defaultValue={'#' + (current?.color ?? '0969da')} />
       </label>
       <label>
-        描述
+        {m.description()}
         <Input name="description" maxLength={512} defaultValue={current?.description} />
       </label>
       <Button size="sm" variant="default" type="submit" disabled={pending}>
-        儲存標籤
+        {m.save_label()}
       </Button>
       <Button size="sm" variant="outline" type="button" onClick={cancel}>
-        取消
+        {m.cancel()}
       </Button>
     </form>
   )

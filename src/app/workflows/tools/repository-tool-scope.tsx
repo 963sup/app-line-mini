@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useRepositoryList } from '../../features/repository'
@@ -27,11 +28,14 @@ export function RepositoryToolScope({
   const target = { subject, ownerId, repositoryId }
   const selected = directory.data?.repositories.some((repo) => repo.id === repositoryId)
   return (
-    <section aria-label="直接管理事項" className="grid gap-3">
-      <h2>直接管理{label}</h2>
+    <section aria-label={m.direct_management_items()} className="grid gap-3">
+      <h2>
+        {m.direct_management()}
+        {label}
+      </h2>
       <div className="ui-panel grid gap-3 sm:grid-cols-2">
         <label>
-          業務帳戶{' '}
+          {m.business_account()}{' '}
           <NativeSelect
             className="w-full max-w-full"
             value={ownerId}
@@ -48,13 +52,13 @@ export function RepositoryToolScope({
           </NativeSelect>
         </label>
         <label>
-          業務儲存庫{' '}
+          {m.business_repository()}{' '}
           <NativeSelect
             className="w-full max-w-full"
             value={selected ? repositoryId : ''}
             onChange={(event) => setRepositoryId(event.target.value)}
           >
-            <NativeSelectOption value="">選擇儲存庫</NativeSelectOption>
+            <NativeSelectOption value="">{m.select_repository()}</NativeSelectOption>
             {directory.data?.repositories.map((repo) => (
               <NativeSelectOption key={repo.id} value={repo.id}>
                 {repo.name}
@@ -64,8 +68,10 @@ export function RepositoryToolScope({
         </label>
       </div>
       {directory.isError && <p role="alert">{failureText(directory.error)}</p>}
-      {repositoryId && directory.isPending && <p role="status">載入儲存庫…</p>}
-      {repositoryId && directory.data && !selected && <p role="status">無法選取指定的儲存庫。</p>}
+      {repositoryId && directory.isPending && <p role="status">{m.loading_repositories_zh()}</p>}
+      {repositoryId && directory.data && !selected && (
+        <p role="status">{m.repository_selection_error()}</p>
+      )}
       {selected && (
         <Fragment key={JSON.stringify(target)}>
           {render(target, ownerId === defaultOwner && repositoryId === defaultRepository)}

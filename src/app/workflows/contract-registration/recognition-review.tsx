@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import * as v from 'valibot'
 import { useForm } from '@tanstack/react-form'
 import { useQueryClient } from '@tanstack/react-query'
@@ -50,8 +51,8 @@ export function RecognitionReview({ subject, ownerId }: { subject: string; owner
   const [saved, setSaved] = useState(false)
   return (
     <div className="grid min-w-0 gap-5">
-      <h1>辨識合約文件</h1>
-      {saved && <p role="status">已登錄合約並關聯原始檔案。</p>}
+      <h1>{m.recognize_contract_document()}</h1>
+      {saved && <p role="status">{m.contract_registered_source_linked()}</p>}
       {draft ? (
         <Registration
           draft={draft}
@@ -148,7 +149,7 @@ function Registration({
       <form.Subscribe selector={(state) => state.isSubmitting}>
         {(isSubmitting) => (
           <FieldSet disabled={isSubmitting}>
-            <FieldLegend>核對並登錄合約</FieldLegend>
+            <FieldLegend>{m.verify_register_contract()}</FieldLegend>
             <FieldGroup>
               {registrationFields.map(([name, label]) => (
                 <form.Field
@@ -159,7 +160,7 @@ function Registration({
                       const result = v.safeParse(
                         v.pipe(
                           v.string(),
-                          v.check((text) => text.trim().length > 0, `請填寫${label}`),
+                          v.check((text) => text.trim().length > 0, `請填寫${label()}`),
                           v.maxLength(512, '請輸入 512 字元以內的內容。'),
                           v.check(
                             (text) =>
@@ -179,7 +180,7 @@ function Registration({
                     return (
                       <ReviewTextField
                         id={field.name}
-                        label={label}
+                        label={label()}
                         value={field.state.value}
                         onChange={field.handleChange}
                         onBlur={field.handleBlur}
@@ -202,10 +203,12 @@ function Registration({
               >
                 {(items) => (
                   <FieldSet>
-                    <FieldLegend>履約標的</FieldLegend>
+                    <FieldLegend>{m.contract_item()}</FieldLegend>
                     {items.state.value.map((_, index) => (
                       <FieldSet key={index}>
-                        <FieldLegend variant="label">履約標的 {index + 1}</FieldLegend>
+                        <FieldLegend variant="label">
+                          {m.contract_item()} {index + 1}
+                        </FieldLegend>
                         {itemFields.map(([name, label, required]) => (
                           <form.Field
                             key={name}
@@ -219,7 +222,7 @@ function Registration({
                               return (
                                 <ReviewTextField
                                   id={field.name}
-                                  label={label}
+                                  label={label()}
                                   value={field.state.value}
                                   onChange={field.handleChange}
                                   onBlur={field.handleBlur}
@@ -236,7 +239,7 @@ function Registration({
                           className="w-fit"
                           onClick={() => void items.removeValue(index)}
                         >
-                          移除履約標的 {index + 1}
+                          {m.remove_contract_items()} {index + 1}
                         </Button>
                       </FieldSet>
                     ))}
@@ -249,7 +252,7 @@ function Registration({
                       className="w-fit"
                       onClick={() => void items.pushValue({ ...emptyItem })}
                     >
-                      新增履約標的
+                      {m.add_contract_item()}
                     </Button>
                   </FieldSet>
                 )}
@@ -279,16 +282,18 @@ function Registration({
               </form.Field>
               {failure && (
                 <FieldError>
-                  {failure.evidenceSaved ? '原始檔案已保存，合約登錄失敗。' : '無法保存原始檔案。'}{' '}
+                  {failure.evidenceSaved
+                    ? m.source_saved_contract_failed()
+                    : m.source_file_save_failed()}{' '}
                   {failure.message}
                 </FieldError>
               )}
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" disabled={isSubmitting || !targets.length}>
-                  {isSubmitting ? '登錄中…' : '登錄合約'}
+                  {isSubmitting ? m.registering() : m.register_contract()}
                 </Button>
                 <Button type="button" variant="outline" onClick={onCancel}>
-                  重新上傳
+                  {m.upload_again()}
                 </Button>
               </div>
             </FieldGroup>
@@ -330,7 +335,7 @@ function ReviewTextField({
         onChange={(event) => onChange(event.target.value)}
         onBlur={onBlur}
         required={required}
-        placeholder={required ? undefined : '未記載可留空'}
+        placeholder={required ? undefined : m.optional_if_unrecorded()}
         aria-invalid={!!error}
         aria-describedby={error ? errorId : undefined}
       />

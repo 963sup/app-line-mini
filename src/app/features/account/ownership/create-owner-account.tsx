@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
@@ -48,12 +49,12 @@ export function CreateOwnerAccount({
       <div className="grid gap-1 border-t pt-2">
         {only !== 'enterprise' && (
           <Button type="button" variant="ghost" onClick={() => begin('organization')}>
-            建立組織
+            {m.create_organization()}
           </Button>
         )}
         {only !== 'organization' && selected.canCreateEnterprise && (
           <Button type="button" variant="ghost" onClick={() => begin('enterprise')}>
-            建立企業
+            {m.create_enterprise()}
           </Button>
         )}
       </div>
@@ -73,9 +74,12 @@ export function CreateOwnerAccount({
         if (name) creation.mutate({ ...draft, name })
       }}
     >
-      {draft.kind === 'enterprise' && <p>「{selected.name}」將成為此企業的第一個組織。</p>}
+      {draft.kind === 'enterprise' && (
+        <p>{m.first_enterprise_organization({ name: selected.name })}</p>
+      )}
       <label>
-        {label}名稱
+        {label}
+        {m.name()}
         <Input
           name="name"
           autoFocus
@@ -93,7 +97,7 @@ export function CreateOwnerAccount({
       )}
       <div className="flex gap-2">
         <Button type="submit" disabled={creation.isPending}>
-          {unconfirmed ? '確認建立結果' : '確認建立' + label}
+          {unconfirmed ? m.confirm_creation_result() : '確認建立' + label}
         </Button>
         <Button
           type="button"
@@ -101,7 +105,7 @@ export function CreateOwnerAccount({
           disabled={creation.isPending || unconfirmed}
           onClick={() => setDraft(undefined)}
         >
-          取消
+          {m.cancel()}
         </Button>
       </div>
     </form>

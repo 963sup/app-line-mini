@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -111,14 +112,18 @@ export function UserExpenses({
 
   return (
     <section
-      aria-label={mode === 'progress' ? '個人申請進度' : '個人申請'}
+      aria-label={
+        mode === 'progress' ? m.personal_application_progress() : m.personal_application()
+      }
       className={mode === 'all' ? 'grid gap-3' : 'ui-panel grid gap-3'}
     >
-      <h2>{mode === 'progress' ? '個人申請進度' : '個人申請'}</h2>
-      {overview.isPending && <p role="status">載入費用申請…</p>}
+      <h2>{mode === 'progress' ? m.personal_application_progress() : m.personal_application()}</h2>
+      {overview.isPending && <p role="status">{m.loading_expense_applications()}</p>}
       {overview.isError && <p role="alert">{failureText(overview.error)}</p>}
       {write.isError && <p role="alert">{failureText(write.error)}</p>}
-      {(operation || mode === 'application') && write.isSuccess && <p role="status">操作已完成</p>}
+      {(operation || mode === 'application') && write.isSuccess && (
+        <p role="status">{m.operation_completed()}</p>
+      )}
       <div className="flex flex-wrap gap-2">
         {show('createDraft') && (
           <Button
@@ -126,11 +131,11 @@ export function UserExpenses({
             disabled={write.isPending}
             onClick={() => setDraftId(crypto.randomUUID())}
           >
-            新增申請草稿
+            {m.add_application_draft()}
           </Button>
         )}
         {mode !== 'progress' && operation === 'personal' && (
-          <ul aria-label="申請草稿">
+          <ul aria-label={m.application_draft()}>
             {overview.data?.drafts.map(({ id, title }) => (
               <li key={id}>{title}</li>
             ))}
@@ -154,11 +159,11 @@ export function UserExpenses({
       {draftId && show(draft ? 'updateDraft' : 'createDraft') && (
         <form key={draftId + ':' + draft?.version} onSubmit={save} className="grid max-w-lg gap-2">
           <label>
-            費用說明
+            {m.expense_description()}
             <Input name="title" defaultValue={draft?.title} required maxLength={512} />
           </label>
           <label>
-            金額
+            {m.amount()}
             <Input
               name="amount"
               inputMode="decimal"
@@ -168,7 +173,7 @@ export function UserExpenses({
             />
           </label>
           <label>
-            幣別{' '}
+            {m.currency()}{' '}
             <NativeSelect
               className="w-full max-w-full"
               name="currency"
@@ -180,7 +185,7 @@ export function UserExpenses({
             </NativeSelect>
           </label>
           <Button type="submit" disabled={write.isPending}>
-            儲存草稿
+            {m.save_draft()}
           </Button>
         </form>
       )}
@@ -193,7 +198,7 @@ export function UserExpenses({
               className="grid max-w-lg gap-2"
             >
               <label>
-                憑證（PNG、JPEG 或 PDF，最多 256 KiB）
+                {m.evidence_upload_description()}
                 <Input
                   type="file"
                   name="receipt"
@@ -201,18 +206,23 @@ export function UserExpenses({
                   required
                 />
               </label>
-              {draft.receipt && <p>已附憑證：{draft.receipt.name}</p>}
+              {draft.receipt && (
+                <p>
+                  {m.attached_evidence()}
+                  {draft.receipt.name}
+                </p>
+              )}
               <Button type="submit" variant="outline" disabled={write.isPending}>
-                附上憑證
+                {m.attach_evidence()}
               </Button>
             </form>
           )}
           {show('submitPersonal') && (
             <form onSubmit={(event) => submit(event, draft)} className="grid max-w-lg gap-2">
               <label>
-                費用承擔方{' '}
+                {m.expense_payer()}{' '}
                 <NativeSelect className="w-full max-w-full" name="payerId" required defaultValue="">
-                  <NativeSelectOption value="">選擇費用承擔方</NativeSelectOption>
+                  <NativeSelectOption value="">{m.select_expense_payer()}</NativeSelectOption>
                   {overview.data?.payers.map((payer) => (
                     <NativeSelectOption key={payer.id} value={payer.id}>
                       {payer.name}
@@ -220,12 +230,12 @@ export function UserExpenses({
                   ))}
                 </NativeSelect>
               </label>
-              {overview.data?.payers.length === 0 && <p>目前沒有具申報資格的費用承擔方。</p>}
+              {overview.data?.payers.length === 0 && <p>{m.no_eligible_expense_payer()}</p>}
               <Button
                 type="submit"
                 disabled={write.isPending || !draft.receipt || !overview.data?.payers.length}
               >
-                送出申請
+                {m.submit_application()}
               </Button>
             </form>
           )}
@@ -233,8 +243,8 @@ export function UserExpenses({
       )}
       {show('personal') && (
         <>
-          <h3>申請進度</h3>
-          {overview.data?.claims.length === 0 && <p>目前沒有已申報的案件。</p>}
+          <h3>{m.application_progress()}</h3>
+          {overview.data?.claims.length === 0 && <p>{m.no_submitted_claims()}</p>}
           <ul className="resource-list">
             {overview.data?.claims.map((claim) => (
               <li key={claim.id} className="resource-list-row">
@@ -247,7 +257,11 @@ export function UserExpenses({
                     claim.payerId}
                 </span>
                 <span>
-                  {{ pending: '待審批', approved: '已批准', rejected: '已拒絕' }[claim.state]}
+                  {
+                    { pending: m.pending_review(), approved: m.approved(), rejected: m.rejected() }[
+                      claim.state
+                    ]
+                  }
                 </span>
               </li>
             ))}

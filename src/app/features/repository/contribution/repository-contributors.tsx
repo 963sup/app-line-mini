@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
 import { readContributors } from '../../../../routes/functions/repository/contribution/read-contributions.functions'
 import { failureText } from '@/app/feedback/failure-text'
@@ -20,14 +21,12 @@ export function RepositoryContributors({
     },
   })
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
-  if (query.isPending) return <p role="status">載入貢獻者…</p>
-  if (!query.data.length) return <p>尚無 Issue 貢獻。</p>
+  if (query.isPending) return <p role="status">{m.loading_contributors()}</p>
+  if (!query.data.length) return <p>{m.no_issue_contributions()}</p>
   return (
     <ul>
       {query.data.map(({ uid, count }) => (
-        <li key={uid}>
-          {uid} · {count} 個 Issue
-        </li>
+        <li key={uid}>{m.issue_count_person({ name: uid, count })}</li>
       ))}
     </ul>
   )

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { readPopularRepositories } from '../../../../routes/functions/repository/star/read-stars.functions'
@@ -23,18 +24,18 @@ export function PopularRepositories({
       return result.repositories
     },
   })
-  if (query.isPending) return <p role="status">載入 Repositories…</p>
+  if (query.isPending) return <p role="status">{m.loading_repositories()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
   return (
-    <section aria-label="個人 Repositories" className="grid min-w-0 gap-2">
+    <section aria-label={m.personal_repositories()} className="grid min-w-0 gap-2">
       <header className="flex items-baseline justify-between gap-3">
         <h2 className="font-semibold">
           {query.data.some((repo) => (repo.count ?? 0) > 0)
@@ -60,7 +61,7 @@ export function PopularRepositories({
           ))}
         </ul>
       ) : (
-        <p>沒有可顯示的 Repositories。</p>
+        <p>{m.no_repositories()}</p>
       )}
     </section>
   )

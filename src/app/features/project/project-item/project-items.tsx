@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useMemo, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { ProjectTableView } from '../views/project-table'
@@ -46,8 +47,8 @@ export function ProjectItems({
         <div className="relative min-w-40 flex-1">
           <Search className="absolute top-2 left-2 size-4 text-muted-foreground" aria-hidden />
           <Input
-            aria-label="篩選標題"
-            placeholder="依關鍵字篩選項目"
+            aria-label={m.filter_title()}
+            placeholder={m.filter_items_by_keyword()}
             className="pl-8"
             value={filter}
             onChange={(event) => onFilter(event.target.value)}
@@ -72,17 +73,20 @@ export function ProjectItems({
           emptyText={filter ? '沒有符合的項目。' : '尚無可見項目。'}
         />
         {itemId && (
-          <aside aria-label="項目詳情" className="grid gap-3 ui-panel-spacious lg:sticky lg:top-16">
+          <aside
+            aria-label={m.item_details()}
+            className="grid gap-3 ui-panel-spacious lg:sticky lg:top-16"
+          >
             <div className="flex justify-end border-b pb-2 text-sm">{closeDetail}</div>
             {selected ? (
               <>
                 <h3>{selected.title}</h3>
-                <p>{selected.kind === 'draft' ? '專案草稿' : renderSource(selected)}</p>
+                <p>{selected.kind === 'draft' ? m.project_draft() : renderSource(selected)}</p>
                 {selected.kind === 'draft' && renderDraftAction?.(selected.id)}
                 {renderArchive?.(selected.id, Boolean(selectedArchived))}
               </>
             ) : (
-              <p>找不到可存取的項目。</p>
+              <p>{m.item_unavailable()}</p>
             )}
           </aside>
         )}

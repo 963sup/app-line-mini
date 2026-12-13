@@ -1,5 +1,5 @@
+import { formatDate, formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
-import { getLocale } from '@/app/i18n/generated/runtime.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { useQuery } from '@tanstack/react-query'
@@ -14,7 +14,7 @@ function updated(time: number) {
   if (minutes < 60) return m.updated_minutes({ count: minutes })
   if (minutes < 1440) return m.updated_hours({ count: Math.floor(minutes / 60) })
   if (minutes < 43200) return m.updated_days({ count: Math.floor(minutes / 1440) })
-  return m.updated_date({ date: new Date(time).toLocaleDateString(getLocale()) })
+  return m.updated_date({ date: formatDate(time) })
 }
 
 function ActivityTrend({ days }: { days: number[] }) {
@@ -53,7 +53,7 @@ export function RepositoryRows({
       return result.repositories
     },
   })
-  if (query.isPending) return <p role="status">載入 Repositories…</p>
+  if (query.isPending) return <p role="status">{m.loading_repositories()}</p>
   if (query.isError)
     return (
       <p role="alert">
@@ -66,7 +66,7 @@ export function RepositoryRows({
   if (!query.data.length)
     return (
       <p className="resource-list-empty" role="status">
-        沒有可顯示的 Repositories。
+        {m.no_repositories()}
       </p>
     )
   return (
@@ -95,7 +95,7 @@ export function RepositoryRows({
             <time
               className="col-start-1 self-end text-xs text-muted-foreground"
               dateTime={new Date(repo.modifiedAt).toISOString()}
-              title={new Date(repo.modifiedAt).toLocaleString(getLocale())}
+              title={formatDateTime(repo.modifiedAt)}
             >
               {updated(repo.modifiedAt)}
             </time>

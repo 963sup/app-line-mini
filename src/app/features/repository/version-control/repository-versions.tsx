@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState, type FormEvent, type ReactNode } from 'react'
@@ -68,7 +69,7 @@ export function RepositoryVersions({
             }[presentation.section ?? 'workspace']
           }
         </h2>
-        <p role="status">載入版本控制…</p>
+        <p role="status">{m.loading_version_control()}</p>
       </section>
     )
   if (query.isError)
@@ -76,7 +77,7 @@ export function RepositoryVersions({
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -174,7 +175,7 @@ function VersionWorkspace({
           disabled={mutation.isPending}
           onClick={() => mutation.mutate(lastInput)}
         >
-          重試原請求
+          {m.retry_original_request()}
         </Button>
       )}
     </>
@@ -198,10 +199,7 @@ function VersionWorkspace({
       <section className="grid gap-3">
         <h2 className="text-lg font-semibold">{heading}</h2>
         <div className="grid gap-3 ui-panel-spacious">
-          <p className="text-sm text-muted-foreground">
-            尚未初始化版本化資料。建立空的 main 分支後，即可提交、建立分支及提出 Pull Request；既有
-            Files 與 Wiki 不受影響。
-          </p>
+          <p className="text-sm text-muted-foreground">{m.legacy_version_init_description()}</p>
           {view.canWrite && (
             <Button
               size="sm"
@@ -224,9 +222,7 @@ function VersionWorkspace({
       <header className="grid gap-1">
         <h2 className="text-lg font-semibold">{heading}</h2>
         {isContent && (
-          <p className="text-xs text-muted-foreground">
-            此區依 Branch 顯示已提交的資料文件；既有 Files、Wiki 與 Issues 不隨分支切換。
-          </p>
+          <p className="text-xs text-muted-foreground">{m.versioned_data_description()}</p>
         )}
         {view.upstream && (
           <p className="text-sm">
@@ -272,7 +268,7 @@ function VersionWorkspace({
             </DialogTrigger>
             <DialogContent className="max-h-[85dvh] overflow-y-auto">
               <DialogTitle>Commit data</DialogTitle>
-              <DialogDescription>新增、修改或移除此分支的資料文件。</DialogDescription>
+              <DialogDescription>{m.branch_data_edit()}</DialogDescription>
               <DataEditor branch={branch.name} head={head} disabled={busy} send={send} />
               {status}
             </DialogContent>
@@ -316,7 +312,7 @@ function VersionWorkspace({
               })}
             </ul>
           ) : (
-            <p className="p-4 text-sm text-muted-foreground">此版本沒有資料文件。</p>
+            <p className="p-4 text-sm text-muted-foreground">{m.no_data_documents()}</p>
           )}
           {full && view.canWrite && !branch.protected && (
             <div className="border-t p-3">
@@ -446,9 +442,7 @@ function VersionWorkspace({
       {(full || section === 'fork') && (
         <article aria-label="Forks" className="grid gap-3 ui-panel">
           <h3 className="font-semibold">Forks</h3>
-          <p className="text-xs text-muted-foreground">
-            Fork 會複製目前分支的已提交資料與歷史至自己的私人庫。最多檢查 32 個候選衍生庫。
-          </p>
+          <p className="text-xs text-muted-foreground">{m.fork_description()}</p>
           {view.forks.length > 0 && (
             <ul className="resource-list">
               {view.forks.map((fork) => (
@@ -471,7 +465,7 @@ function VersionWorkspace({
               }
             />
           ) : (
-            <p className="text-sm text-muted-foreground">目前沒有建立衍生庫的資格。</p>
+            <p className="text-sm text-muted-foreground">{m.cannot_fork()}</p>
           )}
         </article>
       )}
@@ -536,7 +530,7 @@ type Change = NonNullable<ReturnType<typeof compareCommits>>[number]
 
 /** Reuse the source's pure diff function on already authorized immutable snapshots. */
 function Changes({ changes }: { changes: readonly Change[] }) {
-  if (!changes.length) return <p className="text-sm text-muted-foreground">沒有資料差異。</p>
+  if (!changes.length) return <p className="text-sm text-muted-foreground">{m.no_data_changes()}</p>
   return (
     <ul className="resource-list">
       {changes.map((change) => {
@@ -859,7 +853,7 @@ function PullRequests({
             ))}
           </NativeSelect>
         </label>
-        {other && query.isPending && <p role="status">載入來源分支…</p>}
+        {other && query.isPending && <p role="status">{m.loading_source_branch()}</p>}
         {other && query.isError && <p role="alert">{failureText(query.error)}</p>}
         <label className="grid gap-1 text-sm">
           Head branch
@@ -868,7 +862,9 @@ function PullRequests({
             value={head?.name ?? ''}
             onChange={(e) => setHeadName(e.target.value)}
           >
-            {choices.length === 0 && <NativeSelectOption value="">無可用分支</NativeSelectOption>}
+            {choices.length === 0 && (
+              <NativeSelectOption value="">{m.no_available_branch()}</NativeSelectOption>
+            )}
             {choices.map((item) => (
               <NativeSelectOption key={item.name} value={item.name}>
                 {item.name} · {item.headCommitId.slice(0, 8)}
@@ -910,7 +906,7 @@ function PullRequests({
         </Button>
       </form>
       {!view.pulls.length && (
-        <p className="text-sm text-muted-foreground">尚無可讀 Pull Request。</p>
+        <p className="text-sm text-muted-foreground">{m.no_readable_pull_requests()}</p>
       )}
       {view.pulls.map(
         ({ request, changes, mergeable, currentBaseCommitId, currentHeadCommitId }) => (
@@ -943,9 +939,7 @@ function PullRequests({
               {request.state === 'open' && view.canWrite && (
                 <>
                   {!mergeable && (
-                    <p className="text-sm text-muted-foreground">
-                      目前不能合併；請確認兩端 HEAD、分支保護與資料衝突。
-                    </p>
+                    <p className="text-sm text-muted-foreground">{m.cannot_merge()}</p>
                   )}
                   <div className="flex flex-wrap gap-2">
                     <Button
@@ -1039,7 +1033,7 @@ function SyncFork({
         Fast-forward from upstream default branch; requires source ownership and current write
         access.
       </p>
-      {query.isPending && <p role="status">載入來源分支…</p>}
+      {query.isPending && <p role="status">{m.loading_source_branch()}</p>}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {head && (
         <Button

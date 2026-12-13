@@ -1,3 +1,5 @@
+import { formatDateTime, formatNumber } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -69,13 +71,13 @@ export function PointsLedger({
     mutation.reset()
   }
   const current = query.isError || query.isFetching ? undefined : query.data
-  if (query.isPending || query.isFetching) return <p role="status">載入積分…</p>
+  if (query.isPending || query.isFetching) return <p role="status">{m.loading_points()}</p>
   if (!current)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
         {userId !== subject && (
           <Button
@@ -86,7 +88,7 @@ export function PointsLedger({
               changed()
             }}
           >
-            返回本人帳戶
+            {m.back_my_accounts()}
           </Button>
         )}
       </p>
@@ -101,13 +103,11 @@ export function PointsLedger({
   const allowedAction = manage ? (current.budgetGoverned ? 'deduct' : action) : 'grant'
   return (
     <section className="grid min-w-0 gap-4">
-      {current.budgetGoverned && (
-        <p role="status">企業已啟用財務預算；新發放請使用 Finance 預算獎勵或請款審批。</p>
-      )}
-      {current.legacy && <p role="status">歷史組織帳本（唯讀），未轉換為企業積分。</p>}
+      {current.budgetGoverned && <p role="status">{m.points_finance_budget_required()}</p>}
+      {current.legacy && <p role="status">{m.historical_org_ledger()}</p>}
       {manage && enterpriseId && !organizationId && (!operation || operation !== 'create') && (
         <label className="grid gap-1">
-          發放來源
+          {m.award_source()}
           <NativeSelect
             value={source ?? ''}
             disabled={mutation.isPending}
@@ -122,7 +122,7 @@ export function PointsLedger({
               changed()
             }}
           >
-            <NativeSelectOption value="">企業直接發放</NativeSelectOption>
+            <NativeSelectOption value="">{m.enterprise_direct_award()}</NativeSelectOption>
             {current.organizations.map((id) => (
               <NativeSelectOption key={id} value={id}>
                 {organizationNames[id] ?? id}
@@ -137,7 +137,10 @@ export function PointsLedger({
         current.program &&
         (!operation || operation === 'authorize') && (
           <div className="ui-panel grid gap-2">
-            <p>組織發放授權：{current.delegation.enabled ? '已啟用' : '未啟用'}</p>
+            <p>
+              {m.organization_award_grant()}
+              {current.delegation.enabled ? m.enabled() : m.disabled()}
+            </p>
             {manage && (
               <Button
                 type="button"
@@ -153,14 +156,14 @@ export function PointsLedger({
                   })
                 }
               >
-                {current.delegation.enabled ? '撤銷發放授權' : '啟用發放授權'}
+                {current.delegation.enabled ? m.revoke_award_grant() : m.enable_award_grant()}
               </Button>
             )}
           </div>
         )}
       {!personal && current.members.length > 0 && (
         <label className="grid gap-1">
-          積分持有者
+          {m.points_holder()}
           <NativeSelect
             className="w-full max-w-full"
             value={userId}
@@ -176,7 +179,7 @@ export function PointsLedger({
           >
             {[...new Set([subject, ...current.members])].map((member) => (
               <NativeSelectOption key={member} value={member}>
-                {member === subject ? '本人' : member}
+                {member === subject ? m.self() : member}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -184,7 +187,9 @@ export function PointsLedger({
       )}
       {!current.program ? (
         <div className="grid gap-2 ui-panel">
-          <p>{current.legacy ? '此組織沒有歷史積分計畫。' : '此企業尚未啟用積分計畫。'}</p>
+          <p>
+            {current.legacy ? m.no_historical_points_plan() : m.enterprise_points_not_enabled()}
+          </p>
           {manage && !source && (!operation || operation === 'create') && (
             <form
               className="grid gap-2"
@@ -194,7 +199,7 @@ export function PointsLedger({
               }}
             >
               <label>
-                計畫名稱
+                {m.plan_name()}
                 <Input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
@@ -204,7 +209,7 @@ export function PointsLedger({
                 />
               </label>
               <Button type="submit" disabled={mutation.isPending || !name.trim()}>
-                建立積分計畫
+                {m.create_points_plan()}
               </Button>
             </form>
           )}
@@ -215,11 +220,11 @@ export function PointsLedger({
             <div className="ui-panel-spacious">
               <p className="text-muted-foreground">{current.program.name} · 可用積分</p>
               <p className="text-3xl font-semibold tabular-nums">
-                {current.account.balance.toLocaleString()}
+                {formatNumber(current.account.balance)}
               </p>
             </div>
           ) : (
-            <p>此組織僅有發放權，不可查看其他持有者的企業餘額或交易。</p>
+            <p>{m.organization_award_only()}</p>
           )}
           {mayAdjust &&
             (!operation ||
@@ -250,12 +255,15 @@ export function PointsLedger({
                 }}
               >
                 {original ? (
-                  <p>沖銷交易：{original.slice(0, 12)}</p>
+                  <p>
+                    {m.reversal_transaction_label()}
+                    {original.slice(0, 12)}
+                  </p>
                 ) : (
                   <>
                     {!operation && manage && !current.budgetGoverned && (
                       <label className="grid gap-1">
-                        操作
+                        {m.operation()}
                         <NativeSelect
                           className="w-full max-w-full"
                           value={action}
@@ -265,13 +273,13 @@ export function PointsLedger({
                             changed()
                           }}
                         >
-                          <NativeSelectOption value="grant">發放</NativeSelectOption>
-                          <NativeSelectOption value="deduct">扣除</NativeSelectOption>
+                          <NativeSelectOption value="grant">{m.award()}</NativeSelectOption>
+                          <NativeSelectOption value="deduct">{m.deduct()}</NativeSelectOption>
                         </NativeSelect>
                       </label>
                     )}
                     <label>
-                      點數
+                      {m.points_units()}
                       <Input
                         type="number"
                         min={1}
@@ -288,7 +296,7 @@ export function PointsLedger({
                   </>
                 )}
                 <label>
-                  原因
+                  {m.reason()}
                   <Input
                     required
                     maxLength={512}
@@ -308,7 +316,7 @@ export function PointsLedger({
                     (!original && (!Number.isSafeInteger(Number(amount)) || Number(amount) <= 0))
                   }
                 >
-                  {original ? '確認沖銷' : '提交積分異動'}
+                  {original ? m.confirm_reversal() : m.submit_points_change()}
                 </Button>
                 {original && (
                   <Button
@@ -320,13 +328,13 @@ export function PointsLedger({
                       changed()
                     }}
                   >
-                    取消沖銷
+                    {m.cancel_reversal()}
                   </Button>
                 )}
               </form>
             )}
-          {current.account && <h2 className="font-semibold">交易紀錄</h2>}
-          {current.account && current.transactions.length === 0 && <p>尚無交易</p>}
+          {current.account && <h2 className="font-semibold">{m.transactions()}</h2>}
+          {current.account && current.transactions.length === 0 && <p>{m.no_transactions()}</p>}
           <ul className="resource-list">
             {current.transactions.map((entry) => (
               <li key={entry.id} className="grid gap-1 resource-list-row">
@@ -342,14 +350,17 @@ export function PointsLedger({
                     ? (organizationNames[entry.sourceOrganizationId] ??
                         entry.sourceOrganizationId) + ' · '
                     : ''}
-                  {new Date(entry.occurredAt).toLocaleString()} · 餘額 {entry.balanceAfter} · #
-                  {entry.version}
+                  {formatDateTime(entry.occurredAt)} · 餘額 {entry.balanceAfter} · #{entry.version}
                 </p>
                 {entry.financeIntentId && (
-                  <p className="text-sm break-all">Finance 意圖 {entry.financeIntentId}</p>
+                  <p className="text-sm break-all">
+                    {m.finance_intent()} {entry.financeIntentId}
+                  </p>
                 )}
                 {entry.reversalOf && (
-                  <p className="text-sm">沖銷 {entry.reversalOf.slice(0, 12)}</p>
+                  <p className="text-sm">
+                    {m.reverse()} {entry.reversalOf.slice(0, 12)}
+                  </p>
                 )}
                 {manage &&
                   (!operation || operation === 'reverse') &&
@@ -367,7 +378,7 @@ export function PointsLedger({
                         changed()
                       }}
                     >
-                      沖銷
+                      {m.reverse()}
                     </Button>
                   )}
               </li>
@@ -376,12 +387,12 @@ export function PointsLedger({
           <div className="flex gap-2">
             {cursor !== undefined && (
               <Button variant="outline" onClick={() => setCursor(undefined)}>
-                最新交易
+                {m.latest_transactions()}
               </Button>
             )}
             {current.nextCursor !== null && (
               <Button variant="outline" onClick={() => setCursor(current.nextCursor ?? undefined)}>
-                較早交易
+                {m.older_transactions()}
               </Button>
             )}
           </div>
@@ -390,7 +401,7 @@ export function PointsLedger({
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
       {mutation.isSuccess && (
         <p role="status">
-          操作成功
+          {m.operation_success()}
           {'receipt' in mutation.data
             ? ' · +' + mutation.data.receipt.delta + ' P · ' + mutation.data.receipt.id.slice(0, 12)
             : ''}

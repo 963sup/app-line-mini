@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Input } from '@/shadcn/components/ui/input'
 import { Button } from '@/shadcn/components/ui/button'
 import { useState } from 'react'
@@ -14,7 +15,7 @@ export function DistanceTool() {
 
   return (
     <>
-      <p className="text-sm text-muted-foreground">輸入兩點的緯度、經度，計算地表直線距離。</p>
+      <p className="text-sm text-muted-foreground">{m.distance_coordinates_instruction()}</p>
       <form
         className="grid max-w-xl gap-3"
         onSubmit={(event) => {
@@ -36,28 +37,30 @@ export function DistanceTool() {
         }}
       >
         <label className="grid gap-1">
-          起點
+          {m.start_point()}
           <Input name="a" required maxLength={96} placeholder="25.033, 121.5654" />
         </label>
         <label className="grid gap-1">
-          終點
+          {m.end_point()}
           <Input name="b" required maxLength={96} placeholder="25.0478, 121.517" />
         </label>
         <Button type="submit" className="w-fit">
-          計算距離
+          {m.calculate_distance()}
         </Button>
       </form>
       {error && <p role="alert">{error}</p>}
       {result && (
         <>
-          <p role="status">直線距離 {result.km.toFixed(2)} 公里</p>
+          <p role="status">
+            {m.straight_line_distance()} {result.km.toFixed(2)} {m.kilometers()}
+          </p>
           {mapError ? (
-            <p role="alert">Google 地圖暫時無法載入。</p>
+            <p role="alert">{m.maps_unavailable()}</p>
           ) : (
             <img
               key={result.map}
               src={result.map}
-              alt="Google 地圖上的 A、B 兩點與測距連線"
+              alt={m.maps_distance_line()}
               className="h-auto w-full max-w-3xl rounded-lg border"
               onError={() => setMapError(true)}
             />

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -43,8 +44,8 @@ export function ContractItemTraces({
     },
   })
   return (
-    <div role="region" aria-label="履約工作" className="grid gap-2 border-t pt-3">
-      <h4 className="font-medium">履約工作</h4>
+    <div role="region" aria-label={m.contract_work()} className="grid gap-2 border-t pt-3">
+      <h4 className="font-medium">{m.contract_work()}</h4>
       {traces.length ? (
         <ul>
           {traces.map((t) => (
@@ -57,14 +58,14 @@ export function ContractItemTraces({
                     change.mutate({ action: 'unlink', issueNumber: String(t.issueNumber) })
                   }
                 >
-                  解除追溯
+                  {m.remove_trace()}
                 </Button>
               )}
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted-foreground">尚無關聯工作。</p>
+        <p className="text-sm text-muted-foreground">{m.no_related_work()}</p>
       )}
       {canEdit && (
         <form
@@ -75,7 +76,7 @@ export function ContractItemTraces({
           }}
         >
           <label className="grid max-w-full gap-1 text-sm">
-            同庫 Issue 編號
+            {m.same_repo_issue_number()}
             <Input
               required
               className="w-36 max-w-full"
@@ -86,7 +87,7 @@ export function ContractItemTraces({
             />
           </label>
           <Button disabled={change.isPending || !number} type="submit">
-            連結工作
+            {m.link_work()}
           </Button>
         </form>
       )}
@@ -97,7 +98,7 @@ export function ContractItemTraces({
           aria-expanded={showTemplates}
           onClick={() => setShowTemplates((value) => !value)}
         >
-          套用工序模板
+          {m.apply_procedure_template()}
         </Button>
       )}
       {canEdit && showTemplates && (

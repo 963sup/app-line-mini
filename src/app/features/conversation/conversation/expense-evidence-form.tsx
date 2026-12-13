@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 
@@ -15,7 +16,7 @@ export function ExpenseEvidenceForm({
   if (!open)
     return (
       <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
-        補上憑證
+        {m.add_evidence()}
       </Button>
     )
   return (
@@ -32,10 +33,10 @@ export function ExpenseEvidenceForm({
     >
       {evidencePicker}
       <Button type="submit" size="sm" disabled={pending}>
-        固定憑證並送出
+        {m.pin_evidence_submit()}
       </Button>
       <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>
-        返回
+        {m.back()}
       </Button>
     </form>
   )

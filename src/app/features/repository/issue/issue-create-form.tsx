@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   Collapsible,
   CollapsibleContent,
@@ -77,7 +78,7 @@ export function IssueCreateForm({
         >
           <FieldGroup className="gap-2">
             <Field>
-              <FieldLabel htmlFor={draftId + '-title'}>Issue 標題</FieldLabel>
+              <FieldLabel htmlFor={draftId + '-title'}>{m.issue_title()}</FieldLabel>
               <Input
                 id={draftId + '-title'}
                 value={title}
@@ -90,7 +91,7 @@ export function IssueCreateForm({
             <Field>
               <MarkdownField
                 id={draftId + '-body'}
-                label="Issue 內容"
+                label={m.issue_content()}
                 value={body}
                 required={false}
                 disabled={create.isPending}
@@ -105,10 +106,12 @@ export function IssueCreateForm({
               type="submit"
               disabled={create.isPending || !title.trim()}
             >
-              建立 Issue
+              {m.create_issue()}
             </Button>
             {create.isError && (
-              <FieldError>{failureText(create.error)} 可重試同一筆請求。</FieldError>
+              <FieldError>
+                {failureText(create.error)} {m.can_retry_same_request()}
+              </FieldError>
             )}
           </FieldGroup>
         </form>

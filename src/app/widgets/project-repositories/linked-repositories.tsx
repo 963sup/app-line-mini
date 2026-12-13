@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { Button } from '@/shadcn/components/ui/button'
@@ -24,10 +25,10 @@ export function LinkedRepositories({
     onSuccess: () => client.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) }),
   })
   return (
-    <Card role="region" aria-label="連結的儲存庫" size="sm">
+    <Card role="region" aria-label={m.linked_repositories()} size="sm">
       <CardHeader>
         <CardTitle>
-          <h3>連結的儲存庫</h3>
+          <h3>{m.linked_repositories()}</h3>
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
@@ -36,9 +37,9 @@ export function LinkedRepositories({
             <AlertDescription>{failureText(directory.error)}</AlertDescription>
           </Alert>
         ) : !directory.data ? (
-          <p role="status">載入儲存庫…</p>
+          <p role="status">{m.loading_repositories_zh()}</p>
         ) : !directory.data.repositories.length ? (
-          <p>此擁有者尚無儲存庫。</p>
+          <p>{m.owner_no_repositories()}</p>
         ) : (
           <ItemGroup>
             {directory.data.repositories.map((repo) => {
@@ -57,7 +58,7 @@ export function LinkedRepositories({
                         change.mutate({ repositoryId: repo.id, action: linked ? 'unlink' : 'link' })
                       }
                     >
-                      {linked ? '解除連結' : '連結'}
+                      {linked ? m.unlink() : m.link()}
                     </Button>
                   </ItemActions>
                 </Item>

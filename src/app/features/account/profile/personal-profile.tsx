@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { referralShareUrl } from '../../../../infrastructure/integrations/line/mini-app/sharing'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
 import { Input } from '@/shadcn/components/ui/input'
@@ -53,13 +54,13 @@ export function PersonalProfile({
   })
   const pictureUrl = details?.avatarUrl || account.pictureUrl
   return (
-    <section aria-label="個人資料" className="grid content-start gap-4">
+    <section aria-label={m.personal_profile()} className="grid content-start gap-4">
       <Avatar aria-hidden="true" className="size-24 md:size-40">
         {pictureUrl && <AvatarImage src={pictureUrl} alt="" />}
         <AvatarFallback className="text-3xl">{Array.from(account.displayName)[0]}</AvatarFallback>
       </Avatar>
       <h2 className="break-words text-xl font-semibold">{account.displayName}</h2>
-      <a href={referralShareUrl(account.id)}>用 LINE 推薦給好友</a>
+      <a href={referralShareUrl(account.id)}>{m.refer_friends_line()}</a>
       {statusEditor}
       {bio && <p>{bio}</p>}
       {editing ? (
@@ -71,7 +72,7 @@ export function PersonalProfile({
           }}
         >
           <label>
-            顯示名稱
+            {m.display_name()}
             <Input
               required
               maxLength={512}
@@ -91,7 +92,13 @@ export function PersonalProfile({
           </label>
           {(['company', 'location', 'avatarUrl'] as const).map((key) => (
             <label key={key}>
-              {{ company: '公司', location: '地點', avatarUrl: '公開頭像 HTTPS 網址' }[key]}
+              {
+                {
+                  company: m.company(),
+                  location: m.place(),
+                  avatarUrl: m.public_avatar_https_url(),
+                }[key]
+              }
               <Input
                 value={draft[key]}
                 maxLength={512}
@@ -102,7 +109,7 @@ export function PersonalProfile({
           ))}
           <div className="flex gap-3">
             <Button type="submit" disabled={save.isPending || !name.trim()}>
-              儲存
+              {m.save()}
             </Button>
             <Button
               variant="outline"
@@ -110,7 +117,7 @@ export function PersonalProfile({
               disabled={save.isPending}
               onClick={() => setEditing(false)}
             >
-              取消
+              {m.cancel()}
             </Button>
           </div>
           {save.isError && <p role="alert">{failureText(save.error)}</p>}
@@ -133,16 +140,16 @@ export function PersonalProfile({
             setEditing(true)
           }}
         >
-          編輯個人資料
+          {m.edit_personal_profile()}
         </Button>
       )}
-      <nav aria-label="追蹤關係" className="flex gap-3">
+      <nav aria-label={m.trace_relationships()} className="flex gap-3">
         {followLinks}
       </nav>
       {achievementsLink}
       {showAchievementSummary && <Achievements uid={account.id} compact />}
       <section aria-labelledby="profile-organizations">
-        <h3 id="profile-organizations">組織</h3>
+        <h3 id="profile-organizations">{m.organization()}</h3>
         {organizations}
       </section>
     </section>

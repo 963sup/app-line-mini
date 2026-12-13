@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Trash2 } from 'lucide-react'
@@ -202,7 +203,7 @@ export function NotificationSidebar({
               }}
             >
               <label className="grid gap-1 text-sm">
-                名稱
+                {m.name()}
                 <Input
                   required
                   maxLength={50}
@@ -211,7 +212,7 @@ export function NotificationSidebar({
                 />
               </label>
               <label className="grid gap-1 text-sm">
-                關鍵字
+                {m.keyword()}
                 <Input
                   maxLength={128}
                   value={term}
@@ -228,12 +229,12 @@ export function NotificationSidebar({
                   checked={unread}
                   onCheckedChange={(checked) => setUnread(checked === true)}
                 />
-                只顯示未讀
+                {m.unread_only()}
               </label>
               {settings.error && <p role="alert">{settings.error}</p>}
               <DialogFooter>
                 <Button type="submit" disabled={!name.trim()}>
-                  儲存篩選
+                  {m.save_filter()}
                 </Button>
               </DialogFooter>
             </form>
@@ -245,15 +246,15 @@ export function NotificationSidebar({
         {repositoryError && <p role="alert">{repositoryError}</p>}
         {loading && (
           <p role="status" className="text-sm">
-            載入通知計數…
+            {m.loading_notification_counts()}
           </p>
         )}
         {!repositoryError && !loading && repositories.length === 0 && (
-          <p className="text-sm text-muted-foreground">沒有待處理的儲存庫通知。</p>
+          <p className="text-sm text-muted-foreground">{m.no_pending_repository_notifications()}</p>
         )}
         {filters.repository && (
           <Button size="sm" variant="outline" onClick={() => onFilters({ repository: undefined })}>
-            清除儲存庫篩選
+            {m.clear_repository_filter()}
           </Button>
         )}
         <ul className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
@@ -310,11 +311,11 @@ export function RepositorySelect({
 }) {
   return (
     <label className="grid gap-1 text-sm">
-      儲存庫
+      {m.repository()}
       <NativeSelect value={value} onChange={(event) => onChange(event.target.value)}>
-        <NativeSelectOption value="">全部儲存庫</NativeSelectOption>
+        <NativeSelectOption value="">{m.all_repositories_zh()}</NativeSelectOption>
         {value && !repositories.some((repo) => repo.repositoryId === value) && (
-          <NativeSelectOption value={value}>目前篩選的儲存庫</NativeSelectOption>
+          <NativeSelectOption value={value}>{m.currently_filtered_repository()}</NativeSelectOption>
         )}
         {repositories.map((repo) => (
           <NativeSelectOption key={repo.repositoryId} value={repo.repositoryId}>
@@ -389,7 +390,7 @@ export function WatchedRepositories({
         cache.invalidateQueries({ queryKey: repositoryWatchKey({ subject, repositoryId }) }),
       ]),
   })
-  if (query.isPending) return <p role="status">載入關注的儲存庫…</p>
+  if (query.isPending) return <p role="status">{m.loading_watched_repositories()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const repositories = query.data.watching ?? []
   return (
@@ -410,13 +411,13 @@ export function WatchedRepositories({
                 disabled={change.isPending}
                 onClick={() => change.mutate(repository.repositoryId)}
               >
-                取消關注
+                {m.unwatch()}
               </Button>
             </li>
           ))}
         </ul>
       ) : (
-        <p className="resource-list-empty">目前沒有關注的儲存庫。</p>
+        <p className="resource-list-empty">{m.no_watched_repositories()}</p>
       )}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -52,7 +53,7 @@ export function RepositoryOperationScope({
   return (
     <div className="grid min-w-0 gap-3">
       <label>
-        業務帳戶
+        {m.business_account()}
         <NativeSelect
           value={ownerId}
           onChange={(event) => {
@@ -68,14 +69,14 @@ export function RepositoryOperationScope({
         </NativeSelect>
       </label>
       {directory.isError && <p role="alert">{failureText(directory.error)}</p>}
-      {directory.isPending && <p role="status">載入儲存庫…</p>}
+      {directory.isPending && <p role="status">{m.loading_repositories_zh()}</p>}
       {create && canOwn && !directory.isError && (
         <RepositoryCreateForm
           key={ownerId}
           subject={subject}
           ownerId={ownerId}
           trigger={<Button />}
-          label="建立儲存庫"
+          label={m.create_repository_zh()}
           onCreated={async (repositoryId) => {
             setId(repositoryId)
             await refresh()
@@ -83,9 +84,9 @@ export function RepositoryOperationScope({
         />
       )}
       <label>
-        目標儲存庫
+        {m.target_repository()}
         <NativeSelect value={repository?.id ?? ''} onChange={(event) => setId(event.target.value)}>
-          <NativeSelectOption value="">選擇儲存庫</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_repository()}</NativeSelectOption>
           {repositories
             .filter((entry) => !entry.summaryOnly)
             .map((entry) => (

@@ -472,6 +472,7 @@ const generatedRouteTree = 'routeTree.gen.ts'
 const i18nGenerated = 'app/i18n/generated/'
 const i18nPublic = new Set([
   'app/i18n/locale.ts',
+  'app/i18n/formatting.ts',
   i18nGenerated + 'messages.js',
   i18nGenerated + 'runtime.js',
 ])

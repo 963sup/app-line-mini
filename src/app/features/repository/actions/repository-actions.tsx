@@ -1,3 +1,5 @@
+import { formatDateTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState, type ReactNode } from 'react'
 import { repositoryKeys } from '../query-keys'
@@ -106,7 +108,7 @@ export function RepositoryActions({
           disabled={mutation.isPending}
           onClick={() => mutation.mutate(pending)}
         >
-          重試原請求
+          {m.retry_original_request()}
         </Button>
       )}
       {!runId && (!workflow || workflow === snapshotWorkflow) && (
@@ -119,7 +121,7 @@ export function RepositoryActions({
           {settings.isError ? (
             <p role="alert">{failureText(settings.error)}</p>
           ) : settings.isPending ? (
-            <p role="status">載入 Workflow…</p>
+            <p role="status">{m.loading_workflow()}</p>
           ) : (
             <>
               <p>{settings.data.enabled ? 'Enabled' : 'Disabled'}</p>
@@ -180,10 +182,10 @@ export function RepositoryActions({
       {query.isError ? (
         <p role="alert">{failureText(query.error)}</p>
       ) : !query.data ? (
-        <p role="status">載入中…</p>
+        <p role="status">{m.loading()}</p>
       ) : !query.data.length ? (
         <p role="status" className="text-sm text-muted-foreground">
-          尚無執行紀錄
+          {m.no_runs()}
         </p>
       ) : (
         <div className={runId ? 'grid gap-2' : 'resource-list'}>
@@ -198,16 +200,16 @@ export function RepositoryActions({
               {!runId &&
                 renderRun?.(
                   run.trigger.id,
-                  new Date(run.trigger.occurredAt).toLocaleString() +
-                    ' · ' +
-                    (run.conclusion ?? 'queued'),
+                  formatDateTime(run.trigger.occurredAt) + ' · ' + (run.conclusion ?? 'queued'),
                 )}
               {runId && (
                 <>
-                  <p>觸發事件：{run.trigger.type}</p>
                   <p>
-                    {new Date(run.trigger.occurredAt).toLocaleString()} ·{' '}
-                    {run.conclusion ?? 'queued'}
+                    {m.trigger_event()}
+                    {run.trigger.type}
+                  </p>
+                  <p>
+                    {formatDateTime(run.trigger.occurredAt)} · {run.conclusion ?? 'queued'}
                   </p>
                   {'attempts' in run && (
                     <>

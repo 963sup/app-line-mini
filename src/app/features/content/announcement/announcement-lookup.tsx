@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -38,9 +39,9 @@ export function AnnouncementLookup({ scope }: { scope: Scope }) {
           : []
       : []
   return (
-    <section className="grid gap-2" aria-label="公告查閱">
+    <section className="grid gap-2" aria-label={m.announcement_view()}>
       <label>
-        公告 ID
+        {m.announcement_id()}
         <Input
           value={id}
           onChange={(event) => {
@@ -53,21 +54,21 @@ export function AnnouncementLookup({ scope }: { scope: Scope }) {
         disabled={!id.trim() || query.isFetching}
         onClick={() => setTarget({ id: id.trim(), feed: false })}
       >
-        查閱單筆公告
+        {m.view_single_announcement()}
       </Button>
       <Button
         disabled={!id.trim() || query.isFetching}
         onClick={() => setTarget({ id: id.trim(), feed: true })}
       >
-        查閱公告 Feed
+        {m.view_announcement_feed()}
       </Button>
       {target && (
         <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
-          重讀公告
+          {m.reload_announcements()}
         </Button>
       )}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
-      {query.isSuccess && !records.length && <p>無可查閱公告。</p>}
+      {query.isSuccess && !records.length && <p>{m.no_accessible_announcements()}</p>}
       {records.map((record) => (
         <article key={record.id}>
           <h4>{record.title}</h4>

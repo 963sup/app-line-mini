@@ -1,3 +1,5 @@
+import { formatDate } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { Button } from '@/shadcn/components/ui/button'
@@ -91,7 +93,7 @@ export function OwnerProjects({
       ) : query.isPending ? (
         <p role="status" className="flex items-center gap-2">
           <Spinner aria-hidden="true" />
-          載入專案中…
+          {m.loading_projects()}
         </p>
       ) : (
         <Card role="region" aria-label="Project list" className="min-w-0">
@@ -134,7 +136,7 @@ export function OwnerProjects({
                   <EmptyMedia variant="icon">
                     <PanelsTopLeft aria-hidden="true" />
                   </EmptyMedia>
-                  <EmptyTitle>沒有符合條件的專案。</EmptyTitle>
+                  <EmptyTitle>{m.no_matching_projects()}</EmptyTitle>
                 </EmptyHeader>
               </Empty>
             ) : (
@@ -157,7 +159,7 @@ export function OwnerProjects({
                           <>
                             · updated on{' '}
                             <time dateTime={new Date(p.updatedAt).toISOString()}>
-                              {new Date(p.updatedAt).toLocaleDateString()}
+                              {formatDate(p.updatedAt)}
                             </time>
                           </>
                         )}

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { AccountDirectoryEntry, TeamSummary } from '../../../contexts/account/contracts/client'
@@ -40,9 +41,9 @@ export function PlaygroundAccountScope({
   return (
     <div className="grid min-w-0 gap-3">
       <label>
-        目標帳戶
+        {m.target_account()}
         <NativeSelect value={selected?.id ?? ''} onChange={(event) => setId(event.target.value)}>
-          <NativeSelectOption value="">選擇帳戶</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_account()}</NativeSelectOption>
           {eligible.map((entry) => (
             <NativeSelectOption key={entry.id} value={entry.id}>
               {entry.name}
@@ -51,7 +52,7 @@ export function PlaygroundAccountScope({
         </NativeSelect>
       </label>
       {directory.isError && <p role="alert">{failureText(directory.error)}</p>}
-      {selected && directory.isPending && <p role="status">載入帳戶…</p>}
+      {selected && directory.isPending && <p role="status">{m.loading_account()}</p>}
       {selected &&
         !directory.isError &&
         !directory.isPlaceholderData &&
@@ -77,7 +78,7 @@ export function PlaygroundFollowUp({ selection }: { selection: RepositorySelecti
   const query = useRepositoryIssues(subject, ownerId, repositoryId)
   const cache = useQueryClient()
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
-  if (!query.data) return <p role="status">載入來源 Issue…</p>
+  if (!query.data) return <p role="status">{m.loading_source_issue()}</p>
   return (
     <FollowUpOperations
       subject={subject}

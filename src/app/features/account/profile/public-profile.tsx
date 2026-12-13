@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { ProfileStatusDisplay } from './profile-status'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
 import { failureText } from '@/app/feedback/failure-text'
@@ -49,20 +50,23 @@ export function PublicProfile({
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: publicProfileKey(subject) }),
   })
-  if (query.isPending) return <p role="status">載入公開摘要…</p>
+  if (query.isPending) return <p role="status">{m.loading_public_summary()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
-  if (!query.data) return <p>找不到使用者。</p>
+  if (!query.data) return <p>{m.user_not_found()}</p>
   const { profile, following, people } = query.data
   return (
-    <section aria-label={!renderTab && tab ? '追蹤名單' : '公開個人檔案'} className="grid gap-3">
+    <section
+      aria-label={!renderTab && tab ? m.following_list() : m.public_profile()}
+      className="grid gap-3"
+    >
       {renderTab && (
         <Avatar aria-hidden="true" className="size-24 md:size-40">
           {profile.avatarUrl && (
@@ -85,11 +89,11 @@ export function PublicProfile({
           disabled={change.isPending}
           onClick={() => change.mutate({ profileId, following: !following })}
         >
-          {following ? '取消追蹤' : '追蹤'}
+          {following ? m.unfollow() : m.follow()}
         </Button>
       )}
       {renderTab && (
-        <nav aria-label="追蹤關係" className="flex gap-3">
+        <nav aria-label={m.trace_relationships()} className="flex gap-3">
           {renderTab('following')}
           {renderTab('followers')}
         </nav>
@@ -115,14 +119,14 @@ export function PublicProfile({
                     disabled={change.isPending}
                     onClick={() => change.mutate({ profileId: p.id, following: !p.viewerFollows })}
                   >
-                    {p.viewerFollows ? '取消追蹤' : '追蹤'}
+                    {p.viewerFollows ? m.unfollow() : m.follow()}
                   </Button>
                 )}
               </li>
             ))}
           </ul>
         ) : (
-          <p>{tab === 'following' ? '尚未追蹤其他人。' : '目前沒有追蹤者。'}</p>
+          <p>{tab === 'following' ? m.no_following() : m.no_followers()}</p>
         ))}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>

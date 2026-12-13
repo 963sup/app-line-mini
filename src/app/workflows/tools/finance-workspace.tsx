@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   ExpenseSummary,
   PersonalExpenseOperations,
@@ -21,15 +22,15 @@ export function FinanceWorkspace({
   return (
     <>
       {view === 'approvals' && (
-        <section aria-label="個人審批" className="ui-panel grid gap-3">
-          <h2>個人審批</h2>
+        <section aria-label={m.personal_approvals()} className="ui-panel grid gap-3">
+          <h2>{m.personal_approvals()}</h2>
           <PersonalExpenseOperations key={subject} subject={subject} review />
         </section>
       )}
       {view === 'reconciliation' && (
         <>
           <UserExpenses key={subject} subject={subject} mode="progress" />
-          <p>目前僅提供申請與審批進度；實付及正式對帳尚未實作。</p>
+          <p>{m.claim_progress_only()}</p>
         </>
       )}
       <RepositoryToolScope
@@ -37,7 +38,9 @@ export function FinanceWorkspace({
         subject={subject}
         owners={owners}
         defaultOwner={defaultOwner}
-        label={view === 'ledger' ? '帳表' : view === 'approvals' ? '審批' : '對帳'}
+        label={
+          view === 'ledger' ? m.ledger() : view === 'approvals' ? m.approvals() : m.reconciliation()
+        }
         render={(scope) =>
           view === 'ledger' ? (
             <ExpenseSummary scope={scope} />

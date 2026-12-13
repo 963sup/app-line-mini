@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { RepositoryCreateForm, RepositoryRows, useRepositoryList } from '../../features/repository'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
@@ -56,6 +57,6 @@ function OwnerRepositoryCreate({
       onCreated={openRepository}
     />
   ) : create && !list.isPending ? (
-    <p role="status">此帳戶目前無法建立程式庫。</p>
+    <p role="status">{m.account_cannot_create_repo()}</p>
   ) : null
 }

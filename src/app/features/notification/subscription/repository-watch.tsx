@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Eye, ChevronDown } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
 import {
@@ -67,18 +68,22 @@ export function RepositoryWatch(scope: { subject: string; repositoryId: string }
             <DropdownMenuRadioItem value="participating" closeOnClick>
               <span className="grid gap-1">
                 Participating
-                <span className="text-xs text-muted-foreground">參與、提及及個別訂閱的活動</span>
+                <span className="text-xs text-muted-foreground">
+                  {m.participation_notifications()}
+                </span>
               </span>
             </DropdownMenuRadioItem>
             <DropdownMenuRadioItem value="all" closeOnClick>
               <span className="grid gap-1">
                 All supported activity
-                <span className="text-xs text-muted-foreground">此庫所有已接通的通知活動</span>
+                <span className="text-xs text-muted-foreground">
+                  {m.all_connected_notification_activity()}
+                </span>
               </span>
             </DropdownMenuRadioItem>
             {policy.mode === 'legacy-closures' && (
               <DropdownMenuRadioItem value="legacy-closures" closeOnClick>
-                既有 Issue 關閉關注
+                {m.existing_issue_watch()}
               </DropdownMenuRadioItem>
             )}
           </DropdownMenuRadioGroup>
@@ -106,7 +111,7 @@ export function RepositoryWatch(scope: { subject: string; repositoryId: string }
             <>
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
-                <DropdownMenuLabel>最近關閉的 Issue</DropdownMenuLabel>
+                <DropdownMenuLabel>{m.recently_closed_issues()}</DropdownMenuLabel>
                 {recent.map((event) => (
                   <DropdownMenuLabel key={event.id}>Issue #{event.number}</DropdownMenuLabel>
                 ))}

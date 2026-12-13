@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as v from 'valibot'
 import { contract } from '../../../../contexts/content/contracts/operations/announcement/announcement.contract'
@@ -23,18 +24,18 @@ export function AnnouncementInbox({ subject }: { subject: string }) {
     onSettled: () => client.invalidateQueries({ queryKey }),
   })
   return (
-    <section aria-label="個人公告" className="ui-panel grid gap-3">
-      <h2>個人公告</h2>
-      {inbox.isPending && <p role="status">載入公告…</p>}
+    <section aria-label={m.personal_announcements()} className="ui-panel grid gap-3">
+      <h2>{m.personal_announcements()}</h2>
+      {inbox.isPending && <p role="status">{m.loading_announcements()}</p>}
       {inbox.isError && <p role="alert">{failureText(inbox.error)}</p>}
       {mark.isError && <p role="alert">{failureText(mark.error)}</p>}
-      {inbox.data?.length === 0 && <p>目前沒有公告。</p>}
+      {inbox.data?.length === 0 && <p>{m.no_announcements()}</p>}
       <ul className="resource-list">
         {inbox.data?.map(({ ownerId, repositoryId, id, record, read, repositoryName }) => (
           <li key={JSON.stringify([ownerId, repositoryId, id])} className="resource-list-row">
             <details>
               <summary>
-                {record.title} · {read ? '已讀' : '未讀'}
+                {record.title} · {read ? m.read_zh() : m.unread_zh()}
               </summary>
               <p>{repositoryName}</p>
               <p className="whitespace-pre-wrap">{record.body}</p>
@@ -53,7 +54,7 @@ export function AnnouncementInbox({ subject }: { subject: string }) {
                     })
                   }
                 >
-                  標為已讀
+                  {m.mark_read()}
                 </Button>
               )}
             </details>

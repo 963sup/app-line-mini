@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import type { ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -36,8 +37,8 @@ export function IssueEvidenceReferences({
       cache.invalidateQueries({ queryKey: repositoryKeys.issues(subject, ownerId, repositoryId) }),
   })
   return (
-    <section aria-label="Issue 證據">
-      <h3>證據引用</h3>
+    <section aria-label={m.issue_evidence()}>
+      <h3>{m.evidence_reference()}</h3>
       {issue.evidence?.length ? (
         <ul>
           {issue.evidence.map((ref) => (
@@ -56,14 +57,14 @@ export function IssueEvidenceReferences({
                     })
                   }
                 >
-                  解除引用
+                  {m.remove_reference()}
                 </Button>
               )}
             </li>
           ))}
         </ul>
       ) : (
-        <p>尚無證據引用。</p>
+        <p>{m.no_evidence_references()}</p>
       )}
       {canManage && evidencePicker && (
         <form
@@ -78,7 +79,7 @@ export function IssueEvidenceReferences({
         >
           {evidencePicker}
           <Button size="sm" variant="default" type="submit" disabled={change.isPending}>
-            引用版本
+            {m.referenced_version()}
           </Button>
         </form>
       )}

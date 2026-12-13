@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useMemo, useState } from 'react'
 import { barY, defineChart } from '@tanstack/charts'
 import { Chart } from '@tanstack/charts/react'
@@ -16,7 +17,7 @@ export default function PulseChart({ daily }: { daily: { date: string; count: nu
             scale: () => scaleBand<string>().padding(0.16),
             axis: { ticks: { format: (date) => String(date).slice(5) } },
           },
-          y: { scale: scaleLinear, nice: true, grid: true, axis: { label: '關閉次數' } },
+          y: { scale: scaleLinear, nice: true, grid: true, axis: { label: m.closure_axis() } },
         },
         tooltip,
       }),
@@ -26,11 +27,11 @@ export default function PulseChart({ daily }: { daily: { date: string; count: nu
     <>
       {daily.length > 1 && (
         <div className="grid gap-2">
-          <p className="text-sm">顯示最近 {days} 天</p>
+          <p className="text-sm">{m.show_recent_days({ count: days })}</p>
           <input
             type="range"
-            aria-label="圖表顯示天數"
-            aria-valuetext={`最近 ${days} 天`}
+            aria-label={m.chart_days()}
+            aria-valuetext={m.recent_days({ count: days })}
             className="h-8 w-full cursor-pointer accent-primary focus-visible:outline-2"
             min={1}
             max={daily.length}
@@ -40,12 +41,10 @@ export default function PulseChart({ daily }: { daily: { date: string; count: nu
           />
         </div>
       )}
-      <Chart definition={definition} height={220} ariaLabel="每日 Issue 關閉次數" />
+      <Chart definition={definition} height={220} ariaLabel={m.daily_issue_closures()} />
       <ol className="sr-only">
         {daily.slice(-days).map((day) => (
-          <li key={day.date}>
-            {day.date} · {day.count} 次
-          </li>
+          <li key={day.date}>{m.date_count({ date: day.date, count: day.count })}</li>
         ))}
       </ol>
     </>

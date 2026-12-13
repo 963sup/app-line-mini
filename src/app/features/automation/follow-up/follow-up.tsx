@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import * as v from 'valibot'
@@ -89,7 +90,7 @@ export function FollowUpOperations({
       }}
     >
       <label>
-        來源 Issue
+        {m.source_issue()}
         <NativeSelect
           value={sourceIssueId}
           onChange={(event) => {
@@ -98,17 +99,17 @@ export function FollowUpOperations({
           }}
           required
         >
-          <NativeSelectOption value="">選擇來源 Issue</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_source_issue()}</NativeSelectOption>
           {issues.map((issue) => (
             <NativeSelectOption key={issue.id} value={issue.id}>
               #{issue.number} {issue.title}
-              {issue.closeReason === null ? '（未關閉）' : ''}
+              {issue.closeReason === null ? m.not_closed_parenthetical() : ''}
             </NativeSelectOption>
           ))}
         </NativeSelect>
       </label>
       <label>
-        目的儲存庫
+        {m.destination_repository()}
         <NativeSelect
           value={destinationRepositoryId}
           onChange={(event) => {
@@ -117,7 +118,7 @@ export function FollowUpOperations({
           }}
           required
         >
-          <NativeSelectOption value="">選擇目的儲存庫</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_destination_repository()}</NativeSelectOption>
           {destinations.map((repo) => (
             <NativeSelectOption key={repo.id} value={repo.id}>
               {repo.name}
@@ -126,7 +127,7 @@ export function FollowUpOperations({
         </NativeSelect>
       </label>
       <label>
-        操作收據 ID
+        {m.operation_receipt_id()}
         <Input
           value={id}
           onChange={(event) => {
@@ -145,10 +146,10 @@ export function FollowUpOperations({
           setId(crypto.randomUUID())
         }}
       >
-        新收據 ID
+        {m.new_receipt_id()}
       </Button>
       <label>
-        後續 Issue 標題
+        {m.follow_up_issue_title()}
         <Input
           value={title}
           onChange={(event) => {
@@ -169,7 +170,7 @@ export function FollowUpOperations({
           operation.isPending
         }
       >
-        建立後續工作
+        {m.create_follow_up_work()}
       </Button>
       <Button
         type="button"
@@ -177,14 +178,14 @@ export function FollowUpOperations({
         disabled={!ready || operation.isPending}
         onClick={() => operation.mutate({ ...target, action: 'read' })}
       >
-        查閱收據
+        {m.view_receipt()}
       </Button>
       {operation.isError && <p role="alert">{failureText(operation.error)}</p>}
       {receipt && (
         <dl className="grid gap-1 break-all">
-          <dt>已提交收據</dt>
+          <dt>{m.submitted_receipt()}</dt>
           <dd>{receipt.id}</dd>
-          <dt>目的 Issue ID</dt>
+          <dt>{m.destination_issue_id()}</dt>
           <dd>{receipt.destinationIssueId}</dd>
         </dl>
       )}

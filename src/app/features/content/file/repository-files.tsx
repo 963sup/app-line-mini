@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   Collapsible,
   CollapsibleContent,
@@ -56,17 +57,17 @@ export function RepositoryFiles({
   const query = useQuery(fileOptions(scope, fileId))
   const [newFileOpen, setNewFileOpen] = useState(false)
   const newFileTrigger = useRef<HTMLButtonElement>(null)
-  if (query.isPending) return <p role="status">載入檔案…</p>
+  if (query.isPending) return <p role="status">{m.loading_files()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
-  if (!query.data) return <p role="status">找不到可存取的檔案。</p>
+  if (!query.data) return <p role="status">{m.file_unavailable()}</p>
   if ('files' in query.data && query.data.files) {
     return (
       <section className="grid gap-4">
@@ -97,13 +98,17 @@ export function RepositoryFiles({
                 className="resource-list-row flex flex-wrap justify-between gap-2"
               >
                 {renderFile?.(file.fileId, file.title)}
-                {showVersions && <span className="text-muted-foreground">版本 {file.version}</span>}
+                {showVersions && (
+                  <span className="text-muted-foreground">
+                    {m.version()} {file.version}
+                  </span>
+                )}
               </li>
             ))}
           </ul>
         ) : (
           <p className="resource-list-empty" role="status">
-            尚無檔案。
+            {m.no_files()}
           </p>
         )}
       </section>
@@ -111,12 +116,12 @@ export function RepositoryFiles({
   }
   const revisions = query.data.revisions ?? []
   const latest = revisions[0]
-  if (!latest) return <p role="status">找不到可存取的檔案。</p>
+  if (!latest) return <p role="status">{m.file_unavailable()}</p>
   return (
     <section className="grid gap-4">
       <h2 className="text-lg font-semibold">{latest.title}</h2>
       {canWrite && <FileForm key={latest.id} scope={scope} current={latest} />}
-      <h3 className="font-semibold">版本歷史</h3>
+      <h3 className="font-semibold">{m.version_history()}</h3>
       {revisions.map((revision, index) => {
         const initiallyOpen = revisionId ? revision.id === revisionId : index === 0
         return (
@@ -127,7 +132,7 @@ export function RepositoryFiles({
             className="border-b py-3"
           >
             <CollapsibleTrigger render={<Button variant="ghost" size="sm" />}>
-              版本 {revision.version}
+              {m.version()} {revision.version}
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-2">
               {revision.file ? (
@@ -142,7 +147,7 @@ export function RepositoryFiles({
                     })
                   }
                 >
-                  下載 {revision.file.name}
+                  {m.download()} {revision.file.name}
                 </a>
               ) : (
                 <CodeBlock>
@@ -217,7 +222,7 @@ function FileForm({
       <FieldGroup className="gap-3">
         {!current && (
           <Field>
-            <FieldLabel htmlFor={fieldId + '-title'}>檔案名稱</FieldLabel>
+            <FieldLabel htmlFor={fieldId + '-title'}>{m.file_name()}</FieldLabel>
             <Input
               id={fieldId + '-title'}
               name="title"
@@ -228,7 +233,9 @@ function FileForm({
           </Field>
         )}
         <Field data-invalid={!!fileError}>
-          <FieldLabel htmlFor={fieldId}>{current ? '新版本檔案' : '上傳檔案'}</FieldLabel>
+          <FieldLabel htmlFor={fieldId}>
+            {current ? m.new_version_file() : m.upload_file()}
+          </FieldLabel>
           <Input
             id={fieldId}
             name="file"
@@ -242,7 +249,7 @@ function FileForm({
           {fileError ? (
             <FieldError id={fieldId + '-error'}>{fileError}</FieldError>
           ) : (
-            <FieldDescription id={fieldId + '-help'}>檔案大小上限為 4 MiB。</FieldDescription>
+            <FieldDescription id={fieldId + '-help'}>{m.file_size_limit()}</FieldDescription>
           )}
         </Field>
         {mutation.isError && <FieldError>{failureText(mutation.error)}</FieldError>}
@@ -254,7 +261,7 @@ function FileForm({
         className="w-fit"
         disabled={mutation.isPending}
       >
-        {current ? '追加版本' : '建立檔案'}
+        {current ? m.append_version() : m.create_file()}
       </Button>
     </form>
   )
@@ -267,14 +274,14 @@ export function RepositoryEvidencePicker({ scope }: { scope: Scope }) {
   return (
     <>
       <label className="grid gap-1">
-        證據檔案
+        {m.evidence_file()}
         <NativeSelect
           name="fileId"
           required
           value={fileId}
           onChange={(event) => setFileId(event.target.value)}
         >
-          <NativeSelectOption value="">選擇檔案</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_file()}</NativeSelectOption>
           {list.data?.files?.map((doc) => (
             <NativeSelectOption key={doc.fileId} value={doc.fileId}>
               {doc.title}
@@ -283,7 +290,7 @@ export function RepositoryEvidencePicker({ scope }: { scope: Scope }) {
         </NativeSelect>
       </label>
       <label className="grid gap-1">
-        證據版本
+        {m.evidence_revision()}
         <NativeSelect
           key={fileId}
           name="revisionId"
@@ -291,10 +298,10 @@ export function RepositoryEvidencePicker({ scope }: { scope: Scope }) {
           defaultValue=""
           disabled={!history.data?.revisions?.length}
         >
-          <NativeSelectOption value="">選擇版本</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_version()}</NativeSelectOption>
           {history.data?.revisions?.map((version) => (
             <NativeSelectOption key={version.id} value={version.id}>
-              版本 {version.version}
+              {m.version()} {version.version}
             </NativeSelectOption>
           ))}
         </NativeSelect>

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Suspense, type ComponentProps, type ReactNode } from 'react'
 import { PopularRepositories, ProfileContributions } from '../../features/repository'
 
@@ -27,7 +28,7 @@ export function ProfileRepositoryOverview({
         viewAll={links.viewAll(ownerId)}
         renderLink={(repo) => links.renderRepository(ownerId, repo)}
       />
-      <Suspense fallback={<p role="status">載入貢獻活動…</p>}>
+      <Suspense fallback={<p role="status">{m.loading_contributions()}</p>}>
         <ProfileContributions
           key={ownerId}
           subject={subject}

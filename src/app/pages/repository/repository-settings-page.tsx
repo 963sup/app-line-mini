@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { Suspense } from 'react'
 import { AccessInvitations } from '../../features/iam'
@@ -75,7 +76,7 @@ export function RepositorySettingsPage({
         )}
       </div>
     )
-  if (!ownerSettings) return <p role="status">目前沒有管理此 Repository 的權限。</p>
+  if (!ownerSettings) return <p role="status">{m.cannot_manage_repository()}</p>
   return (
     <div className="page-split">
       {navigation}

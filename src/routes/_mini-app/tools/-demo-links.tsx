@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Link } from '@tanstack/react-router'
 import { PlaygroundJourneyPage } from '../../../app/pages/tools/playground-journey-page'
 import { DemoPage } from '../../../app/pages/tools/demo-page'
@@ -18,7 +19,7 @@ export function DemoRoute({
   const resources =
     organizationId && enterpriseId
       ? [
-          { label: 'Demo User', link: <Link to="/profile">個人資料與資源</Link> },
+          { label: 'Demo User', link: <Link to="/profile">{m.personal_profile_resources()}</Link> },
           {
             label: 'Demo Enterprise',
             link: (
@@ -27,7 +28,7 @@ export function DemoRoute({
                 params={{ enterpriseId }}
                 search={{ workspace: enterpriseId }}
               >
-                企業及所屬組織
+                {m.enterprise_and_organizations()}
               </Link>
             ),
           },
@@ -39,7 +40,7 @@ export function DemoRoute({
                 params={{ enterpriseId }}
                 search={{ workspace: enterpriseId, section: 'teams' }}
               >
-                探索企業團隊
+                {m.explore_enterprise_teams()}
               </Link>
             ),
           },
@@ -51,7 +52,7 @@ export function DemoRoute({
                 params={{ organizationId }}
                 search={{ workspace: organizationId }}
               >
-                組織及資源
+                {m.organization_resources()}
               </Link>
             ),
           },
@@ -63,7 +64,7 @@ export function DemoRoute({
                 params={{ organizationId }}
                 search={{ workspace: organizationId, section: 'teams' }}
               >
-                探索組織團隊與企業團隊連結
+                {m.explore_team_relationships()}
               </Link>
             ),
           },
@@ -75,7 +76,7 @@ export function DemoRoute({
                 params={{ ownerId: organizationId, repositoryId }}
                 search={{ workspace: organizationId }}
               >
-                開啟儲存庫
+                {m.open_repository()}
               </Link>
             ) : (
               <Link
@@ -83,7 +84,7 @@ export function DemoRoute({
                 params={{ ownerId: organizationId }}
                 search={{ workspace: organizationId }}
               >
-                組織儲存庫
+                {m.organization_repositories()}
               </Link>
             ),
           },
@@ -97,7 +98,7 @@ export function DemoRoute({
                       params={{ ownerId: organizationId, repositoryId }}
                       search={{ workspace: organizationId }}
                     >
-                      檢視 LINE 群組綁定
+                      {m.view_line_group_binding()}
                     </Link>
                   ),
                 },
@@ -116,7 +117,7 @@ export function DemoRoute({
                         appointment: appointmentId,
                       }}
                     >
-                      開啟示範正式行程
+                      {m.open_demo_schedule()}
                     </Link>
                   ),
                 },
@@ -130,7 +131,7 @@ export function DemoRoute({
                 params={{ ownerId: organizationId, projectNumber }}
                 search={{ workspace: organizationId }}
               >
-                開啟專案
+                {m.open_project()}
               </Link>
             ) : (
               <Link
@@ -138,7 +139,7 @@ export function DemoRoute({
                 params={{ ownerId: organizationId }}
                 search={{ workspace: organizationId }}
               >
-                組織專案
+                {m.organization_projects()}
               </Link>
             ),
           },
@@ -170,7 +171,7 @@ export function PlaygroundJourneyRoute({
       section={section}
       repository={
         <Link to="/repositories/$ownerId/$repositoryId" params={params} search={search}>
-          {section === 'scenarios' ? '開啟 Demo Repository' : '查閱 Issue 狀態'}
+          {section === 'scenarios' ? m.open_demo_repository() : m.view_issue_state()}
         </Link>
       }
       project={
@@ -179,7 +180,7 @@ export function PlaygroundJourneyRoute({
           params={{ ownerId: organizationId, projectNumber }}
           search={search}
         >
-          {section === 'scenarios' ? '開啟 Demo Project' : '查閱專案收錄結果'}
+          {section === 'scenarios' ? m.open_demo_project() : m.view_project_inclusion_result()}
         </Link>
       }
       appointment={
@@ -188,18 +189,18 @@ export function PlaygroundJourneyRoute({
             to="/tools/calendar"
             search={{ ...search, repository: repositoryId, appointment: appointmentId }}
           >
-            查閱示範正式行程
+            {m.view_demo_schedule()}
           </Link>
         )
       }
       attendance={
         <Link to="/repositories/$ownerId/$repositoryId/activity" params={params} search={search}>
-          查閱出勤活動
+          {m.view_attendance()}
         </Link>
       }
       notifications={
         <Link to="/notifications" search={search}>
-          查閱通知收件匣
+          {m.view_notification_inbox()}
         </Link>
       }
     />

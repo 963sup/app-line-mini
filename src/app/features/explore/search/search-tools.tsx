@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Bookmark, Ellipsis, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -33,13 +34,40 @@ export type SearchOptions = Omit<SearchSettings, 'term'> & {
   onChange: (settings: SearchSettings) => void
 }
 
-const sortLabels = { 'best-match': '最符合', 'name-asc': '名稱 A–Z', 'name-desc': '名稱 Z–A' }
-const kindLabels = { account: '帳戶', organization: '組織', repository: '儲存庫', project: '專案' }
+const sortLabels = {
+  get 'best-match'() {
+    return m.label_best_match()
+  },
+  get 'name-asc'() {
+    return m.label_name_a_z()
+  },
+  'name-desc': '名稱 Z–A',
+}
+const kindLabels = {
+  get account() {
+    return m.label_account()
+  },
+  get organization() {
+    return m.organization()
+  },
+  get repository() {
+    return m.repository()
+  },
+  project: '專案',
+}
 const panelTitles = {
-  save: '儲存搜尋',
-  saved: '已儲存的搜尋',
-  advanced: '進階搜尋',
-  help: '搜尋說明',
+  get save() {
+    return m.save_search()
+  },
+  get saved() {
+    return m.saved_searches()
+  },
+  get advanced() {
+    return m.advanced_search()
+  },
+  get help() {
+    return m.search_help()
+  },
 }
 
 function readSavedSearches(key: string): SavedSearch[] {
@@ -115,7 +143,7 @@ export function SearchTools({
     <>
       <div className="flex flex-wrap items-end gap-2">
         <label className="grid gap-1 text-sm">
-          資源類型
+          {m.resource_type()}
           <NativeSelect
             value={options.kind ?? ''}
             onChange={(event) => {
@@ -127,7 +155,7 @@ export function SearchTools({
               })
             }}
           >
-            <NativeSelectOption value="">所有類型</NativeSelectOption>
+            <NativeSelectOption value="">{m.all_types()}</NativeSelectOption>
             {searchKinds.map((kind) => (
               <NativeSelectOption key={kind} value={kind}>
                 {kindLabels[kind]}
@@ -136,7 +164,7 @@ export function SearchTools({
           </NativeSelect>
         </label>
         <label className="grid gap-1 text-sm">
-          排序
+          {m.sort()}
           <NativeSelect
             value={options.sort}
             onChange={(event) => {
@@ -153,18 +181,20 @@ export function SearchTools({
         </label>
         <Button variant="outline" disabled={!term || !loaded} onClick={() => open('save')}>
           <Bookmark aria-hidden="true" />
-          儲存搜尋
+          {m.save_search()}
         </Button>
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={<Button variant="outline" size="icon" aria-label="更多搜尋工具" />}
+            render={<Button variant="outline" size="icon" aria-label={m.more_search_tools()} />}
           >
             <Ellipsis aria-hidden="true" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => open('saved')}>已儲存的搜尋</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => open('advanced')}>進階搜尋</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => open('help')}>搜尋說明</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => open('saved')}>{m.saved_searches()}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => open('advanced')}>
+              {m.advanced_search()}
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => open('help')}>{m.search_help()}</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
         {options.kind && (
@@ -189,7 +219,7 @@ export function SearchTools({
             <DialogHeader>
               <DialogTitle>{panelTitles[panel]}</DialogTitle>
               {panel === 'save' && (
-                <DialogDescription>保留關鍵字、排序和資源類型，方便下次使用。</DialogDescription>
+                <DialogDescription>{m.saved_search_description()}</DialogDescription>
               )}
             </DialogHeader>
             {(panel === 'save' || panel === 'advanced') && (
@@ -213,7 +243,7 @@ export function SearchTools({
               >
                 {panel === 'save' && (
                   <label className="grid gap-1 text-sm">
-                    名稱
+                    {m.name()}
                     <Input
                       required
                       maxLength={50}
@@ -223,7 +253,7 @@ export function SearchTools({
                   </label>
                 )}
                 <label className="grid gap-1 text-sm">
-                  關鍵字
+                  {m.keyword()}
                   <Input
                     maxLength={searchTermLimit}
                     required={panel === 'save'}
@@ -233,7 +263,7 @@ export function SearchTools({
                 </label>
                 {panel === 'advanced' && (
                   <label className="grid gap-1 text-sm">
-                    資源類型
+                    {m.resource_type()}
                     <NativeSelect
                       value={draft.kind ?? ''}
                       onChange={(event) => {
@@ -241,7 +271,7 @@ export function SearchTools({
                         setDraft({ ...draft, kind: isSearchKind(kind) ? kind : undefined })
                       }}
                     >
-                      <NativeSelectOption value="">不限類型</NativeSelectOption>
+                      <NativeSelectOption value="">{m.any_type()}</NativeSelectOption>
                       {searchKinds.map((kind) => (
                         <NativeSelectOption key={kind} value={kind}>
                           {kindLabels[kind]}
@@ -252,13 +282,13 @@ export function SearchTools({
                 )}
                 <DialogFooter>
                   <Button type="button" variant="outline" onClick={() => setPanel(null)}>
-                    取消
+                    {m.cancel()}
                   </Button>
                   <Button
                     type="submit"
                     disabled={panel === 'save' && (!name.trim() || !draft.term.trim())}
                   >
-                    {panel === 'save' ? '建立已儲存搜尋' : '套用搜尋'}
+                    {panel === 'save' ? m.create_saved_search() : m.apply_search()}
                   </Button>
                 </DialogFooter>
               </form>
@@ -293,12 +323,10 @@ export function SearchTools({
                   ))}
                 </ul>
               ) : (
-                !error && <p className="text-sm text-muted-foreground">尚未儲存搜尋。</p>
+                !error && <p className="text-sm text-muted-foreground">{m.no_saved_searches()}</p>
               ))}
             {panel === 'help' && (
-              <DialogDescription>
-                依名稱搜尋可存取的帳戶、組織、儲存庫和專案。最符合排序會優先顯示完全相同的名稱，其次是以關鍵字開頭的名稱。需要限定資源類型時，可使用進階搜尋。
-              </DialogDescription>
+              <DialogDescription>{m.resource_search_description()}</DialogDescription>
             )}
             {error && (
               <p role="alert" className="text-sm">

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState } from 'react'
@@ -33,7 +34,7 @@ export function AddIssueToProject({
   if (!open)
     return (
       <Button type="button" onClick={() => setOpen(true)}>
-        加入 Project
+        {m.add_to_project()}
       </Button>
     )
   return (
@@ -44,7 +45,7 @@ export function AddIssueToProject({
       }}
     >
       <label>
-        Project 所有者
+        {m.project_owner()}
         <NativeSelect
           value={owner}
           disabled={add.isPending}
@@ -71,7 +72,7 @@ export function AddIssueToProject({
             add.reset()
           }}
         >
-          <NativeSelectOption value="">選擇 Project</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_project_en()}</NativeSelectOption>
           {choices.map((project) => (
             <NativeSelectOption key={project.id} value={project.id}>
               {project.title}
@@ -80,9 +81,9 @@ export function AddIssueToProject({
         </NativeSelect>
       </label>
       <Button type="submit" disabled={!projectId || add.isPending}>
-        確認收錄
+        {m.confirm_collection()}
       </Button>
-      {add.isSuccess && <p role="status">已加入 Project</p>}
+      {add.isSuccess && <p role="status">{m.added_to_project()}</p>}
       {(projects.isError || add.isError) && (
         <p role="alert">{String(projects.error ?? add.error)}</p>
       )}

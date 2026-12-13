@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link, Outlet, useRouterState } from '@tanstack/react-router'
 import { ToolsLayout } from '../../../app/layouts/tools/tools-layout'
 
@@ -13,7 +14,7 @@ function ToolsRoute() {
       backLink={
         !isCatalog && (
           <Link to="/tools" className="text-sm underline">
-            所有業務工具
+            {m.all_business_tools()}
           </Link>
         )
       }

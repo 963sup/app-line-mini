@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
 import type { ReactNode } from 'react'
@@ -82,8 +83,8 @@ export function IssueRelations({
     onSuccess: () => cache.invalidateQueries({ queryKey: repositoryKeys.issueActor(subject) }),
   })
   return (
-    <section aria-label="Issue 關係" className="grid gap-2">
-      <h3>工作關係</h3>
+    <section aria-label={m.issue_relationships()} className="grid gap-2">
+      <h3>{m.work_relationships()}</h3>
       {issue.relations?.length ? (
         <ul>
           {issue.relations.map((r) => (
@@ -93,11 +94,11 @@ export function IssueRelations({
             >
               {r.kind === 'blocks'
                 ? r.incoming
-                  ? '受阻於'
-                  : '阻擋'
+                  ? m.blocked_by()
+                  : m.blocks()
                 : r.incoming
-                  ? '父議題'
-                  : '子議題'}{' '}
+                  ? m.parent_issue()
+                  : m.sub_issue()}{' '}
               {renderRelation(r)}
               {canManage && !r.incoming && r.kind === 'sub-issue' && (
                 <form
@@ -114,11 +115,11 @@ export function IssueRelations({
                   }}
                 >
                   <label>
-                    新父議題編號或網址
+                    {m.new_parent_issue_reference()}
                     <Input name="parent" required />
                   </label>
                   <Button size="sm" variant="default" type="submit" disabled={change.isPending}>
-                    移動子議題
+                    {m.move_sub_issue()}
                   </Button>
                 </form>
               )}
@@ -137,14 +138,14 @@ export function IssueRelations({
                     })
                   }
                 >
-                  解除關係
+                  {m.remove_relationship()}
                 </Button>
               )}
             </li>
           ))}
         </ul>
       ) : (
-        <p>尚無可見工作關係。</p>
+        <p>{m.no_visible_work_relationships()}</p>
       )}
       {canManage && (
         <form
@@ -157,18 +158,18 @@ export function IssueRelations({
           }}
         >
           <label>
-            關係
+            {m.relationship()}
             <NativeSelect name="kind">
-              <NativeSelectOption value="sub-issue">拆解為子議題</NativeSelectOption>
-              <NativeSelectOption value="blocks">阻擋另一個 Issue</NativeSelectOption>
+              <NativeSelectOption value="sub-issue">{m.decompose_sub_issue()}</NativeSelectOption>
+              <NativeSelectOption value="blocks">{m.block_another_issue()}</NativeSelectOption>
             </NativeSelect>
           </label>
           <label>
-            同庫編號或 Issue 網址
+            {m.same_repo_issue_reference()}
             <Input required name="target" />
           </label>
           <Button size="sm" variant="default" type="submit" disabled={change.isPending}>
-            連結 Issue
+            {m.link_issue()}
           </Button>
         </form>
       )}

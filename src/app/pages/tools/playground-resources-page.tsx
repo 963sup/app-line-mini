@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
@@ -120,7 +121,7 @@ function OperationPanel({
   const [open, setOpen] = useState(false)
   return (
     <div className="grid min-w-0 gap-2">
-      <div className="flex flex-wrap gap-1 text-xs" aria-label="操作">
+      <div className="flex flex-wrap gap-1 text-xs" aria-label={m.operation()}>
         {operations.map((operation) => (
           <span key={operation} className="rounded border px-2 py-1">
             {operation}
@@ -128,11 +129,13 @@ function OperationPanel({
         ))}
       </div>
       <Button variant="outline" type="button" aria-expanded={open} onClick={() => setOpen(!open)}>
-        {open ? '收起操作' : '直接操作'}
+        {open ? m.collapse_operations() : m.direct_operation()}
       </Button>
       {open && (
         <div className="min-w-0 border-t pt-3">
-          <Suspense fallback={<p role="status">載入來源操作…</p>}>{children}</Suspense>
+          <Suspense fallback={<p role="status">{m.loading_source_operation()}</p>}>
+            {children}
+          </Suspense>
         </div>
       )}
     </div>
@@ -157,9 +160,9 @@ function TeamOperations({ subject, selection }: { subject: string; selection: Ac
         onAccountChanged={refresh}
       />
       <label>
-        團隊
+        {m.team()}
         <NativeSelect value={team?.id ?? ''} onChange={(event) => setId(event.target.value)}>
-          <NativeSelectOption value="">選擇團隊</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_team()}</NativeSelectOption>
           {owned.map((entry) => (
             <NativeSelectOption key={entry.id} value={entry.id}>
               {entry.name}
@@ -230,10 +233,10 @@ function FollowOperations({ subject }: { subject: string }) {
         }}
       >
         <label>
-          使用者 ID
+          {m.user_id()}
           <Input value={id} required onChange={(event) => setId(event.target.value)} />
         </label>
-        <Button type="submit">查閱公開個人檔案</Button>
+        <Button type="submit">{m.view_public_profile()}</Button>
       </form>
       {target && (
         <PublicProfile
@@ -261,7 +264,7 @@ function FollowOperations({ subject }: { subject: string }) {
               aria-pressed={tab === value}
               onClick={() => setTab(value)}
             >
-              {value === 'following' ? '追蹤名單' : '追蹤者'}
+              {value === 'following' ? m.following_list() : m.followers()}
             </Button>
           )}
         />
@@ -285,7 +288,7 @@ function IssueOperations({
     <div className="grid min-w-0 gap-2">
       {number !== undefined && (
         <Button variant="outline" onClick={() => setNumber(undefined)}>
-          返回 Issue 清單
+          {m.back_issues()}
         </Button>
       )}
       <RepositoryIssues
@@ -361,7 +364,7 @@ function DiscussionOperations({ selection }: { selection: RepositorySelection })
     <div className="grid gap-2">
       {number !== undefined && (
         <Button variant="outline" onClick={() => setNumber(undefined)}>
-          返回討論清單
+          {m.back_discussions()}
         </Button>
       )}
       <RepositoryDiscussions
@@ -388,7 +391,7 @@ function WikiOperations({ selection }: { selection: RepositorySelection }) {
     <div className="grid gap-2">
       {page && (
         <Button variant="outline" onClick={() => setPage(undefined)}>
-          返回 Wiki 清單
+          {m.back_wiki_list()}
         </Button>
       )}
       <RepositoryWiki
@@ -415,7 +418,7 @@ function ContractOperations({ selection }: { selection: RepositorySelection }) {
     <div className="grid gap-2">
       {contractId && (
         <Button variant="outline" onClick={() => setContractId(undefined)}>
-          返回合約清單
+          {m.back_contract_list()}
         </Button>
       )}
       <RepositoryContracts
@@ -440,7 +443,7 @@ function ContractOperations({ selection }: { selection: RepositorySelection }) {
               })
             }
           >
-            下載證據
+            {m.download_evidence()}
           </a>
         )}
         renderItemTraces={(item) => (
@@ -467,7 +470,7 @@ function ActionsOperations({ selection }: { selection: RepositorySelection }) {
     <div className="grid gap-2">
       {runId && (
         <Button variant="outline" onClick={() => setRunId(undefined)}>
-          返回執行紀錄
+          {m.back_run_records()}
         </Button>
       )}
       <RepositoryActions
@@ -539,10 +542,10 @@ function InvitationReceipt({ subject }: { subject: string }) {
         }}
       >
         <label>
-          邀請連結或 Token
+          {m.invitation_link_or_token()}
           <Input required value={draft} onChange={(event) => setDraft(event.target.value)} />
         </label>
-        <Button type="submit">預覽邀請</Button>
+        <Button type="submit">{m.preview_invitation()}</Button>
       </form>
       {/^[a-f0-9]{64}$/.test(token) && (
         <CollaboratorInvitation
@@ -621,7 +624,7 @@ function GlobalResourceOperations({ subject }: { subject: string }) {
   return (
     <div className="grid gap-2">
       <label>
-        資源類型
+        {m.resource_type()}
         <NativeSelect
           value={kind}
           onChange={(event) => {
@@ -630,9 +633,9 @@ function GlobalResourceOperations({ subject }: { subject: string }) {
               setKind(value)
           }}
         >
-          <NativeSelectOption value="repository">儲存庫</NativeSelectOption>
+          <NativeSelectOption value="repository">{m.repository()}</NativeSelectOption>
           <NativeSelectOption value="issue">Issue</NativeSelectOption>
-          <NativeSelectOption value="discussion">討論</NativeSelectOption>
+          <NativeSelectOption value="discussion">{m.discussions()}</NativeSelectOption>
         </NativeSelect>
       </label>
       <GlobalResources
@@ -693,7 +696,8 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
   const repositorySettings = (selection: RepositorySelection) => (
     <>
       <p>
-        目前：{selection.repository.name} · {selection.repository.archived ? '封存' : '啟用'}
+        {m.current_label()}
+        {selection.repository.name} · {selection.repository.archived ? m.archive() : m.enable()}
       </p>
       {selection.canOwn && (
         <RepositorySettings
@@ -729,7 +733,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
           />
         </>
       )}
-      {!selection.canMaintain && <p>此作用域目前沒有設定管理資格。</p>}
+      {!selection.canMaintain && <p>{m.scope_cannot_manage_settings()}</p>}
     </>
   )
   return [
@@ -1079,7 +1083,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
           ['簽到', '簽退', '查閱', '參與日曆'],
           repo((selection) =>
             selection.ownerId === subject ? (
-              <p>目前出勤模型適用組織儲存庫。</p>
+              <p>{m.attendance_org_only()}</p>
             ) : (
               <>
                 <RepositoryAttendanceButtons
@@ -1169,7 +1173,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
                 project={selection.project}
               />
             ) : (
-              <p role="status">沒有專案管理權限。</p>
+              <p role="status">{m.no_project_manage()}</p>
             ),
           ),
         ),
@@ -1266,7 +1270,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
                 resource={{ kind: 'Project', id: project.id }}
               />
             ) : (
-              <p role="status">沒有專案管理權限。</p>
+              <p role="status">{m.no_project_manage()}</p>
             ),
           ),
         ),
@@ -1513,7 +1517,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
                     resource={resource}
                   />
                 ) : (
-                  <p>此組織尚未隸屬企業。</p>
+                  <p>{m.org_not_affiliated()}</p>
                 )
               },
               resource === 'program' || resource === 'authorization' ? 'Enterprise' : undefined,

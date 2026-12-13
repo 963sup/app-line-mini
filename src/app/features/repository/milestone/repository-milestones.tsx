@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { repositoryKeys } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
@@ -50,13 +51,13 @@ export function RepositoryMilestones({
       ])
     },
   })
-  if (query.isPending) return <p role="status">載入里程碑…</p>
+  if (query.isPending) return <p role="status">{msg.loading_milestones()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {msg.retry()}
         </Button>
       </p>
     )
@@ -64,12 +65,15 @@ export function RepositoryMilestones({
   const open = query.data.filter((m) => m.state === 'open')
   const shown = state === 'open' ? open : query.data.filter((m) => m.state === 'closed')
   return (
-    <section aria-label={issueId ? 'Issue 里程碑' : '儲存庫里程碑'} className="grid gap-3">
-      <h2 className="text-lg font-semibold">{issueId ? '里程碑' : 'Milestones'}</h2>
+    <section
+      aria-label={issueId ? msg.issue_milestone() : msg.repository_milestones()}
+      className="grid gap-3"
+    >
+      <h2 className="text-lg font-semibold">{issueId ? msg.milestone() : 'Milestones'}</h2>
       {issueId ? (
         canWrite ? (
           <label>
-            所屬里程碑
+            {msg.associated_milestone()}
             <NativeSelect
               value={current?.id ?? ''}
               disabled={save.isPending}
@@ -80,7 +84,7 @@ export function RepositoryMilestones({
                 else if (current) save.mutate({ action: 'unassign', id: current.id, issueId })
               }}
             >
-              <NativeSelectOption value="">未指派</NativeSelectOption>
+              <NativeSelectOption value="">{msg.unassigned()}</NativeSelectOption>
               {query.data.map((m) => (
                 <NativeSelectOption key={m.id} value={m.id}>
                   #{m.number} {m.title}
@@ -89,7 +93,7 @@ export function RepositoryMilestones({
             </NativeSelect>
           </label>
         ) : (
-          <p>{current?.title ?? '未指派'}</p>
+          <p>{current?.title ?? msg.unassigned()}</p>
         )
       ) : (
         <>
@@ -100,7 +104,7 @@ export function RepositoryMilestones({
               className="w-fit"
               onClick={() => setFormId(crypto.randomUUID())}
             >
-              新增里程碑
+              {msg.add_milestone()}
             </Button>
           )}
           {canWrite && formId && (
@@ -116,7 +120,7 @@ export function RepositoryMilestones({
           <div
             className="flex flex-wrap gap-1 resource-list-toolbar"
             role="group"
-            aria-label="里程碑狀態"
+            aria-label={msg.milestone_status()}
           >
             <Button
               size="sm"
@@ -125,7 +129,7 @@ export function RepositoryMilestones({
               aria-pressed={state === 'open'}
               onClick={() => setState('open')}
             >
-              開啟 · {open.length}
+              {msg.open_count({ count: open.length })}
             </Button>
             <Button
               size="sm"
@@ -134,12 +138,12 @@ export function RepositoryMilestones({
               aria-pressed={state === 'closed'}
               onClick={() => setState('closed')}
             >
-              已關閉 · {query.data.length - open.length}
+              {msg.closed_count({ count: query.data.length - open.length })}
             </Button>
           </div>
           {!shown.length && (
             <p className="py-3 text-sm text-muted-foreground">
-              {state === 'open' ? '尚無開啟的里程碑。' : '尚無已關閉的里程碑。'}
+              {state === 'open' ? msg.no_open_milestones() : msg.no_closed_milestones()}
             </p>
           )}
           {shown.length > 0 && (
@@ -150,14 +154,14 @@ export function RepositoryMilestones({
                     #{m.number} {m.title}
                   </h3>
                   <p>
-                    {m.state === 'open' ? '開啟' : '已關閉'}
+                    {m.state === 'open' ? msg.open() : msg.closed()}
                     {m.dueOn && ' · ' + m.dueOn}
                   </p>
                   {m.description && <p>{m.description}</p>}
                   {canWrite && (
                     <div className="flex flex-wrap gap-2">
                       <Button size="sm" variant="outline" onClick={() => setFormId(m.id)}>
-                        編輯 {m.title}
+                        {msg.edit()} {m.title}
                       </Button>
                       <Button
                         size="sm"
@@ -171,7 +175,7 @@ export function RepositoryMilestones({
                           })
                         }
                       >
-                        {m.state === 'open' ? '關閉' : '重開'} {m.title}
+                        {m.state === 'open' ? msg.close() : msg.reopen_short()} {m.title}
                       </Button>
                       {confirm === m.id ? (
                         <>
@@ -183,15 +187,15 @@ export function RepositoryMilestones({
                               save.mutate({ action: 'delete', id: m.id, version: m.version })
                             }
                           >
-                            確認刪除 {m.title}
+                            {msg.confirm_delete()} {m.title}
                           </Button>
                           <Button size="sm" variant="outline" onClick={() => setConfirm(null)}>
-                            取消
+                            {msg.cancel()}
                           </Button>
                         </>
                       ) : (
                         <Button size="sm" variant="outline" onClick={() => setConfirm(m.id)}>
-                          刪除 {m.title}
+                          {msg.delete()} {m.title}
                         </Button>
                       )}
                     </div>
@@ -234,22 +238,22 @@ function MilestoneForm({
   return (
     <form onSubmit={submit} className="grid max-w-md gap-2 ui-panel">
       <label>
-        里程碑名稱
+        {msg.milestone_name()}
         <Input name="title" required maxLength={256} defaultValue={current?.title} />
       </label>
       <label>
-        期限
+        {msg.due_date()}
         <Input type="date" name="date" defaultValue={current?.dueOn ?? ''} />
       </label>
       <label>
-        描述
+        {msg.description()}
         <Input name="description" maxLength={2048} defaultValue={current?.description} />
       </label>
       <Button size="sm" variant="default" type="submit" disabled={pending}>
-        儲存里程碑
+        {msg.save_milestone()}
       </Button>
       <Button size="sm" variant="outline" type="button" onClick={cancel}>
-        取消
+        {msg.cancel()}
       </Button>
     </form>
   )

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Input } from '@/shadcn/components/ui/input'
 import { Button } from '@/shadcn/components/ui/button'
 import { Switch } from '@/shadcn/components/ui/switch'
@@ -56,8 +57,8 @@ export function LineGroupNotifications({
   })
   return (
     <section id={id} className="grid gap-3 ui-panel-spacious">
-      <h2 className="font-semibold">LINE 群組整合</h2>
-      {settings.isPending && <p role="status">載入群組綁定中…</p>}
+      <h2 className="font-semibold">{m.line_group_integration()}</h2>
+      {settings.isPending && <p role="status">{m.loading_group_binding()}</p>}
       {settings.isError && <p role="alert">{failureText(settings.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {settings.isSuccess && (
@@ -76,9 +77,9 @@ export function LineGroupNotifications({
               ))}
             </ul>
           ) : (
-            <p>未綁定</p>
+            <p>{m.not_bound()}</p>
           )}
-          {!settings.data.available.length && <p>目前此資源沒有可啟用的群組能力。</p>}
+          {!settings.data.available.length && <p>{m.no_group_capabilities()}</p>}
           <form
             className="grid gap-2"
             onSubmit={(event) => {
@@ -86,9 +87,9 @@ export function LineGroupNotifications({
               change.mutate({ action: 'bind', resource, groupId: groupId.trim() })
             }}
           >
-            <p>在 LINE 群組 @標註機器人並輸入「查詢群組 ID」，十分鐘內貼上回覆的 ID。</p>
+            <p>{m.line_group_id_instructions()}</p>
             <label className="grid gap-1">
-              LINE 群組 ID
+              {m.line_group_id()}
               <Input
                 value={groupId}
                 onChange={(event) => setGroupId(event.target.value)}
@@ -100,7 +101,7 @@ export function LineGroupNotifications({
               type="submit"
               disabled={change.isPending || !/^C[0-9a-f]{32}$/i.test(groupId.trim())}
             >
-              綁定群組
+              {m.bind_group()}
             </Button>
           </form>
         </>
@@ -127,7 +128,13 @@ function GroupSettings({
   return (
     <li className="grid gap-2 ui-panel">
       <code className="break-all">{groupId}</code>
-      <p>{!group.present ? '機器人已離群' : group.state === 'active' ? '已啟用' : '已停用'}</p>
+      <p>
+        {!group.present
+          ? m.bot_left_group()
+          : group.state === 'active'
+            ? m.enabled()
+            : m.deactivated()}
+      </p>
       <label className="flex items-center gap-2">
         <Switch
           checked={group.present && group.state === 'active'}
@@ -136,7 +143,7 @@ function GroupSettings({
             onChange({ action: 'set-state', resource, groupId, enabled })
           }
         />
-        啟用群組
+        {m.enable_group()}
       </label>
       {[...new Set([...available, ...group.capabilities])].map((capability) => (
         <label className="flex items-center gap-2" key={capability}>
@@ -148,7 +155,7 @@ function GroupSettings({
             }
           />
           {lineCapabilities[capability].label}
-          {!available.includes(capability) && '（目前不可用）'}
+          {!available.includes(capability) && m.currently_unavailable_parenthetical()}
         </label>
       ))}
       <Button
@@ -158,7 +165,7 @@ function GroupSettings({
         disabled={pending}
         onClick={() => onChange({ action: 'remove', resource, groupId })}
       >
-        解除綁定
+        {m.unbind()}
       </Button>
     </li>
   )

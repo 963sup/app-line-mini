@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { useState, type FormEvent } from 'react'
 import {
@@ -83,27 +84,33 @@ export function RepositoryAnnouncements({
   }
 
   return (
-    <section aria-label="公告操作" className="grid gap-2">
-      <h3>已發布公告</h3>
-      {query.isPending && <p role="status">載入公告…</p>}
+    <section aria-label={m.announcement_operations()} className="grid gap-2">
+      <h3>{m.published_announcements()}</h3>
+      {query.isPending && <p role="status">{m.loading_announcements()}</p>}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {canWrite && !draft && (
         <Button size="sm" variant="outline" onClick={() => setDraft({ id: crypto.randomUUID() })}>
-          建立公告
+          {m.create_announcement()}
         </Button>
       )}
       {canWrite && draft && (
-        <form key={draft.id} className="grid gap-3" aria-label="公告表單" onSubmit={save}>
+        <form
+          key={draft.id}
+          className="grid gap-3"
+          aria-label={m.announcement_form()}
+          onSubmit={save}
+        >
           <label>
-            名稱 <Input name="title" required maxLength={512} defaultValue={draft.title} />
+            {m.name()} <Input name="title" required maxLength={512} defaultValue={draft.title} />
           </label>
           <label>
-            公告內容 <Textarea name="body" required maxLength={8192} defaultValue={draft.body} />
+            {m.announcement_content()}{' '}
+            <Textarea name="body" required maxLength={8192} defaultValue={draft.body} />
           </label>
           <div className="flex gap-2">
             <Button size="sm" variant="default" type="submit" disabled={change.isPending}>
-              {draft.version === undefined ? '發布' : '修訂'}
+              {draft.version === undefined ? m.publish() : m.revise()}
             </Button>
             <Button
               size="sm"
@@ -112,7 +119,7 @@ export function RepositoryAnnouncements({
               disabled={change.isPending}
               onClick={() => setDraft(undefined)}
             >
-              返回
+              {m.back()}
             </Button>
           </div>
         </form>
@@ -131,7 +138,7 @@ export function RepositoryAnnouncements({
                   disabled={!!draft || change.isPending}
                   onClick={() => setDraft(row)}
                 >
-                  編輯
+                  {m.edit()}
                 </Button>
                 <Button
                   size="sm"
@@ -146,7 +153,7 @@ export function RepositoryAnnouncements({
                     })
                   }
                 >
-                  撤回公告
+                  {m.withdraw_announcement()}
                 </Button>
               </div>
             )}
@@ -160,7 +167,7 @@ export function RepositoryAnnouncements({
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
-          載入更多
+          {m.load_more()}
         </Button>
       )}
     </section>

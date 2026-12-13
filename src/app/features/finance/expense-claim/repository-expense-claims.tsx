@@ -1,3 +1,5 @@
+import { currencyFormatter } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import {
@@ -94,26 +96,37 @@ export function RepositoryExpenseClaims({
 
   return (
     <section
-      aria-label="費用操作"
+      aria-label={m.expense_operations()}
       className={mode === 'all' ? 'grid gap-2' : 'ui-panel grid gap-3'}
     >
-      <h3>{mode === 'review' ? '待審批清單' : mode === 'progress' ? '費用進度' : '費用申請'}</h3>
-      {query.isPending && <p role="status">載入費用…</p>}
+      <h3>
+        {mode === 'review'
+          ? m.pending_review_list()
+          : mode === 'progress'
+            ? m.expense_progress()
+            : m.expense_application()}
+      </h3>
+      {query.isPending && <p role="status">{m.loading_expenses()}</p>}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {formError && <p role="alert">{formError}</p>}
       {(mode === 'all' || mode === 'application') && canWrite && !draftId && (
         <Button variant="outline" onClick={() => setDraftId(crypto.randomUUID())}>
-          建立申請
+          {m.create_application()}
         </Button>
       )}
       {(mode === 'all' || mode === 'application') && canWrite && draftId && (
-        <form key={draftId} className="grid gap-3" aria-label="費用申請" onSubmit={submit}>
+        <form
+          key={draftId}
+          className="grid gap-3"
+          aria-label={m.expense_application()}
+          onSubmit={submit}
+        >
           <label>
-            名稱 <Input name="title" required maxLength={512} />
+            {m.name()} <Input name="title" required maxLength={512} />
           </label>
           <label>
-            幣別{' '}
+            {m.currency()}{' '}
             <NativeSelect className="w-full max-w-full" name="currency">
               <NativeSelectOption>TWD</NativeSelectOption>
               <NativeSelectOption>USD</NativeSelectOption>
@@ -121,12 +134,13 @@ export function RepositoryExpenseClaims({
             </NativeSelect>
           </label>
           <label>
-            申請金額 <Input name="amount" required inputMode="decimal" maxLength={12} />
+            {m.application_amount()}{' '}
+            <Input name="amount" required inputMode="decimal" maxLength={12} />
           </label>
           {evidencePicker}
           <div className="flex gap-2">
             <Button type="submit" disabled={change.isPending}>
-              固定憑證並送出
+              {m.pin_evidence_submit()}
             </Button>
             <Button
               type="button"
@@ -134,12 +148,12 @@ export function RepositoryExpenseClaims({
               disabled={change.isPending}
               onClick={() => setDraftId(undefined)}
             >
-              返回
+              {m.back()}
             </Button>
           </div>
         </form>
       )}
-      {change.isSuccess && <p role="status">操作已完成</p>}
+      {change.isSuccess && <p role="status">{m.operation_completed()}</p>}
       {mode !== 'application' && (
         <ul className="resource-list">
           {rows
@@ -151,11 +165,9 @@ export function RepositoryExpenseClaims({
               <li key={id} className="resource-list-row">
                 <strong>{title}</strong>
                 <span>
-                  {new Intl.NumberFormat('zh-TW', {
-                    style: 'currency',
-                    currency: expense.currency,
-                    currencyDisplay: 'code',
-                  }).format(expense.amount / (expense.currency === 'JPY' ? 1 : 100))}
+                  {currencyFormatter(expense.currency).format(
+                    expense.amount / (expense.currency === 'JPY' ? 1 : 100),
+                  )}
                   {' · ' +
                     { pending: '待審批', approved: '已批准', rejected: '已拒絕' }[expense.state]}
                 </span>
@@ -169,7 +181,7 @@ export function RepositoryExpenseClaims({
                         disabled={change.isPending}
                         onClick={() => change.mutate({ ...scope, id, version, action: 'approve' })}
                       >
-                        批准
+                        {m.approve()}
                       </Button>
                       <Button
                         size="sm"
@@ -177,7 +189,7 @@ export function RepositoryExpenseClaims({
                         disabled={change.isPending}
                         onClick={() => change.mutate({ ...scope, id, version, action: 'reject' })}
                       >
-                        拒絕
+                        {m.reject()}
                       </Button>
                     </div>
                   )}
@@ -191,7 +203,7 @@ export function RepositoryExpenseClaims({
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
-          載入更多
+          {m.load_more()}
         </Button>
       )}
     </section>

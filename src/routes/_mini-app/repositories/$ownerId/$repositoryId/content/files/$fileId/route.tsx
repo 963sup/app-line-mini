@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { ArrowLeftIcon } from 'lucide-react'
 import { buttonVariants } from '@/shadcn/components/ui/button'
 import { createFileRoute, Link, useLocation, notFound } from '@tanstack/react-router'
@@ -23,7 +24,7 @@ function RoutePage() {
           className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit' })}
         >
           <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
-          返回檔案清單
+          {m.back_file_list()}
         </Link>
       }
       fileId={Route.useParams().fileId}

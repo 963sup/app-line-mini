@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as v from 'valibot'
@@ -49,15 +50,18 @@ export function OwnerOperations({ subject, accountId }: { subject: string; accou
       ]),
   })
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
-  if (!query.data) return <p role="status">載入 Owner…</p>
+  if (!query.data) return <p role="status">{m.loading_owners()}</p>
   const data = query.data
   return (
     <div className="grid gap-2">
-      <p>目前直接 Owner：{data.directOwners.join('、') || '無'}</p>
+      <p>
+        {m.current_direct_owners()}
+        {data.directOwners.join('、') || m.none()}
+      </p>
       <label>
-        成員
+        {m.members()}
         <NativeSelect value={userId} onChange={(event) => setUserId(event.target.value)}>
-          <NativeSelectOption value="">選擇成員</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_member()}</NativeSelectOption>
           {[...new Set([...data.members, ...data.directOwners])].map((id) => (
             <NativeSelectOption key={id} value={id}>
               {id}
@@ -74,14 +78,14 @@ export function OwnerOperations({ subject, accountId }: { subject: string; accou
         }
         onClick={() => change.mutate('grant')}
       >
-        授予 Owner
+        {m.grant_owner()}
       </Button>
       <Button
         variant="outline"
         disabled={!data.directOwners.includes(userId) || change.isPending || query.isFetching}
         onClick={() => change.mutate('remove')}
       >
-        移除 Owner
+        {m.remove_owner()}
       </Button>
       <Button
         variant="outline"
@@ -93,7 +97,7 @@ export function OwnerOperations({ subject, accountId }: { subject: string; accou
         }
         onClick={() => change.mutate('transfer')}
       >
-        移轉 Owner
+        {m.transfer_owner()}
       </Button>
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </div>
@@ -141,22 +145,22 @@ export function EnterpriseAffiliation({
       ]),
   })
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
-  if (!query.data) return <p role="status">載入歸附資格…</p>
+  if (!query.data) return <p role="status">{m.loading_affiliation_eligibility()}</p>
   return (
     <div className="grid gap-2">
       <p>
-        目前所屬企業：
+        {m.current_enterprise()}
         {accounts.find((entry) => entry.id === organization.enterpriseId)?.name ??
           organization.enterpriseId ??
-          '無'}
+          m.none()}
       </p>
       <label>
-        企業
+        {m.enterprise()}
         <NativeSelect
           value={enterpriseId}
           onChange={(event) => setEnterpriseId(event.target.value)}
         >
-          <NativeSelectOption value="">選擇企業</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_enterprise()}</NativeSelectOption>
           {accounts
             .filter((entry) => entry.kind === 'Enterprise')
             .map((entry) => (
@@ -172,14 +176,14 @@ export function EnterpriseAffiliation({
         }
         onClick={() => change.mutate('affiliate')}
       >
-        歸附企業
+        {m.affiliate_enterprise()}
       </Button>
       <Button
         variant="outline"
         disabled={!organization.enterpriseId || change.isPending || query.isFetching}
         onClick={() => change.mutate('detach')}
       >
-        解除歸附
+        {m.remove_affiliation()}
       </Button>
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </div>

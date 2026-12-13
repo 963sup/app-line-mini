@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Code, Plus } from 'lucide-react'
@@ -78,7 +79,7 @@ export function Gists({
   const owns = subject === owner
   return (
     <div className="grid min-w-0 gap-4">
-      {query.isPending && <p role="status">載入 Gists…</p>}
+      {query.isPending && <p role="status">{m.loading_gists()}</p>}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {current && (
         <>
@@ -107,7 +108,9 @@ export function Gists({
                 <article className="grid min-w-0 gap-3 ui-panel-spacious">
                   <div className="flex flex-wrap items-center gap-2">
                     <h2 className="min-w-0 wrap-anywhere font-semibold">{selected.title}</h2>
-                    <Badge variant="outline">{selected.public ? '公開' : '私人'}</Badge>
+                    <Badge variant="outline">
+                      {selected.public ? m.public_zh() : m.private_zh()}
+                    </Badge>
                   </div>
                   <p className="wrap-anywhere text-sm text-muted-foreground">{selected.filename}</p>
                   <pre className="max-w-full overflow-auto rounded-md bg-muted p-3 text-sm">
@@ -123,7 +126,7 @@ export function Gists({
                             setEditor(selected)
                           }}
                         >
-                          編輯
+                          {m.edit()}
                         </Button>
                       )}
                       {(!operation || operation === 'delete') && (
@@ -134,22 +137,22 @@ export function Gists({
                             setRemove(selected)
                           }}
                         >
-                          刪除
+                          {m.delete()}
                         </Button>
                       )}
                     </div>
                   )}
                 </article>
               ) : (
-                <p role="status">找不到可查看的 Gist。</p>
+                <p role="status">{m.gist_unavailable()}</p>
               )}
             </>
           ) : (
             <>
               <Input
                 type="search"
-                aria-label="搜尋 Gists"
-                placeholder="搜尋名稱或檔名"
+                aria-label={m.search_gists()}
+                placeholder={m.search_name_filename()}
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
               />
@@ -159,7 +162,9 @@ export function Gists({
                     <li className="resource-list-row grid gap-1" key={gist.id}>
                       <div className="flex flex-wrap items-center gap-2">
                         {renderGistLink(gist)}
-                        <Badge variant="outline">{gist.public ? '公開' : '私人'}</Badge>
+                        <Badge variant="outline">
+                          {gist.public ? m.public_zh() : m.private_zh()}
+                        </Badge>
                       </div>
                       <p className="wrap-anywhere text-sm text-muted-foreground">{gist.filename}</p>
                     </li>
@@ -167,7 +172,7 @@ export function Gists({
                 </ul>
               ) : (
                 <p className="resource-list-empty">
-                  {needle ? '沒有符合搜尋的 Gists。' : '目前沒有 Gists。'}
+                  {needle ? m.no_matching_gists() : m.no_gists()}
                 </p>
               )}
             </>
@@ -183,7 +188,7 @@ export function Gists({
         {editor && (
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{editor === 'create' ? 'Create a gist' : '編輯 Gist'}</DialogTitle>
+              <DialogTitle>{editor === 'create' ? 'Create a gist' : m.edit_gist()}</DialogTitle>
             </DialogHeader>
             <form
               className="grid gap-3"
@@ -210,7 +215,7 @@ export function Gists({
               }}
             >
               <label className="grid gap-1 text-sm">
-                名稱
+                {m.name()}
                 <Input
                   name="title"
                   required
@@ -219,7 +224,7 @@ export function Gists({
                 />
               </label>
               <label className="grid gap-1 text-sm">
-                檔名
+                {m.filename()}
                 <Input
                   name="filename"
                   required
@@ -228,7 +233,7 @@ export function Gists({
                 />
               </label>
               <label className="grid gap-1 text-sm">
-                內容
+                {m.content()}
                 <Textarea
                   name="content"
                   required
@@ -239,12 +244,12 @@ export function Gists({
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <Checkbox name="public" defaultChecked={editor !== 'create' && editor.public} />
-                公開給已登入的使用者
+                {m.six_tile_menu()}
               </label>
               {change.isError && <p role="alert">{failureText(change.error)}</p>}
               <DialogFooter>
                 <Button type="submit" disabled={change.isPending}>
-                  儲存 Gist
+                  {m.save_gist()}
                 </Button>
               </DialogFooter>
             </form>
@@ -260,7 +265,7 @@ export function Gists({
         {remove && (
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>刪除 Gist</DialogTitle>
+              <DialogTitle>{m.delete_gist()}</DialogTitle>
             </DialogHeader>
             <p className="wrap-anywhere">{remove.title}</p>
             {change.isError && <p role="alert">{failureText(change.error)}</p>}
@@ -277,7 +282,7 @@ export function Gists({
                   })
                 }
               >
-                確認刪除
+                {m.confirm_delete()}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -288,10 +293,18 @@ export function Gists({
 }
 
 const operationLabels = {
-  list: '查閱',
-  create: '建立',
-  edit: '更新',
-  delete: '刪除',
+  get list() {
+    return m.view()
+  },
+  get create() {
+    return m.create()
+  },
+  get edit() {
+    return m.label_update()
+  },
+  get delete() {
+    return m.delete()
+  },
 } satisfies Record<GistAction, string>
 
 /** Reuses the owner Feature while exposing one named Playground operation at a time. */
@@ -300,7 +313,7 @@ export function GistOperations({ subject }: { subject: string }) {
   const [id, setId] = useState<string>()
   return (
     <div className="grid gap-3">
-      <div className="flex flex-wrap gap-1" role="group" aria-label="Gist 操作">
+      <div className="flex flex-wrap gap-1" role="group" aria-label={m.gist_operations()}>
         {(['list', 'create', 'edit', 'delete'] as const).map((action) => (
           <Button
             key={action}
@@ -332,7 +345,7 @@ export function GistOperations({ subject }: { subject: string }) {
           )}
           renderAll={() => (
             <Button variant="outline" onClick={() => setId(undefined)}>
-              全部 Gist
+              {m.all_gists()}
             </Button>
           )}
         />

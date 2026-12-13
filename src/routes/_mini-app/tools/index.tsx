@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useId, useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { isOrganizationId, isOwnerAccountId } from '../../../contexts/account/contracts/client'
@@ -135,8 +136,12 @@ function ToolsIndexRoute() {
       : undefined
   const org = session?.selected?.kind === 'Organization' ? session.selected.id : organizationId
   const ent = session?.selected?.kind === 'Enterprise' ? session.selected.id : undefined
-  const selectOrg = <p className="text-sm text-muted-foreground">請選擇組織帳戶。</p>
-  const selectEnterprise = <p className="text-sm text-muted-foreground">請選擇企業帳戶。</p>
+  const selectOrg = (
+    <p className="text-sm text-muted-foreground">{m.choose_organization_account()}</p>
+  )
+  const selectEnterprise = (
+    <p className="text-sm text-muted-foreground">{m.choose_enterprise_account()}</p>
+  )
   const localAccounts = __FIREBASE_LOCAL__ && session && accounts
   const defaultOwner = session?.selected?.id ?? session?.account.id
 
@@ -175,7 +180,7 @@ function ToolsIndexRoute() {
                         params={{ organizationId: account.id }}
                         search={{ workspace: account.id, team: undefined }}
                       >
-                        查閱
+                        {m.view()}
                       </Link>
                     )}
                   />
@@ -186,7 +191,7 @@ function ToolsIndexRoute() {
                     params={{ organizationId: org }}
                     search={search}
                   >
-                    查閱組織
+                    {m.view_organization()}
                   </Link>
                 ) : (
                   selectOrg
@@ -209,7 +214,7 @@ function ToolsIndexRoute() {
                         params={{ enterpriseId: account.id }}
                         search={{ workspace: account.id, team: undefined }}
                       >
-                        查閱
+                        {m.view()}
                       </Link>
                     )}
                   />
@@ -220,7 +225,7 @@ function ToolsIndexRoute() {
                     params={{ enterpriseId: ent }}
                     search={search}
                   >
-                    查閱企業
+                    {m.view_enterprise()}
                   </Link>
                 ) : (
                   selectEnterprise
@@ -235,7 +240,7 @@ function ToolsIndexRoute() {
                   params={{ organizationId: org }}
                   search={{ ...search, section: 'teams' }}
                 >
-                  開啟團隊頁
+                  {m.open_team_page()}
                 </Link>
               ) : (
                 selectOrg
@@ -250,7 +255,7 @@ function ToolsIndexRoute() {
                   params={{ enterpriseId: ent }}
                   search={{ ...search, section: 'teams' }}
                 >
-                  開啟團隊頁
+                  {m.open_team_page()}
                 </Link>
               ) : (
                 selectEnterprise
@@ -260,7 +265,7 @@ function ToolsIndexRoute() {
               name: '個人資料',
               content: (
                 <Link to="/profile" search={search} className={className}>
-                  查閱個人資料
+                  {m.view_personal_profile()}
                 </Link>
               ),
             },
@@ -278,7 +283,7 @@ function ToolsIndexRoute() {
                   search={{ ...search, section: 'people' }}
                   className={className}
                 >
-                  查閱名冊
+                  {m.view_roster()}
                 </Link>
               ) : (
                 selectOrg
@@ -293,7 +298,7 @@ function ToolsIndexRoute() {
                   search={{ ...search, section: 'people', people: 'invitations' }}
                   className={className}
                 >
-                  開啟邀請頁
+                  {m.open_invitation_page()}
                 </Link>
               ) : (
                 selectOrg
@@ -313,7 +318,7 @@ function ToolsIndexRoute() {
                   search={search}
                   className={className}
                 >
-                  瀏覽
+                  {m.browse()}
                 </Link>
               ),
             },
@@ -321,7 +326,7 @@ function ToolsIndexRoute() {
               name: 'Issue 模板',
               content: (
                 <Link to="/tools/templates" search={search} className={className}>
-                  Issue 模板
+                  {m.issue_template()}
                 </Link>
               ),
             },
@@ -339,7 +344,7 @@ function ToolsIndexRoute() {
                   search={search}
                   className={className}
                 >
-                  瀏覽
+                  {m.browse()}
                 </Link>
               ),
             },
@@ -347,7 +352,7 @@ function ToolsIndexRoute() {
               name: '待辦',
               content: (
                 <Link to="/tools/tasks" search={search} className={className}>
-                  開啟待辦頁
+                  {m.open_tasks_page()}
                 </Link>
               ),
             },
@@ -360,7 +365,7 @@ function ToolsIndexRoute() {
               name: '合約',
               content: (
                 <Link to="/tools/recognition" search={search} className={className}>
-                  辨識
+                  {m.recognize()}
                 </Link>
               ),
             },
@@ -373,7 +378,7 @@ function ToolsIndexRoute() {
               name: '通知',
               content: (
                 <Link to="/notifications" search={search} className={className}>
-                  查閱收件匣
+                  {m.view_inbox()}
                 </Link>
               ),
             },
@@ -381,7 +386,7 @@ function ToolsIndexRoute() {
               name: '訂閱',
               content: (
                 <Link to="/notifications" search={{ panel: 'subscriptions' }} className={className}>
-                  開啟訂閱頁
+                  {m.open_subscriptions_page()}
                 </Link>
               ),
             },
@@ -399,7 +404,7 @@ function ToolsIndexRoute() {
                   hash="line-group-settings"
                   className={className}
                 >
-                  開啟綁定設定
+                  {m.open_binding_settings()}
                 </Link>
               ),
             },
@@ -413,7 +418,7 @@ function ToolsIndexRoute() {
                   hash="line-group-settings"
                   className={className}
                 >
-                  開啟綁定設定
+                  {m.open_binding_settings()}
                 </Link>
               ) : (
                 selectOrg
@@ -429,7 +434,7 @@ function ToolsIndexRoute() {
                   hash="line-group-settings"
                   className={className}
                 >
-                  開啟綁定設定
+                  {m.open_binding_settings()}
                 </Link>
               ) : (
                 selectEnterprise
@@ -446,14 +451,14 @@ function ToolsIndexRoute() {
                     search={search}
                   />
                 ) : (
-                  <p>請選擇個人或組織帳戶。</p>
+                  <p>{m.choose_personal_org_account()}</p>
                 ),
             },
             {
               name: 'LINE 圖文選單',
               content: (
                 <Link to="/rich-menu" search={search} className={className}>
-                  LINE 圖文選單編輯器
+                  {m.rich_menu_editor()}
                 </Link>
               ),
             },
@@ -466,7 +471,7 @@ function ToolsIndexRoute() {
               name: '資源探索',
               content: (
                 <Link to="/explore" search={search} className={className}>
-                  瀏覽
+                  {m.browse()}
                 </Link>
               ),
             },
@@ -474,7 +479,7 @@ function ToolsIndexRoute() {
               name: '全域搜尋',
               content: (
                 <Link to="/search" className={className}>
-                  搜尋
+                  {m.search_button()}
                 </Link>
               ),
             },
@@ -487,7 +492,7 @@ function ToolsIndexRoute() {
               name: '聊天紀錄',
               content: (
                 <Link to="/tools/chat-import" search={search} className={className}>
-                  匯入
+                  {m.import()}
                 </Link>
               ),
             },
@@ -499,7 +504,9 @@ function ToolsIndexRoute() {
             {
               name: '後續工作',
               content: localAccounts ? null : (
-                <p className="text-sm text-muted-foreground">於本機 Playground 直接操作。</p>
+                <p className="text-sm text-muted-foreground">
+                  {m.local_playground_direct_operation()}
+                </p>
               ),
             },
           ],
@@ -518,9 +525,9 @@ function ToolsIndexRoute() {
                     defaultOwner={defaultOwner ?? session.account.id}
                   />
                 ) : directory?.isPending || directory?.isPlaceholderData ? (
-                  <p role="status">載入業務帳戶…</p>
+                  <p role="status">{m.loading_business_accounts()}</p>
                 ) : (
-                  <p role="status">無法取得可用的業務帳戶。</p>
+                  <p role="status">{m.no_available_business_accounts()}</p>
                 ),
             },
             {
@@ -528,7 +535,7 @@ function ToolsIndexRoute() {
               content: (
                 <>
                   <Link to="/tools/announcements" search={search} className={className}>
-                    開啟公告頁
+                    {m.open_announcement_page()}
                   </Link>
                 </>
               ),
@@ -547,7 +554,7 @@ function ToolsIndexRoute() {
                   search={{ ...search, section: 'insights' }}
                   className={className}
                 >
-                  查閱統計
+                  {m.view_statistics()}
                 </Link>
               ) : (
                 selectOrg
@@ -564,7 +571,7 @@ function ToolsIndexRoute() {
               content: (
                 <>
                   <Link to="/tools/calendar" search={search} className={className}>
-                    開啟行事曆
+                    {m.open_calendar()}
                   </Link>
                 </>
               ),
@@ -575,7 +582,7 @@ function ToolsIndexRoute() {
               content: (
                 <>
                   <Link to="/reminders" className={className}>
-                    開啟提醒頁
+                    {m.open_reminders_page()}
                   </Link>
                 </>
               ),
@@ -590,19 +597,19 @@ function ToolsIndexRoute() {
               content: (
                 <>
                   <Link to="/tools/finance-ledger" search={search} className={className}>
-                    帳表
+                    {m.ledger()}
                   </Link>
                   <Link to="/tools/finance-applications" search={search} className={className}>
-                    申請
+                    {m.applications()}
                   </Link>
                   <Link to="/tools/finance-approvals" search={search} className={className}>
-                    審批
+                    {m.approvals()}
                   </Link>
                   <Link to="/tools/finance-reconciliation" search={search} className={className}>
-                    對帳
+                    {m.reconciliation()}
                   </Link>
                   <Link to="/tools/finance-budget" search={search} className={className}>
-                    預算
+                    {m.budget()}
                   </Link>
                 </>
               ),
@@ -615,7 +622,9 @@ function ToolsIndexRoute() {
             {
               name: '知識條目',
               content: localAccounts ? null : (
-                <p className="text-sm text-muted-foreground">於本機 Playground 直接操作。</p>
+                <p className="text-sm text-muted-foreground">
+                  {m.local_playground_direct_operation()}
+                </p>
               ),
             },
           ],
@@ -630,7 +639,7 @@ function ToolsIndexRoute() {
                 search={{ workspace: org, organization: org }}
                 className={className}
               >
-                開啟積分頁
+                {m.open_points_page()}
               </Link>
             ),
           })),
@@ -642,7 +651,7 @@ function ToolsIndexRoute() {
               name: '裝置定位',
               content: (
                 <Link to="/tools/geolocation" search={search} className={className}>
-                  裝置定位
+                  {m.device_location()}
                 </Link>
               ),
             },
@@ -650,7 +659,7 @@ function ToolsIndexRoute() {
               name: '距離',
               content: (
                 <Link to="/tools/distance" search={search} className={className}>
-                  測距
+                  {m.measure_distance()}
                 </Link>
               ),
             },
@@ -658,7 +667,7 @@ function ToolsIndexRoute() {
               name: '氣象',
               content: (
                 <Link to="/tools/climate" search={search} className={className}>
-                  氣象
+                  {m.weather()}
                 </Link>
               ),
             },
@@ -702,11 +711,11 @@ function RepositoryGroupSettingsLink({
             className: 'justify-self-start',
           })}
         >
-          儲存庫 LINE 群組設定
+          {m.repository_line_group_settings()}
         </Link>
       ) : (
         <Button variant="outline" size="lg" className="justify-self-start" disabled>
-          儲存庫 LINE 群組設定
+          {m.repository_line_group_settings()}
         </Button>
       )}
     </div>

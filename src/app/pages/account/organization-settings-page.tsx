@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactElement, ReactNode } from 'react'
 import {
   NavigationMenu,
@@ -107,11 +108,11 @@ export function OrganizationSettingsPage({
           <dl className="grid gap-3 ui-panel-spacious text-sm">
             <div>
               <dt className="font-semibold">Owner</dt>
-              <dd>組織成員獲直接授予 Owner 資格後，可管理該組織的成員、團隊與設定。</dd>
+              <dd>{m.organization_owner_description()}</dd>
             </div>
             <div>
               <dt className="font-semibold">Member</dt>
-              <dd>組織成員的儲存庫權限依基礎權限、團隊角色及個別儲存庫授權判定。</dd>
+              <dd>{m.organization_repo_permissions_description()}</dd>
             </div>
           </dl>
         ) : setting === 'role-assignments' ? (

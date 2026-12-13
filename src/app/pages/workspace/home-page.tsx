@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ReactNode } from 'react'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
 import {
@@ -31,13 +32,13 @@ export function WorkspaceHomePage({
   return (
     <>
       <header className="grid gap-2">
-        <h1>首頁</h1>
-        <p className="text-muted-foreground">歡迎回來，{account.displayName}。</p>
+        <h1>{m.home()}</h1>
+        <p className="text-muted-foreground">{m.welcome_back({ name: account.displayName })}</p>
       </header>
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>目前工作區</CardTitle>
+            <CardTitle>{m.current_workspace()}</CardTitle>
             {selected && <CardDescription>{selected.name}</CardDescription>}
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
@@ -49,15 +50,15 @@ export function WorkspaceHomePage({
                 {projectsLink(ownerId)}
               </>
             ) : selected ? (
-              <p>從導覽選擇個人帳戶或組織，即可開啟程式庫與專案。</p>
+              <p>{m.select_account_navigation()}</p>
             ) : (
-              <p role="status">載入工作區中…</p>
+              <p role="status">{m.loading_workspace_alt()}</p>
             )}
           </CardContent>
         </Card>
         <Card>
           <CardHeader>
-            <CardTitle>捷徑</CardTitle>
+            <CardTitle>{m.shortcuts()}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             {starsLink}
@@ -65,7 +66,7 @@ export function WorkspaceHomePage({
           </CardContent>
         </Card>
       </div>
-      <Suspense fallback={<p role="status">載入時間軸…</p>}>
+      <Suspense fallback={<p role="status">{m.loading_timeline()}</p>}>
         <ConversationTimeline key={account.id} view="timeline" subject={account.id} />
       </Suspense>
     </>

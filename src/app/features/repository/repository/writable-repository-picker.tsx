@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Field, FieldError, FieldLabel } from '@/shadcn/components/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
@@ -34,7 +35,7 @@ export function WritableRepositoryPicker({
   const errorId = id + '-selection-error'
   return (
     <Field data-invalid={validationError !== undefined}>
-      <FieldLabel htmlFor={id}>目標儲存庫</FieldLabel>
+      <FieldLabel htmlFor={id}>{m.target_repository()}</FieldLabel>
       <NativeSelect
         id={id}
         value={repositories.some((repository) => repository.id === value) ? value : ''}
@@ -45,7 +46,7 @@ export function WritableRepositoryPicker({
         aria-invalid={validationError !== undefined}
         aria-describedby={validationError === undefined ? undefined : errorId}
       >
-        <NativeSelectOption value="">選擇儲存庫</NativeSelectOption>
+        <NativeSelectOption value="">{m.select_repository()}</NativeSelectOption>
         {repositories.map((repository) => (
           <NativeSelectOption key={repository.id} value={repository.id}>
             {repository.name}
@@ -56,9 +57,9 @@ export function WritableRepositoryPicker({
       {errorMessage !== undefined ? (
         <FieldError>{errorMessage}</FieldError>
       ) : isPending ? (
-        <p role="status">載入儲存庫…</p>
+        <p role="status">{m.loading_repositories_zh()}</p>
       ) : !repositories.length ? (
-        <p>此帳戶沒有可用的儲存庫。</p>
+        <p>{m.account_no_repositories()}</p>
       ) : null}
     </Field>
   )

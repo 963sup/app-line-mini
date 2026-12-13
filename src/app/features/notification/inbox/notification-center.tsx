@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ComponentProps, ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -57,7 +58,7 @@ export function NotificationCenter({
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)]">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
-        <nav aria-label="通知檢視" className="page-subnav">
+        <nav aria-label={m.notification_views()} className="page-subnav">
           {renderFilter('inbox', false, 'Inbox', !filters.panel && view === 'inbox')}
           {renderFilter('saved', false, 'Saved', !filters.panel && view === 'saved')}
           {renderFilter('done', false, 'Done', !filters.panel && view === 'done')}
@@ -82,7 +83,7 @@ export function NotificationCenter({
       </div>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
         {filters.panel && (
-          <nav aria-label="通知管理" className="resource-tabs">
+          <nav aria-label={m.notification_management()} className="resource-tabs">
             {(['watching', 'subscriptions', 'settings'] as const).map((panel) => (
               <Button
                 key={panel}
@@ -109,8 +110,8 @@ export function NotificationCenter({
           <section aria-label="Notification settings" className="grid gap-4 ui-panel-spacious">
             <h2 className="font-semibold">Notification settings</h2>
             <div className="grid gap-2">
-              <h3 className="text-sm font-medium">站內收件匣</h3>
-              <p className="text-sm text-muted-foreground">在目前瀏覽器保留預設排序和分組。</p>
+              <h3 className="text-sm font-medium">{m.app_inbox()}</h3>
+              <p className="text-sm text-muted-foreground">{m.notification_local_settings()}</p>
               <fieldset disabled={!settings.ready} className="flex flex-wrap gap-3">
                 <SortControl
                   value={settings.preferences.sort}
@@ -123,7 +124,7 @@ export function NotificationCenter({
               </fieldset>
             </div>
             <div className="grid gap-2 border-t pt-4">
-              <h3 className="text-sm font-medium">訂閱管理</h3>
+              <h3 className="text-sm font-medium">{m.subscription_management()}</h3>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" onClick={() => onFilters({ panel: 'watching' })}>
                   Watched repositories
@@ -134,7 +135,7 @@ export function NotificationCenter({
               </div>
             </div>
             <div className="grid gap-2 border-t pt-4">
-              <h3 className="text-sm font-medium">LINE 群組通知</h3>
+              <h3 className="text-sm font-medium">{m.line_group_notifications()}</h3>
               {lineSettings}
             </div>
           </section>
@@ -154,7 +155,7 @@ export function NotificationCenter({
             )}
             <div className="flex flex-wrap items-end gap-2">
               {view === 'inbox' && (
-                <nav className="resource-tabs flex gap-3" aria-label="閱讀狀態">
+                <nav className="resource-tabs flex gap-3" aria-label={m.read_status()}>
                   {renderFilter('inbox', false, 'All', !filters.unread)}
                   {renderFilter('inbox', true, 'Unread', !!filters.unread)}
                 </nav>
@@ -187,7 +188,7 @@ export function NotificationCenter({
                   maxLength={128}
                 />
                 <Button type="submit" variant="outline">
-                  搜尋
+                  {m.search_button()}
                 </Button>
                 {filters.term && (
                   <Button
@@ -195,7 +196,7 @@ export function NotificationCenter({
                     variant="ghost"
                     onClick={() => onFilters({ term: undefined })}
                   >
-                    清除搜尋
+                    {m.clear_search()}
                   </Button>
                 )}
               </form>

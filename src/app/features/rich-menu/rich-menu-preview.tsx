@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '../../../shadcn/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/components/ui/card'
 import {
@@ -27,11 +28,11 @@ export function RichMenuPreview({
   return (
     <Card className="min-w-0 self-start">
       <CardHeader>
-        <CardTitle>選單預覽</CardTitle>
+        <CardTitle>{m.menu_preview()}</CardTitle>
       </CardHeader>
       <CardContent>
         {menu ? (
-          <svg viewBox="0 0 2500 1686" className="w-full" aria-label="原生選單預覽">
+          <svg viewBox="0 0 2500 1686" className="w-full" aria-label={m.native_menu_preview()}>
             {menu.panels.map(({ tile, bounds }, i) => (
               <foreignObject key={i} {...bounds}>
                 {i >= 3 && i < 9 ? (

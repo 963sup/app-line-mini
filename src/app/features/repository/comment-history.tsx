@@ -1,3 +1,5 @@
+import { formatDateTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import {
   Collapsible,
@@ -19,11 +21,11 @@ export function CommentHistory({
   return (
     <Collapsible>
       <CollapsibleTrigger render={<Button type="button" variant="outline" size="sm" />}>
-        編輯歷史
+        {m.edit_history()}
       </CollapsibleTrigger>
       <CollapsibleContent className="grid gap-2 border-s ps-3">
         {version - 1 > history.length && (
-          <p className="text-xs text-muted-foreground">較早版本未保存；最多保留最近 20 個修訂。</p>
+          <p className="text-xs text-muted-foreground">{m.revision_retention()}</p>
         )}
         {history
           .slice()
@@ -31,15 +33,18 @@ export function CommentHistory({
           .map((revision) => (
             <section
               key={revision.version}
-              aria-label={'留言版本 ' + revision.version}
+              aria-label={m.comment_version({ version: revision.version })}
               className="grid gap-1"
             >
               <p className="text-xs">
-                版本 {revision.version} · {revision.replacedBy} · 替換於{' '}
-                {new Date(revision.replacedAt).toLocaleString('zh-TW')}
+                {m.comment_revision_info({
+                  version: revision.version,
+                  author: revision.replacedBy,
+                  date: formatDateTime(revision.replacedAt),
+                })}
               </p>
               <RepositoryMarkdown
-                label={'版本 ' + revision.version + ' 本文'}
+                label={m.version_body({ version: revision.version })}
                 content={revision.body}
               />
             </section>

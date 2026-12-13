@@ -1,3 +1,5 @@
+import { formatDateTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { ButtonGroup } from '@/shadcn/components/ui/button-group'
 import {
   Collapsible,
@@ -83,15 +85,15 @@ export function RepositoryIssues({
   const options = issueListOptions(subject, ownerId, repositoryId, issueNumber)
   const query = useQuery(options)
   const change = useIssueChange(subject, ownerId, repositoryId, issueNumber, onIssueChanged)
-  if (query.isPending) return <p role="status">載入 Issues…</p>
+  if (query.isPending) return <p role="status">{m.loading_issues()}</p>
   if (issueNumber !== undefined && query.error instanceof Response && query.error.status === 404)
-    return <p role="status">找不到可存取的 Issue。</p>
+    return <p role="status">{m.issue_unavailable()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" type="button" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -115,7 +117,7 @@ export function RepositoryIssues({
               })
             }
           >
-            {issue.assigneeId === subject ? '解除自己的指派' : '指派給我'}
+            {issue.assigneeId === subject ? m.unassign_self() : m.assigned_to_me()}
           </Button>
           {issue.closeReason ? (
             <Button
@@ -131,7 +133,7 @@ export function RepositoryIssues({
                 })
               }
             >
-              重開 Issue
+              {m.reopen_issue()}
             </Button>
           ) : (
             <form
@@ -149,17 +151,17 @@ export function RepositoryIssues({
               }}
             >
               <label>
-                結案理由
+                {m.closure_reason()}
                 <NativeSelect name="reason">
                   {Object.entries(issueCloseLabels).map(([key, label]) => (
                     <NativeSelectOption key={key} value={key}>
-                      {label}
+                      {label()}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
               </label>
               <Button size="sm" variant="outline" type="submit" disabled={change.isPending}>
-                關閉 Issue
+                {m.close_issue_action()}
               </Button>
             </form>
           )}
@@ -169,7 +171,7 @@ export function RepositoryIssues({
   )
   if (issueNumber !== undefined) {
     const issue = query.data.issues.find((entry) => entry.number === issueNumber)
-    if (!issue) return <p role="status">找不到可存取的 Issue。</p>
+    if (!issue) return <p role="status">{m.issue_unavailable()}</p>
     return (
       <IssueDetail
         key={issue.id}
@@ -286,8 +288,8 @@ function IssueList({
               <InputGroupInput
                 name="q"
                 type="search"
-                aria-label="搜尋 Issue"
-                placeholder="搜尋標題或 #編號"
+                aria-label={m.search_issue()}
+                placeholder={m.search_title_number()}
                 maxLength={128}
                 defaultValue={list.term}
               />
@@ -296,14 +298,14 @@ function IssueList({
               </InputGroupAddon>
             </InputGroup>
             <Button size="sm" type="submit" variant="outline">
-              搜尋
+              {m.search_button()}
             </Button>
           </form>
           <div className="repository-tabs resource-list-toolbar">
             {list.view === 'recent' ? (
-              <p className="px-2 text-sm">最近 7 天 · {issues.length} 筆 · 最近更新優先</p>
+              <p className="px-2 text-sm">{m.recent_issue_count({ count: issues.length })}</p>
             ) : (
-              <ButtonGroup aria-label="Issue 狀態">
+              <ButtonGroup aria-label={m.issue_status()}>
                 <Button
                   size="sm"
                   type="button"
@@ -330,7 +332,7 @@ function IssueList({
       {issues.length === 0 && (
         <Empty role="status" className="border">
           <EmptyHeader>
-            <EmptyTitle>{list ? '沒有符合此條件的 Issue。' : '尚無 Issue'}</EmptyTitle>
+            <EmptyTitle>{list ? m.no_matching_issues() : m.no_issues()}</EmptyTitle>
           </EmptyHeader>
         </Empty>
       )}
@@ -355,7 +357,7 @@ function describeIssueTimeline(event: NonNullable<Issue['timelineEvents']>[numbe
     case 'issue.unassigned':
       return '解除指派 ' + event.recipientId
     case 'issue.closed':
-      return '關閉 Issue · ' + issueCloseLabels[event.reason]
+      return '關閉 Issue · ' + issueCloseLabels[event.reason]()
     case 'issue.edited':
       return '編輯 Issue · 內容版次 ' + event.contentRevision
     case 'issue.reopened':
@@ -460,7 +462,7 @@ function IssueDetail({
     >
       <h2 className="text-lg font-semibold">
         #{issue.number} {issue.title} ·{' '}
-        {issue.closeReason ? issueCloseLabels[issue.closeReason] : '開啟'}
+        {issue.closeReason ? issueCloseLabels[issue.closeReason]() : m.open()}
       </h2>
       {contentDraft && issue.canEditContent && !archived ? (
         <form
@@ -480,7 +482,7 @@ function IssueDetail({
           }}
         >
           <label>
-            Issue 新標題
+            {m.issue_new_title()}
             <Input
               required
               maxLength={512}
@@ -490,7 +492,7 @@ function IssueDetail({
             />
           </label>
           <MarkdownField
-            label="Issue 新本文"
+            label={m.issue_new_body()}
             required={false}
             disabled={change.isPending}
             value={contentDraft.body}
@@ -505,7 +507,7 @@ function IssueDetail({
               type="submit"
               disabled={change.isPending || !contentDraft.title.trim()}
             >
-              儲存 Issue 內容
+              {m.save_issue_content()}
             </Button>
             <Button
               type="button"
@@ -514,13 +516,13 @@ function IssueDetail({
               disabled={change.isPending}
               onClick={() => setContentDraft(undefined)}
             >
-              取消
+              {m.cancel()}
             </Button>
           </div>
         </form>
       ) : (
         <>
-          {issue.body && <RepositoryMarkdown label="Issue 本文" content={issue.body} />}
+          {issue.body && <RepositoryMarkdown label={m.issue_body()} content={issue.body} />}
           {!archived && issue.canEditContent && (
             <Button
               data-operation-id="repository.issue.edit"
@@ -537,33 +539,33 @@ function IssueDetail({
                 })
               }
             >
-              <Pencil aria-hidden="true" /> 編輯 Issue
+              <Pencil aria-hidden="true" /> {m.edit_issue()}
             </Button>
           )}
         </>
       )}
       {!!issue.contentHistory?.length && (
         <details className="ui-panel">
-          <summary>Issue 內容修訂紀錄</summary>
+          <summary>{m.issue_content_revisions()}</summary>
           <ul className="grid gap-2">
             {issue.contentHistory.map((revision) => (
               <li key={revision.revision} className="grid gap-1">
                 <p className="text-xs text-muted-foreground">
-                  版次 {revision.revision} · {revision.replacedBy} ·{' '}
-                  {new Date(revision.replacedAt).toLocaleString('zh-TW')}
+                  {m.revision()} {revision.revision} · {revision.replacedBy} ·{' '}
+                  {formatDateTime(revision.replacedAt)}
                 </p>
                 <p>{revision.title}</p>
                 {revision.body && (
-                  <RepositoryMarkdown label="Issue 舊本文" content={revision.body} />
+                  <RepositoryMarkdown label={m.issue_old_body()} content={revision.body} />
                 )}
               </li>
             ))}
           </ul>
         </details>
       )}
-      <section aria-label="Issue 留言">
-        <p>參與者 · {issue.participants?.join('、') || '尚無紀錄'}</p>
-        <ol aria-label="Issue 時間軸" className="grid gap-2 border-s ps-3">
+      <section aria-label={m.issue_comment()}>
+        <p>{m.issue_participants({ names: issue.participants?.join('、') || m.no_records() })}</p>
+        <ol aria-label={m.issue_timeline()} className="grid gap-2 border-s ps-3">
           {timeline.map((entry) => (
             <li
               key={entry.kind + ':' + entry.id}
@@ -571,36 +573,38 @@ function IssueDetail({
             >
               <p className="flex flex-wrap gap-2 text-xs text-muted-foreground">
                 <span>
-                  {entry.kind === 'comment' ? '作者' : '操作者'}：{entry.actorId || '未知'}
+                  {entry.kind === 'comment' ? m.author() : m.actor()}：
+                  {entry.actorId || m.unknown()}
                 </span>
                 {entry.at === undefined ? (
-                  <span>時間未知</span>
+                  <span>{m.unknown_time()}</span>
                 ) : (
                   <time dateTime={new Date(entry.at).toISOString()}>
-                    {new Date(entry.at).toLocaleString('zh-TW')}
+                    {formatDateTime(entry.at)}
                   </time>
                 )}
               </p>
               {entry.kind === 'comment' && entry.comment.deleted ? (
                 <p className="text-muted-foreground">
-                  {entry.comment.moderated ? '留言已由管理者移除' : '留言已刪除'}
+                  {entry.comment.moderated ? m.comment_removed_by_moderator() : m.comment_deleted()}
                 </p>
               ) : entry.kind === 'comment' ? (
-                <RepositoryMarkdown label="Issue 留言本文" content={entry.body} />
+                <RepositoryMarkdown label={m.issue_comment_body()} content={entry.body} />
               ) : (
                 <p className="whitespace-pre-wrap break-words">{entry.body}</p>
               )}
               {entry.kind === 'comment' &&
                 !entry.comment.deleted &&
                 entry.comment.updatedAt !== undefined && (
-                  <span className="text-xs text-muted-foreground">已編輯</span>
+                  <span className="text-xs text-muted-foreground">{m.edited()}</span>
                 )}
               {entry.kind === 'comment' && !entry.comment.deleted && (
                 <CommentHistory version={entry.comment.version} history={entry.comment.history} />
               )}
               {entry.kind === 'comment' && entry.comment.deleted && entry.comment.deletedBy && (
                 <span className="text-xs text-muted-foreground">
-                  移除者：{entry.comment.deletedBy}
+                  {m.removed_by()}
+                  {entry.comment.deletedBy}
                 </span>
               )}
               {entry.kind === 'comment' &&
@@ -612,7 +616,7 @@ function IssueDetail({
                     <CollapsibleTrigger
                       render={<Button type="button" variant="outline" size="sm" />}
                     >
-                      管理留言
+                      {m.manage_comments()}
                     </CollapsibleTrigger>
                     <CollapsibleContent>
                       <Button
@@ -630,7 +634,7 @@ function IssueDetail({
                           })
                         }
                       >
-                        確認管理者移除 Issue 留言
+                        {m.confirm_moderate_issue_comment()}
                       </Button>
                     </CollapsibleContent>
                   </Collapsible>
@@ -665,7 +669,7 @@ function IssueDetail({
                     <CollapsibleTrigger
                       render={<Button type="button" variant="outline" size="sm" />}
                     >
-                      編輯／刪除 Issue 留言
+                      {m.edit_delete_issue_comment()}
                     </CollapsibleTrigger>
                     <CollapsibleContent className="grid gap-2">
                       <form
@@ -682,7 +686,7 @@ function IssueDetail({
                         }}
                       >
                         <MarkdownField
-                          label="編輯 Issue 留言內容"
+                          label={m.edit_issue_comment_content()}
                           name="body"
                           defaultValue={entry.body}
                           disabled={change.isPending}
@@ -695,7 +699,7 @@ function IssueDetail({
                           disabled={change.isPending}
                           data-operation-id="repository.issueComment.update"
                         >
-                          儲存 Issue 留言
+                          {m.save_issue_comment()}
                         </Button>
                       </form>
                       <Button
@@ -713,7 +717,7 @@ function IssueDetail({
                           })
                         }
                       >
-                        確認刪除 Issue 留言
+                        {m.confirm_delete_issue_comment()}
                       </Button>
                     </CollapsibleContent>
                   </Collapsible>
@@ -730,7 +734,7 @@ function IssueDetail({
               }}
             >
               <MarkdownField
-                label="Issue 留言內容"
+                label={m.issue_comment_content()}
                 value={comment}
                 disabled={change.isPending}
                 renderMentionPicker={renderMentionPicker}
@@ -745,7 +749,7 @@ function IssueDetail({
                 type="submit"
                 disabled={change.isPending || !comment.trim()}
               >
-                新增 Issue 留言
+                {m.add_issue_comment()}
               </Button>
             </form>
           </>

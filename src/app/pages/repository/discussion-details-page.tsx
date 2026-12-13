@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { IssueMentionPicker } from '../../widgets/issue-mentions'
 import { RepositoryDiscussions } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
@@ -13,7 +14,7 @@ export function DiscussionDetailPage({
   const { subject, repositoryId, canManage, archived } = useRepositoryPageContext()
   return (
     <div className="page-split">
-      <nav aria-label="討論導覽" className="page-subnav">
+      <nav aria-label={m.discussion_navigation()} className="page-subnav">
         {backLink}
       </nav>
       <RepositoryDiscussions

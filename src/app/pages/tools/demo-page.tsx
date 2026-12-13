@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { Card, CardContent, CardHeader } from '../../../shadcn/components/ui/card'
 
@@ -10,10 +11,10 @@ export function DemoPage({
   return (
     <section className="grid gap-4" aria-labelledby="demo-heading">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="demo-heading">Demo 資源</h1>
+        <h1 id="demo-heading">{m.demo_resources()}</h1>
       </header>
       {resources.length === 0 ? (
-        <p>請在隔離的 Firebase Emulator 初始化 Playground，再開啟種子指令輸出的網址。</p>
+        <p>{m.initialize_playground_emulator()}</p>
       ) : (
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {resources.map(({ label, link }) => (

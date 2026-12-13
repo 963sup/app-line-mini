@@ -1,3 +1,5 @@
+import { formatDateTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -29,14 +31,24 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
       ? query.data
       : undefined
   const labels = {
-    pending: '待審',
-    rejected: '已拒絕',
-    withdrawn: '已撤回',
-    executed: '已執行',
-    reversed: '已沖銷',
+    get pending() {
+      return m.label_pending_review()
+    },
+    get rejected() {
+      return m.rejected()
+    },
+    get withdrawn() {
+      return m.label_withdrawn()
+    },
+    get executed() {
+      return m.label_executed()
+    },
+    get reversed() {
+      return m.label_reversed()
+    },
   } as const
   return (
-    <section className="ui-panel grid min-w-0 gap-3" aria-label="本人財務歷史">
+    <section className="ui-panel grid min-w-0 gap-3" aria-label={m.my_financial_history()}>
       <Button
         type="button"
         variant="outline"
@@ -44,11 +56,11 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
-        本人財務歷史
+        {m.my_financial_history()}
       </Button>
       {open && (
         <>
-          {query.isFetching && <p role="status">載入本人財務歷史…</p>}
+          {query.isFetching && <p role="status">{m.loading_financial_history()}</p>}
           {query.isError && <p role="alert">{failureText(query.error)}</p>}
           {query.data && query.data.status !== 'ok' && (
             <p role="alert">{failureText(query.data)}</p>
@@ -74,7 +86,7 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
                     <p className="break-all">
                       {row.repositoryId ?? row.organizationId ?? row.enterpriseId}
                     </p>
-                    <p>{new Date(row.submittedAt).toLocaleString()}</p>
+                    <p>{formatDateTime(row.submittedAt)}</p>
                     {row.kind === 'claim' && row.state === 'pending' && (
                       <Button
                         type="button"
@@ -84,7 +96,7 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
                           mutation.mutate({ ...target, action: 'withdraw', version: row.version })
                         }
                       >
-                        撤回本人請款
+                        {m.withdraw_my_claim()}
                       </Button>
                     )}
                     {row.transactionId && (
@@ -94,7 +106,7 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
                         disabled={mutation.isPending || mutation.isError}
                         onClick={() => mutation.mutate({ ...target, action: 'reconcile' })}
                       >
-                        核對本人交易
+                        {m.verify_my_transaction()}
                       </Button>
                     )}
                   </li>
@@ -102,20 +114,20 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
               })}
             </ul>
           )}
-          {records && !records.records.length && <p>此頁沒有本人財務紀錄。</p>}
+          {records && !records.records.length && <p>{m.no_personal_financial_records()}</p>}
           {mutation.data?.status === 'ok' && 'reconciliation' in mutation.data && (
             <p role="status">
               {
                 {
-                  matched: '原始交易與財務紀錄一致',
-                  mismatch: '來源交易不一致',
-                  'not-executed': '尚無已執行交易',
+                  matched: m.original_transaction_consistent(),
+                  mismatch: m.source_transaction_mismatch(),
+                  'not-executed': m.no_executed_transactions(),
                 }[mutation.data.reconciliation]
               }
             </p>
           )}
           {mutation.data?.status === 'ok' && 'record' in mutation.data && (
-            <p role="status">操作已完成</p>
+            <p role="status">{m.operation_completed()}</p>
           )}
           {mutation.data && mutation.data.status !== 'ok' && (
             <p role="alert">{failureText(mutation.data)}</p>
@@ -125,14 +137,14 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
               <p role="alert">{failureText(mutation.error)}</p>
               {mutation.variables && (
                 <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
-                  重送原操作
+                  {m.replay_operation()}
                 </Button>
               )}
             </>
           )}
           <div className="flex gap-2">
             <Button variant="outline" onClick={() => void query.refetch()}>
-              重新讀取歷史
+              {m.reload_history()}
             </Button>
             {after && (
               <Button
@@ -140,7 +152,7 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
                 disabled={mutation.isPending || mutation.isError}
                 onClick={() => setAfter(undefined)}
               >
-                第一頁
+                {m.first_page()}
               </Button>
             )}
             {records?.nextCursor && (
@@ -149,7 +161,7 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
                 disabled={mutation.isPending || mutation.isError}
                 onClick={() => setAfter(records.nextCursor ?? undefined)}
               >
-                下一頁
+                {m.next_page()}
               </Button>
             )}
           </div>

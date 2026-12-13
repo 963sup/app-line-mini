@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { LineGroupNotifications } from '../../features/interaction'
 import { LinkedRepositories } from '../../widgets/project-repositories'
 import { ProjectSettings } from '../../features/project'
@@ -11,7 +12,7 @@ export function ProjectSettingsPage({
   onDeleted: () => void
 }) {
   const { project, manage, subject } = useProjectPageContext()
-  if (!manage) return <p role="status">沒有專案管理權限。</p>
+  if (!manage) return <p role="status">{m.no_project_manage()}</p>
   return (
     <>
       <ProjectSettings

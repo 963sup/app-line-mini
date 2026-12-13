@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
@@ -28,7 +29,7 @@ export function RemoveProjectIssue({
   return (
     <>
       <Button variant="outline" disabled={removal.isPending} onClick={() => removal.mutate()}>
-        解除 Issue 收錄
+        {m.unlink_issue_collection()}
       </Button>
       {removal.isError && <p role="alert">{failureText(removal.error)}</p>}
     </>

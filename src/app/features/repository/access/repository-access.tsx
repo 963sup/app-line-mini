@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import {
@@ -86,7 +87,7 @@ export function RepositoryAccessSettings({
   const selected = data?.repositories.find((repo) => repo.id === repositoryId)
   const assigned = selected?.teamIds.includes(teamId)
   return (
-    <section aria-label="Repository 存取設定" className="grid gap-2 px-2 py-1 text-sm">
+    <section aria-label={m.repository_access_settings()} className="grid gap-2 px-2 py-1 text-sm">
       {!section && (
         <Button
           size="sm"
@@ -95,15 +96,15 @@ export function RepositoryAccessSettings({
           aria-expanded={open}
           onClick={() => setExpanded(!open)}
         >
-          {fixedRepositoryId ? '管理團隊授權' : 'Repository 存取設定'}
+          {fixedRepositoryId ? m.manage_team_grants() : m.repository_access_settings()}
         </Button>
       )}
-      {open && settings.isPending && <p role="status">載入存取設定…</p>}
+      {open && settings.isPending && <p role="status">{m.loading_access_settings()}</p>}
       {open && settings.isError && (
         <p role="alert">
           {failureText(settings.error)}{' '}
           <Button size="sm" variant="outline" type="button" onClick={() => void settings.refetch()}>
-            重試
+            {m.retry()}
           </Button>
         </p>
       )}
@@ -122,7 +123,7 @@ export function RepositoryAccessSettings({
               }}
             >
               <label>
-                組織基礎權限
+                {m.organization_base_permission()}
                 <NativeSelect
                   key={data.permission}
                   name="permission"
@@ -138,7 +139,7 @@ export function RepositoryAccessSettings({
                 </NativeSelect>
               </label>
               <Button size="sm" variant="default" type="submit" disabled={busy}>
-                儲存基礎權限
+                {m.save_base_permission()}
               </Button>
             </form>
           )}
@@ -170,7 +171,7 @@ export function RepositoryAccessSettings({
                     disabled={busy}
                     onChange={(event) => setRepositoryId(event.target.value)}
                   >
-                    <NativeSelectOption value="">選擇 Repository</NativeSelectOption>
+                    <NativeSelectOption value="">{m.select_repo_en()}</NativeSelectOption>
                     {data.repositories.map((repo) => (
                       <NativeSelectOption key={repo.id} value={repo.id}>
                         {repo.name}
@@ -180,13 +181,13 @@ export function RepositoryAccessSettings({
                 </label>
               )}
               <label>
-                組織團隊
+                {m.organization_team()}
                 <NativeSelect
                   value={teamId}
                   disabled={busy}
                   onChange={(event) => setTeamId(event.target.value)}
                 >
-                  <NativeSelectOption value="">選擇組織團隊</NativeSelectOption>
+                  <NativeSelectOption value="">{m.select_organization_team()}</NativeSelectOption>
                   {data.teams.map((team) => (
                     <NativeSelectOption key={team.id} value={team.id}>
                       {team.name}
@@ -195,7 +196,7 @@ export function RepositoryAccessSettings({
                 </NativeSelect>
               </label>
               <label>
-                團隊角色
+                {m.team_role()}
                 <NativeSelect
                   value={teamRole}
                   onChange={(e) => {
@@ -225,9 +226,7 @@ export function RepositoryAccessSettings({
             </form>
           )}
           {section === 'roles' && (!data.repositories.length || !data.teams.length) && (
-            <p className="text-muted-foreground">
-              需要至少一個儲存庫和一個組織團隊，才能設定團隊角色。
-            </p>
+            <p className="text-muted-foreground">{m.team_role_requirements()}</p>
           )}
           {change.isError && <p role="alert">{failureText(change.error)}</p>}
         </>

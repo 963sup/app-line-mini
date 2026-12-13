@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ComponentProps } from 'react'
 
 const Table = lazy(async () => ({
@@ -7,7 +8,7 @@ const Table = lazy(async () => ({
 /** Both Project table routes load the same renderer only when a table is shown. */
 export function ProjectTableView(props: ComponentProps<typeof Table>) {
   return (
-    <Suspense fallback={<p role="status">載入專案項目…</p>}>
+    <Suspense fallback={<p role="status">{m.loading_project_items()}</p>}>
       <Table {...props} />
     </Suspense>
   )

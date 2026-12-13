@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link, notFound, Outlet } from '@tanstack/react-router'
 import { ProjectLayout } from '../../../../../app/layouts/project/project-layout'
 import { run as readPublicProject } from '../../../../functions/project/project/read-public-container.functions'
@@ -26,7 +27,7 @@ function RoutePage() {
       ownerId={params.ownerId}
       number={number}
       publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
-      backLink={<Link to="/">返回首頁</Link>}
+      backLink={<Link to="/">{m.back_home()}</Link>}
       onViewSaved={(viewId) =>
         void navigate({
           to: '/projects/$ownerId/$projectNumber/views/$viewId',
@@ -61,7 +62,7 @@ function RoutePage() {
           </Link>
           {manage && (
             <Link to="/projects/$ownerId/$projectNumber/settings" params={params}>
-              設定
+              {m.settings_zh()}
             </Link>
           )}
         </nav>

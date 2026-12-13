@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { LogIn, LogOut } from 'lucide-react'
 import { useId, useState } from 'react'
@@ -88,7 +89,7 @@ export function RepositoryAttendanceButtons({
       <span id={locationNotice} className="sr-only">
         {locationText}
       </span>
-      <div className="flex flex-wrap gap-2" role="group" aria-label="出勤打卡">
+      <div className="flex flex-wrap gap-2" role="group" aria-label={m.attendance()}>
         <Button
           size="sm"
           type="button"
@@ -98,7 +99,7 @@ export function RepositoryAttendanceButtons({
           disabled={disabled || Boolean(current)}
           onClick={() => submit('check-in')}
         >
-          <LogIn aria-hidden="true" /> 簽到
+          <LogIn aria-hidden="true" /> {m.check_in()}
         </Button>
         <Button
           size="sm"
@@ -109,14 +110,14 @@ export function RepositoryAttendanceButtons({
           disabled={disabled || !current}
           onClick={() => submit('check-out')}
         >
-          <LogOut aria-hidden="true" /> 簽退
+          <LogOut aria-hidden="true" /> {m.check_out()}
         </Button>
       </div>
       {!archived && query.isError && (
         <p role="alert" className="text-sm">
           {failureText(query.error)}{' '}
           <Button type="button" size="sm" variant="link" onClick={() => void query.refetch()}>
-            重載打卡狀態
+            {m.reload_attendance()}
           </Button>
         </p>
       )}
@@ -134,7 +135,7 @@ export function RepositoryAttendanceButtons({
       )}
       {change.data?.status === 'ok' && !change.isPending && (
         <p role="status" className="sr-only">
-          {change.variables?.action === 'check-in' ? '已簽到' : '已簽退'}
+          {change.variables?.action === 'check-in' ? m.checked_in() : m.checked_out()}
         </p>
       )}
     </div>

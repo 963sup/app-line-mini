@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useCallback, useId, useRef, useState } from 'react'
 import {
   getCoreRowModel,
@@ -52,9 +53,9 @@ export function ChatImport() {
 
   return (
     <section className="grid min-w-0 gap-3">
-      <h1>聊天記錄匯入預覽</h1>
+      <h1>{m.chat_history_import_preview()}</h1>
       <label>
-        選擇 LINE 匯出的 TXT（僅在本機預覽，最多 5 MiB）
+        {m.select_line_chat_txt()}
         <Input
           type="file"
           accept=".txt,text/plain"
@@ -83,11 +84,11 @@ export function ChatImport() {
       </label>
       {messages.length > 0 && (
         <div className="grid gap-2">
-          <label htmlFor={filterId}>篩選訊息</label>
+          <label htmlFor={filterId}>{m.filter_messages()}</label>
           <Input
             id={filterId}
             type="search"
-            placeholder="日期、時間、顯示名稱或訊息"
+            placeholder={m.filter_conversation_fields()}
             value={filter}
             onChange={(event) => {
               scroll.current?.scrollTo({ top: 0 })
@@ -103,7 +104,7 @@ export function ChatImport() {
         <div
           ref={scroll}
           role={windowed ? 'region' : undefined}
-          aria-label={windowed ? '可捲動的聊天訊息' : undefined}
+          aria-label={windowed ? m.scrollable_chat_messages() : undefined}
           tabIndex={windowed ? 0 : undefined}
           className={windowed ? 'max-h-[65vh] overflow-auto' : undefined}
           onKeyDown={(event) => {

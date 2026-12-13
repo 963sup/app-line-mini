@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { OrganizationSettingsPage } from './organization-settings-page'
 import type { OrganizationSetting } from './organization-settings-sections'
 import { LineGroupNotifications } from '../../features/interaction'
@@ -47,10 +48,11 @@ export function OwnerAccountPage({
 
   const { directory } = miniApp
   if (directory?.isError) return <p role="alert">{failureText(directory.error)}</p>
-  if (directory?.isPending || directory?.isPlaceholderData) return <p role="status">載入帳戶中…</p>
+  if (directory?.isPending || directory?.isPlaceholderData)
+    return <p role="status">{m.loading_accounts()}</p>
   const data = directory?.data
   if (data?.state !== 'ready' || data.selected.id !== id || data.selected.kind !== kind)
-    return <p role="alert">無法存取此帳戶。</p>
+    return <p role="alert">{m.account_unavailable()}</p>
 
   const teams = data.teams
   const teamPanel = (
@@ -94,7 +96,7 @@ export function OwnerAccountPage({
                   ))}
                 </ul>
               ) : (
-                <p>尚無可見團隊。</p>
+                <p>{m.no_visible_teams()}</p>
               )}
             </div>
           )
@@ -149,7 +151,7 @@ export function OwnerAccountPage({
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b pb-1">
           <TabsList
             variant="line"
-            aria-label="帳戶管理"
+            aria-label={m.account_management()}
             className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto"
           >
             {kind === 'Enterprise' ? (
@@ -183,7 +185,7 @@ export function OwnerAccountPage({
         )}
         {kind === 'Enterprise' && (
           <TabsContent value="overview">
-            <nav aria-label="企業概覽" className="grid gap-3 sm:grid-cols-2">
+            <nav aria-label={m.enterprise_overview()} className="grid gap-3 sm:grid-cols-2">
               {links.enterpriseOverview('organizations', organizations.length)}
               {links.enterpriseOverview(
                 'teams',
@@ -201,10 +203,10 @@ export function OwnerAccountPage({
                 ))}
               </ul>
             ) : (
-              <p>尚無可見組織。</p>
+              <p>{m.no_visible_organizations()}</p>
             )}
             <details>
-              <summary>企業治理名冊</summary>
+              <summary>{m.enterprise_governance_roster()}</summary>
               <AccountGovernance
                 subject={miniApp.account.id}
                 accountId={id}

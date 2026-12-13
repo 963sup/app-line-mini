@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { RepositoryFilesPage } from '../../../../../../../app/pages/repository/files-page'
 import { VersionsPage } from '../../../../../../../app/pages/repository/versions-page'
@@ -30,9 +31,7 @@ function RoutePage() {
         renderNavigation={versionNavigation(params)}
       />
       <section aria-label="Uploaded files" className="grid gap-2 border-t pt-4">
-        <p className="text-xs text-muted-foreground">
-          既有上傳檔案維持獨立版次與證據引用，不屬於所選 Branch。
-        </p>
+        <p className="text-xs text-muted-foreground">{m.uploaded_file_versions_description()}</p>
         <RepositoryFilesPage
           renderFile={(fileId, title) => (
             <Link

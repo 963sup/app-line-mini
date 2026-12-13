@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
@@ -56,7 +57,7 @@ export function Members({
     onSuccess: () => setUserId(''),
     onSettled: () => client.invalidateQueries({ queryKey: scope }),
   })
-  if (roster.isPending) return <p role="status">載入成員中…</p>
+  if (roster.isPending) return <p role="status">{m.loading_members()}</p>
   if (roster.isError) return <p role="alert">{failureText(roster.error)}</p>
   const data = roster.data
   if (teamsOnly && data.status === 'forbidden') return null
@@ -68,12 +69,12 @@ export function Members({
     return data.teams.length ? (
       <section aria-label="Team members" className="grid gap-2 border-t pt-3">
         <label>
-          管理團隊成員
+          {m.manage_team_members()}
           <NativeSelect
             value={selectedTeam}
             onChange={(event) => setSelectedTeam(event.target.value)}
           >
-            <NativeSelectOption value="">選擇團隊</NativeSelectOption>
+            <NativeSelectOption value="">{m.select_team()}</NativeSelectOption>
             {data.teams.map((team) => (
               <NativeSelectOption key={team.id} value={team.id}>
                 {team.name}
@@ -100,14 +101,14 @@ export function Members({
               <span className="break-all">{id}</span>
               {!data.readOnly && (
                 <Button type="button" disabled={change.isPending} onClick={() => update(id, true)}>
-                  移除成員
+                  {m.remove_member()}
                 </Button>
               )}
             </li>
           ))}
         </ul>
       ) : (
-        <p>尚無成員。</p>
+        <p>{m.no_members()}</p>
       )}
       {!data.readOnly && (
         <form
@@ -118,7 +119,7 @@ export function Members({
           }}
         >
           <label className="grid gap-1">
-            使用者 ID
+            {m.user_id()}
             <Input
               required
               maxLength={512}
@@ -127,7 +128,7 @@ export function Members({
             />
           </label>
           <Button type="submit" disabled={change.isPending}>
-            新增成員
+            {m.add_member()}
           </Button>
         </form>
       )}

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { WorkspaceHomePage } from '../../app/pages/workspace/home-page'
@@ -30,7 +31,7 @@ function RoutePage() {
           variant="outline"
           render={<Link to="/repositories/$ownerId" params={{ ownerId }} />}
         >
-          工作區程式庫
+          {m.workspace_repositories()}
         </Button>
       )}
       projectsLink={(ownerId) => (
@@ -39,7 +40,7 @@ function RoutePage() {
           variant="outline"
           render={<Link to="/projects/$ownerId" params={{ ownerId }} />}
         >
-          工作區專案
+          {m.workspace_projects()}
         </Button>
       )}
       starsLink={
@@ -48,12 +49,12 @@ function RoutePage() {
           variant="outline"
           render={<Link to="/profile" search={{ tab: 'stars' }} />}
         >
-          我的星標
+          {m.my_stars()}
         </Button>
       }
       toolsLink={
         <Button nativeButton={false} variant="outline" render={<Link to="/tools" />}>
-          開啟業務工具
+          {m.open_business_tools()}
         </Button>
       }
     />

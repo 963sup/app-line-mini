@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Suspense, type ReactNode } from 'react'
 import {
   ActionsUsage,
@@ -38,16 +39,16 @@ export function RepositoryInsightsPage({
         {section === 'community' ? 'Community insights' : title}
       </h2>
       {section === 'actions-usage-metrics' ? (
-        <Suspense fallback={<p role="status">載入執行用量…</p>}>
+        <Suspense fallback={<p role="status">{m.loading_usage()}</p>}>
           <ActionsUsage {...context} />
           <SourceInsights scope={scope} section="actions" renderIssue={renderIssue} />
         </Suspense>
       ) : section === 'community' ? (
-        <Suspense fallback={<p role="status">載入社群…</p>}>
+        <Suspense fallback={<p role="status">{m.loading_community()}</p>}>
           <SourceInsights scope={scope} section="community" renderIssue={renderIssue} />
         </Suspense>
       ) : section === 'community-standards' ? (
-        <Suspense fallback={<p role="status">載入規範…</p>}>
+        <Suspense fallback={<p role="status">{m.loading_standards()}</p>}>
           <CommunityStandards
             scope={scope}
             description={context.description}
@@ -61,7 +62,7 @@ export function RepositoryInsightsPage({
       ) : section === 'traffic' ||
         section === 'dependency' ||
         section === 'actions-performance-metrics' ? (
-        <Suspense fallback={<p role="status">載入洞察…</p>}>
+        <Suspense fallback={<p role="status">{m.loading_insights()}</p>}>
           <SourceInsights
             scope={scope}
             section={section === 'actions-performance-metrics' ? 'actions' : section}
@@ -82,7 +83,7 @@ export function RepositoryInsightsPage({
           </p>
         )
       ) : section === 'contributors' ? (
-        <Suspense fallback={<p role="status">載入貢獻者…</p>}>
+        <Suspense fallback={<p role="status">{m.loading_contributors()}</p>}>
           <RepositoryContributors {...context} />
           <RepositoryVersionInsights
             scope={{
@@ -98,7 +99,7 @@ export function RepositoryInsightsPage({
           />
         </Suspense>
       ) : ['commits', 'frequency', 'network', 'forks'].includes(section) ? (
-        <Suspense fallback={<p role="status">載入版本歷史…</p>}>
+        <Suspense fallback={<p role="status">{m.loading_version_history()}</p>}>
           <RepositoryVersionInsights
             scope={{
               subject: context.subject,
@@ -113,7 +114,7 @@ export function RepositoryInsightsPage({
           />
         </Suspense>
       ) : (
-        <p className="text-sm text-muted-foreground">此洞察功能開發中。</p>
+        <p className="text-sm text-muted-foreground">{m.insight_in_development()}</p>
       )}
     </div>
   )

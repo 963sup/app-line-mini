@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useRepositoryList } from './repository-directory'
 import type { ReactElement } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -34,13 +35,13 @@ export function SidebarRepositories({
   const allowed = ownerId === subject || (!isError && data?.canCreate === true)
   if (data === null) return null
   return (
-    <SidebarGroup aria-label="程式庫">
-      <SidebarGroupLabel render={listLink}>程式庫</SidebarGroupLabel>
+    <SidebarGroup aria-label={m.repository_alt()}>
+      <SidebarGroupLabel render={listLink}>{m.repository_alt()}</SidebarGroupLabel>
       {isError && (
         <p role="alert">
           {failureText(error)}{' '}
           <Button size="sm" variant="outline" type="button" onClick={() => void refetch()}>
-            重試
+            {m.retry()}
           </Button>
         </p>
       )}
@@ -62,16 +63,20 @@ export function SidebarRepositories({
                 size="sm"
                 variant="ghost"
                 className="w-fit justify-start"
-                aria-label="建立程式庫"
+                aria-label={m.create_repository()}
               />
             ) : (
-              <SidebarGroupAction aria-label="建立程式庫" title="建立程式庫" className="top-2.5" />
+              <SidebarGroupAction
+                aria-label={m.create_repository()}
+                title={m.create_repository()}
+                className="top-2.5"
+              />
             )
           }
           label={
             <>
               <Plus />
-              {data?.repositories.length === 0 && '建立第一個程式庫'}
+              {data?.repositories.length === 0 && m.create_first_repository()}
             </>
           }
           onCreated={async (id) => {

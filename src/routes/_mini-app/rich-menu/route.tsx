@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { RichMenuPage } from '../../../app/pages/tools/rich-menu-page'
 
@@ -8,7 +9,7 @@ function RoutePage() {
     <RichMenuPage
       backLink={
         <Link to="/tools" className="underline">
-          返回業務工具
+          {m.back_business_tools()}
         </Link>
       }
     />

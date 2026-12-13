@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { DiscussionDetailPage } from '../../../../../../../app/pages/repository/discussion-details-page'
 
@@ -30,7 +31,7 @@ function RoutePage() {
           to="/repositories/$ownerId/$repositoryId/discussions"
           params={{ ownerId, repositoryId }}
         >
-          討論清單
+          {m.discussion_list()}
         </Link>
       }
       number={Route.useLoaderData()}

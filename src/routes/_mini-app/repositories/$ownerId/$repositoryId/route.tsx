@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   trafficSections,
   type TrafficSection,
@@ -123,7 +124,7 @@ function RoutePage() {
       publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
       backLink={
         <Link to="/" className="w-fit text-sm text-muted-foreground hover:underline">
-          返回首頁
+          {m.back_home()}
         </Link>
       }
       headerActions={
@@ -162,7 +163,7 @@ function RoutePage() {
                 repository: params.repositoryId,
               }}
             >
-              日曆
+              {m.calendar()}
             </Link>
           )}
           {showSettings && (

@@ -1,3 +1,5 @@
+import { formatDateTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { conversationToolsKey } from '../query-keys'
 import { useState } from 'react'
@@ -42,19 +44,16 @@ function CandidateReview({
     <>
       <strong>{c.title}</strong>
       <p>
-        {{ event: '行程', task: '待辦', announcement: '公告' }[c.kind]} · {c.date ?? '日期未定'} ·{' '}
-        {c.assignee ?? '負責人未定'}
+        {{ event: m.schedule(), task: m.tasks(), announcement: m.announcements() }[c.kind]} ·{' '}
+        {c.date ?? m.date_undecided()} · {c.assignee ?? m.assignee_undecided()}
       </p>
       <p>
-        來源群組 {row.groupId} · {row.resource.id}
+        {m.source_group()} {row.groupId} · {row.resource.id}
       </p>
-      <ul aria-label="來源訊息">
+      <ul aria-label={m.source_message()}>
         {row.sources?.map((m) => (
           <li key={m.id}>
-            <time dateTime={new Date(m.at).toISOString()}>
-              {new Date(m.at).toLocaleString('zh-TW')}
-            </time>
-            　{m.author}
+            <time dateTime={new Date(m.at).toISOString()}>{formatDateTime(m.at)}</time>　{m.author}
             {m.label && (
               <p>
                 {m.label} · {m.id}
@@ -72,7 +71,7 @@ function CandidateReview({
           }}
         >
           <label>
-            類型
+            {m.type()}
             <NativeSelect
               className="w-full max-w-full"
               value={fields.kind}
@@ -80,13 +79,13 @@ function CandidateReview({
                 setFields({ ...fields, kind: e.target.value as CandidateFields['kind'] })
               }
             >
-              <NativeSelectOption value="task">待辦</NativeSelectOption>
-              <NativeSelectOption value="event">行程</NativeSelectOption>
-              <NativeSelectOption value="announcement">公告</NativeSelectOption>
+              <NativeSelectOption value="task">{m.tasks()}</NativeSelectOption>
+              <NativeSelectOption value="event">{m.schedule()}</NativeSelectOption>
+              <NativeSelectOption value="announcement">{m.announcements()}</NativeSelectOption>
             </NativeSelect>
           </label>
           <label>
-            標題
+            {m.title()}
             <Input
               required
               maxLength={200}
@@ -95,7 +94,7 @@ function CandidateReview({
             />
           </label>
           <label>
-            日期
+            {m.date()}
             <Input
               type="date"
               value={fields.date ?? ''}
@@ -103,7 +102,7 @@ function CandidateReview({
             />
           </label>
           <label>
-            負責人
+            {m.assignee()}
             <Input
               maxLength={100}
               value={fields.assignee ?? ''}
@@ -111,22 +110,22 @@ function CandidateReview({
             />
           </label>
           <Button type="submit" disabled={pending}>
-            儲存修改
+            {m.save_changes()}
           </Button>
           <Button type="button" onClick={() => setEditing(false)}>
-            取消修改
+            {m.cancel_changes()}
           </Button>
         </form>
       ) : (
         <>
           <Button disabled={pending} onClick={() => decide('confirm')}>
-            確認
+            {m.confirm()}
           </Button>
           <Button disabled={pending} onClick={() => setEditing(true)}>
-            編輯
+            {m.edit()}
           </Button>
           <Button disabled={pending} onClick={() => decide('reject')}>
-            拒絕
+            {m.reject()}
           </Button>
         </>
       )}
@@ -185,8 +184,8 @@ export function ConversationReviews({ subject }: { subject: string }) {
   if (inbox.isError) return <p role="alert">{failureText(inbox.error)}</p>
   if (!inbox.data?.length) return null
   return (
-    <section aria-label="群組待確認事項">
-      <h2>群組待確認事項</h2>
+    <section aria-label={m.group_pending_review()}>
+      <h2>{m.group_pending_review()}</h2>
       <ul>
         {inbox.data.map((row) => (
           <li key={row.policyId + ':' + row.messageId + ':' + row.sourceVersion}>
@@ -203,7 +202,7 @@ export function ConversationReviews({ subject }: { subject: string }) {
                   disabled={confirm.isPending}
                   onClick={() => confirm.mutate({ row, decision: 'confirm' })}
                 >
-                  確認
+                  {m.confirm()}
                 </Button>
               </>
             )}

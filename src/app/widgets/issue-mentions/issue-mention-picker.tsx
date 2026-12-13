@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { ResourceSearch } from '@/app/features/explore'
 import { Button } from '@/shadcn/components/ui/button'
@@ -16,10 +17,10 @@ export function IssueMentionPicker({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={<Button type="button" variant="outline" size="sm" />}>
-        提及使用者
+        {m.mention_user()}
       </DialogTrigger>
       <DialogContent className="max-h-[80vh] overflow-auto">
-        <DialogTitle>提及使用者</DialogTitle>
+        <DialogTitle>{m.mention_user()}</DialogTitle>
         <div onSubmit={(event) => event.stopPropagation()}>
           <ResourceSearch
             subject={subject}

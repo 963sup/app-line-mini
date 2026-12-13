@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as v from 'valibot'
@@ -78,19 +79,22 @@ export function KnowledgeEntries({
             })
           }}
         >
-          <h4>建立知識草稿</h4>
-          <p className="break-all text-xs">草稿識別：{draftId}</p>
+          <h4>{m.create_knowledge_draft()}</h4>
+          <p className="break-all text-xs">
+            {m.draft_identifier()}
+            {draftId}
+          </p>
           <label>
-            標題
+            {m.title()}
             <Input name="title" required maxLength={512} />
           </label>
           <label>
-            知識內容
+            {m.knowledge_content()}
             <Textarea name="claim" required maxLength={4096} />
           </label>
           {evidencePicker}
           <Button type="submit" disabled={change.isPending}>
-            建立草稿
+            {m.create_draft()}
           </Button>
         </form>
       )}
@@ -104,21 +108,21 @@ export function KnowledgeEntries({
         }}
       >
         <label>
-          知識條目 ID
+          {m.knowledge_entry_id()}
           <Input required value={lookup} onChange={(event) => setLookup(event.target.value)} />
         </label>
         <Button type="submit" variant="outline" disabled={!lookup.trim() || read.isFetching}>
-          查閱條目
+          {m.view_entry()}
         </Button>
       </form>
-      {read.isFetching && <p role="status">查閱知識條目…</p>}
+      {read.isFetching && <p role="status">{m.loading_knowledge_entry()}</p>}
       {read.isError && <p role="alert">{failureText(read.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {change.isSuccess && (
         <p role="status">
           {change.variables.action === 'withdraw'
-            ? '撤回成功；來源已不再提供此條目。'
-            : '操作成功，已要求來源重讀。'}
+            ? m.withdraw_success_source_unavailable()
+            : m.operation_success_reread_requested()}
         </p>
       )}
       {record && (
@@ -126,10 +130,12 @@ export function KnowledgeEntries({
           <h4>{record.title}</h4>
           <p className="whitespace-pre-wrap">{record.claim}</p>
           <p>
-            狀態：{record.state} · 版本 {record.version}
+            {m.status_label()}
+            {record.state} · 版本 {record.version}
           </p>
           <p className="break-all text-xs">
-            證據：{record.evidence.fileId} / {record.evidence.revisionId}
+            {m.evidence_label()}
+            {record.evidence.fileId} / {record.evidence.revisionId}
           </p>
           {canManage && record.state === 'draft' && (
             <Button
@@ -143,7 +149,7 @@ export function KnowledgeEntries({
                 })
               }
             >
-              驗證
+              {m.verify()}
             </Button>
           )}
           {canManage && record.state === 'verified' && (
@@ -158,7 +164,7 @@ export function KnowledgeEntries({
                 })
               }
             >
-              發布
+              {m.publish()}
             </Button>
           )}
           {canManage && record.state === 'published' && (
@@ -174,7 +180,7 @@ export function KnowledgeEntries({
                 })
               }
             >
-              撤回
+              {m.withdraw()}
             </Button>
           )}
         </article>

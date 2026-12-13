@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import {
@@ -13,13 +14,27 @@ const operations = {
   transaction: ['grant', 'deduct', 'reverse'],
 } as const
 const labels: Record<PointsInput['action'], string> = {
-  list: '我的積分帳戶',
-  authorize: '設定發放授權',
-  create: '建立積分計畫',
-  read: '查閱帳本',
-  grant: '發放',
-  deduct: '扣除',
-  reverse: '沖銷',
+  get list() {
+    return msg.label_my_points_account()
+  },
+  get authorize() {
+    return msg.label_configure_award_authorization()
+  },
+  get create() {
+    return msg.create_points_plan()
+  },
+  get read() {
+    return msg.label_view_ledger()
+  },
+  get grant() {
+    return msg.award()
+  },
+  get deduct() {
+    return msg.deduct()
+  },
+  get reverse() {
+    return msg.reverse()
+  },
 }
 
 /** Playground uses the same source forms and RPCs, constrained to the selected operation. */

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { ArrowLeftIcon } from 'lucide-react'
 import { buttonVariants } from '@/shadcn/components/ui/button'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
@@ -30,7 +31,7 @@ function RoutePage() {
           params={{ ownerId, repositoryId, fileId }}
           hash={revisionId}
         >
-          查看檔案版本 {revisionId.slice(0, 8)}
+          {m.view_file_versions()} {revisionId.slice(0, 8)}
         </Link>
       )}
       backLink={
@@ -40,7 +41,7 @@ function RoutePage() {
           className={buttonVariants({ variant: 'ghost', size: 'sm', className: 'w-fit' })}
         >
           <ArrowLeftIcon data-icon="inline-start" aria-hidden="true" />
-          返回合約清單
+          {m.back_contract_list()}
         </Link>
       }
       contractId={Route.useParams().contractId}

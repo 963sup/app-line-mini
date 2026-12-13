@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/components/ui/card'
 
@@ -17,7 +18,7 @@ export function ToolsCatalog({
   return (
     <section className="grid gap-5" role="region" aria-labelledby="tools-heading">
       <header className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="tools-heading">業務工具</h1>
+        <h1 id="tools-heading">{m.business_tools()}</h1>
         {demoLink}
       </header>
       {groups.map(({ context, resources }) => (

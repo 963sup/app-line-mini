@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useId, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
@@ -19,12 +20,12 @@ export function IssueTemplatePicker({
   const template = query.data.find((row) => row.id === id)
   const run = useMutation({ mutationFn: async (selected: IssueTemplate) => apply(selected) })
   if (query.status === 'error') return <p role="alert">{failureText(query.error)}</p>
-  if (query.status !== 'ready') return <p role="status">載入模板…</p>
-  if (!query.data.length) return <p>請先在「工具 → 模板」儲存工序模板。</p>
+  if (query.status !== 'ready') return <p role="status">{m.loading_templates()}</p>
+  if (!query.data.length) return <p>{m.save_procedure_template_first()}</p>
   return (
     <FieldSet disabled={run.isPending}>
       <Field>
-        <FieldLabel htmlFor={pickerId}>工序模板</FieldLabel>
+        <FieldLabel htmlFor={pickerId}>{m.procedure_template()}</FieldLabel>
         <NativeSelect
           id={pickerId}
           value={id}
@@ -33,7 +34,7 @@ export function IssueTemplatePicker({
             run.reset()
           }}
         >
-          <NativeSelectOption value="">選擇工序模板</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_procedure_template()}</NativeSelectOption>
           {query.data.map((row) => (
             <NativeSelectOption key={row.id} value={row.id}>
               {row.name}
@@ -56,10 +57,10 @@ export function IssueTemplatePicker({
         disabled={!template || run.isPending || run.isSuccess}
         onClick={() => template && run.mutate(template)}
       >
-        插入工序
+        {m.insert_procedure()}
       </Button>
       {run.isError && <FieldError>{failureText(run.error)}</FieldError>}
-      {run.isSuccess && <p role="status">已將工序加入此合約項。</p>}
+      {run.isSuccess && <p role="status">{m.procedure_added_to_contract()}</p>}
     </FieldSet>
   )
 }

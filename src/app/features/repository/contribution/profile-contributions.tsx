@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState, type ReactNode } from 'react'
@@ -47,7 +48,7 @@ function ContributionIssues({
     getNextPageParam: (last) => last.next ?? undefined,
   })
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
-  if (query.isPending) return <p role="status">載入 Issues…</p>
+  if (query.isPending) return <p role="status">{m.loading_issues()}</p>
   return (
     <>
       <ul className="divide-y">
@@ -67,7 +68,7 @@ function ContributionIssues({
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
-          顯示更多
+          {m.show_more()}
         </Button>
       )}
     </>
@@ -104,14 +105,16 @@ export function ProfileContributions({
   const repoCount = new Set(months.flatMap((month) => month.repositories.map((repo) => repo.id)))
     .size
   return (
-    <section aria-label="Issue 貢獻" className="grid min-w-0 grid-cols-1 gap-3">
+    <section aria-label={m.issue_contributions()} className="grid min-w-0 grid-cols-1 gap-3">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold">
-          {year ?? '過去一年'}
-          {year ? ' 年' : ''}建立的 Issues{query.isSuccess ? ' · ' + total : ''}
+          {year ?? m.past_year()}
+          {year ? ' 年' : ''}
+          {m.created_issues()}
+          {query.isSuccess ? ' · ' + total : ''}
         </h2>
         <NativeSelect
-          aria-label="貢獻期間"
+          aria-label={m.contribution_period()}
           value={year ?? ''}
           onChange={(e) => {
             setYear(e.target.value ? Number(e.target.value) : undefined)
@@ -119,7 +122,7 @@ export function ProfileContributions({
             setOpened('')
           }}
         >
-          <NativeSelectOption value="">過去一年</NativeSelectOption>
+          <NativeSelectOption value="">{m.past_year()}</NativeSelectOption>
           {Array.from({ length: now - 1970 + 1 }, (_, i) => now - i).map((value) => (
             <NativeSelectOption key={value}>{value}</NativeSelectOption>
           ))}
@@ -128,7 +131,7 @@ export function ProfileContributions({
       {query.isError ? (
         <p role="alert">{failureText(query.error)}</p>
       ) : query.isPending ? (
-        <p role="status">載入貢獻活動…</p>
+        <p role="status">{m.loading_contributions()}</p>
       ) : (
         <>
           <div className="min-w-0 overflow-x-auto">
@@ -151,7 +154,7 @@ export function ProfileContributions({
             </div>
             <div
               className="grid w-max grid-flow-col grid-rows-7 gap-1 p-1"
-              aria-label="每日建立的 Issue 數量（UTC）"
+              aria-label={m.daily_created_issues()}
             >
               {Array.from({ length: first ? new Date(first.date).getUTCDay() : 0 }, (_, i) => (
                 <span key={i} />
@@ -187,7 +190,7 @@ export function ProfileContributions({
           <p className="text-sm text-muted-foreground">
             {first?.date} 至 {daily.at(-1)?.date}（UTC） · {repoCount} 個儲存庫
           </p>
-          <h3 className="font-medium">貢獻活動</h3>
+          <h3 className="font-medium">{m.contribution_activity()}</h3>
           {day && (
             <Button
               size="sm"
@@ -202,7 +205,7 @@ export function ProfileContributions({
               {day} · 顯示整段期間
             </Button>
           )}
-          {!total && <p>這段期間沒有可見的 Issue 貢獻。</p>}
+          {!total && <p>{m.no_visible_issue_contributions_period()}</p>}
           {months
             .filter(({ month }) => !day || day.startsWith(month))
             .map(({ month, repositories }) => (

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   versionGraph,
   commitParents,
@@ -8,7 +9,7 @@ import {
 export function VersionNetwork({ view }: { view: VersionView }) {
   if (!view.defaultBranch) return null
   const graph = versionGraph(view.commits, view.branches, view.defaultBranch)
-  if (!graph) return <p role="alert">版本譜系不完整，無法繪製關係圖。</p>
+  if (!graph) return <p role="alert">{m.incomplete_version_lineage()}</p>
   const byId = new Map(graph.nodes.map((node) => [node.commit.id, node]))
   const x = (lane: number) => 18 + lane * 20
   const y = (row: number) => 18 + row * 34
@@ -17,9 +18,7 @@ export function VersionNetwork({ view }: { view: VersionView }) {
   return (
     <section className="grid min-w-0 gap-2">
       <h3 className="font-semibold">Commit ancestry</h3>
-      <p className="text-xs text-muted-foreground">
-        本庫已保留的 DAG；線條連至父提交。分支標籤表示目前 HEAD，不代表其他 Fork 的全部歷史。
-      </p>
+      <p className="text-xs text-muted-foreground">{m.dag_description()}</p>
       <div className="max-w-full overflow-x-auto rounded-lg border">
         <div className="flex min-w-[300px] items-start gap-2 p-2">
           <svg
@@ -79,7 +78,8 @@ export function VersionNetwork({ view }: { view: VersionView }) {
                   </span>
                 )}
                 <span className="sr-only">
-                  父提交：{commitParents(node.commit).join(', ') || 'root'}
+                  {m.parent_commit()}
+                  {commitParents(node.commit).join(', ') || 'root'}
                 </span>
               </li>
             ))}
@@ -87,7 +87,7 @@ export function VersionNetwork({ view }: { view: VersionView }) {
         </div>
       </div>
       <details>
-        <summary className="cursor-pointer text-sm">完整提交關係</summary>
+        <summary className="cursor-pointer text-sm">{m.complete_commit_relationships()}</summary>
         <ol className="grid gap-1 text-xs">
           {graph.nodes.map(({ commit }) => (
             <li key={commit.id} className="break-all">

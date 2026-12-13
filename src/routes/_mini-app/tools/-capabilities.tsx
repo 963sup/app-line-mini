@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Link } from '@tanstack/react-router'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/components/ui/card'
 
@@ -28,11 +29,11 @@ export function PlaygroundCapabilities({
       title: '帳戶與治理',
       entries: [
         <Link to="/profile" search={{ tab: 'settings' }}>
-          登入身分與個人設定
+          {m.identity_personal_settings()}
         </Link>,
-        <Link to="/profile">個人資料與追蹤</Link>,
+        <Link to="/profile">{m.personal_profile_following()}</Link>,
         <Link to="/profile" search={{ tab: 'achievements' }}>
-          成就
+          {m.achievements()}
         </Link>,
         <Link to="/gists">Gists</Link>,
         <Link to="/sponsors">Sponsors</Link>,
@@ -42,7 +43,7 @@ export function PlaygroundCapabilities({
             params={organization}
             search={{ ...search, section: 'settings' }}
           >
-            組織治理
+            {m.organization_governance()}
           </Link>
         ),
         organization && (
@@ -51,7 +52,7 @@ export function PlaygroundCapabilities({
             params={organization}
             search={{ ...search, section: 'teams' }}
           >
-            組織團隊
+            {m.organization_team()}
           </Link>
         ),
         enterprise && (
@@ -60,7 +61,7 @@ export function PlaygroundCapabilities({
             params={enterprise}
             search={{ workspace: enterpriseId, team: undefined, section: 'organizations' }}
           >
-            企業與所屬組織
+            {m.enterprise_with_organizations()}
           </Link>
         ),
         enterprise && (
@@ -69,7 +70,7 @@ export function PlaygroundCapabilities({
             params={enterprise}
             search={{ workspace: enterpriseId, team: undefined, section: 'teams' }}
           >
-            企業團隊
+            {m.enterprise_team()}
           </Link>
         ),
       ],
@@ -84,7 +85,7 @@ export function PlaygroundCapabilities({
             params={organization}
             search={{ ...search, section: 'people' }}
           >
-            組織成員與 Owner
+            {m.organization_members_owners()}
           </Link>
         ),
         organization && (
@@ -93,7 +94,7 @@ export function PlaygroundCapabilities({
             params={organization}
             search={{ ...search, section: 'people', people: 'invitations' }}
           >
-            管理組織邀請
+            {m.manage_organization_invitations()}
           </Link>
         ),
         repository && (
@@ -102,10 +103,10 @@ export function PlaygroundCapabilities({
             params={repository}
             search={{ ...search, panel: 'access' }}
           >
-            儲存庫角色、團隊授權與邀請
+            {m.repository_roles_grants_invitations()}
           </Link>
         ),
-        <Link to="/notifications">接受邀請</Link>,
+        <Link to="/notifications">{m.accept_invitation()}</Link>,
       ],
     },
     {
@@ -113,10 +114,10 @@ export function PlaygroundCapabilities({
       title: '儲存庫協作',
       entries: [
         <Link to="/browse/$section" params={{ section: 'repositories' }}>
-          瀏覽儲存庫
+          {m.browse_repositories()}
         </Link>,
         <Link to="/profile" search={{ tab: 'stars' }}>
-          儲存庫星標
+          {m.repository_stars()}
         </Link>,
         repository && (
           <>
@@ -125,70 +126,70 @@ export function PlaygroundCapabilities({
               params={repository}
               search={search}
             >
-              儲存庫一般設定
+              {m.repository_general_settings()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/issues"
               params={repository}
               search={search}
             >
-              Issue、工作關係與證據
+              {m.issue_work_evidence()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/discussions"
               params={repository}
               search={search}
             >
-              討論與答案
+              {m.discussions_answers()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/labels"
               params={repository}
               search={search}
             >
-              標籤
+              {m.label()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/milestones"
               params={repository}
               search={search}
             >
-              里程碑
+              {m.milestone()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/wiki"
               params={repository}
               search={search}
             >
-              Wiki 與版次
+              {m.wiki_and_revisions()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/activity"
               params={repository}
               search={search}
             >
-              出勤與活動
+              {m.attendance_and_activity()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/pulse"
               params={repository}
               search={search}
             >
-              活動概況
+              {m.activity_overview()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/insights/$section"
               params={{ ...repository, section: 'contributors' }}
               search={search}
             >
-              貢獻者
+              {m.contributors()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/actions"
               params={repository}
               search={search}
             >
-              Actions 執行紀錄
+              {m.actions_run_records()}
             </Link>
           </>
         ),
@@ -199,20 +200,20 @@ export function PlaygroundCapabilities({
       title: '專案與待辦',
       entries: [
         <Link to="/browse/$section" params={{ section: 'projects' }}>
-          瀏覽專案
+          {m.browse_projects()}
         </Link>,
         project && (
           <Link to="/projects/$ownerId/$projectNumber" params={project} search={search}>
-            專案項目、草稿與視圖
+            {m.project_items_drafts_views()}
           </Link>
         ),
         project && (
           <Link to="/projects/$ownerId/$projectNumber/settings" params={project} search={search}>
-            專案設定與儲存庫關聯
+            {m.project_settings_repository_links()}
           </Link>
         ),
         <Link to="/tools/tasks" search={search}>
-          待辦
+          {m.tasks()}
         </Link>,
       ],
     },
@@ -221,7 +222,7 @@ export function PlaygroundCapabilities({
       title: '合約與履約',
       entries: [
         <Link to="/tools/recognition" search={search}>
-          辨識與登錄合約
+          {m.recognize_register_contract()}
         </Link>,
         repository && (
           <Link
@@ -229,7 +230,7 @@ export function PlaygroundCapabilities({
             params={repository}
             search={search}
           >
-            合約、履約標的與 Issue 追溯
+            {m.contract_item_issue_trace()}
           </Link>
         ),
       ],
@@ -238,16 +239,16 @@ export function PlaygroundCapabilities({
       name: 'Notification',
       title: '通知與訂閱',
       entries: [
-        <Link to="/notifications">通知收件匣</Link>,
+        <Link to="/notifications">{m.notification_inbox()}</Link>,
         <Link to="/notifications" search={{ panel: 'watching' }}>
-          追蹤中的儲存庫
+          {m.watched_repositories_zh()}
         </Link>,
         <Link to="/notifications" search={{ panel: 'subscriptions' }}>
-          通知訂閱
+          {m.notification_subscriptions_zh()}
         </Link>,
         repository && (
           <Link to="/repositories/$ownerId/$repositoryId" params={repository} search={search}>
-            儲存庫 Watch
+            {m.repository_watch()}
           </Link>
         ),
         repository && (
@@ -257,7 +258,7 @@ export function PlaygroundCapabilities({
             search={search}
             hash="line-group-settings"
           >
-            LINE 群組派送設定
+            {m.line_group_delivery_settings()}
           </Link>
         ),
       ],
@@ -267,7 +268,7 @@ export function PlaygroundCapabilities({
       title: 'LINE 群組交互',
       entries: [
         <Link to="/profile" search={{ tab: 'settings' }} hash="line-group-settings">
-          個人群組設定
+          {m.personal_group_settings()}
         </Link>,
         organization && (
           <Link
@@ -276,7 +277,7 @@ export function PlaygroundCapabilities({
             search={{ ...search, section: 'settings' }}
             hash="line-group-settings"
           >
-            組織群組設定
+            {m.organization_group_settings()}
           </Link>
         ),
         enterprise && (
@@ -286,12 +287,12 @@ export function PlaygroundCapabilities({
             search={{ workspace: enterpriseId, team: undefined, section: 'settings' }}
             hash="line-group-settings"
           >
-            企業群組設定
+            {m.enterprise_group_settings()}
           </Link>
         ),
         project && (
           <Link to="/projects/$ownerId/$projectNumber/settings" params={project} search={search}>
-            專案群組設定
+            {m.project_group_settings()}
           </Link>
         ),
         repository && (
@@ -301,7 +302,7 @@ export function PlaygroundCapabilities({
             search={search}
             hash="line-group-settings"
           >
-            儲存庫群組綁定與渠道能力
+            {m.repository_group_channel()}
           </Link>
         ),
       ],
@@ -310,25 +311,25 @@ export function PlaygroundCapabilities({
       name: 'Explore',
       title: '探索與搜尋',
       entries: [
-        <Link to="/explore">探索資源</Link>,
-        <Link to="/search">全域搜尋</Link>,
-        <Link to="/feed">活動 Feed</Link>,
+        <Link to="/explore">{m.explore_resources()}</Link>,
+        <Link to="/search">{m.global_search()}</Link>,
+        <Link to="/feed">{m.activity_feed()}</Link>,
       ],
     },
     {
       name: 'Conversation',
       title: '對話與來源',
       entries: [
-        <Link to="/tools/chat-import">聊天匯入</Link>,
-        <Link to="/notifications">群組事項審核</Link>,
-        <Link to="/">首頁時間軸</Link>,
-        <Link to="/reminders">群組每日摘要與提醒</Link>,
+        <Link to="/tools/chat-import">{m.chat_import()}</Link>,
+        <Link to="/notifications">{m.group_item_review()}</Link>,
+        <Link to="/">{m.home_timeline()}</Link>,
+        <Link to="/reminders">{m.daily_group_digest_reminders()}</Link>,
       ],
     },
     {
       name: 'Automation',
       title: '自動化',
-      entries: [<Link to="/reminders">設定每日摘要與提醒</Link>],
+      entries: [<Link to="/reminders">{m.configure_daily_digest()}</Link>],
       note: (
         <>
           跨庫後續工作透過 <code>POST /api/automation/follow-ups</code> 操作。
@@ -340,7 +341,7 @@ export function PlaygroundCapabilities({
       title: '公告與檔案',
       entries: [
         <Link to="/tools/announcements" search={search}>
-          公告發布與撤回
+          {m.announcement_publish_withdraw()}
         </Link>,
         repository && (
           <Link
@@ -348,7 +349,7 @@ export function PlaygroundCapabilities({
             params={repository}
             search={search}
           >
-            檔案上傳、下載與固定版次
+            {m.files_upload_download_revisions()}
           </Link>
         ),
       ],
@@ -363,7 +364,7 @@ export function PlaygroundCapabilities({
             params={organization}
             search={{ ...search, section: 'insights' }}
           >
-            組織可見資源統計
+            {m.organization_visible_resources()}
           </Link>
         ),
       ],
@@ -373,17 +374,17 @@ export function PlaygroundCapabilities({
       title: '行程與提醒',
       entries: [
         <Link to="/tools/calendar" search={search}>
-          行事曆與日期行程
+          {m.calendar_date_schedules()}
         </Link>,
         repository && appointmentId && (
           <Link
             to="/tools/calendar"
             search={{ ...search, repository: repository.repositoryId, appointment: appointmentId }}
           >
-            示範正式行程
+            {m.demo_official_schedule()}
           </Link>
         ),
-        <Link to="/reminders">提醒事項</Link>,
+        <Link to="/reminders">{m.reminder_items()}</Link>,
       ],
     },
     {
@@ -391,19 +392,19 @@ export function PlaygroundCapabilities({
       title: '財務管理',
       entries: [
         <Link to="/tools/finance-ledger" search={search}>
-          帳表
+          {m.ledger()}
         </Link>,
         <Link to="/tools/finance-applications" search={search}>
-          申請
+          {m.applications()}
         </Link>,
         <Link to="/tools/finance-approvals" search={search}>
-          審批
+          {m.approvals()}
         </Link>,
         <Link to="/tools/finance-reconciliation" search={search}>
-          對帳
+          {m.reconciliation()}
         </Link>,
         <Link to="/tools/finance-budget" search={search}>
-          預算
+          {m.budget()}
         </Link>,
       ],
     },
@@ -422,7 +423,7 @@ export function PlaygroundCapabilities({
       title: '企業積分帳本',
       entries: [
         <Link to="/points" search={{ workspace: organizationId, organization: organizationId }}>
-          積分計畫、帳戶與交易
+          {m.points_plans_accounts_transactions()}
         </Link>,
       ],
     },
@@ -430,21 +431,19 @@ export function PlaygroundCapabilities({
       name: 'Platform',
       title: '平台輔助工具',
       entries: [
-        <Link to="/rich-menu">LINE 圖文選單編輯器</Link>,
-        <Link to="/tools/geolocation">裝置定位</Link>,
-        <Link to="/tools/distance">測距</Link>,
-        <Link to="/tools/climate">氣象</Link>,
-        <Link to="/tools/templates">Issue 模板</Link>,
+        <Link to="/rich-menu">{m.rich_menu_editor()}</Link>,
+        <Link to="/tools/geolocation">{m.device_location()}</Link>,
+        <Link to="/tools/distance">{m.measure_distance()}</Link>,
+        <Link to="/tools/climate">{m.weather()}</Link>,
+        <Link to="/tools/templates">{m.issue_template()}</Link>,
       ],
     },
   ]
 
   return (
     <section className="grid gap-4" aria-labelledby="playground-capabilities">
-      <h1 id="playground-capabilities">完整能力</h1>
-      {(!repository || !project || !enterprise) && (
-        <p>開啟種子指令輸出的網址，即可使用需要示範資源的入口。</p>
-      )}
+      <h1 id="playground-capabilities">{m.full_capabilities()}</h1>
+      {(!repository || !project || !enterprise) && <p>{m.open_seed_url()}</p>}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {groups.map(({ name, title, entries, note }) => {
           const available = entries.filter(Boolean)
@@ -464,7 +463,7 @@ export function PlaygroundCapabilities({
                   </div>
                 ))}
                 {note && <p className="text-sm text-muted-foreground">{note}</p>}
-                {!available.length && !note && <p>需要示範組織。</p>}
+                {!available.length && !note && <p>{m.demo_org_required()}</p>}
               </CardContent>
             </Card>
           )

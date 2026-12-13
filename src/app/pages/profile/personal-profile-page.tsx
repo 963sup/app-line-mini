@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { OwnerProjects } from '../../features/project'
 import {
   ProfileRepositoryOverview,
@@ -115,7 +116,7 @@ export default function PersonalProfilePage({
           directory?.isError ? (
             <p role="alert">{failureText(directory.error)}</p>
           ) : directory?.isPending || directory?.isPlaceholderData ? (
-            <p role="status">載入組織中…</p>
+            <p role="status">{m.loading_organizations()}</p>
           ) : organizations.length ? (
             <ul className="grid gap-1">
               {organizations.map((organization) => (
@@ -123,7 +124,7 @@ export default function PersonalProfilePage({
               ))}
             </ul>
           ) : directory?.data?.state === 'ready' ? (
-            <p>尚未加入組織</p>
+            <p>{m.no_joined_organization()}</p>
           ) : null
         }
         onNameChange={() => {
@@ -132,7 +133,7 @@ export default function PersonalProfilePage({
         }}
       />
       <div className="grid min-w-0 grid-cols-1 content-start gap-3">
-        <nav aria-label="個人資源" className="flex flex-wrap gap-4">
+        <nav aria-label={m.personal_resources()} className="flex flex-wrap gap-4">
           {links.navigation}
         </nav>
         {followTab ? (
@@ -140,8 +141,8 @@ export default function PersonalProfilePage({
         ) : tab === 'achievements' ? (
           <Achievements uid={account.id} />
         ) : tab === 'settings' ? (
-          <section aria-label="個人設定" className="min-w-0 ui-panel">
-            <h2 className="font-semibold">帳戶設定</h2>
+          <section aria-label={m.personal_settings()} className="min-w-0 ui-panel">
+            <h2 className="font-semibold">{m.account_settings()}</h2>
             <SignOutButton />
             <LineGroupNotifications
               key={account.id}
@@ -160,7 +161,7 @@ export default function PersonalProfilePage({
             {...links.projects(account.id)}
           />
         ) : tab === 'repositories' ? (
-          <section aria-label="個人 Repositories">
+          <section aria-label={m.personal_repositories()}>
             <h2 className="font-semibold">Repositories</h2>
             <RepositoryRows
               subject={account.id}

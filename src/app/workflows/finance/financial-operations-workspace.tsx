@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, useId, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -107,18 +108,16 @@ export function FinancialOperationsWorkspace({
                 : []
   if (mode === 'history')
     return (
-      <Suspense fallback={<p role="status">載入本人歷史…</p>}>
+      <Suspense fallback={<p role="status">{m.loading_personal_history()}</p>}>
         <PersonalFinancialHistory subject={subject} />
       </Suspense>
     )
   return (
-    <section className="ui-panel grid min-w-0 gap-3" aria-label="Points 財務範圍">
-      <h2>Points 財務操作</h2>
-      <p className="text-sm text-muted-foreground">
-        預算容量不是積分餘額。選擇明確承擔範圍後，服務端驗證當前資格。
-      </p>
+    <section className="ui-panel grid min-w-0 gap-3" aria-label={m.points_finance_scope()}>
+      <h2>{m.points_finance_operations()}</h2>
+      <p className="text-sm text-muted-foreground">{m.budget_capacity_not_balance()}</p>
       <label className="grid gap-1">
-        工作帳戶
+        {m.work_account()}
         <NativeSelect
           value={
             organization?.id ?? (accounts.some((a) => a.id === enterpriseId) ? enterpriseId : '')
@@ -133,7 +132,7 @@ export function FinancialOperationsWorkspace({
             changeScope()
           }}
         >
-          <NativeSelectOption value="">選擇工作帳戶（或輸入識別）</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_work_account()}</NativeSelectOption>
           {accounts
             .filter((a) => a.kind === 'Enterprise' || a.kind === 'Organization')
             .map((a) => (
@@ -156,7 +155,7 @@ export function FinancialOperationsWorkspace({
         }}
       >
         <label className="grid gap-1">
-          企業 ID
+          {m.enterprise_id()}
           <Input
             value={enterpriseId}
             required
@@ -167,7 +166,7 @@ export function FinancialOperationsWorkspace({
           />
         </label>
         <label className="grid gap-1">
-          組織 ID（企業根預算留空）
+          {m.organization_budget_id()}
           <Input
             list={optionId}
             value={organizationId}
@@ -188,7 +187,7 @@ export function FinancialOperationsWorkspace({
             ))}
         </datalist>
         <label className="grid gap-1">
-          儲存庫 ID（組織預算留空）
+          {m.repository_budget_id()}
           <Input
             value={repositoryId}
             onChange={(e) => {
@@ -200,18 +199,18 @@ export function FinancialOperationsWorkspace({
         </label>
         {organization && (
           <Button type="button" variant="outline" onClick={() => setPickRepo(!pickRepo)}>
-            {pickRepo ? '收起儲存庫選擇' : '選擇儲存庫'}
+            {pickRepo ? m.collapse_repository_selection() : m.select_repository()}
           </Button>
         )}
         <Button
           type="submit"
           disabled={!enterpriseId.trim() || (!!repositoryId && !organizationId)}
         >
-          使用此財務範圍
+          {m.use_finance_scope()}
         </Button>
       </form>
       {pickRepo && organization && (
-        <Suspense fallback={<p role="status">載入儲存庫選擇…</p>}>
+        <Suspense fallback={<p role="status">{m.loading_repository_selection()}</p>}>
           <RepositoryOperationScope
             subject={subject}
             owners={[{ id: organization.id, name: organization.name }]}
@@ -224,7 +223,7 @@ export function FinancialOperationsWorkspace({
                   changeScope()
                 }}
               >
-                採用此儲存庫
+                {m.use_repository()}
               </Button>
             )}
           />
@@ -233,16 +232,16 @@ export function FinancialOperationsWorkspace({
       {target && mode === 'ledger' && (
         <div className="flex gap-2">
           <Button type="button" variant="outline" onClick={() => setLedgerView('budget')}>
-            預算觀測
+            {m.budget_observations()}
           </Button>
           <Button type="button" variant="outline" onClick={() => setLedgerView('records')}>
-            財務紀錄觀測
+            {m.financial_record_observation()}
           </Button>
         </div>
       )}
       {target && (
         <Suspense
-          fallback={<p role="status">載入財務操作…</p>}
+          fallback={<p role="status">{m.loading_finance_operations()}</p>}
           key={JSON.stringify([subject, target, mode])}
         >
           {budgetActions.length > 0 && (
@@ -261,7 +260,7 @@ export function FinancialOperationsWorkspace({
               onCommitted={refresh}
               evidencePicker={
                 target.repositoryId && target.organizationId ? (
-                  <Suspense fallback={<p>載入固定證據…</p>}>
+                  <Suspense fallback={<p>{m.loading_pinned_evidence()}</p>}>
                     <EvidencePicker
                       scope={{
                         subject,

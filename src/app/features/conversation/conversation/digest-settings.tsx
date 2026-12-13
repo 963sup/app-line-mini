@@ -1,3 +1,5 @@
+import { formatDateTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -56,7 +58,7 @@ export function DigestSettings({
   return (
     <section aria-label={'群組摘要 · ' + scope.groupId}>
       <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
-        每日群組摘要與提醒 · {scope.groupId}
+        {m.group_digest_title({ group: scope.groupId })}
       </Button>
       {open &&
         (settings.isError ? (
@@ -65,14 +67,14 @@ export function DigestSettings({
           settings.data.nextAt ? (
             <>
               <p>
-                下次排程{' '}
+                {m.next_schedule()}{' '}
                 <time dateTime={new Date(settings.data.nextAt).toISOString()}>
-                  {new Date(settings.data.nextAt).toLocaleString()}
+                  {formatDateTime(settings.data.nextAt)}
                 </time>
               </p>
               {(!operation || operation === 'cancel') && (
                 <Button size="sm" disabled={change.isPending} onClick={() => change.mutate(null)}>
-                  取消每日私訊
+                  {m.cancel_daily_messages()}
                 </Button>
               )}
             </>
@@ -84,7 +86,7 @@ export function DigestSettings({
               }}
             >
               <label>
-                本人的 LINE 使用者 ID
+                {m.my_line_user_id()}
                 <Input
                   value={recipient}
                   onChange={(e) => setRecipient(e.target.value)}
@@ -93,7 +95,7 @@ export function DigestSettings({
                 />
               </label>
               <label>
-                成員已同意每日摘要與提醒的告知紀錄
+                {m.daily_digest_consent_record()}
                 <Input
                   value={notice}
                   onChange={(e) => setNotice(e.target.value)}
@@ -102,21 +104,29 @@ export function DigestSettings({
                 />
               </label>
               <Button type="submit" size="sm" disabled={change.isPending}>
-                啟用每日私訊
+                {m.enable_daily_messages()}
               </Button>
             </form>
           ) : (
-            <p>尚未啟用每日私訊</p>
+            <p>{m.daily_messages_not_enabled()}</p>
           )
         ) : (
-          <p role="status">讀取排程中…</p>
+          <p role="status">{m.loading_schedule()}</p>
         ))}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </section>
   )
 }
 
-const labels = { read: '查閱', subscribe: '啟用每日私訊', cancel: '取消每日私訊' }
+const labels = {
+  get read() {
+    return m.view()
+  },
+  get subscribe() {
+    return m.enable_daily_messages()
+  },
+  cancel: '取消每日私訊',
+}
 
 /** Displays the source IDs for the three independently selectable subscription operations. */
 export function DigestOperationChoices({
@@ -127,7 +137,11 @@ export function DigestOperationChoices({
   select(action: DigestAction): void
 }) {
   return (
-    <div className="flex flex-wrap gap-1" role="group" aria-label="摘要訂閱操作">
+    <div
+      className="flex flex-wrap gap-1"
+      role="group"
+      aria-label={m.digest_subscription_operations()}
+    >
       {(['read', 'subscribe', 'cancel'] as const).map((action) => (
         <Button
           key={action}

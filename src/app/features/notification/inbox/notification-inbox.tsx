@@ -1,3 +1,5 @@
+import { formatDate, formatTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { notificationScope } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
@@ -60,29 +62,29 @@ function NotificationRow({
       <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-1">
         <Checkbox
           className="mt-1"
-          aria-label={'選取 ' + notice.title}
+          aria-label={m.select_notice_named({ title: notice.title })}
           checked={selected}
           onCheckedChange={toggle}
         />
         <span className={notice.read ? 'break-words text-sm' : 'break-words text-sm font-semibold'}>
-          {!notice.read && <span aria-label="未讀">• </span>}
+          {!notice.read && <span aria-label={m.unread_zh()}>• </span>}
           {renderSource(notice)}
         </span>
         <p className="col-start-2 text-xs text-muted-foreground">
           <span className="break-all">{notice.repositoryName}</span> ·{' '}
           {
             {
-              assignment: '指派給你',
-              mention: '提及你',
-              participation: '參與的活動',
-              subscription: '訂閱的活動',
-              watch: '關注的儲存庫',
-              review: '審查請求',
+              assignment: m.notice_assignment(),
+              mention: m.notice_mention(),
+              participation: m.notice_participation(),
+              subscription: m.notice_subscription(),
+              watch: m.notice_watch(),
+              review: m.notice_review(),
             }[notice.reason ?? 'assignment']
           }{' '}
           ·{' '}
           <time dateTime={new Date(notice.occurredAt).toISOString()}>
-            {new Date(notice.occurredAt).toLocaleTimeString('zh-TW', {
+            {formatTime(notice.occurredAt, {
               hour: '2-digit',
               minute: '2-digit',
             })}
@@ -116,10 +118,13 @@ function NotificationRow({
             }
           >
             {subscriptions
-              ? '取消訂閱'
-              : { read: '已讀', saved: '已儲存', done: '已完成', subscribed: '訂閱來源通知' }[
-                  field
-                ]}
+              ? m.unsubscribe()
+              : {
+                  read: m.read_zh(),
+                  saved: m.saved_zh(),
+                  done: m.completed_zh(),
+                  subscribed: m.subscribe_source_notifications(),
+                }[field]}
           </Button>
         ))}
       </div>
@@ -157,20 +162,21 @@ export function NotificationInbox({
       await client.invalidateQueries({ queryKey: notificationScope(subject) })
     },
   })
-  if (query.isPending) return <p role="status">載入通知…</p>
+  if (query.isPending) return <p role="status">{m.loading_notifications()}</p>
   if (query.isError)
     return (
       <p role="alert">
-        {failureText(query.error)} {cursor && <Button onClick={() => onPage()}>回到第一頁</Button>}{' '}
+        {failureText(query.error)}{' '}
+        {cursor && <Button onClick={() => onPage()}>{m.return_first_page()}</Button>}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
   const visible = query.data.notices
   const groups = new Map<string, { label: string; notices: AssignmentNotice[] }>()
   for (const notice of visible) {
-    const date = new Date(notice.occurredAt).toLocaleDateString('zh-TW')
+    const date = formatDate(notice.occurredAt)
     const key = group === 'repository' ? notice.repositoryId : date
     const entry = groups.get(key) ?? {
       label: group === 'repository' ? notice.repositoryName : date,
@@ -182,24 +188,31 @@ export function NotificationInbox({
   return (
     <div
       role="region"
-      aria-label="通知收件匣"
+      aria-label={m.notification_inbox()}
       className="grid min-w-0 max-w-5xl grid-cols-[minmax(0,1fr)] gap-3"
     >
       {visible.length > 0 && (
         <div className="flex flex-wrap gap-2">
           <label className="flex items-center gap-2">
             <Checkbox
-              aria-label="選取本頁"
+              aria-label={m.select_page()}
               checked={visible.every((n) => selected.includes(n.threadId))}
               onCheckedChange={(checked) => select(checked ? visible.map((n) => n.threadId) : [])}
             />
-            選取本頁
+            {m.select_page()}
           </label>
           {selected.length > 0 &&
             (subscriptions ? (['subscribed'] as const) : (['read', 'saved', 'done'] as const)).map(
               (field) => (
                 <Button key={field} disabled={bulk.isPending} onClick={() => bulk.mutate(field)}>
-                  {{ read: '標為已讀', saved: '儲存', done: '完成', subscribed: '取消訂閱' }[field]}
+                  {
+                    {
+                      read: m.mark_read(),
+                      saved: m.save(),
+                      done: m.done_zh(),
+                      subscribed: m.unsubscribe(),
+                    }[field]
+                  }
                   （{selected.length}）
                 </Button>
               ),
@@ -234,13 +247,13 @@ export function NotificationInbox({
           </ul>
         </div>
       ))}
-      {cursor && <Button onClick={() => onPage()}>回到第一頁</Button>}
+      {cursor && <Button onClick={() => onPage()}>{m.return_first_page()}</Button>}
       {query.data.nextCursor && (
-        <Button onClick={() => onPage(query.data.nextCursor ?? undefined)}>下一頁</Button>
+        <Button onClick={() => onPage(query.data.nextCursor ?? undefined)}>{m.next_page()}</Button>
       )}
       {!visible.length && (
         <p className="resource-list-empty" role="status">
-          {subscriptions ? '目前沒有符合條件的訂閱。' : '目前沒有符合條件的通知。'}
+          {subscriptions ? m.no_matching_subscriptions() : m.no_matching_notifications()}
         </p>
       )}
     </div>

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import type { GlobalResource } from '../../../contexts/explore/contracts/client'
 import { GlobalResources } from '../../features/explore'
@@ -16,8 +17,8 @@ export function CollaborationOverview({
 }) {
   return (
     <div className="grid gap-4 md:grid-cols-2">
-      <section className="ui-panel-spacious" aria-label="指派給我">
-        <h2 className="font-semibold">指派給我</h2>
+      <section className="ui-panel-spacious" aria-label={m.assigned_to_me()}>
+        <h2 className="font-semibold">{m.assigned_to_me()}</h2>
         <GlobalResources
           key={subject}
           subject={subject}
@@ -27,8 +28,8 @@ export function CollaborationOverview({
         />
         {issuesLink}
       </section>
-      <section className="ui-panel-spacious" aria-label="未讀通知">
-        <h2 className="font-semibold">未讀通知</h2>
+      <section className="ui-panel-spacious" aria-label={m.unread_notifications()}>
+        <h2 className="font-semibold">{m.unread_notifications()}</h2>
         <UnreadSummary subject={subject} />
         {inboxLink}
       </section>

@@ -1,3 +1,5 @@
+import { formatDateTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   Table,
   TableHeader,
@@ -15,17 +17,22 @@ import { failureText } from '@/app/feedback/failure-text'
 import { repositoryActivity } from '../../../../routes/functions/activity/repository-activity.functions'
 import type { ActivityLocation } from '../../../../contexts/repository/contracts/client.ts'
 
-const time = new Intl.DateTimeFormat('zh-TW', {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-  timeZone: 'Asia/Taipei',
-})
+const time = (value: number) =>
+  formatDateTime(value, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+    timeZone: 'Asia/Taipei',
+  })
 
 function Location({ value }: { value?: ActivityLocation | null }) {
-  if (!value) return <span>未取得位置</span>
+  if (!value) return <span>{m.location_unavailable()}</span>
   return (
-    <span className="whitespace-nowrap" title={time.format(value.capturedAt)}>
-      {value.latitude.toFixed(6)}, {value.longitude.toFixed(6)}（±{Math.ceil(value.accuracy)} 公尺）
+    <span className="whitespace-nowrap" title={time(value.capturedAt)}>
+      {m.location_accuracy_value({
+        latitude: value.latitude.toFixed(6),
+        longitude: value.longitude.toFixed(6),
+        accuracy: Math.ceil(value.accuracy),
+      })}
     </span>
   )
 }
@@ -65,7 +72,7 @@ export function RepositoryActivity({
       return result
     },
   })
-  if (query.isPending) return <p role="status">載入活動紀錄…</p>
+  if (query.isPending) return <p role="status">{m.loading_activity_records()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const data = query.data
   if (data.status !== 'ok' || !('sessions' in data)) return <p role="alert">{data.status}</p>
@@ -73,11 +80,11 @@ export function RepositoryActivity({
   return (
     <section className="max-w-4xl space-y-5">
       <h2 className="text-lg font-semibold">Activity</h2>
-      <p className="text-sm text-muted-foreground">
-        簽到及簽退時會各取得一次位置供活動備查。地址啟用物理圍籬時，須在指定範圍內打卡。
-      </p>
-      {data.archived && <p>儲存庫已封存，活動紀錄為唯讀。</p>}
-      <h3 className="font-medium">{data.canManage ? '儲存庫活動紀錄' : '我的活動紀錄'}</h3>
+      <p className="text-sm text-muted-foreground">{m.attendance_location_description()}</p>
+      {data.archived && <p>{m.archived_activity_readonly()}</p>}
+      <h3 className="font-medium">
+        {data.canManage ? m.repository_activity_records() : m.my_activity_records()}
+      </h3>
       {data.canManage && (
         <form
           className="flex flex-wrap items-end gap-3"
@@ -91,54 +98,52 @@ export function RepositoryActivity({
           }}
         >
           <label className="grid gap-1">
-            成員 ID
+            {m.member_id()}
             <Input name="member" maxLength={128} />
           </label>
           <label className="grid gap-1">
-            簽到日期
+            {m.check_in_date()}
             <Input type="date" name="day" />
           </label>
           <Button size="sm" type="submit" variant="outline">
-            篩選紀錄
+            {m.filter_records()}
           </Button>
         </form>
       )}
       <details onToggle={(event) => setShowCalendar(event.currentTarget.open)}>
-        <summary>活動日曆與參與者</summary>
+        <summary>{m.activity_calendar_participants()}</summary>
         {showCalendar &&
           (participation.isError ? (
             <p role="alert">{failureText(participation.error)}</p>
           ) : participation.data ? (
             <>
               <p>
-                參與者（{participation.data.participants.length}）{' '}
+                {m.participant_count({ count: participation.data.participants.length })}{' '}
                 {participation.data.participants.join('、')}
               </p>
               <ul>
                 {Object.entries(participation.data.calendar)
                   .sort()
                   .map(([day, count]) => (
-                    <li key={day}>
-                      {day} · {count} 次簽到
-                    </li>
+                    <li key={day}>{m.check_in_count_date({ date: day, count })}</li>
                   ))}
               </ul>
             </>
           ) : (
-            <p role="status">載入活動日曆…</p>
+            <p role="status">{m.loading_activity_calendar()}</p>
           ))}
       </details>
-      {query.isPlaceholderData && <p role="status">更新活動紀錄…</p>}
+      {query.isPlaceholderData && <p role="status">{m.refreshing_activity_records()}</p>}
       {data.sessions.length ? (
         <Table className="text-left">
           <TableHeader>
             <TableRow>
-              {data.canManage && <TableHead>成員</TableHead>}
-              <TableHead>簽到</TableHead>
-              <TableHead>簽到位置</TableHead>
-              <TableHead>簽退</TableHead>
-              <TableHead>簽退位置</TableHead>
-              <TableHead>時長</TableHead>
+              {data.canManage && <TableHead>{m.members()}</TableHead>}
+              <TableHead>{m.check_in()}</TableHead>
+              <TableHead>{m.check_in_location()}</TableHead>
+              <TableHead>{m.check_out()}</TableHead>
+              <TableHead>{m.check_out_location()}</TableHead>
+              <TableHead>{m.duration()}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -151,17 +156,17 @@ export function RepositoryActivity({
                 <TableRow key={session.id}>
                   {data.canManage && (
                     <TableCell className="break-all">
-                      {session.subject === subject ? '本人' : session.subject}
+                      {session.subject === subject ? m.self() : session.subject}
                     </TableCell>
                   )}
-                  <TableCell>{time.format(session.checkedInAt)}</TableCell>
+                  <TableCell>{time(session.checkedInAt)}</TableCell>
                   <TableCell>
                     <Location value={session.checkInLocation} />
                   </TableCell>
                   <TableCell>
                     {session.checkedOutAt === undefined
-                      ? '未簽退'
-                      : time.format(session.checkedOutAt)}
+                      ? m.not_checked_out()
+                      : time(session.checkedOutAt)}
                   </TableCell>
                   <TableCell>
                     {session.checkedOutAt === undefined ? (
@@ -181,7 +186,7 @@ export function RepositoryActivity({
           </TableBody>
         </Table>
       ) : (
-        <p className="text-sm text-muted-foreground">尚無活動紀錄。</p>
+        <p className="text-sm text-muted-foreground">{m.no_activity_records()}</p>
       )}
     </section>
   )

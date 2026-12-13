@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   ProfileRepositoryOverview,
   type ProfileRepositoryLinks,
@@ -41,7 +42,7 @@ export function AccountProfilePage({
           links={overviewLinks}
         />
       )}
-      <nav className="flex gap-3" aria-label="個人資源">
+      <nav className="flex gap-3" aria-label={m.personal_resources()}>
         {starsLink}
         {gistsLink}
       </nav>

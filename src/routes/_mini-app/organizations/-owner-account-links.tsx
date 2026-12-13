@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { Link } from '@tanstack/react-router'
 import type { OwnerAccountLinks } from '../../../app/pages/account/owner-account-page'
 
@@ -51,7 +52,8 @@ export function ownerAccountLinks(id: string): OwnerAccountLinks {
         search={{ workspace: id, section }}
         className="ui-panel-spacious hover:underline"
       >
-        {section === 'organizations' ? '可見組織' : '可見企業團隊'} · {count}
+        {section === 'organizations' ? msg.visible_organizations() : msg.visible_enterprise_teams()}{' '}
+        · {count}
       </Link>
     ),
     organization: (organizationId, name) => (

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { CreateProjectForm } from './create-project-form'
 import { failureText } from '@/app/feedback/failure-text'
@@ -42,15 +43,15 @@ export function SidebarProjects({
     data?.projects.filter((project) => Boolean(project.lifecycle?.closed) === closed) ?? []
   const canCreate = !organizationId || (status === 'success' && data?.canCreate === true)
   return (
-    <SidebarGroup aria-label="專案">
-      <SidebarGroupLabel render={listLink}>專案</SidebarGroupLabel>
+    <SidebarGroup aria-label={m.project()}>
+      <SidebarGroupLabel render={listLink}>{m.project()}</SidebarGroupLabel>
       {canCreate && (
         <CreateProjectForm
           subject={subject}
           ownerId={ownerId}
           sidebarOwner={ownerName}
           empty={status === 'success' && !data?.projects.length}
-          label="建立專案"
+          label={m.create_project()}
           onCreated={async (number) => {
             setOpenMobile(false)
             await openProject(number)
@@ -59,15 +60,15 @@ export function SidebarProjects({
       )}
       {(closed || data?.projects.some((project) => project.lifecycle?.closed)) && (
         <Button variant="outline" onClick={() => setClosed(!closed)}>
-          {closed ? '顯示開啟的專案' : '顯示已關閉專案'}
+          {closed ? m.show_open_projects() : m.show_closed_projects()}
         </Button>
       )}
-      {status === 'pending' && <p role="status">載入專案中…</p>}
+      {status === 'pending' && <p role="status">{m.loading_projects()}</p>}
       {status === 'error' && (
         <p role="alert">
           {failureText(error)}{' '}
           <Button size="sm" variant="outline" onClick={() => void refetch()}>
-            重試
+            {m.retry()}
           </Button>
         </p>
       )}
@@ -92,7 +93,7 @@ export function SidebarProjects({
             ))}
           </SidebarMenu>
         ) : (
-          <p className="px-2 text-sm text-muted-foreground">尚無專案</p>
+          <p className="px-2 text-sm text-muted-foreground">{m.no_projects()}</p>
         ))}
     </SidebarGroup>
   )

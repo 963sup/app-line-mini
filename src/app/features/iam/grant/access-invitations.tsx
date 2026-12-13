@@ -1,3 +1,5 @@
+import { formatDateTime } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Button } from '@/shadcn/components/ui/button'
@@ -17,11 +19,21 @@ import type { InvitationCommand, InvitationQuery } from '../../../../contexts/ia
 import { failureText } from '@/app/feedback/failure-text'
 import { invitationScope } from '../query-keys'
 const labels = {
-  pending: '待接受',
-  accepted: '已接受',
-  revoked: '已撤銷',
-  expired: '已過期',
-  failed: '失敗',
+  get pending() {
+    return m.label_pending_acceptance()
+  },
+  get accepted() {
+    return m.label_accepted()
+  },
+  get revoked() {
+    return m.label_revoked()
+  },
+  get expired() {
+    return m.label_expired()
+  },
+  get failed() {
+    return m.label_failed()
+  },
 }
 export function AccessInvitations({
   subject,
@@ -68,9 +80,9 @@ export function AccessInvitations({
     onSuccess: () => setUid(''),
     onSettled: () => client.invalidateQueries({ queryKey: invitationScope(subject) }),
   })
-  if (result.isPending) return <p role="status">載入名冊中…</p>
+  if (result.isPending) return <p role="status">{m.loading_roster()}</p>
   if (result.isError) return <p role="alert">{failureText(result.error)}</p>
-  if (result.data.status !== 'ok') return <p>需要相應的管理權限。</p>
+  if (result.data.status !== 'ok') return <p>{m.management_permission_required()}</p>
   if (view === 'outside')
     return result.data.outside.length ? (
       <ul>
@@ -90,7 +102,7 @@ export function AccessInvitations({
         ))}
       </ul>
     ) : (
-      <p>尚無外部協作者。</p>
+      <p>{m.no_outside_collaborators()}</p>
     )
   const rows = result.data.rows.filter(({ invitation, canAccept }) =>
     view === 'pending'
@@ -100,8 +112,8 @@ export function AccessInvitations({
         : true,
   )
   return (
-    <section aria-label={ownerId ? '邀請管理' : '收到的邀請'}>
-      <h3>{ownerId ? '邀請管理' : '收到的邀請'}</h3>
+    <section aria-label={ownerId ? m.invitation_management() : m.received_invitations()}>
+      <h3>{ownerId ? m.invitation_management() : m.received_invitations()}</h3>
       {target && !archived && view === 'invitations' && (
         <form
           onSubmit={(event) => {
@@ -116,19 +128,19 @@ export function AccessInvitations({
           }}
         >
           <label>
-            受邀者 UID
+            {m.invitee_uid()}
             <Input required value={uid} onChange={(e) => setUid(e.target.value)} />
           </label>
           {repositoryId && (
             <label>
-              邀請權限
+              {m.invitation_permission()}
               <NativeSelect
                 value={role ?? 'summary'}
                 onChange={(e) =>
                   setRole(isRepositoryRole(e.target.value) ? e.target.value : undefined)
                 }
               >
-                <NativeSelectOption value="summary">摘要讀取</NativeSelectOption>
+                <NativeSelectOption value="summary">{m.summary_view()}</NativeSelectOption>
                 {(ownerId?.startsWith('organization:') ? repositoryRoles : ['write']).map(
                   (value) => (
                     <NativeSelectOption key={value} value={value}>
@@ -140,13 +152,13 @@ export function AccessInvitations({
             </label>
           )}
           <Button type="submit" disabled={!uid.trim() || mutation.isPending}>
-            送出邀請
+            {m.send_invitation()}
           </Button>
         </form>
       )}
       {ownerId && repositoryId && !archived && view === 'invitations' && (
         <div>
-          <p>任何取得連結並登入的人可接受一次，取得此儲存庫的摘要讀權。連結七天後到期。</p>
+          <p>{m.invitation_link_description()}</p>
           <Button
             variant="outline"
             disabled={mutation.isPending}
@@ -161,11 +173,11 @@ export function AccessInvitations({
               })
             }}
           >
-            建立協作者邀請連結
+            {m.create_collaborator_invitation_link()}
           </Button>
           {share && (
             <label>
-              複製邀請連結
+              {m.copy_invitation_link()}
               <Input readOnly value={share.url} onFocus={(e) => e.currentTarget.select()} />
             </label>
           )}
@@ -175,11 +187,11 @@ export function AccessInvitations({
         <ul>
           {rows.map(({ id, invitation: i, canAccept }) => (
             <li key={id}>
-              {i.uid || (i.viaLink && '分享連結')} · {i.ownerId}
+              {i.uid || (i.viaLink && m.share_link())} · {i.ownerId}
               {i.repositoryId && ' / ' + i.repositoryId} · {labels[i.state]} ·{' '}
-              {i.repositoryId && (i.role ?? '摘要讀取')}
+              {i.repositoryId && (i.role ?? m.summary_view())}
               <time dateTime={new Date(i.updatedAt).toISOString()}>
-                {new Date(i.updatedAt).toLocaleString()}
+                {formatDateTime(i.updatedAt)}
               </time>
               {!target &&
                 i.state === 'accepted' &&
@@ -189,8 +201,8 @@ export function AccessInvitations({
                   {' '}
                   ·{' '}
                   {i.reason === 'recipient-unregistered'
-                    ? '找不到已註冊的受邀者'
-                    : '授予資格或資源已變更'}
+                    ? m.invitee_not_registered()
+                    : m.grant_eligibility_resource_changed()}
                 </span>
               )}
               {i.state === 'pending' && (target ? target.ownerId === i.ownerId : canAccept) && (
@@ -205,7 +217,7 @@ export function AccessInvitations({
                     })
                   }
                 >
-                  {target ? '撤銷邀請' : '接受邀請'}
+                  {target ? m.revoke_invitation() : m.accept_invitation()}
                 </Button>
               )}
               {target &&
@@ -230,14 +242,14 @@ export function AccessInvitations({
                       })
                     }
                   >
-                    重新邀請
+                    {m.invite_again()}
                   </Button>
                 )}
             </li>
           ))}
         </ul>
       ) : (
-        <p>尚無邀請。</p>
+        <p>{m.no_invitations()}</p>
       )}
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </section>
@@ -262,9 +274,9 @@ export function CollaboratorInvitation({
   const accept = useMutation({
     mutationFn: () => manageInvitation({ data: { action: 'redeem-link', token } }),
   })
-  if (preview.isPending) return <p>正在讀取邀請…</p>
+  if (preview.isPending) return <p>{m.loading_invitation()}</p>
   const result = accept.data ?? preview.data
-  if (accept.isError || preview.isError) return <p role="alert">無法讀取邀請，請重新整理後再試。</p>
+  if (accept.isError || preview.isError) return <p role="alert">{m.invitation_read_error()}</p>
   if (
     !result ||
     result.status !== 'ok' ||
@@ -272,10 +284,10 @@ export function CollaboratorInvitation({
     !result.repositoryId ||
     !result.ownerId
   )
-    return <p>邀請無法使用，請向管理者索取新的連結。</p>
+    return <p>{m.invitation_unavailable()}</p>
   return (
     <section>
-      <h1>儲存庫協作者邀請</h1>
+      <h1>{m.repository_collaborator_invitation()}</h1>
       <p>
         {result.ownerId} / {('name' in result && result.name) || result.repositoryId} · 讀取權限
       </p>
@@ -283,9 +295,12 @@ export function CollaboratorInvitation({
         renderRepository(result.ownerId, result.repositoryId)
       ) : (
         <>
-          <p>有效期限：{result.expiresAt && new Date(result.expiresAt).toLocaleString()}</p>
+          <p>
+            {m.expires_at_label()}
+            {result.expiresAt && formatDateTime(result.expiresAt)}
+          </p>
           <Button variant="outline" disabled={accept.isPending} onClick={() => accept.mutate()}>
-            接受協作者邀請
+            {m.accept_collaborator_invitation()}
           </Button>
         </>
       )}

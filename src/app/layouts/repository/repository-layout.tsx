@@ -114,7 +114,7 @@ function RepositoryShell({
       </header>
       {entry.archived && (
         <Alert role="status">
-          <AlertDescription>此 Repository 已封存，來源內容為唯讀。</AlertDescription>
+          <AlertDescription>{m.archived_repository_readonly()}</AlertDescription>
         </Alert>
       )}
       {renderNavigation(

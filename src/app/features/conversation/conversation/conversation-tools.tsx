@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { conversationToolsKey } from '../query-keys'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -20,12 +21,24 @@ const ExpenseEvidenceForm = lazy(async () => ({
 const ConversationCalendar = lazy(() => import('./conversation-calendar'))
 
 const labels = {
-  tasks: '待辦',
-  calendar: '月曆',
-  timeline: '時間軸',
-  announcements: '公告',
-  expenses: '群聊費用申請',
-  reminders: '提醒',
+  get tasks() {
+    return m.tasks()
+  },
+  get calendar() {
+    return m.label_calendar()
+  },
+  get timeline() {
+    return m.label_timeline()
+  },
+  get announcements() {
+    return m.announcements()
+  },
+  get expenses() {
+    return m.label_group_chat_expense_claims()
+  },
+  get reminders() {
+    return m.reminders()
+  },
 } as const
 type View = keyof typeof labels
 type Row = {
@@ -44,10 +57,18 @@ type Row = {
 }
 
 const expenseLabels = {
-  'awaiting-evidence': '待補證據',
-  pending: '待審批',
-  approved: '已批准',
-  rejected: '已拒絕',
+  get 'awaiting-evidence'() {
+    return m.label_awaiting_evidence()
+  },
+  get pending() {
+    return m.pending_review()
+  },
+  get approved() {
+    return m.approved()
+  },
+  get rejected() {
+    return m.rejected()
+  },
 } as const
 
 type ToolAction =
@@ -153,11 +174,13 @@ export function ConversationTools({
   if (digestOperation)
     return (
       <>
-        {query.isPending && <p role="status">讀取可操作的群組…</p>}
+        {query.isPending && <p role="status">{m.loading_actionable_groups()}</p>}
         {query.isError && <p role="alert">{failureText(query.error)}</p>}
-        {query.isSuccess && !query.data.digestGroups?.length && <p>沒有可操作的群組摘要</p>}
+        {query.isSuccess && !query.data.digestGroups?.length && (
+          <p>{m.no_actionable_group_digest()}</p>
+        )}
         {query.data?.digestGroups?.map((row) => (
-          <Suspense key={row.policyId} fallback={<p role="status">載入群組摘要…</p>}>
+          <Suspense key={row.policyId} fallback={<p role="status">{m.loading_group_summary()}</p>}>
             <DigestSettings subject={subject} scope={row} operation={digestOperation} />
           </Suspense>
         ))}
@@ -197,7 +220,7 @@ export function ConversationTools({
       {children}
       {view === 'reminders' &&
         query.data?.digestGroups?.map((row) => (
-          <Suspense key={row.policyId} fallback={<p role="status">載入群組摘要…</p>}>
+          <Suspense key={row.policyId} fallback={<p role="status">{m.loading_group_summary()}</p>}>
             <DigestSettings subject={subject} scope={row} />
           </Suspense>
         ))}
@@ -209,7 +232,7 @@ export function ConversationTools({
           aria-pressed={closed}
           onClick={() => setClosed(!closed)}
         >
-          查看已結案
+          {m.view_resolved()}
         </Button>
       )}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
@@ -221,11 +244,11 @@ export function ConversationTools({
           aria-pressed={agenda}
           onClick={() => setAgenda(!agenda)}
         >
-          未來 90 天議程
+          {m.next_90_days_agenda()}
         </Button>
       )}
       {view === 'calendar' && !agenda && (
-        <Suspense fallback={<p role="status">載入月曆…</p>}>
+        <Suspense fallback={<p role="status">{m.loading_calendar()}</p>}>
           <ConversationCalendar
             selected={selected}
             onSelect={setSelected}
@@ -234,9 +257,9 @@ export function ConversationTools({
         </Suspense>
       )}
       {!subject ? (
-        <p>請先登入。</p>
+        <p>{m.sign_in_required()}</p>
       ) : query.isPending ? (
-        <p role="status">載入中…</p>
+        <p role="status">{m.loading()}</p>
       ) : query.isError ? (
         <p role="alert">{failureText(query.error)}</p>
       ) : rows.length ? (
@@ -245,7 +268,7 @@ export function ConversationTools({
             <li className="resource-list-row" key={row.sourceId}>
               {('date' in row.item && row.item.date === null) ||
               (row.item.kind === 'task' && !('date' in row.item)) ? (
-                <span>日期未定</span>
+                <span>{m.date_undecided()}</span>
               ) : (
                 <time dateTime={day(row)}>{day(row)}</time>
               )}
@@ -260,10 +283,10 @@ export function ConversationTools({
                     change.mutate({ row, command: { action: 'conversation-complete-item' } })
                   }
                 >
-                  結案
+                  {m.close_issue()}
                 </Button>
               )}
-              {row.completedAt != null && <span>已結案</span>}
+              {row.completedAt != null && <span>{m.resolved()}</span>}
               {row.completedAt == null &&
                 ((view === 'tasks' && row.item.kind === 'task') ||
                   (view === 'calendar' && row.item.kind === 'event') ||
@@ -284,7 +307,7 @@ export function ConversationTools({
                     }}
                   >
                     <label>
-                      安排日期{' '}
+                      {m.schedule_date()}{' '}
                       <Input
                         type="date"
                         required={row.item.kind === 'reminder'}
@@ -295,7 +318,7 @@ export function ConversationTools({
                       />
                     </label>
                     <Button size="sm" type="submit" disabled={change.isPending}>
-                      儲存日期
+                      {m.save_date()}
                     </Button>
                     <Button
                       size="sm"
@@ -303,7 +326,7 @@ export function ConversationTools({
                       variant="outline"
                       onClick={() => setDateDraft(undefined)}
                     >
-                      返回
+                      {m.back()}
                     </Button>
                   </form>
                 ) : (
@@ -316,7 +339,7 @@ export function ConversationTools({
                       setDateDraft({ id: row.sourceId, date: date ?? '', expectedDate: date })
                     }}
                   >
-                    更改日期
+                    {m.change_date()}
                   </Button>
                 ))}
               {((row.item.kind === 'event' && view === 'calendar') ||
@@ -331,7 +354,7 @@ export function ConversationTools({
                     change.mutate({ row, command: { action: 'conversation-cancel-arrangement' } })
                   }
                 >
-                  取消安排
+                  {m.cancel_schedule()}
                 </Button>
               )}
               {row.item.kind === 'announcement' && view === 'announcements' && (
@@ -346,7 +369,7 @@ export function ConversationTools({
                     })
                   }
                 >
-                  撤回公告
+                  {m.withdraw_announcement()}
                 </Button>
               )}
               {row.item.kind === 'expense' && (
@@ -356,7 +379,7 @@ export function ConversationTools({
                   {view === 'expenses' &&
                     renderEvidencePicker &&
                     (!row.expense || row.expense.state === 'awaiting-evidence') && (
-                      <Suspense fallback={<p role="status">載入憑證操作…</p>}>
+                      <Suspense fallback={<p role="status">{m.loading_evidence_operations()}</p>}>
                         <ExpenseEvidenceForm
                           evidencePicker={renderEvidencePicker(row.repositoryId)}
                           pending={change.isPending}
@@ -375,7 +398,7 @@ export function ConversationTools({
           ))}
         </ul>
       ) : (
-        <p>目前沒有符合的已確認事項。</p>
+        <p>{m.no_matching_confirmed_items()}</p>
       )}
     </section>
   )
@@ -386,7 +409,7 @@ export function ConversationDigestOperations({ subject }: { subject: string }) {
   const [operation, setOperation] = useState<DigestAction>()
   return (
     <>
-      <Suspense fallback={<p role="status">載入群組摘要操作…</p>}>
+      <Suspense fallback={<p role="status">{m.loading_group_digest_operations()}</p>}>
         <DigestOperationChoices operation={operation} select={setOperation} />
       </Suspense>
       {operation && (

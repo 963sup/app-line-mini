@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Button } from '@/shadcn/components/ui/button'
 import { useRef, useState, type ReactNode } from 'react'
@@ -58,8 +59,8 @@ export function ContractInjection({
     },
   })
   if (list.isError) return <p role="alert">{failureText(list.error)}</p>
-  if (!list.data) return <p role="status">載入合約…</p>
-  if (!list.data.length) return <p>此儲存庫尚無合約。</p>
+  if (!list.data) return <p role="status">{m.loading_contracts()}</p>
+  if (!list.data.length) return <p>{m.repository_no_contracts()}</p>
   return (
     <form
       onSubmit={(e) => {
@@ -69,9 +70,9 @@ export function ContractInjection({
     >
       <fieldset disabled={save.isPending} className="grid gap-2">
         <label>
-          目標合約{' '}
+          {m.target_contract()}{' '}
           <NativeSelect required value={id} onChange={(e) => select(e.target.value)}>
-            <NativeSelectOption value="">選擇合約</NativeSelectOption>
+            <NativeSelectOption value="">{m.select_contract()}</NativeSelectOption>
             {list.data.map((contract) => (
               <NativeSelectOption key={contract.id} value={contract.id}>
                 {contract.title}
@@ -81,7 +82,7 @@ export function ContractInjection({
         </label>
         {evidence}
         <Button type="submit" disabled={!id || !items.length}>
-          確認注入履約標的
+          {m.confirm_insert_contract_items()}
         </Button>
       </fieldset>
       {save.isError && <p role="alert">{failureText(save.error)}</p>}

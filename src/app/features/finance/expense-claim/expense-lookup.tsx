@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -34,9 +35,9 @@ export function ExpenseLookup({ scope }: { scope: Scope }) {
     query.data && !query.isError && 'record' in query.data ? query.data.record : undefined
   const totals = query.data && !query.isError && 'totals' in query.data ? query.data.totals : []
   return (
-    <section className="grid gap-2" aria-label="報銷查閱">
+    <section className="grid gap-2" aria-label={m.reimbursement_view()}>
       <label>
-        申請 ID
+        {m.application_id()}
         <Input
           value={id}
           onChange={(event) => {
@@ -49,17 +50,17 @@ export function ExpenseLookup({ scope }: { scope: Scope }) {
         disabled={!id.trim() || query.isFetching}
         onClick={() => setTarget({ id: id.trim(), summarize: false })}
       >
-        查閱單筆報銷
+        {m.view_reimbursement()}
       </Button>
       <Button
         disabled={!id.trim() || query.isFetching}
         onClick={() => setTarget({ id: id.trim(), summarize: true })}
       >
-        彙總報銷
+        {m.summarize_reimbursements()}
       </Button>
       {target && (
         <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
-          重讀報銷
+          {m.reload_reimbursements()}
         </Button>
       )}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
@@ -113,26 +114,29 @@ export function PersonalExpenseReview({
         })
       }}
     >
-      <p>輸入既有申報的 ID、申報人及版本；來源仍須驗證審核資格。</p>
+      <p>{m.claim_review_input()}</p>
       <fieldset disabled={review.isPending} className="grid gap-2">
         <label>
-          申請 ID
+          {m.application_id()}
           <Input name="id" required />
         </label>
         <label>
-          申報人 ID
+          {m.claimant_id()}
           <Input name="submitter" required />
         </label>
         <label>
-          申請版本
+          {m.application_version()}
           <Input name="version" type="number" min={1} step={1} required />
         </label>
-        <Button type="submit">{action === 'approvePersonal' ? '批准申請' : '拒絕申請'}</Button>
+        <Button type="submit">
+          {action === 'approvePersonal' ? m.approve_application() : m.reject_application()}
+        </Button>
       </fieldset>
       {review.isError && <p role="alert">{failureText(review.error)}</p>}
       {review.isSuccess && (
         <p role="status">
-          審核已提交{record ? '：' + record.state + ' · 版本 ' + record.version : ''}。
+          {m.review_submitted()}
+          {record ? '：' + record.state + ' · 版本 ' + record.version : ''}。
         </p>
       )}
     </form>

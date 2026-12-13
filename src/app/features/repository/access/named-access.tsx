@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -49,7 +50,9 @@ export function NamedAccess({
       {data && (
         <>
           <details>
-            <summary>有效協作者（{data.effectiveAccess.length}）</summary>
+            <summary>
+              {m.effective_collaborator_count({ count: data.effectiveAccess.length })}
+            </summary>
             {data.effectiveAccess.map(({ uid, role, sources }) => (
               <p key={uid}>
                 {uid} · {role}（
@@ -60,7 +63,11 @@ export function NamedAccess({
               </p>
             ))}
           </details>
-          <p>外部協作者 · {data.outsideCollaborators.join('、') || '無'}</p>
+          <p>
+            {m.outside_collaborators_list({
+              names: data.outsideCollaborators.join('、') || m.none(),
+            })}
+          </p>
           {data.directRoles.map((grant) => (
             <p key={grant.uid}>
               {grant.uid} · {grant.role}{' '}
@@ -79,21 +86,21 @@ export function NamedAccess({
                   })
                 }
               >
-                移除協作授權
+                {m.remove_collaborator_grant()}
               </Button>
             </p>
           ))}
           <details onToggle={(event) => setShowPeople(event.currentTarget.open)}>
-            <summary>關注與收藏名單</summary>
+            <summary>{m.watch_star_lists()}</summary>
             {people.isError ? (
               <p role="alert">{failureText(people.error)}</p>
             ) : people.data ? (
               <>
-                <p>Watcher · {people.data.watchers.join('、') || '無'}</p>
-                <p>Stargazer · {people.data.stargazers.join('、') || '無'}</p>
+                <p>Watcher · {people.data.watchers.join('、') || m.none()}</p>
+                <p>Stargazer · {people.data.stargazers.join('、') || m.none()}</p>
               </>
             ) : (
-              <p>載入中…</p>
+              <p>{m.loading()}</p>
             )}
           </details>
           <h4>Direct access</h4>
@@ -101,7 +108,7 @@ export function NamedAccess({
             {data.directReaders.map((reader) => (
               <li key={reader}>
                 {reader} · 摘要讀取{' '}
-                {data.alsoHasAccess.includes(reader) && <small>撤回後仍有其他有效授權。</small>}
+                {data.alsoHasAccess.includes(reader) && <small>{m.other_grants_remain()}</small>}
                 <Button
                   size="sm"
                   variant="outline"
@@ -116,7 +123,7 @@ export function NamedAccess({
                     })
                   }
                 >
-                  撤回授權
+                  {m.revoke_grant()}
                 </Button>
               </li>
             ))}
@@ -137,18 +144,18 @@ export function NamedAccess({
               }}
             >
               <label>
-                協作者 UID
+                {m.collaborator_uid()}
                 <Input required value={uid} onChange={(e) => setUid(e.target.value)} />
               </label>
               <label>
-                授權範圍
+                {m.authorization_scope()}
                 <NativeSelect
                   value={role}
                   onChange={(e) =>
                     setRole(isRepositoryRole(e.target.value) ? e.target.value : 'summary')
                   }
                 >
-                  <NativeSelectOption value="summary">摘要讀取</NativeSelectOption>
+                  <NativeSelectOption value="summary">{m.summary_view()}</NativeSelectOption>
                   {(ownerId.startsWith('organization:') ? repositoryRoles : ['write']).map((r) => (
                     <NativeSelectOption key={r} value={r}>
                       {r}
@@ -162,14 +169,14 @@ export function NamedAccess({
                 type="submit"
                 disabled={change.isPending || !uid.trim()}
               >
-                {role === 'summary' ? '授予讀取權' : '儲存協作角色'}
+                {role === 'summary' ? m.grant_read_access() : m.save_collaborator_role()}
               </Button>
             </form>
           )}
           {data.basePermission && (
             <>
               <h4>Organization access</h4>
-              <p>基礎權限 · {data.basePermission}</p>
+              <p>{m.base_permission_value({ permission: data.basePermission })}</p>
               <p>Owners · {data.owners.join('、')}</p>
               <h4>Team access</h4>
               <RepositoryAccessSettings

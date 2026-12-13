@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState, type ReactNode } from 'react'
 import { Plus } from 'lucide-react'
@@ -39,18 +40,18 @@ function ProjectShell({
 }: ProjectFrameProps & { subject: string }) {
   const query = useProjectList(subject, ownerId, { projectNumber: number })
   const project = query.data?.projects[0]
-  if (query.isPending) return <p role="status">載入專案中…</p>
+  if (query.isPending) return <p role="status">{m.loading_projects()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
   if (!project && publicTitle) return <h1>{publicTitle}</h1>
-  if (!project) return <p role="status">找不到可存取的專案。</p>
+  if (!project) return <p role="status">{m.project_unavailable()}</p>
   const manage = subject === ownerId || query.data?.canCreate === true
   return (
     <ProjectPageContext.Provider value={{ project, manage, subject }}>
@@ -88,7 +89,7 @@ function NewView({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger render={<Button size="sm" variant="ghost" />}>
         <Plus aria-hidden />
-        新增視圖
+        {m.add_view()}
       </PopoverTrigger>
       <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
         <ViewForm

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
 
@@ -37,21 +38,21 @@ export function GeolocationTool() {
 
   return (
     <>
-      <p>按下按鈕後，瀏覽器會要求取得目前位置。座標只顯示於本頁。</p>
+      <p>{m.location_permission_description()}</p>
       <Button className="w-fit" onClick={locate} disabled={result.state === 'pending'}>
-        取得目前位置
+        {m.get_current_location()}
       </Button>
-      <div role="status" aria-label="定位結果">
-        {result.state === 'pending' && '正在取得位置…'}
+      <div role="status" aria-label={m.location_result()}>
+        {result.state === 'pending' && m.getting_location()}
         {result.state === 'error' && result.message}
         {result.state === 'success' && (
           <dl className="grid max-w-sm grid-cols-2 gap-2">
-            <dt>緯度</dt>
+            <dt>{m.latitude()}</dt>
             <dd>{result.coords.latitude.toFixed(6)}°</dd>
-            <dt>經度</dt>
+            <dt>{m.longitude()}</dt>
             <dd>{result.coords.longitude.toFixed(6)}°</dd>
-            <dt>定位精度</dt>
-            <dd>約 {Math.ceil(result.coords.accuracy)} 公尺</dd>
+            <dt>{m.location_accuracy()}</dt>
+            <dd>{m.approximate_meters({ count: Math.ceil(result.coords.accuracy) })}</dd>
           </dl>
         )}
       </div>

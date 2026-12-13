@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import {
   getCoreRowModel,
@@ -115,10 +116,12 @@ export function ProjectTableView({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2">
         <h2 className="text-sm! font-semibold!">{view.name}</h2>
         <div className="flex items-center gap-2">
-          <span className="text-xs text-muted-foreground">{rows.length} 個項目</span>
+          <span className="text-xs text-muted-foreground">
+            {m.item_count({ count: rows.length })}
+          </span>
           {rows.length > 60 && (
             <Button type="button" variant="outline" size="sm" onClick={() => setShowAll(!showAll)}>
-              {showAll ? '只顯示可見項目' : '顯示所有項目'}
+              {showAll ? m.visible_items_only() : m.show_all_items()}
             </Button>
           )}
         </div>
@@ -126,7 +129,7 @@ export function ProjectTableView({
       <div
         ref={scroll}
         role={windowed ? 'region' : undefined}
-        aria-label={windowed ? '可捲動的專案項目' : undefined}
+        aria-label={windowed ? m.scrollable_project_items() : undefined}
         tabIndex={windowed ? 0 : undefined}
         onKeyDown={(event) => {
           if (!windowed || event.target !== event.currentTarget || event.key !== 'End') return
@@ -147,10 +150,10 @@ export function ProjectTableView({
                 #
               </TableHead>
               <TableHead scope="col" aria-sort={titleSort[view.sort]} className="border-r">
-                項目
+                {m.items()}
               </TableHead>
               <TableHead scope="col" className="w-36 sm:w-52">
-                來源
+                {m.source()}
               </TableHead>
               {fields.map((field) => (
                 <TableHead key={field.id} scope="col" className="w-40 border-l">
@@ -200,7 +203,9 @@ export function ProjectTableView({
                     </div>
                   </TableCell>
                   <TableCell className="truncate text-muted-foreground">
-                    {item.kind === 'draft' ? '專案草稿' : item.repositoryName + ' #' + item.number}
+                    {item.kind === 'draft'
+                      ? m.project_draft()
+                      : item.repositoryName + ' #' + item.number}
                   </TableCell>
                   {fields.map((field) => (
                     <TableCell key={field.id} className="border-l p-1">

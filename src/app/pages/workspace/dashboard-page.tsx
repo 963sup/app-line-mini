@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ComponentProps } from 'react'
 import { CollaborationOverview } from '../../widgets/workspace'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
@@ -10,8 +11,8 @@ export function DashboardPage(
   return (
     <>
       <header className="grid gap-2">
-        <h1>儀表板</h1>
-        <p className="text-muted-foreground">查看指派給你的工作與待處理通知。</p>
+        <h1>{m.dashboard()}</h1>
+        <p className="text-muted-foreground">{m.dashboard_description()}</p>
       </header>
       <CollaborationOverview {...overview} subject={session.account.id} />
     </>

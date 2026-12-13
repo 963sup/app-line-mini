@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -33,10 +34,10 @@ export function ExpenseSummary({
   const totals =
     !query.isError && query.data && 'totals' in query.data ? query.data.totals : undefined
   return (
-    <section aria-label="已批准費用彙總" className="ui-panel grid gap-3">
-      <p>僅統計指定且有權查閱的已批准費用，按原幣分列，不代表總帳或付款紀錄。</p>
+    <section aria-label={m.approved_expense_summary()} className="ui-panel grid gap-3">
+      <p>{m.approved_expense_summary_scope()}</p>
       <label>
-        申請 ID（以空白或換行分隔，最多 30 筆）
+        {m.application_ids()}
         <Textarea
           className="min-w-0"
           value={input}
@@ -50,7 +51,7 @@ export function ExpenseSummary({
         disabled={!selected.length || selected.length > 30 || query.isFetching}
         onClick={() => setIds(selected)}
       >
-        產生帳表
+        {m.generate_ledger()}
       </Button>
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {totals && (
@@ -62,7 +63,7 @@ export function ExpenseSummary({
           ))}
         </ul>
       )}
-      {totals?.length === 0 && <p>沒有符合條件的已批准費用。</p>}
+      {totals?.length === 0 && <p>{m.no_matching_approved_expenses()}</p>}
     </section>
   )
 }

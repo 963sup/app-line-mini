@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { renderTeamLink } from '../../../../-owner-account-links'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { isTeamId } from '../../../../../../../contexts/account/contracts/client'
@@ -51,7 +52,7 @@ function RoutePage() {
             params={{ organizationId }}
             search={{ workspace: organizationId, section: 'settings' }}
           >
-            管理 Repository 團隊授權
+            {m.manage_repository_team_grants()}
           </Link>
         ),
         repository: (repo) => (

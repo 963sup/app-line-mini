@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -41,7 +42,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
       await Promise.all([cache.invalidateQueries({ queryKey: key }), onChanged?.()])
     },
   })
-  if (list.isPending) return <p role="status">載入待辦…</p>
+  if (list.isPending) return <p role="status">{m.loading_tasks()}</p>
   if (list.isError) return <p role="alert">{failureText(list.error)}</p>
   const rows = list.data.pages.flatMap((page) => page.rows)
   const canWrite = list.data.pages[0]?.canWrite
@@ -57,13 +58,13 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
             setEditing({ id: crypto.randomUUID() })
           }}
         >
-          建立待辦
+          {m.create_task()}
         </Button>
       )}
       {canWrite && editing && (
         <form
           key={editing.id}
-          aria-label={editing.row ? '編輯事項' : '建立事項'}
+          aria-label={editing.row ? m.edit_item() : m.create_item()}
           className="grid max-w-lg gap-3"
           onSubmit={(event) => {
             event.preventDefault()
@@ -85,14 +86,15 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
           }}
         >
           <label>
-            名稱 <Input name="title" required maxLength={512} defaultValue={editing.row?.title} />
+            {m.name()}{' '}
+            <Input name="title" required maxLength={512} defaultValue={editing.row?.title} />
           </label>
           <label>
-            日期 <Input name="date" type="date" defaultValue={editing.row?.date ?? ''} />
+            {m.date()} <Input name="date" type="date" defaultValue={editing.row?.date ?? ''} />
           </label>
           <div className="flex flex-wrap gap-2">
             <Button type="submit" disabled={write.isPending}>
-              {editing.row ? '儲存修改' : '建立'}
+              {editing.row ? m.save_changes() : m.create()}
             </Button>
             <Button
               type="button"
@@ -103,20 +105,20 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
                 write.reset()
               }}
             >
-              取消
+              {m.cancel()}
             </Button>
           </div>
         </form>
       )}
       {rows.length === 0 ? (
-        <p>目前沒有待辦。</p>
+        <p>{m.no_tasks()}</p>
       ) : (
         <ul className="resource-list">
           {rows.map((row) => (
             <li key={row.id} className="resource-list-row">
               <strong>{row.title}</strong>
-              <span>{row.date ?? '日期未定'}</span>
-              {row.completed && <span>{personal ? '已完成' : '已結案'}</span>}
+              <span>{row.date ?? m.date_undecided()}</span>
+              {row.completed && <span>{personal ? m.completed_zh() : m.resolved()}</span>}
               {canWrite && !row.completed && (
                 <>
                   <Button
@@ -128,7 +130,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
                       setEditing({ id: row.id, row })
                     }}
                   >
-                    編輯
+                    {m.edit()}
                   </Button>
                   <Button
                     size="sm"
@@ -136,7 +138,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
                     disabled={!!editing || write.isPending}
                     onClick={() => write.mutate({ ...scope, id: row.id, action: 'complete' })}
                   >
-                    {personal ? '完成' : '結案'}
+                    {personal ? m.done_zh() : m.close_issue()}
                   </Button>
                 </>
               )}
@@ -154,7 +156,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
                     })
                   }
                 >
-                  重新開啟
+                  {m.reopen()}
                 </Button>
               )}
               {canWrite && personal && (
@@ -171,7 +173,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
                     })
                   }
                 >
-                  刪除
+                  {m.delete()}
                 </Button>
               )}
             </li>
@@ -184,7 +186,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
           disabled={list.isFetchingNextPage}
           onClick={() => void list.fetchNextPage()}
         >
-          載入更多
+          {m.load_more()}
         </Button>
       )}
     </div>

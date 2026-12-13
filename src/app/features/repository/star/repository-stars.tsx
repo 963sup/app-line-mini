@@ -1,3 +1,5 @@
+import { formatDate } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import { Star } from 'lucide-react'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -35,13 +37,13 @@ export function RepositoryStar({
   repositoryId: string
 }) {
   const query = useQuery(starOptions(subject, repositoryId))
-  if (query.isPending) return <p role="status">載入星標…</p>
+  if (query.isPending) return <p role="status">{m.loading_stars()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -132,13 +134,13 @@ export function ProfileStars({
       await client.invalidateQueries({ queryKey: keys(subject) })
     },
   })
-  if (query.isPending) return <p role="status">載入星標…</p>
+  if (query.isPending) return <p role="status">{m.loading_stars()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -163,17 +165,17 @@ export function ProfileStars({
         a.id.localeCompare(b.id),
     )
   return (
-    <section aria-label="已加星的儲存庫" className="grid gap-4">
+    <section aria-label={m.starred_repositories()} className="grid gap-4">
       {own && (
         <>
           <h2>Lists {catalog.data && '(' + catalog.data.length + ')'}</h2>
           {Boolean(catalog.data?.length) && (
             <div>
               <label>
-                清單排序{' '}
+                {m.list_sort()}{' '}
                 <NativeSelect value={listSort} onChange={(e) => setListSort(e.target.value)}>
-                  <NativeSelectOption value="recent">最近建立</NativeSelectOption>
-                  <NativeSelectOption value="name">名稱</NativeSelectOption>
+                  <NativeSelectOption value="recent">{m.recently_created()}</NativeSelectOption>
+                  <NativeSelectOption value="name">{m.name()}</NativeSelectOption>
                 </NativeSelect>
               </label>
               <ul>
@@ -204,7 +206,7 @@ export function ProfileStars({
             }}
           >
             <label>
-              清單名稱{' '}
+              {m.list_name()}{' '}
               <Input maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
             </label>
             <Button
@@ -213,22 +215,22 @@ export function ProfileStars({
               type="submit"
               disabled={!name.trim() || change.isPending}
             >
-              建立清單
+              {m.create_list()}
             </Button>
           </form>
-          {catalog.data?.length === 0 && <p>建立第一份清單以整理星標儲存庫。</p>}
+          {catalog.data?.length === 0 && <p>{m.first_star_list()}</p>}
         </>
       )}
       <h2>Stars</h2>
       <div className="flex flex-wrap gap-3">
         <label>
-          搜尋星標 <Input value={term} onChange={(e) => filter('term', e.target.value)} />
+          {m.search_stars()} <Input value={term} onChange={(e) => filter('term', e.target.value)} />
         </label>
         {own && (
           <label>
-            清單{' '}
+            {m.list()}{' '}
             <NativeSelect value={list} onChange={(e) => filter('list', e.target.value)}>
-              <NativeSelectOption value="">全部</NativeSelectOption>
+              <NativeSelectOption value="">{m.all()}</NativeSelectOption>
               {catalog.data
                 ?.slice()
                 .sort()
@@ -239,9 +241,9 @@ export function ProfileStars({
           </label>
         )}
         <label>
-          語言{' '}
+          {m.language_label()}{' '}
           <NativeSelect value={language} onChange={(e) => filter('language', e.target.value)}>
-            <NativeSelectOption value="">全部</NativeSelectOption>
+            <NativeSelectOption value="">{m.all()}</NativeSelectOption>
             {[...new Set(query.data.repositories?.flatMap((r) => r.languages ?? []))]
               .sort()
               .map((lang) => (
@@ -250,19 +252,19 @@ export function ProfileStars({
           </NativeSelect>
         </label>
         <label>
-          類型{' '}
+          {m.type()}{' '}
           <NativeSelect value={kind} onChange={(e) => filter('kind', e.target.value)}>
-            <NativeSelectOption value="">全部</NativeSelectOption>
-            <NativeSelectOption value="active">使用中</NativeSelectOption>
-            <NativeSelectOption value="archived">已封存</NativeSelectOption>
+            <NativeSelectOption value="">{m.all()}</NativeSelectOption>
+            <NativeSelectOption value="active">{m.in_use()}</NativeSelectOption>
+            <NativeSelectOption value="archived">{m.archived()}</NativeSelectOption>
           </NativeSelect>
         </label>
         <label>
-          排序{' '}
+          {m.sort()}{' '}
           <NativeSelect value={sort} onChange={(e) => filter('sort', e.target.value)}>
-            <NativeSelectOption value="recent">最近加星</NativeSelectOption>
-            <NativeSelectOption value="name">名稱</NativeSelectOption>
-            <NativeSelectOption value="stars">星數</NativeSelectOption>
+            <NativeSelectOption value="recent">{m.recently_starred()}</NativeSelectOption>
+            <NativeSelectOption value="name">{m.name()}</NativeSelectOption>
+            <NativeSelectOption value="stars">{m.star_count()}</NativeSelectOption>
           </NativeSelect>
         </label>
       </div>
@@ -275,7 +277,7 @@ export function ProfileStars({
               {row.description && <p>{row.description}</p>}
               <small>
                 {row.languages?.join(' · ')}{' '}
-                {row.modifiedAt && '更新於 ' + new Date(row.modifiedAt).toLocaleDateString()}
+                {row.modifiedAt && m.updated_at({ date: formatDate(row.modifiedAt) })}
               </small>
               <StarToggle
                 subject={subject}
@@ -285,7 +287,7 @@ export function ProfileStars({
               />
               {own && !!catalog.data?.length && (
                 <details>
-                  <summary>加入清單</summary>
+                  <summary>{m.add_to_list()}</summary>
                   {catalog.data.map((n) => (
                     <label key={n} className="flex items-center gap-2">
                       <Checkbox
@@ -315,7 +317,11 @@ export function ProfileStars({
           ))}
         </ul>
       ) : (
-        <p>{query.data.repositories?.length ? '沒有符合條件的星標。' : '尚無可見的星標儲存庫。'}</p>
+        <p>
+          {query.data.repositories?.length
+            ? m.no_matching_stars()
+            : m.no_visible_starred_repositories()}
+        </p>
       )}
     </section>
   )

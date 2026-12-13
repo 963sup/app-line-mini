@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery, queryOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -77,13 +78,13 @@ export function SourceInsights({
   renderIssue: (ownerId: string, repositoryId: string, number: number, title: string) => ReactNode
 }) {
   const query = useQuery(sourceInsightOptions(scope, section))
-  if (query.isPending) return <p role="status">載入來源洞察…</p>
+  if (query.isPending) return <p role="status">{m.loading_source_insights()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -91,14 +92,11 @@ export function SourceInsights({
   if (result.section === 'community')
     return (
       <section className="grid gap-3">
-        <p className="text-sm text-muted-foreground">
-          最近 14 個 UTC
-          日。參與活動只計已保留且有作者、建立時間的討論與留言；首次為目前可追溯的最早參與，不代表真正首次。匿名訪客尚無觀測來源。每日資料為已記錄的參與下限。
-        </p>
+        <p className="text-sm text-muted-foreground">{m.community_activity_scope()}</p>
         {(result.unknown > 0 || result.limited) && (
           <p role="status" className="text-xs text-muted-foreground">
-            歷史覆蓋不完整：缺少有效中繼資料 {result.unknown} 筆。
-            {result.limited ? '查詢已達候選上限。' : ''}
+            {m.incomplete_history_metadata()} {result.unknown} 筆。
+            {result.limited ? m.candidate_limit_reached() : ''}
           </p>
         )}
         <div className="grid gap-3 lg:grid-cols-2">
@@ -121,19 +119,13 @@ export function SourceInsights({
             unit="人"
           />
         </div>
-        <p className="text-xs text-muted-foreground">
-          瀏覽量「—」表示該日未記錄。資料達上限時不宣稱完整。
-        </p>
+        <p className="text-xs text-muted-foreground">{m.traffic_coverage()}</p>
       </section>
     )
   if (result.section === 'traffic')
     return (
       <section className="grid gap-3">
-        <p className="text-sm text-muted-foreground">
-          最近 14 個 UTC
-          日的已登入授權頁面瀏覽觀測；同一頁面請求於當日去重。每日不重複帳戶以日內識別計量，不跨日追蹤。尚未收集匿名瀏覽、下載、Clone
-          或外部來源。
-        </p>
+        <p className="text-sm text-muted-foreground">{m.traffic_observation_scope()}</p>
         <div className="grid gap-3 lg:grid-cols-2">
           <Series title="Views" rows={result.daily.map((d) => ({ day: d.day, value: d.views }))} />
           <Series
@@ -154,14 +146,14 @@ export function SourceInsights({
               ))}
             </ol>
           ) : (
-            <p>目前沒有已保存的瀏覽觀測。</p>
+            <p>{m.no_traffic_observations()}</p>
           )}
         </article>
         <p className="text-xs text-muted-foreground">
           「—」為未收集日；
           {result.daily.some((d) => d.limited)
-            ? '至少一日已達 1000 筆上限，顯示已記錄數而非完整流量。'
-            : '每日觀測上限 1000 筆。'}
+            ? m.daily_traffic_cap_reached()
+            : m.daily_observation_cap()}
         </p>
       </section>
     )
@@ -205,17 +197,14 @@ export function SourceInsights({
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-muted-foreground">目前沒有可讀的直接阻擋關係。</p>
+            <p className="text-sm text-muted-foreground">{m.no_readable_blockers()}</p>
           )}
         </article>
       )
     }
     return (
       <section className="grid gap-3">
-        <p className="text-sm text-muted-foreground">
-          直接 Issue 阻擋依賴；來源 Issue 阻擋目標
-          Issue。父子關係不混算。兩端須可讀，每個方向最多檢查 100 個候選，不宣稱完整或傳遞依賴。
-        </p>
+        <p className="text-sm text-muted-foreground">{m.direct_issue_dependency_scope()}</p>
         <div className="grid gap-3 lg:grid-cols-2">
           {list('Dependencies', result.dependencies)}
           {list('Dependents', result.dependents)}
@@ -227,11 +216,7 @@ export function SourceInsights({
     return (
       <section className="grid gap-3">
         <h3 className="font-semibold">Internal workflow performance</h3>
-        <p className="text-sm text-muted-foreground">
-          實際 Issue 關閉事件訂閱：近 168
-          小時觸發且已保存收據的執行。測量從事件到訂閱者開始，以及開始到收據持久化的時間；不等同
-          Runner 工作時間。
-        </p>
+        <p className="text-sm text-muted-foreground">{m.issue_closed_subscription_latency()}</p>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {[
             ['Measured runs', String(result.measured)],
@@ -288,10 +273,9 @@ export function SourceInsights({
           />
         </div>
         <p className="text-xs text-muted-foreground">
-          觀測嘗試的錯誤率只計實際訂閱投遞結果；未保存或尚未開始的嘗試不計入。不是終態 Run
-          失敗率、取消率或 Runner Job 時間。舊收據缺少開始時間時不納入耗時平均。
-          {result.attemptsLimited ? '本次嘗試最多 500 筆。' : ''}
-          {result.limited ? '本次最多統計 500 筆候選 Run。' : ''}
+          {m.delivery_error_rate_scope()}
+          {result.attemptsLimited ? m.attempt_limit() : ''}
+          {result.limited ? m.run_candidate_limit() : ''}
         </p>
       </section>
     )
@@ -299,8 +283,8 @@ export function SourceInsights({
     <section className="grid gap-3">
       <h3 className="font-semibold">Internal workflow usage</h3>
       <p className="text-sm text-muted-foreground">
-        近 168 小時已保存的 Issue 關閉訂閱 Run：{result.count} 筆；目前待投遞 {result.pending}{' '}
-        筆（不限制觸發期間）。
+        {m.recent_saved_issue_close_runs()}
+        {result.count} 筆；目前待投遞 {result.pending} 筆（不限制觸發期間）。
       </p>
       <dl className="grid grid-cols-2 gap-2">
         <div className="ui-panel">
@@ -319,8 +303,8 @@ export function SourceInsights({
         rows={result.daily.map((d) => ({ day: d.day, value: d.count }))}
       />
       <p className="text-xs text-muted-foreground">
-        內部工作流程與公開 Actions 目錄分列，不虛構 Runner 計費分鐘。
-        {result.limited ? '本次最多統計 500 筆候選 Run。' : ''}
+        {m.workflow_usage_description()}
+        {result.limited ? m.run_candidate_limit() : ''}
       </p>
     </section>
   )

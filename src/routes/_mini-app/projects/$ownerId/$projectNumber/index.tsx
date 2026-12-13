@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ProjectItemsPage } from '../../../../../app/pages/project/project-items-page'
 
@@ -45,7 +46,7 @@ function RoutePage() {
           params={params}
           search={{ ...search, item: undefined }}
         >
-          關閉詳情
+          {m.close_details()}
         </Link>
       }
       archiveLink={
@@ -54,7 +55,7 @@ function RoutePage() {
           params={params}
           search={{ archived: search.archived ? undefined : true }}
         >
-          {search.archived ? '查看所有項目' : '查看已封存項目'}
+          {search.archived ? m.view_all_items() : m.view_archived_items_alt()}
         </Link>
       }
       params={params}

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { ActionRunDetailPage } from '../../../../../../../../app/pages/repository/action-run-page'
 
@@ -19,7 +20,7 @@ function RoutePage() {
           params={{ ownerId, repositoryId }}
           search={search}
         >
-          返回 Actions
+          {m.back_actions()}
         </Link>
       }
     />

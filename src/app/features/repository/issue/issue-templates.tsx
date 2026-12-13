@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import * as v from 'valibot'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
@@ -128,7 +129,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
         }
       >
         <header className="col-span-full flex flex-wrap items-center justify-between gap-3">
-          <h1>工序模板</h1>
+          <h1>{m.procedure_template()}</h1>
           <Button
             size="sm"
             ref={newTemplateButton}
@@ -142,12 +143,12 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
               setEditing(!editing)
             }}
           >
-            {editing ? '收合編輯器' : '新增模板'}
+            {editing ? m.collapse_editor() : m.add_template()}
           </Button>
         </header>
         {save.isSuccess && !editing && (
           <p className="col-span-full" role="status">
-            模板已儲存。
+            {m.template_saved()}
           </p>
         )}
         <div
@@ -166,7 +167,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                 onClick={() => setShowRecognition(!showRecognition)}
                 disabled={recognition.isPending || save.isPending}
               >
-                從文件辨識
+                {m.recognize_from_document()}
               </Button>
               <div id={`${fieldId}-recognition`} hidden={!showRecognition} className="pt-3">
                 <form.Subscribe selector={(state) => state.isSubmitting}>
@@ -190,7 +191,9 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                     >
                       <FieldSet disabled={isSubmitting || recognition.isPending}>
                         <Field data-invalid={recognition.isError}>
-                          <FieldLabel htmlFor={`${fieldId}-document`}>工序文件</FieldLabel>
+                          <FieldLabel htmlFor={`${fieldId}-document`}>
+                            {m.procedure_document()}
+                          </FieldLabel>
                           <Input
                             id={`${fieldId}-document`}
                             name="document"
@@ -209,8 +212,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                             required
                           />
                           <FieldDescription id={`${fieldId}-document-help`}>
-                            PDF、JPEG、PNG 或 WebP，最多 3 MB。辨識時會將文件傳給
-                            OpenAI，結果會帶入下方表單。
+                            {m.procedure_document_extraction_notice()}
                           </FieldDescription>
                           {recognition.isError && (
                             <FieldError id={`${fieldId}-document-error`}>
@@ -219,7 +221,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                           )}
                         </Field>
                         <Button size="sm" variant="default" type="submit" className="w-fit">
-                          {recognition.isPending ? '辨識中…' : '辨識工序'}
+                          {recognition.isPending ? m.recognizing() : m.recognize_procedures()}
                         </Button>
                       </FieldSet>
                     </form>
@@ -250,7 +252,9 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                           const error = field.state.meta.errors[0]
                           return (
                             <Field data-invalid={!!error}>
-                              <FieldLabel htmlFor={`${fieldId}-name`}>模板名稱</FieldLabel>
+                              <FieldLabel htmlFor={`${fieldId}-name`}>
+                                {m.template_name()}
+                              </FieldLabel>
                               <Input
                                 ref={nameInput}
                                 id={`${fieldId}-name`}
@@ -281,7 +285,9 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                           const error = field.state.meta.errors[0]
                           return (
                             <Field data-invalid={!!error}>
-                              <FieldLabel htmlFor={`${fieldId}-titles`}>工序名稱</FieldLabel>
+                              <FieldLabel htmlFor={`${fieldId}-titles`}>
+                                {m.procedure_name()}
+                              </FieldLabel>
                               <Textarea
                                 ref={titlesInput}
                                 id={`${fieldId}-titles`}
@@ -299,8 +305,10 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                                 }
                               />
                               <FieldDescription id={`${fieldId}-titles-help`}>
-                                每行一道，依執行順序排列。已輸入{' '}
-                                {templateTitles(field.state.value).length} / {maxTitles} 道工序。
+                                {m.procedure_count_instruction({
+                                  count: templateTitles(field.state.value).length,
+                                  max: maxTitles,
+                                })}
                               </FieldDescription>
                               {error && (
                                 <FieldError id={`${fieldId}-titles-error`}>
@@ -318,7 +326,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                         className="min-h-11 w-fit"
                         disabled={isSubmitting}
                       >
-                        {isSubmitting ? '儲存中…' : '儲存模板'}
+                        {isSubmitting ? m.saving() : m.save_template()}
                       </Button>
                     </FieldGroup>
                   </FieldSet>
@@ -336,9 +344,9 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
           {query.status === 'error' ? (
             <FieldError>{failureText(query.error)}</FieldError>
           ) : query.status !== 'ready' ? (
-            <p role="status">載入模板…</p>
+            <p role="status">{m.loading_templates()}</p>
           ) : !templates.length ? (
-            <p className="text-sm text-muted-foreground">尚未儲存工序模板。</p>
+            <p className="text-sm text-muted-foreground">{m.procedure_template_not_saved()}</p>
           ) : (
             <Accordion className="border-y">
               {templates.map((template) => (

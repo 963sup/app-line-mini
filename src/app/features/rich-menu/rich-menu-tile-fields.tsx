@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useId } from 'react'
 import { icons } from '../../../infrastructure/integrations/line/messaging/rich-menu/artwork'
@@ -32,16 +33,16 @@ export function RichMenuTileFields({
   return (
     <Card className="min-w-0">
       <CardHeader>
-        <CardTitle>第 {index + 1} 格設定</CardTitle>
+        <CardTitle>{m.tile_settings_index({ index: index + 1 })}</CardTitle>
         <CardDescription>
-          熱區 {width} × {height} px · X {x} / Y {y}
+          {m.hotspot()} {width} × {height} px · X {x} / Y {y}
         </CardDescription>
       </CardHeader>
       <CardContent>
         <fieldset className="grid min-w-0 gap-3">
-          <legend className="sr-only">第 {index + 1} 格</legend>
+          <legend className="sr-only">{m.tile_index({ index: index + 1 })}</legend>
           <label className="grid gap-1.5 font-medium">
-            功能名稱
+            {m.feature_name()}
             <Input
               value={tile.title}
               maxLength={20}
@@ -49,7 +50,7 @@ export function RichMenuTileFields({
             />
           </label>
           <label className="grid gap-1.5 font-medium">
-            圖示
+            {m.icon()}
             <Input
               list={iconOptions}
               value={tile.icon}
@@ -63,7 +64,7 @@ export function RichMenuTileFields({
             </datalist>
           </label>
           <label className="grid gap-1.5 font-medium">
-            底色
+            {m.background_color()}
             <Input
               type="color"
               className="h-9 w-16 cursor-pointer px-1"
@@ -72,7 +73,7 @@ export function RichMenuTileFields({
             />
           </label>
           <label className="grid gap-1.5 font-medium">
-            點擊動作{' '}
+            {m.click_action()}{' '}
             <NativeSelect
               className="w-full"
               value={tile.kind}
@@ -83,13 +84,17 @@ export function RichMenuTileFields({
                 })
               }
             >
-              <NativeSelectOption value="message">傳送訊息</NativeSelectOption>
-              <NativeSelectOption value="uri">開啟網址</NativeSelectOption>
-              <NativeSelectOption value="alias">切換 Rich Menu</NativeSelectOption>
+              <NativeSelectOption value="message">{m.send_message()}</NativeSelectOption>
+              <NativeSelectOption value="uri">{m.open_url()}</NativeSelectOption>
+              <NativeSelectOption value="alias">{m.switch_rich_menu()}</NativeSelectOption>
             </NativeSelect>
           </label>
           <label className="grid gap-1.5 font-medium">
-            {tile.kind === 'uri' ? 'HTTPS 網址' : tile.kind === 'alias' ? '選單 Alias' : '訊息內容'}
+            {tile.kind === 'uri'
+              ? m.https_url()
+              : tile.kind === 'alias'
+                ? m.menu_alias()
+                : m.message_content()}
             <Input value={tile.value} onChange={(e) => edit({ value: e.target.value })} />
           </label>
         </fieldset>

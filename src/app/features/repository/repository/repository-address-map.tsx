@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { useEffect, useRef, useState } from 'react'
 import { coordinates } from '../../../../infrastructure/integrations/google-maps/coordinates'
@@ -114,25 +115,28 @@ export function RepositoryAddressMap({
   if (!browserKey || status === 'error')
     return (
       <p role="status">
-        {browserKey ? 'Google 地圖載入失敗。' : '站內 Google 地圖尚未設定。'}可開啟{' '}
+        {browserKey ? m.google_maps_failed() : m.google_maps_not_configured()}
+        {m.can_open()}{' '}
         <a
           className="underline"
           href="https://www.google.com/maps"
           target="_blank"
           rel="noreferrer"
         >
-          Google 地圖
+          {m.google_maps()}
         </a>{' '}
-        查找位置，再貼上地址或座標。
+        {m.find_location()}
       </p>
     )
 
   return (
     <div className="grid gap-2">
       <p role="status">
-        {status === 'loading' ? '正在載入地圖…' : selected || searchNotice || '點選地圖上的位置。'}
+        {status === 'loading'
+          ? m.loading_map()
+          : selected || searchNotice || m.select_map_location()}
       </p>
-      <div ref={container} className="h-80 w-full" aria-label="Google 地圖選址" />
+      <div ref={container} className="h-80 w-full" aria-label={m.google_maps_location()} />
       <Button
         size="sm"
         variant="default"
@@ -141,7 +145,7 @@ export function RepositoryAddressMap({
         disabled={!selected}
         onClick={() => onSelect(selected)}
       >
-        使用這個位置
+        {m.use_location()}
       </Button>
     </div>
   )

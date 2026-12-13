@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
@@ -38,11 +39,11 @@ export function ConvertDraftIssue({
       }}
     >
       <label>
-        目的 Repository 網址
+        {m.destination_repository_url()}
         <Input name="destination" required />
       </label>
       <Button type="submit" disabled={mutation.isPending}>
-        轉為 Issue
+        {m.convert_to_issue()}
       </Button>
       {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
     </form>

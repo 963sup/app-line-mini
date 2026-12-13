@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { Spinner } from '@/shadcn/components/ui/spinner'
 import { useId } from 'react'
@@ -41,9 +42,9 @@ export default function ProjectCreationDialog({
   return (
     <DialogContent showCloseButton={false} initialFocus={() => document.getElementById(fieldId)}>
       <DialogHeader>
-        <DialogTitle>建立專案</DialogTitle>
+        <DialogTitle>{m.create_project()}</DialogTitle>
         <DialogDescription>
-          {sidebarOwner ? `所屬帳戶：${sidebarOwner}` : '在目前帳戶建立專案。'}
+          {sidebarOwner ? `所屬帳戶：${sidebarOwner}` : m.create_project_current_account()}
         </DialogDescription>
       </DialogHeader>
       <form
@@ -61,7 +62,7 @@ export default function ProjectCreationDialog({
             }}
             children={(field) => (
               <Field data-invalid={field.state.meta.errors.length > 0}>
-                <FieldLabel htmlFor={fieldId}>專案名稱</FieldLabel>
+                <FieldLabel htmlFor={fieldId}>{m.project_name()}</FieldLabel>
                 <Input
                   id={fieldId}
                   name={field.name}
@@ -88,11 +89,15 @@ export default function ProjectCreationDialog({
         </FieldGroup>
         <DialogFooter>
           <Button type="button" variant="outline" disabled={saving} onClick={close}>
-            {retryTitle !== undefined ? '稍後確認' : '取消'}
+            {retryTitle !== undefined ? m.confirm_later() : m.cancel()}
           </Button>
           <Button type="submit" disabled={saving}>
             {saving && <Spinner data-icon="inline-start" aria-hidden="true" />}
-            {saving ? '建立中…' : retryTitle !== undefined ? '確認建立結果' : '建立專案'}
+            {saving
+              ? m.creating()
+              : retryTitle !== undefined
+                ? m.confirm_creation_result()
+                : m.create_project()}
           </Button>
         </DialogFooter>
       </form>

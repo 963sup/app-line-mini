@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Suspense, useState, type FormEvent, type ReactNode } from 'react'
 import {
   infiniteQueryOptions,
@@ -95,29 +96,39 @@ export function RepositoryCalendarEntries({
 
   return (
     <section aria-label={label + '操作'} className="grid gap-2">
-      <h3>{label}清單</h3>
-      {query.isPending && <p role="status">載入{label}…</p>}
+      <h3>
+        {label}
+        {m.list()}
+      </h3>
+      {query.isPending && (
+        <p role="status">
+          {m.load()}
+          {label}…
+        </p>
+      )}
       {operation === 'list' && query.isSuccess && rows.length === 0 && (
-        <p role="status">沒有{label}</p>
+        <p role="status">{m.no_named_items({ label })}</p>
       )}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {operation && change.isSuccess && <p role="status">{outcomes[change.data]}</p>}
       {operation && operation !== 'list' && canWrite === false && (
-        <p role="status">這個儲存庫目前無法執行此操作。</p>
+        <p role="status">{m.repository_operation_unavailable()}</p>
       )}
       {show('create') && canWrite && !draft && (
         <Button variant="outline" onClick={() => setDraft({ id: crypto.randomUUID() })}>
-          建立{label}
+          {m.create()}
+          {label}
         </Button>
       )}
       {canWrite && draft && (
         <form key={draft.id} className="grid gap-3" aria-label={label + '表單'} onSubmit={save}>
           <label>
-            名稱 <Input name="title" required maxLength={512} defaultValue={draft.current?.title} />
+            {m.name()}{' '}
+            <Input name="title" required maxLength={512} defaultValue={draft.current?.title} />
           </label>
           <label>
-            日期{' '}
+            {m.date()}{' '}
             <Input
               name="date"
               type="date"
@@ -127,7 +138,7 @@ export function RepositoryCalendarEntries({
           </label>
           <div className="flex gap-2">
             <Button type="submit" disabled={change.isPending}>
-              {draft.current ? '改期' : '建立'}
+              {draft.current ? m.reschedule() : m.create()}
             </Button>
             <Button
               type="button"
@@ -135,7 +146,7 @@ export function RepositoryCalendarEntries({
               disabled={change.isPending}
               onClick={() => setDraft(undefined)}
             >
-              返回
+              {m.back()}
             </Button>
           </div>
         </form>
@@ -145,8 +156,8 @@ export function RepositoryCalendarEntries({
           {rows.map((row) => (
             <li key={row.id} className="resource-list-row">
               <strong>{row.title}</strong>
-              <span>{row.date ?? '日期未定'}</span>
-              {row.completed && <span>已結案</span>}
+              <span>{row.date ?? m.date_undecided()}</span>
+              {row.completed && <span>{m.resolved()}</span>}
               {canWrite && !row.completed && (
                 <div className="flex flex-wrap gap-2">
                   {show('reschedule') && (
@@ -156,7 +167,7 @@ export function RepositoryCalendarEntries({
                       disabled={!!draft || change.isPending}
                       onClick={() => setDraft({ id: row.id, current: row })}
                     >
-                      編輯
+                      {m.edit()}
                     </Button>
                   )}
                   {show('cancel') && (
@@ -168,7 +179,7 @@ export function RepositoryCalendarEntries({
                         change.mutate({ ...scope, kind, id: row.id, action: 'cancel' })
                       }
                     >
-                      取消安排
+                      {m.cancel_schedule()}
                     </Button>
                   )}
                   {kind === 'reminder' && show('complete') && (
@@ -185,7 +196,7 @@ export function RepositoryCalendarEntries({
                         })
                       }
                     >
-                      結案
+                      {m.close_issue()}
                     </Button>
                   )}
                 </div>
@@ -200,7 +211,7 @@ export function RepositoryCalendarEntries({
           disabled={query.isFetchingNextPage}
           onClick={() => void query.fetchNextPage()}
         >
-          載入更多
+          {m.load_more()}
         </Button>
       )}
     </section>
@@ -208,11 +219,21 @@ export function RepositoryCalendarEntries({
 }
 
 const operationLabels = {
-  list: '查閱',
-  create: '建立',
-  reschedule: '改期',
-  cancel: '取消',
-  complete: '完成',
+  get list() {
+    return m.view()
+  },
+  get create() {
+    return m.create()
+  },
+  get reschedule() {
+    return m.reschedule()
+  },
+  get cancel() {
+    return m.cancel()
+  },
+  get complete() {
+    return m.issue_completed()
+  },
 } satisfies Record<Action, string>
 
 /** Mounts only the selected source operation and keeps resource selection with the caller. */
@@ -227,7 +248,7 @@ export function CalendarEntryOperationPicker({
   const operations = calendarEntryOperations[kind]
   return (
     <div className="grid gap-2">
-      <div className="flex flex-wrap gap-1" role="group" aria-label="日曆操作">
+      <div className="flex flex-wrap gap-1" role="group" aria-label={m.calendar_operations()}>
         {(Object.keys(operations) as Action[]).map((action) => {
           const id =
             action === 'complete' ? calendarEntryOperations.reminder.complete : operations[action]
@@ -246,7 +267,7 @@ export function CalendarEntryOperationPicker({
         })}
       </div>
       {selected && (
-        <Suspense key={selected} fallback={<p role="status">載入來源操作…</p>}>
+        <Suspense key={selected} fallback={<p role="status">{m.loading_source_operation()}</p>}>
           {render(selected)}
         </Suspense>
       )}

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Button } from '@/shadcn/components/ui/button'
 import { useState } from 'react'
@@ -51,7 +52,7 @@ export function ClimateTool() {
         }}
       >
         <label className="grid gap-1">
-          縣市
+          {m.county_city()}
           <NativeSelect name="county" defaultValue="臺北市">
             {counties.map((county) => (
               <NativeSelectOption key={county}>{county}</NativeSelectOption>
@@ -59,7 +60,7 @@ export function ClimateTool() {
           </NativeSelect>
         </label>
         <Button type="submit" disabled={busy}>
-          {busy ? '查詢中…' : '查詢預報'}
+          {busy ? m.querying() : m.query_forecast()}
         </Button>
       </form>
       {error && <p role="alert">{error}</p>}
@@ -76,7 +77,8 @@ export function ClimateTool() {
                 {period.start} ～ {period.end}
               </p>
               <p>
-                {period.weather} · {period.min}–{period.max} °C · 降雨機率 {period.rain}%
+                {period.weather} ·{' '}
+                {m.forecast_range({ min: period.min, max: period.max, rain: period.rain })}
               </p>
             </article>
           ))}

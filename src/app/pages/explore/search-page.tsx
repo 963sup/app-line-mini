@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import type { SearchHit, SearchSort } from '../../../contexts/explore/contracts/client'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
@@ -24,7 +25,7 @@ export function SearchPage({
     <>
       <header className="grid gap-2">
         <h1>Search</h1>
-        <p className="text-muted-foreground">以名稱查找帳戶、組織、程式庫與專案。</p>
+        <p className="text-muted-foreground">{m.search_entities_description()}</p>
       </header>
       <ResourceSearch
         subject={session.account.id}

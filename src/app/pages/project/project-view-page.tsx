@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { ProjectTableView, ViewForm } from '../../features/project'
 import { Button } from '@/shadcn/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
@@ -22,13 +23,13 @@ export function ProjectViewPage({
       <>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="min-w-0 flex-1 truncate rounded-lg border px-3 py-2 text-sm">
-            {view.filter ? '標題篩選：' + view.filter : '未設定標題篩選'}
+            {view.filter ? '標題篩選：' + view.filter : m.title_filter_not_set()}
           </div>
           {manage && (
             <Popover>
               <PopoverTrigger render={<Button variant="outline" />}>
                 <SlidersHorizontal aria-hidden />
-                視圖設定
+                {m.view_settings()}
               </PopoverTrigger>
               <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
                 <ViewForm
@@ -52,8 +53,8 @@ export function ProjectViewPage({
     )
   return (
     <section>
-      <h2>專案視圖</h2>
-      <p>找不到可存取的已儲存視圖。</p>
+      <h2>{m.project_view()}</h2>
+      <p>{m.saved_view_unavailable()}</p>
     </section>
   )
 }

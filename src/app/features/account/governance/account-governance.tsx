@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
@@ -40,10 +41,10 @@ export function AccountGovernance({
         client.invalidateQueries({ queryKey: accountDirectoryScope(subject) }),
       ]),
   })
-  if (query.isPending) return <p role="status">載入治理資料…</p>
+  if (query.isPending) return <p role="status">{m.loading_governance_data()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const data = query.data
-  if (data.status !== 'ok') return <p>需要帳戶管理權限。</p>
+  if (data.status !== 'ok') return <p>{m.account_management_required()}</p>
   if (view === 'owners')
     return (
       <ul>
@@ -72,7 +73,7 @@ export function AccountGovernance({
                     })
                   }
                 >
-                  {org.linkedTeams.includes(teamId) ? '解除指派' : '指派團隊'}
+                  {org.linkedTeams.includes(teamId) ? m.unassign() : m.assign_team()}
                 </Button>
               ) : org.linkedTeams.includes(teamId) ? (
                 ' · 已指派'
@@ -80,7 +81,7 @@ export function AccountGovernance({
           </li>
         ))}
       </ul>
-      {!data.organizations.length && <p>尚無所屬組織。</p>}
+      {!data.organizations.length && <p>{m.no_affiliated_organizations()}</p>}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </>
   )

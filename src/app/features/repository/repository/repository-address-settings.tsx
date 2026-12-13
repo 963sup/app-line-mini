@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { coordinates } from '../../../../infrastructure/integrations/google-maps/coordinates'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
@@ -78,9 +79,11 @@ export function RepositoryAddressSettings({
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
       {draft === undefined || archived ? (
         <div className="grid gap-2">
-          <p>{address ?? '未設定'}</p>
+          <p>{address ?? m.not_set()}</p>
           {field === 'address' && addressRadiusMeters !== undefined && (
-            <p className="text-sm text-muted-foreground">物理圍籬半徑 {addressRadiusMeters} 公尺</p>
+            <p className="text-sm text-muted-foreground">
+              {m.geofence_radius()} {addressRadiusMeters} {m.meters()}
+            </p>
           )}
           <Button
             size="sm"
@@ -108,7 +111,8 @@ export function RepositoryAddressSettings({
           }}
         >
           <label className="grid gap-2">
-            儲存庫{label}
+            {m.repository()}
+            {label}
             <Input
               autoFocus
               maxLength={512}
@@ -128,12 +132,12 @@ export function RepositoryAddressSettings({
                   disabled={change.isPending}
                   onCheckedChange={(checked) => setFenceEnabled(checked === true)}
                 />
-                啟用物理圍籬
+                {m.enable_geofence()}
               </label>
               {fenceEnabled && (
                 <>
                   <label className="grid gap-2">
-                    半徑（公尺）
+                    {m.radius_meters()}
                     <Input
                       type="number"
                       min={1}
@@ -144,18 +148,18 @@ export function RepositoryAddressSettings({
                     />
                   </label>
                   <label className="grid gap-2">
-                    圍籬中心（經緯度）
+                    {m.geofence_center()}
                     <Input
                       value={center}
                       maxLength={512}
-                      placeholder="例如 23.05, 120.20"
+                      placeholder={m.coordinates_example()}
                       disabled={change.isPending || mapOpen}
                       onChange={(event) => setCenter(event.target.value)}
                     />
                   </label>
                   {value && !coordinates(center.trim()) && (
                     <p className="text-sm text-muted-foreground">
-                      請從地圖確認圍籬中心，或輸入中心的經緯度。可關閉圍籬後先儲存地址。
+                      {m.geofence_location_instruction()}
                     </p>
                   )}
                 </>
@@ -169,7 +173,7 @@ export function RepositoryAddressSettings({
                 disabled={change.isPending}
                 onClick={() => setMapOpen(!mapOpen)}
               >
-                {mapOpen ? '關閉地圖' : '從地圖選址'}
+                {mapOpen ? m.close_map() : m.select_map_address()}
               </Button>
               {mapOpen && (
                 <RepositoryAddressMap
@@ -189,7 +193,10 @@ export function RepositoryAddressSettings({
               )}
             </>
           )}
-          <p className="text-sm text-muted-foreground">留空並儲存即可清除{label}。</p>
+          <p className="text-sm text-muted-foreground">
+            {m.clear_by_saving_empty()}
+            {label}。
+          </p>
           <div className="flex gap-2">
             <Button
               size="sm"
@@ -197,7 +204,8 @@ export function RepositoryAddressSettings({
               type="submit"
               disabled={mapOpen || change.isPending || unchanged || invalidFence}
             >
-              儲存{label}
+              {m.save()}
+              {label}
             </Button>
             <Button
               size="sm"
@@ -210,7 +218,7 @@ export function RepositoryAddressSettings({
                 setMapOpen(false)
               }}
             >
-              取消
+              {m.cancel()}
             </Button>
           </div>
         </form>

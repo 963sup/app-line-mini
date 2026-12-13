@@ -1,16 +1,17 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
 import { inboxOptions } from './inbox-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 
 export function UnreadSummary({ subject }: { subject: string }) {
   const query = useQuery(inboxOptions(subject, { view: 'inbox', unread: true }))
-  if (query.isFetching) return <p role="status">載入未讀通知…</p>
+  if (query.isFetching) return <p role="status">{m.loading_unread_notifications()}</p>
   if (query.isError)
     return (
       <p role="alert">
-        無法讀取通知。{' '}
+        {m.notification_read_failed()}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )

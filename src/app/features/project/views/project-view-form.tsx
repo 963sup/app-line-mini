@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
@@ -71,7 +72,7 @@ export function ViewForm({
       <form.Field name="name">
         {(field) => (
           <label>
-            視圖名稱
+            {m.view_name()}
             <Input
               name={field.name}
               aria-required="true"
@@ -88,7 +89,7 @@ export function ViewForm({
       <form.Field name="filter">
         {(field) => (
           <label>
-            視圖標題篩選
+            {m.view_title_filter()}
             <Input
               name={field.name}
               aria-invalid={!!field.state.meta.errors.length}
@@ -104,7 +105,7 @@ export function ViewForm({
       <form.Field name="sort">
         {(field) => (
           <label>
-            項目排序
+            {m.item_sort()}
             <NativeSelect
               name={field.name}
               value={field.state.value}
@@ -113,9 +114,9 @@ export function ViewForm({
                 if (v.is(viewFields.sort, value)) field.handleChange(value)
               }}
             >
-              <NativeSelectOption value="source">來源順序</NativeSelectOption>
-              <NativeSelectOption value="asc">標題升序</NativeSelectOption>
-              <NativeSelectOption value="desc">標題降序</NativeSelectOption>
+              <NativeSelectOption value="source">{m.source_order()}</NativeSelectOption>
+              <NativeSelectOption value="asc">{m.title_ascending()}</NativeSelectOption>
+              <NativeSelectOption value="desc">{m.title_descending()}</NativeSelectOption>
             </NativeSelect>
             {field.state.meta.errors[0] && (
               <span role="alert">{field.state.meta.errors[0].message}</span>
@@ -124,7 +125,7 @@ export function ViewForm({
         )}
       </form.Field>
       <Button type="submit" disabled={change.isPending}>
-        {current ? '儲存視圖' : '建立表格視圖'}
+        {current ? m.save_view() : m.create_table_view()}
       </Button>
       {current && (
         <Button
@@ -141,12 +142,12 @@ export function ViewForm({
               : setConfirm(true)
           }
         >
-          {confirm ? '確認刪除視圖' : '刪除視圖'}
+          {confirm ? m.confirm_delete_view() : m.delete_view()}
         </Button>
       )}
       {confirm && (
         <Button type="button" onClick={() => setConfirm(false)}>
-          取消刪除
+          {m.cancel_delete()}
         </Button>
       )}
       {change.isError && <p role="alert">{failureText(change.error)}</p>}

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ComponentProps } from 'react'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
 
@@ -31,16 +32,16 @@ export function ConversationToolsPage({
   repositoryScope,
 }: Pick<ComponentProps<typeof ToolsWorkspace>, 'view' | 'repositoryScope'>) {
   const session = useMiniAppContext()
-  if (!session) return <p>請先登入。</p>
+  if (!session) return <p>{m.sign_in_required()}</p>
   const subject = session.account.id
   return (
-    <Suspense fallback={<p role="status">載入業務操作…</p>}>
+    <Suspense fallback={<p role="status">{m.loading_business_operations()}</p>}>
       {view === 'calendar' && !repositoryScope && (
         <Appointments key={'appointments:' + subject} scope={{ ownerId: subject, subject }} />
       )}
       {view === 'tasks' && (
-        <section aria-label="個人待辦" className="ui-panel grid gap-3">
-          <h2>個人待辦</h2>
+        <section aria-label={m.personal_tasks()} className="ui-panel grid gap-3">
+          <h2>{m.personal_tasks()}</h2>
           <TaskList key={subject} scope={{ ownerId: subject, subject }} />
         </section>
       )}

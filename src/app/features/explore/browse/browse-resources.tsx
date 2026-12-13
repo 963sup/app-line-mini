@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { Compass } from 'lucide-react'
@@ -28,11 +29,11 @@ export function BrowseResources({
       return result
     },
   })
-  if (query.isPending) return <p role="status">載入公開程式庫…</p>
+  if (query.isPending) return <p role="status">{m.loading_public_repositories()}</p>
   const repositories = query.data?.pages.flatMap((page) => page.repositories) ?? []
   return (
-    <section aria-label="公開程式庫" className="grid gap-3">
-      <h2 className="text-lg font-semibold">公開程式庫</h2>
+    <section aria-label={m.public_repository()} className="grid gap-3">
+      <h2 className="text-lg font-semibold">{m.public_repository()}</h2>
       {repositories.length > 0 && (
         <ul className="resource-list">
           {repositories.map((hit) => (
@@ -52,7 +53,7 @@ export function BrowseResources({
               void (query.isFetchNextPageError ? query.fetchNextPage() : query.refetch())
             }
           >
-            重試
+            {m.retry()}
           </Button>
         </p>
       ) : repositories.length === 0 ? (
@@ -61,7 +62,7 @@ export function BrowseResources({
             <EmptyMedia variant="icon">
               <Compass />
             </EmptyMedia>
-            <EmptyTitle>目前沒有已發布的程式庫</EmptyTitle>
+            <EmptyTitle>{m.no_public_repositories()}</EmptyTitle>
           </EmptyHeader>
         </Empty>
       ) : (
@@ -72,7 +73,7 @@ export function BrowseResources({
             disabled={query.isFetching}
             onClick={() => void query.fetchNextPage()}
           >
-            {query.isFetchingNextPage ? '載入中…' : '載入更多'}
+            {query.isFetchingNextPage ? m.loading() : m.load_more()}
           </Button>
         )
       )}

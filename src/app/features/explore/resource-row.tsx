@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import {
   CircleDot,
   CircleCheck,
@@ -57,7 +58,7 @@ export function ResourceRow({
       </ItemContent>
       {content && (
         <Badge variant={content.closed ? 'secondary' : 'outline'}>
-          {content.closed ? '已關閉' : '開啟中'}
+          {content.closed ? msg.closed() : msg.opening()}
         </Badge>
       )}
     </Item>

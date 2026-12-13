@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
@@ -64,7 +65,7 @@ export function CreateProjectForm({
           }
         >
           <Plus />
-          建立第一個專案
+          {m.create_first_project()}
         </DialogTrigger>
       ) : (
         <DialogTrigger

@@ -1,3 +1,5 @@
+import { formatDate } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { ListFilter, Megaphone } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -21,7 +23,7 @@ const updates = [
   { commit: '67e8d61', date: '2026-12-11', title: '整理 Tools 與 Repository Pulse 的來源接線' },
   { commit: '785ee15', date: '2026-12-11', title: '收件匣共用查詢並減少 Issue 讀取' },
 ]
-const date = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'medium', timeZone: 'Asia/Taipei' })
+const date = (value: number) => formatDate(value, { dateStyle: 'medium', timeZone: 'Asia/Taipei' })
 
 type FeedProps = {
   repositoryId?: string
@@ -42,15 +44,15 @@ export function FeedPage(props: FeedProps) {
         ) : session.directory?.isError ? (
           <p role="alert">{failureText(session.directory.error)}</p>
         ) : owner ? (
-          <p>請選擇個人帳戶或組織以查看程式庫公告。</p>
+          <p>{m.select_account_announcements()}</p>
         ) : (
-          <p role="status">載入工作區…</p>
+          <p role="status">{m.loading_workspace()}</p>
         )}
       </section>
-      <aside aria-label="最新專案更新">
+      <aside aria-label={m.latest_project_updates()}>
         <Card>
           <CardHeader>
-            <CardTitle>最新專案更新</CardTitle>
+            <CardTitle>{m.latest_project_updates()}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-4">
             <ol className="grid gap-3 border-s ps-4">
@@ -69,7 +71,7 @@ export function FeedPage(props: FeedProps) {
               ))}
             </ol>
             <a className="text-sm text-muted-foreground hover:underline" href={history}>
-              查看更新紀錄 →
+              {m.view_changelog()}
             </a>
           </CardContent>
         </Card>
@@ -86,7 +88,7 @@ function RepositoryFeed({
   repositoryLink,
 }: FeedProps & { ownerId: string; subject: string }) {
   const directory = useRepositoryList(subject, ownerId)
-  if (directory.isPending) return <p role="status">載入程式庫…</p>
+  if (directory.isPending) return <p role="status">{m.loading_repository_alt()}</p>
   if (directory.isError) return <p role="alert">{failureText(directory.error)}</p>
   const repositories = directory.data?.repositories.filter((entry) => !entry.summaryOnly) ?? []
   const repository = repositoryId
@@ -96,19 +98,21 @@ function RepositoryFeed({
     return (
       <Empty>
         <EmptyHeader>
-          <EmptyTitle>目前沒有可讀取公告的程式庫</EmptyTitle>
+          <EmptyTitle>{m.no_announcement_repositories()}</EmptyTitle>
         </EmptyHeader>
       </Empty>
     )
   return (
     <>
       <label className="flex flex-wrap items-center gap-2 justify-self-end text-sm">
-        <ListFilter className="size-4" aria-hidden="true" /> 程式庫
+        <ListFilter className="size-4" aria-hidden="true" /> {m.repository_alt()}
         <NativeSelect
           value={repository?.id ?? ''}
           onChange={(event) => onRepository(event.currentTarget.value)}
         >
-          {!repository && <NativeSelectOption value="">選擇程式庫</NativeSelectOption>}
+          {!repository && (
+            <NativeSelectOption value="">{m.select_repository_alt()}</NativeSelectOption>
+          )}
           {repositories.map(({ id, name }) => (
             <NativeSelectOption key={id} value={id}>
               {name}
@@ -141,13 +145,13 @@ function AnnouncementCards({
   source: ReactNode
 }) {
   const query = useRepositoryAnnouncements({ ownerId, subject, repositoryId })
-  if (query.isPending) return <p role="status">載入已發布公告…</p>
+  if (query.isPending) return <p role="status">{m.loading_published_announcements()}</p>
   if (query.isError && !query.isFetchNextPageError) {
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -161,7 +165,7 @@ function AnnouncementCards({
       {!rows.length && (
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>尚無已發布公告</EmptyTitle>
+            <EmptyTitle>{m.no_published_announcements()}</EmptyTitle>
           </EmptyHeader>
         </Empty>
       )}
@@ -173,7 +177,7 @@ function AnnouncementCards({
                 <Megaphone aria-hidden="true" className="size-4" /> {source}
                 {row.publishedAt !== undefined && (
                   <time dateTime={new Date(row.publishedAt).toISOString()}>
-                    {date.format(row.publishedAt)}
+                    {date(row.publishedAt)}
                   </time>
                 )}
               </CardDescription>
@@ -196,10 +200,10 @@ function AnnouncementCards({
           onClick={() => void query.fetchNextPage()}
         >
           {query.isFetchingNextPage
-            ? '載入中…'
+            ? m.loading()
             : query.isFetchNextPageError
-              ? '重試'
-              : '載入更多公告'}
+              ? m.retry()
+              : m.load_more_announcements()}
         </Button>
       )}
     </div>

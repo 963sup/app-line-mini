@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
 import {
   communityStandards,
@@ -20,13 +21,13 @@ export function CommunityStandards({
   browse: ReactNode
 }) {
   const query = useQuery(versionOptions(scope))
-  if (query.isPending) return <p role="status">載入規範…</p>
+  if (query.isPending) return <p role="status">{m.loading_standards()}</p>
   if (query.isError)
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -36,12 +37,9 @@ export function CommunityStandards({
   const rows = communityStandards(commit, description)
   return (
     <section className="grid gap-3">
-      <p className="text-sm text-muted-foreground">
-        以目前描述及預設分支中的非空規範文字文件檢查。這是存在性檢查，不代表內容合規或已啟用模板。既有
-        Files／Wiki 尚未納入規範識別。
-      </p>
+      <p className="text-sm text-muted-foreground">{m.community_standards_scope()}</p>
       <p className="text-sm font-medium">
-        {rows.filter((r) => r.present).length} / {rows.length} 已存在
+        {rows.filter((r) => r.present).length} / {rows.length} {m.already_exists()}
       </p>
       <ul className="resource-list">
         {rows.map((row) => (
@@ -54,10 +52,10 @@ export function CommunityStandards({
             <span className="flex-1">{row.name}</span>
             <span>
               {row.present
-                ? '已存在'
+                ? m.already_exists()
                 : commit || row.name === 'Description'
-                  ? '未建立'
-                  : '尚未初始化'}
+                  ? m.not_created()
+                  : m.not_initialized()}
             </span>
           </li>
         ))}

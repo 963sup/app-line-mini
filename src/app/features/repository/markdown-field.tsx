@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { Button } from '@/shadcn/components/ui/button'
@@ -70,10 +71,10 @@ export function MarkdownField({
         aria-expanded={preview !== undefined}
         onClick={() => setPreview(preview === undefined ? (ref.current?.value ?? '') : undefined)}
       >
-        Markdown 預覽
+        {m.markdown_preview()}
       </Button>
       {preview !== undefined && (
-        <RepositoryMarkdown label="Markdown 預覽" content={value ?? preview} />
+        <RepositoryMarkdown label={m.markdown_preview()} content={value ?? preview} />
       )}
     </div>
   )

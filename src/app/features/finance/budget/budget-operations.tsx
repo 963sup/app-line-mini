@@ -1,3 +1,5 @@
+import { formatNumber } from '@/app/i18n/formatting'
+import * as m from '@/app/i18n/generated/messages.js'
 import * as v from 'valibot'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -18,14 +20,30 @@ export type FinancialTarget = {
 }
 type Action = BudgetInput['action']
 const labels: Record<Action, string> = {
-  create: '建立企業預算',
-  read: '查閱預算',
-  list: '下層預算清單',
-  adjust: '調整企業預算',
-  allocate: '撥配額度',
-  reclaim: '收回額度',
-  readHistorical: '查閱歷史額度',
-  recover: '回收凍結額度',
+  get create() {
+    return m.label_create_enterprise_budget()
+  },
+  get read() {
+    return m.label_view_budget()
+  },
+  get list() {
+    return m.label_subordinate_budgets()
+  },
+  get adjust() {
+    return m.label_adjust_enterprise_budget()
+  },
+  get allocate() {
+    return m.label_allocate_budget()
+  },
+  get reclaim() {
+    return m.label_reclaim_allocation()
+  },
+  get readHistorical() {
+    return m.label_view_historical_allocations()
+  },
+  get recover() {
+    return m.label_recover_frozen_allocation()
+  },
 }
 import { budgetQueryScope } from '../query-keys'
 
@@ -75,7 +93,7 @@ function BudgetAction({
     budget ?? (current.data && 'affiliationVersion' in current.data ? current.data : undefined)
   const parentBudget =
     parentQuery.data && 'budget' in parentQuery.data ? parentQuery.data.budget : undefined
-  if (!validScope) return <p>請選擇符合此操作的企業或下層預算範圍。</p>
+  if (!validScope) return <p>{m.select_budget_scope()}</p>
   function reread() {
     void current.refetch()
     if (childOnly) void parentQuery.refetch()
@@ -86,17 +104,17 @@ function BudgetAction({
     <section aria-label={labels[action]} className="ui-panel grid min-w-0 gap-3">
       {record && (
         <dl className="grid grid-cols-2 gap-2 text-sm">
-          <dt>核定容量</dt>
-          <dd>{record.capacity.toLocaleString()} P</dd>
-          <dt>下層撥配</dt>
-          <dd>{record.allocated.toLocaleString()} P</dd>
-          <dt>本層直接消耗</dt>
-          <dd>{record.consumed.toLocaleString()} P</dd>
-          <dt>可用預算</dt>
-          <dd>{result && 'available' in result ? result.available.toLocaleString() : '—'} P</dd>
-          <dt>版本</dt>
+          <dt>{m.approved_capacity()}</dt>
+          <dd>{formatNumber(record.capacity)} P</dd>
+          <dt>{m.child_allocation()}</dt>
+          <dd>{formatNumber(record.allocated)} P</dd>
+          <dt>{m.direct_consumption()}</dt>
+          <dd>{formatNumber(record.consumed)} P</dd>
+          <dt>{m.available_budget()}</dt>
+          <dd>{result && 'available' in result ? formatNumber(result.available) : '—'} P</dd>
+          <dt>{m.version()}</dt>
           <dd>{record.version}</dd>
-          <dt>歸附／所有權世代</dt>
+          <dt>{m.affiliation_ownership_generation()}</dt>
           <dd>
             {record.affiliationVersion} / {record.ownerGeneration}
           </dd>
@@ -104,7 +122,7 @@ function BudgetAction({
       )}
       {current.data && current.data.status !== 'ok' && (
         <p role="status">
-          {current.data.status === 'not-found' ? '此範圍尚無預算' : failureText(current.data)}
+          {current.data.status === 'not-found' ? m.no_budget_scope() : failureText(current.data)}
         </p>
       )}
       {
@@ -114,12 +132,12 @@ function BudgetAction({
           onClick={reread}
           disabled={current.isFetching || mutation.isPending}
         >
-          重新讀取預算
+          {m.reload_budget()}
         </Button>
       }
       {parentBudget && childOnly && (
         <p>
-          上層可用額度{' '}
+          {m.parent_available_capacity()}{' '}
           {parentQuery.data && 'available' in parentQuery.data ? parentQuery.data.available : '—'} P
           · 版本 {parentBudget.version}
         </p>
@@ -158,13 +176,11 @@ function BudgetAction({
           }}
         >
           {action === 'create' && (
-            <p className="text-sm text-muted-foreground">
-              建立後，此企業的新積分發放必須使用指定預算。
-            </p>
+            <p className="text-sm text-muted-foreground">{m.enterprise_budget_required()}</p>
           )}
           {
             <label className="grid gap-1">
-              Points 數量
+              {m.points_amount()}
               <Input
                 name="amount"
                 type="number"
@@ -197,9 +213,11 @@ function BudgetAction({
           </Button>
         </form>
       )}
-      {inputError && <p role="alert">請確認範圍、整數數量及版本。</p>}
+      {inputError && <p role="alert">{m.verify_scope_integer_version()}</p>}
       {mutation.variables && 'requestId' in mutation.variables && (
-        <p className="text-xs break-all">操作識別 {mutation.variables.requestId}</p>
+        <p className="text-xs break-all">
+          {m.operation_identifier()} {mutation.variables.requestId}
+        </p>
       )}
       {mutation.isError && (
         <>
@@ -208,13 +226,15 @@ function BudgetAction({
           </p>
           {mutation.variables && (
             <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
-              重送原操作
+              {m.replay_operation()}
             </Button>
           )}
         </>
       )}
       {mutation.data?.status === 'ok' && 'receipt' in mutation.data && (
-        <p role="status">操作已完成 · 回執 {mutation.data.receipt.requestId}</p>
+        <p role="status">
+          {m.operation_completed_receipt()} {mutation.data.receipt.requestId}
+        </p>
       )}
       {mutation.data && mutation.data.status !== 'ok' && (
         <p role="alert">{failureText(mutation.data)}</p>
@@ -314,9 +334,7 @@ function BudgetList({
   }
   return (
     <section className="ui-panel grid min-w-0 gap-3" aria-label={labels[action]}>
-      <p className="text-sm text-muted-foreground">
-        以實際父層撥配紀錄為準；版本及歸屬世代由系統帶入。
-      </p>
+      <p className="text-sm text-muted-foreground">{m.parent_allocation_source()}</p>
       {target.organizationId && (
         <Button
           type="button"
@@ -329,14 +347,14 @@ function BudgetList({
             changePage()
           }}
         >
-          {oldParent ? '使用現行組織預算' : '選擇歷史組織預算'}
+          {oldParent ? m.use_current_org_budget() : m.select_historical_org_budget()}
         </Button>
       )}
       {oldParent && (
         <>
           {root.data && 'records' in root.data && (
             <label className="grid gap-1">
-              原組織預算
+              {m.original_org_budget()}
               <NativeSelect
                 value={generation ?? ''}
                 onChange={(e) => {
@@ -345,7 +363,7 @@ function BudgetList({
                   changePage()
                 }}
               >
-                <NativeSelectOption value="">選擇原世代</NativeSelectOption>
+                <NativeSelectOption value="">{m.select_original_generation()}</NativeSelectOption>
                 {root.data.records
                   .filter((row) => row.budget.organizationId === target.organizationId)
                   .map(({ budget }) => (
@@ -353,7 +371,7 @@ function BudgetList({
                       key={budget.affiliationVersion}
                       value={budget.affiliationVersion}
                     >
-                      世代 {budget.affiliationVersion} · 核定 {budget.capacity} P
+                      {m.generation()} {budget.affiliationVersion} · 核定 {budget.capacity} P
                     </NativeSelectOption>
                   ))}
               </NativeSelect>
@@ -371,7 +389,7 @@ function BudgetList({
                 )
               }
             >
-              下一頁歷史組織
+              {m.next_historical_orgs_page()}
             </Button>
           )}
           {root.data && root.data.status !== 'ok' && <p role="alert">{failureText(root.data)}</p>}
@@ -387,9 +405,9 @@ function BudgetList({
         }}
         disabled={query.isFetching || mutation.isPending || (oldParent && generation === undefined)}
       >
-        查詢下層預算
+        {m.query_child_budgets()}
       </Button>
-      {query.isFetching && <p role="status">載入下層預算…</p>}
+      {query.isFetching && <p role="status">{m.loading_child_budgets()}</p>}
       {query.isError && <p role="alert">{failureText(query.error)}</p>}
       {query.data && query.data.status !== 'ok' && <p role="alert">{failureText(query.data)}</p>}
       {result && !historical && (
@@ -400,11 +418,11 @@ function BudgetList({
                 {row.budget.repositoryId ?? row.budget.organizationId}
               </p>
               <p>
-                核定 {row.budget.capacity} P · 下層 {row.budget.allocated} P · 本層直接消耗{' '}
-                {row.budget.consumed} P
+                {m.approved_amount()} {row.budget.capacity} P · 下層 {row.budget.allocated} P ·
+                本層直接消耗 {row.budget.consumed} P
               </p>
               <p>
-                可用 {row.available} P · 原世代 {row.budget.affiliationVersion}/
+                {m.available()} {row.available} P · 原世代 {row.budget.affiliationVersion}/
                 {row.budget.ownerGeneration}
               </p>
             </li>
@@ -413,7 +431,7 @@ function BudgetList({
       )}
       {result && historical && (
         <label className="grid gap-1">
-          原撥配紀錄
+          {m.original_allocation_record()}
           <NativeSelect
             value={selectedKey}
             disabled={mutation.isPending || mutation.isError}
@@ -422,7 +440,7 @@ function BudgetList({
               mutation.reset()
             }}
           >
-            <NativeSelectOption value="">選擇原撥配</NativeSelectOption>
+            <NativeSelectOption value="">{m.select_original_allocation()}</NativeSelectOption>
             {rows.map((row) => (
               <NativeSelectOption value={rowKey(row)} key={rowKey(row)}>
                 {row.budget.repositoryId ?? row.budget.organizationId} ·{' '}
@@ -432,7 +450,7 @@ function BudgetList({
           </NativeSelect>
         </label>
       )}
-      {result && rows.length === 0 && <p>此頁無直接撥配紀錄。</p>}
+      {result && rows.length === 0 && <p>{m.no_direct_allocations()}</p>}
       {selected && historical && (
         <form
           className="grid gap-2"
@@ -464,11 +482,11 @@ function BudgetList({
           }}
         >
           <p>
-            原核定 {selected.budget.capacity} P · 可用 {selected.available} P
+            {m.original_approval()} {selected.budget.capacity} P · 可用 {selected.available} P
           </p>
           {action === 'recover' && (
             <label className="grid gap-1">
-              Points 數量
+              {m.points_amount()}
               <Input
                 name="amount"
                 type="number"
@@ -493,12 +511,14 @@ function BudgetList({
       )}
       {mutation.data?.status === 'ok' && 'budget' in mutation.data && (
         <p role="status">
-          原核定 {mutation.data.budget.capacity} P · 可用 {mutation.data.available} P · 已消耗{' '}
-          {mutation.data.budget.consumed} P
+          {m.original_approval()} {mutation.data.budget.capacity} P · 可用 {mutation.data.available}{' '}
+          P · 已消耗 {mutation.data.budget.consumed} P
         </p>
       )}
       {mutation.data?.status === 'ok' && 'receipt' in mutation.data && (
-        <p role="status">操作已完成 · 回執 {mutation.data.receipt.requestId}</p>
+        <p role="status">
+          {m.operation_completed_receipt()} {mutation.data.receipt.requestId}
+        </p>
       )}
       {mutation.data && mutation.data.status !== 'ok' && (
         <p role="alert">{failureText(mutation.data)}</p>
@@ -508,7 +528,7 @@ function BudgetList({
           <p role="alert">{failureText(mutation.error)}</p>
           {mutation.variables && (
             <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
-              重送原操作
+              {m.replay_operation()}
             </Button>
           )}
         </>
@@ -521,7 +541,7 @@ function BudgetList({
             disabled={mutation.isPending || mutation.isError}
             onClick={() => void query.refetch()}
           >
-            重新讀取清單
+            {m.reload_list()}
           </Button>
         )}
         {after && (
@@ -531,7 +551,7 @@ function BudgetList({
             disabled={mutation.isPending || mutation.isError}
             onClick={() => changePage()}
           >
-            第一頁
+            {m.first_page()}
           </Button>
         )}
         {result?.nextCursor && (
@@ -541,7 +561,7 @@ function BudgetList({
             disabled={mutation.isPending || mutation.isError}
             onClick={() => changePage(result.nextCursor ?? undefined)}
           >
-            下一頁
+            {m.next_page()}
           </Button>
         )}
       </div>
@@ -563,8 +583,8 @@ export function BudgetOperations({
 }) {
   const [action, select] = useState<Action>()
   return (
-    <section className="grid min-w-0 gap-3" aria-label="預算操作">
-      <div role="group" aria-label="預算具名操作" className="flex flex-wrap gap-2">
+    <section className="grid min-w-0 gap-3" aria-label={m.budget_operations()}>
+      <div role="group" aria-label={m.budget_named_operations()} className="flex flex-wrap gap-2">
         {actions.map((intent) => (
           <Button
             key={intent}

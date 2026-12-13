@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import type { ComponentProps } from 'react'
 import { BrowseResources } from '../../features/explore'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
@@ -12,7 +13,7 @@ export function ExplorePage({
     <>
       <header className="grid gap-2">
         <h1>Explore</h1>
-        <p className="text-muted-foreground">發掘工作區內公開發布的程式庫。</p>
+        <p className="text-muted-foreground">{m.discover_public_repositories()}</p>
       </header>
       <BrowseResources subject={session.account.id} renderHit={renderHit} />
     </>

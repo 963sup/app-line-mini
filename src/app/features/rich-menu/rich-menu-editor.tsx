@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import {
   nativeMenus,
   workspaceMenuPages,
@@ -112,7 +113,7 @@ export function RichMenuEditor() {
   }
   return (
     <div className="grid min-w-0 gap-4">
-      <h1>Rich Menu 編輯器</h1>
+      <h1>{m.rich_menu_editor_en()}</h1>
       <div className="flex gap-2">
         <Button
           aria-pressed={native}
@@ -121,7 +122,7 @@ export function RichMenuEditor() {
             select(0)
           }}
         >
-          原生選單
+          {m.native_menu()}
         </Button>
         <Button
           aria-pressed={!native}
@@ -130,7 +131,7 @@ export function RichMenuEditor() {
             select(0)
           }}
         >
-          六格選單
+          {m.public_to_signed_in_users()}
         </Button>
       </div>
       {native && nativePreview.error && <p role="alert">{nativePreview.error}</p>}
@@ -180,16 +181,16 @@ export function RichMenuEditor() {
                 }
               }}
             >
-              儲存本機草稿
+              {m.save_local_draft()}
             </Button>
             <Button variant="outline" onClick={() => void exportMenu('source')}>
-              匯出專案設定
+              {m.export_project_settings()}
             </Button>
             <Button variant="outline" onClick={() => void exportMenu('png')}>
-              匯出 PNG
+              {m.export_png()}
             </Button>
             <Button variant="outline" onClick={() => void exportMenu('json')}>
-              匯出 LINE JSON
+              {m.export_line_json()}
             </Button>
           </div>
           <p role="status" className="empty:hidden mt-2 text-muted-foreground">

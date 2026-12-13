@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
 import { run } from '../../../routes/functions/points/points/points.functions'
 import { pointsScope } from './query-keys'
@@ -18,7 +19,7 @@ export function usePointsWallets(subject: string) {
 /** Direct Playground operation for the holder's own wallet discovery. */
 export function PointsWalletList({ subject }: { subject: string }) {
   const query = usePointsWallets(subject)
-  if (query.isPending) return <p role="status">載入積分帳戶…</p>
+  if (query.isPending) return <p role="status">{m.loading_points_account()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   return (
     <ul>

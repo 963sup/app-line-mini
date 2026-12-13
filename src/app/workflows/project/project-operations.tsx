@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -48,7 +49,7 @@ export function ProjectOperationScope({
   return (
     <div className="grid min-w-0 gap-3">
       <label>
-        專案所有者
+        {m.project_owner_zh()}
         <NativeSelect
           value={ownerId}
           onChange={(event) => {
@@ -64,23 +65,23 @@ export function ProjectOperationScope({
         </NativeSelect>
       </label>
       {directory.isError && <p role="alert">{failureText(directory.error)}</p>}
-      {directory.isPending && <p role="status">載入專案清單…</p>}
+      {directory.isPending && <p role="status">{m.loading_project_list()}</p>}
       {create && directory.isSuccess && (subject === ownerId || directory.data.canCreate) && (
         <CreateProjectForm
           key={ownerId}
           subject={subject}
           ownerId={ownerId}
-          label="建立專案"
+          label={m.create_project()}
           onCreated={async (number) => setNumber(number)}
         />
       )}
       <label>
-        目標專案
+        {m.target_project()}
         <NativeSelect
           value={selected?.number ?? ''}
           onChange={(event) => setNumber(Number(event.target.value) || undefined)}
         >
-          <NativeSelectOption value="">選擇專案</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_project()}</NativeSelectOption>
           {projects.map((project) => (
             <NativeSelectOption key={project.id} value={project.number}>
               {project.title}
@@ -117,9 +118,9 @@ function SelectedProject({
 }) {
   const query = useProjectList(subject, ownerId, { projectNumber: number })
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
-  if (query.isPending) return <p role="status">載入專案…</p>
+  if (query.isPending) return <p role="status">{m.loading_project()}</p>
   const project = query.data.projects.find((entry) => entry.number === number)
-  if (!project) return <p role="status">找不到可存取的專案。</p>
+  if (!project) return <p role="status">{m.project_unavailable()}</p>
   const manage = subject === ownerId || query.data.canCreate === true
   return render({ subject, ownerId, project, manage, clearSelection })
 }
@@ -143,12 +144,12 @@ export function ProjectLifecycleOperations({
   return (
     <div className="grid gap-2">
       <p>
-        #{project.number} {project.title} · {project.lifecycle?.closed ? '已關閉' : '開啟中'} ·{' '}
-        {project.visibility?.visible ? '公開' : '私人'}
+        #{project.number} {project.title} · {project.lifecycle?.closed ? m.closed() : m.opening()} ·{' '}
+        {project.visibility?.visible ? m.public_zh() : m.private_zh()}
       </p>
       {manage && (
         <>
-          <div className="flex flex-wrap gap-2" aria-label="專案操作">
+          <div className="flex flex-wrap gap-2" aria-label={m.project_operations()}>
             {(Object.keys(settings) as ProjectSettingsAction[]).map((action) => (
               <Button
                 key={action}
@@ -196,7 +197,7 @@ export function ProjectItemOperations({ subject, ownerId, project, manage }: Pro
             setArchived(!archived)
           }}
         >
-          {archived ? '查閱進行中項目' : '查閱封存項目'}
+          {archived ? m.view_active_items() : m.view_archived_items()}
         </Button>
       }
       fieldScope={manage ? scope : undefined}
@@ -236,7 +237,7 @@ export function ProjectItemOperations({ subject, ownerId, project, manage }: Pro
       }
       closeDetail={
         <Button variant="outline" onClick={() => setItemId(undefined)}>
-          關閉項目詳情
+          {m.close_item_details()}
         </Button>
       }
     />
@@ -252,7 +253,7 @@ export function ProjectViewOperations({ subject, ownerId, project, manage }: Pro
     <div className="grid min-w-0 gap-3">
       {manage && (
         <Button variant="outline" aria-expanded={create} onClick={() => setCreate(!create)}>
-          {create ? '收起新增視圖' : '新增視圖'}
+          {create ? m.collapse_add_view() : m.add_view()}
         </Button>
       )}
       {create && manage && (
@@ -265,9 +266,9 @@ export function ProjectViewOperations({ subject, ownerId, project, manage }: Pro
         />
       )}
       <label>
-        已儲存視圖
+        {m.saved_views()}
         <NativeSelect value={view?.id ?? ''} onChange={(event) => setViewId(event.target.value)}>
-          <NativeSelectOption value="">選擇視圖</NativeSelectOption>
+          <NativeSelectOption value="">{m.select_view()}</NativeSelectOption>
           {project.views?.map(({ id, name }) => (
             <NativeSelectOption key={id} value={id}>
               {name}

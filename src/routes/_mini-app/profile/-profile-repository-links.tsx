@@ -1,10 +1,11 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Link } from '@tanstack/react-router'
 import type { ProfileRepositoryLinks } from '../../../app/pages/profile/profile-repository-overview'
 
 export const profileRepositoryLinks: ProfileRepositoryLinks = {
   viewAll: (ownerId) => (
     <Link to="/repositories/$ownerId" params={{ ownerId }}>
-      查看全部
+      {m.view_all()}
     </Link>
   ),
   renderRepository: (ownerId, repo) => (

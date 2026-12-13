@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { GlobalResource, ResourceView } from '../../../../contexts/explore/contracts/client'
@@ -34,7 +35,7 @@ export function GlobalResources({
   if (query.isFetching)
     return (
       <p role="status" className="flex items-center gap-2">
-        <Spinner aria-hidden="true" /> 載入資源中…
+        <Spinner aria-hidden="true" /> {m.loading_resources()}
       </p>
     )
   if (query.isError)
@@ -42,7 +43,7 @@ export function GlobalResources({
       <p role="alert">
         {failureText(query.error)}{' '}
         <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-          重試
+          {m.retry()}
         </Button>
       </p>
     )
@@ -51,9 +52,9 @@ export function GlobalResources({
   const visible = preview ? items.slice(0, 5) : items
   return (
     <div className="grid gap-2">
-      {coverage === 'unavailable' && <p role="alert">部分來源無法讀取。</p>}
+      {coverage === 'unavailable' && <p role="alert">{m.partial_sources_unavailable()}</p>}
       {preview && nextCursor && coverage !== 'unavailable' && (
-        <p className="text-sm text-muted-foreground">可在完整清單繼續查詢。</p>
+        <p className="text-sm text-muted-foreground">{m.continue_full_list()}</p>
       )}
       {visible.length ? (
         <ul className="resource-list">
@@ -73,26 +74,26 @@ export function GlobalResources({
       ) : coverage === 'complete' ? (
         <Empty>
           <EmptyHeader>
-            <EmptyTitle>沒有符合條件的資源</EmptyTitle>
+            <EmptyTitle>{m.no_matching_resources()}</EmptyTitle>
           </EmptyHeader>
         </Empty>
       ) : coverage === 'continuing' && !preview ? (
-        <p>此頁沒有符合項目，可繼續查詢。</p>
+        <p>{m.no_items_continue_search()}</p>
       ) : null}
       <div className="flex flex-wrap gap-2">
         {!preview && pages.length > 1 && (
           <Button variant="outline" onClick={() => setPages(pages.slice(0, -1))}>
-            上一頁
+            {m.previous_page()}
           </Button>
         )}
         {coverage === 'unavailable' && (
           <Button variant="outline" onClick={() => void query.refetch()}>
-            重試本頁
+            {m.retry_page()}
           </Button>
         )}
         {!preview && nextCursor && coverage !== 'unavailable' && (
           <Button variant="outline" onClick={() => setPages((current) => [...current, nextCursor])}>
-            下一頁
+            {m.next_page()}
           </Button>
         )}
       </div>

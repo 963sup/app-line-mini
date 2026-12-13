@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -28,7 +29,7 @@ function ProjectDisclosure({
   const [expanded, setExpanded] = useState(initiallyExpanded)
   return (
     <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
-      <summary>{props.project.title} 的內容</summary>
+      <summary>{m.project_contents({ name: props.project.title })}</summary>
       {expanded && <ProjectDisclosureContents {...props} observeOnly={initiallyExpanded} />}
     </details>
   )
@@ -46,17 +47,17 @@ function ProjectDisclosureContents({ observeOnly, ...props }: Props & { observeO
         {failureText(query.error)}{' '}
         {!observeOnly && (
           <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-            重試
+            {m.retry()}
           </Button>
         )}
       </p>
     )
-  if (query.isPending) return <p role="status">載入專案內容中…</p>
+  if (query.isPending) return <p role="status">{m.loading_project_content()}</p>
   const project = query.data?.projects[0]
   return project ? (
     <ProjectContents {...props} project={project} />
   ) : (
-    <p role="status">找不到可存取的專案。</p>
+    <p role="status">{m.project_unavailable()}</p>
   )
 }
 
@@ -97,7 +98,7 @@ function ProjectContents({ project, subject, ownerId, canCreate }: Props) {
                         })
                       }
                     >
-                      從 Project 移除
+                      {m.remove_from_project()}
                     </Button>
                   )}
                 </>

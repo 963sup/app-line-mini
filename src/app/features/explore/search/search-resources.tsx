@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useFormatForAria } from '@tanstack/react-hotkeys'
@@ -51,24 +52,24 @@ export function ResourceSearch({
   const matches = query.data?.filter((hit) => !selectedKind || hit.kind === selectedKind)
   const hits = options && matches ? sortSearchHits(matches, term, options.sort) : matches
   return (
-    <div role="region" className="grid min-w-0 gap-4" aria-label="搜尋資源">
+    <div role="region" className="grid min-w-0 gap-4" aria-label={m.search_resources()}>
       <SearchForm
         key={JSON.stringify([subject, ownerId, kind])}
         term={term}
         live={live}
-        label={kind === 'account' ? '帳戶名稱' : '帳戶、儲存庫或專案名稱'}
+        label={kind === 'account' ? m.account_name() : m.account_repo_project_name()}
         onSearch={onSearch}
         refetch={() => void query.refetch()}
       />
       {options && <SearchTools key={subject} subject={subject} term={term} options={options} />}
       {term &&
         (query.isFetching ? (
-          <p role="status">搜尋中…</p>
+          <p role="status">{m.searching()}</p>
         ) : query.isError ? (
           <p role="alert">
             {failureText(query.error)}
             <Button size="sm" variant="outline" onClick={() => void query.refetch()}>
-              重試
+              {m.retry()}
             </Button>
           </p>
         ) : hits?.length ? (
@@ -85,8 +86,8 @@ export function ResourceSearch({
         ) : (
           <Empty>
             <EmptyHeader>
-              <EmptyTitle>沒有可存取的符合項目</EmptyTitle>
-              <EmptyDescription>試試縮短關鍵字或變更資源類型。</EmptyDescription>
+              <EmptyTitle>{m.no_accessible_matches()}</EmptyTitle>
+              <EmptyDescription>{m.search_try_shorter()}</EmptyDescription>
             </EmptyHeader>
           </Empty>
         ))}
@@ -167,7 +168,7 @@ function SearchForm({
           }}
         />
       </label>
-      <Button type="submit">搜尋</Button>
+      <Button type="submit">{m.search_button()}</Button>
     </form>
   )
 }

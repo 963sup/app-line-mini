@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute } from '@tanstack/react-router'
 import { PointsPage } from '../../../app/pages/points/points-page'
 import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
@@ -28,9 +29,10 @@ function PointsRoute() {
   const navigate = Route.useNavigate()
   if (!session) return null
   const directory = session.directory
-  if (directory?.isPending || directory?.isPlaceholderData) return <p role="status">載入帳戶…</p>
+  if (directory?.isPending || directory?.isPlaceholderData)
+    return <p role="status">{m.loading_account()}</p>
   if (directory?.isError || directory?.data?.state !== 'ready')
-    return <p role="alert">無法取得帳戶資格。</p>
+    return <p role="alert">{m.account_eligibility_unavailable()}</p>
   const accounts = directory.data.accounts
   // Old organization links resolve current affiliation, or open a legacy-only account.
   const old = accounts.find(({ id }) => id === organization)

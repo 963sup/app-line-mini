@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { Input } from '@/shadcn/components/ui/input'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -39,7 +40,8 @@ export function TeamSettings({
       ]),
   })
   if (owner.isError) return <p role="alert">{failureText(owner.error)}</p>
-  if (!owner.data) return <p>{owner.isPending ? '載入權限中…' : '需要組織管理權限。'}</p>
+  if (!owner.data)
+    return <p>{owner.isPending ? m.loading_permissions() : m.org_management_required()}</p>
   return (
     <>
       <form
@@ -52,11 +54,11 @@ export function TeamSettings({
         }}
       >
         <label>
-          團隊名稱
+          {m.team_name()}
           <Input key={team.name} defaultValue={team.name} name="name" required maxLength={120} />
         </label>
         <Button type="submit" disabled={change.isPending}>
-          儲存名稱
+          {m.save_name()}
         </Button>
       </form>
       <form
@@ -73,7 +75,7 @@ export function TeamSettings({
             name="parent"
             defaultValue={team.parentTeamId ?? ''}
           >
-            <NativeSelectOption value="">無父團隊</NativeSelectOption>
+            <NativeSelectOption value="">{m.no_parent_team()}</NativeSelectOption>
             {teams
               .filter((t) => t.ownerAccountId === accountId && t.id !== team.id)
               .map((t) => (
@@ -84,17 +86,17 @@ export function TeamSettings({
           </NativeSelect>
         </label>
         <Button type="submit" disabled={change.isPending}>
-          儲存父團隊
+          {m.save_parent_team()}
         </Button>
       </form>
       <details>
-        <summary>刪除團隊</summary>
+        <summary>{m.delete_team()}</summary>
         <Button
           variant="outline"
           disabled={change.isPending}
           onClick={() => change.mutate({ action: 'delete' })}
         >
-          確認刪除團隊
+          {m.confirm_delete_team()}
         </Button>
       </details>
       {change.isError && <p role="alert">{failureText(change.error)}</p>}

@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { lazy } from 'react'
 import { isInboxCursor } from '../../../contexts/notification/contracts/client'
 import type {
@@ -66,13 +67,13 @@ function RoutePage() {
       renderFilter={renderFilter}
       renderRepository={(ownerId, repositoryId) => (
         <Link to="/repositories/$ownerId/$repositoryId" params={{ ownerId, repositoryId }}>
-          開啟儲存庫
+          {m.open_repository()}
         </Link>
       )}
       renderAcceptedTarget={(ownerId, repositoryId) =>
         repositoryId ? (
           <Link to="/repositories/$ownerId/$repositoryId" params={{ ownerId, repositoryId }}>
-            開啟 Repository
+            {m.open_repo_en()}
           </Link>
         ) : ownerId.startsWith('organization:') ? (
           <Link
@@ -80,7 +81,7 @@ function RoutePage() {
             params={{ organizationId: ownerId }}
             search={{ workspace: ownerId }}
           >
-            開啟組織
+            {m.open_organization()}
           </Link>
         ) : (
           <Link
@@ -88,7 +89,7 @@ function RoutePage() {
             params={{ enterpriseId: ownerId }}
             search={{ workspace: ownerId }}
           >
-            開啟企業
+            {m.open_enterprise()}
           </Link>
         )
       }
@@ -139,7 +140,7 @@ function RoutePage() {
       )}
       lineSettings={
         <Link to="/profile" search={{ tab: 'settings' }}>
-          開啟個人設定
+          {m.open_personal_settings()}
         </Link>
       }
     />

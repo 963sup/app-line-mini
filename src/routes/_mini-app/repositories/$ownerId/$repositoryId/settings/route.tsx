@@ -1,3 +1,4 @@
+import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { RepositorySettingsPage } from '../../../../../../app/pages/repository/repository-settings-page'
 
@@ -38,7 +39,7 @@ function RoutePage() {
             search={{ panel: 'address' }}
             aria-current={panel === 'address' ? 'page' : undefined}
           >
-            地址
+            {m.address_field()}
           </Link>
         </nav>
       }
