@@ -54,6 +54,8 @@ import {
   canLinkRepository,
   changeFieldDefinition,
   defaultStatusField,
+  initialFieldValues,
+  projectFieldValues,
   sameFieldOption,
   validFieldValue,
   validProjectField,
@@ -224,10 +226,13 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               queryDocuments(transaction, links.where('projectId', '==', doc.id)),
             ])
             const fields = fieldDocs.flatMap((field) => {
-              const { retired, ...definition } = field.data() as ProjectFieldDefinition
+              const {
+                retired,
+                retiredOptionIds: _,
+                ...definition
+              } = field.data() as ProjectFieldDefinition
               return retired ? [] : [definition]
             })
-            const fieldIds = new Set(fields.map(({ id }) => id))
             const views: ProjectViewSummary[] = viewDocs.flatMap((view) => {
               const { retired, ...fields } = view.data() as Omit<ProjectViewSummary, 'id'> & {
                 retired?: boolean
@@ -258,7 +263,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               )
               for (const { id, item } of page) {
                 const target = item.archived ? archivedItems : items
-                const fieldValues = item.fieldValues?.filter(({ fieldId }) => fieldIds.has(fieldId))
+                const fieldValues = item.fieldValues && projectFieldValues(fields, item.fieldValues)
                 if (item.kind === 'draft') {
                   if (item.deleted) continue
                   target.push({
@@ -379,7 +384,16 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                 current.get('title') === title && !!item && !(item.kind === 'draft' && item.deleted)
               )
             }
-            transaction.create(reference, { kind: 'draft', title } satisfies ProjectItemDocument)
+            const fieldValues = initialFieldValues(
+              (await queryDocuments(transaction, project.collection('fields'))).map(
+                (doc) => doc.data() as ProjectFieldDefinition,
+              ),
+            )
+            transaction.create(reference, {
+              kind: 'draft',
+              title,
+              ...(fieldValues.length && { fieldValues }),
+            } satisfies ProjectItemDocument)
             transaction.create(receipt, { title })
             return true
           },
@@ -503,6 +517,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                   existing.name === command.field.name &&
                   existing.kind === command.field.kind &&
                   existing.role === command.field.role &&
+                  (existing.defaultOptionId ?? null) === (command.field.defaultOptionId ?? null) &&
                   existing.options.length === command.field.options.length &&
                   existing.options.every((option, index) =>
                     sameFieldOption(option, command.field.options[index]),
@@ -741,7 +756,16 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               const linked = (await transaction.get(link)).get('itemId')
               if (typeof linked === 'string') return linked
               const item = items.doc()
-              transaction.create(item, { kind: 'issue', issueId } satisfies ProjectItemDocument)
+              const fieldValues = initialFieldValues(
+                (await queryDocuments(transaction, project.collection('fields'))).map(
+                  (doc) => doc.data() as ProjectFieldDefinition,
+                ),
+              )
+              transaction.create(item, {
+                kind: 'issue',
+                issueId,
+                ...(fieldValues.length && { fieldValues }),
+              } satisfies ProjectItemDocument)
               transaction.create(link, { itemId: item.id })
               return item.id
             },

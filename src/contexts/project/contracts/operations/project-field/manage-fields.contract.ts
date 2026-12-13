@@ -11,6 +11,7 @@ const definition = {
   id: fieldId,
   name,
   role: v.optional(v.literal('status')),
+  defaultOptionId: v.optional(v.nullable(fieldId)),
   kind: v.picklist(['text', 'number', 'date', 'single-select', 'iteration']),
   options: v.pipe(
     v.array(
@@ -42,6 +43,8 @@ const update = {
     fieldId,
     name,
     options: definition.options,
+    defaultOptionId: definition.defaultOptionId,
+    removeOptionIds: v.optional(v.pipe(v.array(fieldId), v.maxLength(50))),
     expectedVersion: version,
   }),
 } as const

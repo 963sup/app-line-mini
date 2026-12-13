@@ -5,6 +5,8 @@ export interface ProjectField {
   name: string
   kind: ProjectFieldKind
   role?: 'status'
+  /** Applied once, when a new Item is created or included. */
+  defaultOptionId?: string | null
   options: { id: string; name: string; startOn?: string; endOn?: string }[]
   /** Absent on legacy definitions, whose initial revision is zero. */
   version?: number
@@ -70,6 +72,9 @@ export function validProjectField(field: ProjectField) {
     field.name.trim() === field.name &&
     field.name.length > 0 &&
     field.name.length <= 128 &&
+    (field.defaultOptionId == null ||
+      (field.kind === 'single-select' &&
+        field.options.some((option) => option.id === field.defaultOptionId))) &&
     validPeriods(field) &&
     (field.kind === 'single-select' || field.kind === 'iteration'
       ? field.options.length > 0 &&
@@ -103,10 +108,17 @@ export function validFieldValue(field: ProjectField, value: ProjectFieldValue['v
 }
 
 /** A retired field keeps its identity so delayed create/value commands cannot resurrect it. */
-export type ProjectFieldDefinition = ProjectField & { retired?: true }
+export type ProjectFieldDefinition = ProjectField & { retired?: true; retiredOptionIds?: string[] }
 
 export type FieldDefinitionChange =
-  | { action: 'update'; name: string; options: ProjectField['options']; expectedVersion: number }
+  | {
+      action: 'update'
+      name: string
+      options: ProjectField['options']
+      expectedVersion: number
+      defaultOptionId?: string | null
+      removeOptionIds?: string[]
+    }
   | { action: 'delete'; expectedVersion: number }
 
 /** Checks immutable identity and stable option references, and recognizes exact immediate replays. */
@@ -122,15 +134,91 @@ export function changeFieldDefinition(
       : undefined
   }
   if (current.retired) return
-  const next = { ...current, name: command.name, options: command.options }
-  if (!validProjectField(next)) return
-  // Removing an option requires a separate reference-retirement policy; never rebind an ID.
-  if (current.options.some((option) => !next.options.some(({ id }) => id === option.id))) return
+  const retired = new Set(current.retiredOptionIds ?? [])
+  const removed = current.options
+    .filter((option) => !command.options.some(({ id }) => id === option.id))
+    .map(({ id }) => id)
+  const explicit = new Set(command.removeOptionIds ?? [])
+  if (
+    removed.some((id) => !explicit.has(id)) ||
+    [...explicit].some((id) => !removed.includes(id) && !retired.has(id))
+  )
+    return
+  if (command.options.some((option) => retired.has(option.id))) return
+  const defaultOptionId =
+    command.defaultOptionId !== undefined
+      ? command.defaultOptionId
+      : current.defaultOptionId && !removed.includes(current.defaultOptionId)
+        ? current.defaultOptionId
+        : null
+  const next = {
+    ...current,
+    name: command.name,
+    options: command.options,
+    ...(current.defaultOptionId !== undefined || command.defaultOptionId !== undefined
+      ? { defaultOptionId }
+      : {}),
+    ...(removed.length ? { retiredOptionIds: [...retired, ...removed] } : {}),
+  }
+  // Bound durable retired identities independently of the active option limit.
+  if ((next.retiredOptionIds?.length ?? 0) > 1000 || !validProjectField(next)) return
   const unchanged =
     current.name === next.name &&
+    (current.defaultOptionId ?? null) === (next.defaultOptionId ?? null) &&
+    removed.length === 0 &&
     current.options.length === next.options.length &&
     current.options.every((option, index) => sameFieldOption(option, next.options[index]))
   if (version === command.expectedVersion + 1 && unchanged) return current
   if (version !== command.expectedVersion) return
   return unchanged ? current : { ...next, version: version + 1 }
+}
+
+/** Default values are captured once; definition edits never backfill existing Items. */
+export function initialFieldValues(fields: readonly ProjectFieldDefinition[]): ProjectFieldValue[] {
+  return fields.flatMap((field) =>
+    !field.retired && field.defaultOptionId && validFieldValue(field, field.defaultOptionId)
+      ? [{ fieldId: field.id, value: field.defaultOptionId, version: 1 }]
+      : [],
+  )
+}
+
+/** Retired option references become unset without losing the item's version or reusing option IDs. */
+export function projectFieldValues(
+  fields: readonly ProjectField[],
+  values: readonly ProjectFieldValue[],
+): ProjectFieldValue[] {
+  const definitions = new Map(fields.map((field) => [field.id, field]))
+  return values.flatMap((value) => {
+    const field = definitions.get(value.fieldId)
+    return field ? [validFieldValue(field, value.value) ? value : { ...value, value: null }] : []
+  })
+}
+
+/** Generate explicit, contiguous inclusive date ranges with caller-provided stable identities. */
+export function generateIterationOptions(
+  startOn: string,
+  durationDays: number,
+  ids: readonly string[],
+  firstNumber = 1,
+): ProjectField['options'] {
+  if (
+    !validDate(startOn) ||
+    !Number.isSafeInteger(durationDays) ||
+    durationDays < 1 ||
+    durationDays > 366 ||
+    ids.length < 1 ||
+    ids.length > 50
+  )
+    return []
+  const day = 86_400_000
+  const start = Date.parse(startOn + 'T00:00:00Z')
+  const result = ids.map((id, index) => ({
+    id,
+    name: 'Iteration ' + (firstNumber + index),
+    startOn: new Date(start + index * durationDays * day).toISOString().slice(0, 10),
+    endOn: new Date(start + ((index + 1) * durationDays - 1) * day).toISOString().slice(0, 10),
+  }))
+  return result.every((period) => validDate(period.startOn) && validDate(period.endOn))
+    ? result
+    : []
 }

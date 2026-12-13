@@ -3,6 +3,7 @@ import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
 import { manageFields } from '../../../application/commands/project-field/manage-fields.ts'
+import { generateIterationOptions } from '../../../domain/project-field/project-field.ts'
 import type { FieldAction } from '../../../application/ports/out/project-field/manage-fields.ts'
 import * as v from 'valibot'
 import { contract } from '../../../contracts/operations/project/list-my-projects.contract.ts'
@@ -431,4 +432,164 @@ test('Iteration periods keep stable identity and reject overlap or invalid value
   v.parse(contract.output, { status: 'ok', projects: [project] })
   assert.equal(project?.fields?.find((field) => field.id === 'sprint')?.options[0]?.name, 'Renamed')
   assert.equal(project?.items[0]?.fieldValues?.[0]?.value, 's1')
+})
+
+test('iteration generation produces inclusive non-overlapping periods and retired IDs stay invalid', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreProjects(db)
+  const scope = { ownerId: 'actor', ownerVersion: null }
+  await db.doc('users/actor').set({ displayName: 'actor' })
+  await store.create('actor', 'p', 'plan')
+  const periods = generateIterationOptions('2028-02-27', 3, ['s1', 's2', 's3'])
+  assert.deepEqual(
+    periods.map(({ startOn, endOn }) => [startOn, endOn]),
+    [
+      ['2028-02-27', '2028-02-29'],
+      ['2028-03-01', '2028-03-03'],
+      ['2028-03-04', '2028-03-06'],
+    ],
+  )
+  assert.deepEqual(generateIterationOptions('2027-02-29', 3, ['x']), [])
+  const write = store.writeField('actor', scope)
+  assert.equal(
+    await write({
+      action: 'create',
+      projectId: 'p',
+      field: { id: 'sprint', name: 'Sprint', kind: 'iteration', options: periods },
+    }),
+    true,
+  )
+  const id = await store.createDraft(
+    'actor',
+    scope,
+  )({ projectId: 'p', title: 'Work', requestId: 'work' })
+  assert.ok(id)
+  assert.equal(
+    await write({
+      action: 'setValue',
+      projectId: 'p',
+      itemId: id,
+      fieldId: 'sprint',
+      value: 's1',
+      expectedVersion: 0,
+    }),
+    true,
+  )
+  const update: Extract<FieldAction, { action: 'update' }> = {
+    action: 'update',
+    projectId: 'p',
+    fieldId: 'sprint',
+    name: 'Sprint',
+    options: periods.slice(1),
+    removeOptionIds: ['s1'],
+    expectedVersion: 1,
+  }
+  assert.equal(await write(update), true)
+  const [project] = await store.list('actor', 'actor')
+  assert.deepEqual(project?.items[0]?.fieldValues, [{ fieldId: 'sprint', value: null, version: 1 }])
+  assert.equal(
+    await write({ ...update, options: periods, expectedVersion: 2, removeOptionIds: [] }),
+    false,
+  )
+})
+
+test('defaults apply only on new Items and explicit option retirement cannot resurrect values', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreProjects(db)
+  const scope = { ownerId: 'actor', ownerVersion: null }
+  await db.doc('users/actor').set({ displayName: 'actor' })
+  await store.create('actor', 'p', 'plan')
+  const create = store.createDraft('actor', scope)
+  const oldId = await create({ projectId: 'p', title: 'Old', requestId: 'old' })
+  assert.ok(oldId)
+  const write = store.writeField('actor', scope)
+  const options = [
+    { id: 'a', name: 'A' },
+    { id: 'b', name: 'B' },
+  ]
+  const field = {
+    id: 'priority',
+    name: 'Priority',
+    kind: 'single-select' as const,
+    options,
+    defaultOptionId: 'a',
+  }
+  assert.equal(
+    await write({
+      action: 'create',
+      projectId: 'p',
+      field: { ...field, defaultOptionId: 'unknown' },
+    }),
+    false,
+  )
+  assert.equal(await write({ action: 'create', projectId: 'p', field }), true)
+  const fresh = await create({ projectId: 'p', title: 'New', requestId: 'new' })
+  assert.ok(fresh)
+  await db.doc('repositories/r').set({ ownerId: 'actor', name: 'r', nameKey: 'r', archived: false })
+  await db.doc('issues/i').set({ repositoryId: 'r', number: 1, title: 'Source', closeReason: null })
+  const included = await store.issueItems('p', 'actor', scope).add('i')
+  assert.ok(included)
+  const values = async () => {
+    const [project] = await store.list('actor', 'actor')
+    v.parse(contract.output, { status: 'ok', projects: [project] })
+    return new Map(
+      project?.items.map((item) => [
+        item.id,
+        item.fieldValues?.find((value) => value.fieldId === 'priority'),
+      ]),
+    )
+  }
+  assert.equal((await values()).get(oldId), undefined)
+  assert.deepEqual((await values()).get(fresh), { fieldId: 'priority', value: 'a', version: 1 })
+  assert.deepEqual((await values()).get(included), { fieldId: 'priority', value: 'a', version: 1 })
+  const update: Extract<FieldAction, { action: 'update' }> = {
+    action: 'update',
+    projectId: 'p',
+    fieldId: 'priority',
+    name: 'Priority',
+    options: [options[1]!],
+    expectedVersion: 1,
+    removeOptionIds: ['a'],
+    defaultOptionId: 'b',
+  }
+  assert.equal(await write({ ...update, removeOptionIds: [] }), false)
+  assert.equal(await write(update), true)
+  assert.equal(await write(update), true)
+  assert.deepEqual((await values()).get(fresh), { fieldId: 'priority', value: null, version: 1 })
+  assert.equal(await write({ ...update, options, expectedVersion: 2, removeOptionIds: [] }), false)
+  assert.equal(
+    await write({
+      action: 'setValue',
+      projectId: 'p',
+      itemId: fresh,
+      fieldId: 'priority',
+      value: 'a',
+      expectedVersion: 1,
+    }),
+    false,
+  )
+  assert.equal(
+    await write({
+      action: 'setValue',
+      projectId: 'p',
+      itemId: fresh,
+      fieldId: 'priority',
+      value: 'b',
+      expectedVersion: 1,
+    }),
+    true,
+  )
+  assert.equal(await create({ projectId: 'p', title: 'New', requestId: 'new' }), fresh)
+  const third = await create({ projectId: 'p', title: 'Third', requestId: 'third' })
+  assert.ok(third)
+  assert.equal((await values()).get(third)?.value, 'b')
+  assert.equal(
+    await write({ ...update, expectedVersion: 2, removeOptionIds: [], defaultOptionId: null }),
+    true,
+  )
+  const fourth = await create({ projectId: 'p', title: 'Fourth', requestId: 'fourth' })
+  assert.ok(fourth)
+  assert.equal((await values()).get(fourth), undefined)
+  assert.equal((await values()).get(third)?.value, 'b')
+  assert.equal((await db.doc('issues/i').get()).get('closeReason'), null)
 })

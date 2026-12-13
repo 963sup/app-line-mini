@@ -7,6 +7,7 @@ import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
 import { failureText } from '@/app/feedback/failure-text'
+import { generateIterationOptions } from '../../../../contexts/project/contracts/client.ts'
 import type {
   FieldAction,
   ProjectField,
@@ -53,6 +54,7 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
   const [name, setName] = useState('')
   const [kind, setKind] = useState<ProjectFieldKind | 'status'>('text')
   const [options, setOptions] = useState('')
+  const [defaultOptionId, setDefaultOptionId] = useState('')
   const [periods, setPeriods] = useState<ProjectField['options']>([])
   const mutation = useFieldMutation(scope, onSaved)
   const choices = options
@@ -74,6 +76,11 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
             name: name.trim(),
             kind: kind === 'status' ? 'single-select' : kind,
             ...(kind === 'status' ? { role: 'status' as const } : {}),
+            ...((kind === 'status' || kind === 'single-select') &&
+            defaultOptionId &&
+            choices.some((option) => option.id === defaultOptionId)
+              ? { defaultOptionId }
+              : {}),
             options:
               kind === 'iteration'
                 ? periods.map((p) => ({ ...p, name: p.name.trim() }))
@@ -132,10 +139,21 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
             required
             disabled={mutation.isPending}
             value={options}
-            onChange={(event) => setOptions(event.target.value)}
+            onChange={(event) => {
+              setOptions(event.target.value)
+              setDefaultOptionId('')
+            }}
             placeholder="Todo, In progress, Done"
           />
         </label>
+      )}
+      {(kind === 'single-select' || kind === 'status') && (
+        <DefaultOption
+          options={choices}
+          value={defaultOptionId}
+          onChange={setDefaultOptionId}
+          disabled={mutation.isPending}
+        />
       )}
       {kind === 'iteration' && (
         <PeriodFields periods={periods} setPeriods={setPeriods} disabled={mutation.isPending} />
@@ -151,6 +169,36 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
   )
 }
 
+function DefaultOption({
+  options,
+  value,
+  onChange,
+  disabled,
+}: {
+  options: ProjectField['options']
+  value: string
+  onChange: (id: string) => void
+  disabled: boolean
+}) {
+  return (
+    <label>
+      {m.field_default_option()}
+      <NativeSelect
+        value={value}
+        disabled={disabled}
+        onChange={(event) => onChange(event.target.value)}
+      >
+        <NativeSelectOption value="">{m.not_set()}</NativeSelectOption>
+        {options.map((option) => (
+          <NativeSelectOption key={option.id} value={option.id}>
+            {option.name}
+          </NativeSelectOption>
+        ))}
+      </NativeSelect>
+    </label>
+  )
+}
+
 function PeriodFields({
   periods,
   setPeriods,
@@ -160,8 +208,58 @@ function PeriodFields({
   setPeriods: (options: ProjectField['options']) => void
   disabled: boolean
 }) {
+  const [startOn, setStartOn] = useState('')
+  const [duration, setDuration] = useState(14)
+  const generated = generateIterationOptions(startOn, duration, [
+    'preview-1',
+    'preview-2',
+    'preview-3',
+  ])
   return (
     <div className="grid gap-2">
+      <div className="grid gap-1 rounded border p-2">
+        <label>
+          {m.iteration_series_start()}
+          <Input
+            type="date"
+            value={startOn}
+            disabled={disabled}
+            onChange={(event) => setStartOn(event.target.value)}
+          />
+        </label>
+        <label>
+          {m.iteration_duration()}
+          <Input
+            type="number"
+            min={1}
+            max={366}
+            value={duration}
+            disabled={disabled}
+            onChange={(event) => setDuration(Number(event.target.value))}
+          />
+        </label>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={disabled || !generated.length || periods.length > 47}
+          onClick={() => {
+            const additions = generateIterationOptions(
+              startOn,
+              duration,
+              Array.from({ length: 3 }, () => crypto.randomUUID()),
+              periods.length + 1,
+            )
+            const names = new Set(periods.map((period) => period.name.toLowerCase()))
+            for (const period of additions) {
+              while (names.has(period.name.toLowerCase())) period.name += ' +'
+              names.add(period.name.toLowerCase())
+            }
+            setPeriods([...periods, ...additions])
+          }}
+        >
+          {m.generate_iterations()}
+        </Button>
+      </div>
       {periods.map((period, index) => {
         const update = (patch: Partial<typeof period>) =>
           setPeriods(periods.map((p) => (p.id === period.id ? { ...p, ...patch } : p)))
@@ -197,6 +295,14 @@ function PeriodFields({
                 onChange={(event) => update({ endOn: event.target.value })}
               />
             </label>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={disabled || periods.length <= 1}
+              onClick={() => setPeriods(periods.filter((p) => p.id !== period.id))}
+            >
+              {m.remove_field_option({ name: period.name })}
+            </Button>
           </fieldset>
         )
       })}
@@ -240,6 +346,10 @@ function FieldDefinitionForm({
 }) {
   const [name, setName] = useState(field.name)
   const [options, setOptions] = useState(field.options)
+  const [defaultOptionId, setDefaultOptionId] = useState(field.defaultOptionId ?? '')
+  const removed = field.options
+    .filter((option) => !options.some((current) => current.id === option.id))
+    .map((option) => option.id)
   const [version] = useState(field.version ?? 0)
   const [confirm, setConfirm] = useState(false)
   const mutation = useFieldMutation(scope, onSaved)
@@ -255,6 +365,12 @@ function FieldDefinitionForm({
           ...target,
           name: name.trim(),
           options: options.map((option) => ({ ...option, name: option.name.trim() })),
+          ...(removed.length && { removeOptionIds: removed }),
+          ...(field.kind === 'single-select' && {
+            defaultOptionId: options.some((option) => option.id === defaultOptionId)
+              ? defaultOptionId
+              : null,
+          }),
         })
       }}
     >
@@ -277,23 +393,45 @@ function FieldDefinitionForm({
       )}
       {field.kind !== 'iteration' &&
         options.map((option, index) => (
-          <label key={option.id}>
-            {m.field_option({ number: index + 1 })}
-            <Input
-              required
-              maxLength={128}
-              value={option.name}
-              disabled={mutation.isPending || confirm}
-              onChange={(event) =>
-                setOptions(
-                  options.map((entry) =>
-                    entry.id === option.id ? { ...entry, name: event.target.value } : entry,
-                  ),
-                )
-              }
-            />
-          </label>
+          <div key={option.id} className="grid gap-1">
+            <label>
+              {m.field_option({ number: index + 1 })}
+              <Input
+                required
+                maxLength={128}
+                value={option.name}
+                disabled={mutation.isPending || confirm}
+                onChange={(event) =>
+                  setOptions(
+                    options.map((entry) =>
+                      entry.id === option.id ? { ...entry, name: event.target.value } : entry,
+                    ),
+                  )
+                }
+              />
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={mutation.isPending || confirm || options.length <= 1}
+              onClick={() => {
+                setOptions(options.filter((entry) => entry.id !== option.id))
+                if (defaultOptionId === option.id) setDefaultOptionId('')
+              }}
+            >
+              {m.remove_field_option({ name: option.name })}
+            </Button>
+          </div>
         ))}
+      {field.kind === 'single-select' && (
+        <DefaultOption
+          options={options}
+          value={defaultOptionId}
+          onChange={setDefaultOptionId}
+          disabled={mutation.isPending || confirm}
+        />
+      )}
+      {removed.length > 0 && <p role="status">{m.removed_options_warning()}</p>}
       {field.kind === 'single-select' && (
         <Button
           type="button"

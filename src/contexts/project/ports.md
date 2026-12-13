@@ -24,3 +24,5 @@
 **欄位與欄位值。** [manage-fields](application/commands/project-field/manage-fields.ts) · [契約](contracts/operations/project-field/manage-fields.contract.ts) · [Port](application/ports/out/project-field/manage-fields.ts) · [Emulator 案例](tests/integration/project-field/manage-fields.test.ts)。欄位建立、取值、更新及退役已有隔離 Emulator 與瀏覽器驗收案例。
 
 欄位更新／刪除以 Project 管理資格與定義版本提交，保持 Option ID，拒絕跨 Project、退役寫入、過期版本或選項引用失效。欄位退役後重讀 active／archived Item 不披露該值，舊建立請求不能復活欄位。驗收案例見同一欄位 Emulator 測試及 [正式專案操作](../../../tests/e2e/project-collaboration.spec.ts)。
+
+單選預設值與明示移除選項／週期沿用 project.field.create、project.field.update，驗收新項目套用、既有項目不回填、退役引用清空、同意圖重送及 ID 禁止重用：[欄位整合案例](tests/integration/project-field/manage-fields.test.ts)。
