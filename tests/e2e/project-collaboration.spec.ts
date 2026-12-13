@@ -139,7 +139,37 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page, baseURL,
       .getByText('獨立規劃 Z', { exact: true }),
   ).toBeVisible()
   await page.goto(draftUrl)
-
+  await defaultTable.getByRole('button', { name: '新增欄位' }).click()
+  await page.getByLabel('欄位名稱').fill('Sprint')
+  await page.getByLabel('欄位類型').selectOption('iteration')
+  await page.getByRole('button', { name: '新增週期' }).click()
+  await page.getByLabel('選項 1', { exact: true }).fill('Sprint 1')
+  await page.getByLabel('開始日期', { exact: true }).fill('2027-01-01')
+  await page.getByLabel('結束日期', { exact: true }).fill('2027-01-14')
+  await page.getByRole('button', { name: '儲存欄位', exact: true }).click()
+  await defaultTable.getByRole('button', { name: '獨立規劃 Z：Sprint' }).click()
+  await page
+    .getByRole('combobox', { name: 'Sprint', exact: true })
+    .selectOption({ label: 'Sprint 1 (2027-01-01 – 2027-01-14)' })
+  await page.getByRole('button', { name: '儲存欄位值' }).click()
+  await expect(defaultTable.getByRole('button', { name: '獨立規劃 Z：Sprint' })).toHaveText(
+    'Sprint 1',
+  )
+  await page.getByText('新增視圖', { exact: true }).click()
+  await page.getByLabel('視圖名稱').fill('交付路線圖')
+  await page.getByLabel('視圖版型').selectOption('roadmap')
+  await page.getByLabel('週期欄位').selectOption({ label: 'Sprint' })
+  await page.getByRole('button', { name: '建立路線圖視圖' }).click()
+  const roadmap = page.getByRole('region', { name: '交付路線圖', exact: true })
+  await expect(roadmap.getByText('2027-01-01 – 2027-01-14', { exact: true })).toBeVisible()
+  await expect(
+    roadmap
+      .getByRole('region', { name: '未安排', exact: true })
+      .getByText('獨立規劃', { exact: true }),
+  ).toBeVisible()
+  await page.reload()
+  await expect(roadmap.getByText('2027-01-01 – 2027-01-14', { exact: true })).toBeVisible()
+  await page.goto(draftUrl)
   await page.getByText('新增視圖', { exact: true }).click()
   await page.getByLabel('視圖名稱').fill('   ')
   await page.getByRole('button', { name: '建立表格視圖' }).click()

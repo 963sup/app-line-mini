@@ -84,3 +84,49 @@ test('boards reference a live local single-select and keep versioned view identi
   )
   assert.equal(await field(retire), true)
 })
+
+test('roadmap settings reference valid dates or iteration from the same project', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreProjects(db)
+  const scope = { ownerId: 'actor', ownerVersion: null }
+  await db.doc('users/actor').set({ displayName: 'actor' })
+  await store.create('actor', 'p', 'plan')
+  await db
+    .doc('projects/p/fields/date')
+    .set({ id: 'date', name: 'Date', kind: 'date', options: [], version: 1 })
+  const write = store.writeView(scope)
+  const roadmap = {
+    action: 'create',
+    projectId: 'p',
+    viewId: 'road',
+    name: 'Roadmap',
+    layout: 'roadmap',
+    filter: '',
+    sort: 'source',
+    roadmap: { startFieldId: null, endFieldId: 'date', iterationFieldId: null },
+  } as const
+  assert.equal(
+    await write({ ...roadmap, roadmap: { ...roadmap.roadmap, endFieldId: 'status' } }),
+    false,
+  )
+  assert.equal(
+    await write({ ...roadmap, roadmap: { ...roadmap.roadmap, iterationFieldId: 'missing' } }),
+    false,
+  )
+  assert.equal(await write(roadmap), true)
+  assert.equal(await write(roadmap), true)
+  const [project] = await store.list('actor', 'actor')
+  assert.deepEqual(project?.views?.[0]?.roadmap, roadmap.roadmap)
+  const retire = { action: 'delete', projectId: 'p', fieldId: 'date', expectedVersion: 1 } as const
+  assert.equal(await store.writeField('actor', scope)(retire), false)
+  assert.equal(
+    await write({
+      ...roadmap,
+      action: 'update',
+      version: 1,
+      roadmap: { startFieldId: null, endFieldId: null, iterationFieldId: null },
+    }),
+    true,
+  )
+  assert.equal(await store.writeField('actor', scope)(retire), true)
+})

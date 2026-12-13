@@ -536,8 +536,12 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                   views.some(
                     (view) =>
                       !view.get('retired') &&
-                      view.get('layout') === 'board' &&
-                      view.get('groupFieldId') === command.fieldId,
+                      ((view.get('layout') === 'board' &&
+                        view.get('groupFieldId') === command.fieldId) ||
+                        (view.get('layout') === 'roadmap' &&
+                          ['startFieldId', 'endFieldId', 'iterationFieldId'].some(
+                            (key) => view.get('roadmap.' + key) === command.fieldId,
+                          ))),
                   )
                 )
                   return false
@@ -613,7 +617,33 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               const layout = command.layout ?? current?.layout ?? 'table'
               const groupFieldId =
                 layout === 'board' ? (command.groupFieldId ?? current?.groupFieldId) : null
-              if (layout !== 'table' && layout !== 'board') return false
+              if (layout !== 'table' && layout !== 'board' && layout !== 'roadmap') return false
+              const roadmap =
+                layout === 'roadmap'
+                  ? (command.roadmap ??
+                    current?.roadmap ?? {
+                      startFieldId: null,
+                      endFieldId: null,
+                      iterationFieldId: null,
+                    })
+                  : null
+              if (roadmap) {
+                if (roadmap.iterationFieldId && (roadmap.startFieldId || roadmap.endFieldId))
+                  return false
+                const fields = projects.doc(command.projectId).collection('fields')
+                const refs = [
+                  [roadmap.startFieldId, 'date'],
+                  [roadmap.endFieldId, 'date'],
+                  [roadmap.iterationFieldId, 'iteration'],
+                ] as const
+                for (const [id, kind] of refs) {
+                  if (!id) continue
+                  if (!/^[a-z0-9-]{1,128}$/i.test(id)) return false
+                  const field = (await transaction.get(fields.doc(id))).data() as
+                    ProjectFieldDefinition | undefined
+                  if (!field || field.retired || field.kind !== kind) return false
+                }
+              }
               if (layout === 'board') {
                 if (!groupFieldId) return false
                 const field = (
@@ -629,7 +659,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                   return false
               }
               const { name, filter, sort } = command
-              const definition = { layout, groupFieldId, name, filter, sort }
+              const definition = { layout, groupFieldId, roadmap, name, filter, sort }
               if (command.action === 'create') {
                 if (current)
                   return (
@@ -639,7 +669,11 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                     current.filter === filter &&
                     current.sort === sort &&
                     current.layout === layout &&
-                    (current.groupFieldId ?? null) === (groupFieldId ?? null)
+                    (current.groupFieldId ?? null) === (groupFieldId ?? null) &&
+                    (current.roadmap?.startFieldId ?? null) === (roadmap?.startFieldId ?? null) &&
+                    (current.roadmap?.endFieldId ?? null) === (roadmap?.endFieldId ?? null) &&
+                    (current.roadmap?.iterationFieldId ?? null) ===
+                      (roadmap?.iterationFieldId ?? null)
                   )
                 transaction.create(reference, { ...definition, version: 1 })
               } else {

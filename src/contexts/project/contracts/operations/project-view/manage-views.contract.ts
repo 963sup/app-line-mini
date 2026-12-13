@@ -7,8 +7,15 @@ const target = {
   viewId: v.pipe(resourceId, v.regex(/^[a-z0-9-]{1,128}$/i, '無效視圖識別')),
 }
 const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1, '無效視圖版本'))
+const timelineField = v.nullable(v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,128}$/i)))
+export const roadmapSchema = v.object({
+  startFieldId: timelineField,
+  endFieldId: timelineField,
+  iterationFieldId: timelineField,
+})
 export const viewFields = {
-  layout: v.optional(v.picklist(['table', 'board'])),
+  roadmap: v.optional(v.nullable(roadmapSchema)),
+  layout: v.optional(v.picklist(['table', 'board', 'roadmap'])),
   groupFieldId: v.optional(v.nullable(v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,128}$/i)))),
   name: v.pipe(
     v.string(),

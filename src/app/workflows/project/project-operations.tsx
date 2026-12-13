@@ -12,6 +12,7 @@ import {
   ProjectSettings,
   ProjectTableView,
   ProjectBoardView,
+  ProjectRoadmapView,
   RemoveProjectIssue,
   ViewForm,
   useProjectList,
@@ -289,7 +290,15 @@ export function ProjectViewOperations({ subject, ownerId, project, manage }: Pro
               onDeleted={() => setViewId('')}
             />
           )}
-          {view.layout === 'board' ? (
+          {view.layout === 'roadmap' ? (
+            <ProjectRoadmapView
+              items={project.items}
+              view={view}
+              renderItem={(item) => <span>{item.title}</span>}
+              fields={project.fields}
+              fieldScope={manage ? scope : undefined}
+            />
+          ) : view.layout === 'board' ? (
             <ProjectBoardView
               items={project.items}
               view={view}

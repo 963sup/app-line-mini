@@ -55,10 +55,12 @@ export function ViewForm({
     name: string
     filter: string
     sort: ProjectViewSummary['sort']
-    layout: 'table' | 'board'
+    layout: 'table' | 'board' | 'roadmap'
+    roadmap: NonNullable<ProjectViewSummary['roadmap']> | null
     groupFieldId: string | null
   } = {
-    layout: current?.layout === 'board' ? 'board' : 'table',
+    layout: current?.layout ?? 'table',
+    roadmap: current?.roadmap ?? { startFieldId: null, endFieldId: null, iterationFieldId: null },
     groupFieldId:
       current?.groupFieldId ??
       groupFields.find((field) => field.role === 'status')?.id ??
@@ -77,6 +79,7 @@ export function ViewForm({
         projectId: scope.projectId,
         ...value,
         groupFieldId: value.layout === 'board' ? value.groupFieldId : null,
+        roadmap: value.layout === 'roadmap' ? value.roadmap : null,
       }
       change.mutate(
         current
@@ -117,13 +120,20 @@ export function ViewForm({
             <NativeSelect
               value={field.state.value}
               onChange={(event) =>
-                field.handleChange(event.target.value === 'board' ? 'board' : 'table')
+                field.handleChange(
+                  event.target.value === 'roadmap'
+                    ? 'roadmap'
+                    : event.target.value === 'board'
+                      ? 'board'
+                      : 'table',
+                )
               }
             >
               <NativeSelectOption value="table">Table</NativeSelectOption>
               <NativeSelectOption value="board" disabled={!groupFields.length}>
                 Board
               </NativeSelectOption>
+              <NativeSelectOption value="roadmap">Roadmap</NativeSelectOption>
             </NativeSelect>
           </label>
         )}
@@ -148,6 +158,73 @@ export function ViewForm({
                   </NativeSelect>
                 </label>
               )}
+            </form.Field>
+          )
+        }
+      </form.Subscribe>
+      <form.Subscribe selector={(state) => state.values.layout}>
+        {(layout) =>
+          layout === 'roadmap' && (
+            <form.Field name="roadmap">
+              {(field) => {
+                const config = field.state.value ?? {
+                  startFieldId: null,
+                  endFieldId: null,
+                  iterationFieldId: null,
+                }
+                return (
+                  <div className="grid gap-2">
+                    <label>
+                      {m.roadmap_iteration()}
+                      <NativeSelect
+                        value={config.iterationFieldId ?? ''}
+                        onChange={(event) =>
+                          field.handleChange({
+                            ...config,
+                            iterationFieldId: event.target.value || null,
+                            ...(event.target.value ? { startFieldId: null, endFieldId: null } : {}),
+                          })
+                        }
+                      >
+                        <NativeSelectOption value="">{m.not_set()}</NativeSelectOption>
+                        {fields
+                          .filter((f) => f.kind === 'iteration')
+                          .map((f) => (
+                            <NativeSelectOption key={f.id} value={f.id}>
+                              {f.name}
+                            </NativeSelectOption>
+                          ))}
+                      </NativeSelect>
+                    </label>
+                    {!config.iterationFieldId && (
+                      <>
+                        {(['startFieldId', 'endFieldId'] as const).map((key) => (
+                          <label key={key}>
+                            {key === 'startFieldId' ? m.roadmap_start() : m.roadmap_end()}
+                            <NativeSelect
+                              value={config[key] ?? ''}
+                              onChange={(event) =>
+                                field.handleChange({ ...config, [key]: event.target.value || null })
+                              }
+                            >
+                              <NativeSelectOption value="">
+                                {key === 'endFieldId' ? m.milestone() : m.not_set()}
+                              </NativeSelectOption>
+                              {fields
+                                .filter((f) => f.kind === 'date')
+                                .map((f) => (
+                                  <NativeSelectOption key={f.id} value={f.id}>
+                                    {f.name}
+                                  </NativeSelectOption>
+                                ))}
+                            </NativeSelect>
+                          </label>
+                        ))}
+                      </>
+                    )}
+                  </div>
+                )
+              }}
             </form.Field>
           )
         }
@@ -195,9 +272,11 @@ export function ViewForm({
           {(layout) =>
             current
               ? m.save_view()
-              : layout === 'board'
-                ? m.create_board_view()
-                : m.create_table_view()
+              : layout === 'roadmap'
+                ? m.create_roadmap_view()
+                : layout === 'board'
+                  ? m.create_board_view()
+                  : m.create_table_view()
           }
         </form.Subscribe>
       </Button>

@@ -40,6 +40,8 @@ function parseListMyProjectsInput(input: unknown): {
   return { ...scope, expectedSubject: input.expectedSubject }
 }
 
+import { roadmapSchema } from '../project-view/manage-views.contract.ts'
+
 const item = v.variant('kind', [
   v.object({
     kind: v.literal('draft'),
@@ -86,6 +88,7 @@ const project: v.GenericSchema<unknown, ProjectListEntry> = v.looseObject({
         name: v.string(),
         layout: v.picklist(['table', 'board', 'roadmap']),
         groupFieldId: v.optional(v.nullable(v.string())),
+        roadmap: v.optional(v.nullable(roadmapSchema)),
         filter: v.string(),
         sort: v.picklist(['source', 'asc', 'desc']),
         version: v.number(),

@@ -24,3 +24,5 @@ export type { ProjectSettingsAction } from './project/project-settings'
 export { RemoveProjectIssue } from './project-item/remove-project-issue'
 
 export { ProjectBoardView } from './views/project-board-view'
+
+export { ProjectRoadmapView } from './views/project-roadmap-view'
