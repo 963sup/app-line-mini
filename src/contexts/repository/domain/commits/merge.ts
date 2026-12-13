@@ -3,6 +3,7 @@ import {
   createCommit,
   isAncestor,
   reachableCommits,
+  snapshotEntryKey,
   type Commit,
   type SnapshotEntry,
 } from './commit.ts'
@@ -27,7 +28,6 @@ export function findMergeBase(
   )
   return maximal.length === 1 ? maximal[0] : undefined
 }
-const key = (entry: SnapshotEntry) => JSON.stringify([entry.kind, entry.resourceId])
 function same(a: SnapshotEntry | undefined, b: SnapshotEntry | undefined) {
   if (!a || !b) return a === b
   return (
@@ -41,7 +41,9 @@ function same(a: SnapshotEntry | undefined, b: SnapshotEntry | undefined) {
 
 /** Three-way merge on logical resource identity, never inventing a text conflict resolution. */
 export function mergeSnapshots(ancestor: Commit, base: Commit, head: Commit) {
-  const maps = [ancestor, base, head].map((c) => new Map(c.snapshot.map((e) => [key(e), e])))
+  const maps = [ancestor, base, head].map(
+    (c) => new Map(c.snapshot.map((e) => [snapshotEntryKey(e), e])),
+  )
   const keys = [...new Set(maps.flatMap((m) => [...m.keys()]))].sort()
   const snapshot: SnapshotEntry[] = []
   const conflicts: string[] = []
@@ -101,7 +103,7 @@ export function sameCommit(a: Commit, b: Commit) {
     a.snapshot.every((entry) =>
       b.snapshot.some(
         (other) =>
-          key(entry) === key(other) &&
+          snapshotEntryKey(entry) === snapshotEntryKey(other) &&
           entry.revisionId === other.revisionId &&
           entry.sourceRepositoryId === other.sourceRepositoryId &&
           same(entry, other),

@@ -8,6 +8,7 @@ import {
   type Commit,
   type SnapshotEntry,
 } from '../../domain/commits/commit.ts'
+import { mergeSnapshots, sameCommit } from '../../domain/commits/merge.ts'
 import { createFork } from '../../domain/fork/fork.ts'
 import {
   closePullRequest,
@@ -96,6 +97,31 @@ test('commits preserve immutable source references and compare additions, remova
   assert.equal(createCommit({ ...b, repositoryId: 'fork' }, null), undefined)
   const other = commit('other', null, [], 'other-repo', 'other-repo')
   assert.equal(compareCommits(a, other), undefined)
+})
+
+test('snapshot identity distinguishes resource kinds and survives revision and source changes', () => {
+  const wiki: SnapshotEntry = {
+    kind: 'wiki',
+    resourceId: first.resourceId,
+    sourceRepositoryId: root,
+    revisionId: 'wiki-1',
+  }
+  const ancestor = commit('ancestor', null, [first, wiki])
+  const revisedFile = { ...first, sourceRepositoryId: 'fork', revisionId: 'rev-2' }
+  const revisedWiki = { ...wiki, revisionId: 'wiki-2' }
+  const base = commit('base', ancestor, [revisedFile, wiki])
+  const head = commit('head', ancestor, [first, revisedWiki])
+
+  assert.equal(createCommit({ ...base, snapshot: [first, revisedFile] }, ancestor), undefined)
+  assert.deepEqual(compareCommits(ancestor, base), [
+    { kind: 'modified', before: first, after: revisedFile },
+  ])
+  assert.deepEqual(mergeSnapshots(ancestor, base, head), {
+    snapshot: [revisedFile, revisedWiki],
+    conflicts: [],
+  })
+  assert.equal(sameCommit(ancestor, { ...ancestor, snapshot: [wiki, first] }), true)
+  assert.equal(sameCommit(ancestor, { ...ancestor, snapshot: [first, revisedWiki] }), false)
 })
 
 test('branch names are local and push accepts only the expected fast-forward HEAD', () => {

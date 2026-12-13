@@ -37,7 +37,7 @@ export function list_branches({ request, params }: { request: Request; params: R
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -60,7 +60,7 @@ export function read_branch({
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -77,7 +77,7 @@ export function list_tags({ request, params }: { request: Request; params: Resou
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -122,7 +122,7 @@ export function read_commit({
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -145,7 +145,7 @@ export function compare_commits({
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -162,7 +162,7 @@ export function list_forks({ request, params }: { request: Request; params: Reso
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -179,7 +179,7 @@ export function list_pulls({ request, params }: { request: Request; params: Reso
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -202,7 +202,7 @@ export function read_pull({
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -247,7 +247,7 @@ export function read_topics({ request, params }: { request: Request; params: Res
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }
 
@@ -264,6 +264,6 @@ export function read_properties({ request, params }: { request: Request; params:
         ),
       ),
     {},
-    (query) => ({ ...params }),
+    () => ({ ...params }),
   )
 }

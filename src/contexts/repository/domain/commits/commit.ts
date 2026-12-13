@@ -22,7 +22,9 @@ export type Commit = Readonly<{
 /** The application supplies a fresh identity, verified revisions, trusted author and time. */
 export type CommitInput = Omit<Commit, 'parentId' | 'parentIds'>
 
-const key = (entry: SnapshotEntry) => JSON.stringify([entry.kind, entry.resourceId])
+/** Stable logical resource identity within a repository lineage, independent of content revision and source repository. */
+export const snapshotEntryKey = (entry: SnapshotEntry) =>
+  JSON.stringify([entry.kind, entry.resourceId])
 
 /** Create a candidate fact without mutating the parent; persistence must enforce identity uniqueness. */
 export function createCommit(
@@ -56,10 +58,10 @@ export function createCommit(
       ![entry.resourceId, entry.sourceRepositoryId, entry.revisionId].every(
         (id) => id.trim().length > 0,
       ) ||
-      seen.has(key(entry))
+      seen.has(snapshotEntryKey(entry))
     )
       return undefined
-    seen.add(key(entry))
+    seen.add(snapshotEntryKey(entry))
   }
   return Object.freeze({
     id: input.id,
@@ -83,8 +85,8 @@ export type SnapshotChange =
 /** Return resource-level changes; binary and line-level diffs remain content-source responsibilities. */
 export function compareCommits(base: Commit, head: Commit): SnapshotChange[] | undefined {
   if (base.rootRepositoryId !== head.rootRepositoryId) return undefined
-  const before = new Map(base.snapshot.map((entry) => [key(entry), entry]))
-  const after = new Map(head.snapshot.map((entry) => [key(entry), entry]))
+  const before = new Map(base.snapshot.map((entry) => [snapshotEntryKey(entry), entry]))
+  const after = new Map(head.snapshot.map((entry) => [snapshotEntryKey(entry), entry]))
   const changes: SnapshotChange[] = []
   for (const id of [...new Set([...before.keys(), ...after.keys()])].sort()) {
     const a = before.get(id)
