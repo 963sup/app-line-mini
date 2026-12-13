@@ -59,7 +59,8 @@ export function RepositoryWiki({
           <ul className="resource-list">
             {query.data.pages.map((p) => (
               <li key={p.slug} className="resource-list-row break-words">
-                {renderPage(p.slug, p.slug)} · 版本 {p.version}
+                {renderPage(p.slug, p.slug)}
+                {m.version_suffix({ version: p.version })}
               </li>
             ))}
           </ul>

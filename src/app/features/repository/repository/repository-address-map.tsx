@@ -80,7 +80,7 @@ export function RepositoryAddressMap({
             .then((results) => {
               if (!mounted || pickedOnMap) return
               if (results.length !== 1) {
-                setSearchNotice('地址未找到唯一位置，請在地圖上選擇圍籬中心。')
+                setSearchNotice(m.address_ambiguous())
                 return
               }
               const position = results[0]
@@ -91,7 +91,7 @@ export function RepositoryAddressMap({
               )
             })
             .catch(() => {
-              if (mounted && !pickedOnMap) setSearchNotice('無法搜尋地址，請在地圖上選擇圍籬中心。')
+              if (mounted && !pickedOnMap) setSearchNotice(m.address_search_failed())
             })
         }
         setStatus('ready')

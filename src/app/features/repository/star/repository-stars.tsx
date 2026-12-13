@@ -87,7 +87,7 @@ export function StarToggle({
           ? starred
             ? 'Starred'
             : 'Star'
-          : (starred ? '取消星標' : '加星') + ' · ' + count}
+          : (starred ? m.unstar_zh() : m.star_zh()) + ' · ' + count}
       </Button>
       {change.isError && <p role="alert">{failureText(change.error)}</p>}
     </div>

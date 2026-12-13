@@ -36,9 +36,15 @@ export function PlaygroundJourneyPage({
             </CardHeader>
             <CardContent>
               <ol className="list-decimal space-y-3 pl-5">
-                <li>{repository}，建立 Issue，並從明細選擇「加入 Project」。</li>
+                <li>
+                  {repository}
+                  {m.journey_create_issue()}
+                </li>
                 <li>{m.select_demo_project()}</li>
-                <li>{project}，確認 Issue 出現在專案項目中。</li>
+                <li>
+                  {project}
+                  {m.journey_verify_issue()}
+                </li>
               </ol>
             </CardContent>
           </Card>
@@ -50,7 +56,8 @@ export function PlaygroundJourneyPage({
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                {appointment}，改期後重新整理，確認 UTC 起訖與版本，再取消安排。
+                {appointment}
+                {m.journey_verify_schedule()}
               </CardContent>
             </Card>
           )}
@@ -68,7 +75,7 @@ export function PlaygroundJourneyPage({
                 <dt>Actor</dt>
                 <dd>
                   {account
-                    ? `目前登入：${account.displayName}（${account.id}）`
+                    ? m.current_signed_in({ name: account.displayName, id: account.id })
                     : m.not_signed_in()}
                 </dd>
                 <dt>Resource</dt>

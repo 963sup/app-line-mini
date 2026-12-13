@@ -26,6 +26,11 @@ export function chooseLocale(locale: Locale) {
   return setLocale(locale)
 }
 
+/** Apply a confirmed account preference without writing back or guessing a preference. */
+export async function applyAccountLocale(locale: Locale) {
+  if (locale !== getLocale()) await chooseLocale(locale)
+}
+
 /** Apply the LINE hint only after authentication succeeds; never override an explicit choice. */
 export function applyLineLocale(language: string) {
   const locale = supportedDeviceLocale(language)

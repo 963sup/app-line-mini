@@ -22,6 +22,8 @@ import {
   conversations,
   dueDigestLocations,
 } from '../../../infrastructure/persistence/conversation/firestore/conversation.server.ts'
+import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
+import type { InterfaceLocale } from '../../../contexts/account/contracts/index.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
 import { conversationPermitted } from './line-conversation.server.ts'
 
@@ -36,11 +38,24 @@ export async function enqueueConversationDigests(db: Firestore, clock = Date.now
         withFirestoreTransactionScope(db, tx, async (scope) => {
           const record = await store.read(tx)
           const now = clock()
+          let locale: InterfaceLocale = 'zh-TW'
           return commitDigestPeriod(record, cutoff, now, {
-            permitted: (current) => conversationPermitted(scope, location.groupId, current, now),
+            permitted: async (current) => {
+              const permitted = await conversationPermitted(scope, location.groupId, current, now)
+              if (permitted)
+                locale =
+                  (await readFirestoreInterfaceLocale(current.policy.subject, scope)) ?? 'zh-TW'
+              return permitted
+            },
             remove: () => store.remove(tx),
             enqueue: (period, expiresAt, state) =>
-              deliveryOutbox(db).addDigest(tx, { ...location, ...period }, expiresAt, now, state),
+              deliveryOutbox(db).addDigest(
+                tx,
+                { ...location, ...period, locale },
+                expiresAt,
+                now,
+                state,
+              ),
             advance: (nextAt) => store.advanceDigest(tx, nextAt),
           })
         }),
@@ -105,6 +120,7 @@ export async function resolveConversationDigest(
               job.slot,
               result.summary,
               result.outstanding,
+              job.locale ?? 'zh-TW',
             )
         }),
       ),

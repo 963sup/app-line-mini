@@ -58,7 +58,11 @@ export function ExpenseSummary({
         <ul>
           {totals.map((total) => (
             <li key={total.currency}>
-              {total.currency}：{total.minorUnits}（最小貨幣單位） · {total.count} 筆
+              {m.expense_total_count({
+                currency: total.currency,
+                amount: total.minorUnits,
+                count: total.count,
+              })}
             </li>
           ))}
         </ul>

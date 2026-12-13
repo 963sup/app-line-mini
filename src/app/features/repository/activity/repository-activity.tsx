@@ -178,7 +178,10 @@ export function RepositoryActivity({
                   <TableCell>
                     {minutes === undefined
                       ? '—'
-                      : `${Math.floor(minutes / 60)} 小時 ${minutes % 60} 分`}
+                      : m.duration_hours_minutes({
+                          hours: Math.floor(minutes / 60),
+                          minutes: minutes % 60,
+                        })}
                   </TableCell>
                 </TableRow>
               )

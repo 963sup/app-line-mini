@@ -108,9 +108,7 @@ export function ProfileContributions({
     <section aria-label={m.issue_contributions()} className="grid min-w-0 grid-cols-1 gap-3">
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold">
-          {year ?? m.past_year()}
-          {year ? ' 年' : ''}
-          {m.created_issues()}
+          {year ? m.issues_created_year({ year }) : m.issues_created_recent()}
           {query.isSuccess ? ' · ' + total : ''}
         </h2>
         <NativeSelect
@@ -147,7 +145,7 @@ export function ProfileContributions({
                 if (index === 0 && !date.endsWith('-01') && Number(date.slice(8)) > 24) return null
                 return (
                   <span key={date} className="whitespace-nowrap" style={{ gridColumn: week + 1 }}>
-                    {Number(date.slice(5, 7))}月
+                    {m.month_label({ month: Number(date.slice(5, 7)) })}
                   </span>
                 )
               })}
@@ -166,8 +164,8 @@ export function ProfileContributions({
                   key={date}
                   type="button"
                   disabled={!count}
-                  aria-label={date + ' · ' + count + ' 個 Issue'}
-                  title={date + ' · ' + count + ' 個 Issue'}
+                  aria-label={m.date_issue_count({ date, count })}
+                  title={m.date_issue_count({ date, count })}
                   aria-pressed={date === day}
                   onClick={() => {
                     setDay(day === date ? '' : date)
@@ -188,7 +186,11 @@ export function ProfileContributions({
             </div>
           </div>
           <p className="text-sm text-muted-foreground">
-            {first?.date} 至 {daily.at(-1)?.date}（UTC） · {repoCount} 個儲存庫
+            {m.contribution_range({
+              from: first?.date ?? '',
+              until: daily.at(-1)?.date ?? '',
+              count: repoCount,
+            })}
           </p>
           <h3 className="font-medium">{m.contribution_activity()}</h3>
           {day && (
@@ -202,7 +204,7 @@ export function ProfileContributions({
                 setOpened('')
               }}
             >
-              {day} · 顯示整段期間
+              {m.show_full_contribution_period({ day })}
             </Button>
           )}
           {!total && <p>{m.no_visible_issue_contributions_period()}</p>}
@@ -226,7 +228,7 @@ export function ProfileContributions({
                         aria-expanded={opened === key}
                         onClick={() => setOpened(opened === key ? '' : key)}
                       >
-                        {repo.name} · 建立了 {count} 個 Issue
+                        {m.created_issue_count_repo({ name: repo.name, count })}
                       </Button>
                       {opened === key && (
                         <ContributionIssues

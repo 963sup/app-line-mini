@@ -170,14 +170,14 @@ export function OwnerProjects({
                         <Popover>
                           <PopoverTrigger
                             render={<Button variant="ghost" size="icon-sm" />}
-                            aria-label={p.title + ' 操作'}
+                            aria-label={m.named_operations({ name: p.title })}
                           >
                             <Ellipsis aria-hidden="true" />
                           </PopoverTrigger>
                           <PopoverContent
                             align="end"
                             className="w-auto"
-                            aria-label={p.title + ' 操作'}
+                            aria-label={m.named_operations({ name: p.title })}
                           >
                             {renderSettings(p.number)}
                           </PopoverContent>

@@ -387,7 +387,7 @@ function FinancialAction({
       )}
       {mutation.isError && (
         <>
-          <p role="alert">{failureText(mutation.error)}。請重送原意圖以確認結果。</p>
+          <p role="alert">{m.retry_finance_intent({ error: failureText(mutation.error) })}</p>
           {mutation.variables && (
             <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
               {m.replay_operation()}

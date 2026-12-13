@@ -67,3 +67,5 @@ export type PublicProfileSummary = {
   avatarUrl?: string
   status?: ProfileStatus
 }
+
+export type { InterfaceLocale } from '../domain/profile/interface-locale.ts'

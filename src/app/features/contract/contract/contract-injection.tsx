@@ -36,7 +36,7 @@ export function ContractInjection({
   const save = useMutation({
     mutationFn: async (form: FormData) => {
       const target = list.data?.find((contract) => contract.id === id)
-      if (!target) throw new Error('請選擇合約')
+      if (!target) throw new Error(m.validation_select_contract())
       const data = {
         ...Object.fromEntries(form),
         repositoryId,

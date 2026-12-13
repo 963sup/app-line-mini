@@ -67,10 +67,12 @@ export function ClimateTool() {
       {data && (
         <div
           role="region"
-          aria-label={data.county + '預報'}
+          aria-label={m.weather_forecast_named({ county: data.county })}
           className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,16rem),1fr))] gap-3"
         >
-          <h2 className="col-span-full font-semibold">{data.county} · 中央氣象署</h2>
+          <h2 className="col-span-full font-semibold">
+            {m.cwa_forecast_named({ county: data.county })}
+          </h2>
           {data.periods.map((period) => (
             <article key={period.start} className="ui-panel">
               <p className="text-sm">

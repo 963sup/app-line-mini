@@ -17,7 +17,7 @@ export function ExpenseLookup({ scope }: { scope: Scope }) {
     enabled: !!target,
     retry: false,
     queryFn: ({ signal }) => {
-      if (!target) throw Error('請輸入申請 ID')
+      if (!target) throw Error(m.validation_application_id())
       return operateExpenseClaim(
         target.summarize
           ? {
@@ -67,17 +67,20 @@ export function ExpenseLookup({ scope }: { scope: Scope }) {
       {record && (
         <article>
           <h4>{record.description}</h4>
+          <p>{m.minor_currency_amount({ currency: record.currency, amount: record.amount })}</p>
           <p>
-            {record.currency} {record.amount}（最小貨幣單位）
-          </p>
-          <p>
-            {record.state} · 版本 {record.version}
+            {record.state}
+            {m.version_suffix({ version: record.version })}
           </p>
         </article>
       )}
       {totals.map((total) => (
         <p key={total.currency}>
-          {total.currency}：{total.minorUnits}（最小貨幣單位） · {total.count} 筆
+          {m.expense_total_count({
+            currency: total.currency,
+            amount: total.minorUnits,
+            count: total.count,
+          })}
         </p>
       ))}
     </section>
@@ -136,7 +139,7 @@ export function PersonalExpenseReview({
       {review.isSuccess && (
         <p role="status">
           {m.review_submitted()}
-          {record ? '：' + record.state + ' · 版本 ' + record.version : ''}。
+          {record ? '：' + record.state + m.version_suffix({ version: record.version }) : ''}。
         </p>
       )}
     </form>

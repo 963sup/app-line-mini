@@ -16,7 +16,7 @@ export function AnnouncementLookup({ scope }: { scope: Scope }) {
     enabled: !!target,
     retry: false,
     queryFn: ({ signal }) => {
-      if (!target) throw Error('請輸入公告 ID')
+      if (!target) throw Error(m.validation_announcement_id())
       return operateAnnouncement(
         target.feed
           ? {
@@ -74,7 +74,8 @@ export function AnnouncementLookup({ scope }: { scope: Scope }) {
           <h4>{record.title}</h4>
           <p>{record.body}</p>
           <p>
-            {record.state} · 版本 {record.version}
+            {record.state}
+            {m.version_suffix({ version: record.version })}
           </p>
         </article>
       ))}

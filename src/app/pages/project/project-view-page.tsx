@@ -23,7 +23,7 @@ export function ProjectViewPage({
       <>
         <div className="flex min-w-0 flex-wrap items-center gap-2">
           <div className="min-w-0 flex-1 truncate rounded-lg border px-3 py-2 text-sm">
-            {view.filter ? '標題篩選：' + view.filter : m.title_filter_not_set()}
+            {view.filter ? m.title_filter_value({ value: view.filter }) : m.title_filter_not_set()}
           </div>
           {manage && (
             <Popover>

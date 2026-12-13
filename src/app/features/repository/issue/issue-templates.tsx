@@ -39,18 +39,19 @@ function templateTitles(text: string) {
 const templateName = v.pipe(
   v.string(),
   v.trim(),
-  v.nonEmpty('請輸入模板名稱。'),
-  v.maxLength(maxNameLength, '模板名稱最多 120 字元。'),
+  v.nonEmpty(() => m.validation_template_name()),
+  v.maxLength(maxNameLength, () => m.validation_template_name_length()),
 )
 const templateText = v.pipe(
   v.string(),
   v.transform(templateTitles),
-  v.minLength(1, '請輸入至少一道工序。'),
-  v.maxLength(maxTitles, '每個模板最多 50 道工序。'),
+  v.minLength(1, () => m.validation_procedure_required()),
+  v.maxLength(maxTitles, () => m.validation_procedure_limit()),
   v.rawCheck(({ dataset, addIssue }) => {
     if (!dataset.typed) return
     const invalid = dataset.value.find(({ title }) => title.length > maxTitleLength)
-    if (invalid) addIssue({ message: `第 ${invalid.lineNumber} 行超過 512 字元。` })
+    if (invalid)
+      addIssue({ message: m.validation_procedure_line_length({ line: invalid.lineNumber }) })
   }),
 )
 
@@ -69,7 +70,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
     mutationFn: async (data: FormData) => {
       data.set('expectedSubject', subject)
       const result = await recognizeIssueTemplate({ data })
-      if (result.status === 'no-procedures') throw new Error('文件中未辨識到工序。')
+      if (result.status === 'no-procedures') throw new Error(m.validation_no_procedures())
       if (result.status !== 'ok') throw result
       return result.template
     },
@@ -184,7 +185,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                             if (name) form.setFieldValue('name', name)
                             form.setFieldValue('text', titles.join('\n'))
                             save.reset()
-                            setRecognitionMessage(`已帶入 ${titles.length} 道工序，請核對後儲存。`)
+                            setRecognitionMessage(m.procedures_recognized({ count: titles.length }))
                           },
                         })
                       }}
@@ -354,7 +355,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
                   <AccordionTrigger className="min-h-12 items-center gap-3 px-2 hover:no-underline">
                     <span className="min-w-0 flex-1 break-words">{template.name}</span>
                     <span className="shrink-0 text-xs text-muted-foreground">
-                      {template.titles.length} 道工序
+                      {m.procedure_count({ count: template.titles.length })}
                     </span>
                   </AccordionTrigger>
                   <AccordionContent>

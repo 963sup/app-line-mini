@@ -72,14 +72,20 @@ function ProjectContents({ project, subject, ownerId, canCreate }: Props) {
   return (
     <>
       {project.repositories.length > 0 && (
-        <ul aria-label={project.title + ' 的程式庫'} className="ml-3 border-l pl-3">
+        <ul
+          aria-label={m.project_repositories_named({ name: project.title })}
+          className="ml-3 border-l pl-3"
+        >
           {project.repositories.map((repo) => (
             <li key={repo.id}>{repo.name}</li>
           ))}
         </ul>
       )}
       {project.items.length > 0 && (
-        <ul aria-label={project.title + ' 的項目'} className="ml-3 border-l pl-3">
+        <ul
+          aria-label={m.project_items_named({ name: project.title })}
+          className="ml-3 border-l pl-3"
+        >
           {project.items.map((item) => (
             <li key={item.id}>
               {item.kind === 'draft' ? (

@@ -15,8 +15,8 @@ export function GeolocationTool() {
       setResult({
         state: 'error',
         message: window.isSecureContext
-          ? '此瀏覽器不支援定位。'
-          : '請使用 HTTPS 開啟此頁以取得位置。',
+          ? m.geolocation_unsupported()
+          : m.geolocation_https_required(),
       })
       return
     }
@@ -26,10 +26,10 @@ export function GeolocationTool() {
       (error) => {
         const message =
           error.code === 1
-            ? '無法取得定位權限，請檢查瀏覽器與裝置的權限設定。'
+            ? m.geolocation_permission()
             : error.code === 3
-              ? '定位逾時，請再試一次。'
-              : '目前無法取得位置，請確認裝置已開啟定位服務。'
+              ? m.geolocation_timeout()
+              : m.geolocation_unavailable()
         setResult({ state: 'error', message })
       },
       { maximumAge: 0, timeout: 10000 },

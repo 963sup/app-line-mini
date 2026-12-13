@@ -107,7 +107,8 @@ export function NamedAccess({
           <ul>
             {data.directReaders.map((reader) => (
               <li key={reader}>
-                {reader} · 摘要讀取{' '}
+                {reader}
+                {m.summary_access_suffix()}{' '}
                 {data.alsoHasAccess.includes(reader) && <small>{m.other_grants_remain()}</small>}
                 <Button
                   size="sm"

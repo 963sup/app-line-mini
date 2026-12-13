@@ -218,7 +218,9 @@ export function PointsLedger({
         <>
           {current.account ? (
             <div className="ui-panel-spacious">
-              <p className="text-muted-foreground">{current.program.name} · 可用積分</p>
+              <p className="text-muted-foreground">
+                {m.available_points_named({ name: current.program.name })}
+              </p>
               <p className="text-3xl font-semibold tabular-nums">
                 {formatNumber(current.account.balance)}
               </p>
@@ -350,7 +352,11 @@ export function PointsLedger({
                     ? (organizationNames[entry.sourceOrganizationId] ??
                         entry.sourceOrganizationId) + ' · '
                     : ''}
-                  {formatDateTime(entry.occurredAt)} · 餘額 {entry.balanceAfter} · #{entry.version}
+                  {m.points_transaction_details({
+                    date: formatDateTime(entry.occurredAt),
+                    balance: entry.balanceAfter,
+                    version: entry.version,
+                  })}
                 </p>
                 {entry.financeIntentId && (
                   <p className="text-sm break-all">

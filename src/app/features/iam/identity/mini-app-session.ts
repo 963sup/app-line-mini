@@ -1,15 +1,21 @@
 import { getLocale } from '@/app/i18n/generated/runtime.js'
-import { applyLineLocale } from '@/app/i18n/locale'
+import { applyAccountLocale, applyLineLocale } from '@/app/i18n/locale'
+import * as m from '@/app/i18n/generated/messages.js'
 import type { MiniAppAccount } from '../../../../contexts/iam/contracts/client'
 import { miniAppSdk } from '../../../../infrastructure/integrations/line/mini-app/initialize'
 import { sessionFromLiff } from '../../../../infrastructure/integrations/line/mini-app/session'
 
-function authenticated(user: { id: string; name: string; image?: string | null }): {
+function authenticated(
+  user: { id: string; name: string; image?: string | null },
+  hasAccountLocale: boolean,
+): {
   state: 'authenticated'
   account: MiniAppAccount
+  hasAccountLocale: boolean
 } {
   return {
     state: 'authenticated',
+    hasAccountLocale,
     account: { id: user.id, displayName: user.name, pictureUrl: user.image || undefined },
   }
 }
@@ -59,11 +65,19 @@ export async function readPlatformSession() {
     return { state: 'expired' } as const
   }
   if (!session.ok) throw session
-  return authenticated({
-    id: user.uid,
-    name: decodeURIComponent(session.headers.get('x-account-display-name') ?? '') || 'LINE 使用者',
-    image: user.photoURL,
-  })
+  const preferred = session.headers.get('x-account-interface-locale')
+  const hasAccountLocale = preferred === 'zh-TW' || preferred === 'en'
+  // A response for a previous Firebase actor cannot change the current device locale.
+  if (auth.currentUser?.uid === user.uid && hasAccountLocale) await applyAccountLocale(preferred)
+  return authenticated(
+    {
+      id: user.uid,
+      name:
+        decodeURIComponent(session.headers.get('x-account-display-name') ?? '') || m.line_user(),
+      image: user.photoURL,
+    },
+    hasAccountLocale,
+  )
 }
 
 async function authenticate(registerWithReferral?: string) {
@@ -91,7 +105,7 @@ async function authenticate(registerWithReferral?: string) {
     )
       return { state: 'registration', referral } as const
     const message = [
-      `LINE 身分交換失敗（HTTP ${response.status}）。`,
+      m.line_identity_exchange_failed({ status: response.status }),
       response.statusText,
       typeof body?.error === 'string' && body.error,
     ]
@@ -118,7 +132,12 @@ async function authenticate(registerWithReferral?: string) {
   auth.languageCode = getLocale()
   await signInWithCustomToken(auth, customToken)
   const session = await readPlatformSession()
-  if (session.state === 'authenticated' && sdk.isInClient() && !__FIREBASE_LOCAL__) {
+  if (
+    session.state === 'authenticated' &&
+    !session.hasAccountLocale &&
+    sdk.isInClient() &&
+    !__FIREBASE_LOCAL__
+  ) {
     // The language hint is optional and must not revoke a confirmed Firebase session.
     try {
       await applyLineLocale(sdk.getAppLanguage())

@@ -8,6 +8,8 @@ import { prepareThreadRemoval } from '../../../operations/notification/remove-as
 export {
   renameFirestoreProfile,
   writeFirestoreProfileStatus,
+  writeFirestoreInterfaceLocale,
+  readFirestoreInterfaceLocale,
 } from '../../../../infrastructure/persistence/account/firestore/profile.server.ts'
 
 /** Compose the participating source owners for account removal. */

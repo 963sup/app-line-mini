@@ -23,7 +23,7 @@ function RoutePage() {
           to="/repositories/$ownerId/$repositoryId/issues/$issueNumber"
           params={{ ownerId, repositoryId, issueNumber: String(number) }}
         >
-          查看 Issue #{number}
+          {m.view_issue_number_full({ number })}
         </Link>
       )}
       backLink={

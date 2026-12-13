@@ -131,7 +131,8 @@ export function KnowledgeEntries({
           <p className="whitespace-pre-wrap">{record.claim}</p>
           <p>
             {m.status_label()}
-            {record.state} · 版本 {record.version}
+            {record.state}
+            {m.version_suffix({ version: record.version })}
           </p>
           <p className="break-all text-xs">
             {m.evidence_label()}

@@ -7,6 +7,7 @@ import {
   lineRetryKeyLifetimeMs,
   lineRetryWindowMs,
 } from './retry-protocol.server.ts'
+import type { InterfaceLocale } from '../../../../../contexts/account/contracts/index.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 
 export type Delivery =
@@ -22,9 +23,12 @@ export type DigestLocation = {
   policyId: string
   version: number
   slot: number
+  /** Snapshot at enqueue; legacy jobs keep the original Traditional Chinese rendering. */
+  locale?: InterfaceLocale
 }
 type Dispatch = {
   fingerprint?: string | null
+  locale?: InterfaceLocale
   guard?: string
   delivery?: Delivery
   digest?: DigestLocation
@@ -124,12 +128,18 @@ export function deliveryOutbox(db: Firestore) {
         return undefined
       })
     },
+    /** A previous inline attempt owns the rendering locale for its retry key. */
+    async pinnedLocale(key: string): Promise<InterfaceLocale | undefined> {
+      const job = (await records.doc(key).get()).data() as Dispatch | undefined
+      return job?.fingerprint ? (job.locale ?? 'zh-TW') : undefined
+    },
     /** 將同一次推送綁定到實際收件人與訊息，僅保存指紋。工作租約過期者不能開始派送。 */
     pin(
       key: string,
       delivery: Delivery | undefined,
       time: number | (() => number),
       attempts?: number,
+      locale?: InterfaceLocale,
     ) {
       const fingerprint =
         delivery &&
@@ -163,11 +173,12 @@ export function deliveryOutbox(db: Firestore) {
         if (!job)
           tx.create(ref, {
             fingerprint,
+            ...(locale ? { locale } : {}),
             state: 'inline-attempted',
             firstAttempt: now,
             expiresAt: new Date(now + lineRetryKeyLifetimeMs),
           })
-        else if (!job.fingerprint) tx.update(ref, { fingerprint })
+        else if (!job.fingerprint) tx.update(ref, { fingerprint, ...(locale ? { locale } : {}) })
         return 'send'
       })
     },

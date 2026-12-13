@@ -1,5 +1,6 @@
 import { getLocale } from '@/app/i18n/generated/runtime.js'
-import { chooseLocale } from '@/app/i18n/locale'
+import { useInterfaceLocale } from '../../features/account/profile'
+import { failureText } from '@/app/feedback/failure-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactElement } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
@@ -48,6 +49,7 @@ export function AccountMenu({
   directory: ReturnType<typeof useAccountDirectory>
   links: AccountMenuLinks
 }) {
+  const locale = useInterfaceLocale(account.id)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -111,14 +113,27 @@ export function AccountMenu({
         <DropdownMenuSub>
           <DropdownMenuSubTrigger>{m.language()}</DropdownMenuSubTrigger>
           <DropdownMenuSubContent>
+            {locale.isError && <p role="alert">{failureText(locale.error)}</p>}
             <DropdownMenuRadioGroup
               value={getLocale()}
               onValueChange={(value) => {
-                if (value === 'zh-TW' || value === 'en') void chooseLocale(value)
+                if (!locale.isPending && (value === 'zh-TW' || value === 'en')) locale.mutate(value)
               }}
             >
-              <DropdownMenuRadioItem value="zh-TW">{m.language_zh()}</DropdownMenuRadioItem>
-              <DropdownMenuRadioItem value="en">{m.language_en()}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem
+                value="zh-TW"
+                data-operation-id="account.profile.setInterfaceLocale"
+                disabled={locale.isPending}
+              >
+                {m.language_zh()}
+              </DropdownMenuRadioItem>
+              <DropdownMenuRadioItem
+                value="en"
+                data-operation-id="account.profile.setInterfaceLocale"
+                disabled={locale.isPending}
+              >
+                {m.language_en()}
+              </DropdownMenuRadioItem>
             </DropdownMenuRadioGroup>
           </DropdownMenuSubContent>
         </DropdownMenuSub>

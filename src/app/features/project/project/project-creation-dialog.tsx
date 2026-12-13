@@ -44,7 +44,9 @@ export default function ProjectCreationDialog({
       <DialogHeader>
         <DialogTitle>{m.create_project()}</DialogTitle>
         <DialogDescription>
-          {sidebarOwner ? `所屬帳戶：${sidebarOwner}` : m.create_project_current_account()}
+          {sidebarOwner
+            ? m.owner_account_named({ name: sidebarOwner })
+            : m.create_project_current_account()}
         </DialogDescription>
       </DialogHeader>
       <form
@@ -58,7 +60,7 @@ export default function ProjectCreationDialog({
           <form.Field
             name="title"
             validators={{
-              onSubmit: ({ value }) => (value.trim() ? undefined : '請輸入專案名稱。'),
+              onSubmit: ({ value }) => (value.trim() ? undefined : m.validation_project_name()),
             }}
             children={(field) => (
               <Field data-invalid={field.state.meta.errors.length > 0}>
@@ -82,7 +84,7 @@ export default function ProjectCreationDialog({
             <Alert variant="destructive">
               <AlertDescription>
                 {error ? failureText(error) : rejected}
-                {retryTitle !== undefined && ' 可重送同一筆請求。'}
+                {retryTitle !== undefined && m.retry_same_request_suffix()}
               </AlertDescription>
             </Alert>
           )}

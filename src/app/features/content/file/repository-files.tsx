@@ -192,7 +192,7 @@ function FileForm({
     const selected = file.files?.[0]
     if (!selected) return
     if (selected.size > maxFileBytes || !selected.size) {
-      setFileError('請上傳 4 MiB 以下的非空檔案')
+      setFileError(m.validation_file_size())
       file.focus()
       return
     }

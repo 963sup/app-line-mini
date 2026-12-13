@@ -1,4 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
+import { toolLabel } from './tool-label'
 import type { ReactNode } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/components/ui/card'
 
@@ -26,10 +27,10 @@ export function ToolsCatalog({
           <h2 className="text-lg font-semibold">{context}</h2>
           <div className="grid min-w-0 gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {resources.map(({ id, name, content }) => (
-              <Card key={id ?? name} aria-label={name} role="region" className="min-w-0">
+              <Card key={id ?? name} aria-label={toolLabel(name)} role="region" className="min-w-0">
                 <CardHeader>
                   <CardTitle>
-                    <h3>{name}</h3>
+                    <h3>{toolLabel(name)}</h3>
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="grid gap-2">{content}</CardContent>

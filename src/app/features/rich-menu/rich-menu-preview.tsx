@@ -38,7 +38,7 @@ export function RichMenuPreview({
                 {i >= 3 && i < 9 ? (
                   <button
                     type="button"
-                    aria-label={`編輯第 ${i - 2} 格：${tile.title}`}
+                    aria-label={m.edit_tile_named({ index: i - 2, title: tile.title })}
                     aria-pressed={index === i - 3}
                     onClick={() => select(i - 3)}
                     style={{ padding: 0, border: 0, display: 'flex', cursor: 'pointer' }}
@@ -61,7 +61,7 @@ export function RichMenuPreview({
                 type="button"
                 key={i}
                 aria-pressed={index === i}
-                aria-label={`編輯第 ${i + 1} 格：${entry.title}`}
+                aria-label={m.edit_tile_named({ index: i + 1, title: entry.title })}
                 onClick={() => select(i)}
                 className="relative h-full min-h-0 w-full overflow-hidden rounded-none border-0 p-0 focus-visible:z-10"
                 style={{ padding: 0 }}

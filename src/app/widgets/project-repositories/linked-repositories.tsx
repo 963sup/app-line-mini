@@ -53,7 +53,11 @@ export function LinkedRepositories({
                     <Button
                       type="button"
                       disabled={change.isPending || repo.archived || project.lifecycle?.closed}
-                      aria-label={(linked ? '解除連結 ' : '連結 ') + repo.name}
+                      aria-label={
+                        linked
+                          ? m.unlink_repository_named({ name: repo.name })
+                          : m.link_repository_named({ name: repo.name })
+                      }
                       onClick={() =>
                         change.mutate({ repositoryId: repo.id, action: linked ? 'unlink' : 'link' })
                       }

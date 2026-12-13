@@ -37,7 +37,7 @@ export function ActionsUsage({
   return (
     <p>
       {m.workflow_runs_last_week()}
-      {query.data} 筆
+      {m.record_count({ count: query.data })}
     </p>
   )
 }

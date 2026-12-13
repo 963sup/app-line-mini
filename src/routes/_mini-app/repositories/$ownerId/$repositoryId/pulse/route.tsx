@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { buttonVariants } from '@/shadcn/components/ui/button'
 import { RepositoryPulsePage } from '../../../../../../app/pages/repository/pulse-page'
@@ -27,7 +28,7 @@ function RoutePage() {
             size: 'sm',
           })}
         >
-          近 {period} 天
+          {msg.recent_period_days({ count: period })}
         </Link>
       ))}
       renderIssue={(number) => (

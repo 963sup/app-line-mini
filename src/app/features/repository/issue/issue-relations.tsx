@@ -21,7 +21,7 @@ function destination(value: string, repositoryId: string) {
     !parts[3] ||
     !/^[1-9]\d*$/.test(parts[5])
   )
-    throw new Error('請輸入同庫編號或此網站的 Issue 網址。')
+    throw new Error(m.validation_issue_url())
   return {
     targetNumber: parts[5],
     targetRepositoryId: decodeURIComponent(parts[3]),

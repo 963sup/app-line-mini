@@ -34,11 +34,11 @@ export function RecognitionTool({
           const image = data.get('document')
           setError('')
           if (!(image instanceof File) || !image.size || image.size > 3 * 1024 * 1024) {
-            setError('請上傳 3 MB 以下的文件。')
+            setError(m.validation_document_size())
             return
           }
           if (!image.name || image.name.length > 255) {
-            setError('檔名須為 255 字元以內。')
+            setError(m.validation_filename_length())
             return
           }
           setBusy(true)
@@ -52,7 +52,7 @@ export function RecognitionTool({
               return
             }
             const result = await response.json()
-            if (!isContractDocument(result)) throw new Error('合約欄位格式錯誤')
+            if (!isContractDocument(result)) throw new Error(m.validation_contract_fields())
             onRecognized(result, image)
           } catch (error) {
             setError(String(error))
@@ -91,11 +91,17 @@ export function RecognitionTool({
 
 const requiredItemText = v.pipe(
   v.string(),
-  v.check((text) => text.trim().length > 0, '請填寫此欄位。'),
-  v.maxLength(512, '請輸入 512 字元以內的內容。'),
+  v.check(
+    (text) => text.trim().length > 0,
+    () => m.validation_required(),
+  ),
+  v.maxLength(512, () => m.validation_max_512()),
 )
 // The recognition schema permits an empty condition while retaining the existing text limit.
-const optionalItemText = v.pipe(v.string(), v.maxLength(512, '請輸入 512 字元以內的內容。'))
+const optionalItemText = v.pipe(
+  v.string(),
+  v.maxLength(512, () => m.validation_max_512()),
+)
 
 /** Validate editable extracted fields before the source operation is submitted. */
 export const recognitionItemSchemas: Record<
@@ -105,11 +111,18 @@ export const recognitionItemSchemas: Record<
   quantity: v.pipe(
     requiredItemText,
     v.trim(),
-    v.regex(/^\d{1,12}(?:\.\d{1,6})?$/, '請輸入正數，最多 12 位整數及 6 位小數。'),
-    v.regex(/[1-9]/, '請輸入正數，最多 12 位整數及 6 位小數。'),
+    v.regex(/^\d{1,12}(?:\.\d{1,6})?$/, () => m.validation_positive_decimal()),
+    v.regex(/[1-9]/, () => m.validation_positive_decimal()),
   ),
-  priceMinor: v.pipe(requiredItemText, v.regex(/^\d{1,15}$/, '請輸入最多 15 位數的非負整數。')),
-  currency: v.pipe(requiredItemText, v.trim(), v.regex(/^[A-Z]{3}$/i, '請輸入三碼貨幣代碼。')),
+  priceMinor: v.pipe(
+    requiredItemText,
+    v.regex(/^\d{1,15}$/, () => m.validation_nonnegative_integer()),
+  ),
+  currency: v.pipe(
+    requiredItemText,
+    v.trim(),
+    v.regex(/^[A-Z]{3}$/i, () => m.validation_currency_code()),
+  ),
   name: requiredItemText,
   unit: requiredItemText,
   delivery: optionalItemText,

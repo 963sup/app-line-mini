@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { buttonVariants } from '@/shadcn/components/ui/button'
 import { insightSectionTitle } from '../../-insight-sections'
@@ -36,7 +37,7 @@ function RoutePage() {
             size: 'sm',
           })}
         >
-          {period} 週
+          {msg.weeks_count({ count: period })}
         </Link>
       ))}
       section={Route.useParams().section}

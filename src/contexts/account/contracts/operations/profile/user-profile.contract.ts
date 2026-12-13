@@ -5,6 +5,7 @@ import {
 } from '../../../../../core/resource/input.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
 import { parseProfileStatus } from './status.input.ts'
+import { interfaceLocales } from '../../../domain/profile/interface-locale.ts'
 
 function parseUserProfile(value: unknown) {
   const { action } = resourceFields(value, ['action'])
@@ -46,6 +47,15 @@ const renameOutput = v.union([
 ])
 
 const actions = {
+  'set-interface-locale': {
+    operationId: 'account.profile.setInterfaceLocale',
+    input: v.object({
+      action: v.literal('set-interface-locale'),
+      expectedSubject: id,
+      locale: v.picklist(interfaceLocales),
+    }),
+    output: changeOutput,
+  },
   rename: {
     operationId: 'account.profile.update',
     input: parsedResourceInput(
@@ -100,6 +110,7 @@ export const contract = {
   http: { method: 'POST', path: '/api/user/profile', status: 200 },
   actions,
   input: v.union([
+    actions['set-interface-locale'].input,
     actions.rename.input,
     actions.delete.input,
     actions['set-status'].input,

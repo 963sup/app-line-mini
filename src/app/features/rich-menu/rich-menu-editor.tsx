@@ -21,7 +21,7 @@ import { RichMenuTileFields } from './rich-menu-tile-fields'
 import configuredTiles from '../../../infrastructure/integrations/line/messaging/rich-menu/rich-menu.json'
 
 function configuredGrid(): Tile[] {
-  if (!isGrid(configuredTiles)) throw new Error('六格選單設定格式錯誤')
+  if (!isGrid(configuredTiles)) throw new Error(m.rich_menu_invalid_grid())
   return configuredTiles
 }
 
@@ -58,14 +58,14 @@ export function RichMenuEditor() {
       const nativeRaw = localStorage.getItem(nativeStorageKey)
       if (nativeRaw) {
         const saved: unknown = JSON.parse(nativeRaw)
-        if (!isNativeDraft(saved)) throw new Error('本機原生選單草稿格式無效')
+        if (!isNativeDraft(saved)) throw new Error(m.rich_menu_invalid_native_draft())
         nativeMenus(undefined, saved.pages)
         setPages(saved.pages)
       }
       const raw = localStorage.getItem(storageKey)
       if (raw) {
         const saved: unknown = JSON.parse(raw)
-        if (!isGrid(saved)) throw new Error('本機草稿的選單格式無效')
+        if (!isGrid(saved)) throw new Error(m.rich_menu_invalid_draft())
         setTiles(saved)
       }
     } catch (error) {
@@ -98,7 +98,7 @@ export function RichMenuEditor() {
       if (native && nativePreview.error) throw new Error(nativePreview.error)
       const definition = native ? nativeMenu.definition : gridMenu(tiles)
       const source = native ? { pages, index: pageIndex } : tiles
-      if (native && !isNativeDraft(source)) throw new Error('頁籤及功能名稱須為兩字繁體中文')
+      if (native && !isNativeDraft(source)) throw new Error(m.rich_menu_native_label_constraint())
       const blob =
         format === 'png'
           ? await downloadPng(source)
@@ -106,7 +106,7 @@ export function RichMenuEditor() {
               type: 'application/json',
             })
       download(format === 'source' ? 'rich-menu.json' : 'rich-menu-definition.' + format, blob)
-      setStatus('已匯出 ' + format.toUpperCase())
+      setStatus(m.rich_menu_exported({ format: format.toUpperCase() }))
     } catch (error) {
       setStatus(String(error))
     }
@@ -175,7 +175,7 @@ export function RichMenuEditor() {
                     native ? nativeStorageKey : storageKey,
                     JSON.stringify(native ? { pages, index: pageIndex } : tiles),
                   )
-                  setStatus('已儲存本機草稿')
+                  setStatus(m.local_draft_saved())
                 } catch (error) {
                   setStatus(String(error))
                 }

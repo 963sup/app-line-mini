@@ -159,7 +159,9 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
       )}
       {read.isLoading && <p role="status">{m.loading_official_schedule()}</p>}
       {read.isError && <p role="alert">{failureText(read.error)}</p>}
-      {write.isError && <p role="alert">{failureText(write.error)}。可重新查閱目前版本。</p>}
+      {write.isError && (
+        <p role="alert">{m.appointment_reread_error({ error: failureText(write.error) })}</p>
+      )}
       {record && !read.isError && (
         <dl className="grid gap-1">
           <dt>{m.schedule()}</dt>
@@ -319,7 +321,8 @@ export function AppointmentAgenda({ scope }: { scope: Scope & { repositoryId: st
             {new Date(record.startsAt).toISOString()} – {new Date(record.endsAt).toISOString()}
           </p>
           <p>
-            {record.state} · 版本 {record.version}
+            {record.state}
+            {m.version_suffix({ version: record.version })}
           </p>
         </article>
       ))}

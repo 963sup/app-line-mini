@@ -66,11 +66,11 @@ export function RepositoryAttendanceButtons({
   const disabled =
     archived || change.isPending || query.isError || !data || !('sessions' in data) || data.archived
   const locationErrors = {
-    'location-required': '此地址已啟用物理圍籬，請允許定位後再打卡。',
-    'outside-geofence': '你目前在打卡範圍外，請靠近設定的地址後再打卡。',
-    'location-inaccurate': '目前定位精度不足，請移到空曠處後再試一次。',
+    'location-required': m.attendance_location_required(),
+    'outside-geofence': m.attendance_outside_geofence(),
+    'location-inaccurate': m.attendance_location_inaccurate(),
   }
-  const locationText = '打卡時會取得一次位置。啟用物理圍籬時，須在指定範圍內打卡。'
+  const locationText = m.attendance_location_notice()
 
   const submit = (action: Command['action']) => {
     if (disabled || (action === 'check-out' ? !current : current)) return

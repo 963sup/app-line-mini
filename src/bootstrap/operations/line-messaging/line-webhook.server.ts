@@ -5,6 +5,7 @@ import { deliveryOutbox } from '../../../infrastructure/integrations/line/messag
 import { deliverConversationSummary } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
 import { conversationEvents } from '../../../infrastructure/integrations/line/messaging/group/conversation-event.ts'
 import { collectConversationEvents, summarizeLineConversation } from './line-conversation.server.ts'
+import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
 import { principalForLineAccount } from '../account/principal.server'
 import {
   handleGroupEvents,
@@ -117,8 +118,10 @@ export async function handleLineWebhook(request: Request) {
                   undefined,
                   question,
                 ),
-              deliver: async (id, summary) =>
-                deliverConversationSummary(
+              deliver: async (id, summary) => {
+                const actor = await principalForLineAccount(id)
+                const locale = actor ? await readFirestoreInterfaceLocale(actor.subject) : undefined
+                return deliverConversationSummary(
                   (client ??= runtimeMessagingClient()),
                   id,
                   message.destination,
@@ -126,7 +129,9 @@ export async function handleLineWebhook(request: Request) {
                   summary,
                   deliveryOutbox(adminFirestore()),
                   message.timestamp,
-                ),
+                  locale,
+                )
+              },
             })
             await reply(
               message.replyToken,

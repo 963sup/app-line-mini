@@ -79,7 +79,7 @@ export function RepositoryExpenseClaims({
       revisionId: String(data.get('revisionId') ?? ''),
     }
     if (amount === undefined || !evidence.fileId || !evidence.revisionId) {
-      setFormError('請輸入有效的原幣金額並選擇固定收據版次。')
+      setFormError(m.validation_expense_amount_receipt())
       return
     }
     setFormError(undefined)
@@ -169,7 +169,9 @@ export function RepositoryExpenseClaims({
                     expense.amount / (expense.currency === 'JPY' ? 1 : 100),
                   )}
                   {' · ' +
-                    { pending: '待審批', approved: '已批准', rejected: '已拒絕' }[expense.state]}
+                    { pending: m.pending_review(), approved: m.approved(), rejected: m.rejected() }[
+                      expense.state
+                    ]}
                 </span>
                 {(mode === 'all' || mode === 'review') &&
                   expense.canReview &&

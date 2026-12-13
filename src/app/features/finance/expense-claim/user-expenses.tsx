@@ -250,7 +250,8 @@ export function UserExpenses({
               <li key={claim.id} className="resource-list-row">
                 <strong>{claim.description}</strong>
                 <small className="break-all">
-                  ID：{claim.id} · 版本 {claim.version}
+                  ID：{claim.id}
+                  {m.version_suffix({ version: claim.version })}
                 </small>
                 <span>
                   {overview.data?.payers.find(({ id }) => id === claim.payerId)?.name ??

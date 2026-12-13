@@ -95,7 +95,7 @@ export function RepositoryCalendarEntries({
   }
 
   return (
-    <section aria-label={label + '操作'} className="grid gap-2">
+    <section aria-label={m.calendar_operation_named({ label })} className="grid gap-2">
       <h3>
         {label}
         {m.list()}
@@ -122,7 +122,12 @@ export function RepositoryCalendarEntries({
         </Button>
       )}
       {canWrite && draft && (
-        <form key={draft.id} className="grid gap-3" aria-label={label + '表單'} onSubmit={save}>
+        <form
+          key={draft.id}
+          className="grid gap-3"
+          aria-label={m.calendar_form_named({ label })}
+          onSubmit={save}
+        >
           <label>
             {m.name()}{' '}
             <Input name="title" required maxLength={512} defaultValue={draft.current?.title} />

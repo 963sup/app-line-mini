@@ -52,7 +52,7 @@ export function PointsPage({
             ))}
             {(wallets.data?.legacyOrganizationIds ?? []).map((id) => (
               <NativeSelectOption key={id} value={id}>
-                {names[id] ?? id}（歷史）
+                {m.historical_account_name({ name: names[id] ?? id })}
               </NativeSelectOption>
             ))}
             {issuerId &&

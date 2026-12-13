@@ -65,14 +65,17 @@ export function RepositoryVersionInsights({
       {isTimeSeries && (
         <>
           <p className="text-sm text-muted-foreground">
-            版本化資料 · {view.defaultBranch} {m.reachable_history()}
+            {m.versioned_branch({ branch: view.defaultBranch ?? '' })} {m.reachable_history()}
           </p>
           <nav aria-label={m.version_statistics_period()} className="flex flex-wrap gap-2">
             {periodLinks}
           </nav>
           <p className="text-xs text-muted-foreground">
-            資料最早自 {date(stats.coverageStart)}；選取期間 {date(stats.from)} 至{' '}
-            {date(stats.until - 1)}（UTC）。
+            {m.version_coverage_period({
+              coverage: date(stats.coverageStart),
+              from: date(stats.from),
+              until: date(stats.until - 1),
+            })}
           </p>
         </>
       )}
@@ -89,8 +92,11 @@ export function RepositoryVersionInsights({
                   {renderPerson(author.id, author.id)} · {author.count} commits
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  {m.documents_added()} {author.added} · 修改 {author.modified} · 移除{' '}
-                  {author.removed}
+                  {m.version_document_counts({
+                    added: author.added,
+                    modified: author.modified,
+                    removed: author.removed,
+                  })}
                 </p>
                 <WeeklyBars weeks={author.weeks} frequency={false} compact />
               </li>
@@ -154,7 +160,7 @@ export function RepositoryVersionInsights({
                   </div>
                   <p className="break-all text-xs text-muted-foreground">Owner: {fork.ownerId}</p>
                   <p className="text-xs text-muted-foreground">
-                    {m.create()} {date(fork.createdAt)} · 版本狀態更新 {date(fork.updatedAt)}
+                    {m.fork_dates({ created: date(fork.createdAt), updated: date(fork.updatedAt) })}
                   </p>
                 </li>
               ))}
@@ -191,16 +197,16 @@ function WeeklyBars({
             {frequency ? 'Weekly document changes' : 'Weekly commits'}
           </h3>
           <p className="text-xs text-muted-foreground">
-            UTC 每週日分組；
+            {m.utc_sunday_grouping()}
             {frequency ? m.document_count_units() : m.commit_count_units()} {m.partial_weeks()}
           </p>
         </>
       )}
       {frequency && (
         <p className="flex flex-wrap gap-3 text-xs">
-          <span className="text-emerald-700 dark:text-emerald-400">＋ 新增</span>
-          <span className="text-amber-700 dark:text-amber-400">～ 修改</span>
-          <span className="text-rose-700 dark:text-rose-400">－ 移除</span>
+          <span className="text-emerald-700 dark:text-emerald-400">{m.diff_added()}</span>
+          <span className="text-amber-700 dark:text-amber-400">{m.diff_modified()}</span>
+          <span className="text-rose-700 dark:text-rose-400">{m.diff_removed()}</span>
         </p>
       )}
       {!weeks.length && (

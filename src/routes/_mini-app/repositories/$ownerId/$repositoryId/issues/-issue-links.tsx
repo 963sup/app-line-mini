@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { Link } from '@tanstack/react-router'
 import type { IssueLinks } from '../../../../../../app/pages/repository/issue-workspace-page'
 
@@ -8,7 +9,7 @@ export function issueLinks(params: { ownerId: string; repositoryId: string }): I
         to="/repositories/$ownerId/$repositoryId/issues/$issueNumber"
         params={{ ...params, issueNumber: String(number) }}
       >
-        查看 #{number}
+        {msg.view_issue_number({ number })}
       </Link>
     ),
     renderRelation: (ref) => (
@@ -29,7 +30,8 @@ export function issueLinks(params: { ownerId: string; repositoryId: string }): I
         params={{ ...params, fileId: ref.fileId }}
         hash={ref.revisionId}
       >
-        {ref.title} · 版本 {ref.version}
+        {ref.title}
+        {msg.version_suffix({ version: ref.version })}
       </Link>
     ),
   }

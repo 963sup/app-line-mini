@@ -137,9 +137,13 @@ function BudgetAction({
       }
       {parentBudget && childOnly && (
         <p>
-          {m.parent_available_capacity()}{' '}
-          {parentQuery.data && 'available' in parentQuery.data ? parentQuery.data.available : '—'} P
-          · 版本 {parentBudget.version}
+          {m.parent_capacity_version({
+            amount:
+              parentQuery.data && 'available' in parentQuery.data
+                ? parentQuery.data.available
+                : '—',
+            version: parentBudget.version,
+          })}
         </p>
       )}
       {action !== 'read' && (
@@ -221,9 +225,7 @@ function BudgetAction({
       )}
       {mutation.isError && (
         <>
-          <p role="alert">
-            {failureText(mutation.error)}。請重送同一意圖以確認結果，不要另建操作。
-          </p>
+          <p role="alert">{m.budget_retry_intent({ error: failureText(mutation.error) })}</p>
           {mutation.variables && (
             <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
               {m.replay_operation()}
@@ -371,7 +373,10 @@ function BudgetList({
                       key={budget.affiliationVersion}
                       value={budget.affiliationVersion}
                     >
-                      {m.generation()} {budget.affiliationVersion} · 核定 {budget.capacity} P
+                      {m.budget_generation_capacity({
+                        generation: budget.affiliationVersion,
+                        capacity: budget.capacity,
+                      })}
                     </NativeSelectOption>
                   ))}
               </NativeSelect>
@@ -418,12 +423,18 @@ function BudgetList({
                 {row.budget.repositoryId ?? row.budget.organizationId}
               </p>
               <p>
-                {m.approved_amount()} {row.budget.capacity} P · 下層 {row.budget.allocated} P ·
-                本層直接消耗 {row.budget.consumed} P
+                {m.budget_capacity_summary({
+                  capacity: row.budget.capacity,
+                  allocated: row.budget.allocated,
+                  consumed: row.budget.consumed,
+                })}
               </p>
               <p>
-                {m.available()} {row.available} P · 原世代 {row.budget.affiliationVersion}/
-                {row.budget.ownerGeneration}
+                {m.budget_available_generation({
+                  available: row.available,
+                  affiliation: row.budget.affiliationVersion,
+                  owner: row.budget.ownerGeneration,
+                })}
               </p>
             </li>
           ))}
@@ -482,7 +493,10 @@ function BudgetList({
           }}
         >
           <p>
-            {m.original_approval()} {selected.budget.capacity} P · 可用 {selected.available} P
+            {m.original_capacity_available({
+              capacity: selected.budget.capacity,
+              available: selected.available,
+            })}
           </p>
           {action === 'recover' && (
             <label className="grid gap-1">
@@ -511,8 +525,11 @@ function BudgetList({
       )}
       {mutation.data?.status === 'ok' && 'budget' in mutation.data && (
         <p role="status">
-          {m.original_approval()} {mutation.data.budget.capacity} P · 可用 {mutation.data.available}{' '}
-          P · 已消耗 {mutation.data.budget.consumed} P
+          {m.original_capacity_result({
+            capacity: mutation.data.budget.capacity,
+            available: mutation.data.available,
+            consumed: mutation.data.budget.consumed,
+          })}
         </p>
       )}
       {mutation.data?.status === 'ok' && 'receipt' in mutation.data && (

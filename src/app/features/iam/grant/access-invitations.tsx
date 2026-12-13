@@ -289,7 +289,8 @@ export function CollaboratorInvitation({
     <section>
       <h1>{m.repository_collaborator_invitation()}</h1>
       <p>
-        {result.ownerId} / {('name' in result && result.name) || result.repositoryId} · 讀取權限
+        {result.ownerId} / {('name' in result && result.name) || result.repositoryId}
+        {m.read_permission_suffix()}
       </p>
       {'accepted' in result && result.accepted ? (
         renderRepository(result.ownerId, result.repositoryId)

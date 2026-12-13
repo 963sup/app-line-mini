@@ -17,5 +17,5 @@ export function UnreadSummary({ subject }: { subject: string }) {
     )
   if (!query.data) return null
   const count = query.data.notices.length
-  return <p>{query.data.nextCursor ? `至少 ${count} 則未讀通知` : `${count} 則未讀通知`}</p>
+  return <p>{query.data.nextCursor ? m.unread_minimum({ count }) : m.unread_count({ count })}</p>
 }

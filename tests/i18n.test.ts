@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { unlocalizedCopy } from './architecture/i18n-sources.ts'
 import * as m from '../src/app/i18n/generated/messages.js'
 import { getLocale } from '../src/app/i18n/generated/runtime.js'
 import { paraglideMiddleware } from '../src/app/i18n/generated/server.js'
 import { formatDate, formatNumber, currencyFormatter } from '../src/app/i18n/formatting.ts'
-import { failureText } from '../src/app/feedback/failure-text.ts'
+import { failureCode, failureText } from '../src/app/feedback/failure-text.ts'
 import { supportedDeviceLocale } from '../src/app/i18n/locale.ts'
 
 test('message catalog keys and interpolation arguments agree', () => {
@@ -84,9 +86,41 @@ test('formatting and operation failures use the isolated request locale without 
             `${m.failure_conflict({}, { locale })} (conflict)`,
           )
           assert.equal(failureText({ status: 'unknown-code' }), 'unknown-code')
+          assert.equal(failureCode({ status: 'invalid' }), 'invalid')
           return new Response('ok')
         },
       )
     }),
   )
+})
+
+test('UI copy guard rejects literal Chinese labels and validation messages, not source identifiers', () => {
+  assert.equal(
+    unlocalizedCopy(
+      'example.tsx',
+      "const example = <p aria-label={'標籤 ' + name}>文字{open ? '開啟' : '關閉'}</p>",
+    ).length,
+    4,
+  )
+  assert.equal(
+    unlocalizedCopy('example.tsx', "const form = v.minLength(1, '請輸入名稱')").length,
+    1,
+  )
+  assert.deepEqual(
+    unlocalizedCopy(
+      'example.tsx',
+      "const path = '資料'; const example = <p data-id={path}>{m.name()}</p>",
+    ),
+    [],
+  )
+  const findings: string[] = []
+  for (const root of ['src/app', 'src/routes']) {
+    for (const file of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
+      if (!file.endsWith('.tsx') || file.includes('/generated/')) continue
+      const path = resolve(root, file)
+      for (const finding of unlocalizedCopy(path, readFileSync(path, 'utf8')))
+        findings.push(root + '/' + file + ':' + finding.line + ' ' + finding.text)
+    }
+  }
+  assert.deepEqual(findings, [], 'Move direct presentation copy into typed message catalogs.')
 })

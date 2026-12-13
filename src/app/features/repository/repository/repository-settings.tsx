@@ -195,7 +195,7 @@ export function RepositorySettings({
                     ? m.archive_repository_description()
                     : confirmation === 'unarchive'
                       ? m.unarchive_repository_description()
-                      : '確定刪除「' + name + '」？'}
+                      : m.confirm_delete_named({ name })}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               {change.isError && <p role="alert">{failureText(change.error)}</p>}

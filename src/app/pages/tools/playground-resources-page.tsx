@@ -103,6 +103,7 @@ import {
 import { AddIssueToProject } from '../../features/project'
 import { TaskList } from '../../features/project/task'
 import { LinkedRepositories } from '../../widgets/project-repositories'
+import { toolLabel } from './tool-label'
 import { ToolsCatalog, type ToolGroup } from './tools-catalog-page'
 import type { PlaygroundSession } from './playground-types'
 
@@ -124,7 +125,7 @@ function OperationPanel({
       <div className="flex flex-wrap gap-1 text-xs" aria-label={m.operation()}>
         {operations.map((operation) => (
           <span key={operation} className="rounded border px-2 py-1">
-            {operation}
+            {toolLabel(operation)}
           </span>
         ))}
       </div>
@@ -321,7 +322,7 @@ function IssueOperations({
         )}
         renderIssueLink={(value) => (
           <Button variant="link" onClick={() => setNumber(value)}>
-            查閱 #{value}
+            {m.view_number({ number: value })}
           </Button>
         )}
         renderRelation={(relation) =>
@@ -506,7 +507,7 @@ function PulseOperations({ selection }: { selection: RepositorySelection }) {
               aria-pressed={period === days}
               onClick={() => setDays(period)}
             >
-              {period} 天
+              {m.days_count({ count: period })}
             </Button>
           ))}
         </>

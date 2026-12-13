@@ -27,7 +27,7 @@ export function DistanceTool() {
           setMapError(false)
           if (!a || !b) {
             setResult(undefined)
-            setError('請輸入有效座標，格式為「緯度, 經度」。')
+            setError(m.validation_coordinates())
             return
           }
           setResult({

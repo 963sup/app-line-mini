@@ -9,6 +9,7 @@ import {
 import type { LineGroupDelivery } from '../../../contexts/notification/contracts/index.ts'
 import { readRepositoryScopeState } from '../repository/collaboration.server.ts'
 import { firestoreTransaction } from '../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import { lineMessage } from '../../../infrastructure/integrations/line/messaging/messages/locale.ts'
 import { miniAppUrl } from '../../../infrastructure/integrations/line/index.ts'
 import {
   deliveryOutbox,
@@ -37,7 +38,17 @@ export function enqueueGroupIssueClosure(scope: TransactionScope, event: IssueCl
           method: 'pushMessage',
           request: {
             to: notification.groupId,
-            messages: [{ type: 'text', text: 'Issue 已關閉\n' + url }],
+            messages: [
+              {
+                type: 'text',
+                text:
+                  lineMessage('zh-TW', 'line_issue_closed') +
+                  '\n' +
+                  lineMessage('en', 'line_issue_closed') +
+                  '\n' +
+                  url,
+              },
+            ],
           },
         },
         Date.now(),

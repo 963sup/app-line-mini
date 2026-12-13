@@ -81,7 +81,7 @@ export function useNotificationPreferences(subject: string) {
       setPreferences(readSettings(key))
       setReady(true)
     } catch {
-      setError('無法讀取此瀏覽器中的通知偏好。')
+      setError(m.notification_preferences_read_failed())
     }
   }, [key])
   function save(next: Preferences) {
@@ -91,7 +91,7 @@ export function useNotificationPreferences(subject: string) {
       setError('')
       return true
     } catch {
-      setError('無法儲存此瀏覽器中的通知偏好。')
+      setError(m.notification_preferences_write_failed())
       return false
     }
   }
@@ -147,7 +147,7 @@ export function NotificationSidebar({
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={'刪除篩選 ' + name}
+              aria-label={m.delete_filter_named({ name })}
               onClick={() =>
                 save({
                   ...preferences,
@@ -265,7 +265,10 @@ export function NotificationSidebar({
                 className="w-full justify-between gap-2"
                 aria-pressed={repo.repositoryId === filters.repository}
                 title={repo.repositoryName}
-                aria-label={repo.repositoryName + ' ' + repo.count + ' 則通知'}
+                aria-label={m.repository_notification_count({
+                  name: repo.repositoryName,
+                  count: repo.count,
+                })}
                 onClick={() => onFilters({ panel: undefined, repository: repo.repositoryId })}
               >
                 <span className="min-w-0 flex-1 truncate text-left">{repo.repositoryName}</span>

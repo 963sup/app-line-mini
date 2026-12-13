@@ -16,3 +16,6 @@ export type { Gist } from '../domain/gist/gist.ts'
 export { resolveLineBinding } from '../domain/identity/line-binding.ts'
 export type { SponsorPages } from '../application/ports/out/sponsors/sponsor-pages.ts'
 export type { SponsorAccount, SponsorProfile } from '../domain/sponsors/sponsor-page.ts'
+
+export { isInterfaceLocale, interfaceLocales } from '../domain/profile/interface-locale.ts'
+export type { InterfaceLocale, InterfaceLocaleCommand } from '../domain/profile/interface-locale.ts'

@@ -12,11 +12,11 @@ import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-cont
 import { Button, buttonVariants } from '../../../shadcn/components/ui/button'
 
 const playgroundSections = {
-  tools: '業務工具',
-  capabilities: '完整能力',
-  demo: 'Demo 資源',
-  scenarios: '業務情境',
-  activity: '操作與事件',
+  tools: m.business_tools,
+  capabilities: m.full_capabilities,
+  demo: m.demo_resources,
+  scenarios: m.business_scenario,
+  activity: m.operations_events,
 } as const
 
 type PlaygroundSection = keyof typeof playgroundSections
@@ -101,7 +101,7 @@ function ToolsIndexRoute() {
             aria-current={selected ? 'page' : undefined}
             className={buttonVariants({ variant: selected ? 'default' : 'outline' })}
           >
-            {label}
+            {label()}
           </Link>
         )
       })}

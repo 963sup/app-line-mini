@@ -150,7 +150,9 @@ export function NotificationCenter({
                     ({subscriptionRepositories.reduce((total, repo) => total + repo.count, 0)})
                   </span>
                 )}{' '}
-                <span className="text-sm font-normal text-muted-foreground">· Issue 指派</span>
+                <span className="text-sm font-normal text-muted-foreground">
+                  {m.issue_assignment_suffix()}
+                </span>
               </h2>
             )}
             <div className="flex flex-wrap items-end gap-2">

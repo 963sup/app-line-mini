@@ -67,17 +67,17 @@ export function ChatImport() {
             setStatus('')
             if (!file) return
             if (file.size > 5 * 1024 * 1024) {
-              setStatus('檔案超過 5 MiB。')
+              setStatus(m.chat_file_too_large())
               return
             }
-            setStatus('正在讀取檔案。')
+            setStatus(m.chat_reading_file())
             try {
               const parsed = parseChatExport(await file.text())
               if (version !== revision.current) return
               setMessages(parsed)
-              setStatus(parsed.length ? '' : '此檔案未辨識到 LINE 訊息。')
+              setStatus(parsed.length ? '' : m.chat_no_messages())
             } catch {
-              if (version === revision.current) setStatus('無法讀取檔案。')
+              if (version === revision.current) setStatus(m.chat_read_failed())
             }
           }}
         />
@@ -98,7 +98,9 @@ export function ChatImport() {
         </div>
       )}
       <p role="status">
-        {messages.length > 0 ? `符合 ${rows.length} 則，共 ${messages.length} 則訊息。` : status}
+        {messages.length > 0
+          ? m.chat_matches({ matched: rows.length, total: messages.length })
+          : status}
       </p>
       {rows.length > 0 && (
         <div

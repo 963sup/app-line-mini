@@ -81,13 +81,13 @@ export function RepositoryActions({
     mutationFn: (data: WorkflowCommand) => manageWorkflow({ data }),
     onSuccess: async (result) => {
       setPending(undefined)
-      setStatus(result.status === 'ok' ? '已提交，請核對 Run 結果' : failureText(result))
+      setStatus(result.status === 'ok' ? m.action_submitted_verify_run() : failureText(result))
       await cache.invalidateQueries({ queryKey: prefix })
       await cache.invalidateQueries({
         queryKey: ['repository.source-insights', subject, ownerId, repositoryId, 'actions'],
       })
     },
-    onError: () => setStatus('結果尚未確認，請以原請求重試。'),
+    onError: () => setStatus(m.action_unconfirmed_retry()),
   })
   const busy = mutation.isPending || Boolean(pending)
   function send(intent: Intent) {

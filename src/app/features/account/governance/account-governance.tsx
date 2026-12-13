@@ -76,7 +76,7 @@ export function AccountGovernance({
                   {org.linkedTeams.includes(teamId) ? m.unassign() : m.assign_team()}
                 </Button>
               ) : org.linkedTeams.includes(teamId) ? (
-                ' · 已指派'
+                m.assigned_suffix()
               ) : null)}
           </li>
         ))}

@@ -1,6 +1,9 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
-import { resolveLineBinding } from '../../../../contexts/account/contracts/persistence.ts'
+import {
+  resolveLineBinding,
+  isInterfaceLocale,
+} from '../../../../contexts/account/contracts/persistence.ts'
 import { lineEntries } from '../../../../environments/line.ts'
 import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore'
 import { randomUUID } from 'node:crypto'
@@ -10,8 +13,10 @@ import { ensureFirebaseUser } from '../../../integrations/firebase/admin/auth/id
 export async function readIdentityProfile(uid: string) {
   const profile = await adminFirestore().collection('users').doc(uid).get()
   const displayName = profile.get('displayName')
+  const locale = profile.get('interfaceLocale')
   return {
     exists: profile.exists,
+    ...(isInterfaceLocale(locale) ? { interfaceLocale: locale } : {}),
     displayName: typeof displayName === 'string' ? displayName : undefined,
   }
 }

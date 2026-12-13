@@ -1,6 +1,6 @@
 import { currencyFormatter } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
-import { failureText } from '@/app/feedback/failure-text'
+import { failureCode, failureText } from '@/app/feedback/failure-text'
 import { useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
@@ -189,9 +189,8 @@ export function RepositoryContracts({
               {submit.isError && (
                 <p role="alert">
                   {failureText(submit.error)}
-                  {failureText(submit.error) === 'invalid-evidence' &&
-                    ' 請選擇同一 Repository 的有效證據版本。'}
-                  {failureText(submit.error) === 'invalid' && ' 請確認兩位當事人與條款。'}
+                  {failureCode(submit.error) === 'invalid-evidence' && m.contract_valid_evidence()}
+                  {failureCode(submit.error) === 'invalid' && m.contract_verify_parties()}
                 </p>
               )}
             </form>

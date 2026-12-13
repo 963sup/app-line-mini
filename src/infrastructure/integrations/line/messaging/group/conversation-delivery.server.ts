@@ -1,3 +1,5 @@
+import type { InterfaceLocale } from '../../../../../contexts/account/contracts/index.ts'
+import { lineMessage } from '../messages/locale.ts'
 import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
 import { acceptedLineRetry, lineRetryWindowMs } from '../delivery/retry-protocol.server.ts'
 import type { ConversationSummary } from '../../../../../contexts/conversation/contracts/index.ts'
@@ -12,29 +14,33 @@ export async function deliverConversationSummary(
   summary: ConversationSummary | null | undefined,
   outbox: ReturnType<typeof deliveryOutbox>,
   eventTime: number,
+  preferredLocale: InterfaceLocale = 'zh-TW',
 ) {
   if (!/^U[0-9a-f]{32}$/i.test(userId)) throw new Error('摘要需要私訊接收者')
   const key = deliveryRetryKey(['conversation-summary', destination, eventId])
   // LINE 重送可能晚於 key 的有效期；舊 Webhook 不得重開派送。
   if (eventTime <= Date.now() - lineRetryWindowMs) return false
+  const locale = (await outbox.pinnedLocale(key)) ?? preferredLocale
   const messages = summary?.topics.map(({ title, detail, sources }) => ({
     type: 'text' as const,
     text:
       (summary.range
         ? new Date(summary.range.from).toISOString() +
-          ' 至 ' +
+          lineMessage(locale, 'line_range_until') +
           new Date(summary.range.until).toISOString() +
-          '（不含）\n'
+          lineMessage(locale, 'line_range_exclusive') +
+          '\n'
         : '') +
-      'AI 整理｜' +
+      lineMessage(locale, 'line_summary_header') +
       title +
       '\n' +
       detail +
-      '\n來源：' +
-      sources.join('、'),
+      '\n' +
+      lineMessage(locale, 'line_summary_source') +
+      sources.join(locale === 'en' ? ', ' : '、'),
   }))
   const delivery = messages && { method: 'pushMessage' as const, request: { to: userId, messages } }
-  const decision = await outbox.pin(key, delivery, Date.now())
+  const decision = await outbox.pin(key, delivery, Date.now(), undefined, locale)
   if (decision !== 'send' || !delivery) return decision === 'accepted'
   try {
     await client.pushMessage(delivery.request, key)
@@ -53,24 +59,39 @@ export function conversationDigestPush(
   slot: number,
   summary: ConversationSummary | null,
   outstanding: { title: string; date?: string | null }[],
+  locale: InterfaceLocale = 'zh-TW',
 ) {
   const header =
-    '群組摘要 ' + new Date(from).toISOString() + ' 至 ' + new Date(slot).toISOString() + '（不含）'
-  const sections = [header, '來源群組 ' + origin.groupId + ' · Repository ' + origin.resourceId]
+    lineMessage(locale, 'line_digest_header') +
+    new Date(from).toISOString() +
+    lineMessage(locale, 'line_range_until') +
+    new Date(slot).toISOString() +
+    lineMessage(locale, 'line_range_exclusive')
+  const sections = [
+    header,
+    lineMessage(locale, 'line_digest_group') +
+      origin.groupId +
+      ' · Repository ' +
+      origin.resourceId,
+  ]
   for (const t of summary?.topics ?? [])
     sections.push(
-      'AI 對話整理（未經人工確認）｜' +
+      lineMessage(locale, 'line_digest_ai') +
         t.title +
-        '：' +
+        (locale === 'en' ? ': ' : '：') +
         t.detail +
-        '\n來源 ' +
-        t.sources.join('、'),
+        '\n' +
+        lineMessage(locale, 'line_digest_source') +
+        t.sources.join(locale === 'en' ? ', ' : '、'),
     )
   if (outstanding.length) {
-    sections.push('Tools 已確認、尚未結案／當日行程（' + outstanding.length + ' 筆）')
+    sections.push(
+      lineMessage(locale, 'line_digest_tools') +
+        (locale === 'en' ? ' (' + outstanding.length + ')' : '（' + outstanding.length + ' 筆）'),
+    )
     for (const item of outstanding.slice(0, 5))
       sections.push(item.title + ('date' in item && item.date ? ' · ' + item.date : ''))
-    sections.push('完整清單見 MINI App → Tools')
+    sections.push(lineMessage(locale, 'line_digest_full_list'))
   }
   // 依完整段落拆訊息，保留引用；五個有限長度主題及五筆事項可在五則內交付。
   const messages: { type: 'text'; text: string }[] = []

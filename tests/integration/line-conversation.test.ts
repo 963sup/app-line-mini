@@ -26,7 +26,10 @@ import {
   deliveryRetryKey,
   deliveryOutbox,
 } from '../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
-import { deliverConversationSummary } from '../../src/infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
+import {
+  conversationDigestPush,
+  deliverConversationSummary,
+} from '../../src/infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
 import { receive } from '../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts'
 import { lineGroupBindings } from '../../src/infrastructure/persistence/interaction/firestore/line-group-bindings.server.ts'
 import { conversations } from '../../src/infrastructure/persistence/conversation/firestore/conversation.server.ts'
@@ -605,9 +608,14 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   assert.ok('summary' in latest && latest.summary)
   assert.equal(latest.covered, 2)
   const acceptKeys: string[] = []
+  const deliveredText: string[] = []
   const client = {
-    async pushMessage(request: { to: string }, key?: string) {
+    async pushMessage(
+      request: { to: string; messages: { type: string; text?: string }[] },
+      key?: string,
+    ) {
       assert.equal(request.to, userId)
+      deliveredText.push(...request.messages.map((message) => message.text ?? ''))
       acceptKeys.push(String(key))
       return { sentMessages: [] }
     },
@@ -620,6 +628,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
     latest.summary,
     deliveryOutbox(db),
     Date.now(),
+    'en',
   )
   await deliverConversationSummary(
     client,
@@ -631,6 +640,19 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
     Date.now(),
   )
   assert.equal(acceptKeys.length, 1)
+  assert.ok(deliveredText.every((text) => text.includes('AI summary | ')))
+  assert.equal(await deliveryOutbox(db).pinnedLocale(acceptKeys[0]), 'en')
+  const digest = conversationDigestPush(
+    userId,
+    { groupId: scope.groupId, resourceId: 'repo' },
+    Date.now() - 1000,
+    Date.now(),
+    null,
+    [{ title: '原始事項' }],
+    'en',
+  )
+  assert.match(digest.request.messages.map((m) => m.text).join('\n'), /Group digest.*\n/)
+  assert.match(digest.request.messages.map((m) => m.text).join('\n'), /原始事項/)
   const lostEvent = 'manual-response-lost'
   let manualCalls = 0
   const interrupted = {
@@ -794,6 +816,7 @@ test('跨頁工具讀取與到期摘要分批保留 61 個群組及前期紀錄'
     version: 1,
   })
   batch.set(db.doc('repositories/' + resource.id), { ownerId, archived: false })
+  batch.set(db.doc('users/' + subject), { displayName: 'Manager', interfaceLocale: 'en' })
   const groups = Array.from({ length: 61 }, (_, i) => 'C' + i.toString(16).padStart(32, '0'))
   for (const groupId of groups) {
     batch.set(db.collection('lineGroupBindings').doc(groupId), {
@@ -841,6 +864,11 @@ test('跨頁工具讀取與到期摘要分批保留 61 個群組及前期紀錄'
   assert.equal(await enqueueConversationDigests(db, () => slot), 0)
   const jobs = (await db.collection('lineDeliveries').get()).docs
   assert.equal(jobs.length, 62)
+  assert.ok(jobs.every((job) => job.get('digest.locale') === 'en'))
+  await db.doc('users/' + subject).update({ interfaceLocale: 'zh-TW' })
+  assert.equal(await enqueueConversationDigests(db, () => slot), 0)
+  const pinned = (await db.collection('lineDeliveries').get()).docs
+  assert.ok(pinned.every((job) => job.get('digest.locale') === 'en'))
   assert.deepEqual(
     jobs
       .filter((j) => j.get('state') === 'pending' && j.get('digest.slot') === slot)

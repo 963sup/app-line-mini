@@ -95,7 +95,7 @@ export function SourceInsights({
         <p className="text-sm text-muted-foreground">{m.community_activity_scope()}</p>
         {(result.unknown > 0 || result.limited) && (
           <p role="status" className="text-xs text-muted-foreground">
-            {m.incomplete_history_metadata()} {result.unknown} 筆。
+            {m.incomplete_history_metadata()} {m.unknown_record_count({ count: result.unknown })}
             {result.limited ? m.candidate_limit_reached() : ''}
           </p>
         )}
@@ -150,7 +150,7 @@ export function SourceInsights({
           )}
         </article>
         <p className="text-xs text-muted-foreground">
-          「—」為未收集日；
+          {m.uncollected_day_note()}
           {result.daily.some((d) => d.limited)
             ? m.daily_traffic_cap_reached()
             : m.daily_observation_cap()}
@@ -284,7 +284,7 @@ export function SourceInsights({
       <h3 className="font-semibold">Internal workflow usage</h3>
       <p className="text-sm text-muted-foreground">
         {m.recent_saved_issue_close_runs()}
-        {result.count} 筆；目前待投遞 {result.pending} 筆（不限制觸發期間）。
+        {m.delivery_counts({ count: result.count, pending: result.pending })}
       </p>
       <dl className="grid grid-cols-2 gap-2">
         <div className="ui-panel">

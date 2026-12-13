@@ -1,6 +1,10 @@
 import type { Principal } from '../principal.server.ts'
-import type { ProfileStatusCommand } from '../../../../contexts/account/contracts/persistence.ts'
+import type {
+  InterfaceLocaleCommand,
+  ProfileStatusCommand,
+} from '../../../../contexts/account/contracts/persistence.ts'
 import {
+  writeFirestoreInterfaceLocale,
   renameFirestoreProfile,
   writeFirestoreProfileStatus,
 } from '../../../dependencies/account/firestore/profile.server.ts'
@@ -9,6 +13,7 @@ import { removeFirestoreProfile } from '../identity-deletion.server.ts'
 export async function changeUserProfile(
   { subject }: Principal,
   command:
+    | InterfaceLocaleCommand
     | ProfileStatusCommand
     | { action: 'delete' }
     | {
@@ -22,6 +27,10 @@ export async function changeUserProfile(
   | { status: 'ok' }
   | { status: 'forbidden' | 'conflict' | 'not-found' }
 > {
+  if (command.action === 'set-interface-locale') {
+    if (command.expectedSubject !== subject) return { status: 'forbidden' }
+    return writeFirestoreInterfaceLocale(subject, command.locale)
+  }
   if (command.action === 'set-status' || command.action === 'clear-status') {
     if (command.expectedSubject !== subject) return { status: 'forbidden' } as const
     return writeFirestoreProfileStatus(subject, command)

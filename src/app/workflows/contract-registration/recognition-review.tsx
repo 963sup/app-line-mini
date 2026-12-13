@@ -34,7 +34,10 @@ type FileReceipt = {
   evidence?: { fileId: string; revisionId: string }
 }
 
-const recognitionItems = v.pipe(v.array(v.unknown()), v.minLength(1, '至少需要一項履約標的。'))
+const recognitionItems = v.pipe(
+  v.array(v.unknown()),
+  v.minLength(1, () => m.validation_contract_item_required()),
+)
 
 const emptyItem = {
   name: '',
@@ -160,13 +163,16 @@ function Registration({
                       const result = v.safeParse(
                         v.pipe(
                           v.string(),
-                          v.check((text) => text.trim().length > 0, `請填寫${label()}`),
-                          v.maxLength(512, '請輸入 512 字元以內的內容。'),
+                          v.check(
+                            (text) => text.trim().length > 0,
+                            () => m.validation_required_named({ label: label() }),
+                          ),
+                          v.maxLength(512, () => m.validation_max_512()),
                           v.check(
                             (text) =>
                               name !== 'partyB' ||
                               text.trim() !== fieldApi.form.getFieldValue('partyA').trim(),
-                            '雙方當事人必須不同。',
+                            () => m.validation_distinct_parties(),
                           ),
                         ),
                         value,
@@ -264,7 +270,7 @@ function Registration({
                     v.string(),
                     v.check(
                       (id) => targets.some((repo) => repo.id === id),
-                      '請選擇可用的目標儲存庫。',
+                      m.validation_target_repository(),
                     ),
                   ),
                 }}

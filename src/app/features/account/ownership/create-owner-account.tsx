@@ -92,12 +92,12 @@ export function CreateOwnerAccount({
       {creation.isError && (
         <p role="alert">
           {failureText(creation.error)}
-          {unconfirmed && ' 可重送同一筆請求。'}
+          {unconfirmed && m.retry_same_request_suffix()}
         </p>
       )}
       <div className="flex gap-2">
         <Button type="submit" disabled={creation.isPending}>
-          {unconfirmed ? m.confirm_creation_result() : '確認建立' + label}
+          {unconfirmed ? m.confirm_creation_result() : m.confirm_create_named({ label })}
         </Button>
         <Button
           type="button"

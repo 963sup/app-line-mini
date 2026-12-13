@@ -2,10 +2,11 @@
 
 以 Paraglide JS 編譯 `messages/{locale}.json`，設定在 `project.inlang/`。Vite 產生執行碼，`pnpm i18n:compile` 可獨立產生型別；產物不提交。套件與插件都由 pnpm 鎖檔固定，不在編譯時從 CDN 執行未固定程式。
 
-- 語系：`zh-TW`（原介面與既有英文產品術語）、`en`。Cookie → 瀏覽器偏好 → 預設；LINE SDK 已完成實際登入後，在沒有手動選擇時採受支援的 LINE 語言提示。已存在 Firebase Session 的流程不為取得語言而額外啟動 LIFF。
-- 手動選擇透過帳戶選單，維持 URL 與 Query 不變並重新載入；選擇為裝置／瀏覽器偏好，不在 Firestore 或 Redis 新增業務資料。
+- 語系：`zh-TW`（原介面與既有英文產品術語）、`en`。未登入使用 Cookie → 瀏覽器偏好 → 預設；本人驗證後已保存的 Account 偏好優先於裝置。若帳戶未設定，LINE SDK 已完成實際登入後且無手動選擇，採受支援的 LINE 語言提示。已存在 Firebase Session 的流程不為取得語言而額外啟動 LIFF。
+- 手動選擇透過帳戶選單，維持 URL 與 Query 不變並重新載入；先透過本人 Account 操作保存至既有 Firestore users 文件，再更新 Cookie；登入／焦點重讀 Session 同步跨裝置。未設定者不回填；不使用 Redis。
 - Server Entry 使用 Paraglide Middleware 保持請求語言隔離；SPA 靜態外框於 hydration 後同步 HTML lang。Firebase Auth 於既有登入流程設定 languageCode。
 - 呈現層涵蓋 workspace、Repository、Issue、Project、Finance、Points、Contract、Content、通知等主要功能的靜態文案、欄位標籤與部分動態狀態。新增文案使用型別化訊息鍵，保留既有狀態碼、操作 ID、資源名稱及使用者內容。
 - `formatting.ts` 使用原生 Intl，於呈現時解析語系，保留原本日期邊界、時區、幣別及金額單位。`failureText` 僅翻譯已知公開操作狀態，保留原始代碼；其他錯誤保留原診斷。
-- 尚有 Playground／工具目錄、部分複合文案與驗證錯誤待補齊；LINE Messaging API 推播文案、帳戶跨裝置偏好及 LINE 真機驗收另屬未完成範圍。
+- 直接 JSX 中文文案、常用表單驗證及 Playground 顯示標籤已接入。純測試檢查直寫的中文 JSX 文案、顯示屬性及 Valibot 訊息；未檢查所有間接字串、英文產品術語、使用者內容、外部服務文案及內部診斷。工具目錄既有合併鍵保留穩定值，呈現時翻譯。
+- LINE 私訊摘要及每日摘要使用同一組 JSON 資源、顯式收件者語系；每日派送入列時保存語系，手動摘要首次指紋固定後重送沿用原語系。舊工作缺少欄位時保留原 zh-TW。群組 Issue 關閉推播採雙語標題；其他群組指令、Bot 回覆與 Rich Menu 固有中文資產不宣稱已國際化。真機驗收仍需 LINE 開發環境。
 - 驗收：`pnpm check:architecture`、`pnpm typecheck`、`pnpm build`、`pnpm check:bundle`；語言切換、重載及 URL 保留由瀏覽器案例驗證。

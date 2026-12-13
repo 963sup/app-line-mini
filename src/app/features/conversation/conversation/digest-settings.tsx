@@ -56,7 +56,7 @@ export function DigestSettings({
     onSettled: () => client.invalidateQueries({ queryKey: key }),
   })
   return (
-    <section aria-label={'群組摘要 · ' + scope.groupId}>
+    <section aria-label={m.digest_group_named({ group: scope.groupId })}>
       <Button size="sm" variant="outline" aria-expanded={open} onClick={() => setOpen(!open)}>
         {m.group_digest_title({ group: scope.groupId })}
       </Button>

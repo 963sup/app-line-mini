@@ -1,15 +1,28 @@
 import { expect } from '@playwright/test'
-import { openScopedPage, scopedTest as test } from '../support/browser-firebase.ts'
+import {
+  openScopedPage,
+  scopeBrowserContext,
+  scopedTest as test,
+} from '../support/browser-firebase.ts'
 
 test('interface language persists across reload without changing the resource route', async ({
   page,
   baseURL,
   actorScope,
+  scope,
+  browser,
 }) => {
   const origin = new URL(baseURL!).origin
   await openScopedPage(page, origin, actorScope[0]!)
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   await expect(page.getByRole('button', { name: '搜尋工作區' })).toBeVisible()
+  const change = (expectedSubject: string, locale: string) =>
+    page.request.post(origin + '/api/user/profile', {
+      headers: { origin },
+      data: { action: 'set-interface-locale', expectedSubject, locale },
+    })
+  expect((await change(actorScope[1]!.accountId, 'en')).status()).toBe(403)
+  expect((await change(actorScope[0]!.accountId, 'ja')).status()).toBe(400)
   const created = await page.request.post(origin + '/api/repository/', {
     headers: { origin },
     data: { ownerId: actorScope[0]!.accountId, name: 'Locale repository' },
@@ -32,6 +45,16 @@ test('interface language persists across reload without changing the resource ro
   await expect(page.locator('html')).toHaveAttribute('lang', 'en')
   await expect(page.getByRole('button', { name: 'Search workspace' })).toBeVisible()
   expect(page.url()).toBe(original)
+  const device = await browser.newContext({ locale: 'zh-TW' })
+  try {
+    await scopeBrowserContext(device, origin, scope)
+    const second = await device.newPage()
+    await openScopedPage(second, origin, actorScope[0]!)
+    await expect(second.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(second.getByRole('button', { name: 'Search workspace' })).toBeVisible()
+  } finally {
+    await device.close()
+  }
   await page.getByRole('link', { name: 'Browse data', exact: true }).click()
   await expect(page.getByText('This version has no data documents.', { exact: true })).toBeVisible()
   await page.goto(original)

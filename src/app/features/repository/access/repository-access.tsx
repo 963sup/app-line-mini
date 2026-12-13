@@ -219,8 +219,8 @@ export function RepositoryAccessSettings({
                 {assigned &&
                 (selected?.teamRoles.find((team) => team.id === teamId)?.role ?? 'read') ===
                   teamRole
-                  ? '撤銷團隊 '
-                  : '授予團隊 '}
+                  ? m.revoke_team_prefix()
+                  : m.grant_team_prefix()}
                 {teamRole[0].toUpperCase() + teamRole.slice(1)}
               </Button>
             </form>

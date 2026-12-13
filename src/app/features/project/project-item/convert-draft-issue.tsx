@@ -22,7 +22,7 @@ export function ConvertDraftIssue({
       const url = new URL(destination, location.origin)
       const parts = url.pathname.split('/')
       if (url.origin !== location.origin || parts[1] !== 'repositories' || !parts[2] || !parts[3])
-        throw new Error('請輸入本站的 Repository 網址。')
+        throw new Error(m.validation_repository_url())
       const result = await run({
         data: { subject, projectId, itemId, repositoryId: decodeURIComponent(parts[3]) },
       })

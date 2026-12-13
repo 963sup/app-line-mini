@@ -98,7 +98,7 @@ export function RepositoryAddressSettings({
               setCenter(savedCenter ?? '')
             }}
           >
-            {(address ? '編輯' : '新增') + label}
+            {address ? m.edit_named_field({ label }) : m.add_named_field({ label })}
           </Button>
         </div>
       ) : (

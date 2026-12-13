@@ -26,7 +26,7 @@ export function PlaygroundCapabilities({
   const groups = [
     {
       name: 'Account',
-      title: '帳戶與治理',
+      title: m.tool_accounts_and_governance(),
       entries: [
         <Link to="/profile" search={{ tab: 'settings' }}>
           {m.identity_personal_settings()}
@@ -77,7 +77,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'IAM',
-      title: '成員與存取',
+      title: m.tool_members_and_access(),
       entries: [
         organization && (
           <Link
@@ -111,7 +111,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Repository',
-      title: '儲存庫協作',
+      title: m.tool_repository_collaboration(),
       entries: [
         <Link to="/browse/$section" params={{ section: 'repositories' }}>
           {m.browse_repositories()}
@@ -197,7 +197,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Project',
-      title: '專案與待辦',
+      title: m.tool_projects_and_tasks(),
       entries: [
         <Link to="/browse/$section" params={{ section: 'projects' }}>
           {m.browse_projects()}
@@ -219,7 +219,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Contract',
-      title: '合約與履約',
+      title: m.tool_contracts_and_fulfillment(),
       entries: [
         <Link to="/tools/recognition" search={search}>
           {m.recognize_register_contract()}
@@ -237,7 +237,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Notification',
-      title: '通知與訂閱',
+      title: m.tool_notifications_and_subscriptions(),
       entries: [
         <Link to="/notifications">{m.notification_inbox()}</Link>,
         <Link to="/notifications" search={{ panel: 'watching' }}>
@@ -265,7 +265,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Interaction',
-      title: 'LINE 群組交互',
+      title: m.tool_line_group_interactions(),
       entries: [
         <Link to="/profile" search={{ tab: 'settings' }} hash="line-group-settings">
           {m.personal_group_settings()}
@@ -309,7 +309,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Explore',
-      title: '探索與搜尋',
+      title: m.tool_discovery_and_search(),
       entries: [
         <Link to="/explore">{m.explore_resources()}</Link>,
         <Link to="/search">{m.global_search()}</Link>,
@@ -318,7 +318,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Conversation',
-      title: '對話與來源',
+      title: m.tool_conversations_and_sources(),
       entries: [
         <Link to="/tools/chat-import">{m.chat_import()}</Link>,
         <Link to="/notifications">{m.group_item_review()}</Link>,
@@ -328,17 +328,18 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Automation',
-      title: '自動化',
+      title: m.tool_automation(),
       entries: [<Link to="/reminders">{m.configure_daily_digest()}</Link>],
       note: (
         <>
-          跨庫後續工作透過 <code>POST /api/automation/follow-ups</code> 操作。
+          {m.cross_repo_followup_prefix()} <code>POST /api/automation/follow-ups</code>{' '}
+          {m.operation_suffix()}
         </>
       ),
     },
     {
       name: 'Content',
-      title: '公告與檔案',
+      title: m.tool_announcements_and_files(),
       entries: [
         <Link to="/tools/announcements" search={search}>
           {m.announcement_publish_withdraw()}
@@ -356,7 +357,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Analytics',
-      title: '組織洞察',
+      title: m.tool_organization_insights(),
       entries: [
         organization && (
           <Link
@@ -371,7 +372,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Schedule',
-      title: '行程與提醒',
+      title: m.tool_schedules_and_reminders(),
       entries: [
         <Link to="/tools/calendar" search={search}>
           {m.calendar_date_schedules()}
@@ -389,7 +390,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Finance',
-      title: '財務管理',
+      title: m.tool_finance_management(),
       entries: [
         <Link to="/tools/finance-ledger" search={search}>
           {m.ledger()}
@@ -410,17 +411,18 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Knowledge',
-      title: '知識管理',
+      title: m.tool_knowledge_management(),
       entries: [],
       note: (
         <>
-          草擬、驗證、發布和撤回條目透過 <code>POST /api/knowledge/entries</code> 操作。
+          {m.knowledge_operations_prefix()} <code>POST /api/knowledge/entries</code>{' '}
+          {m.operation_suffix()}
         </>
       ),
     },
     {
       name: 'Points',
-      title: '企業積分帳本',
+      title: m.tool_enterprise_points_ledger(),
       entries: [
         <Link to="/points" search={{ workspace: organizationId, organization: organizationId }}>
           {m.points_plans_accounts_transactions()}
@@ -429,7 +431,7 @@ export function PlaygroundCapabilities({
     },
     {
       name: 'Platform',
-      title: '平台輔助工具',
+      title: m.tool_platform_utilities(),
       entries: [
         <Link to="/rich-menu">{m.rich_menu_editor()}</Link>,
         <Link to="/tools/geolocation">{m.device_location()}</Link>,

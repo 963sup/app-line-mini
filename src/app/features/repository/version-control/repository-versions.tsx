@@ -121,7 +121,7 @@ function VersionWorkspace({
     onSuccess: async (result, input) => {
       if (result.status === 'ok') {
         setLastInput(undefined)
-        setMessage('已提交')
+        setMessage(m.action_submitted())
         if (input.action === 'rename-branch') {
           if (onBranchChange) onBranchChange(input.name)
           else setSelected(input.name)
@@ -139,7 +139,7 @@ function VersionWorkspace({
       }
       await client.invalidateQueries({ queryKey: ['repository.versions', scope.subject] })
     },
-    onError: () => setMessage('結果尚未確認，請用原請求識別重試。'),
+    onError: () => setMessage(m.version_unconfirmed_retry()),
   })
 
   function send(intent: Intent) {

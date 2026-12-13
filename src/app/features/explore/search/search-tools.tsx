@@ -116,7 +116,7 @@ export function SearchTools({
       setSaved(readSavedSearches(storageKey))
       setLoaded(true)
     } catch {
-      setError('無法讀取此瀏覽器中的已儲存搜尋。')
+      setError(m.search_preferences_read_failed())
     }
   }, [storageKey])
 
@@ -127,7 +127,7 @@ export function SearchTools({
       setSaved(next)
       return true
     } catch {
-      setError('此瀏覽器無法儲存搜尋。')
+      setError(m.search_preferences_write_failed())
       return false
     }
   }
@@ -314,7 +314,7 @@ export function SearchTools({
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={'刪除 ' + name}
+                        aria-label={m.delete_named({ name })}
                         onClick={() => persist(saved.filter((item) => item.id !== id))}
                       >
                         <Trash2 aria-hidden="true" />

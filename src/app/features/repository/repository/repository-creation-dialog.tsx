@@ -38,7 +38,7 @@ export default function RepositoryCreationDialog({
       <DialogHeader>
         <DialogTitle>{m.create_repository()}</DialogTitle>
         <DialogDescription>
-          {ownerName ? `所屬帳戶：${ownerName}` : m.enter_new_repository_name()}
+          {ownerName ? m.owner_account_named({ name: ownerName }) : m.enter_new_repository_name()}
         </DialogDescription>
       </DialogHeader>
       <form
@@ -51,7 +51,7 @@ export default function RepositoryCreationDialog({
         <form.Field
           name="name"
           validators={{
-            onSubmit: ({ value }) => (value.trim() ? undefined : '請輸入程式庫名稱。'),
+            onSubmit: ({ value }) => (value.trim() ? undefined : m.validation_repository_name()),
           }}
           children={(field) => (
             <Field data-invalid={field.state.meta.errors.length > 0}>

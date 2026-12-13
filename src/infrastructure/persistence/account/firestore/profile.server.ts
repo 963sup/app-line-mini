@@ -15,13 +15,18 @@ import { FieldValue } from 'firebase-admin/firestore'
 import {
   activeProfileStatus,
   profileStatusDurations,
+  isInterfaceLocale,
+  type InterfaceLocale,
   type ProfileStatus,
   type ProfileStatusCommand,
 } from '../../../../contexts/account/contracts/persistence.ts'
 import { firestoreOwnership } from '../../../../infrastructure/persistence/account/firestore/ownership.server.ts'
 import { deleteLineIdentity } from '../../../../infrastructure/persistence/account/firestore/line-identity.server.ts'
 import { adminFirestore } from '../../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
-import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import {
+  firestoreTransaction,
+  withFirestoreTransactionScope,
+} from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { identityDeletions } from '../../../../infrastructure/persistence/account/firestore/identity-deletions.server.ts'
 
 export async function renameFirestoreProfile(
@@ -40,6 +45,27 @@ export async function renameFirestoreProfile(
       ...(bio === undefined ? {} : { bio }),
     })
     return true
+  })
+}
+
+/** Read only the private locale, joining the caller's transaction when supplied. */
+export async function readFirestoreInterfaceLocale(uid: string, scope?: TransactionScope) {
+  const handles = scope ? firestoreTransaction(scope) : undefined
+  const ref = (handles?.db ?? adminFirestore()).collection('users').doc(uid)
+  const profile = handles ? await handles.transaction.get(ref) : await ref.get()
+  const locale = profile.get('interfaceLocale')
+  return isInterfaceLocale(locale) ? locale : undefined
+}
+
+/** Only a current personal account can update its private locale; repeat writes are safe. */
+export function writeFirestoreInterfaceLocale(uid: string, locale: InterfaceLocale) {
+  const db = adminFirestore()
+  const ref = db.collection('users').doc(uid)
+  return runFirestoreTransaction(db, async (tx) => {
+    const profile = await tx.get(ref)
+    if (!profile.exists) return { status: 'not-found' } as const
+    if (profile.get('interfaceLocale') !== locale) tx.update(ref, { interfaceLocale: locale })
+    return { status: 'ok' } as const
   })
 }
 
