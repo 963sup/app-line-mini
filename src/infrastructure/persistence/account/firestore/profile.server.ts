@@ -82,7 +82,8 @@ export function writeFirestoreProfileStatus(uid: string, command: ProfileStatusC
     const { message, emoji, busy, organizationId, expiration } = command
     if (organizationId) {
       const organization = await firestoreOwnership(db).read(organizationId, tx)
-      if (!organization?.members.includes(uid)) return { status: 'forbidden' } as const
+      if (organization?.kind !== 'Organization' || !organization.members.includes(uid))
+        return { status: 'forbidden' } as const
     }
     const now = Date.now()
     const previous = activeProfileStatus(

@@ -1,4 +1,23 @@
+import type { Team } from '../team/team.ts'
+
 export type OwnershipFacts = { members: string[]; directOwners: string[] }
+
+/** Shared governance facts, versioned separately for each owning account. */
+export type GovernanceState = OwnershipFacts & {
+  version: number
+  name?: string
+  teams?: Team[]
+}
+
+/** Both governance roots start with the initiating User as their only effective Owner. */
+export function initialGovernance(subject: string, name?: string): GovernanceState {
+  return {
+    version: 1,
+    members: [subject],
+    directOwners: [subject],
+    ...(name !== undefined && { name }),
+  }
+}
 
 export function preservesOwner(facts: OwnershipFacts) {
   return facts.directOwners.some((id) => facts.members.includes(id))

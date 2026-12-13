@@ -11,7 +11,7 @@ export const directory: AccountDirectory = async (subject) => {
   const personal = await personalAccount(subject)
   if (!personal) return []
   const accounts: AccountDirectoryEntry[] = [
-    { id: subject, name: personal.name || '個人帳戶', kind: 'User' },
+    { id: subject, name: personal.displayName || '個人帳戶', kind: personal.kind },
   ]
   const memberships = await firestoreOwnership(adminFirestore()).memberships(subject)
   const visible = new Set(
@@ -25,7 +25,7 @@ export const directory: AccountDirectory = async (subject) => {
         ...(row.enterpriseId &&
           visible.has(row.enterpriseId) && { enterpriseId: row.enterpriseId }),
         ...(row.canCreateEnterprise && { canCreateEnterprise: true }),
-        kind: row.id.startsWith('enterprise:') ? 'Enterprise' : 'Organization',
+        kind: row.kind,
       })
   }
   return accounts

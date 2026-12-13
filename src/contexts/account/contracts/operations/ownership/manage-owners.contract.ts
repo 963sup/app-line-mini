@@ -1,14 +1,10 @@
 import * as v from 'valibot'
-import { isOwnerAccountId } from '../../account-selection.ts'
+import { isEnterpriseId, isOrganizationId, isOwnerAccountId } from '../../account-selection.ts'
 import type { OwnershipRequest } from './manage-owners.input.ts'
 
 const accountId = v.custom<string>(isOwnerAccountId)
-const organizationId = v.custom<string>(
-  (value) => isOwnerAccountId(value) && value.startsWith('organization:'),
-)
-const enterpriseId = v.custom<string>(
-  (value) => isOwnerAccountId(value) && value.startsWith('enterprise:'),
-)
+const organizationId = v.custom<string>(isOrganizationId)
+const enterpriseId = v.custom<string>(isEnterpriseId)
 const expectedVersion = v.pipe(v.number(), v.safeInteger(), v.minValue(1))
 const requiredName = v.pipe(v.string(), v.trim(), v.nonEmpty(), v.maxLength(120))
 const name = v.optional(requiredName)

@@ -1,3 +1,4 @@
+import { isEnterpriseId, isOrganizationId } from '../../account-selection.ts'
 import { ownershipTarget, versionedAccountTarget, versionedUser } from '../../ownership-input.ts'
 import type { OwnerCommand } from '../../../application/commands/ownership/manage-owners.ts'
 
@@ -16,9 +17,9 @@ export function parseManageOwnersInput(value: unknown): OwnershipRequest {
   if (action === 'inspect') return { action, accountId }
   if (action === 'create') {
     let organizationId: string | undefined
-    if (accountId.startsWith('enterprise:')) {
+    if (isEnterpriseId(accountId)) {
       organizationId = ownershipTarget({ accountId: data.organizationId }).accountId
-      if (!organizationId.startsWith('organization:')) throw new Error('需要起始組織')
+      if (!isOrganizationId(organizationId)) throw new Error('需要起始組織')
     }
     if (data.name === undefined) return { action, accountId, organizationId }
     if (typeof data.name !== 'string' || !data.name.trim() || data.name.trim().length > 120)

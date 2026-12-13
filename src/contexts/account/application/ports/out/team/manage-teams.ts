@@ -1,16 +1,12 @@
-import type { TeamSummary } from '../../../../contracts/index.ts'
+import type { Team } from '../../../../domain/team/team.ts'
+import type { EnterpriseAffiliation } from '../../../../domain/organization/organization.ts'
+import type { GovernedAccount } from '../../../../domain/ownership/governed-account.ts'
 
-export type TeamRecord = TeamSummary & { members: string[]; incarnation?: string }
-export type TeamStructure = {
+export type TeamRecord = Team
+export type TeamStructure = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linkedTeams'> & {
   teams?: TeamRecord[]
-  enterpriseId?: string | null
-  linkedTeams?: string[]
 }
-export type TeamState = TeamStructure & {
-  version: number
-  members: string[]
-  directOwners: string[]
-}
+export type TeamState = GovernedAccount
 export interface TeamManagement {
   read(id: string): Promise<TeamState | undefined>
   mayManage(subject: string, state: TeamState): boolean

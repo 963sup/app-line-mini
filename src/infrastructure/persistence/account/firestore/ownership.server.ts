@@ -1,28 +1,50 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
-import type { RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
 import { markAccountAccessChange } from './mark-account-access-change.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import type {
-  TeamRecord,
-  TeamStructure,
-} from '../../../../contexts/account/contracts/persistence.ts'
 import {
+  canEstablishEnterprise,
+  governedAccountKind,
+  governanceCreationKind,
+  initialGovernance,
+  permitsGovernancePatch,
   preservesOwner,
+  type GovernedAccount,
+  type GovernanceState,
+  type Organization,
   type OwnershipFacts,
+  type TeamRecord,
 } from '../../../../contexts/account/contracts/persistence.ts'
 
-type Account = TeamStructure &
-  OwnershipFacts & {
-    version: number
-    name?: string
-    enterpriseAffiliationVersion?: number
-    repositoryBasePermission?: 'none' | RepositoryRole
-  }
+/** Physical document shape; the namespace determines the source model. */
+type AccountDocument = GovernanceState &
+  Pick<
+    Organization,
+    'enterpriseId' | 'enterpriseAffiliationVersion' | 'linkedTeams' | 'repositoryBasePermission'
+  >
 
-type AccountPatch = Partial<Omit<Account, 'version'>>
+type AccountPatch = Partial<Omit<AccountDocument, 'version'>>
 type Version = { id: string; version: number }
 const intent = (subject: string, name?: string, organizationId?: string) =>
   JSON.stringify([subject, name ?? null, organizationId ?? null])
+
+/** Interpret existing documents without adding another stored discriminator. */
+function mapGovernedAccount(id: string, data: AccountDocument): GovernedAccount | undefined {
+  const kind = governedAccountKind(id)
+  if (!kind) return undefined
+  const { version, name, members, directOwners, teams } = data
+  const governance = { version, name, members, directOwners, teams }
+  if (kind === 'Enterprise') return { ...governance, kind, id }
+  const { enterpriseId, enterpriseAffiliationVersion, linkedTeams, repositoryBasePermission } = data
+  return {
+    ...governance,
+    kind,
+    id,
+    enterpriseId,
+    enterpriseAffiliationVersion,
+    linkedTeams,
+    repositoryBasePermission,
+  }
+}
 
 export function firestoreOwnership(db: Firestore) {
   const accounts = db.collection('accounts')
@@ -32,19 +54,12 @@ export function firestoreOwnership(db: Firestore) {
   async function read(id: string, transaction?: Transaction) {
     const reference = accounts.doc(id)
     const snapshot = transaction ? await transaction.get(reference) : await reference.get()
-    return snapshot.data() as Account | undefined
-  }
-
-  function initialAccount(subject: string, name?: string): Account {
-    return {
-      version: 1,
-      members: [subject],
-      directOwners: [subject],
-      ...(name !== undefined && { name }),
-    }
+    const data = snapshot.data() as AccountDocument | undefined
+    return data && mapGovernedAccount(id, data)
   }
 
   function create(id: string, subject: string, name?: string, organization?: Version) {
+    if (!governanceCreationKind(id, organization?.id)) return Promise.resolve(false)
     const account = accounts.doc(id)
     const receipt = receipts.doc(id)
     const organizationRef = organization && accounts.doc(organization.id)
@@ -57,7 +72,12 @@ export function firestoreOwnership(db: Firestore) {
       if (existing.exists || recorded.exists || !user.exists) return false
       if (organization && organizationRef) {
         const current = await read(organization.id, transaction)
-        if (!current || current.version !== organization.version || current.enterpriseId)
+        if (
+          !current ||
+          current.kind !== 'Organization' ||
+          current.version !== organization.version ||
+          !canEstablishEnterprise(current)
+        )
           return false
         transaction.update(organizationRef, {
           enterpriseId: id,
@@ -66,7 +86,7 @@ export function firestoreOwnership(db: Firestore) {
         })
         markAccountAccessChange(db, transaction, organization.id)
       }
-      transaction.create(account, initialAccount(subject, name))
+      transaction.create(account, initialGovernance(subject, name))
       transaction.create(receipt, { request: intent(subject, name, organization?.id) })
       markAccountAccessChange(db, transaction, subject)
       return true
@@ -88,6 +108,7 @@ export function firestoreOwnership(db: Firestore) {
   ) {
     const current = await read(id, transaction)
     if (!current || current.version !== version) return false
+    if (!permitsGovernancePatch(current, patch)) return false
     if (guard && (await read(guard.id, transaction))?.version !== guard.version) return false
     // Only an affiliation transition advances its generation; ordinary roster edits do not revoke delegation.
     const affiliation =
@@ -119,9 +140,11 @@ export function firestoreOwnership(db: Firestore) {
     async readMany(ids: readonly string[], transaction: Transaction) {
       if (!ids.length) return []
       const docs = await transaction.getAll(...ids.map((id) => accounts.doc(id)))
-      return docs.flatMap((doc) =>
-        doc.exists ? [{ id: doc.id, facts: doc.data() as Account }] : [],
-      )
+      return docs.flatMap((doc) => {
+        const data = doc.data() as AccountDocument | undefined
+        const facts = data && mapGovernedAccount(doc.id, data)
+        return facts ? [{ id: doc.id, facts }] : []
+      })
     },
     save,
     saveWith,
@@ -147,18 +170,22 @@ export function firestoreOwnership(db: Firestore) {
       const { docs } = transaction ? await transaction.get(query) : await query.get()
       return docs
         .sort((a, b) => a.id.localeCompare(b.id))
-        .map((doc) => {
-          const current = doc.data() as Account
-          return {
-            id: doc.id,
-            memberId: subject,
-            enterpriseId: current.enterpriseId,
-            name: current.name || doc.id,
-            canCreateEnterprise:
-              doc.id.startsWith('organization:') &&
-              current.directOwners.includes(subject) &&
-              !current.enterpriseId,
-          }
+        .flatMap((doc) => {
+          const current = mapGovernedAccount(doc.id, doc.data() as AccountDocument)
+          if (!current) return []
+          return [
+            {
+              id: current.id,
+              kind: current.kind,
+              memberId: subject,
+              enterpriseId: current.enterpriseId,
+              name: current.name || current.id,
+              canCreateEnterprise:
+                current.kind === 'Organization' &&
+                current.directOwners.includes(subject) &&
+                !current.enterpriseId,
+            },
+          ]
         })
     },
     removeTeam(id: string, version: number, teamId: string, teams: TeamRecord[]) {
@@ -202,7 +229,8 @@ export function firestoreOwnership(db: Firestore) {
           members: team.members.filter((subject) => facts.members.includes(subject)),
         }))
         transaction.update(accounts.doc(id), {
-          ...facts,
+          members: facts.members,
+          directOwners: facts.directOwners,
           ...(teams && { teams }),
           version: version + 1,
         })

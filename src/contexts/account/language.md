@@ -2,6 +2,10 @@
 
 平台 UID 識別已登記使用者；LINE subject 要連同已驗證的 Provider／Channel 語境解析。「選取帳戶」改變導覽範圍，「移轉 Owner」改變帳戶直接指派。Gist revision 定位可修改的內容版次。公開 Gist 的受眾為已登入者。
 
+**Account（帳戶）**：User、Enterprise、Organization 的來源模型聯合，不是單一聚合。**GovernedAccount（治理帳戶）**：Enterprise 或 Organization，各有自己的名冊、直接 Owner 及版本。
+
+**User（使用者）**：以平台 UID 識別的自然人，有個人資料及身分生命週期，不具有組織名冊。**Enterprise（企業）**：獨立治理根；旗下組織由組織端歸附推導。**Organization（組織）**：獨立治理根，可選擇歸附一個 Enterprise。**Account Directory Entry**：經授權的帳戶目錄投影，不是可寫入的領域根。
+
 平台帳號：以平台使用者 ID 識別。私人摘要包含 ID 與建立時間。公開 Profile 是登入者可見的 ID 與顯示名稱；Follow 由追蹤者與被追蹤者的有向配對唯一識別。
 
 帳戶選擇：Mini App 導覽選定的 User、Enterprise 或 Organization 帳戶。Team 選擇須符合該帳戶的可進入範圍。資源的 Owner 由 Repository 或 Project 的來源事實決定。

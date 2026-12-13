@@ -1,8 +1,13 @@
-export type RepositoryBasePermission = 'none' | 'read' | 'triage' | 'write' | 'maintain' | 'admin'
+import type { Account } from '../domain/ownership/governed-account.ts'
+import type { GovernanceState } from '../domain/ownership/ownership.ts'
+import type { Organization } from '../domain/organization/organization.ts'
+import type { Team } from '../domain/team/team.ts'
+
+export type { RepositoryBasePermission } from '../domain/organization/organization.ts'
 export type AccountDirectoryEntry = {
   id: string
   name: string
-  kind: 'User' | 'Enterprise' | 'Organization'
+  kind: Account['kind']
   enterpriseId?: string
   canCreateEnterprise?: boolean
 }
@@ -20,26 +25,17 @@ export interface LineIdentity {
   ): Promise<string>
 }
 
-export type TeamSummary = {
-  id: string
-  name: string
-  ownerAccountId: string
-  parentTeamId?: string
-}
+/** Public team projection, without the private member roster. */
+export type TeamSummary = Pick<Team, 'id' | 'name' | 'ownerAccountId' | 'parentTeamId'>
 
-export type AccountOwnershipFacts = {
-  /** Current affiliation and its independent generation, when applicable. */
-  enterpriseId?: string | null
-  enterpriseAffiliationVersion?: number
-  version: number
-  members: string[]
-  directOwners: string[]
-  repositoryBasePermission?: RepositoryBasePermission
-  teams?: (Pick<TeamSummary, 'id' | 'name' | 'ownerAccountId'> & {
-    members: string[]
-    incarnation?: string
-  })[]
-}
+/** Public governance facts for source authorization; never the writable aggregate. */
+export type AccountOwnershipFacts = Pick<GovernanceState, 'version' | 'members' | 'directOwners'> &
+  Pick<
+    Organization,
+    'enterpriseId' | 'enterpriseAffiliationVersion' | 'repositoryBasePermission'
+  > & {
+    teams?: Pick<Team, 'id' | 'name' | 'ownerAccountId' | 'members' | 'incarnation'>[]
+  }
 
 export {
   isAccountId,

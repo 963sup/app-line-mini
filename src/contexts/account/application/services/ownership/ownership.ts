@@ -1,10 +1,13 @@
+import {
+  governanceCreationKind,
+  type GovernedAccount,
+} from '../../../domain/ownership/governed-account.ts'
+import { canEstablishEnterprise } from '../../../domain/organization/organization.ts'
 import { preservesOwner, type OwnershipFacts } from '../../../domain/ownership/ownership.ts'
 import type { OwnershipRecord, OwnershipServices } from '../../ports/out/ownership/manage-owners.ts'
 
 type OwnershipStore = {
-  read(
-    id: string,
-  ): Promise<(OwnershipRecord & { name?: string; enterpriseId?: string | null }) | undefined>
+  read(id: string): Promise<GovernedAccount | undefined>
   matchesCreation(
     id: string,
     subject: string,
@@ -47,15 +50,17 @@ export function ownershipServices(
   }
   return {
     async create(id, subject, name, organizationId) {
+      const kind = governanceCreationKind(id, organizationId)
+      if (!kind) return { status: 'invalid' }
       const success = { status: 'ok', version: 1 } as const
       const matchesCreation = () => store.matchesCreation(id, subject, name, organizationId)
       if (await matchesCreation()) return success
-      if (id.startsWith('enterprise:')) {
-        if (!organizationId?.startsWith('organization:')) return { status: 'invalid' }
+      if (kind === 'Enterprise' && organizationId) {
         const org = await store.read(organizationId)
-        if (!org || !mayManageOwners(subject, org)) return { status: 'forbidden' }
+        if (!org || org.kind !== 'Organization' || !mayManageOwners(subject, org))
+          return { status: 'forbidden' }
         const created =
-          !org.enterpriseId &&
+          canEstablishEnterprise(org) &&
           (await store.createEnterprise(id, subject, name, organizationId, org.version))
         return created || (await matchesCreation()) ? success : { status: 'conflict' }
       }
@@ -77,7 +82,7 @@ export function ownershipServices(
       if (!current || !mayManageOwners(subject, current)) return { status: 'forbidden' }
       if (version !== current.version) return { status: 'conflict' }
       if (userToVerify && !(await userExists(userToVerify))) return { status: 'invalid' }
-      const next = update(current)
+      const next = update({ members: current.members, directOwners: current.directOwners })
       if (!next) return { status: 'invalid' }
       if (!preservesOwner(next)) return { status: 'last-owner' }
       return (await store.replace(id, version, next, userToVerify))

@@ -6,7 +6,13 @@ import type { TeamManagement } from '../../../application/ports/out/team/manage-
 test('團隊建立限有效 Owner；新團隊只能選已有的同組織父團隊', async () => {
   const services: TeamManagement = {
     removeTeam: async () => assert.fail(),
-    read: async () => ({ version: 1, members: ['a'], directOwners: ['a'] }),
+    read: async () => ({
+      kind: 'Organization',
+      id: 'organization:x',
+      version: 1,
+      members: ['a'],
+      directOwners: ['a'],
+    }),
     mayManage: (subject) => subject === 'a',
     save: async () => true,
   }
@@ -32,6 +38,8 @@ test('變更父團隊拒絕自我、後代、跨組織、失權與過期版本�
   const services: TeamManagement = {
     removeTeam: async () => assert.fail(),
     read: async () => ({
+      kind: 'Organization',
+      id: accountId,
       version: 2,
       members: ['a'],
       directOwners: ['a'],

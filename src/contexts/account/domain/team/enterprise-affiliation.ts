@@ -1,8 +1,10 @@
+import type { EnterpriseAffiliation } from '../organization/organization.ts'
+
 export type AffiliationChange =
   | { action: 'affiliate' | 'detach'; enterpriseId: string }
   | { action: 'link' | 'unlink'; teamId: string }
 
-type Affiliation = { enterpriseId?: string | null; linkedTeams?: string[] }
+type Affiliation = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linkedTeams'>
 
 /** Organization affiliation scopes all enterprise team links. Detaching clears them together. */
 export function changeEnterpriseAffiliation(

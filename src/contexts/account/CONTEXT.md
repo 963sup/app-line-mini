@@ -40,7 +40,7 @@ Gist 是 User 的文字片段，刪除帳戶時一併清理。可由擁有者查
 
 個人檔案可分享 LINE 推薦連結。新使用者確認建帳時，交易僅在推薦人個人帳戶仍存在時記錄 referredBy；既有帳戶沿用首次歸屬。
 
-Account 的帳戶種類為 User、Enterprise、Organization。Organization 可獨立或隸屬一個 Enterprise；Team 的所有者是 Enterprise 或 Organization。父子團隊同組織且無環，加入組織保留企業團隊原歸屬。User 與 Organization 各自擁有 Repository 或 Project。移除前檢查依賴並交接，並行治理始終保留有效 Owner。
+Account 的帳戶種類為 User、Enterprise、Organization，分別由 `user`、`enterprise`、`organization` Domain Model 表達；Enterprise 與 Organization 共享 `ownership`、`team` 規則，但各有獨立治理根及版本。Account 不是通用寫入聚合。Organization 可獨立或隸屬一個 Enterprise；Team 的所有者是 Enterprise 或 Organization。父子團隊同組織且無環，加入組織保留企業團隊原歸屬。User 與 Organization 各自擁有 Repository 或 Project。移除前檢查依賴並交接，並行治理始終保留有效 Owner。
 
 移除 Profile 時同交易登記以 UID 識別的 Auth 清理，拒絕舊憑證，由排程接續失敗工作。Account 按首次完成 Issue 的事件操作者授予成就，保留首次日期。公開與私人摘要的讀者資格由 [IAM 政策](../iam/CONTEXT.md)判定。[私人摘要測試](tests/application/directory/read-account.test.ts)
 
@@ -48,7 +48,7 @@ Account 的帳戶種類為 User、Enterprise、Organization。Organization 可�
 
 新增登入渠道前須核定外部識別與現有 UID 的對應及衝突處理。新增帳戶類型前須定義歸屬、有效 Owner 與移除依賴；既有名冊及資格用例仍依[模型](model.md)驗證。
 
-**模組決策。** 帳戶治理以同一名冊版本管理 Owner 與 Team。個人資料、身分綁定和個人資源各自有寫入範圍；在 Account 內補列「贊助頁」的刊登與收藏政策，沿用既有公開操作。[模組裁定](model.md#模組裁定)
+**模組決策。** User、Enterprise、Organization 分別建模。每個治理帳戶以自己的名冊版本管理 Owner 與 Team；只有 Organization 持有企業歸附、Team Link 及庫基礎權限事實。個人資料、身分綁定和個人資源各自有寫入範圍；在 Account 內補列「贊助頁」的刊登與收藏政策，沿用既有公開操作。[模組裁定](model.md#模組裁定)
 
 **能力與事實邊界。** 登入身分、帳戶與名冊提供可追溯的治理事實。Owner 指派、企業歸附、團隊階層依帳戶版本寫入。IAM 可提供資格政策，簽到、合約、專案的狀態由各自的來源用例裁定。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
 

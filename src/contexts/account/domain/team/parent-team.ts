@@ -1,3 +1,5 @@
+import { governedAccountKind } from '../ownership/governed-account.ts'
+
 type TeamNode = { id: string; ownerAccountId: string; parentTeamId?: string }
 
 export function reparentTeam<T extends TeamNode>(
@@ -7,7 +9,7 @@ export function reparentTeam<T extends TeamNode>(
   parentTeamId: string | null,
 ): T[] | undefined {
   if (
-    !accountId.startsWith('organization:') ||
+    governedAccountKind(accountId) !== 'Organization' ||
     !teams.some((team) => team.id === teamId && team.ownerAccountId === accountId)
   )
     return undefined

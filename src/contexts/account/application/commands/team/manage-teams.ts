@@ -2,6 +2,7 @@ import {
   changeEnterpriseAffiliation,
   type AffiliationChange,
 } from '../../../domain/team/enterprise-affiliation.ts'
+import { governedAccountKind } from '../../../domain/ownership/governed-account.ts'
 import { reparentTeam } from '../../../domain/team/parent-team.ts'
 import type { TeamManagement, TeamStructure } from '../../ports/out/team/manage-teams.ts'
 
@@ -32,8 +33,7 @@ export async function manageTeams(
     if (teams.some((team) => team.id === input.teamId)) return { status: 'conflict' }
     if (
       input.parentTeamId &&
-      (!accountId.startsWith('organization:') ||
-        !teams.some((team) => team.id === input.parentTeamId))
+      (state.kind !== 'Organization' || !teams.some((team) => team.id === input.parentTeamId))
     )
       return { status: 'invalid' }
     patch = {
@@ -72,10 +72,11 @@ export async function manageTeams(
     patch = { teams: teams.map((team) => (team.id === input.teamId ? { ...team, name } : team)) }
   } else {
     const enterpriseId = 'enterpriseId' in input ? input.enterpriseId : input.teamId.split('/')[0]
-    if (!accountId.startsWith('organization:') || !enterpriseId.startsWith('enterprise:'))
+    if (state.kind !== 'Organization' || governedAccountKind(enterpriseId) !== 'Enterprise')
       return { status: 'invalid' }
     const enterprise = await services.read(enterpriseId)
-    if (!enterprise || !services.mayManage(subject, enterprise)) return { status: 'forbidden' }
+    if (!enterprise || enterprise.kind !== 'Enterprise' || !services.mayManage(subject, enterprise))
+      return { status: 'forbidden' }
     guard = { id: enterpriseId, version: enterprise.version }
     const decision = changeEnterpriseAffiliation(state, enterpriseId, enterprise.teams ?? [], input)
     if (decision.status !== 'ok') return { status: decision.status }

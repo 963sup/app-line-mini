@@ -7,8 +7,17 @@ export type { ProfileRead } from '../application/ports/out/profile/read-public-p
 export type { TeamRecord, TeamStructure } from '../application/ports/out/team/manage-teams.ts'
 export { visibleTeams } from '../application/queries/team/visible-teams.ts'
 export { canFollowProfile } from '../domain/follow/follow.ts'
-export type { OwnershipFacts } from '../domain/ownership/ownership.ts'
-export { preservesOwner } from '../domain/ownership/ownership.ts'
+export type { OwnershipFacts, GovernanceState } from '../domain/ownership/ownership.ts'
+export { initialGovernance, preservesOwner } from '../domain/ownership/ownership.ts'
+export {
+  governedAccountKind,
+  governanceCreationKind,
+  permitsGovernancePatch,
+  type GovernedAccount,
+} from '../domain/ownership/governed-account.ts'
+export { canEstablishEnterprise } from '../domain/organization/organization.ts'
+export type { Organization, RepositoryBasePermission } from '../domain/organization/organization.ts'
+export type { User } from '../domain/user/user.ts'
 export { activeProfileStatus, profileStatusDurations } from '../domain/profile/status.ts'
 export type { ProfileStatus, ProfileStatusCommand } from '../domain/profile/status.ts'
 export type { GistLibrary } from '../application/ports/out/gist/gist-library.ts'

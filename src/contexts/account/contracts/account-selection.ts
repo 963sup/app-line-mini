@@ -1,3 +1,5 @@
+import { governedAccountKind } from '../domain/ownership/governed-account.ts'
+
 export function isAccountId(value: unknown): value is string {
   return typeof value === 'string' && value.length <= 512 && value.trim().length > 0
 }
@@ -11,7 +13,12 @@ export function isOwnerAccountId(value: unknown): value is string {
 }
 
 export function isOrganizationId(value: unknown): value is string {
-  return isOwnerAccountId(value) && value.startsWith('organization:')
+  return isOwnerAccountId(value) && governedAccountKind(value) === 'Organization'
+}
+
+/** Validate the complete Enterprise identifier at a public boundary. */
+export function isEnterpriseId(value: unknown): value is string {
+  return isOwnerAccountId(value) && governedAccountKind(value) === 'Enterprise'
 }
 
 export function isTeamId(value: unknown): value is string {

@@ -48,7 +48,10 @@ test('LINE 註冊併發與重送只建立一個 Firebase UID', async () => {
     uid = results[0]
     assert.deepEqual(results, Array(4).fill(uid))
     assert.equal((await getAuth(app).getUser(uid)).uid, uid)
-    assert.equal((await personalAccount(uid))?.name, 'LINE 使用者')
+    const user = await personalAccount(uid)
+    assert.equal(user?.kind, 'User')
+    assert.equal(user?.id, uid)
+    assert.equal(user?.displayName, 'LINE 使用者')
     assert.deepEqual(await principalForLineAccount(subject), { subject: uid })
     assert.equal(await uidForRegisteredLineUser(channel, subject), uid)
     assert.equal(await uidForRegisteredLineUser(channel + '-other', subject), undefined)

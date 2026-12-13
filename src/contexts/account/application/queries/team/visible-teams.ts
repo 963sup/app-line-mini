@@ -15,11 +15,16 @@ export async function visibleTeams(
   const selectedAccount = await read(accountId)
   if (!selectedAccount?.members.includes(subject)) return []
   const enterprise =
-    selectedAccount.enterpriseId && selectedAccount.linkedTeams?.length
+    selectedAccount.kind === 'Organization' &&
+    selectedAccount.enterpriseId &&
+    selectedAccount.linkedTeams?.length
       ? await read(selectedAccount.enterpriseId)
       : undefined
   const result: TeamSummary[] = []
-  for (const owner of [selectedAccount, enterprise]) {
+  for (const owner of [
+    selectedAccount,
+    enterprise?.kind === 'Enterprise' ? enterprise : undefined,
+  ]) {
     if (!owner) continue
     for (const team of owner.teams ?? []) {
       if (owner !== selectedAccount && !selectedAccount.linkedTeams?.includes(team.id)) continue

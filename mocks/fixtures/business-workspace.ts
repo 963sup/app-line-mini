@@ -24,11 +24,20 @@ export function createBusinessWorkspaceFixture() {
   const states = new Map<string, TeamState>([
     [
       enterprise.id,
-      { version: 1, members: [owner], directOwners: [owner], teams: [enterpriseTeam] },
+      {
+        kind: 'Enterprise',
+        id: enterprise.id,
+        version: 1,
+        members: [owner],
+        directOwners: [owner],
+        teams: [enterpriseTeam],
+      },
     ],
     [
       north.id,
       {
+        kind: 'Organization',
+        id: north.id,
         version: 1,
         members: [owner, member],
         directOwners: [owner],
@@ -40,6 +49,8 @@ export function createBusinessWorkspaceFixture() {
     [
       south.id,
       {
+        kind: 'Organization',
+        id: south.id,
         version: 1,
         members: [owner],
         directOwners: [owner],

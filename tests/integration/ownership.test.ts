@@ -127,3 +127,76 @@ test('Owner 移交原子更新治理名冊，競爭請求及非成員不得產�
   )
   assert.deepEqual((await store.read(accountId))?.directOwners, ['b'])
 })
+
+test('治理帳戶模型區分 User、Enterprise、Organization，禁止錯置事實且不新增持久化種類欄位', async (t) => {
+  const db = firestoreTest(t)
+  await db.doc('users/owner').set({ displayName: 'Owner' })
+  const store = accountOwnershipStore(db)
+  const enterprise = 'enterprise:' + crypto.randomUUID()
+  const organization = 'organization:' + crypto.randomUUID()
+  assert.equal(await store.create('owner', 'owner'), false)
+  assert.equal(await store.create(enterprise, 'owner'), false)
+  assert.equal(await store.read('owner'), undefined)
+  assert.equal(await store.create(organization, 'owner', 'Organization'), true)
+  const initial = await store.read(organization)
+  assert.equal(initial?.kind, 'Organization')
+  assert.equal(initial?.id, organization)
+  assert.equal(initial?.enterpriseId, undefined)
+  assert.equal(
+    await store.createEnterprise(enterprise, 'owner', 'Enterprise', organization, 1),
+    true,
+  )
+  const root = await store.read(enterprise)
+  const child = await store.read(organization)
+  assert.equal(root?.kind, 'Enterprise')
+  assert.equal(root?.id, enterprise)
+  assert.equal(root?.enterpriseId, undefined)
+  assert.equal(child?.enterpriseId, enterprise)
+  assert.equal(child?.enterpriseAffiliationVersion, 2)
+  assert.equal(child?.version, 2)
+  const before = (await db.doc('accounts/' + enterprise).get()).data()
+  assert.deepEqual(before, {
+    version: 1,
+    name: 'Enterprise',
+    members: ['owner'],
+    directOwners: ['owner'],
+  })
+  for (const patch of [
+    { enterpriseId: enterprise },
+    { linkedTeams: [] },
+    { repositoryBasePermission: 'none' as const },
+  ])
+    assert.equal(await store.save(enterprise, 1, patch), false)
+  assert.deepEqual((await db.doc('accounts/' + enterprise).get()).data(), before)
+  assert.equal(await store.save(organization, 2, { repositoryBasePermission: 'none' }), true)
+  assert.equal((await store.read(organization))?.enterpriseAffiliationVersion, 2)
+  await db.doc('users/member').set({ displayName: 'Member' })
+  const service = ownershipServices(
+    store,
+    mayManageOwners,
+    async (id) => (await db.doc('users/' + id).get()).exists,
+  )
+  assert.equal(
+    (
+      await eligibility(
+        'owner',
+        { action: 'add-member', accountId: organization, userId: 'member', expectedVersion: 3 },
+        service.change,
+      )
+    ).status,
+    'ok',
+  )
+  const persisted = (await db.doc('accounts/' + organization).get()).data()
+  assert.deepEqual(persisted, {
+    version: 4,
+    name: 'Organization',
+    members: ['owner', 'member'],
+    directOwners: ['owner'],
+    enterpriseId: enterprise,
+    enterpriseAffiliationVersion: 2,
+    repositoryBasePermission: 'none',
+  })
+  const accounts = await store.memberships('owner')
+  assert.equal(accounts.find((row) => row.id === enterprise)?.kind, 'Enterprise')
+  assert.equal(accounts.find((row) => row.id === organization)?.kind, 'Organization')
+})

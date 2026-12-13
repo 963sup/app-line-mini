@@ -18,11 +18,14 @@ account/
 
 | 位置                                          | 責任                           |
 | --------------------------------------------- | ------------------------------ |
+| [domain/user](domain/user/)                   | 自然人帳戶模型                 |
+| [domain/enterprise](domain/enterprise/)       | 企業治理根                     |
+| [domain/organization](domain/organization/)   | 組織治理根及歸附事實           |
 | [domain/achievement](domain/achievement/)     | 個人成就                       |
 | [domain/follow](domain/follow/)               | 追蹤關係                       |
 | [domain/gist](domain/gist/)                   | 個人 Gist                      |
 | [domain/identity](domain/identity/)           | LINE 身分對應                  |
-| [domain/ownership](domain/ownership/)         | 帳戶及直接 Owner               |
+| [domain/ownership](domain/ownership/)         | 共用治理、名冊及直接 Owner     |
 | [domain/profile](domain/profile/)             | 個人資料與狀態                 |
 | [domain/sponsors](domain/sponsors/)           | 贊助頁與收藏                   |
 | [domain/team](domain/team/)                   | 團隊及企業歸附                 |

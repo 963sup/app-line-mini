@@ -24,8 +24,8 @@
   <g data-panel="Account">
     <rect x="40" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
     <text x="56" y="237" class="heading" text-anchor="start">Account</text>
-    <text x="56" y="262" class="body" text-anchor="start">帳戶、組織名冊、Team</text>
-    <text x="56" y="286" class="body" text-anchor="start">直接 Owner 與 Profile</text>
+    <text x="56" y="262" class="body" text-anchor="start">User、Enterprise、Organization</text>
+    <text x="56" y="286" class="body" text-anchor="start">獨立治理根、名冊、Team</text>
   </g>
   <g data-panel="IAM">
     <rect x="325" y="209" width="265" height="94" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
