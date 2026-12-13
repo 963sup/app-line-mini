@@ -109,7 +109,9 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm verify:firebase
   e2e:
-    needs: static
+    # The longest independent job has no static artifacts as inputs.
+    # Keep the same Draft exclusion without delaying browser verification.
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false
     runs-on: ubuntu-24.04
     # Separate runners isolate Firebase state. Only explicitly proven isolated cases use parallel workers.
     strategy:

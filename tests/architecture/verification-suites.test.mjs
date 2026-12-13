@@ -79,4 +79,15 @@ test('Playwright 具名命令依責任選測，CI 只組合既有互斥入口', 
   const workflow = readFileSync(new URL('.github/workflows/verification.yml', root), 'utf8')
   assert.match(workflow, /suite: \[shared, isolated\]/)
   assert.ok(workflow.includes('pnpm test:playwright:' + '$' + '{{ matrix.suite }}'))
+  const job = (name) => workflow.split(`\n  ${name}:\n`)[1].split(/\n  [\w-]+:\n/)[0]
+  const eligibility =
+    "if: github.event_name == 'workflow_dispatch' || github.event.pull_request.draft == false"
+  assert.ok(job('static').includes(eligibility))
+  assert.ok(job('e2e').includes(eligibility))
+  assert.doesNotMatch(job('e2e'), /^    needs:/m)
+  assert.match(job('regression'), /^    if: always\(\)$/m)
+  assert.match(
+    job('regression'),
+    /^    needs: \[static, build, integration, firebase, e2e, rich-menu\]$/m,
+  )
 })

@@ -90,7 +90,7 @@ flowchart TD
 
 Draft PR 的事件仍建立 workflow run，但略過全部實質驗收 Job；regression 明確未通過，不把跳過視為成功。轉回 Draft 取消同一 PR 尚在執行的驗收，轉為 Ready for Review 或 Ready PR 更新則啟動完整回歸。手動觸發保留完整回歸入口。合併前須核對當前候選版本的 regression 成功；GitHub 分支規則應要求 PR 與 regression 必要檢查，實際生效狀態以 Repository Settings 為準。
 
-Verification 將獨立驗收分為 static、build、integration、firebase、e2e、rich-menu；static 先檢查格式及其他低成本驗收；其餘五個 job 以 static 為前置條件，通過後並行執行。regression 必須確認全部成功（包括未因前置失敗而跳過）。Build、typecheck、bundle 與 preview 保留同一工作區及本輪產物。pnpm Store、Chromium 與 Emulator 下載檔可跨執行快取，不保存測試資料或歷史成功結果。
+Verification 將獨立驗收分為 static、build、integration、firebase、e2e、rich-menu；static 先檢查格式及其他低成本驗收；build、integration、firebase、rich-menu 以 static 為低成本前置閘門；耗時最長的 e2e 不讀取 static 產物，與 static 同時啟動並沿用相同 Draft 排除條件。這可縮短關鍵路徑，但 static 失敗時 e2e 仍可能消耗 Runner 時間。regression 必須確認全部成功（包括未因前置失敗而跳過）。Build、typecheck、bundle 與 preview 保留同一工作區及本輪產物。pnpm Store、Chromium 與 Emulator 下載檔可跨執行快取，不保存測試資料或歷史成功結果。
 
 CI 的 `e2e` matrix Job（保留既有檢查識別，實際為主 Playwright 套件）在兩個獨立 Runner 分別執行 `pnpm test:playwright:isolated`（2 workers、fully parallel）及 `pnpm test:playwright:shared`（1 worker），每組各自啟動 Emulator、Vite 與 Simulator。只有經獨立 Actor／私有資源及重複並行驗收的案例可標記；共享種子、Demo 或全域狀態仍保持序列。兩組互斥且完整，regression Gate 等待 matrix 全部成功。本機 `pnpm test:playwright` 執行完整主套件且預設單 Worker；`test:e2e` 僅選取端到端旅程。完整回歸仍涵蓋全部既有命令，未證明依賴閉包完整前不得以變更選測取代 CI 全量驗收。
 
