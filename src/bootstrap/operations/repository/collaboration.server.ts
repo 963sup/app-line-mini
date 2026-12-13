@@ -206,9 +206,10 @@ export async function readVisibleIssueSources(
   scope: TransactionScope,
   input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
   subject: string,
+  includeMilestones = false,
 ) {
   const { db, transaction } = firestoreTransaction(scope)
-  return firestoreIssues(db).readableSources(transaction, input, subject)
+  return firestoreIssues(db).readableSources(transaction, input, subject, includeMilestones)
 }
 
 export async function readRecentClosures(

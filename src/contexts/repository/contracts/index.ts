@@ -95,7 +95,17 @@ export type Issue = {
 }
 
 export type IssueSource = Pick<Issue, 'repositoryId' | 'number' | 'title' | 'closeReason'>
-export type ReadableIssueSource = IssueSource & { ownerId: string; repositoryName: string }
+export type ReadableIssueSource = IssueSource & {
+  ownerId: string
+  repositoryName: string
+  milestone?: {
+    id: string
+    number: number
+    title: string
+    dueOn: string | null
+    state: 'open' | 'closed'
+  }
+}
 /** Locates a source operation's observed scope; the transaction must reauthorize it. */
 export type RepositoryAccessTarget = {
   repositoryId: string

@@ -15,6 +15,7 @@ type VisibleIssues = (
   scope: TransactionScope,
   input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
   subject: string,
+  includeMilestones?: boolean,
 ) => Promise<ReadonlyMap<string, ReadableIssueSource>>
 
 type ProjectSources = {
@@ -252,7 +253,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               }))
               const ids = page.flatMap(({ item }) => (item.kind === 'issue' ? [item.issueId] : []))
               const visible = await withFirestoreTransactionScope(db, transaction, (atomic) =>
-                readVisibleIssueSources(atomic, ids, subject),
+                readVisibleIssueSources(atomic, ids, subject, true),
               )
               for (const { id, item } of page) {
                 const target = item.archived ? archivedItems : items
@@ -283,6 +284,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                     title: issue.title,
                     number: issue.number,
                     closeReason: issue.closeReason ?? null,
+                    ...(issue.milestone && { milestone: issue.milestone }),
                     ...(fieldValues && { fieldValues }),
                   })
               }

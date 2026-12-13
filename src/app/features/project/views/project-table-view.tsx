@@ -87,7 +87,7 @@ export function ProjectTableView({
     ],
     [fields],
   )
-  const columnCount = 3 + fields.length + (fieldScope ? 1 : 0)
+  const columnCount = 4 + fields.length + (fieldScope ? 1 : 0)
   const table = useReactTable({
     data: items,
     columns,
@@ -146,7 +146,7 @@ export function ProjectTableView({
       >
         <table
           className="w-full min-w-[30rem] table-fixed text-left text-sm"
-          style={{ minWidth: 480 + fields.length * 160 + (fieldScope ? 112 : 0) }}
+          style={{ minWidth: 640 + fields.length * 160 + (fieldScope ? 112 : 0) }}
           aria-rowcount={windowed ? rows.length + 1 : undefined}
         >
           <TableHeader className="sticky top-0 z-10 bg-muted">
@@ -159,6 +159,9 @@ export function ProjectTableView({
               </TableHead>
               <TableHead scope="col" className="w-36 sm:w-52">
                 {m.source()}
+              </TableHead>
+              <TableHead scope="col" className="w-40 border-l">
+                {m.milestone()}
               </TableHead>
               {fields.map((field) => (
                 <TableHead key={field.id} scope="col" className="w-40 border-l">
@@ -219,6 +222,20 @@ export function ProjectTableView({
                     {item.kind === 'draft'
                       ? m.project_draft()
                       : item.repositoryName + ' #' + item.number}
+                  </TableCell>
+                  <TableCell className="border-l whitespace-normal">
+                    {item.kind === 'issue' && item.milestone ? (
+                      <>
+                        {item.milestone.title}
+                        {item.milestone.dueOn && (
+                          <div className="text-xs text-muted-foreground">
+                            {item.milestone.dueOn}
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      '—'
+                    )}
                   </TableCell>
                   {fields.map((field) => (
                     <TableCell key={field.id} className="border-l p-1">

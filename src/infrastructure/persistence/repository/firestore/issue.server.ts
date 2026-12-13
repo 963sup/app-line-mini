@@ -48,6 +48,7 @@ import type {
   IssueClosed,
   IssueAssignment,
   IssueSource,
+  ReadableIssueSource,
   IssueTimelineEvent,
   IssueContentRevision,
   RepositoryEvent,
@@ -429,6 +430,7 @@ export function firestoreIssues(
       transaction: Transaction,
       input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
       subject: string,
+      includeMilestones = false,
     ) {
       const candidates = 'byRepository' in input ? input.byRepository : undefined
       const checked = candidates
@@ -454,7 +456,7 @@ export function firestoreIssues(
           subject,
           transaction,
         ))
-      return new Map(
+      const result = new Map<string, ReadableIssueSource>(
         rows.flatMap(({ id, issue }) => {
           const repo = allowed.get(issue.repositoryId)
           return repo && (!candidates || candidates.get(issue.repositoryId)?.includes(id))
@@ -462,6 +464,54 @@ export function firestoreIssues(
             : []
         }),
       )
+      if (includeMilestones && result.size) {
+        // Read only assignments belonging to authorized Issues, then validate both source edges.
+        const assignments = await transaction.getAll(
+          ...[...result.keys()].map((id) => db.collection('issueMilestones').doc(id)),
+        )
+        const ids = [
+          ...new Set(
+            assignments.flatMap((edge) => {
+              const issue = result.get(edge.id)
+              const id = edge.get('milestoneId')
+              return issue &&
+                edge.get('repositoryId') === issue.repositoryId &&
+                typeof id === 'string' &&
+                id &&
+                !id.includes('/')
+                ? [id]
+                : []
+            }),
+          ),
+        ]
+        if (ids.length) {
+          const records = await transaction.getAll(
+            ...ids.map((id) => db.collection('milestones').doc(id)),
+          )
+          const byId = new Map(records.map((record) => [record.id, record]))
+          for (const edge of assignments) {
+            const issue = result.get(edge.id)
+            const record = byId.get(edge.get('milestoneId'))
+            if (
+              !issue ||
+              edge.get('repositoryId') !== issue.repositoryId ||
+              !record ||
+              record.get('repositoryId') !== issue.repositoryId
+            )
+              continue
+            const state = record.get('state')
+            if (state !== 'open' && state !== 'closed') continue
+            issue.milestone = {
+              id: record.id,
+              number: Number(record.get('number')),
+              title: String(record.get('title')),
+              dueOn: record.get('dueOn') ?? null,
+              state,
+            }
+          }
+        }
+      }
+      return result
     },
     findIssueId,
     listAssignments,

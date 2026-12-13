@@ -334,3 +334,39 @@ test('new projects have one independent planning Status', async (t) => {
   assert.equal((await db.doc('issues/source').get()).get('closeReason'), null)
   v.parse(contract.output, { status: 'ok', projects: [updated] })
 })
+
+test('milestone projection follows source assignment, date and repository authorization', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreProjects(db)
+  const scope = { ownerId: 'actor', ownerVersion: null }
+  await db.doc('users/actor').set({ displayName: 'actor' })
+  await db.doc('repositories/r').set({ ownerId: 'actor', name: 'r', nameKey: 'r', archived: false })
+  await db.doc('issues/i').set({ repositoryId: 'r', title: 'source', number: 1, closeReason: null })
+  await db.doc('issueMilestones/i').set({ repositoryId: 'r', milestoneId: 'm' })
+  const ref = db.doc('milestones/m')
+  await ref.set({
+    repositoryId: 'r',
+    number: 1,
+    title: 'Release',
+    dueOn: '2027-01-01',
+    state: 'open',
+    version: 1,
+  })
+  await store.create('actor', 'p', 'plan')
+  assert.ok(await store.issueItems('p', 'actor', scope).add('i'))
+  const read = async () => {
+    const [project] = await store.list('actor', 'actor')
+    v.parse(contract.output, { status: 'ok', projects: [project] })
+    const item = project?.items[0]
+    return item?.kind === 'issue' ? item.milestone : undefined
+  }
+  assert.equal((await read())?.dueOn, '2027-01-01')
+  await ref.update({ dueOn: '2027-02-01' })
+  assert.equal((await read())?.dueOn, '2027-02-01')
+  await ref.update({ repositoryId: 'other' })
+  assert.equal(await read(), undefined)
+  await ref.update({ repositoryId: 'r', state: 'deleted' })
+  assert.equal(await read(), undefined)
+  await db.doc('repositories/r').update({ ownerId: 'other' })
+  assert.equal(await read(), undefined)
+})

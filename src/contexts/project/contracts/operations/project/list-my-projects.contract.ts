@@ -59,6 +59,15 @@ const item = v.variant('kind', [
     number: v.number(),
     title: v.string(),
     closeReason: v.nullable(v.string()),
+    milestone: v.optional(
+      v.object({
+        id: v.string(),
+        number: v.number(),
+        title: v.string(),
+        dueOn: v.nullable(v.string()),
+        state: v.picklist(['open', 'closed']),
+      }),
+    ),
     fieldValues: v.optional(v.array(projectFieldValueSchema)),
   }),
 ])

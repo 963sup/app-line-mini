@@ -26,6 +26,13 @@ export type ProjectItem =
       number: number
       title: string
       closeReason: string | null
+      milestone?: {
+        id: string
+        number: number
+        title: string
+        dueOn: string | null
+        state: 'open' | 'closed'
+      }
       fieldValues?: ProjectFieldValue[]
     }
 
