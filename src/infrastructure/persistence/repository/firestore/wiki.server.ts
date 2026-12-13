@@ -6,7 +6,6 @@ import type { RenameWiki } from '../../../../contexts/repository/contracts/persi
 import type { SaveWikiRevision } from '../../../../contexts/repository/contracts/persistence.ts'
 
 type Page = { repositoryId: string; slug: string; version: number; pathVersion: number }
-const key = (...parts: string[]) => stableTupleKey(parts)
 
 /** 讀寫 Wiki 版本及路徑收據，在同一交易重驗當前儲存庫的權限。 */
 export function wikiStore(
@@ -20,10 +19,10 @@ export function wikiStore(
 ) {
   const paths = db.collection('wikiSlugs')
   const pages = db.collection('wikiPages')
-  const pathRef = (slug: string) => paths.doc(key(repositoryId, slug))
+  const pathRef = (slug: string) => paths.doc(stableTupleKey([repositoryId, slug]))
   async function resolve(transaction: Transaction, slug: string) {
     const id = (await transaction.get(pathRef(slug))).get('pageId')
-    const ref = pages.doc(typeof id === 'string' ? id : key(repositoryId, slug))
+    const ref = pages.doc(typeof id === 'string' ? id : stableTupleKey([repositoryId, slug]))
     const page = (await transaction.get(ref)).data() as Page | undefined
     return { ref, page: page?.repositoryId === repositoryId ? page : undefined }
   }

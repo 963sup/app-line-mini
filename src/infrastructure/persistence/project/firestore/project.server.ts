@@ -100,7 +100,6 @@ type ProjectItemDocument = (
   | { kind: 'issue'; issueId: string; archived?: boolean }
 ) & { fieldValues?: ProjectFieldValue[] }
 type Scope = { ownerId: string; ownerVersion: number | null }
-const key = (...parts: string[]) => stableTupleKey(parts)
 
 /** Project owns its items and views; source Issue creation and authorization are injected. */
 export function firestoreProjects(sources: ProjectSources, db: Firestore) {
@@ -438,7 +437,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         const project = projects.doc(intent.projectId)
         const record = await read(intent.projectId, transaction)
         if (!record || record.ownerId !== subject) return
-        const itemId = key('personal-task-draft', subject, task.id)
+        const itemId = stableTupleKey(['personal-task-draft', subject, task.id])
         const reference = project.collection('items').doc(itemId)
         const existing = (await transaction.get(reference)).data() as
           ProjectItemDocument | undefined
@@ -475,7 +474,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     },
     createDraft(subject: string, scope: Scope): CreateDraft {
       return async ({ projectId, title, requestId }) => {
-        const id = key(subject, projectId, requestId)
+        const id = stableTupleKey([subject, projectId, requestId])
         const project = projects.doc(projectId)
         const reference = project.collection('items').doc(id)
         const receipt = project.collection('draftReceipts').doc(id)
@@ -571,7 +570,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               ProjectItemDocument | undefined
             if (!item || (item.kind === 'draft' && item.deleted)) return false
             const scope = { ...repositoryScope, repositoryId, subject }
-            const issueId = key('project-draft', projectId, itemId)
+            const issueId = stableTupleKey(['project-draft', projectId, itemId])
             if (item.kind === 'issue') {
               // Only the source created from this draft can serve as its conversion receipt.
               if (item.issueId !== issueId) return false
@@ -836,7 +835,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             readRepositorySummary(atomic, repositoryId, subject),
           )
           if (!canLinkRepository(scope.ownerId, repository)) return false
-          const reference = links.doc(key(projectId, repositoryId))
+          const reference = links.doc(stableTupleKey([projectId, repositoryId]))
           if (action === 'link') transaction.set(reference, { projectId, repositoryId })
           else {
             if (!(await transaction.get(reference)).exists) return false

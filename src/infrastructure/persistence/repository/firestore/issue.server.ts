@@ -81,9 +81,8 @@ type IssueDocument = Omit<
   | 'contentHistory'
   | 'canEditContent'
 > & { createIntentHash?: string }
-const key = (...parts: string[]) => stableTupleKey(parts)
 const createIntentHash = (title: string, content: Pick<Issue, 'body' | 'sourceDiscussionId'>) =>
-  key(title, content.body ?? '', content.sourceDiscussionId ?? '')
+  stableTupleKey([title, content.body ?? '', content.sourceDiscussionId ?? ''])
 
 export function firestoreIssues(
   firestoreRepositories: RepositoryProvider,
@@ -142,7 +141,7 @@ export function firestoreIssues(
     version: number,
     recipientId: string,
   ) {
-    const id = key(issueId, String(version), recipientId)
+    const id = stableTupleKey([issueId, String(version), recipientId])
     const event = (await transaction.get(assignments.doc(id))).data() as IssueAssignment | undefined
     return event?.recipientId === recipientId ? assignment(id, event) : undefined
   }
@@ -287,7 +286,7 @@ export function firestoreIssues(
             const event: IssueAssigned = {
               type: 'issue.assigned',
               actorId: scope.subject,
-              id: key(id, String(next.version), recipient),
+              id: stableTupleKey([id, String(next.version), recipient]),
               repositoryId: scope.id,
               issueId: id,
               version: next.version,
@@ -303,7 +302,7 @@ export function firestoreIssues(
       } else if (command.action === 'close') {
         const event: IssueClosed = {
           type: 'issue.closed',
-          id: key(id, String(next.version)),
+          id: stableTupleKey([id, String(next.version)]),
           repositoryId: scope.id,
           issueId: id,
           number: current.number,
@@ -528,7 +527,9 @@ export function firestoreIssues(
             const repository = await readableScope(transaction, scope, 'read')
             if (!repository || repository.archived) return undefined
             const issue = issues.doc(id)
-            const comment = issue.collection('comments').doc(key(scope.subject, requestId))
+            const comment = issue
+              .collection('comments')
+              .doc(stableTupleKey([scope.subject, requestId]))
             const [source, prior] = await transaction.getAll(issue, comment)
             const current = source.data() as IssueDocument | undefined
             if (
@@ -539,7 +540,8 @@ export function firestoreIssues(
             if (
               prior.exists &&
               (prior.get('deleted') ||
-                (prior.get('createBodyHash') ?? key(String(prior.get('body')))) !== key(body))
+                (prior.get('createBodyHash') ?? stableTupleKey([String(prior.get('body'))])) !==
+                  stableTupleKey([body]))
             )
               return undefined
             if (prior.exists) return { issue: { ...current, id } }
@@ -552,7 +554,7 @@ export function firestoreIssues(
             }
             transaction.create(comment, {
               body,
-              createBodyHash: key(body),
+              createBodyHash: stableTupleKey([body]),
               version: 1,
               authorId: scope.subject,
               createdAt: now,
@@ -646,7 +648,8 @@ export function firestoreIssues(
                 now,
                 command.action !== 'edit-comment',
               ),
-              createBodyHash: record.get('createBodyHash') ?? key(String(record.get('body'))),
+              createBodyHash:
+                record.get('createBodyHash') ?? stableTupleKey([String(record.get('body'))]),
               updatedAt: now,
               mentionedUserIds: mentions,
             })
@@ -658,7 +661,7 @@ export function firestoreIssues(
             create(
               transaction,
               scope,
-              key(scope.id, scope.subject, requestId),
+              stableTupleKey([scope.id, scope.subject, requestId]),
               title,
               body ? { body } : {},
               bus,

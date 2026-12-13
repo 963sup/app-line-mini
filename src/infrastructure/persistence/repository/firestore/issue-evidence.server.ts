@@ -5,8 +5,6 @@ import type { RepositoryProvider, RepositoryScope } from './repository.server.ts
 import type { Firestore } from 'firebase-admin/firestore'
 import type { WriteEvidenceReference } from '../../../../contexts/repository/contracts/persistence.ts'
 
-const key = (...parts: string[]) => stableTupleKey(parts)
-
 export function issueEvidenceWriter(
   firestoreRepositories: RepositoryProvider,
   fileRevision: (
@@ -35,7 +33,7 @@ export function issueEvidenceWriter(
         !(await revision(transaction, repositoryId, fileId, revisionId))
       )
         return false
-      const reference = evidence.doc(key(issueId, revisionId))
+      const reference = evidence.doc(stableTupleKey([issueId, revisionId]))
       if (action === 'link')
         transaction.set(reference, { repositoryId, issueId, fileId, revisionId })
       else {

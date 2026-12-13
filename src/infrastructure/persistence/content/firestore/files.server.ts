@@ -23,7 +23,6 @@ import type { WriteFile } from '../../../../contexts/content/contracts/persisten
 
 type Revision = Omit<FileRevision, 'id'> & { repositoryId: string }
 type FileRecord = Omit<FileSummary, 'fileId'> & { repositoryId: string }
-const key = (...parts: string[]) => stableTupleKey(parts)
 
 export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, db: Firestore) {
   const files = db.collection('files')
@@ -83,7 +82,7 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
           const repository = await repositories.scope(transaction, scope)
           if (!repository) return undefined
           const { repositoryId, subject } = scope
-          const revisionId = key(repositoryId, subject, command.requestId)
+          const revisionId = stableTupleKey([repositoryId, subject, command.requestId])
           const fileId = command.action === 'create' ? revisionId : command.fileId
           const version = command.action === 'create' ? 1 : command.expectedVersion + 1
           const receipt = { fileId, revisionId, version }

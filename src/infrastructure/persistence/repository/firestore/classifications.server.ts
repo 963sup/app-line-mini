@@ -20,7 +20,6 @@ type MilestoneRecord = {
   state: 'open' | 'closed' | 'deleted'
   version: number
 }
-const key = (...parts: string[]) => stableTupleKey(parts)
 
 /** Classification owns its assignment changes and records their Issue history atomically. */
 export function firestoreClassifications(
@@ -102,7 +101,7 @@ export function firestoreClassifications(
           (kind === 'discussion' && resource.get('announcementWithdrawnAt') !== undefined)
         )
           return false
-        const edge = labelAssignments.doc(key(kind, id, command.id))
+        const edge = labelAssignments.doc(stableTupleKey([kind, id, command.id]))
         const prior = await transaction.get(edge)
         if (prior.exists && prior.get('repositoryId') !== repositoryId) return false
         if (command.action === 'assign') {
@@ -139,7 +138,9 @@ export function firestoreClassifications(
             )
           transaction.delete(edge.ref)
         }
-        transaction.delete(labelNames.doc(key(repositoryId, current.name.toLowerCase())))
+        transaction.delete(
+          labelNames.doc(stableTupleKey([repositoryId, current.name.toLowerCase()])),
+        )
         transaction.update(reference, { deleted: true, version: current.version + 1 })
         return true
       }
@@ -155,10 +156,12 @@ export function firestoreClassifications(
       if (command.action === 'edit' && current?.version !== version) return false
       const normalized = name.toLowerCase()
       if (current?.name.toLowerCase() !== normalized) {
-        const reserved = labelNames.doc(key(repositoryId, normalized))
+        const reserved = labelNames.doc(stableTupleKey([repositoryId, normalized]))
         if ((await transaction.get(reserved)).exists) return false
         if (current)
-          transaction.delete(labelNames.doc(key(repositoryId, current.name.toLowerCase())))
+          transaction.delete(
+            labelNames.doc(stableTupleKey([repositoryId, current.name.toLowerCase()])),
+          )
         transaction.create(reserved, { labelId: command.id })
       }
       transaction.set(reference, {
@@ -313,7 +316,7 @@ export function firestoreClassifications(
     for (const edge of assigned.docs) {
       if (edge.get('repositoryId') !== repositoryId) continue
       const labelId = String(edge.get('labelId'))
-      transaction.create(labelAssignments.doc(key('issue', issueId, labelId)), {
+      transaction.create(labelAssignments.doc(stableTupleKey(['issue', issueId, labelId])), {
         repositoryId,
         labelId,
         targetId: issueId,

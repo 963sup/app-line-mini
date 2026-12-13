@@ -54,7 +54,6 @@ type Contract = {
   revisionId: string
 }
 type Revision = { contractId: string; version: number; baseline: Baseline; fingerprint: string }
-const key = (...parts: string[]) => stableTupleKey(parts)
 
 /** Persist fixed baselines and traces; external source facts are read in the caller's transaction. */
 export function firestoreContracts(sources: ContractSources, db: Firestore) {
@@ -75,7 +74,7 @@ export function firestoreContracts(sources: ContractSources, db: Firestore) {
           const repository = await withFirestoreTransactionScope(db, transaction, (atomic) =>
             readRepositoryWriteState(atomic, scope),
           )
-          const id = key(scope.repositoryId, scope.subject, intent.requestId)
+          const id = stableTupleKey([scope.repositoryId, scope.subject, intent.requestId])
           const ref = versions.doc(id)
           const recorded =
             repository && ((await transaction.get(ref)).data() as Revision | undefined)
@@ -214,7 +213,7 @@ export function firestoreContracts(sources: ContractSources, db: Firestore) {
             findRepositoryIssueId(atomic, scope.repositoryId, issueNumber),
           )
           if (!issueId) return false
-          const edge = contract.collection('issueTraces').doc(key(itemId, issueId))
+          const edge = contract.collection('issueTraces').doc(stableTupleKey([itemId, issueId]))
           if (action === 'link') transaction.set(edge, { itemId, issueId })
           else {
             if (!(await transaction.get(edge)).exists) return false
