@@ -494,7 +494,7 @@ scopedTest(
       '洞察',
       '設定',
     ]
-    await expect(tabs.getByRole('link')).toHaveText([...names.slice(0, -1), '日曆', names.at(-1)!])
+    await expect(tabs.getByRole('link')).toHaveText(names)
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 850 })
       for (const name of names) {

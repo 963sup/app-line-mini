@@ -1115,7 +1115,7 @@ scopedTest(
 )
 
 scopedTest(
-  '儀表板無重複導覽，Repository 日曆保留來源範圍',
+  '儀表板無重複導覽，Repository 無日曆分頁且日曆深連結保留來源範圍',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     await openScopedPage(page, baseURL!, actorScope[0]!)
@@ -1136,10 +1136,12 @@ scopedTest(
     }
 
     await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id + '/content/files')
-    await page
-      .getByRole('navigation', { name: '儲存庫', exact: true })
-      .getByRole('link', { name: '日曆', exact: true })
-      .click()
+    const tabs = page.getByRole('navigation', { name: '儲存庫', exact: true })
+    await expect(tabs.getByRole('link', { name: '設定', exact: true })).toBeVisible()
+    await expect(tabs.getByRole('link', { name: '日曆', exact: true })).toHaveCount(0)
+    await page.goto(
+      '/tools/calendar?' + new URLSearchParams({ workspace: ownerId, repository: id }),
+    )
     await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)
     await page.reload()
     await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)

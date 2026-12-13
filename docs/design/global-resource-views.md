@@ -13,25 +13,25 @@
 | Explore             | `/explore` 瀏覽已公開的 Repository 摘要；`/search` 提供跨來源名稱搜尋 | 提供四種全域清單、搜尋與結果排序；全文索引由伺服器透過查詢 Port 存取                  |
 | Notification        | 已有個人收件匣、指派通知與 Repository 訂閱                            | 處理來源事件、收件者、通知串和個人狀態；提供授權後的明細與計數                        |
 | Analytics           | 有跨來源計算規則；每週關閉數的歷史口徑待決                            | 先讀有界來源計算當前指標；啟用 BigQuery 後提供有覆蓋證據的歷史指標                    |
-| App                 | 已有 Mini App、Explore、Search、Dashboard 與 Notifications 入口      | 組合前述能力；以 TanStack Query 管理遠端查詢，以 TanStack DB 維護有即時需求的局部集合 |
+| App                 | 已有 Mini App、Explore、Search、Dashboard 與 Notifications 入口       | 組合前述能力；以 TanStack Query 管理遠端查詢，以 TanStack DB 維護有即時需求的局部集合 |
 
 Firestore 保存來源事實。全域清單先由伺服器組合有界來源查詢，經量測再決定是否建立可重建的讀取投影。全文搜尋規劃先以 Typesense 驗證，Elasticsearch 的採用以分析器、查詢能力及維運需求為依據。BigQuery 是歷史分析的候選方案，未達啟用條件不導入。 [Explore 章程](../../src/contexts/explore/CONTEXT.md) · [架構矩陣](../development/architecture.md)
 
 ### 全域入口
 
-| 入口             | 路徑與預設行為                                                 | 來源與操作                                                                  |
-| ---------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Application Entry | `/` 完成 LINE 與 Session 後決定目的地 | 保留既有搜尋參數及片段；不建立業務資料 |
-| Home | `/home` 個人工作中心；右側共用時間軸（窄螢幕置於主內容後） | 指派給我的未關閉 Issue、未完成個人待辦首批、即將到來的個人行程、快捷操作及當前帳戶資源；個人資料不隨 Owner 選取改變 |
-| Dashboard | `/dashboard` 個人現況與目前組織洞察 | 授權後未關閉指派 Issue 數（不完整時標下限）、未讀通知數、選定 Organization 的可見 Repository／Project 數；不假設歷史或 Team 統計 |
-| Explore          | `/explore` 逐頁瀏覽公開發布的程式庫                            | Repository 依當前公開設定揭露摘要，依穩定 ID 接續                           |
-| Search           | `/search` 初始等待輸入，網址保存搜尋條件                       | 以名稱比對有權查閱的帳戶、組織、程式庫和專案，可依類型篩選及名稱排序        |
-| Notifications    | `/notifications` 預設 Inbox                                    | 處理通知、邀請與審核，提供未讀、已儲存、已完成、訂閱管理及通知設定          |
-| Feed | `/feed` 來源發布的公告；右側共用時間軸 | 沿用目前 Owner 與 Repository 公告過濾及分頁；時間軸為本人可讀已確認對話事項，不是公告或開發提交的人工資料 |
-| All Issues       | `/browse/issues` 預設所有可列帳戶                              | 依登入者的資源關聯列出，支援狀態及指派給本人篩選，開啟來源 Issue                        |
-| All Repositories | `/browse/repositories` 預設所有可列帳戶                        | 依登入者的資源關聯列出，開啟來源 Repository                                 |
-| All Projects     | `/browse/projects` 預設所有可列帳戶                            | 依登入者的資源關聯列出，以來源 Owner 與專案編號開啟                         |
-| All Discussions  | `/browse/discussions` 預設所有可列帳戶                         | 依登入者的資源關聯列出，支援狀態篩選，以來源 Repository 和討論編號開啟      |
+| 入口              | 路徑與預設行為                                             | 來源與操作                                                                                                                       |
+| ----------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Application Entry | `/` 完成 LINE 與 Session 後決定目的地                      | 保留既有搜尋參數及片段；不建立業務資料                                                                                           |
+| Home              | `/home` 個人工作中心；右側共用時間軸（窄螢幕置於主內容後） | 指派給我的未關閉 Issue、未完成個人待辦首批、即將到來的個人行程、快捷操作及當前帳戶資源；個人資料不隨 Owner 選取改變              |
+| Dashboard         | `/dashboard` 個人現況與目前組織洞察                        | 授權後未關閉指派 Issue 數（不完整時標下限）、未讀通知數、選定 Organization 的可見 Repository／Project 數；不假設歷史或 Team 統計 |
+| Explore           | `/explore` 逐頁瀏覽公開發布的程式庫                        | Repository 依當前公開設定揭露摘要，依穩定 ID 接續                                                                                |
+| Search            | `/search` 初始等待輸入，網址保存搜尋條件                   | 以名稱比對有權查閱的帳戶、組織、程式庫和專案，可依類型篩選及名稱排序                                                             |
+| Notifications     | `/notifications` 預設 Inbox                                | 處理通知、邀請與審核，提供未讀、已儲存、已完成、訂閱管理及通知設定                                                               |
+| Feed              | `/feed` 來源發布的公告；右側共用時間軸                     | 沿用目前 Owner 與 Repository 公告過濾及分頁；時間軸為本人可讀已確認對話事項，不是公告或開發提交的人工資料                        |
+| All Issues        | `/browse/issues` 預設所有可列帳戶                          | 依登入者的資源關聯列出，支援狀態及指派給本人篩選，開啟來源 Issue                                                                 |
+| All Repositories  | `/browse/repositories` 預設所有可列帳戶                    | 依登入者的資源關聯列出，開啟來源 Repository                                                                                      |
+| All Projects      | `/browse/projects` 預設所有可列帳戶                        | 依登入者的資源關聯列出，以來源 Owner 與專案編號開啟                                                                              |
+| All Discussions   | `/browse/discussions` 預設所有可列帳戶                     | 依登入者的資源關聯列出，支援狀態篩選，以來源 Repository 和討論編號開啟                                                           |
 
 `workspace` 為既有 URL 搜尋參數，代表 Account Selection，並非領域實體。保留此公開契約、既有 Firestore 存取訊號及 Session Storage 識別，不進行資料遷移。入口僅在登入後改寫 URL；LIFF 擁有的主重導向由 SDK 處理。
 
@@ -102,8 +102,8 @@ flowchart LR
 | All Resources | All Repositories、All Projects、All Issues、All Discussions。類型、範圍、篩選及排序寫入網址；點列進正式來源路由 | Workspace 導覽與頁面，重用 Explore 查詢和來源摘要連結                                      |
 | Search        | 沿用 `/search` 的搜尋輸入及類型篩選；全文索引啟用後再呈現有授權且有完整口徑的高亮和 facets                      | `app/features/explore`                                                                     |
 | Notifications | 沿用明細、已讀、收藏、完成、計數與來源導覽                                                                      | `app/features/notification`，供通知頁及 Dashboard 使用                                     |
-| Dashboard | 個人未關閉指派 Issue 與未讀計數，選定組織的可見資源觀測；歷史分析待來源覆蓋、業務口徑及授權驗收 | `app/pages/global` 組合跨域 widget，重用來源查詢 |
-| 待辦與日曆    | 從 Tools 開啟待辦與日曆；從 Repository 的日曆入口定位至該 Repository 的正式行程                                 | Tools 沿用 Project 與 Schedule 的業務操作。Repository 選取及行程讀寫仍經既有來源查詢與授權 |
+| Dashboard     | 個人未關閉指派 Issue 與未讀計數，選定組織的可見資源觀測；歷史分析待來源覆蓋、業務口徑及授權驗收                 | `app/pages/global` 組合跨域 widget，重用來源查詢                                           |
+| 待辦與日曆    | 從 Tools 開啟待辦與日曆；日曆支援 Repository 範圍深連結，Repository 主分頁不提供日曆入口                        | Tools 沿用 Project 與 Schedule 的業務操作。Repository 選取及行程讀寫仍經既有來源查詢與授權 |
 
 Home 與 Feed 共用 Conversation 已確認事項的來源授權查詢與時間軸，不另存活動紀錄。Home 的待辦只預覽第一個來源頁，若有下一頁不得宣告全部完成；行程預覽只列尚未開始且未取消的個人承諾，並回到正式工具操作。Dashboard 不讀取個人待辦、行程或時間軸。沒有可信來源的歷史趨勢、AI 助理、最近使用紀錄不建立空殼或假資料。
 

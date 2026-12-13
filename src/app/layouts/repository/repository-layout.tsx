@@ -25,7 +25,7 @@ interface RepositoryLayoutProps {
     key: string
     section: import('../../../contexts/repository/contracts/client.ts').TrafficSection
   }
-  renderNavigation: (showSettings: boolean, ownerSettings: boolean) => ReactNode
+  renderNavigation: (showSettings: boolean) => ReactNode
   sectionNavigation: ReactNode
   children: ReactNode
 }
@@ -120,7 +120,6 @@ function RepositoryShell({
       )}
       {renderNavigation(
         canManage || entry.collaborationRole === 'admin' || entry.collaborationRole === 'maintain',
-        canManage,
       )}
       <RepositoryPageContext.Provider
         value={{
