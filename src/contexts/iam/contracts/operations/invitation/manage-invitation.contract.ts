@@ -4,10 +4,10 @@ import {
   parsedResourceInput,
 } from '../../../../../core/resource/input.ts'
 import { parseInvitationCommand } from './invitation-input.ts'
-import type { InvitationCommand } from '../../index.ts'
+import { repositoryRoles, type InvitationCommand } from '../../index.ts'
 
 const target = v.object({ ownerId: id, repositoryId: v.optional(id) })
-const role = v.picklist(['read', 'triage', 'write', 'maintain', 'admin'])
+const role = v.picklist(repositoryRoles)
 const attempt = v.pipe(v.string(), v.regex(/^[0-9a-f-]{36}$/))
 const token = v.pipe(v.string(), v.regex(/^[a-f0-9]{64}$/))
 const invitationId = token

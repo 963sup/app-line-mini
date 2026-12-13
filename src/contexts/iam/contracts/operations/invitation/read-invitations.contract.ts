@@ -4,9 +4,10 @@ import {
   parsedResourceInput,
 } from '../../../../../core/resource/input.ts'
 import { parseInvitationQuery } from './invitation-input.ts'
+import { repositoryRoles } from '../../index.ts'
 
 const target = v.object({ ownerId: id, repositoryId: v.optional(id) })
-const role = v.picklist(['read', 'triage', 'write', 'maintain', 'admin'])
+const role = v.picklist(repositoryRoles)
 const invitation = v.object({
   ownerId: id,
   repositoryId: v.optional(id),

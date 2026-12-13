@@ -5,9 +5,10 @@ import {
 } from '../../../../../core/resource/input.ts'
 import { parseManageAccessInput } from './manage-access.input.ts'
 import { isOrganizationId } from '../../../../account/contracts/index.ts'
+import { repositoryRoles } from '../../repository-role.ts'
 
-const role = v.picklist(['read', 'triage', 'write', 'maintain', 'admin'])
-const permission = v.picklist(['none', 'read', 'triage', 'write', 'maintain', 'admin'])
+const role = v.picklist(repositoryRoles)
+const permission = v.picklist(['none', ...repositoryRoles])
 const organizationId = v.custom<string>(isOrganizationId)
 const organization = { organizationId, expectedVersion: v.number() }
 const teamGrant = {

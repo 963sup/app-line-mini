@@ -1,1 +1,5 @@
-export { isRepositoryRole, type RepositoryRole } from '../../iam/contracts/index.ts'
+export {
+  isRepositoryRole,
+  repositoryRoles,
+  type RepositoryRole,
+} from '../../iam/contracts/index.ts'
