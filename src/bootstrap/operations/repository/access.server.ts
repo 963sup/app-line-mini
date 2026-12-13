@@ -19,10 +19,12 @@ export async function resolveRepositoryOperationScope(
     return { status: 'forbidden' } as const
   const access = await firestoreRepositoryScope(actor.subject, intent.repositoryId)
   if (!access) return { status: 'not-found' } as const
-  const { ownerId, ownerVersion, ownerGeneration, canManage } = access
+  const { ownerId, ownerVersion, ownerGeneration, canManage, canMaintain, archived } = access
   return {
     status: 'ok',
     canManage,
+    canMaintain,
+    archived,
     scope: {
       repositoryId: intent.repositoryId,
       subject: actor.subject,

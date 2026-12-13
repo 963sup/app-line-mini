@@ -1,3 +1,4 @@
+import { calendarDayTimestamp, isCalendarDay } from '../../src/core/time/calendar-day.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
@@ -47,4 +48,30 @@ test('operation output is selected from the original validated intent', () => {
   }
   assert.equal(operationOutputFor(dispatch, { action: 'add' }), added)
   assert.equal(operationOutputFor(dispatch, { action: 'remove' }), removed)
+})
+
+test('canonical calendar day parsing preserves date-only precision and rejects rollover', () => {
+  for (const day of ['0000-02-29', '1970-01-01', '2000-02-29', '2028-02-29', '9999-12-31']) {
+    assert.equal(isCalendarDay(day), true)
+    assert.equal(new Date(calendarDayTimestamp(day)!).toISOString(), day + 'T00:00:00.000Z')
+  }
+  for (const value of [
+    null,
+    undefined,
+    0,
+    '',
+    '2027-02-29',
+    '1900-02-29',
+    '2026-04-31',
+    '2026-13-01',
+    '2026-00-01',
+    '2026-01-00',
+    '2026-1-01',
+    ' 2026-01-01',
+    '2026-01-01T00:00:00Z',
+  ]) {
+    assert.equal(isCalendarDay(value), false)
+    assert.equal(calendarDayTimestamp(value), undefined)
+  }
+  assert.equal(calendarDayTimestamp('1970-01-01'), 0)
 })

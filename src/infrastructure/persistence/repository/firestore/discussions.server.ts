@@ -228,7 +228,9 @@ export function firestoreDiscussions(
           command.action === 'add-reaction' ||
           command.action === 'remove-reaction'
           ? 'read'
-          : 'write',
+          : command.action === 'revise-announcement' || command.action === 'withdraw-announcement'
+            ? 'maintain'
+            : 'write',
       )
       if (!repository || repository.archived) return false
       if (command.action === 'create-category') {
@@ -259,8 +261,11 @@ export function firestoreDiscussions(
         if (category.get('repositoryId') !== repositoryId) return false
         const format = category.get('format')
         if (format !== 'open' && format !== 'question' && format !== 'announcement') return false
-        // Announcements require current repository write access; comments retain ordinary read access.
-        if (format === 'announcement' && !(await repositories.scope(transaction, scope, 'write')))
+        // Publishing is a Maintainer/Admin capability; ordinary discussion participation remains readable.
+        if (
+          format === 'announcement' &&
+          !(await repositories.scope(transaction, scope, 'maintain'))
+        )
           return false
         const intentHash = bodyHash(JSON.stringify([title, body]))
         if (record.exists)

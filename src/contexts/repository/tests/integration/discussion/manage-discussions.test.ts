@@ -242,12 +242,21 @@ test('announcement category restricts publishing but permits ordinary authorized
   const scope = { repositoryId: 'r', ownerId: 'organization:a', subject: 'u', ownerVersion: 1 }
   await db
     .doc('accounts/organization:a')
-    .set({ version: 1, members: ['u', 'm'], directOwners: ['u'] })
+    .set({ version: 1, members: ['u', 'm', 'writer', 'maintainer'], directOwners: ['u'] })
   await db.doc('users/u').set({ displayName: 'Owner' })
   await db.doc('users/m').set({ displayName: 'Member' })
-  await db
-    .doc('repositories/r')
-    .set({ ownerId: 'organization:a', name: 'r', nameKey: 'r', archived: false })
+  await db.doc('users/writer').set({ displayName: 'Writer' })
+  await db.doc('users/maintainer').set({ displayName: 'Maintainer' })
+  await db.doc('repositories/r').set({
+    ownerId: 'organization:a',
+    name: 'r',
+    nameKey: 'r',
+    archived: false,
+    directRoles: [
+      { uid: 'writer', role: 'write' },
+      { uid: 'maintainer', role: 'maintain' },
+    ],
+  })
   const { submit: admin } = firestoreDiscussions(db, scope)
   const { submit: member, reader } = firestoreDiscussions(db, { ...scope, subject: 'm' })
   assert.equal(
@@ -266,7 +275,42 @@ test('announcement category restricts publishing but permits ordinary authorized
     title: 'Release',
     body: 'Ready',
   } as const
+  const writer = firestoreDiscussions(db, { ...scope, subject: 'writer' }).submit
+  const maintainer = firestoreDiscussions(db, { ...scope, subject: 'maintainer' }).submit
   assert.equal(await member(publish), false)
+  assert.equal(await writer(publish), false)
+  assert.equal(await admin(publish), true)
+  assert.equal(
+    await writer({ action: 'create-category', id: 'ordinary', name: 'Ordinary', format: 'open' }),
+    true,
+  )
+  assert.equal(await writer({ ...publish, id: 'normal', categoryId: 'ordinary' }), true)
+  assert.equal(await maintainer({ ...publish, id: 'maintained' }), true)
+  assert.equal(
+    await writer({
+      action: 'comment',
+      id: 'writer-comment',
+      discussionId: 'maintained',
+      body: 'Thanks',
+    }),
+    true,
+  )
+  const revision = {
+    action: 'revise-announcement' as const,
+    discussionId: 'maintained',
+    version: 1,
+    title: 'Updated',
+    body: 'New',
+  }
+  const withdraw = {
+    action: 'withdraw-announcement' as const,
+    discussionId: 'maintained',
+    version: 2,
+  }
+  assert.equal(await writer(revision), false)
+  assert.equal(await maintainer(revision), true)
+  assert.equal(await writer(withdraw), false)
+  assert.equal(await maintainer(withdraw), true)
   assert.equal(await admin(publish), true)
   assert.equal(await admin(publish), true)
   assert.equal((await reader.categories())[0]?.format, 'announcement')
@@ -279,6 +323,14 @@ test('announcement category restricts publishing but permits ordinary authorized
     await admin({ action: 'answer', discussionId: 'post', commentId: 'c', version: 1 }),
     false,
   )
+  await db.doc('repositories/r').update({
+    directRoles: [
+      { uid: 'writer', role: 'write' },
+      { uid: 'maintainer', role: 'write' },
+    ],
+  })
+  assert.equal(await maintainer({ ...publish, id: 'late' }), false)
+  assert.equal((await db.doc('discussions/late').get()).exists, false)
   await db.doc('accounts/organization:a').update({ version: 2, directOwners: [] })
   assert.equal(await admin({ ...publish, id: 'new' }), false)
 })

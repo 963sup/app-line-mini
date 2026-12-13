@@ -62,13 +62,7 @@ export function RepositoryCalendarSources({
 }
 
 /** Only announcement categories are presented; all operations remain Repository-owned. */
-export function RepositoryDiscussionAnnouncements({
-  scope,
-  access,
-}: {
-  scope: RepositoryToolTarget
-  access: RepositoryToolAccess
-}) {
+export function RepositoryDiscussionAnnouncements({ scope }: { scope: RepositoryToolTarget }) {
   const [number, setNumber] = useState<number>()
   return (
     <section className="grid gap-2">
@@ -83,8 +77,6 @@ export function RepositoryDiscussionAnnouncements({
         scope={scope}
         announcementOnly
         number={number}
-        canManage={access.canWrite}
-        archived={access.archived}
         renderThread={(value, title) => (
           <Button variant="link" onClick={() => setNumber(value)}>
             #{value} {title}

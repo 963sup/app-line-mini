@@ -27,19 +27,24 @@ export function RepositoryOperationScope({
   subject,
   owners,
   defaultOwner,
+  defaultRepository = '',
+  repositoryLabel = m.target_repository(),
   create,
   render,
 }: {
   subject: string
   owners: readonly Owner[]
   defaultOwner: string
+  /** Optional deep-linked Repository; it is resolved against the current directory. */
+  defaultRepository?: string
+  repositoryLabel?: string
   create?: boolean
   render: (selection: RepositorySelection) => ReactNode
 }) {
   const [ownerId, setOwnerId] = useState(
     owners.some((entry) => entry.id === defaultOwner) ? defaultOwner : subject,
   )
-  const [id, setId] = useState('')
+  const [id, setId] = useState(ownerId === defaultOwner ? defaultRepository : '')
   const cache = useQueryClient()
   const directory = useRepositoryList(subject, ownerId)
   const repositories = directory.data?.repositories ?? []
@@ -84,7 +89,7 @@ export function RepositoryOperationScope({
         />
       )}
       <label>
-        {m.target_repository()}
+        {repositoryLabel}
         <NativeSelect value={repository?.id ?? ''} onChange={(event) => setId(event.target.value)}>
           <NativeSelectOption value="">{m.select_repository()}</NativeSelectOption>
           {repositories
@@ -96,6 +101,9 @@ export function RepositoryOperationScope({
             ))}
         </NativeSelect>
       </label>
+      {id && directory.data && !repository && !directory.isError && (
+        <p role="status">{m.repository_selection_error()}</p>
+      )}
       {repository && !directory.isError && owners.some((entry) => entry.id === ownerId) && (
         <div key={JSON.stringify([subject, ownerId, id])} className="grid min-w-0 gap-3">
           {render({

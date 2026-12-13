@@ -1,14 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  useReactTable,
-  type ColumnDef,
-  type SortingState,
-  type ColumnFiltersState,
-} from '@tanstack/react-table'
+import { selectProjectItems } from './select-project-items'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/shadcn/components/ui/button'
 import {
@@ -32,19 +24,6 @@ import {
 } from './project-field-controls'
 
 const emptyFields: ProjectField[] = []
-const projectColumns: ColumnDef<ProjectItem>[] = [
-  {
-    accessorKey: 'title',
-    filterFn: (row, _column, filter: string) =>
-      row.original.title.toLocaleLowerCase().includes(filter),
-    sortingFn: (a, b) => a.original.title.localeCompare(b.original.title),
-  },
-  {
-    accessorKey: 'id',
-    sortingFn: (a, b) => a.original.id.localeCompare(b.original.id),
-  },
-]
-
 export function ProjectTableView({
   items,
   view,
@@ -62,42 +41,8 @@ export function ProjectTableView({
   fieldScope?: FieldScope
   emptyText?: string
 }) {
-  const columnFilters = useMemo<ColumnFiltersState>(
-    () => (view.filter ? [{ id: 'title', value: view.filter.toLocaleLowerCase() }] : []),
-    [view.filter],
-  )
-  const sorting = useMemo<SortingState>(
-    () =>
-      view.sort === 'source'
-        ? []
-        : [
-            { id: 'title', desc: view.sort === 'desc' },
-            { id: 'id', desc: false },
-          ],
-    [view.sort],
-  )
-  const columns = useMemo<ColumnDef<ProjectItem>[]>(
-    () => [
-      ...projectColumns,
-      ...fields.map((field) => ({
-        id: 'field:' + field.id,
-        accessorFn: (item: ProjectItem) =>
-          item.fieldValues?.find((entry) => entry.fieldId === field.id)?.value,
-      })),
-    ],
-    [fields],
-  )
+  const rows = useMemo(() => selectProjectItems(items, view), [items, view.filter, view.sort])
   const columnCount = 4 + fields.length + (fieldScope ? 1 : 0)
-  const table = useReactTable({
-    data: items,
-    columns,
-    getRowId: (item) => item.id,
-    state: { columnFilters, sorting },
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-  })
-  const rows = table.getRowModel().rows
   const scroll = useRef<HTMLDivElement>(null)
   const [showAll, setShowAll] = useState(false)
   const windowed = rows.length > 60 && !showAll
@@ -196,11 +141,11 @@ export function ProjectTableView({
                 <td colSpan={columnCount} style={{ height: before }} />
               </tr>
             )}
-            {displayedRows.map(({ id, original: item }, index) => {
+            {displayedRows.map((item, index) => {
               const virtualIndex = windowed ? virtualRows[index]?.index : undefined
               return (
                 <TableRow
-                  key={id}
+                  key={item.id}
                   data-index={virtualIndex}
                   aria-rowindex={virtualIndex === undefined ? undefined : virtualIndex + 2}
                   ref={windowed ? virtual.measureElement : undefined}

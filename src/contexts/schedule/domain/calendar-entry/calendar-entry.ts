@@ -1,3 +1,5 @@
+import { isCalendarDay } from '../../../../core/time/calendar-day.ts'
+
 /** A calendar day has no invented UTC interval. A date-null calendar entry awaits a date. */
 export type CalendarEntry = { cancelledAt?: number } & (
   | { id: string; kind: 'event'; title: string; date: string | null; assigneeLabel?: string | null }
@@ -18,18 +20,12 @@ export type CalendarEntryCommand =
   | { action: 'cancel'; confirmed?: CalendarEntry; now: number }
   | { action: 'complete'; confirmed?: Extract<CalendarEntry, { kind: 'reminder' }>; now: number }
 
-function validCalendarDay(date: string) {
-  if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) return false
-  const timestamp = Date.parse(date)
-  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === date
-}
-
 export function changeCalendarEntry(
   current: CalendarEntry | undefined,
   command: Exclude<CalendarEntryCommand, { action: 'read' }>,
 ) {
   if (command.action === 'adopt' || command.action === 'create') {
-    if (command.entry.date !== null && !validCalendarDay(command.entry.date)) return
+    if (command.entry.date !== null && !isCalendarDay(command.entry.date)) return
     if (!current || command.action === 'adopt') return current ?? command.entry
     if (
       current.kind === command.entry.kind &&
@@ -59,7 +55,7 @@ export function changeCalendarEntry(
     if (
       entry.date !== command.expectedDate ||
       (command.expectedTitle !== undefined && command.expectedTitle !== entry.title) ||
-      (command.date !== null && !validCalendarDay(command.date))
+      (command.date !== null && !isCalendarDay(command.date))
     )
       return
     return entry.kind === 'event'
@@ -72,7 +68,7 @@ export function changeCalendarEntry(
     if (entry.kind === 'reminder' && entry.completedAt !== undefined) return
     return entry.cancelledAt === undefined ? { ...entry, cancelledAt: command.now } : entry
   }
-  if (entry.cancelledAt !== undefined || entry.kind !== 'reminder' || !validCalendarDay(entry.date))
+  if (entry.cancelledAt !== undefined || entry.kind !== 'reminder' || !isCalendarDay(entry.date))
     return
   return entry.completedAt === undefined ? { ...entry, completedAt: command.now } : entry
 }

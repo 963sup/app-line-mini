@@ -1,3 +1,5 @@
+import { projectDateTimestamp } from '../../../../contexts/project/contracts/client.ts'
+import { selectProjectItems } from './select-project-items'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import type {
@@ -8,13 +10,6 @@ import type {
 import { ProjectFieldCell, type FieldScope } from './project-field-controls'
 
 const day = 86_400_000
-function date(value: unknown) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined
-  const time = Date.parse(value + 'T00:00:00Z')
-  return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === value
-    ? time
-    : undefined
-}
 const label = (time: number) => new Date(time).toISOString().slice(0, 10)
 
 export function ProjectRoadmapView({
@@ -40,23 +35,15 @@ export function ProjectRoadmapView({
     (field) =>
       field.kind === 'date' && (field.id === config.startFieldId || field.id === config.endFieldId),
   )
-  const visible = items.filter((item) =>
-    item.title.toLocaleLowerCase().includes(view.filter.toLocaleLowerCase()),
-  )
-  if (view.sort !== 'source')
-    visible.sort(
-      (a, b) =>
-        a.title.localeCompare(b.title) * (view.sort === 'desc' ? -1 : 1) ||
-        a.id.localeCompare(b.id),
-    )
+  const visible = selectProjectItems(items, view)
   const rows = visible.map((item) => {
     const period = iteration?.options.find((option) => option.id === value(item, iteration.id))
     const start = config.iterationFieldId
-      ? date(period?.startOn)
-      : date(value(item, config.startFieldId))
+      ? projectDateTimestamp(period?.startOn)
+      : projectDateTimestamp(value(item, config.startFieldId))
     const end = config.iterationFieldId
-      ? date(period?.endOn)
-      : date(
+      ? projectDateTimestamp(period?.endOn)
+      : projectDateTimestamp(
           config.endFieldId
             ? value(item, config.endFieldId)
             : item.kind === 'issue'

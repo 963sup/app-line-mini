@@ -481,7 +481,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     async scope(
       transaction: Transaction,
       input: RepositoryScope,
-      required: 'read' | 'triage' | 'write' = 'write',
+      required: 'read' | 'triage' | 'write' | 'maintain' = 'write',
     ) {
       const result = await authorization(transaction, input.repositoryId, input.subject)
       if (
@@ -493,11 +493,13 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
         return undefined
       if (
-        required === 'write'
-          ? !result.access.writeRole
-          : required === 'triage'
-            ? !result.access.canTriage
-            : !result.access.canRead
+        required === 'maintain'
+          ? !result.access.canMaintain
+          : required === 'write'
+            ? !result.access.writeRole
+            : required === 'triage'
+              ? !result.access.canTriage
+              : !result.access.canRead
       )
         return undefined
       return result.repository

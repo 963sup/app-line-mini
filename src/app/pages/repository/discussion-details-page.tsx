@@ -11,7 +11,7 @@ export function DiscussionDetailPage({
   renderIssue: import('react').ComponentProps<typeof RepositoryDiscussions>['renderIssue']
   backLink: import('react').ReactNode
 }) {
-  const { subject, repositoryId, canManage, archived } = useRepositoryPageContext()
+  const { subject, repositoryId } = useRepositoryPageContext()
   return (
     <div className="page-split">
       <nav aria-label={m.discussion_navigation()} className="page-subnav">
@@ -21,8 +21,6 @@ export function DiscussionDetailPage({
         scope={{ subject, repositoryId }}
         renderMentionPicker={(insert) => <IssueMentionPicker subject={subject} insert={insert} />}
         number={number}
-        canManage={canManage}
-        archived={archived}
         renderIssue={renderIssue}
       />
     </div>

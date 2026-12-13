@@ -1,10 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import {
-  ProjectTableView,
-  ProjectBoardView,
-  ProjectRoadmapView,
-  ViewForm,
-} from '../../features/project'
+import { ProjectSavedView, ViewForm } from '../../features/project'
 import { Button } from '@/shadcn/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
 import { SlidersHorizontal } from 'lucide-react'
@@ -18,7 +13,7 @@ export function ProjectViewPage({
 }: {
   ownerId: string
   viewId: string
-  renderItem: import('react').ComponentProps<typeof ProjectTableView>['renderItem']
+  renderItem: import('react').ComponentProps<typeof ProjectSavedView>['renderItem']
   onDeleted: () => void
 }) {
   const { project, manage, subject } = useProjectPageContext()
@@ -48,31 +43,13 @@ export function ProjectViewPage({
             </Popover>
           )}
         </div>
-        {view.layout === 'roadmap' ? (
-          <ProjectRoadmapView
-            items={project.items}
-            view={view}
-            renderItem={renderItem}
-            fields={project.fields}
-            fieldScope={manage ? { subject, ownerId, projectId: project.id } : undefined}
-          />
-        ) : view.layout === 'board' ? (
-          <ProjectBoardView
-            items={project.items}
-            view={view}
-            renderItem={renderItem}
-            fields={project.fields}
-            fieldScope={manage ? { subject, ownerId, projectId: project.id } : undefined}
-          />
-        ) : (
-          <ProjectTableView
-            items={project.items}
-            view={view}
-            renderItem={renderItem}
-            fields={project.fields}
-            fieldScope={manage ? { subject, ownerId, projectId: project.id } : undefined}
-          />
-        )}
+        <ProjectSavedView
+          items={project.items}
+          view={view}
+          renderItem={renderItem}
+          fields={project.fields}
+          fieldScope={manage ? { subject, ownerId, projectId: project.id } : undefined}
+        />
       </>
     )
   return (

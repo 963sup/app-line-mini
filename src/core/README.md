@@ -32,6 +32,7 @@ core/
 │   ├── input.ts
 │   ├── ref.ts
 │   └── scope.ts
+├── time/            # calendar-day.ts
 └── transaction/
     ├── scope.ts
     └── unit-of-work.ts
@@ -50,6 +51,7 @@ command 保留預留位置，由已有具名命令與 OperationContract 承擔�
 | operation     | 跨傳輸操作契約形狀                                     | 具名 Operation ID、Schema、HTTP 接線與業務用例    |
 | query         | 游標輸入及續頁形狀                                     | 具體資源查詢、投影、可見性與 UI 快取              |
 | resource      | ResourceRef、共用資源欄位解析與既有 ResourceScope 詞彙 | 實際資源歸屬、生命週期、授權                      |
+| time          | 日期字串的確定性驗證與比較座標 | 日期所有權、時區政策、行程或提醒生命週期 |
 | transaction   | UnitOfWork 與交易範圍的共用協定                        | Firestore Transaction、交易生命週期與跨域業務政策 |
 
 ## 靜態依賴
@@ -104,6 +106,7 @@ flowchart TD
 | [authorization/expected-subject.ts](authorization/expected-subject.ts) | matchesExpectedSubject、matchesRequiredSubject                                    | 對已驗證 subject 檢查選填或必填的請求綁定       |
 | [query/cursor.ts](query/cursor.ts)                                     | CursorInput、CursorContinuation                                                   | 查詢所有者定義游標；null 表示本次查詢的遍歷終點 |
 | [event/fact.ts](event/fact.ts)                                         | EventFact、VersionedOccurrence、isSupersededVersion、EventSubscription            | 事件識別、來源時間及同一串流的版本比較          |
+| [time/calendar-day.ts](time/calendar-day.ts) | calendarDayTimestamp、isCalendarDay | Project、Milestone、Schedule、Automation 共用日期格式；不代表時段承諾 |
 | [transaction/scope.ts](transaction/scope.ts)                           | transactionScopeBrand、TransactionScope                                           | 不含 Firestore 實作的交易範圍協定               |
 | [transaction/unit-of-work.ts](transaction/unit-of-work.ts)             | UnitOfWork                                                                        | 技術中立的共同提交、重跑與失敗傳遞契約          |
 

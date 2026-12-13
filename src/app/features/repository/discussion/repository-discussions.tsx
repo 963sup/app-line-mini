@@ -125,8 +125,6 @@ function AnnouncementReceipt({
 export function RepositoryDiscussions({
   scope,
   number,
-  canManage,
-  archived,
   renderThread,
   renderIssue,
   communityInsightsLink,
@@ -137,8 +135,6 @@ export function RepositoryDiscussions({
   scope: Scope
   number?: number
   announcementOnly?: boolean
-  canManage: boolean
-  archived: boolean
   browse?: DiscussionFilters & { update: (patch: DiscussionFilters) => void }
   renderIssue?: (number: number) => ReactNode
   communityInsightsLink?: ReactNode
@@ -192,6 +188,11 @@ export function RepositoryDiscussions({
       </p>
     )
   if (!query.data) return <p>{m.discussion_unavailable()}</p>
+  const {
+    canManage = false,
+    canPublishAnnouncement = false,
+    archived = true,
+  } = query.data.capabilities ?? {}
   const detail = query.data.detail
   type Comment = NonNullable<typeof detail>['comments'][number]
   const comments = detail?.comments ?? []
@@ -420,7 +421,7 @@ export function RepositoryDiscussions({
                 discussionId={detail.id}
                 announcement={detail.announcement}
               />
-              {canManage && !archived && (
+              {canPublishAnnouncement && !archived && (
                 <DiscussionFormPanel
                   key={detail.id + ':' + detail.announcement.version}
                   label={m.revise()}
@@ -473,7 +474,7 @@ export function RepositoryDiscussions({
                   )}
                 </DiscussionFormPanel>
               )}
-              {canManage && !archived && (
+              {canPublishAnnouncement && !archived && (
                 <DiscussionFormPanel label={m.withdraw_announcement()}>
                   {() => (
                     <Button
@@ -784,7 +785,7 @@ export function RepositoryDiscussions({
                   )}
                 </DiscussionFormPanel>
               )}
-              {categories.some((c) => canManage || c.format !== 'announcement') ? (
+              {categories.some((c) => canPublishAnnouncement || c.format !== 'announcement') ? (
                 !archived && (
                   <DiscussionFormPanel label="New discussion">
                     {(close) => (
@@ -815,13 +816,16 @@ export function RepositoryDiscussions({
                               required
                               name="category"
                               defaultValue={
-                                selectedCategory?.format === 'announcement' && !canManage
+                                selectedCategory?.format === 'announcement' &&
+                                !canPublishAnnouncement
                                   ? undefined
                                   : selectedCategory?.id
                               }
                             >
                               {categories
-                                .filter((c) => canManage || c.format !== 'announcement')
+                                .filter(
+                                  (c) => canPublishAnnouncement || c.format !== 'announcement',
+                                )
                                 .map((c) => (
                                   <NativeSelectOption key={c.id} value={c.id}>
                                     {c.name}

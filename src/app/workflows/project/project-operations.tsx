@@ -10,9 +10,7 @@ import {
   ItemArchiveButton,
   ProjectItems,
   ProjectSettings,
-  ProjectTableView,
-  ProjectBoardView,
-  ProjectRoadmapView,
+  ProjectSavedView,
   RemoveProjectIssue,
   ViewForm,
   useProjectList,
@@ -290,30 +288,13 @@ export function ProjectViewOperations({ subject, ownerId, project, manage }: Pro
               onDeleted={() => setViewId('')}
             />
           )}
-          {view.layout === 'roadmap' ? (
-            <ProjectRoadmapView
-              items={project.items}
-              view={view}
-              renderItem={(item) => <span>{item.title}</span>}
-              fields={project.fields}
-              fieldScope={manage ? scope : undefined}
-            />
-          ) : view.layout === 'board' ? (
-            <ProjectBoardView
-              items={project.items}
-              view={view}
-              renderItem={(item) => <span>{item.title}</span>}
-              fields={project.fields}
-              fieldScope={manage ? scope : undefined}
-            />
-          ) : (
-            <ProjectTableView
-              items={project.items}
-              view={view}
-              renderItem={(item) => <span>{item.title}</span>}
-              fields={project.fields}
-            />
-          )}
+          <ProjectSavedView
+            items={project.items}
+            view={view}
+            renderItem={(item) => <span>{item.title}</span>}
+            fields={project.fields}
+            fieldScope={manage ? scope : undefined}
+          />
         </>
       )}
     </div>

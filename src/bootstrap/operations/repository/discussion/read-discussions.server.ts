@@ -9,5 +9,19 @@ export async function readDiscussionsForActor(
 ) {
   const access = await resolveRepositoryOperationScope(actor, intent)
   if (access.status !== 'ok') return access
-  return readDiscussions(firestoreDiscussions(adminFirestore(), access.scope).reader, intent.number)
+  const result = await readDiscussions(
+    firestoreDiscussions(adminFirestore(), access.scope).reader,
+    intent.number,
+  )
+  // This presentation snapshot cannot authorize a mutation; each source command rechecks its role.
+  return result.status === 'ok'
+    ? {
+        ...result,
+        capabilities: {
+          canManage: access.canManage && !access.archived,
+          canPublishAnnouncement: access.canMaintain,
+          archived: access.archived,
+        },
+      }
+    : result
 }

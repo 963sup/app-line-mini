@@ -15,9 +15,18 @@ const summary = {
   version: v.number(),
   lastActivityAt: v.optional(v.number()),
 }
+/** Optional for older clients/records; absence must not grant a privileged UI action. */
+const capabilities = v.optional(
+  v.object({
+    canManage: v.boolean(),
+    canPublishAnnouncement: v.boolean(),
+    archived: v.boolean(),
+  }),
+)
 const listOutput = v.union([
   v.object({
     status: v.literal('ok'),
+    capabilities,
     detail: v.optional(v.undefined()),
     categories: v.array(
       v.object({
@@ -34,6 +43,7 @@ const listOutput = v.union([
 const detailOutput = v.union([
   v.object({
     status: v.literal('ok'),
+    capabilities,
     categories: v.optional(v.undefined()),
     discussions: v.optional(v.undefined()),
     detail: v.object({

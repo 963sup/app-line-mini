@@ -13,3 +13,6 @@ export type {
 export type { DraftChange } from '../application/ports/out/project-item/manage-draft.ts'
 
 export { generateIterationOptions } from '../domain/project-field/project-field.ts'
+
+/** Project date and iteration fields share the source's canonical calendar-day parser. */
+export { calendarDayTimestamp as projectDateTimestamp } from '../../../core/time/calendar-day.ts'

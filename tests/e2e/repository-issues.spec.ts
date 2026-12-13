@@ -288,18 +288,24 @@ test(
 test(
   'Discussion 公告發布、修訂、版本已讀及撤回',
   { tag: '@isolated' },
-  async ({ page, baseURL, actorScope }) => {
+  async ({ page, browser, baseURL, actorScope, scope }) => {
     test.setTimeout(90_000)
     const origin = new URL(baseURL!).origin
     await openScopedPage(page, origin, actorScope[0]!)
-    const subject = await readAccountId(page.request, origin)
+    // Organization repositories expose the existing Maintain role; personal repositories only grant Write.
+    const ownerId = 'organization:' + crypto.randomUUID()
+    const organization = await page.request.post('/api/account/manage-owners', {
+      headers: { origin },
+      data: { action: 'create', accountId: ownerId, name: 'Announcement roles' },
+    })
+    expect(organization.ok()).toBe(true)
     const result = await page.request.post('/api/repository/', {
       headers: { origin },
-      data: { ownerId: subject, name: 'announcements-' + crypto.randomUUID() },
+      data: { ownerId, name: 'announcements-' + crypto.randomUUID() },
     })
     expect(result.ok()).toBe(true)
     const id = (await result.json()).repository.id
-    const path = '/repositories/' + encodeURIComponent(subject) + '/' + id + '/discussions'
+    const path = '/repositories/' + encodeURIComponent(ownerId) + '/' + id + '/discussions'
     await page.goto(path)
     await page.getByText('New category', { exact: true }).click()
     await page.getByLabel('分類名稱').fill('News')
@@ -315,6 +321,45 @@ test(
         .getByRole('article', { name: '討論本文', exact: true })
         .getByText('First revision', { exact: true }),
     ).toBeVisible()
+    // Real source query must not grant publication controls to a Write collaborator.
+    const collaborator = actorScope[1]!
+    const grant = async (role: 'write' | 'maintain', version: number) =>
+      page.request.post('/api/repository/manage-access', {
+        headers: { origin },
+        data: {
+          ownerId,
+          repositoryId: id,
+          action: 'set-role',
+          uid: collaborator.accountId,
+          role,
+          version,
+        },
+      })
+    expect((await grant('write', 0)).ok()).toBe(true)
+    const context = await browser.newContext({ baseURL: origin })
+    try {
+      await scopeBrowserContext(context, origin, scope)
+      const other = await context.newPage()
+      await openScopedPage(other, origin, collaborator)
+      await other.goto(path)
+      await expect(other.getByRole('link', { name: '#1 Release notice' })).toBeVisible()
+      await expect(other.getByRole('button', { name: 'New discussion', exact: true })).toHaveCount(
+        0,
+      )
+      await other.goto(path + '/1')
+      await expect(other.getByRole('article', { name: '討論本文' })).toContainText('First revision')
+      await expect(other.getByRole('button', { name: '撤回公告', exact: true })).toHaveCount(0)
+      await other.getByLabel('留言內容').fill('Writer may comment')
+      await other.getByRole('button', { name: '新增留言' }).click()
+      await expect(other.getByText('Writer may comment', { exact: true })).toBeVisible()
+      expect((await grant('maintain', 1)).ok()).toBe(true)
+      await other.goto(path)
+      await expect(other.getByRole('button', { name: 'New discussion', exact: true })).toBeVisible()
+      await other.goto(path + '/1')
+      await expect(other.getByRole('button', { name: '撤回公告', exact: true })).toBeVisible()
+    } finally {
+      await context.close()
+    }
     await page.getByRole('button', { name: '標為已讀' }).click()
     await expect(page.getByText('已讀', { exact: true })).toBeVisible()
     await page.reload()

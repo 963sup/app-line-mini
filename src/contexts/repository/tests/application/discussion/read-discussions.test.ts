@@ -31,3 +31,20 @@ test('討論詳情保留來源作者及時間並相容歷史留言', () => {
   const result = { status: 'ok', detail }
   assert.deepEqual(v.parse(contract.actions.read.output, result), result)
 })
+
+test('Discussion capabilities extend the original output without granting absent permissions', () => {
+  const list = { status: 'ok', categories: [], discussions: [] }
+  const capabilities = { canManage: true, canPublishAnnouncement: false, archived: false }
+  assert.deepEqual(v.parse(contract.actions.list.output, list), list)
+  assert.deepEqual(v.parse(contract.actions.list.output, { ...list, capabilities }), {
+    ...list,
+    capabilities,
+  })
+  assert.equal(
+    v.safeParse(contract.actions.list.output, {
+      ...list,
+      capabilities: { canPublishAnnouncement: true },
+    }).success,
+    false,
+  )
+})

@@ -14,14 +14,12 @@ export function RepositoryDiscussionsPage({
     typeof RepositoryDiscussions
   >['communityInsightsLink']
 }) {
-  const { subject, repositoryId, canManage, archived } = useRepositoryPageContext()
+  const { subject, repositoryId } = useRepositoryPageContext()
   return (
     <RepositoryDiscussions
       scope={{ subject, repositoryId }}
       renderMentionPicker={(insert) => <IssueMentionPicker subject={subject} insert={insert} />}
-      canManage={canManage}
       browse={browse}
-      archived={archived}
       communityInsightsLink={communityInsightsLink}
       renderThread={renderThread}
     />

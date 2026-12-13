@@ -60,6 +60,7 @@
   "tests/contract/line-auth.test.ts",
   "tests/contract/line-chat-export.test.ts",
   "tests/contract/persistence-mechanisms.test.ts",
+  "tests/contract/project-view-selection.test.ts",
   "tests/contract/provider-boundaries.test.ts",
   "tests/contract/rich-menu-release-inputs.test.mjs",
   "tests/contract/vite-development.test.ts",

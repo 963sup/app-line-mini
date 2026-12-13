@@ -117,6 +117,10 @@ Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Va
 | Content Announcement | 獨立發布及撤回、版次、來源引用、既有個人收件匣及 Conversation 群組確認。Discussion 的作者、互動與個人閱讀收據具有不同契約。 |
 | Conversation 確認事項 | 原始來源、人工確認及後續修正／撤回規則；投影不得把確認事項重新建立為另一個來源。 |
 
+後續退役候選依 GitHub 公開資源設計逐筆評估：ProjectTask → 個人或組織 Project 的 Draft Issue／Repository Issue；工作相關 CalendarEntry → Date Field／Milestone 與來源期限訂閱；直接 Content Announcement → Discussion Announcement。正式 Appointment 不因日期投影而移交，Conversation 的原始來源與人工確認保持所有權。個別候選須先明示目的 Project／Repository、原始身分、完成及撤回等終態、權限與讀取收據映射；限制來源的群聊公告不可直接轉為一般 Repository 讀者可見的 Discussion。
+
+本階段已合併 Repository 作用域選擇、Project 已儲存視圖分派及篩選排序，日期驗證共用 Core 的純日期格式解析（非日期事實所有者）。協作公告採 Repository Maintain／Admin 來源權限；不改變獨立 Content 公告契約。
+
 此階段收斂產品入口及資料存取路徑，並非歷史資料所有權移交。上述模型依現有契約仍有獨立語意；未證實特定既有記錄可無損替代，故未啟動實體退役。後續如有重複事實，須明示遷移範圍及身份／版本／引用映射、驗證授權與所有生命週期等價、完成保留義務與來源切換驗收，再依明確遷移決策處理。不得依名稱或標題比對猜測對應、擅自回填或重建歷史，亦不得刪除正式或共用資料。
 
 ### 共同治理不變量

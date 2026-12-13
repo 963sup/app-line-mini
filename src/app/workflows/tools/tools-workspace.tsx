@@ -78,9 +78,9 @@ export function ToolsWorkspace({
     },
     announcements: {
       label: m.announcements(),
-      render: (scope, _initial, access) => (
+      render: (scope) => (
         <>
-          <RepositoryDiscussionAnnouncements scope={scope} access={access} />
+          <RepositoryDiscussionAnnouncements scope={scope} />
           <section aria-label={m.standalone_announcements_tool()} className="grid gap-2">
             <h3>{m.standalone_announcements_tool()}</h3>
             <RepositoryAnnouncements scope={scope} onChanged={onChanged} />

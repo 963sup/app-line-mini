@@ -1,3 +1,5 @@
+import { calendarDayTimestamp, isCalendarDay } from '../../../../core/time/calendar-day.ts'
+
 export type ProjectFieldKind = 'text' | 'number' | 'date' | 'single-select' | 'iteration'
 
 export interface ProjectField {
@@ -33,12 +35,6 @@ export function defaultStatusField(): ProjectField {
   }
 }
 
-function validDate(value: unknown): value is string {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
-  const parsed = new Date(value + 'T00:00:00Z')
-  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value
-}
-
 export function sameFieldOption(
   a: ProjectField['options'][number],
   b: ProjectField['options'][number] | undefined,
@@ -56,8 +52,8 @@ function validPeriods(field: ProjectField) {
   )
   return periods.every(
     (period, index) =>
-      validDate(period.startOn) &&
-      validDate(period.endOn) &&
+      isCalendarDay(period.startOn) &&
+      isCalendarDay(period.endOn) &&
       period.startOn <= period.endOn &&
       (index === 0 || periods[index - 1]!.endOn! < period.startOn),
   )
@@ -100,7 +96,7 @@ export function validFieldValue(field: ProjectField, value: ProjectFieldValue['v
     case 'number':
       return typeof value === 'number' && Number.isFinite(value)
     case 'date':
-      return validDate(value)
+      return isCalendarDay(value)
     case 'iteration':
     case 'single-select':
       return field.options.some((option) => option.id === value)
@@ -201,8 +197,9 @@ export function generateIterationOptions(
   ids: readonly string[],
   firstNumber = 1,
 ): ProjectField['options'] {
+  const start = calendarDayTimestamp(startOn)
   if (
-    !validDate(startOn) ||
+    start === undefined ||
     !Number.isSafeInteger(durationDays) ||
     durationDays < 1 ||
     durationDays > 366 ||
@@ -211,14 +208,13 @@ export function generateIterationOptions(
   )
     return []
   const day = 86_400_000
-  const start = Date.parse(startOn + 'T00:00:00Z')
   const result = ids.map((id, index) => ({
     id,
     name: 'Iteration ' + (firstNumber + index),
     startOn: new Date(start + index * durationDays * day).toISOString().slice(0, 10),
     endOn: new Date(start + ((index + 1) * durationDays - 1) * day).toISOString().slice(0, 10),
   }))
-  return result.every((period) => validDate(period.startOn) && validDate(period.endOn))
+  return result.every((period) => isCalendarDay(period.startOn) && isCalendarDay(period.endOn))
     ? result
     : []
 }

@@ -1,3 +1,5 @@
+import { isCalendarDay } from '../../../../core/time/calendar-day.ts'
+
 export type MilestoneDetails = Readonly<{
   title: string
   description?: string
@@ -7,10 +9,7 @@ export type MilestoneDetails = Readonly<{
 export function milestoneTitleAndDate(title: string, dueOn?: string) {
   const clean = title.trim()
   if (!clean) throw new Error('Milestone title is required')
-  if (dueOn !== undefined) {
-    const date = new Date(dueOn + 'T00:00:00Z')
-    if (!Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== dueOn)
-      throw new Error('Milestone due date must be a valid YYYY-MM-DD date')
-  }
+  if (dueOn !== undefined && !isCalendarDay(dueOn))
+    throw new Error('Milestone due date must be a valid YYYY-MM-DD date')
   return { title: clean, dueOn }
 }

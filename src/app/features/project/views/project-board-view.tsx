@@ -1,3 +1,4 @@
+import { selectProjectItems } from './select-project-items'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import type {
@@ -25,15 +26,7 @@ export function ProjectBoardView({
       field.id === view.groupFieldId &&
       (field.kind === 'single-select' || field.kind === 'iteration'),
   )
-  const visible = items.filter((item) =>
-    item.title.toLocaleLowerCase().includes(view.filter.toLocaleLowerCase()),
-  )
-  if (view.sort !== 'source')
-    visible.sort(
-      (a, b) =>
-        a.title.localeCompare(b.title) * (view.sort === 'desc' ? -1 : 1) ||
-        a.id.localeCompare(b.id),
-    )
+  const visible = selectProjectItems(items, view)
   const columns = [{ id: null, name: m.not_set() }, ...(field?.options ?? [])]
   const groups = new Map(columns.map((column) => [column.id, [] as ProjectItem[]]))
   for (const item of visible) {

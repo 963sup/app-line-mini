@@ -359,7 +359,7 @@ function IssueOperations({
 }
 
 function DiscussionOperations({ selection }: { selection: RepositorySelection }) {
-  const { subject, repositoryId, repository, canWrite } = selection
+  const { subject, repositoryId } = selection
   const [number, setNumber] = useState<number>()
   return (
     <div className="grid gap-2">
@@ -373,8 +373,6 @@ function DiscussionOperations({ selection }: { selection: RepositorySelection })
         scope={{ subject, repositoryId }}
         renderMentionPicker={(insert) => <IssueMentionPicker subject={subject} insert={insert} />}
         number={number}
-        canManage={canWrite}
-        archived={!!repository.archived}
         renderThread={(value, title) => (
           <Button variant="link" onClick={() => setNumber(value)}>
             #{value} {title}

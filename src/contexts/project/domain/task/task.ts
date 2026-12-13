@@ -1,3 +1,5 @@
+import { isCalendarDay } from '../../../../core/time/calendar-day.ts'
+
 /** A planning task in a User or Repository scope, carrying no Repository Issue state. */
 export type ProjectTask = {
   id: string
@@ -36,7 +38,7 @@ export function changeProjectTask(
   }
   if (command.action === 'adopt') return current ?? command.task
   if (command.action === 'create') {
-    if (!taskDateIsValid(command.task.dueOn ?? null)) return
+    if (command.task.dueOn != null && !isCalendarDay(command.task.dueOn)) return
     if (!current) return command.task
     if (current.title === command.task.title && current.dueOn === command.task.dueOn) return current
     return
@@ -50,7 +52,7 @@ export function changeProjectTask(
     if (
       prior !== command.expectedDate ||
       (command.action === 'edit' && task.title !== command.expectedTitle) ||
-      !taskDateIsValid(command.date)
+      (command.date !== null && !isCalendarDay(command.date))
     )
       return
     return { ...task, title, dueOn: command.date }
@@ -59,14 +61,4 @@ export function changeProjectTask(
   const task = current ?? command.confirmed
   if (!task) return
   return task.completedAt === undefined ? { ...task, completedAt: command.now } : task
-}
-
-function taskDateIsValid(date: string | null) {
-  if (date === null) return true
-  const parsed = Date.parse(date)
-  return (
-    /^\d{4}-\d{2}-\d{2}$/u.test(date) &&
-    Number.isFinite(parsed) &&
-    new Date(parsed).toISOString().slice(0, 10) === date
-  )
 }
