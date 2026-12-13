@@ -25,7 +25,14 @@ const invitation = v.object({
 const output = v.union([
   v.object({
     status: v.literal('ok'),
-    rows: v.array(v.object({ id: v.string(), invitation, canAccept: v.boolean() })),
+    rows: v.array(
+      v.object({
+        id: v.string(),
+        invitation,
+        canAccept: v.boolean(),
+        targetName: v.optional(v.string()),
+      }),
+    ),
     outside: v.array(
       v.object({
         uid: v.string(),

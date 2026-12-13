@@ -36,6 +36,7 @@ export function ResourceSearch({
   renderHit,
   kind,
   live = false,
+  focusOnMount = false,
   options,
 }: {
   subject: string
@@ -45,6 +46,7 @@ export function ResourceSearch({
   renderHit: (hit: SearchHit) => ReactNode
   kind?: SearchHit['kind']
   live?: boolean
+  focusOnMount?: boolean
   options?: SearchOptions
 }) {
   const query = useQuery(searchOptions(subject, term, ownerId))
@@ -57,6 +59,7 @@ export function ResourceSearch({
         key={JSON.stringify([subject, ownerId, kind])}
         term={term}
         live={live}
+        focusOnMount={focusOnMount}
         label={kind === 'account' ? m.account_name() : m.account_repo_project_name()}
         onSearch={onSearch}
         refetch={() => void query.refetch()}
@@ -98,12 +101,14 @@ export function ResourceSearch({
 function SearchForm({
   term,
   live,
+  focusOnMount,
   label,
   onSearch,
   refetch,
 }: {
   term: string
   live: boolean
+  focusOnMount: boolean
   label: string
   onSearch: (term: string, replace?: boolean) => void
   refetch: () => void
@@ -126,8 +131,9 @@ function SearchForm({
     if (input.current) input.current.value = term
   }, [search, term])
   useEffect(() => {
-    if (live && window.location.hash === '#search-input') input.current?.focus()
-  }, [live])
+    if (focusOnMount || (live && window.location.hash === '#search-input')) input.current?.focus()
+  }, [live, focusOnMount])
+  useEffect(() => () => search.cancel(), [search])
   const formatForAria = useFormatForAria()
 
   return (
@@ -149,7 +155,7 @@ function SearchForm({
         {label}
         <Input
           ref={input}
-          id={live ? 'search-input' : undefined}
+          id={live && !focusOnMount ? 'search-input' : undefined}
           name="term"
           type="search"
           maxLength={searchTermLimit}

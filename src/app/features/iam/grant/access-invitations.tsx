@@ -4,6 +4,8 @@ import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Button } from '@/shadcn/components/ui/button'
 import { useState } from 'react'
+import { Badge } from '@/shadcn/components/ui/badge'
+import { Mail } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
@@ -41,6 +43,7 @@ export function AccessInvitations({
   repositoryId,
   archived = false,
   view = 'invitations',
+  pendingOnly = false,
   renderRepository,
   renderAcceptedTarget,
 }: {
@@ -49,6 +52,7 @@ export function AccessInvitations({
   repositoryId?: string
   archived?: boolean
   view?: 'invitations' | 'pending' | 'failed' | 'outside'
+  pendingOnly?: boolean
   renderAcceptedTarget?: (ownerId: string, repositoryId?: string) => ReactNode
   renderRepository?: (ownerId: string, repositoryId: string) => ReactNode
 }) {
@@ -56,6 +60,7 @@ export function AccessInvitations({
   const [share, setShare] = useState<{ url: string; attempt: string }>()
   const [role, setRole] = useState<RepositoryRole>()
   const [uid, setUid] = useState('')
+  const [acceptedAttempt, setAcceptedAttempt] = useState<string>()
   const target = ownerId ? { ownerId, ...(repositoryId && { repositoryId }) } : undefined
   const input: InvitationQuery = target ? { view: 'governance', target } : { view: 'inbox' }
   const result = useQuery({
@@ -77,7 +82,10 @@ export function AccessInvitations({
       if (res.status !== 'ok')
         throw Error(res.status === 'conflict' ? '邀請狀態已改變。' : '沒有執行權限。')
     },
-    onSuccess: () => setUid(''),
+    onSuccess: (_, command) => {
+      setUid('')
+      if (command.action === 'accept') setAcceptedAttempt(command.attempt)
+    },
     onSettled: () => client.invalidateQueries({ queryKey: invitationScope(subject) }),
   })
   if (result.isPending) return <p role="status">{m.loading_roster()}</p>
@@ -105,12 +113,90 @@ export function AccessInvitations({
       <p>{m.no_outside_collaborators()}</p>
     )
   const rows = result.data.rows.filter(({ invitation, canAccept }) =>
-    view === 'pending'
-      ? canAccept && !!invitation.repositoryId
-      : view === 'failed'
-        ? invitation.state === 'failed'
-        : true,
+    pendingOnly
+      ? invitation.state === 'pending' ||
+        (invitation.state === 'accepted' && invitation.attempt === acceptedAttempt)
+      : view === 'pending'
+        ? canAccept && !!invitation.repositoryId
+        : view === 'failed'
+          ? invitation.state === 'failed'
+          : true,
   )
+  if (!target) {
+    if (pendingOnly && !rows.length && !mutation.isError) return null
+    return (
+      <section className="grid min-w-0 gap-3" aria-label={m.received_invitations()}>
+        <h2 className="font-semibold">{m.received_invitations()}</h2>
+        {rows.length ? (
+          <ul className="resource-list">
+            {rows.map(({ id, invitation: i, canAccept, targetName }) => (
+              <li
+                key={id}
+                className="resource-list-row grid min-w-0 gap-3 sm:grid-cols-[minmax(0,1fr)_auto]"
+              >
+                <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-x-2 gap-y-1">
+                  <Mail className="mt-0.5 size-4 text-muted-foreground" aria-hidden="true" />
+                  <div className="grid min-w-0 gap-1">
+                    <p className="font-medium wrap-anywhere">
+                      {i.repositoryId
+                        ? m.repository_collaborator_invitation()
+                        : i.ownerId.startsWith('organization:')
+                          ? m.tool_organization_invitations()
+                          : m.tool_enterprise_invitations()}
+                    </p>
+                    <p className="text-sm wrap-anywhere">
+                      {targetName ?? i.repositoryId ?? i.ownerId}
+                    </p>
+                    <p className="text-xs text-muted-foreground wrap-anywhere">
+                      {m.invitation_from({ inviter: i.inviter })} · {i.ownerId}
+                      {targetName && i.repositoryId ? ' / ' + i.repositoryId : ''}
+                    </p>
+                    {i.repositoryId && (
+                      <p className="text-xs text-muted-foreground">
+                        {m.invitation_permission()}: {i.role ?? m.summary_view()}
+                      </p>
+                    )}
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      <Badge variant="outline">{labels[i.state]}</Badge>
+                      {i.state === 'pending' ? (
+                        <span>
+                          {m.expires_at_label()}{' '}
+                          <time dateTime={new Date(i.expiresAt).toISOString()}>
+                            {formatDateTime(i.expiresAt)}
+                          </time>
+                        </span>
+                      ) : (
+                        <time dateTime={new Date(i.updatedAt).toISOString()}>
+                          {formatDateTime(i.updatedAt)}
+                        </time>
+                      )}
+                    </div>
+                    {i.state === 'pending' && !canAccept && (
+                      <p className="text-xs text-muted-foreground">{m.invitation_unavailable()}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  {i.state === 'pending' && canAccept && (
+                    <Button
+                      disabled={mutation.isPending}
+                      onClick={() => mutation.mutate({ action: 'accept', id, attempt: i.attempt })}
+                    >
+                      {m.accept_invitation()}
+                    </Button>
+                  )}
+                  {i.state === 'accepted' && renderAcceptedTarget?.(i.ownerId, i.repositoryId)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">{m.no_invitations()}</p>
+        )}
+        {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
+      </section>
+    )
+  }
   return (
     <section aria-label={ownerId ? m.invitation_management() : m.received_invitations()}>
       <h3>{ownerId ? m.invitation_management() : m.received_invitations()}</h3>
@@ -286,7 +372,7 @@ export function CollaboratorInvitation({
   )
     return <p>{m.invitation_unavailable()}</p>
   return (
-    <section>
+    <section className="ui-panel-spacious grid gap-3 min-w-0">
       <h1>{m.repository_collaborator_invitation()}</h1>
       <p>
         {result.ownerId} / {('name' in result && result.name) || result.repositoryId}
@@ -300,7 +386,7 @@ export function CollaboratorInvitation({
             {m.expires_at_label()}
             {result.expiresAt && formatDateTime(result.expiresAt)}
           </p>
-          <Button variant="outline" disabled={accept.isPending} onClick={() => accept.mutate()}>
+          <Button disabled={accept.isPending} onClick={() => accept.mutate()}>
             {m.accept_collaborator_invitation()}
           </Button>
         </>

@@ -1,5 +1,5 @@
 import * as navMsg from '@/app/i18n/generated/messages.js'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Smile } from 'lucide-react'
 import { failureText } from '@/app/feedback/failure-text'
@@ -85,6 +85,10 @@ export function ProfileStatusEditor({
   organizations,
   refresh,
   initiallyOpen = false,
+  showTrigger = true,
+  finalFocus,
+  loadError,
+  retryLoad,
   onDismiss,
 }: {
   subject: string
@@ -93,6 +97,10 @@ export function ProfileStatusEditor({
   organizations: readonly { id: string; name: string }[]
   refresh: () => Promise<unknown>
   initiallyOpen?: boolean
+  showTrigger?: boolean
+  finalFocus?: RefObject<HTMLElement | null>
+  loadError?: unknown
+  retryLoad?: () => void
   onDismiss?: () => void
 }) {
   const active = useActiveStatus(status)
@@ -104,6 +112,18 @@ export function ProfileStatusEditor({
   const [expiration, setExpiration] = useState<ProfileStatusExpiration>(
     active?.expiresAt ? 'keep' : 'never',
   )
+  // A menu opens immediately; initialize the draft once the authoritative profile arrives.
+  const wasReady = useRef(ready)
+  useEffect(() => {
+    if (ready && !wasReady.current) {
+      setMessage(active?.message ?? '')
+      setEmoji(active?.emoji ?? '')
+      setBusy(active?.busy ?? false)
+      setOrganizationId(active?.organizationId ?? '')
+      setExpiration(active?.expiresAt ? 'keep' : 'never')
+    }
+    wasReady.current = ready
+  }, [ready, active])
   const save = useMutation({
     mutationFn: async (command: ProfileStatusCommand) => {
       const response = await fetch('/api/user/profile', {
@@ -140,169 +160,188 @@ export function ProfileStatusEditor({
         if (!next) onDismiss?.()
       }}
     >
-      <DialogTrigger
-        render={
-          <Button
-            variant="outline"
-            disabled={!ready}
-            aria-label={active ? 'Edit status' : navMsg.set_status()}
-            className="h-auto min-h-9 w-full justify-start whitespace-normal text-left"
-          />
-        }
-      >
-        {active ? (
-          <StatusText status={active} />
-        ) : (
-          <>
-            <Smile aria-hidden="true" />
-            {navMsg.set_status()}
-          </>
-        )}
-      </DialogTrigger>
-      <DialogContent>
+      {showTrigger && (
+        <DialogTrigger
+          render={
+            <Button
+              variant="outline"
+              disabled={!ready}
+              aria-label={active ? 'Edit status' : navMsg.set_status()}
+              className="h-auto min-h-9 w-full justify-start whitespace-normal text-left"
+            />
+          }
+        >
+          {active ? (
+            <StatusText status={active} />
+          ) : (
+            <>
+              <Smile aria-hidden="true" />
+              {navMsg.set_status()}
+            </>
+          )}
+        </DialogTrigger>
+      )}
+      <DialogContent finalFocus={finalFocus} className="max-h-[85dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit status</DialogTitle>
           <DialogDescription>Share what you’re doing and when you’re available.</DialogDescription>
         </DialogHeader>
-        <form
-          className="grid gap-4"
-          onSubmit={(event) => {
-            event.preventDefault()
-            if (!save.isPending && !unavailable && (message.trim() || emoji || busy))
-              save.mutate({
-                action: 'set-status',
-                expectedSubject: subject,
-                message,
-                emoji,
-                busy,
-                organizationId: organizationId || null,
-                expiration,
-              })
-          }}
-        >
-          <fieldset disabled={save.isPending} className="grid gap-4">
-            <div className="grid gap-2">
-              <label htmlFor="profile-status-message" className="text-sm font-medium">
-                What's happening
+        {!ready ? (
+          loadError ? (
+            <p role="alert">
+              {failureText(loadError)}{' '}
+              {retryLoad && (
+                <Button variant="outline" onClick={retryLoad}>
+                  {navMsg.retry()}
+                </Button>
+              )}
+            </p>
+          ) : (
+            <p role="status">{navMsg.loading_public_summary()}</p>
+          )
+        ) : (
+          <form
+            className="grid gap-4"
+            onSubmit={(event) => {
+              event.preventDefault()
+              if (!save.isPending && !unavailable && (message.trim() || emoji || busy))
+                save.mutate({
+                  action: 'set-status',
+                  expectedSubject: subject,
+                  message,
+                  emoji,
+                  busy,
+                  organizationId: organizationId || null,
+                  expiration,
+                })
+            }}
+          >
+            <fieldset disabled={save.isPending} className="grid gap-4">
+              <div className="grid gap-2">
+                <label htmlFor="profile-status-message" className="text-sm font-medium">
+                  What's happening
+                </label>
+                <div className="flex items-center gap-2">
+                  <NativeSelect
+                    aria-label="Status emoji"
+                    value={emoji}
+                    onChange={(event) => setEmoji(event.target.value)}
+                  >
+                    <NativeSelectOption value="">☺</NativeSelectOption>
+                    {Array.from(
+                      new Set([
+                        ...(emoji ? [emoji] : []),
+                        '🙂',
+                        '💬',
+                        ...suggestions.map((item) => item.emoji),
+                      ]),
+                    ).map((option) => (
+                      <NativeSelectOption key={option} value={option}>
+                        {option}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
+                  <Input
+                    id="profile-status-message"
+                    className="min-w-0"
+                    aria-describedby="profile-status-remaining"
+                    value={message}
+                    onChange={(event) =>
+                      setMessage(
+                        Array.from(event.target.value).slice(0, profileStatusLimit).join(''),
+                      )
+                    }
+                  />
+                </div>
+                <p id="profile-status-remaining" className="text-xs text-muted-foreground">
+                  {remaining} characters remaining
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {suggestions.map((suggestion) => (
+                    <Button
+                      key={suggestion.emoji}
+                      type="button"
+                      variant="outline"
+                      size="xs"
+                      onClick={() => {
+                        setEmoji(suggestion.emoji)
+                        setMessage(suggestion.message)
+                      }}
+                    >
+                      {suggestion.emoji} {suggestion.message}
+                    </Button>
+                  ))}
+                </div>
+              </div>
+              <label className="flex items-center gap-2 text-sm">
+                <Checkbox checked={busy} onCheckedChange={(checked) => setBusy(checked === true)} />
+                Busy
               </label>
-              <div className="flex items-center gap-2">
+              <label className="grid gap-1.5 text-sm font-medium">
+                Expiration
                 <NativeSelect
-                  aria-label="Status emoji"
-                  value={emoji}
-                  onChange={(event) => setEmoji(event.target.value)}
+                  className="w-full"
+                  value={expiration}
+                  onChange={(event) => {
+                    if (isProfileStatusExpiration(event.target.value))
+                      setExpiration(event.target.value)
+                  }}
                 >
-                  <NativeSelectOption value="">☺</NativeSelectOption>
-                  {Array.from(
-                    new Set([
-                      ...(emoji ? [emoji] : []),
-                      '🙂',
-                      '💬',
-                      ...suggestions.map((item) => item.emoji),
-                    ]),
-                  ).map((option) => (
-                    <NativeSelectOption key={option} value={option}>
-                      {option}
+                  {active?.expiresAt && (
+                    <NativeSelectOption value="keep">Keep current expiration</NativeSelectOption>
+                  )}
+                  {durations.map(([value, label]) => (
+                    <NativeSelectOption key={value} value={value}>
+                      {label}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
-                <Input
-                  id="profile-status-message"
-                  className="min-w-0"
-                  aria-describedby="profile-status-remaining"
-                  value={message}
-                  onChange={(event) =>
-                    setMessage(Array.from(event.target.value).slice(0, profileStatusLimit).join(''))
-                  }
-                />
-              </div>
-              <p id="profile-status-remaining" className="text-xs text-muted-foreground">
-                {remaining} characters remaining
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {suggestions.map((suggestion) => (
-                  <Button
-                    key={suggestion.emoji}
-                    type="button"
-                    variant="outline"
-                    size="xs"
-                    onClick={() => {
-                      setEmoji(suggestion.emoji)
-                      setMessage(suggestion.message)
-                    }}
-                  >
-                    {suggestion.emoji} {suggestion.message}
-                  </Button>
-                ))}
-              </div>
-            </div>
-            <label className="flex items-center gap-2 text-sm">
-              <Checkbox checked={busy} onCheckedChange={(checked) => setBusy(checked === true)} />
-              Busy
-            </label>
-            <label className="grid gap-1.5 text-sm font-medium">
-              Expiration
-              <NativeSelect
-                className="w-full"
-                value={expiration}
-                onChange={(event) => {
-                  if (isProfileStatusExpiration(event.target.value))
-                    setExpiration(event.target.value)
-                }}
+              </label>
+              <label className="grid gap-1.5 text-sm font-medium">
+                Visible to
+                <NativeSelect
+                  className="w-full"
+                  value={organizationId}
+                  onChange={(event) => setOrganizationId(event.target.value)}
+                >
+                  <NativeSelectOption value="">Everyone</NativeSelectOption>
+                  {unavailable && (
+                    <NativeSelectOption value={organizationId} disabled>
+                      Organization unavailable
+                    </NativeSelectOption>
+                  )}
+                  {organizations.map(({ id, name }) => (
+                    <NativeSelectOption key={id} value={id}>
+                      {name}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              </label>
+            </fieldset>
+            {save.isError && <p role="alert">{failureText(save.error)}</p>}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={save.isPending || !active}
+                onClick={() => save.mutate({ action: 'clear-status', expectedSubject: subject })}
               >
-                {active?.expiresAt && (
-                  <NativeSelectOption value="keep">Keep current expiration</NativeSelectOption>
-                )}
-                {durations.map(([value, label]) => (
-                  <NativeSelectOption key={value} value={value}>
-                    {label}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </label>
-            <label className="grid gap-1.5 text-sm font-medium">
-              Visible to
-              <NativeSelect
-                className="w-full"
-                value={organizationId}
-                onChange={(event) => setOrganizationId(event.target.value)}
+                Clear status
+              </Button>
+              <Button
+                type="submit"
+                disabled={
+                  save.isPending ||
+                  unavailable ||
+                  (!message.trim() && !emoji && !busy) ||
+                  (expiration === 'keep' && !active)
+                }
               >
-                <NativeSelectOption value="">Everyone</NativeSelectOption>
-                {unavailable && (
-                  <NativeSelectOption value={organizationId} disabled>
-                    Organization unavailable
-                  </NativeSelectOption>
-                )}
-                {organizations.map(({ id, name }) => (
-                  <NativeSelectOption key={id} value={id}>
-                    {name}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </label>
-          </fieldset>
-          {save.isError && <p role="alert">{failureText(save.error)}</p>}
-          <DialogFooter>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={save.isPending || !active}
-              onClick={() => save.mutate({ action: 'clear-status', expectedSubject: subject })}
-            >
-              Clear status
-            </Button>
-            <Button
-              type="submit"
-              disabled={
-                save.isPending ||
-                unavailable ||
-                (!message.trim() && !emoji && !busy) ||
-                (expiration === 'keep' && !active)
-              }
-            >
-              {navMsg.set_status()}
-            </Button>
-          </DialogFooter>
-        </form>
+                {navMsg.set_status()}
+              </Button>
+            </DialogFooter>
+          </form>
+        )}
       </DialogContent>
     </Dialog>
   )

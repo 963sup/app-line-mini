@@ -24,7 +24,6 @@ type ShellProps = {
   selectedAccountId?: string
   navigation: MiniAppNavigationLinks
   headerLinks: (ownerId?: string) => MiniAppHeaderLinks
-  onSearch: () => void
   accountMenu: (accountId: string) => AccountMenuLinks
   selectedTeamId?: string
   selectAccount: (id: string, team?: string, replace?: boolean) => void
@@ -56,7 +55,6 @@ function MiniAppSidebar({
   navigation,
   accountMenu,
   headerLinks,
-  onSearch,
   children,
 }: ShellProps) {
   const subject = account.id
@@ -87,7 +85,11 @@ function MiniAppSidebar({
         navigation={<Navigation subject={subject} selected={selected} links={navigation} />}
         actions={
           <>
-            <MiniAppHeaderActions {...links} onSearch={onSearch} />
+            <MiniAppHeaderActions
+              key={JSON.stringify([subject, selectedAccountId, selectedTeamId, links.pathname])}
+              {...links}
+              subject={subject}
+            />
             <AccountMenu account={account} directory={directory} links={accountMenu(account.id)} />
           </>
         }

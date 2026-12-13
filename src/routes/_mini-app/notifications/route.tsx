@@ -21,7 +21,10 @@ export const Route = createFileRoute('/_mini-app/notifications')({
     sort: raw.sort === 'oldest' || raw.sort === 'newest' ? raw.sort : undefined,
     group: raw.group === 'date' || raw.group === 'repository' ? raw.group : undefined,
     panel:
-      raw.panel === 'watching' || raw.panel === 'subscriptions' || raw.panel === 'settings'
+      raw.panel === 'watching' ||
+      raw.panel === 'subscriptions' ||
+      raw.panel === 'settings' ||
+      raw.panel === 'invitations'
         ? raw.panel
         : undefined,
     view: raw.view === 'saved' || raw.view === 'done' ? raw.view : undefined,

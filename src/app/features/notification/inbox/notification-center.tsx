@@ -33,6 +33,8 @@ export function NotificationCenter({
   renderWatched,
   lineSettings,
   invitations,
+  reviews,
+  pendingInvitations,
 }: {
   subject: string
   filters: NotificationFilters
@@ -43,9 +45,14 @@ export function NotificationCenter({
   renderWatched: (repository: NotificationRepository) => ReactNode
   lineSettings: ReactNode
   invitations: ReactNode
+  reviews?: ReactNode
+  pendingInvitations?: ReactNode
 }) {
   const settings = useNotificationPreferences(subject)
-  const summary = useQuery(inboxOptions(subject, { overview: 'repositories' }))
+  const summary = useQuery({
+    ...inboxOptions(subject, { overview: 'repositories' }),
+    enabled: filters.panel !== 'invitations',
+  })
   const subscriptions = useQuery({
     ...inboxOptions(subject, { overview: 'subscriptions' }),
     enabled: filters.panel === 'subscriptions',
@@ -62,27 +69,44 @@ export function NotificationCenter({
           {renderFilter('inbox', false, m.inbox_nav(), !filters.panel && view === 'inbox')}
           {renderFilter('saved', false, m.saved_nav(), !filters.panel && view === 'saved')}
           {renderFilter('done', false, m.done_nav(), !filters.panel && view === 'done')}
+          <button
+            type="button"
+            aria-current={filters.panel === 'invitations' ? 'page' : undefined}
+            onClick={() =>
+              onFilters({
+                panel: 'invitations',
+                view: undefined,
+                unread: undefined,
+                repository: undefined,
+                term: undefined,
+              })
+            }
+          >
+            {m.invitations_nav()}
+          </button>
         </nav>
-        <NotificationSidebar
-          repositories={repositories}
-          loading={summary.isPending}
-          repositoryError={summary.isError ? failureText(summary.error) : undefined}
-          filters={filters}
-          settings={settings}
-          sort={sort}
-          group={group}
-          onFilters={onFilters}
-          navigation={
-            <ManageNotifications
-              onPanel={(panel) =>
-                onFilters({ panel, repository: undefined, term: undefined, unread: undefined })
-              }
-            />
-          }
-        />
+        {filters.panel !== 'invitations' && (
+          <NotificationSidebar
+            repositories={repositories}
+            loading={summary.isPending}
+            repositoryError={summary.isError ? failureText(summary.error) : undefined}
+            filters={filters}
+            settings={settings}
+            sort={sort}
+            group={group}
+            onFilters={onFilters}
+            navigation={
+              <ManageNotifications
+                onPanel={(panel) =>
+                  onFilters({ panel, repository: undefined, term: undefined, unread: undefined })
+                }
+              />
+            }
+          />
+        )}
       </div>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
-        {filters.panel && (
+        {filters.panel && filters.panel !== 'invitations' && (
           <nav aria-label={m.notification_management()} className="resource-tabs">
             {(['watching', 'subscriptions', 'settings'] as const).map((panel) => (
               <Button
@@ -104,7 +128,9 @@ export function NotificationCenter({
             ))}
           </nav>
         )}
-        {filters.panel === 'watching' ? (
+        {filters.panel === 'invitations' ? (
+          invitations
+        ) : filters.panel === 'watching' ? (
           <WatchedRepositories subject={subject} renderRepository={renderWatched} />
         ) : filters.panel === 'settings' ? (
           <section
@@ -144,7 +170,12 @@ export function NotificationCenter({
           </section>
         ) : (
           <>
-            {!filters.panel && invitations}
+            {!filters.panel && view === 'inbox' && (
+              <>
+                {pendingInvitations}
+                {reviews}
+              </>
+            )}
             {filters.panel === 'subscriptions' && (
               <h2 className="font-semibold">
                 {m.subscriptions_nav()}{' '}

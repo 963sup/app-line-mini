@@ -1,0 +1,31 @@
+import * as m from '@/app/i18n/generated/messages.js'
+import { QuickSearch } from '../../app/features/explore/search'
+import { Link } from '@tanstack/react-router'
+import type { RefObject } from 'react'
+import { renderResourceLink } from './-resource-link'
+
+export default function QuickSearchRoute({
+  subject,
+  selection,
+  finalFocus,
+  onDismiss,
+}: {
+  subject: string
+  selection: { workspace?: string; team?: string }
+  finalFocus: RefObject<HTMLElement | null>
+  onDismiss: () => void
+}) {
+  return (
+    <QuickSearch
+      subject={subject}
+      finalFocus={finalFocus}
+      onDismiss={onDismiss}
+      renderHit={(hit) => renderResourceLink(hit, selection)}
+      renderFullSearch={(term) => (
+        <Link to="/search" search={{ ...selection, term: term || undefined }} hash="search-input">
+          {m.advanced_search()}
+        </Link>
+      )}
+    />
+  )
+}

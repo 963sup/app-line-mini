@@ -34,7 +34,6 @@ import {
   SidebarMenuSubButton,
 } from '../../../shadcn/components/ui/sidebar'
 import {
-  Bell,
   CircleDot,
   Compass,
   FolderGit2,
@@ -42,7 +41,6 @@ import {
   LayoutDashboard,
   MessageSquare,
   Rss,
-  Search,
   PanelsTopLeft,
 } from 'lucide-react'
 const SidebarProjects = lazy(async () => ({
@@ -51,11 +49,8 @@ const SidebarProjects = lazy(async () => ({
 
 const featureLinks = [
   { id: 'home', label: m.home, Icon: House },
-  { id: 'dashboard', label: m.dashboard, Icon: LayoutDashboard },
-  { id: 'explore', label: m.explore, Icon: Compass },
-  { id: 'search', label: m.search, Icon: Search },
-  { id: 'notifications', label: m.notifications, Icon: Bell },
   { id: 'feed', label: m.feed, Icon: Rss },
+  { id: 'dashboard', label: m.dashboard, Icon: LayoutDashboard },
 ] as const
 
 const resourceLinks = [
@@ -63,6 +58,7 @@ const resourceLinks = [
   { id: 'repositories', label: m.all_repositories, Icon: FolderGit2 },
   { id: 'projects', label: m.all_projects, Icon: PanelsTopLeft },
   { id: 'discussions', label: m.all_discussions, Icon: MessageSquare },
+  { id: 'explore', label: m.explore, Icon: Compass },
   { id: 'schedule', label: m.schedule, Icon: CalendarDays },
   { id: 'tasks', label: m.tasks, Icon: ListChecks },
   { id: 'reminders', label: m.reminders, Icon: AlarmClock },
@@ -125,7 +121,7 @@ function FinanceNavigation({ links }: { links: MiniAppNavigationLinks['finance']
   )
 }
 
-/** Renders workspace navigation without owning source business state. */
+/** Renders Mini App navigation without owning source business state. */
 export function Navigation({
   subject,
   selected,

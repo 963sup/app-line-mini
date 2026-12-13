@@ -136,7 +136,12 @@ export function firestoreInvitations(
       db,
       (tx) =>
         withFirestoreTransactionScope(db, tx, async (scope) => {
-          const rows: { id: string; invitation: AccessInvitation; canAccept: boolean }[] = []
+          const rows: {
+            id: string
+            invitation: AccessInvitation
+            canAccept: boolean
+            targetName?: string
+          }[] = []
           const outsiders = new Map<
             string,
             { ownerId: string; repositoryId: string; canManage: boolean }[]
@@ -147,17 +152,21 @@ export function firestoreInvitations(
               const invitation = doc.data() as AccessInvitation
               if (repositoryId && invitation.repositoryId !== repositoryId) continue
               const state = invitationState(invitation, Date.now())
+              const currentAuthority =
+                state === 'pending' && !invitation.viaLink && invitation.uid
+                  ? await authority(scope, invitation.inviter, invitation)
+                  : undefined
               const canAccept =
-                state === 'pending' &&
-                !invitation.viaLink &&
-                Boolean(invitation.uid) &&
-                hasInvitationAuthority(
-                  invitation,
-                  await authority(scope, invitation.inviter, invitation),
-                ) &&
+                hasInvitationAuthority(invitation, currentAuthority) &&
                 (await accountUserExists(scope, invitation.uid))
               rows.push({
                 canAccept,
+                ...(canAccept &&
+                currentAuthority &&
+                'name' in currentAuthority &&
+                currentAuthority.name
+                  ? { targetName: currentAuthority.name }
+                  : {}),
                 id: doc.id,
                 invitation: { ...invitation, state },
               })

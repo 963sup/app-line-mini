@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react'
+import { lazy, useCallback, useEffect } from 'react'
 import {
   createFileRoute,
   retainSearchParams,
@@ -25,6 +25,8 @@ export const Route = createFileRoute('/_mini-app')({
   component: RoutePage,
 })
 
+const QuickSearchRoute = lazy(() => import('./-quick-search'))
+
 function RoutePage() {
   const router = useRouter()
   const search = Route.useSearch()
@@ -50,8 +52,6 @@ function RoutePage() {
     home: '/home',
     dashboard: '/dashboard',
     explore: '/explore',
-    search: '/search',
-    notifications: '/notifications',
     feed: '/feed',
   } as const
   const personal = {
@@ -97,8 +97,6 @@ function RoutePage() {
       home: feature(features.home),
       dashboard: feature(features.dashboard),
       explore: feature(features.explore),
-      search: feature(features.search),
-      notifications: feature(features.notifications),
       feed: feature(features.feed),
       issues: browse('issues'),
       repositories: browse('repositories'),
@@ -153,7 +151,6 @@ function RoutePage() {
   function accountMenu(ownerId: string): AccountMenuLinks {
     const activeProps = { className: 'font-semibold' }
     return {
-      status: <Link to="/profile" search={{ ...selection, status: true }} />,
       stars: <Link to="/profile" search={{ ...selection, tab: 'stars' }} />,
       gists: <Link to="/gists" />,
       points: <Link to="/points" />,
@@ -227,14 +224,12 @@ function RoutePage() {
           pathname === '/home' || pathname === '/' ? undefined : (
             <Link to="/home" search={selection} />
           ),
-        search: (
-          <Link
-            to="/search"
-            search={pathname === '/search' ? true : selection}
-            hash="search-input"
-            onClick={() => {
-              if (pathname === '/search') document.getElementById('search-input')?.focus()
-            }}
+        renderSearch: (subject, finalFocus, onDismiss) => (
+          <QuickSearchRoute
+            subject={subject}
+            selection={selection}
+            finalFocus={finalFocus}
+            onDismiss={onDismiss}
           />
         ),
         notifications: <Link to="/notifications" search={selection} />,
@@ -245,10 +240,6 @@ function RoutePage() {
           <Link to="/projects/$ownerId" params={{ ownerId }} search={{ create: true }} />
         ) : undefined,
       })}
-      onSearch={() => {
-        if (pathname === '/search') document.getElementById('search-input')?.focus()
-        else void navigate({ to: '/search', search: selection, hash: 'search-input' })
-      }}
       accountMenu={accountMenu}
       selectAccount={selectAccount}
     >

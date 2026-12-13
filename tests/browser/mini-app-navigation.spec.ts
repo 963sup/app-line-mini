@@ -81,9 +81,9 @@ scopedTest(
     ).toBe(true)
     const pages = [
       ['首頁', '首頁'],
+      ['動態', '動態'],
       ['儀表板', '儀表板'],
       ['探索', '探索'],
-      ['搜尋', '搜尋'],
       ['通知', '通知'],
       [project, project],
       [repository, repository],
@@ -141,15 +141,19 @@ scopedTest(
         await expect(drawer).toBeVisible()
       }
       for (const [link, title] of pages) {
-        await openSidebar()
-        const primary = page
-          .getByRole('group', { name: '功能' })
-          .getByRole('link', { name: link, exact: true })
-        await (
-          ['首頁', '儀表板', '探索', '搜尋', '通知'].includes(link)
-            ? primary
-            : page.getByRole('link', { name: link, exact: true })
-        ).click()
+        if (link === '通知') {
+          await page.getByRole('button', { name: '通知收件匣', exact: true }).click()
+        } else {
+          await openSidebar()
+          const primary = page
+            .getByRole('group', { name: '功能' })
+            .getByRole('link', { name: link, exact: true })
+          await (
+            ['首頁', '動態', '儀表板', '探索'].includes(link)
+              ? primary
+              : page.getByRole('link', { name: link, exact: true })
+          ).click()
+        }
         await verifyLayout(title)
         if (link === '通知') await verifySubnav()
         if (link === repository && (width === 390 || width === 1440)) {
@@ -284,15 +288,13 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
   const features = page.getByLabel('功能', { exact: true })
   await expect(features.getByRole('link')).toHaveText([
     '首頁',
-    '儀表板',
-    '探索',
-    '搜尋',
-    '通知',
     '動態',
+    '儀表板',
     '所有議題',
     '所有儲存庫',
     '所有專案',
     '所有討論',
+    '探索',
     '行程',
     '待辦',
     '提醒',
@@ -331,7 +333,27 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
   await expect(catalog.getByRole('link', { name: repositoryName, exact: true })).toBeVisible()
   await expect(catalog.getByRole('link', { name: title, exact: true })).toHaveCount(0)
   await expect(page.getByRole('region', { name: '搜尋資源' })).toHaveCount(0)
+  const exploreUrl = page.url()
+  const headerSearch = page.getByRole('button', { name: '搜尋', exact: true })
+  await headerSearch.click()
+  const quick = page.getByRole('dialog', { name: '搜尋', exact: true })
+  const quickInput = quick.getByLabel('帳戶、儲存庫或專案名稱')
+  await expect(quickInput).toBeFocused()
+  await expect(page).toHaveURL(exploreUrl)
+  await quickInput.fill(title)
+  await expect(quick.getByRole('list').getByRole('link')).toHaveText([title, later])
+  await expect(page).toHaveURL(exploreUrl)
+  await page.keyboard.press('Escape')
+  await expect(quick).toHaveCount(0)
+  await expect(headerSearch).toBeFocused()
   await page.keyboard.press('ControlOrMeta+K')
+  await expect(quickInput).toBeFocused()
+  await quickInput.fill(title)
+  await expect(
+    quick.getByRole('list').getByRole('link', { name: title, exact: true }),
+  ).toBeVisible()
+  await quick.getByRole('link', { name: '進階搜尋' }).click()
+  await expect(quick).toHaveCount(0)
   await expect(page.getByRole('heading', { name: '搜尋', exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\/search(?:[?#]|$)/)
   const search = page.getByRole('region', { name: '搜尋資源' })
@@ -383,8 +405,18 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
   await search.getByRole('link', { name: title, exact: true }).click()
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await page.goBack()
+  await page.goto('/home')
+  await page.setViewportSize({ width: 390, height: 850 })
+  await page.getByRole('button', { name: '搜尋', exact: true }).click()
+  await expect(quickInput).toBeFocused()
+  await quickInput.fill(title)
+  await expect(page).toHaveURL(/\/home(?:[?#]|$)/)
+  await quick.getByRole('link', { name: title, exact: true }).click()
+  await expect(quick).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: title })).toBeVisible()
+  await page.setViewportSize({ width: 1280, height: 850 })
 
-  await features.getByRole('link', { name: '通知', exact: true }).click()
+  await page.getByRole('button', { name: '通知收件匣', exact: true }).click()
   await expect(page).toHaveURL(/\/notifications(?:\?|$)/)
   await page.reload()
   await expect(page.getByRole('heading', { name: '通知', exact: true })).toBeVisible()
@@ -713,11 +745,10 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
   const features = page.getByRole('group', { name: '功能' })
   await expect(features.getByRole('link')).toHaveText([
     '首頁',
+    '動態',
     '儀表板',
+    ...entries.slice(1).map(([label]) => label),
     '探索',
-    '搜尋',
-    '通知',
-    ...entries.map(([label]) => label),
     '行程',
     '待辦',
     '提醒',

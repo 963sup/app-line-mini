@@ -173,7 +173,8 @@ test('庫移回原 Owner、封存或發起人失去治理權均阻止舊邀請�
     )
     const inbox = await invitations.query('recipient', { view: 'inbox' })
     assert.equal(inbox.status, 'ok')
-    const { id } = inbox.rows.find((row) => row.invitation.attempt === attempt)!
+    const { id, targetName } = inbox.rows.find((row) => row.invitation.attempt === attempt)!
+    assert.equal(targetName, repositoryId)
     if (repositoryId === 'transfer') {
       const move = {
         repositoryId,
@@ -207,6 +208,7 @@ test('庫移回原 Owner、封存或發起人失去治理權均阻止舊邀請�
     const pending = await invitations.query('recipient', { view: 'inbox' })
     assert.equal(pending.status, 'ok')
     assert.equal(pending.rows.find((row) => row.id === id)?.canAccept, false)
+    assert.equal(pending.rows.find((row) => row.id === id)?.targetName, undefined)
     assert.equal(
       (await invitations.command('recipient', { action: 'accept', attempt, id })).status,
       'conflict',

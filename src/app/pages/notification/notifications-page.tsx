@@ -59,11 +59,16 @@ export function NotificationsPage({
         renderWatched={renderWatched}
         lineSettings={lineSettings}
         invitations={
-          <>
-            {!filters.view && <ConversationReviews subject={account.id} />}
-            <AccessInvitations renderAcceptedTarget={renderAcceptedTarget} subject={account.id} />
-          </>
+          <AccessInvitations renderAcceptedTarget={renderAcceptedTarget} subject={account.id} />
         }
+        pendingInvitations={
+          <AccessInvitations
+            renderAcceptedTarget={renderAcceptedTarget}
+            subject={account.id}
+            pendingOnly
+          />
+        }
+        reviews={<ConversationReviews subject={account.id} />}
       />
     </>
   )

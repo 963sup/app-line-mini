@@ -37,7 +37,7 @@ Firestore 保存來源事實。全域清單先由伺服器組合有界來源查�
 
 四個資源清單按 Owner、Repository 和來源 ID 的固定順序接續。每頁重新確認來源讀權，顯示暫時無法讀取的來源與可續讀的範圍。LINE Rich Menu 沿用四個清單的既有網址。
 
-全域頁首提供位置導覽、搜尋、建立、通知與帳戶選單。桌面側欄可收合，手機使用抽屜。Search 的 Ctrl／⌘+K 可從其他頁開啟搜尋，或在 Search 中重新聚焦輸入。Create 以當前 Owner 開啟既有建立表單，來源用例判定建立資格。各頁使用同一登入邊界與依身分隔離的 Query Client。
+全域頁首提供位置導覽、搜尋、建立、通知與帳戶選單。桌面側欄可收合，手機使用抽屜。右上搜尋或 Ctrl／⌘+K 在原頁開啟快速搜尋對話框，沿用 Explore 查詢；明確選取結果才導航，進階搜尋保留 /search 與既有深層連結。在完整搜尋頁的快捷鍵重新聚焦輸入。右上帳戶選單直接開啟本人狀態對話框，不經 Profile；舊 status 參數維持相容。側欄不重複搜尋與通知，Home 下方為 Feed，Explore 位於所有討論之後。Create 以當前 Owner 開啟既有建立表單，來源用例判定建立資格。各頁使用同一登入邊界與依身分隔離的 Query Client。
 
 產品參考涵蓋個人工作起點、通知收件匣、公開探索與 Primer 的位置導覽和操作清單。 [GitHub 個人儀表板](https://github.com/dashboard) · [GitHub 通知](https://docs.github.com/en/subscriptions-and-notifications/concepts/about-notifications) · [GitHub Explore](https://github.com/explore) · [Primer Breadcrumbs](https://primer.style/product/components/breadcrumbs/) · [Primer ActionList](https://primer.style/product/components/action-list/)
 

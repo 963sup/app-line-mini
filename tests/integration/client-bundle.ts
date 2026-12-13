@@ -79,10 +79,13 @@ function absent(label: string, modules: ReadonlySet<string>, excluded: RegExp) {
 const runtime = checkGzip('SPA shell JavaScript', shellKeys, 145_000)
 const sessionRoute = 'src/routes/_mini-app/route.tsx?tsr-split=component'
 const authenticatedShell = 'src/app/layouts/mini-app/mini-app-shell.tsx'
-const guestDependencies = manifest[sessionRoute].dynamicImports?.filter(
-  (key) => key !== authenticatedShell,
+const guestDependencies = ['src/app/features/iam/authorization/index.ts']
+const quickSearch = 'src/routes/_mini-app/-quick-search.tsx'
+assert.deepEqual(
+  new Set(manifest[sessionRoute].dynamicImports),
+  new Set([...guestDependencies, authenticatedShell, quickSearch]),
+  'Session imports must be classified as guest, authenticated, or explicitly user-activated',
 )
-assert.ok(guestDependencies?.length, 'Guest session entry must include identity UI')
 const homeKeys = [
   ...shellKeys,
   sessionRoute,
@@ -97,6 +100,8 @@ const authenticated = checkGzip(
 )
 
 // Inspect emitted module membership, not only filenames or the number of chunks.
+const dialogsOnly =
+  /src\/app\/features\/(?:explore\/search\/quick-search|account\/profile\/status-dialog)\.tsx$|src\/routes\/_mini-app\/-quick-search\.tsx$/
 const interactionOnly =
   /(?:src\/app\/features\/repository\/(?:issue-template\/|issue\/issue-template|repository\/repository-creation-dialog)|src\/app\/features\/account\/achievement\/|src\/app\/features\/conversation\/conversation\/(?:conversation-calendar|digest-settings|expense-evidence-form)|src\/shadcn\/components\/ui\/calendar\.tsx|node_modules\/(?:@tanstack\/(?:react-form|form-core)|react-day-picker)\/)/
 const insightsOnly =
@@ -111,6 +116,7 @@ for (const [label, closure] of [
   ['Session', authenticated],
 ] as const) {
   absent(label, closure.modules, interactionOnly)
+  absent(label, closure.modules, dialogsOnly)
   absent(label, closure.modules, liveOnly)
   absent(label, closure.modules, financeOnly)
   absent(label, closure.modules, insightsOnly)
@@ -139,6 +145,7 @@ const activated = checkGzip(
   true,
 )
 absent('Activated home', activated.modules, interactionOnly)
+absent('Activated home', activated.modules, dialogsOnly)
 
 absent('Activated home', activated.modules, financeOnly)
 absent('Activated home', activated.modules, insightsOnly)

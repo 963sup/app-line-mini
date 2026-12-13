@@ -2,7 +2,7 @@ import type { CursorContinuation, CursorInput } from '../../../core/query/cursor
 export type InboxView = 'inbox' | 'saved' | 'done' | 'subscriptions'
 export type InboxSort = 'newest' | 'oldest'
 export type InboxGroup = 'date' | 'repository'
-export type NotificationPanel = 'settings' | 'watching' | 'subscriptions'
+export type NotificationPanel = 'settings' | 'watching' | 'subscriptions' | 'invitations'
 
 export type NotificationFilters = CursorInput<InboxCursor> & {
   view?: 'saved' | 'done'

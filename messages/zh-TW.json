@@ -1253,6 +1253,7 @@
   "approved": "已批准",
   "rejected": "已拒絕",
   "invitation_management": "邀請管理",
+  "invitation_from": "邀請人：{inviter}",
   "received_invitations": "收到的邀請",
   "share_link": "分享連結",
   "invitee_not_registered": "找不到已註冊的受邀者",

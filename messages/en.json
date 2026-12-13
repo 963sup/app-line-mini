@@ -1253,6 +1253,7 @@
   "approved": "Approved",
   "rejected": "Rejected",
   "invitation_management": "Invitation management",
+  "invitation_from": "Invited by {inviter}",
   "received_invitations": "Received invitations",
   "share_link": "Share link",
   "invitee_not_registered": "Registered invitee not found",

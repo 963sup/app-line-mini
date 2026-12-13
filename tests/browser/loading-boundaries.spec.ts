@@ -29,6 +29,9 @@ test(
       'conversation-calendar.tsx',
       'digest-settings.tsx',
       'insight-chart.tsx',
+      'quick-search.tsx',
+      '-quick-search.tsx',
+      'status-dialog.tsx',
     ])
       expect(source(file), file + ' must not be requested before demand').toBe(false)
     const homeRequests = requests.size

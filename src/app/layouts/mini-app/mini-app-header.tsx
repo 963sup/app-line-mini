@@ -1,5 +1,12 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import type { ReactElement } from 'react'
+import {
+  Suspense,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from 'react'
 import { useHotkey } from '@tanstack/react-hotkeys'
 import { Bell, Plus, Search } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -22,7 +29,11 @@ import {
 export type MiniAppHeaderLinks = {
   pathname: string
   home?: ReactElement
-  search: ReactElement
+  renderSearch: (
+    subject: string,
+    finalFocus: RefObject<HTMLElement | null>,
+    onDismiss: () => void,
+  ) => ReactNode
   notifications: ReactElement
   createRepository?: ReactElement
   createProject?: ReactElement
@@ -59,25 +70,40 @@ export function MiniAppBreadcrumb({
 }
 
 export function MiniAppHeaderActions({
-  search,
+  subject,
+  pathname,
+  renderSearch,
   notifications,
   createRepository,
   createProject,
-  onSearch,
-}: Omit<MiniAppHeaderLinks, 'pathname' | 'home'> & { onSearch: () => void }) {
-  useHotkey('Mod+K', onSearch)
+}: Omit<MiniAppHeaderLinks, 'home'> & { subject: string }) {
+  const [open, setOpen] = useState(false)
+  const searchTrigger = useRef<HTMLButtonElement>(null)
+  useHotkey('Mod+K', () => {
+    if (pathname === '/search' && !open) document.getElementById('search-input')?.focus()
+    else setOpen(true)
+  })
   return (
     <>
       <Button
-        nativeButton={false}
+        ref={searchTrigger}
         variant="outline"
         size="sm"
         aria-label={m.search_workspace()}
-        render={search}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
       >
         <Search data-icon="inline-start" />
         <span className="hidden sm:inline">{m.search_button()}</span>
       </Button>
+      {open && (
+        <Suspense fallback={<span role="status">{m.loading()}</span>}>
+          {renderSearch(subject, searchTrigger, () => {
+            setOpen(false)
+          })}
+        </Suspense>
+      )}
       {(createRepository || createProject) && (
         <DropdownMenu>
           <DropdownMenuTrigger
