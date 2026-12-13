@@ -227,3 +227,49 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.deepEqual(await read.categories(), [])
   assert.equal(await read.detail(1), undefined)
 })
+
+test('announcement category restricts publishing but permits ordinary authorized discussion', async (t) => {
+  const db = firestoreTest(t)
+  const scope = { repositoryId: 'r', ownerId: 'organization:a', subject: 'u', ownerVersion: 1 }
+  await db
+    .doc('accounts/organization:a')
+    .set({ version: 1, members: ['u', 'm'], directOwners: ['u'] })
+  await db.doc('users/u').set({ displayName: 'Owner' })
+  await db.doc('users/m').set({ displayName: 'Member' })
+  await db
+    .doc('repositories/r')
+    .set({ ownerId: 'organization:a', name: 'r', nameKey: 'r', archived: false })
+  const { submit: admin } = firestoreDiscussions(db, scope)
+  const { submit: member, reader } = firestoreDiscussions(db, { ...scope, subject: 'm' })
+  assert.equal(
+    await admin({
+      action: 'create-category',
+      id: 'ann',
+      name: 'Announcements',
+      format: 'announcement',
+    }),
+    true,
+  )
+  const publish = {
+    action: 'start',
+    id: 'post',
+    categoryId: 'ann',
+    title: 'Release',
+    body: 'Ready',
+  } as const
+  assert.equal(await member(publish), false)
+  assert.equal(await admin(publish), true)
+  assert.equal(await admin(publish), true)
+  assert.equal((await reader.categories())[0]?.format, 'announcement')
+  assert.equal((await reader.detail(1))?.question, false)
+  assert.equal(
+    await member({ action: 'comment', id: 'c', discussionId: 'post', body: 'Thanks' }),
+    true,
+  )
+  assert.equal(
+    await admin({ action: 'answer', discussionId: 'post', commentId: 'c', version: 1 }),
+    false,
+  )
+  await db.doc('accounts/organization:a').update({ version: 2, directOwners: [] })
+  assert.equal(await admin({ ...publish, id: 'new' }), false)
+})

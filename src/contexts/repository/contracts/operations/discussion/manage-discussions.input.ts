@@ -26,7 +26,8 @@ export function parseManageDiscussionsInput(
   }
   if (action === 'create-category') {
     const { format } = resourceFields(input, ['format'])
-    if (format !== 'question' && format !== 'open') throw new Error('無效討論形式')
+    if (format !== 'question' && format !== 'open' && format !== 'announcement')
+      throw new Error('無效討論形式')
     return { ...scope, action, id: id('id'), name: text('name', 128), format }
   }
   if (action === 'start')

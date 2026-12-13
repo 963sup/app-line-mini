@@ -241,6 +241,11 @@ export function firestoreDiscussions(
           counter,
         )
         if (category.get('repositoryId') !== repositoryId) return false
+        const format = category.get('format')
+        if (format !== 'open' && format !== 'question' && format !== 'announcement') return false
+        // Announcements require current repository write access; comments retain ordinary read access.
+        if (format === 'announcement' && !(await repositories.scope(transaction, scope, 'write')))
+          return false
         if (record.exists)
           return (
             record.get('repositoryId') === repositoryId &&
@@ -264,7 +269,7 @@ export function firestoreDiscussions(
           createdAt: now,
           collaborationRevision: 1,
           lastActivityAt: now,
-          ...initialDiscussionState(category.get('format')),
+          ...initialDiscussionState(format),
         } satisfies Discussion)
         return publish(
           transaction,

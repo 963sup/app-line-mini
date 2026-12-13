@@ -1,6 +1,10 @@
 import type { CommentRevision } from '../../../../domain/repository/comment-history.ts'
 import type { CommentReaction } from '../../../../contracts/index.ts'
-export type DiscussionCategory = { id: string; name: string; format: 'open' | 'question' }
+export type DiscussionCategory = {
+  id: string
+  name: string
+  format: 'open' | 'question' | 'announcement'
+}
 export type DiscussionSummary = {
   id: string
   number: number

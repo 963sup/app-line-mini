@@ -23,7 +23,7 @@ const listOutput = v.union([
       v.object({
         id: v.string(),
         name: v.string(),
-        format: v.picklist(['open', 'question']),
+        format: v.picklist(['open', 'question', 'announcement']),
       }),
     ),
     discussions: v.array(v.object(summary)),

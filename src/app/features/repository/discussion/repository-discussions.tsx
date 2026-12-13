@@ -594,7 +594,12 @@ export function RepositoryDiscussions({
                             action: 'create-category',
                             id,
                             name: String(f.get('name')),
-                            format: f.get('format') === 'question' ? 'question' : 'open',
+                            format:
+                              f.get('format') === 'announcement'
+                                ? 'announcement'
+                                : f.get('format') === 'question'
+                                  ? 'question'
+                                  : 'open',
                           }),
                           close,
                         )
@@ -616,6 +621,9 @@ export function RepositoryDiscussions({
                             <NativeSelectOption value="question">
                               {m.questions_answers()}
                             </NativeSelectOption>
+                            <NativeSelectOption value="announcement">
+                              {m.announcements()}
+                            </NativeSelectOption>
                           </NativeSelect>
                         </Field>
                         <Button size="sm" variant="default" disabled={save.isPending} type="submit">
@@ -626,7 +634,7 @@ export function RepositoryDiscussions({
                   )}
                 </DiscussionFormPanel>
               )}
-              {categories.length ? (
+              {categories.some((c) => canManage || c.format !== 'announcement') ? (
                 !archived && (
                   <DiscussionFormPanel label="New discussion">
                     {(close) => (
@@ -656,13 +664,19 @@ export function RepositoryDiscussions({
                               key={selectedCategory?.id}
                               required
                               name="category"
-                              defaultValue={selectedCategory?.id}
+                              defaultValue={
+                                selectedCategory?.format === 'announcement' && !canManage
+                                  ? undefined
+                                  : selectedCategory?.id
+                              }
                             >
-                              {categories.map((c) => (
-                                <NativeSelectOption key={c.id} value={c.id}>
-                                  {c.name}
-                                </NativeSelectOption>
-                              ))}
+                              {categories
+                                .filter((c) => canManage || c.format !== 'announcement')
+                                .map((c) => (
+                                  <NativeSelectOption key={c.id} value={c.id}>
+                                    {c.name}
+                                  </NativeSelectOption>
+                                ))}
                             </NativeSelect>
                           </Field>
                           <Field>
@@ -714,6 +728,8 @@ export function RepositoryDiscussions({
                               ?.name
                           }
                         </span>
+                        {categories.find((c) => c.id === discussion.categoryId)?.format ===
+                          'announcement' && <span>{m.announcements()}</span>}
                         <span>{discussion.closed ? m.closed() : m.open()}</span>
                       </p>
                     </li>

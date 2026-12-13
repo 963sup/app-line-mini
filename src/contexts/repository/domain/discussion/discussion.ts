@@ -9,7 +9,9 @@ export type DiscussionChange =
   | { action: 'close' | 'reopen' | 'clear-answer'; version: number }
   | { action: 'answer'; version: number; commentId: string }
 
-export function initialDiscussionState(format: 'open' | 'question'): DiscussionState {
+export function initialDiscussionState(
+  format: 'open' | 'question' | 'announcement',
+): DiscussionState {
   return { version: 1, closed: false, question: format === 'question', answerId: null }
 }
 
