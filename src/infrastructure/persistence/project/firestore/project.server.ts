@@ -54,6 +54,7 @@ import {
   canLinkRepository,
   changeFieldDefinition,
   defaultStatusField,
+  taskDraftFields,
   initialFieldValues,
   projectFieldValues,
   sameFieldOption,
@@ -62,10 +63,14 @@ import {
 } from '../../../../contexts/project/contracts/persistence.ts'
 import type {
   FieldWriter,
+  PreparePersonalTaskDraft,
   ProjectFieldDefinition,
   ProjectFieldValue,
 } from '../../../../contexts/project/contracts/persistence.ts'
-import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import {
+  firestoreTransaction,
+  withFirestoreTransactionScope,
+} from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { projectRepositoryLinks } from '../../../../infrastructure/persistence/project/firestore/repository-links.server.ts'
 import { FieldPath, type Firestore, type Transaction } from 'firebase-admin/firestore'
 import type { ProjectListEntry } from '../../../../contexts/project/contracts/persistence.ts'
@@ -423,6 +428,50 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         transaction.delete(ref)
         return true
       })
+    },
+    /** Same-Owner personal Task handover joins the existing attempt, retaining the source receipt. */
+    preparePersonalTaskDraft(scope: TransactionScope, subject: string): PreparePersonalTaskDraft {
+      return async (task, intent) => {
+        const handles = firestoreTransaction(scope)
+        if (handles.db !== db) throw Error('Project task transfer transaction mismatch')
+        const transaction = handles.transaction
+        const project = projects.doc(intent.projectId)
+        const record = await read(intent.projectId, transaction)
+        if (!record || record.ownerId !== subject) return
+        const itemId = key('personal-task-draft', subject, task.id)
+        const reference = project.collection('items').doc(itemId)
+        const existing = (await transaction.get(reference)).data() as
+          ProjectItemDocument | undefined
+        if (task.movedTo) {
+          if (
+            task.movedTo.itemId !== itemId ||
+            !existing ||
+            (existing.kind === 'draft' && existing.deleted)
+          )
+            return
+          if (
+            existing.kind === 'issue' &&
+            !(await readVisibleIssueSource(scope, existing.issueId, subject))
+          )
+            return
+          return { itemId }
+        }
+        if (record.lifecycle?.closed || existing) return
+        const fields = (await queryDocuments(transaction, project.collection('fields'))).map(
+          (doc) => doc.data() as ProjectFieldDefinition,
+        )
+        const fieldValues = taskDraftFields(fields, intent)
+        if (!fieldValues) return
+        return {
+          itemId,
+          commit: () =>
+            transaction.create(reference, {
+              kind: 'draft',
+              title: task.title,
+              fieldValues,
+            } satisfies ProjectItemDocument),
+        }
+      }
     },
     createDraft(subject: string, scope: Scope): CreateDraft {
       return async ({ projectId, title, requestId }) => {

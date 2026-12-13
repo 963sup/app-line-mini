@@ -2,8 +2,10 @@ import {
   changeProjectTask,
   type ProjectTaskCommand,
   type ProjectTask,
+  matchesTaskMove,
+  type TaskMoveIntent,
 } from '../../../domain/task/task.ts'
-import type { ProjectTaskStore } from '../../ports/out/task/task-store.ts'
+import type { ProjectTaskStore, PreparePersonalTaskDraft } from '../../ports/out/task/task-store.ts'
 
 type RepositoryAccess = { canManage: boolean; archived: boolean }
 
@@ -23,9 +25,10 @@ export async function manageProjectTask(
   const current = await store.read()
   if (current === null) return { status: 'forbidden' } as const
   if (command.action === 'read')
-    return current && current.deletedAt === undefined
+    return current && current.deletedAt === undefined && !current.movedTo
       ? ({ status: 'ok', record: current } as const)
       : ({ status: 'not-found' } as const)
+  if (current?.movedTo) return { status: 'not-found' } as const
   if (
     !current &&
     (command.action === 'edit' ||
@@ -56,6 +59,7 @@ type DirectTaskIntent = TaskScope &
     | { action: 'complete'; id: string }
     | { action: 'reopen'; id: string }
     | { action: 'delete'; id: string }
+    | ({ action: 'move-to-project'; id: string; repositoryId?: undefined } & TaskMoveIntent)
   )
 type RepositoryTaskScope = { ownerId: string; repositoryId: string; ownerGeneration: number }
 type TaskPage = { records: ProjectTask[]; nextCursor: string | null }
@@ -93,12 +97,14 @@ export async function operateDirectTask(
     personalList(ownerId: string, cursor?: string): Promise<TaskPage>
     repositoryList(scope: RepositoryTaskScope, cursor?: string): Promise<TaskPage>
     personalStore(ownerId: string, id: string): ProjectTaskStore
+    preparePersonalTaskDraft: PreparePersonalTaskDraft
     repositoryStore(scope: RepositoryTaskScope & { id: string }): ProjectTaskStore
   },
 ) {
   const { action, ownerId, repositoryId } = input
   async function write(access: RepositoryAccess, store: ProjectTaskStore) {
-    if (input.action === 'list') throw Error('List is not a task command')
+    if (input.action === 'list' || input.action === 'move-to-project')
+      throw Error('Not a direct task command')
     const command: ProjectTaskCommand =
       input.action === 'create'
         ? { action: 'create', task: { id: input.id, title: input.title, dueOn: input.date } }
@@ -114,6 +120,12 @@ export async function operateDirectTask(
     const owner = await ports.personalAccess(ownerId)
     if (!owner?.canManage) return { status: 'forbidden' } as const
     if (action === 'list') return taskPage(await ports.personalList(ownerId, input.cursor), true)
+    if (action === 'move-to-project')
+      return movePersonalTask(
+        input,
+        ports.personalStore(ownerId, input.id),
+        ports.preparePersonalTaskDraft,
+      )
     return write(
       { canManage: owner.canManage, archived: false },
       ports.personalStore(ownerId, input.id),
@@ -131,4 +143,34 @@ export async function operateDirectTask(
   if (action === 'list')
     return taskPage(await ports.repositoryList(scope, input.cursor), eligibility.canWrite)
   return write(access, ports.repositoryStore({ ...scope, id: input.id }))
+}
+
+/** A named handover, not a copy or a bulk migration. The caller provides one atomic attempt. */
+async function movePersonalTask(
+  intent: TaskMoveIntent & { id: string },
+  store: ProjectTaskStore,
+  prepare: PreparePersonalTaskDraft,
+) {
+  const task = await store.read()
+  if (!task) return { status: 'not-found' } as const
+  if (task.id !== intent.id || !matchesTaskMove(task, intent))
+    return { status: 'conflict' } as const
+  const destination = await prepare(task, intent)
+  if (!destination) return { status: 'conflict' } as const
+  if (task.movedTo) {
+    return destination.itemId === task.movedTo.itemId && !destination.commit
+      ? ({ status: 'ok', itemId: destination.itemId } as const)
+      : ({ status: 'conflict' } as const)
+  }
+  if (!destination.commit) return { status: 'conflict' } as const
+  destination.commit()
+  store.save({
+    ...task,
+    movedTo: {
+      projectId: intent.projectId,
+      dateFieldId: intent.dateFieldId,
+      itemId: destination.itemId,
+    },
+  })
+  return { status: 'ok', itemId: destination.itemId } as const
 }

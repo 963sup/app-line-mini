@@ -26,3 +26,5 @@
 欄位更新／刪除以 Project 管理資格與定義版本提交，保持 Option ID，拒絕跨 Project、退役寫入、過期版本或選項引用失效。欄位退役後重讀 active／archived Item 不披露該值，舊建立請求不能復活欄位。驗收案例見同一欄位 Emulator 測試及 [正式專案操作](../../../tests/e2e/project-collaboration.spec.ts)。
 
 單選預設值與明示移除選項／週期沿用 project.field.create、project.field.update，驗收新項目套用、既有項目不回填、退役引用清空、同意圖重送及 ID 禁止重用：[欄位整合案例](tests/integration/project-field/manage-fields.test.ts)。
+
+[個人待辦移交](contracts/operations/task/task.contract.ts) 以既有 Task RPC 操作、同一 UnitOfWork 及兩端目前事實提交；[交易與重送驗收](../../../tests/integration/context-activation.test.ts) · [Tools → Project 瀏覽器驗收](../../../tests/e2e/project-collaboration.spec.ts)。

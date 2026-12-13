@@ -53,6 +53,18 @@ const actions = {
     input: v.object({ ...target, action: v.literal('complete') }),
     output: changed,
   },
+  'move-to-project': {
+    operationId: 'project.task.moveToProject',
+    input: v.object({
+      ...personalTask,
+      action: v.literal('move-to-project'),
+      projectId: id,
+      dateFieldId: v.nullable(id),
+      expectedTitle: title,
+      expectedDate: date,
+    }),
+    output: v.union([v.object({ status: v.literal('ok'), itemId: v.string() }), failure]),
+  },
   reopen: {
     operationId: 'project.task.reopen',
     input: v.object({ ...personalTask, action: v.literal('reopen') }),
@@ -73,6 +85,7 @@ export const contract = {
     actions.create.input,
     actions.edit.input,
     actions.complete.input,
+    actions['move-to-project'].input,
     actions.reopen.input,
     actions.delete.input,
   ]),

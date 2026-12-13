@@ -309,5 +309,33 @@ test(
       '2027-02-03',
     )
     await expect(agenda.getByRole('listitem').filter({ hasText: 'Shared deadline' })).toHaveCount(1)
+
+    // Explicit handover, not a second task copy: use the original deadline in a selected field.
+    await page.goto('/tools/tasks')
+    const personal = page.getByRole('region', { name: '個人待辦', exact: true })
+    await personal.getByRole('button', { name: '建立待辦' }).click()
+    await personal.getByLabel('名稱', { exact: true }).fill('Handover task')
+    await personal.getByLabel('日期', { exact: true }).fill('2027-02-05')
+    await personal.getByRole('button', { name: '建立', exact: true }).click()
+    const row = personal.getByRole('listitem').filter({ hasText: 'Handover task' })
+    await row.getByRole('button', { name: '移入專案', exact: true }).click()
+    const move = personal.getByRole('region', { name: '移入專案', exact: true })
+    await move.getByLabel('目標專案').selectOption({ label: title })
+    await expect(move.getByRole('button', { name: '確認移入' })).toBeDisabled()
+    await move.getByLabel('期限欄位').selectOption({ label: 'Launch' })
+    await move.getByRole('button', { name: '確認移入' }).click()
+    await expect(row).toHaveCount(0)
+    await page.reload()
+    await expect(personal).not.toContainText('Handover task')
+    await page
+      .getByLabel('專案', { exact: true })
+      .getByRole('link', { name: title, exact: true })
+      .click()
+    const moved = page.getByRole('region', { name: '所有項目', exact: true })
+    await expect(moved.getByRole('row', { name: /Handover task/ })).toHaveCount(1)
+    await expect(moved.getByRole('button', { name: 'Handover task：Launch' })).toHaveText(
+      '2027-02-05',
+    )
+    await expect(moved.getByRole('button', { name: 'Handover task：Status' })).toHaveText('Todo')
   },
 )

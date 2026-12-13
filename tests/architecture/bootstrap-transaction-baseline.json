@@ -8,7 +8,6 @@
   "bootstrap/operations/line-messaging/conversation-digest.server.ts": 6,
   "bootstrap/operations/line-messaging/line-conversation.server.ts": 10,
   "bootstrap/operations/line-messaging/line-group-notifications.server.ts": 2,
-  "bootstrap/operations/project/task/task.server.ts": 2,
   "bootstrap/operations/schedule/appointment.server.ts": 4,
   "bootstrap/operations/schedule/calendar-entry/calendar-entry.server.ts": 2
 }

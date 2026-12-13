@@ -8,6 +8,31 @@ export type ProjectTask = {
   assigneeLabel?: string | null
   completedAt?: number
   deletedAt?: number
+  /** Terminal handover receipt; this source no longer accepts task commands. */
+  movedTo?: TaskMoveTarget & { itemId: string }
+}
+
+export type TaskMoveTarget = { projectId: string; dateFieldId: string | null }
+export type TaskMoveIntent = TaskMoveTarget & { expectedTitle: string; expectedDate: string | null }
+
+/** Only the current, unassigned and uncompleted personal task can be handed over without losing facts. */
+export function matchesTaskMove(task: ProjectTask, intent: TaskMoveIntent) {
+  return (
+    task.deletedAt === undefined &&
+    task.completedAt === undefined &&
+    task.assigneeLabel == null &&
+    task.title.trim() === task.title &&
+    task.title.length > 0 &&
+    task.title.length <= 512 &&
+    task.title === intent.expectedTitle &&
+    (task.dueOn ?? null) === intent.expectedDate &&
+    (intent.expectedDate === null
+      ? intent.dateFieldId === null
+      : intent.dateFieldId !== null && isCalendarDay(intent.expectedDate)) &&
+    (!task.movedTo ||
+      (task.movedTo.projectId === intent.projectId &&
+        task.movedTo.dateFieldId === intent.dateFieldId))
+  )
 }
 
 export type ProjectTaskCommand =
@@ -29,6 +54,7 @@ export function changeProjectTask(
   current: ProjectTask | undefined,
   command: Exclude<ProjectTaskCommand, { action: 'read' }>,
 ): ProjectTask | undefined {
+  if (current?.movedTo) return
   if (current?.deletedAt !== undefined) return command.action === 'delete' ? current : undefined
   if (command.action === 'delete') return current && { ...current, deletedAt: command.now }
   if (command.action === 'reopen') {

@@ -32,6 +32,7 @@ const labels: Record<string, () => string> = {
   個人報銷: m.tool_personal_reimbursement,
   個人報銷審核: m.tool_personal_reimbursement_review,
   個人待辦: m.personal_tasks,
+  移入專案: m.move_task_to_project,
   個人積分帳戶: m.tool_personal_points_accounts,
   個人行程: m.personal_schedule,
   個人貢獻: m.tool_personal_contributions,

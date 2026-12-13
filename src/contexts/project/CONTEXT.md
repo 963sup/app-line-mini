@@ -1,7 +1,7 @@
 # Project
 
 
-Tools 的工作項目沿用 Project Item 具名操作，日期與週期由同一專案讀取投影。獨立 ProjectTask 仍按原契約保存完成時間、重開及確認事項；未核定資料移交，不把它自動改寫成 Draft Issue。
+Tools 的工作項目沿用 Project Item 具名操作，日期與週期由同一專案讀取投影。獨立 ProjectTask 仍按原契約保存完成時間、重開及確認事項；不自動改寫歷史資料。本人可明示移交一筆未完成、未指派的個人待辦至同 Owner 的開啟 Project；原待辦終止異動，目的 Draft Issue 保存名稱、明示 Date Field 與 Todo 規劃狀態。其他待辦保留原契約。
 核心子域「工作規劃與協作」。以專案的項目身分組織工作，保存草稿、收錄、視圖及導覽關係。Repository 提供來源 Issue、可見性與正式建立命令。欄位、迭代及專案角色依下方交付表評估。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
 儲存庫的 Projects 區提供 Views 與 Projects 入口。Views 由 Project 的既有可見專案清單衍生，僅列出與目前儲存庫連結的專案視圖，開啟時使用既有 Project 視圖路由。[視圖列表](../../app/features/project/repository-link/repository-project-links.tsx) · [儲存庫入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/views/route.tsx)

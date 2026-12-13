@@ -2012,5 +2012,9 @@
   "standalone_tasks_explanation": "保留不屬於 Project Item 或 Issue 的個人規劃事項。",
   "standalone_calendar_tool": "獨立行程與日期事項",
   "standalone_reminders_tool": "獨立提醒",
-  "standalone_announcements_tool": "獨立發布公告"
+  "standalone_announcements_tool": "獨立發布公告",
+  "move_task_to_project": "移入專案",
+  "move_task_explanation": "移交至選定的個人 Project 草稿，原待辦將停止異動。僅未完成、未指派且目的欄位可保留原事實的待辦可移交。",
+  "move_task_date_field": "期限欄位",
+  "confirm_move_task": "確認移入"
 }

@@ -11,7 +11,11 @@ export type { SetVisibility } from '../application/ports/out/project/set-visibil
 export type { WriteRepositoryLink } from '../application/ports/out/repository-link/manage-repository-links.ts'
 export type { ProjectViewSummary } from '../domain/project-view/project-view.ts'
 export { canLinkRepository } from '../domain/repository-link/repository-link.ts'
-export type { ProjectTaskStore } from '../application/ports/out/task/task-store.ts'
+export { taskDraftFields } from '../domain/project-item/project-item.ts'
+export type {
+  ProjectTaskStore,
+  PreparePersonalTaskDraft,
+} from '../application/ports/out/task/task-store.ts'
 export type { ProjectTask } from '../domain/task/task.ts'
 export type { FieldWriter } from '../application/ports/out/project-field/manage-fields.ts'
 export type {

@@ -1145,7 +1145,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
       resources: [
         panel(
           '個人待辦',
-          ['清單', '建立', '編輯', '完成', '重新開啟', '刪除'],
+          ['清單', '建立', '編輯', '完成', '重新開啟', '刪除', '移入專案'],
           <TaskList scope={{ subject, ownerId: subject }} />,
         ),
         panel(

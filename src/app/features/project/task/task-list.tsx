@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
@@ -7,7 +7,12 @@ import { failureText } from '@/app/feedback/failure-text'
 import { run } from '../../../../routes/functions/project/task/task.functions'
 import type { TaskRequest } from '../../../../contexts/project/contracts/operations/task/task.contract'
 
+import { projectKeys } from '../query-keys'
 import { taskListOptions } from './task-query'
+
+const MoveTaskForm = lazy(async () => ({
+  default: (await import('./move-task-form')).MoveTaskForm,
+}))
 
 type Scope = Pick<TaskRequest, 'subject' | 'ownerId' | 'repositoryId'>
 type Write = Exclude<TaskRequest, { action: 'list' }>
@@ -19,15 +24,24 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
   const key = options.queryKey
   const personal = scope.repositoryId === undefined
   const [editing, setEditing] = useState<{ id: string; row?: TaskRow }>()
+  const [moving, setMoving] = useState<TaskRow>()
   const list = useInfiniteQuery(options)
   const write = useMutation({
     mutationFn: async (data: Write) => {
       const result = await run({ data })
       if (result.status !== 'ok') throw result
     },
-    onSuccess: () => setEditing(undefined),
-    onSettled: async () => {
-      await Promise.all([cache.invalidateQueries({ queryKey: key }), onChanged?.()])
+    onSuccess: () => {
+      setEditing(undefined)
+      setMoving(undefined)
+    },
+    onSettled: async (_result, _error, command) => {
+      await Promise.all([
+        cache.invalidateQueries({ queryKey: key }),
+        onChanged?.(),
+        command.action === 'move-to-project' &&
+          cache.invalidateQueries({ queryKey: projectKeys.list(scope.subject, scope.ownerId) }),
+      ])
     },
   })
   if (list.isPending) return <p role="status">{m.loading_tasks()}</p>
@@ -38,7 +52,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
   return (
     <div className="grid min-w-0 gap-3">
       {write.isError && <p role="alert">{failureText(write.error)}</p>}
-      {canWrite && !editing && (
+      {canWrite && !editing && !moving && (
         <Button
           variant="outline"
           onClick={() => {
@@ -112,7 +126,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={!!editing || write.isPending}
+                    disabled={!!editing || !!moving || write.isPending}
                     onClick={() => {
                       write.reset()
                       setEditing({ id: row.id, row })
@@ -123,18 +137,45 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
                   <Button
                     size="sm"
                     variant="outline"
-                    disabled={!!editing || write.isPending}
+                    disabled={!!editing || !!moving || write.isPending}
                     onClick={() => write.mutate({ ...scope, id: row.id, action: 'complete' })}
                   >
                     {personal ? m.done_zh() : m.close_issue()}
                   </Button>
                 </>
               )}
+              {canWrite && personal && !row.completed && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={!!editing || !!moving || write.isPending}
+                  onClick={() => {
+                    write.reset()
+                    setMoving(row)
+                  }}
+                >
+                  {m.move_task_to_project()}
+                </Button>
+              )}
+              {moving?.id === row.id && (
+                <Suspense fallback={<p role="status">{m.loading_project_list()}</p>}>
+                  <MoveTaskForm
+                    subject={scope.subject}
+                    row={moving}
+                    busy={write.isPending}
+                    onMove={(command) => write.mutate(command)}
+                    onCancel={() => {
+                      setMoving(undefined)
+                      write.reset()
+                    }}
+                  />
+                </Suspense>
+              )}
               {canWrite && personal && row.completed && (
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!!editing || write.isPending}
+                  disabled={!!editing || !!moving || write.isPending}
                   onClick={() =>
                     write.mutate({
                       ...scope,
@@ -151,7 +192,7 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
                 <Button
                   size="sm"
                   variant="outline"
-                  disabled={!!editing || write.isPending}
+                  disabled={!!editing || !!moving || write.isPending}
                   onClick={() =>
                     write.mutate({
                       ...scope,

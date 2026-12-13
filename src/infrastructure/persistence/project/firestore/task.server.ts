@@ -1,3 +1,5 @@
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { documentIdPage } from '../../firestore/document-id-page.server.ts'
 import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
@@ -82,7 +84,21 @@ export async function listUserTasks(
   return {
     records: page.documents
       .map((doc) => doc.data().value as ProjectTask)
-      .filter((task) => task.deletedAt === undefined),
+      .filter((task) => task.deletedAt === undefined && !task.movedTo),
     nextCursor: page.nextCursor,
+  }
+}
+
+/** Bind legacy and handover operations to the caller's single native transaction attempt. */
+export function directTaskOperations(scope: TransactionScope) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return {
+    personalList: (ownerId: string, cursor?: string) =>
+      listUserTasks(db, transaction, ownerId, cursor),
+    repositoryList: (target: Parameters<typeof listNativeTasks>[2], cursor?: string) =>
+      listNativeTasks(db, transaction, target, cursor),
+    personalStore: (ownerId: string, id: string) => userTaskStore(db, transaction, ownerId, id),
+    repositoryStore: (target: Parameters<typeof projectTaskStore>[2]) =>
+      projectTaskStore(db, transaction, target),
   }
 }

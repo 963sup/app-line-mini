@@ -1,3 +1,10 @@
+import * as v from 'valibot'
+import { performTask } from '../../src/bootstrap/operations/project/task/task.server.ts'
+import {
+  contract as taskContract,
+  type TaskRequest,
+} from '../../src/contexts/project/contracts/operations/task/task.contract.ts'
+import { firestoreProjects } from '../../src/bootstrap/dependencies/project/firestore/project.server.ts'
 import { performCalendarEntry } from '../../src/bootstrap/operations/schedule/calendar-entry/calendar-entry.server.ts'
 import { nativeTools } from '../../src/bootstrap/operations/tools/native.server.ts'
 import assert from 'node:assert/strict'
@@ -254,6 +261,129 @@ test('Tools 個人待辦能完成、重新開啟及刪除，且限制為本人',
   assert.equal((await nativeTools(owner, { ...target, action: 'delete' }, db)).status, 'ok')
   assert.notEqual((await nativeTools(owner, create, db)).status, 'ok')
   assert.deepEqual(await list(), [])
+})
+
+test('personal task handover atomically retires the old authority and creates one authorized Draft Issue', async (t) => {
+  const db = firestoreTest(t)
+  const projects = firestoreProjects(db)
+  const subject = owner.subject
+  await Promise.all([
+    db.doc('users/' + subject).set({ displayName: 'Owner' }),
+    db.doc('users/' + reader.subject).set({ displayName: 'Reader' }),
+  ])
+  assert.ok(await projects.create(subject, 'p', 'Planning'))
+  assert.ok(await projects.create(subject, 'q', 'Other planning'))
+  assert.ok(await projects.create(reader.subject, 'foreign', 'Private'))
+  const date = { id: 'due', name: 'Due', kind: 'date', options: [], version: 1 }
+  await db.doc('projects/p/fields/due').set(date)
+  await db.doc('projects/p/fields/status').update({ defaultOptionId: 'done' })
+  const base = { subject, ownerId: subject, id: 'task' }
+  const create = { ...base, action: 'create', title: 'Original task', date: '2027-02-01' } as const
+  const move = {
+    ...base,
+    action: 'move-to-project',
+    projectId: 'p',
+    dateFieldId: 'due',
+    expectedTitle: create.title,
+    expectedDate: create.date,
+  } as const
+  const run = async (input: TaskRequest, actor = owner) =>
+    v.parse(
+      taskContract.outputFor(input),
+      await performTask(actor, v.parse(taskContract.input, input), db),
+    )
+  const list = () => run({ subject, ownerId: subject, action: 'list' })
+  assert.equal((await run(create)).status, 'ok')
+  assert.equal(v.safeParse(taskContract.input, { ...move, repositoryId: 'r' }).success, false)
+  assert.equal((await run({ ...move, subject: reader.subject }, reader)).status, 'not-found')
+  assert.equal((await run(move, reader)).status, 'forbidden')
+  for (const rejected of [
+    { ...move, projectId: 'foreign' },
+    { ...move, projectId: 'missing' },
+    { ...move, dateFieldId: 'status' },
+    { ...move, dateFieldId: null },
+    { ...move, expectedTitle: 'Stale' },
+    { ...move, expectedDate: '2027-03-01' },
+  ])
+    assert.equal((await run(rejected)).status, 'conflict')
+  assert.equal((await db.collection('projects/p/items').get()).size, 0)
+  const before = await list()
+  assert.ok('rows' in before && before.rows.length === 1)
+  const [first, replay] = await Promise.all([run(move), run(move)])
+  assert.ok(first.status === 'ok' && 'itemId' in first)
+  assert.deepEqual(first, replay)
+  const itemId = first.itemId
+  const after = await list()
+  assert.ok('rows' in after && after.rows.length === 0)
+  const [project] = await projects.list(subject, subject, undefined, { projectNumber: 1 })
+  assert.deepEqual(project?.items, [
+    {
+      id: itemId,
+      kind: 'draft',
+      title: create.title,
+      fieldValues: [
+        { fieldId: 'status', value: 'todo', version: 1 },
+        { fieldId: 'due', value: create.date, version: 1 },
+      ],
+    },
+  ])
+  assert.equal((await db.collection('projectTasks').get()).size, 1)
+  assert.equal((await db.collection('projects/p/items').get()).size, 1)
+  assert.notEqual((await run(create)).status, 'ok')
+  assert.notEqual((await run({ ...base, action: 'complete' })).status, 'ok')
+  assert.notEqual((await run({ ...base, action: 'reopen' })).status, 'ok')
+  assert.notEqual((await run({ ...base, action: 'delete' })).status, 'ok')
+  assert.equal((await run({ ...move, projectId: 'q' })).status, 'conflict')
+  const write = projects.writeDraft({ ownerId: subject, ownerVersion: null })
+  assert.equal(
+    await write({
+      action: 'edit',
+      projectId: 'p',
+      itemId,
+      expectedVersion: 0,
+      title: 'Only draft changes',
+      body: '',
+    }),
+    true,
+  )
+  assert.deepEqual(await run(move), first)
+  assert.equal(await write({ action: 'delete', projectId: 'p', itemId, expectedVersion: 1 }), true)
+  assert.equal((await run(move)).status, 'conflict')
+  const [final] = await projects.list(subject, subject, undefined, { projectNumber: 1 })
+  assert.deepEqual(final?.items, [])
+  assert.notEqual((await run(create)).status, 'ok')
+})
+
+test('handover refuses completed tasks, closed projects and competing destinations without partial writes', async (t) => {
+  const db = firestoreTest(t)
+  const projects = firestoreProjects(db)
+  const subject = owner.subject
+  await db.doc('users/' + subject).set({ displayName: 'Owner' })
+  await projects.create(subject, 'a', 'First')
+  await projects.create(subject, 'b', 'Second')
+  const run = (input: TaskRequest) => performTask(owner, input, db)
+  const base = { subject, ownerId: subject, id: 'open' }
+  const create = { ...base, action: 'create', title: 'Open', date: null } as const
+  const move = {
+    ...base,
+    action: 'move-to-project',
+    projectId: 'a',
+    dateFieldId: null,
+    expectedTitle: 'Open',
+    expectedDate: null,
+  } as const
+  assert.equal((await run(create)).status, 'ok')
+  assert.equal((await run({ ...base, action: 'complete' })).status, 'ok')
+  assert.equal((await run(move)).status, 'conflict')
+  assert.equal((await run({ ...base, action: 'reopen' })).status, 'ok')
+  assert.equal(await projects.setClosed(subject, 'a', true, 0), true)
+  assert.equal((await run(move)).status, 'conflict')
+  assert.equal(await projects.setClosed(subject, 'a', false, 1), true)
+  const outcomes = await Promise.all([run(move), run({ ...move, projectId: 'b' })])
+  assert.deepEqual(outcomes.map((x) => x.status).sort(), ['conflict', 'ok'])
+  const [a, b] = await projects.list(subject, subject)
+  assert.equal((a?.items.length ?? 0) + (b?.items.length ?? 0), 1)
+  assert.equal((await db.collection('projectTasks').get()).size, 1)
 })
 
 test('Tools 原生入口核對主體、來源隔離與歸屬世代', async (t) => {

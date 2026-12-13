@@ -2012,5 +2012,9 @@
   "standalone_tasks_explanation": "Personal planning items that do not belong to Project Items or Issues.",
   "standalone_calendar_tool": "Standalone appointments and date items",
   "standalone_reminders_tool": "Standalone reminders",
-  "standalone_announcements_tool": "Standalone published announcements"
+  "standalone_announcements_tool": "Standalone published announcements",
+  "move_task_to_project": "Move to Project",
+  "move_task_explanation": "Move to the selected personal Project as a draft issue. The original task will no longer be editable. Only open, unassigned tasks with a valid destination Status and date field can be moved.",
+  "move_task_date_field": "Deadline field",
+  "confirm_move_task": "Confirm move"
 }
