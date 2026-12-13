@@ -257,17 +257,18 @@ test('帳戶選單開啟狀態、建立可分享 Gist 並刊登贊助頁', async
   await menu.click()
   await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([
     'Local developer',
-    'Set status',
-    'Profile',
-    'Repositories',
-    'Stars',
-    'Gists',
-    'Points',
-    'Organizations',
-    'Enterprises',
-    'Sponsors',
-    'Settings',
-    'Sign out',
+    '設定狀態',
+    '個人檔案',
+    '儲存庫',
+    '星標',
+    '程式碼片段',
+    '積分',
+    '組織',
+    '企業',
+    '贊助',
+    '設定',
+    '介面語言',
+    '登出',
   ])
   await page.getByRole('menuitem', { name: '設定狀態', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Edit status' })).toBeVisible()

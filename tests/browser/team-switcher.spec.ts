@@ -164,11 +164,13 @@ for (const width of [390, 1280]) {
       await expect(drawer).toBeHidden()
     }
     for (const [menu, name, path, id] of [
-      ['Organizations', '北區組織', '/organizations/', org],
-      ['Enterprises', enterpriseName, '/enterprises/', enterprise],
+      ['組織', '北區組織', '/organizations/', org],
+      ['企業', enterpriseName, '/enterprises/', enterprise],
     ]) {
       await page.getByRole('button', { name: '帳戶選單' }).click()
-      await page.getByRole('menuitem', { name: menu, exact: true }).press('ArrowRight')
+      const submenu = page.getByRole('menuitem', { name: menu, exact: true })
+      await expect(submenu).toBeVisible()
+      await submenu.press('ArrowRight')
       await page
         .getByRole('menuitem', { name, exact: true })
         .and(page.locator('a[href^="' + path + encodeURIComponent(id) + '?"]'))
@@ -232,7 +234,7 @@ for (const width of [390, 1280]) {
             path + encodeURIComponent(id) + '?' + new URLSearchParams({ workspace: id }),
           )
         }
-        await page.getByText('設定', { exact: true }).click()
+        await page.getByRole('tab', { name: '設定', exact: true }).click()
         await page.getByLabel('名稱', { exact: true }).fill(name + ' 更新')
         await page.getByRole('button', { name: '儲存名稱' }).click()
         await expect(page.getByRole('heading', { name: name + ' 更新', exact: true })).toBeVisible()

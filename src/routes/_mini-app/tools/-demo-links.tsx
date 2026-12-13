@@ -96,7 +96,7 @@ export function DemoRoute({
                     <Link
                       to="/repositories/$ownerId/$repositoryId/settings"
                       params={{ ownerId: organizationId, repositoryId }}
-                      search={{ workspace: organizationId }}
+                      search={{ workspace: organizationId, panel: 'integrations' }}
                     >
                       {m.view_line_group_binding()}
                     </Link>
