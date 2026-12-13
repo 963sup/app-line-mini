@@ -66,6 +66,7 @@ export { observeVisit } from '../application/commands/traffic/observe-visit.ts'
 export {
   manageManualWorkflow,
   executeManualWorkflow,
+  triggerAutomaticWorkflow,
 } from '../application/commands/actions/manual-workflow.ts'
 export type { WorkflowCommand } from '../application/ports/out/actions/manual-workflow.ts'
 

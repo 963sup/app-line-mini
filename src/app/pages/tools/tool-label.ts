@@ -3,6 +3,7 @@ import * as m from '@/app/i18n/generated/messages.js'
 // Legacy resource names are stable merge keys; localize only their presentation, never Operation IDs.
 const labels: Record<string, () => string> = {
   'Actions 執行紀錄': m.actions_run_records,
+  設定觸發條件: m.save_workflow_triggers,
   'Demo 資源': m.demo_resources,
   'Issue 模板': m.issue_template,
   'LINE 圖文選單': m.tool_line_rich_menu,

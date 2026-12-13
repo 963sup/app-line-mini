@@ -1,8 +1,12 @@
-import type { ManualRun } from '../../../../domain/actions/manual-workflow.ts'
+import type {
+  ManualRun,
+  WorkflowTriggerConfiguration,
+} from '../../../../domain/actions/manual-workflow.ts'
 import type { VersionScope, VersionAccess, VersionState } from '../version-control/store.ts'
 export type WorkflowCommand = VersionScope & { requestId: string } & (
     | { action: 'dispatch'; branch: string; expectedHeadCommitId: string }
     | { action: 'enable' | 'disable' }
+    | { action: 'configureTriggers'; expectedVersion: number; daily: boolean; issueClosed: boolean }
     | { action: 'cancel' | 'rerun'; runId: string; expectedAttempt: number }
   )
 export type WorkflowResult =
@@ -16,11 +20,13 @@ export type WorkflowReceipt = {
 export type WorkflowTransaction = {
   access(subject: string): Promise<(VersionAccess & { enabled: boolean }) | undefined>
   state(): Promise<VersionState | undefined>
+  configuration(): Promise<WorkflowTriggerConfiguration | undefined>
   run(id: string): Promise<ManualRun | undefined>
   receipt(): Promise<WorkflowReceipt | undefined>
   save(plan: {
     run?: ManualRun
     enabled?: boolean
+    configuration?: WorkflowTriggerConfiguration
     receipt?: WorkflowReceipt
     queue?: 'enqueue' | 'remove'
   }): void

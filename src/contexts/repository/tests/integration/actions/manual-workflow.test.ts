@@ -7,7 +7,11 @@ import {
   firestoreManualWorkflow,
   readManualWorkflow,
   retryManualWorkflows,
+  triggerDueWorkflows,
 } from '../../../../../bootstrap/dependencies/repository/firestore/manual-workflow.server.ts'
+import { firestoreIssues } from '../../../../../bootstrap/dependencies/repository/firestore/issue.server.ts'
+import { repositoryEventSubscribers } from '../../../../../bootstrap/events/repository-event-bus.server.ts'
+import { firestoreEventBus } from '../../../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { firestoreVersionControl } from '../../../../../bootstrap/dependencies/repository/firestore/version-control.server.ts'
 import {
   firestoreActionRuns,
@@ -157,4 +161,120 @@ test('manual inventory workflow retains pinned input, real artifacts, queue canc
     (await send(command({ action: 'rerun', runId, expectedAttempt: 3 }))).status,
     'not-found',
   )
+})
+
+test('daily and closure triggers use one current Owner grant and pinned default snapshot', async (t) => {
+  const db = firestoreTest(t),
+    repositoryId = randomUUID(),
+    ownerId = 'owner',
+    subject = ownerId
+  const scope = { repositoryId, ownerId, subject }
+  const repo = db.doc('repositories/' + repositoryId)
+  await db.doc('users/' + subject).set({ displayName: 'Owner' })
+  await db.doc('users/writer').set({ displayName: 'Writer' })
+  await repo.set({
+    ownerId,
+    name: 'work',
+    nameKey: 'work',
+    archived: false,
+    directRoles: [{ uid: 'writer', role: 'write' }],
+  })
+  const digest = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).digest('hex')
+  const init = { ...scope, requestId: randomUUID(), action: 'initialize' } as const
+  const initial = await manageVersionControl(
+    subject,
+    init,
+    firestoreVersionControl(db, init, init.requestId),
+    { id: randomUUID(), at: Date.now(), fingerprint: digest(init) },
+  )
+  assert.ok(initial.status === 'ok' && initial.commitId)
+  const send = async (input: WorkflowCommand, at = Date.now() - 1000) =>
+    manageManualWorkflow(
+      input.subject,
+      v.parse(contract.input, input),
+      firestoreManualWorkflow(db, repositoryId, input.subject, input.requestId),
+      {
+        id: digest([repositoryId, input.subject, input.requestId]),
+        at,
+        fingerprint: digest(input),
+      },
+    )
+  const configure = {
+    ...scope,
+    requestId: randomUUID(),
+    action: 'configureTriggers',
+    expectedVersion: 0,
+    daily: true,
+    issueClosed: true,
+  } as const
+  assert.equal((await send({ ...configure, subject: 'writer' })).status, 'forbidden')
+  assert.equal((await send(configure)).status, 'ok')
+  assert.equal((await send(configure)).status, 'ok')
+  assert.equal((await send({ ...configure, requestId: randomUUID() })).status, 'conflict')
+  const settings = await readManualWorkflow(db, subject, ownerId, repositoryId)
+  assert.ok(settings.status === 'ok')
+  assert.equal(settings.triggers.version, 1)
+  const slot = settings.triggers.nextAt
+  assert.ok(slot)
+  const runs = repo.collection('actionRuns')
+  const visible = async () => {
+    const result = v.parse(
+      runContract.output,
+      await readActionRuns(
+        subject,
+        { ownerId, repositoryId, runId: null },
+        firestoreActionRuns(db),
+      ),
+    )
+    assert.ok(result.status === 'ok')
+    return result.runs
+  }
+  assert.equal(await triggerDueWorkflows(db, slot - 1), 0)
+  assert.equal((await visible()).length, 0)
+  assert.deepEqual(
+    await Promise.all([triggerDueWorkflows(db, slot), triggerDueWorkflows(db, slot)]),
+    [0, 0],
+  )
+  const scheduled = (await visible())[0]
+  assert.ok(scheduled && 'attempts' in scheduled)
+  assert.equal(scheduled.trigger.type, 'schedule')
+  assert.equal(scheduled.trigger.commitId, initial.commitId)
+  assert.equal(scheduled.conclusion, 'success')
+  assert.equal(scheduled.trigger.occurredAt, slot)
+  assert.deepEqual(scheduled.attempts[0]?.artifact, {
+    commitId: initial.commitId,
+    documents: 0,
+    characters: 0,
+  })
+  const issues = firestoreIssues(db).commands(
+    { id: repositoryId, ownerId, subject: 'writer', ownerVersion: null },
+    firestoreEventBus(db, repositoryEventSubscribers),
+  )
+  const issue = await issues.create(randomUUID(), 'Close me')
+  assert.ok(issue)
+  assert.ok(await issues.change(issue.id, 1, { action: 'close', reason: 'completed' }))
+  const automatic = (await visible()).find((run) => run.trigger.type === 'issue.closed')
+  assert.ok(automatic && 'attempts' in automatic)
+  assert.equal(automatic.trigger.actorId, subject)
+  assert.equal(automatic.trigger.sourceActorId, 'writer')
+  assert.equal(automatic.conclusion, 'success')
+  assert.equal(await firestoreEventBus(db, repositoryEventSubscribers).retryPending(), 0)
+  assert.equal((await visible()).length, 2)
+  const disable = { ...scope, requestId: randomUUID(), action: 'disable' } as const
+  assert.equal((await send(disable)).status, 'ok')
+  assert.equal(await triggerDueWorkflows(db, slot + 86400000), 0)
+  const nextIssue = await issues.create(randomUUID(), 'Closed while disabled')
+  assert.ok(nextIssue)
+  assert.ok(await issues.change(nextIssue.id, 1, { action: 'close', reason: 'completed' }))
+  assert.equal((await visible()).length, 2)
+  assert.equal((await send({ ...scope, action: 'enable', requestId: randomUUID() })).status, 'ok')
+  const current = await readManualWorkflow(db, subject, ownerId, repositoryId)
+  assert.ok(current.status === 'ok' && current.triggers.nextAt)
+  await repo.update({ ownerId: 'new-owner', ownerGeneration: 1 })
+  assert.equal(await triggerDueWorkflows(db, current.triggers.nextAt), 0)
+  assert.equal(
+    (await runs.get()).docs.filter((doc) => doc.get('workflow') === 'snapshot-inventory').length,
+    2,
+  )
+  assert.equal((await repo.get()).get('snapshotWorkflowTriggers.nextAt'), null)
 })

@@ -29,6 +29,16 @@ export const workflowActions = {
     operationId: 'repository.workflow.disable',
     input: v.strictObject({ ...scope, action: v.literal('disable') }),
   },
+  configureTriggers: {
+    operationId: 'repository.workflow.configureTriggers',
+    input: v.strictObject({
+      ...scope,
+      action: v.literal('configureTriggers'),
+      expectedVersion: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+      daily: v.boolean(),
+      issueClosed: v.boolean(),
+    }),
+  },
   cancel: {
     operationId: 'repository.actionRun.cancel',
     input: v.strictObject({ ...scope, action: v.literal('cancel'), ...attempt }),
@@ -45,6 +55,7 @@ export const workflowCommandSchema = {
     workflowActions.dispatch.input,
     workflowActions.enable.input,
     workflowActions.disable.input,
+    workflowActions.configureTriggers.input,
     workflowActions.cancel.input,
     workflowActions.rerun.input,
   ]),

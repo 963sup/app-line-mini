@@ -50,7 +50,10 @@ const manualRun = v.object({
   workflow: v.literal('snapshot-inventory'),
   workflowVersion: v.literal(1),
   trigger: v.object({
-    type: v.literal('workflow_dispatch'),
+    type: v.picklist(['workflow_dispatch', 'schedule', 'issue.closed']),
+    configurationVersion: v.optional(v.number()),
+    sourceEventId: v.optional(id),
+    sourceActorId: v.optional(id),
     id,
     repositoryId: id,
     actorId: id,

@@ -1,3 +1,4 @@
+import { triggerIssueClosureWorkflow } from '../dependencies/repository/firestore/manual-workflow.server.ts'
 import { collaborationRoutes } from './repository-collaboration-routes.ts'
 import { receiveRepositoryCollaboration } from '../operations/notification/receive-collaboration.server.ts'
 import { receiveIssueEdited } from '../operations/notification/receive-issue-edited.server.ts'
@@ -30,6 +31,11 @@ export const repositoryEventSubscribers: RepositoryEventSubscription<Transaction
     type: 'issue.closed',
     handle: recordRepositoryClosureAction,
     recordAttempt: recordRepositoryActionAttempt,
+  },
+  {
+    name: 'repository-snapshot-trigger',
+    type: 'issue.closed',
+    handle: triggerIssueClosureWorkflow,
   },
   {
     name: 'line-group-notification',

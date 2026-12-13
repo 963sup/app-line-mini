@@ -3,12 +3,16 @@ import {
   inventorySnapshot,
   queueRun,
   retryRun,
+  nextWorkflowDay,
+  type WorkflowTriggerConfiguration,
+  type AutomaticWorkflowTrigger,
   type ManualRun,
 } from '../../../domain/actions/manual-workflow.ts'
 import type {
   WorkflowCommand,
   WorkflowResult,
   WorkflowStore,
+  WorkflowTransaction,
 } from '../../ports/out/actions/manual-workflow.ts'
 import type { VersionScope } from '../../ports/out/version-control/store.ts'
 
@@ -23,6 +27,13 @@ export async function manageManualWorkflow(
     const access = await tx.access(subject)
     if (!access?.canRead || access.ownerId !== input.ownerId) return { status: 'not-found' }
     if (!access.canWrite || access.archived) return { status: 'forbidden' }
+    if (
+      (input.action === 'configureTriggers' ||
+        input.action === 'enable' ||
+        input.action === 'disable') &&
+      !access.owner
+    )
+      return { status: 'forbidden' }
     const prior = await tx.receipt()
     if (prior)
       return prior.fingerprint === facts.fingerprint &&
@@ -34,10 +45,46 @@ export async function manageManualWorkflow(
       ownerGeneration: access.ownerGeneration,
       result,
     })
+    if (input.action === 'configureTriggers') {
+      if (!access.owner) return { status: 'forbidden' }
+      const current = await tx.configuration()
+      if ((current?.version ?? 0) !== input.expectedVersion) return { status: 'conflict' }
+      const result = { status: 'ok' } as const
+      tx.save({
+        configuration: {
+          version: input.expectedVersion + 1,
+          actorId: subject,
+          ownerId: access.ownerId,
+          ownerGeneration: access.ownerGeneration,
+          configuredAt: facts.at,
+          daily: input.daily,
+          issueClosed: input.issueClosed,
+          nextAt: input.daily && access.enabled ? nextWorkflowDay(facts.at) : null,
+        },
+        receipt: receipt(result),
+      })
+      return result
+    }
     if (input.action === 'enable' || input.action === 'disable') {
       if (!access.owner) return { status: 'forbidden' }
       const result = { status: 'ok' } as const
-      tx.save({ enabled: input.action === 'enable', receipt: receipt(result) })
+      const config = await tx.configuration()
+      const enabled = input.action === 'enable'
+      const current =
+        config?.ownerId === access.ownerId && config.ownerGeneration === access.ownerGeneration
+      const changed = enabled !== access.enabled && current
+      tx.save({
+        enabled,
+        receipt: receipt(result),
+        ...(changed && {
+          configuration: {
+            ...config,
+            version: config.version + 1,
+            configuredAt: facts.at,
+            nextAt: enabled && config.daily ? nextWorkflowDay(facts.at) : null,
+          },
+        }),
+      })
       return result
     }
     let run: ManualRun | undefined
@@ -75,6 +122,7 @@ export async function manageManualWorkflow(
       else {
         if (!access.enabled) return { status: 'forbidden' }
         const original = await tx.access(existing.trigger.actorId)
+        if (!(await currentAutomaticGrant(tx, existing, original))) return { status: 'forbidden' }
         if (!original?.canWrite || original.ownerGeneration !== access.ownerGeneration)
           return { status: 'forbidden' }
         run = retryRun(existing, subject, facts.at)
@@ -116,6 +164,7 @@ export async function executeManualWorkflow(
     if (
       !original?.canWrite ||
       !requester?.canWrite ||
+      !(await currentAutomaticGrant(tx, run, original)) ||
       original.archived ||
       !original.enabled ||
       original.ownerId !== run.ownerId ||
@@ -150,8 +199,17 @@ export async function readManualWorkflow(subject: string, ownerId: string, store
   return store.transact(async (tx) => {
     const access = await tx.access(subject)
     if (!access || access.ownerId !== ownerId) return { status: 'not-found' } as const
+    const config = await tx.configuration()
+    const current =
+      config?.ownerId === access.ownerId && config.ownerGeneration === access.ownerGeneration
     return {
       status: 'ok',
+      triggers: {
+        version: config?.version ?? 0,
+        daily: current && config.daily,
+        issueClosed: current && config.issueClosed,
+        nextAt: current ? config.nextAt : null,
+      },
       enabled: access.enabled,
       canManage: access.owner && access.canWrite,
       canRun: access.canWrite,
@@ -196,4 +254,119 @@ export async function submitManualWorkflow(
     }
   }
   return result
+}
+
+async function currentAutomaticGrant(
+  tx: WorkflowTransaction,
+  run: ManualRun,
+  access: Awaited<ReturnType<WorkflowTransaction['access']>>,
+) {
+  if (run.trigger.type === 'workflow_dispatch') return true
+  const config = await tx.configuration()
+  return (
+    !!config &&
+    !!access?.owner &&
+    config.actorId === run.trigger.actorId &&
+    config.ownerId === run.ownerId &&
+    config.ownerGeneration === run.ownerGeneration &&
+    config.version === run.trigger.configurationVersion &&
+    (run.trigger.type === 'schedule' ? config.daily : config.issueClosed)
+  )
+}
+
+/** Execute a real pinned snapshot for the due slot or immutable closure fact, once.
+ * The automatic grant is the configuring Owner's authority, never the event actor's.
+ * A missed daily window is coalesced, not replayed repeatedly after recovery.
+ */
+export async function triggerAutomaticWorkflow(
+  repositoryId: string,
+  occurrence:
+    | { type: 'schedule'; now: number }
+    | { type: 'issue.closed'; now: number; id: string; occurredAt: number; actorId: string },
+  store: WorkflowStore,
+  stableId: (key: string) => string,
+) {
+  return store.transact(async (tx) => {
+    const config = await tx.configuration()
+    if (!config) return false
+    let automatic: AutomaticWorkflowTrigger
+    let advance: WorkflowTriggerConfiguration | undefined
+    if (occurrence.type === 'schedule') {
+      if (!config.daily || config.nextAt === null || config.nextAt > occurrence.now) return false
+      automatic = {
+        type: 'schedule',
+        occurredAt: config.nextAt,
+        configurationVersion: config.version,
+      }
+      advance = { ...config, nextAt: nextWorkflowDay(occurrence.now) }
+    } else {
+      if (
+        !config.issueClosed ||
+        occurrence.occurredAt <= config.configuredAt ||
+        occurrence.occurredAt > occurrence.now
+      )
+        return false
+      automatic = {
+        type: 'issue.closed',
+        occurredAt: occurrence.occurredAt,
+        configurationVersion: config.version,
+        sourceEventId: occurrence.id,
+        sourceActorId: occurrence.actorId,
+      }
+    }
+    const access = await tx.access(config.actorId)
+    const grant =
+      access?.owner &&
+      access.canWrite &&
+      access.ownerId === config.ownerId &&
+      access.ownerGeneration === config.ownerGeneration
+    if (!grant || access.archived || !access.enabled) {
+      if (advance) tx.save({ configuration: grant ? advance : { ...advance, nextAt: null } })
+      return false
+    }
+    const id = stableId(
+      automatic.type === 'schedule'
+        ? 'schedule:' + automatic.occurredAt
+        : 'issue.closed:' + automatic.sourceEventId,
+    )
+    if (await tx.run(id)) {
+      if (advance) tx.save({ configuration: advance })
+      return false
+    }
+    const state = await tx.state()
+    const branch = state?.branches.find((b) => b.name === state.defaultBranch)
+    if (!branch) {
+      if (advance) tx.save({ configuration: advance })
+      return false
+    }
+    const run = queueRun({
+      id,
+      repositoryId,
+      actorId: config.actorId,
+      at: occurrence.now,
+      ref: branch.name,
+      commitId: branch.headCommitId,
+      ownerId: config.ownerId,
+      ownerGeneration: config.ownerGeneration,
+      automatic,
+    })
+    // This fixed, bounded job needs no deferred side effect. Its outcome and occurrence receipt
+    // commit with the source delivery acknowledgement or due-slot advance.
+    const artifact = inventorySnapshot(state!.commits, branch.headCommitId)
+    const completed = finishRun(
+      run,
+      1,
+      occurrence.now,
+      artifact
+        ? { conclusion: 'success', startedAt: occurrence.now, artifact }
+        : {
+            conclusion: 'failure',
+            startedAt: occurrence.now,
+            log: 'Pinned snapshot is missing or invalid',
+          },
+    )
+    if (!completed) return false
+    tx.save({ run: completed, ...(advance && { configuration: advance }) })
+    return true
+  })
 }

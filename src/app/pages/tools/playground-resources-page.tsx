@@ -1124,7 +1124,7 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
         ),
         panel(
           'Actions 執行紀錄',
-          ['清單', '明細', '用量'],
+          ['清單', '明細', '用量', '設定觸發條件'],
           repo((selection) => <ActionsOperations selection={selection} />),
         ),
       ],

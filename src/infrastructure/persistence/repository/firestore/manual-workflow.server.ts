@@ -1,10 +1,13 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
-import type { Firestore } from 'firebase-admin/firestore'
+import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ManualRun,
   WorkflowStore,
   WorkflowReceipt,
+  WorkflowTriggerConfiguration,
   VersionState,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import { snapshotWorkflow } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -16,6 +19,7 @@ export function firestoreManualWorkflow(
   repositoryId: string,
   actorId = '',
   requestId = '',
+  atomic?: TransactionScope,
 ): WorkflowStore {
   const repositories = firestoreRepositories(db)
   const repo = db.collection('repositories').doc(repositoryId)
@@ -25,8 +29,8 @@ export function firestoreManualWorkflow(
     .collection('repositoryWorkflowReceipts')
     .doc(stableTupleKey([repositoryId, actorId, requestId]))
   return {
-    transact: (work) =>
-      runFirestoreTransaction(db, async (tx) =>
+    transact: (work) => {
+      const perform = (tx: Transaction) =>
         work({
           access: async (subject) => {
             const scope = await repositories.readableScope(tx, repositoryId, subject)
@@ -41,12 +45,16 @@ export function firestoreManualWorkflow(
               enabled: scope.repository.snapshotWorkflowEnabled !== false,
             }
           },
+          configuration: async () =>
+            (await tx.get(repo)).get('snapshotWorkflowTriggers') as
+              WorkflowTriggerConfiguration | undefined,
           state: async () =>
             (await tx.get(db.collection('repositoryVersionControls').doc(repositoryId))).data() as
               VersionState | undefined,
           run: async (id) => {
             const data = (await tx.get(runs.doc(id))).data()
-            return data?.workflow === snapshotWorkflow && data.trigger?.type === 'workflow_dispatch'
+            return data?.workflow === snapshotWorkflow &&
+              ['workflow_dispatch', 'schedule', 'issue.closed'].includes(data.trigger?.type)
               ? (data as ManualRun)
               : undefined
           },
@@ -54,6 +62,8 @@ export function firestoreManualWorkflow(
           save: (plan) => {
             if (plan.enabled !== undefined)
               tx.update(repo, { snapshotWorkflowEnabled: plan.enabled })
+            if (plan.configuration)
+              tx.update(repo, { snapshotWorkflowTriggers: plan.configuration })
             if (plan.run) {
               tx.set(runs.doc(plan.run.trigger.id), plan.run)
               const item = queue.doc(plan.run.trigger.id)
@@ -67,12 +77,47 @@ export function firestoreManualWorkflow(
             }
             if (plan.receipt) tx.create(receipt, plan.receipt)
           },
-        }),
-      ),
+        })
+      if (atomic) {
+        const handles = firestoreTransaction(atomic)
+        if (handles.db !== db) throw Error('Workflow transaction scope mismatch')
+        return perform(handles.transaction)
+      }
+      return runFirestoreTransaction(db, perform)
+    },
   }
 }
 
 export async function pendingManualWorkflows(db: Firestore) {
   const rows = await db.collection('repositoryWorkflowQueue').orderBy('queuedAt').limit(20).get()
   return rows.docs.map((doc) => doc.data() as { repositoryId: string; runId: string })
+}
+
+/** Only configured due schedules participate; the bounded cron worker revalidates authority. */
+export async function dueWorkflowSchedules(db: Firestore, now: number) {
+  const rows = await db
+    .collection('repositories')
+    .where('snapshotWorkflowTriggers.nextAt', '<=', now)
+    .orderBy('snapshotWorkflowTriggers.nextAt')
+    .limit(60)
+    .get()
+  return rows.docs
+    .filter((doc) => typeof doc.get('snapshotWorkflowTriggers.nextAt') === 'number')
+    .map((doc) => doc.id)
+}
+
+/** Join an event consumer's current attempt; never open a nested transaction. */
+export function firestoreWorkflowForScope(
+  provider: RepositoryProvider,
+  scope: TransactionScope,
+  repositoryId: string,
+) {
+  return firestoreManualWorkflow(
+    provider,
+    firestoreTransaction(scope).db,
+    repositoryId,
+    '',
+    '',
+    scope,
+  )
 }

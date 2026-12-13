@@ -136,6 +136,14 @@ export function RepositoryActions({
                   {settings.data.enabled ? 'Disable workflow' : 'Enable workflow'}
                 </Button>
               )}
+              {settings.data.canManage && (
+                <WorkflowTriggers
+                  key={settings.data.triggers?.version ?? 0}
+                  current={settings.data.triggers}
+                  busy={busy}
+                  onSave={(values) => send({ action: 'configureTriggers', ...values })}
+                />
+              )}
               {settings.data.canRun && settings.data.enabled && (
                 <>
                   {branch ? (
@@ -305,5 +313,56 @@ export function RepositoryActions({
         Refresh runs
       </Button>
     </section>
+  )
+}
+
+/** Trigger changes use an explicit settings revision and the existing confirmed mutation flow. */
+function WorkflowTriggers({
+  current,
+  busy,
+  onSave,
+}: {
+  current?: { version: number; daily: boolean; issueClosed: boolean; nextAt: number | null }
+  busy: boolean
+  onSave: (values: { expectedVersion: number; daily: boolean; issueClosed: boolean }) => void
+}) {
+  const [daily, setDaily] = useState(current?.daily ?? false)
+  const [issueClosed, setIssueClosed] = useState(current?.issueClosed ?? false)
+  return (
+    <form
+      className="grid gap-2 rounded border p-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        onSave({ expectedVersion: current?.version ?? 0, daily, issueClosed })
+      }}
+    >
+      <h4>{m.workflow_triggers()}</h4>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={daily}
+          disabled={busy}
+          onChange={(event) => setDaily(event.target.checked)}
+        />
+        {m.workflow_trigger_daily()}
+      </label>
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={issueClosed}
+          disabled={busy}
+          onChange={(event) => setIssueClosed(event.target.checked)}
+        />
+        {m.workflow_trigger_closed()}
+      </label>
+      {current?.nextAt != null && (
+        <p className="text-xs text-muted-foreground">
+          {m.workflow_next_slot({ time: formatDateTime(current.nextAt) })}
+        </p>
+      )}
+      <Button type="submit" size="sm" variant="outline" disabled={busy}>
+        {m.save_workflow_triggers()}
+      </Button>
+    </form>
   )
 }

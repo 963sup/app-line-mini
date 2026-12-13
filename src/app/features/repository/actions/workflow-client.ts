@@ -1,8 +1,10 @@
+import { run as configureTriggers } from '../../../../routes/functions/repository/actions/configure-workflow-triggers.functions'
 import type { WorkflowCommand } from '../../../../contexts/repository/contracts/client'
 type Result =
   | { status: 'ok'; runId?: string }
   | { status: 'forbidden' | 'not-found' | 'conflict' | 'invalid' | 'limit' | 'unauthenticated' }
 export async function manageWorkflow({ data }: { data: WorkflowCommand }): Promise<Result> {
+  if (data.action === 'configureTriggers') return configureTriggers({ data })
   const root =
     '/api/repositories/' +
     encodeURIComponent(data.ownerId) +

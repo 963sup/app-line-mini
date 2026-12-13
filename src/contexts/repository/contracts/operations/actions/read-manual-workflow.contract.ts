@@ -17,6 +17,14 @@ export const contract = {
     v.object({
       status: v.literal('ok'),
       enabled: v.boolean(),
+      triggers: v.optional(
+        v.object({
+          version: v.number(),
+          daily: v.boolean(),
+          issueClosed: v.boolean(),
+          nextAt: v.nullable(v.number()),
+        }),
+      ),
       canManage: v.boolean(),
       canRun: v.boolean(),
     }),

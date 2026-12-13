@@ -13,11 +13,43 @@ export type WorkflowAttempt = Readonly<{
   log?: string
   artifact?: Inventory
 }>
+/** A repository Owner's explicit grant for the fixed snapshot workflow. */
+export type WorkflowTriggerConfiguration = Readonly<{
+  version: number
+  actorId: string
+  ownerId: string
+  ownerGeneration: number
+  configuredAt: number
+  daily: boolean
+  issueClosed: boolean
+  nextAt: number | null
+}>
+
+/** Match the existing daily UTC 03:00 host cadence; do not promise sub-day precision. */
+export function nextWorkflowDay(after: number): number {
+  const day = 86_400_000
+  const boundary = Math.floor(after / day) * day + 3 * 3_600_000
+  return boundary > after ? boundary : boundary + day
+}
+
+export type AutomaticWorkflowTrigger =
+  | { type: 'schedule'; occurredAt: number; configurationVersion: number }
+  | {
+      type: 'issue.closed'
+      occurredAt: number
+      configurationVersion: number
+      sourceEventId: string
+      sourceActorId: string
+    }
+
 export type ManualRun = Readonly<{
   workflow: typeof snapshotWorkflow
   workflowVersion: 1
   trigger: Readonly<{
-    type: 'workflow_dispatch'
+    type: 'workflow_dispatch' | 'schedule' | 'issue.closed'
+    configurationVersion?: number
+    sourceEventId?: string
+    sourceActorId?: string
     id: string
     repositoryId: string
     actorId: string
@@ -39,6 +71,7 @@ export function queueRun(input: {
   commitId: string
   ownerId: string
   ownerGeneration: number
+  automatic?: AutomaticWorkflowTrigger
 }): ManualRun {
   return {
     workflow: snapshotWorkflow,
@@ -51,6 +84,7 @@ export function queueRun(input: {
       occurredAt: input.at,
       ref: input.ref,
       commitId: input.commitId,
+      ...input.automatic,
     },
     ownerId: input.ownerId,
     ownerGeneration: input.ownerGeneration,

@@ -35,4 +35,4 @@ Commit 是一次不可變的版本化內容 Snapshot；Parent Commit 表示直�
 
 Issue Content Revision 是標題／本文的來源版本；它不是指派、關閉或留言序列。IssueEdited 是實際內容變更成立的來源事實。
 
-Workflow Trigger 是 Workflow 的啟動條件（手動、來源事件或時間為擴展方向），Workflow Run 是實際執行紀錄；不以 Project Iteration 代替觸發。Announcement Format 是 Discussion 的協作公告格式方向，不推定 Content 的撤回規則已移交。
+Workflow Trigger 是 Workflow 的啟動條件（手動、每日時間槽或具名來源結案事件），Workflow Run 是實際執行紀錄；不以 Project Iteration 代替觸發。Announcement Format 是 Discussion 的協作公告格式方向，不推定 Content 的撤回規則已移交。
