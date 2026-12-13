@@ -45,6 +45,8 @@ const item = v.variant('kind', [
     kind: v.literal('draft'),
     id: v.string(),
     title: v.string(),
+    body: v.optional(v.string()),
+    contentVersion: v.optional(v.number()),
     fieldValues: v.optional(v.array(projectFieldValueSchema)),
   }),
   v.object({

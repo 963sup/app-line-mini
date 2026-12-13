@@ -25,3 +25,4 @@ export {
   validFieldValue,
   changeFieldDefinition,
 } from '../domain/project-field/project-field.ts'
+export type { DraftWriter } from '../application/ports/out/project-item/manage-draft.ts'

@@ -9,6 +9,8 @@ interface DraftProjectItem {
   id: string
   kind: 'draft'
   title: string
+  body?: string
+  contentVersion?: number
   fieldValues?: ProjectFieldValue[]
 }
 

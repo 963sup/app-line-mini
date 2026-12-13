@@ -1,6 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { useMemo, type ReactNode } from 'react'
 import { Search } from 'lucide-react'
+import { ManageDraft } from './manage-draft'
 import { ProjectTableView } from '../views/project-table'
 import type { FieldScope } from '../views/project-field-controls'
 import { Input } from '../../../../shadcn/components/ui/input'
@@ -82,6 +83,16 @@ export function ProjectItems({
               <>
                 <h3>{selected.title}</h3>
                 <p>{selected.kind === 'draft' ? m.project_draft() : renderSource(selected)}</p>
+                {selected.kind === 'draft' && selected.body && (
+                  <p className="whitespace-pre-wrap break-words">{selected.body}</p>
+                )}
+                {selected.kind === 'draft' && fieldScope && (
+                  <ManageDraft
+                    key={selected.id + ':' + (selected.contentVersion ?? 0)}
+                    item={selected}
+                    scope={fieldScope}
+                  />
+                )}
                 {selected.kind === 'draft' && renderDraftAction?.(selected.id)}
                 {renderArchive?.(selected.id, Boolean(selectedArchived))}
               </>

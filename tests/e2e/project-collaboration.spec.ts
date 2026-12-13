@@ -32,6 +32,7 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page, baseURL,
   const defaultTable = page.getByRole('region', { name: '所有項目', exact: true })
   await expect(defaultTable.getByRole('table')).toBeVisible()
   await expect(defaultTable.getByRole('columnheader', { name: '項目' })).toBeVisible()
+  await expect(defaultTable.getByRole('columnheader', { name: 'Status' })).toBeVisible()
   await expect(defaultTable.getByLabel('草稿標題')).toBeVisible()
   await expect(page.getByRole('navigation', { name: '專案', exact: true })).toContainText(
     '新增視圖',
@@ -40,6 +41,11 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page, baseURL,
   await page.getByRole('button', { name: '建立草稿' }).click()
   const detail = page.getByRole('complementary', { name: '項目詳情' })
   await expect(detail.getByRole('heading', { name: '獨立規劃' })).toBeVisible()
+  await detail.getByRole('button', { name: '更新草稿' }).click()
+  await detail.getByLabel('草稿內容').fill('Project draft description')
+  await detail.getByRole('button', { name: '儲存草稿' }).click()
+  await expect(detail.getByText('Project draft description', { exact: true })).toBeVisible()
+
   await expect(defaultTable.getByRole('row', { name: /獨立規劃/ })).toBeVisible()
   await defaultTable.getByRole('button', { name: '新增欄位' }).click()
   await page.getByLabel('欄位名稱').fill('Priority')
@@ -107,6 +113,7 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page, baseURL,
   await source.click()
   await expect(page).toHaveURL(/issues\/1$/)
   await expect(page.getByRole('heading', { name: '#1 獨立規劃 · 開啟', exact: true })).toBeVisible()
+  await expect(page.getByText('Project draft description', { exact: true })).toBeVisible()
   await page.goto(draftUrl)
   await page.getByLabel('草稿標題').fill('獨立規劃 Z')
   await page.getByRole('button', { name: '建立草稿' }).click()

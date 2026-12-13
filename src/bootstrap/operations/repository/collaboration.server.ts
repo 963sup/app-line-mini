@@ -93,10 +93,19 @@ export async function createRepositoryIssue(
   target: RepositoryAccessTarget,
   issueId: string,
   title: string,
+  body?: string,
 ): Promise<boolean> {
   const { db, transaction } = firestoreTransaction(scope)
   const { repositoryId: id, ...access } = target
-  return Boolean(await firestoreIssues(db).create(transaction, { id, ...access }, issueId, title))
+  return Boolean(
+    await firestoreIssues(db).create(
+      transaction,
+      { id, ...access },
+      issueId,
+      title,
+      body ? { body } : {},
+    ),
+  )
 }
 
 export function readIssueSource(

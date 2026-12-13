@@ -31,6 +31,7 @@ type ProjectSources = {
     target: RepositoryAccessTarget,
     id: string,
     title: string,
+    body?: string,
   ): Promise<boolean>
   matchesResourceOwnerSnapshot(
     scope: TransactionScope,
@@ -66,6 +67,7 @@ import { FieldPath, type Firestore, type Transaction } from 'firebase-admin/fire
 import type { ProjectListEntry } from '../../../../contexts/project/contracts/persistence.ts'
 import type { ProjectItem } from '../../../../contexts/project/contracts/persistence.ts'
 import type { ProjectViewSummary } from '../../../../contexts/project/contracts/persistence.ts'
+import type { DraftWriter } from '../../../../contexts/project/contracts/persistence.ts'
 import type { CreateDraft } from '../../../../contexts/project/contracts/persistence.ts'
 import type { Conversion } from '../../../../contexts/project/contracts/persistence.ts'
 import type { ManageIssueItems } from '../../../../contexts/project/contracts/persistence.ts'
@@ -78,7 +80,14 @@ type ProjectDocument = Pick<ProjectListEntry, 'number' | 'title' | 'visibility' 
   ownerId: string
 }
 type ProjectItemDocument = (
-  | { kind: 'draft'; title: string; archived?: boolean }
+  | {
+      kind: 'draft'
+      title: string
+      body?: string
+      contentVersion?: number
+      deleted?: true
+      archived?: boolean
+    }
   | { kind: 'issue'; issueId: string; archived?: boolean }
 ) & { fieldValues?: ProjectFieldValue[] }
 type Scope = { ownerId: string; ownerVersion: number | null }
@@ -249,10 +258,15 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                 const target = item.archived ? archivedItems : items
                 const fieldValues = item.fieldValues?.filter(({ fieldId }) => fieldIds.has(fieldId))
                 if (item.kind === 'draft') {
+                  if (item.deleted) continue
                   target.push({
                     id,
                     kind: 'draft',
                     title: item.title,
+                    ...(item.body !== undefined && { body: item.body }),
+                    ...(item.contentVersion !== undefined && {
+                      contentVersion: item.contentVersion,
+                    }),
                     ...(fieldValues && { fieldValues }),
                   })
                   continue
@@ -355,7 +369,13 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
           scope.ownerVersion ?? undefined,
           async (transaction) => {
             const current = await transaction.get(receipt)
-            if (current.exists) return current.get('title') === title
+            if (current.exists) {
+              const item = (await transaction.get(reference)).data() as
+                ProjectItemDocument | undefined
+              return (
+                current.get('title') === title && !!item && !(item.kind === 'draft' && item.deleted)
+              )
+            }
             transaction.create(reference, { kind: 'draft', title } satisfies ProjectItemDocument)
             transaction.create(receipt, { title })
             return true
@@ -363,6 +383,55 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         )
         return created ? id : undefined
       }
+    },
+    writeDraft(scope: Scope): DraftWriter {
+      return (command) =>
+        change(
+          scope.ownerId,
+          command.projectId,
+          scope.ownerVersion ?? undefined,
+          async (transaction) => {
+            const ref = projects.doc(command.projectId).collection('items').doc(command.itemId)
+            const item = (await transaction.get(ref)).data() as ProjectItemDocument | undefined
+            if (item?.kind !== 'draft') return false
+            const version = item.contentVersion ?? 0
+            if (item.deleted)
+              return command.action === 'delete' && version === command.expectedVersion + 1
+            if (
+              command.action === 'edit' &&
+              (command.title.trim() !== command.title ||
+                !command.title ||
+                command.title.length > 512 ||
+                command.body.length > 8192)
+            )
+              return false
+            if (
+              command.action === 'edit' &&
+              version === command.expectedVersion + 1 &&
+              item.title === command.title &&
+              (item.body ?? '') === command.body
+            )
+              return true
+            if (version !== command.expectedVersion) return false
+            if (command.action === 'delete') {
+              // Retain only the identity and revision, not the deleted draft content or field values.
+              transaction.set(ref, {
+                kind: 'draft',
+                title: '',
+                deleted: true,
+                contentVersion: version + 1,
+              } satisfies ProjectItemDocument)
+            } else {
+              if (item.title === command.title && (item.body ?? '') === command.body) return true
+              transaction.update(ref, {
+                title: command.title,
+                body: command.body,
+                contentVersion: version + 1,
+              })
+            }
+            return true
+          },
+        )
     },
     convertDraft(subject: string, projectScope: Scope, repositoryScope: Scope): Conversion {
       return ({ projectId, itemId, repositoryId }) =>
@@ -375,7 +444,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             const reference = project.collection('items').doc(itemId)
             const item = (await transaction.get(reference)).data() as
               ProjectItemDocument | undefined
-            if (!item) return false
+            if (!item || (item.kind === 'draft' && item.deleted)) return false
             const scope = { ...repositoryScope, repositoryId, subject }
             const issueId = key('project-draft', projectId, itemId)
             if (item.kind === 'issue') {
@@ -396,7 +465,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             const link = project.collection('issueLinks').doc(issueId)
             if ((await transaction.get(link)).exists) return false
             const issue = await withFirestoreTransactionScope(db, transaction, (atomic) =>
-              createRepositoryIssue(atomic, scope, issueId, item.title),
+              createRepositoryIssue(atomic, scope, issueId, item.title, item.body),
             )
             if (!issue) return false
             transaction.set(reference, {
@@ -482,7 +551,13 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             )
             const field = fieldSnapshot.data() as ProjectFieldDefinition | undefined
             const item = itemSnapshot.data() as ProjectItemDocument | undefined
-            if (!field || field.retired || !item || !validFieldValue(field, command.value))
+            if (
+              !field ||
+              field.retired ||
+              !item ||
+              (item.kind === 'draft' && item.deleted) ||
+              !validFieldValue(field, command.value)
+            )
               return false
             if (
               item.kind === 'issue' &&
@@ -553,7 +628,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         change(scope.ownerId, projectId, scope.ownerVersion ?? undefined, async (transaction) => {
           const reference = projects.doc(projectId).collection('items').doc(itemId)
           const item = (await transaction.get(reference)).data() as ProjectItemDocument | undefined
-          if (!item) return false
+          if (!item || (item.kind === 'draft' && item.deleted)) return false
           if (item.kind === 'issue') {
             if (
               !(await withFirestoreTransactionScope(db, transaction, (atomic) =>

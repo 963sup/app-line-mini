@@ -10,3 +10,4 @@ export type {
   ProjectFieldKind,
   ProjectFieldValue,
 } from '../domain/project-field/project-field.ts'
+export type { DraftChange } from '../application/ports/out/project-item/manage-draft.ts'

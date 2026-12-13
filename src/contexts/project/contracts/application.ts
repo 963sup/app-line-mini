@@ -27,3 +27,5 @@ export {
 export type { ProjectTask, ProjectTaskCommand } from '../domain/task/task.ts'
 export { manageFields } from '../application/commands/project-field/manage-fields.ts'
 export type { FieldAction } from '../application/ports/out/project-field/manage-fields.ts'
+export { manageDraft } from '../application/commands/project-item/manage-draft.ts'
+export type { DraftChange } from '../application/ports/out/project-item/manage-draft.ts'
