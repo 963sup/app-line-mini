@@ -177,6 +177,7 @@
   "removed_by": "Removed by:",
   "manage_comments": "Manage comments",
   "check_in": "Check in",
+  "check_in_active_elsewhere": "You are checked in at another repository. Check out there before checking in here.",
   "check_out": "Check out",
   "end_utc": "End (UTC)",
   "close_issue": "Close issue",

@@ -57,6 +57,17 @@ scopedTest(
     await checkIn.click()
     await expect(checkOut).toBeEnabled()
     await expect(checkIn).toBeDisabled()
+    const second = await page.request.post('/api/repository/', {
+      headers,
+      data: { ownerId, name: 'activity-' + crypto.randomUUID() },
+    })
+    expect(second.ok()).toBe(true)
+    const { repository: secondRepository } = await second.json()
+    await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + secondRepository.id)
+    await expect(page.getByText('你已在其他儲存庫簽到，請先完成原有簽退。')).toBeVisible()
+    await expect(checkIn).toBeDisabled()
+    await expect(checkOut).toBeDisabled()
+    await page.goto(repositoryPath)
     await page.getByRole('link', { name: '洞察', exact: true }).click()
     await page
       .getByRole('navigation', { name: '儲存庫洞察' })
@@ -120,6 +131,8 @@ scopedTest(
       await page.getByText('活動日曆與參與者', { exact: true }).click()
       await expect(page.getByText('參與者（1）', { exact: false })).toContainText(memberId)
       await expect(page.getByText(/ · 1 次簽到/)).toBeVisible()
+      await memberPage.getByRole('button', { name: '簽退', exact: true }).click()
+      await expect(memberPage.getByRole('button', { name: '簽到', exact: true })).toBeEnabled()
     } finally {
       await memberContext.close()
     }

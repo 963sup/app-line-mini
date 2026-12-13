@@ -177,6 +177,7 @@
   "removed_by": "移除者：",
   "manage_comments": "管理留言",
   "check_in": "簽到",
+  "check_in_active_elsewhere": "你已在其他儲存庫簽到，請先完成原有簽退。",
   "check_out": "簽退",
   "end_utc": "結束（UTC）",
   "close_issue": "結案",

@@ -47,6 +47,7 @@ export type ActivityResult =
       ownerGeneration: number
       canManage: boolean
       current: CheckInSession | null | undefined
+      activeElsewhere: boolean
       sessions: CheckInSession[]
     }
 

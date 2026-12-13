@@ -257,3 +257,98 @@ test('並行封存保留先成立的簽到，封存後禁止新寫入', async (t
     records.docs.map((row) => row.data()),
   )
 })
+
+test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失效來源不改寫歷史', async (t) => {
+  const db = firestoreTest(t)
+  const subject = 'member'
+  const a = { ownerId: 'organization:a', repositoryId: 'repo-a' }
+  const b = { ownerId: a.ownerId, repositoryId: 'repo-b' }
+  const c = { ownerId: 'organization:c', repositoryId: 'repo-c' }
+  for (const ownerId of [a.ownerId, c.ownerId]) {
+    await db.doc('accounts/' + ownerId).set({
+      members: [subject, 'other'],
+      directOwners: [subject],
+      version: 1,
+    })
+  }
+  for (const scope of [a, b, c]) {
+    await db.doc('repositories/' + scope.repositoryId).set({
+      ownerId: scope.ownerId,
+      archived: false,
+    })
+  }
+  const store = firestoreRepositories(db)
+  const bus = firestoreEventBus(db, [])
+  const run = (input: Parameters<typeof activity>[4], actor = subject) =>
+    activity(
+      db,
+      async (tx, { ownerId, repositoryId }) =>
+        checkInAccess(ownerId, await store.permission(tx, repositoryId, actor)),
+      bus,
+      actor,
+      input,
+    )
+  const enter = (scope: typeof a, requestId: string, actor = subject) =>
+    run({ ...scope, action: 'check-in', requestId }, actor)
+  const list = (scope: typeof a) => run({ ...scope, action: 'list' })
+  const history = (scope: typeof a) =>
+    db
+      .doc('repositories/' + scope.repositoryId + '/activityOwners/' + scope.ownerId)
+      .collection('activitySessions')
+  const pointer = db.doc('activeCheckIns/' + subject)
+  const scopes = [a, b, c]
+  const results = await Promise.all(scopes.map((scope) => enter(scope, 'race')))
+  assert.equal(results.filter(({ status }) => status === 'ok').length, 1)
+  const winner = scopes[results.findIndex(({ status }) => status === 'ok')]!
+  const loser = scopes.find((scope) => scope !== winner)!
+  const current = await list(winner)
+  assert.ok('current' in current && current.current)
+  assert.equal(current.activeElsewhere, false)
+  const sessionId = current.current.id
+  assert.deepEqual((await pointer.get()).data(), { ...winner, sessionId, ownerGeneration: 0 })
+  for (const scope of scopes.filter((scope) => scope !== winner)) {
+    const blocked = await list(scope)
+    assert.ok('current' in blocked)
+    assert.equal(blocked.current, null)
+    assert.equal(blocked.activeElsewhere, true)
+    assert.equal((await history(scope).get()).size, 0)
+    assert.equal(
+      (await db.doc('repositories/' + scope.repositoryId).collection('events').get()).size,
+      0,
+    )
+  }
+  const wrong = { ...loser, action: 'check-out', requestId: 'wrong', sessionId } as const
+  assert.equal((await run(wrong)).status, 'conflict')
+  assert.equal((await enter(winner, 'race')).status, 'ok')
+  assert.equal((await enter(loser, 'blocked')).status, 'conflict')
+  const checkout = { ...winner, action: 'check-out', requestId: 'exit', sessionId } as const
+  assert.equal((await run(checkout)).status, 'ok')
+  assert.equal((await pointer.get()).exists, false)
+  assert.equal((await enter(loser, 'after-exit')).status, 'ok')
+  assert.equal((await run(checkout)).status, 'ok')
+  assert.equal((await pointer.get()).get('repositoryId'), loser.repositoryId)
+  const previous = await list(loser)
+  assert.ok('current' in previous && previous.current)
+  const prior = history(loser).doc(previous.current.id)
+  const before = (await prior.get()).data()
+  await db.doc('repositories/' + loser.repositoryId).update({ archived: true })
+  assert.equal((await enter(winner, 'after-archive')).status, 'ok')
+  assert.deepEqual((await prior.get()).data(), before)
+  await db.doc('repositories/' + loser.repositoryId).update({ archived: false })
+  const restored = await list(loser)
+  assert.ok('current' in restored)
+  assert.equal(restored.current, null)
+  assert.equal(restored.activeElsewhere, true)
+  const next = await list(winner)
+  assert.ok('current' in next && next.current)
+  const beforeRevocation = await history(winner).doc(next.current.id).get()
+  const destination = scopes.find((scope) => scope.ownerId !== winner.ownerId)!
+  await db.doc('accounts/' + winner.ownerId).update({
+    members: ['other'],
+    directOwners: ['other'],
+    version: 2,
+  })
+  assert.equal((await enter(destination, 'after-revocation')).status, 'ok')
+  assert.deepEqual((await beforeRevocation.ref.get()).data(), beforeRevocation.data())
+  assert.equal((await pointer.get()).get('repositoryId'), destination.repositoryId)
+})

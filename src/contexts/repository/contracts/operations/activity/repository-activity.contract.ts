@@ -53,6 +53,7 @@ const listOutput = v.union([
     ownerGeneration: v.number(),
     canManage: v.boolean(),
     current: v.union([v.nullable(session), v.undefined()]),
+    activeElsewhere: v.boolean(),
     sessions: v.array(session),
   }),
   failure,

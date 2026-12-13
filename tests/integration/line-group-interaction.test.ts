@@ -126,6 +126,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
     /injected event publication failure/,
   )
   assert.equal((await activity(first.id).get()).size, 0)
+  assert.equal((await db.doc('activeCheckIns/' + actor).get()).exists, false)
   assert.equal((await audit()).length, auditBefore)
   assert.equal((await db.collection('repositories/' + first.id + '/events').get()).size, 0)
   // Force a real Firestore create-precondition failure after the source and audit writes
@@ -190,6 +191,12 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
       },
     ],
   )
+
+  const crossRepository = randomUUID()
+  await send('簽到 ' + second.id, anotherGroup, actor, crossRepository)
+  assert.equal((await audit()).find((row) => row.eventId === crossRepository)?.result, 'conflict')
+  assert.equal((await activity(second.id).get()).size, 0)
+  assert.equal((await db.doc('activeCheckIns/' + actor).get()).get('repositoryId'), first.id)
 
   const [open] = (await activity(first.id).get()).docs
   const delayed = randomUUID()

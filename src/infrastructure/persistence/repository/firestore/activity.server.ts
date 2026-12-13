@@ -6,12 +6,7 @@ import {
   checkOutTime,
   currentCheckIn,
 } from '../../../../contexts/repository/contracts/persistence.ts'
-import type {
-  Firestore,
-  Transaction,
-  DocumentReference,
-  CollectionReference,
-} from 'firebase-admin/firestore'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   CheckInOutEvent,
   ActivityInput,
@@ -31,26 +26,55 @@ const calendarDate = new Intl.DateTimeFormat('en-CA', {
 })
 
 type Access = { canManage: boolean; archived: boolean; ownerGeneration: number }
+type ActivityScope = { ownerId: string; repositoryId: string }
+type AuthorizeActivity = (tx: Transaction, scope: ActivityScope) => Promise<Access | undefined>
 
-/** Read the persisted pointer and its source fact in the same transaction.
- * Missing/corrupt target is distinct from an absent pointer, and cannot be overwritten.
+/** Resolve the sole active pointer and reauthorize its source within the same transaction.
+ * A corrupt pointer is not absence. An ineligible or old-generation source can be replaced
+ * without recording an unobserved checkout. An archived source remains pairable on
+ * restoration unless another eligible check-in has replaced the pointer.
  */
-async function readPointedCheckIn(
+async function readActiveCheckIn(
+  db: Firestore,
   tx: Transaction,
-  active: DocumentReference,
-  sessions: CollectionReference,
+  subject: string,
+  scope: ActivityScope,
+  access: Access,
+  authorize: AuthorizeActivity,
 ) {
-  const pointer = await tx.get(active)
+  const pointer = await tx.get(db.collection('activeCheckIns').doc(subject))
   if (!pointer.exists) return null
-  const id = pointer.get('sessionId')
-  if (typeof id !== 'string' || !id || id.includes('/')) return
-  const session = (await tx.get(sessions.doc(id))).data() as CheckInSession | undefined
-  if (session?.id === id) return session
+  const { ownerId, repositoryId, sessionId, ownerGeneration } = pointer.data() ?? {}
+  if (
+    [ownerId, repositoryId, sessionId].some(
+      (id) => typeof id !== 'string' || !id || id.includes('/'),
+    ) ||
+    !Number.isSafeInteger(ownerGeneration) ||
+    ownerGeneration < 0
+  )
+    return
+  const here = ownerId === scope.ownerId && repositoryId === scope.repositoryId
+  const source = here ? access : await authorize(tx, { ownerId, repositoryId })
+  if (!source || source.ownerGeneration !== ownerGeneration || (!here && source.archived))
+    return null
+  const session = (
+    await tx.get(
+      db
+        .collection('repositories')
+        .doc(repositoryId)
+        .collection('activityOwners')
+        .doc(ownerId)
+        .collection('activitySessions')
+        .doc(sessionId),
+    )
+  ).data() as CheckInSession | undefined
+  if (session?.id !== sessionId || !currentCheckIn(session, subject, ownerGeneration)) return
+  return { here, session }
 }
 
 export function activity(
   db: Firestore,
-  authorize: (tx: Transaction) => Promise<Access | undefined>,
+  authorize: AuthorizeActivity,
   bus: RepositoryEventBus<TransactionScope>,
   subject: string,
   input: ActivityInput,
@@ -59,12 +83,11 @@ export function activity(
   const repository = db.collection('repositories').doc(repositoryId)
   const container = repository.collection('activityOwners').doc(ownerId)
   const sessions = container.collection('activitySessions')
-  const active = container.collection('active').doc(subject)
   if (input.action === 'list' || input.action === 'participation') {
     return runFirestoreTransaction(
       db,
       async (tx) => {
-        const access = await authorize(tx)
+        const access = await authorize(tx, input)
         if (!access) return { status: 'forbidden' } as const
         const member = access.canManage ? input.member : subject
         let visible = member ? sessions.where('subject', '==', member) : sessions
@@ -82,19 +105,16 @@ export function activity(
           }
           return { status: 'ok', participants: [...participants].sort(), calendar } as const
         }
-        const current =
-          currentCheckIn(
-            await readPointedCheckIn(tx, active, sessions),
-            subject,
-            access.ownerGeneration,
-          ) ?? null
+        const active = await readActiveCheckIn(db, tx, subject, input, access, authorize)
+        if (active === undefined) return { status: 'conflict' } as const
         const snapshot = await tx.get(visible.orderBy('checkedInAt', 'desc').limit(50))
         return {
           status: 'ok',
           archived: access.archived,
           ownerGeneration: access.ownerGeneration,
           canManage: access.canManage,
-          current,
+          current: active?.here ? active.session : null,
+          activeElsewhere: Boolean(active && !active.here),
           sessions: snapshot.docs.map((doc) => doc.data() as CheckInSession),
         } as const
       },
@@ -103,9 +123,9 @@ export function activity(
   }
 
   return runFirestoreTransaction(db, async (tx) => {
-    const access = await authorize(tx)
+    const access = await authorize(tx, input)
     if (!access) return { status: 'forbidden' } as const
-    return writeRepositoryActivity(db, tx, access, bus, subject, input)
+    return writeRepositoryActivity(db, tx, access, bus, subject, input, authorize)
   }).then(async (result) => {
     if (result.status === 'ok' && 'event' in result && result.event)
       await bus.dispatch(result.event)
@@ -125,6 +145,7 @@ export async function writeRepositoryActivity(
   bus: RepositoryEventBus<TransactionScope>,
   subject: string,
   input: ActivityWrite,
+  authorize: AuthorizeActivity,
 ) {
   if (
     input.expectedOwnerGeneration !== undefined &&
@@ -135,7 +156,7 @@ export async function writeRepositoryActivity(
   const repository = db.collection('repositories').doc(repositoryId)
   const container = repository.collection('activityOwners').doc(ownerId)
   const sessions = container.collection('activitySessions')
-  const active = container.collection('active').doc(subject)
+  const active = db.collection('activeCheckIns').doc(subject)
   const eventId = stableTupleKey(['activity', repositoryId, ownerId, subject, input.requestId])
   const receipt = container.collection('receipts').doc(eventId)
   const now = Date.now()
@@ -174,14 +195,11 @@ export async function writeRepositoryActivity(
     const status = checkGeofence(radius, distance, location?.accuracy ?? 0)
     if (status) return { status } as const
   }
-  const current = currentCheckIn(
-    await readPointedCheckIn(tx, active, sessions),
-    subject,
-    access.ownerGeneration,
-  )
-  if (current === undefined) return { status: 'conflict' } as const
+  const pointed = await readActiveCheckIn(db, tx, subject, input, access, authorize)
+  if (pointed === undefined) return { status: 'conflict' } as const
+  const current = pointed?.here ? pointed.session : null
   if (input.action === 'check-in') {
-    if (current) return { status: 'conflict' } as const
+    if (pointed) return { status: 'conflict' } as const
     if (!(await tx.get(container)).exists) tx.create(container, { ownerId })
     tx.create(sessions.doc(eventId), {
       id: eventId,
@@ -190,8 +208,13 @@ export async function writeRepositoryActivity(
       ownerGeneration: access.ownerGeneration,
       checkInLocation: input.location ?? null,
     } satisfies CheckInSession)
-    // Replacing a prior-generation pointer does not modify its historical session.
-    tx.set(active, { sessionId: eventId })
+    // Replacing an ineligible source does not modify its historical session.
+    tx.set(active, {
+      ownerId,
+      repositoryId,
+      sessionId: eventId,
+      ownerGeneration: access.ownerGeneration,
+    })
   } else {
     if (!current || (input.sessionId !== undefined && input.sessionId !== current.id))
       return { status: 'conflict' } as const

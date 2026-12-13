@@ -74,7 +74,7 @@ function AuthorizedCheckIn({ ownerId, repositoryId, subject, archived }: CheckIn
         result.status === 'forbidden' ||
         result.status === 'unauthenticated'
       )
-        await client.invalidateQueries({ queryKey: scope })
+        await client.invalidateQueries({ queryKey: scope.slice(0, 2) })
     },
   })
 
@@ -93,6 +93,7 @@ function AuthorizedCheckIn({ ownerId, repositoryId, subject, archived }: CheckIn
   if (!data || data.status !== 'ok' || !('sessions' in data)) return null
   if (change.data?.status === 'forbidden' || change.data?.status === 'unauthenticated') return null
   const current = data.current
+  const activeElsewhere = data.activeElsewhere
   const disabled = archived || change.isPending || data.archived
   const locationErrors = {
     'location-required': m.check_in_location_required(),
@@ -102,7 +103,7 @@ function AuthorizedCheckIn({ ownerId, repositoryId, subject, archived }: CheckIn
   const locationText = m.check_in_location_notice()
 
   const submit = (action: Command['action']) => {
-    if (disabled || (action === 'check-out' ? !current : current)) return
+    if (disabled || activeElsewhere || (action === 'check-out' ? !current : current)) return
     const identity = {
       ownerId,
       repositoryId,
@@ -130,7 +131,7 @@ function AuthorizedCheckIn({ ownerId, repositoryId, subject, archived }: CheckIn
           variant="outline"
           aria-describedby={locationNotice}
           title={locationText}
-          disabled={disabled || Boolean(current)}
+          disabled={disabled || activeElsewhere || Boolean(current)}
           onClick={() => submit('check-in')}
         >
           <LogIn aria-hidden="true" /> {m.check_in()}
@@ -147,6 +148,11 @@ function AuthorizedCheckIn({ ownerId, repositoryId, subject, archived }: CheckIn
           <LogOut aria-hidden="true" /> {m.check_out()}
         </Button>
       </div>
+      {activeElsewhere && (
+        <p role="status" className="text-sm">
+          {m.check_in_active_elsewhere()}
+        </p>
+      )}
       {change.isError && (
         <p role="alert" className="text-sm">
           {failureText(change.error)}

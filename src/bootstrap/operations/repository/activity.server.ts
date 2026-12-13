@@ -21,8 +21,8 @@ export function performActivity(
   const db = adminFirestore()
   return activity(
     db,
-    (tx) =>
-      repositoryActivityAccess({ db, transaction: tx }, input.repositoryId, subject, input.ownerId),
+    (tx, { repositoryId, ownerId }) =>
+      repositoryActivityAccess({ db, transaction: tx }, repositoryId, subject, ownerId),
     events,
     subject,
     input,
@@ -57,5 +57,14 @@ export function recordRepositoryCheckIn(
   input: Parameters<typeof writeRepositoryActivity>[5],
 ) {
   const { db, transaction } = firestoreTransaction(scope)
-  return writeRepositoryActivity(db, transaction, access, events, subject, input)
+  return writeRepositoryActivity(
+    db,
+    transaction,
+    access,
+    events,
+    subject,
+    input,
+    (tx, { repositoryId, ownerId }) =>
+      repositoryActivityAccess({ db, transaction: tx }, repositoryId, subject, ownerId),
+  )
 }
