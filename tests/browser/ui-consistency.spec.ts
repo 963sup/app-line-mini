@@ -48,6 +48,27 @@ test('Fork 與 Finance、Points、Dashboard、Profile、Tools 共用版型，手
   })
   expect(created.ok()).toBe(true)
   const { repository } = await created.json()
+  const first = await page.request.post(
+    '/api/repositories/' +
+      encodeURIComponent(actor.accountId) +
+      '/' +
+      repository.id +
+      '/version-control',
+    {
+      headers: { origin },
+      data: {
+        action: 'push',
+        subject: actor.accountId,
+        requestId: crypto.randomUUID(),
+        branch: 'main',
+        expectedHeadCommitId: null,
+        resourceId: 'fixture',
+        content: 'layout',
+        message: 'First commit',
+      },
+    },
+  )
+  expect(first.ok()).toBe(true)
   const fork =
     '/repositories/' + encodeURIComponent(actor.accountId) + '/' + repository.id + '/fork'
   await page.goto(fork)

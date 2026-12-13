@@ -47,14 +47,13 @@ test('地址允許自由格式，只有明確傳入 null 才能清除', () => {
 
 test('only an untouched automatically provisioned empty root can be discarded', () => {
   const facts = { id: 'root', at: 1 }
-  const initial = initialVersionHistory('repo', 'actor', facts, 'automatic')!
+  const explicit = initialVersionHistory('repo', 'actor', facts)!
+  // Only historical data can contain the old automatic-creation marker.
+  const initial = { ...explicit, creationOnly: true as const }
   assert.equal(initial.branches[0].headCommitId, initial.commits[0].id)
   assert.equal(initial.commits[0].authorId, 'actor')
   assert.equal(canDiscardInitialVersionHistory(initial), true)
-  assert.equal(
-    canDiscardInitialVersionHistory(initialVersionHistory('repo', 'actor', facts, 'explicit')!),
-    false,
-  )
+  assert.equal(canDiscardInitialVersionHistory(explicit), false)
   assert.equal(canDiscardInitialVersionHistory({ ...initial, creationOnly: undefined }), false)
   assert.equal(canDiscardInitialVersionHistory({ ...initial, retiredBranches: ['old'] }), false)
   assert.equal(
@@ -64,5 +63,34 @@ test('only an untouched automatically provisioned empty root can be discarded', 
     }),
     false,
   )
-  assert.equal(initialVersionHistory('repo', '', facts, 'automatic'), undefined)
+  assert.equal(initialVersionHistory('repo', '', facts), undefined)
+})
+
+test('the first content commit creates one main HEAD with no parent or synthetic history', () => {
+  const initial = initialVersionHistory(
+    'repo',
+    'actor',
+    { id: 'first', at: 2 },
+    {
+      resourceId: 'guide',
+      content: 'hello',
+      message: 'Write guide',
+    },
+  )!
+  assert.equal(initial.branches.length, 1)
+  assert.equal(initial.branches[0].name, 'main')
+  assert.equal(initial.branches[0].headCommitId, 'first')
+  assert.equal(initial.commits.length, 1)
+  assert.equal(initial.commits[0].parentId, null)
+  assert.equal(initial.commits[0].message, 'Write guide')
+  assert.deepEqual(initial.commits[0].snapshot, [
+    {
+      kind: 'data',
+      resourceId: 'guide',
+      sourceRepositoryId: 'repo',
+      revisionId: 'first',
+      content: 'hello',
+    },
+  ])
+  assert.equal(canDiscardInitialVersionHistory(initial), false)
 })

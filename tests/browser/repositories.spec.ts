@@ -643,7 +643,7 @@ scopedTest(
             .first(),
         ).toBeVisible()
       else if (['提交', '變更頻率', '關係網路', '衍生儲存庫清單'].includes(section)) {
-        await expect(page.getByText('尚未初始化版本化資料。', { exact: false })).toHaveCount(0)
+        await expect(page.getByText('尚未初始化版本化資料。', { exact: false })).toBeVisible()
         await expect(page.getByRole('link', { name: '開啟版本工作區' })).toBeVisible()
       } else if (section === '社群規範')
         await expect(page.getByRole('link', { name: '管理版本化文件' })).toBeVisible()

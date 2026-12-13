@@ -1,12 +1,12 @@
 import { createBranch, type Branch } from '../branches/branch.ts'
 import { createCommit, type Commit } from '../commits/commit.ts'
 
-/** Construct the same empty root history for new repositories and explicit legacy initialization. */
+/** Initialize a root from an explicit version command, never from container creation. */
 export function initialVersionHistory(
   repositoryId: string,
   authorId: string,
   facts: { id: string; at: number },
-  mode: 'automatic' | 'explicit',
+  first?: { resourceId: string; content: string; message: string },
 ) {
   const commit = createCommit(
     {
@@ -15,8 +15,18 @@ export function initialVersionHistory(
       rootRepositoryId: repositoryId,
       authorId,
       committedAt: facts.at,
-      message: mode === 'automatic' ? 'Initial commit' : 'Initialize versioned data',
-      snapshot: [],
+      message: first?.message ?? 'Initialize versioned data',
+      snapshot: first
+        ? [
+            {
+              kind: 'data',
+              resourceId: first.resourceId,
+              sourceRepositoryId: repositoryId,
+              revisionId: facts.id,
+              content: first.content,
+            },
+          ]
+        : [],
     },
     null,
   )
@@ -38,7 +48,6 @@ export function initialVersionHistory(
     branches: [branch],
     commits: [commit],
     pulls: [],
-    ...(mode === 'automatic' ? { creationOnly: true as const } : {}),
   }
 }
 

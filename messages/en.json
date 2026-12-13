@@ -382,7 +382,7 @@
   "chart_days": "Days displayed in chart",
   "team_role": "Team role",
   "procedure_template_not_saved": "Procedure template not saved.",
-  "legacy_version_init_description": "Versioned data has not been initialized. Create an empty main branch to make commits, create branches and open pull requests. Existing Files and Wiki are unaffected.",
+  "legacy_version_init_description": "This repository has no commits. Add data to create the first commit on main. Existing Files and Wiki are unaffected.",
   "no_issue_contributions": "No issue contributions yet.",
   "no_wiki_pages": "No wiki pages yet.",
   "no_visible_work_relationships": "No visible work relationships yet.",

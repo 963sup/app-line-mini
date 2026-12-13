@@ -382,7 +382,7 @@
   "chart_days": "圖表顯示天數",
   "team_role": "團隊角色",
   "procedure_template_not_saved": "尚未儲存工序模板。",
-  "legacy_version_init_description": "尚未初始化版本化資料。建立空的 main 分支後，即可提交、建立分支及提出 Pull Request；既有 Files 與 Wiki 不受影響。",
+  "legacy_version_init_description": "此儲存庫尚無提交。新增資料即可在 main 建立首次提交；既有 Files 與 Wiki 不受影響。",
   "no_issue_contributions": "尚無 Issue 貢獻。",
   "no_wiki_pages": "尚無 Wiki 頁面。",
   "no_visible_work_relationships": "尚無可見工作關係。",

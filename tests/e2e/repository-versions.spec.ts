@@ -34,10 +34,10 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
     await expect(files).toHaveClass(/resource-list/)
     await expect(files.locator('ul.resource-list')).toHaveCount(0)
   }
-  async function edit(content: string, message: string) {
+  async function edit(content: string, message: string, resourceId = 'guide') {
     await page.getByRole('button', { name: 'Add data' }).click()
     const dialog = page.getByRole('dialog', { name: 'Commit data' })
-    await dialog.getByLabel('Data document ID').fill('guide')
+    await dialog.getByLabel('Data document ID').fill(resourceId)
     await dialog.getByLabel('Data content').fill(content)
     await dialog.getByLabel('Commit message').fill(message)
     await dialog.getByRole('button', { name: 'Commit & push' }).click()
@@ -59,6 +59,12 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   await expect(nav.getByRole('link', { name: '合併請求', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: '衍生儲存庫', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Initialize version control' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: '0 個分支', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: '0 筆提交', exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByRole('link', { name: '0 筆提交', exact: true })).toBeVisible()
+  await edit('Base document', 'First commit', 'base')
+  await expect(page.getByRole('link', { name: '1 筆提交', exact: true })).toBeVisible()
   await page.getByRole('link', { name: '1 個分支' }).click()
   await expect(page).toHaveURL(/\/content\/branches/)
   await page.getByLabel('New branch').fill('draft')
@@ -77,7 +83,8 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   await expect(page.getByRole('button', { name: /Add guide/ })).toBeVisible()
   await branch.selectOption('main')
   await browse()
-  await expect(page.getByText('此版本沒有資料文件。')).toBeVisible()
+  await expect(files.getByText('base', { exact: true })).toBeVisible()
+  await expect(files.getByText('guide', { exact: true })).toHaveCount(0)
   await nav.getByRole('link', { name: '合併請求', exact: true }).click()
   await expect(page).toHaveURL(/\/pulls$/)
   await page.getByRole('combobox', { name: 'Head branch' }).selectOption('draft')
@@ -357,9 +364,22 @@ test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, ba
     expect(response.ok()).toBe(true)
     return response.json()
   }
+  expect((await page.request.get(api + '/branches/main')).status()).toBe(404)
+  const emptyCommits = await page.request.get(api + '/commits')
+  expect(emptyCommits.ok()).toBe(true)
+  expect((await emptyCommits.json()).commits).toEqual([])
+  const first = await write({
+    action: 'push',
+    branch: 'main',
+    expectedHeadCommitId: null,
+    resourceId: 'sample',
+    message: 'initial content',
+    content: 'start',
+  })
   const initial = await page.request.get(api + '/branches/main')
   expect(initial.ok()).toBe(true)
   const { branch: root } = await initial.json()
+  expect(root.headCommitId).toBe(first.commitId)
   const pushed = await write({
     action: 'push',
     branch: 'main',
@@ -465,6 +485,18 @@ test('Insights 多週提交連動、文件移除負軸與雙語圖表', async ({
     await import('../../src/infrastructure/integrations/firebase/admin/firestore/firestore.server.ts')
   const { createCommit } = await import('../../src/contexts/repository/domain/commits/commit.ts')
   const db = adminFirestore()
+  const initialized = await page.request.post(
+    '/api/repositories/' +
+      encodeURIComponent(actor.accountId) +
+      '/' +
+      repository.id +
+      '/version-control',
+    {
+      headers: { origin },
+      data: { action: 'initialize', subject: actor.accountId, requestId: crypto.randomUUID() },
+    },
+  )
+  expect(initialized.ok()).toBe(true)
   const ref = db.collection('repositoryVersionControls').doc(repository.id)
   const state = (await ref.get()).data()!
   const root = { ...state.commits[0], committedAt: Date.now() - 14 * 86_400_000 }

@@ -240,7 +240,7 @@ const actions = {
       ...scope,
       action: v.literal('push'),
       branch,
-      expectedHeadCommitId: id,
+      expectedHeadCommitId: v.nullable(id),
       message: title,
       resourceId: v.pipe(v.string(), v.regex(/^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$/)),
       content: v.nullable(v.pipe(v.string(), v.maxLength(2048))),

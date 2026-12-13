@@ -20,7 +20,6 @@ import {
 } from 'firebase-admin/firestore'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import {
-  initialVersionHistory,
   canDiscardInitialVersionHistory,
   type Repository,
   type VersionState,
@@ -664,13 +663,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
      * Older callers without requestId retain name-conflict behavior. Fork/template use createInTransaction.
      */
     create(repository: Repository, actorId: string, ownerVersion?: number, requestId?: string) {
-      const initial = initialVersionHistory(
-        repository.id,
-        actorId,
-        { id: crypto.randomUUID(), at: Date.now() },
-        'automatic',
-      )
-      if (!initial) return Promise.resolve(false as const)
+      if (!actorId.trim()) return Promise.resolve(false as const)
+      // Check retained history for identity collision, but do not manufacture a commit.
       const history = db.collection('repositoryVersionControls').doc(repository.id)
       const receipt =
         requestId === undefined ? undefined : creations.doc(stableTupleKey([actorId, requestId]))
@@ -699,7 +693,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         if ((await transaction.get(history)).exists) return false as const
         if (!(await this.createInTransaction(transaction, repository, ownerVersion)))
           return false as const
-        transaction.create(history, initial)
         if (receipt) transaction.create(receipt, { repositoryId: repository.id, fingerprint })
         return { id: repository.id, name: repository.name }
       })

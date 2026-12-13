@@ -63,7 +63,7 @@ function fixture(t: Parameters<typeof firestoreTest>[0]) {
   return { db, root, scope, seed, send, command, view, read }
 }
 
-test('new repository atomically provisions its root, rejects duplicate creation and retains used history', async (t) => {
+test('new repository has no history until an authorized first push; concurrent creation and pushes retain exactly one root', async (t) => {
   const db = firestoreTest(t)
   const subject = 'owner'
   const owner = { id: 'organization:org', kind: 'Organization' } as const
@@ -72,49 +72,88 @@ test('new repository atomically provisions its root, rejects duplicate creation 
     .set({ version: 1, members: [subject], directOwners: [subject] })
   await db.doc('users/' + subject).set({ displayName: subject })
   const store = firestoreRepositories(db)
-  const repository = { id: 'new-root', name: 'New root', owner }
+  const repository = { id: randomUUID(), name: 'New root', owner }
+  const duplicateId = randomUUID()
   const results = await Promise.all([
     store.create(repository, subject, 1),
-    store.create({ ...repository, id: 'duplicate-root' }, subject, 1),
+    store.create({ ...repository, id: duplicateId }, subject, 1),
   ])
   assert.equal(results.filter((result) => result === false).length, 1)
   assert.equal(results.filter((result) => result && result.name === repository.name).length, 1)
-  const ids = ['new-root', 'duplicate-root']
-  const states = await Promise.all(ids.map((id) => db.doc('repositoryVersionControls/' + id).get()))
-  const created = states.find((state) => state.exists)!
-  const missing = states.find((state) => !state.exists)!
-  assert.equal((await db.doc('repositories/' + missing.id).get()).exists, false)
+  const created = results.find((result) => result !== false)!
+  assert.ok(created)
+  const missingId = created.id === repository.id ? duplicateId : repository.id
+  assert.equal((await db.doc('repositories/' + missingId).get()).exists, false)
+  const history = db.doc('repositoryVersionControls/' + created.id)
+  assert.equal((await history.get()).exists, false)
+  assert.equal((await db.doc('repositoryVersionControls/' + missingId).get()).exists, false)
   const scope = { subject, ownerId: owner.id, repositoryId: created.id }
   const read = () => readVersionControl(subject, scope, firestoreVersionControl(db, scope))
+  const empty = await read()
+  assert.equal(empty.status, 'ok')
+  assert.equal(empty.defaultBranch, null)
+  assert.deepEqual(empty.branches, [])
+  assert.deepEqual(empty.commits, [])
+  async function send(intent: VersionCommand, actor = subject) {
+    const parsed = v.parse(writeContract.input, intent)
+    return manageVersionControl(
+      actor,
+      parsed,
+      firestoreVersionControl(db, scope, parsed.requestId),
+      {
+        id: randomUUID(),
+        at: Date.now(),
+        fingerprint: createHash('sha256').update(JSON.stringify(parsed)).digest('hex'),
+      },
+    )
+  }
+  const push = {
+    ...scope,
+    requestId: randomUUID(),
+    action: 'push',
+    branch: 'main',
+    expectedHeadCommitId: null,
+    resourceId: 'guide',
+    content: 'first',
+    message: 'Write guide',
+  } as const
+  assert.equal((await send(push, 'other')).status, 'forbidden')
+  assert.equal((await send({ ...push, branch: 'other' })).status, 'conflict')
+  assert.equal((await send({ ...push, expectedHeadCommitId: randomUUID() })).status, 'conflict')
+  assert.equal((await send({ ...push, content: null })).status, 'invalid')
+  assert.equal((await history.get()).exists, false)
+  assert.equal((await db.collection('repositoryVersionReceipts').get()).size, 0)
+  const competing = { ...push, requestId: randomUUID(), content: 'second' }
+  const outcomes = await Promise.all([send(push), send(competing)])
+  assert.deepEqual(outcomes.map((r) => r.status).sort(), ['conflict', 'ok'])
+  const index = outcomes.findIndex((r) => r.status === 'ok')
+  const winning = [push, competing][index]
+  assert.deepEqual(await send(winning), outcomes[index])
+  assert.equal((await send({ ...winning, content: 'changed' })).status, 'conflict')
   const initial = await read()
   assert.equal(initial.status, 'ok')
-  if (initial.status !== 'ok') return
   assert.equal(initial.defaultBranch, 'main')
   assert.equal(initial.branches.length, 1)
   assert.equal(initial.commits.length, 1)
   const [root] = initial.commits
   assert.equal(root.authorId, subject)
   assert.equal(root.parentId, null)
-  assert.deepEqual(root.snapshot, [])
+  assert.equal(root.message, winning.message)
+  assert.deepEqual(root.snapshot, [
+    {
+      kind: 'data',
+      resourceId: winning.resourceId,
+      sourceRepositoryId: created.id,
+      revisionId: root.id,
+      content: winning.content,
+    },
+  ])
   assert.equal(initial.branches[0].headCommitId, root.id)
-  async function send(intent: VersionCommand) {
-    return manageVersionControl(
-      subject,
-      intent,
-      firestoreVersionControl(db, scope, intent.requestId),
-      {
-        id: randomUUID(),
-        at: Date.now(),
-        fingerprint: createHash('sha256').update(JSON.stringify(intent)).digest('hex'),
-      },
-    )
-  }
+  assert.equal((await history.get()).get('creationOnly'), undefined)
   const initialize = { ...scope, requestId: randomUUID(), action: 'initialize' } as const
+  const persisted = (await history.get()).data()
   assert.equal((await send(initialize)).status, 'conflict')
-  assert.deepEqual(
-    (await db.doc('repositoryVersionControls/' + created.id).get()).data(),
-    created.data(),
-  )
+  assert.deepEqual((await history.get()).data(), persisted)
   const fork = {
     ...scope,
     requestId: randomUUID(),

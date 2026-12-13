@@ -22,7 +22,7 @@ export type VersionAccess = {
 export type VersionState = {
   repositoryId: string
   defaultBranch: string
-  /** Present only on an automatically created root before any accepted version command. */
+  /** Legacy marker on pre-change automatically provisioned roots; never written for new repositories. */
   creationOnly?: true
   fork?: Fork
   branches: Branch[]
@@ -73,7 +73,8 @@ export type VersionCommand = VersionScope & { requestId: string } & (
     | {
         action: 'push'
         branch: string
-        expectedHeadCommitId: string
+        /** Null requires an empty repository; a non-null value must match the current HEAD. */
+        expectedHeadCommitId: string | null
         message: string
         resourceId: string
         content: string | null

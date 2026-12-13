@@ -322,9 +322,21 @@ export async function manageVersionControl(
     }
     if (input.action === 'initialize') {
       if (state) return { status: 'conflict' }
-      const initial = initialVersionHistory(input.repositoryId, subject, facts, 'explicit')
+      const initial = initialVersionHistory(input.repositoryId, subject, facts)
       if (!initial) return { status: 'invalid' }
       return save([initial], { status: 'ok', commitId: facts.id })
+    }
+    if (input.action === 'push' && !state) {
+      // A null expected HEAD is an explicit first commit, not a wildcard.
+      if (input.expectedHeadCommitId !== null || input.branch !== 'main')
+        return { status: 'conflict' }
+      if (input.content === null) return { status: 'invalid' }
+      const initial = initialVersionHistory(input.repositoryId, subject, facts, {
+        resourceId: input.resourceId,
+        content: input.content,
+        message: input.message,
+      })
+      return initial ? save([initial], { status: 'ok', commitId: facts.id }) : { status: 'invalid' }
     }
     if (!state) return { status: 'not-found' }
     if (

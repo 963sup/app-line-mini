@@ -194,22 +194,53 @@ function VersionWorkspace({
       }
     />
   )
+  const empty =
+    view.defaultBranch === null && view.branches.length === 0 && view.commits.length === 0
+  const dataDialog = section === 'content' &&
+    view.canWrite &&
+    (empty || (head && !branch?.protected)) && (
+      <Dialog key={(branch?.name ?? 'main') + ':' + (head?.id ?? '')}>
+        <DialogTrigger
+          render={<Button className="ml-auto" disabled={busy} variant="outline" size="sm" />}
+        >
+          <Plus aria-hidden="true" /> Add data
+        </DialogTrigger>
+        <DialogContent className="max-h-[85dvh] overflow-y-auto">
+          <DialogTitle>Commit data</DialogTitle>
+          <DialogDescription>{m.branch_data_edit()}</DialogDescription>
+          <DataEditor branch={branch?.name ?? 'main'} head={head} disabled={busy} send={send} />
+          {status}
+        </DialogContent>
+      </Dialog>
+    )
   if (!branch || !head)
     return (
       <section className="grid gap-3">
         <h2 className="text-lg font-semibold">{heading}</h2>
+        <div className="flex flex-wrap items-center gap-3" aria-label="Version navigation">
+          {empty &&
+            (renderNavigation ? (
+              renderNavigation('main', 0, 0)
+            ) : (
+              <span className="text-sm">0 branches · 0 commits</span>
+            ))}
+          {dataDialog}
+        </div>
         <div className="grid gap-3 ui-panel-spacious">
           <p className="text-sm text-muted-foreground">{m.legacy_version_init_description()}</p>
-          {view.canWrite && (
-            <Button
-              size="sm"
-              variant="default"
-              className="w-fit"
-              disabled={busy}
-              onClick={() => send({ action: 'initialize' })}
-            >
-              Initialize version control
-            </Button>
+          {empty && full && view.canWrite && (
+            <>
+              <DataEditor branch="main" disabled={busy} send={send} />
+              <Button
+                size="sm"
+                variant="outline"
+                className="w-fit"
+                disabled={busy}
+                onClick={() => send({ action: 'initialize' })}
+              >
+                Initialize empty version history
+              </Button>
+            </>
           )}
           {status}
         </div>
@@ -259,21 +290,7 @@ function VersionWorkspace({
           </span>
         )}
         <span className="break-all text-xs text-muted-foreground">HEAD {head.id.slice(0, 8)}</span>
-        {section === 'content' && view.canWrite && !branch.protected && (
-          <Dialog key={branch.name + ':' + head.id}>
-            <DialogTrigger
-              render={<Button className="ml-auto" disabled={busy} variant="outline" size="sm" />}
-            >
-              <Plus aria-hidden="true" /> Add data
-            </DialogTrigger>
-            <DialogContent className="max-h-[85dvh] overflow-y-auto">
-              <DialogTitle>Commit data</DialogTitle>
-              <DialogDescription>{m.branch_data_edit()}</DialogDescription>
-              <DataEditor branch={branch.name} head={head} disabled={busy} send={send} />
-              {status}
-            </DialogContent>
-          </Dialog>
-        )}
+        {dataDialog}
       </div>
       {status}
       {metadataPanel}
@@ -569,22 +586,30 @@ function DataEditor({
   send,
 }: {
   branch: string
-  head: Commit
+  head?: Commit
   disabled: boolean
   send: (intent: Intent) => void
 }) {
   const [resourceId, setResourceId] = useState('')
   const [content, setContent] = useState('')
   const [message, setMessage] = useState('')
-  const existing = head.snapshot.find((entry) => entry.resourceId === resourceId)
+  const snapshot = head?.snapshot ?? []
+  const existing = snapshot.find((entry) => entry.resourceId === resourceId)
   function select(id: string) {
     setResourceId(id)
-    const entry = head.snapshot.find((item) => item.resourceId === id)
+    const entry = snapshot.find((item) => item.resourceId === id)
     setContent(entry?.kind === 'data' ? entry.content : '')
   }
   function submit(e: FormEvent) {
     e.preventDefault()
-    send({ action: 'push', branch, expectedHeadCommitId: head.id, resourceId, content, message })
+    send({
+      action: 'push',
+      branch,
+      expectedHeadCommitId: head?.id ?? null,
+      resourceId,
+      content,
+      message,
+    })
   }
   return (
     <form onSubmit={submit} className="grid gap-2">
@@ -598,9 +623,9 @@ function DataEditor({
           onChange={(e) => select(e.target.value)}
         />
       </label>
-      {head.snapshot.length > 0 && (
+      {snapshot.length > 0 && (
         <div className="flex flex-wrap gap-1">
-          {head.snapshot.map((entry) => (
+          {snapshot.map((entry) => (
             <Button
               type="button"
               size="sm"
@@ -635,7 +660,7 @@ function DataEditor({
         <Button size="sm" variant="default" type="submit" disabled={disabled || !message.trim()}>
           Commit &amp; push
         </Button>
-        {existing && (
+        {existing && head && (
           <Button
             size="sm"
             type="button"
