@@ -1,7 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { RepositoryCreateForm, RepositoryRows, useRepositoryList } from '../../features/repository'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function OwnerRepositoriesPage({
   ownerId,

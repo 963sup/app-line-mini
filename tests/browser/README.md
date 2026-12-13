@@ -8,7 +8,7 @@
 | [issue-views](issue-views.spec.ts)、[issue-relations](issue-relations.spec.ts)、[projects](projects.spec.ts) | 清單、視圖、正式 UI 接線與查詢行為             |
 | [external-tools](external-tools.spec.ts)、[repository-address](repository-address.spec.ts)                   | 外部回應、表單、地圖及互動                     |
 | [profile](profile.spec.ts)、[repositories](repositories.spec.ts)、[team-switcher](team-switcher.spec.ts)     | 資源介面及治理呈現                             |
-| [workspace-navigation](workspace-navigation.spec.ts)                                                         | 導覽、版型、即時更新及現存複合流程             |
+| [mini-app-navigation](mini-app-navigation.spec.ts)                                                         | 導覽、版型、即時更新及現存複合流程             |
 | [playground](playground.spec.ts)、[playground-direct-operations](playground-direct-operations.spec.ts)       | 具名操作的 UI 接線與現存 Demo 驗收             |
 | [rich-menu](rich-menu.spec.ts)                                                                               | 編輯、還原及匯出                               |
 | [build-smoke](build-smoke.spec.ts)、[preview.config.ts](preview.config.ts)                                   | 獨立正式建置預覽                               |

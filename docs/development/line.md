@@ -73,7 +73,7 @@ flowchart LR
 
 ### 公開入口與動態路由
 
-MINI App 端點沿用原路由。Full、Tall、Compact 的 LINE Login Channel 在 LINE Developers Console 各自配置端點，分別帶 `?lineEntry=full`、`?lineEntry=tall`、`?lineEntry=compact`。端點仍可使用站內資源路徑。初始化選用對應的 LIFF ID，官方 URI 由 `miniAppUrl(entry)` 產生。未提供入口提示時預設 MINI App。
+MINI App 端點沿用原路由；根路徑在 LIFF 初始化及 Session 驗證完成後才導向 /home，深層目的地優先。Full、Tall、Compact 的 LINE Login Channel 在 LINE Developers Console 各自配置端點，分別帶 `?lineEntry=full`、`?lineEntry=tall`、`?lineEntry=compact`。端點仍可使用站內資源路徑。初始化選用對應的 LIFF ID，官方 URI 由 `miniAppUrl(entry)` 產生。未提供入口提示時預設 MINI App。
 
 公開入口提示只控制瀏覽器初始化。Token 交換由 LINE 伺服器驗證受信任的 MINI App 或 Login Channel audience。帳戶查詢以 Login Channel 作為 Firebase UID 對應的命名空間。部署驗收須確認既有帳戶記錄使用該 Channel，並在同一 Provider 核對四個入口的 LINE 使用者對應。憑證留在服務端環境。
 

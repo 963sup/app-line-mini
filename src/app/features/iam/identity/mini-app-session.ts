@@ -2,7 +2,10 @@ import { getLocale } from '@/app/i18n/generated/runtime.js'
 import { applyAccountLocale, applyLineLocale } from '@/app/i18n/locale'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { MiniAppAccount } from '../../../../contexts/iam/contracts/client'
-import { miniAppSdk } from '../../../../infrastructure/integrations/line/mini-app/initialize'
+import {
+  hasLiffLaunchParameters,
+  miniAppSdk,
+} from '../../../../infrastructure/integrations/line/mini-app/initialize'
 import { sessionFromLiff } from '../../../../infrastructure/integrations/line/mini-app/session'
 
 function authenticated(
@@ -81,6 +84,8 @@ export async function readPlatformSession() {
 }
 
 async function authenticate(registerWithReferral?: string) {
+  const launch = hasLiffLaunchParameters(new URLSearchParams(window.location.search))
+  if (launch && !sessionStorage.getItem(signedOut)) await miniAppSdk()
   const current = await readPlatformSession()
   if (current.state !== 'login') return current
   const sdk = await miniAppSdk()

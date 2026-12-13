@@ -14,7 +14,7 @@ pages/
 ├── project/
 ├── repository/
 ├── tools/
-└── workspace/
+└── global/
 ```
 
 | 目錄                                               | 畫面範圍                      |
@@ -22,7 +22,7 @@ pages/
 | [account](account/)、[profile](profile/)           | 帳戶、治理、個人資料          |
 | [repository](repository/)、[project](project/)     | 儲存庫與專案畫面              |
 | [explore](explore/)、[notification](notification/) | 搜尋探索與通知                |
-| [workspace](workspace/)                            | 首頁、Dashboard、Feed、Browse |
+| [global](global/)                            | 首頁、Dashboard、Feed、Browse |
 | [tools](tools/)                                    | 正式工具及本機 Playground     |
 
 公開入口為具名 `*-page.tsx` 或現行 `*-overview.tsx`。Page 可保存僅屬該畫面的顯示狀態；URL 與 Loader 由 [頁面 Routes](../../routes/_mini-app/README.md) 管理。共用互動放回 [Feature](../features/README.md)，不在 Page 新增資料讀寫路徑。

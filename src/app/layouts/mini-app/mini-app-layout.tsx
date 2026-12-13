@@ -10,9 +10,9 @@ import {
   useSidebar,
 } from '../../../shadcn/components/ui/sidebar'
 
-import './workspace-layout.css'
+import './mini-app-layout.css'
 
-interface WorkspaceLayoutProps {
+interface MiniAppLayoutProps {
   accountSwitcher: ReactNode
   breadcrumb: ReactNode
   actions: ReactNode
@@ -20,32 +20,32 @@ interface WorkspaceLayoutProps {
   children: ReactNode
 }
 
-export function WorkspaceLayout(props: WorkspaceLayoutProps) {
+export function MiniAppLayout(props: MiniAppLayoutProps) {
   return (
     <SidebarProvider className="flex-col">
-      <WorkspaceFrame {...props} />
+      <MiniAppFrame {...props} />
     </SidebarProvider>
   )
 }
 
-function WorkspaceFrame({
+function MiniAppFrame({
   accountSwitcher,
   breadcrumb,
   actions,
   navigation,
   children,
-}: WorkspaceLayoutProps) {
+}: MiniAppLayoutProps) {
   const { isMobile, setOpenMobile } = useSidebar()
   return (
     <>
-      <header className="workspace-header sticky top-0 z-20 flex min-w-0 items-center gap-2 border-b bg-background px-3 sm:px-4">
+      <header className="mini-app-header sticky top-0 z-20 flex min-w-0 items-center gap-2 border-b bg-background px-3 sm:px-4">
         <SidebarTrigger aria-label={m.toggle_sidebar()} />
         <div className="min-w-0 flex-1">{breadcrumb}</div>
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">{actions}</div>
       </header>
       <div className="flex min-w-0 flex-1">
         <Sidebar
-          className="workspace-sidebar border-r-0"
+          className="mini-app-sidebar border-r-0"
           mobileTitle={m.sidebar_nav()}
           mobileDescription={m.sidebar_description()}
         >

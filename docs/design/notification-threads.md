@@ -17,7 +17,7 @@ Inbox 選取未完成項目，Saved 和 Done 可重疊。以 Thread ID 識別操
 ## 驗收依據
 
 - [領域測試](../../src/contexts/notification/tests/domain/inbox/thread.test.ts)：重送、版本倒序、旗標與訂閱。
-- [瀏覽器測試](../../tests/browser/workspace-navigation.spec.ts)：正式指派到 Inbox、批次收藏／已讀／完成／重開及重整。
+- [瀏覽器測試](../../tests/browser/mini-app-navigation.spec.ts)：正式指派到 Inbox、批次收藏／已讀／完成／重開及重整。
 - [協作投遞驗收](../../tests/integration/repository-collaboration-notifications.test.ts)：跨種類識別、分頁、Watch、參與、審查、重送與撤權。
 - [Emulator 測試](../../tests/integration/notification-inbox.test.ts)：訂閱切換、並行異動、跨接收者拒絕、來源消失及分頁期間排序改變。
 - 使用 [pnpm 驗收入口](../development/pnpm.md#驗收入口) 選擇最小充分檢查；正式環境索引、讀取窗口及來源資料在部署前核對。歷史驗收不代表當前版本通過。

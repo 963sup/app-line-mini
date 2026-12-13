@@ -5,7 +5,7 @@ import { TeamSettings } from '../../features/account'
 import { Members } from '../../features/iam'
 import { ProfileRepositories } from '../../features/repository'
 import { failureText } from '@/app/feedback/failure-text'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function TeamPage({
   id,

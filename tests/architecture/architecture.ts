@@ -1060,8 +1060,8 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         assert.ok(ref.typeOnly, message + ' 查詢鍵公開契約不可依賴執行期模組')
       const pageRoute = layer === 'routes' && area !== 'api' && area !== 'functions'
       if ((layer === 'app' && (area === 'pages' || area === 'layouts')) || pageRoute) {
-        const workspaceProvider =
-          source === 'app/layouts/workspace/workspace-shell.tsx' &&
+        const miniAppProvider =
+          source === 'app/layouts/mini-app/mini-app-shell.tsx' &&
           specifier === '@tanstack/react-query' &&
           ref.kind === 'ImportDeclaration' &&
           parsed.module.staticImports
@@ -1074,7 +1074,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
                 ),
             )
         assert.ok(
-          workspaceProvider ||
+          miniAppProvider ||
             !/^@tanstack\/(?:react-)?(?:query|db|form)(?:-core)?(?:\/|$)/.test(specifier),
           message + ' 頁面、版型與路由須透過 Feature 或 Workflow 管理資料互動',
         )
@@ -1235,11 +1235,11 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     }
     for (const [entry, forbidden] of [
       [
-        'app/layouts/workspace/workspace-entry.tsx',
+        'app/layouts/mini-app/mini-app-entry.tsx',
         (file: string) =>
-          sessionForbidden(file) || localName(file) === 'app/layouts/workspace/workspace-shell.tsx',
+          sessionForbidden(file) || localName(file) === 'app/layouts/mini-app/mini-app-shell.tsx',
       ],
-      ['app/layouts/workspace/workspace-shell.tsx', sessionForbidden],
+      ['app/layouts/mini-app/mini-app-shell.tsx', sessionForbidden],
     ] as const) {
       const path = loadingBoundaryViolation(resolve(src, entry), staticEdges, forbidden, transport)
       assert.ok(

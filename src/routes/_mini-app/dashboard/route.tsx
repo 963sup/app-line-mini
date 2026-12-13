@@ -4,7 +4,7 @@ import { renderResourceLink } from '../-resource-link'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 const DashboardPage = lazy(async () => ({
-  default: (await import('../../../app/pages/workspace/dashboard-page')).DashboardPage,
+  default: (await import('../../../app/pages/global/dashboard-page')).DashboardPage,
 }))
 
 export const Route = createFileRoute('/_mini-app/dashboard')({ component: RoutePage })

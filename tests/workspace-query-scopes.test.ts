@@ -5,7 +5,7 @@ import { projectKeys } from '../src/app/features/project/query-keys.ts'
 import { repositoryKeys } from '../src/app/features/repository/query-keys.ts'
 import { contractKeys } from '../src/app/features/contract/query-keys.ts'
 import { inboxKey } from '../src/app/features/notification/query-keys.ts'
-import { updateAccountResourceQueries } from '../src/app/workflows/workspace/update-account-resource-queries.ts'
+import { updateAccountResourceQueries } from '../src/app/workflows/account-selection/update-account-resource-queries.ts'
 
 test('Dashboard 與未讀收件匣合併同一請求，撤權清除該身分的結果', async () => {
   const client = new QueryClient()

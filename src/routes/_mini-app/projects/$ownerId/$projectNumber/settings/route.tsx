@@ -17,7 +17,7 @@ function RoutePage() {
     <ProjectSettingsPage
       ownerId={ownerId}
       panel={panel}
-      onDeleted={() => void navigate({ to: '/' })}
+      onDeleted={() => void navigate({ to: '/home' })}
       navigation={
         <nav aria-label={m.settings()} className="page-subnav">
           <Link

@@ -8,7 +8,7 @@ import { FileTool, ToolsPage } from '../../../app/pages/tools/tools-page'
 import { AccountResourceOperations } from '../../../app/features/account'
 import { WritableRepositoryPicker, useWritableRepositories } from '../../../app/features/repository'
 import { calendarEntryResources } from '../../../contexts/schedule/contracts/client'
-import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../../app/layouts/mini-app/mini-app-context'
 import { Button, buttonVariants } from '../../../shadcn/components/ui/button'
 
 const playgroundSections = {

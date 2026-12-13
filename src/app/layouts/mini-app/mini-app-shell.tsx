@@ -1,18 +1,14 @@
 import { lazy, Suspense, useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { WorkspaceLayout } from './workspace-layout'
+import { MiniAppLayout } from './mini-app-layout'
 import { AccountSwitcher } from '../../features/account/directory'
-import { useAccountSelection } from '../../workflows/workspace'
+import { useAccountSelection } from '../../workflows/account-selection'
 import type { MiniAppAccount } from '../../features/iam'
-import { MiniAppContext } from './workspace-context'
-import { Navigation, type WorkspaceNavigationLinks } from './workspace-navigation'
+import { MiniAppContext } from './mini-app-context'
+import { Navigation, type MiniAppNavigationLinks } from './mini-app-navigation'
 import { AccountMenu, type AccountMenuLinks } from './account-menu'
 
-import {
-  WorkspaceBreadcrumb,
-  WorkspaceHeaderActions,
-  type WorkspaceHeaderLinks,
-} from './workspace-header'
+import { MiniAppBreadcrumb, MiniAppHeaderActions, type MiniAppHeaderLinks } from './mini-app-header'
 
 declare const __TANSTACK_DEVTOOLS__: boolean
 
@@ -26,8 +22,8 @@ type ShellProps = {
   account: MiniAppAccount
   refreshSession: () => void
   selectedAccountId?: string
-  navigation: WorkspaceNavigationLinks
-  headerLinks: (ownerId?: string) => WorkspaceHeaderLinks
+  navigation: MiniAppNavigationLinks
+  headerLinks: (ownerId?: string) => MiniAppHeaderLinks
   onSearch: () => void
   accountMenu: (accountId: string) => AccountMenuLinks
   selectedTeamId?: string
@@ -78,8 +74,8 @@ function MiniAppSidebar({
     <MiniAppContext.Provider
       value={{ account, refreshSession, resourceOwners, selected, directory }}
     >
-      <WorkspaceLayout
-        breadcrumb={<WorkspaceBreadcrumb pathname={links.pathname} home={links.home} />}
+      <MiniAppLayout
+        breadcrumb={<MiniAppBreadcrumb pathname={links.pathname} home={links.home} />}
         accountSwitcher={
           <AccountSwitcher
             directory={directory}
@@ -91,13 +87,13 @@ function MiniAppSidebar({
         navigation={<Navigation subject={subject} selected={selected} links={navigation} />}
         actions={
           <>
-            <WorkspaceHeaderActions {...links} onSearch={onSearch} />
+            <MiniAppHeaderActions {...links} onSearch={onSearch} />
             <AccountMenu account={account} directory={directory} links={accountMenu(account.id)} />
           </>
         }
       >
         {children}
-      </WorkspaceLayout>
+      </MiniAppLayout>
     </MiniAppContext.Provider>
   )
 }

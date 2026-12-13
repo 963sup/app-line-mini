@@ -13,7 +13,7 @@ workflows/
 ├── repository/
 ├── repository-changes/
 ├── tools/
-└── workspace/
+└── account-selection/
 ```
 
 | 目錄                                            | 現行責任                 |
@@ -23,7 +23,7 @@ workflows/
 | [playground](playground/)                       | 操作資源作用域協調       |
 | [repository-changes](repository-changes/)       | 儲存庫變更後的快取協調   |
 | [tools](tools/)                                 | 工具工作區及儲存庫作用域 |
-| [workspace](workspace/)                         | 帳戶選擇及工作區刷新     |
+| [account-selection](account-selection/)                         | 帳戶選擇及資源查詢刷新     |
 
 公開入口為各旅程的 `index.ts`，具名函式、Hook 或元件可提供步驟與結果回呼。先判斷能否接受部分成功；若必須共同提交，使用來源服務端用例與交易。可分步工作則在中斷後重讀已提交結果，再恢復未完成步驟。
 

@@ -1,7 +1,7 @@
 import * as navMsg from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Gists } from '../../../app/features/account'
-import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../../app/layouts/mini-app/mini-app-context'
 
 export const Route = createFileRoute('/_mini-app/gists')({
   validateSearch: (raw): { owner?: string; gist?: string } => ({

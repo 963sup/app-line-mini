@@ -1,7 +1,6 @@
-import { useCallback } from 'react'
+import { useCallback, useEffect } from 'react'
 import {
   createFileRoute,
-  redirect,
   retainSearchParams,
   Link,
   Outlet,
@@ -11,10 +10,11 @@ import {
 } from '@tanstack/react-router'
 import { parseAccountSelectionSearch } from '../../contexts/account/contracts/client'
 import {
-  WorkspaceEntry,
-  type WorkspaceNavigationLinks,
+  MiniAppEntry,
+  type MiniAppNavigationLinks,
   type AccountMenuLinks,
-} from '../../app/layouts/workspace/workspace-entry'
+} from '../../app/layouts/mini-app/mini-app-entry'
+import { useMiniAppContext } from '../../app/layouts/mini-app/mini-app-context'
 
 export const Route = createFileRoute('/_mini-app')({
   validateSearch: (raw): { workspace?: string; team?: string } => {
@@ -22,26 +22,6 @@ export const Route = createFileRoute('/_mini-app')({
     return { workspace, team }
   },
   search: { middlewares: [retainSearchParams(['workspace', 'team'])] },
-  beforeLoad: ({ location, search }) => {
-    const params = new URLSearchParams(location.searchStr)
-    let changed = false
-    for (const key of ['workspace', 'team'] as const) {
-      if (params.has(key) && search[key] === undefined) {
-        params.delete(key)
-        changed = true
-      }
-    }
-    if (changed) {
-      const query = params.toString()
-      throw redirect({
-        href:
-          location.pathname +
-          (query ? '?' + query : '') +
-          (location.hash ? '#' + location.hash : ''),
-        replace: true,
-      })
-    }
-  },
   component: RoutePage,
 })
 
@@ -67,7 +47,7 @@ function RoutePage() {
     team: containerId && containerId !== search.workspace ? undefined : search.team,
   }
   const features = {
-    home: '/',
+    home: '/home',
     dashboard: '/dashboard',
     explore: '/explore',
     search: '/search',
@@ -112,7 +92,7 @@ function RoutePage() {
       active: pathname === to,
     }
   }
-  const navigation: WorkspaceNavigationLinks = {
+  const navigation: MiniAppNavigationLinks = {
     features: {
       home: feature(features.home),
       dashboard: feature(features.dashboard),
@@ -228,7 +208,7 @@ function RoutePage() {
   const selectAccount = useCallback(
     (id: string, team?: string, replace = false) => {
       void navigate({
-        to: '/',
+        to: '/home',
         search: (previous) => ({ ...previous, workspace: id, team }),
         replace,
       })
@@ -236,14 +216,17 @@ function RoutePage() {
     [navigate],
   )
   return (
-    <WorkspaceEntry
+    <MiniAppEntry
       onIdentityChange={onIdentityChange}
       selectedAccountId={selection.workspace}
       selectedTeamId={selection.team}
       navigation={navigation}
       headerLinks={(ownerId) => ({
         pathname,
-        home: pathname === '/' ? undefined : <Link to="/" search={selection} />,
+        home:
+          pathname === '/home' || pathname === '/' ? undefined : (
+            <Link to="/home" search={selection} />
+          ),
         search: (
           <Link
             to="/search"
@@ -269,7 +252,40 @@ function RoutePage() {
       accountMenu={accountMenu}
       selectAccount={selectAccount}
     >
-      <Outlet />
-    </WorkspaceEntry>
+      <AuthenticatedOutlet />
+    </MiniAppEntry>
   )
+}
+
+/** Normalize only after the session boundary has completed LIFF initialization. Guest deep links remain available. */
+function AuthenticatedOutlet() {
+  const authenticated = Boolean(useMiniAppContext())
+  const router = useRouter()
+  const location = useRouterState({ select: (state) => state.location.href })
+  useEffect(() => {
+    if (!authenticated) return
+    // LIFF may have updated the browser URL during initialization; read the current URL, not an earlier route snapshot.
+    const url = new URL(window.location.href)
+    const params = url.searchParams
+    // A primary LIFF redirect is owned by the SDK. Never carry its state into an application route.
+    if (params.has('liff.state')) return
+    const selection = parseAccountSelectionSearch(router.options.parseSearch(url.search))
+    let changed = false
+    for (const key of ['workspace', 'team'] as const) {
+      if (params.has(key) && selection[key] === undefined) {
+        params.delete(key)
+        changed = true
+      }
+    }
+    if (url.pathname === '/') {
+      const view = params.get('view')
+      if (view === 'dashboard' || view === 'notifications' || view === 'profile') {
+        url.pathname = '/' + view
+        params.delete('view')
+      } else url.pathname = '/home'
+      changed = true
+    }
+    if (changed) void router.navigate({ href: url.pathname + url.search + url.hash, replace: true })
+  }, [authenticated, router, location])
+  return <Outlet />
 }

@@ -66,6 +66,7 @@ scopedTest(
       ).status(),
     ).toBe(401)
     await signInAndWaitForDirectory(page, 'Local developer')
+    await expect(page).toHaveURL((url) => url.pathname === '/home')
     await expect(page.getByRole('button', { name: '切換帳戶，Local developer' })).toBeVisible()
     const toggle = page.getByRole('button', { name: '切換帳戶，Local developer' })
     const workspaceBytes = await scriptBytes()
@@ -77,7 +78,7 @@ scopedTest(
       login: workspaceBytes - homeBytes,
       menu: menuBytes - workspaceBytes,
     })
-    expect(new URL(page.url()).pathname).toBe('/')
+    expect(new URL(page.url()).pathname).toBe('/home')
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: '帳戶選單' }).click()
     await expect(page.getByRole('menuitem', { name: 'Local developer', exact: true })).toBeVisible()

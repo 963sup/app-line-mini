@@ -5,9 +5,9 @@ const MiniAppAccess = lazy(async () => ({
   default: (await import('../../features/iam/authorization')).MiniAppAccess,
 }))
 
-const MiniAppShell = lazy(() => import('./workspace-shell'))
+const MiniAppShell = lazy(() => import('./mini-app-shell'))
 
-export function WorkspaceEntry({
+export function MiniAppEntry({
   onIdentityChange,
   children,
   ...selection
@@ -35,4 +35,4 @@ export function WorkspaceEntry({
 }
 
 export type { AccountMenuLinks } from './account-menu'
-export type { WorkspaceNavigationLinks } from './workspace-navigation'
+export type { MiniAppNavigationLinks } from './mini-app-navigation'

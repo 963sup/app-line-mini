@@ -163,7 +163,7 @@ test('群組明確送審後可從通知收件匣確認', async ({ page, request,
   await expect(page.getByRole('listitem').filter({ hasText: eventId })).toBeVisible()
 
   await openConversationPage(page, '/', 'conversation-tools')
-  await expect(page).toHaveURL((url) => url.pathname === '/')
+  await expect(page).toHaveURL((url) => url.pathname === '/home')
   await expect(page.getByRole('heading', { name: '時間軸', level: 2 })).toBeVisible()
   await expect(page.getByRole('listitem').filter({ hasText: eventId })).toBeVisible()
 })

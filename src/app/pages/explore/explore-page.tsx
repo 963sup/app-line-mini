@@ -1,7 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ComponentProps } from 'react'
 import { BrowseResources } from '../../features/explore'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function ExplorePage({
   renderHit,

@@ -123,7 +123,7 @@ MUST 先確認實際消費者再增加匯出；禁止用根層 barrel 暴露所�
 
 ## Mini App 帳戶與查詢
 
-[帳戶選擇 Workflow](workflows/workspace/use-account-selection.ts) 使用 Account Feature 的目錄資料，並在權限變更時更新相關 Query。身分切換時的 Query Client 生命週期見 [Workspace 外框](layouts/README.md)。
+[帳戶選擇 Workflow](workflows/account-selection/use-account-selection.ts) 使用 Account Feature 的目錄資料，並在權限變更時更新相關 Query。身分切換時的 Query Client 生命週期見 [Mini App 外框](layouts/README.md)。
 
 ## 開發範例
 

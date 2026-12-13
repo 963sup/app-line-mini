@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense } from 'react'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { ConversationToolsPage } from './conversation-tools-page'
 
 const FinanceWorkspace = lazy(() =>

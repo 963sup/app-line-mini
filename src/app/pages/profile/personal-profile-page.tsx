@@ -16,7 +16,7 @@ import {
   useOwnPublicProfile,
 } from '../../features/account'
 import { failureText } from '@/app/feedback/failure-text'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 type ProfileProps = Pick<
   NonNullable<ReturnType<typeof useMiniAppContext>>,

@@ -18,7 +18,7 @@ test(
     await expect(page.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: '時間軸', exact: true })).toBeVisible()
     await expect
-      .poll(() => [...requests].some((path) => path.endsWith('/workspace-access-signal.ts')))
+      .poll(() => [...requests].some((path) => path.endsWith('/account-access-signal.ts')))
       .toBe(true)
     const source = (filename: string) => [...requests].some((path) => path.endsWith('/' + filename))
     for (const file of [

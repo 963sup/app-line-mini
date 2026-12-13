@@ -71,7 +71,7 @@ const resourceLinks = [
 ] as const
 
 type NavLink = { render: ReactElement; active: boolean }
-export interface WorkspaceNavigationLinks {
+export interface MiniAppNavigationLinks {
   features: Record<(typeof featureLinks | typeof resourceLinks)[number]['id'], NavLink>
   finance: Record<'ledger' | 'applications' | 'approvals' | 'reconciliation' | 'budget', NavLink>
   tools: NavLink
@@ -90,7 +90,7 @@ export interface WorkspaceNavigationLinks {
 }
 
 /** Finance disclosure defaults open on any child route, including mobile remounts. */
-function FinanceNavigation({ links }: { links: WorkspaceNavigationLinks['finance'] }) {
+function FinanceNavigation({ links }: { links: MiniAppNavigationLinks['finance'] }) {
   const active = Object.values(links).some((link) => link.active)
   return (
     <Collapsible key={String(active)} defaultOpen={active} render={<SidebarMenuItem />}>
@@ -133,7 +133,7 @@ export function Navigation({
 }: {
   subject: string
   selected?: AccountDirectoryEntry
-  links: WorkspaceNavigationLinks
+  links: MiniAppNavigationLinks
 }) {
   const ownerId = selected && selected.kind !== 'Enterprise' ? selected.id : undefined
   return (

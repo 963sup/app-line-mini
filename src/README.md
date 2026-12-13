@@ -119,7 +119,7 @@ README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適�
 | Transaction          | [Firestore 交易範圍](infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts)接合 Core 交易契約；同一次 [Automation 操作](bootstrap/operations/automation/follow-up.server.ts)保存來源結果與 Run，並發重送只成立一次。[驗收](../tests/integration/context-activation.test.ts) |
 | Scheduled Job        | [平台排程](../vercel.json)呼叫[具名重送入口](routes/api/internal/retry-repository-events/route.ts)，先驗證憑證再處理持久工作。[驗收](../tests/integration/retry-repository-events.test.ts)                                                                                                             |
 | External Integration | [平台能力矩陣](infrastructure/integrations/README.md#能力矩陣)追蹤 SDK、協定、配置及正式入口。[模擬協定驗收](../tests/integration/external-tools.test.ts)                                                                                                                                              |
-| Reactive UI          | [全域資源 Feature](app/features/explore/all/global-resources.tsx)以 TanStack Query 管理頁面查詢與取消，Router 管理範圍，shadcn 元件提供互動。[瀏覽器入口驗收](../tests/browser/workspace-navigation.spec.ts)                                                                                           |
+| Reactive UI          | [全域資源 Feature](app/features/explore/all/global-resources.tsx)以 TanStack Query 管理頁面查詢與取消，Router 管理範圍，shadcn 元件提供互動。[瀏覽器入口驗收](../tests/browser/mini-app-navigation.spec.ts)                                                                                           |
 
 共用日誌、排程、schema 轉換與通用訊息匯流排的啟用須分別有收集端及資料契約、具名排程消費者及重疊策略、跨邊界共用的轉換契約、具名訊息消費者及可靠交付需求。目前接線見 [Infrastructure](infrastructure/README.md#公開入口)。
 

@@ -6,7 +6,7 @@ import {
 import type { ComponentProps, ReactNode } from 'react'
 import { ProfileStars } from '../../features/repository'
 import { PublicProfile } from '../../features/account'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function AccountProfilePage({
   accountId,

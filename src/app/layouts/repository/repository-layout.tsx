@@ -3,7 +3,7 @@ import { isOrganizationId } from '../../../contexts/account/contracts/client'
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
 import { Suspense, type ReactNode } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
-import { useMiniAppContext } from '../workspace/workspace-context'
+import { useMiniAppContext } from '../mini-app/mini-app-context'
 import { useRepositoryChangeRefresh } from '../../workflows/repository-changes'
 import { RepositoryWatch } from '../../features/notification'
 import {

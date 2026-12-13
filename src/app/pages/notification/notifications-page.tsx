@@ -3,7 +3,7 @@ import { ConversationReviews } from '../../features/conversation'
 import type { ComponentProps } from 'react'
 import type { NotificationFilters } from '../../../contexts/notification/contracts/client'
 import { AccessInvitations, CollaboratorInvitation } from '../../features/iam'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { NotificationCenter } from '../../features/notification'
 
 export function NotificationsPage({

@@ -1,5 +1,5 @@
 import * as navMsg from '@/app/i18n/generated/messages.js'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import MiniAppProfile from './personal-profile-page'
 
 export function CurrentProfilePage({

@@ -327,7 +327,7 @@ export function PlaygroundCapabilities({
       entries: [
         <Link to="/tools/chat-import">{m.chat_import()}</Link>,
         <Link to="/notifications">{m.group_item_review()}</Link>,
-        <Link to="/">{m.home_timeline()}</Link>,
+        <Link to="/home">{m.home_timeline()}</Link>,
         <Link to="/reminders">{m.daily_group_digest_reminders()}</Link>,
       ],
     },

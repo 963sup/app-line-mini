@@ -13,7 +13,7 @@
 | Explore             | `/explore` 瀏覽已公開的 Repository 摘要；`/search` 提供跨來源名稱搜尋 | 提供四種全域清單、搜尋與結果排序；全文索引由伺服器透過查詢 Port 存取                  |
 | Notification        | 已有個人收件匣、指派通知與 Repository 訂閱                            | 處理來源事件、收件者、通知串和個人狀態；提供授權後的明細與計數                        |
 | Analytics           | 有跨來源計算規則；每週關閉數的歷史口徑待決                            | 先讀有界來源計算當前指標；啟用 BigQuery 後提供有覆蓋證據的歷史指標                    |
-| App                 | 已有 Workspace、Explore、Search、Dashboard 與 Notifications 入口      | 組合前述能力；以 TanStack Query 管理遠端查詢，以 TanStack DB 維護有即時需求的局部集合 |
+| App                 | 已有 Mini App、Explore、Search、Dashboard 與 Notifications 入口      | 組合前述能力；以 TanStack Query 管理遠端查詢，以 TanStack DB 維護有即時需求的局部集合 |
 
 Firestore 保存來源事實。全域清單先由伺服器組合有界來源查詢，經量測再決定是否建立可重建的讀取投影。全文搜尋規劃先以 Typesense 驗證，Elasticsearch 的採用以分析器、查詢能力及維運需求為依據。BigQuery 是歷史分析的候選方案，未達啟用條件不導入。 [Explore 章程](../../src/contexts/explore/CONTEXT.md) · [架構矩陣](../development/architecture.md)
 
@@ -21,7 +21,8 @@ Firestore 保存來源事實。全域清單先由伺服器組合有界來源查�
 
 | 入口             | 路徑與預設行為                                                 | 來源與操作                                                                  |
 | ---------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Home             | `/` 顯示目前工作區與常用捷徑                                   | 帳戶目錄決定選定 Owner，前往所屬程式庫、專案、個人星標與工具                |
+| Application Entry | `/` 完成 LINE 與 Session 後決定目的地 | 保留既有搜尋參數及片段；不建立業務資料 |
+| Home             | `/home` 顯示目前帳戶與常用捷徑                                   | 帳戶目錄決定選定 Owner，提供日常行程、待辦、通知、資源捷徑與已確認對話時間軸                |
 | Dashboard        | `/dashboard` 顯示指派給我的未關閉 Issue 與未讀摘要             | 重用全域 Issue 清單首批及 Notification 收件匣查詢，連到完整清單與未讀收件匣 |
 | Explore          | `/explore` 逐頁瀏覽公開發布的程式庫                            | Repository 依當前公開設定揭露摘要，依穩定 ID 接續                           |
 | Search           | `/search` 初始等待輸入，網址保存搜尋條件                       | 以名稱比對有權查閱的帳戶、組織、程式庫和專案，可依類型篩選及名稱排序        |
@@ -31,6 +32,8 @@ Firestore 保存來源事實。全域清單先由伺服器組合有界來源查�
 | All Repositories | `/browse/repositories` 預設所有可列帳戶                        | 依登入者的資源關聯列出，開啟來源 Repository                                 |
 | All Projects     | `/browse/projects` 預設所有可列帳戶                            | 依登入者的資源關聯列出，以來源 Owner 與專案編號開啟                         |
 | All Discussions  | `/browse/discussions` 預設所有可列帳戶                         | 依登入者的資源關聯列出，支援狀態篩選，以來源 Repository 和討論編號開啟      |
+
+`workspace` 為既有 URL 搜尋參數，代表 Account Selection，並非領域實體。保留此公開契約、既有 Firestore 存取訊號及 Session Storage 識別，不進行資料遷移。入口僅在登入後改寫 URL；LIFF 擁有的主重導向由 SDK 處理。
 
 四個資源清單按 Owner、Repository 和來源 ID 的固定順序接續。每頁重新確認來源讀權，顯示暫時無法讀取的來源與可續讀的範圍。LINE Rich Menu 沿用四個清單的既有網址。
 
@@ -99,7 +102,7 @@ flowchart LR
 | All Resources | All Repositories、All Projects、All Issues、All Discussions。類型、範圍、篩選及排序寫入網址；點列進正式來源路由 | Workspace 導覽與頁面，重用 Explore 查詢和來源摘要連結                                      |
 | Search        | 沿用 `/search` 的搜尋輸入及類型篩選；全文索引啟用後再呈現有授權且有完整口徑的高亮和 facets                      | `app/features/explore`                                                                     |
 | Notifications | 沿用明細、已讀、收藏、完成、計數與來源導覽                                                                      | `app/features/notification`，供通知頁及 Dashboard 使用                                     |
-| Dashboard     | 從可讀的「指派給我」及「未讀通知」開始；指標成熟後加入期間、資料截至時間及涵蓋狀態                              | `app/pages/workspace` 組合跨域 widget                                                      |
+| Dashboard     | 從可讀的「指派給我」及「未讀通知」開始；指標成熟後加入期間、資料截至時間及涵蓋狀態                              | `app/pages/global` 組合跨域 widget                                                      |
 | 待辦與日曆    | 從 Tools 開啟待辦與日曆；從 Repository 的日曆入口定位至該 Repository 的正式行程                                 | Tools 沿用 Project 與 Schedule 的業務操作。Repository 選取及行程讀寫仍經既有來源查詢與授權 |
 
 清單區分載入、完整空白、部分結果及查詢失敗。Dashboard 各區塊獨立重試。Project 內部的已儲存 Table 視圖依 Project 的項目與欄位契約呈現。 [Project 視圖](../../src/app/features/project/views/README.md)
@@ -127,7 +130,7 @@ flowchart LR
 
 ```sh
 pnpm firebase:exec 'GLOBAL_RESOURCE_BASELINE=1 node --import ./tests/support/node-suite.ts --test tests/integration/global-resource-baseline.test.ts'
-pnpm firebase:exec 'pnpm exec playwright test tests/browser/workspace-navigation.spec.ts --grep "全域入口|Dashboard 冷導航" --repeat-each=3 --retries=0 --reporter=line,json'
+pnpm firebase:exec 'pnpm exec playwright test tests/browser/mini-app-navigation.spec.ts --grep "全域入口|Dashboard 冷導航" --repeat-each=3 --retries=0 --reporter=line,json'
 ```
 
 量測 SDK 交付的查詢／點讀文件、來源呼叫、放大率、P50/P95、冷殼層、RPC 及渲染；零列以絕對讀取量表示。Emulator 不證明計費讀取、索引掃描或服務端重試；正式 Query Explain 與監控另驗。Repository 以 directReaders、directRoles、teamReads 原生索引縮小候選，保留舊 Team 格式及當前世代驗權。先證明讀取量與實際瓶頸，再考慮投影；歷史數字與修正紀錄由 Git 保存。

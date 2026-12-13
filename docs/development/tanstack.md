@@ -52,7 +52,7 @@
 | `@tanstack/devtools-event-client` | Devtools 已帶入事件客戶端；本庫 Router 與 Query 皆使用各自的原生面板。 | 確定要由應用程式發送事件給自訂面板時。例如要觀察異動成功與查詢失效的先後，可傳送操作名稱、階段及關聯識別，避開表單本文與憑證。 |
 | `@tanstack/hotkeys`               | React Hotkeys 已帶入核心。                                    | React 元件從 React adapter 使用快捷鍵；框架以外的模組需要直接管理快捷鍵註冊時，再評估核心入口。                                |
 
-[Vite 建置入口](../../vite.config.ts) · [Router Devtools](../../src/app/layouts/document/tanstack-devtools.tsx) · [Query Devtools](../../src/app/layouts/workspace/workspace-shell.tsx)
+[Vite 建置入口](../../vite.config.ts) · [Router Devtools](../../src/app/layouts/document/tanstack-devtools.tsx) · [Query Devtools](../../src/app/layouts/mini-app/mini-app-shell.tsx)
 
 ## Intent
 

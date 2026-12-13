@@ -1,7 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { createFileRoute } from '@tanstack/react-router'
 import { PointsPage } from '../../../app/pages/points/points-page'
-import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../../app/layouts/mini-app/mini-app-context'
 
 /** Preserve wallet deep links without treating URL state as authorization. */
 export const Route = createFileRoute('/_mini-app/points')({

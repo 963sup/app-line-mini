@@ -2,7 +2,7 @@ import { lazy } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 const FeedPage = lazy(async () => ({
-  default: (await import('../../../app/pages/workspace/feed-page')).FeedPage,
+  default: (await import('../../../app/pages/global/feed-page')).FeedPage,
 }))
 
 export const Route = createFileRoute('/_mini-app/feed')({

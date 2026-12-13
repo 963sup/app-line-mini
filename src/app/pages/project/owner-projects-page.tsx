@@ -1,5 +1,5 @@
 import { OwnerProjects } from '../../features/project'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function OwnerProjectsPage({
   ownerId,

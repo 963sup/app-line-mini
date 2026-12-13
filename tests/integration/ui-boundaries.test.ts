@@ -32,13 +32,13 @@ test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', (t) =
     [route, "import '../app/features/account/private'", /公開入口/],
     [account, "import '../project/private'", /公開入口/],
     [
-      'app/layouts/workspace/workspace-layout.tsx',
+      'app/layouts/mini-app/mini-app-layout.tsx',
       "import '../../pages/settings/settings-page'",
       /Layout 只組合共用 UI/,
     ],
     [
       'shadcn/components/button.tsx',
-      "import '../../app/layouts/workspace/workspace-layout'",
+      "import '../../app/layouts/mini-app/mini-app-layout'",
       /違反架構依賴方向/,
     ],
     [
@@ -50,7 +50,7 @@ test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', (t) =
   ] as const) {
     write('app/features/account/private.ts', 'export {}')
     write('app/features/project/private.ts', 'export {}')
-    write('app/layouts/workspace/workspace-layout.tsx', 'export {}')
+    write('app/layouts/mini-app/mini-app-layout.tsx', 'export {}')
     write('app/pages/settings/settings-page.tsx', 'export {}')
     write(path, source)
     const result = verify()

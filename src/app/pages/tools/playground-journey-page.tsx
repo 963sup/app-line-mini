@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/components/ui/card'
 
 export function PlaygroundJourneyPage({

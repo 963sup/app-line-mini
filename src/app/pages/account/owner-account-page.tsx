@@ -6,11 +6,11 @@ import { AccountGovernance, AccountManagement } from '../../features/account'
 import { OrganizationInsights } from '../../widgets/organization'
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../shadcn/components/ui/tabs'
 import { AccessInvitations, Members } from '../../features/iam'
-import { useRefreshOwnerMembers } from '../../workflows/workspace'
+import { useRefreshOwnerMembers } from '../../workflows/account-selection'
 import { ProfileRepositories } from '../../features/repository'
 import { Suspense, type ReactElement, type ReactNode } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export interface OwnerAccountLinks {
   repositories: ReactNode

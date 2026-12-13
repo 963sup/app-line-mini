@@ -5,7 +5,7 @@ import { createFileRoute, notFound } from '@tanstack/react-router'
 import { lazy } from 'react'
 
 const BrowsePage = lazy(async () => ({
-  default: (await import('../../../../app/pages/workspace/browse-page')).BrowsePage,
+  default: (await import('../../../../app/pages/global/browse-page')).BrowsePage,
 }))
 
 const browseSections = {

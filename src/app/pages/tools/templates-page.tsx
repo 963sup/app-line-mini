@@ -1,5 +1,5 @@
 import { IssueTemplateLibrary } from '../../features/repository'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function IssueTemplatesPage() {
   const miniApp = useMiniAppContext()

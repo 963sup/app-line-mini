@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from '@/shadcn/components/ui/dropdown-menu'
 
-export type WorkspaceHeaderLinks = {
+export type MiniAppHeaderLinks = {
   pathname: string
   home?: ReactElement
   search: ReactElement
@@ -28,13 +28,13 @@ export type WorkspaceHeaderLinks = {
   createProject?: ReactElement
 }
 
-export function WorkspaceBreadcrumb({
+export function MiniAppBreadcrumb({
   pathname,
   home,
-}: Pick<WorkspaceHeaderLinks, 'pathname' | 'home'>) {
+}: Pick<MiniAppHeaderLinks, 'pathname' | 'home'>) {
   const section = pathname.split('/').filter(Boolean)
   const label =
-    pathname === '/'
+    pathname === '/' || pathname === '/home'
       ? m.home()
       : (financeLabels[pathname]?.() ??
         (section[0] === 'browse' ? browseLabels[section[1]] : pageLabels[section[0]])?.() ??
@@ -58,13 +58,13 @@ export function WorkspaceBreadcrumb({
   )
 }
 
-export function WorkspaceHeaderActions({
+export function MiniAppHeaderActions({
   search,
   notifications,
   createRepository,
   createProject,
   onSearch,
-}: Omit<WorkspaceHeaderLinks, 'pathname' | 'home'> & { onSearch: () => void }) {
+}: Omit<MiniAppHeaderLinks, 'pathname' | 'home'> & { onSearch: () => void }) {
   useHotkey('Mod+K', onSearch)
   return (
     <>

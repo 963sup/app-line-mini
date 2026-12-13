@@ -1,5 +1,5 @@
 import { RecognitionReview } from '../../workflows/contract-registration'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function RecognitionToolPage() {
   const miniApp = useMiniAppContext()

@@ -15,7 +15,7 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { failureText } from '@/app/feedback/failure-text'
 import { useRepositoryList } from '../../features/repository'
 import { useRepositoryAnnouncements } from '../../features/content/announcement'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 const history = 'https://github.com/963sup/app-line-mini/commits/work/'
 const updates = [

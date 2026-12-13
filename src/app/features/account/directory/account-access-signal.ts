@@ -3,7 +3,7 @@ import { doc, onSnapshot, Timestamp, type FirestoreError } from 'firebase/firest
 import { firebaseFirestore } from '../../../../infrastructure/integrations/firebase/client/firestore/firestore.browser'
 
 /** First authoritative snapshot also invalidates the pre-listener HTTP read, closing the startup gap. */
-export function watchWorkspaceAccess(
+export function watchAccountAccess(
   scopeId: string,
   changed: () => void,
   failed: (error: FirestoreError) => void,

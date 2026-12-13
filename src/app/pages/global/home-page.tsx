@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ReactNode } from 'react'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import {
   Card,
   CardContent,
@@ -14,16 +14,18 @@ const ConversationTimeline = lazy(async () => ({
   default: (await import('../../features/conversation/conversation')).ConversationTools,
 }))
 
-export function WorkspaceHomePage({
+export function HomePage({
   repositoriesLink,
   projectsLink,
   starsLink,
   toolsLink,
+  dailyLinks,
 }: {
   repositoriesLink: (ownerId: string) => ReactNode
   projectsLink: (ownerId: string) => ReactNode
   starsLink: ReactNode
   toolsLink: ReactNode
+  dailyLinks: ReactNode
 }) {
   const session = useMiniAppContext()
   if (!session) return null
@@ -52,7 +54,7 @@ export function WorkspaceHomePage({
             ) : selected ? (
               <p>{m.select_account_navigation()}</p>
             ) : (
-              <p role="status">{m.loading_workspace_alt()}</p>
+              <p role="status">{m.loading_account()}</p>
             )}
           </CardContent>
         </Card>
@@ -61,6 +63,7 @@ export function WorkspaceHomePage({
             <CardTitle>{m.shortcuts()}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
+            {dailyLinks}
             {starsLink}
             {toolsLink}
           </CardContent>

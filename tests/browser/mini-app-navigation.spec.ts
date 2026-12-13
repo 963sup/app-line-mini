@@ -7,6 +7,45 @@ import {
 } from '../support/browser-firebase.ts'
 
 scopedTest(
+  '根入口保留舊連結、帳戶參數及片段，首頁與深層路由可直接重讀',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await expect(page).toHaveURL((url) => url.pathname === '/home')
+    await expect(page.getByRole('navigation', { name: '所在位置' })).toHaveText('首頁')
+    const accountId = actorScope[0]!.accountId
+    await page.goto(
+      '/?' +
+        new URLSearchParams({ view: 'dashboard', workspace: accountId, from: 'line' }) +
+        '#entry',
+    )
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/dashboard' &&
+        url.searchParams.get('workspace') === accountId &&
+        url.searchParams.get('from') === 'line' &&
+        !url.searchParams.has('view') &&
+        url.hash === '#entry',
+    )
+    await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
+    await page.goto('/home?workspace=123&team=broken&from=line#entry')
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/home' &&
+        !url.searchParams.has('workspace') &&
+        !url.searchParams.has('team') &&
+        url.searchParams.get('from') === 'line' &&
+        url.hash === '#entry',
+    )
+    await expect(page.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
+  },
+)
+
+scopedTest(
   'Mini App 各入口在手機與桌面共用內容起點',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
@@ -18,6 +57,8 @@ scopedTest(
     const drawer = page.getByRole('dialog', { name: '側欄' })
     const content = page.locator('.mini-app-content')
     await expect(content.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
+    await expect(page).toHaveURL((url) => url.pathname === '/home')
+    await expect(page.getByRole('navigation', { name: '所在位置' })).toHaveText('首頁')
     const origin = new URL(page.url()).origin
     const ownerId = await readAccountId(page.request, origin)
     const project = '寬度驗收專案-' + crypto.randomUUID()
@@ -436,7 +477,7 @@ scopedTest(
     await page.reload()
     await entry.getByRole('button', { name: '已完成' }).click()
     await expect(entry).toHaveCount(0)
-    await views.getByRole('link', { name: /Inbox/ }).click()
+    await views.getByRole('link', { name: '收件匣', exact: true }).click()
     await expect(entry.getByRole('button', { name: '已讀' })).toHaveAttribute(
       'aria-pressed',
       'true',

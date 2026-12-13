@@ -97,7 +97,7 @@ SDK、授權與驗收規則見 `AGENTS.md`。[Firebase Auth](https://firebase.go
 | Project 側欄與收錄      | 伺服器查 Project 權限；收錄另查來源 Issue        | 側欄用 Query，寫入後重查                                  | [工作區重讀](../../../../tests/firebase/projects.spec.ts) · [跨庫收錄](../../../../tests/e2e/repository-issues.spec.ts)  |
 | Contract 基準與證據     | 伺服器驗證 Repository 權限與版本                 | Query，寫入後重查                                         | [基準與檔案版本](../../../../tests/browser/repositories.spec.ts)                                                         |
 | Explore 搜尋            | 伺服器依可見範圍篩選                             | 依搜尋詞與工作區執行 Query                                | [公開與撤回](../../../../tests/browser/repositories.spec.ts)                                                             |
-| Notification 收件匣     | 伺服器查收件人與來源權限                         | Query，狀態更新後重查                                     | [已讀持久化與來源導覽](../../../../tests/browser/workspace-navigation.spec.ts)                                           |
+| Notification 收件匣     | 伺服器查收件人與來源權限                         | Query，狀態更新後重查                                     | [已讀持久化與來源導覽](../../../../tests/browser/mini-app-navigation.spec.ts)                                           |
 
 ### 放行規則
 

@@ -21,6 +21,17 @@ function initializeLiff(entry: LineEntry, start: (sdk: Liff) => Promise<void>) {
   return initialization
 }
 
+/** Identify a LINE launch whose SDK-owned URL must be consumed before application navigation. */
+export function hasLiffLaunchParameters(search: URLSearchParams) {
+  return (
+    [...search.keys()].some((key) => key.startsWith('liff.')) ||
+    search.has('access_token') ||
+    search.has('id_token') ||
+    (search.has('code') && search.has('state')) ||
+    (search.has('lineEntry') && Object.hasOwn(lineEntries, search.get('lineEntry') ?? ''))
+  )
+}
+
 /** Run after hydration, before changing the LIFF callback URL. */
 export async function miniAppSdk() {
   const hint = new URLSearchParams(window.location.search).get('lineEntry')

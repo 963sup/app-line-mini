@@ -119,10 +119,10 @@ function useAccessSignal(
     if (!scopeId) return
     let active = true
     let unsubscribe: (() => void) | undefined
-    void import('./workspace-access-signal')
-      .then(({ watchWorkspaceAccess }) => {
+    void import('./account-access-signal')
+      .then(({ watchAccountAccess }) => {
         if (!active) return
-        unsubscribe = watchWorkspaceAccess(
+        unsubscribe = watchAccountAccess(
           scopeId,
           () => {
             if (active) changed(scopeId, attempt)

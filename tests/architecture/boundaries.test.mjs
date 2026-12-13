@@ -66,8 +66,8 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
   save('infrastructure/integrations/firebase/client/client.browser.ts', 'export const client = {}')
   save('routes/functions/inbox/read.server.ts', 'export function read() {}')
   save('routes/index.tsx', "import '@/routes/functions/inbox/read.functions.ts'")
-  save('app/layouts/workspace/workspace-shell.tsx', 'export function WorkspaceShell() {}')
-  save('app/layouts/workspace/workspace-layout.tsx', 'export function WorkspaceLayout() {}')
+  save('app/layouts/mini-app/mini-app-shell.tsx', 'export function MiniAppShell() {}')
+  save('app/layouts/mini-app/mini-app-layout.tsx', 'export function MiniAppLayout() {}')
   save(
     'infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts',
     'export function firestoreTransaction(scope) { return scope }',
@@ -190,7 +190,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     ['routes/index.tsx', "import '@/routes/functions/inbox/read.server.ts'", /頁面路由只可使用/],
     [
       'routes/index.tsx',
-      "import '@/app/layouts/workspace/workspace-shell.tsx'",
+      "import '@/app/layouts/mini-app/mini-app-shell.tsx'",
       /請經由版型公開入口/,
     ],
     [
@@ -214,7 +214,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
       /須透過 Feature 或 Workflow 管理資料互動/,
     ],
     [
-      'app/layouts/workspace/workspace-shell.tsx',
+      'app/layouts/mini-app/mini-app-shell.tsx',
       "import * as Query from '@tanstack/react-query'",
       /須透過 Feature 或 Workflow 管理資料互動/,
     ],
@@ -245,7 +245,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     ],
     [
       'app/workflows/inbox/layout.ts',
-      "import '@/app/layouts/workspace/workspace-layout.tsx'",
+      "import '@/app/layouts/mini-app/mini-app-layout.tsx'",
       /跨域組合必須經由公開/,
     ],
     [

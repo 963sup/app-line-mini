@@ -1,7 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ComponentProps } from 'react'
-import { CollaborationOverview } from '../../widgets/workspace'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { CollaborationOverview } from '../../widgets/collaboration'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function DashboardPage(
   overview: Omit<ComponentProps<typeof CollaborationOverview>, 'subject'>,

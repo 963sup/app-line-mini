@@ -125,7 +125,7 @@ function RoutePage() {
       visit={{ key: path, section: visitSection }}
       publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
       backLink={
-        <Link to="/" className="w-fit text-sm text-muted-foreground hover:underline">
+        <Link to="/home" className="w-fit text-sm text-muted-foreground hover:underline">
           {m.back_home()}
         </Link>
       }

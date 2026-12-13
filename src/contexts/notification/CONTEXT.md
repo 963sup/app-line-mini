@@ -12,7 +12,7 @@ Inbox 顯示未完成項目。Saved 與 Done 分別依各自旗標選取。伺�
 
 個人收件匣消費下列 Repository 來源事件。LINE 群組通知另消費 Repository 的 `IssueClosed` 公開事件，由 Interaction 提供群組綁定、Notification 判定派送資格，再由 LINE 出站 Adapter 投遞。[事件協作](../README.md#具名跨域契約)
 
-Repository Watch 與個別資源訂閱依下節的接收者及來源規則驗收。[Firestore Emulator 測試](../../../tests/integration/notification-inbox.test.ts) · [收件匣與來源導航](../../../tests/browser/workspace-navigation.spec.ts)
+Repository Watch 與個別資源訂閱依下節的接收者及來源規則驗收。[Firestore Emulator 測試](../../../tests/integration/notification-inbox.test.ts) · [收件匣與來源導航](../../../tests/browser/mini-app-navigation.spec.ts)
 
 ### 訂閱與派送
 

@@ -78,7 +78,7 @@ function absent(label: string, modules: ReadonlySet<string>, excluded: RegExp) {
 
 const runtime = checkGzip('SPA shell JavaScript', shellKeys, 145_000)
 const sessionRoute = 'src/routes/_mini-app/route.tsx?tsr-split=component'
-const authenticatedShell = 'src/app/layouts/workspace/workspace-shell.tsx'
+const authenticatedShell = 'src/app/layouts/mini-app/mini-app-shell.tsx'
 const guestDependencies = manifest[sessionRoute].dynamicImports?.filter(
   (key) => key !== authenticatedShell,
 )
@@ -87,7 +87,7 @@ const homeKeys = [
   ...shellKeys,
   sessionRoute,
   ...guestDependencies,
-  'src/routes/_mini-app/index.tsx?tsr-split=component',
+  'src/routes/_mini-app/home/route.tsx?tsr-split=component',
 ]
 const guest = checkGzip('Guest Mini App home static JavaScript', homeKeys, 165_000)
 const authenticated = checkGzip(
@@ -121,7 +121,7 @@ for (const [label, closure] of [
 // The browser demand test guards the actual requests and operation activation.
 const autoHome = [
   'src/infrastructure/integrations/firebase/client/auth/auth.browser.ts',
-  'src/app/features/account/directory/workspace-access-signal.ts',
+  'src/app/features/account/directory/account-access-signal.ts',
   'src/app/features/repository/repository/sidebar-repositories.tsx',
   'src/app/features/project/project/index.ts',
   'src/app/features/project/project/sidebar-project-items.tsx',

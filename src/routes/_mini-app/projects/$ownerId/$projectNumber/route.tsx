@@ -27,7 +27,7 @@ function RoutePage() {
       ownerId={params.ownerId}
       number={number}
       publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
-      backLink={<Link to="/">{m.back_home()}</Link>}
+      backLink={<Link to="/home">{m.back_home()}</Link>}
       onViewSaved={(viewId) =>
         void navigate({
           to: '/projects/$ownerId/$projectNumber/views/$viewId',

@@ -13,7 +13,7 @@ export const Route = createRootRoute({
       { title: 'LINE Mini App' },
     ],
   }),
-  notFoundComponent: () => <NotFoundPage backLink={<Link to="/">{m.back_home()}</Link>} />,
+  notFoundComponent: () => <NotFoundPage backLink={<Link to="/home">{m.back_home()}</Link>} />,
   shellComponent: ({ children }) => (
     <DocumentLayout head={<HeadContent />} scripts={<Scripts />}>
       {children}

@@ -75,7 +75,7 @@ export default function AccountSwitcher({
       type="button"
       variant="ghost"
       aria-label={m.switch_account_named({ name: title })}
-      className="h-auto min-h-10 w-full gap-2 p-2 text-left"
+      className="h-auto min-h-11 w-full gap-2 p-2 text-left"
     >
       <Building2 className="size-8 rounded-lg bg-sidebar-primary p-1.5 text-sidebar-primary-foreground" />
       <span className="min-w-0 flex-1">
@@ -95,7 +95,7 @@ export default function AccountSwitcher({
           type="button"
           variant="ghost"
           aria-current={(!selectedTeam && account.id === selected.id) || undefined}
-          className="h-auto min-h-9 w-full justify-between gap-2 px-3 py-2 text-left whitespace-normal"
+          className="h-auto min-h-11 w-full justify-between gap-2 px-3 py-2 text-left whitespace-normal"
           onClick={() => {
             onSelect(account.id)
             setOpen(false)
@@ -118,7 +118,7 @@ export default function AccountSwitcher({
               type="button"
               variant="ghost"
               aria-current={entry.id === team || undefined}
-              className="h-auto min-h-9 w-full justify-between gap-2 px-3 py-2 text-left whitespace-normal"
+              className="h-auto min-h-11 w-full justify-between gap-2 px-3 py-2 text-left whitespace-normal"
               onClick={() => {
                 onSelect(selected.id, entry.id)
                 setOpen(false)

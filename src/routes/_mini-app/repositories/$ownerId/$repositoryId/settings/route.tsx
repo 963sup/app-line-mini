@@ -70,7 +70,7 @@ function RoutePage() {
         })
       }}
       onDelete={async () => {
-        await navigate({ to: '/', replace: true })
+        await navigate({ to: '/home', replace: true })
       }}
     />
   )

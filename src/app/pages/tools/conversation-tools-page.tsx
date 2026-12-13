@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ComponentProps } from 'react'
-import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 const ToolsWorkspace = lazy(() =>
   import('../../workflows/tools').then(({ ToolsWorkspace }) => ({ default: ToolsWorkspace })),
