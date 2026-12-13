@@ -1,8 +1,18 @@
+import * as m from '@/app/i18n/generated/messages.js'
+import { ProjectSourceTools } from './project-source-tools'
+import {
+  RepositoryCalendarSources,
+  RepositoryDiscussionAnnouncements,
+} from './repository-source-tools'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ComponentProps, ReactNode } from 'react'
 import { ConversationTools, conversationToolsKey } from '../../features/conversation'
 import { RepositoryEvidencePicker } from '../../features/content/file'
-import { RepositoryToolScope, type RepositoryToolTarget } from './repository-tool-scope'
+import {
+  RepositoryToolScope,
+  type RepositoryToolTarget,
+  type RepositoryToolAccess,
+} from './repository-tool-scope'
 import { projectTaskListKey, TaskList } from '../../features/project/task'
 import {
   RepositoryAnnouncements,
@@ -21,7 +31,7 @@ import { Appointments } from '../../features/schedule/appointment'
 type View = ComponentProps<typeof ConversationTools>['view']
 type RepositoryTool = {
   label: string
-  render(scope: RepositoryToolTarget, initial: boolean): ReactNode
+  render(scope: RepositoryToolTarget, initial: boolean, access: RepositoryToolAccess): ReactNode
 }
 
 /** Composes reporting and other source tools; finance review has a separate workflow. */
@@ -43,13 +53,15 @@ export function ToolsWorkspace({
   )
   const tools: Partial<Record<View, RepositoryTool>> = {
     tasks: {
-      label: '待辦',
+      label: m.standalone_tasks_tool(),
       render: (scope) => <TaskList scope={scope} onChanged={onChanged} />,
     },
     calendar: {
-      label: '日期行程',
-      render: (scope, initial) => (
+      label: m.repository_calendar_tool(),
+      render: (scope, initial, access) => (
         <>
+          <RepositoryCalendarSources scope={scope} access={access} />
+          <h3>{m.standalone_calendar_tool()}</h3>
           <Appointments
             scope={scope}
             initialId={initial ? repositoryScope?.appointmentId : undefined}
@@ -59,14 +71,22 @@ export function ToolsWorkspace({
       ),
     },
     reminders: {
-      label: '提醒',
+      label: m.standalone_reminders_tool(),
       render: (scope) => (
         <RepositoryCalendarEntries scope={scope} kind="reminder" onChanged={onChanged} />
       ),
     },
     announcements: {
-      label: '公告',
-      render: (scope) => <RepositoryAnnouncements scope={scope} onChanged={onChanged} />,
+      label: m.announcements(),
+      render: (scope, _initial, access) => (
+        <>
+          <RepositoryDiscussionAnnouncements scope={scope} access={access} />
+          <section aria-label={m.standalone_announcements_tool()} className="grid gap-2">
+            <h3>{m.standalone_announcements_tool()}</h3>
+            <RepositoryAnnouncements scope={scope} onChanged={onChanged} />
+          </section>
+        </>
+      ),
     },
     expenses: {
       label: '費用申請',
@@ -95,6 +115,15 @@ export function ToolsWorkspace({
       }}
       renderEvidencePicker={view === 'expenses' ? renderEvidencePicker : undefined}
     >
+      {(view === 'tasks' || view === 'calendar') && (
+        <ProjectSourceTools
+          key={'project-source:' + view + ':' + subject}
+          subject={subject}
+          owners={owners}
+          defaultOwner={defaultOwner}
+          view={view}
+        />
+      )}
       {tool && (
         <RepositoryToolScope
           key={JSON.stringify([subject, view, repositoryScope ?? defaultOwner])}

@@ -1,5 +1,7 @@
 # Schedule
 
+
+Tools 日曆同時提供具名 Project 日期／週期、Repository Milestone／Actions 的來源入口與獨立 Schedule 事項。來源投影不持久化為 CalendarEntry；獨立行程及日期提醒仍維持原生命週期與確認引用。來源期限訂閱及送達由 Notification 與 Automation 管理。
 現行子域「行程承諾與時間協調」，首批承擔正式單次行程的建立、改期與取消。來源 Repository 的個人本人或組織直接 Owner 安排、改期和取消。查閱者需有當前完整來源讀權。
 
 User 直接擁有的行程由本人建立、修改、取消及查閱。清單依開始時間排列，保留已取消的行程。

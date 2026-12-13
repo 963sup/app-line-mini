@@ -1,5 +1,7 @@
 # Content
 
+
+Tools 的協作公告直接使用 Repository Discussion 的公告分類及版本化操作；Content 的獨立發布公告仍保有個人收件匣、來源引用、版次與撤回契約。未核定歷史資料移交，不自動將既有 Content Announcement 轉為 Discussion。
 現行子域「受治理的內容資產」，首批承擔獨立文字公告的發布與撤回。來源 Repository 的個人本人或組織直接 Owner 具有發布與撤回資格。具來源完整讀權的 Actor 可讀已發布公告。
 
 個人收件匣集合帳戶目錄與直接授權的來源公告，逐來源重查完整讀權及歸屬世代。Notification 依 User、來源及當前版次保存已讀。個人核銷收據由 Content 固定版次，與 Finance 草稿參照在同一交易提交。

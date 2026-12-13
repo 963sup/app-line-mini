@@ -379,3 +379,76 @@ test(
     await expect(row.getByRole('button', { name: '訂閱期限提醒' })).toBeVisible()
   },
 )
+
+test(
+  'Calendar 與 Announcements 使用 Repository 來源操作',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.slow()
+    const origin = new URL(baseURL!).origin
+    await openScopedPage(page, origin, actorScope[0]!)
+    const subject = await readAccountId(page.request, origin)
+    const name = 'source-tools-' + crypto.randomUUID()
+    const result = await page.request.post('/api/repository/', {
+      headers: { origin },
+      data: { ownerId: subject, name },
+    })
+    expect(result.ok()).toBe(true)
+    const id = (await result.json()).repository.id
+    const path = '/repositories/' + encodeURIComponent(subject) + '/' + id
+    await page.goto('/tools/calendar')
+    const scope = page.getByRole('region', { name: '直接管理事項' })
+    await scope.getByLabel('業務儲存庫').selectOption(id)
+    const milestones = scope.getByRole('region', { name: '儲存庫里程碑' })
+    await milestones.getByRole('button', { name: '新增里程碑' }).click()
+    await milestones.getByLabel('里程碑名稱').fill('Shared milestone')
+    await milestones.getByLabel('期限', { exact: true }).fill('2027-02-04')
+    await milestones.getByRole('button', { name: '儲存里程碑' }).click()
+    await expect(
+      milestones.getByRole('article').filter({ hasText: 'Shared milestone' }),
+    ).toBeVisible()
+    await expect(
+      scope
+        .getByRole('region', { name: 'Actions 排程與執行' })
+        .getByRole('heading', { name: '工作流程觸發條件' }),
+    ).toBeVisible()
+    await page.goto(path + '/milestones')
+    await expect(page.getByRole('article').filter({ hasText: 'Shared milestone' })).toContainText(
+      '2027-02-04',
+    )
+
+    await page.goto(path + '/discussions')
+    await page.getByText('New category', { exact: true }).click()
+    await page.getByLabel('分類名稱').fill('General')
+    await page.getByRole('button', { name: '建立分類' }).click()
+    await page.getByText('New discussion', { exact: true }).click()
+    await page.getByLabel('討論標題').fill('Not an announcement')
+    await page.getByLabel('討論內容').fill('Open discussion')
+    await page.getByRole('button', { name: '發起討論' }).click()
+    await expect(page.getByRole('link', { name: '#1 Not an announcement' })).toBeVisible()
+
+    await page.goto('/tools/announcements')
+    await scope.getByLabel('業務儲存庫').selectOption(id)
+    const announcements = scope.getByRole('region', { name: 'Discussion 協作公告' })
+    await expect(announcements.getByText('Not an announcement')).toHaveCount(0)
+    await announcements.getByText('New category', { exact: true }).click()
+    await announcements.getByLabel('分類名稱').fill('News')
+    await expect(announcements.getByLabel('討論形式')).toHaveCount(0)
+    await announcements.getByRole('button', { name: '建立分類' }).click()
+    await announcements.getByText('New discussion', { exact: true }).click()
+    await announcements.getByLabel('討論標題').fill('Shared announcement')
+    await announcements.getByLabel('討論內容').fill('Source publication')
+    await announcements.getByRole('button', { name: '發起討論' }).click()
+    await announcements.getByRole('button', { name: '#2 Shared announcement' }).click()
+    await expect(
+      announcements
+        .getByRole('article', { name: '討論本文', exact: true })
+        .getByText('Source publication', { exact: true }),
+    ).toBeVisible()
+    await announcements.getByRole('button', { name: '標為已讀' }).click()
+    await expect(announcements.getByText('已讀', { exact: true })).toBeVisible()
+    await page.goto(path + '/discussions/2')
+    await expect(page.getByRole('heading', { name: '#2 Shared announcement' })).toBeVisible()
+    await expect(page.getByText('已讀', { exact: true })).toBeVisible()
+  },
+)

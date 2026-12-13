@@ -1289,21 +1289,14 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
   const entries = {
     tasks: '開啟待辦頁',
     calendar: '開啟行事曆',
-    reminders: '提醒',
+    reminders: '開啟提醒頁',
     announcements: '開啟公告頁',
     expenses: '申請',
   } as const
   async function open(view: keyof typeof entries) {
     await page.goto('/tools?workspace=' + encodeURIComponent(ownerId))
     const catalog = page.getByRole('region', { name: '業務工具' })
-    if (view === 'reminders') {
-      await page
-        .getByRole('group', { name: '功能' })
-        .getByRole('link', { name: entries[view], exact: true })
-        .click()
-    } else {
-      await catalog.getByRole('link', { name: entries[view], exact: true }).click()
-    }
+    await catalog.getByRole('link', { name: entries[view], exact: true }).click()
     const path =
       view === 'reminders'
         ? '/reminders'

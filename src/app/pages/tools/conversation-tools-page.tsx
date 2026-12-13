@@ -40,24 +40,12 @@ export function ConversationToolsPage({
   const subject = session.account.id
   return (
     <Suspense fallback={<p role="status">{m.loading_business_operations()}</p>}>
-      {view === 'calendar' && !repositoryScope && (
-        <Appointments key={'appointments:' + subject} scope={{ ownerId: subject, subject }} />
-      )}
-      {view === 'tasks' && (
-        <section aria-label={m.personal_tasks()} className="ui-panel grid gap-3">
-          <h2>{m.personal_tasks()}</h2>
-          <TaskList key={subject} scope={{ ownerId: subject, subject }} />
-        </section>
-      )}
       {view === 'reminders' && (
         <SourceReminderList
           key={'source-reminders:' + subject}
           subject={subject}
           renderSource={renderReminderSource ?? ((row) => row.source.title)}
         />
-      )}
-      {view === 'announcements' && (
-        <AnnouncementInbox key={'announcements:' + subject} subject={subject} />
       )}
       {view === 'expenses' && (
         <UserExpenses key={'expenses:' + subject} subject={subject} mode="application" />
@@ -70,6 +58,22 @@ export function ConversationToolsPage({
         defaultOwner={session.selected?.id ?? subject}
         repositoryScope={repositoryScope}
       />
+      {view === 'calendar' && !repositoryScope && (
+        <Appointments key={'appointments:' + subject} scope={{ ownerId: subject, subject }} />
+      )}
+      {view === 'tasks' && (
+        <section aria-label={m.personal_tasks()} className="ui-panel grid gap-3">
+          <h2>{m.standalone_personal_tasks_tool()}</h2>
+          <p>{m.standalone_tasks_explanation()}</p>
+          <TaskList key={subject} scope={{ ownerId: subject, subject }} />
+        </section>
+      )}
+      {view === 'announcements' && (
+        <section aria-label={m.standalone_announcements_tool()} className="grid gap-2">
+          <h2>{m.standalone_announcements_tool()}</h2>
+          <AnnouncementInbox key={'announcements:' + subject} subject={subject} />
+        </section>
+      )}
     </Suspense>
   )
 }

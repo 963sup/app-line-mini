@@ -259,3 +259,55 @@ test('單選預設僅套用新項目，移除選項後重讀為未設定', async
   await table.getByRole('button', { name: '建立草稿' }).click()
   await expect(table.getByRole('button', { name: 'Third：Priority' })).toHaveText('—')
 })
+
+test(
+  'Tasks 與 Calendar 操作同一 Project 來源，不建立獨立待辦副本',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.slow()
+    const title = 'Tools project-' + crypto.randomUUID()
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const response = await page.request.post('/api/project/create-project', {
+      headers: { origin: new URL(page.url()).origin },
+      data: { title, requestId: crypto.randomUUID() },
+    })
+    expect(response.ok()).toBe(true)
+    await page.goto('/tools/tasks')
+    const work = page.getByRole('region', { name: 'Project 工作項目' })
+    await work.getByLabel('目標專案').selectOption({ label: title })
+    const table = work.getByRole('region', { name: '所有項目', exact: true })
+    await table.getByLabel('草稿標題').fill('Shared deadline')
+    await table.getByRole('button', { name: '建立草稿' }).click()
+    await expect(table.getByRole('row', { name: /Shared deadline/ })).toHaveCount(1)
+    await table.getByRole('button', { name: '新增欄位' }).click()
+    await page.getByLabel('欄位名稱').fill('Launch')
+    await page.getByLabel('欄位類型').selectOption('date')
+    await page.getByRole('button', { name: '儲存欄位', exact: true }).click()
+    await table.getByRole('button', { name: 'Shared deadline：Launch' }).click()
+    await page.getByLabel('Launch', { exact: true }).fill('2027-02-03')
+    await page.getByRole('button', { name: '儲存欄位值' }).click()
+    await expect(table.getByRole('button', { name: 'Shared deadline：Launch' })).toHaveText(
+      '2027-02-03',
+    )
+    await expect(page.getByRole('region', { name: '個人待辦', exact: true })).not.toContainText(
+      'Shared deadline',
+    )
+    await page
+      .getByLabel('專案', { exact: true })
+      .getByRole('link', { name: title, exact: true })
+      .click()
+    const source = page.getByRole('region', { name: '所有項目', exact: true })
+    await expect(source.getByRole('row', { name: /Shared deadline/ })).toHaveCount(1)
+    await expect(source.getByRole('button', { name: 'Shared deadline：Launch' })).toHaveText(
+      '2027-02-03',
+    )
+    await page.goto('/tools/calendar')
+    const calendar = page.getByRole('region', { name: 'Project 日期與 Roadmap' })
+    await calendar.getByLabel('目標專案').selectOption({ label: title })
+    const agenda = calendar.getByRole('region', { name: 'Project 日期與週期' })
+    await expect(agenda.getByRole('listitem').filter({ hasText: 'Shared deadline' })).toContainText(
+      '2027-02-03',
+    )
+    await expect(agenda.getByRole('listitem').filter({ hasText: 'Shared deadline' })).toHaveCount(1)
+  },
+)

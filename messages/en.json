@@ -1998,5 +1998,19 @@
   "reminder_subscription_inactive": "Not subscribed",
   "reminder_delivery_read": "Delivered · Read",
   "reminder_delivery_unread": "Delivered · Unread",
-  "reminder_pending_delivery": "Waiting for deadline"
+  "reminder_pending_delivery": "Waiting for deadline",
+  "project_work_tool": "Project work items",
+  "project_calendar_tool": "Project dates and roadmap",
+  "project_date_agenda": "Project dates and iterations",
+  "no_project_dates": "No items with scheduled dates or iterations.",
+  "project_source_tools_explanation": "View and manage the original Project items, fields and views, without copying task or calendar data.",
+  "repository_calendar_tool": "Repository deadlines and scheduling",
+  "actions_scheduling_tool": "Actions schedules and runs",
+  "discussion_announcements_tool": "Discussion announcements",
+  "standalone_tasks_tool": "Standalone tasks",
+  "standalone_personal_tasks_tool": "Standalone personal tasks",
+  "standalone_tasks_explanation": "Personal planning items that do not belong to Project Items or Issues.",
+  "standalone_calendar_tool": "Standalone appointments and date items",
+  "standalone_reminders_tool": "Standalone reminders",
+  "standalone_announcements_tool": "Standalone published announcements"
 }

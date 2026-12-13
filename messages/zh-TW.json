@@ -1998,5 +1998,19 @@
   "reminder_subscription_inactive": "未訂閱",
   "reminder_delivery_read": "已送達 · 已讀",
   "reminder_delivery_unread": "已送達 · 未讀",
-  "reminder_pending_delivery": "等待期限觸發"
+  "reminder_pending_delivery": "等待期限觸發",
+  "project_work_tool": "Project 工作項目",
+  "project_calendar_tool": "Project 日期與 Roadmap",
+  "project_date_agenda": "Project 日期與週期",
+  "no_project_dates": "目前沒有已安排日期或週期的項目。",
+  "project_source_tools_explanation": "直接查閱及管理 Project 的來源項目、欄位與視圖，不建立另一份待辦或行事曆資料。",
+  "repository_calendar_tool": "儲存庫期限與排程",
+  "actions_scheduling_tool": "Actions 排程與執行",
+  "discussion_announcements_tool": "Discussion 協作公告",
+  "standalone_tasks_tool": "獨立待辦",
+  "standalone_personal_tasks_tool": "獨立個人待辦",
+  "standalone_tasks_explanation": "保留不屬於 Project Item 或 Issue 的個人規劃事項。",
+  "standalone_calendar_tool": "獨立行程與日期事項",
+  "standalone_reminders_tool": "獨立提醒",
+  "standalone_announcements_tool": "獨立發布公告"
 }

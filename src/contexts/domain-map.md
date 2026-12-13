@@ -106,6 +106,19 @@ Calendar、Scheduling、Work、Tasks、Reminders 與 Announcements 是產品入�
 
 Table、Board、Roadmap 是同一組已授權 Project Items 的視圖版型；Iteration 與 Status 由 Project Field 管理，不另建工作或行事曆權威副本。既有 ProjectTask、CalendarEntry 及 Content Announcement 保留至等價能力、正式入口、資料及來源權限驗收完成後，才依明確遷移決策調整所有權。Conversation 的來源證據、人工判斷與已確認事項保持原所有權。禁止為達到名詞一致而提前退役具獨立業務語意的資源。
 
+### Tools 來源接線與退役門檻
+
+Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Value；Calendar 使用同一 Project 的 Date／Iteration 投影與已儲存視圖，以及當前庫的 Milestone、Actions。Announcements 以 Repository 的 announcement 分類操作原始 Discussion，包含關閉但未撤回的公告；Reminders 讀取 Notification 的來源期限訂閱及實際送達收據。這些入口沿用正式來源契約，不寫入另一份行事曆、待辦或公告副本，不建立新的跨域資料所有者。
+
+| 保留模型 | 不可直接替換的事實／保存義務 |
+| --- | --- |
+| ProjectTask | 不屬於專案收錄的獨立待辦、指派文字、完成時間、重開及刪除後的識別保存；群組確認亦可採納此事項。Project Status 與這些事實並不等價。 |
+| Schedule Appointment／CalendarEntry | 正式時間承諾、尚未確定日期的事件、獨立提醒的完成與取消；不是來源期限的副本。 |
+| Content Announcement | 獨立發布及撤回、版次、來源引用、既有個人收件匣及 Conversation 群組確認。Discussion 的作者、互動與個人閱讀收據具有不同契約。 |
+| Conversation 確認事項 | 原始來源、人工確認及後續修正／撤回規則；投影不得把確認事項重新建立為另一個來源。 |
+
+此階段收斂產品入口及資料存取路徑，並非歷史資料所有權移交。上述模型依現有契約仍有獨立語意；未證實特定既有記錄可無損替代，故未啟動實體退役。後續如有重複事實，須明示遷移範圍及身份／版本／引用映射、驗證授權與所有生命週期等價、完成保留義務與來源切換驗收，再依明確遷移決策處理。不得依名稱或標題比對猜測對應、擅自回填或重建歷史，亦不得刪除正式或共用資料。
+
 ### 共同治理不變量
 
 - **MUST** **RG-01 Identity**：由來源定義穩定識別及其唯一性作用域；名稱、路由、可變屬性與當前歸屬是定位或治理事實，不是可任意替換的身分。合法改名、移轉或父資源變更須保留來源身分；刪除後不得讓舊引用、延遲命令或舊授權誤認新資源為原資源。既有複合識別及公開引用保持相容。

@@ -132,9 +132,11 @@ export function RepositoryDiscussions({
   communityInsightsLink,
   renderMentionPicker,
   browse,
+  announcementOnly = false,
 }: {
   scope: Scope
   number?: number
+  announcementOnly?: boolean
   canManage: boolean
   archived: boolean
   browse?: DiscussionFilters & { update: (patch: DiscussionFilters) => void }
@@ -381,19 +383,30 @@ export function RepositoryDiscussions({
       </>
     )
   }
-  const categories = query.data.categories ?? []
+  if (announcementOnly && number !== undefined && !detail?.announcement)
+    return <p role="status">{m.no_accessible_announcements()}</p>
+  const categories = (query.data.categories ?? []).filter(
+    (category) => !announcementOnly || category.format === 'announcement',
+  )
   const discussions = query.data.discussions ?? []
   const selectedCategory = categories.find((category) => category.id === browse?.category)
   const term = browse?.q?.trim().toLowerCase() ?? ''
   const shown = discussions.filter(
     (discussion) =>
+      (!announcementOnly || categories.some((category) => category.id === discussion.categoryId)) &&
       (!browse?.category || discussion.categoryId === browse.category) &&
-      (browse?.state === 'all' || discussion.closed === (browse?.state === 'closed')) &&
+      ((announcementOnly && !browse) ||
+        browse?.state === 'all' ||
+        discussion.closed === (browse?.state === 'closed')) &&
       (discussion.title.toLowerCase().includes(term) || (term && '#' + discussion.number === term)),
   )
   if (browse?.sort === 'newest') shown.sort((a, b) => b.number - a.number)
   return (
-    <div role="region" aria-label={m.repository_discussions()} className="grid min-w-0 gap-4">
+    <div
+      role="region"
+      aria-label={announcementOnly ? m.discussion_announcements_tool() : m.repository_discussions()}
+      className="grid min-w-0 gap-4"
+    >
       {detail ? (
         <>
           <h2>
@@ -728,7 +741,7 @@ export function RepositoryDiscussions({
                             id,
                             name: String(f.get('name')),
                             format:
-                              f.get('format') === 'announcement'
+                              announcementOnly || f.get('format') === 'announcement'
                                 ? 'announcement'
                                 : f.get('format') === 'question'
                                   ? 'question'
@@ -743,22 +756,26 @@ export function RepositoryDiscussions({
                           <FieldLabel htmlFor={formId + '-name'}>{m.category_name()}</FieldLabel>
                           <Input id={formId + '-name'} name="name" required maxLength={128} />
                         </Field>
-                        <Field>
-                          <FieldLabel htmlFor={formId + '-format'}>
-                            {m.discussion_format()}
-                          </FieldLabel>
-                          <NativeSelect id={formId + '-format'} name="format">
-                            <NativeSelectOption value="open">
-                              {m.open_discussions()}
-                            </NativeSelectOption>
-                            <NativeSelectOption value="question">
-                              {m.questions_answers()}
-                            </NativeSelectOption>
-                            <NativeSelectOption value="announcement">
-                              {m.announcements()}
-                            </NativeSelectOption>
-                          </NativeSelect>
-                        </Field>
+                        {announcementOnly ? (
+                          <input type="hidden" name="format" value="announcement" />
+                        ) : (
+                          <Field>
+                            <FieldLabel htmlFor={formId + '-format'}>
+                              {m.discussion_format()}
+                            </FieldLabel>
+                            <NativeSelect id={formId + '-format'} name="format">
+                              <NativeSelectOption value="open">
+                                {m.open_discussions()}
+                              </NativeSelectOption>
+                              <NativeSelectOption value="question">
+                                {m.questions_answers()}
+                              </NativeSelectOption>
+                              <NativeSelectOption value="announcement">
+                                {m.announcements()}
+                              </NativeSelectOption>
+                            </NativeSelect>
+                          </Field>
+                        )}
                         <Button size="sm" variant="default" disabled={save.isPending} type="submit">
                           {m.create_category()}
                         </Button>
