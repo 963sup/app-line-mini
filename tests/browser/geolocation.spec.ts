@@ -12,7 +12,7 @@ test(
   async ({ page, baseURL, actorScope }) => {
     await openScopedPage(page, baseURL!, actorScope[0]!)
     await page
-      .getByRole('group', { name: 'Tools', exact: true })
+      .getByRole('group', { name: '工具', exact: true })
       .getByRole('link', { name: '業務工具', exact: true })
       .click()
     await page

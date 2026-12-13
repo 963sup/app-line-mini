@@ -165,7 +165,7 @@ export function RepositoryAccessSettings({
             >
               {!fixedRepositoryId && (
                 <label>
-                  Repository
+                  {m.repository()}
                   <NativeSelect
                     value={repositoryId}
                     disabled={busy}

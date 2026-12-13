@@ -45,7 +45,9 @@ export function NamedAccess({
   const data = access.data
   return (
     <section aria-label="Manage access">
-      <h3>{ownerId.startsWith('organization:') ? 'Collaborators & teams' : 'Collaborators'}</h3>
+      <h3>
+        {ownerId.startsWith('organization:') ? m.collaborators_teams_nav() : m.collaborators_nav()}
+      </h3>
       {access.isError && <p role="alert">{failureText(access.error)}</p>}
       {data && (
         <>

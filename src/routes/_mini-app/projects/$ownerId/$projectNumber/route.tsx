@@ -36,7 +36,7 @@ function RoutePage() {
       }
       renderNavigation={(views, manage, newView) => (
         <nav
-          aria-label="Project"
+          aria-label={m.project()}
           className="resource-tabs flex min-w-0 flex-wrap items-center gap-3 border-b pb-2 text-sm"
         >
           <Link
@@ -44,7 +44,7 @@ function RoutePage() {
             params={params}
             activeOptions={{ exact: true }}
           >
-            Table
+            {m.table_nav()}
           </Link>
           {views?.map((view) => (
             <Link
@@ -58,7 +58,7 @@ function RoutePage() {
           {newView}
           <div className="flex-1" />
           <Link to="/projects/$ownerId/$projectNumber/insights" params={params}>
-            Insights
+            {m.insights_nav()}
           </Link>
           {manage && (
             <Link to="/projects/$ownerId/$projectNumber/settings" params={params}>

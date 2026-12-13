@@ -32,7 +32,7 @@ test(
       expect(source(file), file + ' must not be requested before demand').toBe(false)
     const homeRequests = requests.size
     await page.getByRole('button', { name: '切換側欄' }).click()
-    const sidebar = page.getByRole('dialog', { name: 'Sidebar' })
+    const sidebar = page.getByRole('dialog', { name: '側欄' })
     await expect(sidebar.getByRole('button', { name: '建立程式庫', exact: true })).toBeVisible()
     expect(source('sidebar-repositories.tsx')).toBe(true)
     expect(source('repository-directory.tsx')).toBe(true)

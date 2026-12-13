@@ -264,7 +264,7 @@ function IssueList({
       aria-label="Repository Issues"
       className="repository-issues issue-directory grid gap-3 text-sm"
     >
-      <h2 className="text-lg font-semibold">{list?.heading ?? 'Issues'}</h2>
+      <h2 className="text-lg font-semibold">{list?.heading ?? m.issues_nav()}</h2>
       {!archived && (
         <IssueCreateForm
           key={JSON.stringify([subject, ownerId, repositoryId])}

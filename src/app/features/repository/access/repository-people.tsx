@@ -1,3 +1,4 @@
+import * as navMsg from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
@@ -61,7 +62,7 @@ export function RepositoryPeople({
             aria-pressed={outsideOnly}
             onClick={() => setOutsideOnly(true)}
           >
-            Outside collaborators
+            {navMsg.outside_collaborators_nav()}
           </Button>
         </div>
       </div>

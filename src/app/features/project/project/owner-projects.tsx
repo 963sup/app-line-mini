@@ -61,7 +61,7 @@ export function OwnerProjects({
     )
   return (
     <div className="grid min-w-0 gap-4">
-      <Heading className="mb-0! text-xl! font-semibold! tracking-tight">Projects</Heading>
+      <Heading className="mb-0! text-xl! font-semibold! tracking-tight">{m.projects_nav()}</Heading>
       <div className="flex flex-wrap items-center gap-3">
         <InputGroup className="min-w-40 flex-1">
           <InputGroupInput

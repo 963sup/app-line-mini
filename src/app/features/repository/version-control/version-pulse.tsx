@@ -34,7 +34,7 @@ export function VersionPulse({
       <h3 className="font-semibold">{m.version_activity_summary()}</h3>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {[
-          ['Commits', stats.commits],
+          [m.commits_nav(), stats.commits],
           ['Commit contributors', stats.contributors],
           ['Opened pull requests', stats.opened],
           ['Merged pull requests', stats.merged],

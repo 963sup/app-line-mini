@@ -12,7 +12,7 @@ export function ExplorePage({
   return (
     <>
       <header className="grid gap-2">
-        <h1>Explore</h1>
+        <h1>{m.explore()}</h1>
         <p className="text-muted-foreground">{m.discover_public_repositories()}</p>
       </header>
       <BrowseResources subject={session.account.id} renderHit={renderHit} />

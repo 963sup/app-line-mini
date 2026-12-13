@@ -71,7 +71,7 @@ export function RepositoryFiles({
   if ('files' in query.data && query.data.files) {
     return (
       <section className="grid gap-4">
-        <h2 className="text-lg font-semibold">Files</h2>
+        <h2 className="text-lg font-semibold">{m.files_nav()}</h2>
         {canWrite && (
           <Collapsible open={newFileOpen} onOpenChange={setNewFileOpen}>
             <CollapsibleTrigger

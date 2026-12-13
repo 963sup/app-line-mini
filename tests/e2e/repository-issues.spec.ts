@@ -33,8 +33,8 @@ test(
     await page.getByRole('link', { name: repoName, exact: true }).click()
     const issueTitle = '待確認項目 ' + crypto.randomUUID()
     await page
-      .getByRole('navigation', { name: 'Repository', exact: true })
-      .getByRole('link', { name: 'Issues', exact: true })
+      .getByRole('navigation', { name: '儲存庫', exact: true })
+      .getByRole('link', { name: '議題', exact: true })
       .click()
     await page.getByText('New issue', { exact: true }).click()
     await page.getByLabel('Issue 標題').fill(issueTitle)
@@ -43,7 +43,7 @@ test(
     await issue.click()
     await page.getByRole('button', { name: '加入 Project', exact: true }).click()
     await page
-      .getByRole('combobox', { name: 'Project', exact: true })
+      .getByRole('combobox', { name: '專案', exact: true })
       .selectOption({ label: projectTitle })
     await page.getByRole('button', { name: '確認收錄' }).click()
     await expect(page.getByRole('status').filter({ hasText: '已加入 Project' })).toBeVisible()

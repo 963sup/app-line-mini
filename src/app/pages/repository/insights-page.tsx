@@ -36,7 +36,7 @@ export function RepositoryInsightsPage({
   return (
     <div className="grid gap-3">
       <h2 className="text-lg font-semibold">
-        {section === 'community' ? 'Community insights' : title}
+        {section === 'community' ? m.community_insights_nav() : title}
       </h2>
       {section === 'actions-usage-metrics' ? (
         <Suspense fallback={<p role="status">{m.loading_usage()}</p>}>

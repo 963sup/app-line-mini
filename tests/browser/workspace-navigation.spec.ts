@@ -14,8 +14,8 @@ scopedTest(
     page.setDefaultTimeout(8000)
     await openScopedPage(page, baseURL!, actorScope[0]!)
     const sidebar = page.getByRole('button', { name: '切換側欄' })
-    const accountMenu = page.getByRole('button', { name: 'Account menu' })
-    const drawer = page.getByRole('dialog', { name: 'Sidebar' })
+    const accountMenu = page.getByRole('button', { name: '帳戶選單' })
+    const drawer = page.getByRole('dialog', { name: '側欄' })
     const content = page.locator('.mini-app-content')
     await expect(content.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
     const origin = new URL(page.url()).origin
@@ -41,14 +41,14 @@ scopedTest(
     const pages = [
       ['首頁', '首頁'],
       ['儀表板', '儀表板'],
-      ['Explore', 'Explore'],
-      ['Search', 'Search'],
-      ['Notifications', 'Notifications'],
+      ['探索', '探索'],
+      ['搜尋', '搜尋'],
+      ['通知', '通知'],
       [project, project],
       [repository, repository],
     ] as const
 
-    const tools = page.getByRole('group', { name: 'Tools', exact: true })
+    const tools = page.getByRole('group', { name: '工具', exact: true })
     const catalog = tools.getByRole('link', { name: '業務工具', exact: true })
     const catalogEntries = [
       ['裝置定位', '定位'],
@@ -72,9 +72,7 @@ scopedTest(
         .toBeLessThanOrEqual(0)
     }
 
-    async function verifySubnav(
-      pane = content.locator('.page-subnav:not([aria-label="Repository"])'),
-    ) {
+    async function verifySubnav(pane = content.locator('.page-subnav:not([aria-label="儲存庫"])')) {
       await expect(pane).toBeVisible()
       // Route transitions can briefly hide the outgoing panel while the new tab is active.
       await expect(async () => {
@@ -104,46 +102,46 @@ scopedTest(
       for (const [link, title] of pages) {
         await openSidebar()
         const primary = page
-          .getByRole('group', { name: 'Features' })
+          .getByRole('group', { name: '功能' })
           .getByRole('link', { name: link, exact: true })
         await (
-          ['首頁', '儀表板', 'Explore', 'Search', 'Notifications'].includes(link)
+          ['首頁', '儀表板', '探索', '搜尋', '通知'].includes(link)
             ? primary
             : page.getByRole('link', { name: link, exact: true })
         ).click()
         await verifyLayout(title)
-        if (link === 'Notifications') await verifySubnav()
+        if (link === '通知') await verifySubnav()
         if (link === repository && (width === 390 || width === 1440)) {
-          const navigation = content.getByRole('navigation', { name: 'Repository', exact: true })
+          const navigation = content.getByRole('navigation', { name: '儲存庫', exact: true })
           for (const tab of [
-            'Content',
-            'Contracts',
-            'Issues',
-            'Pull requests',
-            'Discussions',
-            'Actions',
-            'Projects',
-            'Wiki',
-            'Insights',
-            'Settings',
+            '內容',
+            '合約',
+            '議題',
+            '合併請求',
+            '討論',
+            '自動化',
+            '專案',
+            '知識庫',
+            '洞察',
+            '設定',
           ]) {
             const entry = navigation.getByRole('link', { name: tab, exact: true })
             await entry.click()
             await expect(entry).toHaveAttribute('aria-current', 'page')
-            if (['Contracts', 'Wiki', 'Pull requests'].includes(tab)) {
-              await expect(
-                content.locator('.page-subnav:not([aria-label="Repository"])'),
-              ).toHaveCount(0)
+            if (['合約', '知識庫', '合併請求'].includes(tab)) {
+              await expect(content.locator('.page-subnav:not([aria-label="儲存庫"])')).toHaveCount(
+                0,
+              )
               await verifySubnav(navigation)
             } else {
               const subnavNames = {
-                Content: 'Repository Content',
-                Issues: 'Issue views',
-                Discussions: '討論分類',
-                Actions: 'Workflows',
-                Projects: 'Repository project tools',
-                Insights: 'Repository Insights',
-                Settings: 'Repository settings',
+                內容: '儲存庫內容',
+                議題: '議題檢視',
+                討論: '討論分類',
+                自動化: '工作流程',
+                專案: '儲存庫專案工具',
+                洞察: '儲存庫洞察',
+                設定: '儲存庫設定',
               } as const
               const name = subnavNames[tab as keyof typeof subnavNames]
               await verifySubnav(content.getByRole('navigation', { name, exact: true }))
@@ -171,12 +169,12 @@ scopedTest(
         }
       }
       for (const [item, title] of [
-        ['Profile', 'Profile'],
-        ['Repositories', 'Repositories'],
-        ['Stars', 'Profile'],
-        ['Gists', 'Gists'],
-        ['Sponsors', 'Sponsors'],
-        ['Settings', 'Profile'],
+        ['個人檔案', '個人檔案'],
+        ['儲存庫', '儲存庫'],
+        ['星標', '個人檔案'],
+        ['程式碼片段', '程式碼片段'],
+        ['贊助', '贊助'],
+        ['設定', '個人檔案'],
       ]) {
         await accountMenu.click()
         await page.getByRole('menuitem', { name: item, exact: true }).click()
@@ -186,7 +184,7 @@ scopedTest(
         const desktopSidebar = page.locator('[data-slot="sidebar"]')
         await sidebar.click()
         await expect(desktopSidebar).toHaveAttribute('data-state', 'collapsed')
-        await verifyLayout('Profile')
+        await verifyLayout('個人檔案')
         await sidebar.click()
         await expect(desktopSidebar).toHaveAttribute('data-state', 'expanded')
       }
@@ -200,17 +198,17 @@ test.describe('手機帳戶選單', () => {
   test('支援觸控導覽及鍵盤關閉後還原焦點', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).tap()
-    const accountMenu = page.getByRole('button', { name: 'Account menu' })
+    const accountMenu = page.getByRole('button', { name: '帳戶選單' })
     await accountMenu.tap()
-    const settings = page.getByRole('menuitem', { name: 'Settings', exact: true })
+    const settings = page.getByRole('menuitem', { name: '設定', exact: true })
     await expect(settings).toBeVisible()
     await page.keyboard.press('Escape')
     await expect(settings).toBeHidden()
     await expect(accountMenu).toBeFocused()
     await page.keyboard.press('Enter')
     await settings.tap()
-    await expect(page.getByRole('dialog', { name: 'Sidebar' })).toBeHidden()
-    await expect(page.getByRole('heading', { level: 1, name: 'Profile' })).toBeVisible()
+    await expect(page.getByRole('dialog', { name: '側欄' })).toBeHidden()
+    await expect(page.getByRole('heading', { level: 1, name: '個人檔案' })).toBeVisible()
     await expect(page).toHaveURL((url) => url.searchParams.get('tab') === 'settings')
 
     let attempts = 0
@@ -220,7 +218,7 @@ test.describe('手機帳戶選單', () => {
       return route.fallback()
     })
     await accountMenu.tap()
-    const signOut = page.getByRole('menuitem', { name: 'Sign out' })
+    const signOut = page.getByRole('menuitem', { name: '登出' })
     await signOut.tap()
     await expect(page.getByRole('menu').getByRole('alert')).toBeVisible()
     expect(attempts).toBe(1)
@@ -242,23 +240,23 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
 }) => {
   test.setTimeout(60_000)
   await loginThroughWorkspace(page, baseURL!)
-  const features = page.getByLabel('Features', { exact: true })
+  const features = page.getByLabel('功能', { exact: true })
   await expect(features.getByRole('link')).toHaveText([
     '首頁',
     '儀表板',
-    'Explore',
-    'Search',
-    'Notifications',
-    'Feed',
-    'All issues',
-    'All repositories',
-    'All Projects',
-    'All Discussions',
+    '探索',
+    '搜尋',
+    '通知',
+    '動態',
+    '所有議題',
+    '所有儲存庫',
+    '所有專案',
+    '所有討論',
     '行程',
     '待辦',
     '提醒',
     '公告',
-    'Points',
+    '積分',
   ])
 
   const title = '! Explore-' + crypto.randomUUID()
@@ -282,8 +280,8 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
   const visibility = page.getByRole('switch', { name: '公開 Repository 摘要' })
   await visibility.click()
   await expect(visibility).toBeChecked()
-  await features.getByRole('link', { name: 'Explore', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Explore', exact: true })).toBeVisible()
+  await features.getByRole('link', { name: '探索', exact: true }).click()
+  await expect(page.getByRole('heading', { name: '探索', exact: true })).toBeVisible()
   await expect(
     page.locator('.mini-app-content').getByRole('navigation', { name: '資源檢視' }),
   ).toHaveCount(0)
@@ -293,7 +291,7 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
   await expect(catalog.getByRole('link', { name: title, exact: true })).toHaveCount(0)
   await expect(page.getByRole('region', { name: '搜尋資源' })).toHaveCount(0)
   await page.keyboard.press('ControlOrMeta+K')
-  await expect(page.getByRole('heading', { name: 'Search', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '搜尋', exact: true })).toBeVisible()
   await expect(page).toHaveURL(/\/search(?:[?#]|$)/)
   const search = page.getByRole('region', { name: '搜尋資源' })
   const searchInput = search.getByLabel('帳戶、儲存庫或專案名稱')
@@ -345,10 +343,10 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
   await expect(page.getByRole('heading', { name: title })).toBeVisible()
   await page.goBack()
 
-  await features.getByRole('link', { name: 'Notifications', exact: true }).click()
+  await features.getByRole('link', { name: '通知', exact: true }).click()
   await expect(page).toHaveURL(/\/notifications(?:\?|$)/)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Notifications', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '通知', exact: true })).toBeVisible()
 
   await features.getByRole('link', { name: '儀表板', exact: true }).click()
   await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
@@ -369,13 +367,13 @@ scopedTest(
     await create.getByLabel('程式庫名稱').fill(name)
     await create.getByRole('button', { name: '建立程式庫', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name, exact: true })).toBeVisible()
-    await page.getByRole('button', { name: 'Watch', exact: true }).click()
+    await page.getByRole('button', { name: '關注', exact: true }).click()
     await page.getByRole('menuitemradio', { name: /All supported activity/ }).click()
-    await expect(page.getByRole('button', { name: 'Watching', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '關注中', exact: true })).toBeVisible()
     await expect(page.getByRole('menu')).toHaveCount(0)
     await page
-      .getByRole('navigation', { name: 'Repository', exact: true })
-      .getByRole('link', { name: 'Issues', exact: true })
+      .getByRole('navigation', { name: '儲存庫', exact: true })
+      .getByRole('link', { name: '議題', exact: true })
       .click()
     await page.getByText('New issue', { exact: true }).click()
     await page.getByLabel('Issue 標題').fill(title)
@@ -401,7 +399,7 @@ scopedTest(
     await page.getByLabel('Sort by').selectOption('oldest')
     await page.getByLabel('Group by').selectOption('repository')
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-    const search = page.getByRole('searchbox', { name: 'Search notifications' })
+    const search = page.getByRole('searchbox', { name: '搜尋通知' })
     await search.fill('沒有符合的通知')
     await search.press('Enter')
     await expect(entry).toHaveCount(0)
@@ -432,9 +430,9 @@ scopedTest(
     await states.getByRole('link', { name: 'All', exact: true }).click()
     await entry.getByRole('button', { name: '已完成' }).click()
     await expect(entry).toHaveCount(0)
-    await views.getByRole('link', { name: 'Saved', exact: true }).click()
+    await views.getByRole('link', { name: '已儲存', exact: true }).click()
     await expect(entry).toBeVisible()
-    await views.getByRole('link', { name: 'Done', exact: true }).click()
+    await views.getByRole('link', { name: '已完成', exact: true }).click()
     await page.reload()
     await entry.getByRole('button', { name: '已完成' }).click()
     await expect(entry).toHaveCount(0)
@@ -448,10 +446,10 @@ scopedTest(
       'aria-pressed',
       'true',
     )
-    const manage = page.getByRole('button', { name: 'Manage notifications', exact: true })
+    const manage = page.getByRole('button', { name: '管理通知', exact: true })
     await manage.click()
-    await page.getByRole('menuitem', { name: 'Watched repositories' }).click()
-    const watching = page.getByRole('region', { name: 'Watched repositories' })
+    await page.getByRole('menuitem', { name: '關注的儲存庫' }).click()
+    const watching = page.getByRole('region', { name: '關注的儲存庫' })
     await expect(watching.getByRole('link', { name, exact: true })).toBeVisible()
     await watching
       .getByRole('listitem')
@@ -459,17 +457,17 @@ scopedTest(
       .getByRole('button', { name: '取消關注' })
       .click()
     await expect(watching.getByRole('link', { name, exact: true })).toHaveCount(0)
-    await page.getByRole('button', { name: 'Subscriptions', exact: true }).click()
+    await page.getByRole('button', { name: '訂閱', exact: true }).click()
     await expect(entry).toBeVisible()
     await entry.getByRole('button', { name: '取消訂閱', exact: true }).click()
     await expect(entry).toHaveCount(0)
     await manage.click()
-    await page.getByRole('menuitem', { name: 'Notification settings' }).click()
-    const settings = page.getByRole('region', { name: 'Notification settings' })
+    await page.getByRole('menuitem', { name: '通知設定' }).click()
+    const settings = page.getByRole('region', { name: '通知設定' })
     await settings.getByLabel('Sort by').selectOption('oldest')
     await page.reload()
     await expect(settings.getByLabel('Sort by')).toHaveValue('oldest')
-    await views.getByRole('link', { name: 'Inbox', exact: true }).click()
+    await views.getByRole('link', { name: '收件匣', exact: true }).click()
     await entry.getByRole('link', { name: '#1 ' + title, exact: true }).click()
     await expect(page.getByRole('heading', { name: '#1 ' + title + ' · 開啟' })).toBeVisible()
   },
@@ -516,7 +514,7 @@ for (const width of [390, 1280]) {
     }
     await selection()
     await page
-      .getByRole('navigation', { name: 'Project', exact: true })
+      .getByRole('navigation', { name: '專案', exact: true })
       .getByRole('link', { name: '設定' })
       .click()
     await page.reload()
@@ -530,10 +528,10 @@ for (const width of [390, 1280]) {
     await openSidebar()
     if (width < 768) {
       await page.keyboard.press('Escape')
-      await expect(page.getByRole('dialog', { name: 'Sidebar' })).toBeHidden()
+      await expect(page.getByRole('dialog', { name: '側欄' })).toBeHidden()
     }
-    await page.getByRole('button', { name: 'Account menu' }).click()
-    await page.getByRole('menuitem', { name: 'Profile' }).click()
+    await page.getByRole('button', { name: '帳戶選單' }).click()
+    await page.getByRole('menuitem', { name: '個人檔案' }).click()
     await expect(page.getByRole('navigation', { name: '個人資源' })).toBeVisible()
     await selection()
     await openSidebar()
@@ -552,7 +550,7 @@ for (const width of [390, 1280]) {
     await selection()
     await openSidebar()
     await page
-      .getByRole('group', { name: 'Features' })
+      .getByRole('group', { name: '功能' })
       .getByRole('link', { name: '首頁', exact: true })
       .click()
     await expect(page.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
@@ -564,16 +562,16 @@ for (const width of [390, 1280]) {
 scopedTest('跨頁共用外框在 Firebase 登出後清除個人資料', { tag: '@isolated' }, async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
-  await page.getByRole('button', { name: 'Account menu' }).click()
-  await page.getByRole('menuitem', { name: 'Profile' }).click()
+  await page.getByRole('button', { name: '帳戶選單' }).click()
+  await page.getByRole('menuitem', { name: '個人檔案' }).click()
   const profile = page.getByRole('region', { name: '個人資料' })
   await expect(profile).toBeVisible()
   await expect(page.getByRole('button', { name: '登出', exact: true })).toHaveCount(0)
-  await page.getByRole('link', { name: 'Settings', exact: true }).click()
+  await page.getByRole('link', { name: '設定', exact: true }).click()
   await page.getByRole('button', { name: '登出', exact: true }).click()
   await expect(page.getByRole('button', { name: '重新登入', exact: true })).toBeVisible()
   await expect(profile).toHaveCount(0)
-  await expect(page.getByRole('button', { name: 'Account menu' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: '帳戶選單' })).toHaveCount(0)
 })
 
 test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ page, baseURL }) => {
@@ -665,25 +663,25 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
   await expect(page.getByRole('link', { name: 'Issue #' + number, exact: true })).toHaveCount(0)
   const content = page.locator('.mini-app-content')
   const entries = [
-    ['Feed', 'feed'],
-    ['All issues', 'issues'],
-    ['All repositories', 'repositories'],
-    ['All Projects', 'projects'],
-    ['All Discussions', 'discussions'],
+    ['動態', 'feed'],
+    ['所有議題', 'issues'],
+    ['所有儲存庫', 'repositories'],
+    ['所有專案', 'projects'],
+    ['所有討論', 'discussions'],
   ] as const
-  const features = page.getByRole('group', { name: 'Features' })
+  const features = page.getByRole('group', { name: '功能' })
   await expect(features.getByRole('link')).toHaveText([
     '首頁',
     '儀表板',
-    'Explore',
-    'Search',
-    'Notifications',
+    '探索',
+    '搜尋',
+    '通知',
     ...entries.map(([label]) => label),
     '行程',
     '待辦',
     '提醒',
     '公告',
-    'Points',
+    '積分',
   ])
   for (const [label, path] of entries) {
     await features.getByRole('link', { name: label, exact: true }).click()
@@ -717,9 +715,7 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
       )
       await target.click()
       await expect(page).toHaveURL(new RegExp('/repositories/.+/' + path + '/[1-9][0-9]*'))
-      await expect(
-        content.getByRole('navigation', { name: 'Repository', exact: true }),
-      ).toBeVisible()
+      await expect(content.getByRole('navigation', { name: '儲存庫', exact: true })).toBeVisible()
     }
   }
   const dashboardStart = performance.now()
@@ -738,14 +734,14 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
     })
   }
   await content.getByRole('link', { name: '查看所有 Issue' }).click()
-  await expect(content.getByRole('heading', { name: 'All issues', exact: true })).toBeVisible()
+  await expect(content.getByRole('heading', { name: '所有議題', exact: true })).toBeVisible()
 
-  await features.getByRole('link', { name: 'All Discussions', exact: true }).click()
-  await expect(content.getByRole('heading', { level: 1, name: 'All Discussions' })).toBeVisible()
+  await features.getByRole('link', { name: '所有討論', exact: true }).click()
+  await expect(content.getByRole('heading', { level: 1, name: '所有討論' })).toBeVisible()
   await page.setViewportSize({ width: 390, height: 850 })
   await page.getByRole('button', { name: '切換側欄' }).click()
-  const drawer = page.getByRole('dialog', { name: 'Sidebar' })
-  await drawer.getByRole('link', { name: 'All repositories' }).click()
+  const drawer = page.getByRole('dialog', { name: '側欄' })
+  await drawer.getByRole('link', { name: '所有儲存庫' }).click()
   await expect(drawer).toBeHidden()
   const targetRepository = content.getByRole('link', { name, exact: true })
   const nextRepositories = content.getByRole('button', { name: '下一頁', exact: true })
@@ -772,7 +768,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    const features = page.getByRole('group', { name: 'Features' })
+    const features = page.getByRole('group', { name: '功能' })
     const entries = [
       ['行程', '/tools/calendar'],
       ['待辦', '/tools/tasks'],
@@ -783,7 +779,7 @@ scopedTest(
       ['對帳', '/tools/finance-reconciliation'],
       ['預算', '/tools/finance-budget'],
     ] as const
-    const finance = features.getByRole('button', { name: 'Finance' })
+    const finance = features.getByRole('button', { name: '財務' })
     await expect(finance).toHaveAttribute('aria-expanded', 'false')
     await expect(features.getByRole('link', { name: '核銷' })).toBeHidden()
     await expect(features.getByRole('link', { name: '申請' })).toBeHidden()
@@ -827,8 +823,8 @@ scopedTest(
     await page.setViewportSize({ width: 390, height: 850 })
     await openScopedPage(page, baseURL!, actorScope[0]!)
     const toggle = page.getByRole('button', { name: '切換側欄' })
-    const sidebar = page.getByRole('dialog', { name: 'Sidebar' })
-    const features = sidebar.getByRole('group', { name: 'Features' })
+    const sidebar = page.getByRole('dialog', { name: '側欄' })
+    const features = sidebar.getByRole('group', { name: '功能' })
     await toggle.click()
     await expect(features.getByRole('link', { name: /^(行程|待辦|提醒|公告)$/ })).toHaveText([
       '行程',
@@ -836,7 +832,7 @@ scopedTest(
       '提醒',
       '公告',
     ])
-    await features.getByRole('button', { name: 'Finance' }).click()
+    await features.getByRole('button', { name: '財務' }).click()
     await features.getByRole('link', { name: '申請' }).click()
     await expect(sidebar).toHaveCount(0)
     await expect(page.getByRole('region', { name: '個人申請' })).toBeVisible()
@@ -855,7 +851,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '行程' }).click()
+    await page.getByRole('group', { name: '功能' }).getByRole('link', { name: '行程' }).click()
     const appointments = page.getByRole('region', { name: '個人行程' })
     const title = '個人行程 ' + crypto.randomUUID()
     await appointments.getByRole('button', { name: '安排正式行程' }).click()
@@ -885,7 +881,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '待辦' }).click()
+    await page.getByRole('group', { name: '功能' }).getByRole('link', { name: '待辦' }).click()
     const tasks = page.getByRole('region', { name: '個人待辦' })
     const title = '個人待辦 ' + crypto.randomUUID()
     await tasks.getByRole('button', { name: '建立待辦' }).click()
@@ -935,7 +931,7 @@ scopedTest(
       },
     })
     expect(published.ok()).toBe(true)
-    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '公告' }).click()
+    await page.getByRole('group', { name: '功能' }).getByRole('link', { name: '公告' }).click()
     const inbox = page.getByRole('region', { name: '個人公告' })
     const row = inbox.getByRole('listitem').filter({ hasText: title })
     await row.getByText(title + ' · 未讀', { exact: true }).click()
@@ -959,11 +955,8 @@ scopedTest(
       data: { action: 'create', accountId: payerId, name: '測試費用承擔方' },
     })
     expect(created.ok()).toBe(true)
-    await page
-      .getByRole('group', { name: 'Features' })
-      .getByRole('button', { name: 'Finance' })
-      .click()
-    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '申請' }).click()
+    await page.getByRole('group', { name: '功能' }).getByRole('button', { name: '財務' }).click()
+    await page.getByRole('group', { name: '功能' }).getByRole('link', { name: '申請' }).click()
     const expenses = page.getByRole('region', { name: '個人申請' })
     const title = '個人核銷 ' + crypto.randomUUID()
     await expenses.getByRole('button', { name: '新增申請草稿' }).click()
@@ -981,7 +974,7 @@ scopedTest(
     await expenses.getByRole('button', { name: '送出申請' }).click()
     await expect(expenses.getByText('操作已完成', { exact: true })).toBeVisible()
     await expect(expenses.getByRole('button', { name: '送出申請' })).toHaveCount(0)
-    await page.getByRole('group', { name: 'Features' }).getByRole('link', { name: '對帳' }).click()
+    await page.getByRole('group', { name: '功能' }).getByRole('link', { name: '對帳' }).click()
     const claim = page
       .getByRole('region', { name: '個人申請進度' })
       .getByRole('listitem')
@@ -1016,7 +1009,7 @@ scopedTest(
 
     await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id + '/content/files')
     await page
-      .getByRole('navigation', { name: 'Repository', exact: true })
+      .getByRole('navigation', { name: '儲存庫', exact: true })
       .getByRole('link', { name: '日曆', exact: true })
       .click()
     await expect(page.getByLabel('業務儲存庫')).toHaveValue(id)
@@ -1031,7 +1024,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    const sidebar = page.getByRole('group', { name: 'Features' })
+    const sidebar = page.getByRole('group', { name: '功能' })
     const unread = page.getByRole('region', { name: '未讀通知' })
     async function measure(phase: string, navigate: () => Promise<unknown>) {
       let rpcCalls = 0
@@ -1064,8 +1057,8 @@ scopedTest(
       }
     }
     await measure('cold', () => page.goto('/dashboard'))
-    await sidebar.getByRole('link', { name: 'Explore', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Explore', exact: true })).toBeVisible()
+    await sidebar.getByRole('link', { name: '探索', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '探索', exact: true })).toBeVisible()
     await expect(unread).toHaveCount(0)
     await measure('warm', () => sidebar.getByRole('link', { name: '儀表板' }).click())
   },

@@ -156,7 +156,7 @@ test('群組明確送審後可從通知收件匣確認', async ({ page, request,
   await review.getByRole('button', { name: '確認', exact: true }).click()
   await expect(review).toHaveCount(0)
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Notifications', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '通知', exact: true })).toBeVisible()
   await expect(review).toHaveCount(0)
   await openConversationPage(page, '/tools/tasks', 'conversation-tools')
   await expect(page.getByRole('listitem').filter({ hasText: eventId })).toBeVisible()
@@ -1157,7 +1157,7 @@ test('Tools 五類事項保留來源並走各域生命週期', async ({ page, re
   await page.getByRole('button', { name: '查看已結案' }).click()
   await expect(reminder).toContainText('已結案')
   await page.goto(repositoryPath)
-  await page.getByRole('link', { name: 'Content', exact: true }).click()
+  await page.getByRole('link', { name: '內容', exact: true }).click()
   await page.getByText('New file', { exact: true }).click()
   await page.getByLabel('檔案名稱').fill('車資收據')
   await page.getByLabel('上傳檔案').setInputFiles({
@@ -1222,7 +1222,7 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
     const catalog = page.getByRole('region', { name: '業務工具' })
     if (view === 'reminders') {
       await page
-        .getByRole('group', { name: 'Features' })
+        .getByRole('group', { name: '功能' })
         .getByRole('link', { name: entries[view], exact: true })
         .click()
     } else {
@@ -1270,7 +1270,7 @@ test('Tools 在沒有群聊政策時直接建立及管理五類事項', async ({
     }
   }
   await page.goto(repositoryPath)
-  await page.getByRole('link', { name: 'Content', exact: true }).click()
+  await page.getByRole('link', { name: '內容', exact: true }).click()
   await page.getByText('New file', { exact: true }).click()
   await page.getByLabel('檔案名稱').fill('直接申報收據')
   await page.getByLabel('上傳檔案').setInputFiles({

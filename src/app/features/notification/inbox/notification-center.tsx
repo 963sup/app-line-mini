@@ -59,9 +59,9 @@ export function NotificationCenter({
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(12rem,15rem)_minmax(0,1fr)]">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
         <nav aria-label={m.notification_views()} className="page-subnav">
-          {renderFilter('inbox', false, 'Inbox', !filters.panel && view === 'inbox')}
-          {renderFilter('saved', false, 'Saved', !filters.panel && view === 'saved')}
-          {renderFilter('done', false, 'Done', !filters.panel && view === 'done')}
+          {renderFilter('inbox', false, m.inbox_nav(), !filters.panel && view === 'inbox')}
+          {renderFilter('saved', false, m.saved_nav(), !filters.panel && view === 'saved')}
+          {renderFilter('done', false, m.done_nav(), !filters.panel && view === 'done')}
         </nav>
         <NotificationSidebar
           repositories={repositories}
@@ -95,9 +95,9 @@ export function NotificationCenter({
               >
                 {
                   {
-                    watching: 'Watching',
-                    subscriptions: 'Subscriptions',
-                    settings: 'Notification settings',
+                    watching: m.watching_nav(),
+                    subscriptions: m.subscriptions_nav(),
+                    settings: m.notification_settings_nav(),
                   }[panel]
                 }
               </Button>
@@ -107,8 +107,11 @@ export function NotificationCenter({
         {filters.panel === 'watching' ? (
           <WatchedRepositories subject={subject} renderRepository={renderWatched} />
         ) : filters.panel === 'settings' ? (
-          <section aria-label="Notification settings" className="grid gap-4 ui-panel-spacious">
-            <h2 className="font-semibold">Notification settings</h2>
+          <section
+            aria-label={m.notification_settings_nav()}
+            className="grid gap-4 ui-panel-spacious"
+          >
+            <h2 className="font-semibold">{m.notification_settings_nav()}</h2>
             <div className="grid gap-2">
               <h3 className="text-sm font-medium">{m.app_inbox()}</h3>
               <p className="text-sm text-muted-foreground">{m.notification_local_settings()}</p>
@@ -127,10 +130,10 @@ export function NotificationCenter({
               <h3 className="text-sm font-medium">{m.subscription_management()}</h3>
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" onClick={() => onFilters({ panel: 'watching' })}>
-                  Watched repositories
+                  {m.watched_repositories_nav()}
                 </Button>
                 <Button variant="outline" onClick={() => onFilters({ panel: 'subscriptions' })}>
-                  Subscriptions
+                  {m.subscriptions_nav()}
                 </Button>
               </div>
             </div>
@@ -144,7 +147,7 @@ export function NotificationCenter({
             {!filters.panel && invitations}
             {filters.panel === 'subscriptions' && (
               <h2 className="font-semibold">
-                Subscriptions{' '}
+                {m.subscriptions_nav()}{' '}
                 {subscriptions.data && (
                   <span>
                     ({subscriptionRepositories.reduce((total, repo) => total + repo.count, 0)})
@@ -183,8 +186,8 @@ export function NotificationCenter({
                 <Input
                   className="min-w-0 flex-1"
                   name="term"
-                  aria-label="Search notifications"
-                  placeholder="Search notifications"
+                  aria-label={m.search_notifications_nav()}
+                  placeholder={m.search_notifications_nav()}
                   type="search"
                   defaultValue={filters.term}
                   maxLength={128}

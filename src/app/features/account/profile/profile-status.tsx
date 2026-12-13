@@ -1,3 +1,4 @@
+import * as navMsg from '@/app/i18n/generated/messages.js'
 import { useEffect, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Smile } from 'lucide-react'
@@ -144,7 +145,7 @@ export function ProfileStatusEditor({
           <Button
             variant="outline"
             disabled={!ready}
-            aria-label={active ? 'Edit status' : 'Set status'}
+            aria-label={active ? 'Edit status' : navMsg.set_status()}
             className="h-auto min-h-9 w-full justify-start whitespace-normal text-left"
           />
         }
@@ -154,7 +155,7 @@ export function ProfileStatusEditor({
         ) : (
           <>
             <Smile aria-hidden="true" />
-            Set status
+            {navMsg.set_status()}
           </>
         )}
       </DialogTrigger>
@@ -298,7 +299,7 @@ export function ProfileStatusEditor({
                 (expiration === 'keep' && !active)
               }
             >
-              Set status
+              {navMsg.set_status()}
             </Button>
           </DialogFooter>
         </form>

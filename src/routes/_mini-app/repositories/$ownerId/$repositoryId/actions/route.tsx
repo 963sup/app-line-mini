@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import {
   findWorkflow,
   repositoryWorkflows,
@@ -20,7 +21,7 @@ function RoutePage() {
     <ActionsLayout
       navigation={
         repositoryWorkflows.length > 0 && (
-          <nav aria-label="Workflows" className="page-subnav">
+          <nav aria-label={msg.workflows_nav()} className="page-subnav">
             {[{ id: undefined, name: 'All workflows' }, ...repositoryWorkflows].map((item) => (
               <Link
                 key={item.id ?? 'all'}
@@ -30,7 +31,11 @@ function RoutePage() {
                 activeOptions={{ exact: true, includeSearch: true, explicitUndefined: true }}
                 aria-current={workflow === item.id ? 'page' : undefined}
               >
-                {item.name}
+                {item.id === undefined
+                  ? msg.all_workflows_nav()
+                  : item.name === 'Snapshot inventory'
+                    ? msg.snapshot_inventory_nav()
+                    : item.name}
               </Link>
             ))}
           </nav>

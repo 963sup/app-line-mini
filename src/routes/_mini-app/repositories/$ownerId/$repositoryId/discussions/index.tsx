@@ -1,3 +1,4 @@
+import * as navMsg from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { RepositoryDiscussionsPage } from '../../../../../../app/pages/repository/discussions-page'
 
@@ -33,7 +34,7 @@ function RoutePage() {
           to="/repositories/$ownerId/$repositoryId/insights/$section"
           params={{ ownerId, repositoryId, section: 'community' }}
         >
-          Community insights
+          {navMsg.community_insights_nav()}
         </Link>
       }
       browse={{

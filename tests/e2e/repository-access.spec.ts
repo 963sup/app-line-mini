@@ -99,22 +99,22 @@ scopedTest(
       page.getByRole('button', { name: 'Repository 存取設定', exact: true }),
     ).toHaveCount(0)
     await page.goto('/organizations/' + encodeURIComponent(organizationId))
-    await page.getByText('Settings', { exact: true }).click()
-    const settings = page.getByRole('navigation', { name: 'Organization settings' })
-    await expect(settings.getByRole('link', { name: 'General' })).toHaveAttribute(
+    await page.getByText('設定', { exact: true }).click()
+    const settings = page.getByRole('navigation', { name: '組織設定' })
+    await expect(settings.getByRole('link', { name: '一般' })).toHaveAttribute(
       'aria-current',
       'page',
     )
-    await settings.getByRole('button', { name: 'Organization roles' }).press('Enter')
-    await page.getByRole('link', { name: 'Role assignments' }).click()
-    await expect(page.getByRole('heading', { name: 'Role assignments' })).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Owners' })).toBeVisible()
-    await settings.getByRole('button', { name: 'Moderation' }).press('Enter')
-    await page.getByRole('link', { name: 'Blocked users' }).click()
-    await expect(page.getByRole('heading', { name: 'Blocked users' })).toBeVisible()
+    await settings.getByRole('button', { name: '組織角色' }).press('Enter')
+    await page.getByRole('link', { name: '角色指派' }).click()
+    await expect(page.getByRole('heading', { name: '角色指派' })).toBeVisible()
+    await expect(page.getByRole('region', { name: '擁有者' })).toBeVisible()
+    await settings.getByRole('button', { name: '管理與審核' }).press('Enter')
+    await page.getByRole('link', { name: '已封鎖使用者' }).click()
+    await expect(page.getByRole('heading', { name: '已封鎖使用者' })).toBeVisible()
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Blocked users' })).toBeVisible()
-    await settings.getByRole('link', { name: 'Member privileges' }).click()
+    await expect(page.getByRole('heading', { name: '已封鎖使用者' })).toBeVisible()
+    await settings.getByRole('link', { name: '成員權限' }).click()
     await page.getByRole('combobox', { name: '組織基礎權限' }).selectOption('none')
     await page.getByRole('button', { name: '儲存基礎權限' }).click()
     await expect
@@ -123,11 +123,11 @@ scopedTest(
     expect(await repositories()).toEqual([])
     expect((await issues()).status()).toBe(404)
 
-    await settings.getByRole('link', { name: 'Repository roles' }).click()
-    await expect(page.getByRole('heading', { name: 'Repository roles' })).toBeVisible()
+    await settings.getByRole('link', { name: '儲存庫角色' }).click()
+    await expect(page.getByRole('heading', { name: '儲存庫角色' })).toBeVisible()
     await expect(page.getByRole('combobox', { name: '組織基礎權限' })).toHaveCount(0)
     await page
-      .getByRole('combobox', { name: 'Repository', exact: true })
+      .getByRole('combobox', { name: '儲存庫', exact: true })
       .selectOption({ label: repoName })
     await page.getByRole('combobox', { name: '組織團隊' }).selectOption({ label: '來源讀者' })
     await page.getByRole('button', { name: '授予團隊 Read' }).click()
@@ -171,7 +171,7 @@ scopedTest(
       const memberPage = await memberContext.newPage()
       await loginThroughWorkspace(memberPage, headers.origin, 'Local owner')
       await memberPage.goto(headers.origin + actionsUrl)
-      await expect(memberPage.getByRole('heading', { name: 'Actions', exact: true })).toBeVisible()
+      await expect(memberPage.getByRole('heading', { name: '自動化', exact: true })).toBeVisible()
 
       expect(
         (
@@ -180,7 +180,7 @@ scopedTest(
       ).toBe(409)
       await page.reload()
       await page
-        .getByRole('combobox', { name: 'Repository', exact: true })
+        .getByRole('combobox', { name: '儲存庫', exact: true })
         .selectOption({ label: repoName })
       await page.getByRole('combobox', { name: '組織團隊' }).selectOption({ label: '來源讀者' })
       await page.getByRole('button', { name: '撤銷團隊 Read' }).click()
@@ -195,7 +195,7 @@ scopedTest(
       expect((await request.get(runs + '/' + '0'.repeat(64))).status()).toBe(404)
       await memberPage.reload()
       await expect(memberPage.getByText('找不到可存取的 Repository。')).toBeVisible()
-      await expect(memberPage.getByRole('heading', { name: 'Actions', exact: true })).toHaveCount(0)
+      await expect(memberPage.getByRole('heading', { name: '自動化', exact: true })).toHaveCount(0)
     } finally {
       await memberContext.close()
     }

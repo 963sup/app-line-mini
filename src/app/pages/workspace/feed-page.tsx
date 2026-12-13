@@ -38,7 +38,7 @@ export function FeedPage(props: FeedProps) {
   return (
     <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,19rem)]">
       <section className="grid min-w-0 gap-4">
-        <h1>Feed</h1>
+        <h1>{m.feed()}</h1>
         {owner && owner.kind !== 'Enterprise' ? (
           <RepositoryFeed {...props} ownerId={owner.id} subject={session.account.id} />
         ) : session.directory?.isError ? (

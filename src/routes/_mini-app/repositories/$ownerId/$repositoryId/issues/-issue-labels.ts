@@ -1,0 +1,9 @@
+import * as m from '@/app/i18n/generated/messages.js'
+import type { IssueView } from './-issue-views'
+export const issueLabels = {
+  all: m.issues_nav,
+  assigned: m.assigned_to_me,
+  created: m.created_by_me_nav,
+  mentioned: m.mentioned_nav,
+  recent: m.recent_activity,
+} satisfies Record<IssueView, () => string>

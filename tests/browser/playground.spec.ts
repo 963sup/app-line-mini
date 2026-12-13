@@ -42,8 +42,8 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   await page.getByRole('link', { name: '開啟 Demo Repository' }).click()
   const issueTitle = 'Playground Issue ' + crypto.randomUUID()
   await page
-    .getByRole('navigation', { name: 'Repository', exact: true })
-    .getByRole('link', { name: 'Issues', exact: true })
+    .getByRole('navigation', { name: '儲存庫', exact: true })
+    .getByRole('link', { name: '議題', exact: true })
     .click()
   await page.getByText('New issue', { exact: true }).click()
   await page.getByLabel('Issue 標題').fill(issueTitle)
@@ -51,7 +51,7 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   await page.getByRole('button', { name: new RegExp(issueTitle) }).click()
   await page.getByRole('button', { name: '加入 Project', exact: true }).click()
   await page
-    .getByRole('combobox', { name: 'Project', exact: true })
+    .getByRole('combobox', { name: '專案', exact: true })
     .selectOption({ label: 'Demo Project' })
   await page.getByRole('button', { name: '確認收錄' }).click()
   await expect(page.getByText('已加入 Project', { exact: true })).toBeVisible()
@@ -68,9 +68,9 @@ test('Demo 從正式入口重讀企業、組織與同組織資源', async ({ pag
   await page.getByRole('link', { name: '查閱專案收錄結果' }).click()
   await expect(page.getByText(issueTitle, { exact: true }).first()).toBeVisible()
 
-  await page.getByRole('button', { name: 'Account menu' }).click()
-  await page.getByRole('menuitem', { name: 'Sign out' }).click()
-  await expect(page.getByRole('button', { name: 'Account menu' })).toHaveCount(0)
+  await page.getByRole('button', { name: '帳戶選單' }).click()
+  await page.getByRole('menuitem', { name: '登出' }).click()
+  await expect(page.getByRole('button', { name: '帳戶選單' })).toHaveCount(0)
   await page.getByRole('button', { name: '重新登入', exact: true }).click()
   const owner = await loginThroughWorkspace(page, baseURL!, 'Local owner')
   expect(owner).not.toBe(developer)

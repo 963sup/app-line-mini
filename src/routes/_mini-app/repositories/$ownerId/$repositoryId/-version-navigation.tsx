@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { Link } from '@tanstack/react-router'
 import { GitBranch, History, GitPullRequest } from 'lucide-react'
 
@@ -19,7 +20,7 @@ export function versionNavigation(params: Params) {
         params={params}
         search={{ branch }}
       >
-        Browse data
+        {msg.browse_data_nav()}
       </Link>
       <Link
         className="inline-flex items-center gap-1 text-sm hover:underline"
@@ -27,7 +28,8 @@ export function versionNavigation(params: Params) {
         params={params}
         search={{ branch }}
       >
-        <GitBranch className="size-4" aria-hidden="true" /> {branches} branches
+        <GitBranch className="size-4" aria-hidden="true" />{' '}
+        {msg.branches_count_nav({ count: branches })}
       </Link>
       <Link
         className="inline-flex items-center gap-1 text-sm hover:underline"
@@ -35,7 +37,8 @@ export function versionNavigation(params: Params) {
         params={params}
         search={{ branch }}
       >
-        <History className="size-4" aria-hidden="true" /> {commits} commits
+        <History className="size-4" aria-hidden="true" />{' '}
+        {msg.commits_count_nav({ count: commits })}
       </Link>
       <Link
         className="inline-flex items-center gap-1 text-sm hover:underline"
@@ -43,7 +46,7 @@ export function versionNavigation(params: Params) {
         params={params}
         search={{ branch }}
       >
-        <GitPullRequest className="size-4" aria-hidden="true" /> Compare &amp; pull request
+        <GitPullRequest className="size-4" aria-hidden="true" /> {msg.compare_pull_nav()}
       </Link>
     </>
   )

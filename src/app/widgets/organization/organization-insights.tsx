@@ -13,7 +13,7 @@ export function OrganizationInsights({ id, subject }: { id: string; subject: str
   if (!report) return <p role="status">{m.loading_org_statistics()}</p>
   return (
     <section aria-label="Organization Insights">
-      <h2>Insights</h2>
+      <h2>{m.insights_nav()}</h2>
       <dl>
         <dt>{m.visible_repositories()}</dt>
         <dd>{report.repositories}</dd>

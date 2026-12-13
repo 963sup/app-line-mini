@@ -99,7 +99,7 @@ export function RepositoryActions({
   }
   return (
     <section className="grid gap-3">
-      <h2>{runId ? 'Run details' : 'Actions'}</h2>
+      <h2>{runId ? 'Run details' : m.actions_nav()}</h2>
       {status && <p role="status">{status}</p>}
       {mutation.isError && pending && (
         <Button
@@ -113,7 +113,7 @@ export function RepositoryActions({
       )}
       {!runId && (!workflow || workflow === snapshotWorkflow) && (
         <article className="grid gap-2 ui-panel">
-          <h3 className="font-semibold">Snapshot inventory</h3>
+          <h3 className="font-semibold">{m.snapshot_inventory_nav()}</h3>
           <p className="text-sm text-muted-foreground">
             Read a pinned branch snapshot and produce an actual document inventory. No arbitrary
             code execution.

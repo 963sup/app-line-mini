@@ -1,6 +1,1 @@
-export const teamPages = [
-  ['members', 'Members'],
-  ['repositories', 'Repositories'],
-  ['children', 'Child teams'],
-  ['settings', 'Settings'],
-] as const
+export const teamPages = ['members', 'repositories', 'children', 'settings'] as const

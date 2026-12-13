@@ -37,7 +37,7 @@ export function PointsPage({
   const issuerId = legacyId ?? enterpriseId
   return (
     <div className="grid gap-4">
-      <h1>Points</h1>
+      <h1>{m.points()}</h1>
       {personal && (
         <label className="grid gap-1">
           {m.points_account()}

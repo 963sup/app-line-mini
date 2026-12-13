@@ -81,7 +81,7 @@ export function RepositoryLabels({
       }
       className="grid gap-3"
     >
-      <h2 className="text-lg font-semibold">{target ? m.label() : 'Labels'}</h2>
+      <h2 className="text-lg font-semibold">{target ? m.label() : m.labels_nav()}</h2>
       {!target &&
         canWrite &&
         (creating ? (

@@ -20,7 +20,7 @@ import {
 } from '@/shadcn/components/ui/dropdown-menu'
 
 export type WorkspaceHeaderLinks = {
-  label: string
+  pathname: string
   home?: ReactElement
   search: ReactElement
   notifications: ReactElement
@@ -28,7 +28,17 @@ export type WorkspaceHeaderLinks = {
   createProject?: ReactElement
 }
 
-export function WorkspaceBreadcrumb({ label, home }: Pick<WorkspaceHeaderLinks, 'label' | 'home'>) {
+export function WorkspaceBreadcrumb({
+  pathname,
+  home,
+}: Pick<WorkspaceHeaderLinks, 'pathname' | 'home'>) {
+  const section = pathname.split('/').filter(Boolean)
+  const label =
+    pathname === '/'
+      ? m.home()
+      : (financeLabels[pathname]?.() ??
+        (section[0] === 'browse' ? browseLabels[section[1]] : pageLabels[section[0]])?.() ??
+        m.workspace())
   return (
     <Breadcrumb aria-label={m.breadcrumb()}>
       <BreadcrumbList className="flex-nowrap">
@@ -54,7 +64,7 @@ export function WorkspaceHeaderActions({
   createRepository,
   createProject,
   onSearch,
-}: Omit<WorkspaceHeaderLinks, 'label' | 'home'> & { onSearch: () => void }) {
+}: Omit<WorkspaceHeaderLinks, 'pathname' | 'home'> & { onSearch: () => void }) {
   useHotkey('Mod+K', onSearch)
   return (
     <>
@@ -100,4 +110,39 @@ export function WorkspaceHeaderActions({
       </Button>
     </>
   )
+}
+
+/** Labels for the five independent Finance destinations. */
+const financeLabels: Record<string, () => string> = {
+  '/tools/finance-ledger': m.ledger,
+  '/tools/finance-applications': m.applications,
+  '/tools/finance-approvals': m.approvals,
+  '/tools/finance-reconciliation': m.reconciliation,
+  '/tools/finance-budget': m.budget,
+}
+
+const browseLabels: Record<string, () => string> = {
+  issues: m.all_issues,
+  repositories: m.all_repositories,
+  projects: m.all_projects,
+  discussions: m.all_discussions,
+}
+
+const pageLabels: Record<string, () => string> = {
+  dashboard: m.dashboard,
+  explore: m.explore,
+  search: m.search,
+  notifications: m.notifications,
+  feed: m.feed,
+  reminders: m.reminders,
+  profile: m.profile,
+  repositories: m.repositories,
+  projects: m.projects_nav,
+  organizations: m.organizations,
+  enterprises: m.enterprises,
+  tools: m.business_tools,
+  'rich-menu': m.line_menu_nav,
+  gists: m.gists,
+  points: m.points,
+  sponsors: m.sponsors,
 }

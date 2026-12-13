@@ -40,7 +40,7 @@ export function PopularRepositories({
         <h2 className="font-semibold">
           {query.data.some((repo) => (repo.count ?? 0) > 0)
             ? 'Popular repositories'
-            : 'Repositories'}
+            : m.repositories()}
         </h2>
         {viewAll}
       </header>

@@ -1,3 +1,4 @@
+import * as navMsg from '@/app/i18n/generated/messages.js'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
 import MiniAppProfile from './personal-profile-page'
 
@@ -14,7 +15,7 @@ export function CurrentProfilePage({
   if (!session) return null
   return (
     <>
-      <h1>Profile</h1>
+      <h1>{navMsg.profile()}</h1>
       <MiniAppProfile
         {...session}
         tab={tab}

@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { profileRepositoryLinks } from './-profile-repository-links'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { CurrentProfilePage } from '../../../app/pages/profile/current-profile-page'
@@ -20,31 +21,31 @@ function RoutePage() {
         navigation: (
           <>
             <Link to="/profile" search={{ tab: 'overview' }}>
-              Overview
+              {msg.overview_nav()}
             </Link>
             <Link to="/profile" search={{ tab: 'repositories' }}>
-              Repositories
+              {msg.repositories()}
             </Link>
             <Link to="/profile" search={{ tab: 'projects' }}>
-              Projects
+              {msg.projects_nav()}
             </Link>
             <Link to="/profile" search={{ tab: 'stars' }}>
-              Stars
+              {msg.stars()}
             </Link>
-            <Link to="/gists">Gists</Link>
+            <Link to="/gists">{msg.gists()}</Link>
             <Link to="/profile" search={{ workspace, team, tab: 'settings' }}>
-              Settings
+              {msg.settings()}
             </Link>
           </>
         ),
         achievementsLink: (
           <Link to="/profile" search={{ tab: 'achievements' }}>
-            Achievements
+            {msg.achievements()}
           </Link>
         ),
         renderFollowTab: (list, count) => (
           <Link to="/profile" search={{ tab: list }}>
-            {list === 'following' ? 'Following' : 'Followers'} {count}
+            {list === 'following' ? msg.following_list() : msg.followers()} {count}
           </Link>
         ),
         renderPerson: (actor, person) =>
@@ -97,7 +98,7 @@ function RoutePage() {
               to="/projects/$ownerId/$projectNumber/settings"
               params={{ ownerId, projectNumber: String(number) }}
             >
-              Settings
+              {msg.settings()}
             </Link>
           ),
         }),

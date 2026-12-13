@@ -18,7 +18,7 @@ test(
     const issuesUrl =
       '/repositories/' + encodeURIComponent(subject) + '/' + repository.id + '/issues'
     await page.goto(issuesUrl)
-    const nav = page.getByRole('navigation', { name: 'Issue views' })
+    const nav = page.getByRole('navigation', { name: '議題檢視' })
     await expect(nav.getByRole('link')).toHaveText([
       'Issues',
       'Assigned to me',
@@ -37,13 +37,13 @@ test(
     await list.getByRole('button', { name: '#1 第一筆 · 開啟' }).click()
     await list.getByRole('button', { name: '指派給我' }).click()
     await expect(list.getByRole('button', { name: '解除自己的指派' })).toBeVisible()
-    await nav.getByRole('link', { name: 'Assigned to me' }).click()
+    await nav.getByRole('link', { name: '指派給我' }).click()
     await expect(list.getByRole('button', { name: '#1 第一筆 · 開啟' })).toBeVisible()
     await expect(list.getByText('第二筆', { exact: false })).toHaveCount(0)
-    await expect(nav.locator('a[aria-current="page"]')).toHaveText('Assigned to me')
-    await nav.getByRole('link', { name: 'Created by me' }).click()
+    await expect(nav.locator('a[aria-current="page"]')).toHaveText('指派給我')
+    await nav.getByRole('link', { name: '由我建立' }).click()
     await expect(list.getByRole('button', { name: '#2 第二筆 · 開啟' })).toBeVisible()
-    await nav.getByRole('link', { name: 'Mentioned' }).click()
+    await nav.getByRole('link', { name: '提及我' }).click()
     await expect(list.getByText('沒有符合此條件的 Issue。')).toBeVisible()
     await page.goto(issuesUrl + '/1')
     await page.getByLabel('Issue 留言內容').fill('請確認 @{' + subject + '}')
@@ -51,7 +51,7 @@ test(
     await expect(page.getByRole('region', { name: 'Issue 留言' })).toContainText('請確認')
     await page.goto(issuesUrl + '?view=mentioned')
     await expect(list.getByRole('button', { name: '#1 第一筆 · 開啟' })).toBeVisible()
-    await nav.getByRole('link', { name: 'Recent activity' }).click()
+    await nav.getByRole('link', { name: '最近活動' }).click()
     await expect(list.locator('.issue-row').first()).toContainText('第一筆')
     await list.getByRole('searchbox', { name: '搜尋 Issue' }).fill('#2')
     await list.getByRole('button', { name: '搜尋', exact: true }).click()
@@ -63,7 +63,7 @@ test(
     await expect(list.getByRole('heading', { name: /#2 第二筆/ })).toBeVisible()
     await page.goBack()
     await expect(list.getByRole('searchbox')).toHaveValue('#2')
-    await expect(nav.locator('[aria-current=page]')).toHaveText('Recent activity')
+    await expect(nav.locator('[aria-current=page]')).toHaveText('最近活動')
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 
     // A large response exercises windowing independently of Firestore write throughput.

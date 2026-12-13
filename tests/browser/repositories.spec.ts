@@ -76,16 +76,16 @@ scopedTest(
     await original.click()
     await page.getByRole('button', { name: '加星 · 0' }).click()
     await expect(page.getByRole('button', { name: '取消星標 · 1' })).toBeVisible()
-    await page.getByRole('button', { name: 'Account menu' }).click()
-    await page.getByRole('menuitem', { name: 'Profile' }).click()
-    await page.getByRole('link', { name: 'Stars', exact: true }).click()
+    await page.getByRole('button', { name: '帳戶選單' }).click()
+    await page.getByRole('menuitem', { name: '個人檔案' }).click()
+    await page.getByRole('link', { name: '星標', exact: true }).click()
     const starred = page.getByRole('region', { name: '已加星的儲存庫' })
     await starred.getByRole('link', { name }).click()
     await page.getByRole('button', { name: '取消星標 · 1' }).click()
     await expect(page.getByRole('button', { name: '加星 · 0' })).toBeVisible()
     await page
-      .getByRole('navigation', { name: 'Repository', exact: true })
-      .getByRole('link', { name: 'Projects' })
+      .getByRole('navigation', { name: '儲存庫', exact: true })
+      .getByRole('link', { name: '專案' })
       .click()
     const links = page.getByRole('region', { name: '專案連結' })
     await links.getByText('Link a project', { exact: true }).click()
@@ -102,7 +102,7 @@ scopedTest(
     await expect(
       links.getByLabel('可連結的專案').locator('option', { hasText: title }),
     ).toHaveCount(1)
-    await page.getByRole('link', { name: 'Settings', exact: true }).click()
+    await page.getByRole('link', { name: '設定', exact: true }).click()
     await page.getByRole('button', { name: '重新命名', exact: true }).click()
     const renamed = name + '-renamed'
     await page.getByLabel('新名稱').fill(renamed)
@@ -188,12 +188,10 @@ scopedTest(
     await page.getByLabel('程式庫名稱').fill(title)
     await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
     await page.getByRole('link', { name: title, exact: true }).click()
-    await page.getByRole('link', { name: 'Content', exact: true }).click()
+    await page.getByRole('link', { name: '內容', exact: true }).click()
     await expect(page).toHaveURL(/\/content\/files$/)
     await expect(
-      page
-        .getByRole('navigation', { name: 'Repository Content' })
-        .getByRole('link', { name: 'Files' }),
+      page.getByRole('navigation', { name: '儲存庫內容' }).getByRole('link', { name: '檔案' }),
     ).toBeVisible()
     await page.getByText('New file', { exact: true }).click()
     await page.getByLabel('檔案名稱').fill('版本驗收')
@@ -246,7 +244,7 @@ scopedTest('Contracts 直接登錄已生效基準並連回證據版本', async (
   await page.getByLabel('程式庫名稱').fill(name)
   await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
   await page.getByRole('link', { name, exact: true }).click()
-  await page.getByRole('link', { name: 'Content', exact: true }).click()
+  await page.getByRole('link', { name: '內容', exact: true }).click()
   const [, , ownerSegment, repositorySegment] = new URL(page.url()).pathname.split('/')
   const issuesPath = `/api/repositories/${ownerSegment}/${repositorySegment}/issues`
   const created = await page.request.post(issuesPath, {
@@ -266,7 +264,7 @@ scopedTest('Contracts 直接登錄已生效基準並連回證據版本', async (
     .setInputFiles({ name: '新修訂.txt', mimeType: 'text/plain', buffer: Buffer.from('新修訂') })
   await page.getByRole('button', { name: '追加版本' }).click()
   await expect(page.getByText('版本 2', { exact: true })).toBeVisible()
-  await page.getByRole('link', { name: 'Contracts', exact: true }).click()
+  await page.getByRole('link', { name: '合約', exact: true }).click()
   await page.getByText('New contract', { exact: true }).click()
   for (const [label, value] of Object.entries({
     合約名稱: '供應合約',
@@ -421,7 +419,7 @@ scopedTest(
     test.slow()
     const origin = new URL(baseURL!).origin
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '帳戶選單' })).toBeVisible()
     const ownerId = await readAccountId(page.request, origin)
     const created = await page.request.post('/api/repository/', {
       headers: { origin },
@@ -430,18 +428,18 @@ scopedTest(
     expect(created.ok()).toBe(true)
     const { id } = (await created.json()).repository
     await page.goto('/repositories/' + encodeURIComponent(ownerId) + '/' + id)
-    const tabs = page.getByRole('navigation', { name: 'Repository', exact: true })
+    const tabs = page.getByRole('navigation', { name: '儲存庫', exact: true })
     const names = [
-      'Content',
-      'Contracts',
-      'Issues',
-      'Pull requests',
-      'Discussions',
-      'Actions',
-      'Projects',
-      'Wiki',
-      'Insights',
-      'Settings',
+      '內容',
+      '合約',
+      '議題',
+      '合併請求',
+      '討論',
+      '自動化',
+      '專案',
+      '知識庫',
+      '洞察',
+      '設定',
     ]
     await expect(tabs.getByRole('link')).toHaveText([...names.slice(0, -1), '日曆', names.at(-1)!])
     for (const width of [1280, 390]) {
@@ -453,9 +451,9 @@ scopedTest(
         await expect(link).toHaveCSS('font-weight', '600')
         await expect(link).toHaveCSS('line-height', '20px')
         const headings: Record<string, string> = {
-          Content: 'Files',
-          Insights: 'Pulse',
-          Settings: '描述',
+          內容: '檔案',
+          洞察: '活動概況',
+          設定: '描述',
         }
         const heading = headings[name] ?? name
         await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
@@ -480,14 +478,14 @@ scopedTest(
     await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
     await page.getByRole('link', { name, exact: true }).click()
     const actions = page
-      .getByRole('navigation', { name: 'Repository' })
-      .getByRole('link', { name: 'Actions', exact: true })
+      .getByRole('navigation', { name: '儲存庫' })
+      .getByRole('link', { name: '自動化', exact: true })
     await actions.click()
     await expect(page).toHaveURL(/\/actions$/)
-    await expect(page.getByRole('heading', { name: 'Actions', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '自動化', exact: true })).toBeVisible()
     await page.reload()
     await expect(actions).toHaveAttribute('aria-current', 'page')
-    await expect(page.getByRole('heading', { name: 'Actions', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '自動化', exact: true })).toBeVisible()
     await expect(page.getByText('尚無執行紀錄')).toBeVisible()
     const repositoryId = decodeURIComponent(new URL(page.url()).pathname.split('/')[3]!)
     const ownerSegment = new URL(page.url()).pathname.split('/')[2]
@@ -506,9 +504,9 @@ scopedTest(
     })
     expect(created.status()).toBe(201)
     const { issue } = await created.json()
-    await page.getByRole('button', { name: 'Watch', exact: true }).click()
+    await page.getByRole('button', { name: '關注', exact: true }).click()
     await page.getByRole('menuitemradio', { name: /All supported activity/ }).click()
-    await expect(page.getByRole('button', { name: 'Watching', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '關注中', exact: true })).toBeVisible()
     const contributors = await page.evaluate(
       async ({ ownerId, repositoryId }) => {
         const root = '/src/routes/functions/repository/contribution/'
@@ -532,43 +530,41 @@ scopedTest(
     expect((await close()).ok()).toBe(true)
     expect((await close()).status()).toBe(409)
     await page.reload()
-    await page.getByRole('button', { name: 'Watching', exact: true }).click()
+    await page.getByRole('button', { name: '關注中', exact: true }).click()
     await expect(
       page.getByRole('menu').getByText('Issue #' + issue.number, { exact: true }),
     ).toBeVisible()
     await page.keyboard.press('Escape')
-    await expect(page.getByRole('button', { name: 'Watching', exact: true })).toBeFocused()
-    await expect(page.getByRole('navigation', { name: 'Workflows', exact: true })).toBeVisible()
+    await expect(page.getByRole('button', { name: '關注中', exact: true })).toBeFocused()
+    await expect(page.getByRole('navigation', { name: '工作流程', exact: true })).toBeVisible()
     await expect(page.getByText('尚無執行紀錄')).toBeVisible()
-    await page.getByRole('link', { name: 'Insights', exact: true }).click()
-    await expect(page.getByRole('heading', { name: 'Pulse' })).toBeVisible()
-    const insights = page.getByRole('navigation', { name: 'Repository Insights' })
+    await page.getByRole('link', { name: '洞察', exact: true }).click()
+    await expect(page.getByRole('heading', { name: '活動概況' })).toBeVisible()
+    const insights = page.getByRole('navigation', { name: '儲存庫洞察' })
     await expect(insights.getByRole('link')).toHaveText([
-      'Pulse',
-      'Contributors',
-      'Community',
-      'Community standards',
-      'Traffic',
-      'Commits',
-      'Frequency',
-      'Dependency',
-      'Network',
-      'Forks',
-      'Actions usage metrics',
-      'Actions performance metrics',
+      '活動概況',
+      '貢獻者',
+      '社群',
+      '社群規範',
+      '流量',
+      '提交',
+      '變更頻率',
+      '依賴關係',
+      '關係網路',
+      '衍生儲存庫清單',
+      '自動化使用量',
+      '自動化效能',
     ])
-    await insights.getByRole('link', { name: 'Actions usage metrics', exact: true }).click()
+    await insights.getByRole('link', { name: '自動化使用量', exact: true }).click()
     await expect(page.getByText(/最近 7 天觸發的業務工作流程執行紀錄/)).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Internal workflow usage' })).toBeVisible()
     for (const section of await insights.getByRole('link').allTextContents()) {
-      if (section === 'Pulse' || section === 'Actions usage metrics') continue
+      if (section === '活動概況' || section === '自動化使用量') continue
       const link = insights.getByRole('link', { name: section, exact: true })
       await link.click()
       await expect(link).toHaveAttribute('aria-current', 'page')
-      if (section === 'Community') {
-        await expect(
-          page.getByRole('heading', { name: 'Community insights', exact: true }),
-        ).toBeVisible()
+      if (section === '社群') {
+        await expect(page.getByRole('heading', { name: '社群洞察', exact: true })).toBeVisible()
         for (const metric of [
           'Contribution activity',
           'Discussions page views',
@@ -583,36 +579,36 @@ scopedTest(
         continue
       }
       await expect(page.getByRole('heading', { name: section, exact: true })).toBeVisible()
-      if (section === 'Contributors')
+      if (section === '貢獻者')
         await expect(
           page
             .getByRole('listitem')
             .filter({ hasText: / · [1-9]\d* 個 Issue/ })
             .first(),
         ).toBeVisible()
-      else if (['Commits', 'Frequency', 'Network', 'Forks'].includes(section)) {
+      else if (['提交', 'Frequency', 'Network', 'Forks'].includes(section)) {
         await expect(page.getByText('尚未初始化版本化資料。', { exact: false })).toHaveCount(0)
         await expect(page.getByRole('link', { name: 'Open version workspace' })).toBeVisible()
-      } else if (section === 'Community standards')
+      } else if (section === '社群規範')
         await expect(page.getByRole('link', { name: 'Manage versioned documents' })).toBeVisible()
-      else if (section === 'Traffic')
-        await expect(page.getByRole('heading', { name: 'Views', exact: true })).toBeVisible()
-      else if (section === 'Dependency')
+      else if (section === '流量')
+        await expect(page.getByRole('heading', { name: '視圖', exact: true })).toBeVisible()
+      else if (section === '依賴關係')
         await expect(page.getByRole('heading', { name: /^Dependencies ·/ })).toBeVisible()
-      else if (section === 'Actions performance metrics')
+      else if (section === '自動化效能')
         await expect(
           page.getByRole('heading', { name: 'Internal workflow performance' }),
         ).toBeVisible()
     }
-    await insights.getByRole('link', { name: 'Traffic', exact: true }).click()
+    await insights.getByRole('link', { name: '流量', exact: true }).click()
     await page.reload()
-    await expect(page.getByRole('heading', { name: 'Traffic', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '流量', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Unique daily visitors' })).toBeVisible()
-    await expect(insights.getByRole('link', { name: 'Traffic', exact: true })).toHaveAttribute(
+    await expect(insights.getByRole('link', { name: '流量', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
     )
-    await page.getByRole('link', { name: 'Insights', exact: true }).click()
+    await page.getByRole('link', { name: '洞察', exact: true }).click()
 
     await expect(page.getByText('1 次關閉', { exact: true })).toBeVisible()
     await expect(page.getByLabel('每日 Issue 關閉次數').first()).toBeVisible()
@@ -629,8 +625,8 @@ scopedTest(
     await page.getByRole('link', { name: 'Issue #1', exact: true }).click()
     await expect(page).toHaveURL(/issues\/1$/)
     await page.goto('/')
-    await page.getByRole('button', { name: 'Account menu' }).click()
-    await page.getByRole('menuitem', { name: 'Profile' }).click()
+    await page.getByRole('button', { name: '帳戶選單' }).click()
+    await page.getByRole('menuitem', { name: '個人檔案' }).click()
     await expect(page.getByText(/首次完成 Issue/)).toBeVisible()
   },
 )
@@ -646,8 +642,8 @@ scopedTest(
     await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
     await page.getByRole('link', { name, exact: true }).click()
     await page
-      .getByRole('navigation', { name: 'Repository', exact: true })
-      .getByRole('link', { name: 'Wiki', exact: true })
+      .getByRole('navigation', { name: '儲存庫', exact: true })
+      .getByRole('link', { name: '知識庫', exact: true })
       .click()
     await page.getByLabel('Wiki 路徑').fill('Guide')
     await page
@@ -696,27 +692,27 @@ scopedTest(
     await page.getByLabel('程式庫名稱').fill(name)
     await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
     await page.getByRole('link', { name, exact: true }).click()
-    const tabs = page.getByRole('navigation', { name: 'Repository', exact: true })
-    const projects = tabs.getByRole('link', { name: 'Projects', exact: true })
-    const tools = page.getByRole('navigation', { name: 'Repository project tools' })
-    await expect(tabs.getByRole('link', { name: /^(Labels|Milestones)$/ })).toHaveCount(0)
+    const tabs = page.getByRole('navigation', { name: '儲存庫', exact: true })
+    const projects = tabs.getByRole('link', { name: '專案', exact: true })
+    const tools = page.getByRole('navigation', { name: '儲存庫專案工具' })
+    await expect(tabs.getByRole('link', { name: /^(標籤|里程碑)$/ })).toHaveCount(0)
     await projects.click()
-    await expect(tools.getByRole('link')).toHaveText(['Views', 'Projects', 'Milestones', 'Labels'])
-    await tools.getByRole('link', { name: 'Views' }).click()
+    await expect(tools.getByRole('link')).toHaveText(['視圖', 'Projects', 'Milestones', 'Labels'])
+    await tools.getByRole('link', { name: '視圖' }).click()
     await expect(page).toHaveURL(/\/views$/)
-    await expect(page.getByRole('heading', { name: 'Views', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '視圖', exact: true })).toBeVisible()
     await expect(projects).toHaveAttribute('aria-current', 'page')
-    await tools.getByRole('link', { name: 'Milestones' }).click()
+    await tools.getByRole('link', { name: '里程碑' }).click()
     await expect(page).toHaveURL(/\/milestones$/)
     await page.reload()
     await expect(projects).toHaveAttribute('aria-current', 'page')
-    await tools.getByRole('link', { name: 'Labels' }).click()
+    await tools.getByRole('link', { name: '標籤' }).click()
     await expect(page).toHaveURL(/\/labels$/)
     await page.getByRole('button', { name: '新增標籤' }).click()
     await page.getByLabel('標籤名稱').fill('問答')
     await page.getByRole('button', { name: '儲存標籤' }).click()
     await expect(page.getByRole('button', { name: '編輯 問答' })).toBeVisible()
-    await page.getByRole('link', { name: 'Discussions', exact: true }).click()
+    await page.getByRole('link', { name: '討論', exact: true }).click()
     await page.getByText('New category', { exact: true }).click()
     await page.getByLabel('分類名稱').fill('使用問題')
     await page.getByLabel('討論形式').selectOption('question')
@@ -807,7 +803,7 @@ scopedTest(
     await expect(replies.locator('time')).toHaveCount(1)
     await expect(replies.getByRole('button', { name: '回覆留言' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: '前往採納答案' })).toBeVisible()
-    await page.getByRole('link', { name: 'Discussions', exact: true }).click()
+    await page.getByRole('link', { name: '討論', exact: true }).click()
     await expect(latest).toHaveText(['#1 設定問題', '#2 另一個問題'])
     await page.getByLabel('搜尋討論').fill('#1')
     await page.getByRole('button', { name: '搜尋', exact: true }).click()
@@ -818,7 +814,7 @@ scopedTest(
     await expect(tags.getByRole('button', { name: '解除 問答' })).toBeVisible()
     await page.getByRole('button', { name: '關閉討論' }).click()
     await expect(page.getByRole('button', { name: '重開討論' })).toBeVisible()
-    await page.getByRole('link', { name: 'Discussions', exact: true }).click()
+    await page.getByRole('link', { name: '討論', exact: true }).click()
     await expect(page.getByRole('link', { name: '#1 設定問題' })).toHaveCount(0)
     await page.getByRole('combobox', { name: '狀態', exact: true }).selectOption('closed')
     await page.reload()
@@ -926,13 +922,13 @@ test('所有者公開與撤銷兩種容器，移轉 Repository 後舊網址不�
     const reader = await guest.newPage()
     for (const [kind, url, params, title] of [
       [
-        'Project',
+        '專案',
         '/projects/' + owner + '/' + number,
         new URLSearchParams({ ownerId: owner, number: String(number) }),
         projectTitle,
       ],
       [
-        'Repository',
+        '儲存庫',
         '/repositories/' + owner + '/' + id,
         new URLSearchParams({ ownerId: owner, id }),
         repoTitle,

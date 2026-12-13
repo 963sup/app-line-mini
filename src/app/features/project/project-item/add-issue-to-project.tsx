@@ -63,7 +63,7 @@ export function AddIssueToProject({
         </NativeSelect>
       </label>
       <label>
-        Project
+        {m.project()}
         <NativeSelect
           value={projectId}
           disabled={add.isPending}

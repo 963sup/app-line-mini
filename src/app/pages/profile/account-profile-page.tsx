@@ -34,7 +34,7 @@ export function AccountProfilePage({
   if (!session) return null
   return (
     <>
-      <h1>Profile</h1>
+      <h1>{m.profile()}</h1>
       {(!tab || tab === 'overview') && (
         <ProfileRepositoryOverview
           subject={session.account.id}

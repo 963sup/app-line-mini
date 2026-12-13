@@ -43,7 +43,7 @@ export function TeamPage({
     <article>
       {links.parent(data.selected.name)}
       <h1>{team.name}</h1>
-      <nav aria-label="Team" className="resource-tabs">
+      <nav aria-label={m.team()} className="resource-tabs">
         {links.sections}
       </nav>
       {teamPage === 'members' && (

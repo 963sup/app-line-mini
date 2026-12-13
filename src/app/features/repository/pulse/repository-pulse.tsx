@@ -41,7 +41,7 @@ export function RepositoryPulse({
   return (
     <section className="grid gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Pulse</h2>
+        <h2 className="text-lg font-semibold">{m.pulse_nav()}</h2>
         <nav aria-label={m.statistics_period()} className="flex gap-2">
           {periodLinks}
         </nav>

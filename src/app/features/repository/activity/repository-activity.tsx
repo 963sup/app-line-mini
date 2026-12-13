@@ -79,7 +79,7 @@ export function RepositoryActivity({
 
   return (
     <section className="max-w-4xl space-y-5">
-      <h2 className="text-lg font-semibold">Activity</h2>
+      <h2 className="text-lg font-semibold">{m.activity_nav()}</h2>
       <p className="text-sm text-muted-foreground">{m.attendance_location_description()}</p>
       {data.archived && <p>{m.archived_activity_readonly()}</p>}
       <h3 className="font-medium">

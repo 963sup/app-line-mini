@@ -26,7 +26,7 @@ scopedTest(
 
     await openScopedPage(page, baseURL!, actorScope[0]!)
     const catalog = page
-      .getByRole('group', { name: 'Tools', exact: true })
+      .getByRole('group', { name: '工具', exact: true })
       .getByRole('link', { name: '業務工具', exact: true })
     await catalog.click()
     await page.getByRole('link', { name: '氣象', exact: true }).click()

@@ -5,7 +5,8 @@ import {
 } from '../../../../../contexts/repository/contracts/client.ts'
 import { GitFork } from 'lucide-react'
 import { buttonVariants } from '@/shadcn/components/ui/button'
-import { insightSections, insightSectionTitle } from './-insight-sections'
+import { insightSections, isInsightSection } from './-insight-sections'
+import { insightLabels } from './-insight-labels'
 import {
   createFileRoute,
   Link,
@@ -36,22 +37,22 @@ export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$reposito
 })
 
 const tabs = [
-  ['Content', '/repositories/$ownerId/$repositoryId/content'],
-  ['Contracts', '/repositories/$ownerId/$repositoryId/contracts'],
-  ['Issues', '/repositories/$ownerId/$repositoryId/issues'],
-  ['Pull requests', '/repositories/$ownerId/$repositoryId/pulls'],
-  ['Discussions', '/repositories/$ownerId/$repositoryId/discussions'],
-  ['Actions', '/repositories/$ownerId/$repositoryId/actions'],
-  ['Projects', '/repositories/$ownerId/$repositoryId/projects'],
-  ['Wiki', '/repositories/$ownerId/$repositoryId/wiki'],
-  ['Insights', '/repositories/$ownerId/$repositoryId/pulse'],
+  [m.content, '/repositories/$ownerId/$repositoryId/content'],
+  [m.contracts_nav, '/repositories/$ownerId/$repositoryId/contracts'],
+  [m.issues_nav, '/repositories/$ownerId/$repositoryId/issues'],
+  [m.pull_requests_nav, '/repositories/$ownerId/$repositoryId/pulls'],
+  [m.discussions, '/repositories/$ownerId/$repositoryId/discussions'],
+  [m.actions_nav, '/repositories/$ownerId/$repositoryId/actions'],
+  [m.projects_nav, '/repositories/$ownerId/$repositoryId/projects'],
+  [m.wiki_nav, '/repositories/$ownerId/$repositoryId/wiki'],
+  [m.insights_nav, '/repositories/$ownerId/$repositoryId/pulse'],
 ] as const
 
 const projectTools = [
-  ['Views', '/repositories/$ownerId/$repositoryId/views'],
-  ['Projects', '/repositories/$ownerId/$repositoryId/projects'],
-  ['Milestones', '/repositories/$ownerId/$repositoryId/milestones'],
-  ['Labels', '/repositories/$ownerId/$repositoryId/labels'],
+  [m.views_nav, '/repositories/$ownerId/$repositoryId/views'],
+  [m.projects_nav, '/repositories/$ownerId/$repositoryId/projects'],
+  [m.milestones_nav, '/repositories/$ownerId/$repositoryId/milestones'],
+  [m.labels_nav, '/repositories/$ownerId/$repositoryId/labels'],
 ] as const
 
 function RoutePage() {
@@ -75,7 +76,7 @@ function RoutePage() {
     match({ to: '/repositories/$ownerId/$repositoryId/pulse', ...matchOptions }) ||
     match({ to: '/repositories/$ownerId/$repositoryId/insights', ...matchOptions, fuzzy: true })
   const sectionNavigation = inProjectTools ? (
-    <nav aria-label="Repository project tools" className="page-subnav">
+    <nav aria-label={m.repository_project_tools_nav()} className="page-subnav">
       {projectTools.map(([label, to]) => (
         <Link
           key={to}
@@ -83,15 +84,15 @@ function RoutePage() {
           params={params}
           activeOptions={{ exact: true, includeSearch: false }}
         >
-          {label}
+          {label()}
         </Link>
       ))}
     </nav>
   ) : inInsights ? (
-    <nav aria-label="Repository Insights" className="page-subnav">
-      {Object.entries(insightSections)
-        .filter(([section]) => section === 'pulse' || insightSectionTitle(section, params.ownerId))
-        .map(([section, title]) => (
+    <nav aria-label={m.repository_insights_nav()} className="page-subnav">
+      {insightSections
+        .filter((section) => isInsightSection(section, params.ownerId))
+        .map((section) => (
           <Link
             key={section}
             {...(section === 'pulse'
@@ -102,7 +103,7 @@ function RoutePage() {
                 })}
             activeOptions={{ exact: true, includeSearch: false }}
           >
-            {title}
+            {insightLabels[section]()}
           </Link>
         ))}
       {params.ownerId.startsWith('organization:') && (
@@ -111,7 +112,7 @@ function RoutePage() {
           params={params}
           activeOptions={{ exact: true, includeSearch: false }}
         >
-          Activity
+          {m.activity_nav()}
         </Link>
       )}
     </nav>
@@ -134,16 +135,17 @@ function RoutePage() {
           search={{ branch }}
           className={buttonVariants({ variant: 'outline', size: 'sm' })}
         >
-          <GitFork aria-hidden="true" /> Fork
+          <GitFork aria-hidden="true" /> {m.fork_nav()}
         </Link>
       }
       sectionNavigation={sectionNavigation}
       renderNavigation={(showSettings, ownerSettings) => (
-        <nav aria-label="Repository" className="page-subnav">
+        <nav aria-label={m.repository()} className="page-subnav">
           {tabs.map(([label, to]) => (
             <Link
               aria-current={
-                (label === 'Projects' && inProjectTools) || (label === 'Insights' && inInsights)
+                (to === '/repositories/$ownerId/$repositoryId/projects' && inProjectTools) ||
+                (to === '/repositories/$ownerId/$repositoryId/pulse' && inInsights)
                   ? 'page'
                   : undefined
               }
@@ -151,7 +153,7 @@ function RoutePage() {
               to={to}
               params={params}
             >
-              {label}
+              {label()}
             </Link>
           ))}
           {ownerSettings && (
@@ -168,7 +170,7 @@ function RoutePage() {
           )}
           {showSettings && (
             <Link to="/repositories/$ownerId/$repositoryId/settings" params={params}>
-              Settings
+              {m.settings()}
             </Link>
           )}
         </nav>

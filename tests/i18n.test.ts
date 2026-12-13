@@ -124,3 +124,47 @@ test('UI copy guard rejects literal Chinese labels and validation messages, not 
   }
   assert.deepEqual(findings, [], 'Move direct presentation copy into typed message catalogs.')
 })
+
+test('workspace navigation labels genuinely switch between supported languages', () => {
+  const labels = [
+    m.home,
+    m.dashboard,
+    m.explore,
+    m.search,
+    m.notifications,
+    m.feed,
+    m.all_issues,
+    m.all_repositories,
+    m.all_projects,
+    m.all_discussions,
+    m.schedule,
+    m.tasks,
+    m.reminders,
+    m.announcements,
+    m.points,
+    m.finance,
+    m.ledger,
+    m.applications,
+    m.approvals,
+    m.reconciliation,
+    m.budget,
+    m.features,
+    m.tools,
+    m.business_tools,
+    m.account_menu,
+    m.profile,
+    m.repositories,
+    m.projects_nav,
+    m.organizations,
+    m.enterprises,
+    m.settings,
+    m.stars,
+    m.gists,
+    m.sponsors,
+    m.sidebar_nav,
+  ]
+  for (const label of labels) {
+    assert.match(label({}, { locale: 'zh-TW' }), /[\u3400-\u9fff]/u)
+    assert.doesNotMatch(label({}, { locale: 'en' }), /[\u3400-\u9fff]/u)
+  }
+})

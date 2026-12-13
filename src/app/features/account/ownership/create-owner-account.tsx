@@ -59,7 +59,7 @@ export function CreateOwnerAccount({
         )}
       </div>
     )
-  const label = draft.kind === 'organization' ? '組織' : '企業'
+  const label = draft.kind === 'organization' ? m.organization() : m.enterprise()
   return (
     <form
       className="grid gap-2 border-t p-2"
@@ -78,8 +78,7 @@ export function CreateOwnerAccount({
         <p>{m.first_enterprise_organization({ name: selected.name })}</p>
       )}
       <label>
-        {label}
-        {m.name()}
+        {m.owner_name_label({ kind: label })}
         <Input
           name="name"
           autoFocus

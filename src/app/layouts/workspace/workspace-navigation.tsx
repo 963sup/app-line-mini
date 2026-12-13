@@ -140,10 +140,10 @@ export function Navigation({
     <>
       <SidebarGroup role="group" aria-label={m.features()}>
         {[
-          { label: m.workspace(), entries: featureLinks },
-          { label: m.resources(), entries: resourceLinks },
-        ].map(({ label, entries }, index) => (
-          <div key={label}>
+          { id: 'workspace', label: m.workspace(), entries: featureLinks },
+          { id: 'resources', label: m.resources(), entries: resourceLinks },
+        ].map(({ id, label, entries }, index) => (
+          <div key={id}>
             {index > 0 && <SidebarSeparator className="mx-0 my-1" />}
             <SidebarGroupLabel>{label}</SidebarGroupLabel>
             <SidebarMenu>

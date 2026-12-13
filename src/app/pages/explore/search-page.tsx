@@ -24,7 +24,7 @@ export function SearchPage({
   return (
     <>
       <header className="grid gap-2">
-        <h1>Search</h1>
+        <h1>{m.search()}</h1>
         <p className="text-muted-foreground">{m.search_entities_description()}</p>
       </header>
       <ResourceSearch

@@ -18,21 +18,23 @@ function RoutePage() {
     <RepositorySettingsPage
       panel={panel}
       navigation={
-        <nav aria-label="Repository settings" className="page-subnav">
+        <nav aria-label={m.repository_settings_nav()} className="page-subnav">
           <Link
             to="."
             search={{ panel: undefined }}
             activeOptions={{ exact: true, explicitUndefined: true }}
             aria-current={!panel ? 'page' : undefined}
           >
-            General
+            {m.general_nav()}
           </Link>
           <Link
             to="."
             search={{ panel: 'access' }}
             aria-current={panel === 'access' ? 'page' : undefined}
           >
-            {ownerId.startsWith('organization:') ? 'Collaborators & teams' : 'Collaborators'}
+            {ownerId.startsWith('organization:')
+              ? m.collaborators_teams_nav()
+              : m.collaborators_nav()}
           </Link>
           <Link
             to="."

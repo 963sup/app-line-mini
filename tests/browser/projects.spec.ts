@@ -144,7 +144,7 @@ scopedTest('專案詳情與側欄共用一次來源查詢', async ({ page, baseU
   expect(detailReads).toBe(1)
   // The mobile sidebar mounts its observer after the active detail read has finished.
   await page.getByRole('button', { name: '切換側欄' }).click()
-  const sidebar = page.getByRole('dialog', { name: 'Sidebar' }).getByLabel('專案', { exact: true })
+  const sidebar = page.getByRole('dialog', { name: '側欄' }).getByLabel('專案', { exact: true })
   await expect(sidebar.getByText(title + ' 的內容', { exact: true })).toBeVisible()
   await expect(sidebar.getByText(itemTitle, { exact: true })).toBeVisible()
   expect(detailReads).toBe(1)

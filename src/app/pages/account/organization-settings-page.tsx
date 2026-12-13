@@ -13,12 +13,24 @@ import { AccountGovernance } from '../../features/account'
 import { Members } from '../../features/iam'
 import { OrganizationRepositoryAccess } from '../../widgets/organization'
 
-import { settingLabels, type OrganizationSetting } from './organization-settings-sections'
+import type { OrganizationSetting } from './organization-settings-sections'
+const settingLabels = {
+  general: m.general_nav,
+  'role-management': m.role_management_nav,
+  'role-assignments': m.role_assignments_nav,
+  'repository-roles': m.repository_roles_nav,
+  'member-privileges': m.member_privileges_nav,
+  'import-export': m.import_export_nav,
+  'blocked-users': m.blocked_users_nav,
+  'interaction-limits': m.interaction_limits_nav,
+  'code-review-limits': m.code_review_limits_nav,
+  moderators: m.moderators_nav,
+} satisfies Record<OrganizationSetting, () => string>
 
 const groups = [
-  { label: 'Organization roles', entries: ['role-management', 'role-assignments'] },
+  { label: m.organization_roles_nav, entries: ['role-management', 'role-assignments'] },
   {
-    label: 'Moderation',
+    label: m.moderation_nav,
     entries: ['blocked-users', 'interaction-limits', 'code-review-limits', 'moderators'],
   },
 ] as const
@@ -53,7 +65,7 @@ export function OrganizationSettingsPage({
         className={topLevel ? navigationMenuTriggerStyle() : 'whitespace-nowrap'}
         render={renderLink(entry)}
       >
-        {settingLabels[entry]}
+        {settingLabels[entry]()}
       </NavigationMenuLink>
     )
   }
@@ -66,7 +78,7 @@ export function OrganizationSettingsPage({
             entries.some((entry) => entry === setting) ? 'bg-muted text-foreground' : undefined
           }
         >
-          {label}
+          {label()}
         </NavigationMenuTrigger>
         <NavigationMenuContent>
           <ul className="grid min-w-44 gap-0.5">
@@ -82,7 +94,7 @@ export function OrganizationSettingsPage({
   return (
     <div className="grid min-w-0 gap-4">
       <NavigationMenu
-        aria-label="Organization settings"
+        aria-label={m.organization_settings_nav()}
         className="max-w-full justify-start border-b pb-2"
       >
         <NavigationMenuList className="flex-wrap justify-start gap-1">
@@ -100,29 +112,29 @@ export function OrganizationSettingsPage({
         className="grid min-w-0 gap-3"
       >
         <h2 id="organization-setting-heading" className="text-lg font-semibold">
-          {settingLabels[setting]}
+          {settingLabels[setting]()}
         </h2>
         {setting === 'general' ? (
           general
         ) : setting === 'role-management' ? (
           <dl className="grid gap-3 ui-panel-spacious text-sm">
             <div>
-              <dt className="font-semibold">Owner</dt>
+              <dt className="font-semibold">{m.owner_nav()}</dt>
               <dd>{m.organization_owner_description()}</dd>
             </div>
             <div>
-              <dt className="font-semibold">Member</dt>
+              <dt className="font-semibold">{m.member_nav()}</dt>
               <dd>{m.organization_repo_permissions_description()}</dd>
             </div>
           </dl>
         ) : setting === 'role-assignments' ? (
           <>
-            <section aria-label="Owners" className="grid gap-2 ui-panel-spacious">
-              <h3 className="font-medium">Owners</h3>
+            <section aria-label={m.owners_nav()} className="grid gap-2 ui-panel-spacious">
+              <h3 className="font-medium">{m.owners_nav()}</h3>
               <AccountGovernance accountId={id} subject={subject} view="owners" />
             </section>
-            <section aria-label="Members" className="grid gap-2 ui-panel-spacious">
-              <h3 className="font-medium">Members</h3>
+            <section aria-label={m.members()} className="grid gap-2 ui-panel-spacious">
+              <h3 className="font-medium">{m.members()}</h3>
               <Members accountId={id} subject={subject} />
             </section>
           </>

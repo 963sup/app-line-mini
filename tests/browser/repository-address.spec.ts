@@ -13,7 +13,7 @@ test('Repository 地址可修改與清除；公開摘要只顯示名稱', async 
   const target = new URLSearchParams({ ownerId, id })
   const settings = '/repositories/' + ownerId + '/' + id + '/settings'
   await page.goto(settings)
-  const tabs = page.getByRole('navigation', { name: 'Repository settings' })
+  const tabs = page.getByRole('navigation', { name: '儲存庫設定' })
   const addressTab = tabs.getByRole('link', { name: '地址', exact: true })
   await expect(page.getByRole('button', { name: '新增地址' })).toHaveCount(0)
   await addressTab.click()
@@ -31,7 +31,7 @@ test('Repository 地址可修改與清除；公開摘要只顯示名稱', async 
   await input.fill('新竹市東區光復路 2 號')
   await page.getByRole('button', { name: '儲存地址' }).click()
   await expect(page.getByText('地址：新竹市東區光復路 2 號', { exact: true })).toBeVisible()
-  await tabs.getByRole('link', { name: 'General' }).click()
+  await tabs.getByRole('link', { name: '一般' }).click()
   await page.getByRole('switch', { name: '公開 Repository 摘要' }).click()
   await expect
     .poll(

@@ -45,7 +45,7 @@ export function NotificationsPage({
   return (
     <>
       <header className="grid gap-2">
-        <h1>Notifications</h1>
+        <h1>{m.notifications()}</h1>
         <p className="text-muted-foreground">{m.notification_description()}</p>
       </header>
       <NotificationCenter

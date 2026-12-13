@@ -221,7 +221,7 @@ export function ProfileStars({
           {catalog.data?.length === 0 && <p>{m.first_star_list()}</p>}
         </>
       )}
-      <h2>Stars</h2>
+      <h2>{m.stars()}</h2>
       <div className="flex flex-wrap gap-3">
         <label>
           {m.search_stars()} <Input value={term} onChange={(e) => filter('term', e.target.value)} />

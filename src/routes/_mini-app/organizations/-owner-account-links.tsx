@@ -27,7 +27,7 @@ export function ownerAccountLinks(id: string): OwnerAccountLinks {
         params={{ ownerId: id }}
         search={{ workspace: id }}
       >
-        Repositories
+        {msg.repositories()}
       </Link>
     ),
     projects: (
@@ -37,7 +37,7 @@ export function ownerAccountLinks(id: string): OwnerAccountLinks {
         params={{ ownerId: id }}
         search={{ workspace: id }}
       >
-        Projects
+        {msg.projects_nav()}
       </Link>
     ),
     repository: (repositoryId, name) => (
@@ -72,7 +72,9 @@ export function ownerAccountLinks(id: string): OwnerAccountLinks {
         search={{ workspace: id, section: 'people', people }}
         aria-current={current ? 'page' : undefined}
       >
-        {people === 'members' ? 'Organization permissions' : 'Enterprise permissions'}
+        {people === 'members'
+          ? msg.organization_permissions_nav()
+          : msg.enterprise_permissions_nav()}
       </Link>
     ),
     manageRepository: (ownerId, repositoryId) => (

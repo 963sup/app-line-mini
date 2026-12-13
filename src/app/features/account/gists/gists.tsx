@@ -87,7 +87,9 @@ export function Gists({
             <div className="flex min-w-0 items-center gap-3">
               <Code aria-hidden="true" className="size-5 shrink-0" />
               {renderProfile(owner, current.name)}
-              <Badge variant="secondary">{current.gists.length} Gists</Badge>
+              <Badge variant="secondary">
+                {current.gists.length} {m.gists()}
+              </Badge>
             </div>
             {owns && (!operation || operation === 'create') && (
               <Button

@@ -10,9 +10,9 @@ import { expect, test } from '@playwright/test'
 test('從帳戶入口開啟 Profile 並切換可重載的資源分頁', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
-  await page.getByRole('button', { name: 'Account menu' }).click()
-  await page.getByRole('menuitem', { name: 'Profile' }).click()
-  await expect(page.getByRole('heading', { name: 'Profile', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: '帳戶選單' }).click()
+  await page.getByRole('menuitem', { name: '個人檔案' }).click()
+  await expect(page.getByRole('heading', { name: '個人檔案', exact: true })).toBeVisible()
   await expect(page.getByRole('region', { name: '個人 Repositories' })).toBeVisible()
   const contributions = page.getByRole('region', { name: 'Issue 貢獻' })
   await expect(contributions.getByRole('heading', { name: '貢獻活動' })).toBeVisible()
@@ -21,17 +21,17 @@ test('從帳戶入口開啟 Profile 並切換可重載的資源分頁', async ({
   const resources = page.getByRole('navigation', { name: '個人資源' })
   const overview = page.getByRole('region', { name: '個人 Repositories' })
   await expect(overview.getByRole('link', { name: '查看全部' })).toBeVisible()
-  await resources.getByRole('link', { name: 'Repositories', exact: true }).click()
+  await resources.getByRole('link', { name: '儲存庫', exact: true }).click()
   await expect(page).toHaveURL(/tab=repositories/)
-  await resources.getByRole('link', { name: 'Overview' }).click()
+  await resources.getByRole('link', { name: '總覽' }).click()
   await expect(page.getByRole('region', { name: '公開個人檔案' })).toBeVisible()
-  await resources.getByRole('link', { name: 'Projects' }).click()
+  await resources.getByRole('link', { name: '專案' }).click()
   await expect(page).toHaveURL(
     (url) => url.pathname === '/profile' && url.searchParams.get('tab') === 'projects',
   )
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Projects', level: 2 })).toBeVisible()
-  await expect(resources.getByRole('link', { name: 'Projects' })).toHaveAttribute(
+  await expect(page.getByRole('heading', { name: '專案', level: 2 })).toBeVisible()
+  await expect(resources.getByRole('link', { name: '專案' })).toHaveAttribute(
     'aria-current',
     'page',
   )
@@ -81,7 +81,7 @@ profileEditTest(
     await page.reload()
     await expect(profile.getByRole('button', { name: '編輯個人資料' })).toBeEnabled()
     await expect(profile.getByText('公開 Bio 驗收', { exact: true })).toHaveCount(0)
-    await profile.getByRole('link', { name: 'Achievements' }).click()
+    await profile.getByRole('link', { name: '成就' }).click()
     await expect(page.getByRole('heading', { name: '已取得的成就' })).toBeVisible()
   },
 )
@@ -93,7 +93,7 @@ scopedTest(
     const login = await loginWithLine(request, new URL(baseURL!).origin, actorScope[1]!.token)
     const target = { id: login, name: 'Local owner' }
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '帳戶選單' })).toBeVisible()
     const actor = {
       id: await readAccountId(page.request, new URL(baseURL!).origin),
       name: 'Local developer',
@@ -112,18 +112,18 @@ scopedTest(
     await profile.getByRole('button', { name: '追蹤', exact: true }).click()
     await expect(profile.getByRole('button', { name: '取消追蹤' })).toBeVisible()
     await page.reload()
-    await profile.getByRole('link', { name: 'Followers', exact: true }).click()
+    await profile.getByRole('link', { name: '追蹤者', exact: true }).click()
     await profile.getByRole('link', { name: actor.name, exact: true }).click()
     const personal = page.getByRole('region', { name: '個人資料', exact: true })
-    await expect(personal.getByRole('link', { name: /^Followers \d+$/ })).toBeVisible()
-    await personal.getByRole('link', { name: /^Following [1-9]\d*$/ }).click()
+    await expect(personal.getByRole('link', { name: /^追蹤者 \d+$/ })).toBeVisible()
+    await personal.getByRole('link', { name: /^追蹤名單 [1-9]\d*$/ }).click()
     const followList = page.getByRole('region', { name: '追蹤名單' })
     await expect(followList.getByRole('link', { name: target.name, exact: true })).toBeVisible()
     await page.reload()
     await followList.getByRole('link', { name: target.name, exact: true }).click()
     await profile.getByRole('button', { name: '取消追蹤' }).click()
     await expect(profile.getByRole('button', { name: '追蹤', exact: true })).toBeVisible()
-    await profile.getByRole('link', { name: 'Followers', exact: true }).click()
+    await profile.getByRole('link', { name: '追蹤者', exact: true }).click()
     await expect(profile.getByRole('link', { name: actor.name, exact: true })).toHaveCount(0)
   },
 )
@@ -185,7 +185,7 @@ scopedTest(
     await expect(row.getByRole('button', { pressed: true })).toBeVisible()
     await page.reload()
     await expect(row.getByRole('button', { pressed: true })).toBeVisible()
-    await page.getByRole('link', { name: 'Stars', exact: true }).click()
+    await page.getByRole('link', { name: '星標', exact: true }).click()
     const starred = page.getByRole('region', { name: '已加星的儲存庫' })
     const listName = '驗收 ' + crypto.randomUUID()
     await starred.getByLabel('清單名稱').fill(listName)
@@ -214,7 +214,7 @@ scopedTest(
     const origin = new URL(baseURL!).origin
     const headers = { origin }
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '帳戶選單' })).toBeVisible()
     const subject = await readAccountId(page.request, origin)
     const organizationId = 'organization:' + crypto.randomUUID()
     const created = await page.request.post('/api/account/manage-owners', {
@@ -225,13 +225,13 @@ scopedTest(
     await page.goto('/profile')
     const profile = page.getByRole('region', { name: '個人資料' })
     const dialog = page.getByRole('dialog', { name: 'Edit status' })
-    await profile.getByRole('button', { name: 'Set status' }).click()
+    await profile.getByRole('button', { name: '設定狀態' }).click()
     await dialog.getByRole('button', { name: '🎯 Focusing' }).click()
     await expect(dialog.getByRole('textbox', { name: "What's happening" })).toHaveValue('Focusing')
     await dialog.getByRole('checkbox', { name: 'Busy' }).click()
     await dialog.getByLabel('Expiration').selectOption('1-hour')
     await dialog.getByLabel('Visible to').selectOption(organizationId)
-    await dialog.getByRole('button', { name: 'Set status' }).click()
+    await dialog.getByRole('button', { name: '設定狀態' }).click()
     await expect(dialog).toHaveCount(0)
     await page.reload()
     await expect(profile.getByRole('button', { name: 'Edit status' })).toContainText('Focusing')
@@ -240,7 +240,7 @@ scopedTest(
     await expect(dialog.getByLabel('Visible to')).toHaveValue(organizationId)
     await expect(dialog.getByLabel('Expiration')).toHaveValue('keep')
     await dialog.getByRole('button', { name: 'Clear status' }).click()
-    await expect(profile.getByRole('button', { name: 'Set status' })).toBeVisible()
+    await expect(profile.getByRole('button', { name: '設定狀態' })).toBeVisible()
 
     const invalid = await page.request.post('/api/user/profile', {
       headers,
@@ -253,7 +253,7 @@ scopedTest(
 test('帳戶選單開啟狀態、建立可分享 Gist 並刊登贊助頁', async ({ page, baseURL }) => {
   test.setTimeout(90_000)
   await loginThroughWorkspace(page, baseURL!)
-  const menu = page.getByRole('button', { name: 'Account menu' })
+  const menu = page.getByRole('button', { name: '帳戶選單' })
   await menu.click()
   await expect(page.getByRole('menu').getByRole('menuitem')).toHaveText([
     'Local developer',
@@ -269,13 +269,13 @@ test('帳戶選單開啟狀態、建立可分享 Gist 並刊登贊助頁', async
     'Settings',
     'Sign out',
   ])
-  await page.getByRole('menuitem', { name: 'Set status', exact: true }).click()
+  await page.getByRole('menuitem', { name: '設定狀態', exact: true }).click()
   await expect(page.getByRole('dialog', { name: 'Edit status' })).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Edit status' })).toHaveCount(0)
 
   await menu.click()
-  await page.getByRole('menuitem', { name: 'Gists', exact: true }).click()
+  await page.getByRole('menuitem', { name: '程式碼片段', exact: true }).click()
   await page.getByRole('button', { name: 'Create a gist' }).click()
   const create = page.getByRole('dialog', { name: 'Create a gist' })
   await create.getByLabel('名稱').fill('示範片段')
@@ -292,7 +292,7 @@ test('帳戶選單開啟狀態、建立可分享 Gist 並刊登贊助頁', async
   await expect(page.getByText('目前沒有 Gists。')).toBeVisible()
 
   await menu.click()
-  await page.getByRole('menuitem', { name: 'Sponsors', exact: true }).click()
+  await page.getByRole('menuitem', { name: '贊助', exact: true }).click()
   await page.getByRole('button', { name: 'Get sponsored' }).first().click()
   const publish = page.getByRole('dialog', { name: '設定贊助頁' })
   await publish.getByLabel('外部贊助網址').fill('https://example.com/support')

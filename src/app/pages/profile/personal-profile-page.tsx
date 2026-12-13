@@ -162,7 +162,7 @@ export default function PersonalProfilePage({
           />
         ) : tab === 'repositories' ? (
           <section aria-label={m.personal_repositories()}>
-            <h2 className="font-semibold">Repositories</h2>
+            <h2 className="font-semibold">{m.repositories()}</h2>
             <RepositoryRows
               subject={account.id}
               renderLink={(repo) => links.renderRepository(account.id, repo)}

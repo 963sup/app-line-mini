@@ -1,7 +1,8 @@
 import * as msg from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { buttonVariants } from '@/shadcn/components/ui/button'
-import { insightSectionTitle } from '../../-insight-sections'
+import { isInsightSection } from '../../-insight-sections'
+import { insightLabels } from '../../-insight-labels'
 import { RepositoryInsightsPage } from '../../../../../../../app/pages/repository/insights-page'
 
 export const Route = createFileRoute(
@@ -11,9 +12,8 @@ export const Route = createFileRoute(
     weeks: String(input.weeks) === '4' ? 4 : String(input.weeks) === '12' ? 12 : undefined,
   }),
   loader: ({ params: { section, ownerId } }) => {
-    const title = insightSectionTitle(section, ownerId)
-    if (!title) throw notFound()
-    return title
+    if (!isInsightSection(section, ownerId) || section === 'pulse') throw notFound()
+    return section
   },
   component: RoutePage,
 })
@@ -23,7 +23,7 @@ function RoutePage() {
   const params = Route.useParams()
   return (
     <RepositoryInsightsPage
-      title={Route.useLoaderData()}
+      title={insightLabels[Route.useLoaderData()]()}
       weeks={weeks}
       periodLinks={([4, 12, 52] as const).map((period) => (
         <Link

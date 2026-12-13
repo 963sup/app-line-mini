@@ -35,8 +35,8 @@ export function PlaygroundCapabilities({
         <Link to="/profile" search={{ tab: 'achievements' }}>
           {m.achievements()}
         </Link>,
-        <Link to="/gists">Gists</Link>,
-        <Link to="/sponsors">Sponsors</Link>,
+        <Link to="/gists">{m.gists()}</Link>,
+        <Link to="/sponsors">{m.sponsors()}</Link>,
         organization && (
           <Link
             to="/organizations/$organizationId"

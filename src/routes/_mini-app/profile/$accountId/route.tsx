@@ -1,3 +1,4 @@
+import * as msg from '@/app/i18n/generated/messages.js'
 import { profileRepositoryLinks } from '../-profile-repository-links'
 import { createFileRoute, Link, notFound } from '@tanstack/react-router'
 import { isAccountId } from '../../../../contexts/account/contracts/client'
@@ -21,12 +22,12 @@ function RoutePage() {
       overviewLinks={profileRepositoryLinks}
       gistsLink={
         <Link to="/gists" search={{ owner: accountId }}>
-          Gists
+          {msg.gists()}
         </Link>
       }
       starsLink={
         <Link to="/profile/$accountId" params={{ accountId }} search={{ tab: 'stars' }}>
-          Stars
+          {msg.stars()}
         </Link>
       }
       stars={{
@@ -57,7 +58,7 @@ function RoutePage() {
       }
       renderTab={(list) => (
         <Link to="/profile/$accountId" params={{ accountId }} search={{ tab: list }}>
-          {list === 'following' ? 'Following' : 'Followers'}
+          {list === 'following' ? msg.following_list() : msg.followers()}
         </Link>
       )}
     />

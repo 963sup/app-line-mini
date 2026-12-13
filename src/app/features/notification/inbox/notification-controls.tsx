@@ -242,7 +242,7 @@ export function NotificationSidebar({
         </Dialog>
       </div>
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
-        <h2 className="text-sm font-medium text-muted-foreground">Repositories</h2>
+        <h2 className="text-sm font-medium text-muted-foreground">{m.repositories()}</h2>
         {repositoryError && <p role="alert">{repositoryError}</p>}
         {loading && (
           <p role="status" className="text-sm">
@@ -288,16 +288,18 @@ export function ManageNotifications({ onPanel }: { onPanel: (panel: Notification
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="outline" className="justify-between" />}>
-        Manage notifications <ChevronDown aria-hidden="true" />
+        {m.manage_notifications_nav()} <ChevronDown aria-hidden="true" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
         <DropdownMenuItem onClick={() => onPanel('settings')}>
-          Notification settings
+          {m.notification_settings_nav()}
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => onPanel('watching')}>
-          Watched repositories
+          {m.watched_repositories_nav()}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onPanel('subscriptions')}>Subscriptions</DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onPanel('subscriptions')}>
+          {m.subscriptions_nav()}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
@@ -366,7 +368,7 @@ export function GroupControl({
         onChange={(event) => onChange(event.target.value === 'repository' ? 'repository' : 'date')}
       >
         <NativeSelectOption value="date">Date</NativeSelectOption>
-        <NativeSelectOption value="repository">Repository</NativeSelectOption>
+        <NativeSelectOption value="repository">{m.repository()}</NativeSelectOption>
       </NativeSelect>
     </label>
   )
@@ -397,9 +399,9 @@ export function WatchedRepositories({
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const repositories = query.data.watching ?? []
   return (
-    <section aria-label="Watched repositories" className="grid gap-3">
+    <section aria-label={m.watched_repositories_nav()} className="grid gap-3">
       <h2 className="font-semibold">
-        Watched repositories <Badge variant="secondary">{repositories.length}</Badge>
+        {m.watched_repositories_nav()} <Badge variant="secondary">{repositories.length}</Badge>
       </h2>
       {repositories.length ? (
         <ul className="resource-list">

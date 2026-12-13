@@ -1,22 +1,22 @@
-export const insightSections = {
-  pulse: 'Pulse',
-  contributors: 'Contributors',
-  people: 'People',
-  community: 'Community',
-  'community-standards': 'Community standards',
-  traffic: 'Traffic',
-  commits: 'Commits',
-  frequency: 'Frequency',
-  dependency: 'Dependency',
-  network: 'Network',
-  forks: 'Forks',
-  'actions-usage-metrics': 'Actions usage metrics',
-  'actions-performance-metrics': 'Actions performance metrics',
-} as const
-
-export function insightSectionTitle(section: string, ownerId: string) {
-  if (section === 'people' && !ownerId.startsWith('organization:')) return undefined
-  return section !== 'pulse' && Object.hasOwn(insightSections, section)
-    ? insightSections[section as keyof typeof insightSections]
-    : undefined
+export const insightSections = [
+  'pulse',
+  'contributors',
+  'people',
+  'community',
+  'community-standards',
+  'traffic',
+  'commits',
+  'frequency',
+  'dependency',
+  'network',
+  'forks',
+  'actions-usage-metrics',
+  'actions-performance-metrics',
+] as const
+export type InsightSection = (typeof insightSections)[number]
+export function isInsightSection(section: string, ownerId: string): section is InsightSection {
+  return (
+    (section !== 'people' || ownerId.startsWith('organization:')) &&
+    insightSections.some((id) => id === section)
+  )
 }

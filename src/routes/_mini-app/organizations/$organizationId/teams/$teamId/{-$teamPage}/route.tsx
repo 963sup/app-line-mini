@@ -11,7 +11,7 @@ export const Route = createFileRoute(
   beforeLoad: ({ params }) => {
     if (
       !isTeamId(params.organizationId + '/' + params.teamId) ||
-      (params.teamPage && !teamPages.some(([page]) => page === params.teamPage))
+      (params.teamPage && !teamPages.some((page) => page === params.teamPage))
     )
       throw notFound()
   },
@@ -20,6 +20,12 @@ export const Route = createFileRoute(
 
 function RoutePage() {
   const { organizationId, teamId, teamPage = 'members' } = Route.useParams()
+  const labels = {
+    members: m.members,
+    repositories: m.repositories,
+    children: m.child_teams_nav,
+    settings: m.settings,
+  }
   return (
     <TeamPage
       id={organizationId}
@@ -35,14 +41,14 @@ function RoutePage() {
             {name}
           </Link>
         ),
-        sections: teamPages.map(([page, label]) => (
+        sections: teamPages.map((page) => (
           <Link
             key={page}
             to="/organizations/$organizationId/teams/$teamId/{-$teamPage}"
             params={{ organizationId, teamId, teamPage: page === 'members' ? undefined : page }}
             aria-current={page === teamPage ? 'page' : undefined}
           >
-            {label}
+            {labels[page]()}
           </Link>
         )),
         team: (team) => renderTeamLink(organizationId, team),

@@ -1,11 +1,12 @@
 import { issueLinks } from './-issue-links'
 import { createFileRoute } from '@tanstack/react-router'
-import { issueViews, type IssueView } from './route'
+import { issueViews, type IssueView } from './-issue-views'
+import { issueLabels } from './-issue-labels'
 import { IssueListPage } from '../../../../../../app/pages/repository/issues-page'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/issues/')({
   validateSearch: (raw): { view?: IssueView; state?: 'closed'; q?: string } => ({
-    view: issueViews.find(({ id }) => id !== 'all' && id === raw.view)?.id,
+    view: issueViews.find((id) => id !== 'all' && id === raw.view),
     state: raw.state === 'closed' ? 'closed' : undefined,
     q: typeof raw.q === 'string' ? raw.q.trim().slice(0, 128) || undefined : undefined,
   }),
@@ -19,7 +20,7 @@ function RoutePage() {
     <IssueListPage
       links={issueLinks(Route.useParams())}
       view={view}
-      heading={issueViews.find(({ id }) => view === id)!.label}
+      heading={issueLabels[view]()}
       state={state}
       q={q}
       onTerm={(term) =>

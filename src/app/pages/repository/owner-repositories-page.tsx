@@ -20,7 +20,7 @@ export function OwnerRepositoriesPage({
   return (
     <div className="grid min-w-0 gap-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1>Repositories</h1>
+        <h1>{m.repositories()}</h1>
         <OwnerRepositoryCreate
           {...{ ownerId, create, dismissCreate, openRepository }}
           subject={miniApp.account.id}

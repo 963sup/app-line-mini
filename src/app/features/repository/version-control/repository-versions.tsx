@@ -63,8 +63,8 @@ export function RepositoryVersions({
               workspace: 'Version control',
               content: 'Versioned data',
               branches: 'Branches',
-              commits: 'Commits',
-              pulls: 'Pull requests',
+              commits: m.commits_nav(),
+              pulls: m.pull_requests_nav(),
               fork: 'Fork repository',
             }[presentation.section ?? 'workspace']
           }
@@ -156,8 +156,8 @@ function VersionWorkspace({
     workspace: 'Version control',
     content: 'Versioned data',
     branches: 'Branches',
-    commits: 'Commits',
-    pulls: 'Pull requests',
+    commits: m.commits_nav(),
+    pulls: m.pull_requests_nav(),
     fork: 'Fork repository',
   }[section]
   const status = (
@@ -440,8 +440,8 @@ function VersionWorkspace({
         </article>
       )}
       {(full || section === 'fork') && (
-        <article aria-label="Forks" className="grid gap-3 ui-panel">
-          <h3 className="font-semibold">Forks</h3>
+        <article aria-label={m.forks_nav()} className="grid gap-3 ui-panel">
+          <h3 className="font-semibold">{m.forks_nav()}</h3>
           <p className="text-xs text-muted-foreground">{m.fork_description()}</p>
           {view.forks.length > 0 && (
             <ul className="resource-list">
@@ -458,7 +458,7 @@ function VersionWorkspace({
           {view.canFork ? (
             <NameForm
               label="Fork repository name"
-              button="Fork"
+              button={m.fork_nav()}
               disabled={busy}
               onSubmit={(name) =>
                 send({ action: 'fork', name, branch: branch.name, expectedHeadCommitId: head.id })
@@ -813,7 +813,7 @@ function PullRequests({
   const canPropose = other ? Boolean(sourceView?.canFork) : view.canWrite
   return (
     <article className="grid gap-3 ui-panel">
-      <h3 className="font-semibold">Pull requests</h3>
+      <h3 className="font-semibold">{m.pull_requests_nav()}</h3>
       <form
         className="grid gap-2"
         onSubmit={(e) => {

@@ -1,3 +1,4 @@
+import * as navMsg from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { OwnerProjectsPage } from '../../../../app/pages/project/owner-projects-page'
 
@@ -35,7 +36,7 @@ function RoutePage() {
           to="/projects/$ownerId/$projectNumber/settings"
           params={{ ownerId, projectNumber: String(number) }}
         >
-          Settings
+          {navMsg.settings()}
         </Link>
       )}
     />

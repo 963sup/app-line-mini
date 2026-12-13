@@ -79,7 +79,7 @@ function MiniAppSidebar({
       value={{ account, refreshSession, resourceOwners, selected, directory }}
     >
       <WorkspaceLayout
-        breadcrumb={<WorkspaceBreadcrumb label={links.label} home={links.home} />}
+        breadcrumb={<WorkspaceBreadcrumb pathname={links.pathname} home={links.home} />}
         accountSwitcher={
           <AccountSwitcher
             directory={directory}

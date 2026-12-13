@@ -1,3 +1,4 @@
+import * as navMsg from '@/app/i18n/generated/messages.js'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { Gists } from '../../../app/features/account'
 import { useMiniAppContext } from '../../../app/layouts/workspace/workspace-context'
@@ -24,7 +25,7 @@ function GistsRoute() {
   const subject = session.account.id
   return (
     <>
-      <h1>Gists</h1>
+      <h1>{navMsg.gists()}</h1>
       <Gists
         key={JSON.stringify([subject, owner ?? subject])}
         subject={subject}

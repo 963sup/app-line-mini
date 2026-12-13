@@ -54,7 +54,7 @@ export function RepositoryWiki({
   if (query.data.pages)
     return (
       <section className="grid gap-4">
-        <h2>Wiki</h2>
+        <h2>{m.wiki_nav()}</h2>
         {query.data.pages.length ? (
           <ul className="resource-list">
             {query.data.pages.map((p) => (

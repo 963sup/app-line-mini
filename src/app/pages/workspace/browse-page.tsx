@@ -20,10 +20,10 @@ export function BrowsePage({
   if (!session) return null
   const { account } = session
   const description = {
-    issue: '跨程式庫查閱你有關聯的 Issue。',
-    repository: '查閱你有關聯的程式庫。',
-    project: '查閱你有關聯的專案。',
-    discussion: '跨程式庫查閱你有關聯的討論。',
+    issue: m.browse_issue_description(),
+    repository: m.browse_repository_description(),
+    project: m.browse_project_description(),
+    discussion: m.browse_discussion_description(),
   }[view.kind]
   return (
     <>

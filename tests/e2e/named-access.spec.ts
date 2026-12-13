@@ -27,7 +27,7 @@ scopedTest(
       const manager = await managerContext.newPage()
       await loginThroughWorkspace(manager, origin, 'Local owner')
       await manager.goto('/repositories/' + ownerId + '/' + repositoryId + '/settings')
-      await manager.getByRole('link', { name: 'Collaborators', exact: true }).click()
+      await manager.getByRole('link', { name: '協作者', exact: true }).click()
       await manager.getByLabel('協作者 UID').fill(uid)
       await manager.getByRole('button', { name: '授予讀取權' }).click()
       const reader = manager
@@ -40,7 +40,7 @@ scopedTest(
       await expect(title).toBeVisible()
       await page.reload()
       await expect(title).toBeVisible()
-      await expect(page.getByRole('navigation', { name: 'Repository', exact: true })).toHaveCount(0)
+      await expect(page.getByRole('navigation', { name: '儲存庫', exact: true })).toHaveCount(0)
       expect(
         (
           await page.request.post('/api/repository/manage-access', {
@@ -79,7 +79,7 @@ scopedTest(
     const id = (await res.json()).repository.id
     const path = '/repositories/' + ownerId + '/' + id
     await page.goto(path + '/settings')
-    await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
+    await page.getByRole('link', { name: '協作者', exact: true }).click()
     await page.getByLabel('受邀者 UID').fill(uid)
     await page.getByLabel('邀請權限').selectOption('write')
     await page.getByRole('button', { name: '送出邀請' }).click()
@@ -98,8 +98,8 @@ scopedTest(
       await row.getByRole('link', { name: '開啟 Repository' }).click()
       await expect(guest).toHaveURL((url) => url.pathname === path + '/content/files')
       await guest
-        .getByRole('navigation', { name: 'Repository', exact: true })
-        .getByRole('link', { name: 'Issues', exact: true })
+        .getByRole('navigation', { name: '儲存庫', exact: true })
+        .getByRole('link', { name: '議題', exact: true })
         .click()
       await guest.getByText('New issue', { exact: true }).click()
       const title = '協作者成果-' + crypto.randomUUID()
@@ -107,9 +107,7 @@ scopedTest(
       await guest.getByRole('button', { name: '建立 Issue', exact: true }).click()
       await expect(guest.getByRole('button', { name: '#1 ' + title + ' · 開啟' })).toBeVisible()
       await page.getByRole('button', { name: '移除協作授權' }).click()
-      await expect(guest.getByRole('navigation', { name: 'Repository', exact: true })).toHaveCount(
-        0,
-      )
+      await expect(guest.getByRole('navigation', { name: '儲存庫', exact: true })).toHaveCount(0)
       await guest.reload()
       await expect(guest.getByRole('alert').filter({ hasText: 'forbidden' })).toBeVisible()
       const [issues] = await Promise.all([
@@ -171,8 +169,8 @@ scopedTest(
       const path = '/repositories/' + encodeURIComponent(ownerId) + '/' + ids[0]
       await page.goto(path + '/pulse')
       await page
-        .getByRole('navigation', { name: 'Repository Insights' })
-        .getByRole('link', { name: 'People', exact: true })
+        .getByRole('navigation', { name: '儲存庫洞察' })
+        .getByRole('link', { name: '人員', exact: true })
         .click()
       await expect(page).toHaveURL(/\/insights\/people$/)
       const people = page.getByRole('list', { name: 'People with repository access' })
@@ -180,7 +178,7 @@ scopedTest(
       await expect(
         people.getByRole('listitem').filter({ hasText: 'Local developer' }),
       ).toContainText('admin')
-      await page.getByRole('button', { name: 'Outside collaborators' }).click()
+      await page.getByRole('button', { name: '外部協作者' }).click()
       await expect(people.getByRole('listitem')).toHaveCount(1)
       const collaborator = people.getByRole('link', { name: 'Local owner' })
       await expect(collaborator).toHaveAttribute('href', new RegExp('/profile/' + uid))
@@ -206,9 +204,9 @@ scopedTest(
       })
       const path = '/repositories/' + encodeURIComponent(personalOwnerId) + '/' + repository.id
       await page.goto(path + '/pulse')
-      const insights = page.getByRole('navigation', { name: 'Repository Insights' })
-      await expect(insights.getByRole('link', { name: 'Pulse' })).toBeVisible()
-      await expect(insights.getByRole('link', { name: 'People', exact: true })).toHaveCount(0)
+      const insights = page.getByRole('navigation', { name: '儲存庫洞察' })
+      await expect(insights.getByRole('link', { name: '活動概況' })).toBeVisible()
+      await expect(insights.getByRole('link', { name: '人員', exact: true })).toHaveCount(0)
       await page.goto(path + '/insights/people')
       await expect(page.getByRole('heading', { name: '找不到頁面', exact: true })).toBeVisible()
     })
@@ -225,7 +223,7 @@ scopedTest(
           '?' +
           new URLSearchParams({ workspace: id, section: 'people', people: 'outside' }),
       )
-      const panel = page.getByRole('tabpanel', { name: 'Outside collaborators', exact: true })
+      const panel = page.getByRole('tabpanel', { name: '外部協作者', exact: true })
       await expect(panel).toContainText(uid)
       await expect(panel.getByRole('link')).toHaveCount(2)
       await page.reload()
@@ -240,9 +238,10 @@ scopedTest(
         version: 1,
         uid,
       })
-    await expect(
-      page.getByRole('tabpanel', { name: 'Outside collaborators', exact: true }),
-    ).toContainText('尚無外部協作者。', { timeout: 20_000 })
+    await expect(page.getByRole('tabpanel', { name: '外部協作者', exact: true })).toContainText(
+      '尚無外部協作者。',
+      { timeout: 20_000 },
+    )
   },
 )
 
@@ -268,7 +267,7 @@ scopedTest(
       const id = (await created.json()).repository.id
       const path = '/repositories/' + ownerId + '/' + id
       await page.goto(path + '/settings')
-      await page.getByRole('link', { name: 'Collaborators', exact: true }).click()
+      await page.getByRole('link', { name: '協作者', exact: true }).click()
       await page.getByRole('button', { name: '建立協作者邀請連結' }).click()
       const link = await page.getByLabel('複製邀請連結').inputValue()
       await guest.goto(link)

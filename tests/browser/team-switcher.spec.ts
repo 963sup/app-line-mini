@@ -158,7 +158,7 @@ for (const width of [390, 1280]) {
     expect(submitted).not.toContain('  ')
 
     if (width < 768) {
-      const drawer = page.getByRole('dialog', { name: 'Sidebar', exact: true })
+      const drawer = page.getByRole('dialog', { name: '側欄', exact: true })
       await expect(drawer).toBeVisible()
       await page.keyboard.press('Escape')
       await expect(drawer).toBeHidden()
@@ -167,7 +167,7 @@ for (const width of [390, 1280]) {
       ['Organizations', '北區組織', '/organizations/', org],
       ['Enterprises', enterpriseName, '/enterprises/', enterprise],
     ]) {
-      await page.getByRole('button', { name: 'Account menu' }).click()
+      await page.getByRole('button', { name: '帳戶選單' }).click()
       await page.getByRole('menuitem', { name: menu, exact: true }).press('ArrowRight')
       await page
         .getByRole('menuitem', { name, exact: true })
@@ -175,13 +175,13 @@ for (const width of [390, 1280]) {
         .click()
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
       expect(decodeURIComponent(new URL(page.url()).pathname)).toBe(path + id)
-      await page.getByRole('tab', { name: 'Teams', exact: true }).click()
+      await page.getByRole('tab', { name: '團隊', exact: true }).click()
       await expect(page).toHaveURL((url) => url.searchParams.get('section') === 'teams')
-      await expect(page.getByRole('tabpanel', { name: 'Teams', exact: true })).toBeVisible()
-      await page.getByRole('tab', { name: 'People', exact: true }).click()
+      await expect(page.getByRole('tabpanel', { name: '團隊', exact: true })).toBeVisible()
+      await page.getByRole('tab', { name: '人員', exact: true }).click()
       await expect(page.getByText(userId, { exact: true })).toBeVisible()
       if (id === org) {
-        await page.getByRole('tab', { name: 'Teams', exact: true }).click()
+        await page.getByRole('tab', { name: '團隊', exact: true }).click()
         const teams = page.getByRole('region', { name: 'Team members' })
         await teams.getByLabel('管理團隊成員').selectOption(ops)
         await teams.getByLabel('使用者 ID').fill(userId)
@@ -192,8 +192,8 @@ for (const width of [390, 1280]) {
       }
       await page.reload()
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
-      await page.getByRole('tab', { name: 'Teams', exact: true }).click()
-      await expect(page.getByRole('tabpanel', { name: 'Teams', exact: true })).toBeVisible()
+      await page.getByRole('tab', { name: '團隊', exact: true }).click()
+      await expect(page.getByRole('tabpanel', { name: '團隊', exact: true })).toBeVisible()
       if (width === 1280) {
         const teamName = '詳情頁團隊 ' + crypto.randomUUID()
         await page.getByText(id === org ? '建立組織團隊' : '建立企業團隊', { exact: true }).click()
@@ -201,13 +201,13 @@ for (const width of [390, 1280]) {
         await page.getByRole('button', { name: '建立團隊', exact: true }).click()
         await expect(
           page
-            .getByRole('region', { name: 'Teams' })
+            .getByRole('region', { name: '團隊' })
             .getByRole('listitem')
             .filter({ hasText: teamName }),
         ).toBeVisible()
         if (id === enterprise) {
           const panel = page
-            .getByRole('region', { name: 'Teams', exact: true })
+            .getByRole('region', { name: '團隊', exact: true })
             .locator('details')
             .filter({ has: page.locator('summary', { hasText: teamName }) })
           await panel.locator('summary').click()
@@ -218,21 +218,21 @@ for (const width of [390, 1280]) {
         }
         if (id === org) {
           await page.getByRole('link', { name: teamName, exact: true }).click()
-          await expect(page.getByRole('navigation', { name: 'Team', exact: true })).toBeVisible()
-          await page.getByRole('link', { name: 'Child teams', exact: true }).click()
+          await expect(page.getByRole('navigation', { name: '團隊', exact: true })).toBeVisible()
+          await page.getByRole('link', { name: '子團隊', exact: true }).click()
           await page.reload()
           await expect(page.getByText('尚無可見子團隊。')).toBeVisible()
-          await page.getByRole('link', { name: 'Repositories', exact: true }).last().click()
+          await page.getByRole('link', { name: '儲存庫', exact: true }).last().click()
           await page
-            .getByRole('navigation', { name: 'Team', exact: true })
-            .getByRole('link', { name: 'Settings' })
+            .getByRole('navigation', { name: '團隊', exact: true })
+            .getByRole('link', { name: '設定' })
             .click()
           await expect(page.getByLabel('團隊名稱', { exact: true })).toBeVisible()
           await page.goto(
             path + encodeURIComponent(id) + '?' + new URLSearchParams({ workspace: id }),
           )
         }
-        await page.getByText('Settings', { exact: true }).click()
+        await page.getByText('設定', { exact: true }).click()
         await page.getByLabel('名稱', { exact: true }).fill(name + ' 更新')
         await page.getByRole('button', { name: '儲存名稱' }).click()
         await expect(page.getByRole('heading', { name: name + ' 更新', exact: true })).toBeVisible()
@@ -315,12 +315,12 @@ test('組織統計、權限群組與父團隊變更可從正式網址重讀', as
   } finally {
     await other.close()
   }
-  await page.getByRole('tab', { name: 'People', exact: true }).click()
-  await page.getByRole('link', { name: 'Enterprise permissions' }).click()
+  await page.getByRole('tab', { name: '人員', exact: true }).click()
+  await page.getByRole('link', { name: '企業權限' }).click()
   await page.reload()
-  await expect(page.getByRole('tab', { name: 'Enterprise owners' })).toBeVisible()
-  await page.getByRole('link', { name: 'Organization permissions' }).click()
-  await expect(page.getByRole('tab', { name: 'Pending collaborators' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: '企業擁有者' })).toBeVisible()
+  await page.getByRole('link', { name: '組織權限' }).click()
+  await expect(page.getByRole('tab', { name: '待接受協作者' })).toBeVisible()
   const teamUrl = (teamId: string, page: string) =>
     path + '/teams/' + teamId.split('/')[1] + '/' + page
   const setParent = async (value: string) => {
@@ -369,13 +369,13 @@ test('企業概覽連到可見組織與企業團隊，團隊頁籤可重新載�
   await page.goto(
     '/enterprises/' + enterpriseId + '?' + new URLSearchParams({ workspace: enterpriseId }),
   )
-  await expect(page.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('tab', { name: '總覽' })).toHaveAttribute('aria-selected', 'true')
   await page.getByRole('link', { name: '可見組織 · 1' }).click()
-  await expect(page.getByRole('tabpanel', { name: 'Organizations' })).toContainText('概覽測試組織')
-  await page.getByRole('tab', { name: 'Overview' }).click()
+  await expect(page.getByRole('tabpanel', { name: '組織' })).toContainText('概覽測試組織')
+  await page.getByRole('tab', { name: '總覽' }).click()
   await page.getByRole('link', { name: '可見企業團隊 · 0' }).click()
   await page.reload()
-  await expect(page.getByRole('tabpanel', { name: 'Teams', exact: true })).toContainText(
+  await expect(page.getByRole('tabpanel', { name: '團隊', exact: true })).toContainText(
     '尚無可見團隊',
   )
 })

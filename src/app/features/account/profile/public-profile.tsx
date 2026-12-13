@@ -78,8 +78,8 @@ export function PublicProfile({
       <h2>
         {!renderTab && tab
           ? tab === 'following'
-            ? 'Following'
-            : 'Followers'
+            ? m.following_list()
+            : m.followers()
           : profile.displayName}
       </h2>
       {renderTab && <ProfileStatusDisplay status={profile.status} />}

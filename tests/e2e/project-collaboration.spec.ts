@@ -33,7 +33,7 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page, baseURL,
   await expect(defaultTable.getByRole('table')).toBeVisible()
   await expect(defaultTable.getByRole('columnheader', { name: '項目' })).toBeVisible()
   await expect(defaultTable.getByLabel('草稿標題')).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Project', exact: true })).toContainText(
+  await expect(page.getByRole('navigation', { name: '專案', exact: true })).toContainText(
     '新增視圖',
   )
   await page.getByLabel('草稿標題').fill('獨立規劃')
@@ -116,8 +116,8 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page, baseURL,
   await page.goto(viewUrl)
   await expect(page.getByText('找不到可存取的已儲存視圖。')).toBeVisible()
 
-  await page.getByRole('link', { name: 'Insights' }).click()
-  const insights = page.getByRole('heading', { name: 'Insights' })
+  await page.getByRole('link', { name: '洞察' }).click()
+  const insights = page.getByRole('heading', { name: '洞察' })
   await insights.waitFor()
   await page.reload()
   await insights.waitFor()

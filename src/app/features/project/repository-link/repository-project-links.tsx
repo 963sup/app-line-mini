@@ -56,7 +56,7 @@ export function RepositoryProjectLinks({
   const manage = canEdit && (subject === ownerId || query.data.canCreate === true)
   return (
     <section aria-label={m.project_links()} className="grid gap-3">
-      <h2 className="text-lg font-semibold">Projects</h2>
+      <h2 className="text-lg font-semibold">{m.projects_nav()}</h2>
       <Input
         aria-label={m.search_linked_projects()}
         placeholder={m.search_project_name()}
@@ -158,7 +158,7 @@ export function RepositoryProjectViews({
   )
   return (
     <section aria-label={m.project_view()} className="grid gap-4">
-      <h2 className="text-lg font-semibold">Views</h2>
+      <h2 className="text-lg font-semibold">{m.views_nav()}</h2>
       {projects.length ? (
         <div className="grid gap-3">
           {projects.map((project) => (

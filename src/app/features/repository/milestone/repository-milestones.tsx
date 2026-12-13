@@ -69,7 +69,7 @@ export function RepositoryMilestones({
       aria-label={issueId ? msg.issue_milestone() : msg.repository_milestones()}
       className="grid gap-3"
     >
-      <h2 className="text-lg font-semibold">{issueId ? msg.milestone() : 'Milestones'}</h2>
+      <h2 className="text-lg font-semibold">{issueId ? msg.milestone() : msg.milestones_nav()}</h2>
       {issueId ? (
         canWrite ? (
           <label>

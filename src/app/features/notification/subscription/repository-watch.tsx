@@ -55,7 +55,7 @@ export function RepositoryWatch(scope: { subject: string; repositoryId: string }
         <DropdownMenuTrigger
           render={<Button variant="outline" size="sm" disabled={change.isPending} />}
         >
-          <Eye aria-hidden="true" /> {watching ? 'Watching' : 'Watch'}{' '}
+          <Eye aria-hidden="true" /> {watching ? m.watching_nav() : m.tool_watch()}{' '}
           <ChevronDown aria-hidden="true" data-icon="inline-end" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-72 max-w-[calc(100vw-2rem)]">

@@ -222,12 +222,6 @@ function RoutePage() {
       ),
     }
   }
-  const section = pathname.split('/').filter(Boolean)
-  const label =
-    financeLabels[pathname] ??
-    (section[0] === 'browse' ? browseLabels[section[1]] : pageLabels[section[0]]) ??
-    '工作區'
-
   const onIdentityChange = useCallback(() => {
     void router.invalidate()
   }, [router])
@@ -248,7 +242,7 @@ function RoutePage() {
       selectedTeamId={selection.team}
       navigation={navigation}
       headerLinks={(ownerId) => ({
-        label: pathname === '/' ? '首頁' : label,
+        pathname,
         home: pathname === '/' ? undefined : <Link to="/" search={selection} />,
         search: (
           <Link
@@ -278,39 +272,4 @@ function RoutePage() {
       <Outlet />
     </WorkspaceEntry>
   )
-}
-
-/** Labels for the five independent Finance destinations. */
-const financeLabels: Record<string, string> = {
-  '/tools/finance-ledger': '帳表',
-  '/tools/finance-applications': '申請',
-  '/tools/finance-approvals': '審批',
-  '/tools/finance-reconciliation': '對帳',
-  '/tools/finance-budget': '預算',
-}
-
-const browseLabels: Record<string, string> = {
-  issues: 'All issues',
-  repositories: 'All repositories',
-  projects: 'All Projects',
-  discussions: 'All Discussions',
-}
-
-const pageLabels: Record<string, string> = {
-  dashboard: '儀表板',
-  explore: 'Explore',
-  search: 'Search',
-  notifications: 'Notifications',
-  feed: 'Feed',
-  reminders: '提醒',
-  profile: 'Profile',
-  repositories: 'Repositories',
-  projects: 'Projects',
-  organizations: 'Organizations',
-  enterprises: 'Enterprises',
-  tools: '業務工具',
-  'rich-menu': 'LINE 選單',
-  gists: 'Gists',
-  points: 'Points',
-  sponsors: 'Sponsors',
 }

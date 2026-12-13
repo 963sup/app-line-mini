@@ -518,7 +518,7 @@ export function RepositoryDiscussions({
               </Collapsible>
             )}
             <div className="grid gap-4">
-              <h2 className="text-lg font-semibold">{selectedCategory?.name ?? 'Discussions'}</h2>
+              <h2 className="text-lg font-semibold">{selectedCategory?.name ?? m.discussions()}</h2>
               {browse && (
                 <div className="resource-list-toolbar flex flex-wrap items-end gap-3">
                   <form

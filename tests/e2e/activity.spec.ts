@@ -57,10 +57,10 @@ scopedTest(
     await checkIn.click()
     await expect(checkOut).toBeEnabled()
     await expect(checkIn).toBeDisabled()
-    await page.getByRole('link', { name: 'Insights', exact: true }).click()
+    await page.getByRole('link', { name: '洞察', exact: true }).click()
     await page
-      .getByRole('navigation', { name: 'Repository Insights' })
-      .getByRole('link', { name: 'Activity', exact: true })
+      .getByRole('navigation', { name: '儲存庫洞察' })
+      .getByRole('link', { name: '活動', exact: true })
       .click()
     await expect(page).toHaveURL(/\/insights\/activity$/)
     await page.reload()

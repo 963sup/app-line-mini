@@ -127,7 +127,10 @@ export function SourceInsights({
       <section className="grid gap-3">
         <p className="text-sm text-muted-foreground">{m.traffic_observation_scope()}</p>
         <div className="grid gap-3 lg:grid-cols-2">
-          <Series title="Views" rows={result.daily.map((d) => ({ day: d.day, value: d.views }))} />
+          <Series
+            title={m.views_nav()}
+            rows={result.daily.map((d) => ({ day: d.day, value: d.views }))}
+          />
           <Series
             title="Unique daily visitors"
             rows={result.daily.map((d) => ({ day: d.day, value: d.unique }))}

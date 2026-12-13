@@ -130,7 +130,7 @@ export function RepositoryContracts({
   if (query.data.contracts)
     return (
       <section className="grid gap-4">
-        <h2 className="text-lg font-semibold">Contracts</h2>
+        <h2 className="text-lg font-semibold">{m.contracts_nav()}</h2>
         {evidencePicker && (
           <details>
             <summary className="w-fit cursor-pointer py-1 hover:underline text-sm font-medium">
