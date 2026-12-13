@@ -86,7 +86,7 @@ Wiki 儲存原始文字。讀取目前或歷史版本與編輯預覽使用同一
 
 ### Repository Activity 與具名關係
 
-組織 Repository 成員從儲存庫頁首簽到與簽退，並在 Activity 頁查閱紀錄。個人庫不適用出勤，不顯示打卡操作或 Activity 導覽，也不查詢出勤。組織庫須先取得來源確認的成員與庫讀權才顯示打卡；查詢未完成或拒絕時不顯示操作。簽到建立一筆活動場次，簽退完成同一場次。場次、進行中指標、重送收據及活動事件在同一筆交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../routes/functions/activity/repository-activity.functions.ts) · [交易驗收](../../../tests/integration/activity.test.ts)
+組織 Repository 成員從儲存庫頁首簽到與簽退，並在 Activity 頁查閱紀錄。個人庫不適用簽到簽退，不顯示打卡操作或 Activity 導覽，也不查詢打卡紀錄。組織庫須先取得來源確認的成員與庫讀權才顯示打卡；查詢未完成或拒絕時不顯示操作。簽到記錄伺服器時間與可用位置，簽退配對同一筆簽到；未配對紀錄是已成立事實，不是未履行的出勤或工時義務。紀錄、配對指標、重送收據及事件在同一交易提交。`participation` 查詢按 Owner、目前授權及日期範圍，去重取得參與者，並按臺北簽到日期彙總活動日曆。[活動入口](../../routes/functions/activity/repository-activity.functions.ts) · [交易驗收](../../../tests/integration/activity.test.ts)
 
 有讀權的組織成員可在啟用能力的 LINE 群組為本人打卡。群組入口與 MINI App 共用來源授權、圍籬、活動交易及事件。群組簽退以操作者的進行中場次為目標，延遲抵達的指令不可簽退在指令之後建立的場次。[LINE 接入](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [閉環驗收](../../../tests/e2e/line-group-notifications.spec.ts)
 
@@ -108,7 +108,7 @@ Repository 事件與訂閱投遞工作同筆建立。排程以獨立游標每次
 
 Repository 的來源 Owner 為 User 或 Organization。Issue、Discussion、Wiki 各自屬於一庫，流水編號在庫及資源命名空間內唯一且不重用。更名或移轉保留穩定 ID，重新評估權限及同 Owner 導覽。封存拒絕來源異動並保留歷史，清理前核對保留義務。標籤、里程碑、引用與定位由來源庫管理。
 
-簽到者須同時具組織資格與庫讀權，同人在同一活動範圍最多一筆進行中紀錄。活動、伺服器時間、重送憑據及事件原子提交。簽到與簽退各嘗試一次定位；啟用圍籬時精度範圍須完整落在單一地址內。座標只供有權本人及管理者查閱，禁止寫入公開摘要、事件或外部通知。移轉後新 Owner 只讀自己的活動範圍。
+簽到者須同時具組織資格與庫讀權，同人在目前歸屬世代最多一筆可配對簽到；歷史未配對紀錄不限制新世代。活動、伺服器時間、重送憑據及事件原子提交。簽到與簽退各嘗試一次定位；啟用圍籬時精度範圍須完整落在單一地址內。座標只供有權本人及管理者查閱，禁止寫入公開摘要、事件或外部通知。移轉後新 Owner 只讀自己的打卡紀錄；移回原 Owner 可按當前來源讀權查閱原 Owner 歷史，但不能把舊世代紀錄當作當前可配對簽到。
 
 Participants 由可見活動或 Issue 的作者、指派、留言推導，不持久化名單。Participant、Contributor、Watcher、Star 與未接受邀請皆無法授予協作權。角色變更比對授權版本，在庫內交易重查能力。[生命週期驗收](../../../tests/integration/resource-lifecycle.test.ts)
 
@@ -120,7 +120,7 @@ Repository 的 Issue 持有證據關係。固定檔案版次由 [Content File](.
 
 **模組決策。** 保留容器治理與各來源資源。將跨庫 Issue 關係分為 Repository 內的具名模組，圖上的不變量與單筆 Issue 的狀態分別裁決；打卡場次與活動統計分開命名。庫內 Actions 與 Wiki 各有實際消費者，跨資源自動化、獨立保管及知識發布仍依候選章程啟動。[模組與交易](model.md#模組裁定)
 
-**能力與事實邊界。** 庫容器設定歸屬與存取範圍，Issue、Discussion、Wiki、File、Label、Milestone 及出勤各維持自己的身分及狀態。跨庫 Issue 關係以來源／目標及圖版本判定；關閉或移轉單一來源資源按各自交易處理。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
+**能力與事實邊界。** 庫容器設定歸屬與存取範圍，Issue、Discussion、Wiki、File、Label、Milestone 及簽到簽退紀錄各維持自己的身分及狀態。跨庫 Issue 關係以來源／目標及圖版本判定；關閉或移轉單一來源資源按各自交易處理。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
 
 Project 草稿轉正與 Automation 跨庫後續工作，透過同一來源契約建立目的 Issue。Repository 保存 Issue、庫內編號、來源關閉事件和庫內 Workflow Run。Account 依關閉事實獨立決定成就，Automation 的執行結果由 Automation 管理。[Repository 協作](../../bootstrap/operations/repository/collaboration.server.ts)
 
@@ -143,17 +143,17 @@ Repository Insights 的統計圖表使用已授權的既有版本、議題事件
 | 契約 | 實作邊界 | 尚待決策／限制 |
 | --- | --- | --- |
 | RG-05 | 刪除前同一交易檢查來源保留事實；Content 的公告（含撤回）、File、Revision，Finance 的費用、預算、撥付，以及 Schedule 的行程、日曆均阻止空庫刪除。不刪除來源歷史。Actions Run 即使沒有版本狀態也阻止刪除。 | 不從既有資料推定清除或更正授權；歷史孤立資料另行對帳，不回填。 |
-| RG-05、RG-06 | 封存及移轉與進行中場次競爭；以既有 active 指標作有界查詢，場次完成前拒絕治理轉移。移轉亦拒絕目的 Owner 的舊未完成指標。新場次及收據固定當前歸屬世代；新 MINI App 命令帶預期世代。 | 保留即時撤權；撤權或舊異常場次的處置須另定來源政策，不能冒充簽退或放寬讀權。舊世代資料不推算、不重寫。 |
+| RG-05、RG-06 | 未配對簽到不阻止封存或移轉。封存維持唯讀，解除封存後同世代、仍具資格的本人可簽退。移轉不改寫簽到、簽退或位置，舊世代指標不再可配對；同 Owner 新世代的合法簽到可替換指標，保留原紀錄。新場次及收據固定當前歸屬世代；MINI App 命令帶預期世代。 | 即時撤權不變；失去資格不得操作或查閱來源。未配對可保留為歷史，不新增異常結案或補登政策。 |
 | RG-06 | 單一 governanceVersion 保護名稱、描述、地址、封存／解除、移轉及刪除的競爭；不存在欄位時為 0。新正式設定表單固定開啟時的版本；交易仍核對當前資格及來源。授權、可見性、版本內容及歸屬世代各維持其既有獨立規則。 | 舊 API 未帶 expectedVersion 仍維持原契約，無法辨識其畫面過期；強制所有呼叫者帶版本需另行相容決策。 |
 | RG-07 | 帶 requestId 的建立交易以 Actor + requestId 定位收據，內容摘要固定 Owner 與正規化名稱；收據、名稱保留、容器、初始歷史一起提交。相同意圖及原歸屬且仍有管理權時返回現行 ID／名稱；不同內容、撤權、刪除或移轉（含移回）拒絕。收據在刪除後保留，防止復活。 | 舊請求無 ID 不可追認為同意圖；表單在同一開啟期間以同名重試沿用 ID，不保證跨重新載入。收據不授權、不保存明文姓名或名稱，也不設可導致復活的 TTL。 |
-| RG-08 | LINE 出勤以一次共用 UnitOfWork、同一來源資格快照及綁定世代判斷；活動、收據、事件、群組紀錄和回覆工作同筆提交，提交後才投遞。 | 未核定的異常處置、已承諾行程／財務案件的封存或移轉續辦規則不由容器自行決定。 |
+| RG-08 | LINE 簽到簽退以一次共用 UnitOfWork、同一來源資格快照及綁定世代判斷；活動、收據、事件、群組紀錄和回覆工作同筆提交，提交後才投遞。 | 未核定的補登或更正、已承諾行程／財務案件的封存或移轉續辦規則不由容器自行決定。 |
 
-出勤收據只對帳已接受意圖，先核當前授權及預期世代，再比較請求指紋；封存不否定已成立結果，僅拒絕新寫入。新收據保存世代與指紋，含動作、目標場次或群組時間及定位；舊收據只有動作／場次證據，僅按舊契約在世代 0 對帳，不推定未知定位。舊移轉收據無目的世代時無法證明目前狀態屬該次結果，安全拒絕對帳；不重新執行。
+簽到簽退收據只對帳已接受意圖，先核當前授權及預期世代，再比較請求指紋；封存不否定已成立結果，僅拒絕新寫入。新收據保存世代與指紋，含動作、目標場次或群組時間及定位；舊收據只有動作／場次證據，僅按舊契約在世代 0 對帳，不推定未知定位。舊移轉收據無目的世代時無法證明目前狀態屬該次結果，安全拒絕對帳；不重新執行。
 
-封存維持既有唯讀語義，與「封存後仍可完成場次」相比，不需要新例外授權或修改所有入口；代價是有未完成場次時須先合法完成。已封存的歷史進行中場次可依既有解除封存及合法資格處理；若資格已撤銷，管理者不應偽造時間，需另核定獨立的異常結案或歷史本人完成政策。圍籬變更造成的異常完成與跨域承諾亦待明確政策。
+現行能力是 Check-in / Check-out（簽到簽退），不是 Attendance Management（出勤管理）。簽到及簽退的時間差只是兩筆觀測的間隔，不認定工時、到勤、缺勤、班次、薪資或履約。沒有簽退的紀錄保持未配對，不應阻塞容器治理。封存後不接受新簽到或簽退；已成立收據仍依當前資格及世代對帳。若恢復同世代資格，可按當前圍籬及配對規則簽退。移轉後即使返回原 Owner，舊世代仍不可補配對。既有 active 指標只負責同世代的配對與並行競爭，不另保存狀態；缺失世代的歷史紀錄沿既有世代 0 語義，不回填。
 
 依賴分流：Issue、Discussion、Wiki、有效 Label／Milestone、活動歷史與已使用版本保留；Knowledge 的合法固定證據由 Content 保留；Automation 已成立的兩端 Issue 由各自來源保留。Project 導覽及 Notification 訂閱沿既有具名來源操作解除；Interaction／Conversation 沿既有來源存在性、歸屬世代、權限及政策期限失效，不以刪庫權限清除其事實。Finance 的移轉及歷史預算仍依原來源契約，不由 Repository 更改金額、返還或核銷。上述相依性推論適用合法寫入資料，不保證既有異常孤兒資料完整性。
 
 Version Control 自動建立初始 main 與空 Snapshot 仍為公開契約，現有消費者與驗收要求該初始狀態；不可為減行擅自移除。是否改為顯式初始化待另行核定相容性。
 
-[容器 Adapter](../../infrastructure/persistence/repository/firestore/repository.server.ts) · [出勤 Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts) · [交易驗收](../../../tests/integration/repository-lifecycle.test.ts) · [活動驗收](../../../tests/integration/activity.test.ts) · [正式入口](../../../tests/browser/repositories.spec.ts)
+[容器 Adapter](../../infrastructure/persistence/repository/firestore/repository.server.ts) · [簽到簽退 Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts) · [交易驗收](../../../tests/integration/repository-lifecycle.test.ts) · [活動驗收](../../../tests/integration/activity.test.ts) · [正式入口](../../../tests/browser/repositories.spec.ts)

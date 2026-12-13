@@ -266,20 +266,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
   }
 
-  /** A current-owner open pointer blocks destructive attendance-scope transitions. */
-  async function hasActiveAttendance(transaction: Transaction, id: string, ownerId: string) {
-    return !(
-      await transaction.get(
-        repositories
-          .doc(id)
-          .collection('activityOwners')
-          .doc(ownerId)
-          .collection('active')
-          .limit(1),
-      )
-    ).empty
-  }
-
   function change(
     ownerId: string,
     id: string,
@@ -807,7 +793,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         version,
         async (transaction, current) => {
           if (current.archived === archived) return true
-          if (archived && (await hasActiveAttendance(transaction, id, ownerId))) return false
           transaction.update(repositories.doc(id), {
             archived,
             governanceVersion: (current.governanceVersion ?? 0) + 1,
@@ -864,9 +849,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         if (
           current.ownerId !== sourceOwnerId ||
           (intent.expectedVersion !== undefined &&
-            intent.expectedVersion !== (current.governanceVersion ?? 0)) ||
-          (await hasActiveAttendance(transaction, repositoryId, sourceOwnerId)) ||
-          (await hasActiveAttendance(transaction, repositoryId, destinationOwnerId))
+            intent.expectedVersion !== (current.governanceVersion ?? 0))
         )
           return false
         const reservation = nameRef(destinationOwnerId, current.nameKey)

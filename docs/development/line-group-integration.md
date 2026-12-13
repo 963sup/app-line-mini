@@ -72,7 +72,7 @@ Project 設定頁已使用共用面板。TypeScript、架構邊界與操作清�
 pnpm firebase:exec 'pnpm exec playwright test tests/e2e/line-group-notifications.spec.ts -g "六種資源|Repository 設定啟用"'
 ```
 
-六種設定頁使用同一合成群組逐一綁定、重讀、停用、重啟及解除。User 以結束本人工作階段驗證失去管理資格；其他五種在 Emulator 移除有效 Owner 後驗證。失效案例移除來源文件或 Team 記錄，向正式設定端點查詢及寫入，再還原測試資料。六類皆通過 Chromium 實測，包括撤權後以已開啟頁面操作遭拒，並移除失效的群組清單。Repository 的獨立 Chromium 旅程亦已通過，涵蓋啟用出勤、簽到簽退、活動重讀及解除綁定。
+六種設定頁使用同一合成群組逐一綁定、重讀、停用、重啟及解除。User 以結束本人工作階段驗證失去管理資格；其他五種在 Emulator 移除有效 Owner 後驗證。失效案例移除來源文件或 Team 記錄，向正式設定端點查詢及寫入，再還原測試資料。六類皆通過 Chromium 實測，包括撤權後以已開啟頁面操作遭拒，並移除失效的群組清單。Repository 的獨立 Chromium 旅程亦已通過，涵蓋啟用簽到簽退、簽到簽退、活動重讀及解除綁定。
 
 **待 LINE 真機驗收**
 

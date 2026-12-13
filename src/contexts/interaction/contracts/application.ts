@@ -13,4 +13,4 @@ export {
 } from '../application/queries/binding/resolve-line-resource.ts'
 export { findPresentGroupBinding } from '../application/queries/binding/find-present-group-binding.ts'
 export type { GroupBinding, LineBindingInput } from '../domain/binding/group-binding.ts'
-export { authorizeBoundAttendance } from '../application/queries/binding/authorize-bound-attendance.ts'
+export { authorizeBoundCheckIn } from '../application/queries/binding/authorize-bound-check-in.ts'

@@ -1,5 +1,5 @@
 /** Compare only the accepted intent. Historical receipts lack a fingerprint; do not invent one. */
-export function attendanceReceiptStatus(
+export function checkInReceiptStatus(
   intent: {
     action: 'check-in' | 'check-out'
     requestedSession: string | null

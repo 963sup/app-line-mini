@@ -80,7 +80,7 @@ export function RepositoryActivity({
   return (
     <section className="max-w-4xl space-y-5">
       <h2 className="text-lg font-semibold">{m.activity_nav()}</h2>
-      <p className="text-sm text-muted-foreground">{m.attendance_location_description()}</p>
+      <p className="text-sm text-muted-foreground">{m.check_in_location_description()}</p>
       {data.archived && <p>{m.archived_activity_readonly()}</p>}
       <h3 className="font-medium">
         {data.canManage ? m.repository_activity_records() : m.my_activity_records()}
@@ -143,7 +143,7 @@ export function RepositoryActivity({
               <TableHead>{m.check_in_location()}</TableHead>
               <TableHead>{m.check_out()}</TableHead>
               <TableHead>{m.check_out_location()}</TableHead>
-              <TableHead>{m.duration()}</TableHead>
+              <TableHead>{m.check_in_out_interval()}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

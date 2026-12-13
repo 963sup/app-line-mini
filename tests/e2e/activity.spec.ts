@@ -41,7 +41,7 @@ scopedTest(
     await page.getByRole('button', { name: '儲存地址' }).click()
     await expect(page.getByText('物理圍籬半徑 500 公尺')).toBeVisible()
     await page.goto(repositoryPath)
-    const attendance = page.getByRole('group', { name: '出勤打卡' })
+    const attendance = page.getByRole('group', { name: '簽到簽退' })
     const checkIn = attendance.getByRole('button', { name: '簽到', exact: true })
     const checkOut = attendance.getByRole('button', { name: '簽退', exact: true })
     await expect(checkOut).toBeDisabled()
@@ -66,6 +66,20 @@ scopedTest(
     await page.reload()
     await expect(page.getByText('未簽退', { exact: true })).toBeVisible()
     await expect(page.getByText(/25.033000, 121.565400/)).toBeVisible()
+    await page.goto(repositoryPath + '/settings')
+    await page.getByRole('button', { name: '封存 Repository', exact: true }).click()
+    await page.getByRole('button', { name: '確認封存' }).click()
+    await expect(page.getByText('此 Repository 已封存，來源內容為唯讀。')).toBeVisible()
+    await page.goto(repositoryPath + '/insights/activity')
+    await expect(checkIn).toBeDisabled()
+    await expect(checkOut).toBeDisabled()
+    await expect(page.getByText('未簽退', { exact: true })).toBeVisible()
+    await page.goto(repositoryPath + '/settings')
+    await page.getByRole('button', { name: '解除封存 Repository', exact: true }).click()
+    await page.getByRole('button', { name: '確認解除封存' }).click()
+    await expect(checkOut).toBeEnabled()
+    await page.goto(repositoryPath + '/insights/activity')
+    await expect(page.getByText('未簽退', { exact: true })).toBeVisible()
     await page.context().setGeolocation({ latitude: 25.04, longitude: 121.56, accuracy: 8 })
     await checkOut.click()
     await expect(page.getByRole('alert')).toContainText('你目前在打卡範圍外')
@@ -113,7 +127,7 @@ scopedTest(
 )
 
 scopedTest(
-  '個人儲存庫沒有簽到簽退入口，組織庫仍保留出勤能力',
+  '個人儲存庫沒有簽到簽退入口，組織庫仍保留簽到簽退能力',
   async ({ page, baseURL, actorScope }) => {
     const origin = new URL(baseURL!).origin
     const headers = { origin }
@@ -124,7 +138,7 @@ scopedTest(
       (
         await page.request.post('/api/account/manage-owners', {
           headers,
-          data: { action: 'create', accountId: ownerId, name: '出勤組織' },
+          data: { action: 'create', accountId: ownerId, name: '打卡組織' },
         })
       ).ok(),
     ).toBe(true)
@@ -137,19 +151,19 @@ scopedTest(
       const { repository } = await response.json()
       return '/repositories/' + encodeURIComponent(ownerId) + '/' + repository.id
     }
-    const personal = await create(subject, '個人出勤範圍驗收')
-    const organization = await create(ownerId, '組織出勤範圍驗收')
-    const attendance = page.getByRole('group', { name: '出勤打卡' })
+    const personal = await create(subject, '個人打卡範圍驗收')
+    const organization = await create(ownerId, '組織打卡範圍驗收')
+    const attendance = page.getByRole('group', { name: '簽到簽退' })
     for (const width of [1280, 390]) {
       await page.setViewportSize({ width, height: 850 })
       await page.goto(organization)
       await expect(
-        page.getByRole('heading', { name: '組織出勤範圍驗收', exact: true }),
+        page.getByRole('heading', { name: '組織打卡範圍驗收', exact: true }),
       ).toBeVisible()
       await expect(attendance.getByRole('button', { name: '簽到', exact: true })).toBeEnabled()
       await page.goto(personal)
       await expect(
-        page.getByRole('heading', { name: '個人出勤範圍驗收', exact: true }),
+        page.getByRole('heading', { name: '個人打卡範圍驗收', exact: true }),
       ).toBeVisible()
       await expect(attendance).toHaveCount(0)
       await expect(page.getByRole('button', { name: '簽到', exact: true })).toHaveCount(0)

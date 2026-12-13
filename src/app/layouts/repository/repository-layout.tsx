@@ -9,7 +9,7 @@ import { RepositoryWatch } from '../../features/notification'
 import {
   useRepositoryList,
   RepositoryStar,
-  RepositoryAttendanceButtons,
+  RepositoryCheckInButtons,
   RepositoryVisit,
 } from '../../features/repository'
 import { Button } from '../../../shadcn/components/ui/button'
@@ -100,7 +100,7 @@ function RepositoryShell({
           <RepositoryStar subject={subject} repositoryId={repositoryId} />
           {headerActions}
           {isOrganizationId(ownerId) && (
-            <RepositoryAttendanceButtons
+            <RepositoryCheckInButtons
               key={JSON.stringify([subject, ownerId, repositoryId])}
               subject={subject}
               ownerId={ownerId}

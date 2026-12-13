@@ -1,17 +1,21 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase/admin/firestore/unit-of-work.server.ts'
 import {
-  attendanceReceiptStatus,
-  checkAttendanceRange,
+  checkInReceiptStatus,
+  checkGeofence,
   checkOutTime,
-  listRepositoryParticipants,
-  selectActivitySession,
+  currentCheckIn,
 } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
-  ActivitySessionEvent,
+  Firestore,
+  Transaction,
+  DocumentReference,
+  CollectionReference,
+} from 'firebase-admin/firestore'
+import type {
+  CheckInOutEvent,
   ActivityInput,
-  ActivitySession,
+  CheckInSession,
 } from '../../../../contexts/repository/contracts/activity.ts'
 import type { RepositoryEventBus } from '../../../../contexts/repository/contracts/index.ts'
 import { withFirestoreTransactionScope } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
@@ -27,6 +31,22 @@ const calendarDate = new Intl.DateTimeFormat('en-CA', {
 })
 
 type Access = { canManage: boolean; archived: boolean; ownerGeneration: number }
+
+/** Read the persisted pointer and its source fact in the same transaction.
+ * Missing/corrupt target is distinct from an absent pointer, and cannot be overwritten.
+ */
+async function readPointedCheckIn(
+  tx: Transaction,
+  active: DocumentReference,
+  sessions: CollectionReference,
+) {
+  const pointer = await tx.get(active)
+  if (!pointer.exists) return null
+  const id = pointer.get('sessionId')
+  if (typeof id !== 'string' || !id || id.includes('/')) return
+  const session = (await tx.get(sessions.doc(id))).data() as CheckInSession | undefined
+  if (session?.id === id) return session
+}
 
 export function activity(
   db: Firestore,
@@ -52,23 +72,22 @@ export function activity(
         if (input.until !== undefined) visible = visible.where('checkedInAt', '<', input.until)
         if (input.action === 'participation') {
           const records = await tx.get(visible.select('subject', 'checkedInAt'))
-          const participants = listRepositoryParticipants(
-            records.docs.map(
-              (doc) =>
-                ({ type: 'activity.checked-in', ownerId, actorId: doc.get('subject') }) as const,
-            ),
-            () => true, // The session query already applies activity visibility.
-          )
+          const participants = new Set<string>()
           const calendar: Record<string, number> = {}
           for (const record of records.docs) {
+            const subject = record.get('subject')
+            if (typeof subject === 'string' && subject) participants.add(subject)
             const day = calendarDate.format(record.get('checkedInAt'))
             calendar[day] = (calendar[day] ?? 0) + 1
           }
-          return { status: 'ok', participants, calendar } as const
+          return { status: 'ok', participants: [...participants].sort(), calendar } as const
         }
-        const pointer = await tx.get(active)
-        const id: string | undefined = pointer.get('sessionId')
-        const current = id ? ((await tx.get(sessions.doc(id))).data() as ActivitySession) : null
+        const current =
+          currentCheckIn(
+            await readPointedCheckIn(tx, active, sessions),
+            subject,
+            access.ownerGeneration,
+          ) ?? null
         const snapshot = await tx.get(visible.orderBy('checkedInAt', 'desc').limit(50))
         return {
           status: 'ok',
@@ -76,7 +95,7 @@ export function activity(
           ownerGeneration: access.ownerGeneration,
           canManage: access.canManage,
           current,
-          sessions: snapshot.docs.map((doc) => doc.data() as ActivitySession),
+          sessions: snapshot.docs.map((doc) => doc.data() as CheckInSession),
         } as const
       },
       { readOnly: true },
@@ -136,9 +155,9 @@ export async function writeRepositoryActivity(
       input.location?.capturedAt ?? null,
     ]),
   }
-  const receiptStatus = attendanceReceiptStatus(
+  const receiptStatus = checkInReceiptStatus(
     intent,
-    existing as Parameters<typeof attendanceReceiptStatus>[1],
+    existing as Parameters<typeof checkInReceiptStatus>[1],
   )
   if (receiptStatus) return { status: receiptStatus } as const
   // Only new mutations are subject to the container's write lifecycle.
@@ -152,13 +171,17 @@ export async function writeRepositoryActivity(
       center && location
         ? distanceInKm(center, [location.latitude, location.longitude]) * 1000
         : undefined
-    const status = checkAttendanceRange(radius, distance, location?.accuracy ?? 0)
+    const status = checkGeofence(radius, distance, location?.accuracy ?? 0)
     if (status) return { status } as const
   }
-  const currentId: string | undefined = (await tx.get(active)).get('sessionId')
-  const transition = selectActivitySession(input, currentId)
-  if (!transition) return { status: 'conflict' } as const
-  if (transition.action === 'start') {
+  const current = currentCheckIn(
+    await readPointedCheckIn(tx, active, sessions),
+    subject,
+    access.ownerGeneration,
+  )
+  if (current === undefined) return { status: 'conflict' } as const
+  if (input.action === 'check-in') {
+    if (current) return { status: 'conflict' } as const
     if (!(await tx.get(container)).exists) tx.create(container, { ownerId })
     tx.create(sessions.doc(eventId), {
       id: eventId,
@@ -166,33 +189,32 @@ export async function writeRepositoryActivity(
       checkedInAt: now,
       ownerGeneration: access.ownerGeneration,
       checkInLocation: input.location ?? null,
-    } satisfies ActivitySession)
-    tx.create(active, { sessionId: eventId })
+    } satisfies CheckInSession)
+    // Replacing a prior-generation pointer does not modify its historical session.
+    tx.set(active, { sessionId: eventId })
   } else {
-    const current = (await tx.get(sessions.doc(transition.sessionId))).data() as
-      ActivitySession | undefined
+    if (!current || (input.sessionId !== undefined && input.sessionId !== current.id))
+      return { status: 'conflict' } as const
     const checkedOutAt = checkOutTime(
       current,
-      subject,
       now,
       'requestedAt' in input ? input.requestedAt : undefined,
     )
-    if (checkedOutAt === undefined || (current?.ownerGeneration ?? 0) !== access.ownerGeneration)
-      return { status: 'conflict' } as const
-    tx.update(sessions.doc(transition.sessionId), {
+    if (checkedOutAt === undefined) return { status: 'conflict' } as const
+    tx.update(sessions.doc(current.id), {
       checkedOutAt,
       checkOutLocation: input.location ?? null,
     })
     tx.delete(active)
   }
-  const event: ActivitySessionEvent = {
+  const event: CheckInOutEvent = {
     id: eventId,
     repositoryId,
     ownerId,
     actorId: subject,
     occurredAt: now,
     type: input.action === 'check-in' ? 'activity.checked-in' : 'activity.checked-out',
-    sessionId: currentId ?? eventId,
+    sessionId: current?.id ?? eventId,
   }
   tx.create(receipt, { ownerGeneration: intent.ownerGeneration, fingerprint: intent.fingerprint })
   await withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, event))

@@ -20,7 +20,7 @@
   "interaction/application/commands/binding/manage-line-group.ts": [
     "account"
   ],
-  "interaction/application/queries/binding/authorize-bound-attendance.ts": [
+  "interaction/application/queries/binding/authorize-bound-check-in.ts": [
     "account"
   ],
   "interaction/application/queries/binding/resolve-line-resource.ts": [

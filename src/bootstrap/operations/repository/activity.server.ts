@@ -1,7 +1,7 @@
 /** @publicServerContract */
 import type { Principal } from '../../../core/identity/principal.ts'
 import { isOrganizationId } from '../../../contexts/account/contracts/index.ts'
-import { activityAccess } from '../../../contexts/repository/contracts/application.ts'
+import { checkInAccess } from '../../../contexts/repository/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase/admin/firestore/firestore.server.ts'
 import type { ActivityInput } from '../../../contexts/repository/contracts/activity.ts'
@@ -37,10 +37,10 @@ async function repositoryActivityAccess(
 ) {
   if (!isOrganizationId(ownerId)) return undefined
   const access = await firestoreRepositories(db).permission(transaction, repositoryId, subject)
-  return activityAccess(ownerId, access)
+  return checkInAccess(ownerId, access)
 }
 
-export function authorizeRepositoryAttendance(
+export function authorizeRepositoryCheckIn(
   scope: TransactionScope,
   repositoryId: string,
   subject: string,
@@ -49,9 +49,9 @@ export function authorizeRepositoryAttendance(
   return repositoryActivityAccess(firestoreTransaction(scope), repositoryId, subject, ownerId)
 }
 
-export function recordRepositoryAttendance(
+export function recordRepositoryCheckIn(
   scope: TransactionScope,
-  access: NonNullable<Awaited<ReturnType<typeof authorizeRepositoryAttendance>>>,
+  access: NonNullable<Awaited<ReturnType<typeof authorizeRepositoryCheckIn>>>,
   events: RepositoryEventBus<TransactionScope>,
   subject: string,
   input: Parameters<typeof writeRepositoryActivity>[5],

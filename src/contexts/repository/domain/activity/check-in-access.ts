@@ -1,5 +1,5 @@
 /** 簽到與活動入口共用當前儲存庫的成員資格與所有者，避免換綁後沿用舊權限。 */
-export function activityAccess(
+export function checkInAccess(
   ownerId: string,
   access:
     | {

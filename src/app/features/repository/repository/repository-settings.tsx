@@ -112,6 +112,11 @@ export function RepositorySettings({
       return Promise.all([
         client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
         client.invalidateQueries({ queryKey: repositoryKeys.access(subject, ownerId) }),
+        operation.action === 'archive' || operation.action === 'unarchive'
+          ? client.invalidateQueries({
+              queryKey: [...repositoryKeys.activity(subject, ownerId), id],
+            })
+          : undefined,
         operation.action === 'delete' ? onDelete() : undefined,
       ])
     },

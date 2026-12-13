@@ -2,7 +2,7 @@ import type { IssueClosed, RepositoryEvent } from '../../../contracts/index.ts'
 import { pulseWindow, summarizePulse } from '../../../domain/pulse/pulse.ts'
 import { listRepositoryParticipants } from '../repository/list-participants.ts'
 
-/** Use current repository access before loading events, and limit attendance disclosure to its owner scope. */
+/** Use current repository access before loading events, and limit check-in/out disclosure to its owner scope. */
 export async function readPulse(
   subject: string,
   days: 7 | 30,

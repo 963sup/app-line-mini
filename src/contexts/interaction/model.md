@@ -2,7 +2,7 @@
 
 ## 綁定與交互
 
-[Group Binding](domain/binding/group-binding.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](domain/capability/capabilities.ts)列出各種資源可啟用的動作。[打卡意圖](domain/interaction/interaction-intent.ts)帶能力、動作與可選目標；[交互紀錄](domain/interaction/line-group-interaction.ts)保存已解析的資源、操作者及結果。ResourceScope 只表達資源種類與 ID。來源資格、在席、事件時間與能力窗口決定可用目標。已驗簽的群組事件按 destination 與 event ID 辨認同次交互，重送沿用已記錄的結果。工作打卡需由 Repository 判定場次與位置。[能力判定](domain/capability/active-line-capability.ts) · [交互分派](application/commands/interaction/dispatch-line-group.ts)
+[Group Binding](domain/binding/group-binding.ts)記錄渠道群組、資源定位、歸屬世代、能力起點及修訂。[能力表](domain/capability/capabilities.ts)列出各種資源可啟用的動作。[打卡意圖](domain/interaction/interaction-intent.ts)帶能力、動作與可選目標；[交互紀錄](domain/interaction/line-group-interaction.ts)保存已解析的資源、操作者及結果。ResourceScope 只表達資源種類與 ID。來源資格、在席、事件時間與能力窗口決定可用目標。已驗簽的群組事件按 destination 與 event ID 辨認同次交互，重送沿用已記錄的結果。簽到簽退由 Repository 判定配對與位置。[能力判定](domain/capability/active-line-capability.ts) · [交互分派](application/commands/interaction/dispatch-line-group.ts)
 
 ## 群組與政策作用域
 

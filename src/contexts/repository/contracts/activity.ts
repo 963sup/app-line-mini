@@ -1,27 +1,11 @@
+import type { ActivityLocation, CheckInSession } from '../domain/activity/check-out.ts'
+export type { ActivityLocation, CheckInSession } from '../domain/activity/check-out.ts'
 import type { EventFact } from '../../../core/event/fact.ts'
-export type ActivitySessionEvent = EventFact<'activity.checked-in' | 'activity.checked-out'> & {
+export type CheckInOutEvent = EventFact<'activity.checked-in' | 'activity.checked-out'> & {
   repositoryId: string
   ownerId: string
   sessionId: string
   actorId: string
-}
-
-export type ActivityLocation = {
-  latitude: number
-  longitude: number
-  accuracy: number
-  capturedAt: number
-}
-
-export type ActivitySession = {
-  id: string
-  subject: string
-  checkedInAt: number
-  /** Historical rows without a generation remain legacy; new sessions pin the observed Owner generation. */
-  ownerGeneration?: number
-  checkedOutAt?: number
-  checkInLocation?: ActivityLocation | null
-  checkOutLocation?: ActivityLocation | null
 }
 
 export type ActivityInput = {
@@ -62,8 +46,8 @@ export type ActivityResult =
       archived: boolean
       ownerGeneration: number
       canManage: boolean
-      current: ActivitySession | null | undefined
-      sessions: ActivitySession[]
+      current: CheckInSession | null | undefined
+      sessions: CheckInSession[]
     }
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i

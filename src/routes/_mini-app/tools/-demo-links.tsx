@@ -193,9 +193,9 @@ export function PlaygroundJourneyRoute({
           </Link>
         )
       }
-      attendance={
+      checkInOut={
         <Link to="/repositories/$ownerId/$repositoryId/activity" params={params} search={search}>
-          {m.view_attendance()}
+          {m.view_check_in_records()}
         </Link>
       }
       notifications={

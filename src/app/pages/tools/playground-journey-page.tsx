@@ -8,14 +8,14 @@ export function PlaygroundJourneyPage({
   repository,
   project,
   appointment,
-  attendance,
+  checkInOut,
   notifications,
 }: {
   section: 'scenarios' | 'activity'
   repository?: ReactNode
   project?: ReactNode
   appointment?: ReactNode
-  attendance?: ReactNode
+  checkInOut?: ReactNode
   notifications?: ReactNode
 }) {
   const account = useMiniAppContext()?.account
@@ -102,7 +102,7 @@ export function PlaygroundJourneyPage({
               </CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-4">
-              {attendance}
+              {checkInOut}
               {notifications}
               {appointment}
             </CardContent>

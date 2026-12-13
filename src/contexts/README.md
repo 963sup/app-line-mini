@@ -224,7 +224,7 @@ sequenceDiagram
 
 ### Interaction × Account
 
-群組管理查詢使用 Account 公開的組織、Owner 與 Team 識別規則。[Repository 通知設定](interaction/application/commands/binding/manage-line-group.ts)、[簽到授權](interaction/application/queries/binding/authorize-bound-attendance.ts)及[綁定作用域](interaction/application/queries/binding/resolve-line-resource.ts)都消費 Account 的組織識別規則。Bootstrap 在同一交易內提供帳戶歸屬與 IAM 管理權，Interaction 據此決定可綁定資源及能力。任一來源讀取失敗會中止該次查詢。[管理範圍查詢](interaction/application/queries/binding/resolve-line-resource.ts) · [具名消費者](context-mapping.json)
+群組管理查詢使用 Account 公開的組織、Owner 與 Team 識別規則。[Repository 通知設定](interaction/application/commands/binding/manage-line-group.ts)、[簽到授權](interaction/application/queries/binding/authorize-bound-check-in.ts)及[綁定作用域](interaction/application/queries/binding/resolve-line-resource.ts)都消費 Account 的組織識別規則。Bootstrap 在同一交易內提供帳戶歸屬與 IAM 管理權，Interaction 據此決定可綁定資源及能力。任一來源讀取失敗會中止該次查詢。[管理範圍查詢](interaction/application/queries/binding/resolve-line-resource.ts) · [具名消費者](context-mapping.json)
 
 ### Account × IAM
 

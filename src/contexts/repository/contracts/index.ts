@@ -121,13 +121,13 @@ export type IssueAssigned = IssueAssignment &
 export { findWorkflow, repositoryWorkflows } from '../domain/actions/workflows.ts'
 export type { WorkflowId, WorkflowRun } from '../domain/actions/workflows.ts'
 
-export type { ActivitySessionEvent, ActivityInput, ActivitySession } from './activity.ts'
+export type { CheckInOutEvent, ActivityInput, CheckInSession } from './activity.ts'
 export type RepositoryEvent =
   | IssueAssigned
   | IssueClosed
   | IssueEdited
   | CollaborationEvent
-  | import('./activity.ts').ActivitySessionEvent
+  | import('./activity.ts').CheckInOutEvent
 export interface RepositoryEventBus<Scope> {
   publish(scope: Scope, event: RepositoryEvent): void
   dispatch(event: RepositoryEvent): Promise<number>

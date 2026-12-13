@@ -26,7 +26,7 @@ pnpm firebase:exec "pnpm dev:seed:playground && pnpm test:serve --port 43217"
 | --- | --- | --- | --- |
 | Account | identity 身分、ownership 治理、team 團隊與企業歸附、profile 個人資料、follow 追蹤、gist 個人庫、sponsors 刊登、achievement 成就 | User、Enterprise、Organization、Team | 個人入口可操作，治理與團隊從 Demo 資源頁操作 |
 | IAM | authorization 資格評估、membership 名冊與 Team 成員、access-invitation 邀請及接受 | User、Enterprise、Organization、Team、Repository | 組織人員與邀請可操作，庫角色從庫設定操作 |
-| Repository | repository 容器與歸屬、issue 工作、issue-relation-graph 關係、discussion 討論、label 標籤、milestone 里程碑、file 文件、wiki 版本、activity 出勤、contribution 貢獻、pulse 活動概況、actions 執行紀錄 | User／Organization 擁有 Repository，Team 依授權參與 | 從儲存庫入口使用正式分頁，檔案從 Content → Files 進入 Content File |
+| Repository | repository 容器與歸屬、issue 工作、issue-relation-graph 關係、discussion 討論、label 標籤、milestone 里程碑、file 文件、wiki 版本、activity 簽到簽退、contribution 貢獻、pulse 活動概況、actions 執行紀錄 | User／Organization 擁有 Repository，Team 依授權參與 | 從儲存庫入口使用正式分頁，檔案從 Content → Files 進入 Content File |
 | Project | project 容器、project-item 規劃與草稿、project-view 視圖、repository-link 導覽關係、task 待辦 | User／Organization 擁有 Project，Repository 提供工作或待辦來源 | 可在業務工具操作專案生命週期、項目與欄位、視圖、儲存庫連結、個人待辦與儲存庫待辦 |
 | Contract | contract 固定版本的合約、標的、證據與追溯 | Repository | 辨識與登錄可操作，資料管理從 Repository 合約頁進入 |
 | Notification | inbox 收件匣、delivery 群組派送 | User、Repository、群組綁定資源 | 收件匣可操作，群組派送需要適用渠道與授權 |

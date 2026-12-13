@@ -12,7 +12,7 @@
 
 | 模組決定 | 所有者與判斷 | 不能拆開的提交或重驗 |
 | --- | --- | --- |
-| 保留 binding、capability、interaction | GroupBinding 是有修訂的綁定根；能力與起始時間是綁定上的值。InteractionIntent 是命令值，已處理交互以 destination／event ID 識別。 | 查核憑據只使用一次，分派時比對當時有效能力與來源資格；真正出勤狀態由 Repository 裁決。 |
+| 保留 binding、capability、interaction | GroupBinding 是有修訂的綁定根；能力與起始時間是綁定上的值。InteractionIntent 是命令值，已處理交互以 destination／event ID 識別。 | 查核憑據只使用一次，分派時比對當時有效能力與來源資格；真正簽到簽退狀態由 Repository 裁決。 |
 | conversation 內分出來源與審核 | 以政策世代區隔快照，訊息及 Candidate 為根內實體。CandidateFields 是欄位值，抽取提案經領域規則比對、去重、產生版本。ConversationEvent 是渠道輸入的紀錄形狀，提交後的對外整合事件另需具名契約。 | 收回或編輯使依賴的來源失效；人工決定與來源版本共同核對。外部解析不可持有交易。 |
 | 區分事項讀取與完成命令 | [confirmed-tools](domain/confirmed-item/confirmed-tools.ts) 依有效來源投影已確認事項。[移交命令](application/commands/conversation/prepare-conversation-operation.ts)核對該訊息或候選的版本。 | 指定來源、世代、版本及類型才能將結案命令交給 Project 或 Schedule。重送由目的域保留首次完成時間。 |
 | 摘要時段歸入摘要訂閱 | [每日摘要時段](domain/daily-digest/digest-window.ts)供訂閱決策與排程用例共用。摘要從同一份已確認事項投影選取到期項目。 | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。 |

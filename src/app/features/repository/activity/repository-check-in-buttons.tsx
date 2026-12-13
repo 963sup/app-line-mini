@@ -26,27 +26,27 @@ function captureLocation(): Promise<ActivityLocation | null> {
   )
 }
 
-type AttendanceScope = {
+type CheckInScope = {
   ownerId: string
   repositoryId: string
   subject: string
   archived: boolean
 }
 
-/** Attendance is applicable only to organization repositories. The source list response
+/** Check-in/out is applicable only to organization repositories. The source list response
  * must also confirm current membership and repository access before exposing any action.
  */
-export function RepositoryAttendanceButtons(props: AttendanceScope) {
+export function RepositoryCheckInButtons(props: CheckInScope) {
   if (!isOrganizationId(props.ownerId)) return null
   return (
-    <AuthorizedAttendance
+    <AuthorizedCheckIn
       key={JSON.stringify([props.subject, props.ownerId, props.repositoryId])}
       {...props}
     />
   )
 }
 
-function AuthorizedAttendance({ ownerId, repositoryId, subject, archived }: AttendanceScope) {
+function AuthorizedCheckIn({ ownerId, repositoryId, subject, archived }: CheckInScope) {
   const client = useQueryClient()
   const locationNotice = useId()
   const [retry, setRetry] = useState<Command>()
@@ -86,7 +86,7 @@ function AuthorizedAttendance({ ownerId, repositoryId, subject, archived }: Atte
       <p role="alert" className="text-sm">
         {failureText(query.error)}{' '}
         <Button type="button" size="sm" variant="link" onClick={() => void query.refetch()}>
-          {m.reload_attendance()}
+          {m.reload_check_in_status()}
         </Button>
       </p>
     )
@@ -95,11 +95,11 @@ function AuthorizedAttendance({ ownerId, repositoryId, subject, archived }: Atte
   const current = data.current
   const disabled = archived || change.isPending || data.archived
   const locationErrors = {
-    'location-required': m.attendance_location_required(),
-    'outside-geofence': m.attendance_outside_geofence(),
-    'location-inaccurate': m.attendance_location_inaccurate(),
+    'location-required': m.check_in_location_required(),
+    'outside-geofence': m.check_in_outside_geofence(),
+    'location-inaccurate': m.check_in_location_inaccurate(),
   }
-  const locationText = m.attendance_location_notice()
+  const locationText = m.check_in_location_notice()
 
   const submit = (action: Command['action']) => {
     if (disabled || (action === 'check-out' ? !current : current)) return
@@ -123,7 +123,7 @@ function AuthorizedAttendance({ ownerId, repositoryId, subject, archived }: Atte
       <span id={locationNotice} className="sr-only">
         {locationText}
       </span>
-      <div className="flex flex-wrap gap-2" role="group" aria-label={m.attendance()}>
+      <div className="flex flex-wrap gap-2" role="group" aria-label={m.check_in_out()}>
         <Button
           size="sm"
           type="button"

@@ -168,7 +168,7 @@ export function PlaygroundCapabilities({
               params={repository}
               search={search}
             >
-              {m.attendance_and_activity()}
+              {m.check_in_out_and_activity()}
             </Link>
             <Link
               to="/repositories/$ownerId/$repositoryId/pulse"

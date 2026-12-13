@@ -36,7 +36,7 @@ import {
   RepositoryActions,
   RepositoryActivity,
   RepositoryAddressSettings,
-  RepositoryAttendanceButtons,
+  RepositoryCheckInButtons,
   RepositoryContributors,
   RepositoryDiscussions,
   RepositoryIssues,
@@ -1083,14 +1083,14 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
           <RepositoryRows subject={subject} renderLink={(entry) => entry.name} />,
         ),
         panel(
-          '出勤',
+          '簽到簽退',
           ['簽到', '簽退', '查閱', '參與日曆'],
           repo((selection) =>
             !isOrganizationId(selection.ownerId) ? (
-              <p>{m.attendance_org_only()}</p>
+              <p>{m.check_in_org_only()}</p>
             ) : (
               <>
-                <RepositoryAttendanceButtons
+                <RepositoryCheckInButtons
                   {...scope(selection)}
                   archived={!!selection.repository.archived}
                 />

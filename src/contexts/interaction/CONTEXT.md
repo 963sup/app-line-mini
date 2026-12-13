@@ -1,8 +1,8 @@
 # Interaction
 
-支援子域「業務交互治理」。擁有渠道綁定、能力窗口及交互結果。Repository 維護活動場次，Notification 決定事件通知，Conversation 持有群聊證據、審核與摘要。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
+支援子域「業務交互治理」。擁有渠道綁定、能力窗口及交互結果。Repository 維護簽到簽退紀錄，Notification 決定事件通知，Conversation 持有群聊證據、審核與摘要。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
-Interaction 管理外部介面與穩定資源識別之間的綁定。現行 LINE 群組可對 User、Enterprise、Organization、Team、Project、Repository 綁定；已交付的簽到簽退及 Issue 關閉通知能力僅適用符合政策的 Repository。
+Interaction 管理外部介面與穩定資源識別之間的綁定。現行 LINE 群組可對 User、Enterprise、Organization、Team、Project、Repository 綁定；已交付的簽到簽退及 Issue 關閉通知能力僅適用符合政策的 Repository。簽到簽退沿用已發布能力識別 `attendance`，不代表出勤制度，不更改既有綁定或資料。
 
 [設定 HTTP 入口](../../routes/api/line/group-notifications/route.ts) 解析資源並以已驗證的操作者執行群組綁定設定。[LINE Webhook](../../routes/api/line/webhook/route.ts) 驗簽後辨識命令，依群組、能力、事件時間及來源授權解析唯一目標，再與 MINI App 共用 Repository 活動寫入。
 

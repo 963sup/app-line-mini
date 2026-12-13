@@ -120,7 +120,7 @@
     <text x="55" y="799" class="heading" text-anchor="start">Interaction</text>
     <path d="M345 793 h49" fill="none" stroke="#655192" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#map-arrow)"/>
     <text x="410" y="799" class="heading" text-anchor="start">Repository</text>
-    <text x="750" y="799" class="body" text-anchor="start">出勤意圖由來源用例判定資格與場次</text>
+    <text x="750" y="799" class="body" text-anchor="start">簽到簽退意圖由來源用例判定資格與場次</text>
   </g>
   <g data-panel="共同治理">
     <rect x="40" y="827" width="1120" height="69" rx="10" fill="#ffffff" stroke="#c9d6e4"/>

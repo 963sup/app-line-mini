@@ -1,9 +1,7 @@
 import { createHash } from 'node:crypto'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import {
   commitLineGroupInteraction,
-  authorizeBoundAttendance,
-  type GroupBinding,
+  authorizeBoundCheckIn,
 } from '../../../contexts/interaction/contracts/application.ts'
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/group-reply.ts'
 import { resolveLineCommand } from '../../../infrastructure/integrations/line/messaging/group/group-command.ts'
@@ -16,20 +14,9 @@ import { lineGroupBindings } from '../../../infrastructure/persistence/interacti
 import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
 import {
-  authorizeRepositoryAttendance,
-  recordRepositoryAttendance,
+  authorizeRepositoryCheckIn,
+  recordRepositoryCheckIn,
 } from '../repository/activity.server.ts'
-
-const groupOperations = {
-  attendance: {
-    async authorize(scope: TransactionScope, subject: string, binding: GroupBinding) {
-      return authorizeBoundAttendance(binding, () =>
-        authorizeRepositoryAttendance(scope, binding.resource.id, subject, binding.ownerId),
-      )
-    },
-    record: recordRepositoryAttendance,
-  },
-}
 
 export async function handleLineGroupInteraction(
   message: LineGroupMessage,
@@ -41,7 +28,6 @@ export async function handleLineGroupInteraction(
 ) {
   const command = resolveLineCommand(message.text)
   if (!command) return
-  const operation = groupOperations[command.capability]
   const { identity, db, events } = ports ?? {
     identity: principalForLineAccount,
     db: adminFirestore(),
@@ -73,9 +59,12 @@ export async function handleLineGroupInteraction(
         exists: () => bindings.hasInteraction(tx, destination, eventId),
         bindings: () => bindings.forGroup(groupId, tx),
         isPresent: (binding) => bindings.isPresent(binding, tx),
-        authorize: (binding) => operation.authorize(scope, subject!, binding),
+        authorize: (binding) =>
+          authorizeBoundCheckIn(binding, () =>
+            authorizeRepositoryCheckIn(scope, binding.resource.id, subject!, binding.ownerId),
+          ),
         perform: ({ resource, ownerId }, access) =>
-          operation.record(scope, access, events, subject!, {
+          recordRepositoryCheckIn(scope, access, events, subject!, {
             ...(command.action === 'check-out'
               ? { action: 'check-out' as const, requestedAt: timestamp }
               : { action: 'check-in' as const }),

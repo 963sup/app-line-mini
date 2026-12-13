@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
-import { activityAccess } from '../../src/contexts/repository/contracts/application.ts'
+import { checkInAccess } from '../../src/contexts/repository/contracts/application.ts'
 import { firestoreTest } from '../support/firestore.ts'
 import { activity } from '../../src/infrastructure/persistence/repository/firestore/activity.server.ts'
 import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
@@ -108,7 +108,7 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
   assert.equal((await run('member', list)).status, 'forbidden')
 })
 
-test('進行中場次阻止容器封存與移轉，完成後才可治理；歸屬世代隔離舊收據', async (t) => {
+test('未配對簽到不阻止封存與移轉；歷史不改寫，歸屬世代隔離配對與收據', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:sample'
   const subject = 'member'
@@ -130,7 +130,7 @@ test('進行中場次阻止容器封存與移轉，完成後才可治理；歸�
   const run = (input: Parameters<typeof activity>[4]) =>
     activity(
       db,
-      async (tx) => activityAccess(ownerId, await store.permission(tx, repositoryId, subject)),
+      async (tx) => checkInAccess(ownerId, await store.permission(tx, repositoryId, subject)),
       bus,
       subject,
       input,
@@ -152,15 +152,23 @@ test('進行中場次阻止容器封存與移轉，完成後才可治理；歸�
     requestId: 'finish',
     sessionId: list.current.id,
   } as const
-  assert.equal(await store.setArchived(ownerId, repositoryId, true, 1), false)
-  assert.equal(await store.transfer(transfer, 1, null), false)
-  assert.equal((await store.read(repositoryId))?.archived, false)
-  assert.equal((await run(checkout)).status, 'ok')
+  const history = db.doc(
+    'repositories/repo/activityOwners/' + ownerId + '/activitySessions/' + checkout.sessionId,
+  )
+  const original = (await history.get()).data()
   assert.equal(await store.setArchived(ownerId, repositoryId, true, 1), true)
-  assert.equal((await run(checkout)).status, 'ok')
+  assert.equal((await store.read(repositoryId))?.archived, true)
+  assert.equal((await run(start)).status, 'ok')
+  assert.equal((await run(checkout)).status, 'conflict')
   assert.equal((await run({ ...start, requestId: 'new' })).status, 'conflict')
+  assert.deepEqual((await history.get()).data(), original)
   assert.equal(await store.setArchived(ownerId, repositoryId, false, 1), true)
+  const restored = await run({ ...scope, action: 'list' })
+  assert.ok('current' in restored && restored.current?.id === checkout.sessionId)
+  // A missing checkout is an observation, not a promise that blocks container governance.
   assert.equal(await store.transfer(transfer, 1, null), true)
+  assert.equal((await run({ ...scope, action: 'list' })).status, 'forbidden')
+  assert.equal((await run(checkout)).status, 'forbidden')
   assert.equal(
     await store.transfer(
       { ...transfer, requestId: 'back', sourceOwnerId: subject, destinationOwnerId: ownerId },
@@ -168,6 +176,14 @@ test('進行中場次阻止容器封存與移轉，完成後才可治理；歸�
       1,
     ),
     true,
+  )
+  const returned = await run({ ...scope, action: 'list' })
+  assert.ok('current' in returned)
+  assert.equal(returned.current, null)
+  assert.ok(
+    returned.sessions.some(
+      (session) => session.id === checkout.sessionId && session.checkedOutAt === undefined,
+    ),
   )
   assert.equal((await run(start)).status, 'conflict')
   assert.equal((await run(checkout)).status, 'conflict')
@@ -182,6 +198,7 @@ test('進行中場次阻止容器封存與移轉，完成後才可治理；歸�
   const next = await run({ ...scope, action: 'list' })
   assert.ok('current' in next && next.current)
   assert.notEqual(next.current.id, checkout.sessionId)
+  assert.deepEqual((await history.get()).data(), original)
   assert.equal((await run({ ...checkout, requestId: 'late' })).status, 'conflict')
   assert.equal(
     (await run({ ...checkout, requestId: 'finish-next', sessionId: next.current.id })).status,
@@ -189,7 +206,7 @@ test('進行中場次阻止容器封存與移轉，完成後才可治理；歸�
   )
 })
 
-test('封存與新場次並行，不能同時成立', async (t) => {
+test('並行封存保留先成立的簽到，封存後禁止新寫入', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:sample'
   const subject = 'member'
@@ -208,13 +225,35 @@ test('封存與新場次並行，不能同時成立', async (t) => {
   const [start, archive] = await Promise.all([
     activity(
       db,
-      async (tx) => activityAccess(ownerId, await store.permission(tx, repositoryId, subject)),
+      async (tx) => checkInAccess(ownerId, await store.permission(tx, repositoryId, subject)),
       firestoreEventBus(db, []),
       subject,
       { ownerId, repositoryId, action: 'check-in', requestId: 'start' },
     ),
     store.setArchived(ownerId, repositoryId, true, 1),
   ])
-  assert.notEqual(start.status === 'ok', archive)
-  assert.equal((await store.read(repositoryId))?.archived, archive)
+  assert.equal(archive, true)
+  assert.equal((await store.read(repositoryId))?.archived, true)
+  const sessions = db
+    .doc('repositories/repo/activityOwners/' + ownerId)
+    .collection('activitySessions')
+  const records = await sessions.get()
+  assert.equal(records.size, start.status === 'ok' ? 1 : 0)
+  assert.ok(records.docs.every((row) => row.get('checkedOutAt') === undefined))
+  assert.equal(
+    (
+      await activity(
+        db,
+        async (tx) => checkInAccess(ownerId, await store.permission(tx, repositoryId, subject)),
+        firestoreEventBus(db, []),
+        subject,
+        { ownerId, repositoryId, action: 'check-in', requestId: 'after-archive' },
+      )
+    ).status,
+    'conflict',
+  )
+  assert.deepEqual(
+    (await sessions.get()).docs.map((row) => row.data()),
+    records.docs.map((row) => row.data()),
+  )
 })

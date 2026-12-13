@@ -27,7 +27,7 @@
 | issue、issueComment、issueCommentReaction、issueEvidence、subIssue、issueDependency | Repository 工作、留言、反應、固定證據引用及具名工作關係；Content 持有被引用版次。 |
 | discussion、discussionCategory、discussionAnswer、discussionComment、discussionCommentReaction | Repository 討論、分類、回覆、採納關係與反應。 |
 | label、labelAssignment、milestone、milestoneAssignment、wiki | Repository 分類、期限、指派與 Wiki 內容修訂；各自版本及有效關係。 |
-| activity | Repository 組織出勤場次與當前場次指標；地點／圍籬為值。 |
+| activity | Repository 組織簽到簽退紀錄與當前配對指標；地點／圍籬為值。未配對紀錄不阻止封存與移轉，歷史歸屬保持不變。 |
 | versionControl、versionContent、branch、commit、tag、fork、pullRequest | Repository 版本化資料、不可變提交、具名指標、衍生譜系、提案與審查；Push、Merge 是具名轉移。 |
 | workflow、actionRun、read-actions-usage | Repository 庫內流程及 Run，投遞嘗試為執行事實；用量是查詢。 |
 | star、starList | Repository 收藏關係及私人分類；非來源授權。 |

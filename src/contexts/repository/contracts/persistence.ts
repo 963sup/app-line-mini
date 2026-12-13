@@ -25,10 +25,9 @@ export type { WikiReader } from '../application/ports/out/wiki/read-wiki.ts'
 export type { RenameWiki } from '../application/ports/out/wiki/rename-wiki.ts'
 export type { SaveWikiRevision } from '../application/ports/out/wiki/revise-wiki.ts'
 export { listIssueParticipants } from '../application/queries/issue/list-participants.ts'
-export { listRepositoryParticipants } from '../application/queries/repository/list-participants.ts'
-export { attendanceReceiptStatus } from '../domain/activity/attendance-receipt.ts'
-export { checkAttendanceRange } from '../domain/activity/check-attendance-range.ts'
-export { checkOutTime, selectActivitySession } from '../domain/activity/check-out.ts'
+export { checkInReceiptStatus } from '../domain/activity/check-in-receipt.ts'
+export { checkGeofence } from '../domain/activity/check-geofence.ts'
+export { checkOutTime, currentCheckIn } from '../domain/activity/check-out.ts'
 export { contributionDays, contributionPeriod } from '../domain/contribution/period.ts'
 export {
   canPostDiscussionComment,

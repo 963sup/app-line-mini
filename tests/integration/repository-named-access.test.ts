@@ -356,7 +356,7 @@ test('授權政策相容入口按意圖驗證，撤銷後重讀不再有團隊�
   assert.equal((await repos.actorAccess(repositoryId, reviewer))?.role, 'read')
 })
 
-test('personal repositories and external collaborators cannot create attendance records; organization members retain access', async () => {
+test('personal repositories and external collaborators cannot create check-in records; organization members retain access', async () => {
   const db = adminFirestore()
   const ownerId = 'organization:' + crypto.randomUUID()
   const member = crypto.randomUUID()
@@ -416,4 +416,46 @@ test('personal repositories and external collaborators cannot create attendance 
   )
   assert.ok(result.status === 'ok' && 'sessions' in result)
   assert.deepEqual(result.sessions, [])
+  const manager = crypto.randomUUID()
+  const owner = db.doc('accounts/' + ownerId)
+  await owner.update({ members: [manager, member], directOwners: [manager], version: 2 })
+  const scope = { ownerId, repositoryId: organization }
+  const checkIn = {
+    ...scope,
+    action: 'check-in',
+    requestId: crypto.randomUUID(),
+    expectedOwnerGeneration: 0,
+  } as const
+  const run = (input: Parameters<typeof performActivity>[1]) =>
+    performActivity({ subject: member }, input, bus)
+  assert.equal((await run(checkIn)).status, 'ok')
+  const entered = await run({ ...scope, action: 'list' })
+  assert.ok('current' in entered && entered.current)
+  const sessionId = entered.current.id
+  const stored = db.doc(
+    'repositories/' +
+      organization +
+      '/activityOwners/' +
+      ownerId +
+      '/activitySessions/' +
+      sessionId,
+  )
+  const before = (await stored.get()).data()
+  const checkout = {
+    ...scope,
+    action: 'check-out',
+    requestId: crypto.randomUUID(),
+    sessionId,
+    expectedOwnerGeneration: 0,
+  } as const
+  await owner.update({ members: [manager], directOwners: [manager], version: 3 })
+  for (const input of [checkIn, checkout, { ...scope, action: 'list' as const }])
+    assert.equal((await run(input)).status, 'forbidden')
+  assert.equal(await firestoreRepositories(db).setArchived(ownerId, organization, true, 3), true)
+  assert.deepEqual((await stored.get()).data(), before)
+  await owner.update({ members: [manager, member], directOwners: [manager], version: 4 })
+  assert.equal((await run(checkout)).status, 'conflict')
+  assert.equal(await firestoreRepositories(db).setArchived(ownerId, organization, false, 4), true)
+  assert.equal((await run(checkout)).status, 'ok')
+  assert.equal(typeof (await stored.get()).get('checkedOutAt'), 'number')
 })

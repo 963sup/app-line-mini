@@ -38,7 +38,7 @@ export { readStars } from '../application/queries/star/read-stars.ts'
 export { readWiki } from '../application/queries/wiki/read-wiki.ts'
 export type { LabelTarget } from '../domain/label/label.ts'
 export { createRepository, repositoryName } from '../domain/repository/repository.ts'
-export { activityAccess } from '../domain/activity/activity-access.ts'
+export { checkInAccess } from '../domain/activity/check-in-access.ts'
 export { mayWriteWiki } from '../domain/wiki/wiki.ts'
 export { readPulse } from '../application/queries/pulse/read-pulse.ts'
 

@@ -25,7 +25,7 @@ Discussion Reply 是同一 Discussion 內指向一則頂層留言的回覆。父
 
 Repository Participants 是本平台的活動投影。Collaborator 取自目前有效授權，Outside Collaborator 另要求組織外身分與直接協作授權。撤權不刪除活動或 Issue 成果。
 
-**出勤場次**指一人的簽到至簽退；Pulse 中的「活動」則可指一次 Issue 關閉。
+**CheckInSession（簽到簽退紀錄）**是某人已成立的簽到與可選的同世代簽退，未配對並非待履約義務；時間差不是工時。Pulse 中的「活動」亦可指一次 Issue 關閉。
 
 **Issue Relation Graph（Issue 關係圖）**管理 Issue 間的父子及阻擋關係。關係具有端點、種類及方向，來源庫定位與查權，圖版本序列化同種關係的競爭修改並保護全圖規則；Issue 版本保護指派、關閉及重開等單筆狀態。
 

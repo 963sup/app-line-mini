@@ -44,7 +44,7 @@ const labels: Record<string, () => string> = {
   全域資源清單: m.tool_global_resource_list,
   公告: m.announcements,
   公告與檔案: m.tool_announcements_and_files,
-  出勤: m.tool_attendance,
+  簽到簽退: m.tool_check_in_out,
   分頁: m.tool_pagination,
   分類: m.tool_category,
   刪除: m.delete,
