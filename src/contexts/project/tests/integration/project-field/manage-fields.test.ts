@@ -105,7 +105,10 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
   assert.ok(otherItem)
 
   const write = store.writeField(subject, scope)
-  const options = [{ id: 'high', name: 'High' }, { id: 'low', name: 'Low' }]
+  const options = [
+    { id: 'high', name: 'High' },
+    { id: 'low', name: 'Low' },
+  ]
   const definition: FieldAction = {
     action: 'create',
     projectId: 'p',
@@ -156,7 +159,10 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
     if (item.kind !== 'issue') return []
     return [[item.repositoryId, item.number, item.fieldValues?.[0]?.value]]
   })
-  assert.deepEqual(sources.sort(), repositoryIds.map((id) => [id, 1, 'high']))
+  assert.deepEqual(
+    sources.sort(),
+    repositoryIds.map((id) => [id, 1, 'high']),
+  )
   assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
 
   await db.doc('repositories/repo-c').update({ directRoles: [] })
@@ -169,7 +175,10 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
 
   assert.ok(await link({ action: 'unlink', projectId: 'p', repositoryId: 'repo-a' }))
   const unlinked = await readProject(1)
-  assert.deepEqual(unlinked.repositories.map((repo) => repo.id), ['repo-b'])
+  assert.deepEqual(
+    unlinked.repositories.map((repo) => repo.id),
+    ['repo-b'],
+  )
   assert.deepEqual(unlinked.items.map((item) => item.id).sort(), [first, second].sort())
   assert.ok(await included.remove(first))
   assert.equal((await readProject(1)).items.length, 1)
@@ -186,4 +195,91 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
     })
   }
   assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
+})
+
+test('欄位定義的版本、選項身分、退役及跨庫引用保持一致', async (t) => {
+  const db = firestoreTest(t)
+  const scope = { ownerId: 'actor', ownerVersion: null }
+  await Promise.all([
+    db.doc('users/actor').set({ displayName: 'Actor' }),
+    db.doc('projects/p').set({ ownerId: 'actor', number: 1, title: 'plan' }),
+    db.doc('projects/p/items/i').set({ kind: 'draft', title: 'work' }),
+    db.doc('projects/p/items/j').set({ kind: 'draft', title: 'archived', archived: true }),
+    db.doc('projects/q').set({ ownerId: 'other', number: 1, title: 'private' }),
+  ])
+  const store = firestoreProjects(db)
+  const write = store.writeField('actor', scope)
+  const create: FieldAction = {
+    action: 'create',
+    projectId: 'p',
+    field: {
+      id: 'status',
+      name: 'Status',
+      kind: 'single-select',
+      options: [{ id: 'todo', name: 'Todo' }],
+    },
+  }
+  assert.equal(await write(create), true)
+  assert.equal(
+    await write({ ...create, field: { ...create.field, id: 'priority', name: 'Priority' } }),
+    true,
+  )
+  const set = {
+    action: 'setValue',
+    projectId: 'p',
+    itemId: 'i',
+    fieldId: 'status',
+    value: 'todo',
+    expectedVersion: 0,
+  } as const
+  assert.equal(await write(set), true)
+  assert.equal(await write({ ...set, itemId: 'j' }), true)
+  const update = {
+    action: 'update',
+    projectId: 'p',
+    fieldId: 'status',
+    expectedVersion: 1,
+    name: 'Planning',
+    options: [
+      { id: 'todo', name: 'Next' },
+      { id: 'done', name: 'Done' },
+    ],
+  } as const
+  const options = [...update.options]
+  assert.equal(await write({ ...update, options, name: 'Priority' }), false)
+  assert.equal(await write({ ...update, options: [options[1]!] }), false)
+  assert.equal(await write({ ...update, options, projectId: 'q' }), false)
+  assert.equal((await manageFields({ ...update, options }, false, write)).status, 'forbidden')
+  assert.deepEqual(
+    await Promise.all([write({ ...update, options }), write({ ...update, options })]),
+    [true, true],
+  )
+  assert.equal(await write({ ...update, options, name: 'Stale' }), false)
+  const [project] = await store.list('actor', 'actor', undefined, { projectNumber: 1 })
+  assert.equal(project?.fields?.find((field) => field.id === 'status')?.name, 'Planning')
+  assert.equal(project?.fields?.find((field) => field.id === 'status')?.version, 2)
+  assert.equal(project?.items[0]?.fieldValues?.[0]?.value, 'todo')
+  assert.equal(project?.archivedItems?.[0]?.fieldValues?.[0]?.value, 'todo')
+  const remove = {
+    action: 'delete',
+    projectId: 'p',
+    fieldId: 'status',
+    expectedVersion: 2,
+  } as const
+  assert.equal(await write({ ...remove, expectedVersion: 1 }), false)
+  assert.equal(await write(remove), true)
+  assert.equal(await write(remove), true)
+  assert.equal(await write(create), false)
+  assert.equal(await write({ ...set, expectedVersion: 1, value: 'done' }), false)
+  const [after] = await store.list('actor', 'actor', undefined, { projectNumber: 1 })
+  assert.equal(
+    after?.fields?.some((field) => field.id === 'status'),
+    false,
+  )
+  assert.deepEqual(after?.items[0]?.fieldValues, [])
+  assert.deepEqual(after?.archivedItems?.[0]?.fieldValues, [])
+  assert.equal((await db.doc('projects/p/fields/status').get()).get('retired'), true)
+  assert.deepEqual((await db.doc('projects/p/items/i').get()).get('fieldValues'), [
+    { fieldId: 'status', value: 'todo', version: 1 },
+  ])
 })

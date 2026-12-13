@@ -50,12 +50,13 @@ import {
 } from '../../../../infrastructure/integrations/firebase/admin/firestore/query-documents.server.ts'
 import {
   canLinkRepository,
+  changeFieldDefinition,
   validFieldValue,
   validProjectField,
 } from '../../../../contexts/project/contracts/persistence.ts'
 import type {
   FieldWriter,
-  ProjectField,
+  ProjectFieldDefinition,
   ProjectFieldValue,
 } from '../../../../contexts/project/contracts/persistence.ts'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
@@ -210,7 +211,11 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               queryDocuments(transaction, doc.ref.collection('fields')),
               queryDocuments(transaction, links.where('projectId', '==', doc.id)),
             ])
-            const fields = fieldDocs.map((field) => field.data() as ProjectField)
+            const fields = fieldDocs.flatMap((field) => {
+              const { retired, ...definition } = field.data() as ProjectFieldDefinition
+              return retired ? [] : [definition]
+            })
+            const fieldIds = new Set(fields.map(({ id }) => id))
             const views: ProjectViewSummary[] = viewDocs.flatMap((view) => {
               const { retired, ...fields } = view.data() as Omit<ProjectViewSummary, 'id'> & {
                 retired?: boolean
@@ -241,12 +246,13 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               )
               for (const { id, item } of page) {
                 const target = item.archived ? archivedItems : items
+                const fieldValues = item.fieldValues?.filter(({ fieldId }) => fieldIds.has(fieldId))
                 if (item.kind === 'draft') {
                   target.push({
                     id,
                     kind: 'draft',
                     title: item.title,
-                    ...(item.fieldValues && { fieldValues: item.fieldValues }),
+                    ...(fieldValues && { fieldValues }),
                   })
                   continue
                 }
@@ -262,7 +268,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                     title: issue.title,
                     number: issue.number,
                     closeReason: issue.closeReason ?? null,
-                    ...(item.fieldValues && { fieldValues: item.fieldValues }),
+                    ...(fieldValues && { fieldValues }),
                   })
               }
             }
@@ -413,9 +419,12 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             if (command.action === 'create') {
               if (!validProjectField(command.field)) return false
               const reference = fields.doc(command.field.id)
-              const existing = (await transaction.get(reference)).data() as ProjectField | undefined
+              const existing = (await transaction.get(reference)).data() as
+                ProjectFieldDefinition | undefined
               if (existing)
                 return (
+                  !existing.retired &&
+                  (existing.version ?? 0) <= 1 &&
                   existing.name === command.field.name &&
                   existing.kind === command.field.kind &&
                   existing.options.length === command.field.options.length &&
@@ -430,11 +439,35 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                 definitions.length >= 50 ||
                 definitions.some(
                   (doc) =>
+                    !doc.get('retired') &&
                     String(doc.get('name')).toLowerCase() === command.field.name.toLowerCase(),
                 )
               )
                 return false
-              transaction.create(reference, command.field)
+              transaction.create(reference, { ...command.field, version: 1 })
+              return true
+            }
+            if (command.action === 'update' || command.action === 'delete') {
+              const reference = fields.doc(command.fieldId)
+              const current = (await transaction.get(reference)).data() as
+                ProjectFieldDefinition | undefined
+              if (!current) return false
+              const next = changeFieldDefinition(current, command)
+              if (!next) return false
+              if (next === current) return true
+              if (command.action === 'update') {
+                const definitions = await queryDocuments(transaction, fields)
+                if (
+                  definitions.some(
+                    (doc) =>
+                      doc.id !== command.fieldId &&
+                      !doc.get('retired') &&
+                      String(doc.get('name')).toLowerCase() === next.name.toLowerCase(),
+                  )
+                )
+                  return false
+              }
+              transaction.set(reference, next)
               return true
             }
             const itemRef = project.collection('items').doc(command.itemId)
@@ -442,9 +475,10 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               fields.doc(command.fieldId),
               itemRef,
             )
-            const field = fieldSnapshot.data() as ProjectField | undefined
+            const field = fieldSnapshot.data() as ProjectFieldDefinition | undefined
             const item = itemSnapshot.data() as ProjectItemDocument | undefined
-            if (!field || !item || !validFieldValue(field, command.value)) return false
+            if (!field || field.retired || !item || !validFieldValue(field, command.value))
+              return false
             if (
               item.kind === 'issue' &&
               !(await withFirestoreTransactionScope(db, transaction, (atomic) =>

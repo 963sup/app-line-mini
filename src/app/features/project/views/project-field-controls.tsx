@@ -129,6 +129,119 @@ function FieldForm({ scope, onSaved }: { scope: FieldScope; onSaved: () => void 
   )
 }
 
+/** Edits the current definition, independently of any Item's field value. */
+export function EditProjectField({ field, scope }: { field: ProjectField; scope: FieldScope }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger render={<Button variant="ghost" size="sm" className="max-w-full truncate" />}>
+        {field.name}
+      </PopoverTrigger>
+      <PopoverContent align="start" className="max-h-[70vh] overflow-auto">
+        {open && <FieldDefinitionForm field={field} scope={scope} onSaved={() => setOpen(false)} />}
+      </PopoverContent>
+    </Popover>
+  )
+}
+
+function FieldDefinitionForm({
+  field,
+  scope,
+  onSaved,
+}: {
+  field: ProjectField
+  scope: FieldScope
+  onSaved: () => void
+}) {
+  const [name, setName] = useState(field.name)
+  const [options, setOptions] = useState(field.options)
+  const [version] = useState(field.version ?? 0)
+  const [confirm, setConfirm] = useState(false)
+  const mutation = useFieldMutation(scope, onSaved)
+  const target = { projectId: scope.projectId, fieldId: field.id, expectedVersion: version }
+  return (
+    <form
+      className="grid gap-2"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (mutation.isPending || confirm) return
+        mutation.mutate({
+          action: 'update',
+          ...target,
+          name: name.trim(),
+          options: options.map((option) => ({ ...option, name: option.name.trim() })),
+        })
+      }}
+    >
+      <label>
+        {m.field_name()}
+        <Input
+          required
+          maxLength={128}
+          value={name}
+          disabled={mutation.isPending || confirm}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      {options.map((option, index) => (
+        <label key={option.id}>
+          {m.field_option({ number: index + 1 })}
+          <Input
+            required
+            maxLength={128}
+            value={option.name}
+            disabled={mutation.isPending || confirm}
+            onChange={(event) =>
+              setOptions(
+                options.map((entry) =>
+                  entry.id === option.id ? { ...entry, name: event.target.value } : entry,
+                ),
+              )
+            }
+          />
+        </label>
+      ))}
+      {field.kind === 'single-select' && (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={mutation.isPending || confirm || options.length >= 50}
+          onClick={() => setOptions([...options, { id: crypto.randomUUID(), name: '' }])}
+        >
+          {m.add_field_option()}
+        </Button>
+      )}
+      <Button type="submit" disabled={mutation.isPending || confirm || !name.trim()}>
+        {m.save_field()}
+      </Button>
+      <Button
+        type="button"
+        variant="outline"
+        disabled={mutation.isPending}
+        onClick={() =>
+          confirm ? mutation.mutate({ action: 'delete', ...target }) : setConfirm(true)
+        }
+      >
+        {confirm ? m.confirm_delete() : m.delete_field()}
+      </Button>
+      {confirm && (
+        <>
+          <p role="status">{m.delete_field_warning()}</p>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={mutation.isPending}
+            onClick={() => setConfirm(false)}
+          >
+            {m.cancel()}
+          </Button>
+        </>
+      )}
+      {mutation.isError && <p role="alert">{failureText(mutation.error)}</p>}
+    </form>
+  )
+}
+
 export function ProjectFieldCell({
   field,
   item,

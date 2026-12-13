@@ -55,6 +55,28 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page, baseURL,
   await expect(defaultTable.getByRole('button', { name: '獨立規劃：Priority' })).toHaveText('High')
   await page.reload()
   await expect(defaultTable.getByRole('button', { name: '獨立規劃：Priority' })).toHaveText('High')
+  await defaultTable.getByRole('columnheader', { name: 'Priority' }).getByRole('button').click()
+  await page.getByLabel('欄位名稱').fill('Priority revised')
+  await page.getByLabel('選項 1', { exact: true }).fill('Urgent')
+  await page.getByRole('button', { name: '新增選項' }).click()
+  await page.getByLabel('選項 3', { exact: true }).fill('Normal')
+  await page.getByRole('button', { name: '儲存欄位', exact: true }).click()
+  await expect(defaultTable.getByRole('button', { name: '獨立規劃：Priority revised' })).toHaveText(
+    'Urgent',
+  )
+  await page.reload()
+  await expect(defaultTable.getByRole('button', { name: '獨立規劃：Priority revised' })).toHaveText(
+    'Urgent',
+  )
+  await defaultTable
+    .getByRole('columnheader', { name: 'Priority revised' })
+    .getByRole('button')
+    .click()
+  await page.getByRole('button', { name: '刪除欄位', exact: true }).click()
+  await page.getByRole('button', { name: '確認刪除', exact: true }).click()
+  await expect(defaultTable.getByRole('columnheader', { name: 'Priority revised' })).toHaveCount(0)
+  await page.reload()
+  await expect(defaultTable.getByRole('columnheader', { name: 'Priority revised' })).toHaveCount(0)
   // Both assertions observe the same reloaded, persisted project state.
   await expect(detail.getByText('專案草稿')).toBeVisible()
   await detail.getByRole('button', { name: '封存項目' }).click()

@@ -5,6 +5,8 @@ export interface ProjectField {
   name: string
   kind: ProjectFieldKind
   options: { id: string; name: string }[]
+  /** Absent on legacy definitions, whose initial revision is zero. */
+  version?: number
 }
 
 export interface ProjectFieldValue {
@@ -13,7 +15,7 @@ export interface ProjectFieldValue {
   version: number
 }
 
-/** Definitions are immutable in this slice. Option identities are local to their field. */
+/** Validates a definition independently of its storage revision. Option identities are local. */
 export function validProjectField(field: ProjectField) {
   const names = field.options.map((option) => option.name.toLowerCase())
   return (
@@ -52,4 +54,40 @@ export function validFieldValue(field: ProjectField, value: ProjectFieldValue['v
     case 'single-select':
       return field.options.some((option) => option.id === value)
   }
+}
+
+/** A retired field keeps its identity so delayed create/value commands cannot resurrect it. */
+export type ProjectFieldDefinition = ProjectField & { retired?: true }
+
+export type FieldDefinitionChange =
+  | { action: 'update'; name: string; options: ProjectField['options']; expectedVersion: number }
+  | { action: 'delete'; expectedVersion: number }
+
+/** Checks immutable identity and stable option references, and recognizes exact immediate replays. */
+export function changeFieldDefinition(
+  current: ProjectFieldDefinition,
+  command: FieldDefinitionChange,
+): ProjectFieldDefinition | undefined {
+  const version = current.version ?? 0
+  if (command.action === 'delete') {
+    if (current.retired) return version === command.expectedVersion + 1 ? current : undefined
+    return version === command.expectedVersion
+      ? { ...current, version: version + 1, retired: true }
+      : undefined
+  }
+  if (current.retired) return
+  const next = { ...current, name: command.name, options: command.options }
+  if (!validProjectField(next)) return
+  // Removing an option requires a separate reference-retirement policy; never rebind an ID.
+  if (current.options.some((option) => !next.options.some(({ id }) => id === option.id))) return
+  const unchanged =
+    current.name === next.name &&
+    current.options.length === next.options.length &&
+    current.options.every(
+      (option, index) =>
+        option.id === next.options[index]?.id && option.name === next.options[index]?.name,
+    )
+  if (version === command.expectedVersion + 1 && unchanged) return current
+  if (version !== command.expectedVersion) return
+  return unchanged ? current : { ...next, version: version + 1 }
 }

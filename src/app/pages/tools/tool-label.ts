@@ -104,6 +104,8 @@ const labels: Record<string, () => string> = {
   改期: m.reschedule,
   新增: m.tool_add,
   新增欄位: m.add_field,
+  更新欄位: m.update_field,
+  刪除欄位: m.delete_field,
   明細: m.tool_details,
   星標: m.tool_stars,
   星標清單: m.tool_star_lists,

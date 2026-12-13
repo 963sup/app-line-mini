@@ -9,3 +9,5 @@
 | 檔案版次 File Revision | 可被 Issue、Contract、Finance 或 Knowledge 固定引用的不可變版本。來源庫的當前讀權決定可見性。 |
 
 [模型與狀態](model.md)
+
+協作公告可依 Repository Discussion 的公告格式演進；Content 的獨立公告在版本、撤回及讀取資格等價且完成所有權移交驗收前仍保留。

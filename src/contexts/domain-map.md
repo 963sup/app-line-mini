@@ -92,6 +92,20 @@ Generic 指通用問題，不指 SDK 本身是子域。Firestore、TanStack、Op
 
 產品以 GitHub 的帳戶、組織治理及協作旅程作為優先語意參考（SHOULD）；採用前以來源必要需求及不變量驗證，不以參考產品功能推定必要能力。[GitHub 帳戶類型](https://docs.github.com/en/get-started/learning-about-github/types-of-github-accounts) · [GitHub 資源角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
 
+### GitHub 式工作協作的能力收斂
+
+Calendar、Scheduling、Work、Tasks、Reminders 與 Announcements 是產品入口，不是新增 Context 或持久根的理由。以下是已決定的工作協作方向，並非交付聲明；各來源章程維護實作及啟動條件。
+
+| 入口 | 來源所有者及模型 | 不得混淆的事實 |
+| --- | --- | --- |
+| Calendar | Project 的 Date Field、Iteration、Roadmap View；Repository 的 Milestone | Schedule 的獨立行程承諾及 Contract 履約期限仍屬各自來源 |
+| Scheduling | Repository Actions 的 Workflow Trigger；Project 的 Iteration | 工作週期不是執行觸發；跨庫自動化由 Automation 管理 |
+| Work / Tasks | Project、Project Item、Draft Issue；Repository Issue 與關係圖 | Project 規劃狀態不等於 Issue 結案，收錄不移轉來源 |
+| Reminders | Automation 評估具名來源期限；Notification 管訂閱及派送 | 提醒意圖及已讀／送達不修改來源工作；獨立日期提醒仍遵守 Schedule |
+| Announcements | Repository Discussion 的公告格式為協作公告方向 | Content 的獨立公告具版本及撤回規則，與 Discussion 關閉不等價 |
+
+Table、Board、Roadmap 是同一組已授權 Project Items 的視圖版型；Iteration 與 Status 由 Project Field 管理，不另建工作或行事曆權威副本。既有 ProjectTask、CalendarEntry 及 Content Announcement 保留至等價能力、正式入口、資料及來源權限驗收完成後，才依明確遷移決策調整所有權。Conversation 的來源證據、人工判斷與已確認事項保持原所有權。禁止為達到名詞一致而提前退役具獨立業務語意的資源。
+
 ### 共同治理不變量
 
 - **MUST** **RG-01 Identity**：由來源定義穩定識別及其唯一性作用域；名稱、路由、可變屬性與當前歸屬是定位或治理事實，不是可任意替換的身分。合法改名、移轉或父資源變更須保留來源身分；刪除後不得讓舊引用、延遲命令或舊授權誤認新資源為原資源。既有複合識別及公開引用保持相容。

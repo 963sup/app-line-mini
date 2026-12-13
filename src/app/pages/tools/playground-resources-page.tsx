@@ -1157,6 +1157,8 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
             '封存',
             '還原',
             '新增欄位',
+            '更新欄位',
+            '刪除欄位',
             '設定欄位值',
           ],
           project((selection) => <ProjectItemOperations {...selection} />),

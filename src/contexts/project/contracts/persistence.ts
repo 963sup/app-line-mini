@@ -14,5 +14,13 @@ export { canLinkRepository } from '../domain/repository-link/repository-link.ts'
 export type { ProjectTaskStore } from '../application/ports/out/task/task-store.ts'
 export type { ProjectTask } from '../domain/task/task.ts'
 export type { FieldWriter } from '../application/ports/out/project-field/manage-fields.ts'
-export type { ProjectField, ProjectFieldValue } from '../domain/project-field/project-field.ts'
-export { validProjectField, validFieldValue } from '../domain/project-field/project-field.ts'
+export type {
+  ProjectField,
+  ProjectFieldDefinition,
+  ProjectFieldValue,
+} from '../domain/project-field/project-field.ts'
+export {
+  validProjectField,
+  validFieldValue,
+  changeFieldDefinition,
+} from '../domain/project-field/project-field.ts'

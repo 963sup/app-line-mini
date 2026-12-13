@@ -24,7 +24,12 @@ import type {
   ProjectItem,
   ProjectViewSummary,
 } from '../../../../contexts/project/contracts/client.ts'
-import { AddProjectField, ProjectFieldCell, type FieldScope } from './project-field-controls'
+import {
+  AddProjectField,
+  EditProjectField,
+  ProjectFieldCell,
+  type FieldScope,
+} from './project-field-controls'
 
 const emptyFields: ProjectField[] = []
 const projectColumns: ColumnDef<ProjectItem>[] = [
@@ -157,7 +162,15 @@ export function ProjectTableView({
               </TableHead>
               {fields.map((field) => (
                 <TableHead key={field.id} scope="col" className="w-40 border-l">
-                  {field.name}
+                  {fieldScope ? (
+                    <EditProjectField
+                      key={fieldScope.projectId + ':' + field.id}
+                      field={field}
+                      scope={fieldScope}
+                    />
+                  ) : (
+                    field.name
+                  )}
                 </TableHead>
               ))}
               {fieldScope && (

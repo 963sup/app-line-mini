@@ -29,4 +29,4 @@
 
 ## 自訂欄位切片（待驗收）
 
-依 [GitHub Fields](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields) 在表格最右側建立 Text、Number、Date、Single select 欄位。預設與已儲存 Table 讀取同一份 Project 欄位定義及 Item 欄位值，儲存格使用 Popover、具名 Server Function 與 TanStack Mutation；非管理者只讀。保留清空及版本衝突。尚無欄位刪除／改名、選項異動、欄位篩選／排序、Iteration、Board 或 Roadmap，不以假資料呈現。
+依 [GitHub Fields](https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields) 在表格最右側建立 Text、Number、Date、Single select 欄位。預設與已儲存 Table 讀取同一份 Project 欄位定義及 Item 欄位值，儲存格使用 Popover、具名 Server Function 與 TanStack Mutation；非管理者只讀。保留清空及版本衝突。欄位表頭提供管理者更新名稱、增加／更名選項與確認刪除，使用同一個欄位 RPC；尚無選項移除、欄位篩選／排序、Iteration、Board 或 Roadmap，不以假資料呈現。

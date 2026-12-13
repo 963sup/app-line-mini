@@ -1,10 +1,12 @@
 import type {
+  FieldDefinitionChange,
   ProjectField,
   ProjectFieldValue,
 } from '../../../../domain/project-field/project-field.ts'
 
 export type FieldAction =
   | { action: 'create'; projectId: string; field: ProjectField }
+  | ({ projectId: string; fieldId: string } & FieldDefinitionChange)
   | {
       action: 'setValue'
       projectId: string

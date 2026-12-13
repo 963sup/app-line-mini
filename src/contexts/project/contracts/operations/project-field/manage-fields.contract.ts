@@ -7,19 +7,37 @@ const name = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(128))
 const value = v.nullable(v.union([v.pipe(v.string(), v.maxLength(512)), v.number()]))
 const version = v.pipe(v.number(), v.safeInteger(), v.minValue(0))
 
-export const projectFieldSchema = v.object({
+const definition = {
   id: fieldId,
   name,
   kind: v.picklist(['text', 'number', 'date', 'single-select']),
   options: v.pipe(v.array(v.object({ id: fieldId, name })), v.maxLength(50)),
-})
+}
+export const projectFieldSchema = v.object({ ...definition, version: v.optional(version) })
 
 export const projectFieldValueSchema = v.object({ fieldId, value, version })
 
 const target = { subject: resourceId, projectId: documentId }
 const create = {
   operationId: 'project.field.create',
-  input: v.object({ action: v.literal('create'), ...target, field: projectFieldSchema }),
+  input: v.object({ action: v.literal('create'), ...target, field: v.object(definition) }),
+} as const
+
+const update = {
+  operationId: 'project.field.update',
+  input: v.object({
+    action: v.literal('update'),
+    ...target,
+    fieldId,
+    name,
+    options: definition.options,
+    expectedVersion: version,
+  }),
+} as const
+
+const deleteField = {
+  operationId: 'project.field.delete',
+  input: v.object({ action: v.literal('delete'), ...target, fieldId, expectedVersion: version }),
 } as const
 
 const setValue = {
@@ -36,8 +54,8 @@ const setValue = {
 
 export const contract = {
   authentication: 'required',
-  actions: { create, setValue },
-  input: v.variant('action', [create.input, setValue.input]),
+  actions: { create, update, delete: deleteField, setValue },
+  input: v.variant('action', [create.input, update.input, deleteField.input, setValue.input]),
   output: v.object({
     status: v.picklist(['ok', 'conflict', 'forbidden', 'not-found', 'unauthenticated']),
   }),
