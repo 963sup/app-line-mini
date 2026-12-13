@@ -7,31 +7,19 @@ import { failureText } from '@/app/feedback/failure-text'
 import { run } from '../../../../routes/functions/project/task/task.functions'
 import type { TaskRequest } from '../../../../contexts/project/contracts/operations/task/task.contract'
 
+import { taskListOptions } from './task-query'
+
 type Scope = Pick<TaskRequest, 'subject' | 'ownerId' | 'repositoryId'>
 type Write = Exclude<TaskRequest, { action: 'list' }>
 type TaskRow = { id: string; title: string; date: string | null; completed: boolean }
 
-export const projectTaskListKey = (subject: string) => ['project.task.list', subject] as const
-
 export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () => Promise<void> }) {
   const cache = useQueryClient()
-  const key = [
-    ...projectTaskListKey(scope.subject),
-    scope.ownerId,
-    scope.repositoryId ?? null,
-  ] as const
+  const options = taskListOptions(scope)
+  const key = options.queryKey
   const personal = scope.repositoryId === undefined
   const [editing, setEditing] = useState<{ id: string; row?: TaskRow }>()
-  const list = useInfiniteQuery({
-    queryKey: key,
-    initialPageParam: undefined as string | undefined,
-    queryFn: async ({ pageParam, signal }) => {
-      const result = await run({ data: { ...scope, action: 'list', cursor: pageParam }, signal })
-      if (!('rows' in result)) throw result
-      return result
-    },
-    getNextPageParam: (page) => page.nextCursor ?? undefined,
-  })
+  const list = useInfiniteQuery(options)
   const write = useMutation({
     mutationFn: async (data: Write) => {
       const result = await run({ data })

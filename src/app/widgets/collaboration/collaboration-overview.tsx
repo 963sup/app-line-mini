@@ -1,38 +1,47 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
-import type { GlobalResource } from '../../../contexts/explore/contracts/client'
-import { GlobalResources } from '../../features/explore'
+import { AssignedIssueSummary } from '../../features/explore/assigned-issues'
 import { UnreadSummary } from '../../features/notification'
+import { OrganizationInsights } from '../organization'
 
+/** Current personal observations and, when selected, the existing organization visibility metrics. */
 export function CollaborationOverview({
   subject,
-  renderHit,
+  organization,
   issuesLink,
   inboxLink,
 }: {
   subject: string
-  renderHit: (hit: GlobalResource) => ReactNode
+  organization?: { id: string; name: string }
   issuesLink: ReactNode
   inboxLink: ReactNode
 }) {
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      <section className="ui-panel-spacious" aria-label={m.assigned_to_me()}>
-        <h2 className="font-semibold">{m.assigned_to_me()}</h2>
-        <GlobalResources
-          key={subject}
-          subject={subject}
-          view={{ kind: 'issue', assigned: true, state: 'open' }}
-          renderHit={renderHit}
-          preview
-        />
-        {issuesLink}
+    <div className="grid gap-4">
+      <section aria-label={m.personal_observations()} className="grid gap-3">
+        <h2 className="font-semibold">{m.personal_observations()}</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <section className="ui-panel-spacious grid gap-3" aria-label={m.open_assigned_issues()}>
+            <h3 className="font-medium">{m.open_assigned_issues()}</h3>
+            <AssignedIssueSummary subject={subject} />
+            {issuesLink}
+          </section>
+          <section className="ui-panel-spacious grid gap-3" aria-label={m.unread_notifications()}>
+            <h3 className="font-medium">{m.unread_notifications()}</h3>
+            <UnreadSummary subject={subject} />
+            {inboxLink}
+          </section>
+        </div>
       </section>
-      <section className="ui-panel-spacious" aria-label={m.unread_notifications()}>
-        <h2 className="font-semibold">{m.unread_notifications()}</h2>
-        <UnreadSummary subject={subject} />
-        {inboxLink}
-      </section>
+      {organization && (
+        <section className="ui-panel-spacious grid gap-3" aria-label={m.organization()}>
+          <h2 className="font-semibold">{organization.name}</h2>
+          <p className="text-sm text-muted-foreground">
+            {m.organization_observations_description()}
+          </p>
+          <OrganizationInsights key={organization.id} id={organization.id} subject={subject} />
+        </section>
+      )}
     </div>
   )
 }

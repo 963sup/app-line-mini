@@ -137,7 +137,7 @@ test('Fork 與 Finance、Points、Dashboard、Profile、Tools 共用版型，手
     'font-size',
     mobileHeadingSize,
   )
-  const dashboard = page.getByRole('region', { name: '指派給我' })
+  const dashboard = page.getByRole('region', { name: '指派給我的未關閉 Issue', exact: true })
   expect(await panelStyle(dashboard)).toEqual({ ...expected, padding: '16px' })
   const organization = 'organization:' + crypto.randomUUID()
   const org = await page.request.post('/api/account/manage-owners', {

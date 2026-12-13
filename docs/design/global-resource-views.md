@@ -22,13 +22,13 @@ Firestore 保存來源事實。全域清單先由伺服器組合有界來源查�
 | 入口             | 路徑與預設行為                                                 | 來源與操作                                                                  |
 | ---------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Application Entry | `/` 完成 LINE 與 Session 後決定目的地 | 保留既有搜尋參數及片段；不建立業務資料 |
-| Home             | `/home` 顯示目前帳戶與常用捷徑                                   | 帳戶目錄決定選定 Owner，提供日常行程、待辦、通知、資源捷徑與已確認對話時間軸                |
-| Dashboard        | `/dashboard` 顯示指派給我的未關閉 Issue 與未讀摘要             | 重用全域 Issue 清單首批及 Notification 收件匣查詢，連到完整清單與未讀收件匣 |
+| Home | `/home` 個人工作中心；右側共用時間軸（窄螢幕置於主內容後） | 指派給我的未關閉 Issue、未完成個人待辦首批、即將到來的個人行程、快捷操作及當前帳戶資源；個人資料不隨 Owner 選取改變 |
+| Dashboard | `/dashboard` 個人現況與目前組織洞察 | 授權後未關閉指派 Issue 數（不完整時標下限）、未讀通知數、選定 Organization 的可見 Repository／Project 數；不假設歷史或 Team 統計 |
 | Explore          | `/explore` 逐頁瀏覽公開發布的程式庫                            | Repository 依當前公開設定揭露摘要，依穩定 ID 接續                           |
 | Search           | `/search` 初始等待輸入，網址保存搜尋條件                       | 以名稱比對有權查閱的帳戶、組織、程式庫和專案，可依類型篩選及名稱排序        |
 | Notifications    | `/notifications` 預設 Inbox                                    | 處理通知、邀請與審核，提供未讀、已儲存、已完成、訂閱管理及通知設定          |
-| Feed             | `/feed` 依目前帳戶與所選程式庫顯示公告卡片，並列專案更新時間線 | 沿用 Tools 的公告查詢與 Repository 授權，按已載入公告的發布時間排序         |
-| All Issues       | `/browse/issues` 預設所有可列帳戶                              | 依登入者的資源關聯列出，支援狀態篩選，開啟來源 Issue                        |
+| Feed | `/feed` 來源發布的公告；右側共用時間軸 | 沿用目前 Owner 與 Repository 公告過濾及分頁；時間軸為本人可讀已確認對話事項，不是公告或開發提交的人工資料 |
+| All Issues       | `/browse/issues` 預設所有可列帳戶                              | 依登入者的資源關聯列出，支援狀態及指派給本人篩選，開啟來源 Issue                        |
 | All Repositories | `/browse/repositories` 預設所有可列帳戶                        | 依登入者的資源關聯列出，開啟來源 Repository                                 |
 | All Projects     | `/browse/projects` 預設所有可列帳戶                            | 依登入者的資源關聯列出，以來源 Owner 與專案編號開啟                         |
 | All Discussions  | `/browse/discussions` 預設所有可列帳戶                         | 依登入者的資源關聯列出，支援狀態篩選，以來源 Repository 和討論編號開啟      |
@@ -102,8 +102,10 @@ flowchart LR
 | All Resources | All Repositories、All Projects、All Issues、All Discussions。類型、範圍、篩選及排序寫入網址；點列進正式來源路由 | Workspace 導覽與頁面，重用 Explore 查詢和來源摘要連結                                      |
 | Search        | 沿用 `/search` 的搜尋輸入及類型篩選；全文索引啟用後再呈現有授權且有完整口徑的高亮和 facets                      | `app/features/explore`                                                                     |
 | Notifications | 沿用明細、已讀、收藏、完成、計數與來源導覽                                                                      | `app/features/notification`，供通知頁及 Dashboard 使用                                     |
-| Dashboard     | 從可讀的「指派給我」及「未讀通知」開始；指標成熟後加入期間、資料截至時間及涵蓋狀態                              | `app/pages/global` 組合跨域 widget                                                      |
+| Dashboard | 個人未關閉指派 Issue 與未讀計數，選定組織的可見資源觀測；歷史分析待來源覆蓋、業務口徑及授權驗收 | `app/pages/global` 組合跨域 widget，重用來源查詢 |
 | 待辦與日曆    | 從 Tools 開啟待辦與日曆；從 Repository 的日曆入口定位至該 Repository 的正式行程                                 | Tools 沿用 Project 與 Schedule 的業務操作。Repository 選取及行程讀寫仍經既有來源查詢與授權 |
+
+Home 與 Feed 共用 Conversation 已確認事項的來源授權查詢與時間軸，不另存活動紀錄。Home 的待辦只預覽第一個來源頁，若有下一頁不得宣告全部完成；行程預覽只列尚未開始且未取消的個人承諾，並回到正式工具操作。Dashboard 不讀取個人待辦、行程或時間軸。沒有可信來源的歷史趨勢、AI 助理、最近使用紀錄不建立空殼或假資料。
 
 清單區分載入、完整空白、部分結果及查詢失敗。Dashboard 各區塊獨立重試。Project 內部的已儲存 Table 視圖依 Project 的項目與欄位契約呈現。 [Project 視圖](../../src/app/features/project/views/README.md)
 
@@ -122,7 +124,7 @@ flowchart LR
 
 以本庫既有驗收入口執行受影響的檢查，記錄版本、案例、環境與結果。階段 A、B 量測頁面延遲、Firestore 讀取量及候選掃描量；階段 C 補索引水位與撤權案例；階段 D 補時間窗覆蓋及查詢掃描量。效能和資料新鮮度門檻依驗收環境基線定案。 [專案驗收入口](../development/pnpm.md#驗收入口)
 
-目前 A、B 的全域清單使用固定的來源 ID 遍歷順序，全域清單依來源類型及登入者目前的資源關聯列出項目。Dashboard 的個人摘要仍使用指派篩選。每頁最多交付 20 筆，並最多推進 8 次來源頁讀取。Repository 以當前帳戶名冊決定可用的原生索引分支，各分支依相同游標取有界候選，再於同一交易驗權、去重及排序。每頁的來源呼叫預算與 Firestore 文件預算分開計算。跨 Owner 的 Membership 與直接授權探索仍會讀完相符候選，Notification 也會跨候選頁查核仍可揭露的通知。 [全域查詢用例](../../src/contexts/explore/application/queries/all/list-global-resources.ts) · [Repository 來源讀取](../../src/bootstrap/dependencies/repository/firestore/repository.server.ts)
+目前 A、B 的全域清單使用固定的來源 ID 遍歷順序，全域清單依來源類型及登入者目前的資源關聯列出項目。Home 的個人工作清單及 Dashboard 的個人計數共用指派篩選與同一查詢。每頁最多交付 20 筆，並最多推進 8 次來源頁讀取。Repository 以當前帳戶名冊決定可用的原生索引分支，各分支依相同游標取有界候選，再於同一交易驗權、去重及排序。每頁的來源呼叫預算與 Firestore 文件預算分開計算。跨 Owner 的 Membership 與直接授權探索仍會讀完相符候選，Notification 也會跨候選頁查核仍可揭露的通知。 [全域查詢用例](../../src/contexts/explore/application/queries/all/list-global-resources.ts) · [Repository 來源讀取](../../src/bootstrap/dependencies/repository/firestore/repository.server.ts)
 
 ### A、B 讀取成本與上線驗收
 

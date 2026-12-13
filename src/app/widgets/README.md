@@ -19,7 +19,7 @@ widgets/
 | [issue-mentions](issue-mentions/)             | Issue 提及的資源選取  |
 | [organization](organization/)                 | 組織洞察及存取顯示    |
 | [project-repositories](project-repositories/) | 專案與儲存庫關聯      |
-| [collaboration](collaboration/)                       | 協作概況              |
+| [collaboration](collaboration/)                       | 個人及組織可見資源現況指標 |
 
 每個 Widget 以具名 `index.ts` 再匯出本能力。單域表單與 Query 屬 [Feature](../features/README.md)；需要決定多步驟異動、局部成功或重送時使用 [Workflow](../workflows/README.md)。Widget 由 Page、Layout 或其他允許的公開組合入口消費，依賴方向以 [App 矩陣](../README.md) 為準。
 
