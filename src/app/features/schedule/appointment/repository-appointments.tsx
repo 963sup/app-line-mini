@@ -6,25 +6,12 @@ import { contract } from '../../../../contexts/schedule/contracts/operations/app
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
+import { personalAppointmentOptions, requestAppointment } from './appointment-query'
 
 type InputCommand = v.InferOutput<typeof contract.input>
 type Command = Exclude<InputCommand, { action: 'agenda' | 'list' }>
 type Write = Exclude<Command, { action: 'read' }>
 type Scope = Pick<Command, 'ownerId' | 'repositoryId'> & { subject: string }
-
-async function requestAppointment(command: InputCommand, signal?: AbortSignal) {
-  const response = await fetch(contract.http.path, {
-    method: contract.http.method,
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(v.parse(contract.input, command)),
-    signal,
-  })
-  const result = v.safeParse(contract.outputFor(command), await response.json())
-  if (!result.success) throw response
-  if (result.output.status !== 'ok') throw result.output
-  if (!response.ok) throw response
-  return result.output
-}
 
 async function operate(command: Command, signal?: AbortSignal) {
   const output = await requestAppointment(command, signal)
@@ -41,23 +28,12 @@ export function Appointments({ scope, initialId = '' }: { scope: Scope; initialI
   const client = useQueryClient()
   const { ownerId, repositoryId } = scope
   const personal = repositoryId === undefined
-  const listKey = ['schedule', 'appointments', scope.subject] as const
+  const listKey = personalAppointmentOptions(scope.subject).queryKey
   const [id, setId] = useState(initialId)
   const [draftId, setDraftId] = useState<string>()
   const [editing, setEditing] = useState<Awaited<ReturnType<typeof operate>>>()
   const target = { ownerId, repositoryId, id, expectedSubject: scope.subject }
-  const list = useQuery({
-    queryKey: listKey,
-    enabled: personal,
-    queryFn: async ({ signal }) => {
-      const output = await requestAppointment(
-        { action: 'list', expectedSubject: scope.subject },
-        signal,
-      )
-      if (!('appointments' in output)) throw new Error('Missing appointment list')
-      return output.appointments
-    },
-  })
+  const list = useQuery({ ...personalAppointmentOptions(scope.subject), enabled: personal })
   const read = useQuery({
     queryKey: readKey(scope, id),
     queryFn: ({ signal }) => operate({ ...target, action: 'read' }, signal),

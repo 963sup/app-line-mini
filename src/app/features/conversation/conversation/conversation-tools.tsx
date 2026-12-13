@@ -1,9 +1,9 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { conversationToolsKey } from '../query-keys'
+import { day, expenseLabels, useConfirmedItems, type Row } from './confirmed-items'
 import { lazy, Suspense, useState, type ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { addDays, format } from 'date-fns'
-import type { CandidateFields, ConversationItem } from '@/contexts/conversation/contracts/client'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import type { DigestAction } from './digest-settings'
@@ -27,9 +27,6 @@ const labels = {
   get calendar() {
     return m.label_calendar()
   },
-  get timeline() {
-    return m.label_timeline()
-  },
   get announcements() {
     return m.announcements()
   },
@@ -41,36 +38,6 @@ const labels = {
   },
 } as const
 type View = keyof typeof labels
-type Row = {
-  item: ConversationItem | CandidateFields
-  sourceId: string
-  at: number
-  groupId: string
-  destination: string
-  origin: 'message' | 'candidate'
-  policyId: string
-  itemId: string
-  sourceVersion: number
-  completedAt: number | null
-  repositoryId: string
-  expense?: { id: string; ownerId: string; state: keyof typeof expenseLabels }
-}
-
-const expenseLabels = {
-  get 'awaiting-evidence'() {
-    return m.label_awaiting_evidence()
-  },
-  get pending() {
-    return m.pending_review()
-  },
-  get approved() {
-    return m.approved()
-  },
-  get rejected() {
-    return m.rejected()
-  },
-} as const
-
 type ToolAction =
   | {
       action:
@@ -80,10 +47,6 @@ type ToolAction =
     }
   | { action: 'conversation-change-date'; date: string | null; expectedDate: string | null }
   | { action: 'conversation-submit-expense'; evidence: { fileId: string; revisionId: string } }
-
-function day(row: Row) {
-  return 'date' in row.item && row.item.date ? row.item.date : format(row.at, 'yyyy-MM-dd')
-}
 
 /** 日期是業務日曆日。從使用者的今天起算，可跨月份及日光節約時間。 */
 function upcomingAgenda(scheduled: Row[], today: Date) {
@@ -147,29 +110,7 @@ export function ConversationTools({
   })
   const track = view === 'tasks' || view === 'reminders'
   const includeDigestGroups = view === 'reminders'
-  const query = useQuery({
-    queryKey: [...conversationToolsKey(subject), includeDigestGroups],
-    enabled: !!subject,
-    queryFn: async ({
-      signal,
-    }): Promise<{
-      items: Row[]
-      digestGroups?: Pick<Row, 'groupId' | 'repositoryId' | 'destination' | 'policyId'>[]
-    }> => {
-      const response = await fetch('/api/line/group-notifications', {
-        method: 'POST',
-        signal,
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          action: 'conversation-tools',
-          expectedSubject: subject,
-          includeDigestGroups,
-        }),
-      })
-      if (!response.ok) throw response
-      return response.json()
-    },
-  })
+  const query = useConfirmedItems(subject, includeDigestGroups)
   const items = query.data?.items ?? []
   if (digestOperation)
     return (
@@ -204,19 +145,13 @@ export function ConversationTools({
             : scheduled.filter((row) => day(row) === format(selected, 'yyyy-MM-dd'))),
           ...undated,
         ]
-      : view === 'timeline'
-        ? [...items].sort((a, b) => day(b).localeCompare(day(a)) || b.at - a.at)
-        : items.filter(
-            (row) =>
-              row.item.kind === kinds[view] && (!track || (row.completedAt != null) === closed),
-          )
+      : items.filter(
+          (row) =>
+            row.item.kind === kinds[view] && (!track || (row.completedAt != null) === closed),
+        )
   return (
     <section className="grid gap-3">
-      {view === 'timeline' || view === 'expenses' ? (
-        <h2>{labels[view]}</h2>
-      ) : (
-        <h1>{labels[view]}</h1>
-      )}
+      {view === 'expenses' ? <h2>{labels[view]}</h2> : <h1>{labels[view]}</h1>}
       {children}
       {view === 'reminders' &&
         query.data?.digestGroups?.map((row) => (

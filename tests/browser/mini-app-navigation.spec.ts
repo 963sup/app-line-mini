@@ -419,7 +419,10 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
 
   await features.getByRole('link', { name: '儀表板', exact: true }).click()
   await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
-  await expect(page.getByRole('region', { name: '指派給我' })).toBeVisible()
+  await expect(page.getByRole('region', { name: '指派給我的未關閉 Issue' })).toBeVisible()
+  await expect(page.getByRole('region', { name: '指派給我', exact: true })).toHaveCount(0)
+  await page.goto('/home')
+  await expect(page.getByRole('region', { name: '指派給我', exact: true })).toBeVisible()
 })
 
 scopedTest(
@@ -450,6 +453,26 @@ scopedTest(
     await page.getByRole('button', { name: '#1 ' + title + ' · 開啟' }).click()
     await page.getByRole('button', { name: '指派給我' }).click()
     await expect(page.getByRole('button', { name: '解除自己的指派' })).toBeVisible()
+    await page.goto('/home')
+    const assigned = page.getByRole('region', { name: '指派給我', exact: true })
+    await expect(assigned.getByRole('link', { name: title, exact: true })).toBeVisible()
+    await assigned.getByRole('link', { name: '查看全部', exact: true }).click()
+    await expect(page).toHaveURL(
+      (url) =>
+        url.pathname === '/browse/issues' &&
+        url.searchParams.get('assigned') === 'true' &&
+        url.searchParams.get('state') === 'open',
+    )
+    await expect(page.getByRole('checkbox', { name: '指派給我' })).toBeChecked()
+    await expect(
+      page.locator('.mini-app-content').getByRole('link', { name: title, exact: true }),
+    ).toBeVisible()
+    await page.goto('/dashboard')
+    await expect(
+      page
+        .getByRole('region', { name: '指派給我的未關閉 Issue', exact: true })
+        .locator('p.tabular-nums'),
+    ).toHaveText('1')
     await page.goto('/?view=notifications#inbox')
     await expect(page).toHaveURL(
       (url) =>
@@ -728,7 +751,7 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
   const announcement = page.getByRole('article').filter({ hasText: name + ' announcement' })
   await expect(announcement).toContainText('Feed announcement body')
   await expect(announcement.locator('time')).toHaveAttribute('datetime', /^\d{4}-/)
-  await expect(page.getByRole('complementary', { name: '最新專案更新' })).toBeVisible()
+  await expect(page.getByRole('complementary', { name: '時間軸', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Issue #' + number, exact: true })).toHaveCount(0)
   const content = page.locator('.mini-app-content')
   const entries = [
@@ -797,7 +820,11 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
       contentType: 'application/json',
     })
   }
-  await content.getByRole('link', { name: '查看所有 Issue' }).click()
+  await content
+    .getByRole('region', { name: '指派給我的未關閉 Issue', exact: true })
+    .getByRole('link', { name: '查看全部', exact: true })
+    .click()
+  await expect(page.getByRole('checkbox', { name: '指派給我' })).toBeChecked()
   await expect(content.getByRole('heading', { name: '所有議題', exact: true })).toBeVisible()
 
   await features.getByRole('link', { name: '所有討論', exact: true }).click()
@@ -949,8 +976,17 @@ scopedTest(
     await expect(
       appointments.getByRole('button', { name: title + ' 修改', exact: true }),
     ).toBeVisible()
+    await page.goto('/home')
+    const upcoming = page.getByRole('region', { name: '即將到來的個人行程' })
+    await expect(upcoming.getByText(title + ' 修改', { exact: true })).toBeVisible()
+    await upcoming.getByRole('link', { name: '查看全部', exact: true }).click()
+    await appointments.getByRole('button', { name: title + ' 修改', exact: true }).click()
     await appointments.getByRole('button', { name: '取消正式行程' }).click()
     const cancelled = appointments.getByRole('button', { name: title + ' 修改（已取消）' })
+    await expect(cancelled).toBeVisible()
+    await page.goto('/home')
+    await expect(upcoming.getByText('目前沒有即將到來的個人行程。')).toBeVisible()
+    await upcoming.getByRole('link', { name: '查看全部', exact: true }).click()
     await expect(cancelled).toBeVisible()
     await page.reload()
     await cancelled.click()
@@ -976,8 +1012,15 @@ scopedTest(
     await tasks.getByLabel('名稱', { exact: true }).fill(title + ' 修改')
     await tasks.getByRole('button', { name: '儲存修改', exact: true }).click()
     await expect(row).toContainText(title + ' 修改')
+    await page.goto('/home')
+    const preview = page.getByRole('region', { name: '個人待辦', exact: true })
+    await expect(preview.getByText(title + ' 修改', { exact: true })).toBeVisible()
+    await preview.getByRole('link', { name: '查看全部', exact: true }).click()
     await row.getByRole('button', { name: '完成', exact: true }).click()
     await expect(row.getByText('已完成', { exact: true })).toBeVisible()
+    await page.goto('/home')
+    await expect(preview.getByText('目前沒有未完成的個人待辦。')).toBeVisible()
+    await preview.getByRole('link', { name: '查看全部', exact: true }).click()
     await row.getByRole('button', { name: '重新開啟' }).click()
     await expect(row.getByRole('button', { name: '完成', exact: true })).toBeVisible()
     await row.getByRole('button', { name: '刪除' }).click()
@@ -1146,5 +1189,58 @@ scopedTest(
     await expect(page.getByRole('heading', { name: '探索', exact: true })).toBeVisible()
     await expect(unread).toHaveCount(0)
     await measure('warm', () => sidebar.getByRole('link', { name: '儀表板' }).click())
+  },
+)
+
+scopedTest(
+  'Home 與 Feed 共用響應式時間軸，Dashboard 只呈現現況指標',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    await openScopedPage(page, baseURL!, actorScope[0]!)
+    const timeline = page.getByRole('complementary', { name: '時間軸', exact: true })
+    for (const [path, title] of [
+      ['/home', '首頁'],
+      ['/feed', '動態'],
+    ] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await page.goto(path)
+      const heading = page.getByRole('heading', { name: title, exact: true, level: 1 })
+      await expect(timeline.getByRole('heading', { name: '時間軸' })).toBeVisible()
+      await expect
+        .poll(async () => (await timeline.boundingBox())!.x > (await heading.boundingBox())!.x)
+        .toBe(true)
+      await page.setViewportSize({ width: 390, height: 844 })
+      await expect
+        .poll(async () => (await timeline.boundingBox())!.y > (await heading.boundingBox())!.y)
+        .toBe(true)
+      await expect
+        .poll(() =>
+          page.locator('.mini-app-content').evaluate((el) => el.scrollWidth - el.clientWidth),
+        )
+        .toBeLessThanOrEqual(1)
+    }
+    const ownerId = 'organization:' + crypto.randomUUID()
+    const origin = new URL(page.url()).origin
+    for (const [endpoint, data] of [
+      ['account/manage-owners', { action: 'create', accountId: ownerId, name: 'Dashboard 統計' }],
+      ['repository/', { ownerId, name: '統計用庫' }],
+      [
+        'project/create-project',
+        { organizationId: ownerId, title: '統計用專案', requestId: crypto.randomUUID() },
+      ],
+    ] as const) {
+      expect(
+        (await page.request.post('/api/' + endpoint, { headers: { origin }, data })).ok(),
+      ).toBe(true)
+    }
+    await page.goto('/dashboard?' + new URLSearchParams({ workspace: ownerId }))
+    const insights = page.getByRole('region', { name: 'Organization Insights' })
+    await expect(insights.locator('dd')).toHaveText(['1', '1'])
+    await expect(timeline).toHaveCount(0)
+    await expect(page.getByRole('region', { name: '個人待辦', exact: true })).toHaveCount(0)
+    await page.goto('/dashboard?' + new URLSearchParams({ workspace: actorScope[0]!.accountId }))
+    await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
+    await expect(insights).toHaveCount(0)
   },
 )

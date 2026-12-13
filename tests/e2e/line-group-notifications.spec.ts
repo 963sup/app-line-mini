@@ -164,8 +164,11 @@ test('群組明確送審後可從通知收件匣確認', async ({ page, request,
 
   await openConversationPage(page, '/', 'conversation-tools')
   await expect(page).toHaveURL((url) => url.pathname === '/home')
-  await expect(page.getByRole('heading', { name: '時間軸', level: 2 })).toBeVisible()
-  await expect(page.getByRole('listitem').filter({ hasText: eventId })).toBeVisible()
+  const timeline = page.getByRole('complementary', { name: '時間軸', exact: true })
+  await expect(timeline.getByRole('heading', { name: '時間軸', level: 2 })).toBeVisible()
+  await expect(timeline.getByRole('listitem').filter({ hasText: eventId })).toBeVisible()
+  await openConversationPage(page, '/feed', 'conversation-tools')
+  await expect(timeline.getByRole('listitem').filter({ hasText: eventId })).toBeVisible()
 })
 
 test('Repository 設定啟用 LINE 簽到簽退，從活動頁重讀結果', async ({ page, request, baseURL }) => {

@@ -4,7 +4,7 @@ import { CollaborationOverview } from '../../widgets/collaboration'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export function DashboardPage(
-  overview: Omit<ComponentProps<typeof CollaborationOverview>, 'subject'>,
+  overview: Omit<ComponentProps<typeof CollaborationOverview>, 'subject' | 'organization'>,
 ) {
   const session = useMiniAppContext()
   if (!session) return null
@@ -14,7 +14,18 @@ export function DashboardPage(
         <h1>{m.dashboard()}</h1>
         <p className="text-muted-foreground">{m.dashboard_description()}</p>
       </header>
-      <CollaborationOverview {...overview} subject={session.account.id} />
+      <CollaborationOverview
+        key={session.account.id}
+        {...overview}
+        subject={session.account.id}
+        organization={
+          !session.directory?.isPlaceholderData &&
+          !session.directory?.isError &&
+          session.selected?.kind === 'Organization'
+            ? session.selected
+            : undefined
+        }
+      />
     </>
   )
 }

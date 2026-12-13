@@ -1,6 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { lazy } from 'react'
-import { renderResourceLink } from '../-resource-link'
 import { createFileRoute, Link } from '@tanstack/react-router'
 
 const DashboardPage = lazy(async () => ({
@@ -13,10 +12,13 @@ function RoutePage() {
   const { workspace, team } = Route.useSearch()
   return (
     <DashboardPage
-      renderHit={(hit) => renderResourceLink(hit, { workspace, team })}
       issuesLink={
-        <Link to="/browse/$section" params={{ section: 'issues' }} search={{ workspace, team }}>
-          {m.view_all_issues()}
+        <Link
+          to="/browse/$section"
+          params={{ section: 'issues' }}
+          search={{ workspace, team, assigned: true, state: 'open' }}
+        >
+          {m.view_all()}
         </Link>
       }
       inboxLink={

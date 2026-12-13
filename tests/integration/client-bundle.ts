@@ -114,7 +114,7 @@ const authenticated = checkGzip(
 const dialogsOnly =
   /src\/app\/features\/(?:explore\/search\/quick-search|account\/profile\/status-dialog|account\/ownership\/create-owner-account)\.tsx$|src\/routes\/_mini-app\/-quick-search\.tsx$/
 const interactionOnly =
-  /(?:src\/app\/features\/repository\/(?:issue-template\/|issue\/issue-template|repository\/repository-creation-dialog)|src\/app\/features\/account\/achievement\/|src\/app\/features\/conversation\/conversation\/(?:conversation-calendar|digest-settings|expense-evidence-form)|src\/shadcn\/components\/ui\/calendar\.tsx|node_modules\/(?:@tanstack\/(?:react-form|form-core)|react-day-picker)\/)/
+  /(?:src\/app\/features\/repository\/(?:issue-template\/|issue\/issue-template|repository\/repository-creation-dialog)|src\/app\/features\/account\/achievement\/|src\/app\/features\/conversation\/conversation\/(?:conversation-calendar|digest-settings|expense-evidence-form|conversation-tools)|src\/shadcn\/components\/ui\/calendar\.tsx|node_modules\/(?:@tanstack\/(?:react-form|form-core)|react-day-picker)\/)/
 const insightsOnly =
   /(?:src\/app\/features\/repository\/insights\/insight-chart|src\/shadcn\/components\/ui\/chart\.tsx|node_modules\/recharts\/)/
 const financeOnly =
@@ -143,7 +143,8 @@ const autoHome = [
   'src/app/features/repository/repository/sidebar-repositories.tsx',
   'src/app/features/project/project/index.ts',
   'src/app/features/project/project/sidebar-project-items.tsx',
-  'src/app/features/conversation/conversation/index.ts',
+  'src/app/features/conversation/timeline/index.ts',
+  'src/routes/_mini-app/home/-content.tsx',
 ]
 for (const entry of autoHome)
   assert.ok(

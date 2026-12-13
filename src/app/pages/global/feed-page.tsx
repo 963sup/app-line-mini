@@ -3,26 +3,15 @@ import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { ListFilter, Megaphone } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/shadcn/components/ui/card'
+import { Card, CardContent, CardDescription, CardHeader } from '@/shadcn/components/ui/card'
 import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
 import { useRepositoryList } from '../../features/repository'
 import { useRepositoryAnnouncements } from '../../features/content/announcement'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
+import { ActivityLayout } from '../../layouts/mini-app/activity-layout'
 
-const history = 'https://github.com/963sup/app-line-mini/commits/work/'
-const updates = [
-  { commit: 'bef8611', date: '2026-12-11', title: 'Playground 加入示範資源與操作旅程' },
-  { commit: '67e8d61', date: '2026-12-11', title: '整理 Tools 與 Repository Pulse 的來源接線' },
-  { commit: '785ee15', date: '2026-12-11', title: '收件匣共用查詢並減少 Issue 讀取' },
-]
 const date = (value: number) => formatDate(value, { dateStyle: 'medium', timeZone: 'Asia/Taipei' })
 
 type FeedProps = {
@@ -36,7 +25,7 @@ export function FeedPage(props: FeedProps) {
   if (!session) return null
   const owner = session.selected
   return (
-    <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,19rem)]">
+    <ActivityLayout subject={session.account.id}>
       <section className="grid min-w-0 gap-4">
         <h1>{m.feed()}</h1>
         {owner && owner.kind !== 'Enterprise' ? (
@@ -49,34 +38,7 @@ export function FeedPage(props: FeedProps) {
           <p role="status">{m.loading_workspace()}</p>
         )}
       </section>
-      <aside aria-label={m.latest_project_updates()}>
-        <Card>
-          <CardHeader>
-            <CardTitle>{m.latest_project_updates()}</CardTitle>
-          </CardHeader>
-          <CardContent className="grid gap-4">
-            <ol className="grid gap-3 border-s ps-4">
-              {updates.map((entry) => (
-                <li key={entry.commit} className="grid gap-1">
-                  <time className="text-xs text-muted-foreground" dateTime={entry.date}>
-                    {entry.date}
-                  </time>
-                  <a
-                    className="text-sm hover:underline"
-                    href={`https://github.com/963sup/app-line-mini/commit/${entry.commit}`}
-                  >
-                    {entry.title}
-                  </a>
-                </li>
-              ))}
-            </ol>
-            <a className="text-sm text-muted-foreground hover:underline" href={history}>
-              {m.view_changelog()}
-            </a>
-          </CardContent>
-        </Card>
-      </aside>
-    </div>
+    </ActivityLayout>
   )
 }
 

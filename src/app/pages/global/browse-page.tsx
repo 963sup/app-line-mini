@@ -32,7 +32,7 @@ export function BrowsePage({
         <p className="text-muted-foreground">{description}</p>
       </header>
       {(view.kind === 'issue' || view.kind === 'discussion') && (
-        <section className="flex items-center" aria-label={m.filter_status()}>
+        <section className="flex flex-wrap items-center gap-3" aria-label={m.filter_status()}>
           <NativeSelect
             aria-label={m.status()}
             value={view.state ?? ''}
@@ -45,6 +45,18 @@ export function BrowsePage({
             <NativeSelectOption value="open">{m.opening()}</NativeSelectOption>
             <NativeSelectOption value="closed">{m.closed()}</NativeSelectOption>
           </NativeSelect>
+          {view.kind === 'issue' && (
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={view.assigned === true}
+                onChange={(event) =>
+                  onView({ ...view, assigned: event.currentTarget.checked ? true : undefined })
+                }
+              />
+              {m.assigned_to_me()}
+            </label>
+          )}
         </section>
       )}
       <GlobalResources
