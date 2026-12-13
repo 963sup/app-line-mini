@@ -54,11 +54,7 @@ function RoutePage() {
     explore: '/explore',
     feed: '/feed',
   } as const
-  const personal = {
-    schedule: '/tools/calendar',
-    tasks: '/tools/tasks',
-    reminders: '/reminders',
-    announcements: '/tools/announcements',
+  const financeRoutes = {
     ledger: '/tools/finance-ledger',
     applications: '/tools/finance-applications',
     approvals: '/tools/finance-approvals',
@@ -86,7 +82,7 @@ function RoutePage() {
       active: pathname === '/browse/' + section,
     }
   }
-  function appLink(to: (typeof personal)[keyof typeof personal]) {
+  function appLink(to: (typeof financeRoutes)[keyof typeof financeRoutes]) {
     return {
       render: <Link to={to} activeOptions={{ exact: true, includeSearch: false }} />,
       active: pathname === to,
@@ -102,25 +98,21 @@ function RoutePage() {
       repositories: browse('repositories'),
       projects: browse('projects'),
       discussions: browse('discussions'),
-      schedule: appLink(personal.schedule),
-      tasks: appLink(personal.tasks),
-      reminders: appLink(personal.reminders),
-      announcements: appLink(personal.announcements),
       points: { render: <Link to="/points" search={selection} />, active: pathname === '/points' },
     },
-    // Finance routes share the personal navigation active-state policy.
+    // Finance routes retain their own navigation active state.
     finance: {
-      ledger: appLink(personal.ledger),
-      applications: appLink(personal.applications),
-      approvals: appLink(personal.approvals),
-      reconciliation: appLink(personal.reconciliation),
-      budget: appLink(personal.budget),
+      ledger: appLink(financeRoutes.ledger),
+      applications: appLink(financeRoutes.applications),
+      approvals: appLink(financeRoutes.approvals),
+      reconciliation: appLink(financeRoutes.reconciliation),
+      budget: appLink(financeRoutes.budget),
     },
     tools: {
       render: <Link to="/tools" search={selection} activeOptions={{ exact: true }} />,
       active:
-        (pathname === '/tools' || pathname.startsWith('/tools/')) &&
-        !Object.values(personal).some((route) => pathname === route),
+        (pathname === '/tools' || pathname.startsWith('/tools/') || pathname === '/reminders') &&
+        !Object.values(financeRoutes).some((route) => pathname === route),
     },
     projects: (ownerId) => ({
       detail,

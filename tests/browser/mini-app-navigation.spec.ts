@@ -295,10 +295,6 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
     '所有專案',
     '所有討論',
     '探索',
-    '行程',
-    '待辦',
-    '提醒',
-    '公告',
     '積分',
   ])
 
@@ -749,10 +745,6 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
     '儀表板',
     ...entries.slice(1).map(([label]) => label),
     '探索',
-    '行程',
-    '待辦',
-    '提醒',
-    '公告',
     '積分',
   ])
   for (const [label, path] of entries) {
@@ -835,16 +827,13 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
 })
 
 scopedTest(
-  'Features 依序導覽行程、待辦、公告及 Finance 獨立頁面',
+  '業務工具集中導覽行程、待辦、提醒、公告，Finance 保留獨立頁面',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
     await openScopedPage(page, baseURL!, actorScope[0]!)
     const features = page.getByRole('group', { name: '功能' })
     const entries = [
-      ['行程', '/tools/calendar'],
-      ['待辦', '/tools/tasks'],
-      ['公告', '/tools/announcements'],
       ['帳表', '/tools/finance-ledger'],
       ['申請', '/tools/finance-applications'],
       ['審批', '/tools/finance-approvals'],
@@ -858,6 +847,25 @@ scopedTest(
     const catalog = page
       .locator('a[href]')
       .and(page.getByRole('link', { name: '業務工具', exact: true }))
+    await expect(features.getByRole('link', { name: /^(行程|待辦|提醒|公告)$/ })).toHaveCount(0)
+    const tools = [
+      ['開啟行事曆', '/tools/calendar'],
+      ['開啟待辦頁', '/tools/tasks'],
+      ['開啟提醒頁', '/reminders'],
+      ['開啟公告頁', '/tools/announcements'],
+    ] as const
+    for (const [name, path] of tools) {
+      await catalog.click()
+      await expect(catalog).toHaveAttribute('aria-current', 'page')
+      await page.getByRole('link', { name, exact: true }).click()
+      await expect(page).toHaveURL((url) => url.pathname === path)
+      await expect(catalog.and(page.locator('[data-active]'))).toHaveCount(1)
+      await expect(features.locator('a[data-active]')).toHaveCount(0)
+      await page.reload()
+      await expect(catalog.and(page.locator('[data-active]'))).toHaveCount(1)
+      await page.goBack()
+      await expect(page).toHaveURL((url) => url.pathname === '/tools')
+    }
     for (const [name, path] of entries) {
       const link = features.getByRole('link', { name, exact: true })
       if (name === '帳表') {
@@ -888,7 +896,7 @@ scopedTest(
 )
 
 scopedTest(
-  '手機側欄在 Features 保留順序與選中狀態',
+  '手機側欄集中業務工具並保留 Finance 選中狀態',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(60_000)
@@ -898,12 +906,14 @@ scopedTest(
     const sidebar = page.getByRole('dialog', { name: '側欄' })
     const features = sidebar.getByRole('group', { name: '功能' })
     await toggle.click()
-    await expect(features.getByRole('link', { name: /^(行程|待辦|提醒|公告)$/ })).toHaveText([
-      '行程',
-      '待辦',
-      '提醒',
-      '公告',
-    ])
+    await expect(features.getByRole('link', { name: /^(行程|待辦|提醒|公告)$/ })).toHaveCount(0)
+    const catalog = sidebar.getByRole('link', { name: '業務工具', exact: true })
+    await catalog.click()
+    await expect(sidebar).toHaveCount(0)
+    await page.getByRole('link', { name: '開啟提醒頁', exact: true }).click()
+    await expect(page).toHaveURL((url) => url.pathname === '/reminders')
+    await toggle.click()
+    await expect(catalog.and(sidebar.locator('[data-active]'))).toHaveCount(1)
     await features.getByRole('button', { name: '財務' }).click()
     await features.getByRole('link', { name: '申請' }).click()
     await expect(sidebar).toHaveCount(0)
@@ -918,12 +928,13 @@ scopedTest(
 )
 
 scopedTest(
-  '個人行程可從 Features 建立、修改、取消並重新讀取',
+  '個人行程可從業務工具 建立、修改、取消並重新讀取',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    await page.getByRole('group', { name: '功能' }).getByRole('link', { name: '行程' }).click()
+    await page.getByRole('link', { name: '業務工具', exact: true }).click()
+    await page.getByRole('link', { name: '開啟行事曆', exact: true }).click()
     const appointments = page.getByRole('region', { name: '個人行程' })
     const title = '個人行程 ' + crypto.randomUUID()
     await appointments.getByRole('button', { name: '安排正式行程' }).click()
@@ -948,12 +959,13 @@ scopedTest(
 )
 
 scopedTest(
-  '個人待辦可從 Features 完成完整狀態循環',
+  '個人待辦可從業務工具 完成完整狀態循環',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
     await openScopedPage(page, baseURL!, actorScope[0]!)
-    await page.getByRole('group', { name: '功能' }).getByRole('link', { name: '待辦' }).click()
+    await page.getByRole('link', { name: '業務工具', exact: true }).click()
+    await page.getByRole('link', { name: '開啟待辦頁', exact: true }).click()
     const tasks = page.getByRole('region', { name: '個人待辦' })
     const title = '個人待辦 ' + crypto.randomUUID()
     await tasks.getByRole('button', { name: '建立待辦' }).click()
@@ -977,7 +989,7 @@ scopedTest(
 )
 
 scopedTest(
-  '個人公告可從 Features 收件、查閱及標為已讀',
+  '個人公告可從業務工具 收件、查閱及標為已讀',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
@@ -1003,7 +1015,8 @@ scopedTest(
       },
     })
     expect(published.ok()).toBe(true)
-    await page.getByRole('group', { name: '功能' }).getByRole('link', { name: '公告' }).click()
+    await page.getByRole('link', { name: '業務工具', exact: true }).click()
+    await page.getByRole('link', { name: '開啟公告頁', exact: true }).click()
     const inbox = page.getByRole('region', { name: '個人公告' })
     const row = inbox.getByRole('listitem').filter({ hasText: title })
     await row.getByText(title + ' · 未讀', { exact: true }).click()

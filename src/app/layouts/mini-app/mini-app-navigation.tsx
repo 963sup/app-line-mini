@@ -9,11 +9,7 @@ import {
 import { SidebarRepositories } from '../../features/repository/repository'
 import {
   LayoutGrid,
-  ListChecks,
-  CalendarDays,
-  Megaphone,
   Receipt,
-  AlarmClock,
   ChevronDown,
   Wallet,
   ClipboardCheck,
@@ -59,10 +55,6 @@ const resourceLinks = [
   { id: 'projects', label: m.all_projects, Icon: PanelsTopLeft },
   { id: 'discussions', label: m.all_discussions, Icon: MessageSquare },
   { id: 'explore', label: m.explore, Icon: Compass },
-  { id: 'schedule', label: m.schedule, Icon: CalendarDays },
-  { id: 'tasks', label: m.tasks, Icon: ListChecks },
-  { id: 'reminders', label: m.reminders, Icon: AlarmClock },
-  { id: 'announcements', label: m.announcements, Icon: Megaphone },
   { id: 'points', label: m.points, Icon: Coins },
 ] as const
 
