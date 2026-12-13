@@ -40,21 +40,25 @@ export function RepositoryPeople({
           />
           <Input
             type="search"
-            aria-label="Find a user"
+            aria-label={navMsg.insight_find_person()}
             className="pl-9"
-            placeholder="Find a user"
+            placeholder={navMsg.insight_find_person()}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
-        <div role="group" aria-label="Filter people" className="flex flex-wrap gap-1">
+        <div
+          role="group"
+          aria-label={navMsg.insight_filter_people()}
+          className="flex flex-wrap gap-1"
+        >
           <Button
             size="sm"
             variant={outsideOnly ? 'outline' : 'default'}
             aria-pressed={!outsideOnly}
             onClick={() => setOutsideOnly(false)}
           >
-            Everyone
+            {navMsg.insight_everyone()}
           </Button>
           <Button
             size="sm"
@@ -69,24 +73,19 @@ export function RepositoryPeople({
       {access.isError ? (
         <p role="alert">{failureText(access.error)}</p>
       ) : access.isPending ? (
-        <p role="status">Loading people…</p>
+        <p role="status">{navMsg.insight_loading_people()}</p>
       ) : (
         <div className="resource-list overflow-hidden">
           <p
             aria-live="polite"
             className="border-b bg-muted/45 px-4 py-3 text-sm text-muted-foreground"
           >
-            {people.length === 1 ? '1 person' : `${people.length} people`}{' '}
             {needle || outsideOnly
-              ? people.length === 1
-                ? 'matches your filters'
-                : 'match your filters'
-              : people.length === 1
-                ? 'has access to this repository'
-                : 'have access to this repository'}
+              ? navMsg.insight_people_matched({ count: people.length })
+              : navMsg.insight_people_count({ count: people.length })}
           </p>
           {people.length ? (
-            <ul aria-label="People with repository access">
+            <ul aria-label={navMsg.insight_people_access()}>
               {people.map(({ uid, role, displayName, avatarUrl }) => {
                 const name = displayName || uid
                 return (
@@ -104,7 +103,7 @@ export function RepositoryPeople({
               })}
             </ul>
           ) : (
-            <p className="px-4 py-3 text-sm text-muted-foreground">No people found.</p>
+            <p className="px-4 py-3 text-sm text-muted-foreground">{navMsg.insight_no_people()}</p>
           )}
         </div>
       )}

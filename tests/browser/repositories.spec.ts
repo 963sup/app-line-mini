@@ -557,7 +557,7 @@ scopedTest(
     ])
     await insights.getByRole('link', { name: '自動化使用量', exact: true }).click()
     await expect(page.getByText(/最近 7 天觸發的業務工作流程執行紀錄/)).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Internal workflow usage' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '內部工作流程使用量' })).toBeVisible()
     for (const section of await insights.getByRole('link').allTextContents()) {
       if (section === '活動概況' || section === '自動化使用量') continue
       const link = insights.getByRole('link', { name: section, exact: true })
@@ -565,16 +565,13 @@ scopedTest(
       await expect(link).toHaveAttribute('aria-current', 'page')
       if (section === '社群') {
         await expect(page.getByRole('heading', { name: '社群洞察', exact: true })).toBeVisible()
-        for (const metric of [
-          'Contribution activity',
-          'Discussions page views',
-          'Discussions daily contributors',
-          'Discussions new contributors',
-        ]) {
+        for (const metric of ['貢獻活動', '討論頁瀏覽量', '每日討論貢獻者', '新增討論貢獻者']) {
           await expect(page.getByRole('heading', { name: metric, exact: true })).toBeVisible()
         }
         await expect(
-          page.getByRole('list', { name: 'Discussions page views', exact: true }),
+          page
+            .getByRole('article', { name: '討論頁瀏覽量', exact: true })
+            .locator('[data-insight-chart]'),
         ).toBeVisible()
         continue
       }
@@ -586,24 +583,24 @@ scopedTest(
             .filter({ hasText: / · [1-9]\d* 個 Issue/ })
             .first(),
         ).toBeVisible()
-      else if (['提交', 'Frequency', 'Network', 'Forks'].includes(section)) {
+      else if (['提交', '變更頻率', '關係網路', '衍生儲存庫清單'].includes(section)) {
         await expect(page.getByText('尚未初始化版本化資料。', { exact: false })).toHaveCount(0)
-        await expect(page.getByRole('link', { name: 'Open version workspace' })).toBeVisible()
+        await expect(page.getByRole('link', { name: '開啟版本工作區' })).toBeVisible()
       } else if (section === '社群規範')
-        await expect(page.getByRole('link', { name: 'Manage versioned documents' })).toBeVisible()
+        await expect(page.getByRole('link', { name: '管理版本化文件' })).toBeVisible()
       else if (section === '流量')
-        await expect(page.getByRole('heading', { name: '視圖', exact: true })).toBeVisible()
-      else if (section === '依賴關係')
-        await expect(page.getByRole('heading', { name: /^Dependencies ·/ })).toBeVisible()
-      else if (section === '自動化效能')
         await expect(
-          page.getByRole('heading', { name: 'Internal workflow performance' }),
+          page.getByRole('heading', { name: '瀏覽與訪客趨勢', exact: true }),
         ).toBeVisible()
+      else if (section === '依賴關係')
+        await expect(page.getByRole('heading', { name: /^依賴的議題 ·/ })).toBeVisible()
+      else if (section === '自動化效能')
+        await expect(page.getByRole('heading', { name: '內部工作流程效能' })).toBeVisible()
     }
     await insights.getByRole('link', { name: '流量', exact: true }).click()
     await page.reload()
     await expect(page.getByRole('heading', { name: '流量', exact: true })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Unique daily visitors' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '每日不重複訪客' })).toBeVisible()
     await expect(insights.getByRole('link', { name: '流量', exact: true })).toHaveAttribute(
       'aria-current',
       'page',
@@ -611,7 +608,9 @@ scopedTest(
     await page.getByRole('link', { name: '洞察', exact: true }).click()
 
     await expect(page.getByText('1 次關閉', { exact: true })).toBeVisible()
-    await expect(page.getByLabel('每日 Issue 關閉次數').first()).toBeVisible()
+    await expect(
+      page.getByRole('article', { name: '每日 Issue 關閉次數' }).locator('[data-insight-chart]'),
+    ).toBeVisible()
     const chartDays = page.getByRole('slider', { name: '圖表顯示天數' })
     await chartDays.press('Home')
     await expect(chartDays).toHaveValue('1')
@@ -700,7 +699,7 @@ scopedTest(
     await expect(tools.getByRole('link')).toHaveText(['視圖', 'Projects', 'Milestones', 'Labels'])
     await tools.getByRole('link', { name: '視圖' }).click()
     await expect(page).toHaveURL(/\/views$/)
-    await expect(page.getByRole('heading', { name: '視圖', exact: true })).toBeVisible()
+    await expect(page.getByRole('heading', { name: '瀏覽與訪客趨勢', exact: true })).toBeVisible()
     await expect(projects).toHaveAttribute('aria-current', 'page')
     await tools.getByRole('link', { name: '里程碑' }).click()
     await expect(page).toHaveURL(/\/milestones$/)

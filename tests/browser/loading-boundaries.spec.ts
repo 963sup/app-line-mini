@@ -28,6 +28,7 @@ test(
       'repository-creation-dialog.tsx',
       'conversation-calendar.tsx',
       'digest-settings.tsx',
+      'insight-chart.tsx',
     ])
       expect(source(file), file + ' must not be requested before demand').toBe(false)
     const homeRequests = requests.size

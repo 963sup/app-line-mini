@@ -99,6 +99,8 @@ const authenticated = checkGzip(
 // Inspect emitted module membership, not only filenames or the number of chunks.
 const interactionOnly =
   /(?:src\/app\/features\/repository\/(?:issue-template\/|issue\/issue-template|repository\/repository-creation-dialog)|src\/app\/features\/account\/achievement\/|src\/app\/features\/conversation\/conversation\/(?:conversation-calendar|digest-settings|expense-evidence-form)|src\/shadcn\/components\/ui\/calendar\.tsx|node_modules\/(?:@tanstack\/(?:react-form|form-core)|react-day-picker)\/)/
+const insightsOnly =
+  /(?:src\/app\/features\/repository\/insights\/insight-chart|src\/shadcn\/components\/ui\/chart\.tsx|node_modules\/recharts\/)/
 const financeOnly =
   /src\/(?:app\/(?:features\/finance\/(?:budget|disbursement)\/|workflows\/finance\/)|contexts\/finance\/contracts\/operations\/(?:budget|disbursement)\/)/
 const liveOnly =
@@ -111,6 +113,7 @@ for (const [label, closure] of [
   absent(label, closure.modules, interactionOnly)
   absent(label, closure.modules, liveOnly)
   absent(label, closure.modules, financeOnly)
+  absent(label, closure.modules, insightsOnly)
 }
 
 // Desktop home with an already authenticated session and a nonempty sidebar.
@@ -138,3 +141,4 @@ const activated = checkGzip(
 absent('Activated home', activated.modules, interactionOnly)
 
 absent('Activated home', activated.modules, financeOnly)
+absent('Activated home', activated.modules, insightsOnly)

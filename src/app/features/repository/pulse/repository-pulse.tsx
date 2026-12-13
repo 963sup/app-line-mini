@@ -30,7 +30,7 @@ export function RepositoryPulse({
   renderIssue: (number: number) => ReactNode
 }) {
   const query = useQuery({
-    queryKey: ['repository.pulse', subject, repositoryId, days],
+    queryKey: ['repository.pulse', subject, ownerId, repositoryId, days],
     queryFn: async ({ signal }) => {
       const result = await readPulse({ data: { subject, repositoryId, days }, signal })
       if (result.status !== 'ok') throw result
@@ -60,10 +60,14 @@ export function RepositoryPulse({
                 until: pulse.daily[pulse.daily.length - 1].date,
               })}
             </p>
-            <p>
-              <strong>{m.closure_count({ count: pulse.closures })}</strong> ·{' '}
-              {m.distinct_issue_count({ count: pulse.issues })}
-            </p>
+            <div className="grid grid-cols-2 gap-3">
+              <p className="rounded-md border p-3 text-lg font-semibold tabular-nums">
+                {m.closure_count({ count: pulse.closures })}
+              </p>
+              <p className="rounded-md border p-3 text-lg font-semibold tabular-nums">
+                {m.distinct_issue_count({ count: pulse.issues })}
+              </p>
+            </div>
             <p>
               {labels.completed()} {pulse.reasons.completed} · {labels.not_planned()}{' '}
               {pulse.reasons.not_planned} · {labels.duplicate()} {pulse.reasons.duplicate}
@@ -84,30 +88,25 @@ export function RepositoryPulse({
               />
             </Suspense>
           )}
+          <Suspense fallback={<p role="status">{m.loading_chart()}</p>}>
+            <PulseChart key={days} daily={pulse.daily} />
+          </Suspense>
           {pulse.closures === 0 ? (
             <p>{m.no_issue_closures_period()}</p>
           ) : (
-            <>
-              <section>
-                <h3 className="font-semibold">{m.daily_closures()}</h3>
-                <Suspense fallback={<p role="status">{m.loading_chart()}</p>}>
-                  <PulseChart key={days} daily={pulse.daily} />
-                </Suspense>
-              </section>
-              <section>
-                <h3 className="font-semibold">{m.recent_closure_activity()}</h3>
-                <ul className="divide-y">
-                  {pulse.recent.map((event) => (
-                    <li key={event.id} className="flex flex-wrap justify-between gap-2 py-2">
-                      {renderIssue(event.number)}
-                      <span>
-                        {labels[event.reason]()} · {new Date(event.at).toISOString().slice(0, 10)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            </>
+            <section>
+              <h3 className="font-semibold">{m.recent_closure_activity()}</h3>
+              <ul className="divide-y">
+                {pulse.recent.map((event) => (
+                  <li key={event.id} className="flex flex-wrap justify-between gap-2 py-2">
+                    {renderIssue(event.number)}
+                    <span>
+                      {labels[event.reason]()} · {new Date(event.at).toISOString().slice(0, 10)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
           )}
         </>
       )}

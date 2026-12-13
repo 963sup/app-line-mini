@@ -1,4 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
+import { InsightChart, type InsightUnit } from './insight-chart'
+import { formatNumber } from '@/app/i18n/formatting'
 import { useQuery, queryOptions } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -29,40 +31,24 @@ type Row = { day: string; value: number | null }
 function Series({
   title,
   rows,
-  unit = '次',
+  unit = 'count',
+  kind = 'area',
 }: {
   title: string
   rows: readonly Row[]
-  unit?: string
+  unit?: InsightUnit
+  kind?: 'area' | 'bar' | 'line'
 }) {
-  const max = Math.max(1, ...rows.map((row) => row.value ?? 0))
   return (
-    <article className="grid min-w-0 gap-2 ui-panel">
-      <h3 className="font-semibold">{title}</h3>
-      <ol aria-label={title} className="grid gap-1">
-        {rows.map((row) => (
-          <li
-            key={row.day}
-            className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 text-xs"
-          >
-            <span>{row.day}</span>
-            <div aria-hidden="true" className="h-3 overflow-hidden rounded bg-muted">
-              {row.value !== null && (
-                <div
-                  className="h-full bg-primary"
-                  style={{ width: (row.value / max) * 100 + '%' }}
-                />
-              )}
-            </div>
-            <span className="tabular-nums">
-              {row.value === null ? '—' : row.value + ' ' + unit}
-            </span>
-          </li>
-        ))}
-      </ol>
-    </article>
+    <InsightChart
+      title={title}
+      rows={rows}
+      series={[{ key: 'value', label: title, unit, tone: 'blue' }]}
+      kind={kind}
+    />
   )
 }
+
 type Endpoint = { repositoryId: string; ownerId: string; number: number; title: string }
 type Edge = { source: Endpoint; target: Endpoint }
 
@@ -101,22 +87,22 @@ export function SourceInsights({
         )}
         <div className="grid gap-3 lg:grid-cols-2">
           <Series
-            title="Contribution activity"
+            title={m.insight_contribution_activity()}
             rows={result.daily.map((d) => ({ day: d.day, value: d.discussions + d.comments }))}
           />
           <Series
-            title="Discussions page views"
+            title={m.insight_discussions_views()}
             rows={result.traffic.map((d) => ({ day: d.day, value: d.discussions }))}
           />
           <Series
-            title="Discussions daily contributors"
+            title={m.insight_daily_contributors()}
             rows={result.daily.map((d) => ({ day: d.day, value: d.contributors }))}
-            unit="人"
+            unit="people"
           />
           <Series
-            title="Discussions new contributors"
+            title={m.insight_new_contributors()}
             rows={result.daily.map((d) => ({ day: d.day, value: d.first }))}
-            unit="人"
+            unit="people"
           />
         </div>
         <p className="text-xs text-muted-foreground">{m.traffic_coverage()}</p>
@@ -126,25 +112,28 @@ export function SourceInsights({
     return (
       <section className="grid gap-3">
         <p className="text-sm text-muted-foreground">{m.traffic_observation_scope()}</p>
-        <div className="grid gap-3 lg:grid-cols-2">
-          <Series
-            title={m.views_nav()}
-            rows={result.daily.map((d) => ({ day: d.day, value: d.views }))}
-          />
-          <Series
-            title="Unique daily visitors"
-            rows={result.daily.map((d) => ({ day: d.day, value: d.unique }))}
-            unit="人"
-          />
-        </div>
+        <InsightChart
+          title={m.insight_traffic_trend()}
+          kind="line"
+          rows={result.daily.map((d) => ({ day: d.day, views: d.views, visitors: d.unique }))}
+          series={[
+            { key: 'views', label: m.insight_views(), unit: 'count', tone: 'blue' },
+            {
+              key: 'visitors',
+              label: m.insight_unique_visitors(),
+              unit: 'people',
+              tone: 'green',
+            },
+          ]}
+        />
         <article className="grid gap-2 ui-panel">
-          <h3 className="font-semibold">Popular content</h3>
+          <h3 className="font-semibold">{m.insight_popular_content()}</h3>
           {result.sections.length ? (
             <ol className="divide-y">
               {result.sections.map((row) => (
                 <li key={row.section} className="flex justify-between gap-2 py-2 text-sm">
-                  <span>{row.section}</span>
-                  <span>{row.count}</span>
+                  <span>{trafficSectionLabel(row.section)}</span>
+                  <span>{formatNumber(row.count)}</span>
                 </li>
               ))}
             </ol>
@@ -187,7 +176,7 @@ export function SourceInsights({
                       edge.source.title,
                     )}
                   </div>
-                  <span className="text-xs text-muted-foreground">↓ blocks</span>
+                  <span className="text-xs text-muted-foreground">{m.insight_blocks()}</span>
                   <div className="break-words">
                     {renderIssue(
                       edge.target.ownerId,
@@ -209,8 +198,8 @@ export function SourceInsights({
       <section className="grid gap-3">
         <p className="text-sm text-muted-foreground">{m.direct_issue_dependency_scope()}</p>
         <div className="grid gap-3 lg:grid-cols-2">
-          {list('Dependencies', result.dependencies)}
-          {list('Dependents', result.dependents)}
+          {list(m.insight_dependencies(), result.dependencies)}
+          {list(m.insight_dependents(), result.dependents)}
         </div>
       </section>
     )
@@ -218,37 +207,40 @@ export function SourceInsights({
   if (performance)
     return (
       <section className="grid gap-3">
-        <h3 className="font-semibold">Internal workflow performance</h3>
+        <h3 className="font-semibold">{m.insight_workflow_performance()}</h3>
         <p className="text-sm text-muted-foreground">{m.issue_closed_subscription_latency()}</p>
         <dl className="grid grid-cols-2 gap-2 sm:grid-cols-3">
           {[
-            ['Measured runs', String(result.measured)],
+            [m.insight_measured_runs(), formatNumber(result.measured)],
             [
-              'Average queue delay',
+              m.insight_average_queue(),
               result.averageQueueMs === null
-                ? '尚無測量'
-                : Math.round(result.averageQueueMs) + ' ms',
+                ? m.insight_no_measurement()
+                : formatNumber(Math.round(result.averageQueueMs)) + ' ms',
             ],
             [
-              'Average receipt latency',
+              m.insight_average_receipt(),
               result.averageProcessingMs === null
-                ? '尚無測量'
-                : Math.round(result.averageProcessingMs) + ' ms',
+                ? m.insight_no_measurement()
+                : formatNumber(Math.round(result.averageProcessingMs)) + ' ms',
             ],
-            ['Pending deliveries', String(result.pending)],
-            ['Measured attempts', String(result.deliveryAttempts.attempts)],
-            ['Delivery errors', String(result.deliveryAttempts.errors)],
+            [m.insight_pending(), formatNumber(result.pending)],
+            [m.insight_measured_attempts(), formatNumber(result.deliveryAttempts.attempts)],
+            [m.insight_errors(), formatNumber(result.deliveryAttempts.errors)],
             [
-              'Observed attempt error rate',
+              m.insight_error_rate(),
               result.deliveryAttempts.errorRate === null
-                ? '尚無測量'
-                : (result.deliveryAttempts.errorRate * 100).toFixed(1) + '%',
+                ? m.insight_no_measurement()
+                : formatNumber(result.deliveryAttempts.errorRate, {
+                    style: 'percent',
+                    maximumFractionDigits: 1,
+                  }),
             ],
             [
-              'Mean attempt duration',
+              m.insight_attempt_duration(),
               result.deliveryAttempts.averageMs === null
-                ? '尚無測量'
-                : Math.round(result.deliveryAttempts.averageMs) + ' ms',
+                ? m.insight_no_measurement()
+                : formatNumber(Math.round(result.deliveryAttempts.averageMs)) + ' ms',
             ],
           ].map(([label, value]) => (
             <div key={label} className="ui-panel">
@@ -259,7 +251,8 @@ export function SourceInsights({
         </dl>
         <div className="grid gap-3 lg:grid-cols-2">
           <Series
-            title="Daily queue delay"
+            title={m.insight_daily_queue()}
+            kind="line"
             rows={result.daily.map((d) => ({
               day: d.day,
               value: d.averageQueueMs === null ? null : Math.round(d.averageQueueMs),
@@ -267,7 +260,8 @@ export function SourceInsights({
             unit="ms"
           />
           <Series
-            title="Daily receipt latency"
+            title={m.insight_daily_receipt()}
+            kind="line"
             rows={result.daily.map((d) => ({
               day: d.day,
               value: d.averageProcessingMs === null ? null : Math.round(d.averageProcessingMs),
@@ -284,25 +278,28 @@ export function SourceInsights({
     )
   return (
     <section className="grid gap-3">
-      <h3 className="font-semibold">Internal workflow usage</h3>
+      <h3 className="font-semibold">{m.insight_workflow_usage()}</h3>
       <p className="text-sm text-muted-foreground">
         {m.recent_saved_issue_close_runs()}
         {m.delivery_counts({ count: result.count, pending: result.pending })}
       </p>
       <dl className="grid grid-cols-2 gap-2">
         <div className="ui-panel">
-          <dt className="text-xs text-muted-foreground">Observed attempts</dt>
-          <dd className="text-xl font-semibold">{result.deliveryAttempts.attempts}</dd>
+          <dt className="text-xs text-muted-foreground">{m.insight_attempts()}</dt>
+          <dd className="text-xl font-semibold">
+            {formatNumber(result.deliveryAttempts.attempts)}
+          </dd>
         </div>
         <div className="ui-panel">
-          <dt className="text-xs text-muted-foreground">Total observed attempt duration</dt>
+          <dt className="text-xs text-muted-foreground">{m.insight_total_duration()}</dt>
           <dd className="text-xl font-semibold">
-            {Math.round(result.deliveryAttempts.totalMs)} ms
+            {formatNumber(Math.round(result.deliveryAttempts.totalMs))} ms
           </dd>
         </div>
       </dl>
       <Series
-        title="Recorded runs by trigger date"
+        title={m.insight_runs_by_date()}
+        kind="bar"
         rows={result.daily.map((d) => ({ day: d.day, value: d.count }))}
       />
       <p className="text-xs text-muted-foreground">
@@ -311,4 +308,23 @@ export function SourceInsights({
       </p>
     </section>
   )
+}
+
+function trafficSectionLabel(
+  section: import('../../../../contexts/repository/contracts/client.ts').TrafficSection,
+) {
+  const labels = {
+    content: m.content,
+    issues: m.issues_nav,
+    pulls: m.pull_requests_nav,
+    discussions: m.discussions,
+    contracts: m.contracts_nav,
+    actions: m.actions_nav,
+    projects: m.projects_nav,
+    wiki: m.wiki_nav,
+    insights: m.insights_nav,
+    settings: m.settings,
+    other: m.insight_other,
+  }
+  return labels[section]()
 }

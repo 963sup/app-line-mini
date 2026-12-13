@@ -1,28 +1,9 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useMemo, useState } from 'react'
-import { barY, defineChart } from '@tanstack/charts'
-import { Chart } from '@tanstack/charts/react'
-import { scaleBand } from '@tanstack/charts/scales/band'
-import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { tooltip } from '@tanstack/charts/tooltip'
+import { useState } from 'react'
+import { InsightChart } from '../insights/insight-chart'
 
 export default function PulseChart({ daily }: { daily: { date: string; count: number }[] }) {
   const [days, setDays] = useState(daily.length)
-  const definition = useMemo(
-    () =>
-      defineChart({
-        marks: [barY(daily.slice(-days), { x: 'date', y: 'count' })],
-        scales: {
-          x: {
-            scale: () => scaleBand<string>().padding(0.16),
-            axis: { ticks: { format: (date) => String(date).slice(5) } },
-          },
-          y: { scale: scaleLinear, nice: true, grid: true, axis: { label: m.closure_axis() } },
-        },
-        tooltip,
-      }),
-    [daily, days],
-  )
   return (
     <>
       {daily.length > 1 && (
@@ -41,12 +22,11 @@ export default function PulseChart({ daily }: { daily: { date: string; count: nu
           />
         </div>
       )}
-      <Chart definition={definition} height={220} ariaLabel={m.daily_issue_closures()} />
-      <ol className="sr-only">
-        {daily.slice(-days).map((day) => (
-          <li key={day.date}>{m.date_count({ date: day.date, count: day.count })}</li>
-        ))}
-      </ol>
+      <InsightChart
+        title={m.daily_issue_closures()}
+        rows={daily.slice(-days).map((day) => ({ day: day.date, count: day.count }))}
+        series={[{ key: 'count', label: m.closure_axis(), unit: 'count', tone: 'blue' }]}
+      />
     </>
   )
 }

@@ -24,10 +24,13 @@ export function RepositoryContributors({
   if (query.isPending) return <p role="status">{m.loading_contributors()}</p>
   if (!query.data.length) return <p>{m.no_issue_contributions()}</p>
   return (
-    <ul>
-      {query.data.map(({ uid, count }) => (
-        <li key={uid}>{m.issue_count_person({ name: uid, count })}</li>
-      ))}
-    </ul>
+    <section className="grid gap-2">
+      <h3 className="font-semibold">{m.insight_issue_contributors()}</h3>
+      <ul>
+        {query.data.map(({ uid, count }) => (
+          <li key={uid}>{m.issue_count_person({ name: uid, count })}</li>
+        ))}
+      </ul>
+    </section>
   )
 }

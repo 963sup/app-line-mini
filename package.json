@@ -55,7 +55,6 @@
     "@line/liff": "2.32.0",
     "@resvg/resvg-js": "^2.6.2",
     "@shadcn/react": "^0.3.1",
-    "@tanstack/charts": "1.5.0",
     "@tanstack/highlight": "1.2.12",
     "@tanstack/markdown": "1.2.1",
     "@tanstack/react-db": "1.0.0-rc.1.7",
@@ -120,7 +119,6 @@
   },
   "intent": {
     "skills": [
-      "@tanstack/charts",
       "@tanstack/cli",
       "@tanstack/db",
       "@tanstack/devtools",

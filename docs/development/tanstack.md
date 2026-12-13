@@ -17,7 +17,7 @@
 | Form    | `@tanstack/react-form`                       | 管理草稿、欄位驗證與送出。Issue 新增與留言將寫入交給現有 mutation。              |
 | Table   | `@tanstack/react-table`                      | 管理清單列、穩定 ID 與衍生列模型，可自訂桌面或手機呈現。                           |
 | Virtual | `@tanstack/react-virtual`                    | 管理可視列範圍與動態列高。Issues 超過 60 筆時啟用，也能切換完整清單。            |
-| Charts  | `@tanstack/charts`、`@tanstack/charts/react` | Pulse 按需載入圖表，將同一組每日關閉次數用於長條圖與文字清單。                   |
+| Charts  | shadcn Chart、`recharts` | Repository Insights 按需載入共用圖表，圖表和資料表使用同一組來源。 |
 
 [路由入口](../../src/router.tsx) · [即時目錄](../../src/app/features/repository/repository/repository-directory.tsx) · [Issues 清單](../../src/app/features/repository/issue/repository-issues.tsx) · [Issue 草稿](../../src/app/features/repository/issue/issue-create-form.tsx) · [Pulse 圖表](../../src/app/features/repository/pulse/pulse-chart.tsx)
 
@@ -28,7 +28,7 @@
 | Pacer | [資源搜尋](../../src/app/features/explore/search/search-resources.tsx)以 300 ms debounce 更新即時搜尋網址。直接提交、網址外部更新及輸入法組字開始時取消排定的搜尋；Query 維護請求取消。 |
 | Hotkeys | 同一搜尋表單在即時模式註冊 Mod+K，公開 `aria-keyshortcuts`。 |
 | Markdown 與 Highlight | [Wiki](../../src/app/features/repository/wiki/repository-wiki.tsx)按需呈現 Markdown，只接受 HTTP／HTTPS 連結，禁用 HTML，限制語法高亮到 JS、TS、JSON、Shell。保留純文字載入狀態。 |
-| Charts | Pulse 圖表與文字呈現共用來源集合。顯示天數是畫面內的單值範圍，使用原生 range 的鍵盤與觸控，不額外載入 Ranger。 |
+| Charts | Repository Insights 圖表與資料表共用來源集合；Pulse 顯示天數使用原生 range，提交週次使用原生 select。 |
 
 ### 開發工具
 
@@ -73,7 +73,7 @@
 | 返回後遺失搜尋條件、篩選無法分享      | `@tanstack/router-core#router-core/search-params`                                        |
 | 路由預載與畫面各發出一次查詢          | `@tanstack/react-router#compositions/router-query`                                       |
 | 集合有更新但清單沒有更新              | `@tanstack/react-db#react-db`、`@tanstack/db#db-core/live-queries`                       |
-| Pulse 在手機尺寸出現軸線或標籤異常    | `@tanstack/charts#design-responsive-charts`、`@tanstack/charts#debug-and-verify-charts`  |
+| Pulse 在手機尺寸出現軸線或標籤異常    | 檢查 shadcn ChartContainer、Recharts 響應式容器及同一資料表的 UTC 日期。  |
 | Wiki 預覽要支援 Markdown 與程式碼區塊 | `@tanstack/markdown#react-rendering`、`@tanstack/highlight#integrate-markdown-pipelines` |
 | 增加頁內快捷鍵或自訂除錯面板          | `@tanstack/react-hotkeys#react-hotkeys`、`@tanstack/devtools#devtools-plugin-panel`      |
 

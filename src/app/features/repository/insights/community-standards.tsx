@@ -49,7 +49,7 @@ export function CommunityStandards({
             ) : (
               <Circle className="size-4 text-muted-foreground" aria-hidden="true" />
             )}
-            <span className="flex-1">{row.name}</span>
+            <span className="flex-1">{standardLabel(row.name)}</span>
             <span>
               {row.present
                 ? m.already_exists()
@@ -63,4 +63,17 @@ export function CommunityStandards({
       {browse}
     </section>
   )
+}
+
+function standardLabel(name: string) {
+  const labels: Record<string, () => string> = {
+    Description: m.description,
+    'Code of conduct': m.insight_standards_conduct,
+    Contributing: m.insight_standards_contributing,
+    License: m.insight_standards_license,
+    'Security policy': m.insight_standards_security,
+    'Issue template': m.issue_template,
+    'Pull request template': m.insight_standards_pr_template,
+  }
+  return Object.hasOwn(labels, name) ? labels[name]() : name
 }

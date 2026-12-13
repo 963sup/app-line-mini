@@ -173,7 +173,7 @@ scopedTest(
         .getByRole('link', { name: '人員', exact: true })
         .click()
       await expect(page).toHaveURL(/\/insights\/people$/)
-      const people = page.getByRole('list', { name: 'People with repository access' })
+      const people = page.getByRole('list', { name: '具儲存庫存取權的人員' })
       await expect(people.getByRole('listitem')).toHaveCount(2)
       await expect(
         people.getByRole('listitem').filter({ hasText: 'Local developer' }),
@@ -182,9 +182,9 @@ scopedTest(
       await expect(people.getByRole('listitem')).toHaveCount(1)
       const collaborator = people.getByRole('link', { name: 'Local owner' })
       await expect(collaborator).toHaveAttribute('href', new RegExp('/profile/' + uid))
-      const search = page.getByRole('searchbox', { name: 'Find a user' })
+      const search = page.getByRole('searchbox', { name: '搜尋使用者' })
       await search.fill('missing')
-      await expect(page.getByText('No people found.')).toBeVisible()
+      await expect(page.getByText('找不到符合條件的人員。')).toBeVisible()
       await search.fill('local OWNER')
       await expect(collaborator).toBeVisible()
       await page.reload()

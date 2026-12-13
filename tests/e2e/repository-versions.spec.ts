@@ -1,5 +1,13 @@
-import { expect } from '@playwright/test'
+import { expect, type Page } from '@playwright/test'
 import { openScopedPage, scopedTest as test } from '../support/browser-firebase.ts'
+
+async function openChartTable(page: Page, title: string) {
+  const card = page.getByRole('article', { name: title, exact: true })
+  await card.getByText('檢視資料表', { exact: true }).click()
+  const table = card.getByRole('table', { name: title, exact: true })
+  await expect(table).toBeVisible()
+  return table
+}
 
 test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork，重載後內容及歷史不變', async ({
   page,
@@ -116,13 +124,31 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   await page.getByRole('link', { name: '洞察', exact: true }).click()
   const insights = page.getByRole('navigation', { name: '儲存庫洞察' })
   const pulse = page.getByRole('region', { name: '版本活動摘要' })
-  await expect(pulse.getByText('Merged pull requests', { exact: true }).locator('..')).toHaveText(
-    /Merged pull requests\s*2/,
+  await expect(
+    pulse.locator('dl').getByText('已合併請求', { exact: true }).locator('..'),
+  ).toHaveText(/已合併請求\s*2/)
+  await expect(pulse.locator('dl').getByText('提交', { exact: true }).locator('..')).toHaveText(
+    /提交\s*2/,
   )
-  await expect(pulse.getByText('提交', { exact: true }).locator('..')).toHaveText(/提交\s*2/)
   await insights.getByRole('link', { name: '提交', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Weekly commits' })).toBeVisible()
-  await expect(page.getByRole('heading', { name: 'Daily commit activity' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '每週提交' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '每日提交活動' })).toBeVisible()
+  const weekChart = page.getByRole('article', { name: '每週提交', exact: true })
+  await expect(weekChart.locator('[data-insight-chart] svg.recharts-surface').first()).toBeVisible()
+  const weekSelector = page.getByLabel('選擇週次')
+  await expect(weekSelector).toBeVisible()
+  const selectedWeek = await weekSelector.inputValue()
+  const weekly = await openChartTable(page, '每週提交')
+  const daily = await openChartTable(page, '每日提交活動')
+  const weeklyValue = Number(
+    await weekly.locator('tr[data-day="' + selectedWeek + '"] td').getAttribute('data-value'),
+  )
+  const dailyTotal = await daily
+    .locator('td[data-value]')
+    .evaluateAll((cells) =>
+      cells.reduce((sum, cell) => sum + Number(cell.getAttribute('data-value')), 0),
+    )
+  expect(dailyTotal).toBe(weeklyValue)
   await page.getByRole('link', { name: '4 週', exact: true }).click()
   await expect(page).toHaveURL(/weeks=4/)
   await page.reload()
@@ -130,22 +156,47 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
     'aria-current',
     'page',
   )
-  await expect(page.getByText('3 commits', { exact: true })).toBeVisible()
+  await expect(page.getByText('3 筆提交', { exact: true })).toBeVisible()
   await insights.getByRole('link', { name: '變更頻率', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Weekly document changes' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '每週文件變更' })).toBeVisible()
+  const frequency = page.getByRole('article', { name: '每週文件變更', exact: true })
+  await expect(
+    frequency.locator('[data-insight-chart="bar"] svg.recharts-surface').first(),
+  ).toBeVisible()
+  const frequencyTable = await openChartTable(page, '每週文件變更')
+  await expect(
+    frequencyTable.getByRole('columnheader', { name: '移除', exact: true }),
+  ).toBeVisible()
+  await frequency.getByRole('button', { name: '新增', exact: true }).click()
+  await expect(frequency.getByRole('button', { name: '新增', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
   await insights.getByRole('link', { name: '關係網路', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Commit ancestry' })).toBeVisible()
-  const dag = page.getByRole('img', { name: 'Commit DAG' })
+  await expect(page.getByRole('heading', { name: '提交譜系' })).toBeVisible()
+  const dag = page.getByRole('img', { name: '提交關係圖' })
   await expect(dag).toBeVisible()
   await expect(dag.locator('circle')).toHaveCount(3)
   await expect(dag.locator('path[data-parent]')).toHaveCount(2)
+  const width = Number(await dag.getAttribute('width'))
+  await page.getByRole('slider', { name: /關係圖縮放/ }).press('End')
+  expect(Number(await dag.getAttribute('width'))).toBeGreaterThan(width)
+  await page
+    .getByRole('button', { name: /^選取提交 / })
+    .last()
+    .click()
+  await expect(page.getByRole('region', { name: '選取的提交' })).toContainText('Fork change')
   await page.getByText('完整提交關係', { exact: true }).click()
   await expect(page.getByText(/← .*Fork change/)).toBeVisible()
   await insights.getByRole('link', { name: '衍生儲存庫清單', exact: true }).click()
   await expect(page.getByRole('link', { name: forkName, exact: true }).last()).toBeVisible()
+  await page.getByLabel('搜尋衍生儲存庫').fill('no-match')
+  await expect(page.getByText('沒有符合搜尋的衍生儲存庫。')).toBeVisible()
+  await page.getByLabel('搜尋衍生儲存庫').clear()
+  await expect(page.getByRole('link', { name: forkName, exact: true }).last()).toBeVisible()
   await insights.getByRole('link', { name: '貢獻者', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Commit contributors' })).toBeVisible()
-  await expect(page.getByText(/· 3 commits/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: '提交貢獻者' })).toBeVisible()
+  await expect(page.getByText(/· 3 筆提交/)).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
 })
 
@@ -202,40 +253,31 @@ test('真實資料來源接通規範、社群、流量、依賴與 Actions 洞�
   await page.getByRole('button', { name: '新增留言' }).click()
   await expect(page.getByText('Recorded comment', { exact: true })).toBeVisible()
   await show('社群')
-  await expect(
-    page
-      .getByRole('list', { name: 'Contribution activity', exact: true })
-      .getByRole('listitem')
-      .last(),
-  ).toHaveText(/2 次/)
-  await expect(
-    page
-      .getByRole('list', { name: 'Discussions daily contributors', exact: true })
-      .getByRole('listitem')
-      .last(),
-  ).toHaveText(/1 人/)
-  await expect(
-    page
-      .getByRole('list', { name: 'Discussions new contributors', exact: true })
-      .getByRole('listitem')
-      .last(),
-  ).toHaveText(/1 人/)
-  await expect(
-    page
-      .getByRole('list', { name: 'Discussions page views', exact: true })
-      .getByRole('listitem')
-      .last(),
-  ).toHaveText(/[1-9][0-9]* 次/)
+  for (const [title, expected] of [
+    ['貢獻活動', /2 次/],
+    ['每日討論貢獻者', /1 人/],
+    ['新增討論貢獻者', /1 人/],
+    ['討論頁瀏覽量', /[1-9][0-9]* 次/],
+  ] as const) {
+    const chart = page.getByRole('article', { name: title, exact: true })
+    await expect(chart.locator('[data-insight-chart] svg.recharts-surface').first()).toBeVisible()
+    await expect((await openChartTable(page, title)).getByRole('row').last()).toHaveText(expected)
+  }
   await show('流量')
-  await expect(
-    page.getByRole('list', { name: '視圖', exact: true }).getByRole('listitem').last(),
-  ).toHaveText(/[1-9][0-9]* 次/)
-  await expect(
-    page
-      .getByRole('list', { name: 'Unique daily visitors', exact: true })
-      .getByRole('listitem')
-      .last(),
-  ).toHaveText(/1 人/)
+  const traffic = page.getByRole('article', { name: '瀏覽與訪客趨勢' })
+  const trafficTable = await openChartTable(page, '瀏覽與訪客趨勢')
+  await expect(trafficTable.getByRole('row').last()).toHaveText(/[1-9][0-9]* 次.*1 人/)
+  await expect(trafficTable.getByRole('row').nth(1).locator('td').first()).toHaveText('—')
+  await expect(trafficTable.getByRole('row').nth(1).locator('td').first()).not.toHaveAttribute(
+    'data-value',
+    /.+/,
+  )
+  const visitors = traffic.getByRole('button', { name: '每日不重複訪客' })
+  await visitors.click()
+  await expect(visitors).toHaveAttribute('aria-pressed', 'false')
+  await expect(trafficTable.getByRole('row').last()).toHaveText(/1 人/)
+  await visitors.click()
+  await expect(visitors).toHaveAttribute('aria-pressed', 'true')
   const issuePath = '/api' + url + '/issues'
   const first = await page.request.post(issuePath, {
     headers: { origin },
@@ -268,7 +310,7 @@ test('真實資料來源接通規範、社群、流量、依賴與 Actions 洞�
   )
   expect(result).toEqual({ status: 'ok' })
   await show('依賴關係')
-  await expect(page.getByRole('heading', { name: 'Dependencies · 1', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: '依賴的議題 · 1', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: '#1 Blocker', exact: true }).first()).toBeVisible()
   await expect(page.getByRole('link', { name: '#2 Dependent', exact: true }).first()).toBeVisible()
   expect(
@@ -280,18 +322,18 @@ test('真實資料來源接通規範、社群、流量、依賴與 Actions 洞�
     ).ok(),
   ).toBe(true)
   await show('自動化使用量')
-  await expect(page.getByRole('heading', { name: 'Internal workflow usage' })).toBeVisible()
-  await expect(
-    page.getByRole('list', { name: 'Recorded runs by trigger date' }).getByRole('listitem').last(),
-  ).toHaveText(/1 次/)
-  await show('自動化效能')
-  await expect(page.getByRole('heading', { name: 'Internal workflow performance' })).toBeVisible()
-  await expect(page.getByText('Measured runs', { exact: true }).locator('..')).toHaveText(
-    /Measured runs\s*1/,
+  await expect(page.getByRole('heading', { name: '內部工作流程使用量' })).toBeVisible()
+  await expect((await openChartTable(page, '每日已記錄執行數')).getByRole('row').last()).toHaveText(
+    /1 次/,
   )
-  await expect(
-    page.getByRole('list', { name: 'Daily receipt latency' }).getByRole('listitem').last(),
-  ).toHaveText(/\d+ ms/)
+  await show('自動化效能')
+  await expect(page.getByRole('heading', { name: '內部工作流程效能' })).toBeVisible()
+  await expect(page.getByText('已測量執行數', { exact: true }).locator('..')).toHaveText(
+    /已測量執行數\s*1/,
+  )
+  await expect((await openChartTable(page, '每日收據延遲')).getByRole('row').last()).toHaveText(
+    /\d+ ms/,
+  )
 })
 
 test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, baseURL, actorScope }) => {
@@ -396,4 +438,130 @@ test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, ba
   await expect(page.getByText('Attempt 2 · success', { exact: true })).toBeVisible()
   await page.reload()
   await expect(page.getByText('Attempt 2 · success', { exact: true })).toBeVisible()
+})
+
+/** Synthetic history is confined to this isolated emulator repository.
+ * The official read operation, chart interactions and locale changes remain under test.
+ */
+test('Insights 多週提交連動、文件移除負軸與雙語圖表', async ({ page, baseURL, actorScope }) => {
+  const origin = new URL(baseURL!).origin
+  const actor = actorScope[0]!
+  await openScopedPage(page, origin, actor)
+  const response = await page.request.post('/api/repository/', {
+    headers: { origin },
+    data: { ownerId: actor.accountId, name: 'chart-fixture-' + crypto.randomUUID() },
+  })
+  expect(response.ok()).toBe(true)
+  const { repository } = await response.json()
+  const { adminFirestore } =
+    await import('../../src/infrastructure/integrations/firebase/admin/firestore/firestore.server.ts')
+  const { createCommit } = await import('../../src/contexts/repository/domain/commits/commit.ts')
+  const db = adminFirestore()
+  const ref = db.collection('repositoryVersionControls').doc(repository.id)
+  const state = (await ref.get()).data()!
+  const root = { ...state.commits[0], committedAt: Date.now() - 14 * 86_400_000 }
+  const add = createCommit(
+    {
+      ...root,
+      id: crypto.randomUUID(),
+      committedAt: root.committedAt + 1,
+      message: 'Synthetic add',
+      snapshot: [
+        {
+          kind: 'data',
+          resourceId: 'fixture',
+          sourceRepositoryId: repository.id,
+          revisionId: 'fixture-rev',
+          content: 'data',
+        },
+      ],
+    },
+    root,
+  )!
+  const remove = createCommit(
+    {
+      ...root,
+      id: crypto.randomUUID(),
+      committedAt: Date.now(),
+      message: 'Synthetic remove',
+      snapshot: [],
+    },
+    add,
+  )!
+  const { creationOnly: _creationOnly, ...rest } = state
+  await ref.set({
+    ...rest,
+    commits: [root, add, remove],
+    branches: state.branches.map((branch: { name: string }) => ({
+      ...branch,
+      headCommitId: remove.id,
+    })),
+  })
+  const url = '/repositories/' + encodeURIComponent(actor.accountId) + '/' + repository.id
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto(url + '/insights/commits?weeks=4')
+  const week = page.getByLabel('選擇週次')
+  await expect(week.locator('option')).toHaveCount(3)
+  const firstWeek = await week.locator('option').first().getAttribute('value')
+  const currentWeek = await week.locator('option').last().getAttribute('value')
+  expect(firstWeek).not.toBe(currentWeek)
+  const weekly = await openChartTable(page, '每週提交')
+  const firstTotal = Number(
+    await weekly.locator('tr[data-day="' + firstWeek + '"] td').getAttribute('data-value'),
+  )
+  const lastTotal = Number(
+    await weekly.locator('tr[data-day="' + currentWeek + '"] td').getAttribute('data-value'),
+  )
+  expect(lastTotal).toBe(1)
+  expect(firstTotal).toBeGreaterThan(0)
+  await week.selectOption(firstWeek!)
+  const daily = await openChartTable(page, '每日提交活動')
+  const sum = () =>
+    daily
+      .locator('td[data-value]')
+      .evaluateAll((cells) =>
+        cells.reduce((total, cell) => total + Number(cell.getAttribute('data-value')), 0),
+      )
+  expect(await sum()).toBe(firstTotal)
+  await week.selectOption(currentWeek!)
+  await expect.poll(sum).toBe(lastTotal)
+  const firstBar = page
+    .getByRole('article', { name: '每週提交', exact: true })
+    .locator('.recharts-bar-rectangle')
+    .first()
+  await firstBar.click()
+  await expect(week).toHaveValue(firstWeek!)
+  await expect.poll(sum).toBe(firstTotal)
+  await page.goto(url + '/insights/frequency?weeks=4')
+  const card = page.getByRole('article', { name: '每週文件變更' })
+  await expect(card.locator('[data-insight-chart] svg.recharts-surface').first()).toBeVisible()
+  const changes = await openChartTable(page, '每週文件變更')
+  await expect(
+    changes.locator('tr[data-day="' + currentWeek + '"] td[data-series="removed"]'),
+  ).toHaveAttribute('data-value', '1')
+  await expect(
+    changes.locator('tr[data-day="' + currentWeek + '"] td[data-series="removed"]'),
+  ).toHaveText('1 份')
+  // Confirm the chart actually plots a removal below zero, rather than a positive stack.
+  const chart = card.locator('[data-insight-chart]')
+  await expect(chart.getByText('-1', { exact: true }).first()).toBeVisible()
+  const original = page.url()
+  await page.getByRole('button', { name: '帳戶選單' }).click()
+  await page.getByRole('menuitem', { name: '介面語言' }).hover()
+  await page.getByRole('menuitemradio', { name: 'English' }).click()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  expect(page.url()).toBe(original)
+  const english = page.getByRole('article', { name: 'Weekly document changes' })
+  await expect(english.locator('[data-insight-chart] svg.recharts-surface').first()).toBeVisible()
+  await expect(english.getByRole('button', { name: 'Removed' })).toBeVisible()
+  await english.getByText('View data table', { exact: true }).click()
+  await expect(
+    english
+      .getByRole('table')
+      .locator('tr[data-day="' + currentWeek + '"] td[data-series="removed"]'),
+  ).toHaveText('1 document')
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    .toBe(true)
 })

@@ -133,3 +133,5 @@ Issue 作者或當前 Write 角色可在可讀、未封存的來源庫編輯標�
 ### 資源協作 occurrence
 
 Issue 建立（含跨 Context 共用建立入口）、留言、重開；Discussion 建立、留言／回覆、採納答案；Pull Request 建立、審查請求／提交、留言及合併，在來源交易內保存 [協作事實](domain/repository/collaboration-event.ts) 與待投遞。Issue 既有指派、內容修訂、關閉事實增補獨立協作版次，不改變既有消費者的業務序列。直接命令提交後嘗試有界投遞；外層交易建立的 Issue 由既有待投遞排程恢復。未變更或重送命令不重複建立 occurrence。Notification 自行決定收件人，不回寫來源狀態。 [驗收](../../../tests/integration/repository-collaboration-notifications.test.ts)
+
+Repository Insights 的統計圖表使用已授權的既有版本、議題事件、討論、觀測及投遞投影。週／日提交以 UTC 與預設分支可達歷史為準；Pulse 保留本庫各分支新提交及目前可讀合併請求事件的原口徑。Frequency 以文件數而非程式碼行數，移除在圖上以負軸表示、資料表保留非負數量。未觀測區間保留 null；已知零值不視為缺失。流量每日不重複訪客不可跨日加總為唯一訪客。DAG 只顯示本庫真實父提交、Fork 篩選只作用於已獲授權的候選清單。

@@ -55,7 +55,7 @@ export function RepositoryInsightsPage({
             browse={renderRepository(
               scope.ownerId,
               scope.repositoryId,
-              'Manage versioned documents',
+              m.insight_manage_documents(),
             )}
           />
         </Suspense>
@@ -78,9 +78,7 @@ export function RepositoryInsightsPage({
             renderPerson={renderPerson}
           />
         ) : (
-          <p className="text-sm text-muted-foreground">
-            Only repository administrators can view this list.
-          </p>
+          <p className="text-sm text-muted-foreground">{m.insight_admin_only()}</p>
         )
       ) : section === 'contributors' ? (
         <Suspense fallback={<p role="status">{m.loading_contributors()}</p>}>
