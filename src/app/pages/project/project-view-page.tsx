@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { ProjectTableView, ViewForm } from '../../features/project'
+import { ProjectTableView, ProjectBoardView, ViewForm } from '../../features/project'
 import { Button } from '@/shadcn/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
 import { SlidersHorizontal } from 'lucide-react'
@@ -36,19 +36,30 @@ export function ProjectViewPage({
                   key={view.id + ':' + view.version}
                   scope={{ subject, ownerId, projectId: project.id }}
                   current={view}
+                  fields={project.fields}
                   onDeleted={onDeleted}
                 />
               </PopoverContent>
             </Popover>
           )}
         </div>
-        <ProjectTableView
-          items={project.items}
-          view={view}
-          renderItem={renderItem}
-          fields={project.fields}
-          fieldScope={manage ? { subject, ownerId, projectId: project.id } : undefined}
-        />
+        {view.layout === 'board' ? (
+          <ProjectBoardView
+            items={project.items}
+            view={view}
+            renderItem={renderItem}
+            fields={project.fields}
+            fieldScope={manage ? { subject, ownerId, projectId: project.id } : undefined}
+          />
+        ) : (
+          <ProjectTableView
+            items={project.items}
+            view={view}
+            renderItem={renderItem}
+            fields={project.fields}
+            fieldScope={manage ? { subject, ownerId, projectId: project.id } : undefined}
+          />
+        )}
       </>
     )
   return (

@@ -119,6 +119,28 @@ test('個人側欄以名稱顯示實際建立的專案', async ({ page, baseURL,
   await page.getByRole('button', { name: '建立草稿' }).click()
   await expect(detail.getByRole('heading', { name: '獨立規劃 Z' })).toBeVisible()
   await page.getByText('新增視圖', { exact: true }).click()
+  await page.getByLabel('視圖名稱').fill('工作看板')
+  await page.getByLabel('視圖版型').selectOption('board')
+  await page.getByRole('button', { name: '建立看板視圖' }).click()
+  const board = page.getByRole('region', { name: '工作看板', exact: true })
+  await expect(board.getByRole('region', { name: 'Done', exact: true })).toBeVisible()
+  await board.getByRole('button', { name: '獨立規劃 Z：Status' }).click()
+  await page.getByRole('combobox', { name: 'Status', exact: true }).selectOption('done')
+  await page.getByRole('button', { name: '儲存欄位值' }).click()
+  await expect(
+    board
+      .getByRole('region', { name: 'Done', exact: true })
+      .getByText('獨立規劃 Z', { exact: true }),
+  ).toBeVisible()
+  await page.reload()
+  await expect(
+    board
+      .getByRole('region', { name: 'Done', exact: true })
+      .getByText('獨立規劃 Z', { exact: true }),
+  ).toBeVisible()
+  await page.goto(draftUrl)
+
+  await page.getByText('新增視圖', { exact: true }).click()
   await page.getByLabel('視圖名稱').fill('   ')
   await page.getByRole('button', { name: '建立表格視圖' }).click()
   await expect(page.getByRole('alert').filter({ hasText: '請輸入視圖名稱' })).toBeVisible()

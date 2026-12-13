@@ -1,5 +1,6 @@
 import type { ProjectViewSummary } from '../../../../domain/project-view/project-view.ts'
-type ViewFields = Pick<ProjectViewSummary, 'name' | 'filter' | 'sort'>
+type ViewFields = Pick<ProjectViewSummary, 'name' | 'filter' | 'sort'> &
+  Partial<Pick<ProjectViewSummary, 'layout' | 'groupFieldId'>>
 type Target = { projectId: string; viewId: string }
 export type ViewAction = Target &
   (

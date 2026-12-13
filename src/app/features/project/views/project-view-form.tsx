@@ -7,22 +7,27 @@ import * as v from 'valibot'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
-import type { ProjectViewSummary } from '../../../../contexts/project/contracts/client.ts'
+import type {
+  ProjectField,
+  ProjectViewSummary,
+} from '../../../../contexts/project/contracts/client.ts'
 import type { ViewAction } from '../../../../contexts/project/contracts/client.ts'
 import { run } from '../../../../routes/functions/project/project-view/manage-views.functions'
 import { viewFields } from '../../../../contexts/project/contracts/operations/project-view/manage-views.contract'
 import { projectKeys } from '../query-keys'
-const viewFormSchema = v.object(viewFields)
+const viewFormSchema = v.required(v.object(viewFields))
 
 type Scope = { subject: string; ownerId: string; projectId: string }
 export function ViewForm({
   scope,
   current,
+  fields = [],
   onSaved,
   onDeleted,
 }: {
   scope: Scope
   current?: ProjectViewSummary
+  fields?: ProjectField[]
   onSaved?: (id: string) => void
   onDeleted?: () => void
 }) {
@@ -43,7 +48,20 @@ export function ViewForm({
       }
     },
   })
-  const defaultValues: { name: string; filter: string; sort: ProjectViewSummary['sort'] } = {
+  const groupFields = fields.filter((field) => field.kind === 'single-select')
+  const defaultValues: {
+    name: string
+    filter: string
+    sort: ProjectViewSummary['sort']
+    layout: 'table' | 'board'
+    groupFieldId: string | null
+  } = {
+    layout: current?.layout === 'board' ? 'board' : 'table',
+    groupFieldId:
+      current?.groupFieldId ??
+      groupFields.find((field) => field.role === 'status')?.id ??
+      groupFields[0]?.id ??
+      null,
     name: current?.name ?? '',
     filter: current?.filter ?? '',
     sort: current?.sort ?? 'source',
@@ -53,7 +71,11 @@ export function ViewForm({
     validators: { onSubmit: viewFormSchema },
     onSubmit: ({ value }) => {
       if (change.isPending) return
-      const fields = { projectId: scope.projectId, ...value }
+      const fields = {
+        projectId: scope.projectId,
+        ...value,
+        groupFieldId: value.layout === 'board' ? value.groupFieldId : null,
+      }
       change.mutate(
         current
           ? { action: 'update', ...fields, viewId: current.id, version: current.version }
@@ -86,6 +108,48 @@ export function ViewForm({
           </label>
         )}
       </form.Field>
+      <form.Field name="layout">
+        {(field) => (
+          <label>
+            {m.view_layout()}
+            <NativeSelect
+              value={field.state.value}
+              onChange={(event) =>
+                field.handleChange(event.target.value === 'board' ? 'board' : 'table')
+              }
+            >
+              <NativeSelectOption value="table">Table</NativeSelectOption>
+              <NativeSelectOption value="board" disabled={!groupFields.length}>
+                Board
+              </NativeSelectOption>
+            </NativeSelect>
+          </label>
+        )}
+      </form.Field>
+      <form.Subscribe selector={(state) => state.values.layout}>
+        {(layout) =>
+          layout === 'board' && (
+            <form.Field name="groupFieldId">
+              {(field) => (
+                <label>
+                  {m.group_field()}
+                  <NativeSelect
+                    value={field.state.value ?? ''}
+                    onChange={(event) => field.handleChange(event.target.value || null)}
+                  >
+                    <NativeSelectOption value="">{m.not_set()}</NativeSelectOption>
+                    {groupFields.map((group) => (
+                      <NativeSelectOption key={group.id} value={group.id}>
+                        {group.name}
+                      </NativeSelectOption>
+                    ))}
+                  </NativeSelect>
+                </label>
+              )}
+            </form.Field>
+          )
+        }
+      </form.Subscribe>
       <form.Field name="filter">
         {(field) => (
           <label>
@@ -125,7 +189,15 @@ export function ViewForm({
         )}
       </form.Field>
       <Button type="submit" disabled={change.isPending}>
-        {current ? m.save_view() : m.create_table_view()}
+        <form.Subscribe selector={(state) => state.values.layout}>
+          {(layout) =>
+            current
+              ? m.save_view()
+              : layout === 'board'
+                ? m.create_board_view()
+                : m.create_table_view()
+          }
+        </form.Subscribe>
       </Button>
       {current && (
         <Button

@@ -11,6 +11,7 @@ import {
   ProjectItems,
   ProjectSettings,
   ProjectTableView,
+  ProjectBoardView,
   RemoveProjectIssue,
   ViewForm,
   useProjectList,
@@ -259,6 +260,7 @@ export function ProjectViewOperations({ subject, ownerId, project, manage }: Pro
       {create && manage && (
         <ViewForm
           scope={scope}
+          fields={project.fields}
           onSaved={(id) => {
             setViewId(id)
             setCreate(false)
@@ -283,15 +285,26 @@ export function ProjectViewOperations({ subject, ownerId, project, manage }: Pro
               key={view.id + ':' + view.version}
               scope={scope}
               current={view}
+              fields={project.fields}
               onDeleted={() => setViewId('')}
             />
           )}
-          <ProjectTableView
-            items={project.items}
-            view={view}
-            renderItem={(item) => <span>{item.title}</span>}
-            fields={project.fields}
-          />
+          {view.layout === 'board' ? (
+            <ProjectBoardView
+              items={project.items}
+              view={view}
+              renderItem={(item) => <span>{item.title}</span>}
+              fields={project.fields}
+              fieldScope={manage ? scope : undefined}
+            />
+          ) : (
+            <ProjectTableView
+              items={project.items}
+              view={view}
+              renderItem={(item) => <span>{item.title}</span>}
+              fields={project.fields}
+            />
+          )}
         </>
       )}
     </div>

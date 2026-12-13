@@ -79,3 +79,5 @@ Project 提供群組設定所需的專案識別、Owner 與建立世代。 [群�
 ## 擴展與生效條件
 
 逐專案角色、個別 Project Grant、欄位及值的可寫範圍尚待核定。規劃操作在 Project 授權，來源 Issue 異動在 Repository 授權；跨域轉正保留兩端資格與原子提交。Todo 優先由來源 Issue 或既有 Project 規劃呈現，不為投影另造可變工作事實。
+
+Board 與 Table 共用已授權 Item 及欄位值；Board 設定引用同一 Project 內有效的單選欄位，未填值為獨立群組，群組移動使用既有欄位值命令。引用中的欄位不可退役，應先變更或刪除視圖。

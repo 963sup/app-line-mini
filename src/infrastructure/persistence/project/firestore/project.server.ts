@@ -529,6 +529,18 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               const next = changeFieldDefinition(current, command)
               if (!next) return false
               if (next === current) return true
+              if (command.action === 'delete') {
+                const views = await queryDocuments(transaction, project.collection('views'))
+                if (
+                  views.some(
+                    (view) =>
+                      !view.get('retired') &&
+                      view.get('layout') === 'board' &&
+                      view.get('groupFieldId') === command.fieldId,
+                  )
+                )
+                  return false
+              }
               if (command.action === 'update') {
                 const definitions = await queryDocuments(transaction, fields)
                 if (
@@ -596,29 +608,42 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               .doc(command.viewId)
             const current = (await transaction.get(reference)).data() as
               (Omit<ProjectViewSummary, 'id'> & { retired?: boolean }) | undefined
-            if (command.action === 'create') {
+            if (command.action !== 'delete') {
+              const layout = command.layout ?? current?.layout ?? 'table'
+              const groupFieldId =
+                layout === 'board' ? (command.groupFieldId ?? current?.groupFieldId) : null
+              if (layout !== 'table' && layout !== 'board') return false
+              if (layout === 'board') {
+                if (!groupFieldId) return false
+                const field = (
+                  await transaction.get(
+                    projects.doc(command.projectId).collection('fields').doc(groupFieldId),
+                  )
+                ).data() as ProjectFieldDefinition | undefined
+                if (!field || field.retired || field.kind !== 'single-select') return false
+              }
               const { name, filter, sort } = command
-              if (current)
-                return (
-                  !current.retired &&
-                  current.version === 1 &&
-                  current.name === name &&
-                  current.filter === filter &&
-                  current.sort === sort
-                )
-              transaction.create(reference, { layout: 'table', name, filter, sort, version: 1 })
-            } else {
-              if (!current || current.retired || current.version !== command.version) return false
-              const update =
-                command.action === 'delete'
-                  ? { retired: true }
-                  : {
-                      name: command.name,
-                      filter: command.filter,
-                      sort: command.sort,
-                    }
-              transaction.update(reference, { ...update, version: current.version + 1 })
+              const definition = { layout, groupFieldId, name, filter, sort }
+              if (command.action === 'create') {
+                if (current)
+                  return (
+                    !current.retired &&
+                    current.version === 1 &&
+                    current.name === name &&
+                    current.filter === filter &&
+                    current.sort === sort &&
+                    current.layout === layout &&
+                    (current.groupFieldId ?? null) === (groupFieldId ?? null)
+                  )
+                transaction.create(reference, { ...definition, version: 1 })
+              } else {
+                if (!current || current.retired || current.version !== command.version) return false
+                transaction.update(reference, { ...definition, version: current.version + 1 })
+              }
+              return true
             }
+            if (!current || current.retired || current.version !== command.version) return false
+            transaction.update(reference, { retired: true, version: current.version + 1 })
             return true
           },
         )

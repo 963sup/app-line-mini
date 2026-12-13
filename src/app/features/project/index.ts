@@ -22,3 +22,5 @@ export { changeProjectRepositoryLink } from './repository-link/change-project-re
 export { CreateProjectForm } from './project/create-project-form'
 export type { ProjectSettingsAction } from './project/project-settings'
 export { RemoveProjectIssue } from './project-item/remove-project-issue'
+
+export { ProjectBoardView } from './views/project-board-view'

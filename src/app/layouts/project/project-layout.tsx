@@ -67,6 +67,7 @@ function ProjectShell({
             <NewView
               key={project.id}
               scope={{ subject, ownerId, projectId: project.id }}
+              fields={project.fields}
               onSaved={onViewSaved}
             />
           ) : null,
@@ -79,10 +80,12 @@ function ProjectShell({
 
 function NewView({
   scope,
+  fields,
   onSaved,
 }: {
   scope: { subject: string; ownerId: string; projectId: string }
   onSaved: (id: string) => void
+  fields?: import('../../../contexts/project/contracts/client.ts').ProjectField[]
 }) {
   const [open, setOpen] = useState(false)
   return (
@@ -94,6 +97,7 @@ function NewView({
       <PopoverContent align="end" className="w-72 max-w-[calc(100vw-2rem)]">
         <ViewForm
           scope={scope}
+          fields={fields}
           onSaved={(id) => {
             setOpen(false)
             onSaved(id)

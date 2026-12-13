@@ -76,6 +76,7 @@ const project: v.GenericSchema<unknown, ProjectListEntry> = v.looseObject({
         id: v.string(),
         name: v.string(),
         layout: v.picklist(['table', 'board', 'roadmap']),
+        groupFieldId: v.optional(v.nullable(v.string())),
         filter: v.string(),
         sort: v.picklist(['source', 'asc', 'desc']),
         version: v.number(),

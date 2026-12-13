@@ -41,3 +41,46 @@ test('視圖定位、並行衝突、撤權及刪除不復活', async (t) => {
   assert.equal(await current(create), false)
   assert.equal((await store.list('organization:a', 'actor', 2))[0].views, undefined)
 })
+
+test('boards reference a live local single-select and keep versioned view identity', async (t) => {
+  const db = firestoreTest(t)
+  const store = firestoreProjects(db)
+  const scope = { ownerId: 'actor', ownerVersion: null }
+  await db.doc('users/actor').set({ displayName: 'actor' })
+  await store.create('actor', 'p', 'plan')
+  await db
+    .doc('projects/p/fields/date')
+    .set({ id: 'date', name: 'Date', kind: 'date', options: [] })
+  const write = store.writeView(scope)
+  const board = {
+    action: 'create',
+    projectId: 'p',
+    viewId: 'board',
+    name: 'Board',
+    layout: 'board',
+    groupFieldId: 'status',
+    filter: '',
+    sort: 'source',
+  } as const
+  assert.equal(await write({ ...board, groupFieldId: 'missing' }), false)
+  assert.equal(await write({ ...board, groupFieldId: 'date' }), false)
+  assert.equal(await write(board), true)
+  assert.equal(await write(board), true)
+  assert.equal(await write({ ...board, layout: 'table' }), false)
+  const [project] = await store.list('actor', 'actor')
+  assert.equal(project?.views?.[0]?.layout, 'board')
+  assert.equal(project?.views?.[0]?.groupFieldId, 'status')
+  const field = store.writeField('actor', scope)
+  const retire = {
+    action: 'delete',
+    projectId: 'p',
+    fieldId: 'status',
+    expectedVersion: 1,
+  } as const
+  assert.equal(await field(retire), false)
+  assert.equal(
+    await write({ ...board, action: 'update', version: 1, layout: 'table', groupFieldId: null }),
+    true,
+  )
+  assert.equal(await field(retire), true)
+})

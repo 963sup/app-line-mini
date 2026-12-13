@@ -8,6 +8,8 @@ const target = {
 }
 const version = v.pipe(v.number(), v.safeInteger(), v.minValue(1, '無效視圖版本'))
 export const viewFields = {
+  layout: v.optional(v.picklist(['table', 'board'])),
+  groupFieldId: v.optional(v.nullable(v.pipe(v.string(), v.regex(/^[a-z0-9-]{1,128}$/i)))),
   name: v.pipe(
     v.string(),
     v.maxLength(512, '視圖名稱過長'),
