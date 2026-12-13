@@ -16,7 +16,7 @@ export function RepositorySettingsPage({
   onTransfer,
   onDelete,
 }: {
-  panel?: 'access' | 'address'
+  panel?: 'access' | 'address' | 'integrations'
   navigation: ReactNode
   onTransfer: (destination: string) => Promise<void>
   onDelete: () => Promise<void>
@@ -38,6 +38,8 @@ export function RepositorySettingsPage({
     refreshProjects,
     refreshAfterTransfer,
   } = useRepositoryPageContext()
+  if (panel === 'integrations' && !ownerSettings)
+    return <p role="status">{m.cannot_manage_repository()}</p>
   if (!ownerSettings && (collaborationRole === 'maintain' || collaborationRole === 'admin'))
     return (
       <div>
@@ -81,7 +83,17 @@ export function RepositorySettingsPage({
     <div className="page-split">
       {navigation}
       <div className="repository-content grid min-w-0 gap-4">
-        {panel === 'access' ? (
+        {panel === 'integrations' ? (
+          <Suspense fallback={null}>
+            <LineGroupNotifications
+              key={JSON.stringify([subject, ownerId, repositoryId])}
+              id="line-group-settings"
+              resource={{ kind: 'Repository', id: repositoryId }}
+              subject={subject}
+              repositoryStatus={JSON.stringify([ownerId, archived, visibility?.visible])}
+            />
+          </Suspense>
+        ) : panel === 'access' ? (
           <>
             <h2>Manage access</h2>
             <NamedAccess
@@ -137,15 +149,6 @@ export function RepositorySettingsPage({
                 await refreshProjects()
               }}
             />
-            <Suspense fallback={null}>
-              <LineGroupNotifications
-                key={JSON.stringify([subject, ownerId, repositoryId])}
-                id="line-group-settings"
-                resource={{ kind: 'Repository', id: repositoryId }}
-                subject={subject}
-                repositoryStatus={JSON.stringify([ownerId, archived, visibility?.visible])}
-              />
-            </Suspense>
           </>
         )}
       </div>

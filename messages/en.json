@@ -1945,5 +1945,6 @@
   "insight_event_unit": "event",
   "insight_person_unit": "person",
   "insight_document_singular": "document",
-  "insight_commit_singular": "commit"
+  "insight_commit_singular": "commit",
+  "integrations_nav": "Integrations"
 }

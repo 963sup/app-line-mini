@@ -1,6 +1,6 @@
 import { isOrganizationSetting } from '../../../../app/pages/account/organization-settings-sections'
 import { ownerAccountLinks } from '../-owner-account-links'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { accountTabs } from '../-owner-account-sections'
 import { OwnerAccountPage } from '../../../../app/pages/account/owner-account-page'
 
@@ -11,6 +11,16 @@ export const Route = createFileRoute('/_mini-app/organizations/$organizationId/'
       ? { setting: raw.setting }
       : {}),
   }),
+  beforeLoad: ({ location, search, params }) => {
+    if (search.section === 'settings' && !search.setting && location.hash === 'line-group-settings')
+      throw redirect({
+        to: '/organizations/$organizationId',
+        params,
+        search: { ...search, setting: 'integrations' },
+        hash: '',
+        replace: true,
+      })
+  },
   component: RoutePage,
 })
 

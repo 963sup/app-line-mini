@@ -34,7 +34,7 @@ pnpm firebase:exec 'pnpm exec playwright test tests/e2e/line-group-notifications
 ## 使用者操作
 
 1. **前置條件**。使用同一 LINE 帳戶完成 1:1 註冊及 MINI App 登入。測試 Channel 已開啟 Bot 加入群組及 Webhook，並在群組加入 Bot。
-2. **選資源**。本人從 Profile 的 Settings 開啟「LINE 群組整合」。Enterprise 或 Organization Owner 從該帳戶的 Settings 開啟面板。Team 從所屬帳戶的團隊 Settings 進入。Project 與 Repository 分別從專案與儲存庫的 Settings 進入。 [實際頁面路徑與測試](../../tests/e2e/line-group-notifications.spec.ts)
+2. **選資源**。本人從 Profile 的 Settings → 集成 開啟「LINE 群組整合」。Enterprise 或 Organization Owner 從該帳戶的 Settings → 集成 開啟面板。Team 從所屬帳戶的團隊 Settings → 集成 進入；企業團隊由企業 Teams 選擇該團隊設定。Project 與 Repository 分別從專案與儲存庫的 Settings → 集成 進入。一般設定不掛載群組查詢；Playground 保留原具名操作。 [實際頁面路徑與測試](../../tests/e2e/line-group-notifications.spec.ts)
 3. **綁定**。在 LINE 以原生標註選取 Bot，送出「查詢群組 ID」。十分鐘內將回覆的 ID 貼到同一帳戶下的「LINE 群組 ID」，按「綁定群組」。每個資源配對需要新的查核。過期、已使用、帳戶不符或缺少管理權時不建立綁定。
 4. **啟用能力**。符合資格的組織儲存庫可切換「簽到簽退」。公開且未封存的組織儲存庫可切換「Issue 關閉通知」。其他範圍可綁定，當前沒有可執行能力。
 5. **執行與重讀**。在 LINE 群組原生標註 Bot 並輸入「簽到」或「簽退」。同一群組有多個可操作庫時，在指令後加 Repository ID。收到成功回覆後，到 Repository 的 Insights → Activity 讀回。若需要座標，從活動頁完成操作。

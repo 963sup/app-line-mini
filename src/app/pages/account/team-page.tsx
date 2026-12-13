@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { LineGroupNotifications } from '../../features/interaction'
-import type { ReactNode } from 'react'
+import { Suspense, type ReactNode } from 'react'
 import { TeamSettings } from '../../features/account'
 import { Members } from '../../features/iam'
 import { ProfileRepositories } from '../../features/repository'
@@ -11,14 +11,17 @@ export function TeamPage({
   id,
   teamId,
   teamPage,
+  setting,
   links,
 }: {
   id: string
   teamId: string
   teamPage: string
+  setting?: 'integrations'
   links: {
     parent: (name: string) => ReactNode
     sections: ReactNode
+    settings: ReactNode
     team: (team: { id: string; name: string }) => ReactNode
     manage: ReactNode
     repository: (repo: { id: string; name: string }) => ReactNode
@@ -60,14 +63,22 @@ export function TeamPage({
           <p>{m.no_visible_child_teams()}</p>
         ))}
       {teamPage === 'settings' && (
-        <>
-          <TeamSettings teams={teams} key={team.id} subject={miniApp.account.id} team={team} />
-          <LineGroupNotifications
-            key={`line-group-${team.id}`}
-            resource={{ kind: 'Team', id: team.id }}
-            subject={miniApp.account.id}
-          />
-        </>
+        <div className="page-split">
+          {links.settings}
+          <div className="grid min-w-0 gap-4">
+            {setting === 'integrations' ? (
+              <Suspense fallback={null}>
+                <LineGroupNotifications
+                  key={JSON.stringify([miniApp.account.id, team.id])}
+                  resource={{ kind: 'Team', id: team.id }}
+                  subject={miniApp.account.id}
+                />
+              </Suspense>
+            ) : (
+              <TeamSettings teams={teams} key={team.id} subject={miniApp.account.id} team={team} />
+            )}
+          </div>
+        </div>
       )}
       {teamPage === 'repositories' && (
         <ProfileRepositories

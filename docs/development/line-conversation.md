@@ -113,7 +113,7 @@ LIVE_CONVERSATION_AI=1 pnpm firebase:exec "pnpm exec playwright test tests/e2e/l
 
 ## 讓群組附件進入人工把關
 
-1. 在組織儲存庫的 Settings → LINE 群組整合完成綁定，確認畫面顯示該群組已啟用。先取得作者對原文保存、送往 OpenAI 解析及人工把關用途的授權，告知保留期限。
+1. 在組織儲存庫的 Settings → 集成 → LINE 群組整合完成綁定，確認畫面顯示該群組已啟用。先取得作者對原文保存、送往 OpenAI 解析及人工把關用途的授權，告知保留期限。
 2. 政策管理者以既有已登入的群組設定 API 啟用政策。沿用上方 `conversation-enable` 範例，加入 `"processAttachmentContent": true` 和 `"candidateTimeZone": "Asia/Taipei"`。單獨啟用 `collectAttachmentMetadata` 只登記附件供人工查閱。已有有效政策時回傳衝突；切勿為測試而停用擁有真實訊息的政策，停用會刪除快照。
 3. 配置具有 Messaging API 內容讀取能力的 `LINE_CHANNEL_ACCESS_TOKEN`、Webhook 驗簽用 `LINE_CHANNEL_SECRET`，以及可使用 Responses 和音訊轉錄的 `OPENAI_API_KEY`。圖像與 PDF 沿用 `OPENAI_VISION_MODEL`（預設 `gpt-4.1-mini`），音訊使用 `gpt-4o-mini-transcribe`。LINE Developers 的 Messaging API 頁面需開啟 Webhook redelivery，使暫時失敗的群組事件可再送達。 [取得 LINE 內容](https://developers.line.biz/en/reference/messaging-api/#get-content) · [Webhook 重送](https://developers.line.biz/en/docs/messaging-api/receiving-messages/#webhook-redelivery)
 4. 已授權作者在相同群組以一般文字提出行程，再傳圖片補充日期、TXT 檔補充負責人、語音更正日期。可辨識 PNG、JPEG、WebP、PDF，以及 WAV、MP3、MP4 容器的語音；純文字附件限 UTF-8 的 `.txt`。每次下載限 8 MiB，解析結果限 1,000 個 UTF-16 碼元。過長內容整筆排除，避免一段截斷文字變成完整交辦。

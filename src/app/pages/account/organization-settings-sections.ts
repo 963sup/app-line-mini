@@ -1,5 +1,6 @@
 export const organizationSettings = [
   'general',
+  'integrations',
   'role-management',
   'role-assignments',
   'repository-roles',

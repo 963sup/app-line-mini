@@ -255,8 +255,7 @@ export function PlaygroundCapabilities({
           <Link
             to="/repositories/$ownerId/$repositoryId/settings"
             params={repository}
-            search={search}
-            hash="line-group-settings"
+            search={{ ...search, panel: 'integrations' }}
           >
             {m.line_group_delivery_settings()}
           </Link>
@@ -267,15 +266,14 @@ export function PlaygroundCapabilities({
       name: 'Interaction',
       title: m.tool_line_group_interactions(),
       entries: [
-        <Link to="/profile" search={{ tab: 'settings' }} hash="line-group-settings">
+        <Link to="/profile" search={{ tab: 'settings', setting: 'integrations' }}>
           {m.personal_group_settings()}
         </Link>,
         organization && (
           <Link
             to="/organizations/$organizationId"
             params={organization}
-            search={{ ...search, section: 'settings' }}
-            hash="line-group-settings"
+            search={{ ...search, section: 'settings', setting: 'integrations' }}
           >
             {m.organization_group_settings()}
           </Link>
@@ -284,14 +282,22 @@ export function PlaygroundCapabilities({
           <Link
             to="/enterprises/$enterpriseId"
             params={enterprise}
-            search={{ workspace: enterpriseId, team: undefined, section: 'settings' }}
-            hash="line-group-settings"
+            search={{
+              workspace: enterpriseId,
+              team: undefined,
+              section: 'settings',
+              setting: 'integrations',
+            }}
           >
             {m.enterprise_group_settings()}
           </Link>
         ),
         project && (
-          <Link to="/projects/$ownerId/$projectNumber/settings" params={project} search={search}>
+          <Link
+            to="/projects/$ownerId/$projectNumber/settings"
+            params={project}
+            search={{ ...search, panel: 'integrations' }}
+          >
             {m.project_group_settings()}
           </Link>
         ),
@@ -299,8 +305,7 @@ export function PlaygroundCapabilities({
           <Link
             to="/repositories/$ownerId/$repositoryId/settings"
             params={repository}
-            search={search}
-            hash="line-group-settings"
+            search={{ ...search, panel: 'integrations' }}
           >
             {m.repository_group_channel()}
           </Link>

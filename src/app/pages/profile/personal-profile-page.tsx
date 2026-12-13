@@ -4,7 +4,7 @@ import {
   ProfileRepositoryOverview,
   type ProfileRepositoryLinks,
 } from './profile-repository-overview'
-import type { ComponentProps, ReactNode } from 'react'
+import { Suspense, type ComponentProps, type ReactNode } from 'react'
 import { LineGroupNotifications } from '../../features/interaction'
 import { SignOutButton } from '../../features/iam'
 import { RepositoryRows, ProfileStars } from '../../features/repository'
@@ -26,6 +26,7 @@ type ProfileProps = Pick<
 interface PersonalProfileNavigation {
   overviewLinks: ProfileRepositoryLinks
   navigation: ReactNode
+  settings: ReactNode
   achievementsLink: ReactNode
   renderFollowTab: (list: 'following' | 'followers', count: number | string) => ReactNode
   renderPerson: (
@@ -44,6 +45,7 @@ export default function PersonalProfilePage({
   account,
   refreshSession,
   tab,
+  setting,
   links,
   editStatus,
   dismissStatus,
@@ -57,6 +59,7 @@ export default function PersonalProfilePage({
     | 'stars'
     | 'achievements'
     | 'settings'
+  setting?: 'integrations'
   links: PersonalProfileNavigation
   editStatus?: boolean
   dismissStatus?: () => void
@@ -141,15 +144,25 @@ export default function PersonalProfilePage({
         ) : tab === 'achievements' ? (
           <Achievements uid={account.id} />
         ) : tab === 'settings' ? (
-          <section aria-label={m.personal_settings()} className="min-w-0 ui-panel">
+          <section className="min-w-0 grid gap-3">
             <h2 className="font-semibold">{m.account_settings()}</h2>
-            <SignOutButton />
-            <LineGroupNotifications
-              key={account.id}
-              id="line-group-settings"
-              resource={{ kind: 'User', id: account.id }}
-              subject={account.id}
-            />
+            <div className="page-split">
+              {links.settings}
+              <div className="grid min-w-0 gap-4">
+                {setting === 'integrations' ? (
+                  <Suspense fallback={null}>
+                    <LineGroupNotifications
+                      key={account.id}
+                      id="line-group-settings"
+                      resource={{ kind: 'User', id: account.id }}
+                      subject={account.id}
+                    />
+                  </Suspense>
+                ) : (
+                  <SignOutButton />
+                )}
+              </div>
+            </div>
           </section>
         ) : tab === 'stars' ? (
           <ProfileStars subject={account.id} {...links.stars} />

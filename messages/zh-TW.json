@@ -1945,5 +1945,6 @@
   "insight_event_unit": "次",
   "insight_person_unit": "人",
   "insight_document_singular": "份",
-  "insight_commit_singular": "筆"
+  "insight_commit_singular": "筆",
+  "integrations_nav": "集成"
 }

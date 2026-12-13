@@ -4,12 +4,13 @@ import MiniAppProfile from './personal-profile-page'
 
 export function CurrentProfilePage({
   tab,
+  setting,
   links,
   editStatus,
   dismissStatus,
 }: Pick<
   import('react').ComponentProps<typeof MiniAppProfile>,
-  'tab' | 'links' | 'editStatus' | 'dismissStatus'
+  'tab' | 'setting' | 'links' | 'editStatus' | 'dismissStatus'
 >) {
   const session = useMiniAppContext()
   if (!session) return null
@@ -19,6 +20,7 @@ export function CurrentProfilePage({
       <MiniAppProfile
         {...session}
         tab={tab}
+        setting={setting}
         links={links}
         editStatus={editStatus}
         dismissStatus={dismissStatus}

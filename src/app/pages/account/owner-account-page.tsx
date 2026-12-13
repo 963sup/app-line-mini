@@ -8,7 +8,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '../../../shadcn/compon
 import { AccessInvitations, Members } from '../../features/iam'
 import { useRefreshOwnerMembers } from '../../workflows/workspace'
 import { ProfileRepositories } from '../../features/repository'
-import type { ReactElement, ReactNode } from 'react'
+import { Suspense, type ReactElement, type ReactNode } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMiniAppContext } from '../../layouts/workspace/workspace-context'
 
@@ -32,11 +32,19 @@ export function OwnerAccountPage({
   selectTab,
   setting,
   renderSettingLink,
+  settingsNavigation,
+  teamSettings,
+  renderTeamSettingsLink,
+  teamSettingsNavigation,
 }: {
   id: string
   section?: string
   setting?: OrganizationSetting
   renderSettingLink?: (setting: OrganizationSetting) => ReactElement
+  settingsNavigation?: ReactNode
+  teamSettings?: string
+  renderTeamSettingsLink?: (teamId: string) => ReactNode
+  teamSettingsNavigation?: ReactNode
   people?: string
   kind: 'Organization' | 'Enterprise'
   links: OwnerAccountLinks
@@ -85,10 +93,7 @@ export function OwnerAccountPage({
                             teamId={team.id}
                             view="organizations"
                           />
-                          <LineGroupNotifications
-                            resource={{ kind: 'Team', id: team.id }}
-                            subject={miniApp.account.id}
-                          />
+                          {renderTeamSettingsLink?.(team.id)}
                         </details>
                       ) : own ? (
                         links.team(team)
@@ -132,14 +137,51 @@ export function OwnerAccountPage({
         teams={teams}
         onAccountChanged={() => refreshOwnerMembers(miniApp.account.id, id)}
       />
+    </>
+  )
+  const integrations = (
+    <Suspense fallback={null}>
       <LineGroupNotifications
-        key={'line-group-' + id}
+        key={JSON.stringify([miniApp.account.id, kind, id])}
         id="line-group-settings"
         resource={{ kind, id }}
         subject={miniApp.account.id}
       />
-    </>
+    </Suspense>
   )
+  const selectedTeam =
+    kind === 'Enterprise' && teamSettings
+      ? teams.find((team) => team.id === teamSettings && team.ownerAccountId === id)
+      : undefined
+  const enterpriseTeamPanel =
+    teamSettings && kind === 'Enterprise' ? (
+      selectedTeam ? (
+        <section className="grid gap-4">
+          <h2>{selectedTeam.name}</h2>
+          {teamSettingsNavigation}
+          {setting === 'integrations' ? (
+            <Suspense fallback={null}>
+              <LineGroupNotifications
+                key={JSON.stringify([miniApp.account.id, selectedTeam.id])}
+                resource={{ kind: 'Team', id: selectedTeam.id }}
+                subject={miniApp.account.id}
+              />
+            </Suspense>
+          ) : (
+            <AccountGovernance
+              accountId={id}
+              subject={miniApp.account.id}
+              teamId={selectedTeam.id}
+              view="organizations"
+            />
+          )}
+        </section>
+      ) : (
+        <p role="status">{m.team_unavailable()}</p>
+      )
+    ) : (
+      teamPanel
+    )
   return (
     <div className="grid min-w-0 gap-5">
       <header>
@@ -228,7 +270,7 @@ export function OwnerAccountPage({
             <OrganizationInsights id={id} subject={miniApp.account.id} />
           </TabsContent>
         )}
-        <TabsContent value="teams">{teamPanel}</TabsContent>
+        <TabsContent value="teams">{enterpriseTeamPanel}</TabsContent>
         <TabsContent value="people">
           {kind === 'Organization' && (
             <nav aria-label={m.permission_groups_nav()} className="resource-tabs">
@@ -298,9 +340,15 @@ export function OwnerAccountPage({
               setting={setting}
               renderLink={renderSettingLink}
               general={generalSettings}
+              integrations={integrations}
             />
           ) : (
-            generalSettings
+            <div className="page-split">
+              {settingsNavigation}
+              <div className="grid min-w-0 gap-4">
+                {setting === 'integrations' ? integrations : generalSettings}
+              </div>
+            </div>
           )}
         </TabsContent>
       </Tabs>

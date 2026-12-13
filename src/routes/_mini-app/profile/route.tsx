@@ -11,6 +11,7 @@ export const Route = createFileRoute('/_mini-app/profile')({
     sort?: string
     profile?: string
     status?: true
+    setting?: 'integrations'
     tab?:
       | 'overview'
       | 'repositories'
@@ -29,6 +30,7 @@ export const Route = createFileRoute('/_mini-app/profile')({
         .map((key) => [key, raw[key]]),
     ),
     status: raw.status === true ? true : undefined,
+    setting: raw.tab === 'settings' && raw.setting === 'integrations' ? 'integrations' : undefined,
     profile: isAccountId(raw.profile) ? raw.profile : undefined,
     tab:
       raw.tab === 'overview' ||
@@ -43,6 +45,19 @@ export const Route = createFileRoute('/_mini-app/profile')({
         : undefined,
   }),
   beforeLoad: ({ search, location }) => {
+    if (
+      !search.profile &&
+      location.pathname === '/profile' &&
+      search.tab === 'settings' &&
+      location.hash === 'line-group-settings' &&
+      !search.setting
+    )
+      throw redirect({
+        to: '/profile',
+        search: { ...search, setting: 'integrations' },
+        hash: '',
+        replace: true,
+      })
     if (search.profile) {
       const params = new URLSearchParams(location.searchStr)
       params.delete('profile')

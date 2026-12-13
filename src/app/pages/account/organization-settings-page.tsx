@@ -16,6 +16,7 @@ import { OrganizationRepositoryAccess } from '../../widgets/organization'
 import type { OrganizationSetting } from './organization-settings-sections'
 const settingLabels = {
   general: m.general_nav,
+  integrations: m.integrations_nav,
   'role-management': m.role_management_nav,
   'role-assignments': m.role_assignments_nav,
   'repository-roles': m.repository_roles_nav,
@@ -49,12 +50,14 @@ export function OrganizationSettingsPage({
   setting = 'general',
   renderLink,
   general,
+  integrations,
 }: {
   id: string
   subject: string
   setting?: OrganizationSetting
   renderLink: (setting: OrganizationSetting) => ReactElement
   general: ReactNode
+  integrations: ReactNode
 }) {
   function navigationLink(entry: OrganizationSetting, topLevel: boolean) {
     const active = entry === setting
@@ -99,6 +102,7 @@ export function OrganizationSettingsPage({
       >
         <NavigationMenuList className="flex-wrap justify-start gap-1">
           <NavigationMenuItem>{navigationLink('general', true)}</NavigationMenuItem>
+          <NavigationMenuItem>{navigationLink('integrations', true)}</NavigationMenuItem>
           {groupMenu(groups[0])}
           <NavigationMenuItem>{navigationLink('repository-roles', true)}</NavigationMenuItem>
           <NavigationMenuItem>{navigationLink('member-privileges', true)}</NavigationMenuItem>
@@ -116,6 +120,8 @@ export function OrganizationSettingsPage({
         </h2>
         {setting === 'general' ? (
           general
+        ) : setting === 'integrations' ? (
+          integrations
         ) : setting === 'role-management' ? (
           <dl className="grid gap-3 ui-panel-spacious text-sm">
             <div>

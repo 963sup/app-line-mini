@@ -400,8 +400,7 @@ function ToolsIndexRoute() {
               content: (
                 <Link
                   to="/profile"
-                  search={{ ...search, tab: 'settings' }}
-                  hash="line-group-settings"
+                  search={{ ...search, tab: 'settings', setting: 'integrations' }}
                   className={className}
                 >
                   {m.open_binding_settings()}
@@ -414,8 +413,7 @@ function ToolsIndexRoute() {
                 <Link
                   to="/organizations/$organizationId"
                   params={{ organizationId: org }}
-                  search={{ ...search, section: 'settings' }}
-                  hash="line-group-settings"
+                  search={{ ...search, section: 'settings', setting: 'integrations' }}
                   className={className}
                 >
                   {m.open_binding_settings()}
@@ -430,8 +428,7 @@ function ToolsIndexRoute() {
                 <Link
                   to="/enterprises/$enterpriseId"
                   params={{ enterpriseId: ent }}
-                  search={{ ...search, section: 'settings' }}
-                  hash="line-group-settings"
+                  search={{ ...search, section: 'settings', setting: 'integrations' }}
                   className={className}
                 >
                   {m.open_binding_settings()}
@@ -703,8 +700,8 @@ function RepositoryGroupSettingsLink({
         <Link
           to="/repositories/$ownerId/$repositoryId/settings"
           params={{ ownerId, repositoryId: selected.id }}
-          search={{ ...search, panel: undefined }}
-          hash="line-group-settings"
+          search={{ ...search, panel: 'integrations' }}
+
           className={buttonVariants({
             variant: 'outline',
             size: 'lg',

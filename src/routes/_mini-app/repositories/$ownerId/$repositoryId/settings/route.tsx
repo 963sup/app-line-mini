@@ -1,12 +1,22 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, Link, redirect } from '@tanstack/react-router'
 import { RepositorySettingsPage } from '../../../../../../app/pages/repository/repository-settings-page'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/settings')({
   validateSearch: (raw) => ({
     ...(raw.panel === 'access' && { panel: 'access' as const }),
     ...(raw.panel === 'address' && { panel: 'address' as const }),
+    ...(raw.panel === 'integrations' && { panel: 'integrations' as const }),
   }),
+  beforeLoad: ({ location, search }) => {
+    if (location.hash === 'line-group-settings' && search.panel !== 'integrations')
+      throw redirect({
+        to: '.',
+        search: { ...search, panel: 'integrations' },
+        replace: true,
+        hash: '',
+      })
+  },
   component: RoutePage,
 })
 
@@ -42,6 +52,13 @@ function RoutePage() {
             aria-current={panel === 'address' ? 'page' : undefined}
           >
             {m.address_field()}
+          </Link>
+          <Link
+            to="."
+            search={{ panel: 'integrations' }}
+            aria-current={panel === 'integrations' ? 'page' : undefined}
+          >
+            {m.integrations_nav()}
           </Link>
         </nav>
       }

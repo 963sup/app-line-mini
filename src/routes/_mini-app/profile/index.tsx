@@ -12,6 +12,7 @@ function RoutePage() {
   return (
     <CurrentProfilePage
       tab={tab}
+      setting={search.setting}
       editStatus={search.status}
       dismissStatus={() =>
         void navigate({ replace: true, search: (previous) => ({ ...previous, status: undefined }) })
@@ -37,6 +38,25 @@ function RoutePage() {
               {msg.settings()}
             </Link>
           </>
+        ),
+        settings: (
+          <nav aria-label={msg.personal_settings()} className="page-subnav">
+            <Link
+              to="/profile"
+              search={{ workspace, team, tab: 'settings' }}
+              activeOptions={{ exact: true, explicitUndefined: true }}
+              aria-current={!search.setting ? 'page' : undefined}
+            >
+              {msg.general_nav()}
+            </Link>
+            <Link
+              to="/profile"
+              search={{ workspace, team, tab: 'settings', setting: 'integrations' }}
+              aria-current={search.setting === 'integrations' ? 'page' : undefined}
+            >
+              {msg.integrations_nav()}
+            </Link>
+          </nav>
         ),
         achievementsLink: (
           <Link to="/profile" search={{ tab: 'achievements' }}>

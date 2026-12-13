@@ -80,9 +80,10 @@ async function boundRepository({
     const binding = page.getByRole('region', { name: '儲存庫 LINE 群組綁定', exact: true })
     await binding.getByLabel('目標儲存庫').selectOption(repositoryId)
     await binding.getByRole('link', { name: '儲存庫 LINE 群組設定', exact: true }).click()
-    await expect(page).toHaveURL((url) => url.hash === '#line-group-settings')
+    await expect(page).toHaveURL((url) => url.searchParams.get('panel') === 'integrations')
   } else {
-    await page.goto(repositoryPath + '/settings')
+    await page.goto(repositoryPath + '/settings#line-group-settings')
+    await expect(page).toHaveURL((url) => url.searchParams.get('panel') === 'integrations')
   }
   const panel = page.getByRole('heading', { name: 'LINE 群組整合' }).locator('..')
   // 冷啟動需先載入設定路由，再驗證初始綁定狀態。
@@ -190,7 +191,7 @@ test('Repository 設定啟用 LINE 簽到簽退，從活動頁重讀結果', asy
   await expect(page.getByRole('button', { name: '簽退', exact: true })).toBeDisabled()
   await expect(page.getByRole('row')).toHaveCount(2)
 
-  await page.goto(repositoryPath + '/settings')
+  await page.goto(repositoryPath + '/settings?panel=integrations')
   const bindingSwitch = panel.getByRole('switch', { name: '啟用群組' })
   await bindingSwitch.click()
   await expect(panel.getByText('已停用', { exact: true })).toBeVisible()
@@ -198,7 +199,7 @@ test('Repository 設定啟用 LINE 簽到簽退，從活動頁重讀結果', asy
   await expect(panel.getByText('未綁定', { exact: true })).toBeVisible()
 })
 
-test('六種資源共用 LINE 綁定生命週期與當前授權', async ({ page, request, baseURL }) => {
+test('六種資源的集成子頁共用 LINE 綁定生命週期與當前授權', async ({ page, request, baseURL }) => {
   test.setTimeout(180_000)
   const origin = new URL(baseURL!).origin
   const headers = { origin }
@@ -231,6 +232,14 @@ test('六種資源共用 LINE 綁定生命週期與當前授權', async ({ page,
     name: '群組團隊',
     expectedVersion: 2,
   })
+  const enterpriseTeam = enterprise + '/' + crypto.randomUUID()
+  await post('account/manage-teams', {
+    action: 'create',
+    accountId: enterprise,
+    teamId: enterpriseTeam,
+    name: '群組企業團隊',
+    expectedVersion: 1,
+  })
   const groupId = 'C' + crypto.randomUUID().replaceAll('-', '')
   const organizationPath = '/organizations/' + encodeURIComponent(organization)
   const { project } = await post('project/create-project', {
@@ -255,6 +264,15 @@ test('六種資源共用 LINE 綁定生命週期與當前授權', async ({ page,
     },
     { kind: 'Team', id: team, path: organizationPath + '/teams/' + teamSlug + '/settings' },
     {
+      kind: 'Team',
+      id: enterpriseTeam,
+      path:
+        '/enterprises/' +
+        encodeURIComponent(enterprise) +
+        '?section=teams&teamSettings=' +
+        encodeURIComponent(enterpriseTeam),
+    },
+    {
       kind: 'Project',
       id: project.id,
       path: '/projects/' + encodeURIComponent(organization) + '/' + project.number + '/settings',
@@ -275,8 +293,57 @@ test('六種資源共用 LINE 綁定生命週期與當前授權', async ({ page,
         })
       ).ok(),
     ).toBe(true)
-    await page.goto(path)
+    const groupRequests: string[] = []
+    const record = (request: import('@playwright/test').Request) => {
+      if (request.url().endsWith('/api/line/group-notifications') && request.method() === 'POST')
+        groupRequests.push(request.postDataJSON()?.action)
+    }
+    page.on('request', record)
+    const mobile = resource.kind === 'Team' || resource.kind === 'Repository'
+    await page.setViewportSize({ width: mobile ? 390 : 1280, height: 844 })
+    if (resource.id === enterpriseTeam) {
+      await page.goto('/enterprises/' + encodeURIComponent(enterprise) + '?section=teams')
+      const teamEntry = page
+        .getByRole('region', { name: '團隊', exact: true })
+        .locator('details')
+        .filter({ has: page.locator('summary', { hasText: '群組企業團隊' }) })
+      await teamEntry.locator('summary').click()
+      await teamEntry.getByRole('link', { name: '設定', exact: true }).click()
+      await expect(page).toHaveURL((url) => url.searchParams.get('teamSettings') === enterpriseTeam)
+    } else {
+      await page.goto(path)
+    }
+    const integration = page.getByRole('link', { name: '集成', exact: true })
+    await expect(integration).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'LINE 群組整合' })).toHaveCount(0)
+    expect(groupRequests).not.toContain('inspect')
+    await integration.click()
+    await expect(integration).toHaveAttribute('aria-current', 'page')
+    await expect(page.getByRole('heading', { name: 'LINE 群組整合' })).toBeVisible()
+    await expect.poll(() => groupRequests.includes('inspect')).toBe(true)
+    page.off('request', record)
+    const integrationUrl = page.url()
+    await page.goBack()
+    await expect(page.getByRole('heading', { name: 'LINE 群組整合' })).toHaveCount(0)
+    await page.goto(integrationUrl)
+    await expect(integration).toHaveAttribute('aria-current', 'page')
+    if (
+      resource.kind === 'User' ||
+      resource.kind === 'Organization' ||
+      resource.kind === 'Enterprise'
+    ) {
+      await page.goto(path + '#line-group-settings')
+      await expect(page).toHaveURL((url) => url.searchParams.get('setting') === 'integrations')
+    }
     const panel = page.getByRole('heading', { name: 'LINE 群組整合' }).locator('..')
+    await expect(panel).toBeVisible()
+    if (mobile) {
+      await expect
+        .poll(() =>
+          panel.evaluate((element) => element.getBoundingClientRect().right <= innerWidth + 1),
+        )
+        .toBe(true)
+    }
     await panel.getByLabel('LINE 群組 ID').fill(groupId)
     await panel.getByRole('button', { name: '綁定群組' }).click()
     await expect(panel.getByText(groupId, { exact: true })).toBeVisible()
@@ -323,7 +390,11 @@ test('六種資源共用 LINE 綁定生命週期與當前授權', async ({ page,
     } else {
       const owner = db
         .collection('accounts')
-        .doc(resource.kind === 'Enterprise' ? enterprise : organization)
+        .doc(
+          resource.kind === 'Enterprise' || resource.id === enterpriseTeam
+            ? enterprise
+            : organization,
+        )
       const owners = (await owner.get()).get('directOwners')
       await owner.update({ directOwners: [] })
       try {
@@ -344,7 +415,9 @@ test('六種資源共用 LINE 綁定生命週期與當前授權', async ({ page,
       Enterprise: 'accounts',
       Organization: 'accounts',
     }[resource.kind]
-    const ref = db.collection(collection).doc(resource.kind === 'Team' ? organization : resource.id)
+    const ref = db
+      .collection(collection)
+      .doc(resource.kind === 'Team' ? resource.id.split('/')[0] : resource.id)
     const before = (await ref.get()).data()!
     if (resource.kind === 'Team') await ref.update({ teams: [] })
     else await ref.delete()
