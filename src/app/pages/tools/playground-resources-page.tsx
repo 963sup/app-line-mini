@@ -888,7 +888,20 @@ function directGroups(session: PlaygroundSession): ToolGroup[] {
         ),
         panel(
           '討論',
-          ['建立', '查閱', '留言', '分類', '設定答案', '清除答案', '關閉', '重開', '建立 Issue'],
+          [
+            '建立',
+            '查閱',
+            '留言',
+            '分類',
+            '設定答案',
+            '清除答案',
+            '關閉',
+            '重開',
+            '建立 Issue',
+            '公告修訂',
+            '公告撤回',
+            '公告已讀',
+          ],
           repo((selection) => <DiscussionOperations selection={selection} />),
         ),
         panel(

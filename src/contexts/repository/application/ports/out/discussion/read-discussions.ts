@@ -33,6 +33,8 @@ export type DiscussionComment = {
 
 export type DiscussionDetail = DiscussionSummary & {
   body: string
+  /** Present only for a currently published announcement. */
+  announcement?: { version: number; ownerGeneration: number }
   question: boolean
   answerId: string | null
   mentionedUserIds?: string[]

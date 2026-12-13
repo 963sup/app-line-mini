@@ -33,6 +33,7 @@ export {
   canPostDiscussionComment,
   canReactToDiscussionComment,
   changeDiscussion,
+  changeDiscussionAnnouncement,
   changeDiscussionComment,
   initialDiscussionState,
 } from '../domain/discussion/discussion.ts'

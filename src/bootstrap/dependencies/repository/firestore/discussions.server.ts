@@ -1,4 +1,7 @@
-import { firestoreDiscussions as sourceFirestoreDiscussions } from '../../../../infrastructure/persistence/repository/firestore/discussions.server.ts'
+import {
+  readDiscussionAnnouncement,
+  firestoreDiscussions as sourceFirestoreDiscussions,
+} from '../../../../infrastructure/persistence/repository/firestore/discussions.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 import { readableMentions } from './readable-mentions.server.ts'
 import { collaborationRoutes } from '../../../events/repository-collaboration-routes.ts'
@@ -12,4 +15,10 @@ export const firestoreDiscussions = sourceFirestoreDiscussions.bind(
   readableMentions,
   firestoreIssues,
   firestoreEventPublisher(collaborationRoutes),
+)
+
+/** Repository owns the source revision and current disclosure eligibility. */
+export const readPublishedDiscussionAnnouncement = readDiscussionAnnouncement.bind(
+  undefined,
+  firestoreRepositories,
 )

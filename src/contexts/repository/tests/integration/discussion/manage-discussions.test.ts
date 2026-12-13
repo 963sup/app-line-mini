@@ -1,5 +1,14 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import * as v from 'valibot'
+import { contract as manageContract } from '../../../contracts/operations/discussion/manage-discussions.contract.ts'
+import { discussionAnnouncementReadForActor } from '../../../../../bootstrap/operations/notification/inbox/discussion-announcement-read.server.ts'
+import {
+  firestoreUnitOfWork,
+  readFirestoreSnapshot,
+} from '../../../../../infrastructure/integrations/firebase/admin/firestore/unit-of-work.server.ts'
+import { firestoreRepositoryContentPage } from '../../../../../bootstrap/dependencies/repository/firestore/resource-page.server.ts'
+import { readPublishedDiscussionAnnouncement } from '../../../../../bootstrap/dependencies/repository/firestore/discussions.server.ts'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreClassifications } from '../../../../../bootstrap/dependencies/repository/firestore/classifications.server.ts'
 import { firestoreDiscussions } from '../../../../../bootstrap/dependencies/repository/firestore/discussions.server.ts'
@@ -272,4 +281,141 @@ test('announcement category restricts publishing but permits ordinary authorized
   )
   await db.doc('accounts/organization:a').update({ version: 2, directOwners: [] })
   assert.equal(await admin({ ...publish, id: 'new' }), false)
+})
+
+test('announcement revisions, recipient read receipts and withdrawal retain independent source semantics', async (t) => {
+  const db = firestoreTest(t),
+    work = firestoreUnitOfWork(db)
+  const repositoryId = 'r',
+    ownerId = 'organization:a'
+  const scope = { repositoryId, ownerId, subject: 'u', ownerVersion: 1, ownerGeneration: 0 }
+  await db.doc('accounts/' + ownerId).set({ version: 1, members: ['u', 'm'], directOwners: ['u'] })
+  for (const id of ['u', 'm', 'outsider']) await db.doc('users/' + id).set({ displayName: id })
+  const repo = db.doc('repositories/' + repositoryId)
+  await repo.set({ ownerId, name: 'Repo', nameKey: 'repo', archived: false, ownerGeneration: 0 })
+  const owner = firestoreDiscussions(db, scope)
+  const reader = firestoreDiscussions(db, { ...scope, subject: 'm' })
+  const categoryId = crypto.randomUUID(),
+    id = crypto.randomUUID()
+  const create = {
+    action: 'create-category' as const,
+    id: categoryId,
+    format: 'announcement' as const,
+    name: 'News',
+  }
+  assert.equal(v.parse(manageContract.input, { ...scope, ...create }).action, 'create-category')
+  assert.equal(await owner.submit(create), true)
+  const publish = { action: 'start' as const, id, categoryId, title: 'Release', body: 'First' }
+  assert.equal(await reader.submit(publish), false)
+  assert.equal(await owner.submit(publish), true)
+  assert.deepEqual((await reader.reader.detail(1))?.announcement, {
+    version: 1,
+    ownerGeneration: 0,
+  })
+  const input = {
+    subject: 'm',
+    repositoryId,
+    discussionId: id,
+    ownerGeneration: 0,
+    version: 1,
+    action: 'read' as const,
+  }
+  const read = (change: Partial<typeof input> = {}) =>
+    discussionAnnouncementReadForActor({ subject: 'm' }, { ...input, ...change }, work)
+  const mark = (version: number) =>
+    discussionAnnouncementReadForActor(
+      { subject: 'm' },
+      { ...input, action: 'mark', version },
+      work,
+    )
+  assert.deepEqual(await read(), { status: 'ok', read: false })
+  assert.deepEqual(await mark(1), { status: 'ok', read: true })
+  assert.deepEqual(await mark(1), { status: 'ok', read: true })
+  assert.deepEqual(
+    await discussionAnnouncementReadForActor({ subject: 'u' }, { ...input, subject: 'u' }, work),
+    { status: 'ok', read: false },
+  )
+  assert.deepEqual(
+    await discussionAnnouncementReadForActor(
+      { subject: 'outsider' },
+      { ...input, subject: 'outsider' },
+      work,
+    ),
+    { status: 'not-found' },
+  )
+  assert.equal(await owner.submit({ action: 'close', discussionId: id, version: 1 }), true)
+  assert.deepEqual(await read(), { status: 'ok', read: true })
+  assert.equal(await owner.submit({ action: 'reopen', discussionId: id, version: 2 }), true)
+  const revision = {
+    action: 'revise-announcement' as const,
+    discussionId: id,
+    version: 1,
+    title: 'Release 2',
+    body: 'Second',
+  }
+  assert.equal(v.parse(manageContract.input, { ...scope, ...revision }).action, revision.action)
+  assert.equal(await reader.submit(revision), false)
+  assert.deepEqual((await Promise.all([owner.submit(revision), owner.submit(revision)])).sort(), [
+    false,
+    true,
+  ])
+  assert.equal(await owner.submit(publish), true)
+  assert.equal((await reader.reader.detail(1))?.body, 'Second')
+  assert.equal((await reader.reader.detail(1))?.version, 3)
+  assert.deepEqual(await read(), { status: 'conflict' })
+  assert.deepEqual(await mark(1), { status: 'conflict' })
+  assert.deepEqual(await read({ version: 2 }), { status: 'ok', read: false })
+  assert.deepEqual(await mark(2), { status: 'ok', read: true })
+  // A transfer resets receipt identity without rewriting the published record.
+  await repo.update({ ownerGeneration: 1 })
+  assert.deepEqual(await read({ version: 2 }), { status: 'conflict' })
+  assert.deepEqual(await read({ version: 2, ownerGeneration: 1 }), { status: 'ok', read: false })
+  assert.equal(
+    await owner.submit({ action: 'withdraw-announcement', discussionId: id, version: 2 }),
+    false,
+  )
+  const current = firestoreDiscussions(db, { ...scope, ownerGeneration: 1 })
+  await repo.update({ archived: true })
+  assert.equal(
+    await current.submit({ action: 'withdraw-announcement', discussionId: id, version: 2 }),
+    false,
+  )
+  await repo.update({ archived: false })
+  assert.equal(
+    await current.submit({ action: 'withdraw-announcement', discussionId: id, version: 1 }),
+    false,
+  )
+  assert.equal(
+    await current.submit({ action: 'withdraw-announcement', discussionId: id, version: 2 }),
+    true,
+  )
+  assert.equal(await current.submit(publish), false)
+  assert.equal(
+    await current.submit({
+      action: 'comment',
+      discussionId: id,
+      id: crypto.randomUUID(),
+      body: 'Late',
+    }),
+    false,
+  )
+  assert.equal(await current.reader.detail(1), undefined)
+  assert.deepEqual(await current.reader.list(), [])
+  assert.deepEqual(await read({ version: 2, ownerGeneration: 1 }), { status: 'not-found' })
+  assert.equal(
+    await readFirestoreSnapshot(db, (tx) =>
+      readPublishedDiscussionAnnouncement(tx, 'm', repositoryId, id),
+    ),
+    undefined,
+  )
+  const page = await firestoreRepositoryContentPage(db, {
+    kind: 'discussion',
+    subject: 'm',
+    ownerId,
+    repositoryId,
+    assigned: false,
+    limit: 20,
+  })
+  assert.deepEqual(page, [{ id, number: 0, title: '', closed: true, withdrawn: true }])
+  assert.equal((await db.doc('discussions/' + id).get()).get('announcementVersion'), 3)
 })

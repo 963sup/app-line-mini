@@ -26,6 +26,7 @@ import {
   collaborationEvent,
   canReactToDiscussionComment,
   changeDiscussion,
+  changeDiscussionAnnouncement,
   changeDiscussionComment,
   initialDiscussionState,
   retainCommentHistory,
@@ -53,6 +54,9 @@ type Discussion = Omit<DiscussionSummary, 'id'> & {
   createdAt?: number
   mentionedUserIds?: string[]
   collaborationRevision?: number
+  announcementVersion?: number
+  announcementWithdrawnAt?: number
+  announcementCreationHash?: string
 }
 type Category = Omit<DiscussionCategory, 'id'> & { repositoryId: string }
 
@@ -101,6 +105,7 @@ export function firestoreDiscussions(
             discussions.where('repositoryId', '==', repositoryId),
           )
           return result.docs
+            .filter((doc) => doc.get('announcementWithdrawnAt') === undefined)
             .map((doc) => {
               const { number, title, categoryId, closed, version, lastActivityAt } =
                 doc.data() as Discussion
@@ -116,7 +121,8 @@ export function firestoreDiscussions(
       runFirestoreTransaction(
         db,
         async (transaction) => {
-          if (!(await repositories.scope(transaction, scope, 'read'))) return undefined
+          const repo = await repositories.scope(transaction, scope, 'read')
+          if (!repo) return undefined
           const result = await transaction.get(
             discussions
               .where('repositoryId', '==', repositoryId)
@@ -124,12 +130,13 @@ export function firestoreDiscussions(
               .limit(1),
           )
           const doc = result.docs[0]
-          if (!doc) return undefined
+          if (!doc || doc.get('announcementWithdrawnAt') !== undefined) return undefined
           const { title, categoryId, closed, version, body, question, answerId, mentionedUserIds } =
             doc.data() as Discussion
-          const [entries, linkedIssues] = await Promise.all([
+          const [entries, linkedIssues, category] = await Promise.all([
             transaction.get(doc.ref.collection('comments')),
             transaction.get(db.collection('issues').where('sourceDiscussionId', '==', doc.id)),
+            transaction.get(categories.doc(categoryId)),
           ])
           return {
             id: doc.id,
@@ -139,6 +146,15 @@ export function firestoreDiscussions(
             version,
             number,
             body,
+            ...(category.get('repositoryId') === repositoryId &&
+            category.get('format') === 'announcement'
+              ? {
+                  announcement: {
+                    version: doc.get('announcementVersion') ?? 1,
+                    ownerGeneration: repo.ownerGeneration ?? 0,
+                  },
+                }
+              : {}),
             question,
             answerId,
             ...(mentionedUserIds ? { mentionedUserIds } : {}),
@@ -246,13 +262,16 @@ export function firestoreDiscussions(
         // Announcements require current repository write access; comments retain ordinary read access.
         if (format === 'announcement' && !(await repositories.scope(transaction, scope, 'write')))
           return false
+        const intentHash = bodyHash(JSON.stringify([title, body]))
         if (record.exists)
           return (
+            record.get('announcementWithdrawnAt') === undefined &&
             record.get('repositoryId') === repositoryId &&
             record.get('categoryId') === categoryId &&
             record.get('authorId') === subject &&
-            record.get('title') === title &&
-            record.get('body') === body
+            (format === 'announcement' && record.get('announcementCreationHash') !== undefined
+              ? record.get('announcementCreationHash') === intentHash
+              : record.get('title') === title && record.get('body') === body)
           )
         const number = Number(numbered.get('last') ?? 0) + 1
         const mentionedUserIds = await readableMentions(db, transaction, repositoryId, body)
@@ -270,6 +289,9 @@ export function firestoreDiscussions(
           collaborationRevision: 1,
           lastActivityAt: now,
           ...initialDiscussionState(format),
+          ...(format === 'announcement'
+            ? { announcementVersion: 1, announcementCreationHash: intentHash }
+            : {}),
         } satisfies Discussion)
         return publish(
           transaction,
@@ -289,7 +311,32 @@ export function firestoreDiscussions(
       }
       const reference = discussions.doc(command.discussionId)
       const current = (await transaction.get(reference)).data() as Discussion | undefined
-      if (current?.repositoryId !== repositoryId) return false
+      if (current?.repositoryId !== repositoryId || current.announcementWithdrawnAt !== undefined)
+        return false
+      if (command.action === 'revise-announcement' || command.action === 'withdraw-announcement') {
+        const category = await transaction.get(categories.doc(current.categoryId))
+        if (
+          category.get('repositoryId') !== repositoryId ||
+          category.get('format') !== 'announcement'
+        )
+          return false
+        const now = Date.now()
+        const patch = changeDiscussionAnnouncement(current, command, now)
+        if (!patch) return false
+        const mentionedUserIds =
+          command.action === 'revise-announcement'
+            ? await readableMentions(db, transaction, repositoryId, command.body)
+            : []
+        transaction.update(reference, {
+          ...patch,
+          mentionedUserIds,
+          announcementCreationHash:
+            current.announcementCreationHash ??
+            bodyHash(JSON.stringify([current.title, current.body])),
+          lastActivityAt: Math.max(now, current.lastActivityAt ?? 0),
+        })
+        return true
+      }
       if (command.action === 'create-issue') {
         const id = stableTupleKey([
           'discussion-issue',
@@ -470,7 +517,8 @@ export async function readDiscussionNotificationSource(
   const repo = await firestoreRepositories(db).readable(repositoryId, subject, transaction)
   if (!repo) return undefined
   const doc = await transaction.get(db.collection('discussions').doc(resourceId))
-  if (doc.get('repositoryId') !== repositoryId) return undefined
+  if (doc.get('repositoryId') !== repositoryId || doc.get('announcementWithdrawnAt') !== undefined)
+    return undefined
   return {
     repositoryId,
     ownerId: repo.ownerId,
@@ -489,7 +537,12 @@ export async function readDiscussionParticipantPage(
 ) {
   const { db, transaction } = firestoreTransaction(scope)
   const ref = db.collection('discussions').doc(resourceId)
-  if ((await transaction.get(ref)).get('repositoryId') !== repositoryId) return { recipients: [] }
+  const discussion = await transaction.get(ref)
+  if (
+    discussion.get('repositoryId') !== repositoryId ||
+    discussion.get('announcementWithdrawnAt') !== undefined
+  )
+    return { recipients: [] }
   const query = ref.collection('comments').orderBy('__name__').limit(20)
   const page = await transaction.get(after ? query.startAfter(after) : query)
   return {
@@ -503,5 +556,36 @@ export async function readDiscussionParticipantPage(
         : [],
     ),
     ...(page.size === 20 ? { next: page.docs.at(-1)!.id } : {}),
+  }
+}
+
+/** Source capability for Notification: resolve the published revision under the current recipient's full read permission. */
+export async function readDiscussionAnnouncement(
+  firestoreRepositories: RepositoryProvider,
+  scope: TransactionScope,
+  subject: string,
+  repositoryId: string,
+  id: string,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const repo = await firestoreRepositories(db).readable(repositoryId, subject, transaction)
+  if (!repo) return undefined
+  const record = await transaction.get(db.collection('discussions').doc(id))
+  if (
+    record.get('repositoryId') !== repositoryId ||
+    record.get('announcementWithdrawnAt') !== undefined
+  )
+    return undefined
+  const categoryId = record.get('categoryId')
+  if (typeof categoryId !== 'string' || !categoryId) return undefined
+  const category = await transaction.get(db.collection('discussionCategories').doc(categoryId))
+  if (category.get('repositoryId') !== repositoryId || category.get('format') !== 'announcement')
+    return undefined
+  return {
+    ownerId: repo.ownerId,
+    repositoryId,
+    id,
+    ownerGeneration: repo.ownerGeneration ?? 0,
+    version: (record.get('announcementVersion') ?? 1) as number,
   }
 }

@@ -82,3 +82,30 @@ export function canReactToDiscussionComment(
 ) {
   return !discussion.closed && !current.deleted
 }
+
+/** Publication revision is independent of conversation close/reopen and comment versions. */
+export type DiscussionAnnouncementChange =
+  | { action: 'revise-announcement'; version: number; title: string; body: string }
+  | { action: 'withdraw-announcement'; version: number }
+
+/** Only the current published version may change. Withdrawal is terminal. */
+export function changeDiscussionAnnouncement(
+  current: {
+    title: string
+    body: string
+    announcementVersion?: number
+    announcementWithdrawnAt?: number
+  },
+  command: DiscussionAnnouncementChange,
+  now: number,
+) {
+  const version = current.announcementVersion ?? 1
+  if (current.announcementWithdrawnAt !== undefined || version !== command.version) return
+  if (command.action === 'withdraw-announcement') {
+    return { announcementVersion: version + 1, announcementWithdrawnAt: now }
+  }
+  const title = command.title.trim(),
+    body = command.body.trim()
+  if (!title || title.length > 256 || !body || body.length > 8192) return
+  return { title, body, announcementVersion: version + 1 }
+}

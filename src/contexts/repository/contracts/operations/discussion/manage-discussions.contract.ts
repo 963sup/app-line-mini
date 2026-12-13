@@ -47,7 +47,7 @@ const actions = {
         ...scope,
         id,
         name: v.string(),
-        format: v.picklist(['question', 'open']),
+        format: v.picklist(['question', 'open', 'announcement']),
         action: v.literal('create-category'),
       },
       parseManageDiscussionsInput,
@@ -128,6 +128,25 @@ const actions = {
       parseManageDiscussionsInput,
     ),
   },
+  'revise-announcement': {
+    operationId: 'repository.discussionAnnouncement.revise',
+    input: parsedResourceInput(
+      {
+        ...versionedDiscussion,
+        action: v.literal('revise-announcement'),
+        title: v.string(),
+        body: v.string(),
+      },
+      parseManageDiscussionsInput,
+    ),
+  },
+  'withdraw-announcement': {
+    operationId: 'repository.discussionAnnouncement.withdraw',
+    input: parsedResourceInput(
+      { ...versionedDiscussion, action: v.literal('withdraw-announcement') },
+      parseManageDiscussionsInput,
+    ),
+  },
   answer: {
     operationId: 'repository.discussionAnswer.set',
     input: parsedResourceInput(
@@ -184,6 +203,8 @@ export const contract = {
     actions['moderate-comment'].input,
     actions['add-reaction'].input,
     actions['remove-reaction'].input,
+    actions['revise-announcement'].input,
+    actions['withdraw-announcement'].input,
     actions.answer.input,
     actions['clear-answer'].input,
     actions.close.input,

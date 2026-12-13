@@ -1,5 +1,6 @@
 import type {
   DiscussionChange,
+  DiscussionAnnouncementChange,
   DiscussionCommentChange,
 } from '../../../../domain/discussion/discussion.ts'
 
@@ -19,4 +20,5 @@ export type DiscussionCommand =
   | (DiscussionCommentChange & { discussionId: string })
   | (CommentReactionChange & { discussionId: string })
   | (DiscussionChange & { discussionId: string })
+  | (DiscussionAnnouncementChange & { discussionId: string })
 export type SubmitDiscussion = (command: DiscussionCommand) => Promise<boolean>

@@ -23,6 +23,7 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { run as read } from '../../../../routes/functions/repository/discussion/read-discussions.functions'
 import { run as write } from '../../../../routes/functions/repository/discussion/manage-discussions.functions'
+import { run as announcementReceipt } from '../../../../routes/functions/notification/inbox/discussion-announcement-read.functions'
 import type { DiscussionCommand } from '../../../../contexts/repository/contracts/client.ts'
 type DiscussionFilters = {
   category?: string
@@ -67,6 +68,55 @@ function DiscussionFormPanel({
         })}
       </CollapsibleContent>
     </Collapsible>
+  )
+}
+
+function AnnouncementReceipt({
+  scope,
+  discussionId,
+  announcement,
+}: {
+  scope: Scope
+  discussionId: string
+  announcement: { version: number; ownerGeneration: number }
+}) {
+  const cache = useQueryClient()
+  const data = { ...scope, discussionId, ...announcement }
+  const queryKey = ['notification.discussionAnnouncementRead', data] as const
+  const query = useQuery({
+    queryKey,
+    queryFn: async () => {
+      const result = await announcementReceipt({ data: { ...data, action: 'read' } })
+      if (result.status !== 'ok') throw result
+      return result.read
+    },
+  })
+  const mark = useMutation({
+    mutationFn: async () => {
+      const result = await announcementReceipt({ data: { ...data, action: 'mark' } })
+      if (result.status !== 'ok') throw result
+      return result.read
+    },
+    onSuccess: (read) => cache.setQueryData(queryKey, read),
+  })
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {query.isSuccess && <span>{query.data ? m.read_zh() : m.unread_zh()}</span>}
+      {query.isSuccess && !query.data && (
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={mark.isPending}
+          data-operation-id="notification.discussionAnnouncementRead.mark"
+          onClick={() => mark.mutate()}
+        >
+          {m.mark_read()}
+        </Button>
+      )}
+      {(query.isError || mark.isError) && (
+        <p role="alert">{failureText(query.error ?? mark.error)}</p>
+      )}
+    </div>
   )
 }
 
@@ -350,6 +400,89 @@ export function RepositoryDiscussions({
             #{detail.number} {detail.title}
           </h2>
           <RepositoryMarkdown label={m.discussion_body()} content={detail.body} />
+          {detail.announcement && (
+            <>
+              <AnnouncementReceipt
+                scope={scope}
+                discussionId={detail.id}
+                announcement={detail.announcement}
+              />
+              {canManage && !archived && (
+                <DiscussionFormPanel
+                  key={detail.id + ':' + detail.announcement.version}
+                  label={m.revise()}
+                >
+                  {(close) => (
+                    <form
+                      className="grid gap-2"
+                      onSubmit={(event) =>
+                        submit(
+                          event,
+                          (form) => ({
+                            action: 'revise-announcement',
+                            discussionId: detail.id,
+                            version: detail.announcement!.version,
+                            title: String(form.get('title')),
+                            body: String(form.get('body')),
+                          }),
+                          close,
+                        )
+                      }
+                    >
+                      <Field>
+                        <FieldLabel htmlFor={formId + '-announcement-title'}>
+                          {m.discussion_title()}
+                        </FieldLabel>
+                        <Input
+                          id={formId + '-announcement-title'}
+                          name="title"
+                          defaultValue={detail.title}
+                          required
+                          maxLength={256}
+                        />
+                      </Field>
+                      <MarkdownField
+                        label={m.discussion_body()}
+                        name="body"
+                        defaultValue={detail.body}
+                        disabled={save.isPending}
+                        renderMentionPicker={renderMentionPicker}
+                      />
+                      <Button
+                        size="sm"
+                        type="submit"
+                        disabled={save.isPending}
+                        data-operation-id="repository.discussionAnnouncement.revise"
+                      >
+                        {m.revise()}
+                      </Button>
+                    </form>
+                  )}
+                </DiscussionFormPanel>
+              )}
+              {canManage && !archived && (
+                <DiscussionFormPanel label={m.withdraw_announcement()}>
+                  {() => (
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      disabled={save.isPending}
+                      data-operation-id="repository.discussionAnnouncement.withdraw"
+                      onClick={() =>
+                        save.mutate({
+                          action: 'withdraw-announcement',
+                          discussionId: detail.id,
+                          version: detail.announcement!.version,
+                        })
+                      }
+                    >
+                      {m.withdraw_announcement()}
+                    </Button>
+                  )}
+                </DiscussionFormPanel>
+              )}
+            </>
+          )}
           {detail.issueNumbers.map((number) => (
             <p key={number}>{renderIssue?.(number)}</p>
           ))}

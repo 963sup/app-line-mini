@@ -3,7 +3,7 @@ import type { CursorContinuation } from '../../../../../core/query/cursor.ts'
 import type { GlobalResource, ResourcePageInput } from '../../../contracts/index.ts'
 import type { SearchSources } from '../../ports/out/search/search-resources.ts'
 
-type ContentRow = { id: string; number: number; title: string; closed: boolean }
+type ContentRow = { id: string; number: number; title: string; closed: boolean; withdrawn?: true }
 type Sources = Pick<SearchSources, 'memberships' | 'directlyGrantedRepositories'> & {
   repositories(
     ownerId: string,
@@ -129,7 +129,7 @@ export async function listGlobalResources(input: ResourcePageInput, sources: Sou
           const scanned = rows.slice(0, limit)
           items.push(
             ...scanned
-              .filter((row) => !state || row.closed === (state === 'closed'))
+              .filter((row) => !row.withdrawn && (!state || row.closed === (state === 'closed')))
               .map((row) => ({
                 ...row,
                 kind,

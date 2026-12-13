@@ -1,3 +1,5 @@
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 
@@ -6,10 +8,16 @@ export function announcementReadReceipt(
   db: Firestore,
   tx: Transaction,
   recipientId: string,
-  source: { ownerId: string; repositoryId: string; ownerGeneration: number; id: string },
+  source: {
+    ownerId: string
+    repositoryId: string
+    ownerGeneration: number
+    id: string
+    kind?: 'discussion-announcement'
+  },
 ) {
   const key = stableTupleKey([
-    'announcement',
+    source.kind ?? 'announcement',
     recipientId,
     source.ownerId,
     source.repositoryId,
@@ -25,4 +33,17 @@ export function announcementReadReceipt(
       tx.set(reference, { recipientId, readVersion: version })
     },
   }
+}
+
+/** Share the caller's source-authorization snapshot and Notification receipt write. */
+export function discussionAnnouncementReceipt(
+  scope: TransactionScope,
+  subject: string,
+  source: { ownerId: string; repositoryId: string; ownerGeneration: number; id: string },
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return announcementReadReceipt(db, transaction, subject, {
+    ...source,
+    kind: 'discussion-announcement',
+  })
 }

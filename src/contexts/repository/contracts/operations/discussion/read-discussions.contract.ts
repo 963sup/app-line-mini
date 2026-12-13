@@ -39,6 +39,7 @@ const detailOutput = v.union([
     detail: v.object({
       ...summary,
       body: v.string(),
+      announcement: v.optional(v.object({ version: v.number(), ownerGeneration: v.number() })),
       question: v.boolean(),
       answerId: v.nullable(v.string()),
       mentionedUserIds: v.optional(v.array(v.string())),

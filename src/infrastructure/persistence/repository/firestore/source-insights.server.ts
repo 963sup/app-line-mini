@@ -37,11 +37,12 @@ export function firestoreSourceInsights(
             .collection('discussions')
             .where('repositoryId', '==', id)
             .limit(201)
-            .select('authorId', 'createdAt'),
+            .select('authorId', 'createdAt', 'announcementWithdrawnAt'),
         )
         const facts: DiscussionContribution[] = []
         let limited = discussions.size > 200
         for (const doc of discussions.docs.slice(0, 200)) {
+          if (doc.get('announcementWithdrawnAt') !== undefined) continue
           facts.push({
             kind: 'discussion',
             authorId: doc.get('authorId'),

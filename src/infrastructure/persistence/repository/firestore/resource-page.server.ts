@@ -34,15 +34,25 @@ export function firestoreRepositoryContentPage(
         kind === 'issue' && assigned ? source.where('assigneeId', '==', subject) : source
       const ordered = matched
         .orderBy(FieldPath.documentId())
-        .select('number', 'title', kind === 'issue' ? 'closeReason' : 'closed')
+        .select(
+          'number',
+          'title',
+          kind === 'issue' ? 'closeReason' : 'closed',
+          'announcementWithdrawnAt',
+        )
         .limit(limit)
       const rows = await transaction.get(after === undefined ? ordered : ordered.startAfter(after))
-      return rows.docs.map((doc) => ({
-        id: doc.id,
-        number: doc.get('number') as number,
-        title: doc.get('title') as string,
-        closed: kind === 'issue' ? doc.get('closeReason') != null : doc.get('closed') === true,
-      }))
+      return rows.docs.map((doc) =>
+        kind === 'discussion' && doc.get('announcementWithdrawnAt') !== undefined
+          ? { id: doc.id, number: 0, title: '', closed: true, withdrawn: true as const }
+          : {
+              id: doc.id,
+              number: doc.get('number') as number,
+              title: doc.get('title') as string,
+              closed:
+                kind === 'issue' ? doc.get('closeReason') != null : doc.get('closed') === true,
+            },
+      )
     },
     { readOnly: true },
   )

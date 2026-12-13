@@ -1,6 +1,6 @@
 # Notification
 
-個人公告已讀依接收者及公告來源世代保存版次。讀取與標記前由 Content 和來源 IAM 檢查公告仍有效且具有完整讀權。
+個人公告已讀依接收者及公告來源世代保存版次。讀取與標記前由 Content 或 Repository 的具名公告來源和 IAM 檢查公告仍有效且具有完整讀權。Discussion 公告與 Content 公告採不同 receipt 命名空間；修訂及移轉使先前 receipt 不適用，撤回拒絕查閱與標記。
 
 支援子域「業務通知管理」。管理收件者的 Thread、Watch 與通知資格。Repository 擁有觸發事件，Interaction 擁有群組綁定，Conversation 擁有待審候選。Notifications 畫面透過具名操作使用兩側資料。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 

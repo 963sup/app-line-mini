@@ -51,6 +51,14 @@ export function firestoreClassifications(
       db,
       async (transaction) => {
         if (!(await repository.readable(repositoryId, subject, transaction))) return []
+        if (target?.kind === 'discussion') {
+          const discussion = await transaction.get(db.collection('discussions').doc(target.id))
+          if (
+            discussion.get('repositoryId') !== repositoryId ||
+            discussion.get('announcementWithdrawnAt') !== undefined
+          )
+            return []
+        }
         const entries = await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
         const assigned = target
           ? await transaction.get(
@@ -86,7 +94,11 @@ export function firestoreClassifications(
         if (!current) return false
         const { id, kind } = command.target
         const collection = kind === 'issue' ? issues : db.collection('discussions')
-        if ((await transaction.get(collection.doc(id))).get('repositoryId') !== repositoryId)
+        const resource = await transaction.get(collection.doc(id))
+        if (
+          resource.get('repositoryId') !== repositoryId ||
+          (kind === 'discussion' && resource.get('announcementWithdrawnAt') !== undefined)
+        )
           return false
         const edge = labelAssignments.doc(key(kind, id, command.id))
         const prior = await transaction.get(edge)

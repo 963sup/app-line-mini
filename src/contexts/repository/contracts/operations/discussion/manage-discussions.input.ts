@@ -85,6 +85,16 @@ export function parseManageDiscussionsInput(
   )
     throw new Error('無效討論版本')
   const version = input.version
+  if (action === 'revise-announcement')
+    return {
+      ...scope,
+      action,
+      discussionId,
+      version,
+      title: text('title', 256),
+      body: text('body', 8192),
+    }
+  if (action === 'withdraw-announcement') return { ...scope, action, discussionId, version }
   if (action === 'answer')
     return { ...scope, action, discussionId, version, commentId: id('commentId') }
   if (action === 'close' || action === 'reopen' || action === 'clear-answer')

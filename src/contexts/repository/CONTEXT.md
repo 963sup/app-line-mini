@@ -158,6 +158,6 @@ Version Control 自動建立初始 main 與空 Snapshot 仍為公開契約，現
 
 [容器 Adapter](../../infrastructure/persistence/repository/firestore/repository.server.ts) · [簽到簽退 Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts) · [交易驗收](../../../tests/integration/repository-lifecycle.test.ts) · [活動驗收](../../../tests/integration/activity.test.ts) · [正式入口](../../../tests/browser/repositories.spec.ts)
 
-Discussion Category 的 announcement 格式限制 Repository 目前具寫入權的操作者發布，讀者仍依原 Discussion 留言授權互動；公告不採納回答。Content Announcement 的版本化撤回與通知責任尚未移交，不因 Discussion 關閉而推定撤回。
+Discussion Category 的 announcement 格式限制 Repository 目前具寫入權的操作者發布，讀者仍依原 Discussion 留言授權互動；公告不採納回答。公告發布版本獨立於討論與留言狀態；具目前來源 Write 資格可修訂及終止撤回。撤回不等同 Discussion 關閉：撤回後詳情、全域清單、通知來源與分類關係停止揭露，保留原始來源記錄與已成立的 Issue。Notification 依當前來源世代與發布版本保存個人已讀；Content 的獨立公告仍由 Content 持有，未進行歷史資料遷移。
 
 Snapshot inventory 的自動觸發支援 Owner 版本化設定、每日 UTC 03:00 時段及來源 Issue 結案；以現有 Run、來源授權及事件投遞交易實際執行固定 Snapshot。部署與排程頻率仍依既有 Cron 設定；[規則](domain/actions/README.md) · [驗收](tests/integration/actions/manual-workflow.test.ts)。

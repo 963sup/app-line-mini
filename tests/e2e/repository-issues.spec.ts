@@ -284,3 +284,53 @@ test(
     }
   },
 )
+
+test(
+  'Discussion 公告發布、修訂、版本已讀及撤回',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(90_000)
+    const origin = new URL(baseURL!).origin
+    await openScopedPage(page, origin, actorScope[0]!)
+    const subject = await readAccountId(page.request, origin)
+    const result = await page.request.post('/api/repository/', {
+      headers: { origin },
+      data: { ownerId: subject, name: 'announcements-' + crypto.randomUUID() },
+    })
+    expect(result.ok()).toBe(true)
+    const id = (await result.json()).repository.id
+    const path = '/repositories/' + encodeURIComponent(subject) + '/' + id + '/discussions'
+    await page.goto(path)
+    await page.getByText('New category', { exact: true }).click()
+    await page.getByLabel('分類名稱').fill('News')
+    await page.getByLabel('討論形式').selectOption('announcement')
+    await page.getByRole('button', { name: '建立分類' }).click()
+    await page.getByText('New discussion', { exact: true }).click()
+    await page.getByLabel('討論標題').fill('Release notice')
+    await page.getByLabel('討論內容').fill('First revision')
+    await page.getByRole('button', { name: '發起討論' }).click()
+    await page.getByRole('link', { name: '#1 Release notice' }).click()
+    await expect(
+      page
+        .getByRole('article', { name: '討論本文', exact: true })
+        .getByText('First revision', { exact: true }),
+    ).toBeVisible()
+    await page.getByRole('button', { name: '標為已讀' }).click()
+    await expect(page.getByText('已讀', { exact: true })).toBeVisible()
+    await page.reload()
+    await expect(page.getByText('已讀', { exact: true })).toBeVisible()
+    await page.getByRole('button', { name: '修訂', exact: true }).first().click()
+    await page.getByLabel('討論標題', { exact: true }).fill('Release revised')
+    await page.getByRole('textbox', { name: '討論本文', exact: true }).fill('Second revision')
+    await page.locator('[data-operation-id="repository.discussionAnnouncement.revise"]').click()
+    await expect(page.getByRole('heading', { name: '#1 Release revised' })).toBeVisible()
+    await expect(page.getByRole('button', { name: '標為已讀' })).toBeVisible()
+    await page.getByRole('button', { name: '撤回公告', exact: true }).first().click()
+    await page.locator('[data-operation-id="repository.discussionAnnouncement.withdraw"]').click()
+    await expect(page.getByText('Second revision', { exact: true })).toHaveCount(0)
+    await page.goto(path)
+    await expect(page.getByRole('link', { name: '#1 Release revised' })).toHaveCount(0)
+    await page.goto(path + '/1')
+    await expect(page.getByText('Second revision', { exact: true })).toHaveCount(0)
+  },
+)
