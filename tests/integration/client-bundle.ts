@@ -77,10 +77,10 @@ function absent(label: string, modules: ReadonlySet<string>, excluded: RegExp) {
 }
 
 const runtime = checkGzip('SPA shell JavaScript', shellKeys, 145_000)
-const sessionRoute = 'src/routes/_mini-app/route.tsx?tsr-split=component'
+const sessionRoute = 'src/app/routes/_mini-app/route.tsx?tsr-split=component'
 const authenticatedShell = 'src/app/layouts/mini-app/mini-app-shell.tsx'
 const guestDependencies = ['src/app/features/iam/authorization/index.ts']
-const quickSearch = 'src/routes/_mini-app/-quick-search.tsx'
+const quickSearch = 'src/app/routes/_mini-app/-quick-search.tsx'
 assert.deepEqual(
   new Set(manifest[sessionRoute].dynamicImports),
   new Set([...guestDependencies, authenticatedShell, quickSearch]),
@@ -101,7 +101,7 @@ const homeKeys = [
   ...shellKeys,
   sessionRoute,
   ...guestDependencies,
-  'src/routes/_mini-app/home/route.tsx?tsr-split=component',
+  'src/app/routes/_mini-app/home/route.tsx?tsr-split=component',
 ]
 const guest = checkGzip('Guest Mini App home static JavaScript', homeKeys, 165_000)
 const authenticated = checkGzip(
@@ -112,7 +112,7 @@ const authenticated = checkGzip(
 
 // Inspect emitted module membership, not only filenames or the number of chunks.
 const dialogsOnly =
-  /src\/app\/features\/(?:explore\/search\/quick-search|account\/profile\/status-dialog|account\/ownership\/create-owner-account)\.tsx$|src\/routes\/_mini-app\/-quick-search\.tsx$/
+  /src\/app\/features\/(?:explore\/search\/quick-search|account\/profile\/status-dialog|account\/ownership\/create-owner-account)\.tsx$|src\/app\/routes\/_mini-app\/-quick-search\.tsx$/
 const interactionOnly =
   /(?:src\/app\/features\/repository\/(?:issue-template\/|issue\/issue-template|repository\/repository-creation-dialog)|src\/app\/features\/account\/achievement\/|src\/app\/features\/conversation\/conversation\/(?:conversation-calendar|digest-settings|expense-evidence-form|conversation-tools)|src\/shadcn\/components\/ui\/calendar\.tsx|node_modules\/(?:@tanstack\/(?:react-form|form-core)|react-day-picker)\/)/
 const insightsOnly =
@@ -144,7 +144,7 @@ const autoHome = [
   'src/app/features/project/project/index.ts',
   'src/app/features/project/project/sidebar-project-items.tsx',
   'src/app/features/conversation/timeline/index.ts',
-  'src/routes/_mini-app/home/-content.tsx',
+  'src/app/routes/_mini-app/home/-content.tsx',
 ]
 for (const entry of autoHome)
   assert.ok(

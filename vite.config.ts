@@ -101,7 +101,19 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
       paraglideVitePlugin({ project: './project.inlang' }),
       tailwindcss(),
       tanstackStart({
-        router: { routeFileIgnorePattern: '^(functions|handlers)$' },
+        router: {
+          routesDirectory: '.',
+          // Mount the UI and HTTP Directory Routes without changing their URL or Route IDs.
+          virtualRouteConfig: {
+            type: 'root',
+            file: 'routes/__root.tsx',
+            children: [
+              { type: 'physical', directory: 'app/routes', pathPrefix: '' },
+              { type: 'physical', directory: 'routes/api', pathPrefix: '/api' },
+            ],
+          },
+          routeFileIgnorePattern: '^handlers$',
+        },
         serverFns: { generateFunctionId: migratedServerFunctionId },
         importProtection: { enabled: true, behavior: 'error' },
         spa: { enabled: process.env.VERCEL !== '1' },

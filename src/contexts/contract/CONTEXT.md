@@ -10,7 +10,7 @@ Contract 維護當事人、權利義務、履約標的與生效基準。Reposito
 
 履約標的可從合約詳情依同庫 Issue 編號建立、讀取及解除工作追溯。收錄使用穩定 Issue ID，顯示目前來源資料。[實作](application/commands/issue-trace/manage-issue-traces.ts)
 
-[合約辨識入口](../../routes/_mini-app/tools/recognition/route.tsx)讓操作者核對擷取的合約內容與履約標的，將原始檔保存為所選 Repository 的 File Revision，再以該版本為證據登錄已生效合約。[空儲存庫登錄與原檔下載驗收](../../../tests/browser/external-tools.spec.ts)
+[合約辨識入口](../../app/routes/_mini-app/tools/recognition/route.tsx)讓操作者核對擷取的合約內容與履約標的，將原始檔保存為所選 Repository 的 File Revision，再以該版本為證據登錄已生效合約。[空儲存庫登錄與原檔下載驗收](../../../tests/browser/external-tools.spec.ts)
 
 ### 生效基準與修訂
 

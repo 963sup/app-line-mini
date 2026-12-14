@@ -4,7 +4,7 @@
 Tools 的工作項目沿用 Project Item 具名操作，日期與週期由同一專案讀取投影。獨立 ProjectTask 仍按原契約保存完成時間、重開及確認事項；不自動改寫歷史資料。本人可明示移交一筆未完成、未指派的個人待辦至同 Owner 的開啟 Project；原待辦終止異動，目的 Draft Issue 保存名稱、明示 Date Field 與 Todo 規劃狀態。其他待辦保留原契約。
 核心子域「工作規劃與協作」。以專案的項目身分組織工作，保存草稿、收錄、視圖及導覽關係。Repository 提供來源 Issue、可見性與正式建立命令。欄位、迭代及專案角色依下方交付表評估。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
-儲存庫的 Projects 區提供 Views 與 Projects 入口。Views 由 Project 的既有可見專案清單衍生，僅列出與目前儲存庫連結的專案視圖，開啟時使用既有 Project 視圖路由。[視圖列表](../../app/features/project/repository-link/repository-project-links.tsx) · [儲存庫入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/views/route.tsx)
+儲存庫的 Projects 區提供 Views 與 Projects 入口。Views 由 Project 的既有可見專案清單衍生，僅列出與目前儲存庫連結的專案視圖，開啟時使用既有 Project 視圖路由。[視圖列表](../../app/features/project/repository-link/repository-project-links.tsx) · [儲存庫入口](../../app/routes/_mini-app/repositories/$ownerId/$repositoryId/views/route.tsx)
 Project 管理專案與所屬項目。個人帳戶查詢以 Session 的使用者 ID 限制資料範圍。組織帳戶依成員資格讀取，具有效擁有者身分者可建立。
 專案詳情以 Owner 與編號限定查詢，再讀取該專案的收錄、視圖及連結。專案目錄只需容器摘要；單案側欄按展開狀態取得明細。
 同一 Owner 內專案編號唯一，每個草稿隸屬一個專案。沒有草稿的專案仍會出現在結果中。
@@ -50,7 +50,7 @@ Project 容器以 `/projects/$ownerId/$projectNumber` 定位，名稱可變更�
 | Insights           | 固定頁面預留授權後的圖表與統計。                                                                                                                                                                                                                                    |
 | Settings           | 現階段限可管理的操作者。Field、Iteration、Workflow、成員與 Repository 連結將使用設定區的清單與操作表單，逐項接入正式契約。                                                                                                                                          |
 
-實作入口見 [Layout Route](../../routes/_mini-app/projects/$ownerId/$projectNumber/route.tsx) 與[清單實作](application/queries/project/list-my-projects.ts)。視圖版型及操作規則由[視圖規則](../../app/features/project/views/README.md) 維護。
+實作入口見 [Layout Route](../../app/routes/_mini-app/projects/$ownerId/$projectNumber/route.tsx) 與[清單實作](application/queries/project/list-my-projects.ts)。視圖版型及操作規則由[視圖規則](../../app/features/project/views/README.md) 維護。
 
 視圖表單共用操作契約的名稱、標題篩選與排序欄位規則，並在送出時回報欄位錯誤。更新與刪除以目前視圖版本提交。[表單](../../app/features/project/views/project-view-form.tsx) · [操作契約](contracts/operations/project-view/manage-views.contract.ts) · [瀏覽器驗收](../../../tests/browser/projects.spec.ts)
 

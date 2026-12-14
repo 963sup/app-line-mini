@@ -398,6 +398,7 @@ const sourceOwners = new Set([
 const requiredDirectories = [
   '',
   'app',
+  'app/routes',
   'app/pages',
   'app/features',
   'app/widgets',
@@ -471,19 +472,13 @@ function checkI18nEdge(source: string, target: string, message: string) {
   }
   assert.ok(i18nPublic.has(target), message + ' i18n 僅限公開呈現入口')
   assert.ok(
-    source.startsWith('app/') ||
-      source === 'router.tsx' ||
-      /^routes\/(?!api\/|functions\/)/.test(source),
+    source.startsWith('app/') || source === 'router.tsx' || source === 'routes/__root.tsx',
     message + ' i18n 僅屬於呈現層',
   )
 }
 
 function browserSource(path: string) {
-  return (
-    path.startsWith('app/') ||
-    browserModule.test(path) ||
-    /^routes\/(?!api\/|functions\/)/.test(path)
-  )
+  return path.startsWith('app/') || browserModule.test(path) || path === 'routes/__root.tsx'
 }
 
 // The cruiser owns resolved module dependency rules. Keep explicit-type and
@@ -736,6 +731,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     const resolvedImports = graph.modules.get(pathOf(file))
     assert.ok(resolvedImports, 'dependency-cruiser 未掃描模組：' + source)
     const [layer, area, group, capability] = source.split('/')
+    const pageRoute = (layer === 'app' && area === 'routes') || source === 'routes/__root.tsx'
     const content = readFileSync(file, 'utf8')
     const parsed = parseSync(file, content)
     assert.equal(parsed.errors.length, 0, '無法解析 ' + source)
@@ -753,7 +749,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       if (source.endsWith('.tsx'))
         assert.match(source, /\/[a-z][a-z-]*-(?:page|overview)\.tsx$/, source + ' 頁面缺少具名檔案')
     }
-    if (layer === 'app')
+    if (layer === 'app' && !pageRoute)
       assert.doesNotMatch(
         content,
         /['"\x60]\/_mini-app(?:[/'"\x60])/,
@@ -765,10 +761,15 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
           parsed.program.body.every((statement) => statement.type === 'ExportNamedDeclaration'),
         source + ' 組合入口須以具名再匯出公開契約',
       )
-    if (layer === 'routes' && area !== 'functions' && group !== 'handlers')
+    if (layer === 'routes')
+      assert.ok(
+        source === 'routes/__root.tsx' || area === 'api' || area === 'functions',
+        source + ' 頁面路由須置於 app/routes',
+      )
+    if (pageRoute || (layer === 'routes' && area === 'api' && group !== 'handlers'))
       assert.match(
         source,
-        /^routes\/(?:__root\.tsx|(?:[^/.]+\/)*(?:route|index|-[a-z][\w-]*)\.tsx?)$/,
+        /^(?:routes\/__root\.tsx|(?:app\/routes|routes\/api)\/(?:[^/.]+\/)*(?:route|index|-[a-z][\w-]*)\.tsx?)$/,
         source + ' 須使用 Directory Routes',
       )
     if (!source.includes('/'))
@@ -783,10 +784,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         /\b(?:process|import\.meta)\.env\b/,
         source + ' 環境變數由 environments 管理',
       )
-    if (
-      (layer === 'app' && (area === 'pages' || area === 'layouts')) ||
-      (layer === 'routes' && area !== 'api' && area !== 'functions')
-    )
+    if ((layer === 'app' && (area === 'pages' || area === 'layouts')) || pageRoute)
       checkPresentationCalls(parsed.program, source)
     if (layer === 'core') checkCoreEffects(parsed.program, source)
     checkProviderHttpBoundary(parsed.program, source)
@@ -816,11 +814,14 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         )
       if (call.package === '@tanstack/react-router' && call.api === 'createFileRoute') {
         assert.ok(
-          layer === 'routes' &&
-            area !== 'functions' &&
-            group !== 'handlers' &&
+          (pageRoute || (layer === 'routes' && area === 'api' && group !== 'handlers')) &&
             !/\/-[^/]+\.tsx?$/.test(source),
           location + ' 請在正式 File Route 宣告路由',
+        )
+        assert.equal(
+          call.routeId?.startsWith('/api/'),
+          !pageRoute,
+          location + ' HTTP 與頁面 Route ID 必須符合掛載邊界',
         )
         if (call.routeId?.startsWith('/api/')) apiRoutes.set(file, call.routeId)
       }
@@ -941,7 +942,6 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         )
       if (/^app\/features\/[^/]+\/query-keys\.ts$/.test(source))
         assert.ok(ref.typeOnly, message + ' 查詢鍵公開契約不可依賴執行期模組')
-      const pageRoute = layer === 'routes' && area !== 'api' && area !== 'functions'
       if ((layer === 'app' && (area === 'pages' || area === 'layouts')) || pageRoute) {
         const miniAppProvider =
           source === 'app/layouts/mini-app/mini-app-shell.tsx' &&
@@ -969,7 +969,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
             !specifier.startsWith('@tanstack/'),
           message + ' 基礎 UI 不可依賴資料、路由或平台 SDK',
         )
-      if (layer === 'app' || layer === 'shadcn')
+      if ((layer === 'app' && !pageRoute) || layer === 'shadcn')
         assert.ok(
           !/^@tanstack\/(?:react-router|router-core)(?:\/|$)/.test(specifier),
           message + ' App 必須透過 Props 或插槽取得路由資料與導航',

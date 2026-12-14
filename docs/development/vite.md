@@ -6,7 +6,7 @@ Vite 負責開發伺服器、HMR 和建置。從鎖檔核對 Vite、Rolldown 及
 
 - 本機用 `pnpm dev:vite`，真機用 `pnpm dev:vite --real`。環境設定見 [LINE 開發](line.md)。用 `TANSTACK_DEVTOOLS=1 pnpm dev:vite` 啟用 TanStack Devtools。
 - 真機開發的 HTTPS 入口從已安裝的 Vite 讀取預設檔案拒絕清單，再將本機測試資料與 Firebase 暫存匯出加入 `server.fs.deny`。
-- 路由或環境問題先核對啟動命令選出的 mode，再查 `vite.config.ts` 的環境來源與外掛條件。路由生成問題回查 `src/routes/`，由框架更新 `src/routeTree.gen.ts`。
+- 路由或環境問題先核對啟動命令選出的 mode，再查 `vite.config.ts` 的環境來源與外掛條件。路由生成問題回查 `src/app/routes/`（頁面）、`src/routes/api/`（HTTP）與 `vite.config.ts` 的 Virtual File Routes 掛載設定，由框架更新 `src/routeTree.gen.ts`。
 
 ## 建置與驗收
 

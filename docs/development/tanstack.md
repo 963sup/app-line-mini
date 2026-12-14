@@ -48,7 +48,7 @@
 | 工具                              | 現行入口                                                      | 何時需要直接使用                                                                                                               |
 | --------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | `@tanstack/router-plugin`         | Vite 載入 `tanstackStart()`，Start 已接上路由外掛。           | 獨立的 Router 應用需要自行註冊 Vite 外掛時。排查現有路由生成問題時，先看 Start 設定與路由來源，避免同一棵路由樹重複生成。      |
-| `@tanstack/virtual-file-routes`   | Router Generator 已引入，Mini App 目前使用檔案式路由。        | 希望在設定檔中組合路由子樹，或使 URL 結構獨立於實體目錄時。清單捲動請使用 React Virtual。                                      |
+| `@tanstack/virtual-file-routes`   | Router Generator 使用 Virtual File Routes 掛載兩個 Directory Routes 子樹。        | 希望在設定檔中組合路由子樹，或使 URL 結構獨立於實體目錄時。清單捲動請使用 React Virtual。                                      |
 | `@tanstack/devtools-event-client` | Devtools 已帶入事件客戶端；本庫 Router 與 Query 皆使用各自的原生面板。 | 確定要由應用程式發送事件給自訂面板時。例如要觀察異動成功與查詢失效的先後，可傳送操作名稱、階段及關聯識別，避開表單本文與憑證。 |
 | `@tanstack/hotkeys`               | React Hotkeys 已帶入核心。                                    | React 元件從 React adapter 使用快捷鍵；框架以外的模組需要直接管理快捷鍵註冊時，再評估核心入口。                                |
 
@@ -145,7 +145,7 @@ Projects 側欄的回歸案例在 [projects.spec.ts](../../tests/browser/project
 
 ## 接線規格
 
-- URL、搜尋參數與頁面載入查 Router。路由來源在 `src/routes/`，路由樹由 Vite 外掛產生。需要應用內用例呼叫時查 Start Server Functions，對外 HTTP 契約查 Server Routes。沿中介層、入站 Adapter 與用例核對 Session、輸入及資源授權。
+- URL、搜尋參數與頁面載入查 Router。頁面路由來源在 `src/app/routes/`、HTTP 路由在 `src/routes/api/`。Vite 透過 Virtual File Routes 組合兩個 Directory Routes 子樹；共用根為 `src/routes/__root.tsx`，Server Functions 不參與路由掃描。路由樹由 Vite 外掛產生。需要應用內用例呼叫時查 Start Server Functions，對外 HTTP 契約查 Server Routes。沿中介層、入站 Adapter 與用例核對 Session、輸入及資源授權。
 - 即時畫面沿 Firestore Snapshot、DB 集合、Live Query 追查。核對集合識別、首次載入及訂閱釋放時機。非訂閱查詢沿 Query 的 key、資料提供者和更新失效條件追查。登入、換帳戶或撤權時驗證舊資料無法跨出原查詢範圍。
 - 欄位狀態與驗證查 Form，送出後從用例契約和實際資料來源核對結果。每個查詢範圍共用一條資料路徑，依[應用指引](../../src/app/README.md#mini-app-帳戶與查詢)及來源 Context 追查更新。
 - 從正式路由或伺服器入口驗收，涵蓋直接開啟、重新載入、拒絕及適用的失敗恢復。路由、資料載入或序列化邊界變更後檢查正式建置與客戶端 Bundle。

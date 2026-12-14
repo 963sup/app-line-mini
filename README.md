@@ -63,7 +63,7 @@ pnpm install --frozen-lockfile
 
 以 `pnpm scaffold:operation` 建立或擴充 HTTP／RPC 入口。傳輸選擇、既有操作清冊與遷移進度見 [Operation 開發指南](docs/development/operations.md)。
 
-- 首頁、Dashboard、Explore、Notifications 與 Profile 的頁面組裝由各自的[目錄路由](src/routes/README.md)維護。TanStack 自動維護路由樹。
+- 首頁、Dashboard、Explore、Notifications 與 Profile 的頁面組裝由各自的[目錄路由](src/app/routes/README.md)維護。TanStack 自動維護路由樹。
 - 從 [Context 目錄](src/contexts/README.md#領域文件閱讀索引) 查閱 15 個 Context 的交付狀態、所有權、章程及通用語言。
 - 新增領域能力時，從[領域模組的開發基線](docs/development/architecture.md#領域模組的開發基線)選用現行契約與接線，依[驗收指南](docs/development/pnpm.md#驗收入口)驗證受影響的正式入口。
 - 測試 LINE 聊天、Webhook、Rich Menu 或測試頻道時，查閱[LINE 整合](docs/development/line.md#真機開發)。

@@ -1,32 +1,30 @@
 # 路由與協定入口
 
-TanStack Start 的 Page Routes、Server Routes 與 Server Functions 負責接入、傳輸驗證及結果映射；不持有業務政策。
+TanStack Start 的 Server Routes 與 Server Functions 負責服務端接入、傳輸驗證及結果映射；不持有業務政策。頁面路由由 [App Page Routes](../app/routes/README.md) 持有。
 
 ## 目錄結構
 
 ```text
 src/routes/
 ├── __root.tsx          # 根文件、全局頁面框架
-├── _mini-app/  # 無路徑父路由及頁面區段
 ├── api/  # 外部 HTTP，handlers/ 排除路由掃描
 └── functions/  # Start RPC，排除路由掃描
 ```
 
-維持現有 Directory Routes；`api/handlers/` 與 `functions/` 是傳輸實作，不是 File Route。框架根入口 router.tsx、start.ts 及生成的 routeTree.gen.ts 位於 src/ 根層，不搬入此處。
+由 Vite Virtual File Routes 掛載 `src/app/routes/` 與 `src/routes/api/`，兩者共享 `__root.tsx`。`api/handlers/` 排除掃描；`functions/` 不掛載於路由樹，是 RPC 傳輸實作而非 File Route。框架根入口 router.tsx、start.ts 及生成的 routeTree.gen.ts 位於 src/ 根層，不搬入此處。
 
 ## 職責矩陣
 
 | 構件          | 所有權                                                    | 不負責                      |
 | ------------- | --------------------------------------------------------- | --------------------------- |
 | __root.tsx    | 根文件及框架殼層接線                                      | 來源業務能力                |
-| _mini-app/    | 頁面 Route、參數、搜尋、Loader、BeforeLoad、導覽與 Outlet | 頁面組合私有實作、表單異動  |
 | api/          | HTTP URL、方法、傳輸驗證、狀態碼及回應                    | 業務授權與狀態轉移          |
 | api/handlers/ | 具名 HTTP Adapter、請求及結果映射                         | 路由掃描、業務政策          |
 | functions/    | 具名 createServerFn、RPC 輸入與身分一致性                 | HTTP URL 宣告、私有業務實作 |
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 File Route 的具名頁面或 Loader 追查 App 與讀取 RPC。Loader 查詢的實例見 [Repository 資源路由](_mini-app/repositories/$ownerId/$repositoryId/route.tsx)。外部 HTTP 和 Server Function 的執行端接線可從 [操作清冊](../../docs/development/operations.md) 定位。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 File Route 的具名頁面或 Loader 追查 App 與讀取 RPC。Loader 查詢的實例見 [Repository 資源路由](../app/routes/_mini-app/repositories/$ownerId/$repositoryId/route.tsx)。外部 HTTP 和 Server Function 的執行端接線可從 [操作清冊](../../docs/development/operations.md) 定位。
 
 ## 內部構件分類
 
@@ -46,7 +44,7 @@ src/routes/
 ```mermaid
 flowchart TD
   Q["新增構件"] --> A{"URL、導覽、參數或 Loader？"}
-  A -->|是| P["Page Route"]
+  A -->|是| P["app/routes/ · Page Route"]
   A -->|否| B{"對外 HTTP 或 Webhook？"}
   B -->|是| H["api/ · Route / Handler"]
   B -->|否| C{"應用內 RPC？"}
@@ -66,7 +64,7 @@ flowchart TD
 
 Page Route 匯出 TanStack 原生 Route；HTTP 使用 server.handlers 與具名 handler；RPC 使用具名 createServerFn 宣告。頁面資料、回呼及連結插槽經 Props 傳入 App。以 Route.useSearch、Route.useNavigate、Link 與原生型別推導接線，不下放 Route 物件給 Feature。跨域 Tools 的 RPC 專用輸入由 [Tools 傳輸 Schema](functions/tools/native-input.ts) 驗證，經具名 Bootstrap 操作接到各來源用例。共用操作契約見 [操作清冊](../../docs/development/operations.md)，HTTP 清冊見 [api/README.md](api/README.md)。新增操作先定位來源契約及 Bootstrap 公開操作。
 
-儲存庫主分頁的 Content 預設開啟 Files。清單使用 `/repositories/$ownerId/$repositoryId/content/files`，詳情在下一層的 `$fileId`，固定版次以 URL fragment 定位。舊 `/files` 清單與詳情連結會導向相對應的新頁面。檔案查詢、異動、下載與版次由 Content 的 file 模組持有。來源 Repository 的現行作用域與授權透過既有契約取得。[Content 路由](_mini-app/repositories/$ownerId/$repositoryId/content/route.tsx) · [檔案模型](../contexts/content/domain/file/README.md)。
+儲存庫主分頁的 Content 預設開啟 Files。清單使用 `/repositories/$ownerId/$repositoryId/content/files`，詳情在下一層的 `$fileId`，固定版次以 URL fragment 定位。舊 `/files` 清單與詳情連結會導向相對應的新頁面。檔案查詢、異動、下載與版次由 Content 的 file 模組持有。來源 Repository 的現行作用域與授權透過既有契約取得。[Content 路由](../app/routes/_mini-app/repositories/$ownerId/$repositoryId/content/route.tsx) · [檔案模型](../contexts/content/domain/file/README.md)。
 
 ## 命名規範
 
@@ -85,7 +83,7 @@ Routes 擁有 Path Params、Search Params、Loader、BeforeLoad、redirect、導
 
 ## 開發範例
 
-既有 [HTTP 清冊](api/README.md) 可反查正式 Route、Handler 與 Operation Contract。新增 Mini App 頁面由 _mini-app/ 的 Route 接入 app/pages 及 Layout；新增應用內業務操作由來源 Feature 呼叫具名 RPC；外部 HTTP 使用既有方法與 URL 接入同一 Bootstrap 用例。現有 [LINE Webhook](api/line/webhook/route.ts)、[Firebase Token](api/firebase-token/route.ts)、[Firebase Session](api/firebase-session/route.ts) 保持平台專屬接線。依[規格驅動開發](../../docs/development/pnpm.md#驗收入口)及 [App 開發規範](../app/README.md) 執行。
+既有 [HTTP 清冊](api/README.md) 可反查正式 Route、Handler 與 Operation Contract。新增 Mini App 頁面由 app/routes/_mini-app/ 的 Route 接入 app/pages 及 Layout；新增應用內業務操作由來源 Feature 呼叫具名 RPC；外部 HTTP 使用既有方法與 URL 接入同一 Bootstrap 用例。現有 [LINE Webhook](api/line/webhook/route.ts)、[Firebase Token](api/firebase-token/route.ts)、[Firebase Session](api/firebase-session/route.ts) 保持平台專屬接線。依[規格驅動開發](../../docs/development/pnpm.md#驗收入口)及 [App 開發規範](../app/README.md) 執行。
 
 ## 驗收
 

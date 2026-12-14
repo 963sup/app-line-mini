@@ -61,7 +61,7 @@
 | 業務事實、規則、用例及公開契約 | [contexts](../../src/contexts/README.md)                                               |
 | 技術中立的共用協定             | [core](../../src/core/README.md)                                                       |
 | 組裝、依賴及操作入口           | [bootstrap](../../src/bootstrap/README.md)                                             |
-| Router、HTTP、RPC 傳輸接入     | [routes](../../src/routes/README.md)                                                   |
+| Router、HTTP、RPC 傳輸接入     | [Page Routes](../../src/app/routes/README.md)、[HTTP/RPC Routes](../../src/routes/README.md)                                                   |
 | 領域 UI、跨域組合及流程        | [app](../../src/app/README.md)                                                         |
 | SDK、持久化、訊息與技術機制    | [infrastructure](../../src/infrastructure/README.md)                                   |
 | 環境設定、基礎 UI              | [environments](../../src/environments/README.md)、[shadcn](../../src/shadcn/README.md) |

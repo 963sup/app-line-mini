@@ -37,8 +37,8 @@ const deny = (name, from, to) => ({
 const restrict = (name, from, target, allowed) =>
   deny(name, from, { path: target, pathNot: allowed })
 const transport = '^src/routes/(api|functions)/'
-const page = '^src/routes/(?!api/|functions/)'
-const browser = '^(?:src/app/|src/routes/(?!api/|functions/))|\\.browser\\.[cm]?tsx?$'
+const page = '^src/(?:app/routes/|routes/__root\\.tsx$)'
+const browser = '^(?:src/app/|src/routes/__root\\.tsx$)|\\.browser\\.[cm]?tsx?$'
 const app = area('app')
 const features = app + 'features/'
 const layouts = app + 'layouts/'
@@ -105,7 +105,13 @@ export default {
       publicLayout,
     ]),
     restrict('feedback-ui-only', app + 'feedback/', modules, [area('shadcn'), app + 'i18n/']),
-    restrict('route-app-public-entry', page, app, app + '(pages|layouts|styles|features|i18n)/'),
+    restrict(
+      'route-app-public-entry',
+      page,
+      app,
+      app + '(routes|pages|layouts|styles|features|i18n)/',
+    ),
+    deny('app-no-page-route-import', { path: app, pathNot: app + 'routes/' }, app + 'routes/'),
     restrict(
       'feature-public-entry',
       { pathNot: app + '(features|workflows)/' },

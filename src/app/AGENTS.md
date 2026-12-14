@@ -1,6 +1,6 @@
 # app
 
-- **MUST** Let Router own URLs and compose interactions from local Base Nova primitives; reread committed outcomes after interruption.
+- **MUST** Let app/routes own page URLs and compose interactions from local Base Nova primitives; reread committed outcomes after interruption.
 - **MUST** Cover desktop/mobile navigation, focus and Outlet when changing shared shells. [Placement and verification](README.md)
 - **MUST** Follow the [Fork layout baseline](../../docs/development/shadcn.md#全庫版型基準fork) for feature screens; share neutral blocks, lists and Base Nova controls while retaining semantically specialized layouts.
 

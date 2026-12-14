@@ -1,6 +1,6 @@
 # 應用呈現層
 
-`pages/` 組合完整頁面，`layouts/` 管理共用版型，`features/` 提供領域能力，`widgets/` 組合跨領域 UI，`workflows/` 編排使用者旅程，[feedback/](feedback/README.md) 維護共用操作回饋、錯誤呈現及通知提示，`styles/` 維護全域樣式。路由入口在 [routes](../routes/README.md)，伺服器接線在 [bootstrap](../bootstrap/README.md)。[現行架構](../../docs/development/architecture.md)
+`pages/` 組合完整頁面，`layouts/` 管理共用版型，`features/` 提供領域能力，`widgets/` 組合跨領域 UI，`workflows/` 編排使用者旅程，[feedback/](feedback/README.md) 維護共用操作回饋、錯誤呈現及通知提示，`styles/` 維護全域樣式。頁面路由入口在 [routes](routes/README.md)，HTTP／RPC 入口在 [傳輸 Routes](../routes/README.md)，伺服器接線在 [bootstrap](../bootstrap/README.md)。[現行架構](../../docs/development/architecture.md)
 
 ## 目錄結構
 
@@ -8,6 +8,7 @@
 
 ```text
 app/
+├── routes/           # URL、Loader、BeforeLoad、導航接線
 ├── features/<context>/<capability>/
 │   ├── components/    # 領域 UI
 │   ├── hooks/         # 互動與訂閱生命週期
@@ -38,6 +39,7 @@ app/
 
 | 目錄      | 所有權                                          | 不負責                                                      |
 | --------- | ----------------------------------------------- | ----------------------------------------------------------- |
+| routes    | 頁面 URL、Path/Search、Loader、BeforeLoad、導航接線 | 業務政策、表單異動、直接平台資料讀寫 |
 | features  | 來源領域能力、UI、表單、查詢、異動、草稿及訂閱  | 跨域流程、業務授權及持久化不變量                            |
 | feedback  | 共用操作回饋、錯誤呈現、通知提示及其呈現規則    | 業務錯誤語意、成功條件、重試政策、Router 錯誤邊界、領域狀態 |
 | layouts   | 共用外框、側欄、內容槽、響應式及作用域 Provider | 頁面專屬內容、直接資料讀寫                                  |
@@ -71,7 +73,7 @@ flowchart TD
   Q["新增構件"] --> A{"伺服器業務政策或持久化不變量？"}
   A -->|是| CT["來源 Context"]
   A -->|否| B{"路由、URL 或 loader？"}
-  B -->|是| RT["routes/"]
+  B -->|是| RT["app/routes/"]
   B -->|否| C{"全域視覺規範？"}
   C -->|是| ST["styles/"]
   C -->|否| D{"通用操作回饋？"}

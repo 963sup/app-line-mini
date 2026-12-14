@@ -4,7 +4,7 @@
 
 [資料版本控制](model.md#資料版本控制最小-domain-module)提供 Branch、Fork、Pull Request、Commit 與 Push 的正式具名操作、授權交易及 Repository Content、Branches、Commits、Fork 及 Pull requests 頁面。第一切片只版本化獨立的文字 Data documents，避免另立 File／Wiki 的當前狀態或繞過其來源授權；不遷移既有內容，不複製或回滾 Issue、Discussion、IAM、活動及證據。
 
-Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../routes/_mini-app/repositories/$ownerId/$repositoryId/issues/index.tsx) · [寫入交易](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收](../../../tests/e2e/repository-issues.spec.ts)
+Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../app/routes/_mini-app/repositories/$ownerId/$repositoryId/issues/index.tsx) · [寫入交易](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收](../../../tests/e2e/repository-issues.spec.ts)
 
 Issue 的指派、關閉及重開由[Issue 領域模型](domain/issue/issue.ts)決定。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](domain/discussion/discussion.ts)決定。版本衝突在來源交易內拒絕。回覆引用同一討論的一則頂層留言，重送須符合原作者、本文及父留言。
 
@@ -26,7 +26,7 @@ Repository Access 的現有 HTTP 契約在同一入口處理 `inspect`、預設�
 
 Repository 相關資源的交付狀態與新增能力驗收見[Repository 資源基準](../../../tests/integration/resource-lifecycle.test.ts)。
 
-頁面定位、導覽及接線入口見[Repository 頁面與導覽契約](../../routes/_mini-app/repositories/$ownerId/$repositoryId/route.tsx)。
+頁面定位、導覽及接線入口見[Repository 頁面與導覽契約](../../app/routes/_mini-app/repositories/$ownerId/$repositoryId/route.tsx)。
 
 [設定摘要可見性](application/commands/repository/set-visibility.ts)後，訪客可從容器網址或[公開查詢](application/queries/repository/read-public-container.ts)讀取標題。頁面與 HTTP API 共用此查詢。查詢依來源可見性只回傳標題，未公開與查無資料共用同一結果。來源內容、收錄及成員資料維持原有授權。
 

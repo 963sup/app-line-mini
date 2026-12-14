@@ -19,17 +19,17 @@ test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', (t) =
       [resolve('tests/architecture/architecture.ts'), join(root, 'src/contexts')],
       { encoding: 'utf8' },
     )
-  const route = 'routes/index.tsx'
+  const route = 'app/routes/index.tsx'
   const account = 'app/features/account/index.ts'
   write('contexts/account/contracts/index.ts', 'export type Account = string')
   write(account, 'export const account = "account"')
   write('app/features/project/index.ts', 'export const project = "project"')
-  write(route, "import { account } from '../app/features/account'\nexport { account }")
+  write(route, "import { account } from '../features/account'\nexport { account }")
   const valid = verify()
   assert.equal(valid.status, 0, valid.stderr)
 
   for (const [path, source, diagnostic] of [
-    [route, "import '../app/features/account/private'", /feature-public-entry/],
+    [route, "import '../features/account/private'", /feature-public-entry/],
     [account, "import '../project/private'", /feature-no-cross-owner/],
     [
       'app/layouts/mini-app/mini-app-layout.tsx',
@@ -59,8 +59,29 @@ test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', (t) =
     write(path, 'export {}')
   }
   assert.equal(verify().status, 0)
-  write('routes/_mini-app/repositories.$ownerId.tsx', 'export {}')
+  write('app/routes/_mini-app/repositories.$ownerId.tsx', 'export {}')
   const flatRoute = verify()
   assert.equal(flatRoute.status, 1)
   assert.match(flatRoute.stderr, /Directory Routes/)
+  rmSync(join(root, 'src/app/routes/_mini-app/repositories.$ownerId.tsx'))
+
+  write('routes/index.tsx', 'export {}')
+  const misplacedPage = verify()
+  assert.equal(misplacedPage.status, 1)
+  assert.match(misplacedPage.stderr, /頁面路由須置於 app\/routes/)
+  rmSync(join(root, 'src/routes/index.tsx'))
+
+  write(
+    'app/routes/index.tsx',
+    "import { createFileRoute } from '@tanstack/react-router'; export const Route = createFileRoute('/api/wrong')({})",
+  )
+  const misplacedHttp = verify()
+  assert.equal(misplacedHttp.status, 1)
+  assert.match(misplacedHttp.stderr, /HTTP 與頁面 Route ID 必須符合掛載邊界/)
+  write('app/routes/index.tsx', 'export {}')
+
+  write('app/pages/settings/settings-page.tsx', "import '../../routes/index'")
+  const reverseImport = verify()
+  assert.equal(reverseImport.status, 1)
+  assert.match(reverseImport.stderr, /app-no-page-route-import|page-composition-only/)
 })

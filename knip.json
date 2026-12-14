@@ -3,7 +3,8 @@
   "entry": [
     "src/{router.tsx,start.ts,server.ts}!",
     "src/routeTree.gen.ts!",
-    "src/routes/**/{route,index,__root}.tsx!",
+    "src/routes/__root.tsx!",
+    "src/app/routes/**/{route,index}.tsx!",
     "src/**/*.test.{ts,tsx}",
     "tests/**/*.{test,spec}.{ts,tsx,mjs}",
     "mocks/**/*.ts",

@@ -10,8 +10,8 @@
 
 ```text
 src/
-  app/                 pages, layouts, features, widgets, workflows, feedback, styles
-  routes/              page routes, api, functions
+  app/                 routes, pages, layouts, features, widgets, workflows, feedback, styles
+  routes/              __root.tsx (framework root), api, functions
   bootstrap/          index.server.ts, operations, events, dependencies
   environments/       server.server.ts, client.browser.ts, required-env.server.ts
   core/               operation, command, query, event, identity,
@@ -53,12 +53,12 @@ src/
 ```mermaid
 flowchart TD
   subgraph ROUTES["routes/ · 傳輸入口"]
-    PAGE_ROUTE["Page Routes"]
     RPC["functions/ · RPC"]
     HTTP["api/ · HTTP / Webhook"]
   end
 
   subgraph APP["app/ · UI"]
+    PAGE_ROUTE["routes/ · Page Routes"]
     COMPOSE["pages / layouts / widgets / workflows"]
     FEATURE["features/"]
   end
@@ -171,7 +171,7 @@ A、B 為任意兩個不同 Context 的角色示例，不是新增目錄。圖�
 
 | 匯入來源（相對 src/）                             | 允許的跨邊界依賴                                                                                                                                      |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Page Routes（routes/ 的頁面路由）                 | 具名 Page、Layout、Feature；shadcn；樣式；客戶端契約；其他頁面路由；Loader 只呼叫具名查詢 Server Function；改變業務狀態的命令由明確的使用者操作觸發。 |
+| Page Routes（app/routes/；共用根 routes/__root.tsx）                 | 具名 Page、Layout、Feature；shadcn；樣式；客戶端契約；其他頁面路由；Loader 只呼叫具名查詢 Server Function；改變業務狀態的命令由明確的使用者操作觸發。 |
 | app/pages/                                        | 公開 Layout、Widget、Workflow、Feature、shadcn、客戶端契約、共用呈現工具。                                                                            |
 | app/layouts/                                      | 公開 Layout、Widget、Workflow、Feature、shadcn、客戶端契約、共用呈現工具。                                                                            |
 | app/widgets/                                      | 公開 Widget、Workflow、Feature、shadcn、客戶端契約、共用呈現工具。                                                                                    |
@@ -309,7 +309,7 @@ Core Foundation 與 A、B 的已交付能力是日常產品開發的基線。依
 
 `app/pages` 按 `account`、`profile`、`project`、`repository`、`workspace` 等旅程及業務資源分組。頁面由 `*-page.tsx` 具名匯出，接收具體資料、操作回呼和連結插槽。`app/layouts` 管理應用程式殼層、側欄、帳戶選單、資源頁框架及 React Context。版型按共用範圍分組，使用具名 Layout、Entry 與 Context 作為公開入口。範圍內 CSS 隨版型維護，全域樣式、主題與 Design Tokens 歸 `app/styles`。基礎 UI 及通用互動歸 `shadcn`。 [版型目錄](../../src/app/layouts/README.md)
 
-只有 `routes` 解析路由參數與 Search Params，執行 Loader、BeforeLoad 與導覽。Loader 的資料存取依[跨邊界依賴矩陣](#跨邊界依賴矩陣)的 Page Routes 列。預載或重新驗證頁面時可以再次取得待辦清單；將待辦結案須由使用者觸發。從已宣告的 `Route` 讀取推導資料，使用原生 `Link` 和導航函式建立頁面需要的插槽及回呼。帶 `-` 前綴的相鄰路由輔助模組由 TanStack 掃描略過。AST 驗收檢查呈現層的 Router 匯入、具體 Route ID、頁面命名與遷移後的依賴方向。
+只有 `app/routes` 解析頁面路由參數與 Search Params，執行 Loader、BeforeLoad 與導覽。Loader 的資料存取依[跨邊界依賴矩陣](#跨邊界依賴矩陣)的 Page Routes 列。預載或重新驗證頁面時可以再次取得待辦清單；將待辦結案須由使用者觸發。從已宣告的 `Route` 讀取推導資料，使用原生 `Link` 和導航函式建立頁面需要的插槽及回呼。帶 `-` 前綴的相鄰路由輔助模組由 TanStack 掃描略過。AST 驗收檢查呈現層的 Router 匯入、具體 Route ID、頁面命名與遷移後的依賴方向。
 
 ## 執行流程
 

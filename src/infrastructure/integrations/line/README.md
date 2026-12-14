@@ -150,7 +150,7 @@ LINE 生產模組的依賴方向朝平台 SDK、基礎工具及同層能力。Ri
 
 ## MINI App、LIFF 與 LINE Login
 
-1. `miniAppUrl` 依公開配置組出 MINI App 或 LIFF 網址。LINE 導向應用端點後，由 [Mini App 路由](../../../routes/_mini-app/route.tsx) 保留應用目的地並掛載 [MiniAppAccess](../../../app/features/iam/authorization/mini-app-access.tsx)。LINE 的 LIFF URL 導向及 `liff.state` 處理由 SDK 及平台契約定義。
+1. `miniAppUrl` 依公開配置組出 MINI App 或 LIFF 網址。LINE 導向應用端點後，由 [Mini App 路由](../../../app/routes/_mini-app/route.tsx) 保留應用目的地並掛載 [MiniAppAccess](../../../app/features/iam/authorization/mini-app-access.tsx)。LINE 的 LIFF URL 導向及 `liff.state` 處理由 SDK 及平台契約定義。
 2. `MiniAppAccess` 掛載後觸發 [瀏覽器工作階段接線](../../../app/features/iam/identity/mini-app-session.ts)，先等 Firebase Auth 恢復狀態並嘗試續用工作階段。需要 LINE 登入時才呼叫 [`miniAppSdk`](mini-app/initialize.ts) 動態載入 SDK：正式環境使用 LIFF ID 與 `withLoginOnExternalBrowser`，本機走 Mock。初始化共用一次 Promise，失敗時清除該 Promise，下一次呼叫可重新初始化。
 3. [`sessionFromLiff`](mini-app/session.ts) 讀取登入狀態和 ID Token。瀏覽器將 ID Token 送到 [`POST /api/firebase-token`](../../../routes/api/firebase-token/route.ts)。[交換入口](../../../bootstrap/operations/line-identity/line-firebase-token.server.ts) 驗證同源、方法和輸入。LINE Login 驗證器用 Channel ID 呼叫 `POST /oauth2/v2.1/verify`，核對 issuer、audience、期限和 subject，傳入 nonce 時也會核對。
 4. [Account 身分接線](../../../bootstrap/operations/account/line-identity.server.ts) 依已註冊且有效的 LINE 身分核發 Firebase Custom Token。瀏覽器登入 Firebase 後，用 Firebase ID Token 呼叫 [`POST /api/firebase-session`](../../../routes/api/firebase-session/route.ts) 建立伺服器工作階段。介面顯示以 Firebase UID 為準，登出清除 Firebase session 與瀏覽器 Auth 狀態。
@@ -177,7 +177,7 @@ Repository 發布 `IssueClosed` → [App 事件接線](../../../bootstrap/events
 
 ## Rich Menu
 
-LINE 原生 Rich Menu 顯示於 Official Account 的一對一聊天。MINI App 內的 [`/rich-menu` 編輯頁](../../../routes/_mini-app/rich-menu/route.tsx) 使用共用版型與畫稿預覽，並透過 [伺服器渲染](../../../bootstrap/operations/rich-menu/rich-menu-render.server.ts) 匯出 PNG。`rich-menu.json` 是編輯器與六格輸出的設定；[原生定義](messaging/rich-menu/native-menu.ts) 產生收合頁、展開頁及切換 Alias，並以 MINI App URL 作功能入口。
+LINE 原生 Rich Menu 顯示於 Official Account 的一對一聊天。MINI App 內的 [`/rich-menu` 編輯頁](../../../app/routes/_mini-app/rich-menu/route.tsx) 使用共用版型與畫稿預覽，並透過 [伺服器渲染](../../../bootstrap/operations/rich-menu/rich-menu-render.server.ts) 匯出 PNG。`rich-menu.json` 是編輯器與六格輸出的設定；[原生定義](messaging/rich-menu/native-menu.ts) 產生收合頁、展開頁及切換 Alias，並以 MINI App URL 作功能入口。
 
 [操作 CLI](../../../../scripts/line/rich-menu.ts) 呼叫管理與發布模組。正式原生發布使用 [`publishNative`](messaging/rich-menu/publish-native.server.ts)，經 Messaging API 驗證定義、上傳圖片、切換 Alias 與預設，再清理並重新查詢可辨識的舊版。`publish-grid.server.ts` 的單張版型發布介面由契約測試使用。CLI 的手動建立與啟用走 `manage-menu.server.ts`。[Rich Menu 規則](messaging/rich-menu/AGENTS.md) · [發布工作流程](../../../../.github/workflows/rich-menu.yml) · [LINE Rich Menu](https://developers.line.biz/en/docs/messaging-api/rich-menus-overview/)
 

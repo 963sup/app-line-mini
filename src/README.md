@@ -27,13 +27,13 @@ src/
 
 | 目錄           | 責任                              | 開發導覽                           | 作用域指引                 |
 | -------------- | --------------------------------- | ---------------------------------- | -------------------------- |
-| app            | 頁面、互動、版型、流程與樣式      | [README](app/README.md)            | `app/AGENTS.md`            |
+| app            | 頁面路由、頁面、互動、版型、流程與樣式      | [README](app/README.md)            | `app/AGENTS.md`            |
 | bootstrap      | 用例、Port、事件與交易組裝        | [README](bootstrap/README.md)      | `bootstrap/AGENTS.md`      |
 | contexts       | 領域模型、業務用例與公開契約      | [README](contexts/README.md)       | `contexts/AGENTS.md`       |
 | core           | 框架獨立的共用協定                | [README](core/README.md)           | `core/AGENTS.md`           |
 | environments   | 公開及特權環境設定                | [README](environments/README.md)   | `environments/AGENTS.md`   |
 | infrastructure | 持久化、訊息、HTTP 與平台技術實作 | [README](infrastructure/README.md) | `infrastructure/AGENTS.md` |
-| routes         | 頁面、HTTP、RPC 請求入口          | [README](routes/README.md)         | `routes/AGENTS.md`         |
+| routes         | 共用路由根、HTTP、RPC 請求入口          | [README](routes/README.md)         | `routes/AGENTS.md`         |
 | shadcn         | 無業務語意的 registry UI 原語     | [README](shadcn/README.md)         | `shadcn/AGENTS.md`         |
 
 ## 靜態依賴
@@ -56,9 +56,11 @@ flowchart TD
   C -->|是| I["infrastructure/"]
   C -->|否| D{"組裝、注入或事件註冊？"}
   D -->|是| BO["bootstrap/"]
-  D -->|否| F{"網址、Loader 或傳輸？"}
+  D -->|否| F{"HTTP 或 RPC 傳輸？"}
   F -->|是| R["routes/"]
-  F -->|否| G{"畫面或互動？"}
+  F -->|否| PR{"頁面網址、Loader 或導航？"}
+  PR -->|是| P["app/routes/"]
+  PR -->|否| G{"畫面或互動？"}
   G -->|是| H{"官方 registry 原語？"}
   H -->|是| UI["shadcn/"]
   H -->|否| APP["app/"]
@@ -100,7 +102,7 @@ README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適�
 
 | 任務                    | 首讀位置                                                                                                     |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 新增頁面或領域 UI       | [App](app/README.md)、[Routes](routes/README.md)                                                             |
+| 新增頁面或領域 UI       | [App](app/README.md)、[Page Routes](app/routes/README.md)                                                             |
 | 新增業務能力或跨域協作  | [Contexts](contexts/README.md)、來源章程                                                                     |
 | 新增 HTTP／RPC          | [Routes](routes/README.md)、[Operation Contract](core/operation/README.md)、[Bootstrap](bootstrap/README.md) |
 | LINE／Firebase 技術整合 | [Infrastructure](infrastructure/README.md)、[Environments](environments/README.md)                           |
@@ -112,7 +114,7 @@ README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適�
 
 | 路徑                 | 正式接線與可觀察結果                                                                                                                                                                                                                                                                                   |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Query                | [資源瀏覽路由](routes/_mini-app/browse/$section/route.tsx)經 [Explore Server Function](routes/functions/explore/all/list-global-resources.functions.ts)執行來源分頁。游標綁定觀看者與查詢條件，每頁重新查來源讀權。[驗收](contexts/explore/tests/application/all/list-global-resources.test.ts)        |
+| Query                | [資源瀏覽路由](app/routes/_mini-app/browse/$section/route.tsx)經 [Explore Server Function](routes/functions/explore/all/list-global-resources.functions.ts)執行來源分頁。游標綁定觀看者與查詢條件，每頁重新查來源讀權。[驗收](contexts/explore/tests/application/all/list-global-resources.test.ts)        |
 | Command              | [Content 操作](bootstrap/operations/content/announcement.server.ts)使用來源命令與持久化 Adapter，撤回後重讀停止揭露。[驗收](../tests/integration/context-activation.test.ts)                                                                                                                           |
 | Event                | [Repository 事件](bootstrap/events/repository-event-bus.server.ts)在提交後交付訂閱者，Notification 依來源狀態及收件資格更新收件匣。[驗收](../tests/integration/notification-inbox.test.ts)                                                                                                             |
 | Authorization        | [Bootstrap 身分入口](bootstrap/index.server.ts)取得 Session 主體，具名操作核對請求主體並使用當前來源資格。[驗收](../tests/browser/projects.spec.ts)                                                                                                                                                    |

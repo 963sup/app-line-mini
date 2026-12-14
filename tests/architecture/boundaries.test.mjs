@@ -71,7 +71,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
   save('routes/functions/inbox/read.functions.ts', 'export function read() {}')
   save('infrastructure/integrations/firebase/client/client.browser.ts', 'export const client = {}')
   save('routes/functions/inbox/read.server.ts', 'export function read() {}')
-  save('routes/index.tsx', "import '@/routes/functions/inbox/read.functions.ts'")
+  save('app/routes/index.tsx', "import '@/routes/functions/inbox/read.functions.ts'")
   save('app/layouts/mini-app/mini-app-shell.tsx', 'export function MiniAppShell() {}')
   save('app/layouts/mini-app/mini-app-layout.tsx', 'export function MiniAppLayout() {}')
   save(
@@ -199,12 +199,12 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
     ],
     ['core/operation/value.ts', "import '@/contexts/profile/contracts'", /layer-direction-/],
     [
-      'routes/index.tsx',
+      'app/routes/index.tsx',
       "import type { read } from '@/routes/functions/inbox/read.server.ts'",
       /page-route-public-dependencies/,
     ],
     [
-      'routes/index.tsx',
+      'app/routes/index.tsx',
       "import '@/app/layouts/mini-app/mini-app-shell.tsx'",
       /layout-public-entry/,
     ],
@@ -234,7 +234,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
       /須透過 Feature 或 Workflow 管理資料互動/,
     ],
     [
-      'routes/index.tsx',
+      'app/routes/index.tsx',
       "import('@tanstack/react-form')",
       /須透過 Feature 或 Workflow 管理資料互動/,
     ],
