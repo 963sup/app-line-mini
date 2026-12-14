@@ -59,9 +59,11 @@ test('版本化資料經正式頁面建立分支、提交、合併與跨庫 Fork
   await expect(nav.getByRole('link', { name: '合併請求', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: '衍生儲存庫', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Initialize version control' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: '0 個分支', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: '1 個分支', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: '0 筆提交', exact: true })).toBeVisible()
   await page.reload()
+  await expect(page.getByRole('link', { name: '1 個分支', exact: true })).toBeVisible()
+  await expect(branch).toHaveValue('main')
   await expect(page.getByRole('link', { name: '0 筆提交', exact: true })).toBeVisible()
   await edit('Base document', 'First commit', 'base')
   await expect(page.getByRole('link', { name: '1 筆提交', exact: true })).toBeVisible()
@@ -364,7 +366,14 @@ test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, ba
     expect(response.ok()).toBe(true)
     return response.json()
   }
-  expect((await page.request.get(api + '/branches/main')).status()).toBe(404)
+  const unborn = await page.request.get(api + '/branches/main')
+  expect(unborn.ok()).toBe(true)
+  const { branch: initialBranch } = await unborn.json()
+  expect(initialBranch.name).toBe('main')
+  expect(initialBranch.headCommitId).toBeNull()
+  const branches = await page.request.get(api + '/branches')
+  expect(branches.ok()).toBe(true)
+  expect((await branches.json()).branches).toEqual([initialBranch])
   const emptyCommits = await page.request.get(api + '/commits')
   expect(emptyCommits.ok()).toBe(true)
   expect((await emptyCommits.json()).commits).toEqual([])
@@ -379,7 +388,7 @@ test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, ba
   const initial = await page.request.get(api + '/branches/main')
   expect(initial.ok()).toBe(true)
   const { branch: root } = await initial.json()
-  expect(root.headCommitId).toBe(first.commitId)
+  expect(root).toEqual({ ...initialBranch, headCommitId: first.commitId })
   const pushed = await write({
     action: 'push',
     branch: 'main',

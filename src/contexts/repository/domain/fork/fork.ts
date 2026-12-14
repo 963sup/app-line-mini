@@ -1,4 +1,4 @@
-import { createBranch, type Branch } from '../branches/branch.ts'
+import { createBranch, type Branch, type CommittedBranch } from '../branches/branch.ts'
 import type { Commit } from '../commits/commit.ts'
 
 /** Provenance of a separately owned repository, not a second copy of its live business state. */
@@ -16,7 +16,7 @@ export function createFork(
   input: Pick<Fork, 'repositoryId' | 'createdBy' | 'createdAt'>,
   source: Branch,
   sourceHead: Commit,
-): { fork: Fork; branch: Branch } | undefined {
+): { fork: Fork; branch: CommittedBranch } | undefined {
   if (
     input.repositoryId === source.repositoryId ||
     input.repositoryId === source.rootRepositoryId ||

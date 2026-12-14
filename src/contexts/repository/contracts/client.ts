@@ -26,6 +26,7 @@ export type {
   VersionView,
 } from '../application/ports/out/version-control/store.ts'
 
+export { hasBranchHead, type CommittedBranch } from '../domain/branches/branch.ts'
 export { compareCommits } from '../domain/commits/commit.ts'
 
 export { summarizeVersionHistory } from '../domain/commits/version-insights.ts'

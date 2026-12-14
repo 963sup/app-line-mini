@@ -12,14 +12,13 @@ export type VersionResource =
 /** Resolve authorized retained resources only; no global lookup or alternate permission policy. */
 export function projectVersionResource(view: VersionView, query: VersionResource) {
   const missing = { status: 'not-found' } as const
-  const resolve = (ref: string) =>
-    view.commits.find(
-      (c) =>
-        c.id ===
-        (view.branches.find((b) => b.name === ref)?.headCommitId ??
-          view.tags.find((t) => t.name === ref)?.commitId ??
-          ref),
-    )
+  const resolve = (ref: string) => {
+    const branch = view.branches.find((b) => b.name === ref)
+    const id = branch
+      ? branch.headCommitId
+      : (view.tags.find((t) => t.name === ref)?.commitId ?? ref)
+    return view.commits.find((c) => c.id === id)
+  }
   switch (query.kind) {
     case 'branches':
       return { status: 'ok', branches: view.branches } as const
@@ -32,7 +31,11 @@ export function projectVersionResource(view: VersionView, query: VersionResource
     case 'commits': {
       const head = resolve(query.ref ?? view.defaultBranch ?? '')
       if (!head)
-        return !query.ref && !view.defaultBranch
+        return (!query.ref && !view.defaultBranch) ||
+          view.branches.some(
+            (branch) =>
+              branch.name === (query.ref ?? view.defaultBranch) && branch.headCommitId === null,
+          )
           ? ({ status: 'ok', commits: [] } as const)
           : missing
       const history = reachableVersionHistory(view.commits, head.id)

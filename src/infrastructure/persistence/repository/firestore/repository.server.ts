@@ -21,6 +21,7 @@ import {
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import {
   canDiscardInitialVersionHistory,
+  initialVersionState,
   type Repository,
   type VersionState,
 } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -664,7 +665,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
      */
     create(repository: Repository, actorId: string, ownerVersion?: number, requestId?: string) {
       if (!actorId.trim()) return Promise.resolve(false as const)
-      // Check retained history for identity collision, but do not manufacture a commit.
+      // Reserve the initial branch with the container; no synthetic commit.
+      const initial = initialVersionState(repository.id, actorId, Date.now())
+      if (!initial) return Promise.resolve(false as const)
       const history = db.collection('repositoryVersionControls').doc(repository.id)
       const receipt =
         requestId === undefined ? undefined : creations.doc(stableTupleKey([actorId, requestId]))
@@ -693,6 +696,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         if ((await transaction.get(history)).exists) return false as const
         if (!(await this.createInTransaction(transaction, repository, ownerVersion)))
           return false as const
+        transaction.create(history, initial)
         if (receipt) transaction.create(receipt, { repositoryId: repository.id, fingerprint })
         return { id: repository.id, name: repository.name }
       })

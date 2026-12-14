@@ -28,7 +28,7 @@
 
 ## 導覽
 
-Repository 根網址與 Content 預設進入 /content/files。分支選擇及提交資訊在版本化資料清單上方；既有上傳 Files 明示為獨立版次及固定證據，不隨 Branch 切換。Branches /content/branches、Commits /content/commits 保留 branch search；Pull requests /pulls 為主頁籤，Fork /fork 為資源標頭入口。舊 /content/versions 重導向主要內容頁。未初始化顯示零分支、零提交，內容頁首次提交資料時建立 main 與 Root Commit；保留既有顯式初始化 API。
+Repository 根網址與 Content 預設進入 /content/files。分支選擇及提交資訊在版本化資料清單上方；既有上傳 Files 明示為獨立版次及固定證據，不隨 Branch 切換。Branches /content/branches、Commits /content/commits 保留 branch search；Pull requests /pulls 為主頁籤，Fork /fork 為資源標頭入口。舊 /content/versions 重導向主要內容頁。新建根庫顯示一個預設 main 分支、零提交；初始 HEAD 為 null，首次提交資料時建立 Root Commit 並更新同一分支。需要真實 HEAD 的操作維持不可用；舊無版本文件的容器仍沿既有首次提交／顯式初始化入口，不回填歷史。
 
 /insights 重導向 /pulse；其他維持 /insights/$section。版本週期由 weeks search（4、12、預設 52）定位，Pulse 由 days（7／30）定位。未知 section 回應 not-found。組織庫 People 與 Activity 維持現有授權及頁面。
 

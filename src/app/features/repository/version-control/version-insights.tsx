@@ -48,10 +48,10 @@ export function RepositoryVersionInsights({
     )
   const view = query.data
   const head = view.branches.find((branch) => branch.name === view.defaultBranch)
-  if (!head)
+  if (!head?.headCommitId)
     return (
       <p className="text-sm text-muted-foreground">
-        {m.versions_not_initialized()}
+        {m.no_commits_yet()}
         {renderRepository(scope.ownerId, scope.repositoryId, m.insight_version_history())}
       </p>
     )

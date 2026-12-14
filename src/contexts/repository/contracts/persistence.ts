@@ -55,7 +55,10 @@ export { mentionedAccounts } from '../domain/issue/mentions.ts'
 export { permitsIssueRelation } from '../domain/issue-relation-graph/relations.ts'
 export { pulseWindow, summarizePulse } from '../domain/pulse/pulse.ts'
 export type { Repository, RepositoryOwner } from '../domain/repository/repository.ts'
-export { canDiscardInitialVersionHistory } from '../domain/repository/initial-version.ts'
+export {
+  canDiscardInitialVersionHistory,
+  initialVersionState,
+} from '../domain/repository/initial-version.ts'
 export { issueClosureRun } from '../domain/actions/workflows.ts'
 
 export { commentReactionKinds } from './comment-reactions.ts'

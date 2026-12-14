@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { initialVersionState } from '../../domain/repository/initial-version.ts'
 import { createBranch } from '../../domain/branches/branch.ts'
 import { createPullRequest, mergePullRequest } from '../../domain/pull/pull-request.ts'
 import { createCommit, type Commit } from '../../domain/commits/commit.ts'
@@ -132,4 +133,13 @@ test('weekly version insights count reachable facts, not other branch heads or g
     ),
     { commits: 2, contributors: 1, opened: 1, merged: 1, closed: 0 },
   )
+})
+
+test('unborn main is a valid zero-node version graph, not missing history', () => {
+  const state = initialVersionState('repo', 'owner', 1)!
+  assert.deepEqual(versionGraph(state.commits, state.branches, state.defaultBranch), {
+    nodes: [],
+    lanes: 0,
+    edges: [],
+  })
 })

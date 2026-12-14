@@ -6,7 +6,7 @@ export const branch = v.object({
   rootRepositoryId: id,
   name: id,
   protected: v.optional(v.boolean()),
-  headCommitId: id,
+  headCommitId: v.nullable(id),
   createdBy: id,
   createdAt: v.number(),
 })

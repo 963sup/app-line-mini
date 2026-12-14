@@ -18,6 +18,7 @@ import { Textarea } from '@/shadcn/components/ui/textarea'
 import { failureText } from '@/app/feedback/failure-text'
 import {
   compareCommits,
+  hasBranchHead,
   reachableVersionHistory,
   type VersionCommand,
   type VersionScope,
@@ -194,8 +195,7 @@ function VersionWorkspace({
       }
     />
   )
-  const empty =
-    view.defaultBranch === null && view.branches.length === 0 && view.commits.length === 0
+  const empty = view.commits.length === 0 && (!branch || branch.headCommitId === null)
   const dataDialog = section === 'content' &&
     view.canWrite &&
     (empty || (head && !branch?.protected)) && (
@@ -213,19 +213,54 @@ function VersionWorkspace({
         </DialogContent>
       </Dialog>
     )
-  if (!branch || !head)
+  const history = head ? branchHistory(head, view.commits) : []
+  const navigation = (
+    <div className="flex min-w-0 flex-wrap items-center gap-3" aria-label="Version navigation">
+      {branch && (
+        <label className="flex min-w-0 items-center gap-2 text-sm">
+          <GitBranch className="size-4 shrink-0" aria-hidden="true" />
+          <span className="sr-only">Branch</span>
+          <NativeSelect
+            aria-label="Branch"
+            className="max-w-48"
+            value={branch.name}
+            onChange={(e) =>
+              onBranchChange ? onBranchChange(e.target.value) : setSelected(e.target.value)
+            }
+          >
+            {view.branches.map((item) => (
+              <NativeSelectOption key={item.name} value={item.name}>
+                {item.name}
+                {item.name === view.defaultBranch ? ' (default)' : ''}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </label>
+      )}
+      {renderNavigation ? (
+        renderNavigation(branch?.name ?? 'main', view.branches.length, history.length)
+      ) : (
+        <span className="text-sm">
+          {view.branches.length} branches · {history.length} commits
+        </span>
+      )}
+      {head && (
+        <span className="break-all text-xs text-muted-foreground">HEAD {head.id.slice(0, 8)}</span>
+      )}
+      {dataDialog}
+    </div>
+  )
+  if (!hasBranchHead(branch) || !head)
     return (
       <section className="grid gap-3">
         <h2 className="text-lg font-semibold">{heading}</h2>
-        <div className="flex flex-wrap items-center gap-3" aria-label="Version navigation">
-          {empty &&
-            (renderNavigation ? (
-              renderNavigation('main', 0, 0)
-            ) : (
-              <span className="text-sm">0 branches · 0 commits</span>
-            ))}
-          {dataDialog}
-        </div>
+        {empty && navigation}
+        {(full || section === 'branches') && branch && (
+          <article aria-label="Branches" className="ui-panel">
+            <strong>{branch.name}</strong> <Badge variant="outline">default</Badge>
+            <p className="text-sm text-muted-foreground">{m.no_commits_yet()}</p>
+          </article>
+        )}
         <div className="grid gap-3 ui-panel-spacious">
           <p className="text-sm text-muted-foreground">{m.legacy_version_init_description()}</p>
           {empty && full && view.canWrite && (
@@ -247,7 +282,6 @@ function VersionWorkspace({
         {metadataPanel}
       </section>
     )
-  const history = branchHistory(head, view.commits)
   return (
     <section className="grid min-w-0 gap-4">
       <header className="grid gap-1">
@@ -262,36 +296,7 @@ function VersionWorkspace({
           </p>
         )}
       </header>
-      <div className="flex min-w-0 flex-wrap items-center gap-3" aria-label="Version navigation">
-        <label className="flex min-w-0 items-center gap-2 text-sm">
-          <GitBranch className="size-4 shrink-0" aria-hidden="true" />
-          <span className="sr-only">Branch</span>
-          <NativeSelect
-            aria-label="Branch"
-            className="max-w-48"
-            value={branch.name}
-            onChange={(e) =>
-              onBranchChange ? onBranchChange(e.target.value) : setSelected(e.target.value)
-            }
-          >
-            {view.branches.map((item) => (
-              <NativeSelectOption key={item.name} value={item.name}>
-                {item.name}
-                {item.name === view.defaultBranch ? ' (default)' : ''}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
-        {renderNavigation ? (
-          renderNavigation(branch.name, view.branches.length, history.length)
-        ) : (
-          <span className="text-sm">
-            {view.branches.length} branches · {history.length} commits
-          </span>
-        )}
-        <span className="break-all text-xs text-muted-foreground">HEAD {head.id.slice(0, 8)}</span>
-        {dataDialog}
-      </div>
+      {navigation}
       {status}
       {metadataPanel}
       {isContent && (
@@ -358,7 +363,7 @@ function VersionWorkspace({
                 {item.name === view.defaultBranch && <Badge variant="outline">default</Badge>}
                 {item.protected && <Badge variant="outline">protected</Badge>}
                 <span className="ml-auto font-mono text-xs text-muted-foreground">
-                  {item.headCommitId.slice(0, 8)}
+                  {item.headCommitId?.slice(0, 8)}
                 </span>
               </li>
             ))}
@@ -806,7 +811,7 @@ function PullRequests({
 }: {
   scope: VersionScope
   view: VersionView
-  baseBranch: VersionView['branches'][number]
+  baseBranch: import('../../../../contexts/repository/contracts/client.ts').CommittedBranch
   selectedPull?: number
   disabled: boolean
   send: (intent: Intent) => void
@@ -833,7 +838,9 @@ function PullRequests({
   const [draft, setDraft] = useState(false)
   const [body, setBody] = useState('')
   const choices =
-    sourceView?.branches.filter((item) => other || item.name !== baseBranch.name) ?? []
+    sourceView?.branches
+      .filter(hasBranchHead)
+      .filter((item) => other || item.name !== baseBranch.name) ?? []
   const head = choices.find((item) => item.name === headName) ?? choices[0]
   const canPropose = other ? Boolean(sourceView?.canFork) : view.canWrite
   return (
@@ -1044,13 +1051,13 @@ function SyncFork({
 }: {
   scope: VersionScope
   upstream: NonNullable<VersionView['upstream']>
-  branch: VersionView['branches'][number]
+  branch: import('../../../../contexts/repository/contracts/client.ts').CommittedBranch
   busy: boolean
   send: (intent: Intent) => void
 }) {
   const query = useQuery(versionOptions({ ...upstream, subject: scope.subject }))
   const source = query.isSuccess ? query.data : undefined
-  const head = source?.branches.find((b) => b.name === source.defaultBranch)
+  const head = source?.branches.filter(hasBranchHead).find((b) => b.name === source.defaultBranch)
   return (
     <article className="grid gap-2 ui-panel">
       <h3 className="font-semibold">Sync fork</h3>
@@ -1334,7 +1341,7 @@ function MetadataPanel({
     metadata.properties.map((p) => p.name + '=' + p.value).join('\n'),
   )
   const [name, setName] = useState('')
-  const head = view.branches.find((b) => b.name === view.defaultBranch)
+  const head = view.branches.filter(hasBranchHead).find((b) => b.name === view.defaultBranch)
   const rows = properties
     .split('\n')
     .filter((line) => line.trim())

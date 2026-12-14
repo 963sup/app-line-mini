@@ -6,6 +6,7 @@ import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreVersionControl } from '../../../../../bootstrap/dependencies/repository/firestore/version-control.server.ts'
 import { firestoreRepositories } from '../../../../../bootstrap/dependencies/repository/firestore/repository.server.ts'
 import { manageVersionControl } from '../../../application/commands/version-control/manage-version-control.ts'
+import { projectVersionResource } from '../../../application/queries/version-control/read-version-resource.ts'
 import { readVersionControl } from '../../../application/queries/version-control/read-version-control.ts'
 import { contract as writeContract } from '../../../contracts/operations/version-control/manage-version-control.contract.ts'
 import { contract as readContract } from '../../../contracts/operations/version-control/read-version-control.contract.ts'
@@ -63,7 +64,7 @@ function fixture(t: Parameters<typeof firestoreTest>[0]) {
   return { db, root, scope, seed, send, command, view, read }
 }
 
-test('new repository has no history until an authorized first push; concurrent creation and pushes retain exactly one root', async (t) => {
+test('new repository atomically creates one unborn main; concurrent first pushes retain exactly one root', async (t) => {
   const db = firestoreTest(t)
   const subject = 'owner'
   const owner = { id: 'organization:org', kind: 'Organization' } as const
@@ -85,15 +86,40 @@ test('new repository has no history until an authorized first push; concurrent c
   const missingId = created.id === repository.id ? duplicateId : repository.id
   assert.equal((await db.doc('repositories/' + missingId).get()).exists, false)
   const history = db.doc('repositoryVersionControls/' + created.id)
-  assert.equal((await history.get()).exists, false)
+  const unborn = (await history.get()).data()!
+  assert.equal(unborn.defaultBranch, 'main')
+  assert.equal(unborn.branches.length, 1)
+  assert.equal(unborn.branches[0].headCommitId, null)
+  assert.deepEqual(unborn.commits, [])
   assert.equal((await db.doc('repositoryVersionControls/' + missingId).get()).exists, false)
   const scope = { subject, ownerId: owner.id, repositoryId: created.id }
   const read = () => readVersionControl(subject, scope, firestoreVersionControl(db, scope))
   const empty = await read()
   assert.equal(empty.status, 'ok')
-  assert.equal(empty.defaultBranch, null)
-  assert.deepEqual(empty.branches, [])
+  assert.equal(empty.defaultBranch, 'main')
+  assert.deepEqual(empty.branches, unborn.branches)
   assert.deepEqual(empty.commits, [])
+  assert.equal(empty.branches[0].createdBy, subject)
+  assert.deepEqual(projectVersionResource(empty, { kind: 'branch', branch: 'main' }), {
+    status: 'ok',
+    branch: empty.branches[0],
+  })
+  for (const ref of [undefined, 'main'])
+    assert.deepEqual(projectVersionResource(empty, { kind: 'commits', ref }), {
+      status: 'ok',
+      commits: [],
+    })
+  assert.deepEqual(projectVersionResource(empty, { kind: 'commits', ref: 'missing' }), {
+    status: 'not-found',
+  })
+  assert.deepEqual(projectVersionResource(empty, { kind: 'commit', ref: 'main' }), {
+    status: 'not-found',
+  })
+  assert.deepEqual(
+    projectVersionResource(empty, { kind: 'content', resourceId: 'guide', ref: 'main' }),
+    { status: 'not-found' },
+  )
+  assert.equal(v.parse(readContract.output, empty).status, 'ok')
   async function send(intent: VersionCommand, actor = subject) {
     const parsed = v.parse(writeContract.input, intent)
     return manageVersionControl(
@@ -121,7 +147,53 @@ test('new repository has no history until an authorized first push; concurrent c
   assert.equal((await send({ ...push, branch: 'other' })).status, 'conflict')
   assert.equal((await send({ ...push, expectedHeadCommitId: randomUUID() })).status, 'conflict')
   assert.equal((await send({ ...push, content: null })).status, 'invalid')
-  assert.equal((await history.get()).exists, false)
+  const absentHead = randomUUID()
+  for (const intent of [
+    {
+      action: 'create-branch',
+      sourceBranch: 'main',
+      name: 'draft',
+      expectedHeadCommitId: absentHead,
+    },
+    { action: 'fork', branch: 'main', name: 'unborn-copy', expectedHeadCommitId: absentHead },
+    {
+      action: 'create-pull',
+      baseBranch: 'main',
+      expectedBaseCommitId: absentHead,
+      headRepositoryId: scope.repositoryId,
+      headOwnerId: scope.ownerId,
+      headBranch: 'main',
+      expectedHeadCommitId: absentHead,
+      title: 'Unborn',
+    },
+  ] as const) {
+    assert.equal((await send({ ...scope, requestId: randomUUID(), ...intent })).status, 'conflict')
+  }
+  assert.equal(
+    (
+      await send({
+        ...scope,
+        requestId: randomUUID(),
+        action: 'create-tag',
+        name: 'v0',
+        commitId: absentHead,
+      })
+    ).status,
+    'not-found',
+  )
+  assert.equal(
+    (
+      await send({
+        ...scope,
+        requestId: randomUUID(),
+        action: 'set-template',
+        enabled: true,
+        expectedVersion: 0,
+      })
+    ).status,
+    'invalid',
+  )
+  assert.deepEqual((await history.get()).data(), unborn)
   assert.equal((await db.collection('repositoryVersionReceipts').get()).size, 0)
   const competing = { ...push, requestId: randomUUID(), content: 'second' }
   const outcomes = await Promise.all([send(push), send(competing)])
@@ -148,7 +220,7 @@ test('new repository has no history until an authorized first push; concurrent c
       content: winning.content,
     },
   ])
-  assert.equal(initial.branches[0].headCommitId, root.id)
+  assert.deepEqual(initial.branches[0], { ...unborn.branches[0], headCommitId: root.id })
   assert.equal((await history.get()).get('creationOnly'), undefined)
   const initialize = { ...scope, requestId: randomUUID(), action: 'initialize' } as const
   const persisted = (await history.get()).data()
@@ -175,12 +247,14 @@ test('new repository has no history until an authorized first push; concurrent c
 test('initialize, push, branch isolation, concurrent conflicts, pinned PR and idempotent merge', async (t) => {
   const f = fixture(t)
   await f.seed
+  // Legacy fixture deliberately lacks a version document; no history is inferred by a query.
   assert.equal((await f.read()).defaultBranch, null)
   const init = f.command({ action: 'initialize' })
   const initialized = await f.send(init)
   assert.equal(initialized.status, 'ok')
   assert.deepEqual(await f.send(init), initialized)
   const base = (await f.read()).branches[0]
+  assert.ok(base.headCommitId)
   assert.equal(base.name, 'main')
   const draft = f.command({
     action: 'create-branch',
@@ -232,6 +306,7 @@ test('initialize, push, branch isolation, concurrent conflicts, pinned PR and id
   state = await f.read()
   assert.equal(state.commits.length, 3)
   const current = state.branches.find((b) => b.name === 'draft')!
+  assert.ok(current.headCommitId)
   const create = f.command({
     action: 'create-pull',
     title: 'review',
@@ -267,6 +342,7 @@ test('fork creates private independently retained history, cross-owner PR is sou
   const init = await f.send(f.command({ action: 'initialize' }))
   assert.equal(init.status, 'ok')
   const base = (await f.read()).branches[0]
+  assert.ok(base.headCommitId)
   // A repository under an organization may be forked to the organization's current Owner's personal account.
   await f.root.update({ ownerId: 'organization:org', ownerGeneration: 1 })
   await f.db.doc('accounts/organization:org').set({
@@ -314,6 +390,7 @@ test('fork creates private independently retained history, cross-owner PR is sou
   )
   assert.equal(changed.status, 'ok')
   const head = (await f.read(child)).branches[0]
+  assert.ok(head.headCommitId)
   assert.equal((await f.read(org)).branches[0].headCommitId, base.headCommitId)
   const propose = f.command(
     {
@@ -380,6 +457,7 @@ test('stale source or target heads cannot merge; close is atomic and does not mo
   await f.seed
   assert.equal((await f.send(f.command({ action: 'initialize' }))).status, 'ok')
   const base = (await f.read()).branches[0]
+  assert.ok(base.headCommitId)
   await f.send(
     f.command({
       action: 'create-branch',
@@ -399,6 +477,7 @@ test('stale source or target heads cannot merge; close is atomic and does not mo
     }),
   )
   const head = (await f.read()).branches.find((b) => b.name === 'draft')!
+  assert.ok(head.headCommitId)
   const pull = f.command({
     action: 'create-pull',
     title: 'stale',
@@ -518,6 +597,7 @@ test('branch lifecycle, tags, protected reviews, multi-parent merge and template
   )
   assert.equal((await send({ action: 'initialize' })).status, 'ok')
   const root = (await f.read()).branches[0].headCommitId
+  assert.ok(root)
   assert.equal(
     (await send({ action: 'delete-branch', branch: 'main', expectedHeadCommitId: root })).status,
     'conflict',
@@ -1109,4 +1189,30 @@ test('default branch and PR review lifecycle commit exactly one version and rece
   assert.equal(refreshed.head.headCommitId, next.commitId)
   assert.equal(refreshed.comments?.length, 1)
   assert.equal(refreshed.reviews?.length, 1)
+})
+
+test('explicit initialization of a newly created root keeps main identity; untouched unborn branch is deletable', async (t) => {
+  const f = fixture(t)
+  await f.seed
+  const store = firestoreRepositories(f.db)
+  const owner = { kind: 'User', id: f.scope.subject } as const
+  const target = { ...f.scope, repositoryId: randomUUID() }
+  assert.ok(await store.create({ id: target.repositoryId, name: 'new', owner }, owner.id))
+  const before = await f.read(target)
+  assert.equal(before.branches.length, 1)
+  assert.equal(before.branches[0].headCommitId, null)
+  assert.deepEqual(before.commits, [])
+  const request = f.command({ action: 'initialize' }, target)
+  const result = await f.send(request)
+  assert.equal(result.status, 'ok')
+  assert.deepEqual(await f.send(request), result)
+  const after = await f.read(target)
+  assert.equal(after.commits.length, 1)
+  assert.equal(after.commits[0].parentId, null)
+  assert.deepEqual(after.branches[0], { ...before.branches[0], headCommitId: after.commits[0].id })
+  assert.equal(await store.remove(owner.id, target.repositoryId), false)
+  const emptyId = randomUUID()
+  assert.ok(await store.create({ id: emptyId, name: 'empty', owner }, owner.id))
+  assert.equal(await store.remove(owner.id, emptyId), true)
+  assert.equal((await f.db.doc('repositoryVersionControls/' + emptyId).get()).exists, false)
 })

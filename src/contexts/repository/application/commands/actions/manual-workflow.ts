@@ -335,7 +335,7 @@ export async function triggerAutomaticWorkflow(
     }
     const state = await tx.state()
     const branch = state?.branches.find((b) => b.name === state.defaultBranch)
-    if (!branch) {
+    if (!branch?.headCommitId) {
       if (advance) tx.save({ configuration: advance })
       return false
     }

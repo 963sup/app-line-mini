@@ -34,6 +34,8 @@ export function SidebarRepositories({
   const { data, error, isError, refetch } = useRepositoryList(subject, ownerId)
   const allowed = ownerId === subject || (!isError && data?.canCreate === true)
   if (data === null) return null
+  const empty = data?.repositories.length === 0
+  const createLabel = m.create_repository()
   return (
     <SidebarGroup aria-label={m.repository_alt()}>
       <SidebarGroupLabel render={listLink}>{m.repository_alt()}</SidebarGroupLabel>
@@ -58,17 +60,17 @@ export function SidebarRepositories({
           ownerName={ownerName}
           subject={subject}
           trigger={
-            data?.repositories.length === 0 ? (
+            empty ? (
               <Button
                 size="sm"
                 variant="ghost"
                 className="w-fit justify-start"
-                aria-label={m.create_repository()}
+                aria-label={createLabel}
               />
             ) : (
               <SidebarGroupAction
-                aria-label={m.create_repository()}
-                title={m.create_repository()}
+                aria-label={createLabel}
+                title={createLabel}
                 className="top-2.5"
               />
             )
@@ -76,7 +78,7 @@ export function SidebarRepositories({
           label={
             <>
               <Plus />
-              {data?.repositories.length === 0 && m.create_first_repository()}
+              {empty && m.create_first_repository()}
             </>
           }
           onCreated={async (id) => {

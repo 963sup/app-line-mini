@@ -142,7 +142,7 @@
   "project": "專案",
   "project_name": "專案名稱",
   "project_view": "專案視圖",
-  "versions_not_initialized": "尚未初始化版本化資料。",
+  "no_commits_yet": "尚無提交。",
   "contract_work": "履約工作",
   "procedure_template": "工序模板",
   "resolved": "已結案",

@@ -1,4 +1,4 @@
-import type { Branch } from '../branches/branch.ts'
+import { hasBranchHead, type Branch, type CommittedBranch } from '../branches/branch.ts'
 import type { Commit } from '../commits/commit.ts'
 import { createMergeCommit } from '../commits/merge.ts'
 import { push } from '../push/push.ts'
@@ -22,7 +22,7 @@ export type PullComment = Readonly<{
   headCommitId?: string
 }>
 /** A proposal fixes both endpoint identities and their observed HEADs. */
-export type PullEndpoint = Readonly<Pick<Branch, 'repositoryId' | 'name' | 'headCommitId'>>
+export type PullEndpoint = Readonly<Pick<CommittedBranch, 'repositoryId' | 'name' | 'headCommitId'>>
 
 /** A pull request belongs to the base repository; terminal states retain the accepted or closed fact. */
 export type PullRequest = Readonly<{
@@ -50,7 +50,7 @@ export type PullRequest = Readonly<{
   )
 
 /** Capture endpoint values rather than retain references to movable branches. */
-function endpoint(branch: Branch): PullEndpoint {
+function endpoint(branch: CommittedBranch): PullEndpoint {
   return Object.freeze({
     repositoryId: branch.repositoryId,
     name: branch.name,
@@ -66,6 +66,8 @@ export function createPullRequest(
 ): PullRequest | undefined {
   const title = input.title.trim()
   if (
+    !hasBranchHead(base) ||
+    !hasBranchHead(head) ||
     !input.id.trim() ||
     !input.authorId.trim() ||
     !title ||
@@ -107,8 +109,13 @@ export function closePullRequest(
 }
 
 /** Check both pinned endpoint identities against current source state. */
-function matches(point: PullEndpoint, branch: Branch, rootRepositoryId: string): boolean {
+function matches(
+  point: PullEndpoint,
+  branch: Branch,
+  rootRepositoryId: string,
+): branch is CommittedBranch {
   return (
+    hasBranchHead(branch) &&
     point.repositoryId === branch.repositoryId &&
     point.name === branch.name &&
     point.headCommitId === branch.headCommitId &&
@@ -125,7 +132,7 @@ export function mergePullRequest(
   at: number,
   commits: ReadonlyMap<string, Commit>,
   merge?: { id: string; message: string },
-): { pullRequest: PullRequest; branch: Branch; commit?: Commit } | undefined {
+): { pullRequest: PullRequest; branch: CommittedBranch; commit?: Commit } | undefined {
   if (
     request.state !== 'open' ||
     request.draft ||

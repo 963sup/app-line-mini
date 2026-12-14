@@ -8,6 +8,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import { Button } from '@/shadcn/components/ui/button'
 import {
   findWorkflow,
+  hasBranchHead,
   snapshotWorkflow,
   type WorkflowCommand,
   type WorkflowId,
@@ -72,9 +73,9 @@ export function RepositoryActions({
   })
   const versions = useQuery({ ...versionOptions(scope), enabled: !runId })
   const [selected, setSelected] = useState('')
-  const branch = versions.data?.branches.find(
-    (b) => b.name === (selected || versions.data?.defaultBranch),
-  )
+  const branch = versions.data?.branches
+    .filter(hasBranchHead)
+    .find((b) => b.name === (selected || versions.data?.defaultBranch))
   const [pending, setPending] = useState<WorkflowCommand>()
   const [status, setStatus] = useState('')
   const mutation = useMutation({
@@ -154,7 +155,7 @@ export function RepositoryActions({
                         value={branch.name}
                         onChange={(e) => setSelected(e.target.value)}
                       >
-                        {versions.data!.branches.map((b) => (
+                        {versions.data!.branches.filter(hasBranchHead).map((b) => (
                           <NativeSelectOption key={b.name}>{b.name}</NativeSelectOption>
                         ))}
                       </NativeSelect>

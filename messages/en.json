@@ -142,7 +142,7 @@
   "project": "Project",
   "project_name": "Project name",
   "project_view": "Project view",
-  "versions_not_initialized": "Versioned data has not been initialized.",
+  "no_commits_yet": "No commits yet.",
   "contract_work": "Contract work",
   "procedure_template": "Procedure template",
   "resolved": "Resolved",

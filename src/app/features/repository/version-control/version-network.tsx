@@ -14,6 +14,7 @@ export function VersionNetwork({ view }: { view: VersionView }) {
   if (!view.defaultBranch) return null
   const graph = versionGraph(view.commits, view.branches, view.defaultBranch)
   if (!graph) return <p role="alert">{m.incomplete_version_lineage()}</p>
+  if (!graph.nodes.length) return <p>{m.no_commits_yet()}</p>
   const byId = new Map(graph.nodes.map((node) => [node.commit.id, node]))
   const scale = zoom / 100
   const rowHeight = 34 * scale

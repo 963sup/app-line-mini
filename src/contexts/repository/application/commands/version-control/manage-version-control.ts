@@ -33,7 +33,10 @@ import type {
 } from '../../ports/out/version-control/store.ts'
 import { changeMetadata, emptyMetadata } from '../../../domain/repository/metadata.ts'
 import { repositoryName } from '../../../domain/repository/repository.ts'
-import { initialVersionHistory } from '../../../domain/repository/initial-version.ts'
+import {
+  initialVersionHistory,
+  isUnbornVersionHistory,
+} from '../../../domain/repository/initial-version.ts'
 
 /** MVP caps bound the single transactional history document and reads; no silent pruning. */
 export function withinVersionLimits(state: VersionState): boolean {
@@ -262,7 +265,14 @@ export async function manageVersionControl(
       input.action === 'set-properties' ||
       input.action === 'set-template'
     ) {
-      if (input.action === 'set-template' && input.enabled && !state) return { status: 'invalid' }
+      if (
+        input.action === 'set-template' &&
+        input.enabled &&
+        !state?.branches.some(
+          (branch) => branch.name === state.defaultBranch && branch.headCommitId,
+        )
+      )
+        return { status: 'invalid' }
       const metadata = changeMetadata(
         access.metadata ?? emptyMetadata,
         input.expectedVersion,
@@ -321,21 +331,33 @@ export async function manageVersionControl(
       )
     }
     if (input.action === 'initialize') {
-      if (state) return { status: 'conflict' }
-      const initial = initialVersionHistory(input.repositoryId, subject, facts)
+      if (state && !isUnbornVersionHistory(state)) return { status: 'conflict' }
+      const initial = initialVersionHistory(
+        input.repositoryId,
+        subject,
+        facts,
+        undefined,
+        state?.branches[0],
+      )
       if (!initial) return { status: 'invalid' }
       return save([initial], { status: 'ok', commitId: facts.id })
     }
-    if (input.action === 'push' && !state) {
+    if (input.action === 'push' && (!state || isUnbornVersionHistory(state))) {
       // A null expected HEAD is an explicit first commit, not a wildcard.
       if (input.expectedHeadCommitId !== null || input.branch !== 'main')
         return { status: 'conflict' }
       if (input.content === null) return { status: 'invalid' }
-      const initial = initialVersionHistory(input.repositoryId, subject, facts, {
-        resourceId: input.resourceId,
-        content: input.content,
-        message: input.message,
-      })
+      const initial = initialVersionHistory(
+        input.repositoryId,
+        subject,
+        facts,
+        {
+          resourceId: input.resourceId,
+          content: input.content,
+          message: input.message,
+        },
+        state?.branches[0],
+      )
       return initial ? save([initial], { status: 'ok', commitId: facts.id }) : { status: 'invalid' }
     }
     if (!state) return { status: 'not-found' }
@@ -459,6 +481,8 @@ export async function manageVersionControl(
       const branch = branchOf(state, input.branch)
       if (branch?.protected) return { status: 'forbidden' }
       if (!branch || branch.headCommitId !== input.expectedHeadCommitId)
+        return { status: 'conflict' }
+      if (branch.headCommitId === null || input.expectedHeadCommitId === null)
         return { status: 'conflict' }
       const history = historyOf(state, branch.headCommitId)
       const parent = history?.at(-1)

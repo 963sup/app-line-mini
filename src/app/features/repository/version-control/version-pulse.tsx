@@ -23,8 +23,8 @@ export function VersionPulse({
   if (query.isPending) return <p role="status">{m.loading_version_activity()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const view = query.data
-  if (!view.defaultBranch)
-    return <p className="text-sm text-muted-foreground">{m.versions_not_initialized()}</p>
+  if (!view.commits.length)
+    return <p className="text-sm text-muted-foreground">{m.no_commits_yet()}</p>
   const stats = summarizeVersionPulse(
     view.commits,
     view.pulls.map((p) => p.request),

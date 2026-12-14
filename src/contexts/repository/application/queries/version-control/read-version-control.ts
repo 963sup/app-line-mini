@@ -45,8 +45,8 @@ export async function readVersionControl(
           headBranch = branchOf(source.state, request.head.name)
         const permitted = !baseBranch?.protected || (await permitsProtectedPull(tx, request))
         pulls.push({
-          ...(baseBranch ? { currentBaseCommitId: baseBranch.headCommitId } : {}),
-          ...(headBranch ? { currentHeadCommitId: headBranch.headCommitId } : {}),
+          ...(baseBranch?.headCommitId ? { currentBaseCommitId: baseBranch.headCommitId } : {}),
+          ...(headBranch?.headCommitId ? { currentHeadCommitId: headBranch.headCommitId } : {}),
           request,
           changes,
           mergeable:

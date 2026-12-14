@@ -73,7 +73,7 @@ export type VersionCommand = VersionScope & { requestId: string } & (
     | {
         action: 'push'
         branch: string
-        /** Null requires an empty repository; a non-null value must match the current HEAD. */
+        /** Null requires the unborn initial branch; a non-null value must match the current HEAD. */
         expectedHeadCommitId: string | null
         message: string
         resourceId: string

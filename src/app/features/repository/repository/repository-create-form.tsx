@@ -1,7 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { lazy, Suspense, useState, type ReactElement, type ReactNode } from 'react'
 import { Dialog, DialogTrigger } from '@/shadcn/components/ui/dialog'
-import { repositoryListOptions, writeRepository } from './repository-queries'
+import { repositoryKeys } from '../query-keys'
+import { writeRepository } from './repository-queries'
 
 const RepositoryCreationDialog = lazy(() => import('./repository-creation-dialog'))
 
@@ -25,15 +26,18 @@ export function RepositoryCreateForm({
   onCreated?: (id: string) => Promise<void>
 }) {
   const client = useQueryClient()
-  const options = repositoryListOptions(subject, ownerId)
   const [creating, setCreating] = useState(initialOpen)
+  function close() {
+    setCreating(false)
+    onDismiss?.()
+  }
   const change = useMutation({
     mutationFn: (intent: { name: string; requestId: string }) =>
       writeRepository(ownerId, subject, { action: 'create', ...intent }),
     onSuccess: async (repository) => {
-      setCreating(false)
-      onDismiss?.()
-      if (ownerId !== subject) await client.invalidateQueries({ queryKey: options.queryKey })
+      close()
+      if (ownerId !== subject)
+        await client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) })
       if (repository) {
         await onCreated?.(repository.id)
       }
@@ -46,11 +50,10 @@ export function RepositoryCreateForm({
       open={creating}
       onOpenChange={(next) => {
         if (busy) return
-        if (next) change.reset()
-        else {
-          onDismiss?.()
-        }
-        setCreating(next)
+        if (next) {
+          change.reset()
+          setCreating(true)
+        } else close()
       }}
     >
       <DialogTrigger render={trigger}>{label}</DialogTrigger>
@@ -60,10 +63,7 @@ export function RepositoryCreateForm({
             ownerName={ownerName}
             busy={busy}
             error={change.error}
-            close={() => {
-              setCreating(false)
-              onDismiss?.()
-            }}
+            close={close}
             submit={(name) =>
               change.mutate(
                 change.variables?.name === name

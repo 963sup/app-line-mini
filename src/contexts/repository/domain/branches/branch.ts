@@ -1,15 +1,23 @@
 import type { Commit } from '../commits/commit.ts'
 
-/** A named repository-local pointer into the immutable history shared by its lineage. */
+/** A named repository-local branch; null HEAD is reserved for the initial branch before its first commit. */
 export type Branch = Readonly<{
   repositoryId: string
   rootRepositoryId: string
   name: string
   protected?: boolean
-  headCommitId: string
+  headCommitId: string | null
   createdBy: string
   createdAt: number
 }>
+
+/** A branch with an actual retained commit reference. */
+export type CommittedBranch = Branch & { readonly headCommitId: string }
+
+/** Narrow a branch for operations requiring an existing commit. */
+export function hasBranchHead(branch: Branch | undefined): branch is CommittedBranch {
+  return typeof branch?.headCommitId === 'string'
+}
 
 /** MVP names permit simple ASCII path segments; they are not unrestricted Git ref names. */
 export function validBranchName(name: string): boolean {
@@ -22,7 +30,7 @@ export function validBranchName(name: string): boolean {
 export function createBranch(
   input: Omit<Branch, 'headCommitId'>,
   head: Commit,
-): Branch | undefined {
+): CommittedBranch | undefined {
   if (
     !validBranchName(input.name) ||
     !input.repositoryId.trim() ||

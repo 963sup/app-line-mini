@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  initialVersionState,
   initialVersionHistory,
   canDiscardInitialVersionHistory,
 } from '../../../domain/repository/initial-version.ts'
@@ -93,4 +94,36 @@ test('the first content commit creates one main HEAD with no parent or synthetic
     },
   ])
   assert.equal(canDiscardInitialVersionHistory(initial), false)
+})
+
+test('initial branch exists without a commit and its identity survives the first push', () => {
+  const state = initialVersionState('repo', 'creator', 1)!
+  assert.equal(state.defaultBranch, 'main')
+  assert.deepEqual(state.commits, [])
+  assert.deepEqual(state.branches, [
+    {
+      name: 'main',
+      repositoryId: 'repo',
+      rootRepositoryId: 'repo',
+      createdBy: 'creator',
+      createdAt: 1,
+      headCommitId: null,
+    },
+  ])
+  assert.equal(canDiscardInitialVersionHistory(state), true)
+  const first = initialVersionHistory(
+    'repo',
+    'writer',
+    { id: 'first', at: 2 },
+    { resourceId: 'guide', content: 'hello', message: 'First commit' },
+    state.branches[0],
+  )!
+  assert.equal(first.commits[0].authorId, 'writer')
+  assert.equal(first.commits[0].parentId, null)
+  assert.deepEqual(first.branches[0], { ...state.branches[0], headCommitId: 'first' })
+  assert.equal(canDiscardInitialVersionHistory(first), false)
+  assert.equal(
+    initialVersionHistory('repo', 'writer', { id: 'second', at: 3 }, undefined, first.branches[0]),
+    undefined,
+  )
 })

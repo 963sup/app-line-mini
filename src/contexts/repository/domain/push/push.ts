@@ -1,4 +1,4 @@
-import type { Branch } from '../branches/branch.ts'
+import type { Branch, CommittedBranch } from '../branches/branch.ts'
 import { isAncestor, type Commit } from '../commits/commit.ts'
 
 /** Propose a fast-forward pointer update; no force, rewind or divergent overwrite is supported. */
@@ -7,7 +7,7 @@ export function push(
   expectedHeadCommitId: string,
   targetCommitId: string,
   commits: ReadonlyMap<string, Commit>,
-): Branch | undefined {
+): CommittedBranch | undefined {
   if (
     branch.headCommitId !== expectedHeadCommitId ||
     !isAncestor(commits, branch.rootRepositoryId, expectedHeadCommitId, targetCommitId)

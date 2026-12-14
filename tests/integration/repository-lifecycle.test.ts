@@ -33,7 +33,10 @@ test('Repository 寫入保護歸屬、名稱唯一與庫內資源', async (t) =>
   assert.equal(await store.remove(owner.id, 'other'), true)
   assert.equal(await store.read('other'), undefined)
   assert.equal((await db.doc('repositoryVersionControls/other').get()).exists, false)
-  assert.equal((await db.doc('repositoryVersionControls/repo').get()).exists, false)
+  assert.equal(
+    (await db.doc('repositoryVersionControls/repo').get()).get('branches')[0].headCommitId,
+    null,
+  )
 })
 
 test('封存使 Repository 唯讀，解除後可寫且過期 Owner 版本無效', async (t) => {
@@ -215,7 +218,11 @@ test('容器建立意圖與名稱獨立，並行重送、改名、移轉、撤�
   assert.deepEqual(results[0], results[1])
   const original = results[0].id
   assert.equal((await db.collection('repositories').get()).size, 1)
-  assert.equal((await db.collection('repositoryVersionControls').get()).size, 0)
+  assert.equal((await db.collection('repositoryVersionControls').get()).size, 1)
+  const initialVersion = (await db.doc('repositoryVersionControls/' + original).get()).data()
+  assert.equal(initialVersion?.branches.length, 1)
+  assert.equal(initialVersion?.branches[0].headCommitId, null)
+  assert.deepEqual(initialVersion?.commits, [])
   assert.equal((await db.collection('repositoryCreationReceipts').get()).size, 1)
   assert.equal(await create('different', 'Different'), false)
   assert.equal(await store.rename(owner.id, original, 'Renamed', 1, 0), true)

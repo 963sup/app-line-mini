@@ -139,6 +139,8 @@ export function versionGraph(
   const first = branches.find((branch) => branch.name === defaultBranch)
   if (!first || new Set(branches.map((branch) => branch.name)).size !== branches.length)
     return undefined
+  if (first.headCommitId === null && branches.length === 1 && commits.length === 0)
+    return { nodes: [], lanes: 0, edges: [] }
   const map = new Map(commits.map((commit) => [commit.id, commit]))
   if (
     map.size !== commits.length ||
@@ -171,6 +173,7 @@ export function versionGraph(
   for (const branch of ordered) {
     if (
       branch.rootRepositoryId !== first.rootRepositoryId ||
+      !branch.headCommitId ||
       !place(branch.headCommitId, first.rootRepositoryId)
     )
       return undefined
