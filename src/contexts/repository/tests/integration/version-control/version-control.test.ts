@@ -1,3 +1,4 @@
+import { createRepository } from '../../../domain/repository/repository.ts'
 import assert from 'node:assert/strict'
 import { randomUUID, createHash } from 'node:crypto'
 import test from 'node:test'
@@ -74,10 +75,26 @@ test('new repository atomically creates one unborn main; concurrent first pushes
   await db.doc('users/' + subject).set({ displayName: subject })
   const store = firestoreRepositories(db)
   const repository = { id: randomUUID(), name: 'New root', owner }
+  const plan = createRepository(repository, subject, Date.now())
+  const invalid = { ...plan, version: { ...plan.version, branches: [] } }
+  assert.equal(await store.create(invalid, subject, 1, 'invalid'), false)
+  assert.equal(await db.runTransaction((tx) => store.createInTransaction(tx, invalid, 1)), false)
+  assert.equal(await store.create(plan, 'other', 1, 'wrong-actor'), false)
+  for (const collection of [
+    'repositories',
+    'repositoryNames',
+    'repositoryVersionControls',
+    'repositoryCreationReceipts',
+  ])
+    assert.equal((await db.collection(collection).get()).size, 0)
   const duplicateId = randomUUID()
   const results = await Promise.all([
-    store.create(repository, subject, 1),
-    store.create({ ...repository, id: duplicateId }, subject, 1),
+    store.create(createRepository(repository, subject, Date.now()), subject, 1),
+    store.create(
+      createRepository({ ...repository, id: duplicateId }, subject, Date.now()),
+      subject,
+      1,
+    ),
   ])
   assert.equal(results.filter((result) => result === false).length, 1)
   assert.equal(results.filter((result) => result && result.name === repository.name).length, 1)
@@ -1197,7 +1214,12 @@ test('explicit initialization of a newly created root keeps main identity; untou
   const store = firestoreRepositories(f.db)
   const owner = { kind: 'User', id: f.scope.subject } as const
   const target = { ...f.scope, repositoryId: randomUUID() }
-  assert.ok(await store.create({ id: target.repositoryId, name: 'new', owner }, owner.id))
+  assert.ok(
+    await store.create(
+      createRepository({ id: target.repositoryId, name: 'new', owner }, owner.id, Date.now()),
+      owner.id,
+    ),
+  )
   const before = await f.read(target)
   assert.equal(before.branches.length, 1)
   assert.equal(before.branches[0].headCommitId, null)
@@ -1212,7 +1234,12 @@ test('explicit initialization of a newly created root keeps main identity; untou
   assert.deepEqual(after.branches[0], { ...before.branches[0], headCommitId: after.commits[0].id })
   assert.equal(await store.remove(owner.id, target.repositoryId), false)
   const emptyId = randomUUID()
-  assert.ok(await store.create({ id: emptyId, name: 'empty', owner }, owner.id))
+  assert.ok(
+    await store.create(
+      createRepository({ id: emptyId, name: 'empty', owner }, owner.id, Date.now()),
+      owner.id,
+    ),
+  )
   assert.equal(await store.remove(owner.id, emptyId), true)
   assert.equal((await f.db.doc('repositoryVersionControls/' + emptyId).get()).exists, false)
 })

@@ -21,8 +21,9 @@ import {
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase/admin/firestore/transaction-scope.server.ts'
 import {
   canDiscardInitialVersionHistory,
-  initialVersionState,
-  type Repository,
+  validRepositoryCreation,
+  isUnbornVersionHistory,
+  type RepositoryCreation,
   type VersionState,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { SetVisibility } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -633,9 +634,11 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     },
     async createInTransaction(
       transaction: Transaction,
-      repository: Repository,
+      creation: RepositoryCreation,
       ownerVersion?: number,
     ) {
+      if (!validRepositoryCreation(creation)) return false
+      const { repository, version } = creation
       const {
         id,
         name,
@@ -644,10 +647,12 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       const nameKey = name.toLowerCase()
       const reference = repositories.doc(id)
       const reservation = nameRef(ownerId, nameKey)
-      const [record, reserved] = await transaction.getAll(reference, reservation)
+      const history = db.collection('repositoryVersionControls').doc(id)
+      const [record, reserved, retained] = await transaction.getAll(reference, reservation, history)
       if (
         record.exists ||
         reserved.exists ||
+        retained.exists ||
         !(await matchesOwnerSnapshot(transaction, ownerId, ownerVersion))
       )
         return false
@@ -658,17 +663,25 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         archived: false,
       } satisfies RepositoryDocument)
       transaction.create(reservation, { repositoryId: id })
+      transaction.create(history, version)
       return true
     },
     /** Create once for an optional actor-scoped intent; retain its receipt beyond container deletion.
      * Older callers without requestId retain name-conflict behavior. Fork/template use createInTransaction.
      */
-    create(repository: Repository, actorId: string, ownerVersion?: number, requestId?: string) {
-      if (!actorId.trim()) return Promise.resolve(false as const)
-      // Reserve the initial branch with the container; no synthetic commit.
-      const initial = initialVersionState(repository.id, actorId, Date.now())
-      if (!initial) return Promise.resolve(false as const)
-      const history = db.collection('repositoryVersionControls').doc(repository.id)
+    create(
+      creation: RepositoryCreation,
+      actorId: string,
+      ownerVersion?: number,
+      requestId?: string,
+    ) {
+      if (
+        !validRepositoryCreation(creation) ||
+        !isUnbornVersionHistory(creation.version) ||
+        creation.version.branches[0].createdBy !== actorId
+      )
+        return Promise.resolve(false as const)
+      const { repository } = creation
       const receipt =
         requestId === undefined ? undefined : creations.doc(stableTupleKey([actorId, requestId]))
       const fingerprint = stableTupleKey([repository.owner.id, repository.name])
@@ -693,10 +706,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             return { id: id as string, name: current.name }
           }
         }
-        if ((await transaction.get(history)).exists) return false as const
-        if (!(await this.createInTransaction(transaction, repository, ownerVersion)))
+        if (!(await this.createInTransaction(transaction, creation, ownerVersion)))
           return false as const
-        transaction.create(history, initial)
         if (receipt) transaction.create(receipt, { repositoryId: repository.id, fingerprint })
         return { id: repository.id, name: repository.name }
       })

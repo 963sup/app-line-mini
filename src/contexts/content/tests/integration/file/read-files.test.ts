@@ -1,3 +1,4 @@
+import { createRepository } from '../../../../repository/domain/repository/repository.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
@@ -11,7 +12,11 @@ test('File 讀取只返回來源庫可讀的資料，撤權後清單及版本均
   await account.set({ version: 1, members: ['owner', 'member'], directOwners: ['owner'] })
   const store = firestoreRepositories(db)
   await store.create(
-    { id: 'repo', name: 'Docs', owner: { id: 'organization:test', kind: 'Organization' } },
+    createRepository(
+      { id: 'repo', name: 'Docs', owner: { id: 'organization:test', kind: 'Organization' } },
+      'owner',
+      Date.now(),
+    ),
     'owner',
     1,
   )

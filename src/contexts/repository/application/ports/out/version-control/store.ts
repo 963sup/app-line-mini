@@ -1,11 +1,14 @@
+import type { VersionState } from '../../../../domain/repository/version-state.ts'
+import type { RepositoryCreation } from '../../../../domain/repository/repository.ts'
 import type { Branch } from '../../../../domain/branches/branch.ts'
 import type { Commit, SnapshotChange } from '../../../../domain/commits/commit.ts'
-import type { Fork } from '../../../../domain/fork/fork.ts'
 import type { Tag } from '../../../../domain/tags/tag.ts'
 import type { RepositoryMetadata, MetadataIntent } from '../../../../domain/repository/metadata.ts'
 import type { ReviewIntent } from '../../../../domain/pull/review.ts'
 import type { CollaborationEvent } from '../../../../domain/repository/collaboration-event.ts'
 import type { PullRequest } from '../../../../domain/pull/pull-request.ts'
+
+export type { VersionState, StoredPull } from '../../../../domain/repository/version-state.ts'
 
 /** Repository ownership and IAM decisions from the same current transaction. */
 export type VersionAccess = {
@@ -16,30 +19,6 @@ export type VersionAccess = {
   canRead: boolean
   canWrite: boolean
   owner: boolean
-}
-
-/** A repository-local, retained history; copied commits are readable by destination authorization. */
-export type VersionState = {
-  repositoryId: string
-  defaultBranch: string
-  /** Legacy marker on pre-change automatically provisioned roots; never written for new repositories. */
-  creationOnly?: true
-  fork?: Fork
-  branches: Branch[]
-  retiredBranches?: string[]
-  tags?: Tag[]
-  commits: Commit[]
-  pulls: StoredPull[]
-}
-
-/** Pins ownership as well as the two HEADs; a transfer invalidates outstanding proposals. */
-export type StoredPull = {
-  collaborationRevision?: number
-  request: PullRequest
-  baseOwnerId: string
-  baseGeneration: number
-  headOwnerId: string
-  headGeneration: number
 }
 
 /** Named operation inputs are validated before entering the application. */
@@ -164,7 +143,7 @@ export type VersionWrite = {
   states: VersionState[]
   metadata?: RepositoryMetadata
   receipt: VersionReceipt
-  newRepository?: { id: string; ownerId: string; name: string }
+  newRepository?: RepositoryCreation
 }
 export type VersionTransaction = VersionReader & {
   receipt(): Promise<VersionReceipt | undefined>

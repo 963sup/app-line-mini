@@ -60,7 +60,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 ## 資料版本控制
 
-新建 Repository 與唯一預設 main 原子成立，Branch 讀取回傳 null HEAD，Commit 清單回傳空集合；未知 Branch 或單筆 Commit 仍回查無資料。首次 Push 及顯式初始化重驗原分支與資格，保留分支建立事實；不推測舊容器歷史。[建立與首次提交驗收](tests/integration/version-control/version-control.test.ts)。
+[Create Repository](application/commands/repository/create-repository.ts) 經 [RepositoryCreationPort](application/ports/out/repository/create-repository.ts) 接收完整領域建立計畫，普通庫、Fork、Template 共用容器、名稱及版本狀態原子儲存入口。新建 Repository 與唯一預設 main 原子成立，Branch 讀取回傳 null HEAD，Commit 清單回傳空集合；未知 Branch 或單筆 Commit 仍回查無資料。所有 Push 及顯式初始化透過同一 [Domain Commit Transition](domain/repository/version-state.ts) 重驗原分支與資格，保留分支建立事實；不推測舊容器歷史。[建立與首次提交驗收](tests/integration/version-control/version-control.test.ts)。
 
 [具名命令](contracts/operations/version-control/manage-version-control.contract.ts)包括初始化、分支生命週期與保護、Push、Tag、Fork 與同步、PR 建立／更新／審查／留言／關閉／重開／更新來源與合併、Topics／Properties／Template；[讀取契約](contracts/operations/version-control/read-version-control.contract.ts)提供同一有界、授權後的版本工作區。各操作經[應用用例](application/commands/version-control/manage-version-control.ts)或[查詢](application/queries/version-control/read-version-control.ts)組合純 Domain，沿[交易 Port](application/ports/out/version-control/store.ts)與[原生 Firestore Adapter](../../bootstrap/dependencies/repository/firestore/version-control.server.ts)共用庫授權、名稱保留及一致性交易。[交易驗收](tests/integration/version-control/version-control.test.ts) · [正式頁面驗收](../../../tests/e2e/repository-versions.spec.ts)。
 

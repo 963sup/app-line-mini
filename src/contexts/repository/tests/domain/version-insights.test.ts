@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { initialVersionState } from '../../domain/repository/initial-version.ts'
+import { initialVersionState } from '../../domain/repository/version-state.ts'
 import { createBranch } from '../../domain/branches/branch.ts'
 import { createPullRequest, mergePullRequest } from '../../domain/pull/pull-request.ts'
 import { createCommit, type Commit } from '../../domain/commits/commit.ts'

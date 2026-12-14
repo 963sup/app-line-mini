@@ -87,16 +87,15 @@ export function firestoreVersionControl(
           receipt: async () => (await tx.get(receiptRef)).data() as VersionReceipt | undefined,
           save: async (plan) => {
             if (plan.newRepository) {
-              const { id, ownerId, name } = plan.newRepository
-              if (ownerId !== scope.subject || (await tx.get(states.doc(id))).exists) return false
+              const { repository, version } = plan.newRepository
               if (
-                !(await repositories.createInTransaction(tx, {
-                  id,
-                  name,
-                  owner: { id: ownerId, kind: 'User' },
-                }))
+                repository.owner.kind !== 'User' ||
+                repository.owner.id !== scope.subject ||
+                plan.states.some((state) => state.repositoryId === repository.id) ||
+                version.branches[0]?.createdBy !== scope.subject
               )
                 return false
+              if (!(await repositories.createInTransaction(tx, plan.newRepository))) return false
             }
             if (plan.metadata)
               tx.update(db.collection('repositories').doc(scope.repositoryId), {

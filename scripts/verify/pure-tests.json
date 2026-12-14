@@ -37,6 +37,7 @@
   "src/contexts/repository/tests/application/issue/select-issue-view.test.ts",
   "src/contexts/repository/tests/application/label/read-labels.test.ts",
   "src/contexts/repository/tests/application/milestone/read-milestones.test.ts",
+  "src/contexts/repository/tests/application/repository/create-repository.test.ts",
   "src/contexts/repository/tests/application/repository/read-public-container.test.ts",
   "src/contexts/repository/tests/application/star/read-stars.test.ts",
   "src/contexts/repository/tests/application/wiki/read-wiki.test.ts",

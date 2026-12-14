@@ -156,7 +156,7 @@ Repository Insights 的統計圖表使用已授權的既有版本、議題事件
 
 依賴分流：Issue、Discussion、Wiki、有效 Label／Milestone、活動歷史與已使用版本保留；Knowledge 的合法固定證據由 Content 保留；Automation 已成立的兩端 Issue 由各自來源保留。Project 導覽及 Notification 訂閱沿既有具名來源操作解除；Interaction／Conversation 沿既有來源存在性、歸屬世代、權限及政策期限失效，不以刪庫權限清除其事實。Finance 的移轉及歷史預算仍依原來源契約，不由 Repository 更改金額、返還或核銷。上述相依性推論適用合法寫入資料，不保證既有異常孤兒資料完整性。
 
-Repository 建立時與名稱保留及建立收據同交易保存一個預設分支 main，HEAD 為 null、零提交；分支存在不代表曾提交。首次 Push 在來源交易核對當前授權、未封存、null Expected HEAD、main 與非刪除內容，建立唯一 Root Commit 並更新既有 main 的 HEAD，不改其建立者與時間。競爭首推只允許一個 Root；同一意圖重送回傳原收據。顯式初始化仍可明示建立空 Root。分支管理、Fork、Tag、PR、模板與需要 Snapshot 的 Workflow 須已有真實 HEAD。無版本文件的舊容器保留既有首次 Push／顯式初始化入口；不推測或回填分支建立歷史。舊自動初始 Commit 不改寫。
+新建一般 Repository 由 Domain Factory 裁定完整建立計畫（RepositoryCreation）；Fork／Template 以各自合法歷史形成相同建立契約，三者共用唯一原子儲存入口，不容許僅寫容器。一般庫建立時與名稱保留及建立收據同交易保存一個預設分支 main，HEAD 為 null、零提交；分支存在不代表曾提交。首次 Push 在來源交易核對當前授權、未封存、null Expected HEAD、main 與非刪除內容，建立唯一 Root Commit 並更新既有 main 的 HEAD，不改其建立者與時間。首次與後續 Push 共用 Domain 的 Commit／HEAD 轉移；競爭首推只允許一個 Root，同一意圖重送回傳原收據。顯式初始化只是同一轉移的空 Root 意圖，不是另行建立容器或分支。分支管理、Fork、Tag、PR、模板與需要 Snapshot 的 Workflow 須已有真實 HEAD。無版本文件的舊容器保留既有首次 Push／顯式初始化入口；不推測或回填分支建立歷史。舊自動初始 Commit 不改寫。
 
 [容器 Adapter](../../infrastructure/persistence/repository/firestore/repository.server.ts) · [簽到簽退 Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts) · [交易驗收](../../../tests/integration/repository-lifecycle.test.ts) · [活動驗收](../../../tests/integration/activity.test.ts) · [正式入口](../../../tests/browser/repositories.spec.ts)
 

@@ -1,3 +1,7 @@
+import { initialVersionState, isUnbornVersionHistory, type VersionState } from './version-state.ts'
+import { reachableCommits } from '../commits/commit.ts'
+import { validBranchName } from '../branches/branch.ts'
+
 export type RepositoryOwner = Readonly<{ id: string; kind: 'User' | 'Organization' }>
 
 export type Repository = Readonly<{
@@ -20,7 +24,8 @@ export function repositoryName(value: unknown): string | undefined {
   return value.trim() || undefined
 }
 
-export function createRepository(id: string, name: string, owner: RepositoryOwner): Repository {
+/** A reference to repository identity, not a repository creation command. */
+export function repositoryReference(id: string, name: string, owner: RepositoryOwner): Repository {
   if (owner.kind !== 'User' && owner.kind !== 'Organization') {
     throw new Error('A repository owner must be a User or an Organization')
   }
@@ -29,4 +34,79 @@ export function createRepository(id: string, name: string, owner: RepositoryOwne
     throw new Error('Repository ID, name and owner ID are required')
   }
   return { id, name: normalized, owner: { ...owner } }
+}
+
+/** The complete source facts required to establish a repository in one transaction. */
+export type RepositoryCreation = Readonly<{ repository: Repository; version: VersionState }>
+
+/**
+ * All creation origins share the same invariant: one actual default branch with either
+ * no commit (new root) or a complete, retained history (fork/template).
+ * Also used at the persistence boundary to reject incomplete or mismatched plans.
+ */
+export function validRepositoryCreation({ repository, version }: RepositoryCreation): boolean {
+  const [branch] = version.branches
+  if (
+    !repository.id.trim() ||
+    repositoryName(repository.name) !== repository.name ||
+    !repository.owner.id.trim() ||
+    (repository.owner.kind !== 'User' && repository.owner.kind !== 'Organization') ||
+    version.repositoryId !== repository.id ||
+    version.branches.length !== 1 ||
+    branch?.repositoryId !== repository.id ||
+    branch.name !== version.defaultBranch ||
+    !validBranchName(branch.name) ||
+    !branch.createdBy.trim() ||
+    !Number.isSafeInteger(branch.createdAt) ||
+    branch.createdAt < 0 ||
+    branch.protected ||
+    version.creationOnly ||
+    version.pulls.length ||
+    version.tags?.length ||
+    version.retiredBranches?.length
+  )
+    return false
+  if (branch.headCommitId === null) return isUnbornVersionHistory(version)
+  // Derived repositories belong to the initiating User, never an Organization.
+  if (repository.owner.kind !== 'User' || repository.owner.id !== branch.createdBy) return false
+  const commits = new Map(version.commits.map((commit) => [commit.id, commit]))
+  if (commits.size !== version.commits.length) return false
+  const history = reachableCommits(commits, branch.rootRepositoryId, branch.headCommitId)
+  if (!history || history.length !== commits.size) return false
+  if (!version.fork)
+    return (
+      branch.name === 'main' && branch.rootRepositoryId === repository.id && history.length === 1
+    )
+  const fork = version.fork
+  return (
+    fork.repositoryId === repository.id &&
+    fork.parentRepositoryId !== repository.id &&
+    branch.rootRepositoryId !== repository.id &&
+    fork.rootRepositoryId === branch.rootRepositoryId &&
+    fork.sourceCommitId === branch.headCommitId &&
+    fork.createdBy === branch.createdBy &&
+    fork.createdAt === branch.createdAt
+  )
+}
+
+/** Fork and template provide their real history; never provision a second initial branch. */
+export function repositoryCreation(
+  repository: Repository,
+  version: VersionState,
+): RepositoryCreation | undefined {
+  const creation = { repository, version }
+  return validRepositoryCreation(creation) ? creation : undefined
+}
+
+/** Normal creation establishes main with a null HEAD; it never creates a Commit. */
+export function createRepository(
+  repository: Repository,
+  actorId: string,
+  at: number,
+): RepositoryCreation {
+  const normalized = repositoryReference(repository.id, repository.name, repository.owner)
+  const version = initialVersionState(normalized.id, actorId, at)
+  const creation = version && repositoryCreation(normalized, version)
+  if (!creation) throw new Error('Invalid repository creation facts')
+  return creation
 }

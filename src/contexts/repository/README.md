@@ -19,7 +19,7 @@ repository/
 | 位置                                                        | 責任                           |
 | ----------------------------------------------------------- | ------------------------------ |
 | [domain/actions](domain/actions/)                           | 庫內執行紀錄                   |
-| [domain/activity](domain/activity/)                         | 簽到簽退及活動                     |
+| [domain/activity](domain/activity/)                         | 簽到簽退及活動                 |
 | [domain/contribution](domain/contribution/)                 | 貢獻統計口徑                   |
 | [domain/discussion](domain/discussion/)                     | 討論與答案                     |
 | [domain/issue-relation-graph](domain/issue-relation-graph/) | 子問題與依賴關係               |
@@ -27,7 +27,7 @@ repository/
 | [domain/label](domain/label/)                               | 標籤                           |
 | [domain/milestone](domain/milestone/)                       | 里程碑                         |
 | [domain/pulse](domain/pulse/)                               | 活動概況                       |
-| [domain/repository](domain/repository/)                     | 容器與歸屬                     |
+| [domain/repository](domain/repository/)                     | 容器、完整建立計畫與版本狀態   |
 | [domain/wiki](domain/wiki/)                                 | Wiki 與版次                    |
 | [application/commands](application/commands/)               | 具名寫入用例                   |
 | [application/ports](application/ports/)                     | 來源出站依賴                   |

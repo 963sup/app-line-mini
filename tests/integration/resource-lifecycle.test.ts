@@ -1,3 +1,4 @@
+import { createRepository } from '../../src/contexts/repository/domain/repository/repository.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomBytes } from 'node:crypto'
@@ -351,7 +352,11 @@ test('LINE registration and workspace resource writes preserve identity and depe
 
   assert.deepEqual(
     await repos.create(
-      { id: 'repo', name: '舊庫', owner: { id: organization, kind: 'Organization' } },
+      createRepository(
+        { id: 'repo', name: '舊庫', owner: { id: organization, kind: 'Organization' } },
+        userId,
+        Date.now(),
+      ),
       userId,
       8,
     ),
@@ -359,7 +364,11 @@ test('LINE registration and workspace resource writes preserve identity and depe
   )
   assert.deepEqual(
     await repos.create(
-      { id: 'other', name: 'Taken', owner: { id: organization, kind: 'Organization' } },
+      createRepository(
+        { id: 'other', name: 'Taken', owner: { id: organization, kind: 'Organization' } },
+        userId,
+        Date.now(),
+      ),
       userId,
       8,
     ),
@@ -441,7 +450,15 @@ test('LINE registration and workspace resource writes preserve identity and depe
   )
   assert.equal(
     await repos.create(
-      { id: 'stale-org-repo', name: '過期請求', owner: { id: organization, kind: 'Organization' } },
+      createRepository(
+        {
+          id: 'stale-org-repo',
+          name: '過期請求',
+          owner: { id: organization, kind: 'Organization' },
+        },
+        userId,
+        Date.now(),
+      ),
       userId,
       9,
     ),
@@ -456,7 +473,11 @@ test('LINE registration and workspace resource writes preserve identity and depe
   assert.equal(await accounts.create('organization:' + crypto.randomUUID(), userId), false)
   assert.equal(
     await repos.create(
-      { id: 'stale-repo', name: '過期請求', owner: { id: userId, kind: 'User' } },
+      createRepository(
+        { id: 'stale-repo', name: '過期請求', owner: { id: userId, kind: 'User' } },
+        userId,
+        Date.now(),
+      ),
       userId,
     ),
     false,

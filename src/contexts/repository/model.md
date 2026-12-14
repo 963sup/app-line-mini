@@ -16,6 +16,8 @@ Repository 是 Resource Container（資源容器），不是庫內所有業務�
 
 [集合所有權登記](firestore-collections.json)（commentReactions 僅為 Issue／Discussion 留言下的子集合；issueTimeline 僅為 Issue 下的新歷史事實子集合） · [操作與驗收](ports.md)
 
+**建立一致性邊界。** [RepositoryCreation](domain/repository/repository.ts) 同時包含容器與 [VersionState](domain/repository/version-state.ts)。Domain Factory 是建立條件的權威：新庫、Fork、Template 均須具有唯一合法預設 Branch；新根庫 HEAD 為 null，衍生庫具完整可達歷史，Fork 保留來源譜系。容器識別值（repositoryReference）不能作為建立計畫。[建立用例](application/commands/repository/create-repository.ts)取得可信操作者、Owner 及版本，透過 [建立 Port](application/ports/out/repository/create-repository.ts)提交完整計畫；普通建立及版本衍生共用 [原子 Adapter](../../infrastructure/persistence/repository/firestore/repository.server.ts)，拒絕缺漏計畫並一併寫入容器、名稱及版本狀態，收據在呼叫交易同時成立。沒有新增資料集合或通用交易框架。庫內其他業務資源仍保持獨立聚合。
+
 ## 模組裁定
 
 | 現行模組                       | 模型角色與設計決定                                                                                                                                                                                   | 決定交易邊界的反例                                                                                                                                                                                                                       |
@@ -54,7 +56,7 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 Application 取得可信 Actor、在 Firestore 交易中確認當前 Owner／讀寫權／封存與歸屬世代、建立唯一 ID／庫內編號、重驗 Expected HEAD 與 PR 狀態。跨庫 PR 必須由可寫的來源 Owner 提出並具目標讀權；Merge 須有目標寫權、來源讀權及提案人仍為來源 Owner。兩端移轉使提案失效，讀取亦重新檢查兩端，無權不得披露差異。Fork／跨庫 Merge 將獲授權的完整祖先歷史及文字內容複製至目的庫，由其當前讀權控制，來源撤權後不會破壞已接受的副本。譜系一致不授權。
 
-MVP 每庫以一份有界狀態文件維護預設分支、分支指標、不可變提交和 PR；另以獨立請求收據維持冪等。原子交易不留下孤立提交、重複 Fork 或半次合併。最多 12 分支、64 提交、32 PR、每 Snapshot 12 文件，以及序列化狀態 350,000 bytes；超限回傳 limit，不裁剪歷史。新建根庫在同一建立交易寫入名稱、容器與版本狀態：defaultBranch 為 main、唯一 Branch 的 headCommitId 為 null、commits 為空。首次 Push 以 null Expected HEAD、main、非刪除資料建立 Root Commit，更新原分支 HEAD 並保存收據；同筆交易重驗當前資格與初始分支狀態，其餘 Push 仍須匹配非空 HEAD。顯式初始化 API 仍可明示建立空 Root。需要既有 Commit 的分支管理、衍生、標籤、PR、模板與 Workflow 不接受 null HEAD。空庫刪除允許移除未提交的初始分支，仍須查驗所有來源依賴；舊自動初始 Commit 只依原 creationOnly 條件清除，已保存歷史、Fork 或範本衍生庫不得沿空庫入口清除。缺少版本文件的舊容器仍可經首次 Push／初始化建立歷史，不回填或推測舊分支的建立時間及作者。Fork 清單至多檢查 32 個候選並逐一授權。尚不提供行級自動衝突解決、遠端 Git 協定、File／Wiki 遷移、組織目的 Fork 或解除歷史限制。
+MVP 每庫以一份有界狀態文件維護預設分支、分支指標、不可變提交和 PR；另以獨立請求收據維持冪等。原子交易不留下孤立提交、重複 Fork 或半次合併。最多 12 分支、64 提交、32 PR、每 Snapshot 12 文件，以及序列化狀態 350,000 bytes；超限回傳 limit，不裁剪歷史。新建根庫在同一建立交易寫入名稱、容器與版本狀態：defaultBranch 為 main、唯一 Branch 的 headCommitId 為 null、commits 為空。首次 Push 以 null Expected HEAD、main、非刪除資料建立 Root Commit，更新原分支 HEAD 並保存收據；同筆交易重驗當前資格與初始分支狀態，其餘 Push 仍須匹配非空 HEAD。首次、後續與顯式空 Root 使用 [commitToBranch](domain/repository/version-state.ts) 同一個領域轉移：取得可選 Parent、產生 Snapshot、建立不可變 Commit、移動原 HEAD。顯式初始化 API 不再有獨立歷史工廠；舊缺少版本文件的容器僅在原有寫入契約內建立初始狀態。需要既有 Commit 的分支管理、衍生、標籤、PR、模板與 Workflow 不接受 null HEAD。空庫刪除允許移除未提交的初始分支，仍須查驗所有來源依賴；舊自動初始 Commit 只依原 creationOnly 條件清除，已保存歷史、Fork 或範本衍生庫不得沿空庫入口清除。缺少版本文件的舊容器仍可經首次 Push／初始化建立歷史，不回填或推測舊分支的建立時間及作者。Fork 清單至多檢查 32 個候選並逐一授權。尚不提供行級自動衝突解決、遠端 Git 協定、File／Wiki 遷移、組織目的 Fork 或解除歷史限制。
 
 [純領域組合驗收](tests/domain/version-control.test.ts)涵蓋不可變提交、比較、分支隔離、Expected HEAD、拒絕分歧、Fork 譜系及同庫／跨庫 Pull Request；[交易驗收](tests/integration/version-control/version-control.test.ts)涵蓋實際持久化、競爭、重送、跨庫授權及封存。
 

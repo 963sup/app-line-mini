@@ -1,3 +1,4 @@
+import { createRepository } from '../../../../repository/domain/repository/repository.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
@@ -9,7 +10,14 @@ test('File 依請求重送、版本衝突及 Repository 封存保護不可變的
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'owner' })
   const store = firestoreRepositories(db)
-  await store.create({ id: 'repo', name: 'Docs', owner: { id: 'owner', kind: 'User' } }, 'owner')
+  await store.create(
+    createRepository(
+      { id: 'repo', name: 'Docs', owner: { id: 'owner', kind: 'User' } },
+      'owner',
+      Date.now(),
+    ),
+    'owner',
+  )
   const write = firestoreFiles(db).writer({
     repositoryId: 'repo',
     ownerId: 'owner',
@@ -71,11 +79,15 @@ test('檔案發布重送只清理本次暫存物件，提交結果未知時保�
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'owner' })
   await firestoreRepositories(db).create(
-    {
-      id: 'repo',
-      name: 'Docs',
-      owner: { id: 'owner', kind: 'User' },
-    },
+    createRepository(
+      {
+        id: 'repo',
+        name: 'Docs',
+        owner: { id: 'owner', kind: 'User' },
+      },
+      'owner',
+      Date.now(),
+    ),
     'owner',
   )
   const write = firestoreFiles(db).writer({
@@ -115,7 +127,11 @@ test('上傳前取得的庫歸屬世代不能在移轉後復用', async (t) => {
   await db.doc('users/owner').set({ displayName: 'owner' })
   const repositories = firestoreRepositories(db)
   await repositories.create(
-    { id: 'repo', name: 'Docs', owner: { id: 'owner', kind: 'User' } },
+    createRepository(
+      { id: 'repo', name: 'Docs', owner: { id: 'owner', kind: 'User' } },
+      'owner',
+      Date.now(),
+    ),
     'owner',
   )
   const scope = { repositoryId: 'repo', ownerId: 'owner', subject: 'owner', ownerVersion: null }

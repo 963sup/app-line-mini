@@ -1,3 +1,4 @@
+import { createRepository } from '../../src/contexts/repository/domain/repository/repository.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
@@ -121,7 +122,11 @@ test('未配對簽到不阻止封存與移轉；歷史不改寫，歸屬世代�
   const store = firestoreRepositories(db)
   assert.ok(
     await store.create(
-      { id: repositoryId, name: 'Repo', owner: { id: ownerId, kind: 'Organization' } },
+      createRepository(
+        { id: repositoryId, name: 'Repo', owner: { id: ownerId, kind: 'Organization' } },
+        subject,
+        Date.now(),
+      ),
       subject,
       1,
     ),
@@ -217,7 +222,11 @@ test('並行封存保留先成立的簽到，封存後禁止新寫入', async (t
   const store = firestoreRepositories(db)
   assert.ok(
     await store.create(
-      { id: repositoryId, name: 'Repo', owner: { id: ownerId, kind: 'Organization' } },
+      createRepository(
+        { id: repositoryId, name: 'Repo', owner: { id: ownerId, kind: 'Organization' } },
+        subject,
+        Date.now(),
+      ),
       subject,
       1,
     ),
@@ -313,7 +322,12 @@ test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失效來�
     assert.equal(blocked.activeElsewhere, true)
     assert.equal((await history(scope).get()).size, 0)
     assert.equal(
-      (await db.doc('repositories/' + scope.repositoryId).collection('events').get()).size,
+      (
+        await db
+          .doc('repositories/' + scope.repositoryId)
+          .collection('events')
+          .get()
+      ).size,
       0,
     )
   }

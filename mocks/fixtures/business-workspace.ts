@@ -4,7 +4,7 @@ import type {
   TeamState,
 } from '../../src/contexts/account/application/ports/out/team/manage-teams.ts'
 import type { ProjectListEntry } from '../../src/contexts/project/application/ports/out/project/list-my-projects.ts'
-import { createRepository } from '../../src/contexts/repository/domain/repository/repository.ts'
+import { repositoryReference } from '../../src/contexts/repository/domain/repository/repository.ts'
 
 export function createBusinessWorkspaceFixture() {
   const owner = 'fixture-owner'
@@ -64,7 +64,10 @@ export function createBusinessWorkspaceFixture() {
     projects.set(org.id, [
       { id: crypto.randomUUID(), number: 1, title: '季度計畫', items: [], repositories: [] },
     ])
-    return createRepository(crypto.randomUUID(), 'operations', { kind: 'Organization', id: org.id })
+    return repositoryReference(crypto.randomUUID(), 'operations', {
+      kind: 'Organization',
+      id: org.id,
+    })
   })
   return {
     owner,

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createRepository } from '../../domain/repository/repository.ts'
+import { repositoryReference } from '../../domain/repository/repository.ts'
 import { RepositoryResources } from '../fixtures/repository-resources.ts'
 
 const owner = { id: 'user', kind: 'User' } as const
-const repo = createRepository('r1', 'Demo', owner)
+const repo = repositoryReference('r1', 'Demo', owner)
 
 test('issue and discussion each have their own sequence per repository, including retries', async () => {
   const registry = new RepositoryResources()
@@ -17,14 +17,14 @@ test('issue and discussion each have their own sequence per repository, includin
   assert.equal('number' in discussion && discussion.number, 1)
   assert.equal(retry, issue)
   assert.throws(() => registry.register(repo, 'Discussion', 'issue'), /another kind/)
-  const other = registry.register(createRepository('r2', 'Demo', owner), 'Discussion', 'issue')
+  const other = registry.register(repositoryReference('r2', 'Demo', owner), 'Discussion', 'issue')
   assert.equal('number' in other && other.number, 1)
   assert.equal(registry.resolve(other), other)
 })
 
 test('wiki, label and milestone stay with the repository across rename and transfer', () => {
   const registry = new RepositoryResources()
-  const transferred = createRepository(repo.id, 'Renamed', { id: 'org', kind: 'Organization' })
+  const transferred = repositoryReference(repo.id, 'Renamed', { id: 'org', kind: 'Organization' })
   for (const kind of ['Wiki', 'Label', 'Milestone'] as const) {
     const original = registry.register(repo, kind, kind.toLowerCase())
     assert.equal('number' in original, false)
@@ -51,7 +51,7 @@ test('repository labels keep their assignments when renamed and reject cross-rep
   assert.equal(bug.details.color, 'aa0000')
   assert.throws(() => registry.saveLabel(repo, 'l3', { name: 'BUG', color: 'ffffff' }))
   assert.throws(() => registry.saveLabel(repo, 'l3', { name: 'test', color: 'red' }))
-  const other = createRepository('other', 'Other', owner)
+  const other = repositoryReference('other', 'Other', owner)
   const foreign = registry.saveLabel(other, 'l1', bug.details)
   for (const target of [issue, discussion]) {
     registry.setLabels(target, [bug, docs, bug])
@@ -83,7 +83,7 @@ test('milestones have an independent number, a lifecycle and one assignment per 
   }
   assert.throws(() => registry.setMilestone(registry.register(repo, 'Discussion', 'd'), first))
   const foreign = registry.saveMilestone(
-    createRepository('other', 'Other', owner),
+    repositoryReference('other', 'Other', owner),
     'm1',
     first.details,
   )
@@ -93,7 +93,7 @@ test('milestones have an independent number, a lifecycle and one assignment per 
 test('Insights exposes repository-local Pulse activity and Settings reads current metadata', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1000 })
   const registry = new RepositoryResources()
-  const other = createRepository('other', 'Other', owner)
+  const other = repositoryReference('other', 'Other', owner)
   registry.register(repo, 'Issue', 'pulse')
   registry.register(repo, 'Issue', 'pulse')
   registry.register(other, 'Issue', 'i')
@@ -108,7 +108,7 @@ test('Insights exposes repository-local Pulse activity and Settings reads curren
   })
   assert.equal(registry.insights(repo, new Date(2000), new Date(3000)).discussionsOpened, 1)
   assert.throws(() => registry.insights(repo, new Date(2000), new Date(1000)))
-  const renamed = createRepository(repo.id, 'Renamed', owner)
+  const renamed = repositoryReference(repo.id, 'Renamed', owner)
   assert.deepEqual(registry.settings(renamed), {
     repositoryId: repo.id,
     slug: 'settings',

@@ -10,7 +10,6 @@ import {
   compareCommits,
   reachableCommits,
   type Commit,
-  type SnapshotEntry,
 } from '../../../domain/commits/commit.ts'
 import { applyReviewIntent, currentDecisions, pullVersion } from '../../../domain/pull/review.ts'
 import { sameCommit, previewMerge, createMergeCommit } from '../../../domain/commits/merge.ts'
@@ -32,11 +31,17 @@ import type {
   VersionReader,
 } from '../../ports/out/version-control/store.ts'
 import { changeMetadata, emptyMetadata } from '../../../domain/repository/metadata.ts'
-import { repositoryName } from '../../../domain/repository/repository.ts'
 import {
-  initialVersionHistory,
+  repositoryCreation,
+  repositoryName,
+  repositoryReference,
+  type RepositoryCreation,
+} from '../../../domain/repository/repository.ts'
+import {
+  commitToBranch,
+  initialVersionState,
   isUnbornVersionHistory,
-} from '../../../domain/repository/initial-version.ts'
+} from '../../../domain/repository/version-state.ts'
 
 /** MVP caps bound the single transactional history document and reads; no silent pruning. */
 export function withinVersionLimits(state: VersionState): boolean {
@@ -183,7 +188,7 @@ export async function manageVersionControl(
     const save = async (
       states: VersionState[],
       result: VersionSuccess,
-      newRepository?: { id: string; ownerId: string; name: string },
+      newRepository?: RepositoryCreation,
       metadata?: import('../../../domain/repository/metadata.ts').RepositoryMetadata,
     ): Promise<VersionResult> => {
       const eventTypes: Partial<Record<VersionCommand['action'], CollaborationEventType>> = {
@@ -245,7 +250,11 @@ export async function manageVersionControl(
         delete retained.creationOnly
         states = [...states.filter((s) => s.repositoryId !== input.repositoryId), retained]
       }
-      if (!states.every(withinVersionLimits)) return { status: 'limit' }
+      if (
+        !states.every(withinVersionLimits) ||
+        (newRepository && !withinVersionLimits(newRepository.version))
+      )
+        return { status: 'limit' }
       const ok = await tx.save({
         states,
         ...(event ? { event } : {}),
@@ -316,49 +325,44 @@ export async function manageVersionControl(
         },
         commit,
       )!
-      return save(
-        [
-          {
-            repositoryId: facts.id,
-            defaultBranch: 'main',
-            branches: [branch],
-            commits: [commit],
-            pulls: [],
-          },
-        ],
-        { status: 'ok', repositoryId: facts.id },
-        { id: facts.id, ownerId: subject, name },
-      )
-    }
-    if (input.action === 'initialize') {
-      if (state && !isUnbornVersionHistory(state)) return { status: 'conflict' }
-      const initial = initialVersionHistory(
-        input.repositoryId,
-        subject,
-        facts,
-        undefined,
-        state?.branches[0],
-      )
-      if (!initial) return { status: 'invalid' }
-      return save([initial], { status: 'ok', commitId: facts.id })
-    }
-    if (input.action === 'push' && (!state || isUnbornVersionHistory(state))) {
-      // A null expected HEAD is an explicit first commit, not a wildcard.
-      if (input.expectedHeadCommitId !== null || input.branch !== 'main')
-        return { status: 'conflict' }
-      if (input.content === null) return { status: 'invalid' }
-      const initial = initialVersionHistory(
-        input.repositoryId,
-        subject,
-        facts,
+      const creation = repositoryCreation(
+        repositoryReference(facts.id, name, { id: subject, kind: 'User' }),
         {
-          resourceId: input.resourceId,
-          content: input.content,
-          message: input.message,
+          repositoryId: facts.id,
+          defaultBranch: branch.name,
+          branches: [branch],
+          commits: [commit],
+          pulls: [],
         },
-        state?.branches[0],
       )
-      return initial ? save([initial], { status: 'ok', commitId: facts.id }) : { status: 'invalid' }
+      return creation
+        ? save([], { status: 'ok', repositoryId: facts.id }, creation)
+        : { status: 'invalid' }
+    }
+    if (input.action === 'initialize' || input.action === 'push') {
+      // Legacy containers without a version document retain their published first-commit
+      // contract; only this explicit write may establish the missing initial state.
+      const current = state ?? initialVersionState(input.repositoryId, subject, facts.at)
+      if (!current) return { status: 'invalid' }
+      if (input.action === 'initialize' && !isUnbornVersionHistory(current))
+        return { status: 'conflict' }
+      const result = commitToBranch(
+        current,
+        input.action === 'initialize' ? current.defaultBranch : input.branch,
+        input.action === 'initialize' ? null : input.expectedHeadCommitId,
+        input.action === 'initialize'
+          ? null
+          : { resourceId: input.resourceId, content: input.content },
+        {
+          id: facts.id,
+          authorId: subject,
+          at: facts.at,
+          message: input.action === 'initialize' ? 'Initialize versioned data' : input.message,
+        },
+      )
+      return result.status === 'ok'
+        ? save([result.state], { status: 'ok', commitId: result.commitId })
+        : { status: result.status }
     }
     if (!state) return { status: 'not-found' }
     if (
@@ -471,65 +475,13 @@ export async function manageVersionControl(
         commits: history,
         pulls: [],
       }
-      return save(
-        [forkState],
-        { status: 'ok', repositoryId: facts.id },
-        { id: facts.id, ownerId: subject, name: forkName },
+      const creation = repositoryCreation(
+        repositoryReference(facts.id, forkName, { id: subject, kind: 'User' }),
+        forkState,
       )
-    }
-    if (input.action === 'push') {
-      const branch = branchOf(state, input.branch)
-      if (branch?.protected) return { status: 'forbidden' }
-      if (!branch || branch.headCommitId !== input.expectedHeadCommitId)
-        return { status: 'conflict' }
-      if (branch.headCommitId === null || input.expectedHeadCommitId === null)
-        return { status: 'conflict' }
-      const history = historyOf(state, branch.headCommitId)
-      const parent = history?.at(-1)
-      if (!history || !parent || !dataOnly(history)) return { status: 'invalid' }
-      const old = parent.snapshot.find(
-        (entry) => entry.kind === 'data' && entry.resourceId === input.resourceId,
-      )
-      if (input.content === null ? !old : old?.kind === 'data' && old.content === input.content)
-        return { status: 'invalid' }
-      const snapshot: SnapshotEntry[] = parent.snapshot.filter(
-        (entry) => entry.resourceId !== input.resourceId,
-      )
-      if (input.content !== null)
-        snapshot.push({
-          kind: 'data',
-          resourceId: input.resourceId,
-          sourceRepositoryId: state.repositoryId,
-          revisionId: facts.id,
-          content: input.content,
-        })
-      snapshot.sort((a, b) => a.resourceId.localeCompare(b.resourceId))
-      const commit = createCommit(
-        {
-          id: facts.id,
-          repositoryId: state.repositoryId,
-          rootRepositoryId: branch.rootRepositoryId,
-          authorId: subject,
-          committedAt: facts.at,
-          message: input.message,
-          snapshot,
-        },
-        parent,
-      )
-      if (!commit) return { status: 'invalid' }
-      const commits = [...state.commits, commit]
-      const next = push(
-        branch,
-        input.expectedHeadCommitId,
-        commit.id,
-        new Map(commits.map((item) => [item.id, item])),
-      )
-      return next
-        ? save([{ ...state, commits, branches: replaceBranch(next) }], {
-            status: 'ok',
-            commitId: commit.id,
-          })
-        : { status: 'conflict' }
+      return creation
+        ? save([], { status: 'ok', repositoryId: facts.id }, creation)
+        : { status: 'invalid' }
     }
     if (input.action === 'create-pull') {
       if (!sourceState || !sourceAccess) return { status: 'not-found' }
