@@ -8,7 +8,8 @@ export async function readPulse(
   days: 7 | 30,
   now: number,
   access:
-    { canRead: boolean; ownerId: string; organizationMember: boolean; owner: boolean } | undefined,
+    | { canRead: boolean; ownerId: string; organizationMember: boolean; owner: boolean }
+    | undefined,
   readEvents: (from: number, until: number) => Promise<RepositoryEvent[]>,
 ) {
   if (!access?.canRead) return { status: 'not-found' } as const

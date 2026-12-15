@@ -454,7 +454,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         const itemId = stableTupleKey(['personal-task-draft', subject, task.id])
         const reference = project.collection('items').doc(itemId)
         const existing = (await transaction.get(reference)).data() as
-          ProjectItemDocument | undefined
+          | ProjectItemDocument
+          | undefined
         if (task.movedTo) {
           if (
             task.movedTo.itemId !== itemId ||
@@ -500,7 +501,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             const current = await transaction.get(receipt)
             if (current.exists) {
               const item = (await transaction.get(reference)).data() as
-                ProjectItemDocument | undefined
+                | ProjectItemDocument
+                | undefined
               return (
                 current.get('title') === title && !!item && !(item.kind === 'draft' && item.deleted)
               )
@@ -581,7 +583,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             const project = projects.doc(projectId)
             const reference = project.collection('items').doc(itemId)
             const item = (await transaction.get(reference)).data() as
-              ProjectItemDocument | undefined
+              | ProjectItemDocument
+              | undefined
             if (!item || (item.kind === 'draft' && item.deleted)) return false
             const scope = { ...repositoryScope, repositoryId, subject }
             const issueId = stableTupleKey(['project-draft', projectId, itemId])
@@ -630,7 +633,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               if (!validProjectField(command.field)) return false
               const reference = fields.doc(command.field.id)
               const existing = (await transaction.get(reference)).data() as
-                ProjectFieldDefinition | undefined
+                | ProjectFieldDefinition
+                | undefined
               if (existing)
                 return (
                   !existing.retired &&
@@ -661,7 +665,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             if (command.action === 'update' || command.action === 'delete') {
               const reference = fields.doc(command.fieldId)
               const current = (await transaction.get(reference)).data() as
-                ProjectFieldDefinition | undefined
+                | ProjectFieldDefinition
+                | undefined
               if (!current) return false
               const next = changeFieldDefinition(current, command)
               if (!next) return false
@@ -748,7 +753,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               .collection('views')
               .doc(command.viewId)
             const current = (await transaction.get(reference)).data() as
-              (Omit<ProjectViewSummary, 'id'> & { retired?: boolean }) | undefined
+              | (Omit<ProjectViewSummary, 'id'> & { retired?: boolean })
+              | undefined
             if (command.action !== 'delete') {
               const layout = command.layout ?? current?.layout ?? 'table'
               const groupFieldId =
@@ -776,7 +782,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
                   if (!id) continue
                   if (!/^[a-z0-9-]{1,128}$/i.test(id)) return false
                   const field = (await transaction.get(fields.doc(id))).data() as
-                    ProjectFieldDefinition | undefined
+                    | ProjectFieldDefinition
+                    | undefined
                   if (!field || field.retired || field.kind !== kind) return false
                 }
               }
@@ -901,7 +908,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             async (transaction) => {
               const item = items.doc(itemId)
               const current = (await transaction.get(item)).data() as
-                ProjectItemDocument | undefined
+                | ProjectItemDocument
+                | undefined
               if (current?.kind !== 'issue') return false
               transaction.delete(issueLinks.doc(current.issueId))
               transaction.delete(item)

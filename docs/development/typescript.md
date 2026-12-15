@@ -17,6 +17,6 @@
 
 - [Google Code Review](https://google.github.io/eng-practices/review/reviewer/looking-for.html)：審查設計、功能、複雜度、測試、命名、註釋及一致性。實作註釋解釋非自明的原因、限制或演算法；API 文件描述用途與使用行為。改動時同步修正失效註釋。
 - [TSDoc](https://tsdoc.org/)：TypeScript 公開 API 使用 `/** ... */` 文件註釋，先寫摘要，按語意使用 `@param`、`@returns`、`@throws`、`@remarks`、`@example` 等標記；不重複型別系統已表達的資訊，不憑空宣告例外或保證。
-- [Google TS/JS Style Guide](https://google.github.io/styleguide/tsguide.html)：遵循適用的命名、型別安全、模組、註釋與可讀性要求。專案已鎖定的 Prettier、Oxlint、TypeScript 設定及架構裁決優先處理與外部指南的明確衝突；外部指南不自行擴大權限或改變已發布契約。註釋以清楚且符合既有文件語言慣例為準。
+- [Google TS/JS Style Guide](https://google.github.io/styleguide/tsguide.html)：遵循適用的命名、型別安全、模組、註釋與可讀性要求。專案已鎖定的 Oxfmt、Oxlint、TypeScript 設定及架構裁決優先處理與外部指南的明確衝突；外部指南不自行擴大權限或改變已發布契約。註釋以清楚且符合既有文件語言慣例為準。
 
 提交前審查必要註釋是否存在、語意是否與實作及契約一致、TSDoc 語法是否適用。涉及型別或生成契約時執行對應檢查。不得以新增無意義註釋或大量無關格式變更代替品質改善。

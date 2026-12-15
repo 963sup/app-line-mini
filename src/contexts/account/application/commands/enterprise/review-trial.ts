@@ -3,7 +3,8 @@ import { changeVerification } from '../../../domain/enterprise/verification.ts'
 /** One synthetic enterprise per trial. Approval records a result, never a grant. */
 export type TrialCase = NonNullable<ReturnType<typeof changeVerification>>
 export type TrialIntent =
-  { type: 'submit' | 'approve' | 'reject'; caseId: string } | { type: 'read' }
+  | { type: 'submit' | 'approve' | 'reject'; caseId: string }
+  | { type: 'read' }
 export type TrialParticipants = { owner: string; reviewer: string }
 
 /** The host binds both test identities. Recheck the sender and case against the latest snapshot. */

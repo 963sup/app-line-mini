@@ -6,7 +6,13 @@ export function markChange(
   tx: Transaction,
   id: string,
   channel:
-    'collaboration' | 'versions' | 'actions' | 'traffic' | 'activity' | 'metadata' | 'repositories',
+    | 'collaboration'
+    | 'versions'
+    | 'actions'
+    | 'traffic'
+    | 'activity'
+    | 'metadata'
+    | 'repositories',
   actor?: string,
 ) {
   if (channel === 'repositories') {

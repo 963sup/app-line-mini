@@ -134,7 +134,8 @@ export function activity(
         if (input.sessionId) {
           if (!/^[a-f0-9]{64}$/.test(input.sessionId)) return { status: 'forbidden' } as const
           const row = (await tx.get(sessions.doc(input.sessionId))).data() as
-            CheckInSession | undefined
+            | CheckInSession
+            | undefined
           if (
             row &&
             row.id === input.sessionId &&

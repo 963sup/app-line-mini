@@ -22,7 +22,8 @@ export function calendarEntryStore(
   return {
     async read() {
       const stored = (await transaction.get(ref)).data() as
-        { value: CalendarEntry; ownerGeneration: number; source?: unknown } | undefined
+        | { value: CalendarEntry; ownerGeneration: number; source?: unknown }
+        | undefined
       if (stored && (stored.ownerGeneration !== scope.ownerGeneration || !stored.source))
         return null
       return stored?.value

@@ -11,7 +11,8 @@ export function contentFileReferences(db: Firestore) {
   return {
     async revision(transaction: Transaction, repositoryId: string, revisionId: string) {
       const result = (await transaction.get(revisions.doc(revisionId))).data() as
-        Revision | undefined
+        | Revision
+        | undefined
       return result?.repositoryId === repositoryId ? result : undefined
     },
     /** Any retained Content fact prevents container deletion, including withdrawn/old-generation announcements. */

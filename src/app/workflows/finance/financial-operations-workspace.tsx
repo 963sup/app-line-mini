@@ -23,7 +23,12 @@ const EvidencePicker = lazy(async () => ({
   default: (await import('../../features/content/file')).RepositoryEvidencePicker,
 }))
 export type FinancialMode =
-  'history' | 'request' | 'review-and-reward' | 'ledger' | 'reconcile' | 'all-budget'
+  | 'history'
+  | 'request'
+  | 'review-and-reward'
+  | 'ledger'
+  | 'reconcile'
+  | 'all-budget'
 
 /** Scope selection does not grant authority. The approvals journey opens the queue after scope selection. */
 export function FinancialOperationsWorkspace({

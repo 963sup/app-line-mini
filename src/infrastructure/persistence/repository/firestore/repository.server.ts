@@ -143,7 +143,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
   async function read(id: string, transaction?: Transaction) {
     const ref = repositories.doc(id)
     return (transaction ? await transaction.get(ref) : await ref.get()).data() as
-      RepositoryDocument | undefined
+      | RepositoryDocument
+      | undefined
   }
 
   async function authorization(

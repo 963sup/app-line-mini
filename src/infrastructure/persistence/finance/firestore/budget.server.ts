@@ -53,7 +53,8 @@ export function firestoreBudget(scope: TransactionScope): BudgetStore {
     },
     async readReceipt(enterpriseId, requestId) {
       return (await transaction.get(receiptRef(enterpriseId, requestId))).data() as
-        BudgetReceipt | undefined
+        | BudgetReceipt
+        | undefined
     },
     save(record) {
       const parent =

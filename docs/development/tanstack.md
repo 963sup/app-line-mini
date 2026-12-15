@@ -35,6 +35,8 @@
 | 產品 | 已用套件 | 使用邊界 |
 | --- | --- | --- |
 | CLI | `cli`、`router-cli` | 用 `pnpm exec tanstack --help` 查本版命令。路由樹由 Start 的 Vite 外掛生成，避免再啟另一個生成流程。 |
+| Oxfmt | `oxfmt-config` | [程式格式](oxfmt.md)與 Operation 腳手架共用設定。 |
+| TypeDoc | `typedoc-config` | [產生 Operation 型別參考](operations.md#型別參考)。 |
 | Intent | `intent` | 依實際安裝的版本載入技能。 |
 | Devtools | `devtools-vite`、`react-devtools`、`react-router-devtools`、`react-query-devtools` | 本機開發才載入。用 Router 與 Query 面板交叉核對導航、觀察者與重讀。 |
 

@@ -21,7 +21,8 @@ export function expenseDraftStore(
   return {
     async read() {
       const stored = (await transaction.get(ref)).data() as
-        { value: ExpenseDraft; ownerGeneration: number } | undefined
+        | { value: ExpenseDraft; ownerGeneration: number }
+        | undefined
       if (stored && stored.ownerGeneration !== scope.ownerGeneration) return null
       return stored?.value
     },

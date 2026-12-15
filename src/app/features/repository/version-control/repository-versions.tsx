@@ -42,7 +42,14 @@ import { repositoryKeys } from '../query-keys'
 
 type RenderRepository = (ownerId: string, repositoryId: string, label: string) => ReactNode
 type VersionSection =
-  'workspace' | 'files' | 'metadata' | 'content' | 'branches' | 'commits' | 'pulls' | 'fork'
+  | 'workspace'
+  | 'files'
+  | 'metadata'
+  | 'content'
+  | 'branches'
+  | 'commits'
+  | 'pulls'
+  | 'fork'
 type VersionNavigation = (branch: string) => ReactNode
 type Intent = VersionCommand extends infer T
   ? T extends VersionCommand

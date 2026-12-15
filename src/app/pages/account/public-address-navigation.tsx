@@ -2,7 +2,8 @@ import { Link, linkOptions, useRouter } from '@tanstack/react-router'
 import { ShareAddress } from '../../features/account/public-address'
 
 type Address = { username: string } & (
-  { collection?: never; slug?: never } | { collection: 'Repository' | 'Team'; slug: string }
+  | { collection?: never; slug?: never }
+  | { collection: 'Repository' | 'Team'; slug: string }
 )
 
 /** Only render committed names. The link and the LINE message use the same typed route. */

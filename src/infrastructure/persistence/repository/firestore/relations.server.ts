@@ -23,12 +23,12 @@ export function firestoreRelations(firestoreRepositories: RepositoryProvider, db
   const issues = db.collection('issues')
   const repository = firestoreRepositories(db)
   return (
-      subject: string,
-      repositoryId: string,
-      source: Scope,
-      target: Scope,
-      replacement?: Scope,
-    ): WriteRelation =>
+    subject: string,
+    repositoryId: string,
+    source: Scope,
+    target: Scope,
+    replacement?: Scope,
+  ): WriteRelation =>
     (intent) =>
       runFirestoreTransaction(db, async (transaction) => {
         const graph = db.collection('issueGraphVersions').doc(intent.kind)

@@ -82,7 +82,9 @@ export function activeCheckInSession(
  */
 export function checkInOutDecision(
   active: { here: boolean; session: CheckInSession } | null | undefined,
-  intent: { action: 'check-in' } | { action: 'check-out'; sessionId?: string; requestedAt?: number },
+  intent:
+    | { action: 'check-in' }
+    | { action: 'check-out'; sessionId?: string; requestedAt?: number },
   now: number,
 ) {
   if (active === undefined) return { status: 'conflict' } as const

@@ -85,7 +85,7 @@
 | 身分、資料及雲端  | Firebase Client／Admin SDK、Auth、Firestore、Snapshot、Transaction、Security Rules、Storage、Google Auth Library、Vercel OIDC                        | [Firebase](firebase.md)、[Firebase 設定](../../firebase.json)                         |
 | 平台整合          | LINE Bot SDK、LIFF、LINE Mini App、Messaging API、OpenAI HTTP API、Cloudflare Tunnel；Satori、resvg-js 用於圖像生成                                  | [LINE](line.md)、[OpenAI](openai-docs.md)、[整合](../../src/infrastructure/README.md) |
 | 開發與診斷        | TanStack CLI、Router CLI、Intent、Devtools、Firebase CLI、LIFF Mock、Git、GitHub Actions                                                             | [TanStack](tanstack.md)、[LIFF Mock](liff-mock.md)、[GitHub](github.md)               |
-| 品質及驗收        | TypeScript Compiler／Native LSP、Oxlint、Prettier、ast-grep、Node Test Runner、Playwright、Firebase Emulator；既有架構及契約檢查、Operation Scaffold | [AST](ast.md)、[pnpm 驗收](pnpm.md#驗收入口)、[Playwright](playwright.md)             |
+| 品質及驗收        | TypeScript Compiler／Native LSP、Oxlint、Oxfmt、ast-grep、Node Test Runner、Playwright、Firebase Emulator；既有架構及契約檢查、Operation Scaffold | [AST](ast.md)、[pnpm 驗收](pnpm.md#驗收入口)、[Playwright](playwright.md)             |
 | Agent Engineering | Codex、AGENTS.md、Skills CLI、Intent、MCP、Graphify、Repomix、Context7                                                                               | [任務路由矩陣](README.md#任務路由矩陣)、[Codex 設定](../../.codex/config.toml)        |
 
 OpenAI 透過既有服務端 HTTP 接線呼叫 API，並非直接依賴 OpenAI Node SDK。工具與外部服務是否可用，依當下權限、設定及實際呼叫結果判定。

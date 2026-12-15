@@ -88,6 +88,6 @@
 
 ## Concurrent work and completion
 
-- **MUST** Format and check code/style changes before commit per [Prettier](docs/development/prettierrc.md); use the same PR diff baseline.
+- **MUST** Format and check code/style changes before commit per [Oxfmt](docs/development/oxfmt.md); use the same PR diff baseline.
 - **MUST NOT** Change business intent or overwrite other tasks through formatting.
 - **MUST** Isolate concurrent writes in worktrees, verify pushes and test completion, and safely reclaim owned temporary resources per [Codex lifecycle](docs/development/codex.md#工作資源與收尾).

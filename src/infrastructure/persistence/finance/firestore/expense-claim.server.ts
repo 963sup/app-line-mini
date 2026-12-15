@@ -19,7 +19,8 @@ export function expenseClaimStore(
   return {
     async read() {
       const record = (await tx.get(reference)).data() as
-        (ExpenseClaim & { ownerGeneration: number }) | undefined
+        | (ExpenseClaim & { ownerGeneration: number })
+        | undefined
       if (record && record.ownerGeneration !== ownerGeneration) return null
       return record
     },

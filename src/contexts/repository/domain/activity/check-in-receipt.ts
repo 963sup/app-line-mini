@@ -6,7 +6,8 @@ import type { ActivityLocation } from './check-out.ts'
  */
 export function checkInReceiptIntent(
   input: (
-    { action: 'check-in' } | { action: 'check-out'; sessionId?: string; requestedAt?: number }
+    | { action: 'check-in' }
+    | { action: 'check-out'; sessionId?: string; requestedAt?: number }
   ) & { location?: ActivityLocation | null },
   ownerGeneration: number,
   fingerprint: (parts: readonly (string | number | null)[]) => string,

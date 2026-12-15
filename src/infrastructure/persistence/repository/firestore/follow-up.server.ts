@@ -19,7 +19,8 @@ export function followUpStore(
   return {
     async read() {
       const stored = (await transaction.get(reference)).data() as
-        (FollowUpRun & Ownership) | undefined
+        | (FollowUpRun & Ownership)
+        | undefined
       if (!stored) return undefined
       const { sourceGeneration, destinationGeneration, ...run } = stored
       return sourceGeneration === ownership.sourceGeneration &&

@@ -3,7 +3,8 @@ import type { Namespace } from '../../../../core/resource/namespace.ts'
 
 export const addressBatchLimit = 100
 export type AddressTarget =
-  UsernameTarget | { kind: 'Repository' | 'Team'; ownerId: string; id: string }
+  | UsernameTarget
+  | { kind: 'Repository' | 'Team'; ownerId: string; id: string }
 export type PublicAddress = { username: string; slug: string | null }
 export type ChildScope = Exclude<Namespace, 'platform'>
 

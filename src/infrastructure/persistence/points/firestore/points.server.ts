@@ -61,7 +61,8 @@ export function firestorePoints(scope: TransactionScope, issuerId: string): Poin
     async readAuthorization(organizationId) {
       const { transaction: tx } = firestoreTransaction(scope)
       return (await tx.get(authorizations.doc(authorizationId(organizationId)))).data() as
-        PointsAuthorization | undefined
+        | PointsAuthorization
+        | undefined
     },
     saveAuthorization(value) {
       const { transaction: tx } = firestoreTransaction(scope)

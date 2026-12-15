@@ -25,7 +25,8 @@ export function projectTaskStore(
   return {
     async read() {
       const stored = (await transaction.get(ref)).data() as
-        { value: ProjectTask; ownerGeneration: number; source?: unknown } | undefined
+        | { value: ProjectTask; ownerGeneration: number; source?: unknown }
+        | undefined
       if (
         stored &&
         (stored.ownerGeneration !== scope.ownerGeneration || !!stored.source !== !!scope.source)

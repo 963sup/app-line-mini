@@ -32,7 +32,8 @@ export interface OperationDispatch {
 
 /** Describes how a transport selects the schema for a validated request's result. */
 export type OperationOutput<Input, Schema extends OperationSchema> =
-  { readonly output: Schema } | { readonly outputFor: (input: Input) => Schema }
+  | { readonly output: Schema }
+  | { readonly outputFor: (input: Input) => Schema }
 
 /** Keeps result schema selection tied to the validated request, including rejected results. */
 export function operationOutputFor<Input, Schema extends OperationSchema>(

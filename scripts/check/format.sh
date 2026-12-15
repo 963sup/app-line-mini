@@ -10,7 +10,7 @@ mode=$1
 base=$(git rev-parse --verify --end-of-options "${VERIFY_FORMAT_BASE:-HEAD}^{tree}")
 paths=$(mktemp)
 trap 'rm -f -- "$paths"' EXIT
-# Finish collecting paths before allowing Prettier to modify anything.
+# Finish collecting paths before allowing Oxfmt to modify anything.
 git diff --name-only -z --diff-filter=ACMR "$base" -- > "$paths"
 git ls-files --others --exclude-standard -z >> "$paths"
 files=()
@@ -20,5 +20,5 @@ while IFS= read -r -d '' file; do
   fi
 done < "$paths"
 if (( ${#files[@]} )); then
-  pnpm exec prettier "$mode" -- "${files[@]}"
+  pnpm exec oxfmt "$mode" -- "${files[@]}"
 fi

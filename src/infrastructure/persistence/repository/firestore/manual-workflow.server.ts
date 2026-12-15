@@ -48,7 +48,8 @@ export function firestoreManualWorkflow(
           },
           configuration: async () =>
             (await tx.get(repo)).get('snapshotWorkflowTriggers') as
-              WorkflowTriggerConfiguration | undefined,
+              | WorkflowTriggerConfiguration
+              | undefined,
           state: () =>
             loadHistory(tx, db.collection('repositoryVersionControls').doc(repositoryId)),
           run: async (id) => {

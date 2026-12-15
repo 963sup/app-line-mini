@@ -26,7 +26,8 @@ export function restrictedAnnouncementStore(
   return {
     async read() {
       const stored = (await transaction.get(ref)).data() as
-        { value: RestrictedAnnouncement; ownerGeneration: number } | undefined
+        | { value: RestrictedAnnouncement; ownerGeneration: number }
+        | undefined
       if (stored && stored.ownerGeneration !== scope.ownerGeneration) return null
       return stored?.value
     },

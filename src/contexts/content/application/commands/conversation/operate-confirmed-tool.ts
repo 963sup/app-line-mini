@@ -12,7 +12,8 @@ type ToolCommand =
 
 type Failure = { status: 'not-found' | 'forbidden' | 'invalid' | 'conflict' | 'inactive' }
 type ToolResult =
-  Failure | { status: 'ok'; item?: Tool['item']; completedAt?: number; expense?: Tool['expense'] }
+  | Failure
+  | { status: 'ok'; item?: Tool['item']; completedAt?: number; expense?: Tool['expense'] }
 type Source = { policyId: string; origin: Tool['origin']; id: string; version: number }
 type Location = {
   id: string

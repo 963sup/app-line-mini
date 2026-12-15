@@ -17,7 +17,8 @@ export function knowledgeEntryStore(
   return {
     async read() {
       const record = (await tx.get(reference)).data() as
-        (KnowledgeEntry & { ownerGeneration: number }) | undefined
+        | (KnowledgeEntry & { ownerGeneration: number })
+        | undefined
       if (record && record.ownerGeneration !== ownerGeneration) return null
       return record
     },

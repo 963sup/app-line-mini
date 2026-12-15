@@ -21,7 +21,8 @@ import {
   readOperationContracts,
   syntax,
 } from './operation-contracts.ts'
-import { format, resolveConfig } from 'prettier'
+import { format } from 'oxfmt'
+import config from '../../oxfmt.config.ts'
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -318,12 +319,13 @@ for (const file of files.keys()) {
     throw new Error('Conflict: ' + file)
   console.log(relative(process.cwd(), file))
 }
-const config = await resolveConfig(import.meta.filename)
 const formattedFiles = await Promise.all(
-  [...files].map(
-    async ([file, content]) =>
-      [file, await format(content, { ...config, filepath: file })] as const,
-  ),
+  [...files].map(async ([file, content]) => {
+    const { code, errors } = await format(file, content, config)
+    if (errors.length)
+      throw new Error(file + ': ' + errors.map((error) => error.message).join('\n'))
+    return [file, code] as const
+  }),
 )
 if (!values['dry-run']) {
   const touched: string[] = []

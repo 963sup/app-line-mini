@@ -40,7 +40,8 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 | `pnpm lint` | 靜態程式規則；局部可用 oxlint 指定檔案 |
 | `pnpm format:write` | 自動修復 Git 差異格式（提交前） |
 | `pnpm format:check` | 唯讀驗證 Git 差異格式 |
-| `pnpm check:api-docs` | API 文件清冊 |
+| `pnpm docs:reference` | 產生 Operation 公開型別參考 |
+| `pnpm check:api-docs` | 核對 HTTP 路由清冊並驗證型別文件生成 |
 | `pnpm check:architecture` | 架構及契約；含 dependency-cruiser、AST 與 check:contracts |
 | `pnpm check:dependencies` | dependency-cruiser 宣告式模組依賴規則 |
 | `pnpm analyze:knip` | 未使用檔案、匯出、型別及依賴候選 |
@@ -86,7 +87,7 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 - `pnpm check:env:playwright` 啟動 Chromium，讀回本機測試頁標題後關閉瀏覽器。
 - 純 Node 測試可直接執行 `node --test -- path/to/test.ts`。若所選測試或其傳遞匯入依賴未提交的 i18n 產物，先在同一工作樹執行 `pnpm i18n:compile`；正式命令已負責生成時不另重跑。需要 Firebase 時，由 [Emulator](firebase.md#本機與驗收) 包住同一命令。
 - `pnpm test` 使用[純測試清冊](../../scripts/verify/pure-tests.json)，不啟動 Emulator；`pnpm test:integration` 對其餘 Node 測試啟動新隔離 Emulator，未分類案例保守歸此組。兩組完整且互斥；用 `node scripts/verify/node.mjs pure --list` 或 `node scripts/verify/node.mjs integration --list` 核對。全套 Node 入口沿用相同檔案清冊與 Emulator 檢查，可用 `node scripts/verify/node.mjs all --list` 核對；執行命令為 `pnpm firebase:exec "pnpm test:node:all"`。單檔驗收以實際案例數與退出碼為準。[Node 測試初始化](../../tests/support/node-suite.ts) · [Node 26 測試執行器](https://nodejs.org/dist/latest-v26.x/docs/api/test.html)
-- 乾淨的 PR checkout 需包含共同祖先提交，使用 `VERIFY_FORMAT_BASE=<共同祖先 SHA> pnpm format:check` 核對 PR 差異。檔案選取與 Markdown 格式檢查見 [Prettier](prettierrc.md)。
+- 乾淨的 PR checkout 需包含共同祖先提交，使用 `VERIFY_FORMAT_BASE=<共同祖先 SHA> pnpm format:check` 核對 PR 差異。檔案選取與 Markdown 格式檢查見 [Oxfmt](oxfmt.md)。
 
 ## 分階段與並行驗收
 

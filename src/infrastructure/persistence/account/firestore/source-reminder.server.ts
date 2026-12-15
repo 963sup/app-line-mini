@@ -18,7 +18,8 @@ export function sourceReminderStore(scope: TransactionScope) {
   return {
     async read(subject: string, target: SourceReminderTarget) {
       return (await transaction.get(collection.doc(idFor(subject, target)))).data() as
-        SourceReminder | undefined
+        | SourceReminder
+        | undefined
     },
     async readById(id: string) {
       return (await transaction.get(collection.doc(id))).data() as SourceReminder | undefined
