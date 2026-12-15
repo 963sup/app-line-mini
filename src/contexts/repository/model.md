@@ -36,7 +36,7 @@ Repository 是 Resource Container（資源容器），不是庫內所有業務�
 
 來源領域事件包括 issue.assigned、issue.closed、activity.checked-in 及 activity.checked-out。公開事件契約和實際訂閱名單分開維護：個人成就、庫內 Actions 與群組通知各自消費關閉事實，彼此不必等待對方的結果。其餘表列查詢和狀態寫入依各自的 Operation 驗收。[公開事件](contracts/index.ts) · [簽到簽退事件](contracts/activity.ts) · [訂閱名單](../../bootstrap/events/repository-event-bus.server.ts)
 
-**公開 Issue 語言。** [Issue 模組](domain/issue/issue.ts)定義合法關閉理由與狀態命令；[公開契約](contracts/index.ts)沿用同一型別。關係圖有自己的[命令及寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)，是與單筆 Issue 轉移不同的競爭邊界。
+**公開 Issue 語言。** [Issue 模組](domain/issue/issue.ts)定義合法關閉理由與狀態命令；公開契約沿用同一型別。關係圖有自己的[命令及寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)，是與單筆 Issue 轉移不同的競爭邊界。
 
 從有完整讀權的 Repository 快照取得 Owner、歸屬世代、封存狀態及 IAM 的有效資格。具名來源建立用例共用 Issue 初始化、編號配置與提交。Project 提交草稿轉正結果；Repository.Issue 提交跨庫後續工作收據。
 
@@ -121,7 +121,7 @@ Repository 的 IssueClosed 是已成立的事實。Repository 依[來源庫條�
 
 [根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
 
-**服務與事件。** inbox 的 ThreadState 包含訂閱窗口及旗標值，applyAssignment 是依來源版本更新根的純轉移。delivery 的 eligibleForGroupDelivery 只判斷來源庫條件，應以「庫可供群組派送」解讀；完整資格還需綁定世代、能力及在席。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。[派送條件](domain/delivery/group-delivery.ts) · [兩階段檢查](application/event-handlers/delivery/line-group-issue-closed.ts)
+**服務與事件。** inbox 的 ThreadState 包含訂閱窗口及旗標值，applyAssignment 是依來源版本更新根的純轉移。delivery 的 eligibleForGroupDelivery 只判斷來源庫條件，應以「庫可供群組派送」解讀；完整資格還需綁定世代、能力及在席。保留這兩層政策，避免其他呼叫者把單一布林當作可立即推播。Watch 沿用自己的配對與交易。來源事件由 Repository 發布，LINE 接受狀態由技術 Adapter 回報。
 
 **旗標轉移。** [Thread 模組](domain/inbox/thread.ts)同時定義來源指派與人工旗標的轉移。從停收恢復訂閱，或將僅因 Watch 收到的通知串改為訂閱個別資源時，以操作時間設定接收起點。重送已生效的訂閱或變更已讀、已儲存、已處理狀態都不移動起點。舊資料缺少 subscribed 時保留既有解讀。
 

@@ -59,7 +59,7 @@ flowchart TD
 
 [setup.sh](dev/setup.sh) 只準備指定的環境能力並傳遞呼叫者的命令與退出碼，缺少 pnpm 時可直接由 Bash 執行；已有相符版本可用 `pnpm dev:setup`。詳見 [環境準備](../docs/development/pnpm.md#新工作階段的環境準備)，不新增驗收編排器。
 
-具名命令由 [package.json](../package.json) 維護，依 [pnpm 驗收入口](../docs/development/pnpm.md#驗收入口) 選測。`pnpm dev:vite` 與 `pnpm dev:worker` 透過 [LINE 啟動器](dev/line.ts) 管理子程序、停止訊號及失敗退出。[LINE 開發指南](../docs/development/line.md) · [Rich Menu 發布](../.github/README.md#公開入口)
+具名命令由 [package.json](../package.json) 維護。`pnpm dev:vite` 與 `pnpm dev:worker` 透過 [LINE 啟動器](dev/line.ts) 管理子程序、停止訊號及失敗退出。[LINE 開發指南](../docs/development/line.md) · [Rich Menu 發布](../.github/README.md#公開入口)
 
 ## 驗收執行
 

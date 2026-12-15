@@ -61,9 +61,9 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 ## 資料版本控制
 
-[Create Repository](application/commands/repository/create-repository.ts) 經 [RepositoryCreationPort](application/ports/out/repository/create-repository.ts) 接收完整領域建立計畫，普通庫、Fork、Template 共用容器、名稱及版本狀態原子儲存入口。新建 Repository 與唯一預設 main 原子成立，Branch 讀取回傳 null HEAD，Commit 清單回傳空集合；未知 Branch 或單筆 Commit 仍回查無資料。所有 Push 及顯式初始化透過同一 [Domain Commit Transition](domain/repository/version-state.ts) 重驗原分支與資格，保留分支建立事實；不推測舊容器歷史。[建立與首次提交驗收](tests/integration/version-control/version-control.test.ts)。
+[Create Repository](application/commands/repository/create-repository.ts) 經 [RepositoryCreationPort](application/ports/out/repository/create-repository.ts) 接收完整領域建立計畫，普通庫、Fork、Template 共用容器、名稱及版本狀態原子儲存入口。新建 Repository 與唯一預設 main 原子成立，Branch 讀取回傳 null HEAD，Commit 清單回傳空集合；未知 Branch 或單筆 Commit 仍回查無資料。所有 Push 及顯式初始化透過同一 [Domain Commit Transition](domain/repository/version-state.ts) 重驗原分支與資格，保留分支建立事實；不推測舊容器歷史。[建立、首次提交與版本交易驗收](tests/integration/version-control/version-control.test.ts)。
 
-[具名命令](contracts/operations/version-control/manage-version-control.contract.ts)包括初始化、分支生命週期與保護、Push、Tag、Fork 與同步、PR 建立／更新／審查／留言／關閉／重開／更新來源與合併、Topics／Properties／Template；[讀取契約](contracts/operations/version-control/read-version-control.contract.ts)提供同一有界、授權後的版本工作區。各操作經[應用用例](application/commands/version-control/manage-version-control.ts)或[查詢](application/queries/version-control/read-version-control.ts)組合純 Domain，沿[交易 Port](application/ports/out/version-control/store.ts)與[原生 Firestore Adapter](../../bootstrap/dependencies/repository/firestore/version-control.server.ts)共用庫授權、名稱保留及一致性交易。[交易驗收](tests/integration/version-control/version-control.test.ts) · [正式頁面驗收](../../../tests/e2e/repository-versions.spec.ts)。
+[具名命令](contracts/operations/version-control/manage-version-control.contract.ts)包括初始化、分支生命週期與保護、Push、Tag、Fork 與同步、PR 建立／更新／審查／留言／關閉／重開／更新來源與合併、Topics／Properties／Template；[讀取契約](contracts/operations/version-control/read-version-control.contract.ts)提供同一有界、授權後的版本工作區。各操作經[應用用例](application/commands/version-control/manage-version-control.ts)或[查詢](application/queries/version-control/read-version-control.ts)組合純 Domain，沿[交易 Port](application/ports/out/version-control/store.ts)與[原生 Firestore Adapter](../../bootstrap/dependencies/repository/firestore/version-control.server.ts)共用庫授權、名稱保留及一致性交易。[正式頁面驗收](../../../tests/e2e/repository-versions.spec.ts)。
 
 [公開 Workflow](application/commands/actions/manual-workflow.ts) 以 [交易 Port](application/ports/out/actions/manual-workflow.ts) 與 [持久化接線](../../bootstrap/dependencies/repository/firestore/manual-workflow.server.ts) 原子保存真實 Run、Attempt、收據及排隊；REST 與驗收見 [API 清冊](../../routes/api/README.md) 與 [交易驗收](tests/integration/actions/manual-workflow.test.ts)。
 
@@ -90,11 +90,11 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
-**派送政策驗收。** 在工作排入後、傳送前停用群組能力或換綁 Repository，舊工作應停止。個人同一來源 Issue 的 Thread 和 Watch 可按各自生命週期重讀。[群組派送](../../../tests/integration/line-group-notifications.test.ts) · [Watch](../../../tests/integration/subscription.test.ts)
+**派送政策驗收。** 在工作排入後、傳送前停用群組能力或換綁 Repository，舊工作應停止。個人同一來源 Issue 的 Thread 和 Watch 可按各自生命週期重讀。
 
-**模組接線。** [收件匣接線](../../bootstrap/dependencies/repository/firestore/inbox.server.ts)先在讀寫交易核對各筆收件者及來源可見性，再使用 [Thread 規則](domain/inbox/thread.ts)計算旗標 Patch。技術 Adapter 維持現有資料格式。
+**模組接線。** 收件匣接線先在讀寫交易核對各筆收件者及來源可見性，再使用 Thread 規則計算旗標 Patch。技術 Adapter 維持現有資料格式。
 
-群組 Issue 關閉事件的入列與重送資格由 [Repository 群組派送接線](../../bootstrap/operations/repository/line-group-delivery.server.ts)管理。Account 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前公開、封存狀態。
+群組 Issue 關閉事件的入列與重送資格由 Repository 群組派送接線管理。Account 提供綁定定位、歸屬世代、啟用狀態及能力時點。確認在席使用群組識別與捕捉時間。Repository 提供關閉及當前公開、封存狀態。
 
 [Issue 新提及](application/event-handlers/inbox/receive-issue-mention.ts) 透過 [Port](application/ports/out/inbox/issue-mention.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。 [驗收](../../../tests/integration/issue-edit-notification.test.ts)
 

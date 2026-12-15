@@ -1,6 +1,6 @@
 # Project 操作、契約與驗收
 
-正式 HTTP 與 RPC 的共用輸入及輸出依[操作清冊](../../../docs/development/operations.md)。草稿轉正在現行接線內重讀專案與庫，經 Repository 服務建立來源 Issue；工作回應遺失時以同一 Item 對帳。專案角色、工作流程或欄位事件依章程啟動條件處理。[草稿轉正交易](../../bootstrap/dependencies/project/firestore/project.server.ts)
+正式 HTTP 與 RPC 的共用輸入及輸出依[操作清冊](../../../docs/development/operations.md)。草稿轉正在現行接線內重讀專案與庫，經 Repository 服務建立來源 Issue；工作回應遺失時以同一 Item 對帳。專案角色、工作流程或欄位事件依章程啟動條件處理。
 
 | 能力與用例     | 操作者、資源、授權及狀態效果                                                               | 模型／用例、入口或 Port                                                                                                                                               | Adapter／組裝與驗收                                                                                                                                               |
 | -------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +13,7 @@
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
-**分工驗收。** 同一草稿並行轉正後以原 Item 身分重讀，只能對應一個來源 Issue；解除收錄後重播原轉換不能重建 Item。讀者失去來源讀權時，以儲存 View 和一般清單分別重查項目與數量。[轉正](tests/integration/project-item/convert-draft-issue.test.ts) · [View](tests/integration/project-view/manage-views.test.ts)
+**分工驗收。** 同一草稿並行轉正後以原 Item 身分重讀，只能對應一個來源 Issue；解除收錄後重播原轉換不能重建 Item。讀者失去來源讀權時，以儲存 View 和一般清單分別重查項目與數量。
 
 **模組接線。** [專案清單 Port](application/ports/out/project/list-my-projects.ts)定義「已解析項目」，經既有 client 與 persistence 契約提供。轉正命令使用 Item 身分、來源命令及版本化交易，與清單投影的欄位獨立。
 
@@ -25,6 +25,6 @@
 
 欄位更新／刪除以 Project 管理資格與定義版本提交，保持 Option ID，拒絕跨 Project、退役寫入、過期版本或選項引用失效。欄位退役後重讀 active／archived Item 不披露該值，舊建立請求不能復活欄位。驗收案例見同一欄位 Emulator 測試及 [正式專案操作](../../../tests/e2e/project-collaboration.spec.ts)。
 
-單選預設值與明示移除選項／週期沿用 project.field.create、project.field.update，驗收新項目套用、既有項目不回填、退役引用清空、同意圖重送及 ID 禁止重用：[欄位整合案例](tests/integration/project-field/manage-fields.test.ts)。
+單選預設值與明示移除選項／週期沿用 project.field.create、project.field.update，驗收新項目套用、既有項目不回填、退役引用清空、同意圖重送及 ID 禁止重用。
 
 [個人待辦移交](contracts/operations/task/task.contract.ts) 以既有 Task RPC 操作、同一 UnitOfWork 及兩端目前事實提交；[交易與重送驗收](../../../tests/integration/context-activation.test.ts) · [待辦移交至 Project 的瀏覽器驗收](../../../tests/e2e/project-collaboration.spec.ts)。

@@ -4,7 +4,7 @@
 
 模組依賴方向、公開入口、跨 Feature／Context 依賴與模組循環由鎖定版 dependency-cruiser 及根目錄 `.dependency-cruiser.mjs` 的宣告式規則檢查。可用 `pnpm check:dependencies` 單獨檢查；完整架構驗收直接使用同一份解析結果；AST 只提供原始匯入語法與語意證據，未掃描的來源模組或無法解析的程式碼匯入直接拒絕，不再另建 TypeScript 模組解析器。
 
-鎖定版 Vite 的 `parseSync` 仍負責模組圖無法等價辨識的語意，包括型別與執行期匯入區分、傳遞載入邊界、Context 聚合依賴、Firestore 集合所有權、交易與查詢鍵及操作接線。專案型別檢查使用 `pnpm typecheck`。編譯器與依賴分析工具的版本依 [package.json](../../package.json) 和[鎖檔](../../pnpm-lock.yaml)核對。升級時應重新核對相容性與依賴圖覆蓋。
+鎖定版 Vite 的 `parseSync` 仍負責模組圖無法等價辨識的語意，包括型別與執行期匯入區分、傳遞載入邊界、Context 聚合依賴、Firestore 集合所有權、交易與查詢鍵及操作接線。專案型別檢查使用 `pnpm typecheck`。編譯器與依賴分析工具的版本依 `package.json` 和[鎖檔](../../pnpm-lock.yaml)核對。升級時應重新核對相容性與依賴圖覆蓋。
 
 既有窄範圍例外包含 Workspace Shell 的 `QueryClient`／`QueryClientProvider` 匯入、Rich Menu `grid.ts` 的 Bot SDK 型別，以及 LIFF 初始化、Mini App 驗證與 Session 的 Firebase 本機模式動態 Mock。Project／Repository 父 Layout 的具名公開容器 Loader RPC 由 dependency-cruiser 驗證精確來源與目標，Loader 是否只讀仍須沿呼叫端核對。Workflow 即使經合法 Feature 入口取得能力，也須核對局部查詢與異動是否由 Feature 持有。[檢查實作](../../tests/architecture/architecture.ts)
 
@@ -13,7 +13,7 @@
 - `pnpm analyze:knip` 先產生 i18n 模組，再檢查未使用檔案、匯出、型別及依賴。請從專案根目錄執行。Playwright 透過明列入口避免載入需要 Emulator 的設定。
   - [Knip 設定](../../knip.json) 將 Worker、RPC、Firebase 檢查、Node 全域測試設定與 LINE 型別測試列為獨立入口。CSS 匯入也參與依賴分析。
   - [Context 公開契約](../../src/contexts/README.md#公開入口)、[Bootstrap 公開入口](../../src/bootstrap/README.md#公開入口)、[已登記的 IAM 與 Repository 伺服器契約](operations.md)、[LINE 協定及管理工具](../../src/infrastructure/integrations/line/README.md) 與 [shadcn 元件庫](../../src/shadcn/README.md) 有獨立的使用者與保留範圍。Knip 預設保留入口匯出。審查公開面時，可另跑 `pnpm exec knip --include-entry-exports`，逐項核對相容性。
-  - `@inlang/plugin-message-format` 由 [Inlang 設定](../../project.inlang/settings.json) 載入。[ast-grep](ast-grep.md)、[TanStack CLI、Router CLI 與 Intent](tanstack.md) 和 [skills](skills.md) 由開發者手動執行。`cloudflared` 是外部安裝的隧道工具。這些具名例外只適用於相應工具，停用時一併移除。
+  - `@inlang/plugin-message-format` 由 [Inlang 設定](../../project.inlang/settings.json) 載入。`ast-grep`、[TanStack CLI、Router CLI 與 Intent](tanstack.md) 和 [skills](skills.md) 由開發者手動執行。`cloudflared` 是外部安裝的隧道工具。這些具名例外只適用於相應工具，停用時一併移除。
 - `pnpm analyze:duplication`：以 `.jscpd.json` 掃描 `src/app`，至少 5 行且 50 tokens，排除生成程式碼；JSON 報告位於 `.data/governance/jscpd/`。
 - 分析結果只是重構候選，不直接視為應刪程式碼。先核對公開契約、動態入口、來源所有權、測試及載入語意，確認後才移除或整合。
 

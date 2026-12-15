@@ -6,7 +6,7 @@
 
 [HTTP](../../routes/api/content/announcements/route.ts) · [輸入輸出及 Operation ID](contracts/operations/announcement/announcement.contract.ts) · [Bootstrap](../../bootstrap/operations/content/announcement.server.ts) · [用例](application/commands/announcement/manage-announcement.ts) · [出站 Port](application/ports/out/announcement/announcement-store.ts) · [Firestore Adapter](../../infrastructure/persistence/content/firestore/announcement.server.ts) · [隔離交易驗證](../../../tests/integration/context-activation.test.ts)
 
-直接 Tools 的清單與單筆讀取沿用公告的發布狀態，修訂經同一 Content 用例檢查管理資格、封存與當前版次。撤回後保留記錄，停止披露。[來源判定](application/commands/announcement/manage-announcement.ts) · [清單驗收](../../../tests/integration/context-activation.test.ts)
+直接 Tools 的清單與單筆讀取沿用公告的發布狀態，修訂經同一 Content 用例檢查管理資格、封存與當前版次。撤回後保留記錄，停止披露。
 
 ## Files
 
@@ -32,7 +32,7 @@ Content 持有檔案和不可變修訂。讀取及寫入由來源 Repository 的
 
 確認與目的域採納使用同一 Firestore 交易。Conversation 提供政策世代、來源種類、來源識別與版本，目的域各自驗證授權及適用規則。Tools 查詢和摘要重新核對來源資格與目的域狀態。Conversation 查詢負責合併目的域狀態及唯讀相容投影。目的端尚無正式資料時保留歷史確認，目的端拒絕或資源已失效時略過該筆。歷史資料在原有確認重送或結案時才採納。[目的域接線](../../bootstrap/operations/line-messaging/conversation-tools.server.ts)
 
-[每日摘要接線](../../bootstrap/operations/line-messaging/conversation-digest.server.ts)傳入同一提交交易重讀的事項，由[摘要用例](application/commands/conversation/scheduled-digest.ts)核對收件者與版本，再由 Content 依政策時區選取。[提交驗收](tests/application/conversation/scheduled-digest.test.ts) · [群組驗收](../../../tests/integration/line-conversation.test.ts)
+每日摘要接線傳入同一提交交易重讀的事項，由摘要用例核對收件者與版本，再由 Content 依政策時區選取。[提交驗收](tests/application/conversation/scheduled-digest.test.ts)
 
 ## 群聊摘要
 

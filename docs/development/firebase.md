@@ -30,6 +30,6 @@ Firebase MCP 由已安裝的 CLI 啟動，`--tools` 使用專案允許的固定�
 
 IAM 和 Storage 查詢前先核對目標專案及資源，並以具備該項查詢權限的 Google 身分執行。配額專案由 `X-Goog-User-Project` 傳送，查詢目標依工具參數指定。以回傳的角色名稱、bucket 名稱或物件路徑核對查詢結果。
 
-[Firebase 設定](../../firebase.json) · [專案別名](../../.firebaserc) · [驗收包裝腳本](../../src/infrastructure/integrations/firebase/emulators/run.sh) · [MCP 設定](../../.codex/config.toml) · [Firebase Emulator CLI](https://firebase.google.com/docs/emulator-suite/install_and_configure) · [Firebase MCP](https://firebase.google.com/docs/ai-assistance/mcp-server)
+[Firebase 設定](../../firebase.json) · [專案別名](../../.firebaserc) · [驗收包裝腳本](../../src/infrastructure/integrations/firebase/emulators/run.sh) · [Firebase Emulator CLI](https://firebase.google.com/docs/emulator-suite/install_and_configure) · [Firebase MCP](https://firebase.google.com/docs/ai-assistance/mcp-server)
 
 Firestore 與 Storage 客戶端存取預設拒絕。開放路徑前用部署同一套 Rules 驗證合法、匿名、越權及撤權。Snapshot 或工作區即時路徑變更時，從工作區驗證跨分頁更新、拒絕／取消與帳戶隔離。正式 App Check 在實際網域驗證 reCAPTCHA Enterprise 權杖交換後，逐服務啟用並讀回 enforcement mode。

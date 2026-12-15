@@ -43,7 +43,7 @@
 
 ## Repository invariants
 
-- **MUST** Preserve atomic operations, named contracts, explicit resources, composable workflows and shared infrastructure per [Context](src/contexts/AGENTS.md), [App](src/app/AGENTS.md) and [Infrastructure](src/infrastructure/AGENTS.md).
+- **MUST** Preserve atomic operations, named contracts, explicit resources, composable workflows and shared infrastructure per Context, App and [Infrastructure](src/infrastructure/AGENTS.md).
 - **MUST NOT** Let generic tools, page categories, cross-context dispatch, transport or technical reuse shape domain models, or split joint-commit operations.
 - **MUST** Follow the [Operation contract](src/core/operation/README.md) and applicable [App rules](src/app/AGENTS.md).
 - **MUST** Validate input and identity at trust boundaries; authorize details, lists, counts and derived results by actual viewer and current source eligibility. Limit anonymous access to visibility and privileged actions to source authorization; protect credentials, private data and privileged capabilities per [Firebase rules](src/infrastructure/integrations/firebase/AGENTS.md) and [Firebase Admin rules](src/infrastructure/integrations/firebase-admin/AGENTS.md).

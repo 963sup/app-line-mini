@@ -14,7 +14,7 @@
 
 ## Codex 設定與 Cloud
 
-調整專案設定時，查官方配置參考，再以官方 schema 核對鍵的層級、型別、範圍及預設值。從本機 CLI 解析設定可驗證語法，Cloud 執行效果須在對應任務中觀察。[專案設定](../../.codex/config.toml) · [配置參考](https://developers.openai.com/codex/config-reference/) · [設定 schema](https://developers.openai.com/codex/config-schema.json)
+調整專案設定時，查官方配置參考，再以官方 schema 核對鍵的層級、型別、範圍及預設值。從本機 CLI 解析設定可驗證語法，Cloud 執行效果須在對應任務中觀察。[配置參考](https://developers.openai.com/codex/config-reference/) · [設定 schema](https://developers.openai.com/codex/config-schema.json)
 
 桌面、Web 或手機啟動的 Cloud 任務查新版環境指南；Code Review、Linear 或 GitHub 整合使用 Legacy 環境時，查該環境的指南。診斷網路、快取或憑證時先確認任務使用的環境。[Cloud environments](https://learn.chatgpt.com/docs/environments/cloud-environments) · [Cloud Legacy](https://developers.openai.com/codex/cloud/environments/)
 

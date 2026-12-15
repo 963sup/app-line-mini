@@ -25,6 +25,6 @@ node tests/architecture/architecture.ts --view
 - 模組以儲存庫相對路徑識別，匯出符號以模組路徑和匯出名稱定位。Context 所有權及公開入口沿用架構驗證器的判定。集合所有權沿用各 Context 的 `firestore-collections.json`。
 - 模組依賴由匯入方指向解析出的目標。每筆 AST 證據有語法種類及來源行號。做模組耦合比較時，可按來源與目標合併，同時保留多筆證據。
 - JSON 記錄可靜態辨識的 TanStack 入口與 Firestore 呼叫。動態事件處理、資料路徑與執行環境需要沿來源和測試核對。Graphify 社群提供候選關聯，Context 邊界由業務所有權決定。
-- 比較前後版本時，先對照模組身份、依賴方向與集合所有權，再從 [Repomix 封裝](repomix.md)、[AST](ast.md) 與 [LSP](typescript-native-lsp.md) 回查受影響的入口。行號只用來定位證據。
+- 比較前後版本時，先對照模組身份、依賴方向與集合所有權，再從 [Repomix 封裝](repomix.md)、AST 與 [LSP](typescript-native-lsp.md) 回查受影響的入口。行號只用來定位證據。
 
 [MCP 設定](../../.codex/config.toml) · [Graphify 0.9.126 發布套件](https://pypi.org/project/graphifyy/0.9.126/)

@@ -18,9 +18,8 @@ Repository 擁有 Issue、Pull Request、Discussion 及其已提交的協作事�
 
 - [領域測試](../../src/contexts/repository/tests/domain/inbox/thread.test.ts)涵蓋重送、版本倒序、旗標與訂閱。
 - [瀏覽器測試](../../tests/browser/mini-app-navigation.spec.ts)驗證指派通知可批次儲存及標為已處理，並在重整與取消已處理後核對狀態和來源。
-- [收件匣交易驗收](../../tests/integration/notification-inbox.test.ts)涵蓋未讀篩選、檢視重疊、計數與來源狀態。
+- [收件匣交易驗收](../../tests/integration/notification-inbox.test.ts)以 Emulator 驗證未讀篩選、檢視重疊、計數、來源狀態、訂閱切換、並行異動、跨接收者拒絕、來源消失及分頁期間排序改變。
 - [協作投遞驗收](../../tests/integration/repository-collaboration-notifications.test.ts)涵蓋跨種類識別、分頁、Watch、參與、審查、重送與撤權。
-- [Emulator 測試](../../tests/integration/notification-inbox.test.ts)：訂閱切換、並行異動、跨接收者拒絕、來源消失及分頁期間排序改變。
 - 使用 [pnpm 驗收入口](../development/pnpm.md#驗收入口) 選擇最小充分檢查；正式環境索引、讀取窗口及來源資料在部署前核對。歷史驗收不代表當前版本通過。
 
 通知中心提供「邀請」檢視；一般 Inbox 只呈現尚待處置的 IAM 邀請，完成後可由邀請檢視重讀。邀請狀態與接受操作仍由 IAM 擁有，不偽裝成 Notification Thread 或授予額外讀權。具名 Repository 邀請僅於現行發起資格、資源世代及受邀者有效時附上來源名稱；歷史、失效項沿用穩定識別。分享連結沿用預覽後主動接受的既有契約。

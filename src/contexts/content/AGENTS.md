@@ -15,7 +15,7 @@
 - **SHOULD** First verify edits, replay, rescheduling and withdrawal in a single-group case preserving source identity.
 - **SHOULD NOT** Guess authors during historical backfill or retain original transcripts downstream.
 - **MAY** Provide minimal invalidation facts by source revision when named invalidation consumers exist.
-- **MUST** Apply source permissions to group collection, review, tools and summaries. Keep current and legacy conversation writes in the conversation module under the source charter; check binding and resource generations through Account group binding within the transaction. [Model](model.md) · [Ports](ports.md)
+- **MUST** Apply source permissions to group collection, review, tools and summaries. Keep current and legacy conversation writes in the conversation module under the source charter; check binding and resource generations through Account group binding within the transaction.
 
 - **MUST** Select daily digest items from reauthorized rows at commit using the slot in the current group policy time zone (UTC fallback). Verify local midnight independently of the UTC dispatch schedule.
 

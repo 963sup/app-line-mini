@@ -1,7 +1,7 @@
 # bootstrap
 
 - **MAY** Reuse stateless SDK Clients.
-- **MUST** Limit Principal, TransactionScope and processing state to the current request or callback; subscribers take over reliable delivery after commit. [Transactions and wiring](README.md)
+- **MUST** Limit Principal, TransactionScope and processing state to the current request or callback; subscribers take over reliable delivery after commit.
 - **MUST** Use required or optional Core subject matching per existing request contracts; named use cases determine source eligibility and rejection semantics.
 
 ## Operation and dependency composition

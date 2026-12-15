@@ -1,6 +1,6 @@
 # LINE 群組責任與驗收
 
-[Content](../../src/contexts/content/CONTEXT.md) 管理對話證據，Account 管理群組綁定。群組打卡由 Repository Activity 管理。群組收集和命令解析共用有效綁定查核，啟用渠道能力不會授予對話收集權。
+Content 管理對話證據，Account 管理群組綁定。群組打卡由 Repository Activity 管理。群組收集和命令解析共用有效綁定查核，啟用渠道能力不會授予對話收集權。
 
 領域責任依[章程](../../src/contexts/content/CONTEXT.md)、[模型](../../src/contexts/content/model.md)及 [Domain Map](../../src/contexts/domain-map.md) 的 RG-01 至 RG-08。以下法則界定驗收範圍，實際授權依各來源契約。
 

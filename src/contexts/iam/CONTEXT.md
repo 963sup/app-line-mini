@@ -18,7 +18,7 @@ Outside Collaborator 須在組織旗下至少一個儲存庫具有有效的個�
 
 ### 成員資格、直接授權與有效權限
 
-撤銷 Owner 移除直接 Owner 身分，移除成員一併移除直接 Owner 身分。具名邀請的到期狀態、Repository 可讀性及成員資格由各自模型判定。[領域實作](domain/membership/owner-eligibility.ts) · [相關構件](domain/authorization/can-read-repository.ts) · [交易與驗收](ports.md)
+撤銷 Owner 移除直接 Owner 身分，移除成員一併移除直接 Owner 身分。具名邀請的到期狀態、Repository 可讀性及成員資格由各自模型判定。[領域實作](domain/membership/owner-eligibility.ts) · [交易與驗收](ports.md)
 
 單庫具名邀請可指定協作角色。個人庫接受 write，組織庫接受本平台目前的 Read、Triage、Write、Maintain、Admin。GitHub 的 Moderate 另有內容管理權限，採納時須先列出適用操作及其授權規則。接受未指定角色的具名邀請或單次分享連結時，Repository 新增具名摘要讀者。接受指定角色的邀請時，Repository 依該次邀請保存的角色寫入個人直接角色。[GitHub 組織庫角色](https://docs.github.com/en/organizations/managing-user-access-to-your-organizations-repositories/managing-repository-roles/repository-roles-for-an-organization)
 

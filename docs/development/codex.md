@@ -59,7 +59,7 @@ pnpm add -DE @tanstack/oracles@0.0.7 fast-check@4.11.0 vitest@4.1.12
 
 以暫存套件內的 `node_modules/@tanstack/oracles/skills/oracles-design/SKILL.md` 設計檢查，加入故意錯誤的觀測值確認能檢出偏差。用專案的 `$root/node_modules/.bin/tsc` 檢查型別，將驗收範圍限於暫存套件內的單一 Oracle 檔案。執行 `pnpm exec oracle-gaps --package . --source <source> --seed 42 --contexts 1`，先檢查基準測試結果，再檢查漏網變異。`<source>` 指向待測來源檔。記錄版本、來源提交、種子、反例及未涵蓋範圍。
 
-僅探索時，回報最小反例、契約依據與重現方式。任務包含修復時，將已確認違反契約的最小反例帶回原有測試，先重現再修正，依[既有驗收入口](pnpm.md#驗收入口)複驗。探索完成後清理暫存目錄。
+僅探索時，回報最小反例、契約依據與重現方式。任務包含修復時，將已確認違反契約的最小反例帶回原有測試，先重現再修正，依既有驗收入口複驗。探索完成後清理暫存目錄。
 
 ## 執行與觀察
 

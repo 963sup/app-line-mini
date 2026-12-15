@@ -61,7 +61,7 @@ User、Enterprise、Organization 與 Team 的群組設定沿用 Account 的識�
 
 ### 開發頻道合成案件
 
-`accountReviewTrials/{trial}` 以 Bot 與雙方測試身分的組合識別隔離範圍，保存固定合成企業目前的核對案件。`events/{id}` 依 Bot 與 Webhook 事件識別防重，成功時保存轉移後的快照。僅按鍵直接存取，無清單索引。核對通過不建立企業或授予服務權限。[狀態轉移](domain/enterprise/verification.ts)
+`accountReviewTrials/{trial}` 以 Bot 與雙方測試身分的組合識別隔離範圍，保存固定合成企業目前的核對案件。`events/{id}` 依 Bot 與 Webhook 事件識別防重，成功時保存轉移後的快照。僅按鍵直接存取，無清單索引。核對通過不建立企業或授予服務權限。
 
 ## LINE 私聊註冊
 

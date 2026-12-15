@@ -1,6 +1,6 @@
 # infrastructure
 
-- **MUST** Implement consumer Outbound Ports in Adapters and respect provider public contracts, data ownership and authorization. Validate external results; transmit only data needed for approved purposes. Determine retries by provider protocol and side-effect replay safety. [Technical responsibilities](README.md)
+- **MUST** Implement consumer Outbound Ports in Adapters and respect provider public contracts, data ownership and authorization. Validate external results; transmit only data needed for approved purposes. Determine retries by provider protocol and side-effect replay safety.
 - **MUST** Inject named server polling jobs and stop signals from Bootstrap; execute sequentially and let current work finish. Source delivery mechanisms own leases, replay and completion confirmation. [Execution entry](execution/poll.server.ts)
 
 ## Shared infrastructure boundaries

@@ -22,9 +22,9 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 [本人 Profile HTTP 入口](../../routes/api/handlers/account/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。Account 依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。[更名與重新載入驗收](../../../tests/browser/profile.spec.ts)
 
-企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../bootstrap/dependencies/account/firestore/governance.server.ts) · [帳戶頁](../../app/pages/account/owner-account-page.tsx) · [Team 瀏覽器驗收](../../../tests/browser/team-switcher.spec.ts)
+企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../bootstrap/dependencies/account/firestore/governance.server.ts) · [帳戶頁](../../app/pages/account/owner-account-page.tsx) · [Team 導覽與操作驗收](../../../tests/browser/team-switcher.spec.ts)
 
-組織 Owner 可將團隊移至同組織的另一個父團隊或解除父團隊。命令檢查祖先鏈，拒絕自我、後代及不存在的父團隊，並以組織版本保護並行變更。Child teams 由同一份 parentTeamId 推導。組織 People 的 Organization permissions 與 Enterprise permissions 入口沿用各名冊的授權。[團隊命令](application/commands/team/manage-teams.ts) · [規則案例](tests/application/team/manage-teams.test.ts) · [瀏覽器操作](../../../tests/browser/team-switcher.spec.ts)
+組織 Owner 可將團隊移至同組織的另一個父團隊或解除父團隊。命令檢查祖先鏈，拒絕自我、後代及不存在的父團隊，並以組織版本保護並行變更。Child teams 由同一份 parentTeamId 推導。組織 People 的 Organization permissions 與 Enterprise permissions 入口沿用各名冊的授權。[團隊命令](application/commands/team/manage-teams.ts) · [規則案例](tests/application/team/manage-teams.test.ts)
 
 ### 所有權、團隊與追蹤
 
@@ -56,7 +56,7 @@ Account 的帳戶種類為 User、Enterprise、Organization，分別由 `user`�
 
 **模組決策。** User、Enterprise、Organization 分別建模。每個治理帳戶以自己的名冊版本管理 Owner 與 Team；只有 Organization 持有企業歸附、Team Link 及庫基礎權限事實。個人資料、身分綁定和個人資源各自有寫入範圍；在 Account 內補列「贊助頁」的刊登與收藏政策，沿用既有公開操作。[模組裁定](model.md#模組裁定)
 
-**能力與事實邊界。** 登入身分、帳戶與名冊提供可追溯的治理事實。Owner 指派、企業歸附、團隊階層依帳戶版本寫入。IAM 可提供資格政策，簽到、合約、專案的狀態由各自的來源用例裁定。 [領域模組](../domain-map.md#domain-module-邊界審查) · [本域模型](model.md)
+**能力與事實邊界。** 登入身分、帳戶與名冊提供可追溯的治理事實。Owner 指派、企業歸附、團隊階層依帳戶版本寫入。IAM 可提供資格政策，簽到、合約、專案的狀態由各自的來源用例裁定。 [領域模組](../domain-map.md#domain-module-邊界審查)
 
 企業歸附變更保存獨立 `enterpriseAffiliationVersion`（沿用該次帳戶版本），供 Points 委派在退出及重新歸附後判定失效。既有缺少世代的當前歸附以 0 解讀，不回填；一般名冊或 Team 異動不推進歸附世代。
 
@@ -96,7 +96,7 @@ LINE 1:1 Chat 的帳戶連結仍由 Account 流程處理。Rich Menu、Quick Rep
 
 群組查核憑據限原帳戶於捕捉後十分鐘內使用一次。群組能力須同時具有有效綁定、啟用狀態及來源當下授權。群組命令的來源異動、交互結果與待回覆工作原子提交。對話模組每次政策提交、查閱或派送前消費現行綁定、在席及資源世代。群組設定面板使用 Repository 的打卡資格與 Repository 的派送資格計算可用能力。[對話治理](../content/CONTEXT.md#群聊與證據)
 
-六種資源共用綁定生命週期。來源管理資格須於操作時重讀。 [群組綁定設計](../../../docs/design/line-group-interaction.md)
+六種資源共用綁定生命週期。來源管理資格須於操作時重讀。
 
 ## 個人提醒與公告已讀
 

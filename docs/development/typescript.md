@@ -1,6 +1,6 @@
 # TypeScript
 
-以專案鎖定的 TypeScript 7 原生編譯器檢查型別。`pnpm typecheck` 使用 `tsc` 讀取根目錄 `tsconfig.json` 的 `noEmit` 設定，直接納入 src、tests、mocks、scripts 內的 TypeScript 與 TSX，以及 Vite 和 Playwright 根設定。執行期產物由 [Vite](vite.md) 建置。
+以專案鎖定的 TypeScript 7 原生編譯器檢查型別。`pnpm typecheck` 使用 `tsc` 讀取根目錄 `tsconfig.json` 的 `noEmit` 設定，直接納入 src、tests、mocks、scripts 內的 TypeScript 與 TSX，以及 Vite 和 Playwright 根設定。執行期產物由 Vite 建置。
 
 型別檢查使用原生 `incremental`，將 `.tsbuildinfo` 保存於本工作樹的 `.data/dev/typecheck.tsbuildinfo`。編譯器依輸入及依賴變化重新檢查；不縮減 `include` 範圍，也不將快取視為獨立驗收證據。需要排除增量狀態時，先確認沒有同一工作樹的型別檢查正在執行，再用 `pnpm exec tsc --incremental false` 進行完整型別檢查。
 

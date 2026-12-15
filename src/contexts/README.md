@@ -121,7 +121,7 @@ src/contexts/<context>/
 
 ## 職責矩陣
 
-全域子域分類、Context 清冊、事實所有權與排除邊界統一見 [Domain Map](domain-map.md#bounded-contexts界限上下文)。詳細業務語意、交付與用例依各 Context 章程及詞彙，實際協作依本文[具名跨域契約](#具名跨域契約)。
+全域子域分類、Context 清冊、事實所有權與排除邊界統一見 [Domain Map](domain-map.md#bounded-contexts界限上下文)。詳細業務語意、交付與用例依各 Context 章程及詞彙。
 
 ## 靜態依賴
 
@@ -227,8 +227,8 @@ Account 管理[群組綁定](account/application/commands/group-binding/manage-l
 
 ### Account × IAM
 
-- **MUST** 建立 Enterprise 或 Organization 時，將操作者加入成員及直接 Owner 指派。以同一帳戶版本提交。移除成員時撤銷直接 Owner，再次加入時重新指派。遇到版本衝突時重新讀取並確認。[組裝點](../bootstrap/operations/account/ownership.server.ts) · [並行驗收](../../tests/integration/ownership.test.ts)
-- **MUST** 有效 Owner 須同時具有該帳戶的有效成員資格與直接 Owner 指派。Enterprise 與 Organization 在所有權移轉、成員退出及角色撤銷後須各有至少一位有效 Owner。三種異動共用帳戶版本檢查。[並行撤銷驗收](../../tests/integration/ownership.test.ts)
+- **MUST** 建立 Enterprise 或 Organization 時，將操作者加入成員及直接 Owner 指派。以同一帳戶版本提交。移除成員時撤銷直接 Owner，再次加入時重新指派。遇到版本衝突時重新讀取並確認。[組裝點](../bootstrap/operations/account/ownership.server.ts)
+- **MUST** 有效 Owner 須同時具有該帳戶的有效成員資格與直接 Owner 指派。Enterprise 與 Organization 在所有權移轉、成員退出及角色撤銷後須各有至少一位有效 Owner。三種異動共用帳戶版本檢查。[並行異動與撤銷驗收](../../tests/integration/ownership.test.ts)
 - **MUST** 成員資格或角色撤銷後，基於該關係的權限隨之失效；若另有有效授權，IAM 依剩餘依據評估。
 - **MUST** Account 保存版本化成員名冊、Team 與直接 Owner 指派；IAM 以它們及來源資源的角色指派決定資格，透過來源提供的 Port 提交資格異動。
 

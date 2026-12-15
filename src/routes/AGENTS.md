@@ -1,6 +1,6 @@
 # routes
 
-- **MUST** Keep only the shared framework root and HTTP/RPC transport modules here. Page Routes belong to their owning App Pages and Layouts. Execute RPC with server-verified Principals; expectedSubject only matches the session. Preserve trust boundaries for Path, Search, SSR output and private cache. [Routing contract](README.md)
+- **MUST** Keep only the shared framework root and HTTP/RPC transport modules here. Page Routes belong to their owning App Pages and Layouts. Execute RPC with server-verified Principals; expectedSubject only matches the session. Preserve trust boundaries for Path, Search, SSR output and private cache.
 
 ## Operation transport boundaries
 

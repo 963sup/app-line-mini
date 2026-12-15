@@ -52,7 +52,7 @@ Announcement 是公告聚合根。現有識別以 Owner、Repository 與 ID 定�
 
 每個政策快照由 Conversation 單一寫入，lineConversations 的實體識別、政策世代和 lineConversationRevocations 的撤權收據沿用既有交易。綁定狀態須在交易內經具名查詢查核。Account 管理配對與能力窗口，Repository 管理群組打卡收據。
 
-**相同欄位的不同規則。** 明示訊息和 AI 候選都檢查真實日曆日期。兩者共用本域的日期值規則，但標記行程必須有日期，候選允許未知；明示報帳亦有 AI 候選未提供的幣別與金額。保留各自的輸入型別與來源身分，僅在投影時轉為可顯示的事項。[標記語法](domain/conversation/conversation-item.ts) · [候選欄位](domain/conversation/candidate.ts)
+**相同欄位的不同規則。** 明示訊息和 AI 候選都檢查真實日曆日期。兩者共用本域的日期值規則，但標記行程必須有日期，候選允許未知；明示報帳亦有 AI 候選未提供的幣別與金額。保留各自的輸入型別與來源身分，僅在投影時轉為可顯示的事項。[標記語法](domain/conversation/conversation-item.ts)
 
 **邊界輸入。** [模型欄位與提案](domain/conversation/candidate.ts)以純型別描述，必要的日曆日期規則留在 [Conversation](domain/conversation/date.ts)。[Valibot 輸入](contracts/conversation-candidate.ts)服務人工操作及候選供應者；有無日期、待審與已確認仍由具名模型決定。
 

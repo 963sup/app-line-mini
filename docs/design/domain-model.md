@@ -788,4 +788,4 @@ GitHub 討論屬於一個分類。分類組織主題，討論形式（Discussion
 - IAM（第 2–4、7–10、15 章） · [章程](../../src/contexts/iam/CONTEXT.md)、[詞彙](../../src/contexts/iam/language.md)、[資格計算](../../src/contexts/iam/model.md#資格計算)、[邀請與核銷](../../src/contexts/iam/model.md#邀請與核銷)、[邀請與外部協作分類驗收](../../tests/integration/access-invitations.test.ts)
 - Repository（第 5–6、11–13、16 章） · [章程](../../src/contexts/repository/CONTEXT.md)、[詞彙](../../src/contexts/repository/language.md)、[指派與結案](../../src/contexts/repository/domain/issue/issue.ts)、[關係圖](../../src/contexts/repository/domain/issue-relation-graph/relations.ts)
 - Project（第 14–15 章） · [章程](../../src/contexts/project/CONTEXT.md)、[詞彙](../../src/contexts/project/language.md)、[收錄與草稿轉正](../../src/contexts/project/domain/project-item/README.md)
-- Repository 收件匣（第 17 章） · [章程](../../src/contexts/repository/CONTEXT.md)、[詞彙](../../src/contexts/repository/language.md)、[訂閱與派送](../../src/contexts/repository/CONTEXT.md#訂閱與派送)、[通知串狀態與驗收](notification-threads.md)
+- Repository 收件匣（第 17 章） · [訂閱與派送](../../src/contexts/repository/CONTEXT.md#訂閱與派送)、[通知串狀態與驗收](notification-threads.md)

@@ -33,11 +33,11 @@
 | finance.disbursement.reconcile | 依來源授權核對原始及沖銷回執，不披露餘額 |
 | finance.disbursement.reverse | 合法原交易沖銷及返還原消耗 |
 
-[財務意圖 RPC](../../routes/functions/finance/disbursement/disbursement.functions.ts) · [契約](contracts/operations/disbursement/disbursement.contract.ts) · [交易用例](application/commands/disbursement/operate-disbursement.ts) · [隔離驗收](../../../tests/integration/finance-disbursement.test.ts)。
+[財務意圖 RPC](../../routes/functions/finance/disbursement/disbursement.functions.ts) · [契約](contracts/operations/disbursement/disbursement.contract.ts) · [交易用例](application/commands/disbursement/operate-disbursement.ts) · [財務意圖、版本重送與競爭驗收](../../../tests/integration/finance-disbursement.test.ts)。
 
-[簽退審核](CONTEXT.md#簽退審核) 由 `finance-checkout` 消費 Repository 的公開事件，待審建立與投遞確認同交易。既有 list / read 回傳 checkout 的場次區間，history 不帶區間。approve 僅對 checkout 要求 amount，一般請款不得改量。駁回沿用 reject，沖銷沿用 reverse。送審與直接獎勵仍只接受 UUID。[重送與競爭](../../../tests/integration/finance-disbursement.test.ts) · [正式入口](../../../tests/e2e/activity.spec.ts)
+[簽退審核](CONTEXT.md#簽退審核) 由 `finance-checkout` 消費 Repository 的公開事件，待審建立與投遞確認同交易。既有 list / read 回傳 checkout 的場次區間，history 不帶區間。approve 僅對 checkout 要求 amount，一般請款不得改量。駁回沿用 reject，沖銷沿用 reverse。送審與直接獎勵仍只接受 UUID。
 
-[費率設定](contracts/operations/budget/budget.contract.ts) 帶入當前庫預算版本、歸附與歸屬世代、requestId 和 rate（points、intervalMinutes，或 null 停用）。相同操作者與意圖重送回傳原版本，不同意圖或過期版本衝突。只有當前預算 read 回傳 checkoutRate，父層清單及歷史回收不揭露。簽退案件 read / list 包含固定試算，history 不含費率明細。[設定驗收](../../../tests/integration/finance-budget.test.ts) · [版本與重送](../../../tests/integration/finance-disbursement.test.ts) · [雙人驗收](../../../tests/e2e/activity.spec.ts)
+[費率設定](contracts/operations/budget/budget.contract.ts) 帶入當前庫預算版本、歸附與歸屬世代、requestId 和 rate（points、intervalMinutes，或 null 停用）。相同操作者與意圖重送回傳原版本，不同意圖或過期版本衝突。只有當前預算 read 回傳 checkoutRate，父層清單及歷史回收不揭露。簽退案件 read / list 包含固定試算，history 不含費率明細。[設定驗收](../../../tests/integration/finance-budget.test.ts) · [簽退與費率雙人驗收](../../../tests/e2e/activity.spec.ts)
 
 - Disbursement list 的 pendingOnly 以組織為界，可指定單庫。以實體頁續查，過濾後空頁仍可能有下一頁。單庫一般 list 的 summary 只提供管理者當代庫簽退統計。
 - history 可用 checkoutIds 查本人 1 至 50 個場次，或用 recentDecisions 查最近 10 筆已決簽退，兩者與分頁游標互斥。均不含位置與費率。僅本人指定 checkoutIds 並要求 includeSuggestion 可取得待審案件的固定建議點數，未設定則省略，溢位為 null。

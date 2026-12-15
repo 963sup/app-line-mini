@@ -1,6 +1,6 @@
 # app-line-mini
 
-以 TanStack Start 建立的 LINE MINI App 與 Messaging API 應用。業務能力依 DDD 與六邊形架構組織，透過功能契約接入頁面、Server Function、HTTP 或聊天。[架構圖面索引](docs/architecture/README.md)
+以 TanStack Start 建立的 LINE MINI App 與 Messaging API 應用。業務能力依 DDD 與六邊形架構組織，透過功能契約接入頁面、Server Function、HTTP 或聊天。
 
 ## 快速開始
 
@@ -30,20 +30,18 @@ pnpm install --frozen-lockfile
 
 ### 規範與閱讀順序
 
-[根 AGENTS.md](AGENTS.md) 維護全庫強制規則；[src/AGENTS.md](src/AGENTS.md) 維護原始碼邊界；[src/README.md](src/README.md) 定位各層詳細規範。依任務閱讀有效指令鏈與相關 README 章節；業務變更依[領域文件索引](src/contexts/README.md#領域文件閱讀索引)定位現行所有者及適用的章程、詞彙、模型與 Port。使用 [任務路由矩陣](docs/development/README.md#任務路由矩陣) 選用指南、技能、MCP 與原生工具，不必每次載入所有文件。
+[根 AGENTS.md](AGENTS.md) 維護全庫強制規則；[src/AGENTS.md](src/AGENTS.md) 維護原始碼邊界；[src/README.md](src/README.md) 定位各層詳細規範。依任務閱讀有效指令鏈與相關 README 章節；業務變更依[領域文件索引](src/contexts/README.md#領域文件閱讀索引)定位現行所有者、交付狀態及適用的章程、詞彙、模型與 Port。使用 [任務路由矩陣](docs/development/README.md#任務路由矩陣) 選用指南、Codex 技能、MCP 與原生工具，不必每次載入所有文件。
 
-[架構圖面索引](docs/architecture/README.md) · [系統架構總覽](docs/architecture/system-architecture-overview.svg) · [Context Map](docs/architecture/context-map.svg) · [現行架構](docs/development/architecture.md) · [開發指南](docs/development/README.md)。
+[架構圖面索引](docs/architecture/README.md) · [系統架構總覽](docs/architecture/system-architecture-overview.svg) · [Context Map](docs/architecture/context-map.svg) · [開發指南](docs/development/README.md)。
 
 ## 開發入口
 
 以 `pnpm scaffold:operation` 建立或擴充 HTTP／RPC 入口。傳輸選擇、既有操作清冊與遷移進度見 [Operation 開發指南](docs/development/operations.md)。
 
 - 首頁、Dashboard、Explore、Notifications 與 Profile 的頁面組裝由各自的[具名頁面與原生路由](src/app/pages/README.md)維護。TanStack 自動維護路由樹。
-- 從 [Context 目錄](src/contexts/README.md#領域文件閱讀索引) 查閱現行 Context 的交付狀態、所有權、章程及通用語言。
-- 新增領域能力時，從[領域模組的開發基線](docs/development/architecture.md#領域模組的開發基線)選用現行契約與接線，依[驗收指南](docs/development/pnpm.md#驗收入口)驗證受影響的正式入口。
+- 新增領域能力時，從[領域模組的開發基線](docs/development/architecture.md#領域模組的開發基線)選用現行契約與接線，驗證受影響的正式入口。
 - 測試 LINE 聊天、Webhook、Rich Menu 或測試頻道時，查閱[LINE 整合](docs/development/line.md#真機開發)。
 - Firebase 登入、Session、跨域交易、開發資料及遠端專案操作見[Firebase 整合](src/infrastructure/integrations/firebase/README.md)。
-- Codex 的 Google Cloud、Firebase 與 TanStack 技能、MCP 和 CLI 見[官方 Agent 工具鏈](docs/development/README.md#任務路由矩陣)。
 - 查全庫邊界、Context、構件或符號時，使用 [Graphify 的圖譜查詢](docs/development/graphify.md#查詢規則)。
 - 全庫命名、分層及現行檢查以 [架構基準](docs/development/architecture.md) 與適用的 AGENTS.md 為準。
 - 依影響範圍選擇開發、整合與瀏覽器驗收入口。完整回歸由 CI 或明確要求按清單執行。[pnpm 開發指引](docs/development/pnpm.md#驗收入口)

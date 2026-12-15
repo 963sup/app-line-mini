@@ -180,9 +180,9 @@ LINE 原生 Rich Menu 顯示於 Official Account 的一對一聊天。MINI App �
 
 Conversation 經已驗簽群組事件取得平台訊息 ID。政策核准後，服務端使用原生 Messaging API Data GET 經共用單次 HTTP 與有界本文讀取下載限量內容；外部媒體 URL 排除。來源解析、重送及真機驗收依[媒體操作指南](../../../../docs/development/line-conversation.md#讓群組附件進入人工把關)。
 
-LINE Login 的 ID Token 驗證、UserInfo 與 MINI App notifier 非 SDK HTTP 接線共用 [upstream](../../http/request/upstream.server.ts) 的一次請求、禁止轉址及原有 5 秒期限。保留各協定的拒絕、失敗與未確認結果；ID Token 的 400/401 仍是明確憑證拒絕，而其他非成功狀態仍為 provider failure。Bot SDK、Webhook 原始位元組驗簽、Retry Key、Reply Token 及 Service Message token rotation 仍使用各自原生契約；不得將 LINE 接受請求視為接收者已收到訊息。 [LINE 驗證](../../../../tests/contract/line-auth.test.ts) · [平台協定](../../../../tests/contract/line-api-contract.test.ts)
+LINE Login 的 ID Token 驗證、UserInfo 與 MINI App notifier 非 SDK HTTP 接線共用 [upstream](../../http/request/upstream.server.ts) 的一次請求、禁止轉址及原有 5 秒期限。保留各協定的拒絕、失敗與未確認結果；ID Token 的 400/401 仍是明確憑證拒絕，而其他非成功狀態仍為 provider failure。Bot SDK、Webhook 原始位元組驗簽、Retry Key、Reply Token 及 Service Message token rotation 仍使用各自原生契約；不得將 LINE 接受請求視為接收者已收到訊息。
 
-[Retry Protocol](messaging/delivery/retry-protocol.server.ts) 統一 inline 與 durable push 的 24 小時 provider window、60 秒安全裕度與非空 accepted-request ID。HTTP 409 本身不構成接受證明，Reply Token 與 notifier token rotation 保留各自語意。[契約驗收](../../../../tests/contract/provider-boundaries.test.ts)
+[Retry Protocol](messaging/delivery/retry-protocol.server.ts) 統一 inline 與 durable push 的 24 小時 provider window、60 秒安全裕度與非空 accepted-request ID。HTTP 409 本身不構成接受證明，Reply Token 與 notifier token rotation 保留各自語意。
 
 目前鎖定的 Bot SDK 11.4.0 公開 Client Config／FetchRequestConfig 不提供 AbortSignal、請求期限或 custom fetch。實際 runtime 的 [Messaging client](messaging/runtime-client.server.ts) 因此使用固定官方端點及既有 upstream HTTP 邊界：Push／Multicast／Narrowcast／Broadcast 15 秒，Reply／已讀／Bot Info 5 秒，[媒體 GET](messaging/group/conversation-content.server.ts) 20 秒。期限內取消實際 Fetch，不用 Promise.race 假取消。傳輸只接受 provider 2xx 或後續 409 帶接受證明，不把 unused success body 的解析當成派送必要條件；Bot Info 仍有界解析及核對 subject。逾時不能證明未送達，四種可重送方法必須原始 UUID key；Reply 不加 retry key。已領取的 Reply 若曾可能派送，後續 400 或過期只能標為 unconfirmed；未曾領取的新回覆可明確過期。 [原生契約](https://developers.line.biz/en/docs/messaging-api/retrying-api-request/) · [Provider 驗收](../../../../tests/contract/provider-boundaries.test.ts) · [Webhook 驗收](../../../../tests/integration/webhook.test.ts)
 
