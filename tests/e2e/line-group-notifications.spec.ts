@@ -266,6 +266,12 @@ test('六種資源的集成子頁載入正確綁定，個人與儲存庫在撤�
     } else {
       await page.goto(path)
     }
+    if (resource.kind === 'Repository') {
+      await page
+        .getByRole('navigation', { name: '儲存庫設定' })
+        .getByText('應用程式整合', { exact: true })
+        .click()
+    }
     const integration = page.getByRole('link', {
       name: resource.kind === 'Repository' ? 'LINE 群組' : '集成',
       exact: true,

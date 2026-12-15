@@ -3,7 +3,11 @@ import { mockToken } from '../../mocks/config/mock-values.ts'
 
 const emulatorProject = 'demo-app-line-mini'
 
-test('從工作區登入、建立個人專案與儲存庫，重新整理後讀回', async ({ page, browser, baseURL }) => {
+test('從工作區登入、建立個人專案，回到前景與重載後讀回儲存庫變更', async ({
+  page,
+  browser,
+  baseURL,
+}) => {
   const login = page.getByRole('button', { name: '使用 LINE 登入', exact: true })
   await page.goto('/')
   await login.click()
@@ -26,6 +30,10 @@ test('從工作區登入、建立個人專案與儲存庫，重新整理後讀�
   expect(created.ok()).toBe(true)
   const { repository } = await created.json()
   const repositories = page.getByLabel('程式庫', { exact: true })
+  // API writes bypass the page's command lifecycle. Foregrounding requests an authorized reread.
+  const returnToForeground = () =>
+    page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+  await returnToForeground()
   await expect(repositories.getByText(repoName, { exact: true })).toBeVisible()
   const renamed = repoName + '-renamed'
   const change = (data: object) =>
@@ -34,13 +42,16 @@ test('從工作區登入、建立個人專案與儲存庫，重新整理後讀�
       data: { id: repository.id, ...data },
     })
   expect((await change({ action: 'rename', name: renamed })).ok()).toBe(true)
+  await returnToForeground()
   await expect(repositories.getByText(renamed, { exact: true })).toBeVisible()
   await expect(repositories.getByText(repoName, { exact: true })).toHaveCount(0)
   await page.reload()
   await expect(projects.getByText(title, { exact: true })).toBeVisible()
   await expect(repositories.getByText(renamed, { exact: true })).toBeVisible()
   expect((await change({ action: 'delete' })).ok()).toBe(true)
+  await returnToForeground()
   await expect(repositories.getByText(renamed, { exact: true })).toHaveCount(0)
+  await expect(repositories.getByRole('alert')).toHaveCount(0)
 
   const second = await browser.newPage()
   try {

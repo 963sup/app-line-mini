@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import {
   loginThroughWorkspace,
   loginWithLine,
@@ -7,6 +8,29 @@ import {
   scopeBrowserContext,
   scopedTest,
 } from '../support/browser-firebase.ts'
+
+// The directory bounds each prefix search. Other test scopes share these display names.
+async function registerPickerHandle(page: Page, uid: string) {
+  const handle = 'guest-' + crypto.randomUUID().replaceAll('-', '')
+  const result = await page.evaluate(
+    async ({ subject, username }) => {
+      const path = '/src/routes/functions/account/username/change-username.functions.ts'
+      const { run } = await import(path)
+      return run({
+        data: {
+          subject,
+          target: { kind: 'User', id: subject },
+          username,
+          expectedVersion: 0,
+          requestId: crypto.randomUUID(),
+        },
+      })
+    },
+    { subject: uid, username: handle },
+  )
+  expect(result).toMatchObject({ status: 'ok', username: handle })
+  return '@' + handle
+}
 
 scopedTest(
   '個人庫具名讀者從直接網址重讀，無法取得文件，撤權後移除庫名',
@@ -29,10 +53,11 @@ scopedTest(
       await loginThroughWorkspace(manager, origin, 'Local owner')
       await manager.goto('/repositories/' + ownerId + '/' + repositoryId + '/settings')
       await manager.getByRole('link', { name: '存取權限', exact: true }).click()
-      await manager.getByLabel('搜尋協作者').fill('Local developer')
+      const handle = await registerPickerHandle(page, uid)
+      await manager.getByLabel('搜尋協作者').fill(handle)
       await manager
         .locator('[data-account="' + uid + '"]')
-        .getByRole('button', { name: /^Local developer · / })
+        .getByRole('button', { name: 'Local developer · ' + handle, exact: true })
         .click()
       await manager.getByRole('button', { name: '授予摘要讀權' }).click()
       const reader = manager
@@ -68,11 +93,10 @@ scopedTest(
 scopedTest(
   '管理者從 Settings 送出邀請，受邀者從 Notifications 接受後才能開啟單庫',
   { tag: '@isolated' },
-  async ({ browser, page, request, baseURL, actorScope, scope }) => {
+  async ({ browser, page, baseURL, actorScope, scope }) => {
     // 同一旅程跨兩個瀏覽器工作階段，涵蓋邀請、接受、寫入及即時撤權。
     test.slow()
     const origin = new URL(baseURL!).origin
-    const uid = await loginWithLine(request, origin, actorScope[1].token)
     await openScopedPage(page, origin, actorScope[0])
     const ownerId = await readAccountId(page.request, origin)
     const name = 'Invite-' + crypto.randomUUID()
@@ -85,19 +109,21 @@ scopedTest(
     const path = '/repositories/' + ownerId + '/' + id
     await page.goto(path + '/settings')
     await page.getByRole('link', { name: '存取權限', exact: true }).click()
-    await page.getByLabel('搜尋受邀者').fill('Local owner')
-    await page
-      .locator('[data-account="' + uid + '"]')
-      .getByRole('button', { name: /^Local owner · / })
-      .click()
-    await page.getByLabel('邀請權限').selectOption('write')
-    await page.getByRole('button', { name: '送出邀請' }).click()
-    await expect(page.getByText(/待接受/)).toBeVisible()
     const context = await browser.newContext({ baseURL })
     await scopeBrowserContext(context, origin, scope)
     try {
       const guest = await context.newPage()
-      await loginThroughWorkspace(guest, origin, 'Local owner')
+      const uid = await loginThroughWorkspace(guest, origin, 'Local owner')
+      expect(uid).toBe(actorScope[1].accountId)
+      const handle = await registerPickerHandle(guest, uid)
+      await page.getByLabel('搜尋受邀者').fill(handle)
+      await page
+        .locator('[data-account="' + uid + '"]')
+        .getByRole('button', { name: 'Local owner · ' + handle, exact: true })
+        .click()
+      await page.getByLabel('邀請權限').selectOption('write')
+      await page.getByRole('button', { name: '送出邀請' }).click()
+      await expect(page.getByText(/待接受/)).toBeVisible()
       await guest.goto(path)
       await expect(guest.getByRole('alert').filter({ hasText: 'forbidden' })).toBeVisible()
       await guest.goto('/notifications')

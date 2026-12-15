@@ -251,6 +251,7 @@ test('打卡圍籬獨立儲存，清空地址不會繞過限制，停用仍保�
       })
     ).ok(),
   ).toBe(true)
+  await page.getByRole('button', { name: '重新整理', exact: true }).click()
   await expect(page.getByRole('alert').filter({ hasText: '設定已由其他操作更新' })).toBeVisible()
   await expect(address).toHaveValue('尚未儲存的草稿')
   await expect(page.getByRole('button', { name: '儲存地址' })).toBeDisabled()
