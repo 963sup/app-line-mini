@@ -16,7 +16,9 @@
 
 ## 邀請與核銷
 
-AccessInvitation 的實體識別及 attempt 區分邀請與一次發行；目標值由 ownerId 及選填 repositoryId 構成。pending 可轉 accepted、revoked 或 failed；期限屆滿時讀為 expired。重新發行須核對前次 attempt。核銷單次連結時在同一交易重查發起權限、歸屬世代、資源狀態與接受者，授權成功後才記 accepted。展開預覽不核銷；相同接受者可重讀先前結果。發起人失權等情況可記錄失敗原因，但不得發放權限。[邀請模型](domain/access-invitation/access-invitation.ts) · [核銷政策](application/commands/grant/access-invitation.ts)
+AccessInvitation 的實體識別及 attempt 區分邀請與一次發行；目標值由 ownerId 及選填 repositoryId 構成。只有 pending 在 `now >= expiresAt` 時讀為 expired。accepted、revoked 和 failed 保留原狀態。重新發行須核對前次 attempt。核銷單次連結時在同一交易重查發起權限、歸屬世代、資源狀態與接受者，授權成功後才記 accepted。展開預覽不核銷；相同接受者可重讀先前結果。
+
+接受具名邀請時，非受邀人收到 `forbidden`。受邀人提供的 `attempt` 不符或邀請已過期時回傳 `conflict`，以上情況均不改寫邀請。受邀人以正確 attempt 接受有效期內的 pending 邀請時，若發起人已失權、資源已封存、歸屬世代不符或受邀帳戶已不存在，則將邀請記為 `failed` 並回傳 `conflict`。上述情況均不發放權限。[邀請模型](domain/access-invitation/access-invitation.ts) · [核銷政策](application/commands/grant/access-invitation.ts)
 
 [根集合登記](firestore-collections.json) · [操作與驗收](ports.md)
 

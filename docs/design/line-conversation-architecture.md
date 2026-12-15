@@ -4,7 +4,7 @@
 
 ## 資料流與提交點
 
-本專案的 Webhook 在同一請求內依序等待三個步驟，再回傳 HTTP 200。每個步驟有自己的提交點，整批事件沒有共用交易。[接收順序](../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts) · [Bootstrap 配線](../../src/bootstrap/operations/line-messaging/line-webhook.server.ts)
+LINE Webhook 驗簽並解析成功後，先提交同批離群事件的在席異動，再選取工作。即使後續收件或附件處理失敗，已提交的離群狀態仍保留。接收器依序等待下列適用步驟，成功後回傳 HTTP 200。整批事件沒有共用交易。[接收順序](../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts) · [Bootstrap 配線](../../src/bootstrap/operations/line-messaging/line-webhook.server.ts)
 
 1. 接受選出的工作。非 inline 回覆工作可進入 Firestore 的 lineJobs。LINE Infrastructure 用目的地與事件 ID 定位工作，用租約及狀態檢查保護更新。[工作收件實作](../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts)
 2. 從驗簽內容取出 Conversation 事件，依群組在同一交易檢查政策、綁定及各來源狀態，再更新 Conversation 持有的群組記錄。[收集 Operation](../../src/bootstrap/operations/line-messaging/line-conversation.server.ts)

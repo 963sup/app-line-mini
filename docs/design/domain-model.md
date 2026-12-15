@@ -4,29 +4,29 @@
 
 本文用企業、公司、部門對應 Account 的企業（Enterprise）、組織（Organization）、團隊（Team）。「股份有限公司」與「有限公司」是產品情境用語，法人類型本身無法決定管轄或授權。工作場所（Repository，儲存庫）承載工作事項（Issue）。專案（Project）參考 GitHub Projects v2，負責跨工作場所規劃與追蹤。
 
-**快速索引** · 行號含首尾。先讀目標章節，查關係看第 18 章，核對規則看第 21 章。
+**快速索引** · 先讀目標章節，查關係看第 18 章，核對規則看第 21 章。
 
-- [1. 身分與帳號](#1-身分帳號與個人檔案identity--profile) · L31–48
-- [2. 部門與繼承](#2-組織與部門結構organizational-structure) · L50–77
-- [3. 成員資格](#3-成員資格與隸屬關係membership) · L79–103
-- [4. 申請與邀請](#4-加入申請邀請與成員管理membership-management) · L105–153
-- [5. 資源所有權](#5-資源與所有權resource--ownership) · L155–165
-- [6. 生命週期](#6-資源與帳號生命週期lifecycle) · L167–182
-- [7. 角色與協作身分](#7-角色與協作身分roles--collaborators) · L184–219
-- [8. 權限分級](#8-權限與角色配置role--permission) · L221–269
-- [9. 實際存取權](#9-授權範圍與實際存取權authorization--access) · L271–298
-- [10. 可見性與治理](#10-可見性與治理visibility--governance) · L300–329
-- [11. 參與與指派](#11-工作參與與指派participation--assignment) · L331–348
-- [12. 工作事項與結案](#12-工作事項與狀態issue-management) · L350–381
-- [13. 拆解與相依](#13-工作拆解與相依關係issue-relationships) · L383–400
-- [14. Projects v2 項目與檢視](#14-專案與專案項目github-projects-v2) · L402–465
-- [15. 專案授權](#15-專案授權project-access) · L467–484
-- [16. 討論與管理](#16-討論與內容管理discussion--moderation) · L486–523
-- [17. 訂閱與通知](#17-通知訂閱與收件匣notification--inbox) · L525–548
-- [18. 資料關係](#18-核心資料關係data-relationships) · L550–642
-- [19. 概念區隔](#19-核心語意與概念區隔core-semantics) · L644–710
-- [20. 核心問題](#20-核心問題core-questions) · L712–739
-- [21. 業務規則與來源](#21-核心業務規則business-rules) · L741–789
+- [1. 身分與帳號](#1-身分帳號與個人檔案identity--profile)
+- [2. 部門與繼承](#2-組織與部門結構organizational-structure)
+- [3. 成員資格](#3-成員資格與隸屬關係membership)
+- [4. 申請與邀請](#4-加入申請邀請與成員管理membership-management)
+- [5. 資源所有權](#5-資源與所有權resource--ownership)
+- [6. 生命週期](#6-資源與帳號生命週期lifecycle)
+- [7. 角色與協作身分](#7-角色與協作身分roles--collaborators)
+- [8. 權限分級](#8-權限與角色配置role--permission)
+- [9. 實際存取權](#9-授權範圍與實際存取權authorization--access)
+- [10. 可見性與治理](#10-可見性與治理visibility--governance)
+- [11. 參與與指派](#11-工作參與與指派participation--assignment)
+- [12. 工作事項與結案](#12-工作事項與狀態issue-management)
+- [13. 拆解與相依](#13-工作拆解與相依關係issue-relationships)
+- [14. Projects v2 項目與檢視](#14-專案與專案項目github-projects-v2)
+- [15. 專案授權](#15-專案授權project-access)
+- [16. 討論與管理](#16-討論與內容管理discussion--moderation)
+- [17. 訂閱與通知](#17-通知訂閱與收件匣notification--inbox)
+- [18. 資料關係](#18-核心資料關係data-relationships)
+- [19. 概念區隔](#19-核心語意與概念區隔core-semantics)
+- [20. 核心問題](#20-核心問題core-questions)
+- [21. 業務規則與來源](#21-核心業務規則business-rules)
 
 ## 1. 身分、帳號與個人檔案（Identity & Profile）
 

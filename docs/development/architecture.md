@@ -333,8 +333,8 @@ sequenceDiagram
     P-->>A: 當前事實
   end
   A->>A: 評估授權與領域規則
-  alt 拒絕
-    A-->>B: 拒絕結果，不寫入
+  alt 授權拒絕
+    A-->>B: 拒絕操作，不提交所請求的異動或成功事件
   else Query
     opt 尚需取得資料
       A->>P: 查詢可讀資料
@@ -350,7 +350,7 @@ sequenceDiagram
   E-->>U: 驗證輸出並映射傳輸協定
 ```
 
-入口驗證失敗即依協定拒絕。公開查詢沿用來源契約的匿名可見範圍。Command 若依賴可能變動的資格或版本，需在同一交易內完成必要的讀取、重驗及寫入。圖中的 Port 呼叫不代表各自獨立提交。
+入口驗證失敗即依協定拒絕。命令衝突時，依來源契約重讀狀態。以[具名邀請核銷](../../src/contexts/iam/model.md#邀請與核銷)為例，相同的 conflict 回應可能對應不同的邀請狀態。公開查詢沿用來源契約的匿名可見範圍。Command 若依賴可能變動的資格或版本，需在同一交易內完成必要的讀取、重驗及寫入。圖中的 Port 呼叫不代表各自獨立提交。
 
 HTTP 方法、路徑與狀態保留在 Operation Contract 的 metadata。Valibot schema 同時支援 Standard Schema RPC 驗證及 HTTP 輸入輸出校驗。需要維持既有錯誤或 session envelope 的操作使用原 Valibot 解析。OpenAPI 消費者可從同一契約取得 HTTP 路徑、方法、成功狀態及 schema，既有不在契約清冊中的協定沿用原入口。身分來自服務端驗證的 UID。傳輸中的 `subject` 或 `expectedSubject` 保留原有的會話一致性檢查。
 

@@ -85,7 +85,7 @@ flowchart LR
 
 ### 投影與可靠投遞
 
-現行 Repository bus 同筆提交來源事件與以事件 ID、消費者識別的待投遞紀錄。已註冊的交易內消費者在同筆交易完成業務寫入並刪除待投遞紀錄；失敗保留待投遞，由既有批量輪巡重試。現有失敗證據來自日誌。新增投影消費者時，以下條件隨階段 C 驗收。 [現有 Repository event bus](../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts)
+[Repository Event Bus](../../src/contexts/repository/CONTEXT.md#repository-event-bus) 將來源事件與各訂閱者的待投遞工作一併提交。每頁消費效果與游標推進同時提交，最後一頁才移除工作。失敗保留工作供重試，單輪零失敗仍可能有待續頁。Issue 關閉的 [Actions 內部訂閱](../../src/contexts/repository/domain/actions/README.md#內部訂閱觀測)另以獨立交易記錄投遞錯誤，觀測失敗時可能沒有該筆紀錄。新增投影消費者時，以下條件隨階段 C 驗收。 [現有 Repository event bus](../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts)
 
 | 邊界       | 啟用規格                                                                                                                                                                                                                                              |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

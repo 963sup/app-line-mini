@@ -175,7 +175,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | ----- | -------------------------------------------------------------------------------------------- |
 | RG-01 | 改名或合法移轉後同一資源仍可重新定位；舊引用不命中新身分；拒絕歸屬錯配。                     |
 | RG-02 | 唯一寫入權威與具名公開契約；解除收錄不刪來源；移轉維持合法歷史及來源識別。                   |
-| RG-03 | 實際 Actor、摘要／完整讀權、跨 Owner、撤權及提交競爭的允許與拒絕；拒絕後權威狀態不變。       |
+| RG-03 | 實際 Actor、摘要／完整讀權、跨 Owner、撤權及提交競爭的允許與拒絕；授權拒絕時權威狀態不變。   |
 | RG-04 | 建立／解除／失效兩端驗收；不從關係推導額外授權或事實；適用時檢查跨域及循環。                 |
 | RG-05 | 存在進行中業務或保存依賴時的轉移；合法轉移後重讀來源及各受影響權威；延遲效果不操作失效資源。 |
 | RG-06 | 同資源並行命令、過期意圖及歸屬／資格變更競爭；無靜默覆寫，衝突後重讀。                       |
@@ -359,9 +359,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 
 ## 現況取證
 
-以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與六類文件。下列 c5585f7 紀錄是七個候選域的前期設計取樣。歷次複核見[取證紀錄](README.md#歷次取證紀錄)。
-
-取證基準為本機 c5585f7 的工作樹，含當時已存在的未提交變更。Graphify 的 7e40e4e 索引只用來定位正向與反向依賴。Repomix 1.19.0 封裝了 30 個選定檔案，再以本機程式和測試逐項回查。TypeScript Native LSP 7.0.2 從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-conversation.server.ts)解析三條定義。工具讀取連到 [已確認投影](content/domain/confirmed-item/confirmed-tools.ts)，摘要連到 [對話用例](content/application/commands/conversation/summarize-conversation.ts)，交易讀取連到 [Firestore Adapter](../infrastructure/persistence/content/firestore/conversation.server.ts)。
+以 [全域文件矩陣](README.md#領域文件閱讀索引) 查各域的現行／候選定位與六類文件。從 [LINE Conversation 接線](../bootstrap/operations/line-messaging/line-conversation.server.ts)回查[已確認投影](content/domain/confirmed-item/confirmed-tools.ts)、[摘要用例](content/application/commands/conversation/summarize-conversation.ts)與 [Firestore Adapter](../infrastructure/persistence/content/firestore/conversation.server.ts)。
 
 [LINE 設定](../routes/api/line/group-notifications/route.ts)與 [Webhook](../routes/api/line/webhook/route.ts)是現行接入。快照世代、期限、附件解析與候選決定依 [現行交易文件](../../docs/design/line-conversation-architecture.md)，佐以 [Webhook 測試](../../tests/integration/webhook.test.ts)、[群聊整合測試](../../tests/integration/line-conversation.test.ts)與[正式瀏覽器旅程](../../tests/e2e/line-group-notifications.spec.ts)。其餘既有能力證據由各候選章程連至來源模型、契約及測試。上述案例支撐現行判定，候選的目標驗收依各 Port 執行。
 

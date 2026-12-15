@@ -27,13 +27,7 @@
 
 先確認 Account／IAM 名冊與資源的目前歸屬，再以完整快照切換對話模組。Content 知識條目與 Finance 費用申請各自核對 Repository 資格及所需的固定檔案版次。Repository.Issue 沿用既有來源查詢與目的建立操作。跨域組裝和具名直接匯入依 [Context Map](domain-map.md#context-map上下文關係) 及 [直接映射](context-mapping.json)。
 
-## 抽取前基準證據
-
-Graphify 本機圖譜以來源路徑追蹤審核、工具、摘要、庫內 Run 和組織統計。Repomix 1.19.0 封裝 921 個 Context、組裝、基礎設施、路由和決策檔案；TypeScript Native LSP 7.0.2 回查當時八個 Context 的 16 個代表符號及使用處。前後 AST 視圖的 50 個根集合所有權、13 筆跨域檔案依賴與 152 個框架入口宣告一致。架構／操作契約、型別與變更檔案 lint 通過，現有群聊隔離 Emulator 測試 7 項通過，涵蓋審核與工具原讀取路徑、來源收回、跨頁查詢及重送。
-
-## 歷史切換證據
-
-Graphify 重新建立依賴圖，Repomix 1.19.0 重新封裝上下文與接線，TypeScript Native LSP 7.0.2 核對 11 個代表性符號的來源及引用。AST 逐筆比對，152 個原框架入口與 13 筆具名直接跨域依賴保留。新增五個 HTTP 入口與五個領域根集合。原有兩個 LINE 群聊根的實體名稱保留，唯一所有者改為 Conversation。兩份正式建置的 59 組 RPC ID 與 handler 名稱一致，32 組原 HTTP 方法及路徑全部保留。[變更證據](../../docs/development/architecture.md#變更與驗收) · [運算及交易驗證](../../tests/integration/context-activation.test.ts)
+移交時依[變更與驗收](../../docs/development/architecture.md#變更與驗收)比對公開入口、集合所有權與跨域依賴，並核對[運算及交易驗證](../../tests/integration/context-activation.test.ts)。
 
 ## 協作通知與個人提醒
 

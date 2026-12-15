@@ -4,7 +4,7 @@
 
 模組依賴方向、公開入口、跨 Feature／Context 依賴與模組循環由鎖定版 dependency-cruiser 及根目錄 `.dependency-cruiser.mjs` 的宣告式規則檢查。可用 `pnpm check:dependencies` 單獨檢查；完整架構驗收直接使用同一份解析結果；AST 只提供原始匯入語法與語意證據，未掃描的來源模組或無法解析的程式碼匯入直接拒絕，不再另建 TypeScript 模組解析器。
 
-鎖定版 Vite 的 `parseSync` 仍負責模組圖無法等價辨識的語意，包括型別與執行期匯入區分、傳遞載入邊界、Context 聚合依賴、Firestore 集合所有權、交易與查詢鍵及操作接線。TypeScript 7.0.2 仍是專案型別檢查工具；dependency-cruiser 18.9.1 因不支援該編譯器版本，經 pnpm package extension 使用隔離的 TypeScript 6.0.3 解析器。升級時應重新核對相容性與依賴圖覆蓋。
+鎖定版 Vite 的 `parseSync` 仍負責模組圖無法等價辨識的語意，包括型別與執行期匯入區分、傳遞載入邊界、Context 聚合依賴、Firestore 集合所有權、交易與查詢鍵及操作接線。專案型別檢查使用 `pnpm typecheck`。編譯器與依賴分析工具的版本依 [package.json](../../package.json) 和[鎖檔](../../pnpm-lock.yaml)核對。升級時應重新核對相容性與依賴圖覆蓋。
 
 既有窄範圍例外包含 Workspace Shell 的 `QueryClient`／`QueryClientProvider` 匯入、Rich Menu `grid.ts` 的 Bot SDK 型別，以及 LIFF 初始化、Mini App 驗證與 Session 的 Firebase 本機模式動態 Mock。Project／Repository 父 Layout 的具名公開容器 Loader RPC 由 dependency-cruiser 驗證精確來源與目標，Loader 是否只讀仍須沿呼叫端核對。Workflow 即使經合法 Feature 入口取得能力，也須核對局部查詢與異動是否由 Feature 持有。[檢查實作](../../tests/architecture/architecture.ts)
 
