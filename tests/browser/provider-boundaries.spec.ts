@@ -74,3 +74,46 @@ test('LIFF pins the first document entry, shares initialization and does not rei
   }, path)
   expect(result).toEqual({ shared: true, conflict: true })
 })
+
+test('LIFF failure permits retry only for the original document entry', async ({ page }) => {
+  await page.route(
+    '**/mocks/line/mini-app/init-mock.ts*',
+    (route) =>
+      route.fulfill({
+        contentType: 'text/javascript',
+        body: `import { initMock as startMock } from '/mocks/line/mini-app/init-mock.ts?actual'
+      export * from '/mocks/line/mini-app/init-mock.ts?actual'
+      let attempts = 0
+      export async function initMock(sdk) {
+        if (++attempts === 1) throw Error('offline')
+        return startMock(sdk)
+      }`,
+      }),
+    { times: 1 },
+  )
+  // LIFF must start even when the lazy access UI has not arrived yet.
+  let release!: () => void
+  const gate = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  await page.route('**/src/app/features/iam/authorization/index.ts*', async (route) => {
+    await gate
+    await route.continue()
+  })
+  try {
+    await Promise.all([
+      page.waitForRequest('**/mocks/line/mini-app/init-mock.ts*', { timeout: 15000 }),
+      page.goto('/?lineEntry=full', { waitUntil: 'commit' }),
+    ])
+  } finally {
+    release()
+  }
+  await expect(page.getByRole('alert')).toContainText('offline')
+  const retry = page.getByRole('button', { name: '重試', exact: true })
+  await page.evaluate(() => history.replaceState(history.state, '', '/?lineEntry=compact'))
+  await retry.click()
+  await expect(page.getByRole('alert')).toContainText('入口已變更')
+  await page.evaluate(() => history.replaceState(history.state, '', '/?lineEntry=full'))
+  await retry.click()
+  await expect(page.getByRole('button', { name: '使用 LINE 登入', exact: true })).toBeVisible()
+})

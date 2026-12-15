@@ -81,6 +81,12 @@ flowchart LR
 
 若私聊沒有提示輸入顯示名稱，先核對訊息是否送到測試官方帳號及 Webhook 是否啟用。若完成註冊後仍無法開啟，先核對註冊所用的 LINE 帳戶、登入 Channel 與 LIFF ID，再從瀏覽器登入旅程的失敗階段定位。 [1:1 註冊接線](../../src/bootstrap/operations/line-identity/line-account-registration.server.ts) · [Firebase Token 交換](../../src/bootstrap/operations/line-identity/line-firebase-token.server.ts)
 
+### LINE 與 Firestore 的交付流程
+
+登入必須取得當次驗證結果，不能排入訊息佇列。瀏覽器 hydration 後，LINE 回呼與具名入口先啟動 LIFF，與登入介面載入重疊。一般回訪先檢查 Firebase，明確登出時不自動登入。初始化失敗只重試原入口，完成前保留回呼網址。
+
+Webhook 驗簽後，須先處理離群等授權變更。可排程的命令依接收方與事件 ID 去重寫入 `lineJobs`。需要可靠推播時，在來源交易寫入 `lineDeliveries`，提交後才呼叫 LINE。Worker 分開處理命令、回覆與推播。即時回覆及對話來源處理仍可能在 Webhook 回應前執行。重送須保留同一收件人、內容與 retry key，平台受理不代表已讀。[派送實作](../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts)
+
 ### 公開入口與動態路由
 
 MINI App 端點沿用原路由；根路徑在 LIFF 初始化及 Session 驗證完成後才導向 /home，深層目的地優先。Full、Tall、Compact 的 LINE Login Channel 在 LINE Developers Console 各自配置端點，分別帶 `?lineEntry=full`、`?lineEntry=tall`、`?lineEntry=compact`。端點仍可使用站內資源路徑。初始化選用對應的 LIFF ID，官方 URI 由 `miniAppUrl(entry)` 產生。未提供入口提示時預設 MINI App。已登入時先完成根入口分流才載入 Shell；直接開啟具名路徑不繞經首頁。重新開啟官方 URI 沿用有效入口提示、應用路徑、搜尋參數及非憑證片段，不轉送舊 OAuth 憑證或 LIFF 協定參數。未註冊者依既有私聊或推薦契約取得明確操作指引。

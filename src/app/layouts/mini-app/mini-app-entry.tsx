@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { Suspense, lazy } from 'react'
+import { prepareLineLaunch } from '../../features/iam/launch'
+import { Suspense, lazy, useEffect } from 'react'
 import type { ComponentProps, ComponentType, ReactNode } from 'react'
 
 const MiniAppAccess = lazy(async () => ({
@@ -36,6 +37,12 @@ export function MiniAppEntryPending() {
   )
 }
 
+// Only the initial lazy boundary can start LIFF. Destination and shell fallbacks are presentation only.
+function AccessPending() {
+  useEffect(prepareLineLaunch, [])
+  return <MiniAppEntryPending />
+}
+
 /** Keep the IAM session mounted across navigation; the route gate controls when the shell may mount. */
 export function MiniAppEntry({
   onIdentityChange,
@@ -47,7 +54,7 @@ export function MiniAppEntry({
   destination: ComponentType<{ children: ReactNode }>
 }) {
   return (
-    <Suspense fallback={<MiniAppEntryPending />}>
+    <Suspense fallback={<AccessPending />}>
       <MiniAppAccess
         onIdentityChange={onIdentityChange}
         guestContent={children}

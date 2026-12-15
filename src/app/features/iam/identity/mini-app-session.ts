@@ -2,10 +2,8 @@ import { getLocale } from '@/app/i18n/generated/runtime.js'
 import { applyAccountLocale, applyLineLocale } from '@/app/i18n/locale'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { MiniAppAccount } from '../../../../contexts/iam/contracts/client'
-import {
-  hasLiffLaunchParameters,
-  miniAppSdk,
-} from '../../../../infrastructure/integrations/line/mini-app/initialize'
+import { signedOut, takeLineLaunch } from '../launch'
+import { miniAppSdk } from '../../../../infrastructure/integrations/line/mini-app/initialize'
 import { sessionFromLiff } from '../../../../infrastructure/integrations/line/mini-app/session'
 
 function authenticated(
@@ -22,8 +20,6 @@ function authenticated(
     account: { id: user.id, displayName: user.name, pictureUrl: user.image || undefined },
   }
 }
-
-const signedOut = 'workspace.signed-out'
 
 export function resumeMiniAppLogin() {
   sessionStorage.removeItem(signedOut)
@@ -85,11 +81,10 @@ export async function readPlatformSession() {
 }
 
 async function authenticate(registerWithReferral?: string) {
-  const launch = hasLiffLaunchParameters(new URLSearchParams(window.location.search))
-  if (launch && !sessionStorage.getItem(signedOut)) await miniAppSdk()
+  const launch = await takeLineLaunch()
   const current = await readPlatformSession()
   if (current.state !== 'login') return current
-  const sdk = await miniAppSdk()
+  const sdk = launch ?? (await miniAppSdk())
   const identity = sessionFromLiff(sdk)
   if (identity.state !== 'authenticated') return { state: identity.state }
   const response = await fetch('/api/firebase-token', {

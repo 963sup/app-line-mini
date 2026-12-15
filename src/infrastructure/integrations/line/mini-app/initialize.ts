@@ -17,8 +17,8 @@ function initializeLiff(entry: LineEntry, start: (sdk: Liff) => Promise<void>) {
       return sdk
     })
     .catch((error) => {
+      // A failed SDK attempt may have consumed the URL hint. Retry only the pinned entry.
       initialization = undefined
-      initializedEntry = undefined
       throw error
     })
   return initialization

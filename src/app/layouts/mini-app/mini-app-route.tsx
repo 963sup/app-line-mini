@@ -17,6 +17,8 @@ import type { AccountMenuLinks, MiniAppNavigationLinks } from './mini-app-entry'
 type MiniAppSearch = { workspace?: string; team?: string }
 
 export const Route = createFileRoute('/_mini-app')({
+  // Do not hold the loading indicator once the client can start LIFF.
+  pendingMinMs: 0,
   validateSearch: (raw): MiniAppSearch => {
     const { workspace, team } = parseAccountSelectionSearch(raw)
     return { workspace, team }
