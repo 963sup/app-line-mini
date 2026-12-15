@@ -1302,6 +1302,8 @@
   "visible_enterprise_teams": "Visible enterprise teams",
   "view_all_items": "View all items",
   "view_archived_items_alt": "View archived items",
+  "repository_recheck_access": "Refresh to confirm your access to this repository.",
+  "repository_read_time": "Repository details read at {date}. Refresh",
   "updated_at": "Updated {date}",
   "issue_completed": "Completed",
   "issue_not_planned": "Not planned",

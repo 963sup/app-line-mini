@@ -1,3 +1,5 @@
+import { useRepository } from '../use-repository'
+import { refreshFamilies } from '../sync'
 import * as m from '@/app/i18n/generated/messages.js'
 import { ChevronDown, Eye } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -12,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/shadcn/components/ui/dropdown-menu'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import type { WatchKind, WatchPolicy } from '../../../../contexts/repository/contracts/client.ts'
 import { useRepositoryWatch } from './repository-watch-options'
 import { run as setSubscription } from '../../../../routes/functions/repository/subscription/set-subscription.functions'
@@ -24,19 +26,16 @@ export function RepositoryWatch(scope: { subject: string; repositoryId: string }
   const client = useQueryClient()
   const key = repositoryWatchKey(scope)
   const query = useRepositoryWatch(scope)
-  const change = useMutation({
+  const change = useRepository().useCommand('watch.change', {
     mutationFn: async (policy: WatchPolicy) => {
       const result = await setSubscription({ data: { ...scope, policy } })
       if (result.status !== 'ok') throw result
       return result
     },
-    onSuccess: (result) => {
-      client.setQueryData(key, result)
-    },
     onSettled: () =>
       Promise.all([
-        client.invalidateQueries({ queryKey: key }),
-        client.invalidateQueries({ queryKey: notificationScope(scope.subject) }),
+        refreshFamilies(client, [key]),
+        refreshFamilies(client, [notificationScope(scope.subject)]),
       ]),
   })
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>

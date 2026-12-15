@@ -1,10 +1,13 @@
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
-import { useQuery } from '@tanstack/react-query'
 import { inboxOptions } from './inbox-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 
 export function UnreadSummary({ subject }: { subject: string }) {
-  const query = useQuery(inboxOptions(subject, { view: 'inbox', unread: true }))
+  const query = useRepository().useView(
+    'notifications',
+    inboxOptions(subject, { view: 'inbox', unread: true }),
+  )
   if (query.isFetching) return <p role="status">{m.loading_unread_notifications()}</p>
   if (query.isError)
     return (

@@ -1,3 +1,5 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import { formatDate, formatTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
@@ -5,7 +7,7 @@ import { notificationScope } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import type {
   AssignmentNotice,
@@ -49,14 +51,14 @@ function NotificationItem({
   renderSource: InboxProps['renderSource']
 }) {
   const client = useQueryClient()
-  const update = useMutation({
+  const update = useRepository().useCommand('notifications.update', {
     mutationFn: async (intent: NoticeState) => {
       const result = await changeState({ data: { ...intent, subject } })
       if (result.status !== 'ok') throw result
     },
     onSettled: async () => {
       afterChange()
-      await client.invalidateQueries({ queryKey: notificationScope(subject) })
+      await refreshFamilies(client, [notificationScope(subject)])
     },
   })
   return (
@@ -147,11 +149,14 @@ export function NotificationInbox({
   group,
   renderSource,
 }: InboxProps) {
-  const query = useQuery(inboxOptions(subject, { view, unread, repositoryId, cursor, term, sort }))
+  const query = useRepository().useView(
+    'notifications',
+    inboxOptions(subject, { view, unread, repositoryId, cursor, term, sort }),
+  )
   const subscriptions = view === 'subscriptions'
   const [selected, select] = useState<Array<string>>([])
   const client = useQueryClient()
-  const bulk = useMutation({
+  const bulk = useRepository().useCommand('notifications.bulk', {
     mutationFn: async (field: 'read' | 'saved' | 'done' | 'subscribed') => {
       const result = await changeState({
         data: { subject, threadIds: selected, field, value: field !== 'subscribed' },
@@ -161,7 +166,7 @@ export function NotificationInbox({
     onSettled: async () => {
       select([])
       if (cursor) onPage()
-      await client.invalidateQueries({ queryKey: notificationScope(subject) })
+      await refreshFamilies(client, [notificationScope(subject)])
     },
   })
   if (query.isPending) return <p role="status">{m.loading_notifications()}</p>

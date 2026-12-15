@@ -1,9 +1,11 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import { formText } from '@/shadcn/lib/form-text'
 import * as msg from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { repositoryKeys } from '../query-keys'
+import { refreshIssueViews } from '../issue/refresh-issue'
 import { failureText } from '@/app/feedback/failure-text'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Input } from '../../../../shadcn/components/ui/input'
@@ -36,12 +38,12 @@ export function RepositoryMilestones({
   canWrite: boolean
   renderReminder?: (milestone: Milestone) => ReactNode
 }) {
-  const query = useQuery(milestoneOptions(scope, issueId))
+  const query = useRepository().useView('milestones', milestoneOptions(scope, issueId))
   const [state, setState] = useState<'open' | 'closed'>('open')
   const [formId, setFormId] = useState<string | null>(null)
   const [confirm, setConfirm] = useState<string | null>(null)
   const client = useQueryClient()
-  const save = useMutation({
+  const save = useRepository().useCommand('milestone.change', {
     mutationFn: async (intent: MilestoneWrite) => {
       const result = await write({ data: { ...scope, ...intent } })
       if (result.status !== 'ok') throw result
@@ -50,8 +52,8 @@ export function RepositoryMilestones({
       setFormId(null)
       setConfirm(null)
       await Promise.all([
-        client.invalidateQueries({ queryKey: milestoneKey(scope) }),
-        client.invalidateQueries({ queryKey: repositoryKeys.issueActor(scope.subject) }),
+        refreshFamilies(client, [milestoneKey(scope)]),
+        refreshIssueViews(client, scope.subject, [scope.repositoryId]),
       ])
     },
   })

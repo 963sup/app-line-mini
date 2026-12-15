@@ -48,7 +48,7 @@ test(
     await page.goto(issuesUrl + '/1')
     await page.getByLabel('Issue 留言內容').fill('請確認 @{' + subject + '}')
     await page.getByRole('button', { name: '新增 Issue 留言' }).click()
-    await expect(page.getByRole('region', { name: 'Issue 留言' })).toContainText('請確認')
+    await expect(page.getByRole('list', { name: 'Issue 時間軸' })).toContainText('請確認')
     await page.goto(issuesUrl + '?view=mentioned')
     await expect(list.getByRole('button', { name: '#1 第一筆 · 開啟' })).toBeVisible()
     await nav.getByRole('link', { name: '最近活動' }).click()

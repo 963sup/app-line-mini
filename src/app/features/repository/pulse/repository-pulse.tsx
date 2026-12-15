@@ -1,11 +1,9 @@
-import { useSourceUpdates } from '../live'
-import { repositoryKeys } from '../query-keys'
+import { pulseOptions } from '../sources/pulse'
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Suspense, lazy } from 'react'
 import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
-import { readPulse } from '../../../../routes/functions/repository/pulse/read-pulse.functions'
 
 const VersionPulse = lazy(() =>
   import('../version-control/version-pulse').then((module) => ({ default: module.VersionPulse })),
@@ -34,23 +32,10 @@ export function RepositoryPulse({
   renderPull: (number: number, title: string) => ReactNode
   renderIssue: (number: number) => ReactNode
 }) {
-  const queryKey = [...repositoryKeys.pulse(subject, ownerId, repositoryId), days]
-  useSourceUpdates(
-    subject,
-    [
-      { channel: 'collaboration', id: repositoryId },
-      { channel: 'activity', id: repositoryId },
-    ],
-    queryKey,
+  const query = useRepository().useView(
+    'overview',
+    pulseOptions(subject, ownerId, repositoryId, days),
   )
-  const query = useQuery({
-    queryKey,
-    queryFn: async ({ signal }) => {
-      const result = await readPulse({ data: { subject, repositoryId, days }, signal })
-      if (result.status !== 'ok') throw result
-      return result.pulse
-    },
-  })
   const pulse = query.data
   return (
     <section className="grid gap-5">

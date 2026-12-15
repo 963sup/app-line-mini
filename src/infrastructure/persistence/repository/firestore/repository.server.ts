@@ -7,7 +7,6 @@ import type {
   VersionState,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { RepositoryAccessTarget } from '../../../../contexts/repository/contracts/index.ts'
-import { markChange } from './mark-change.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { storeHistory } from './version-bodies.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -230,6 +229,21 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
               {
                 id: doc.id,
                 name: repository.name,
+                // A cache discriminator for one authorized detail read, never a credential.
+                ...(repositoryId &&
+                  projection === 'directory' &&
+                  permission.canRead && {
+                    viewGeneration: stableTupleKey([
+                      'repository.view',
+                      subject,
+                      ownerId,
+                      doc.id,
+                      account?.version ?? null,
+                      repository.ownerGeneration ?? 0,
+                      repository.accessVersion ?? 0,
+                      permission.role ?? null,
+                    ]),
+                  }),
                 ...(projection === 'directory' &&
                   !permission.owner &&
                   (permission.canWrite || permission.canManageAccess) && {
@@ -693,8 +707,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         !(await matchesOwnerSnapshot(transaction, ownerId, ownerVersion))
       )
         return false
-      markChange(db, transaction, ownerId, 'repositories')
-      markChange(db, transaction, id, 'metadata')
       transaction.create(reference, {
         ownerId,
         name,
@@ -765,8 +777,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             transaction.create(reservation, { repositoryId: id })
             transaction.delete(nameRef(ownerId, current.nameKey))
           }
-          markChange(db, transaction, ownerId, 'repositories')
-          markChange(db, transaction, id, 'metadata')
           transaction.update(repositories.doc(id), {
             name,
             nameKey,
@@ -795,7 +805,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           if (actor && !(await authorization(transaction, id, actor, current))?.access.canMaintain)
             return false
           if (current.archived) return false
-          markChange(db, transaction, id, 'metadata')
           transaction.update(repositories.doc(id), {
             address: address ?? FieldValue.delete(),
             addressRadiusMeters: addressRadiusMeters ?? FieldValue.delete(),
@@ -823,7 +832,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           if (actor && !(await authorization(transaction, id, actor, current))?.access.canMaintain)
             return false
           if (current.archived) return false
-          markChange(db, transaction, id, 'metadata')
           transaction.update(repositories.doc(id), {
             description: description ?? FieldValue.delete(),
             governanceVersion: (current.governanceVersion ?? 0) + 1,
@@ -847,8 +855,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         (transaction, current) =>
           Promise.try(() => {
             if (current.archived === archived) return true
-            markChange(db, transaction, ownerId, 'repositories')
-            markChange(db, transaction, id, 'metadata')
             transaction.update(repositories.doc(id), {
               archived,
               governanceVersion: (current.governanceVersion ?? 0) + 1,
@@ -866,7 +872,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           if (current.version === input.version + 1 && current.visible === input.visible)
             return true
           if (current.version !== input.version) return false
-          markChange(db, transaction, input.id, 'metadata')
           transaction.update(repositories.doc(input.id), {
             visibility: { visible: input.visible, version: input.version + 1 },
           })
@@ -923,9 +928,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           })
           transaction.create(reservation, { repositoryId })
           transaction.delete(nameRef(sourceOwnerId, current.nameKey))
-          markChange(db, transaction, sourceOwnerId, 'repositories')
-          markChange(db, transaction, destinationOwnerId, 'repositories')
-          markChange(db, transaction, repositoryId, 'metadata')
           transaction.update(repositories.doc(repositoryId), {
             ownerId: destinationOwnerId,
             ownerGeneration: destinationGeneration,
@@ -1062,8 +1064,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             transaction.delete(nameRef(ownerId, current.nameKey))
             for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
             if (currentVersion) transaction.delete(history)
-            markChange(db, transaction, ownerId, 'repositories')
-            markChange(db, transaction, id, 'metadata')
             transaction.delete(repositories.doc(id))
             return true
           })

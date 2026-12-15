@@ -1,13 +1,15 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
-import { repositoryKeys } from '../query-keys'
+import { refreshIssueViews } from '../issue/refresh-issue'
 import { failureText } from '@/app/feedback/failure-text'
 import type {
   Label,
   LabelTarget,
   LabelWrite,
 } from '../../../../contexts/repository/contracts/client.ts'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Input } from '../../../../shadcn/components/ui/input'
@@ -38,12 +40,12 @@ export function RepositoryLabels({
   target?: LabelTarget
 }) {
   const cache = useQueryClient()
-  const query = useQuery(labelOptions(scope, target))
+  const query = useRepository().useView('labels', labelOptions(scope, target))
   const [search, setSearch] = useState('')
   const [editing, setEditing] = useState<string | null>(null)
   const [creating, setCreating] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
-  const save = useMutation({
+  const save = useRepository().useCommand('label.change', {
     mutationFn: async (command: LabelWrite) => {
       const result = await write({ data: { ...scope, ...command } })
       if (result.status !== 'ok') throw result
@@ -53,8 +55,8 @@ export function RepositoryLabels({
       setCreating(null)
       setDeleting(null)
       await Promise.all([
-        cache.invalidateQueries({ queryKey: labelsKey(scope) }),
-        cache.invalidateQueries({ queryKey: repositoryKeys.issueActor(scope.subject) }),
+        refreshFamilies(cache, [labelsKey(scope)]),
+        refreshIssueViews(cache, scope.subject, [scope.repositoryId]),
       ])
     },
   })

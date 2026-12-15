@@ -104,7 +104,7 @@ void test('帳戶刪除提交後可重啟、重試失敗的 Auth 清理，舊憑
     deliverIdentityDeletion(uid, delivery),
   ])
   assert.deepEqual(
-    attempts.map(({ status }) => status).sort((left, right) => Number(left) - Number(right)),
+    attempts.map(({ status }) => status).sort((left, right) => left.localeCompare(right)),
     ['complete', 'idle'],
   )
   assert.equal(calls, 1)

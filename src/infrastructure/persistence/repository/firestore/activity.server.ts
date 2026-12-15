@@ -1,4 +1,4 @@
-import { markChange } from './mark-change.server.ts'
+import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
@@ -116,7 +116,7 @@ export function activity(
         if (input.from !== undefined) visible = visible.where('checkedInAt', '>=', input.from)
         if (input.until !== undefined) visible = visible.where('checkedInAt', '<', input.until)
         if (input.action === 'participation') {
-          const records = await tx.get(visible.select('subject', 'checkedInAt'))
+          const records = await readCompleteView(tx, visible.select('subject', 'checkedInAt'), 5000)
           const participants = new Set<string>()
           const calendar: Record<string, number> = {}
           for (const record of records.docs) {
@@ -267,8 +267,6 @@ export async function writeRepositoryActivity(
       }),
     sessionId: decision.action === 'check-out' ? decision.session.id : eventId,
   }
-  markChange(db, tx, repositoryId, 'activity')
-  markChange(db, tx, repositoryId, 'activity', subject)
   tx.create(receipt, { ownerGeneration: intent.ownerGeneration, fingerprint: intent.fingerprint })
   await withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, event))
   return { status: 'ok', event } as const

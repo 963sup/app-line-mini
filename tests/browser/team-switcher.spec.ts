@@ -89,7 +89,8 @@ for (const width of [390, 1280]) {
     await expect(page.getByRole('button', { name: '建立程式庫', exact: true })).toBeVisible()
     const requested = (file: string) => [...scripts].some((path) => path.endsWith('/' + file))
     expect(requested('sidebar-repositories.tsx')).toBe(true)
-    expect(requested('repository-directory.tsx')).toBe(false)
+    expect(requested('repository-directory.tsx')).toBe(true)
+    expect(requested('use-observed-collection.browser.ts')).toBe(false)
     expect(requested('collection.browser.ts')).toBe(false)
     // 先觀察權限通知帶來的目錄更新，避免將啟動時的重查計入同帳戶切換。
     await toggle.click()

@@ -1,4 +1,3 @@
-import { markChange } from './mark-change.server.ts'
 import { loadHistory } from './version-bodies.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
@@ -62,9 +61,8 @@ export function firestoreManualWorkflow(
           receipt: async () => (await tx.get(receipt)).data() as WorkflowReceipt | undefined,
           save: (plan) => {
             if (plan.run || plan.enabled !== undefined || plan.configuration)
-              markChange(db, tx, repositoryId, 'actions')
-            if (plan.enabled !== undefined)
-              tx.update(repo, { snapshotWorkflowEnabled: plan.enabled })
+              if (plan.enabled !== undefined)
+                tx.update(repo, { snapshotWorkflowEnabled: plan.enabled })
             if (plan.configuration)
               tx.update(repo, { snapshotWorkflowTriggers: plan.configuration })
             if (plan.run) {

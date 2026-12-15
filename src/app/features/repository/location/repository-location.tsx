@@ -1,5 +1,5 @@
+import { useRepository } from '../use-repository'
 import { useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Button } from '@/shadcn/components/ui/button'
@@ -10,7 +10,7 @@ import { repositoryKeys } from '../query-keys'
 type Scope = { subject: string; ownerId: string; repositoryId: string }
 
 function useLocationResult(scope: Scope, destination?: Omit<Scope, 'subject'>) {
-  return useQuery({
+  return useRepository().useView('location', {
     queryKey: [
       ...repositoryKeys.list(scope.subject, scope.ownerId),
       'location',

@@ -1302,6 +1302,8 @@
   "visible_enterprise_teams": "可見企業團隊",
   "view_all_items": "查看所有項目",
   "view_archived_items_alt": "查看已封存項目",
+  "repository_recheck_access": "請重新整理以確認儲存庫存取權限。",
+  "repository_read_time": "儲存庫資訊讀取於 {date}，按下重新整理",
   "updated_at": "更新於 {date}",
   "issue_completed": "完成",
   "issue_not_planned": "不處理",

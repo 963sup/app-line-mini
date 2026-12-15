@@ -1,4 +1,3 @@
-import { markCollaborationChange } from './collaboration-change.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { permitsIssueRelation } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -107,11 +106,6 @@ export function firestoreRelations(firestoreRepositories: RepositoryProvider, db
             targetRepositoryId: intent.targetRepositoryId,
           } satisfies Edge)
         }
-        // Notify each affected repository once. Never replicate the opposite endpoint.
-        const affected = new Set([repositoryId, intent.targetRepositoryId])
-        if (intent.action === 'reparent' && intent.newParent)
-          affected.add(intent.newParent.repositoryId)
-        for (const id of affected) markCollaborationChange(db, transaction, id)
         transaction.set(graph, { version: Number(epoch) + 1 })
         return true
       })

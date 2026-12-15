@@ -1,3 +1,4 @@
+import { readCompleteView } from './read-complete-view.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { RepositoryEvent } from '../../../../contexts/repository/contracts/index.ts'
@@ -20,8 +21,10 @@ export function withRepositoryPulseFacts<T>(
       const access = await firestoreRepositories(db).permission(tx, repositoryId, subject)
       return read(access, async (from, until) => {
         const events = db.collection('repositories').doc(repositoryId).collection('events')
-        const snapshot = await tx.get(
+        const snapshot = await readCompleteView(
+          tx,
           events.where('occurredAt', '>=', from).where('occurredAt', '<', until),
+          5000,
         )
         return snapshot.docs.map((doc) => doc.data() as RepositoryEvent)
       })

@@ -1,4 +1,3 @@
-import { useCollaborationUpdates } from '../../features/repository/live'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
@@ -8,11 +7,8 @@ import { Card, CardContent, CardDescription, CardHeader } from '@/shadcn/compone
 import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
-import { useRepositoryList } from '../../features/repository'
-import {
-  announcementOptions,
-  useRepositoryAnnouncements,
-} from '../../features/content/announcement'
+import { useRepository, useRepositoryList } from '../../features/repository'
+import { announcementOptions } from '../../features/content/announcement'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { ActivityLayout } from '../../layouts/mini-app/activity-layout'
 
@@ -57,7 +53,7 @@ function RepositoryFeed({
   const directory = useRepositoryList(subject, ownerId)
   if (directory.isPending) return <p role="status">{m.loading_repository_alt()}</p>
   if (directory.isError) return <p role="alert">{failureText(directory.error)}</p>
-  const repositories = directory.data?.repositories.filter((entry) => !entry.summaryOnly) ?? []
+  const repositories = directory.data.repositories.filter((entry) => !entry.summaryOnly)
   const repository = repositoryId
     ? repositories.find((entry) => entry.id === repositoryId)
     : repositories[0]
@@ -112,14 +108,12 @@ function AnnouncementCards({
   repositoryId: string
   source: ReactNode
 }) {
-  useCollaborationUpdates(
-    subject,
-    repositoryId,
-    announcementOptions({ ownerId, subject, repositoryId }).queryKey,
+  const query = useRepository().usePagedView(
+    'feed',
+    announcementOptions({ ownerId, subject, repositoryId }),
   )
-  const query = useRepositoryAnnouncements({ ownerId, subject, repositoryId })
   if (query.isPending) return <p role="status">{m.loading_published_announcements()}</p>
-  if (query.isError && !query.isFetchNextPageError) {
+  if (query.isError) {
     return (
       <p role="alert">
         {failureText(query.error)}{' '}
@@ -159,7 +153,6 @@ function AnnouncementCards({
           </Card>
         </article>
       ))}
-      {query.isFetchNextPageError && <p role="alert">{failureText(query.error)}</p>}
       {query.hasNextPage && (
         <Button
           className="justify-self-start"
@@ -167,11 +160,7 @@ function AnnouncementCards({
           disabled={query.isFetching}
           onClick={() => void query.fetchNextPage()}
         >
-          {query.isFetchingNextPage
-            ? m.loading()
-            : query.isFetchNextPageError
-              ? m.retry()
-              : m.load_more_announcements()}
+          {query.isFetchingNextPage ? m.loading() : m.load_more_announcements()}
         </Button>
       )}
     </div>

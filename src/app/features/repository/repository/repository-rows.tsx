@@ -1,8 +1,8 @@
+import { useRepository } from '../use-repository'
 import { formatDate, formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { Badge } from '@/shadcn/components/ui/badge'
-import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { readRepositoryRows } from '../../../../routes/functions/repository/star/read-stars.functions'
 import { StarToggle } from '../star/repository-stars'
@@ -47,7 +47,7 @@ export function RepositoryRows({
   filter?: string
   renderLink: (repo: { id: string; name: string }) => ReactNode
 }) {
-  const query = useQuery({
+  const query = useRepository().useView('directory', {
     queryKey: ['repository.read-stars', subject, 'rows', ownerId],
     queryFn: async ({ signal }) => {
       const result = await readRepositoryRows({ data: { ownerId }, signal })

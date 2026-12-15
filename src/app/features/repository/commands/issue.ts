@@ -1,37 +1,8 @@
-import { queryOptions } from '@tanstack/react-query'
+import { issuePath, issueRequest } from '../sources/issues'
 import { run as manageComments } from '../../../../routes/functions/repository/issue/manage-issue-comments.functions'
 import type { Issue, ManageIssueCommand } from '../../../../contexts/repository/contracts/client'
-import { repositoryKeys } from '../query-keys'
 
 export type IssueCommand = ManageIssueCommand<{ issueNumber: number }>
-
-async function issueRequest<T>(path: string, init: RequestInit): Promise<T> {
-  const response = await fetch(path, init)
-  if (!response.ok) throw response
-  return response.json()
-}
-
-function issuePath(ownerId: string, repositoryId: string, number?: number) {
-  const path = `/api/repositories/${encodeURIComponent(ownerId)}/${encodeURIComponent(repositoryId)}/issues`
-  return number === undefined ? path : `${path}/${number}`
-}
-
-export function issueListOptions(
-  subject: string,
-  ownerId: string,
-  repositoryId: string,
-  detailNumber?: number,
-) {
-  return queryOptions({
-    queryKey: [...repositoryKeys.issues(subject, ownerId, repositoryId), detailNumber ?? null],
-    queryFn: ({ signal }) =>
-      issueRequest<{ issues: Array<Issue>; canManage: boolean }>(
-        `${issuePath(ownerId, repositoryId, detailNumber)}?${new URLSearchParams({ expectedSubject: subject })}`,
-        { signal },
-      ),
-  })
-}
-
 /** Existing HTTP commands retain their contract; comment revisions use the source RPC. */
 export async function writeIssue(
   subject: string,

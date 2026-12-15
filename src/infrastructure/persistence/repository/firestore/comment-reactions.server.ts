@@ -1,4 +1,4 @@
-import { markCollaborationChange } from './collaboration-change.server.ts'
+import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
 import { commentReactionKinds } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -11,7 +11,6 @@ import type {
 export async function writeCommentReaction(
   tx: Transaction,
   comment: DocumentReference,
-  repositoryId: string,
   subject: string,
   command: CommentReactionChange,
 ) {
@@ -23,7 +22,6 @@ export async function writeCommentReaction(
   if (adding === prior.exists) return true
   if (adding) tx.create(ref, { actorId: subject, kind: command.reaction })
   else tx.delete(ref)
-  markCollaborationChange(comment.firestore, tx, repositoryId)
   return true
 }
 
@@ -33,7 +31,7 @@ export async function readCommentReactions(
   comment: DocumentReference,
   subject: string,
 ): Promise<Array<CommentReaction>> {
-  const rows = await tx.get(comment.collection('commentReactions'))
+  const rows = await readCompleteView(tx, comment.collection('commentReactions'))
   const summary = new Map<CommentReactionChange['reaction'], CommentReaction>()
   for (const row of rows.docs) {
     const kind = row.get('kind') as CommentReactionChange['reaction']

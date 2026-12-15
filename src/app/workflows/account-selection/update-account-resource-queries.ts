@@ -1,4 +1,3 @@
-import { retryDeniedSources } from '../../features/repository/live/index.ts'
 import type { QueryClient, QueryFilters } from '@tanstack/react-query'
 import {
   accountDirectoryScope,
@@ -15,7 +14,6 @@ export function updateAccountResourceQueries(
   ownerId: string,
   access: 'changed' | 'revoked',
 ) {
-  retryDeniedSources(client, subject)
   const directory = accountDirectoryScope(subject)
   const scopes = [
     access === 'revoked' ? [...directory, ownerId] : directory,

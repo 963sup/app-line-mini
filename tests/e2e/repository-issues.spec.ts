@@ -5,6 +5,11 @@ import {
   scopedTest as test,
 } from '../support/browser-firebase.ts'
 import { expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
+
+async function returnToForeground(page: Page) {
+  await page.evaluate(() => window.dispatchEvent(new Event('visibilitychange')))
+}
 
 test(
   'Repository 建立 Issue 並在 Project 收錄與解除後保有來源',
@@ -161,6 +166,7 @@ test('管理者分別移除 Issue 與 Discussion 的他人留言', async ({
       data: { body: 'Member issue comment', requestId: crypto.randomUUID() },
     })
     expect(posted.status()).toBe(201)
+    await returnToForeground(page)
     await expect(timeline.getByText('Member issue comment', { exact: true })).toBeVisible()
     await expect(timeline.getByText('編輯／刪除 Issue 留言', { exact: true })).toHaveCount(0)
     await timeline.getByRole('button', { name: '管理留言', exact: true }).click()
@@ -185,6 +191,7 @@ test('管理者分別移除 Issue 與 Discussion 的他人留言', async ({
     await expect(memberPage.getByText('Member discussion comment', { exact: true })).toBeVisible()
     await expect(memberPage.getByRole('button', { name: '管理留言', exact: true })).toHaveCount(0)
     const thread = page.getByRole('list', { name: '討論留言', exact: true })
+    await returnToForeground(page)
     await expect(thread.getByText('Member discussion comment', { exact: true })).toBeVisible()
     await expect(thread.getByText('編輯／刪除討論留言', { exact: true })).toHaveCount(0)
     await thread.getByRole('button', { name: '管理留言', exact: true }).click()
@@ -193,6 +200,7 @@ test('管理者分別移除 Issue 與 Discussion 的他人留言', async ({
     await page.reload()
     await expect(thread.getByText('留言已由管理者移除', { exact: true })).toBeVisible()
     await expect(thread.getByText('Member discussion comment', { exact: true })).toHaveCount(0)
+    await returnToForeground(memberPage)
     await expect(memberPage.getByText('留言已由管理者移除', { exact: true })).toBeVisible()
     await memberPage.reload()
     await expect(memberPage.getByText('留言已由管理者移除', { exact: true })).toBeVisible()
@@ -505,7 +513,7 @@ test(
 )
 
 test(
-  '全域清單即時顯示新庫、空庫的第一筆議題與新專案',
+  '全域清單回到前景後顯示新庫、空庫的第一筆議題與新專案',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(60000)
@@ -523,6 +531,7 @@ test(
     const created = await post('repository/', { ownerId: actor.accountId, name })
     expect(created.ok()).toBe(true)
     const { repository } = await created.json()
+    await returnToForeground(page)
     await expect(page.getByRole('link', { name: new RegExp(name) }).first()).toBeVisible()
     await empty('issues')
     const title = 'issue-' + crypto.randomUUID()
@@ -534,6 +543,7 @@ test(
         )
       ).ok(),
     ).toBe(true)
+    await returnToForeground(page)
     await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible()
     await empty('projects')
     const project = 'plan-' + crypto.randomUUID()
@@ -542,6 +552,7 @@ test(
         await post('project/create-project', { requestId: crypto.randomUUID(), title: project })
       ).ok(),
     ).toBe(true)
+    await returnToForeground(page)
     await expect(page.getByRole('link', { name: new RegExp(project) }).first()).toBeVisible()
   },
 )

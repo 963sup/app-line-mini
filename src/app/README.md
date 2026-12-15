@@ -147,7 +147,7 @@ MUST 先確認實際消費者再增加匯出；禁止用根層 barrel 暴露所�
 
 由 Runtime（Router／React／基礎樣式）、Session（身分／必要工作區外框）、Route（目前頁面能力）、Interaction（實際展開或操作）四個需求層級決定程式碼與資料生命週期。上層不靜態匯入僅下層需要的功能；使用具名能力入口、React lazy / Suspense 與 Router 原生路由分割，不新增通用 Loader 框架。授權監聽屬 Session 必要能力，具體 SDK 可獨立載入但不可延後至使用者主動操作；首個 authoritative snapshot 重新核對載入期間的來源權限。首頁時間軸只載入時間軸需要的能力；月曆、摘要、憑證與建立表單按實際需求載入。
 
-[Repository 變更訊號](features/repository/live/index.ts)隨查詢掛載，按需載入監聽實作。各 Feature 指定查詢鍵與來源，[全域清單 Widget](widgets/resource-list/live-resources.ts)組合跨領域來源。訊號只觸發原查詢重讀，與直接提供資料的集合訂閱分開管理。
+[Repository 視圖](../../docs/design/repository-reactive-views.md)透過授權查詢按需重讀，同行為批次合併來源鍵。
 
 Live Collection 身分由當前 Session QueryClient 依能力與 subject 共用；Query 只保有來源物件，不保存另一份業務資料。實際 Live Query 觀察者啟動 Firestore 訂閱，最後一位離開釋放。身分切換仍重建 QueryClient，失敗來源可共同重試。預載只依具體導航意圖，不全面預載業務模組。Lazy loading 不取代伺服器授權。
 

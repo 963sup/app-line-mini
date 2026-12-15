@@ -1,3 +1,4 @@
+import { refreshFamilies, refreshSources } from '../sync.ts'
 import type { QueryClient, QueryKey } from '@tanstack/react-query'
 import type { ManageIssueCommand } from '../../../../contexts/repository/contracts/client.ts'
 import { repositoryKeys } from '../query-keys.ts'
@@ -11,9 +12,17 @@ export async function refreshIssue(
   ownerId: string,
   repositoryId: string,
   action: ManageIssueCommand<{ issueNumber: number }>['action'],
+  issueNumber?: number,
 ) {
   const scope = [subject, ownerId, repositoryId] as const
-  const keys: Array<QueryKey> = [repositoryKeys.issues(...scope)]
+  const issues = repositoryKeys.issues(...scope)
+  const keys: Array<QueryKey> =
+    issueNumber === undefined
+      ? [[...issues, null]]
+      : [
+          [...issues, null],
+          [...issues, issueNumber],
+        ]
   if (action === 'create' || action === 'close') {
     keys.push(repositoryKeys.pulse(...scope), repositoryKeys.insight(...scope, 'community'))
   }
@@ -25,10 +34,17 @@ export async function refreshIssue(
   }
   if (action === 'close' || action === 'reopen' || action === 'edit')
     keys.push(repositoryKeys.insight(...scope, 'dependency'))
-  await Promise.all(
-    keys.map(async (queryKey) => {
-      await client.cancelQueries({ queryKey })
-      await client.invalidateQueries({ queryKey })
-    }),
+  await refreshFamilies(client, keys)
+}
+
+/** Relations may affect both endpoints, but never every repository of this user. */
+export function refreshIssueViews(client: QueryClient, subject: string, ids: Array<string>) {
+  const queries = client.getQueryCache().findAll({
+    queryKey: repositoryKeys.issueActor(subject),
+    predicate: (q) => ids.includes(String(q.queryKey[3])),
+  })
+  return refreshSources(
+    client,
+    queries.map((q) => q.queryKey),
   )
 }

@@ -177,6 +177,7 @@ scopedTest(
             data: { title, body: '', expectedContentRevision: revision },
           })
           expect(changed.status()).toBe(200)
+          await memberPage.getByRole('button', { name: '重新整理', exact: true }).click()
         }
         await expect(
           memberPage.getByRole('heading', { name: '#1 ' + title + ' · 開啟' }),

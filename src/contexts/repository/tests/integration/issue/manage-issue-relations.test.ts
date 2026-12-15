@@ -53,7 +53,7 @@ void test('工作關係拒絕並行循環與多父項，限制深度與廣度並
   )
   for (const id of ['ra', 'rb']) {
     const signal = await db.doc('repositories/' + id + '/changes/collaboration').get()
-    assert.deepEqual(Object.keys(signal.data() ?? {}), ['changedAt'])
+    assert.equal(signal.exists, false)
   }
   assert.equal((await db.doc('repositories/private/changes/collaboration').get()).exists, false)
   const outgoing = (await crossRepositoryRelations())[0]

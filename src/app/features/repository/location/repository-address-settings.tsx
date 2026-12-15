@@ -1,3 +1,4 @@
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import { coordinates } from '../../../../contexts/repository/contracts/client'
 import { Button } from '@/shadcn/components/ui/button'
@@ -9,7 +10,6 @@ import { RepositoryEditForm } from '../repository/repository-edit-form'
 import type { SettingsTarget } from '../repository/repository-edit-form'
 
 import { useDebouncedValue } from '@tanstack/react-pacer/debouncer'
-import { useQuery } from '@tanstack/react-query'
 import {
   browserKey,
   loadMaps,
@@ -274,7 +274,7 @@ function AddressSuggestions({
 }) {
   const [term] = useDebouncedValue(value, { wait: 400 })
   const enabled = !!browserKey && term === value && term.length >= 2 && !coordinates(term)
-  const result = useQuery({
+  const result = useRepository().useView('location', {
     queryKey: ['address-suggestions', term],
     enabled,
     retry: false,

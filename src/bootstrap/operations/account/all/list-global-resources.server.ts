@@ -12,30 +12,12 @@ import {
 
 export async function listGlobalResourcesForActor(actor: Principal, input: ResourcePageInput) {
   if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
-  const readStartedAt = Date.now()
-  const owners = new Set<string>()
-  const repositories = new Set<string>()
-  const result = await listGlobalResources(input, {
+  return listGlobalResources(input, {
     memberships: readAccountMemberships,
-    projects: async (...args) => {
-      const rows = await readProjectList(...args)
-      owners.add(args[0])
-      return rows
-    },
-    repositories: async (...args) => {
-      const rows = await readRepositorySummaryPage(...args)
-      owners.add(args[0])
-      return rows
-    },
+    projects: readProjectList,
+    repositories: readRepositorySummaryPage,
     directlyGrantedRepositories: readDirectRepositoryList,
-    content: async (...args) => {
-      const rows = await readRepositoryContentPage(...args)
-      repositories.add(args[0].repositoryId)
-      return rows
-    },
+    content: readRepositoryContentPage,
     onUnavailable: (error) => console.error('Directory source read failed', error),
   })
-  if (result.status !== 'ok') return result
-  for (const item of result.items) if (item.kind === 'repository') repositories.add(item.id)
-  return { ...result, readStartedAt, owners: [...owners], repositories: [...repositories] }
 }

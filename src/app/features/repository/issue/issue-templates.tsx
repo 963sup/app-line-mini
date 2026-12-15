@@ -1,8 +1,8 @@
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import * as v from 'valibot'
 import { useEffect, useId, useRef, useState } from 'react'
 import { useForm } from '@tanstack/react-form'
-import { useMutation } from '@tanstack/react-query'
 import { doc, setDoc } from 'firebase/firestore'
 import { issueTemplateLibrary, useIssueTemplates } from '../issue-template/template-source'
 import { failureText } from '@/app/feedback/failure-text'
@@ -66,7 +66,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
   const [showRecognition, setShowRecognition] = useState(false)
   const [savedIds, setSavedIds] = useState<Array<string>>([])
   const [recognitionMessage, setRecognitionMessage] = useState('')
-  const recognition = useMutation({
+  const recognition = useRepository().useCommand('template.recognize', {
     mutationFn: async (data: FormData) => {
       data.set('expectedSubject', subject)
       const result = await recognizeIssueTemplate({ data })
@@ -75,9 +75,10 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
       return result.template
     },
   })
-  const save = useMutation({
+  const save = useRepository().useCommand('template.save', {
     mutationFn: async (template: { name: string; titles: string }) => {
       await setDoc(doc(issueTemplateLibrary(subject), id), template)
+      await query.refetch()
     },
   })
   const form = useForm({
@@ -111,7 +112,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
     if (recognitionMessage && !recognition.isPending) titlesInput.current?.focus()
   }, [recognitionMessage, recognition.isPending])
 
-  const templatesById = new Map(query.data.map((template) => [template.id, template]))
+  const templatesById = new Map((query.data ?? []).map((template) => [template.id, template]))
   const templates = [
     ...savedIds.flatMap((savedId) => {
       const template = templatesById.get(savedId)
@@ -344,7 +345,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
         >
           {query.status === 'error' ? (
             <FieldError>{failureText(query.error)}</FieldError>
-          ) : query.status !== 'ready' ? (
+          ) : query.isPending ? (
             <p role="status">{m.loading_templates()}</p>
           ) : !templates.length ? (
             <p className="text-sm text-muted-foreground">{m.procedure_template_not_saved()}</p>

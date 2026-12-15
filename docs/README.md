@@ -16,6 +16,10 @@
 | 維運                 | [環境導覽](../src/environments/README.md)、[Firebase 整合](../src/infrastructure/integrations/firebase/README.md)、[GitHub 工作流程指南](development/github.md)                                                                                                                                                                                                                      |
 | 技術參考             | [API 路由表](../src/routes/api/README.md)、[Operation 契約](../src/core/operation/README.md)、[專案命令與依賴](../package.json)                                                                                                                                                                                                                                                      |
 
+### Repository 需求驅動的響應式視圖
+
+[設計與同步契約](design/repository-reactive-views.md) · [公理與驗收](design/repository-reactive-views-laws.md) · [程式、網址與資料路徑](design/repository-reactive-views-paths.md)
+
 ## 文件安置與權威
 
 業務規則與交付狀態由來源 Context 維護。技術版本與執行方式以鎖檔、專案設定及程式為準。跨領域主題依主要責任安置，需要其他領域的決策時直接連到來源。規劃中的目錄等有文件時再建立。

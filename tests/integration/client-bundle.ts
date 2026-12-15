@@ -204,16 +204,9 @@ const desktopSidebar = [
   'src/app/features/account/directory/account-switcher.tsx',
   'src/app/features/project/project/index.ts',
 ]
-const personalSidebar = 'src/app/features/repository/repository/personal-sidebar.tsx'
-const organizationSidebar = 'src/app/features/repository/repository/sidebar-repositories.tsx'
+const repositorySidebar = 'src/app/features/repository/repository/sidebar-repositories.tsx'
 const projectContents = 'src/app/features/project/project/sidebar-project-items.tsx'
-for (const currentEntry of [
-  ...autoHome,
-  ...desktopSidebar,
-  personalSidebar,
-  organizationSidebar,
-  projectContents,
-])
+for (const currentEntry of [...autoHome, ...desktopSidebar, repositorySidebar, projectContents])
   assert.ok(
     Object.hasOwn(manifest, currentEntry) &&
       manifestChunks.some((chunk) => chunk.dynamicImports?.includes(currentEntry)),
@@ -233,23 +226,17 @@ absent(
 )
 
 const sharedDesktop = [...homeKeys, authenticatedShell, ...autoHome, ...desktopSidebar]
-const organization = checkGzip(
-  'Authenticated organization desktop home JavaScript',
-  [...sharedDesktop, organizationSidebar],
+const desktopKeys = [...sharedDesktop, repositorySidebar]
+const desktop = checkGzip(
+  'Authenticated personal and organization desktop home (projects collapsed)',
+  desktopKeys,
   465_000,
   true,
 )
 absent(
-  'Organization home',
-  organization.modules,
-  /node_modules\/@tanstack\/(?:react-db|db|db-ivm)\/|repository-directory\.tsx$/,
-)
-const desktopKeys = [...sharedDesktop, personalSidebar]
-const desktop = checkGzip(
-  'Authenticated desktop home activated JavaScript (projects collapsed)',
-  desktopKeys,
-  532_000,
-  true,
+  'Shared repository sidebar',
+  desktop.modules,
+  /node_modules\/@tanstack\/(?:react-db|db|db-ivm)\/|(?:collection|use-observed-collection)\.browser\.ts$/,
 )
 absent(
   'Collapsed desktop',
@@ -264,7 +251,6 @@ const expanded = checkGzip(
 )
 for (const [label, closure] of [
   ['Mobile home', mobile],
-  ['Organization home', organization],
   ['Desktop home', desktop],
   ['Expanded desktop', expanded],
 ] as const) {

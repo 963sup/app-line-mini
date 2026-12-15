@@ -38,6 +38,18 @@
 - **MUST** Support authorized collaboration through MINI App, Messaging API and official operations; preserve LINE identity/channel contracts and Modular Monolith, DDD, Ports and Adapters, CQRS and Thin Core. [Architecture matrix](docs/development/architecture.md)
 - **SHOULD** Prefer pinned native and existing capabilities by actual use case, consumer and runtime. [Models and technology](docs/development/foundational-models.md)
 
+## Repository demand-driven views
+
+Applies to new or changed Repository reactive views. [Design](docs/design/repository-reactive-views.md) · [Laws and acceptance](docs/design/repository-reactive-views-laws.md) · [Paths](docs/design/repository-reactive-views-paths.md)
+
+- **MUST** Expose Repository view consumption through the scoped `useRepository()` entry with typed source, view and command definitions. Keep Query and Mutation observers in that entry. Use `useView`, `usePagedView` and `useCommand` in Repository features.
+- **MUST** Declare each view's dependencies, normalized inputs, coverage, bounds and invalidation conditions before choosing local computation or a named remote read.
+- **MUST** Share equivalent reads only within the same current authorization scope and generation.
+- **MUST** Coalesce exact source keys within a refresh batch while preserving later invalidations and releasing idle work.
+- **MUST NOT** Use Firestore `onSnapshot`, periodic polling or repeated long polling to synchronize these views on either client or server.
+- **MUST NOT** Publish unconfirmed mutations, incomplete totals or results from an obsolete authorization scope as confirmed data.
+- **MUST** Verify affected laws against an independent expected result, including a counterexample that the check rejects and a rebuild case for derived state.
+
 ## Product governance
 
 - **MUST** Apply [Unified Resource Governance](src/contexts/domain-map.md#統一治理模型) (RG-01–RG-08) and [Context governance](src/contexts/AGENTS.md) to business design, changes and review regardless of edit location.

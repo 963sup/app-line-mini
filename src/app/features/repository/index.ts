@@ -1,5 +1,8 @@
 import { lazy } from 'react'
 
+export { useRepository } from './use-repository'
+export { RepositoryProvider, RepositoryRefresh } from './provider'
+
 export const IssueSources = lazy(async () => ({
   default: (await import('./version-control/issue-sources')).IssueSources,
 }))

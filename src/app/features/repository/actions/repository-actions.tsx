@@ -1,3 +1,5 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import { useWorkflowRuns } from './use-workflow-runs'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
@@ -5,12 +7,11 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { repositoryKeys } from '../query-keys'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
 import { Button } from '@/shadcn/components/ui/button'
 import { hasBranchHead, snapshotWorkflow } from '../../../../contexts/repository/contracts/client'
 import type { WorkflowCommand, WorkflowId } from '../../../../contexts/repository/contracts/client'
-import { useSourceUpdates } from '../live'
 import { useVersions } from '../version-control/version-queries'
 import { run as readWorkflow } from '../../../../routes/functions/repository/actions/read-manual-workflow.functions'
 import { manageWorkflow } from './workflow-client'
@@ -67,12 +68,7 @@ function WorkflowActions({
   }
   const showWorkflow = !runId && workflow === snapshotWorkflow
   const needsSettings = showWorkflow || !!runId
-  useSourceUpdates(
-    subject,
-    [{ channel: 'actions', id: repositoryId }],
-    needsSettings ? settingsKey : undefined,
-  )
-  const settings = useQuery({
+  const settings = useRepository().useView('workflow', {
     queryKey: settingsKey,
     enabled: needsSettings,
     queryFn: async ({ signal }) => {
@@ -89,14 +85,12 @@ function WorkflowActions({
   const branch = versions.data?.branches
     .filter(hasBranchHead)
     .find((b) => b.name === (selected || versions.data.defaultBranch))
-  const mutation = useMutation({
+  const mutation = useRepository().useCommand('workflow.change', {
     mutationFn: (data: WorkflowCommand) => manageWorkflow({ data }),
-    onSuccess: () =>
+    onSettled: () =>
       Promise.all([
-        cache.invalidateQueries({ queryKey: prefix }),
-        cache.invalidateQueries({
-          queryKey: repositoryKeys.insight(subject, ownerId, repositoryId, 'actions'),
-        }),
+        refreshFamilies(cache, [prefix]),
+        refreshFamilies(cache, [repositoryKeys.insight(subject, ownerId, repositoryId, 'actions')]),
       ]),
   })
   const busy = mutation.isPending || mutation.isError

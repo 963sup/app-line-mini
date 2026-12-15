@@ -1,10 +1,10 @@
+import { useRepository } from '../use-repository'
 import { repositoryKeys } from '../query-keys'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
   readDetails,
   readSummary,
@@ -30,7 +30,7 @@ function ContributionIssues({
   date: string
   renderLink: IssueLink
 }) {
-  const query = useInfiniteQuery({
+  const query = useRepository().usePagedView('profile', {
     queryKey: [...repositoryKeys.contributions(scope), 'issues', repositoryId, date],
     initialPageParam: undefined as { time: number; id: string } | undefined,
     queryFn: async ({ pageParam, signal }) => {
@@ -90,7 +90,7 @@ export function ProfileContributions({
   const [day, setDay] = useState('')
   const [opened, setOpened] = useState('')
   const scope = { subject, profileId, year }
-  const query = useQuery({
+  const query = useRepository().useView('profile', {
     queryKey: [...repositoryKeys.contributions(scope), 'summary'],
     queryFn: async ({ signal }) => {
       const result = await readSummary({ data: { profileId, year }, signal })

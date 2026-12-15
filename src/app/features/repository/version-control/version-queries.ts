@@ -1,5 +1,5 @@
-import { useSourceUpdates } from '../live'
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { useRepository } from '../use-repository'
+import { queryOptions } from '@tanstack/react-query'
 import type { VersionScope } from '../../../../contexts/repository/contracts/client.ts'
 import { run as readVersionControl } from '../../../../routes/functions/repository/version-control/read-version-control.functions'
 
@@ -23,10 +23,5 @@ function versionOptions(scope: VersionScope) {
 
 export function useVersions(scope: VersionScope, enabled = true) {
   const options = versionOptions(scope)
-  useSourceUpdates(
-    scope.subject,
-    [{ channel: 'versions', id: scope.repositoryId }],
-    enabled ? options.queryKey : undefined,
-  )
-  return useQuery({ ...options, enabled, retry: false, staleTime: 1000 })
+  return useRepository().useView('versions', { ...options, enabled })
 }

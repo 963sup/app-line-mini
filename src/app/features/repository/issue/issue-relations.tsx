@@ -1,15 +1,16 @@
+import { useRepository } from '../use-repository'
 import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
 import type { ReactNode } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { parseResourceNumber } from '../../../../contexts/repository/contracts/client'
 import type { Issue, IssueRelation } from '../../../../contexts/repository/contracts/client'
 import { run } from '../../../../routes/functions/repository/issue/manage-issue-relations.functions'
-import { repositoryKeys } from '../query-keys'
+import { refreshIssueViews } from './refresh-issue'
 
 function destination(value: string, repositoryId: string) {
   if (parseResourceNumber(value) !== undefined)
@@ -43,7 +44,7 @@ export function IssueRelations({
   renderRelation: (ref: IssueRelation) => ReactNode
 }) {
   const cache = useQueryClient()
-  const change = useMutation({
+  const change = useRepository().useCommand('issue.relations', {
     mutationFn: async (
       command:
         | { action: 'link' | 'unlink'; kind: IssueRelation['kind']; locator: string }
@@ -82,8 +83,13 @@ export function IssueRelations({
         },
       })
       if (result.status !== 'ok') throw result
+      return [
+        issue.repositoryId,
+        target.targetRepositoryId,
+        ...(parent ? [parent.targetRepositoryId] : []),
+      ]
     },
-    onSuccess: () => cache.invalidateQueries({ queryKey: repositoryKeys.issueActor(subject) }),
+    onSuccess: (ids) => refreshIssueViews(cache, subject, ids),
   })
   return (
     <section aria-label={m.issue_relationships()} className="grid gap-2">

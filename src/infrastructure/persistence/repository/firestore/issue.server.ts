@@ -1,5 +1,5 @@
+import { readCompleteView } from './read-complete-view.server.ts'
 import type { firestoreClassifications as ImportedFirestoreClassifications } from './classifications.server.ts'
-import { markCollaborationChange } from './collaboration-change.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
@@ -224,7 +224,6 @@ export function firestoreIssues(
         content.sourceDiscussionId,
         id,
       )
-    markCollaborationChange(db, transaction, scope.id)
     transaction.create(reference, issue)
     transaction.set(counter, { last: number })
     await withFirestoreTransactionScope(db, transaction, (scopeToken) =>
@@ -352,7 +351,6 @@ export function firestoreIssues(
         const event = published
         await withFirestoreTransactionScope(db, transaction, (unit) => bus.publish(unit, event))
       }
-      markCollaborationChange(db, transaction, scope.id)
       transaction.set(reference, next)
       return { issue: { id, ...next }, published }
     })
@@ -421,7 +419,6 @@ export function firestoreIssues(
       transaction.create(ref.collection('contentRevisions').doc(String(history.revision)), history)
       // Older records had no creation receipt. Capture the known original intent on their first actual edit.
       const existing = issue as IssueDocument
-      markCollaborationChange(db, transaction, issue.repositoryId)
       transaction.update(ref, {
         ...patch,
         createIntentHash: existing.createIntentHash ?? createIntentHash(issue.title, issue),
@@ -583,7 +580,6 @@ export function firestoreIssues(
             await withFirestoreTransactionScope(db, transaction, (atomic) =>
               bus.publish(atomic, event),
             )
-            markCollaborationChange(db, transaction, scope.id)
             transaction.update(issue, activity)
             return { issue: { ...current, ...activity, id }, event }
           })
@@ -605,13 +601,7 @@ export function firestoreIssues(
               !canReactToIssueComment({ deleted: record.get('deleted') })
             )
               return undefined
-            return (await writeCommentReaction(
-              transaction,
-              comment,
-              scope.id,
-              scope.subject,
-              command,
-            ))
+            return (await writeCommentReaction(transaction, comment, scope.subject, command))
               ? { ...current, id }
               : undefined
           }),
@@ -665,7 +655,6 @@ export function firestoreIssues(
               updatedAt: now,
               mentionedUserIds: mentions,
             })
-            markCollaborationChange(db, transaction, scope.id)
             transaction.update(issue, activity)
             return { ...current, ...activity, id }
           }),
@@ -709,7 +698,11 @@ export function firestoreIssues(
           const detail =
             detailNumber === undefined
               ? undefined
-              : await transaction.get(localIssues.where('number', '==', detailNumber))
+              : await readCompleteView(
+                  transaction,
+                  localIssues.where('number', '==', detailNumber),
+                  1,
+                )
           if (detail?.empty) return []
           const detailId = detail?.size === 1 ? detail.docs[0]?.id : undefined
           const edges = db.collection('issueRelations')
@@ -718,12 +711,19 @@ export function firestoreIssues(
           const targetQuery = edges.where('targetRepositoryId', '==', scope.id)
           // Detail reads narrow dependent facts to the resolved source identity. Lists retain their original scope.
           const [snapshots, evidence, inputSource, target] = await Promise.all([
-            detail ?? transaction.get(localIssues),
-            transaction.get(
+            detail ?? readCompleteView(transaction, localIssues),
+            readCompleteView(
+              transaction,
               detailId ? evidenceQuery.where('issueId', '==', detailId) : evidenceQuery,
             ),
-            transaction.get(detailId ? sourceQuery.where('sourceId', '==', detailId) : sourceQuery),
-            transaction.get(detailId ? targetQuery.where('targetId', '==', detailId) : targetQuery),
+            readCompleteView(
+              transaction,
+              detailId ? sourceQuery.where('sourceId', '==', detailId) : sourceQuery,
+            ),
+            readCompleteView(
+              transaction,
+              detailId ? targetQuery.where('targetId', '==', detailId) : targetQuery,
+            ),
           ])
           const results = new Map(
             snapshots.docs.map((doc): [string, Issue] => [
@@ -744,8 +744,9 @@ export function firestoreIssues(
               )
               // Read only source-owned facts under the same authorization snapshot.
               const [comments, events, localTimeline, contentHistory] = await Promise.all([
-                transaction.get(issues.doc(issue.id).collection('comments')),
-                transaction.get(
+                readCompleteView(transaction, issues.doc(issue.id).collection('comments')),
+                readCompleteView(
+                  transaction,
                   db
                     .collection('repositories')
                     .doc(scope.id)

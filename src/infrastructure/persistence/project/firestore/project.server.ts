@@ -1,4 +1,4 @@
-import { FieldValue as Clock, FieldPath } from 'firebase-admin/firestore'
+import { FieldPath } from 'firebase-admin/firestore'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -385,9 +385,6 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             ? { id, number: Number(recorded.get('number')), title }
             : undefined
         const number = Number(numbered.get('last') ?? 0) + 1
-        transaction.set(db.collection('projectDirectoryChanges').doc(ownerId), {
-          changedAt: Clock.serverTimestamp(),
-        })
         transaction.create(projects.doc(id), { ownerId, number, title } satisfies ProjectDocument)
         const status = defaultStatusField()
         transaction.create(projects.doc(id).collection('fields').doc(status.id), status)
@@ -399,9 +396,6 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     rename(ownerId: string, id: string, title: string, ownerVersion?: number) {
       return change(ownerId, id, ownerVersion, (transaction) =>
         Promise.try(() => {
-          transaction.set(db.collection('projectDirectoryChanges').doc(ownerId), {
-            changedAt: Clock.serverTimestamp(),
-          })
           transaction.update(projects.doc(id), { title })
           return true
         }),
@@ -418,9 +412,6 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         Promise.try(() => {
           const state = project.lifecycle ?? { closed: false, version: 0 }
           if (state.closed === closed || state.version !== version) return false
-          transaction.set(db.collection('projectDirectoryChanges').doc(ownerId), {
-            changedAt: Clock.serverTimestamp(),
-          })
           transaction.update(projects.doc(id), { lifecycle: { closed, version: version + 1 } })
           return true
         }),
@@ -439,9 +430,6 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         ])
         for (const result of children)
           for (const document of result.docs) transaction.delete(document.ref)
-        transaction.set(db.collection('projectDirectoryChanges').doc(ownerId), {
-          changedAt: Clock.serverTimestamp(),
-        })
         transaction.delete(ref)
         return true
       })

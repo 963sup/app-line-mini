@@ -1,5 +1,6 @@
+import type { timelineRows } from '../views/timeline'
+import { useRepository } from '../use-repository'
 import { formText } from '@/shadcn/lib/form-text'
-import { useCollaborationUpdates } from '../live'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { ButtonGroup } from '@/shadcn/components/ui/button-group'
@@ -22,11 +23,9 @@ import './repository-issues.css'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { issueListOptions, writeIssue } from './issue-queries'
-import type { IssueCommand } from './issue-queries'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { issueListOptions } from '../sources/issues'
+import type { IssueCommand } from '../commands/issue'
 
-import { refreshIssue } from './refresh-issue'
 import { repositoryKeys } from '../query-keys'
 import { RepositoryMilestones } from '../milestone/repository-milestones'
 import { RepositoryLabels } from '../label/repository-labels'
@@ -86,8 +85,7 @@ export function RepositoryIssues({
   renderRelation,
 }: IssueProps) {
   const options = issueListOptions(subject, ownerId, repositoryId, issueNumber)
-  const query = useQuery(options)
-  useCollaborationUpdates(subject, repositoryId, options.queryKey)
+  const query = useRepository().useView(issueNumber === undefined ? 'issues' : 'timeline', options)
   const change = useIssueChange(subject, ownerId, repositoryId, issueNumber, onIssueChanged)
   if (query.isPending) return <p role="status">{m.loading_issues()}</p>
   if (issueNumber !== undefined && query.error instanceof Response && query.error.status === 404)
@@ -218,18 +216,13 @@ function useIssueChange(
   issueNumber: number | undefined,
   onIssueChanged: IssueProps['onIssueChanged'],
 ) {
-  const client = useQueryClient()
+  const repository = useRepository()
   const queryKey = repositoryKeys.issues(subject, ownerId, repositoryId)
-  return useMutation({
+  return useRepository().useCommand('issue.change', {
     mutationKey: [...queryKey, issueNumber ?? null, 'change'],
     mutationFn: (command: Exclude<IssueCommand, { action: 'create' }>) =>
-      writeIssue(subject, ownerId, repositoryId, command),
-    onSettled: async (_, __, command) => {
-      await Promise.all([
-        refreshIssue(client, subject, ownerId, repositoryId, command.action),
-        onIssueChanged?.(),
-      ])
-    },
+      repository.execute(repository.commands.issue, { subject, ownerId, repositoryId }, command),
+    onSettled: () => onIssueChanged?.(),
   })
 }
 
@@ -406,7 +399,7 @@ function IssueDetail({
   | 'evidencePicker'
   | 'renderMentionPicker'
 > & {
-  issue: Issue
+  issue: Issue & { timeline: ReturnType<typeof timelineRows> }
   canTriage: boolean
   canWrite: boolean
   actions: ReactNode
@@ -439,29 +432,7 @@ function IssueDetail({
     },
   })
   const comment = useStore(reply.store, (state) => state.values.comment)
-  // Retain the published comment list; merge only recorded facts for the detail timeline.
-  const timeline = [
-    ...(issue.comments ?? []).map((entry) => ({
-      kind: 'comment' as const,
-      id: entry.id,
-      at: entry.createdAt,
-      actorId: entry.authorId,
-      body: entry.body,
-      comment: entry,
-    })),
-    ...(issue.timelineEvents ?? []).map((event) => ({
-      kind: 'event' as const,
-      id: event.id,
-      at: event.occurredAt,
-      actorId: event.actorId,
-      body: describeIssueTimeline(event),
-    })),
-  ].sort(
-    (a, b) =>
-      (a.at ?? Number.MAX_SAFE_INTEGER) - (b.at ?? Number.MAX_SAFE_INTEGER) ||
-      a.kind.localeCompare(b.kind) ||
-      a.id.localeCompare(b.id),
-  )
+  const timeline = issue.timeline
   return (
     <section
       aria-label="Repository Issues"
@@ -598,7 +569,9 @@ function IssueDetail({
               ) : entry.kind === 'comment' ? (
                 <RepositoryMarkdown label={m.issue_comment_body()} content={entry.body} />
               ) : (
-                <p className="whitespace-pre-wrap break-words">{entry.body}</p>
+                <p className="whitespace-pre-wrap break-words">
+                  {describeIssueTimeline(entry.event)}
+                </p>
               )}
               {entry.kind === 'comment' &&
                 !entry.comment.deleted &&

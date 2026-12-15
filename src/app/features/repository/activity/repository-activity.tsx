@@ -1,13 +1,12 @@
+import { useRepository } from '../use-repository'
 import { formText } from '@/shadcn/lib/form-text'
-import { activityListOptions } from './activity-queries'
-import { useSourceUpdates } from '../live'
+import { activityListOptions } from '../sources/activity'
 import * as m from '@/app/i18n/generated/messages.js'
 import { SessionList } from './session-list'
 import { Input } from '@/shadcn/components/ui/input'
 import { repositoryKeys } from '../query-keys'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
 import { repositoryActivity } from '../../../../routes/functions/activity/repository-activity.functions'
@@ -28,8 +27,7 @@ export function RepositoryActivity({
 }) {
   const [filters, setFilters] = useState<{ member?: string; from?: number; until?: number }>({})
   const list = activityListOptions(subject, ownerId, repositoryId, filters, sessionId)
-  useSourceUpdates(subject, [{ channel: 'activity', id: repositoryId }], list.queryKey)
-  const query = useQuery(list)
+  const query = useRepository().useView('activity', list)
   const [showCalendar, setShowCalendar] = useState(false)
   const calendarKey = [
     ...repositoryKeys.activity(subject, ownerId),
@@ -37,12 +35,7 @@ export function RepositoryActivity({
     filters,
     'participation',
   ]
-  useSourceUpdates(
-    subject,
-    [{ channel: 'activity', id: repositoryId }],
-    showCalendar ? calendarKey : undefined,
-  )
-  const participation = useQuery({
+  const participation = useRepository().useView('participation', {
     queryKey: calendarKey,
     enabled: showCalendar,
     queryFn: async ({ signal }) => {

@@ -171,17 +171,13 @@ export default {
       area('bootstrap'),
       '^src/bootstrap/(?:operations/|index\\.server\\.ts$)',
     ),
-    // These three admitted live consumers use narrow imports to preserve Auth's deferred chunk.
+    // Only personal achievements still consume a live collection.
     // Do not broaden the set of consumers that may access the live observation implementation.
     deny(
       'app-live-collection-entry',
       {
         path: app,
-        pathNot: [
-          '^src/app/features/account/achievement/achievements\\.tsx$',
-          '^src/app/features/repository/issue-template/template-source\\.tsx$',
-          '^src/app/features/repository/repository/repository-directory\\.tsx$',
-        ],
+        pathNot: ['^src/app/features/account/achievement/achievements\\.tsx$'],
       },
       '^src/infrastructure/integrations/firebase/client/firestore/(?:collection|use-observed-collection)\\.browser\\.ts$',
     ),

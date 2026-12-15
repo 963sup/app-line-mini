@@ -1,7 +1,6 @@
-import { useCollaborationUpdates } from '../live'
+import { useRepository } from '../use-repository'
 import { repositoryKeys } from '../query-keys'
 import * as m from '@/app/i18n/generated/messages.js'
-import { useQuery } from '@tanstack/react-query'
 import { readContributors } from '../../../../routes/functions/repository/contribution/read-contributions.functions'
 import { failureText } from '@/app/feedback/failure-text'
 
@@ -15,8 +14,7 @@ export function RepositoryContributors({
   ownerId: string
 }) {
   const queryKey = repositoryKeys.contributors(subject, ownerId, repositoryId)
-  useCollaborationUpdates(subject, repositoryId, queryKey)
-  const query = useQuery({
+  const query = useRepository().useView('contributors', {
     queryKey,
     queryFn: async ({ signal }) => {
       const result = await readContributors({ data: { ownerId, repositoryId }, signal })

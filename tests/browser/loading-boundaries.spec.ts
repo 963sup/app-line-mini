@@ -28,7 +28,7 @@ test(
     for (const file of [
       'account-switcher.tsx',
       'sidebar-repositories.tsx',
-      'personal-sidebar.tsx',
+      'use-observed-collection.browser.ts',
       'repository-directory.tsx',
       'template-source.tsx',
       'repository-creation-dialog.tsx',
@@ -51,7 +51,8 @@ test(
     await expect(sidebar.getByRole('button', { name: '建立程式庫', exact: true })).toBeVisible()
     expect(source('sidebar-repositories.tsx')).toBe(true)
     expect(source('repository-directory.tsx')).toBe(true)
-    expect(source('collection.browser.ts')).toBe(true)
+    expect(source('collection.browser.ts')).toBe(false)
+    expect(source('repository-queries.ts')).toBe(true)
     expect(source('repository-creation-dialog.tsx')).toBe(false)
     expect(source('template-source.tsx')).toBe(false)
     const sidebarRequests = requests.size

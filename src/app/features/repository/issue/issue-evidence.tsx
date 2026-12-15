@@ -1,7 +1,9 @@
+import { useRepository } from '../use-repository'
+import { refreshFamilies } from '../sync'
 import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import type { ReactNode } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import type { Issue, IssueEvidence } from '../../../../contexts/repository/contracts/client'
 import { run } from '../../../../routes/functions/repository/issue/manage-issue-evidence.functions'
@@ -24,7 +26,7 @@ export function IssueEvidenceReferences({
 }) {
   const repositoryId = issue.repositoryId
   const cache = useQueryClient()
-  const change = useMutation({
+  const change = useRepository().useCommand('issue.evidence', {
     mutationFn: async (command: {
       action: 'link' | 'unlink'
       fileId: string
@@ -34,7 +36,13 @@ export function IssueEvidenceReferences({
       if (result.status !== 'ok') throw result
     },
     onSuccess: () =>
-      cache.invalidateQueries({ queryKey: repositoryKeys.issues(subject, ownerId, repositoryId) }),
+      refreshFamilies(
+        cache,
+        [null, issue.number].map((number) => [
+          ...repositoryKeys.issues(subject, ownerId, repositoryId),
+          number,
+        ]),
+      ),
   })
   return (
     <section aria-label={m.issue_evidence()}>

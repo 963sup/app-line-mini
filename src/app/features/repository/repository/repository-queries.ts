@@ -7,6 +7,7 @@ export type RepositoryDirectoryEntry = {
   id: string
   name: string
   description?: string
+  viewGeneration?: string
   governanceVersion?: number
   address?: string
   addressCenter?: string

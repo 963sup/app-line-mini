@@ -10,9 +10,6 @@ export const contract = {
     v.object({
       status: v.literal('ok'),
       items: v.array(globalResource),
-      readStartedAt: v.number(),
-      owners: v.array(v.string()),
-      repositories: v.array(v.string()),
       nextCursor: v.nullable(v.string()),
       coverage: v.picklist(['complete', 'continuing', 'unavailable']),
     }),

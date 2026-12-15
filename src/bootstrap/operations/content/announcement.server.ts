@@ -1,4 +1,3 @@
-import { markCollaborationChange } from '../../../infrastructure/persistence/repository/firestore/collaboration-change.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
@@ -43,13 +42,7 @@ async function announcementInScope(
   return manageAnnouncement(
     command,
     { canManage: repository.ownerAccess?.canManage === true, archived: repository.archived },
-    {
-      ...store,
-      save(record) {
-        store.save(record)
-        markCollaborationChange(db, tx, command.repositoryId)
-      },
-    },
+    store,
   )
 }
 

@@ -1,4 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRepository } from '../use-repository'
+import { refreshFamilies } from '../sync'
+import { useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
@@ -32,18 +34,15 @@ export function RepositoryEditForm(props: {
   const { target, expectedVersion, edit, onClose } = props
   const { subject, ownerId, repositoryId: id, governanceVersion } = target
   const client = useQueryClient()
-  const refresh = () =>
-    client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) })
-  const change = useMutation({
+  const refresh = () => refreshFamilies(client, [repositoryKeys.list(subject, ownerId)])
+  const change = useRepository().useCommand('repository.edit', {
     mutationFn: () => writeRepository(ownerId, subject, { ...edit, id, expectedVersion }),
     onError: refresh,
     onSuccess: async () => {
       await Promise.all([
         refresh(),
-        ...(edit.action === 'rename'
-          ? [client.invalidateQueries({ queryKey: browseScope(subject) })]
-          : []),
-        client.invalidateQueries({ queryKey: repositoryKeys.access(subject, ownerId) }),
+        ...(edit.action === 'rename' ? [refreshFamilies(client, [browseScope(subject)])] : []),
+        refreshFamilies(client, [repositoryKeys.access(subject, ownerId)]),
       ])
       onClose()
     },

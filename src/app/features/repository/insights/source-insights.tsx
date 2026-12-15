@@ -1,33 +1,19 @@
+import { sourceInsightOptions } from '../sources/insights'
+import type { Section } from '../sources/insights'
+import { useRepository } from '../use-repository'
 import type {
   TrafficSection,
   VersionScope,
 } from '../../../../contexts/repository/contracts/client.ts'
-import { useSourceUpdates } from '../live'
-import { repositoryKeys } from '../query-keys'
 import * as m from '@/app/i18n/generated/messages.js'
 import { InsightChart } from './insight-chart'
 import type { InsightUnit } from './insight-chart'
 import { formatNumber } from '@/app/i18n/formatting'
-import { queryOptions, useQuery } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
-import { run as read } from '../../../../routes/functions/repository/insights/read-source-insights.functions'
 import { reviewDependencies } from '../../../../contexts/repository/contracts/client.ts'
-
-type Section = 'community' | 'traffic' | 'dependency' | 'actions'
-function sourceInsightOptions(scope: VersionScope, section: Section) {
-  return queryOptions({
-    queryKey: repositoryKeys.insight(scope.subject, scope.ownerId, scope.repositoryId, section),
-    queryFn: async ({ signal }) => {
-      const result = await read({ data: { ...scope, section }, signal })
-      if (result.status !== 'ok') throw result
-      if (result.section !== section) throw new Error('Unexpected insight projection')
-      return result
-    },
-  })
-}
 
 type Row = { day: string; value: number | null }
 function Series({
@@ -69,17 +55,7 @@ export function SourceInsights({
   const [trafficDate, setTrafficDate] = useState('')
   const [compare, setCompare] = useState(false)
   const options = sourceInsightOptions(scope, section)
-  const query = useQuery(options)
-  useSourceUpdates(
-    scope.subject,
-    section === 'community'
-      ? [
-          { channel: 'collaboration', id: scope.repositoryId },
-          { channel: 'versions', id: scope.repositoryId },
-        ]
-      : [{ channel: section === 'dependency' ? 'collaboration' : section, id: scope.repositoryId }],
-    options.queryKey,
-  )
+  const query = useRepository().useView('insights', options)
   if (query.isPending) return <p role="status">{m.loading_source_insights()}</p>
   if (query.isError)
     return (

@@ -1,3 +1,5 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import { formatDate } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Star } from 'lucide-react'
@@ -7,7 +9,7 @@ import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { run as read } from '../../../../routes/functions/repository/star/read-stars.functions'
 import {
@@ -38,7 +40,7 @@ export function RepositoryStar({
   subject: string
   repositoryId: string
 }) {
-  const query = useQuery(starOptions(subject, repositoryId))
+  const query = useRepository().useView('stars', starOptions(subject, repositoryId))
   if (query.isPending) return <p role="status">{m.loading_stars()}</p>
   if (query.isError)
     return (
@@ -76,12 +78,12 @@ export function StarToggle({
   count?: number
 }) {
   const client = useQueryClient()
-  const change = useMutation({
+  const change = useRepository().useCommand('star.change', {
     mutationFn: async (inputStarred: boolean) => {
       const result = await set({ data: { subject, repositoryId, starred: inputStarred } })
       if (result.status !== 'ok') throw result
     },
-    onSettled: () => client.invalidateQueries({ queryKey: keys(subject) }),
+    onSettled: () => refreshFamilies(client, [keys(subject)]),
   })
   return (
     <div>
@@ -124,14 +126,14 @@ export function ProfileStars({
   onFilter: (key: keyof StarFilters, value: string) => void
   renderLink: (repo: StarredRepository) => ReactNode
 }) {
-  const query = useQuery(starOptions(subject, undefined, profileId))
+  const query = useRepository().useView('stars', starOptions(subject, undefined, profileId))
   const client = useQueryClient()
   const [name, setName] = useState('')
   const { term = '', list = '', kind = '', language = '', sort = 'recent' } = filters
   const own = profileId === subject
   const [listSort, setListSort] = useState('recent')
   const listKey = [...keys(subject), 'lists']
-  const catalog = useQuery({
+  const catalog = useRepository().useView('stars', {
     enabled: own,
     queryKey: listKey,
     queryFn: async () => {
@@ -140,14 +142,14 @@ export function ProfileStars({
       return result.names
     },
   })
-  const change = useMutation({
+  const change = useRepository().useCommand('star.organize', {
     mutationFn: async (input: { name: string; repositoryId?: string; included?: boolean }) => {
       const result = await updateList({ data: { subject, ...input } })
       if (result.status !== 'ok') throw result
     },
     onSuccess: async (_, input) => {
       if (!input.repositoryId) setName('')
-      await client.invalidateQueries({ queryKey: keys(subject) })
+      await refreshFamilies(client, [keys(subject)])
     },
   })
   if (query.isPending) return <p role="status">{m.loading_stars()}</p>

@@ -1,5 +1,6 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import { formText } from '@/shadcn/lib/form-text'
-import { useCollaborationUpdates } from '../live'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
@@ -19,8 +20,7 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { failureText } from '@/app/feedback/failure-text'
 import { useId, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { repositoryKeys } from '../query-keys'
+import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { RepositoryLabels } from '../label/repository-labels'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
@@ -87,7 +87,7 @@ function AnnouncementReceipt({
   const cache = useQueryClient()
   const data = { ...scope, discussionId, ...announcement }
   const queryKey = ['notification.discussionAnnouncementRead', data] as const
-  const query = useQuery({
+  const query = useRepository().useView('receipt', {
     queryKey,
     queryFn: async () => {
       const result = await announcementReceipt({ data: { ...data, action: 'read' } })
@@ -95,13 +95,13 @@ function AnnouncementReceipt({
       return result.read
     },
   })
-  const mark = useMutation({
+  const mark = useRepository().useCommand('discussion.receipt', {
     mutationFn: async () => {
       const result = await announcementReceipt({ data: { ...data, action: 'mark' } })
       if (result.status !== 'ok') throw result
       return result.read
     },
-    onSuccess: (inputRead) => cache.setQueryData(queryKey, inputRead),
+    onSettled: () => refreshFamilies(cache, [queryKey]),
   })
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -146,23 +146,32 @@ export function RepositoryDiscussions({
   renderThread?: (number: number, title: string) => ReactNode
 }) {
   const options = discussionOptions(scope, number)
-  const query = useQuery(options)
-  useCollaborationUpdates(scope.subject, scope.repositoryId, options.queryKey)
+  const query = useRepository().useView('discussions', options)
   const cache = useQueryClient()
   const searchId = useId()
   const formId = useId()
   const last = useRef<{ payload: string; id: string } | null>(null)
-  const save = useMutation({
+  const save = useRepository().useCommand('discussion.write', {
     mutationFn: async (command: DiscussionCommand) => {
       const result = await write({ data: { ...scope, ...command } })
       if (result.status !== 'ok') throw result
     },
     onSettled: async (_, _error, command) => {
-      await Promise.all([
-        cache.invalidateQueries({ queryKey: discussionKey(scope) }),
-        command.action === 'create-issue' &&
-          cache.invalidateQueries({ queryKey: repositoryKeys.issueActor(scope.subject) }),
-      ])
+      const { subject, repositoryId } = scope
+      const affected = cache
+        .getQueryCache()
+        .findAll({
+          predicate: ({ queryKey: k }) =>
+            k[1] === subject &&
+            k[3] === repositoryId &&
+            ((k[0] === 'repository.source-insights' && k[4] === 'community') ||
+              (command.action === 'create-issue' &&
+                ['repository.issues', 'repository.pulse', 'repository.contributors'].includes(
+                  String(k[0]),
+                ))),
+        })
+        .map((q) => q.queryKey)
+      await refreshFamilies(cache, [[...discussionKey(scope), null], options.queryKey, ...affected])
     },
   })
   function submit(

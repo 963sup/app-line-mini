@@ -1,4 +1,4 @@
-import { useSourceUpdates } from '../live'
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -7,7 +7,6 @@ import { InsightChart } from '../insights/insight-chart'
 import { useWorkflowRuns } from './use-workflow-runs'
 import { formatNumber } from '@/app/i18n/formatting'
 import { Button } from '@/shadcn/components/ui/button'
-import { useQuery } from '@tanstack/react-query'
 import { readActionsUsage } from '../../../../routes/functions/repository/actions/read-actions-usage.functions'
 import { failureText } from '@/app/feedback/failure-text'
 import { repositoryKeys } from '../query-keys'
@@ -30,8 +29,7 @@ export function ActionsUsage({
     [workflow, setWorkflow] = useState(''),
     [result, setResult] = useState('')
   const queryKey = [...repositoryKeys.actions(subject, ownerId), repositoryId, 'usage-week']
-  useSourceUpdates(subject, [{ channel: 'actions', id: repositoryId }], queryKey)
-  const query = useQuery({
+  const query = useRepository().useView('usage', {
     queryKey,
     queryFn: async ({ signal }) => {
       const currentResult = await readActionsUsage({ data: { subject, repositoryId }, signal })

@@ -1,10 +1,10 @@
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { useRepository } from '../use-repository'
 import { run } from '../../../../routes/functions/repository/browse/browse-resources.functions'
 import { browseScope } from '../query-keys'
 
 type BrowsePage = Extract<Awaited<ReturnType<typeof run>>, { status: 'ok' }>
 export function usePublicRepositories(subject: string) {
-  return useInfiniteQuery({
+  return useRepository().usePagedView('browse', {
     queryKey: browseScope(subject),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (page: BrowsePage) => page.nextCursor ?? undefined,

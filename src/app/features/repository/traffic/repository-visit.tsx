@@ -1,3 +1,4 @@
+import { refreshFamilies } from '../sync'
 import { repositoryKeys } from '../query-keys'
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -59,15 +60,10 @@ export function RepositoryVisit({
       })
         .then((result) => {
           if (result.status === 'ok') {
-            void cache.invalidateQueries({
-              refetchType: 'none',
-              queryKey: repositoryKeys.insight(subject, ownerId, repositoryId, 'traffic'),
-            })
-            // Any visit can turn an unobserved day into a measured zero for discussions.
-            void cache.invalidateQueries({
-              refetchType: 'none',
-              queryKey: repositoryKeys.insight(subject, ownerId, repositoryId, 'community'),
-            })
+            void refreshFamilies(cache, [
+              repositoryKeys.insight(subject, ownerId, repositoryId, 'traffic'),
+              repositoryKeys.insight(subject, ownerId, repositoryId, 'community'),
+            ])
           }
         })
         .catch(() => {})

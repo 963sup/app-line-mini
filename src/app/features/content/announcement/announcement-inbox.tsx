@@ -29,37 +29,38 @@ export function AnnouncementInbox({ subject }: { subject: string }) {
       {inbox.isPending && <p role="status">{m.loading_announcements()}</p>}
       {inbox.isError && <p role="alert">{failureText(inbox.error)}</p>}
       {mark.isError && <p role="alert">{failureText(mark.error)}</p>}
-      {inbox.data?.length === 0 && <p>{m.no_announcements()}</p>}
+      {inbox.isSuccess && inbox.data.length === 0 && <p>{m.no_announcements()}</p>}
       <ul className="resource-list">
-        {inbox.data?.map(({ ownerId, repositoryId, id, record, read, repositoryName }) => (
-          <li key={JSON.stringify([ownerId, repositoryId, id])} className="resource-list-row">
-            <details>
-              <summary>
-                {record.title} · {read ? m.read_zh() : m.unread_zh()}
-              </summary>
-              <p>{repositoryName}</p>
-              <p className="whitespace-pre-wrap">{record.body}</p>
-              {!read && (
-                <Button
-                  variant="outline"
-                  disabled={mark.isPending}
-                  onClick={() =>
-                    mark.mutate({
-                      action: 'markRead',
-                      ownerId,
-                      repositoryId,
-                      id,
-                      version: record.version,
-                      expectedSubject: subject,
-                    })
-                  }
-                >
-                  {m.mark_read()}
-                </Button>
-              )}
-            </details>
-          </li>
-        ))}
+        {inbox.isSuccess &&
+          inbox.data.map(({ ownerId, repositoryId, id, record, read, repositoryName }) => (
+            <li key={JSON.stringify([ownerId, repositoryId, id])} className="resource-list-row">
+              <details>
+                <summary>
+                  {record.title} · {read ? m.read_zh() : m.unread_zh()}
+                </summary>
+                <p>{repositoryName}</p>
+                <p className="whitespace-pre-wrap">{record.body}</p>
+                {!read && (
+                  <Button
+                    variant="outline"
+                    disabled={mark.isPending}
+                    onClick={() =>
+                      mark.mutate({
+                        action: 'markRead',
+                        ownerId,
+                        repositoryId,
+                        id,
+                        version: record.version,
+                        expectedSubject: subject,
+                      })
+                    }
+                  >
+                    {m.mark_read()}
+                  </Button>
+                )}
+              </details>
+            </li>
+          ))}
       </ul>
     </section>
   )

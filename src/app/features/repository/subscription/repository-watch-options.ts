@@ -1,4 +1,5 @@
-import { queryOptions, useQuery } from '@tanstack/react-query'
+import { useRepository } from '../use-repository'
+import { queryOptions } from '@tanstack/react-query'
 import { run as readSubscription } from '../../../../routes/functions/repository/subscription/read-subscription.functions'
 import { repositoryWatchKey } from '../query-keys'
 
@@ -15,5 +16,5 @@ function repositoryWatchOptions(scope: { subject: string; repositoryId: string }
 }
 
 export function useRepositoryWatch(scope: { subject: string; repositoryId: string }) {
-  return useQuery(repositoryWatchOptions(scope))
+  return useRepository().useView('watch', repositoryWatchOptions(scope))
 }

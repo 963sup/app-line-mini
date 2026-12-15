@@ -1,3 +1,5 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -7,7 +9,7 @@ import { RepositoryAccessSettings } from './repository-access'
 import { useState } from 'react'
 import type { ComponentType, ReactNode } from 'react'
 import { RepositoryPeopleList, repositoryRoleLabels } from './repository-people'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/client.ts'
 import { failureText } from '@/app/feedback/failure-text'
 import { repositoryAccessOptions, submitAccess } from './named-access-query'
@@ -40,11 +42,11 @@ export function NamedAccess({
   const client = useQueryClient()
   const options = repositoryAccessOptions(subject, ownerId, repositoryId)
   const { queryKey } = options
-  const access = useQuery(options)
-  const change = useMutation({
+  const access = useRepository().useView('access', options)
+  const change = useRepository().useCommand('access.grant', {
     mutationFn: (command: NamedAccessCommand) => submitAccess(command),
     onSuccess: () => setUid(''),
-    onSettled: () => client.invalidateQueries({ queryKey }),
+    onSettled: () => refreshFamilies(client, [queryKey]),
   })
   const data = access.data
   const roleLabels = repositoryRoleLabels()

@@ -301,7 +301,6 @@ Account 的 `manage-owners/remove` 與 IAM 的 `change-owner-eligibility/revoke-
 | repository/version-control/close-pull | Command | RPC [run](../../src/routes/functions/repository/version-control/manage-version-control.functions.ts), HTTP [POST /api/repositories/$ownerId/$repositoryId/version-control](../../src/routes/api/repositories/$ownerId/$repositoryId/version-control/route.ts) | `repository.pullRequest.close` | RPC | `version-control.test.ts` |
 | repository/version-control/merge-pull | Command | RPC [run](../../src/routes/functions/repository/version-control/manage-version-control.functions.ts), HTTP [POST /api/repositories/$ownerId/$repositoryId/version-control](../../src/routes/api/repositories/$ownerId/$repositoryId/version-control/route.ts) | `repository.pullRequest.merge` | RPC | `version-control.test.ts` |
 | repository/version-control/read | Query | RPC [run](../../src/routes/functions/repository/version-control/read-version-control.functions.ts) | `repository.versionControl.read` | RPC | `version-control.test.ts` |
-| repository/insights/await-change | Query | RPC [run](../../src/routes/functions/repository/insights/await-change.functions.ts) | `repository.insights.awaitChange` | RPC | [授權與重讀](../../tests/integration/repository-change-signal.test.ts) |
 | repository/insights/community | Query | RPC [run](../../src/routes/functions/repository/insights/read-source-insights.functions.ts) | `repository.community.insights` | RPC | [source-insights.test.ts](../../src/contexts/repository/tests/integration/insights/source-insights.test.ts) |
 | repository/insights/traffic | Query | RPC [run](../../src/routes/functions/repository/insights/read-source-insights.functions.ts) | `repository.traffic.read` | RPC | `source-insights.test.ts` |
 | repository/insights/dependency | Query | RPC [run](../../src/routes/functions/repository/insights/read-source-insights.functions.ts) | `repository.dependency.read` | RPC | `source-insights.test.ts` |
@@ -498,7 +497,6 @@ Account 的 `manage-owners/remove` 與 IAM 的 `change-owner-eligibility/revoke-
 
 從呼叫端追到具名 Composition，分清誰提供事實、誰判斷資格、誰提交變更。要查現有伺服器契約，在 `src/bootstrap/operations/` 搜尋 `@publicServerContract`，再對匯出符號查找引用。核對交易時，沿呼叫鏈確認讀寫是否共用同一個 Scope。
 
-例如，[等待 Repository 目錄變更](../../src/bootstrap/operations/repository/insights/await-change.server.ts)會向 [Account](../../src/bootstrap/operations/account/collaboration.server.ts) 取得非本人 Owner 的歸屬事實，再由 IAM 判斷存取資格。確認可監聽的文件後，伺服器才等待變更。傳回新版本前會重新核對授權與文件路徑。
 
 Repository Event Bus 依[自動化目錄](../../src/contexts/repository/domain/actions/automations.ts)接線。協作通知涵蓋 Issue、Discussion 與 Pull Request。專用訂閱處理指派、提及、簽退審核、個人成就、結案收據、快照觸發與 LINE 群組通知。各消費者獨立判定資格與提交效果。[訂閱接線](../../src/bootstrap/events/repository-event-bus.server.ts) · [儲存庫排程](../../src/bootstrap/operations/repository/actions/scheduled-actions.server.ts) · [共用排程入口](../../src/bootstrap/operations/repository-events/retry-repository-events.server.ts)
 
@@ -527,11 +525,10 @@ Repository Event Bus 依[自動化目錄](../../src/contexts/repository/domain/a
 | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | [帳戶存取](../../src/app/features/account/directory/account-access-signal.ts)            | 監聽 `workspaceAccessChanges`，依身分與選定範圍重查受影響的資源。                                                                          |
 | [個人成就](../../src/app/features/account/achievement/achievements.tsx)                  | 訂閱本人 `achievements` 集合。                                                                                                             |
-| [Repository 清單](../../src/app/features/repository/repository/repository-directory.tsx) | 個人清單依 `ownerId` 訂閱本人擁有的 Repository。組織清單以變更訊號觸發伺服器重讀。                                                         |
-| [Issue 模板來源](../../src/app/features/repository/issue-template/template-source.tsx)   | 訂閱本人 `issueTemplates` 集合，由[模板表單](../../src/app/features/repository/issue/issue-templates.tsx)寫入。                            |
-| [Repository 與全域清單](../../src/app/features/repository/live/listen.ts)                | 監聽目錄或個別資源的變更文件。流量與簽到直接使用 `repository.insights.awaitChange`，其他來源在瀏覽器監聽失敗時改由同一操作驗權並等待變更。 |
+| [Repository 清單](../../src/app/features/repository/repository/repository-directory.tsx) | 本人與組織依具名查詢重驗，依身分、Owner 與篩選共用結果。 |
+| [Issue 模板來源](../../src/app/features/repository/issue-template/template-source.tsx) | 按需讀取本人模板，提交後重讀。 |
 
-各來源的通知範圍與授權依 [Repository 章程](../../src/contexts/repository/CONTEXT.md#協作頁面即時重讀)。[全域清單](../../src/app/widgets/resource-list/live-resources.ts)依伺服器回傳的掃描範圍建立訂閱，包含查無符合項目的來源。
+[Repository 視圖](../design/repository-reactive-views.md)與全域清單在重新進頁、回焦或重連時重讀，來源操作仍逐次驗權。
 
 ### 生命週期的交付條件
 

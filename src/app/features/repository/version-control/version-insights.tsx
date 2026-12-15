@@ -14,9 +14,7 @@ import {
   summarizeVersionHistory,
   versionWindow,
 } from '../../../../contexts/repository/contracts/client.ts'
-import { useSourceUpdates } from '../live'
-import type { Source } from '../live'
-import { useVersions, versionKey } from './version-queries'
+import { useVersions } from './version-queries'
 import { Lineage } from './lineage'
 import { VersionNetwork } from './version-network'
 import { Button } from '@/shadcn/components/ui/button'
@@ -46,14 +44,6 @@ export function RepositoryVersionInsights({
   const [metric, setMetric] = useState<'count' | 'textAdded' | 'textRemoved'>('count')
   const [range, setRange] = useState<[number, number]>()
   const query = useVersions(scope)
-  const linked: Array<Source> = []
-  if (query.data && (section === 'network' || section === 'forks')) {
-    const { forks, upstream } = query.data
-    for (const { repositoryId: id } of upstream ? [upstream, ...forks] : forks) {
-      linked.push({ channel: 'metadata', id }, { channel: 'versions', id })
-    }
-  }
-  useSourceUpdates(scope.subject, linked, versionKey(scope))
   if (query.isPending) return <p role="status">{m.loading_version_history()}</p>
   if (query.isError)
     return (

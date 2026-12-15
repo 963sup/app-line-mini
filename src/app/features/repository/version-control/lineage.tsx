@@ -60,7 +60,7 @@ export function Lineage({ scope, view, renderRepository, trail }: Props) {
 function Compared({ scope, view, renderRepository, trail }: Props) {
   const query = useVersions(scope)
   if (query.isFetching) return <p role="status">{m.loading_version_history()}</p>
-  if (!query.data || query.isError) return <p role="alert">{m.incomplete_version_history()}</p>
+  if (!query.data) return <p role="alert">{m.incomplete_version_history()}</p>
   const other = query.data
   const left = history(view),
     right = history(other)

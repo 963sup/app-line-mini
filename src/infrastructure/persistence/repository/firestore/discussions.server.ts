@@ -1,5 +1,5 @@
+import { readCompleteView } from './read-complete-view.server.ts'
 import type { firestoreIssues as ImportedFirestoreIssues } from './issue.server.ts'
-import { markCollaborationChange } from './collaboration-change.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
@@ -86,7 +86,10 @@ export function firestoreDiscussions(
         db,
         async (transaction) => {
           if (!(await repositories.scope(transaction, scope, 'read'))) return []
-          const result = await transaction.get(categories.where('repositoryId', '==', repositoryId))
+          const result = await readCompleteView(
+            transaction,
+            categories.where('repositoryId', '==', repositoryId),
+          )
           return result.docs
             .map((doc) => {
               const { name, format } = doc.data() as Category
@@ -101,7 +104,8 @@ export function firestoreDiscussions(
         db,
         async (transaction) => {
           if (!(await repositories.scope(transaction, scope, 'read'))) return []
-          const result = await transaction.get(
+          const result = await readCompleteView(
+            transaction,
             discussions.where('repositoryId', '==', repositoryId),
           )
           return result.docs
@@ -142,8 +146,11 @@ export function firestoreDiscussions(
           const { title, categoryId, closed, version, body, question, answerId, mentionedUserIds } =
             doc.data() as Discussion
           const [entries, linkedIssues, category] = await Promise.all([
-            transaction.get(doc.ref.collection('comments')),
-            transaction.get(db.collection('issues').where('sourceDiscussionId', '==', doc.id)),
+            readCompleteView(transaction, doc.ref.collection('comments')),
+            readCompleteView(
+              transaction,
+              db.collection('issues').where('sourceDiscussionId', '==', doc.id),
+            ),
             transaction.get(categories.doc(categoryId)),
           ])
           return {
@@ -253,7 +260,6 @@ export function firestoreDiscussions(
             record.get('format') === format
           )
         if (reserved.exists) return false
-        markCollaborationChange(db, transaction, repositoryId)
         transaction.create(reservation, { categoryId: id })
         transaction.create(reference, { repositoryId, name, format } satisfies Category)
         return true
@@ -291,7 +297,6 @@ export function firestoreDiscussions(
         const mentionedUserIds = await readableMentions(db, transaction, repositoryId, body)
         const now = Date.now()
         transaction.set(counter, { last: number })
-        markCollaborationChange(db, transaction, repositoryId)
         transaction.create(reference, {
           repositoryId,
           categoryId,
@@ -342,7 +347,6 @@ export function firestoreDiscussions(
           command.action === 'revise-announcement'
             ? await readableMentions(db, transaction, repositoryId, command.body)
             : []
-        markCollaborationChange(db, transaction, repositoryId)
         transaction.update(reference, {
           ...patch,
           mentionedUserIds,
@@ -410,7 +414,6 @@ export function firestoreDiscussions(
           createdAt: now,
           collaborationRevision,
         })
-        markCollaborationChange(db, transaction, repositoryId)
         transaction.update(reference, {
           lastActivityAt: Math.max(now, current.lastActivityAt ?? 0),
           collaborationRevision,
@@ -441,7 +444,7 @@ export function firestoreDiscussions(
           !canReactToDiscussionComment(current, { deleted: record.get('deleted') })
         )
           return false
-        return writeCommentReaction(transaction, comment, repositoryId, subject, command)
+        return writeCommentReaction(transaction, comment, subject, command)
       }
       if (
         command.action === 'edit-comment' ||
@@ -478,7 +481,6 @@ export function firestoreDiscussions(
           createBodyHash: record.get('createBodyHash') ?? bodyHash(String(record.get('body'))),
           updatedAt: now,
         })
-        markCollaborationChange(db, transaction, repositoryId)
         transaction.update(reference, {
           lastActivityAt: Math.max(now, current.lastActivityAt ?? 0),
         })
@@ -493,7 +495,6 @@ export function firestoreDiscussions(
         if (!comment.exists || comment.get('deleted')) return false
         if (current.answerId !== command.commentId) {
           const collaborationRevision = (current.collaborationRevision ?? 0) + 1
-          markCollaborationChange(db, transaction, repositoryId)
           transaction.update(reference, { ...change, collaborationRevision })
           return publish(
             transaction,
@@ -514,7 +515,6 @@ export function firestoreDiscussions(
           )
         }
       }
-      markCollaborationChange(db, transaction, repositoryId)
       transaction.update(reference, change)
       return true
     })

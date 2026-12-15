@@ -1,6 +1,6 @@
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { readPopularRepositories } from '../../../../routes/functions/repository/star/read-stars.functions'
 import { failureText } from '@/app/feedback/failure-text'
 import { Button } from '../../../../shadcn/components/ui/button'
@@ -16,7 +16,7 @@ export function PopularRepositories({
   viewAll: ReactNode
   renderLink: (repo: { id: string; name: string }) => ReactNode
 }) {
-  const query = useQuery({
+  const query = useRepository().useView('directory', {
     queryKey: ['repository.read-stars', subject, 'popular', ownerId],
     queryFn: async ({ signal }) => {
       const result = await readPopularRepositories({ data: { ownerId }, signal })

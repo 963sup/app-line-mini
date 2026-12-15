@@ -1,4 +1,6 @@
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useRepository } from '../use-repository'
+import { refreshFamilies } from '../sync'
+import { useQueryClient } from '@tanstack/react-query'
 import { Suspense, lazy, useState } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { Dialog, DialogTrigger } from '@/shadcn/components/ui/dialog'
@@ -32,13 +34,12 @@ export function RepositoryCreateForm({
     setCreating(false)
     onDismiss?.()
   }
-  const change = useMutation({
+  const change = useRepository().useCommand('repository.create', {
     mutationFn: (intent: { name: string; requestId: string }) =>
       writeRepository(ownerId, subject, { action: 'create', ...intent }),
     onSuccess: async (repository) => {
       close()
-      if (ownerId !== subject)
-        await client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) })
+      await refreshFamilies(client, [repositoryKeys.list(subject, ownerId)])
       if (repository) {
         await onCreated?.(repository.id)
       }

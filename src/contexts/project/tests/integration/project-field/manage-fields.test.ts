@@ -384,7 +384,9 @@ void test('milestone projection follows source assignment, date and repository a
   await ref.update({ repositoryId: 'r', state: 'deleted' })
   assert.equal(await read(), undefined)
   await db.doc('repositories/r').update({ ownerId: 'other' })
-  assert.equal(await read(), undefined)
+  const projects = await store.list('actor', 'actor')
+  v.parse(contract.output, { status: 'ok', projects })
+  assert.deepEqual(projects[0].items, [])
 })
 
 void test('Iteration periods keep stable identity and reject overlap or invalid value', async (t) => {

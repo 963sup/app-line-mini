@@ -73,9 +73,7 @@ export function RepositoryOperationScope({
             ))}
         </NativeSelect>
       </label>
-      {id && directory.data && !repository && !directory.isError && (
-        <p role="status">{m.repository_selection_error()}</p>
-      )}
+      {id && directory.data && !repository && <p role="status">{m.repository_selection_error()}</p>}
       {repository && !directory.isError && owners.some((entry) => entry.id === ownerId) && (
         <div key={JSON.stringify([subject, ownerId, id])} className="grid min-w-0 gap-3">
           {render({

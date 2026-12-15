@@ -27,7 +27,8 @@ void test('討論轉為工作、採納與關閉，以及 Issue 留言與完成',
   assert.ok(await submit({ action: 'answer', discussionId: 'd', commentId: 'c', version: 1 }))
   assert.ok(await submit({ action: 'close', discussionId: 'd', version: 2 }))
   const change = db.doc('repositories/r/changes/collaboration')
-  const revision = async () => (await change.get()).updateTime
+  assert.equal((await change.get()).exists, false)
+  const revision = async () => (await db.doc('issues/' + issueId).get()).updateTime
   assert.ok(await store.comment(issueId, 'comment', 'Working'))
   const posted = await revision()
   assert.ok(posted)
@@ -66,12 +67,19 @@ void test('討論轉為工作、採納與關閉，以及 Issue 留言與完成',
   assert.deepEqual((await readComment())?.reactions, [
     { kind: 'heart', count: 2, viewerHasReacted: true },
   ])
-  const reacted = await revision()
+  const reactions = async () =>
+    (
+      await db
+        .collection('issues/' + issueId + '/comments/' + original.id + '/commentReactions')
+        .get()
+    ).docs.map((doc) => doc.id)
+  const reacted = await reactions()
   assert.ok(await other.reactToComment(issueId, removeReaction))
-  const removed = await revision()
+  const removed = await reactions()
   assert.notDeepEqual(removed, reacted)
   assert.ok(await other.reactToComment(issueId, removeReaction))
-  assert.deepEqual(await revision(), removed)
+  assert.deepEqual(await reactions(), removed)
+  assert.equal((await change.get()).exists, false)
   assert.deepEqual((await readComment('other'))?.reactions, [
     { kind: 'heart', count: 1, viewerHasReacted: false },
   ])

@@ -1,3 +1,5 @@
+import { useRepository } from '../use-repository'
+import { refreshFamilies } from '../sync'
 import { formatDateTime } from '@/app/i18n/formatting'
 import type {
   CommittedBranch,
@@ -9,7 +11,7 @@ import type {
 } from '../../../../contexts/repository/contracts/client.ts'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { FileText, GitBranch, GitCommitHorizontal, History, Plus } from 'lucide-react'
@@ -35,7 +37,7 @@ import {
 } from '../../../../contexts/repository/contracts/client.ts'
 import { Backlinks, BlockEditor, BlockList, indexSnapshot } from './block-editor'
 import type { BlockIndex, BlockSlots } from './block-editor'
-import { useVersions } from './version-queries'
+import { useVersions, versionKey } from './version-queries'
 import { run as manageVersionControl } from '../../../../routes/functions/repository/version-control/manage-version-control.functions'
 import { repositoryKeys } from '../query-keys'
 
@@ -174,7 +176,7 @@ function VersionWorkspace({
   const [message, setMessage] = useState('')
   const [forkId, setForkId] = useState<string>()
   const [templateId, setTemplateId] = useState<string>()
-  const mutation = useMutation({
+  const mutation = useRepository().useCommand('version.change', {
     mutationFn: (data: VersionCommand) => manageVersionControl({ data }),
     onSuccess: async (result, input) => {
       if (result.status === 'ok') {
@@ -187,15 +189,17 @@ function VersionWorkspace({
         if (result.repositoryId) {
           if (input.action === 'generate-template') setTemplateId(result.repositoryId)
           else setForkId(result.repositoryId)
-          await client.invalidateQueries({
-            queryKey: repositoryKeys.list(scope.subject, scope.subject),
-          })
+          await refreshFamilies(client, [repositoryKeys.list(scope.subject, scope.subject)])
         }
       } else {
         setMessage(failureText(result))
       }
-      await client.invalidateQueries({ queryKey: ['repository.versions', scope.subject] })
     },
+    onSettled: () =>
+      refreshFamilies(client, [
+        versionKey(scope),
+        repositoryKeys.insight(scope.subject, scope.ownerId, scope.repositoryId, 'dependency'),
+      ]),
     onError: () => setMessage(m.version_unconfirmed_retry()),
   })
 

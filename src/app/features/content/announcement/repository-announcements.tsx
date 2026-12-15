@@ -25,6 +25,9 @@ export const repositoryAnnouncementsKey = (subject: string) =>
 export function announcementOptions(scope: Scope) {
   return infiniteQueryOptions({
     queryKey: [...repositoryAnnouncementsKey(scope.subject), scope] as const,
+    refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
+    staleTime: 0,
     initialPageParam: null as string | null,
     queryFn: async ({ pageParam, signal }) => {
       const result = await operateAnnouncement(
@@ -34,6 +37,7 @@ export function announcementOptions(scope: Scope) {
       if (!('rows' in result)) throw new Error('Missing announcement list')
       return result
     },
+    select: announcementsInOrder,
     getNextPageParam: (page) => page.nextCursor ?? undefined,
   })
 }
@@ -47,12 +51,10 @@ function announcementsInOrder(
 ) {
   return {
     ...data,
-    rows: data.pages.flatMap((page) => page.rows),
+    rows: [
+      ...new Map(data.pages.flatMap((page) => page.rows).map((row) => [row.id, row])).values(),
+    ],
   }
-}
-export function useRepositoryAnnouncements(scope: Scope) {
-  const options = announcementOptions(scope)
-  return useInfiniteQuery({ ...options, select: announcementsInOrder })
 }
 
 export function RepositoryAnnouncements({
@@ -63,7 +65,8 @@ export function RepositoryAnnouncements({
   onChanged?: () => Promise<void>
 }) {
   const client = useQueryClient()
-  const query = useRepositoryAnnouncements(scope)
+  const options = announcementOptions(scope)
+  const query = useInfiniteQuery(options)
   const [draft, setDraft] = useState<{
     id: string
     title?: string
@@ -75,13 +78,13 @@ export function RepositoryAnnouncements({
     onSuccess: () => setDraft(undefined),
     onSettled: () =>
       Promise.all([
-        client.invalidateQueries({ queryKey: repositoryAnnouncementsKey(scope.subject) }),
+        client.invalidateQueries({ queryKey: options.queryKey, exact: true }),
         client.invalidateQueries({ queryKey: ['content', 'announcement-inbox', scope.subject] }),
         onChanged?.(),
       ]),
   })
-  const canWrite = query.data?.pages[0]?.canWrite
-  const rows = query.data?.rows ?? []
+  const canWrite = query.isSuccess && query.data.pages[0]?.canWrite
+  const rows = query.isSuccess ? query.data.rows : []
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

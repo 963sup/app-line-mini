@@ -1,3 +1,5 @@
+import { useRepository } from '../use-repository'
+import { refreshFamilies } from '../sync'
 import { RepositoryEditForm } from './repository-edit-form'
 import type { SettingsTarget } from './repository-edit-form'
 import * as m from '@/app/i18n/generated/messages.js'
@@ -21,7 +23,7 @@ import { run as setVisibility } from '../../../../routes/functions/repository/re
 import { run as transferRepository } from '../../../../routes/functions/repository/repository/transfer-repository.functions'
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { browseScope, repositoryKeys } from '../query-keys'
 import { writeRepository } from './repository-queries'
 
@@ -31,7 +33,7 @@ type Action = 'transfer' | Confirmation
 export function RepositoryVisibility({ target }: { target: SettingsTarget }) {
   const { subject, ownerId, repositoryId: id, archived, visibility } = target
   const client = useQueryClient()
-  const publish = useMutation({
+  const publish = useRepository().useCommand('repository.visibility', {
     mutationFn: async () => {
       const result = await setVisibility({
         data: {
@@ -46,8 +48,8 @@ export function RepositoryVisibility({ target }: { target: SettingsTarget }) {
     },
     onSettled: () =>
       Promise.all([
-        client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
-        client.invalidateQueries({ queryKey: browseScope(subject) }),
+        refreshFamilies(client, [repositoryKeys.list(subject, ownerId)]),
+        refreshFamilies(client, [browseScope(subject)]),
       ]),
   })
   return (
@@ -171,14 +173,13 @@ export function RepositoryAdvancedSettings({
 }) {
   const { subject, ownerId, repositoryId: id, name, governanceVersion, archived, owners } = target
   const client = useQueryClient()
-  const refresh = () =>
-    client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) })
+  const refresh = () => refreshFamilies(client, [repositoryKeys.list(subject, ownerId)])
   const [mode, setMode] = useState<Action>()
   const cancelConfirmation = useRef<HTMLButtonElement>(null)
   const [draft, setDraft] = useState('')
   const [expectedVersion, setExpectedVersion] = useState(governanceVersion)
   const [requestId, setRequestId] = useState('')
-  const transfer = useMutation({
+  const transfer = useRepository().useCommand('repository.transfer', {
     mutationFn: async (destinationOwnerId: string) => {
       const result = await transferRepository({
         data: {
@@ -203,7 +204,7 @@ export function RepositoryAdvancedSettings({
       await onTransfer(destination)
     },
   })
-  const change = useMutation({
+  const change = useRepository().useCommand('repository.manage', {
     mutationFn: (action: Confirmation) =>
       writeRepository(ownerId, subject, { action, id, expectedVersion }),
     onError: refresh,
@@ -211,12 +212,10 @@ export function RepositoryAdvancedSettings({
       setMode(undefined)
       return Promise.all([
         refresh(),
-        client.invalidateQueries({ queryKey: repositoryKeys.access(subject, ownerId) }),
+        refreshFamilies(client, [repositoryKeys.access(subject, ownerId)]),
         action === 'delete'
-          ? Promise.all([onDelete(), client.invalidateQueries({ queryKey: browseScope(subject) })])
-          : client.invalidateQueries({
-              queryKey: [...repositoryKeys.activity(subject, ownerId), id],
-            }),
+          ? Promise.all([onDelete(), refreshFamilies(client, [browseScope(subject)])])
+          : refreshFamilies(client, [[...repositoryKeys.activity(subject, ownerId), id]]),
       ])
     },
   })

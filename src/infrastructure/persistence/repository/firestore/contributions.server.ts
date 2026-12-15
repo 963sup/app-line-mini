@@ -1,3 +1,4 @@
+import { readCompleteView } from './read-complete-view.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { FieldPath } from 'firebase-admin/firestore'
 import type { Firestore } from 'firebase-admin/firestore'
@@ -18,13 +19,15 @@ export function readContributions(
   return runFirestoreTransaction(
     db,
     async (tx) => {
-      const issues = await tx.get(
+      const issues = await readCompleteView(
+        tx,
         db
           .collection('issues')
           .where('createdBy', '==', profileId)
           .where('createdAt', '>=', from)
           .where('createdAt', '<', until)
           .select('createdAt', 'repositoryId'),
+        5000,
       )
       const ids = [...new Set(issues.docs.map((doc) => String(doc.get('repositoryId'))))]
       const store = firestoreRepositories(db)

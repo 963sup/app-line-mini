@@ -1,7 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import type { useRepositoryList } from './repository-directory'
-import { useQuery } from '@tanstack/react-query'
-import { repositoryListOptions } from './repository-queries'
+import { useRepositoryList } from './repository-directory'
 import type { ReactElement } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { Plus } from 'lucide-react'
@@ -17,7 +15,7 @@ import {
   useSidebar,
 } from '../../../../shadcn/components/ui/sidebar'
 
-export type SidebarProps = {
+type SidebarProps = {
   ownerId: string
   ownerName: string
   subject: string
@@ -26,20 +24,15 @@ export type SidebarProps = {
   openRepository: (id: string) => Promise<void>
 }
 
-export default function OrganizationSidebar(props: SidebarProps) {
-  const directory = useQuery(repositoryListOptions(props.subject, props.ownerId))
-  return <RepositorySidebar {...props} directory={directory} />
-}
-
-export function RepositorySidebar({
-  directory,
+export default function SidebarRepositories({
   ownerId,
   ownerName,
   subject,
   renderLink,
   listLink,
   openRepository,
-}: SidebarProps & { directory: ReturnType<typeof useRepositoryList> }) {
+}: SidebarProps) {
+  const directory = useRepositoryList(subject, ownerId)
   const { setOpenMobile } = useSidebar()
   const { data, error, isError, refetch } = directory
   const allowed = ownerId === subject || (!isError && data?.canCreate === true)

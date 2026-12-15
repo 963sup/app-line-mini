@@ -1,7 +1,9 @@
+import { useRepository } from '../use-repository'
+import { refreshFamilies } from '../sync'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Trash2 } from 'lucide-react'
 import { failureText } from '@/app/feedback/failure-text'
 import { Badge } from '@/shadcn/components/ui/badge'
@@ -389,7 +391,7 @@ export function WatchedRepositories({
 }) {
   const query = useWatchedRepositories(subject)
   const cache = useQueryClient()
-  const change = useMutation({
+  const change = useRepository().useCommand('notifications.manage', {
     mutationFn: async (repositoryId: string) => {
       const result = await setSubscription({
         data: { subject, repositoryId, policy: { mode: 'participating' } },
@@ -399,8 +401,8 @@ export function WatchedRepositories({
     },
     onSuccess: (repositoryId) =>
       Promise.all([
-        cache.invalidateQueries({ queryKey: notificationScope(subject) }),
-        cache.invalidateQueries({ queryKey: repositoryWatchKey({ subject, repositoryId }) }),
+        refreshFamilies(cache, [notificationScope(subject)]),
+        refreshFamilies(cache, [repositoryWatchKey({ subject, repositoryId })]),
       ]),
   })
   if (query.isPending) return <p role="status">{m.loading_watched_repositories()}</p>

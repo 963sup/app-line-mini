@@ -1,5 +1,5 @@
+import { useRepository } from '../use-repository'
 import * as navMsg from '@/app/i18n/generated/messages.js'
-import { useQuery } from '@tanstack/react-query'
 import { Search } from 'lucide-react'
 import { useState } from 'react'
 import type { ReactNode } from 'react'
@@ -21,7 +21,10 @@ export function RepositoryPeople({
   repositoryId: string
   renderPerson: (uid: string, name: string) => ReactNode
 }) {
-  const access = useQuery(repositoryAccessOptions(subject, ownerId, repositoryId))
+  const access = useRepository().useView(
+    'access',
+    repositoryAccessOptions(subject, ownerId, repositoryId),
+  )
   if (access.isError) return <p role="alert">{failureText(access.error)}</p>
   if (access.isPending) return <p role="status">{navMsg.insight_loading_people()}</p>
   return <RepositoryPeopleList data={access.data} renderPerson={renderPerson} />

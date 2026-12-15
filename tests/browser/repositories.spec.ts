@@ -214,7 +214,7 @@ scopedTest(
 )
 
 scopedTest(
-  'Firestore 訂閱尚未就緒時仍可建立程式庫，連線後讀回',
+  'Firestore Listen 停滯時仍可建立程式庫並由具名查詢讀回',
   { tag: '@isolated' },
   async ({ page, actorScope, baseURL }) => {
     let resume: () => void
@@ -233,9 +233,12 @@ scopedTest(
     await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
     await expect(page.getByLabel('程式庫名稱')).toHaveCount(0)
     const sidebar = page.getByLabel('程式庫', { exact: true })
-    await expect(sidebar.getByRole('link', { name, exact: true })).toHaveCount(0)
-    resume!()
-    await expect(sidebar.getByRole('link', { name, exact: true })).toBeVisible()
+    try {
+      await expect(sidebar.getByRole('link', { name, exact: true })).toBeVisible()
+    } finally {
+      resume!()
+    }
+    await expect(sidebar.getByRole('link', { name, exact: true })).toHaveCount(1)
   },
 )
 
@@ -447,7 +450,7 @@ scopedTest(
         const headings: Record<string, string> = {
           內容: '文件',
           洞察: '活動概況',
-          設定: '描述',
+          設定: '簡介',
         }
         const heading = headings[name] ?? name
         await expect(
@@ -868,10 +871,10 @@ scopedTest(
       issueForm.getByRole('article', { name: 'Markdown 預覽' }).locator('strong'),
     ).toHaveText('開始追蹤')
     await page.getByRole('button', { name: '新增 Issue 留言' }).click()
-    await expect(page.getByText('開始追蹤', { exact: true })).toBeVisible()
-    await page.reload()
-    await expect(page.getByText('開始追蹤', { exact: true })).toBeVisible()
     const timeline = page.getByRole('list', { name: 'Issue 時間軸' })
+    await expect(timeline.getByText('開始追蹤', { exact: true })).toBeVisible()
+    await page.reload()
+    await expect(timeline.getByText('開始追蹤', { exact: true })).toBeVisible()
     await expect(timeline.locator('time')).toHaveCount(1)
     await expect(timeline.getByText(/作者：/)).toHaveCount(1)
     await expect(timeline.getByRole('list')).toHaveCount(0)

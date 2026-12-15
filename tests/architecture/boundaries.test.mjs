@@ -226,6 +226,16 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
       /app-live-collection-entry/,
     ],
     [
+      'app/features/repository/issue-template/template-source.tsx',
+      "import { firestoreCollection } from '@/infrastructure/integrations/firebase/client/firestore/collection.browser.ts'",
+      /app-live-collection-entry/,
+    ],
+    [
+      'app/features/repository/repository/repository-directory.tsx',
+      "import { firestoreCollection } from '@/infrastructure/integrations/firebase/client/firestore/collection.browser.ts'",
+      /app-live-collection-entry/,
+    ],
+    [
       'bootstrap/operations/profile/index.server.ts',
       "export {read} from '../inbox/read.server.ts'",
       /operation-entry-own-scope/,

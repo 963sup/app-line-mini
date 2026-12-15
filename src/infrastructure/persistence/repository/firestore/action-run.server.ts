@@ -1,4 +1,3 @@
-import { markChange } from './mark-change.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import {
@@ -23,7 +22,6 @@ function actionRuns(db: Firestore, repositoryId: string) {
 }
 
 export function recordIssueClosure(db: Firestore, tx: Transaction, trigger: IssueClosed) {
-  markChange(db, tx, trigger.repositoryId, 'actions')
   tx.create(
     actionRuns(db, trigger.repositoryId).doc(trigger.id),
     issueClosureRun(trigger, Date.now()),
@@ -102,6 +100,5 @@ export async function recordClosureAttempt(
   const ref = db.collection('repositoryActionAttempts').doc(attempt.id)
   // A failed client acknowledgement may follow a successful transaction. Never overwrite success.
   if (attempt.outcome === 'delivery-error' && (await tx.get(ref)).exists) return
-  markChange(db, tx, event.repositoryId, 'actions')
   tx.create(ref, { ...attempt, expiresAt: new Date(attempt.startedAt + 30 * 86_400_000) })
 }

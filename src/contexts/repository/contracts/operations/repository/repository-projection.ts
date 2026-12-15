@@ -11,6 +11,7 @@ export const repositoryProjectionFields = {
   addressCenter: v.optional(v.string()),
   description: v.optional(v.string()),
   modifiedAt: v.optional(v.number()),
+  viewGeneration: v.optional(v.string()),
   governanceVersion: v.optional(v.number()),
   summaryOnly: v.optional(v.literal(true)),
   visibility: v.optional(v.object({ visible: v.boolean(), version: v.number() })),

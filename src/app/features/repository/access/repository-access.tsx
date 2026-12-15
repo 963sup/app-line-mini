@@ -1,3 +1,5 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -6,7 +8,7 @@ import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import { repositoryKeys } from '../query-keys'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 
 type Settings = {
   version: number
@@ -62,19 +64,19 @@ export function RepositoryAccessSettings({
   const [teamId, setTeamId] = useState('')
   const scope = repositoryKeys.access(subject, organizationId)
   const key = fixedRepositoryId ? [...scope, fixedRepositoryId, 'team-settings'] : scope
-  const settings = useQuery<Settings>({
+  const settings = useRepository().useView<Settings>('access', {
     queryKey: key,
     enabled: open,
     queryFn: () => post(organizationId, { action: 'inspect', repositoryId: fixedRepositoryId }),
   })
-  const change = useMutation({
+  const change = useRepository().useCommand('access.team', {
     mutationFn: (operation: Change & { expectedVersion: number }) =>
       post(organizationId, operation),
     onSettled: async () => {
       await Promise.all([
-        client.invalidateQueries({ queryKey: scope }),
-        client.invalidateQueries({ queryKey: repositoryKeys.list(subject, organizationId) }),
-        client.invalidateQueries({ queryKey: repositoryKeys.issueScope(subject, organizationId) }),
+        refreshFamilies(client, [scope]),
+        refreshFamilies(client, [repositoryKeys.list(subject, organizationId)]),
+        refreshFamilies(client, [repositoryKeys.issueScope(subject, organizationId)]),
         onAccessChanged?.(),
       ])
     },

@@ -269,3 +269,48 @@ void test('closing an issue supersedes a pending initial community read without 
     client.clear()
   }
 })
+
+void test('one batch of duplicate Issue settlements reads each active source once', async () => {
+  const client = new QueryClient()
+  const scope = ['viewer', 'org', 'repo'] as const
+  let calls = 0
+  const observer = new QueryObserver(client, {
+    queryKey: [...repositoryKeys.issues(...scope), null],
+    initialData: 0,
+    staleTime: Infinity,
+    queryFn: () => ++calls,
+  })
+  const stop = observer.subscribe(() => {})
+  try {
+    await Promise.all([
+      refreshIssue(client, ...scope, 'close'),
+      refreshIssue(client, ...scope, 'close'),
+    ])
+    assert.equal(calls, 1)
+  } finally {
+    stop()
+    client.clear()
+  }
+})
+
+void test('a comment impacts the list and one timeline, preserving unrelated issue and insight reads', async () => {
+  const client = new QueryClient()
+  const scope = ['member', 'org', 'repo'] as const
+  const issues = repositoryKeys.issues(...scope)
+  const keys = [
+    [...issues, null],
+    [...issues, 1],
+    [...issues, 2],
+    repositoryKeys.insight(...scope, 'traffic'),
+  ]
+  try {
+    for (const key of keys) client.setQueryData(key, 0)
+    await refreshIssue(client, ...scope, 'comment', 1)
+    assert.deepEqual(
+      keys.map((queryKey) => client.getQueryState(queryKey)?.isInvalidated),
+      [true, true, false, false],
+    )
+  } finally {
+    client.clear()
+  }
+})

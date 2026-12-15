@@ -1,6 +1,8 @@
-import { activityListOptions } from './activity-queries'
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
+import { activityListOptions } from '../sources/activity'
 import * as m from '@/app/i18n/generated/messages.js'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import { formatDateTime } from '@/app/i18n/formatting'
 import { LogIn, LogOut } from 'lucide-react'
 import { contract } from '../../../../contexts/repository/contracts/operations/activity/repository-activity.contract'
@@ -57,8 +59,11 @@ function AuthorizedCheckIn({
   const client = useQueryClient()
   const locationNotice = useId()
   const [retry, setRetry] = useState<Command>()
-  const query = useQuery(activityListOptions(subject, ownerId, repositoryId, { member: subject }))
-  const change = useMutation({
+  const query = useRepository().useView(
+    'activity',
+    activityListOptions(subject, ownerId, repositoryId, { member: subject }),
+  )
+  const change = useRepository().useCommand('activity.record', {
     async mutationFn(command: Command) {
       const data =
         command.location === undefined ? { ...command, location: await captureLocation() } : command
@@ -73,7 +78,9 @@ function AuthorizedCheckIn({
         result.status === 'forbidden' ||
         result.status === 'unauthenticated'
       )
-        await client.invalidateQueries({ queryKey: repositoryKeys.activityActor(subject) })
+        await refreshFamilies(client, [
+          [...repositoryKeys.activity(subject, ownerId), repositoryId],
+        ])
     },
   })
 

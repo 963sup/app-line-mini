@@ -220,23 +220,11 @@ Project 活動通知尚待指名來源事件、需要採取行動的收件者、
 
 消費 Repository 的 IssueEdited 時，Repository 收件匣針對新提及、非操作者且仍存在、可讀來源的接收者更新同一 Issue Thread；重送不重設旗標。指派版本與內容提及版次分開比較；通知排序時間不倒退。兩種原因皆遵守停收與恢復訂閱的時間界線，並保留儲存狀態。收件匣標示最近來源活動原因，舊資料缺少 reason 時視為 assignment。既有提及與指派消費者保留獨立序列。 [用例](application/event-handlers/inbox/receive-issue-mention.ts) · [驗收](../../../tests/integration/issue-edit-notification.test.ts)
 
-### 協作頁面即時重讀
+### 協作頁面按需重讀
 
-Issue、Discussion、留言與反應及議題關係寫入時，在同一交易更新受影響庫的 `repositories/{repositoryId}/changes/collaboration`，只保存伺服器時間 `changedAt`。這是重讀提示，不作計數、授權或事件歷史。關係變更不複製另一端的資料。
+具名查詢持有當前授權及覆蓋範圍。依[視圖規範](../../../docs/design/repository-reactive-views.md)，本機命令依受影響來源合併重讀，遠端變更透過重新入頁、前景恢復、重連或手動刷新取得。停留期間不保證自動更新。變更通知文件與長等待 RPC 已退役。身分與權限異動仍由獨立帳戶機制處理，所有讀取必須重新驗權。
 
-每個 QueryClient 依身分、來源及文件 ID 共用一個監聽，最後一個讀者離開即關閉。同筆交易影響多個來源時，合併相同查詢鍵的通知。僅採用伺服器確認的快照。全域清單回傳掃描開始時間、目錄及已查詢的庫，包含零筆符合的來源。已知早於掃描的首次通知可略過。
-
-| 閱讀範圍                               | 交易內通知                                                                                 |
-| -------------------------------------- | ------------------------------------------------------------------------------------------ |
-| 議題、討論、貢獻者、依賴、動態         | collaboration                                                                              |
-| 活動概況、社群                         | collaboration 與對應的活動或版本                                                           |
-| 規範、提交、變更頻率、關係網路、衍生庫 | versions 與相關庫 metadata                                                                 |
-| 流量、自動化、簽到                     | traffic、actions、activity 或個人 activityChanges                                          |
-| 全域清單                               | projectDirectoryChanges、repositoryDirectoryChanges 及已掃描庫的 metadata 或 collaboration |
-
-Rules 僅允許符合資格的單一文件讀取。團隊繼承等 Rules 無法證明的權限，以及流量與簽到，由具名操作 repository.insights.awaitChange 在伺服器執行 onSnapshot。每次最長 20 秒，依上一個版本續接，開始及傳回新版本前以現有 IAM 驗權。摘要資格最多可監聽該庫 metadata，無法讀取協作內容。所有內容仍由原查詢驗權。
-
-[授權驗收](../../../tests/integration/repository-change-signal.test.ts) · [雙人同步](../../../tests/e2e/repository-issues.spec.ts)
+[已退役路徑拒絕驗收](../../../tests/integration/repository-change-signal.test.ts) · [雙人重讀](../../../tests/e2e/repository-issues.spec.ts)
 
 ### 協作事件與主動入匣
 

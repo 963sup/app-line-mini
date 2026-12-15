@@ -1,9 +1,11 @@
+import { refreshFamilies } from '../sync'
+import { useRepository } from '../use-repository'
 import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { failureText } from '@/app/feedback/failure-text'
 import { RepositoryMarkdown } from '../repository-markdown'
-import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { queryOptions, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
@@ -42,7 +44,7 @@ export function RepositoryWiki({
   canWrite: boolean
   renderPage: (slug: string, label: string, version?: number) => ReactNode
 }) {
-  const query = useQuery(wikiOptions(scope, slug, version))
+  const query = useRepository().useView('wiki', wikiOptions(scope, slug, version))
   if (query.isPending) return <p role="status">{m.loading_wiki()}</p>
   if (query.isError)
     return (
@@ -114,12 +116,12 @@ function WikiForm({
   const cache = useQueryClient()
   const [content, setContent] = useState(current?.content ?? '')
   const [preview, setPreview] = useState(false)
-  const mutation = useMutation({
+  const mutation = useRepository().useCommand('wiki.write', {
     mutationFn: async (edit: WikiEdit) => {
       const result = await reviseWiki({ data: { ...scope, ...edit } })
       if (result.status !== 'ok') throw result
     },
-    onSuccess: () => cache.invalidateQueries({ queryKey: wikiKey(scope) }),
+    onSuccess: () => refreshFamilies(cache, [wikiKey(scope)]),
   })
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -189,14 +191,14 @@ function RenameWiki({
   pathVersion: number
 }) {
   const cache = useQueryClient()
-  const mutation = useMutation({
+  const mutation = useRepository().useCommand('wiki.edit', {
     mutationFn: async (newSlug: string) => {
       const result = await renameWiki({
         data: { ...scope, slug, newSlug, expectedPathVersion: pathVersion },
       })
       if (result.status !== 'ok') throw result
     },
-    onSuccess: () => cache.invalidateQueries({ queryKey: wikiKey(scope) }),
+    onSuccess: () => refreshFamilies(cache, [wikiKey(scope)]),
   })
   return (
     <form

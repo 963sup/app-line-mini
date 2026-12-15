@@ -6,6 +6,8 @@ import { GitBranch, History } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   RepositoryCheckInButtons,
+  RepositoryProvider,
+  RepositoryRefresh,
   RepositoryStar,
   RepositoryVersionBar,
   RepositoryVisit,
@@ -101,7 +103,18 @@ function RepositoryShell({
   if (!entry) return <p role="status">{m.repository_unavailable()}</p>
 
   return (
-    <>
+    <RepositoryProvider
+      authorizedAt={query.dataUpdatedAt}
+      revalidate={() => void query.refetch()}
+      scope={{
+        subject,
+        ownerId,
+        repositoryId,
+        generation: entry.viewGeneration,
+        role: entry.collaborationRole,
+        canManage,
+      }}
+    >
       {visit && (
         <Suspense fallback={null}>
           <RepositoryVisit
@@ -143,6 +156,7 @@ function RepositoryShell({
             archived={entry.archived === true}
           />
           <div className="flex items-center justify-end gap-1 max-sm:min-w-29 sm:gap-2">
+            <RepositoryRefresh directoryReadAt={query.dataUpdatedAt} />
             <RepositoryStar subject={subject} repositoryId={repositoryId} />
             <Suspense fallback={null}>
               <RepositoryWatch subject={subject} repositoryId={repositoryId} />
@@ -217,6 +231,6 @@ function RepositoryShell({
         {sectionNavigation}
         <div className="repository-content grid min-w-0 gap-4">{children}</div>
       </RepositoryPageContext.Provider>
-    </>
+    </RepositoryProvider>
   )
 }

@@ -28,11 +28,11 @@ export function ProfileRepositories({
         </Button>
       </p>
     )
-  const entries = query.data?.repositories
+  const entries = query.data.repositories
   return (
     <>
-      {query.data?.canCreate && manageLink}
-      {entries?.length ? (
+      {query.data.canCreate && manageLink}
+      {entries.length ? (
         <ul>
           {entries.map((repo) => (
             <li key={repo.id}>{renderLink(repo)}</li>

@@ -11,10 +11,8 @@ import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
 import { useId, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm, useStore } from '@tanstack/react-form'
-import { refreshIssue } from './refresh-issue'
-import { writeIssue } from './issue-queries'
+import { useRepository } from '../use-repository'
 
 export function IssueCreateForm({
   subject,
@@ -27,24 +25,27 @@ export function IssueCreateForm({
   repositoryId: string
   renderMentionPicker?: (insert: (id: string) => void) => ReactNode
 }) {
-  const client = useQueryClient()
+  const repository = useRepository()
   const [createOpen, setCreateOpen] = useState(false)
   const createTrigger = useRef<HTMLButtonElement>(null)
   const draftId = useId()
   const [requestId, setRequestId] = useState(() => crypto.randomUUID())
-  const create = useMutation({
+  const create = useRepository().useCommand('issue.create', {
     mutationFn: (draft: { requestId: string; title: string; body: string }) =>
-      writeIssue(subject, ownerId, repositoryId, {
-        action: 'create',
-        ...draft,
-      }),
+      repository.execute(
+        repository.commands.issue,
+        { subject, ownerId, repositoryId },
+        {
+          action: 'create',
+          ...draft,
+        },
+      ),
     onSuccess: () => {
       draft.reset()
       setCreateOpen(false)
       createTrigger.current?.focus()
       setRequestId(crypto.randomUUID())
     },
-    onSettled: () => refreshIssue(client, subject, ownerId, repositoryId, 'create'),
   })
   const draft = useForm({
     defaultValues: { title: '', body: '' },

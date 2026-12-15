@@ -7,7 +7,9 @@ import { resourceListKey } from '../query-keys'
 export function useGlobalResourcePage(subject: string, view: ResourceView, cursor?: string) {
   const key = resourceListKey(subject, view, cursor)
   const query = useQuery({
-    staleTime: 1000,
+    staleTime: 0,
+    refetchOnWindowFocus: 'always',
+    refetchOnReconnect: 'always',
     queryKey: key,
     queryFn: async ({ signal }) => {
       const result = await run({ data: { subject, ...view, cursor }, signal })
@@ -15,5 +17,5 @@ export function useGlobalResourcePage(subject: string, view: ResourceView, curso
       return result
     },
   })
-  return { query, key }
+  return query
 }

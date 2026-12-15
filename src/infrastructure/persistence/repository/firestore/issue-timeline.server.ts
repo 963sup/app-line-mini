@@ -1,3 +1,4 @@
+import { readCompleteView } from './read-complete-view.server.ts'
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
 import type {
   IssueLocalTimelineChange,
@@ -28,7 +29,8 @@ export async function readIssueTimeline(
   issue: DocumentReference,
   repositoryId: string,
 ): Promise<Array<IssueTimelineEvent>> {
-  const rows = await tx.get(
+  const rows = await readCompleteView(
+    tx,
     issue.collection('issueTimeline').where('repositoryId', '==', repositoryId),
   )
   return rows.docs.flatMap((doc) => {

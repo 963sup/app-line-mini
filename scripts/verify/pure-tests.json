@@ -86,6 +86,7 @@
   "tests/integration/ui-boundaries.test.ts",
   "tests/integration/verification.test.mjs",
   "tests/organization-visibility.test.ts",
+  "tests/repository-views.test.ts",
   "tests/rich-menu-publish.test.ts",
   "tests/workspace-query-scopes.test.ts"
 ]

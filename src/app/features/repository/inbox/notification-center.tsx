@@ -1,6 +1,6 @@
+import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ComponentProps, ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
@@ -49,11 +49,11 @@ export function NotificationCenter({
   pendingInvitations?: ReactNode
 }) {
   const settings = useNotificationPreferences(subject)
-  const summary = useQuery({
+  const summary = useRepository().useView('notifications', {
     ...inboxOptions(subject, { overview: 'repositories' }),
     enabled: filters.panel !== 'invitations',
   })
-  const subscriptions = useQuery({
+  const subscriptions = useRepository().useView('notifications', {
     ...inboxOptions(subject, { overview: 'subscriptions' }),
     enabled: filters.panel === 'subscriptions',
   })
