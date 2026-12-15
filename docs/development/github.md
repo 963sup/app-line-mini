@@ -1,6 +1,6 @@
 # GitHub
 
-用 GitHub 查閱遠端提交、議題、PR、檢查結果與工作流程。專案連線至 GitHub 官方遠端 MCP，憑證來自 `GITHUB_PAT_TOKEN`。可用工具取決於服務回傳與身分權限。
+在 Upstash Box 以既有 Git 連線抓取和推送提交。查閱議題、PR 與工作流程時，使用已授權的 GitHub 工具。遠端 MCP 的可用權限以實際查詢結果為準。
 
 ## CI 責任邊界
 
