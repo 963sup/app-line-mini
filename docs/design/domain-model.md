@@ -1,32 +1,16 @@
 # 組織治理、資源管理與協作領域模型
 
-**狀態** · 候選領域模型。「現行」依各 [Context](../../src/contexts/README.md) 章程與來源契約整理，「GitHub」是外部參考，其餘為候選設計。現行規則以來源章程為準。第 21.5 節列出 GitHub 依據，第 21.6 節指向專案來源。
+**狀態** · 候選領域模型。「現行」依[領域文件索引](../../src/contexts/README.md#領域文件閱讀索引)中的章程與來源契約整理，「GitHub」是外部參考，其餘為候選設計。第 21.5 節列出 GitHub 依據，第 21.6 節指向專案來源。
 
 本文用企業、公司、部門對應 Account 的企業（Enterprise）、組織（Organization）、團隊（Team）。「股份有限公司」與「有限公司」是產品情境用語，法人類型本身無法決定管轄或授權。工作場所（Repository，儲存庫）承載工作事項（Issue）。專案（Project）參考 GitHub Projects v2，負責跨工作場所規劃與追蹤。
 
-**快速索引** · 先讀目標章節，查關係看第 18 章，核對規則看第 21 章。
+依問題選讀相關章節。
 
-- [1. 身分與帳號](#1-身分帳號與個人檔案identity--profile)
-- [2. 部門與繼承](#2-組織與部門結構organizational-structure)
-- [3. 成員資格](#3-成員資格與隸屬關係membership)
-- [4. 申請與邀請](#4-加入申請邀請與成員管理membership-management)
-- [5. 資源所有權](#5-資源與所有權resource--ownership)
-- [6. 生命週期](#6-資源與帳號生命週期lifecycle)
-- [7. 角色與協作身分](#7-角色與協作身分roles--collaborators)
-- [8. 權限分級](#8-權限與角色配置role--permission)
-- [9. 實際存取權](#9-授權範圍與實際存取權authorization--access)
-- [10. 可見性與治理](#10-可見性與治理visibility--governance)
-- [11. 參與與指派](#11-工作參與與指派participation--assignment)
-- [12. 工作事項與結案](#12-工作事項與狀態issue-management)
-- [13. 拆解與相依](#13-工作拆解與相依關係issue-relationships)
-- [14. Projects v2 項目與檢視](#14-專案與專案項目github-projects-v2)
-- [15. 專案授權](#15-專案授權project-access)
-- [16. 討論與管理](#16-討論與內容管理discussion--moderation)
-- [17. 訂閱與通知](#17-通知訂閱與收件匣notification--inbox)
-- [18. 資料關係](#18-核心資料關係data-relationships)
-- [19. 概念區隔](#19-核心語意與概念區隔core-semantics)
-- [20. 核心問題](#20-核心問題core-questions)
-- [21. 業務規則與來源](#21-核心業務規則business-rules)
+- [身分與組織](#1-身分帳號與個人檔案identity--profile)（1–4）涵蓋帳號、部門、成員與邀請。
+- [資源與授權](#5-資源與所有權resource--ownership)（5–10）涵蓋歸屬、生命週期、角色與實際存取。
+- [工作協作](#11-工作參與與指派participation--assignment)（11–17）涵蓋工作事項、專案、討論與通知。
+- [關係與語意](#18-核心資料關係data-relationships)（18–20）整理資料關係、概念差異與待答問題。
+- [業務規則與來源](#21-核心業務規則business-rules)（21）區分現行契約與外部參考。
 
 ## 1. 身分、帳號與個人檔案（Identity & Profile）
 
@@ -784,8 +768,8 @@ GitHub 討論屬於一個分類。分類組織主題，討論形式（Discussion
 
 ### 21.6 專案現行依據
 
-- Account（第 1–4 章） · [章程](../../src/contexts/account/CONTEXT.md)、[詞彙](../../src/contexts/account/language.md)、[直接名冊與部門連結](../../src/contexts/account/model.md)
-- IAM（第 2–4、7–10、15 章） · [章程](../../src/contexts/iam/CONTEXT.md)、[詞彙](../../src/contexts/iam/language.md)、[資格計算](../../src/contexts/iam/model.md#資格計算)、[邀請與核銷](../../src/contexts/iam/model.md#邀請與核銷)、[邀請與外部協作分類驗收](../../tests/integration/access-invitations.test.ts)
-- Repository（第 5–6、11–13、16 章） · [章程](../../src/contexts/repository/CONTEXT.md)、[詞彙](../../src/contexts/repository/language.md)、[指派與結案](../../src/contexts/repository/domain/issue/issue.ts)、[關係圖](../../src/contexts/repository/domain/issue-relation-graph/relations.ts)
-- Project（第 14–15 章） · [章程](../../src/contexts/project/CONTEXT.md)、[詞彙](../../src/contexts/project/language.md)、[收錄與草稿轉正](../../src/contexts/project/domain/project-item/README.md)
+- Account（第 1–4 章） · [直接名冊與部門連結](../../src/contexts/account/model.md)
+- IAM（第 2–4、7–10、15 章） · [資格計算](../../src/contexts/iam/model.md#資格計算)、[邀請與核銷](../../src/contexts/iam/model.md#邀請與核銷)、[邀請與外部協作分類驗收](../../tests/integration/access-invitations.test.ts)
+- Repository（第 5–6、11–13、16 章） · [指派與結案](../../src/contexts/repository/domain/issue/issue.ts)、[關係圖](../../src/contexts/repository/domain/issue-relation-graph/relations.ts)
+- Project（第 14–15 章） · [收錄與草稿轉正](../../src/contexts/project/domain/project-item/README.md)
 - Repository 收件匣（第 17 章） · [訂閱與派送](../../src/contexts/repository/CONTEXT.md#訂閱與派送)、[通知串狀態與驗收](notification-threads.md)

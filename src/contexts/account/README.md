@@ -1,34 +1,16 @@
 # Account 開發導覽
 
-帳戶身分、Membership、直接 Owner、Team 與個人資料的來源；IAM 消費帳戶事實判斷有效資格。
-
-**責任邊界：** 資源歸屬由 Repository、Project 持有；有效授權由 IAM 評估。
+Account 管理帳戶身分、成員名冊、直接 Owner、Team 與個人資料。資源歸屬由 Repository、Project 持有；有效授權由 IAM 評估。
 
 ## 程式安置
 
-| 位置                                          | 責任                          |
-| --------------------------------------------- | ----------------------------- |
-| [domain/group-binding](domain/group-binding/) | LINE 群組配對、在席及能力窗口 |
-| [domain/user](domain/user/)                   | 自然人帳戶模型                |
-| [domain/username](domain/username/)           | 全平台名稱與改名收據          |
-| [domain/enterprise](domain/enterprise/)       | 企業治理根                    |
-| [domain/organization](domain/organization/)   | 組織治理根及歸附事實          |
-| [domain/achievement](domain/achievement/)     | 個人成就                      |
-| [domain/follow](domain/follow/)               | 追蹤關係                      |
-| [domain/gist](domain/gist/)                   | 個人 Gist                     |
-| [domain/identity](domain/identity/)           | LINE 身分對應                 |
-| [domain/ownership](domain/ownership/)         | 共用治理、名冊及直接 Owner    |
-| [domain/profile](domain/profile/)             | 個人資料與狀態                |
-| [domain/sponsors](domain/sponsors/)           | 贊助頁與收藏                  |
-| [domain/team](domain/team/)                   | 團隊及企業歸附                |
+- 登入與註冊先區分自然人帳戶（`user`）、LINE 身分（`identity`）與公開名稱（`username`）。
+- 調整成員資格時，從 `ownership` 核對直接 Owner 和名冊，再查 `enterprise`、`organization` 與 `team` 的歸附關係。群組配對與在席狀態由 `group-binding` 管理。
+- 個人資料、追蹤、Gist、贊助、成就與提醒分別由 `profile`、`follow`、`gist`、`sponsors`、`achievement`、`reminder` 管理。
 
 ## 公開入口
 
-[index.ts](contracts/index.ts) · [client.ts](contracts/client.ts) · [application.ts](contracts/application.ts) · [persistence.ts](contracts/persistence.ts) · [operations](contracts/operations/)
-
-## 開發路徑與驗收
-
-[操作與驗收](ports.md) · [刪除帳戶與重試身分清理](../../../tests/integration/resource-lifecycle.test.ts)。
+[公開契約](contracts/) · [操作與驗收](ports.md) · [刪除帳戶與重試身分清理](../../../tests/integration/resource-lifecycle.test.ts)。
 
 ## 公開網址
 
