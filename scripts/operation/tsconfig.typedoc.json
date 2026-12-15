@@ -1,8 +1,0 @@
-{
-  "extends": "../../tsconfig.json",
-  "compilerOptions": {
-    "types": [],
-    "tsBuildInfoFile": "../../.data/docs/operation.tsbuildinfo"
-  },
-  "include": ["../../src/core/operation/contract.ts"]
-}

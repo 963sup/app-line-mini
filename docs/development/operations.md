@@ -16,10 +16,6 @@ Operation 表示操作者對業務資源的一個意圖，由擁有該用例與�
 
 LINE 群組操作另查[交互入口對照](../design/line-group-interaction.md#交互入口與驗收)、[管理者操作](line-group-integration.md#使用者操作)及[Conversation 政策、摘要與重試](line-conversation.md)。
 
-## 型別參考
-
-執行 `pnpm docs:reference`，TypeDoc 會依 [Operation 公開契約](../../src/core/operation/contract.ts) 與 TSDoc 重建 `.data/docs/operation/`。從 `index.md` 查閱型別、函式和來源連結。該目錄只存生成檔，不提交。CI 執行 `pnpm check:api-docs` 時也會在暫存目錄驗證文件生成。文件工具使用相容的 TypeScript 編譯器，專案型別仍由 `pnpm typecheck` 驗收。
-
 ## 傳輸選擇與責任
 
 | 選擇              | 決策依據與驗收                                                                                                                                        |

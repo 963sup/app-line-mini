@@ -9,7 +9,7 @@ Scripts 將開發意圖轉換為可重複執行的命令；不持有產品業務
 | [check/](check/)         | 環境就緒診斷與共用 Git 格式選檔；僅明確 `--write` 修復格式               |
 | [dev/](dev/)             | 按需環境初始化、本機服務、Worker 及程序生命週期；LINE 真機模式須另行授權 |
 | [verify/](verify/)       | Node 測試分組與清冊                                                      |
-| [operation/](operation/) | Operation scaffold、契約、型別參考及 API 路由表                               |
+| [operation/](operation/) | Operation scaffold、契約及 API 路由表                               |
 | [line/](line/)           | 具名 Rich Menu 維運入口                                                  |
 
 原生 CLI 能直接完成的工作留在 package.json。測試與斷言留在 tests 或來源 Context，fixture、seed 與模擬器留在 mocks，產品 Adapter 留在 src。正式 Runtime 不依賴 scripts。禁止新增通用任務框架或未核准生成器。

@@ -13,16 +13,11 @@ overrides:
   '@microsoft/api-extractor>minimatch': ^3.1.4
   '@microsoft/api-extractor>lodash': ^4.18.1
   '@microsoft/tsdoc-config>ajv': ^8.18.0
-  'typedoc>minimatch': ^11.0.8
   '@vue/language-core>minimatch': ^11.0.8
   '@rushstack/node-core-library>ajv': ^8.18.0
   '@tanstack/cli>zod': 4.6.7
   '@tanstack/create>zod': 4.6.7
 packageExtensions:
-  # TypeDoc requires the JS compiler API. Keep the application on native TypeScript.
-  '@tanstack/typedoc-config@0.3.5':
-    dependencies:
-      typescript: 5.9.3
   # Keep the existing TanStack devtools WASM binding on its original peer
   # versions instead of inheriting Knip's newer prerelease WASM runtime.
   '@oxc-parser/binding-wasm32-wasi@0.120.0':
