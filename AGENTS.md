@@ -63,8 +63,8 @@
 
 ## Scope and execution
 
-- **MUST** Connect to Upstash Box `tanstack-no-repo-v3-medium` (ID `becoming-serval-58988`) for development. Use another authorized environment only when evidence for the same task shows it is faster and more efficient. Report the comparison, including setup time and resource use.
-- **MUST NOT** Delete, reset or replace the designated Box without explicit authorization.
+- **MUST** Connect to Upstash Box `tanstack-work-v4-browser-medium` (ID `patient-chow-02803`) for development. Use another authorized environment only when evidence for the same task shows it is faster and more efficient. Report the comparison, including setup time and resource use.
+- **MUST NOT** Delete, reset or replace the designated Box or the previous Box (`becoming-serval-58988`) without explicit authorization.
 
 - **MUST** Read applicable instructions along target paths even when editing from root. Use source charters for business rules, [src rules](src/AGENTS.md) for placement and the [task index](docs/development/README.md#任務路由矩陣) for tools. Record approved decisions and unresolved activation conditions once at their source. Keep history and rationale in Git.
 - **MUST** Distinguish target, migration and verified state; resolve conflicts via source ownership, explicit authorization, current charters, rules, matrices and Git history.
