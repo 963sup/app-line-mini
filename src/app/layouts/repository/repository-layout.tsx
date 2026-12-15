@@ -182,13 +182,6 @@ function RepositoryShell({
             )}
           />
         </Suspense>
-        <Link
-          className="w-fit text-sm underline underline-offset-4"
-          to="/repositories/$ownerId/$repositoryId/location"
-          params={{ ownerId, repositoryId }}
-        >
-          {m.repository_location()}
-        </Link>
         {entry.address && (
           <p className="text-sm text-muted-foreground">{m.address({ address: entry.address })}</p>
         )}

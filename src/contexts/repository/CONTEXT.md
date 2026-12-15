@@ -76,7 +76,7 @@ Repository 可保存一個選填地址。管理者在「設定 → 地址與座�
 
 ### Repository Location
 
-從庫頁首開啟「儲存庫位置」。[位置查詢](application/queries/location/read-location.ts)以目前庫為 A，從使用者可讀的個人或組織庫選擇 B。伺服器在同一唯讀交易驗證兩端的 Owner 與完整讀權。公開或僅摘要權限不能查詢。交易結束才呼叫外部服務。查詢不會建立 Workflow、寫入打卡位置或修改圍籬。
+「儲存庫位置」保留獨立頁面。[位置查詢](application/queries/location/read-location.ts)以目前庫為 A，從使用者可讀的個人或組織庫選擇 B。伺服器在同一唯讀交易驗證兩端的 Owner 與完整讀權。公開或僅摘要權限不能查詢。交易結束才呼叫外部服務。查詢不會建立 Workflow、寫入打卡位置或修改圍籬。
 
 - [位置規則](domain/location/location.ts)優先採用已確認座標，兼容地址欄直接保存的經緯度。測距需要座標或氣象無法辨識縣市時，純文字地址交由 Google Geocoding 尋找唯一且完整的結果。Google Static Maps 使用兩端座標，地圖失敗仍可顯示球面直線距離。結果以公里表示，打卡換算成公尺。
 - 開啟位置頁即依地址辨識縣市。有座標且地址未指明縣市時，以 Google Geocoding 反查臺灣行政區。中央氣象署只接收縣市。無法唯一判定時不預設地點。外部服務需設定 CWA_API_KEY、GOOGLE_MAPS_API_KEY（Geocoding、Static Maps），互動式選址另用 VITE_GOOGLE_MAPS_BROWSER_KEY。
