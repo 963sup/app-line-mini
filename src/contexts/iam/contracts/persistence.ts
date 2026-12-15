@@ -14,8 +14,9 @@ export {
   canReadPublicRepositorySummary,
   canReadRepository,
   effectiveRepositoryPermission,
+  type EffectiveRepositoryPermission,
   repositoryTeamIncarnations,
-} from '../domain/authorization/can-read-repository.ts'
+} from '../domain/authorization/repository-permission.ts'
 export {
   evaluateResourceOwnerAccess,
   effectiveMembership,

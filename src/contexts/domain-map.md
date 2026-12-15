@@ -138,7 +138,7 @@ Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Va
 | Lifecycle、Revision、Generation | Lifecycle 描述合法狀態與轉移；Revision 描述同一事實的競爭版本；Generation 區隔不同歸屬或身分世代。三者依來源規則獨立判定。                                            |
 | Reference、Intent               | Reference 以來源認可的穩定身分定位資源或固定版次；Intent 表示具名業務決定及其重送身分，不等同傳輸請求或技術執行嘗試。                                                 |
 
-實作使用 [IAM 名稱空間政策](iam/domain/authorization/effective-owner.ts) 及[來源 Repository 權限](iam/domain/authorization/can-read-repository.ts)。Bootstrap 載入 Account 名冊及資源事實，交易內按來源契約重驗。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[Project 章程](project/CONTEXT.md)
+實作使用 [IAM 名稱空間政策](iam/domain/authorization/effective-owner.ts) 及[來源 Repository 權限](iam/domain/authorization/repository-permission.ts)。Bootstrap 載入 Account 名冊及資源事實，交易內按來源契約重驗。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[Project 章程](project/CONTEXT.md)
 
 ### Resource Scope 與 Business Capability
 

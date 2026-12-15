@@ -63,6 +63,7 @@ export function canReadPublicRepositorySummary(repository: Pick<RepositoryAccess
   return repository.visibility?.visible === true
 }
 
+/** 依目前的庫與帳戶快照計算角色來源及操作資格。摘要授權不提供完整庫讀權。 */
 export function effectiveRepositoryPermission(
   repository: RepositoryAccess,
   subject: string,
@@ -118,6 +119,9 @@ export function effectiveRepositoryPermission(
       sources.some((s) => s.source === 'direct'),
   }
 }
+
+/** 單次判定的結果。角色與可執行操作可能因封存而不同，來源異動後須重新計算。 */
+export type EffectiveRepositoryPermission = ReturnType<typeof effectiveRepositoryPermission>
 
 /**
  * 以同一份當前授權事實判斷完整庫讀權。摘要讀權由摘要查詢另行判斷。

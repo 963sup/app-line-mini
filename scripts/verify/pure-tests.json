@@ -19,7 +19,7 @@
   "src/contexts/iam/tests/application/membership/change-owner-eligibility.test.ts",
   "src/contexts/iam/tests/application/membership/change-team-membership.test.ts",
   "src/contexts/iam/tests/domain/authorization/can-read-account.test.ts",
-  "src/contexts/iam/tests/domain/authorization/can-read-repository.test.ts",
+  "src/contexts/iam/tests/domain/authorization/repository-permission.test.ts",
   "src/contexts/account/tests/domain/group-binding/group-time.test.ts",
   "src/contexts/repository/tests/application/inbox/read-inbox.test.ts",
   "src/contexts/repository/tests/application/inbox/set-notice-state.test.ts",
