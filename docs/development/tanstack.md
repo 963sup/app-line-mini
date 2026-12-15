@@ -94,7 +94,7 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 
 ## TanStack Source MCP
 
-遇到 Router、Start 或其他 TanStack 套件的版本差異，或需要確認上游實作時，使用 `tanstack-source`。按需查 [Intent](#intent)，從 [鎖檔](../../pnpm-lock.yaml) 取得實際版本。MCP 端點由 [專案設定](../../.codex/config.toml) 提供。
+先從[鎖檔](../../pnpm-lock.yaml)確認版本，查閱已安裝的套件與 [Intent](#intent)。需要查證上游實作時，以 `codex -c 'mcp_servers.tanstack-source.enabled=true'` [按需啟用 MCP](codex.md#mcp-按需啟用)。連線須有有效的 Source 授權。
 
 1. 以 MCP 服務當前的 `tools/list` 確認可用工具與欄位。查詢帶入套件名、實際版本和公開 API，例如查 `@tanstack/react-start` 的 `createServerFn` 中介層如何執行。
 2. 核對回傳的來源路徑及版本或提交。若結果沒有版本或目前會話需要登入，先用鎖定套件的 src、匯出及型別查證，再用 TanStack CLI 或相符的發布標籤補足。

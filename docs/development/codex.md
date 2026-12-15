@@ -56,13 +56,13 @@
 
 Codex CLI 只載入已信任專案的[共用設定](../../.codex/config.toml)。在使用者設定中只信任已審查的儲存庫絕對路徑。從專案根目錄執行 `codex mcp list` 檢查有效設定，另以工具清單或授權查詢確認連線。
 
-專案預設只啟用 `openai-docs` 與 `tanstack-source`。每個按需服務各用一次 `-c`，只影響本次工作階段。
+專案預設只啟用 `openai-docs`。每個按需服務各用一次 `-c`，只影響本次工作階段。
 
 ```sh
 codex -c 'mcp_servers.github.enabled=true' -c 'mcp_servers.context7.enabled=true'
 ```
 
-只需其中一項時保留對應參數。其他按需服務可將名稱換成 `firebase`、`shadcn`、`repomix` 或 `graphify`。Graphify 須先備妥 `uv` 與對應版本的圖譜。開關僅控制 MCP，不影響 CLI、Emulator 或 CI。
+只需其中一項時保留對應參數。其他按需服務可將名稱換成 `tanstack-source`、`firebase`、`shadcn`、`repomix` 或 `graphify`。Graphify 須先備妥 `uv` 與對應版本的圖譜。開關僅控制 MCP，不影響 CLI、Emulator 或 CI。
 
 ## 執行與觀察
 

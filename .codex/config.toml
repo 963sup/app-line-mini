@@ -10,6 +10,7 @@ enabled = true
 model_async_compact_threshold_percent = 90
 
 [mcp_servers.tanstack-source]
+enabled = false
 url = "https://source.tanstack.com/mcp"
 
 [mcp_servers.google-developer-knowledge]
