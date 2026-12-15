@@ -6,7 +6,7 @@ import { firestoreProjects } from '../../src/bootstrap/dependencies/project/fire
 import { firestoreRepositoryContentPage } from '../../src/bootstrap/dependencies/repository/firestore/resource-page.server.ts'
 import { listGlobalResources } from '../../src/bootstrap/operations/account/all/directory-page.server.ts'
 
-test('子團隊繼承祖先庫角色，解除父子關係後清單、分頁與單庫同步撤權', async (t) => {
+void test('子團隊繼承祖先庫角色，解除父子關係後清單、分頁與單庫同步撤權', async (t) => {
   const db = firestoreTest(t)
   const repos = firestoreRepositories(db)
   const ownerId = 'organization:ops'
@@ -55,7 +55,7 @@ test('子團隊繼承祖先庫角色，解除父子關係後清單、分頁與�
   }
 })
 
-test('來源分頁維持現行 Team、摘要、內容與 Owner 授權', async (t) => {
+void test('來源分頁維持現行 Team、摘要、內容與 Owner 授權', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   await Promise.all([
@@ -138,12 +138,13 @@ test('來源分頁維持現行 Team、摘要、內容與 Owner 授權', async (t
     listGlobalResources(
       { subject: 'member', kind },
       {
-        memberships: async () => [
-          { id: 'organization:a', name: 'A' },
-          { id: 'organization:b', name: 'B' },
-        ],
-        directlyGrantedRepositories: repositories.listDirectlyAccessible,
-        repositories: repositories.summaryPage,
+        memberships: () =>
+          Promise.resolve([
+            { id: 'organization:a', name: 'A' },
+            { id: 'organization:b', name: 'B' },
+          ]),
+        directlyGrantedRepositories: repositories.listDirectlyAccessible.bind(repositories),
+        repositories: repositories.summaryPage.bind(repositories),
         projects: (owner, subject, page) => projects.summaries(owner, subject, page),
         content: (input) => firestoreRepositoryContentPage(db, input),
         onUnavailable: (error) => {
@@ -198,7 +199,7 @@ test('來源分頁維持現行 Team、摘要、內容與 Owner 授權', async (t
   )
 })
 
-test('physical document continuation survives empty filtered pages and legacy key lookup', async (t) => {
+void test('physical document continuation survives empty filtered pages and legacy key lookup', async (t) => {
   const { createHash } = await import('node:crypto')
   const { runFirestoreTransaction } =
     await import('../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts')
@@ -249,7 +250,7 @@ test('physical document continuation survives empty filtered pages and legacy ke
     runFirestoreTransaction(db, (tx) => listUserTasks(db, tx, 'user', cursor), { readOnly: true })
   const first = await read()
   assert.deepEqual(first, { records: [], nextCursor: 'a24' })
-  assert.deepEqual(await read(first.nextCursor!), {
+  assert.deepEqual(await read(first.nextCursor), {
     records: [{ id: 'b', title: 'Visible' }],
     nextCursor: null,
   })
@@ -269,5 +270,5 @@ test('physical document continuation survives empty filtered pages and legacy ke
   const page = await generation()
   assert.equal(page.records.length, 25)
   assert.equal(page.nextCursor, 'g24')
-  assert.deepEqual(await generation(page.nextCursor!), { records: ['g25'], nextCursor: null })
+  assert.deepEqual(await generation(page.nextCursor), { records: ['g25'], nextCursor: null })
 })

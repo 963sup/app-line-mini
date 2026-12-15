@@ -11,7 +11,7 @@ export function GeolocationTool() {
   const [result, setResult] = useState<Result>({ state: 'idle' })
 
   function locate() {
-    if (!window.isSecureContext || !navigator.geolocation) {
+    if (!window.isSecureContext || !('geolocation' in navigator)) {
       setResult({
         state: 'error',
         message: window.isSecureContext

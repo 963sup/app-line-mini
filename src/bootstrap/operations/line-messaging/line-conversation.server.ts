@@ -6,24 +6,26 @@ import {
 import { principalForLineAccount } from '../account/principal.server.ts'
 import { randomUUID } from 'node:crypto'
 import {
-  readConversationReviewInbox,
-  readConversationTools,
-  prepareConversationOperation,
-  continueConversationOperation,
+  authorizeAttachmentArchive,
+  collectConversationBatch,
   commitConversationSummary,
+  continueConversationOperation,
+  extractPendingCandidates,
   permitsConversationPolicy,
   permitsConversationScope,
-  collectConversationBatch,
   prepareConversationBatches,
-  authorizeAttachmentArchive,
-  extractPendingCandidates,
+  prepareConversationOperation,
   processConversationSources,
-  type ConversationSourceStore,
+  readConversationReviewInbox,
+  readConversationTools,
   summarizeConversation,
-  type Conversation,
-  type ConversationEvent,
-  type ConversationInput,
-  type Tool,
+} from '../../../contexts/content/contracts/application.ts'
+import type {
+  Conversation,
+  ConversationEvent,
+  ConversationInput,
+  ConversationSourceStore,
+  Tool,
 } from '../../../contexts/content/contracts/application.ts'
 import { downloadConversationContent } from '../../../infrastructure/integrations/line/messaging/group/conversation-content.server.ts'
 import { parseConversationMedia } from '../../../infrastructure/integrations/openai/conversation-media.server.ts'
@@ -36,8 +38,8 @@ import {
   withFirestoreTransactionScope,
 } from '../../../infrastructure/index.server.ts'
 import {
-  conversations,
   conversationLocations,
+  conversations,
 } from '../../../infrastructure/persistence/content/firestore/conversation.server.ts'
 import { summarizeWithOpenAI } from '../../../infrastructure/integrations/openai/conversation-summary.server.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
@@ -72,7 +74,7 @@ export async function conversationPermitted(
 async function collectBatch(
   destination: string,
   groupId: string,
-  events: ConversationEvent[],
+  events: Array<ConversationEvent>,
   db: ReturnType<typeof adminFirestore>,
 ) {
   return db.runTransaction((tx) =>
@@ -97,7 +99,7 @@ async function collectBatch(
 /** 同批的收回與收集先提交，供應商故障也不能阻止同批後續來源的失效。 */
 export async function collectConversationEvents(
   destination: string,
-  events: { groupId: string; event: ConversationEvent }[],
+  events: Array<{ groupId: string; event: ConversationEvent }>,
   db = adminFirestore(),
 ) {
   return prepareConversationBatches(events, {
@@ -242,7 +244,7 @@ export async function operateConversation(
               summary,
               input.action === 'conversation-ask',
               {
-                permitted: (record) => conversationPermitted(scope, groupId, record),
+                permitted: (inputRecord) => conversationPermitted(scope, groupId, inputRecord),
                 actorHasBinding: async () =>
                   !!(await activeBinding(scope, resource, groupId, subject)),
                 save: (next) => store.save(tx, next),
@@ -290,10 +292,10 @@ async function conversationRows<T>(
   project: (
     record: Conversation,
     location: { destination: string; groupId: string },
-    tools?: Tool[],
-  ) => T[],
+    tools?: Array<Tool>,
+  ) => Array<T>,
 ) {
-  const rows: T[] = []
+  const rows: Array<T> = []
   // 每頁的授權交易完成後才讀下一頁，維持原回應順序及完整性。
   for await (const locations of conversationLocations(db, subject, state)) {
     const batches = await Promise.all(

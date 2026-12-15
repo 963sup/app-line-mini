@@ -1,5 +1,5 @@
 /** Identifies a resource in the namespace defined by its source contract. */
-export type ResourceRef<Kind extends string> = { kind: Kind; id: string }
+export type ResourceRef<TKind extends string> = { kind: TKind; id: string }
 
 /** Compares identities within the same source namespace. */
 export function sameResourceRef(left: ResourceRef<string>, right: ResourceRef<string>) {

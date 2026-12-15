@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
 import { validBranchName } from '../../../domain/branches/branch.ts'
+
 const scope = {
   subject: id,
   ownerId: id,

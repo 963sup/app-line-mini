@@ -10,7 +10,7 @@ export function permitsIssueRelation(
   subIssue: boolean,
 ) {
   if (parent === child) return false
-  const down = new Map<string, string[]>()
+  const down = new Map<string, Array<string>>()
   const parents = new Map<string, string>()
   for (const edge of edges) {
     const existing = down.get(edge.sourceId) ?? []

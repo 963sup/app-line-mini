@@ -31,10 +31,12 @@ const collaboration = [
       'pull.merged',
     ],
   },
-] as const satisfies readonly {
+] as const satisfies ReadonlyArray<{
   id: string
-  triggers: readonly (CollaborationEventType | 'issue.closed' | 'issue.edited' | 'issue.assigned')[]
-}[]
+  triggers: ReadonlyArray<
+    CollaborationEventType | 'issue.closed' | 'issue.edited' | 'issue.assigned'
+  >
+}>
 
 /** Source staging and paged delivery share the same persistent subscription keys. */
 export const collaborationRoutes = collaboration.flatMap(({ triggers }) =>

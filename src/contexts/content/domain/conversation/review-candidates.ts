@@ -1,4 +1,5 @@
-import { awaitingEvidence, candidateSourceText, type Conversation } from './conversation.ts'
+import { awaitingEvidence, candidateSourceText } from './conversation.ts'
+import type { Conversation } from './conversation.ts'
 import type { Candidate, CandidateChange, CandidateFields } from './candidate.ts'
 
 // 比對模型重述時統一全半形與空白，保留有業務意義的符號及原始顯示文字。
@@ -13,7 +14,7 @@ function comparableTitle(title: string) {
 /** 每次模型輸出都是相對於特定來源快照的差異。識別、版本與人工決策由領域維護。 */
 export function applyCandidateChanges(
   record: Conversation,
-  changes: CandidateChange[],
+  changes: Array<CandidateChange>,
   newId: () => string,
 ) {
   const existing = new Map((record.candidates ?? []).map((c) => [c.id, c]))

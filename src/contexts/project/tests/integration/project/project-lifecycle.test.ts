@@ -3,7 +3,7 @@ import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
 
-test('關閉與重開保留來源與編號，拒絕舊版本、錯誤範圍及已撤銷資格', async (t) => {
+void test('關閉與重開保留來源與編號，拒絕舊版本、錯誤範圍及已撤銷資格', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   const store = firestoreProjects(db)
@@ -20,7 +20,7 @@ test('關閉與重開保留來源與編號，拒絕舊版本、錯誤範圍及�
     await Promise.all([
       store.setClosed('organization:a', 'p', true, 0, 2),
       store.setClosed('organization:a', 'p', true, 0, 2),
-    ]).then((results) => results.sort()),
+    ]).then((results) => results.sort((left, right) => Number(left) - Number(right))),
     [false, true],
   )
   assert.equal(await store.setClosed('organization:a', 'p', false, 0, 2), false)

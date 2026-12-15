@@ -10,8 +10,8 @@ import {
 import { recordIssueAchievement } from '../../../infrastructure/persistence/account/firestore/achievement.server.ts'
 import type { IssueClosed } from '../../../contexts/repository/contracts/index.ts'
 import type {
-  PublicProfileSummary,
   AccountOwnershipFacts,
+  PublicProfileSummary,
 } from '../../../contexts/account/contracts/index.ts'
 import { adminFirestore, firestoreTransaction } from '../../../infrastructure/index.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
@@ -27,7 +27,7 @@ export async function readAccountOwnership(
   return ownershipFacts(facts)
 }
 
-export async function readAccountsOwnership(scope: TransactionScope, ids: readonly string[]) {
+export async function readAccountsOwnership(scope: TransactionScope, ids: ReadonlyArray<string>) {
   const { db, transaction } = firestoreTransaction(scope)
   const rows = await firestoreOwnership(db).readMany(ids, transaction)
   return new Map(rows.map(({ id, facts }) => [id, ownershipFacts(facts)]))
@@ -52,20 +52,22 @@ function ownershipFacts(facts: AccountOwnershipFacts) {
     members,
     directOwners,
     repositoryBasePermission,
-    teams: teams?.map(({ id, name, ownerAccountId, members, incarnation, parentTeamId }) => ({
-      id,
-      name,
-      ownerAccountId,
-      members,
-      incarnation,
-      parentTeamId,
-    })),
+    teams: teams?.map(
+      ({ id, name, ownerAccountId, members: itemMembers, incarnation, parentTeamId }) => ({
+        id,
+        name,
+        ownerAccountId,
+        members: itemMembers,
+        incarnation,
+        parentTeamId,
+      }),
+    ),
   }
 }
 
 export async function readAccountMemberships(
   subject: string,
-): Promise<{ id: string; name: string }[]> {
+): Promise<Array<{ id: string; name: string }>> {
   return (await firestoreOwnership(adminFirestore()).memberships(subject)).map(({ id, name }) => ({
     id,
     name,
@@ -105,12 +107,15 @@ export function publishAccountAccessChange(scope: TransactionScope, ownerId: str
   markAccountAccessChange(db, transaction, ownerId)
 }
 
-export function accountPublicProfileLabels(scope: TransactionScope, ids: readonly string[]) {
+export function accountPublicProfileLabels(scope: TransactionScope, ids: ReadonlyArray<string>) {
   const { db, transaction } = firestoreTransaction(scope)
   return readPublicProfileLabels(db, transaction, ids)
 }
 
-export function findPublicProfiles(subject: string, term: string): Promise<PublicProfileSummary[]> {
+export function findPublicProfiles(
+  subject: string,
+  term: string,
+): Promise<Array<PublicProfileSummary>> {
   return searchPublicProfiles(adminFirestore(), subject, term)
 }
 

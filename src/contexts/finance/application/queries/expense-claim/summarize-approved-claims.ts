@@ -5,7 +5,7 @@ import type {
 
 /** Aggregate only currently readable approved claims, keeping each original currency separate. */
 export async function summarizeApprovedClaims(
-  references: readonly ExpenseClaimReference[],
+  references: ReadonlyArray<ExpenseClaimReference>,
   read: (reference: ExpenseClaimReference) => Promise<ExpenseClaim | undefined>,
 ) {
   const unique = new Map(

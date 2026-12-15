@@ -1,9 +1,7 @@
 import { createHash } from 'node:crypto'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import {
-  snapshotWorkflow,
-  type IssueClosed,
-} from '../../../../contexts/repository/contracts/index.ts'
+import { snapshotWorkflow } from '../../../../contexts/repository/contracts/index.ts'
+import type { IssueClosed } from '../../../../contexts/repository/contracts/index.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import {
   readManualWorkflow as read,
@@ -11,10 +9,10 @@ import {
   triggerAutomaticWorkflow,
 } from '../../../../contexts/repository/contracts/application.ts'
 import {
-  firestoreManualWorkflow as sourceWorkflow,
-  pendingManualWorkflows,
   dueWorkflowSchedules,
   firestoreWorkflowForScope,
+  pendingManualWorkflows,
+  firestoreManualWorkflow as sourceWorkflow,
 } from '../../../../infrastructure/persistence/repository/firestore/manual-workflow.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 

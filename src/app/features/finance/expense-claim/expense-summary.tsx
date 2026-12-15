@@ -13,7 +13,7 @@ export function ExpenseSummary({
   scope: { subject: string; ownerId: string; repositoryId: string }
 }) {
   const [input, setInput] = useState('')
-  const [ids, setIds] = useState<string[]>([])
+  const [ids, setIds] = useState<Array<string>>([])
   const selected = [...new Set(input.trim().split(/\s+/).filter(Boolean))]
   const query = useQuery({
     queryKey: ['finance.expenseClaim.summary', scope, ids],

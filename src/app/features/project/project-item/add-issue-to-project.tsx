@@ -15,7 +15,7 @@ export function AddIssueToProject({
   issueId: string
   subject: string
   ownerId: string
-  owners: readonly { id: string; name: string }[]
+  owners: ReadonlyArray<{ id: string; name: string }>
 }) {
   const [open, setOpen] = useState(false)
   const [owner, setOwner] = useState(ownerId)

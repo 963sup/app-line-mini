@@ -5,6 +5,7 @@ import { operationResponse } from '../../../../infrastructure/http/middleware/se
 import { contract } from '../../../../contexts/account/contracts/operations/governance/read-governance.contract.ts'
 import { readGovernanceForActor } from '../../../../bootstrap/operations/account/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+
 export const run = createServerFn({ method: 'GET' })
   .middleware([operationResponse])
   .validator((data: unknown) => v.parse(contract.input, data))

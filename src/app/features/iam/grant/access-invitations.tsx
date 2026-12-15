@@ -7,19 +7,20 @@ import { useState } from 'react'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { Mail } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   listInvitations,
   manageInvitation,
 } from '../../../../routes/functions/access/access-invitations.functions'
-import {
-  repositoryRoles,
-  isRepositoryRole,
-  type RepositoryRole,
+import { isRepositoryRole, repositoryRoles } from '../../../../contexts/iam/contracts/client'
+import type {
+  InvitationCommand,
+  InvitationQuery,
+  RepositoryRole,
 } from '../../../../contexts/iam/contracts/client'
-import type { InvitationCommand, InvitationQuery } from '../../../../contexts/iam/contracts/client'
 import { failureText } from '@/app/feedback/failure-text'
 import { invitationScope } from '../query-keys'
+
 const labels = {
   get pending() {
     return m.label_pending_acceptance()
@@ -94,9 +95,9 @@ export function AccessInvitations({
   if (view === 'outside')
     return result.data.outside.length ? (
       <ul>
-        {result.data.outside.map(({ uid, sources }) => (
-          <li key={uid}>
-            {uid}
+        {result.data.outside.map(({ uid: itemUid, sources }) => (
+          <li key={itemUid}>
+            {itemUid}
             <ul>
               {sources.map((source) => (
                 <li key={source.repositoryId}>
@@ -200,7 +201,7 @@ export function AccessInvitations({
   return (
     <section aria-label={ownerId ? m.invitation_management() : m.received_invitations()}>
       <h3>{ownerId ? m.invitation_management() : m.received_invitations()}</h3>
-      {target && !archived && view === 'invitations' && (
+      {!archived && view === 'invitations' && (
         <form
           onSubmit={(event) => {
             event.preventDefault()
@@ -271,7 +272,7 @@ export function AccessInvitations({
       )}
       {rows.length ? (
         <ul>
-          {rows.map(({ id, invitation: i, canAccept }) => (
+          {rows.map(({ id, invitation: i }) => (
             <li key={id}>
               {i.uid || (i.viaLink && m.share_link())} · {i.ownerId}
               {i.repositoryId && ' / ' + i.repositoryId} · {labels[i.state]} ·{' '}
@@ -279,9 +280,6 @@ export function AccessInvitations({
               <time dateTime={new Date(i.updatedAt).toISOString()}>
                 {formatDateTime(i.updatedAt)}
               </time>
-              {!target &&
-                i.state === 'accepted' &&
-                renderAcceptedTarget?.(i.ownerId, i.repositoryId)}
               {i.reason && (
                 <span>
                   {' '}
@@ -291,46 +289,42 @@ export function AccessInvitations({
                     : m.grant_eligibility_resource_changed()}
                 </span>
               )}
-              {i.state === 'pending' && (target ? target.ownerId === i.ownerId : canAccept) && (
+              {i.state === 'pending' && target.ownerId === i.ownerId && (
                 <Button
                   variant="outline"
                   disabled={mutation.isPending}
                   onClick={() =>
                     mutation.mutate({
-                      action: target ? 'revoke' : 'accept',
+                      action: 'revoke',
                       id,
                       attempt: i.attempt,
                     })
                   }
                 >
-                  {target ? m.revoke_invitation() : m.accept_invitation()}
+                  {m.revoke_invitation()}
                 </Button>
               )}
-              {target &&
-                !archived &&
-                !i.viaLink &&
-                target.ownerId === i.ownerId &&
-                i.state !== 'pending' && (
-                  <Button
-                    variant="outline"
-                    disabled={mutation.isPending}
-                    onClick={() =>
-                      mutation.mutate({
-                        action: 'send',
-                        ...(i.role && { role: i.role }),
-                        uid: i.uid,
-                        attempt: crypto.randomUUID(),
-                        previous: i.attempt,
-                        target: {
-                          ownerId: i.ownerId,
-                          ...(i.repositoryId && { repositoryId: i.repositoryId }),
-                        },
-                      })
-                    }
-                  >
-                    {m.invite_again()}
-                  </Button>
-                )}
+              {!archived && !i.viaLink && target.ownerId === i.ownerId && i.state !== 'pending' && (
+                <Button
+                  variant="outline"
+                  disabled={mutation.isPending}
+                  onClick={() =>
+                    mutation.mutate({
+                      action: 'send',
+                      ...(i.role && { role: i.role }),
+                      uid: i.uid,
+                      attempt: crypto.randomUUID(),
+                      previous: i.attempt,
+                      target: {
+                        ownerId: i.ownerId,
+                        ...(i.repositoryId && { repositoryId: i.repositoryId }),
+                      },
+                    })
+                  }
+                >
+                  {m.invite_again()}
+                </Button>
+              )}
             </li>
           ))}
         </ul>

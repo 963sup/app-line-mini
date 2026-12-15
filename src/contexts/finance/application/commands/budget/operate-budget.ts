@@ -4,12 +4,10 @@ import {
   moveAllocation,
   parentBudgetScope,
   resizeBudget,
-  setCheckoutRate,
-  type CheckoutRate,
   sameBudgetScope,
-  type Budget,
-  type BudgetScope,
+  setCheckoutRate,
 } from '../../../domain/budget/budget.ts'
+import type { Budget, BudgetScope, CheckoutRate } from '../../../domain/budget/budget.ts'
 import type {
   BudgetDependencies,
   BudgetReceipt,

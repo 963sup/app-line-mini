@@ -1,8 +1,5 @@
-import {
-  conversationClaimId,
-  type ExpenseClaim,
-  type ExpenseClaimCommand,
-} from './expense-claim.ts'
+import { conversationClaimId } from './expense-claim.ts'
+import type { ExpenseClaim, ExpenseClaimCommand } from './expense-claim.ts'
 
 export type ExpenseDraft = {
   id: string

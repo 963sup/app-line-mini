@@ -1,11 +1,12 @@
 import * as v from 'valibot'
 import type { OperationContract } from '../../../../../core/operation/contract.ts'
 import {
-  resourceFields,
-  parsedResourceInput,
   resourceFieldSchema as field,
+  parsedResourceInput,
+  resourceFields,
 } from '../../../../../core/resource/input.ts'
 import { wikiSlug, wikiVersion } from '../../../domain/wiki/wiki.ts'
+
 function parseReviseWikiInput(input: unknown) {
   const { subject, repositoryId, slug } = resourceFields(input, ['subject', 'repositoryId', 'slug'])
   if (

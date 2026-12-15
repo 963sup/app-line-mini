@@ -1,4 +1,5 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
@@ -9,10 +10,9 @@ import type {
   VersionScope,
 } from '../../../../contexts/repository/contracts/client.ts'
 
-import {
-  maxExtractionSources,
-  type ExtractionSource as Selection,
-} from '../../../../contexts/content/contracts/client.ts'
+import { maxExtractionSources } from '../../../../contexts/content/contracts/client.ts'
+import type { ExtractionSource as Selection } from '../../../../contexts/content/contracts/client.ts'
+
 const errors = {
   invalid: m.extraction_pdf,
   unauthenticated: m.failure_unauthenticated,
@@ -40,17 +40,17 @@ class ExtractionError extends Error {
   }
 }
 type Item = { id: string; name: string; unit: string; quantity: string }
-type Preview = { base: string | null; groups: { source: SelectedFile; items: Item[] }[] }
+type Preview = { base: string | null; groups: Array<{ source: SelectedFile; items: Array<Item> }> }
 
 type SelectedFile = Selection & { title: string; version: number }
 export type ExtractionTarget = {
   head: string | null
   branch: string
   busy: boolean
-  save: (base: string | null, id: string, rows: ContentBlock[]) => void
+  save: (base: string | null, id: string, rows: Array<ContentBlock>) => void
 }
 export type Picker = {
-  selected: SelectedFile[]
+  selected: Array<SelectedFile>
   locked: boolean
   toggle: (file: SelectedFile) => void
 }
@@ -70,7 +70,7 @@ export function FileExtraction({
   scope: VersionScope
   children: (picker: Picker) => ReactNode
 }) {
-  const [selected, setSelected] = useState<SelectedFile[]>([])
+  const [selected, setSelected] = useState<Array<SelectedFile>>([])
   const [preview, setPreview] = useState<Preview>()
   const sources = selected.map(({ fileId, revisionId }) => ({ fileId, revisionId }))
   const recognition = useMutation({
@@ -86,7 +86,7 @@ export function FileExtraction({
       return {
         base,
         groups: result.groups.map((group, index) => {
-          const source = selected[index]
+          const source = selected.at(index)
           if (
             !source ||
             source.fileId !== group.source.fileId ||
@@ -103,7 +103,7 @@ export function FileExtraction({
     onSuccess: setPreview,
   })
   const locked = busy || recognition.isPending
-  function change(next: SelectedFile[]) {
+  function change(next: Array<SelectedFile>) {
     if (locked || next.length > maxExtractionSources) return
     setPreview(undefined)
     recognition.reset()
@@ -133,9 +133,9 @@ export function FileExtraction({
   }
   function commit() {
     if (!preview || stale || locked || !items.length) return
-    const rows: ContentBlock[] = []
-    for (const { source, items } of preview.groups) {
-      if (!items.length) continue
+    const rows: Array<ContentBlock> = []
+    for (const { source, items: inputItems } of preview.groups) {
+      if (!inputItems.length) continue
       rows.push({
         id: crypto.randomUUID(),
         value: {
@@ -145,7 +145,7 @@ export function FileExtraction({
           revisionId: source.revisionId,
         },
       })
-      for (const item of items)
+      for (const item of inputItems)
         rows.push({
           id: item.id,
           value: [
@@ -216,7 +216,7 @@ export function FileExtraction({
             <h3 className="font-semibold">
               {m.extraction_preview()} · {items.length}
             </h3>
-            {preview.groups.map(({ source, items }) => (
+            {preview.groups.map(({ source, items: itemItems }) => (
               <fieldset
                 disabled={locked}
                 key={source.fileId + source.revisionId}
@@ -225,8 +225,8 @@ export function FileExtraction({
                 <legend className="mb-2 break-all text-sm text-muted-foreground">
                   {label(source)}
                 </legend>
-                {!items.length && <p>{m.extraction_empty()}</p>}
-                {items.map((item) => (
+                {!itemItems.length && <p>{m.extraction_empty()}</p>}
+                {itemItems.map((item) => (
                   <div
                     key={item.id}
                     className="grid min-w-0 grid-cols-[1fr_1fr_auto] items-end gap-2 sm:grid-cols-[3fr_1fr_1fr_auto]"

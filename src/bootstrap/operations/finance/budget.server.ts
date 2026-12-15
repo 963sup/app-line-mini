@@ -1,9 +1,7 @@
 import type { Principal } from '../../../core/identity/principal.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
-import {
-  operateBudget,
-  type BudgetDependencies,
-} from '../../../contexts/finance/contracts/application.ts'
+import { operateBudget } from '../../../contexts/finance/contracts/application.ts'
+import type { BudgetDependencies } from '../../../contexts/finance/contracts/application.ts'
 import type { BudgetInput } from '../../../contexts/finance/contracts/operations/budget/budget.contract.ts'
 import { budgetDependencies } from '../../dependencies/finance/budget.server.ts'
 

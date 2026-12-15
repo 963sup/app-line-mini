@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { IssueView } from './issue-views'
+
 export const issueLabels = {
   all: m.issues_nav,
   assigned: m.assigned_to_me,

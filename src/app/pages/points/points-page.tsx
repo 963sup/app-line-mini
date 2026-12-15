@@ -15,7 +15,7 @@ export function PointsPage({
   selectWallet,
 }: {
   subject: string
-  accounts: readonly AccountDirectoryEntry[]
+  accounts: ReadonlyArray<AccountDirectoryEntry>
   selected?: AccountDirectoryEntry
   enterprise?: string
   legacy?: string

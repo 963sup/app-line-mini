@@ -3,7 +3,7 @@ import test from 'node:test'
 import { resolveConfig } from 'vite'
 import config from '../../vite.config.ts'
 
-test('真機開發保留鎖定版 Vite 的檔案保護及本機資料排除', async (t) => {
+void test('真機開發保留鎖定版 Vite 的檔案保護及本機資料排除', async (t) => {
   const previous = process.env.LINE_DEV_ORIGIN
   process.env.LINE_DEV_ORIGIN = 'https://line-development.invalid'
   t.after(() => {

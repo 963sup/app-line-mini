@@ -4,7 +4,7 @@ import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
 import { createDraftIssue } from '../../../application/commands/project-item/create-draft-issue.ts'
 
-test('Project 草稿可獨立建立，並行重送、跨 Owner 和撤權均受提交處約束', async (t) => {
+void test('Project 草稿可獨立建立，並行重送、跨 Owner 和撤權均受提交處約束', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   const store = firestoreProjects(db)
@@ -36,7 +36,7 @@ test('Project 草稿可獨立建立，並行重送、跨 Owner 和撤權均受�
   assert.equal((await createDraftIssue(intent, true, create)).status, 'conflict')
 })
 
-test('draft edits are versioned and deletion cannot resurrect or convert a draft', async (t) => {
+void test('draft edits are versioned and deletion cannot resurrect or convert a draft', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   const scope = { ownerId: 'actor', ownerVersion: null }
@@ -60,14 +60,14 @@ test('draft edits are versioned and deletion cannot resurrect or convert a draft
   assert.equal(await write(edit), true)
   assert.equal(await write({ ...edit, title: 'stale' }), false)
   const [project] = await store.list('actor', 'actor', undefined, { projectNumber: 1 })
-  assert.equal(project?.items[0]?.title, 'updated')
-  const item = project?.items[0]
-  assert.equal(item?.kind === 'draft' && item.body, 'details')
+  assert.equal(project.items[0]?.title, 'updated')
+  const item = project.items[0]
+  assert.equal(item.kind === 'draft' && item.body, 'details')
   const convert = store.convertDraft('actor', scope, scope)
   assert.equal(await convert({ projectId: 'p', itemId, repositoryId: 'r' }), true)
   const [converted] = await store.list('actor', 'actor', undefined, { projectNumber: 1 })
-  const source = converted?.items[0]
-  assert.ok(source?.kind === 'issue')
+  const source = converted.items[0]
+  assert.ok(source.kind === 'issue')
   assert.equal((await db.doc('issues/' + source.issueId).get()).get('body'), 'details')
   assert.equal(await write({ ...edit, expectedVersion: 1 }), false)
   const deleteIntent = { ...intent, requestId: 'another' }
@@ -91,5 +91,5 @@ test('draft edits are versioned and deletion cannot resurrect or convert a draft
     false,
   )
   const [after] = await store.list('actor', 'actor', undefined, { projectNumber: 1 })
-  assert.equal(after?.items.length, 1)
+  assert.equal(after.items.length, 1)
 })

@@ -1,4 +1,5 @@
 import type { ResourceRef } from '../../../../core/resource/ref.ts'
+
 export type LabelDetails = Readonly<{ name: string; color: string; description?: string }>
 export function normalizeLabel<T extends LabelDetails>(input: T) {
   const name = input.name.trim()

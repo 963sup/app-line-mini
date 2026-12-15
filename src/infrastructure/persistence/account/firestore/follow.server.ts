@@ -5,11 +5,13 @@ import { firestoreOwnership } from './ownership.server.ts'
 import {
   activeProfileStatus,
   canFollowProfile,
-  type ProfileStatus,
+} from '../../../../contexts/account/contracts/persistence.ts'
+import type {
+  ProfileRead,
+  ProfileStatus,
+  SetFollow,
 } from '../../../../contexts/account/contracts/persistence.ts'
 import type { Firestore, QueryDocumentSnapshot, Transaction } from 'firebase-admin/firestore'
-import type { ProfileRead } from '../../../../contexts/account/contracts/persistence.ts'
-import type { SetFollow } from '../../../../contexts/account/contracts/persistence.ts'
 
 function publicDetails(doc: { get: (field: string) => unknown }) {
   const fields: { bio?: string; company?: string; location?: string; avatarUrl?: string } = {}
@@ -50,7 +52,7 @@ export async function searchPublicProfiles(db: Firestore, subject: string, term:
   const users = db.collection('users')
   if (!validUid(subject) || !(await users.doc(subject).get()).exists) return []
   const needle = term.trim().toLowerCase()
-  const hits: { id: string; displayName: string }[] = []
+  const hits: Array<{ id: string; displayName: string }> = []
   if (!needle) return hits
   const profiles = users.orderBy('displayName').select('displayName').limit(100)
   let cursor: QueryDocumentSnapshot | undefined
@@ -70,7 +72,7 @@ export async function searchPublicProfiles(db: Firestore, subject: string, term:
 export async function readPublicProfileLabels(
   db: Firestore,
   transaction: Transaction,
-  ids: readonly string[],
+  ids: ReadonlyArray<string>,
 ) {
   const users = db.collection('users')
   const refs = ids.filter(validUid).map((id) => users.doc(id))

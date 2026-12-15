@@ -4,7 +4,8 @@ import { lstatSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 import { API, SymbolFlags } from 'typescript/sync'
 import { createFileSystemLayer } from 'typescript/fs'
-import { SyntaxKind, type Node } from 'typescript/ast'
+import { SyntaxKind } from 'typescript/ast'
+import type { Node } from 'typescript/ast'
 import {
   isCallExpression,
   isExportSpecifier,
@@ -14,7 +15,10 @@ import {
   isShorthandPropertyAssignment,
 } from 'typescript/ast/is'
 
-const [file, from, to, option, digest, ...rest] = process.argv.slice(2)
+const [file, from, to, ...options] = process.argv.slice(2)
+const option = options.at(0)
+const digest = options.at(1)
+const rest = options.slice(2)
 if (
   !file ||
   ![from, to].every((s) => s && /^[a-zA-Z_$][\w$]*$/.test(s)) ||
@@ -39,7 +43,7 @@ function verifyPath(path: string) {
   }
 }
 verifyPath(file)
-type Change = { path: string; before: string; after: string; offsets: number[] }
+type Change = { path: string; before: string; after: string; offsets: Array<number> }
 
 /** Resolve references to the exported function using the configured project. */
 function analyze() {
@@ -66,7 +70,7 @@ function analyze() {
     const name = fn.name
     const target = checker.getSymbolAtLocation(name)
     if (!target) throw Error('Missing symbol')
-    const changes: Change[] = []
+    const changes: Array<Change> = []
     const paths = program
       .getSourceFileNames()
       .map((p) => relative('.', p))
@@ -77,11 +81,11 @@ function analyze() {
       if (!before.includes(from) && !before.includes('\\u')) continue
       const source = program.getSourceFile(resolve(path))
       if (!source || source.text !== before) throw Error('Stale source: ' + path)
-      const offsets: number[] = []
-      let collision = false
+      const offsets: Array<number> = []
+      const collisions: Array<number> = []
       const visit = (node: Node, parent: Node): void => {
         if (isIdentifier(node)) {
-          if (node.text === to) collision = true
+          if (node.text === to) collisions.push(node.getStart(source))
           if (node.text === from) {
             const symbol = isShorthandPropertyAssignment(parent)
               ? checker.getShorthandAssignmentValueSymbol(parent)
@@ -108,7 +112,7 @@ function analyze() {
       visit(source, source)
       if (!offsets.length) continue
       verifyPath(path)
-      if (collision) throw Error('Name collision: ' + path)
+      if (collisions.length) throw Error('Name collision: ' + path + ' at ' + collisions[0])
       let after = before,
         limit = before.length
       for (const start of offsets.sort((a, b) => b - a)) {
@@ -128,7 +132,7 @@ function analyze() {
 }
 
 /** Verify proposed contents in a filesystem layer before the first write. */
-function validate(changes: Change[]) {
+function validate(changes: Array<Change>) {
   const overlay = new Map(changes.map((c) => [resolve(c.path), c.after]))
   const api = new API()
   try {

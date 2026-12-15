@@ -3,6 +3,7 @@ import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { resolveRepositoryOperationScope } from '../access.server.ts'
 import { readDiscussions } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreDiscussions } from '../../../dependencies/repository/firestore/discussions.server.ts'
+
 export async function readDiscussionsForActor(
   actor: Principal,
   intent: { subject: string; repositoryId: string } & { number?: number },

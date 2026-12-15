@@ -8,13 +8,13 @@ import {
   extractWorkItems,
   maxFileBytes,
 } from '../../../../contexts/content/contracts/application.ts'
-import { type contract } from '../../../../contexts/content/contracts/operations/file/extract-work-items.contract.ts'
+import type { contract } from '../../../../contexts/content/contracts/operations/file/extract-work-items.contract.ts'
 import { recognizeWorkItems } from '../../../../infrastructure/integrations/openai/recognition/work-items.server.ts'
 import { firestoreRepositoryScope } from '../../repository/access.server.ts'
 import { readBoundedBody } from '../../../../infrastructure/http/request/bounded-body.server.ts'
 import {
-  readObject,
   StorageHttpError,
+  readObject,
 } from '../../../../infrastructure/integrations/firebase-admin/storage/objects.server.ts'
 import { resolveStoredFile } from './download-file.server.ts'
 

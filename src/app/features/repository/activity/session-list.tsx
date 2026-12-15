@@ -2,11 +2,11 @@ import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import {
   Table,
-  TableHeader,
   TableBody,
-  TableRow,
-  TableHead,
   TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
 } from '@/shadcn/components/ui/table'
 import type { repositoryActivity } from '../../../../routes/functions/activity/repository-activity.functions'
 import type { ActivityLocation } from '../../../../contexts/repository/contracts/client.ts'

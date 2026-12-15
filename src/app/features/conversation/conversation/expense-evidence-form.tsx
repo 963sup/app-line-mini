@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 
 /** Use the Repository's version picker to fix the receipt before starting formal review. */
@@ -10,7 +11,7 @@ export function ExpenseEvidenceForm({
 }: {
   evidencePicker: ReactNode
   pending: boolean
-  submit(evidence: { fileId: string; revisionId: string }): void
+  submit: (evidence: { fileId: string; revisionId: string }) => void
 }) {
   const [open, setOpen] = useState(false)
   if (!open)

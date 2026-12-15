@@ -4,6 +4,7 @@ import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { canReadPublicProfile } from '../../iam/account-access.server.ts'
 import { readPublicProfile } from '../../../../contexts/account/contracts/application.ts'
 import { readFirestoreProfile } from '../../../../infrastructure/persistence/account/firestore/follow.server.ts'
+
 export async function readPublicProfileForActor(
   actor: Principal,
   input: { subject: string; profileId: string; tab?: 'following' | 'followers' },

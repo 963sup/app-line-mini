@@ -4,6 +4,7 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import { reviseWiki } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreWiki } from '../../../dependencies/repository/firestore/wiki.server.ts'
 import type { WikiEdit } from '../../../../contexts/repository/contracts/application.ts'
+
 export async function reviseWikiForActor(
   actor: Principal,
   intent: { subject: string; repositoryId: string } & WikiEdit,

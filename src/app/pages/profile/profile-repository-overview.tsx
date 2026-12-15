@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { Suspense, type ComponentProps, type ReactNode } from 'react'
+import { Suspense } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { PopularRepositories, ProfileContributions } from '../../features/repository/profile'
 
 export interface ProfileRepositoryLinks {

@@ -6,16 +6,16 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import {
   nativeReleasePaths,
-  richMenuVerificationPaths,
   requiresRichMenuRelease,
+  richMenuVerificationPaths,
 } from '../../scripts/line/rich-menu-release-inputs.mjs'
 
-test('Rich Menu 驗證路徑覆蓋發布輸入與編輯器；發布須為 work 同一 SHA 且驗證成功', () => {
+void test('Rich Menu 驗證路徑覆蓋發布輸入與編輯器；發布須為 work 同一 SHA 且驗證成功', () => {
   const yaml = readFileSync(
     new URL('../../.github/workflows/rich-menu.yml', import.meta.url),
     'utf8',
   )
-  const paths = [...yaml.matchAll(/^      - '([^']+)'$/gm)].map((match) => match[1])
+  const paths = [...yaml.matchAll(/^ {6}- '([^']+)'$/gm)].map((match) => match[1])
   assert.deepEqual(paths.sort(), [...richMenuVerificationPaths].sort())
   for (const path of nativeReleasePaths) assert.ok(paths.includes(path))
   for (const path of [
@@ -50,7 +50,7 @@ test('Rich Menu 驗證路徑覆蓋發布輸入與編輯器；發布須為 work �
   )
 })
 
-test('Rich Menu 完整 Git 差異：依賴、編輯器與測試變更只驗證，原生輸入增刪才自動發布', (t) => {
+void test('Rich Menu 完整 Git 差異：依賴、編輯器與測試變更只驗證，原生輸入增刪才自動發布', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'rich-menu-release-inputs-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const git = (...args) => execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()

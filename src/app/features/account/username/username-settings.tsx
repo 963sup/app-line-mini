@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from 'react'
+import type { ReactNode } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 
 const Editor = lazy(() => import('./username-editor'))
@@ -8,7 +9,7 @@ export function UsernameSettings({
   renderUsername,
   organizationId,
 }: {
-  renderUsername?: (username: string) => import('react').ReactNode
+  renderUsername?: (username: string) => ReactNode
   subject: string
   organizationId?: string
 }) {

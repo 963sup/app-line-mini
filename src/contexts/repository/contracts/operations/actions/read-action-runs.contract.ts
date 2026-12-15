@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
-import { snapshotWorkflow, snapshotTriggers } from '../../../domain/actions/automations.ts'
+import { snapshotTriggers, snapshotWorkflow } from '../../../domain/actions/automations.ts'
 import { findWorkflow } from '../../../domain/actions/workflows.ts'
 
 const resource = v.object({ ownerId: id, repositoryId: id, runId: v.optional(v.string()) })
@@ -19,7 +19,7 @@ function input(detail: boolean) {
         repositoryId.includes('/') ||
         (runId !== null && !/^[a-f0-9]{64}$/.test(runId)) ||
         detail !== (runId !== null) ||
-        (query.workflow !== undefined && (!workflow || runId !== null))
+        (Object.hasOwn(query, 'workflow') && (!workflow || runId !== null))
       ) {
         addIssue({ message: '無效的 Workflow 資源或查詢' })
         return NEVER

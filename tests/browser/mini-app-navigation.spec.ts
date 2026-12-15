@@ -1,22 +1,23 @@
-import { expect, test, type Request } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import type { Request } from '@playwright/test'
 import {
   loginThroughWorkspace,
-  readAccountId,
-  scopedTest,
   openScopedPage,
+  readAccountId,
   refreshScopedAccess,
+  scopedTest,
 } from '../support/browser-firebase.ts'
 
 scopedTest(
   '根入口保留舊連結、帳戶參數及片段，首頁與深層路由可直接重讀',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await expect(page).toHaveURL((url) => url.pathname === '/home')
     await expect(page.getByRole('navigation', { name: '所在位置' })).toHaveText('首頁')
     await expect(page.getByRole('region', { name: '個人待辦', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: /^(快速操作|目前帳戶)$/ })).toHaveCount(0)
-    const accountId = actorScope[0]!.accountId
+    const accountId = actorScope[0].accountId
     await page.goto(
       '/?' +
         new URLSearchParams({ view: 'dashboard', workspace: accountId, from: 'line' }) +
@@ -54,7 +55,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(120_000)
     page.setDefaultTimeout(8000)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const sidebar = page.getByRole('button', { name: '切換側欄' })
     const accountMenu = page.getByRole('button', { name: '帳戶選單' })
     const drawer = page.getByRole('dialog', { name: '側欄' })
@@ -462,7 +463,7 @@ scopedTest(
     test.setTimeout(90_000)
     const name = 'assignment-' + crypto.randomUUID(),
       title = '待處理-' + crypto.randomUUID()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.getByRole('button', { name: '建立資源', exact: true }).click()
     await page.getByRole('menuitem', { name: '建立程式庫', exact: true }).click()
     const create = page.getByRole('dialog', { name: '建立程式庫' })
@@ -559,8 +560,8 @@ scopedTest(
     await expect(done).toHaveAttribute('aria-pressed', 'true')
     await views.getByRole('link', { name: '已處理', exact: true }).click()
     await page.reload()
-    for (const name of ['已讀', '已儲存', '已處理'])
-      await expect(entry.getByRole('button', { name, exact: true })).toHaveAttribute(
+    for (const currentName of ['已讀', '已儲存', '已處理'])
+      await expect(entry.getByRole('button', { name: currentName, exact: true })).toHaveAttribute(
         'aria-pressed',
         'true',
       )
@@ -611,7 +612,7 @@ scopedTest(
 for (const width of [390, 1280]) {
   test('跨 Owner 開啟來源與模板保留選定帳戶及團隊 ' + width, async ({ page, baseURL }) => {
     test.setTimeout(60_000)
-    const duplicateKeys: string[] = []
+    const duplicateKeys: Array<string> = []
     page.on('console', (message) => {
       if (message.type() === 'error' && message.text().includes('same key'))
         duplicateKeys.push(message.text())
@@ -742,14 +743,14 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
   })
   expect(project.ok()).toBe(true)
   const discussion = await page.evaluate(
-    async ({ subject, repositoryId, title }) => {
+    async ({ subject, repositoryId: inputRepositoryId, title }) => {
       const path = '/src/routes/functions/repository/discussion/manage-discussions.functions.ts'
       const { run } = await import(path)
       const categoryId = crypto.randomUUID()
       await run({
         data: {
           subject,
-          repositoryId,
+          repositoryId: inputRepositoryId,
           action: 'create-category',
           id: categoryId,
           name: 'Test',
@@ -759,7 +760,7 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
       return run({
         data: {
           subject,
-          repositoryId,
+          repositoryId: inputRepositoryId,
           action: 'start',
           id: crypto.randomUUID(),
           categoryId,
@@ -831,7 +832,7 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
         exact: true,
       })
       const next = content.getByRole('button', { name: '下一頁', exact: true })
-      for (let page = 0; page < 12; page++) {
+      for (let pageIndex = 0; pageIndex < 12; pageIndex++) {
         await expect(target.or(next).first()).toBeVisible()
         if (await target.isVisible()) break
         await next.click()
@@ -876,7 +877,7 @@ test('Notifications 下方的全域入口可在桌面與手機開啟', async ({ 
   await expect(drawer).toBeHidden()
   const targetRepository = content.getByRole('link', { name, exact: true })
   const nextRepositories = content.getByRole('button', { name: '下一頁', exact: true })
-  for (let page = 0; page < 12; page++) {
+  for (let pageIndex = 0; pageIndex < 12; pageIndex++) {
     await expect(targetRepository.or(nextRepositories).first()).toBeVisible()
     if (await targetRepository.isVisible()) break
     await nextRepositories.click()
@@ -898,7 +899,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const features = page.getByRole('group', { name: '功能' })
     const entries = [
       ['帳表', '/tools/finance-ledger'],
@@ -952,7 +953,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(60_000)
     await page.setViewportSize({ width: 390, height: 850 })
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const toggle = page.getByRole('button', { name: '切換側欄' })
     const sidebar = page.getByRole('dialog', { name: '側欄' })
     const features = sidebar.getByRole('group', { name: '功能' })
@@ -977,7 +978,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.goto('/tools/tasks')
     const tasks = page.getByRole('region', { name: '個人待辦' })
     const title = '個人待辦 ' + crypto.randomUUID()
@@ -1013,7 +1014,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const ownerId = await readAccountId(page.request, baseURL!)
     const headers = { origin: baseURL! }
     const repository = await page.request.post('/api/repository/', {
@@ -1052,7 +1053,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const payerId = 'organization:' + crypto.randomUUID()
     const created = await page.request.post('/api/account/manage-owners', {
       headers: { origin: baseURL! },
@@ -1094,7 +1095,7 @@ scopedTest(
   '儀表板無重複導覽，Repository 無日曆分頁且日曆深連結保留來源範圍',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const ownerId = await readAccountId(page.request, baseURL!)
     const repository = await page.request.post('/api/repository/', {
       headers: { origin: baseURL! },
@@ -1129,7 +1130,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const sidebar = page.getByRole('group', { name: '功能' })
     const unread = page.getByRole('region', { name: '未讀通知' })
     async function measure(phase: string, navigate: () => Promise<unknown>) {
@@ -1165,7 +1166,7 @@ scopedTest(
     // A document reload also starts the access listener, whose first snapshot can
     // legitimately invalidate the inbox. Measure both route entries in one session.
     await expect(page.getByRole('button', { name: /^切換帳戶，/ })).toBeVisible()
-    await refreshScopedAccess(page, actorScope[0]!.accountId)
+    await refreshScopedAccess(page, actorScope[0].accountId)
     const dashboard = sidebar.getByRole('link', { name: '儀表板', exact: true })
     await measure('cold', () => dashboard.click())
     await sidebar.getByRole('link', { name: '探索', exact: true }).click()
@@ -1182,7 +1183,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const timeline = page.getByRole('complementary', { name: '時間軸', exact: true })
     for (const [path, title] of [
       ['/home', '首頁'],
@@ -1224,7 +1225,7 @@ scopedTest(
     await expect(insights.locator('dd')).toHaveText(['1', '1'])
     await expect(timeline).toHaveCount(0)
     await expect(page.getByRole('region', { name: '個人待辦', exact: true })).toHaveCount(0)
-    await page.goto('/dashboard?' + new URLSearchParams({ workspace: actorScope[0]!.accountId }))
+    await page.goto('/dashboard?' + new URLSearchParams({ workspace: actorScope[0].accountId }))
     await expect(page.getByRole('heading', { name: '儀表板', exact: true })).toBeVisible()
     await expect(insights).toHaveCount(0)
   },

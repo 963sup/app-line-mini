@@ -1,5 +1,6 @@
 import type { Conversation } from '../conversation/conversation.ts'
-import { conversationItem, type ConversationItem } from '../conversation/conversation-item.ts'
+import { conversationItem } from '../conversation/conversation-item.ts'
+import type { ConversationItem } from '../conversation/conversation-item.ts'
 import type { CandidateFields } from '../conversation/candidate.ts'
 
 import { hasReviewEvidence } from '../conversation/review-candidates.ts'
@@ -9,7 +10,7 @@ export type Tool = {
   origin: 'message' | 'candidate'
   version: number
   at: number
-  sources: string[]
+  sources: Array<string>
   item: ConversationItem | CandidateFields
   completedAt?: number
   expense?: {
@@ -20,8 +21,8 @@ export type Tool = {
 }
 
 /** Projects confirmed items whose supporting sources are still current. */
-export function confirmedTools(record: Conversation): Tool[] {
-  const rows: Tool[] = []
+export function confirmedTools(record: Conversation): Array<Tool> {
+  const rows: Array<Tool> = []
   for (const m of record.messages) {
     if (m.review !== 'confirmed') continue
     const item = m.attachment

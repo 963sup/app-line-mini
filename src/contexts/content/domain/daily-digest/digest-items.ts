@@ -7,7 +7,7 @@ type DigestCandidate = {
  * The caller supplies authorized rows with calendar dates and owns delivery.
  */
 export function dueDigestItems<T extends DigestCandidate>(
-  rows: readonly T[],
+  rows: ReadonlyArray<T>,
   slot: number,
   timeZone: string,
 ) {

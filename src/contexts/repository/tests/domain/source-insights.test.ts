@@ -17,11 +17,11 @@ import {
   reviewDependencies,
   summarizeDependencies,
 } from '../../domain/issue-relation-graph/dependency-insights.ts'
-import { summarizeRunMetrics, internalClosureWorkflow } from '../../domain/actions/run-metrics.ts'
+import { internalClosureWorkflow, summarizeRunMetrics } from '../../domain/actions/run-metrics.ts'
 
 const now = Date.UTC(2026, 11, 12, 12)
 const day = '2026-12-12'
-test('traffic counts observed visits, deduplicates requests and daily visitors, and never guesses missing dates', () => {
+void test('traffic counts observed visits, deduplicates requests and daily visitors, and never guesses missing dates', () => {
   const empty = { day, visits: [], limited: false }
   const visit = { id: 'a', visitor: 'u', section: 'discussions' } as const
   const one = addVisit(empty, visit)
@@ -50,7 +50,7 @@ test('traffic counts observed visits, deduplicates requests and daily visitors, 
   assert.equal(addVisit(capped.day, { ...visit, id: 'overflow' }).status, 'limit')
   assert.equal(addVisit(capped.day, { ...visit, id: 'overflow' }).day, capped.day)
 })
-test('community first observed participation uses history outside the selected period and ignores missing metadata', () => {
+void test('community first observed participation uses history outside the selected period and ignores missing metadata', () => {
   const stats = summarizeDiscussionContributions(
     [
       { kind: 'discussion', authorId: 'old', createdAt: now - 30 * 86400000 },
@@ -70,7 +70,7 @@ test('community first observed participation uses history outside the selected p
     first: 1,
   })
 })
-test('standards presence is derived from non-empty named default-branch documents', () => {
+void test('standards presence is derived from non-empty named default-branch documents', () => {
   const commit = createCommit(
     {
       id: 'c',
@@ -104,14 +104,14 @@ test('standards presence is derived from non-empty named default-branch document
     ['Description', 'README'],
   )
 })
-test('direct dependency direction distinguishes blockers and dependents', () => {
+void test('direct dependency direction distinguishes blockers and dependents', () => {
   const a = { repositoryId: 'a', ownerId: 'u', number: 1, title: 'A' }
   const b = { repositoryId: 'b', ownerId: 'u', number: 2, title: 'B' }
   const edge = { source: a, target: b }
   assert.deepEqual(summarizeDependencies('b', [edge]), { dependencies: [edge], dependents: [] })
   assert.deepEqual(summarizeDependencies('a', [edge]), { dependencies: [], dependents: [edge] })
 })
-test('run metrics use only real measured internal receipts and preserve unknown legacy timing', () => {
+void test('run metrics use only real measured internal receipts and preserve unknown legacy timing', () => {
   const result = summarizeRunMetrics(
     [
       {
@@ -135,7 +135,7 @@ test('run metrics use only real measured internal receipts and preserve unknown 
   assert.equal(summarizeRunMetrics([], 0, now).averageProcessingMs, null)
 })
 
-test('delivery attempts report actual error outcomes separately from durable success latency', () => {
+void test('delivery attempts report actual error outcomes separately from durable success latency', () => {
   const base = {
     id: 'attempt',
     repositoryId: 'r',
@@ -170,7 +170,7 @@ test('delivery attempts report actual error outcomes separately from durable suc
   )
 })
 
-test('public attempts separate cancellation, retry identity and unknown timing', () => {
+void test('public attempts separate cancellation, retry identity and unknown timing', () => {
   const run: ManualRun = {
     workflow: 'snapshot-inventory',
     workflowVersion: 1,
@@ -225,7 +225,7 @@ test('public attempts separate cancellation, retry identity and unknown timing',
   assert.equal(publicMetrics([run], now, 7, '', 'cancelled').average, null)
   assert.equal(publicMetrics([run], now + 8 * 86400000, 7).entries.length, 0)
 })
-test('visible dependency checks deduplicate edges and detect indirect loops', () => {
+void test('visible dependency checks deduplicate edges and detect indirect loops', () => {
   const point = (number: number) => ({
     repositoryId: 'r',
     ownerId: 'o',
@@ -240,7 +240,7 @@ test('visible dependency checks deduplicate edges and detect indirect loops', ()
   assert.ok(reviewDependencies(edges.slice(0, 2)).every((c) => !c.cycle))
 })
 
-test('community participants deduplicate across sources and respect prior history', () => {
+void test('community participants deduplicate across sources and respect prior history', () => {
   const a = { authorId: 'a', createdAt: now },
     b = { authorId: 'b', createdAt: now }
   assert.deepEqual(

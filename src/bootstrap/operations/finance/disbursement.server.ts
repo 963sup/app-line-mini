@@ -3,8 +3,8 @@ import { matchesRequiredSubject } from '../../../core/authorization/expected-sub
 import {
   operateDisbursement,
   receiveCheckout,
-  type DisbursementDependencies,
 } from '../../../contexts/finance/contracts/application.ts'
+import type { DisbursementDependencies } from '../../../contexts/finance/contracts/application.ts'
 import type { DisbursementInput } from '../../../contexts/finance/contracts/operations/disbursement/disbursement.contract.ts'
 import { disbursementDependencies } from '../../dependencies/finance/disbursement.server.ts'
 

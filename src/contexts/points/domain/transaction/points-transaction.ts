@@ -1,5 +1,10 @@
-import { applyPointsDelta, type PointsAccount } from '../account/points-account.ts'
+import { applyPointsDelta } from '../account/points-account.ts'
+import type { PointsAccount } from '../account/points-account.ts'
 import type { PointsIssuer } from '../program/points-program.ts'
+
+function sameIssuer(left: PointsIssuer, right: PointsIssuer) {
+  return left.enterpriseId === right.enterpriseId && left.organizationId === right.organizationId
+}
 
 /** Every successful change appends one immutable transaction with the resulting balance. */
 export type PointsTransaction = PointsIssuer & {
@@ -64,8 +69,7 @@ export function recordPointsTransaction(
       original.id !== command.transactionId ||
       original.type === 'reverse' ||
       original.financeIntentId !== financeIntentId ||
-      original.enterpriseId !== account.enterpriseId ||
-      original.organizationId !== account.organizationId ||
+      !sameIssuer(original, account) ||
       original.userId !== account.userId
     )
       return

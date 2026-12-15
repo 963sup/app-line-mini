@@ -1,5 +1,7 @@
-import { snapshotWorkflow, type snapshotTriggers } from './automations.ts'
-import { reachableCommits, type Commit } from '../commits/commit.ts'
+import { snapshotWorkflow } from './automations.ts'
+import type { snapshotTriggers } from './automations.ts'
+import { reachableCommits } from '../commits/commit.ts'
+import type { Commit } from '../commits/commit.ts'
 
 export { snapshotWorkflow }
 export type Inventory = Readonly<{ commitId: string; documents: number; characters: number }>
@@ -60,7 +62,7 @@ export type ManualRun = Readonly<{
   }>
   ownerId: string
   ownerGeneration: number
-  attempts: readonly WorkflowAttempt[]
+  attempts: ReadonlyArray<WorkflowAttempt>
   conclusion: 'success' | 'failure' | 'cancelled' | null
 }>
 export function queueRun(input: {
@@ -149,7 +151,10 @@ export function finishRun(
   }
 }
 /** The only public workflow reads a pinned immutable snapshot and produces real inventory data. */
-export function inventorySnapshot(commits: readonly Commit[], id: string): Inventory | undefined {
+export function inventorySnapshot(
+  commits: ReadonlyArray<Commit>,
+  id: string,
+): Inventory | undefined {
   const map = new Map(commits.map((c) => [c.id, c]))
   const commit = map.get(id)
   if (

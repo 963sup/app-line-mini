@@ -10,14 +10,14 @@ import { handleLineWebhook } from '../../src/bootstrap/operations/line-messaging
 import { lineJobProcessor } from '../../src/bootstrap/operations/line-messaging/line-worker.server.ts'
 import '../../mocks/firebase/require-emulators.ts'
 
-test('LINE Webhook → 審核員 YES → 交易提交、結果推播與雙方重讀', async (t) => {
+void test('LINE Webhook → 審核員 YES → 交易提交、結果推播與雙方重讀', async (t) => {
   const channel = {
     destination: mockSubject,
     owner: 'U' + randomBytes(16).toString('hex'),
     reviewer: 'U' + randomBytes(16).toString('hex'),
   }
-  const pushes: { to: string; message: messagingApi.TextMessage }[] = []
-  const replies: string[] = []
+  const pushes: Array<{ to: string; message: messagingApi.TextMessage }> = []
+  const replies: Array<string> = []
   const simulator = await startPlatform(
     false,
     (to, messages) => pushes.push({ to, message: messages[0] as messagingApi.TextMessage }),

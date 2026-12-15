@@ -1,4 +1,5 @@
 import type { PublicProfileSummary } from '../../../../contracts/index.ts'
+
 export type FollowList = 'following' | 'followers'
 export type ProfileRead = (
   id: string,
@@ -9,7 +10,7 @@ export type ProfileRead = (
       following: boolean
       followingCount?: number
       followersCount?: number
-      people: (PublicProfileSummary & { viewerFollows: boolean })[]
+      people: Array<PublicProfileSummary & { viewerFollows: boolean }>
     }
   | undefined
 >

@@ -2,13 +2,13 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { firestoreRepositoryScope } from '../../repository/access.server.ts'
 import {
-  writeFile,
   publishFileRevision,
+  writeFile,
 } from '../../../../contexts/content/contracts/application.ts'
 import { firestoreFiles } from '../../../dependencies/content/firestore/files.server.ts'
 import {
-  stageRepositoryFile,
   discardObject,
+  stageRepositoryFile,
 } from '../../../../infrastructure/integrations/firebase-admin/storage/objects.server.ts'
 import type { parseWriteFileInput } from '../../../../contexts/content/contracts/operations/file/write-file.input.ts'
 

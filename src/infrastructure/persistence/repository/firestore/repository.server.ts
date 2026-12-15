@@ -1,3 +1,12 @@
+import type {
+  NamedAccessCommand,
+  RepositoryCreation,
+  RepositoryMetadata,
+  SetVisibility,
+  Transfer,
+  VersionState,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import type { RepositoryAccessTarget } from '../../../../contexts/repository/contracts/index.ts'
 import { markChange } from './mark-change.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { storeHistory } from './version-bodies.server.ts'
@@ -5,89 +14,82 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { AccountOwnershipFacts } from '../../../../contexts/account/contracts/index.ts'
 import {
-  evaluateResourceOwnerAccess,
   canReadPublicRepositorySummary,
   canReadRepository,
   effectiveRepositoryPermission,
-  repositoryTeamIncarnations,
+  evaluateResourceOwnerAccess,
   isAccountMember,
+  repositoryTeamIncarnations,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import { queryDocuments } from '../../../../infrastructure/integrations/firebase-admin/firestore/query-documents.server.ts'
-import { repositoryRoles, type RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
-import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/persistence.ts'
-import {
-  FieldPath,
-  FieldValue,
-  type Firestore,
-  type Query,
-  type Transaction,
-} from 'firebase-admin/firestore'
-import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import { repositoryRoles } from '../../../../contexts/iam/contracts/index.ts'
+import type { RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
 import {
   canDiscardInitialVersionHistory,
-  validRepositoryCreation,
   isUnbornVersionHistory,
-  type RepositoryCreation,
-  type VersionState,
+  validRepositoryCreation,
 } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { SetVisibility } from '../../../../contexts/repository/contracts/persistence.ts'
+import { FieldPath, FieldValue } from 'firebase-admin/firestore'
+import type { Firestore, Query, Transaction } from 'firebase-admin/firestore'
+import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import type { Transfer } from '../../../../contexts/repository/contracts/persistence.ts'
 
 export type RepositoryDocument = {
   ownerId: string
   name: string
   description?: string
   snapshotWorkflowEnabled?: boolean
-  metadata?: import('../../../../contexts/repository/contracts/persistence.ts').RepositoryMetadata
+  metadata?: RepositoryMetadata
   address?: string
   addressCenter?: string
   addressRadiusMeters?: number
-  directRoles?: { uid: string; role: RepositoryRole }[]
-  directReaders?: string[]
+  directRoles?: Array<{ uid: string; role: RepositoryRole }>
+  directReaders?: Array<string>
   ownerGeneration?: number
   governanceVersion?: number
   accessVersion?: number
   nameKey: string
   archived: boolean
   visibility?: { visible: boolean; version: number }
-  teamReads?: { id: string; incarnation: string; role?: RepositoryRole }[]
+  teamReads?: Array<{ id: string; incarnation: string; role?: RepositoryRole }>
 }
-export type RepositoryScope =
-  import('../../../../contexts/repository/contracts/index.ts').RepositoryAccessTarget
+export type RepositoryScope = RepositoryAccessTarget
 
 /**
  * Cross-owner dependencies needed by Repository persistence. Composition supplies source-owned
  * operations, all with the caller's transaction scope; this adapter never opens another owner's collection.
  */
 export type RepositoryCollaborators = {
-  readAccountOwnership(
+  readAccountOwnership: (
     ownerId: string,
     scope?: TransactionScope,
-  ): Promise<AccountOwnershipFacts | undefined>
-  readAccountsOwnership(
+  ) => Promise<AccountOwnershipFacts | undefined>
+  readAccountsOwnership: (
     scope: TransactionScope,
-    ids: readonly string[],
-  ): Promise<Map<string, AccountOwnershipFacts>>
-  matchesResourceOwnerSnapshot(
+    ids: ReadonlyArray<string>,
+  ) => Promise<Map<string, AccountOwnershipFacts>>
+  matchesResourceOwnerSnapshot: (
     scope: TransactionScope,
     ownerId: string,
     version?: number,
-  ): Promise<boolean>
-  accountUserExists(scope: TransactionScope, uid: string): Promise<boolean>
-  accountPublicProfileLabels(
+  ) => Promise<boolean>
+  accountUserExists: (scope: TransactionScope, uid: string) => Promise<boolean>
+  accountPublicProfileLabels: (
     scope: TransactionScope,
-    ids: readonly string[],
-  ): Promise<Map<string, { displayName?: string; avatarUrl?: string }>>
-  publishAccountAccessChange(scope: TransactionScope, ownerId: string): void
-  repositoryWatchers(scope: TransactionScope, repositoryId: string): Promise<string[]>
-  prepareRepositorySubscriptionRemoval(
+    ids: ReadonlyArray<string>,
+  ) => Promise<Map<string, { displayName?: string; avatarUrl?: string }>>
+  publishAccountAccessChange: (scope: TransactionScope, ownerId: string) => void
+  repositoryWatchers: (scope: TransactionScope, repositoryId: string) => Promise<Array<string>>
+  prepareRepositorySubscriptionRemoval: (
     scope: TransactionScope,
     repositoryId: string,
-  ): Promise<() => void>
-  prepareProjectRepositoryUnlink(scope: TransactionScope, repositoryId: string): Promise<() => void>
-  repositoryHasFinancialFacts(scope: TransactionScope, repositoryId: string): Promise<boolean>
-  hasRepositoryContent(transaction: Transaction, repositoryId: string): Promise<boolean>
+  ) => Promise<() => void>
+  prepareProjectRepositoryUnlink: (
+    scope: TransactionScope,
+    repositoryId: string,
+  ) => Promise<() => void>
+  repositoryHasFinancialFacts: (scope: TransactionScope, repositoryId: string) => Promise<boolean>
+  hasRepositoryContent: (transaction: Transaction, repositoryId: string) => Promise<boolean>
 }
 
 /** Owns Repository records and native transactions; other owners are reached only through injected operations. */
@@ -325,8 +327,10 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           )
           return role ? [{ uid, role, sources, outsideCollaborator }] : []
         })
-        const collaborators = effectiveAccess.map((entry) => entry.uid)
-        const profiles = facts ? await accountPublicProfileLabels(scope, collaborators) : undefined
+        const currentCollaborators = effectiveAccess.map((entry) => entry.uid)
+        const profiles = facts
+          ? await accountPublicProfileLabels(scope, currentCollaborators)
+          : undefined
         return {
           status: 'ok',
           name: current.name,
@@ -335,7 +339,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           version,
           directReaders,
           directRoles: current.directRoles ?? [],
-          collaborators,
+          collaborators: currentCollaborators,
           effectiveAccess: effectiveAccess.map((entry) => ({
             ...entry,
             ...profiles?.get(entry.uid),
@@ -343,7 +347,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           outsideCollaborators: effectiveAccess
             .filter((entry) => entry.outsideCollaborator)
             .map((entry) => entry.uid),
-          alsoHasAccess: directReaders.filter((uid) => collaborators.includes(uid)),
+          alsoHasAccess: directReaders.filter((uid) => currentCollaborators.includes(uid)),
           owners: effectiveAccess
             .filter((entry) => entry.sources.some((source) => source.source === 'owner'))
             .map((entry) => entry.uid),
@@ -474,7 +478,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     async permission(tx: Transaction, id: string, subject: string) {
       return (await authorization(tx, id, subject))?.access
     },
-    async readableMany(ids: readonly string[], subject: string, transaction: Transaction) {
+    async readableMany(ids: ReadonlyArray<string>, subject: string, transaction: Transaction) {
       const result = new Map<string, RepositoryDocument>()
       if (!ids.length) return result
       const snapshots = await transaction.getAll(...ids.map((id) => repositories.doc(id)))
@@ -528,7 +532,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       )
     },
     /** Authorize both endpoints at one read timestamp, returning only location facts. */
-    readSites(subject: string, ids: string[]) {
+    readSites(subject: string, ids: Array<string>) {
       return runFirestoreTransaction(
         db,
         async (tx) => {
@@ -842,25 +846,23 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         ownerId,
         id,
         version,
-        async (transaction, current) => {
-          if (current.archived === archived) return true
-          markChange(db, transaction, ownerId, 'repositories')
-          markChange(db, transaction, id, 'metadata')
-          transaction.update(repositories.doc(id), {
-            archived,
-            governanceVersion: (current.governanceVersion ?? 0) + 1,
-          })
-          return true
-        },
+        (transaction, current) =>
+          Promise.try(() => {
+            if (current.archived === archived) return true
+            markChange(db, transaction, ownerId, 'repositories')
+            markChange(db, transaction, id, 'metadata')
+            transaction.update(repositories.doc(id), {
+              archived,
+              governanceVersion: (current.governanceVersion ?? 0) + 1,
+            })
+            return true
+          }),
         expectedVersion,
       )
     },
     setVisibility: ((input, ownerVersion) =>
-      change(
-        input.ownerId,
-        input.id,
-        ownerVersion ?? undefined,
-        async (transaction, repository) => {
+      change(input.ownerId, input.id, ownerVersion ?? undefined, (transaction, repository) =>
+        Promise.try(() => {
           const current = repository.visibility ?? { visible: false, version: 0 }
           if (input.visible && repository.archived) return false
           if (current.version === input.version + 1 && current.visible === input.visible)
@@ -871,7 +873,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             visibility: { visible: input.visible, version: input.version + 1 },
           })
           return true
-        },
+        }),
       )) satisfies SetVisibility,
     transfer: ((intent, sourceVersion, destinationVersion) =>
       runFirestoreTransaction(db, async (transaction) => {
@@ -961,7 +963,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       grant: { id: string; incarnation: string; role?: RepositoryRole },
       action: 'grant' | 'revoke',
       expectedAccessVersion?: number,
-      affectedMembers: readonly string[] = [],
+      affectedMembers: ReadonlyArray<string> = [],
       actor?: string,
     ) {
       return change(ownerId, id, version, async (transaction, repository) => {
@@ -992,11 +994,13 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           teamReads,
           accessVersion: (repository.accessVersion ?? 0) + 1,
         })
-        return withFirestoreTransactionScope(db, transaction, async (scope) => {
-          for (const uid of affectedMembers) publishAccountAccessChange(scope, uid)
-          publishAccountAccessChange(scope, ownerId)
-          return true
-        })
+        return withFirestoreTransactionScope(db, transaction, (scope) =>
+          Promise.try(() => {
+            for (const uid of affectedMembers) publishAccountAccessChange(scope, uid)
+            publishAccountAccessChange(scope, ownerId)
+            return true
+          }),
+        )
       })
     },
     remove(ownerId: string, id: string, version?: number, expectedVersion?: number) {
@@ -1008,10 +1012,11 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
           // A creation-only root is structural; any retained history or workflow reference blocks deletion.
           const history = db.collection('repositoryVersionControls').doc(id)
-          const version = (await transaction.get(history)).data() as VersionState | undefined
+          const currentVersion = (await transaction.get(history)).data() as VersionState | undefined
           if (
-            (version &&
-              (version.repositoryId !== id || !canDiscardInitialVersionHistory(version))) ||
+            (currentVersion &&
+              (currentVersion.repositoryId !== id ||
+                !canDiscardInitialVersionHistory(currentVersion))) ||
             !(await transaction.get(repositories.doc(id).collection('actionRuns').limit(1))).empty
           )
             return false
@@ -1058,7 +1063,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             }
             transaction.delete(nameRef(ownerId, current.nameKey))
             for (const scopeId of affected) publishAccountAccessChange(scope, scopeId)
-            if (version) transaction.delete(history)
+            if (currentVersion) transaction.delete(history)
             markChange(db, transaction, ownerId, 'repositories')
             markChange(db, transaction, id, 'metadata')
             transaction.delete(repositories.doc(id))

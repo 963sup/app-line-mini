@@ -7,7 +7,7 @@ export function communityStandards(commit: Commit | undefined, description: stri
       .filter((entry) => entry.kind === 'data' && entry.content.trim())
       .map((entry) => entry.resourceId.toLowerCase()) ?? [],
   )
-  const exists = (...paths: string[]) => paths.some((path) => names.has(path))
+  const exists = (...paths: Array<string>) => paths.some((path) => names.has(path))
   return [
     { name: 'Description', present: Boolean(description?.trim()) },
     { name: 'Accessibility', present: exists('accessibility', 'accessibility.md') },

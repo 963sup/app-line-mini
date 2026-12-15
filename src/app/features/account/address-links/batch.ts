@@ -1,8 +1,5 @@
-import {
-  addressBatchLimit,
-  type AddressTarget,
-  type PublicAddress,
-} from '../../../../contexts/account/contracts/client.ts'
+import { addressBatchLimit } from '../../../../contexts/account/contracts/client.ts'
+import type { AddressTarget, PublicAddress } from '../../../../contexts/account/contracts/client.ts'
 
 type Pending = {
   target: AddressTarget
@@ -12,11 +9,11 @@ type Pending = {
 
 /** Coalesce a render turn per actor. Cancellation of one observer must not cancel its neighbours. */
 export function addressBatch(
-  fetch: (subject: string, targets: AddressTarget[]) => Promise<(PublicAddress | null)[]>,
+  fetch: (subject: string, targets: Array<AddressTarget>) => Promise<Array<PublicAddress | null>>,
 ) {
-  const pending = new Map<string, Pending[]>()
-  async function send(subject: string, rows: Pending[]) {
-    let results: (PublicAddress | null)[] = []
+  const pending = new Map<string, Array<Pending>>()
+  async function send(subject: string, rows: Array<Pending>) {
+    let results: Array<PublicAddress | null> = []
     try {
       results = await fetch(
         subject,
@@ -29,7 +26,7 @@ export function addressBatch(
       resolve(!signal.aborted && rows.length === results.length ? (results[i] ?? null) : null),
     )
   }
-  function flush(subject: string, rows: Pending[]) {
+  function flush(subject: string, rows: Array<Pending>) {
     pending.delete(subject)
     const active = rows.filter((row) => {
       if (!row.signal.aborted) return true

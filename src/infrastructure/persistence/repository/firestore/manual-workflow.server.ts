@@ -7,8 +7,8 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ManualRun,
-  WorkflowStore,
   WorkflowReceipt,
+  WorkflowStore,
   WorkflowTriggerConfiguration,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import { snapshotWorkflow } from '../../../../contexts/repository/contracts/persistence.ts'

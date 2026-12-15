@@ -1,9 +1,9 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import { keepPreviousData, queryOptions, useQuery } from '@tanstack/react-query'
-import {
-  isOwnerAccountId,
-  type AccountDirectoryEntry,
-  type TeamSummary,
+import { isOwnerAccountId } from '../../../../contexts/account/contracts/client'
+import type {
+  AccountDirectoryEntry,
+  TeamSummary,
 } from '../../../../contexts/account/contracts/client'
 import { accountDirectoryScope } from '../query-keys'
 
@@ -25,7 +25,7 @@ async function readDirectory(
   if (response.status === 403 && selectedAccountId && selectedAccountId !== subject)
     return { state: 'revoked' } as const
   if (!response.ok) throw response
-  const { accounts, teams }: { accounts: AccountDirectoryEntry[]; teams: TeamSummary[] } =
+  const { accounts, teams }: { accounts: Array<AccountDirectoryEntry>; teams: Array<TeamSummary> } =
     await response.json()
   const personal = accounts.find((account) => account.kind === 'User' && account.id === subject)
   if (!personal) throw new Error('平台身分已變更')

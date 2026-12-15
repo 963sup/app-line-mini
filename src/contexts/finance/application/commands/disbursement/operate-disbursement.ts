@@ -1,16 +1,11 @@
-import {
-  sameBudgetScope,
-  isBudgetValid,
-  type BudgetScope,
-  type Budget,
-} from '../../../domain/budget/budget.ts'
+import { isBudgetValid, sameBudgetScope } from '../../../domain/budget/budget.ts'
+import type { Budget, BudgetScope } from '../../../domain/budget/budget.ts'
 import {
   approvalAmount,
-  checkoutEstimate,
   changeConsumption,
-  type Disbursement,
-  type FixedEvidence,
+  checkoutEstimate,
 } from '../../../domain/disbursement/disbursement.ts'
+import type { Disbursement, FixedEvidence } from '../../../domain/disbursement/disbursement.ts'
 import type { CheckInOutEvent } from '../../../../repository/contracts/index.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import type { DisbursementDependencies } from '../../ports/out/disbursement/disbursement-dependencies.ts'
@@ -19,7 +14,7 @@ export type DisbursementOperation =
   | {
       action: 'history'
       after?: string
-      checkoutIds?: string[]
+      checkoutIds?: Array<string>
       includeSuggestion?: boolean
       recentDecisions?: boolean
     }
@@ -203,7 +198,7 @@ export function operateDisbursement(
       return {
         status: 'ok' as const,
         recipients: page.map((id) => ({ id, name: labels.get(id)?.displayName ?? id })),
-        nextCursor: ids.length > 30 ? page[29]! : null,
+        nextCursor: ids.length > 30 ? page[29] : null,
       }
     }
     if (action === 'list' && input.pendingOnly) {
@@ -216,7 +211,7 @@ export function operateDisbursement(
         repositoryId,
         input.after,
       )
-      const records: Disbursement[] = []
+      const records: Array<Disbursement> = []
       const sources = new Map<string, typeof repository>()
       if (repositoryId) sources.set(repositoryId, repository)
       for (const row of page.records) {
@@ -292,7 +287,7 @@ export function operateDisbursement(
           current.reason === input.reason &&
           (action === 'grant' ||
             (current.evidence?.fileId === input.evidence.fileId &&
-              current.evidence?.revisionId === input.evidence.revisionId))
+              current.evidence.revisionId === input.evidence.revisionId))
           ? output(current)
           : conflict
       }

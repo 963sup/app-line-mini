@@ -1,7 +1,9 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { conversationToolsKey } from '../query-keys'
-import { day, expenseLabels, useConfirmedItems, type Row } from './confirmed-items'
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { day, expenseLabels, useConfirmedItems } from './confirmed-items'
+import type { Row } from './confirmed-items'
+import { Suspense, lazy, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { addDays, format } from 'date-fns'
 import { Button } from '@/shadcn/components/ui/button'
@@ -45,7 +47,7 @@ type ToolAction =
   | { action: 'conversation-submit-expense'; evidence: { fileId: string; revisionId: string } }
 
 /** 日期是業務日曆日。從使用者的今天起算，可跨月份及日光節約時間。 */
-function upcomingAgenda(scheduled: Row[], today: Date) {
+function upcomingAgenda(scheduled: Array<Row>, today: Date) {
   const start = format(today, 'yyyy-MM-dd')
   const end = format(addDays(today, 90), 'yyyy-MM-dd')
   return scheduled

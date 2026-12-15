@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { lazy, Suspense, useState, type ReactElement, type ReactNode } from 'react'
+import { Suspense, lazy, useState } from 'react'
+import type { ReactElement, ReactNode } from 'react'
 import { Dialog, DialogTrigger } from '@/shadcn/components/ui/dialog'
 import { repositoryKeys } from '../query-keys'
 import { writeRepository } from './repository-queries'

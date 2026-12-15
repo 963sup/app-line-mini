@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Plus } from 'lucide-react'
 import { createProject } from './project-queries'
@@ -39,7 +39,7 @@ export function CreateProjectForm({
       setOpen(false)
       onDismiss?.()
       await client.invalidateQueries({ queryKey: projectKeys.list(subject, ownerId) })
-      if (result.project) await onCreated?.(result.project.number)
+      await onCreated?.(result.project.number)
     },
   })
   const unconfirmed = creation.isError
@@ -79,7 +79,7 @@ export function CreateProjectForm({
           <ProjectCreationDialog
             sidebarOwner={sidebarOwner}
             saving={saving}
-            retryTitle={unconfirmed ? creation.variables?.title : undefined}
+            retryTitle={unconfirmed ? creation.variables.title : undefined}
             error={creation.error}
             rejected={rejected}
             close={() => {
@@ -88,9 +88,7 @@ export function CreateProjectForm({
             }}
             submit={(title) =>
               creation.mutate(
-                unconfirmed && creation.variables
-                  ? creation.variables
-                  : { title, requestId: crypto.randomUUID() },
+                unconfirmed ? creation.variables : { title, requestId: crypto.randomUUID() },
               )
             }
           />

@@ -3,8 +3,8 @@ import test from 'node:test'
 import { selectProjectItems } from '../../src/app/features/project/views/select-project-items.ts'
 import type { ProjectItem } from '../../src/contexts/project/contracts/client.ts'
 
-test('Project layouts share title filter, deterministic ordering and original item identity', () => {
-  const items: ProjectItem[] = [
+void test('Project layouts share title filter, deterministic ordering and original item identity', () => {
+  const items: Array<ProjectItem> = [
     { id: 'z', kind: 'draft', title: 'Beta' },
     { id: 'b', kind: 'draft', title: 'Alpha' },
     { id: 'a', kind: 'draft', title: 'Alpha' },

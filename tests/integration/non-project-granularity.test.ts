@@ -10,7 +10,7 @@ import { contract as issue } from '../../src/contexts/repository/contracts/opera
 import { contract as group } from '../../src/contexts/account/contracts/operations/group-binding/manage-group-binding.contract.ts'
 import { contract as runs } from '../../src/contexts/repository/contracts/operations/actions/read-action-runs.contract.ts'
 
-test('non-Project named operations preserve the source intent and reject incomplete inputs', () => {
+void test('non-Project named operations preserve the source intent and reject incomplete inputs', () => {
   const scope = { subject: 'actor', repositoryId: 'repository' }
   assert.equal(v.safeParse(discussions.actions.list.input, { ...scope, number: 1 }).success, false)
   assert.equal(v.safeParse(discussions.actions.read.input, { ...scope, number: 1 }).success, true)
@@ -48,7 +48,7 @@ test('non-Project named operations preserve the source intent and reject incompl
   )
 })
 
-test('resource addresses and non-Project bindings stay within their source operation', () => {
+void test('resource addresses and non-Project bindings stay within their source operation', () => {
   const resource = { ownerId: 'owner', repositoryId: 'repo', issueNumber: '1' }
   const fields = { expectedVersion: 1, state: 'closed' }
   assert.equal(v.safeParse(issue.actions.reopen.input, { resource, body: fields }).success, false)

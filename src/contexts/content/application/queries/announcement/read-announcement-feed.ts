@@ -5,7 +5,7 @@ import type {
 
 /** Collect currently published announcements in the order requested by the viewer. */
 export async function readAnnouncementFeed(
-  references: readonly AnnouncementReference[],
+  references: ReadonlyArray<AnnouncementReference>,
   read: (reference: AnnouncementReference) => Promise<Announcement | undefined>,
 ) {
   const unique = new Map(

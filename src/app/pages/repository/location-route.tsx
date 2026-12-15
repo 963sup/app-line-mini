@@ -2,8 +2,8 @@ import { createFileRoute } from '@tanstack/react-router'
 import { RepositoryLocation } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 import {
-  settingsPanels,
   RepositoryNavLink as Link,
+  settingsPanels,
 } from '../../layouts/repository/repository-navigation-entry'
 import * as m from '@/app/i18n/generated/messages.js'
 

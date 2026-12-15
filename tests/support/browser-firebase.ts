@@ -1,17 +1,12 @@
-import {
-  expect,
-  test as base,
-  type APIRequestContext,
-  type BrowserContext,
-  type Page,
-} from '@playwright/test'
+import { test as base, expect } from '@playwright/test'
+import type { APIRequestContext, BrowserContext, Page } from '@playwright/test'
 import { emulatorIdToken } from './firebase-auth.ts'
 import {
   mockChannelId,
   mockLoginSubjectKey,
   mockScopeKey,
-  scopedMockIdentity,
   scopedMockIdentities,
+  scopedMockIdentity,
 } from '../../mocks/config/mock-values.ts'
 
 export async function loginWithLine(request: APIRequestContext, origin: string, token: string) {
@@ -53,9 +48,9 @@ export async function loginOnCurrentPage(page: Page, identity: string) {
   await page.getByLabel('本機模擬的 LINE 使用者').selectOption({ label: identity })
   const authOrigin = 'http://' + process.env.FIREBASE_AUTH_EMULATOR_HOST
   async function expectPostResponse(target: string, status: number, stage: string) {
-    const response = await page.waitForResponse((response) => {
-      const url = new URL(response.url())
-      return url.origin + url.pathname === target && response.request().method() === 'POST'
+    const response = await page.waitForResponse((received) => {
+      const url = new URL(received.url())
+      return url.origin + url.pathname === target && received.request().method() === 'POST'
     })
     expect(response.status(), stage).toBe(status)
   }
@@ -100,10 +95,10 @@ export async function openScopedPage(
   if (!scopedMockIdentity(actor.subject)) throw new Error('Expected a scoped LINE actor')
   const origin = new URL(url).origin
   await page.addInitScript(
-    ({ origin, key, subject }) => {
+    ({ origin: inputOrigin, key, subject }) => {
       // Do not restore the mock identity after a subsequent logout or reload.
       const initialized = key + '.test-initialized'
-      if (location.origin !== origin || sessionStorage.getItem(initialized)) return
+      if (location.origin !== inputOrigin || sessionStorage.getItem(initialized)) return
       sessionStorage.setItem(initialized, '1')
       sessionStorage.setItem(key, subject)
     },
@@ -162,7 +157,7 @@ export const scopedTest = base.extend<{
   actorScope: Awaited<ReturnType<typeof provisionScopedActors>>
   scope: string
 }>({
-  scope: async ({}, use) => {
+  scope: async ({ baseURL: _baseURL }, use) => {
     await use(crypto.randomUUID().replaceAll('-', '').slice(0, 28))
   },
   actorScope: [

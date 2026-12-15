@@ -1,6 +1,6 @@
 import type {
-  SubmitDiscussion,
   DiscussionCommand,
+  SubmitDiscussion,
 } from '../../ports/out/discussion/manage-discussions.ts'
 /** 管理意圖保留既有權限；留言作者資格在來源交易判斷。 */
 export async function manageDiscussions(

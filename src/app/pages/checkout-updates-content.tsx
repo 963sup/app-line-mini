@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { RepositoryTargetLink } from '../layouts/repository/repository-navigation-entry'
-import { Suspense, type ComponentProps } from 'react'
+import { Suspense } from 'react'
+import type { ComponentProps } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 
 import { CheckoutUpdates as Updates } from '../features/finance/disbursement'

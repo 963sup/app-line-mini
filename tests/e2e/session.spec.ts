@@ -1,5 +1,6 @@
-import { loginWithLine, loginThroughWorkspace, scopedTest } from '../support/browser-firebase.ts'
-import { expect, test, type Page } from '@playwright/test'
+import { loginThroughWorkspace, loginWithLine, scopedTest } from '../support/browser-firebase.ts'
+import { expect, test } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { appOrigin } from '../../mocks/line/simulator/ports.ts'
 
 async function signInAndWaitForDirectory(page: Page, name: string) {
@@ -26,7 +27,7 @@ async function signInAndWaitForDirectory(page: Page, name: string) {
 scopedTest('本機首頁使用官方 LIFF Mock，無須連接 LINE', { tag: '@isolated' }, async ({ page }) => {
   // This journey signs in twice and visits lazy routes on a cold development server.
   test.setTimeout(90_000)
-  const remote: string[] = []
+  const remote: Array<string> = []
   await page.route(
     (url) =>
       ['http:', 'https:'].includes(url.protocol) &&
@@ -119,8 +120,8 @@ for (const width of [390, 1280]) {
       const post = (client: typeof request, path: string, data: object) =>
         client.post(appOrigin + '/api/' + path, { headers, data: { accountId, ...data } })
       const member = page.context().request
-      const userId = await loginWithLine(member, appOrigin, actorScope[0]!.token)
-      await loginWithLine(request, appOrigin, actorScope[1]!.token)
+      const userId = await loginWithLine(member, appOrigin, actorScope[0].token)
+      await loginWithLine(request, appOrigin, actorScope[1].token)
       expect(
         (await post(request, 'account/manage-owners', { action: 'create', name })).status(),
       ).toBe(200)
@@ -137,9 +138,9 @@ for (const width of [390, 1280]) {
       }
       let sessionReads = 0
       let directoryReads = 0
-      page.on('request', (request) => {
-        const path = new URL(request.url()).pathname
-        if (path === '/api/firebase-session' && request.method() === 'POST') sessionReads++
+      page.on('request', (inputRequest) => {
+        const path = new URL(inputRequest.url()).pathname
+        if (path === '/api/firebase-session' && inputRequest.method() === 'POST') sessionReads++
         if (path === '/api/account/list-my-accounts') directoryReads++
       })
       await loginThroughWorkspace(page, appOrigin)

@@ -1,25 +1,30 @@
-import { activeLineCapability, type GroupBinding } from '../../../../account/contracts/index.ts'
+import { activeLineCapability } from '../../../../account/contracts/index.ts'
+import type { GroupBinding } from '../../../../account/contracts/index.ts'
 import type {
   GroupCheckInIntent,
-  GroupCheckInResult,
   GroupCheckInRecord,
+  GroupCheckInResult,
 } from '../../../domain/activity/group-check-in.ts'
 
-async function dispatchGroupCheckIn<Access, Outcome extends { status: string }>(
+function supportsGroupCheckIn(capability: unknown) {
+  return capability === 'check-in-out'
+}
+
+async function dispatchGroupCheckIn<TAccess, TOutcome extends { status: string }>(
   command: GroupCheckInIntent,
   occurredAt: number,
   sources: {
-    bindings(): Promise<GroupBinding[]>
-    isPresent(binding: GroupBinding): Promise<boolean>
-    authorize(binding: GroupBinding): Promise<Access | undefined>
-    perform(binding: GroupBinding, access: Access): Promise<Outcome>
+    bindings: () => Promise<Array<GroupBinding>>
+    isPresent: (binding: GroupBinding) => Promise<boolean>
+    authorize: (binding: GroupBinding) => Promise<TAccess | undefined>
+    perform: (binding: GroupBinding, access: TAccess) => Promise<TOutcome>
   },
 ) {
   const candidates = (await sources.bindings()).filter(
     ({ resource }) =>
       (!command.target || resource.id === command.target) &&
       resource.kind === 'Repository' &&
-      command.capability === 'check-in-out',
+      supportsGroupCheckIn(command.capability),
   )
   const target = candidates.length === 1 ? candidates[0].resource : null
   if (!candidates.length) return { status: 'unbound', resource: null } as const
@@ -53,17 +58,17 @@ async function dispatchGroupCheckIn<Access, Outcome extends { status: string }>(
  * reply staging must all participate in the caller's transaction. A denied
  * business action is still a recorded interaction; an exception aborts all writes.
  */
-export async function commitGroupCheckIn<Access, Event>(
+export async function commitGroupCheckIn<TAccess, TEvent>(
   command: GroupCheckInIntent,
   input: { eventId: string; groupId: string; subject: string | null; occurredAt: number },
   ports: {
-    exists(): Promise<boolean>
-    bindings(): Promise<GroupBinding[]>
-    isPresent(binding: GroupBinding): Promise<boolean>
-    authorize(binding: GroupBinding): Promise<Access | undefined>
-    perform(binding: GroupBinding, access: Access): Promise<{ status: string; event?: Event }>
-    record(entry: GroupCheckInRecord): void
-    stageReply(result: GroupCheckInResult): string
+    exists: () => Promise<boolean>
+    bindings: () => Promise<Array<GroupBinding>>
+    isPresent: (binding: GroupBinding) => Promise<boolean>
+    authorize: (binding: GroupBinding) => Promise<TAccess | undefined>
+    perform: (binding: GroupBinding, access: TAccess) => Promise<{ status: string; event?: TEvent }>
+    record: (entry: GroupCheckInRecord) => void
+    stageReply: (result: GroupCheckInResult) => string
   },
 ) {
   if (await ports.exists()) return

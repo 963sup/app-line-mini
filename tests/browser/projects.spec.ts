@@ -1,9 +1,9 @@
 import {
   loginWithLine,
-  readAccountId,
-  scopedTest,
   openScopedPage,
+  readAccountId,
   refreshScopedAccess,
+  scopedTest,
 } from '../support/browser-firebase.ts'
 import { expect, test } from '@playwright/test'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
@@ -96,7 +96,7 @@ scopedTest('個人專案清單失敗時仍可建立並重新讀回', { tag: '@is
 
 scopedTest('專案詳情與側欄共用一次來源查詢', async ({ page, baseURL, actorScope }) => {
   const origin = new URL(baseURL!).origin
-  await openScopedPage(page, origin, actorScope[0]!)
+  await openScopedPage(page, origin, actorScope[0])
   const ownerId = await readAccountId(page.request, origin)
   const title = '共用查詢-' + crypto.randomUUID()
   const created = await page.request.post('/api/project/create-project', {
@@ -148,7 +148,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const title = '延遲載入-' + crypto.randomUUID()
     const created = await page.request.post('/api/project/create-project', {
       headers: { origin },
@@ -166,7 +166,7 @@ scopedTest(
         kind: 'draft',
         title: itemTitle,
       })
-    const requests: { path: string; payload: string }[] = []
+    const requests: Array<{ path: string; payload: string }> = []
     const scripts = new Set<string>()
     page.on('request', (request) => {
       const url = new URL(request.url())
@@ -204,7 +204,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const ownerId = await readAccountId(page.request, origin)
     const response = await page.request.post('/api/project/create-project', {
       headers: { origin },
@@ -257,7 +257,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, actorScope, baseURL }) => {
     const title = '專案-' + crypto.randomUUID()
-    const submissions: string[] = []
+    const submissions: Array<string> = []
     page.on('request', (request) => {
       if (
         request.method() === 'POST' &&
@@ -267,7 +267,7 @@ scopedTest(
         submissions.push(request.postData() ?? '')
       }
     })
-    await page.addInitScript((title) => {
+    await page.addInitScript((inputTitle) => {
       const originalFetch = window.fetch.bind(window)
       let dropResponse = true
       window.fetch = async (input, init) => {
@@ -278,7 +278,7 @@ scopedTest(
           init?.method === 'POST' &&
           url.pathname.startsWith('/_serverFn/') &&
           typeof init.body === 'string' &&
-          init.body.includes(title) &&
+          init.body.includes(inputTitle) &&
           response.ok
         ) {
           dropResponse = false
@@ -288,7 +288,7 @@ scopedTest(
         return response
       }
     }, title)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const projects = page.getByRole('group', { name: '專案', exact: true })
     await projects.getByRole('button', { name: '建立專案' }).click()
     await page.getByRole('dialog').getByLabel('專案名稱').fill(title)
@@ -313,7 +313,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, request, actorScope, baseURL }) => {
     test.setTimeout(60_000)
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await expect(page.getByRole('button', { name: /^切換帳戶，/ })).toBeVisible({ timeout: 15_000 })
     const organizationId = 'organization:' + crypto.randomUUID()
     const headers = { origin: new URL(page.url()).origin }
@@ -352,7 +352,7 @@ scopedTest(
     expect(
       (await personal.json()).projects.map((project: { title: string }) => project.title),
     ).not.toContain(title)
-    const login = await loginWithLine(request, headers.origin, actorScope[1]!.token)
+    const login = await loginWithLine(request, headers.origin, actorScope[1].token)
     expect(
       (
         await post('iam/change-owner-eligibility', {
@@ -411,7 +411,7 @@ scopedTest(
   async ({ page, actorScope, baseURL }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     const title = '手機專案-' + crypto.randomUUID()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.getByRole('button', { name: '切換側欄' }).click()
     await page.getByRole('button', { name: '建立專案', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: '建立專案' })

@@ -1,8 +1,13 @@
-import { initialVersionState, isUnbornVersionHistory, type VersionState } from './version-state.ts'
+import { initialVersionState, isUnbornVersionHistory } from './version-state.ts'
+import type { VersionState } from './version-state.ts'
 import { reachableCommits } from '../commits/commit.ts'
 import { validBranchName } from '../branches/branch.ts'
 
 export type RepositoryOwner = Readonly<{ id: string; kind: 'User' | 'Organization' }>
+
+function validOwnerKind(kind: unknown) {
+  return kind === 'User' || kind === 'Organization'
+}
 
 export type Repository = Readonly<{
   id: string
@@ -18,7 +23,7 @@ export function repositoryName(value: unknown): string | undefined {
 
 /** A reference to repository identity, not a repository creation command. */
 export function repositoryReference(id: string, name: string, owner: RepositoryOwner): Repository {
-  if (owner.kind !== 'User' && owner.kind !== 'Organization') {
+  if (!validOwnerKind(owner.kind)) {
     throw new Error('A repository owner must be a User or an Organization')
   }
   const normalized = repositoryName(name)
@@ -37,12 +42,12 @@ export type RepositoryCreation = Readonly<{ repository: Repository; version: Ver
  * Also used at the persistence boundary to reject incomplete or mismatched plans.
  */
 export function validRepositoryCreation({ repository, version }: RepositoryCreation): boolean {
-  const [branch] = version.branches
+  const branch = version.branches.at(0)
   if (
     !repository.id.trim() ||
     repositoryName(repository.name) !== repository.name ||
     !repository.owner.id.trim() ||
-    (repository.owner.kind !== 'User' && repository.owner.kind !== 'Organization') ||
+    !validOwnerKind(repository.owner.kind) ||
     version.repositoryId !== repository.id ||
     version.branches.length !== 1 ||
     branch?.repositoryId !== repository.id ||

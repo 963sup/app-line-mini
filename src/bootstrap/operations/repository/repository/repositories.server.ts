@@ -1,4 +1,4 @@
-import { type Principal } from '../../account/principal.server.ts'
+import type { Principal } from '../../account/principal.server.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 import { createRepositoryForActor } from '../../../../contexts/repository/contracts/application.ts'

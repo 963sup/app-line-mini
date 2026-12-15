@@ -37,7 +37,7 @@ export async function handleLineWebhook(request: Request) {
       ),
     ),
   )
-  const entries: ChatEntry[] = [
+  const entries: Array<ChatEntry> = [
     ...lineAccountRegistration(),
     ...[...unavailable].map((text) => ({
       inlineReply: true as const,

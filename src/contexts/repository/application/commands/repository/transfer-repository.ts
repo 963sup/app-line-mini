@@ -1,4 +1,4 @@
-import type { TransferIntent, Transfer } from '../../ports/out/repository/transfer-repository.ts'
+import type { Transfer, TransferIntent } from '../../ports/out/repository/transfer-repository.ts'
 
 export async function transferRepository(
   subject: string,

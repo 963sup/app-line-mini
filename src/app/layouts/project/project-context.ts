@@ -1,5 +1,6 @@
 import { createContext, useContext } from 'react'
 import type { Project } from '../../features/project'
+
 export const ProjectPageContext = createContext<{
   project: Project
   manage: boolean

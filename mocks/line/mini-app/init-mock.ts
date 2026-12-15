@@ -1,5 +1,6 @@
 import type { Liff } from '@line/liff'
-import { LiffMockPlugin, type LiffMockApi } from '@line/liff-mock'
+import { LiffMockPlugin } from '@line/liff-mock'
+import type { LiffMockApi } from '@line/liff-mock'
 import {
   mockIdentities,
   mockLoginSubjectKey,

@@ -1,3 +1,4 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useMutation } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
@@ -29,8 +30,8 @@ export function PersonalExpenseReview({
         event.preventDefault()
         const data = new FormData(event.currentTarget)
         review.mutate({
-          id: String(data.get('id')).trim(),
-          submitter: String(data.get('submitter')).trim(),
+          id: formText(data.get('id')).trim(),
+          submitter: formText(data.get('submitter')).trim(),
           version: Number(data.get('version')),
         })
       }}

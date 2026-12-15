@@ -1,4 +1,5 @@
 import type { SetVisibility, VisibilityChange } from '../../ports/out/repository/set-visibility.ts'
+
 export async function setRepositoryVisibility(
   subject: string,
   input: VisibilityChange,

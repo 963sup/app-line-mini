@@ -1,4 +1,5 @@
-import { IssueWorkspacePage, type IssueLinks } from './issue-workspace-page'
+import { IssueWorkspacePage } from './issue-workspace-page'
+import type { IssueLinks } from './issue-workspace-page'
 
 export function IssueDetailPage({
   issueNumber,

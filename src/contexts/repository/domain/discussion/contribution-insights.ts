@@ -6,7 +6,7 @@ export type DiscussionContribution = {
 
 /** Count creation facts only. Missing legacy metadata cannot establish first participation. */
 export function summarizeDiscussionContributions(
-  facts: readonly DiscussionContribution[],
+  facts: ReadonlyArray<DiscussionContribution>,
   now: number,
 ) {
   const dayMs = 86_400_000
@@ -48,10 +48,10 @@ export function summarizeDiscussionContributions(
 
 /** First recorded activity under current visibility. Never expose actor identifiers. */
 export function communityActivity(
-  daily: readonly { day: string }[],
+  daily: ReadonlyArray<{ day: string }>,
   groups: Record<
     'discussion' | 'issues' | 'pulls',
-    readonly { authorId?: string; createdAt?: number }[]
+    ReadonlyArray<{ authorId?: string; createdAt?: number }>
   >,
   now: number,
 ) {

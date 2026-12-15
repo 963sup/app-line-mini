@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { lazy, Suspense, type ComponentProps, type ComponentType, type ReactNode } from 'react'
+import { Suspense, lazy } from 'react'
+import type { ComponentProps, ComponentType, ReactNode } from 'react'
 
 const MiniAppAccess = lazy(async () => ({
   default: (await import('../../features/iam/authorization')).MiniAppAccess,

@@ -4,7 +4,7 @@ import { existsSync, globSync, lstatSync, readFileSync } from 'node:fs'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-test('純測試與隔離測試分組完整且互斥', () => {
+void test('純測試與隔離測試分組完整且互斥', () => {
   const cwd = fileURLToPath(new URL('../../', import.meta.url))
   const all = globSync(['src/**/*.test.{ts,mjs,js}', 'tests/**/*.test.{ts,mjs,js}'], { cwd })
     .filter((file) => lstatSync(new URL(file, new URL('../../', import.meta.url))).isFile())
@@ -32,7 +32,7 @@ test('純測試與隔離測試分組完整且互斥', () => {
   assert.deepEqual(list('all'), all)
 })
 
-test('驗收能力獨立且不存在本機全量入口', () => {
+void test('驗收能力獨立且不存在本機全量入口', () => {
   const root = new URL('../../', import.meta.url)
   const { scripts } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
   for (const name of ['verify', 'verify:full', 'check']) assert.ok(!(name in scripts), name)
@@ -61,7 +61,7 @@ test('驗收能力獨立且不存在本機全量入口', () => {
     assert.equal(typeof scripts[name], 'string', name)
 })
 
-test('Playwright 具名命令依責任選測，CI 只組合既有互斥入口', () => {
+void test('Playwright 具名命令依責任選測，CI 只組合既有互斥入口', () => {
   const root = new URL('../../', import.meta.url)
   const { scripts } = JSON.parse(readFileSync(new URL('package.json', root), 'utf8'))
   const wrap = (args) =>
@@ -79,13 +79,13 @@ test('Playwright 具名命令依責任選測，CI 只組合既有互斥入口', 
   assert.ok(!('test:workspace' in scripts))
   assert.equal(existsSync(new URL('scripts/verify/browser.ts', root)), false)
   const workflow = readFileSync(new URL('.github/workflows/verification.yml', root), 'utf8')
-  const job = (name) => workflow.split(`\n  ${name}:\n`)[1].split(/\n  [\w-]+:\n/)[0]
-  assert.match(workflow, /^  push:\n    branches: \[work\]$/m)
+  const job = (name) => workflow.split(`\n  ${name}:\n`)[1].split(/\n {2}[\w-]+:\n/)[0]
+  assert.match(workflow, /^ {2}push:\n {4}branches: \[work\]$/m)
   const eligibility =
     "if: github.event_name != 'pull_request' || github.event.pull_request.draft == false"
   assert.ok(job('static').includes(eligibility))
   assert.ok(job('e2e').includes(eligibility))
-  assert.doesNotMatch(job('e2e'), /^    needs:/m)
+  assert.doesNotMatch(job('e2e'), /^ {4}needs:/m)
   const browser = job('e2e')
   // One file set and its complement partition shared cases, including new specs.
   const selections = [...browser.matchAll(/^ +selection: '([^']*)'$/gm)].map((match) => match[1])
@@ -108,9 +108,9 @@ test('Playwright 具名命令依責任選測，CI 只組合既有互斥入口', 
     browser.includes('run: ' + wrap('--grep-invert @isolated --workers=1 $SELECTION ' + list)),
   )
   assert.ok(browser.includes('run: pnpm test:playwright:isolated'))
-  assert.match(job('regression'), /^    if: always\(\)$/m)
+  assert.match(job('regression'), /^ {4}if: always\(\)$/m)
   assert.match(
     job('regression'),
-    /^    needs: \[static, build, integration, firebase, e2e, rich-menu\]$/m,
+    /^ {4}needs: \[static, build, integration, firebase, e2e, rich-menu\]$/m,
   )
 })

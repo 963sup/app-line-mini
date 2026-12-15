@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { checkInstructionChains } from './instruction-chain.ts'
 
-test('指令鏈分支獨立，覆蓋及空檔沿用 Codex 順序，容量以 UTF-8 位元組核對', (t) => {
+void test('指令鏈分支獨立，覆蓋及空檔沿用 Codex 順序，容量以 UTF-8 位元組核對', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'instruction-chain-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   execFileSync('git', ['init', '--quiet', root])
@@ -37,7 +37,7 @@ test('指令鏈分支獨立，覆蓋及空檔沿用 Codex 順序，容量以 UTF
   assert.throws(() => checkInstructionChains(root), /utf-8/i)
 })
 
-test('指令引用經過 README 回到原指令才構成指令循環，錨點按實際標題核對', (t) => {
+void test('指令引用經過 README 回到原指令才構成指令循環，錨點按實際標題核對', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'instruction-links-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   execFileSync('git', ['init', '--quiet', root])
@@ -70,7 +70,7 @@ test('指令引用經過 README 回到原指令才構成指令循環，錨點按
   assert.throws(() => checkInstructionChains(root), /src\/AGENTS\.md.*#missing/)
 })
 
-test('本地引用須有 Git 可見的目標，並辨識 HTML 錨點但排除程式碼範例', (t) => {
+void test('本地引用須有 Git 可見的目標，並辨識 HTML 錨點但排除程式碼範例', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'instruction-targets-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   execFileSync('git', ['init', '--quiet', root])

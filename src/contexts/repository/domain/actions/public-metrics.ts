@@ -2,7 +2,7 @@ import type { WorkflowRun } from './workflows.ts'
 
 /** Only attempts queued in the selected UTC window. Cancellation is separate from failure. */
 export function publicMetrics(
-  runs: readonly WorkflowRun[],
+  runs: ReadonlyArray<WorkflowRun>,
   now: number,
   days: number,
   workflow = '',

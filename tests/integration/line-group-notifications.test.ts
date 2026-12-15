@@ -11,7 +11,7 @@ import { receive } from '../../src/infrastructure/integrations/line/messaging/we
 import type { IssueClosed } from '../../src/contexts/repository/contracts/index.ts'
 import { firestoreTest } from '../support/firestore.ts'
 
-test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消待送通知', async (t) => {
+void test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消待送通知', async (t) => {
   const db = firestoreTest(t)
   const bindings = lineGroupBindings(db)
   const repositoryId = 'repo'
@@ -33,11 +33,11 @@ test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消
   }
   const body = JSON.stringify({ destination: 'bot', events: [event] })
   const signature = createHmac('sha256', 'secret').update(body).digest('base64')
-  const webhook = (signature: string) =>
+  const webhook = (inputSignature: string) =>
     receive(
       new Request('https://app.test/api/line/webhook', {
         method: 'POST',
-        headers: { 'x-line-signature': signature },
+        headers: { 'x-line-signature': inputSignature },
         body,
       }),
       'secret',
@@ -49,7 +49,7 @@ test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消
             assert.equal(sender, userId)
             return bindings.identify('owner', id, timestamp)
           },
-          leave: bindings.leave,
+          leave: bindings.leave.bind(bindings),
         }),
     )
   const resource = { kind: 'Repository', id: repositoryId } as const
@@ -88,11 +88,11 @@ test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消
     occurredAt: Date.now(),
     reason: 'completed',
   }
-  const publish = async (event: IssueClosed) => {
+  const publish = async (inputEvent: IssueClosed) => {
     await db.runTransaction((tx) =>
-      withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, event)),
+      withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, inputEvent)),
     )
-    assert.equal(await bus.dispatch(event), 0)
+    assert.equal(await bus.dispatch(inputEvent), 0)
   }
   await publish(issue)
   assert.equal((await db.collection('lineDeliveries').get()).size, 0)
@@ -100,27 +100,32 @@ test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消
   const closure = { ...issue, id: 'second', occurredAt: Date.now() }
   await publish(closure)
   assert.equal(await bus.dispatch(closure), 0)
-  const pushed: string[] = []
+  const pushed: Array<string> = []
   const bot = {
-    async pushMessage(request: { to: string; messages: unknown[] }) {
-      assert.equal(request.to, groupId)
-      assert.match(JSON.stringify(request.messages), /\/issues\/1/)
-      pushed.push(request.to)
-      return { sentMessages: [] }
+    pushMessage(request: { to: string; messages: Array<unknown> }) {
+      return Promise.try(() => {
+        assert.equal(request.to, groupId)
+        assert.match(JSON.stringify(request.messages), /\/issues\/1/)
+        pushed.push(request.to)
+        return { sentMessages: [] }
+      })
     },
-    async multicast() {
-      return {}
+    multicast() {
+      return Promise.resolve({})
     },
-    async broadcast() {
-      return {}
+    broadcast() {
+      return Promise.resolve({})
     },
-    async narrowcast() {
-      return {}
+    narrowcast() {
+      return Promise.resolve({})
     },
   } as Parameters<typeof sendLineDelivery>[1]
   assert.ok(typeof bot === 'object')
   const contenders = await Promise.all([sendLineDelivery(db, bot), sendLineDelivery(db, bot)])
-  assert.deepEqual(contenders.sort(), [false, true])
+  assert.deepEqual(
+    contenders.sort((left, right) => Number(left) - Number(right)),
+    [false, true],
+  )
   assert.deepEqual(pushed, [groupId])
 
   await publish({ ...closure, id: 'archived-before-send' })
@@ -149,7 +154,7 @@ test('LINE 群組須經驗簽及確認，重送不重複投遞，離群後取消
   )
 })
 
-test('群聊僅處理 LINE 確認的機器人標註，私聊與離群事件照常處理', async () => {
+void test('群聊僅處理 LINE 確認的機器人標註，私聊與離群事件照常處理', async () => {
   const groupId = 'C' + '1'.repeat(32)
   const command = '查詢群組 ID'
   const group = { type: 'group', groupId, userId: 'U' + '1'.repeat(32) }
@@ -175,9 +180,9 @@ test('群聊僅處理 LINE 確認的機器人標註，私聊與離群事件照�
     ],
   })
   const signature = createHmac('sha256', 'secret').update(body).digest('base64')
-  const jobs: string[] = []
-  const captured: string[] = []
-  const left: string[] = []
+  const jobs: Array<string> = []
+  const captured: Array<string> = []
+  const left: Array<string> = []
   const response = await receive(
     new Request('https://app.test/api/line/webhook', {
       method: 'POST',
@@ -191,11 +196,15 @@ test('群聊僅處理 LINE 確認的機器人標註，私聊與離群事件照�
     },
     (payload) =>
       handleGroupEvents(payload, '查詢群組 ID', {
-        async identify(value) {
-          captured.push(value)
+        identify(value) {
+          return Promise.try(() => {
+            captured.push(value)
+          })
         },
-        async leave(id) {
-          left.push(id)
+        leave(id) {
+          return Promise.try(() => {
+            left.push(id)
+          })
         },
       }),
   )

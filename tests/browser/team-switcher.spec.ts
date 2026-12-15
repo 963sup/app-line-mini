@@ -1,9 +1,9 @@
 import {
   loginThroughWorkspace,
-  readAccountId,
-  scopedTest,
   loginWithLine,
   openScopedPage,
+  readAccountId,
+  scopedTest,
 } from '../support/browser-firebase.ts'
 import { expect, test } from '@playwright/test'
 import { appOrigin } from '../../mocks/line/simulator/ports.ts'
@@ -163,7 +163,7 @@ for (const width of [390, 1280]) {
     await page.getByRole('button', { name: '北區 › 客服 組織團隊' }).click()
     await expect(toggle).toHaveAccessibleName('切換帳戶，北區組織 › 北區 › 客服')
 
-    const submitted: unknown[] = []
+    const submitted: Array<unknown> = []
     page.on('request', (req) => {
       if (new URL(req.url()).pathname === '/api/account/list-my-accounts')
         submitted.push(req.postDataJSON()?.accountId)
@@ -346,8 +346,8 @@ test('組織統計、權限群組與父團隊變更可從正式網址重讀', as
   await expect(page.getByRole('tab', { name: '企業擁有者' })).toBeVisible()
   await page.getByRole('link', { name: '組織權限' }).click()
   await expect(page.getByRole('tab', { name: '待接受的儲存庫邀請' })).toBeVisible()
-  const teamUrl = (teamId: string, page: string) =>
-    path + '/teams/' + teamId.split('/')[1] + '/' + page
+  const teamUrl = (teamId: string, pageIndex: string) =>
+    path + '/teams/' + teamId.split('/')[1] + '/' + pageIndex
   const setParent = async (value: string) => {
     await page.getByLabel('Parent team').selectOption(value)
     const response = page.waitForResponse(
@@ -411,8 +411,8 @@ scopedTest(
   async ({ page, request, actorScope }) => {
     const { adminFirestore } =
       await import('../../src/infrastructure/integrations/firebase-admin/firestore/firestore.server.ts')
-    const owner = await loginWithLine(request, appOrigin, actorScope[1]!.token)
-    const staff = actorScope[0]!
+    const owner = await loginWithLine(request, appOrigin, actorScope[1].token)
+    const staff = actorScope[0]
     const enterpriseId = 'enterprise:' + crypto.randomUUID()
     const accountId = 'organization:' + crypto.randomUUID()
     const teamId = enterpriseId + '/' + crypto.randomUUID()

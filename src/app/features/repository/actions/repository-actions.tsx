@@ -2,19 +2,19 @@ import { useWorkflowRuns } from './use-workflow-runs'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { repositoryKeys } from '../query-keys'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
 import { Button } from '@/shadcn/components/ui/button'
 import {
   findWorkflow,
-  repositoryAutomations,
   hasBranchHead,
+  repositoryAutomations,
   snapshotWorkflow,
-  type WorkflowCommand,
-  type WorkflowId,
 } from '../../../../contexts/repository/contracts/client'
+import type { WorkflowCommand, WorkflowId } from '../../../../contexts/repository/contracts/client'
 import { useSourceUpdates } from '../live'
 import { useVersions } from '../version-control/version-queries'
 import { run as readWorkflow } from '../../../../routes/functions/repository/actions/read-manual-workflow.functions'
@@ -70,7 +70,7 @@ function WorkflowActions({
   const [selected, setSelected] = useState('')
   const branch = versions.data?.branches
     .filter(hasBranchHead)
-    .find((b) => b.name === (selected || versions.data?.defaultBranch))
+    .find((b) => b.name === (selected || versions.data.defaultBranch))
   const mutation = useMutation({
     mutationFn: (data: WorkflowCommand) => manageWorkflow({ data }),
     onSuccess: () =>

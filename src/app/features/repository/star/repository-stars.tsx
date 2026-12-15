@@ -5,16 +5,18 @@ import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
-import { useState, type ReactNode } from 'react'
-import { queryOptions, useQuery, useQueryClient, useMutation } from '@tanstack/react-query'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { run as read } from '../../../../routes/functions/repository/star/read-stars.functions'
 import {
-  run as set,
   readLists,
+  run as set,
   updateList,
 } from '../../../../routes/functions/repository/star/set-star.functions'
 import type { StarredRepository } from '../../../../contexts/repository/contracts/client.ts'
+
 const keys = (subject: string) => ['repository.read-stars', subject] as const
 function starOptions(subject: string, repositoryId?: string, profileId = subject) {
   return queryOptions({
@@ -75,8 +77,8 @@ export function StarToggle({
 }) {
   const client = useQueryClient()
   const change = useMutation({
-    mutationFn: async (starred: boolean) => {
-      const result = await set({ data: { subject, repositoryId, starred } })
+    mutationFn: async (inputStarred: boolean) => {
+      const result = await set({ data: { subject, repositoryId, starred: inputStarred } })
       if (result.status !== 'ok') throw result
     },
     onSettled: () => client.invalidateQueries({ queryKey: keys(subject) }),

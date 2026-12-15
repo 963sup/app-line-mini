@@ -1,43 +1,38 @@
+import type { RepositoryMetadata } from '../../../domain/repository/metadata.ts'
 import { inlineVersionUnits } from '../../../domain/commits/data-document.ts'
-import {
-  collaborationEvent,
-  type CollaborationEventType,
-} from '../../../domain/repository/collaboration-event.ts'
+import { collaborationEvent } from '../../../domain/repository/collaboration-event.ts'
+import type { CollaborationEventType } from '../../../domain/repository/collaboration-event.ts'
 import { changeBranchDirectory } from '../../../domain/branches/lifecycle.ts'
 import { createTag } from '../../../domain/tags/tag.ts'
 import { createBranch } from '../../../domain/branches/branch.ts'
-import {
-  createCommit,
-  compareCommits,
-  reachableCommits,
-  type Commit,
-} from '../../../domain/commits/commit.ts'
+import { compareCommits, createCommit, reachableCommits } from '../../../domain/commits/commit.ts'
+import type { Commit } from '../../../domain/commits/commit.ts'
 import { applyReviewIntent, currentDecisions, pullVersion } from '../../../domain/pull/review.ts'
-import { sameCommit, previewMerge, createMergeCommit } from '../../../domain/commits/merge.ts'
+import { createMergeCommit, previewMerge, sameCommit } from '../../../domain/commits/merge.ts'
 import { createFork } from '../../../domain/fork/fork.ts'
 import {
-  createPullRequest,
   closePullRequest,
+  createPullRequest,
   mergePullRequest,
 } from '../../../domain/pull/pull-request.ts'
 import { push } from '../../../domain/push/push.ts'
 import type {
+  StoredPull,
   VersionAccess,
   VersionCommand,
-  VersionResult,
-  VersionStore,
-  VersionState,
-  VersionSuccess,
-  StoredPull,
   VersionReader,
+  VersionResult,
+  VersionState,
+  VersionStore,
+  VersionSuccess,
 } from '../../ports/out/version-control/store.ts'
 import { changeMetadata, emptyMetadata } from '../../../domain/repository/metadata.ts'
 import {
   repositoryCreation,
   repositoryName,
   repositoryReference,
-  type RepositoryCreation,
 } from '../../../domain/repository/repository.ts'
+import type { RepositoryCreation } from '../../../domain/repository/repository.ts'
 import {
   commitToBranch,
   initialVersionState,
@@ -89,7 +84,7 @@ export function branchOf(state: VersionState, name: string) {
 }
 
 /** Resolve a complete ancestry chain from the repository-local retained history. */
-function historyOf(state: VersionState, headId: string): Commit[] | undefined {
+function historyOf(state: VersionState, headId: string): Array<Commit> | undefined {
   const map = new Map(state.commits.map((commit) => [commit.id, commit]))
   const head = map.get(headId)
   return head && map.size === state.commits.length
@@ -98,7 +93,10 @@ function historyOf(state: VersionState, headId: string): Commit[] | undefined {
 }
 
 /** Existing copied commits must be identical; otherwise the identity is invalid. */
-export function combineHistory(base: Commit[], incoming: Commit[]): Commit[] | undefined {
+export function combineHistory(
+  base: Array<Commit>,
+  incoming: Array<Commit>,
+): Array<Commit> | undefined {
   const map = new Map(base.map((commit) => [commit.id, commit]))
   for (const commit of incoming) {
     const existing = map.get(commit.id)
@@ -109,7 +107,7 @@ export function combineHistory(base: Commit[], incoming: Commit[]): Commit[] | u
 }
 
 /** Only a retained, explicitly versioned data document can enter this first deployed slice. */
-function dataOnly(commits: readonly Commit[]): boolean {
+function dataOnly(commits: ReadonlyArray<Commit>): boolean {
   return commits.every((commit) => commit.snapshot.every((entry) => entry.kind === 'data'))
 }
 
@@ -213,10 +211,10 @@ export async function manageVersionControl(
 
     /** All accepted results persist their exact intent receipt in the same write. */
     const save = async (
-      states: VersionState[],
+      states: Array<VersionState>,
       result: VersionSuccess,
       newRepository?: RepositoryCreation,
-      metadata?: import('../../../domain/repository/metadata.ts').RepositoryMetadata,
+      metadata?: RepositoryMetadata,
     ): Promise<VersionResult> => {
       const eventTypes: Partial<Record<VersionCommand['action'], CollaborationEventType>> = {
         'create-pull': 'pull.created',
@@ -272,8 +270,8 @@ export async function manageVersionControl(
       // Even an accepted fork or metadata intent can leave durable references to the initial history.
       // Consume the creation-only marker in the same transaction as the first accepted version command.
       if (state?.creationOnly) {
-        const source = states.find((s) => s.repositoryId === input.repositoryId) ?? state
-        const retained = { ...source }
+        const currentSource = states.find((s) => s.repositoryId === input.repositoryId) ?? state
+        const retained = { ...currentSource }
         delete retained.creationOnly
         states = [...states.filter((s) => s.repositoryId !== input.repositoryId), retained]
       }
@@ -320,8 +318,8 @@ export async function manageVersionControl(
       const metadata = access.metadata ?? emptyMetadata
       if (!metadata.isTemplate || metadata.version !== input.expectedVersion || !state)
         return { status: 'conflict' }
-      const source = branchOf(state, state.defaultBranch)
-      const head = source && state.commits.find((c) => c.id === source.headCommitId)
+      const currentSource = branchOf(state, state.defaultBranch)
+      const head = currentSource && state.commits.find((c) => c.id === currentSource.headCommitId)
       const name = repositoryName(input.name)
       if (!head || head.id !== input.expectedHeadCommitId || !name || !dataOnly([head]))
         return { status: 'invalid' }
@@ -425,11 +423,11 @@ export async function manageVersionControl(
       const allowed = await tx.access(upstream, subject)
       // A read grant does not authorize a separately retained copy.
       if (!allowed?.owner || !allowed.canRead || allowed.archived) return { status: 'forbidden' }
-      const source = await tx.state(upstream)
+      const currentSource = await tx.state(upstream)
       const branch = branchOf(state, input.branch)
-      const head = source && branchOf(source, input.upstreamBranch)
+      const head = currentSource && branchOf(currentSource, input.upstreamBranch)
       if (
-        !source ||
+        !currentSource ||
         !head ||
         !branch ||
         branch.protected ||
@@ -437,7 +435,7 @@ export async function manageVersionControl(
         branch.headCommitId !== input.expectedHeadCommitId
       )
         return { status: 'conflict' }
-      const incoming = historyOf(source, head.headCommitId)
+      const incoming = historyOf(currentSource, head.headCommitId)
       if (!incoming || !dataOnly(incoming)) return { status: 'invalid' }
       const commits = combineHistory(state.commits, incoming)
       if (!commits) return { status: 'conflict' }

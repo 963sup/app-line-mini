@@ -4,7 +4,7 @@ import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
 import { setItemArchived } from '../../../application/commands/project-item/set-item-archived.ts'
 
-test('封存與還原沿用 Item，轉正與解除保護資料歸屬', async (t) => {
+void test('封存與還原沿用 Item，轉正與解除保護資料歸屬', async (t) => {
   const db = firestoreTest(t)
   const project = db.doc('projects/p')
   const store = firestoreProjects(db)

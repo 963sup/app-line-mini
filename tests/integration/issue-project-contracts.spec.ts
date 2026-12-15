@@ -10,8 +10,8 @@ test(
     try {
       const post = (path: string, data: object) => request.post('/api/' + path, { headers, data })
       const memberPost = (path: string, data: object) => other.post('/api/' + path, { data })
-      const subject = await loginWithLine(request, headers.origin, actorScope[1]!.token)
-      const memberId = await loginWithLine(other, headers.origin, actorScope[0]!.token)
+      const subject = await loginWithLine(request, headers.origin, actorScope[1].token)
+      const memberId = await loginWithLine(other, headers.origin, actorScope[0].token)
       const organization = () => 'organization:' + crypto.randomUUID()
       const sourceOrg = organization(),
         projectOrg = organization()
@@ -166,10 +166,10 @@ test(
       await page.context().addCookies((await request.storageState()).cookies)
       await page.goto('/')
       const rpc = (data: object) =>
-        page.evaluate(async (data) => {
+        page.evaluate(async (inputData) => {
           const root = '/src/routes/functions/project/project-item/'
           const { run } = await import(root + 'manage-issue-items.functions.ts')
-          return run({ data })
+          return run({ data: inputData })
         }, data)
       expect(await rpc(add)).toEqual({ status: 'ok', itemId })
       expect(

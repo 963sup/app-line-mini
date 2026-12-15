@@ -8,23 +8,25 @@ function sources() {
     name: 'Same title',
   }))
   return {
-    memberships: async () => [{ id: 'organization:b', name: 'B' }],
-    directlyGrantedRepositories: async () => [{ ...repositories[0], ownerId: 'z' }],
-    repositories: async (
+    memberships: () => Promise.resolve([{ id: 'organization:b', name: 'B' }]),
+    directlyGrantedRepositories: () => Promise.resolve([{ ...repositories[0], ownerId: 'z' }]),
+    repositories: (
       owner: string,
       _subject: string,
       { after, inclusive, limit }: { after?: string; inclusive?: boolean; limit: number },
     ) =>
-      (owner === 'a' ? repositories : repositories.slice(0, 1))
-        .filter(({ id }) => after === undefined || id > after || (inclusive && id === after))
-        .slice(0, limit),
-    projects: async () => [],
-    content: async () => [],
+      Promise.try(() =>
+        (owner === 'a' ? repositories : repositories.slice(0, 1))
+          .filter(({ id }) => after === undefined || id > after || (inclusive && id === after))
+          .slice(0, limit),
+      ),
+    projects: () => Promise.resolve([]),
+    content: () => Promise.resolve([]),
     onUnavailable: () => {},
   }
 }
 
-test('全域清單游標綁定觀看者和條件，穩定翻頁並保留其他 Owner 結果', async () => {
+void test('全域清單游標綁定觀看者和條件，穩定翻頁並保留其他 Owner 結果', async () => {
   const source = sources()
   const input = { subject: 'a', kind: 'repository' } as const
   const first = await listGlobalResources(input, source)
@@ -62,28 +64,30 @@ test('全域清單游標綁定觀看者和條件，穩定翻頁並保留其他 O
   assert.equal(next.nextCursor, null)
 })
 
-test('跨庫讀取預算與部分失敗提供續讀位置', async () => {
+void test('跨庫讀取預算與部分失敗提供續讀位置', async () => {
   const source = {
     ...sources(),
-    memberships: async () => assert.fail('An explicit owner needs no membership discovery'),
-    directlyGrantedRepositories: async () =>
-      assert.fail('An explicit owner needs no cross-owner grant discovery'),
+    memberships: () =>
+      Promise.try(() => assert.fail('An explicit owner needs no membership discovery')),
+    directlyGrantedRepositories: () =>
+      Promise.try(() => assert.fail('An explicit owner needs no cross-owner grant discovery')),
   }
   const input = { subject: 'a', ownerId: 'a', kind: 'discussion' } as const
   const first = await listGlobalResources(input, source)
   assert.equal(first.status, 'ok')
   assert.equal(first.items.length, 0)
   assert.equal(first.coverage, 'continuing')
-  const seen: string[] = []
+  const seen: Array<string> = []
   const next = await listGlobalResources(
     { ...input, cursor: first.nextCursor! },
     {
       ...source,
-      content: async ({ repositoryId }: { repositoryId: string }) => {
-        seen.push(repositoryId)
-        if (repositoryId === 'r08') throw new Error('source down')
-        return []
-      },
+      content: ({ repositoryId }: { repositoryId: string }) =>
+        Promise.try(() => {
+          seen.push(repositoryId)
+          if (repositoryId === 'r08') throw new Error('source down')
+          return []
+        }),
     },
   )
   assert.equal(next.status, 'ok')
@@ -92,7 +96,7 @@ test('跨庫讀取預算與部分失敗提供續讀位置', async () => {
   assert.ok(next.nextCursor)
 })
 
-test('狀態篩選跨過未命中頁面，並與游標綁定', async () => {
+void test('狀態篩選跨過未命中頁面，並與游標綁定', async () => {
   const rows = Array.from({ length: 22 }, (_, index) => ({
     id: String(index).padStart(2, '0'),
     number: index + 1,
@@ -101,9 +105,9 @@ test('狀態篩選跨過未命中頁面，並與游標綁定', async () => {
   }))
   const source = {
     ...sources(),
-    repositories: async () => [{ id: 'repo', name: 'Repository' }],
-    content: async ({ after, limit }: { after?: string; limit: number }) =>
-      rows.filter(({ id }) => after === undefined || id > after).slice(0, limit),
+    repositories: () => Promise.resolve([{ id: 'repo', name: 'Repository' }]),
+    content: ({ after, limit }: { after?: string; limit: number }) =>
+      Promise.try(() => rows.filter(({ id }) => after === undefined || id > after).slice(0, limit)),
   }
   const input = { subject: 'a', ownerId: 'a', kind: 'issue', state: 'open' } as const
   const first = await listGlobalResources(input, source)
@@ -123,23 +127,25 @@ test('狀態篩選跨過未命中頁面，並與游標綁定', async () => {
   })
 })
 
-test('專案續頁只遍歷本人及成員組織，略過儲存庫直接授權', async () => {
+void test('專案續頁只遍歷本人及成員組織，略過儲存庫直接授權', async () => {
   const source = {
     ...sources(),
-    directlyGrantedRepositories: async () => assert.fail('repository grants'),
-    repositories: async () => assert.fail('repositories'),
-    projects: async (
+    directlyGrantedRepositories: () => Promise.try(() => assert.fail('repository grants')),
+    repositories: () => Promise.try(() => assert.fail('repositories')),
+    projects: (
       owner: string,
       _subject: string,
       { after, limit }: { after?: string; limit: number },
     ) =>
-      Array.from({ length: owner === 'a' ? 21 : 1 }, (_, n) => ({
-        id: owner + String(n).padStart(2, '0'),
-        title: 'Project',
-        number: n + 1,
-      }))
-        .filter(({ id }) => after === undefined || id > after)
-        .slice(0, limit),
+      Promise.try(() =>
+        Array.from({ length: owner === 'a' ? 21 : 1 }, (_, n) => ({
+          id: owner + String(n).padStart(2, '0'),
+          title: 'Project',
+          number: n + 1,
+        }))
+          .filter(({ id }) => after === undefined || id > after)
+          .slice(0, limit),
+      ),
   }
   const input = { subject: 'a', kind: 'project' } as const
   const first = await listGlobalResources(input, source)

@@ -53,7 +53,9 @@ export function lineGroupBindings(db: Firestore) {
     },
     async forGroup(groupId: string, tx: Transaction) {
       const docs = await queryDocuments(tx, records.where('groupId', '==', groupId))
-      return docs.map((doc) => doc.data() as GroupBinding).filter((row) => row.resource)
+      return docs
+        .map((doc) => doc.data() as GroupBinding)
+        .filter((row) => typeof row.resource === 'object' && Boolean(row.resource))
     },
     isPresent,
     async identify(subject: string, groupId: string, timestamp: number) {

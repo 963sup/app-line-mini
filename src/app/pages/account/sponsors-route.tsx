@@ -2,6 +2,7 @@ import * as navMsg from '@/app/i18n/generated/messages.js'
 import { createFileRoute } from '@tanstack/react-router'
 import { Sponsors } from '../../features/account'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
+
 export const Route = createFileRoute('/_mini-app/sponsors')({ component: SponsorsRoute })
 
 function SponsorsRoute() {

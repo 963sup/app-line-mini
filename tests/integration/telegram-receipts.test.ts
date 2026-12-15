@@ -5,7 +5,7 @@ import { firebaseServerEnvironment } from '../../src/infrastructure/integrations
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { claimTelegramUpdate } from '../../src/infrastructure/integrations/firebase-admin/firestore/telegram-receipt.server.ts'
 
-test('Telegram receipts reserve one attempt per bot and update under contention', async () => {
+void test('Telegram receipts reserve one attempt per bot and update under contention', async () => {
   assert.equal(firebaseServerEnvironment().mode, 'emulator')
   const id = randomInt(1, 2 ** 40)
   const receipts = adminFirestore().collection('telegramUpdateReceipts')

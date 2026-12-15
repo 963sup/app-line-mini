@@ -1,7 +1,5 @@
-import {
-  listDirectoryPage,
-  type ResourcePageInput,
-} from '../../../../contexts/account/contracts/application.ts'
+import { listDirectoryPage } from '../../../../contexts/account/contracts/application.ts'
+import type { ResourcePageInput } from '../../../../contexts/account/contracts/application.ts'
 import { scanRepositoryResources } from '../../../../contexts/repository/contracts/application.ts'
 import { scanProjects } from '../../../../contexts/project/contracts/application.ts'
 

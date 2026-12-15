@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  transactionScopeBrand,
-  type TransactionScope,
-} from '../../../../../core/transaction/scope.ts'
-import {
-  operatePoints,
-  type PointsDependencies,
-  type PointsOperation,
-} from '../../../contracts/application.ts'
+import { transactionScopeBrand } from '../../../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import { operatePoints } from '../../../contracts/application.ts'
+import type { PointsDependencies, PointsOperation } from '../../../contracts/application.ts'
 import type {
   PointsAccount,
   PointsAuthorization,
@@ -18,7 +13,7 @@ import type {
 } from '../../../contracts/persistence.ts'
 
 /** A second, in-memory port implementation proves the use case does not need a database or SDK. */
-test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派寫入無多餘名冊掃描', async () => {
+void test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派寫入無多餘名冊掃描', async () => {
   const enterpriseId = 'enterprise:example',
     organizationId = 'organization:a'
   const member = 'member',
@@ -36,9 +31,11 @@ test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派寫�
   let membershipReads = 0
   const check = (scope: TransactionScope) => assert.equal(scope, active)
   const dependencies: PointsDependencies = {
-    async requiresBudget(scope) {
-      check(scope)
-      return false
+    requiresBudget(scope) {
+      return Promise.try(() => {
+        check(scope)
+        return false
+      })
     },
     unitOfWork: {
       async run(work) {
@@ -55,72 +52,95 @@ test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派寫�
       check(scope)
       assert.equal(issuer, enterpriseId)
       return {
-        async readProgram() {
-          check(scope)
-          return program
+        readProgram() {
+          return Promise.try(() => {
+            check(scope)
+            return program
+          })
         },
         createProgram(value) {
           check(scope)
           program = value
         },
-        async readAccount(user) {
-          check(scope)
-          return accounts.get(user)
+        readAccount(user) {
+          return Promise.try(() => {
+            check(scope)
+            return accounts.get(user)
+          })
         },
-        async listTransactions(user, before) {
-          check(scope)
-          return [...transactions.values()]
-            .filter(
-              (entry) => entry.userId === user && (before === undefined || entry.version < before),
-            )
-            .sort((a, b) => b.version - a.version)
-            .slice(0, 51)
+        listTransactions(user, before) {
+          return Promise.try(() => {
+            check(scope)
+            return [...transactions.values()]
+              .filter(
+                (entry) =>
+                  entry.userId === user && (before === undefined || entry.version < before),
+              )
+              .sort((a, b) => b.version - a.version)
+              .slice(0, 51)
+          })
         },
         transactionId(user, change) {
           return change.action === 'reverse'
             ? user + '/reverse/' + change.transactionId
             : user + '/request/' + change.requestId
         },
-        async readTransaction(id) {
-          check(scope)
-          return transactions.get(id)
+        readTransaction(id) {
+          return Promise.try(() => {
+            check(scope)
+            return transactions.get(id)
+          })
         },
-        async readAuthorization() {
-          check(scope)
-          return authorization
+        readAuthorization() {
+          return Promise.try(() => {
+            check(scope)
+            return authorization
+          })
         },
         saveAuthorization(value) {
           check(scope)
           authorization = value
         },
-        async append(account, transaction) {
-          check(scope)
-          assert.ok(!transactions.has(transaction.id))
-          accounts.set(account.userId, account)
-          transactions.set(transaction.id, transaction)
+        append(account, transaction) {
+          return Promise.try(() => {
+            check(scope)
+            assert.ok(!transactions.has(transaction.id))
+            accounts.set(account.userId, account)
+            transactions.set(transaction.id, transaction)
+          })
         },
       }
     },
-    async listWallets(scope, userId) {
-      check(scope)
-      return [...accounts.values()].filter((entry) => entry.userId === userId)
+    listWallets(scope, userId) {
+      return Promise.try(() => {
+        check(scope)
+        return [...accounts.values()].filter((entry) => entry.userId === userId)
+      })
     },
-    async userExists(scope, uid) {
-      check(scope)
-      return [member, owner, delegate].includes(uid)
+    userExists(scope, uid) {
+      return Promise.try(() => {
+        check(scope)
+        return [member, owner, delegate].includes(uid)
+      })
     },
-    async ownership(scope, id) {
-      check(scope)
-      return facts.get(id)
+    ownership(scope, id) {
+      return Promise.try(() => {
+        check(scope)
+        return facts.get(id)
+      })
     },
-    async memberships(scope, uid) {
-      check(scope)
-      membershipReads++
-      return uid === member ? [{ id: organizationId, enterpriseId }] : []
+    memberships(scope, uid) {
+      return Promise.try(() => {
+        check(scope)
+        membershipReads++
+        return uid === member ? [{ id: organizationId, enterpriseId }] : []
+      })
     },
-    async organizations(scope) {
-      check(scope)
-      return [organizationId]
+    organizations(scope) {
+      return Promise.try(() => {
+        check(scope)
+        return [organizationId]
+      })
     },
     isMember(uid, entry) {
       return entry?.members.includes(uid) === true

@@ -6,13 +6,13 @@ import type {
 import type { CommentReactionChange } from '../../../contracts/index.ts'
 import type { ManageIssue } from '../../ports/out/issue/manage-issue.ts'
 
-export type ManageIssueCommand<Target = { id: string }> =
+export type ManageIssueCommand<TTarget = { id: string }> =
   | { action: 'create'; requestId: string; title: string; body?: string }
-  | (Target & { action: 'comment'; requestId: string; body: string })
-  | (Target & IssueCommentChange)
-  | (Target & CommentReactionChange)
-  | (Target & IssueChange & { expectedVersion: number })
-  | (Target & IssueContentEdit)
+  | (TTarget & { action: 'comment'; requestId: string; body: string })
+  | (TTarget & IssueCommentChange)
+  | (TTarget & CommentReactionChange)
+  | (TTarget & IssueChange & { expectedVersion: number })
+  | (TTarget & IssueContentEdit)
 
 /** 來源工作與留言各自採用其版本及授權；作者資格由留言交易查核。 */
 export async function manageIssue(

@@ -9,7 +9,7 @@ export function useRepositoryChangeRefresh(subject: string) {
     client.invalidateQueries({ queryKey: projectKeys.ownerScope(subject) })
   return {
     refreshProjects,
-    async refreshAfterAccessChange() {
+    refreshAfterAccessChange: async () => {
       await Promise.all([
         refreshProjects(),
         client.invalidateQueries({ queryKey: browseScope(subject) }),

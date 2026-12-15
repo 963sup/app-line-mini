@@ -54,8 +54,8 @@ export function useConfirmedItems(subject: string, includeDigestGroups = false) 
     queryFn: async ({
       signal,
     }): Promise<{
-      items: Row[]
-      digestGroups?: Pick<Row, 'groupId' | 'repositoryId' | 'destination' | 'policyId'>[]
+      items: Array<Row>
+      digestGroups?: Array<Pick<Row, 'groupId' | 'repositoryId' | 'destination' | 'policyId'>>
     }> => {
       const response = await fetch('/api/line/group-notifications', {
         method: 'POST',

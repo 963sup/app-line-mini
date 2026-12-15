@@ -1,6 +1,7 @@
 import { namespaceEntry } from '../../../../../core/resource/namespace.ts'
 import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
-import { decideUsername, type UsernameTarget } from '../../../domain/username/username.ts'
+import { decideUsername } from '../../../domain/username/username.ts'
+import type { UsernameTarget } from '../../../domain/username/username.ts'
 import type { OwnershipFacts } from '../../../domain/ownership/ownership.ts'
 import type { UsernameStore } from '../../ports/out/username/username-store.ts'
 import { managedUsername, usernameBindings } from '../../services/username/username.ts'

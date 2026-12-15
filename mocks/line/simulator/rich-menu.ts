@@ -17,7 +17,11 @@ export function richMenuSimulator() {
     const [, area, id, action] = parsed.pathname.slice('/v2/bot'.length).split('/')
     if (id === 'bulk' && req.method === 'POST') {
       const body = (await json(req)) as messagingApi.RichMenuBulkLinkRequest
-      if (!body.userIds?.length || (action === 'link' && !images.has(body.richMenuId)))
+      if (
+        !Array.isArray(body.userIds) ||
+        !body.userIds.length ||
+        (action === 'link' && !images.has(body.richMenuId))
+      )
         return send(400)
       for (const user of body.userIds) {
         if (action === 'link') links.set(user, body.richMenuId)
@@ -34,7 +38,8 @@ export function richMenuSimulator() {
     if ((id === 'batch' || (id === 'validate' && action === 'batch')) && req.method === 'POST') {
       const { operations } = (await json(req)) as messagingApi.RichMenuBatchRequest
       if (
-        !operations?.length ||
+        !Array.isArray(operations) ||
+        !operations.length ||
         operations.some(
           (op) =>
             (op.type === 'link' && (!menus.has(op.from) || !images.has(op.to))) ||

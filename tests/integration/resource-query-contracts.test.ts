@@ -8,7 +8,7 @@ import { contract as profile } from '../../src/contexts/account/contracts/operat
 import { contract as labels } from '../../src/contexts/repository/contracts/operations/label/read-labels.contract.ts'
 import { contract as milestones } from '../../src/contexts/repository/contracts/operations/milestone/read-milestones.contract.ts'
 
-test('named queries preserve resource constraints and validate actual result shapes', () => {
+void test('named queries preserve resource constraints and validate actual result shapes', () => {
   const owner = 'organization:11111111-1111-4111-8111-111111111111'
   const teamId = owner + '/22222222-2222-4222-8222-222222222222'
   const scope = { subject: 'actor', repositoryId: 'repository' }

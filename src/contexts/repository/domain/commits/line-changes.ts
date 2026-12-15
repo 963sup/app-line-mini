@@ -8,7 +8,7 @@ function lines(text: string) {
  * Bound the LCS work across the entire query; a rejected comparison makes its week unknown.
  */
 export function countLineChanges(
-  changes: readonly SnapshotChange[],
+  changes: ReadonlyArray<SnapshotChange>,
   budget: { remaining: number },
 ) {
   let added = 0

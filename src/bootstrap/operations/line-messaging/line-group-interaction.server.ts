@@ -1,7 +1,7 @@
 import { groupCheckInReceipt } from '../../../infrastructure/persistence/repository/firestore/group-check-in.server.ts'
 import {
-  commitGroupCheckIn,
   authorizeBoundCheckIn,
+  commitGroupCheckIn,
 } from '../../../contexts/repository/contracts/application.ts'
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/group-reply.ts'
 import { resolveLineCommand } from '../../../infrastructure/integrations/line/messaging/group/group-command.ts'

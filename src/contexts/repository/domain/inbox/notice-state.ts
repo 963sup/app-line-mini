@@ -1,5 +1,5 @@
 export type NoticeState = {
-  threadIds: string[]
+  threadIds: Array<string>
   field: 'read' | 'saved' | 'done' | 'subscribed'
   value: boolean
 }

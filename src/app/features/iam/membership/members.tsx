@@ -31,7 +31,7 @@ export function Members({
   })
   const change = useMutation({
     async mutationFn({
-      userId,
+      userId: inputUserId,
       remove,
       version,
     }: {
@@ -50,7 +50,13 @@ export function Members({
       const response = await fetch('/api/iam/' + endpoint, {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ accountId, teamId, action, userId, expectedVersion: version }),
+        body: JSON.stringify({
+          accountId,
+          teamId,
+          action,
+          userId: inputUserId,
+          expectedVersion: version,
+        }),
       })
       if (!response.ok) throw response
     },
@@ -62,8 +68,8 @@ export function Members({
   const data = roster.data
   if (teamsOnly && data.status === 'forbidden') return null
   if (data.status !== 'ok') return <p role="alert">{data.status}</p>
-  const update = (userId: string, remove: boolean) =>
-    change.mutate({ userId, remove, version: data.version })
+  const update = (inputUserId: string, remove: boolean) =>
+    change.mutate({ userId: inputUserId, remove, version: data.version })
 
   if (teamsOnly)
     return data.teams.length ? (

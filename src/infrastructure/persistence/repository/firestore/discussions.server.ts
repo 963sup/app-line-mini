@@ -1,51 +1,49 @@
+import type { firestoreIssues as ImportedFirestoreIssues } from './issue.server.ts'
 import { markCollaborationChange } from './collaboration-change.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
-import type { Transaction } from 'firebase-admin/firestore'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
-  RepositoryEventBus,
   CollaborationEvent,
+  RepositoryEventBus,
 } from '../../../../contexts/repository/contracts/index.ts'
 import {
-  withFirestoreTransactionScope,
   firestoreTransaction,
+  withFirestoreTransactionScope,
 } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-type ReadableMentions = (
-  db: Firestore,
-  tx: Transaction,
-  repositoryId: string,
-  body?: string,
-) => Promise<string[]>
-type IssueProvider = (
-  db: Firestore,
-) => Pick<ReturnType<typeof import('./issue.server.ts').firestoreIssues>, 'create'>
-
 import {
   canPostDiscussionComment,
-  collaborationEvent,
   canReactToDiscussionComment,
   changeDiscussion,
   changeDiscussionAnnouncement,
   changeDiscussionComment,
+  collaborationEvent,
   initialDiscussionState,
   retainCommentHistory,
-  type CommentRevision,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  CommentRevision,
+  DiscussionCategory,
+  DiscussionReader,
+  DiscussionSummary,
+  SubmitDiscussion,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import {
   readCommentReactions,
   writeCommentReaction,
 } from '../../../../infrastructure/persistence/repository/firestore/comment-reactions.server.ts'
 import { createHash } from 'node:crypto'
-import type { Firestore } from 'firebase-admin/firestore'
-import type {
-  DiscussionCategory,
-  DiscussionReader,
-  DiscussionSummary,
-} from '../../../../contexts/repository/contracts/persistence.ts'
-import type { SubmitDiscussion } from '../../../../contexts/repository/contracts/persistence.ts'
+
+type ReadableMentions = (
+  db: Firestore,
+  tx: Transaction,
+  repositoryId: string,
+  body?: string,
+) => Promise<Array<string>>
+type IssueProvider = (db: Firestore) => Pick<ReturnType<typeof ImportedFirestoreIssues>, 'create'>
 
 type Discussion = Omit<DiscussionSummary, 'id'> & {
   repositoryId: string
@@ -54,7 +52,7 @@ type Discussion = Omit<DiscussionSummary, 'id'> & {
   answerId: string | null
   authorId: string
   createdAt?: number
-  mentionedUserIds?: string[]
+  mentionedUserIds?: Array<string>
   collaborationRevision?: number
   announcementVersion?: number
   announcementWithdrawnAt?: number
@@ -139,7 +137,7 @@ export function firestoreDiscussions(
               .where('number', '==', number)
               .limit(1),
           )
-          const doc = result.docs[0]
+          const doc = result.docs.at(0)
           if (!doc || doc.get('announcementWithdrawnAt') !== undefined) return undefined
           const { title, categoryId, closed, version, body, question, answerId, mentionedUserIds } =
             doc.data() as Discussion
@@ -183,7 +181,7 @@ export function firestoreDiscussions(
                     body: comment.get('deleted') ? '' : String(comment.get('body')),
                     history: comment.get('deleted')
                       ? []
-                      : ((comment.get('history') ?? []) as CommentRevision[]),
+                      : ((comment.get('history') ?? []) as Array<CommentRevision>),
                     ...(comment.get('deleted') && typeof comment.get('deletedBy') === 'string'
                       ? { deletedBy: comment.get('deletedBy') }
                       : {}),
@@ -192,7 +190,7 @@ export function firestoreDiscussions(
                       ? []
                       : await readCommentReactions(transaction, comment.ref, subject),
                     ...(Array.isArray(comment.get('mentionedUserIds')) && !comment.get('deleted')
-                      ? { mentionedUserIds: comment.get('mentionedUserIds') as string[] }
+                      ? { mentionedUserIds: comment.get('mentionedUserIds') as Array<string> }
                       : {}),
                     version: comment.get('version') ?? 1,
                     ...(typeof comment.get('updatedAt') === 'number'
@@ -470,7 +468,7 @@ export function firestoreDiscussions(
         transaction.update(comment, {
           ...revision,
           history: retainCommentHistory(
-            (record.get('history') ?? []) as CommentRevision[],
+            (record.get('history') ?? []) as Array<CommentRevision>,
             { version: record.get('version') ?? 1, body: String(record.get('body')) },
             subject,
             now,

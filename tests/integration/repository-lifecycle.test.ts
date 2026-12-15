@@ -7,7 +7,7 @@ import { firestoreTest } from '../support/firestore.ts'
 import { firestoreIssues } from '../../src/bootstrap/dependencies/repository/firestore/issue.server.ts'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
 
-test('Repository 寫入保護歸屬、名稱唯一與庫內資源', async (t) => {
+void test('Repository 寫入保護歸屬、名稱唯一與庫內資源', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'owner' })
   const store = firestoreRepositories(db)
@@ -52,7 +52,7 @@ test('Repository 寫入保護歸屬、名稱唯一與庫內資源', async (t) =>
   )
 })
 
-test('封存使 Repository 唯讀，解除後可寫且過期 Owner 版本無效', async (t) => {
+void test('封存使 Repository 唯讀，解除後可寫且過期 Owner 版本無效', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:owner'
   const subject = 'owner'
@@ -96,7 +96,7 @@ test('封存使 Repository 唯讀，解除後可寫且過期 Owner 版本無效'
   assert.equal((await command.change(original.id, 1, close))?.closeReason, 'completed')
 })
 
-test('指派和提交間撤銷團隊讀權，不得儲存已失去來源資格的使用者', async (t) => {
+void test('指派和提交間撤銷團隊讀權，不得儲存已失去來源資格的使用者', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:o'
   await Promise.all([
@@ -139,7 +139,7 @@ test('指派和提交間撤銷團隊讀權，不得儲存已失去來源資格�
   assert.equal((await db.doc('issues/i').get()).get('version'), 1)
 })
 
-test('Issue 詳情只讀取指定庫內編號的證據、關係與歷史，清單仍包含所有來源 Issue', async (t) => {
+void test('Issue 詳情只讀取指定庫內編號的證據、關係與歷史，清單仍包含所有來源 Issue', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreRepositories(db)
   const owner = { id: 'owner', kind: 'User' } as const
@@ -229,7 +229,7 @@ test('Issue 詳情只讀取指定庫內編號的證據、關係與歷史，清�
   assert.deepEqual(after.evidence, detail[0].evidence)
 })
 
-test('未帶 requestId 的建庫請求保留未提交的 main，同名重試不補建收據或第二個庫', async (t) => {
+void test('未帶 requestId 的建庫請求保留未提交的 main，同名重試不補建收據或第二個庫', async (t) => {
   const db = firestoreTest(t)
   const owner = { id: 'user-a', kind: 'User' } as const
   await db.doc('users/' + owner.id).set({ displayName: 'A' })
@@ -253,7 +253,7 @@ test('未帶 requestId 的建庫請求保留未提交的 main，同名重試不�
   assert.equal((await db.collection('repositoryCreationReceipts').get()).size, 0)
 })
 
-test('容器建立意圖與名稱獨立，並行重送、改名、移轉、撤權、刪除均不重建', async (t) => {
+void test('容器建立意圖與名稱獨立，並行重送、改名、移轉、撤權、刪除均不重建', async (t) => {
   const db = firestoreTest(t)
   const actor = 'a'
   const owner = { id: 'organization:org', kind: 'Organization' } as const
@@ -277,8 +277,8 @@ test('容器建立意圖與名稱獨立，並行重送、改名、移轉、撤�
   assert.equal((await db.collection('repositoryVersionControls').get()).size, 1)
   const initialVersion = (await db.doc('repositoryVersionControls/' + original).get()).data()
   assert.equal(initialVersion?.branches.length, 1)
-  assert.equal(initialVersion?.branches[0].headCommitId, null)
-  assert.deepEqual(initialVersion?.commits, [])
+  assert.equal(initialVersion.branches[0].headCommitId, null)
+  assert.deepEqual(initialVersion.commits, [])
   assert.equal((await db.collection('repositoryCreationReceipts').get()).size, 1)
   assert.equal(await create('different', 'Different'), false)
   assert.equal(await store.rename(owner.id, original, 'Renamed', 1, 0), true)
@@ -325,7 +325,7 @@ test('容器建立意圖與名稱獨立，並行重送、改名、移轉、撤�
   })
 })
 
-test('容器治理版本拒絕過期畫面與並行覆寫，歸屬版本不能替代資源版本', async (t) => {
+void test('容器治理版本拒絕過期畫面與並行覆寫，歸屬版本不能替代資源版本', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/a').set({ displayName: 'a' })
   const store = firestoreRepositories(db)

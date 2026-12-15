@@ -1,5 +1,6 @@
 import { isNoticeField } from '../../../domain/inbox/notice-state.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
+
 export function parseSetNoticeStateInput(input: unknown) {
   const { subject, field } = resourceFields(input, ['subject', 'field'])
   if (!isNoticeField(field)) throw new Error('無效通知狀態')

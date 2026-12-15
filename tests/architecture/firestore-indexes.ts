@@ -6,11 +6,11 @@ export type Clause = { method: 'where' | 'orderBy'; field: string | null; mode: 
 type Index = {
   collectionGroup: string
   queryScope: string
-  fields: { fieldPath: string; order?: string }[]
+  fields: Array<{ fieldPath: string; order?: string }>
 }
 
 /** Read the same collection indexes as the Firebase CLI for the default database. */
-export function firestoreIndexes(root: string): Index[] {
+export function firestoreIndexes(root: string): Array<Index> {
   const config = JSON.parse(readFileSync(resolve(root, 'firebase.json'), 'utf8'))
   const { indexes } = JSON.parse(readFileSync(resolve(root, config.firestore.indexes), 'utf8'))
   assert.ok(Array.isArray(indexes), 'Firestore 索引設定缺少 indexes')
@@ -19,9 +19,9 @@ export function firestoreIndexes(root: string): Index[] {
 
 /** Check literal Admin SDK reads. Dynamic fields and cross-function builders need separate coverage. */
 export function checkFirestoreIndex(
-  indexes: Index[],
+  indexes: Array<Index>,
   collection: string,
-  clauses: Clause[],
+  clauses: Array<Clause>,
   location: string,
 ) {
   const equal = new Set<string>()

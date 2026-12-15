@@ -14,7 +14,7 @@ import { repositoryRoles } from '../../src/contexts/iam/contracts/index.ts'
 import { effectiveRepositoryPermission } from '../../src/contexts/iam/contracts/application.ts'
 import { parseManageAccessInput } from '../../src/contexts/repository/contracts/operations/access/manage-access.input.ts'
 
-test('Repository assignments and IAM resolve the same five ordered roles', () => {
+void test('Repository assignments and IAM resolve the same five ordered roles', () => {
   assert.deepEqual(repositoryRoles, ['read', 'triage', 'write', 'maintain', 'admin'])
   const intent = {
     ownerId: 'owner',
@@ -41,7 +41,7 @@ test('Repository assignments and IAM resolve the same five ordered roles', () =>
   assert.throws(() => parseManageAccessInput({ ...intent, role: 'owner' }))
 })
 
-test('具名讀者只能發現獲授權的單庫，不取得簽到或庫內容用例共用的存取範圍', async (t) => {
+void test('具名讀者只能發現獲授權的單庫，不取得簽到或庫內容用例共用的存取範圍', async (t) => {
   const db = firestoreTest(t),
     store = firestoreRepositories(db)
   await Promise.all(['owner', 'guest'].map((id) => db.doc('users/' + id).set({ displayName: id })))
@@ -103,7 +103,7 @@ test('具名讀者只能發現獲授權的單庫，不取得簽到或庫內容�
   assert.deepEqual(await store.list('owner', 'guest'), [])
 })
 
-test('組織基礎與單庫授權獨立生效，移轉清除上一位 Owner 的具名授權', async (t) => {
+void test('組織基礎與單庫授權獨立生效，移轉清除上一位 Owner 的具名授權', async (t) => {
   const db = firestoreTest(t),
     repos = firestoreRepositories(db)
   const org = 'organization:' + crypto.randomUUID()
@@ -148,7 +148,7 @@ test('組織基礎與單庫授權獨立生效，移轉清除上一位 Owner 的�
   assert.deepEqual(await repos.list('destination', 'member'), [])
 })
 
-test('單庫具名讀者從正式 Activity 伺服器入口讀寫皆受原授權限制', async () => {
+void test('單庫具名讀者從正式 Activity 伺服器入口讀寫皆受原授權限制', async () => {
   const db = adminFirestore()
   const ownerId = 'organization:' + crypto.randomUUID(),
     repositoryId = crypto.randomUUID(),
@@ -199,7 +199,7 @@ test('單庫具名讀者從正式 Activity 伺服器入口讀寫皆受原授權�
   )
 })
 
-test('角色授權區分摘要與協作，依版本更新並保留其他來源', async (t) => {
+void test('角色授權區分摘要與協作，依版本更新並保留其他來源', async (t) => {
   const db = firestoreTest(t)
   const repos = firestoreRepositories(db)
   const ownerId = 'organization:role-test'
@@ -250,7 +250,7 @@ test('角色授權區分摘要與協作，依版本更新並保留其他來源',
   assert.equal(await repos.actorAccess('r', 'member'), undefined)
 })
 
-test('單庫 Admin 可管理該庫團隊角色，組織基礎權限及其他庫仍受原範圍限制', async (t) => {
+void test('單庫 Admin 可管理該庫團隊角色，組織基礎權限及其他庫仍受原範圍限制', async (t) => {
   const db = firestoreTest(t)
   const org = 'organization:engineering'
   const teamId = org + '/reviewers'
@@ -285,7 +285,7 @@ test('單庫 Admin 可管理該庫團隊角色，組織基礎權限及其他庫�
   assert.equal(await repos.actorAccess('first', 'reviewer'), undefined)
 })
 
-test('授權政策相容入口按意圖驗證，撤銷後重讀不再有團隊存取', async () => {
+void test('授權政策相容入口按意圖驗證，撤銷後重讀不再有團隊存取', async () => {
   const db = adminFirestore()
   const organizationId = 'organization:' + crypto.randomUUID()
   const repositoryId = crypto.randomUUID()
@@ -366,7 +366,7 @@ test('授權政策相容入口按意圖驗證，撤銷後重讀不再有團隊�
   assert.equal((await repos.actorAccess(repositoryId, reviewer))?.role, 'read')
 })
 
-test('personal owners and organization members can check in, external collaborators cannot', async () => {
+void test('personal owners and organization members can check in, external collaborators cannot', async () => {
   const db = adminFirestore()
   const ownerId = 'organization:' + crypto.randomUUID()
   const member = crypto.randomUUID()
@@ -464,7 +464,7 @@ test('personal owners and organization members can check in, external collaborat
   const history = await run({ ...own, action: 'list' })
   assert.ok('sessions' in history && history.sessions && !history.current)
   assert.equal(history.sessions.length, 1)
-  const completed = history.sessions[0]!
+  const completed = history.sessions[0]
   assert.equal(completed.id, mine.current.id)
   assert.ok(
     completed.checkedOutAt !== undefined && completed.checkedOutAt >= mine.current.checkedInAt,

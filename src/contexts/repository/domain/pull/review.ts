@@ -1,4 +1,4 @@
-import type { PullRequest, Review, PullComment } from './pull-request.ts'
+import type { PullComment, PullRequest, Review } from './pull-request.ts'
 
 export type ReviewIntent =
   | { action: 'request-review' | 'remove-review-request'; reviewerId: string }
@@ -61,26 +61,29 @@ export function applyReviewIntent(
       revision,
     }
   }
-  if (intent.action === 'dismiss-review') {
-    if (!reviews.some((r) => r.id === intent.reviewId && r.dismissedAt === undefined)) return
-    return {
-      ...pull,
-      reviews: reviews.map((r) => (r.id === intent.reviewId ? { ...r, dismissedAt: at } : r)),
-      revision,
+  switch (intent.action) {
+    case 'dismiss-review': {
+      if (!reviews.some((r) => r.id === intent.reviewId && r.dismissedAt === undefined)) return
+      return {
+        ...pull,
+        reviews: reviews.map((r) => (r.id === intent.reviewId ? { ...r, dismissedAt: at } : r)),
+        revision,
+      }
+    }
+    case 'comment-pull': {
+      if (!intent.body.trim() || (pull.comments?.length ?? 0) >= 64) return
+      const comment: PullComment = {
+        id,
+        actorId: actor,
+        body: intent.body,
+        createdAt: at,
+        ...(intent.resourceId
+          ? { resourceId: intent.resourceId, headCommitId: pull.head.headCommitId }
+          : {}),
+      }
+      return { ...pull, comments: [...(pull.comments ?? []), comment], revision }
     }
   }
-  if (intent.action !== 'comment-pull' || !intent.body.trim() || (pull.comments?.length ?? 0) >= 64)
-    return
-  const comment: PullComment = {
-    id,
-    actorId: actor,
-    body: intent.body,
-    createdAt: at,
-    ...(intent.resourceId
-      ? { resourceId: intent.resourceId, headCommitId: pull.head.headCommitId }
-      : {}),
-  }
-  return { ...pull, comments: [...(pull.comments ?? []), comment], revision }
 }
 
 /** Latest decisive review per reviewer on the exact proposal; comment reviews do not invalidate decisions. */

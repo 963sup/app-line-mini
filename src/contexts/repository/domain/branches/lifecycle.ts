@@ -1,7 +1,8 @@
-import { validBranchName, type Branch } from './branch.ts'
+import { validBranchName } from './branch.ts'
+import type { Branch } from './branch.ts'
 
 /** Old names remain retired because cross-repository PR endpoints use immutable names. */
-type Directory = { branches: Branch[]; defaultBranch: string; retiredBranches?: string[] }
+type Directory = { branches: Array<Branch>; defaultBranch: string; retiredBranches?: Array<string> }
 type Intent =
   | { action: 'rename-branch'; branch: string; expectedHeadCommitId: string; name: string }
   | { action: 'delete-branch' | 'set-default-branch'; branch: string; expectedHeadCommitId: string }
@@ -28,25 +29,28 @@ export function changeBranchDirectory<T extends Directory>(
     }
   }
   if (current.protected) return
-  if (intent.action === 'delete-branch') {
-    if (current.name === state.defaultBranch) return
-    return {
-      ...state,
-      branches: state.branches.filter((b) => b !== current),
-      retiredBranches: [...retired, current.name],
+  switch (intent.action) {
+    case 'delete-branch': {
+      if (current.name === state.defaultBranch) return
+      return {
+        ...state,
+        branches: state.branches.filter((b) => b !== current),
+        retiredBranches: [...retired, current.name],
+      }
     }
-  }
-  if (
-    intent.action !== 'rename-branch' ||
-    !validBranchName(intent.name) ||
-    retired.includes(intent.name) ||
-    state.branches.some((b) => b.name === intent.name)
-  )
-    return
-  return {
-    ...state,
-    defaultBranch: state.defaultBranch === current.name ? intent.name : state.defaultBranch,
-    branches: state.branches.map((b) => (b === current ? { ...b, name: intent.name } : b)),
-    retiredBranches: [...retired, current.name],
+    case 'rename-branch': {
+      if (
+        !validBranchName(intent.name) ||
+        retired.includes(intent.name) ||
+        state.branches.some((b) => b.name === intent.name)
+      )
+        return
+      return {
+        ...state,
+        defaultBranch: state.defaultBranch === current.name ? intent.name : state.defaultBranch,
+        branches: state.branches.map((b) => (b === current ? { ...b, name: intent.name } : b)),
+        retiredBranches: [...retired, current.name],
+      }
+    }
   }
 }

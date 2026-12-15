@@ -7,7 +7,7 @@ import { listMyProjects } from '../../../application/queries/project/list-my-pro
 import * as v from 'valibot'
 import { contract } from '../../../contracts/operations/project/list-my-projects.contract.ts'
 
-test('個人專案只回傳本人草稿，保留空專案', async (t) => {
+void test('個人專案只回傳本人草稿，保留空專案', async (t) => {
   const db = firestoreTest(t)
   await Promise.all([
     db.doc('projects/p').set({ ownerId: 'alice', number: 1, title: '工作' }),
@@ -105,7 +105,7 @@ test('個人專案只回傳本人草稿，保留空專案', async (t) => {
   assert.throws(() => v.parse(contract.input, { ownerId: 'bob' }))
 })
 
-test('舊資料的公開清單欄位與省略值通過輸出契約', () => {
+void test('舊資料的公開清單欄位與省略值通過輸出契約', () => {
   const row = {
     id: 'legacy',
     number: 1,

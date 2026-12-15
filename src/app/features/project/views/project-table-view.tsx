@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { selectProjectItems } from './select-project-items'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/shadcn/components/ui/button'
@@ -16,14 +17,10 @@ import type {
   ProjectItem,
   ProjectViewSummary,
 } from '../../../../contexts/project/contracts/client.ts'
-import {
-  AddProjectField,
-  EditProjectField,
-  ProjectFieldCell,
-  type FieldScope,
-} from './project-field-controls'
+import { AddProjectField, EditProjectField, ProjectFieldCell } from './project-field-controls'
+import type { FieldScope } from './project-field-controls'
 
-const emptyFields: ProjectField[] = []
+const emptyFields: Array<ProjectField> = []
 export function ProjectTableView({
   items,
   view,
@@ -33,11 +30,11 @@ export function ProjectTableView({
   fieldScope,
   emptyText = '此視圖沒有可見的符合項目。',
 }: {
-  items: ProjectItem[]
+  items: Array<ProjectItem>
   view: Pick<ProjectViewSummary, 'name' | 'filter' | 'sort'>
   renderItem: (item: ProjectItem) => ReactNode
   footer?: ReactNode
-  fields?: ProjectField[]
+  fields?: Array<ProjectField>
   fieldScope?: FieldScope
   emptyText?: string
 }) {
@@ -49,14 +46,14 @@ export function ProjectTableView({
   const virtual = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scroll.current,
-    getItemKey: useCallback((index: number) => rows[index]!.id, [rows]),
+    getItemKey: useCallback((index: number) => rows[index].id, [rows]),
     estimateSize: () => 36,
     overscan: 8,
     enabled: windowed,
   })
   const virtualRows = virtual.getVirtualItems()
-  const displayedRows = windowed ? virtualRows.map(({ index }) => rows[index]!) : rows
-  const first = virtualRows[0]
+  const displayedRows = windowed ? virtualRows.map(({ index }) => rows[index]) : rows
+  const first = virtualRows.at(0)
   const last = virtualRows.at(-1)
   const before = windowed && first ? first.start : 0
   const after = windowed && last ? virtual.getTotalSize() - last.end : 0

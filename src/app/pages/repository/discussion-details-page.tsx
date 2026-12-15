@@ -1,3 +1,4 @@
+import type { ComponentProps, ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { IssueMentionPicker } from '../../widgets/issue-mentions'
 import { RepositoryDiscussions } from '../../features/repository'
@@ -8,8 +9,8 @@ export function DiscussionDetailPage({
   renderIssue,
   backLink,
 }: { number: number } & {
-  renderIssue: import('react').ComponentProps<typeof RepositoryDiscussions>['renderIssue']
-  backLink: import('react').ReactNode
+  renderIssue: ComponentProps<typeof RepositoryDiscussions>['renderIssue']
+  backLink: ReactNode
 }) {
   const { subject, repositoryId } = useRepositoryPageContext()
   return (

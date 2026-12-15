@@ -4,12 +4,14 @@ import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
 import {
-  manageAnnouncement,
   canWriteAnnouncement,
   isPublishedAnnouncement,
-  type AnnouncementCommand,
-  type AnnouncementReference,
+  manageAnnouncement,
   readAnnouncementFeed,
+} from '../../../contexts/content/contracts/application.ts'
+import type {
+  AnnouncementCommand,
+  AnnouncementReference,
 } from '../../../contexts/content/contracts/application.ts'
 import {
   adminFirestore,
@@ -65,7 +67,7 @@ export function performAnnouncement(
 
 export function performAnnouncementFeed(
   { subject }: Principal,
-  references: readonly AnnouncementReference[],
+  references: ReadonlyArray<AnnouncementReference>,
   db = adminFirestore(),
 ) {
   return db.runTransaction(

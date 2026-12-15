@@ -7,7 +7,7 @@ import { contract as file } from '../../src/contexts/content/contracts/operation
 import { contract as files } from '../../src/contexts/content/contracts/operations/file/read-files.contract.ts'
 import { contract as repository } from '../../src/contexts/repository/contracts/operations/repository/list-repositories.contract.ts'
 
-test('resource projections and multipart operations keep distinct validated intents', () => {
+void test('resource projections and multipart operations keep distinct validated intents', () => {
   assert.equal(
     v.safeParse(stars.actions.list.input, { subject: 'u', repositoryId: 'r' }).success,
     false,

@@ -9,8 +9,8 @@ import {
 } from '../../../infrastructure/persistence/points/firestore/points.server.ts'
 import {
   accountUserExists,
-  readAccountOwnership,
   readAccountMembershipsInScope,
+  readAccountOwnership,
 } from '../../operations/account/collaboration.server.ts'
 import { affiliatedOrganizations } from '../../operations/account/enterprise-organizations.server.ts'
 

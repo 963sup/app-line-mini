@@ -1,6 +1,6 @@
 import { NotFoundPage } from '../not-found-page'
 import * as m from '@/app/i18n/generated/messages.js'
-import { createFileRoute, Link, Navigate, notFound } from '@tanstack/react-router'
+import { Link, Navigate, createFileRoute, notFound } from '@tanstack/react-router'
 import { parseUsername } from '../../../contexts/account/contracts/client'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { useUsernameAddress } from '../../features/account/username'

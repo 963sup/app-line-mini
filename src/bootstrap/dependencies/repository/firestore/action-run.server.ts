@@ -1,8 +1,9 @@
 import {
-  firestoreActionRuns,
   countRecentActionRuns,
+  firestoreActionRuns,
 } from '../../../../infrastructure/persistence/repository/firestore/action-run.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
+
 export {
   recordIssueClosure,
   recordClosureAttempt,

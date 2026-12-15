@@ -1,13 +1,15 @@
 import { signedBody } from './signed-body.server.ts'
-import { selectEvents, type Batch, type ChatEntry } from '../events/events.ts'
+import { selectEvents } from '../events/events.ts'
+import type { Batch, ChatEntry } from '../events/events.ts'
 
 import { identifyGroupCommand } from '../group/group-events.ts'
-import { object, parseWebhook, type WebhookBatch } from './payload.ts'
+import { object, parseWebhook } from './payload.ts'
+import type { WebhookBatch } from './payload.ts'
 
 export async function receive(
   request: Request,
   secret: string,
-  entries: readonly ChatEntry[],
+  entries: ReadonlyArray<ChatEntry>,
   accept: (batch: Batch) => void | Promise<void>,
   onSignedEvents?: (payload: WebhookBatch) => Promise<void>,
   onConversationEvents?: (payload: WebhookBatch) => Promise<void | (() => Promise<void>)>,
@@ -34,7 +36,7 @@ export async function receive(
     (event) => event.type !== 'leave' && !immediate.includes(event),
   )
   const raw = onConversationEvents && parseWebhook(body.value, true)
-  const processSources = raw && (await onConversationEvents?.(raw))
+  const processSources = raw && (await onConversationEvents(raw))
   // 來源交易已提交，群組識別可以在耗時推論之前回覆。
   if (immediate.length) await onSignedEvents?.({ ...payload, events: immediate })
   await processSources?.()

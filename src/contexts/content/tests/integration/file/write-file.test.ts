@@ -6,7 +6,7 @@ import { firestoreFiles } from '../../../../../bootstrap/dependencies/content/fi
 import { firestoreRepositories } from '../../../../../bootstrap/dependencies/repository/firestore/repository.server.ts'
 import { publishFileRevision, writeFile } from '../../../application/commands/file/write-file.ts'
 
-test('File 依請求重送、版本衝突及 Repository 封存保護不可變的歷史', async (t) => {
+void test('File 依請求重送、版本衝突及 Repository 封存保護不可變的歷史', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'owner' })
   const store = firestoreRepositories(db)
@@ -55,7 +55,7 @@ test('File 依請求重送、版本衝突及 Repository 封存保護不可變的
   const results = await Promise.all(commands.map((command) => writeFile(command, true, write)))
   const winner = results.findIndex((result) => result.status === 'ok')
   const second = results[winner]
-  assert.equal(second?.status, 'ok')
+  assert.equal(second.status, 'ok')
   assert.deepEqual(results[1 - winner], { status: 'conflict' })
   await store.setArchived('owner', 'repo', true)
   assert.deepEqual(await writeFile(commands[winner], true, write), second)
@@ -75,7 +75,7 @@ test('File 依請求重送、版本衝突及 Repository 封存保護不可變的
 })
 
 // Verify acknowledgement semantics at the real revision store, not a mock success response.
-test('檔案發布重送只清理本次暫存物件，提交結果未知時保留可能已被引用的物件', async (t) => {
+void test('檔案發布重送只清理本次暫存物件，提交結果未知時保留可能已被引用的物件', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'owner' })
   await firestoreRepositories(db).create(
@@ -96,20 +96,24 @@ test('檔案發布重送只清理本次暫存物件，提交結果未知時保�
     subject: 'owner',
     ownerVersion: null,
   })
-  const removed: string[] = []
+  const removed: Array<string> = []
   const object = (path: string) => ({ path, name: 'receipt', size: 4, sha256: 'stable-hash' })
   const commit = (file: ReturnType<typeof object>) =>
     writeFile({ action: 'create', requestId: 'fixed', title: 'Receipt', file }, true, write)
-  const discard = async (path: string) => {
-    removed.push(path)
-  }
-  const first = await publishFileRevision(async () => object('first'), commit, discard)
+  const discard = (path: string) =>
+    Promise.try(() => {
+      removed.push(path)
+    })
+  const first = await publishFileRevision(() => Promise.try(() => object('first')), commit, discard)
   assert.equal(first?.status, 'ok')
-  assert.deepEqual(await publishFileRevision(async () => object('replay'), commit, discard), first)
+  assert.deepEqual(
+    await publishFileRevision(() => Promise.try(() => object('replay')), commit, discard),
+    first,
+  )
   assert.deepEqual(removed, ['replay'])
   await assert.rejects(
     publishFileRevision(
-      async () => object('uncertain'),
+      () => Promise.try(() => object('uncertain')),
       async (file) => {
         await writeFile({ action: 'create', requestId: 'new', title: 'Receipt', file }, true, write)
         throw Error('commit acknowledgement lost')
@@ -122,7 +126,7 @@ test('檔案發布重送只清理本次暫存物件，提交結果未知時保�
   assert.equal((await db.collection('fileRevisions').get()).size, 2)
 })
 
-test('上傳前取得的庫歸屬世代不能在移轉後復用', async (t) => {
+void test('上傳前取得的庫歸屬世代不能在移轉後復用', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'owner' })
   const repositories = firestoreRepositories(db)
@@ -137,7 +141,7 @@ test('上傳前取得的庫歸屬世代不能在移轉後復用', async (t) => {
   const scope = { repositoryId: 'repo', ownerId: 'owner', subject: 'owner', ownerVersion: null }
   const access = await repositories.actorAccess('repo', 'owner')
   assert.equal(access?.ownerGeneration, 0)
-  const stale = firestoreFiles(db).writer({ ...scope, ownerGeneration: access!.ownerGeneration })
+  const stale = firestoreFiles(db).writer({ ...scope, ownerGeneration: access.ownerGeneration })
   // A transfer out and back has the same owner but a different generation.
   await db.doc('repositories/repo').update({ ownerGeneration: 2 })
   const command = {

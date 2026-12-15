@@ -1,4 +1,5 @@
-import { isSupersededVersion, type VersionedOccurrence } from '../../../../core/event/fact.ts'
+import { isSupersededVersion } from '../../../../core/event/fact.ts'
+import type { VersionedOccurrence } from '../../../../core/event/fact.ts'
 import type { NoticeState } from './notice-state.ts'
 
 export type CollaborationReason = 'mention' | 'participation' | 'subscription' | 'watch' | 'review'

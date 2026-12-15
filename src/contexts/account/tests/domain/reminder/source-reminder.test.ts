@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {
-  advanceSourceReminder,
-  type SourceReminder,
-} from '../../../domain/reminder/source-reminder.ts'
+import { advanceSourceReminder } from '../../../domain/reminder/source-reminder.ts'
+import type { SourceReminder } from '../../../domain/reminder/source-reminder.ts'
 
-test('來源期限按 UTC 跨日，當日及逾期才送達，無效日期不觸發', () => {
+void test('來源期限按 UTC 跨日，當日及逾期才送達，無效日期不觸發', () => {
   const slot = Date.parse('2026-12-31T16:00:00Z')
   const midnight = Date.parse('2027-01-01T00:00:00Z')
   const record: SourceReminder = {

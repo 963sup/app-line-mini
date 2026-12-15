@@ -9,11 +9,11 @@ import { failureText } from '@/app/feedback/failure-text'
 import { RepositoryCreateForm } from './repository-create-form'
 import {
   SidebarGroup,
-  SidebarGroupLabel,
   SidebarGroupAction,
+  SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuItem,
   SidebarMenuButton,
+  SidebarMenuItem,
   useSidebar,
 } from '../../../../shadcn/components/ui/sidebar'
 
@@ -43,7 +43,6 @@ export function RepositorySidebar({
   const { setOpenMobile } = useSidebar()
   const { data, error, isError, refetch } = directory
   const allowed = ownerId === subject || (!isError && data?.canCreate === true)
-  if (data === null) return null
   const empty = data?.repositories.length === 0
   const createLabel = m.create_repository()
   return (

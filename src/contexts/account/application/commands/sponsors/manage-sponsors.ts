@@ -1,5 +1,6 @@
 import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
-import { changeSavedSponsors, type SponsorProfile } from '../../../domain/sponsors/sponsor-page.ts'
+import { changeSavedSponsors } from '../../../domain/sponsors/sponsor-page.ts'
+import type { SponsorProfile } from '../../../domain/sponsors/sponsor-page.ts'
 import type { OwnershipFacts } from '../../../domain/ownership/ownership.ts'
 import type { SponsorPages } from '../../ports/out/sponsors/sponsor-pages.ts'
 

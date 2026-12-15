@@ -2,16 +2,18 @@ import { markChange } from './mark-change.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import {
-  issueClosureRun,
   createDeliveryAttempt,
   internalClosureWorkflow,
-  type AttemptObservation,
-  type LoadActionRuns,
+  issueClosureRun,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type {
-  WorkflowRun,
+  AttemptObservation,
+  LoadActionRuns,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
   IssueClosed,
   RepositoryEvent,
+  WorkflowRun,
 } from '../../../../contexts/repository/contracts/index.ts'
 
 import type { RepositoryProvider } from './repository.server.ts'
@@ -59,7 +61,7 @@ export function countRecentActionRuns(
   db: Firestore,
   subject: string,
   repositoryId: string,
-  workflows: readonly string[],
+  workflows: ReadonlyArray<string>,
   now = Date.now(),
 ) {
   return runFirestoreTransaction(

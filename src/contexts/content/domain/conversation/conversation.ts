@@ -18,7 +18,7 @@ export type ConversationPolicy = {
   collectAttachmentMetadata?: boolean
   archiveAttachmentsToFiles?: boolean
   candidateTimeZone?: string
-  authors: string[]
+  authors: Array<string>
   notice: string
   startedAt: number
   expiresAt: number
@@ -74,11 +74,11 @@ export function awaitingEvidence(record: Conversation) {
 function reviewRequested(text: string) {
   return !!conversationItem(text) || /^待確認[：:]\s*\S/u.test(text.trim())
 }
-export type SummaryTopic = { title: string; detail: string; sources: string[] }
+export type SummaryTopic = { title: string; detail: string; sources: Array<string> }
 export type ConversationSummary = {
   range?: { from: number; until: number }
-  topics: SummaryTopic[]
-  covered: string[]
+  topics: Array<SummaryTopic>
+  covered: Array<string>
 }
 
 export type Conversation = {
@@ -93,10 +93,10 @@ export type Conversation = {
     cached?: { slot: number; revision: number; summary: ConversationSummary | null }
   }
   revision: number
-  messages: ConversationMessage[]
-  candidates?: Candidate[]
-  extractionPending?: string[]
-  removed: string[]
+  messages: Array<ConversationMessage>
+  candidates?: Array<Candidate>
+  extractionPending?: Array<string>
+  removed: Array<string>
   summary: ConversationSummary | null
 }
 

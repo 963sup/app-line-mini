@@ -10,7 +10,7 @@ type Wallet = { enterprise?: string; legacy?: string; organization?: string }
 
 function resolveIssuer(
   selected: AccountDirectoryEntry | undefined,
-  accounts: readonly AccountDirectoryEntry[],
+  accounts: ReadonlyArray<AccountDirectoryEntry>,
   wallet: Wallet | undefined,
   first?: string,
 ) {
@@ -33,7 +33,7 @@ function resolveIssuer(
 export function usePersonalPoints(
   subject: string,
   selected: AccountDirectoryEntry | undefined,
-  accounts: readonly AccountDirectoryEntry[],
+  accounts: ReadonlyArray<AccountDirectoryEntry>,
   wallet: Wallet | undefined,
   pathname: string,
 ) {

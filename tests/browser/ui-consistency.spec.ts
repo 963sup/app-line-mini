@@ -1,4 +1,5 @@
-import { expect, type Locator } from '@playwright/test'
+import { expect } from '@playwright/test'
+import type { Locator } from '@playwright/test'
 import { openScopedPage, scopedTest as test } from '../support/browser-firebase.ts'
 
 /** Verify shared visual contracts through the actual routes, not isolated CSS fixtures. */
@@ -39,7 +40,7 @@ test('Fork 與 Finance、Points、Dashboard、Profile、Repository Location 共�
 }) => {
   test.setTimeout(90_000)
   const origin = new URL(baseURL!).origin
-  const actor = actorScope[0]!
+  const actor = actorScope[0]
   await page.setViewportSize({ width: 1280, height: 900 })
   await openScopedPage(page, origin, actor)
   const created = await page.request.post('/api/repository/', {

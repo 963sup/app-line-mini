@@ -17,7 +17,7 @@ function updated(time: number) {
   return m.updated_date({ date: formatDate(time) })
 }
 
-function ActivityTrend({ days }: { days: number[] }) {
+function ActivityTrend({ days }: { days: Array<number> }) {
   const peak = Math.max(1, ...days)
   const points = days
     .map((count, index) => [index * 4, 22 - (count / peak) * 19].join(','))

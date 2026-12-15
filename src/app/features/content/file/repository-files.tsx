@@ -1,8 +1,9 @@
+import { formText } from '@/shadcn/lib/form-text'
 import {
   Dialog,
   DialogContent,
-  DialogTitle,
   DialogDescription,
+  DialogTitle,
   DialogTrigger,
 } from '@/shadcn/components/ui/dialog'
 import { Paperclip, Upload } from 'lucide-react'
@@ -22,17 +23,19 @@ import {
 } from '@/shadcn/components/ui/field'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
-import { type FormEvent, type ReactNode, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { run as readFiles } from '../../../../routes/functions/content/file/read-files.functions'
 import { run as writeFile } from '../../../../routes/functions/content/file/write-file.functions'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
-import { FileExtraction, type ExtractionTarget, type Picker } from './extraction'
+import { FileExtraction } from './extraction'
+import type { ExtractionTarget, Picker } from './extraction'
 import {
-  maxFileBytes,
   maxExtractionSources,
+  maxFileBytes,
 } from '../../../../contexts/content/contracts/client.ts'
 
 type Scope = { subject: string; repositoryId: string }
@@ -59,7 +62,9 @@ export function RepositoryDocumentTargets({
   children,
 }: {
   scope: Scope
-  children: (targets: { fileId: string; id: string; title: string; version: number }[]) => ReactNode
+  children: (
+    targets: Array<{ fileId: string; id: string; title: string; version: number }>,
+  ) => ReactNode
 }) {
   const list = useQuery(fileOptions(scope))
   return children(list.isSuccess ? (list.data?.files ?? []) : [])
@@ -248,8 +253,8 @@ export function RepositoryFiles({
     )
   if (!query.data) return <p role="status">{m.file_unavailable()}</p>
   if ('files' in query.data && query.data.files) return <p role="status">{m.file_unavailable()}</p>
-  const revisions = query.data.revisions ?? []
-  const latest = revisions[0]
+  const revisions = query.data.revisions
+  const latest = revisions.at(0)
   if (!latest) return <p role="status">{m.file_unavailable()}</p>
   return (
     <section className="grid gap-4">
@@ -331,7 +336,7 @@ function FileForm({
       file.focus()
       return
     }
-    const title = String(data.get('title') ?? '').trim()
+    const title = formText(data.get('title')).trim()
     if (last.current?.file !== selected || last.current.title !== title)
       last.current = { file: selected, title, id: crypto.randomUUID() }
     data.set('action', current ? 'revise' : 'create')

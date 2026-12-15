@@ -1,12 +1,13 @@
+import type { ComponentProps, ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
-import { Suspense, type ReactNode } from 'react'
+import { Suspense } from 'react'
 import {
   ActionsUsage,
-  SourceInsights,
   CommunityStandards,
   RepositoryContributors,
   RepositoryPeople,
   RepositoryVersionInsights,
+  SourceInsights,
 } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
@@ -25,7 +26,7 @@ export function RepositoryInsightsPage({
   title: string
   weeks?: 4 | 12 | 52
   periodLinks?: ReactNode
-  selection: import('react').ComponentProps<typeof RepositoryVersionInsights>['selection']
+  selection: ComponentProps<typeof RepositoryVersionInsights>['selection']
   section: string
   renderIssue: (ownerId: string, repositoryId: string, number: number, title: string) => ReactNode
   renderPerson: (uid: string, name: string) => ReactNode

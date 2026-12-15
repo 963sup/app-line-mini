@@ -1,5 +1,6 @@
-import { mentionAt, insertMention } from './mention.ts'
-import { useState, type ReactNode } from 'react'
+import { insertMention, mentionAt } from './mention.ts'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { ArrowDown, ArrowUp, GripVertical, Plus, X } from 'lucide-react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
@@ -9,14 +10,16 @@ import {
   readBlocks,
   referenceKey,
   validReference,
-  type VersionView,
-  type ContentBlock,
-  type BlockReference,
+} from '../../../../contexts/repository/contracts/client.ts'
+import type {
+  BlockReference,
+  ContentBlock,
+  VersionView,
 } from '../../../../contexts/repository/contracts/client.ts'
 
 /** Routing and selection stay with the page. Block content never embeds resolved records. */
 export type BlockSlots = {
-  targets: readonly { fileId: string; id: string; title: string; version: number }[]
+  targets: ReadonlyArray<{ fileId: string; id: string; title: string; version: number }>
   renderReference: (value: BlockReference, branch?: string, caption?: string) => ReactNode
   renderAnchor: (hash: string, branch: string, label?: string) => ReactNode
   pickFile: (choose: (fileId: string, revisionId: string) => void) => ReactNode
@@ -27,9 +30,9 @@ export function indexSnapshot(
   snapshot: VersionView['commits'][number]['snapshot'],
   repositoryId: string,
 ) {
-  const documents = new Map<string, ContentBlock[]>()
+  const documents = new Map<string, Array<ContentBlock>>()
   const positions = new Map<string, string>()
-  const incoming = new Map<string, { hash: string; label: string }[]>()
+  const incoming = new Map<string, Array<{ hash: string; label: string }>>()
   for (const entry of snapshot) {
     if (entry.kind !== 'data') continue
     const rows = entry.format === 'blocks' ? readBlocks(entry.content) : undefined
@@ -66,7 +69,7 @@ function Sources({
   slots,
   branch,
   sources,
-}: Pick<Links, 'slots' | 'branch'> & { sources?: { hash: string; label: string }[] }) {
+}: Pick<Links, 'slots' | 'branch'> & { sources?: Array<{ hash: string; label: string }> }) {
   const [open, setOpen] = useState(false)
   if (!sources) return null
   return (
@@ -120,7 +123,7 @@ export function BlockList({
 }: {
   index: BlockIndex
   onEdit?: (id: string) => void
-  blocks: ContentBlock[]
+  blocks: Array<ContentBlock>
   resourceId: string
   branch: string
   slots: BlockSlots
@@ -163,7 +166,7 @@ export function BlockList({
                     <Sources
                       slots={slots}
                       branch={branch}
-                      sources={index.incoming.get(referenceKey(ref))!}
+                      sources={index.incoming.get(referenceKey(ref))}
                     />
                   )}
                 </span>
@@ -204,10 +207,10 @@ export function BlockEditor({
   index: BlockIndex
   branch: string
   focusId?: string
-  rows: ContentBlock[]
+  rows: Array<ContentBlock>
   repositoryId: string
   slots: BlockSlots
-  onChange: (rows: ContentBlock[]) => void
+  onChange: (rows: Array<ContentBlock>) => void
 }) {
   const [mention, setMention] = useState<{
     id: string
@@ -221,7 +224,7 @@ export function BlockEditor({
         : undefined
     setMention(range ? { id, range, active: 0 } : undefined)
   }
-  const matches: { label: string; hint: string; ref: BlockReference }[] = []
+  const matches: Array<{ label: string; hint: string; ref: BlockReference }> = []
   if (mention) {
     const query = mention.range.query.toLowerCase()
     function suggest(label: string, hint: string, ref: BlockReference) {
@@ -271,7 +274,7 @@ export function BlockEditor({
     const next = insertMention(rows, mention.id, mention.range, ref)
     const at = next.findIndex((row) => row.value === ref)
     if (at < 0) return
-    const after = next[at + 1]
+    const after = next.at(at + 1)
     const focus = after && typeof after.value === 'string' ? after : block('')
     if (focus !== after) next.splice(at + 1, 0, focus)
     onChange(next)
@@ -438,7 +441,7 @@ export function BlockEditor({
                     const next = block(value.slice(input.selectionEnd))
                     onChange([
                       ...rows.slice(0, i),
-                      { ...rows[i]!, value: value.slice(0, input.selectionStart) },
+                      { ...rows[i], value: value.slice(0, input.selectionStart) },
                       next,
                       ...rows.slice(i + 1),
                     ])
@@ -476,17 +479,17 @@ export function BlockEditor({
                     {matches.length === 0 && (
                       <p className="p-2 text-xs text-muted-foreground">{m.workspace_none()}</p>
                     )}
-                    {matches.map(({ label, hint, ref }, n) => (
+                    {matches.map(({ label, hint, ref: itemRef }, n) => (
                       <button
                         type="button"
                         role="option"
                         tabIndex={-1}
-                        key={referenceKey(ref)}
+                        key={referenceKey(itemRef)}
                         id={'choice-' + id + '-' + n}
                         aria-selected={mention.active === n}
                         className="flex min-w-0 items-center justify-between gap-3 rounded-md px-3 py-2 text-left text-sm hover:bg-accent aria-selected:bg-accent"
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => choose(ref)}
+                        onClick={() => choose(itemRef)}
                       >
                         <span className="truncate">{label}</span>
                         <span className="max-w-32 truncate text-xs text-muted-foreground">
@@ -508,22 +511,26 @@ export function BlockEditor({
           <Plus />
           {m.block_text()}
         </Button>
-        {(['file', 'issue', 'object'] as const).map((kind) => (
+        {(['file', 'issue', 'object'] as const).map((itemKind) => (
           <Button
-            key={kind}
+            key={itemKind}
             variant="outline"
             size="sm"
             type="button"
-            aria-pressed={insert === kind}
+            aria-pressed={insert === itemKind}
             onClick={() => {
-              setInsert(insert === kind ? undefined : kind)
+              setInsert(insert === itemKind ? undefined : itemKind)
               setAddress('')
               setRepo('')
               setOwner('')
               setRevision('')
             }}
           >
-            {kind === 'file' ? m.block_file() : kind === 'issue' ? 'Issue' : m.block_object()}
+            {itemKind === 'file'
+              ? m.block_file()
+              : itemKind === 'issue'
+                ? 'Issue'
+                : m.block_object()}
           </Button>
         ))}
       </div>

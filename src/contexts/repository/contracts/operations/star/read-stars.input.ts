@@ -1,4 +1,5 @@
 import { resourceFields } from '../../../../../core/resource/input.ts'
+
 export function parseReadStarsInput(input: unknown): {
   subject: string
   repositoryId?: string

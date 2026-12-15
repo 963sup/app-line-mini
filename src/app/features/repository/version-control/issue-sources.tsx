@@ -1,9 +1,8 @@
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
-import {
-  referenceKey,
-  type VersionScope,
-} from '../../../../contexts/repository/contracts/client.ts'
+import { referenceKey } from '../../../../contexts/repository/contracts/client.ts'
+import type { VersionScope } from '../../../../contexts/repository/contracts/client.ts'
 import { useVersions } from './version-queries'
 import { indexSnapshot } from './block-editor'
 
@@ -20,7 +19,7 @@ export function IssueSources({
   const [open, setOpen] = useState(false)
   const query = useVersions(scope, open)
   const key = referenceKey({ kind: 'issue', id: String(number), repositoryId: scope.repositoryId })
-  const links: ReactNode[] = []
+  const links: Array<ReactNode> = []
   if (open && query.isSuccess && !query.isFetching) {
     const view = query.data
     const heads = new Map(view.commits.map((commit) => [commit.id, commit.snapshot]))

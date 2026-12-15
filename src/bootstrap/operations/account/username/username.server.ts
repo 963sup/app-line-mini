@@ -3,8 +3,10 @@ import {
   changeUsername,
   readUsername,
   resolveUsername,
-  type UsernameChange,
-  type UsernameTarget,
+} from '../../../../contexts/account/contracts/application.ts'
+import type {
+  UsernameChange,
+  UsernameTarget,
 } from '../../../../contexts/account/contracts/application.ts'
 import { usernameTarget } from '../../../../contexts/account/contracts/index.ts'
 import {
@@ -14,9 +16,9 @@ import {
 } from '../../../../infrastructure/index.server.ts'
 import { firestoreUsernames } from '../../../../infrastructure/persistence/account/firestore/username.server.ts'
 import {
-  mayManageOwners,
   canReadPublicProfile,
   isAccountMember,
+  mayManageOwners,
 } from '../../iam/account-access.server.ts'
 
 /** Internal authenticated Account entry. Resolve after commit, including an exact retry. */

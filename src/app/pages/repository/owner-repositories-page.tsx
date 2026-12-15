@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { RepositoryCreateForm, RepositoryRows, useRepositoryList } from '../../features/repository'
@@ -13,7 +14,7 @@ export function OwnerRepositoriesPage({
   create?: boolean
   dismissCreate: () => void
   openRepository: (repositoryId: string) => Promise<void>
-  renderLink: import('react').ComponentProps<typeof RepositoryRows>['renderLink']
+  renderLink: ComponentProps<typeof RepositoryRows>['renderLink']
 }) {
   const miniApp = useMiniAppContext()
   if (!miniApp) return null

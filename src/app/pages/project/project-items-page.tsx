@@ -1,10 +1,11 @@
+import type { ComponentProps, ReactNode } from 'react'
 import { SourceReminderDisclosure } from '../../features/account/reminder'
 import { Suspense } from 'react'
 import { useProjectPageContext } from '../../layouts/project/project-context'
 import {
-  ItemArchiveButton,
   ConvertDraftIssue,
   CreateDraftIssue,
+  ItemArchiveButton,
   ProjectItems,
 } from '../../features/project'
 
@@ -23,10 +24,10 @@ export function ProjectItemsPage({
   onCreated: (id: string) => void
   onFilter: (filter: string) => void
 } & {
-  renderItem: import('react').ComponentProps<typeof ProjectItems>['renderItem']
-  renderSource: import('react').ComponentProps<typeof ProjectItems>['renderSource']
-  closeDetail: import('react').ComponentProps<typeof ProjectItems>['closeDetail']
-  archiveLink: import('react').ReactNode
+  renderItem: ComponentProps<typeof ProjectItems>['renderItem']
+  renderSource: ComponentProps<typeof ProjectItems>['renderSource']
+  closeDetail: ComponentProps<typeof ProjectItems>['closeDetail']
+  archiveLink: ReactNode
 }) {
   const { project, manage, subject } = useProjectPageContext()
   return (

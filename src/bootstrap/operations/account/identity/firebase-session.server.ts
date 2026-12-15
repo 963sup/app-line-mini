@@ -1,7 +1,7 @@
 /** @publicHttpRoute /api/firebase-session */
 import {
-  firebaseSessionPrincipal as principal,
   manageFirebaseSession as manage,
+  firebaseSessionPrincipal as principal,
 } from '../../../../infrastructure/integrations/firebase-admin/auth/session-http.server.ts'
 import { readIdentityProfile } from '../../../../infrastructure/persistence/account/firestore/line-identity.server.ts'
 

@@ -1,8 +1,9 @@
+import { formText } from '@/shadcn/lib/form-text'
+import type { FormEvent, ReactNode } from 'react'
 import { UsernameSettings } from '../username/username-settings'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import type { FormEvent } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
@@ -22,13 +23,13 @@ export function AccountManagement({
   teams,
   onAccountChanged,
 }: {
-  renderUsername?: (username: string) => import('react').ReactNode
+  renderUsername?: (username: string) => ReactNode
   panel: 'teams' | 'settings'
   accountId: string
   subject: string
   kind: 'Organization' | 'Enterprise'
   name: string
-  teams: readonly TeamSummary[]
+  teams: ReadonlyArray<TeamSummary>
   onAccountChanged: () => Promise<void>
 }) {
   const client = useQueryClient()
@@ -36,7 +37,7 @@ export function AccountManagement({
   const account = useQuery(ownershipOptions(subject, accountId))
   const change = useMutation({
     mutationFn: ({
-      name,
+      name: inputName,
       parentTeamId,
       teamId,
       expectedVersion,
@@ -50,7 +51,7 @@ export function AccountManagement({
         ? postAccountManagement('manage-teams', {
             action: 'create',
             accountId,
-            name,
+            name: inputName,
             teamId,
             parentTeamId,
             expectedVersion,
@@ -58,7 +59,7 @@ export function AccountManagement({
         : postAccountManagement('manage-owners', {
             action: 'rename',
             accountId,
-            name,
+            name: inputName,
             expectedVersion,
           }),
     onSettled: () =>
@@ -76,12 +77,12 @@ export function AccountManagement({
     event.preventDefault()
     const form = event.currentTarget
     const fields = new FormData(form)
-    const name = String(fields.get('name') ?? '').trim()
-    if (!name || change.isPending || !account.data) return
-    const parentTeamId = String(fields.get('parentTeamId') ?? '') || undefined
+    const currentName = formText(fields.get('name')).trim()
+    if (!currentName || change.isPending || !account.data) return
+    const parentTeamId = formText(fields.get('parentTeamId')) || undefined
     change.mutate(
       {
-        name,
+        name: currentName,
         parentTeamId,
         expectedVersion: account.data.version,
         teamId: createTeam ? accountId + '/' + crypto.randomUUID() : undefined,

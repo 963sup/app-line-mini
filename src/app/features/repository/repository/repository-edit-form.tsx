@@ -4,11 +4,8 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
 import { repositoryKeys } from '../query-keys'
-import {
-  writeRepository,
-  type RepositoryEdit,
-  type RepositoryDirectoryEntry,
-} from './repository-queries'
+import { writeRepository } from './repository-queries'
+import type { RepositoryDirectoryEntry, RepositoryEdit } from './repository-queries'
 
 /** Shared read model only. Each command sends the explicit fields of its own edit. */
 export type SettingsTarget = Pick<

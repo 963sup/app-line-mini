@@ -86,7 +86,7 @@ export function finishDigestContent(
   slot: number,
   summary: ConversationSummary | null,
   cache: (entry: DigestCache) => void,
-  rows: readonly Tool[],
+  rows: ReadonlyArray<Tool>,
 ) {
   const { record, subscription } = current
   if (
@@ -115,9 +115,9 @@ export async function commitDigestPeriod(
   now: number,
   ports: {
     permitted: Permitted
-    remove(): void
-    enqueue(period: DigestPeriod, expiresAt: number, state: 'pending' | 'expired'): void
-    advance(nextAt: number): void
+    remove: () => void
+    enqueue: (period: DigestPeriod, expiresAt: number, state: 'pending' | 'expired') => void
+    advance: (nextAt: number) => void
   },
 ) {
   const decision = await scheduleConversationDigest(record, cutoff, now, ports.permitted)
@@ -132,17 +132,17 @@ export async function commitDigestPeriod(
 }
 
 /** Provider calls occur between two authorized snapshots, never inside a retriable transaction. */
-export async function resolveDigestContent<Result>(
+export async function resolveDigestContent<TResult>(
   slot: number,
   ports: {
-    prepare(): Promise<AuthorizedDigest | undefined>
-    subjectFor(recipient: string): Promise<string | undefined>
+    prepare: () => Promise<AuthorizedDigest | undefined>
+    subjectFor: (recipient: string) => Promise<string | undefined>
     provide: SummaryProvider
-    commit(
+    commit: (
       prepared: AuthorizedDigest,
       recipientSubject: string | undefined,
       content: NonNullable<Awaited<ReturnType<typeof prepareDigestContent>>>,
-    ): Promise<Result | undefined>
+    ) => Promise<TResult | undefined>
   },
 ) {
   const prepared = await ports.prepare()

@@ -10,7 +10,7 @@ export function OwnProfileStatusDialog({
   finalFocus,
 }: {
   subject: string
-  organizations: readonly { id: string; name: string }[]
+  organizations: ReadonlyArray<{ id: string; name: string }>
   onDismiss: () => void
   finalFocus: RefObject<HTMLElement | null>
 }) {

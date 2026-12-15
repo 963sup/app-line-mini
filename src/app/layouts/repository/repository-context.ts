@@ -16,7 +16,7 @@ export const RepositoryPageContext = createContext<{
   collaborationRole?: string
   canManage: boolean
   archived: boolean
-  owners: readonly { id: string; name: string }[]
+  owners: ReadonlyArray<{ id: string; name: string }>
   refreshProjects: () => Promise<void>
   refreshAfterTransfer: () => Promise<void>
 } | null>(null)

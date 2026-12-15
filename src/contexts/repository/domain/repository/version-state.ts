@@ -1,11 +1,7 @@
 import type { DataFormat } from '../commits/data-document.ts'
 import type { Branch } from '../branches/branch.ts'
-import {
-  createCommit,
-  reachableCommits,
-  type Commit,
-  type SnapshotEntry,
-} from '../commits/commit.ts'
+import { createCommit, reachableCommits } from '../commits/commit.ts'
+import type { Commit, SnapshotEntry } from '../commits/commit.ts'
 import { push } from '../push/push.ts'
 import type { Fork } from '../fork/fork.ts'
 import type { PullRequest } from '../pull/pull-request.ts'
@@ -18,11 +14,11 @@ export type VersionState = {
   /** Legacy marker on pre-change automatically provisioned roots; never written for new repositories. */
   creationOnly?: true
   fork?: Fork
-  branches: Branch[]
-  retiredBranches?: string[]
-  tags?: Tag[]
-  commits: Commit[]
-  pulls: StoredPull[]
+  branches: Array<Branch>
+  retiredBranches?: Array<string>
+  tags?: Array<Tag>
+  commits: Array<Commit>
+  pulls: Array<StoredPull>
 }
 
 /** Pins ownership as well as the two HEADs; a transfer invalidates outstanding proposals. */
@@ -56,16 +52,16 @@ export function initialVersionState(
 type InitialHistoryShape = {
   repositoryId: string
   defaultBranch: string
-  branches: readonly Branch[]
-  commits: readonly Commit[]
-  pulls: readonly unknown[]
-  tags?: readonly unknown[]
-  retiredBranches?: readonly string[]
+  branches: ReadonlyArray<Branch>
+  commits: ReadonlyArray<Commit>
+  pulls: ReadonlyArray<unknown>
+  tags?: ReadonlyArray<unknown>
+  retiredBranches?: ReadonlyArray<string>
   fork?: unknown
 }
 
 function pristineInitialBranch(state: InitialHistoryShape): Branch | undefined {
-  const [branch] = state.branches
+  const branch = state.branches.at(0)
   if (
     state.defaultBranch === 'main' &&
     state.branches.length === 1 &&
@@ -96,7 +92,7 @@ export function canDiscardInitialVersionHistory(
   const branch = pristineInitialBranch(state)
   if (!branch) return false
   if (branch.headCommitId === null) return state.commits.length === 0
-  const [commit] = state.commits
+  const commit = state.commits.at(0)
   return (
     state.creationOnly === true &&
     state.commits.length === 1 &&
@@ -137,10 +133,10 @@ export function commitToBranch(
     return { status: 'invalid' }
   const parent = history.at(-1) ?? null
   if (!change && parent) return { status: 'conflict' }
-  const snapshot: SnapshotEntry[] = [...(parent?.snapshot ?? [])]
+  const snapshot: Array<SnapshotEntry> = [...(parent?.snapshot ?? [])]
   if (change) {
     const index = snapshot.findIndex((entry) => entry.resourceId === change.resourceId)
-    const previous = snapshot[index]
+    const previous = index < 0 ? undefined : snapshot.at(index)
     // Legacy writers editing a structured document must still satisfy its declared shape.
     const previousFormat = previous?.kind === 'data' ? (previous.format ?? 'text') : 'text'
     const format = change.format ?? previousFormat

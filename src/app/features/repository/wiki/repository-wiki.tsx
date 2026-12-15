@@ -1,9 +1,11 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { failureText } from '@/app/feedback/failure-text'
 import { RepositoryMarkdown } from '../repository-markdown'
-import { useMutation, useQuery, useQueryClient, queryOptions } from '@tanstack/react-query'
-import { useState, type ReactNode, type FormEvent } from 'react'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { run as readWiki } from '../../../../routes/functions/repository/wiki/read-wiki.functions'
@@ -11,6 +13,7 @@ import { run as reviseWiki } from '../../../../routes/functions/repository/wiki/
 import type { WikiEdit } from '../../../../contexts/repository/contracts/client.ts'
 
 import { run as renameWiki } from '../../../../routes/functions/repository/wiki/rename-wiki.functions'
+
 type Scope = { subject: string; repositoryId: string }
 const wikiKey = ({ subject, repositoryId }: Scope) =>
   ['repository.wiki', subject, repositoryId] as const
@@ -118,13 +121,13 @@ function WikiForm({
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: wikiKey(scope) }),
   })
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
     const data = new FormData(form)
     mutation.mutate(
       {
-        slug: current?.slug ?? String(data.get('slug')),
+        slug: current?.slug ?? formText(data.get('slug')),
         content,
         expectedVersion: current?.version ?? 0,
       },
@@ -200,7 +203,7 @@ function RenameWiki({
       className="grid max-w-md gap-2"
       onSubmit={(e) => {
         e.preventDefault()
-        mutation.mutate(String(new FormData(e.currentTarget).get('newSlug')))
+        mutation.mutate(formText(new FormData(e.currentTarget).get('newSlug')))
       }}
     >
       <label>

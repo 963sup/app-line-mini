@@ -2,17 +2,14 @@ import { adminFirestore, firestoreUnitOfWork } from '../../src/infrastructure/in
 import { POST as followUpHttp } from '../../src/routes/api/handlers/repository/issue/follow-up.http.server.ts'
 import * as v from 'valibot'
 import { performTask } from '../../src/bootstrap/operations/project/index.server.ts'
-import {
-  contract as taskContract,
-  type TaskRequest,
-} from '../../src/contexts/project/contracts/operations/task/task.contract.ts'
+import { contract as taskContract } from '../../src/contexts/project/contracts/operations/task/task.contract.ts'
+import type { TaskRequest } from '../../src/contexts/project/contracts/operations/task/task.contract.ts'
 import { firestoreProjects } from '../../src/bootstrap/dependencies/project/firestore/project.server.ts'
-import {
-  nativeTools,
-  type NativeToolRow,
-} from '../../src/bootstrap/operations/tools/index.server.ts'
+import { nativeTools } from '../../src/bootstrap/operations/tools/index.server.ts'
+import type { NativeToolRow } from '../../src/bootstrap/operations/tools/index.server.ts'
 import assert from 'node:assert/strict'
-import test, { type TestContext } from 'node:test'
+import test from 'node:test'
+import type { TestContext } from 'node:test'
 import { createHash, randomBytes, randomUUID } from 'node:crypto'
 import { performFollowUp } from '../../src/bootstrap/operations/repository/index.server.ts'
 import {
@@ -55,20 +52,20 @@ async function authenticatedContextActor() {
   }
 }
 
-test('Content HTTP 個人公告跨來源收件、逐人已讀及撤權', async () => {
+void test('Content HTTP 個人公告跨來源收件、逐人已讀及撤權', async () => {
   const publisher = await authenticatedContextActor()
-  const reader = await authenticatedContextActor()
+  const currentReader = await authenticatedContextActor()
   const other = await authenticatedContextActor()
   const db = adminFirestore()
   const first = { ownerId: publisher.subject, repositoryId: randomUUID(), id: 'announcement' }
-  const second = { ownerId: reader.subject, repositoryId: randomUUID(), id: 'announcement' }
+  const second = { ownerId: currentReader.subject, repositoryId: randomUUID(), id: 'announcement' }
   const firstSource = db.collection('repositories').doc(first.repositoryId)
   await firstSource.set({
     ownerId: first.ownerId,
     name: '第一來源',
     visibility: 'private',
-    directReaders: [reader.subject],
-    directRoles: [{ uid: reader.subject, role: 'read' }],
+    directReaders: [currentReader.subject],
+    directRoles: [{ uid: currentReader.subject, role: 'read' }],
   })
   await db
     .collection('repositories')
@@ -85,16 +82,22 @@ test('Content HTTP 個人公告跨來源收件、逐人已讀及撤權', async (
     200,
   )
   assert.equal(
-    (await send(reader, { ...second, action: 'publish', title: '第二公告', body: '第二內容' }))
-      .status,
+    (
+      await send(currentReader, {
+        ...second,
+        action: 'publish',
+        title: '第二公告',
+        body: '第二內容',
+      })
+    ).status,
     200,
   )
   async function inbox(actor: typeof publisher) {
     const response = await send(actor, { action: 'inbox' })
     assert.equal(response.status, 200)
-    return (await response.json()).announcements as { repositoryId: string; read: boolean }[]
+    return (await response.json()).announcements as Array<{ repositoryId: string; read: boolean }>
   }
-  const initial = await inbox(reader)
+  const initial = await inbox(currentReader)
   assert.deepEqual(
     initial.map(({ repositoryId }) => repositoryId).sort(),
     [first.repositoryId, second.repositoryId].sort(),
@@ -102,10 +105,11 @@ test('Content HTTP 個人公告跨來源收件、逐人已讀及撤權', async (
   assert.ok(initial.every(({ read }) => !read))
   const mark = { ...first, action: 'markRead', version: 1 }
   assert.equal((await send(other, mark)).status, 404)
-  assert.equal((await send(reader, { ...mark, version: 2 })).status, 409)
-  assert.equal((await send(reader, mark)).status, 200)
+  assert.equal((await send(currentReader, { ...mark, version: 2 })).status, 409)
+  assert.equal((await send(currentReader, mark)).status, 200)
   assert.equal(
-    (await inbox(reader)).find(({ repositoryId }) => repositoryId === first.repositoryId)?.read,
+    (await inbox(currentReader)).find(({ repositoryId }) => repositoryId === first.repositoryId)
+      ?.read,
     true,
   )
   assert.equal(
@@ -113,16 +117,16 @@ test('Content HTTP 個人公告跨來源收件、逐人已讀及撤權', async (
     false,
   )
   await firstSource.update({ directRoles: [] })
-  assert.equal((await send(reader, mark)).status, 404)
+  assert.equal((await send(currentReader, mark)).status, 404)
   assert.deepEqual(
-    (await inbox(reader)).map(({ repositoryId }) => repositoryId),
+    (await inbox(currentReader)).map(({ repositoryId }) => repositoryId),
     [second.repositoryId],
   )
 })
 
-test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人可查進度', async () => {
+void test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人可查進度', async () => {
   const submitter = await authenticatedContextActor()
-  const reviewer = await authenticatedContextActor()
+  const currentReviewer = await authenticatedContextActor()
   const other = await authenticatedContextActor()
   const id = randomUUID()
   const payerId = 'organization:' + randomUUID()
@@ -130,8 +134,8 @@ test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人�
   await payer.set({
     name: '付款組織',
     version: 1,
-    members: [submitter.subject, reviewer.subject],
-    directOwners: [reviewer.subject],
+    members: [submitter.subject, currentReviewer.subject],
+    directOwners: [currentReviewer.subject],
   })
   const send = (actor: typeof submitter, input: object) =>
     actor.send(financeHttp, '/api/finance/claims', { id, ...input, expectedSubject: actor.subject })
@@ -177,7 +181,7 @@ test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人�
   }
   assert.equal((await send(submitter, review)).status, 403)
   assert.equal((await send(other, review)).status, 403)
-  const approved = await send(reviewer, {
+  const approved = await send(currentReviewer, {
     action: 'approvePersonal',
     submitter: submitter.subject,
     version: 1,
@@ -185,8 +189,13 @@ test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人�
   assert.equal(approved.status, 200)
   assert.equal((await approved.json()).record.state, 'approved')
   assert.equal(
-    (await send(reviewer, { action: 'rejectPersonal', submitter: submitter.subject, version: 1 }))
-      .status,
+    (
+      await send(currentReviewer, {
+        action: 'rejectPersonal',
+        submitter: submitter.subject,
+        version: 1,
+      })
+    ).status,
     409,
   )
   const view = await (await send(submitter, { action: 'personal' })).json()
@@ -199,7 +208,7 @@ test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人�
   assert.equal(created.status, 200)
   assert.equal((await send(submitter, { ...attach, id: rejectedId, version: 1 })).status, 200)
   assert.equal((await send(submitter, { ...submit, id: rejectedId, version: 2 })).status, 200)
-  const rejected = await send(reviewer, {
+  const rejected = await send(currentReviewer, {
     id: rejectedId,
     action: 'rejectPersonal',
     submitter: submitter.subject,
@@ -228,11 +237,11 @@ async function organization(t: TestContext) {
   return db
 }
 
-test('Tools 個人待辦能完成、重新開啟及刪除，且限制為本人', async (t) => {
+void test('Tools 個人待辦能完成、重新開啟及刪除，且限制為本人', async (t) => {
   const db = firestoreTest(t)
   const scope = { kind: 'task', subject: owner.subject, ownerId: owner.subject } as const
-  const target = { ...scope, id: 'personal-todo' }
-  const create = { ...target, action: 'create', title: '待辦', date: null } as const
+  const currentTarget = { ...scope, id: 'personal-todo' }
+  const create = { ...currentTarget, action: 'create', title: '待辦', date: null } as const
   assert.equal((await nativeTools(owner, create, db)).status, 'ok')
   assert.equal(
     (await nativeTools(reader, { ...create, subject: reader.subject }, db)).status,
@@ -244,10 +253,10 @@ test('Tools 個人待辦能完成、重新開啟及刪除，且限制為本人',
     return result.rows
   }
   assert.deepEqual(await list(), [
-    { id: target.id, title: create.title, date: null, completed: false },
-  ] satisfies NativeToolRow[])
+    { id: currentTarget.id, title: create.title, date: null, completed: false },
+  ] satisfies Array<NativeToolRow>)
   const edit = {
-    ...target,
+    ...currentTarget,
     action: 'edit',
     title: '已修改',
     date: null,
@@ -255,18 +264,21 @@ test('Tools 個人待辦能完成、重新開啟及刪除，且限制為本人',
     expectedDate: null,
   } as const
   assert.equal((await nativeTools(owner, edit, db)).status, 'ok')
-  assert.equal((await nativeTools(owner, { ...target, action: 'complete' }, db)).status, 'ok')
+  assert.equal(
+    (await nativeTools(owner, { ...currentTarget, action: 'complete' }, db)).status,
+    'ok',
+  )
   assert.equal((await list())[0]?.completed, true)
-  assert.equal((await nativeTools(owner, { ...target, action: 'reopen' }, db)).status, 'ok')
+  assert.equal((await nativeTools(owner, { ...currentTarget, action: 'reopen' }, db)).status, 'ok')
   assert.deepEqual(await list(), [
-    { id: target.id, title: edit.title, date: null, completed: false },
+    { id: currentTarget.id, title: edit.title, date: null, completed: false },
   ])
-  assert.equal((await nativeTools(owner, { ...target, action: 'delete' }, db)).status, 'ok')
+  assert.equal((await nativeTools(owner, { ...currentTarget, action: 'delete' }, db)).status, 'ok')
   assert.notEqual((await nativeTools(owner, create, db)).status, 'ok')
   assert.deepEqual(await list(), [])
 })
 
-test('personal task handover atomically retires the old authority and creates one authorized Draft Issue', async (t) => {
+void test('personal task handover atomically retires the old authority and creates one authorized Draft Issue', async (t) => {
   const db = firestoreTest(t)
   const projects = firestoreProjects(db)
   const subject = owner.subject
@@ -319,7 +331,7 @@ test('personal task handover atomically retires the old authority and creates on
   const after = await list()
   assert.ok('rows' in after && after.rows.length === 0)
   const [project] = await projects.list(subject, subject, undefined, { projectNumber: 1 })
-  assert.deepEqual(project?.items, [
+  assert.deepEqual(project.items, [
     {
       id: itemId,
       kind: 'draft',
@@ -353,11 +365,11 @@ test('personal task handover atomically retires the old authority and creates on
   assert.equal(await write({ action: 'delete', projectId: 'p', itemId, expectedVersion: 1 }), true)
   assert.equal((await run(move)).status, 'conflict')
   const [final] = await projects.list(subject, subject, undefined, { projectNumber: 1 })
-  assert.deepEqual(final?.items, [])
+  assert.deepEqual(final.items, [])
   assert.notEqual((await run(create)).status, 'ok')
 })
 
-test('handover refuses completed tasks, closed projects and competing destinations without partial writes', async (t) => {
+void test('handover refuses completed tasks, closed projects and competing destinations without partial writes', async (t) => {
   const db = firestoreTest(t)
   const projects = firestoreProjects(db)
   const subject = owner.subject
@@ -385,11 +397,11 @@ test('handover refuses completed tasks, closed projects and competing destinatio
   const outcomes = await Promise.all([run(move), run({ ...move, projectId: 'b' })])
   assert.deepEqual(outcomes.map((x) => x.status).sort(), ['conflict', 'ok'])
   const [a, b] = await projects.list(subject, subject)
-  assert.equal((a?.items.length ?? 0) + (b?.items.length ?? 0), 1)
+  assert.equal(a.items.length + b.items.length, 1)
   assert.equal((await db.collection('projectTasks').get()).size, 1)
 })
 
-test('Tools 原生入口核對主體、來源隔離與歸屬世代', async (t) => {
+void test('Tools 原生入口核對主體、來源隔離與歸屬世代', async (t) => {
   const db = await organization(t)
   const task = {
     ...target,
@@ -429,7 +441,7 @@ test('Tools 原生入口核對主體、來源隔離與歸屬世代', async (t) =
   assert.equal((await nativeTools(owner, task, db)).status, 'forbidden')
 })
 
-test('Tools 清單依來源狀態隱藏撤回公告', async (t) => {
+void test('Tools 清單依來源狀態隱藏撤回公告', async (t) => {
   const db = await organization(t)
   const scope = { ...target, subject: owner.subject, title: '核對事項' }
   const announcement = { ...scope, id: 'announcement', kind: 'announcement' } as const
@@ -442,7 +454,7 @@ test('Tools 清單依來源狀態隱藏撤回公告', async (t) => {
   async function ids(kind: typeof announcement.kind) {
     const result = await nativeTools(owner, { ...scope, kind, action: 'list' }, db)
     assert.ok(result.status === 'ok' && 'rows' in result)
-    return result.rows?.map(({ id }) => id)
+    return result.rows.map(({ id }) => id)
   }
 
   assert.deepEqual(await ids('announcement'), [announcement.id])
@@ -478,7 +490,7 @@ test('Tools 清單依來源狀態隱藏撤回公告', async (t) => {
   assert.deepEqual(await ids('announcement'), [])
 })
 
-test('Content 撤回停止披露；來源授權撤銷時立即停止讀取', async (t) => {
+void test('Content 撤回停止披露；來源授權撤銷時立即停止讀取', async (t) => {
   const db = await organization(t)
   const publish = { ...target, action: 'publish', title: '公告', body: '會議地點' } as const
   const read = { ...target, action: 'read' } as const
@@ -506,7 +518,7 @@ test('Content 撤回停止披露；來源授權撤銷時立即停止讀取', asy
   assert.equal((await performAnnouncement(owner, previous, db)).status, 'not-found')
 })
 
-test('Content HTTP 知識條目保留原端點、來源讀權與固定證據，不揭露內部決策者', async () => {
+void test('Content HTTP 知識條目保留原端點、來源讀權與固定證據，不揭露內部決策者', async () => {
   const author = await authenticatedContextActor()
   const viewer = await authenticatedContextActor()
   const db = adminFirestore()
@@ -554,7 +566,7 @@ test('Content HTTP 知識條目保留原端點、來源讀權與固定證據，�
   assert.equal((await send(viewer, { action: 'read' })).status, 404)
 })
 
-test('Content 知識條目必須先驗證同庫固定證據；證據失效時停止披露且仍可撤回', async (t) => {
+void test('Content 知識條目必須先驗證同庫固定證據；證據失效時停止披露且仍可撤回', async (t) => {
   const db = await organization(t)
   const draft = {
     ...target,
@@ -602,7 +614,7 @@ test('Content 知識條目必須先驗證同庫固定證據；證據失效時停
   assert.equal((await performKnowledgeEntry(reader, read, db)).status, 'ok')
   const [record] = (await db.collection('knowledgeEntries').get()).docs
   assert.deepEqual(
-    [record?.get('verifiedBy'), record?.get('publishedBy')],
+    [record.get('verifiedBy'), record.get('publishedBy')],
     [owner.subject, reviewer.subject],
   )
   await db.doc('accounts/' + ownerId).update({ members: [owner.subject, reviewer.subject] })
@@ -623,7 +635,7 @@ test('Content 知識條目必須先驗證同庫固定證據；證據失效時停
   assert.equal((await performKnowledgeEntry(owner, draft, db)).status, 'not-found')
 })
 
-test('Finance 只能由另一位組織 Owner 核銷；原幣、金額及固定收據維持原值', async (t) => {
+void test('Finance 只能由另一位組織 Owner 核銷；原幣、金額及固定收據維持原值', async (t) => {
   const db = await organization(t)
   const submit = {
     ...target,
@@ -662,11 +674,11 @@ test('Finance 只能由另一位組織 Owner 核銷；原幣、金額及固定�
   const [record] = (await db.collection('financeExpenseClaims').get()).docs
   assert.deepEqual(
     [
-      record?.get('state'),
-      record?.get('reviewer'),
-      record?.get('currency'),
-      record?.get('amount'),
-      record?.get('evidence'),
+      record.get('state'),
+      record.get('reviewer'),
+      record.get('currency'),
+      record.get('amount'),
+      record.get('evidence'),
     ],
     ['approved', reviewer.subject, 'JPY', 12345, evidence],
   )
@@ -689,7 +701,7 @@ test('Finance 只能由另一位組織 Owner 核銷；原幣、金額及固定�
   )
 })
 
-test('Repository Issue 後續工作兩端授權及關閉來源是必要條件；並發重送只成立一個 Issue 和 Run', async (t) => {
+void test('Repository Issue 後續工作兩端授權及關閉來源是必要條件；並發重送只成立一個 Issue 和 Run', async (t) => {
   const db = await organization(t)
   const work = firestoreUnitOfWork(db)
   const run = {
@@ -789,7 +801,7 @@ test('Repository Issue 後續工作兩端授權及關閉來源是必要條件；
   )
 })
 
-test('Content HTTP 使用正式身分邊界與輸出契約完成發布和讀取', async () => {
+void test('Content HTTP 使用正式身分邊界與輸出契約完成發布和讀取', async () => {
   const channel = 'context-activation'
   const lineUser = 'U' + randomBytes(16).toString('hex')
   const uid = await lineIdentity.registerVerifiedLineIdentity(channel, lineUser)
@@ -829,7 +841,7 @@ test('Content HTTP 使用正式身分邊界與輸出契約完成發布和讀取'
   assert.deepEqual(await (await send({ ...record, action: 'read' }, true)).json(), expected)
 })
 
-test('Finance 與 Content HTTP 聚合沿用各來源讀權及當前記錄', async () => {
+void test('Finance 與 Content HTTP 聚合沿用各來源讀權及當前記錄', async () => {
   const channel = 'context-activation'
   const lineUser = 'U' + randomBytes(16).toString('hex')
   const uid = await lineIdentity.registerVerifiedLineIdentity(channel, lineUser)
@@ -837,12 +849,12 @@ test('Finance 與 Content HTTP 聚合沿用各來源讀權及當前記錄', asyn
   assert.ok(uid && token)
   const { idToken } = await emulatorIdToken(token)
   const db = adminFirestore()
-  const organization = 'organization:' + randomUUID()
+  const currentOrganization = 'organization:' + randomUUID()
   const orgReviewer = 'reviewer-' + randomUUID()
-  const shared = { ownerId: organization, repositoryId: randomUUID(), id: 'one' }
+  const shared = { ownerId: currentOrganization, repositoryId: randomUUID(), id: 'one' }
   const second = { ...shared, repositoryId: randomUUID() }
   const personal = { ownerId: uid, repositoryId: randomUUID(), id: 'one' }
-  const org = db.doc('accounts/' + organization)
+  const org = db.doc('accounts/' + currentOrganization)
   await org.set({ version: 1, members: [uid, orgReviewer], directOwners: [uid, orgReviewer] })
   await Promise.all(
     [shared, second, personal].map((ref) =>
@@ -933,8 +945,8 @@ test('Finance 與 Content HTTP 聚合沿用各來源讀權及當前記錄', asyn
   })
   const before = await (await content(feed)).json()
   assert.deepEqual(
-    before.entries.map(({ ownerId }: typeof shared) => ownerId),
-    [organization, uid],
+    before.entries.map(({ ownerId: itemOwnerId }: typeof shared) => itemOwnerId),
+    [currentOrganization, uid],
   )
   assert.equal(
     (await (await content({ ...shared, action: 'withdraw', version: 1 })).json()).status,
@@ -944,7 +956,7 @@ test('Finance 與 Content HTTP 聚合沿用各來源讀權及當前記錄', asyn
     status: 'ok',
     entries: [before.entries[1]],
   })
-  await db.doc('fileRevisions/' + receipts[0]!.revisionId).delete()
+  await db.doc('fileRevisions/' + receipts[0].revisionId).delete()
   assert.deepEqual(await (await finance(summary)).json(), {
     status: 'ok',
     totals: [{ ...expectedTwd, count: 1, minorUnits: String(large) }, expectedUsd],
@@ -957,7 +969,7 @@ test('Finance 與 Content HTTP 聚合沿用各來源讀權及當前記錄', asyn
   })
 })
 
-test('後續工作 HTTP 保留舊收據與鍵，重讀及重送無寫入，目的庫移轉後拒絕', async () => {
+void test('後續工作 HTTP 保留舊收據與鍵，重讀及重送無寫入，目的庫移轉後拒絕', async () => {
   const actor = await authenticatedContextActor()
   const db = adminFirestore()
   const sourceRepositoryId = randomUUID()

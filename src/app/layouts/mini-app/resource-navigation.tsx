@@ -1,4 +1,4 @@
-import { RepositoryLink, AccountLink } from './address-navigation'
+import { AccountLink, RepositoryLink } from './address-navigation'
 import { Link } from '@tanstack/react-router'
 import type { GlobalResource, SearchHit } from '../../../contexts/account/contracts/client'
 

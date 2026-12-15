@@ -1,6 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
 import type { SourceReminderTarget } from '../../../../contexts/account/contracts/client.ts'
@@ -91,7 +92,7 @@ function SourceReminderControl({
   })
   if (query.isPending) return <p role="status">{m.loading_business_operations()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
-  const row = query.data[0]
+  const row = query.data.at(0)
   if (!row) return null
   return (
     <section className="grid gap-1" aria-label={m.source_deadline_reminders()}>

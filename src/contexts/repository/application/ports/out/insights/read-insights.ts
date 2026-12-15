@@ -1,4 +1,4 @@
-import type { VersionScope, VersionReader } from '../version-control/store.ts'
+import type { VersionReader, VersionScope } from '../version-control/store.ts'
 import type { DiscussionContribution } from '../../../../domain/discussion/contribution-insights.ts'
 import type {
   TrafficDay,
@@ -19,35 +19,35 @@ type InsightAccess = { ownerId: string; canMaintain: boolean }
 export type InsightReader = {
   versions: VersionReader
   /** Newest candidates through the same observation time as the community chart. Older history informs first participation. */
-  issueActivity(
+  issueActivity: (
     id: string,
     now: number,
-  ): Promise<{ facts: { authorId?: string; createdAt?: number }[]; limited: boolean }>
+  ) => Promise<{ facts: Array<{ authorId?: string; createdAt?: number }>; limited: boolean }>
 
-  access(repositoryId: string, subject: string): Promise<InsightAccess | undefined>
-  discussionFacts(
+  access: (repositoryId: string, subject: string) => Promise<InsightAccess | undefined>
+  discussionFacts: (
     repositoryId: string,
-  ): Promise<{ facts: DiscussionContribution[]; limited: boolean }>
-  trafficDays(repositoryId: string, now: number): Promise<TrafficDay[]>
-  dependencies(
+  ) => Promise<{ facts: Array<DiscussionContribution>; limited: boolean }>
+  trafficDays: (repositoryId: string, now: number) => Promise<Array<TrafficDay>>
+  dependencies: (
     repositoryId: string,
     subject: string,
-  ): Promise<{ edges: DependencyEdge[]; limited: boolean }>
-  actionRuns(
+  ) => Promise<{ edges: Array<DependencyEdge>; limited: boolean }>
+  actionRuns: (
     repositoryId: string,
     now: number,
-  ): Promise<{
-    runs: RunMetric[]
-    attempts: MeasuredDeliveryAttempt[]
+  ) => Promise<{
+    runs: Array<RunMetric>
+    attempts: Array<MeasuredDeliveryAttempt>
     attemptsLimited: boolean
     pending: number
     limited: boolean
   }>
 }
 export type InsightStore = {
-  read<T>(work: (reader: InsightReader) => Promise<T>): Promise<T>
-  observe(
+  read: <T>(work: (reader: InsightReader) => Promise<T>) => Promise<T>
+  observe: (
     input: ObserveVisit,
     now: number,
-  ): Promise<{ status: 'ok' | 'forbidden' | 'not-found' | 'conflict' | 'limit' }>
+  ) => Promise<{ status: 'ok' | 'forbidden' | 'not-found' | 'conflict' | 'limit' }>
 }

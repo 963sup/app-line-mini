@@ -1,17 +1,17 @@
 import { documentIdPage } from './document-id-page.server.ts'
-import {
-  type CollectionReference,
-  type QueryDocumentSnapshot,
-  type Transaction,
+import type {
+  CollectionReference,
+  QueryDocumentSnapshot,
+  Transaction,
 } from 'firebase-admin/firestore'
 
 /** Bounded scan over one currently authorized repository ownership generation. */
-export async function ownerGenerationPage<Record = FirebaseFirestore.DocumentData>(
+export async function ownerGenerationPage<TRecord = FirebaseFirestore.DocumentData>(
   tx: Transaction,
   collection: CollectionReference,
   scope: { ownerId: string; repositoryId: string; ownerGeneration: number },
   cursor?: string,
-  read: (doc: QueryDocumentSnapshot) => Record = (doc) => doc.data() as Record,
+  read: (doc: QueryDocumentSnapshot) => TRecord = (doc) => doc.data() as TRecord,
 ) {
   const base = collection
     .where('repositoryId', '==', scope.repositoryId)

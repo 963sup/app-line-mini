@@ -2,12 +2,12 @@ import type { Firestore } from 'firebase-admin/firestore'
 import { createFirestoreRepositories } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { contentFileReferences } from '../../../../infrastructure/persistence/content/firestore/file-references.server.ts'
 import {
+  accountPublicProfileLabels,
+  accountUserExists,
+  matchesResourceOwnerSnapshot,
+  publishAccountAccessChange,
   readAccountOwnership,
   readAccountsOwnership,
-  matchesResourceOwnerSnapshot,
-  accountUserExists,
-  accountPublicProfileLabels,
-  publishAccountAccessChange,
 } from '../../../operations/account/collaboration.server.ts'
 import {
   prepareRepositorySubscriptionRemoval,

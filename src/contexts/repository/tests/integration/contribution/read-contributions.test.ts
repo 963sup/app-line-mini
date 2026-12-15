@@ -2,13 +2,13 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import {
+  readContributionIssues,
   readContributions,
   readRepositoryContributors,
-  readContributionIssues,
 } from '../../../../../bootstrap/dependencies/repository/firestore/contributions.server.ts'
 import { contributionPeriod } from '../../../domain/contribution/period.ts'
 
-test('跨庫 Issue 貢獻依建立者與 UTC 計數，明細分頁且撤權後消失', async (t) => {
+void test('跨庫 Issue 貢獻依建立者與 UTC 計數，明細分頁且撤權後消失', async (t) => {
   const db = firestoreTest(t)
   const year = 2024
   const date = '2024-02-29'

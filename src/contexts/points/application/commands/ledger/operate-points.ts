@@ -2,7 +2,7 @@ import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import type { PointsDependencies } from '../../ports/out/ledger/points-dependencies.ts'
 import type { PointsChange } from '../../../domain/transaction/points-transaction.ts'
 import { isActiveAuthorization } from '../../../domain/authorization/points-authorization.ts'
-import { createPointsProgram, changePoints, changePointsAuthorization } from './manage-points.ts'
+import { changePoints, changePointsAuthorization, createPointsProgram } from './manage-points.ts'
 import { readPoints } from '../../queries/ledger/read-points.ts'
 
 type IssuerScope = { enterpriseId?: string; organizationId?: string }
@@ -64,8 +64,7 @@ export async function executeFinancialPoints(
   if (result.status !== 'ok') return result
   if ('transaction' in result && result.transaction)
     return { status: 'ok' as const, transactionId: result.transaction.id }
-  if ('receipt' in result && result.receipt)
-    return { status: 'ok' as const, transactionId: result.receipt.id }
+  if ('receipt' in result) return { status: 'ok' as const, transactionId: result.receipt.id }
   return { status: 'conflict' } as const
 }
 
@@ -148,7 +147,7 @@ async function operatePointsInScope(
           ...result,
           legacy: true,
           budgetGoverned: false,
-          members: canReadHistory ? [...issuer!.members] : [],
+          members: canReadHistory ? [...issuer.members] : [],
           organizations: [],
           delegation: null,
         }
@@ -166,7 +165,7 @@ async function operatePointsInScope(
     ? await store.readAuthorization(sourceOrganizationId)
     : undefined
   const delegated = !!organization && isActiveAuthorization(delegation, affiliationVersion)
-  const canGrant = delegated && !!organization && dependencies.mayManage(subject, organization)
+  const canGrant = delegated && dependencies.mayManage(subject, organization)
   if (
     input.action !== 'read' &&
     input.action !== 'create' &&

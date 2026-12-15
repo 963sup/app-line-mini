@@ -1,6 +1,6 @@
 import { RepositoryNavLink as Link } from './repository-navigation-entry'
 import * as navMsg from '@/app/i18n/generated/messages.js'
-import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
+import { Outlet, createFileRoute, useRouterState } from '@tanstack/react-router'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/content')({
   component: ContentRoute,

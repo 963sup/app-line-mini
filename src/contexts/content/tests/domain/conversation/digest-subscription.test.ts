@@ -4,7 +4,7 @@ import { decideDigestSubscription } from '../../../domain/daily-digest/digest-su
 import { nextDigestSlot } from '../../../domain/daily-digest/digest-window.ts'
 import type { Conversation } from '../../../domain/conversation/conversation.ts'
 
-test('摘要訂閱拒絕跨管理者、過期時段與舊版本，僅相同變更可重送', () => {
+void test('摘要訂閱拒絕跨管理者、過期時段與舊版本，僅相同變更可重送', () => {
   const now = 100
   const policy = {
     id: 'p',

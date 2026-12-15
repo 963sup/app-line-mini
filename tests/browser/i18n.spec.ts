@@ -13,7 +13,7 @@ test('interface language persists across reload without changing the resource ro
   browser,
 }) => {
   const origin = new URL(baseURL!).origin
-  await openScopedPage(page, origin, actorScope[0]!)
+  await openScopedPage(page, origin, actorScope[0])
   await page.setViewportSize({ width: 1280, height: 850 })
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-TW')
   const zhFeatures = page.getByRole('group', { name: '功能' })
@@ -50,18 +50,18 @@ test('interface language persists across reload without changing the resource ro
       headers: { origin },
       data: { action: 'set-interface-locale', expectedSubject, locale },
     })
-  expect((await change(actorScope[1]!.accountId, 'en')).status()).toBe(403)
-  expect((await change(actorScope[0]!.accountId, 'ja')).status()).toBe(400)
+  expect((await change(actorScope[1].accountId, 'en')).status()).toBe(403)
+  expect((await change(actorScope[0].accountId, 'ja')).status()).toBe(400)
   const created = await page.request.post(origin + '/api/repository/', {
     headers: { origin },
-    data: { ownerId: actorScope[0]!.accountId, name: 'Locale repository' },
+    data: { ownerId: actorScope[0].accountId, name: 'Locale repository' },
   })
   expect(created.ok()).toBe(true)
   const { repository } = await created.json()
   const original =
     origin +
     '/repositories/' +
-    encodeURIComponent(actorScope[0]!.accountId) +
+    encodeURIComponent(actorScope[0].accountId) +
     '/' +
     repository.id +
     '/content/branches?branch=main'
@@ -118,7 +118,7 @@ test('interface language persists across reload without changing the resource ro
   try {
     await scopeBrowserContext(device, origin, scope)
     const second = await device.newPage()
-    await openScopedPage(second, origin, actorScope[0]!)
+    await openScopedPage(second, origin, actorScope[0])
     await expect(second.locator('html')).toHaveAttribute('lang', 'en')
     await expect(second.getByRole('button', { name: 'Search' })).toBeVisible()
   } finally {

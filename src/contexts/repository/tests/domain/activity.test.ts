@@ -8,9 +8,8 @@ import {
   activeCheckInSession,
   activeCheckInSource,
   checkInOutDecision,
-  type ActiveCheckIn,
-  type CheckInSession,
 } from '../../domain/activity/check-out.ts'
+import type { ActiveCheckIn, CheckInSession } from '../../domain/activity/check-out.ts'
 
 const pointer: ActiveCheckIn = {
   ownerId: 'organization:a',
@@ -25,7 +24,7 @@ const session: CheckInSession = {
   checkedInAt: 100,
 }
 
-test('全域簽到來源資格與世代失效不推定物理離開', () => {
+void test('全域簽到來源資格與世代失效不推定物理離開', () => {
   const source = { ownerGeneration: 2, archived: false }
   assert.equal(activeCheckInSource(pointer, source, false), true)
   assert.equal(activeCheckInSource(pointer, undefined, false), false)
@@ -40,7 +39,7 @@ test('全域簽到來源資格與世代失效不推定物理離開', () => {
   assert.equal(activeCheckInSession(pointer, { ...session, checkedOutAt: 110 }, 'user'), undefined)
 })
 
-test('全域簽到與簽退只接受合法的配對狀態轉移', () => {
+void test('全域簽到與簽退只接受合法的配對狀態轉移', () => {
   const enter = { action: 'check-in' } as const
   const leave = { action: 'check-out', sessionId: session.id } as const
   const conflict = { status: 'conflict' }
@@ -70,8 +69,8 @@ test('全域簽到與簽退只接受合法的配對狀態轉移', () => {
   })
 })
 
-test('活動重送固定欄位順序，區分指定場次、群組時間與定位，另驗歸屬世代', () => {
-  const encode = (parts: readonly (string | number | null)[]) => JSON.stringify(parts)
+void test('活動重送固定欄位順序，區分指定場次、群組時間與定位，另驗歸屬世代', () => {
+  const encode = (parts: ReadonlyArray<string | number | null>) => JSON.stringify(parts)
   const enter = checkInReceiptIntent({ action: 'check-in' }, 0, encode)
   const exit = checkInReceiptIntent({ action: 'check-out', sessionId: 's' }, 0, encode)
   const group = checkInReceiptIntent({ action: 'check-out', requestedAt: 100 }, 0, encode)

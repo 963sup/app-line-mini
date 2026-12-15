@@ -2,16 +2,16 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { parseSync } from 'vite'
 import {
-  checkProviderHttpBoundary,
-  checkPersistenceTransactionBoundary,
   checkBootstrapTransactionBoundary,
+  checkPersistenceTransactionBoundary,
+  checkProviderHttpBoundary,
   scanSdkCalls,
 } from './architecture.ts'
 import { checkFirestoreIndex, firestoreIndexes } from './firestore-indexes.ts'
 import { literalQueryKeys } from './context-boundaries.ts'
-import { references, loadingBoundaryViolation, isNamedReexportsOnly } from './module-graph.ts'
+import { isNamedReexportsOnly, loadingBoundaryViolation, references } from './module-graph.ts'
 
-test('AST 辨識直接拼寫的 Query Key 前綴', () => {
+void test('AST 辨識直接拼寫的 Query Key 前綴', () => {
   const source = [
     "cache.invalidateQueries({ queryKey: ['repository.issues', subject] })",
     "cache.invalidateQueries({ 'queryKey': ['project.list', subject] })",
@@ -25,7 +25,7 @@ test('AST 辨識直接拼寫的 Query Key 前綴', () => {
   )
 })
 
-test('AST 辨識純再匯出入口', () => {
+void test('AST 辨識純再匯出入口', () => {
   const parse = (source) => parseSync('adapter.ts', source).program
   assert.equal(isNamedReexportsOnly(parse('export { save } from "./store"')), true)
   assert.equal(isNamedReexportsOnly(parse('export * as store from "./store"')), true)
@@ -36,7 +36,7 @@ test('AST 辨識純再匯出入口', () => {
   )
 })
 
-test('AST 區分型別依賴、執行時載入與再匯出', () => {
+void test('AST 區分型別依賴、執行時載入與再匯出', () => {
   const source = [
     "import { type A } from './a'",
     "import { type B, run } from './b'",
@@ -55,7 +55,7 @@ test('AST 區分型別依賴、執行時載入與再匯出', () => {
   )
 })
 
-test('AST 保留架構驗收所需的 Firestore 集合與來源位置', () => {
+void test('AST 保留架構驗收所需的 Firestore 集合與來源位置', () => {
   const source = [
     "import { getFirestore as store, type Firestore, type Transaction } from 'firebase-admin/firestore'",
     'function write(db: Firestore, transaction: Transaction) {',
@@ -94,7 +94,7 @@ test('AST 保留架構驗收所需的 Firestore 集合與來源位置', () => {
   )
 })
 
-test('交易範圍的解構別名與成員保留 Firestore 所有權，遮蔽名稱不誤判', () => {
+void test('交易範圍的解構別名與成員保留 Firestore 所有權，遮蔽名稱不誤判', () => {
   const source = [
     "import { firestoreTransaction as unwrap } from './firebase-admin/firestore/transaction-scope.server.ts'",
     'const handles = unwrap(scope)',
@@ -114,7 +114,7 @@ test('交易範圍的解構別名與成員保留 Firestore 所有權，遮蔽名
   ])
 })
 
-test('Bootstrap 原生交易基線只允許既有接線，移除時必須收斂', () => {
+void test('Bootstrap 原生交易基線只允許既有接線，移除時必須收斂', () => {
   const source = [
     "import { adminFirestore as firestore } from './firebase-admin/firestore/firestore.server.ts'",
     "import { withFirestoreTransactionScope as bind } from './firebase-admin/firestore/transaction-scope.server.ts'",
@@ -158,7 +158,7 @@ test('Bootstrap 原生交易基線只允許既有接線，移除時必須收斂'
   )
 })
 
-test('Firebase Admin provider namespace preserves native transaction and collection checks', () => {
+void test('Firebase Admin provider namespace preserves native transaction and collection checks', () => {
   for (const [entry, receiver] of [
     ["import { firebaseAdmin as admin } from '@/infrastructure/index.server.ts'", 'admin'],
     ["import * as infra from '@/infrastructure/index.server.ts'", 'infra.firebaseAdmin'],
@@ -184,7 +184,7 @@ test('Firebase Admin provider namespace preserves native transaction and collect
   }
 })
 
-test('loading boundary rejects transitive static capability imports, not deferred or transport leaves', () => {
+void test('loading boundary rejects transitive static capability imports, not deferred or transport leaves', () => {
   const graph = new Map([
     ['shell', new Set(['barrel', 'rpc'])],
     ['barrel', new Set(['form'])],
@@ -214,7 +214,7 @@ test('loading boundary rejects transitive static capability imports, not deferre
   )
 })
 
-test('provider HTTP boundary rejects direct fetch without banning SDK clients or browser fetch', () => {
+void test('provider HTTP boundary rejects direct fetch without banning SDK clients or browser fetch', () => {
   const provider = 'infrastructure/integrations/line/login/profile.server.ts'
   for (const expression of ['fetch(url)', 'globalThis.fetch(url)', "global['fetch'](url)"])
     assert.throws(
@@ -233,7 +233,7 @@ test('provider HTTP boundary rejects direct fetch without banning SDK clients or
   )
 })
 
-test('canonical persistence transaction keeps native collection ownership and rejects bypass', () => {
+void test('canonical persistence transaction keeps native collection ownership and rejects bypass', () => {
   const source = [
     "import type { Firestore } from 'firebase-admin/firestore'",
     "import { runFirestoreTransaction as execute } from './firebase-admin/firestore/unit-of-work.server.ts'",
@@ -264,7 +264,7 @@ test('canonical persistence transaction keeps native collection ownership and re
   )
 })
 
-test('Firestore 查詢需符合集合範圍、等值前綴及排序方向，日期範圍預設升冪', () => {
+void test('Firestore 查詢需符合集合範圍、等值前綴及排序方向，日期範圍預設升冪', () => {
   const source = `
     import type { Firestore, Transaction } from 'firebase-admin/firestore'
     function read(db: Firestore, tx: Transaction) {
@@ -300,7 +300,7 @@ test('Firestore 查詢需符合集合範圍、等值前綴及排序方向，日�
   check(reads[3], [])
 })
 
-test('通知收件匣的動態篩選與兩種排序均有部署索引', () => {
+void test('通知收件匣的動態篩選與兩種排序均有部署索引', () => {
   const indexes = firestoreIndexes('.')
   // Subscription queries ignore unread. Other views filter by done or saved.
   for (const repository of [[], ['repositoryId']])

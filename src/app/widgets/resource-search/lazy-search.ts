@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+
 export const ResourceSearch = lazy(async () => ({
   default: (await import('./search-resources')).ResourceSearch,
 }))

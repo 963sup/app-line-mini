@@ -1,4 +1,4 @@
-import type { ObserveVisit, InsightStore } from '../../ports/out/insights/read-insights.ts'
+import type { InsightStore, ObserveVisit } from '../../ports/out/insights/read-insights.ts'
 
 /** A measured page navigation is a separate authorized write, never a side effect of reading. */
 export function observeVisit(

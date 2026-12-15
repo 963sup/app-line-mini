@@ -1,3 +1,4 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useId, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -158,7 +159,7 @@ export function Sponsors({ subject }: { subject: string }) {
             {entries.map((entry) =>
               linkRow(
                 entry,
-                saved.some(({ id }) => id === entry.id),
+                saved.some(({ id: candidateId }) => candidateId === entry.id),
               ),
             )}
           </ul>
@@ -187,8 +188,8 @@ export function Sponsors({ subject }: { subject: string }) {
                   action: 'publish',
                   subject,
                   organizationId: edit.kind === 'Organization' ? edit.id : undefined,
-                  url: String(values.get('url') ?? ''),
-                  description: String(values.get('description') ?? ''),
+                  url: formText(values.get('url')),
+                  description: formText(values.get('description')),
                 })
               }}
             >

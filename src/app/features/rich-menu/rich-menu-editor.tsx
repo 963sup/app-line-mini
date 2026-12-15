@@ -1,26 +1,26 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import {
+  gridMenu,
+  isGrid,
+  isNativeDraft,
   nativeMenus,
   workspaceMenuPages,
-  isNativeDraft,
-  type NativeDraft,
+} from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
+import type {
+  NativeDraft,
+  Tile,
 } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
 import { useEffect, useMemo, useState } from 'react'
 import { renderPng } from '../../../routes/functions/rich-menu/render.functions'
 import { Button } from '../../../shadcn/components/ui/button'
 import { Card, CardContent } from '../../../shadcn/components/ui/card'
-import {
-  gridMenu,
-  isGrid,
-  type Tile,
-} from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
 import { download } from './export-image'
 import { RichMenuPreview } from './rich-menu-preview'
 import { RichMenuTileFields } from './rich-menu-tile-fields'
 
 import configuredTiles from '../../../infrastructure/integrations/line/messaging/rich-menu/rich-menu.json'
 
-function configuredGrid(): Tile[] {
+function configuredGrid(): Array<Tile> {
   if (!isGrid(configuredTiles)) throw new Error(m.rich_menu_invalid_grid())
   return configuredTiles
 }
@@ -29,7 +29,7 @@ const storageKey = 'line-rich-menu:grid-v1'
 // Old native drafts remain stored, but cannot silently override the new menu structure.
 const nativeStorageKey = 'line-rich-menu:native-v2'
 
-async function downloadPng(tiles: Tile[] | NativeDraft) {
+async function downloadPng(tiles: Array<Tile> | NativeDraft) {
   const response = await renderPng({ data: tiles })
   if (!response.ok) throw response
   return response.blob()

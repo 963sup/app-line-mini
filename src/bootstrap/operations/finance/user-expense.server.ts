@@ -4,13 +4,13 @@ import {
   withFirestoreTransactionScope,
 } from '../../../infrastructure/index.server.ts'
 import {
-  userExpense,
   listUserExpenses,
+  userExpense,
 } from '../../../infrastructure/persistence/finance/firestore/user-expense.server.ts'
 import {
+  decodeExpenseReceipt,
   expenseReceiptExists,
   saveExpenseReceipt,
-  decodeExpenseReceipt,
 } from '../../../infrastructure/persistence/content/firestore/expense-receipt.server.ts'
 import { managePersonalExpense } from '../../../contexts/finance/contracts/application.ts'
 import type { contract } from '../../../contexts/finance/contracts/operations/expense-claim/expense-claim.contract.ts'
@@ -47,7 +47,7 @@ export async function performUserExpense(
   return db.runTransaction((tx) =>
     withFirestoreTransactionScope(db, tx, (scope) =>
       managePersonalExpense(input, subject, {
-        stores: (userId, id) => userExpense(db, tx, userId, id),
+        stores: (userId, inputId) => userExpense(db, tx, userId, inputId),
         evidenceExists: (userId, reference) => expenseReceiptExists(db, tx, userId, reference),
         payerAccess: (payerId) => readResourceOwnerAccess(subject, payerId, scope),
         prepareReceipt: (receipt) => {

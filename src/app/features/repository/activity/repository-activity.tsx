@@ -1,10 +1,12 @@
+import { formText } from '@/shadcn/lib/form-text'
 import { activityListOptions } from './activity-queries'
 import { useSourceUpdates } from '../live'
 import * as m from '@/app/i18n/generated/messages.js'
 import { SessionList } from './session-list'
 import { Input } from '@/shadcn/components/ui/input'
 import { repositoryKeys } from '../query-keys'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
@@ -22,7 +24,7 @@ export function RepositoryActivity({
   repositoryId: string
   subject: string
   sessionId?: string
-  renderReviews?: (ids: string[]) => ReactNode
+  renderReviews?: (ids: Array<string>) => ReactNode
 }) {
   const [filters, setFilters] = useState<{ member?: string; from?: number; until?: number }>({})
   const list = activityListOptions(subject, ownerId, repositoryId, filters, sessionId)
@@ -77,8 +79,8 @@ export function RepositoryActivity({
           onSubmit={(event) => {
             event.preventDefault()
             const fields = new FormData(event.currentTarget)
-            const member = String(fields.get('member') ?? '').trim() || undefined
-            const day = String(fields.get('day') ?? '')
+            const member = formText(fields.get('member')).trim() || undefined
+            const day = formText(fields.get('day'))
             const from = day ? Date.parse(day + 'T00:00:00+08:00') : undefined
             setFilters({ member, from, until: from === undefined ? undefined : from + 86_400_000 })
           }}
@@ -110,7 +112,7 @@ export function RepositoryActivity({
                 </p>
                 <ul>
                   {Object.entries(participation.data.calendar)
-                    .sort()
+                    .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0))
                     .map(([day, count]) => (
                       <li key={day}>{m.check_in_count_date({ date: day, count })}</li>
                     ))}

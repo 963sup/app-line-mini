@@ -2,6 +2,7 @@ import { matchesRequiredSubject } from '../../../../core/authorization/expected-
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { readAccountGovernance } from '../../../dependencies/account/firestore/governance.server.ts'
+
 export function readGovernanceForActor(
   actor: Principal,
   input: { subject: string; accountId: string },

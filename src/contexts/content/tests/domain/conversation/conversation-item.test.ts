@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { conversationItem } from '../../../domain/conversation/conversation-item.ts'
-test('群組工具只接受具明確指令、有效日期與正金額的來源', () => {
+
+void test('群組工具只接受具明確指令、有效日期與正金額的來源', () => {
   assert.deepEqual(conversationItem('公告：入口改到二樓'), {
     kind: 'announcement',
     title: '入口改到二樓',

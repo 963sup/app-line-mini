@@ -85,10 +85,19 @@ export function RecordPicker({
   disabled,
   onSelect,
 }: {
-  records: readonly Pick<
-    Entry,
-    'id' | 'kind' | 'repositoryId' | 'beneficiaryId' | 'submittedAt' | 'reason' | 'amount' | 'state'
-  >[]
+  records: ReadonlyArray<
+    Pick<
+      Entry,
+      | 'id'
+      | 'kind'
+      | 'repositoryId'
+      | 'beneficiaryId'
+      | 'submittedAt'
+      | 'reason'
+      | 'amount'
+      | 'state'
+    >
+  >
   recordId: string
   pendingOnly: boolean
   disabled: boolean

@@ -7,7 +7,7 @@ export function readProjectList(
   ownerId: string,
   subject: string,
   page?: { after?: string; limit: number },
-): Promise<{ id: string; ownerId: string; title: string; number: number }[]> {
+): Promise<Array<{ id: string; ownerId: string; title: string; number: number }>> {
   return firestoreProjects(adminFirestore()).summaries(ownerId, subject, page)
 }
 

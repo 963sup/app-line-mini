@@ -86,7 +86,10 @@ export default {
       restrict(
         name + '-composition-only',
         name === 'layout'
-          ? { path: app + source + '/', pathNot: layoutLoaders.map(({ source }) => source) }
+          ? {
+              path: app + source + '/',
+              pathNot: layoutLoaders.map(({ source: loaderSource }) => loaderSource),
+            }
           : app + source + '/',
         modules,
         [area('shadcn'), contexts, app + '(?:' + allowed + ')/'],

@@ -7,6 +7,6 @@ export type Team = {
   name: string
   ownerAccountId: string
   parentTeamId?: string
-  members: string[]
+  members: Array<string>
   incarnation?: string
 }

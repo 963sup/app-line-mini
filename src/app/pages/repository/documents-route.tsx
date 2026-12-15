@@ -157,8 +157,8 @@ function RoutePage() {
             },
           }}
           selectedBranch={branch}
-          onBranchChange={(branch) =>
-            void navigate({ search: (previous) => ({ ...previous, branch }) })
+          onBranchChange={(nextBranch) =>
+            void navigate({ search: (previous) => ({ ...previous, branch: nextBranch }) })
           }
           renderRepository={renderVersionRepository}
           renderNavigation={versionNavigation(params)}

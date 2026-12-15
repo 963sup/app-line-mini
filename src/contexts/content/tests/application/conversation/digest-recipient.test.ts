@@ -2,12 +2,12 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { prepareConversationOperation } from '../../../application/commands/conversation/prepare-conversation-operation.ts'
 import {
-  sameAttachmentTarget,
   archiveConversationAttachment,
+  sameAttachmentTarget,
 } from '../../../application/commands/conversation/archive-attachment.ts'
 import type { Conversation } from '../../../domain/conversation/conversation.ts'
 
-test('訂閱僅可送給本人，取消不需要收件人識別', async () => {
+void test('訂閱僅可送給本人，取消不需要收件人識別', async () => {
   const resource = { kind: 'Repository', id: 'repo' } as const
   let record: Conversation = {
     policy: {
@@ -36,10 +36,10 @@ test('訂閱僅可送給本人，取消不需要收件人識別', async () => {
     notice: '每日交付',
   } as const
   const ports = {
-    mayManage: async () => true,
-    activeBinding: async () => ({ revision: 'b' }),
-    permitted: async () => true,
-    transfer: async () => assert.fail(),
+    mayManage: () => Promise.resolve(true),
+    activeBinding: () => Promise.resolve({ revision: 'b' }),
+    permitted: () => Promise.resolve(true),
+    transfer: () => Promise.try(() => assert.fail()),
     save: (next: Conversation) => {
       record = next
     },
@@ -80,7 +80,7 @@ test('訂閱僅可送給本人，取消不需要收件人識別', async () => {
   assert.ok(!record.digest)
 })
 
-test('附件發布必須維持原來源、操作者與歸屬世代，未授權及外部網址不下載', async () => {
+void test('附件發布必須維持原來源、操作者與歸屬世代，未授權及外部網址不下載', async () => {
   const target = { repositoryId: 'repo', ownerId: 'org', subject: 'owner', ownerGeneration: 1 }
   assert.equal(sameAttachmentTarget(target, { ...target }), true)
   for (const changed of [
@@ -100,13 +100,13 @@ test('附件發布必須維持原來源、操作者與歸屬世代，未授權�
     attachment: 'file',
   } as const
   const ports = {
-    authorize: async () => undefined,
-    download: async () => assert.fail('not authorized'),
-    publish: async () => assert.fail('not authorized'),
+    authorize: () => Promise.resolve(undefined),
+    download: () => Promise.try(() => assert.fail('not authorized')),
+    publish: () => Promise.try(() => assert.fail('not authorized')),
   }
   await archiveConversationAttachment(event, 10, ports)
   await archiveConversationAttachment({ ...event, externalContent: true }, 10, {
     ...ports,
-    authorize: async () => assert.fail('external'),
+    authorize: () => Promise.try(() => assert.fail('external')),
   })
 })

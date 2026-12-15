@@ -1,8 +1,8 @@
 import { refreshIssue } from '../src/app/features/repository/issue/refresh-issue.ts'
 import {
   accountDirectoryScope,
-  searchScope,
   resourceListKey,
+  searchScope,
 } from '../src/app/features/account/query-keys.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -10,17 +10,16 @@ import { addressBatch } from '../src/app/features/account/address-links/batch.ts
 import { budgetQueryScope } from '../src/app/features/finance/query-keys.ts'
 import { QueryClient, QueryObserver } from '@tanstack/react-query'
 import { projectKeys } from '../src/app/features/project/query-keys.ts'
-import { repositoryKeys, browseScope } from '../src/app/features/repository/query-keys.ts'
-import { inboxKey } from '../src/app/features/repository/query-keys.ts'
+import { browseScope, inboxKey, repositoryKeys } from '../src/app/features/repository/query-keys.ts'
 import { updateAccountResourceQueries } from '../src/app/workflows/account-selection/update-account-resource-queries.ts'
 
-test('Dashboard 與未讀收件匣合併同一請求，撤權清除該身分的結果', async () => {
+void test('Dashboard 與未讀收件匣合併同一請求，撤權清除該身分的結果', async () => {
   const client = new QueryClient()
   const dashboard = inboxKey('member', { view: 'inbox', unread: true })
   const inbox = inboxKey('member', { view: 'inbox', unread: true, sort: 'newest' })
   const otherActor = inboxKey('other-member', { unread: true })
   let requests = 0
-  const read = async () => ++requests
+  const read = () => Promise.resolve(++requests)
   try {
     assert.deepEqual(
       await Promise.all([
@@ -41,7 +40,7 @@ test('Dashboard 與未讀收件匣合併同一請求，撤權清除該身分的�
   }
 })
 
-test('存取訊號先於首次讀取完成時，目錄與資源只接受重讀結果', async () => {
+void test('存取訊號先於首次讀取完成時，目錄與資源只接受重讀結果', async () => {
   const client = new QueryClient()
   for (const queryKey of [
     [...accountDirectoryScope('member'), null],
@@ -73,7 +72,7 @@ test('存取訊號先於首次讀取完成時，目錄與資源只接受重讀�
   }
 })
 
-test('重設撤權的帳戶查詢，丟棄舊回應並保留其他帳戶與身分的快取', async () => {
+void test('重設撤權的帳戶查詢，丟棄舊回應並保留其他帳戶與身分的快取', async () => {
   const client = new QueryClient()
   const issues = repositoryKeys.issues('member', 'org-a', 'repository')
   const project = projectKeys.list('member', 'org-a')
@@ -105,7 +104,7 @@ test('重設撤權的帳戶查詢，丟棄舊回應並保留其他帳戶與身�
   }
 })
 
-test('帳戶撤權清除跨帳戶投影，隔離其他操作者與其他帳戶的管理快取', () => {
+void test('帳戶撤權清除跨帳戶投影，隔離其他操作者與其他帳戶的管理快取', () => {
   const client = new QueryClient()
   const projections = (subject: string) => [
     [...budgetQueryScope(subject), { organizationId: 'org-a' }],
@@ -127,7 +126,7 @@ test('帳戶撤權清除跨帳戶投影，隔離其他操作者與其他帳戶�
   }
 })
 
-test('撤權清除停用中但仍有訂閱者的資料，晚到的回應不能恢復舊資料', async () => {
+void test('撤權清除停用中但仍有訂閱者的資料，晚到的回應不能恢復舊資料', async () => {
   const client = new QueryClient()
   const queryKey = repositoryKeys.list('member', 'org-a')
   client.setQueryData(queryKey, 'old')
@@ -152,14 +151,16 @@ test('撤權清除停用中但仍有訂閱者的資料，晚到的回應不能�
   }
 })
 
-test('公開網址依身分每百筆分批，取消不影響相鄰項，失敗或缺項整批回退', async () => {
-  const calls: [string, number][] = []
-  const load = addressBatch(async (actor, rows) => {
-    calls.push([actor, rows.length])
-    if (actor === 'error') throw new Error('offline')
-    if (actor === 'partial') return [{ username: 'wrong', slug: null }]
-    return rows.map(({ id }) => ({ username: actor + id, slug: null }))
-  })
+void test('公開網址依身分每百筆分批，取消不影響相鄰項，失敗或缺項整批回退', async () => {
+  const calls: Array<[string, number]> = []
+  const load = addressBatch((actor, rows) =>
+    Promise.try(() => {
+      calls.push([actor, rows.length])
+      if (actor === 'error') throw new Error('offline')
+      if (actor === 'partial') return [{ username: 'wrong', slug: null }]
+      return rows.map(({ id }) => ({ username: actor + id, slug: null }))
+    }),
+  )
   const cancelled = new AbortController()
   const late = new AbortController()
   const read = (actor: string, id: string, signal = new AbortController().signal) =>
@@ -193,7 +194,7 @@ test('公開網址依身分每百筆分批，取消不影響相鄰項，失敗�
   ])
 })
 
-test('撤權同時清除瀏覽、搜尋與跨 Owner 清單，其他身分不受影響', () => {
+void test('撤權同時清除瀏覽、搜尋與跨 Owner 清單，其他身分不受影響', () => {
   const client = new QueryClient()
   const keys = (subject: string) => [
     browseScope(subject),
@@ -210,7 +211,7 @@ test('撤權同時清除瀏覽、搜尋與跨 Owner 清單，其他身分不受�
   }
 })
 
-test('issue creation refreshes both Pulse periods and author projections only in the current scope', async () => {
+void test('issue creation refreshes both Pulse periods and author projections only in the current scope', async () => {
   const client = new QueryClient()
   const scope = ['viewer', 'org', 'repo'] as const
   const affected = [
@@ -240,7 +241,7 @@ test('issue creation refreshes both Pulse periods and author projections only in
   }
 })
 
-test('closing an issue supersedes a pending initial community read without changing creation counts', async () => {
+void test('closing an issue supersedes a pending initial community read without changing creation counts', async () => {
   const client = new QueryClient()
   const scope = ['viewer', 'org', 'repo'] as const
   const queryKey = repositoryKeys.insight(...scope, 'community')

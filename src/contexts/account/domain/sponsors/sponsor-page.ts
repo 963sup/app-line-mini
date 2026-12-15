@@ -8,7 +8,7 @@ export type SponsorAccount = {
 
 /** Saving requires a live publication. Removing a stale bookmark is always allowed within quota. */
 export function changeSavedSponsors(
-  ids: readonly string[],
+  ids: ReadonlyArray<string>,
   accountId: string,
   saved: boolean,
   published: boolean,

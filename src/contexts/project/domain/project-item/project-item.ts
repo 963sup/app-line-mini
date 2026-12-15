@@ -1,8 +1,5 @@
-import {
-  initialFieldValues,
-  validFieldValue,
-  type ProjectFieldDefinition,
-} from '../project-field/project-field.ts'
+import { initialFieldValues, validFieldValue } from '../project-field/project-field.ts'
+import type { ProjectFieldDefinition } from '../project-field/project-field.ts'
 import type { TaskMoveIntent } from '../task/task.ts'
 
 /** Normalizes a title before the draft is written under the project. */
@@ -12,7 +9,10 @@ export function draftTitle(input: string) {
 }
 
 /** Transfer into the existing planning fields. An open task must not inherit a completed default. */
-export function taskDraftFields(fields: readonly ProjectFieldDefinition[], intent: TaskMoveIntent) {
+export function taskDraftFields(
+  fields: ReadonlyArray<ProjectFieldDefinition>,
+  intent: TaskMoveIntent,
+) {
   const status = fields.find(
     (field) =>
       !field.retired &&

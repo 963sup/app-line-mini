@@ -30,7 +30,7 @@ export default function ProjectDisclosureContents({
       </p>
     )
   if (query.isPending) return <p role="status">{m.loading_project_content()}</p>
-  const project = query.data?.projects[0]
+  const project = query.data.projects.at(0)
   return project ? (
     <ProjectContents {...props} project={project} />
   ) : (

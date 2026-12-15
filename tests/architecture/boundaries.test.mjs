@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { checkContextMaps } from './context-boundaries.ts'
 
-test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
+void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'start-boundaries-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
 
@@ -428,7 +428,7 @@ test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t) => {
   assert.equal(restored.status, 0, restored.stderr)
 })
 
-test('領域索引須連到來源文件，模組地圖與該域目錄雙向一致', (t) => {
+void test('領域索引須連到來源文件，模組地圖與該域目錄雙向一致', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'context-map-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const write = (path, text) => writeFileSync(join(root, path), text)

@@ -15,7 +15,8 @@ import { Field, FieldGroup, FieldLabel } from '@/shadcn/components/ui/field'
 import { Switch } from '@/shadcn/components/ui/switch'
 import { failureText } from '@/app/feedback/failure-text'
 import { run as setVisibility } from '../../../../routes/functions/project/project/set-visibility.functions'
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { useId, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
@@ -73,7 +74,7 @@ export function ProjectSettings({
       })
       if (result.status !== 'ok') throw result
     },
-    onSuccess: async (_, command) => {
+    onSuccess: (_, command) => {
       if (command.action === 'delete') {
         setConfirm(false)
         onDeleted()

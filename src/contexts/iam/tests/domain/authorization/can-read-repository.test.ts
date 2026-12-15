@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { canReadRepository } from '../../../domain/authorization/can-read-repository.ts'
 
-test('只有當前有效角色提供完整庫讀權，摘要名單不能補回已撤銷的角色', () => {
+void test('只有當前有效角色提供完整庫讀權，摘要名單不能補回已撤銷的角色', () => {
   const ownerId = 'organization:a'
   const summary = { ownerId, visibility: { visible: true }, directReaders: ['guest'] }
   const account = { members: ['member'], directOwners: [] }

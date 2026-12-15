@@ -1,7 +1,8 @@
 import * as v from 'valibot'
 import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
 import { isOrganizationId } from '../../../../account/contracts/index.ts'
-import { parseActivity, type ActivityInput } from '../../activity.ts'
+import { parseActivity } from '../../activity.ts'
+import type { ActivityInput } from '../../activity.ts'
 
 const scope = { ownerId: id, repositoryId: id }
 const query = {
@@ -15,7 +16,7 @@ const location = v.object({
   accuracy: v.number(),
   capturedAt: v.number(),
 })
-function activityInput<S extends v.GenericSchema<unknown, ActivityInput>>(schema: S) {
+function activityInput<TSchema extends v.GenericSchema<unknown, ActivityInput>>(schema: TSchema) {
   return v.pipe(
     schema,
     v.rawTransform(({ dataset, addIssue, NEVER }) => {

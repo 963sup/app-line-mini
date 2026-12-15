@@ -33,7 +33,7 @@ export function removeFirestoreProfile(uid: string) {
 export function retryIdentityDeletions(): Promise<number> {
   const jobs = identityDeletions(adminFirestore())
   return retryIdentityDeletionJobs(
-    jobs.due,
+    jobs.due.bind(jobs),
     { ...jobs, deleteIdentity: deleteFirebaseUser },
     report,
   )

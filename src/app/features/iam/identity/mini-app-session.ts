@@ -71,7 +71,8 @@ export async function readPlatformSession() {
   const preferred = session.headers.get('x-account-interface-locale')
   const hasAccountLocale = preferred === 'zh-TW' || preferred === 'en'
   // A response for a previous Firebase actor cannot change the current device locale.
-  if (auth.currentUser?.uid === user.uid && hasAccountLocale) await applyAccountLocale(preferred)
+  const currentUid = () => auth.currentUser?.uid
+  if (currentUid() === user.uid && hasAccountLocale) await applyAccountLocale(preferred)
   return authenticated(
     {
       id: user.uid,
@@ -89,7 +90,7 @@ async function authenticate(registerWithReferral?: string) {
   const current = await readPlatformSession()
   if (current.state !== 'login') return current
   const sdk = await miniAppSdk()
-  const identity = await sessionFromLiff(sdk)
+  const identity = sessionFromLiff(sdk)
   if (identity.state !== 'authenticated') return { state: identity.state }
   const response = await fetch('/api/firebase-token', {
     method: 'POST',
@@ -117,10 +118,11 @@ async function authenticate(registerWithReferral?: string) {
       return {
         state: 'error',
         message,
-        recover: async () => {
-          if (sdk.isLoggedIn()) sdk.logout()
-          sdk.login()
-        },
+        recover: () =>
+          Promise.resolve().then(() => {
+            if (sdk.isLoggedIn()) sdk.logout()
+            sdk.login()
+          }),
       } as const
     }
     return { state: 'error', message, recover: undefined } as const

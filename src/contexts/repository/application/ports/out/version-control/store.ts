@@ -4,7 +4,7 @@ import type { RepositoryCreation } from '../../../../domain/repository/repositor
 import type { Branch } from '../../../../domain/branches/branch.ts'
 import type { Commit, SnapshotChange } from '../../../../domain/commits/commit.ts'
 import type { Tag } from '../../../../domain/tags/tag.ts'
-import type { RepositoryMetadata, MetadataIntent } from '../../../../domain/repository/metadata.ts'
+import type { MetadataIntent, RepositoryMetadata } from '../../../../domain/repository/metadata.ts'
 import type { ReviewIntent } from '../../../../domain/pull/review.ts'
 import type { CollaborationEvent } from '../../../../domain/repository/collaboration-event.ts'
 import type { PullRequest } from '../../../../domain/pull/pull-request.ts'
@@ -111,7 +111,7 @@ type VersionForkSummary = {
 }
 export type PullView = {
   request: PullRequest
-  changes: SnapshotChange[]
+  changes: Array<SnapshotChange>
   mergeable: boolean
   currentBaseCommitId?: string
   currentHeadCommitId?: string
@@ -126,35 +126,35 @@ export type VersionView = {
   canManage: boolean
   metadata: RepositoryMetadata
   defaultBranch: string | null
-  tags: Tag[]
-  branches: Branch[]
-  commits: Commit[]
-  pulls: PullView[]
-  forks: VersionForkSummary[]
+  tags: Array<Tag>
+  branches: Array<Branch>
+  commits: Array<Commit>
+  pulls: Array<PullView>
+  forks: Array<VersionForkSummary>
   upstream?: { repositoryId: string; ownerId: string }
 }
 
 export type VersionReader = {
-  access(repositoryId: string, subject: string): Promise<VersionAccess | undefined>
-  state(repositoryId: string): Promise<VersionState | undefined>
-  forks(repositoryId: string, subject: string): Promise<VersionForkSummary[]>
+  access: (repositoryId: string, subject: string) => Promise<VersionAccess | undefined>
+  state: (repositoryId: string) => Promise<VersionState | undefined>
+  forks: (repositoryId: string, subject: string) => Promise<Array<VersionForkSummary>>
 }
 
 /** Specific atomic write plan; adapters may not commit a partial plan. */
 type VersionWrite = {
   event?: CollaborationEvent
-  states: VersionState[]
+  states: Array<VersionState>
   metadata?: RepositoryMetadata
   receipt: VersionReceipt
   newRepository?: RepositoryCreation
 }
 type VersionTransaction = VersionReader & {
-  receipt(): Promise<VersionReceipt | undefined>
-  save(plan: VersionWrite): Promise<boolean>
+  receipt: () => Promise<VersionReceipt | undefined>
+  save: (plan: VersionWrite) => Promise<boolean>
 }
 
 /** The adapter supplies the existing native Firestore transaction, not an additional unit of work. */
 export type VersionStore = {
-  read<T>(work: (reader: VersionReader) => Promise<T>): Promise<T>
-  write<T>(work: (transaction: VersionTransaction) => Promise<T>): Promise<T>
+  read: <T>(work: (reader: VersionReader) => Promise<T>) => Promise<T>
+  write: <T>(work: (transaction: VersionTransaction) => Promise<T>) => Promise<T>
 }

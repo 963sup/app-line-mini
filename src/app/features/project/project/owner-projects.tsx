@@ -19,7 +19,8 @@ import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-
 import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
 import { Spinner } from '@/shadcn/components/ui/spinner'
 import { ToggleGroup, ToggleGroupItem } from '@/shadcn/components/ui/toggle-group'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Ellipsis, PanelsTopLeft, Search } from 'lucide-react'
 import { projectListOptions } from './project-queries'
@@ -165,7 +166,7 @@ export function OwnerProjects({
                         )}
                       </ItemDescription>
                     </ItemContent>
-                    {(subject === ownerId || query.data?.canCreate) && (
+                    {(subject === ownerId || query.data.canCreate) && (
                       <ItemActions>
                         <Popover>
                           <PopoverTrigger

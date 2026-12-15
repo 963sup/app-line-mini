@@ -3,6 +3,7 @@ import { contractJsonEndpoint } from '../../../../../infrastructure/http/respons
 import { contract } from '../../../../../contexts/account/contracts/operations/directory/list-my-accounts.contract.ts'
 import { listMyAccountsForActor } from '../../../../../bootstrap/operations/account/index.server.ts'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
+
 export function POST({ request }: { request: Request }) {
   return contractJsonEndpoint(request, contract, (data) =>
     withPrincipal(request, data, listMyAccountsForActor),

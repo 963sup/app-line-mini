@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import type { OperationContract } from '../../../../../core/operation/contract.ts'
+
 const repositoryHit = v.object({
   id: v.string(),
   title: v.string(),

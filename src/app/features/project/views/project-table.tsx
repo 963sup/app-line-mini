@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { lazy, Suspense, type ComponentProps } from 'react'
+import { Suspense, lazy } from 'react'
+import type { ComponentProps } from 'react'
 
 const Table = lazy(async () => ({
   default: (await import('./project-table-view')).ProjectTableView,

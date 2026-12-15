@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import type { Principal } from '../../../../core/identity/principal.ts'
-import {
-  submitManualWorkflow,
-  type WorkflowCommand,
-  type VersionScope,
+import { submitManualWorkflow } from '../../../../contexts/repository/contracts/application.ts'
+import type {
+  VersionScope,
+  WorkflowCommand,
 } from '../../../../contexts/repository/contracts/application.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import {

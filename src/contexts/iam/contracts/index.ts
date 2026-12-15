@@ -1,4 +1,6 @@
-import { repositoryRoles, type RepositoryRole } from '../domain/authorization/repository-role.ts'
+import { repositoryRoles } from '../domain/authorization/repository-role.ts'
+import type { RepositoryRole } from '../domain/authorization/repository-role.ts'
+
 export { repositoryRoles, type RepositoryRole }
 
 /** Platform identities, resolved by the server. */

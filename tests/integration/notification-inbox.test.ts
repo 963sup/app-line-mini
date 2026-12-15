@@ -6,7 +6,7 @@ import { firestoreTest } from '../support/firestore.ts'
 import { firestoreIssues } from '../../src/bootstrap/dependencies/repository/firestore/issue.server.ts'
 import { firestoreInbox } from '../../src/bootstrap/dependencies/repository/firestore/inbox.server.ts'
 
-test('來源指派原子保存事件、收件者狀態獨立，撤權後停止投影', async (t) => {
+void test('來源指派原子保存事件、收件者狀態獨立，撤權後停止投影', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   await Promise.all([
@@ -103,7 +103,7 @@ test('來源指派原子保存事件、收件者狀態獨立，撤權後停止�
   assert.equal(await change(state), false)
 })
 
-test('伺服器分頁、批次隔離、來源刪除與並行異動', async (t) => {
+void test('伺服器分頁、批次隔離、來源刪除與並行異動', async (t) => {
   const db = firestoreTest(t)
   await db.doc('repositories/r').set({ ownerId: 'm', name: 'r' })
   const batch = db.batch()
@@ -177,7 +177,7 @@ test('伺服器分頁、批次隔離、來源刪除與並行異動', async (t) =
   assert.equal((await inbox.read({ view: 'done' })).notices.length, 1)
 })
 
-test('通知的庫提示必須與 Issue 的實際歸屬相符', async (t) => {
+void test('通知的庫提示必須與 Issue 的實際歸屬相符', async (t) => {
   const db = firestoreTest(t)
   const threadId = 'a'.repeat(64)
   await Promise.all([
@@ -201,7 +201,7 @@ test('通知的庫提示必須與 Issue 的實際歸屬相符', async (t) => {
   assert.equal((await db.doc('notificationThreads/' + threadId).get()).get('read'), false)
 })
 
-test('缺少來源庫的通知串不能更新，混合批次整批拒絕', async (t) => {
+void test('缺少來源庫的通知串不能更新，混合批次整批拒絕', async (t) => {
   const db = firestoreTest(t)
   const inbox = firestoreInbox(db, 'm')
   const valid = db.doc('notificationThreads/' + 'a'.repeat(64))
@@ -237,7 +237,7 @@ test('缺少來源庫的通知串不能更新，混合批次整批拒絕', async
   }
 })
 
-test('追蹤清單略過無效文件，保留沒有新政策欄位的舊訂閱', async (t) => {
+void test('追蹤清單略過無效文件，保留沒有新政策欄位的舊訂閱', async (t) => {
   const db = firestoreTest(t)
   const batch = db.batch().set(db.doc('repositories/r'), { ownerId: 'm', name: 'r' })
   for (let i = 0; i < 20; i++)

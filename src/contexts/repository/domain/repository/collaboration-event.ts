@@ -22,8 +22,8 @@ export type CollaborationEvent = EventFact<CollaborationEventType> & {
   number: number
   actorId: string
   collaborationRevision: number
-  mentionedUserIds: readonly string[]
-  participantIds: readonly string[]
+  mentionedUserIds: ReadonlyArray<string>
+  participantIds: ReadonlyArray<string>
   reviewRequestedId?: string
 }
 

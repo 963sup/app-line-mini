@@ -8,7 +8,7 @@ import {
 } from '../../../../../bootstrap/dependencies/repository/firestore/stars.server.ts'
 import { setStar } from '../../../application/commands/star/set-star.ts'
 
-test('星標唯一、重送及撤權，取消保留來源', async (t) => {
+void test('星標唯一、重送及撤權，取消保留來源', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:x')
   await Promise.all([
@@ -41,7 +41,7 @@ test('星標唯一、重送及撤權，取消保留來源', async (t) => {
   assert.deepEqual(await read.summary('r'), { starred: false, count: 0 })
 })
 
-test('熱門庫依收到的星標排序，名單依查閱者即時授權', async (t) => {
+void test('熱門庫依收到的星標排序，名單依查閱者即時授權', async (t) => {
   const db = firestoreTest(t)
   for (const name of ['a', 'b', 'c', 'd', 'e', 'f', 'g']) {
     await db
@@ -62,7 +62,7 @@ test('熱門庫依收到的星標排序，名單依查閱者即時授權', async
   assert.deepEqual(await popularRepositories(db, 'guest', 'owner'), [])
 })
 
-test('清單顯示庫文件修改時間、個人星標與近三十個 UTC 日的 Issue 活動', async (t) => {
+void test('清單顯示庫文件修改時間、個人星標與近三十個 UTC 日的 Issue 活動', async (t) => {
   const db = firestoreTest(t)
   const repo = db.doc('repositories/row')
   await repo.set({ ownerId: 'owner', name: '列表', directReaders: ['guest'] })
@@ -75,10 +75,10 @@ test('清單顯示庫文件修改時間、個人星標與近三十個 UTC 日的
   const [entry] = await repositoryRows(db, 'owner', 'owner')
   assert.equal(entry.modifiedAt, (await repo.get()).updateTime?.toMillis())
   assert.equal(entry.activity?.starred, true)
-  assert.equal(entry.activity?.days.length, 30)
-  assert.equal(entry.activity?.days.at(-1), 1)
+  assert.equal(entry.activity.days.length, 30)
+  assert.equal(entry.activity.days.at(-1), 1)
   assert.equal(
-    entry.activity?.days.reduce((a, b) => a + b),
+    entry.activity.days.reduce((a, b) => a + b),
     1,
   )
   const [summary] = await repositoryRows(db, 'guest', 'owner')
@@ -86,7 +86,7 @@ test('清單顯示庫文件修改時間、個人星標與近三十個 UTC 日的
   assert.equal(summary.activity, null)
 })
 
-test('私人清單依操作者歸類，撤星移除歸類，瀏覽別人星標時重新授權', async (t) => {
+void test('私人清單依操作者歸類，撤星移除歸類，瀏覽別人星標時重新授權', async (t) => {
   const db = firestoreTest(t)
   const owner = firestoreStars(db, 'owner')
   const guest = firestoreStars(db, 'guest', 'owner')

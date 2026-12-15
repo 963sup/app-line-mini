@@ -4,7 +4,7 @@ import * as v from 'valibot'
 import { contract } from '../../../contracts/operations/actions/read-actions-usage.contract.ts'
 import { readActionsUsageForActor } from '../../../../../bootstrap/operations/repository/actions/read-actions-usage.server.ts'
 
-test('僅接受單一儲存庫與具名讀者，驗證統計結果', async () => {
+void test('僅接受單一儲存庫與具名讀者，驗證統計結果', async () => {
   assert.equal(v.safeParse(contract.input, {}).success, false)
   assert.equal(
     v.safeParse(contract.input, { subject: 'reader', repositoryId: 'a/b' }).success,

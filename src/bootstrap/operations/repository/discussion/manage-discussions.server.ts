@@ -5,6 +5,7 @@ import { manageDiscussions } from '../../../../contexts/repository/contracts/app
 import { firestoreDiscussions } from '../../../dependencies/repository/firestore/discussions.server.ts'
 import { repositoryEventBus } from '../../../events/repository-event-bus.server.ts'
 import type { DiscussionCommand } from '../../../../contexts/repository/contracts/application.ts'
+
 export async function manageDiscussionsForActor(
   actor: Principal,
   intent: { subject: string; repositoryId: string } & DiscussionCommand,

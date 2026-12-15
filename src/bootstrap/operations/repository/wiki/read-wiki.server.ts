@@ -3,6 +3,7 @@ import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { resolveRepositoryOperationScope } from '../access.server.ts'
 import { readWiki } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreWiki } from '../../../dependencies/repository/firestore/wiki.server.ts'
+
 export async function readWikiForActor(
   actor: Principal,
   intent: { subject: string; repositoryId: string } & { slug?: string; version?: number },

@@ -4,18 +4,18 @@ import { runFirestoreTransaction } from '../../../integrations/firebase-admin/fi
 import {
   activeCheckInSession,
   activeCheckInSource,
+  checkGeofence,
   checkInOutDecision,
   checkInReceiptIntent,
   checkInReceiptStatus,
-  checkGeofence,
-  sitePoint,
   distanceInKm,
-  type ActiveCheckIn,
+  sitePoint,
 } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { ActiveCheckIn } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
-  CheckInOutEvent,
   ActivityInput,
+  CheckInOutEvent,
   CheckInSession,
 } from '../../../../contexts/repository/contracts/activity.ts'
 import type { RepositoryEventBus } from '../../../../contexts/repository/contracts/index.ts'
@@ -120,8 +120,9 @@ export function activity(
           const participants = new Set<string>()
           const calendar: Record<string, number> = {}
           for (const record of records.docs) {
-            const subject = record.get('subject')
-            if (typeof subject === 'string' && subject) participants.add(subject)
+            const currentSubject = record.get('subject')
+            if (typeof currentSubject === 'string' && currentSubject)
+              participants.add(currentSubject)
             const day = calendarDate.format(record.get('checkedInAt'))
             calendar[day] = (calendar[day] ?? 0) + 1
           }
@@ -130,7 +131,7 @@ export function activity(
         const active = await readActiveCheckIn(db, tx, subject, input, access, authorize)
         if (active === undefined) return { status: 'conflict' } as const
         // A receipt link resolves only the viewer's own session, even for an Owner.
-        const rows: CheckInSession[] = []
+        const rows: Array<CheckInSession> = []
         if (input.sessionId) {
           if (!/^[a-f0-9]{64}$/.test(input.sessionId)) return { status: 'forbidden' } as const
           const row = (await tx.get(sessions.doc(input.sessionId))).data() as

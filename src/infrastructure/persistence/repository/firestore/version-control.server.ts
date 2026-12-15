@@ -4,19 +4,19 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
-  RepositoryEventBus,
   CollaborationEvent,
+  RepositoryEventBus,
 } from '../../../../contexts/repository/contracts/index.ts'
 import {
-  withFirestoreTransactionScope,
   firestoreTransaction,
+  withFirestoreTransactionScope,
 } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
-  VersionScope,
-  VersionReceipt,
-  VersionStore,
   VersionReader,
+  VersionReceipt,
+  VersionScope,
+  VersionStore,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
@@ -28,7 +28,7 @@ export function firestoreVersionControl(
   scope: VersionScope,
   requestId = '',
   bus?: RepositoryEventBus<TransactionScope>,
-): VersionStore & { readerForScope(scope: TransactionScope): VersionReader } {
+): VersionStore & { readerForScope: (scope: TransactionScope) => VersionReader } {
   const states = db.collection('repositoryVersionControls')
   const receipts = db.collection('repositoryVersionReceipts')
   const repositories = firestoreRepositories(db)
@@ -36,7 +36,7 @@ export function firestoreVersionControl(
 
   const reader = (tx: Transaction) => versionReader(db, repositories, tx)
   return {
-    readerForScope: (scope) => reader(firestoreTransaction(scope).transaction),
+    readerForScope: (currentScope) => reader(firestoreTransaction(currentScope).transaction),
     read: (work) => runFirestoreTransaction(db, (tx) => work(reader(tx)), { readOnly: true }),
     write: async (work) => {
       const committed = await runFirestoreTransaction(db, async (tx) => {
@@ -71,8 +71,8 @@ export function firestoreVersionControl(
             tx.create(receiptRef, plan.receipt)
             if (plan.event) {
               const fact = plan.event
-              await withFirestoreTransactionScope(db, tx, (scope) =>
-                (bus ?? publisher).publish(scope, fact),
+              await withFirestoreTransactionScope(db, tx, (currentScope) =>
+                (bus ?? publisher).publish(currentScope, fact),
               )
               event = fact
             }

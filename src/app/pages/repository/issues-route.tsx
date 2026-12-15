@@ -1,7 +1,8 @@
 import { useRepositoryNavigate } from '../../layouts/repository/repository-navigation-entry'
 import { issueLinks } from './issue-navigation'
 import { createFileRoute } from '@tanstack/react-router'
-import { issueViews, type IssueView } from '../../layouts/repository/issue-views'
+import { issueViews } from '../../layouts/repository/issue-views'
+import type { IssueView } from '../../layouts/repository/issue-views'
 import { issueLabels } from '../../layouts/repository/issue-labels'
 import { IssueListPage } from './issues-page'
 

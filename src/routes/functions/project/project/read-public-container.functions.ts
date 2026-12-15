@@ -3,6 +3,7 @@ import { operationResponse } from '../../../../infrastructure/http/middleware/se
 import * as v from 'valibot'
 import { readPublicProjectSummaryContract as contract } from '../../../../contexts/project/contracts/operations/project/read-public-container.contract.ts'
 import { readPublicProjectSummary } from '../../../../bootstrap/operations/project/index.server.ts'
+
 export const run = createServerFn({ method: 'GET' })
   .middleware([operationResponse])
   .validator((value: unknown) => v.parse(contract.input, value))

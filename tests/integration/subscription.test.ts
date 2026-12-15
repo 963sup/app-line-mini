@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import { firestoreTest } from '../support/firestore.ts'
 import { repositorySubscription } from '../../src/bootstrap/dependencies/repository/firestore/repository-subscription.server.ts'
 
-test('個人庫關注依本人授權，重送保留訂閱起點，與星標獨立', async (t) => {
+void test('個人庫關注依本人授權，重送保留訂閱起點，與星標獨立', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'Owner' })
   await db.doc('users/other').set({ displayName: 'Other' })

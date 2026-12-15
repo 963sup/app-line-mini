@@ -8,12 +8,12 @@ export type CommentRevision = {
 
 /** Retain at most 20 preceding texts (well within the Firestore document size limit at the existing 8192-character bound). */
 export function retainCommentHistory(
-  previous: readonly CommentRevision[],
+  previous: ReadonlyArray<CommentRevision>,
   current: { version: number; body: string },
   actorId: string,
   occurredAt: number,
   deleted: boolean,
-): CommentRevision[] {
+): Array<CommentRevision> {
   if (deleted) return []
   return [...previous, { ...current, replacedBy: actorId, replacedAt: occurredAt }].slice(-20)
 }

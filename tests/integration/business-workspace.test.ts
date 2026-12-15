@@ -4,7 +4,7 @@ import { createBusinessWorkspaceFixture } from '../../mocks/fixtures/business-wo
 import { visibleTeams } from '../../src/contexts/account/application/queries/team/visible-teams.ts'
 import { canEnterTeam } from '../../src/contexts/iam/domain/authorization/can-enter-team.ts'
 
-test('同名企業與組織團隊依成員、歸屬與連結顯示', async () => {
+void test('同名企業與組織團隊依成員、歸屬與連結顯示', async () => {
   const f = createBusinessWorkspaceFixture()
   const ids = async (subject: string, workspace: string) =>
     (await visibleTeams(subject, workspace, f.read, canEnterTeam)).map((team) => team.id).sort()
@@ -15,7 +15,7 @@ test('同名企業與組織團隊依成員、歸屬與連結顯示', async () =>
   assert.deepEqual(await ids(f.member, f.enterprise.id), [])
 })
 
-test('不同組織的同名專案與儲存庫有獨立識別與查詢範圍', async () => {
+void test('不同組織的同名專案與儲存庫有獨立識別與查詢範圍', async () => {
   const f = createBusinessWorkspaceFixture()
   for (const list of [f.listOwnedProjects, f.listOwnedRepositories]) {
     const north = await list(f.north.id)

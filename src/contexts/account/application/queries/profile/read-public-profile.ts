@@ -1,4 +1,5 @@
 import type { FollowList, ProfileRead } from '../../ports/out/profile/read-public-profile.ts'
+
 export async function readPublicProfile(
   allowed: boolean,
   id: string,

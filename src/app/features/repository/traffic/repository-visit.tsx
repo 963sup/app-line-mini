@@ -12,7 +12,7 @@ let observedDocument = false
 function visitSource() {
   if (observedDocument) return 'internal'
   observedDocument = true
-  const navigation = performance.getEntriesByType('navigation')[0]
+  const navigation = performance.getEntriesByType('navigation').at(0)
   if (!navigation) return 'unknown'
   if (new URL(navigation.name).pathname !== location.pathname) return 'internal'
   if (!document.referrer) return 'unknown'

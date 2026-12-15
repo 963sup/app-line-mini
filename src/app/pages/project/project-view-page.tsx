@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { ProjectSavedView, ViewForm } from '../../features/project'
 import { Button } from '@/shadcn/components/ui/button'
@@ -13,7 +14,7 @@ export function ProjectViewPage({
 }: {
   ownerId: string
   viewId: string
-  renderItem: import('react').ComponentProps<typeof ProjectSavedView>['renderItem']
+  renderItem: ComponentProps<typeof ProjectSavedView>['renderItem']
   onDeleted: () => void
 }) {
   const { project, manage, subject } = useProjectPageContext()

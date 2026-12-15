@@ -16,7 +16,7 @@ export function conversationItem(text: string): ConversationItem | undefined {
   if (label === '報帳') {
     const amount = /^(TWD|USD|JPY)\s+([1-9]\d{0,8}|0)(\.\d{1,2})?\s+(\S[\s\S]*)$/u.exec(value)
     if (!amount) return
-    const decimal = amount[2] + (amount[3] ?? '')
+    const decimal = amount[2] + (amount.at(3) ?? '')
     if (Number(decimal) <= 0 || (amount[1] === 'JPY' && amount[3])) return
     return { kind: 'expense', currency: amount[1], amount: decimal, title: amount[4] }
   }

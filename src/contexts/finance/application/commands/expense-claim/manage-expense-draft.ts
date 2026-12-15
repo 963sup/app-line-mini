@@ -1,22 +1,22 @@
 import {
+  expenseMinorUnits,
   expenseSubmission,
   validExpenseDraft,
-  type ExpenseDraft,
-  type PersonalExpenseDraft,
 } from '../../../domain/expense-claim/expense-draft.ts'
-import {
-  changeExpenseClaim,
-  type ExpenseClaim,
-} from '../../../domain/expense-claim/expense-claim.ts'
+import type {
+  ExpenseDraft,
+  PersonalExpenseDraft,
+} from '../../../domain/expense-claim/expense-draft.ts'
+import { changeExpenseClaim } from '../../../domain/expense-claim/expense-claim.ts'
+import type { ExpenseClaim } from '../../../domain/expense-claim/expense-claim.ts'
 import type { ExpenseClaimStore } from '../../ports/out/expense-claim/expense-claim-store.ts'
 import { manageExpenseClaim } from './manage-expense-claim.ts'
-import { expenseMinorUnits } from '../../../domain/expense-claim/expense-draft.ts'
 
-export type ExpenseDraftStore<Draft extends ExpenseDraft = ExpenseDraft> = {
+export type ExpenseDraftStore<TDraft extends ExpenseDraft = ExpenseDraft> = {
   /** Null blocks access to an ID from an earlier ownership generation. */
-  read(): Promise<Draft | undefined | null>
-  save(record: Draft): void
-  remove(): void
+  read: () => Promise<TDraft | undefined | null>
+  save: (record: TDraft) => void
+  remove: () => void
 }
 
 /** Update only the displayed personal draft revision; preserve any fixed receipt. */
@@ -69,8 +69,7 @@ export async function submitUserExpenseDraft(
   if (!draft) return { status: 'not-found' } as const
   if (draft.version !== input.version) return { status: 'conflict' } as const
   const { currency, receipt, title } = draft
-  if (currency !== 'TWD' && currency !== 'USD' && currency !== 'JPY')
-    return { status: 'invalid' } as const
+  if (!['TWD', 'USD', 'JPY'].includes(currency)) return { status: 'invalid' } as const
   const amount = expenseMinorUnits(draft.amount, currency)
   if (amount === undefined || !receipt) return { status: 'invalid' } as const
   const result = await manageExpenseClaim(
@@ -197,17 +196,17 @@ export async function managePersonalExpense(
   input: PersonalExpenseIntent,
   subject: string,
   ports: {
-    stores(
+    stores: (
       userId: string,
       id: string,
-    ): { draft: ExpenseDraftStore<PersonalExpenseDraft>; claim: ExpenseClaimStore }
-    prepareReceipt(receipt: {
+    ) => { draft: ExpenseDraftStore<PersonalExpenseDraft>; claim: ExpenseClaimStore }
+    prepareReceipt: (receipt: {
       name: string
       mediaType: string
       data: string
-    }): (() => NonNullable<PersonalExpenseDraft['receipt']>) | undefined
-    evidenceExists(userId: string, ref: ExpenseClaim['evidence']): Promise<boolean>
-    payerAccess(payerId: string): Promise<{ canManage: boolean } | undefined>
+    }) => (() => NonNullable<PersonalExpenseDraft['receipt']>) | undefined
+    evidenceExists: (userId: string, ref: ExpenseClaim['evidence']) => Promise<boolean>
+    payerAccess: (payerId: string) => Promise<{ canManage: boolean } | undefined>
   },
 ) {
   const userId = 'submitter' in input ? input.submitter : subject

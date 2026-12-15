@@ -16,11 +16,15 @@ async function loadImage(file: string, height?: number) {
   return new Blob([new Uint8Array(bytes)], { type: 'image/png' })
 }
 
-export async function manageRichMenu([command, arg, file]: string[]) {
+export async function manageRichMenu([command, arg, file]: Array<string>) {
   if ((command === 'create' || command === 'create-grid') && arg && file) {
-    const definition: messagingApi.RichMenuRequest = JSON.parse(await readFile(file, 'utf8'))
+    const definition: Partial<messagingApi.RichMenuRequest> | null = JSON.parse(
+      await readFile(file, 'utf8'),
+    )
     if (
-      definition?.size?.width !== 2500 ||
+      !definition ||
+      !definition.size ||
+      definition.size.width !== 2500 ||
       typeof definition.size.height !== 'number' ||
       !(command === 'create-grid' ? [1686] : [843, 1686]).includes(definition.size.height)
     )

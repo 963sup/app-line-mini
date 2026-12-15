@@ -1,6 +1,6 @@
 import type {
-  DiscussionChange,
   DiscussionAnnouncementChange,
+  DiscussionChange,
   DiscussionCommentChange,
 } from '../../../../domain/discussion/discussion.ts'
 

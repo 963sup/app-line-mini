@@ -1,9 +1,9 @@
-import { createFileRoute, Navigate, notFound } from '@tanstack/react-router'
+import { Navigate, createFileRoute, notFound } from '@tanstack/react-router'
 import { parseSlug, parseUsername } from '../../../contexts/account/contracts/client'
 import {
-  repositoryTabs,
   isRepositoryTab,
   repositoryLocation,
+  repositoryTabs,
 } from '../../layouts/repository/repository-navigation-entry'
 import { SlugAddress } from '../account/slug-navigation'
 

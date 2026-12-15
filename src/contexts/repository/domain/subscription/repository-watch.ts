@@ -3,7 +3,7 @@ export type WatchKind = (typeof watchKinds)[number]
 export type WatchPolicy =
   | { mode: 'participating' }
   | { mode: 'all' }
-  | { mode: 'custom'; kinds: WatchKind[] }
+  | { mode: 'custom'; kinds: Array<WatchKind> }
   | { mode: 'legacy-closures' }
 export type ActiveWatch = { since: number; policy: Exclude<WatchPolicy, { mode: 'participating' }> }
 export type WatchChange = boolean | WatchPolicy

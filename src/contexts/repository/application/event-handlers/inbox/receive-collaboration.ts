@@ -1,8 +1,8 @@
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
-import {
-  applyCollaboration,
-  type CollaborationFact,
-  type CollaborationCandidate,
+import { applyCollaboration } from '../../../domain/inbox/collaboration.ts'
+import type {
+  CollaborationCandidate,
+  CollaborationFact,
 } from '../../../domain/inbox/collaboration.ts'
 import type { CollaborationDependencies } from '../../ports/out/inbox/collaboration.ts'
 
@@ -17,7 +17,7 @@ export async function receiveCollaboration(
 ): Promise<string | undefined> {
   const watchOnly = fact.type === 'issue.edited' || fact.type === 'issue.assigned'
   const [phase, position] = cursor?.split(':', 2) ?? [watchOnly ? 'watchers' : 'direct', '0']
-  let candidates: CollaborationCandidate[], next: string | undefined
+  let candidates: Array<CollaborationCandidate>, next: string | undefined
   if (phase === 'direct') {
     const direct = new Map<string, CollaborationCandidate['reason']>()
     for (const id of fact.participantIds) direct.set(id, 'participation')

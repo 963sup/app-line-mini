@@ -112,7 +112,7 @@ export function RepositoryLocation({
   radius,
 }: {
   scope: Scope
-  owners: readonly { id: string; name: string }[]
+  owners: ReadonlyArray<{ id: string; name: string }>
   name: string
   address: string
   center?: string

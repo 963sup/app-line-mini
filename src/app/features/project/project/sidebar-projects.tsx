@@ -3,14 +3,8 @@ import { Button } from '@/shadcn/components/ui/button'
 import { CreateProjectForm } from './create-project-form'
 import { failureText } from '@/app/feedback/failure-text'
 import { projectListOptions } from './project-queries'
-import {
-  lazy,
-  Suspense,
-  useState,
-  type ComponentProps,
-  type ReactElement,
-  type ReactNode,
-} from 'react'
+import { Suspense, lazy, useState } from 'react'
+import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import {
   SidebarGroup,
   SidebarGroupLabel,
@@ -48,7 +42,7 @@ export function SidebarProjects({
   const [closed, setClosed] = useState(false)
   const projects =
     data?.projects.filter((project) => Boolean(project.lifecycle?.closed) === closed) ?? []
-  const canCreate = !organizationId || (status === 'success' && data?.canCreate === true)
+  const canCreate = !organizationId || (status === 'success' && data.canCreate === true)
   return (
     <SidebarGroup role="group" aria-label={m.project()}>
       <SidebarGroupLabel render={listLink}>{m.project()}</SidebarGroupLabel>
@@ -57,7 +51,7 @@ export function SidebarProjects({
           subject={subject}
           ownerId={ownerId}
           sidebarOwner={ownerName}
-          empty={status === 'success' && !data?.projects.length}
+          empty={status === 'success' && !data.projects.length}
           label={m.create_project()}
           onCreated={async (number) => {
             setOpenMobile(false)

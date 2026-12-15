@@ -1,8 +1,7 @@
 import { run as configureTriggers } from '../../../../routes/functions/repository/actions/configure-workflow-triggers.functions'
-import {
-  snapshotWorkflow,
-  type WorkflowCommand,
-} from '../../../../contexts/repository/contracts/client'
+import { snapshotWorkflow } from '../../../../contexts/repository/contracts/client'
+import type { WorkflowCommand } from '../../../../contexts/repository/contracts/client'
+
 type Result =
   | { status: 'ok'; runId?: string }
   | { status: 'forbidden' | 'not-found' | 'conflict' | 'invalid' | 'limit' | 'unauthenticated' }
@@ -26,7 +25,7 @@ export async function manageWorkflow({ data }: { data: WorkflowCommand }): Promi
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(data),
   })
-  const result = (await response.json()) as Result
+  const result = (await response.json()) as Result | null
   if (!result || typeof result.status !== 'string' || (result.status === 'ok' && !response.ok))
     throw Error('Workflow response not confirmed')
   return result

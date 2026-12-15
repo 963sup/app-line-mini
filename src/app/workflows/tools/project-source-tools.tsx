@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { ProjectOperationScope, ProjectItemOperations, ProjectViewOperations } from '../project'
+import { ProjectItemOperations, ProjectOperationScope, ProjectViewOperations } from '../project'
 import type { Project } from '../../features/project'
 
 /** Display source dates and assigned iterations; never create CalendarEntry copies. */
@@ -9,7 +9,9 @@ function ProjectDateAgenda({ project }: { project: Project }) {
   )
   const rows = project.items.flatMap((item) =>
     dates.flatMap((field) => {
-      const value = item.fieldValues?.find((value) => value.fieldId === field.id)?.value
+      const value = item.fieldValues?.find(
+        (candidateValue) => candidateValue.fieldId === field.id,
+      )?.value
       if (typeof value !== 'string') return []
       if (field.kind === 'date')
         return [
@@ -67,7 +69,7 @@ export function ProjectSourceTools({
   view,
 }: {
   subject: string
-  owners: readonly { id: string; name: string }[]
+  owners: ReadonlyArray<{ id: string; name: string }>
   defaultOwner: string
   view: 'tasks' | 'calendar'
 }) {

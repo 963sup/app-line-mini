@@ -1,10 +1,10 @@
 import { markCollaborationChange } from './collaboration-change.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
-import {
-  commentReactionKinds,
-  type CommentReaction,
-  type CommentReactionChange,
+import { commentReactionKinds } from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  CommentReaction,
+  CommentReactionChange,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 
 /** Apply a relation only after the caller has verified the source comment and authorization in this transaction. */
@@ -32,7 +32,7 @@ export async function readCommentReactions(
   tx: Transaction,
   comment: DocumentReference,
   subject: string,
-): Promise<CommentReaction[]> {
+): Promise<Array<CommentReaction>> {
   const rows = await tx.get(comment.collection('commentReactions'))
   const summary = new Map<CommentReactionChange['reaction'], CommentReaction>()
   for (const row of rows.docs) {

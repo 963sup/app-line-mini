@@ -11,30 +11,40 @@ import { manageIssue } from '../../../application/commands/issue/manage-issue.ts
 import { parseManageIssueInput } from '../../../contracts/operations/issue/manage-issue.input.ts'
 import type { ManageIssue } from '../../../application/ports/out/issue/manage-issue.ts'
 
-test('開立 Issue 與管理資格分開判斷，具管理資格仍不能指派不合格的對象', async () => {
+void test('開立 Issue 與管理資格分開判斷，具管理資格仍不能指派不合格的對象', async () => {
   const store: ManageIssue = {
-    async create() {
-      return {
-        id: 'issue',
-        repositoryId: 'repo',
-        number: 1,
-        title: 'Issue',
-        assigneeId: null,
-        closeReason: null,
-        version: 1,
-      }
+    create() {
+      return Promise.try(() => {
+        return {
+          id: 'issue',
+          repositoryId: 'repo',
+          number: 1,
+          title: 'Issue',
+          assigneeId: null,
+          closeReason: null,
+          version: 1,
+        }
+      })
     },
-    async comment() {
-      assert.fail('未預期的留言')
+    comment() {
+      return Promise.try(() => {
+        assert.fail('未預期的留言')
+      })
     },
-    async reactToComment() {
-      assert.fail('未預期的留言反應')
+    reactToComment() {
+      return Promise.try(() => {
+        assert.fail('未預期的留言反應')
+      })
     },
-    async reviseComment() {
-      assert.fail('未預期的留言修訂')
+    reviseComment() {
+      return Promise.try(() => {
+        assert.fail('未預期的留言修訂')
+      })
     },
-    async change() {
-      assert.fail('拒絕的命令不得寫入')
+    change() {
+      return Promise.try(() => {
+        assert.fail('拒絕的命令不得寫入')
+      })
     },
   }
   const member = { canManage: false, canModerate: false, canAssignTo: () => false }
@@ -70,7 +80,7 @@ test('開立 Issue 與管理資格分開判斷，具管理資格仍不能指派�
   )
 })
 
-test('改派取代原受指派人，結案和重開保留指派並分別設定與清除結案原因', () => {
+void test('改派取代原受指派人，結案和重開保留指派並分別設定與清除結案原因', () => {
   const initial = initialIssueState()
   const first = changeIssue(initial, initial.version, { action: 'assign', assigneeId: 'a' })
   assert.ok(first)
@@ -94,7 +104,7 @@ test('改派取代原受指派人，結案和重開保留指派並分別設定�
 })
 
 /** Preserve actual recent versions, and never keep prior plaintext after either kind of deletion. */
-test('留言歷史保留最近二十版，管理者不可冒充作者', () => {
+void test('留言歷史保留最近二十版，管理者不可冒充作者', () => {
   let history: ReturnType<typeof retainCommentHistory> = []
   for (let version = 5; version <= 30; version++) {
     history = retainCommentHistory(
@@ -148,7 +158,7 @@ test('留言歷史保留最近二十版，管理者不可冒充作者', () => {
   )
 })
 
-test('Issue content revision and lifecycle are independent, and mixed intents are rejected', () => {
+void test('Issue content revision and lifecycle are independent, and mixed intents are rejected', () => {
   const current = { title: 'A', body: 'Body', createdBy: 'author', version: 8 }
   const command = { action: 'edit', title: 'B', body: '', expectedContentRevision: 1 } as const
   assert.equal(editIssueContent(current, 'reader', false, command).status, 'forbidden')

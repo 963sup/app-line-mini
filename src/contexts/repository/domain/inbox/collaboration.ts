@@ -1,5 +1,5 @@
 import type { WatchKind } from '../subscription/repository-watch.ts'
-import type { ThreadState, CollaborationReason } from './thread.ts'
+import type { CollaborationReason, ThreadState } from './thread.ts'
 
 export type CollaborationFact = {
   type: string
@@ -9,10 +9,10 @@ export type CollaborationFact = {
   actorId: string
   occurredAt: number
   collaborationRevision: number
-  mentionedUserIds: readonly string[]
-  participantIds: readonly string[]
+  mentionedUserIds: ReadonlyArray<string>
+  participantIds: ReadonlyArray<string>
   reviewRequestedId?: string
-  excludedRecipientIds?: readonly string[]
+  excludedRecipientIds?: ReadonlyArray<string>
 }
 export type CollaborationCandidate = { recipientId: string; reason: CollaborationReason }
 

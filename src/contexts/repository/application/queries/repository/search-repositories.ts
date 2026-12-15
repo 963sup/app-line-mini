@@ -1,10 +1,11 @@
 import { matching } from '../../../../../core/query/title.ts'
+
 export async function searchRepositories(
   subject: string,
   term: string,
   owners: ReadonlySet<string>,
-  read: (ownerId: string, subject: string) => Promise<{ id: string; name: string }[]>,
-  directlyGranted: { id: string; ownerId: string; name: string }[],
+  read: (ownerId: string, subject: string) => Promise<Array<{ id: string; name: string }>>,
+  directlyGranted: Array<{ id: string; ownerId: string; name: string }>,
 ) {
   let repositories: Array<{ id: string; ownerId: string; kind: 'repository'; title: string }> =
     matching(

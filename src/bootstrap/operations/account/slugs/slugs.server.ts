@@ -5,23 +5,23 @@ import {
   readUsername,
   resolveUsername,
 } from '../../../../contexts/account/contracts/application.ts'
-import { usernameTarget, isOrganizationId } from '../../../../contexts/account/contracts/index.ts'
+import { isOrganizationId, usernameTarget } from '../../../../contexts/account/contracts/index.ts'
 import type { SlugInput } from '../../../../contexts/account/contracts/operations/slugs/slugs.input.ts'
 import {
   adminFirestore,
+  firestoreTransaction,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-  firestoreTransaction,
 } from '../../../../infrastructure/index.server.ts'
 import { firestoreUsernames } from '../../../../infrastructure/persistence/account/firestore/username.server.ts'
 import { firestoreSlugs } from '../../../../infrastructure/persistence/account/firestore/slug.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { readAccountOwnership } from '../collaboration.server.ts'
 import {
-  mayManageOwners,
+  canEnterTeam,
   canReadPublicProfile,
   isAccountMember,
-  canEnterTeam,
+  mayManageOwners,
 } from '../../iam/account-access.server.ts'
 
 export async function slugsForActor(

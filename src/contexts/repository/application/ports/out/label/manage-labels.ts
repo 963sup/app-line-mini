@@ -1,4 +1,5 @@
 import type { LabelTarget } from '../../../../domain/label/label.ts'
+
 export type LabelWrite = { id: string } & (
   | { action: 'create' | 'edit'; name: string; description: string; color: string; version: number }
   | { action: 'delete'; version: number }

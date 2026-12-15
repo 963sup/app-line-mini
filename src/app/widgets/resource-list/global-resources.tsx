@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import type { GlobalResource, ResourceView } from '../../../contexts/account/contracts/client'
 import { failureText } from '../../feedback/failure-text'
 import { useGlobalResourcePage } from './live-resources'
@@ -17,7 +18,7 @@ export function GlobalResources({
   view: ResourceView
   renderHit: (hit: GlobalResource) => ReactNode
 }) {
-  const [pages, setPages] = useState<(string | undefined)[]>([undefined])
+  const [pages, setPages] = useState<Array<string | undefined>>([undefined])
   const cursor = pages[pages.length - 1]
   const query = useGlobalResourcePage(subject, view, cursor)
   if (query.isFetching)

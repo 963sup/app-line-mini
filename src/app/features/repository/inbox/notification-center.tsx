@@ -144,11 +144,15 @@ export function NotificationCenter({
               <fieldset disabled={!settings.ready} className="flex flex-wrap gap-3">
                 <SortControl
                   value={settings.preferences.sort}
-                  onChange={(sort) => settings.save({ ...settings.preferences, sort })}
+                  onChange={(inputSort) =>
+                    settings.save({ ...settings.preferences, sort: inputSort })
+                  }
                 />
                 <GroupControl
                   value={settings.preferences.group}
-                  onChange={(group) => settings.save({ ...settings.preferences, group })}
+                  onChange={(inputGroup) =>
+                    settings.save({ ...settings.preferences, group: inputGroup })
+                  }
                 />
               </fieldset>
             </div>
@@ -236,8 +240,11 @@ export function NotificationCenter({
                   </Button>
                 )}
               </form>
-              <SortControl value={sort} onChange={(sort) => onFilters({ sort })} />
-              <GroupControl value={group} onChange={(group) => onFilters({ group })} />
+              <SortControl value={sort} onChange={(inputSort) => onFilters({ sort: inputSort })} />
+              <GroupControl
+                value={group}
+                onChange={(inputGroup) => onFilters({ group: inputGroup })}
+              />
             </div>
             <NotificationInbox
               key={JSON.stringify([

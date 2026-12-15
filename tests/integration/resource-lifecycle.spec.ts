@@ -8,7 +8,7 @@ test(
     const headers = { origin: new URL(baseURL!).origin }
     const post = (path: string, data: object) => request.post('/api/' + path, { headers, data })
     expect((await post('project/manage', { action: 'delete', id: 'unknown' })).status()).toBe(401)
-    await loginWithLine(request, headers.origin, actorScope[0]!.token)
+    await loginWithLine(request, headers.origin, actorScope[0].token)
 
     const organizationId = 'organization:' + crypto.randomUUID()
     const account = { accountId: organizationId }

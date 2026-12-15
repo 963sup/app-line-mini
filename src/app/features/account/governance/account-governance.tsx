@@ -1,10 +1,11 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import { run } from '../../../../routes/functions/account/governance/read-governance.functions'
 import { failureText } from '@/app/feedback/failure-text'
 import { accountDirectoryScope, accountManagementScope } from '../query-keys'
+
 export function AccountGovernance({
   subject,
   accountId,

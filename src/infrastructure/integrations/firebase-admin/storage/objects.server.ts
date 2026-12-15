@@ -25,7 +25,7 @@ async function objectRequest(path: string, init: RequestInit, upload = false) {
   return upstream(
     base + path,
     { ...init, headers },
-    async (response) => new StorageHttpError(response.status),
+    (response) => Promise.try(() => new StorageHttpError(response.status)),
     60_000,
   )
 }

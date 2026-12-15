@@ -4,7 +4,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatDateTime } from '@/app/i18n/formatting'
 import { LogIn, LogOut } from 'lucide-react'
 import { contract } from '../../../../contexts/repository/contracts/operations/activity/repository-activity.contract'
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState } from 'react'
+import type { ReactNode } from 'react'
 import type {
   ActivityInput,
   ActivityLocation,
@@ -17,7 +18,7 @@ import { repositoryKeys } from '../query-keys'
 type Command = Extract<ActivityInput, { action: 'check-in' | 'check-out' }>
 
 function captureLocation(): Promise<ActivityLocation | null> {
-  if (!navigator.geolocation) return Promise.resolve(null)
+  if (!('geolocation' in navigator)) return Promise.resolve(null)
   return new Promise((resolve) =>
     navigator.geolocation.getCurrentPosition(
       ({ coords: { latitude, longitude, accuracy }, timestamp }) =>

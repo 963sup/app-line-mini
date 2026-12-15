@@ -1,6 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
-import { RepositoryOperationScope, type RepositorySelection } from '../repository'
+import { RepositoryOperationScope } from '../repository'
+import type { RepositorySelection } from '../repository'
 
 export type RepositoryToolTarget = Pick<RepositorySelection, 'subject' | 'ownerId' | 'repositoryId'>
 export type RepositoryToolAccess = { canWrite: boolean; archived: boolean }
@@ -16,10 +17,10 @@ export function RepositoryToolScope({
 }: {
   subject: string
   label: string
-  owners: readonly { id: string; name: string }[]
+  owners: ReadonlyArray<{ id: string; name: string }>
   defaultOwner: string
   defaultRepository?: string
-  render(target: RepositoryToolTarget, access: RepositoryToolAccess): ReactNode
+  render: (target: RepositoryToolTarget, access: RepositoryToolAccess) => ReactNode
 }) {
   return (
     <section aria-label={m.direct_management_items()} className="grid gap-3">
@@ -33,9 +34,9 @@ export function RepositoryToolScope({
         defaultOwner={defaultOwner}
         defaultRepository={defaultRepository}
         repositoryLabel={m.business_repository()}
-        render={({ subject, ownerId, repositoryId, repository, canWrite }) =>
+        render={({ subject: inputSubject, ownerId, repositoryId, repository, canWrite }) =>
           render(
-            { subject, ownerId, repositoryId },
+            { subject: inputSubject, ownerId, repositoryId },
             { canWrite, archived: repository.archived === true },
           )
         }

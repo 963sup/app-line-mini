@@ -7,7 +7,7 @@ import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/
 import { firestoreActionRuns } from '../../src/bootstrap/dependencies/repository/firestore/action-run.server.ts'
 import { readActionRuns } from '../../src/contexts/repository/application/queries/actions/read-action-runs.ts'
 
-test('並行完成 Issue、重開、重送與非完成理由都保留同一首枚徽章', async (t) => {
+void test('並行完成 Issue、重開、重送與非完成理由都保留同一首枚徽章', async (t) => {
   const db = firestoreTest(t)
   const scope = { id: 'r', ownerId: 'owner', subject: 'owner', ownerVersion: null }
   const repo = db.doc('repositories/r')
@@ -61,7 +61,7 @@ test('並行完成 Issue、重開、重送與非完成理由都保留同一首�
   })
 })
 
-test('成就消費失敗仍提交 Issue 與 Run，重啟後並行重送只授予一次', async (t) => {
+void test('成就消費失敗仍提交 Issue 與 Run，重啟後並行重送只授予一次', async (t) => {
   const db = firestoreTest(t)
   const { recordRepositoryClosureAction } =
     await import('../../src/bootstrap/operations/repository/collaboration.server.ts')
@@ -94,7 +94,9 @@ test('成就消費失敗仍提交 Issue 與 Run，重啟後並行重送只授予
   )
   assert.equal((await repo.collection('actionRuns').get()).size, 1)
   assert.deepEqual(
-    (await repo.collection('events').get()).docs.map((doc) => doc.get('type')).sort(),
+    (await repo.collection('events').get()).docs
+      .map((doc) => doc.get('type'))
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
     ['issue.closed', 'issue.created'],
   )
   assert.equal((await db.collection('repositoryEventDeliveries').get()).size, 1)
@@ -123,7 +125,7 @@ test('成就消費失敗仍提交 Issue 與 Run，重啟後並行重送只授予
   assert.equal((await repo.collection('actionRuns').get()).size, 2)
 })
 
-test('事件重送每次最多四十筆，前頁失敗不阻塞末頁，下一輪仍能補送', async (t) => {
+void test('事件重送每次最多四十筆，前頁失敗不阻塞末頁，下一輪仍能補送', async (t) => {
   const db = firestoreTest(t)
   const batch = db.batch()
   const pending = db.collection('repositoryEventDeliveries')
@@ -142,8 +144,10 @@ test('事件重送每次最多四十筆，前頁失敗不阻塞末頁，下一�
     {
       name: 'test',
       type: 'issue.closed',
-      async handle(_scope, event) {
-        if (unavailable && event.id === '00') throw Error('injected outage')
+      handle(_scope, event) {
+        return Promise.try(() => {
+          if (unavailable && event.id === '00') throw Error('injected outage')
+        })
       },
     },
   ])

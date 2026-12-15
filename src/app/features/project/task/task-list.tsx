@@ -1,5 +1,6 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
-import { lazy, Suspense, useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
@@ -72,8 +73,8 @@ export function TaskList({ scope, onChanged }: { scope: Scope; onChanged?: () =>
             event.preventDefault()
             if (write.isPending) return
             const data = new FormData(event.currentTarget)
-            const title = String(data.get('title') ?? '').trim()
-            const date = String(data.get('date') ?? '') || null
+            const title = formText(data.get('title')).trim()
+            const date = formText(data.get('date')) || null
             const target = { ...scope, id: editing.id, title, date }
             write.mutate(
               editing.row

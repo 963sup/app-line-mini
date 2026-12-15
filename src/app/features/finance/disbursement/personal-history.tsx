@@ -121,11 +121,9 @@ export function PersonalFinancialHistory({ subject }: { subject: string }) {
           {mutation.isError && (
             <>
               <p role="alert">{failureText(mutation.error)}</p>
-              {mutation.variables && (
-                <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
-                  {m.replay_operation()}
-                </Button>
-              )}
+              <Button variant="outline" onClick={() => mutation.mutate(mutation.variables)}>
+                {m.replay_operation()}
+              </Button>
             </>
           )}
           <div className="flex gap-2">

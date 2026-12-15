@@ -1,7 +1,11 @@
+import type { GlobalResource } from './all-resources.ts'
 import type { Account } from '../domain/ownership/governed-account.ts'
 import type { GovernanceState } from '../domain/ownership/ownership.ts'
 import type { Organization } from '../domain/organization/organization.ts'
 import type { Team } from '../domain/team/team.ts'
+import type { ProfileStatus } from '../domain/profile/status.ts'
+import type { InferOutput } from 'valibot'
+import type { searchHit } from './resource-hit.ts'
 
 export type { RepositoryBasePermission } from '../domain/organization/organization.ts'
 export type AccountDirectoryEntry = {
@@ -14,16 +18,16 @@ export type AccountDirectoryEntry = {
 }
 
 export interface LineIdentity {
-  firebaseSessionPrincipal(request: Request): Promise<string | undefined>
-  uidForRegisteredLineUser(channelId: string, subject: string): Promise<string | undefined>
-  tokenForRegisteredLineUser(channelId: string, subject: string): Promise<string | undefined>
-  verifiedFirebaseUid(idToken: string): Promise<string | undefined>
-  registerVerifiedLineIdentity(
+  firebaseSessionPrincipal: (request: Request) => Promise<string | undefined>
+  uidForRegisteredLineUser: (channelId: string, subject: string) => Promise<string | undefined>
+  tokenForRegisteredLineUser: (channelId: string, subject: string) => Promise<string | undefined>
+  verifiedFirebaseUid: (idToken: string) => Promise<string | undefined>
+  registerVerifiedLineIdentity: (
     channelId: string,
     subject: string,
     displayName?: string,
     referredBy?: string,
-  ): Promise<string>
+  ) => Promise<string>
 }
 
 /** Public team projection, without the private member roster. */
@@ -35,10 +39,9 @@ export type AccountOwnershipFacts = Pick<GovernanceState, 'version' | 'members' 
     Organization,
     'enterpriseId' | 'enterpriseAffiliationVersion' | 'repositoryBasePermission'
   > & {
-    teams?: Pick<
-      Team,
-      'id' | 'name' | 'ownerAccountId' | 'members' | 'incarnation' | 'parentTeamId'
-    >[]
+    teams?: Array<
+      Pick<Team, 'id' | 'name' | 'ownerAccountId' | 'members' | 'incarnation' | 'parentTeamId'>
+    >
   }
 
 export {
@@ -56,8 +59,6 @@ export {
   versionedAccountTarget,
   versionedUser,
 } from './ownership-input.ts'
-
-import type { ProfileStatus } from '../domain/profile/status.ts'
 
 export type PublicProfileSummary = {
   id: string
@@ -79,9 +80,6 @@ export type {
 export { matchesBindingScope, type GroupBinding } from '../domain/group-binding/group-binding.ts'
 export { activeLineCapability } from '../domain/group-binding/active-line-capability.ts'
 
-import type { InferOutput } from 'valibot'
-import type { searchHit } from './resource-hit.ts'
-
 export type SearchHit = InferOutput<typeof searchHit>
 
 export const searchKinds = ['account', 'organization', 'repository', 'project'] as const
@@ -96,5 +94,5 @@ export type DirectoryScan = {
   position: { owner: string; repository?: string; after?: string }
   remaining: number
   size: number
-  items: import('./all-resources.ts').GlobalResource[]
+  items: Array<GlobalResource>
 }

@@ -14,13 +14,13 @@ import { repositoryEventSubscribers } from '../../../../../bootstrap/events/repo
 import { firestoreEventBus } from '../../../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { firestoreVersionControl } from '../../../../../bootstrap/dependencies/repository/firestore/version-control.server.ts'
 import {
-  firestoreActionRuns,
   countRecentActionRuns,
+  firestoreActionRuns,
 } from '../../../../../bootstrap/dependencies/repository/firestore/action-run.server.ts'
 import { manageVersionControl } from '../../../application/commands/version-control/manage-version-control.ts'
 import {
-  manageManualWorkflow,
   executeManualWorkflow,
+  manageManualWorkflow,
 } from '../../../application/commands/actions/manual-workflow.ts'
 import { readActionRuns } from '../../../application/queries/actions/read-action-runs.ts'
 import { workflowCommandSchema as contract } from '../../../contracts/operations/actions/manual-workflow-schema.ts'
@@ -28,7 +28,7 @@ import { contract as runContract } from '../../../contracts/operations/actions/r
 import type { WorkflowCommand } from '../../../application/ports/out/actions/manual-workflow.ts'
 import type { VersionCommand } from '../../../application/ports/out/version-control/store.ts'
 
-test('manual inventory workflow retains pinned input, real artifacts, queue cancellation and rerun receipts', async (t) => {
+void test('manual inventory workflow retains pinned input, real artifacts, queue cancellation and rerun receipts', async (t) => {
   const db = firestoreTest(t),
     repositoryId = randomUUID(),
     ownerId = 'owner',
@@ -163,7 +163,7 @@ test('manual inventory workflow retains pinned input, real artifacts, queue canc
   )
 })
 
-test('daily and closure triggers use one current Owner grant and pinned default snapshot', async (t) => {
+void test('daily and closure triggers use one current Owner grant and pinned default snapshot', async (t) => {
   const db = firestoreTest(t),
     repositoryId = randomUUID(),
     ownerId = 'owner',
@@ -236,7 +236,7 @@ test('daily and closure triggers use one current Owner grant and pinned default 
     [0, 0],
   )
   const scheduled = (await visible())[0]
-  assert.ok(scheduled && 'attempts' in scheduled)
+  assert.ok('attempts' in scheduled)
   assert.equal(scheduled.trigger.type, 'schedule')
   assert.equal(scheduled.trigger.commitId, initial.commitId)
   assert.equal(scheduled.conclusion, 'success')

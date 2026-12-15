@@ -1,4 +1,5 @@
 import type { SetVisibility, VisibilityChange } from '../../ports/out/project/set-visibility.ts'
+
 export async function setProjectVisibility(
   subject: string,
   input: VisibilityChange,

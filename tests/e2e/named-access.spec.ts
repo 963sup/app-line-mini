@@ -2,18 +2,19 @@ import { expect, test } from '@playwright/test'
 import {
   loginThroughWorkspace,
   loginWithLine,
-  readAccountId,
-  scopedTest,
   openScopedPage,
+  readAccountId,
   scopeBrowserContext,
+  scopedTest,
 } from '../support/browser-firebase.ts'
+
 scopedTest(
   '個人庫具名讀者從直接網址重讀，無法取得文件，撤權後移除庫名',
   async ({ page, request, browser, baseURL, actorScope, scope }) => {
     const origin = new URL(baseURL!).origin,
       headers = { origin }
-    const ownerId = await loginWithLine(request, origin, actorScope[1]!.token)
-    await openScopedPage(page, origin, actorScope[0]!)
+    const ownerId = await loginWithLine(request, origin, actorScope[1].token)
+    await openScopedPage(page, origin, actorScope[0])
     const uid = await readAccountId(page.request, origin)
     const name = 'Named-' + crypto.randomUUID()
     const created = await request.post('/api/repository/', { headers, data: { ownerId, name } })
@@ -67,8 +68,8 @@ scopedTest(
     // 同一旅程跨兩個瀏覽器工作階段，涵蓋邀請、接受、寫入及即時撤權。
     test.slow()
     const origin = new URL(baseURL!).origin
-    const uid = await loginWithLine(request, origin, actorScope[1]!.token)
-    await openScopedPage(page, origin, actorScope[0]!)
+    const uid = await loginWithLine(request, origin, actorScope[1].token)
+    await openScopedPage(page, origin, actorScope[0])
     const ownerId = await readAccountId(page.request, origin)
     const name = 'Invite-' + crypto.randomUUID()
     const res = await page.request.post('/api/repository/', {
@@ -143,8 +144,8 @@ scopedTest(
     test.setTimeout(120_000)
     const origin = new URL(baseURL!).origin,
       headers = { origin }
-    const uid = await loginWithLine(request, origin, actorScope[1]!.token)
-    await openScopedPage(page, origin, actorScope[0]!)
+    const uid = await loginWithLine(request, origin, actorScope[1].token)
+    await openScopedPage(page, origin, actorScope[0])
     const ownerId = 'organization:' + crypto.randomUUID(),
       enterpriseId = 'enterprise:' + crypto.randomUUID()
     const post = async (path: string, data: object) => {
@@ -163,7 +164,7 @@ scopedTest(
       organizationId: ownerId,
       name: 'Enterprise ' + crypto.randomUUID(),
     })
-    const ids: string[] = []
+    const ids: Array<string> = []
     for (let index = 0; index < 2; index++) {
       const { repository } = await post('repository/', { ownerId, name: 'Source ' + index })
       ids.push(repository.id)

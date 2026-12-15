@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { run } from '../../../../routes/functions/account/slugs/slugs.functions'
+
 export { SlugSettings } from './slug-settings'
 export function useSlugAddress(
   subject: string,

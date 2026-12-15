@@ -1,10 +1,6 @@
 import { isAuthoritativeSnapshot } from './snapshot-authority.ts'
-import {
-  onSnapshot,
-  Timestamp,
-  type DocumentReference,
-  type FirestoreError,
-} from 'firebase/firestore'
+import { Timestamp, onSnapshot } from 'firebase/firestore'
+import type { DocumentReference, FirestoreError } from 'firebase/firestore'
 
 /** The initial server snapshot closes the gap after the first HTTP read. Ignore local echoes. */
 export function watchChangeSignal(

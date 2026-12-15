@@ -4,7 +4,7 @@ import type { Conversation } from '../../../domain/conversation/conversation.ts'
 import { confirmedTools } from '../../../domain/confirmed-item/confirmed-tools.ts'
 import { digestDay, nextDigestSlot } from '../../../domain/daily-digest/digest-window.ts'
 
-test('Tools 只投影可查證的已確認來源', () => {
+void test('Tools 只投影可查證的已確認來源', () => {
   const slot = Date.UTC(2026, 11, 10, 3)
   const r: Conversation = {
     policy: {

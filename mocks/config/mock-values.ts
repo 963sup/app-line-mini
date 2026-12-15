@@ -47,5 +47,5 @@ export function scopedMockIdentities(scope: string) {
 
 export function scopedMockIdentity(subject: string) {
   const match = /^Ue2e([01])([0-9a-f]{28})$/.exec(subject)
-  return match ? scopedMockIdentities(match[2]!)[Number(match[1])] : undefined
+  return match ? scopedMockIdentities(match[2])[Number(match[1])] : undefined
 }

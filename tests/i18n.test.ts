@@ -6,11 +6,11 @@ import { unlocalizedCopy } from './architecture/i18n-sources.ts'
 import * as m from '../src/app/i18n/generated/messages.js'
 import { getLocale } from '../src/app/i18n/generated/runtime.js'
 import { paraglideMiddleware } from '../src/app/i18n/generated/server.js'
-import { formatDate, formatNumber, currencyFormatter } from '../src/app/i18n/formatting.ts'
+import { currencyFormatter, formatDate, formatNumber } from '../src/app/i18n/formatting.ts'
 import { failureCode, failureText } from '../src/app/feedback/failure-text.ts'
 import { supportedDeviceLocale } from '../src/app/i18n/locale.ts'
 
-test('message catalog keys and interpolation arguments agree', () => {
+void test('message catalog keys and interpolation arguments agree', () => {
   const read = (locale: string) =>
     JSON.parse(
       readFileSync(new URL('../messages/' + locale + '.json', import.meta.url), 'utf8'),
@@ -32,21 +32,21 @@ test('message catalog keys and interpolation arguments agree', () => {
   assert.equal(m.public_to_signed_in_users({}, { locale: 'en' }), 'Public to signed-in users')
 })
 
-test('device language mapping is bounded to supported locales', () => {
+void test('device language mapping is bounded to supported locales', () => {
   assert.equal(supportedDeviceLocale('zh-Hant-HK'), 'zh-TW')
   assert.equal(supportedDeviceLocale('en-US'), 'en')
   assert.equal(supportedDeviceLocale('ja'), undefined)
   assert.equal(supportedDeviceLocale('zh-CN'), undefined)
 })
 
-test('SSR requests isolate locale, prefer cookie, preserve deep URL and fallback', async () => {
+void test('SSR requests isolate locale, prefer cookie, preserve deep URL and fallback', async () => {
   const url = 'https://example.test/repositories/example?ref=abc'
   const request = (cookie: string, language: string) =>
     paraglideMiddleware(
       new Request(url, { headers: { cookie, 'accept-language': language } }),
-      async ({ request }) => {
+      async ({ request: inputRequest }) => {
         await Promise.resolve()
-        assert.equal(request.url, url)
+        assert.equal(inputRequest.url, url)
         return new Response(JSON.stringify([getLocale(), m.home()]))
       },
     )
@@ -64,7 +64,7 @@ test('SSR requests isolate locale, prefer cookie, preserve deep URL and fallback
   ])
 })
 
-test('formatting and operation failures use the isolated request locale without changing source codes', async () => {
+void test('formatting and operation failures use the isolated request locale without changing source codes', async () => {
   const date = new Date('2026-01-02T12:00:00Z')
   const options = { dateStyle: 'long', timeZone: 'UTC' } as const
   await Promise.all(
@@ -99,7 +99,7 @@ test('formatting and operation failures use the isolated request locale without 
   )
 })
 
-test('UI copy guard rejects literal Chinese labels and validation messages, not source identifiers', () => {
+void test('UI copy guard rejects literal Chinese labels and validation messages, not source identifiers', () => {
   assert.equal(
     unlocalizedCopy(
       'example.tsx',
@@ -118,7 +118,7 @@ test('UI copy guard rejects literal Chinese labels and validation messages, not 
     ),
     [],
   )
-  const findings: string[] = []
+  const findings: Array<string> = []
   for (const root of ['src/app', 'src/routes']) {
     for (const file of readdirSync(root, { recursive: true, encoding: 'utf8' })) {
       if (!file.endsWith('.tsx') || file.includes('/generated/')) continue
@@ -130,7 +130,7 @@ test('UI copy guard rejects literal Chinese labels and validation messages, not 
   assert.deepEqual(findings, [], 'Move direct presentation copy into typed message catalogs.')
 })
 
-test('workspace navigation labels genuinely switch between supported languages', () => {
+void test('workspace navigation labels genuinely switch between supported languages', () => {
   const labels = [
     m.home,
     m.dashboard,

@@ -3,6 +3,7 @@ import type { RepositoryRole } from '../../../contexts/iam/contracts/index.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../infrastructure/index.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
+
 export function inspectInvitationRepository(
   scope: TransactionScope,
   actor: string,

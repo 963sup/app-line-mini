@@ -11,7 +11,7 @@ interface DraftProjectItem {
   title: string
   body?: string
   contentVersion?: number
-  fieldValues?: ProjectFieldValue[]
+  fieldValues?: Array<ProjectFieldValue>
 }
 
 export type ProjectItem =
@@ -33,21 +33,21 @@ export type ProjectItem =
         dueOn: string | null
         state: 'open' | 'closed'
       }
-      fieldValues?: ProjectFieldValue[]
+      fieldValues?: Array<ProjectFieldValue>
     }
 
 export interface ProjectListEntry {
   updatedAt?: number
   visibility?: { visible: boolean; version: number }
   lifecycle?: { closed: boolean; version: number }
-  views?: ProjectViewSummary[]
-  fields?: ProjectField[]
+  views?: Array<ProjectViewSummary>
+  fields?: Array<ProjectField>
   id: string
   number: number
   title: string
-  repositories: { id: string; name: string }[]
-  archivedItems?: ProjectItem[]
-  items: ProjectItem[]
+  repositories: Array<{ id: string; name: string }>
+  archivedItems?: Array<ProjectItem>
+  items: Array<ProjectItem>
 }
 
-export type ListOwnedProjects = (ownerId: string) => Promise<ProjectListEntry[]>
+export type ListOwnedProjects = (ownerId: string) => Promise<Array<ProjectListEntry>>

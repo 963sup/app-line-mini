@@ -1,4 +1,5 @@
-import { test, expect, type Page, type TestInfo } from '@playwright/test'
+import { expect, test } from '@playwright/test'
+import type { Page, TestInfo } from '@playwright/test'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { readFile, rm } from 'node:fs/promises'
@@ -64,7 +65,7 @@ test('從版本化設定產生正式 Rich Menu', async ({ page }, testInfo) => {
     async function exported(button: string) {
       const pending = page.waitForEvent('download')
       await page.getByRole('button', { name: button, exact: true }).click()
-      return readFile((await (await pending).path())!)
+      return readFile(await (await pending).path())
     }
     const json = await exported(labels.json)
     expect(JSON.parse(json.toString())).toEqual(expected)
@@ -92,14 +93,14 @@ test('原生頁籤切換、六格編輯與 PNG 匯出共用 LINE 熱區', async 
     await expect(page.getByRole('button', { name: labels.tile })).toHaveCount(6)
     const download = page.waitForEvent('download')
     await page.getByRole('button', { name: labels.json, exact: true }).click()
-    const bytes = await readFile((await (await download).path())!)
+    const bytes = await readFile(await (await download).path())
     expect(JSON.parse(bytes.toString())).toEqual(menus[index + 1].definition)
   }
   await page.getByRole('button', { name: labels.records, exact: true }).click()
   await expect(page.getByLabel(labels.feature)).toHaveValue('紀錄')
   const download = page.waitForEvent('download')
   await page.getByRole('button', { name: labels.png, exact: true }).click()
-  const png = await readFile((await (await download).path())!)
+  const png = await readFile(await (await download).path())
   expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([2500, 1686])
   expect(png.length).toBeLessThanOrEqual(1024 * 1024)
 })

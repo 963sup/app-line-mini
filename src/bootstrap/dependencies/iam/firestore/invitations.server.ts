@@ -1,9 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import {
-  changeAccessInvitation,
-  type InvitationRepositories,
-} from '../../../../contexts/iam/contracts/application.ts'
+import { changeAccessInvitation } from '../../../../contexts/iam/contracts/application.ts'
+import type { InvitationRepositories } from '../../../../contexts/iam/contracts/application.ts'
 import { firestoreInvitations as sourceInvitations } from '../../../../infrastructure/persistence/iam/firestore/invitations.server.ts'
 import {
   accountUserExists,

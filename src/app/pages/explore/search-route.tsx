@@ -1,12 +1,10 @@
-import { isSearchSort, type SearchSort } from '../../widgets/resource-search'
+import { isSearchSort } from '../../widgets/resource-search'
+import type { SearchSort } from '../../widgets/resource-search'
 import { lazy } from 'react'
 import { renderResourceLink } from '../../layouts/mini-app/resource-navigation'
 import { createFileRoute } from '@tanstack/react-router'
-import {
-  isSearchKind,
-  searchTermLimit,
-  type SearchHit,
-} from '../../../contexts/account/contracts/client'
+import { isSearchKind, searchTermLimit } from '../../../contexts/account/contracts/client'
+import type { SearchHit } from '../../../contexts/account/contracts/client'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 const SearchPage = lazy(async () => ({
@@ -36,16 +34,19 @@ function RoutePage() {
       term={term ?? ''}
       sort={sort ?? 'best-match'}
       kind={kind}
-      onSearch={(term, replace) =>
-        void navigate({ replace, search: (previous) => ({ ...previous, term: term || undefined }) })
+      onSearch={(nextTerm, replace) =>
+        void navigate({
+          replace,
+          search: (previous) => ({ ...previous, term: nextTerm || undefined }),
+        })
       }
-      onOptions={({ term, sort, kind }) =>
+      onOptions={({ term: nextTerm, sort: nextSort, kind: nextKind }) =>
         void navigate({
           search: (previous) => ({
             ...previous,
-            term: term || undefined,
-            sort: sort === 'best-match' ? undefined : sort,
-            kind,
+            term: nextTerm || undefined,
+            sort: nextSort === 'best-match' ? undefined : nextSort,
+            kind: nextKind,
           }),
         })
       }

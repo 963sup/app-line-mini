@@ -9,15 +9,15 @@ import { receiveIssueEdited } from '../operations/repository/receive-issue-edite
 import { receiveIssueAssignment } from '../operations/repository/receive-issue-assignment.server.ts'
 import { enqueueGroupIssueClosure } from '../operations/repository/line-group-delivery.server.ts'
 import {
-  repositoryEvents,
-  recordRepositoryClosureAction,
   recordRepositoryActionAttempt,
+  recordRepositoryClosureAction,
+  repositoryEvents,
 } from '../operations/repository/collaboration.server.ts'
 import { applyIssueAchievement } from '../operations/account/collaboration.server.ts'
 import type { RepositoryEventSubscription } from '../../contexts/repository/contracts/index.ts'
 import type { TransactionScope } from '../../core/transaction/scope.ts'
 
-export const repositoryEventSubscribers: RepositoryEventSubscription<TransactionScope>[] = [
+export const repositoryEventSubscribers: Array<RepositoryEventSubscription<TransactionScope>> = [
   { ...routes.checkout, handle: receiveRepositoryCheckout },
   { ...routes.assignment, handle: receiveIssueAssignment },
   { ...routes.mention, handle: receiveIssueEdited },
@@ -43,7 +43,7 @@ export const repositoryEventSubscribers: RepositoryEventSubscription<Transaction
     ...routes.line,
     handle: enqueueGroupIssueClosure,
   },
-] satisfies RepositoryEventSubscription<TransactionScope>[]
+] satisfies Array<RepositoryEventSubscription<TransactionScope>>
 
 export function repositoryEventBus() {
   return repositoryEvents(repositoryEventSubscribers)

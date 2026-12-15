@@ -20,7 +20,7 @@ import { contract as budgetContract } from '../../src/contexts/finance/contracts
 import { contract as financeContract } from '../../src/contexts/finance/contracts/operations/disbursement/disbursement.contract.ts'
 import { contract as pointsContract } from '../../src/contexts/points/contracts/operations/points/points.contract.ts'
 
-test('財務預算、請款、獎勵與沖銷共同提交；拒絕、重送、並行、撤權、回滾與直接入口防繞過', async (t) => {
+void test('財務預算、請款、獎勵與沖銷共同提交；拒絕、重送、並行、撤權、回滾與直接入口防繞過', async (t) => {
   const db = firestoreTest(t)
   const uow = firestoreUnitOfWork(db)
   const budgets = budgetDependencies(uow),
@@ -86,7 +86,7 @@ test('財務預算、請款、獎勵與沖銷共同提交；拒絕、重送、�
     transactions: number,
   ) => {
     const b = await budget(delegate, { ...target, action: 'read' })
-    assert.ok('budget' in b && b.status === 'ok')
+    assert.ok(b.status === 'ok' && 'budget' in b)
     assert.equal(b.available, available)
     assert.equal(b.budget.consumed, consumed)
     const p = await ledger(member, { action: 'read' })
@@ -335,7 +335,7 @@ test('財務預算、請款、獎勵與沖銷共同提交；拒絕、重送、�
     const end = await run(start.sessionId)
     assert.equal(end.sessionId, start.sessionId)
     assert.equal(end.checkout?.checkedInAt, start.occurredAt)
-    assert.equal(end.checkout?.checkedOutAt, end.occurredAt)
+    assert.equal(end.checkout.checkedOutAt, end.occurredAt)
     return end
   }
   const configure = async (rate: { points: number; intervalMinutes: number } | null) => {

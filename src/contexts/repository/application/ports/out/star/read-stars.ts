@@ -4,14 +4,14 @@ export type StarredRepository = {
   description?: string
   name: string
   starredAt?: number
-  languages?: string[]
+  languages?: Array<string>
   modifiedAt?: number
   viewerStarred?: boolean
   archived?: boolean
   count?: number
-  lists?: string[]
+  lists?: Array<string>
 }
 export type StarReader = {
-  list: () => Promise<StarredRepository[]>
+  list: () => Promise<Array<StarredRepository>>
   summary: (repositoryId: string) => Promise<{ starred: boolean; count: number } | undefined>
 }

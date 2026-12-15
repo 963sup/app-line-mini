@@ -36,7 +36,7 @@ import { firestoreTest } from '../support/firestore.ts'
 const { registerVerifiedLineIdentity, tokenForRegisteredLineUser, verifiedFirebaseUid } =
   lineIdentity
 
-test('帳戶刪除提交後可重啟、重試失敗的 Auth 清理，舊憑證立即失效', async () => {
+void test('帳戶刪除提交後可重啟、重試失敗的 Auth 清理，舊憑證立即失效', async () => {
   const db = adminFirestore()
   const channel = 'identity-deletion-recovery'
   const subject = 'U' + randomBytes(16).toString('hex')
@@ -61,7 +61,7 @@ test('帳戶刪除提交後可重啟、重試失敗的 Auth 清理，舊憑證�
   assert.deepEqual(
     (
       await Promise.all([stageFirestoreProfileRemoval(uid), stageFirestoreProfileRemoval(uid)])
-    ).sort(),
+    ).sort((left, right) => Number(left) - Number(right)),
     [false, true],
   )
   assert.equal(await isFirebaseUserEnabled(uid), true)
@@ -74,8 +74,8 @@ test('帳戶刪除提交後可重啟、重試失敗的 Auth 清理，舊憑證�
   const unavailable = new Error('injected Auth outage')
   const failed = await deliverIdentityDeletion(uid, {
     ...restarted,
-    async deleteIdentity() {
-      throw unavailable
+    deleteIdentity() {
+      return Promise.reject(unavailable)
     },
   })
   assert.deepEqual(failed, { status: 'retry', error: unavailable })
@@ -103,7 +103,10 @@ test('帳戶刪除提交後可重啟、重試失敗的 Auth 清理，舊憑證�
     deliverIdentityDeletion(uid, delivery),
     deliverIdentityDeletion(uid, delivery),
   ])
-  assert.deepEqual(attempts.map(({ status }) => status).sort(), ['complete', 'idle'])
+  assert.deepEqual(
+    attempts.map(({ status }) => status).sort((left, right) => Number(left) - Number(right)),
+    ['complete', 'idle'],
+  )
   assert.equal(calls, 1)
   assert.deepEqual(await deliverIdentityDeletion(uid, delivery), { status: 'idle' })
   assert.equal(await isFirebaseUserEnabled(uid), false)
@@ -111,7 +114,7 @@ test('帳戶刪除提交後可重啟、重試失敗的 Auth 清理，舊憑證�
   assert.equal(await removeFirestoreProfile(replacement), true)
 })
 
-test('跨域通知清理與來源寫入一起提交或回滾，交易範圍在提交後失效', async (t) => {
+void test('跨域通知清理與來源寫入一起提交或回滾，交易範圍在提交後失效', async (t) => {
   const db = firestoreTest(t)
   const profile = db.doc('users/member')
   const notice = db.doc('notificationThreads/assignment')
@@ -157,7 +160,7 @@ test('跨域通知清理與來源寫入一起提交或回滾，交易範圍在�
   await assert.rejects(prepareThreadRemoval(expired, 'member'), /交易範圍已結束/)
 })
 
-test('LINE registration and workspace resource writes preserve identity and dependencies', async () => {
+void test('LINE registration and workspace resource writes preserve identity and dependencies', async () => {
   const db = adminFirestore()
   const accounts = accountOwnershipStore(db)
   const repos = firestoreRepositories(db)
@@ -500,7 +503,7 @@ test('LINE registration and workspace resource writes preserve identity and depe
   assert.ok(await removeFirestoreProfile(registeredAgain))
 })
 
-test('刪庫只清理該庫的 Watch 和里程碑提醒，回滾保留兩者', async (t) => {
+void test('刪庫只清理該庫的 Watch 和里程碑提醒，回滾保留兩者', async (t) => {
   const db = firestoreTest(t)
   const watch = db.doc('repositorySubscriptions/w')
   const milestone = db.doc('sourceReminderSubscriptions/m')

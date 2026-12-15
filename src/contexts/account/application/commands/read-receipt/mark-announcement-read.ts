@@ -8,7 +8,7 @@ export async function markVisibleAnnouncementRead(
     | { status: 'ok'; record?: { version: number } }
     | { status: 'not-found' | 'forbidden' | 'conflict' | 'invalid' }
   >,
-  receipt: { read(): Promise<number | undefined>; mark(version: number): void },
+  receipt: { read: () => Promise<number | undefined>; mark: (version: number) => void },
 ) {
   const current = await readSource()
   if (current.status !== 'ok' || !current.record) return current

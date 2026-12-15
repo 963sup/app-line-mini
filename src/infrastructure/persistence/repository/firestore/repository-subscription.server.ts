@@ -4,9 +4,11 @@ import {
   legacyWatch,
   watchKinds,
   watchesActivity,
-  type ActiveWatch,
-  type CollaborationFact,
-  type CandidatePage,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  ActiveWatch,
+  CandidatePage,
+  CollaborationFact,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 

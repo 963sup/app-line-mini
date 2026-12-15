@@ -1,12 +1,11 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import type { DocumentSnapshot } from 'firebase-admin/firestore'
+import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore'
 import { isOrganizationId } from '../../../../contexts/account/contracts/index.ts'
 import type {
-  SponsorPages,
   SponsorAccount,
+  SponsorPages,
   SponsorProfile,
 } from '../../../../contexts/account/contracts/persistence.ts'
-import type { Firestore } from 'firebase-admin/firestore'
 import { firestoreOwnership } from './ownership.server.ts'
 
 function account(doc: DocumentSnapshot, kind: SponsorAccount['kind']): SponsorAccount {
@@ -23,8 +22,8 @@ export function firestoreSponsorPages(db: Firestore): SponsorPages {
   const users = db.collection('users')
   const accounts = db.collection('accounts')
 
-  async function readBookmarks(user: DocumentSnapshot): Promise<SponsorAccount[]> {
-    const savedIds = (user.get('savedSponsors') ?? []) as string[]
+  async function readBookmarks(user: DocumentSnapshot): Promise<Array<SponsorAccount>> {
+    const savedIds = (user.get('savedSponsors') ?? []) as Array<string>
     if (!savedIds.length) return []
     const docs = await db.getAll(
       ...savedIds.map((id) => (isOrganizationId(id) ? accounts : users).doc(id)),

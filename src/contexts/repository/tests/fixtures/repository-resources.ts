@@ -1,5 +1,7 @@
-import { normalizeLabel, type LabelDetails } from '../../domain/label/label.ts'
-import { milestoneTitleAndDate, type MilestoneDetails } from '../../domain/milestone/milestone.ts'
+import { normalizeLabel } from '../../domain/label/label.ts'
+import type { LabelDetails } from '../../domain/label/label.ts'
+import { milestoneTitleAndDate } from '../../domain/milestone/milestone.ts'
+import type { MilestoneDetails } from '../../domain/milestone/milestone.ts'
 import type { Repository } from '../../domain/repository/repository.ts'
 
 /** Fixed repository views have their own namespace, independent of user-created resource IDs. */
@@ -21,7 +23,7 @@ export type RepositoryResource = ResourceReference &
     | Readonly<{
         kind: NumberedKind
         number: number
-        labelIds?: readonly string[]
+        labelIds?: ReadonlyArray<string>
         milestoneId?: string
       }>
     | Readonly<{ kind: 'Wiki' }>
@@ -34,7 +36,7 @@ export class RepositoryResources {
     string,
     {
       resources: Map<string, RepositoryResource>
-      openings: { kind: NumberedKind; at: number }[]
+      openings: Array<{ kind: NumberedKind; at: number }>
       lastNumber: Record<NumberedKind, number>
       lastMilestoneNumber: number
     }
@@ -114,7 +116,7 @@ export class RepositoryResources {
     return milestone
   }
 
-  setLabels(target: ResourceReference, labels: readonly ResourceReference[]) {
+  setLabels(target: ResourceReference, labels: ReadonlyArray<ResourceReference>) {
     const resource = this.resolve(target)
     if (resource?.kind !== 'Issue' && resource?.kind !== 'Discussion') {
       throw new Error('Labels require an issue or discussion')

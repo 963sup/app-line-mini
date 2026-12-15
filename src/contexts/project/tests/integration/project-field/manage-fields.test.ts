@@ -8,7 +8,7 @@ import type { FieldAction } from '../../../application/ports/out/project-field/m
 import * as v from 'valibot'
 import { contract } from '../../../contracts/operations/project/list-my-projects.contract.ts'
 
-test('Project fields enforce type, scope, version, clear and retry', async (t) => {
+void test('Project fields enforce type, scope, version, clear and retry', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   await Promise.all([
@@ -46,12 +46,12 @@ test('Project fields enforce type, scope, version, clear and retry', async (t) =
   assert.equal(await write(set), true)
   assert.equal(await write(set), true)
   const [project] = await store.list('organization:a', 'actor', 1, { projectNumber: 1 })
-  assert.equal(project?.fields?.[0]?.id, 'status')
+  assert.equal(project.fields?.[0]?.id, 'status')
   const expectedValue = { fieldId: 'status', value: 'todo', version: 1 }
-  assert.deepEqual(project?.items[0]?.fieldValues, [expectedValue])
+  assert.deepEqual(project.items[0]?.fieldValues, [expectedValue])
   const [summary] = await store.list('organization:a', 'actor', 1, { summaryOnly: true })
-  assert.equal(summary?.fields, undefined)
-  assert.deepEqual(summary?.items, [])
+  assert.equal(summary.fields, undefined)
+  assert.deepEqual(summary.items, [])
   assert.equal(await write({ ...set, value: null, expectedVersion: 1 }), true)
   assert.equal(await write(set), false)
   await account.update({ version: 2 })
@@ -61,7 +61,7 @@ test('Project fields enforce type, scope, version, clear and retry', async (t) =
   assert.deepEqual(cleared.get('fieldValues'), [clearedValue])
 })
 
-test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來源 Issue', async (t) => {
+void test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來源 Issue', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   const subject = 'actor'
@@ -149,11 +149,16 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
     const projects = await store.list(subject, subject, undefined, { projectNumber })
     v.parse(contract.output, { status: 'ok', projects })
     assert.equal(projects.length, 1)
-    return projects[0]!
+    return projects[0]
   }
 
   const initial = await readProject(1)
-  assert.deepEqual(initial.repositories.map((repo) => repo.id).sort(), ['repo-a', 'repo-b'])
+  assert.deepEqual(
+    initial.repositories
+      .map((repo) => repo.id)
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+    ['repo-a', 'repo-b'],
+  )
   assert.equal(initial.fields?.[0]?.id, 'priority')
   assert.equal(initial.views?.[0]?.id, 'table')
   const sources = initial.items.flatMap((item) => {
@@ -161,14 +166,19 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
     return [[item.repositoryId, item.number, item.fieldValues?.[0]?.value]]
   })
   assert.deepEqual(
-    sources.sort(),
+    sources.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
     repositoryIds.map((id) => [id, 1, 'high']),
   )
   assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
 
   await db.doc('repositories/repo-c').update({ directRoles: [] })
   const revoked = await readProject(1)
-  assert.deepEqual(revoked.items.map((item) => item.id).sort(), [first, second].sort())
+  assert.deepEqual(
+    revoked.items
+      .map((item) => item.id)
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+    [first, second].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+  )
   assert.equal(await write({ ...set, itemId: third, expectedVersion: 1, value: 'low' }), false)
   const hidden = await db.doc('projects/p/items/' + third).get()
   const retainedValue = { fieldId: 'priority', value: 'high', version: 1 }
@@ -180,7 +190,12 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
     unlinked.repositories.map((repo) => repo.id),
     ['repo-b'],
   )
-  assert.deepEqual(unlinked.items.map((item) => item.id).sort(), [first, second].sort())
+  assert.deepEqual(
+    unlinked.items
+      .map((item) => item.id)
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+    [first, second].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+  )
   assert.ok(await included.remove(first))
   assert.equal((await readProject(1)).items.length, 1)
   assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
@@ -198,7 +213,7 @@ test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響來�
   assert.equal((await readProject(2)).items[0]?.fieldValues?.[0]?.value, 'low')
 })
 
-test('欄位定義的版本、選項身分、退役及跨庫引用保持一致', async (t) => {
+void test('欄位定義的版本、選項身分、退役及跨庫引用保持一致', async (t) => {
   const db = firestoreTest(t)
   const scope = { ownerId: 'actor', ownerVersion: null }
   await Promise.all([
@@ -248,7 +263,7 @@ test('欄位定義的版本、選項身分、退役及跨庫引用保持一致',
   } as const
   const options = [...update.options]
   assert.equal(await write({ ...update, options, name: 'Priority' }), false)
-  assert.equal(await write({ ...update, options: [options[1]!] }), false)
+  assert.equal(await write({ ...update, options: [options[1]] }), false)
   assert.equal(await write({ ...update, options, projectId: 'q' }), false)
   assert.equal((await manageFields({ ...update, options }, false, write)).status, 'forbidden')
   assert.deepEqual(
@@ -257,10 +272,10 @@ test('欄位定義的版本、選項身分、退役及跨庫引用保持一致',
   )
   assert.equal(await write({ ...update, options, name: 'Stale' }), false)
   const [project] = await store.list('actor', 'actor', undefined, { projectNumber: 1 })
-  assert.equal(project?.fields?.find((field) => field.id === 'status')?.name, 'Planning')
-  assert.equal(project?.fields?.find((field) => field.id === 'status')?.version, 2)
-  assert.equal(project?.items[0]?.fieldValues?.[0]?.value, 'todo')
-  assert.equal(project?.archivedItems?.[0]?.fieldValues?.[0]?.value, 'todo')
+  assert.equal(project.fields?.find((field) => field.id === 'status')?.name, 'Planning')
+  assert.equal(project.fields.find((field) => field.id === 'status')?.version, 2)
+  assert.equal(project.items[0]?.fieldValues?.[0]?.value, 'todo')
+  assert.equal(project.archivedItems?.[0]?.fieldValues?.[0]?.value, 'todo')
   const remove = {
     action: 'delete',
     projectId: 'p',
@@ -274,18 +289,18 @@ test('欄位定義的版本、選項身分、退役及跨庫引用保持一致',
   assert.equal(await write({ ...set, expectedVersion: 1, value: 'done' }), false)
   const [after] = await store.list('actor', 'actor', undefined, { projectNumber: 1 })
   assert.equal(
-    after?.fields?.some((field) => field.id === 'status'),
+    after.fields?.some((field) => field.id === 'status'),
     false,
   )
-  assert.deepEqual(after?.items[0]?.fieldValues, [])
-  assert.deepEqual(after?.archivedItems?.[0]?.fieldValues, [])
+  assert.deepEqual(after.items[0]?.fieldValues, [])
+  assert.deepEqual(after.archivedItems?.[0]?.fieldValues, [])
   assert.equal((await db.doc('projects/p/fields/status').get()).get('retired'), true)
   assert.deepEqual((await db.doc('projects/p/items/i').get()).get('fieldValues'), [
     { fieldId: 'status', value: 'todo', version: 1 },
   ])
 })
 
-test('new projects have one independent planning Status', async (t) => {
+void test('new projects have one independent planning Status', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   const subject = 'actor'
@@ -303,7 +318,7 @@ test('new projects have one independent planning Status', async (t) => {
   assert.ok(first && second)
   const write = store.writeField(subject, scope)
   const [p] = await store.list(subject, subject, undefined, { projectNumber: 1 })
-  const field = p?.fields?.find((field) => field.role === 'status')
+  const field = p.fields?.find((candidateField) => candidateField.role === 'status')
   assert.ok(field)
   assert.deepEqual(
     field.options.map((option) => option.id),
@@ -330,13 +345,13 @@ test('new projects have one independent planning Status', async (t) => {
   )
   const [updated] = await store.list(subject, subject, undefined, { projectNumber: 1 })
   const [other] = await store.list(subject, subject, undefined, { projectNumber: 2 })
-  assert.equal(updated?.items[0]?.fieldValues?.[0]?.value, 'done')
-  assert.equal(other?.items[0]?.fieldValues?.[0]?.value, undefined)
+  assert.equal(updated.items[0]?.fieldValues?.[0]?.value, 'done')
+  assert.equal(other.items[0]?.fieldValues?.[0]?.value, undefined)
   assert.equal((await db.doc('issues/source').get()).get('closeReason'), null)
   v.parse(contract.output, { status: 'ok', projects: [updated] })
 })
 
-test('milestone projection follows source assignment, date and repository authorization', async (t) => {
+void test('milestone projection follows source assignment, date and repository authorization', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   const scope = { ownerId: 'actor', ownerVersion: null }
@@ -358,8 +373,8 @@ test('milestone projection follows source assignment, date and repository author
   const read = async () => {
     const [project] = await store.list('actor', 'actor')
     v.parse(contract.output, { status: 'ok', projects: [project] })
-    const item = project?.items[0]
-    return item?.kind === 'issue' ? item.milestone : undefined
+    const item = project.items[0]
+    return item.kind === 'issue' ? item.milestone : undefined
   }
   assert.equal((await read())?.dueOn, '2027-01-01')
   await ref.update({ dueOn: '2027-02-01' })
@@ -372,7 +387,7 @@ test('milestone projection follows source assignment, date and repository author
   assert.equal(await read(), undefined)
 })
 
-test('Iteration periods keep stable identity and reject overlap or invalid value', async (t) => {
+void test('Iteration periods keep stable identity and reject overlap or invalid value', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   await db.doc('users/actor').set({ displayName: 'actor' })
@@ -391,7 +406,7 @@ test('Iteration periods keep stable identity and reject overlap or invalid value
   assert.equal(
     await write({
       ...intent,
-      field: { ...intent.field, options: [periods[0]!, { ...periods[1]!, startOn: '2027-01-14' }] },
+      field: { ...intent.field, options: [periods[0], { ...periods[1], startOn: '2027-01-14' }] },
     }),
     false,
   )
@@ -400,7 +415,7 @@ test('Iteration periods keep stable identity and reject overlap or invalid value
   assert.equal(
     await write({
       ...intent,
-      field: { ...intent.field, options: [periods[0]!, { ...periods[1]!, endOn: '2027-01-29' }] },
+      field: { ...intent.field, options: [periods[0], { ...periods[1], endOn: '2027-01-29' }] },
     }),
     false,
   )
@@ -424,17 +439,17 @@ test('Iteration periods keep stable identity and reject overlap or invalid value
     projectId: 'p',
     fieldId: 'sprint',
     name: 'Iteration',
-    options: [{ ...periods[0]!, name: 'Renamed' }, periods[1]!],
+    options: [{ ...periods[0], name: 'Renamed' }, periods[1]],
     expectedVersion: 1,
   } as const
   assert.equal(await write(update), true)
   const [project] = await store.list('actor', 'actor')
   v.parse(contract.output, { status: 'ok', projects: [project] })
-  assert.equal(project?.fields?.find((field) => field.id === 'sprint')?.options[0]?.name, 'Renamed')
-  assert.equal(project?.items[0]?.fieldValues?.[0]?.value, 's1')
+  assert.equal(project.fields?.find((field) => field.id === 'sprint')?.options[0]?.name, 'Renamed')
+  assert.equal(project.items[0]?.fieldValues?.[0]?.value, 's1')
 })
 
-test('iteration generation produces inclusive non-overlapping periods and retired IDs stay invalid', async (t) => {
+void test('iteration generation produces inclusive non-overlapping periods and retired IDs stay invalid', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   const scope = { ownerId: 'actor', ownerVersion: null }
@@ -486,14 +501,14 @@ test('iteration generation produces inclusive non-overlapping periods and retire
   }
   assert.equal(await write(update), true)
   const [project] = await store.list('actor', 'actor')
-  assert.deepEqual(project?.items[0]?.fieldValues, [{ fieldId: 'sprint', value: null, version: 1 }])
+  assert.deepEqual(project.items[0]?.fieldValues, [{ fieldId: 'sprint', value: null, version: 1 }])
   assert.equal(
     await write({ ...update, options: periods, expectedVersion: 2, removeOptionIds: [] }),
     false,
   )
 })
 
-test('defaults apply only on new Items and explicit option retirement cannot resurrect values', async (t) => {
+void test('defaults apply only on new Items and explicit option retirement cannot resurrect values', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   const scope = { ownerId: 'actor', ownerVersion: null }
@@ -533,7 +548,7 @@ test('defaults apply only on new Items and explicit option retirement cannot res
     const [project] = await store.list('actor', 'actor')
     v.parse(contract.output, { status: 'ok', projects: [project] })
     return new Map(
-      project?.items.map((item) => [
+      project.items.map((item) => [
         item.id,
         item.fieldValues?.find((value) => value.fieldId === 'priority'),
       ]),
@@ -547,7 +562,7 @@ test('defaults apply only on new Items and explicit option retirement cannot res
     projectId: 'p',
     fieldId: 'priority',
     name: 'Priority',
-    options: [options[1]!],
+    options: [options[1]],
     expectedVersion: 1,
     removeOptionIds: ['a'],
     defaultOptionId: 'b',

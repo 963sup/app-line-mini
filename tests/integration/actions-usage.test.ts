@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { firestoreTest } from '../support/firestore.ts'
 import { countRecentActionRuns } from '../../src/bootstrap/dependencies/repository/firestore/action-run.server.ts'
 
-test('業務流程用量依儲存庫、授權、可見流程和七天觸發時間計數', async (t) => {
+void test('業務流程用量依儲存庫、授權、可見流程和七天觸發時間計數', async (t) => {
   const db = firestoreTest(t)
   const now = 10 * 86400000
   const repo = db.doc('repositories/a')

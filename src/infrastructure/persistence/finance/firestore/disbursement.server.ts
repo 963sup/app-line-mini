@@ -76,7 +76,7 @@ export function firestoreDisbursements(scope: TransactionScope): DisbursementSto
         return (await transaction.get(source.orderBy('decidedAt', 'desc').limit(10))).docs.map(
           (doc) => doc.data() as Disbursement,
         )
-      const rows: Disbursement[] = []
+      const rows: Array<Disbursement> = []
       // Firestore permits at most 30 alternatives in a single IN query.
       for (let offset = 0; offset < ids.length; offset += 30) {
         const group = ids.slice(offset, offset + 30)

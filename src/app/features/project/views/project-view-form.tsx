@@ -15,6 +15,7 @@ import type {
 import { run } from '../../../../routes/functions/project/project-view/manage-views.functions'
 import { viewFields } from '../../../../contexts/project/contracts/operations/project-view/manage-views.contract'
 import { projectKeys } from '../query-keys'
+
 const viewFormSchema = v.required(v.object(viewFields))
 
 const emptyRoadmap = { startFieldId: null, endFieldId: null, iterationFieldId: null }
@@ -29,7 +30,7 @@ export function ViewForm({
 }: {
   scope: Scope
   current?: ProjectViewSummary
-  fields?: ProjectField[]
+  fields?: Array<ProjectField>
   onSaved?: (id: string) => void
   onDeleted?: () => void
 }) {
@@ -59,7 +60,7 @@ export function ViewForm({
     groupFieldId:
       current?.groupFieldId ??
       groupFields.find((field) => field.role === 'status')?.id ??
-      groupFields[0]?.id ??
+      groupFields.at(0)?.id ??
       null,
     name: current?.name ?? '',
     filter: current?.filter ?? '',
@@ -70,7 +71,7 @@ export function ViewForm({
     validators: { onSubmit: viewFormSchema },
     onSubmit: ({ value }) => {
       if (change.isPending) return
-      const fields = {
+      const currentFields = {
         projectId: scope.projectId,
         ...value,
         groupFieldId: value.layout === 'board' ? value.groupFieldId : null,
@@ -78,8 +79,8 @@ export function ViewForm({
       }
       change.mutate(
         current
-          ? { action: 'update', ...fields, viewId: current.id, version: current.version }
-          : { action: 'create', ...fields, viewId: newId },
+          ? { action: 'update', ...currentFields, viewId: current.id, version: current.version }
+          : { action: 'create', ...currentFields, viewId: newId },
       )
     },
   })

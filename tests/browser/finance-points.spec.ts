@@ -7,7 +7,7 @@ test('Finance 預算、獎勵與沖銷共同交易，並按需載入具名操作
   baseURL,
 }) => {
   test.setTimeout(180_000)
-  const actor = actorScope[0]!
+  const actor = actorScope[0]
   const origin = new URL(baseURL!).origin
   const requests = new Set<string>()
   page.on('request', (request) => {

@@ -1,10 +1,11 @@
 import type { DirectoryScan, ResourcePageInput } from '../../../../account/contracts/index.ts'
+
 type Sources = {
-  projects(
+  projects: (
     ownerId: string,
     subject: string,
     page: { after?: string; limit: number },
-  ): Promise<{ id: string; title: string; number: number }[]>
+  ) => Promise<Array<{ id: string; title: string; number: number }>>
 }
 export async function scanProjects(
   input: ResourcePageInput,

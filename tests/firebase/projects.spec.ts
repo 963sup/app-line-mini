@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { mockToken } from '../../mocks/config/mock-values.ts'
+
 const emulatorProject = 'demo-app-line-mini'
 
 test('從工作區登入、建立個人專案與儲存庫，重新整理後讀回', async ({ page, browser, baseURL }) => {
@@ -71,7 +72,7 @@ test('Firestore 與 Storage Rules 拒絕匿名及登入使用者直接存取受�
   expect(login.ok()).toBe(true)
   const { idToken } = await login.json()
   const base = `http://${process.env.FIRESTORE_EMULATOR_HOST}/v1/projects/${emulatorProject}/databases/(default)/documents`
-  const credentials: Record<string, string>[] = [{}, { Authorization: 'Bearer ' + idToken }]
+  const credentials: Array<Record<string, string>> = [{}, { Authorization: 'Bearer ' + idToken }]
   const objects = `http://${process.env.FIREBASE_STORAGE_EMULATOR_HOST}/v0/b/${emulatorProject}.appspot.com/o`
   for (const headers of credentials) {
     expect((await request.get(objects, { headers })).status()).toBe(403)

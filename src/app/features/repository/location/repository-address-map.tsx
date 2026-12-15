@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import { coordinates } from '../../../../contexts/repository/contracts/client'
 import {
   browserKey,
-  loadMaps,
   loadMapMarker,
+  loadMaps,
   searchMapAddress,
 } from '../../../../infrastructure/integrations/google-maps/interactive-map.browser'
 
@@ -33,7 +33,7 @@ export function RepositoryAddressMap({
     if (!element || !browserKey) return
     let mounted = true
     let pickedOnMap = false
-    let listener: { remove(): void } | undefined
+    let listener: { remove: () => void } | undefined
 
     void loadMaps(browserKey)
       .then(({ Map, Circle }) => {
@@ -44,9 +44,9 @@ export function RepositoryAddressMap({
           zoom: point ? 16 : 8,
         })
         preview.current = (address, radius) => {
-          const point = coordinates(address)
-          if (!point) return () => {}
-          const position = { lat: point[0], lng: point[1] }
+          const currentPoint = coordinates(address)
+          if (!currentPoint) return () => {}
+          const position = { lat: currentPoint[0], lng: currentPoint[1] }
           const circle =
             radius === undefined
               ? undefined
@@ -57,7 +57,7 @@ export function RepositoryAddressMap({
                   clickable: false,
                 })
           let active = true
-          let marker: { setMap(map: null): void } | undefined
+          let marker: { setMap: (map: null) => void } | undefined
           void loadMapMarker()
             .then((library) => {
               if (active && library?.Marker) marker = new library.Marker({ map, position })

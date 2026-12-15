@@ -26,8 +26,8 @@ function RoutePage() {
         section="pulls"
         selectedBranch={branch}
         selectedPull={pull}
-        onBranchChange={(branch) =>
-          void navigate({ search: (previous) => ({ ...previous, branch }) })
+        onBranchChange={(nextBranch) =>
+          void navigate({ search: (previous) => ({ ...previous, branch: nextBranch }) })
         }
         renderRepository={renderVersionRepository}
         renderNavigation={versionNavigation(params)}

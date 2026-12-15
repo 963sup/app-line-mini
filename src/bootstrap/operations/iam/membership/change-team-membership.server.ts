@@ -1,8 +1,6 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import {
-  changeTeamMembership,
-  type MembershipCommand,
-} from '../../../../contexts/iam/contracts/application.ts'
+import { changeTeamMembership } from '../../../../contexts/iam/contracts/application.ts'
+import type { MembershipCommand } from '../../../../contexts/iam/contracts/application.ts'
 import { platformTeams } from '../../account/teams.server.ts'
 
 export async function changeTeamMembershipForActor(actor: Principal, input: MembershipCommand) {

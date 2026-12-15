@@ -6,10 +6,8 @@ import { lineRegistrationStore } from '../../../infrastructure/persistence/accou
 import { loginChannelId } from '../../../infrastructure/integrations/line/login/config.server.ts'
 import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
 import { verifyRuntimeBotDestination } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
-import {
-  object,
-  type WebhookBatch,
-} from '../../../infrastructure/integrations/line/messaging/webhook/payload.ts'
+import { object } from '../../../infrastructure/integrations/line/messaging/webhook/payload.ts'
+import type { WebhookBatch } from '../../../infrastructure/integrations/line/messaging/webhook/payload.ts'
 
 const replies = {
   name: '請輸入顯示名稱（1–50 字）。10 分鐘內完成，或輸入「取消」。',
@@ -24,15 +22,15 @@ const replies = {
 }
 
 // Old confirmation buttons must never bypass username selection.
-export function lineAccountRegistration(): ChatEntry[] {
+export function lineAccountRegistration(): Array<ChatEntry> {
   return [
     {
       inlineReply: true,
       postback: 'account.register',
       conversations: ['user'],
       publicReply: '請輸入「註冊」。',
-      async privatePostback() {
-        return '請輸入「註冊」。'
+      privatePostback() {
+        return Promise.resolve('請輸入「註冊」。')
       },
     },
   ]

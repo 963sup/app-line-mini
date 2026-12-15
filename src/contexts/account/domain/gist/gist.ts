@@ -8,10 +8,10 @@ export type GistMutation =
 export type GistDecision =
   | { status: 'not-found' }
   | { status: 'conflict'; message: string }
-  | { status: 'ok'; id: string; gists: Gist[] }
+  | { status: 'ok'; id: string; gists: Array<Gist> }
 
 /** 私人項目僅對擁有者顯示，兩種視角均按最近異動排列。 */
-export function visibleGists(gists: Gist[], owner: string, subject: string) {
+export function visibleGists(gists: Array<Gist>, owner: string, subject: string) {
   return gists
     .filter((gist) => owner === subject || gist.public)
     .sort((a, b) => b.updatedAt - a.updatedAt)
@@ -19,7 +19,7 @@ export function visibleGists(gists: Gist[], owner: string, subject: string) {
 
 /** 在同一份帳戶快照判定容量與版本；拒絕時不產生待保存資料。 */
 export function changeGist(
-  gists: Gist[],
+  gists: Array<Gist>,
   command: GistMutation,
   newId: () => string,
   now: () => number,

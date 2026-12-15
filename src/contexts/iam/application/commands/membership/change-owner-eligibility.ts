@@ -1,7 +1,5 @@
-import {
-  changeEligibility,
-  type EligibilityAction,
-} from '../../../domain/membership/owner-eligibility.ts'
+import { changeEligibility } from '../../../domain/membership/owner-eligibility.ts'
+import type { EligibilityAction } from '../../../domain/membership/owner-eligibility.ts'
 import type { ChangeEligibility } from '../../ports/out/membership/change-owner-eligibility.ts'
 
 export type EligibilityCommand = {

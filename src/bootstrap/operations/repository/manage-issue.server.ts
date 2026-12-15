@@ -9,10 +9,10 @@ import {
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
 import {
-  manageIssueAndNotify,
   editIssue,
-  type ManageIssueCommand,
+  manageIssueAndNotify,
 } from '../../../contexts/repository/contracts/application.ts'
+import type { ManageIssueCommand } from '../../../contexts/repository/contracts/application.ts'
 import type { RepositoryEventBus } from '../../../contexts/repository/contracts/index.ts'
 import { findRepositoryIssueId } from './collaboration.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'

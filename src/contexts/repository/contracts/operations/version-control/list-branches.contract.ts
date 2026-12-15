@@ -1,5 +1,6 @@
 import * as v from 'valibot'
-import { resource, failure, branchSchema } from './version-resource-schema.ts'
+import { branchSchema, failure, resource } from './version-resource-schema.ts'
+
 export const contract = {
   operationId: 'repository.branch.list',
   authentication: 'required',

@@ -10,7 +10,7 @@ const approve = { type: 'approve' } as const
 const pending = changeVerification(undefined, target, owner, 'case1', submit)
 assert.ok(pending)
 
-test('送件、獨立核准、重讀及改版後重新申請', () => {
+void test('送件、獨立核准、重讀及改版後重新申請', () => {
   const approved = changeVerification(pending, target, reviewer, 'case1', approve)
   assert.ok(approved)
   assert.deepEqual(approved, {
@@ -29,7 +29,7 @@ test('送件、獨立核准、重讀及改版後重新申請', () => {
   assert.equal(pending.status, 'pending')
 })
 
-test('未授權、迴避、撤權與過期意圖均不產生轉移', () => {
+void test('未授權、迴避、撤權與過期意圖均不產生轉移', () => {
   assert.equal(changeVerification(undefined, target, reviewer, 'case1', submit), null)
   assert.equal(changeVerification(pending, target, owner, 'case2', submit), null)
   assert.equal(changeVerification(pending, target, reviewer, 'case1', { type: 'withdraw' }), null)
@@ -57,7 +57,7 @@ test('未授權、迴避、撤權與過期意圖均不產生轉移', () => {
   assert.equal(verificationApplies(pending, target), false)
 })
 
-test('駁回需理由，修正另案，舊案決策不能命中新案，現任 Owner 可撤回', () => {
+void test('駁回需理由，修正另案，舊案決策不能命中新案，現任 Owner 可撤回', () => {
   assert.equal(
     changeVerification(pending, target, reviewer, 'case1', { type: 'reject', reason: ' ' }),
     null,

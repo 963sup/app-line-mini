@@ -1,9 +1,5 @@
-import {
-  distanceInKm,
-  sitePoint,
-  forecastCounty,
-  type RepositorySite,
-} from '../../../domain/location/location.ts'
+import { distanceInKm, forecastCounty, sitePoint } from '../../../domain/location/location.ts'
+import type { RepositorySite } from '../../../domain/location/location.ts'
 
 type Target = { ownerId: string; repositoryId: string }
 type LocationRequest = Target & { destination?: Target }
@@ -17,7 +13,7 @@ type Period = {
 }
 type LocationResult =
   | { status: 'not-found' | 'invalid' | 'unlocated' | 'unavailable' }
-  | { status: 'forecast'; county: string; periods: Period[] }
+  | { status: 'forecast'; county: string; periods: Array<Period> }
   | { status: 'distance'; km: number; map?: string }
 
 type Point = [number, number]
@@ -28,10 +24,10 @@ export async function readLocation(
   subject: string,
   input: LocationRequest,
   ports: {
-    sites: (subject: string, ids: string[]) => Promise<ReadonlyMap<string, Site>>
+    sites: (subject: string, ids: Array<string>) => Promise<ReadonlyMap<string, Site>>
     geocode: (address: string) => Promise<Point | undefined>
-    reverse: (point: Point) => Promise<string[]>
-    forecast: (county: string) => Promise<Period[]>
+    reverse: (point: Point) => Promise<Array<string>>
+    forecast: (county: string) => Promise<Array<Period>>
     map: (a: Point, b: Point) => Promise<string>
   },
 ): Promise<LocationResult> {

@@ -1,6 +1,6 @@
 import type { TeamSummary } from '../../../../contexts/account/contracts/client.ts'
 
-export function teamOptionLabels(teams: TeamSummary[]) {
+export function teamOptionLabels(teams: Array<TeamSummary>) {
   const byId = new Map(teams.map((team) => [team.id, team]))
   const names = new Map<string, number>()
   for (const team of teams) names.set(team.name, (names.get(team.name) ?? 0) + 1)

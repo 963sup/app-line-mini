@@ -2,12 +2,12 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { applyPointsDelta } from '../../domain/account/points-account.ts'
 import {
-  recordPointsTransaction,
   matchesPointsIntent,
+  recordPointsTransaction,
 } from '../../domain/transaction/points-transaction.ts'
 
 /** Verify pure ledger transitions without persistence or framework dependencies. */
-test('積分只允許非負安全整數與單調交易序號', () => {
+void test('積分只允許非負安全整數與單調交易序號', () => {
   const account = { enterpriseId: 'enterprise:a', userId: 'member', balance: 10, version: 1 }
   assert.equal(applyPointsDelta(account, -11), undefined)
   assert.equal(applyPointsDelta(account, 0), undefined)
@@ -17,7 +17,7 @@ test('積分只允許非負安全整數與單調交易序號', () => {
   assert.deepEqual(applyPointsDelta(account, -10), { ...account, balance: 0, version: 2 })
 })
 
-test('完整沖銷只能引用同一帳戶的原交易，重送需比對內容與操作者', () => {
+void test('完整沖銷只能引用同一帳戶的原交易，重送需比對內容與操作者', () => {
   const account = { enterpriseId: 'enterprise:a', userId: 'member', balance: 0, version: 0 }
   const grant = { action: 'grant', amount: 100, reason: 'work', requestId: 'request' } as const
   const next = recordPointsTransaction(account, grant, 'owner', 'original', 1)

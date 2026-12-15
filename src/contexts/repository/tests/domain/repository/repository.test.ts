@@ -2,19 +2,19 @@ import { repositoryAddress } from '../../../domain/location/address.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  canDiscardInitialVersionHistory,
   commitToBranch,
   initialVersionState,
-  canDiscardInitialVersionHistory,
 } from '../../../domain/repository/version-state.ts'
 import {
   createRepository,
   repositoryReference,
   validRepositoryCreation,
-  type RepositoryOwner,
 } from '../../../domain/repository/repository.ts'
+import type { RepositoryOwner } from '../../../domain/repository/repository.ts'
 
 for (const kind of ['User', 'Organization'] as const) {
-  test(`a ${kind} account can own a repository`, () => {
+  void test(`a ${kind} account can own a repository`, () => {
     const creation = createRepository(
       { id: 'repo-1', name: ' Demo ', owner: { id: 'owner-1', kind } },
       'creator',
@@ -29,7 +29,7 @@ for (const kind of ['User', 'Organization'] as const) {
   })
 }
 
-test('an Enterprise account cannot own a repository', () => {
+void test('an Enterprise account cannot own a repository', () => {
   assert.throws(
     () =>
       repositoryReference('repo-1', 'Demo', {
@@ -40,7 +40,7 @@ test('an Enterprise account cannot own a repository', () => {
   )
 })
 
-test('repository ID, name and owner ID are required', () => {
+void test('repository ID, name and owner ID are required', () => {
   for (const [id, name, ownerId] of [
     [' ', 'Demo', 'owner'],
     ['repo', ' ', 'owner'],
@@ -50,14 +50,14 @@ test('repository ID, name and owner ID are required', () => {
   }
 })
 
-test('地址允許自由格式，只有明確傳入 null 才能清除', () => {
+void test('地址允許自由格式，只有明確傳入 null 才能清除', () => {
   assert.equal(repositoryAddress('  12 Main St, Apt 3  '), '12 Main St, Apt 3')
   assert.equal(repositoryAddress(null), null)
   for (const value of [undefined, ' ', 42, '路'.repeat(513)])
     assert.throws(() => repositoryAddress(value))
 })
 
-test('only an untouched automatically provisioned empty root can be discarded', () => {
+void test('only an untouched automatically provisioned empty root can be discarded', () => {
   const facts = { id: 'root', at: 1 }
   const result = commitToBranch(initialVersionState('repo', 'actor', 1)!, 'main', null, null, {
     ...facts,
@@ -84,7 +84,7 @@ test('only an untouched automatically provisioned empty root can be discarded', 
   assert.equal(initialVersionState('repo', '', facts.at), undefined)
 })
 
-test('the first content commit creates one main HEAD with no parent or synthetic history', () => {
+void test('the first content commit creates one main HEAD with no parent or synthetic history', () => {
   const result = commitToBranch(
     initialVersionState('repo', 'actor', 1)!,
     'main',
@@ -112,7 +112,7 @@ test('the first content commit creates one main HEAD with no parent or synthetic
   assert.equal(canDiscardInitialVersionHistory(initial), false)
 })
 
-test('initial branch exists without a commit and its identity survives the first push', () => {
+void test('initial branch exists without a commit and its identity survives the first push', () => {
   const state = initialVersionState('repo', 'creator', 1)!
   assert.equal(state.defaultBranch, 'main')
   assert.deepEqual(state.commits, [])
@@ -161,7 +161,7 @@ test('initial branch exists without a commit and its identity survives the first
   assert.deepEqual(next.state.branches[0], { ...state.branches[0], headCommitId: 'second' })
 })
 
-test('creation rejects absent or mismatched default branches and invalid history', () => {
+void test('creation rejects absent or mismatched default branches and invalid history', () => {
   const creation = createRepository(
     { id: 'repo', name: 'Repo', owner: { id: 'actor', kind: 'User' } },
     'actor',

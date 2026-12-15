@@ -1,4 +1,5 @@
 import { internalClosureWorkflow } from './automations.ts'
+
 export type RunMetric = {
   workflow: string
   occurredAt: number
@@ -8,7 +9,7 @@ export type RunMetric = {
 export { internalClosureWorkflow }
 
 /** Internal subscriber receipt metrics are not a runner/job execution ledger. */
-export function summarizeRunMetrics(runs: readonly RunMetric[], pending: number, now: number) {
+export function summarizeRunMetrics(runs: ReadonlyArray<RunMetric>, pending: number, now: number) {
   const start = now - 7 * 86_400_000
   const selected = runs.filter(
     (run) =>

@@ -1,9 +1,10 @@
 import type { ConversationEvent } from '../../../../../contexts/content/contracts/index.ts'
-import { object, type WebhookBatch } from '../webhook/payload.ts'
+import { object } from '../webhook/payload.ts'
+import type { WebhookBatch } from '../webhook/payload.ts'
 
 /** 收集入口使用驗簽後的事件；群組命令仍使用原有的標註過濾。 */
 export function conversationEvents(payload: WebhookBatch) {
-  const events: { groupId: string; event: ConversationEvent }[] = []
+  const events: Array<{ groupId: string; event: ConversationEvent }> = []
   for (const entry of payload.events) {
     if (entry.mode !== 'active' || !object(entry.source) || entry.source.type !== 'group') continue
     const { groupId, userId } = entry.source

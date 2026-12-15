@@ -2,7 +2,7 @@
 export async function readBoundedBody(request: Pick<Request, 'body'>, limit = 4.5 * 1024 * 1024) {
   if (!request.body) return Buffer.alloc(0)
   const reader = request.body.getReader()
-  const chunks: Uint8Array[] = []
+  const chunks: Array<Uint8Array> = []
   let length = 0
   try {
     for (;;) {

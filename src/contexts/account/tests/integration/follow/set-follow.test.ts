@@ -7,7 +7,7 @@ import {
 } from '../../../../../infrastructure/persistence/account/firestore/follow.server.ts'
 import { setFollow } from '../../../application/commands/follow/set-follow.ts'
 
-test('使用者公開欄位、方向、並行去重及刪除清理', async (t) => {
+void test('使用者公開欄位、方向、並行去重及刪除清理', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/u').set({ displayName: '甲', privateValue: 'private-a' })
   await db.doc('users/v').set({ displayName: '乙', privateValue: 'private-b' })
@@ -42,7 +42,7 @@ test('使用者公開欄位、方向、並行去重及刪除清理', async (t) =
   assert.deepEqual((await read('u', 'following'))?.people, [])
 })
 
-test('個人狀態只向目前同組織的成員顯示，並在到期後從讀取結果移除', async (t) => {
+void test('個人狀態只向目前同組織的成員顯示，並在到期後從讀取結果移除', async (t) => {
   const db = firestoreTest(t)
   const organizationId = 'organization:00000000-0000-0000-0000-000000000001'
   const organization = db.doc('accounts/' + organizationId)

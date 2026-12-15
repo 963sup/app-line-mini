@@ -4,9 +4,12 @@ import { json } from '@tanstack/highlight/languages/json'
 import { shell } from '@tanstack/highlight/languages/shell'
 import { ts } from '@tanstack/highlight/languages/ts'
 import { createTanStackMarkdownHighlighter } from '@tanstack/highlight/markdown'
-import { lazy, Suspense } from 'react'
+import { Suspense, lazy } from 'react'
+
 const Markdown = lazy(() =>
-  import('@tanstack/markdown/react').then(({ Markdown }) => ({ default: Markdown })),
+  import('@tanstack/markdown/react').then(({ Markdown: MarkdownComponent }) => ({
+    default: MarkdownComponent,
+  })),
 )
 const highlight = createTanStackMarkdownHighlighter(
   createHighlighter({ languages: [js, ts, json, shell] }),

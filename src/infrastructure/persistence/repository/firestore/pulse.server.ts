@@ -11,7 +11,7 @@ export function withRepositoryPulseFacts<T>(
   repositoryId: string,
   read: (
     access: Awaited<ReturnType<ReturnType<RepositoryProvider>['permission']>>,
-    events: (from: number, until: number) => Promise<RepositoryEvent[]>,
+    events: (from: number, until: number) => Promise<Array<RepositoryEvent>>,
   ) => Promise<T>,
 ) {
   return runFirestoreTransaction(

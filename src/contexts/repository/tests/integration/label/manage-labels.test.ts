@@ -5,7 +5,7 @@ import { firestoreIssues } from '../../../../../bootstrap/dependencies/repositor
 import { firestoreClassifications } from '../../../../../bootstrap/dependencies/repository/firestore/classifications.server.ts'
 import { manageLabels } from '../../../application/commands/label/manage-labels.ts'
 
-test('標籤改名保留指派，刪除與撤權後無投影', async (t) => {
+void test('標籤改名保留指派，刪除與撤權後無投影', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   const scope = { repositoryId: 'r', ownerId: 'organization:a', subject: 'u', ownerVersion: 1 }
@@ -50,7 +50,7 @@ test('標籤改名保留指派，刪除與撤權後無投影', async (t) => {
         save({ action: 'delete', id, version: 2 }),
         save({ action: 'delete', id, version: 2 }),
       ])
-    ).sort(),
+    ).sort((left, right) => Number(left) - Number(right)),
     [false, true],
   )
   assert.deepEqual(await read({ kind: 'issue', id: 'i' }), [])

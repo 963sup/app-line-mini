@@ -17,7 +17,8 @@ export const listen: Listen = (source, emit) => {
   }
   async function follow(delay = 1000) {
     try {
-      while (!signal.aborted) {
+      const active = () => !signal.aborted
+      while (active()) {
         const result = await run({ data: { ...source, since }, signal })
         if (signal.aborted) return
         if (result.status !== 'ok') {

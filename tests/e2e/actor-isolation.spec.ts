@@ -15,11 +15,11 @@ test(
     const origin = new URL(baseURL!).origin
     const headers = { origin }
     const developer = await loginThroughWorkspace(page, origin)
-    expect(developer).toBe(actorScope[0]!.accountId)
-    const sameActor = await loginWithLine(request, origin, actorScope[0]!.token)
+    expect(developer).toBe(actorScope[0].accountId)
+    const sameActor = await loginWithLine(request, origin, actorScope[0].token)
     expect(sameActor).toBe(developer)
-    const owner = await loginWithLine(request, origin, actorScope[1]!.token)
-    expect(owner).toBe(actorScope[1]!.accountId)
+    const owner = await loginWithLine(request, origin, actorScope[1].token)
+    expect(owner).toBe(actorScope[1].accountId)
     expect(owner).not.toBe(developer)
 
     const created = await page.request.post('/api/repository/', {
@@ -36,8 +36,8 @@ test(
     const [outside] = await provisionScopedActors(
       crypto.randomUUID().replaceAll('-', '').slice(0, 28),
     )
-    expect(await loginWithLine(request, origin, outside!.token)).toBe(outside!.accountId)
-    expect(outside!.accountId).not.toBe(developer)
+    expect(await loginWithLine(request, origin, outside.token)).toBe(outside.accountId)
+    expect(outside.accountId).not.toBe(developer)
     const denied = await request.get(path)
     if (denied.ok()) {
       expect((await denied.json()).repositories).not.toContainEqual(

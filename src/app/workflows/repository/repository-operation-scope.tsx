@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useRepositoryList } from '../../features/repository'
 import { failureText } from '../../feedback/failure-text'
@@ -23,7 +24,7 @@ export function RepositoryOperationScope({
   render,
 }: {
   subject: string
-  owners: readonly Owner[]
+  owners: ReadonlyArray<Owner>
   defaultOwner: string
   /** Optional deep-linked Repository; it is resolved against the current directory. */
   defaultRepository?: string

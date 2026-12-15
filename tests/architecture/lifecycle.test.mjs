@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import test from 'node:test'
 
-test('建立上下文、替換輸出 adapter，並驗證公開契約演進的影響', (t) => {
+void test('建立上下文、替換輸出 adapter，並驗證公開契約演進的影響', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'ddd-lifecycle-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const save = (path, content) => {

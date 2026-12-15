@@ -3,29 +3,29 @@ import test from 'node:test'
 import { lineShareUrl } from '../../src/infrastructure/integrations/line/mini-app/sharing.ts'
 import { sendToChat, shareText } from '../../src/infrastructure/integrations/line/index.ts'
 
-test('report sharing only when the picker confirms success', async () => {
+void test('report sharing only when the picker confirms success', async () => {
   assert.equal(await shareText({ isApiAvailable: () => false }, '測試'), 'unavailable')
   const picker = (result) => ({
     isApiAvailable: () => true,
-    shareTargetPicker: async () => result,
+    shareTargetPicker: () => Promise.resolve(result),
   })
   assert.equal(await shareText(picker(undefined), '測試'), 'unconfirmed')
   assert.equal(await shareText(picker({ status: 'success' }), '測試'), 'sent')
 })
 
-test('聊天室送訊依 scope 與聊天環境判斷，保留非權限錯誤', async () => {
+void test('聊天室送訊依 scope 與聊天環境判斷，保留非權限錯誤', async () => {
   const messages = [{ type: 'text', text: '測試' }]
   const sdk = {
     isInClient: () => true,
     isLoggedIn: () => true,
     getContext: () => ({ type: 'utou' }),
-    permission: { query: async () => ({ state: 'granted' }) },
-    sendMessages: async (sent) => assert.deepEqual(sent, messages),
+    permission: { query: () => Promise.resolve({ state: 'granted' }) },
+    sendMessages: (sent) => Promise.try(() => assert.deepEqual(sent, messages)),
   }
   assert.equal(await sendToChat(sdk, messages), 'sent')
   for (const change of [
     { getContext: () => ({ type: 'external' }) },
-    { permission: { query: async () => ({ state: 'prompt' }) } },
+    { permission: { query: () => Promise.resolve({ state: 'prompt' }) } },
   ]) {
     assert.equal(
       await sendToChat({ ...sdk, ...change, sendMessages: assert.fail }, messages),
@@ -37,9 +37,7 @@ test('聊天室送訊依 scope 與聊天環境判斷，保留非權限錯誤', a
     sendToChat(
       {
         ...sdk,
-        sendMessages: async () => {
-          throw failure
-        },
+        sendMessages: () => Promise.reject(failure),
       },
       messages,
     ),
@@ -47,7 +45,7 @@ test('聊天室送訊依 scope 與聊天環境判斷，保留非權限錯誤', a
   )
 })
 
-test('LINE composer receives a single encoded message and picker failure does not resend', async () => {
+void test('LINE composer receives a single encoded message and picker failure does not resend', async () => {
   const text = 'https://miniapp.line.me/example/acme/teams/dev_ops'
   const message = '開發 & #1 + ' + text
   const url = new URL(lineShareUrl(message))
@@ -60,9 +58,9 @@ test('LINE composer receives a single encoded message and picker failure does no
     shareText(
       {
         isApiAvailable: () => true,
-        shareTargetPicker: async (payload) => {
+        shareTargetPicker: (payload) => {
           calls.push(payload)
-          throw error
+          return Promise.reject(error)
         },
       },
       text,

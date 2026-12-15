@@ -45,9 +45,9 @@ export type LineBindingInput = { resource: ResourceScope } & (
 
 export type LineBindingView = Pick<GroupBinding, 'groupId' | 'state'> & {
   present: boolean
-  capabilities: LineCapability[]
+  capabilities: Array<LineCapability>
 }
 export type LineBindingSettings = {
-  bindings: LineBindingView[]
-  available: LineCapability[]
+  bindings: Array<LineBindingView>
+  available: Array<LineCapability>
 }

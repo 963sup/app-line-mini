@@ -6,8 +6,8 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 
 export function firestoreSlugs(scope: TransactionScope): SlugStore {
   const { db, transaction } = firestoreTransaction(scope)
-  const ref = (...parts: string[]) => db.collection('accountSlugs').doc(stableTupleKey(parts))
-  const read = async (...parts: string[]) => (await transaction.get(ref(...parts))).data()
+  const ref = (...parts: Array<string>) => db.collection('accountSlugs').doc(stableTupleKey(parts))
+  const read = async (...parts: Array<string>) => (await transaction.get(ref(...parts))).data()
   return {
     async binding(key) {
       const row = await read('binding', key)

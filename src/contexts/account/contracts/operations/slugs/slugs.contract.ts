@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import { inputs, schema } from './slugs.input.ts'
+
 const output = v.union([
   v.object({
     status: v.literal('ok'),

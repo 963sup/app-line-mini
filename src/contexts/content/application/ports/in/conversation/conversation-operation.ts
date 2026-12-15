@@ -11,7 +11,7 @@ export type ConversationInput = {
       action: 'conversation-enable'
       membersNotifiedAndAuthorized: true
       notice: string
-      authors: string[]
+      authors: Array<string>
       retentionHours: number
       candidateTimeZone?: string
       includeMediaInAnswers?: boolean

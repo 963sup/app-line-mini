@@ -5,7 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { contract } from '../../../contracts/operations/location/read-location.contract.ts'
 import { contract as manage } from '../../../contracts/operations/repository/manage-repository.contract.ts'
 import { readLocation } from '../../../application/queries/location/read-location.ts'
-import { forecastCounty, sitePoint, distanceInKm } from '../../../domain/location/location.ts'
+import { distanceInKm, forecastCounty, sitePoint } from '../../../domain/location/location.ts'
 import { readLocationForActor } from '../../../../../bootstrap/operations/repository/location/read-location.server.ts'
 
 const input = { subject: 'actor', ownerId: 'owner', repositoryId: randomUUID() }
@@ -15,20 +15,19 @@ const sites = new Map([
   [destination.repositoryId, { ownerId: 'other', address: '宜蘭縣', addressCenter: '26,121' }],
 ])
 const ports = {
-  sites: async () => sites,
-  geocode: async () => {
-    throw Error('Unexpected lookup')
+  sites: () => Promise.resolve(sites),
+  geocode: () => {
+    return Promise.reject(Error('Unexpected lookup'))
   },
-  reverse: async () => ['臺北市'],
-  forecast: async (county: string) => [
-    { start: '6', end: '12', weather: county, rain: '10', min: '20', max: '25' },
-  ],
-  map: async () => {
-    throw Error('map offline')
+  reverse: () => Promise.resolve(['臺北市']),
+  forecast: (county: string) =>
+    Promise.resolve([{ start: '6', end: '12', weather: county, rain: '10', min: '20', max: '25' }]),
+  map: () => {
+    return Promise.reject(Error('map offline'))
   },
 }
 
-test('確認座標獨立於半徑，舊座標地址可沿用，無效中心不得繞過圍籬', () => {
+void test('確認座標獨立於半徑，舊座標地址可沿用，無效中心不得繞過圍籬', () => {
   const command = {
     action: 'set-address',
     id: input.repositoryId,
@@ -52,7 +51,7 @@ test('確認座標獨立於半徑，舊座標地址可沿用，無效中心不�
   assert.ok(Math.abs(distanceInKm([-15.3848, 0], [15.3848, -180]) - 6371 * Math.PI) < 1e-6)
 })
 
-test('僅接受儲存庫識別，雙端讀權及歸屬重驗，地圖故障仍回傳距離', async () => {
+void test('僅接受儲存庫識別，雙端讀權及歸屬重驗，地圖故障仍回傳距離', async () => {
   assert.equal(v.safeParse(contract.input, { ...input, county: '臺北市' }).success, false)
   assert.equal(
     v.safeParse(contract.input, { ...input, destination: { ...destination, lat: 25 } }).success,
@@ -68,7 +67,7 @@ test('僅接受儲存庫識別，雙端讀權及歸屬重驗，地圖故障仍�
   assert.ok(result.status === 'distance' && !result.map && Math.abs(result.km - 111.195) < 0.001)
 })
 
-test('縣市依地址、經緯度判斷，無法定位時不套用預設值', async () => {
+void test('縣市依地址、經緯度判斷，無法定位時不套用預設值', async () => {
   assert.equal(forecastCounty(' 100 台灣台北市中正區'), '臺北市')
   assert.equal(forecastCounty('新竹縣竹北市'), '新竹縣')
   assert.equal(forecastCounty('新竹市東區'), '新竹市')
@@ -78,8 +77,9 @@ test('縣市依地址、經緯度判斷，無法定位時不套用預設值', as
   for (const names of [['台中市'], [], ['臺北市', '新北市']]) {
     const value = await readLocation('actor', input, {
       ...ports,
-      sites: async () => new Map([[input.repositoryId, { ownerId: 'owner', address: '24,120' }]]),
-      reverse: async () => names,
+      sites: () =>
+        Promise.try(() => new Map([[input.repositoryId, { ownerId: 'owner', address: '24,120' }]])),
+      reverse: () => Promise.resolve(names),
     })
     assert.equal(
       value.status === 'forecast' ? value.county : value.status,

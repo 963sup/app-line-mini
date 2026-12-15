@@ -2,13 +2,13 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import {
-  applyAssignment,
-  type ThreadState,
-  type ThreadAssignment,
-  type IssueMentionFact,
-  type CollaborationFact,
-  type CandidatePage,
+import { applyAssignment } from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  CandidatePage,
+  CollaborationFact,
+  IssueMentionFact,
+  ThreadAssignment,
+  ThreadState,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 
 function threadId(repositoryId: string, issueId: string, recipientId: string) {

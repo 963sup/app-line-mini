@@ -1,11 +1,13 @@
 import * as msg from '@/app/i18n/generated/messages.js'
 import { formatDateTime } from '@/app/i18n/formatting'
 import { CircleCheck, CircleDot, CircleSlash } from 'lucide-react'
-import { useCallback, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
 import type { Issue } from '../../../../contexts/repository/contracts/client'
+
 export const issueCloseLabels = {
   completed: msg.issue_completed,
   not_planned: msg.issue_not_planned,
@@ -24,7 +26,7 @@ export function IssueRows({
   isError,
   error,
 }: {
-  issues: Issue[]
+  issues: Array<Issue>
   showActivityDate: boolean
   renderIssueLink?: (number: number) => ReactNode
   actions: (issue: Issue) => ReactNode
@@ -39,7 +41,7 @@ export function IssueRows({
   const virtual = useVirtualizer({
     count: issues.length,
     getScrollElement: () => scrollRef.current,
-    getItemKey: useCallback((index: number) => issues[index]!.id, [issues]),
+    getItemKey: useCallback((index: number) => issues[index].id, [issues]),
     estimateSize: () => 76,
     overscan: 6,
     enabled: windowed,
@@ -64,7 +66,7 @@ export function IssueRows({
           {(virtualRows ?? issues).map((_, position) => {
             const item = virtualRows?.[position]
             const index = item?.index ?? position
-            const issue = issues[index]!
+            const issue = issues[index]
             const expanded = issue.id === expandedIssueId
             const status = issue.closeReason ? issueCloseLabels[issue.closeReason]() : msg.open()
             const StatusIcon = !issue.closeReason

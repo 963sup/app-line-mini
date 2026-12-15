@@ -1,7 +1,7 @@
 import * as msg from '@/app/i18n/generated/messages.js'
 import {
-  CircleDot,
   CircleCheck,
+  CircleDot,
   FolderGit2,
   MessageSquare,
   PanelsTopLeft,

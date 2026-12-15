@@ -8,13 +8,15 @@ import {
   readFirestoreSnapshot,
 } from '../../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { firestoreRepositoryContentPage } from '../../../../../bootstrap/dependencies/repository/firestore/resource-page.server.ts'
-import { readPublishedDiscussionAnnouncement } from '../../../../../bootstrap/dependencies/repository/firestore/discussions.server.ts'
+import {
+  firestoreDiscussions,
+  readPublishedDiscussionAnnouncement,
+} from '../../../../../bootstrap/dependencies/repository/firestore/discussions.server.ts'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreClassifications } from '../../../../../bootstrap/dependencies/repository/firestore/classifications.server.ts'
-import { firestoreDiscussions } from '../../../../../bootstrap/dependencies/repository/firestore/discussions.server.ts'
 import { manageDiscussions } from '../../../application/commands/discussion/manage-discussions.ts'
 
-test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) => {
+void test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   const scope = { repositoryId: 'r', ownerId: 'organization:a', subject: 'u', ownerVersion: 1 }
@@ -133,9 +135,9 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   const savedReply = detail?.comments.find((row) => row.id === 'reply')
   assert.equal(savedReply?.parentId, 'c')
   assert.equal(savedComment?.authorId, 'm')
-  assert.equal(savedReply?.authorId, 'm')
-  assert.equal(typeof savedComment?.createdAt, 'number')
-  assert.equal(typeof savedReply?.createdAt, 'number')
+  assert.equal(savedReply.authorId, 'm')
+  assert.equal(typeof savedComment.createdAt, 'number')
+  assert.equal(typeof savedReply.createdAt, 'number')
   assert.ok(await member(reply))
   assert.deepEqual(
     (await read.detail(1))?.comments.find((row) => row.id === 'reply'),
@@ -144,7 +146,12 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   const answer = { action: 'answer' as const, discussionId: 'd', version: 1, commentId: 'c' }
   assert.equal(await admin({ ...answer, commentId: 'c2' }), false)
   assert.equal(await admin({ ...answer, commentId: 'c2', discussionId: 'd2' }), false)
-  assert.deepEqual((await Promise.all([admin(answer), admin(answer)])).sort(), [false, true])
+  assert.deepEqual(
+    (await Promise.all([admin(answer), admin(answer)])).sort((left, right) =>
+      left < right ? -1 : left > right ? 1 : 0,
+    ),
+    [false, true],
+  )
   assert.equal((await read.detail(1))?.answerId, 'c')
   const edit = {
     action: 'edit-comment' as const,
@@ -171,24 +178,26 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   )
   const moderated = (await read.detail(2))?.comments.find((row) => row.id === 'c2')
   assert.equal(moderated?.moderated, true)
-  assert.equal(moderated?.deletedBy, 'u')
-  assert.equal(moderated?.body, '')
-  assert.deepEqual(moderated?.history, [])
+  assert.equal(moderated.deletedBy, 'u')
+  assert.equal(moderated.body, '')
+  assert.deepEqual(moderated.history, [])
   assert.equal(await admin({ ...edit, commentId: 'reply' }), false)
   const editReply = { ...edit, commentId: 'reply' }
   assert.deepEqual(
-    (await Promise.all([member(editReply), member({ ...editReply, body: 'Competing' })])).sort(),
+    (await Promise.all([member(editReply), member({ ...editReply, body: 'Competing' })])).sort(
+      (left, right) => (left < right ? -1 : left > right ? 1 : 0),
+    ),
     [false, true],
   )
   const revised = (await read.detail(1))?.comments.find((row) => row.id === 'reply')
   assert.equal(revised?.version, 2)
-  assert.equal(revised?.createdAt, savedReply?.createdAt)
-  assert.equal(revised?.parentId, 'c')
-  assert.deepEqual(revised?.mentionedUserIds, [])
-  assert.equal(revised?.history?.length, 1)
-  assert.equal(revised?.history?.[0]?.version, 1)
-  assert.equal(revised?.history?.[0]?.body, savedReply?.body)
-  assert.equal(revised?.history?.[0]?.replacedBy, 'm')
+  assert.equal(revised.createdAt, savedReply.createdAt)
+  assert.equal(revised.parentId, 'c')
+  assert.deepEqual(revised.mentionedUserIds, [])
+  assert.equal(revised.history?.length, 1)
+  assert.equal(revised.history[0].version, 1)
+  assert.equal(revised.history[0].body, savedReply.body)
+  assert.equal(revised.history[0].replacedBy, 'm')
   assert.ok(await member(reply))
   assert.deepEqual(
     (await read.detail(1))?.comments.find((row) => row.id === 'reply'),
@@ -203,11 +212,11 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.ok(await admin({ action: 'clear-answer', discussionId: 'd', version: 3 }))
   const cleared = await read.detail(1)
   assert.equal(cleared?.closed, true)
-  assert.equal(cleared?.answerId, null)
+  assert.equal(cleared.answerId, null)
   assert.ok(await admin({ ...answer, version: 4 }))
   const accepted = await read.detail(1)
   assert.equal(accepted?.closed, true)
-  assert.equal(accepted?.answerId, 'c')
+  assert.equal(accepted.answerId, 'c')
   assert.deepEqual(await root(), closedComment)
   assert.ok(await admin({ action: 'clear-answer', discussionId: 'd', version: 5 }))
   assert.ok(await admin({ action: 'reopen', discussionId: 'd', version: 6 }))
@@ -215,10 +224,10 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.ok(await member(remove))
   const deleted = (await read.detail(1))?.comments.find((row) => row.id === 'c')
   assert.equal(deleted?.deleted, true)
-  assert.equal(deleted?.body, '')
-  assert.equal(deleted?.version, 2)
-  assert.deepEqual(deleted?.reactions, [])
-  assert.deepEqual(deleted?.history, [])
+  assert.equal(deleted.body, '')
+  assert.equal(deleted.version, 2)
+  assert.deepEqual(deleted.reactions, [])
+  assert.deepEqual(deleted.history, [])
   assert.equal(await admin(add), false)
   assert.equal(await member(comment), false)
   assert.equal(await member({ ...reply, id: 'after-delete' }), false)
@@ -246,7 +255,7 @@ test('討論分類、回答歸屬、留言與狀態有各自約束', async (t) =
   assert.equal(await read.detail(1), undefined)
 })
 
-test('announcement category restricts publishing but permits ordinary authorized discussion', async (t) => {
+void test('announcement category restricts publishing but permits ordinary authorized discussion', async (t) => {
   const db = firestoreTest(t)
   const scope = { repositoryId: 'r', ownerId: 'organization:a', subject: 'u', ownerVersion: 1 }
   await db
@@ -344,7 +353,7 @@ test('announcement category restricts publishing but permits ordinary authorized
   assert.equal(await admin({ ...publish, id: 'new' }), false)
 })
 
-test('announcement revisions, recipient read receipts and withdrawal retain independent source semantics', async (t) => {
+void test('announcement revisions, recipient read receipts and withdrawal retain independent source semantics', async (t) => {
   const db = firestoreTest(t),
     work = firestoreUnitOfWork(db)
   const repositoryId = 'r',
@@ -416,10 +425,12 @@ test('announcement revisions, recipient read receipts and withdrawal retain inde
   }
   assert.equal(v.parse(manageContract.input, { ...scope, ...revision }).action, revision.action)
   assert.equal(await reader.submit(revision), false)
-  assert.deepEqual((await Promise.all([owner.submit(revision), owner.submit(revision)])).sort(), [
-    false,
-    true,
-  ])
+  assert.deepEqual(
+    (await Promise.all([owner.submit(revision), owner.submit(revision)])).sort((left, right) =>
+      left < right ? -1 : left > right ? 1 : 0,
+    ),
+    [false, true],
+  )
   assert.equal(await owner.submit(publish), true)
   assert.equal((await reader.reader.detail(1))?.body, 'Second')
   assert.equal((await reader.reader.detail(1))?.version, 3)

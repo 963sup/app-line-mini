@@ -3,8 +3,7 @@ import { runFirestoreTransaction } from '../../../integrations/firebase-admin/fi
 import type { RepositoryProvider } from './repository.server.ts'
 
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import type { StarReader } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { SetStar } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { SetStar, StarReader } from '../../../../contexts/repository/contracts/persistence.ts'
 
 function repositoryStars(db: Firestore) {
   return db.collection('repositoryStars')
@@ -74,7 +73,7 @@ export function repositoryRows(
         'activity',
       )
       const ids = visible.filter((repo) => !repo.summaryOnly).map((repo) => repo.id)
-      const days = new Map<string, number[]>()
+      const days = new Map<string, Array<number>>()
       const starred = new Set<string>()
       for (let offset = 0; offset < ids.length; offset += 30) {
         const batch = ids.slice(offset, offset + 30)
@@ -126,7 +125,7 @@ export async function prepareStarRemoval(db: Firestore, transaction: Transaction
 
 export function firestoreStars(
   firestoreRepositories: RepositoryProvider,
-  latestFilenames: (db: Firestore) => (tx: Transaction, id: string) => Promise<string[]>,
+  latestFilenames: (db: Firestore) => (tx: Transaction, id: string) => Promise<Array<string>>,
   db: Firestore,
   subject: string,
   profileId = subject,
@@ -188,7 +187,7 @@ export function firestoreStars(
                 archived: !!row.archived,
                 starredAt: edge.createTime.toMillis(),
                 count: count.data().count,
-                lists: profileId === subject ? ((edge.get('lists') ?? []) as string[]) : [],
+                lists: profileId === subject ? ((edge.get('lists') ?? []) as Array<string>) : [],
               })
             }
           }
@@ -223,12 +222,12 @@ export function firestoreStars(
       return true
     })
   const catalog = db.collection('repositoryStarLists').doc(subject)
-  async function lists(): Promise<string[]> {
+  async function lists(): Promise<Array<string>> {
     return (await catalog.get()).get('names') ?? []
   }
   async function updateList(name: string, repositoryId?: string, included = true) {
     return runFirestoreTransaction(db, async (transaction) => {
-      const names: string[] = (await transaction.get(catalog)).get('names') ?? []
+      const names: Array<string> = (await transaction.get(catalog)).get('names') ?? []
       if (!repositoryId) {
         if (!names.includes(name)) transaction.set(catalog, { names: [...names, name] })
         return true

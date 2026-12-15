@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  governedAccountKind,
   governanceCreationKind,
+  governedAccountKind,
   permitsGovernancePatch,
 } from '../../../domain/ownership/governed-account.ts'
 import { canEstablishEnterprise } from '../../../domain/organization/organization.ts'
-import { initialGovernance } from '../../../domain/ownership/ownership.ts'
-import { changeDirectOwners, preservesOwner } from '../../../domain/ownership/ownership.ts'
+import {
+  changeDirectOwners,
+  initialGovernance,
+  preservesOwner,
+} from '../../../domain/ownership/ownership.ts'
 
-test('直接 Owner 異動維持成員身分、移轉對象與最後 Owner 的語意', () => {
+void test('直接 Owner 異動維持成員身分、移轉對象與最後 Owner 的語意', () => {
   const facts = { members: ['a', 'b', 'c'], directOwners: ['a', 'c'] }
   assert.equal(changeDirectOwners(facts, 'grant', 'a', 'unknown'), null)
   assert.deepEqual(changeDirectOwners(facts, 'grant', 'a', 'a'), facts)
@@ -24,7 +27,7 @@ test('直接 Owner 異動維持成員身分、移轉對象與最後 Owner 的語
   assert.deepEqual(facts.directOwners, ['a', 'c'])
 })
 
-test('三種帳戶模型：User 不屬治理根，企業由獨立組織建立，組織專屬事實不寫入企業', () => {
+void test('三種帳戶模型：User 不屬治理根，企業由獨立組織建立，組織專屬事實不寫入企業', () => {
   const enterpriseId = 'enterprise:example'
   const organizationId = 'organization:example'
   const shared = initialGovernance('owner', 'Name')

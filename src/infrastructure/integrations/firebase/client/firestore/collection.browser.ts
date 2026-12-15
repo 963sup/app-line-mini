@@ -1,6 +1,7 @@
 import { isAuthoritativeSnapshot } from './snapshot-authority.ts'
 import { createCollection } from '@tanstack/react-db'
-import { onSnapshot, type Query, type QueryDocumentSnapshot } from 'firebase/firestore'
+import { onSnapshot } from 'firebase/firestore'
+import type { Query, QueryDocumentSnapshot } from 'firebase/firestore'
 
 export function firestoreCollection<T extends { id: string }>(
   query: Query,
@@ -20,8 +21,17 @@ export function firestoreCollection<T extends { id: string }>(
           failure = error
           begin()
           truncate({ markReady: false })
-          commit()
+          const reset = commit()
+          if (reset !== true) void reset.catch(fail)
           fail(error)
+        }
+        const apply = () => {
+          const receipt = commit()
+          if (receipt !== true)
+            void receipt.catch((error) => {
+              unsubscribe()
+              reject(error)
+            })
         }
         let initialized = false
         const unsubscribe = onSnapshot(
@@ -33,7 +43,7 @@ export function firestoreCollection<T extends { id: string }>(
               initialized = false
               begin()
               truncate({ markReady: false })
-              commit()
+              apply()
               return
             }
             try {
@@ -50,7 +60,7 @@ export function firestoreCollection<T extends { id: string }>(
               )
               begin()
               for (const operation of operations) write(operation)
-              commit()
+              apply()
               if (!initialized) markReady()
               initialized = true
             } catch (error) {

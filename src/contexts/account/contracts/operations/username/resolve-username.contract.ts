@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../../../core/resource/input.ts'
+
 export const contract = {
   operationId: 'account.username.resolve',
   authentication: 'required',

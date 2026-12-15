@@ -3,6 +3,7 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { firestoreStars } from '../../../dependencies/repository/firestore/stars.server.ts'
 import { setStar } from '../../../../contexts/repository/contracts/application.ts'
+
 export async function setStarForActor(
   actor: Principal,
   input: { subject: string; repositoryId: string; starred: boolean },

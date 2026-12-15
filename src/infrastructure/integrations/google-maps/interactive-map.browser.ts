@@ -2,12 +2,12 @@ import { clientEnv } from '../../../environments/client.browser'
 
 type Position = { lat: number; lng: number }
 type InteractiveMap = {
-  setCenter(position: Position): void
-  setZoom(zoom: number): void
-  addListener(
+  setCenter: (position: Position) => void
+  setZoom: (zoom: number) => void
+  addListener: (
     event: 'click',
-    callback: (event: { latLng?: { toJSON(): Position } }) => void,
-  ): { remove(): void }
+    callback: (event: { latLng?: { toJSON: () => Position } }) => void,
+  ) => { remove: () => void }
 }
 type MapsLibrary = {
   Circle: new (options: {
@@ -16,26 +16,28 @@ type MapsLibrary = {
     radius: number
     clickable: boolean
   }) => {
-    setMap(map: InteractiveMap | null): void
+    setMap: (map: InteractiveMap | null) => void
   }
   Map: new (element: HTMLElement, options: { center: Position; zoom: number }) => InteractiveMap
 }
 type MapsWindow = Window & {
   google?: {
     maps?: {
-      importLibrary(name: 'maps'): Promise<MapsLibrary>
-      importLibrary(name: 'geocoding'): Promise<{
-        Geocoder: new () => {
-          geocode(request: { address: string }): Promise<{
-            results: { geometry: { location: { toJSON(): Position } } }[]
-          }>
-        }
-      }>
-      importLibrary(name: 'marker'): Promise<{
-        Marker: new (options: { map: InteractiveMap; position: Position }) => {
-          setMap(map: InteractiveMap | null): void
-        }
-      }>
+      importLibrary: {
+        (name: 'maps'): Promise<MapsLibrary>
+        (name: 'geocoding'): Promise<{
+          Geocoder: new () => {
+            geocode: (request: { address: string }) => Promise<{
+              results: Array<{ geometry: { location: { toJSON: () => Position } } }>
+            }>
+          }
+        }>
+        (name: 'marker'): Promise<{
+          Marker: new (options: { map: InteractiveMap; position: Position }) => {
+            setMap: (map: InteractiveMap | null) => void
+          }
+        }>
+      }
     }
   }
 }

@@ -4,6 +4,13 @@ import {
   manageManualWorkflowForActor,
   readManualWorkflowForActor,
 } from '../../../../../bootstrap/operations/repository/index.server.ts'
+import { contract as dispatchWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/dispatch-workflow.contract.ts'
+import { contract as enableWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/enable-workflow.contract.ts'
+import { contract as disableWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/disable-workflow.contract.ts'
+import { contract as cancelWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/cancel-workflow.contract.ts'
+import { contract as rerunWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/rerun-workflow.contract.ts'
+import { contract as readContract } from '../../../../../contexts/repository/contracts/operations/actions/read-manual-workflow.contract.ts'
+
 type Resource = { ownerId: string; repositoryId: string }
 function bind(body: unknown, params: Resource & { runId?: string }, action: string) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw Error('invalid body')
@@ -13,7 +20,6 @@ function bind(body: unknown, params: Resource & { runId?: string }, action: stri
   return { ...fields, ...params, action }
 }
 
-import { contract as dispatchWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/dispatch-workflow.contract.ts'
 export function dispatchWorkflow({ request, params }: { request: Request; params: Resource }) {
   return contractJsonEndpoint(
     request,
@@ -24,7 +30,6 @@ export function dispatchWorkflow({ request, params }: { request: Request; params
   )
 }
 
-import { contract as enableWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/enable-workflow.contract.ts'
 export function enableWorkflow({ request, params }: { request: Request; params: Resource }) {
   return contractJsonEndpoint(
     request,
@@ -35,7 +40,6 @@ export function enableWorkflow({ request, params }: { request: Request; params: 
   )
 }
 
-import { contract as disableWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/disable-workflow.contract.ts'
 export function disableWorkflow({ request, params }: { request: Request; params: Resource }) {
   return contractJsonEndpoint(
     request,
@@ -46,7 +50,6 @@ export function disableWorkflow({ request, params }: { request: Request; params:
   )
 }
 
-import { contract as cancelWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/cancel-workflow.contract.ts'
 export function cancelWorkflow({
   request,
   params,
@@ -63,7 +66,6 @@ export function cancelWorkflow({
   )
 }
 
-import { contract as rerunWorkflowContract } from '../../../../../contexts/repository/contracts/operations/actions/rerun-workflow.contract.ts'
 export function rerunWorkflow({
   request,
   params,
@@ -80,7 +82,6 @@ export function rerunWorkflow({
   )
 }
 
-import { contract as readContract } from '../../../../../contexts/repository/contracts/operations/actions/read-manual-workflow.contract.ts'
 export function readWorkflow({ request, params }: { request: Request; params: Resource }) {
   return contractJsonEndpoint(
     request,

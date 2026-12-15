@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { ProjectSettingsPage } from './project-settings-page'
 
 export const Route = createFileRoute('/_mini-app/projects/$ownerId/$projectNumber/settings')({

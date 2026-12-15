@@ -1,9 +1,9 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
-import {
-  commentReactionKinds,
-  type CommentReaction,
-  type CommentReactionKind,
+import { commentReactionKinds } from '../../../contexts/repository/contracts/client'
+import type {
+  CommentReaction,
+  CommentReactionKind,
 } from '../../../contexts/repository/contracts/client'
 
 const labels: Record<CommentReactionKind, string> = {
@@ -41,7 +41,7 @@ export function CommentReactions({
   operationIds,
   onChange,
 }: {
-  reactions?: CommentReaction[]
+  reactions?: Array<CommentReaction>
   writable: boolean
   pending: boolean
   operationIds: { add: string; remove: string }

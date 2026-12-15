@@ -6,7 +6,7 @@ export async function browseResources(
   publicRepositories: (
     after: string | undefined,
     limit: number,
-  ) => Promise<{ id: string; ownerId: string; name: string }[]>,
+  ) => Promise<Array<{ id: string; ownerId: string; name: string }>>,
 ) {
   const page = await publicRepositories(after, pageSize + 1)
   const repositories = page.slice(0, pageSize).map(({ id, ownerId, name }) => ({

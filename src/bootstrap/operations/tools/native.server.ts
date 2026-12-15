@@ -29,7 +29,7 @@ export type NativeToolRow = {
 }
 
 type NativeToolsResult =
-  | { status: 'ok'; rows: NativeToolRow[]; nextCursor: string | null; canWrite: boolean }
+  | { status: 'ok'; rows: Array<NativeToolRow>; nextCursor: string | null; canWrite: boolean }
   | { status: 'ok' | 'invalid' | 'forbidden' | 'not-found' | 'conflict' | 'unauthenticated' }
 
 /** Compatibility transport for existing callers; source contexts own the operations. */
@@ -43,7 +43,7 @@ export async function nativeTools(
   const { action, kind, repositoryId } = input
   if (kind !== 'task') {
     if (repositoryId === undefined) return { status: 'not-found' }
-    if (kind !== 'announcement' && kind !== 'expense') return { status: 'invalid' }
+    if (!['announcement', 'expense'].includes(kind)) return { status: 'invalid' }
     if (kind === 'announcement') {
       if (action === 'list') return performAnnouncementList(actor, { ...input, repositoryId }, db)
       if (action === 'publish' || action === 'revise' || action === 'withdraw')

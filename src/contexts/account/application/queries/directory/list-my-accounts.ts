@@ -6,7 +6,7 @@ export async function listMyAccounts(
   subject: string,
   input: { accountId?: string; teamId?: string },
   directory: AccountDirectory,
-  listTeams: (subject: string, accountId: string) => Promise<TeamSummary[]>,
+  listTeams: (subject: string, accountId: string) => Promise<Array<TeamSummary>>,
 ) {
   const accounts = await directory(subject)
   if (input.accountId && !accounts.some((account) => account.id === input.accountId))

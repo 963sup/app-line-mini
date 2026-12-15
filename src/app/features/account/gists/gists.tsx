@@ -1,5 +1,7 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Code, Plus } from 'lucide-react'
 import { Badge } from '@/shadcn/components/ui/badge'
@@ -189,9 +191,9 @@ export function Gists({
                 event.preventDefault()
                 const fields = new FormData(event.currentTarget)
                 const values = {
-                  title: String(fields.get('title') ?? ''),
-                  filename: String(fields.get('filename') ?? ''),
-                  content: String(fields.get('content') ?? ''),
+                  title: formText(fields.get('title')),
+                  filename: formText(fields.get('filename')),
+                  content: formText(fields.get('content')),
                   public: fields.has('public'),
                 }
                 change.mutate(

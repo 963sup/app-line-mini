@@ -1,9 +1,10 @@
 import { matching } from '../../../../../core/query/title.ts'
+
 export type SearchScope = { subject: string; term: string; ownerId?: string }
 
 interface SearchSources {
-  memberships(subject: string): Promise<{ id: string; name: string }[]>
-  profiles(subject: string, term: string): Promise<{ id: string; displayName: string }[]>
+  memberships: (subject: string) => Promise<Array<{ id: string; name: string }>>
+  profiles: (subject: string, term: string) => Promise<Array<{ id: string; displayName: string }>>
 }
 export async function searchDirectory(
   { subject, term, ownerId }: SearchScope,

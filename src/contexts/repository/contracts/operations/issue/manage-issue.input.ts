@@ -2,7 +2,8 @@ import { issueText } from '../../../domain/issue/issue.ts'
 import { expectedActor, resourceFields } from '../../../../../core/resource/input.ts'
 import type { ManageIssueCommand } from '../../../application/commands/issue/manage-issue.ts'
 
-import { parseIssueResource, type IssueResource } from './issue-resource.ts'
+import { parseIssueResource } from './issue-resource.ts'
+import type { IssueResource } from './issue-resource.ts'
 
 export function parseManageIssueInput(
   input: unknown,

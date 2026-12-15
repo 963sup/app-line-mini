@@ -1,6 +1,8 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Textarea } from '@/shadcn/components/ui/textarea'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import {
   infiniteQueryOptions,
   useInfiniteQuery,
@@ -10,7 +12,8 @@ import {
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
-import { operateAnnouncement, type Command } from './operation'
+import { operateAnnouncement } from './operation'
+import type { Command } from './operation'
 
 type Scope = { subject: string; ownerId: string; repositoryId: string }
 type Write = Extract<Command, { action: 'publish' | 'revise' | 'withdraw' }>
@@ -44,7 +47,7 @@ export function RepositoryAnnouncements({
   onChanged,
 }: {
   scope: Scope
-  onChanged?(): Promise<void>
+  onChanged?: () => Promise<void>
 }) {
   const client = useQueryClient()
   const query = useRepositoryAnnouncements(scope)
@@ -74,8 +77,8 @@ export function RepositoryAnnouncements({
     const target = {
       ...scope,
       id: draft.id,
-      title: String(fields.get('title')).trim(),
-      body: String(fields.get('body')).trim(),
+      title: formText(fields.get('title')).trim(),
+      body: formText(fields.get('body')).trim(),
     }
     change.mutate(
       draft.version === undefined

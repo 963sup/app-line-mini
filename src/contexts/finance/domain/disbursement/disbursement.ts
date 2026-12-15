@@ -1,10 +1,5 @@
-import {
-  availableBudget,
-  isBudgetValid,
-  type Budget,
-  type BudgetScope,
-  type CheckoutRate,
-} from '../budget/budget.ts'
+import { availableBudget, isBudgetValid } from '../budget/budget.ts'
+import type { Budget, BudgetScope, CheckoutRate } from '../budget/budget.ts'
 
 export type FixedEvidence = { fileId: string; revisionId: string }
 export type Disbursement = BudgetScope & {

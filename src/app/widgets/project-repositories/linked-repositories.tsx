@@ -5,7 +5,8 @@ import { Button } from '@/shadcn/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/shadcn/components/ui/card'
 import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from '@/shadcn/components/ui/item'
 import { failureText } from '@/app/feedback/failure-text'
-import { changeProjectRepositoryLink, projectKeys, type Project } from '@/app/features/project'
+import { changeProjectRepositoryLink, projectKeys } from '@/app/features/project'
+import type { Project } from '@/app/features/project'
 import { useRepositoryList } from '@/app/features/repository'
 
 export function LinkedRepositories({

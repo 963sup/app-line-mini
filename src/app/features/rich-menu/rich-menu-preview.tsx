@@ -1,11 +1,11 @@
+import type {
+  Tile,
+  nativeMenus,
+} from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '../../../shadcn/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '../../../shadcn/components/ui/card'
-import {
-  bounds,
-  size,
-  type Tile,
-} from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
+import { bounds, size } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
 
 import {
   PanelArtwork,
@@ -18,10 +18,8 @@ export function RichMenuPreview({
   select,
   menu,
 }: {
-  menu?: ReturnType<
-    typeof import('../../../infrastructure/integrations/line/messaging/rich-menu/grid').nativeMenus
-  >[number]
-  tiles: Tile[]
+  menu?: ReturnType<typeof nativeMenus>[number]
+  tiles: Array<Tile>
   index: number
   select: (index: number) => void
 }) {
@@ -33,8 +31,8 @@ export function RichMenuPreview({
       <CardContent>
         {menu ? (
           <svg viewBox="0 0 2500 1686" className="w-full" aria-label={m.native_menu_preview()}>
-            {menu.panels.map(({ tile, bounds }, i) => (
-              <foreignObject key={i} {...bounds}>
+            {menu.panels.map(({ tile, bounds: itemBounds }, i) => (
+              <foreignObject key={i} {...itemBounds}>
                 {i >= 3 && i < 9 ? (
                   <button
                     type="button"
@@ -43,10 +41,10 @@ export function RichMenuPreview({
                     onClick={() => select(i - 3)}
                     style={{ padding: 0, border: 0, display: 'flex', cursor: 'pointer' }}
                   >
-                    <PanelArtwork tile={tile} width={bounds.width} height={bounds.height} />
+                    <PanelArtwork tile={tile} width={itemBounds.width} height={itemBounds.height} />
                   </button>
                 ) : (
-                  <PanelArtwork tile={tile} width={bounds.width} height={bounds.height} />
+                  <PanelArtwork tile={tile} width={itemBounds.width} height={itemBounds.height} />
                 )}
               </foreignObject>
             ))}

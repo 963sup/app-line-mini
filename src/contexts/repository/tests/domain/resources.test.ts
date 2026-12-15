@@ -6,11 +6,11 @@ import { RepositoryResources } from '../fixtures/repository-resources.ts'
 const owner = { id: 'user', kind: 'User' } as const
 const repo = repositoryReference('r1', 'Demo', owner)
 
-test('issue and discussion each have their own sequence per repository, including retries', async () => {
+void test('issue and discussion each have their own sequence per repository, including retries', async () => {
   const registry = new RepositoryResources()
   const [issue, discussion, retry] = await Promise.all(
-    (['Issue', 'Discussion', 'Issue'] as const).map(async (kind) =>
-      registry.register(repo, kind, kind.toLowerCase()),
+    (['Issue', 'Discussion', 'Issue'] as const).map((kind) =>
+      Promise.try(() => registry.register(repo, kind, kind.toLowerCase())),
     ),
   )
   assert.equal('number' in issue && issue.number, 1)
@@ -22,7 +22,7 @@ test('issue and discussion each have their own sequence per repository, includin
   assert.equal(registry.resolve(other), other)
 })
 
-test('wiki, label and milestone stay with the repository across rename and transfer', () => {
+void test('wiki, label and milestone stay with the repository across rename and transfer', () => {
   const registry = new RepositoryResources()
   const transferred = repositoryReference(repo.id, 'Renamed', { id: 'org', kind: 'Organization' })
   for (const kind of ['Wiki', 'Label', 'Milestone'] as const) {
@@ -42,7 +42,7 @@ test('wiki, label and milestone stay with the repository across rename and trans
   assert.equal('number' in issue && issue.number, 1)
 })
 
-test('repository labels keep their assignments when renamed and reject cross-repository edits', () => {
+void test('repository labels keep their assignments when renamed and reject cross-repository edits', () => {
   const registry = new RepositoryResources()
   const issue = registry.register(repo, 'Issue', 'i')
   const discussion = registry.register(repo, 'Discussion', 'd')
@@ -63,7 +63,7 @@ test('repository labels keep their assignments when renamed and reject cross-rep
   }
 })
 
-test('milestones have an independent number, a lifecycle and one assignment per issue', () => {
+void test('milestones have an independent number, a lifecycle and one assignment per issue', () => {
   const registry = new RepositoryResources()
   const first = registry.saveMilestone(repo, 'm1', { title: 'Launch', dueOn: '2028-02-29' })
   const next = registry.saveMilestone(repo, 'm2', { title: 'Follow-up' })
@@ -90,7 +90,7 @@ test('milestones have an independent number, a lifecycle and one assignment per 
   assert.throws(() => registry.setMilestone(issue, foreign))
 })
 
-test('Insights exposes repository-local Pulse activity and Settings reads current metadata', (t) => {
+void test('Insights exposes repository-local Pulse activity and Settings reads current metadata', (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: 1000 })
   const registry = new RepositoryResources()
   const other = repositoryReference('other', 'Other', owner)

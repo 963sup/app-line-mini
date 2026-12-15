@@ -2,9 +2,9 @@ import * as v from 'valibot'
 import {
   resourceFieldSchema as id,
   parsedResourceInput,
+  resourceFields,
 } from '../../../../../core/resource/input.ts'
-import { resourceFields } from '../../../../../core/resource/input.ts'
-import { organizationScope, isOrganizationId } from '../../../../account/contracts/index.ts'
+import { isOrganizationId, organizationScope } from '../../../../account/contracts/index.ts'
 import { addressSettings } from '../../../domain/location/address.ts'
 
 const target = {
@@ -14,24 +14,25 @@ const target = {
 }
 
 function parseRepositoryManagement(value: unknown) {
-  const { action, id } = resourceFields(value, ['action', 'id'])
+  const { action, id: inputId } = resourceFields(value, ['action', 'id'])
   const expectedVersion =
     value && typeof value === 'object' && 'expectedVersion' in value
       ? (value.expectedVersion as number | undefined)
       : undefined
-  const target = { id, ...organizationScope(value), expectedVersion }
+  const currentTarget = { id: inputId, ...organizationScope(value), expectedVersion }
   if (action === 'delete' || action === 'archive' || action === 'unarchive')
-    return { action, target } as const
+    return { action, target: currentTarget } as const
   if (action === 'set-description') {
     const description =
       value && typeof value === 'object' && 'description' in value ? value.description : undefined
     if (description !== null && (typeof description !== 'string' || description.length > 512))
       throw new Error('描述最多 512 字元')
-    return { action, target, description: description?.trim() || null } as const
+    return { action, target: currentTarget, description: description?.trim() || null } as const
   }
-  if (action === 'set-address') return { action, target, ...addressSettings(value) } as const
+  if (action === 'set-address')
+    return { action, target: currentTarget, ...addressSettings(value) } as const
   if (action !== 'rename') throw new Error('無效的資源操作')
-  return { action, target, ...resourceFields(value, ['name']) } as const
+  return { action, target: currentTarget, ...resourceFields(value, ['name']) } as const
 }
 
 const output = v.object({

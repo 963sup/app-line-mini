@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import {
   loginThroughWorkspace,
-  readAccountId,
-  scopedTest,
   openScopedPage,
+  readAccountId,
   scopeBrowserContext,
+  scopedTest,
 } from '../support/browser-firebase.ts'
 
 scopedTest(
@@ -15,7 +15,7 @@ scopedTest(
     const headers = { origin }
     await page.context().grantPermissions(['geolocation'], { origin })
     await page.context().setGeolocation({ latitude: 25.033, longitude: 121.5654, accuracy: 12 })
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const ownerId = 'organization:' + crypto.randomUUID()
     expect(
       (
@@ -148,8 +148,8 @@ scopedTest(
     test.slow()
     const origin = new URL(baseURL!).origin
     const headers = { origin }
-    const subject = actorScope[0]!.accountId
-    await openScopedPage(page, origin, actorScope[0]!)
+    const subject = actorScope[0].accountId
+    await openScopedPage(page, origin, actorScope[0])
     const ownerId = 'organization:' + crypto.randomUUID()
     expect(
       (
@@ -159,14 +159,14 @@ scopedTest(
         })
       ).ok(),
     ).toBe(true)
-    async function create(ownerId: string, name: string) {
+    async function create(inputOwnerId: string, name: string) {
       const response = await page.request.post('/api/repository/', {
         headers,
-        data: { ownerId, name },
+        data: { ownerId: inputOwnerId, name },
       })
       expect(response.ok()).toBe(true)
       const { repository } = await response.json()
-      return '/repositories/' + encodeURIComponent(ownerId) + '/' + repository.id
+      return '/repositories/' + encodeURIComponent(inputOwnerId) + '/' + repository.id
     }
     const personal = await create(subject, '個人打卡範圍驗收')
     const organization = await create(ownerId, '組織打卡範圍驗收')
@@ -259,8 +259,8 @@ scopedTest(
     const origin = new URL(baseURL!).origin
     const organization = 'organization:' + crypto.randomUUID()
     const enterprise = 'enterprise:' + crypto.randomUUID()
-    const member = actorScope[1]!
-    await openScopedPage(page, origin, actorScope[0]!)
+    const member = actorScope[1]
+    await openScopedPage(page, origin, actorScope[0])
     async function post(path: string, data: object) {
       const response = await page.request.post(path, { headers: { origin }, data })
       expect(response.ok(), path).toBe(true)

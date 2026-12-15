@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '../../feedback/failure-text'
@@ -13,8 +14,8 @@ import {
   RemoveProjectIssue,
   ViewForm,
   useProjectList,
-  type Project,
 } from '../../features/project'
+import type { Project } from '../../features/project'
 
 type ProjectSelection = {
   subject: string
@@ -31,7 +32,7 @@ export function ProjectOperationScope({
   render,
 }: {
   subject: string
-  owners: readonly { id: string; name: string }[]
+  owners: ReadonlyArray<{ id: string; name: string }>
   defaultOwner: string
   create?: boolean
   render: (selection: ProjectSelection) => ReactNode
@@ -69,7 +70,7 @@ export function ProjectOperationScope({
           subject={subject}
           ownerId={ownerId}
           label={m.create_project()}
-          onCreated={async (number) => setNumber(number)}
+          onCreated={(number) => Promise.resolve(setNumber(number))}
         />
       )}
       <label>

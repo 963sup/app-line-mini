@@ -7,7 +7,7 @@ import { adminApp } from '../../src/infrastructure/integrations/firebase-admin/a
 import '../../mocks/firebase/require-emulators.ts'
 import { retryRepositoryEvents } from '../../src/bootstrap/operations/repository-events/retry-repository-events.server.ts'
 
-test('排程拒絕未授權呼叫，空佇列重送可重複完成', async (t) => {
+void test('排程拒絕未授權呼叫，空佇列重送可重複完成', async (t) => {
   // The sweep must see an empty queue even while other test processes stage deletions.
   const isolated = initializeApp(
     { projectId: 'demo-cron-' + randomUUID().slice(0, 8) },

@@ -1,5 +1,6 @@
 import * as navMsg from '@/app/i18n/generated/messages.js'
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Smile } from 'lucide-react'
 import { failureText } from '@/app/feedback/failure-text'
@@ -21,9 +22,11 @@ import {
   activeProfileStatus,
   isProfileStatusExpiration,
   profileStatusLimit,
-  type ProfileStatus,
-  type ProfileStatusCommand,
-  type ProfileStatusExpiration,
+} from '../../../../contexts/account/contracts/client.ts'
+import type {
+  ProfileStatus,
+  ProfileStatusCommand,
+  ProfileStatusExpiration,
 } from '../../../../contexts/account/contracts/client.ts'
 
 const suggestions = [
@@ -94,7 +97,7 @@ export function ProfileStatusEditor({
   subject: string
   status?: ProfileStatus
   ready: boolean
-  organizations: readonly { id: string; name: string }[]
+  organizations: ReadonlyArray<{ id: string; name: string }>
   refresh: () => Promise<unknown>
   initiallyOpen?: boolean
   showTrigger?: boolean

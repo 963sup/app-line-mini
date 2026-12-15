@@ -4,6 +4,7 @@ import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
 import { setItemArchived } from '../../../../contexts/project/contracts/application.ts'
 import type { ItemArchiveIntent } from '../../../../contexts/project/contracts/application.ts'
+
 export async function setItemArchivedForActor(
   { subject }: Principal,
   input: ItemArchiveIntent & { subject: string },

@@ -1,5 +1,5 @@
 import * as navMsg from '@/app/i18n/generated/messages.js'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { OwnerProjectsPage } from './owner-projects-page'
 
 export const Route = createFileRoute('/_mini-app/projects/$ownerId/')({

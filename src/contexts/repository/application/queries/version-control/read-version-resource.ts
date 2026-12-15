@@ -1,6 +1,7 @@
 import { compareCommits } from '../../../domain/commits/commit.ts'
 import { reachableVersionHistory } from '../../../domain/commits/version-insights.ts'
 import type { VersionView } from '../../ports/out/version-control/store.ts'
+
 export type VersionResource =
   | { kind: 'branches' | 'tags' | 'forks' | 'pulls' | 'topics' | 'properties' }
   | { kind: 'branch'; branch: string }

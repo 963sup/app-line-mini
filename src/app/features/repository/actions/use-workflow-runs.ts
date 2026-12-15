@@ -2,6 +2,7 @@ import { useSourceUpdates } from '../live'
 import { useQuery } from '@tanstack/react-query'
 import { repositoryKeys } from '../query-keys'
 import type { ManualRun } from '../../../../contexts/repository/contracts/client'
+
 export function useWorkflowRuns(
   subject: string,
   ownerId: string,
@@ -29,7 +30,7 @@ export function useWorkflowRuns(
           : runs
       const response = await fetch(path, { signal })
       if (!response.ok) throw response
-      return ((await response.json()) as { runs: ManualRun[] }).runs
+      return ((await response.json()) as { runs: Array<ManualRun> }).runs
     },
   })
 }

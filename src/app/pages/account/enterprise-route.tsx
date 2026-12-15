@@ -1,7 +1,7 @@
 import { ownerAccountLinks } from './owner-account-navigation'
 import * as m from '@/app/i18n/generated/messages.js'
 import { isTeamId } from '../../../contexts/account/contracts/client'
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { accountTabs } from './owner-account-sections'
 import { OwnerAccountPage } from './owner-account-page'
 

@@ -1,18 +1,19 @@
 import { isAccountMember, mayManageOwners } from './effective-owner.ts'
 
-import { repositoryRoles, type RepositoryRole } from './repository-role.ts'
+import { repositoryRoles } from './repository-role.ts'
+import type { RepositoryRole } from './repository-role.ts'
 
 export type RepositoryAccessFacts = {
-  members: string[]
-  directOwners: string[]
+  members: Array<string>
+  directOwners: Array<string>
   repositoryBasePermission?: 'none' | RepositoryRole
-  teams?: {
+  teams?: Array<{
     id: string
     incarnation?: string
     parentTeamId?: string
     ownerAccountId: string
-    members: string[]
-  }[]
+    members: Array<string>
+  }>
 }
 
 /**
@@ -53,9 +54,9 @@ type RepositoryAccess = {
   ownerId: string
   visibility?: { visible: boolean }
   archived?: boolean
-  directReaders?: readonly string[]
-  directRoles?: { uid: string; role: RepositoryRole }[]
-  teamReads?: { id: string; incarnation: string; role?: RepositoryRole }[]
+  directReaders?: ReadonlyArray<string>
+  directRoles?: Array<{ uid: string; role: RepositoryRole }>
+  teamReads?: Array<{ id: string; incarnation: string; role?: RepositoryRole }>
 }
 
 export function canReadPublicRepositorySummary(repository: Pick<RepositoryAccess, 'visibility'>) {
@@ -67,11 +68,11 @@ export function effectiveRepositoryPermission(
   subject: string,
   account?: RepositoryAccessFacts,
 ) {
-  const sources: {
+  const sources: Array<{
     source: 'owner' | 'direct' | 'base' | 'team'
     role: RepositoryRole
     teamId?: string
-  }[] = []
+  }> = []
   const member = isAccountMember(subject, account)
   const owner =
     repository.ownerId === subject || Boolean(account && mayManageOwners(subject, account))
@@ -126,7 +127,7 @@ export function canReadRepository(
   repository: RepositoryAccess,
   subject: string,
   account?: RepositoryAccessFacts,
-  _directReaders: readonly string[] = [],
+  _directReaders: ReadonlyArray<string> = [],
 ) {
   return effectiveRepositoryPermission(repository, subject, account).canRead
 }

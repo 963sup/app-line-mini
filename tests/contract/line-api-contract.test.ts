@@ -1,5 +1,6 @@
 import { firestoreTest } from '../support/firestore.ts'
-import test, { type TestContext } from 'node:test'
+import test from 'node:test'
+import type { TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { HTTPFetchError, LineBotClient } from '@line/bot-sdk'
@@ -7,11 +8,11 @@ import { startPlatform } from '../../mocks/line/simulator/line-api-simulator.ts'
 import {
   botToken,
   liffAdminToken,
-  miniAppToken,
   messages,
-  userId,
+  miniAppToken,
   templateName,
   userAccessToken,
+  userId,
 } from '../../mocks/fixtures/line-api-fixtures.ts'
 import { serviceMessages } from '../../src/infrastructure/integrations/line/mini-app/service-message/client.server.ts'
 
@@ -36,7 +37,7 @@ function messagingClient(origin: string) {
   })
 }
 
-test('Messaging SDK uses the local HTTP simulator', async (t) => {
+void test('Messaging SDK uses the local HTTP simulator', async (t) => {
   const bot = messagingClient(await startLineFixtures(t))
   const status = (code: number) => (error: unknown) =>
     error instanceof HTTPFetchError && error.status === code
@@ -54,7 +55,7 @@ test('Messaging SDK uses the local HTTP simulator', async (t) => {
   assert.equal((await bot.getMessageQuotaConsumption()).totalUsage, 4)
 })
 
-test('MINI App issues, rotates and exhausts the scoped service notification token', async (t) => {
+void test('MINI App issues, rotates and exhausts the scoped service notification token', async (t) => {
   await startLineFixtures(t)
   const api = serviceMessages(miniAppToken)
   await assert.rejects(serviceMessages(botToken).issueNotificationToken(userAccessToken), /401/)
@@ -74,7 +75,7 @@ test('MINI App issues, rotates and exhausts the scoped service notification toke
   assert.equal(session.expiresIn, 0)
 })
 
-test('SDK menu publishing, aliases and personal assignments share simulator state', async (t) => {
+void test('SDK menu publishing, aliases and personal assignments share simulator state', async (t) => {
   const bot = messagingClient(await startLineFixtures(t))
   const { menuDefinition } =
     await import('../../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts')
@@ -112,7 +113,7 @@ test('SDK menu publishing, aliases and personal assignments share simulator stat
   }
 })
 
-test('LINE chat context, media, webhook settings and narrowcast progress', async (t) => {
+void test('LINE chat context, media, webhook settings and narrowcast progress', async (t) => {
   const bot = messagingClient(await startLineFixtures(t))
   const { groupId, roomId, messageId, content, readToken } =
     await import('../../mocks/fixtures/line-api-fixtures.ts')
@@ -139,7 +140,7 @@ test('LINE chat context, media, webhook settings and narrowcast progress', async
   )
 })
 
-test('insight and account linking use official client methods', async (t) => {
+void test('insight and account linking use official client methods', async (t) => {
   const bot = messagingClient(await startLineFixtures(t))
   await bot.broadcast({ messages }, randomUUID())
   assert.equal((await bot.getNumberOfMessageDeliveries('20260101')).apiBroadcast, 1)
@@ -148,7 +149,7 @@ test('insight and account linking use official client methods', async (t) => {
   assert.ok((await bot.issueLinkToken(userId)).linkToken)
 })
 
-test('an SDK audience can be populated, inspected, renamed and removed', async (t) => {
+void test('an SDK audience can be populated, inspected, renamed and removed', async (t) => {
   const bot = messagingClient(await startLineFixtures(t))
   const { audienceGroupId } = await bot.createAudienceGroup({
     description: 'fixture',
@@ -166,7 +167,7 @@ test('an SDK audience can be populated, inspected, renamed and removed', async (
   await assert.rejects(bot.getAudienceData(audienceGroupId))
 })
 
-test('durable outbound delivery survives a crash after LINE accepts the first attempt', async (t) => {
+void test('durable outbound delivery survives a crash after LINE accepts the first attempt', async (t) => {
   const { deliveryOutbox, processDelivery } =
     await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
   const database = firestoreTest(t)
@@ -192,7 +193,7 @@ test('durable outbound delivery survives a crash after LINE accepts the first at
 })
 
 for (const expired of [20, 21, 40]) {
-  test(`outbox advances past ${expired} expired attempts without replaying them`, async (t) => {
+  void test(`outbox advances past ${expired} expired attempts without replaying them`, async (t) => {
     const { deliveryOutbox, processDelivery } =
       await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
     const db = firestoreTest(t)
@@ -227,7 +228,7 @@ for (const expired of [20, 21, 40]) {
   })
 }
 
-test('concurrent outbox consumers claim one lease and cannot settle a superseded attempt', async (t) => {
+void test('concurrent outbox consumers claim one lease and cannot settle a superseded attempt', async (t) => {
   const { deliveryOutbox } =
     await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
   const queue = deliveryOutbox(firestoreTest(t))
@@ -245,7 +246,7 @@ test('concurrent outbox consumers claim one lease and cannot settle a superseded
   assert.equal(await queue.status(key), 'accepted')
 })
 
-test('bulk rich menu and uploaded audiences use SDK binary and JSON endpoints', async (t) => {
+void test('bulk rich menu and uploaded audiences use SDK binary and JSON endpoints', async (t) => {
   const bot = messagingClient(await startLineFixtures(t))
   const { menuDefinition } =
     await import('../../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts')
@@ -282,7 +283,7 @@ test('bulk rich menu and uploaded audiences use SDK binary and JSON endpoints', 
   await assert.rejects(bot.getSharedAudienceData(123))
 })
 
-test('LIFF registration uses the Login channel and Bot diagnostics use the Messaging channel', async (t) => {
+void test('LIFF registration uses the Login channel and Bot diagnostics use the Messaging channel', async (t) => {
   const origin = await startLineFixtures(t)
   const { liff } = await import('@line/bot-sdk')
   const admin = new liff.LiffClient({
@@ -324,7 +325,7 @@ test('LIFF registration uses the Login channel and Bot diagnostics use the Messa
   await assert.rejects(bot.getRoomMemberCount(roomId))
 })
 
-test('channel token issuance, verification, key discovery and revocation', async (t) => {
+void test('channel token issuance, verification, key discovery and revocation', async (t) => {
   const origin = await startLineFixtures(t)
   const { channelAccessToken } = await import('@line/bot-sdk')
   const { channelId, channelSecret, clientAssertion } =
@@ -357,7 +358,7 @@ test('channel token issuance, verification, key discovery and revocation', async
   await assert.rejects(client.issueStatelessChannelTokenByClientSecret(channelId, 'invalid'))
 })
 
-test('each installed Bot SDK operation has an explicit platform or product decision', async () => {
+void test('each installed Bot SDK operation has an explicit platform or product decision', async () => {
   const { default: families } = await import('../../mocks/fixtures/line-sdk-operations.json', {
     with: { type: 'json' },
   })
@@ -399,7 +400,7 @@ test('each installed Bot SDK operation has an explicit platform or product decis
   )
 })
 
-test('managed service sessions authorize the subject and serialize rotation across connections', async (t) => {
+void test('managed service sessions authorize the subject and serialize rotation across connections', async (t) => {
   const { managedNotifications, notificationSessions } =
     await import('../../src/infrastructure/integrations/line/mini-app/service-message/notification-sessions.server.ts')
   const database = firestoreTest(t)
@@ -419,7 +420,7 @@ test('managed service sessions authorize the subject and serialize rotation acro
   await assert.rejects(notify(userId))
 })
 
-test('bounded runtime client and official SDK interoperate on the same simulator retry key', async (t) => {
+void test('bounded runtime client and official SDK interoperate on the same simulator retry key', async (t) => {
   const { runtimeMessagingClient, verifyRuntimeBotDestination } =
     await import('../../src/infrastructure/integrations/line/messaging/runtime-client.server.ts')
   const { acceptedLineRetry } =
@@ -447,7 +448,7 @@ test('bounded runtime client and official SDK interoperate on the same simulator
   )
 })
 
-test('outbox retains an unproven retry conflict as unconfirmed', async (t) => {
+void test('outbox retains an unproven retry conflict as unconfirmed', async (t) => {
   const { deliveryOutbox, processDelivery } =
     await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
   const { runtimeMessagingClient } =
@@ -462,7 +463,9 @@ test('outbox retains an unproven retry conflict as unconfirmed', async (t) => {
   const queue = deliveryOutbox(db)
   const key = randomUUID()
   await queue.enqueue(key, { method: 'pushMessage', request: { to: userId, messages } }, Date.now())
-  const fetch = t.mock.method(globalThis, 'fetch', async () => new Response(null, { status: 409 }))
+  const fetch = t.mock.method(globalThis, 'fetch', () =>
+    Promise.try(() => new Response(null, { status: 409 })),
+  )
   try {
     assert.equal(await processDelivery(queue, runtimeMessagingClient()), true)
     assert.equal(fetch.mock.callCount(), 1)

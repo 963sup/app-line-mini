@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import { Textarea } from '@/shadcn/components/ui/textarea'
 import { Button } from '@/shadcn/components/ui/button'
 import { appendMention } from './issue/issue-mention'

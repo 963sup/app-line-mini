@@ -14,11 +14,11 @@ export type RegistrationStep = {
 }
 
 export interface RegistrationStore {
-  step(): Promise<RegistrationStep | undefined>
-  save(step: RegistrationStep): void
-  identity(): Promise<ReturnType<typeof resolveLineBinding>>
+  step: () => Promise<RegistrationStep | undefined>
+  save: (step: RegistrationStep) => void
+  identity: () => Promise<ReturnType<typeof resolveLineBinding>>
   names: UsernameStore
-  create(uid: string, displayName: string, name: string): void
+  create: (uid: string, displayName: string, name: string) => void
 }
 
 /** Only the signed conversation can advance its draft. Never assign a name to an existing UID. */
@@ -62,7 +62,8 @@ export async function registerLine(
     return now >= expires ? 'expired' : 'cancelled'
   }
   if (current.stage === 'name') {
-    if (!text || [...text].length > 50 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(text)) return 'invalidName'
+    if (!text || Array.from(text).length > 50 || /[\p{Cc}\p{Zl}\p{Zp}]/u.test(text))
+      return 'invalidName'
     store.save({ ...event, expires, stage: 'username', displayName: text })
     return 'username'
   }

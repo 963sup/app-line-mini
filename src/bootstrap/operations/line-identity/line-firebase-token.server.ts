@@ -1,8 +1,7 @@
-import { registeredBindingState } from '../account/line-identity.server.ts'
+import { lineIdentity, registeredBindingState } from '../account/line-identity.server.ts'
 import { exchangeLineCredential } from '../../../contexts/account/contracts/application.ts'
 import { lineEntries } from '../../../environments/line.ts'
 import { loginChannelId } from '../../../infrastructure/integrations/line/login/config.server.ts'
-import { lineIdentity } from '../account/line-identity.server.ts'
 import { lineVerifier } from '../../../infrastructure/integrations/line/authentication/verify-id-token.server.ts'
 
 export function parseLineTokenExchangeInput(input: unknown): { idToken: string } {

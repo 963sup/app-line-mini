@@ -10,7 +10,10 @@ function save(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 60000)
 }
 
-export function downloadData(rows: readonly InsightRow[], series: readonly InsightSeries[]) {
+export function downloadData(
+  rows: ReadonlyArray<InsightRow>,
+  series: ReadonlyArray<InsightSeries>,
+) {
   const header = ['UTC', ...series.map((s) => s.label + (s.unit ? ' (' + s.unit + ')' : ''))]
   const csv = [header, ...rows.map((r) => [r.day, ...series.map((s) => r[s.key])])]
     .map((row) =>

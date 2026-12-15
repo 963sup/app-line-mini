@@ -1,4 +1,5 @@
-import { lineEntries, resolveLineEntry, type LineEntry } from '../../../../environments/line.ts'
+import { lineEntries, resolveLineEntry } from '../../../../environments/line.ts'
+import type { LineEntry } from '../../../../environments/line.ts'
 import type { Liff } from '@line/liff'
 
 let ready: Liff | undefined

@@ -1,4 +1,5 @@
-import { getApps, initializeApp, type App } from 'firebase-admin/app'
+import { getApps, initializeApp } from 'firebase-admin/app'
+import type { App } from 'firebase-admin/app'
 import type { GoogleAuth } from 'google-auth-library'
 import { workloadIdentity } from './workload-identity.server.ts'
 import { firebaseServerEnvironment } from './environment.server.ts'

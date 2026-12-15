@@ -1,6 +1,6 @@
 import { RepositoryLink } from '../../layouts/mini-app/resource-navigation'
 import * as m from '@/app/i18n/generated/messages.js'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { ProjectItemsPage } from './project-items-page'
 
 export const Route = createFileRoute('/_mini-app/projects/$ownerId/$projectNumber/')({

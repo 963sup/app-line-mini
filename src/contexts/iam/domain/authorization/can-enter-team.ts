@@ -1,8 +1,8 @@
 export function canEnterTeam(
   subject: string,
-  selectedAccountMembers: string[],
-  ownerMembers: string[],
-  teamMembers: string[],
+  selectedAccountMembers: Array<string>,
+  ownerMembers: Array<string>,
+  teamMembers: Array<string>,
 ) {
   return (
     selectedAccountMembers.includes(subject) &&

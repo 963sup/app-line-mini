@@ -1,4 +1,4 @@
-import type { ConversationEvent } from '../../../domain/conversation/conversation.ts'
+import type { Conversation, ConversationEvent } from '../../../domain/conversation/conversation.ts'
 
 export type AttachmentTarget = {
   repositoryId: string
@@ -12,12 +12,12 @@ export async function archiveConversationAttachment(
   event: Extract<ConversationEvent, { kind: 'message' | 'edit' }>,
   maxBytes: number,
   ports: {
-    authorize(): Promise<AttachmentTarget | undefined>
-    download(
+    authorize: () => Promise<AttachmentTarget | undefined>
+    download: (
       id: string,
       maxBytes: number,
-    ): Promise<Uint8Array | null | { blocked: number | 'missing-credential' }>
-    publish(target: AttachmentTarget, name: string, bytes: Uint8Array): Promise<unknown>
+    ) => Promise<Uint8Array | null | { blocked: number | 'missing-credential' }>
+    publish: (target: AttachmentTarget, name: string, bytes: Uint8Array) => Promise<unknown>
   },
 ) {
   if (
@@ -61,17 +61,15 @@ export function sameAttachmentTarget(
  * publication call this policy against their own authorized snapshot.
  */
 export async function authorizeAttachmentArchive(
-  record: import('../../../domain/conversation/conversation.ts').Conversation | undefined,
+  record: Conversation | undefined,
   policyId: string,
   event: Extract<ConversationEvent, { kind: 'message' | 'edit' }>,
   ports: {
-    permitted(
-      record: import('../../../domain/conversation/conversation.ts').Conversation,
-    ): Promise<boolean>
-    repository(
+    permitted: (record: Conversation) => Promise<boolean>
+    repository: (
       id: string,
       subject: string,
-    ): Promise<
+    ) => Promise<
       | {
           ownerId: string
           ownerGeneration: number

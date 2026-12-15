@@ -17,7 +17,7 @@ export function TaskPreview({ subject }: { subject: string }) {
         </Button>
       </p>
     )
-  const first = query.data.pages[0]
+  const first = query.data.pages.at(0)
   const rows = (first?.rows ?? []).filter((row) => !row.completed)
   return (
     <div className="grid gap-2">

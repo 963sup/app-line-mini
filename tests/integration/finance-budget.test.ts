@@ -8,7 +8,7 @@ import { budgetDependencies } from '../../src/bootstrap/dependencies/finance/bud
 import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { contract } from '../../src/contexts/finance/contracts/operations/budget/budget.contract.ts'
 
-test('企業與組織預算具名操作：原子撥配、回執、拒絕、並行與來源歸屬', async (t) => {
+void test('企業與組織預算具名操作：原子撥配、回執、拒絕、並行與來源歸屬', async (t) => {
   const db = firestoreTest(t)
   const dependencies = budgetDependencies(firestoreUnitOfWork(db))
   const enterpriseId = 'enterprise:' + randomUUID()
@@ -55,7 +55,7 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
   }
   const read = async (subject: string, scope: Record<string, unknown> = {}) => {
     const result = await run(subject, { action: 'read', ...scope })
-    assert.ok('budget' in result && result.status === 'ok', JSON.stringify(result))
+    assert.ok(result.status === 'ok' && 'budget' in result, JSON.stringify(result))
     return result
   }
   const create = { action: 'create', amount: 1000, requestId: randomUUID() }
@@ -85,7 +85,7 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
   assert.equal((await read(owner)).available, 200)
   const children = await run(owner, { action: 'list' })
   assert.ok('records' in children && children.records.length === 1)
-  assert.equal(children.records[0]!.budget.organizationId, chosen)
+  assert.equal(children.records[0].budget.organizationId, chosen)
   assert.equal((await run(member, { action: 'list', organizationId: chosen })).status, 'forbidden')
   assert.equal((await read(orgOwner, { organizationId: chosen })).budget.capacity, 800)
   assert.equal((await run(member, { action: 'read', organizationId: chosen })).status, 'forbidden')
@@ -207,8 +207,8 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
   assert.equal((await run(orgOwner, { ...policy, requestId: randomUUID() })).status, 'conflict')
   const rated = await read(orgOwner, { organizationId: chosen, repositoryId, rateHistory: true })
   assert.equal(rated.rateChanges?.length, 1)
-  assert.equal(rated.rateChanges?.[0]?.actorId, orgOwner)
-  assert.deepEqual(rated.rateChanges?.[0]?.rate, policy.rate)
+  assert.equal(rated.rateChanges[0].actorId, orgOwner)
+  assert.deepEqual(rated.rateChanges[0].rate, policy.rate)
   assert.deepEqual(rated.checkoutRate, { ...policy.rate, version: 3 })
   assert.equal(rated.available, 300)
   assert.deepEqual(await read(orgOwner, { organizationId: chosen }), beforeParent)
@@ -228,7 +228,7 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
   }
   const historicalChildren = await run(orgOwner, { action: 'list', organizationId: chosen })
   assert.ok('records' in historicalChildren && historicalChildren.records.length === 1)
-  assert.equal(historicalChildren.records[0]!.budget.ownerGeneration, 1)
+  assert.equal(historicalChildren.records[0].budget.ownerGeneration, 1)
   const oldRepo = await run(orgOwner, { ...historical, action: 'readHistorical' })
   assert.ok('budget' in oldRepo && oldRepo.budget.capacity === 300)
   assert.ok(!('checkoutRate' in oldRepo))
@@ -311,7 +311,7 @@ test('企業與組織預算具名操作：原子撥配、回執、拒絕、並�
   assert.equal((await db.collection('pointsAccounts').get()).size, 0)
 })
 
-test('預算契約拒絕非整數、負數與缺少重送識別', () => {
+void test('預算契約拒絕非整數、負數與缺少重送識別', () => {
   const base = {
     action: 'create',
     enterpriseId: 'enterprise:' + randomUUID(),
@@ -353,12 +353,12 @@ test('預算契約拒絕非整數、負數與缺少重送識別', () => {
   )
 })
 
-test('共用持久化鍵保持既有編碼，撥配清單使用實體游標完整續頁', async (t) => {
+void test('共用持久化鍵保持既有編碼，撥配清單使用實體游標完整續頁', async (t) => {
   const db = firestoreTest(t)
   const dependencies = budgetDependencies(firestoreUnitOfWork(db))
   const enterpriseId = 'enterprise:' + randomUUID()
   const subject = 'owner'
-  const oldKey = (tuple: (string | number | null)[]) =>
+  const oldKey = (tuple: Array<string | number | null>) =>
     createHash('sha256').update(JSON.stringify(tuple)).digest('hex')
   const rootKey = oldKey([enterpriseId, null, null, 0, 0])
   await db.doc('users/' + subject).set({ displayName: subject })

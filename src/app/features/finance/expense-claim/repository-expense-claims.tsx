@@ -1,7 +1,9 @@
+import { formText } from '@/shadcn/lib/form-text'
 import { currencyFormatter } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import {
   infiniteQueryOptions,
   useInfiniteQuery,
@@ -12,7 +14,8 @@ import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
 import { expenseMinorUnits } from '../../../../contexts/finance/contracts/client'
-import { operateExpenseClaim, type Command } from './operation'
+import { operateExpenseClaim } from './operation'
+import type { Command } from './operation'
 
 type Scope = { subject: string; ownerId: string; repositoryId: string }
 type Write = Extract<Command, { action: 'submit' | 'approve' | 'reject' }>
@@ -48,7 +51,7 @@ export function RepositoryExpenseClaims({
   scope: Scope
   evidencePicker?: ReactNode
   mode?: 'all' | 'application' | 'review' | 'progress'
-  onChanged?(): Promise<void>
+  onChanged?: () => Promise<void>
 }) {
   const client = useQueryClient()
   const query = useRepositoryExpenseClaims(scope)
@@ -73,10 +76,10 @@ export function RepositoryExpenseClaims({
     const data = new FormData(event.currentTarget)
     const currency = data.get('currency')
     if (currency !== 'TWD' && currency !== 'USD' && currency !== 'JPY') return
-    const amount = expenseMinorUnits(String(data.get('amount')).trim(), currency)
+    const amount = expenseMinorUnits(formText(data.get('amount')).trim(), currency)
     const evidence = {
-      fileId: String(data.get('fileId') ?? ''),
-      revisionId: String(data.get('revisionId') ?? ''),
+      fileId: formText(data.get('fileId')),
+      revisionId: formText(data.get('revisionId')),
     }
     if (amount === undefined || !evidence.fileId || !evidence.revisionId) {
       setFormError(m.validation_expense_amount_receipt())
@@ -87,7 +90,7 @@ export function RepositoryExpenseClaims({
       ...scope,
       id: draftId,
       action: 'submit',
-      description: String(data.get('title')).trim(),
+      description: formText(data.get('title')).trim(),
       amount,
       currency,
       evidence,

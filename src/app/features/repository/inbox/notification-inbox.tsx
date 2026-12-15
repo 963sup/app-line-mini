@@ -3,19 +3,21 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { notificationScope } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
-import { useState, type ReactNode } from 'react'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import type {
   AssignmentNotice,
-  InboxView,
+  InboxCursor,
   InboxGroup,
   InboxSort,
-  InboxCursor,
+  InboxView,
+  NoticeState,
 } from '../../../../contexts/repository/contracts/client'
-import type { NoticeState } from '../../../../contexts/repository/contracts/client.ts'
 import { run as changeState } from '../../../../routes/functions/repository/inbox/set-notice-state.functions'
 import { inboxOptions } from './inbox-query'
+
 type InboxProps = {
   subject: string
   cursor?: InboxCursor
@@ -147,7 +149,7 @@ export function NotificationInbox({
 }: InboxProps) {
   const query = useQuery(inboxOptions(subject, { view, unread, repositoryId, cursor, term, sort }))
   const subscriptions = view === 'subscriptions'
-  const [selected, select] = useState<string[]>([])
+  const [selected, select] = useState<Array<string>>([])
   const client = useQueryClient()
   const bulk = useMutation({
     mutationFn: async (field: 'read' | 'saved' | 'done' | 'subscribed') => {
@@ -252,11 +254,11 @@ function NotificationList({
   group,
   renderItem,
 }: {
-  visible: readonly AssignmentNotice[]
+  visible: ReadonlyArray<AssignmentNotice>
   group: InboxGroup
   renderItem: (notice: AssignmentNotice) => ReactNode
 }) {
-  const groups = new Map<string, { label: string; notices: AssignmentNotice[] }>()
+  const groups = new Map<string, { label: string; notices: Array<AssignmentNotice> }>()
   for (const notice of visible) {
     const date = formatDate(notice.occurredAt)
     const key = group === 'repository' ? notice.repositoryId : date

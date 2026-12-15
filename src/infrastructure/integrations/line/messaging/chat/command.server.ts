@@ -5,7 +5,7 @@ import type { ChatEntry } from '../events/events.ts'
 
 export async function processCommand(
   inbox: ReturnType<typeof openInbox>,
-  entries: readonly ChatEntry[],
+  entries: ReadonlyArray<ChatEntry>,
 ) {
   const job = await inbox.claimCommand()
   if (!job) return false

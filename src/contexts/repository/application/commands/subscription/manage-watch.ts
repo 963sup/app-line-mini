@@ -1,25 +1,22 @@
 import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
-import {
-  changeWatch,
-  type ActiveWatch,
-  type WatchChange,
-} from '../../../domain/subscription/repository-watch.ts'
+import { changeWatch } from '../../../domain/subscription/repository-watch.ts'
+import type { ActiveWatch, WatchChange } from '../../../domain/subscription/repository-watch.ts'
 
 type Dependencies = {
   unitOfWork: UnitOfWork
-  canRead(scope: TransactionScope, repositoryId: string, subject: string): Promise<boolean>
-  read(
+  canRead: (scope: TransactionScope, repositoryId: string, subject: string) => Promise<boolean>
+  read: (
     scope: TransactionScope,
     subject: string,
     repositoryId: string,
-  ): Promise<ActiveWatch | undefined>
-  save(
+  ) => Promise<ActiveWatch | undefined>
+  save: (
     scope: TransactionScope,
     subject: string,
     repositoryId: string,
     watch: ActiveWatch | undefined,
-  ): void | Promise<void>
+  ) => void | Promise<void>
 }
 /** Read or set the repository notification policy in its authorization transaction. */
 export function manageWatch(

@@ -59,7 +59,7 @@ export function* references(value: unknown): Generator<ModuleReference> {
             node.specifiers.every(
               (entry) => entry.importKind === 'type' || entry.exportKind === 'type',
             ))
-        yield { ...(node.source as object), kind: node.type, ...(typeOnly && { typeOnly }) }
+        yield { ...node.source, kind: node.type, ...(typeOnly && { typeOnly }) }
       }
       break
     case 'TSExternalModuleReference':
@@ -97,7 +97,7 @@ export function loadingBoundaryViolation(
   edges: ReadonlyMap<string, ReadonlySet<string>>,
   forbidden: (file: string) => boolean,
   terminal: (file: string) => boolean = () => false,
-): string[] | undefined {
+): Array<string> | undefined {
   const queue = [[root]]
   const seen = new Set<string>()
   for (const path of queue) {

@@ -4,7 +4,7 @@ import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
 import { manageRepositoryLinks } from '../../../application/commands/repository-link/manage-repository-links.ts'
 
-test('導覽連結同 Owner、可重送，解除保留收錄及來源；撤權與封存阻止寫入', async (t) => {
+void test('導覽連結同 Owner、可重送，解除保留收錄及來源；撤權與封存阻止寫入', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   const store = firestoreProjects(db)

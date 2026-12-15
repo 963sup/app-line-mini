@@ -1,12 +1,12 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useVersions } from './version-queries'
 import {
-  reachableVersionHistory,
   commitParents,
-  type VersionScope,
-  type VersionView,
+  reachableVersionHistory,
 } from '../../../../contexts/repository/contracts/client.ts'
+import type { VersionScope, VersionView } from '../../../../contexts/repository/contracts/client.ts'
 
 function history(view: VersionView) {
   const id = view.branches.find((b) => b.name === view.defaultBranch)?.headCommitId
@@ -17,7 +17,7 @@ type Props = {
   scope: VersionScope
   view: VersionView
   renderRepository: (owner: string, id: string, label: string) => ReactNode
-  trail: string[]
+  trail: Array<string>
 }
 
 export function Lineage({ scope, view, renderRepository, trail }: Props) {
@@ -72,7 +72,7 @@ function Compared({ scope, view, renderRepository, trail }: Props) {
   const timeline = [
     ...(left ?? []).filter((c) => !b.has(c.id)).map((c) => ({ c, label: m.line_local() })),
     ...(right ?? []).filter((c) => !a.has(c.id)).map((c) => ({ c, label: m.line_remote() })),
-  ].sort((a, b) => b.c.committedAt - a.c.committedAt)
+  ].sort((selectedA, selectedB) => selectedB.c.committedAt - selectedA.c.committedAt)
   return (
     <div className="grid min-w-0 gap-2 text-sm">
       {renderRepository(

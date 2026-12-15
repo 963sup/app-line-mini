@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import * as m from '@/app/i18n/generated/messages.js'
+
 function ProjectInsightsPage() {
   return (
     <section>

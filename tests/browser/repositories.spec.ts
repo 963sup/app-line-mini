@@ -1,8 +1,8 @@
 import {
   loginWithLine,
+  openScopedPage,
   readAccountId,
   scopedTest,
-  openScopedPage,
 } from '../support/browser-firebase.ts'
 import { expect, test } from '@playwright/test'
 
@@ -12,7 +12,7 @@ scopedTest(
   async ({ page, request, baseURL, actorScope }) => {
     // This lifecycle covers multiple full page loads; each step keeps its normal assertion deadline.
     test.slow()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const workspace = page.getByRole('button', { name: /^切換帳戶，/ })
     await expect(workspace).toBeVisible()
     const headers = { origin: new URL(baseURL!).origin }
@@ -23,7 +23,7 @@ scopedTest(
       data: { action: 'create', accountId: organizationId, name: organizationName },
     })
     expect(organization.ok()).toBe(true)
-    const member = await loginWithLine(request, headers.origin, actorScope[1]!.token)
+    const member = await loginWithLine(request, headers.origin, actorScope[1].token)
     const membership = await page.request.post('/api/iam/change-owner-eligibility', {
       headers,
       data: {
@@ -163,7 +163,7 @@ scopedTest(
   '建立意圖回應遺失、改名、過期治理與刪除後重送',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const ownerId = await readAccountId(page.request, new URL(baseURL!).origin)
     const headers = { origin: new URL(baseURL!).origin }
     const name = 'creation-' + crypto.randomUUID()
@@ -224,7 +224,7 @@ scopedTest(
       await subscription
       await route.continue()
     })
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const create = page.getByRole('button', { name: '建立程式庫', exact: true })
     await create.click()
     const name = 'fallback-' + crypto.randomUUID()
@@ -245,7 +245,7 @@ scopedTest(
     test.slow()
     const original = Buffer.from([0, 255, 17, 128])
     const title = 'Evidence-' + crypto.randomUUID()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const create = page.getByRole('button', { name: '建立程式庫', exact: true })
     await create.click()
     await page.getByLabel('程式庫名稱').fill(title)
@@ -312,7 +312,7 @@ scopedTest(
 scopedTest('Issue 關係、固定版次證據及工序模板', async ({ page, actorScope, baseURL }) => {
   test.slow()
   const name = 'Issues-' + crypto.randomUUID()
-  await openScopedPage(page, baseURL!, actorScope[0]!)
+  await openScopedPage(page, baseURL!, actorScope[0])
   await page.getByRole('button', { name: '建立程式庫', exact: true }).click()
   await page.getByLabel('程式庫名稱').fill(name)
   await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
@@ -422,7 +422,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     test.slow()
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await expect(page.getByRole('button', { name: '帳戶選單' })).toBeVisible()
     const ownerId = await readAccountId(page.request, origin)
     const created = await page.request.post('/api/repository/', {
@@ -478,7 +478,7 @@ scopedTest(
   async ({ page, actorScope, baseURL }) => {
     expect((await page.request.get('/api/internal/retry-repository-events')).status()).toBe(401)
     const name = 'Actions-' + crypto.randomUUID()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.getByRole('button', { name: '建立程式庫', exact: true }).click()
     await page.getByLabel('程式庫名稱').fill(name)
     await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
@@ -493,13 +493,13 @@ scopedTest(
     await expect(actions).toHaveAttribute('aria-current', 'page')
     await expect(page.getByRole('heading', { name: '自動化', exact: true })).toBeVisible()
     await expect(page.getByText('尚無執行紀錄')).toBeVisible()
-    const repositoryId = decodeURIComponent(new URL(page.url()).pathname.split('/')[3]!)
+    const repositoryId = decodeURIComponent(new URL(page.url()).pathname.split('/')[3])
     const ownerSegment = new URL(page.url()).pathname.split('/')[2]
     const runsPath = (owner: string) =>
       '/api/repositories/' + owner + '/' + repositoryId + '/actions/runs'
-    expect((await page.request.get(runsPath(ownerSegment!))).status()).toBe(200)
+    expect((await page.request.get(runsPath(ownerSegment))).status()).toBe(200)
     expect((await page.request.get(runsPath('other-owner'))).status()).toBe(404)
-    expect((await page.request.get(runsPath(ownerSegment!) + '/' + '0'.repeat(64))).status()).toBe(
+    expect((await page.request.get(runsPath(ownerSegment) + '/' + '0'.repeat(64))).status()).toBe(
       404,
     )
     const issuesPath = `/api/repositories/${ownerSegment}/${repositoryId}/issues`
@@ -514,15 +514,15 @@ scopedTest(
     await page.getByRole('menuitemradio', { name: /All supported activity/ }).click()
     await expect(page.getByRole('button', { name: '關注中', exact: true })).toBeVisible()
     const contributors = await page.evaluate(
-      async ({ ownerId, repositoryId }) => {
+      async ({ ownerId, repositoryId: inputRepositoryId }) => {
         const root = '/src/routes/functions/repository/contribution/'
         const { readContributors } = await import(root + 'read-contributions.functions.ts')
         return Promise.all([
-          readContributors({ data: { ownerId: 'another-owner', repositoryId } }),
-          readContributors({ data: { ownerId, repositoryId } }),
+          readContributors({ data: { ownerId: 'another-owner', repositoryId: inputRepositoryId } }),
+          readContributors({ data: { ownerId, repositoryId: inputRepositoryId } }),
         ])
       },
-      { ownerId: decodeURIComponent(ownerSegment!), repositoryId },
+      { ownerId: decodeURIComponent(ownerSegment), repositoryId },
     )
     expect(contributors).toEqual([
       { status: 'not-found' },
@@ -607,8 +607,8 @@ scopedTest(
       } else if (section === '社群規範')
         await expect(page.getByRole('link', { name: '管理版本化文件' })).toBeVisible()
       else if (section === '流量')
-        for (const name of ['瀏覽量', '每日不重複訪客']) {
-          await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+        for (const currentName of ['瀏覽量', '每日不重複訪客']) {
+          await expect(page.getByRole('heading', { name: currentName, exact: true })).toBeVisible()
         }
       else if (section === '依賴關係')
         await expect(page.getByRole('heading', { name: /^依賴的議題 ·/ })).toBeVisible()
@@ -618,8 +618,8 @@ scopedTest(
     await insights.getByRole('link', { name: '流量', exact: true }).click()
     await page.reload()
     await expect(page.getByRole('heading', { name: '流量', exact: true })).toBeVisible()
-    for (const name of ['瀏覽量', '每日不重複訪客']) {
-      await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
+    for (const currentName of ['瀏覽量', '每日不重複訪客']) {
+      await expect(page.getByRole('heading', { name: currentName, exact: true })).toBeVisible()
     }
     await page.getByRole('button', { name: '合併比較' }).click()
     await expect(page.getByRole('button', { name: '每日不重複訪客' })).toBeVisible()
@@ -663,7 +663,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, actorScope, baseURL }) => {
     const name = 'wiki-' + crypto.randomUUID()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.getByRole('button', { name: '建立程式庫', exact: true }).click()
     await page.getByLabel('程式庫名稱').fill(name)
     await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
@@ -714,7 +714,7 @@ scopedTest(
     // 此旅程跨越專案、討論與 Issue 並重載資料，沿用相鄰多步驟案例的總時限。
     test.slow()
     const name = 'discuss-' + crypto.randomUUID()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.getByRole('button', { name: '建立程式庫', exact: true }).click()
     await page.getByLabel('程式庫名稱').fill(name)
     await page.getByRole('dialog').getByRole('button', { name: '建立程式庫', exact: true }).click()
@@ -1019,7 +1019,7 @@ scopedTest(
   '帳戶 Projects 清單可建立、搜尋並切換開啟與關閉',
   { tag: '@isolated' },
   async ({ page, actorScope, baseURL }) => {
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.getByRole('link', { name: '專案', exact: true }).click()
     const title = 'Owner list ' + crypto.randomUUID()
     await page.getByRole('button', { name: 'New project' }).click()
@@ -1043,15 +1043,15 @@ scopedTest(
     const origin = new URL(baseURL!).origin
     const headers = { origin }
     test.slow()
-    await loginWithLine(request, origin, actorScope[1]!.token)
+    await loginWithLine(request, origin, actorScope[1].token)
     const ownerId = 'organization:' + crypto.randomUUID()
     const organization = await request.post('/api/account/manage-owners', {
       headers,
       data: { action: 'create', accountId: ownerId, name: 'Settings ' + crypto.randomUUID() },
     })
     expect(organization.ok()).toBe(true)
-    await openScopedPage(page, origin, actorScope[0]!)
-    const uid = actorScope[0]!.accountId
+    await openScopedPage(page, origin, actorScope[0])
+    const uid = actorScope[0].accountId
     const created = await request.post('/api/repository/', {
       headers,
       data: { ownerId, name: 'Settings-' + crypto.randomUUID() },

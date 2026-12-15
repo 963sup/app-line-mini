@@ -8,12 +8,12 @@ import {
   manageExpenseDraft,
 } from '../../../contexts/finance/contracts/application.ts'
 import {
-  manageRestrictedAnnouncement,
   manageCalendarEntry,
-  resolveConversationToolRows,
+  manageRestrictedAnnouncement,
   operateConfirmedTool,
-  type Conversation,
+  resolveConversationToolRows,
 } from '../../../contexts/content/contracts/application.ts'
+import type { Conversation } from '../../../contexts/content/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { projectTaskStore } from '../../../infrastructure/persistence/project/firestore/task.server.ts'
 import { calendarEntryStore } from '../../../infrastructure/persistence/content/firestore/calendar-entry.server.ts'

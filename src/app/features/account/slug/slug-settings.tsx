@@ -1,4 +1,5 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { run } from '../../../../routes/functions/account/slugs/slugs.functions'
 import { parseSlug } from '../../../../contexts/account/contracts/client'
@@ -76,8 +77,7 @@ function Editor({ renderLink, ...resource }: Settings) {
       onSubmit={(e) => {
         e.preventDefault()
         if (!draft || disabled) return
-        const requestId =
-          save.isError && save.variables ? save.variables.requestId : crypto.randomUUID()
+        const requestId = save.isError ? save.variables.requestId : crypto.randomUUID()
         save.mutate({ ...draft, requestId })
       }}
     >

@@ -69,22 +69,26 @@ export function changeProjectTask(
     if (current.title === command.task.title && current.dueOn === command.task.dueOn) return current
     return
   }
-  if (command.action === 'edit' || command.action === 'set-due-date') {
-    const task = current ?? (command.action === 'set-due-date' ? command.task : undefined)
-    if (!task || task.completedAt !== undefined) return
-    const title = command.action === 'edit' ? command.title : task.title
-    const prior = task.dueOn ?? null
-    if (prior === command.date && task.title === title) return task
-    if (
-      prior !== command.expectedDate ||
-      (command.action === 'edit' && task.title !== command.expectedTitle) ||
-      (command.date !== null && !isCalendarDay(command.date))
-    )
-      return
-    return { ...task, title, dueOn: command.date }
+  switch (command.action) {
+    case 'edit':
+    case 'set-due-date': {
+      const task = current ?? (command.action === 'set-due-date' ? command.task : undefined)
+      if (!task || task.completedAt !== undefined) return
+      const title = command.action === 'edit' ? command.title : task.title
+      const prior = task.dueOn ?? null
+      if (prior === command.date && task.title === title) return task
+      if (
+        prior !== command.expectedDate ||
+        (command.action === 'edit' && task.title !== command.expectedTitle) ||
+        (command.date !== null && !isCalendarDay(command.date))
+      )
+        return
+      return { ...task, title, dueOn: command.date }
+    }
+    case 'complete': {
+      const task = current ?? command.confirmed
+      if (!task) return
+      return task.completedAt === undefined ? { ...task, completedAt: command.now } : task
+    }
   }
-  if (command.action !== 'complete') return
-  const task = current ?? command.confirmed
-  if (!task) return
-  return task.completedAt === undefined ? { ...task, completedAt: command.now } : task
 }

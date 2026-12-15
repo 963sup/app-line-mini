@@ -1,5 +1,6 @@
 import { parseResourceNumber } from '../../../../../core/resource/location.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
+
 export function parseManageIssueRelationsInput(input: unknown) {
   const { subject, repositoryId, sourceId, kind, action, targetRepositoryId, targetNumber } =
     resourceFields(input, [
@@ -19,14 +20,17 @@ export function parseManageIssueRelationsInput(input: unknown) {
     if (!input || typeof input !== 'object' || !('newParent' in input))
       throw new Error('缺少新父項')
     const candidate = input.newParent
-    const { repositoryId, number } = resourceFields(candidate, ['repositoryId', 'number'])
+    const { repositoryId: inputRepositoryId, number } = resourceFields(candidate, [
+      'repositoryId',
+      'number',
+    ])
     const owner =
       candidate && typeof candidate === 'object' && 'ownerId' in candidate
         ? resourceFields(candidate, ['ownerId'])
         : {}
     const parentNumber = parseResourceNumber(number)
     if (parentNumber === undefined) throw new Error('無效父項編號')
-    newParent = { repositoryId, number: parentNumber, ...owner }
+    newParent = { repositoryId: inputRepositoryId, number: parentNumber, ...owner }
   }
   const parsedTarget = parseResourceNumber(targetNumber)
   if (parsedTarget === undefined) throw new Error('無效 Issue 編號')

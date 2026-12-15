@@ -1,15 +1,16 @@
 import { Button } from '@/shadcn/components/ui/button'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/shadcn/components/ui/dropdown-menu'
-import { Coins, History, Building2 } from 'lucide-react'
+import { Building2, Coins, History } from 'lucide-react'
 import { usePersonalPoints } from '../../features/points/personal-points'
 import { AddressObserver } from '../../features/account/address-links'
-import { lazy, Suspense, useState, type ReactNode } from 'react'
+import { Suspense, lazy, useState } from 'react'
+import type { ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MiniAppLayout } from './mini-app-layout'
@@ -17,10 +18,13 @@ import { AccountSwitcher } from '../../features/account/directory'
 import { useAccountSelection } from '../../workflows/account-selection'
 import type { MiniAppAccount } from '../../features/iam'
 import { MiniAppContext } from './mini-app-context'
-import { Navigation, type MiniAppNavigationLinks } from './mini-app-navigation'
-import { AccountMenu, type AccountMenuLinks } from './account-menu'
+import { Navigation } from './mini-app-navigation'
+import type { MiniAppNavigationLinks } from './mini-app-navigation'
+import { AccountMenu } from './account-menu'
+import type { AccountMenuLinks } from './account-menu'
 
-import { MiniAppBreadcrumb, MiniAppHeaderActions, type MiniAppHeaderLinks } from './mini-app-header'
+import { MiniAppBreadcrumb, MiniAppHeaderActions } from './mini-app-header'
+import type { MiniAppHeaderLinks } from './mini-app-header'
 
 declare const __TANSTACK_DEVTOOLS__: boolean
 
@@ -78,7 +82,7 @@ function MiniAppSidebar({
       : undefined
   const resourceOwners =
     directory.data?.state === 'ready'
-      ? directory.data.accounts.filter((account) => account.kind !== 'Enterprise')
+      ? directory.data.accounts.filter((candidateAccount) => candidateAccount.kind !== 'Enterprise')
       : []
   const links = headerLinks(selected && selected.kind !== 'Enterprise' ? selected.id : undefined)
   const points = usePersonalPoints(

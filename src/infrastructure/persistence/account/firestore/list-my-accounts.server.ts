@@ -11,7 +11,7 @@ import { personalAccount } from '../../../../infrastructure/persistence/account/
 export const directory: AccountDirectory = async (subject) => {
   const personal = await personalAccount(subject)
   if (!personal) return []
-  const accounts: AccountDirectoryEntry[] = [
+  const accounts: Array<AccountDirectoryEntry> = [
     { id: subject, name: personal.displayName || '個人帳戶', kind: personal.kind },
   ]
   const memberships = await firestoreOwnership(adminFirestore()).memberships(subject)

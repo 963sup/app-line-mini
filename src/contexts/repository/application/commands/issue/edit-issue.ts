@@ -1,8 +1,5 @@
-import {
-  editIssueContent,
-  type IssueContentEdit,
-  type IssueEdited,
-} from '../../../domain/issue/issue.ts'
+import { editIssueContent } from '../../../domain/issue/issue.ts'
+import type { IssueContentEdit, IssueEdited } from '../../../domain/issue/issue.ts'
 import { mentionedAccounts } from '../../../domain/issue/mentions.ts'
 import type { EditIssueDependencies, IssueEditTarget } from '../../ports/out/issue/edit-issue.ts'
 

@@ -11,7 +11,7 @@ import {
 } from '../../../../../infrastructure/integrations/google-maps/geocoding.server.ts'
 import { repositoryMap } from '../../../../../infrastructure/integrations/google-maps/distance-map.server.ts'
 
-test('跨庫位置依實際 Owner 與讀權查詢，撤權或移轉後不再呼叫外部服務', async (t) => {
+void test('跨庫位置依實際 Owner 與讀權查詢，撤權或移轉後不再呼叫外部服務', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreRepositories(db)
   const a = db.collection('repositories').doc(randomUUID())
@@ -37,51 +37,53 @@ test('跨庫位置依實際 Owner 與讀權查詢，撤權或移轉後不再呼�
     })
   }
   let calls = 0
-  t.mock.method(globalThis, 'fetch', async (input: URL | string) => {
-    calls++
-    const url = new URL(input)
-    if (url.hostname === 'opendata.cwa.gov.tw') {
-      assert.equal(url.searchParams.get('locationName'), '臺北市')
+  t.mock.method(globalThis, 'fetch', (inputInput: URL | string) =>
+    Promise.try(() => {
+      calls++
+      const url = new URL(inputInput)
+      if (url.hostname === 'opendata.cwa.gov.tw') {
+        assert.equal(url.searchParams.get('locationName'), '臺北市')
+        return Response.json({
+          records: {
+            location: [
+              {
+                locationName: '臺北市',
+                weatherElement: [
+                  {
+                    elementName: 'Wx',
+                    time: [{ startTime: '06', endTime: '18', parameter: { parameterName: '晴' } }],
+                  },
+                ],
+              },
+            ],
+          },
+        })
+      }
+      if (url.pathname.endsWith('staticmap')) {
+        assert.deepEqual(url.searchParams.getAll('markers'), ['label:A|25,121', 'label:B|26,121'])
+        return new Response(new Uint8Array([137, 80, 78, 71]), {
+          headers: { 'content-type': 'image/png' },
+        })
+      }
+      assert.equal(url.searchParams.get('language'), 'zh-TW')
+      if (url.searchParams.has('latlng')) assert.equal(url.searchParams.get('latlng'), '25,121')
+      else assert.equal(url.searchParams.get('address'), '宜蘭縣')
       return Response.json({
-        records: {
-          location: [
-            {
-              locationName: '臺北市',
-              weatherElement: [
-                {
-                  elementName: 'Wx',
-                  time: [{ startTime: '06', endTime: '18', parameter: { parameterName: '晴' } }],
-                },
-              ],
-            },
-          ],
-        },
+        status: 'OK',
+        results: [
+          {
+            geometry: { location: { lat: 26, lng: 121 } },
+            address_components: [
+              { types: ['country'], short_name: 'TW', long_name: '台灣' },
+              { types: ['administrative_area_level_1'], short_name: '台北市', long_name: '台北市' },
+            ],
+          },
+        ],
       })
-    }
-    if (url.pathname.endsWith('staticmap')) {
-      assert.deepEqual(url.searchParams.getAll('markers'), ['label:A|25,121', 'label:B|26,121'])
-      return new Response(new Uint8Array([137, 80, 78, 71]), {
-        headers: { 'content-type': 'image/png' },
-      })
-    }
-    assert.equal(url.searchParams.get('language'), 'zh-TW')
-    if (url.searchParams.has('latlng')) assert.equal(url.searchParams.get('latlng'), '25,121')
-    else assert.equal(url.searchParams.get('address'), '宜蘭縣')
-    return Response.json({
-      status: 'OK',
-      results: [
-        {
-          geometry: { location: { lat: 26, lng: 121 } },
-          address_components: [
-            { types: ['country'], short_name: 'TW', long_name: '台灣' },
-            { types: ['administrative_area_level_1'], short_name: '台北市', long_name: '台北市' },
-          ],
-        },
-      ],
-    })
-  })
+    }),
+  )
   const ports = {
-    sites: store.readSites,
+    sites: store.readSites.bind(store),
     forecast,
     geocode: geocodeSite,
     reverse: reverseSite,

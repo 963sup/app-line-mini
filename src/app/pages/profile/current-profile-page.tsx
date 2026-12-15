@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import * as navMsg from '@/app/i18n/generated/messages.js'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import MiniAppProfile from './personal-profile-page'
@@ -9,7 +10,7 @@ export function CurrentProfilePage({
   editStatus,
   dismissStatus,
 }: Pick<
-  import('react').ComponentProps<typeof MiniAppProfile>,
+  ComponentProps<typeof MiniAppProfile>,
   'tab' | 'setting' | 'links' | 'editStatus' | 'dismissStatus'
 >) {
   const session = useMiniAppContext()

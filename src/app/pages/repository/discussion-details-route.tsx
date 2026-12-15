@@ -24,9 +24,9 @@ function RoutePage() {
     <>
       <RepositoryItemShare section="discussions" number={number} />
       <DiscussionDetailPage
-        renderIssue={(number) => (
-          <RepositoryLink section="issues" params={{ ownerId, repositoryId, number }}>
-            {m.view_issue_number_full({ number })}
+        renderIssue={(nextNumber) => (
+          <RepositoryLink section="issues" params={{ ownerId, repositoryId, number: nextNumber }}>
+            {m.view_issue_number_full({ number: nextNumber })}
           </RepositoryLink>
         )}
         backLink={

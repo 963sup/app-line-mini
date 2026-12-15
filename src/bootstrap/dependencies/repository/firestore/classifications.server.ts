@@ -1,6 +1,6 @@
 import {
-  firestoreClassifications as sourceClassifications,
   readMilestoneDeadline,
+  firestoreClassifications as sourceClassifications,
 } from '../../../../infrastructure/persistence/repository/firestore/classifications.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 

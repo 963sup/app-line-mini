@@ -6,7 +6,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/shadcn/components/ui/dialog'
-import { useState, type ReactNode, type RefObject } from 'react'
+import { useState } from 'react'
+import type { ReactNode, RefObject } from 'react'
 import { ResourceSearch } from './search-resources'
 import type { SearchHit } from '../../../contexts/account/contracts/client'
 

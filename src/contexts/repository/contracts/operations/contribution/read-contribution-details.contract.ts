@@ -1,4 +1,5 @@
 import * as v from 'valibot'
+
 const id = v.pipe(v.string(), v.minLength(1), v.maxLength(512))
 const cursor = v.object({ time: v.number(), id })
 

@@ -4,7 +4,8 @@ import { Transaction } from 'firebase-admin/firestore'
 import { listAddressesForActor } from '../../src/bootstrap/operations/account/addresses/list-addresses.server.ts'
 import type { AddressTarget } from '../../src/contexts/account/contracts/application.ts'
 import assert from 'node:assert/strict'
-import test, { type TestContext } from 'node:test'
+import test from 'node:test'
+import type { TestContext } from 'node:test'
 import { firestoreTest } from '../support/firestore.ts'
 import { slugsForActor } from '../../src/bootstrap/operations/account/slugs/slugs.server.ts'
 import type { SlugInput } from '../../src/contexts/account/contracts/operations/slugs/slugs.input.ts'
@@ -45,7 +46,7 @@ async function fixture(t: TestContext) {
   return { db, repo, change, resolve, call, snapshot }
 }
 
-test('scoped claims serialize and rejections preserve every document', async (t) => {
+void test('scoped claims serialize and rejections preserve every document', async (t) => {
   const { change, call, snapshot } = await fixture(t)
   const results = await Promise.all([
     call(change),
@@ -76,7 +77,7 @@ test('scoped claims serialize and rejections preserve every document', async (t)
   )
 })
 
-test('retry after rename cannot roll back or release history, old owner and child resolve directly', async (t) => {
+void test('retry after rename cannot roll back or release history, old owner and child resolve directly', async (t) => {
   const { db, change, resolve, call, snapshot } = await fixture(t)
   const [a, b] = await Promise.all([call(change), call(change)])
   assert.equal(a.status, 'ok')
@@ -113,7 +114,7 @@ test('retry after rename cannot roll back or release history, old owner and chil
   assert.deepEqual(await snapshot(), before)
 })
 
-test('team and repository can share a slug, revocation and recreation invalidate team links', async (t) => {
+void test('team and repository can share a slug, revocation and recreation invalidate team links', async (t) => {
   const { db, change, resolve, call, snapshot } = await fixture(t)
   const team = {
     ownerAccountId: org,
@@ -173,7 +174,7 @@ test('team and repository can share a slug, revocation and recreation invalidate
   assert.deepEqual(await snapshot(), before)
 })
 
-test('unassigned owners, conflicting concurrent edits and broken canonical records fail closed', async (t) => {
+void test('unassigned owners, conflicting concurrent edits and broken canonical records fail closed', async (t) => {
   const { db, change, repo, resolve, call, snapshot } = await fixture(t)
   await db.doc('repositories/' + other).update({ ownerId: 'bob' })
   assert.equal(
@@ -208,7 +209,7 @@ test('unassigned owners, conflicting concurrent edits and broken canonical recor
   assert.deepEqual(await snapshot(), broken)
 })
 
-test('two organization owners race on one team version and revoked owners cannot replay', async (t) => {
+void test('two organization owners race on one team version and revoked owners cannot replay', async (t) => {
   const { db, change, call, snapshot } = await fixture(t)
   const doc = db.doc('accounts/' + org)
   await doc.create({
@@ -239,17 +240,17 @@ test('two organization owners race on one team version and revoked owners cannot
   }))
   const results = await Promise.all(intents.map((input) => call(input)))
   assert.deepEqual(results.map((r) => r.status).sort(), ['conflict', 'ok'])
-  const winner = intents[results.findIndex((r) => r.status === 'ok')]!
+  const winner = intents[results.findIndex((r) => r.status === 'ok')]
   const before = await snapshot()
   await doc.update({ directOwners: ['alice', 'bob'].filter((owner) => owner !== winner.subject) })
   assert.equal((await call(winner)).status, 'not-found')
   assert.deepEqual(await snapshot(), before)
 })
 
-test('address lookup preserves order, requires both bindings and rejects stale generations without writes', async (t) => {
+void test('address lookup preserves order, requires both bindings and rejects stale generations without writes', async (t) => {
   const { db, call, change, snapshot } = await fixture(t)
   const repo = { kind: 'Repository', ownerId: 'alice', id } as const
-  const targets: AddressTarget[] = [
+  const targets: Array<AddressTarget> = [
     repo,
     { kind: 'User', id: 'alice' },
     { ...repo, id: other },
@@ -298,9 +299,9 @@ test('address lookup preserves order, requires both bindings and rejects stale g
   assert.deepEqual(await read('bob'), { status: 'ok', addresses: targets.map(() => null) })
 })
 
-test('one and many distinct assigned repositories use the same number of SDK batches', async (t) => {
+void test('one and many distinct assigned repositories use the same number of SDK batches', async (t) => {
   const { db, call, change } = await fixture(t)
-  const rows: AddressTarget[] = []
+  const rows: Array<AddressTarget> = []
   for (let i = 0; i < 16; i++) {
     const key = crypto.randomUUID()
     await db
@@ -326,7 +327,7 @@ test('one and many distinct assigned repositories use the same number of SDK bat
       addresses: targets.map((_, i) => ({ username: 'alice', slug: 'entry-' + (i % 16) })),
     })
     const sizes = batches.mock.calls.map(
-      (call) => call.arguments.filter((arg) => 'path' in arg).length,
+      (itemCall) => itemCall.arguments.filter((arg) => 'path' in arg).length,
     )
     t.diagnostic(JSON.stringify({ rows: targets.length, sizes }))
     const n = Math.min(targets.length, 16)
@@ -335,7 +336,7 @@ test('one and many distinct assigned repositories use the same number of SDK bat
   }
 })
 
-test('repository return and recreation never revive public names from an earlier ownership', async (t) => {
+void test('repository return and recreation never revive public names from an earlier ownership', async (t) => {
   const { db, change, resolve, call, snapshot } = await fixture(t)
   const store = firestoreRepositories(db)
   const subject = 'alice'
@@ -355,7 +356,7 @@ test('repository return and recreation never revive public names from an earlier
     destinationOwnerId: org,
     requestId: 'out',
   }
-  const targets: AddressTarget[] = [
+  const targets: Array<AddressTarget> = [
     { kind: 'Repository', ownerId: subject, id },
     { kind: 'Repository', ownerId: org, id },
   ]

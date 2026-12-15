@@ -2,7 +2,8 @@ import type {
   ManualRun,
   WorkflowTriggerConfiguration,
 } from '../../../../domain/actions/manual-workflow.ts'
-import type { VersionScope, VersionAccess, VersionState } from '../version-control/store.ts'
+import type { VersionAccess, VersionScope, VersionState } from '../version-control/store.ts'
+
 export type WorkflowCommand = VersionScope & { requestId: string } & (
     | { action: 'dispatch'; branch: string; expectedHeadCommitId: string }
     | { action: 'enable' | 'disable' }
@@ -18,19 +19,19 @@ export type WorkflowReceipt = {
   result: Extract<WorkflowResult, { status: 'ok' }>
 }
 export type WorkflowTransaction = {
-  access(subject: string): Promise<(VersionAccess & { enabled: boolean }) | undefined>
-  state(): Promise<VersionState | undefined>
-  configuration(): Promise<WorkflowTriggerConfiguration | undefined>
-  run(id: string): Promise<ManualRun | undefined>
-  receipt(): Promise<WorkflowReceipt | undefined>
-  save(plan: {
+  access: (subject: string) => Promise<(VersionAccess & { enabled: boolean }) | undefined>
+  state: () => Promise<VersionState | undefined>
+  configuration: () => Promise<WorkflowTriggerConfiguration | undefined>
+  run: (id: string) => Promise<ManualRun | undefined>
+  receipt: () => Promise<WorkflowReceipt | undefined>
+  save: (plan: {
     run?: ManualRun
     enabled?: boolean
     configuration?: WorkflowTriggerConfiguration
     receipt?: WorkflowReceipt
     queue?: 'enqueue' | 'remove'
-  }): void
+  }) => void
 }
 export type WorkflowStore = {
-  transact<T>(work: (tx: WorkflowTransaction) => Promise<T>): Promise<T>
+  transact: <T>(work: (tx: WorkflowTransaction) => Promise<T>) => Promise<T>
 }

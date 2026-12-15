@@ -1,7 +1,7 @@
-import {
-  changeAnnouncement,
-  type Announcement,
-  type AnnouncementCommand,
+import { changeAnnouncement } from '../../../domain/announcement/announcement.ts'
+import type {
+  Announcement,
+  AnnouncementCommand,
 } from '../../../domain/announcement/announcement.ts'
 import type { AnnouncementStore } from '../../ports/out/announcement/announcement-store.ts'
 

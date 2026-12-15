@@ -7,7 +7,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90000)
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const ownerId = await readAccountId(page.request, origin)
     await expect(page.getByRole('link', { name: /^(測距|氣象|辨識)$/ })).toHaveCount(0)
     async function create(address: string, center: string) {
@@ -59,7 +59,7 @@ scopedTest(
   '模板辨識失敗保留草稿，重試結果可修改並儲存',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.goto('/tools/templates')
     await page.getByRole('button', { name: '新增模板' }).click()
     const name = page.getByLabel('模板名稱')

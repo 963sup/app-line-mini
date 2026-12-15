@@ -127,10 +127,9 @@ function AnnouncementCards({
       </p>
     )
   }
-  const rows =
-    query.data?.pages
-      .flatMap((page) => page.rows)
-      .sort((left, right) => (right.publishedAt ?? 0) - (left.publishedAt ?? 0)) ?? []
+  const rows = query.data.pages
+    .flatMap((page) => page.rows)
+    .sort((left, right) => right.publishedAt - left.publishedAt)
   return (
     <div className="grid gap-4">
       {!rows.length && (
@@ -146,11 +145,9 @@ function AnnouncementCards({
             <CardHeader>
               <CardDescription className="flex flex-wrap items-center gap-2">
                 <Megaphone aria-hidden="true" className="size-4" /> {source}
-                {row.publishedAt !== undefined && (
-                  <time dateTime={new Date(row.publishedAt).toISOString()}>
-                    {date(row.publishedAt)}
-                  </time>
-                )}
+                <time dateTime={new Date(row.publishedAt).toISOString()}>
+                  {date(row.publishedAt)}
+                </time>
               </CardDescription>
               <h2 className="wrap-anywhere font-semibold">{row.title}</h2>
             </CardHeader>

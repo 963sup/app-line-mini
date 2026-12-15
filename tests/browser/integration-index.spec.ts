@@ -6,11 +6,11 @@ test(
   { tag: '@isolated' },
   async ({ page, actorScope, baseURL }) => {
     test.setTimeout(90_000)
-    const pageErrors: string[] = []
-    const consoleErrors: string[] = []
-    const requestFailures: { path: string; error: string }[] = []
-    const serverErrors: string[] = []
-    const privilegedRequests: string[] = []
+    const pageErrors: Array<string> = []
+    const consoleErrors: Array<string> = []
+    const requestFailures: Array<{ path: string; error: string }> = []
+    const serverErrors: Array<string> = []
+    const privilegedRequests: Array<string> = []
     const origin = new URL(baseURL!).origin
     let responseCount = 0
     page.on('pageerror', (error) => pageErrors.push(error.name))
@@ -37,7 +37,7 @@ test(
         privilegedRequests.push(url.pathname)
     })
     await page.setViewportSize({ width: 390, height: 844 })
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await expect(page.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: '時間軸', exact: true })).toBeVisible()
     const entries = await page.evaluate(async (browser) => {

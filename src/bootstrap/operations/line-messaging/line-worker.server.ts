@@ -11,9 +11,9 @@ import { sendLineDelivery } from './line-delivery.server.ts'
 
 export type LineJob = 'command' | 'reply' | 'outbox'
 
-export function lineJobProcessor(job: LineJob, entries: ChatEntry[]) {
+export function lineJobProcessor(job: LineJob, entries: Array<ChatEntry>) {
   let client: Awaited<ReturnType<typeof runtimeMessagingClient>> | undefined
-  const connection = async () => (client ??= runtimeMessagingClient())
+  const connection = () => Promise.resolve((client ??= runtimeMessagingClient()))
   const db = adminFirestore()
   const inbox = openInbox(db)
   return job === 'command'

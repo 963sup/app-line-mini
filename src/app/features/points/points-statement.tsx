@@ -1,8 +1,10 @@
 import { formatDateTime, formatNumber } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import type { run } from '../../../routes/functions/points/points/points.functions'
+
 type Ledger = Extract<Awaited<ReturnType<typeof run>>, { transactions: unknown }>
 type Transaction = Ledger['transactions'][number]
 type Names = Readonly<Record<string, string>>
@@ -67,7 +69,7 @@ export function TransactionList({
   onReverse,
   disabled,
 }: {
-  transactions: readonly Transaction[]
+  transactions: ReadonlyArray<Transaction>
   organizationNames: Names
   renderCheckout?: (id: string, transactionId: string) => ReactNode
   onReverse?: (id: string) => void

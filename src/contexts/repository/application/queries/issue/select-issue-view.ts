@@ -3,7 +3,7 @@ import type { Issue } from '../../../contracts/index.ts'
 export type IssueView = 'all' | 'assigned' | 'created' | 'mentioned' | 'recent'
 
 export function selectIssueView(
-  source: readonly Issue[],
+  source: ReadonlyArray<Issue>,
   subject: string,
   list: { view: IssueView; term: string; closed: boolean },
   now: number,

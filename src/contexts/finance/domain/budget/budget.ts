@@ -31,7 +31,7 @@ function validRate(rate: Omit<CheckoutRate, 'version'>) {
 }
 
 export function isBudgetValid(budget: Budget): boolean {
-  const rate = budget.checkoutRate
+  const { checkoutRate: rate } = budget as { checkoutRate?: CheckoutRate | null }
   return (
     (rate === undefined ||
       (!!budget.organizationId &&

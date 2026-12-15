@@ -1,14 +1,23 @@
+import type {
+  CommittedBranch,
+  ContentBlock,
+  DataFormat,
+  VersionCommand,
+  VersionScope,
+  VersionView,
+} from '../../../../contexts/repository/contracts/client.ts'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { FileText, GitBranch, GitCommitHorizontal, History, Plus } from 'lucide-react'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogTitle,
   DialogTrigger,
-  DialogDescription,
 } from '@/shadcn/components/ui/dialog'
 import { Button } from '@/shadcn/components/ui/button'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
@@ -19,23 +28,12 @@ import { failureText } from '@/app/feedback/failure-text'
 import {
   compareCommits,
   dataFormats,
-  type ContentBlock,
-  validDataSource,
-  type DataFormat,
   hasBranchHead,
   reachableVersionHistory,
-  type VersionCommand,
-  type VersionScope,
-  type VersionView,
+  validDataSource,
 } from '../../../../contexts/repository/contracts/client.ts'
-import {
-  Backlinks,
-  indexSnapshot,
-  type BlockIndex,
-  BlockList,
-  BlockEditor,
-  type BlockSlots,
-} from './block-editor'
+import { Backlinks, BlockEditor, BlockList, indexSnapshot } from './block-editor'
+import type { BlockIndex, BlockSlots } from './block-editor'
 import { useVersions } from './version-queries'
 import { run as manageVersionControl } from '../../../../routes/functions/repository/version-control/manage-version-control.functions'
 import { repositoryKeys } from '../query-keys'
@@ -62,7 +60,7 @@ type BlockDraft = {
   base: string | null
   existing: boolean
   resourceId: string
-  rows: ContentBlock[]
+  rows: Array<ContentBlock>
   message: string
   focusId?: string
 }
@@ -72,7 +70,7 @@ type Presentation = {
     branch: string
     head: string | null
     busy: boolean
-    save: (base: string | null, resourceId: string, rows: ContentBlock[]) => void
+    save: (base: string | null, resourceId: string, rows: Array<ContentBlock>) => void
   }) => ReactNode
   onDocumentSaved?: (branch: string, id: string) => void
   blocks?: BlockSlots
@@ -271,7 +269,7 @@ function VersionWorkspace({
   const writable =
     section === 'content' && view.canWrite && (empty || Boolean(head && !branch?.protected))
   const currentBranch = branch?.name ?? 'main'
-  function editBlocks(resourceId: string, rows: ContentBlock[], focusId?: string) {
+  function editBlocks(resourceId: string, rows: Array<ContentBlock>, focusId?: string) {
     if (draft || busy) return
     const existing = !!resourceId
     // Avoid reusing the identity of a removed note in retained history.
@@ -514,7 +512,7 @@ function VersionWorkspace({
               {head.snapshot.map((entry) => {
                 if (blocks && entry.kind === 'data' && entry.format === 'blocks') {
                   const rows = index.documents.get(entry.resourceId)
-                  if (editor && draft?.existing && draft.resourceId === entry.resourceId)
+                  if (editor && draft.existing && draft.resourceId === entry.resourceId)
                     return (
                       <li key={'data:' + entry.resourceId} id={'document.' + entry.resourceId}>
                         {editor}
@@ -830,7 +828,7 @@ type Commit = VersionView['commits'][number]
 type Change = NonNullable<ReturnType<typeof compareCommits>>[number]
 
 /** Reuse the source's pure diff function on already authorized immutable snapshots. */
-function Changes({ changes }: { changes: readonly Change[] }) {
+function Changes({ changes }: { changes: ReadonlyArray<Change> }) {
   if (!changes.length) return <p className="text-sm text-muted-foreground">{m.no_data_changes()}</p>
   return (
     <ul className="resource-list">
@@ -1175,12 +1173,12 @@ function NameForm({
 }
 
 /** Read only the selected branch's retained ancestry. */
-function branchHistory(head: Commit, commits: Commit[]) {
+function branchHistory(head: Commit, commits: Array<Commit>) {
   return (reachableVersionHistory(commits, head.id) ?? []).reverse()
 }
 
 /** Selecting a historical commit never moves HEAD. */
-function CommitHistory({ head, commits }: { head: Commit; commits: Commit[] }) {
+function CommitHistory({ head, commits }: { head: Commit; commits: Array<Commit> }) {
   const byId = new Map(commits.map((commit) => [commit.id, commit]))
   const history = branchHistory(head, commits)
   const [selected, setSelected] = useState(head.id)
@@ -1257,7 +1255,7 @@ function PullRequests({
 }: {
   scope: VersionScope
   view: VersionView
-  baseBranch: import('../../../../contexts/repository/contracts/client.ts').CommittedBranch
+  baseBranch: CommittedBranch
   selectedPull?: number
   disabled: boolean
   send: (intent: Intent) => void
@@ -1287,7 +1285,7 @@ function PullRequests({
     sourceView?.branches
       .filter(hasBranchHead)
       .filter((item) => other || item.name !== baseBranch.name) ?? []
-  const head = choices.find((item) => item.name === headName) ?? choices[0]
+  const head = choices.find((item) => item.name === headName) ?? choices.at(0)
   const canPropose = other ? Boolean(sourceView?.canFork) : view.canWrite
   return (
     <article className="grid gap-3 ui-panel">
@@ -1497,7 +1495,7 @@ function SyncFork({
 }: {
   scope: VersionScope
   upstream: NonNullable<VersionView['upstream']>
-  branch: import('../../../../contexts/repository/contracts/client.ts').CommittedBranch
+  branch: CommittedBranch
   busy: boolean
   send: (intent: Intent) => void
 }) {

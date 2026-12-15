@@ -12,15 +12,15 @@ import type {
 import type { ChannelTokenProtocol } from '../../src/infrastructure/integrations/line/authentication/protocol.ts'
 import type {
   Action,
-  PostbackAction,
-  MessageAction,
-  URIAction,
-  DatetimePickerAction,
   CameraAction,
   CameraRollAction,
-  LocationAction,
-  RichMenuSwitchAction,
   ClipboardAction,
+  DatetimePickerAction,
+  LocationAction,
+  MessageAction,
+  PostbackAction,
+  RichMenuSwitchAction,
+  URIAction,
 } from '../../src/infrastructure/integrations/line/messaging/actions/protocol.ts'
 import type {
   AudienceProtocol,
@@ -28,29 +28,29 @@ import type {
 } from '../../src/infrastructure/integrations/line/messaging/audience/protocol.ts'
 import type { BotProtocol } from '../../src/infrastructure/integrations/line/messaging/bot/protocol.ts'
 import type {
-  MessageContentProtocol,
   ChatDisplayProtocol,
+  MessageContentProtocol,
 } from '../../src/infrastructure/integrations/line/messaging/content/protocol.ts'
 import type { CouponProtocol } from '../../src/infrastructure/integrations/line/messaging/coupon/protocol.ts'
 import type { DeliveryProtocol } from '../../src/infrastructure/integrations/line/messaging/delivery/protocol.ts'
 import type {
-  Event,
   AccountLinkEvent,
   ActivatedEvent,
   BeaconEvent,
   BotResumedEvent,
   BotSuspendedEvent,
   DeactivatedEvent,
-  PnpDeliveryCompletionEvent,
+  Event,
   FollowEvent,
   JoinEvent,
   LeaveEvent,
   MemberJoinedEvent,
   MemberLeftEvent,
   MembershipEvent,
-  MessageEvent,
   MessageEditedEvent,
+  MessageEvent,
   ModuleEvent,
+  PnpDeliveryCompletionEvent,
   PostbackEvent,
   UnfollowEvent,
   UnsendEvent,
@@ -58,30 +58,30 @@ import type {
 } from '../../src/infrastructure/integrations/line/messaging/events/protocol.ts'
 import type { GroupProtocol } from '../../src/infrastructure/integrations/line/messaging/group/protocol.ts'
 import type {
-  InsightProtocol,
   AggregationProtocol,
+  InsightProtocol,
 } from '../../src/infrastructure/integrations/line/messaging/insight/protocol.ts'
 import type {
+  AudioMessage,
+  CouponMessage,
+  ImageMessage,
+  LocationMessage,
   Message,
+  StickerMessage,
   TextMessage,
   TextMessageV2,
-  StickerMessage,
-  ImageMessage,
   VideoMessage,
-  AudioMessage,
-  LocationMessage,
-  CouponMessage,
 } from '../../src/infrastructure/integrations/line/messaging/messages/components/protocol.ts'
 import type { FlexBubble } from '../../src/infrastructure/integrations/line/messaging/messages/flex/bubble.ts'
 import type { FlexCarousel } from '../../src/infrastructure/integrations/line/messaging/messages/flex/carousel.ts'
 import type {
-  FlexMessage,
   FlexContainer,
+  FlexMessage,
 } from '../../src/infrastructure/integrations/line/messaging/messages/flex/message.ts'
 import type {
-  FlexComponent,
   FlexBox,
   FlexButton,
+  FlexComponent,
   FlexFiller,
   FlexIcon,
   FlexImage,
@@ -91,36 +91,40 @@ import type {
   FlexVideo,
 } from '../../src/infrastructure/integrations/line/messaging/messages/flex/components/protocol.ts'
 import type {
-  ImagemapMessage,
+  ClipboardImagemapAction,
   ImagemapAction,
+  ImagemapMessage,
   MessageImagemapAction,
   URIImagemapAction,
-  ClipboardImagemapAction,
 } from '../../src/infrastructure/integrations/line/messaging/messages/imagemap/protocol.ts'
 import type {
-  TemplateMessage,
-  Template,
   ButtonsTemplate,
-  ConfirmTemplate,
   CarouselTemplate,
+  ConfirmTemplate,
   ImageCarouselTemplate,
+  Template,
+  TemplateMessage,
 } from '../../src/infrastructure/integrations/line/messaging/messages/template/protocol.ts'
 import type {
-  PartnerNotificationProtocol,
-  PartnerModuleProtocol,
   PartnerAttachProtocol,
+  PartnerModuleProtocol,
+  PartnerNotificationProtocol,
   PartnerShopProtocol,
 } from '../../src/infrastructure/integrations/line/messaging/partner/protocol.ts'
 import type {
-  RichMenuProtocol,
   RichMenuImageProtocol,
+  RichMenuProtocol,
 } from '../../src/infrastructure/integrations/line/messaging/rich-menu-protocol.ts'
 import type { RoomProtocol } from '../../src/infrastructure/integrations/line/messaging/room/protocol.ts'
 import type { UserProtocol } from '../../src/infrastructure/integrations/line/messaging/user/protocol.ts'
 import type { WebhookAdministrationProtocol } from '../../src/infrastructure/integrations/line/messaging/webhook/protocol.ts'
 import type { LiffAdministrationProtocol } from '../../src/infrastructure/integrations/line/mini-app/admin-protocol.ts'
 
-type Equal<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false
+type Equal<TLeft, TRight> = [TLeft] extends [TRight]
+  ? [TRight] extends [TLeft]
+    ? true
+    : false
+  : false
 type Assert<T extends true> = T
 type Operations<T> = Exclude<keyof T, `${string}WithHttpInfo`>
 type MessagingProtocols = BotProtocol &

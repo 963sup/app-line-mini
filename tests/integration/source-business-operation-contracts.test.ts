@@ -9,7 +9,7 @@ import { contract as sponsors } from '../../src/contexts/account/contracts/opera
 
 const scope = { subject: 'user', ownerId: 'owner', repositoryId: 'repository', id: 'item' }
 
-test('digest subscription operations enforce consent and their own outcomes', () => {
+void test('digest subscription operations enforce consent and their own outcomes', () => {
   const policyId = '28dbfd75-46a2-4139-9f99-650f42ce59a1'
   const group = {
     subject: 'user',
@@ -37,7 +37,7 @@ test('digest subscription operations enforce consent and their own outcomes', ()
   )
 })
 
-test('Gist reads require the visible collection and edits require a revision', () => {
+void test('Gist reads require the visible collection and edits require a revision', () => {
   const id = '28dbfd75-46a2-4139-9f99-650f42ce59a1'
   assert.equal(safeParse(gists.actions.list.output, { status: 'ok', id }).success, false)
   assert.equal(safeParse(gists.actions.create.output, { status: 'ok', id }).success, true)
@@ -56,7 +56,7 @@ test('Gist reads require the visible collection and edits require a revision', (
   assert.equal(safeParse(gists.actions.delete.output, { status: 'conflict' }).success, true)
 })
 
-test('sponsor transport resolves legacy bookmarks to the correct named intent', () => {
+void test('sponsor transport resolves legacy bookmarks to the correct named intent', () => {
   const target = { subject: 'actor', accountId: 'sponsor' }
   for (const [saved, action] of [
     [true, 'bookmark'],
@@ -73,7 +73,7 @@ test('sponsor transport resolves legacy bookmarks to the correct named intent', 
   assert.equal(safeParse(sponsors.actions.unpublish.input, { action: 'unpublish' }).success, false)
 })
 
-test('announcement revision and expense review remain separate named intents', () => {
+void test('announcement revision and expense review remain separate named intents', () => {
   assert.equal(
     safeParse(content.input, { ...scope, action: 'revise', title: 'A', body: 'B' }).success,
     false,
@@ -92,7 +92,7 @@ test('announcement revision and expense review remain separate named intents', (
   assert.equal(safeParse(finance.input, { ...scope, action: 'approve', version: 1 }).success, true)
 })
 
-test('personal expenses normalize legacy intents and require their own results', () => {
+void test('personal expenses normalize legacy intents and require their own results', () => {
   const draft = {
     expectedSubject: 'user',
     id: 'draft',

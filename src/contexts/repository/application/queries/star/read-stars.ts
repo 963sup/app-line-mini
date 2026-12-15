@@ -1,4 +1,5 @@
 import type { StarReader } from '../../ports/out/star/read-stars.ts'
+
 export async function readStars(repositoryId: string | undefined, reader: StarReader) {
   if (!repositoryId) return { status: 'ok', repositories: await reader.list() } as const
   const summary = await reader.summary(repositoryId)

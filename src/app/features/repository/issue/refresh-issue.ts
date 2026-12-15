@@ -13,7 +13,7 @@ export async function refreshIssue(
   action: ManageIssueCommand<{ issueNumber: number }>['action'],
 ) {
   const scope = [subject, ownerId, repositoryId] as const
-  const keys: QueryKey[] = [repositoryKeys.issues(...scope)]
+  const keys: Array<QueryKey> = [repositoryKeys.issues(...scope)]
   if (action === 'create' || action === 'close') {
     keys.push(repositoryKeys.pulse(...scope), repositoryKeys.insight(...scope, 'community'))
   }

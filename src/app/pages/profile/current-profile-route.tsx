@@ -2,7 +2,7 @@ import { RepositoryLink } from '../../layouts/mini-app/resource-navigation'
 import { PublicAddress } from '../account/public-address-navigation'
 import * as msg from '@/app/i18n/generated/messages.js'
 import { profileRepositoryLinks } from './profile-repository-navigation'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { lazy } from 'react'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 

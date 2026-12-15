@@ -1,3 +1,4 @@
+import type { nativeMenus } from './native-menu.ts'
 import { createElement as h } from 'react'
 import * as dashboard from 'lucide-react/icons/layout-dashboard'
 import * as activity from 'lucide-react/icons/clock-3'
@@ -22,7 +23,8 @@ import * as rest from 'lucide-react/icons/coffee'
 import * as movement from 'lucide-react/icons/map-pin'
 import * as booking from 'lucide-react/icons/calendar-check'
 import type { LucideIconData } from 'lucide-react/types'
-import { bounds, size, type Tile } from './grid.ts'
+import { bounds, size } from './grid.ts'
+import type { Tile } from './grid.ts'
 
 /** Shared icon registry for editor previews and production PNG rendering. */
 export const icons = {
@@ -130,7 +132,7 @@ export function PanelArtwork({
   )
 }
 
-export function menuArtwork(tiles: Tile[]) {
+export function menuArtwork(tiles: Array<Tile>) {
   return h(
     'div',
     { style: { display: 'flex', position: 'relative', ...size } },
@@ -146,20 +148,18 @@ export function menuArtwork(tiles: Tile[]) {
 }
 
 /** The preview, CLI and server renderer share the same absolute panel geometry. */
-export function nativeArtwork(
-  menu: ReturnType<typeof import('./native-menu.ts').nativeMenus>[number],
-) {
+export function nativeArtwork(menu: ReturnType<typeof nativeMenus>[number]) {
   return h(
     'div',
     { style: { ...menu.definition.size, display: 'flex', position: 'relative' } },
-    menu.panels.map(({ tile, bounds }) =>
+    menu.panels.map(({ tile, bounds: itemBounds }) =>
       h(
         'div',
         {
-          key: bounds.x + ':' + bounds.y,
-          style: { display: 'flex', position: 'absolute', left: bounds.x, top: bounds.y },
+          key: itemBounds.x + ':' + itemBounds.y,
+          style: { display: 'flex', position: 'absolute', left: itemBounds.x, top: itemBounds.y },
         },
-        h(PanelArtwork, { tile, width: bounds.width, height: bounds.height }),
+        h(PanelArtwork, { tile, width: itemBounds.width, height: itemBounds.height }),
       ),
     ),
   )

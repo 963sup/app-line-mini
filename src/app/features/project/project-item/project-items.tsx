@@ -1,12 +1,15 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useMemo, type ReactNode } from 'react'
+import { useMemo } from 'react'
+import type { ReactNode } from 'react'
 import { Search } from 'lucide-react'
 import { ManageDraft } from './manage-draft'
 import { ProjectTableView } from '../views/project-table'
 import type { FieldScope } from '../views/project-field-controls'
 import { Input } from '../../../../shadcn/components/ui/input'
-import type { ProjectListEntry } from '../../../../contexts/project/contracts/client.ts'
-import type { ProjectItem } from '../../../../contexts/project/contracts/client.ts'
+import type {
+  ProjectItem,
+  ProjectListEntry,
+} from '../../../../contexts/project/contracts/client.ts'
 
 /** Keeps the item detail panel aligned with workspace surfaces while preserving the sticky layout. */
 export function ProjectItems({

@@ -22,13 +22,13 @@ export type IssueContentPatch = Pick<
 export interface EditIssueDependencies {
   unitOfWork: UnitOfWork
   events: RepositoryEventBus<TransactionScope>
-  reportDeliveryError(error: unknown): void
-  read(scope: TransactionScope, target: IssueEditTarget): Promise<IssueEditFacts | undefined>
-  mentions(scope: TransactionScope, repositoryId: string, body: string): Promise<string[]>
-  save(
+  reportDeliveryError: (error: unknown) => void
+  read: (scope: TransactionScope, target: IssueEditTarget) => Promise<IssueEditFacts | undefined>
+  mentions: (scope: TransactionScope, repositoryId: string, body: string) => Promise<Array<string>>
+  save: (
     scope: TransactionScope,
     issue: Issue,
     patch: IssueContentPatch,
     history: IssueContentRevision,
-  ): void | Promise<void>
+  ) => void | Promise<void>
 }

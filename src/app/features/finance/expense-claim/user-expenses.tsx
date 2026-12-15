@@ -1,9 +1,11 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import * as v from 'valibot'
-import { contract } from '../../../../contexts/finance/contracts/operations/expense-claim/expense-claim.contract'
+import type * as v from 'valibot'
+import type { contract } from '../../../../contexts/finance/contracts/operations/expense-claim/expense-claim.contract'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { failureText } from '../../../feedback/failure-text'
@@ -66,8 +68,8 @@ export function UserExpenses({
     const fields = {
       expectedSubject: subject,
       id: draftId,
-      title: String(data.get('title')),
-      amount: String(data.get('amount')),
+      title: formText(data.get('title')),
+      amount: formText(data.get('amount')),
       currency,
     } as const
     write.mutate(
@@ -170,7 +172,7 @@ export function UserExpenses({
           </Button>
         </form>
       )}
-      {mode === 'application' && draft && (
+      {mode === 'application' && overview.data && draft && (
         <>
           <form
             key={'receipt:' + draft.version}
@@ -201,17 +203,17 @@ export function UserExpenses({
               {m.expense_payer()}{' '}
               <NativeSelect className="w-full max-w-full" name="payerId" required defaultValue="">
                 <NativeSelectOption value="">{m.select_expense_payer()}</NativeSelectOption>
-                {overview.data?.payers.map((payer) => (
+                {overview.data.payers.map((payer) => (
                   <NativeSelectOption key={payer.id} value={payer.id}>
                     {payer.name}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
             </label>
-            {overview.data?.payers.length === 0 && <p>{m.no_eligible_expense_payer()}</p>}
+            {overview.data.payers.length === 0 && <p>{m.no_eligible_expense_payer()}</p>}
             <Button
               type="submit"
-              disabled={write.isPending || !draft.receipt || !overview.data?.payers.length}
+              disabled={write.isPending || !draft.receipt || !overview.data.payers.length}
             >
               {m.submit_application()}
             </Button>
@@ -231,7 +233,7 @@ export function UserExpenses({
                   {m.version_suffix({ version: claim.version })}
                 </small>
                 <span>
-                  {overview.data?.payers.find(({ id }) => id === claim.payerId)?.name ??
+                  {overview.data.payers.find(({ id }) => id === claim.payerId)?.name ??
                     claim.payerId}
                 </span>
                 <span>

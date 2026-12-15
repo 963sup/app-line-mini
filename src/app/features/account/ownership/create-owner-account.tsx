@@ -1,3 +1,4 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
@@ -66,11 +67,11 @@ export function CreateOwnerAccount({
       onSubmit={(event) => {
         event.preventDefault()
         if (creation.isPending) return
-        if (unconfirmed && creation.variables) {
+        if (unconfirmed) {
           creation.mutate(creation.variables)
           return
         }
-        const name = String(new FormData(event.currentTarget).get('name') ?? '').trim()
+        const name = formText(new FormData(event.currentTarget).get('name')).trim()
         if (name) creation.mutate({ ...draft, name })
       }}
     >

@@ -3,7 +3,7 @@ import test from 'node:test'
 import { canConsumeGroupLookup } from '../../../domain/group-binding/group-binding.ts'
 import { activeLineCapability } from '../../../domain/group-binding/active-line-capability.ts'
 
-test('群組查核從取得時有效，十分鐘到期且只能使用一次', () => {
+void test('群組查核從取得時有效，十分鐘到期且只能使用一次', () => {
   const now = 1_000_000
   for (const time of [now, now - 599_999])
     assert.equal(canConsumeGroupLookup(undefined, time, now), true)
@@ -12,7 +12,7 @@ test('群組查核從取得時有效，十分鐘到期且只能使用一次', ()
   assert.equal(canConsumeGroupLookup(true, now, now), false)
 })
 
-test('事件發生時須已啟用綁定及能力', () => {
+void test('事件發生時須已啟用綁定及能力', () => {
   const binding = {
     state: 'active',
     groupId: 'g',

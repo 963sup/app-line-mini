@@ -13,7 +13,7 @@ import { tmpdir } from 'node:os'
 import { dirname, relative, resolve } from 'node:path'
 import { test } from 'node:test'
 
-test('scaffold keeps HTTP and RPC methods independent and existing routes intact', (t) => {
+void test('scaffold keeps HTTP and RPC methods independent and existing routes intact', (t) => {
   const cwd = mkdtempSync(resolve(tmpdir(), 'operation-fixture-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   mkdirSync(resolve(cwd, 'src/contexts/repository'), { recursive: true })
@@ -191,7 +191,7 @@ require('node:module').syncBuiltinESMExports()
     const schema = readFileSync(base('.contract.ts'), 'utf8').replaceAll('v.never()', 'v.string()')
     writeFileSync(base('.contract.ts'), schema)
     const adapter = base(initial === 'http' ? '.http.server.ts' : '.functions.ts')
-    const local = (path) => relative(dirname(adapter), resolve(cwd, path))
+    const local = (localPath) => relative(dirname(adapter), resolve(cwd, localPath))
     const contract = relative(dirname(adapter), base('.contract.ts'))
     const imports = `import { createServerFn } from '@tanstack/react-start'
 import { getRequest } from '@tanstack/react-start/server'
@@ -205,11 +205,12 @@ import { withPrincipal } from '${local('src/bootstrap/index.server.ts')}'
       initial === 'http'
         ? `export function POST({request}) {return contractJsonEndpoint(request, contract, data=>withPrincipal(request,data,dispatch))}`
         : `export const run=createServerFn({method:'POST'}).middleware([operationResponse]).validator(contract.input).handler(async({data})=>v.parse(contract.output,await withPrincipal(getRequest(),data,dispatch)))`
-    const extend = initial === 'http' ? ['--transport=rpc'] : ['--transport=http', ...endpoint]
+    const extensionArgs =
+      initial === 'http' ? ['--transport=rpc'] : ['--transport=http', ...endpoint]
     const other = base(initial === 'http' ? '.functions.ts' : '.http.server.ts')
     writeFileSync(adapter, imports.replace(contract, './other.contract.ts') + body)
     for (const flags of [[], ['--dry-run']]) {
-      const rejected = run(name, ...extend, ...flags)
+      const rejected = run(name, ...extensionArgs, ...flags)
       assert.notEqual(rejected.status, 0)
       assert.match(
         rejected.stderr,
@@ -223,26 +224,26 @@ import { withPrincipal } from '${local('src/bootstrap/index.server.ts')}'
         adapter,
         imports + body.replace('[operationResponse]', '[operationResponse, extraPolicy]'),
       )
-      const guarded = run(name, ...extend)
+      const guarded = run(name, ...extensionArgs)
       assert.notEqual(guarded.status, 0)
       assert.match(guarded.stderr, /custom RPC middleware/)
       assert.equal(existsSync(other), false)
     }
     writeFileSync(adapter, imports + body)
-    const preview = run(name, ...extend, '--dry-run')
-    assert.equal(preview.status, 0, preview.stderr)
+    const extensionPreview = run(name, ...extensionArgs, '--dry-run')
+    assert.equal(extensionPreview.status, 0, extensionPreview.stderr)
     assert.equal(existsSync(other), false)
-    const applied = run(name, ...extend)
+    const applied = run(name, ...extensionArgs)
     assert.equal(applied.status, 0, applied.stderr)
-    const generated = readFileSync(other, 'utf8')
+    const extendedSource = readFileSync(other, 'utf8')
     assert.match(
-      generated,
+      extendedSource,
       /import \{ read as invoke \} from '(?:\.\.\/)+bootstrap\/operations\/repository\/items\.server\.ts'/,
     )
     assert.equal(readFileSync(adapter, 'utf8'), imports + body)
-    const rerun = run(name, ...extend)
+    const rerun = run(name, ...extensionArgs)
     assert.equal(rerun.status, 0, rerun.stderr)
-    assert.equal(readFileSync(other, 'utf8'), generated)
+    assert.equal(readFileSync(other, 'utf8'), extendedSource)
   }
   const check = spawnSync(process.execPath, [resolve('scripts/operation/operation-contracts.ts')], {
     cwd,
@@ -255,7 +256,7 @@ import { withPrincipal } from '${local('src/bootstrap/index.server.ts')}'
   )
 })
 
-test('scaffold resolves transferred IDs by their registered contract and preserves source checks', (t) => {
+void test('scaffold resolves transferred IDs by their registered contract and preserves source checks', (t) => {
   const cwd = mkdtempSync(resolve(tmpdir(), 'operation-transfer-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const folder = resolve(cwd, 'src/contexts/repository/contracts/operations/browse')

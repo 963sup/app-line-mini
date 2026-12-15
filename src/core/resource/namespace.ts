@@ -1,7 +1,8 @@
-import { sameResourceRef, type ResourceRef } from './ref.ts'
+import { sameResourceRef } from './ref.ts'
+import type { ResourceRef } from './ref.ts'
 
 // Static root routes take precedence. The architecture check detects new collisions.
-const reserved: readonly string[] = [
+const reserved: ReadonlyArray<string> = [
   'api',
   'assets',
   'browse',

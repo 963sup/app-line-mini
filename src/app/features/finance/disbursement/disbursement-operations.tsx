@@ -1,17 +1,18 @@
-import { ReviewDetail, RecordPicker, ReviewForm, CheckoutSummary } from './review'
+import { formText } from '@/shadcn/lib/form-text'
+import { CheckoutSummary, RecordPicker, ReviewDetail, ReviewForm } from './review'
 import * as m from '@/app/i18n/generated/messages.js'
 import * as v from 'valibot'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '../../../feedback/failure-text'
-import {
-  contract,
-  type DisbursementInput,
-} from '../../../../contexts/finance/contracts/operations/disbursement/disbursement.contract'
+import { contract } from '../../../../contexts/finance/contracts/operations/disbursement/disbursement.contract'
+import type { DisbursementInput } from '../../../../contexts/finance/contracts/operations/disbursement/disbursement.contract'
 import { run } from '../../../../routes/functions/finance/disbursement/disbursement.functions'
+import { disbursementQueryScope } from '../query-keys'
 
 type Target = Pick<
   Exclude<DisbursementInput, { action: 'history' }>,
@@ -50,8 +51,6 @@ const labels: Record<Action, string> = {
     return m.label_reconcile_source_transaction()
   },
 }
-
-import { disbursementQueryScope } from '../query-keys'
 
 function FinancialAction({
   subject,
@@ -93,6 +92,7 @@ function FinancialAction({
     enabled: action === 'list' || needsRecord,
     retry: false,
   })
+  const listNextCursor = list.data && 'nextCursor' in list.data ? list.data.nextCursor : undefined
   const records =
     list.data && 'records' in list.data && !list.isFetching && !list.isError
       ? list.data.records
@@ -178,17 +178,13 @@ function FinancialAction({
                 {m.first_page()}
               </Button>
             )}
-            {list.data && 'nextCursor' in list.data && list.data.nextCursor && (
+            {listNextCursor && (
               <Button
                 type="button"
                 variant="outline"
                 disabled={mutation.isPending || mutation.isError}
                 onClick={() => {
-                  setAfter(
-                    list.data && 'nextCursor' in list.data
-                      ? (list.data.nextCursor ?? undefined)
-                      : undefined,
-                  )
+                  setAfter(listNextCursor)
                   setRecordId('')
                 }}
               >
@@ -276,7 +272,7 @@ function FinancialAction({
             onSubmit={(e) => {
               e.preventDefault()
               const form = new FormData(e.currentTarget)
-              const string = (name: string) => String(form.get(name) ?? '').trim()
+              const string = (name: string) => formText(form.get(name)).trim()
               const common = { ...base, action }
               let input: unknown
               if (action === 'submit')
@@ -372,11 +368,9 @@ function FinancialAction({
       {mutation.isError && (
         <>
           <p role="alert">{m.retry_finance_intent({ error: failureText(mutation.error) })}</p>
-          {mutation.variables && (
-            <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
-              {m.replay_operation()}
-            </Button>
-          )}
+          <Button variant="outline" onClick={() => mutation.mutate(mutation.variables)}>
+            {m.replay_operation()}
+          </Button>
         </>
       )}
       {mutation.data && mutation.data.status !== 'ok' && (
@@ -414,7 +408,7 @@ export function DisbursementOperations({
 }: {
   subject: string
   target: Target
-  actions: readonly Action[]
+  actions: ReadonlyArray<Action>
   initialAction?: Action
   evidencePicker?: ReactNode
   onCommitted?: () => Promise<unknown>

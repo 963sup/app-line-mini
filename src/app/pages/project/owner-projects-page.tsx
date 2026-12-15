@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { OwnerProjects } from '../../features/project'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
@@ -5,7 +6,7 @@ export function OwnerProjectsPage({
   ownerId,
   ...links
 }: Pick<
-  import('react').ComponentProps<typeof OwnerProjects>,
+  ComponentProps<typeof OwnerProjects>,
   'ownerId' | 'renderProject' | 'renderSettings' | 'create' | 'dismissCreate'
 >) {
   const miniApp = useMiniAppContext()

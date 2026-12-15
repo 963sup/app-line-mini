@@ -55,8 +55,10 @@ function RoutePage() {
         assigned: kind === 'issue' ? assigned : undefined,
         state: kind === 'issue' || kind === 'discussion' ? state : undefined,
       }}
-      onView={({ state, assigned }) =>
-        void navigate({ search: (previous) => ({ ...previous, state, assigned }) })
+      onView={({ state: nextState, assigned: nextAssigned }) =>
+        void navigate({
+          search: (previous) => ({ ...previous, state: nextState, assigned: nextAssigned }),
+        })
       }
       renderHit={(hit) => renderResourceLink(hit, { workspace, team })}
     />

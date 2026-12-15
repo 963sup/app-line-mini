@@ -1,7 +1,7 @@
 import { RepositoryLink } from '../../layouts/mini-app/resource-navigation'
 import * as msg from '@/app/i18n/generated/messages.js'
 import { profileRepositoryLinks } from './profile-repository-navigation'
-import { createFileRoute, Link, notFound } from '@tanstack/react-router'
+import { Link, createFileRoute, notFound } from '@tanstack/react-router'
 import { isAccountId } from '../../../contexts/account/contracts/client'
 import { lazy } from 'react'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'

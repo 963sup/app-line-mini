@@ -1,9 +1,9 @@
 import {
-  invitationState,
   hasInvitationAuthority,
+  invitationState,
   newInvitation,
-  type AccessInvitation,
 } from '../../../domain/access-invitation/access-invitation.ts'
+import type { AccessInvitation } from '../../../domain/access-invitation/access-invitation.ts'
 import type { InvitationCommand } from '../../../contracts/index.ts'
 import type { InvitationTransaction } from '../../ports/out/grant/invitation-transaction.ts'
 

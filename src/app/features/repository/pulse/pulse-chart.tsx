@@ -6,8 +6,8 @@ export default function PulseChart({
   daily,
   opened,
 }: {
-  opened: readonly { at: number }[]
-  daily: { date: string; count: number }[]
+  opened: ReadonlyArray<{ at: number }>
+  daily: Array<{ date: string; count: number }>
 }) {
   const created = new Map<string, number>()
   for (const { at } of opened) {

@@ -1,5 +1,6 @@
 import { discardUpstreamBody, upstreamResponse } from '../../../http/request/upstream.server.ts'
 import { lineApiOrigin } from '../config/api-origin.server.ts'
+
 export type LineActor = { subject: string; displayName: string | null }
 
 export function lineVerifier(channelId: string) {

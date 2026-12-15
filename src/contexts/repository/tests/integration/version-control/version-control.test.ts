@@ -1,6 +1,6 @@
 import { createRepository } from '../../../domain/repository/repository.ts'
 import assert from 'node:assert/strict'
-import { randomUUID, createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import test from 'node:test'
 import * as v from 'valibot'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
@@ -49,7 +49,7 @@ function fixture(t: Parameters<typeof firestoreTest>[0]) {
       : never
     : never
   function command(intent: Intent, target = scope): VersionCommand {
-    return { ...target, ...intent, requestId: randomUUID() } as VersionCommand
+    return { ...target, ...intent, requestId: randomUUID() }
   }
   async function view(target = scope) {
     return v.parse(
@@ -65,7 +65,7 @@ function fixture(t: Parameters<typeof firestoreTest>[0]) {
   return { db, root, scope, seed, send, command, view, read }
 }
 
-test('new repository atomically creates one unborn main; concurrent first pushes retain exactly one root', async (t) => {
+void test('new repository atomically creates one unborn main; concurrent first pushes retain exactly one root', async (t) => {
   const db = firestoreTest(t)
   const subject = 'owner'
   const owner = { id: 'organization:org', kind: 'Organization' } as const
@@ -261,7 +261,7 @@ test('new repository atomically creates one unborn main; concurrent first pushes
   assert.equal((await read()).status, 'ok')
 })
 
-test('initialize, push, branch isolation, concurrent conflicts, pinned PR and idempotent merge', async (t) => {
+void test('initialize, push, branch isolation, concurrent conflicts, pinned PR and idempotent merge', async (t) => {
   const f = fixture(t)
   await f.seed
   // Legacy fixture deliberately lacks a version document; no history is inferred by a query.
@@ -353,7 +353,7 @@ test('initialize, push, branch isolation, concurrent conflicts, pinned PR and id
   )
 })
 
-test('fork creates private independently retained history, cross-owner PR is source-authorized and rechecks transfers', async (t) => {
+void test('fork creates private independently retained history, cross-owner PR is source-authorized and rechecks transfers', async (t) => {
   const f = fixture(t)
   await f.seed
   const init = await f.send(f.command({ action: 'initialize' }))
@@ -469,7 +469,7 @@ test('fork creates private independently retained history, cross-owner PR is sou
   assert.equal((await f.read(org)).canWrite, false)
 })
 
-test('stale source or target heads cannot merge; close is atomic and does not move heads', async (t) => {
+void test('stale source or target heads cannot merge; close is atomic and does not move heads', async (t) => {
   const f = fixture(t)
   await f.seed
   assert.equal((await f.send(f.command({ action: 'initialize' }))).status, 'ok')
@@ -530,7 +530,7 @@ test('stale source or target heads cannot merge; close is atomic and does not mo
   assert.throws(() => v.parse(writeContract.input, { ...pull, actorId: 'untrusted' }))
 })
 
-test('deletion preserves history and capacity rejects without mutating HEAD or issuing a receipt', async (t) => {
+void test('deletion preserves history and capacity rejects without mutating HEAD or issuing a receipt', async (t) => {
   const f = fixture(t)
   await f.seed
   assert.equal((await f.send(f.command({ action: 'initialize' }))).status, 'ok')
@@ -592,7 +592,7 @@ test('deletion preserves history and capacity rejects without mutating HEAD or i
   )
 })
 
-test('branch lifecycle, tags, protected reviews, multi-parent merge and template preserve actual history', async (t) => {
+void test('branch lifecycle, tags, protected reviews, multi-parent merge and template preserve actual history', async (t) => {
   const f = fixture(t)
   await f.seed
   const send = async (intent: Parameters<typeof f.command>[0], scope = f.scope) =>
@@ -816,7 +816,7 @@ test('branch lifecycle, tags, protected reviews, multi-parent merge and template
   assert.equal((await f.read()).tags.length, 0)
 })
 
-test('fork sync accepts authorized fast-forward only and replays one receipt', async (t) => {
+void test('fork sync accepts authorized fast-forward only and replays one receipt', async (t) => {
   const f = fixture(t)
   await f.seed
   const initial = await f.send(f.command({ action: 'initialize' }))
@@ -826,7 +826,7 @@ test('fork sync accepts authorized fast-forward only and replays one receipt', a
     f.command({
       action: 'fork',
       branch: 'main',
-      expectedHeadCommitId: initial.commitId!,
+      expectedHeadCommitId: initial.commitId,
       name: 'sync-copy',
     }),
   )
@@ -837,7 +837,7 @@ test('fork sync accepts authorized fast-forward only and replays one receipt', a
     f.command({
       action: 'push',
       branch: 'main',
-      expectedHeadCommitId: initial.commitId!,
+      expectedHeadCommitId: initial.commitId,
       resourceId: 'data',
       message: 'upstream',
       content: 'new',
@@ -849,9 +849,9 @@ test('fork sync accepts authorized fast-forward only and replays one receipt', a
     {
       action: 'sync-fork',
       branch: 'main',
-      expectedHeadCommitId: initial.commitId!,
+      expectedHeadCommitId: initial.commitId,
       upstreamBranch: 'main',
-      expectedUpstreamHeadCommitId: updated.commitId!,
+      expectedUpstreamHeadCommitId: updated.commitId,
     },
     child,
   )
@@ -865,7 +865,7 @@ test('fork sync accepts authorized fast-forward only and replays one receipt', a
       {
         action: 'push',
         branch: 'main',
-        expectedHeadCommitId: updated.commitId!,
+        expectedHeadCommitId: updated.commitId,
         resourceId: 'data',
         message: 'child',
         content: 'child',
@@ -879,7 +879,7 @@ test('fork sync accepts authorized fast-forward only and replays one receipt', a
     f.command({
       action: 'push',
       branch: 'main',
-      expectedHeadCommitId: updated.commitId!,
+      expectedHeadCommitId: updated.commitId,
       resourceId: 'data',
       message: 'parent',
       content: 'parent',
@@ -894,9 +894,9 @@ test('fork sync accepts authorized fast-forward only and replays one receipt', a
           {
             action: 'sync-fork',
             branch: 'main',
-            expectedHeadCommitId: own.commitId!,
+            expectedHeadCommitId: own.commitId,
             upstreamBranch: 'main',
-            expectedUpstreamHeadCommitId: next.commitId!,
+            expectedUpstreamHeadCommitId: next.commitId,
           },
           child,
         ),
@@ -916,9 +916,9 @@ test('fork sync accepts authorized fast-forward only and replays one receipt', a
           {
             action: 'sync-fork',
             branch: 'main',
-            expectedHeadCommitId: own.commitId!,
+            expectedHeadCommitId: own.commitId,
             upstreamBranch: 'main',
-            expectedUpstreamHeadCommitId: next.commitId!,
+            expectedUpstreamHeadCommitId: next.commitId,
           },
           child,
         ),
@@ -928,7 +928,7 @@ test('fork sync accepts authorized fast-forward only and replays one receipt', a
   )
 })
 
-test('update pull source branch integrates base history atomically and rejects stale revision', async (t) => {
+void test('update pull source branch integrates base history atomically and rejects stale revision', async (t) => {
   const f = fixture(t)
   await f.seed
   const init = await f.send(f.command({ action: 'initialize' }))
@@ -1007,7 +1007,7 @@ test('update pull source branch integrates base history atomically and rejects s
   )
 })
 
-test('default branch and PR review lifecycle commit exactly one version and receipt; stale intents leave both unchanged', async (t) => {
+void test('default branch and PR review lifecycle commit exactly one version and receipt; stale intents leave both unchanged', async (t) => {
   const f = fixture(t)
   await f.seed
   const send = (intent: Parameters<typeof f.command>[0], scope = f.scope) =>
@@ -1208,7 +1208,7 @@ test('default branch and PR review lifecycle commit exactly one version and rece
   assert.equal(refreshed.reviews?.length, 1)
 })
 
-test('explicit initialization of a newly created root keeps main identity; untouched unborn branch is deletable', async (t) => {
+void test('explicit initialization of a newly created root keeps main identity; untouched unborn branch is deletable', async (t) => {
   const f = fixture(t)
   await f.seed
   const store = firestoreRepositories(f.db)
@@ -1244,7 +1244,7 @@ test('explicit initialization of a newly created root keeps main identity; untou
   assert.equal((await f.db.doc('repositoryVersionControls/' + emptyId).get()).exists, false)
 })
 
-test('structured pushes preserve JSON source, format, permissions and atomic rejection', async (t) => {
+void test('structured pushes preserve JSON source, format, permissions and atomic rejection', async (t) => {
   const { db, seed, command, send, read } = fixture(t)
   await seed
   const push = {
@@ -1291,7 +1291,7 @@ test('structured pushes preserve JSON source, format, permissions and atomic rej
   assert.equal(doc.entry.content, race[0].status === 'ok' ? source : source + ' ')
 })
 
-test('legacy edits preserve a declared format; an explicit conversion keeps past revisions', async (t) => {
+void test('legacy edits preserve a declared format; an explicit conversion keeps past revisions', async (t) => {
   const { seed, command, send, read } = fixture(t)
   await seed
   const base = {
@@ -1338,7 +1338,7 @@ test('legacy edits preserve a declared format; an explicit conversion keeps past
   assert.equal(v.safeParse(writeContract.input, { ...conversion, format: 'table' }).success, false)
 })
 
-test('block occurrences survive a retry and reordering; rejection leaves no receipt or revision', async (t) => {
+void test('block occurrences survive a retry and reordering; rejection leaves no receipt or revision', async (t) => {
   const { db, scope, seed, send, command, read, root } = fixture(t)
   await seed
   const reference = {
@@ -1401,7 +1401,7 @@ test('block occurrences survive a retry and reordering; rejection leaves no rece
   assert.equal((await receipts.get()).size, count + 2)
 })
 
-test('large version bodies round-trip across chunk boundaries, unchanged snapshots and forks', async (t) => {
+void test('large version bodies round-trip across chunk boundaries, unchanged snapshots and forks', async (t) => {
   const f = fixture(t)
   await f.seed
   const value = '文🎯'.repeat(160000) + '\n最後一行'
@@ -1473,13 +1473,13 @@ test('large version bodies round-trip across chunk boundaries, unchanged snapsho
   )
   assert.equal(tooBig.status, 'limit')
   await read()
-  await bytes.docs[0]!.ref.delete()
+  await bytes.docs[0].ref.delete()
   await assert.rejects(f.read(), /Missing history body/)
   await read(child)
 })
 
 /** Rehearse a one-way handover with emulator data only. No direct writes to repository history. */
-test('archived item identities, pinned evidence and Issue traces survive a document handover', async (t) => {
+void test('archived item identities, pinned evidence and Issue traces survive a document handover', async (t) => {
   const { db, scope, seed, command, send, read } = fixture(t)
   await seed
   const { repositoryId } = scope
@@ -1522,7 +1522,7 @@ test('archived item identities, pinned evidence and Issue traces survive a docum
       assert.equal(record.contractId, archive.id)
       assert.equal(record.version, current.version)
       const source = record.baseline as typeof baseline
-      const links = new Map<string, { kind: 'issue'; repositoryId: string; id: string }[]>()
+      const links = new Map<string, Array<{ kind: 'issue'; repositoryId: string; id: string }>>()
       for (const edge of (await tx.get(archive.collection('issueTraces'))).docs) {
         const { itemId, issueId } = edge.data()
         assert.ok(source.items.some((row) => row.id === itemId))
@@ -1533,13 +1533,13 @@ test('archived item identities, pinned evidence and Issue traces survive a docum
         links.set(itemId, refs)
       }
       const files = []
-      for (const { fileId, revisionId } of source.evidence) {
-        const file = (await tx.get(db.doc('fileRevisions/' + revisionId))).data()!
+      for (const { fileId, revisionId: inputRevisionId } of source.evidence) {
+        const file = (await tx.get(db.doc('fileRevisions/' + inputRevisionId))).data()!
         assert.equal(file.repositoryId, repositoryId)
         assert.equal(file.fileId, fileId)
         files.push({
-          id: hash('file', revisionId),
-          value: { kind: 'file', repositoryId, id: fileId, revisionId },
+          id: hash('file', inputRevisionId),
+          value: { kind: 'file', repositoryId, id: fileId, revisionId: inputRevisionId },
         })
       }
       return [

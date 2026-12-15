@@ -2,11 +2,8 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import {
-  repositoryRoles,
-  isRepositoryRole,
-  type RepositoryRole,
-} from '../../../../contexts/iam/contracts/client'
+import { isRepositoryRole, repositoryRoles } from '../../../../contexts/iam/contracts/client'
+import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
 import { RepositoryAccessSettings } from './repository-access'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -32,7 +29,7 @@ export function NamedAccess({
   const { queryKey } = options
   const access = useQuery(options)
   const [showPeople, setShowPeople] = useState(false)
-  const people = useQuery<{ watchers: string[]; stargazers: string[] }>({
+  const people = useQuery<{ watchers: Array<string>; stargazers: Array<string> }>({
     queryKey: [...queryKey, 'people'],
     enabled: showPeople,
     queryFn: () => submitAccess({ action: 'inspect-people', ownerId, repositoryId }),
@@ -55,9 +52,9 @@ export function NamedAccess({
             <summary>
               {m.effective_collaborator_count({ count: data.effectiveAccess.length })}
             </summary>
-            {data.effectiveAccess.map(({ uid, role, sources }) => (
-              <p key={uid}>
-                {uid} · {role}（
+            {data.effectiveAccess.map(({ uid: itemUid, role: itemRole, sources }) => (
+              <p key={itemUid}>
+                {itemUid} · {itemRole}（
                 {sources
                   .map((source) => (source.teamId ?? source.source) + ' · ' + source.role)
                   .join('、')}

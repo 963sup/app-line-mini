@@ -3,29 +3,31 @@ import { resourceRefKey } from '../../../../core/resource/ref.ts'
 import {
   addressBatchLimit,
   slugTarget,
-  type AddressTarget,
-  type ChildScope,
-  type PublicAddress,
 } from '../../../../contexts/account/contracts/application.ts'
-import { usernameTarget, isOrganizationId } from '../../../../contexts/account/contracts/index.ts'
+import type {
+  AddressTarget,
+  ChildScope,
+  PublicAddress,
+} from '../../../../contexts/account/contracts/application.ts'
+import { isOrganizationId, usernameTarget } from '../../../../contexts/account/contracts/index.ts'
 import {
   adminFirestore,
-  readFirestoreSnapshot,
   firestoreTransaction,
+  readFirestoreSnapshot,
 } from '../../../../infrastructure/index.server.ts'
 import { firestoreAddresses } from '../../../../infrastructure/persistence/account/firestore/addresses.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { readAccountsOwnership } from '../collaboration.server.ts'
 import {
+  canEnterTeam,
   canReadPublicProfile,
   isAccountMember,
-  canEnterTeam,
 } from '../../iam/account-access.server.ts'
 
 /** A name is only a navigation hint. Reauthorize each live source before returning either segment. */
 export async function listAddressesForActor(
   { subject }: Principal,
-  input: { subject: string; targets: AddressTarget[] },
+  input: { subject: string; targets: Array<AddressTarget> },
   db = adminFirestore(),
 ) {
   if (

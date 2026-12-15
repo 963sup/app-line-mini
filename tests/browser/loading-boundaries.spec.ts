@@ -18,7 +18,7 @@ test(
     })
     await page.addInitScript(() => performance.setResourceTimingBufferSize(3000))
     await page.setViewportSize({ width: 390, height: 844 })
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await expect(page.getByRole('heading', { name: '首頁', exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: '時間軸', exact: true })).toBeVisible()
     await expect
@@ -93,7 +93,7 @@ test('root entry activates the shell only at the destination (cold and warm sess
   baseURL,
 }) => {
   const origin = new URL(baseURL!).origin
-  const observed: { path: string; at: string }[] = []
+  const observed: Array<{ path: string; at: string }> = []
   page.on('request', (request) => {
     const url = new URL(request.url())
     if (
@@ -109,7 +109,7 @@ test('root entry activates the shell only at the destination (cold and warm sess
   for (const mode of ['cold', 'warm'] as const) {
     observed.length = 0
     const start = Date.now()
-    if (mode === 'cold') await openScopedPage(page, baseURL!, actorScope[0]!)
+    if (mode === 'cold') await openScopedPage(page, baseURL!, actorScope[0])
     else await page.goto('/')
     await expect(page).toHaveURL((url) => url.pathname === '/home')
     await expect(page.getByRole('heading', { name: '時間軸', exact: true })).toBeVisible()
@@ -136,7 +136,7 @@ for (const withReferral of [false, true]) {
       (withReferral ? 'referral' : 'official account'),
     { tag: '@isolated' },
     async ({ page, actorScope }) => {
-      const ref = withReferral ? actorScope[1]!.accountId : undefined
+      const ref = withReferral ? actorScope[1].accountId : undefined
       const requested = new Set<string>()
       page.on('request', (request) => requested.add(new URL(request.url()).pathname))
       // Presentation-only rejection; the subsequent retry still uses the actual local identity exchange.
@@ -192,11 +192,11 @@ for (const [route, entry, heading] of [
         if (url.origin === origin && request.resourceType() === 'script') scripts.add(url.pathname)
       })
       const requested = () => [...scripts].some((path) => path.endsWith(entry))
-      const destination = route.replace('$accountId', encodeURIComponent(actorScope[1]!.accountId))
+      const destination = route.replace('$accountId', encodeURIComponent(actorScope[1].accountId))
       await page.goto(destination)
       await expect(page.getByRole('button', { name: '使用 LINE 登入', exact: true })).toBeVisible()
       expect(requested()).toBe(false)
-      expect(await loginOnCurrentPage(page, actorScope[0]!.name)).toBe(actorScope[0]!.accountId)
+      expect(await loginOnCurrentPage(page, actorScope[0].name)).toBe(actorScope[0].accountId)
       await expect(page.getByRole('heading', { name: heading, exact: true })).toBeVisible()
       expect(requested()).toBe(true)
       await expect(page).toHaveURL((url) => url.pathname === destination)
@@ -221,8 +221,8 @@ test('profile tabs request only the selected capability on mobile', async ({
   await page.setViewportSize({ width: 390, height: 844 })
   await openScopedPage(
     page,
-    origin + '/profile/' + encodeURIComponent(actorScope[1]!.accountId),
-    actorScope[0]!,
+    origin + '/profile/' + encodeURIComponent(actorScope[1].accountId),
+    actorScope[0],
   )
   await expect(page.getByRole('region', { name: '公開個人檔案' })).toBeVisible()
   await expect(page.getByRole('region', { name: 'Issue 貢獻' })).toBeVisible()

@@ -1,10 +1,10 @@
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { governedAccountKind } from '../../../../contexts/account/contracts/persistence.ts'
 import {
-  mayManageOwners,
   effectiveMembership,
+  mayManageOwners,
 } from '../../../../contexts/iam/contracts/persistence.ts'
-import type { Firestore } from 'firebase-admin/firestore'
 import { firestoreOwnership } from '../../../../infrastructure/persistence/account/firestore/ownership.server.ts'
 
 export function readAccountGovernance(db: Firestore, subject: string, accountId: string) {
@@ -33,8 +33,8 @@ export function readAccountGovernance(db: Firestore, subject: string, accountId:
         organizations: result.docs
           .filter((doc) => governedAccountKind(doc.id) === 'Organization')
           .map((doc) => {
-            const members: string[] = doc.get('members') ?? []
-            const directOwners: string[] = doc.get('directOwners') ?? []
+            const members: Array<string> = doc.get('members') ?? []
+            const directOwners: Array<string> = doc.get('directOwners') ?? []
             return {
               id: doc.id,
               name: String(doc.get('name') || doc.id),
@@ -49,7 +49,7 @@ export function readAccountGovernance(db: Firestore, subject: string, accountId:
                 state,
               ).members.includes(subject),
               canManage: mayManageOwners(subject, { members, directOwners }),
-              linkedTeams: (doc.get('linkedTeams') ?? []) as string[],
+              linkedTeams: (doc.get('linkedTeams') ?? []) as Array<string>,
             }
           }),
       } as const
@@ -58,11 +58,9 @@ export function readAccountGovernance(db: Firestore, subject: string, accountId:
   )
 }
 
-export async function governedAccountIds(
-  db: Firestore,
-  tx: import('firebase-admin/firestore').Transaction,
-  id: string,
-) {
+export async function governedAccountIds(db: Firestore, tx: Transaction, id: string) {
   const result = await tx.get(db.collection('accounts').where('enterpriseId', '==', id))
-  return result.docs.map((doc) => doc.id).filter((id) => governedAccountKind(id) === 'Organization')
+  return result.docs
+    .map((doc) => doc.id)
+    .filter((candidateId) => governedAccountKind(candidateId) === 'Organization')
 }

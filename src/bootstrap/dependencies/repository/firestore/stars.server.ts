@@ -1,8 +1,8 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import {
+  firestoreStars as sourceFirestoreStars,
   popularRepositories as sourcePopularRepositories,
   repositoryRows as sourceRepositoryRows,
-  firestoreStars as sourceFirestoreStars,
 } from '../../../../infrastructure/persistence/repository/firestore/stars.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 import { contentFileReferences } from '../../../../infrastructure/persistence/content/firestore/file-references.server.ts'

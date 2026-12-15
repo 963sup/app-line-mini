@@ -1,5 +1,13 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type {
+  FileRevision,
+  FileSummary,
+  ReadFiles,
+  WriteFile,
+} from '../../../../contexts/content/contracts/persistence.ts'
+
 type RepositoryScope = {
   repositoryId: string
   ownerId: string
@@ -9,17 +17,9 @@ type RepositoryScope = {
 }
 /** Source authorization is injected; Content owns the file and revision documents. */
 type ContentRepositoryAccess = (db: Firestore) => {
-  readable(id: string, subject: string, tx: Transaction): Promise<unknown>
-  scope(tx: Transaction, scope: RepositoryScope): Promise<{ archived: boolean } | undefined>
+  readable: (id: string, subject: string, tx: Transaction) => Promise<unknown>
+  scope: (tx: Transaction, scope: RepositoryScope) => Promise<{ archived: boolean } | undefined>
 }
-
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import type {
-  FileRevision,
-  FileSummary,
-} from '../../../../contexts/content/contracts/persistence.ts'
-import type { ReadFiles } from '../../../../contexts/content/contracts/persistence.ts'
-import type { WriteFile } from '../../../../contexts/content/contracts/persistence.ts'
 
 type Revision = Omit<FileRevision, 'id'> & { repositoryId: string }
 type FileRecord = Omit<FileSummary, 'fileId'> & { repositoryId: string }

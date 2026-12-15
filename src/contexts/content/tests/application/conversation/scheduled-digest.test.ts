@@ -7,11 +7,11 @@ import type {
 } from '../../../domain/conversation/conversation.ts'
 import {
   authorizedDigest,
-  prepareDigestContent,
   finishDigestContent,
+  prepareDigestContent,
 } from '../../../application/commands/conversation/scheduled-digest.ts'
 
-test('摘要重試重驗本人與時間窗，並行完成時沿用先提交的結果', async () => {
+void test('摘要重試重驗本人與時間窗，並行完成時沿用先提交的結果', async () => {
   const slot = digestDay
   const period = { policyId: 'p', version: 1, slot }
   const record: Conversation = {
@@ -32,22 +32,24 @@ test('摘要重試重驗本人與時間窗，並行完成時沿用先提交的�
     removed: [],
     messages: [{ id: 'm', at: 10, text: '明天驗收', author: 'author' }],
   }
-  const permitted = async () => true
+  const permitted = () => Promise.resolve(true)
   for (const now of [slot - 1, slot + digestDay])
     assert.equal(await authorizedDigest(record, period, now, permitted), undefined)
   const initial = await authorizedDigest(record, period, slot, permitted)
   assert.ok(initial)
   assert.equal(
-    await prepareDigestContent(initial, slot, 'other', async () => assert.fail()),
+    await prepareDigestContent(initial, slot, 'other', () => Promise.try(() => assert.fail())),
     undefined,
   )
-  const generated = await prepareDigestContent(initial, slot, 'owner', async ({ messages }) => {
-    assert.deepEqual(
-      messages.map((m) => m.id),
-      ['m'],
-    )
-    return [{ title: '驗收', detail: '明天驗收', sources: ['m'] }]
-  })
+  const generated = await prepareDigestContent(initial, slot, 'owner', ({ messages }) =>
+    Promise.try(() => {
+      assert.deepEqual(
+        messages.map((m) => m.id),
+        ['m'],
+      )
+      return [{ title: '驗收', detail: '明天驗收', sources: ['m'] }]
+    }),
+  )
   assert.ok(generated?.summary)
   const first: ConversationSummary = {
     ...generated.summary,
@@ -81,7 +83,7 @@ test('摘要重試重驗本人與時間窗，並行完成時沿用先提交的�
   )
 })
 
-test('摘要提交按當前群組時區篩選未結項目，未設定時採 UTC', async () => {
+void test('摘要提交按當前群組時區篩選未結項目，未設定時採 UTC', async () => {
   const slot = Date.parse('2026-12-31T16:00:00Z')
   const record: Conversation = {
     policy: {
@@ -102,7 +104,7 @@ test('摘要提交按當前群組時區篩選未結項目，未設定時採 UTC'
     messages: [],
   }
   const period = { policyId: 'p', version: 1, slot }
-  const prepared = await authorizedDigest(record, period, slot, async () => true)
+  const prepared = await authorizedDigest(record, period, slot, () => Promise.resolve(true))
   assert.ok(prepared)
   const rows = ['2026-12-31', '2027-01-01'].map((date) => ({
     id: date,
@@ -119,7 +121,7 @@ test('摘要提交按當前群組時區篩選未結項目，未設定時採 UTC'
     { ...record, policy: { ...record.policy, candidateTimeZone: 'Asia/Taipei' } },
     period,
     slot,
-    async () => true,
+    () => Promise.resolve(true),
   )
   assert.ok(current)
   assert.deepEqual(finish(current), [rows[1].item])

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { useId, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { parseUsername } from '../../../../contexts/account/contracts/client'
@@ -14,7 +15,7 @@ export default function UsernameEditor({
   renderUsername,
   organizationId,
 }: {
-  renderUsername?: (username: string) => import('react').ReactNode
+  renderUsername?: (username: string) => ReactNode
   subject: string
   organizationId?: string
 }) {

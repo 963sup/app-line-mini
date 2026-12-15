@@ -4,6 +4,7 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import { manageMilestones } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreClassifications } from '../../../dependencies/repository/firestore/classifications.server.ts'
 import type { MilestoneWrite } from '../../../../contexts/repository/contracts/application.ts'
+
 export async function manageMilestonesForActor(
   actor: Principal,
   intent: { subject: string; repositoryId: string } & MilestoneWrite,

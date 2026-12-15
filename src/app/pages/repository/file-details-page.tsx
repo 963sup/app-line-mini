@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { RepositoryFiles } from '../../features/content/file'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
@@ -7,8 +8,8 @@ export function FileDetailPage({
   backLink,
   renderRevisionLink,
 }: { fileId: string; revisionId: string } & {
-  renderRevisionLink: (id: string) => import('react').ReactNode
-  backLink: import('react').ReactNode
+  renderRevisionLink: (id: string) => ReactNode
+  backLink: ReactNode
 }) {
   const { subject, repositoryId, archived, canManage } = useRepositoryPageContext()
   return (

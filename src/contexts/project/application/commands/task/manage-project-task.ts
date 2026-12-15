@@ -1,11 +1,6 @@
-import {
-  changeProjectTask,
-  type ProjectTaskCommand,
-  type ProjectTask,
-  matchesTaskMove,
-  type TaskMoveIntent,
-} from '../../../domain/task/task.ts'
-import type { ProjectTaskStore, PreparePersonalTaskDraft } from '../../ports/out/task/task-store.ts'
+import { changeProjectTask, matchesTaskMove } from '../../../domain/task/task.ts'
+import type { ProjectTask, ProjectTaskCommand, TaskMoveIntent } from '../../../domain/task/task.ts'
+import type { PreparePersonalTaskDraft, ProjectTaskStore } from '../../ports/out/task/task-store.ts'
 
 type RepositoryAccess = { canManage: boolean; archived: boolean }
 
@@ -62,7 +57,7 @@ type DirectTaskIntent = TaskScope &
     | ({ action: 'move-to-project'; id: string; repositoryId?: undefined } & TaskMoveIntent)
   )
 type RepositoryTaskScope = { ownerId: string; repositoryId: string; ownerGeneration: number }
-type TaskPage = { records: ProjectTask[]; nextCursor: string | null }
+type TaskPage = { records: Array<ProjectTask>; nextCursor: string | null }
 
 function taskPage(page: TaskPage, canWrite: boolean) {
   return {
@@ -83,9 +78,9 @@ export async function operateDirectTask(
   subject: string,
   input: DirectTaskIntent,
   ports: {
-    now(): number
-    personalAccess(ownerId: string): Promise<{ canManage: boolean } | undefined>
-    repositoryAccess(id: string): Promise<
+    now: () => number
+    personalAccess: (ownerId: string) => Promise<{ canManage: boolean } | undefined>
+    repositoryAccess: (id: string) => Promise<
       | {
           ownerId: string
           ownerGeneration: number
@@ -94,11 +89,11 @@ export async function operateDirectTask(
         }
       | undefined
     >
-    personalList(ownerId: string, cursor?: string): Promise<TaskPage>
-    repositoryList(scope: RepositoryTaskScope, cursor?: string): Promise<TaskPage>
-    personalStore(ownerId: string, id: string): ProjectTaskStore
+    personalList: (ownerId: string, cursor?: string) => Promise<TaskPage>
+    repositoryList: (scope: RepositoryTaskScope, cursor?: string) => Promise<TaskPage>
+    personalStore: (ownerId: string, id: string) => ProjectTaskStore
     preparePersonalTaskDraft: PreparePersonalTaskDraft
-    repositoryStore(scope: RepositoryTaskScope & { id: string }): ProjectTaskStore
+    repositoryStore: (scope: RepositoryTaskScope & { id: string }) => ProjectTaskStore
   },
 ) {
   const { action, ownerId, repositoryId } = input

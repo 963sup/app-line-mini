@@ -1,5 +1,6 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import { transactionScopeBrand, type TransactionScope } from '../../../../core/transaction/scope.ts'
+import { transactionScopeBrand } from '../../../../core/transaction/scope.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 
 type Handles = { db: Firestore; transaction: Transaction }
 const active = new WeakMap<TransactionScope, Handles>()

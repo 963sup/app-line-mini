@@ -1,4 +1,5 @@
-import { object, type WebhookBatch } from '../webhook/payload.ts'
+import { object } from '../webhook/payload.ts'
+import type { WebhookBatch } from '../webhook/payload.ts'
 
 export const identifyGroupCommand = '查詢群組 ID'
 
@@ -16,9 +17,14 @@ export async function handleGroupEvents(
   payload: WebhookBatch,
   identifyCommand: string,
   handlers: {
-    identify(groupId: string, userId: string, timestamp: number, replyToken: string): Promise<void>
-    message?(message: LineGroupMessage): Promise<void>
-    leave(groupId: string, timestamp: number): Promise<void>
+    identify: (
+      groupId: string,
+      userId: string,
+      timestamp: number,
+      replyToken: string,
+    ) => Promise<void>
+    message?: (message: LineGroupMessage) => Promise<void>
+    leave: (groupId: string, timestamp: number) => Promise<void>
   },
 ) {
   for (const event of payload.events) {

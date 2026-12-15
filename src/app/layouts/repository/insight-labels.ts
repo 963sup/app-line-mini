@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { InsightSection } from './insight-sections'
+
 export const insightLabels = {
   pulse: m.pulse_nav,
   contributors: m.contributors,

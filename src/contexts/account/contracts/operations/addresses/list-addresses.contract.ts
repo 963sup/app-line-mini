@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
 import { addressBatchLimit } from '../../../domain/username/address.ts'
+
 const target = v.union([
   v.object({ kind: v.picklist(['User', 'Organization']), id }),
   v.object({ kind: v.picklist(['Repository', 'Team']), id, ownerId: id }),

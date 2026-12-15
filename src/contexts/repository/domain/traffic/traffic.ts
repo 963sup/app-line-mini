@@ -15,7 +15,7 @@ export type TrafficSection = (typeof trafficSections)[number]
 export const trafficSources = ['github', 'line', 'external', 'internal', 'unknown'] as const
 export type TrafficSource = (typeof trafficSources)[number]
 export type Visit = { source?: TrafficSource; id: string; visitor: string; section: TrafficSection }
-export type TrafficDay = { day: string; visits: Visit[]; limited: boolean }
+export type TrafficDay = { day: string; visits: Array<Visit>; limited: boolean }
 export const trafficDayMs = 86_400_000
 export const trafficDay = (at: number) => new Date(at).toISOString().slice(0, 10)
 
@@ -47,7 +47,7 @@ export function addVisit(
 }
 
 /** Missing days before the first observation are unknown; coverage gaps and caps remain explicit. */
-export function summarizeTraffic(days: readonly TrafficDay[], now: number) {
+export function summarizeTraffic(days: ReadonlyArray<TrafficDay>, now: number) {
   const byDay = new Map(days.map((day) => [day.day, day]))
   const start = Math.floor(now / trafficDayMs) * trafficDayMs - 13 * trafficDayMs
   const daily = Array.from({ length: 14 }, (_, i) => {
@@ -64,7 +64,7 @@ export function summarizeTraffic(days: readonly TrafficDay[], now: number) {
   const breakdown = daily.flatMap(({ day }) => {
     const row = byDay.get(day)
     if (!row) return []
-    function group<T extends string>(visits: Visit[], key: (visit: Visit) => T) {
+    function group<T extends string>(visits: Array<Visit>, key: (visit: Visit) => T) {
       const groups = new Map<T, { count: number; ids: Set<string> }>()
       for (const visit of visits) {
         const name = key(visit)
@@ -74,7 +74,7 @@ export function summarizeTraffic(days: readonly TrafficDay[], now: number) {
         groups.set(name, bucket)
       }
       return [...groups]
-        .map(([key, b]) => ({ key, count: b.count, unique: b.ids.size }))
+        .map(([itemKey, b]) => ({ key: itemKey, count: b.count, unique: b.ids.size }))
         .sort((a, b) => b.count - a.count || a.key.localeCompare(b.key))
     }
     return [

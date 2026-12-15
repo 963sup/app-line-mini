@@ -23,7 +23,9 @@ function RoutePage() {
   return (
     <FeedPage
       repositoryId={repo}
-      onRepository={(repo) => void navigate({ search: (current) => ({ ...current, repo }) })}
+      onRepository={(nextRepo) =>
+        void navigate({ search: (current) => ({ ...current, repo: nextRepo }) })
+      }
       repositoryLink={(ownerId, repositoryId, name) => (
         <RepositoryLink params={{ ownerId, repositoryId }} className="font-medium hover:underline">
           {name}

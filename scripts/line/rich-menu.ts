@@ -3,10 +3,12 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { miniAppUrl } from '../../src/infrastructure/integrations/line/index.ts'
 import { nativeArtwork } from '../../src/infrastructure/integrations/line/messaging/rich-menu/artwork.ts'
 import { nativeMenus } from '../../src/infrastructure/integrations/line/messaging/rich-menu/native-menu.ts'
-import { renderArtwork } from '../../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts'
+import {
+  renderArtwork,
+  renderMenu,
+} from '../../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts'
 import { join } from 'node:path'
 import { isGrid } from '../../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts'
-import { renderMenu } from '../../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts'
 import { botClient } from '../../src/infrastructure/integrations/line/messaging/client.server.ts'
 import { manageRichMenu } from '../../src/infrastructure/integrations/line/messaging/rich-menu/manage-menu.server.ts'
 import { publishNative } from '../../src/infrastructure/integrations/line/messaging/rich-menu/publish-native.server.ts'

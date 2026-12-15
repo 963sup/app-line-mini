@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { RepositoryFileWorkspace } from '../../features/content/file'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
@@ -5,8 +6,8 @@ export function RepositoryFilesPage({
   target,
   renderFile,
 }: {
-  target: import('react').ComponentProps<typeof RepositoryFileWorkspace>['target']
-  renderFile: import('react').ComponentProps<typeof RepositoryFileWorkspace>['renderFile']
+  target: ComponentProps<typeof RepositoryFileWorkspace>['target']
+  renderFile: ComponentProps<typeof RepositoryFileWorkspace>['renderFile']
 }) {
   const { subject, ownerId, repositoryId, canManage, archived } = useRepositoryPageContext()
   return (

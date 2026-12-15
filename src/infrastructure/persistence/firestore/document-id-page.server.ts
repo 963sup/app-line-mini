@@ -1,4 +1,5 @@
-import { FieldPath, type Query, type Transaction } from 'firebase-admin/firestore'
+import { FieldPath } from 'firebase-admin/firestore'
+import type { Query, Transaction } from 'firebase-admin/firestore'
 
 /** Page an already authorized document set by its stable physical key.
  * Continuation describes scanned source rows, not the caller's filtered projection.

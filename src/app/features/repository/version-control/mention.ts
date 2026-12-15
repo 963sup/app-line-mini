@@ -17,7 +17,7 @@ type Range = NonNullable<ReturnType<typeof mentionAt>>
 
 /** Keep the first occurrence and both sides of the selection. Never apply a stale range. */
 export function insertMention(
-  rows: ContentBlock[],
+  rows: Array<ContentBlock>,
   id: string,
   range: Range,
   target: BlockReference,
@@ -31,7 +31,7 @@ export function insertMention(
   const pieces = [...(before || rows[i]?.issues ? [before] : []), target, ...(after ? [after] : [])]
   return [
     ...rows.slice(0, i),
-    ...pieces.map((value, n) => (n ? { id: crypto.randomUUID(), value } : { ...rows[i]!, value })),
+    ...pieces.map((value, n) => (n ? { id: crypto.randomUUID(), value } : { ...rows[i], value })),
     ...rows.slice(i + 1),
   ]
 }

@@ -5,18 +5,20 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import {
-  repositorySubscriptions,
   addVisit,
+  internalClosureWorkflow,
+  repositorySubscriptions,
   trafficDay,
   trafficDayMs,
-  internalClosureWorkflow,
-  type InsightReader,
-  type InsightStore,
-  type TrafficDay,
-  type DiscussionContribution,
-  type DependencyEdge,
-  type RunMetric,
-  type MeasuredDeliveryAttempt,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  DependencyEdge,
+  DiscussionContribution,
+  InsightReader,
+  InsightStore,
+  MeasuredDeliveryAttempt,
+  RunMetric,
+  TrafficDay,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
@@ -67,7 +69,7 @@ export function firestoreSourceInsights(
             .limit(201)
             .select('authorId', 'createdAt', 'announcementWithdrawnAt'),
         )
-        const facts: DiscussionContribution[] = []
+        const facts: Array<DiscussionContribution> = []
         let limited = discussions.size > 200
         for (const doc of discussions.docs.slice(0, 200)) {
           if (doc.get('announcementWithdrawnAt') !== undefined) continue
@@ -125,12 +127,13 @@ export function firestoreSourceInsights(
         const ids = [
           ...new Set(
             candidates.flatMap(
-              (doc) => [doc.get('sourceRepositoryId'), doc.get('targetRepositoryId')] as string[],
+              (doc) =>
+                [doc.get('sourceRepositoryId'), doc.get('targetRepositoryId')] as Array<string>,
             ),
           ),
         ]
         const allowed = await repositories.readableMany(ids, subject, tx)
-        const edges: DependencyEdge[] = []
+        const edges: Array<DependencyEdge> = []
         for (const doc of candidates) {
           const sourceId = String(doc.get('sourceRepositoryId')),
             targetId = String(doc.get('targetRepositoryId'))
@@ -206,7 +209,7 @@ export function firestoreSourceInsights(
               .limit(501),
           ),
         ])
-        const facts: RunMetric[] = runs.docs.slice(0, 500).map((doc) => ({
+        const facts: Array<RunMetric> = runs.docs.slice(0, 500).map((doc) => ({
           workflow: doc.get('workflow'),
           occurredAt: doc.get('trigger.occurredAt'),
           startedAt: doc.get('startedAt'),

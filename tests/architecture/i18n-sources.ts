@@ -35,13 +35,18 @@ const validators = new Set(['check', 'minLength', 'maxLength', 'regex', 'nonEmpt
 const han = /[\u3400-\u9fff]/u
 
 /** Recognize explicit presentation copy, without translating business identifiers or input data. */
-export function unlocalizedCopy(file: string, source: string): { line: number; text: string }[] {
+export function unlocalizedCopy(
+  file: string,
+  source: string,
+): Array<{ line: number; text: string }> {
   const parsed = parseSync(file, source)
   if (parsed.errors.length) throw new Error('Unable to parse ' + file)
-  const findings: { line: number; text: string }[] = []
+  const findings: Array<{ line: number; text: string }> = []
   const displayAttribute = (node: Node) =>
-    typeof node.name === 'object' && displayAttributes.has(String(node.name?.name))
-  function visible(node: Node, parents: Node[]) {
+    typeof node.name === 'object' &&
+    typeof node.name.name === 'string' &&
+    displayAttributes.has(node.name.name)
+  function visible(node: Node, parents: Array<Node>) {
     if (node.type === 'JSXText') return true
     const index = parents.findIndex((parent) =>
       ['JSXAttribute', 'JSXExpressionContainer', 'JSXElement', 'JSXFragment'].includes(
@@ -52,7 +57,7 @@ export function unlocalizedCopy(file: string, source: string): { line: number; t
       const boundary = parents[index]
       if (boundary.type === 'JSXAttribute') return displayAttribute(boundary)
       if (boundary.type === 'JSXExpressionContainer') {
-        const outer = parents[index + 1]
+        const outer = parents.at(index + 1)
         return (
           (outer?.type !== 'JSXAttribute' || displayAttribute(outer)) &&
           parents
@@ -72,10 +77,11 @@ export function unlocalizedCopy(file: string, source: string): { line: number; t
         parent.type === 'CallExpression' &&
         parent.callee?.type === 'MemberExpression' &&
         parent.callee.object?.name === 'v' &&
-        validators.has(String(parent.callee.property?.name)),
+        typeof parent.callee.property?.name === 'string' &&
+        validators.has(parent.callee.property.name),
     )
   }
-  function walk(value: unknown, parents: Node[] = []) {
+  function walk(value: unknown, parents: Array<Node> = []) {
     if (!value || typeof value !== 'object') return
     if (Array.isArray(value)) {
       for (const item of value) walk(item, parents)
@@ -83,7 +89,7 @@ export function unlocalizedCopy(file: string, source: string): { line: number; t
     }
     const node = value as Node
     const text =
-      node.type === 'TemplateElement' ? (node.value as { raw?: string })?.raw : node.value
+      node.type === 'TemplateElement' ? (node.value as { raw?: string } | null)?.raw : node.value
     if (
       ['Literal', 'JSXText', 'TemplateElement'].includes(node.type ?? '') &&
       typeof text === 'string' &&

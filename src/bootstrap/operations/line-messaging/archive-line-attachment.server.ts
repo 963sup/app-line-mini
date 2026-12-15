@@ -1,13 +1,16 @@
 import { createHash } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import { publishFileRevision, writeFile } from '../../../contexts/content/contracts/application.ts'
-import { maxFileBytes } from '../../../contexts/content/contracts/client.ts'
 import {
   archiveConversationAttachment,
+  publishFileRevision,
   sameAttachmentTarget,
-  type AttachmentTarget,
-  type ConversationEvent,
+  writeFile,
 } from '../../../contexts/content/contracts/application.ts'
+import type {
+  AttachmentTarget,
+  ConversationEvent,
+} from '../../../contexts/content/contracts/application.ts'
+import { maxFileBytes } from '../../../contexts/content/contracts/client.ts'
 import {
   discardObject,
   stageRepositoryFile,

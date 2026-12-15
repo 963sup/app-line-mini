@@ -1,7 +1,7 @@
 import './mocks/firebase/require-emulators.ts'
 import { existsSync } from 'node:fs'
 import { chromium, defineConfig } from '@playwright/test'
-import { appOrigin as url, basePort } from './mocks/line/simulator/ports.ts'
+import { basePort, appOrigin as url } from './mocks/line/simulator/ports.ts'
 
 const systemChromium = '/usr/bin/chromium'
 const executablePath =

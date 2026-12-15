@@ -7,11 +7,11 @@ export async function visibleTeams(
   read: TeamManagement['read'],
   canEnter: (
     subject: string,
-    selectedAccountMembers: string[],
-    owner: string[],
-    team: string[],
+    selectedAccountMembers: Array<string>,
+    owner: Array<string>,
+    team: Array<string>,
   ) => boolean,
-): Promise<TeamSummary[]> {
+): Promise<Array<TeamSummary>> {
   const selectedAccount = await read(accountId)
   if (!selectedAccount?.members.includes(subject)) return []
   const enterprise =
@@ -20,7 +20,7 @@ export async function visibleTeams(
     selectedAccount.linkedTeams?.length
       ? await read(selectedAccount.enterpriseId)
       : undefined
-  const result: TeamSummary[] = []
+  const result: Array<TeamSummary> = []
   for (const owner of [
     selectedAccount,
     enterprise?.kind === 'Enterprise' ? enterprise : undefined,

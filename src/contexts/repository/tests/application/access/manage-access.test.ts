@@ -7,21 +7,27 @@ import {
 } from '../../../application/commands/access/access-policy.ts'
 import type { ManageRepositoryAccess } from '../../../application/ports/out/access/manage-access.ts'
 
-test('拒絕過期版本與不屬此組織的團隊', async () => {
+void test('拒絕過期版本與不屬此組織的團隊', async () => {
   const port: ManageRepositoryAccess = {
-    async inspect() {
-      return {
-        version: 2,
-        permission: 'none',
-        teams: [{ id: 'team', name: 'Team' }],
-        repositories: [],
-      }
+    inspect() {
+      return Promise.try(() => {
+        return {
+          version: 2,
+          permission: 'none',
+          teams: [{ id: 'team', name: 'Team' }],
+          repositories: [],
+        }
+      })
     },
-    async setBase() {
-      return assert.fail('must not write')
+    setBase() {
+      return Promise.try(() => {
+        return assert.fail('must not write')
+      })
     },
-    async teamRead() {
-      return assert.fail('must not write')
+    teamRead() {
+      return Promise.try(() => {
+        return assert.fail('must not write')
+      })
     },
   }
   assert.deepEqual(await setBasePermission({ expectedVersion: 1, permission: 'read' }, port), {
@@ -33,34 +39,40 @@ test('拒絕過期版本與不屬此組織的團隊', async () => {
   )
 })
 
-test('團隊授權與撤銷將同一資源及版本交給提交端', async () => {
-  const changes: ('grant' | 'revoke')[] = []
+void test('團隊授權與撤銷將同一資源及版本交給提交端', async () => {
+  const changes: Array<'grant' | 'revoke'> = []
   const port: ManageRepositoryAccess = {
-    async inspect(repositoryId) {
-      assert.equal(repositoryId, 'repo')
-      return {
-        version: 2,
-        permission: 'none',
-        teams: [{ id: 'team', name: 'Team' }],
-        repositories: [],
-      }
-    },
-    async setBase() {
-      return assert.fail('unexpected base permission write')
-    },
-    async teamRead(repositoryId, version, teamId, change, role, accessVersion) {
-      assert.deepEqual(
-        { repositoryId, version, teamId, role, accessVersion },
-        {
-          repositoryId: 'repo',
+    inspect(repositoryId) {
+      return Promise.try(() => {
+        assert.equal(repositoryId, 'repo')
+        return {
           version: 2,
-          teamId: 'team',
-          role: 'write',
-          accessVersion: 3,
-        },
-      )
-      changes.push(change)
-      return change === 'grant'
+          permission: 'none',
+          teams: [{ id: 'team', name: 'Team' }],
+          repositories: [],
+        }
+      })
+    },
+    setBase() {
+      return Promise.try(() => {
+        return assert.fail('unexpected base permission write')
+      })
+    },
+    teamRead(repositoryId, version, teamId, change, role, accessVersion) {
+      return Promise.try(() => {
+        assert.deepEqual(
+          { repositoryId, version, teamId, role, accessVersion },
+          {
+            repositoryId: 'repo',
+            version: 2,
+            teamId: 'team',
+            role: 'write',
+            accessVersion: 3,
+          },
+        )
+        changes.push(change)
+        return change === 'grant'
+      })
     },
   }
   const input = {

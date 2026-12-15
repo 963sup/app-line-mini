@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import { watchKinds } from '../../../domain/subscription/repository-watch.ts'
+
 export const watchPolicy = v.variant('mode', [
   v.object({ mode: v.literal('participating') }),
   v.object({ mode: v.literal('all') }),

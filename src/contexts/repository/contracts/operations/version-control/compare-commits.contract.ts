@@ -1,5 +1,6 @@
 import * as v from 'valibot'
-import { resource, ref, failure, changeSchema } from './version-resource-schema.ts'
+import { changeSchema, failure, ref, resource } from './version-resource-schema.ts'
+
 export const contract = {
   operationId: 'repository.commit.compare',
   authentication: 'required',

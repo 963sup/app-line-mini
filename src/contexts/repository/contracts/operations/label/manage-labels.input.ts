@@ -2,6 +2,7 @@ import { resourceFields } from '../../../../../core/resource/input.ts'
 import { labelTarget } from './label-target.ts'
 import { normalizeLabel } from '../../../domain/label/label.ts'
 import type { LabelWrite } from '../../../application/ports/out/label/manage-labels.ts'
+
 export function parseManageLabelsInput(
   input: unknown,
 ): LabelWrite & { subject: string; repositoryId: string } {

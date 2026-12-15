@@ -1,5 +1,6 @@
 import { canFollowProfile } from '../../../domain/follow/follow.ts'
 import type { SetFollow } from '../../ports/out/follow/set-follow.ts'
+
 export async function setFollow(
   subject: string,
   profileId: string,

@@ -196,10 +196,10 @@ const named = v.variant('action', [
 ])
 const legacyDraft = v.pipe(
   v.object({ ...draftFields, action: v.literal('saveDraft'), version: v.optional(version) }),
-  v.transform(({ version, ...draft }) =>
-    version === undefined
-      ? { ...draft, action: 'createDraft' as const }
-      : { ...draft, version, action: 'updateDraft' as const },
+  v.transform(({ version: inputVersion, ...inputDraft }) =>
+    inputVersion === undefined
+      ? { ...inputDraft, action: 'createDraft' as const }
+      : { ...inputDraft, version: inputVersion, action: 'updateDraft' as const },
   ),
 )
 const legacyReview = v.pipe(

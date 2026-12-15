@@ -1,4 +1,4 @@
-import { zhTW, enUS } from 'date-fns/locale'
+import { enUS, zhTW } from 'date-fns/locale'
 import { getLocale } from '@/app/i18n/generated/runtime.js'
 import { Calendar } from '@/shadcn/components/ui/calendar'
 
@@ -9,7 +9,7 @@ export default function ConversationCalendar({
 }: {
   selected: Date
   onSelect: (date: Date) => void
-  scheduled: Date[]
+  scheduled: Array<Date>
 }) {
   return (
     <Calendar

@@ -10,26 +10,26 @@ import { isSupersededVersion } from '../../src/core/event/fact.ts'
 import { operationOutputFor } from '../../src/core/operation/contract.ts'
 import { resourceRefKey, sameResourceRef } from '../../src/core/resource/ref.ts'
 
-test('an optional request subject is checked against the authenticated subject', () => {
+void test('an optional request subject is checked against the authenticated subject', () => {
   assert.equal(matchesExpectedSubject('actor', undefined), true)
   assert.equal(matchesExpectedSubject('actor', 'actor'), true)
   assert.equal(matchesExpectedSubject('actor', 'other'), false)
   assert.equal(matchesExpectedSubject('actor', ''), false)
 })
 
-test('an applied version supersedes duplicate and older facts', () => {
+void test('an applied version supersedes duplicate and older facts', () => {
   assert.equal(isSupersededVersion(2, 1), true)
   assert.equal(isSupersededVersion(2, 2), true)
   assert.equal(isSupersededVersion(2, 3), false)
 })
 
-test('a required request subject rejects missing values', () => {
+void test('a required request subject rejects missing values', () => {
   assert.equal(matchesRequiredSubject('actor', 'actor'), true)
   assert.equal(matchesRequiredSubject('actor', undefined), false)
   assert.equal(matchesRequiredSubject('actor', 'other'), false)
 })
 
-test('resource keys preserve stored scope encoding and distinguish kind and ID', () => {
+void test('resource keys preserve stored scope encoding and distinguish kind and ID', () => {
   const scope = { kind: 'Repository', id: 'repo' }
   assert.equal(resourceRefKey(scope), '["Repository","repo"]')
   assert.equal(sameResourceRef(scope, { kind: 'Repository', id: 'repo' }), true)
@@ -40,7 +40,7 @@ test('resource keys preserve stored scope encoding and distinguish kind and ID',
   )
 })
 
-test('operation output is selected from the original validated intent', () => {
+void test('operation output is selected from the original validated intent', () => {
   const added = { '~standard': { version: 1 as const, validate: () => ({ value: 'added' }) } }
   const removed = { '~standard': { version: 1 as const, validate: () => ({ value: 'removed' }) } }
   assert.equal(operationOutputFor({ output: added }, { action: 'add' }), added)
@@ -51,7 +51,7 @@ test('operation output is selected from the original validated intent', () => {
   assert.equal(operationOutputFor(dispatch, { action: 'remove' }), removed)
 })
 
-test('canonical calendar day parsing preserves date-only precision and rejects rollover', () => {
+void test('canonical calendar day parsing preserves date-only precision and rejects rollover', () => {
   for (const day of ['0000-02-29', '1970-01-01', '2000-02-29', '2028-02-29', '9999-12-31']) {
     assert.equal(isCalendarDay(day), true)
     assert.equal(new Date(calendarDayTimestamp(day)!).toISOString(), day + 'T00:00:00.000Z')
@@ -77,7 +77,7 @@ test('canonical calendar day parsing preserves date-only precision and rejects r
   assert.equal(calendarDayTimestamp('1970-01-01'), 0)
 })
 
-test('resource path numbers use canonical positive safe decimals', () => {
+void test('resource path numbers use canonical positive safe decimals', () => {
   assert.equal(parseResourceNumber('1'), 1)
   assert.equal(parseResourceNumber('9007199254740991'), Number.MAX_SAFE_INTEGER)
   for (const value of [

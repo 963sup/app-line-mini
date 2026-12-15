@@ -1,4 +1,5 @@
 import type { InboxFilter } from '../../../contexts/repository/contracts/client'
+
 const activityActor = (subject: string) => ['repository.activity', subject] as const
 const issueActor = (subject: string) => ['repository.issues', subject] as const
 const issueScope = (subject: string, ownerId: string) => [...issueActor(subject), ownerId] as const

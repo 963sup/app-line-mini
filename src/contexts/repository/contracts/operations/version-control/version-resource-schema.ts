@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import { resourceFieldSchema as id } from '../../../../../core/resource/input.ts'
-import { branch, commit, entry, request, change } from './read-version-control.contract.ts'
+import { branch, change, commit, entry, request } from './read-version-control.contract.ts'
+
 export const resource = { ownerId: id, repositoryId: v.pipe(v.string(), v.uuid()) }
 export const ref = id
 export const failure = v.object({

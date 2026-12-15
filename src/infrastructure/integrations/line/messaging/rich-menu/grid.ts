@@ -23,7 +23,7 @@ export function bounds(index: number, columns = 3) {
 
 export function menuDefinition(
   columns: number,
-  actions: messagingApi.Action[],
+  actions: Array<messagingApi.Action>,
 ): messagingApi.RichMenuRequest {
   return {
     size: { width: size.width, height: Math.ceil(actions.length / columns) * 843 },
@@ -36,7 +36,7 @@ export function menuDefinition(
 
 export const actionKinds = ['message', 'uri', 'alias'] as const
 
-export function isGrid(input: unknown): input is Tile[] {
+export function isGrid(input: unknown): input is Array<Tile> {
   return (
     Array.isArray(input) &&
     input.length === 6 &&
@@ -53,7 +53,7 @@ export function isGrid(input: unknown): input is Tile[] {
   )
 }
 
-export function gridMenu(tiles: Tile[]): messagingApi.RichMenuRequest {
+export function gridMenu(tiles: Array<Tile>): messagingApi.RichMenuRequest {
   if (!isGrid(tiles)) throw new Error('版型需要六個功能格')
   return menuDefinition(
     3,
@@ -85,7 +85,7 @@ type Panel = {
   bounds: { x: number; y: number; width: number; height: number }
   action?: messagingApi.Action
 }
-export type Page = { alias: string; title: string; sections: readonly Tile[] }
+export type Page = { alias: string; title: string; sections: ReadonlyArray<Tile> }
 
 const width = 2500
 const compactHeight = 250
@@ -96,7 +96,7 @@ const surface = '#ffffff'
 const accent = '#dcefe6'
 
 /** Resource-scoped features enter through authorized discovery before a resource is chosen. */
-export function workspaceMenuPages(appUrl = miniAppUrl()): Page[] {
+export function workspaceMenuPages(appUrl = miniAppUrl()): Array<Page> {
   // Keep deployed aliases stable; unsupported business intents never issue writes.
   const groups = [
     {
@@ -139,12 +139,12 @@ export function workspaceMenuPages(appUrl = miniAppUrl()): Page[] {
   return groups.map(({ alias, title, items }) => ({
     alias: 'workspace-menu-' + alias,
     title,
-    sections: items.map(([title, icon, path]): Tile => ({
-      title,
+    sections: items.map(([itemTitle, icon, path]): Tile => ({
+      title: itemTitle,
       icon,
       color: surface,
       kind: path ? 'uri' : 'message',
-      value: path ? appUrl + path : title + '尚未開放',
+      value: path ? appUrl + path : itemTitle + '尚未開放',
     })),
   }))
 }
@@ -165,11 +165,11 @@ export function nativeMenus(appUrl = miniAppUrl(), pages = workspaceMenuPages(ap
   function panel(
     title: string,
     icon: string,
-    bounds: Panel['bounds'],
+    inputBounds: Panel['bounds'],
     color: string,
     action?: messagingApi.Action,
   ): Panel {
-    return { tile: { title, icon, color }, bounds, action }
+    return { tile: { title, icon, color }, bounds: inputBounds, action }
   }
   function footer(y: number, height: number, label: string, target: string) {
     return [
@@ -177,7 +177,7 @@ export function nativeMenus(appUrl = miniAppUrl(), pages = workspaceMenuPages(ap
       panel(app.label, 'phone', { x: 1250, y, width: 1250, height }, accent, app),
     ]
   }
-  function menu(alias: string, height: number, panels: Panel[]) {
+  function menu(alias: string, height: number, panels: Array<Panel>) {
     return {
       alias,
       panels,
@@ -186,7 +186,9 @@ export function nativeMenus(appUrl = miniAppUrl(), pages = workspaceMenuPages(ap
         size: { width, height },
         selected: true,
         chatBarText: '開啟選單',
-        areas: panels.flatMap(({ bounds, action }) => (action ? [{ bounds, action }] : [])),
+        areas: panels.flatMap(({ bounds: inputBounds, action }) =>
+          action ? [{ bounds: inputBounds, action }] : [],
+        ),
       } satisfies messagingApi.RichMenuRequest,
     }
   }
@@ -258,12 +260,12 @@ export function nativeMenus(appUrl = miniAppUrl(), pages = workspaceMenuPages(ap
   ]
 }
 
-export type NativeDraft = { pages: Page[]; index: number }
+export type NativeDraft = { pages: Array<Page>; index: number }
 
 /** Validate untrusted editor drafts before generating LINE definitions or images. */
 export function isNativeDraft(input: unknown): input is NativeDraft {
   if (!input || typeof input !== 'object') return false
-  const draft = input as NativeDraft
+  const draft = input as { pages: Array<Page | null>; index: number }
   return (
     Array.isArray(draft.pages) &&
     draft.pages.length === 3 &&

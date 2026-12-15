@@ -1,5 +1,6 @@
 import type { CommentRevision } from '../../../../domain/repository/comment-history.ts'
 import type { CommentReaction } from '../../../../contracts/index.ts'
+
 export type DiscussionCategory = {
   id: string
   name: string
@@ -24,11 +25,11 @@ type DiscussionComment = {
   version?: number
   updatedAt?: number
   deleted?: boolean
-  reactions?: CommentReaction[]
-  history?: CommentRevision[]
+  reactions?: Array<CommentReaction>
+  history?: Array<CommentRevision>
   moderated?: boolean
   deletedBy?: string
-  mentionedUserIds?: string[]
+  mentionedUserIds?: Array<string>
 }
 
 type DiscussionDetail = DiscussionSummary & {
@@ -37,12 +38,12 @@ type DiscussionDetail = DiscussionSummary & {
   announcement?: { version: number; ownerGeneration: number }
   question: boolean
   answerId: string | null
-  mentionedUserIds?: string[]
-  issueNumbers: number[]
-  comments: DiscussionComment[]
+  mentionedUserIds?: Array<string>
+  issueNumbers: Array<number>
+  comments: Array<DiscussionComment>
 }
 export type DiscussionReader = {
-  categories: () => Promise<DiscussionCategory[]>
-  list: () => Promise<DiscussionSummary[]>
+  categories: () => Promise<Array<DiscussionCategory>>
+  list: () => Promise<Array<DiscussionSummary>>
   detail: (number: number) => Promise<DiscussionDetail | undefined>
 }

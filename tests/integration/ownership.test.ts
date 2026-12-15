@@ -7,12 +7,12 @@ import { ownershipServices } from '../../src/contexts/account/application/servic
 import { accountOwnershipStore } from '../../src/bootstrap/operations/account/ownership/ownership-store.server.ts'
 import { firestoreTest } from '../support/firestore.ts'
 
-test('保護所有權，並行帳戶與 IAM 操作維持有效 Owner', async (t) => {
+void test('保護所有權，並行帳戶與 IAM 操作維持有效 Owner', async (t) => {
   const db = firestoreTest(t)
   await Promise.all(['a', 'b'].map((id) => db.collection('users').doc(id).set({ displayName: id })))
   const first = accountOwnershipStore(db)
   const second = accountOwnershipStore(db)
-  const known = async (id: string) => ['a', 'b'].includes(id)
+  const known = (id: string) => Promise.try(() => ['a', 'b'].includes(id))
   const left = ownershipServices(first, mayManageOwners, known)
   const right = ownershipServices(second, mayManageOwners, known)
   for (const kind of ['enterprise', 'organization']) {
@@ -88,7 +88,7 @@ test('保護所有權，並行帳戶與 IAM 操作維持有效 Owner', async (t)
   }
 })
 
-test('Owner 移交原子更新治理名冊，競爭請求及非成員不得產生部分授權', async (t) => {
+void test('Owner 移交原子更新治理名冊，競爭請求及非成員不得產生部分授權', async (t) => {
   const db = firestoreTest(t)
   const accountId = 'organization:' + crypto.randomUUID()
   await Promise.all(['a', 'b', 'c'].map((id) => db.doc('users/' + id).set({ displayName: id })))
@@ -128,7 +128,7 @@ test('Owner 移交原子更新治理名冊，競爭請求及非成員不得產�
   assert.deepEqual((await store.read(accountId))?.directOwners, ['b'])
 })
 
-test('治理帳戶模型區分 User、Enterprise、Organization，禁止錯置事實且不新增持久化種類欄位', async (t) => {
+void test('治理帳戶模型區分 User、Enterprise、Organization，禁止錯置事實且不新增持久化種類欄位', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'Owner' })
   const store = accountOwnershipStore(db)
@@ -140,8 +140,8 @@ test('治理帳戶模型區分 User、Enterprise、Organization，禁止錯置�
   assert.equal(await store.create(organization, 'owner', 'Organization'), true)
   const initial = await store.read(organization)
   assert.equal(initial?.kind, 'Organization')
-  assert.equal(initial?.id, organization)
-  assert.equal(initial?.enterpriseId, undefined)
+  assert.equal(initial.id, organization)
+  assert.equal(initial.enterpriseId, undefined)
   assert.equal(
     await store.createEnterprise(enterprise, 'owner', 'Enterprise', organization, 1),
     true,
@@ -149,11 +149,11 @@ test('治理帳戶模型區分 User、Enterprise、Organization，禁止錯置�
   const root = await store.read(enterprise)
   const child = await store.read(organization)
   assert.equal(root?.kind, 'Enterprise')
-  assert.equal(root?.id, enterprise)
-  assert.equal(root?.enterpriseId, undefined)
+  assert.equal(root.id, enterprise)
+  assert.equal(root.enterpriseId, undefined)
   assert.equal(child?.enterpriseId, enterprise)
-  assert.equal(child?.enterpriseAffiliationVersion, 2)
-  assert.equal(child?.version, 2)
+  assert.equal(child.enterpriseAffiliationVersion, 2)
+  assert.equal(child.version, 2)
   const before = (await db.doc('accounts/' + enterprise).get()).data()
   assert.deepEqual(before, {
     version: 1,

@@ -6,7 +6,7 @@ import { contract as readAccount } from '../../src/contexts/account/contracts/op
 import { contract as listAccounts } from '../../src/contexts/account/contracts/operations/directory/list-my-accounts.contract.ts'
 import { teamOptionLabels } from '../../src/app/features/account/team/team-option-labels.ts'
 
-test('URL 與私人查詢共用帳戶邊界；團隊需要有效的所屬帳戶', () => {
+void test('URL 與私人查詢共用帳戶邊界；團隊需要有效的所屬帳戶', () => {
   const org = 'organization:' + crypto.randomUUID()
   const team = 'enterprise:' + crypto.randomUUID() + '/' + crypto.randomUUID()
   for (const workspace of ['', '   ', 'x'.repeat(513), {}, 12]) {
@@ -28,7 +28,7 @@ test('URL 與私人查詢共用帳戶邊界；團隊需要有效的所屬帳戶'
   })
 })
 
-test('同名團隊只依可見父鏈辨識，同一路徑仍可用穩定識別區分', () => {
+void test('同名團隊只依可見父鏈辨識，同一路徑仍可用穩定識別區分', () => {
   const make = (id: string, name: string, parentTeamId?: string) => ({
     id,
     name,
@@ -51,7 +51,7 @@ test('同名團隊只依可見父鏈辨識，同一路徑仍可用穩定識別�
   assert.equal(labels.get('w'), '營運（w）')
 })
 
-test('Project 與 Repository 的名稱接受顯示文字，組織範圍只接受組織識別', async () => {
+void test('Project 與 Repository 的名稱接受顯示文字，組織範圍只接受組織識別', async () => {
   const { organizationScope } = await import('../../src/contexts/account/contracts/index.ts')
   const { projectTitle } = await import('../../src/contexts/project/domain/project/project.ts')
   const { repositoryName } =

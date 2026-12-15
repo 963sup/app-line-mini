@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import firebaseConfig from './firebase.json' with { type: 'json' }
 import { isLoopbackEmulator } from './src/infrastructure/integrations/firebase/emulators/address.ts'
-import { defineConfig, resolveConfig, type UserConfig } from 'vite'
+import { defineConfig, resolveConfig } from 'vite'
+import type { UserConfig } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
@@ -493,7 +494,7 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
         apply: 'build',
         generateBundle(_options, bundle) {
           if (this.environment.name !== 'client') return
-          const members: Record<string, string[]> = {}
+          const members: Record<string, Array<string>> = {}
           const root = process.cwd().replaceAll('\\\\', '/') + '/'
           for (const output of Object.values(bundle)) {
             if (output.type !== 'chunk') continue

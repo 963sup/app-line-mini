@@ -11,12 +11,12 @@ export type Candidate = CandidateFields & {
   revision: number
   completedAt?: number
   status: 'pending' | 'confirmed' | 'rejected'
-  sources: string[]
+  sources: Array<string>
 }
 
 /** Proposed change whose source IDs must be resolved against the current conversation. */
 export type CandidateChange = CandidateFields & {
   target: string | null
   cancel: boolean
-  sources: string[]
+  sources: Array<string>
 }

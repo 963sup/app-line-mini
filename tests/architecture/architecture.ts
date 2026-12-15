@@ -3,8 +3,8 @@ import { spawnSync } from 'node:child_process'
 import {
   existsSync,
   mkdtempSync,
-  readdirSync,
   readFileSync,
+  readdirSync,
   rmSync,
   statSync,
   symlinkSync,
@@ -18,17 +18,18 @@ import { parseSync } from 'vite'
 import { parseUsername } from '../../src/core/resource/namespace.ts'
 import {
   checkContextMaps,
-  sourceDocuments,
   collectionOwners,
   literalQueryKeys,
+  sourceDocuments,
 } from './context-boundaries.ts'
-import { checkFirestoreIndex, firestoreIndexes, type Clause } from './firestore-indexes.ts'
+import { checkFirestoreIndex, firestoreIndexes } from './firestore-indexes.ts'
+import type { Clause } from './firestore-indexes.ts'
 import { checkInstructionChains } from './instruction-chain.ts'
 import {
   checkContextCycles,
-  references,
-  loadingBoundaryViolation,
   isNamedReexportsOnly,
+  loadingBoundaryViolation,
+  references,
 } from './module-graph.ts'
 
 type Call = {
@@ -36,14 +37,14 @@ type Call = {
   package?: string
   api?: string
   routeId?: string
-  query?: Clause[]
-  resourcePath?: (string | null)[]
+  query?: Array<Clause>
+  resourcePath?: Array<string | null>
 }
 
 type FirestoreReceiver = {
   kind: 'store' | 'collection' | 'document' | 'query' | 'transaction' | 'batch' | 'handles'
-  query?: Clause[]
-  path?: (string | null)[]
+  query?: Array<Clause>
+  path?: Array<string | null>
 }
 
 type Expression = {
@@ -60,10 +61,10 @@ type Expression = {
   callee?: Expression
   object?: Expression
   property?: Expression
-  properties?: { key?: Expression; value?: Expression; computed?: boolean }[]
+  properties?: Array<{ key?: Expression; value?: Expression; computed?: boolean }>
   computed?: boolean
-  params?: Expression[]
-  arguments?: Expression[]
+  params?: Array<Expression>
+  arguments?: Array<Expression>
   typeAnnotation?: { typeAnnotation?: { typeName?: Expression } }
 }
 
@@ -101,7 +102,7 @@ function literalArguments(node: Expression) {
   )
 }
 
-function splitResourcePath(path: string | null): (string | null)[] {
+function splitResourcePath(path: string | null): Array<string | null> {
   return path === null ? [null] : path.split('/').filter(Boolean)
 }
 
@@ -118,7 +119,7 @@ function sourceLines(source: string) {
 // Public re-exports retain the same native handles and migration limits as direct imports.
 const firestoreEntry = /(?:^|\/)(?:infrastructure\/index|firebase-admin\/index)\.server(?:\.ts)?$/
 
-export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: string): Call[] {
+export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: string): Array<Call> {
   const lineAt = sourceLines(source)
   const aliases = new Map<string, { package: string; api: string }>()
   const firestoreTypes = new Map<string, FirestoreReceiver['kind']>()
@@ -133,7 +134,7 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
       }
     }
   }
-  const calls: Call[] = []
+  const calls: Array<Call> = []
   type Receivers = Map<string, FirestoreReceiver | undefined>
 
   function firebaseType(node?: Expression): FirestoreReceiver | undefined {
@@ -321,8 +322,8 @@ export function scanSdkCalls(result: ReturnType<typeof parseSync>, source: strin
       if (name && callee?.start !== undefined && alias) {
         const path = firestore
           ? (expressionReceiver(node, scope)?.path ??
-            receiver?.path ??
-            ((receiver?.kind === 'transaction' || receiver?.kind === 'batch') && name !== 'commit'
+            receiver.path ??
+            ((receiver.kind === 'transaction' || receiver.kind === 'batch') && name !== 'commit'
               ? expressionReceiver(node.arguments?.[0], scope)?.path
               : undefined))
           : undefined
@@ -420,7 +421,7 @@ function checkPublicDeclarations(contextRoot: string) {
       const parsed = parseSync(file, readFileSync(file, 'utf8'))
       if (parsed.errors.length) throw parsed.errors
       for (const ref of references(parsed.program)) {
-        const specifier = (ref as { value?: unknown })?.value
+        const specifier = (ref as { value?: unknown } | null)?.value
         if (typeof specifier !== 'string') continue
         assert.ok(!providerSdk.test(specifier), path + ' 公開簽章不得引用 ' + specifier)
         const target = specifier.startsWith('@/')
@@ -554,13 +555,13 @@ function checkSourceEnvironment(
 }
 
 type DependencyCruiseReport = {
-  modules: {
+  modules: Array<{
     source: string
-    dependencies: { module: string; resolved: string; couldNotResolve: boolean }[]
-  }[]
+    dependencies: Array<{ module: string; resolved: string; couldNotResolve: boolean }>
+  }>
   summary: {
     advisedExitCode: number
-    violations: { from: string; to: string; rule: { name: string } }[]
+    violations: Array<{ from: string; to: string; rule: { name: string } }>
   }
 }
 
@@ -610,7 +611,8 @@ function checkCoreEffects(value: unknown, location: string) {
   if (node.type === 'CallExpression' || node.type === 'NewExpression') {
     const member = callee?.computed ? callee.property?.value : callee?.property?.name
     const api =
-      callee?.name ?? (callee?.object?.name && member && `${callee.object.name}.${member}`)
+      callee?.name ??
+      (callee?.object?.name && typeof member === 'string' && `${callee.object.name}.${member}`)
     const ambientDate =
       api === 'Date' && (node.type === 'CallExpression' || !node.arguments?.length)
     assert.ok(
@@ -664,7 +666,7 @@ export function checkProviderHttpBoundary(value: unknown, location: string) {
 }
 
 /** Persistence has one native opening mechanism; ownership scanning follows its callback. */
-export function checkPersistenceTransactionBoundary(source: string, calls: readonly Call[]) {
+export function checkPersistenceTransactionBoundary(source: string, calls: ReadonlyArray<Call>) {
   for (const call of calls) {
     if (
       source.startsWith('infrastructure/persistence/') &&
@@ -694,7 +696,7 @@ export function checkPersistenceTransactionBoundary(source: string, calls: reado
 /** A migration baseline records existing native openings only. New openings and stale allowances both fail. */
 export function checkBootstrapTransactionBoundary(
   source: string,
-  calls: readonly Call[],
+  calls: ReadonlyArray<Call>,
   legacy: number,
 ) {
   if (!source.startsWith('bootstrap/')) return
@@ -990,7 +992,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       nodes.push({
         id: pathOf(file),
         owner: layer === 'contexts' ? area : layer,
-        layer: layer === 'contexts' ? group : (area ?? 'framework'),
+        layer: layer === 'contexts' ? group : area || 'framework',
         ...(layer === 'contexts' &&
           contextEntry.test(source.split('/').slice(2).join('/')) && { publicEntry: group }),
         exports: parsed.module.staticExports.flatMap(({ entries }) =>
@@ -1010,7 +1012,12 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         ),
       })
     for (const ref of references(parsed.program)) {
-      const message = source + ':' + lineAt(ref.start ?? 0) + ' → ' + (ref.value ?? '動態路徑')
+      const message =
+        source +
+        ':' +
+        lineAt(ref.start ?? 0) +
+        ' → ' +
+        (typeof ref.value === 'string' ? ref.value : '動態路徑')
       assert.ok(typeof ref.value === 'string' && !ref.glob, message)
       const specifier = ref.value.split('?')[0]
       // 型別與轉匯出也會暴露平台契約，因此一起檢查 SDK 所有權。
@@ -1253,7 +1260,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
   )
   // 跨域契約核對到具名消費者，避免公開 barrel 意外授權整個 Context。
   const mappingPath = resolve(root, 'context-mapping.json')
-  const consumers: Record<string, string[]> = existsSync(mappingPath)
+  const consumers: Record<string, Array<string>> = existsSync(mappingPath)
     ? JSON.parse(readFileSync(mappingPath, 'utf8'))
     : {}
   const observedConsumers = new Set<string>()
@@ -1299,7 +1306,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
 
 if (import.meta.main) {
   const includeView = process.argv[2] === '--view'
-  const providedRoot = process.argv[includeView ? 3 : 2]
+  const providedRoot = process.argv.at(includeView ? 3 : 2)
   const root = resolve(providedRoot ?? 'src/contexts')
   const { contexts, count, view } = verifyArchitecture(root, includeView, !providedRoot)
   checkPublicDeclarations(root)

@@ -8,24 +8,24 @@ import type { LineCapability } from '../../../../domain/group-binding/capabiliti
 export type ManagedLineResource = {
   ownerId: string
   incarnation?: string
-  allowed: LineCapability[]
+  allowed: Array<LineCapability>
 }
 
 export type GroupBindingSettings = {
-  recordChange(
+  recordChange: (
     input: Exclude<LineBindingInput, { action: 'inspect' }>,
     subject: string,
     ownerId: string,
     occurredAt: number,
-  ): void
-  bindings(resource: ResourceScope, groupId?: string): Promise<GroupBinding[]>
-  isPresent(binding: Pick<GroupBinding, 'groupId' | 'capturedAt'>): Promise<boolean>
-  bind(
+  ) => void
+  bindings: (resource: ResourceScope, groupId?: string) => Promise<Array<GroupBinding>>
+  isPresent: (binding: Pick<GroupBinding, 'groupId' | 'capturedAt'>) => Promise<boolean>
+  bind: (
     binding: Pick<
       GroupBinding,
       'resource' | 'ownerId' | 'incarnation' | 'groupId' | 'subject' | 'capabilities'
     >,
-  ): Promise<boolean>
-  update(binding: GroupBinding, renewDeliveryRevision: boolean): void
-  remove(resource: ResourceScope, groupId: string): void
+  ) => Promise<boolean>
+  update: (binding: GroupBinding, renewDeliveryRevision: boolean) => void
+  remove: (resource: ResourceScope, groupId: string) => void
 }

@@ -1,6 +1,7 @@
 import { resourceFields } from '../../../../../core/resource/input.ts'
 import { milestoneTitleAndDate } from '../../../domain/milestone/milestone.ts'
 import type { MilestoneWrite } from '../../../application/ports/out/milestone/manage-milestones.ts'
+
 export function parseManageMilestonesInput(
   input: unknown,
 ): MilestoneWrite & { subject: string; repositoryId: string } {

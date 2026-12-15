@@ -1,17 +1,20 @@
+import type { listen as ImportedListen } from './listen'
 import { useEffect, useEffectEvent } from 'react'
-import { hashKey, useQueryClient, type QueryKey } from '@tanstack/react-query'
-import { subscribe, type Source } from './registry.ts'
+import { hashKey, useQueryClient } from '@tanstack/react-query'
+import type { QueryKey } from '@tanstack/react-query'
+import { subscribe } from './registry.ts'
+import type { Source } from './registry.ts'
 
 export function useSourceUpdates(
   subject: string,
-  sources: Source[],
+  sources: Array<Source>,
   key: QueryKey | undefined,
   readStartedAt?: number,
 ) {
   const client = useQueryClient()
   const hash = key && hashKey(key)
   const scope = hashKey(sources)
-  const attach = useEffectEvent((listen: typeof import('./listen').listen) => {
+  const attach = useEffectEvent((listen: typeof ImportedListen) => {
     if (!key || !hash) return
     const subscriptions = sources.map((source) =>
       subscribe(client, { ...source, subject }, key, hash, listen, readStartedAt),

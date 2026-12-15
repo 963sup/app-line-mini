@@ -1,3 +1,4 @@
+import { formText } from '@/shadcn/lib/form-text'
 import { useCollaborationUpdates } from '../live'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
@@ -6,8 +7,8 @@ import { Field, FieldGroup, FieldLabel } from '@/shadcn/components/ui/field'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shadcn/components/ui/input-group'
 import {
   Collapsible,
-  CollapsibleTrigger,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from '@/shadcn/components/ui/collapsible'
 import { ChevronDownIcon, Search } from 'lucide-react'
 import { MarkdownField } from '../markdown-field'
@@ -16,7 +17,8 @@ import { CommentHistory } from '../comment-history'
 import { CommentReactions } from '../comment-reactions'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
-import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { useId, useRef, useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { repositoryKeys } from '../query-keys'
 import { RepositoryLabels } from '../label/repository-labels'
@@ -26,6 +28,7 @@ import { run as read } from '../../../../routes/functions/repository/discussion/
 import { run as write } from '../../../../routes/functions/repository/discussion/manage-discussions.functions'
 import { run as announcementReceipt } from '../../../../routes/functions/account/read-receipt/discussion-announcement-read.functions'
 import type { DiscussionCommand } from '../../../../contexts/repository/contracts/client.ts'
+
 type DiscussionFilters = {
   category?: string
   q?: string
@@ -98,7 +101,7 @@ function AnnouncementReceipt({
       if (result.status !== 'ok') throw result
       return result.read
     },
-    onSuccess: (read) => cache.setQueryData(queryKey, read),
+    onSuccess: (inputRead) => cache.setQueryData(queryKey, inputRead),
   })
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -200,8 +203,8 @@ export function RepositoryDiscussions({
   type Comment = NonNullable<typeof detail>['comments'][number]
   const comments = detail?.comments ?? []
   const topLevelIds = new Set(comments.filter((c) => !c.parentId).map((c) => c.id))
-  const replies = new Map<string, Comment[]>()
-  const roots: Comment[] = []
+  const replies = new Map<string, Array<Comment>>()
+  const roots: Array<Comment> = []
   // 只將有效的頂層引用分組；未知父項的舊留言仍可見，但不可再回覆。
   for (const comment of comments) {
     if (comment.parentId && topLevelIds.has(comment.parentId)) {
@@ -317,7 +320,7 @@ export function RepositoryDiscussions({
                       discussionId: detail.id,
                       commentId: c.id,
                       expectedVersion: c.version ?? 1,
-                      body: String(new FormData(event.currentTarget).get('body')),
+                      body: formText(new FormData(event.currentTarget).get('body')),
                     })
                   }}
                 >
@@ -439,8 +442,8 @@ export function RepositoryDiscussions({
                             action: 'revise-announcement',
                             discussionId: detail.id,
                             version: detail.announcement!.version,
-                            title: String(form.get('title')),
-                            body: String(form.get('body')),
+                            title: formText(form.get('title')),
+                            body: formText(form.get('body')),
                           }),
                           close,
                         )
@@ -500,8 +503,8 @@ export function RepositoryDiscussions({
               )}
             </>
           )}
-          {detail.issueNumbers.map((number) => (
-            <p key={number}>{renderIssue?.(number)}</p>
+          {detail.issueNumbers.map((itemNumber) => (
+            <p key={itemNumber}>{renderIssue?.(itemNumber)}</p>
           ))}
           {canManage && !archived && (
             <form
@@ -572,8 +575,8 @@ export function RepositoryDiscussions({
                               action: 'comment',
                               discussionId: detail.id,
                               id,
-                              parentId: String(f.get('parentId')),
-                              body: String(f.get('reply')),
+                              parentId: formText(f.get('parentId')),
+                              body: formText(f.get('reply')),
                             }),
                             close,
                           )
@@ -613,7 +616,7 @@ export function RepositoryDiscussions({
                   action: 'comment',
                   discussionId: detail.id,
                   id,
-                  body: String(f.get('comment')),
+                  body: formText(f.get('comment')),
                 }))
               }
             >
@@ -676,7 +679,7 @@ export function RepositoryDiscussions({
                     className="flex items-end gap-2"
                     onSubmit={(event) => {
                       event.preventDefault()
-                      const q = String(new FormData(event.currentTarget).get('q') ?? '').trim()
+                      const q = formText(new FormData(event.currentTarget).get('q')).trim()
                       browse.update({ q: q || undefined })
                     }}
                   >
@@ -743,7 +746,7 @@ export function RepositoryDiscussions({
                           (f, id) => ({
                             action: 'create-category',
                             id,
-                            name: String(f.get('name')),
+                            name: formText(f.get('name')),
                             format:
                               announcementOnly || f.get('format') === 'announcement'
                                 ? 'announcement'
@@ -800,9 +803,9 @@ export function RepositoryDiscussions({
                             (f, id) => ({
                               action: 'start',
                               id,
-                              categoryId: String(f.get('category')),
-                              title: String(f.get('title')),
-                              body: String(f.get('body')),
+                              categoryId: formText(f.get('category')),
+                              title: formText(f.get('title')),
+                              body: formText(f.get('body')),
                             }),
                             close,
                           )

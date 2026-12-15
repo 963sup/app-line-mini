@@ -1,4 +1,5 @@
-import { object, type WebhookBatch } from '../webhook/payload.ts'
+import { object } from '../webhook/payload.ts'
+import type { WebhookBatch } from '../webhook/payload.ts'
 import { confirmationReply } from '../messages/confirmation.ts'
 import type { messagingApi, webhook } from '@line/bot-sdk'
 
@@ -29,7 +30,7 @@ type EventContext = {
 type InteractionContext = EventContext & {
   type: LifecycleEvent
   messageId?: string
-  memberIds?: string[]
+  memberIds?: Array<string>
   detail?: Record<string, unknown>
   readToken?: string
 }
@@ -63,7 +64,7 @@ export type ChatEntry = {
   onEvent?: (context: InteractionContext) => Promise<void | 'processed' | 'authentication-required'>
   text?: string
   postback?: string
-  conversations: readonly Conversation[]
+  conversations: ReadonlyArray<Conversation>
   replyBeforeConfirmation?: (subject: string) => Promise<string | undefined>
   privatePostback?: (subject: string, context: CommandContext) => Promise<string>
   publicReply: string | messagingApi.Message
@@ -72,7 +73,7 @@ type InboxJob = { inlineReply?: true; readToken?: string } & (
   | { eventId: string; token: string; message: messagingApi.Message; command?: undefined }
   | { eventId: string; token: string | null; command: CommandJob; message?: undefined }
 )
-export type Batch = { destination: string; jobs: InboxJob[]; ignored: number }
+export type Batch = { destination: string; jobs: Array<InboxJob>; ignored: number }
 
 function matches(event: Record<string, unknown>, entry: ChatEntry) {
   const source = event.source
@@ -97,9 +98,9 @@ function matches(event: Record<string, unknown>, entry: ChatEntry) {
 
 export async function selectEvents(
   payload: WebhookBatch,
-  entries: readonly ChatEntry[],
+  entries: ReadonlyArray<ChatEntry>,
 ): Promise<Batch | null> {
-  const jobs: InboxJob[] = []
+  const jobs: Array<InboxJob> = []
   for (const event of payload.events) {
     if (event.mode !== 'active') continue
     // A specific text registration takes precedence over an ordinary text-message subscription.

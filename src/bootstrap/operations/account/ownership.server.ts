@@ -5,8 +5,10 @@ import { ownershipServices } from '../../../contexts/account/contracts/applicati
 import { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { personalAccount } from '../../../infrastructure/persistence/account/firestore/personal-account.server.ts'
 
-export async function platformOwnership() {
-  return ownershipServices(accountOwnershipStore(adminFirestore()), mayManageOwners, async (id) =>
-    Boolean(await personalAccount(id)),
-  )
+export function platformOwnership() {
+  return Promise.try(() => {
+    return ownershipServices(accountOwnershipStore(adminFirestore()), mayManageOwners, async (id) =>
+      Boolean(await personalAccount(id)),
+    )
+  })
 }

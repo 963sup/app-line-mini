@@ -1,15 +1,17 @@
-export { settingsPanels, settingsSearch } from './settings-panels'
 import { useMiniAppContext } from '../mini-app/mini-app-context'
-import { createContext, useContext, type ReactNode } from 'react'
-import {
-  Link,
-  useRouter,
-  type UseNavigateResult,
-  type NavigateOptions,
-  type LinkComponentProps,
-  type RegisteredRouter,
+import { createContext, useContext } from 'react'
+import type { ReactNode } from 'react'
+import { Link, useRouter } from '@tanstack/react-router'
+import type {
+  LinkComponentProps,
+  NavigateOptions,
+  RegisteredRouter,
+  UseNavigateResult,
 } from '@tanstack/react-router'
 import { repositoryLinkMask } from './repository-path'
+
+export { settingsPanels, settingsSearch } from './settings-panels'
+
 export {
   repositoryDetail,
   repositoryTabs,
@@ -54,54 +56,56 @@ export function RepositoryAddress({
 }
 
 /** Use for links outside their destination shell. Retain the exact typed ID link during lookup or failure. */
-export function RepositoryTargetLink<const To extends string>(
-  props: LinkComponentProps<'a', RegisteredRouter, string, To, string, MaskPath> & {
+export function RepositoryTargetLink<const TTo extends string>(
+  props: LinkComponentProps<'a', RegisteredRouter, string, TTo, string, MaskPath> & {
     params: Target
   },
 ) {
   const { ownerId, repositoryId } = props.params
   return (
     <RepositoryAddress ownerId={ownerId} repositoryId={repositoryId}>
-      <RepositoryNavLink<To> {...props} />
+      <RepositoryNavLink<TTo> {...props} />
     </RepositoryAddress>
   )
 }
 
 /** Keep native typed links, active tab matching and the existing ID destination. */
-export function RepositoryNavLink<const To extends string>(
-  props: LinkComponentProps<'a', RegisteredRouter, string, To, string, MaskPath>,
+export function RepositoryNavLink<const TTo extends string>(
+  props: LinkComponentProps<'a', RegisteredRouter, string, TTo, string, MaskPath>,
 ) {
   const names = useContext(RepositoryNavigation)
   const router = useRouter()
   const mask = names
     ? repositoryLinkMask(
         names,
-        router.buildLocation<RegisteredRouter, To, string, string, MaskPath>({
+        router.buildLocation<RegisteredRouter, TTo, string, string, MaskPath>({
           ...props,
           leaveParams: false,
         }),
       )
     : undefined
   return (
-    <Link<RegisteredRouter, string, To, string, MaskPath> {...Object.assign({}, props, { mask })} />
+    <Link<RegisteredRouter, string, TTo, string, MaskPath>
+      {...Object.assign({}, props, { mask })}
+    />
   )
 }
 
 /** Keep branch and filter changes on the same public path, including browser history. */
-export function useRepositoryNavigate<From extends string>(navigate: UseNavigateResult<From>) {
+export function useRepositoryNavigate<TFrom extends string>(navigate: UseNavigateResult<TFrom>) {
   const names = useContext(RepositoryNavigation)
   const router = useRouter()
-  return (options: NavigateOptions<RegisteredRouter, From, '.', From, MaskPath>) => {
+  return (options: NavigateOptions<RegisteredRouter, TFrom, '.', TFrom, MaskPath>) => {
     const mask = names
       ? repositoryLinkMask(
           names,
-          router.buildLocation<RegisteredRouter, '.', From, From, MaskPath>({
+          router.buildLocation<RegisteredRouter, '.', TFrom, TFrom, MaskPath>({
             ...options,
             leaveParams: false,
           }),
         )
       : undefined
-    return navigate<RegisteredRouter, '.', From, From, MaskPath>(
+    return navigate<RegisteredRouter, '.', TFrom, TFrom, MaskPath>(
       Object.assign({}, options, { mask }),
     )
   }

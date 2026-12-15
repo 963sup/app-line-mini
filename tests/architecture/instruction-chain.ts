@@ -2,13 +2,14 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, posix, resolve } from 'node:path'
-import { parseMarkdown, type BlockNode, type InlineNode } from '@tanstack/markdown'
+import { parseMarkdown } from '@tanstack/markdown'
+import type { BlockNode, InlineNode } from '@tanstack/markdown'
 
 // Markdown 的預設 id 會移除中文。依專案使用的 GitHub 標題格式保留 Unicode 文字及重名序號。
 function indexMarkdown(content: string) {
   const anchors = new Set<string>()
   const customAnchors = new Set<string>()
-  const links: string[] = []
+  const links: Array<string> = []
   function visit(node: BlockNode | InlineNode): string {
     // 預設解析器將 HTML 保留為文字。只從正文辨認錨點，不讓程式碼範例或自訂名稱影響標題編號。
     if (node.type === 'text') {
@@ -46,7 +47,7 @@ function indexMarkdown(content: string) {
 function checkLinks(
   targets: Set<string>,
   docs: Map<string, ReturnType<typeof indexMarkdown>>,
-  instructions: string[],
+  instructions: Array<string>,
 ) {
   const graph = new Map<string, Set<string>>()
   for (const [path, { links }] of docs) {
@@ -94,7 +95,7 @@ export function checkInstructionChains(directoryPath: string) {
   )
   const targets = new Set(['.'])
   const docs = new Map<string, ReturnType<typeof indexMarkdown>>()
-  const instructions: string[] = []
+  const instructions: Array<string> = []
   const byDirectory = new Map<string, Map<string, number>>()
   for (const path of paths.split('\0').filter(Boolean)) {
     const file = resolve(root, path)

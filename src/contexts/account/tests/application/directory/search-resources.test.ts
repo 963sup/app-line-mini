@@ -4,7 +4,7 @@ import test from 'node:test'
 import { browseResourcesForActor } from '../../../../../bootstrap/operations/repository/browse/browse-resources.server.ts'
 import { searchResourcesForActor } from '../../../../../bootstrap/operations/account/search/search-resources.server.ts'
 
-test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露資源', async (t) => {
+void test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露資源', async (t) => {
   const db = adminFirestore()
   const suffix = crypto.randomUUID()
   const org = 'organization:' + suffix
@@ -96,7 +96,7 @@ test('探索與搜尋依來源權限及範圍讀取，撤權後重查不揭露�
   assert.ok(!unpublished.repositories.some(({ id }) => id === 'summary-' + suffix))
 })
 
-test('多個 Owner 依各自讀權查完後，最末 Owner 的高順位項目仍進入前五十名', async () => {
+void test('多個 Owner 依各自讀權查完後，最末 Owner 的高順位項目仍進入前五十名', async () => {
   const { searchResources } =
     await import('../../../../../bootstrap/operations/account/search/search-resources.server.ts')
   const hosts = ['organization:a', 'organization:b']
@@ -105,12 +105,11 @@ test('多個 Owner 依各自讀權查完後，最末 Owner 的高順位項目仍
   const result = await searchResources(
     { subject: 'viewer', term: '' },
     {
-      memberships: async () => hosts.map((id) => ({ id, name: id })),
-      profiles: async () => [],
-      projects: async () => [],
-      directlyGrantedRepositories: async () => [
-        { id: hosts[1] + '0', ownerId: hosts[1]!, name: 'A00' },
-      ],
+      memberships: () => Promise.try(() => hosts.map((id) => ({ id, name: id }))),
+      profiles: () => Promise.resolve([]),
+      projects: () => Promise.resolve([]),
+      directlyGrantedRepositories: () =>
+        Promise.resolve([{ id: hosts[1] + '0', ownerId: hosts[1], name: 'A00' }]),
       repositories: async (owner, actor) => {
         assert.equal(actor, 'viewer')
         active++

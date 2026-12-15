@@ -11,10 +11,10 @@ import { createHmac, randomBytes } from 'node:crypto'
 import test from 'node:test'
 import { parse, safeParse } from 'valibot'
 import {
-  operateConversation,
+  collectConversationEvents,
   conversationReviewInbox,
   conversationTools,
-  collectConversationEvents,
+  operateConversation,
 } from '../../src/bootstrap/operations/line-messaging/line-conversation.server.ts'
 import { enqueueConversationDigests } from '../../src/bootstrap/operations/line-messaging/conversation-digest.server.ts'
 import { digestDay, nextDigestSlot } from '../../src/contexts/content/contracts/application.ts'
@@ -22,9 +22,9 @@ import { conversationInput } from '../../src/contexts/content/contracts/operatio
 import type { SummaryProvider } from '../../src/contexts/content/contracts/index.ts'
 import { conversationEvents } from '../../src/infrastructure/integrations/line/messaging/group/conversation-event.ts'
 import {
-  processDelivery,
-  deliveryRetryKey,
   deliveryOutbox,
+  deliveryRetryKey,
+  processDelivery,
 } from '../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import {
   conversationDigestPush,
@@ -38,7 +38,7 @@ import { firestoreFiles } from '../../src/bootstrap/dependencies/content/firesto
 import { readObject } from '../../src/infrastructure/integrations/firebase-admin/storage/objects.server.ts'
 import { firestoreTest } from '../support/firestore.ts'
 
-test('每日摘要以收件人語言列出已確認事項總數，最多顯示五筆', () => {
+void test('每日摘要以收件人語言列出已確認事項總數，最多顯示五筆', () => {
   const origin = { groupId: 'group', resourceId: 'repo' }
   const items = Array.from({ length: 6 }, (_, i) => ({ title: 'item-' + i }))
   for (const [locale, heading] of [
@@ -68,7 +68,7 @@ test('每日摘要以收件人語言列出已確認事項總數，最多顯示�
   }
 })
 
-test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及撤權使摘要失效', async (t) => {
+void test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及撤權使摘要失效', async (t) => {
   const db = firestoreTest(t)
   const scope = {
     destination: 'U' + 'a'.repeat(32),
@@ -107,7 +107,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
       db,
       provider,
     )
-  const sending = async (events: object[], valid = true) => {
+  const sending = async (events: Array<object>, valid = true) => {
     const body = JSON.stringify({ destination: scope.destination, events })
     return receive(
       new Request('https://app.test/api/line/webhook', {
@@ -165,16 +165,16 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   assert.equal(audit.result, 'revoked')
   assert.equal(audit.policyId, original.policyId)
   assert.ok(audit.at.toMillis() > 0)
-  await t.test('群組已授權的附件匯入 Files，重送不新增版次', async (t) => {
+  await t.test('群組已授權的附件匯入 Files，重送不新增版次', async (subtest) => {
     const platform = await startPlatform()
-    t.after(() => platform.close())
+    subtest.after(() => platform.close())
     for (const [key, value] of Object.entries({
       LINE_MOCK_PLATFORM_URL: platform.baseURL,
       LINE_CHANNEL_ACCESS_TOKEN: botToken,
     })) {
       const previous = process.env[key]
       process.env[key] = value
-      t.after(() => {
+      subtest.after(() => {
         if (previous === undefined) delete process.env[key]
         else process.env[key] = previous
       })
@@ -219,7 +219,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
     assert.equal((await sending([file])).status, 200)
     const rows = await reader.list()
     assert.equal(rows?.length, 1)
-    const [stored] = rows!
+    const [stored] = rows
     assert.equal(stored.title, file.message.fileName)
     assert.equal(stored.version, 1)
     const versions = await reader.history(stored.fileId)
@@ -303,9 +303,9 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   assert.deepEqual(query.media, [{ id: 'external', attachment: 'image', state: 'excluded' }])
   assert.deepEqual((await conversationReviewInbox(subject, db)).reviews, [])
   assert.deepEqual((await conversationTools(subject, db)).items, [])
-  await t.test('同群壞 PDF、暫時取檔失敗與服務設定錯誤各自恢復', async (t) => {
+  await t.test('同群壞 PDF、暫時取檔失敗與服務設定錯誤各自恢復', async (subtest) => {
     const platform = await startPlatform()
-    t.after(() => platform.close())
+    subtest.after(() => platform.close())
     for (const [key, value] of Object.entries({
       LINE_MOCK_PLATFORM_URL: platform.baseURL,
       LINE_CHANNEL_ACCESS_TOKEN: botToken,
@@ -313,7 +313,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
     })) {
       const previous = process.env[key]
       process.env[key] = value
-      t.after(() => {
+      subtest.after(() => {
         if (previous === undefined) delete process.env[key]
         else process.env[key] = previous
       })
@@ -323,9 +323,15 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
     let conflictingCalls = 0
     let introduceChanges = false
     let parsedImages = 0
-    t.mock.method(globalThis, 'fetch', async (url: RequestInfo | URL, init?: RequestInit) => {
-      if (String(url) !== 'https://api.openai.com/v1/responses') return fetchOriginal(url, init)
-      const payload = JSON.parse(String(init?.body))
+    subtest.mock.method(globalThis, 'fetch', async (url: RequestInfo | URL, init?: RequestInit) => {
+      if (
+        (url instanceof Request ? url.url : url.toString()) !==
+        'https://api.openai.com/v1/responses'
+      )
+        return fetchOriginal(url, init)
+      const payload = JSON.parse(
+        typeof init?.body === 'string' ? init.body : assert.fail('Expected a JSON string'),
+      )
       let response: unknown
       if (payload.text.format.name === 'source_text') {
         if (payload.input[0].content[1].type === 'input_file')
@@ -353,17 +359,17 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
           )
         }
         const batch = JSON.parse(payload.input)
-        const source = batch.messages.find((m: { text: string }) => m.text === '核對報價')
+        const currentSource = batch.messages.find((m: { text: string }) => m.text === '核對報價')
         response = {
           changes:
-            source && batch.pending.includes(source.id)
+            currentSource && batch.pending.includes(currentSource.id)
               ? [
                   {
-                    title: source.text,
+                    title: currentSource.text,
                     kind: 'task',
-                    sources: [source.id],
+                    sources: [currentSource.id],
                     dateRole: 'none',
-                    activityQuote: source.text,
+                    activityQuote: currentSource.text,
                     date: null,
                     dateQuote: null,
                     deadlineQualifier: null,
@@ -399,7 +405,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
       first?.messages.find((m) => m.id === 'media-pdf-corrupt')?.parsed?.state,
       'excluded',
     )
-    assert.ok(first?.candidates?.some((c) => c.title === '核對報價'))
+    assert.ok(first.candidates?.some((c) => c.title === '核對報價'))
     assert.equal((await sending(events)).status, 200)
     assert.equal(parsedImages, 2)
     pdfError = 'invalid_request_error'
@@ -444,17 +450,20 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   assert.ok('policyId' in metadata)
   await sending(['image', 'file', 'audio'].map(attachment))
   const media = (await conversationReviewInbox(subject, db)).reviews
-  assert.deepEqual(media.map((row) => ('attachment' in row ? row.attachment : undefined)).sort(), [
-    'audio',
-    'image',
-    'pdf',
-  ])
+  assert.deepEqual(
+    media
+      .map((row) => ('attachment' in row ? row.attachment : undefined))
+      .sort((left, right) =>
+        (left ?? '') < (right ?? '') ? -1 : (left ?? '') > (right ?? '') ? 1 : 0,
+      ),
+    ['audio', 'image', 'pdf'],
+  )
   for (const row of media) {
     assert.equal((await run('conversation-confirm', row)).status, 'ok')
   }
   assert.equal((await conversationTools(subject, db)).items.length, 3)
-  const noText = await run('conversation-summary', {}, async () => {
-    throw Error('附件中繼資料不可傳給模型')
+  const noText = await run('conversation-summary', {}, () => {
+    return Promise.reject(Error('附件中繼資料不可傳給模型'))
   })
   assert.equal(noText.status, 'ok')
   for (const row of media) await run('conversation-delete-message', { messageId: row.messageId })
@@ -500,7 +509,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
     )
     assert.ok(completed?.completedAt)
   }
-  const task = (await db.collection('projectTasks').get()).docs[0]!.data()
+  const task = (await db.collection('projectTasks').get()).docs[0].data()
   assert.equal(task.value.dueOn, null)
   assert.equal('projectId' in task.value, false)
   assert.equal(task.source.id, 'tool-task')
@@ -509,9 +518,9 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   )
   assert.equal(calendar.length, 2)
   assert.ok(calendar.every(({ value }) => value.date === '2026-12-15' && !('startsAt' in value)))
-  const announcement = (await db.collection('contentAnnouncements').get()).docs[0]!.data()
+  const announcement = (await db.collection('contentAnnouncements').get()).docs[0].data()
   assert.equal(announcement.value.sourceSubject, subject)
-  const expense = (await db.collection('financeExpenseClaims').get()).docs[0]!.data()
+  const expense = (await db.collection('financeExpenseClaims').get()).docs[0].data()
   assert.equal(expense.value.state, 'awaiting-evidence')
   assert.equal(expense.value.amount, '27.50')
   assert.equal('evidence' in expense.value, false)
@@ -538,7 +547,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   )
   const claims = await db.collection('financeExpenseClaims').get()
   assert.equal(claims.size, 1)
-  const claim = claims.docs[0]!.data()
+  const claim = claims.docs[0].data()
   assert.equal(claim.amount, 2750)
   assert.equal(claim.currency, 'TWD')
   assert.deepEqual(claim.evidence, receipt)
@@ -563,14 +572,14 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
       ?.state,
     'approved',
   )
-  const approvedClaim = (await claims.docs[0]!.ref.get()).data()
+  const approvedClaim = (await claims.docs[0].ref.get()).data()
   await db.doc('fileRevisions/' + receipt.revisionId).delete()
   assert.equal(
     (await conversationTools(subject, db)).items.some((row) => row.item.kind === 'expense'),
     false,
   )
   assert.equal((await submit()).status, 'invalid')
-  assert.deepEqual((await claims.docs[0]!.ref.get()).data(), approvedClaim)
+  assert.deepEqual((await claims.docs[0].ref.get()).data(), approvedClaim)
   assert.deepEqual((await conversationTools(otherOwner, db)).items, [])
   const announcementRow = toolRows.find((row) => row.item.kind === 'announcement')!
   assert.equal((await run('conversation-withdraw-announcement', announcementRow)).status, 'ok')
@@ -605,49 +614,57 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
     covered: 0,
   })
   await assert.rejects(
-    run('conversation-summary', {}, async () => [
-      { title: '錯', detail: '錯', sources: ['unknown'] },
-    ]),
+    run('conversation-summary', {}, () =>
+      Promise.resolve([{ title: '錯', detail: '錯', sources: ['unknown'] }]),
+    ),
     /契約/,
   )
-  const firstSummary = await run('conversation-summary', {}, async ({ messages }) => [
-    { title: '主題', detail: '第一個版本', sources: messages.map(({ id }) => id) },
-  ])
+  const firstSummary = await run('conversation-summary', {}, ({ messages }) =>
+    Promise.resolve([
+      { title: '主題', detail: '第一個版本', sources: messages.map(({ id }) => id) },
+    ]),
+  )
   assert.equal(firstSummary.status, 'ok')
-  const answer = await run('conversation-ask', { question: '第一則是什麼？' }, async (input) => {
-    assert.equal(input.question, '第一則是什麼？')
-    assert.deepEqual(
-      input.messages.map((message) => message.id),
-      ['first'],
-    )
-    return [{ title: '回答', detail: '第一則', sources: ['first'] }]
-  })
+  const answer = await run('conversation-ask', { question: '第一則是什麼？' }, (input) =>
+    Promise.try(() => {
+      assert.equal(input.question, '第一則是什麼？')
+      assert.deepEqual(
+        input.messages.map((itemMessage) => itemMessage.id),
+        ['first'],
+      )
+      return [{ title: '回答', detail: '第一則', sources: ['first'] }]
+    }),
+  )
   assert.equal(answer.status, 'ok')
   assert.deepEqual(await run('conversation-query'), firstSummary)
 
   assert.equal((await sending([message('second', '第二則')])).status, 200)
-  const secondSummary = await run('conversation-summary', {}, async ({ previous, messages }) => {
-    assert.deepEqual(
-      messages.map(({ id }) => id),
-      ['second'],
-    )
-    return [...previous, { title: '新增', detail: '第二個版本', sources: ['second'] }]
-  })
+  const secondSummary = await run('conversation-summary', {}, ({ previous, messages }) =>
+    Promise.try(() => {
+      assert.deepEqual(
+        messages.map(({ id }) => id),
+        ['second'],
+      )
+      return [...previous, { title: '新增', detail: '第二個版本', sources: ['second'] }]
+    }),
+  )
   assert.equal(secondSummary.status, 'ok')
   const latest = await run('conversation-query')
   assert.ok('summary' in latest && latest.summary)
   assert.equal(latest.covered, 2)
-  const acceptKeys: string[] = []
-  const deliveredText: string[] = []
+  const acceptKeys: Array<string> = []
+  const deliveredText: Array<string> = []
   const client = {
-    async pushMessage(
-      request: { to: string; messages: { type: string; text?: string }[] },
+    pushMessage(
+      request: { to: string; messages: Array<{ type: string; text?: string }> },
       key?: string,
     ) {
-      assert.equal(request.to, userId)
-      deliveredText.push(...request.messages.map((message) => message.text ?? ''))
-      acceptKeys.push(String(key))
-      return { sentMessages: [] }
+      return Promise.try(() => {
+        assert.equal(request.to, userId)
+        deliveredText.push(...request.messages.map((itemMessage) => itemMessage.text ?? ''))
+        acceptKeys.push(String(key))
+        return { sentMessages: [] }
+      })
     },
   }
   await deliverConversationSummary(
@@ -686,9 +703,11 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   const lostEvent = 'manual-response-lost'
   let manualCalls = 0
   const interrupted = {
-    async pushMessage() {
-      manualCalls++
-      throw Error('回應遺失')
+    pushMessage() {
+      return Promise.try(() => {
+        manualCalls++
+        throw Error('回應遺失')
+      })
     },
   }
   const manual = (summary?: NonNullable<typeof latest.summary>) =>
@@ -754,7 +773,7 @@ test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回及�
   assert.equal((await db.collection('lineConversations').get()).size, 0)
 })
 
-test('新資源只接替已失效政策，無須等 TTL 刪檔；舊世代無法停用新群組', async (t) => {
+void test('新資源只接替已失效政策，無須等 TTL 刪檔；舊世代無法停用新群組', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:5ae82743-90c3-4cee-b24a-a12b8a619915'
   const subject = 'manager'
@@ -832,7 +851,7 @@ test('新資源只接替已失效政策，無須等 TTL 刪檔；舊世代無法
   assert.deepEqual(await run('new', { action: 'conversation-query' }), current)
 })
 
-test('跨頁工具讀取與到期摘要分批保留 61 個群組及前期紀錄', async (t) => {
+void test('跨頁工具讀取與到期摘要分批保留 61 個群組及前期紀錄', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:5ae82743-90c3-4cee-b24a-a12b8a619915'
   const resource = { kind: 'Repository' as const, id: 'scheduled' }
@@ -861,32 +880,34 @@ test('跨頁工具讀取與到期摘要分批保留 61 個群組及前期紀錄'
     })
   }
   await batch.commit()
-  await db.runTransaction(async (tx) => {
-    for (const [i, groupId] of groups.entries())
-      conversations(db, destination, groupId).save(tx, {
-        policy: {
-          id: groupId,
-          subject,
-          resource,
-          bindingRevision: 'r',
-          notice: '已告知',
-          authors: [destination],
-          startedAt: slot - 2 * digestDay,
-          expiresAt: slot + digestDay,
-        },
-        revision: 1,
-        messages: [],
-        removed: [],
-        summary: null,
-        digestVersion: 1,
-        digest: {
-          since: slot - 2 * digestDay,
-          nextAt: i === 0 ? slot - digestDay : slot,
-          notice: '已告知',
-          recipient: destination,
-        },
-      })
-  })
+  await db.runTransaction((tx) =>
+    Promise.try(() => {
+      for (const [i, groupId] of groups.entries())
+        conversations(db, destination, groupId).save(tx, {
+          policy: {
+            id: groupId,
+            subject,
+            resource,
+            bindingRevision: 'r',
+            notice: '已告知',
+            authors: [destination],
+            startedAt: slot - 2 * digestDay,
+            expiresAt: slot + digestDay,
+          },
+          revision: 1,
+          messages: [],
+          removed: [],
+          summary: null,
+          digestVersion: 1,
+          digest: {
+            since: slot - 2 * digestDay,
+            nextAt: i === 0 ? slot - digestDay : slot,
+            notice: '已告知',
+            recipient: destination,
+          },
+        })
+    }),
+  )
   const tools = await conversationTools(subject, db, true)
   assert.deepEqual(tools.digestGroups?.map((g) => g.groupId).sort(), groups)
   assert.equal(await enqueueConversationDigests(db, () => slot), 59)
@@ -903,7 +924,9 @@ test('跨頁工具讀取與到期摘要分批保留 61 個群組及前期紀錄'
     jobs
       .filter((j) => j.get('state') === 'pending' && j.get('digest.slot') === slot)
       .map((j) => j.get('digest.groupId'))
-      .sort(),
+      .sort((left, right) =>
+        (left ?? '') < (right ?? '') ? -1 : (left ?? '') > (right ?? '') ? 1 : 0,
+      ),
     groups,
   )
   const expired = jobs.filter((j) => j.get('state') === 'expired')
@@ -911,7 +934,7 @@ test('跨頁工具讀取與到期摘要分批保留 61 個群組及前期紀錄'
   assert.equal(expired[0].get('digest.slot'), slot - digestDay)
 })
 
-test('群組快照容納上限資料，訊息順序改變後仍讀回相同的來源識別', async (t) => {
+void test('群組快照容納上限資料，訊息順序改變後仍讀回相同的來源識別', async (t) => {
   const db = firestoreTest(t)
   const store = conversations(db, 'destination', 'group')
   const messages = Array.from({ length: 100 }, (_, i) => ({
@@ -951,7 +974,7 @@ test('群組快照容納上限資料，訊息順序改變後仍讀回相同的�
       sources,
     })),
   }
-  await db.runTransaction(async (tx) => store.save(tx, record))
+  await db.runTransaction((tx) => Promise.try(() => store.save(tx, record)))
   await db.runTransaction(async (tx) => {
     const saved = await store.read(tx)
     assert.deepEqual(saved?.candidates, record.candidates)
@@ -977,7 +1000,7 @@ test('群組快照容納上限資料，訊息順序改變後仍讀回相同的�
     cached: { slot: 10, revision: record.revision, summary },
   }
   record.summary = summary
-  await db.runTransaction(async (tx) => store.save(tx, record))
+  await db.runTransaction((tx) => Promise.try(() => store.save(tx, record)))
   const [packed] = (await db.collection('lineConversations').get()).docs
   const bytes = Buffer.byteLength(
     JSON.stringify(packed.data(), (_k, v) =>
@@ -998,8 +1021,8 @@ test('群組快照容納上限資料，訊息順序改變後仍讀回相同的�
   )
   const next = await db.runTransaction((tx) => store.read(tx))
   assert.equal(next?.digest?.nextAt, 86400006)
-  assert.deepEqual(next?.digest?.cached?.summary, summary)
-  assert.deepEqual(next?.summary?.range, { from: 0, until: 100 })
+  assert.deepEqual(next.digest.cached?.summary, summary)
+  assert.deepEqual(next.summary?.range, { from: 0, until: 100 })
   t.diagnostic(
     '最大合成快照 JSON（位元組採 base64） ' +
       bytes +
@@ -1011,7 +1034,7 @@ test('群組快照容納上限資料，訊息順序改變後仍讀回相同的�
   )
 })
 
-test('LINE 接受後回應遺失，來源收回或內容更新會終止舊 key', async (t) => {
+void test('LINE 接受後回應遺失，來源收回或內容更新會終止舊 key', async (t) => {
   const db = firestoreTest(t)
   const queue = deliveryOutbox(db)
   for (const revoked of [true, false]) {
@@ -1023,8 +1046,8 @@ test('LINE 接受後回應遺失，來源收回或內容更新會終止舊 key',
       slot: 1,
     }
     const now = Date.now()
-    await db.runTransaction(async (tx) =>
-      queue.addDigest(tx, job, now + 86_400_000, now, 'pending'),
+    await db.runTransaction((tx) =>
+      Promise.try(() => queue.addDigest(tx, job, now + 86_400_000, now, 'pending')),
     )
     const key = deliveryRetryKey(['conversation-digest', job.policyId, '1'])
     const original = {
@@ -1033,26 +1056,32 @@ test('LINE 接受後回應遺失，來源收回或內容更新會終止舊 key',
     } as const
     let calls = 0
     const client = {
-      async pushMessage() {
-        calls++
-        throw Error('已接受，回應遺失')
+      pushMessage() {
+        return Promise.try(() => {
+          calls++
+          throw Error('已接受，回應遺失')
+        })
       },
       multicast: assert.fail,
       broadcast: assert.fail,
       narrowcast: assert.fail,
     }
-    await processDelivery(queue, client, now, undefined, async () => ({
-      ...original,
-      request: { ...original.request, messages: [...original.request.messages] },
-    }))
+    await processDelivery(queue, client, now, undefined, () =>
+      Promise.resolve({
+        ...original,
+        request: { ...original.request, messages: [...original.request.messages] },
+      }),
+    )
     assert.equal(await queue.status(key), 'pending')
-    await processDelivery(queue, client, now + 5000, undefined, async () =>
-      revoked
-        ? undefined
-        : {
-            method: 'pushMessage',
-            request: { to: 'user', messages: [{ type: 'text', text: '第二版' }] },
-          },
+    await processDelivery(queue, client, now + 5000, undefined, () =>
+      Promise.resolve(
+        revoked
+          ? undefined
+          : {
+              method: 'pushMessage',
+              request: { to: 'user', messages: [{ type: 'text', text: '第二版' }] },
+            },
+      ),
     )
     assert.equal(calls, 1)
     assert.equal(await queue.status(key), 'unconfirmed')
@@ -1061,7 +1090,7 @@ test('LINE 接受後回應遺失，來源收回或內容更新會終止舊 key',
   }
 })
 
-test('取得連線後租約已到期，舊消費者無法開始派送或覆寫狀態', async (t) => {
+void test('取得連線後租約已到期，舊消費者無法開始派送或覆寫狀態', async (t) => {
   const db = firestoreTest(t)
   const outbox = deliveryOutbox(db)
   const key = deliveryRetryKey(['late-transport'])
@@ -1075,13 +1104,14 @@ test('取得連線後租約已到期，舊消費者無法開始派送或覆寫�
     0,
   )
   let now = 0
-  const send = async () => assert.fail('禁止逾時派送')
+  const send = () => Promise.try(() => assert.fail('禁止逾時派送'))
   await processDelivery(
     outbox,
-    async () => {
-      now = 30000
-      return { pushMessage: send, multicast: send, broadcast: send, narrowcast: send }
-    },
+    () =>
+      Promise.try(() => {
+        now = 30000
+        return { pushMessage: send, multicast: send, broadcast: send, narrowcast: send }
+      }),
     () => now,
   )
   await outbox.settle(key, 1, 'accepted', () => now)
@@ -1089,7 +1119,7 @@ test('取得連線後租約已到期，舊消費者無法開始派送或覆寫�
   assert.equal((await outbox.claim(now))?.attempts, 2)
 })
 
-test('摘要訂閱具名命令在同一政策交易提交，競爭版本及非本人收件者不修改狀態', async (t) => {
+void test('摘要訂閱具名命令在同一政策交易提交，競爭版本及非本人收件者不修改狀態', async (t) => {
   const db = firestoreTest(t)
   const recipient = 'U' + randomBytes(16).toString('hex')
   const subject = await lineIdentity.registerVerifiedLineIdentity(loginChannelId(), recipient)
@@ -1158,7 +1188,7 @@ test('摘要訂閱具名命令在同一政策交易提交，競爭版本及非�
   assert.deepEqual(accepted, { status: 'ok', state: 'subscribed', policyId: original.policy.id })
   const subscribed = await read()
   assert.equal(subscribed?.digestVersion, 1)
-  assert.equal(subscribed?.digest?.recipient, recipient)
+  assert.equal(subscribed.digest?.recipient, recipient)
   assert.deepEqual(await send(input), accepted)
   assert.deepEqual(await read(), subscribed)
   assert.equal((await send({ ...input, notice: '不同意圖' })).status, 'conflict')
@@ -1179,7 +1209,7 @@ test('摘要訂閱具名命令在同一政策交易提交，競爭版本及非�
   })
   const cancelled = await read()
   assert.equal(cancelled?.digestVersion, 2)
-  assert.equal(cancelled?.digest, undefined)
+  assert.equal(cancelled.digest, undefined)
   assert.equal((await send(cancel)).status, 'ok')
   assert.deepEqual(await read(), cancelled)
   assert.equal((await db.collection('lineDeliveries').get()).size, 0)

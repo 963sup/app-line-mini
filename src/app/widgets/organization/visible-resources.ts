@@ -1,7 +1,7 @@
 /** Counts distinct visible source resources when both independently authorized observations are available. */
 export function organizationVisibility(
-  repositories: readonly { id: string }[] | undefined,
-  projects: readonly { id: string }[] | undefined,
+  repositories: ReadonlyArray<{ id: string }> | undefined,
+  projects: ReadonlyArray<{ id: string }> | undefined,
 ) {
   if (!repositories || !projects) return undefined
   return {

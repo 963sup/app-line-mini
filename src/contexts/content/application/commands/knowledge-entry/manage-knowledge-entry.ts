@@ -1,7 +1,7 @@
-import {
-  changeKnowledgeEntry,
-  type KnowledgeEntryCommand,
-  type KnowledgeEntry,
+import { changeKnowledgeEntry } from '../../../domain/knowledge-entry/knowledge-entry.ts'
+import type {
+  KnowledgeEntry,
+  KnowledgeEntryCommand,
 } from '../../../domain/knowledge-entry/knowledge-entry.ts'
 import type {
   KnowledgeEntryDependencies,

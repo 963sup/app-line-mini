@@ -2,7 +2,8 @@ import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import type { SearchHit } from '../../../contexts/account/contracts/client'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
-import { ResourceSearch, type SearchSort } from '../../widgets/resource-search'
+import { ResourceSearch } from '../../widgets/resource-search'
+import type { SearchSort } from '../../widgets/resource-search'
 
 export function SearchPage({
   term,

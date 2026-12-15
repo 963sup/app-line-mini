@@ -24,22 +24,24 @@ function request(body: unknown = ping, token: string | null = secret) {
 
 function fixture() {
   const seen = new Set<number>()
-  const sent: number[] = []
+  const sent: Array<number> = []
   const deps = {
     secret,
-    claim: async (id: number) => {
-      if (seen.has(id)) return false
-      seen.add(id)
-      return true
-    },
-    reply: async (id: number) => {
-      sent.push(id)
-    },
+    claim: (id: number) =>
+      Promise.try(() => {
+        if (seen.has(id)) return false
+        seen.add(id)
+        return true
+      }),
+    reply: (id: number) =>
+      Promise.try(() => {
+        sent.push(id)
+      }),
   }
   return { deps, seen, sent }
 }
 
-test('Telegram verifies the configured secret before reading JSON', async () => {
+void test('Telegram verifies the configured secret before reading JSON', async () => {
   const { deps, seen, sent } = fixture()
   for (const token of [null, 'bad', 'local-test-secreT']) {
     const req = request('{', token)
@@ -53,7 +55,7 @@ test('Telegram verifies the configured secret before reading JSON', async () => 
   assert.deepEqual(sent, [])
 })
 
-test('Telegram rejects malformed inputs and ignores unsupported updates without writes', async () => {
+void test('Telegram rejects malformed inputs and ignores unsupported updates without writes', async () => {
   const { deps, seen, sent } = fixture()
   for (const body of [
     '{',
@@ -76,7 +78,7 @@ test('Telegram rejects malformed inputs and ignores unsupported updates without 
   assert.deepEqual(sent, [])
 })
 
-test('Concurrent Telegram deliveries send once and distinct update IDs remain independent', async () => {
+void test('Concurrent Telegram deliveries send once and distinct update IDs remain independent', async () => {
   const { deps, sent, seen } = fixture()
   const responses = await Promise.all(
     [1, 1, 2, 1].map((update_id) => receiveTelegramWebhook(request({ ...ping, update_id }), deps)),
@@ -89,11 +91,11 @@ test('Concurrent Telegram deliveries send once and distinct update IDs remain in
   assert.deepEqual(sent, [42, 42])
 })
 
-test('Storage failure permits retry, unconfirmed Telegram delivery retains the claim', async (t) => {
+void test('Storage failure permits retry, unconfirmed Telegram delivery retains the claim', async (t) => {
   t.mock.method(console, 'error', () => {})
   const { deps, sent } = fixture()
-  const fail = async () => {
-    throw new Error('private')
+  const fail = () => {
+    return Promise.reject(new Error('private'))
   }
   assert.equal((await receiveTelegramWebhook(request(), { ...deps, claim: fail })).status, 503)
   const result = await receiveTelegramWebhook(request(), { ...deps, reply: fail })
@@ -103,13 +105,15 @@ test('Storage failure permits retry, unconfirmed Telegram delivery retains the c
   assert.deepEqual(sent, [])
 })
 
-test('grammY receives plain text once and propagates provider rejection', async () => {
+void test('grammY receives plain text once and propagates provider rejection', async () => {
   const bot = createTelegramBot('123:fixture')
-  const calls: unknown[] = []
-  bot.api.config.use(async (_prev, method, payload) => {
-    calls.push([method, payload])
-    return { ok: false, error_code: 403, description: 'blocked' }
-  })
+  const calls: Array<unknown> = []
+  bot.api.config.use((_prev, method, payload) =>
+    Promise.try(() => {
+      calls.push([method, payload])
+      return { ok: false, error_code: 403, description: 'blocked' }
+    }),
+  )
   await assert.rejects(sendTelegramText(bot, 42, 'pong'), /blocked/)
   assert.deepEqual(calls, [['sendMessage', { chat_id: 42, text: 'pong' }]])
 })

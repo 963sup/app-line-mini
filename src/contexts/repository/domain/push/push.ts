@@ -1,5 +1,6 @@
 import type { Branch, CommittedBranch } from '../branches/branch.ts'
-import { isAncestor, type Commit } from '../commits/commit.ts'
+import { isAncestor } from '../commits/commit.ts'
+import type { Commit } from '../commits/commit.ts'
 
 /** Move HEAD to a real root from null, or fast-forward from its current commit. */
 export function push(

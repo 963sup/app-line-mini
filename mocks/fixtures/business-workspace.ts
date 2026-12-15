@@ -15,7 +15,7 @@ export function createBusinessWorkspaceFixture() {
   const enterprise = account('Enterprise', '示範企業')
   const north = account('Organization', '北區組織')
   const south = account('Organization', '南區組織')
-  function team(ownerAccountId: string, members: string[]): TeamRecord {
+  function team(ownerAccountId: string, members: Array<string>): TeamRecord {
     return { id: ownerAccountId + '/' + crypto.randomUUID(), ownerAccountId, name: '營運', members }
   }
   const enterpriseTeam = team(enterprise.id, [owner])
@@ -59,7 +59,7 @@ export function createBusinessWorkspaceFixture() {
       },
     ],
   ])
-  const projects = new Map<string, ProjectListEntry[]>()
+  const projects = new Map<string, Array<ProjectListEntry>>()
   const repositories = [north, south].map((org) => {
     projects.set(org.id, [
       { id: crypto.randomUUID(), number: 1, title: '季度計畫', items: [], repositories: [] },
@@ -78,9 +78,9 @@ export function createBusinessWorkspaceFixture() {
     enterpriseTeam,
     northTeam,
     southTeam,
-    read: async (id: string) => structuredClone(states.get(id)),
-    listOwnedProjects: async (id: string) => structuredClone(projects.get(id) ?? []),
-    listOwnedRepositories: async (id: string) =>
-      structuredClone(repositories.filter((repo) => repo.owner.id === id)),
+    read: (id: string) => Promise.try(() => structuredClone(states.get(id))),
+    listOwnedProjects: (id: string) => Promise.try(() => structuredClone(projects.get(id) ?? [])),
+    listOwnedRepositories: (id: string) =>
+      Promise.try(() => structuredClone(repositories.filter((repo) => repo.owner.id === id))),
   }
 }

@@ -3,7 +3,7 @@ import { firebaseFirestore } from '../../../../infrastructure/integrations/fireb
 import { firestoreCollection } from '../../../../infrastructure/integrations/firebase/client/firestore/collection.browser.ts'
 import { collection } from 'firebase/firestore'
 
-type IssueTemplate = { id: string; name: string; titles: string[] }
+type IssueTemplate = { id: string; name: string; titles: Array<string> }
 
 export function issueTemplateLibrary(subject: string) {
   return collection(firebaseFirestore(), 'users', subject, 'issueTemplates')

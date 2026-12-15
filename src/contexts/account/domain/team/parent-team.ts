@@ -4,7 +4,7 @@ type TeamNode = { id: string; ownerAccountId: string; parentTeamId?: string }
 
 /** Validate the proposed ancestry before either creating or moving a team. */
 export function permitsTeamParent(
-  teams: readonly TeamNode[],
+  teams: ReadonlyArray<TeamNode>,
   accountId: string,
   teamId: string,
   parentTeamId: string | null,
@@ -24,11 +24,11 @@ export function permitsTeamParent(
 
 /** Detaching validates the child without requiring its previous ancestry to be intact. */
 export function reparentTeam<T extends TeamNode>(
-  teams: readonly T[],
+  teams: ReadonlyArray<T>,
   accountId: string,
   teamId: string,
   parentTeamId: string | null,
-): T[] | undefined {
+): Array<T> | undefined {
   const child = teams.find((team) => team.id === teamId && team.ownerAccountId === accountId)
   if (!child || !permitsTeamParent(teams, accountId, teamId, parentTeamId)) return undefined
   return teams.map((team) => {

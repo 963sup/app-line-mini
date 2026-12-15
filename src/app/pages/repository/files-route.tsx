@@ -6,9 +6,10 @@ import {
   repositoryLocation,
   repositoryTabs,
 } from '../../layouts/repository/repository-navigation-entry'
-import { versionSearch, renderVersionRepository } from './version-navigation'
+import { renderVersionRepository, versionSearch } from './version-navigation'
 import { VersionsPage } from './versions-page'
 import { RepositoryFilesPage } from './files-page'
+
 export const Route = createFileRoute(
   '/_mini-app/repositories/$ownerId/$repositoryId/content/files/',
 )({
@@ -51,14 +52,20 @@ function RoutePage() {
           )}
         />
       )}
-      onDocumentSaved={(branch, id) =>
+      onDocumentSaved={(nextBranch, id) =>
         void navigate({
           to: repositoryTabs.documents,
           params,
-          search: { branch },
+          search: { branch: nextBranch },
           hash: 'document.' + id,
           mask: names
-            ? repositoryLocation(names, 'documents', undefined, { branch }, 'document.' + id).mask
+            ? repositoryLocation(
+                names,
+                'documents',
+                undefined,
+                { branch: nextBranch },
+                'document.' + id,
+              ).mask
             : undefined,
         })
       }

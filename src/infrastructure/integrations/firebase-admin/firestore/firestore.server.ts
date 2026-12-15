@@ -1,5 +1,5 @@
 import { Firestore, getFirestore } from 'firebase-admin/firestore'
-import { federatedAuth, adminApp } from '../app.server.ts'
+import { adminApp, federatedAuth } from '../app.server.ts'
 
 const federatedStores = new WeakMap<ReturnType<typeof adminApp>, Firestore>()
 

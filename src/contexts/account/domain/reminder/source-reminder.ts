@@ -24,7 +24,7 @@ export type SourceReminder = {
   delivery: ReminderDelivery | null
 }
 
-export function reminderTargetParts(target: SourceReminderTarget): string[] {
+export function reminderTargetParts(target: SourceReminderTarget): Array<string> {
   return target.kind === 'milestone'
     ? [target.kind, target.repositoryId, target.milestoneId]
     : [target.kind, target.projectId, target.itemId, target.fieldId]

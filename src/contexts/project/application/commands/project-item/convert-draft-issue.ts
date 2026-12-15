@@ -1,7 +1,8 @@
 import type {
-  ConversionIntent,
   Conversion,
+  ConversionIntent,
 } from '../../ports/out/project-item/convert-draft-issue.ts'
+
 export async function convertDraftIssue(
   intent: ConversionIntent,
   allowed: boolean,

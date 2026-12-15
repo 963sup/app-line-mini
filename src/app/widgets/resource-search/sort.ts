@@ -1,4 +1,5 @@
-import { compareByTitle, type TitledResource } from '../../../contexts/account/contracts/client'
+import { compareByTitle } from '../../../contexts/account/contracts/client'
+import type { TitledResource } from '../../../contexts/account/contracts/client'
 
 const searchSorts = ['best-match', 'name-asc', 'name-desc'] as const
 export type SearchSort = (typeof searchSorts)[number]
@@ -8,7 +9,7 @@ export function isSearchSort(value: unknown): value is SearchSort {
 }
 
 export function sortSearchHits<T extends TitledResource>(
-  hits: readonly T[],
+  hits: ReadonlyArray<T>,
   term: string,
   sort: SearchSort,
 ) {

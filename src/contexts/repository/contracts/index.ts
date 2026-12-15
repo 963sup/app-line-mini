@@ -1,3 +1,6 @@
+import type { CheckInOutEvent } from './activity.ts'
+import type { AttemptObservation } from '../domain/actions/delivery-attempt.ts'
+import type { CollaborationReason } from '../domain/inbox/thread.ts'
 import type { CursorContinuation, CursorInput } from '../../../core/query/cursor.ts'
 import type { RepositoryItemLocation } from '../../../core/resource/location.ts'
 import type { CommentRevision } from '../domain/repository/comment-history.ts'
@@ -7,8 +10,8 @@ import type { EventFact, EventSubscription, VersionedOccurrence } from '../../..
 import type {
   CloseReason,
   IssueClosed,
-  IssueEdited,
   IssueContentRevision,
+  IssueEdited,
 } from '../domain/issue/issue.ts'
 
 export type { RepositoryRole } from './repository-role.ts'
@@ -43,8 +46,8 @@ export type IssueComment = {
   version?: number
   updatedAt?: number
   deleted?: boolean
-  reactions?: CommentReaction[]
-  history?: CommentRevision[]
+  reactions?: Array<CommentReaction>
+  history?: Array<CommentRevision>
   moderated?: boolean
   deletedBy?: string
 }
@@ -73,21 +76,21 @@ export type Issue = {
   repositoryId: string
   number: number
   title: string
-  participants?: string[]
-  comments?: IssueComment[]
-  timelineEvents?: IssueTimelineEvent[]
+  participants?: Array<string>
+  comments?: Array<IssueComment>
+  timelineEvents?: Array<IssueTimelineEvent>
   body?: string
   contentRevision?: number
   collaborationRevision?: number
-  contentHistory?: IssueContentRevision[]
+  contentHistory?: Array<IssueContentRevision>
   canEditContent?: boolean
   sourceDiscussionId?: string
   createdBy?: string
   createdAt?: number
   updatedAt?: number
-  mentionedUserIds?: string[]
-  relations?: IssueRelation[]
-  evidence?: IssueEvidence[]
+  mentionedUserIds?: Array<string>
+  relations?: Array<IssueRelation>
+  evidence?: Array<IssueEvidence>
   assigneeId: string | null
   closeReason: CloseReason | null
   version: number
@@ -141,18 +144,18 @@ export type RepositoryEvent =
   | IssueClosed
   | IssueEdited
   | CollaborationEvent
-  | import('./activity.ts').CheckInOutEvent
-export interface RepositoryEventBus<Scope> {
-  publish(scope: Scope, event: RepositoryEvent): void
-  dispatch(event: RepositoryEvent): Promise<number>
+  | CheckInOutEvent
+export interface RepositoryEventBus<TScope> {
+  publish: (scope: TScope, event: RepositoryEvent) => void
+  dispatch: (event: RepositoryEvent) => Promise<number>
 }
-export type RepositoryEventSubscription<Scope> = EventSubscription<Scope, RepositoryEvent> & {
+export type RepositoryEventSubscription<TScope> = EventSubscription<TScope, RepositoryEvent> & {
   /** An explicitly paged consumer returns a continuation; its writes and cursor advance commit together. */
-  page?: (scope: Scope, event: RepositoryEvent, cursor?: string) => Promise<string | undefined>
+  page?: (scope: TScope, event: RepositoryEvent, cursor?: string) => Promise<string | undefined>
   recordAttempt?: (
-    scope: Scope,
+    scope: TScope,
     event: RepositoryEvent,
-    observation: import('../domain/actions/delivery-attempt.ts').AttemptObservation,
+    observation: AttemptObservation,
   ) => Promise<void> | void
 }
 
@@ -202,9 +205,9 @@ export type InboxFilter = CursorInput<InboxCursor> & {
   overview?: 'repositories' | 'watching' | 'subscriptions'
 }
 export type InboxPage = CursorContinuation<InboxCursor> & {
-  notices: AssignmentNotice[]
-  repositories?: (NotificationRepository & { count: number })[]
-  watching?: (NotificationRepository & { since: number })[]
+  notices: Array<AssignmentNotice>
+  repositories?: Array<NotificationRepository & { count: number }>
+  watching?: Array<NotificationRepository & { since: number }>
 }
 
 export type AssignmentNotice = RepositoryItemLocation & {
@@ -216,7 +219,7 @@ export type AssignmentNotice = RepositoryItemLocation & {
   occurredAt: number
   repositoryName: string
   title: string
-  reason?: 'assignment' | import('../domain/inbox/thread.ts').CollaborationReason
+  reason?: 'assignment' | CollaborationReason
   subscribed?: boolean
   resourceSubscribed?: boolean
   read: boolean

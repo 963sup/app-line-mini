@@ -5,7 +5,8 @@ import { createRequire } from 'node:module'
 import { Resvg } from '@resvg/resvg-js'
 import satori from 'satori'
 import { isMenuIcon, menuArtwork } from './artwork.ts'
-import { gridMenu, size, type Tile } from './grid.ts'
+import { gridMenu, size } from './grid.ts'
+import type { Tile } from './grid.ts'
 
 const require = createRequire(import.meta.url)
 const ranges: Record<string, string> = require('@fontsource/noto-sans-tc/unicode.json')
@@ -17,7 +18,7 @@ const subsets = Object.entries(ranges).map(([name, range]) => ({
   }),
 }))
 
-export async function renderMenu(tiles: Tile[]): Promise<{
+export async function renderMenu(tiles: Array<Tile>): Promise<{
   menu: messagingApi.RichMenuRequest
   svg: string
   png: Uint8Array
@@ -27,7 +28,7 @@ export async function renderMenu(tiles: Tile[]): Promise<{
 }
 
 export async function renderArtwork(
-  tiles: readonly Pick<Tile, 'title' | 'icon'>[],
+  tiles: ReadonlyArray<Pick<Tile, 'title' | 'icon'>>,
   artwork: ReactElement,
   dimensions: { width: number; height: number },
 ) {
@@ -36,12 +37,14 @@ export async function renderArtwork(
       Array.from(title + (isMenuIcon(icon) ? '' : icon), (character) => character.codePointAt(0)!),
     ),
   )
-  const used = subsets.filter(({ points: ranges }) =>
-    [...points].some((point) => ranges.some(([from, to]) => from <= point && point <= to)),
+  const used = subsets.filter(({ points: candidateRanges }) =>
+    [...points].some((point) => candidateRanges.some(([from, to]) => from <= point && point <= to)),
   )
   for (const point of points) {
     if (
-      !used.some(({ points: ranges }) => ranges.some(([from, to]) => from <= point && point <= to))
+      !used.some(({ points: candidateRanges }) =>
+        candidateRanges.some(([from, to]) => from <= point && point <= to),
+      )
     )
       throw new Error('Rich Menu 字型缺少字元：' + String.fromCodePoint(point))
   }

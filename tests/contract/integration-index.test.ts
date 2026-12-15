@@ -5,7 +5,7 @@ import * as firestore from '../../src/infrastructure/integrations/firebase-admin
 import * as scope from '../../src/infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import * as work from '../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 
-test('Infrastructure exposes all server platforms and retains Firestore compatibility', () => {
+void test('Infrastructure exposes all server platforms and retains Firestore compatibility', () => {
   assert.deepEqual(Object.keys(server).sort(), [
     'adminFirestore',
     'cwa',
@@ -31,7 +31,7 @@ test('Infrastructure exposes all server platforms and retains Firestore compatib
   assert.equal(typeof server.openai.summarizeWithOpenAI, 'function')
 })
 
-test('Telegram bot client creation isolates credentials and does not start or initialize', () => {
+void test('Telegram bot client creation isolates credentials and does not start or initialize', () => {
   const a = server.telegram.createTelegramBot('123:fixture-A')
   const b = server.telegram.createTelegramBot('456:fixture-B')
   assert.notEqual(a, b)

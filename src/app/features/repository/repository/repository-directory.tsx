@@ -4,7 +4,8 @@ import { firebaseFirestore } from '../../../../infrastructure/integrations/fireb
 import { firestoreCollection } from '../../../../infrastructure/integrations/firebase/client/firestore/collection.browser.ts'
 import { useQuery } from '@tanstack/react-query'
 import { collection, query, where } from 'firebase/firestore'
-import { repositoryListOptions, type RepositoryDirectoryEntry } from './repository-queries'
+import { repositoryListOptions } from './repository-queries'
+import type { RepositoryDirectoryEntry } from './repository-queries'
 
 function personalRepositories(subject: string) {
   const source = query(

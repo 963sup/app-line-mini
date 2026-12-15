@@ -5,10 +5,13 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { recordIssueTimeline } from './issue-timeline.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
-import type { SaveLabel } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { SaveMilestone } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { Label, ReadLabels } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { ReadMilestones } from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  Label,
+  ReadLabels,
+  ReadMilestones,
+  SaveLabel,
+  SaveMilestone,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 
 type LabelRecord = Omit<Label, 'id' | 'assigned'> & { repositoryId: string; deleted: boolean }
 type MilestoneRecord = {

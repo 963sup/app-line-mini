@@ -8,11 +8,10 @@ import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '../../../feedback/failure-text'
-import {
-  contract,
-  type BudgetInput,
-} from '../../../../contexts/finance/contracts/operations/budget/budget.contract'
+import { contract } from '../../../../contexts/finance/contracts/operations/budget/budget.contract'
+import type { BudgetInput } from '../../../../contexts/finance/contracts/operations/budget/budget.contract'
 import { run } from '../../../../routes/functions/finance/budget/budget.functions'
+import { budgetQueryScope } from '../query-keys'
 
 export type FinancialTarget = {
   enterpriseId: string
@@ -49,7 +48,6 @@ const labels: Record<Action, string> = {
     return m.label_recover_frozen_allocation()
   },
 }
-import { budgetQueryScope } from '../query-keys'
 
 function BudgetAction({
   subject,
@@ -240,11 +238,9 @@ function BudgetAction({
       {mutation.isError && (
         <>
           <p role="alert">{m.budget_retry_intent({ error: failureText(mutation.error) })}</p>
-          {mutation.variables && (
-            <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
-              {m.replay_operation()}
-            </Button>
-          )}
+          <Button variant="outline" onClick={() => mutation.mutate(mutation.variables)}>
+            {m.replay_operation()}
+          </Button>
         </>
       )}
       {mutation.data?.status === 'ok' && 'receipt' in mutation.data && (
@@ -304,6 +300,7 @@ function BudgetList({
       }),
     retry: false,
   })
+  const rootNextCursor = root.data && 'nextCursor' in root.data ? root.data.nextCursor : undefined
   const query = useQuery({
     queryKey: [
       ...budgetQueryScope(subject),
@@ -396,18 +393,8 @@ function BudgetList({
               </NativeSelect>
             </label>
           )}
-          {root.data && 'nextCursor' in root.data && root.data.nextCursor && (
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() =>
-                setRootAfter(
-                  root.data && 'nextCursor' in root.data
-                    ? (root.data.nextCursor ?? undefined)
-                    : undefined,
-                )
-              }
-            >
+          {rootNextCursor && (
+            <Button type="button" variant="outline" onClick={() => setRootAfter(rootNextCursor)}>
               {m.next_historical_orgs_page()}
             </Button>
           )}
@@ -557,11 +544,9 @@ function BudgetList({
       {mutation.isError && (
         <>
           <p role="alert">{failureText(mutation.error)}</p>
-          {mutation.variables && (
-            <Button variant="outline" onClick={() => mutation.mutate(mutation.variables!)}>
-              {m.replay_operation()}
-            </Button>
-          )}
+          <Button variant="outline" onClick={() => mutation.mutate(mutation.variables)}>
+            {m.replay_operation()}
+          </Button>
         </>
       )}
       <div className="flex flex-wrap gap-2">
@@ -609,7 +594,7 @@ export function BudgetOperations({
 }: {
   subject: string
   target: FinancialTarget
-  actions: readonly Action[]
+  actions: ReadonlyArray<Action>
   onCommitted?: () => Promise<unknown>
 }) {
   const [action, select] = useState<Action>()

@@ -4,7 +4,7 @@ import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
 import { manageViews } from '../../../application/commands/project-view/manage-views.ts'
 
-test('視圖定位、並行衝突、撤權及刪除不復活', async (t) => {
+void test('視圖定位、並行衝突、撤權及刪除不復活', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   const store = firestoreProjects(db)
@@ -27,10 +27,12 @@ test('視圖定位、並行衝突、撤權及刪除不復活', async (t) => {
   assert.deepEqual(await Promise.all([write(create), write(create)]), [true, true])
   const [row] = await store.list('organization:a', 'actor', 1)
   assert.equal(row.views?.[0]?.id, 'v')
-  assert.equal(row.views?.[0]?.filter, 'A')
+  assert.equal(row.views[0].filter, 'A')
   const change = { ...create, action: 'update', version: 1 } as const
   assert.deepEqual(
-    (await Promise.all([write({ ...change, name: 'B' }), write({ ...change, name: 'C' })])).sort(),
+    (await Promise.all([write({ ...change, name: 'B' }), write({ ...change, name: 'C' })])).sort(
+      (left, right) => Number(left) - Number(right),
+    ),
     [false, true],
   )
   await account.update({ version: 2 })
@@ -42,7 +44,7 @@ test('視圖定位、並行衝突、撤權及刪除不復活', async (t) => {
   assert.equal((await store.list('organization:a', 'actor', 2))[0].views, undefined)
 })
 
-test('boards reference a live local single-select and keep versioned view identity', async (t) => {
+void test('boards reference a live local single-select and keep versioned view identity', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   const scope = { ownerId: 'actor', ownerVersion: null }
@@ -68,8 +70,8 @@ test('boards reference a live local single-select and keep versioned view identi
   assert.equal(await write(board), true)
   assert.equal(await write({ ...board, layout: 'table' }), false)
   const [project] = await store.list('actor', 'actor')
-  assert.equal(project?.views?.[0]?.layout, 'board')
-  assert.equal(project?.views?.[0]?.groupFieldId, 'status')
+  assert.equal(project.views?.[0]?.layout, 'board')
+  assert.equal(project.views[0].groupFieldId, 'status')
   const field = store.writeField('actor', scope)
   const retire = {
     action: 'delete',
@@ -85,7 +87,7 @@ test('boards reference a live local single-select and keep versioned view identi
   assert.equal(await field(retire), true)
 })
 
-test('roadmap settings reference valid dates or iteration from the same project', async (t) => {
+void test('roadmap settings reference valid dates or iteration from the same project', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   const scope = { ownerId: 'actor', ownerVersion: null }
@@ -116,7 +118,7 @@ test('roadmap settings reference valid dates or iteration from the same project'
   assert.equal(await write(roadmap), true)
   assert.equal(await write(roadmap), true)
   const [project] = await store.list('actor', 'actor')
-  assert.deepEqual(project?.views?.[0]?.roadmap, roadmap.roadmap)
+  assert.deepEqual(project.views?.[0]?.roadmap, roadmap.roadmap)
   const retire = { action: 'delete', projectId: 'p', fieldId: 'date', expectedVersion: 1 } as const
   assert.equal(await store.writeField('actor', scope)(retire), false)
   assert.equal(

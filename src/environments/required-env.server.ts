@@ -1,4 +1,5 @@
-import { serverEnv, type ServerKey } from './server.server.ts'
+import { serverEnv } from './server.server.ts'
+import type { ServerKey } from './server.server.ts'
 
 export function requiredEnv(name: ServerKey) {
   const value = serverEnv(name)?.trim()

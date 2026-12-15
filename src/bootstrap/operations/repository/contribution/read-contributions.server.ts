@@ -1,10 +1,11 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import {
+  readContributionIssues,
   readContributions,
   readRepositoryContributors,
-  readContributionIssues,
 } from '../../../dependencies/repository/firestore/contributions.server.ts'
+
 export function contributionSummary(actor: Principal, input: { profileId: string; year?: number }) {
   return readContributions(adminFirestore(), actor.subject, input.profileId, input.year)
 }

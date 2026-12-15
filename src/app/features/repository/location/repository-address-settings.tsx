@@ -5,7 +5,8 @@ import { Input } from '@/shadcn/components/ui/input'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
 import { useState } from 'react'
 import { RepositoryAddressMap } from './repository-address-map'
-import { RepositoryEditForm, type SettingsTarget } from '../repository/repository-edit-form'
+import { RepositoryEditForm } from '../repository/repository-edit-form'
+import type { SettingsTarget } from '../repository/repository-edit-form'
 
 type Draft = {
   mapOpen?: boolean
@@ -159,11 +160,13 @@ export function RepositoryAddressSettings({
                       value={draft.address}
                       disabled={pending || mapOpen}
                       onChange={(event) => {
-                        const address = event.target.value
+                        const currentAddress = event.target.value
                         update({
-                          address,
+                          address: currentAddress,
                           confirmed: false,
-                          center: coordinates(address) ? address.trim() : draft.center,
+                          center: coordinates(currentAddress)
+                            ? currentAddress.trim()
+                            : draft.center,
                         })
                       }}
                     />

@@ -1,12 +1,12 @@
 import type { Team } from '../team/team.ts'
 
-export type OwnershipFacts = { members: string[]; directOwners: string[] }
+export type OwnershipFacts = { members: Array<string>; directOwners: Array<string> }
 
 /** Shared governance facts, versioned separately for each owning account. */
 export type GovernanceState = OwnershipFacts & {
   version: number
   name?: string
-  teams?: Team[]
+  teams?: Array<Team>
 }
 
 /** Both governance roots start with the initiating User as their only effective Owner. */

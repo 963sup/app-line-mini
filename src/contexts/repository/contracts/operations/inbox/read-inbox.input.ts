@@ -1,6 +1,8 @@
+import type { InboxCursor } from '../../index.ts'
 import * as v from 'valibot'
 import { isInboxCursor } from '../../index.ts'
-export const cursorSchema = v.custom<import('../../index.ts').InboxCursor>(isInboxCursor)
+
+export const cursorSchema = v.custom<InboxCursor>(isInboxCursor)
 export const readInboxInput = v.object({
   subject: v.pipe(v.string(), v.nonEmpty(), v.maxLength(512)),
   view: v.optional(v.picklist(['inbox', 'saved', 'done', 'subscriptions'])),

@@ -1,8 +1,8 @@
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 
-import type { Firestore } from 'firebase-admin/firestore'
 import type { WriteEvidenceReference } from '../../../../contexts/repository/contracts/persistence.ts'
 
 export function issueEvidenceWriter(
@@ -10,7 +10,7 @@ export function issueEvidenceWriter(
   fileRevision: (
     db: Firestore,
   ) => (
-    tx: import('firebase-admin/firestore').Transaction,
+    tx: Transaction,
     repositoryId: string,
     fileId: string,
     revisionId: string,

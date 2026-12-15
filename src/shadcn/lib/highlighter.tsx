@@ -1,9 +1,6 @@
 import * as React from "react"
-import {
-  createHighlighterCore,
-  type GrammarState,
-  type HighlighterCore,
-} from "shiki/core"
+import { createHighlighterCore } from 'shiki/core';
+import type { GrammarState, HighlighterCore } from 'shiki/core';
 import { createJavaScriptRegexEngine } from "shiki/engine/javascript"
 
 // Add the languages you need. Each one loads the first time it is used.
@@ -23,7 +20,7 @@ const languages = {
   yaml: () => import("shiki/langs/yaml.mjs"),
 }
 
-const aliases: Record<string, keyof typeof languages> = {
+const aliases: Partial<Record<string, keyof typeof languages>> = {
   js: "javascript",
   md: "markdown",
   py: "python",
@@ -118,7 +115,7 @@ export async function loadHighlighter(language: string) {
 
 // Returns one React node per line, or null for a language that is not listed.
 export async function highlightCode(code: string, language: string) {
-  const highlighter = await loadHighlighter(language)
+  const currentHighlighter = await loadHighlighter(language)
 
-  return highlighter ? highlighter.highlight(code).lines : null
+  return currentHighlighter ? currentHighlighter.highlight(code).lines : null
 }

@@ -2,10 +2,10 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { namespaceEntry, parseSlug, parseUsername } from '../../../../core/resource/namespace.ts'
 import { resourceRefKey, sameResourceRef } from '../../../../core/resource/ref.ts'
 import { usernameTarget } from '../../../../contexts/account/contracts/index.ts'
-import {
-  slugTarget,
-  type ChildScope,
-  type UsernameTarget,
+import { slugTarget } from '../../../../contexts/account/contracts/persistence.ts'
+import type {
+  ChildScope,
+  UsernameTarget,
 } from '../../../../contexts/account/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -19,7 +19,7 @@ export function firestoreAddresses(scope: TransactionScope) {
     db.collection(kind === 'User' ? 'users' : 'accounts').doc(id)
   const validVersion = (v: unknown) => typeof v === 'number' && Number.isSafeInteger(v) && v > 0
   return {
-    async accounts(subject: string, owners: UsernameTarget[]) {
+    async accounts(subject: string, owners: Array<UsernameTarget>) {
       const viewer = account({ kind: 'User', id: subject })
       const refs = new Map([[viewer.path, viewer]])
       for (const owner of owners) {
@@ -30,7 +30,7 @@ export function firestoreAddresses(scope: TransactionScope) {
       const snapshots = await transaction.getAll(...refs.values(), {
         fieldMask: ['username', 'members', 'directOwners'],
       })
-      const names = new Map<string, { name: string; members: string[] }>()
+      const names = new Map<string, { name: string; members: Array<string> }>()
       if (!snapshots[0]?.exists) return names
       const rows = snapshots.flatMap((doc, i) => {
         if (i === 0 && !includeViewer) return []
@@ -49,7 +49,7 @@ export function firestoreAddresses(scope: TransactionScope) {
           {
             owner: { kind: org ? ('Organization' as const) : ('User' as const), id: doc.id },
             name: current.name as string,
-            members: org ? (members as string[]) : [],
+            members: org ? (members as Array<string>) : [],
           },
         ]
       })
@@ -67,7 +67,7 @@ export function firestoreAddresses(scope: TransactionScope) {
       }
       return names
     },
-    async children(rows: { scope: ChildScope; id: string; generation: string }[]) {
+    async children(rows: Array<{ scope: ChildScope; id: string; generation: string }>) {
       const names = new Map<string, string>()
       const distinct = new Map(rows.map((row) => [slugTarget(row.scope, row).id, row]))
       if (!distinct.size) return names
@@ -75,7 +75,7 @@ export function firestoreAddresses(scope: TransactionScope) {
       const docs = await transaction.getAll(...keys.map((key) => ref(key, 'current')))
       const entries = docs.flatMap((doc, i) => {
         const current = doc.data(),
-          key = keys[i]!,
+          key = keys[i],
           row = distinct.get(key)!
         if (
           !current ||

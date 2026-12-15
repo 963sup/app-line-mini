@@ -14,7 +14,7 @@ test(
     const headers = { origin: new URL(baseURL!).origin }
     const projectTitle = '計畫 ' + crypto.randomUUID()
     const repoName = 'source-' + crypto.randomUUID()
-    await openScopedPage(page, headers.origin, actorScope[0]!)
+    await openScopedPage(page, headers.origin, actorScope[0])
     const subject = await readAccountId(page.request, headers.origin)
     const post = (path: string, data: object) =>
       page.request.post('/api/' + path, { headers, data })
@@ -107,7 +107,7 @@ test('管理者分別移除 Issue 與 Discussion 的他人留言', async ({
   const origin = new URL(baseURL!).origin
   const headers = { origin }
   const [owner, member] = actorScope
-  await openScopedPage(page, origin, owner!)
+  await openScopedPage(page, origin, owner)
   const organizationId = 'organization:' + crypto.randomUUID()
   const post = (path: string, data: object) => page.request.post('/api/' + path, { headers, data })
   expect(
@@ -124,7 +124,7 @@ test('管理者分別移除 Issue 與 Discussion 的他人留言', async ({
       await post('iam/change-owner-eligibility', {
         action: 'add-member',
         accountId: organizationId,
-        userId: member!.accountId,
+        userId: member.accountId,
         expectedVersion: 1,
       })
     ).ok(),
@@ -147,7 +147,7 @@ test('管理者分別移除 Issue 與 Discussion 的他人留言', async ({
     // The manually created context has its own real session and synthetic Actor, never the owner's cookies.
     await scopeBrowserContext(memberContext, origin, scope)
     const memberPage = await memberContext.newPage()
-    await openScopedPage(memberPage, origin, member!)
+    await openScopedPage(memberPage, origin, member)
     await page.goto(path + '/issues/1')
     const timeline = page.getByRole('list', { name: 'Issue 時間軸' })
     await expect(
@@ -209,7 +209,7 @@ test(
     const origin = new URL(baseURL!).origin
     const headers = { origin }
     const [owner, member] = actorScope
-    await openScopedPage(page, origin, owner!)
+    await openScopedPage(page, origin, owner)
     const organizationId = 'organization:' + crypto.randomUUID()
     const post = (path: string, data: object) =>
       page.request.post('/api/' + path, { headers, data })
@@ -227,7 +227,7 @@ test(
         await post('iam/change-owner-eligibility', {
           action: 'add-member',
           accountId: organizationId,
-          userId: member!.accountId,
+          userId: member.accountId,
           expectedVersion: 1,
         })
       ).ok(),
@@ -253,7 +253,7 @@ test(
     await expect(region.getByRole('heading', { name: '#1 Original issue · 開啟' })).toBeVisible()
     await region.getByRole('button', { name: '編輯 Issue', exact: true }).click()
     await region.getByLabel('Issue 新標題').fill('Edited issue')
-    await region.getByLabel('Issue 新本文').fill('Mention @{' + member!.accountId + '}')
+    await region.getByLabel('Issue 新本文').fill('Mention @{' + member.accountId + '}')
     await region.getByRole('button', { name: '儲存 Issue 內容' }).click()
     await expect(region.getByRole('heading', { name: '#1 Edited issue · 開啟' })).toBeVisible()
     await expect(
@@ -275,7 +275,7 @@ test(
     try {
       await scopeBrowserContext(recipient, origin, scope)
       const other = await recipient.newPage()
-      await openScopedPage(other, origin, member!)
+      await openScopedPage(other, origin, member)
       await other.goto('/?view=notifications#inbox')
       await expect(
         other
@@ -297,7 +297,7 @@ test(
   async ({ page, browser, baseURL, actorScope, scope }) => {
     test.setTimeout(90_000)
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     // Organization repositories expose the existing Maintain role; personal repositories only grant Write.
     const ownerId = 'organization:' + crypto.randomUUID()
     const organization = await page.request.post('/api/account/manage-owners', {
@@ -328,7 +328,7 @@ test(
         .getByText('First revision', { exact: true }),
     ).toBeVisible()
     // Real source query must not grant publication controls to a Write collaborator.
-    const collaborator = actorScope[1]!
+    const collaborator = actorScope[1]
     const grant = async (role: 'write' | 'maintain', version: number) =>
       page.request.post('/api/repository/manage-access', {
         headers: { origin },
@@ -392,7 +392,7 @@ test(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(90_000)
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const subject = await readAccountId(page.request, origin)
     const repo = await page.request.post('/api/repository/', {
       headers: { origin },
@@ -437,7 +437,7 @@ test(
   async ({ page, baseURL, actorScope }) => {
     test.slow()
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const subject = await readAccountId(page.request, origin)
     const name = 'source-tools-' + crypto.randomUUID()
     const result = await page.request.post('/api/repository/', {
@@ -510,7 +510,7 @@ test(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(60000)
     const headers = { origin: new URL(baseURL!).origin }
-    const actor = actorScope[0]!
+    const actor = actorScope[0]
     await openScopedPage(page, headers.origin, actor)
     const post = (path: string, data: object) =>
       page.request.post('/api/' + path, { headers, data })

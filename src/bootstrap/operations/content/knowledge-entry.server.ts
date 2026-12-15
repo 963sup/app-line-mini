@@ -1,9 +1,7 @@
 import { contentFileRevisionExists } from './file/read-file-reference.server.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
-import {
-  operateKnowledgeEntry,
-  type KnowledgeEntryCommand,
-} from '../../../contexts/content/contracts/application.ts'
+import { operateKnowledgeEntry } from '../../../contexts/content/contracts/application.ts'
+import type { KnowledgeEntryCommand } from '../../../contexts/content/contracts/application.ts'
 import { adminFirestore, firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
 import { knowledgeEntryStore } from '../../../infrastructure/persistence/content/firestore/knowledge-entry.server.ts'
 import { readRepositorySummary } from '../repository/collaboration.server.ts'

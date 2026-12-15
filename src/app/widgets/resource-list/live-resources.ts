@@ -1,9 +1,11 @@
 import { useGlobalResourcePage as usePage } from '../../features/account/resources'
-import { useSourceUpdates, type Source } from '../../features/repository/live'
+import { useSourceUpdates } from '../../features/repository/live'
+import type { Source } from '../../features/repository/live'
+
 export function useGlobalResourcePage(...args: Parameters<typeof usePage>) {
   const [subject, view] = args
   const { query, key } = usePage(...args)
-  const sources: Source[] = []
+  const sources: Array<Source> = []
   for (const id of query.data?.owners ?? [])
     sources.push({ channel: view.kind === 'project' ? 'projects' : 'repositories', id })
   for (const id of query.data?.repositories ?? []) {

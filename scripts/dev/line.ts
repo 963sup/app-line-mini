@@ -91,16 +91,16 @@ const child = spawn(
   ],
   { env, stdio: 'inherit' },
 )
-let stopping = false
+const shutdown = new AbortController()
 function stop() {
-  stopping = true
+  shutdown.abort()
   child.kill('SIGTERM')
 }
 process.once('SIGINT', stop)
 process.once('SIGTERM', stop)
 try {
   const [code] = await once(child, 'close')
-  process.exitCode = code ?? (stopping ? 0 : 1)
+  process.exitCode = code ?? (shutdown.signal.aborted ? 0 : 1)
 } finally {
   process.off('SIGINT', stop)
   process.off('SIGTERM', stop)

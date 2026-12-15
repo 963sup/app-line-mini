@@ -1,21 +1,21 @@
 import { readBoundedBody } from '../request/bounded-body.server.ts'
 import * as v from 'valibot'
-import {
-  operationOutputFor,
-  type OperationContract,
-  type OperationDispatch,
-  type OperationOutput,
+import { operationOutputFor } from '../../../core/operation/contract.ts'
+import type {
+  OperationContract,
+  OperationDispatch,
+  OperationOutput,
 } from '../../../core/operation/contract.ts'
 import { privateJson } from './private-json.server.ts'
 
-export async function jsonEndpoint<I, O extends { status: string }>(
+export async function jsonEndpoint<TInput, TOutput extends { status: string }>(
   request: Request,
-  parse: (value: unknown) => I,
-  invoke: (input: I) => O | Promise<O>,
+  parse: (value: unknown) => TInput,
+  invoke: (input: TInput) => TOutput | Promise<TOutput>,
   errors: Readonly<Record<string, number>> = {},
   successStatus = 200,
 ) {
-  let input: I
+  let input: TInput
   try {
     if (request.method === 'GET')
       input = parse(Object.fromEntries(new URL(request.url).searchParams))
@@ -46,15 +46,15 @@ export async function jsonEndpoint<I, O extends { status: string }>(
 }
 
 export function contractJsonEndpoint<
-  I extends v.GenericSchema,
-  O extends v.GenericSchema<unknown, { status: string }>,
+  TInput extends v.GenericSchema,
+  TOutput extends v.GenericSchema<unknown, { status: string }>,
 >(
   request: Request,
   contract: (Pick<OperationContract, 'authentication' | 'operationId'> | OperationDispatch) & {
-    input: I
+    input: TInput
     http: NonNullable<OperationContract['http']>
-  } & OperationOutput<v.InferOutput<I>, O>,
-  invoke: (input: v.InferOutput<I>) => Promise<v.InferInput<O>>,
+  } & OperationOutput<v.InferOutput<TInput>, TOutput>,
+  invoke: (input: v.InferOutput<TInput>) => Promise<v.InferInput<TOutput>>,
   errors: Readonly<Record<string, number>> = {},
   prepareInput: (value: unknown) => unknown = (value) => value,
 ) {

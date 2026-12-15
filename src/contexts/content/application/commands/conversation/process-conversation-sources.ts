@@ -4,9 +4,11 @@ import {
   collectConversationEvent,
   pendingConversationMedia,
   resolveConversationMedia,
-  type Conversation,
-  type ConversationEvent,
-  type ConversationMediaResolution,
+} from '../../../domain/conversation/conversation.ts'
+import type {
+  Conversation,
+  ConversationEvent,
+  ConversationMediaResolution,
 } from '../../../domain/conversation/conversation.ts'
 import { applyCandidateChanges } from '../../../domain/conversation/review-candidates.ts'
 import type { CandidateProvider } from '../../ports/out/conversation/candidate-provider.ts'
@@ -18,7 +20,7 @@ import type {
 /** Applies each observed change in arrival order to the same snapshot. */
 export function collectConversationBatch(
   record: Conversation,
-  events: ConversationEvent[],
+  events: Array<ConversationEvent>,
   now: number,
 ) {
   const next = events.reduce(
@@ -38,7 +40,7 @@ export async function processConversationSources(
   let snapshot = await store.read()
   if (!snapshot) return
   const pending = snapshot.messages.filter((message) => message.parsed?.state === 'pending')
-  const failures: unknown[] = []
+  const failures: Array<unknown> = []
   for (const source of pending) {
     if (!source.attachment) continue
     snapshot = await store.read()
@@ -111,27 +113,27 @@ export async function extractPendingCandidates(
  * cannot prevent a later group's collection/revocation from being durably observed.
  */
 export async function prepareConversationBatches(
-  events: { groupId: string; event: ConversationEvent }[],
+  events: Array<{ groupId: string; event: ConversationEvent }>,
   ports: {
-    collect(
+    collect: (
       groupId: string,
-      events: ConversationEvent[],
-    ): Promise<{ archivePolicyId?: string; pendingPolicyId?: string } | undefined>
-    archive(
+      events: Array<ConversationEvent>,
+    ) => Promise<{ archivePolicyId?: string; pendingPolicyId?: string } | undefined>
+    archive: (
       groupId: string,
       policyId: string,
       event: Extract<ConversationEvent, { kind: 'message' | 'edit' }>,
-    ): Promise<unknown>
-    process(groupId: string, policyId: string): Promise<unknown>
+    ) => Promise<unknown>
+    process: (groupId: string, policyId: string) => Promise<unknown>
   },
 ) {
-  const groups = new Map<string, ConversationEvent[]>()
+  const groups = new Map<string, Array<ConversationEvent>>()
   for (const { groupId, event } of events) {
     const batch = groups.get(groupId) ?? []
     batch.push(event)
     groups.set(groupId, batch)
   }
-  const pending: (() => Promise<unknown>)[] = []
+  const pending: Array<() => Promise<unknown>> = []
   for (const [groupId, batch] of groups) {
     const collected = await ports.collect(groupId, batch)
     if (!collected) continue
@@ -144,7 +146,7 @@ export async function prepareConversationBatches(
     if (pendingPolicyId) pending.push(() => ports.process(groupId, pendingPolicyId))
   }
   return async () => {
-    const errors: unknown[] = []
+    const errors: Array<unknown> = []
     for (const work of pending) {
       try {
         await work()

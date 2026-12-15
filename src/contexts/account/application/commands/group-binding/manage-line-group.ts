@@ -1,8 +1,6 @@
 import { isOrganizationId } from '../../../domain/ownership/governed-account.ts'
-import {
-  matchesBindingScope,
-  type LineBindingInput,
-} from '../../../domain/group-binding/group-binding.ts'
+import { matchesBindingScope } from '../../../domain/group-binding/group-binding.ts'
+import type { LineBindingInput } from '../../../domain/group-binding/group-binding.ts'
 import type { LineCapability } from '../../../domain/group-binding/capabilities.ts'
 import type {
   GroupBindingSettings,
@@ -31,7 +29,7 @@ export async function manageLineGroup(
           groupId: binding.groupId,
           state: binding.state,
           present: await settings.isPresent(binding),
-          capabilities: Object.keys(binding.capabilities) as LineCapability[],
+          capabilities: Object.keys(binding.capabilities) as Array<LineCapability>,
         })),
       )
       bindings.push(...page)

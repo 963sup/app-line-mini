@@ -1,23 +1,25 @@
 import type { UnitOfWork } from '../../../../../../core/transaction/unit-of-work.ts'
 import type { TransactionScope } from '../../../../../../core/transaction/scope.ts'
-import type { KnowledgeEntryCommand } from '../../../../domain/knowledge-entry/knowledge-entry.ts'
-import type { KnowledgeEntry } from '../../../../domain/knowledge-entry/knowledge-entry.ts'
+import type {
+  KnowledgeEntry,
+  KnowledgeEntryCommand,
+} from '../../../../domain/knowledge-entry/knowledge-entry.ts'
 
 /** Both operations participate in the transaction that reads the current source authorization. */
 export interface KnowledgeEntryStore {
   /** Null means this ID belongs to an earlier repository ownership generation. */
-  read(): Promise<KnowledgeEntry | null | undefined>
-  save(record: KnowledgeEntry): void
+  read: () => Promise<KnowledgeEntry | null | undefined>
+  save: (record: KnowledgeEntry) => void
 }
 
 /** Source eligibility, evidence and record are observed inside the same accepted attempt. */
 export interface KnowledgeEntryDependencies {
   unitOfWork: UnitOfWork
-  repository(
+  repository: (
     scope: TransactionScope,
     repositoryId: string,
     subject: string,
-  ): Promise<
+  ) => Promise<
     | {
         ownerId: string
         ownerGeneration: number
@@ -26,14 +28,14 @@ export interface KnowledgeEntryDependencies {
       }
     | undefined
   >
-  store(
+  store: (
     scope: TransactionScope,
     command: KnowledgeEntryCommand,
     ownerGeneration: number,
-  ): KnowledgeEntryStore
-  evidenceExists(
+  ) => KnowledgeEntryStore
+  evidenceExists: (
     scope: TransactionScope,
     repositoryId: string,
     reference: KnowledgeEntry['evidence'],
-  ): Promise<boolean>
+  ) => Promise<boolean>
 }

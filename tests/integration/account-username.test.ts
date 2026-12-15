@@ -1,17 +1,16 @@
 import assert from 'node:assert/strict'
-import test, { type TestContext } from 'node:test'
+import test from 'node:test'
+import type { TestContext } from 'node:test'
 import { firestoreTest } from '../support/firestore.ts'
 import {
   changeUsernameForActor,
-  readUsernameForActor,
   readManagedUsername,
+  readUsernameForActor,
 } from '../../src/bootstrap/operations/account/username/username.server.ts'
 import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { firestoreUsernames } from '../../src/infrastructure/persistence/account/firestore/username.server.ts'
-import {
-  changeUsername,
-  type UsernameTarget,
-} from '../../src/contexts/account/contracts/application.ts'
+import { changeUsername } from '../../src/contexts/account/contracts/application.ts'
+import type { UsernameTarget } from '../../src/contexts/account/contracts/application.ts'
 import { mayManageOwners } from '../../src/bootstrap/operations/iam/account-access.server.ts'
 
 const alice = { kind: 'User', id: 'alice' } as const
@@ -60,7 +59,7 @@ async function fixture(t: TestContext) {
   return { db, organization, write, read, snapshot }
 }
 
-test('User and Organization race for the same normalized name across independent owners', async (t) => {
+void test('User and Organization race for the same normalized name across independent owners', async (t) => {
   const { write, read, snapshot } = await fixture(t)
   const results = await Promise.all([
     write('alice', alice, 'Common', 0, 'a'),
@@ -85,7 +84,7 @@ test('User and Organization race for the same normalized name across independent
   assert.equal(receipts.length, 1)
 })
 
-test('simultaneous redelivery commits once and racing renames cannot both advance a version', async (t) => {
+void test('simultaneous redelivery commits once and racing renames cannot both advance a version', async (t) => {
   const { write, read, snapshot } = await fixture(t)
   const submit = () => write('alice', alice, 'First', 0, 'request')
   const success = { status: 'ok', username: 'first', version: 1 }
@@ -112,7 +111,7 @@ test('simultaneous redelivery commits once and racing renames cannot both advanc
   assert.deepEqual(await snapshot(), state)
 })
 
-test('aliases stay reserved through rename, reclaim and account deletion', async (t) => {
+void test('aliases stay reserved through rename, reclaim and account deletion', async (t) => {
   const { write, read, snapshot, db } = await fixture(t)
   for (const [version, name] of ['ming', 'wang', 'chen'].entries()) {
     assert.equal((await write('alice', alice, name, version, name)).status, 'ok')
@@ -149,7 +148,7 @@ test('aliases stay reserved through rename, reclaim and account deletion', async
   assert.deepEqual(await snapshot(), state)
 })
 
-test('current membership and ownership gate requests, reads and replay, including across targets', async (t) => {
+void test('current membership and ownership gate requests, reads and replay, including across targets', async (t) => {
   const { db, organization, write, read, snapshot } = await fixture(t)
   const before = await snapshot()
   assert.equal((await write('alice', org, 'org-name', 0, 'org')).status, 'forbidden')
@@ -186,7 +185,7 @@ test('current membership and ownership gate requests, reads and replay, includin
   assert.deepEqual(await snapshot(), revoked)
 })
 
-test('abort after staging rolls back name, version and receipt, missing canonical binding fails closed', async (t) => {
+void test('abort after staging rolls back name, version and receipt, missing canonical binding fails closed', async (t) => {
   const { db, snapshot, read, write } = await fixture(t)
   const command = {
     subject: 'alice',
@@ -218,7 +217,7 @@ test('abort after staging rolls back name, version and receipt, missing canonica
   assert.deepEqual(await snapshot(), broken)
 })
 
-test('the authenticated Firebase client cannot bypass Account or read the private name index', async (t) => {
+void test('the authenticated Firebase client cannot bypass Account or read the private name index', async (t) => {
   const { initializeApp, deleteApp } = await import('firebase/app')
   const { connectFirestoreEmulator, getFirestore, doc, getDoc, setDoc, terminate } =
     await import('firebase/firestore')
@@ -256,7 +255,7 @@ test('the authenticated Firebase client cannot bypass Account or read the privat
   }
 })
 
-test('concurrent reuse of an actor request ID for different targets binds only the winning intent', async (t) => {
+void test('concurrent reuse of an actor request ID for different targets binds only the winning intent', async (t) => {
   const { write, read, snapshot } = await fixture(t)
   const attempts = [
     () => write('bob', bob, 'personal', 0, 'shared'),
@@ -277,7 +276,7 @@ test('concurrent reuse of an actor request ID for different targets binds only t
   assert.deepEqual(await snapshot(), state)
 })
 
-test('settings reject a stale session subject before exposing or reserving names', async (t) => {
+void test('settings reject a stale session subject before exposing or reserving names', async (t) => {
   const { db, snapshot } = await fixture(t)
   const before = await snapshot()
   const actor = { subject: 'alice' }
@@ -294,7 +293,7 @@ test('settings reject a stale session subject before exposing or reserving names
   assert.deepEqual(await snapshot(), before)
 })
 
-test('public address checks viewer, current membership and both bindings without writing', async (t) => {
+void test('public address checks viewer, current membership and both bindings without writing', async (t) => {
   const { db, write, organization, snapshot, read } = await fixture(t)
   const { resolveUsernameForActor } =
     await import('../../src/bootstrap/operations/account/username/username.server.ts')

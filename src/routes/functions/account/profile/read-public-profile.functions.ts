@@ -5,6 +5,7 @@ import { operationResponse } from '../../../../infrastructure/http/middleware/se
 import { contract } from '../../../../contexts/account/contracts/operations/profile/read-public-profile.contract.ts'
 import { readPublicProfileForActor } from '../../../../bootstrap/operations/account/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+
 export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])
   .validator((data: unknown) => v.parse(contract.input, data))

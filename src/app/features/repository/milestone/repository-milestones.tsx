@@ -1,15 +1,17 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as msg from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { repositoryKeys } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
-import { useMutation, useQuery, useQueryClient, queryOptions } from '@tanstack/react-query'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { run as read } from '../../../../routes/functions/repository/milestone/read-milestones.functions'
 import { run as write } from '../../../../routes/functions/repository/milestone/manage-milestones.functions'
-import type { MilestoneWrite } from '../../../../contexts/repository/contracts/client.ts'
-import type { Milestone } from '../../../../contexts/repository/contracts/client.ts'
+import type { Milestone, MilestoneWrite } from '../../../../contexts/repository/contracts/client.ts'
+
 type Scope = { subject: string; repositoryId: string }
 const milestoneKey = ({ subject, repositoryId }: Scope) =>
   ['repository.milestones', subject, repositoryId] as const
@@ -233,9 +235,9 @@ function MilestoneForm({
       id,
       action: current ? 'edit' : 'create',
       version: current?.version ?? 0,
-      title: String(data.get('title')),
-      description: String(data.get('description')),
-      dueOn: String(data.get('date')) || null,
+      title: formText(data.get('title')),
+      description: formText(data.get('description')),
+      dueOn: formText(data.get('date')) || null,
     })
   }
   return (

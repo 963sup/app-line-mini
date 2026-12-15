@@ -42,7 +42,7 @@ const properties = {
   cancel: { type: 'boolean' },
   sources: { type: 'array', items: { type: 'string' } },
 }
-function responseSchema(properties: Record<string, unknown>) {
+function responseSchema(inputProperties: Record<string, unknown>) {
   return {
     type: 'object',
     additionalProperties: false,
@@ -53,8 +53,8 @@ function responseSchema(properties: Record<string, unknown>) {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: Object.keys(properties),
-          properties,
+          required: Object.keys(inputProperties),
+          properties: inputProperties,
         },
       },
     },
@@ -132,7 +132,7 @@ export const extractConversationCandidates: CandidateProvider = async ({
         throw Error('模型回傳未知來源或候選引用')
       const evidence = source.filter((m) => change.sources.includes(m.id))
       const quoted = (fragment: string | null) =>
-        !!fragment?.trim() && evidence.some((m) => m.text.includes(fragment!))
+        !!fragment?.trim() && evidence.some((m) => m.text.includes(fragment))
       const date = quoted(dateQuote) ? change.date : null
       const deadline =
         deadlineQualifier &&

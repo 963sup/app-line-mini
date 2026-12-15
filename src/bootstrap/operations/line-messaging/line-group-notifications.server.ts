@@ -1,10 +1,12 @@
 import {
   bindingSettingsTarget,
   manageRepositoryGroupNotification,
-  type LineBindingInput,
 } from '../../../contexts/account/contracts/application.ts'
-import { canEnableGroupCheckIn } from '../../../contexts/repository/contracts/application.ts'
-import { eligibleForGroupDelivery } from '../../../contexts/repository/contracts/application.ts'
+import type { LineBindingInput } from '../../../contexts/account/contracts/application.ts'
+import {
+  canEnableGroupCheckIn,
+  eligibleForGroupDelivery,
+} from '../../../contexts/repository/contracts/application.ts'
 import { resolveLineResource } from './line-resource-scope.server.ts'
 import {
   lineGroupBindingAccess,

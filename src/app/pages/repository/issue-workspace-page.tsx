@@ -1,8 +1,9 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { Suspense, type ComponentProps } from 'react'
+import { Suspense } from 'react'
+import type { ComponentProps } from 'react'
 import { AddIssueToProject } from '../../features/project'
 import { RepositoryEvidencePicker } from '../../features/content/file'
-import { RepositoryIssues, IssueSources } from '../../features/repository'
+import { IssueSources, RepositoryIssues } from '../../features/repository'
 import { IssueMentionPicker } from '../../widgets/issue-mentions'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 

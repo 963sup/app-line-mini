@@ -1,6 +1,7 @@
 import { useSourceUpdates } from '../live'
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { publicMetrics } from '../../../../contexts/repository/contracts/client'
 import { InsightChart } from '../insights/insight-chart'
 import { useWorkflowRuns } from './use-workflow-runs'
@@ -33,10 +34,10 @@ export function ActionsUsage({
   const query = useQuery({
     queryKey,
     queryFn: async ({ signal }) => {
-      const result = await readActionsUsage({ data: { subject, repositoryId }, signal })
-      if (result.status === 'no-workflows') return null
-      if (result.status !== 'ok') throw result
-      return result.count
+      const currentResult = await readActionsUsage({ data: { subject, repositoryId }, signal })
+      if (currentResult.status === 'no-workflows') return null
+      if (currentResult.status !== 'ok') throw currentResult
+      return currentResult.count
     },
   })
   if (query.isPending) return <p role="status">{m.loading_usage()}</p>
@@ -144,11 +145,11 @@ export function ActionsUsage({
           {m.public_result()} · {stats.entries.length}
         </summary>
         <ol>
-          {stats.entries.map(({ id, at, workflow }) => (
+          {stats.entries.map(({ id, at, workflow: itemWorkflow }) => (
             <li className="border-b py-2 text-sm break-all" key={id + ':' + at.number}>
               {renderRun?.(
                 id,
-                workflow + ' · ' + new Date(at.queuedAt).toISOString() + ' #' + at.number,
+                itemWorkflow + ' · ' + new Date(at.queuedAt).toISOString() + ' #' + at.number,
               ) ?? id}{' '}
               · {at.conclusion ?? 'queued'}
             </li>

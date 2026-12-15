@@ -4,16 +4,16 @@ import { previewMerge } from '../../../domain/commits/merge.ts'
 import {
   branchOf,
   combineHistory,
-  pullSource,
   permitsProtectedPull,
+  pullSource,
 } from '../../commands/version-control/manage-version-control.ts'
 import type {
+  PullView,
+  VersionFailure,
+  VersionReader,
   VersionScope,
   VersionStore,
   VersionView,
-  VersionFailure,
-  PullView,
-  VersionReader,
 } from '../../ports/out/version-control/store.ts'
 
 /** One bounded repository workspace projection; cross-repository PRs require current access to both ends. */
@@ -28,7 +28,7 @@ export async function readVersionControl(
     const access = await tx.access(input.repositoryId, subject)
     if (!access?.canRead || access.ownerId !== input.ownerId) return { status: 'not-found' }
     const state = await tx.state(input.repositoryId)
-    const pulls: PullView[] = []
+    const pulls: Array<PullView> = []
     if (state) {
       for (const stored of state.pulls) {
         const source = await pullSource(tx, subject, access, stored)

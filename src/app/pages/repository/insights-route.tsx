@@ -58,8 +58,11 @@ function RoutePage() {
       selection={{
         week,
         day,
-        select: (week, day) =>
-          void navigate({ search: (previous) => ({ ...previous, week, day }), resetScroll: false }),
+        select: (nextWeek, nextDay) =>
+          void navigate({
+            search: (previous) => ({ ...previous, week: nextWeek, day: nextDay }),
+            resetScroll: false,
+          }),
       }}
       periodLinks={([4, 12, 52] as const).map((period) => (
         <Link
@@ -77,21 +80,21 @@ function RoutePage() {
         </Link>
       ))}
       section={params.section}
-      renderRepository={(ownerId, repositoryId, label) => (
+      renderRepository={(nextOwnerId, nextRepositoryId, label) => (
         <RepositoryTargetLink
           className="underline"
           to="/repositories/$ownerId/$repositoryId/content/documents"
-          params={{ ownerId, repositoryId }}
+          params={{ ownerId: nextOwnerId, repositoryId: nextRepositoryId }}
           search={{}}
         >
           {label}
         </RepositoryTargetLink>
       )}
-      renderIssue={(ownerId, repositoryId, number, title) => (
+      renderIssue={(nextOwnerId, nextRepositoryId, number, title) => (
         <RepositoryLink
           className="underline"
           section="issues"
-          params={{ ownerId, repositoryId, number }}
+          params={{ ownerId: nextOwnerId, repositoryId: nextRepositoryId, number }}
         >
           #{number} {title}
         </RepositoryLink>

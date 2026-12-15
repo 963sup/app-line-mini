@@ -1,8 +1,8 @@
 /** Each period is independently committed; the persistent cursor carries remaining work. */
-export async function enqueueDueDigests<Location>(
+export async function enqueueDueDigests<TLocation>(
   cutoff: number,
-  due: (cutoff: number, limit: number) => Promise<Location[]>,
-  commit: (location: Location, cutoff: number) => Promise<boolean>,
+  due: (cutoff: number, limit: number) => Promise<Array<TLocation>>,
+  commit: (location: TLocation, cutoff: number) => Promise<boolean>,
 ) {
   let queued = 0
   for (let page = 0; page < 3; page++) {

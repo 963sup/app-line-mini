@@ -3,11 +3,11 @@ import type { CursorContinuation } from '../../../../../core/query/cursor.ts'
 import type { DirectoryScan, GlobalResource, ResourcePageInput } from '../../../contracts/index.ts'
 
 type Sources = {
-  memberships(subject: string): Promise<{ id: string }[]>
-  directlyGrantedRepositories(subject: string): Promise<{ ownerId: string }[]>
+  memberships: (subject: string) => Promise<Array<{ id: string }>>
+  directlyGrantedRepositories: (subject: string) => Promise<Array<{ ownerId: string }>>
   /** Return true when the current owner has another page. Keep progress on partial failure. */
-  scan(progress: DirectoryScan): Promise<boolean>
-  onUnavailable(error: unknown): void
+  scan: (progress: DirectoryScan) => Promise<boolean>
+  onUnavailable: (error: unknown) => void
 }
 const documentId = v.pipe(v.string(), v.nonEmpty(), v.regex(/^[^/]+$/))
 const positionSchema = v.object({
@@ -22,7 +22,7 @@ const readBudget = 8
 
 type ResourcePage = CursorContinuation<string> & {
   status: 'ok'
-  items: GlobalResource[]
+  items: Array<GlobalResource>
   coverage: 'complete' | 'continuing' | 'unavailable'
 }
 
@@ -63,7 +63,7 @@ export async function listDirectoryPage(input: ResourcePageInput, sources: Sourc
           : [
               subject,
               ...memberships.filter(({ id }) => id.startsWith('organization:')).map(({ id }) => id),
-              ...direct.map(({ ownerId }) => ownerId),
+              ...direct.map(({ ownerId: itemOwnerId }) => itemOwnerId),
             ],
       ),
     ].sort()

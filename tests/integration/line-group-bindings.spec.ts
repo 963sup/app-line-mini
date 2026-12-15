@@ -34,7 +34,7 @@ test('LINE 群組綁定依目前身分及資源授權，拒絕後保留原綁定
         const response = await call({ groupId, ...data })
         expect(response.status(), await response.text()).toBe(200)
       }
-      async function denied(statuses: number[]) {
+      async function denied(statuses: Array<number>) {
         for (const data of [
           { action: 'inspect' },
           { action: 'set-state', groupId, enabled: false },
@@ -127,7 +127,11 @@ test('LINE 群組綁定依目前身分及資源授權，拒絕後保留原綁定
         .filter((row) => row.resource.kind === kind && row.resource.id === id)
       const actions = ['bind', 'set-state', 'set-state', 'remove']
       if (kind === 'Project') actions.push('bind')
-      expect(changes.map((row) => row.action).sort()).toEqual(actions.sort())
+      expect(
+        changes
+          .map((row) => row.action)
+          .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+      ).toEqual(actions.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)))
       for (const row of changes) expect(row.subject).toBe(subject)
     })
   }

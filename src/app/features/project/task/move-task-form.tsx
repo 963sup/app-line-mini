@@ -81,7 +81,7 @@ function MoveDestination({
   const [dateFieldId, setDateFieldId] = useState('')
   if (query.isPending) return <p role="status">{m.loading_project()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
-  const project = query.data.projects.find((project) => project.number === number)
+  const project = query.data.projects.find((candidateProject) => candidateProject.number === number)
   if (!project || project.lifecycle?.closed) return <p role="status">{m.project_unavailable()}</p>
   const fields = project.fields?.filter((field) => field.kind === 'date') ?? []
   return (

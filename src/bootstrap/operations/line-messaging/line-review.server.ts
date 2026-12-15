@@ -1,7 +1,8 @@
 import { reviewTrial } from '../../../contexts/account/contracts/application.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
 import { firebaseServerEnvironment } from '../../../infrastructure/integrations/firebase-admin/environment.server.ts'
-import { adminFirestore, firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
+import type { adminFirestore } from '../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
 import { trialStore } from '../../../infrastructure/persistence/account/firestore/review-trial.server.ts'
 import {
   trialEvent,

@@ -1,11 +1,9 @@
 import { slugTarget } from '../../../domain/username/address.ts'
-import {
-  namespaceEntry,
-  resolveName,
-  type Namespace,
-} from '../../../../../core/resource/namespace.ts'
+import { namespaceEntry, resolveName } from '../../../../../core/resource/namespace.ts'
+import type { Namespace } from '../../../../../core/resource/namespace.ts'
 import { decideName } from '../../../domain/username/username.ts'
 import type { Binding, SlugStore } from '../../ports/out/username/slug-store.ts'
+
 type SlugInput =
   | { action: 'read'; id: string }
   | { action: 'resolve'; slug: string }
@@ -53,7 +51,7 @@ export async function accessSlug(
   ])
   const canonical = current && namespaceEntry(scope, current.name)
   const keys = new Set([canonical?.key, requested?.key])
-  await Promise.all([...keys].map((key) => (key && !bindings.has(key) ? lookup(key) : undefined)))
+  await Promise.all([...keys].flatMap((key) => (key && !bindings.has(key) ? [lookup(key)] : [])))
   const base = { status: 'ok', ownerId: owner.id, id, generation, username } as const
   if (input.action !== 'change') {
     if (!current) return input.action === 'read' ? { ...base, slug: null, version: 0 } : missing

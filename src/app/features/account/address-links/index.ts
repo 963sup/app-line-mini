@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
-import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { QueryClient } from '@tanstack/react-query'
 import type { AddressTarget, PublicAddress } from '../../../../contexts/account/contracts/client'
 import { run } from '../../../../routes/functions/account/addresses/list-addresses.functions'
 import { addressBatch } from './batch'
@@ -20,8 +21,8 @@ export function usePublicAddress(subject: string | undefined, target: AddressTar
       if (!subject) return null
       let load = clients.get(client)
       if (!load) {
-        load = addressBatch(async (subject, targets) => {
-          const response = await run({ data: { subject, targets } })
+        load = addressBatch(async (inputSubject, targets) => {
+          const response = await run({ data: { subject: inputSubject, targets } })
           return response.status === 'ok' ? response.addresses : []
         })
         clients.set(client, load)

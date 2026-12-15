@@ -15,7 +15,7 @@ export function CommentHistory({
   history = [],
 }: {
   version?: number
-  history?: CommentRevision[]
+  history?: Array<CommentRevision>
 }) {
   if (version <= 1) return null
   return (

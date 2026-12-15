@@ -10,7 +10,7 @@ test(
     const read = (data: object) =>
       request.post(appOrigin + '/api/account/read-account', { headers, data })
     expect((await read({})).status()).toBe(401)
-    const id = await loginWithLine(request, appOrigin, actorScope[0]!.token)
+    const id = await loginWithLine(request, appOrigin, actorScope[0].token)
     const accountId = 'organization:' + crypto.randomUUID()
     const manage = (path: string, data: object) =>
       request.post(appOrigin + '/api/' + path, { headers, data: { accountId, ...data } })

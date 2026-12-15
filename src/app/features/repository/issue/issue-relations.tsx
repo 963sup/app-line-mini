@@ -1,3 +1,4 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
@@ -5,11 +6,8 @@ import type { ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
-import {
-  parseResourceNumber,
-  type Issue,
-  type IssueRelation,
-} from '../../../../contexts/repository/contracts/client'
+import { parseResourceNumber } from '../../../../contexts/repository/contracts/client'
+import type { Issue, IssueRelation } from '../../../../contexts/repository/contracts/client'
 import { run } from '../../../../routes/functions/repository/issue/manage-issue-relations.functions'
 import { repositoryKeys } from '../query-keys'
 
@@ -115,7 +113,9 @@ export function IssueRelations({
                       targetOwnerId: r.ownerId,
                       targetNumber: String(r.number),
                       targetRepositoryId: r.repositoryId,
-                      parentLocator: String(new FormData(event.currentTarget).get('parent')).trim(),
+                      parentLocator: formText(
+                        new FormData(event.currentTarget).get('parent'),
+                      ).trim(),
                     })
                   }}
                 >
@@ -159,7 +159,7 @@ export function IssueRelations({
             const form = new FormData(event.currentTarget)
             const kind = form.get('kind')
             if (kind === 'sub-issue' || kind === 'blocks')
-              change.mutate({ action: 'link', kind, locator: String(form.get('target')).trim() })
+              change.mutate({ action: 'link', kind, locator: formText(form.get('target')).trim() })
           }}
         >
           <label>

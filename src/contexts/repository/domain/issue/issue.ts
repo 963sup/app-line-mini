@@ -1,4 +1,5 @@
 import type { EventFact, VersionedOccurrence } from '../../../../core/event/fact.ts'
+
 export function issueText(value: unknown, required: boolean) {
   if (typeof value !== 'string' || value.length > 8192 || (required && !value.trim()))
     throw new Error('Issue 內容長度無效')
@@ -15,7 +16,7 @@ export type IssueClosed = EventFact<'issue.closed'> &
     actorId: string
     reason: CloseReason
     collaborationRevision?: number
-    participantIds?: string[]
+    participantIds?: Array<string>
   }
 
 export type IssueChange =
@@ -103,7 +104,7 @@ export type IssueEdited = EventFact<'issue.edited'> & {
   contentRevision: number
   titleChanged: boolean
   bodyChanged: boolean
-  newMentionedUserIds: string[]
+  newMentionedUserIds: Array<string>
   collaborationRevision?: number
 }
 

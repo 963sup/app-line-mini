@@ -1,4 +1,5 @@
-import { maxFileBytes, type FileWrite } from '../../../domain/file/file.ts'
+import { maxFileBytes } from '../../../domain/file/file.ts'
+import type { FileWrite } from '../../../domain/file/file.ts'
 import type { WriteFile } from '../../ports/out/file/write-file.ts'
 
 export async function writeFile(command: FileWrite, canManage: boolean, write: WriteFile) {

@@ -2,8 +2,8 @@ import type { RestrictedAnnouncement } from '../../../domain/announcement/restri
 
 export type RestrictedAnnouncementStore = {
   /** Null blocks access to an ID from an earlier ownership generation. */
-  read(): Promise<RestrictedAnnouncement | undefined | null>
-  save(record: RestrictedAnnouncement): void
+  read: () => Promise<RestrictedAnnouncement | undefined | null>
+  save: (record: RestrictedAnnouncement) => void
 }
 
 /** Source access is checked in the same transaction as the destination operation. */

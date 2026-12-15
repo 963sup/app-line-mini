@@ -26,7 +26,7 @@ test('編輯單格後還原草稿並匯出六格圖與 LINE 熱區', async ({ pa
   async function exported(label: string) {
     const pending = page.waitForEvent('download')
     await page.getByRole('button', { name: label }).click()
-    return readFile((await (await pending).path())!)
+    return readFile(await (await pending).path())
   }
   const menu = JSON.parse((await exported('匯出 LINE JSON')).toString())
   expect(menu.areas).toHaveLength(6)

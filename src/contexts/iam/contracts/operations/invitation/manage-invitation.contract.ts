@@ -1,6 +1,7 @@
 import * as v from 'valibot'
 import { invitationResourceId as id, invitationTarget } from './invitation-input.ts'
-import { repositoryRoles, type InvitationCommand } from '../../index.ts'
+import { repositoryRoles } from '../../index.ts'
+import type { InvitationCommand } from '../../index.ts'
 
 const role = v.picklist(repositoryRoles)
 const attempt = v.pipe(v.string(), v.regex(/^[0-9a-f-]{36}$/))

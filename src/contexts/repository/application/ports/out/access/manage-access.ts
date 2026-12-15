@@ -1,30 +1,31 @@
 import type { RepositoryRole } from '../../../../contracts/index.ts'
+
 export type { RepositoryRole }
 export type BasePermission = 'none' | RepositoryRole
 
 export type ManageRepositoryAccess = {
-  inspect(repositoryId?: string): Promise<
+  inspect: (repositoryId?: string) => Promise<
     | {
         version: number
         permission: BasePermission
-        teams: { id: string; name: string }[]
-        repositories: {
+        teams: Array<{ id: string; name: string }>
+        repositories: Array<{
           id: string
           name: string
-          teamIds: string[]
+          teamIds: Array<string>
           accessVersion: number
-          teamRoles: { id: string; role?: RepositoryRole }[]
-        }[]
+          teamRoles: Array<{ id: string; role?: RepositoryRole }>
+        }>
       }
     | undefined
   >
-  setBase(version: number, value: BasePermission): Promise<boolean>
-  teamRead(
+  setBase: (version: number, value: BasePermission) => Promise<boolean>
+  teamRead: (
     repositoryId: string,
     version: number,
     teamId: string,
     action: 'grant' | 'revoke',
     role?: RepositoryRole,
     accessVersion?: number,
-  ): Promise<boolean>
+  ) => Promise<boolean>
 }

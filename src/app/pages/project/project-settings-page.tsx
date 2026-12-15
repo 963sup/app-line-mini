@@ -1,4 +1,5 @@
-import { Suspense, type ReactNode } from 'react'
+import { Suspense } from 'react'
+import type { ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { LineGroupNotifications } from '../../features/interaction'
 import { LinkedRepositories } from '../../widgets/project-repositories'

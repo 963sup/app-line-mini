@@ -1,9 +1,11 @@
+import type { ProjectField } from '../../../contexts/project/contracts/client.ts'
 import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Plus } from 'lucide-react'
 import { useMiniAppContext } from '../mini-app/mini-app-context'
-import { useProjectList, ViewForm } from '../../features/project'
+import { ViewForm, useProjectList } from '../../features/project'
 import { ProjectPageContext } from './project-context'
 import { Button } from '../../../shadcn/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shadcn/components/ui/popover'
@@ -15,7 +17,7 @@ interface ProjectFrameProps {
   backLink: ReactNode
   onViewSaved: (id: string) => void
   renderNavigation: (
-    views: readonly { id: string; name: string }[] | undefined,
+    views: ReadonlyArray<{ id: string; name: string }> | undefined,
     manage: boolean,
     newView: ReactNode,
   ) => ReactNode
@@ -52,7 +54,7 @@ function ProjectShell({
     )
   if (!project && publicTitle) return <h1>{publicTitle}</h1>
   if (!project) return <p role="status">{m.project_unavailable()}</p>
-  const manage = subject === ownerId || query.data?.canCreate === true
+  const manage = subject === ownerId || query.data.canCreate === true
   return (
     <ProjectPageContext.Provider value={{ project, manage, subject }}>
       <div className="grid min-w-0 grid-cols-1 gap-3">
@@ -85,7 +87,7 @@ function NewView({
 }: {
   scope: { subject: string; ownerId: string; projectId: string }
   onSaved: (id: string) => void
-  fields?: import('../../../contexts/project/contracts/client.ts').ProjectField[]
+  fields?: Array<ProjectField>
 }) {
   const [open, setOpen] = useState(false)
   return (

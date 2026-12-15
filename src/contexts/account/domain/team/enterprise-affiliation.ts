@@ -10,7 +10,7 @@ type Affiliation = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linkedTeams'>
 export function changeEnterpriseAffiliation(
   organization: Affiliation,
   enterpriseId: string,
-  enterpriseTeams: readonly { id: string; ownerAccountId: string }[],
+  enterpriseTeams: ReadonlyArray<{ id: string; ownerAccountId: string }>,
   change: AffiliationChange,
 ): { status: 'ok'; patch: Affiliation } | { status: 'conflict' | 'invalid' | 'not-found' } {
   if (change.action === 'affiliate')

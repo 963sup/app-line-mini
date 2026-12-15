@@ -1,14 +1,12 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { FieldPath, FieldValue } from 'firebase-admin/firestore'
-import {
-  awaitingEvidence,
-  type Conversation,
-} from '../../../../contexts/content/contracts/persistence.ts'
+import { awaitingEvidence } from '../../../../contexts/content/contracts/persistence.ts'
+import type { Conversation } from '../../../../contexts/content/contracts/persistence.ts'
 
 type Candidate = NonNullable<Conversation['candidates']>[number]
 type StoredConversation = Omit<Conversation, 'candidates'> & {
-  candidates?: (Omit<Candidate, 'sources'> & { sources: Buffer })[]
+  candidates?: Array<Omit<Candidate, 'sources'> & { sources: Buffer }>
 }
 
 /** 一個快照最多一百則訊息，每個引用只需一個位元組。索引與訊息陣列必須在同一次寫入產生。 */
@@ -44,7 +42,7 @@ export function conversations(db: Firestore, destination: string, groupId: strin
           return {
             ...candidate,
             sources: Array.from(sources, (index) => {
-              const message = state.messages[index]
+              const message = index < 0 ? undefined : state.messages.at(index)
               if (!message) throw Error('缺少候選所引用的來源訊息')
               return message.id
             }),

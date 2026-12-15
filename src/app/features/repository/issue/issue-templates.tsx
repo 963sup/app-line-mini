@@ -64,7 +64,7 @@ export function IssueTemplateLibrary({ subject }: { subject: string }) {
   const [id, setId] = useState(() => crypto.randomUUID())
   const [editing, setEditing] = useState(false)
   const [showRecognition, setShowRecognition] = useState(false)
-  const [savedIds, setSavedIds] = useState<string[]>([])
+  const [savedIds, setSavedIds] = useState<Array<string>>([])
   const [recognitionMessage, setRecognitionMessage] = useState('')
   const recognition = useMutation({
     mutationFn: async (data: FormData) => {

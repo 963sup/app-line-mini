@@ -6,7 +6,7 @@ import { convertDraftIssueForActor } from '../../../../../bootstrap/operations/p
 import { adminFirestore } from '../../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { convertDraftIssue } from '../../../application/commands/project-item/convert-draft-issue.ts'
 
-test('草稿並行轉正保留 Item，撤銷收錄後重送不會重建', async (t) => {
+void test('草稿並行轉正保留 Item，撤銷收錄後重送不會重建', async (t) => {
   const db = firestoreTest(t)
   const project = db.doc('projects/p')
   const store = firestoreProjects(db)
@@ -61,7 +61,7 @@ test('草稿並行轉正保留 Item，撤銷收錄後重送不會重建', async 
       await Promise.all(
         ['r', 's'].map((repositoryId) => convert({ ...intent, itemId: 'e', repositoryId })),
       )
-    ).sort(),
+    ).sort((left, right) => Number(left) - Number(right)),
     [false, true],
   )
   assert.ok(await store.issueItems('p', 'u', owner).remove('d'))
@@ -73,7 +73,7 @@ test('草稿並行轉正保留 Item，撤銷收錄後重送不會重建', async 
   )
 })
 
-test('草稿轉正使用 Project 管理權與目的庫的 Issue 建立資格', async () => {
+void test('草稿轉正使用 Project 管理權與目的庫的 Issue 建立資格', async () => {
   const db = adminFirestore()
   const subject = crypto.randomUUID()
   const repositoryOwner = 'organization:' + crypto.randomUUID()

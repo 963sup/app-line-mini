@@ -1,4 +1,5 @@
 import { serverEnv } from '../../../../environments/server.server.ts'
+
 export function lineSimulatorOrigin() {
   const origin = serverEnv('LINE_MOCK_PLATFORM_URL')
   if (origin === undefined) return undefined

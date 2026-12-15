@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import test from 'node:test'
 
-test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', (t) => {
+void test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', (t) => {
   const root = mkdtempSync(join(tmpdir(), 'ui-boundary-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   function write(path: string, code: string) {

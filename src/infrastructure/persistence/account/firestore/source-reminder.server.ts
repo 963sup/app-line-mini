@@ -2,10 +2,10 @@ import type { Firestore } from 'firebase-admin/firestore'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import {
-  reminderTargetParts,
-  type SourceReminder,
-  type SourceReminderTarget,
+import { reminderTargetParts } from '../../../../contexts/account/contracts/persistence.ts'
+import type {
+  SourceReminder,
+  SourceReminderTarget,
 } from '../../../../contexts/account/contracts/persistence.ts'
 
 const reminders = (db: Firestore) => db.collection('sourceReminderSubscriptions')

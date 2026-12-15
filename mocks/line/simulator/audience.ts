@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { json, buffer } from 'node:stream/consumers'
+import { buffer, json } from 'node:stream/consumers'
 import type { manageAudience } from '@line/bot-sdk'
 
 export function audienceSimulator() {
@@ -28,14 +28,15 @@ export function audienceSimulator() {
           headers,
         }).formData()
         const file = form.get('file')
+        const description = form.get('description')
         if (!(file instanceof Blob)) return send(400)
         body = {
-          description: String(form.get('description') ?? ''),
+          description: typeof description === 'string' ? description : '',
           audienceGroupId: Number(form.get('audienceGroupId')),
           audiences: (await file.text())
             .trim()
             .split(/\r?\n/)
-            .map((id) => ({ id })),
+            .map((itemId) => ({ id: itemId })),
         }
       } else body = (await json(request)) as typeof body
       if (id !== 'upload' && !body.requestId) return send(400)

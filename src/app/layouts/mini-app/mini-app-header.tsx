@@ -1,13 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import {
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  type ReactElement,
-  type ReactNode,
-  type RefObject,
-} from 'react'
+import { Suspense, useEffect, useRef, useState } from 'react'
+import type { ReactElement, ReactNode, RefObject } from 'react'
 import { createHotkeyChordHandler } from '@tanstack/react-hotkeys'
 import { Bell, Plus, Search } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
@@ -155,7 +148,7 @@ export function MiniAppHeaderActions({
 }
 
 /** Independent pages sharing the same route prefix. */
-const destinationLabels: Record<string, () => string> = {
+const destinationLabels: Partial<Record<string, () => string>> = {
   '/tools/calendar': m.schedule,
   '/tools/tasks': m.tasks,
   '/tools/announcements': m.announcements,
@@ -169,14 +162,14 @@ const destinationLabels: Record<string, () => string> = {
   '/tools/finance-budget': m.budget,
 }
 
-const browseLabels: Record<string, () => string> = {
+const browseLabels: Partial<Record<string, () => string>> = {
   issues: m.all_issues,
   repositories: m.all_repositories,
   projects: m.all_projects,
   discussions: m.all_discussions,
 }
 
-const pageLabels: Record<string, () => string> = {
+const pageLabels: Partial<Record<string, () => string>> = {
   dashboard: m.dashboard,
   explore: m.explore,
   search: m.search,

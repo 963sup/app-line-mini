@@ -2,14 +2,14 @@ export type TeamMembership = {
   id: string
   name: string
   ownerAccountId: string
-  members: string[]
+  members: Array<string>
 }
 
 /** Team assignment requires the target to be in the account roster at the same version. */
 export function updateTeamMembership(
-  teams: readonly TeamMembership[],
+  teams: ReadonlyArray<TeamMembership>,
   accountId: string,
-  accountMembers: readonly string[],
+  accountMembers: ReadonlyArray<string>,
   action: 'grant' | 'revoke',
   teamId: string,
   userId: string,

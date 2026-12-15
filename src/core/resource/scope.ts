@@ -1,4 +1,5 @@
 import type { ResourceRef } from './ref.ts'
+
 export const resourceKinds = [
   'User',
   'Enterprise',

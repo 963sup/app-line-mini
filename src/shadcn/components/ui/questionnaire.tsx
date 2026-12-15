@@ -4,7 +4,8 @@ import * as React from "react"
 import { Questionnaire as QuestionnairePrimitive } from "@shadcn/react/questionnaire"
 import { cn } from "cn"
 
-import { buttonVariants, type Button } from "@/shadcn/components/ui/button"
+import { buttonVariants } from '@/shadcn/components/ui/button';
+import type { Button } from '@/shadcn/components/ui/button';
 import { CheckIcon } from "lucide-react"
 
 function Questionnaire({

@@ -1,22 +1,22 @@
-import {
-  currentDelivery,
-  type ReminderSource,
-  type SourceReminder,
-  type SourceReminderTarget,
-  type SourceReminderInput,
-  type SourceReminderView,
+import { currentDelivery } from '../../../domain/reminder/source-reminder.ts'
+import type {
+  ReminderSource,
+  SourceReminder,
+  SourceReminderInput,
+  SourceReminderTarget,
+  SourceReminderView,
 } from '../../../domain/reminder/source-reminder.ts'
 
 export type SourceReminderPort = {
-  read(subject: string, target: SourceReminderTarget): Promise<SourceReminder | undefined>
-  list(subject: string): Promise<SourceReminder[]>
-  save(record: SourceReminder): void
+  read: (subject: string, target: SourceReminderTarget) => Promise<SourceReminder | undefined>
+  list: (subject: string) => Promise<Array<SourceReminder>>
+  save: (record: SourceReminder) => void
 }
 type Resolve = (
   subject: string,
   target: SourceReminderTarget,
 ) => Promise<ReminderSource | undefined>
-const success = (rows: SourceReminderView[]) => ({ status: 'ok' as const, rows })
+const success = (rows: Array<SourceReminderView>) => ({ status: 'ok' as const, rows })
 const conflict = () => ({ status: 'conflict' as const })
 function view(
   target: SourceReminderTarget,

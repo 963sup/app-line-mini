@@ -8,7 +8,7 @@ import { activity } from '../../src/infrastructure/persistence/repository/firest
 import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { firestoreTransaction } from '../../src/infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
-test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後讀取', async (t) => {
+void test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後讀取', async (t) => {
   const db = firestoreTest(t)
   const scope = { ownerId: 'organization:sample', repositoryId: 'repo' }
   let archived = false
@@ -18,8 +18,8 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
       name: 'test-checkout',
       type: 'activity.checked-out',
       handle(delivery, event) {
-        const { db, transaction } = firestoreTransaction(delivery)
-        transaction.create(db.collection('testActivityDeliveries').doc(event.id), {
+        const { db: inputDb, transaction } = firestoreTransaction(delivery)
+        transaction.create(inputDb.collection('testActivityDeliveries').doc(event.id), {
           sessionId: event.sessionId,
         })
       },
@@ -28,8 +28,10 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
   const run = (subject: string, input: Parameters<typeof activity>[4]) =>
     activity(
       db,
-      async () =>
-        allowed ? { canManage: subject === 'manager', archived, ownerGeneration: 0 } : undefined,
+      () =>
+        Promise.resolve(
+          allowed ? { canManage: subject === 'manager', archived, ownerGeneration: 0 } : undefined,
+        ),
       bus,
       subject,
       input,
@@ -80,10 +82,12 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
   assert.deepEqual(participation.participants, ['member'])
   assert.deepEqual(Object.values(participation.calendar), [1])
   const events = await db.doc('repositories/repo').collection('events').get()
-  assert.deepEqual(events.docs.map((doc) => doc.get('type')).sort(), [
-    'activity.checked-in',
-    'activity.checked-out',
-  ])
+  assert.deepEqual(
+    events.docs
+      .map((doc) => doc.get('type'))
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+    ['activity.checked-in', 'activity.checked-out'],
+  )
   assert.equal((await db.collection('testActivityDeliveries').get()).size, 1)
 
   const sessions = db
@@ -124,7 +128,7 @@ test('活動交易原子記錄事件，拒絕並行、過期操作與撤權後�
   assert.equal((await run('member', list)).status, 'forbidden')
 })
 
-test('未配對簽到不阻止封存與移轉；歷史不改寫，歸屬世代隔離配對與收據', async (t) => {
+void test('未配對簽到不阻止封存與移轉；歷史不改寫，歸屬世代隔離配對與收據', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:sample'
   const subject = 'member'
@@ -227,7 +231,7 @@ test('未配對簽到不阻止封存與移轉；歷史不改寫，歸屬世代�
   )
 })
 
-test('並行封存保留先成立的簽到，封存後禁止新寫入', async (t) => {
+void test('並行封存保留先成立的簽到，封存後禁止新寫入', async (t) => {
   const db = firestoreTest(t)
   const ownerId = 'organization:sample'
   const subject = 'member'
@@ -285,7 +289,7 @@ test('並行封存保留先成立的簽到，封存後禁止新寫入', async (t
   )
 })
 
-test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失效來源不改寫歷史', async (t) => {
+void test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失效來源不改寫歷史', async (t) => {
   const db = firestoreTest(t)
   const subject = 'member'
   const a = { ownerId: 'organization:a', repositoryId: 'repo-a' }
@@ -326,14 +330,14 @@ test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失效來�
   const scopes = [a, b, c]
   const results = await Promise.all(scopes.map((scope) => enter(scope, 'race')))
   assert.equal(results.filter(({ status }) => status === 'ok').length, 1)
-  const winner = scopes[results.findIndex(({ status }) => status === 'ok')]!
+  const winner = scopes[results.findIndex(({ status }) => status === 'ok')]
   const loser = scopes.find((scope) => scope !== winner)!
   const current = await list(winner)
   assert.ok('current' in current && current.current)
   assert.equal(current.activeElsewhere, false)
   const sessionId = current.current.id
   assert.deepEqual((await pointer.get()).data(), { ...winner, sessionId, ownerGeneration: 0 })
-  for (const scope of scopes.filter((scope) => scope !== winner)) {
+  for (const scope of scopes.filter((currentScope) => currentScope !== winner)) {
     const blocked = await list(scope)
     assert.ok('current' in blocked)
     assert.equal(blocked.current, null)

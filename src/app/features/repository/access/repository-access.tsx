@@ -1,11 +1,8 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import {
-  repositoryRoles,
-  isRepositoryRole,
-  type RepositoryRole,
-} from '../../../../contexts/iam/contracts/client'
+import { isRepositoryRole, repositoryRoles } from '../../../../contexts/iam/contracts/client'
+import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import { repositoryKeys } from '../query-keys'
@@ -14,14 +11,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 type Settings = {
   version: number
   permission: 'none' | RepositoryRole
-  teams: { id: string; name: string }[]
-  repositories: {
+  teams: Array<{ id: string; name: string }>
+  repositories: Array<{
     id: string
     name: string
-    teamIds: string[]
+    teamIds: Array<string>
     accessVersion: number
-    teamRoles: { id: string; role?: RepositoryRole }[]
-  }[]
+    teamRoles: Array<{ id: string; role?: RepositoryRole }>
+  }>
 }
 type Change =
   | { action: 'set-base'; permission: Settings['permission'] }

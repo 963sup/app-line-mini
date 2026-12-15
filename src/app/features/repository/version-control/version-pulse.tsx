@@ -5,10 +5,10 @@ import { Chart } from '@tanstack/charts/react'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
 import {
-  summarizeVersionPulse,
   summarizeVersionHistory,
-  type VersionScope,
+  summarizeVersionPulse,
 } from '../../../../contexts/repository/contracts/client.ts'
+import type { VersionScope } from '../../../../contexts/repository/contracts/client.ts'
 import { useVersions } from './version-queries'
 import { InsightChart } from '../insights/insight-chart'
 import { formatNumber } from '@/app/i18n/formatting'

@@ -14,6 +14,7 @@ import { Members } from '../../features/iam'
 import { OrganizationRepositoryAccess } from '../../widgets/organization'
 
 import type { OrganizationSetting } from './organization-settings-sections'
+
 const settingLabels = {
   general: m.general_nav,
   integrations: m.integrations_nav,

@@ -1,5 +1,5 @@
 /** A published fact uses the producer's identifier and occurrence clock. */
-export type EventFact<Kind extends string> = { type: Kind; id: string; occurredAt: number }
+export type EventFact<TKind extends string> = { type: TKind; id: string; occurredAt: number }
 
 /** Version ordering applies only within the same source stream. */
 export type VersionedOccurrence = Pick<EventFact<string>, 'occurredAt'> & { version: number }
@@ -10,7 +10,7 @@ export function isSupersededVersion(current: number, incoming: number) {
 }
 
 /** Declares a named consumer for each fact variant without changing its source payload. */
-export type EventSubscription<Scope, Fact extends EventFact<string>> =
-  Fact extends EventFact<string>
-    ? { name: string; type: Fact['type']; handle(scope: Scope, event: Fact): unknown }
+export type EventSubscription<TScope, TFact extends EventFact<string>> =
+  TFact extends EventFact<string>
+    ? { name: string; type: TFact['type']; handle: (scope: TScope, event: TFact) => unknown }
     : never

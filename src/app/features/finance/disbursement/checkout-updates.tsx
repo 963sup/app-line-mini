@@ -18,7 +18,7 @@ export function CheckoutUpdates({
   immediate = false,
 }: {
   subject: string
-  ids?: string[]
+  ids?: Array<string>
   transactionId?: string
   enterpriseId?: string
   repositoryId?: string

@@ -1,4 +1,4 @@
-export function clientEnv<K extends keyof ReturnType<typeof values>>(key: K) {
+export function clientEnv<TKey extends keyof ReturnType<typeof values>>(key: TKey) {
   return values()[key]
 }
 

@@ -6,8 +6,8 @@ import {
   parseUsername,
   planNameChange,
   resolveName,
-  type Namespace,
 } from '../../src/core/resource/namespace.ts'
+import type { Namespace } from '../../src/core/resource/namespace.ts'
 
 const user = { kind: 'User', id: '1' } as const
 const org = { kind: 'Organization', id: '1' } as const
@@ -20,7 +20,7 @@ function key(name: string, scope: Namespace = 'platform') {
   return entry.key
 }
 
-test('username and slug canonicalize ASCII without silently repairing unsafe input', () => {
+void test('username and slug canonicalize ASCII without silently repairing unsafe input', () => {
   assert.equal(parseUsername('Ming-Wang9'), 'ming-wang9')
   assert.equal(parseUsername('7'), '7')
   assert.equal(parseUsername('a'.repeat(39)), 'a'.repeat(39))
@@ -58,14 +58,14 @@ test('username and slug canonicalize ASCII without silently repairing unsafe inp
   }
 })
 
-test('static platform names are unavailable only at root', () => {
+void test('static platform names are unavailable only at root', () => {
   for (const name of ['API', 'Dashboard', 'SETTINGS', 'orgs', 'users', 'rich-menu', 'assets']) {
     assert.equal(namespaceEntry('platform', name), undefined)
     assert.equal(parseSlug(name), name.toLowerCase())
   }
 })
 
-test('one global key blocks a different account kind even with the same ID', () => {
+void test('one global key blocks a different account kind even with the same ID', () => {
   const name = key('Ming')
   assert.equal(name, key('ming'))
   const first = planNameChange('platform', user, null, 'MING', new Map([[name, null]]))
@@ -77,7 +77,7 @@ test('one global key blocks a different account kind even with the same ID', () 
   assert.equal(planNameChange('platform', user, null, 'api', snapshot).status, 'invalid')
 })
 
-test('unread keys, stale current bindings and missing source names fail closed', () => {
+void test('unread keys, stale current bindings and missing source names fail closed', () => {
   const old = key('old')
   const next = key('next')
   assert.equal(planNameChange('platform', user, null, 'next', new Map()).status, 'inconsistent')
@@ -104,7 +104,7 @@ test('unread keys, stale current bindings and missing source names fail closed',
   )
 })
 
-test('historical names stay with the same UID and resolve directly after repeated renames', () => {
+void test('historical names stay with the same UID and resolve directly after repeated renames', () => {
   const bindings = new Map<string, typeof user | null>([[key('ming'), user]])
   let name = 'ming'
   for (const next of ['ming-wang', 'wang', 'ming']) {
@@ -126,7 +126,7 @@ test('historical names stay with the same UID and resolve directly after repeate
   }
 })
 
-test('incomplete, conflicting or unsafe resolutions never return a redirect', () => {
+void test('incomplete, conflicting or unsafe resolutions never return a redirect', () => {
   const snapshot = new Map([[key('old'), user]])
   const current = { target: user, name: 'new' }
   assert.equal(resolveName('platform', 'old', undefined, snapshot), undefined)
@@ -149,7 +149,7 @@ test('incomplete, conflicting or unsafe resolutions never return a redirect', ()
   assert.equal(resolveName('platform', 'unknown', current, snapshot), undefined)
 })
 
-test('slug bindings isolate stable owner kind, owner ID and collection', () => {
+void test('slug bindings isolate stable owner kind, owner ID and collection', () => {
   const old = key('web_app', repositories)
   const next = key('site', repositories)
   assert.equal(old, key('Web_App', repositories))
@@ -184,7 +184,7 @@ test('slug bindings isolate stable owner kind, owner ID and collection', () => {
   )
 })
 
-test('a lost race or inconsistent canonical key cannot redirect to another account', () => {
+void test('a lost race or inconsistent canonical key cannot redirect to another account', () => {
   const other = { kind: 'User', id: '2' } as const
   const bindings = new Map<string, typeof user | typeof other>([
     [key('old'), user],

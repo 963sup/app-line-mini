@@ -4,6 +4,7 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import { manageLabels } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreClassifications } from '../../../dependencies/repository/firestore/classifications.server.ts'
 import type { LabelWrite } from '../../../../contexts/repository/contracts/application.ts'
+
 export async function manageLabelsForActor(
   actor: Principal,
   intent: { subject: string; repositoryId: string } & LabelWrite,

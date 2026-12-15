@@ -7,7 +7,7 @@ test.use({
 })
 
 test('直接開啟定位並取得裝置座標', { tag: '@isolated' }, async ({ page, baseURL, actorScope }) => {
-  await openScopedPage(page, baseURL!, actorScope[0]!)
+  await openScopedPage(page, baseURL!, actorScope[0])
   await page.goto('/tools/geolocation')
   await expect(page.getByRole('heading', { name: '定位', exact: true })).toBeVisible()
   const status = page.getByRole('status', { name: '定位結果' })

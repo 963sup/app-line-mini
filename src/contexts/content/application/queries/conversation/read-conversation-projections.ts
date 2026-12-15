@@ -1,9 +1,7 @@
-import { confirmedTools, type Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
-import {
-  awaitingEvidence,
-  candidateSourceText,
-  type Conversation,
-} from '../../../domain/conversation/conversation.ts'
+import { confirmedTools } from '../../../domain/confirmed-item/confirmed-tools.ts'
+import type { Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
+import { awaitingEvidence, candidateSourceText } from '../../../domain/conversation/conversation.ts'
+import type { Conversation } from '../../../domain/conversation/conversation.ts'
 import type { ReadConversationRows } from '../../ports/out/conversation/read-conversation-rows.ts'
 
 export async function readConversationReviewInbox(subject: string, readRows: ReadConversationRows) {
@@ -23,7 +21,7 @@ export async function readConversationReviewInbox(subject: string, readRows: Rea
       text: candidate.title,
       candidate,
       sources: candidate.sources.map((id) => {
-        const m = record.messages.find((m) => m.id === id)!
+        const m = record.messages.find((message) => message.id === id)!
         return {
           id: m.id,
           at: m.at,
@@ -101,7 +99,7 @@ export async function resolveConversationToolRows(
       | { status: 'not-found' | 'forbidden' | 'invalid' | 'conflict' | 'inactive' }
     >
   >,
-): Promise<Tool[]> {
+): Promise<Array<Tool>> {
   const rows = confirmedTools(record)
   if (!rows.length) return rows
   const read = await connect()

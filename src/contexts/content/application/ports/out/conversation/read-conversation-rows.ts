@@ -7,5 +7,5 @@ type ConversationLocation = { destination: string; groupId: string }
 export type ReadConversationRows = <T>(
   subject: string,
   state: 'pending' | 'managed',
-  project: (record: Conversation, location: ConversationLocation, tools?: Tool[]) => T[],
-) => Promise<T[]>
+  project: (record: Conversation, location: ConversationLocation, tools?: Array<Tool>) => Array<T>,
+) => Promise<Array<T>>

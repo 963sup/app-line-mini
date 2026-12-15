@@ -1,18 +1,16 @@
 import { RepositoryNavLink as Link } from './repository-navigation-entry'
 import { repositoryTabs } from './repository-path'
 import * as m from '@/app/i18n/generated/messages.js'
-import {
-  trafficSections,
-  type TrafficSection,
-} from '../../../contexts/repository/contracts/client.ts'
+import { trafficSections } from '../../../contexts/repository/contracts/client.ts'
+import type { TrafficSection } from '../../../contexts/repository/contracts/client.ts'
 import { GitFork } from 'lucide-react'
 import { buttonVariants } from '@/shadcn/components/ui/button'
 import { insightSections, isInsightSection } from './insight-sections'
 import { insightLabels } from './insight-labels'
 import {
+  Outlet,
   createFileRoute,
   notFound,
-  Outlet,
   useMatchRoute,
   useRouterState,
 } from '@tanstack/react-router'
@@ -60,8 +58,8 @@ function RoutePage() {
   const summary = Route.useLoaderData()
   const branch = useRouterState({
     select: ({ location }) => {
-      const branch = location.search.branch
-      return typeof branch === 'string' ? branch : undefined
+      const currentBranch = location.search.branch
+      return typeof currentBranch === 'string' ? currentBranch : undefined
     },
   })
   const path = useRouterState({ select: ({ location }) => location.pathname })

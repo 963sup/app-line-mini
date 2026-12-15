@@ -1,5 +1,6 @@
 import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
-import { changeGist, visibleGists, type GistMutation } from '../../../domain/gist/gist.ts'
+import { changeGist, visibleGists } from '../../../domain/gist/gist.ts'
+import type { GistMutation } from '../../../domain/gist/gist.ts'
 import type { GistLibrary } from '../../ports/out/gist/gist-library.ts'
 
 /** 查閱以查閱者身分套用可見性，變更只能操作自己的資料庫存。 */

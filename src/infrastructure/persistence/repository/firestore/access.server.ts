@@ -1,13 +1,16 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import type { RepositoryProvider } from './repository.server.ts'
+import type { RepositoryDocument, RepositoryProvider } from './repository.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { AccountOwnershipFacts } from '../../../../contexts/account/contracts/index.ts'
-import type { RepositoryDocument } from './repository.server.ts'
 import {
   effectiveRepositoryPermission,
-  repositoryTeamIncarnations,
   mayManageOwners,
+  repositoryTeamIncarnations,
 } from '../../../../contexts/iam/contracts/persistence.ts'
+import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type { Firestore } from 'firebase-admin/firestore'
+import type { ManageRepositoryAccess } from '../../../../contexts/repository/contracts/persistence.ts'
+
 type AccountReader = (
   id: string,
   scope: TransactionScope,
@@ -18,10 +21,6 @@ type BasePermissionWriter = (
   version: number,
   value: Parameters<ManageRepositoryAccess['setBase']>[1],
 ) => Promise<boolean>
-
-import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import type { Firestore } from 'firebase-admin/firestore'
-import type { ManageRepositoryAccess } from '../../../../contexts/repository/contracts/persistence.ts'
 
 export function firestoreRepositoryAccess(
   firestoreRepositories: RepositoryProvider,

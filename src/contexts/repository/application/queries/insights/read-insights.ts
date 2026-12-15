@@ -26,7 +26,7 @@ export async function readSourceInsights(
       const summary = summarizeDiscussionContributions(facts, now)
       const issues = await reader.issueActivity(id, now)
       const base = await reader.versions.access(id, subject)
-      const pulls: { authorId: string; createdAt: number }[] = []
+      const pulls: Array<{ authorId: string; createdAt: number }> = []
       const state = base?.canRead ? await reader.versions.state(id) : undefined
       if (base && state)
         for (const stored of state.pulls) {

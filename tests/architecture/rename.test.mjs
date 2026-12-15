@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { test } from 'node:test'
 
-test('native rename previews and guards the same symbol across a re-export', (t) => {
+void test('native rename previews and guards the same symbol across a re-export', (t) => {
   const cwd = mkdtempSync(resolve(tmpdir(), 'native-rename-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const env = {

@@ -1,12 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { summarizeConversation } from '../../../application/commands/conversation/summarize-conversation.ts'
-import {
-  collectConversationEvent,
-  type Conversation,
-} from '../../../domain/conversation/conversation.ts'
+import { collectConversationEvent } from '../../../domain/conversation/conversation.ts'
+import type { Conversation } from '../../../domain/conversation/conversation.ts'
 
-test('收回與排除不可被晚到內容復原，期限後拒收', () => {
+void test('收回與排除不可被晚到內容復原，期限後拒收', () => {
   const initial: Conversation = {
     policy: {
       id: 'policy',
@@ -39,7 +37,7 @@ test('收回與排除不可被晚到內容復原，期限後拒收', () => {
   assert.deepEqual(excluded.removed, ['m'])
 })
 
-test('媒體問答限已授權的政策管理者，摘要及其他人的可引用範圍仍限文字', async () => {
+void test('媒體問答限已授權的政策管理者，摘要及其他人的可引用範圍仍限文字', async () => {
   const record: Conversation = {
     policy: {
       id: 'policy',
@@ -72,8 +70,8 @@ test('媒體問答限已授權的政策管理者，摘要及其他人的可引�
     revision: 2,
     summary: null,
   }
-  const forbiddenProvider = async () => {
-    throw Error('禁止送出來源')
+  const forbiddenProvider = () => {
+    return Promise.reject(Error('禁止送出來源'))
   }
   assert.equal(await summarizeConversation(record, forbiddenProvider, '公告內容？', 'owner'), null)
   record.policy.includeMediaInAnswers = true
@@ -85,10 +83,11 @@ test('媒體問答限已授權的政策管理者，摘要及其他人的可引�
   await assert.rejects(
     summarizeConversation(
       record,
-      async ({ messages }) => {
-        assert.deepEqual(messages, [{ id: 'photo', at: 2, text: '施工公告' }])
-        return [{ title: '公告', detail: '施工', sources: ['removed-content'] }]
-      },
+      ({ messages }) =>
+        Promise.try(() => {
+          assert.deepEqual(messages, [{ id: 'photo', at: 2, text: '施工公告' }])
+          return [{ title: '公告', detail: '施工', sources: ['removed-content'] }]
+        }),
       '公告內容？',
       'owner',
     ),

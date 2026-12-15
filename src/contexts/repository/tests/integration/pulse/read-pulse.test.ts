@@ -3,7 +3,7 @@ import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { readRepositoryPulse } from '../../../../../bootstrap/dependencies/repository/firestore/pulse.server.ts'
 
-test('Pulse 按 UTC 區間彙總同庫關閉事件，重關及撤權可區分', async (t) => {
+void test('Pulse 按 UTC 區間彙總同庫關閉事件，重關及撤權可區分', async (t) => {
   const db = firestoreTest(t)
   const now = Date.UTC(2026, 1, 10, 12)
   const start = Date.UTC(2026, 1, 4)

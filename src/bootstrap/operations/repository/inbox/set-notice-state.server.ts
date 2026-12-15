@@ -4,6 +4,7 @@ import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { setNoticeState } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreInbox } from '../../../dependencies/repository/firestore/inbox.server.ts'
 import type { NoticeState } from '../../../../contexts/repository/contracts/application.ts'
+
 export async function setNoticeStateForActor(
   actor: Principal,
   intent: { subject: string } & NoticeState,

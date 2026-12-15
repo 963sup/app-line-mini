@@ -4,6 +4,7 @@ import { resolveRepositoryOperationScope } from '../access.server.ts'
 import { renameWiki } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreWiki } from '../../../dependencies/repository/firestore/wiki.server.ts'
 import type { PathChange } from '../../../../contexts/repository/contracts/application.ts'
+
 export async function renameWikiForActor(
   actor: Principal,
   intent: { subject: string; repositoryId: string } & PathChange,

@@ -1,9 +1,11 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
-import type { WikiReader } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { RenameWiki } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { SaveWikiRevision } from '../../../../contexts/repository/contracts/persistence.ts'
+import type {
+  RenameWiki,
+  SaveWikiRevision,
+  WikiReader,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 
 type Page = { repositoryId: string; slug: string; version: number; pathVersion: number }
 
@@ -13,8 +15,8 @@ export function wikiStore(
   repositoryId: string,
   subject: string,
   access: {
-    mayRead(tx: Transaction): Promise<boolean>
-    mayWrite(tx: Transaction): Promise<boolean>
+    mayRead: (tx: Transaction) => Promise<boolean>
+    mayWrite: (tx: Transaction) => Promise<boolean>
   },
 ) {
   const paths = db.collection('wikiSlugs')

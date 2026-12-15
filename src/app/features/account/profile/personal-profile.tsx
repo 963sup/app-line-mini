@@ -7,7 +7,8 @@ import { Textarea } from '@/shadcn/components/ui/textarea'
 import { Button } from '@/shadcn/components/ui/button'
 import { Achievements } from '../achievement/achievements'
 import { failureText } from '@/app/feedback/failure-text'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import type { MiniAppAccount } from '../../../../contexts/iam/contracts/client'
 
@@ -24,7 +25,7 @@ export function PersonalProfile({
   organizations,
   statusEditor,
 }: {
-  renderUsername?: (username: string) => import('react').ReactNode
+  renderUsername?: (username: string) => ReactNode
   details?: { company?: string; location?: string; avatarUrl?: string }
   bio?: string
   account: MiniAppAccount
@@ -40,18 +41,18 @@ export function PersonalProfile({
   const [draft, setDraft] = useState({ company: '', location: '', avatarUrl: '' })
   const [name, setName] = useState(account.displayName)
   const save = useMutation({
-    mutationFn: async (name: string) => {
+    mutationFn: async (inputName: string) => {
       const response = await fetch('/api/user/profile', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'rename', name, bio: draftBio, ...draft }),
+        body: JSON.stringify({ action: 'rename', name: inputName, bio: draftBio, ...draft }),
       })
       if (!response.ok) throw response
       const result: { user: { name: string } } = await response.json()
       return result.user.name
     },
-    onSuccess: (name) => {
-      onNameChange(name)
+    onSuccess: (inputName) => {
+      onNameChange(inputName)
       setEditing(false)
     },
   })

@@ -1,20 +1,17 @@
 import { QueryClient, QueryObserver, hashKey } from '@tanstack/react-query'
-import {
-  retryDeniedSources,
-  subscribe,
-  type Listen,
-} from '../src/app/features/repository/live/registry.ts'
+import { retryDeniedSources, subscribe } from '../src/app/features/repository/live/registry.ts'
+import type { Listen } from '../src/app/features/repository/live/registry.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 
-test('one subscription per actor and source, one refresh per active query, no late reads', async (t) => {
+void test('one subscription per actor and source, one refresh per active query, no late reads', async (t) => {
   const client = new QueryClient()
   const key = ['repo', 'me']
   let reads = 0,
     stops = 0
   const observer = new QueryObserver(client, {
     queryKey: key,
-    queryFn: async () => ++reads,
+    queryFn: () => Promise.resolve(++reads),
     staleTime: Infinity,
   })
   const release = observer.subscribe(() => {})
@@ -23,7 +20,7 @@ test('one subscription per actor and source, one refresh per active query, no la
     release()
     client.clear()
   })
-  const events: Parameters<Listen>[1][] = []
+  const events: Array<Parameters<Listen>[1]> = []
   const listen: Listen = (_, emit) => {
     events.push(emit)
     return () => {
@@ -65,9 +62,9 @@ test('one subscription per actor and source, one refresh per active query, no la
   assert.equal(stops, 3)
 })
 
-test('only a current access change restarts a denied shared subscription', () => {
+void test('only a current access change restarts a denied shared subscription', () => {
   const client = new QueryClient()
-  const events: Parameters<Listen>[1][] = []
+  const events: Array<Parameters<Listen>[1]> = []
   const listen: Listen = (_, emit) => {
     events.push(emit)
     return () => {}

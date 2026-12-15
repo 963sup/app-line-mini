@@ -19,7 +19,7 @@ import {
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { markCollaborationChange } from '../../src/infrastructure/persistence/repository/firestore/collaboration-change.server.ts'
 
-test('collaboration timestamp requires full source access, cannot be forged or listed, and follows revocation', async (t) => {
+void test('collaboration timestamp requires full source access, cannot be forged or listed, and follows revocation', async (t) => {
   const host = process.env.FIRESTORE_EMULATOR_HOST
   assert.ok(isLoopbackEmulator(host))
   const db = adminFirestore()
@@ -66,14 +66,16 @@ test('collaboration timestamp requires full source access, cannot be forged or l
   }
   assert.equal((await getDocFromServer(ref)).exists(), false)
   await assert.rejects(
-    db.runTransaction(async (tx) => {
-      markCollaborationChange(db, tx, repo.id)
-      throw Error('rollback')
-    }),
+    db.runTransaction((tx) =>
+      Promise.try(() => {
+        markCollaborationChange(db, tx, repo.id)
+        throw Error('rollback')
+      }),
+    ),
     /rollback/,
   )
   assert.equal((await signal.get()).exists, false)
-  await db.runTransaction(async (tx) => markCollaborationChange(db, tx, repo.id))
+  await db.runTransaction((tx) => Promise.try(() => markCollaborationChange(db, tx, repo.id)))
   const original = (await getDocFromServer(ref)).data()
   assert.deepEqual(Object.keys(original ?? {}), ['changedAt'])
   await assert.rejects(getDocFromServer(doc(clients[1], signal.path)), denied)
@@ -93,7 +95,7 @@ test('collaboration timestamp requires full source access, cannot be forged or l
   await assert.rejects(getDocFromServer(ref), denied)
 })
 
-test('inherited team subscription follows changes and rejects revoked ancestry and protected channels', async (t) => {
+void test('inherited team subscription follows changes and rejects revoked ancestry and protected channels', async (t) => {
   assert.ok(isLoopbackEmulator(process.env.FIRESTORE_EMULATOR_HOST))
   const db = adminFirestore()
   const subject = crypto.randomUUID()
@@ -138,12 +140,12 @@ test('inherited team subscription follows changes and rejects revoked ancestry a
     assert.equal((await awaitChangeForActor(actor, request, signal)).status, 'forbidden')
   }
   const pending = wait('')
-  await db.runTransaction(async (tx) => markCollaborationChange(db, tx, repo.id))
+  await db.runTransaction((tx) => Promise.try(() => markCollaborationChange(db, tx, repo.id)))
   const changed = await pending
   assert.equal(changed.status, 'ok')
   assert.ok(changed.revision)
   const revoked = wait(changed.revision)
   await account.update({ teams: [] })
-  await db.runTransaction(async (tx) => markCollaborationChange(db, tx, repo.id))
+  await db.runTransaction((tx) => Promise.try(() => markCollaborationChange(db, tx, repo.id)))
   assert.equal((await revoked).status, 'forbidden')
 })

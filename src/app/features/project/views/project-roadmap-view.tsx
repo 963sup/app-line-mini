@@ -7,7 +7,8 @@ import type {
   ProjectItem,
   ProjectViewSummary,
 } from '../../../../contexts/project/contracts/client.ts'
-import { ProjectFieldCell, type FieldScope } from './project-field-controls'
+import { ProjectFieldCell } from './project-field-controls'
+import type { FieldScope } from './project-field-controls'
 
 const day = 86_400_000
 const label = (time: number) => new Date(time).toISOString().slice(0, 10)
@@ -19,9 +20,9 @@ export function ProjectRoadmapView({
   renderItem,
   fieldScope,
 }: {
-  items: ProjectItem[]
+  items: Array<ProjectItem>
   view: ProjectViewSummary
-  fields?: ProjectField[]
+  fields?: Array<ProjectField>
   renderItem: (item: ProjectItem) => ReactNode
   fieldScope?: FieldScope
 }) {

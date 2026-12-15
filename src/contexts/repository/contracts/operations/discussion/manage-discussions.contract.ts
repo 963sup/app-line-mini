@@ -2,8 +2,8 @@ import * as v from 'valibot'
 import { commentReactionKind } from '../comment-reaction-schema.ts'
 import { parseManageDiscussionsInput } from './manage-discussions.input.ts'
 import {
-  parsedResourceInput,
   resourceFieldSchema as id,
+  parsedResourceInput,
 } from '../../../../../core/resource/input.ts'
 
 const scope = { subject: id, repositoryId: id }

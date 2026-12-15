@@ -1,4 +1,4 @@
-import type { PointsStore, PointsAccess } from '../../ports/out/ledger/points-store.ts'
+import type { PointsAccess, PointsStore } from '../../ports/out/ledger/points-store.ts'
 import type { PointsChange } from '../../../domain/transaction/points-transaction.ts'
 import {
   matchesPointsIntent,

@@ -1,9 +1,7 @@
 import type { DocumentReference, Transaction } from 'firebase-admin/firestore'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import {
-  inlineVersionUnits,
-  type VersionState,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+import { inlineVersionUnits } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { VersionState } from '../../../../contexts/repository/contracts/persistence.ts'
 
 const partSize = 512 * 1024
 type Body = { hash: string; parts: number }
@@ -18,7 +16,7 @@ type StoredEntry =
       revisionId: string
     }
 type History = Omit<VersionState, 'commits'> & {
-  commits: (Omit<Commit, 'snapshot'> & { snapshot: StoredEntry[] })[]
+  commits: Array<Omit<Commit, 'snapshot'> & { snapshot: Array<StoredEntry> }>
 }
 
 function part(root: DocumentReference, hash: string, index: number) {

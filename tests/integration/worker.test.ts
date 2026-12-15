@@ -11,11 +11,11 @@ import { setTimeout as wait } from 'node:timers/promises'
 import { openInbox } from '../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
 import { pollUntilStopped } from '../../src/infrastructure/execution/poll.server.ts'
 
-test('Stopping an executor lets its current poll finish and prevents another claim', async () => {
+void test('Stopping an executor lets its current poll finish and prevents another claim', async () => {
   const stop = new AbortController()
   let finish!: () => void
-  const inFlight = new Promise<void>((resolve) => {
-    finish = resolve
+  const inFlight = new Promise<void>((selectedResolve) => {
+    finish = selectedResolve
   })
   let calls = 0
   const running = pollUntilStopped(
@@ -34,7 +34,7 @@ test('Stopping an executor lets its current poll finish and prevents another cla
 })
 
 for (const preview of [false, true]) {
-  test(
+  void test(
     preview
       ? 'Reply is delivered while a synchronous background command is blocked'
       : 'production inbound-only worker completes without Bot credentials',
@@ -157,13 +157,13 @@ for (const preview of [false, true]) {
   )
 }
 
-test('慢續租期間的心跳不排隊，停止僅等待正在執行的交易', async (t) => {
+void test('慢續租期間的心跳不排隊，停止僅等待正在執行的交易', async (t) => {
   const { leaseHeartbeat } =
     await import('../../src/infrastructure/messaging/command-bus/lease-heartbeat.server.ts')
   t.mock.timers.enable({ apis: ['setInterval'] })
   let release!: () => void
-  const gate = new Promise<void>((resolve) => {
-    release = resolve
+  const gate = new Promise<void>((selectedResolve) => {
+    release = selectedResolve
   })
   let renewals = 0
   const stop = leaseHeartbeat(

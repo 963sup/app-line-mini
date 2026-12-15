@@ -6,7 +6,8 @@ export async function pollUntilStopped(
   signal: AbortSignal,
   idleMs: number,
 ) {
-  while (!signal.aborted) {
+  const active = () => !signal.aborted
+  while (active()) {
     const worked = await poll()
     if (!worked && !signal.aborted) await wait(idleMs)
   }

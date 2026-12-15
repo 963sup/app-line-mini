@@ -1,5 +1,6 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { FieldPath, type Firestore } from 'firebase-admin/firestore'
+import { FieldPath } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
 import type { RepositoryProvider } from './repository.server.ts'
 
 type ContentPage = {

@@ -1,12 +1,14 @@
 import {
   finishRun,
   inventorySnapshot,
+  nextWorkflowDay,
   queueRun,
   retryRun,
-  nextWorkflowDay,
-  type WorkflowTriggerConfiguration,
-  type AutomaticWorkflowTrigger,
-  type ManualRun,
+} from '../../../domain/actions/manual-workflow.ts'
+import type {
+  AutomaticWorkflowTrigger,
+  ManualRun,
+  WorkflowTriggerConfiguration,
 } from '../../../domain/actions/manual-workflow.ts'
 import type {
   WorkflowCommand,
@@ -105,7 +107,7 @@ export async function manageManualWorkflow(
         ownerId: access.ownerId,
         ownerGeneration: access.ownerGeneration,
       })
-    } else if (input.action === 'cancel' || input.action === 'rerun') {
+    } else if ('runId' in input && ['cancel', 'rerun'].includes(input.action)) {
       const existing = await tx.run(input.runId)
       if (!existing) return { status: 'not-found' }
       if (
@@ -219,7 +221,7 @@ export async function readManualWorkflow(subject: string, ownerId: string, store
 
 /** Retry only the pending references returned by the bounded source queue; each run has its own transaction. */
 export async function retryManualWorkflows(
-  pending: () => Promise<{ repositoryId: string; runId: string }[]>,
+  pending: () => Promise<Array<{ repositoryId: string; runId: string }>>,
   storeFor: (id: string) => WorkflowStore,
 ) {
   const results = await Promise.allSettled(

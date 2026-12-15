@@ -1,7 +1,8 @@
 import { getApps, initializeApp } from 'firebase/app'
+import { emulatorProject } from '../emulators/address'
+
 declare const __FIREBASE_EMULATOR_PORTS__: [number, number]
 
-import { emulatorProject } from '../emulators/address'
 export const emulatorHost = '127.0.0.1'
 export const [authEmulatorPort, firestoreEmulatorPort] = __FIREBASE_EMULATOR_PORTS__
 

@@ -1,12 +1,14 @@
+import type { commitConversationSummary } from './summarize-conversation.ts'
 import { sameResourceRef } from '../../../../../core/resource/ref.ts'
 import type { ConversationInput } from '../../ports/in/conversation/conversation-operation.ts'
 import {
   awaitingEvidence,
   collectConversationEvent,
-  type Conversation,
 } from '../../../domain/conversation/conversation.ts'
+import type { Conversation } from '../../../domain/conversation/conversation.ts'
 import { decideDigestSubscription } from '../../../domain/daily-digest/digest-subscription.ts'
-import { confirmedTools, type Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
+import { confirmedTools } from '../../../domain/confirmed-item/confirmed-tools.ts'
+import type { Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
 import { decideCandidate } from '../../../domain/conversation/review-candidates.ts'
 
 /** 存取判定與保存均使用呼叫者的同一交易快照；外部模型工作只在交易提交後執行。 */
@@ -16,21 +18,21 @@ export async function prepareConversationOperation(
   record: Conversation | undefined,
   ports: {
     recipientSubject: string | undefined
-    mayManage(): Promise<boolean>
-    activeBinding(): Promise<{ revision: string } | undefined>
-    permitted(record: Conversation): Promise<boolean>
-    transfer(
+    mayManage: () => Promise<boolean>
+    activeBinding: () => Promise<{ revision: string } | undefined>
+    permitted: (record: Conversation) => Promise<boolean>
+    transfer: (
       record: Conversation,
       item: Tool,
       command:
         | { action: 'adopt' | 'complete' | 'cancel' | 'withdraw' }
         | { action: 'change-date'; date: string | null; expectedDate: string | null }
         | { action: 'submit'; evidence: { fileId: string; revisionId: string } },
-    ): Promise<{ status: 'ok' | 'conflict' | 'invalid' | 'forbidden' | 'not-found' }>
-    save(record: Conversation): void
-    revoke(policyId: string, subject: string): void
-    now(): number
-    newId(): string
+    ) => Promise<{ status: 'ok' | 'conflict' | 'invalid' | 'forbidden' | 'not-found' }>
+    save: (record: Conversation) => void
+    revoke: (policyId: string, subject: string) => void
+    now: () => number
+    newId: () => string
   },
 ) {
   const { resource, action } = input
@@ -222,13 +224,11 @@ export async function prepareConversationOperation(
 export async function continueConversationOperation(
   prepared: Awaited<ReturnType<typeof prepareConversationOperation>>,
   ports: {
-    retry(record: Conversation): Promise<unknown>
-    recompute(record: Conversation): Promise<unknown>
-    summarize(
+    retry: (record: Conversation) => Promise<unknown>
+    recompute: (record: Conversation) => Promise<unknown>
+    summarize: (
       record: Conversation,
-    ): Promise<
-      Awaited<ReturnType<typeof import('./summarize-conversation.ts').commitConversationSummary>>
-    >
+    ) => Promise<Awaited<ReturnType<typeof commitConversationSummary>>>
   },
 ) {
   if (prepared.status === 'retry') {

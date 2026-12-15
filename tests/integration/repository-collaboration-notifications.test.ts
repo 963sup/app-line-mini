@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { randomUUID, createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { firestoreTest } from '../support/firestore.ts'
 import { firestoreIssues } from '../../src/bootstrap/dependencies/repository/firestore/issue.server.ts'
 import { firestoreDiscussions } from '../../src/bootstrap/dependencies/repository/firestore/discussions.server.ts'
@@ -9,12 +9,10 @@ import { firestoreInbox } from '../../src/bootstrap/dependencies/repository/fire
 import { repositorySubscription } from '../../src/bootstrap/dependencies/repository/firestore/repository-subscription.server.ts'
 import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { repositoryEventSubscribers } from '../../src/bootstrap/events/repository-event-bus.server.ts'
-import {
-  manageVersionControl,
-  type VersionCommand,
-} from '../../src/contexts/repository/contracts/application.ts'
+import { manageVersionControl } from '../../src/contexts/repository/contracts/application.ts'
+import type { VersionCommand } from '../../src/contexts/repository/contracts/application.ts'
 
-test('Issue collaboration, bounded Watch, stable recipient Thread and current authorization', async (t) => {
+void test('Issue collaboration, bounded Watch, stable recipient Thread and current authorization', async (t) => {
   const db = firestoreTest(t)
   const repositoryId = 'r',
     ownerId = 'owner'
@@ -155,7 +153,7 @@ test('Issue collaboration, bounded Watch, stable recipient Thread and current au
   assert.equal((await notices('watch-2')).find((n) => n.issueId === newId)?.read, true)
 })
 
-test('Discussion and PR use same inbox with namespaced identity, review and revocation', async (t) => {
+void test('Discussion and PR use same inbox with namespaced identity, review and revocation', async (t) => {
   const db = firestoreTest(t)
   const repositoryId = randomUUID(),
     ownerId = 'owner'

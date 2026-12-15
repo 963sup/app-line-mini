@@ -2,13 +2,15 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { parseManageLabelsInput } from '../../../contracts/operations/label/manage-labels.input.ts'
 import { readLabels } from '../../../application/queries/label/read-labels.ts'
-test('查詢沿來源 Issue 範圍且標籤輸入拒絕無效顏色', async () => {
+
+void test('查詢沿來源 Issue 範圍且標籤輸入拒絕無效顏色', async () => {
   assert.deepEqual(
     await readLabels(
-      async (id) => {
-        assert.deepEqual(id, { kind: 'issue', id: 'i' })
-        return []
-      },
+      (id) =>
+        Promise.try(() => {
+          assert.deepEqual(id, { kind: 'issue', id: 'i' })
+          return []
+        }),
       { kind: 'issue', id: 'i' },
     ),
     { status: 'ok', labels: [] },

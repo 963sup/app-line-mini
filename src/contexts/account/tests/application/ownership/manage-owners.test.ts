@@ -4,18 +4,20 @@ import { joinInvitedMembership } from '../../../application/services/ownership/o
 import { manageOwners } from '../../../application/commands/ownership/manage-owners.ts'
 import type { OwnershipServices } from '../../../application/ports/out/ownership/manage-owners.ts'
 
-test('ownership transfer needs an existing member and replaces the initiating Owner', async () => {
+void test('ownership transfer needs an existing member and replaces the initiating Owner', async () => {
   const facts = { members: ['a', 'b'], directOwners: ['a'] }
   const services: OwnershipServices = {
-    rename: async () => assert.fail(),
-    remove: async () => assert.fail(),
-    create: async () => assert.fail(),
-    inspect: async () => assert.fail(),
-    async change(_, __, ___, update) {
-      const next = update(facts)
-      if (!next) return { status: 'invalid' }
-      assert.deepEqual(next.directOwners, ['b'])
-      return { status: 'ok', version: 2 }
+    rename: () => Promise.try(() => assert.fail()),
+    remove: () => Promise.try(() => assert.fail()),
+    create: () => Promise.try(() => assert.fail()),
+    inspect: () => Promise.try(() => assert.fail()),
+    change(_, __, ___, update) {
+      return Promise.try(() => {
+        const next = update(facts)
+        if (!next) return { status: 'invalid' }
+        assert.deepEqual(next.directOwners, ['b'])
+        return { status: 'ok', version: 2 }
+      })
     },
   }
   for (const [userId, status] of [
@@ -34,17 +36,18 @@ test('ownership transfer needs an existing member and replaces the initiating Ow
     )
 })
 
-test('邀請授權的 Account 加入只寫當前版本，重送或拒絕不發布異動', async () => {
+void test('邀請授權的 Account 加入只寫當前版本，重送或拒絕不發布異動', async () => {
   const facts = { version: 2, members: ['owner'], directOwners: ['owner'] }
-  const changes: string[] = []
+  const changes: Array<string> = []
   const ports = {
-    read: async () => facts,
-    save: async (_id: string, version: number, members: string[]) => {
-      assert.equal(version, 2)
-      assert.deepEqual(members, ['owner', 'new'])
-      facts.members = members
-      return true
-    },
+    read: () => Promise.resolve(facts),
+    save: (_id: string, version: number, members: Array<string>) =>
+      Promise.try(() => {
+        assert.equal(version, 2)
+        assert.deepEqual(members, ['owner', 'new'])
+        facts.members = members
+        return true
+      }),
     publishAccessChange: (uid: string) => {
       changes.push(uid)
     },

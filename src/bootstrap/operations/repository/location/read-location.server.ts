@@ -20,7 +20,7 @@ export async function readLocationForActor(
   if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
   const store = firestoreRepositories(adminFirestore())
   return readLocation(actor.subject, input, {
-    sites: store.readSites,
+    sites: store.readSites.bind(store),
     geocode: (address) => geocodeSite(address, signal),
     reverse: (point) => reverseSite(point, signal),
     forecast: (county) => forecast(county, signal),

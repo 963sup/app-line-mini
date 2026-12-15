@@ -2,25 +2,25 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomUUID } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
-import { initializeApp, deleteApp } from 'firebase/app'
-import { getAuth, connectAuthEmulator, signInWithCustomToken } from 'firebase/auth'
+import { deleteApp, initializeApp } from 'firebase/app'
+import { connectAuthEmulator, getAuth, signInWithCustomToken } from 'firebase/auth'
 import {
-  getFirestore,
-  connectFirestoreEmulator,
   collection,
-  doc,
-  setDoc,
+  connectFirestoreEmulator,
   disableNetwork,
+  doc,
   enableNetwork,
+  getFirestore,
+  setDoc,
   terminate,
 } from 'firebase/firestore'
 import '../../mocks/firebase/require-emulators.ts'
 import { emulatorProject } from '../../src/infrastructure/integrations/firebase/emulators/address.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  ensureFirebaseUser,
   createFirebaseCustomToken,
   deleteFirebaseUser,
+  ensureFirebaseUser,
 } from '../../src/infrastructure/integrations/firebase-admin/auth/identity.server.ts'
 import { firestoreCollection } from '../../src/infrastructure/integrations/firebase/client/firestore/collection.browser.ts'
 
@@ -37,7 +37,7 @@ async function eventually(assertion: () => void) {
   }
 }
 
-test('actual Web SDK cache and pending writes never become published collection rows', async (t) => {
+void test('actual Web SDK cache and pending writes never become published collection rows', async (t) => {
   const uid = 'provider-' + randomUUID()
   const admin = adminFirestore()
   const profile = admin.doc('users/' + uid)

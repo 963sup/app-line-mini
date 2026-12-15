@@ -1,14 +1,14 @@
 import {
+  closeSync,
   existsSync,
+  ftruncateSync,
   lstatSync,
   mkdirSync,
   openSync,
-  closeSync,
-  ftruncateSync,
-  rmdirSync,
-  readdirSync,
   readFileSync,
+  readdirSync,
   realpathSync,
+  rmdirSync,
   unlinkSync,
   writeFileSync,
 } from 'node:fs'
@@ -91,8 +91,8 @@ const handler = resolve(
 )
 const test = resolve(contextDir, 'tests/contracts', businessModule, operation + '.test.ts')
 function importPath(from: string, to: string) {
-  const path = relative(dirname(from), to)
-  return path.startsWith('.') ? path : './' + path
+  const targetPath = relative(dirname(from), to)
+  return targetPath.startsWith('.') ? targetPath : './' + targetPath
 }
 const files = new Map<string, string>()
 const originals = new Map<string, string>()
@@ -165,9 +165,9 @@ if (http && path) {
       (node) =>
         node.type === 'CallExpression' &&
         node.callee?.callee?.name === 'createFileRoute' &&
-        node.callee.arguments[0]?.value === path,
+        node.callee.arguments?.[0]?.value === path,
     )
-    const handlers = property(property(calls[0]?.arguments[0], 'server'), 'handlers')
+    const handlers = property(property(calls[0]?.arguments?.[0], 'server'), 'handlers')
     if (
       calls.length !== 1 ||
       handlers?.type !== 'ObjectExpression' ||
@@ -279,13 +279,13 @@ export function ${method}({ request }: { request: Request }) {
   }
   if (files.has(rpc) && existsSync(rpc)) {
     const declarations = syntax(rpc).filter(
-      (node) => node.type === 'CallExpression' && node.callee.name === 'createServerFn',
+      (node) => node.type === 'CallExpression' && node.callee?.name === 'createServerFn',
     )
     if (declarations.length !== 1)
       throw new Error('Cannot identify a unique RPC declaration: ' + rpc)
     if (
       values['rpc-method'] &&
-      property(declarations[0].arguments[0], 'method')?.value !== rpcMethod
+      property(declarations[0].arguments?.[0], 'method')?.value !== rpcMethod
     )
       throw new Error('Conflicting RPC method')
     files.delete(rpc)
@@ -328,11 +328,11 @@ const formattedFiles = await Promise.all(
   }),
 )
 if (!values['dry-run']) {
-  const touched: string[] = []
-  const directories: string[] = []
+  const touched: Array<string> = []
+  const directories: Array<string> = []
   try {
     for (const [file, content] of formattedFiles) {
-      const missing: string[] = []
+      const missing: Array<string> = []
       for (let dir = dirname(file); !existsSync(dir); dir = dirname(dir)) missing.push(dir)
       for (const dir of missing.reverse()) {
         mkdirSync(dir)

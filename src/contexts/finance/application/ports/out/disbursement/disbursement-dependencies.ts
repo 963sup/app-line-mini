@@ -4,23 +4,23 @@ import type { Disbursement, FixedEvidence } from '../../../../domain/disbursemen
 import type { BudgetDependencies } from '../budget/budget-dependencies.ts'
 
 export interface DisbursementStore {
-  read(enterpriseId: string, id: string): Promise<Disbursement | undefined>
-  list(
+  read: (enterpriseId: string, id: string) => Promise<Disbursement | undefined>
+  list: (
     scope: BudgetScope & { affiliationVersion: number; ownerGeneration: number },
     beneficiaryId: string | undefined,
     after?: string,
-  ): Promise<{ records: Disbursement[]; nextCursor: string | null }>
+  ) => Promise<{ records: Array<Disbursement>; nextCursor: string | null }>
   /** Scan one physical page. The caller rechecks each repository and both generations. */
-  pending(
+  pending: (
     enterpriseId: string,
     organizationId: string,
     affiliationVersion: number,
     repositoryId?: string,
     after?: string,
-  ): Promise<{ records: Disbursement[]; nextCursor: string | null }>
-  checkoutSummary(
+  ) => Promise<{ records: Array<Disbursement>; nextCursor: string | null }>
+  checkoutSummary: (
     scope: BudgetScope & { affiliationVersion: number; ownerGeneration: number },
-  ): Promise<{
+  ) => Promise<{
     pending: number
     executed: number
     rejected: number
@@ -28,13 +28,13 @@ export interface DisbursementStore {
     points: number
   }>
   /** Exact session matches or the latest ten decisions for this beneficiary only. */
-  ownCheckouts(beneficiaryId: string, ids?: readonly string[]): Promise<Disbursement[]>
-  listOwn(
+  ownCheckouts: (beneficiaryId: string, ids?: ReadonlyArray<string>) => Promise<Array<Disbursement>>
+  listOwn: (
     beneficiaryId: string,
     after?: string,
-  ): Promise<{ records: Disbursement[]; nextCursor: string | null }>
-  create(record: Disbursement): void | Promise<void>
-  save(record: Disbursement): void | Promise<void>
+  ) => Promise<{ records: Array<Disbursement>; nextCursor: string | null }>
+  create: (record: Disbursement) => void | Promise<void>
+  save: (record: Disbursement) => void | Promise<void>
 }
 
 type Movement = {
@@ -48,18 +48,18 @@ type Movement = {
 )
 
 export interface DisbursementDependencies extends BudgetDependencies {
-  disbursements(scope: TransactionScope): DisbursementStore
-  isMember(actor: string, ownership?: Parameters<BudgetDependencies['mayManage']>[1]): boolean
-  evidenceExists(
+  disbursements: (scope: TransactionScope) => DisbursementStore
+  isMember: (actor: string, ownership?: Parameters<BudgetDependencies['mayManage']>[1]) => boolean
+  evidenceExists: (
     scope: TransactionScope,
     repositoryId: string,
     evidence: FixedEvidence,
-  ): Promise<boolean>
-  memberLabels(
+  ) => Promise<boolean>
+  memberLabels: (
     scope: TransactionScope,
-    ids: readonly string[],
-  ): Promise<ReadonlyMap<string, { displayName?: string }>>
-  readPointsReceipt(
+    ids: ReadonlyArray<string>,
+  ) => Promise<ReadonlyMap<string, { displayName?: string }>>
+  readPointsReceipt: (
     scope: TransactionScope,
     actor: string,
     target: {
@@ -69,15 +69,15 @@ export interface DisbursementDependencies extends BudgetDependencies {
       financeIntentId: string
       transactionId: string
     },
-  ): Promise<{ id: string; delta: number; type: string; reversalOf?: string } | undefined>
+  ) => Promise<{ id: string; delta: number; type: string; reversalOf?: string } | undefined>
   /** Executes Points source policy and stages its writes inside this same scope. No separate commit. */
-  movePoints(
+  movePoints: (
     scope: TransactionScope,
     actor: string,
     intentId: string,
     movement: Movement,
     now: number,
-  ): Promise<
+  ) => Promise<
     | { status: 'ok'; transactionId: string }
     | { status: 'forbidden' | 'conflict' | 'invalid' | 'not-found' }
   >

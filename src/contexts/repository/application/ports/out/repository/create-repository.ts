@@ -5,14 +5,14 @@ import type {
 
 /** Source authorization and atomic creation; the writer rechecks the observed owner version. */
 export type RepositoryCreationPort = {
-  owner(
+  owner: (
     subject: string,
     ownerId: string,
-  ): Promise<{ owner: RepositoryOwner; version?: number } | undefined>
-  create(
+  ) => Promise<{ owner: RepositoryOwner; version?: number } | undefined>
+  create: (
     creation: RepositoryCreation,
     subject: string,
     ownerVersion?: number,
     requestId?: string,
-  ): Promise<false | { id: string; name: string }>
+  ) => Promise<false | { id: string; name: string }>
 }

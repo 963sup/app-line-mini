@@ -1,9 +1,7 @@
-import {
-  planNameChange,
-  type NameBindings,
-  type Namespace,
-} from '../../../../core/resource/namespace.ts'
-import { sameResourceRef, type ResourceRef } from '../../../../core/resource/ref.ts'
+import { planNameChange } from '../../../../core/resource/namespace.ts'
+import type { NameBindings, Namespace } from '../../../../core/resource/namespace.ts'
+import { sameResourceRef } from '../../../../core/resource/ref.ts'
+import type { ResourceRef } from '../../../../core/resource/ref.ts'
 
 /** Public names span both kinds. The account ID is stable across renames. */
 export type UsernameTarget = ResourceRef<'User' | 'Organization'>

@@ -1,24 +1,15 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-
-type ProfileRemovalSources = {
-  hasOwnedProjects(scope: TransactionScope, uid: string): Promise<boolean>
-  hasOwnedRepositories(scope: TransactionScope, uid: string): Promise<boolean>
-  prepareRepositoryAccountRemoval(
-    scope: TransactionScope,
-    uid: string,
-  ): Promise<{ apply: () => void }>
-  prepareThreadRemoval(scope: TransactionScope, uid: string): Promise<() => void>
-}
-
 import { FieldValue } from 'firebase-admin/firestore'
 import {
   activeProfileStatus,
-  profileStatusDurations,
   isInterfaceLocale,
-  type InterfaceLocale,
-  type ProfileStatus,
-  type ProfileStatusCommand,
+  profileStatusDurations,
+} from '../../../../contexts/account/contracts/persistence.ts'
+import type {
+  InterfaceLocale,
+  ProfileStatus,
+  ProfileStatusCommand,
 } from '../../../../contexts/account/contracts/persistence.ts'
 import { firestoreOwnership } from '../../../../infrastructure/persistence/account/firestore/ownership.server.ts'
 import { deleteLineIdentity } from '../../../../infrastructure/persistence/account/firestore/line-identity.server.ts'
@@ -28,6 +19,16 @@ import {
   withFirestoreTransactionScope,
 } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { identityDeletions } from '../../../../infrastructure/persistence/account/firestore/identity-deletions.server.ts'
+
+type ProfileRemovalSources = {
+  hasOwnedProjects: (scope: TransactionScope, uid: string) => Promise<boolean>
+  hasOwnedRepositories: (scope: TransactionScope, uid: string) => Promise<boolean>
+  prepareRepositoryAccountRemoval: (
+    scope: TransactionScope,
+    uid: string,
+  ) => Promise<{ apply: () => void }>
+  prepareThreadRemoval: (scope: TransactionScope, uid: string) => Promise<() => void>
+}
 
 export async function renameFirestoreProfile(
   uid: string,

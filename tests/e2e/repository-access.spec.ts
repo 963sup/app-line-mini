@@ -1,9 +1,9 @@
 import {
   loginThroughWorkspace,
   loginWithLine,
-  scopedTest,
   openScopedPage,
   scopeBrowserContext,
+  scopedTest,
 } from '../support/browser-firebase.ts'
 import { expect, test } from '@playwright/test'
 
@@ -17,10 +17,10 @@ scopedTest(
       page.request.post('/api/' + path, { headers, data })
     const memberPost = (path: string, data: object) =>
       request.post('/api/' + path, { headers, data })
-    await openScopedPage(page, headers.origin, actorScope[0]!)
+    await openScopedPage(page, headers.origin, actorScope[0])
     const toggle = page.getByRole('button', { name: /^切換帳戶，/ })
     await expect(toggle).toBeVisible()
-    const member = await loginWithLine(request, headers.origin, actorScope[1]!.token)
+    const member = await loginWithLine(request, headers.origin, actorScope[1].token)
     const organizationId = 'organization:' + crypto.randomUUID()
     const teamId = organizationId + '/' + crypto.randomUUID()
     const organizationName = '授權測試 ' + crypto.randomUUID()

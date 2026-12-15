@@ -1,9 +1,11 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import {
-  readVersionControl,
   projectVersionResource,
-  type VersionResource,
-  type VersionScope,
+  readVersionControl,
+} from '../../../../contexts/repository/contracts/application.ts'
+import type {
+  VersionResource,
+  VersionScope,
 } from '../../../../contexts/repository/contracts/application.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { firestoreVersionControl } from '../../../dependencies/repository/firestore/version-control.server.ts'

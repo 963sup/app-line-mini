@@ -1,9 +1,7 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { RepositoryEvent } from '../../../contexts/repository/contracts/index.ts'
-import {
-  receiveCollaboration,
-  type CollaborationFact,
-} from '../../../contexts/repository/contracts/application.ts'
+import { receiveCollaboration } from '../../../contexts/repository/contracts/application.ts'
+import type { CollaborationFact } from '../../../contexts/repository/contracts/application.ts'
 import {
   readCollaborationThread,
   saveCollaborationThread,
@@ -11,8 +9,8 @@ import {
 } from '../../../infrastructure/persistence/repository/firestore/thread.server.ts'
 import { watchCandidatePage } from '../../../infrastructure/persistence/repository/firestore/repository-subscription.server.ts'
 import {
-  readVisibleCollaborationSource,
   readCollaborationParticipantPage,
+  readVisibleCollaborationSource,
 } from './collaboration.server.ts'
 import { accountUserExists } from '../account/collaboration.server.ts'
 

@@ -17,7 +17,7 @@ type GroupNotificationBinding = Pick<
 >
 
 export type GroupNotificationSources = {
-  repository(id: string): Promise<GroupNotificationRepository | undefined>
-  bindings(resource: ResourceScope): Promise<GroupNotificationBinding[]>
-  isPresent(binding: Pick<GroupNotificationBinding, 'groupId' | 'capturedAt'>): Promise<boolean>
+  repository: (id: string) => Promise<GroupNotificationRepository | undefined>
+  bindings: (resource: ResourceScope) => Promise<Array<GroupNotificationBinding>>
+  isPresent: (binding: Pick<GroupNotificationBinding, 'groupId' | 'capturedAt'>) => Promise<boolean>
 }

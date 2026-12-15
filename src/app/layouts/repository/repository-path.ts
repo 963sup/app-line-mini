@@ -57,7 +57,7 @@ export function repositoryLocation(
   fragment: string,
 ) {
   const search: Record<string, unknown> = { workspace: undefined, team: undefined }
-  const keep = (...keys: string[]) => {
+  const keep = (...keys: Array<string>) => {
     for (const key of keys) if (Object.hasOwn(raw, key)) search[key] = raw[key]
   }
   switch (section) {
@@ -128,7 +128,11 @@ function publicPath({ username, slug }: Names, section: string, detail: string |
 export function repositoryLinkMask(scope: Scope, { pathname, search, hash }: Location) {
   const prefix = `/repositories/${encodeURIComponent(scope.ownerId)}/${scope.repositoryId}/`
   if (!pathname.startsWith(prefix)) return
-  const [top, child, last, extra] = pathname.slice(prefix.length).replace(/\/$/, '').split('/')
+  const segments = pathname.slice(prefix.length).replace(/\/$/, '').split('/')
+  const top = segments.at(0),
+    child = segments.at(1),
+    last = segments.at(2),
+    extra = segments.at(3)
   if (!top || child === '' || last === '' || extra !== undefined) return
   if (top === 'content') {
     if (!child) return repositoryLocation(scope, 'documents', undefined, search, hash).mask

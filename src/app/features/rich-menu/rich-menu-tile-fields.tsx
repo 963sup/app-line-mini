@@ -13,8 +13,8 @@ import {
 import {
   actionKinds,
   bounds,
-  type Tile,
 } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
+import type { Tile } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid'
 
 /** Uses the registry control surface for editing; the actual LINE artwork is independent. */
 export function RichMenuTileFields({

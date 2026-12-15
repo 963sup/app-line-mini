@@ -1,3 +1,4 @@
+import type { ComponentProps, ReactNode } from 'react'
 import { RepositoryWiki } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
@@ -7,8 +8,8 @@ export function WikiArticlePage({
   renderPage,
   backLink,
 }: { slug: string; version?: number } & {
-  renderPage: import('react').ComponentProps<typeof RepositoryWiki>['renderPage']
-  backLink: import('react').ReactNode
+  renderPage: ComponentProps<typeof RepositoryWiki>['renderPage']
+  backLink: ReactNode
 }) {
   const { subject, repositoryId, canManage, archived } = useRepositoryPageContext()
   return (

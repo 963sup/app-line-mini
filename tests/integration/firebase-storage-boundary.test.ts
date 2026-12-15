@@ -8,7 +8,7 @@ import {
   saveObject,
 } from '../../src/infrastructure/integrations/firebase-admin/storage/objects.server.ts'
 
-test('Storage preserves immutable object bytes, cancellation and explicit failure', async () => {
+void test('Storage preserves immutable object bytes, cancellation and explicit failure', async () => {
   const path = 'provider-verification/' + randomUUID()
   const bytes = new Uint8Array([0, 255, 17, 128])
   await saveObject(path, new File([bytes], 'proof.bin'))
@@ -26,27 +26,29 @@ test('Storage preserves immutable object bytes, cancellation and explicit failur
   await assert.rejects(readObject(path), { message: 'Cloud Storage HTTP 404' })
 })
 
-test('Storage sends one create-only request and never exposes provider error bodies', async (t) => {
+void test('Storage sends one create-only request and never exposes provider error bodies', async (t) => {
   const path = 'provider-verification/' + randomUUID()
   let calls = 0
   let cancelled = false
-  t.mock.method(globalThis, 'fetch', async (input: URL | string, init: RequestInit) => {
-    calls++
-    const url = new URL(input)
-    assert.equal(url.searchParams.get('ifGenerationMatch'), '0')
-    assert.equal(url.searchParams.get('name'), path)
-    assert.equal(init.method, 'POST')
-    assert.equal(init.redirect, 'error')
-    assert.ok(init.signal)
-    return new Response(
-      new ReadableStream({
-        cancel() {
-          cancelled = true
-        },
-      }),
-      { status: 412 },
-    )
-  })
+  t.mock.method(globalThis, 'fetch', (input: URL | string, init: RequestInit) =>
+    Promise.try(() => {
+      calls++
+      const url = new URL(input)
+      assert.equal(url.searchParams.get('ifGenerationMatch'), '0')
+      assert.equal(url.searchParams.get('name'), path)
+      assert.equal(init.method, 'POST')
+      assert.equal(init.redirect, 'error')
+      assert.ok(init.signal)
+      return new Response(
+        new ReadableStream({
+          cancel() {
+            cancelled = true
+          },
+        }),
+        { status: 412 },
+      )
+    }),
+  )
   await assert.rejects(saveObject(path, new File(['proof'], 'proof.txt')), {
     message: 'Cloud Storage HTTP 412',
   })
@@ -54,7 +56,7 @@ test('Storage sends one create-only request and never exposes provider error bod
   assert.equal(cancelled, true)
 })
 
-test('Pinned file reads enforce scope, retain bytes on replay and distinguish missing objects from invalid PDFs', async () => {
+void test('Pinned file reads enforce scope, retain bytes on replay and distinguish missing objects from invalid PDFs', async () => {
   const { adminFirestore } =
     await import('../../src/infrastructure/integrations/firebase-admin/firestore/firestore.server.ts')
   const { writeFileForActor } =

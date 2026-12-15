@@ -2,22 +2,23 @@ import { getLocale } from '@/app/i18n/generated/runtime.js'
 import { OwnProfileStatusDialog, useInterfaceLocale } from '../../features/account/profile'
 import { failureText } from '@/app/feedback/failure-text'
 import * as m from '@/app/i18n/generated/messages.js'
-import { Suspense, useRef, useState, type ReactElement } from 'react'
+import { Suspense, useRef, useState } from 'react'
+import type { ReactElement } from 'react'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
 import { Button } from '@/shadcn/components/ui/button'
 import type { MiniAppAccount } from '../../features/iam'
 import type { useAccountDirectory } from '../../features/account/directory'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSub,
-  DropdownMenuSubTrigger,
-  DropdownMenuSubContent,
-  DropdownMenuSeparator,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
 } from '../../../shadcn/components/ui/dropdown-menu'
 import { SignOutButton } from '../../features/iam/identity'
 

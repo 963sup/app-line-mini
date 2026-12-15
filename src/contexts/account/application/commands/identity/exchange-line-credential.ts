@@ -2,8 +2,8 @@
 export async function exchangeLineCredential(
   credential: string,
   ports: {
-    verify(credential: string): Promise<{ subject: string } | null>
-    tokenForRegisteredSubject(subject: string): Promise<string | undefined>
+    verify: (credential: string) => Promise<{ subject: string } | null>
+    tokenForRegisteredSubject: (subject: string) => Promise<string | undefined>
   },
 ) {
   const actor = await ports.verify(credential)

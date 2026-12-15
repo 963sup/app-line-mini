@@ -1,43 +1,43 @@
 import { RepositoryLink } from './address-navigation'
 import * as m from '@/app/i18n/generated/messages.js'
-import { lazy, Suspense, type ComponentProps, type ReactElement } from 'react'
+import { Suspense, lazy } from 'react'
+import type { ComponentProps, ReactElement } from 'react'
 import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
 import {
   Collapsible,
-  CollapsibleTrigger,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from '../../../shadcn/components/ui/collapsible'
 import { SidebarRepositories } from '../../features/repository/repository'
 import {
-  Receipt,
-  ChevronDown,
-  Wallet,
-  ClipboardCheck,
-  ChartBar,
-  FileText,
   Calculator,
+  ChartBar,
+  ChevronDown,
+  CircleDot,
+  ClipboardCheck,
+  Compass,
+  FileText,
+  FolderGit2,
+  House,
+  LayoutDashboard,
+  MessageSquare,
+  PanelsTopLeft,
+  Receipt,
+  Rss,
+  Wallet,
 } from 'lucide-react'
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuItem,
   SidebarMenuButton,
-  SidebarSeparator,
+  SidebarMenuItem,
   SidebarMenuSub,
-  SidebarMenuSubItem,
   SidebarMenuSubButton,
+  SidebarMenuSubItem,
+  SidebarSeparator,
 } from '../../../shadcn/components/ui/sidebar'
-import {
-  CircleDot,
-  Compass,
-  FolderGit2,
-  House,
-  LayoutDashboard,
-  MessageSquare,
-  Rss,
-  PanelsTopLeft,
-} from 'lucide-react'
+
 const SidebarProjects = lazy(async () => ({
   default: (await import('../../features/project/project')).SidebarProjects,
 }))

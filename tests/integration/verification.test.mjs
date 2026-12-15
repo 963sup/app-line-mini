@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-test('兩個入口共用授權與意圖，架構和回歸驗收可獨立執行', (t) => {
+void test('兩個入口共用授權與意圖，架構和回歸驗收可獨立執行', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'verify-operation-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const local = (path) => fileURLToPath(new URL(path, import.meta.url))

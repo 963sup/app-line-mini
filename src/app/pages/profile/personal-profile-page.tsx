@@ -1,17 +1,16 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { OwnerProjects } from '../../features/project/owner-projects'
-import {
-  ProfileRepositoryOverview,
-  type ProfileRepositoryLinks,
-} from './profile-repository-overview'
-import { Suspense, type ComponentProps, type ReactNode } from 'react'
+import { ProfileRepositoryOverview } from './profile-repository-overview'
+import type { ProfileRepositoryLinks } from './profile-repository-overview'
+import { Suspense } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { LineGroupNotifications } from '../../features/interaction'
 import { SignOutButton } from '../../features/iam/identity'
-import { RepositoryRows, ProfileStars } from '../../features/repository/profile'
+import { ProfileStars, RepositoryRows } from '../../features/repository/profile'
 import {
-  ProfileStatusEditor,
-  PersonalProfile,
   Achievements,
+  PersonalProfile,
+  ProfileStatusEditor,
   PublicProfile,
   useOwnPublicProfile,
 } from '../../features/account/profile-view'

@@ -4,6 +4,6 @@ import { createHash } from 'node:crypto'
  * Callers own namespace, components, normalization and uniqueness; this does not
  * establish authorization or idempotency. Never change this encoding in-place.
  */
-export function stableTupleKey(parts: readonly (string | number | null)[]) {
+export function stableTupleKey(parts: ReadonlyArray<string | number | null>) {
   return createHash('sha256').update(JSON.stringify(parts)).digest('hex')
 }

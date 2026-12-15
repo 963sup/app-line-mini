@@ -1,7 +1,7 @@
 type AccountGovernance = {
   version: number
-  members: readonly string[]
-  directOwners: readonly string[]
+  members: ReadonlyArray<string>
+  directOwners: ReadonlyArray<string>
 }
 
 /** Membership is evaluated against the current roster of the target account. */
@@ -35,8 +35,8 @@ export function evaluateResourceOwnerAccess(
 type EnterpriseRoster = {
   id: string
   kind: 'Enterprise' | 'Organization'
-  members: string[]
-  teams?: { id: string; ownerAccountId: string; members: string[] }[]
+  members: Array<string>
+  teams?: Array<{ id: string; ownerAccountId: string; members: Array<string> }>
 }
 
 /** Only the current enterprise roster and its own teams can supply membership. */
@@ -51,9 +51,9 @@ export function enterpriseMembershipTeams(enterprise: EnterpriseRoster, subject:
 export function effectiveMembership<
   T extends {
     enterpriseId?: string | null
-    linkedTeams?: string[]
-    members: string[]
-    directOwners: string[]
+    linkedTeams?: Array<string>
+    members: Array<string>
+    directOwners: Array<string>
   },
 >(account: T, enterprise?: EnterpriseRoster) {
   if (

@@ -13,7 +13,7 @@ import { contract } from '../../src/contexts/points/contracts/operations/points/
 import { firestoreOwnership } from '../../src/infrastructure/persistence/account/firestore/ownership.server.ts'
 
 /** Exercise source authorization, the public schemas and atomic enterprise ledger against isolated Firestore. */
-test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與歷史隔離', async (t) => {
+void test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與歷史隔離', async (t) => {
   const db = firestoreTest(t)
   const dependencies = pointsDependencies(firestoreUnitOfWork(db))
   const enterpriseId = 'enterprise:' + randomUUID()
@@ -198,7 +198,7 @@ test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與�
 })
 
 /** Original organization hashes and document fields remain byte-for-byte unchanged. */
-test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t) => {
+void test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t) => {
   const db = firestoreTest(t)
   const dependencies = pointsDependencies(firestoreUnitOfWork(db))
   const organizationId = 'organization:' + randomUUID(),
@@ -211,7 +211,8 @@ test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t) => {
   await db
     .doc('accounts/' + enterpriseId)
     .set({ version: 1, members: [userId], directOwners: [userId] })
-  const key = (parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+  const key = (parts: Array<string>) =>
+    createHash('sha256').update(JSON.stringify(parts)).digest('hex')
   const program = db.doc('pointsPrograms/' + key([organizationId]))
   const account = db.doc('pointsAccounts/' + key([organizationId, userId]))
   const original = { organizationId, userId, balance: 17, version: 1 }
@@ -252,7 +253,7 @@ test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t) => {
 })
 
 /** A new transaction between pages must not duplicate or skip an older ledger entry. */
-test('企業帳本以序號分頁，跨來源且新交易不改變較早游標', async (t) => {
+void test('企業帳本以序號分頁，跨來源且新交易不改變較早游標', async (t) => {
   const db = firestoreTest(t)
   const dependencies = pointsDependencies(firestoreUnitOfWork(db))
   const enterpriseId = 'enterprise:' + randomUUID()
@@ -265,7 +266,8 @@ test('企業帳本以序號分頁，跨來源且新交易不改變較早游標',
   await db
     .doc('accounts/' + organizationId)
     .set({ version: 1, enterpriseId, members: [userId], directOwners: [userId] })
-  const key = (parts: string[]) => createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+  const key = (parts: Array<string>) =>
+    createHash('sha256').update(JSON.stringify(parts)).digest('hex')
   const accountId = key([enterpriseId, userId])
   const batch = db.batch()
   batch.create(db.doc('pointsPrograms/' + key([enterpriseId])), {
@@ -334,7 +336,7 @@ test('企業帳本以序號分頁，跨來源且新交易不改變較早游標',
 })
 
 /** The native UoW must roll back the whole operation even after both ledger writes are staged. */
-test('Unit of Work 回滾、失敗傳遞與作用域失效；成功後餘額及交易不可拆分', async (t) => {
+void test('Unit of Work 回滾、失敗傳遞與作用域失效；成功後餘額及交易不可拆分', async (t) => {
   const db = firestoreTest(t)
   const unit = firestoreUnitOfWork(db)
   const dependencies = pointsDependencies(unit)
@@ -402,7 +404,7 @@ test('Unit of Work 回滾、失敗傳遞與作用域失效；成功後餘額及�
 })
 
 /** Concurrency correctness, not a production throughput benchmark. */
-test('多帳戶並行各自提交；同帳戶並行累積且序號連續', async (t) => {
+void test('多帳戶並行各自提交；同帳戶並行累積且序號連續', async (t) => {
   const db = firestoreTest(t)
   const dependencies = pointsDependencies(firestoreUnitOfWork(db))
   const enterpriseId = 'enterprise:' + randomUUID(),

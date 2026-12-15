@@ -3,14 +3,16 @@ import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import {
-  expenseClaimRepositoryAccess,
   expenseClaimAccess,
+  expenseClaimRepositoryAccess,
+  manageExpenseClaim,
   readExpenseClaim,
   submitExpenseClaim,
-  manageExpenseClaim,
-  type ExpenseClaimCommand,
-  type ExpenseClaimReference,
   summarizeApprovedClaims,
+} from '../../../contexts/finance/contracts/application.ts'
+import type {
+  ExpenseClaimCommand,
+  ExpenseClaimReference,
 } from '../../../contexts/finance/contracts/application.ts'
 import {
   adminFirestore,
@@ -69,7 +71,7 @@ export function performExpenseClaim(
 
 export function performExpenseClaimSummary(
   { subject }: Principal,
-  references: readonly ExpenseClaimReference[],
+  references: ReadonlyArray<ExpenseClaimReference>,
   db = adminFirestore(),
 ) {
   return db.runTransaction(

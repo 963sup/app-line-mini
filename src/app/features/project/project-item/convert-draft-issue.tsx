@@ -1,3 +1,4 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -5,6 +6,7 @@ import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { run } from '../../../../routes/functions/project/project-item/convert-draft-issue.functions'
 import { projectKeys } from '../query-keys'
+
 export function ConvertDraftIssue({
   subject,
   ownerId,
@@ -35,7 +37,7 @@ export function ConvertDraftIssue({
       className="grid gap-2"
       onSubmit={(e) => {
         e.preventDefault()
-        mutation.mutate(String(new FormData(e.currentTarget).get('destination')).trim())
+        mutation.mutate(formText(new FormData(e.currentTarget).get('destination')).trim())
       }}
     >
       <label>

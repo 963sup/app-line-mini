@@ -1,15 +1,20 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { repositoryKeys } from '../query-keys'
 import { failureText } from '@/app/feedback/failure-text'
-import type { LabelTarget } from '../../../../contexts/repository/contracts/client.ts'
-import { queryOptions, useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useState, type FormEvent } from 'react'
+import type {
+  Label,
+  LabelTarget,
+  LabelWrite,
+} from '../../../../contexts/repository/contracts/client.ts'
+import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useState } from 'react'
+import type { FormEvent } from 'react'
 import { Input } from '../../../../shadcn/components/ui/input'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { run as read } from '../../../../routes/functions/repository/label/read-labels.functions'
 import { run as write } from '../../../../routes/functions/repository/label/manage-labels.functions'
-import type { LabelWrite } from '../../../../contexts/repository/contracts/client.ts'
-import type { Label } from '../../../../contexts/repository/contracts/client.ts'
+
 type Scope = { subject: string; repositoryId: string }
 const labelsKey = ({ subject, repositoryId }: Scope) =>
   ['repository.labels', subject, repositoryId] as const
@@ -68,7 +73,9 @@ export function RepositoryLabels({
   const shown = target
     ? visible
     : visible.filter((label) =>
-        [label.name, label.description].some((text) => text?.toLocaleLowerCase().includes(term)),
+        [label.name, label.description].some(
+          (text) => typeof text === 'string' && text.toLocaleLowerCase().includes(term),
+        ),
       )
   return (
     <section
@@ -208,9 +215,9 @@ function LabelForm({
       action: current ? 'edit' : 'create',
       id,
       version: current?.version ?? 0,
-      name: String(data.get('name')),
-      color: String(data.get('color')),
-      description: String(data.get('description')),
+      name: formText(data.get('name')),
+      color: formText(data.get('color')),
+      description: formText(data.get('description')),
     })
   }
   return (

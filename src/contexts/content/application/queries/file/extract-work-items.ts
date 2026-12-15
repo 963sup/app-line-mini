@@ -1,13 +1,12 @@
 import { maxFileBytes } from '../../../domain/file/file.ts'
-import {
-  validExtractionSources,
-  type ExtractionSource as Source,
-} from '../../../domain/file/extraction-sources.ts'
-type Items = { items: { name: string; unit: string; quantity: string }[] }
+import { validExtractionSources } from '../../../domain/file/extraction-sources.ts'
+import type { ExtractionSource as Source } from '../../../domain/file/extraction-sources.ts'
+
+type Items = { items: Array<{ name: string; unit: string; quantity: string }> }
 
 /** Preflight the entire batch before any external call. Never publish a partial preview. */
 export async function extractWorkItems(
-  sources: Source[],
+  sources: Array<Source>,
   ports: {
     canWrite: () => Promise<boolean>
     read: (source: Source) => Promise<Uint8Array | undefined>

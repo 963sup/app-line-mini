@@ -2,18 +2,19 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { changeTeamMembership } from '../../../application/commands/membership/change-team-membership.ts'
 
-test('拒絕將帳戶外的使用者加入團隊', async () => {
+void test('拒絕將帳戶外的使用者加入團隊', async () => {
   const result = await changeTeamMembership(
     'owner',
     { action: 'grant', accountId: 'org', expectedVersion: 2, teamId: 'team', userId: 'other' },
     {
-      read: async () => ({
-        version: 2,
-        members: ['owner'],
-        directOwners: ['owner'],
-        teams: [{ id: 'team', name: '研發', ownerAccountId: 'org', members: [] }],
-      }),
-      save: async () => assert.fail('未授權的變更不可寫入'),
+      read: () =>
+        Promise.resolve({
+          version: 2,
+          members: ['owner'],
+          directOwners: ['owner'],
+          teams: [{ id: 'team', name: '研發', ownerAccountId: 'org', members: [] }],
+        }),
+      save: () => Promise.try(() => assert.fail('未授權的變更不可寫入')),
     },
   )
   assert.equal(result.status, 'invalid')

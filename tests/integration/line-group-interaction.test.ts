@@ -13,7 +13,7 @@ import type { LineBindingInput } from '../../src/contexts/account/contracts/appl
 import { mockSubject } from '../../mocks/config/mock-values.ts'
 import { firestoreTest } from '../support/firestore.ts'
 
-test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動、回覆與追溯紀錄', async (t) => {
+void test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動、回覆與追溯紀錄', async (t) => {
   const db = firestoreTest(t)
   const bus = firestoreEventBus(db, [])
   const store = lineGroupBindings(db)
@@ -72,7 +72,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
         timestamp,
         replyToken: eventId,
       },
-      { identity: async () => (subject ? { subject } : undefined), db, events: bus },
+      { identity: () => Promise.resolve(subject ? { subject } : undefined), db, events: bus },
     )
   const audit = async () =>
     (await db.collection('lineGroupInteractions').get()).docs.map((doc) => doc.data())
@@ -85,14 +85,12 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
   await send('簽到 ' + first.id, anotherGroup)
   await settings({ action: 'set-state', resource: first, groupId, enabled: false })
   await send('簽到 ' + first.id)
-  assert.deepEqual((await audit()).map((row) => row.result).sort(), [
-    'ambiguous',
-    'disabled',
-    'forbidden',
-    'unauthenticated',
-    'unbound',
-    'unbound',
-  ])
+  assert.deepEqual(
+    (await audit())
+      .map((row) => row.result)
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+    ['ambiguous', 'disabled', 'forbidden', 'unauthenticated', 'unbound', 'unbound'],
+  )
   assert.equal((await activity(first.id).get()).size, 0)
   assert.equal((await activity(second.id).get()).size, 0)
 
@@ -142,7 +140,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
         timestamp: Date.now(),
         replyToken: failedEvent,
       },
-      { identity: async () => ({ subject: actor }), db, events: failingBus },
+      { identity: () => Promise.resolve({ subject: actor }), db, events: failingBus },
     ),
     /injected event publication failure/,
   )
@@ -153,14 +151,16 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
   // Force a real Firestore create-precondition failure after the source and audit writes
   // have both been staged. Only the fixture's pre-existing reply may remain.
   const collisionEvent = randomUUID()
-  const collisionJob = await db.runTransaction(async (tx) =>
-    openInbox(db).stageReply(
-      tx,
-      'bot',
-      collisionEvent,
-      'token',
-      { type: 'text', text: 'Existing reply' },
-      Date.now(),
+  const collisionJob = await db.runTransaction((tx) =>
+    Promise.try(() =>
+      openInbox(db).stageReply(
+        tx,
+        'bot',
+        collisionEvent,
+        'token',
+        { type: 'text', text: 'Existing reply' },
+        Date.now(),
+      ),
     ),
   )
   const job = db.doc('lineJobs/' + collisionJob)
@@ -178,7 +178,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
     send('簽到 ' + first.id, groupId, actor, eventId),
   ])
   const inbox = openInbox(db)
-  const sent: string[] = []
+  const sent: Array<string> = []
   const replyId = results.find((id) => id !== undefined)
   assert.ok(replyId)
   assert.equal(results.filter(Boolean).length, 1)
@@ -193,13 +193,13 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
   assert.deepEqual(
     (await audit())
       .filter((row) => row.eventId === eventId)
-      .map(({ subject, resource, capability, action, result, groupId }) => ({
+      .map(({ subject, resource, capability, action, result, groupId: itemGroupId }) => ({
         subject,
         resource,
         capability,
         action,
         result,
-        groupId,
+        groupId: itemGroupId,
       })),
     [
       {
@@ -233,9 +233,9 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
   assert.equal((await activity(second.id).get()).size, 0)
 
   async function expectDenied(targetId: string, status: string) {
-    const eventId = randomUUID()
-    await send('簽到 ' + targetId, groupId, actor, eventId)
-    assert.equal((await audit()).find((row) => row.eventId === eventId)?.result, status)
+    const currentEventId = randomUUID()
+    await send('簽到 ' + targetId, groupId, actor, currentEventId)
+    assert.equal((await audit()).find((row) => row.eventId === currentEventId)?.result, status)
     assert.equal((await activity(first.id).get()).size, 1)
     assert.equal((await activity(second.id).get()).size, 0)
   }
@@ -269,7 +269,7 @@ test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次活動
   assert.equal((await audit()).filter((row) => row.result === 'ok').length, 2)
 })
 
-test('Project 管理權、配對世代與能力隔離', async (t) => {
+void test('Project 管理權、配對世代與能力隔離', async (t) => {
   const db = firestoreTest(t)
   const resource = { kind: 'Project', id: 'project' } as const
   const ref = db.doc('projects/project')

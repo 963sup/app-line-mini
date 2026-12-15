@@ -1,4 +1,5 @@
-import { getLocale, setLocale, type Locale } from './generated/runtime.js'
+import { getLocale, setLocale } from './generated/runtime.js'
+import type { Locale } from './generated/runtime.js'
 
 const explicitChoice = 'APP_LOCALE_EXPLICIT'
 

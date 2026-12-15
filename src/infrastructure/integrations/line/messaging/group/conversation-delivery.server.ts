@@ -3,7 +3,8 @@ import { lineMessage } from '../messages/locale.ts'
 import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
 import { acceptedLineRetry, lineRetryWindowMs } from '../delivery/retry-protocol.server.ts'
 import type { ConversationSummary } from '../../../../../contexts/content/contracts/index.ts'
-import { deliveryRetryKey, deliveryOutbox } from '../delivery/outbox.server.ts'
+import type { deliveryOutbox } from '../delivery/outbox.server.ts'
+import { deliveryRetryKey } from '../delivery/outbox.server.ts'
 
 /** 摘要只推送給已通過授權的 LINE 使用者，群組回覆不得附上本文。 */
 export async function deliverConversationSummary(
@@ -58,7 +59,7 @@ export function conversationDigestPush(
   from: number,
   slot: number,
   summary: ConversationSummary | null,
-  outstanding: { title: string; date?: string | null }[],
+  outstanding: Array<{ title: string; date?: string | null }>,
   locale: InterfaceLocale = 'zh-TW',
 ) {
   const header =
@@ -93,7 +94,7 @@ export function conversationDigestPush(
       sections.push(item.title + ('date' in item && item.date ? ' · ' + item.date : ''))
   }
   // 依完整段落拆訊息，保留引用；五個有限長度主題及五筆事項可在五則內交付。
-  const messages: { type: 'text'; text: string }[] = []
+  const messages: Array<{ type: 'text'; text: string }> = []
   for (const section of sections) {
     const last = messages.at(-1)
     if (last && last.text.length + section.length < 5000) last.text += '\n' + section

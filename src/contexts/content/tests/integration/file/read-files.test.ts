@@ -6,7 +6,7 @@ import { firestoreFiles } from '../../../../../bootstrap/dependencies/content/fi
 import { firestoreRepositories } from '../../../../../bootstrap/dependencies/repository/firestore/repository.server.ts'
 import { readFiles } from '../../../application/queries/file/read-files.ts'
 
-test('File 讀取只返回來源庫可讀的資料，撤權後清單及版本均不可讀', async (t) => {
+void test('File 讀取只返回來源庫可讀的資料，撤權後清單及版本均不可讀', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:test')
   await account.set({ version: 1, members: ['owner', 'member'], directOwners: ['owner'] })

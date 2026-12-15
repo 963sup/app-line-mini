@@ -43,7 +43,7 @@ export async function readStructuredOutput(response: Response): Promise<unknown>
     }),
     await response.json(),
   )
-  const fragments: string[] = []
+  const fragments: Array<string> = []
   for (const item of output) {
     for (const part of item.content ?? []) {
       if (part.type !== 'output_text' || !part.text)

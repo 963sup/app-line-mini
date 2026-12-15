@@ -51,10 +51,10 @@ const legacySave = v.pipe(
     accountId,
     saved: v.boolean(),
   }),
-  v.transform(({ subject, accountId, saved }) => ({
+  v.transform(({ subject: inputSubject, accountId: inputAccountId, saved }) => ({
     action: saved ? ('bookmark' as const) : ('removeBookmark' as const),
-    subject,
-    accountId,
+    subject: inputSubject,
+    accountId: inputAccountId,
   })),
 )
 export const schema = v.union([named, legacySave])

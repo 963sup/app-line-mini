@@ -2,8 +2,8 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import type { ChangeRequest } from '../../../../contexts/repository/contracts/operations/insights/await-change.contract.ts'
 import {
   adminFirestore,
-  readFirestoreSnapshot,
   firestoreTransaction,
+  readFirestoreSnapshot,
 } from '../../../../infrastructure/index.server.ts'
 import { awaitChange } from '../../../../infrastructure/persistence/firestore/await-change.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'

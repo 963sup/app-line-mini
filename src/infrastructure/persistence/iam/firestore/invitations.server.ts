@@ -1,38 +1,41 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { AccountOwnershipFacts } from '../../../../contexts/account/contracts/index.ts'
-import type { InvitationTransaction } from '../../../../contexts/iam/contracts/persistence.ts'
-type InvitationSources = {
-  accountUserExists(scope: TransactionScope, uid: string): Promise<boolean>
-  joinInvitedAccount(
-    scope: TransactionScope,
-    ownerId: string,
-    uid: string,
-    version: number,
-  ): Promise<boolean>
-  publishAccountAccessChange(scope: TransactionScope, uid: string): void
-  readAccountOwnership(
-    ownerId: string,
-    scope: TransactionScope,
-  ): Promise<AccountOwnershipFacts | undefined>
-  affiliatedOrganizations(scope: TransactionScope, id: string): Promise<string[]>
-}
+import {
+  hasInvitationAuthority,
+  invitationState,
+  mayManageOwners,
+} from '../../../../contexts/iam/contracts/persistence.ts'
+import type {
+  AccessInvitation,
+  InvitationRepositories,
+  InvitationTarget,
+  InvitationTransaction,
+} from '../../../../contexts/iam/contracts/persistence.ts'
 import { createHash } from 'node:crypto'
 import type { Firestore } from 'firebase-admin/firestore'
 import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import type { InvitationRepositories } from '../../../../contexts/iam/contracts/persistence.ts'
-import { mayManageOwners } from '../../../../contexts/iam/contracts/persistence.ts'
-import {
-  invitationState,
-  hasInvitationAuthority,
-  type AccessInvitation,
-  type InvitationTarget,
-} from '../../../../contexts/iam/contracts/persistence.ts'
 import type {
   InvitationCommand,
   InvitationQuery,
 } from '../../../../contexts/iam/contracts/index.ts'
+
+type InvitationSources = {
+  accountUserExists: (scope: TransactionScope, uid: string) => Promise<boolean>
+  joinInvitedAccount: (
+    scope: TransactionScope,
+    ownerId: string,
+    uid: string,
+    version: number,
+  ) => Promise<boolean>
+  publishAccountAccessChange: (scope: TransactionScope, uid: string) => void
+  readAccountOwnership: (
+    ownerId: string,
+    scope: TransactionScope,
+  ) => Promise<AccountOwnershipFacts | undefined>
+  affiliatedOrganizations: (scope: TransactionScope, id: string) => Promise<Array<string>>
+}
 
 /** Expose current invitation and transaction ports to the owning Application command. */
 export function firestoreInvitations(
@@ -75,7 +78,7 @@ export function firestoreInvitations(
   const invitations = db.collection('accessInvitations')
   function command<T>(
     subject: string,
-    command: InvitationCommand,
+    inputCommand: InvitationCommand,
     apply: (
       subject: string,
       command: InvitationCommand,
@@ -88,20 +91,20 @@ export function firestoreInvitations(
       withFirestoreTransactionScope(db, tx, async (scope) => {
         const now = Date.now()
         const key =
-          command.action === 'send'
+          inputCommand.action === 'send'
             ? stableTupleKey([
-                command.target.ownerId,
-                command.target.repositoryId ?? null,
-                command.uid,
+                inputCommand.target.ownerId,
+                inputCommand.target.repositoryId ?? null,
+                inputCommand.uid,
               ])
-            : 'token' in command
+            : 'token' in inputCommand
               ? createHash('sha256')
-                  .update('repository-invitation:' + command.token)
+                  .update('repository-invitation:' + inputCommand.token)
                   .digest('hex')
-              : command.id
+              : inputCommand.id
         const ref = invitations.doc(key)
         const current = (await tx.get(ref)).data() as AccessInvitation | undefined
-        return apply(subject, command, current, now, {
+        return apply(subject, inputCommand, current, now, {
           authority: (actor, target) => authority(scope, actor, target),
           userExists: (uid) => accountUserExists(scope, uid),
           usedAttempt: async (attempt) =>
@@ -131,20 +134,20 @@ export function firestoreInvitations(
       }),
     )
   }
-  function query(subject: string, query: InvitationQuery) {
+  function query(subject: string, inputQuery: InvitationQuery) {
     return runFirestoreTransaction(
       db,
       (tx) =>
         withFirestoreTransactionScope(db, tx, async (scope) => {
-          const rows: {
+          const rows: Array<{
             id: string
             invitation: AccessInvitation
             canAccept: boolean
             targetName?: string
-          }[] = []
+          }> = []
           const outsiders = new Map<
             string,
-            { ownerId: string; repositoryId: string; canManage: boolean }[]
+            Array<{ ownerId: string; repositoryId: string; canManage: boolean }>
           >()
           async function collect(field: 'uid' | 'ownerId', id: string, repositoryId?: string) {
             const docs = await tx.get(invitations.where(field, '==', id))
@@ -161,10 +164,7 @@ export function firestoreInvitations(
                 (await accountUserExists(scope, invitation.uid))
               rows.push({
                 canAccept,
-                ...(canAccept &&
-                currentAuthority &&
-                'name' in currentAuthority &&
-                currentAuthority.name
+                ...(canAccept && currentAuthority.name
                   ? { targetName: currentAuthority.name }
                   : {}),
                 id: doc.id,
@@ -172,9 +172,9 @@ export function firestoreInvitations(
               })
             }
           }
-          if (query.view === 'inbox') await collect('uid', subject)
+          if (inputQuery.view === 'inbox') await collect('uid', subject)
           else {
-            const { target } = query
+            const { target } = inputQuery
             if (!(await authority(scope, subject, target))) return { status: 'forbidden' } as const
             const ids = [target.ownerId]
             if (!target.repositoryId && target.ownerId.startsWith('enterprise:'))
@@ -187,20 +187,20 @@ export function firestoreInvitations(
               for (const repo of await repositories.repositoryDirectCollaborators(scope, ownerId)) {
                 for (const uid of repo.collaborators) {
                   if (org.members.includes(uid)) continue
-                  const sources = outsiders.get(uid) ?? []
-                  sources.push({
+                  const currentSources = outsiders.get(uid) ?? []
+                  currentSources.push({
                     ownerId,
                     repositoryId: repo.repositoryId,
                     canManage: mayManageOwners(subject, org),
                   })
-                  outsiders.set(uid, sources)
+                  outsiders.set(uid, currentSources)
                 }
               }
             }
           }
           const outside = await Promise.all(
-            [...outsiders].map(async ([uid, sources]) =>
-              (await accountUserExists(scope, uid)) ? [{ uid, sources }] : [],
+            [...outsiders].map(async ([uid, itemSources]) =>
+              (await accountUserExists(scope, uid)) ? [{ uid, sources: itemSources }] : [],
             ),
           )
           return {

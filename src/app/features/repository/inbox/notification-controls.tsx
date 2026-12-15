@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ChevronDown, Trash2 } from 'lucide-react'
 import { failureText } from '@/app/feedback/failure-text'
@@ -36,7 +37,7 @@ type Preset = Pick<NotificationFilters, 'repository' | 'term' | 'unread' | 'sort
   id: string
   name: string
 }
-type Preferences = { sort: InboxSort; group: InboxGroup; presets: Preset[] }
+type Preferences = { sort: InboxSort; group: InboxGroup; presets: Array<Preset> }
 type RepositoryCount = NotificationRepository & { count: number }
 const defaults: Preferences = { sort: 'newest', group: 'date', presets: [] }
 
@@ -50,10 +51,15 @@ function readSettings(key: string): Preferences {
     presets: Array.isArray(presets)
       ? presets.flatMap((item: unknown) => {
           if (!item || typeof item !== 'object') return []
-          const { id, name, repository, term, unread, sort, group } = item as Record<
-            string,
-            unknown
-          >
+          const {
+            id,
+            name,
+            repository,
+            term,
+            unread,
+            sort: inputSort,
+            group: inputGroup,
+          } = item as Record<string, unknown>
           if (typeof id !== 'string' || typeof name !== 'string') return []
           return [
             {
@@ -62,8 +68,8 @@ function readSettings(key: string): Preferences {
               repository: typeof repository === 'string' ? repository : undefined,
               term: typeof term === 'string' ? term : undefined,
               unread: unread === true ? (true as const) : undefined,
-              sort: sort === 'oldest' ? ('oldest' as const) : ('newest' as const),
-              group: group === 'repository' ? ('repository' as const) : ('date' as const),
+              sort: inputSort === 'oldest' ? ('oldest' as const) : ('newest' as const),
+              group: inputGroup === 'repository' ? ('repository' as const) : ('date' as const),
             },
           ]
         })
@@ -109,7 +115,7 @@ export function NotificationSidebar({
   onFilters,
   navigation,
 }: {
-  repositories: RepositoryCount[]
+  repositories: Array<RepositoryCount>
   repositoryError?: string
   loading: boolean
   filters: NotificationFilters
@@ -129,7 +135,7 @@ export function NotificationSidebar({
     <aside className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-2">
         <h2 className="text-sm font-medium text-muted-foreground">Filters</h2>
-        {preferences.presets.map(({ id, name, ...preset }) => (
+        {preferences.presets.map(({ id, name: itemName, ...preset }) => (
           <div className="flex items-center gap-1" key={id}>
             <Button
               className="min-w-0 flex-1 justify-start"
@@ -142,12 +148,12 @@ export function NotificationSidebar({
                 })
               }
             >
-              <span className="truncate">{name}</span>
+              <span className="truncate">{itemName}</span>
             </Button>
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label={m.delete_filter_named({ name })}
+              aria-label={m.delete_filter_named({ name: itemName })}
               onClick={() =>
                 save({
                   ...preferences,
@@ -310,7 +316,7 @@ export function RepositorySelect({
   value,
   onChange,
 }: {
-  repositories: NotificationRepository[]
+  repositories: Array<NotificationRepository>
   value: string
   onChange: (value: string) => void
 }) {

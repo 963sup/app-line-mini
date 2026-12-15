@@ -11,9 +11,9 @@ type InvitationAuthority = {
   archived: boolean
 }
 export type InvitationTransaction = {
-  authority(subject: string, target: InvitationTarget): Promise<InvitationAuthority | undefined>
-  userExists(uid: string): Promise<boolean>
-  usedAttempt(attempt: string): Promise<boolean>
-  record(invitation: AccessInvitation, previous?: AccessInvitation): void
-  grant(invitation: AccessInvitation, version: number): Promise<boolean>
+  authority: (subject: string, target: InvitationTarget) => Promise<InvitationAuthority | undefined>
+  userExists: (uid: string) => Promise<boolean>
+  usedAttempt: (attempt: string) => Promise<boolean>
+  record: (invitation: AccessInvitation, previous?: AccessInvitation) => void
+  grant: (invitation: AccessInvitation, version: number) => Promise<boolean>
 }

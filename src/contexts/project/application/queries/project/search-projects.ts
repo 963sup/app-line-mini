@@ -1,4 +1,5 @@
 import { matching } from '../../../../../core/query/title.ts'
+
 export async function searchProjects(
   subject: string,
   term: string,
@@ -6,7 +7,7 @@ export async function searchProjects(
   read: (
     ownerId: string,
     subject: string,
-  ) => Promise<{ id: string; ownerId: string; title: string; number: number }[]>,
+  ) => Promise<Array<{ id: string; ownerId: string; title: string; number: number }>>,
 ) {
   let projects: Array<{
     id: string

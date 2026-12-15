@@ -1,7 +1,7 @@
 /** @publicServerContract */
 import {
-  readRegisteredLineBinding,
   readIdentityProfile,
+  readRegisteredLineBinding,
   registerVerifiedLineIdentity,
 } from '../../../infrastructure/persistence/account/firestore/line-identity.server.ts'
 import { firebaseSessionPrincipal } from './identity/firebase-session.server.ts'

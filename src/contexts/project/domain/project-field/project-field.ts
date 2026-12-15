@@ -2,6 +2,10 @@ import { calendarDayTimestamp, isCalendarDay } from '../../../../core/time/calen
 
 export type ProjectFieldKind = 'text' | 'number' | 'date' | 'single-select' | 'iteration'
 
+function isStatusRole(role: unknown) {
+  return role === 'status'
+}
+
 export interface ProjectField {
   id: string
   name: string
@@ -9,7 +13,7 @@ export interface ProjectField {
   role?: 'status'
   /** Applied once, when a new Item is created or included. */
   defaultOptionId?: string | null
-  options: { id: string; name: string; startOn?: string; endOn?: string }[]
+  options: Array<{ id: string; name: string; startOn?: string; endOn?: string }>
   /** Absent on legacy definitions, whose initial revision is zero. */
   version?: number
 }
@@ -55,7 +59,7 @@ function validPeriods(field: ProjectField) {
       isCalendarDay(period.startOn) &&
       isCalendarDay(period.endOn) &&
       period.startOn <= period.endOn &&
-      (index === 0 || periods[index - 1]!.endOn! < period.startOn),
+      (index === 0 || periods[index - 1].endOn! < period.startOn),
   )
 }
 
@@ -63,7 +67,7 @@ function validPeriods(field: ProjectField) {
 export function validProjectField(field: ProjectField) {
   const names = field.options.map((option) => option.name.toLowerCase())
   return (
-    (field.role === undefined || (field.role === 'status' && field.kind === 'single-select')) &&
+    (field.role === undefined || (field.kind === 'single-select' && isStatusRole(field.role))) &&
     /^[a-z0-9-]{1,128}$/i.test(field.id) &&
     field.name.trim() === field.name &&
     field.name.length > 0 &&
@@ -104,7 +108,10 @@ export function validFieldValue(field: ProjectField, value: ProjectFieldValue['v
 }
 
 /** A retired field keeps its identity so delayed create/value commands cannot resurrect it. */
-export type ProjectFieldDefinition = ProjectField & { retired?: true; retiredOptionIds?: string[] }
+export type ProjectFieldDefinition = ProjectField & {
+  retired?: true
+  retiredOptionIds?: Array<string>
+}
 
 export type FieldDefinitionChange =
   | {
@@ -113,7 +120,7 @@ export type FieldDefinitionChange =
       options: ProjectField['options']
       expectedVersion: number
       defaultOptionId?: string | null
-      removeOptionIds?: string[]
+      removeOptionIds?: Array<string>
     }
   | { action: 'delete'; expectedVersion: number }
 
@@ -170,7 +177,9 @@ export function changeFieldDefinition(
 }
 
 /** Default values are captured once; definition edits never backfill existing Items. */
-export function initialFieldValues(fields: readonly ProjectFieldDefinition[]): ProjectFieldValue[] {
+export function initialFieldValues(
+  fields: ReadonlyArray<ProjectFieldDefinition>,
+): Array<ProjectFieldValue> {
   return fields.flatMap((field) =>
     !field.retired && field.defaultOptionId && validFieldValue(field, field.defaultOptionId)
       ? [{ fieldId: field.id, value: field.defaultOptionId, version: 1 }]
@@ -180,9 +189,9 @@ export function initialFieldValues(fields: readonly ProjectFieldDefinition[]): P
 
 /** Retired option references become unset without losing the item's version or reusing option IDs. */
 export function projectFieldValues(
-  fields: readonly ProjectField[],
-  values: readonly ProjectFieldValue[],
-): ProjectFieldValue[] {
+  fields: ReadonlyArray<ProjectField>,
+  values: ReadonlyArray<ProjectFieldValue>,
+): Array<ProjectFieldValue> {
   const definitions = new Map(fields.map((field) => [field.id, field]))
   return values.flatMap((value) => {
     const field = definitions.get(value.fieldId)
@@ -194,7 +203,7 @@ export function projectFieldValues(
 export function generateIterationOptions(
   startOn: string,
   durationDays: number,
-  ids: readonly string[],
+  ids: ReadonlyArray<string>,
   firstNumber = 1,
 ): ProjectField['options'] {
   const start = calendarDayTimestamp(startOn)

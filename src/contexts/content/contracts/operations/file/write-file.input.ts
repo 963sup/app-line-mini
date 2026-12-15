@@ -26,10 +26,7 @@ export function parseWriteFileInput(data: unknown) {
       file,
       ...resourceFields(input, ['title']),
     }
-  const expectedVersion =
-    input && typeof input === 'object' && 'expectedVersion' in input
-      ? Number(input.expectedVersion)
-      : undefined
+  const expectedVersion = 'expectedVersion' in input ? Number(input.expectedVersion) : undefined
   if (
     action !== 'revise' ||
     typeof expectedVersion !== 'number' ||

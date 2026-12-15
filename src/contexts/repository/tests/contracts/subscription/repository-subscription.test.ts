@@ -6,7 +6,7 @@ import { contract as set } from '../../../contracts/operations/subscription/set-
 
 const scope = { subject: 'owner', repositoryId: 'repository' }
 
-test('subscription operations require both a subject and a valid repository ID', () => {
+void test('subscription operations require both a subject and a valid repository ID', () => {
   for (const input of [
     { repositoryId: scope.repositoryId },
     { subject: scope.subject },
@@ -20,7 +20,7 @@ test('subscription operations require both a subject and a valid repository ID',
   assert.deepEqual(v.parse(read.input, scope), scope)
 })
 
-test('setting a subscription requires an explicit boolean', () => {
+void test('setting a subscription requires an explicit boolean', () => {
   assert.equal(v.safeParse(set.input, scope).success, false)
   assert.equal(v.safeParse(set.input, { ...scope, watching: 'false' }).success, false)
   for (const watching of [true, false]) {
@@ -29,7 +29,7 @@ test('setting a subscription requires an explicit boolean', () => {
   }
 })
 
-test('Watch modes preserve explicit scope and reject ambiguous or unsupported input', () => {
+void test('Watch modes preserve explicit scope and reject ambiguous or unsupported input', () => {
   for (const policy of [
     { mode: 'participating' },
     { mode: 'all' },

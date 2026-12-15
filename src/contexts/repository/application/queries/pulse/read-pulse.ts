@@ -10,7 +10,7 @@ export async function readPulse(
   access:
     | { canRead: boolean; ownerId: string; organizationMember: boolean; owner: boolean }
     | undefined,
-  readEvents: (from: number, until: number) => Promise<RepositoryEvent[]>,
+  readEvents: (from: number, until: number) => Promise<Array<RepositoryEvent>>,
 ) {
   if (!access?.canRead) return { status: 'not-found' } as const
   const { from, until } = pulseWindow(days, now)

@@ -9,11 +9,11 @@ export const lineCapabilities = {
     label: 'Issue 關閉通知',
     kinds: ['Repository'],
   },
-} as const satisfies Record<string, { label: string; kinds: readonly ResourceScope['kind'][] }>
+} as const satisfies Record<string, { label: string; kinds: ReadonlyArray<ResourceScope['kind']> }>
 
 export type LineCapability = keyof typeof lineCapabilities
-export function capabilitiesFor(kind: ResourceScope['kind']): LineCapability[] {
-  return (Object.keys(lineCapabilities) as LineCapability[]).filter((id) =>
-    (lineCapabilities[id].kinds as readonly ResourceScope['kind'][]).includes(kind),
+export function capabilitiesFor(kind: ResourceScope['kind']): Array<LineCapability> {
+  return (Object.keys(lineCapabilities) as Array<LineCapability>).filter((id) =>
+    (lineCapabilities[id].kinds as ReadonlyArray<ResourceScope['kind']>).includes(kind),
   )
 }

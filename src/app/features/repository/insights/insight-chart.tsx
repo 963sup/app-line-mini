@@ -7,12 +7,12 @@ import { Switch } from '@/shadcn/components/ui/switch'
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
   DialogTrigger,
 } from '@/shadcn/components/ui/dialog'
-import { text, areaY, barY, defineChart, group, lineY, ruleX, ruleY } from '@tanstack/charts'
+import { areaY, barY, defineChart, group, lineY, ruleX, ruleY, text } from '@tanstack/charts'
 import { Chart } from '@tanstack/charts/react'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
@@ -86,8 +86,8 @@ export function InsightChart({
   onSelect,
 }: {
   title: string
-  rows: readonly InsightRow[]
-  series: readonly InsightSeries[]
+  rows: ReadonlyArray<InsightRow>
+  series: ReadonlyArray<InsightSeries>
   kind?: 'bar' | 'line' | 'area'
   compact?: boolean
   diverging?: boolean
@@ -124,7 +124,7 @@ export function InsightChart({
       /* Storage is optional. */
     }
   }
-  const [hidden, setHidden] = useState<string[]>([])
+  const [hidden, setHidden] = useState<Array<string>>([])
   const [tableOpen, setTableOpen] = useState(false)
   const visible = series.filter((item) => !hidden.includes(item.key))
   const lo = zoomed ? first : 0

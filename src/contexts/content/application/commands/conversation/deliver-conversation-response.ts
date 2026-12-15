@@ -4,9 +4,9 @@ import type { ConversationSummary } from '../../../domain/conversation/conversat
 export async function deliverConversationResponse(
   userId: string | undefined,
   ports: {
-    subjectFor(userId: string): Promise<string | undefined>
-    read(subject: string): Promise<ConversationSummary | null | undefined>
-    deliver(userId: string, summary: ConversationSummary | null | undefined): Promise<boolean>
+    subjectFor: (userId: string) => Promise<string | undefined>
+    read: (subject: string) => Promise<ConversationSummary | null | undefined>
+    deliver: (userId: string, summary: ConversationSummary | null | undefined) => Promise<boolean>
   },
 ) {
   if (!userId) return false

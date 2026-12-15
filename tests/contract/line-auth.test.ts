@@ -10,7 +10,7 @@ import { lineEntries, resolveLineEntry } from '../../src/environments/line.ts'
 import { miniAppUrl } from '../../src/infrastructure/integrations/line/index.ts'
 import { openCurrentMiniApp } from '../../src/infrastructure/integrations/line/mini-app/sharing.ts'
 
-test('公開 LINE 入口選擇對應 LIFF ID、Channel 與連結', () => {
+void test('公開 LINE 入口選擇對應 LIFF ID、Channel 與連結', () => {
   assert.equal(resolveLineEntry(null), 'miniApp')
   assert.equal(resolveLineEntry('unknown'), 'miniApp')
   assert.equal(miniAppUrl(), 'https://miniapp.line.me/' + lineEntries.miniApp.liffId)
@@ -23,7 +23,7 @@ test('公開 LINE 入口選擇對應 LIFF ID、Channel 與連結', () => {
   assert.notEqual(lineEntries.miniApp.channelId, lineEntries.full.channelId)
 })
 
-test('重新開啟官方入口保留目的地及邀請片段，不轉送舊 LINE 憑證', () => {
+void test('重新開啟官方入口保留目的地及邀請片段，不轉送舊 LINE 憑證', () => {
   const invite = 'a'.repeat(64)
   const target = new URL(
     openCurrentMiniApp({
@@ -50,14 +50,14 @@ test('重新開啟官方入口保留目的地及邀請片段，不轉送舊 LINE
   )
 })
 
-test('token parser 只傳回憑證', () => {
+void test('token parser 只傳回憑證', () => {
   assert.throws(() => parseLineTokenExchangeInput(null))
   assert.throws(() => parseLineTokenExchangeInput({ idToken: ' ' }))
   assert.throws(() => parseLineTokenExchangeInput({ idToken: 'x'.repeat(8193) }))
   assert.deepEqual(parseLineTokenExchangeInput({ idToken: 'x', owner: 'other' }), { idToken: 'x' })
 })
 
-test('以對應 channel 驗證 token，拒絕錯誤 issuer、audience、期限與 subject', async (t) => {
+void test('以對應 channel 驗證 token，拒絕錯誤 issuer、audience、期限與 subject', async (t) => {
   const claims = {
     sub: 'alice',
     name: '甲',
@@ -100,7 +100,7 @@ test('以對應 channel 驗證 token，拒絕錯誤 issuer、audience、期限�
   await assert.rejects(verify('opaque'))
 })
 
-test('LINE entry preserves a public username deep link without carrying old credentials', () => {
+void test('LINE entry preserves a public username deep link without carrying old credentials', () => {
   const url = new URL(
     openCurrentMiniApp({
       pathname: '/ming-wang',

@@ -4,18 +4,16 @@ import * as v from 'valibot'
 import { firestoreTest } from '../support/firestore.ts'
 import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
-  sourceReminderForActor,
   processDueSourceReminders,
+  sourceReminderForActor,
 } from '../../src/bootstrap/operations/account/reminder/source-reminder.server.ts'
-import {
-  contract,
-  type SourceReminderInput,
-} from '../../src/contexts/account/contracts/operations/reminder/source-reminder.contract.ts'
+import { contract } from '../../src/contexts/account/contracts/operations/reminder/source-reminder.contract.ts'
+import type { SourceReminderInput } from '../../src/contexts/account/contracts/operations/reminder/source-reminder.contract.ts'
 
 const day = 86_400_000
 const now = Date.parse('2027-01-14T03:00:00Z')
 
-test('source deadline reminders: personal subscription, current dates, idempotent delivery and revocation', async (t) => {
+void test('source deadline reminders: personal subscription, current dates, idempotent delivery and revocation', async (t) => {
   const db = firestoreTest(t)
   const work = firestoreUnitOfWork(db)
   const milestone = { kind: 'milestone', repositoryId: 'r', milestoneId: 'm' } as const
@@ -45,7 +43,8 @@ test('source deadline reminders: personal subscription, current dates, idempoten
   const get = async (subject: string) => {
     const result = await run({ action: 'read', subject, target: milestone })
     assert.equal(result.status, 'ok')
-    assert.ok(result.status === 'ok' && result.rows[0])
+    assert.equal(result.status, 'ok')
+    assert.ok(result.rows.at(0))
     return result.rows[0]
   }
   assert.equal((await run({ subject: 'x', action: 'read', target: milestone })).status, 'not-found')
@@ -77,8 +76,8 @@ test('source deadline reminders: personal subscription, current dates, idempoten
         subject: 'u',
         target: milestone,
         version: first.version,
-        dueOn: first.delivery!.dueOn,
-        deliveredAt: first.delivery!.deliveredAt,
+        dueOn: first.delivery.dueOn,
+        deliveredAt: first.delivery.deliveredAt,
       })
     ).status,
     'ok',
@@ -114,7 +113,7 @@ test('source deadline reminders: personal subscription, current dates, idempoten
   assert.equal((await get('u')).enabled, false)
 })
 
-test('project date reminder is scoped to the exact item and field and stops after source closure or revocation', async (t) => {
+void test('project date reminder is scoped to the exact item and field and stops after source closure or revocation', async (t) => {
   const db = firestoreTest(t),
     work = firestoreUnitOfWork(db)
   const target = { kind: 'project-date', projectId: 'p', itemId: 'i', fieldId: 'due' } as const
@@ -185,7 +184,7 @@ test('project date reminder is scoped to the exact item and field and stops afte
   assert.deepEqual(await run({ action: 'list', subject: 'u' }), { status: 'ok', rows: [] })
   assert.equal(await processDueSourceReminders(db, now + day), 0)
   const record = (await db.collection('sourceReminderSubscriptions').get()).docs[0]
-  assert.equal(record?.get('enabled'), false)
-  assert.equal(record?.get('delivery'), null)
+  assert.equal(record.get('enabled'), false)
+  assert.equal(record.get('delivery'), null)
   assert.equal((await db.doc('projects/p/items/i').get()).get('title'), 'Draft')
 })

@@ -1,5 +1,5 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { lazy, Suspense, useId, useState } from 'react'
+import { Suspense, lazy, useId, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
@@ -38,7 +38,7 @@ export function FinancialOperationsWorkspace({
   mode,
 }: {
   subject: string
-  accounts: readonly AccountDirectoryEntry[]
+  accounts: ReadonlyArray<AccountDirectoryEntry>
   defaultAccount?: string
   mode: FinancialMode
 }) {

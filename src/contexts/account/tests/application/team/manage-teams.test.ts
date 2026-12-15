@@ -3,18 +3,19 @@ import assert from 'node:assert/strict'
 import { manageTeams } from '../../../application/commands/team/manage-teams.ts'
 import type { TeamManagement } from '../../../application/ports/out/team/manage-teams.ts'
 
-test('團隊建立限有效 Owner；新團隊只能選已有的同組織父團隊', async () => {
+void test('團隊建立限有效 Owner；新團隊只能選已有的同組織父團隊', async () => {
   const services: TeamManagement = {
-    removeTeam: async () => assert.fail(),
-    read: async () => ({
-      kind: 'Organization',
-      id: 'organization:x',
-      version: 1,
-      members: ['a'],
-      directOwners: ['a'],
-    }),
+    removeTeam: () => Promise.try(() => assert.fail()),
+    read: () =>
+      Promise.resolve({
+        kind: 'Organization',
+        id: 'organization:x',
+        version: 1,
+        members: ['a'],
+        directOwners: ['a'],
+      }),
     mayManage: (subject) => subject === 'a',
-    save: async () => true,
+    save: () => Promise.resolve(true),
   }
   const input = {
     action: 'create',
@@ -31,25 +32,26 @@ test('團隊建立限有效 Owner；新團隊只能選已有的同組織父團�
   assert.equal((await manageTeams('a', input, services)).status, 'ok')
 })
 
-test('變更父團隊拒絕自我、後代、跨組織、失權與過期版本，拒絕時不寫入', async () => {
+void test('變更父團隊拒絕自我、後代、跨組織、失權與過期版本，拒絕時不寫入', async () => {
   const accountId = 'organization:x'
   const teamId = accountId + '/parent'
   const child = accountId + '/child'
   const services: TeamManagement = {
-    removeTeam: async () => assert.fail(),
-    read: async () => ({
-      kind: 'Organization',
-      id: accountId,
-      version: 2,
-      members: ['a'],
-      directOwners: ['a'],
-      teams: [
-        { id: teamId, name: '家長', ownerAccountId: accountId, members: [] },
-        { id: child, name: '小組', ownerAccountId: accountId, parentTeamId: teamId, members: [] },
-      ],
-    }),
+    removeTeam: () => Promise.try(() => assert.fail()),
+    read: () =>
+      Promise.resolve({
+        kind: 'Organization',
+        id: accountId,
+        version: 2,
+        members: ['a'],
+        directOwners: ['a'],
+        teams: [
+          { id: teamId, name: '家長', ownerAccountId: accountId, members: [] },
+          { id: child, name: '小組', ownerAccountId: accountId, parentTeamId: teamId, members: [] },
+        ],
+      }),
     mayManage: (subject) => subject === 'a',
-    save: async () => assert.fail('拒絕時不應寫入'),
+    save: () => Promise.try(() => assert.fail('拒絕時不應寫入')),
   }
   const input = {
     action: 'set-parent',
@@ -67,7 +69,7 @@ test('變更父團隊拒絕自我、後代、跨組織、失權與過期版本�
   )
 })
 
-test('新建與移動部門都拒絕斷鏈、循環或跨公司的祖先，解除上級仍可修復關係', async () => {
+void test('新建與移動部門都拒絕斷鏈、循環或跨公司的祖先，解除上級仍可修復關係', async () => {
   const accountId = 'organization:x'
   const teamId = accountId + '/child'
   const parentTeamId = accountId + '/parent'
@@ -79,17 +81,18 @@ test('新建與移動部門都拒絕斷鏈、循環或跨公司的祖先，解�
       { ...parent, id: 'foreign', ownerAccountId: 'organization:y' },
     ]
     const services: TeamManagement = {
-      read: async () => ({
-        kind: 'Organization',
-        id: accountId,
-        version: 1,
-        members: ['a'],
-        directOwners: ['a'],
-        teams,
-      }),
+      read: () =>
+        Promise.resolve({
+          kind: 'Organization',
+          id: accountId,
+          version: 1,
+          members: ['a'],
+          directOwners: ['a'],
+          teams,
+        }),
       mayManage: () => true,
-      save: async () => assert.fail('不可提交無效的部門關係'),
-      removeTeam: async () => assert.fail(),
+      save: () => Promise.try(() => assert.fail('不可提交無效的部門關係')),
+      removeTeam: () => Promise.try(() => assert.fail()),
     }
     assert.equal(
       (await manageTeams('a', { ...base, action: 'create', name: 'Child' }, services)).status,
@@ -100,10 +103,11 @@ test('新建與移動部門都拒絕斷鏈、循環或跨公司的祖先，解�
       (await manageTeams('a', { ...base, action: 'set-parent' }, services)).status,
       'invalid',
     )
-    services.save = async (_id, _version, patch) => {
-      assert.deepEqual(patch.teams?.[0], parent)
-      return true
-    }
+    services.save = (_id, _version, patch) =>
+      Promise.try(() => {
+        assert.deepEqual(patch.teams?.[0], parent)
+        return true
+      })
     assert.equal(
       (
         await manageTeams(

@@ -1,11 +1,8 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { useState } from 'react'
 import { formatDateTime, formatNumber } from '@/app/i18n/formatting'
-import {
-  versionGraph,
-  commitParents,
-  type VersionView,
-} from '../../../../contexts/repository/contracts/client.ts'
+import { commitParents, versionGraph } from '../../../../contexts/repository/contracts/client.ts'
+import type { VersionView } from '../../../../contexts/repository/contracts/client.ts'
 
 /** Small, bounded SVG graph with real edges and an accessible textual representation. */
 export function VersionNetwork({ view }: { view: VersionView }) {

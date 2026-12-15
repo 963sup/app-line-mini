@@ -17,46 +17,46 @@ export type BudgetReceipt = {
 }
 
 export interface BudgetStore {
-  read(
+  read: (
     target: BudgetScope,
     affiliationVersion?: number,
     ownerGeneration?: number,
-  ): Promise<Budget | undefined>
-  listChildren(
+  ) => Promise<Budget | undefined>
+  listChildren: (
     parent: BudgetScope,
     affiliationVersion: number,
     after?: string,
-  ): Promise<{ records: Budget[]; nextCursor: string | null }>
-  recentRates(budget: Budget): Promise<
-    {
+  ) => Promise<{ records: Array<Budget>; nextCursor: string | null }>
+  recentRates: (budget: Budget) => Promise<
+    Array<{
       actorId: string
       budgetVersion: number
       changedAt: number
       rate: NonNullable<BudgetReceipt['rateChange']>['rate']
-    }[]
+    }>
   >
-  readReceipt(enterpriseId: string, requestId: string): Promise<BudgetReceipt | undefined>
-  save(record: Budget): void | Promise<void>
-  createReceipt(enterpriseId: string, receipt: BudgetReceipt): void | Promise<void>
+  readReceipt: (enterpriseId: string, requestId: string) => Promise<BudgetReceipt | undefined>
+  save: (record: Budget) => void | Promise<void>
+  createReceipt: (enterpriseId: string, receipt: BudgetReceipt) => void | Promise<void>
 }
 
 type Ownership = {
-  members: readonly string[]
-  directOwners: readonly string[]
+  members: ReadonlyArray<string>
+  directOwners: ReadonlyArray<string>
   enterpriseId?: string | null
   enterpriseAffiliationVersion?: number
 }
 
 export interface BudgetDependencies {
   unitOfWork: UnitOfWork
-  store(scope: TransactionScope): BudgetStore
-  userExists(scope: TransactionScope, uid: string): Promise<boolean>
-  ownership(scope: TransactionScope, id: string): Promise<Ownership | undefined>
-  repository(
+  store: (scope: TransactionScope) => BudgetStore
+  userExists: (scope: TransactionScope, uid: string) => Promise<boolean>
+  ownership: (scope: TransactionScope, id: string) => Promise<Ownership | undefined>
+  repository: (
     scope: TransactionScope,
     id: string,
     actor: string,
-  ): Promise<
+  ) => Promise<
     | {
         ownerId: string
         ownerGeneration: number
@@ -65,9 +65,9 @@ export interface BudgetDependencies {
     | undefined
   >
   /** Minimal lifecycle facts, used only after the original funding parent is authorized. */
-  repositoryState(
+  repositoryState: (
     scope: TransactionScope,
     id: string,
-  ): Promise<{ ownerId: string; ownerGeneration: number; archived: boolean } | undefined>
-  mayManage(actor: string, ownership: Ownership): boolean
+  ) => Promise<{ ownerId: string; ownerGeneration: number; archived: boolean } | undefined>
+  mayManage: (actor: string, ownership: Ownership) => boolean
 }

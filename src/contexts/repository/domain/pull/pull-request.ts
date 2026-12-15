@@ -1,4 +1,5 @@
-import { hasBranchHead, type Branch, type CommittedBranch } from '../branches/branch.ts'
+import { hasBranchHead } from '../branches/branch.ts'
+import type { Branch, CommittedBranch } from '../branches/branch.ts'
 import type { Commit } from '../commits/commit.ts'
 import { createMergeCommit } from '../commits/merge.ts'
 import { push } from '../push/push.ts'
@@ -34,10 +35,10 @@ export type PullRequest = Readonly<{
   body?: string
   draft?: boolean
   revision?: number
-  closedHistory?: readonly { actorId: string; at: number }[]
-  requestedReviewers?: readonly string[]
-  reviews?: readonly Review[]
-  comments?: readonly PullComment[]
+  closedHistory?: ReadonlyArray<{ actorId: string; at: number }>
+  requestedReviewers?: ReadonlyArray<string>
+  reviews?: ReadonlyArray<Review>
+  comments?: ReadonlyArray<PullComment>
   authorId: string
   createdAt: number
   base: PullEndpoint

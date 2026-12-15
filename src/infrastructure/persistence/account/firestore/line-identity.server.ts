@@ -6,10 +6,12 @@ import { firestoreUsernames } from './username.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
-  type RegistrationStep,
-  type RegistrationStore,
-  resolveLineBinding,
   isInterfaceLocale,
+  resolveLineBinding,
+} from '../../../../contexts/account/contracts/persistence.ts'
+import type {
+  RegistrationStep,
+  RegistrationStore,
 } from '../../../../contexts/account/contracts/persistence.ts'
 import { lineEntries } from '../../../../environments/line.ts'
 import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore'
@@ -33,11 +35,7 @@ function lineBindingId(channelId: string, subject: string) {
   return stableTupleKey([channelId, subject])
 }
 
-export function deleteLineIdentity(
-  db: import('firebase-admin/firestore').Firestore,
-  transaction: import('firebase-admin/firestore').Transaction,
-  bindingId: string,
-) {
+export function deleteLineIdentity(db: Firestore, transaction: Transaction, bindingId: string) {
   transaction.delete(db.collection('lineIdentities').doc(bindingId))
 }
 
@@ -48,10 +46,12 @@ async function readBinding(
   channelId: string,
   subject: string,
 ) {
-  const refs: [DocumentReference, ...DocumentReference[]] = [canonical]
+  const refs: [DocumentReference, ...Array<DocumentReference>] = [canonical]
   if (channelId === lineEntries.full.channelId)
     refs.push(canonical.parent.doc(lineBindingId(lineEntries.miniApp.channelId, subject)))
-  const [primary, alternate] = await readSnapshots(reader, refs)
+  const snapshots = await readSnapshots(reader, refs)
+  const primary = snapshots[0],
+    alternate = snapshots.at(1)
   return resolveLineBinding(
     primary.get('uid'),
     alternate?.exists ? { uid: alternate.get('uid') } : undefined,

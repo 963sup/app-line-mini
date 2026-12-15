@@ -1,13 +1,11 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import {
-  manageTeams,
-  type TeamCommand,
-} from '../../../../contexts/account/contracts/application.ts'
+import { manageTeams } from '../../../../contexts/account/contracts/application.ts'
+import type { TeamCommand } from '../../../../contexts/account/contracts/application.ts'
 import { parseManageTeamsInput } from '../../../../contexts/account/contracts/operations/team/manage-teams.input.ts'
 import { platformTeams } from '../teams.server.ts'
 
-type TeamInput<Action extends 'create' | 'rename' | 'delete'> = Omit<
-  Extract<TeamCommand, { action: Action }>,
+type TeamInput<TAction extends 'create' | 'rename' | 'delete'> = Omit<
+  Extract<TeamCommand, { action: TAction }>,
   'action'
 >
 

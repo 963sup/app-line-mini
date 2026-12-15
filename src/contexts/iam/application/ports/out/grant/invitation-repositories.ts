@@ -1,28 +1,29 @@
 import type { RepositoryRole } from '../../../../contracts/index.ts'
-export type InvitationRepositories<Scope> = {
-  inspectInvitationRepository(
-    scope: Scope,
+
+export type InvitationRepositories<TScope> = {
+  inspectInvitationRepository: (
+    scope: TScope,
     subject: string,
     ownerId: string,
     repoId: string,
-  ): Promise<{
+  ) => Promise<{
     status: string
     name?: string
     version?: number
     archived?: boolean
     ownerGeneration?: number
   }>
-  acceptRepositoryInvitation(
-    scope: Scope,
+  acceptRepositoryInvitation: (
+    scope: TScope,
     subject: string,
     ownerId: string,
     repoId: string,
     uid: string,
     version: number,
     role?: RepositoryRole,
-  ): Promise<{ status: string }>
-  repositoryDirectCollaborators(
-    scope: Scope,
+  ) => Promise<{ status: string }>
+  repositoryDirectCollaborators: (
+    scope: TScope,
     ownerId: string,
-  ): Promise<{ repositoryId: string; collaborators: string[] }[]>
+  ) => Promise<Array<{ repositoryId: string; collaborators: Array<string> }>>
 }

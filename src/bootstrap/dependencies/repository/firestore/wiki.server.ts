@@ -1,7 +1,8 @@
 import { mayWriteWiki } from '../../../../contexts/repository/contracts/application.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { wikiStore } from '../../../../infrastructure/persistence/repository/firestore/wiki.server.ts'
-import { firestoreRepositories, type RepositoryScope } from './repository.server.ts'
+import { firestoreRepositories } from './repository.server.ts'
+import type { RepositoryScope } from './repository.server.ts'
 
 /** 由 Wiki Adapter 傳回當次交易，避免在寫入前沿用過期的儲存庫授權。 */
 export function firestoreWiki(db: Firestore, scope: RepositoryScope) {

@@ -17,8 +17,8 @@ import {
   NamedAccess,
   RepositoryAddressSettings,
   RepositoryAdvancedSettings,
-  RepositoryVisibility,
   RepositoryGeneral,
+  RepositoryVisibility,
 } from '../../features/repository'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/settings')({

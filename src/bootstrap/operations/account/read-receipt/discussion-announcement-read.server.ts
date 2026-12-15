@@ -27,7 +27,7 @@ export function discussionAnnouncementReadForActor(
     if (input.action === 'mark') {
       const result = await markVisibleAnnouncementRead(
         input.version,
-        async () => ({ status: 'ok', record }),
+        () => Promise.resolve({ status: 'ok', record }),
         receipt,
       )
       if (result.status !== 'ok') return { status: 'conflict' } as const

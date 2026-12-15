@@ -4,9 +4,9 @@ import {
   findWorkflow,
   repositoryWorkflows,
   snapshotWorkflow,
-  type WorkflowId,
 } from '../../../contexts/repository/contracts/client'
-import { createFileRoute, Outlet } from '@tanstack/react-router'
+import type { WorkflowId } from '../../../contexts/repository/contracts/client'
+import { Outlet, createFileRoute } from '@tanstack/react-router'
 import { RepositorySectionLayout } from './section-layout'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/actions')({

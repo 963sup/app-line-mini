@@ -1,6 +1,7 @@
 import { clientEnv } from '../../../../environments/client.browser.ts'
-import { initializeApp, type FirebaseApp } from 'firebase/app'
-import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check'
+import { initializeApp } from 'firebase/app'
+import type { FirebaseApp } from 'firebase/app'
+import { ReCaptchaEnterpriseProvider, initializeAppCheck } from 'firebase/app-check'
 
 let configuredApp: FirebaseApp | undefined
 

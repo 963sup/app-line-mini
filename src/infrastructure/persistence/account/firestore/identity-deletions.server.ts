@@ -45,7 +45,7 @@ export function identityDeletions(db: Firestore, clock = Date.now) {
     complete: (uid, attempt) => settle(uid, attempt, true),
     retry: (uid, attempt) => settle(uid, attempt, false),
   } satisfies Omit<IdentityDeletionDelivery, 'deleteIdentity'> & {
-    enqueue(transaction: Transaction, uid: string): void
-    due(): Promise<string[]>
+    enqueue: (transaction: Transaction, uid: string) => void
+    due: () => Promise<Array<string>>
   }
 }

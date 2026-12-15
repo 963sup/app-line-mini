@@ -1,3 +1,4 @@
+import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
 import { queryOptions } from '@tanstack/react-query'
 import { readRepositoryList } from '../../../../routes/functions/repository/repository/list-repositories.functions'
 import { repositoryKeys } from '../query-keys'
@@ -10,7 +11,7 @@ export type RepositoryDirectoryEntry = {
   address?: string
   addressCenter?: string
   addressRadiusMeters?: number
-  collaborationRole?: import('../../../../contexts/iam/contracts/client').RepositoryRole
+  collaborationRole?: RepositoryRole
   summaryOnly?: true
   archived?: true
   visibility?: { visible: boolean; version: number }
@@ -65,7 +66,7 @@ export function repositoryListOptions(
         : repositoryKeys.list(subject, ownerId),
     queryFn: async ({
       signal,
-    }): Promise<{ repositories: RepositoryDirectoryEntry[]; canCreate: boolean }> => {
+    }): Promise<{ repositories: Array<RepositoryDirectoryEntry>; canCreate: boolean }> => {
       const result = await readRepositoryList({
         data: { subject, ownerId, teamId, repositoryId },
         signal,

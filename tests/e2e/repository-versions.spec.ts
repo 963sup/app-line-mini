@@ -1,4 +1,5 @@
-import { expect, type Page } from '@playwright/test'
+import { expect } from '@playwright/test'
+import type { Page } from '@playwright/test'
 import { openScopedPage, scopedTest as test } from '../support/browser-firebase.ts'
 
 async function openChartTable(page: Page, title: string) {
@@ -265,7 +266,7 @@ test('真實資料來源接通規範、社群、流量、依賴與 Actions 洞�
 }) => {
   test.setTimeout(120_000)
   const origin = new URL(baseURL!).origin
-  const actor = actorScope[0]!
+  const actor = actorScope[0]
   await openScopedPage(page, origin, actor)
   const created = await page.request.post('/api/repository/', {
     headers: { origin },
@@ -431,7 +432,7 @@ test('真實資料來源接通規範、社群、流量、依賴與 Actions 洞�
 test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, baseURL, actorScope }) => {
   test.setTimeout(120_000)
   const origin = new URL(baseURL!).origin,
-    actor = actorScope[0]!
+    actor = actorScope[0]
   await openScopedPage(page, origin, actor)
   const created = await page.request.post('/api/repository/', {
     headers: { origin },
@@ -585,7 +586,7 @@ test('版本資源 REST 與 Actions 真實執行共用來源', async ({ page, ba
 test('Insights 多週提交連動、文件移除負軸與雙語圖表', async ({ page, baseURL, actorScope }) => {
   test.setTimeout(120_000)
   const origin = new URL(baseURL!).origin
-  const actor = actorScope[0]!
+  const actor = actorScope[0]
   await openScopedPage(page, origin, actor)
   const response = await page.request.post('/api/repository/', {
     headers: { origin },
@@ -659,7 +660,7 @@ test('Insights 多週提交連動、文件移除負軸與雙語圖表', async ({
   expect(firstWeek).not.toBe(currentWeek)
   const focusChart = page.getByRole('article', { name: '每週提交', exact: true })
   await focusChart.getByText('框選縮放').click()
-  await focusChart.getByLabel('起始日期').selectOption(currentWeek!)
+  await focusChart.getByLabel('起始日期').selectOption(currentWeek)
   await focusChart.getByRole('button', { name: '圖表設定' }).click()
   for (const format of ['CSV', 'SVG', 'PNG']) {
     const pending = page.waitForEvent('download', { timeout: 8000 })
@@ -690,7 +691,7 @@ test('Insights 多週提交連動、文件移除負軸與雙語圖表', async ({
   )
   expect(lastTotal).toBe(1)
   expect(firstTotal).toBeGreaterThan(0)
-  await week.selectOption(firstWeek!)
+  await week.selectOption(firstWeek)
   const daily = await openChartTable(page, '每日提交活動')
   const sum = () =>
     daily
@@ -699,7 +700,7 @@ test('Insights 多週提交連動、文件移除負軸與雙語圖表', async ({
         cells.reduce((total, cell) => total + Number(cell.getAttribute('data-value')), 0),
       )
   expect(await sum()).toBe(firstTotal)
-  await week.selectOption(currentWeek!)
+  await week.selectOption(currentWeek)
   await expect.poll(sum).toBe(lastTotal)
   // Exclude the full-width background and clipping rectangles from the plotted bars.
   const firstBar = page
@@ -822,7 +823,7 @@ test('區塊文件保留重複檔案位置、文字順序與固定版次連結',
   )
   for (const row of [centers.slice(0, 4), centers.slice(4)])
     expect(Math.max(...row) - Math.min(...row)).toBeLessThan(3)
-  expect(centers[4]!).toBeGreaterThan(centers[0]!)
+  expect(centers[4]).toBeGreaterThan(centers[0])
   await page
     .getByRole('navigation', { name: '儲存庫內容' })
     .getByRole('link', { name: '檔案', exact: true })

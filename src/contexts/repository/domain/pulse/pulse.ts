@@ -15,7 +15,7 @@ export function pulseWindow(days: 7 | 30, now: number) {
   return { from: Math.floor(now / dayMs) * dayMs - (days - 1) * dayMs, until: now + 1 }
 }
 
-export function summarizePulse(events: readonly PulseActivity[], from: number, until: number) {
+export function summarizePulse(events: ReadonlyArray<PulseActivity>, from: number, until: number) {
   const daily = Array.from({ length: Math.ceil((until - from) / dayMs) }, (_, index) => ({
     date: new Date(from + index * dayMs).toISOString().slice(0, 10),
     count: 0,

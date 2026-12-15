@@ -1,12 +1,14 @@
 /** @publicServerContract */
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
-import type { IssueClosed } from '../../../contexts/repository/contracts/index.ts'
+import type {
+  IssueClosed,
+  LineGroupDelivery,
+} from '../../../contexts/repository/contracts/index.ts'
 import {
   mayDeliverLineGroupNotification,
   notifyLineGroupOfIssueClosure,
 } from '../../../contexts/repository/contracts/application.ts'
-import type { LineGroupDelivery } from '../../../contexts/repository/contracts/index.ts'
 import { readRepositoryScopeState } from './collaboration.server.ts'
 import { firestoreTransaction } from '../../../infrastructure/index.server.ts'
 import { lineMessage } from '../../../infrastructure/integrations/line/messaging/messages/locale.ts'

@@ -10,7 +10,7 @@ import { mayManageOwners } from '../../src/contexts/iam/domain/authorization/eff
 import { canEnterTeam } from '../../src/contexts/iam/domain/authorization/can-enter-team.ts'
 import { firestoreTest } from '../support/firestore.ts'
 
-test('團隊授權具並行版本控制，移除成員時解除', async (t) => {
+void test('團隊授權具並行版本控制，移除成員時解除', async (t) => {
   const db = firestoreTest(t)
   await Promise.all(
     ['owner', 'member'].map((id) => db.collection('users').doc(id).set({ displayName: id })),
@@ -56,7 +56,7 @@ test('團隊授權具並行版本控制，移除成員時解除', async (t) => {
   assert.deepEqual(await directory(), [])
 })
 
-test('Team 父子與企業歸附使用當前版本，循環或競爭不得污染組織', async (t) => {
+void test('Team 父子與企業歸附使用當前版本，循環或競爭不得污染組織', async (t) => {
   const db = firestoreTest(t)
   await db.doc('users/owner').set({ displayName: 'owner' })
   const store = firestoreOwnership(db)
@@ -136,7 +136,7 @@ test('Team 父子與企業歸附使用當前版本，循環或競爭不得污染
   assert.equal((await store.read(org))?.version, 6)
 })
 
-test('企業團隊連結提供組織資格，移除最後來源後拒絕舊版本與新寫入', async (t) => {
+void test('企業團隊連結提供組織資格，移除最後來源後拒絕舊版本與新寫入', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreOwnership(db)
   const repos = firestoreRepositories(db)
@@ -218,7 +218,7 @@ test('企業團隊連結提供組織資格，移除最後來源後拒絕舊版�
   assert.deepEqual((await branch.get()).get('linkedTeams'), [])
 })
 
-test('部門歸屬與帳戶快照不符時，目錄與名冊略過該部門，管理命令不得寫入', async (t) => {
+void test('部門歸屬與帳戶快照不符時，目錄與名冊略過該部門，管理命令不得寫入', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreOwnership(db)
   const services = { ...store, mayManage: mayManageOwners }
@@ -272,7 +272,7 @@ test('部門歸屬與帳戶快照不符時，目錄與名冊略過該部門，�
   assert.deepEqual((await org.get()).data(), original)
 })
 
-test('changing parent without changing membership signals the descendant only', async (t) => {
+void test('changing parent without changing membership signals the descendant only', async (t) => {
   const db = firestoreTest(t),
     store = firestoreOwnership(db)
   const id = 'organization:' + crypto.randomUUID()

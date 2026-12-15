@@ -1,10 +1,10 @@
 /** @publicHttpRoute /api/content/announcements */
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
 import {
+  markAnnouncementRead,
   performAnnouncement,
   performAnnouncementFeed,
   performAnnouncementInbox,
-  markAnnouncementRead,
   performAnnouncementList,
 } from '../../../../bootstrap/operations/content/index.server.ts'
 import { contract } from '../../../../contexts/content/contracts/operations/announcement/announcement.contract.ts'

@@ -1,5 +1,5 @@
 import { repositoryLocation } from '../../layouts/repository/repository-navigation-entry'
-import { createFileRoute, Navigate, notFound, useLocation } from '@tanstack/react-router'
+import { Navigate, createFileRoute, notFound, useLocation } from '@tanstack/react-router'
 import { parseSlug, parseUsername } from '../../../contexts/account/contracts/client'
 import { SlugAddress } from '../account/slug-navigation'
 

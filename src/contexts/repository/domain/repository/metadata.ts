@@ -1,7 +1,7 @@
 export type RepositoryMetadata = Readonly<{
   version: number
-  topics: readonly string[]
-  properties: readonly { name: string; value: string }[]
+  topics: ReadonlyArray<string>
+  properties: ReadonlyArray<{ name: string; value: string }>
   isTemplate: boolean
 }>
 export const emptyMetadata: RepositoryMetadata = {
@@ -11,8 +11,8 @@ export const emptyMetadata: RepositoryMetadata = {
   isTemplate: false,
 }
 export type MetadataIntent =
-  | { action: 'set-topics'; topics: string[] }
-  | { action: 'set-properties'; properties: { name: string; value: string }[] }
+  | { action: 'set-topics'; topics: Array<string> }
+  | { action: 'set-properties'; properties: Array<{ name: string; value: string }> }
   | { action: 'set-template'; enabled: boolean }
 
 /** Repository-local metadata; organization-wide property definitions are a separate policy. */

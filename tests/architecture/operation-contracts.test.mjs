@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url'
 import { safeParse } from 'valibot'
 import { readOperationContracts } from '../../scripts/operation/operation-contracts.ts'
 
-test('operation inputs report validation issues for null without throwing', async () => {
+void test('operation inputs report validation issues for null without throwing', async () => {
   const contracts = new Map(
     readOperationContracts().map(({ file, exportName }) => [file, exportName]),
   )
@@ -19,7 +19,7 @@ test('operation inputs report validation issues for null without throwing', asyn
   }
 })
 
-test('distinct operations can share a route but cannot reuse an ID or endpoint', (t) => {
+void test('distinct operations can share a route but cannot reuse an ID or endpoint', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'contract-check-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const dir = join(cwd, 'src/contexts/catalog/contracts/operations/item')
@@ -103,7 +103,7 @@ test('distinct operations can share a route but cannot reuse an ID or endpoint',
   assert.match(check().stderr, /Duplicate operationId/)
 })
 
-test('inventory checks the published intent from its active transport', (t) => {
+void test('inventory checks the published intent from its active transport', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'operation-inventory-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const dir = 'src/contexts/catalog/contracts/operations/item/'
@@ -159,7 +159,7 @@ export const change = rpc({ method: 'POST' }).validator(contract.input).handler(
   assert.match(check().stderr, /missing registered operation catalog.item.change/)
 })
 
-test('a published dispatcher checks each action ID and its RPC result against the request', (t) => {
+void test('a published dispatcher checks each action ID and its RPC result against the request', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'operation-actions-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const folder = 'src/contexts/catalog/contracts/operations/item/'
@@ -240,7 +240,7 @@ export const run = createServerFn({method:'POST'}).validator(contract.input).han
   assert.match(check().stderr, /Duplicate operationId/)
 })
 
-test('Published IDs stay bound to their exact source contract and action', (t) => {
+void test('Published IDs stay bound to their exact source contract and action', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'integration-contract-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
   const check = () =>

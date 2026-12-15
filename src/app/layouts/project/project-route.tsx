@@ -1,6 +1,6 @@
 import { parseResourceNumber } from '../../../contexts/project/contracts/client'
 import * as m from '@/app/i18n/generated/messages.js'
-import { createFileRoute, Link, notFound, Outlet } from '@tanstack/react-router'
+import { Link, Outlet, createFileRoute, notFound } from '@tanstack/react-router'
 import { ProjectLayout } from './project-layout'
 import { run as readPublicProject } from '../../../routes/functions/project/project/read-public-container.functions'
 

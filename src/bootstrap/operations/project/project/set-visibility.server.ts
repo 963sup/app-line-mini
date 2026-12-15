@@ -4,6 +4,7 @@ import { resolveResourceWriteOwner } from '../../iam/resource-owner-access.serve
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
 import { setProjectVisibility } from '../../../../contexts/project/contracts/application.ts'
 import type { VisibilityChange } from '../../../../contexts/project/contracts/application.ts'
+
 export async function setProjectVisibilityForActor(actor: Principal, input: VisibilityChange) {
   const owner = await resolveResourceWriteOwner(
     actor.subject,

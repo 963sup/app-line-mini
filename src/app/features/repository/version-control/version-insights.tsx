@@ -1,5 +1,11 @@
+import type {
+  VersionScope,
+  VersionView,
+  VersionWeek,
+} from '../../../../contexts/repository/contracts/client.ts'
 import * as m from '@/app/i18n/generated/messages.js'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { InsightChart } from '../insights/insight-chart'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Input } from '@/shadcn/components/ui/input'
@@ -7,10 +13,9 @@ import { formatDate, formatNumber } from '@/app/i18n/formatting'
 import {
   summarizeVersionHistory,
   versionWindow,
-  type VersionScope,
-  type VersionWeek,
 } from '../../../../contexts/repository/contracts/client.ts'
-import { useSourceUpdates, type Source } from '../live'
+import { useSourceUpdates } from '../live'
+import type { Source } from '../live'
 import { useVersions, versionKey } from './version-queries'
 import { Lineage } from './lineage'
 import { VersionNetwork } from './version-network'
@@ -41,7 +46,7 @@ export function RepositoryVersionInsights({
   const [metric, setMetric] = useState<'count' | 'textAdded' | 'textRemoved'>('count')
   const [range, setRange] = useState<[number, number]>()
   const query = useVersions(scope)
-  const linked: Source[] = []
+  const linked: Array<Source> = []
   if (query.data && (section === 'network' || section === 'forks')) {
     const { forks, upstream } = query.data
     for (const { repositoryId: id } of upstream ? [upstream, ...forks] : forks) {
@@ -140,7 +145,7 @@ export function RepositoryVersionInsights({
           unit: 'lines' as const,
           tone: metric === 'textAdded' ? ('green' as const) : ('red' as const),
         }
-  function sumLines(rows: VersionWeek[], key: 'textAdded' | 'textRemoved') {
+  function sumLines(rows: Array<VersionWeek>, key: 'textAdded' | 'textRemoved') {
     return rows.some((w) => w[key] === null)
       ? null
       : rows.reduce((sum, w) => sum + (w[key] ?? 0), 0)
@@ -401,7 +406,7 @@ export function RepositoryVersionInsights({
   )
 }
 
-function weeklyRows(weeks: readonly VersionWeek[]) {
+function weeklyRows(weeks: ReadonlyArray<VersionWeek>) {
   return weeks.map((w) => ({ day: date(w.week), count: w.count }))
 }
 
@@ -426,7 +431,7 @@ function CommitActivity({
 }: {
   selection: Selection
   entries: Entries
-  weeks: readonly VersionWeek[]
+  weeks: ReadonlyArray<VersionWeek>
   from: number
   until: number
 }) {
@@ -509,7 +514,7 @@ function WeekPicker({
   week,
   select,
 }: {
-  weeks: readonly VersionWeek[]
+  weeks: ReadonlyArray<VersionWeek>
   week: VersionWeek
   select: Selection['select']
 }) {
@@ -563,7 +568,7 @@ function ForkList({
   weeks: 4 | 12 | 52
   observedAt: number
   periodLinks?: ReactNode
-  forks: import('../../../../contexts/repository/contracts/client.ts').VersionView['forks']
+  forks: VersionView['forks']
   renderRepository: (ownerId: string, repositoryId: string, label: string) => ReactNode
 }) {
   const [search, setSearch] = useState('')

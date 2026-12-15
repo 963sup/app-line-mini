@@ -1,35 +1,34 @@
-import {
-  governanceCreationKind,
-  type GovernedAccount,
-} from '../../../domain/ownership/governed-account.ts'
+import { governanceCreationKind } from '../../../domain/ownership/governed-account.ts'
+import type { GovernedAccount } from '../../../domain/ownership/governed-account.ts'
 import { canEstablishEnterprise } from '../../../domain/organization/organization.ts'
-import { preservesOwner, type OwnershipFacts } from '../../../domain/ownership/ownership.ts'
+import { preservesOwner } from '../../../domain/ownership/ownership.ts'
+import type { OwnershipFacts } from '../../../domain/ownership/ownership.ts'
 import type { OwnershipRecord, OwnershipServices } from '../../ports/out/ownership/manage-owners.ts'
 
 type OwnershipStore = {
-  read(id: string): Promise<GovernedAccount | undefined>
-  matchesCreation(
+  read: (id: string) => Promise<GovernedAccount | undefined>
+  matchesCreation: (
     id: string,
     subject: string,
     name?: string,
     organizationId?: string,
-  ): Promise<boolean>
-  createEnterprise(
+  ) => Promise<boolean>
+  createEnterprise: (
     id: string,
     subject: string,
     name: string | undefined,
     organizationId: string,
     version: number,
-  ): Promise<boolean>
-  create(id: string, subject: string, name?: string): Promise<boolean>
-  save(id: string, version: number, patch: { name: string }): Promise<boolean>
-  remove(id: string, version: number): Promise<boolean>
-  replace(
+  ) => Promise<boolean>
+  create: (id: string, subject: string, name?: string) => Promise<boolean>
+  save: (id: string, version: number, patch: { name: string }) => Promise<boolean>
+  remove: (id: string, version: number) => Promise<boolean>
+  replace: (
     id: string,
     version: number,
     facts: OwnershipFacts,
     userToVerify?: string,
-  ): Promise<boolean>
+  ) => Promise<boolean>
 }
 
 export function ownershipServices(
@@ -101,9 +100,9 @@ export async function joinInvitedMembership(
   uid: string,
   version: number,
   ports: {
-    read(id: string): Promise<OwnershipRecord | undefined>
-    save(id: string, version: number, members: string[]): Promise<boolean>
-    publishAccessChange(uid: string): void
+    read: (id: string) => Promise<OwnershipRecord | undefined>
+    save: (id: string, version: number, members: Array<string>) => Promise<boolean>
+    publishAccessChange: (uid: string) => void
   },
 ) {
   const current = await ports.read(accountId)

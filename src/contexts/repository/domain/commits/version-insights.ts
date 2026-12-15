@@ -1,11 +1,6 @@
 import { countLineChanges } from './line-changes.ts'
-import {
-  compareCommits,
-  isAncestor,
-  commitParents,
-  reachableCommits,
-  type Commit,
-} from './commit.ts'
+import { commitParents, compareCommits, isAncestor, reachableCommits } from './commit.ts'
+import type { Commit } from './commit.ts'
 import type { Branch } from '../branches/branch.ts'
 import type { PullRequest } from '../pull/pull-request.ts'
 
@@ -26,7 +21,7 @@ export type VersionWeek = {
   textAdded?: number | null
   textRemoved?: number | null
   contributions: number
-  days: number[]
+  days: Array<number>
 }
 type Period = { from: number; until: number }
 const emptyWeek = (week: number): VersionWeek => ({
@@ -45,7 +40,7 @@ export function versionWindow(weeks: 4 | 12 | 52, now: number): Period {
 }
 
 /** Resolve the exact reachable history, rejecting missing, cyclic or duplicate identities. */
-export function reachableVersionHistory(commits: readonly Commit[], headId: string) {
+export function reachableVersionHistory(commits: ReadonlyArray<Commit>, headId: string) {
   const map = new Map(commits.map((commit) => [commit.id, commit]))
   const head = map.get(headId)
   if (
@@ -59,7 +54,7 @@ export function reachableVersionHistory(commits: readonly Commit[], headId: stri
 
 /** Statistics use only retained reachable history. Zero-fill weeks after recorded history starts. */
 export function summarizeVersionHistory(
-  commits: readonly Commit[],
+  commits: ReadonlyArray<Commit>,
   headId: string,
   period: Period,
   includeLines = false,
@@ -191,8 +186,8 @@ export function summarizeVersionHistory(
 
 /** Compute a local, DAG in parent-before-child order; labels are exact HEAD references. */
 export function versionGraph(
-  commits: readonly Commit[],
-  branches: readonly Branch[],
+  commits: ReadonlyArray<Commit>,
+  branches: ReadonlyArray<Branch>,
   defaultBranch: string,
 ) {
   const first = branches.find((branch) => branch.name === defaultBranch)
@@ -206,7 +201,7 @@ export function versionGraph(
     commits.filter((commit) => commit.parentId === null).length !== 1
   )
     return undefined
-  const nodes: { commit: Commit; lane: number; row: number; branches: string[] }[] = []
+  const nodes: Array<{ commit: Commit; lane: number; row: number; branches: Array<string> }> = []
   const placed = new Map<string, (typeof nodes)[number]>()
   const ordered = [
     first,
@@ -223,7 +218,7 @@ export function versionGraph(
       const parent = commit.parentId ? placed.get(commit.parentId) : undefined
       const lane = parent && !continued.has(parent.commit.id) ? parent.lane : lanes++
       if (parent && lane === parent.lane) continued.add(parent.commit.id)
-      const node = { commit, lane, row: nodes.length, branches: [] as string[] }
+      const node = { commit, lane, row: nodes.length, branches: [] as Array<string> }
       nodes.push(node)
       placed.set(commit.id, node)
     }
@@ -252,8 +247,8 @@ export function versionGraph(
 
 /** Version activity is explicitly separate from issue activity; copied commits are not new pushes. */
 export function summarizeVersionPulse(
-  commits: readonly Commit[],
-  pulls: readonly PullRequest[],
+  commits: ReadonlyArray<Commit>,
+  pulls: ReadonlyArray<PullRequest>,
   repositoryId: string,
   period: Period,
 ) {
@@ -261,7 +256,8 @@ export function summarizeVersionPulse(
   const own = commits.filter(
     (commit) => commit.repositoryId === repositoryId && inside(commit.committedAt),
   )
-  const activity: { pull: PullRequest; at: number; kind: 'opened' | 'merged' | 'closed' }[] = []
+  const activity: Array<{ pull: PullRequest; at: number; kind: 'opened' | 'merged' | 'closed' }> =
+    []
   const counts = { opened: 0, merged: 0, closed: 0 }
   for (const pull of pulls) {
     if (pull.repositoryId !== repositoryId) continue

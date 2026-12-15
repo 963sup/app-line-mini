@@ -5,7 +5,7 @@ import { firestoreIssues } from '../../../../../bootstrap/dependencies/repositor
 import { firestoreClassifications } from '../../../../../bootstrap/dependencies/repository/firestore/classifications.server.ts'
 import { manageMilestones } from '../../../application/commands/milestone/manage-milestones.ts'
 
-test('里程碑授權、穩定編號、替換與並行指派', async (t) => {
+void test('里程碑授權、穩定編號、替換與並行指派', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   const scope = { repositoryId: 'r', ownerId: 'organization:a', subject: 'u', ownerVersion: 1 }
@@ -46,7 +46,10 @@ test('里程碑授權、穩定編號、替換與並行指派', async (t) => {
       save({ action: 'assign' as const, id, issueId: 'i', previousId: null }),
     ),
   )
-  assert.deepEqual(assigned.sort(), [false, true])
+  assert.deepEqual(
+    assigned.sort((left, right) => Number(left) - Number(right)),
+    [false, true],
+  )
   const active = (await read('i')).find((m) => m.assigned)!.id
   const alternate = active === first ? second : first
   assert.ok(await save({ action: 'assign', id: alternate, previousId: active, issueId: 'i' }))

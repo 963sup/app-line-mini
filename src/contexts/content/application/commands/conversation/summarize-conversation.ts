@@ -64,9 +64,9 @@ export async function commitConversationSummary(
   summary: ConversationSummary | null,
   isQuestion: boolean,
   ports: {
-    permitted(record: Conversation): Promise<boolean>
-    actorHasBinding(): Promise<boolean>
-    save(record: Conversation): void
+    permitted: (record: Conversation) => Promise<boolean>
+    actorHasBinding: () => Promise<boolean>
+    save: (record: Conversation) => void
   },
 ) {
   if (

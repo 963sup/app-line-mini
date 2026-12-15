@@ -27,7 +27,7 @@ function nativeDefinition({ definition, png }: Artifact) {
 export async function publishNative(
   client: Client,
   images: Images,
-  artifacts: Artifact[],
+  artifacts: Array<Artifact>,
   defaultAlias: string,
 ) {
   const aliases = new Set(artifacts.map(({ alias }) => alias))
@@ -44,7 +44,7 @@ export async function publishNative(
       png.length > 1024 * 1024 ||
       !png.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')) ||
       png.readUInt32BE(16) !== definition.size?.width ||
-      png.readUInt32BE(20) !== definition.size?.height
+      png.readUInt32BE(20) !== definition.size.height
     )
       throw new Error('選單 PNG 尺寸或格式與契約不符')
     if (
@@ -58,9 +58,11 @@ export async function publishNative(
   }
 
   async function readAliases() {
-    const { aliases } = await client.getRichMenuAliasList()
-    if (!aliases) throw new Error('LINE 未回傳選單 Alias 清單')
-    return new Map(aliases.map(({ richMenuAliasId, richMenuId }) => [richMenuAliasId, richMenuId]))
+    const { aliases: inputAliases } = await client.getRichMenuAliasList()
+    if (!Array.isArray(inputAliases)) throw new Error('LINE 未回傳選單 Alias 清單')
+    return new Map(
+      inputAliases.map(({ richMenuAliasId, richMenuId }) => [richMenuAliasId, richMenuId]),
+    )
   }
   const current = await readAliases()
   const desired = new Map<string, string>()
@@ -107,12 +109,12 @@ export async function publishNative(
   if (liveDefault !== defaultId) throw new Error('LINE 尚未確認新版預設選單')
   const liveAliases = await confirmAliases()
   const { richmenus } = await client.getRichMenuList()
-  if (!richmenus) throw new Error('LINE 未回傳選單清單')
+  if (!Array.isArray(richmenus)) throw new Error('LINE 未回傳選單清單')
   const protectedIds = new Set([liveDefault, ...liveAliases.values()])
-  const deletedIds: string[] = []
+  const deletedIds: Array<string> = []
   for (const { richMenuId, name } of richmenus) {
     if (protectedIds.has(richMenuId)) continue
-    if (/^workspace-native-[a-f0-9]{64}$/.test(name ?? '')) {
+    if (/^workspace-native-[a-f0-9]{64}$/.test(typeof name === 'string' ? name : '')) {
       await client.deleteRichMenu(richMenuId)
       deletedIds.push(richMenuId)
     }
@@ -123,7 +125,7 @@ export async function publishNative(
       client.getRichMenuAliasList(),
       client.getRichMenuList(),
     ])
-    if (!verifiedAliases.aliases || !verifiedMenus.richmenus)
+    if (!Array.isArray(verifiedAliases.aliases) || !Array.isArray(verifiedMenus.richmenus))
       throw new Error('LINE 未回傳清理後的選單或 Alias 清單')
     const aliasesAfterCleanup = new Map(
       verifiedAliases.aliases.map(({ richMenuAliasId, richMenuId }) => [

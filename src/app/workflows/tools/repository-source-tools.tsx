@@ -8,7 +8,7 @@ import {
   RepositoryMilestones,
 } from '../../features/repository'
 import { SourceReminderDisclosure } from '../../features/account/reminder'
-import type { RepositoryToolTarget, RepositoryToolAccess } from './repository-tool-scope'
+import type { RepositoryToolAccess, RepositoryToolTarget } from './repository-tool-scope'
 
 /** The Calendar tool embeds the actual Milestone and Workflow capabilities. */
 export function RepositoryCalendarSources({

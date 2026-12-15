@@ -1,5 +1,6 @@
 import { createHmac, randomUUID } from 'node:crypto'
-import { LineBotClient, type messagingApi } from '@line/bot-sdk'
+import { LineBotClient } from '@line/bot-sdk'
+import type { messagingApi } from '@line/bot-sdk'
 import { mockChannelSecret, mockIdentities } from '../../mocks/config/mock-values.ts'
 import { botToken } from '../../mocks/fixtures/line-api-fixtures.ts'
 import { startPlatform } from '../../mocks/line/simulator/line-api-simulator.ts'
@@ -47,7 +48,7 @@ export function reviewEvent(
 
 /** One process, one synthetic enterprise. No production route, credentials or durable state. */
 export async function startReviewTrial() {
-  const pushes: { to: string; message: messagingApi.TextMessage }[] = []
+  const pushes: Array<{ to: string; message: messagingApi.TextMessage }> = []
   const platform = await startPlatform(false, (to, messages) =>
     pushes.push({ to, message: messages[0] as messagingApi.TextMessage }),
   )

@@ -1,4 +1,5 @@
-import type { SaveMilestone, MilestoneWrite } from '../../ports/out/milestone/manage-milestones.ts'
+import type { MilestoneWrite, SaveMilestone } from '../../ports/out/milestone/manage-milestones.ts'
+
 export async function manageMilestones(
   canManage: boolean,
   command: MilestoneWrite,

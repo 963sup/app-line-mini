@@ -4,14 +4,14 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
 import {
-  sourceReminderStore,
   dueSourceReminderIds,
+  sourceReminderStore,
 } from '../../../../infrastructure/persistence/account/firestore/source-reminder.server.ts'
 import {
-  manageSourceReminder,
   advanceSourceReminder,
-  type SourceReminderTarget,
+  manageSourceReminder,
 } from '../../../../contexts/account/contracts/application.ts'
+import type { SourceReminderTarget } from '../../../../contexts/account/contracts/application.ts'
 import type { SourceReminderInput } from '../../../../contexts/account/contracts/operations/reminder/source-reminder.contract.ts'
 import { readPublishedMilestoneDeadline } from '../../../dependencies/repository/firestore/classifications.server.ts'
 import { readProjectDateDeadline } from '../../project/collaboration.server.ts'

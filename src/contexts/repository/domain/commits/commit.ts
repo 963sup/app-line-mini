@@ -1,4 +1,5 @@
-import { validDataSource, type DataFormat } from './data-document.ts'
+import { validDataSource } from './data-document.ts'
+import type { DataFormat } from './data-document.ts'
 
 /** A logical resource key survives forks; the source identifies its immutable content revision. */
 export type SnapshotEntry = Readonly<{
@@ -17,11 +18,11 @@ export type Commit = Readonly<{
   repositoryId: string
   rootRepositoryId: string
   parentId: string | null
-  parentIds?: readonly string[]
+  parentIds?: ReadonlyArray<string>
   authorId: string
   committedAt: number
   message: string
-  snapshot: readonly SnapshotEntry[]
+  snapshot: ReadonlyArray<SnapshotEntry>
 }>
 
 /** The application supplies a fresh identity, verified revisions, trusted author and time. */
@@ -57,7 +58,7 @@ export function createCommit(
   const seen = new Set<string>()
   for (const entry of input.snapshot) {
     if (
-      (entry.kind !== 'file' && entry.kind !== 'wiki' && entry.kind !== 'data') ||
+      !['file', 'wiki', 'data'].includes(entry.kind) ||
       (entry.kind === 'data' && !validDataSource(entry.content, entry.format)) ||
       ![entry.resourceId, entry.sourceRepositoryId, entry.revisionId].every(
         (id) => id.trim().length > 0,
@@ -87,11 +88,11 @@ export type SnapshotChange =
   | Readonly<{ kind: 'modified'; before: SnapshotEntry; after: SnapshotEntry }>
 
 /** Return resource-level changes; binary and line-level diffs remain content-source responsibilities. */
-export function compareCommits(base: Commit, head: Commit): SnapshotChange[] | undefined {
+export function compareCommits(base: Commit, head: Commit): Array<SnapshotChange> | undefined {
   if (base.rootRepositoryId !== head.rootRepositoryId) return undefined
   const before = new Map(base.snapshot.map((entry) => [snapshotEntryKey(entry), entry]))
   const after = new Map(head.snapshot.map((entry) => [snapshotEntryKey(entry), entry]))
-  const changes: SnapshotChange[] = []
+  const changes: Array<SnapshotChange> = []
   for (const id of [...new Set([...before.keys(), ...after.keys()])].sort()) {
     const a = before.get(id)
     const b = after.get(id)
@@ -108,7 +109,7 @@ export function compareCommits(base: Commit, head: Commit): SnapshotChange[] | u
 }
 
 /** Legacy single-parent commits stay readable; new merges record ordered parents. */
-export function commitParents(commit: Commit): readonly string[] {
+export function commitParents(commit: Commit): ReadonlyArray<string> {
   return commit.parentIds ?? (commit.parentId ? [commit.parentId] : [])
 }
 
@@ -117,11 +118,11 @@ export function reachableCommits(
   commits: ReadonlyMap<string, Commit>,
   root: string,
   headId: string,
-): Commit[] | undefined {
+): Array<Commit> | undefined {
   const active = new Set<string>(),
     seen = new Set<string>(),
     roots = new Set<string>()
-  const result: Commit[] = []
+  const result: Array<Commit> = []
   function visit(id: string): boolean {
     if (active.has(id)) return false
     if (seen.has(id)) return true

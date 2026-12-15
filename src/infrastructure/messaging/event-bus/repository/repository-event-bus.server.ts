@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { FieldPath, type Firestore } from 'firebase-admin/firestore'
+import { FieldPath } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
 import type {
   RepositoryEvent,
   RepositoryEventSubscription,
@@ -12,7 +13,7 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 
 /** Stage producer facts and named pending work without depending on consumer implementation modules. */
 export function firestoreEventPublisher(
-  routes: readonly { name: string; type: RepositoryEvent['type'] }[],
+  routes: ReadonlyArray<{ name: string; type: RepositoryEvent['type'] }>,
 ) {
   return {
     publish(scope: TransactionScope, event: RepositoryEvent) {
@@ -21,7 +22,7 @@ export function firestoreEventPublisher(
         db.collection('repositories').doc(event.repositoryId).collection('events').doc(event.id),
         event,
       )
-      for (const route of routes.filter((route) => route.type === event.type))
+      for (const route of routes.filter((candidateRoute) => candidateRoute.type === event.type))
         transaction.create(
           db.collection('repositoryEventDeliveries').doc(event.id + '.' + route.name),
           {
@@ -36,7 +37,7 @@ export function firestoreEventPublisher(
 
 export function firestoreEventBus(
   db: Firestore,
-  subscribers: RepositoryEventSubscription<TransactionScope>[],
+  subscribers: Array<RepositoryEventSubscription<TransactionScope>>,
 ) {
   const routes = new Map(subscribers.map((subscriber) => [subscriber.name, subscriber]))
   if (routes.size !== subscribers.length) throw new Error('Duplicate Repository event subscriber')
@@ -124,7 +125,7 @@ export function firestoreEventBus(
     }
   }
 
-  async function attempt(ids: string[], maxPages = 1) {
+  async function attempt(ids: Array<string>, maxPages = 1) {
     const results = await Promise.allSettled(
       ids.map(async (id) => {
         for (let page = 0; page < maxPages; page++) if (!(await consume(id))) break

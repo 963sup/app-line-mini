@@ -15,7 +15,7 @@ export function firestoreGistLibrary(db: Firestore): GistLibrary {
       if (profile.exists)
         return {
           name: String(profile.get('displayName') ?? owner),
-          gists: (library.get('gists') ?? []) as Gist[],
+          gists: (library.get('gists') ?? []) as Array<Gist>,
         }
     },
     change(owner, decide) {
@@ -25,7 +25,7 @@ export function firestoreGistLibrary(db: Firestore): GistLibrary {
           fieldMask: ['gists'],
         })
         if (!profile.exists) return { status: 'not-found' } as const
-        const decision = decide((library.get('gists') ?? []) as Gist[])
+        const decision = decide((library.get('gists') ?? []) as Array<Gist>)
         if (decision.status !== 'ok') return decision
         tx.set(ref, { gists: decision.gists })
         return { status: 'ok', id: decision.id } as const

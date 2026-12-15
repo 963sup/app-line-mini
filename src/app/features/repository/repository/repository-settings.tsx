@@ -1,4 +1,5 @@
-import { RepositoryEditForm, type SettingsTarget } from './repository-edit-form'
+import { RepositoryEditForm } from './repository-edit-form'
+import type { SettingsTarget } from './repository-edit-form'
 import * as m from '@/app/i18n/generated/messages.js'
 import {
   AlertDialog,
@@ -18,7 +19,8 @@ import { Input } from '@/shadcn/components/ui/input'
 import { failureText } from '@/app/feedback/failure-text'
 import { run as setVisibility } from '../../../../routes/functions/repository/repository/set-visibility.functions'
 import { run as transferRepository } from '../../../../routes/functions/repository/repository/transfer-repository.functions'
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState } from 'react'
+import type { FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { repositoryKeys } from '../query-keys'
 import { writeRepository } from './repository-queries'
@@ -156,7 +158,7 @@ export function RepositoryAdvancedSettings({
   onDelete,
   onTransfer,
 }: {
-  target: SettingsTarget & { owners: readonly { id: string; name: string }[] }
+  target: SettingsTarget & { owners: ReadonlyArray<{ id: string; name: string }> }
   onTransfer: (owner: string) => Promise<void>
   onDelete: () => Promise<void>
 }) {

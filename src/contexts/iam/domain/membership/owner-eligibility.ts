@@ -1,4 +1,4 @@
-export type Eligibility = { members: string[]; directOwners: string[] }
+export type Eligibility = { members: Array<string>; directOwners: Array<string> }
 export type EligibilityAction = 'add-member' | 'remove-member' | 'revoke-owner'
 
 export function changeEligibility(

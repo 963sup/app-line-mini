@@ -1,9 +1,8 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import {
-  ProfileRepositoryOverview,
-  type ProfileRepositoryLinks,
-} from './profile-repository-overview'
-import { Suspense, type ComponentProps, type ReactNode } from 'react'
+import { ProfileRepositoryOverview } from './profile-repository-overview'
+import type { ProfileRepositoryLinks } from './profile-repository-overview'
+import { Suspense } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { ProfileStars } from '../../features/repository/profile'
 import { PublicProfile } from '../../features/account/public-profile'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'

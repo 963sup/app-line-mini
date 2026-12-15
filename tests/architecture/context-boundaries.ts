@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { resolve } from 'node:path'
 
 export function* literalQueryKeys(value: unknown): Generator<{ prefix: string; start: number }> {
@@ -7,7 +7,7 @@ export function* literalQueryKeys(value: unknown): Generator<{ prefix: string; s
   const node = value as {
     type?: string
     key?: { name?: string; value?: unknown }
-    value?: { type?: string; elements?: ({ value?: unknown; start: number } | null)[] }
+    value?: { type?: string; elements?: Array<{ value?: unknown; start: number } | null> }
   }
   if (
     node.type === 'Property' &&
@@ -49,14 +49,14 @@ export function collectionOwners(
 export const sourceDocuments = ['CONTEXT.md', 'language.md', 'model.md', 'ports.md'] as const
 
 /** 比對來源索引與實際目錄。只驗證可導覽的所有權，不從目錄推導聚合或交易。 */
-export function checkContextMaps(root: string, contexts: string[]) {
+export function checkContextMaps(root: string, contexts: Array<string>) {
   const index = readFileSync(resolve(root, 'README.md'), 'utf8')
   const map = readFileSync(resolve(root, 'domain-map.md'), 'utf8')
   const rows = (document: string, heading: string) => {
     const lines = document.split(/\r?\n/)
     const start = lines.indexOf(heading)
     assert.notEqual(start, -1, '缺少 ' + heading)
-    const owners = new Map<string, string[]>()
+    const owners = new Map<string, Array<string>>()
     for (const line of lines.slice(start + 1)) {
       if (line.startsWith('#')) break
       if (!line.startsWith('|')) continue

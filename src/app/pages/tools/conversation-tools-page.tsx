@@ -1,25 +1,32 @@
 import { SourceReminderList } from '../../features/account/reminder'
 import * as m from '@/app/i18n/generated/messages.js'
-import { lazy, Suspense, type ComponentProps } from 'react'
+import { Suspense, lazy } from 'react'
+import type { ComponentProps } from 'react'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 const ToolsWorkspace = lazy(() =>
-  import('../../workflows/tools').then(({ ToolsWorkspace }) => ({ default: ToolsWorkspace })),
+  import('../../workflows/tools').then(({ ToolsWorkspace: ToolsWorkspaceComponent }) => ({
+    default: ToolsWorkspaceComponent,
+  })),
 )
 const TaskList = lazy(() =>
-  import('../../features/project/task').then(({ TaskList }) => ({
-    default: TaskList,
+  import('../../features/project/task').then(({ TaskList: TaskListComponent }) => ({
+    default: TaskListComponent,
   })),
 )
 const AnnouncementInbox = lazy(() =>
-  import('../../features/content/announcement').then(({ AnnouncementInbox }) => ({
-    default: AnnouncementInbox,
-  })),
+  import('../../features/content/announcement').then(
+    ({ AnnouncementInbox: AnnouncementInboxComponent }) => ({
+      default: AnnouncementInboxComponent,
+    }),
+  ),
 )
 const UserExpenses = lazy(() =>
-  import('../../features/finance/expense-claim').then(({ UserExpenses }) => ({
-    default: UserExpenses,
-  })),
+  import('../../features/finance/expense-claim').then(
+    ({ UserExpenses: UserExpensesComponent }) => ({
+      default: UserExpensesComponent,
+    }),
+  ),
 )
 
 /** Composes source features for the selected tool, including finance applications. */

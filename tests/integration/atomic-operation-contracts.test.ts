@@ -15,7 +15,7 @@ const organizationId = 'organization:' + uuid
 const enterpriseId = 'enterprise:' + uuid
 const scope = { subject: 'actor', repositoryId: 'repository' }
 
-test('ownership creation has distinct organization and enterprise contracts', () => {
+void test('ownership creation has distinct organization and enterprise contracts', () => {
   const create = { action: 'create', accountId: organizationId, name: '  Name  ' }
   assert.equal(v.parse(ownership.actions.createOrganization.input, create).name, 'Name')
   assert.equal(v.safeParse(ownership.actions.createEnterprise.input, create).success, false)
@@ -34,7 +34,7 @@ test('ownership creation has distinct organization and enterprise contracts', ()
   )
 })
 
-test('named operation schemas reject missing intent-specific fields and invalid pairings', () => {
+void test('named operation schemas reject missing intent-specific fields and invalid pairings', () => {
   const team = {
     accountId: organizationId,
     expectedVersion: 1,

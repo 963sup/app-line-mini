@@ -1,12 +1,10 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { Issue } from '../../../contracts/index.ts'
-import {
-  selectIssueView,
-  type IssueView,
-} from '../../../application/queries/issue/select-issue-view.ts'
+import { selectIssueView } from '../../../application/queries/issue/select-issue-view.ts'
+import type { IssueView } from '../../../application/queries/issue/select-issue-view.ts'
 
-test('五個視圖依目前指派、作者、累積提及或活動時間選取，計數先於狀態篩選', () => {
+void test('五個視圖依目前指派、作者、累積提及或活動時間選取，計數先於狀態篩選', () => {
   const now = 10 * 86400000
   const base: Issue = {
     id: '1',
@@ -19,7 +17,7 @@ test('五個視圖依目前指派、作者、累積提及或活動時間選取�
     createdBy: 'other',
     updatedAt: now - 7 * 86400000,
   }
-  const rows: Issue[] = [
+  const rows: Array<Issue> = [
     base,
     {
       ...base,
@@ -34,10 +32,12 @@ test('五個視圖依目前指派、作者、累積提及或活動時間選取�
     { ...base, id: '4', number: 4, assigneeId: null, updatedAt: base.updatedAt! - 1 },
     { ...base, id: '3', number: 3, assigneeId: null, updatedAt: undefined },
   ]
-  const view = (view: IssueView, closed = false, term = '') =>
-    selectIssueView(rows, 'me', { view, closed, term }, now)
-  const numbers = (view: IssueView, closed = false) =>
-    selectIssueView(rows, 'me', { view, closed, term: '' }, now).issues.map((i) => i.number)
+  const view = (inputView: IssueView, closed = false, term = '') =>
+    selectIssueView(rows, 'me', { view: inputView, closed, term }, now)
+  const numbers = (inputView: IssueView, closed = false) =>
+    selectIssueView(rows, 'me', { view: inputView, closed, term: '' }, now).issues.map(
+      (i) => i.number,
+    )
   assert.deepEqual(numbers('all'), [1, 3, 4])
   assert.deepEqual(numbers('assigned'), [1])
   assert.deepEqual(numbers('created', true), [2])

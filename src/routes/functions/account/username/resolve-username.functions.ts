@@ -5,6 +5,7 @@ import * as v from 'valibot'
 import { contract } from '../../../../contexts/account/contracts/operations/username/resolve-username.contract.ts'
 import { resolveUsernameForActor } from '../../../../bootstrap/operations/account/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+
 export const run = createServerFn({ method: 'GET' })
   .middleware([operationResponse])
   .validator((data: unknown) => v.parse(contract.input, data))

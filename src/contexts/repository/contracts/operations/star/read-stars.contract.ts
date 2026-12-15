@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import {
-  parsedResourceInput,
   resourceFieldSchema as id,
+  parsedResourceInput,
 } from '../../../../../core/resource/input.ts'
 import { parseReadStarsInput } from './read-stars.input.ts'
 

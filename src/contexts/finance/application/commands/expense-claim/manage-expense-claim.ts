@@ -1,8 +1,10 @@
 import {
   changeExpenseClaim,
   isConversationClaimId,
-  type ExpenseClaimCommand,
-  type ExpenseClaim,
+} from '../../../domain/expense-claim/expense-claim.ts'
+import type {
+  ExpenseClaim,
+  ExpenseClaimCommand,
 } from '../../../domain/expense-claim/expense-claim.ts'
 import { expenseMinorUnits } from '../../../domain/expense-claim/expense-draft.ts'
 import type { ExpenseClaimStore } from '../../ports/out/expense-claim/expense-claim-store.ts'

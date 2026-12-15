@@ -4,15 +4,16 @@ import { countLineChanges } from '../../domain/commits/line-changes.ts'
 import { initialVersionState } from '../../domain/repository/version-state.ts'
 import { createBranch } from '../../domain/branches/branch.ts'
 import { createPullRequest, mergePullRequest } from '../../domain/pull/pull-request.ts'
-import { createCommit, type Commit } from '../../domain/commits/commit.ts'
+import { createCommit } from '../../domain/commits/commit.ts'
+import type { Commit } from '../../domain/commits/commit.ts'
 import {
   summarizeVersionHistory,
-  versionGraph,
   summarizeVersionPulse,
+  versionGraph,
   versionWindow,
 } from '../../domain/commits/version-insights.ts'
 
-test('weekly version insights count reachable facts, not other branch heads or guessed history', () => {
+void test('weekly version insights count reachable facts, not other branch heads or guessed history', () => {
   const root = 'repo'
   const initial = createCommit(
     {
@@ -49,7 +50,7 @@ test('weekly version insights count reachable facts, not other branch heads or g
     b,
   )!
   const other = createCommit({ ...initial, id: 'other', snapshot: [] }, initial)!
-  const commits: Commit[] = [initial, b, c, other]
+  const commits: Array<Commit> = [initial, b, c, other]
   const period = { from: Date.UTC(2026, 10, 29), until: Date.UTC(2026, 11, 27) }
   const stats = summarizeVersionHistory(commits, c.id, period)!
   assert.equal(stats.coverageStart, initial.committedAt)
@@ -147,7 +148,7 @@ test('weekly version insights count reachable facts, not other branch heads or g
   assert.deepEqual(counts, { commits: 2, contributors: 1, opened: 1, merged: 1, closed: 0 })
 })
 
-test('unborn main is a valid zero-node version graph, not missing history', () => {
+void test('unborn main is a valid zero-node version graph, not missing history', () => {
   const state = initialVersionState('repo', 'owner', 1)!
   assert.deepEqual(versionGraph(state.commits, state.branches, state.defaultBranch), {
     nodes: [],
@@ -156,7 +157,7 @@ test('unborn main is a valid zero-node version graph, not missing history', () =
   })
 })
 
-test('Data line changes preserve interior matches, normalize CRLF and report bounded work', () => {
+void test('Data line changes preserve interior matches, normalize CRLF and report bounded work', () => {
   const data = (content: string) => ({
     kind: 'data' as const,
     content,

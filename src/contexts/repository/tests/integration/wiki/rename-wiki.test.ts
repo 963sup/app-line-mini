@@ -3,7 +3,7 @@ import test from 'node:test'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreWiki } from '../../../../../bootstrap/dependencies/repository/firestore/wiki.server.ts'
 
-test('Wiki 路徑保留歷史、原版本與授權', async (t) => {
+void test('Wiki 路徑保留歷史、原版本與授權', async (t) => {
   const db = firestoreTest(t)
   await db
     .doc('repositories/r')
@@ -23,7 +23,10 @@ test('Wiki 路徑保留歷史、原版本與授權', async (t) => {
     rename({ slug: 'manual', newSlug: 'moved', expectedPathVersion: 1 }),
     rename({ slug: 'other', newSlug: 'moved', expectedPathVersion: 0 }),
   ])
-  assert.deepEqual(moves.slice().sort(), [false, true])
+  assert.deepEqual(
+    moves.slice().sort((left, right) => Number(left) - Number(right)),
+    [false, true],
+  )
   const canonical = moves[0] ? 'moved' : 'manual'
   assert.ok(
     await rename({ slug: canonical, newSlug: 'guide', expectedPathVersion: moves[0] ? 2 : 1 }),

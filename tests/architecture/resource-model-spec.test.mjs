@@ -3,7 +3,7 @@ import test from 'node:test'
 
 // These fixtures exercise the design's abstract predicates. Production
 // commands, adapters and authorization policies are verified separately.
-test('GRAPH-1: individually valid edges can conflict at commit time', () => {
+void test('GRAPH-1: individually valid edges can conflict at commit time', () => {
   const proposed = [
     ['a', 'b'],
     ['b', 'a'],
@@ -23,7 +23,7 @@ test('GRAPH-1: individually valid edges can conflict at commit time', () => {
   }
 })
 
-test('REL-1: changing navigation and project membership preserves source ownership', () => {
+void test('REL-1: changing navigation and project membership preserves source ownership', () => {
   const sources = new Map([
     ['i1', 'ra'],
     ['i3', 'rb'],
@@ -45,7 +45,7 @@ test('REL-1: changing navigation and project membership preserves source ownersh
   )
 })
 
-test('AUTH-1/2: collection membership grants no source access', () => {
+void test('AUTH-1/2: collection membership grants no source access', () => {
   const entries = [
     { id: 'i1', source: 'ra' },
     { id: 'i3', source: 'rb' },
@@ -65,7 +65,7 @@ test('AUTH-1/2: collection membership grants no source access', () => {
   assert.equal(visible(true).length, 0)
 })
 
-test('ACCEPT-1: competing partial acceptances cannot exceed the limit', () => {
+void test('ACCEPT-1: competing partial acceptances cannot exceed the limit', () => {
   const proposals = [
     { id: 'one', quantity: 3 },
     { id: 'two', quantity: 3 },
@@ -83,7 +83,7 @@ test('ACCEPT-1: competing partial acceptances cannot exceed the limit', () => {
   }
 })
 
-test('SCOPE-1/2: cross-repository acceptance depends on the named relation', () => {
+void test('SCOPE-1/2: cross-repository acceptance depends on the named relation', () => {
   const source = { repository: 'ra', owner: 'a' }
   const targets = [
     { repository: 'ra', owner: 'a' },

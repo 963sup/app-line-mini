@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { IssueMentionPicker } from '../../widgets/issue-mentions'
 import { RepositoryDiscussions } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
@@ -7,12 +8,10 @@ export function RepositoryDiscussionsPage({
   renderThread,
   communityInsightsLink,
 }: {
-  browse: NonNullable<import('react').ComponentProps<typeof RepositoryDiscussions>['browse']>
+  browse: NonNullable<ComponentProps<typeof RepositoryDiscussions>['browse']>
 } & {
-  renderThread: import('react').ComponentProps<typeof RepositoryDiscussions>['renderThread']
-  communityInsightsLink: import('react').ComponentProps<
-    typeof RepositoryDiscussions
-  >['communityInsightsLink']
+  renderThread: ComponentProps<typeof RepositoryDiscussions>['renderThread']
+  communityInsightsLink: ComponentProps<typeof RepositoryDiscussions>['communityInsightsLink']
 }) {
   const { subject, repositoryId } = useRepositoryPageContext()
   return (

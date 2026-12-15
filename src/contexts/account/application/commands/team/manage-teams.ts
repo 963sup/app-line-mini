@@ -1,7 +1,5 @@
-import {
-  changeEnterpriseAffiliation,
-  type AffiliationChange,
-} from '../../../domain/team/enterprise-affiliation.ts'
+import { changeEnterpriseAffiliation } from '../../../domain/team/enterprise-affiliation.ts'
+import type { AffiliationChange } from '../../../domain/team/enterprise-affiliation.ts'
 import { governedAccountKind } from '../../../domain/ownership/governed-account.ts'
 import { permitsTeamParent, reparentTeam } from '../../../domain/team/parent-team.ts'
 import type { TeamManagement, TeamStructure } from '../../ports/out/team/manage-teams.ts'

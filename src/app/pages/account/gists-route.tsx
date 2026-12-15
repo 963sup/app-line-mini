@@ -1,5 +1,5 @@
 import * as navMsg from '@/app/i18n/generated/messages.js'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { Gists } from '../../features/account'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
@@ -31,9 +31,13 @@ function GistsRoute() {
         subject={subject}
         owner={owner ?? subject}
         selectedId={gist}
-        onSelect={(gist) =>
+        onSelect={(nextGist) =>
           void navigate({
-            search: (previous) => ({ ...previous, gist, owner: gist ? (owner ?? subject) : owner }),
+            search: (previous) => ({
+              ...previous,
+              gist: nextGist,
+              owner: nextGist ? (owner ?? subject) : owner,
+            }),
           })
         }
         renderAll={() => (

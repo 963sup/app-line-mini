@@ -4,9 +4,8 @@ import {
   isAncestor,
   reachableCommits,
   snapshotEntryKey,
-  type Commit,
-  type SnapshotEntry,
 } from './commit.ts'
+import type { Commit, SnapshotEntry } from './commit.ts'
 
 /** Refuse ambiguous criss-cross merge bases in the minimal resource-level strategy. */
 function findMergeBase(
@@ -45,8 +44,8 @@ export function mergeSnapshots(ancestor: Commit, base: Commit, head: Commit) {
     (c) => new Map(c.snapshot.map((e) => [snapshotEntryKey(e), e])),
   )
   const keys = [...new Set(maps.flatMap((m) => [...m.keys()]))].sort()
-  const snapshot: SnapshotEntry[] = []
-  const conflicts: string[] = []
+  const snapshot: Array<SnapshotEntry> = []
+  const conflicts: Array<string> = []
   for (const k of keys) {
     const [a, b, h] = maps.map((m) => m.get(k))
     if (same(b, h)) {

@@ -4,7 +4,8 @@ import {
   isOwnerAccountId,
   isTeamId,
 } from '../../../domain/ownership/governed-account.ts'
-import { capabilitiesFor, type LineCapability } from '../../../domain/group-binding/capabilities.ts'
+import { capabilitiesFor } from '../../../domain/group-binding/capabilities.ts'
+import type { LineCapability } from '../../../domain/group-binding/capabilities.ts'
 import type { ManagedLineResource } from '../../ports/out/group-binding/group-binding-settings.ts'
 
 /** 在呼叫者提供的同一交易視圖判定群組可管理範圍；個人身分不能替代組織管理權。 */
@@ -12,20 +13,20 @@ export async function resolveLineResource(
   resource: ResourceScope,
   subject: string,
   sources: {
-    project(
+    project: (
       id: string,
-    ): Promise<{ ownerId: string; incarnation: string; manageable: boolean } | undefined>
-    userExists(id: string): Promise<boolean>
-    account(id: string): Promise<
+    ) => Promise<{ ownerId: string; incarnation: string; manageable: boolean } | undefined>
+    userExists: (id: string) => Promise<boolean>
+    account: (id: string) => Promise<
       | {
           manageable: boolean
-          teams?: { id: string; ownerAccountId: string; incarnation?: string }[]
+          teams?: Array<{ id: string; ownerAccountId: string; incarnation?: string }>
         }
       | undefined
     >
-    repository(
+    repository: (
       id: string,
-    ): Promise<
+    ) => Promise<
       { ownerId: string; archived: boolean; incarnation: string; public: boolean } | undefined
     >
   },
@@ -68,9 +69,14 @@ export async function resolveLineResource(
     } as const
   }
   // 新種類須明確提供定位與授權，避免落入帳戶的授權規則。
-  if (kind !== 'Team' && kind !== 'Enterprise' && kind !== 'Organization') {
-    kind satisfies never
-    return { status: 'invalid' } as const
+  switch (kind) {
+    case 'Team':
+    case 'Enterprise':
+    case 'Organization':
+      break
+    default:
+      kind satisfies never
+      return { status: 'invalid' } as const
   }
   const ownerId = kind === 'Team' ? id.split('/')[0] : id
   if (

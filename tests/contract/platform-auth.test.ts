@@ -17,7 +17,7 @@ import { emulatorIdToken } from '../support/firebase-auth.ts'
 const { registerVerifiedLineIdentity, tokenForRegisteredLineUser, verifiedFirebaseUid } =
   lineIdentity
 
-test('LINE 驗證、Firebase 登入、跨站保護與帳號停用', async (t) => {
+void test('LINE 驗證、Firebase 登入、跨站保護與帳號停用', async (t) => {
   const fixture = await startPlatform()
   const previous = process.env.LINE_MOCK_PLATFORM_URL
   process.env.LINE_MOCK_PLATFORM_URL = fixture.baseURL

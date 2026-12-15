@@ -3,7 +3,8 @@ import { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { openInbox } from '../../../infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads'
 import { lineAccountRegistration } from '../line-identity/line-account-registration.server.ts'
-import { lineJobProcessor, type LineJob } from './line-worker.server.ts'
+import { lineJobProcessor } from './line-worker.server.ts'
+import type { LineJob } from './line-worker.server.ts'
 
 const retry = process.argv.indexOf('--retry-failed')
 if (retry >= 0) {
@@ -31,7 +32,7 @@ if (!isMainThread) {
   await run(workerData.job)
 } else {
   // Commands, replies and deliveries advance independently.
-  const jobs: LineJob[] = ['command', 'reply', 'outbox']
+  const jobs: Array<LineJob> = ['command', 'reply', 'outbox']
   const workers = jobs.map(
     (job) =>
       new Worker(new URL(import.meta.url), { workerData: { job }, argv: process.argv.slice(2) }),

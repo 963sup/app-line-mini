@@ -4,7 +4,7 @@ import { browserMockIdentities, completeMockLogin } from './init-mock'
 
 export default function MockLogin() {
   const identities = browserMockIdentities()
-  const [subject, select] = useState<string>(identities[0]!.subject)
+  const [subject, select] = useState<string>(identities[0].subject)
   return (
     <form
       className="grid gap-3"

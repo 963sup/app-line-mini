@@ -1,9 +1,10 @@
-import { expect, test, type Page, type APIRequestContext } from '@playwright/test'
+import type { APIRequestContext, Page, Request } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { addDays, format } from 'date-fns'
 import { createHmac } from 'node:crypto'
 import {
-  mockOwnerToken,
   mockChannelSecret,
+  mockOwnerToken,
   mockSubject,
   mockToken,
 } from '../../mocks/config/mock-values.ts'
@@ -240,11 +241,14 @@ test('六種資源的集成子頁載入正確綁定，個人與儲存庫在撤�
     subject,
   )
   for (const { path, ...resource } of scopes) {
-    const inspected: unknown[] = []
-    const record = (request: import('@playwright/test').Request) => {
-      if (!request.url().endsWith('/api/line/group-notifications') || request.method() !== 'POST')
+    const inspected: Array<unknown> = []
+    const record = (inputRequest: Request) => {
+      if (
+        !inputRequest.url().endsWith('/api/line/group-notifications') ||
+        inputRequest.method() !== 'POST'
+      )
         return
-      const data = request.postDataJSON()
+      const data = inputRequest.postDataJSON()
       if (data?.action === 'inspect') inspected.push(data.resource)
     }
     page.on('request', record)
@@ -400,7 +404,7 @@ test('真實 OpenAI 將群聊改期收斂到一筆已把關的月曆與時間軸
   }
   const reviews = async () =>
     (
-      (await (await api({ action: 'conversation-review-inbox' })).json()).reviews as {
+      (await (await api({ action: 'conversation-review-inbox' })).json()).reviews as Array<{
         groupId: string
         policyId: string
         candidate: {
@@ -411,8 +415,8 @@ test('真實 OpenAI 將群聊改期收斂到一筆已把關的月曆與時間軸
           date: string | null
           assignee: string | null
         }
-        sources: { id: string; text: string; author: string }[]
-      }[]
+        sources: Array<{ id: string; text: string; author: string }>
+      }>
     ).filter((r) => r.groupId === groupId)
   await send('大家早安，今天氣色真好！')
   expect(await reviews()).toHaveLength(0)
@@ -546,12 +550,12 @@ test('真實 OpenAI 以群聊、圖片、附件與語音共編一筆行程，人
     const res = await api({ action: 'conversation-review-inbox' })
     expect(res.ok()).toBe(true)
     const { reviews } = (await res.json()) as {
-      reviews: {
+      reviews: Array<{
         groupId: string
         policyId: string
         candidate: { id: string; revision: number; date: string | null; assignee: string | null }
-        sources: { id: string; text: string; label?: string }[]
-      }[]
+        sources: Array<{ id: string; text: string; label?: string }>
+      }>
     }
     return reviews.filter((r) => r.groupId === groupId)
   }
@@ -661,15 +665,17 @@ test('真實 OpenAI 以群聊、圖片、附件與語音共編一筆行程，人
   await deliver(
     sign({ type: 'message', message: { type: 'file', id: pdf, fileName: 'notice.pdf' } }),
   )
-  const notice = (await pending()).find((row) => row.sources.some((s) => s.id === pdf))
+  const notice = (await pending()).find((candidateRow) =>
+    candidateRow.sources.some((s) => s.id === pdf),
+  )
   expect(notice?.sources.find((s) => s.id === pdf)?.text).toMatch(
     /office is closed for renovations/i,
   )
   const ask = { action: 'conversation-ask', question: '根據辦公室公告，辦公室為什麼關閉？' }
   const answer = await (await api(ask)).json()
-  expect(answer.summary.topics.flatMap((topic: { sources: string[] }) => topic.sources)).toContain(
-    pdf,
-  )
+  expect(
+    answer.summary.topics.flatMap((topic: { sources: Array<string> }) => topic.sources),
+  ).toContain(pdf)
   expect(answer.summary.topics.map((topic: { detail: string }) => topic.detail).join('')).toMatch(
     /整修|翻修|裝修|修繕|整建|renovation/i,
   )
@@ -716,7 +722,7 @@ test('近期議程依裝置日期跨月排序，排除昨天及第九十一天',
   })
   const inbox = await api({ action: 'conversation-review-inbox' })
   const { reviews } = (await inbox.json()) as {
-    reviews: { groupId: string; policyId: string; messageId: string; sourceVersion: number }[]
+    reviews: Array<{ groupId: string; policyId: string; messageId: string; sourceVersion: number }>
   }
   const own = reviews.filter((r) => r.groupId === groupId)
   expect(own).toHaveLength(4)
@@ -872,7 +878,7 @@ test('每日群組摘要與未結提醒經本人授權、確認、排程重送�
   const { LineBotClient } = await import('@line/bot-sdk')
   const { botToken } = await import('../../mocks/fixtures/line-api-fixtures.ts')
   const db = adminFirestore()
-  const receipts: { key: string; to: string; messages: unknown[] }[] = []
+  const receipts: Array<{ key: string; to: string; messages: Array<unknown> }> = []
   const platform = await startPlatform(false, (to, messages, key) =>
     receipts.push({ to, messages, key }),
   )
@@ -927,8 +933,8 @@ test('每日群組摘要與未結提醒經本人授權、確認、排程重送�
         db,
         location,
         () => slot + 3000,
-        async () => {
-          throw Error('重複生成摘要')
+        () => {
+          return Promise.reject(Error('重複生成摘要'))
         },
       ),
     ).toBeDefined()

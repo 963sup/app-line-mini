@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import type { OperationContract } from '../../../../../core/operation/contract.ts'
 import type { AssignmentNotice } from '../../index.ts'
-import { readInboxInput, cursorSchema } from './read-inbox.input.ts'
+import { cursorSchema, readInboxInput } from './read-inbox.input.ts'
 
 const repository = {
   ownerId: v.string(),

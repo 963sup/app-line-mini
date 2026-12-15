@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { ProjectViewPage } from './project-view-page'
 
 export const Route = createFileRoute('/_mini-app/projects/$ownerId/$projectNumber/views/$viewId')({

@@ -6,7 +6,7 @@ import { contract as membership } from '../../src/contexts/iam/contracts/operati
 import { contract as access } from '../../src/contexts/repository/contracts/operations/access/manage-access.contract.ts'
 import { contract as activity } from '../../src/contexts/repository/contracts/operations/activity/repository-activity.contract.ts'
 
-test('source contracts distinguish access and activity commands', () => {
+void test('source contracts distinguish access and activity commands', () => {
   const uuid = '11111111-1111-4111-8111-111111111111'
   const ownerId = 'organization:' + uuid
   assert.equal(

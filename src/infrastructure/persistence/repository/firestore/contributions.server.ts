@@ -1,5 +1,6 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { FieldPath, type Firestore } from 'firebase-admin/firestore'
+import { FieldPath } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
 import type { RepositoryProvider } from './repository.server.ts'
 import {
   contributionDays,
@@ -50,7 +51,7 @@ export function readContributions(
         daily: contributionDays(from, until).map((date) => ({
           date,
           count: Object.values(counts.get(date) ?? {}).reduce((sum, n) => sum + n, 0),
-          repositories: counts.get(date) ?? ({} as Record<string, number>),
+          repositories: counts.get(date) ?? {},
         })),
         months: [...months]
           .sort(([a], [b]) => b.localeCompare(a))

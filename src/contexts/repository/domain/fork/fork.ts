@@ -1,4 +1,5 @@
-import { createBranch, type Branch, type CommittedBranch } from '../branches/branch.ts'
+import { createBranch } from '../branches/branch.ts'
+import type { Branch, CommittedBranch } from '../branches/branch.ts'
 import type { Commit } from '../commits/commit.ts'
 
 /** Provenance of a separately owned repository, not a second copy of its live business state. */

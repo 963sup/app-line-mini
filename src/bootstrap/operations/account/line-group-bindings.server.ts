@@ -3,11 +3,11 @@ import { adminFirestore, firestoreTransaction } from '../../../infrastructure/in
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { lineGroupBindings } from '../../../infrastructure/persistence/account/firestore/line-group-bindings.server.ts'
 import type { LineCapability } from '../../../contexts/account/contracts/client.ts'
-import {
-  manageLineGroup,
-  type ManagedLineResource,
-  type GroupBinding,
-  type LineBindingInput,
+import { manageLineGroup } from '../../../contexts/account/contracts/application.ts'
+import type {
+  GroupBinding,
+  LineBindingInput,
+  ManagedLineResource,
 } from '../../../contexts/account/contracts/application.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
 

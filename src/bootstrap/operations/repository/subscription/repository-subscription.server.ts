@@ -3,6 +3,7 @@ import type { WatchPolicy } from '../../../../contexts/repository/contracts/clie
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { repositorySubscription } from '../../../dependencies/repository/firestore/repository-subscription.server.ts'
+
 export function repositorySubscriptionForActor(
   actor: Principal,
   input: { subject: string; repositoryId: string; watching?: boolean; policy?: WatchPolicy },

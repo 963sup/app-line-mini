@@ -14,7 +14,7 @@ const sources = ['a', 'b', 'c', 'd'].map((x) => ({
 const pdf = new TextEncoder().encode('%PDF-1.7')
 const items = [{ name: 'Rendering', unit: '', quantity: '2.50' }]
 
-test('Extraction requires one to three distinct immutable revisions and literal work fields', () => {
+void test('Extraction requires one to three distinct immutable revisions and literal work fields', () => {
   const accepts = (batch: unknown) =>
     v.safeParse(contract.input, {
       subject: 'a',
@@ -32,16 +32,17 @@ test('Extraction requires one to three distinct immutable revisions and literal 
   assert.ok(!v.safeParse(workItems, { items: [{ ...items[0], price: 20 }] }).success)
 })
 
-test('Preflight prevents partial delivery and rechecks access before the next PDF', async () => {
+void test('Preflight prevents partial delivery and rechecks access before the next PDF', async () => {
   const batch = sources.slice(0, 3)
   let calls = 0
   const ports = {
-    canWrite: async () => true,
-    read: async () => pdf,
-    recognize: async () => {
-      calls++
-      return { items }
-    },
+    canWrite: () => Promise.resolve(true),
+    read: () => Promise.resolve(pdf),
+    recognize: () =>
+      Promise.try(() => {
+        calls++
+        return { items }
+      }),
   }
   for (const [bytes, status] of [
     [undefined, 'not-found'],
@@ -51,7 +52,7 @@ test('Preflight prevents partial delivery and rechecks access before the next PD
       (
         await extractWorkItems(batch, {
           ...ports,
-          read: async (source) => (source === batch[2] ? bytes : pdf),
+          read: (source) => Promise.resolve(source === batch[2] ? bytes : pdf),
         })
       ).status,
       status,
@@ -60,7 +61,8 @@ test('Preflight prevents partial delivery and rechecks access before the next PD
   assert.equal((await extractWorkItems(sources, ports)).status, 'invalid')
   assert.equal(calls, 0)
   assert.equal(
-    (await extractWorkItems(batch, { ...ports, canWrite: async () => calls === 0 })).status,
+    (await extractWorkItems(batch, { ...ports, canWrite: () => Promise.try(() => calls === 0) }))
+      .status,
     'forbidden',
   )
   assert.equal(calls, 1)

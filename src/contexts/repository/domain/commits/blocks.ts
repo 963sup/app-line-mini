@@ -1,4 +1,5 @@
-import { resourceRefKey, type ResourceRef } from '../../../../core/resource/ref.ts'
+import { resourceRefKey } from '../../../../core/resource/ref.ts'
+import type { ResourceRef } from '../../../../core/resource/ref.ts'
 import { parseResourceNumber } from '../../../../core/resource/location.ts'
 
 /** The repository scopes the identity. A link is never an access grant or an evidence record. */
@@ -13,7 +14,7 @@ export type ContentBlock = {
   id: string
   value: string | BlockReference
   /** Issue links belong to this text position. Keep the source repository even across forks. */
-  issues?: (ResourceRef<'issue'> & { repositoryId: string })[]
+  issues?: Array<ResourceRef<'issue'> & { repositoryId: string }>
 }
 
 const digest = /^[0-9a-f]{64}$/
@@ -85,7 +86,7 @@ function decode(value: unknown): BlockReference | undefined {
 }
 
 /** Reject ambiguous or lossy JSON before editing. Length is governed at the history boundary. */
-export function readBlocks(source: string): ContentBlock[] | undefined {
+export function readBlocks(source: string): Array<ContentBlock> | undefined {
   if (typeof source !== 'string') return
   let rows: unknown
   try {
@@ -95,7 +96,7 @@ export function readBlocks(source: string): ContentBlock[] | undefined {
   }
   if (!Array.isArray(rows) || JSON.stringify(rows) !== source) return
   const seen = new Set<string>()
-  const result: ContentBlock[] = []
+  const result: Array<ContentBlock> = []
   for (const row of rows) {
     if (
       !row ||

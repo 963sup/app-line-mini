@@ -1,19 +1,19 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { Eye, ChevronDown } from 'lucide-react'
+import { ChevronDown, Eye } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuLabel,
-  DropdownMenuGroup,
-  DropdownMenuCheckboxItem,
   DropdownMenuSeparator,
+  DropdownMenuTrigger,
 } from '@/shadcn/components/ui/dropdown-menu'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { WatchPolicy, WatchKind } from '../../../../contexts/repository/contracts/client.ts'
+import type { WatchKind, WatchPolicy } from '../../../../contexts/repository/contracts/client.ts'
 import { useRepositoryWatch } from './repository-watch-options'
 import { run as setSubscription } from '../../../../routes/functions/repository/subscription/set-subscription.functions'
 import { notificationScope, repositoryWatchKey } from '../query-keys'

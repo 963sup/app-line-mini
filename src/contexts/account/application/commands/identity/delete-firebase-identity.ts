@@ -1,8 +1,8 @@
 export type IdentityDeletionDelivery = {
-  claim(uid: string): Promise<number | undefined>
-  complete(uid: string, attempt: number): Promise<void>
-  retry(uid: string, attempt: number): Promise<void>
-  deleteIdentity(uid: string): Promise<void>
+  claim: (uid: string) => Promise<number | undefined>
+  complete: (uid: string, attempt: number) => Promise<void>
+  retry: (uid: string, attempt: number) => Promise<void>
+  deleteIdentity: (uid: string) => Promise<void>
 }
 
 export async function deliverIdentityDeletion(uid: string, delivery: IdentityDeletionDelivery) {
@@ -50,7 +50,7 @@ export async function removeProfileWithIdentity(
 
 /** Retry the existing bounded due-job source; the adapter owns the lease. */
 export async function retryIdentityDeletionJobs(
-  due: () => Promise<string[]>,
+  due: () => Promise<Array<string>>,
   delivery: IdentityDeletionDelivery,
   report: (error: unknown) => void,
 ) {

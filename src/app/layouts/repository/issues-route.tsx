@@ -2,7 +2,7 @@ import { RepositoryNavLink as Link } from './repository-navigation-entry'
 import * as navMsg from '@/app/i18n/generated/messages.js'
 import { issueViews } from './issue-views'
 import { issueLabels } from './issue-labels'
-import { createFileRoute, Outlet, useLocation } from '@tanstack/react-router'
+import { Outlet, createFileRoute, useLocation } from '@tanstack/react-router'
 import { RepositorySectionLayout } from './section-layout'
 
 export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/issues')({

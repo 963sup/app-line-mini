@@ -1,8 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import {
-  communityStandards,
-  type VersionScope,
-} from '../../../../contexts/repository/contracts/client.ts'
+import { communityStandards } from '../../../../contexts/repository/contracts/client.ts'
+import type { VersionScope } from '../../../../contexts/repository/contracts/client.ts'
 import { useVersions } from '../version-control/version-queries'
 import { CheckCircle2, Circle } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'

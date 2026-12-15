@@ -21,28 +21,28 @@ interface SyntaxNode {
   start: number
   name: string
   value: string | number | null
-  callee: SyntaxNode
-  arguments: SyntaxNode[]
-  argument: SyntaxNode
-  property: SyntaxNode
-  body: SyntaxNode & SyntaxNode[]
-  declaration: SyntaxNode
+  callee?: SyntaxNode
+  arguments?: Array<SyntaxNode>
+  argument?: SyntaxNode
+  property?: SyntaxNode
+  body: SyntaxNode & Array<SyntaxNode>
+  declaration?: SyntaxNode
   id: SyntaxNode
   source: { value: string }
-  specifiers: SyntaxNode[]
-  params: SyntaxNode[]
-  properties: PropertyNode[]
+  specifiers: Array<SyntaxNode>
+  params?: Array<SyntaxNode>
+  properties: Array<PropertyNode>
   computed: boolean
   method: boolean
   key?: SyntaxNode
-  init: SyntaxNode
-  expression: SyntaxNode
-  declarations?: SyntaxNode[]
+  init?: SyntaxNode
+  expression?: SyntaxNode
+  declarations?: Array<SyntaxNode>
   importKind?: string
   local: SyntaxNode
   imported?: SyntaxNode
-  object: SyntaxNode
-  elements?: SyntaxNode[]
+  object?: SyntaxNode
+  elements?: Array<SyntaxNode>
 }
 
 interface PropertyNode extends Omit<SyntaxNode, 'value'> {
@@ -62,7 +62,9 @@ export function syntax(file: string) {
 }
 
 export function property(object: SyntaxNode | undefined, key: string | undefined) {
-  return object?.properties?.find((p) => (p.key?.name ?? p.key?.value) === key)?.value
+  return object && Array.isArray(object.properties)
+    ? object.properties.find((p) => (p.key?.name ?? p.key?.value) === key)?.value
+    : undefined
 }
 
 export function* readApiRoutes() {
@@ -71,10 +73,10 @@ export function* readApiRoutes() {
   }).sort()) {
     const ast = syntax(file)
     const route = ast.find(
-      (n) => n.type === 'CallExpression' && n.callee.callee?.name === 'createFileRoute',
+      (n) => n.type === 'CallExpression' && n.callee?.callee?.name === 'createFileRoute',
     )
-    const path = route?.callee.arguments[0]?.value
-    const handlers = property(property(route?.arguments[0], 'server'), 'handlers')
+    const path = route?.callee?.arguments?.[0]?.value
+    const handlers = property(property(route?.arguments?.[0], 'server'), 'handlers')
     assert.ok(
       typeof path === 'string' && handlers?.type === 'ObjectExpression',
       file + ' 無法辨識路由或 handlers',
@@ -179,7 +181,7 @@ const publishedIds = new Map([
   ],
 ])
 
-export function readOperationContracts(): ContractMetadata[] {
+export function readOperationContracts(): Array<ContractMetadata> {
   const ids = new Map()
   const endpoints = new Map()
   const operations = []
@@ -195,9 +197,9 @@ export function readOperationContracts(): ContractMetadata[] {
       (statement) => (statement.declaration ?? statement).declarations ?? [],
     )) {
       let value = node.init
-      while (value && ['TSAsExpression', 'TSSatisfiesExpression'].includes(value?.type))
+      while (value && ['TSAsExpression', 'TSSatisfiesExpression'].includes(value.type))
         value = value.expression
-      variables.set(node.id.name, value)
+      if (value) variables.set(node.id.name, value)
     }
     const declarations = ast
       .filter((node) => node.type === 'ExportNamedDeclaration')
@@ -240,7 +242,7 @@ export function readOperationContracts(): ContractMetadata[] {
       assert.ok(!endpoints.has(endpoint), 'Duplicate HTTP operation ' + endpoint)
       endpoints.set(endpoint, file)
     }
-    let variants: [string | undefined, SyntaxNode | undefined][] = [[undefined, object]]
+    let variants: Array<[string | undefined, SyntaxNode | undefined]> = [[undefined, object]]
     if (actions) {
       const map = actions.type === 'Identifier' ? variables.get(actions.name) : actions
       assert.ok(
@@ -266,7 +268,14 @@ export function readOperationContracts(): ContractMetadata[] {
       assert.equal(endpoint, 'POST /api/automation/follow-ups')
       assert.equal(status, 200)
       assert.equal(authentication, 'required')
-      assert.deepEqual(variants.map(([name]) => name).sort(), ['read', 'run'])
+      assert.deepEqual(
+        variants
+          .map(([name]) => name)
+          .sort((left, right) =>
+            (left ?? '') < (right ?? '') ? -1 : (left ?? '') > (right ?? '') ? 1 : 0,
+          ),
+        ['read', 'run'],
+      )
     }
     const published = publishedIds.get(file)
     if (published) {
@@ -320,7 +329,7 @@ function operationRpc(contract: string) {
 export function inspectOperationWiring(
   { file, endpoint, authentication, placeholder, exportName, selectsOutput }: ContractMetadata,
   requireComposition = false,
-  routesByPath?: ReadonlyMap<string, ApiRoute[]>,
+  routesByPath?: ReadonlyMap<string, Array<ApiRoute>>,
 ): { module: string; symbol: string } | undefined {
   const rpc = operationRpc(file)
   let http
@@ -367,7 +376,7 @@ export function inspectOperationWiring(
     let execution
     if (adapter === http) {
       const fn: SyntaxNode | undefined = ast.find(
-        (n) => n.type === 'ExportNamedDeclaration' && n.declaration?.id?.name === handlerName,
+        (n) => n.type === 'ExportNamedDeclaration' && n.declaration?.id.name === handlerName,
       )?.declaration
       assert.ok(fn, http + ' missing exported handler ' + handlerName)
       if (requireComposition)
@@ -381,8 +390,8 @@ export function inspectOperationWiring(
         assert.ok(
           fn.body.body.length === 1 &&
             result?.type === 'NewExpression' &&
-            result.callee.name === 'Response' &&
-            result.arguments[0]?.value === null &&
+            result.callee?.name === 'Response' &&
+            result.arguments?.[0]?.value === null &&
             property(result.arguments[1], 'status')?.value === 404,
           http + ' unfinished handler must refuse requests',
         )
@@ -391,16 +400,18 @@ export function inspectOperationWiring(
       assert.ok(
         binding &&
           result?.callee?.name === 'contractJsonEndpoint' &&
-          result.arguments[1]?.name === binding,
+          result.arguments?.[1]?.name === binding,
         http + ' must return the contract response',
       )
       if (requireComposition) {
-        const endpoint = namedImport(
+        const currentEndpoint = namedImport(
           resolve('src/infrastructure/http/response/json-endpoint.server'),
           'contractJsonEndpoint',
         )
         assert.ok(
-          endpoint && result.callee.name === endpoint && result.arguments[0]?.name === 'request',
+          currentEndpoint &&
+            result.callee.name === currentEndpoint &&
+            result.arguments[0]?.name === 'request',
           http + ' cannot extend custom request handling',
         )
       }
@@ -409,16 +420,16 @@ export function inspectOperationWiring(
       const chains = ast.filter(
         (n) =>
           n.type === 'CallExpression' &&
-          n.callee.property?.name === 'handler' &&
+          n.callee?.property?.name === 'handler' &&
           n.callee.object?.callee?.property?.name === 'validator',
       )
       assert.equal(chains.length, 1, rpc + ' requires exactly one contract-bound server function')
       const [chain] = chains
       assert.ok(binding, rpc + ' missing contract-bound server function')
       const schema = (n: SyntaxNode | undefined, key: string) =>
-        n?.type === 'MemberExpression' && n.object.name === binding && n.property.name === key
+        n?.type === 'MemberExpression' && n.object?.name === binding && n.property?.name === key
       if (requireComposition) {
-        const middleware = chain.callee.object.callee.object
+        const middleware = chain.callee?.object?.callee?.object
         const core = middleware?.callee?.object
         const items = middleware?.arguments?.[0]?.elements
         const response = namedImport(
@@ -434,8 +445,9 @@ export function inspectOperationWiring(
           adapter + ' cannot automatically extend custom RPC middleware',
         )
       }
-      const validator = chain.callee.object.arguments[0]
-      const parse = validator.body
+      const validator = chain.callee?.object?.arguments?.[0]
+      assert.ok(validator, rpc + ' missing validator')
+      const parse = validator.type === 'ArrowFunctionExpression' ? validator.body : undefined
       const inputSchema = parse?.arguments?.[0]
       // An RPC can intersect business input with transport-specific session data.
       // That mapping requires explicit handling when extending to another transport.
@@ -450,21 +462,25 @@ export function inspectOperationWiring(
         intersection &&
         valibot &&
         intersection.callee?.object?.name === valibot &&
-        intersection.callee?.property?.name === 'intersect' &&
-        intersection.arguments[0]?.elements?.some((n) => schema(n, 'input'))
+        intersection.callee.property?.name === 'intersect' &&
+        intersection.arguments?.[0]?.elements?.some((n) => schema(n, 'input'))
       assert.ok(
         schema(validator, 'input') ||
           (parse?.callee?.property?.name === 'parse' &&
             (schema(inputSchema, 'input') || scoped) &&
             validator.params?.length === 1 &&
             validator.params[0].type === 'Identifier' &&
-            (!requireComposition || parse.arguments[1]?.name === validator.params[0].name)),
+            (!requireComposition || parse.arguments?.[1]?.name === validator.params[0].name)),
         rpc + ' missing contract input validation',
       )
-      execution = chain.arguments[0].body
+      const handler = chain.arguments?.[0]
+      assert.ok(handler?.body, rpc + ' missing handler body')
+      execution = handler.body
       if (placeholder) {
         assert.ok(
-          execution.body?.length === 1 && execution.body[0].type === 'ThrowStatement',
+          Array.isArray(execution.body) &&
+            execution.body.length === 1 &&
+            execution.body[0].type === 'ThrowStatement',
           rpc + ' unfinished handler must refuse requests',
         )
         continue
@@ -486,7 +502,7 @@ export function inspectOperationWiring(
           (selectsFromRequest ||
             (selectsOutput
               ? schema(outputSchema?.callee, 'outputFor') &&
-                outputSchema?.arguments[0]?.name === 'data'
+                outputSchema?.arguments?.[0]?.name === 'data'
               : schema(outputSchema, 'output'))),
         rpc + ' handler must return validated output',
       )
@@ -497,13 +513,13 @@ export function inspectOperationWiring(
       assert.ok(
         principal &&
           [...nodes(execution)].some(
-            (n) => n.type === 'CallExpression' && n.callee.name === principal,
+            (n) => n.type === 'CallExpression' && n.callee?.name === principal,
           ),
         adapter + ' missing authenticated principal',
       )
     }
     if (requireComposition || (endpoint && existsSync(rpc))) {
-      const invocation = adapter === http ? execution : execution.arguments[1]?.argument
+      const invocation = adapter === http ? execution : execution.arguments?.[1]?.argument
       const call = adapter === http ? invocation?.body : invocation
       if (authentication === 'required') {
         const requestArg = call?.arguments?.[0]
@@ -512,7 +528,7 @@ export function inspectOperationWiring(
           principal &&
             call?.callee?.name === principal &&
             input &&
-            call.arguments.length === 3 &&
+            call.arguments?.length === 3 &&
             call.arguments[1].name === input &&
             (adapter === http
               ? requestArg?.name === 'request'
@@ -530,7 +546,7 @@ export function inspectOperationWiring(
       }
       const local =
         authentication === 'required'
-          ? call?.arguments[2]?.name
+          ? call?.arguments?.[2]?.name
           : adapter === http
             ? invocation?.name
             : invocation?.callee?.name
@@ -577,7 +593,11 @@ const retainedProtocols = new Set([
   'tools/native',
 ])
 
-function checkInventory(file: string, operations: ContractMetadata[], routes: ApiRoute[]) {
+function checkInventory(
+  file: string,
+  operations: Array<ContractMetadata>,
+  routes: Array<ApiRoute>,
+) {
   const entries = new Map()
   function record(module: string, name: string, method: string) {
     const key = resolve(module) + '#' + name
@@ -616,22 +636,27 @@ function checkInventory(file: string, operations: ContractMetadata[], routes: Ap
       let call = node.init
       while (
         call?.type === 'CallExpression' &&
-        call.callee.type === 'MemberExpression' &&
-        call.callee.object.type === 'CallExpression'
+        call.callee?.type === 'MemberExpression' &&
+        call.callee.object?.type === 'CallExpression'
       )
         call = call.callee.object
       if (call?.type === 'CallExpression') declarations.set(call, node.id.name)
     }
     for (const call of ast.filter((n) => n.type === 'CallExpression')) {
       const callee = call.callee
+      assert.ok(callee, module + ' missing callee')
       if (
         !names.has(callee.name) &&
-        !(namespaces.has(callee.object?.name) && callee.property?.name === 'createServerFn')
+        !(
+          callee.object &&
+          namespaces.has(callee.object.name) &&
+          callee.property?.name === 'createServerFn'
+        )
       )
         continue
       const symbol = declarations.get(call)
       assert.ok(symbol, module + ' contains an unnamed server function')
-      const method = property(call.arguments[0], 'method')
+      const method = property(call.arguments?.[0], 'method')
       assert.ok(
         !method || method.value === 'GET' || method.value === 'POST',
         module + '#' + symbol + ' needs an explicit RPC method',
@@ -716,7 +741,7 @@ if (import.meta.main && process.argv[2] === '--available') {
   const inventory = process.argv[2] === '--inventory'
   const routes =
     inventory || operations.some(({ endpoint }) => endpoint) ? [...readApiRoutes()] : []
-  const routesByPath = new Map<string, ApiRoute[]>()
+  const routesByPath = new Map<string, Array<ApiRoute>>()
   for (const route of routes) {
     const matches = routesByPath.get(route.path)
     if (matches) matches.push(route)

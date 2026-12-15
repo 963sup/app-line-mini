@@ -5,6 +5,7 @@ import * as v from 'valibot'
 import { contract } from '../../../../contexts/project/contracts/operations/project/set-visibility.contract.ts'
 import { setProjectVisibilityForActor } from '../../../../bootstrap/operations/project/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+
 export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])
   .validator((data: unknown) => v.parse(contract.input, data))

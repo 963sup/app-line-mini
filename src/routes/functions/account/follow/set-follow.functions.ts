@@ -5,6 +5,7 @@ import * as v from 'valibot'
 import { contract } from '../../../../contexts/account/contracts/operations/follow/set-follow.contract.ts'
 import { setFollowForActor } from '../../../../bootstrap/operations/account/index.server.ts'
 import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+
 export const run = createServerFn({ method: 'POST' })
   .middleware([operationResponse])
   .validator((data: unknown) => v.parse(contract.input, data))

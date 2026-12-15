@@ -5,15 +5,15 @@ import {
   decideCandidate,
 } from '../../../domain/conversation/review-candidates.ts'
 import {
-  collectConversationEvent,
-  candidateSourceText,
   awaitingEvidence,
+  candidateSourceText,
+  collectConversationEvent,
   resolveConversationMedia,
-  type Conversation,
 } from '../../../domain/conversation/conversation.ts'
+import type { Conversation } from '../../../domain/conversation/conversation.ts'
 import type { CandidateChange } from '../../../domain/conversation/candidate.ts'
 
-test('候選只接受本次有效來源，去重並阻止對已重新送審版本的舊決定', () => {
+void test('候選只接受本次有效來源，去重並阻止對已重新送審版本的舊決定', () => {
   const record: Conversation = {
     policy: {
       id: 'policy',
@@ -83,7 +83,7 @@ test('候選只接受本次有效來源，去重並阻止對已重新送審版�
   const accepted = decideCandidate(edited.record, { ...decision, revision: 2 })
   assert.ok('record' in accepted && accepted.record)
   assert.deepEqual(decideCandidate(accepted.record, { ...decision, revision: 2 }), { status: 'ok' })
-  const confirmed = accepted.record.candidates![0]
+  const confirmed = accepted.record.candidates[0]
   const subsequent = {
     ...accepted.record,
     messages: [
@@ -107,7 +107,7 @@ test('候選只接受本次有效來源，去重並阻止對已重新送審版�
   assert.equal(decideCandidate(withdrawn, { ...decision, revision: 2 }).status, 'conflict')
 })
 
-test('未授權內容只登錄附件；解析結果綁定政策與訊息，收回後禁止晚到結果及重送復活', () => {
+void test('未授權內容只登錄附件；解析結果綁定政策與訊息，收回後禁止晚到結果及重送復活', () => {
   const state: Conversation = {
     policy: {
       id: 'p',

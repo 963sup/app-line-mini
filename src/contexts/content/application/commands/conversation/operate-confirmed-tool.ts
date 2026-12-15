@@ -1,6 +1,6 @@
 import type {
-  CalendarEntry as CalendarFacts,
   CalendarCommand,
+  CalendarEntry as CalendarFacts,
 } from '../../../domain/confirmed-item/calendar-entry.ts'
 import type { Conversation } from '../../../domain/conversation/conversation.ts'
 import type { Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
@@ -56,23 +56,23 @@ export function operateConfirmedTool(
   record: Conversation,
   repository: Repository | undefined,
   ports: {
-    sourceId(source: Source): string
-    now(): number
-    task(
+    sourceId: (source: Source) => string
+    now: () => number
+    task: (
       command: TaskCommand,
       access: Access,
       location: Location,
-    ): Promise<Failure | { status: 'ok'; record: TaskFacts }>
-    calendar(
+    ) => Promise<Failure | { status: 'ok'; record: TaskFacts }>
+    calendar: (
       command: CalendarCommand,
       access: Access,
       location: Location,
-    ): Promise<Failure | { status: 'ok'; record: CalendarFacts }>
-    expense(
+    ) => Promise<Failure | { status: 'ok'; record: CalendarFacts }>
+    expense: (
       command: ExpenseCommand,
       facts: AnnouncementFacts & { amount: string; currency: string; state: 'awaiting-evidence' },
       location: Location,
-    ): Promise<
+    ) => Promise<
       | Failure
       | {
           status: 'ok'
@@ -85,12 +85,12 @@ export function operateConfirmedTool(
           claimId: string
         }
     >
-    announcement(
+    announcement: (
       command: { action: 'read' | 'adopt' } | { action: 'withdraw'; now: number },
       facts: AnnouncementFacts,
       access: Access,
       location: Location,
-    ): Promise<Failure | { status: 'ok'; record: { title: string; withdrawnAt?: number } }>
+    ) => Promise<Failure | { status: 'ok'; record: { title: string; withdrawnAt?: number } }>
   },
 ) {
   const repositoryId = record.policy.resource.id

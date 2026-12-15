@@ -25,7 +25,7 @@ export function createDeliveryAttempt(input: DeliveryAttempt): DeliveryAttempt |
     ) ||
     input.observedAt < input.startedAt ||
     input.startedAt < input.triggeredAt ||
-    (input.outcome !== 'success' && input.outcome !== 'delivery-error')
+    !['success', 'delivery-error'].includes(input.outcome)
   )
     return
   return Object.freeze({ ...input })
@@ -35,7 +35,7 @@ export type MeasuredDeliveryAttempt = DeliveryAttempt & { persistedAt: number }
 
 /** Success duration ends at the durable transaction timestamp; failure ends when the caller observed the error. */
 export function summarizeDeliveryAttempts(
-  attempts: readonly MeasuredDeliveryAttempt[],
+  attempts: ReadonlyArray<MeasuredDeliveryAttempt>,
   from: number,
   until: number,
 ) {

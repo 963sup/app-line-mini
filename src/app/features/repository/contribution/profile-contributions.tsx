@@ -2,11 +2,12 @@ import { repositoryKeys } from '../query-keys'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { useState, type ReactNode } from 'react'
-import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
+import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
-  readSummary,
   readDetails,
+  readSummary,
 } from '../../../../routes/functions/repository/contribution/read-contributions.functions'
 import { failureText } from '@/app/feedback/failure-text'
 
@@ -99,7 +100,7 @@ export function ProfileContributions({
   })
   const now = new Date().getUTCFullYear()
   const daily = query.data?.daily ?? []
-  const first = daily[0]
+  const first = daily.at(0)
   const selected = daily.find((row) => row.date === day)
   const total = daily.reduce((sum, row) => sum + row.count, 0)
   const months = query.data?.months ?? []

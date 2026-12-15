@@ -31,14 +31,14 @@ export interface OperationDispatch {
 }
 
 /** Describes how a transport selects the schema for a validated request's result. */
-export type OperationOutput<Input, Schema extends OperationSchema> =
-  | { readonly output: Schema }
-  | { readonly outputFor: (input: Input) => Schema }
+export type OperationOutput<TInput, TSchema extends OperationSchema> =
+  | { readonly output: TSchema }
+  | { readonly outputFor: (input: TInput) => TSchema }
 
 /** Keeps result schema selection tied to the validated request, including rejected results. */
-export function operationOutputFor<Input, Schema extends OperationSchema>(
-  contract: OperationOutput<Input, Schema>,
-  input: Input,
-): Schema {
+export function operationOutputFor<TInput, TSchema extends OperationSchema>(
+  contract: OperationOutput<TInput, TSchema>,
+  input: TInput,
+): TSchema {
   return 'outputFor' in contract ? contract.outputFor(input) : contract.output
 }

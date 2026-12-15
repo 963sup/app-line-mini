@@ -1,8 +1,8 @@
 import * as v from 'valibot'
 import type { OperationContract } from '../../../../../core/operation/contract.ts'
 import {
-  parsedResourceInput,
   resourceFieldSchema as field,
+  parsedResourceInput,
 } from '../../../../../core/resource/input.ts'
 import { parseSetNoticeStateInput } from './set-notice-state.input.ts'
 

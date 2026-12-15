@@ -5,7 +5,7 @@ import { conversationToolsKey } from '../query-keys'
 import { useState } from 'react'
 import type { Candidate, CandidateFields } from '@/contexts/content/contracts/client'
 import { Input } from '@/shadcn/components/ui/input'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
 
@@ -16,7 +16,7 @@ type Review = {
   policyId: string
   messageId: string
   candidate?: Candidate
-  sources?: { id: string; text: string; at: number; author: string; label?: string }[]
+  sources?: Array<{ id: string; text: string; at: number; author: string; label?: string }>
   sourceVersion: number
   text: string
 }
@@ -51,15 +51,18 @@ function CandidateReview({
         {m.source_group()} {row.groupId} · {row.resource.id}
       </p>
       <ul aria-label={m.source_message()}>
-        {row.sources?.map((m) => (
-          <li key={m.id}>
-            <time dateTime={new Date(m.at).toISOString()}>{formatDateTime(m.at)}</time>　{m.author}
-            {m.label && (
+        {row.sources?.map((sourceMessage) => (
+          <li key={sourceMessage.id}>
+            <time dateTime={new Date(sourceMessage.at).toISOString()}>
+              {formatDateTime(sourceMessage.at)}
+            </time>
+            　{sourceMessage.author}
+            {sourceMessage.label && (
               <p>
-                {m.label} · {m.id}
+                {sourceMessage.label} · {sourceMessage.id}
               </p>
             )}
-            <blockquote>{m.text}</blockquote>
+            <blockquote>{sourceMessage.text}</blockquote>
           </li>
         ))}
       </ul>
@@ -146,7 +149,7 @@ export function ConversationReviews({ subject }: { subject: string }) {
   }
   const inbox = useQuery({
     queryKey: ['conversation.reviews', subject],
-    queryFn: async (): Promise<Review[]> =>
+    queryFn: async (): Promise<Array<Review>> =>
       (await (await request({ action: 'conversation-review-inbox' })).json()).reviews,
   })
   const confirm = useMutation({

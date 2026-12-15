@@ -1,9 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import { run as manageComments } from '../../../../routes/functions/repository/issue/manage-issue-comments.functions'
-import type { Issue } from '../../../../contexts/repository/contracts/client'
+import type { Issue, ManageIssueCommand } from '../../../../contexts/repository/contracts/client'
 import { repositoryKeys } from '../query-keys'
-
-import type { ManageIssueCommand } from '../../../../contexts/repository/contracts/client.ts'
 
 export type IssueCommand = ManageIssueCommand<{ issueNumber: number }>
 
@@ -27,7 +25,7 @@ export function issueListOptions(
   return queryOptions({
     queryKey: [...repositoryKeys.issues(subject, ownerId, repositoryId), detailNumber ?? null],
     queryFn: ({ signal }) =>
-      issueRequest<{ issues: Issue[]; canManage: boolean }>(
+      issueRequest<{ issues: Array<Issue>; canManage: boolean }>(
         `${issuePath(ownerId, repositoryId, detailNumber)}?${new URLSearchParams({ expectedSubject: subject })}`,
         { signal },
       ),

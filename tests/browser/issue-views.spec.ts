@@ -7,7 +7,7 @@ test(
   async ({ page, baseURL, actorScope }) => {
     test.setTimeout(60_000)
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const subject = await readAccountId(page.request, origin)
     const created = await page.request.post('/api/repository/', {
       headers: { origin },

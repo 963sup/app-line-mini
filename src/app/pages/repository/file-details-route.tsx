@@ -2,7 +2,7 @@ import { RepositoryNavLink as Link } from '../../layouts/repository/repository-n
 import * as m from '@/app/i18n/generated/messages.js'
 import { ArrowLeftIcon } from 'lucide-react'
 import { buttonVariants } from '@/shadcn/components/ui/button'
-import { createFileRoute, useLocation, notFound } from '@tanstack/react-router'
+import { createFileRoute, notFound, useLocation } from '@tanstack/react-router'
 import { FileDetailPage } from './file-details-page'
 
 export const Route = createFileRoute(

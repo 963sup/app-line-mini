@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { applyAssignment, applyMention } from '../../../domain/inbox/thread.ts'
 
-test('再次指派保留收藏；已處理的事件重送或亂序送達保留接收者狀態', () => {
+void test('再次指派保留收藏；已處理的事件重送或亂序送達保留接收者狀態', () => {
   const stored = {
     version: 2,
     occurredAt: 10,
@@ -23,7 +23,7 @@ test('再次指派保留收藏；已處理的事件重送或亂序送達保留�
   })
 })
 
-test('取消訂閱後的指派不重開 Thread', () => {
+void test('取消訂閱後的指派不重開 Thread', () => {
   const current = {
     version: 1,
     occurredAt: 1,
@@ -38,7 +38,7 @@ test('取消訂閱後的指派不重開 Thread', () => {
   assert.equal(applyAssignment(resumed, { version: 3, occurredAt: 11 }).version, 3)
 })
 
-test('independent mention revisions do not compare with assignment versions; replay and muted state are stable', () => {
+void test('independent mention revisions do not compare with assignment versions; replay and muted state are stable', () => {
   const assignment = applyAssignment(undefined, { version: 10, occurredAt: 100 })
   const current = { ...assignment, read: true, done: true, saved: true }
   const mentioned = applyMention(current, { contentRevision: 2, occurredAt: 90 })
@@ -61,7 +61,7 @@ test('independent mention revisions do not compare with assignment versions; rep
   assert.equal(applyMention(resumed, { contentRevision: 101, occurredAt: 202 }), resumed)
 })
 
-test('Watch-only threads keep flags on replay, and a direct newer occurrence subscribes the resource', async () => {
+void test('Watch-only threads keep flags on replay, and a direct newer occurrence subscribes the resource', async () => {
   const { applyCollaboration } = await import('../../../domain/inbox/collaboration.ts')
   const { changeWatch, watchesActivity } =
     await import('../../../domain/subscription/repository-watch.ts')

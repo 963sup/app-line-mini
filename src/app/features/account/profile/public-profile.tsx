@@ -5,10 +5,13 @@ import { failureText } from '@/app/feedback/failure-text'
 import type { ReactNode } from 'react'
 import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Button } from '../../../../shadcn/components/ui/button'
-import type { PublicProfileSummary } from '../../../../contexts/account/contracts/client'
-import type { FollowList } from '../../../../contexts/account/contracts/client.ts'
+import type {
+  FollowList,
+  PublicProfileSummary,
+} from '../../../../contexts/account/contracts/client'
 import { run as readProfile } from '../../../../routes/functions/account/profile/read-public-profile.functions'
 import { run as setFollow } from '../../../../routes/functions/account/follow/set-follow.functions'
+
 const publicProfileKey = (subject: string) => ['account.public-profile', subject] as const
 function profileOptions(subject: string, profileId: string, tab?: FollowList) {
   return queryOptions({
@@ -44,8 +47,14 @@ export function PublicProfile({
   const query = useQuery(profileOptions(subject, profileId, tab)),
     cache = useQueryClient()
   const change = useMutation({
-    mutationFn: async ({ profileId, following }: { profileId: string; following: boolean }) => {
-      const result = await setFollow({ data: { subject, profileId, following } })
+    mutationFn: async ({
+      profileId: inputProfileId,
+      following,
+    }: {
+      profileId: string
+      following: boolean
+    }) => {
+      const result = await setFollow({ data: { subject, profileId: inputProfileId, following } })
       if (result.status !== 'ok') throw result
     },
     onSuccess: () => cache.invalidateQueries({ queryKey: publicProfileKey(subject) }),

@@ -1,6 +1,8 @@
 import type { ActivityLocation, CheckInSession } from '../domain/activity/check-out.ts'
-export type { ActivityLocation, CheckInSession } from '../domain/activity/check-out.ts'
 import type { EventFact } from '../../../core/event/fact.ts'
+
+export type { ActivityLocation, CheckInSession } from '../domain/activity/check-out.ts'
+
 export type CheckInOutEvent = EventFact<'activity.checked-in' | 'activity.checked-out'> & {
   repositoryId: string
   ownerId: string
@@ -38,7 +40,7 @@ export type ActivityInput = {
 )
 
 export type ActivityResult =
-  | { status: 'ok'; participants: string[]; calendar: Record<string, number> }
+  | { status: 'ok'; participants: Array<string>; calendar: Record<string, number> }
   | {
       status:
         | 'forbidden'
@@ -56,13 +58,16 @@ export type ActivityResult =
       canManage: boolean
       current: CheckInSession | null | undefined
       activeElsewhere: boolean
-      sessions: CheckInSession[]
+      sessions: Array<CheckInSession>
     }
 
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 /** Validate one owner segment. Personal ownership is verified against the principal in the transaction. */
-export function parseActivity(input: ActivityInput, isOrganizationId: (value: string) => boolean) {
+export function parseActivity(
+  input: ActivityInput | null | undefined,
+  isOrganizationId: (value: string) => boolean,
+) {
   if (
     !input ||
     typeof input.ownerId !== 'string' ||
@@ -89,7 +94,7 @@ export function parseActivity(input: ActivityInput, isOrganizationId: (value: st
     return input
   }
   if (
-    (input.action !== 'check-in' && input.action !== 'check-out') ||
+    !['check-in', 'check-out'].includes(input.action) ||
     typeof input.requestId !== 'string' ||
     !uuid.test(input.requestId) ||
     (input.expectedOwnerGeneration !== undefined &&

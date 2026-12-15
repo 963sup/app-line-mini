@@ -8,7 +8,7 @@ import { repositoryEventSubscribers } from '../../src/bootstrap/events/repositor
 import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { editIssue } from '../../src/contexts/repository/contracts/application.ts'
 
-test('Issue edit commits independent revision and source fact, mention retries and current authorization', async (t) => {
+void test('Issue edit commits independent revision and source fact, mention retries and current authorization', async (t) => {
   const db = firestoreTest(t)
   const repository = db.doc('repositories/r')
   await Promise.all([
@@ -146,7 +146,10 @@ test('Issue edit commits independent revision and source fact, mention retries a
       editIssue(nextDeps, target, { ...command, expectedContentRevision: 2, title }, 103),
     ),
   )
-  assert.deepEqual(results.map((r) => r.status).sort(), ['conflict', 'ok'])
+  assert.deepEqual(
+    results.map((r) => r.status).sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+    ['conflict', 'ok'],
+  )
   const detail = (await source.list(owner, issue.number))[0]
   assert.equal(detail.contentRevision, 3)
   assert.equal(detail.version, 2)
@@ -164,8 +167,8 @@ test('Issue edit commits independent revision and source fact, mention retries a
     ...nextDeps,
     events: {
       ...realBus,
-      dispatch: async () => {
-        throw Error('drain unavailable')
+      dispatch: () => {
+        return Promise.reject(Error('drain unavailable'))
       },
     },
     reportDeliveryError: () => {
@@ -193,7 +196,7 @@ test('Issue edit commits independent revision and source fact, mention retries a
   assert.deepEqual(
     (await db.collection('repositoryEventDeliveries').get()).docs
       .map((doc) => doc.get('subscriber'))
-      .sort(),
+      .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
     ['notification-collaboration-issue.edited', 'notification-issue-mention'],
   )
   assert.equal(await realBus.retryPending(), 0)
@@ -201,7 +204,7 @@ test('Issue edit commits independent revision and source fact, mention retries a
     (n) => n.issueId === another.id,
   )
   assert.equal(firstMention?.reason, 'mention')
-  assert.equal(firstMention?.version, 0)
+  assert.equal(firstMention.version, 0)
   await repository.update({ archived: true })
   assert.equal(
     (await editIssue(nextDeps, target, { ...command, expectedContentRevision: 3 }, 104)).status,

@@ -12,10 +12,16 @@ export function liffAppSimulator() {
     const id = request.url?.split('/')[4] ?? ''
     if (request.method === 'GET' && !id) return send(200, { apps: Array.from(apps.values()) })
     if (request.method === 'POST' && !id) {
-      const body = (await json(request)) as liff.AddLiffAppRequest
-      if (!body.view?.url?.startsWith('https://')) return send(400)
+      const body = (await json(request)) as Partial<liff.AddLiffAppRequest>
+      if (
+        !Object.hasOwn(body, 'view') ||
+        body.view == null ||
+        typeof body.view.url !== 'string' ||
+        !body.view.url.startsWith('https://')
+      )
+        return send(400)
       const liffId = 'fixture-' + ++sequence
-      apps.set(liffId, { ...body, liffId })
+      apps.set(liffId, { ...body, view: body.view, liffId })
       return send(200, { liffId })
     }
     const app = apps.get(id)

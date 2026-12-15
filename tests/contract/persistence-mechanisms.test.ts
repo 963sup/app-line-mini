@@ -2,8 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { stableTupleKey } from '../../src/infrastructure/persistence/firestore/stable-tuple-key.server.ts'
 
-test('stable tuple key preserves historical UTF-8 JSON SHA-256 encoding and ordering', () => {
-  const fixtures: [readonly (string | number | null)[], string][] = [
+void test('stable tuple key preserves historical UTF-8 JSON SHA-256 encoding and ordering', () => {
+  const fixtures: Array<[ReadonlyArray<string | number | null>, string]> = [
     [
       ['owner', 'repository', 'id'],
       'b5a6dce6811d61d6d477cf39e80bb919fc9cad19edd24315c7acf998c6a852a8',

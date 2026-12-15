@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { mockIdentities } from '../../mocks/config/mock-values.ts'
 import { reviewEvent, startReviewTrial } from '../support/line-review.ts'
 
-test('LINE 私訊送件、人工駁回、重送與核准只通知對方一次', async (t) => {
+void test('LINE 私訊送件、人工駁回、重送與核准只通知對方一次', async (t) => {
   const trial = await startReviewTrial()
   t.after(trial.close)
   const { webhook, pushes, read } = trial
@@ -57,7 +57,7 @@ test('LINE 私訊送件、人工駁回、重送與核准只通知對方一次', 
   assert.equal(pushes[3].to, mockIdentities[1].subject)
   assert.match(pushes[3].message.text, /核對通過/)
 })
-test('同案 YES 與 NO 競爭僅一個終態和一次結果推播', async (t) => {
+void test('同案 YES 與 NO 競爭僅一個終態和一次結果推播', async (t) => {
   const trial = await startReviewTrial()
   t.after(trial.close)
   await trial.webhook(reviewEvent('owner'))

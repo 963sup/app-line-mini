@@ -1,24 +1,26 @@
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import {
   effectiveMembership,
-  repositoryTeamIncarnations,
   enterpriseMembershipTeams,
+  repositoryTeamIncarnations,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { markAccountAccessChange } from './mark-account-access-change.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import {
   canEstablishEnterprise,
-  governedAccountKind,
   governanceCreationKind,
+  governedAccountKind,
   initialGovernance,
   permitsGovernancePatch,
   preservesOwner,
-  type GovernedAccount,
-  type GovernanceState,
-  type Organization,
-  type OwnershipFacts,
-  type TeamRecord,
+} from '../../../../contexts/account/contracts/persistence.ts'
+import type {
+  GovernanceState,
+  GovernedAccount,
+  Organization,
+  OwnershipFacts,
+  TeamRecord,
 } from '../../../../contexts/account/contracts/persistence.ts'
 
 /** Physical document shape; the namespace determines the source model. */
@@ -70,7 +72,7 @@ export function firestoreOwnership(db: Firestore) {
     return data && mapGovernedAccount(id, data)
   }
 
-  async function readMany(ids: readonly string[], transaction: Transaction) {
+  async function readMany(ids: ReadonlyArray<string>, transaction: Transaction) {
     if (!ids.length) return []
     const docs = await transaction.getAll(...ids.map((id) => accounts.doc(id)))
     return docs.flatMap((doc) => {
@@ -80,7 +82,7 @@ export function firestoreOwnership(db: Firestore) {
     })
   }
 
-  async function readEffectiveMany(ids: readonly string[], tx: Transaction) {
+  async function readEffectiveMany(ids: ReadonlyArray<string>, tx: Transaction) {
     const rows = await readMany(ids, tx)
     const parents = new Set(
       rows.flatMap(({ facts }) =>
@@ -102,12 +104,12 @@ export function firestoreOwnership(db: Firestore) {
 
   /** Resource access reads both sources together. Governance mutations always use read(). */
   function readEffective(id: string, transaction?: Transaction) {
-    const load = async (tx: Transaction) => (await readEffectiveMany([id], tx))[0]?.facts
+    const load = async (tx: Transaction) => (await readEffectiveMany([id], tx)).at(0)?.facts
     return transaction ? load(transaction) : runFirestoreTransaction(db, load, { readOnly: true })
   }
 
   // Firestore allows 30 alternatives per array-contains-any query. Links can overlap batches.
-  async function linkedOrganizations(tx: Transaction, teamIds: string[]) {
+  async function linkedOrganizations(tx: Transaction, teamIds: Array<string>) {
     const result = new Map<string, Organization>()
     for (let i = 0; i < teamIds.length; i += 30) {
       const rows = await tx.get(
@@ -131,7 +133,7 @@ export function firestoreOwnership(db: Firestore) {
   async function invalidateTeamAccess(
     tx: Transaction,
     current: GovernedAccount,
-    teams?: TeamRecord[],
+    teams?: Array<TeamRecord>,
   ) {
     if (!teams) return
     const previous = new Map(current.teams?.map((team) => [team.id, team]))
@@ -316,7 +318,7 @@ export function firestoreOwnership(db: Firestore) {
       }
       return transaction ? load(transaction) : runFirestoreTransaction(db, load, { readOnly: true })
     },
-    removeTeam(id: string, version: number, teamId: string, teams: TeamRecord[]) {
+    removeTeam(id: string, version: number, teamId: string, teams: Array<TeamRecord>) {
       return runFirestoreTransaction(db, async (transaction) => {
         const current = await read(id, transaction)
         if (!current || current.version !== version) return false

@@ -4,7 +4,7 @@ import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreWiki } from '../../../../../bootstrap/dependencies/repository/firestore/wiki.server.ts'
 import { reviseWiki } from '../../../application/commands/wiki/revise-wiki.ts'
 
-test('Wiki 修訂、並行重送、衝突、封存及撤權', async (t) => {
+void test('Wiki 修訂、並行重送、衝突、封存及撤權', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:a')
   await Promise.all([
@@ -25,7 +25,7 @@ test('Wiki 修訂、並行重送、衝突、封存及撤權', async (t) => {
   assert.deepEqual(
     (
       await Promise.all([save({ ...change, content: 'A' }), save({ ...change, content: 'B' })])
-    ).sort(),
+    ).sort((left, right) => Number(left) - Number(right)),
     [false, true],
   )
   assert.deepEqual(await read.list(), [{ slug: 'guide', version: 2 }])

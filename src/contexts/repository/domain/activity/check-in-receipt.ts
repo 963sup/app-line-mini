@@ -10,7 +10,7 @@ export function checkInReceiptIntent(
     | { action: 'check-out'; sessionId?: string; requestedAt?: number }
   ) & { location?: ActivityLocation | null },
   ownerGeneration: number,
-  fingerprint: (parts: readonly (string | number | null)[]) => string,
+  fingerprint: (parts: ReadonlyArray<string | number | null>) => string,
 ) {
   const requestedSession = input.action === 'check-out' ? (input.sessionId ?? null) : null
   return {

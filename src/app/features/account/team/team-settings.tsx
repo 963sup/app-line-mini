@@ -1,19 +1,21 @@
+import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Input } from '@/shadcn/components/ui/input'
 import { Button } from '@/shadcn/components/ui/button'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { accountDirectoryScope } from '../query-keys'
 import { ownershipOptions, postAccountManagement } from '../ownership/account-management-queries'
 import { failureText } from '@/app/feedback/failure-text'
 import type { TeamSummary } from '../../../../contexts/account/contracts/client'
+
 export function TeamSettings({
   subject,
   team,
   teams,
 }: {
   subject: string
-  teams: TeamSummary[]
+  teams: Array<TeamSummary>
   team: TeamSummary
 }) {
   const accountId = team.ownerAccountId,
@@ -49,7 +51,7 @@ export function TeamSettings({
           e.preventDefault()
           change.mutate({
             action: 'rename',
-            name: String(new FormData(e.currentTarget).get('name')).trim(),
+            name: formText(new FormData(e.currentTarget).get('name')).trim(),
           })
         }}
       >
@@ -65,7 +67,7 @@ export function TeamSettings({
         onSubmit={(event) => {
           event.preventDefault()
           const id = new FormData(event.currentTarget).get('parent')
-          change.mutate({ action: 'set-parent', parentTeamId: id ? String(id) : null })
+          change.mutate({ action: 'set-parent', parentTeamId: formText(id) || null })
         }}
       >
         <label>

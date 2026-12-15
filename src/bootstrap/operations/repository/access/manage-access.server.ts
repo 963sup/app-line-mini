@@ -5,8 +5,8 @@ import {
   readAccessPolicy,
   revokeTeamAccess,
   setBasePermission,
-  type NamedAccessCommand,
 } from '../../../../contexts/repository/contracts/application.ts'
+import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreRepositoryAccess } from '../../../dependencies/repository/firestore/access.server.ts'
 
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'

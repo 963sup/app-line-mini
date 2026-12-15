@@ -2,7 +2,7 @@ import { expect } from '@playwright/test'
 import { openScopedPage, scopedTest as test } from '../support/browser-firebase.ts'
 
 test('聊天匯入預覽保留段落空行', { tag: '@isolated' }, async ({ page, baseURL, actorScope }) => {
-  await openScopedPage(page, new URL('/tools/chat-import', baseURL!).href, actorScope[0]!)
+  await openScopedPage(page, new URL('/tools/chat-import', baseURL).href, actorScope[0])
   await page.getByLabel('選擇 LINE 匯出的 TXT', { exact: false }).setInputFiles({
     name: 'paragraphs.txt',
     mimeType: 'text/plain',
@@ -17,7 +17,7 @@ test(
   '聊天匯入可捲動及篩選第 50 則以後的訊息',
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
-    await openScopedPage(page, new URL('/tools/chat-import', baseURL!).href, actorScope[0]!)
+    await openScopedPage(page, new URL('/tools/chat-import', baseURL).href, actorScope[0])
     const messages = Array.from({ length: 120 }, (_, index) =>
       index === 119 ? '13:05\t最後一位\t最後一則' : `13:05\t作者\t段落 ${index + 1}`,
     )

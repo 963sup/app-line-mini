@@ -8,12 +8,9 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { ComponentProps, ReactNode } from 'react'
 import { ConversationTools, conversationToolsKey } from '../../features/conversation'
 import { RepositoryEvidencePicker } from '../../features/content/file'
-import {
-  RepositoryToolScope,
-  type RepositoryToolTarget,
-  type RepositoryToolAccess,
-} from './repository-tool-scope'
-import { projectTaskListKey, TaskList } from '../../features/project/task'
+import { RepositoryToolScope } from './repository-tool-scope'
+import type { RepositoryToolAccess, RepositoryToolTarget } from './repository-tool-scope'
+import { TaskList, projectTaskListKey } from '../../features/project/task'
 import {
   RepositoryAnnouncements,
   repositoryAnnouncementsKey,
@@ -26,7 +23,7 @@ import {
 type View = ComponentProps<typeof ConversationTools>['view']
 type RepositoryTool = {
   label: string
-  render(scope: RepositoryToolTarget, access: RepositoryToolAccess): ReactNode
+  render: (scope: RepositoryToolTarget, access: RepositoryToolAccess) => ReactNode
 }
 
 /** Composes reporting and other source tools; finance review has a separate workflow. */
@@ -37,7 +34,7 @@ export function ToolsWorkspace({
   defaultOwner,
   repositoryScope,
 }: Pick<ComponentProps<typeof ConversationTools>, 'view' | 'subject'> & {
-  owners: readonly { id: string; name: string }[]
+  owners: ReadonlyArray<{ id: string; name: string }>
   defaultOwner: string
   repositoryScope?: { ownerId: string; repositoryId: string }
 }) {

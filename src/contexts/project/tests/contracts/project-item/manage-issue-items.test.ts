@@ -4,7 +4,7 @@ import test from 'node:test'
 import * as v from 'valibot'
 import { contract } from '../../../contracts/operations/project-item/manage-issue-items.contract.ts'
 
-test('Project 收錄與解除依原請求驗證各自的欄位與結果', () => {
+void test('Project 收錄與解除依原請求驗證各自的欄位與結果', () => {
   const add = { action: 'add', projectId: 'project', issueId: 'issue' } as const
   const remove = { action: 'remove', projectId: 'project', itemId: 'item' } as const
   assert.deepEqual(v.parse(contract.input, { ...add, itemId: 'ignored' }), add)

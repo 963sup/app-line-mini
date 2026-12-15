@@ -19,8 +19,8 @@ import test from 'node:test'
 import { getFirestore } from 'firebase-admin/firestore'
 import { adminApp } from '../../src/infrastructure/integrations/firebase-admin/app.server.ts'
 import {
-  registeredBindingState as lineIdentityBinding,
   lineIdentity,
+  registeredBindingState as lineIdentityBinding,
 } from '../../src/bootstrap/operations/account/line-identity.server.ts'
 import { getAuth } from 'firebase-admin/auth'
 import {
@@ -45,7 +45,7 @@ async function removeFixtureProfile(firestore: ReturnType<typeof getFirestore>, 
 const { registerVerifiedLineIdentity, tokenForRegisteredLineUser, uidForRegisteredLineUser } =
   lineIdentity
 
-test('LINE 註冊併發與重送只建立一個 Firebase UID', async () => {
+void test('LINE 註冊併發與重送只建立一個 Firebase UID', async () => {
   const channel = lineEntries.full.channelId
   const subject = fixtureLineSubject()
   const app = adminApp()
@@ -59,8 +59,8 @@ test('LINE 註冊併發與重送只建立一個 Firebase UID', async () => {
     assert.equal((await getAuth(app).getUser(uid)).uid, uid)
     const user = await personalAccount(uid)
     assert.equal(user?.kind, 'User')
-    assert.equal(user?.id, uid)
-    assert.equal(user?.displayName, 'LINE 使用者')
+    assert.equal(user.id, uid)
+    assert.equal(user.displayName, 'LINE 使用者')
     assert.deepEqual(await principalForLineAccount(subject), { subject: uid })
     assert.equal(await uidForRegisteredLineUser(channel, subject), uid)
     assert.equal(await uidForRegisteredLineUser(channel + '-other', subject), undefined)
@@ -133,7 +133,7 @@ test('LINE 註冊併發與重送只建立一個 Firebase UID', async () => {
   }
 })
 
-test('Firestore 在同一版本保護組織所有權、成員撤銷與刪除前置條件', async () => {
+void test('Firestore 在同一版本保護組織所有權、成員撤銷與刪除前置條件', async () => {
   const app = adminApp()
   const firestore = getFirestore(app)
   const store = accountOwnershipStore(firestore)
@@ -204,7 +204,7 @@ test('Firestore 在同一版本保護組織所有權、成員撤銷與刪除前�
   }
 })
 
-test('四個入口沿用既有 UID 與 Repository 管理權，雙 UID 衝突拒絕登入及重註冊', async (t) => {
+void test('四個入口沿用既有 UID 與 Repository 管理權，雙 UID 衝突拒絕登入及重註冊', async (t) => {
   const db = getFirestore(adminApp())
   const user = fixtureLineSubject()
   const uid = 'existing-' + randomUUID()
@@ -238,8 +238,13 @@ test('四個入口沿用既有 UID 與 Repository 管理權，雙 UID 衝突拒�
     .commit()
   const originalFetch = globalThis.fetch
   t.mock.method(globalThis, 'fetch', async (url: RequestInfo | URL, init?: RequestInit) => {
-    if (!String(url).endsWith('/oauth2/v2.1/verify')) return originalFetch(url, init)
-    const body = new URLSearchParams(String(init?.body))
+    if (!(url instanceof Request ? url.url : url.toString()).endsWith('/oauth2/v2.1/verify'))
+      return originalFetch(url, init)
+    const body = new URLSearchParams(
+      typeof init?.body === 'string' || init?.body instanceof URLSearchParams
+        ? init.body
+        : undefined,
+    )
     const entry = Object.values(lineEntries).find((e) => e.liffId === body.get('id_token'))
     if (!entry || body.get('client_id') !== entry.channelId)
       return new Response(null, { status: 400 })
@@ -299,7 +304,7 @@ test('四個入口沿用既有 UID 與 Repository 管理權，雙 UID 衝突拒�
   assert.equal((await alternate.get()).get('uid'), 'another-existing-uid')
 })
 
-test('推薦分享連結經首次確認建帳；並發及既有帳戶保留首次歸屬', async (t) => {
+void test('推薦分享連結經首次確認建帳；並發及既有帳戶保留首次歸屬', async (t) => {
   const { referralShareUrl } =
     await import('../../src/infrastructure/integrations/line/mini-app/sharing.ts')
   const subject = fixtureLineSubject()
@@ -312,7 +317,8 @@ test('推薦分享連結經首次確認建帳；並發及既有帳戶保留首�
   assert.equal(referral, inviter)
   const originalFetch = globalThis.fetch
   t.mock.method(globalThis, 'fetch', (url: RequestInfo | URL, init?: RequestInit) => {
-    if (!String(url).endsWith('/oauth2/v2.1/verify')) return originalFetch(url, init)
+    if (!(url instanceof Request ? url.url : url.toString()).endsWith('/oauth2/v2.1/verify'))
+      return originalFetch(url, init)
     return Promise.resolve(
       Response.json({
         iss: 'https://access.line.me',
@@ -375,7 +381,7 @@ function privateRegistration(subject = fixtureLineSubject()) {
         },
       ],
     })
-    const response: string[] = []
+    const response: Array<string> = []
     const result = await receive(
       new Request('https://example.test/', {
         method: 'POST',
@@ -393,13 +399,15 @@ function privateRegistration(subject = fixtureLineSubject()) {
         handleRegistration(
           batch,
           new Set(),
-          async (_, value) => {
-            response.push(value)
-          },
-          async (bot) => {
-            checks++
-            assert.equal(bot, destination)
-          },
+          (_, value) =>
+            Promise.try(() => {
+              response.push(value)
+            }),
+          (bot) =>
+            Promise.try(() => {
+              checks++
+              assert.equal(bot, destination)
+            }),
           () => clock,
         ),
     )
@@ -418,7 +426,7 @@ function privateRegistration(subject = fixtureLineSubject()) {
   }
 }
 
-test('signed private registration isolates drafts, rejects stale events and replays a completed claim', async () => {
+void test('signed private registration isolates drafts, rejects stale events and replays a completed claim', async () => {
   const a = privateRegistration()
   const name = 'p2-' + randomUUID().replaceAll('-', '')
   assert.equal(await a.send('註冊', undefined, undefined, 'user', false), '')
@@ -455,7 +463,7 @@ test('signed private registration isolates drafts, rejects stale events and repl
   assert.equal(await a.uid(), uid)
 })
 
-test('two registrations race, losing identity has no binding and can retry without restarting', async () => {
+void test('two registrations race, losing identity has no binding and can retry without restarting', async () => {
   const a = privateRegistration(),
     b = privateRegistration()
   const name = 'p2-' + randomUUID().replaceAll('-', '')
@@ -475,7 +483,7 @@ test('two registrations race, losing identity has no binding and can retry witho
   assert.notEqual(await a.uid(), await b.uid())
 })
 
-test('cancellation, expired drafts and concurrent referral cannot assign an unsolicited username', async () => {
+void test('cancellation, expired drafts and concurrent referral cannot assign an unsolicited username', async () => {
   const a = privateRegistration()
   await a.send('註冊')
   a.expire()

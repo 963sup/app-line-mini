@@ -1,11 +1,12 @@
+import { formText } from '@/shadcn/lib/form-text'
 import { useCollaborationUpdates } from '../live'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { ButtonGroup } from '@/shadcn/components/ui/button-group'
 import {
   Collapsible,
-  CollapsibleTrigger,
   CollapsibleContent,
+  CollapsibleTrigger,
 } from '@/shadcn/components/ui/collapsible'
 import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
 import { InputGroup, InputGroupAddon, InputGroupInput } from '@/shadcn/components/ui/input-group'
@@ -19,8 +20,10 @@ import { Input } from '@/shadcn/components/ui/input'
 import { useForm, useStore } from '@tanstack/react-form'
 import './repository-issues.css'
 import { failureText } from '@/app/feedback/failure-text'
-import { useMemo, useState, type ReactNode } from 'react'
-import { issueListOptions, writeIssue, type IssueCommand } from './issue-queries'
+import { useMemo, useState } from 'react'
+import type { ReactNode } from 'react'
+import { issueListOptions, writeIssue } from './issue-queries'
+import type { IssueCommand } from './issue-queries'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { refreshIssue } from './refresh-issue'
@@ -29,14 +32,12 @@ import { RepositoryMilestones } from '../milestone/repository-milestones'
 import { RepositoryLabels } from '../label/repository-labels'
 import { IssueRelations } from './issue-relations'
 import { Button } from '../../../../shadcn/components/ui/button'
-import {
-  selectIssueView,
-  type IssueView,
-} from '../../../../contexts/repository/contracts/client.ts'
+import { selectIssueView } from '../../../../contexts/repository/contracts/client.ts'
+import type { IssueView } from '../../../../contexts/repository/contracts/client.ts'
 import type {
   Issue,
-  IssueRelation,
   IssueEvidence,
+  IssueRelation,
 } from '../../../../contexts/repository/contracts/client'
 import { IssueEvidenceReferences } from './issue-evidence'
 
@@ -253,7 +254,7 @@ function IssueList({
   | 'renderIssueLink'
   | 'renderMentionPicker'
 > & {
-  source: Issue[]
+  source: Array<Issue>
   actions: (issue: Issue) => ReactNode
   change: ReturnType<typeof useIssueChange>
 }) {
@@ -287,7 +288,7 @@ function IssueList({
             className="flex flex-wrap gap-2"
             onSubmit={(event) => {
               event.preventDefault()
-              list.onTerm(String(new FormData(event.currentTarget).get('q') ?? '').trim())
+              list.onTerm(formText(new FormData(event.currentTarget).get('q')).trim())
             }}
           >
             <InputGroup className="min-w-40 flex-1">
@@ -687,7 +688,7 @@ function IssueDetail({
                             issueNumber: issue.number,
                             commentId: entry.id,
                             expectedVersion: entry.comment.version ?? 1,
-                            body: String(new FormData(event.currentTarget).get('body')),
+                            body: formText(new FormData(event.currentTarget).get('body')),
                           })
                         }}
                       >

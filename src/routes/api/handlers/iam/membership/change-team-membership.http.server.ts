@@ -3,6 +3,7 @@ import { contractJsonEndpoint } from '../../../../../infrastructure/http/respons
 import { contract } from '../../../../../contexts/iam/contracts/operations/membership/change-team-membership.contract.ts'
 import { changeTeamMembershipForActor } from '../../../../../bootstrap/operations/iam/index.server.ts'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
+
 export function POST({ request }: { request: Request }) {
   return contractJsonEndpoint(request, contract, (data) =>
     withPrincipal(request, data, changeTeamMembershipForActor),

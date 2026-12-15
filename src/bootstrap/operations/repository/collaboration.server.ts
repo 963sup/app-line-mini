@@ -1,4 +1,5 @@
 /** @publicServerContract */
+import type { AttemptObservation } from '../../../contexts/repository/contracts/persistence.ts'
 import { firestoreRepositoryContentPage } from '../../dependencies/repository/firestore/resource-page.server.ts'
 import { canReadPublicRepositorySummary } from '../iam/account-access.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
@@ -10,8 +11,8 @@ import {
 } from '../../../infrastructure/persistence/repository/firestore/discussions.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
 import {
-  recordIssueClosure,
   recordClosureAttempt,
+  recordIssueClosure,
 } from '../../dependencies/repository/firestore/action-run.server.ts'
 import { prepareStarRemoval } from '../../dependencies/repository/firestore/stars.server.ts'
 import { firestoreEventBus } from '../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
@@ -21,6 +22,7 @@ import type {
   IssueSource,
   ReadableIssueSource,
   RepositoryAccessTarget,
+  RepositoryEvent,
   RepositoryEventBus,
   RepositoryEventSubscription,
 } from '../../../contexts/repository/contracts/index.ts'
@@ -34,7 +36,7 @@ export function readRepositoryOwner(id: string, subject: string): Promise<string
 export async function readRepositoryList(
   ownerId: string,
   subject: string,
-): Promise<{ id: string; name: string }[]> {
+): Promise<Array<{ id: string; name: string }>> {
   return (await firestoreRepositories(adminFirestore()).list(ownerId, subject)).map(
     ({ id, name }) => ({ id, name }),
   )
@@ -135,7 +137,7 @@ export function findRepositoryIssueId(
 export function listIssueAssignments(
   scope: TransactionScope,
   recipientId: string,
-): Promise<(IssueAssignment & { id: string })[]> {
+): Promise<Array<IssueAssignment & { id: string }>> {
   const { db, transaction } = firestoreTransaction(scope)
   return firestoreIssues(db).listAssignments(transaction, recipientId)
 }
@@ -194,15 +196,15 @@ export function recordRepositoryClosureAction(scope: TransactionScope, event: Is
 }
 
 export function repositoryEvents(
-  subscribers: RepositoryEventSubscription<TransactionScope>[],
-): RepositoryEventBus<TransactionScope> & { retryPending(): Promise<number> } {
+  subscribers: Array<RepositoryEventSubscription<TransactionScope>>,
+): RepositoryEventBus<TransactionScope> & { retryPending: () => Promise<number> } {
   return firestoreEventBus(adminFirestore(), subscribers)
 }
 
 /** Resolve Issue links against the current transaction. Repository hints can narrow reads and must match the source. */
 export async function readVisibleIssueSources(
   scope: TransactionScope,
-  input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
+  input: ReadonlyArray<string> | { byRepository: ReadonlyMap<string, ReadonlyArray<string>> },
   subject: string,
   includeMilestones = false,
 ) {
@@ -219,8 +221,8 @@ export function readRepositoryContentPage(
 /** Source-owned observer for the existing repository-actions subscription. */
 export function recordRepositoryActionAttempt(
   scope: TransactionScope,
-  event: import('../../../contexts/repository/contracts/index.ts').RepositoryEvent,
-  observation: import('../../../contexts/repository/contracts/persistence.ts').AttemptObservation,
+  event: RepositoryEvent,
+  observation: AttemptObservation,
 ) {
   const { db, transaction } = firestoreTransaction(scope)
   return recordClosureAttempt(db, transaction, event, observation)

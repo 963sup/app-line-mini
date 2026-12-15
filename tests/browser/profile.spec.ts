@@ -2,10 +2,10 @@ import { lineEntries } from '../../src/environments/line.ts'
 import {
   loginThroughWorkspace,
   loginWithLine,
-  readAccountId,
-  scopedTest,
-  scopeBrowserContext,
   openScopedPage,
+  readAccountId,
+  scopeBrowserContext,
+  scopedTest,
 } from '../support/browser-firebase.ts'
 import { expect, test } from '@playwright/test'
 
@@ -92,9 +92,9 @@ scopedTest(
   '登入者追蹤其他使用者，重載後從雙方清單定位並取消',
   { tag: '@isolated' },
   async ({ page, request, baseURL, actorScope }) => {
-    const login = await loginWithLine(request, new URL(baseURL!).origin, actorScope[1]!.token)
+    const login = await loginWithLine(request, new URL(baseURL!).origin, actorScope[1].token)
     const target = { id: login, name: 'Local owner' }
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await expect(page.getByRole('button', { name: '帳戶選單' })).toBeVisible()
     const actor = {
       id: await readAccountId(page.request, new URL(baseURL!).origin),
@@ -135,7 +135,7 @@ scopedTest(
   { tag: '@isolated' },
   async ({ page, baseURL, actorScope }) => {
     const origin = new URL(baseURL!).origin
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const ownerId = await readAccountId(page.request, origin)
     const name = 'heatmap-' + crypto.randomUUID()
     const headers = { origin }
@@ -174,7 +174,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     const origin = new URL(baseURL!).origin
 
-    await openScopedPage(page, origin, actorScope[0]!)
+    await openScopedPage(page, origin, actorScope[0])
     const ownerId = await readAccountId(page.request, origin)
     const name = 'repo-row-' + crypto.randomUUID()
     const created = await page.request.post('/api/repository/', {
@@ -220,7 +220,7 @@ scopedTest(
   async ({ page, baseURL, actorScope }) => {
     const origin = new URL(baseURL!).origin
     const headers = { origin }
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await expect(page.getByRole('button', { name: '帳戶選單' })).toBeVisible()
     const subject = await readAccountId(page.request, origin)
     const organizationId = 'organization:' + crypto.randomUUID()
@@ -333,8 +333,8 @@ test('帳戶選單開啟狀態、建立可分享 Gist 並刊登贊助頁', async
 /** The Gist visibility checkbox must not inherit the Rich Menu mode label in either locale. */
 scopedTest('Gist 公開設定在兩種語系具有正確語義', async ({ page, baseURL, actorScope }) => {
   const origin = new URL(baseURL!).origin
-  const subject = actorScope[0]!.accountId
-  await openScopedPage(page, origin, actorScope[0]!)
+  const subject = actorScope[0].accountId
+  await openScopedPage(page, origin, actorScope[0])
   for (const [locale, label] of [
     ['zh-TW', '公開給已登入的使用者'],
     ['en', 'Public to signed-in users'],
@@ -374,13 +374,13 @@ scopedTest(
       )
     }
     const name = 'p3-' + crypto.randomUUID().replaceAll('-', '')
-    const editorRequests: string[] = []
+    const editorRequests: Array<string> = []
     page.on('request', (request) => {
       const url = decodeURIComponent(request.url())
       if (url.includes('username-editor') || url.includes('username.functions'))
         editorRequests.push(url)
     })
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     await page.goto('/profile')
     const open = page.getByText('公開 ID 設定', { exact: true })
     await expect(open).toBeVisible()
@@ -416,7 +416,7 @@ scopedTest(
     await expect(page.getByRole('heading', { name: name + '2', exact: true })).toBeVisible()
     await page.goBack()
     await expect(page).toHaveURL(origin + '/profile')
-    const ownerId = actorScope[0]!.accountId
+    const ownerId = actorScope[0].accountId
     const repository = await page.request.post('/api/repository/', {
       headers: { origin },
       data: { ownerId, name: '中文專案' },
@@ -438,7 +438,7 @@ scopedTest(
     await expect(slug).toHaveValue('old_project')
     const other = await page.context().newPage()
     try {
-      await openScopedPage(other, page.url(), actorScope[0]!)
+      await openScopedPage(other, page.url(), actorScope[0])
       await other.getByText('公開網址設定', { exact: true }).click()
       const stale = other.getByRole('textbox', { name: '網址代稱' })
       await expect(stale).toHaveValue('old_project')
@@ -467,7 +467,7 @@ scopedTest(
     })
     expect(unassigned.ok()).toBe(true)
     const unnamedId = (await unassigned.json()).repository.id
-    const batches: string[] = []
+    const batches: Array<string> = []
     page.on('request', (request) => {
       const body = request.postData()
       if (request.method() === 'POST' && body?.includes('targets')) batches.push(body)
@@ -582,7 +582,7 @@ scopedTest(
   async ({ page, baseURL, actorScope, browser, scope }) => {
     test.slow()
     const origin = new URL(baseURL!).origin
-    const actor = actorScope[0]!
+    const actor = actorScope[0]
     await openScopedPage(page, origin, actor)
     const ownerId = actor.accountId
     const headers = { origin }
@@ -596,7 +596,7 @@ scopedTest(
     const api = '/api' + path
     const username = 'item-' + crypto.randomUUID().replaceAll('-', '')
     const setup = await page.evaluate(
-      async ({ subject, repositoryId, username }) => {
+      async ({ subject, repositoryId: inputRepositoryId, username: inputUsername }) => {
         const names = '/src/routes/functions/account/username/change-username.functions.ts'
         const slugs = '/src/routes/functions/account/slugs/slugs.functions.ts'
         const threads =
@@ -613,7 +613,7 @@ scopedTest(
               data: {
                 ...common,
                 target: { kind: 'User', id: subject },
-                username: version ? username : username + 'a',
+                username: version ? inputUsername : inputUsername + 'a',
                 requestId: requestId(),
               },
             }),
@@ -623,7 +623,7 @@ scopedTest(
               data: {
                 ...common,
                 ownerId: subject,
-                id: repositoryId,
+                id: inputRepositoryId,
                 generation: '0',
                 collection: 'Repository',
                 action: 'change',
@@ -634,11 +634,11 @@ scopedTest(
           )
         }
         const categoryId = requestId()
-        const scope = { subject, repositoryId }
+        const currentScope = { subject, repositoryId: inputRepositoryId }
         results.push(
           await discussion.run({
             data: {
-              ...scope,
+              ...currentScope,
               action: 'create-category',
               id: categoryId,
               name: 'News',
@@ -649,7 +649,7 @@ scopedTest(
         results.push(
           await discussion.run({
             data: {
-              ...scope,
+              ...currentScope,
               action: 'start',
               id: requestId(),
               categoryId,
@@ -872,7 +872,7 @@ scopedTest(
     try {
       await scopeBrowserContext(other, origin, scope)
       const guest = await other.newPage()
-      await openScopedPage(guest, origin + historical + 'issues/1', actorScope[1]!)
+      await openScopedPage(guest, origin + historical + 'issues/1', actorScope[1])
       await expect(guest.getByRole('heading', { name: '找不到頁面', exact: true })).toBeVisible()
       await expect(guest).toHaveURL(origin + historical + 'issues/1')
       await expect(guest.getByRole('link', { name: '透過 LINE 分享' })).toHaveCount(0)
@@ -888,7 +888,7 @@ scopedTest(
   async ({ page, actorScope, baseURL }) => {
     test.slow()
     const origin = new URL(baseURL!).origin
-    const actor = actorScope[0]!
+    const actor = actorScope[0]
     await openScopedPage(page, origin, actor)
     const ownerId = 'organization:' + crypto.randomUUID()
     const username = 'org-' + crypto.randomUUID().replaceAll('-', '')
@@ -914,7 +914,13 @@ scopedTest(
       repository: { id },
     } = await post('repository/', { ownerId, name: 'Source repository' })
     const results = await page.evaluate(
-      async ({ subject, ownerId, username, id, teamId }) => {
+      async ({
+        subject,
+        ownerId: inputOwnerId,
+        username: inputUsername,
+        id: inputId,
+        teamId: inputTeamId,
+      }) => {
         const names = '/src/routes/functions/account/username/change-username.functions.ts'
         const slugs = '/src/routes/functions/account/slugs/slugs.functions.ts'
         const name = await import(names),
@@ -924,8 +930,8 @@ scopedTest(
             await name.run({
               data: {
                 subject,
-                target: { kind: 'Organization', id: ownerId },
-                username,
+                target: { kind: 'Organization', id: inputOwnerId },
+                username: inputUsername,
                 expectedVersion: 0,
                 requestId: crypto.randomUUID(),
               },
@@ -933,11 +939,11 @@ scopedTest(
           ).status,
         ]
         for (const [collection, target, value] of [
-          ['Team', teamId, 'issues'],
-          ['Repository', id, 'former'],
-          ['Repository', id, 'Teams'],
+          ['Team', inputTeamId, 'issues'],
+          ['Repository', inputId, 'former'],
+          ['Repository', inputId, 'Teams'],
         ]) {
-          const resource = { subject, ownerId, id: target, collection }
+          const resource = { subject, ownerId: inputOwnerId, id: target, collection }
           const current = await slug.run({ data: { ...resource, action: 'read' } })
           statuses.push(
             (

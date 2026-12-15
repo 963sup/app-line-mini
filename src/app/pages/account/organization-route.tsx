@@ -1,6 +1,6 @@
 import { isOrganizationSetting } from './organization-settings-sections'
 import { ownerAccountLinks } from './owner-account-navigation'
-import { createFileRoute, Link, redirect } from '@tanstack/react-router'
+import { Link, createFileRoute, redirect } from '@tanstack/react-router'
 import { accountTabs } from './owner-account-sections'
 import { OwnerAccountPage } from './owner-account-page'
 

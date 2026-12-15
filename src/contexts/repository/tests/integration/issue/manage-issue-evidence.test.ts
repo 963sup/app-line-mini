@@ -5,7 +5,7 @@ import { issueEvidenceWriter } from '../../../../../bootstrap/dependencies/repos
 import { firestoreIssues } from '../../../../../bootstrap/dependencies/repository/firestore/issue.server.ts'
 import { manageIssueEvidence } from '../../../application/commands/issue/manage-issue-evidence.ts'
 
-test('Issue 固定引用同庫版本，拒絕錯庫與封存寫入，撤權隱藏來源', async (t) => {
+void test('Issue 固定引用同庫版本，拒絕錯庫與封存寫入，撤權隱藏來源', async (t) => {
   const db = firestoreTest(t)
   await Promise.all([
     db.doc('repositories/r').set({ ownerId: 'owner', name: 'r', nameKey: 'r', archived: false }),

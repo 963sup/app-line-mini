@@ -5,6 +5,7 @@ import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
 import { convertDraftIssue } from '../../../../contexts/project/contracts/application.ts'
 import type { ConversionIntent } from '../../../../contexts/project/contracts/application.ts'
+
 export async function convertDraftIssueForActor(
   { subject }: Principal,
   input: ConversionIntent & { subject: string },

@@ -1,4 +1,5 @@
 import { workflowActions, workflowCommandSchema } from './manual-workflow-schema.ts'
+
 export const contract = {
   operationId: 'repository.actionRun.rerun',
   authentication: 'required',

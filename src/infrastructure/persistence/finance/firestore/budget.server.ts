@@ -3,8 +3,8 @@ import { documentIdPage } from '../../firestore/document-id-page.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   Budget,
-  BudgetScope,
   BudgetReceipt,
+  BudgetScope,
   BudgetStore,
 } from '../../../../contexts/finance/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'

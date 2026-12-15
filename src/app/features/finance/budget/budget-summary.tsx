@@ -1,6 +1,7 @@
-import { formatNumber, formatDateTime } from '@/app/i18n/formatting'
+import { formatDateTime, formatNumber } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { run } from '../../../../routes/functions/finance/budget/budget.functions'
+
 type BudgetRead = Extract<Awaited<ReturnType<typeof run>>, { budget: unknown }>
 
 /** Show capacity and policy from one confirmed budget version. */

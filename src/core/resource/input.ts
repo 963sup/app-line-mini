@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 
-export function publicSearch(input: unknown, keys: readonly string[]): Record<string, string> {
+export function publicSearch(input: unknown, keys: ReadonlyArray<string>): Record<string, string> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('無效的查詢參數')
   const fields: Record<string, string> = {}
   for (const key of keys) {
@@ -19,10 +19,10 @@ export function isResourceField(value: unknown): value is string {
 
 export const resourceFieldSchema = v.custom<string>(isResourceField, '缺少有效的資源識別')
 
-export function resourceFields<K extends string>(
+export function resourceFields<TKey extends string>(
   input: unknown,
-  keys: readonly K[],
-): Record<K, string> {
+  keys: ReadonlyArray<TKey>,
+): Record<TKey, string> {
   const fields: Record<string, string> = {}
   for (const key of keys) {
     const value: unknown =
@@ -32,7 +32,7 @@ export function resourceFields<K extends string>(
     if (!isResourceField(value)) throw new Error('缺少有效的資源識別')
     fields[key] = value
   }
-  return fields as Record<K, string>
+  return fields
 }
 
 export function expectedActor(input: unknown): { expectedSubject?: string } {
@@ -42,9 +42,9 @@ export function expectedActor(input: unknown): { expectedSubject?: string } {
 }
 
 /** Adapts validated resource fields to an existing source-owned parser without adding business policy. */
-export function parsedResourceInput<const Entries extends v.ObjectEntries, Output>(
-  entries: Entries,
-  parse: (value: unknown) => Output,
+export function parsedResourceInput<const TEntries extends v.ObjectEntries, TOutput>(
+  entries: TEntries,
+  parse: (value: unknown) => TOutput,
 ) {
   return v.pipe(
     v.looseObject(entries),

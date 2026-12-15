@@ -6,7 +6,7 @@ import { firestoreIssues } from '../../src/bootstrap/dependencies/repository/fir
 import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { repositoryEventSubscribers } from '../../src/bootstrap/events/repository-event-bus.server.ts'
 
-test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', async (t) => {
+void test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', async (t) => {
   const db = firestoreTest(t)
   const scope = { repositoryId: 'r', ownerId: 'owner', ownerVersion: null, subject: 'owner' }
   await db.doc('repositories/r').set({ ownerId: 'owner', name: 'Repo', archived: false })
@@ -21,7 +21,7 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', asyn
   const [issueNumber] = (await reader.detail(1))!.issueNumbers
   const issues = firestoreIssues(db)
   const issueScope = { ...scope, id: 'r' }
-  const issueId = (await issues.list(issueScope, issueNumber))[0]!.id
+  const issueId = (await issues.list(issueScope, issueNumber))[0].id
   const store = issues.commands(issueScope, firestoreEventBus(db, repositoryEventSubscribers))
   assert.ok(await submit({ action: 'comment', discussionId: 'd', id: 'c', body: 'Answer' }))
   assert.ok(await submit({ action: 'answer', discussionId: 'd', commentId: 'c', version: 1 }))
@@ -35,8 +35,8 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', asyn
   assert.equal(await store.comment(issueId, 'comment', 'Different'), undefined)
   assert.deepEqual(await revision(), posted)
   const [issue] = await issues.list(issueScope, issueNumber)
-  assert.equal(issue?.comments?.length, 1)
-  const original = issue!.comments![0]!
+  assert.equal(issue.comments?.length, 1)
+  const original = issue.comments[0]
   const edit = {
     action: 'edit-comment' as const,
     commentId: original.id,
@@ -90,16 +90,16 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', asyn
     store.reviseComment(issueId, { ...edit, body: 'Competing' }),
   ])
   assert.equal(pair.filter(Boolean).length, 1)
-  const revised = (await issues.list(issueScope, issueNumber))[0]!.comments![0]!
+  const revised = (await issues.list(issueScope, issueNumber))[0].comments![0]
   assert.equal(revised.version, 2)
   assert.equal(revised.createdAt, original.createdAt)
   assert.equal(revised.history?.length, 1)
-  assert.equal(revised.history?.[0]?.version, 1)
-  assert.equal(revised.history?.[0]?.body, 'Working')
-  assert.equal(revised.history?.[0]?.replacedBy, 'owner')
+  assert.equal(revised.history[0].version, 1)
+  assert.equal(revised.history[0].body, 'Working')
+  assert.equal(revised.history[0].replacedBy, 'owner')
   assert.equal(await store.reviseComment(issueId, edit), undefined)
   assert.ok(await store.comment(issueId, 'comment', 'Working'))
-  assert.equal((await issues.list(issueScope, issueNumber))[0]!.comments![0]!.body, revised.body)
+  assert.equal((await issues.list(issueScope, issueNumber))[0].comments![0].body, revised.body)
   assert.ok(
     await store.reviseComment(issueId, {
       action: 'delete-comment',
@@ -108,7 +108,7 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', asyn
     }),
   )
   assert.equal(await store.comment(issueId, 'comment', 'Working'), undefined)
-  const deleted = (await issues.list(issueScope, issueNumber))[0]!.comments![0]!
+  const deleted = (await issues.list(issueScope, issueNumber))[0].comments![0]
   assert.equal(deleted.deleted, true)
   assert.equal(deleted.body, '')
   assert.equal(deleted.version, 3)
@@ -116,7 +116,7 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', asyn
   assert.deepEqual(deleted.history, [])
   assert.equal(deleted.deletedBy, 'owner')
   assert.ok(await other.comment(issueId, 'moderate-me', 'Other author'))
-  const otherComment = (await issues.list(issueScope, issueNumber))[0]!.comments!.find(
+  const otherComment = (await issues.list(issueScope, issueNumber))[0].comments!.find(
     (c) => c.authorId === 'other',
   )!
   const moderation = {
@@ -126,7 +126,7 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', asyn
   }
   assert.equal(await other.reviseComment(issueId, moderation), undefined)
   assert.ok(await store.reviseComment(issueId, moderation))
-  const moderated = (await issues.list(issueScope, issueNumber))[0]!.comments!.find(
+  const moderated = (await issues.list(issueScope, issueNumber))[0].comments!.find(
     (c) => c.id === otherComment.id,
   )!
   assert.equal(moderated.moderated, true)
@@ -137,6 +137,6 @@ test('討論轉為工作、採納與關閉，以及 Issue 留言與完成', asyn
   await db.doc('repositories/r').update({ archived: true })
   assert.equal(await store.reviseComment(issueId, { ...edit, expectedVersion: 3 }), undefined)
   await db.doc('repositories/r').update({ archived: false })
-  assert.equal(issue?.closeReason, null)
+  assert.equal(issue.closeReason, null)
   assert.ok(await store.change(issueId, 1, { action: 'close', reason: 'completed' }))
 })

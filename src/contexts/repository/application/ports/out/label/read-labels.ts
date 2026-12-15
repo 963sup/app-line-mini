@@ -1,4 +1,5 @@
 import type { LabelTarget } from '../../../../domain/label/label.ts'
+
 export type Label = {
   id: string
   name: string
@@ -7,4 +8,4 @@ export type Label = {
   version: number
   assigned: boolean
 }
-export type ReadLabels = (target?: LabelTarget) => Promise<Label[]>
+export type ReadLabels = (target?: LabelTarget) => Promise<Array<Label>>

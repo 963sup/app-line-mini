@@ -3,7 +3,7 @@ import type { IssueClosed } from '../issue/issue.ts'
 import { internalClosureWorkflow, publicWorkflows } from './automations.ts'
 // Only user-facing workflows belong in the Actions directory.
 export type WorkflowId = string
-export const repositoryWorkflows: readonly { id: WorkflowId; name: string }[] = publicWorkflows
+export const repositoryWorkflows: ReadonlyArray<{ id: WorkflowId; name: string }> = publicWorkflows
 
 export function findWorkflow(value: unknown) {
   return repositoryWorkflows.find((workflow) => workflow.id === value)
@@ -31,6 +31,6 @@ export function issueClosureRun(trigger: IssueClosed, startedAt?: number): Closu
   }
 }
 
-export function visibleWorkflowIds(directory: readonly { id: string }[], workflow?: string) {
+export function visibleWorkflowIds(directory: ReadonlyArray<{ id: string }>, workflow?: string) {
   return directory.filter(({ id }) => workflow === undefined || workflow === id).map(({ id }) => id)
 }

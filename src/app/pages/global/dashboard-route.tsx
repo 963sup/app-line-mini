@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { lazy } from 'react'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 const DashboardPage = lazy(async () => ({

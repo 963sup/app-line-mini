@@ -1,4 +1,5 @@
-import { HTTPFetchError, type messagingApi } from '@line/bot-sdk'
+import { HTTPFetchError } from '@line/bot-sdk'
+import type { messagingApi } from '@line/bot-sdk'
 import { lineApiOrigin } from '../config/api-origin.server.ts'
 import { messagingChannelAccessToken } from './config.server.ts'
 import { discardUpstreamBody, upstreamResponse } from '../../../http/request/upstream.server.ts'
@@ -8,15 +9,15 @@ import { readBoundedBody } from '../../../http/request/bounded-body.server.ts'
  * in tests. Delivery consumes platform acceptance, not sent-message metadata.
  */
 export interface RuntimeMessagingClient {
-  pushMessage(request: messagingApi.PushMessageRequest, key: string): Promise<unknown>
-  multicast(request: messagingApi.MulticastRequest, key: string): Promise<unknown>
-  narrowcast(request: messagingApi.NarrowcastRequest, key: string): Promise<unknown>
-  broadcast(request: messagingApi.BroadcastRequest, key: string): Promise<unknown>
-  replyMessage(request: messagingApi.ReplyMessageRequest): Promise<unknown>
-  markMessagesAsReadByToken(
+  pushMessage: (request: messagingApi.PushMessageRequest, key: string) => Promise<unknown>
+  multicast: (request: messagingApi.MulticastRequest, key: string) => Promise<unknown>
+  narrowcast: (request: messagingApi.NarrowcastRequest, key: string) => Promise<unknown>
+  broadcast: (request: messagingApi.BroadcastRequest, key: string) => Promise<unknown>
+  replyMessage: (request: messagingApi.ReplyMessageRequest) => Promise<unknown>
+  markMessagesAsReadByToken: (
     request: messagingApi.MarkMessagesAsReadByTokenRequest,
-  ): Promise<unknown>
-  getBotInfo(): Promise<{ userId: string }>
+  ) => Promise<unknown>
+  getBotInfo: () => Promise<{ userId: string }>
 }
 
 type Send = 'push' | 'multicast' | 'narrowcast' | 'broadcast'

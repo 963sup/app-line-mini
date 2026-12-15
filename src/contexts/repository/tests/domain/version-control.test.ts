@@ -2,13 +2,8 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { readBlocks, referenceKey } from '../../domain/commits/blocks.ts'
 import { createBranch, validBranchName } from '../../domain/branches/branch.ts'
-import {
-  compareCommits,
-  createCommit,
-  isAncestor,
-  type Commit,
-  type SnapshotEntry,
-} from '../../domain/commits/commit.ts'
+import { compareCommits, createCommit, isAncestor } from '../../domain/commits/commit.ts'
+import type { Commit, SnapshotEntry } from '../../domain/commits/commit.ts'
 import { mergeSnapshots, sameCommit } from '../../domain/commits/merge.ts'
 import { createFork } from '../../domain/fork/fork.ts'
 import {
@@ -31,7 +26,7 @@ const first: SnapshotEntry = {
 function commit(
   id: string,
   parent: Commit | null,
-  snapshot: readonly SnapshotEntry[],
+  snapshot: ReadonlyArray<SnapshotEntry>,
   repositoryId = root,
   rootRepositoryId = root,
 ) {
@@ -70,7 +65,7 @@ const proposal = {
   createdAt: 2,
 }
 
-test('commits preserve immutable source references and compare additions, removals and modifications', () => {
+void test('commits preserve immutable source references and compare additions, removals and modifications', () => {
   const original = { ...first }
   const second: SnapshotEntry = {
     kind: 'wiki',
@@ -100,7 +95,7 @@ test('commits preserve immutable source references and compare additions, remova
   assert.equal(compareCommits(a, other), undefined)
 })
 
-test('snapshot identity distinguishes resource kinds and survives revision and source changes', () => {
+void test('snapshot identity distinguishes resource kinds and survives revision and source changes', () => {
   const wiki: SnapshotEntry = {
     kind: 'wiki',
     resourceId: first.resourceId,
@@ -125,7 +120,7 @@ test('snapshot identity distinguishes resource kinds and survives revision and s
   assert.equal(sameCommit(ancestor, { ...ancestor, snapshot: [first, revisedWiki] }), false)
 })
 
-test('branch names are local and push accepts only the expected fast-forward HEAD', () => {
+void test('branch names are local and push accepts only the expected fast-forward HEAD', () => {
   const { a, b, c, main, draft, commits } = fixture()
   assert.equal(validBranchName('feature/data'), true)
   for (const name of ['', '../main', 'a//b', 'a b', 'a.lock', '/main'])
@@ -147,7 +142,7 @@ test('branch names are local and push accepts only the expected fast-forward HEA
   assert.equal(push(draft, a.id, b.id, new Map([[b.id, b]])), undefined)
 })
 
-test('same-repository pull merges atomically without changing the source or creating a duplicate commit', () => {
+void test('same-repository pull merges atomically without changing the source or creating a duplicate commit', () => {
   const { a, b, c, main, draft, commits } = fixture()
   const head = push(draft, a.id, b.id, commits)!
   assert.equal(createPullRequest(proposal, main, draft), undefined)
@@ -157,7 +152,7 @@ test('same-repository pull merges atomically without changing the source or crea
   assert.ok(merged)
   assert.equal(merged.branch.headCommitId, b.id)
   assert.equal(merged.pullRequest.state, 'merged')
-  assert.equal(merged.pullRequest.state === 'merged' && merged.pullRequest.mergeCommitId, b.id)
+  assert.equal(merged.pullRequest.mergeCommitId, b.id)
   assert.equal(request.state, 'open')
   assert.equal(main.headCommitId, a.id)
   assert.equal(head.headCommitId, b.id)
@@ -185,7 +180,7 @@ test('same-repository pull merges atomically without changing the source or crea
   )
 })
 
-test('fork retains provenance, supports a cross-fork pull, and rejects unrelated lineage', () => {
+void test('fork retains provenance, supports a cross-fork pull, and rejects unrelated lineage', () => {
   const { a, main, commits } = fixture()
   const input = { repositoryId: 'repository-b', createdBy: 'actor-b', createdAt: 2 }
   const created = createFork(input, main, a)
@@ -224,7 +219,7 @@ test('fork retains provenance, supports a cross-fork pull, and rejects unrelated
   assert.equal(push(main, a.id, other.id, commits), undefined)
 })
 
-test('format is part of a document change even when the source bytes match', () => {
+void test('format is part of a document change even when the source bytes match', () => {
   const text = {
     kind: 'data',
     resourceId: 'spec',
@@ -243,7 +238,7 @@ test('format is part of a document change even when the source bytes match', () 
   assert.equal(createCommit({ ...base, snapshot: [{ ...text, format: 'list' }] }, null), undefined)
 })
 
-test('block documents keep identity separate from order, text and navigational targets', () => {
+void test('block documents keep identity separate from order, text and navigational targets', () => {
   const repositoryId = '10000000-0000-4000-8000-000000000000'
   const row = (value: unknown) => ({ id: 'a', value })
   const issue = { kind: 'issue', repositoryId, number: '90' }
@@ -254,8 +249,8 @@ test('block documents keep identity separate from order, text and navigational t
     decoded?.map((b) => b.id),
     ['a', 'b', 'c'],
   )
-  assert.deepEqual(decoded?.[0].value, { kind: 'issue', id: '90', repositoryId })
-  assert.deepEqual(decoded?.[1].value, { kind: 'contract', id: contract.contractId, repositoryId })
+  assert.deepEqual(decoded[0].value, { kind: 'issue', id: '90', repositoryId })
+  assert.deepEqual(decoded[1].value, { kind: 'contract', id: contract.contractId, repositoryId })
   const target = { kind: 'CustomType', id: 'a:b', repositoryId }
   const future = [
     row(target),
@@ -298,7 +293,7 @@ test('block documents keep identity separate from order, text and navigational t
     assert.equal(readBlocks(JSON.stringify([row(value)])), undefined)
 })
 
-test('work-item Issue references follow block identity and retain the original repository', () => {
+void test('work-item Issue references follow block identity and retain the original repository', () => {
   const repositoryId = '10000000-0000-4000-8000-000000000000'
   const target = { kind: 'issue', id: '1', repositoryId }
   const foreign = { ...target, repositoryId: '20000000-0000-4000-8000-000000000000' }

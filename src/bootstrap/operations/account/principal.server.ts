@@ -5,11 +5,11 @@ import { lineIdentity } from './line-identity.server.ts'
 
 export type { Principal } from '../../../core/identity/principal.ts'
 
-export async function withPrincipal<I, R>(
+export async function withPrincipal<TInput, TResult>(
   request: Request,
-  input: I,
-  perform: (actor: Principal, fields: I) => R,
-): Promise<Awaited<R> | { status: 'unauthenticated' | 'forbidden' }> {
+  input: TInput,
+  perform: (actor: Principal, fields: TInput) => TResult,
+): Promise<Awaited<TResult> | { status: 'unauthenticated' | 'forbidden' }> {
   const authorization = request.headers.get('authorization')
   const cookie = request.headers.get('cookie')
   if (authorization === null && !cookie) return { status: 'unauthenticated' }

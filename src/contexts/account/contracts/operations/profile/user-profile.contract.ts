@@ -2,8 +2,8 @@ import * as v from 'valibot'
 import {
   resourceFieldSchema as id,
   parsedResourceInput,
+  resourceFields,
 } from '../../../../../core/resource/input.ts'
-import { resourceFields } from '../../../../../core/resource/input.ts'
 import { parseProfileStatus } from './status.input.ts'
 import { interfaceLocales } from '../../../domain/profile/interface-locale.ts'
 

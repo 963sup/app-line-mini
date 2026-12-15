@@ -1,53 +1,14 @@
-import { FieldValue as Clock } from 'firebase-admin/firestore'
+import { FieldValue as Clock, FieldPath } from 'firebase-admin/firestore'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
-  ReadableIssueSource,
   IssueSource,
+  ReadableIssueSource,
   RepositoryAccessTarget,
 } from '../../../../contexts/repository/contracts/index.ts'
-type RepositorySummaryReader = (
-  scope: TransactionScope,
-  repositoryId: string,
-  subject: string,
-) => Promise<{ ownerId: string; name: string } | undefined>
-type VisibleIssues = (
-  scope: TransactionScope,
-  input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
-  subject: string,
-  includeMilestones?: boolean,
-) => Promise<ReadonlyMap<string, ReadableIssueSource>>
-
-type ProjectSources = {
-  readRepositorySummary: RepositorySummaryReader
-  readVisibleIssueSources: VisibleIssues
-  readVisibleIssueSource(
-    scope: TransactionScope,
-    id: string,
-    subject: string,
-  ): Promise<ReadableIssueSource | undefined>
-  readIssueSource(scope: TransactionScope, id: string): Promise<IssueSource | undefined>
-  createRepositoryIssue(
-    scope: TransactionScope,
-    target: RepositoryAccessTarget,
-    id: string,
-    title: string,
-    body?: string,
-  ): Promise<boolean>
-  matchesResourceOwnerSnapshot(
-    scope: TransactionScope,
-    ownerId: string,
-    version?: number,
-  ): Promise<boolean>
-  readResourceOwnerAccess(
-    subject: string,
-    ownerId: string,
-    scope?: TransactionScope,
-  ): Promise<{ ownerId: string; ownerVersion: number | null; canManage: boolean } | undefined>
-}
-
 import {
   queryDocumentPages,
   queryDocuments,
@@ -56,36 +17,75 @@ import {
   canLinkRepository,
   changeFieldDefinition,
   defaultStatusField,
-  taskDraftFields,
   initialFieldValues,
   projectFieldValues,
   sameFieldOption,
+  taskDraftFields,
   validFieldValue,
   validProjectField,
 } from '../../../../contexts/project/contracts/persistence.ts'
 import type {
+  Conversion,
+  CreateDraft,
+  DraftWriter,
   FieldWriter,
+  ManageIssueItems,
   PreparePersonalTaskDraft,
   ProjectFieldDefinition,
   ProjectFieldValue,
+  ProjectItem,
+  ProjectListEntry,
+  ProjectViewSummary,
+  SetItemArchived,
+  SetVisibility,
+  ViewWriter,
+  WriteRepositoryLink,
 } from '../../../../contexts/project/contracts/persistence.ts'
 import {
   firestoreTransaction,
   withFirestoreTransactionScope,
 } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { projectRepositoryLinks } from '../../../../infrastructure/persistence/project/firestore/repository-links.server.ts'
-import { FieldPath, type Firestore, type Transaction } from 'firebase-admin/firestore'
-import type { ProjectListEntry } from '../../../../contexts/project/contracts/persistence.ts'
-import type { ProjectItem } from '../../../../contexts/project/contracts/persistence.ts'
-import type { ProjectViewSummary } from '../../../../contexts/project/contracts/persistence.ts'
-import type { DraftWriter } from '../../../../contexts/project/contracts/persistence.ts'
-import type { CreateDraft } from '../../../../contexts/project/contracts/persistence.ts'
-import type { Conversion } from '../../../../contexts/project/contracts/persistence.ts'
-import type { ManageIssueItems } from '../../../../contexts/project/contracts/persistence.ts'
-import type { ViewWriter } from '../../../../contexts/project/contracts/persistence.ts'
-import type { WriteRepositoryLink } from '../../../../contexts/project/contracts/persistence.ts'
-import type { SetItemArchived } from '../../../../contexts/project/contracts/persistence.ts'
-import type { SetVisibility } from '../../../../contexts/project/contracts/persistence.ts'
+
+type RepositorySummaryReader = (
+  scope: TransactionScope,
+  repositoryId: string,
+  subject: string,
+) => Promise<{ ownerId: string; name: string } | undefined>
+type VisibleIssues = (
+  scope: TransactionScope,
+  input: ReadonlyArray<string> | { byRepository: ReadonlyMap<string, ReadonlyArray<string>> },
+  subject: string,
+  includeMilestones?: boolean,
+) => Promise<ReadonlyMap<string, ReadableIssueSource>>
+
+type ProjectSources = {
+  readRepositorySummary: RepositorySummaryReader
+  readVisibleIssueSources: VisibleIssues
+  readVisibleIssueSource: (
+    scope: TransactionScope,
+    id: string,
+    subject: string,
+  ) => Promise<ReadableIssueSource | undefined>
+  readIssueSource: (scope: TransactionScope, id: string) => Promise<IssueSource | undefined>
+  createRepositoryIssue: (
+    scope: TransactionScope,
+    target: RepositoryAccessTarget,
+    id: string,
+    title: string,
+    body?: string,
+  ) => Promise<boolean>
+  matchesResourceOwnerSnapshot: (
+    scope: TransactionScope,
+    ownerId: string,
+    version?: number,
+  ) => Promise<boolean>
+  readResourceOwnerAccess: (
+    subject: string,
+    ownerId: string,
+    scope?: TransactionScope,
+  ) => Promise<{ ownerId: string; ownerVersion: number | null; canManage: boolean } | undefined>
+}
 
 type ProjectDocument = Pick<ProjectListEntry, 'number' | 'title' | 'visibility' | 'lifecycle'> & {
   ownerId: string
@@ -100,7 +100,7 @@ type ProjectItemDocument = (
       archived?: boolean
     }
   | { kind: 'issue'; issueId: string; archived?: boolean }
-) & { fieldValues?: ProjectFieldValue[] }
+) & { fieldValues?: Array<ProjectFieldValue> }
 type Scope = { ownerId: string; ownerVersion: number | null }
 
 /** Project owns its items and views; source Issue creation and authorization are injected. */
@@ -241,7 +241,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
           const docs = ordered
             ? (
                 await transaction.get(
-                  page?.after === undefined ? ordered : ordered.startAfter(page.after),
+                  page.after === undefined ? ordered : ordered.startAfter(page.after),
                 )
               ).docs
             : await queryDocuments(transaction, query)
@@ -275,7 +275,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             projectNumber === undefined
               ? await queryDocuments(transaction, owned)
               : (await transaction.get(owned.where('number', '==', projectNumber).limit(1))).docs
-          const entries: ProjectListEntry[] = []
+          const entries: Array<ProjectListEntry> = []
           for (const doc of found.sort(
             (a, b) => Number(a.get('number')) - Number(b.get('number')),
           )) {
@@ -293,16 +293,16 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             const fields = fieldDocs.flatMap((field) => {
               const {
                 retired,
-                retiredOptionIds: _,
+                retiredOptionIds: _retiredOptions,
                 ...definition
               } = field.data() as ProjectFieldDefinition
               return retired ? [] : [definition]
             })
-            const views: ProjectViewSummary[] = viewDocs.flatMap((view) => {
-              const { retired, ...fields } = view.data() as Omit<ProjectViewSummary, 'id'> & {
+            const views: Array<ProjectViewSummary> = viewDocs.flatMap((view) => {
+              const { retired, ...inputFields } = view.data() as Omit<ProjectViewSummary, 'id'> & {
                 retired?: boolean
               }
-              return retired ? [] : [{ id: view.id, ...fields }]
+              return retired ? [] : [{ id: view.id, ...inputFields }]
             })
             const repositories: ProjectListEntry['repositories'] = []
             for (const link of repositoryLinks) {
@@ -312,15 +312,15 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               )
               if (repository?.ownerId === ownerId) repositories.push({ id, name: repository.name })
             }
-            const items: ProjectItem[] = []
-            const archivedItems: ProjectItem[] = []
+            const items: Array<ProjectItem> = []
+            const archivedItems: Array<ProjectItem> = []
             for await (const itemDocs of queryDocumentPages(
               transaction,
               doc.ref.collection('items'),
             )) {
-              const page = itemDocs.map((doc) => ({
-                id: doc.id,
-                item: doc.data() as ProjectItemDocument,
+              const page = itemDocs.map((selectedDoc) => ({
+                id: selectedDoc.id,
+                item: selectedDoc.data() as ProjectItemDocument,
               }))
               const ids = page.flatMap(({ item }) => (item.kind === 'issue' ? [item.issueId] : []))
               const visible = await withFirestoreTransactionScope(db, transaction, (atomic) =>
@@ -397,13 +397,15 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       })
     },
     rename(ownerId: string, id: string, title: string, ownerVersion?: number) {
-      return change(ownerId, id, ownerVersion, async (transaction) => {
-        transaction.set(db.collection('projectDirectoryChanges').doc(ownerId), {
-          changedAt: Clock.serverTimestamp(),
-        })
-        transaction.update(projects.doc(id), { title })
-        return true
-      })
+      return change(ownerId, id, ownerVersion, (transaction) =>
+        Promise.try(() => {
+          transaction.set(db.collection('projectDirectoryChanges').doc(ownerId), {
+            changedAt: Clock.serverTimestamp(),
+          })
+          transaction.update(projects.doc(id), { title })
+          return true
+        }),
+      )
     },
     setClosed(
       ownerId: string,
@@ -412,15 +414,17 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       version: number,
       ownerVersion?: number,
     ) {
-      return change(ownerId, id, ownerVersion, async (transaction, project) => {
-        const state = project.lifecycle ?? { closed: false, version: 0 }
-        if (state.closed === closed || state.version !== version) return false
-        transaction.set(db.collection('projectDirectoryChanges').doc(ownerId), {
-          changedAt: Clock.serverTimestamp(),
-        })
-        transaction.update(projects.doc(id), { lifecycle: { closed, version: version + 1 } })
-        return true
-      })
+      return change(ownerId, id, ownerVersion, (transaction, project) =>
+        Promise.try(() => {
+          const state = project.lifecycle ?? { closed: false, version: 0 }
+          if (state.closed === closed || state.version !== version) return false
+          transaction.set(db.collection('projectDirectoryChanges').doc(ownerId), {
+            changedAt: Clock.serverTimestamp(),
+          })
+          transaction.update(projects.doc(id), { lifecycle: { closed, version: version + 1 } })
+          return true
+        }),
+      )
     },
     remove(ownerId: string, id: string, ownerVersion?: number) {
       return change(ownerId, id, ownerVersion, async (transaction) => {
@@ -759,7 +763,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               const layout = command.layout ?? current?.layout ?? 'table'
               const groupFieldId =
                 layout === 'board' ? (command.groupFieldId ?? current?.groupFieldId) : null
-              if (layout !== 'table' && layout !== 'board' && layout !== 'roadmap') return false
+              if (!['table', 'board', 'roadmap'].includes(layout)) return false
               const roadmap =
                 layout === 'roadmap'
                   ? (command.roadmap ??
@@ -920,14 +924,17 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
       }
     },
     setVisibility: ((input, ownerVersion) =>
-      change(input.ownerId, input.id, ownerVersion ?? undefined, async (transaction, project) => {
-        const current = project.visibility ?? { visible: false, version: 0 }
-        if (current.version === input.version + 1 && current.visible === input.visible) return true
-        if (current.version !== input.version) return false
-        transaction.update(projects.doc(input.id), {
-          visibility: { visible: input.visible, version: input.version + 1 },
-        })
-        return true
-      })) satisfies SetVisibility,
+      change(input.ownerId, input.id, ownerVersion ?? undefined, (transaction, project) =>
+        Promise.try(() => {
+          const current = project.visibility ?? { visible: false, version: 0 }
+          if (current.version === input.version + 1 && current.visible === input.visible)
+            return true
+          if (current.version !== input.version) return false
+          transaction.update(projects.doc(input.id), {
+            visibility: { visible: input.visible, version: input.version + 1 },
+          })
+          return true
+        }),
+      )) satisfies SetVisibility,
   }
 }

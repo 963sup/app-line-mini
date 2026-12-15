@@ -5,6 +5,7 @@ import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
 import { createDraftIssue } from '../../../../contexts/project/contracts/application.ts'
 import type { DraftIntent } from '../../../../contexts/project/contracts/application.ts'
+
 export async function createDraftIssueForActor(
   actor: Principal,
   input: DraftIntent & { subject: string },

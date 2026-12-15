@@ -1,4 +1,5 @@
-import { expect, type APIRequestContext } from '@playwright/test'
+import { expect } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 import { loginWithLine, openScopedPage, scopedTest as test } from '../support/browser-firebase.ts'
 
 async function createProject(request: APIRequestContext, origin: string, title: string) {
@@ -33,7 +34,7 @@ test(
     // This lifecycle covers multiple full page loads; each step keeps its normal assertion deadline.
     test.slow()
     const title = '發布計畫-' + crypto.randomUUID()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const projects = page.getByRole('group', { name: '專案', exact: true })
     await expect(projects.getByRole('button', { name: '建立專案' })).toBeVisible()
     const { number } = await createProject(page.request, new URL(page.url()).origin, title)
@@ -124,7 +125,7 @@ test(
     await page.getByRole('link', { name: '查看所有項目' }).click()
     await page.getByRole('link', { name: '獨立規劃', exact: true }).click()
     const draftUrl = page.url()
-    const personalId = decodeURIComponent(new URL(draftUrl).pathname.split('/')[2]!)
+    const personalId = decodeURIComponent(new URL(draftUrl).pathname.split('/')[2])
     const repoName = 'target-' + crypto.randomUUID()
     const destination = await page.request.post('/api/repository/', {
       headers: { origin: new URL(draftUrl).origin },
@@ -154,7 +155,7 @@ test(
   { tag: '@isolated' },
   async ({ page, request, baseURL, actorScope }) => {
     test.slow()
-    const actor = actorScope[0]!
+    const actor = actorScope[0]
     const { url, id, owner } = await prepareProject(
       request,
       baseURL!,
@@ -276,7 +277,7 @@ test(
   { tag: '@isolated' },
   async ({ page, request, baseURL, actorScope }) => {
     const title = '設定-' + crypto.randomUUID()
-    const actor = actorScope[0]!
+    const actor = actorScope[0]
     const { url } = await prepareProject(request, baseURL!, actor.token, title)
     await openScopedPage(page, url, actor)
     await page.getByRole('link', { name: '洞察' }).click()
@@ -311,7 +312,7 @@ test(
   { tag: '@isolated' },
   async ({ page, request, baseURL, actorScope }) => {
     const title = 'Field defaults-' + crypto.randomUUID()
-    const actor = actorScope[0]!
+    const actor = actorScope[0]
     const { url } = await prepareProject(request, baseURL!, actor.token, title)
     await openScopedPage(page, url, actor)
     const table = page.getByRole('region', { name: '所有項目', exact: true })
@@ -345,7 +346,7 @@ test(
   async ({ page, baseURL, actorScope }) => {
     test.slow()
     const title = 'Tools project-' + crypto.randomUUID()
-    await openScopedPage(page, baseURL!, actorScope[0]!)
+    await openScopedPage(page, baseURL!, actorScope[0])
     const response = await page.request.post('/api/project/create-project', {
       headers: { origin: new URL(page.url()).origin },
       data: { title, requestId: crypto.randomUUID() },

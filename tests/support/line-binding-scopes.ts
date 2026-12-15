@@ -1,4 +1,5 @@
-import { expect, type APIRequestContext } from '@playwright/test'
+import { expect } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
 
 /** 兩種 Team 的擁有者不同，分別驗證組織與企業的授權路徑。 */
 export async function createBindingScopes(

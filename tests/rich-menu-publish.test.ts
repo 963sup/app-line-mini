@@ -3,7 +3,7 @@ import test from 'node:test'
 import { messagingApi } from '@line/bot-sdk'
 import { publishGrid } from '../src/infrastructure/integrations/line/messaging/rich-menu/publish-grid.server.ts'
 
-test('上傳失敗時保留舊預設；相同產物再次發布時跳過', async (t) => {
+void test('上傳失敗時保留舊預設；相同產物再次發布時跳過', async (t) => {
   const config = { channelAccessToken: 'test' }
   const client = new messagingApi.MessagingApiClient(config)
   const images = new messagingApi.MessagingApiBlobClient(config)
@@ -11,18 +11,26 @@ test('上傳失敗時保留舊預設；相同產物再次發布時跳過', async
   let name = ''
   let fail = true
   t.mock.method(client, 'validateRichMenuObject', async () => {})
-  t.mock.method(client, 'getDefaultRichMenuId', async () => ({ richMenuId: active }))
-  t.mock.method(client, 'getRichMenu', async () => ({ name: active === 'old' ? 'previous' : name }))
-  const create = t.mock.method(client, 'createRichMenu', async (menu: { name: string }) => {
-    name = menu.name
-    return { richMenuId: 'new' }
-  })
-  t.mock.method(images, 'setRichMenuImage', async () => {
-    if (fail) throw Error('upload')
-  })
-  const activate = t.mock.method(client, 'setDefaultRichMenu', async (id: string) => {
-    active = id
-  })
+  t.mock.method(client, 'getDefaultRichMenuId', () => Promise.resolve({ richMenuId: active }))
+  t.mock.method(client, 'getRichMenu', () =>
+    Promise.resolve({ name: active === 'old' ? 'previous' : name }),
+  )
+  const create = t.mock.method(client, 'createRichMenu', (menu: { name: string }) =>
+    Promise.try(() => {
+      name = menu.name
+      return { richMenuId: 'new' }
+    }),
+  )
+  t.mock.method(images, 'setRichMenuImage', () =>
+    Promise.try(() => {
+      if (fail) throw Error('upload')
+    }),
+  )
+  const activate = t.mock.method(client, 'setDefaultRichMenu', (id: string) =>
+    Promise.try(() => {
+      active = id
+    }),
+  )
   const run = () => publishGrid(client, images, { name: 'test' }, Buffer.from('image'))
   await assert.rejects(run, /upload/)
   assert.equal(active, 'old')
@@ -34,7 +42,7 @@ test('上傳失敗時保留舊預設；相同產物再次發布時跳過', async
   assert.equal(activate.mock.callCount(), 1)
 })
 
-test('選單切換使用精確版型與有效 LINE Alias', async () => {
+void test('選單切換使用精確版型與有效 LINE Alias', async () => {
   const { gridMenu } =
     await import('../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts')
   const tiles = Array.from({ length: 6 }, () => ({
@@ -58,7 +66,7 @@ test('選單切換使用精確版型與有效 LINE Alias', async () => {
   assert.throws(() => gridMenu(tiles), /第 1 格/)
 })
 
-test('原生選單展開、跨頁、收合均指向同一契約中的 Alias', async () => {
+void test('原生選單展開、跨頁、收合均指向同一契約中的 Alias', async () => {
   const { nativeMenus } =
     await import('../src/infrastructure/integrations/line/messaging/rich-menu/native-menu.ts')
   const [compact, first, second] = nativeMenus('https://miniapp.line.me/example', [
@@ -81,7 +89,7 @@ test('原生選單展開、跨頁、收合均指向同一契約中的 Alias', as
   assert.ok(second.definition.areas.some(({ action }) => action.type === 'uri'))
 })
 
-test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async (t) => {
+void test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async (t) => {
   const { publishNative } =
     await import('../src/infrastructure/integrations/line/messaging/rich-menu/publish-native.server.ts')
   const { nativeMenus } =
@@ -106,51 +114,64 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
   let fail = true
   t.mock.method(client, 'validateRichMenuObject', async () => {})
   let hidePublishedAlias = true
-  t.mock.method(client, 'getRichMenuAliasList', async () => ({
-    aliases: [...aliases]
-      .filter(([alias]) => !hidePublishedAlias || alias !== menus[0].alias)
-      .map(([richMenuAliasId, richMenuId]) => ({ richMenuAliasId, richMenuId })),
-  }))
-  t.mock.method(client, 'getRichMenu', async (id: string) => ({ name: names.get(id) }))
-  t.mock.method(client, 'createRichMenu', async ({ name }: { name: string }) => {
-    const id = String(names.size + 1)
-    names.set(id, name)
-    return { richMenuId: id }
-  })
-  t.mock.method(images, 'setRichMenuImage', async () => {
-    if (++uploads === 2 && fail) throw new Error('upload failed')
-  })
+  t.mock.method(client, 'getRichMenuAliasList', () =>
+    Promise.resolve({
+      aliases: [...aliases]
+        .filter(([alias]) => !hidePublishedAlias || alias !== menus[0].alias)
+        .map(([richMenuAliasId, richMenuId]) => ({ richMenuAliasId, richMenuId })),
+    }),
+  )
+  t.mock.method(client, 'getRichMenu', (id: string) => Promise.resolve({ name: names.get(id) }))
+  t.mock.method(client, 'createRichMenu', ({ name }: { name: string }) =>
+    Promise.try(() => {
+      const id = String(names.size + 1)
+      names.set(id, name)
+      return { richMenuId: id }
+    }),
+  )
+  t.mock.method(images, 'setRichMenuImage', () =>
+    Promise.try(() => {
+      if (++uploads === 2 && fail) throw new Error('upload failed')
+    }),
+  )
   t.mock.method(
     client,
     'createRichMenuAlias',
-    async ({ richMenuAliasId, richMenuId }: { richMenuAliasId: string; richMenuId: string }) => {
-      aliases.set(richMenuAliasId, richMenuId)
-    },
+    ({ richMenuAliasId, richMenuId }: { richMenuAliasId: string; richMenuId: string }) =>
+      Promise.try(() => {
+        aliases.set(richMenuAliasId, richMenuId)
+      }),
   )
-  t.mock.method(client, 'getDefaultRichMenuId', async () => ({ richMenuId: active }))
-  const activate = t.mock.method(client, 'setDefaultRichMenu', async (id: string) => {
-    active = id
-  })
-  const removed: string[] = []
+  t.mock.method(client, 'getDefaultRichMenuId', () => Promise.resolve({ richMenuId: active }))
+  const activate = t.mock.method(client, 'setDefaultRichMenu', (id: string) =>
+    Promise.try(() => {
+      active = id
+    }),
+  )
+  const removed: Array<string> = []
   let keepRetiredMenu = true
-  t.mock.method(client, 'getRichMenuList', async () => ({
-    richmenus: [
-      { richMenuId: 'old', name: 'workspace-native-' + 'a'.repeat(64) },
-      { richMenuId: legacyId, name: '舊版預設選單' },
-      {
-        richMenuId: aliasProtectedId,
-        name: 'workspace-native-' + 'd'.repeat(64),
-      },
-      { richMenuId: 'manual', name: '手動選單', chatBarText: '活動' },
-      ...[...names].map(([richMenuId, name]) => ({ richMenuId, name })),
-    ].filter(({ richMenuId }) => !removed.includes(richMenuId)),
-  }))
-  t.mock.method(client, 'deleteRichMenu', async (id: string) => {
-    assert.notEqual(active, legacyId)
-    assert.ok(![...aliases.values()].includes(id))
-    if (keepRetiredMenu && id === 'old') return
-    removed.push(id)
-  })
+  t.mock.method(client, 'getRichMenuList', () =>
+    Promise.resolve({
+      richmenus: [
+        { richMenuId: 'old', name: 'workspace-native-' + 'a'.repeat(64) },
+        { richMenuId: legacyId, name: '舊版預設選單' },
+        {
+          richMenuId: aliasProtectedId,
+          name: 'workspace-native-' + 'd'.repeat(64),
+        },
+        { richMenuId: 'manual', name: '手動選單', chatBarText: '活動' },
+        ...[...names].map(([richMenuId, name]) => ({ richMenuId, name })),
+      ].filter(({ richMenuId }) => !removed.includes(richMenuId)),
+    }),
+  )
+  t.mock.method(client, 'deleteRichMenu', (id: string) =>
+    Promise.try(() => {
+      assert.notEqual(active, legacyId)
+      assert.ok(![...aliases.values()].includes(id))
+      if (keepRetiredMenu && id === 'old') return
+      removed.push(id)
+    }),
+  )
   const publish = () => publishNative(client, images, artifacts, menus[0].alias)
 
   await assert.rejects(publish, /upload failed/)
@@ -169,10 +190,13 @@ test('原生選單完成全部上傳才切換，重送沿用現有 Alias', async
   assert.equal(aliases.size, menus.length + 1)
   assert.equal(activate.mock.callCount(), 1)
   assert.equal(uploads, menus.length + 2)
-  assert.deepEqual(removed.sort(), ['1', '2', 'old'])
+  assert.deepEqual(
+    removed.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
+    ['1', '2', 'old'],
+  )
 })
 
-test('三個頁籤的六格功能與固定操作熱區完整覆蓋版型', async () => {
+void test('三個頁籤的六格功能與固定操作熱區完整覆蓋版型', async () => {
   const { nativeMenus } =
     await import('../src/infrastructure/integrations/line/messaging/rich-menu/native-menu.ts')
   const menus = nativeMenus('https://miniapp.line.me/example')

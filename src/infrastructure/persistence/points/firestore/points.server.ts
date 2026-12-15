@@ -2,15 +2,15 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
-  PointsStore,
   PointsAccount,
-  PointsProgram,
-  PointsTransaction,
   PointsAuthorization,
+  PointsProgram,
+  PointsStore,
+  PointsTransaction,
 } from '../../../../contexts/points/contracts/persistence.ts'
 
 /** Hash structured identity components instead of accepting arbitrary document paths. */
-function key(parts: string[]) {
+function key(parts: Array<string>) {
   return stableTupleKey(parts)
 }
 

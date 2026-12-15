@@ -1,17 +1,17 @@
 import assert from 'node:assert/strict'
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
 import type { Manifest } from 'vite'
 
 const client = 'dist/client'
 const manifest: Manifest = JSON.parse(readFileSync(client + '/.vite/manifest.json', 'utf8'))
-const membership: Record<string, string[]> = JSON.parse(
+const membership: Record<string, Array<string>> = JSON.parse(
   readFileSync(client + '/.vite/loading-membership.json', 'utf8'),
 )
 const projectTable = 'src/app/features/project/views/project-table-view.tsx'
 const manifestChunks = Object.values(manifest)
 assert.ok(
-  manifest[projectTable] &&
+  Object.hasOwn(manifest, projectTable) &&
     manifestChunks.some((chunk) => chunk.dynamicImports?.includes(projectTable)),
   'Project table must have an on-demand entry',
 )
@@ -52,7 +52,7 @@ function gzipBytes(file: string) {
   return size
 }
 
-function checkGzip(label: string, entries: string[], limit: number, includeIdentity = false) {
+function checkGzip(label: string, entries: Array<string>, limit: number, includeIdentity = false) {
   const visited = new Set<string>()
   const files = new Set<string>()
   const pending = [...entries]
@@ -207,7 +207,7 @@ const desktopSidebar = [
 const personalSidebar = 'src/app/features/repository/repository/personal-sidebar.tsx'
 const organizationSidebar = 'src/app/features/repository/repository/sidebar-repositories.tsx'
 const projectContents = 'src/app/features/project/project/sidebar-project-items.tsx'
-for (const entry of [
+for (const currentEntry of [
   ...autoHome,
   ...desktopSidebar,
   personalSidebar,
@@ -215,8 +215,9 @@ for (const entry of [
   projectContents,
 ])
   assert.ok(
-    manifest[entry] && manifestChunks.some((chunk) => chunk.dynamicImports?.includes(entry)),
-    'Activation entry missing: ' + entry,
+    Object.hasOwn(manifest, currentEntry) &&
+      manifestChunks.some((chunk) => chunk.dynamicImports?.includes(currentEntry)),
+    'Activation entry missing: ' + currentEntry,
   )
 
 const mobile = checkGzip(
@@ -294,7 +295,7 @@ const profileTabModules = {
 function profileTabEntry(module: string) {
   const files = Object.entries(membership).filter(([, modules]) => modules.includes(module))
   assert.equal(files.length, 1, 'Expected one emitted module: ' + module)
-  const key = keysByFile.get(files[0]![0])
+  const key = keysByFile.get(files[0][0])
   assert.ok(key, 'Missing manifest entry for ' + module)
   assert.ok(
     manifestChunks.some((chunk) => chunk.dynamicImports?.includes(key)),

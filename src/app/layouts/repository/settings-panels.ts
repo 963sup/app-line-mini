@@ -2,7 +2,7 @@ const panels = ['general', 'access', 'address', 'geofence', 'integrations', 'adv
 type SettingsPanel = (typeof panels)[number]
 
 /** UI discovery and deep links share this list. Each write still requires server authorization. */
-export function settingsPanels(owner: boolean, role?: string): readonly SettingsPanel[] {
+export function settingsPanels(owner: boolean, role?: string): ReadonlyArray<SettingsPanel> {
   if (owner) return panels
   if (role === 'admin') return ['general', 'access', 'address', 'geofence']
   if (role === 'maintain') return ['general', 'address', 'geofence']

@@ -27,7 +27,7 @@ export async function readIssueTimeline(
   tx: Transaction,
   issue: DocumentReference,
   repositoryId: string,
-): Promise<IssueTimelineEvent[]> {
+): Promise<Array<IssueTimelineEvent>> {
   const rows = await tx.get(
     issue.collection('issueTimeline').where('repositoryId', '==', repositoryId),
   )

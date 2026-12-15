@@ -13,7 +13,7 @@ import { firestoreEventBus } from '../../../../../infrastructure/messaging/event
 import { repositoryEventSubscribers } from '../../../../../bootstrap/events/repository-event-bus.server.ts'
 import { firestoreDiscussions } from '../../../../../bootstrap/dependencies/repository/firestore/discussions.server.ts'
 
-test('named insight operations derive actual authorized source facts, retain observation identity and reject revoked access', async (t) => {
+void test('named insight operations derive actual authorized source facts, retain observation identity and reject revoked access', async (t) => {
   const db = firestoreTest(t)
   const repositoryId = randomUUID()
   const otherId = randomUUID()
@@ -203,7 +203,7 @@ test('named insight operations derive actual authorized source facts, retain obs
   assert.equal((await read('community')).status, 'not-found')
 })
 
-test('Community keeps recent issue events ahead of older IDs and excludes future changes before applying its cap', async (t) => {
+void test('Community keeps recent issue events ahead of older IDs and excludes future changes before applying its cap', async (t) => {
   const db = firestoreTest(t)
   const now = Date.UTC(2026, 1, 10, 12)
   const repo = db.doc('repositories/r')

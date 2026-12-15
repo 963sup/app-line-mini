@@ -1,4 +1,5 @@
-import { matchesFollowUp, type FollowUpCommand } from '../../../domain/issue/follow-up.ts'
+import { matchesFollowUp } from '../../../domain/issue/follow-up.ts'
+import type { FollowUpCommand } from '../../../domain/issue/follow-up.ts'
 import type { FollowUpStore } from '../../ports/out/issue/follow-up-store.ts'
 
 /**
@@ -10,13 +11,13 @@ export async function runScopedFollowUp(
   actor: string,
   destinationIssueId: string,
   ports: {
-    readOwner(): Promise<{ canManage: boolean; ownerVersion: number | null } | undefined>
-    readRepository(
+    readOwner: () => Promise<{ canManage: boolean; ownerVersion: number | null } | undefined>
+    readRepository: (
       id: string,
-    ): Promise<{ ownerId: string; ownerGeneration: number; canWrite: boolean } | undefined>
-    store(ownership: { sourceGeneration: number; destinationGeneration: number }): FollowUpStore
-    readIssue(): Promise<{ repositoryId: string; closeReason: string | null } | undefined>
-    createIssue(
+    ) => Promise<{ ownerId: string; ownerGeneration: number; canWrite: boolean } | undefined>
+    store: (ownership: { sourceGeneration: number; destinationGeneration: number }) => FollowUpStore
+    readIssue: () => Promise<{ repositoryId: string; closeReason: string | null } | undefined>
+    createIssue: (
       target: {
         repositoryId: string
         ownerId: string
@@ -25,7 +26,7 @@ export async function runScopedFollowUp(
       },
       id: string,
       title: string,
-    ): Promise<boolean>
+    ) => Promise<boolean>
   },
 ) {
   const [owner, source, destination] = await Promise.all([

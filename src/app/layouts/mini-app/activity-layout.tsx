@@ -1,5 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { lazy, Suspense, type ReactNode } from 'react'
+import { Suspense, lazy } from 'react'
+import type { ReactNode } from 'react'
 
 const ConversationTimeline = lazy(async () => ({
   default: (await import('../../features/conversation/timeline')).ConversationTimeline,

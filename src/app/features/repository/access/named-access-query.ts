@@ -5,19 +5,19 @@ import { repositoryKeys } from '../query-keys'
 
 type Access = {
   version: number
-  effectiveAccess: {
+  effectiveAccess: Array<{
     uid: string
     displayName?: string
     avatarUrl?: string
     role: RepositoryRole
-    sources: { source: string; teamId?: string; role: RepositoryRole }[]
-  }[]
-  outsideCollaborators: string[]
-  directRoles: { uid: string; role: RepositoryRole }[]
-  owners: string[]
-  alsoHasAccess: string[]
-  directReaders: string[]
-  teams: { id: string; name: string; role: RepositoryRole }[]
+    sources: Array<{ source: string; teamId?: string; role: RepositoryRole }>
+  }>
+  outsideCollaborators: Array<string>
+  directRoles: Array<{ uid: string; role: RepositoryRole }>
+  owners: Array<string>
+  alsoHasAccess: Array<string>
+  directReaders: Array<string>
+  teams: Array<{ id: string; name: string; role: RepositoryRole }>
   basePermission: string | null
 }
 export async function submitAccess(command: NamedAccessCommand, signal?: AbortSignal) {

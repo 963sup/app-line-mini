@@ -1,4 +1,5 @@
-import { HTTPFetchError, type messagingApi } from '@line/bot-sdk'
+import { HTTPFetchError } from '@line/bot-sdk'
+import type { messagingApi } from '@line/bot-sdk'
 import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
 import type { openInbox } from '../inbox/inbox.server.ts'
 

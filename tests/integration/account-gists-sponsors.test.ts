@@ -7,7 +7,7 @@ import type { GistCommand } from '../../src/contexts/account/contracts/operation
 import { sponsorsForActor } from '../../src/bootstrap/operations/account/sponsors/sponsors.server.ts'
 import { contract as sponsors } from '../../src/contexts/account/contracts/operations/sponsors/sponsors.contract.ts'
 
-test('Gists enforce ownership, explicit public visibility and revisions', async (t) => {
+void test('Gists enforce ownership, explicit public visibility and revisions', async (t) => {
   const db = firestoreTest(t)
   const run = (subject: string, command: GistCommand) => gistsForActor({ subject }, command, db)
   await db.doc('users/owner').set({ displayName: 'Owner' })
@@ -53,7 +53,7 @@ test('Gists enforce ownership, explicit public visibility and revisions', async 
   assert.deepEqual((await outsider()).gists, [])
 })
 
-test('Gist 名額以交易重讀，搶最後一個名額只會新增一筆', async (t) => {
+void test('Gist 名額以交易重讀，搶最後一個名額只會新增一筆', async (t) => {
   const db = firestoreTest(t)
   const subject = 'capacity-owner'
   const fields = { title: '標題', filename: 'note.txt', content: '文字', public: false }
@@ -75,7 +75,7 @@ test('Gist 名額以交易重讀，搶最後一個名額只會新增一筆', asy
   assert.equal((await library.get()).get('gists').length, 30)
 })
 
-test('Sponsors use current organization ownership and omit unpublished links', async (t) => {
+void test('Sponsors use current organization ownership and omit unpublished links', async (t) => {
   const db = firestoreTest(t)
   const organizationId = 'organization:00000000-0000-0000-0000-000000000001'
   const org = db.doc('accounts/' + organizationId)
@@ -112,9 +112,9 @@ test('Sponsors use current organization ownership and omit unpublished links', a
     assert.equal(result.status, 'ok')
     return result
   }
-  assert.equal((await list()).saved?.[0]?.id, organizationId)
+  assert.equal((await list()).saved[0].id, organizationId)
   assert.equal(
-    (await list()).owned?.some(({ id }) => id === organizationId),
+    (await list()).owned.some(({ id }) => id === organizationId),
     false,
   )
   assert.equal(
@@ -149,7 +149,7 @@ test('Sponsors use current organization ownership and omit unpublished links', a
   assert.deepEqual(await bookmarks('guest'), { status: 'ok', bookmarks: [] })
 })
 
-test('Concurrent saves compete for the final sponsor bookmark', async (t) => {
+void test('Concurrent saves compete for the final sponsor bookmark', async (t) => {
   const db = firestoreTest(t)
   const subject = 'reader'
   const user = db.doc('users/' + subject)
@@ -159,7 +159,7 @@ test('Concurrent saves compete for the final sponsor bookmark', async (t) => {
     ...['a', 'b'].map((id) => db.doc('users/' + id).set({ sponsorPublished: true })),
   ])
   const results = await Promise.all(
-    ['a', 'b'].map((accountId) =>
+    ['a', 'b'].map(async (accountId) =>
       sponsorsForActor({ subject }, { action: 'bookmark', subject, accountId }, db),
     ),
   )

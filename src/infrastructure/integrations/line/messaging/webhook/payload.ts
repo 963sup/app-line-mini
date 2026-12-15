@@ -2,7 +2,7 @@ export function object(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-export type WebhookBatch = { destination: string; events: Record<string, unknown>[] }
+export type WebhookBatch = { destination: string; events: Array<Record<string, unknown>> }
 
 export function parseWebhook(value: unknown, includeUnaddressed = false): WebhookBatch | undefined {
   if (
@@ -12,7 +12,7 @@ export function parseWebhook(value: unknown, includeUnaddressed = false): Webhoo
     !Array.isArray(value.events)
   )
     return undefined
-  const events: Record<string, unknown>[] = []
+  const events: Array<Record<string, unknown>> = []
   for (const event of value.events) {
     if (!object(event) || typeof event.type !== 'string') return undefined
     const addressed = includeUnaddressed ? event : addressedEvent(event)

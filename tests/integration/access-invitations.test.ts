@@ -10,7 +10,8 @@ import { randomBytes, randomUUID } from 'node:crypto'
 import { firestoreTest } from '../support/firestore.ts'
 import { firestoreInvitations } from '../../src/bootstrap/dependencies/iam/firestore/invitations.server.ts'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
-test('邀請交易依 UID、目標與企業歸屬判定；收件、衝突、過期、重送及外部協作者重新分類', async (t) => {
+
+void test('邀請交易依 UID、目標與企業歸屬判定；收件、衝突、過期、重送及外部協作者重新分類', async (t) => {
   const db = firestoreTest(t),
     service = firestoreInvitations(db, repositoryAccess),
     repos = firestoreRepositories(db)
@@ -197,7 +198,7 @@ test('邀請交易依 UID、目標與企業歸屬判定；收件、衝突、過�
   assert.deepEqual(detached.owners, [])
 })
 
-test('庫移回原 Owner、封存或發起人失去治理權均阻止舊邀請生效', async (t) => {
+void test('庫移回原 Owner、封存或發起人失去治理權均阻止舊邀請生效', async (t) => {
   const db = firestoreTest(t)
   const invitations = firestoreInvitations(db, repositoryAccess)
   const repositories = firestoreRepositories(db)
@@ -270,7 +271,7 @@ test('庫移回原 Owner、封存或發起人失去治理權均阻止舊邀請�
   }
 })
 
-test('分享連結只授予單庫摘要讀權，涵蓋預覽、撤銷、到期、並行核銷與重送', async (t) => {
+void test('分享連結只授予單庫摘要讀權，涵蓋預覽、撤銷、到期、並行核銷與重送', async (t) => {
   const db = firestoreTest(t)
   const service = firestoreInvitations(db, repositoryAccess)
   const ownerId = 'organization:' + randomUUID()
@@ -336,7 +337,7 @@ test('分享連結只授予單庫摘要讀權，涵蓋預覽、撤銷、到期�
   }
 })
 
-test('個人庫邀請經接受才授予 Write，移除後不能以舊邀請重取權限', async (t) => {
+void test('個人庫邀請經接受才授予 Write，移除後不能以舊邀請重取權限', async (t) => {
   const db = firestoreTest(t)
   const service = firestoreInvitations(db, repositoryAccess)
   const repos = firestoreRepositories(db)

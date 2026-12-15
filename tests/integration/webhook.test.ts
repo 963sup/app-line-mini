@@ -1,3 +1,4 @@
+import type { messagingApi } from '@line/bot-sdk'
 import test from 'node:test'
 import { firestoreTest } from '../support/firestore.ts'
 import assert from 'node:assert/strict'
@@ -19,7 +20,7 @@ const entry = {
   conversations: ['user', 'group'],
   publicReply: url,
 } satisfies ChatEntry
-const envelope = (events: unknown[]) => JSON.stringify({ destination: 'channel', events })
+const envelope = (events: Array<unknown>) => JSON.stringify({ destination: 'channel', events })
 const message = {
   mode: 'active',
   type: 'message',
@@ -39,7 +40,7 @@ function request(body: string, original = body) {
   return new Request('https://app.test/api/line/webhook', { method: 'POST', body, headers })
 }
 
-test('即時回覆工作使用訊息內的已讀 token', async () => {
+void test('即時回覆工作使用訊息內的已讀 token', async () => {
   const body = envelope([
     {
       ...message,
@@ -60,7 +61,7 @@ test('即時回覆工作使用訊息內的已讀 token', async () => {
   assert.equal(response.status, 200)
 })
 
-test('驗簽先於解析，Verify、未知與 standby 不送訊息，持久化失敗可重送', async () => {
+void test('驗簽先於解析，Verify、未知與 standby 不送訊息，持久化失敗可重送', async () => {
   for (const [req, status] of [
     [request('changed', envelope([])), 403],
     [new Request('https://app.test'), 403],
@@ -87,7 +88,7 @@ test('驗簽先於解析，Verify、未知與 standby 不送訊息，持久化�
   )
 })
 
-test('並行重送、批次、重啟及過期租約：每個事件只持有同一 reply token', async (t) => {
+void test('並行重送、批次、重啟及過期租約：每個事件只持有同一 reply token', async (t) => {
   const database = firestoreTest(t)
   const first = openInbox(database)
   const body = envelope([
@@ -122,15 +123,17 @@ test('並行重送、批次、重啟及過期租約：每個事件只持有同�
   assert.equal(await next.claim(), undefined)
 })
 
-test('聊天只收到公開入口，過期工作停止投遞，選單以 URI 開啟相同入口', async (t) => {
+void test('聊天只收到公開入口，過期工作停止投遞，選單以 URI 開啟相同入口', async (t) => {
   const queue = openInbox(firestoreTest(t))
   await receive(request(envelope([message])), 'secret', [entry], (batch) => queue.accept(batch))
-  const delivered: unknown[] = []
-  await processReply(queue, async (token, content) => {
-    delivered.push([token, content])
-  })
+  const delivered: Array<unknown> = []
+  await processReply(queue, (token, content) =>
+    Promise.try(() => {
+      delivered.push([token, content])
+    }),
+  )
   assert.deepEqual(delivered, [['reply-1', { type: 'text', text: url }]])
-  assert.equal(await processReply(queue, async () => assert.fail()), false)
+  assert.equal(await processReply(queue, () => Promise.try(() => assert.fail())), false)
   const expired = { ...message, webhookEventId: 'old' }
   await receive(request(envelope([expired])), 'secret', [entry], (batch) => queue.accept(batch, 0))
   assert.equal(await queue.claim(), undefined)
@@ -144,9 +147,12 @@ test('聊天只收到公開入口，過期工作停止投遞，選單以 URI 開
   )
 })
 
-test('一對一文字提示帶確認 postback，群組維持公開回覆', async (t) => {
+void test('一對一文字提示帶確認 postback，群組維持公開回覆', async (t) => {
   const queue = openInbox(firestoreTest(t))
-  const action = { ...entry, privatePostback: async () => assert.fail('文字不能直接改變狀態') }
+  const action = {
+    ...entry,
+    privatePostback: () => Promise.try(() => assert.fail('文字不能直接改變狀態')),
+  }
   await receive(
     request(
       envelope([
@@ -162,18 +168,20 @@ test('一對一文字提示帶確認 postback，群組維持公開回覆', async
     [action],
     (batch) => queue.accept(batch),
   )
-  const delivered: unknown[] = []
+  const delivered: Array<unknown> = []
   for (let i = 0; i < 2; i++)
-    await processReply(queue, async (token, content) => {
-      delivered.push([token, content.quickReply?.items?.[0]?.action])
-    })
+    await processReply(queue, (token, content) =>
+      Promise.try(() => {
+        delivered.push([token, content.quickReply?.items?.[0]?.action])
+      }),
+    )
   assert.deepEqual(delivered, [
     ['reply-1', { type: 'postback', label: '確認', data: entry.postback }],
     ['group-token', undefined],
   ])
 })
 
-test('Flex 回覆經 webhook、收件匣與 worker 保留 SDK 訊息內容', async (t) => {
+void test('Flex 回覆經 webhook、收件匣與 worker 保留 SDK 訊息內容', async (t) => {
   const queue = openInbox(firestoreTest(t))
   const flex = {
     type: 'flex',
@@ -182,23 +190,25 @@ test('Flex 回覆經 webhook、收件匣與 worker 保留 SDK 訊息內容', asy
       type: 'bubble',
       body: { type: 'box', layout: 'vertical', contents: [{ type: 'text', text: '摘要' }] },
     },
-  } satisfies import('@line/bot-sdk').messagingApi.FlexMessage
+  } satisfies messagingApi.FlexMessage
   await receive(
     request(envelope([message])),
     'secret',
     [{ ...entry, publicReply: flex }],
     (batch) => queue.accept(batch),
   )
-  const delivered: unknown[] = []
-  await processReply(queue, async (_token, content) => {
-    delivered.push(content)
-  })
+  const delivered: Array<unknown> = []
+  await processReply(queue, (_token, content) =>
+    Promise.try(() => {
+      delivered.push(content)
+    }),
+  )
   assert.deepEqual(delivered, [flex])
 })
 
-test('加入群組與成員加入各依事件及來源分派，重送只排一份回覆', async (t) => {
+void test('加入群組與成員加入各依事件及來源分派，重送只排一份回覆', async (t) => {
   const inbox = openInbox(firestoreTest(t))
-  const entries: ChatEntry[] = [
+  const entries: Array<ChatEntry> = [
     { event: 'join', conversations: ['group'], publicReply: '群組已連接' },
     { event: 'memberJoined', conversations: ['room'], publicReply: '歡迎成員' },
   ]
@@ -227,17 +237,19 @@ test('加入群組與成員加入各依事件及來源分派，重送只排一�
   assert.equal(await inbox.claim(100), undefined)
 })
 
-test('私人命令先去重並持久化；重啟後執行，逾時停止回覆但保留業務處理', async (t) => {
+void test('私人命令先去重並持久化；重啟後執行，逾時停止回覆但保留業務處理', async (t) => {
   const database = firestoreTest(t)
   let calls = 0
   const action: ChatEntry = {
     ...entry,
     operation: 'test.record',
-    async privatePostback(subject, ctx) {
-      assert.equal(subject, 'member')
-      assert.equal(ctx.eventId, 'event-1')
-      calls++
-      return '已完成'
+    privatePostback(subject, ctx) {
+      return Promise.try(() => {
+        assert.equal(subject, 'member')
+        assert.equal(ctx.eventId, 'event-1')
+        calls++
+        return '已完成'
+      })
     },
   }
   const body = envelope([
@@ -261,17 +273,18 @@ test('私人命令先去重並持久化；重啟後執行，逾時停止回覆�
   assert.equal(await second.claim(), undefined)
 })
 
-test('unsend 無 reply token 也能處理，事件不向聊天室投遞', async (t) => {
+void test('unsend 無 reply token 也能處理，事件不向聊天室投遞', async (t) => {
   const queue = openInbox(firestoreTest(t))
-  const contexts: unknown[] = []
+  const contexts: Array<unknown> = []
   const handler: ChatEntry = {
     operation: 'test.erase',
     event: 'unsend',
     conversations: ['group'],
     publicReply: '',
-    onEvent: async (context) => {
-      contexts.push(context)
-    },
+    onEvent: (context) =>
+      Promise.try(() => {
+        contexts.push(context)
+      }),
   }
   const body = envelope([
     {
@@ -297,7 +310,7 @@ test('unsend 無 reply token 也能處理，事件不向聊天室投遞', async 
   assert.equal(await queue.claim(), undefined)
 })
 
-test('背景事件先完成用例，之後只重試投遞；LINE Reply 不重跑用例', async (t) => {
+void test('背景事件先完成用例，之後只重試投遞；LINE Reply 不重跑用例', async (t) => {
   const queue = openInbox(firestoreTest(t))
   let calls = 0
   const handler: ChatEntry = {
@@ -306,23 +319,24 @@ test('背景事件先完成用例，之後只重試投遞；LINE Reply 不重跑
     conversations: ['user'],
     publicReply: '歡迎',
     delivery: 'reply',
-    onEvent: async () => {
-      calls++
-    },
+    onEvent: () =>
+      Promise.try(() => {
+        calls++
+      }),
   }
   const event = { ...message, type: 'follow', source: { type: 'user', userId: 'member' } }
   await receive(request(envelope([event])), 'secret', [handler], (batch) => queue.accept(batch))
   assert.equal(await queue.claim(), undefined)
   await processCommand(queue, [handler])
-  await processReply(queue, async () => {
-    throw Error('transport')
+  await processReply(queue, () => {
+    return Promise.reject(Error('transport'))
   })
   assert.equal(await processCommand(queue, [handler]), false)
   assert.deepEqual((await queue.claim(Date.now() + 10001))?.message, { type: 'text', text: '歡迎' })
   assert.equal(calls, 1)
 })
 
-test('租約隔離過期 worker；達重試上限時只能按 channel 與事件 ID 重排', async (t) => {
+void test('租約隔離過期 worker；達重試上限時只能按 channel 與事件 ID 重排', async (t) => {
   const queue = openInbox(firestoreTest(t))
   const handler: ChatEntry = {
     operation: 'test.follow',
@@ -352,7 +366,7 @@ test('租約隔離過期 worker；達重試上限時只能按 channel 與事件 
   assert.equal(await queue.claim(300001), undefined)
 })
 
-test('私人 postback 的 Push 只投給已驗證來源，命令與出站工作原子交接', async (t) => {
+void test('私人 postback 的 Push 只投給已驗證來源，命令與出站工作原子交接', async (t) => {
   const db = firestoreTest(t)
   const inbox = openInbox(db)
   const actor = 'U' + '1'.repeat(32)
@@ -361,10 +375,12 @@ test('私人 postback 的 Push 只投給已驗證來源，命令與出站工作�
     ...entry,
     operation: 'fixture.record',
     delivery: 'push',
-    async privatePostback(subject, context) {
-      assert.equal(subject, actor)
-      captured = context.params
-      return '完成'
+    privatePostback(subject, context) {
+      return Promise.try(() => {
+        assert.equal(subject, actor)
+        captured = context.params
+        return '完成'
+      })
     },
   }
   const event = {
@@ -388,7 +404,7 @@ test('私人 postback 的 Push 只投給已驗證來源，命令與出站工作�
   assert.equal(await inbox.claim(), undefined)
 })
 
-test('媒體 webhook 依訊息類型分派並傳入媒體與已讀 token', async (t) => {
+void test('媒體 webhook 依訊息類型分派並傳入媒體與已讀 token', async (t) => {
   const inbox = openInbox(firestoreTest(t))
   let called = 0
   const photo: ChatEntry = {
@@ -397,11 +413,13 @@ test('媒體 webhook 依訊息類型分派並傳入媒體與已讀 token', async
     operation: 'fixture.photo',
     messageType: 'image',
     publicReply: '',
-    async onEvent(context) {
-      called++
-      assert.equal(context.messageId, 'm1')
-      assert.equal(context.detail?.type, 'image')
-      assert.equal(context.readToken, 'read')
+    onEvent(context) {
+      return Promise.try(() => {
+        called++
+        assert.equal(context.messageId, 'm1')
+        assert.equal(context.detail?.type, 'image')
+        assert.equal(context.readToken, 'read')
+      })
     },
   }
   const image = {
@@ -431,7 +449,7 @@ test('媒體 webhook 依訊息類型分派並傳入媒體與已讀 token', async
   assert.equal(await processCommand(inbox, [photo]), false)
 })
 
-test('持久收件先於即時群組處理，群組處理失敗後重送不重複入列', async (t) => {
+void test('持久收件先於即時群組處理，群組處理失敗後重送不重複入列', async (t) => {
   const inbox = openInbox(firestoreTest(t))
   const body = envelope([
     {
@@ -451,8 +469,8 @@ test('持久收件先於即時群組處理，群組處理失敗後重送不重�
       'secret',
       [entry],
       (batch) => inbox.accept(batch),
-      async () => {
-        throw new Error('group operation failed')
+      () => {
+        return Promise.reject(new Error('group operation failed'))
       },
     )
   await assert.rejects(accept, /group operation failed/)
@@ -463,14 +481,14 @@ test('持久收件先於即時群組處理，群組處理失敗後重送不重�
   assert.equal(await inbox.claim(), undefined)
 })
 
-test('工作已提交後交談處理失敗，重送會重入交談處理且只保留一筆工作', async (t) => {
+void test('工作已提交後交談處理失敗，重送會重入交談處理且只保留一筆工作', async (t) => {
   const db = firestoreTest(t)
   const body = envelope([message])
   const accept = (batch: Parameters<ReturnType<typeof openInbox>['accept']>[0]) =>
     openInbox(db).accept(batch)
   await assert.rejects(
-    receive(request(body), 'secret', [entry], accept, undefined, async () => {
-      throw new Error('交談交易中斷')
+    receive(request(body), 'secret', [entry], accept, undefined, () => {
+      return Promise.reject(new Error('交談交易中斷'))
     }),
     /交談交易中斷/,
   )
@@ -478,9 +496,11 @@ test('工作已提交後交談處理失敗，重送會重入交談處理且只�
   assert.equal(committed.size, 1)
 
   let resumed = 0
-  const response = await receive(request(body), 'secret', [entry], accept, undefined, async () => {
-    resumed += 1
-  })
+  const response = await receive(request(body), 'secret', [entry], accept, undefined, () =>
+    Promise.try(() => {
+      resumed += 1
+    }),
+  )
   assert.equal(response.status, 200)
   assert.equal(resumed, 1)
   const recovered = await db.collection('lineJobs').get()
@@ -490,7 +510,7 @@ test('工作已提交後交談處理失敗，重送會重入交談處理且只�
   )
 })
 
-test('驗簽後先提交離群，同批其他群組解析失敗或重送仍維持失效', async (t) => {
+void test('驗簽後先提交離群，同批其他群組解析失敗或重送仍維持失效', async (t) => {
   const db = firestoreTest(t)
   const groupId = 'C' + 'b'.repeat(32)
   const ts = Date.now()
@@ -509,7 +529,7 @@ test('驗簽後先提交離群，同批其他群組解析失敗或重送仍維�
       (payload) =>
         handleGroupEvents(payload, '查詢群組 ID', {
           identify: async () => {},
-          leave: bindings.leave,
+          leave: bindings.leave.bind(bindings),
         }),
       async () => {
         assert.equal((await departed.get()).get('timestamp'), ts)
@@ -522,7 +542,7 @@ test('驗簽後先提交離群，同批其他群組解析失敗或重送仍維�
   assert.equal((await departed.get()).get('timestamp'), ts)
 })
 
-test('跨群附件失敗前已完成 @Bot 查核，重送沿用同一筆查核', async (t) => {
+void test('跨群附件失敗前已完成 @Bot 查核，重送沿用同一筆查核', async (t) => {
   const db = firestoreTest(t)
   const bindings = lineGroupBindings(db)
   const groupId = 'C' + '1'.repeat(32)
@@ -539,7 +559,7 @@ test('跨群附件失敗前已完成 @Bot 查核，重送沿用同一筆查核',
     message: { type: 'file', fileName: 'sample.pdf' },
   }
   let attempts = 0
-  const order: string[] = []
+  const order: Array<string> = []
   const send = () =>
     receive(
       request(envelope([pdf, lookup])),
@@ -552,15 +572,17 @@ test('跨群附件失敗前已完成 @Bot 查核，重送沿用同一筆查核',
             await bindings.identify(user, group, timestamp)
             order.push('identify')
           },
-          leave: bindings.leave,
+          leave: bindings.leave.bind(bindings),
         }),
-      async () => {
-        order.push('collect')
-        return async () => {
-          order.push('parse')
-          if (++attempts === 1) throw Error('503')
-        }
-      },
+      () =>
+        Promise.try(() => {
+          order.push('collect')
+          return () =>
+            Promise.try(() => {
+              order.push('parse')
+              if (++attempts === 1) throw Error('503')
+            })
+        }),
     )
   await assert.rejects(send(), /503/)
   assert.equal((await send()).status, 200)
@@ -568,19 +590,21 @@ test('跨群附件失敗前已完成 @Bot 查核，重送沿用同一筆查核',
   assert.equal((await db.collection('lineGroupLookups').get()).size, 1)
 })
 
-test('reply replay cannot turn earlier unconfirmed acceptance into a definite rejection or expiry', async (t) => {
+void test('reply replay cannot turn earlier unconfirmed acceptance into a definite rejection or expiry', async (t) => {
   const { HTTPFetchError } = await import('@line/bot-sdk')
   const db = firestoreTest(t)
   const queue = openInbox(db)
   const stage = (eventId: string, at: number) =>
-    db.runTransaction(async (tx) =>
-      queue.stageReply(
-        tx,
-        'channel',
-        eventId,
-        'token-' + eventId,
-        { type: 'text', text: 'fixture' },
-        at,
+    db.runTransaction((tx) =>
+      Promise.try(() =>
+        queue.stageReply(
+          tx,
+          'channel',
+          eventId,
+          'token-' + eventId,
+          { type: 'text', text: 'fixture' },
+          at,
+        ),
       ),
     )
   const invalid = () => {
@@ -595,17 +619,17 @@ test('reply replay cannot turn earlier unconfirmed acceptance into a definite re
     throw Error('transport unconfirmed')
   }
   const first = await stage('definite', Date.now())
-  await processReply(queue, async () => invalid(), first)
+  await processReply(queue, () => Promise.try(() => invalid()), first)
   assert.equal((await db.doc('lineJobs/' + first).get()).get('state'), 'rejected')
   const replay = await stage('replayed', Date.now())
-  await processReply(queue, async () => unknown(), replay)
+  await processReply(queue, () => Promise.try(() => unknown()), replay)
   await db.doc('lineJobs/' + replay).update({ available: Date.now() - 1 })
-  await processReply(queue, async () => invalid(), replay)
+  await processReply(queue, () => Promise.try(() => invalid()), replay)
   const ambiguous = await db.doc('lineJobs/' + replay).get()
   assert.equal(ambiguous.get('state'), 'unconfirmed')
   assert.equal(ambiguous.get('token'), null)
   const expired = await stage('expiry', Date.now())
-  await processReply(queue, async () => unknown(), expired)
+  await processReply(queue, () => Promise.try(() => unknown()), expired)
   assert.equal(await queue.claim(Date.now() + 60_000, expired), undefined)
   assert.equal((await db.doc('lineJobs/' + expired).get()).get('state'), 'unconfirmed')
   const never = await stage('never', 0)

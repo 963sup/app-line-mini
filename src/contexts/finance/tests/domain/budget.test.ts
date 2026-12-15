@@ -7,8 +7,8 @@ import {
   moveAllocation,
   resizeBudget,
   setCheckoutRate,
-  type Budget,
 } from '../../domain/budget/budget.ts'
+import type { Budget } from '../../domain/budget/budget.ts'
 
 const root: Budget = {
   enterpriseId: 'enterprise:a',
@@ -27,7 +27,7 @@ const org: Budget = {
 }
 const repo: Budget = { ...org, repositoryId: 'repo', ownerGeneration: 3 }
 
-test('階層預算守恆，消耗不得再次撥配或收回', () => {
+void test('階層預算守恆，消耗不得再次撥配或收回', () => {
   const allocation = moveAllocation(root, org, 80)!
   assert.equal(availableBudget(allocation.parent), 20)
   const child = moveAllocation(allocation.child, repo, 50)!
@@ -47,7 +47,7 @@ test('階層預算守恆，消耗不得再次撥配或收回', () => {
   assert.equal(resizeBudget(allocation.parent, 79), undefined)
 })
 
-test('拒絕跨企業、錯誤父層、歸附世代、超額及不安全整數', () => {
+void test('拒絕跨企業、錯誤父層、歸附世代、超額及不安全整數', () => {
   assert.equal(moveAllocation(root, org, 101), undefined)
   assert.equal(moveAllocation(root, repo, 1), undefined)
   assert.equal(moveAllocation(root, { ...org, enterpriseId: 'enterprise:other' }, 1), undefined)
@@ -62,7 +62,7 @@ test('拒絕跨企業、錯誤父層、歸附世代、超額及不安全整數',
   assert.equal(resizeBudget({ ...root, version: Number.MAX_SAFE_INTEGER }, 101), undefined)
 })
 
-test('簽退試算只計完整區間，版次固定，超出安全整數保留人工審核', () => {
+void test('簽退試算只計完整區間，版次固定，超出安全整數保留人工審核', () => {
   const rate = { points: 7, intervalMinutes: 15 }
   assert.equal(setCheckoutRate(org, rate), undefined)
   for (const points of [0, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
@@ -81,7 +81,7 @@ test('簽退試算只計完整區間，版次固定，超出安全整數保留�
   assert.equal(estimate(900000), 7)
   assert.equal(estimate(2700001), 21)
   assert.equal(
-    checkoutEstimate({ ...rated.checkoutRate!, points: Number.MAX_SAFE_INTEGER }, 1800000)
+    checkoutEstimate({ ...rated.checkoutRate, points: Number.MAX_SAFE_INTEGER }, 1800000)
       .suggestedPoints,
     null,
   )

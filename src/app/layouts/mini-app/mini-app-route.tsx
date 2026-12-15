@@ -1,20 +1,17 @@
-import { lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, useCallback, useEffect, useRef, useState } from 'react'
+import type { ReactNode } from 'react'
 import {
-  createFileRoute,
-  retainSearchParams,
   Link,
   Outlet,
+  createFileRoute,
+  retainSearchParams,
   useMatch,
   useRouter,
   useRouterState,
 } from '@tanstack/react-router'
 import { parseAccountSelectionSearch } from '../../../contexts/account/contracts/client'
-import {
-  MiniAppEntry,
-  MiniAppEntryPending,
-  type MiniAppNavigationLinks,
-  type AccountMenuLinks,
-} from './mini-app-entry'
+import { MiniAppEntry, MiniAppEntryPending } from './mini-app-entry'
+import type { AccountMenuLinks, MiniAppNavigationLinks } from './mini-app-entry'
 
 /** Search state shared by the Mini App routes. */
 type MiniAppSearch = { workspace?: string; team?: string }

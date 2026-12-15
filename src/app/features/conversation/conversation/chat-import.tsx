@@ -1,18 +1,14 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { useCallback, useId, useRef, useState } from 'react'
-import {
-  getCoreRowModel,
-  getFilteredRowModel,
-  useReactTable,
-  type ColumnDef,
-} from '@tanstack/react-table'
+import { getCoreRowModel, getFilteredRowModel, useReactTable } from '@tanstack/react-table'
+import type { ColumnDef } from '@tanstack/react-table'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { parseChatExport } from '../../../../infrastructure/integrations/line/messaging/chat/chat-export.browser'
 import { Input } from '@/shadcn/components/ui/input'
 
 type Message = ReturnType<typeof parseChatExport>[number]
 
-const columns: ColumnDef<Message>[] = [
+const columns: Array<ColumnDef<Message>> = [
   { accessorKey: 'date' },
   { accessorKey: 'time' },
   { accessorKey: 'sender' },
@@ -21,7 +17,7 @@ const columns: ColumnDef<Message>[] = [
 
 /** Keep the parsed transcript on the device and discard results from superseded reads. */
 export function ChatImport() {
-  const [messages, setMessages] = useState<Message[]>([])
+  const [messages, setMessages] = useState<Array<Message>>([])
   const [filter, setFilter] = useState('')
   const [status, setStatus] = useState('')
   const revision = useRef(0)
@@ -41,7 +37,7 @@ export function ChatImport() {
   const virtual = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scroll.current,
-    getItemKey: useCallback((index: number) => rows[index]!.id, [rows]),
+    getItemKey: useCallback((index: number) => rows[index].id, [rows]),
     estimateSize: () => 64,
     overscan: 8,
     enabled: windowed,
@@ -121,7 +117,7 @@ export function ChatImport() {
             ref={windowed ? virtual.containerRef : undefined}
           >
             {visible.map((index) => {
-              const row = rows[index]!
+              const row = rows[index]
               const { date, time, sender, text } = row.original
               return (
                 <li

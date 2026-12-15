@@ -1,3 +1,4 @@
+import type { TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { HTTPFetchError } from '@line/bot-sdk'
@@ -27,7 +28,7 @@ const keys = [
   'OPENAI_API_KEY',
 ] as const
 
-function isolatedEnvironment(t: import('node:test').TestContext) {
+function isolatedEnvironment(t: TestContext) {
   const original = keys.map((key) => [key, process.env[key]] as const)
   for (const key of keys) delete process.env[key]
   t.after(() => {
@@ -38,7 +39,7 @@ function isolatedEnvironment(t: import('node:test').TestContext) {
   })
 }
 
-test('Firebase target is all-or-none, loopback-only, and fail-closed on deployed federation', (t) => {
+void test('Firebase target is all-or-none, loopback-only, and fail-closed on deployed federation', (t) => {
   isolatedEnvironment(t)
   assert.deepEqual(firebaseServerEnvironment(), {
     mode: 'ambient',
@@ -67,7 +68,7 @@ test('Firebase target is all-or-none, loopback-only, and fail-closed on deployed
   assert.equal(firebaseServerEnvironment().mode, 'federated')
 })
 
-test('SDK client reuse pins validated configuration and never silently changes provider target', async (t) => {
+void test('SDK client reuse pins validated configuration and never silently changes provider target', async (t) => {
   isolatedEnvironment(t)
   process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9099'
   process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
@@ -95,7 +96,7 @@ test('SDK client reuse pins validated configuration and never silently changes p
   }
 })
 
-test('only server-confirmed snapshots can publish data', () => {
+void test('only server-confirmed snapshots can publish data', () => {
   for (const fromCache of [true, false])
     for (const hasPendingWrites of [true, false])
       assert.equal(
@@ -104,7 +105,7 @@ test('only server-confirmed snapshots can publish data', () => {
       )
 })
 
-test('LINE retry acceptance requires a nonempty platform receipt and the original attempt', () => {
+void test('LINE retry acceptance requires a nonempty platform receipt and the original attempt', () => {
   const failure = (status: number, accepted?: string) =>
     new HTTPFetchError('fixture', {
       status,
@@ -129,7 +130,7 @@ test('LINE retry acceptance requires a nonempty platform receipt and the origina
   assert.equal(linePushFailure(new Error('unknown transport'), true).retryable, true)
 })
 
-test('LINE native media endpoint uses one bounded request and preserves provider-specific outcomes', async (t) => {
+void test('LINE native media endpoint uses one bounded request and preserves provider-specific outcomes', async (t) => {
   const previous = process.env.LINE_CHANNEL_ACCESS_TOKEN
   process.env.LINE_CHANNEL_ACCESS_TOKEN = 'fixture-token'
   t.after(() => {
@@ -139,25 +140,27 @@ test('LINE native media endpoint uses one bounded request and preserves provider
   let status = 200,
     cancelled = 0,
     calls = 0
-  t.mock.method(globalThis, 'fetch', async (input: URL | string, init: RequestInit) => {
-    calls++
-    assert.match(String(input), /\/v2\/bot\/message\/fixture%2Fid\/content$/)
-    assert.equal(new Headers(init.headers).get('authorization'), 'Bearer fixture-token')
-    assert.equal(init.redirect, 'error')
-    assert.ok(init.signal)
-    return new Response(
-      new ReadableStream({
-        start(controller) {
-          controller.enqueue(new Uint8Array([1, 2, 3]))
-          if (status === 200) controller.close()
-        },
-        cancel() {
-          cancelled++
-        },
-      }),
-      { status },
-    )
-  })
+  t.mock.method(globalThis, 'fetch', (input: URL | string, init: RequestInit) =>
+    Promise.try(() => {
+      calls++
+      assert.match(String(input), /\/v2\/bot\/message\/fixture%2Fid\/content$/)
+      assert.equal(new Headers(init.headers).get('authorization'), 'Bearer fixture-token')
+      assert.equal(init.redirect, 'error')
+      assert.ok(init.signal)
+      return new Response(
+        new ReadableStream({
+          start(controller) {
+            controller.enqueue(new Uint8Array([1, 2, 3]))
+            if (status === 200) controller.close()
+          },
+          cancel() {
+            cancelled++
+          },
+        }),
+        { status },
+      )
+    }),
+  )
   assert.deepEqual(await downloadConversationContent('fixture/id', 3), Buffer.from([1, 2, 3]))
   assert.equal(await downloadConversationContent('fixture/id', 2), null)
   for (const value of [404, 410]) {
@@ -174,7 +177,7 @@ test('LINE native media endpoint uses one bounded request and preserves provider
   assert.equal(cancelled, 8)
 })
 
-test('WIF rejects expired or absent access tokens without a credential fallback', async (t) => {
+void test('WIF rejects expired or absent access tokens without a credential fallback', async (t) => {
   const { IdentityPoolClient } = await import('google-auth-library')
   const { workloadIdentity } =
     await import('../../src/infrastructure/integrations/firebase-admin/workload-identity.server.ts')
@@ -183,9 +186,11 @@ test('WIF rejects expired or absent access tokens without a credential fallback'
   t.mock.method(
     IdentityPoolClient.prototype,
     'getAccessToken',
-    async function (this: InstanceType<typeof IdentityPoolClient>) {
-      this.credentials.expiry_date = expiry
-      return { token }
+    function (this: InstanceType<typeof IdentityPoolClient>) {
+      return Promise.try(() => {
+        this.credentials.expiry_date = expiry
+        return { token }
+      })
     },
   )
   const { credential } = workloadIdentity({
@@ -203,7 +208,7 @@ test('WIF rejects expired or absent access tokens without a credential fallback'
   assert.ok(result.expires_in > 0 && result.expires_in <= 60)
 })
 
-test('runtime LINE client preserves native method, credential, retry identity and acceptance evidence', async (t) => {
+void test('runtime LINE client preserves native method, credential, retry identity and acceptance evidence', async (t) => {
   const { runtimeMessagingClient, verifyRuntimeBotDestination } =
     await import('../../src/infrastructure/integrations/line/messaging/runtime-client.server.ts')
   const previous = process.env.LINE_CHANNEL_ACCESS_TOKEN
@@ -214,14 +219,12 @@ test('runtime LINE client preserves native method, credential, retry identity an
   })
   const key = '123e4567-e89b-12d3-a456-426614174000'
   const messages = [{ type: 'text' as const, text: 'fixture' }]
-  const requests: { path: string; retry: string | null; body: unknown }[] = []
+  const requests: Array<{ path: string; retry: string | null; body: unknown }> = []
   let status = 200
   let cancelled = 0
   let info: unknown = { userId: 'fixture-bot' }
-  const fetch = t.mock.method(
-    globalThis,
-    'fetch',
-    async (input: URL | string, init: RequestInit) => {
+  const fetch = t.mock.method(globalThis, 'fetch', (input: URL | string, init: RequestInit) =>
+    Promise.try(() => {
       const path = new URL(input).pathname
       const headers = new Headers(init.headers)
       assert.equal(headers.get('authorization'), 'Bearer fixture-runtime-token')
@@ -236,7 +239,9 @@ test('runtime LINE client preserves native method, credential, retry identity an
       requests.push({
         path,
         retry: headers.get('x-line-retry-key'),
-        body: JSON.parse(String(init.body)),
+        body: JSON.parse(
+          typeof init.body === 'string' ? init.body : assert.fail('Expected a JSON string'),
+        ),
       })
       return new Response(
         new ReadableStream({
@@ -253,7 +258,7 @@ test('runtime LINE client preserves native method, credential, retry identity an
           },
         },
       )
-    },
+    }),
   )
   const client = runtimeMessagingClient()
   await client.pushMessage({ to: 'fixture-user', messages }, key)
@@ -301,21 +306,21 @@ test('runtime LINE client preserves native method, credential, retry identity an
   await assert.rejects(client.getBotInfo(), /超出限制/)
 })
 
-test('runtime LINE reply aborts a stalled native request, without silently retrying', async (t) => {
+void test('runtime LINE reply aborts a stalled native request, without silently retrying', async (t) => {
   const { createServer } = await import('node:http')
   const { runtimeMessagingClient } =
     await import('../../src/infrastructure/integrations/line/messaging/runtime-client.server.ts')
   const previous = process.env.LINE_CHANNEL_ACCESS_TOKEN
   const priorOrigin = process.env.LINE_MOCK_PLATFORM_URL
   let calls = 0
-  let closed = false
+  const streamState = { closed: false }
   const server = createServer((request, response) => {
     calls++
     assert.equal(request.url, '/v2/bot/message/reply')
     assert.equal(request.headers['x-line-retry-key'], undefined)
     request.resume()
     response.on('close', () => {
-      closed = true
+      streamState.closed = true
     })
   })
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
@@ -339,12 +344,12 @@ test('runtime LINE reply aborts a stalled native request, without silently retry
     { name: 'TimeoutError' },
   )
   const { setTimeout: wait } = await import('node:timers/promises')
-  for (let attempt = 0; attempt < 20 && !closed; attempt++) await wait(20)
+  for (let attempt = 0; attempt < 20 && !streamState.closed; attempt++) await wait(20)
   assert.equal(calls, 1)
-  assert.equal(closed, true)
+  assert.equal(streamState.closed, true)
 })
 
-test('附件先驗證格式，再檢查模型憑證；錯置或截短的 RIFF 不得送出', async (t) => {
+void test('附件先驗證格式，再檢查模型憑證；錯置或截短的 RIFF 不得送出', async (t) => {
   isolatedEnvironment(t)
   const fetch = t.mock.method(globalThis, 'fetch', () => assert.fail('unexpected provider call'))
   const missing = { blocked: 'missing-credential' }
@@ -361,7 +366,7 @@ test('附件先驗證格式，再檢查模型憑證；錯置或截短的 RIFF �
   assert.equal(fetch.mock.callCount(), 0)
 })
 
-test('Work item previews normalize wrapped cells without accepting invalid rows or truncating large PDFs', async () => {
+void test('Work item previews normalize wrapped cells without accepting invalid rows or truncating large PDFs', async () => {
   const { parseWorkItems, extractionFailure } =
     await import('../../src/bootstrap/operations/content/file/work-item-result.server.ts')
   const cell = { name: 'Wall\r\npainting', unit: 'm2', quantity: '1.50' }

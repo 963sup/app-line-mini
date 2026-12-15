@@ -6,7 +6,7 @@ import { firestoreIssues } from '../../../../../bootstrap/dependencies/repositor
 import { manageIssueRelations } from '../../../application/commands/issue-relation-graph/manage-issue-relations.ts'
 import type { RelationIntent } from '../../../application/ports/out/issue-relation-graph/manage-issue-relations.ts'
 
-test('工作關係拒絕並行循環與多父項，限制深度與廣度並保護撤權', async (t) => {
+void test('工作關係拒絕並行循環與多父項，限制深度與廣度並保護撤權', async (t) => {
   const db = firestoreTest(t)
   const account = db.doc('accounts/organization:b')
   await Promise.all([
@@ -47,7 +47,10 @@ test('工作關係拒絕並行循環與多父項，限制深度與廣度並保�
   const b: RelationIntent = { ...a, sourceId: 'b', targetRepositoryId: 'ra' }
   assert.equal((await manageIssueRelations(a, true, false, forward)).status, 'forbidden')
   const results = await Promise.all([forward(a), reverse(b)])
-  assert.deepEqual(results.sort(), [false, true])
+  assert.deepEqual(
+    results.sort((left, right) => Number(left) - Number(right)),
+    [false, true],
+  )
   for (const id of ['ra', 'rb']) {
     const signal = await db.doc('repositories/' + id + '/changes/collaboration').get()
     assert.deepEqual(Object.keys(signal.data() ?? {}), ['changedAt'])
@@ -90,7 +93,10 @@ test('工作關係拒絕並行循環與多父項，限制深度與廣度並保�
     assert.ok(await forward(a))
   }
   const attempts = await Promise.all([move(reparent), move(reparent)])
-  assert.deepEqual(attempts.sort(), [false, true])
+  assert.deepEqual(
+    attempts.sort((left, right) => Number(left) - Number(right)),
+    [false, true],
+  )
   assert.ok(
     await move({ ...reparent, sourceId: 'c', newParent: { repositoryId: 'ra', number: 1 } }),
   )

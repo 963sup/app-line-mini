@@ -16,7 +16,7 @@ export function FinanceWorkspace({
 }: {
   view: 'ledger' | 'approvals' | 'reconciliation'
   subject: string
-  owners: readonly { id: string; name: string }[]
+  owners: ReadonlyArray<{ id: string; name: string }>
   defaultOwner: string
 }) {
   return (

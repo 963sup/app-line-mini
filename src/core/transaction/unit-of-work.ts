@@ -6,5 +6,5 @@ import type { TransactionScope } from './scope.ts'
  * produce irreversible external effects. A rejected callback aborts all staged writes.
  */
 export interface UnitOfWork {
-  run<T>(work: (scope: TransactionScope) => Promise<T>): Promise<T>
+  run: <T>(work: (scope: TransactionScope) => Promise<T>) => Promise<T>
 }

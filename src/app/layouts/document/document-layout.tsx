@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { Suspense, lazy, useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { getLocale } from '@/app/i18n/generated/runtime.js'
 
 declare const __TANSTACK_DEVTOOLS__: boolean

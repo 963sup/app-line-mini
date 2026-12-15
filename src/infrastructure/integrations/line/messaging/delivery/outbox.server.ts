@@ -40,7 +40,7 @@ type Dispatch = {
   state: 'pending' | 'accepted' | 'rejected' | 'expired' | 'unconfirmed' | 'inline-attempted'
 }
 
-export function deliveryRetryKey(parts: readonly string[]) {
+export function deliveryRetryKey(parts: ReadonlyArray<string>) {
   const digest = createHash('sha256').update(JSON.stringify(parts)).digest('hex')
   return [
     digest.slice(0, 8),
@@ -109,7 +109,7 @@ export function deliveryOutbox(db: Firestore) {
           .where('state', '==', 'pending')
           .where('available', '<=', now)
           .orderBy('available')
-        const [first] = (await transaction.get(due.limit(1))).docs
+        const first = (await transaction.get(due.limit(1))).docs.at(0)
         if (!first) return undefined
         const expired = (job: Dispatch) =>
           job.firstAttempt !== undefined && job.firstAttempt <= now - lineRetryWindowMs

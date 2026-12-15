@@ -6,7 +6,8 @@ import type {
   ProjectItem,
   ProjectViewSummary,
 } from '../../../../contexts/project/contracts/client.ts'
-import { ProjectFieldCell, type FieldScope } from './project-field-controls'
+import { ProjectFieldCell } from './project-field-controls'
+import type { FieldScope } from './project-field-controls'
 
 export function ProjectBoardView({
   items,
@@ -15,20 +16,20 @@ export function ProjectBoardView({
   fields = [],
   fieldScope,
 }: {
-  items: ProjectItem[]
+  items: Array<ProjectItem>
   view: ProjectViewSummary
   renderItem: (item: ProjectItem) => ReactNode
-  fields?: ProjectField[]
+  fields?: Array<ProjectField>
   fieldScope?: FieldScope
 }) {
   const field = fields.find(
-    (field) =>
-      field.id === view.groupFieldId &&
-      (field.kind === 'single-select' || field.kind === 'iteration'),
+    (candidateField) =>
+      candidateField.id === view.groupFieldId &&
+      (candidateField.kind === 'single-select' || candidateField.kind === 'iteration'),
   )
   const visible = selectProjectItems(items, view)
   const columns = [{ id: null, name: m.not_set() }, ...(field?.options ?? [])]
-  const groups = new Map(columns.map((column) => [column.id, [] as ProjectItem[]]))
+  const groups = new Map(columns.map((column) => [column.id, [] as Array<ProjectItem>]))
   for (const item of visible) {
     const value = item.fieldValues?.find((entry) => entry.fieldId === field?.id)?.value
     const group = typeof value === 'string' && groups.has(value) ? value : null

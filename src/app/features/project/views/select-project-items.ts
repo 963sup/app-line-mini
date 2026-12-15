@@ -5,7 +5,7 @@ import type {
 
 /** Filters only the already-authorized projection; source order and title tie-breaks are stable across layouts. */
 export function selectProjectItems(
-  items: readonly ProjectItem[],
+  items: ReadonlyArray<ProjectItem>,
   view: Pick<ProjectViewSummary, 'filter' | 'sort'>,
 ) {
   const term = view.filter.toLocaleLowerCase()

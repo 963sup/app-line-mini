@@ -5,7 +5,7 @@ import { firestoreProjects } from '../../../../../bootstrap/dependencies/project
 import { readPublicProjectSummary } from '../../../application/queries/project/read-public-container.ts'
 import { setProjectVisibility } from '../../../application/commands/project/set-visibility.ts'
 
-test('公開與撤銷只影響容器摘要，過時命令無效', async (t) => {
+void test('公開與撤銷只影響容器摘要，過時命令無效', async (t) => {
   const db = firestoreTest(t)
   const store = firestoreProjects(db)
   await db.doc('users/owner').set({ displayName: 'owner' })

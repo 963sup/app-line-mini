@@ -1,6 +1,6 @@
 import {
-  subscriptionScope,
   subscriptionResult,
+  subscriptionScope,
   watchPolicy,
 } from './repository-subscription.schema.ts'
 import * as v from 'valibot'

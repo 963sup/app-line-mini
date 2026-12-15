@@ -1,4 +1,5 @@
-import { isSearchSort, type SearchSort } from './sort'
+import { isSearchSort } from './sort'
+import type { SearchSort } from './sort'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Bookmark, Ellipsis, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -23,8 +24,8 @@ import {
   isSearchKind,
   searchKinds,
   searchTermLimit,
-  type SearchHit,
 } from '../../../contexts/account/contracts/client'
+import type { SearchHit } from '../../../contexts/account/contracts/client'
 
 type SearchSettings = { term: string; sort: SearchSort; kind?: SearchHit['kind'] }
 type SavedSearch = SearchSettings & { id: string; name: string }
@@ -69,7 +70,7 @@ const panelTitles = {
   },
 }
 
-function readSavedSearches(key: string): SavedSearch[] {
+function readSavedSearches(key: string): Array<SavedSearch> {
   const data: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
   if (!Array.isArray(data)) return []
   return data.flatMap((entry: unknown) => {
@@ -99,7 +100,7 @@ export function SearchTools({
   options: SearchOptions
 }) {
   const storageKey = 'search.saved:' + subject
-  const [saved, setSaved] = useState<SavedSearch[]>([])
+  const [saved, setSaved] = useState<Array<SavedSearch>>([])
   const [loaded, setLoaded] = useState(false)
   const [error, setError] = useState('')
   const [panel, setPanel] = useState<Panel | null>(null)
@@ -119,7 +120,7 @@ export function SearchTools({
     }
   }, [storageKey])
 
-  function persist(next: SavedSearch[]) {
+  function persist(next: Array<SavedSearch>) {
     try {
       localStorage.setItem(storageKey, JSON.stringify(next))
       setError('')
@@ -295,25 +296,25 @@ export function SearchTools({
             {panel === 'saved' &&
               (saved.length ? (
                 <ul className="grid max-h-72 gap-2 overflow-auto">
-                  {saved.map(({ id, name, term, sort, kind }) => (
+                  {saved.map(({ id, name: itemName, term: itemTerm, sort, kind }) => (
                     <li key={id} className="flex items-center justify-between gap-2 border-b pb-2">
                       <Button
                         variant="ghost"
                         className="h-auto min-w-0 flex-1 justify-start whitespace-normal text-left"
                         onClick={() => {
-                          options.onChange({ term, sort, kind })
+                          options.onChange({ term: itemTerm, sort, kind })
                           setPanel(null)
                         }}
                       >
                         <span className="min-w-0 wrap-break-word">
-                          {name}
-                          <span className="block text-xs text-muted-foreground">{term}</span>
+                          {itemName}
+                          <span className="block text-xs text-muted-foreground">{itemTerm}</span>
                         </span>
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon-sm"
-                        aria-label={m.delete_named({ name })}
+                        aria-label={m.delete_named({ name: itemName })}
                         onClick={() => persist(saved.filter((item) => item.id !== id))}
                       >
                         <Trash2 aria-hidden="true" />

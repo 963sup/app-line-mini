@@ -1,5 +1,6 @@
 import type { RepositoryItemLocation } from '../../../contexts/repository/contracts/client'
-import { itemLocation, publicItemLocation, type ItemSection } from './repository-item'
+import { itemLocation, publicItemLocation } from './repository-item'
+import type { ItemSection } from './repository-item'
 import type { ReactNode, Ref } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useMiniAppContext } from './mini-app-context'

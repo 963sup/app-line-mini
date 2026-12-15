@@ -4,17 +4,22 @@ import type { GovernedAccount } from '../../../../domain/ownership/governed-acco
 
 export type TeamRecord = Team
 export type TeamStructure = Pick<EnterpriseAffiliation, 'enterpriseId' | 'linkedTeams'> & {
-  teams?: TeamRecord[]
+  teams?: Array<TeamRecord>
 }
 export type TeamState = GovernedAccount
 export interface TeamManagement {
-  read(id: string): Promise<TeamState | undefined>
-  mayManage(subject: string, state: TeamState): boolean
-  removeTeam(id: string, version: number, teamId: string, teams: TeamRecord[]): Promise<boolean>
-  save(
+  read: (id: string) => Promise<TeamState | undefined>
+  mayManage: (subject: string, state: TeamState) => boolean
+  removeTeam: (
+    id: string,
+    version: number,
+    teamId: string,
+    teams: Array<TeamRecord>,
+  ) => Promise<boolean>
+  save: (
     id: string,
     version: number,
     patch: TeamStructure,
     guard?: { id: string; version: number },
-  ): Promise<boolean>
+  ) => Promise<boolean>
 }

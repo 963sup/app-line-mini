@@ -1,4 +1,5 @@
-import { FieldValue, type Firestore, type Transaction } from 'firebase-admin/firestore'
+import { FieldValue } from 'firebase-admin/firestore'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
 
 /** One server clock per source and audience. No raw facts or private identifiers in the payload. */
 export function markChange(

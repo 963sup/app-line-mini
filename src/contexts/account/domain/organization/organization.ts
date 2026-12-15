@@ -6,7 +6,7 @@ export type RepositoryBasePermission = 'none' | 'read' | 'triage' | 'write' | 'm
 export type EnterpriseAffiliation = {
   enterpriseId?: string | null
   enterpriseAffiliationVersion?: number
-  linkedTeams?: string[]
+  linkedTeams?: Array<string>
 }
 
 /**

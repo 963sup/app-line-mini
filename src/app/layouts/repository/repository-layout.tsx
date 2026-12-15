@@ -1,27 +1,29 @@
+import type { TrafficSection } from '../../../contexts/repository/contracts/client.ts'
 import { CheckoutUpdates } from '../../features/finance/disbursement'
 import { isOrganizationId } from '../../../contexts/account/contracts/client'
 import { settingsPanels } from './settings-panels'
 import { GitBranch, History } from 'lucide-react'
 import { useNavigate } from '@tanstack/react-router'
-import { RepositoryVersionBar } from '../../features/repository'
 import {
-  RepositoryAddress,
+  RepositoryCheckInButtons,
+  RepositoryStar,
+  RepositoryVersionBar,
+  RepositoryVisit,
+  useRepositoryList,
+} from '../../features/repository'
+import {
   RepositoryNavLink as Link,
+  RepositoryAddress,
   useRepositoryNavigate,
 } from './repository-navigation-entry'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Alert, AlertDescription } from '@/shadcn/components/ui/alert'
-import { useState, Suspense, type ReactNode } from 'react'
+import { Suspense, useState } from 'react'
+import type { ReactNode } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMiniAppContext } from '../mini-app/mini-app-context'
 import { useRepositoryChangeRefresh } from '../../workflows/repository-changes'
 import { RepositoryWatch } from '../../features/repository/subscription'
-import {
-  useRepositoryList,
-  RepositoryStar,
-  RepositoryCheckInButtons,
-  RepositoryVisit,
-} from '../../features/repository'
 import { Button } from '../../../shadcn/components/ui/button'
 import { RepositoryPageContext } from './repository-context'
 
@@ -34,7 +36,7 @@ interface RepositoryLayoutProps {
   headerActions?: ReactNode
   visit?: {
     key: string
-    section: import('../../../contexts/repository/contracts/client.ts').TrafficSection
+    section: TrafficSection
   }
   renderNavigation: (showSettings: boolean) => ReactNode
   sectionNavigation: ReactNode

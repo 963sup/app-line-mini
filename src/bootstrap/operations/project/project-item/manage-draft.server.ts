@@ -2,10 +2,8 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
-import {
-  manageDraft,
-  type DraftChange,
-} from '../../../../contexts/project/contracts/application.ts'
+import { manageDraft } from '../../../../contexts/project/contracts/application.ts'
+import type { DraftChange } from '../../../../contexts/project/contracts/application.ts'
 
 export async function manageDraftForActor(
   { subject }: Principal,

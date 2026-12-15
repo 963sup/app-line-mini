@@ -1,16 +1,14 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { randomUUID } from 'node:crypto'
-import {
-  runScopedFollowUp,
-  type FollowUpCommand,
-} from '../../../../contexts/repository/contracts/application.ts'
+import { runScopedFollowUp } from '../../../../contexts/repository/contracts/application.ts'
+import type { FollowUpCommand } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
 import { followUpStore } from '../../../../infrastructure/persistence/repository/firestore/follow-up.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 import {
   createRepositoryIssue,
-  readRepositorySummary,
   readIssueSource,
+  readRepositorySummary,
 } from '../collaboration.server.ts'
 
 /** Share the source read, destination creation and Run store in the same transaction. */

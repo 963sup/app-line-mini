@@ -1,3 +1,4 @@
+import type { ComponentProps } from 'react'
 import { RepositoryPulse } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 
@@ -7,7 +8,7 @@ export function RepositoryPulsePage({
   renderIssue,
   renderPull,
 }: Pick<
-  import('react').ComponentProps<typeof RepositoryPulse>,
+  ComponentProps<typeof RepositoryPulse>,
   'days' | 'periodLinks' | 'renderIssue' | 'renderPull'
 >) {
   return (

@@ -23,7 +23,7 @@ test(
         return [usage, notice]
       })
     expect(await invoke()).toEqual([{ status: 'unauthenticated' }, { status: 'unauthenticated' }])
-    await openScopedPage(page, appOrigin, actorScope[0]!)
+    await openScopedPage(page, appOrigin, actorScope[0])
     expect(await invoke()).toEqual([{ status: 'forbidden' }, { status: 'forbidden' }])
   },
 )
@@ -32,7 +32,7 @@ test(
   'Project 建立以同一 requestId 從 HTTP 與 RPC 重送，舊 Session 拒絕後不保留收據',
   { tag: '@isolated' },
   async ({ page, actorScope }) => {
-    await openScopedPage(page, appOrigin, actorScope[0]!)
+    await openScopedPage(page, appOrigin, actorScope[0])
     const headers = { origin: appOrigin }
     const subject = await readAccountId(page.request, headers.origin)
     const organizationId = 'organization:' + crypto.randomUUID()
@@ -48,10 +48,10 @@ test(
       title: string
       requestId: string
     }) =>
-      page.evaluate(async (data) => {
+      page.evaluate(async (inputData) => {
         const root = '/src/routes/functions/project/project/'
         const { submitCreateProject } = await import(root + 'create-project.functions.ts')
-        return submitCreateProject({ data })
+        return submitCreateProject({ data: inputData })
       }, data)
     expect(
       await rpc({ subject: 'previous-session', organizationId, requestId, title: 'Denied' }),
@@ -72,10 +72,10 @@ test(
     expect((await post({ ...fields, title: 'Changed' })).status()).toBe(409)
     expect(await rpc({ ...fields, title: 'Changed', subject })).toEqual({ status: 'conflict' })
     const change = (data: object) =>
-      page.evaluate(async (data) => {
+      page.evaluate(async (inputData) => {
         const root = '/src/routes/functions/project/project/'
         const { submitProjectChange } = await import(root + 'manage-project.functions.ts')
-        return submitProjectChange({ data })
+        return submitProjectChange({ data: inputData })
       }, data)
     const target = { id: expected.project.id, organizationId }
     const close = { ...target, action: 'close', expectedVersion: 0 }

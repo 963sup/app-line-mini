@@ -1,6 +1,20 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import type { ReadableIssueSource } from '../../../../contexts/repository/contracts/index.ts'
+import type {
+  AssignmentNotice,
+  InboxCursor,
+  NotificationRepository,
+  ReadableIssueSource,
+} from '../../../../contexts/repository/contracts/index.ts'
+import { changeThreadFlags } from '../../../../contexts/repository/contracts/persistence.ts'
+import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import { FieldPath, Timestamp } from 'firebase-admin/firestore'
+import type { DocumentSnapshot, Firestore, Transaction } from 'firebase-admin/firestore'
+import type {
+  ReadInbox,
+  SetNoticeState,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+
 type RepositorySummaryReader = (
   scope: TransactionScope,
   repositoryId: string,
@@ -8,7 +22,7 @@ type RepositorySummaryReader = (
 ) => Promise<{ ownerId: string; name: string } | undefined>
 type VisibleIssues = (
   scope: TransactionScope,
-  input: readonly string[] | { byRepository: ReadonlyMap<string, readonly string[]> },
+  input: ReadonlyArray<string> | { byRepository: ReadonlyMap<string, ReadonlyArray<string>> },
   subject: string,
 ) => Promise<ReadonlyMap<string, ReadableIssueSource>>
 type ResourceSource = {
@@ -25,22 +39,6 @@ type VisibleResource = (
   resourceId: string,
   subject: string,
 ) => Promise<ResourceSource | undefined>
-import { changeThreadFlags } from '../../../../contexts/repository/contracts/persistence.ts'
-import { withFirestoreTransactionScope } from '../../../../infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import {
-  FieldPath,
-  Timestamp,
-  type DocumentSnapshot,
-  type Firestore,
-  type Transaction,
-} from 'firebase-admin/firestore'
-import type { ReadInbox } from '../../../../contexts/repository/contracts/persistence.ts'
-import type { SetNoticeState } from '../../../../contexts/repository/contracts/persistence.ts'
-import type {
-  AssignmentNotice,
-  InboxCursor,
-  NotificationRepository,
-} from '../../../../contexts/repository/contracts/index.ts'
 
 function validId(id: unknown): id is string {
   return typeof id === 'string' && !!id && !id.includes('/')
@@ -55,8 +53,8 @@ export function firestoreInbox(
   subject: string,
 ) {
   const threads = db.collection('notificationThreads')
-  function sources(tx: Transaction, docs: readonly DocumentSnapshot[]) {
-    const byRepository = new Map<string, string[]>()
+  function sources(tx: Transaction, docs: ReadonlyArray<DocumentSnapshot>) {
+    const byRepository = new Map<string, Array<string>>()
     for (const doc of docs) {
       const repositoryId = doc.get('repositoryId'),
         issueId = doc.get('issueId')
@@ -96,7 +94,7 @@ export function firestoreInbox(
             .where('subject', '==', subject)
             .orderBy(FieldPath.documentId())
             .limit(20)
-          const visible: (NotificationRepository & { since: number })[] = []
+          const visible: Array<NotificationRepository & { since: number }> = []
           let cursor: string | undefined
           for (;;) {
             const page = await tx.get(cursor ? query.startAfter(cursor) : query)
@@ -178,7 +176,7 @@ export function firestoreInbox(
     const direction = sort === 'oldest' ? 'asc' : 'desc'
     query = query.orderBy('occurredAt', direction).orderBy(FieldPath.documentId(), direction)
     if (cursor) query = query.startAfter(cursor.occurredAt, cursor.id)
-    const notices: AssignmentNotice[] = []
+    const notices: Array<AssignmentNotice> = []
     const needle = term?.toLowerCase()
     let nextCursor: InboxCursor | null = null
     let snapshotTime = cursor && new Timestamp(cursor.seconds, cursor.nanos)
@@ -193,7 +191,15 @@ export function firestoreInbox(
       })
       for (const doc of page.docs) {
         if (view === 'subscriptions' && doc.get('resourceSubscribed') === false) continue
-        const { issueId, version, occurredAt, read, saved, done, repositoryId } = doc.data()
+        const {
+          issueId,
+          version,
+          occurredAt,
+          read: inputRead,
+          saved,
+          done,
+          repositoryId: inputRepositoryId,
+        } = doc.data()
         const issue = visible.get(doc.id)
         if (!issue) continue
         if (
@@ -212,10 +218,10 @@ export function firestoreInbox(
             : { issueId }),
           version,
           occurredAt,
-          read,
+          read: inputRead,
           saved,
           done,
-          repositoryId,
+          repositoryId: inputRepositoryId,
           ownerId: issue.ownerId,
           repositoryName: issue.repositoryName,
           number: issue.number,

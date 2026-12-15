@@ -13,7 +13,7 @@ import {
   withFirestoreTransactionScope,
 } from '../../src/infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
-test('native read/write modes, scope lifetime and rollback preserve provider guarantees', async (t) => {
+void test('native read/write modes, scope lifetime and rollback preserve provider guarantees', async (t) => {
   const db = firestoreTest(t)
   const ref = db.doc('fixtures/one'),
     other = db.doc('fixtures/two')
@@ -29,9 +29,11 @@ test('native read/write modes, scope lifetime and rollback preserve provider gua
   assert.deepEqual(result, [1, 1])
   assert.throws(() => firestoreTransaction(readScope!), /交易範圍已結束/)
   await assert.rejects(
-    readFirestoreSnapshot(db, async (scope) => {
-      firestoreTransaction(scope).transaction.update(ref, { value: 99 })
-    }),
+    readFirestoreSnapshot(db, (scope) =>
+      Promise.try(() => {
+        firestoreTransaction(scope).transaction.update(ref, { value: 99 })
+      }),
+    ),
   )
   assert.equal((await ref.get()).get('value'), 1)
   await assert.rejects(
@@ -68,12 +70,12 @@ test('native read/write modes, scope lifetime and rollback preserve provider gua
   )
 })
 
-test('the SDK owns replay: distinct attempt scopes and one committed effect', async (t) => {
+void test('the SDK owns replay: distinct attempt scopes and one committed effect', async (t) => {
   const db = firestoreTest(t)
   const ref = db.doc('fixtures/replay')
   await ref.set({ count: 0 })
   // Concurrent writers must serialize. Do not assert how many native retries the emulator chooses.
-  const attempts: TransactionScope[] = []
+  const attempts: Array<TransactionScope> = []
   const uow = firestoreUnitOfWork(db)
   await Promise.all(
     Array.from({ length: 4 }, () =>
@@ -92,13 +94,13 @@ test('the SDK owns replay: distinct attempt scopes and one committed effect', as
     assert.throws(() => firestoreTransaction(attempt), /交易範圍已結束/)
 })
 
-test('native adapter executor shares one expiring scope across cooperating source adapters and SDK replay', async (t) => {
+void test('native adapter executor shares one expiring scope across cooperating source adapters and SDK replay', async (t) => {
   const db = firestoreTest(t)
   const other = firestoreTest(t)
   const ref = db.doc('fixtures/scope')
   await ref.set({ count: 0 })
-  const scopes: TransactionScope[] = []
-  const native: unknown[] = []
+  const scopes: Array<TransactionScope> = []
+  const native: Array<unknown> = []
   const result = await runFirestoreTransaction(
     db,
     async (tx, scope) => {
@@ -135,7 +137,7 @@ test('native adapter executor shares one expiring scope across cooperating sourc
   assert.equal((await ref.get()).get('count'), 1)
 })
 
-test('native adapter executor preserves pinned readTime and separates current authorization snapshots', async (t) => {
+void test('native adapter executor preserves pinned readTime and separates current authorization snapshots', async (t) => {
   const db = firestoreTest(t)
   const ref = db.doc('fixtures/pinned')
   await ref.set({ value: 1 })
@@ -153,16 +155,17 @@ test('native adapter executor preserves pinned readTime and separates current au
   await assert.rejects(
     runFirestoreTransaction(
       db,
-      async (tx) => {
-        tx.update(ref, { value: 3 })
-      },
+      (tx) =>
+        Promise.try(() => {
+          tx.update(ref, { value: 3 })
+        }),
       { readOnly: true },
     ),
   )
   assert.equal((await ref.get()).get('value'), 2)
 })
 
-test('batch snapshots preserve duplicate positions, missing documents and field masks', async (t) => {
+void test('batch snapshots preserve duplicate positions, missing documents and field masks', async (t) => {
   const db = firestoreTest(t)
   const existing = db.doc('fixtures/existing')
   const missing = db.doc('fixtures/missing')

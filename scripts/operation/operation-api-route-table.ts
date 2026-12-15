@@ -11,7 +11,7 @@ function link(file: string, label = basename(file)) {
   return '[' + label + '](' + relative(api, file).split('/').map(encodeURIComponent).join('/') + ')'
 }
 
-const contracts = new Map<string, string[]>()
+const contracts = new Map<string, Array<string>>()
 for (const operation of readOperationContracts()) {
   if (!operation.endpoint) continue
   const entries = contracts.get(operation.endpoint) ?? []

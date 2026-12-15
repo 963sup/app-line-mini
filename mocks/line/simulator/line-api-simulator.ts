@@ -7,18 +7,18 @@ import { audienceSimulator } from './audience.ts'
 import { richMenuSimulator } from './rich-menu.ts'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
-import { text, json } from 'node:stream/consumers'
+import { json, text } from 'node:stream/consumers'
 import { mockChannelId, mockIdentities, scopedMockIdentity } from '../../config/mock-values.ts'
 import {
   botToken,
+  content,
+  groupId,
   liffAdminToken,
+  messageId,
+  readToken,
+  roomId,
   templateName,
   userId,
-  roomId,
-  groupId,
-  messageId,
-  content,
-  readToken,
 } from '../../fixtures/line-api-fixtures.ts'
 
 // Only the local simulator accepts these exact synthetic fixture tokens.
@@ -38,8 +38,8 @@ function scopedTokenIdentity(token: string | null) {
 
 export async function startPlatform(
   keepAlive = false,
-  onAcceptedPush?: (to: string, messages: unknown[], key: string) => void,
-  onAcceptedReply?: (token: string, messages: unknown[]) => void,
+  onAcceptedPush?: (to: string, messages: Array<unknown>, key: string) => void,
+  onAcceptedReply?: (token: string, messages: Array<unknown>) => void,
 ) {
   const interrupted = new Set<string>()
   const accepted = new Map<string, string>()
@@ -187,7 +187,7 @@ export async function startPlatform(
             text: ['assignment.txt', 'text/plain'],
             pdf: ['notice.pdf', 'application/pdf'],
           }
-          const [name, mime] = files[fixture]!
+          const [name, mime] = files[fixture]
           const bytes = await readFile(
             new URL('../../fixtures/conversation-media/' + name, import.meta.url),
           )
@@ -196,7 +196,7 @@ export async function startPlatform(
         }
         if (lookups.has(url.pathname)) return send(200, lookups.get(url.pathname))
         const scopedProfile = /^\/v2\/bot\/profile\/(U[0-9a-f]{32})$/.exec(url.pathname)
-        const identity = scopedProfile && scopedMockIdentity(scopedProfile[1]!)
+        const identity = scopedProfile && scopedMockIdentity(scopedProfile[1])
         if (identity) return send(200, { userId: identity.subject, displayName: identity.name })
         if (
           ['/content', '/content/preview'].some(
@@ -282,10 +282,10 @@ export async function startPlatform(
         return send(400, { message: 'Invalid messages' })
       if (validation) return send(200, {})
       if (operation === 'reply') {
-        if (!body.replyToken || replies.has(String(body.replyToken)))
+        if (typeof body.replyToken !== 'string' || !body.replyToken || replies.has(body.replyToken))
           return send(400, { message: 'Invalid reply token' })
-        replies.add(String(body.replyToken))
-        onAcceptedReply?.(String(body.replyToken), body.messages as unknown[])
+        replies.add(body.replyToken)
+        onAcceptedReply?.(body.replyToken, body.messages as Array<unknown>)
         for (const message of body.messages) console.log(JSON.stringify(message))
       }
       if (operation === 'push' && (typeof body.to !== 'string' || !body.to)) return send(400, {})
@@ -302,7 +302,7 @@ export async function startPlatform(
         accepted.set(key, requestId)
       }
       if (operation === 'push')
-        onAcceptedPush?.(String(body.to), body.messages as unknown[], String(key))
+        onAcceptedPush?.(String(body.to), body.messages as Array<unknown>, String(key))
       sent.add(requestId)
       if (Array.isArray(body.customAggregationUnits))
         for (const unit of body.customAggregationUnits) aggregationUnits.add(unit)
@@ -311,7 +311,7 @@ export async function startPlatform(
       const metric = 'api' + operation[0].toUpperCase() + operation.slice(1)
       deliveries[metric] = (deliveries[metric] ?? 0) + 1
       if (operation !== 'reply')
-        usage += operation === 'multicast' ? (body.to as string[]).length : 1
+        usage += operation === 'multicast' ? (body.to as Array<string>).length : 1
       const result = ['reply', 'push'].includes(operation)
         ? { sentMessages: body.messages.map(() => ({ id: randomUUID() })) }
         : {}

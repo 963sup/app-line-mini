@@ -7,21 +7,25 @@ export type IssueMentionFact = {
   actorId: string
   contentRevision: number
   occurredAt: number
-  newMentionedUserIds: readonly string[]
+  newMentionedUserIds: ReadonlyArray<string>
 }
 
 /** Resolve current source access and personal Thread within the event's consumer scope. */
 export interface IssueMentionDependencies {
-  canRead(scope: TransactionScope, event: IssueMentionFact, recipientId: string): Promise<boolean>
-  readThread(
+  canRead: (
     scope: TransactionScope,
     event: IssueMentionFact,
     recipientId: string,
-  ): Promise<ThreadState | undefined>
-  saveThread(
+  ) => Promise<boolean>
+  readThread: (
+    scope: TransactionScope,
+    event: IssueMentionFact,
+    recipientId: string,
+  ) => Promise<ThreadState | undefined>
+  saveThread: (
     scope: TransactionScope,
     event: IssueMentionFact,
     recipientId: string,
     state: ThreadState,
-  ): void | Promise<void>
+  ) => void | Promise<void>
 }

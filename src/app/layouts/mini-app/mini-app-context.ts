@@ -7,7 +7,7 @@ import type { MiniAppAccount } from '../../features/iam'
 export const MiniAppContext = createContext<{
   Address: typeof AddressObserver
   account: MiniAppAccount
-  resourceOwners: readonly { id: string; name: string }[]
+  resourceOwners: ReadonlyArray<{ id: string; name: string }>
   directory?: ReturnType<typeof useAccountDirectory>
   selected?: AccountDirectoryEntry
   refreshSession: () => void

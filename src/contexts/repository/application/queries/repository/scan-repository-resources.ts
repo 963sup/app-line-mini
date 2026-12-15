@@ -1,12 +1,13 @@
 import type { DirectoryScan, ResourcePageInput } from '../../../../account/contracts/index.ts'
+
 type ContentRow = { id: string; number: number; title: string; closed: boolean; withdrawn?: true }
 type Sources = {
-  repositories(
+  repositories: (
     ownerId: string,
     subject: string,
     page: { after?: string; inclusive?: boolean; limit: number },
-  ): Promise<{ id: string; name: string }[]>
-  content(input: {
+  ) => Promise<Array<{ id: string; name: string }>>
+  content: (input: {
     kind: 'issue' | 'discussion'
     subject: string
     ownerId: string
@@ -14,7 +15,7 @@ type Sources = {
     assigned: boolean
     after: string | undefined
     limit: number
-  }): Promise<ContentRow[]>
+  }) => Promise<Array<ContentRow>>
 }
 export async function scanRepositoryResources(
   input: ResourcePageInput,
@@ -40,7 +41,7 @@ export async function scanRepositoryResources(
     } else {
       const after = progress.position.repository === id ? progress.position.after : undefined
       if (progress.remaining-- <= 0 || items.length === size) return true
-      const limit = size - items.length
+      const selectedLimit = size - items.length
       const rows = await sources.content({
         kind,
         subject,
@@ -48,9 +49,9 @@ export async function scanRepositoryResources(
         repositoryId: id,
         after,
         assigned: !!assigned,
-        limit: limit + 1,
+        limit: selectedLimit + 1,
       })
-      const scanned = rows.slice(0, limit)
+      const scanned = rows.slice(0, selectedLimit)
       items.push(
         ...scanned
           .filter((row) => !row.withdrawn && (!state || row.closed === (state === 'closed')))
@@ -64,10 +65,10 @@ export async function scanRepositoryResources(
       )
       // Advance over examined source rows even when the filter matches none.
       progress.position =
-        rows.length > limit
+        rows.length > selectedLimit
           ? { owner, repository: id, after: scanned[scanned.length - 1].id }
           : { owner, repository: id }
-      if (rows.length > limit) return true
+      if (rows.length > selectedLimit) return true
     }
   }
   return directory.length > directoryLimit

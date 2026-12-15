@@ -1,8 +1,6 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import {
-  changeOwnerEligibility,
-  type EligibilityCommand,
-} from '../../../../contexts/iam/contracts/application.ts'
+import { changeOwnerEligibility } from '../../../../contexts/iam/contracts/application.ts'
+import type { EligibilityCommand } from '../../../../contexts/iam/contracts/application.ts'
 import { platformOwnership } from '../../account/ownership.server.ts'
 import { mutateOwnersForActor } from '../../account/ownership/manage-owners.server.ts'
 

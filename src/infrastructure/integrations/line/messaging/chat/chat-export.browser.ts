@@ -1,6 +1,6 @@
 /** TXT 只有顯示名稱及當地日期，預覽保留原文，不將暱稱轉為已驗證的 LINE 身分。 */
 export function parseChatExport(text: string) {
-  const messages: { date: string; time: string; sender: string; text: string }[] = []
+  const messages: Array<{ date: string; time: string; sender: string; text: string }> = []
   let date = ''
   let current: (typeof messages)[number] | undefined
   const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/)

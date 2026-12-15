@@ -1,10 +1,10 @@
 import { firestoreProjects as sourceProjects } from '../../../../infrastructure/persistence/project/firestore/project.server.ts'
 import {
+  createRepositoryIssue,
+  readIssueSource,
   readRepositorySummary,
   readVisibleIssueSource,
   readVisibleIssueSources,
-  readIssueSource,
-  createRepositoryIssue,
 } from '../../../operations/repository/collaboration.server.ts'
 import { matchesResourceOwnerSnapshot } from '../../../operations/account/collaboration.server.ts'
 import { readResourceOwnerAccess } from '../../../operations/iam/resource-owner-access.server.ts'

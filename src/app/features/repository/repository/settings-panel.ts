@@ -1,4 +1,5 @@
 import { lazy } from 'react'
+
 export const RepositoryAdvancedSettings = lazy(async () => ({
   default: (await import('./repository-settings')).RepositoryAdvancedSettings,
 }))

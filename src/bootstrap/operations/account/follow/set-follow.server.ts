@@ -4,6 +4,7 @@ import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { canReadPublicProfile } from '../../iam/account-access.server.ts'
 import { setFollow } from '../../../../contexts/account/contracts/application.ts'
 import { setFirestoreFollow } from '../../../../infrastructure/persistence/account/firestore/follow.server.ts'
+
 export async function setFollowForActor(
   actor: Principal,
   input: { subject: string; profileId: string; following: boolean },
