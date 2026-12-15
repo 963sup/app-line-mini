@@ -1,3 +1,4 @@
+import { formatDateTime } from '@/app/i18n/formatting'
 import type {
   CommittedBranch,
   ContentBlock,
@@ -253,9 +254,7 @@ function VersionWorkspace({
       busy={busy}
       send={send}
       created={
-        templateId
-          ? renderRepository(scope.subject, templateId, 'Open repository created from template')
-          : null
+        templateId ? renderRepository(scope.subject, templateId, m.open_generated_repo()) : null
       }
     />
   )
@@ -1262,9 +1261,9 @@ function PullRequests({
 }) {
   const [sourceId, setSourceId] = useState(scope.repositoryId)
   const sources = [
-    { repositoryId: scope.repositoryId, ownerId: scope.ownerId, name: 'This repository' },
+    { repositoryId: scope.repositoryId, ownerId: scope.ownerId, name: m.current_repo_label() },
     ...view.forks,
-    ...(view.upstream ? [{ ...view.upstream, name: 'Upstream' }] : []),
+    ...(view.upstream ? [{ ...view.upstream, name: m.upstream_repo_label() }] : []),
   ]
   const source = sources.find((item) => item.repositoryId === sourceId) ?? sources[0]
   const other = source.repositoryId !== scope.repositoryId
@@ -1286,105 +1285,113 @@ function PullRequests({
       .filter(hasBranchHead)
       .filter((item) => other || item.name !== baseBranch.name) ?? []
   const head = choices.find((item) => item.name === headName) ?? choices.at(0)
+  const visiblePulls =
+    selectedPull === undefined
+      ? view.pulls
+      : view.pulls.filter(({ request }) => request.number === selectedPull)
   const canPropose = other ? Boolean(sourceView?.canFork) : view.canWrite
   return (
     <article className="grid gap-3 ui-panel">
-      <h3 className="font-semibold">{m.pull_requests_nav()}</h3>
-      <form
-        className="grid gap-2"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (!head) return
-          send({
-            action: 'create-pull',
-            title,
-            body,
-            draft,
-            baseBranch: baseBranch.name,
-            expectedBaseCommitId: baseBranch.headCommitId,
-            headRepositoryId: source.repositoryId,
-            headOwnerId: source.ownerId,
-            headBranch: head.name,
-            expectedHeadCommitId: head.headCommitId,
-          })
-        }}
-      >
-        <p className="text-sm">
-          Base: {baseBranch.name} · {baseBranch.headCommitId.slice(0, 8)}
-        </p>
-        <label className="grid gap-1 text-sm">
-          Head repository
-          <NativeSelect
-            className="w-full max-w-full"
-            value={source.repositoryId}
-            onChange={(e) => {
-              setSourceId(e.target.value)
-              setHeadName('')
+      {selectedPull === undefined && (view.canWrite || sources.length > 1) && (
+        <details className="grid gap-3">
+          <summary className="cursor-pointer font-medium">{m.new_pull_label()}</summary>
+          <form
+            className="grid gap-2"
+            onSubmit={(e) => {
+              e.preventDefault()
+              if (!head) return
+              send({
+                action: 'create-pull',
+                title,
+                body,
+                draft,
+                baseBranch: baseBranch.name,
+                expectedBaseCommitId: baseBranch.headCommitId,
+                headRepositoryId: source.repositoryId,
+                headOwnerId: source.ownerId,
+                headBranch: head.name,
+                expectedHeadCommitId: head.headCommitId,
+              })
             }}
           >
-            {sources.map((item) => (
-              <NativeSelectOption key={item.repositoryId} value={item.repositoryId}>
-                {item.name}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
-        {other && query.isPending && <p role="status">{m.loading_source_branch()}</p>}
-        {other && query.isError && <p role="alert">{failureText(query.error)}</p>}
-        <label className="grid gap-1 text-sm">
-          Head branch
-          <NativeSelect
-            className="w-full max-w-full"
-            value={head?.name ?? ''}
-            onChange={(e) => setHeadName(e.target.value)}
-          >
-            {choices.length === 0 && (
-              <NativeSelectOption value="">{m.no_available_branch()}</NativeSelectOption>
-            )}
-            {choices.map((item) => (
-              <NativeSelectOption key={item.name} value={item.name}>
-                {item.name} · {item.headCommitId.slice(0, 8)}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </label>
-        <label className="grid gap-1 text-sm">
-          Pull request title
-          <Input
-            required
-            maxLength={200}
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </label>
-        <label className="grid gap-1 text-sm">
-          Description
-          <Textarea maxLength={2048} value={body} onChange={(e) => setBody(e.target.value)} />
-        </label>
-        <label className="flex items-center gap-2 text-sm">
-          <Checkbox checked={draft} onCheckedChange={(checked) => setDraft(checked === true)} />
-          Draft pull request
-        </label>
-        <Button
-          size="sm"
-          variant="default"
-          type="submit"
-          className="w-fit"
-          disabled={
-            disabled ||
-            !canPropose ||
-            !head ||
-            !title.trim() ||
-            head.headCommitId === baseBranch.headCommitId
-          }
-        >
-          Create pull request
-        </Button>
-      </form>
-      {!view.pulls.length && (
+            <p className="text-sm">
+              {m.pull_base_branch()} · {baseBranch.name} · {baseBranch.headCommitId.slice(0, 8)}
+            </p>
+            <label className="grid gap-1 text-sm">
+              {m.pull_head_repository()}
+              <NativeSelect
+                className="w-full max-w-full"
+                value={source.repositoryId}
+                onChange={(e) => {
+                  setSourceId(e.target.value)
+                  setHeadName('')
+                }}
+              >
+                {sources.map((item) => (
+                  <NativeSelectOption key={item.repositoryId} value={item.repositoryId}>
+                    {item.name}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </label>
+            {other && query.isPending && <p role="status">{m.loading_source_branch()}</p>}
+            {other && query.isError && <p role="alert">{failureText(query.error)}</p>}
+            <label className="grid gap-1 text-sm">
+              {m.pull_head_branch()}
+              <NativeSelect
+                className="w-full max-w-full"
+                value={head?.name ?? ''}
+                onChange={(e) => setHeadName(e.target.value)}
+              >
+                {choices.length === 0 && (
+                  <NativeSelectOption value="">{m.no_available_branch()}</NativeSelectOption>
+                )}
+                {choices.map((item) => (
+                  <NativeSelectOption key={item.name} value={item.name}>
+                    {item.name} · {item.headCommitId.slice(0, 8)}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </label>
+            <label className="grid gap-1 text-sm">
+              {m.pull_title_input()}
+              <Input
+                required
+                maxLength={200}
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </label>
+            <label className="grid gap-1 text-sm">
+              {m.description()}
+              <Textarea maxLength={2048} value={body} onChange={(e) => setBody(e.target.value)} />
+            </label>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={draft} onCheckedChange={(checked) => setDraft(checked === true)} />
+              {m.pull_draft_label()}
+            </label>
+            <Button
+              size="sm"
+              variant="default"
+              type="submit"
+              className="w-fit"
+              disabled={
+                disabled ||
+                !canPropose ||
+                !head ||
+                !title.trim() ||
+                head.headCommitId === baseBranch.headCommitId
+              }
+            >
+              {m.create_pull_label()}
+            </Button>
+          </form>
+        </details>
+      )}
+      {!visiblePulls.length && (
         <p className="text-sm text-muted-foreground">{m.no_readable_pull_requests()}</p>
       )}
-      {view.pulls.map(
+      {visiblePulls.map(
         ({ request, changes, mergeable, currentBaseCommitId, currentHeadCommitId }) => (
           <details
             id={'pull-' + request.number}
@@ -1393,12 +1400,20 @@ function PullRequests({
             key={request.id}
           >
             <summary className="cursor-pointer font-medium">
-              #{request.number} {request.title} · {request.state}
-              {request.draft ? ' · draft' : ''}
+              #{request.number} {request.title} ·{' '}
+              {request.state === 'open'
+                ? m.pull_open_state()
+                : request.state === 'merged'
+                  ? m.pull_merged_state()
+                  : m.pull_closed_state()}
+              {request.draft ? ' · ' + m.pull_edit_draft() : ''}
             </summary>
             <div className="mt-3 grid gap-2">
               <p className="break-words text-sm">
-                {request.head.name} → {request.base.name} · {request.authorId}
+                {request.head.name} → {request.base.name} · {request.authorId} ·{' '}
+                <time dateTime={new Date(request.createdAt).toISOString()}>
+                  {formatDateTime(request.createdAt)}
+                </time>
               </p>
               {request.body && <p className="whitespace-pre-wrap text-sm">{request.body}</p>}
               <Changes changes={changes} />
@@ -1430,7 +1445,7 @@ function PullRequests({
                         })
                       }
                     >
-                      Merge pull request
+                      {m.pull_merge_btn()}
                     </Button>
                     <Button
                       size="sm"
@@ -1444,7 +1459,7 @@ function PullRequests({
                         })
                       }
                     >
-                      Close pull request
+                      {m.pull_close_btn()}
                     </Button>
                   </div>
                 </>
@@ -1561,16 +1576,35 @@ function PullReviewPanel({
   const [body, setBody] = useState(request.body ?? '')
   const [draft, setDraft] = useState(Boolean(request.draft))
   const [reviewBody, setReviewBody] = useState('')
-  const [verdict, setVerdict] = useState<'approved' | 'changes-requested' | 'commented'>('approved')
+  const [verdict, setVerdict] = useState<'approved' | 'changes-requested' | 'commented'>(
+    scope.subject === request.authorId ? 'commented' : 'approved',
+  )
   const [comment, setComment] = useState('')
   const [resource, setResource] = useState('')
+  const verdictNames = {
+    approved: m.pull_approve(),
+    'changes-requested': m.pull_request_changes(),
+    commented: m.pull_comment(),
+  }
+  const events = [
+    ...(request.reviews ?? []).map((entry) => ({
+      key: 'review:' + entry.id,
+      at: entry.submittedAt,
+      entry,
+    })),
+    ...(request.comments ?? []).map((entry) => ({
+      key: 'comment:' + entry.id,
+      at: entry.createdAt,
+      entry,
+    })),
+  ].sort((a, b) => b.at - a.at || a.key.localeCompare(b.key))
   return (
     <div className="grid gap-3">
-      <h4 className="font-medium">Reviews</h4>
+      <h4 className="font-medium">{m.pull_discussion()}</h4>
       <ul className="grid gap-1 text-sm">
         {(request.requestedReviewers ?? []).map((reviewerId) => (
           <li key={reviewerId}>
-            {reviewerId} · requested{' '}
+            {reviewerId} · {m.pull_pending_review()}{' '}
             {view.canWrite && request.state === 'open' && (
               <Button
                 variant="outline"
@@ -1578,45 +1612,53 @@ function PullReviewPanel({
                 disabled={disabled}
                 onClick={() => send({ action: 'remove-review-request', ...ref, reviewerId })}
               >
-                Remove request
+                {m.pull_remove_request()}
               </Button>
             )}
           </li>
         ))}
-        {(request.reviews ?? []).map((review) => (
-          <li key={review.id} className="ui-panel">
+        {events.map((event) => (
+          <li key={event.key} className="ui-panel grid gap-1">
             <p>
-              {review.actorId} · {review.verdict}
-              {review.dismissedAt !== undefined ? ' · dismissed' : ''} ·{' '}
-              {review.headCommitId.slice(0, 8)}
+              {event.entry.actorId} ·{' '}
+              <time dateTime={new Date(event.at).toISOString()}>{formatDateTime(event.at)}</time>
             </p>
-            <p className="whitespace-pre-wrap">{review.body}</p>
-            {view.canManage && request.state === 'open' && review.dismissedAt === undefined && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={disabled}
-                onClick={() => send({ action: 'dismiss-review', ...ref, reviewId: review.id })}
-              >
-                Dismiss review
-              </Button>
+            {'verdict' in event.entry ? (
+              <p>
+                {verdictNames[event.entry.verdict]} · {event.entry.headCommitId.slice(0, 8)}{' '}
+                {event.entry.dismissedAt !== undefined && m.pull_dismissed()}
+              </p>
+            ) : (
+              event.entry.resourceId && (
+                <p>
+                  {event.entry.resourceId} @ {event.entry.headCommitId?.slice(0, 8)}
+                </p>
+              )
             )}
+            <p className="whitespace-pre-wrap break-words">{event.entry.body}</p>
+            {'verdict' in event.entry &&
+              view.canManage &&
+              request.state === 'open' &&
+              event.entry.dismissedAt === undefined && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-fit"
+                  disabled={disabled}
+                  onClick={() =>
+                    send({ action: 'dismiss-review', ...ref, reviewId: event.entry.id })
+                  }
+                >
+                  {m.pull_dismiss_review()}
+                </Button>
+              )}
           </li>
         ))}
       </ul>
-      {(request.comments ?? []).map((c) => (
-        <div key={c.id} className="ui-panel text-sm">
-          <p>
-            {c.actorId}
-            {c.resourceId ? ' · ' + c.resourceId + ' @ ' + c.headCommitId?.slice(0, 8) : ''}
-          </p>
-          <p className="whitespace-pre-wrap">{c.body}</p>
-        </div>
-      ))}
       {view.canWrite && request.state === 'open' && (
         <>
           <details>
-            <summary>Edit pull request</summary>
+            <summary>{m.pull_edit_btn()}</summary>
             <form
               className="grid gap-2"
               onSubmit={(e) => {
@@ -1625,13 +1667,13 @@ function PullReviewPanel({
               }}
             >
               <Input
-                aria-label="Edit pull request title"
+                aria-label={m.pull_edit_title()}
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
               />
               <Textarea
-                aria-label="Edit pull request description"
+                aria-label={m.pull_edit_description()}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
               />
@@ -1640,16 +1682,16 @@ function PullReviewPanel({
                   checked={draft}
                   onCheckedChange={(checked) => setDraft(checked === true)}
                 />
-                Draft
+                {m.pull_edit_draft()}
               </label>
-              <Button size="sm" variant="default" disabled={disabled}>
-                Save pull request
+              <Button type="submit" size="sm" variant="default" disabled={disabled}>
+                {m.pull_save_btn()}
               </Button>
             </form>
           </details>
           <NameForm
-            label="Reviewer account ID"
-            button="Request review"
+            label={m.pull_reviewer_id()}
+            button={m.pull_request_review()}
             disabled={disabled}
             onSubmit={(reviewerId) => send({ action: 'request-review', ...ref, reviewerId })}
           />
@@ -1661,35 +1703,36 @@ function PullReviewPanel({
             }}
           >
             <label>
-              Review decision
+              {m.pull_decision()}
               <NativeSelect
                 className="w-full max-w-full"
                 value={verdict}
                 onChange={(e) => setVerdict(e.target.value as typeof verdict)}
               >
                 <NativeSelectOption value="approved" disabled={scope.subject === request.authorId}>
-                  Approve
+                  {m.pull_approve()}
                 </NativeSelectOption>
                 <NativeSelectOption
                   value="changes-requested"
                   disabled={scope.subject === request.authorId}
                 >
-                  Request changes
+                  {m.pull_request_changes()}
                 </NativeSelectOption>
-                <NativeSelectOption value="commented">Comment</NativeSelectOption>
+                <NativeSelectOption value="commented">{m.pull_comment()}</NativeSelectOption>
               </NativeSelect>
             </label>
             <Textarea
-              aria-label="Review body"
+              aria-label={m.pull_review_body()}
               value={reviewBody}
               onChange={(e) => setReviewBody(e.target.value)}
             />
             <Button
+              type="submit"
               size="sm"
               variant="default"
               disabled={disabled || (scope.subject === request.authorId && verdict !== 'commented')}
             >
-              Submit review
+              {m.pull_submit()}
             </Button>
           </form>
           <form
@@ -1705,17 +1748,22 @@ function PullReviewPanel({
             }}
           >
             <Input
-              aria-label="Changed document ID (optional)"
+              aria-label={m.pull_changed_doc()}
               value={resource}
               onChange={(e) => setResource(e.target.value)}
             />
             <Textarea
-              aria-label="Pull request comment"
+              aria-label={m.pull_comment_input()}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
             />
-            <Button size="sm" variant="default" disabled={disabled || !comment.trim()}>
-              Add comment
+            <Button
+              type="submit"
+              size="sm"
+              variant="default"
+              disabled={disabled || !comment.trim()}
+            >
+              {m.pull_add_comment()}
             </Button>
           </form>
         </>
@@ -1738,7 +1786,7 @@ function PullReviewPanel({
               })
             }
           >
-            Update source branch
+            {m.pull_update_branch()}
           </Button>
         )}
       {view.canWrite &&
@@ -1761,7 +1809,7 @@ function PullReviewPanel({
               })
             }
           >
-            {request.state === 'closed' ? 'Reopen pull request' : 'Refresh proposal HEADs'}
+            {request.state === 'closed' ? m.pull_reopen() : m.pull_refresh_heads()}
           </Button>
         )}
     </div>
@@ -1813,7 +1861,7 @@ function MetadataPanel({
           </div>
         ))}
       </dl>
-      <p className="text-sm">Template: {metadata.isTemplate ? 'enabled' : 'disabled'}</p>
+      <p className="text-sm">{metadata.isTemplate ? m.template_on() : m.template_off()}</p>
       {view.canManage && (
         <>
           <form
@@ -1831,11 +1879,11 @@ function MetadataPanel({
             }}
           >
             <label className="grid gap-1 text-sm">
-              Topics (comma separated)
+              {m.repo_topics_label()}
               <Input value={topics} onChange={(e) => setTopics(e.target.value)} />
             </label>
-            <Button size="sm" variant="default" className="w-fit" disabled={busy}>
-              Save topics
+            <Button type="submit" size="sm" variant="default" className="w-fit" disabled={busy}>
+              {m.save_repo_topics()}
             </Button>
           </form>
           <form
@@ -1850,16 +1898,17 @@ function MetadataPanel({
             }}
           >
             <label className="grid gap-1 text-sm">
-              Custom properties (name=value, one per line)
+              {m.repo_properties_label()}
               <Textarea value={properties} onChange={(e) => setProperties(e.target.value)} />
             </label>
             <Button
+              type="submit"
               size="sm"
               variant="default"
               className="w-fit"
               disabled={busy || rows.some((p) => !p.name.trim() || !p.value.trim())}
             >
-              Save properties
+              {m.save_repo_properties()}
             </Button>
           </form>
           <Button
@@ -1875,7 +1924,7 @@ function MetadataPanel({
               })
             }
           >
-            {metadata.isTemplate ? 'Disable template' : 'Enable template'}
+            {metadata.isTemplate ? m.template_disable() : m.template_enable()}
           </Button>
           {metadata.isTemplate && head && (
             <form
@@ -1891,16 +1940,19 @@ function MetadataPanel({
               }}
             >
               <label className="grid gap-1 text-sm">
-                New repository name
+                {m.repo_new_name()}
                 <Input required value={name} onChange={(e) => setName(e.target.value)} />
               </label>
-              <Button size="sm" variant="default" disabled={busy || !name.trim()} className="w-fit">
-                Use this template
+              <Button
+                type="submit"
+                size="sm"
+                variant="default"
+                disabled={busy || !name.trim()}
+                className="w-fit"
+              >
+                {m.repo_use_template()}
               </Button>
-              <p className="text-xs text-muted-foreground">
-                Copies only the default branch data into an independent root commit, not issues,
-                members or prior history.
-              </p>
+              <p className="text-xs text-muted-foreground">{m.template_help()}</p>
             </form>
           )}
         </>

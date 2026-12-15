@@ -1,5 +1,5 @@
 import { useCollaborationUpdates } from '../../features/repository/live'
-import { formatDate } from '@/app/i18n/formatting'
+import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import { ListFilter, Megaphone } from 'lucide-react'
@@ -16,7 +16,8 @@ import {
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { ActivityLayout } from '../../layouts/mini-app/activity-layout'
 
-const date = (value: number) => formatDate(value, { dateStyle: 'medium', timeZone: 'Asia/Taipei' })
+const date = (value: number) =>
+  formatDateTime(value, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Taipei' })
 
 type FeedProps = {
   repositoryId?: string
@@ -86,6 +87,7 @@ function RepositoryFeed({
           ))}
         </NativeSelect>
       </label>
+      {!repository && <p role="status">{m.feed_repo_unavailable()}</p>}
       {repository && (
         <AnnouncementCards
           key={JSON.stringify([ownerId, repository.id])}
@@ -127,12 +129,10 @@ function AnnouncementCards({
       </p>
     )
   }
-  const rows = query.data.pages
-    .flatMap((page) => page.rows)
-    .sort((left, right) => right.publishedAt - left.publishedAt)
+  const rows = query.data.rows
   return (
     <div className="grid gap-4">
-      {!rows.length && (
+      {!rows.length && !query.hasNextPage && (
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{m.no_published_announcements()}</EmptyTitle>

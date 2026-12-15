@@ -211,7 +211,7 @@ scopedTest(
       for (const [item, title] of [
         ['個人檔案', '個人檔案'],
         ['儲存庫', '儲存庫'],
-        ['星標', '個人檔案'],
+        ['收藏', '個人檔案'],
         ['程式碼片段', '程式碼片段'],
         ['贊助', '贊助'],
         ['設定', '個人檔案'],
@@ -326,7 +326,7 @@ test('Explore 無搜尋欄，Search 使用單一入口並保留排序、篩選�
   await page.goto(
     '/repositories/' + encodeURIComponent(ownerId) + '/' + repositoryId + '/settings?panel=access',
   )
-  const visibility = page.getByRole('switch', { name: '公開儲存庫名稱' })
+  const visibility = page.getByRole('switch', { name: '儲存庫可見性' })
   await visibility.click()
   await expect(visibility).toBeChecked()
   await features.getByRole('link', { name: '探索', exact: true }).click()

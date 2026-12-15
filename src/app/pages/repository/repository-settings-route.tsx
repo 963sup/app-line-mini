@@ -6,7 +6,7 @@ import {
 } from '../../layouts/repository/repository-navigation-entry'
 import { PublicAddress } from '../account/public-address-navigation'
 import * as m from '@/app/i18n/generated/messages.js'
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { Link as ProfileLink, createFileRoute, redirect } from '@tanstack/react-router'
 import { VersionsPage } from './versions-page'
 import { renderVersionRepository } from './version-navigation'
 import { SlugSettings } from '../../features/account/slug'
@@ -65,17 +65,38 @@ function RoutePage() {
           aria-label={m.repository_settings_nav()}
           className="page-subnav repository-settings-nav"
         >
-          {allowed.map((item) => (
-            <Link
-              key={item}
-              to="."
-              search={{ panel: item === 'general' ? undefined : item }}
-              activeOptions={{ exact: true, explicitUndefined: true }}
-              aria-current={panel === item ? 'page' : undefined}
-            >
-              {panels[item].label()}
-            </Link>
-          ))}
+          {allowed
+            .filter((item) => item === 'general' || item === 'access' || item === 'advanced')
+            .map((item) => (
+              <Link
+                key={item}
+                to="."
+                search={{ panel: item === 'general' ? undefined : item }}
+                activeOptions={{ exact: true, explicitUndefined: true }}
+                aria-current={panel === item ? 'page' : undefined}
+              >
+                {panels[item].label()}
+              </Link>
+            ))}
+          <details open={panel === 'address' || panel === 'geofence' || panel === 'integrations'}>
+            <summary className="cursor-pointer py-2">{m.app_integrations()}</summary>
+            <div className="grid gap-1 pl-3">
+              {allowed
+                .filter(
+                  (item) => item === 'address' || item === 'geofence' || item === 'integrations',
+                )
+                .map((item) => (
+                  <Link
+                    key={item}
+                    to="."
+                    search={{ panel: item }}
+                    aria-current={panel === item ? 'page' : undefined}
+                  >
+                    {panels[item].label()}
+                  </Link>
+                ))}
+            </div>
+          </details>
         </nav>
       )}
       <div
@@ -108,7 +129,18 @@ function RoutePage() {
           {panel === 'access' && (
             <>
               {ownerSettings && <RepositoryVisibility target={repo} />}
-              <NamedAccess {...scope} />
+              <NamedAccess
+                {...scope}
+                renderPerson={(accountId, name) => (
+                  <ProfileLink
+                    to="/profile/$accountId"
+                    params={{ accountId }}
+                    className="font-medium text-primary hover:underline"
+                  >
+                    {name}
+                  </ProfileLink>
+                )}
+              />
               <AccessInvitations {...scope} />
             </>
           )}

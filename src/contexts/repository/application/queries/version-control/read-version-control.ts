@@ -77,7 +77,9 @@ export async function readVersionControl(
       defaultBranch: state?.defaultBranch ?? null,
       branches: state?.branches ?? [],
       commits: state?.commits ?? [],
-      pulls,
+      pulls: pulls.sort(
+        (a, b) => b.request.createdAt - a.request.createdAt || b.request.number - a.request.number,
+      ),
       forks: state ? await tx.forks(input.repositoryId, subject) : [],
     }
   })

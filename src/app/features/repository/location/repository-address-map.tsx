@@ -122,7 +122,12 @@ export function RepositoryAddressMap({
         {m.can_open()}{' '}
         <a
           className="underline"
-          href="https://www.google.com/maps"
+          href={
+            initialAddress || initialCenter
+              ? 'https://www.google.com/maps/search/?api=1&query=' +
+                encodeURIComponent(initialCenter || initialAddress || '')
+              : 'https://www.google.com/maps'
+          }
           target="_blank"
           rel="noreferrer"
         >

@@ -237,8 +237,8 @@ test('profile tabs request only the selected capability on mobile', async ({
   ])
     expect(source(file), file + ' must not be requested on another account overview').toBe(false)
 
-  await page.getByRole('link', { name: '星標', exact: true }).click()
-  await expect(page.getByRole('region', { name: '已加星的儲存庫' })).toBeVisible()
+  await page.getByRole('link', { name: '收藏', exact: true }).click()
+  await expect(page.getByRole('region', { name: '已收藏的儲存庫' })).toBeVisible()
   expect(source('repository-stars.tsx')).toBe(true)
   expect(source('owner-projects.tsx')).toBe(false)
   expect(source('repository-rows.tsx')).toBe(false)

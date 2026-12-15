@@ -20,7 +20,6 @@ export interface OwnerAccountLinks {
   repository: (repositoryId: string, name: string) => ReactNode
   enterpriseOverview: (section: 'organizations' | 'teams', count: number) => ReactNode
   organization: (id: string, name: string) => ReactNode
-  permissions: (group: 'members' | 'owners', current: boolean) => ReactNode
   manageRepository: (ownerId: string, repositoryId: string) => ReactNode
   team: (team: { id: string; name: string }) => ReactNode
 }
@@ -212,8 +211,6 @@ export function OwnerAccountPage({
             ) : (
               <>
                 <TabsTrigger value="overview">{m.overview_nav()}</TabsTrigger>
-                {links.repositories}
-                {links.projects}
                 <TabsTrigger value="teams">{m.teams_nav()}</TabsTrigger>
               </>
             )}
@@ -224,6 +221,12 @@ export function OwnerAccountPage({
             )}
             <TabsTrigger value="settings">{m.settings()}</TabsTrigger>
           </TabsList>
+          {kind === 'Organization' && (
+            <>
+              {links.repositories}
+              {links.projects}
+            </>
+          )}
         </div>
         {kind === 'Organization' && (
           <TabsContent value="overview">
@@ -275,12 +278,6 @@ export function OwnerAccountPage({
         )}
         <TabsContent value="teams">{enterpriseTeamPanel}</TabsContent>
         <TabsContent value="people">
-          {kind === 'Organization' && (
-            <nav aria-label={m.permission_groups_nav()} className="resource-tabs">
-              {links.permissions('members', people !== 'owners')}
-              {links.permissions('owners', people === 'owners')}
-            </nav>
-          )}
           <Tabs
             value={people ?? 'members'}
             onValueChange={(value) => selectTab('people', String(value))}
@@ -289,28 +286,17 @@ export function OwnerAccountPage({
               aria-label={m.people_nav()}
               className="max-w-full flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto"
             >
-              {(kind === 'Enterprise' || people !== 'owners') && (
+              <TabsTrigger value="members">{m.members()}</TabsTrigger>
+              <TabsTrigger value="owners">
+                {kind === 'Enterprise' ? m.administrators_nav() : m.enterprise_owners_nav()}
+              </TabsTrigger>
+              <TabsTrigger value="outside">{m.outside_collaborators_nav()}</TabsTrigger>
+              <TabsTrigger value="invitations">{m.invitations_nav()}</TabsTrigger>
+              {kind === 'Organization' && (
                 <>
-                  <TabsTrigger value="members">{m.members()}</TabsTrigger>
-                  <TabsTrigger value="outside">{m.outside_collaborators_nav()}</TabsTrigger>
-                  <TabsTrigger value="invitations">{m.invitations_nav()}</TabsTrigger>
-                  {kind === 'Organization' && (
-                    <>
-                      <TabsTrigger value="pending">
-                        {m.pending_repository_invitations()}
-                      </TabsTrigger>
-                      <TabsTrigger value="failed">{m.failed_invitations_nav()}</TabsTrigger>
-                    </>
-                  )}
+                  <TabsTrigger value="pending">{m.pending_repository_invitations()}</TabsTrigger>
+                  <TabsTrigger value="failed">{m.failed_invitations_nav()}</TabsTrigger>
                 </>
-              )}
-              {(kind === 'Enterprise' || people === 'owners') && (
-                <TabsTrigger value="owners">
-                  {kind === 'Enterprise' ? m.administrators_nav() : m.enterprise_owners_nav()}
-                </TabsTrigger>
-              )}
-              {kind === 'Enterprise' && (
-                <TabsTrigger value="enterprise-teams">{m.enterprise_teams_nav()}</TabsTrigger>
               )}
             </TabsList>
             {(['outside', 'invitations', 'pending', 'failed'] as const).map((view) => (
@@ -331,9 +317,6 @@ export function OwnerAccountPage({
             <TabsContent value="members">
               <Members subject={miniApp.account.id} accountId={id} />
             </TabsContent>
-            {kind === 'Enterprise' && (
-              <TabsContent value="enterprise-teams">{teamPanel}</TabsContent>
-            )}
           </Tabs>
         </TabsContent>
         <TabsContent value="settings">

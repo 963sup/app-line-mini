@@ -156,6 +156,7 @@ export function RepositoryAddressSettings({
                     {label}
                     <Input
                       autoFocus
+                      autoComplete="street-address"
                       maxLength={512}
                       value={draft.address}
                       disabled={pending || mapOpen}
@@ -217,7 +218,9 @@ export function RepositoryAddressSettings({
               {mapOpen && (
                 <RepositoryAddressMap
                   initialAddress={value}
-                  initialCenter={validCenter ? center : undefined}
+                  initialCenter={
+                    validCenter && (!reusePoint || draft.confirmed) ? center : undefined
+                  }
                   radiusMeters={validRadius ? (radius ?? undefined) : undefined}
                   onSelect={
                     fence

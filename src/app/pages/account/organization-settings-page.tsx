@@ -22,28 +22,9 @@ const settingLabels = {
   'role-assignments': m.role_assignments_nav,
   'repository-roles': m.repository_roles_nav,
   'member-privileges': m.member_privileges_nav,
-  'import-export': m.import_export_nav,
-  'blocked-users': m.blocked_users_nav,
-  'interaction-limits': m.interaction_limits_nav,
-  'code-review-limits': m.code_review_limits_nav,
-  moderators: m.moderators_nav,
 } satisfies Record<OrganizationSetting, () => string>
 
-const groups = [
-  { label: m.organization_roles_nav, entries: ['role-management', 'role-assignments'] },
-  {
-    label: m.moderation_nav,
-    entries: ['blocked-users', 'interaction-limits', 'code-review-limits', 'moderators'],
-  },
-] as const
-
-const unavailable = {
-  'import-export': '目前尚未開放組織資料匯入或匯出。',
-  'blocked-users': '目前尚未開放組織層級的使用者封鎖。',
-  'interaction-limits': '目前尚未開放組織層級的互動限制。',
-  'code-review-limits': '目前尚未開放組織層級的程式碼審查限制。',
-  moderators: '目前尚未開放組織管理員以外的 Moderators 指派。',
-} as const
+const roleEntries = ['role-management', 'role-assignments'] as const
 
 export function OrganizationSettingsPage({
   id,
@@ -74,19 +55,19 @@ export function OrganizationSettingsPage({
     )
   }
 
-  function groupMenu({ label, entries }: (typeof groups)[number]) {
+  function roleMenu() {
     return (
       <NavigationMenuItem>
         <NavigationMenuTrigger
           className={
-            entries.some((entry) => entry === setting) ? 'bg-muted text-foreground' : undefined
+            roleEntries.some((entry) => entry === setting) ? 'bg-muted text-foreground' : undefined
           }
         >
-          {label()}
+          {m.organization_roles_nav()}
         </NavigationMenuTrigger>
         <NavigationMenuContent>
           <ul className="grid min-w-44 gap-0.5">
-            {entries.map((entry) => (
+            {roleEntries.map((entry) => (
               <li key={entry}>{navigationLink(entry, false)}</li>
             ))}
           </ul>
@@ -104,11 +85,9 @@ export function OrganizationSettingsPage({
         <NavigationMenuList className="flex-wrap justify-start gap-1">
           <NavigationMenuItem>{navigationLink('general', true)}</NavigationMenuItem>
           <NavigationMenuItem>{navigationLink('integrations', true)}</NavigationMenuItem>
-          {groupMenu(groups[0])}
+          {roleMenu()}
           <NavigationMenuItem>{navigationLink('repository-roles', true)}</NavigationMenuItem>
           <NavigationMenuItem>{navigationLink('member-privileges', true)}</NavigationMenuItem>
-          <NavigationMenuItem>{navigationLink('import-export', true)}</NavigationMenuItem>
-          {groupMenu(groups[1])}
         </NavigationMenuList>
       </NavigationMenu>
       <section
@@ -145,14 +124,12 @@ export function OrganizationSettingsPage({
               <Members accountId={id} subject={subject} />
             </section>
           </>
-        ) : setting === 'repository-roles' || setting === 'member-privileges' ? (
+        ) : (
           <OrganizationRepositoryAccess
             id={id}
             subject={subject}
             section={setting === 'repository-roles' ? 'roles' : 'base'}
           />
-        ) : (
-          <p className="text-sm text-muted-foreground">{unavailable[setting]}</p>
         )}
       </section>
     </div>

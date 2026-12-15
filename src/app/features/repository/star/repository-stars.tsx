@@ -95,9 +95,9 @@ export function StarToggle({
         <Star aria-hidden="true" className={starred ? 'fill-current' : undefined} />
         {count === undefined ? (
           starred ? (
-            'Starred'
+            m.unstar_zh()
           ) : (
-            'Star'
+            m.star_zh()
           )
         ) : (
           <span className={compact ? 'sr-only sm:not-sr-only' : undefined}>

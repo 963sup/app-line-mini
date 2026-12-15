@@ -7,6 +7,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import { Avatar, AvatarFallback, AvatarImage } from '@/shadcn/components/ui/avatar'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
+import type { Access } from './named-access-query'
 import { repositoryAccessOptions } from './named-access-query'
 
 export function RepositoryPeople({
@@ -20,14 +21,35 @@ export function RepositoryPeople({
   repositoryId: string
   renderPerson: (uid: string, name: string) => ReactNode
 }) {
+  const access = useQuery(repositoryAccessOptions(subject, ownerId, repositoryId))
+  if (access.isError) return <p role="alert">{failureText(access.error)}</p>
+  if (access.isPending) return <p role="status">{navMsg.insight_loading_people()}</p>
+  return <RepositoryPeopleList data={access.data} renderPerson={renderPerson} />
+}
+
+/** Share the authorized roster. Only access settings supplies a grant action. */
+export function RepositoryPeopleList({
+  data,
+  renderPerson,
+  renderAction,
+}: {
+  data: Access
+  renderPerson: (uid: string, name: string) => ReactNode
+  renderAction?: (uid: string) => ReactNode
+}) {
   const [search, setSearch] = useState('')
   const [outsideOnly, setOutsideOnly] = useState(false)
-  const access = useQuery(repositoryAccessOptions(subject, ownerId, repositoryId))
+  const sourceLabels = {
+    owner: navMsg.repo_owner_source(),
+    direct: navMsg.repo_direct_source(),
+    base: navMsg.repo_base_source(),
+    team: navMsg.teams_nav(),
+  }
+  const roles = repositoryRoleLabels()
   const needle = search.trim().toLowerCase()
-  const outside = new Set(access.data?.outsideCollaborators)
-  const people = (access.data?.effectiveAccess ?? []).filter(
-    ({ uid, displayName }) =>
-      (!outsideOnly || outside.has(uid)) &&
+  const people = data.effectiveAccess.filter(
+    ({ uid, displayName, outsideCollaborator }) =>
+      (!outsideOnly || outsideCollaborator) &&
       (uid.toLowerCase().includes(needle) || displayName?.toLowerCase().includes(needle)),
   )
 
@@ -71,43 +93,61 @@ export function RepositoryPeople({
           </Button>
         </div>
       </div>
-      {access.isError ? (
-        <p role="alert">{failureText(access.error)}</p>
-      ) : access.isPending ? (
-        <p role="status">{navMsg.insight_loading_people()}</p>
-      ) : (
-        <div className="resource-list overflow-hidden">
-          <p
-            aria-live="polite"
-            className="border-b bg-muted/45 px-4 py-3 text-sm text-muted-foreground"
-          >
-            {needle || outsideOnly
-              ? navMsg.insight_people_matched({ count: people.length })
-              : navMsg.insight_people_count({ count: people.length })}
-          </p>
-          {people.length ? (
-            <ul aria-label={navMsg.insight_people_access()}>
-              {people.map(({ uid, role, displayName, avatarUrl }) => {
-                const name = displayName || uid
-                return (
-                  <li key={uid} className="resource-list-row flex items-center gap-3">
-                    <Avatar size="lg">
-                      {avatarUrl && (
-                        <AvatarImage src={avatarUrl} alt="" referrerPolicy="no-referrer" />
-                      )}
-                      <AvatarFallback>{Array.from(name)[0]?.toUpperCase()}</AvatarFallback>
-                    </Avatar>
-                    <span className="min-w-0 flex-1 break-words">{renderPerson(uid, name)}</span>
-                    <span className="text-sm text-muted-foreground capitalize">{role}</span>
-                  </li>
-                )
-              })}
-            </ul>
-          ) : (
-            <p className="px-4 py-3 text-sm text-muted-foreground">{navMsg.insight_no_people()}</p>
-          )}
-        </div>
-      )}
+      <div className="resource-list overflow-hidden">
+        <p
+          aria-live="polite"
+          className="border-b bg-muted/45 px-4 py-3 text-sm text-muted-foreground"
+        >
+          {needle || outsideOnly
+            ? navMsg.insight_people_matched({ count: people.length })
+            : navMsg.insight_people_count({ count: people.length })}
+        </p>
+        {people.length ? (
+          <ul aria-label={navMsg.insight_people_access()}>
+            {people.map(({ uid, role, displayName, avatarUrl, sources, outsideCollaborator }) => {
+              const name = displayName || uid
+              return (
+                <li key={uid} className="resource-list-row flex flex-wrap items-center gap-3">
+                  <Avatar size="lg">
+                    {avatarUrl && (
+                      <AvatarImage src={avatarUrl} alt="" referrerPolicy="no-referrer" />
+                    )}
+                    <AvatarFallback>{Array.from(name)[0]?.toUpperCase()}</AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1 basis-32 break-words">
+                    {renderPerson(uid, name)}
+                    <p className="text-sm text-muted-foreground">
+                      {outsideCollaborator && navMsg.outside_collaborators_nav() + ' · '}
+                      {sources
+                        .map((source) =>
+                          source.teamId
+                            ? (data.teams.find((team) => team.id === source.teamId)?.name ??
+                              source.teamId)
+                            : sourceLabels[source.source],
+                        )
+                        .join('、')}
+                    </p>
+                  </div>
+                  <span className="text-sm text-muted-foreground capitalize">{roles[role]}</span>
+                  {renderAction?.(uid)}
+                </li>
+              )
+            })}
+          </ul>
+        ) : (
+          <p className="px-4 py-3 text-sm text-muted-foreground">{navMsg.insight_no_people()}</p>
+        )}
+      </div>
     </div>
   )
+}
+
+export function repositoryRoleLabels() {
+  return {
+    read: navMsg.repo_role_read(),
+    triage: navMsg.repo_role_triage(),
+    write: navMsg.repo_role_write(),
+    maintain: navMsg.repo_role_maintain(),
+    admin: navMsg.repo_role_admin(),
+  }
 }

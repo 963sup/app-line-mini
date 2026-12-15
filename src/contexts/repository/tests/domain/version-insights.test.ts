@@ -135,6 +135,18 @@ void test('weekly version insights count reachable facts, not other branch heads
     c.committedAt,
     new Map(commits.map((commit) => [commit.id, commit])),
   )!.pullRequest
+  const second = { ...pull, id: 'pr2', number: 2 }
+  for (const ordering of [
+    [pull, second],
+    [second, pull],
+  ])
+    assert.deepEqual(
+      summarizeVersionPulse([], ordering, root, {
+        from: b.committedAt,
+        until: period.until,
+      }).activity.map((e) => e.pull.number),
+      [2, 1],
+    )
   const { activity, ...counts } = summarizeVersionPulse(
     [...commits, { ...c, id: 'copy', repositoryId: 'fork' }],
     [merged, { ...merged, repositoryId: 'fork' }],

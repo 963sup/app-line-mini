@@ -3,18 +3,21 @@ import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
 import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/client.ts'
 import { repositoryKeys } from '../query-keys'
 
-type Access = {
+export type Access = {
   version: number
   effectiveAccess: Array<{
     uid: string
     displayName?: string
     avatarUrl?: string
     role: RepositoryRole
-    sources: Array<{ source: string; teamId?: string; role: RepositoryRole }>
+    outsideCollaborator: boolean
+    sources: Array<{
+      source: 'owner' | 'direct' | 'base' | 'team'
+      teamId?: string
+      role: RepositoryRole
+    }>
   }>
-  outsideCollaborators: Array<string>
   directRoles: Array<{ uid: string; role: RepositoryRole }>
-  owners: Array<string>
   alsoHasAccess: Array<string>
   directReaders: Array<string>
   teams: Array<{ id: string; name: string; role: RepositoryRole }>

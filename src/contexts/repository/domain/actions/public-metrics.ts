@@ -28,7 +28,10 @@ export function publicMetrics(
             .map((at) => ({ id: run.trigger.id, workflow: run.workflow, at }))
         : [],
     )
-    .sort((a, b) => b.at.queuedAt - a.at.queuedAt)
+    .sort(
+      (a, b) =>
+        b.at.queuedAt - a.at.queuedAt || a.id.localeCompare(b.id) || b.at.number - a.at.number,
+    )
   const distinct = new Set<string>(),
     retried = new Set<string>()
   let elapsed = 0,

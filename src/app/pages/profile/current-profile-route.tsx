@@ -32,16 +32,20 @@ function RoutePage() {
         overviewLinks: profileRepositoryLinks,
         navigation: (
           <>
-            <Link to="/profile" search={{ tab: 'overview' }}>
+            <Link
+              to="/profile"
+              aria-current={!tab || tab === 'overview' ? 'page' : undefined}
+              search={{ workspace, team, tab: 'overview' }}
+            >
               {msg.overview_nav()}
             </Link>
-            <Link to="/profile" search={{ tab: 'repositories' }}>
+            <Link to="/profile" search={{ workspace, team, tab: 'repositories' }}>
               {msg.repositories()}
             </Link>
-            <Link to="/profile" search={{ tab: 'projects' }}>
+            <Link to="/profile" search={{ workspace, team, tab: 'projects' }}>
               {msg.projects_nav()}
             </Link>
-            <Link to="/profile" search={{ tab: 'stars' }}>
+            <Link to="/profile" search={{ workspace, team, tab: 'stars' }}>
               {msg.stars()}
             </Link>
             <Link to="/gists">{msg.gists()}</Link>
@@ -70,12 +74,12 @@ function RoutePage() {
           </nav>
         ),
         achievementsLink: (
-          <Link to="/profile" search={{ tab: 'achievements' }}>
+          <Link to="/profile" search={{ workspace, team, tab: 'achievements' }}>
             {msg.achievements()}
           </Link>
         ),
         renderFollowTab: (list, count) => (
-          <Link to="/profile" search={{ tab: list }}>
+          <Link to="/profile" search={{ workspace, team, tab: list }}>
             {list === 'following' ? msg.following_list() : msg.followers()} {count}
           </Link>
         ),

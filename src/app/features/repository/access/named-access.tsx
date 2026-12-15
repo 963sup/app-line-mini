@@ -6,6 +6,8 @@ import { isRepositoryRole, repositoryRoles } from '../../../../contexts/iam/cont
 import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
 import { RepositoryAccessSettings } from './repository-access'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
+import { RepositoryPeopleList, repositoryRoleLabels } from './repository-people'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/client.ts'
 import { failureText } from '@/app/feedback/failure-text'
@@ -16,7 +18,9 @@ export function NamedAccess({
   repositoryId,
   subject,
   archived,
+  renderPerson,
 }: {
+  renderPerson: (uid: string, name: string) => ReactNode
   ownerId: string
   repositoryId: string
   subject: string
@@ -28,81 +32,48 @@ export function NamedAccess({
   const options = repositoryAccessOptions(subject, ownerId, repositoryId)
   const { queryKey } = options
   const access = useQuery(options)
-  const [showPeople, setShowPeople] = useState(false)
-  const people = useQuery<{ watchers: Array<string>; stargazers: Array<string> }>({
-    queryKey: [...queryKey, 'people'],
-    enabled: showPeople,
-    queryFn: () => submitAccess({ action: 'inspect-people', ownerId, repositoryId }),
-  })
   const change = useMutation({
     mutationFn: (command: NamedAccessCommand) => submitAccess(command),
     onSuccess: () => setUid(''),
     onSettled: () => client.invalidateQueries({ queryKey }),
   })
   const data = access.data
+  const roleLabels = repositoryRoleLabels()
   return (
-    <section aria-label="Manage access">
+    <section className="grid gap-3" aria-label={m.repository_access_nav()}>
+      {access.isPending && <p role="status">{m.loading()}</p>}
       <h3>
         {ownerId.startsWith('organization:') ? m.collaborators_teams_nav() : m.collaborators_nav()}
       </h3>
       {access.isError && <p role="alert">{failureText(access.error)}</p>}
       {data && (
         <>
-          <details>
-            <summary>
-              {m.effective_collaborator_count({ count: data.effectiveAccess.length })}
-            </summary>
-            {data.effectiveAccess.map(({ uid: itemUid, role: itemRole, sources }) => (
-              <p key={itemUid}>
-                {itemUid} · {itemRole}（
-                {sources
-                  .map((source) => (source.teamId ?? source.source) + ' · ' + source.role)
-                  .join('、')}
-                ）
-              </p>
-            ))}
-          </details>
-          <p>
-            {m.outside_collaborators_list({
-              names: data.outsideCollaborators.join('、') || m.none(),
-            })}
-          </p>
-          {data.directRoles.map((grant) => (
-            <p key={grant.uid}>
-              {grant.uid} · {grant.role}{' '}
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={change.isPending}
-                onClick={() =>
-                  change.mutate({
-                    action: 'set-role',
-                    ownerId,
-                    repositoryId,
-                    uid: grant.uid,
-                    role: null,
-                    version: data.version,
-                  })
-                }
-              >
-                {m.remove_collaborator_grant()}
-              </Button>
-            </p>
-          ))}
-          <details onToggle={(event) => setShowPeople(event.currentTarget.open)}>
-            <summary>{m.watch_star_lists()}</summary>
-            {people.isError ? (
-              <p role="alert">{failureText(people.error)}</p>
-            ) : people.data ? (
-              <>
-                <p>Watcher · {people.data.watchers.join('、') || m.none()}</p>
-                <p>Stargazer · {people.data.stargazers.join('、') || m.none()}</p>
-              </>
-            ) : (
-              <p>{m.loading()}</p>
-            )}
-          </details>
-          <h4>Direct access</h4>
+          <RepositoryPeopleList
+            data={data}
+            renderPerson={renderPerson}
+            renderAction={(memberId) =>
+              data.directRoles.some((grant) => grant.uid === memberId) && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={change.isPending}
+                  onClick={() =>
+                    change.mutate({
+                      action: 'set-role',
+                      ownerId,
+                      repositoryId,
+                      uid: memberId,
+                      role: null,
+                      version: data.version,
+                    })
+                  }
+                >
+                  {m.remove_collaborator_grant()}
+                </Button>
+              )
+            }
+          />
+          {data.directReaders.length > 0 && <h4>{m.summary_view()}</h4>}
           <ul>
             {data.directReaders.map((reader) => (
               <li key={reader}>
@@ -130,6 +101,7 @@ export function NamedAccess({
           </ul>
           {!archived && (
             <form
+              className="grid max-w-xl gap-3"
               onSubmit={(e) => {
                 e.preventDefault()
                 change.mutate({
@@ -156,9 +128,12 @@ export function NamedAccess({
                   }
                 >
                   <NativeSelectOption value="summary">{m.summary_view()}</NativeSelectOption>
-                  {(ownerId.startsWith('organization:') ? repositoryRoles : ['write']).map((r) => (
+                  {(ownerId.startsWith('organization:')
+                    ? repositoryRoles
+                    : (['write'] as const)
+                  ).map((r) => (
                     <NativeSelectOption key={r} value={r}>
-                      {r}
+                      {roleLabels[r]}
                     </NativeSelectOption>
                   ))}
                 </NativeSelect>
@@ -175,10 +150,10 @@ export function NamedAccess({
           )}
           {data.basePermission && (
             <>
-              <h4>Organization access</h4>
+              <h4>{m.organization_permissions_nav()}</h4>
               <p>{m.base_permission_value({ permission: data.basePermission })}</p>
-              <p>Owners · {data.owners.join('、')}</p>
-              <h4>Team access</h4>
+
+              <h4>{m.teams_nav()}</h4>
               <RepositoryAccessSettings
                 subject={subject}
                 organizationId={ownerId}

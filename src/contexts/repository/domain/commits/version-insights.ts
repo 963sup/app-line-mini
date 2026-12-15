@@ -151,7 +151,10 @@ export function summarizeVersionHistory(
     authors.set(author.id, author)
   }
   return {
-    entries: entries.sort((a, b) => b.commit.committedAt - a.commit.committedAt),
+    entries: entries.sort(
+      (a, b) =>
+        b.commit.committedAt - a.commit.committedAt || a.commit.id.localeCompare(b.commit.id),
+    ),
     lineTotals,
     documents: entries.reduce(
       (sum, { changes }) => ({
@@ -258,6 +261,8 @@ export function summarizeVersionPulse(
   )
   const activity: Array<{ pull: PullRequest; at: number; kind: 'opened' | 'merged' | 'closed' }> =
     []
+  // For simultaneous events, show the resulting state before the event that opened the pull.
+  const priority = { opened: 0, closed: 1, merged: 2 }
   const counts = { opened: 0, merged: 0, closed: 0 }
   for (const pull of pulls) {
     if (pull.repositoryId !== repositoryId) continue
@@ -275,6 +280,8 @@ export function summarizeVersionPulse(
     commits: new Set(own.map((commit) => commit.id)).size,
     contributors: new Set(own.map((commit) => commit.authorId)).size,
     ...counts,
-    activity: activity.sort((a, b) => b.at - a.at),
+    activity: activity.sort(
+      (a, b) => b.at - a.at || b.pull.number - a.pull.number || priority[b.kind] - priority[a.kind],
+    ),
   }
 }

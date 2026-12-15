@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
-import { repositoryKeys } from '../query-keys'
+import { browseScope, repositoryKeys } from '../query-keys'
 import { writeRepository } from './repository-queries'
 import type { RepositoryDirectoryEntry, RepositoryEdit } from './repository-queries'
 
@@ -40,6 +40,9 @@ export function RepositoryEditForm(props: {
     onSuccess: async () => {
       await Promise.all([
         refresh(),
+        ...(edit.action === 'rename'
+          ? [client.invalidateQueries({ queryKey: browseScope(subject) })]
+          : []),
         client.invalidateQueries({ queryKey: repositoryKeys.access(subject, ownerId) }),
       ])
       onClose()

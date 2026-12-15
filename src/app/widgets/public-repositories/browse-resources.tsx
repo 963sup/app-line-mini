@@ -20,7 +20,17 @@ export function BrowseResources({
   const repositories = query.data?.pages.flatMap((page) => page.repositories) ?? []
   return (
     <section aria-label={m.public_repository()} className="grid gap-3">
-      <h2 className="text-lg font-semibold">{m.public_repository()}</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-lg font-semibold">{m.public_repository()}</h2>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={query.isFetching}
+          onClick={() => void query.refetch()}
+        >
+          {m.refresh_catalog()}
+        </Button>
+      </div>
       {repositories.length > 0 && (
         <ul className="resource-list">
           {repositories.map((hit) => (

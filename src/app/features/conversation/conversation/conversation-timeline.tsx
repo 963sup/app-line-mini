@@ -9,7 +9,11 @@ import { Button } from '@/shadcn/components/ui/button'
 export function ConversationTimeline({ subject }: { subject: string }) {
   const query = useConfirmedItems(subject)
   const rows = [...(query.data?.items ?? [])].sort(
-    (a, b) => day(b).localeCompare(day(a)) || b.at - a.at,
+    (a, b) =>
+      day(b).localeCompare(day(a)) ||
+      b.at - a.at ||
+      a.sourceId.localeCompare(b.sourceId) ||
+      a.itemId.localeCompare(b.itemId),
   )
   return (
     <section className="grid min-w-0 gap-3">
@@ -27,7 +31,10 @@ export function ConversationTimeline({ subject }: { subject: string }) {
       ) : rows.length ? (
         <ol className="grid min-w-0 gap-3 border-s ps-4">
           {rows.map((row) => (
-            <li key={row.sourceId} className="grid min-w-0 gap-1 wrap-anywhere">
+            <li
+              key={JSON.stringify([row.repositoryId, row.sourceId, row.itemId])}
+              className="grid min-w-0 gap-1 wrap-anywhere"
+            >
               <span className="text-xs text-muted-foreground">
                 {('date' in row.item && row.item.date === null) ||
                 (row.item.kind === 'task' && !('date' in row.item)) ? (

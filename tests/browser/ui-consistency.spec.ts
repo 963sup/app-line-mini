@@ -85,7 +85,8 @@ test('Fork 與 Finance、Points、Dashboard、Profile、Repository Location 共�
 
   const repositoryPath = fork.slice(0, -'/fork'.length)
   await page.goto(repositoryPath + '/pulls')
-  const draft = page.getByRole('checkbox', { name: 'Draft pull request' })
+  await page.getByText('新增合併請求', { exact: true }).click()
+  const draft = page.getByRole('checkbox', { name: '建立草稿' })
   await expect(draft).toHaveAttribute('data-slot', 'checkbox')
   await draft.focus()
   await expect(draft).toBeFocused()

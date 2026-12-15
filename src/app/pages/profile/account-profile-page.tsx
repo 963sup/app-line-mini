@@ -11,6 +11,7 @@ export function AccountProfilePage({
   accountId,
   tab,
   overviewLinks,
+  overviewLink,
   starsLink,
   gistsLink,
   stars,
@@ -20,6 +21,7 @@ export function AccountProfilePage({
   accountId: string
   tab?: string
   overviewLinks: ProfileRepositoryLinks
+  overviewLink: ReactNode
   starsLink: ReactNode
   gistsLink: ReactNode
   stars: Pick<ComponentProps<typeof ProfileStars>, 'filters' | 'onFilter' | 'renderLink'>
@@ -34,6 +36,11 @@ export function AccountProfilePage({
   return (
     <>
       <h1>{m.profile()}</h1>
+      <nav className="resource-tabs" aria-label={m.personal_resources()}>
+        {overviewLink}
+        {starsLink}
+        {gistsLink}
+      </nav>
       {(!tab || tab === 'overview') && (
         <ProfileRepositoryOverview
           subject={session.account.id}
@@ -41,10 +48,6 @@ export function AccountProfilePage({
           links={overviewLinks}
         />
       )}
-      <nav className="flex gap-3" aria-label={m.personal_resources()}>
-        {starsLink}
-        {gistsLink}
-      </nav>
       {tab === 'stars' && (
         <Suspense fallback={<p role="status">{m.loading_stars()}</p>}>
           <ProfileStars

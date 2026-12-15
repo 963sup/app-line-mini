@@ -215,6 +215,19 @@ void test('public attempts separate cancellation, retry identity and unknown tim
       },
     ],
   }
+  const simultaneous = {
+    ...run,
+    attempts: run.attempts.map((at) => ({ ...at, queuedAt: now - 100 })),
+  }
+  const earlierId = { ...simultaneous, trigger: { ...run.trigger, id: 'a' } }
+  for (const input of [
+    [simultaneous, earlierId],
+    [earlierId, simultaneous],
+  ])
+    assert.deepEqual(
+      publicMetrics(input, now, 7).entries.map(({ id, at }) => id + at.number),
+      ['a3', 'a2', 'a1', 'r3', 'r2', 'r1'],
+    )
   const stats = publicMetrics([run], now, 7)
   assert.equal(stats.runs, 1)
   assert.equal(stats.retries, 1)

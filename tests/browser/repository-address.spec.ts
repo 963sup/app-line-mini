@@ -16,16 +16,18 @@ test('Repository 地址可修改與清除；公開摘要只顯示名稱', async 
   const tabs = page.getByRole('navigation', { name: '儲存庫設定' })
   const addressTab = tabs.getByRole('link', { name: '地址與座標', exact: true })
   await expect(page.getByRole('button', { name: '新增地址' })).toHaveCount(0)
+  await expect(tabs.getByRole('link')).toHaveText(['一般', '存取權限', '進階管理'])
+  await tabs.getByText('應用程式整合').click()
   await expect(tabs.getByRole('link')).toHaveText([
     '一般',
     '存取權限',
+    '進階管理',
     '地址與座標',
     '打卡圍籬',
     'LINE 群組',
-    '進階管理',
   ])
-  const metadata = page.getByText('儲存庫中繼資料', { exact: true })
-  const topics = page.getByLabel('Topics (comma separated)')
+  const metadata = page.getByText('主題、屬性與範本', { exact: true })
+  const topics = page.getByLabel('主題（以逗號分隔）')
   await expect(topics).toHaveCount(0)
   await metadata.click()
   await topics.fill('draft')
@@ -33,6 +35,17 @@ test('Repository 地址可修改與清除；公開摘要只顯示名稱', async 
   await expect(topics).toBeHidden()
   await metadata.click()
   await expect(topics).toHaveValue('draft')
+  await page.getByRole('button', { name: '儲存主題' }).click()
+  await expect(page.getByText('draft', { exact: true })).toBeVisible()
+  const properties = page.getByLabel('自訂屬性（每行填寫一組名稱=值）')
+  await properties.fill('stage=ready')
+  await page.getByRole('button', { name: '儲存屬性' }).click()
+  await expect(page.locator('dd').filter({ hasText: 'ready' })).toBeVisible()
+  await page.reload()
+  await metadata.click()
+  await expect(topics).toHaveValue('draft')
+  await expect(properties).toHaveValue('stage=ready')
+  await tabs.getByText('應用程式整合').click()
   await tabs.getByRole('link', { name: '打卡圍籬', exact: true }).click()
   await expect(page.getByRole('button', { name: '編輯圍籬' })).toBeDisabled()
   await addressTab.click()
@@ -51,7 +64,7 @@ test('Repository 地址可修改與清除；公開摘要只顯示名稱', async 
   await page.getByRole('button', { name: '儲存地址' }).click()
   await expect(page.getByText('地址：新竹市東區光復路 2 號', { exact: true })).toBeVisible()
   await tabs.getByRole('link', { name: '存取權限' }).click()
-  await page.getByRole('switch', { name: '公開儲存庫名稱' }).click()
+  await page.getByRole('switch', { name: '儲存庫可見性' }).click()
   await expect
     .poll(
       async () =>
@@ -74,6 +87,7 @@ test('Repository 地址可修改與清除；公開摘要只顯示名稱', async 
       })
     ).status(),
   ).toBe(400)
+  await tabs.getByText('應用程式整合').click()
   await addressTab.click()
   await page.getByRole('button', { name: '編輯地址' }).click()
   await input.fill('')

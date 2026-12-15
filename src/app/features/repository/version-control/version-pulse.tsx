@@ -11,7 +11,7 @@ import {
 import type { VersionScope } from '../../../../contexts/repository/contracts/client.ts'
 import { useVersions } from './version-queries'
 import { InsightChart } from '../insights/insight-chart'
-import { formatNumber } from '@/app/i18n/formatting'
+import { formatDateTime, formatNumber } from '@/app/i18n/formatting'
 import { failureText } from '@/app/feedback/failure-text'
 
 /** Compose the authorized version projection with the existing issue Pulse period. */
@@ -171,11 +171,15 @@ export function VersionPulse({
           {m.pulse_pr_events()} · {activity.length}
         </summary>
         <ul className="divide-y">
-          {activity.map(({ pull: p, kind, at }, index) => (
-            <li key={index} className="grid gap-1 py-2 break-words text-sm">
+          {activity.map(({ pull: p, kind, at }) => (
+            <li
+              key={JSON.stringify([p.id, kind, at])}
+              className="grid gap-1 py-2 break-words text-sm"
+            >
               {renderPull(p.number, p.title)}
               <span className="text-muted-foreground">
-                {labels[kind]} · {new Date(at).toISOString().slice(0, 10)}
+                {labels[kind]} ·{' '}
+                <time dateTime={new Date(at).toISOString()}>{formatDateTime(at)}</time>
               </span>
             </li>
           ))}

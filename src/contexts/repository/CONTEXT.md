@@ -32,7 +32,7 @@ Repository 相關資源的交付狀態與新增能力驗收見[Repository 資源
 
 [所有權移轉](application/commands/repository/transfer-repository.ts)要求操作者同時管理來源與目的所有者帳戶。保留來源身分、檔案版本及 Project Item，移轉後由新所有者決定是否重新公開。
 
-Actions 清單與詳情共用 Workflow Run 查詢。正式網址以 Owner 及庫 ID 定位；清單接受 Workflow 篩選，詳情以 Run ID 定位。在同一交易驗證來源庫的歸屬與讀取權。HTTP 接入解析資源與篩選並驗證 Session，Composition 注入 Firestore 讀取 Port，查詢依來源庫讀取權返回結果。UI 以登入主體、Owner、Repository 及 Run 或 Workflow 篩選定位快取。工作區收到存取變更時，以同一登入主體及 Owner 範圍刷新或重設。[HTTP Adapter](../../routes/api/handlers/repository/actions/repository-runs.http.server.ts) · [查詢](application/queries/actions/read-action-runs.ts) · [Query Key](../../app/features/repository/query-keys.ts)
+Actions 預設列出執行紀錄。選擇工作流程後才顯示觸發條件，只有具執行權限且流程已啟用時才讀取分支。清單與詳情共用 Workflow Run 查詢。正式網址以 Owner 及庫 ID 定位；清單接受 Workflow 篩選，詳情以 Run ID 定位。在同一交易驗證來源庫的歸屬與讀取權。HTTP 接入解析資源與篩選並驗證 Session，Composition 注入 Firestore 讀取 Port，查詢依來源庫讀取權返回結果。UI 以登入主體、Owner、Repository 及 Run 或 Workflow 篩選定位快取。工作區收到存取變更時，以同一登入主體及 Owner 範圍刷新或重設。[HTTP Adapter](../../routes/api/handlers/repository/actions/repository-runs.http.server.ts) · [查詢](application/queries/actions/read-action-runs.ts) · [Query Key](../../app/features/repository/query-keys.ts)
 
 Insights 的七天用量依當下讀取權與可見流程目錄計算同庫 Run 數。目錄為空時顯示「目前沒有開放的業務工作流程」。Issues 的五種清單投影沿用議題讀取結果；清單與詳情共享操作授權。 [用量契約](contracts/operations/actions/read-actions-usage.contract.ts) · [Issues 視圖](application/queries/issue/select-issue-view.ts)
 
@@ -58,13 +58,13 @@ Issue 可有本文及獨立留言。具完整來源庫讀權者可在未封存�
 
 Issue 本文及留言每次最多解析二十個不同提及帳戶。來源交易確認可見性。Pulse 使用 UTC 日界，重關可增加事件數，同一 Issue 只計一次。[領域實作](domain/issue/mentions.ts) · [相關構件](domain/pulse/pulse.ts) · [交易與驗收](ports.md)
 
-## 星標契約
+## 收藏契約
 
-- **MUST** 星標是 User 對 Repository 的關係，以穩定的 `userId` 與 `repositoryId` 識別。同一組關係至多有一筆有效星標。加星、取消星由 Repository 用例處理，重送與並行寫入須維持唯一性。
-- **MUST** 寫入時以可信身分取得操作者，並檢查目標 Repository 的存取權。星標不授予資源存取權。
-- **MUST** Repository 提供星標狀態、星數與個人的星標儲存庫清單。清單、摘要與相關計數須遵守目前的來源授權，避免揭露不可讀的儲存庫。
+- **MUST** 收藏是 User 對 Repository 的關係，以穩定的 `userId` 與 `repositoryId` 識別。同一組關係至多有一筆有效收藏。收藏與取消收藏由 Repository 用例處理，重送與並行寫入須維持唯一性。
+- **MUST** 寫入時以可信身分取得操作者，並檢查目標 Repository 的存取權。收藏不授予資源存取權。
+- **MUST** Repository 提供收藏狀態、收藏數與個人的收藏儲存庫清單。清單、摘要與相關計數須遵守目前的來源授權，避免揭露不可讀的儲存庫。
 
-- **MUST** Profile 熱門儲存庫依頁面主人擁有、查閱者可列出的庫排名，按收到的星數遞減，同分按名稱與穩定 ID 排序，最多六筆。僅可讀摘要的庫只揭露名稱，不揭露星數；可見名單沒有可顯示的正星數時，標題使用 Repositories。[星標驗收](tests/integration/star/set-star.test.ts)
+- **MUST** Profile 熱門儲存庫依頁面主人擁有、查閱者可列出的庫排名，按收到的收藏數遞減，同分按名稱與穩定 ID 排序，最多六筆。僅可讀摘要的庫只揭露名稱，不揭露收藏數；可見名單中沒有可顯示的收藏數大於零時，標題使用 Repositories。[收藏驗收](tests/integration/star/set-star.test.ts)
 
 [GitHub Stars](https://docs.github.com/en/get-started/exploring-projects-on-github/saving-repositories-with-stars)
 
@@ -72,7 +72,7 @@ Issue 本文及留言每次最多解析二十個不同提及帳戶。來源交�
 
 Repository 以 Issue 的建立者與伺服器建立時間計算一次建立貢獻，涵蓋該人在其他所有者的庫建立的 Issue。缺少建立資料的舊 Issue 不計。過去一年與指定曆年都按 UTC 日界統計；年度總數、每日格子、月份摘要與明細依查閱者當前的 Issue 讀取權過濾。公開容器摘要或具名摘要權限不授予 Issue 活動讀取權。[查詢與撤權驗收](tests/integration/contribution/read-contributions.test.ts)
 
-Repository 可保存一個選填地址。管理者在「設定 → 地址與座標」儲存、替換或清除地址，可輸入文字或由地圖選取經緯度，確認後才儲存；封存後唯讀。已授權的儲存庫頁面可顯示地址，包含直接授權的讀者。移轉時地址隨穩定 Repository ID 保留。公開摘要仍只回傳名稱。缺少地址的舊文件無須遷移。[地址規則](domain/location/address.ts) · [操作驗收](../../../tests/browser/repository-address.spec.ts)
+Repository 可保存一個選填地址。管理者在「設定 → 應用程式整合 → 地址與座標」儲存、替換或清除地址，可輸入文字或由地圖選取經緯度，確認後才儲存；封存後唯讀。已授權的儲存庫頁面可顯示地址，包含直接授權的讀者。移轉時地址隨穩定 Repository ID 保留。公開摘要仍只回傳名稱。缺少地址的舊文件無須遷移。[地址規則](domain/location/address.ts) · [操作驗收](../../../tests/browser/repository-address.spec.ts)
 
 ### Repository Location
 
@@ -86,9 +86,11 @@ Repository 的單一地址可啟用物理圍籬。地址文字與圍籬中心分
 
 Issue 的 HTTP 資源以 Owner 與 Repository ID 定位，以庫內編號讀取單筆、留言、關閉與重開。建立與留言沿用請求識別，狀態切換沿用版本檢查，所有操作使用原有 Repository 存取政策。[API 路由](../../routes/api/README.md) · [瀏覽器驗收](../../../tests/e2e/repository-issues.spec.ts) 應用內清單、詳情與寫入沿用現行具名入口及來源授權。HTTP 依資源定位、查詢與命令順序接入。詳情在來源交易內按 Repository ID 與 Issue Number 查找，對當前可讀的來源關係才投影摘要。[查詢契約](contracts/operations/issue/issue-resource.ts) · [命令契約](contracts/operations/issue/manage-issue.input.ts)
 
-### 個人星標清單
+### 個人收藏清單
 
-Repository 擁有私人清單名稱，同名建立可安全重送。分類記錄在操作者既有的星標關係上。取消星標會同步移除該關係的分類，刪除帳戶會清理其清單。瀏覽其他人的 Stars 時，依觀看者授權取得可讀儲存庫，並略去清單名稱。語言篩選依現有檔案最新版檔名的副檔名辨識。
+收藏（Star）方便日後取用，關注（Watch）決定接收哪些通知。兩者都不授予存取權，協作者名單只顯示有效角色及授權來源。
+
+Repository 擁有私人清單名稱，同名建立可安全重送。分類記錄在操作者既有的收藏關係上。取消收藏會同步移除該關係的分類，刪除帳戶會清理其清單。瀏覽其他人的 Stars 時，依觀看者授權取得可讀儲存庫，並略去清單名稱。語言篩選依現有檔案最新版檔名的副檔名辨識。
 
 Wiki 重新命名與改版、Repository 可見性由 POST RPC 接入；當前頁面傳入的 subject、資源權限與版本均沿用各自的用例與持久化邊界。 [Operation 入口與行為驗收](../../../docs/development/operations.md#傳輸入口與意圖的雙向對照)
 
@@ -244,6 +246,6 @@ Rules 僅允許符合資格的單一文件讀取。團隊繼承等 Rules 無法�
 | Pull Request | 建立、審查請求、審查提交、留言、合併   |
 | Discussion   | 建立、留言／回覆、採納答案             |
 
-來源交易提交事件與待投遞工作，不在來源交易內寫入大量通知。Repository 收件匣按直接理由、既有參與、資源訂閱、Watch 分頁收件者；同頁最多 20 個候選，去除操作者及相同來源 occurrence 的重複效果。指派沿用既有指派政策；Issue 修訂提及與指派的既有直接消費者不重複入匣。參與依事件當時的作者、指派、可辨識的既有留言／審查事實，不包含瀏覽與星標。每頁重驗帳戶、來源讀權與訂閱窗口；PR 需兩端可讀。頁游標及通知效果同筆消費交易提交；中斷從已提交游標恢復。未送達工作由現有排程重試，不回填歷史事件。PR 本文提及尚未接入；Ignore、Release、個人外部推播不在此範圍。 [驗收](../../../tests/integration/repository-collaboration-notifications.test.ts)
+來源交易提交事件與待投遞工作，不在來源交易內寫入大量通知。Repository 收件匣按直接理由、既有參與、資源訂閱、Watch 分頁收件者；同頁最多 20 個候選，去除操作者及相同來源 occurrence 的重複效果。指派沿用既有指派政策；Issue 修訂提及與指派的既有直接消費者不重複入匣。參與依事件當時的作者、指派、可辨識的既有留言／審查事實，不包含瀏覽與收藏。每頁重驗帳戶、來源讀權與訂閱窗口；PR 需兩端可讀。頁游標及通知效果同筆消費交易提交；中斷從已提交游標恢復。未送達工作由現有排程重試，不回填歷史事件。PR 本文提及尚未接入；Ignore、Release、個人外部推播不在此範圍。 [驗收](../../../tests/integration/repository-collaboration-notifications.test.ts)
 
 未篩選的收件匣首頁另顯示 [Finance](../finance/CONTEXT.md#審核與查詢) 本人最近 10 筆簽退決策，按決策時間排序並顯示目前狀態。此區不建立 Thread，不影響未讀數或 LINE 投遞。

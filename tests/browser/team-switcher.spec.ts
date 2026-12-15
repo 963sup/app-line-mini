@@ -341,10 +341,10 @@ test('組織統計、權限群組與父團隊變更可從正式網址重讀', as
     await other.close()
   }
   await page.getByRole('tab', { name: '人員', exact: true }).click()
-  await page.getByRole('link', { name: '企業權限' }).click()
+  await page.getByRole('tab', { name: '企業擁有者' }).click()
   await page.reload()
   await expect(page.getByRole('tab', { name: '企業擁有者' })).toBeVisible()
-  await page.getByRole('link', { name: '組織權限' }).click()
+  await page.getByRole('tab', { name: '成員', exact: true }).click()
   await expect(page.getByRole('tab', { name: '待接受的儲存庫邀請' })).toBeVisible()
   const teamUrl = (teamId: string, pageIndex: string) =>
     path + '/teams/' + teamId.split('/')[1] + '/' + pageIndex

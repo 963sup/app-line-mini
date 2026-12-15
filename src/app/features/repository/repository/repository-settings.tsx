@@ -22,7 +22,7 @@ import { run as transferRepository } from '../../../../routes/functions/reposito
 import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { repositoryKeys } from '../query-keys'
+import { browseScope, repositoryKeys } from '../query-keys'
 import { writeRepository } from './repository-queries'
 
 type Confirmation = 'delete' | 'archive' | 'unarchive'
@@ -44,7 +44,11 @@ export function RepositoryVisibility({ target }: { target: SettingsTarget }) {
       })
       if (result.status !== 'ok') throw result
     },
-    onSettled: () => client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: repositoryKeys.list(subject, ownerId) }),
+        client.invalidateQueries({ queryKey: browseScope(subject) }),
+      ]),
   })
   return (
     <>
@@ -55,7 +59,7 @@ export function RepositoryVisibility({ target }: { target: SettingsTarget }) {
           disabled={publish.isPending || (archived && !visibility?.visible)}
           onCheckedChange={() => publish.mutate()}
         />
-        {m.public_repository_summary()}
+        {m.public_repository_summary()} · {visibility?.visible ? m.repo_visible() : m.repo_hidden()}
       </label>
       {publish.isError && <p role="alert">{failureText(publish.error)}</p>}
     </>
@@ -84,12 +88,15 @@ export function RepositoryGeneral({
       expectedVersion: governanceVersion,
     })
   }
-  const label = m.description()
+  const label = m.repo_about()
   return (
     <section className="grid max-w-xl gap-4" aria-label={m.repository_settings()}>
       {canRename && (
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="break-all font-semibold">{name}</p>
+          <div>
+            <h2 className="text-lg font-semibold">{m.repo_name_label()}</h2>
+            <p className="break-all">{name}</p>
+          </div>
           <Button
             size="sm"
             variant="outline"
@@ -129,7 +136,7 @@ export function RepositoryGeneral({
           {(pending) => (
             <>
               <label>
-                {rename ? m.new_name() : m.repository() + label}
+                {rename ? m.new_name() : label}
                 <Input
                   autoFocus
                   disabled={pending}
@@ -206,7 +213,7 @@ export function RepositoryAdvancedSettings({
         refresh(),
         client.invalidateQueries({ queryKey: repositoryKeys.access(subject, ownerId) }),
         action === 'delete'
-          ? onDelete()
+          ? Promise.all([onDelete(), client.invalidateQueries({ queryKey: browseScope(subject) })])
           : client.invalidateQueries({
               queryKey: [...repositoryKeys.activity(subject, ownerId), id],
             }),

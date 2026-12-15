@@ -192,8 +192,8 @@ scopedTest(
     await expect(row.getByRole('button', { pressed: true })).toBeVisible()
     await page.reload()
     await expect(row.getByRole('button', { pressed: true })).toBeVisible()
-    await page.getByRole('link', { name: '星標', exact: true }).click()
-    const starred = page.getByRole('region', { name: '已加星的儲存庫' })
+    await page.getByRole('link', { name: '收藏', exact: true }).click()
+    const starred = page.getByRole('region', { name: '已收藏的儲存庫' })
     const listName = '驗收 ' + crypto.randomUUID()
     await starred.getByLabel('清單名稱').fill(listName)
     await starred.getByRole('button', { name: '建立清單' }).click()
@@ -206,7 +206,7 @@ scopedTest(
     await expect(membership).toBeChecked()
     await expect(membership).toBeEnabled()
     await starred.getByRole('combobox', { name: '清單', exact: true }).selectOption(listName)
-    await starred.getByLabel('搜尋星標').fill(name)
+    await starred.getByLabel('搜尋收藏').fill(name)
     await expect(page).toHaveURL((url) => url.searchParams.get('term') === name)
     await page.reload()
     await starred.getByRole('link', { name, exact: true }).waitFor()
@@ -267,7 +267,7 @@ test('帳戶選單開啟狀態、建立可分享 Gist 並刊登贊助頁', async
     '設定狀態',
     '個人檔案',
     '儲存庫',
-    '星標',
+    '收藏',
     '程式碼片段',
     '組織',
     '企業',
@@ -424,7 +424,7 @@ scopedTest(
     expect(repository.ok()).toBe(true)
     const repoId = (await repository.json()).repository.id
     await page.goto('/repositories/' + ownerId + '/' + repoId + '/settings')
-    const edit = page.getByText('公開網址設定', { exact: true })
+    const edit = page.getByText('自訂網址', { exact: true })
     const slug = page.getByRole('textbox', { name: '網址代稱' })
     const submit = page.getByRole('button', { name: '儲存網址' })
     await edit.click()
@@ -439,7 +439,7 @@ scopedTest(
     const other = await page.context().newPage()
     try {
       await openScopedPage(other, page.url(), actorScope[0])
-      await other.getByText('公開網址設定', { exact: true }).click()
+      await other.getByText('自訂網址', { exact: true }).click()
       const stale = other.getByRole('textbox', { name: '網址代稱' })
       await expect(stale).toHaveValue('old_project')
       await stale.fill('outdated')
@@ -810,6 +810,7 @@ scopedTest(
     const addressTab = page
       .getByRole('navigation', { name: '儲存庫設定' })
       .getByRole('link', { name: '地址與座標', exact: true })
+    await page.getByText('應用程式整合', { exact: true }).click()
     await addressTab.click()
     await expect(page).toHaveURL(origin + canonical + 'settings?panel=address')
     await page.goBack()

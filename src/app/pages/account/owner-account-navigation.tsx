@@ -53,18 +53,6 @@ export function ownerAccountLinks(id: string): OwnerAccountLinks {
         {name}
       </Link>
     ),
-    permissions: (people, current) => (
-      <Link
-        to="/organizations/$organizationId"
-        params={{ organizationId: id }}
-        search={{ workspace: id, section: 'people', people }}
-        aria-current={current ? 'page' : undefined}
-      >
-        {people === 'members'
-          ? msg.organization_permissions_nav()
-          : msg.enterprise_permissions_nav()}
-      </Link>
-    ),
     manageRepository: (ownerId, repositoryId) => (
       <RepositoryTargetLink
         to="/repositories/$ownerId/$repositoryId/settings"

@@ -1,7 +1,7 @@
 import { RepositoryLink } from '../../layouts/mini-app/resource-navigation'
 import * as msg from '@/app/i18n/generated/messages.js'
 import { profileRepositoryLinks } from './profile-repository-navigation'
-import { Link, createFileRoute, notFound } from '@tanstack/react-router'
+import { Link, createFileRoute, notFound, redirect } from '@tanstack/react-router'
 import { isAccountId } from '../../../contexts/account/contracts/client'
 import { lazy } from 'react'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
@@ -11,8 +11,15 @@ const AccountProfilePage = lazy(async () => ({
 }))
 
 export const Route = createFileRoute('/_mini-app/profile/$accountId')({
-  beforeLoad: ({ params }) => {
+  beforeLoad: ({ params, search }) => {
     if (!isAccountId(params.accountId)) throw notFound()
+    if (search.tab && !['overview', 'stars', 'followers', 'following'].includes(search.tab))
+      throw redirect({
+        to: '/profile/$accountId',
+        params,
+        search: { workspace: search.workspace, team: search.team },
+        replace: true,
+      })
   },
   component: RoutePage,
 })
@@ -34,8 +41,22 @@ function RoutePage() {
           {msg.gists()}
         </Link>
       }
+      overviewLink={
+        <Link
+          to="/profile/$accountId"
+          params={{ accountId }}
+          search={{ workspace: search.workspace, team: search.team, tab: 'overview' }}
+          aria-current={!search.tab || search.tab === 'overview' ? 'page' : undefined}
+        >
+          {msg.overview_nav()}
+        </Link>
+      }
       starsLink={
-        <Link to="/profile/$accountId" params={{ accountId }} search={{ tab: 'stars' }}>
+        <Link
+          to="/profile/$accountId"
+          params={{ accountId }}
+          search={{ workspace: search.workspace, team: search.team, tab: 'stars' }}
+        >
           {msg.stars()}
         </Link>
       }
@@ -63,7 +84,11 @@ function RoutePage() {
         )
       }
       renderTab={(list) => (
-        <Link to="/profile/$accountId" params={{ accountId }} search={{ tab: list }}>
+        <Link
+          to="/profile/$accountId"
+          params={{ accountId }}
+          search={{ workspace: search.workspace, team: search.team, tab: list }}
+        >
           {list === 'following' ? msg.following_list() : msg.followers()}
         </Link>
       )}

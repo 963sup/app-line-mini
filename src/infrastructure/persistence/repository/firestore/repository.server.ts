@@ -328,9 +328,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           return role ? [{ uid, role, sources, outsideCollaborator }] : []
         })
         const currentCollaborators = effectiveAccess.map((entry) => entry.uid)
-        const profiles = facts
-          ? await accountPublicProfileLabels(scope, currentCollaborators)
-          : undefined
+        const profiles = await accountPublicProfileLabels(scope, currentCollaborators)
         return {
           status: 'ok',
           name: current.name,
@@ -342,7 +340,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           collaborators: currentCollaborators,
           effectiveAccess: effectiveAccess.map((entry) => ({
             ...entry,
-            ...profiles?.get(entry.uid),
+            ...profiles.get(entry.uid),
           })),
           outsideCollaborators: effectiveAccess
             .filter((entry) => entry.outsideCollaborator)

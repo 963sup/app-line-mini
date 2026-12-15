@@ -1,3 +1,4 @@
+import type { InfiniteData } from '@tanstack/react-query'
 import { formText } from '@/shadcn/lib/form-text'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Textarea } from '@/shadcn/components/ui/textarea'
@@ -37,9 +38,23 @@ export function announcementOptions(scope: Scope) {
   })
 }
 
+// Keep page cursors in source order. Every consumer uses the same chronology of loaded records.
+function announcementsInOrder(
+  data: InfiniteData<
+    Extract<Awaited<ReturnType<typeof operateAnnouncement>>, { rows: unknown }>,
+    string | null
+  >,
+) {
+  return {
+    ...data,
+    rows: data.pages
+      .flatMap((page) => page.rows)
+      .sort((a, b) => b.publishedAt - a.publishedAt || a.id.localeCompare(b.id)),
+  }
+}
 export function useRepositoryAnnouncements(scope: Scope) {
   const options = announcementOptions(scope)
-  return useInfiniteQuery(options)
+  return useInfiniteQuery({ ...options, select: announcementsInOrder })
 }
 
 export function RepositoryAnnouncements({
@@ -68,7 +83,7 @@ export function RepositoryAnnouncements({
       ]),
   })
   const canWrite = query.data?.pages[0]?.canWrite
-  const rows = query.data?.pages.flatMap((page) => page.rows) ?? []
+  const rows = query.data?.rows ?? []
 
   function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()

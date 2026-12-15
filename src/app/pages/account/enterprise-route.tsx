@@ -17,6 +17,13 @@ export const Route = createFileRoute('/_mini-app/enterprises/$enterpriseId')({
       : {}),
   }),
   beforeLoad: ({ location, search, params }) => {
+    if (search.section === 'people' && search.people === 'enterprise-teams')
+      throw redirect({
+        to: '/enterprises/$enterpriseId',
+        params,
+        search: { workspace: params.enterpriseId, section: 'teams' },
+        replace: true,
+      })
     if (search.section === 'settings' && !search.setting && location.hash === 'line-group-settings')
       throw redirect({
         to: '/enterprises/$enterpriseId',

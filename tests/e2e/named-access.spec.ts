@@ -32,7 +32,7 @@ scopedTest(
       await manager.getByLabel('受授權者 UID').fill(uid)
       await manager.getByRole('button', { name: '授予摘要讀權' }).click()
       const reader = manager
-        .getByRole('region', { name: 'Manage access' })
+        .getByRole('region', { name: '存取權限' })
         .getByRole('listitem')
         .filter({ hasText: uid })
       await expect(reader).toBeVisible()
