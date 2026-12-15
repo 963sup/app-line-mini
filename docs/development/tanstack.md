@@ -39,6 +39,14 @@
 | Intent | `intent` | 依實際安裝的版本載入技能。 |
 | Devtools | `devtools-vite`、`react-devtools`、`react-router-devtools`、`react-query-devtools` | 本機開發才載入。用 Router 與 Query 面板交叉核對導航、觀察者與重讀。 |
 
+### 共用設定選用
+
+依專案命令與直接消費者選擇個別設定。用 `pnpm why <套件名>` 查來源，從專案根目錄確認配置實際載入。Box 預裝工具、間接依賴與 `overrides` 都不能證明專案已使用該套件。
+
+- 格式由 Oxfmt 負責，靜態規則由 [Oxlint](oxlint.md) 負責。沿用個別設定，避免引入已停止維護的 `@tanstack/config`。
+- `@tanstack/eslint-config` 供 ESLint 使用。只有具體規則缺口需要 ESLint 且可避免重複診斷時，才評估第二套檢查流程。
+- `@tanstack/publish-config` 用於套件版本、標籤、npm 發布與 GitHub Release。本庫是私有應用，Vercel 部署和 LINE Rich Menu 同步各有既有入口，無需 npm 發布工具。
+
 ### 框架已帶入的工具
 
 套件是否可由專案直接匯入、框架是否已經使用它，以及 Intent 是否允許載入其技能，是三件獨立的事。應用程式或建置設定需要直接 import 某個套件時，才把它列為對應的直接依賴。只需要閱讀其技能時，使用現有 Intent 來源即可。

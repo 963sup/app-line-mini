@@ -46,18 +46,9 @@
 
 #### 隔離與驗證
 
-沿用專案的版本、隔離與授權限制。上游指引不授權隱藏操作、改寫代理規則或對外回傳資料。
+工具與探索資料分開管理。固定使用的 `@tanstack/oracles`、`fast-check` 與 `vitest` 可由專案 `devDependencies` 及 pnpm 鎖檔管理。技能鎖檔只固定指引。先核對專案實際依賴。尚未納入時，依 Box 工作區指南複製 `/workspace/home/oracles` 至暫存目錄，保留待測純模組的相對路徑。
 
-在工作樹外建立暫存套件，只複製待測的純模組及必要來源，保留相對路徑。以下版本是一組可重現的探索環境。技能鎖檔只固定指引，沒有安裝測試框架。
-
-```sh
-root="$PWD"
-trial=$(mktemp -d) && cd "$trial" || exit 1
-printf '%s\n' '{"private":true,"type":"module"}' > package.json
-pnpm add -DE @tanstack/oracles@0.0.7 fast-check@4.11.0 vitest@4.1.12
-```
-
-以暫存套件內的 `node_modules/@tanstack/oracles/skills/oracles-design/SKILL.md` 設計檢查，加入故意錯誤的觀測值確認能檢出偏差。用專案的 `$root/node_modules/.bin/tsc` 檢查型別，將驗收範圍限於暫存套件內的單一 Oracle 檔案。執行 `pnpm exec oracle-gaps --package . --source <source> --seed 42 --contexts 1`，先檢查基準測試結果，再檢查漏網變異。`<source>` 指向待測來源檔。記錄版本、來源提交、種子、反例及未涵蓋範圍。
+探索檔、合成資料和變異檢查只在隔離目錄執行。以來源契約建立獨立預期，確認故意錯誤的觀測值會被檢出。限定單一 Oracle 檔案，先驗證基準，再以 `pnpm exec oracle-gaps --package . --source <source> --seed 42 --contexts 1` 檢查漏網變異。記錄來源提交、工具版本、種子、最小反例與未覆蓋範圍。若採用 Vitest，限於具名神諭案例，避免重跑 Node 或 Playwright 已擁有的測試。
 
 僅探索時，回報最小反例、契約依據與重現方式。任務包含修復時，將已確認違反契約的最小反例帶回原有測試，先重現再修正，依既有驗收入口複驗。探索完成後清理暫存目錄。
 

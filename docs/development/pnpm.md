@@ -92,7 +92,7 @@ Codex 依任務、Git 差異（含未追蹤、刪除及重新命名）、來源 
 
 - **並行條件**：工作樹及必要生成產物固定後，只並行互不修改輸入、輸出或執行環境的檢查。`pnpm typecheck`、`pnpm test`、`pnpm test:node:all`、`pnpm check:architecture` 均先執行 `i18n:compile`，Vite 也會生成同一個 `src/app/i18n/generated`；同一工作樹內須依序執行這些命令，並避免其他檢查同時讀取正在生成的產物。格式寫入、共用 Emulator 埠、種子帳戶或輸出目錄亦須隔離或依序執行。Bundle 與 preview 冒煙測試須使用本輪建置產物。[Bundle 檢查](vite.md#建置與驗收)
 - **失敗後恢復**：記錄失敗階段、範圍、工作樹與退出碼。區分環境啟動、靜態檢查及業務斷言，修正後重跑失敗項與受影響的下游。輸入、工作樹、執行環境、設定及產物相同且證據仍有效時可沿用已通過的結果。影響無法可靠限定時擴大驗收。
-- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 在推送至 `work`、以 `work` 為目標的非 Draft PR 開啟、重開、更新、轉為 Ready for review 或手動觸發時執行。Draft PR 事件不啟動實質驗收 Job。獨立執行 static、build、integration、firebase、e2e、rich-menu Job；保留 build → typecheck → bundle → preview 的產物依賴及各驗收 Job 的具名入口；e2e Job 與 static 同時啟動，使用 `test:playwright:isolated` 及 shared 互補清單 的 matrix 完整覆蓋主套件，regression Gate 僅在所有必要 Job 成功時通過。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。
+- **完整回歸**：由 [CI 工作流程](../../.github/workflows/verification.yml) 在推送至 `work`、以 `work` 為目標的非 Draft PR 開啟、重開、更新、轉為 Ready for review 或手動觸發時執行。Draft PR 事件不啟動實質驗收 Job。各 Job 的責任見 [CI 分工](github.md#ci-責任邊界)。`e2e` 與 `static` 同時啟動，`build`、`integration`、`firebase`、`rich-menu` 等待 `static` 成功。純 Node 已涵蓋 Rich Menu 模擬發布，無須再跑該案例。各 Emulator 套件維持隔離；不因任務收尾自動執行此清單。
 
 ## PR 生命週期與回歸門檻
 

@@ -2,6 +2,23 @@
 
 用 GitHub 查閱遠端提交、議題、PR、檢查結果與工作流程。專案連線至 GitHub 官方遠端 MCP，憑證來自 `GITHUB_PAT_TOKEN`。可用工具取決於服務回傳與身分權限。
 
+## CI 責任邊界
+
+一個驗收命令回答一個可獨立重現的問題。Job 依共用環境、產物和權限分組。Workflow 負責觸發、依賴與彙總。正式發布使用獨立的 [Production Rich Menu](../../.github/workflows/rich-menu.yml)，驗收流程不取得發布權限。
+
+[Verification](../../.github/workflows/verification.yml) 的現行分工如下。
+
+| Job | 驗收範圍 | 邊界 |
+| --- | --- | --- |
+| `static` | 格式、Lint、API 清冊、架構與契約、純 Node 測試 | 共用快速檢查環境，失敗時依具名命令定位。純測試會執行程式碼。 |
+| `build` | 應用建置、型別、Bundle、預覽冒煙與 Vercel 輸出 | Bundle 與預覽使用同輪產物。型別檢查可獨立重現，Vercel 輸出需另建。 |
+| `integration`、`firebase` | 分別驗證 Node 整合與 Firebase 身分流程 | 各自使用隔離的 Emulator。 |
+| `e2e` | Playwright 的瀏覽器、API 與端對端旅程 | 兩組共享案例互補分片，隔離案例另跑。 |
+| `rich-menu` | Rich Menu 渲染 | 不同步正式選單。 |
+| `regression` | 彙總必要 Job 的結果 | 僅全部成功時通過，不重跑案例。 |
+
+新增檢查先確認現有命令是否已提供相同證據。需要不同權限、獨立重試或隔離資源時才拆 Job。變更分工時同步核對觸發條件、失敗傳遞、分片覆蓋與最終關卡，避免漏跑或重跑。
+
 ## 操作規格
 
 - 依根層規則使用既有獲授權目標分支直接提交，不自行建立分支或 PR（含 Draft）。遇到分支保護或推送衝突時停止並回報，不繞過保護、不強制推送。只有使用者明確授權才建立分支或 PR。
