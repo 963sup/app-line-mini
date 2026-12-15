@@ -1,3 +1,5 @@
+#:schema https://developers.openai.com/codex/config-schema.json
+
 model_post_turn_compact_threshold_percent = 0
 
 [features]
@@ -30,6 +32,7 @@ enabled_tools = ["get_bucket_metadata", "get_object_metadata", "list_buckets"]
 enabled = false
 
 [mcp_servers.firebase]
+enabled = false
 command = "pnpm"
 args = ["exec", "firebase", "mcp", "--dir", ".", "--tools", "firebase_get_project,firebase_list_apps,firebase_get_security_rules,firebase_validate_security_rules,firestore_list_databases,firestore_list_indexes"]
 env = { FIREBASE_DEBUG_PATH = "firebase-mcp-debug.log" }
@@ -39,10 +42,12 @@ url = "https://api.githubcopilot.com/mcp/"
 bearer_token_env_var = "GITHUB_PAT_TOKEN"
 
 [mcp_servers.graphify]
+enabled = false
 command = "uv"
 args = ["tool", "run", "--from", "graphifyy[mcp]==0.9.126", "graphify-mcp", "--transport", "stdio", "--graph", "graphify-out/graph.json"]
 
 [mcp_servers.repomix]
+enabled = false
 command = "npx"
 args = ["--yes", "repomix@1.19.0", "--mcp"]
 
@@ -50,6 +55,7 @@ args = ["--yes", "repomix@1.19.0", "--mcp"]
 url = "https://mcp.context7.com/mcp"
 
 [mcp_servers.shadcn]
+enabled = false
 command = "pnpm"
 args = ["exec", "shadcn", "mcp"]
 

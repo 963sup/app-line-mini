@@ -16,7 +16,7 @@ Firebase Auth UID 識別操作者，Firestore 保存業務事實，Cloud Storage
 
 ## 遠端查證
 
-Firebase MCP 由已安裝的 CLI 啟動，`--tools` 使用專案允許的固定工具清單，涵蓋專案、應用、Rules、資料庫與索引。查詢前從 `.firebaserc` 與回傳的專案身分核對目標。
+Firebase MCP [按需啟用](codex.md#mcp-按需啟用)，由已安裝的 CLI 啟動，`--tools` 使用專案允許的固定工具清單，涵蓋專案、應用、Rules、資料庫與索引。查詢前從 `.firebaserc` 與回傳的專案身分核對目標。
 
 ### Google Cloud MCP
 
