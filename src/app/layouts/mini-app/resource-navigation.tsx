@@ -75,3 +75,4 @@ export function renderResourceLink(
 
 export { AccountLink, RepositoryLink } from './address-navigation'
 export { itemLocation, publicItemLocation } from './repository-item'
+export { renderRosterIdentity } from './address-navigation'

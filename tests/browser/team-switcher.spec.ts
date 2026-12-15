@@ -204,16 +204,20 @@ for (const width of [390, 1280]) {
       await expect(page).toHaveURL((url) => url.searchParams.get('section') === 'teams')
       await expect(page.getByRole('tabpanel', { name: '團隊', exact: true })).toBeVisible()
       await page.getByRole('tab', { name: '人員', exact: true }).click()
-      await expect(page.getByText(userId, { exact: true })).toBeVisible()
+      await expect(page.locator('[data-person="' + userId + '"]')).toBeVisible()
       if (id === org) {
         await page.getByRole('tab', { name: '團隊', exact: true }).click()
         const teams = page.getByRole('region', { name: 'Team members' })
         await teams.getByLabel('管理團隊成員').selectOption(ops)
-        await teams.getByLabel('使用者 ID').fill(userId)
+        await teams.getByLabel('搜尋成員').fill('Local developer')
+        await teams
+          .locator('[data-account="' + userId + '"]')
+          .getByRole('button', { name: /^Local developer · / })
+          .click()
         await teams.getByRole('button', { name: '新增成員' }).click()
-        await expect(teams.getByText(userId, { exact: true })).toBeVisible()
+        await expect(teams.locator('[data-person="' + userId + '"]')).toBeVisible()
         await teams.getByRole('button', { name: '移除成員' }).click()
-        await expect(teams.getByText(userId, { exact: true })).toHaveCount(0)
+        await expect(teams.locator('[data-person="' + userId + '"]')).toHaveCount(0)
       }
       await page.reload()
       await expect(page.getByRole('heading', { name, exact: true })).toBeVisible()
@@ -326,6 +330,17 @@ test('組織統計、權限群組與父團隊變更可從正式網址重讀', as
   }
   await page.reload()
   await expect(insights.locator('dd')).toHaveText(['1', '1'])
+  for (const [title, item] of [
+    ['儲存庫', '統計用庫'],
+    ['專案', '統計用專案'],
+  ]) {
+    await page.getByRole('tab', { name: title, exact: true }).click()
+    await page.reload()
+    await expect(
+      page.getByRole('tabpanel', { name: title, exact: true }).getByRole('link', { name: item }),
+    ).toBeVisible()
+  }
+  await page.getByRole('tab', { name: '洞察', exact: true }).click()
   const other = await browser.newContext({ baseURL })
   try {
     const guest = await other.newPage()
@@ -341,9 +356,9 @@ test('組織統計、權限群組與父團隊變更可從正式網址重讀', as
     await other.close()
   }
   await page.getByRole('tab', { name: '人員', exact: true }).click()
-  await page.getByRole('tab', { name: '企業擁有者' }).click()
+  await page.getByRole('tab', { name: '組織擁有者' }).click()
   await page.reload()
-  await expect(page.getByRole('tab', { name: '企業擁有者' })).toBeVisible()
+  await expect(page.getByRole('tab', { name: '組織擁有者' })).toBeVisible()
   await page.getByRole('tab', { name: '成員', exact: true }).click()
   await expect(page.getByRole('tab', { name: '待接受的儲存庫邀請' })).toBeVisible()
   const teamUrl = (teamId: string, pageIndex: string) =>

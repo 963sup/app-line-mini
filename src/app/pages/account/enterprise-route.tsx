@@ -43,6 +43,7 @@ function RoutePage() {
   return (
     <OwnerAccountPage
       {...Route.useSearch()}
+      key={enterpriseId}
       id={enterpriseId}
       kind="Enterprise"
       links={ownerAccountLinks(enterpriseId)}

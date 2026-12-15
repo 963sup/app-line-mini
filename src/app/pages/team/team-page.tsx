@@ -1,3 +1,5 @@
+import { renderRosterIdentity } from '../../layouts/mini-app/resource-navigation'
+import { PersonPicker } from '../../features/account/resources'
 import { SlugSettings } from '../../features/account/slug'
 import * as m from '@/app/i18n/generated/messages.js'
 import { LineGroupNotifications } from '../../features/interaction'
@@ -53,7 +55,13 @@ export function TeamPage({
         {links.sections}
       </nav>
       {teamPage === 'members' && (
-        <Members subject={miniApp.account.id} accountId={id} teamId={team.id} />
+        <Members
+          renderIdentity={renderRosterIdentity}
+          PersonPicker={PersonPicker}
+          subject={miniApp.account.id}
+          accountId={id}
+          teamId={team.id}
+        />
       )}
       {teamPage === 'children' &&
         (children.length ? (

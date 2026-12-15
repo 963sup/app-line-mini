@@ -1,6 +1,11 @@
 import { matching } from '../../../../../core/query/title.ts'
 
-export type SearchScope = { subject: string; term: string; ownerId?: string }
+export type SearchScope = {
+  subject: string
+  term: string
+  ownerId?: string
+  profilesOnly?: boolean
+}
 
 interface SearchSources {
   memberships: (subject: string) => Promise<Array<{ id: string; name: string }>>

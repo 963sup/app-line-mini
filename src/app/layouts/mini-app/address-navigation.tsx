@@ -79,3 +79,34 @@ export function AccountLink({
     </session.Address>
   )
 }
+
+/** Resolve public handles in the existing batch. Legacy users keep a working profile link. */
+function RosterIdentity({ id }: { id: string }) {
+  const session = useMiniAppContext()
+  const fallback = (
+    <Link to="/profile/$accountId" params={{ accountId: id }}>
+      {'…' + id.slice(-8)}
+    </Link>
+  )
+  if (!session) return fallback
+  return (
+    <session.Address subject={session.account.id} target={{ kind: 'User', id }}>
+      {(address) =>
+        address ? (
+          <Link to="/$username" params={{ username: address.username }} search={clearSelection}>
+            @{address.username}
+          </Link>
+        ) : (
+          fallback
+        )
+      }
+    </session.Address>
+  )
+}
+export function renderRosterIdentity(id: string) {
+  return (
+    <span data-person={id}>
+      <RosterIdentity id={id} />
+    </span>
+  )
+}

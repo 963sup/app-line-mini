@@ -70,7 +70,8 @@ export function AccountManagement({
       ]),
   })
   if (account.isError) return <p role="alert">{failureText(account.error)}</p>
-  if (!account.data) return null
+  if (account.isPending) return <p role="status">{m.loading_governance_data()}</p>
+  if (!account.data) return panel === 'settings' ? <p>{m.account_management_required()}</p> : null
 
   const organization = kind === 'Organization'
   function submit(event: FormEvent<HTMLFormElement>, createTeam: boolean) {

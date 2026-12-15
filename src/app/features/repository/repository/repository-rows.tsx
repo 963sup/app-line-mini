@@ -39,10 +39,12 @@ function ActivityTrend({ days }: { days: Array<number> }) {
 export function RepositoryRows({
   subject,
   ownerId = subject,
+  filter = '',
   renderLink,
 }: {
   subject: string
   ownerId?: string
+  filter?: string
   renderLink: (repo: { id: string; name: string }) => ReactNode
 }) {
   const query = useQuery({
@@ -69,9 +71,13 @@ export function RepositoryRows({
         {m.no_repositories()}
       </p>
     )
+  const rows = query.data.filter((repo) =>
+    repo.name.toLowerCase().includes(filter.trim().toLowerCase()),
+  )
+  if (!rows.length) return <p role="status">{m.nothing_matches()}</p>
   return (
     <ul className="resource-list">
-      {query.data.map((repo) => (
+      {rows.map((repo) => (
         <li
           key={repo.id}
           className="resource-list-row grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-2"
@@ -80,7 +86,10 @@ export function RepositoryRows({
             <span className="min-w-0 text-sm font-semibold text-primary [overflow-wrap:anywhere] hover:underline">
               {renderLink(repo)}
             </span>
-            <Badge variant="outline">{repo.visibility?.visible ? 'Public' : 'Private'}</Badge>
+            <Badge variant="outline">
+              {m.repo_name_label()} ·{' '}
+              {repo.visibility?.visible ? m.repo_visible() : m.repo_hidden()}
+            </Badge>
           </div>
           {repo.activity && (
             <div className="justify-self-end">

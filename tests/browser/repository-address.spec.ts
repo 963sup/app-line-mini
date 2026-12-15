@@ -152,6 +152,14 @@ test('地圖搜尋地址並確認圍籬中心，儲存後分別重讀地址及�
   const center = page.getByRole('textbox', { name: '位置座標（緯度、經度）' })
   const street = '臺北市信義區市府路 1 號'
   await address.fill(street)
+  await page
+    .getByRole('list', { name: '地址建議' })
+    .getByRole('button', { name: /市府路/ })
+    .click()
+  await expect(center).toHaveValue('25.034000, 121.565500')
+  await address.fill(street + ' ')
+  await expect(center).toHaveValue('')
+  await address.fill(street)
   await page.getByRole('button', { name: '從地圖選址' }).click()
   await expect(page.locator('body')).toHaveAttribute('data-searched-address', street)
   await expect(page.getByRole('status').filter({ hasText: '25.034000, 121.565500' })).toBeVisible()

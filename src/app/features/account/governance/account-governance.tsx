@@ -12,10 +12,12 @@ export function AccountGovernance({
   view,
   teamId,
   renderOrganization,
+  renderIdentity,
 }: {
   subject: string
   accountId: string
-  view: 'owners' | 'organizations'
+  view: 'owners' | 'organizations' | 'organization-owners'
+  renderIdentity?: (id: string) => ReactNode
   teamId?: string
   renderOrganization?: (id: string, name: string) => ReactNode
 }) {
@@ -45,14 +47,20 @@ export function AccountGovernance({
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const data = query.data
   if (data.status !== 'ok') return <p>{m.account_management_required()}</p>
-  if (view === 'owners')
+  if (view !== 'organizations') {
+    const owners =
+      view === 'organization-owners' && data.kind === 'Organization'
+        ? data.organizationOwners
+        : data.owners
+    if (!owners.length) return <p>{m.no_members()}</p>
     return (
       <ul>
-        {data.owners.map((id) => (
-          <li key={id}>{id}</li>
+        {owners.map((id) => (
+          <li key={id}>{renderIdentity?.(id) ?? id}</li>
         ))}
       </ul>
     )
+  }
   if (data.kind !== 'Enterprise') return null
   return (
     <>

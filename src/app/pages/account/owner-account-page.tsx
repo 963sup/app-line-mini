@@ -1,3 +1,5 @@
+import { renderRosterIdentity } from '../../layouts/mini-app/resource-navigation'
+import { PersonPicker } from '../../features/account/resources'
 import * as m from '@/app/i18n/generated/messages.js'
 import { OrganizationSettingsPage } from './organization-settings-page'
 import type { OrganizationSetting } from './organization-settings-sections'
@@ -7,16 +9,24 @@ import { OrganizationInsights } from '../../widgets/organization'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../../../shadcn/components/ui/tabs'
 import { AccessInvitations, Members } from '../../features/iam'
 import { useRefreshOwnerMembers } from '../../workflows/account-selection'
-import { ProfileRepositories } from '../../features/repository'
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
+import { Input } from '@/shadcn/components/ui/input'
+import { Button } from '@/shadcn/components/ui/button'
+import { OwnerProjects } from '../../features/project'
+import {
+  ProfileRepositories,
+  RepositoryCreateForm,
+  RepositoryRows,
+  useRepositoryList,
+} from '../../features/repository'
 import type { ReactElement, ReactNode } from 'react'
 import { failureText } from '@/app/feedback/failure-text'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 
 export interface OwnerAccountLinks {
   renderUsername: (name: string) => ReactNode
-  repositories: ReactNode
-  projects: ReactNode
+  project: (number: number, title: string) => ReactNode
+  projectSettings: (number: number) => ReactNode
   repository: (repositoryId: string, name: string) => ReactNode
   enterpriseOverview: (section: 'organizations' | 'teams', count: number) => ReactNode
   organization: (id: string, name: string) => ReactNode
@@ -31,6 +41,7 @@ export function OwnerAccountPage({
   people,
   links,
   selectTab,
+  openRepository,
   setting,
   renderSettingLink,
   settingsNavigation,
@@ -49,8 +60,11 @@ export function OwnerAccountPage({
   people?: string
   kind: 'Organization' | 'Enterprise'
   links: OwnerAccountLinks
+  openRepository?: (repositoryId: string) => Promise<void>
   selectTab: (section: string, people?: string) => void
 }) {
+  const [teamTerm, setTeamTerm] = useState('')
+  const [orgTerm, setOrgTerm] = useState('')
   const miniApp = useMiniAppContext()
   const refreshOwnerMembers = useRefreshOwnerMembers()
   if (!miniApp) return null
@@ -64,10 +78,21 @@ export function OwnerAccountPage({
     return <p role="alert">{m.account_unavailable()}</p>
 
   const teams = data.teams
+  const matches = (name: string, term: string) =>
+    name.toLowerCase().includes(term.trim().toLowerCase())
   const teamPanel = (
     <>
       <section aria-label={m.teams_nav()} className="space-y-2 ui-panel-spacious">
         <h2 className="font-medium">{m.teams_nav()}</h2>
+        {teams.length > 0 && (
+          <Input
+            type="search"
+            aria-label={m.find_team()}
+            placeholder={m.find_team()}
+            value={teamTerm}
+            onChange={(e) => setTeamTerm(e.target.value)}
+          />
+        )}
         {(kind === 'Enterprise'
           ? [{ id: 'enterprise', label: m.enterprise_teams_nav() }]
           : [
@@ -76,7 +101,9 @@ export function OwnerAccountPage({
             ]
         ).map(({ id: group, label }) => {
           const own = group !== 'assigned'
-          const entries = teams.filter((team) => (team.ownerAccountId === id) === own)
+          const entries = teams.filter(
+            (team) => (team.ownerAccountId === id) === own && matches(team.name, teamTerm),
+          )
           return (
             <div key={group}>
               <h3>{label}</h3>
@@ -105,12 +132,18 @@ export function OwnerAccountPage({
                   ))}
                 </ul>
               ) : (
-                <p>{m.no_visible_teams()}</p>
+                <p>{teamTerm.trim() ? m.nothing_matches() : m.no_visible_teams()}</p>
               )}
             </div>
           )
         })}
-        <Members subject={miniApp.account.id} accountId={id} teamsOnly />
+        <Members
+          renderIdentity={renderRosterIdentity}
+          PersonPicker={PersonPicker}
+          subject={miniApp.account.id}
+          accountId={id}
+          teamsOnly
+        />
       </section>
       <AccountManagement
         panel="teams"
@@ -126,6 +159,7 @@ export function OwnerAccountPage({
   const organizations = data.accounts.filter(
     (account) => account.kind === 'Organization' && account.enterpriseId === id,
   )
+  const filtered = organizations.filter((org) => matches(org.name, orgTerm))
   const generalSettings = (
     <>
       <AccountManagement
@@ -161,6 +195,16 @@ export function OwnerAccountPage({
         <section className="grid gap-4">
           <h2>{selectedTeam.name}</h2>
           {teamSettingsNavigation}
+          {setting !== 'integrations' && (
+            <Members
+              renderIdentity={renderRosterIdentity}
+              key={selectedTeam.id}
+              PersonPicker={PersonPicker}
+              subject={miniApp.account.id}
+              accountId={id}
+              teamId={selectedTeam.id}
+            />
+          )}
           {setting === 'integrations' ? (
             <Suspense fallback={null}>
               <LineGroupNotifications
@@ -211,6 +255,8 @@ export function OwnerAccountPage({
             ) : (
               <>
                 <TabsTrigger value="overview">{m.overview_nav()}</TabsTrigger>
+                <TabsTrigger value="repositories">{m.repositories()}</TabsTrigger>
+                <TabsTrigger value="projects">{m.projects_nav()}</TabsTrigger>
                 <TabsTrigger value="teams">{m.teams_nav()}</TabsTrigger>
               </>
             )}
@@ -221,15 +267,41 @@ export function OwnerAccountPage({
             )}
             <TabsTrigger value="settings">{m.settings()}</TabsTrigger>
           </TabsList>
-          {kind === 'Organization' && (
-            <>
-              {links.repositories}
-              {links.projects}
-            </>
-          )}
         </div>
+        {kind === 'Organization' && openRepository && (
+          <>
+            <TabsContent value="repositories">
+              <OrganizationRepositories
+                id={id}
+                subject={miniApp.account.id}
+                links={links}
+                openRepository={openRepository}
+              />
+            </TabsContent>
+            <TabsContent value="projects">
+              <OwnerProjects
+                heading="h2"
+                subject={miniApp.account.id}
+                ownerId={id}
+                renderProject={links.project}
+                renderSettings={links.projectSettings}
+              />
+            </TabsContent>
+          </>
+        )}
         {kind === 'Organization' && (
           <TabsContent value="overview">
+            <nav aria-label={m.account_management()} className="flex gap-3">
+              <Button variant="outline" onClick={() => selectTab('teams')}>
+                {m.teams_nav()} · {teams.length}
+              </Button>
+              <Button variant="outline" onClick={() => selectTab('people')}>
+                {m.people_nav()}
+              </Button>
+              <Button variant="outline" onClick={() => selectTab('projects')}>
+                {m.projects_nav()}
+              </Button>
+            </nav>
             <h2>{m.repositories()}</h2>
             <ProfileRepositories
               subject={miniApp.account.id}
@@ -251,14 +323,23 @@ export function OwnerAccountPage({
         )}
         {kind === 'Enterprise' && (
           <TabsContent value="organizations">
-            {organizations.length ? (
+            {organizations.length > 0 && (
+              <Input
+                type="search"
+                aria-label={m.find_org()}
+                placeholder={m.find_org()}
+                value={orgTerm}
+                onChange={(e) => setOrgTerm(e.target.value)}
+              />
+            )}
+            {filtered.length ? (
               <ul>
-                {organizations.map((org) => (
+                {filtered.map((org) => (
                   <li key={org.id}>{links.organization(org.id, org.name)}</li>
                 ))}
               </ul>
             ) : (
-              <p>{m.no_visible_organizations()}</p>
+              <p>{orgTerm.trim() ? m.nothing_matches() : m.no_visible_organizations()}</p>
             )}
             <details>
               <summary>{m.enterprise_governance_roster()}</summary>
@@ -279,7 +360,11 @@ export function OwnerAccountPage({
         <TabsContent value="teams">{enterpriseTeamPanel}</TabsContent>
         <TabsContent value="people">
           <Tabs
-            value={people ?? 'members'}
+            value={
+              kind === 'Organization' && !data.selected.enterpriseId && people === 'owners'
+                ? 'organization-owners'
+                : (people ?? 'members')
+            }
             onValueChange={(value) => selectTab('people', String(value))}
           >
             <TabsList
@@ -287,9 +372,14 @@ export function OwnerAccountPage({
               className="max-w-full flex-wrap justify-start gap-1 group-data-horizontal/tabs:h-auto"
             >
               <TabsTrigger value="members">{m.members()}</TabsTrigger>
-              <TabsTrigger value="owners">
-                {kind === 'Enterprise' ? m.administrators_nav() : m.enterprise_owners_nav()}
-              </TabsTrigger>
+              {kind === 'Organization' && (
+                <TabsTrigger value="organization-owners">{m.organization_owners_nav()}</TabsTrigger>
+              )}
+              {(kind === 'Enterprise' || data.selected.enterpriseId) && (
+                <TabsTrigger value="owners">
+                  {kind === 'Enterprise' ? m.administrators_nav() : m.enterprise_owners_nav()}
+                </TabsTrigger>
+              )}
               <TabsTrigger value="outside">{m.outside_collaborators_nav()}</TabsTrigger>
               <TabsTrigger value="invitations">{m.invitations_nav()}</TabsTrigger>
               {kind === 'Organization' && (
@@ -302,6 +392,8 @@ export function OwnerAccountPage({
             {(['outside', 'invitations', 'pending', 'failed'] as const).map((view) => (
               <TabsContent key={view} value={view}>
                 <AccessInvitations
+                  renderIdentity={renderRosterIdentity}
+                  PersonPicker={PersonPicker}
                   subject={miniApp.account.id}
                   ownerId={id}
                   view={view}
@@ -311,11 +403,31 @@ export function OwnerAccountPage({
                 />
               </TabsContent>
             ))}
+            {kind === 'Organization' && (
+              <TabsContent value="organization-owners">
+                <AccountGovernance
+                  renderIdentity={renderRosterIdentity}
+                  accountId={id}
+                  subject={miniApp.account.id}
+                  view="organization-owners"
+                />
+              </TabsContent>
+            )}
             <TabsContent value="owners">
-              <AccountGovernance accountId={id} subject={miniApp.account.id} view="owners" />
+              <AccountGovernance
+                accountId={id}
+                subject={miniApp.account.id}
+                renderIdentity={renderRosterIdentity}
+                view="owners"
+              />
             </TabsContent>
             <TabsContent value="members">
-              <Members subject={miniApp.account.id} accountId={id} />
+              <Members
+                renderIdentity={renderRosterIdentity}
+                PersonPicker={PersonPicker}
+                subject={miniApp.account.id}
+                accountId={id}
+              />
             </TabsContent>
           </Tabs>
         </TabsContent>
@@ -341,5 +453,49 @@ export function OwnerAccountPage({
         </TabsContent>
       </Tabs>
     </div>
+  )
+}
+
+function OrganizationRepositories({
+  id,
+  subject,
+  links,
+  openRepository,
+}: {
+  id: string
+  subject: string
+  links: OwnerAccountLinks
+  openRepository: (repositoryId: string) => Promise<void>
+}) {
+  const [filter, setFilter] = useState('')
+  const list = useRepositoryList(subject, id)
+  return (
+    <section className="grid gap-4">
+      <header className="flex items-center justify-between">
+        <h2>{m.repositories()}</h2>
+        {list.data?.canCreate && (
+          <RepositoryCreateForm
+            ownerId={id}
+            subject={subject}
+            label={m.create_repository()}
+            trigger={<Button size="sm" variant="outline" />}
+            onCreated={openRepository}
+          />
+        )}
+      </header>
+      <Input
+        type="search"
+        aria-label={m.repo_name_label()}
+        placeholder={m.repo_name_label()}
+        value={filter}
+        onChange={(event) => setFilter(event.target.value)}
+      />
+      <RepositoryRows
+        filter={filter}
+        subject={subject}
+        ownerId={id}
+        renderLink={(repo) => links.repository(repo.id, repo.name)}
+      />
+    </section>
   )
 }

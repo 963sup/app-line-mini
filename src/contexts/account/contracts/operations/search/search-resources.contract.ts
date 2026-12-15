@@ -11,6 +11,7 @@ export const contract = {
     subject: field,
     term: v.pipe(field, v.trim(), v.maxLength(searchTermLimit)),
     ownerId: v.optional(field),
+    profilesOnly: v.optional(v.boolean()),
   }),
   output: v.union([
     v.object({ status: v.literal('ok'), hits: v.array(searchHit) }),

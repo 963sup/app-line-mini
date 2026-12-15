@@ -28,7 +28,10 @@ type MapsWindow = Window & {
         (name: 'geocoding'): Promise<{
           Geocoder: new () => {
             geocode: (request: { address: string }) => Promise<{
-              results: Array<{ geometry: { location: { toJSON: () => Position } } }>
+              results: Array<{
+                formatted_address?: string
+                geometry: { location: { toJSON: () => Position } }
+              }>
             }>
           }
         }>
@@ -47,7 +50,10 @@ export async function searchMapAddress(address: string) {
   if (!maps) return []
   const { Geocoder } = await maps.importLibrary('geocoding')
   const { results } = await new Geocoder().geocode({ address })
-  return results.map(({ geometry }) => geometry.location.toJSON())
+  return results.map(({ geometry, formatted_address }) => ({
+    ...geometry.location.toJSON(),
+    label: formatted_address || address,
+  }))
 }
 
 export async function loadMapMarker() {

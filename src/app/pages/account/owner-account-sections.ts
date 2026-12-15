@@ -7,14 +7,16 @@ export function accountTabs(
     'settings',
     ...(kind === 'Enterprise'
       ? ['overview', 'organizations', 'teams']
-      : ['overview', 'teams', 'insights']),
+      : ['overview', 'repositories', 'projects', 'teams', 'insights']),
   ]
   const people = [
     'members',
     'owners',
     'outside',
     'invitations',
-    ...(kind === 'Enterprise' ? ['enterprise-teams'] : ['pending', 'failed']),
+    ...(kind === 'Enterprise'
+      ? ['enterprise-teams']
+      : ['organization-owners', 'pending', 'failed']),
   ]
   return {
     section:

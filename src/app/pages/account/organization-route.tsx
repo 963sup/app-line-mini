@@ -30,6 +30,14 @@ function RoutePage() {
   return (
     <OwnerAccountPage
       {...Route.useSearch()}
+      key={organizationId}
+      openRepository={(repositoryId) =>
+        navigate({
+          to: '/repositories/$ownerId/$repositoryId',
+          params: { ownerId: organizationId, repositoryId },
+          search: { workspace: organizationId },
+        })
+      }
       id={organizationId}
       kind="Organization"
       links={ownerAccountLinks(organizationId)}

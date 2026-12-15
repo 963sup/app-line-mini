@@ -1,6 +1,17 @@
 {
   "indexes": [
     {
+      "collectionGroup": "contentAnnouncements",
+      "queryScope": "COLLECTION",
+      "fields": [
+        { "fieldPath": "repositoryId", "order": "ASCENDING" },
+        { "fieldPath": "ownerId", "order": "ASCENDING" },
+        { "fieldPath": "ownerGeneration", "order": "ASCENDING" },
+        { "fieldPath": "state", "order": "ASCENDING" },
+        { "fieldPath": "publication", "order": "DESCENDING" }
+      ]
+    },
+    {
       "collectionGroup": "events",
       "queryScope": "COLLECTION",
       "fields": [

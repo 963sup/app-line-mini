@@ -22,6 +22,7 @@ export const contract = {
     v.object({
       status: v.literal('ok'),
       kind: v.literal('Organization'),
+      organizationOwners: v.array(v.string()),
       owners: v.array(v.string()),
     }),
     v.object({

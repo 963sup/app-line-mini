@@ -29,12 +29,16 @@ scopedTest(
       await loginThroughWorkspace(manager, origin, 'Local owner')
       await manager.goto('/repositories/' + ownerId + '/' + repositoryId + '/settings')
       await manager.getByRole('link', { name: '存取權限', exact: true }).click()
-      await manager.getByLabel('受授權者 UID').fill(uid)
+      await manager.getByLabel('搜尋協作者').fill('Local developer')
+      await manager
+        .locator('[data-account="' + uid + '"]')
+        .getByRole('button', { name: /^Local developer · / })
+        .click()
       await manager.getByRole('button', { name: '授予摘要讀權' }).click()
       const reader = manager
         .getByRole('region', { name: '存取權限' })
         .getByRole('listitem')
-        .filter({ hasText: uid })
+        .filter({ has: manager.locator('[data-person="' + uid + '"]') })
       await expect(reader).toBeVisible()
       await page.goto('/repositories/' + ownerId + '/' + repositoryId + '/content/documents')
       const title = page.getByRole('heading', { name, exact: true })
@@ -81,7 +85,11 @@ scopedTest(
     const path = '/repositories/' + ownerId + '/' + id
     await page.goto(path + '/settings')
     await page.getByRole('link', { name: '存取權限', exact: true }).click()
-    await page.getByLabel('受邀者 UID').fill(uid)
+    await page.getByLabel('搜尋受邀者').fill('Local owner')
+    await page
+      .locator('[data-account="' + uid + '"]')
+      .getByRole('button', { name: /^Local owner · / })
+      .click()
     await page.getByLabel('邀請權限').selectOption('write')
     await page.getByRole('button', { name: '送出邀請' }).click()
     await expect(page.getByText(/待接受/)).toBeVisible()
@@ -189,7 +197,7 @@ scopedTest(
       await expect(people.getByRole('listitem')).toHaveCount(2)
       await expect(
         people.getByRole('listitem').filter({ hasText: 'Local developer' }),
-      ).toContainText('admin')
+      ).toContainText('管理')
       await page.getByRole('button', { name: '外部協作者' }).click()
       await expect(people.getByRole('listitem')).toHaveCount(1)
       const collaborator = people.getByRole('link', { name: 'Local owner' })
@@ -236,10 +244,10 @@ scopedTest(
           new URLSearchParams({ workspace: id, section: 'people', people: 'outside' }),
       )
       const panel = page.getByRole('tabpanel', { name: '外部協作者', exact: true })
-      await expect(panel).toContainText(uid)
-      await expect(panel.getByRole('link')).toHaveCount(2)
+      await expect(panel.locator('[data-person="' + uid + '"]')).toBeVisible()
+      await expect(panel.locator('ul ul').getByRole('link')).toHaveCount(2)
       await page.reload()
-      await expect(panel).toContainText(uid)
+      await expect(panel.locator('[data-person="' + uid + '"]')).toBeVisible()
     }
     for (const repositoryId of ids)
       await post('repository/manage-access', {

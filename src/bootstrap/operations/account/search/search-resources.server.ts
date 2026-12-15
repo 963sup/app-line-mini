@@ -13,6 +13,17 @@ import { searchProjects } from '../../../../contexts/project/contracts/applicati
 
 export async function searchResourcesForActor(actor: Principal, query: SearchScope) {
   if (!matchesRequiredSubject(actor.subject, query.subject)) return { status: 'forbidden' } as const
+  if (query.profilesOnly) {
+    const rows = await findPublicProfiles(actor.subject, query.term, true)
+    return {
+      status: 'ok',
+      hits: rows.map(({ id, displayName }) => ({
+        kind: 'account' as const,
+        id,
+        title: displayName,
+      })),
+    } as const
+  }
   return searchResources(query, {
     memberships: readAccountMemberships,
     profiles: findPublicProfiles,

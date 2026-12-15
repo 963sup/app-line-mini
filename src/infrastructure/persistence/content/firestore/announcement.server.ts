@@ -1,5 +1,5 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
+import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   Announcement,
@@ -14,16 +14,26 @@ export function announcementStore(
 ): AnnouncementStore {
   const key = stableTupleKey([ownerId, repositoryId, id])
   const reference = db.collection('contentAnnouncements').doc(key)
+  // Keep Firestore metadata out of versioned command responses.
+  let publication: Timestamp | undefined
   return {
     async read() {
-      const record = (await tx.get(reference)).data() as
-        | (Announcement & { ownerGeneration: number })
-        | undefined
+      const snapshot = await tx.get(reference)
+      publication = snapshot.get('publication') ?? snapshot.createTime
+      const record = snapshot.data() as (Announcement & { ownerGeneration: number }) | undefined
       if (record && record.ownerGeneration !== ownerGeneration) return null
-      return record
+      if (!record) return
+      const { title, body, state, version } = record
+      return { id, title, body, state, version }
     },
     save(record) {
-      tx.set(reference, { ...record, ownerId, repositoryId, ownerGeneration })
+      tx.set(reference, {
+        ...record,
+        ownerId,
+        repositoryId,
+        ownerGeneration,
+        publication: publication ?? FieldValue.serverTimestamp(),
+      })
     },
   }
 }
@@ -34,18 +44,45 @@ export async function listNativeAnnouncements(
   scope: { ownerId: string; repositoryId: string; ownerGeneration: number },
   cursor?: string,
 ) {
-  const page = await ownerGenerationPage(
-    tx,
-    db.collection('contentAnnouncements'),
-    scope,
-    cursor,
-    (doc) => ({
-      ...(doc.data() as Announcement & { value?: unknown }),
-      publishedAt: doc.createTime.toMillis(),
-    }),
-  )
+  // A value cursor survives withdrawal of its anchor. A legacy key can still
+  // resolve to the original creation instant within this authorized scope.
+  const collection = db.collection('contentAnnouncements')
+  let query = collection
+    .where('repositoryId', '==', scope.repositoryId)
+    .where('ownerId', '==', scope.ownerId)
+    .where('ownerGeneration', '==', scope.ownerGeneration)
+    .where('state', '==', 'published')
+    .orderBy('publication', 'desc')
+    .orderBy(FieldPath.documentId(), 'desc')
+  if (cursor) {
+    const parts = /^(\d{1,12}):(\d{1,9}):([a-f0-9]{64})$/.exec(cursor)
+    if (parts && Number(parts[1]) <= 253402300799)
+      query = query.startAfter(new Timestamp(Number(parts[1]), Number(parts[2])), parts[3])
+    else if (/^[a-f0-9]{64}$/.test(cursor)) {
+      const anchor = await tx.get(collection.doc(cursor))
+      if (
+        anchor.get('ownerId') === scope.ownerId &&
+        anchor.get('repositoryId') === scope.repositoryId &&
+        anchor.get('ownerGeneration') === scope.ownerGeneration &&
+        anchor.createTime
+      )
+        query = query.startAfter(anchor.get('publication') ?? anchor.createTime, cursor)
+    }
+  }
+  const page = await tx.get(query.limit(26))
+  const docs = page.docs.slice(0, 25)
+  const last = docs.at(-1)
+  const stamp = last?.get('publication') as Timestamp | undefined
   return {
-    records: page.records.filter((row) => !row.value),
-    nextCursor: page.nextCursor,
+    records: docs
+      .filter((doc) => !doc.get('value'))
+      .map((doc) => ({
+        ...(doc.data() as Announcement),
+        publishedAt: (doc.get('publication') as Timestamp).toMillis(),
+      })),
+    nextCursor:
+      page.size > 25 && last && stamp
+        ? [stamp.seconds, stamp.nanoseconds, last.id].join(':')
+        : null,
   }
 }

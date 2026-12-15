@@ -132,7 +132,17 @@ export async function performAnnouncementInbox(actor: Principal, db = adminFires
             )
           }),
         )
-        return { status: 'ok', announcements: sources.flat() } as const
+        return {
+          status: 'ok',
+          announcements: sources
+            .flat()
+            .sort(
+              (a, b) =>
+                b.record.publishedAt - a.record.publishedAt ||
+                a.repositoryId.localeCompare(b.repositoryId) ||
+                a.id.localeCompare(b.id),
+            ),
+        } as const
       }),
     { readOnly: true },
   )

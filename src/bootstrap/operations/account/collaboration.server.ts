@@ -115,8 +115,9 @@ export function accountPublicProfileLabels(scope: TransactionScope, ids: Readonl
 export function findPublicProfiles(
   subject: string,
   term: string,
+  picker = false,
 ): Promise<Array<PublicProfileSummary>> {
-  return searchPublicProfiles(adminFirestore(), subject, term)
+  return searchPublicProfiles(adminFirestore(), subject, term, picker)
 }
 
 export async function applyIssueAchievement(

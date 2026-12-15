@@ -1,3 +1,5 @@
+import { renderRosterIdentity } from '../../layouts/mini-app/resource-navigation'
+import { PersonPicker } from '../../features/account/resources'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 import {
   RepositoryNavLink as Link,
@@ -130,6 +132,8 @@ function RoutePage() {
             <>
               {ownerSettings && <RepositoryVisibility target={repo} />}
               <NamedAccess
+                renderIdentity={renderRosterIdentity}
+                PersonPicker={PersonPicker}
                 {...scope}
                 renderPerson={(accountId, name) => (
                   <ProfileLink
@@ -141,7 +145,11 @@ function RoutePage() {
                   </ProfileLink>
                 )}
               />
-              <AccessInvitations {...scope} />
+              <AccessInvitations
+                renderIdentity={renderRosterIdentity}
+                PersonPicker={PersonPicker}
+                {...scope}
+              />
             </>
           )}
           {(panel === 'address' || panel === 'geofence') && (

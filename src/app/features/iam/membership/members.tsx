@@ -1,7 +1,7 @@
+import type { ComponentType, ReactNode } from 'react'
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { Button } from '@/shadcn/components/ui/button'
-import { Input } from '@/shadcn/components/ui/input'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { readMembers } from '../../../../routes/functions/iam/membership/read-members.functions'
@@ -11,11 +11,21 @@ import { membersScope } from '../query-keys'
 
 /** Renders scoped membership operations with the shared form controls. */
 export function Members({
+  PersonPicker,
+  renderIdentity,
   subject,
   accountId,
   teamId,
   teamsOnly = false,
 }: {
+  renderIdentity: (id: string) => ReactNode
+  PersonPicker: ComponentType<{
+    subject: string
+    label: string
+    onSelect: (value: string) => void
+    disabled: boolean
+    value: string
+  }>
   subject: string
   accountId: string
   teamsOnly?: boolean
@@ -67,7 +77,12 @@ export function Members({
   if (roster.isError) return <p role="alert">{failureText(roster.error)}</p>
   const data = roster.data
   if (teamsOnly && data.status === 'forbidden') return null
-  if (data.status !== 'ok') return <p role="alert">{data.status}</p>
+  if (data.status !== 'ok')
+    return (
+      <p role="alert">
+        {data.status === 'forbidden' ? m.account_management_required() : m.account_unavailable()}
+      </p>
+    )
   const update = (inputUserId: string, remove: boolean) =>
     change.mutate({ userId: inputUserId, remove, version: data.version })
 
@@ -90,6 +105,8 @@ export function Members({
         </label>
         {selectedTeam && data.teams.some(({ id }) => id === selectedTeam) && (
           <Members
+            renderIdentity={renderIdentity}
+            PersonPicker={PersonPicker}
             key={selectedTeam}
             subject={subject}
             accountId={accountId}
@@ -104,7 +121,7 @@ export function Members({
         <ul className="grid gap-2">
           {data.members.map((id) => (
             <li key={id} className="flex flex-wrap items-center justify-between gap-2">
-              <span className="break-all">{id}</span>
+              <span className="break-all">{renderIdentity(id)}</span>
               {!data.readOnly && (
                 <Button type="button" disabled={change.isPending} onClick={() => update(id, true)}>
                   {m.remove_member()}
@@ -124,16 +141,14 @@ export function Members({
             if (userId.trim() && !change.isPending) update(userId.trim(), false)
           }}
         >
-          <label className="grid gap-1">
-            {m.user_id()}
-            <Input
-              required
-              maxLength={512}
-              value={userId}
-              onChange={(event) => setUserId(event.target.value)}
-            />
-          </label>
-          <Button type="submit" disabled={change.isPending}>
+          <PersonPicker
+            subject={subject}
+            label={m.find_member()}
+            onSelect={setUserId}
+            disabled={change.isPending}
+            value={userId}
+          />
+          <Button type="submit" disabled={!userId || change.isPending}>
             {m.add_member()}
           </Button>
         </form>

@@ -8,7 +8,16 @@ import { RepositoryAddressMap } from './repository-address-map'
 import { RepositoryEditForm } from '../repository/repository-edit-form'
 import type { SettingsTarget } from '../repository/repository-edit-form'
 
+import { useDebouncedValue } from '@tanstack/react-pacer/debouncer'
+import { useQuery } from '@tanstack/react-query'
+import {
+  browserKey,
+  loadMaps,
+  searchMapAddress,
+} from '../../../../infrastructure/integrations/google-maps/interactive-map.browser'
+
 type Draft = {
+  searching?: boolean
   mapOpen?: boolean
   confirmed?: boolean
   address: string
@@ -164,14 +173,23 @@ export function RepositoryAddressSettings({
                         const currentAddress = event.target.value
                         update({
                           address: currentAddress,
+                          searching: true,
                           confirmed: false,
                           center: coordinates(currentAddress)
                             ? currentAddress.trim()
-                            : draft.center,
+                            : draft.confirmed || draft.center !== savedCenter
+                              ? ''
+                              : draft.center,
                         })
                       }}
                     />
                   </label>
+                  <AddressSuggestions
+                    value={draft.searching && !pending && !mapOpen && !draft.confirmed ? value : ''}
+                    choose={(street, point) =>
+                      update({ address: street, center: point, confirmed: true, searching: false })
+                    }
+                  />
                   <label className="grid gap-2">
                     {m.site_coordinates()}
                     <Input
@@ -180,7 +198,9 @@ export function RepositoryAddressSettings({
                       placeholder={m.coordinates_example()}
                       disabled={pending || mapOpen}
                       aria-invalid={!!center && !validCenter}
-                      onChange={(event) => update({ confirmed: false, center: event.target.value })}
+                      onChange={(event) =>
+                        update({ searching: false, confirmed: false, center: event.target.value })
+                      }
                     />
                   </label>
                   {center && !validCenter && <p role="status">{m.validation_coordinates()}</p>}
@@ -241,5 +261,50 @@ export function RepositoryAddressSettings({
         </RepositoryEditForm>
       )}
     </section>
+  )
+}
+
+/** A stale SDK response can only update its own query. Selecting a row confirms both fields together. */
+function AddressSuggestions({
+  value,
+  choose,
+}: {
+  value: string
+  choose: (address: string, center: string) => void
+}) {
+  const [term] = useDebouncedValue(value, { wait: 400 })
+  const enabled = !!browserKey && term === value && term.length >= 2 && !coordinates(term)
+  const result = useQuery({
+    queryKey: ['address-suggestions', term],
+    enabled,
+    retry: false,
+    gcTime: 0,
+    queryFn: async () => {
+      await loadMaps(browserKey)
+      return (await searchMapAddress(term)).slice(0, 5)
+    },
+  })
+  if (!enabled) return null
+  if (result.isPending) return <p role="status">{m.loading()}</p>
+  if (result.isError) return <p role="status">{m.address_search_failed()}</p>
+  if (!result.data.length) return <p role="status">{m.nothing_matches()}</p>
+  return (
+    <ul aria-label={m.address_suggestions()}>
+      {result.data.map(({ label, lat, lng }) => {
+        const point = lat.toFixed(6) + ', ' + lng.toFixed(6)
+        return (
+          <li key={label + point}>
+            <Button
+              type="button"
+              variant="ghost"
+              className="h-auto w-full justify-start whitespace-normal text-left"
+              onClick={() => choose(label, point)}
+            >
+              {label} · {point}
+            </Button>
+          </li>
+        )
+      })}
+    </ul>
   )
 }

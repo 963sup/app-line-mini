@@ -6,7 +6,7 @@ import { Button } from '@/shadcn/components/ui/button'
 import { useState } from 'react'
 import { Badge } from '@/shadcn/components/ui/badge'
 import { Mail } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   listInvitations,
@@ -39,6 +39,8 @@ const labels = {
   },
 }
 export function AccessInvitations({
+  PersonPicker,
+  renderIdentity,
   subject,
   ownerId,
   repositoryId,
@@ -48,6 +50,14 @@ export function AccessInvitations({
   renderRepository,
   renderAcceptedTarget,
 }: {
+  renderIdentity?: (id: string) => ReactNode
+  PersonPicker?: ComponentType<{
+    subject: string
+    label: string
+    onSelect: (value: string) => void
+    disabled: boolean
+    value: string
+  }>
   subject: string
   ownerId?: string
   repositoryId?: string
@@ -97,7 +107,7 @@ export function AccessInvitations({
       <ul>
         {result.data.outside.map(({ uid: itemUid, sources }) => (
           <li key={itemUid}>
-            {itemUid}
+            {renderIdentity?.(itemUid) ?? itemUid}
             <ul>
               {sources.map((source) => (
                 <li key={source.repositoryId}>
@@ -205,6 +215,7 @@ export function AccessInvitations({
         <form
           onSubmit={(event) => {
             event.preventDefault()
+            if (!uid) return
             mutation.mutate({
               action: 'send',
               target,
@@ -214,10 +225,15 @@ export function AccessInvitations({
             })
           }}
         >
-          <label>
-            {m.invitee_uid()}
-            <Input required value={uid} onChange={(e) => setUid(e.target.value)} />
-          </label>
+          {PersonPicker && (
+            <PersonPicker
+              subject={subject}
+              label={m.find_invitee()}
+              onSelect={setUid}
+              disabled={mutation.isPending}
+              value={uid}
+            />
+          )}
           {repositoryId && (
             <label>
               {m.invitation_permission()}
@@ -274,7 +290,8 @@ export function AccessInvitations({
         <ul>
           {rows.map(({ id, invitation: i }) => (
             <li key={id}>
-              {i.uid || (i.viaLink && m.share_link())} · {i.ownerId}
+              {i.uid ? (renderIdentity?.(i.uid) ?? i.uid) : i.viaLink && m.share_link()} ·{' '}
+              {i.ownerId}
               {i.repositoryId && ' / ' + i.repositoryId} · {labels[i.state]} ·{' '}
               {i.repositoryId && (i.role ?? m.summary_view())}
               <time dateTime={new Date(i.updatedAt).toISOString()}>

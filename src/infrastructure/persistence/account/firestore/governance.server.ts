@@ -19,6 +19,7 @@ export function readAccountGovernance(db: Firestore, subject: string, accountId:
         return {
           status: 'ok',
           kind: 'Organization',
+          organizationOwners: state.directOwners.filter((id) => state.members.includes(id)),
           owners:
             enterprise?.kind === 'Enterprise'
               ? enterprise.directOwners.filter((id) => enterprise.members.includes(id))

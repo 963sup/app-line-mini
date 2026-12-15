@@ -38,7 +38,7 @@ export function announcementOptions(scope: Scope) {
   })
 }
 
-// Keep page cursors in source order. Every consumer uses the same chronology of loaded records.
+// Firestore owns the total order, including sub-millisecond ties.
 function announcementsInOrder(
   data: InfiniteData<
     Extract<Awaited<ReturnType<typeof operateAnnouncement>>, { rows: unknown }>,
@@ -47,9 +47,7 @@ function announcementsInOrder(
 ) {
   return {
     ...data,
-    rows: data.pages
-      .flatMap((page) => page.rows)
-      .sort((a, b) => b.publishedAt - a.publishedAt || a.id.localeCompare(b.id)),
+    rows: data.pages.flatMap((page) => page.rows),
   }
 }
 export function useRepositoryAnnouncements(scope: Scope) {

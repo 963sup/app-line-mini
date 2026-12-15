@@ -48,12 +48,52 @@ export function setFirestoreFollow(db: Firestore, subject: string): SetFollow {
   }
 }
 
-export async function searchPublicProfiles(db: Firestore, subject: string, term: string) {
+export async function searchPublicProfiles(
+  db: Firestore,
+  subject: string,
+  term: string,
+  picker = false,
+) {
   const users = db.collection('users')
   if (!validUid(subject) || !(await users.doc(subject).get()).exists) return []
   const needle = term.trim().toLowerCase()
   const hits: Array<{ id: string; displayName: string }> = []
   if (!needle) return hits
+  // Selection must stay bounded per keystroke and distinguish duplicate display names.
+  if (picker) {
+    const prefix = needle.replace(/^@/, '')
+    if (!prefix) return hits
+    const lookup = (field: string, value: string) =>
+      users
+        .orderBy(field)
+        .startAt(value)
+        .endAt(value + '\uf8ff')
+        .select('displayName', 'username.name')
+        .limit(12)
+        .get()
+    const pages = await Promise.all([
+      lookup('username.name', prefix),
+      ...Array.from(
+        new Set([term.trim(), needle, needle.charAt(0).toUpperCase() + needle.slice(1)]),
+        (value) => lookup('displayName', value),
+      ),
+    ])
+    const seen = new Set<string>()
+    for (const page of pages)
+      for (const doc of page.docs) {
+        if (seen.has(doc.id)) continue
+        const name = doc.get('displayName'),
+          handle = doc.get('username.name')
+        if (typeof name !== 'string') continue
+        seen.add(doc.id)
+        hits.push({
+          id: doc.id,
+          displayName:
+            name + ' · ' + (typeof handle === 'string' ? '@' + handle : doc.id.slice(-8)),
+        })
+      }
+    return hits
+  }
   const profiles = users.orderBy('displayName').select('displayName').limit(100)
   let cursor: QueryDocumentSnapshot | undefined
   do {

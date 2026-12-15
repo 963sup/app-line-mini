@@ -7,27 +7,24 @@ import { Link } from '@tanstack/react-router'
 import type { OwnerAccountLinks } from './owner-account-page'
 
 export function ownerAccountLinks(id: string): OwnerAccountLinks {
-  const tabClass = 'px-1.5 py-0.5 text-sm font-medium text-muted-foreground hover:text-foreground'
   return {
     renderUsername: (username) => <PublicAddress username={username} />,
-    repositories: (
+    project: (number, title) => (
       <Link
-        className={tabClass}
-        to="/repositories/$ownerId"
-        params={{ ownerId: id }}
+        to="/projects/$ownerId/$projectNumber"
+        params={{ ownerId: id, projectNumber: String(number) }}
         search={{ workspace: id }}
       >
-        {msg.repositories()}
+        {title}
       </Link>
     ),
-    projects: (
+    projectSettings: (number) => (
       <Link
-        className={tabClass}
-        to="/projects/$ownerId"
-        params={{ ownerId: id }}
+        to="/projects/$ownerId/$projectNumber/settings"
+        params={{ ownerId: id, projectNumber: String(number) }}
         search={{ workspace: id }}
       >
-        {msg.projects_nav()}
+        {msg.settings()}
       </Link>
     ),
     repository: (repositoryId, name) => (

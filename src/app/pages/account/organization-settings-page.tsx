@@ -1,3 +1,5 @@
+import { renderRosterIdentity } from '../../layouts/mini-app/resource-navigation'
+import { PersonPicker } from '../../features/account/resources'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactElement, ReactNode } from 'react'
 import {
@@ -117,11 +119,21 @@ export function OrganizationSettingsPage({
           <>
             <section aria-label={m.owners_nav()} className="grid gap-2 ui-panel-spacious">
               <h3 className="font-medium">{m.owners_nav()}</h3>
-              <AccountGovernance accountId={id} subject={subject} view="owners" />
+              <AccountGovernance
+                accountId={id}
+                subject={subject}
+                renderIdentity={renderRosterIdentity}
+                view="organization-owners"
+              />
             </section>
             <section aria-label={m.members()} className="grid gap-2 ui-panel-spacious">
               <h3 className="font-medium">{m.members()}</h3>
-              <Members accountId={id} subject={subject} />
+              <Members
+                renderIdentity={renderRosterIdentity}
+                PersonPicker={PersonPicker}
+                accountId={id}
+                subject={subject}
+              />
             </section>
           </>
         ) : (

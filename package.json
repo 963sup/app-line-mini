@@ -21,6 +21,7 @@
     "scaffold:operation": "node scripts/operation/operation-scaffold.ts",
     "check:contracts": "node scripts/operation/operation-contracts.ts --inventory docs/development/operations.md",
     "check:architecture": "pnpm i18n:compile && node tests/architecture/architecture.ts && pnpm check:contracts",
+    "check:announcement-publication": "node scripts/check/announcement-publication.ts",
     "check:env:firebase": "pnpm firebase:exec \"node scripts/check/firebase.ts\"",
     "check:env:playwright": "node scripts/check/playwright.ts",
     "check:build-smoke": "playwright test --config tests/browser/preview.config.ts",

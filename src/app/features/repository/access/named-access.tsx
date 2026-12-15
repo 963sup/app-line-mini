@@ -1,12 +1,11 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { Button } from '@/shadcn/components/ui/button'
-import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { isRepositoryRole, repositoryRoles } from '../../../../contexts/iam/contracts/client'
 import type { RepositoryRole } from '../../../../contexts/iam/contracts/client'
 import { RepositoryAccessSettings } from './repository-access'
 import { useState } from 'react'
-import type { ReactNode } from 'react'
+import type { ComponentType, ReactNode } from 'react'
 import { RepositoryPeopleList, repositoryRoleLabels } from './repository-people'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/client.ts'
@@ -14,15 +13,25 @@ import { failureText } from '@/app/feedback/failure-text'
 import { repositoryAccessOptions, submitAccess } from './named-access-query'
 
 export function NamedAccess({
+  PersonPicker,
   ownerId,
   repositoryId,
   subject,
   archived,
   renderPerson,
+  renderIdentity,
 }: {
+  renderIdentity: (id: string) => ReactNode
   renderPerson: (uid: string, name: string) => ReactNode
   ownerId: string
   repositoryId: string
+  PersonPicker: ComponentType<{
+    subject: string
+    label: string
+    onSelect: (value: string) => void
+    disabled: boolean
+    value: string
+  }>
   subject: string
   archived: boolean
 }) {
@@ -77,7 +86,7 @@ export function NamedAccess({
           <ul>
             {data.directReaders.map((reader) => (
               <li key={reader}>
-                {reader}
+                {renderIdentity(reader)}
                 {m.summary_access_suffix()}{' '}
                 {data.alsoHasAccess.includes(reader) && <small>{m.other_grants_remain()}</small>}
                 <Button
@@ -104,6 +113,7 @@ export function NamedAccess({
               className="grid max-w-xl gap-3"
               onSubmit={(e) => {
                 e.preventDefault()
+                if (!uid) return
                 change.mutate({
                   ownerId,
                   repositoryId,
@@ -115,10 +125,13 @@ export function NamedAccess({
                 })
               }}
             >
-              <label>
-                {m.access_recipient_uid()}
-                <Input required value={uid} onChange={(e) => setUid(e.target.value)} />
-              </label>
+              <PersonPicker
+                subject={subject}
+                label={m.find_collaborator()}
+                onSelect={setUid}
+                disabled={change.isPending}
+                value={uid}
+              />
               <label>
                 {m.authorization_scope()}
                 <NativeSelect
