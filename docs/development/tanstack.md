@@ -96,15 +96,16 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 
 ## 原生資料流與生命週期
 
-| 範圍 | 現行組合與取捨 |
-| --- | --- |
-| Router × Query | Repository／Project 的公開摘要 Loader 直接呼叫具名 GET Server Function 並轉送 abort signal，供訪客或無私有詳情時顯示。公開摘要由 Router 持有。登入後的專案明細由 Project Layout 取得，當前側欄訂閱同一 Query key。側欄與 Owner Projects 一律共用 `summaryOnly` 清單投影；未展開不讀 Items、Views 或 Repository Links，展開非當前專案才讀單筆明細，收合後釋放觀察者。清單摘要與單筆明細各用符合用途的投影。 |
-| 私有 Query | QueryClient 由已驗證使用者的工作區建立。維持 `gcTime: 0` 與預設 `staleTime: 0`，以活躍查詢共享、來源失效與重新讀取為主。私有 Loader 預載需要有已建立的身分、可安全重用的 QueryClient 及同一 Query options 才能採用。 |
-| 存取訊號 | 個人存取變更訊號隨 Actor 訂閱，選定組織或企業的訊號獨立裝卸。同一個人明示選取與預設選取使用相同 key。只處理伺服器確認的訊號，撤權取消舊讀取並更新失效狀態。資源側欄的 Repository Directory 先提供共用資料，Sidebar 互動由具名 Feature 入口延遲載入。 |
-| Firebase × DB | Firebase Rules 與來源集合仍掌握資料。個人 Repository、成就及工序模板使用 Snapshot → DB Collection → Live Query。三種能力皆以 Session QueryClient 依 subject 與具名能力共用 Collection 身分，多個讀者各自使用 Live Query；Query 僅保存 Collection 身分而非業務資料。Collection 由實際訂閱者啟動，最後一位離開後依既有 `gcTime: 0` 釋放；未掛載的功能不建立來源。組織 Repository 與 Project 仍用具名 RPC 取得當下授權的查詢結果。 |
-| Start | HTTP 與 RPC 各自處理信任邊界，再呼叫同一業務用例。Operation 沿用 `private, no-store` middleware 與具名公開契約。新 schema 可直接交給 Standard Schema validator；遷移既有的 `v.parse` 時先比對拒絕、轉換、轉輸錯誤和工作階段語意。 |
-| Form × Valibot | Project View 由 Form 使用公開 `viewFields` 做 Standard Schema 草稿驗證；提交原始欄位，由伺服器契約正規化。Issue 建立表單承擔草稿與重送識別，輸入只更新表單範圍。 |
-| Table × Virtual | Issue 視圖查詢已產生順序與計數，清單用 Issue ID 管理展開，交給獨立的 Virtual 渲染構件。捲動與量測只更新列，展開高度的 ResizeObserver 在動畫影格處理。Project 已儲存視圖確實需要 Table 的過濾及排序列模型，依設定內容保留穩定輸入；按最終 Row ID 保留量測。兩處都保留完整清單模式。 |
+| 範圍             | 現行組合與取捨                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Router × Query   | Repository／Project 的公開摘要 Loader 直接呼叫具名 GET Server Function 並轉送 abort signal，供訪客或無私有詳情時顯示。公開摘要由 Router 持有。登入後的專案明細由 Project Layout 取得，當前側欄訂閱同一 Query key。側欄與 Owner Projects 一律共用 `summaryOnly` 清單投影；未展開不讀 Items、Views 或 Repository Links，展開非當前專案才讀單筆明細，收合後釋放觀察者。清單摘要與單筆明細各用符合用途的投影。                              |
+| 私有 Query       | QueryClient 由已驗證使用者的工作區建立。維持 `gcTime: 0` 與預設 `staleTime: 0`，以活躍查詢共享、來源失效與重新讀取為主。私有 Loader 預載需要有已建立的身分、可安全重用的 QueryClient 及同一 Query options 才能採用。                                                                                                                                                                                                                    |
+| 存取訊號         | 個人存取變更訊號隨 Actor 訂閱，選定組織或企業的訊號獨立裝卸。同一個人明示選取與預設選取使用相同 key。只處理伺服器確認的訊號，[撤權時重設相關查詢](../../src/app/workflows/account-selection/update-account-resource-queries.ts)，存取訊號也會讓同一身分先前被拒的監聽重新驗權。資源側欄的 Repository Directory 先提供共用資料，Sidebar 互動由具名 Feature 入口延遲載入。                                                                |
+| 變更訊號 × Query | [共用監聽](../../src/app/features/repository/live/registry.ts)依 QueryClient、身分、頻道與來源 ID 分組。不同來源在同一批次通知相同 Query key 時，只重讀一次仍有觀察者的查詢。最後一位讀者離開即停止監聽。                                                                                                                                                                                                                               |
+| Firebase × DB    | Firebase Rules 與來源集合仍掌握資料。個人 Repository 清單、成就及 Issue 模板使用 Snapshot → DB Collection → Live Query。三種能力皆以 Session QueryClient 依 subject 與具名能力共用 Collection 身分，多個讀者各自使用 Live Query；Query 僅保存 Collection 身分而非業務資料。Collection 由實際訂閱者啟動，最後一位離開後依既有 `gcTime: 0` 釋放；未掛載的功能不建立來源。組織 Repository 與 Project 仍用具名 RPC 取得當下授權的查詢結果。 |
+| Start            | HTTP 與 RPC 各自處理信任邊界，再呼叫同一業務用例。Operation 沿用 `private, no-store` middleware 與具名公開契約。新 schema 可直接交給 Standard Schema validator；遷移既有的 `v.parse` 時先比對拒絕、轉換、轉輸錯誤和工作階段語意。                                                                                                                                                                                                       |
+| Form × Valibot   | Project View 由 Form 使用公開 `viewFields` 做 Standard Schema 草稿驗證；提交原始欄位，由伺服器契約正規化。Issue 建立表單承擔草稿與重送識別，輸入只更新表單範圍。                                                                                                                                                                                                                                                                        |
+| Table × Virtual  | Issue 視圖查詢已產生順序與計數，清單用 Issue ID 管理展開，交給獨立的 Virtual 渲染構件。捲動與量測只更新列，展開高度的 ResizeObserver 在動畫影格處理。Project 已儲存視圖確實需要 Table 的過濾及排序列模型，依設定內容保留穩定輸入；按最終 Row ID 保留量測。兩處都保留完整清單模式。                                                                                                                                                      |
 
 開啟 `TANSTACK_DEVTOOLS=1` 的本機 Vite 開發環境可同時觀察 Router 與已登入工作區的 Query 面板。以 Router 看匹配、導航與 Loader，以 Query 看 key、觀察者、fetch 和 mutation。Live Query 與 Firebase 連線用瀏覽器 Network、Emulator 及集合狀態追查；調整訂閱前後比較實際 Listen 與取消時機。使用合成帳戶及資料。正式建置檢查排除 Devtools。
 
@@ -114,7 +115,7 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 
 **Pulse 的期間切換與圖表。** 使用者選的天數由路由傳入查詢，伺服器驗證讀取權並依 UTC 統計；Charts 直接呈現回傳的每日資料。若圖上的數字有疑問，先比對伺服器結果與同一日期的文字值，再查比例尺。用同一筆 Issue 的多次關閉事件驗證「次數」與「不同 Issue 數」，切換 7／30 天並重整可驗證路由與快取範圍。[Pulse 入口](../../src/routes/functions/repository/pulse/read-pulse.functions.ts) · [圖表](../../src/app/features/repository/pulse/pulse-chart.tsx) · [統計測試](../../src/contexts/repository/tests/integration/pulse/read-pulse.test.ts)
 
-**新功能需要讀資料時。** 先找資料擁有者與既有讀取契約。需要持續反映 Firestore 異動時，沿現有集合與 Live Query 接入；按資源或期間取得快照時，沿既有 Query key 與查詢入口接入。若要新增伺服器操作，再依消費端選 Start RPC 或 HTTP。驗收包含切換身分、授權撤銷與讀取失敗，避免顯示上一個資源範圍的資料。[即時目錄範例](../../src/app/features/repository/repository/repository-directory.tsx) · [Operation 開發指南](operations.md)
+**新功能需要讀資料時。** 先找資料擁有者與既有讀取契約。可由 Rules 直接授權的既有集合沿用 Live Query。需要伺服器判定可見範圍的內容沿用具名 Query，需即時更新時以[變更訊號](operations.md#firebase-用戶端協定)觸發重讀。若要新增伺服器操作，再依消費端選 Start RPC 或 HTTP。驗收包含切換身分、授權撤銷與讀取失敗，避免顯示上一個資源範圍的資料。[即時目錄範例](../../src/app/features/repository/repository/repository-directory.tsx) · [Operation 開發指南](operations.md)
 
 **專案詳情與側欄的請求取證。** 定向案例延後專案側欄摘要，直到詳情中的標題出現，再放行側欄。Playwright 依 Start RPC 的 `projectNumber` 參數計數。相同帳戶與專案從兩次明細查詢降為一次，側欄與詳情皆顯示同筆項目。[請求計數案例](../../tests/browser/projects.spec.ts)
 
@@ -146,7 +147,7 @@ Projects 側欄的回歸案例在 [projects.spec.ts](../../tests/browser/project
 ## 接線規格
 
 - URL、搜尋參數與頁面載入查 Router。頁面路由由 `src/app/pages/` 與 `src/app/layouts/` 持有、HTTP 路由在 `src/routes/api/`。Vite 透過 Virtual File Routes 組合具名 Page／Layout 與 HTTP Directory Routes；共用根為 `src/routes/__root.tsx`，Server Functions 不參與路由掃描。路由樹由 Vite 外掛產生。需要應用內用例呼叫時查 Start Server Functions，對外 HTTP 契約查 Server Routes。沿中介層、入站 Adapter 與用例核對 Session、輸入及資源授權。
-- 即時畫面沿 Firestore Snapshot、DB 集合、Live Query 追查。核對集合識別、首次載入及訂閱釋放時機。非訂閱查詢沿 Query 的 key、資料提供者和更新失效條件追查。登入、換帳戶或撤權時驗證舊資料無法跨出原查詢範圍。
+- 集合訂閱沿 Firestore Snapshot、DB 集合、Live Query 追查。訊號驅動的畫面則核對監聽範圍、版本與原 Query 的重讀。核對集合識別、首次載入及訂閱釋放時機。非訂閱查詢沿 Query 的 key、資料提供者和更新失效條件追查。登入、換帳戶或撤權時驗證舊資料無法跨出原查詢範圍。
 - 欄位狀態與驗證查 Form，送出後從用例契約和實際資料來源核對結果。每個查詢範圍共用一條資料路徑，依[應用指引](../../src/app/README.md#mini-app-帳戶與查詢)及來源 Context 追查更新。
 - 從正式路由或伺服器入口驗收，涵蓋直接開啟、重新載入、拒絕及適用的失敗恢復。路由、資料載入或序列化邊界變更後檢查正式建置與客戶端 Bundle。
 

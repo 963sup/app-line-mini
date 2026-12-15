@@ -536,14 +536,17 @@ Repository Event Bus 依[自動化目錄](../../src/contexts/repository/domain/a
 
 ### Firebase 用戶端協定
 
-下列四個 UI 模組直接使用 Firestore。個人 Repository 清單與伺服器的清單意圖重疊；直接訂閱承擔即時更新。帳戶目錄以授權變更通知觸發重讀。個人成就與 Issue 模板另有來源資料及規則。遷移時核對每個路徑的 Security Rules、快取更新及撤權效果。[Firestore 規則](../../src/infrastructure/integrations/firebase/deployment/firestore/firestore.rules)
+瀏覽器依[Firestore 規則](../../src/infrastructure/integrations/firebase/deployment/firestore/firestore.rules)讀取集合或監聽單一文件。集合快照提供畫面資料，變更訊號只提示重讀。收到訊號後，原查詢仍須依目前身分與資源權限取得內容。
 
-| 來源                                                                                     | 實際操作                                          |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| [帳戶目錄](../../src/app/features/account/directory/account-directory.ts)                | 訂閱 workspaceAccessChanges，重新查詢目前帳戶     |
-| [個人成就](../../src/app/features/account/achievement/achievements.tsx)                  | 訂閱目前使用者的 achievements                     |
-| [Repository 清單](../../src/app/features/repository/repository/repository-directory.tsx) | 依個人 Owner 篩選並訂閱 repositories              |
-| [Issue 模板](../../src/app/features/repository/issue/issue-templates.tsx)                | 訂閱使用者模板庫；以登入者 UID 及文件 ID 儲存模板 |
+| 來源                                                                                     | 實際操作                                                                                                                                   |
+| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| [帳戶存取](../../src/app/features/account/directory/account-access-signal.ts)            | 監聽 `workspaceAccessChanges`，依身分與選定範圍重查受影響的資源。                                                                          |
+| [個人成就](../../src/app/features/account/achievement/achievements.tsx)                  | 訂閱本人 `achievements` 集合。                                                                                                             |
+| [Repository 清單](../../src/app/features/repository/repository/repository-directory.tsx) | 個人清單依 `ownerId` 訂閱本人擁有的 Repository。組織清單以變更訊號觸發伺服器重讀。                                                         |
+| [Issue 模板來源](../../src/app/features/repository/issue-template/template-source.tsx)   | 訂閱本人 `issueTemplates` 集合，由[模板表單](../../src/app/features/repository/issue/issue-templates.tsx)寫入。                            |
+| [Repository 與全域清單](../../src/app/features/repository/live/listen.ts)                | 監聽目錄或個別資源的變更文件。流量與簽到直接使用 `repository.insights.awaitChange`，其他來源在瀏覽器監聽失敗時改由同一操作驗權並等待變更。 |
+
+各來源的通知範圍與授權依 [Repository 章程](../../src/contexts/repository/CONTEXT.md#協作頁面即時重讀)。[全域清單](../../src/app/widgets/resource-list/live-resources.ts)依伺服器回傳的掃描範圍建立訂閱，包含查無符合項目的來源。
 
 ### 生命週期的交付條件
 

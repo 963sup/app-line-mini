@@ -170,9 +170,9 @@ Principal 是已驗證身分的表示，並非執行驗證的函式；TypeScript
 
 目前 Issue 與 Discussion 使用各自的詳情路徑，Pull Request 沿用清單的 pull 查詢與 pull-{number} 錨點。此契約不提供跨來源查詢、歷史網址轉址或新路由註冊。
 
-## 公開名稱與轉址規格（P0）
+## 公開名稱與轉址規格
 
-[名稱契約](resource/namespace.ts) 接收來源提供的快照，只計算結果。P0 啟用純函式、[契約測試](../../tests/contract/resource-namespace.test.ts)及根路徑衝突檢查。帳戶註冊、名稱儲存、現有 ID 網址、LINE 入口與 Wiki 均維持原行為。
+[名稱契約](resource/namespace.ts)依來源提供的快照判斷名稱、占名與轉址。Core 不讀寫資料庫。[Account](../contexts/account/CONTEXT.md)負責個人與組織的 Username，包括 LINE 私聊註冊時占名、既有帳戶補填、改名與解析。其他命名空間的啟用與授權由各來源決定。
 
 ### 名稱與唯一範圍
 
@@ -198,7 +198,7 @@ Principal 是已驗證身分的表示，並非執行驗證的函式；TypeScript
 | `conflict`     | 另一目標持有現名或歷史名稱，拒絕寫入                                 |
 | `inconsistent` | 必要讀取缺失或來源與綁定矛盾，停止並重新核實，禁止覆蓋               |
 
-- **MUST** P1 由 Account 在同一交易驗證操作者、目前目標、名稱版本與涉及的唯一鍵，再提交現名與綁定。競爭同名只允許一個目標成功。失敗不留下占名或成功事件，結果不明時依來源意圖及已提交狀態對帳。
+- **MUST** Account 處理 Username 時，在同一交易驗證操作者、目前目標、名稱版本與涉及的唯一鍵，再提交現名與綁定。競爭同名只允許一個目標成功。失敗不留下占名或成功事件，結果不明時依來源意圖及已提交狀態對帳。
 - **MUST NOT** 釋放歷史鍵給其他目標。刪除後舊鍵仍保留且停止解析。移轉跨 Owner 的子資源在來源建立移轉契約前不得自動跨作用域轉址。
 
 ### 單次轉址
@@ -207,4 +207,4 @@ Principal 是已驗證身分的表示，並非執行驗證的函式；TypeScript
 - **MUST** 完全符合現名時回傳 `current`。大小寫不同或歷史名稱回傳 `redirect` 和最新片段。例如 ming 改為 ming-wang 再改為 wang，兩個歷史鍵都直接解析到 wang。改回 ming 時不會形成轉址環。
 - **MUST** 路由端逐層核實 Owner 與子資源後一次組合站內目的地，只保留該頁允許的查詢和錨點。避免永久快取可變名稱。Core 不接收任意轉址 URL，也不執行 HTTP 回應。
 
-啟用條件為來源完成原子占名、競爭與重送驗證，既有帳戶首次設定策略，以及路由與 LINE 分享相容性驗收。P0 測試只證明快照上的判斷，未對資料庫施加唯一約束。
+[Core 契約測試](../../tests/contract/resource-namespace.test.ts)只驗證快照上的判斷。Username 的原子占名、版本、歷史綁定與重送收據見 [Account 一致性邊界](../contexts/account/model.md#username-一致性邊界)。新增命名空間仍須由來源驗證競爭、重送、首次設定及路由與 LINE 分享相容性。

@@ -24,7 +24,7 @@ src/infrastructure/integrations/
 | 目錄                                         | SDK、使用者與信任邊界                                                                                                                                                                                                     |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `client/`                                    | 瀏覽器使用 Firebase Web SDK。設定 site key 的瀏覽器在 App Check 註冊成功後共用 App。IAM 使用 Auth 登入與登出，資料所有者的 Adapter 建立 Firestore 查詢並解碼文件。公開 Web 設定可進入瀏覽器，服務帳戶憑證只在伺服器使用。 |
-| `client/firestore/`                          | 將伺服器確認的 Snapshot 寫入 TanStack DB Collection。快取或包含本機待提交寫入的快照清除當前檢視；下一份權威快照重建資料。訂閱取消時停止寫入。呼叫者決定查詢、集合鍵與身分範圍。                                           |
+| `client/firestore/`                          | 集合訂閱將伺服器確認的快照寫入 TanStack DB Collection，快取或待提交快照會清空檢視。[文件監聽](client/firestore/change-signal.browser.ts)忽略這兩類快照，只在首次確認或 `changedAt` 改變時通知呼叫者。                     |
 | `firebase-admin/`                            | Node 伺服器依專案共用 Admin App。Auth 驗證撤銷狀態、管理帳戶與簽發 token；Firestore 提供資料庫與回呼期間有效的交易範圍。Admin 具 IAM 特權，Context 用例負責操作者及資源授權。                                             |
 | `firebase-admin/workload-identity.server.ts` | Vercel OIDC 透過 Google STS 與服務帳戶 impersonation 取得短效憑證。Admin App 持有對應的 GoogleAuth 與 Firestore 用戶端，依 App 隔離。                                                                                     |
 | `firebase-admin/storage/`                    | Repository 檔案 Adapter 經 Cloud Storage JSON API 讀寫物件，以 Admin App 憑證取得短效 access token。上傳以 generation 前置條件防止覆寫。模擬器使用獨立 bucket 與 loopback。                                               |
@@ -47,13 +47,13 @@ src/infrastructure/integrations/
 
 依賴由 App 組裝與各 Context Adapter 指向 Integration。Adapter 擁有文件路徑、序列化、查詢與訂閱範圍，用例擁有業務授權。Integration 可使用 Infrastructure 的不透明交易範圍。瀏覽器使用者受到 Rules 約束，Admin 與 Storage REST 使用 Google IAM。App Check 權杖證明呼叫來源；Firebase Auth 提供操作者身分。Start Server Function 與 HTTP 入口仍須驗證身分及目標資源。
 
-| 能力           | 接線                                                                                                                                                                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Authentication | LINE 身分從伺服器交換 Firebase Custom Token。Web SDK 登入後由伺服器驗證 ID token 並建立 Session Cookie，伺服器驗證 ID token 或 Cookie。                                                                      |
-| Firestore      | 各 Context 維護文件、查詢與交易。Rules 允許有效使用者讀取自己的 Repository，並按工作區身分開放權限異動通知。[Rules 與索引](deployment/firestore/)                                                            |
-| Cloud Storage  | Files 原檔由來源庫授權後透過伺服器上下載，Firestore 保存版本中繼資料。正式服務帳戶需要目標 Bucket 的物件讀、寫及清理權限。[物件規則](deployment/storage/storage.rules)                                       |
-| App Check      | Web Firebase SDK 初始化時註冊 reCAPTCHA Enterprise，由 SDK 在服務請求取得及更新權杖。正式權杖交換與各服務 enforcement 由發佈驗收確認。                                                                       |
-| Emulator Suite | Auth、Firestore 與 Storage 使用本地設定，Firestore 與部署共用 Rules。Emulator 啟動腳本以 `METADATA_SERVER_DETECTION=none` 關閉 SDK 的雲端主機探測，讓 worker 離線啟動。[環境設定](../../../../firebase.json) |
+| 能力           | 接線                                                                                                                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Authentication | LINE 身分從伺服器交換 Firebase Custom Token。Web SDK 登入後由伺服器驗證 ID token 並建立 Session Cookie，伺服器驗證 ID token 或 Cookie。                                                                                  |
+| Firestore      | 各 Context 維護文件、查詢與交易。[Rules](deployment/firestore/firestore.rules)分別限制本人資料、工作區存取訊號、目錄與 Repository 變更文件。[用戶端協定](../../../../docs/development/operations.md#firebase-用戶端協定) |
+| Cloud Storage  | Files 原檔由來源庫授權後透過伺服器上下載，Firestore 保存版本中繼資料。正式服務帳戶需要目標 Bucket 的物件讀、寫及清理權限。[物件規則](deployment/storage/storage.rules)                                                   |
+| App Check      | Web Firebase SDK 初始化時註冊 reCAPTCHA Enterprise，由 SDK 在服務請求取得及更新權杖。正式權杖交換與各服務 enforcement 由發佈驗收確認。                                                                                   |
+| Emulator Suite | Auth、Firestore 與 Storage 使用本地設定，Firestore 與部署共用 Rules。Emulator 啟動腳本以 `METADATA_SERVER_DETECTION=none` 關閉 SDK 的雲端主機探測，讓 worker 離線啟動。[環境設定](../../../../firebase.json)             |
 
 Web SDK、部署與 Emulator 規則見 `AGENTS.md`；特權實作見 [Firebase Admin](../firebase-admin/README.md)。[Firebase Auth](https://firebase.google.com/docs/auth) · [Firestore 查詢](https://firebase.google.com/docs/firestore/query-data/queries) · [交易](https://firebase.google.com/docs/firestore/manage-data/transactions) · [Security Rules](https://firebase.google.com/docs/firestore/security/get-started) · [Emulator Suite](https://firebase.google.com/docs/emulator-suite)
 
@@ -67,15 +67,16 @@ Web SDK、部署與 Emulator 規則見 `AGENTS.md`；特權實作見 [Firebase A
 
 以下業務資料存於 Firestore。表中「伺服器」指用例驗證 Firebase 身分與資源權限後存取資料。最後一欄連到測試案例；放行須有該版本的執行結果。
 
-| 正式用例                | 授權位置                                         | 畫面如何取得更新                                          | 驗收案例或缺口                                                                                                           |
-| ----------------------- | ------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| LINE 註冊與登入         | 伺服器驗證 LINE 身分，Firebase Auth 核發登入憑證 | Web SDK 登入後由伺服器驗證 ID token 並建立 Session Cookie | [併發註冊與 Session](../../../../tests/firebase/line-identity.spec.ts)；真機須另驗                                       |
-| Account 目錄與 IAM 撤權 | 伺服器查成員資格；Rules 保護權限異動通知         | 通知觸發 Query 重查帳戶與團隊                             | [撤權後清除畫面、拒絕舊操作](../../../../tests/firebase/projects.spec.ts)                                                |
-| 個人 Repository 清單    | Rules 限本人讀取；寫入由伺服器授權               | Snapshot → TanStack DB → Live Query                       | [建立、改名、刪除與帳戶隔離](../../../../tests/firebase/projects.spec.ts)                                                |
-| 組織 Repository 清單    | 伺服器查組織及資源權限                           | Query 讀取組織清單                                        | [組織操作](../../../../tests/browser/repositories.spec.ts) · [來源撤權](../../../../tests/e2e/repository-access.spec.ts) |
-| Project 側欄與收錄      | 伺服器查 Project 權限；收錄另查來源 Issue        | 側欄用 Query，寫入後重查                                  | [工作區重讀](../../../../tests/firebase/projects.spec.ts) · [跨庫收錄](../../../../tests/e2e/repository-issues.spec.ts)  |
-| 帳戶目錄搜尋            | 伺服器依可見範圍篩選                             | 依搜尋詞與工作區執行 Query                                | [公開與撤回](../../../../tests/browser/repositories.spec.ts)                                                             |
-| Repository 收件匣       | 伺服器查收件人與來源權限                         | Query，狀態更新後重查                                     | [已讀持久化與來源導覽](../../../../tests/browser/mini-app-navigation.spec.ts)                                            |
+| 正式用例                  | 授權位置                                         | 畫面如何取得更新                                                          | 驗收案例或缺口                                                                                                                           |
+| ------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| LINE 註冊與登入           | 伺服器驗證 LINE 身分，Firebase Auth 核發登入憑證 | Web SDK 登入後由伺服器驗證 ID token 並建立 Session Cookie                 | [併發註冊與 Session](../../../../tests/firebase/line-identity.spec.ts)；真機須另驗                                                       |
+| Account 目錄與 IAM 撤權   | 伺服器查成員資格；Rules 保護權限異動通知         | 通知觸發 Query 重查帳戶與團隊                                             | [撤權後清除畫面、拒絕舊操作](../../../../tests/firebase/projects.spec.ts)                                                                |
+| 個人 Repository 清單      | Rules 限本人讀取；寫入由伺服器授權               | Snapshot → TanStack DB → Live Query                                       | [建立、改名、刪除與帳戶隔離](../../../../tests/firebase/projects.spec.ts)                                                                |
+| 組織 Repository 清單      | 伺服器查組織及資源權限                           | 目錄或指定庫的 metadata 變更後重讀 Query                                  | [組織操作](../../../../tests/browser/repositories.spec.ts) · [來源撤權](../../../../tests/e2e/repository-access.spec.ts)                 |
+| Repository 協作與全域清單 | Rules 限定訊號讀取，伺服器依目前資格授權內容     | [監聽來源](../../../app/features/repository/live/listen.ts)提示原查詢重讀 | [訊號授權](../../../../tests/integration/repository-change-signal.test.ts) · [協作同步](../../../../tests/e2e/repository-issues.spec.ts) |
+| Project 側欄與收錄        | 伺服器查 Project 權限；收錄另查來源 Issue        | 側欄用 Query，寫入後重查                                                  | [工作區重讀](../../../../tests/firebase/projects.spec.ts) · [跨庫收錄](../../../../tests/e2e/repository-issues.spec.ts)                  |
+| 帳戶目錄搜尋              | 伺服器依可見範圍篩選                             | 依搜尋詞與工作區執行 Query                                                | [公開與撤回](../../../../tests/browser/repositories.spec.ts)                                                                             |
+| Repository 收件匣         | 伺服器查收件人與來源權限                         | Query，狀態更新後重查                                                     | [已讀持久化與來源導覽](../../../../tests/browser/mini-app-navigation.spec.ts)                                                            |
 
 ### 放行規則
 
