@@ -46,9 +46,7 @@ export function IssueRows({
     // Expanded rows can resize while scrolling. Measure in the browser frame.
     useAnimationFrameWithResizeObserver: true,
   })
-  const visible = windowed
-    ? virtual.getVirtualItems().map((item) => ({ index: item.index, item }))
-    : issues.map((_, index) => ({ index, item: undefined }))
+  const virtualRows = windowed ? virtual.getVirtualItems() : undefined
   return (
     <>
       {issues.length > 60 && (
@@ -63,7 +61,9 @@ export function IssueRows({
         style={windowed ? { maxHeight: '65vh', overflowY: 'auto' } : undefined}
       >
         <ul style={windowed ? { height: virtual.getTotalSize(), position: 'relative' } : undefined}>
-          {visible.map(({ index, item }) => {
+          {(virtualRows ?? issues).map((_, position) => {
+            const item = virtualRows?.[position]
+            const index = item?.index ?? position
             const issue = issues[index]!
             const expanded = issue.id === expandedIssueId
             const status = issue.closeReason ? issueCloseLabels[issue.closeReason]() : msg.open()

@@ -21,10 +21,10 @@ export function PointsPage({
   legacy?: string
   selectWallet: (id: string) => void
 }) {
-  const wallets = usePointsWallets(subject)
   const names = Object.fromEntries(accounts.map(({ id, name }) => [id, name]))
   const organization = selected?.kind === 'Organization' ? selected : undefined
   const personal = !selected || selected.kind === 'User'
+  const wallets = usePointsWallets(subject, personal ? 'load' : 'off')
   const enterpriseId = personal
     ? (enterprise ?? wallets.data?.enterpriseIds[0])
     : selected.kind === 'Enterprise'
@@ -68,7 +68,7 @@ export function PointsPage({
           </NativeSelect>
         </label>
       )}
-      {wallets.isError && <p role="alert">{failureText(wallets.error)}</p>}
+      {personal && wallets.isError && <p role="alert">{failureText(wallets.error)}</p>}
       {personal && wallets.isPending && <p role="status">{m.loading_points_account()}</p>}
       {organization && !enterpriseId && <p>{m.independent_org_cannot_issue()}</p>}
       {issuerId ? (

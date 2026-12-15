@@ -41,8 +41,9 @@ export function PointsLedger({
   const key = [...pointsScope(subject), enterpriseId ?? organizationId] as const
   const query = useQuery({
     queryKey: [...key, source ?? null, userId, cursor ?? null],
-    queryFn: async () => {
+    queryFn: async ({ signal }) => {
       const result = await run({
+        signal,
         data: { ...scope, action: 'read', userId, beforeVersion: cursor },
       })
       if (result.status !== 'ok' || !('account' in result)) throw result

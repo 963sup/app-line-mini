@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { usePointsWallets } from '../points-wallets'
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { AccountDirectoryEntry } from '../../../../contexts/account/contracts/client'
 import { formatNumber } from '@/app/i18n/formatting'
 import { pointsScope } from '../query-keys'
@@ -37,16 +37,25 @@ export function usePersonalPoints(
   wallet: Wallet | undefined,
   pathname: string,
 ) {
-  const personalPage = !!wallet && selected?.kind === 'User'
-  const wallets = usePointsWallets(subject, personalPage)
+  const needsDefault =
+    selected?.kind === 'User' &&
+    wallet &&
+    !wallet.enterprise &&
+    !wallet.legacy &&
+    !wallet.organization
+  const wallets = usePointsWallets(subject, needsDefault ? 'observe' : 'off')
   const enterprise = resolveIssuer(selected, accounts, wallet, wallets.data?.enterpriseIds[0])
   const client = useQueryClient()
+  const balanceKey = useMemo(
+    () => [...pointsScope(subject), enterprise, 'balance'],
+    [subject, enterprise],
+  )
   useEffect(() => {
-    if (pathname === '/notifications' || pathname === '/points')
-      void client.invalidateQueries({ queryKey: [...pointsScope(subject), enterprise, 'balance'] })
-  }, [client, subject, pathname, enterprise])
+    if (enterprise && (pathname === '/notifications' || pathname === '/points'))
+      void client.invalidateQueries({ queryKey: balanceKey, exact: true }, { cancelRefetch: false })
+  }, [client, balanceKey, pathname, enterprise])
   const query = useQuery({
-    queryKey: [...pointsScope(subject), enterprise, 'balance'],
+    queryKey: balanceKey,
     enabled: !!enterprise,
     queryFn: async ({ signal }) => {
       const result = await run({

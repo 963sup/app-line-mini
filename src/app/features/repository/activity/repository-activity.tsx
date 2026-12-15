@@ -1,3 +1,4 @@
+import { activityListOptions } from './activity-queries'
 import { useSourceUpdates } from '../live'
 import * as m from '@/app/i18n/generated/messages.js'
 import { SessionList } from './session-list'
@@ -24,21 +25,9 @@ export function RepositoryActivity({
   renderReviews?: (ids: string[]) => ReactNode
 }) {
   const [filters, setFilters] = useState<{ member?: string; from?: number; until?: number }>({})
-  const listKey = [
-    ...repositoryKeys.activity(subject, ownerId),
-    repositoryId,
-    sessionId ?? null,
-    filters,
-  ]
-  useSourceUpdates(subject, [{ channel: 'activity', id: repositoryId }], listKey)
-  const query = useQuery<Awaited<ReturnType<typeof repositoryActivity>>>({
-    queryKey: listKey,
-    queryFn: ({ signal }) =>
-      repositoryActivity({
-        signal,
-        data: { action: 'list', ownerId, repositoryId, sessionId, ...filters },
-      }),
-  })
+  const list = activityListOptions(subject, ownerId, repositoryId, filters, sessionId)
+  useSourceUpdates(subject, [{ channel: 'activity', id: repositoryId }], list.queryKey)
+  const query = useQuery(list)
   const [showCalendar, setShowCalendar] = useState(false)
   const calendarKey = [
     ...repositoryKeys.activity(subject, ownerId),

@@ -1,11 +1,11 @@
 model_post_turn_compact_threshold_percent = 0
 
 [features]
-memories = true
+memories = false
 
 [features.async_compaction]
 enabled = true
-model_async_compact_threshold_percent = 65
+model_async_compact_threshold_percent = 90
 
 [mcp_servers.tanstack-source]
 url = "https://source.tanstack.com/mcp"

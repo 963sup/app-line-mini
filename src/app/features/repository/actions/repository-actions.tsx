@@ -25,21 +25,33 @@ type Intent = WorkflowCommand extends infer T
     ? Omit<T, 'subject' | 'ownerId' | 'repositoryId' | 'requestId'>
     : never
   : never
-export function RepositoryActions({
-  subject,
-  ownerId,
-  repositoryId,
-  runId,
-  workflow,
-  renderRun,
-}: {
+type ActionsProps = {
   subject: string
   ownerId: string
   repositoryId: string
   workflow?: WorkflowId
   renderRun?: (id: string, label: string) => ReactNode
   runId?: string
-}) {
+}
+
+/** Never carry an unconfirmed command into a different actor or repository. */
+export function RepositoryActions(props: ActionsProps) {
+  return (
+    <WorkflowActions
+      key={JSON.stringify([props.subject, props.ownerId, props.repositoryId])}
+      {...props}
+    />
+  )
+}
+
+function WorkflowActions({
+  subject,
+  ownerId,
+  repositoryId,
+  runId,
+  workflow,
+  renderRun,
+}: ActionsProps) {
   const scope = { subject, ownerId, repositoryId }
   const cache = useQueryClient()
   const prefix = [...repositoryKeys.actions(subject, ownerId), repositoryId]
@@ -59,39 +71,35 @@ export function RepositoryActions({
   const branch = versions.data?.branches
     .filter(hasBranchHead)
     .find((b) => b.name === (selected || versions.data?.defaultBranch))
-  const [pending, setPending] = useState<WorkflowCommand>()
-  const [status, setStatus] = useState('')
   const mutation = useMutation({
     mutationFn: (data: WorkflowCommand) => manageWorkflow({ data }),
-    onSuccess: async (result) => {
-      setPending(undefined)
-      setStatus(result.status === 'ok' ? m.action_submitted_verify_run() : failureText(result))
-      await cache.invalidateQueries({ queryKey: prefix })
-      await cache.invalidateQueries({
-        queryKey: repositoryKeys.insight(subject, ownerId, repositoryId, 'actions'),
-      })
-    },
-    onError: () => setStatus(m.action_unconfirmed_retry()),
+    onSuccess: () =>
+      Promise.all([
+        cache.invalidateQueries({ queryKey: prefix }),
+        cache.invalidateQueries({
+          queryKey: repositoryKeys.insight(subject, ownerId, repositoryId, 'actions'),
+        }),
+      ]),
   })
-  const busy = mutation.isPending || Boolean(pending)
+  const busy = mutation.isPending || mutation.isError
+  const status = mutation.isError
+    ? m.action_unconfirmed_retry()
+    : mutation.isSuccess
+      ? mutation.data.status === 'ok'
+        ? m.action_submitted_verify_run()
+        : failureText(mutation.data)
+      : undefined
   function send(intent: Intent) {
     if (busy) return
     const data = { ...scope, ...intent, requestId: crypto.randomUUID() } as WorkflowCommand
-    setPending(data)
-    setStatus('')
     mutation.mutate(data)
   }
   return (
     <section className="grid gap-3">
       <h2>{runId ? 'Run details' : m.actions_nav()}</h2>
       {status && <p role="status">{status}</p>}
-      {mutation.isError && pending && (
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={mutation.isPending}
-          onClick={() => mutation.mutate(pending)}
-        >
+      {mutation.isError && (
+        <Button size="sm" variant="outline" onClick={() => mutation.mutate(mutation.variables)}>
           {m.retry_original_request()}
         </Button>
       )}

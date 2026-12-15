@@ -13,7 +13,9 @@
 
 ## 新工作階段的環境準備
 
-GitHub 資料 API 不提供 Shell 或測試環境。先核對 Repository、分支、基準 SHA 與工作樹；只讀及純文件工作無須初始化。優先沿用符合版本的工作區，若缺少 Shell、網路或 Runtime，使用已有授權的隔離 Shell（例如臨時 Upstash Box），不使用正式資料或憑證，不降低版本及驗收標準。
+在根層規則指定的 Upstash Box 開發。每個新 Shell 先執行 `source /workspace/home/activate`，再進入 `/workspace/home/app-line-mini`。核對遠端、工作樹、分支與 SHA，保留未提交的變更。乾淨且可快轉的 `work` 使用 `git pull --ff-only origin work` 同步。工具版本與依賴以專案宣告及鎖檔為準。唯讀查閱及純文件編輯無須重裝依賴。
+
+比較替代環境時，以同一提交、輸入和驗收範圍記錄準備與執行耗時、快取狀態，並列出 CPU 時間、傳輸量或遠端呼叫次數等成本。不得以省略驗收、降版或使用正式資料換取速度。
 
 在具備 Bash、Node 與 npm 的隔離 checkout 根目錄執行 [環境初始化](../../scripts/dev/setup.sh)。它依 package.json 核對版本，必要時安裝至該工作樹的 `.data/dev`，以鎖檔安裝依賴，並只準備選定的額外工具：
 

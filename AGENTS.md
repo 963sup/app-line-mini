@@ -33,6 +33,8 @@
 
 ## Product and architecture
 
+- **MUST** Follow the [TanStack guide](docs/development/tanstack.md#原生資料流與生命週期) for TanStack changes. Prefer installed native capabilities and share equivalent reads within the same authorization scope.
+
 - **MUST** Support authorized collaboration through MINI App, Messaging API and official operations; preserve LINE identity/channel contracts and Modular Monolith, DDD, Ports and Adapters, CQRS and Thin Core. [Architecture matrix](docs/development/architecture.md)
 - **SHOULD** Prefer pinned native and existing capabilities by actual use case, consumer and runtime. [Models and technology](docs/development/foundational-models.md)
 
@@ -60,6 +62,9 @@
 - **MUST** Use the existing authorized branch for direct commits; for authorized/existing PRs follow [PR lifecycle and regression gates](docs/development/pnpm.md#pr-生命週期與回歸門檻): Draft during development, Ready after verification, current successful regression before merge.
 
 ## Scope and execution
+
+- **MUST** Connect to Upstash Box `tanstack-no-repo-v3-medium` (ID `becoming-serval-58988`) for development. Use another authorized environment only when evidence for the same task shows it is faster and more efficient. Report the comparison, including setup time and resource use.
+- **MUST NOT** Delete, reset or replace the designated Box without explicit authorization.
 
 - **MUST** Read applicable instructions along target paths even when editing from root. Use source charters for business rules, [src rules](src/AGENTS.md) for placement and the [task index](docs/development/README.md#任務路由矩陣) for tools. Record approved decisions and unresolved activation conditions once at their source. Keep history and rationale in Git.
 - **MUST** Distinguish target, migration and verified state; resolve conflicts via source ownership, explicit authorization, current charters, rules, matrices and Git history.

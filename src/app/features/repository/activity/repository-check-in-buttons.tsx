@@ -1,3 +1,4 @@
+import { activityListOptions } from './activity-queries'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { formatDateTime } from '@/app/i18n/formatting'
@@ -55,15 +56,7 @@ function AuthorizedCheckIn({
   const client = useQueryClient()
   const locationNotice = useId()
   const [retry, setRetry] = useState<Command>()
-  const scope = [...repositoryKeys.activity(subject, ownerId), repositoryId]
-  const query = useQuery({
-    queryKey: [...scope, { member: subject }],
-    queryFn: ({ signal }) =>
-      repositoryActivity({
-        signal,
-        data: { action: 'list', ownerId, repositoryId, member: subject },
-      }),
-  })
+  const query = useQuery(activityListOptions(subject, ownerId, repositoryId, { member: subject }))
   const change = useMutation({
     async mutationFn(command: Command) {
       const data =

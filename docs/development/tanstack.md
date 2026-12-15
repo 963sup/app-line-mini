@@ -1,45 +1,42 @@
 # TanStack
 
-先從問題的入口和資料所有者選套件，再從[鎖檔](../../pnpm-lock.yaml)核對各套件及其 core 依賴。Router、Start、DB、Query 和 Form 各有版本，查文件或套件技能時以實際匯入端的解析結果為準。
+先確認誰持有資料、誰有權讀取、何時需要更新，以及何時應釋放。沿用現有套件與公開入口。只有在輸入、授權、回傳投影與生命週期一致時，才合併查詢或狀態。
 
 ## 專案可用的套件
 
-以下依根目錄的直接依賴整理。套件版本各自演進，查詢目前安裝版本可執行 `pnpm list --depth 0`。[套件宣告](../../package.json)
+直接依賴見 `package.json`，各套件的實際版本以 `pnpm-lock.yaml` 和 `pnpm list --depth 0` 為準。以下省略 `@tanstack/` 前綴。
 
 ### 已接入應用程式
 
-| 能力    | 直接套件或匯入入口                           | 專案用法                                                                         |
-| ------- | -------------------------------------------- | -------------------------------------------------------------------------------- |
-| Router  | `@tanstack/react-router`                     | 路由參數、搜尋條件、深連結與返回歷史。Issues 的視圖、搜尋字串與狀態由 URL 保存。 |
-| Start   | `@tanstack/react-start`                      | 使用 Server Functions 或 Server Routes 接入用例，並在伺服器驗證身分與資源權限。  |
-| Query   | `@tanstack/react-query`                      | 查詢、異動、快取及失效。快取鍵依使用者和資源範圍設計。                           |
-| DB      | `@tanstack/react-db`                         | 以集合與 Live Query 驅動畫面；儲存庫目錄已有範例。                               |
-| Form    | `@tanstack/react-form`                       | 管理草稿、欄位驗證與送出。Issue 新增與留言將寫入交給現有 mutation。              |
-| Table   | `@tanstack/react-table`                      | 管理清單列、穩定 ID 與衍生列模型，可自訂桌面或手機呈現。                           |
-| Virtual | `@tanstack/react-virtual`                    | 管理可視列範圍與動態列高。Issues 超過 60 筆時啟用，也能切換完整清單。            |
-| Charts  | `@tanstack/charts` | Repository Insights 按需載入共用圖表，圖表和資料表使用同一組來源。 |
-
-[路由入口](../../src/router.tsx) · [即時目錄](../../src/app/features/repository/repository/repository-directory.tsx) · [Issues 清單](../../src/app/features/repository/issue/repository-issues.tsx) · [Issue 草稿](../../src/app/features/repository/issue/issue-create-form.tsx) · [Pulse 圖表](../../src/app/features/repository/pulse/pulse-chart.tsx)
+| 產品 | 已用套件 | 使用邊界 |
+| --- | --- | --- |
+| Router | `react-router` | URL 持有可分享的搜尋、篩選、定位與返回歷史。輸入中的字串可暫存，已提交條件從路由取得。 |
+| Start | `react-start` | Server Function 與 HTTP Route 各自驗證傳輸，共用來源用例。身分及資源權限由伺服器核對。 |
+| Query | `react-query` | 以 `queryOptions` 集中請求與鍵。唯讀轉換用 `select`，寫入與重試由 Mutation 管理。 |
+| DB | `react-db` | 直接訂閱的 Firestore 集合用 Live Query 讀取。單一變更訊號只觸發原查詢重讀。 |
+| Store | `react-store` | 公開網址分享用 Atom 同步判斷視窗是否已開啟，避免重繪前連按。不要複製遠端快取。 |
+| AI | `ai` | 對話媒體在伺服器用 `detectImageMimeType` 辨識圖片。推論、網路請求與逾時仍由既有 Adapter 負責。 |
+| Form | `react-form` | 表單持有未提交欄位、驗證及提交狀態。提交結果由用例回應確認。 |
+| Table | `react-table` | 聊天匯入用核心及篩選列模型；虛擬化讀取最終列，避免再篩一次。 |
+| Virtual | `react-virtual` | 依可視範圍與列高渲染 Issue、Project 和聊天紀錄。列識別沿用來源 ID 或 Table 的列 ID。 |
 
 ### 搜尋、Wiki 與圖表
 
-| 套件 | 現行用途 |
-| --- | --- |
-| Pacer | [資源搜尋](../../src/app/widgets/resource-search/search-resources.tsx)以 300 ms debounce 更新即時搜尋網址。直接提交、網址外部更新及輸入法組字開始時取消排定的搜尋；Query 維護請求取消。 |
-| Hotkeys | Mini App 標頭以 `createHotkeyChordHandler` 處理 Mod+K；即時搜尋表單以 `useFormatForAria` 公開 `aria-keyshortcuts`。 |
-| Markdown 與 Highlight | [Wiki](../../src/app/features/repository/wiki/repository-wiki.tsx)按需呈現 Markdown，只接受 HTTP／HTTPS 連結，禁用 HTML，限制語法高亮到 JS、TS、JSON、Shell。保留純文字載入狀態。 |
-| Charts | Repository Insights 圖表與資料表共用來源集合；Pulse 顯示天數使用原生 range，提交週次使用原生 select。 |
+| 產品 | 已用套件 | 使用邊界 |
+| --- | --- | --- |
+| Pacer | `react-pacer` | 搜尋以 300 ms 防抖更新網址。直接提交、組字開始或網址外部變更時取消待執行工作。網路取消交給 Query。 |
+| Hotkeys | `react-hotkeys` | 標頭以 `createHotkeyChordHandler` 處理 Mod+K，搜尋表單以 `useFormatForAria` 提供快捷鍵提示。 |
+| Charts | `charts` | Insights 與版本 Pulse 按需組圖。圖表與可讀表格共用資料及統計口徑，圖表只處理視覺映射。 |
+| Markdown | `markdown` | 共用 `RepositoryMarkdown`，按需載入並以純文字作為等待畫面。停用 HTML，只接受 HTTP／HTTPS 連結。 |
+| Highlight | `highlight` | 透過 Markdown 介面共用 JS、TS、JSON、Shell 高亮器，避免每個程式碼區塊重建解析器。 |
 
 ### 開發工具
 
-| 直接套件                                                                                 | 用途                                                                     |
-| ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| `@tanstack/cli`                                                                          | TanStack 專案工具，使用 `pnpm exec tanstack --help` 查看本版支援的命令。 |
-| `@tanstack/router-cli`                                                                   | 檔案式路由的 CLI；日常路由樹生成沿用專案既有的 Vite 接線。               |
-| `@tanstack/intent`                                                                       | 依已安裝版本尋找與載入技能，步驟見下節。                                 |
-| `@tanstack/devtools-vite`、`@tanstack/react-devtools`、`@tanstack/react-router-devtools`、`@tanstack/react-query-devtools` | Vite 開發整合、React 工具面板、路由與快取檢查。開發模式的載入方式見專案入口。  |
-
-[Vite 設定](../../vite.config.ts) · [開發工具面板](../../src/app/layouts/document/tanstack-devtools.tsx)
+| 產品 | 已用套件 | 使用邊界 |
+| --- | --- | --- |
+| CLI | `cli`、`router-cli` | 用 `pnpm exec tanstack --help` 查本版命令。路由樹由 Start 的 Vite 外掛生成，避免再啟另一個生成流程。 |
+| Intent | `intent` | 依實際安裝的版本載入技能。 |
+| Devtools | `devtools-vite`、`react-devtools`、`react-router-devtools`、`react-query-devtools` | 本機開發才載入。用 Router 與 Query 面板交叉核對導航、觀察者與重讀。 |
 
 ### 框架已帶入的工具
 
@@ -96,6 +93,11 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 
 ## 原生資料流與生命週期
 
+1. **先定義一次讀取。** 同一使用者、Owner、資源、篩選與投影共用鍵與請求函式，傳遞 `AbortSignal`。例如簽到按鈕和活動清單共用 `activityListOptions`，本人篩選、指定場次與未篩選清單仍可區分。
+2. **分清發起者與觀察者。** 個人積分頁發起錢包清單查詢，標頭只在需要預設發行者時觀察同一鍵。組織、企業模式不查個人錢包。餘額與分頁帳本的回應不同，分開管理。
+3. **每個狀態只寫一次。** Actions 與版本控制用 Mutation 的 `isPending`、`isError`、`variables` 重送同一個未確認的請求，保留原 requestId。業務拒絕依回應顯示。若發送前才補齊位置等資料，須保留實際送出的內容。更換身分或資源時隔離草稿與重試狀態。
+4. **先用既有投影。** 元件只計算呈現差異。即時訂閱、跨來源更新合併與撤權處理須保留來源語意，不能用延長快取時間掩蓋重複讀取。
+
 | 範圍             | 現行組合與取捨                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Router × Query   | Repository／Project 的公開摘要 Loader 直接呼叫具名 GET Server Function 並轉送 abort signal，供訪客或無私有詳情時顯示。公開摘要由 Router 持有。登入後的專案明細由 Project Layout 取得，當前側欄訂閱同一 Query key。側欄與 Owner Projects 一律共用 `summaryOnly` 清單投影；未展開不讀 Items、Views 或 Repository Links，展開非當前專案才讀單筆明細，收合後釋放觀察者。清單摘要與單筆明細各用符合用途的投影。                              |
@@ -103,9 +105,9 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 | 存取訊號         | 個人存取變更訊號隨 Actor 訂閱，選定組織或企業的訊號獨立裝卸。同一個人明示選取與預設選取使用相同 key。只處理伺服器確認的訊號，[撤權時重設相關查詢](../../src/app/workflows/account-selection/update-account-resource-queries.ts)，存取訊號也會讓同一身分先前被拒的監聽重新驗權。資源側欄的 Repository Directory 先提供共用資料，Sidebar 互動由具名 Feature 入口延遲載入。                                                                |
 | 變更訊號 × Query | [共用監聽](../../src/app/features/repository/live/registry.ts)依 QueryClient、身分、頻道與來源 ID 分組。不同來源在同一批次通知相同 Query key 時，只重讀一次仍有觀察者的查詢。最後一位讀者離開即停止監聽。                                                                                                                                                                                                                               |
 | Firebase × DB    | Firebase Rules 與來源集合仍掌握資料。個人 Repository 清單、成就及 Issue 模板使用 Snapshot → DB Collection → Live Query。三種能力皆以 Session QueryClient 依 subject 與具名能力共用 Collection 身分，多個讀者各自使用 Live Query；Query 僅保存 Collection 身分而非業務資料。Collection 由實際訂閱者啟動，最後一位離開後依既有 `gcTime: 0` 釋放；未掛載的功能不建立來源。組織 Repository 與 Project 仍用具名 RPC 取得當下授權的查詢結果。 |
-| Start            | HTTP 與 RPC 各自處理信任邊界，再呼叫同一業務用例。Operation 沿用 `private, no-store` middleware 與具名公開契約。新 schema 可直接交給 Standard Schema validator；遷移既有的 `v.parse` 時先比對拒絕、轉換、轉輸錯誤和工作階段語意。                                                                                                                                                                                                       |
+| Start            | HTTP 與 RPC 各自處理信任邊界，再呼叫同一業務用例。Operation 沿用 `private, no-store` middleware 與具名公開契約。新 schema 可直接交給 Standard Schema validator；遷移既有的 `v.parse` 時先比對拒絕、轉換、傳輸錯誤和工作階段語意。                                                                                                                                                                                                       |
 | Form × Valibot   | Project View 由 Form 使用公開 `viewFields` 做 Standard Schema 草稿驗證；提交原始欄位，由伺服器契約正規化。Issue 建立表單承擔草稿與重送識別，輸入只更新表單範圍。                                                                                                                                                                                                                                                                        |
-| Table × Virtual  | Issue 視圖查詢已產生順序與計數，清單用 Issue ID 管理展開，交給獨立的 Virtual 渲染構件。捲動與量測只更新列，展開高度的 ResizeObserver 在動畫影格處理。Project 已儲存視圖確實需要 Table 的過濾及排序列模型，依設定內容保留穩定輸入；按最終 Row ID 保留量測。兩處都保留完整清單模式。                                                                                                                                                      |
+| Table × Virtual  | Issue 視圖查詢已產生順序與計數，清單用 Issue ID 管理展開，交給獨立的 Virtual 渲染構件。捲動與量測只更新列，展開高度的 ResizeObserver 在動畫影格處理。Project 透過 `selectProjectItems` 共用篩選與排序投影，Virtual 依 Item ID 保留量測。只有聊天匯入使用 Table 列模型。Issue 與 Project 均保留完整清單模式。                                                                                                                                                      |
 
 開啟 `TANSTACK_DEVTOOLS=1` 的本機 Vite 開發環境可同時觀察 Router 與已登入工作區的 Query 面板。以 Router 看匹配、導航與 Loader，以 Query 看 key、觀察者、fetch 和 mutation。Live Query 與 Firebase 連線用瀏覽器 Network、Emulator 及集合狀態追查；調整訂閱前後比較實際 Listen 與取消時機。使用合成帳戶及資料。正式建置檢查排除 Devtools。
 

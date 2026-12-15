@@ -120,6 +120,7 @@ export function RepositoryVersions({
     )
   return (
     <VersionWorkspace
+      key={JSON.stringify([scope.subject, scope.ownerId, scope.repositoryId])}
       scope={scope}
       view={query.data}
       renderRepository={renderRepository}
@@ -164,7 +165,6 @@ function VersionWorkspace({
     onEditingChange?.(editing)
     return () => onEditingChange?.(false)
   }, [editing, onEditingChange])
-  const [lastInput, setLastInput] = useState<VersionCommand>()
   const [message, setMessage] = useState('')
   const [forkId, setForkId] = useState<string>()
   const [templateId, setTemplateId] = useState<string>()
@@ -172,7 +172,6 @@ function VersionWorkspace({
     mutationFn: (data: VersionCommand) => manageVersionControl({ data }),
     onSuccess: async (result, input) => {
       if (result.status === 'ok') {
-        setLastInput(undefined)
         if (input.action === 'push' && input.format === 'blocks') setDraft(undefined)
         setMessage(m.action_submitted())
         if (input.action === 'rename-branch') {
@@ -187,7 +186,6 @@ function VersionWorkspace({
           })
         }
       } else {
-        setLastInput(undefined)
         setMessage(failureText(result))
       }
       await client.invalidateQueries({ queryKey: ['repository.versions', scope.subject] })
@@ -205,13 +203,12 @@ function VersionWorkspace({
     })
   }
   function send(intent: Intent) {
-    if (mutation.isPending || lastInput) return
+    if (busy) return
     const input = { ...scope, ...intent, requestId: crypto.randomUUID() } as VersionCommand
-    setLastInput(input)
     setMessage('')
     submit(input)
   }
-  const busy = mutation.isPending || Boolean(lastInput)
+  const busy = mutation.isPending || mutation.isError
   const full = section === 'workspace'
   const isContent = full || section === 'content'
   const heading = {
@@ -231,13 +228,12 @@ function VersionWorkspace({
           {message}
         </p>
       )}
-      {mutation.isError && lastInput && (
+      {mutation.isError && (
         <Button
           size="sm"
           variant="outline"
           className="w-fit"
-          disabled={mutation.isPending}
-          onClick={() => submit(lastInput)}
+          onClick={() => submit(mutation.variables)}
         >
           {m.retry_original_request()}
         </Button>
