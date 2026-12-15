@@ -423,10 +423,29 @@ test('財務預算、請款、獎勵與沖銷共同提交；拒絕、重送、�
   )
   assert.equal((await move(delegate, { ...checkoutApproval, amount: undefined })).status, 'invalid')
   assert.equal((await move(delegate, { ...checkoutApproval, amount: 401 })).status, 'conflict')
+  // Archival blocks new spending, but an independent reviewer can still close a pending case.
+  const openClaim = { ...claim, id: randomUUID() }
+  assert.equal((await move(member, openClaim)).status, 'ok')
+  const repositoryRef = db.doc('repositories/' + repositoryId)
+  await repositoryRef.update({ archived: true })
+  assert.equal((await move(delegate, checkoutApproval)).status, 'forbidden')
+  assert.deepEqual(await move(member, { action: 'read', id }), review)
+  await assertState(400, 100, 100, 5)
   assert.equal(
     (await move(delegate, { action: 'reject', version: 1, id: second.sessionId })).status,
     'ok',
   )
+  const withdraw = { action: 'withdraw', id: openClaim.id, version: 1 }
+  assert.equal((await move(delegate, withdraw)).status, 'forbidden')
+  const stillPending = await move(member, { action: 'read', id: openClaim.id })
+  assert.ok('record' in stillPending && stillPending.record.state === 'pending')
+  assert.equal((await move(member, withdraw)).status, 'ok')
+  const cancelled = await move(member, { action: 'read', id: openClaim.id })
+  assert.ok('record' in cancelled && cancelled.record.state === 'withdrawn')
+  const closed = await move(member, { action: 'read', id: second.sessionId })
+  assert.ok('record' in closed && closed.record.state === 'rejected')
+  await assertState(400, 100, 100, 5)
+  await repositoryRef.update({ archived: false })
   assert.equal(
     (await move(delegate, { ...checkoutApproval, id: second.sessionId })).status,
     'conflict',
@@ -477,8 +496,19 @@ test('財務預算、請款、獎勵與沖銷共同提交；拒絕、重送、�
   assert.deepEqual(await move(delegate, { action: 'read', id }), first)
   await assertState(365, 135, 135, 6)
   const undo = { action: 'reverse', id, version: 2, reason: 'review correction' }
-  assert.equal((await move(owner, undo)).status, 'ok')
-  assert.equal((await move(owner, undo)).status, 'ok')
+  // A correction still requires both owner roles and restores the original consumption once.
+  await repositoryRef.update({ archived: true })
+  assert.equal((await move(delegate, undo)).status, 'forbidden')
+  assert.deepEqual(await move(member, { action: 'read', id }), first)
+  await assertState(365, 135, 135, 6)
+  const correction = await move(owner, undo)
+  assert.ok('record' in correction && correction.record.state === 'reversed')
+  await assertState(400, 100, 100, 7)
+  assert.deepEqual(await move(owner, undo), correction)
+  assert.deepEqual(await move(member, { action: 'read', id }), correction)
+  await assertState(400, 100, 100, 7)
+  await repositoryRef.update({ archived: false })
+  assert.deepEqual(await move(owner, undo), correction)
   assert.deepEqual(await move(member, { action: 'reconcile', id }), {
     status: 'ok',
     reconciliation: 'matched',

@@ -229,6 +229,30 @@ test('Issue 詳情只讀取指定庫內編號的證據、關係與歷史，清�
   assert.deepEqual(after.evidence, detail[0].evidence)
 })
 
+test('未帶 requestId 的建庫請求保留未提交的 main，同名重試不補建收據或第二個庫', async (t) => {
+  const db = firestoreTest(t)
+  const owner = { id: 'user-a', kind: 'User' } as const
+  await db.doc('users/' + owner.id).set({ displayName: 'A' })
+  const store = firestoreRepositories(db)
+  const create = (id: string) =>
+    store.create(createRepository({ id, name: 'Original', owner }, owner.id, 1), owner.id)
+  assert.deepEqual(await create('first'), { id: 'first', name: 'Original' })
+  assert.equal(await create('retry'), false)
+  assert.deepEqual(
+    (await db.collection('repositories').get()).docs.map((doc) => doc.id),
+    ['first'],
+  )
+  const versions = await db.collection('repositoryVersionControls').get()
+  assert.equal(versions.size, 1)
+  assert.equal(versions.docs[0].id, 'first')
+  const state = versions.docs[0].data()
+  assert.equal(state.defaultBranch, 'main')
+  assert.equal(state.branches.length, 1)
+  assert.equal(state.branches[0].headCommitId, null)
+  assert.deepEqual(state.commits, [])
+  assert.equal((await db.collection('repositoryCreationReceipts').get()).size, 0)
+})
+
 test('容器建立意圖與名稱獨立，並行重送、改名、移轉、撤權、刪除均不重建', async (t) => {
   const db = firestoreTest(t)
   const actor = 'a'

@@ -33,7 +33,7 @@ Repository Participants 是本平台的活動投影。Collaborator 取自目前�
 
 RepositoryCreation 是成立容器與版本狀態的完整領域建立計畫；Repository Reference 只識別既有容器，不具建立語意。VersionState 是來源 Branch Directory、Commit History、Tag、Pull 及 Fork 的有界版本模型，不是 Port 或讀取投影。
 
-Commit 是一次不可變的版本化內容 Snapshot；Parent Commit 表示直接前一提交。Branch 是庫內命名的分支；新建庫已有預設 main，HEAD 為 null 的 Unborn Branch（未提交分支）不代表存在 Commit。Push 核對預期 HEAD；首次提交建立唯一 Root，後續為快轉候選。Fork 是獨立 Repository 的衍生譜系，不複製即時業務狀態。Pull Request 固定來源與目標 HEAD 並提出整合意圖；Merge 以同一轉移接受快轉結果。Data document 是獨立版本化文件，格式為純文字、JSON 物件、JSON 陣列或區塊文件，邏輯 ID 在同一譜系保持穩定，不是既有 File／Wiki 資源。Fast-forward 只接受目標 HEAD 的後代；跨庫接受時在目的庫保留合法複製的不可變歷史。詳見[最小模型與正式操作](model.md#資料版本控制最小-domain-module)。
+Commit 是一次不可變的版本化內容 Snapshot；Parent Commit 是直接父提交，Root 沒有父提交，三方合併產生的提交有兩個父提交。Branch 是庫內命名的分支；新建庫已有預設 main，HEAD 為 null 的 Unborn Branch（未提交分支）不代表存在 Commit。Push 核對預期 HEAD；首次提交建立唯一 Root，後續為快轉候選。Fork 是獨立 Repository 的衍生譜系，不複製即時業務狀態。Pull Request 固定來源與目標 HEAD 並提出整合意圖；Merge 可快轉時沿用來源提交，分歧時依共同祖先與文件衝突判定能否三方合併。Data document 是獨立版本化文件，格式為純文字、JSON 物件、JSON 陣列或區塊文件，邏輯 ID 在同一譜系保持穩定，不是既有 File／Wiki 資源。Fast-forward 只接受目標 HEAD 的後代；跨庫接受時在目的庫保留合法複製的不可變歷史。詳見[最小模型與正式操作](model.md#資料版本控制最小-domain-module)。
 
 Issue Content Revision 是標題／本文的來源版本；它不是指派、關閉或留言序列。IssueEdited 是實際內容變更成立的來源事實。
 
