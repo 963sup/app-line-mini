@@ -73,6 +73,4 @@ Routes 擁有 Path Params、Search Params、Loader、BeforeLoad、redirect、導
 
 從實際 URL 驗證直連、重載、參數、搜尋與拒絕。異動後重讀結果。外部 HTTP 另核對方法、狀態與回應，使用 `pnpm check:api-docs` 確認清冊同步，必要時以 `pnpm docs:api` 重新產生。涉及框架入口或瀏覽器依賴時，依指南核對正式建置與 Bundle。
 
-共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
-
 HTTP API 的 README 由既有生成器維護方法、路徑、Route、服務端模組與契約清冊，作為該目錄的結構索引，不手動複製路由樹。

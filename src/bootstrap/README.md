@@ -124,8 +124,6 @@ LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派�
 
 從具名操作的正式入口核對成功、拒絕和回應。交易變更用隔離 Emulator 驗證提交、版本競爭及回滾。事件接線另驗證訂閱者失敗、重送與恢復。
 
-共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
-
 ## 現行責任修正
 
 原 dependencies/*/firestore 中的來源資料 Adapter 已移入 [Infrastructure Persistence](../infrastructure/persistence/README.md)，保留既有 provider 的具名接線路徑，不改發布契約或資料模型。Repository、Project、Account、IAM、Content、Repository 收件匣的跨所有者能力透過明確的 callback 注入，持續使用原 TransactionScope；禁止 Bootstrap 直接操作集合及文件。Repository Workflow 的讀取及重試編排由來源 Application 持有，IAM 邀請命令也由 Application 接受 Adapter 提供的交易 Port。

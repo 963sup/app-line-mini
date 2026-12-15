@@ -157,8 +157,6 @@ Principal 是已驗證身分的表示，並非執行驗證的函式；TypeScript
 
 從公開函式與實際消費者核對格式、非法輸入及相容性。Operation 變更依 [操作契約指南](operation/README.md#操作識別存取與驗收) 驗證傳輸。交易、事件或身分協定變更另查相應用例及整合測試。
 
-共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
-
 ## 資源網址定位契約
 
 [resource/location.ts](resource/location.ts) 只處理已有跨來源消費者的定位資料與編號語法。Repository 的 IssueRelation 與 Repository 收件匣的 AssignmentNotice 共用 RepositoryItemLocation。Repository、Project 與 Contract 的輸入共用 parseResourceNumber。

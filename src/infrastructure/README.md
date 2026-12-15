@@ -89,5 +89,3 @@ flowchart TD
 ## 驗收
 
 按 Adapter 所實作的 Port 驗證解析、失敗及取消。持久化與交付機制變更以隔離 Emulator 核對版本、回滾與重送。外部協定先用平台模擬器核對，平台行為按各整合指南驗收。
-
-共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。

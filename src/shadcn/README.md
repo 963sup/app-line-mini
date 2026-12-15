@@ -117,5 +117,3 @@ Shared React 構件需維持 SSR 與 Browser 相容；涉及 DOM、視窗或瀏�
 ## 驗收
 
 從 [registry 指南](../../docs/development/shadcn.md) 核對來源、檔名、具名匯出及 aliases。從受影響的使用頁驗證鍵盤、焦點、可存取名稱、桌面與行動版。調整全域樣式時取樣表單、提示、對話框和導覽。
-
-共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。

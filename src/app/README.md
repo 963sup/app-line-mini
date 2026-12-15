@@ -143,8 +143,6 @@ MUST 先確認實際消費者再增加匯出；禁止用根層 barrel 暴露所�
 
 從受影響的頁面驗證直連、重載、返回與拒絕。改動外框時涵蓋桌面、行動版、鍵盤、焦點與 Outlet。改動 Workflow 時涵蓋部分成功、重送與快取恢復。涉及瀏覽器依賴或路由接線時，依指南選用正式 Build、Bundle 與代表性的瀏覽器案例。
 
-共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
-
 ## 載入邊界
 
 由 Runtime（Router／React／基礎樣式）、Session（身分／必要工作區外框）、Route（目前頁面能力）、Interaction（實際展開或操作）四個需求層級決定程式碼與資料生命週期。上層不靜態匯入僅下層需要的功能；使用具名能力入口、React lazy / Suspense 與 Router 原生路由分割，不新增通用 Loader 框架。授權監聽屬 Session 必要能力，具體 SDK 可獨立載入但不可延後至使用者主動操作；首個 authoritative snapshot 重新核對載入期間的來源權限。首頁時間軸只載入時間軸需要的能力；月曆、摘要、憑證與建立表單按實際需求載入。

@@ -1,21 +1,21 @@
 # 原始碼導覽
 
-依變更責任選擇目錄。本文件是全庫原始碼的導覽及安置索引，不取代各層規範。[現行架構](../docs/development/architecture.md) · `AGENTS.md` · `../AGENTS.md`。
+先按責任選目錄，再讀該層 README 與適用的 `AGENTS.md`。
 
 框架入口為 [router.tsx](router.tsx) 與 [start.ts](start.ts)。路由樹 `routeTree.gen.ts` 由框架生成，不手動維護。
 
 ## 職責矩陣
 
-| 目錄           | 責任                                   | 開發導覽                           | 作用域指引                 |
-| -------------- | -------------------------------------- | ---------------------------------- | -------------------------- |
-| app            | 頁面路由、頁面、互動、版型、流程與樣式 | [README](app/README.md)            | `app/AGENTS.md`            |
-| bootstrap      | 用例、Port、事件與交易組裝             | [README](bootstrap/README.md)      | `bootstrap/AGENTS.md`      |
-| contexts       | 領域模型、業務用例與公開契約           | [README](contexts/README.md)       | `contexts/AGENTS.md`       |
-| core           | 框架獨立的共用協定                     | [README](core/README.md)           | `core/AGENTS.md`           |
-| environments   | 公開及特權環境設定                     | [README](environments/README.md)   | `environments/AGENTS.md`   |
-| infrastructure | 持久化、訊息、HTTP 與平台技術實作      | [README](infrastructure/README.md) | `infrastructure/AGENTS.md` |
-| routes         | 共用路由根、HTTP、RPC 請求入口         | [README](routes/README.md)         | `routes/AGENTS.md`         |
-| shadcn         | 無業務語意的 registry UI 原語          | [README](shadcn/README.md)         | `shadcn/AGENTS.md`         |
+| 目錄 | 責任 |
+| --- | --- |
+| [app](app/README.md) | 頁面路由、頁面、互動、版型、流程與樣式 |
+| [bootstrap](bootstrap/README.md) | 用例、Port、事件與交易組裝 |
+| [contexts](contexts/README.md) | 領域模型、業務用例與公開契約 |
+| [core](core/README.md) | 框架獨立的共用協定 |
+| [environments](environments/README.md) | 公開及特權環境設定 |
+| [infrastructure](infrastructure/README.md) | 持久化、訊息、HTTP 與平台技術實作 |
+| [routes](routes/README.md) | 共用路由根、HTTP、RPC 請求入口 |
+| [shadcn](shadcn/README.md) | 無業務語意的 registry UI 原語 |
 
 ## 靜態依賴
 
@@ -66,28 +66,7 @@ Browser、Shared、Server 分離；具名 RPC 經 Start 編譯轉換，不允許
 
 ## 文件權威與治理
 
-| 問題                   | 權威來源                                                                               |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| 全庫強制規則與作用域   | `../AGENTS.md`                                                                         |
-| 概念架構               | [圖面索引](../docs/architecture/README.md)                                             |
-| 現行分層與依賴         | [architecture.md](../docs/development/architecture.md)                                 |
-| 變更與驗收             | [變更與驗收](../docs/development/architecture.md#變更與驗收)                           |
-| 各層開發細節           | 上方八層 README 與有效 AGENTS.md                                                       |
-| 子域、現行與目標所有權 | [Domain Map](contexts/domain-map.md)                                                   |
-| 業務不變量、操作及驗收 | [領域文件閱讀索引](contexts/README.md#領域文件閱讀索引)所列來源章程、詞彙、模型及 Port |
-| 工具與版本             | [開發指南](../docs/development/README.md)、[package.json](../package.json)、鎖檔       |
-
-README 提供導覽及安置依據。局部 AGENTS.md 只補充此範圍才適用的約束。遇到實作與生效架構不符，從來源與驗收證據定位差異。
-
-## 開發範例
-
-| 任務                    | 首讀位置                                                                                                     |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| 新增頁面或領域 UI       | [App](app/README.md)、[Page Routes](app/pages/README.md)                                                     |
-| 新增業務能力或跨域協作  | [Contexts](contexts/README.md)、來源章程                                                                     |
-| 新增 HTTP／RPC          | [Routes](routes/README.md)、[Operation Contract](core/operation/README.md)、[Bootstrap](bootstrap/README.md) |
-| LINE／Firebase 技術整合 | [Infrastructure](infrastructure/README.md)、[Environments](environments/README.md)                           |
-| 共用協定或 UI 原語      | [Core](core/README.md)、[shadcn](shadcn/README.md)，依責任選擇                                               |
+[Domain Map](contexts/domain-map.md)區分現行所有權與遷移目標。業務規則、操作和交付狀態以各 Context 的章程與契約為準。遇到實作和架構不一致時，先核對來源與驗收證據。
 
 ## 完整執行路徑
 

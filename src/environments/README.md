@@ -94,5 +94,3 @@ LINE Channel ID、LIFF ID 是公開入口識別；不得視為已驗證 audience
 ## 驗收
 
 依受影響設定核對缺值、空白與公開欄位。若改動瀏覽器可達設定，正式 Build 後檢查 Bundle 與公開輸出。部署設定改動另核對適用環境及平台入口。
-
-共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。

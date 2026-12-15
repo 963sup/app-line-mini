@@ -1,10 +1,8 @@
 # 限界上下文目錄
 
-Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain Map](domain-map.md)，本文負責六邊形構件安置、公開契約、依賴及具名協作。各 Context 的章程與通用語言記錄業務邊界及交付狀態。從下方索引進入來源章程、詞彙、模型及操作。
+每個 Context 持有自己的業務事實、用例與不變量。跨域協作透過公開契約進行。
 
 ## 領域文件閱讀索引
-
-由 [Domain Map](domain-map.md#bounded-contexts界限上下文)定位現行 Context。各域依來源章程及現行公開契約承擔責任。
 
 | Context／交付       | 作用域                   | 章程                            | 統一語言                         | 領域模型                      | 操作與驗收                    | 根集合                                          |
 | ------------------- | ------------------------ | ------------------------------- | -------------------------------- | ----------------------------- | ----------------------------- | ----------------------------------------------- |
@@ -18,13 +16,11 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 
 戰略與實施順序由 Domain Map 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。權責變更須依 [遷移驗收](../../docs/development/architecture.md#變更與驗收)。
 
-產品演進的現行口徑見[架構基準](../../docs/development/architecture.md#現行架構基準)。先前基準及複核見[歷次取證紀錄](#歷次取證紀錄)。
-
 ## 從需求找到修改點
 
 1. 知道資源或業務事實時，從 [Domain Module Map](domain-map.md#domain-module-map) 找所有者，再從該域 model.md 進入具名模型。
-2. 知道畫面、HTTP 或 RPC 時，從該域 ports.md 或[操作清冊](../../docs/development/operations.md#傳輸入口與意圖的雙向對照)回查輸入契約、Bootstrap、來源用例及對應測試。
-3. 依[公開入口](#公開入口)確認消費者。技術接線查閱 [Bootstrap](../bootstrap/README.md) 與 [Infrastructure](../infrastructure/README.md)。能力是否生效由來源章程與驗收決定。
+2. 知道畫面、HTTP 或 RPC 時，從該域 ports.md 或下方的操作清冊回查輸入契約、Bootstrap、來源用例及對應測試。
+3. 依[公開入口](#公開入口)確認消費者。技術接線由 Bootstrap 組裝，技術實作放在 Infrastructure。
 4. 改動涉及來源授權、固定證據、可靠事件或原子提交時，按本頁[具名跨域契約](#具名跨域契約)追到提供方。直接匯入以 [Context Mapping](context-mapping.json) 為準。
 
 首批之後仍待決定的權責見[演進順序](domain-map.md#建議實施順序與未決事項)。已接線域中，Project 的逐專案角色與欄位、資源查詢的索引與排行、Repository 的手動 Workflow 也各有獨立的生效條件。對應規格見各列章程及模型。
@@ -86,38 +82,7 @@ Contexts 持有業務事實、用例與不變量。DDD 戰略設計依 [Domain M
 
 ## 目錄結構
 
-目錄順序為 **Bounded Context → Hexagonal Architecture Layer → Domain Module → DDD Building Blocks**。Domain 模組按通用語言與業務責任命名。單一模型可直接置於模組內，資料表與技術框架不決定聚合邊界。
-
-```plaintext
-src/contexts/<context>/
-├── domain/
-│   └── <domain-module>/       # 具共同語言、生命週期或不變量的業務模組
-│       ├── <model>.ts
-│       └── events/            # 有多個相關構件時才按 DDD Building Block 細分
-├── application/
-│   ├── commands/<業務模組>/
-│   ├── queries/<業務模組>/
-│   ├── event-handlers/<業務模組>/
-│   └── ports/{in,out}/<業務模組>/
-├── contracts/
-│   ├── index.ts               # 跨 Context 的公開契約
-│   ├── client.ts              # 瀏覽器可使用的模型
-│   ├── application.ts         # Bootstrap 可組裝的用例
-│   ├── persistence.ts         # 出站實作所需 Port 和模型
-│   └── operations/            # Valibot 傳輸契約
-├── tests/
-│   ├── domain/
-│   ├── application/<業務模組>/
-│   └── integration/<業務模組>/
-├── AGENTS.md
-├── CONTEXT.md
-├── language.md
-├── model.md                  # 一致性邊界與狀態規則
-├── ports.md                  # 能力、操作、接線與驗收證據
-└── firestore-collections.json # 宣告來源 Adapter 使用的 Admin Firestore 根集合
-```
-
-以上為按需建立的構件模板，不要求每個 Context 具備全部子目錄或公開入口。尚未交付的能力維持現有章程與指引，不提前實作。
+依需求建立構件。領域規則放在 `domain/<業務模組>/`。同一模組的寫入、讀取和事件處理分別放在 `application/commands/`、`application/queries/` 與 `application/event-handlers/`。域內用例協調放在 `application/services/`，介面放在 `application/ports/{in,out}/`，對外提供的型別與操作放在 `contracts/`。測試依領域、用例或整合範圍放在 `tests/` 下。
 
 ## 職責矩陣
 
@@ -125,7 +90,7 @@ src/contexts/<context>/
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從下方公開入口識別各類消費者。核對某筆跨域靜態匯入時，以 [直接匯入登記](context-mapping.json) 定位消費檔案與來源契約。要求執行期注入或訂閱時，循 [具名跨域契約](#具名跨域契約) 找 Bootstrap 接線。 Context 內部構件的安置另見 [Context 結構指南](../../docs/development/context-structure.md)。
+依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從下方公開入口識別各類消費者。核對某筆跨域靜態匯入時，以 [直接匯入登記](context-mapping.json) 定位消費檔案與來源契約。要求執行期注入或訂閱時，循 [具名跨域契約](#具名跨域契約) 找 Bootstrap 接線。Context 內部構件的安置另見 [Context 結構指南](../../docs/development/context-structure.md)。
 
 ## 內部構件分類
 
@@ -307,9 +272,3 @@ Repository 提供按 Owner 查閱的清單，以及依直接授權取得的最�
 ## 驗收
 
 依 [領域文件閱讀索引](#領域文件閱讀索引) 找來源章程和測試。先驗證受影響的規則、用例及公開契約。交易與跨域協作按 [整合測試指引](../../tests/integration/AGENTS.md) 用隔離 Emulator 驗證撤權、競爭、回滾及重送。
-
-共同命令與選測範圍見 [pnpm 驗收指南](../../docs/development/pnpm.md#驗收入口)。
-
-## 歷次取證紀錄
-
-[歷次取樣、工具版本與驗收結果](https://github.com/963sup/app-line-mini/blob/3da65b7901484a6344a38f4c9fb9444c42359e44/src/contexts/README.md#歷次取證紀錄)依各次提交保存。複核現況時，從 `pnpm check:architecture` 取得目前的結構與契約結果，再依[跨域協作](domain-map.md#靜態依賴與執行期協作)核對交易或事件測試。
