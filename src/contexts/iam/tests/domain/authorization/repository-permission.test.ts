@@ -3,8 +3,8 @@ import test from 'node:test'
 import {
   canReadRepository,
   effectiveRepositoryPermission,
-  type EffectiveRepositoryPermission,
 } from '../../../domain/authorization/repository-permission.ts'
+import type { EffectiveRepositoryPermission } from '../../../domain/authorization/repository-permission.ts'
 
 void test('只有當前有效角色提供完整庫讀權，摘要名單不能補回已撤銷的角色', () => {
   const ownerId = 'organization:a'
