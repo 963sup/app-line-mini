@@ -1,0 +1,160 @@
+export type { ManageRepositoryAccess } from '../application/ports/out/access/manage-access.ts'
+export type { NamedAccessCommand } from '../application/ports/out/access/named-access.ts'
+export type { LoadActionRuns } from '../application/ports/out/actions/read-action-runs.ts'
+export type { SubmitDiscussion } from '../application/ports/out/discussion/manage-discussions.ts'
+export type {
+  DiscussionCategory,
+  DiscussionReader,
+  DiscussionSummary,
+} from '../application/ports/out/discussion/read-discussions.ts'
+export type { WriteEvidenceReference } from '../application/ports/out/issue/manage-issue-evidence.ts'
+export type {
+  RelationIntent,
+  WriteRelation,
+} from '../application/ports/out/issue-relation-graph/manage-issue-relations.ts'
+export type { ManageIssue } from '../application/ports/out/issue/manage-issue.ts'
+export type { SaveLabel } from '../application/ports/out/label/manage-labels.ts'
+export type { Label, ReadLabels } from '../application/ports/out/label/read-labels.ts'
+export type { SaveMilestone } from '../application/ports/out/milestone/manage-milestones.ts'
+export type { ReadMilestones } from '../application/ports/out/milestone/read-milestones.ts'
+export type { SetVisibility } from '../application/ports/out/repository/set-visibility.ts'
+export type { Transfer } from '../application/ports/out/repository/transfer-repository.ts'
+export type { StarReader } from '../application/ports/out/star/read-stars.ts'
+export type { SetStar } from '../application/ports/out/star/set-star.ts'
+export type { WikiReader } from '../application/ports/out/wiki/read-wiki.ts'
+export type { RenameWiki } from '../application/ports/out/wiki/rename-wiki.ts'
+export type { SaveWikiRevision } from '../application/ports/out/wiki/revise-wiki.ts'
+export { listIssueParticipants } from '../application/queries/issue/list-participants.ts'
+export { checkInReceiptIntent, checkInReceiptStatus } from '../domain/activity/check-in-receipt.ts'
+export { checkGeofence } from '../domain/activity/check-geofence.ts'
+export {
+  activeCheckInSession,
+  activeCheckInSource,
+  checkInOutDecision,
+  checkOutTime,
+  currentCheckIn,
+  type ActiveCheckIn,
+} from '../domain/activity/check-out.ts'
+export { contributionDays, contributionPeriod } from '../domain/contribution/period.ts'
+export {
+  canPostDiscussionComment,
+  canReactToDiscussionComment,
+  changeDiscussion,
+  changeDiscussionAnnouncement,
+  changeDiscussionComment,
+  initialDiscussionState,
+} from '../domain/discussion/discussion.ts'
+export type { IssueChange } from '../domain/issue/issue.ts'
+export {
+  canReactToIssueComment,
+  changeIssue,
+  changeIssueComment,
+  initialIssueState,
+} from '../domain/issue/issue.ts'
+export { mentionedAccounts } from '../domain/issue/mentions.ts'
+export { permitsIssueRelation } from '../domain/issue-relation-graph/relations.ts'
+export { pulseWindow, summarizePulse } from '../domain/pulse/pulse.ts'
+export {
+  validRepositoryCreation,
+  type RepositoryCreation,
+  type Repository,
+  type RepositoryOwner,
+} from '../domain/repository/repository.ts'
+export {
+  canDiscardInitialVersionHistory,
+  isUnbornVersionHistory,
+} from '../domain/repository/version-state.ts'
+export { issueClosureRun } from '../domain/actions/workflows.ts'
+
+export { commentReactionKinds } from './comment-reactions.ts'
+export type { CommentReaction, CommentReactionChange } from './comment-reactions.ts'
+
+export { retainCommentHistory } from '../domain/repository/comment-history.ts'
+export type { CommentRevision } from '../domain/repository/comment-history.ts'
+
+export type {
+  VersionScope,
+  VersionCommand,
+  VersionState,
+  VersionReceipt,
+  VersionStore,
+  VersionReader,
+  VersionView,
+} from '../application/ports/out/version-control/store.ts'
+
+export type {
+  InsightScope,
+  ObserveVisit,
+  InsightReader,
+  InsightStore,
+} from '../application/ports/out/insights/read-insights.ts'
+export { addVisit, trafficDay, trafficDayMs } from '../domain/traffic/traffic.ts'
+export type { TrafficDay } from '../domain/traffic/traffic.ts'
+export type { DiscussionContribution } from '../domain/discussion/contribution-insights.ts'
+export type { DependencyEdge } from '../domain/issue-relation-graph/dependency-insights.ts'
+export { repositorySubscriptions } from '../domain/actions/automations.ts'
+export { internalClosureWorkflow, type RunMetric } from '../domain/actions/run-metrics.ts'
+
+export { createDeliveryAttempt } from '../domain/actions/delivery-attempt.ts'
+export type {
+  AttemptObservation,
+  MeasuredDeliveryAttempt,
+} from '../domain/actions/delivery-attempt.ts'
+
+export type { RepositoryMetadata } from '../domain/repository/metadata.ts'
+
+export { snapshotWorkflow } from '../domain/actions/manual-workflow.ts'
+/** The adapter persists workflow facts, not the workflow Application command. */
+export type { ManualRun, WorkflowTriggerConfiguration } from '../domain/actions/manual-workflow.ts'
+export type {
+  WorkflowStore,
+  WorkflowReceipt,
+} from '../application/ports/out/actions/manual-workflow.ts'
+
+export type {
+  IssueContentPatch,
+  IssueEditFacts,
+  IssueEditTarget,
+} from '../application/ports/out/issue/edit-issue.ts'
+
+export { canEditIssueContent } from '../domain/issue/issue.ts'
+
+export { collaborationEvent } from '../domain/repository/collaboration-event.ts'
+export type {
+  CollaborationEvent,
+  CollaborationResourceKind,
+} from '../domain/repository/collaboration-event.ts'
+export type { FollowUpStore } from '../application/ports/out/issue/follow-up-store.ts'
+export type { FollowUpRun } from '../domain/issue/follow-up.ts'
+
+export { inlineVersionUnits } from '../domain/commits/data-document.ts'
+export { sitePoint, distanceInKm } from '../domain/location/location.ts'
+export type { GroupCheckInRecord } from '../domain/activity/group-check-in.ts'
+
+export type { ReadInbox } from '../application/ports/out/inbox/read-inbox.ts'
+
+export type { SetNoticeState } from '../application/ports/out/inbox/set-notice-state.ts'
+
+export type { ThreadAssignment, ThreadState } from '../domain/inbox/thread.ts'
+
+export { applyAssignment } from '../domain/inbox/thread.ts'
+
+export { changeThreadFlags } from '../domain/inbox/thread.ts'
+
+export type { IssueMentionFact } from '../application/ports/out/inbox/issue-mention.ts'
+
+export type { CollaborationFact } from '../domain/inbox/collaboration.ts'
+
+export type { CandidatePage } from '../application/ports/out/inbox/collaboration.ts'
+
+export {
+  legacyWatch,
+  watchesActivity,
+  watchKinds,
+} from '../domain/subscription/repository-watch.ts'
+
+export type {
+  ActiveWatch,
+  WatchPolicy,
+  WatchKind,
+} from '../domain/subscription/repository-watch.ts'

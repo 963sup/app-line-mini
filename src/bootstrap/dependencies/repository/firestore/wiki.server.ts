@@ -1,0 +1,15 @@
+import { mayWriteWiki } from '../../../../contexts/repository/contracts/application.ts'
+import type { Firestore } from 'firebase-admin/firestore'
+import { wikiStore } from '../../../../infrastructure/persistence/repository/firestore/wiki.server.ts'
+import { firestoreRepositories, type RepositoryScope } from './repository.server.ts'
+
+/** 由 Wiki Adapter 傳回當次交易，避免在寫入前沿用過期的儲存庫授權。 */
+export function firestoreWiki(db: Firestore, scope: RepositoryScope) {
+  const repositories = firestoreRepositories(db)
+  return wikiStore(db, scope.repositoryId, scope.subject, {
+    mayRead: async (tx) => !!(await repositories.readable(scope.repositoryId, scope.subject, tx)),
+    async mayWrite(tx) {
+      return mayWriteWiki(await repositories.scope(tx, scope))
+    },
+  })
+}

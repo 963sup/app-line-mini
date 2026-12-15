@@ -1,0 +1,50 @@
+import type { ActivityLocation } from './check-out.ts'
+
+/**
+ * Preserve the ordered replay identity for both MINI App and group commands.
+ * The adapter supplies the persisted encoding. Owner generation is checked separately.
+ */
+export function checkInReceiptIntent(
+  input: (
+    { action: 'check-in' } | { action: 'check-out'; sessionId?: string; requestedAt?: number }
+  ) & { location?: ActivityLocation | null },
+  ownerGeneration: number,
+  fingerprint: (parts: readonly (string | number | null)[]) => string,
+) {
+  const requestedSession = input.action === 'check-out' ? (input.sessionId ?? null) : null
+  return {
+    action: input.action,
+    requestedSession,
+    ownerGeneration,
+    fingerprint: fingerprint([
+      input.action,
+      requestedSession,
+      'requestedAt' in input ? (input.requestedAt ?? null) : null,
+      input.location?.latitude ?? null,
+      input.location?.longitude ?? null,
+      input.location?.accuracy ?? null,
+      input.location?.capturedAt ?? null,
+    ]),
+  }
+}
+
+/** Compare only the accepted intent. Historical receipts lack a fingerprint; do not invent one. */
+export function checkInReceiptStatus(
+  intent: ReturnType<typeof checkInReceiptIntent>,
+  existing:
+    | {
+        action?: unknown
+        requestedSession?: unknown
+        ownerGeneration?: unknown
+        fingerprint?: unknown
+      }
+    | undefined,
+) {
+  if (!existing) return
+  if ((existing.ownerGeneration ?? 0) !== intent.ownerGeneration) return 'conflict'
+  const matches =
+    existing.fingerprint === undefined
+      ? existing.action === intent.action && existing.requestedSession === intent.requestedSession
+      : existing.fingerprint === intent.fingerprint
+  return matches ? 'ok' : 'conflict'
+}

@@ -1,0 +1,65 @@
+{
+  "finance/application/commands/disbursement/operate-disbursement.ts": [
+    "repository"
+  ],
+  "iam/contracts/operations/invitation/invitation-input.ts": [
+    "account"
+  ],
+  "iam/contracts/operations/membership/change-owner-eligibility.contract.ts": [
+    "account"
+  ],
+  "iam/contracts/operations/membership/change-owner-eligibility.input.ts": [
+    "account"
+  ],
+  "iam/contracts/operations/membership/change-team-membership.contract.ts": [
+    "account"
+  ],
+  "iam/contracts/operations/membership/change-team-membership.input.ts": [
+    "account"
+  ],
+  "iam/contracts/operations/membership/read-members.contract.ts": [
+    "account"
+  ],
+  "project/application/queries/project/scan-projects.ts": [
+    "account"
+  ],
+  "project/contracts/operations/project/create-project.contract.ts": [
+    "account"
+  ],
+  "project/contracts/operations/project/list-my-projects.contract.ts": [
+    "account"
+  ],
+  "project/contracts/operations/project/manage-project.contract.ts": [
+    "account"
+  ],
+  "repository/application/commands/activity/group-check-in.ts": [
+    "account"
+  ],
+  "repository/application/event-handlers/delivery/line-group-issue-closed.ts": [
+    "account"
+  ],
+  "repository/application/ports/out/delivery/group-notification-sources.ts": [
+    "account"
+  ],
+  "repository/application/queries/activity/authorize-bound-check-in.ts": [
+    "account"
+  ],
+  "repository/application/queries/repository/scan-repository-resources.ts": [
+    "account"
+  ],
+  "repository/contracts/operations/access/manage-access.contract.ts": [
+    "account"
+  ],
+  "repository/contracts/operations/access/manage-access.input.ts": [
+    "account"
+  ],
+  "repository/contracts/operations/activity/repository-activity.contract.ts": [
+    "account"
+  ],
+  "repository/contracts/operations/repository/manage-repository.contract.ts": [
+    "account"
+  ],
+  "repository/contracts/repository-role.ts": [
+    "iam"
+  ]
+}

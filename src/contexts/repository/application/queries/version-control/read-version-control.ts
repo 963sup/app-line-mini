@@ -1,0 +1,104 @@
+import { emptyMetadata } from '../../../domain/repository/metadata.ts'
+import { compareCommits } from '../../../domain/commits/commit.ts'
+import { previewMerge } from '../../../domain/commits/merge.ts'
+import {
+  branchOf,
+  combineHistory,
+  pullSource,
+  permitsProtectedPull,
+} from '../../commands/version-control/manage-version-control.ts'
+import type {
+  VersionScope,
+  VersionStore,
+  VersionView,
+  VersionFailure,
+  PullView,
+  VersionReader,
+} from '../../ports/out/version-control/store.ts'
+
+/** One bounded repository workspace projection; cross-repository PRs require current access to both ends. */
+export async function readVersionControl(
+  subject: string,
+  input: VersionScope,
+  store: VersionStore,
+  now = Date.now(),
+): Promise<VersionView | VersionFailure> {
+  if (subject !== input.subject) return { status: 'forbidden' }
+  return store.read(async (tx) => {
+    const access = await tx.access(input.repositoryId, subject)
+    if (!access?.canRead || access.ownerId !== input.ownerId) return { status: 'not-found' }
+    const state = await tx.state(input.repositoryId)
+    const pulls: PullView[] = []
+    if (state) {
+      for (const stored of state.pulls) {
+        const source = await pullSource(tx, subject, access, stored)
+        if (!source) continue
+        const request = stored.request
+        const base = state.commits.find((commit) => commit.id === request.base.headCommitId)
+        const head = source.state.commits.find((commit) => commit.id === request.head.headCommitId)
+        if (!base || !head) continue
+        const changes = compareCommits(base, head)
+        if (!changes) continue
+        const combined = combineHistory(state.commits, source.state.commits)
+        const plan = combined && previewMerge(new Map(combined.map((c) => [c.id, c])), base, head)
+        const baseBranch = branchOf(state, request.base.name),
+          headBranch = branchOf(source.state, request.head.name)
+        const permitted = !baseBranch?.protected || (await permitsProtectedPull(tx, request))
+        pulls.push({
+          ...(baseBranch?.headCommitId ? { currentBaseCommitId: baseBranch.headCommitId } : {}),
+          ...(headBranch?.headCommitId ? { currentHeadCommitId: headBranch.headCommitId } : {}),
+          request,
+          changes,
+          mergeable:
+            access.canWrite &&
+            source.approved &&
+            request.state === 'open' &&
+            !request.draft &&
+            permitted &&
+            branchOf(state, request.base.name)?.headCommitId === base.id &&
+            branchOf(source.state, request.head.name)?.headCommitId === head.id &&
+            Boolean(plan && (plan.kind === 'fast-forward' || !plan.conflicts.length)),
+        })
+      }
+    }
+    const parentId = state?.fork?.parentRepositoryId
+    const parent = parentId ? await tx.access(parentId, subject) : undefined
+    return {
+      status: 'ok',
+      observedAt: now,
+      ...(parentId && parent?.canRead
+        ? { upstream: { repositoryId: parentId, ownerId: parent.ownerId } }
+        : {}),
+      canWrite: access.canWrite,
+      canFork: access.owner && access.canWrite,
+      canManage: access.owner && access.canWrite,
+      metadata: access.metadata ?? emptyMetadata,
+      tags: state?.tags ?? [],
+      defaultBranch: state?.defaultBranch ?? null,
+      branches: state?.branches ?? [],
+      commits: state?.commits ?? [],
+      pulls,
+      forks: state ? await tx.forks(input.repositoryId, subject) : [],
+    }
+  })
+}
+
+/** Minimal source read for inbox; both endpoints and retained snapshots must still be readable. */
+export async function readPullNotificationSource(
+  tx: VersionReader,
+  repositoryId: string,
+  resourceId: string,
+  subject: string,
+) {
+  const access = await tx.access(repositoryId, subject)
+  if (!access?.canRead) return undefined
+  const state = await tx.state(repositoryId)
+  const stored = state?.pulls.find((p) => p.request.id === resourceId)
+  if (!stored || stored.request.repositoryId !== repositoryId) return undefined
+  const source = await pullSource(tx, subject, access, stored)
+  if (!source) return undefined
+  const base = state?.commits.find((commit) => commit.id === stored.request.base.headCommitId)
+  const head = source.state.commits.find((commit) => commit.id === stored.request.head.headCommitId)
+  if (!base || !head || !compareCommits(base, head)) return undefined
+  return { number: stored.request.number, title: stored.request.title }
+}

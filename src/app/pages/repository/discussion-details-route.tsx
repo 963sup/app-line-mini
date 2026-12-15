@@ -1,0 +1,44 @@
+import { RepositoryItemShare } from './repository-item-navigation'
+import { RepositoryNavLink as Link } from '../../layouts/repository/repository-navigation-entry'
+import { RepositoryLink } from '../../layouts/mini-app/resource-navigation'
+import { parseResourceNumber } from '../../../contexts/repository/contracts/client'
+import * as m from '@/app/i18n/generated/messages.js'
+import { createFileRoute, notFound } from '@tanstack/react-router'
+import { DiscussionDetailPage } from './discussion-details-page'
+
+export const Route = createFileRoute(
+  '/_mini-app/repositories/$ownerId/$repositoryId/discussions/$discussionNumber',
+)({
+  loader: ({ params }) => {
+    const number = parseResourceNumber(params.discussionNumber)
+    if (number === undefined) throw notFound()
+    return number
+  },
+  component: RoutePage,
+})
+
+function RoutePage() {
+  const { ownerId, repositoryId } = Route.useParams()
+  const number = Route.useLoaderData()
+  return (
+    <>
+      <RepositoryItemShare section="discussions" number={number} />
+      <DiscussionDetailPage
+        renderIssue={(number) => (
+          <RepositoryLink section="issues" params={{ ownerId, repositoryId, number }}>
+            {m.view_issue_number_full({ number })}
+          </RepositoryLink>
+        )}
+        backLink={
+          <Link
+            to="/repositories/$ownerId/$repositoryId/discussions"
+            params={{ ownerId, repositoryId }}
+          >
+            {m.discussion_list()}
+          </Link>
+        }
+        number={number}
+      />
+    </>
+  )
+}

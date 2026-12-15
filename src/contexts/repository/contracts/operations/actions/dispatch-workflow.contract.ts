@@ -1,0 +1,12 @@
+import { workflowActions, workflowCommandSchema } from './manual-workflow-schema.ts'
+export const contract = {
+  operationId: 'repository.workflow.dispatch',
+  authentication: 'required',
+  http: {
+    method: 'POST',
+    path: '/api/repositories/$ownerId/$repositoryId/actions/workflows/snapshot-inventory/dispatches',
+    status: 200,
+  },
+  input: workflowActions.dispatch.input,
+  output: workflowCommandSchema.output,
+} as const

@@ -1,0 +1,239 @@
+import * as m from '@/app/i18n/generated/messages.js'
+import { coordinates } from '../../../../contexts/repository/contracts/client'
+import { Button } from '@/shadcn/components/ui/button'
+import { Input } from '@/shadcn/components/ui/input'
+import { Checkbox } from '@/shadcn/components/ui/checkbox'
+import { useState } from 'react'
+import { RepositoryAddressMap } from './repository-address-map'
+import { RepositoryEditForm, type SettingsTarget } from '../repository/repository-edit-form'
+
+type Draft = {
+  mapOpen?: boolean
+  confirmed?: boolean
+  address: string
+  center: string
+  radius: string
+  enabled: boolean
+  version: number
+}
+
+/** Both screens save one versioned location. Each edits only its own fields. */
+export function RepositoryAddressSettings({
+  target,
+  panel,
+}: {
+  target: SettingsTarget
+  panel: 'address' | 'geofence'
+}) {
+  const { archived, governanceVersion, address = '', addressCenter, addressRadiusMeters } = target
+  const [draft, setDraft] = useState<Draft>()
+  const mapOpen = !!draft?.mapOpen
+  function update(fields: Partial<Omit<Draft, 'version'>>) {
+    setDraft((current) => current && { ...current, ...fields })
+  }
+  const fence = panel === 'geofence'
+  const active = addressRadiusMeters !== undefined
+  const savedCenter = addressCenter ?? (coordinates(address) ? address : '')
+  const ready = !!address && !!coordinates(savedCenter)
+  const label = m.address_field()
+  const title = fence ? m.repository_geofence_nav() : label
+  const value = draft?.address.trim() ?? address
+  const center = draft?.center.trim() ?? savedCenter
+  const radius = fence
+    ? draft?.enabled
+      ? Number(draft.radius)
+      : null
+    : (addressRadiusMeters ?? null)
+  const validRadius = radius === null || (Number.isSafeInteger(radius) && radius > 0)
+  const validCenter = !!coordinates(center)
+  const reusePoint =
+    !fence && !!savedCenter && !!value && value !== address && center === savedCenter
+  const invalid = fence
+    ? !validRadius || (radius !== null && !ready)
+    : (!value && (!address || active)) || (!!value && (active || !!center) && !validCenter)
+  const unchanged = fence
+    ? radius === (addressRadiusMeters ?? null)
+    : value === address && center === savedCenter
+  const disabled = unchanged || invalid || (reusePoint && !draft?.confirmed) || (!fence && mapOpen)
+  const editLabel = fence
+    ? m.fence_edit()
+    : address
+      ? m.edit_named_field({ label })
+      : m.add_named_field({ label })
+  return (
+    <section className="grid max-w-xl gap-4" aria-label={fence ? title : 'Repository ' + label}>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      {(!draft || archived || fence) && (
+        <div className="grid gap-1 break-words">
+          <p>{address || m.not_set()}</p>
+          {savedCenter && (
+            <p className="text-sm">
+              {fence ? m.geofence_center() : m.site_coordinates()} {savedCenter}
+            </p>
+          )}
+          {fence && !ready && <p role="status">{m.geofence_location_instruction()}</p>}
+        </div>
+      )}
+      {!draft || archived ? (
+        <>
+          {fence && (
+            <p role="status">
+              {active
+                ? [m.geofence_radius(), addressRadiusMeters, m.meters()].join(' ')
+                : m.fence_off()}
+            </p>
+          )}
+          <Button
+            size="sm"
+            variant="outline"
+            className="w-fit"
+            disabled={archived || (fence && !ready && !active)}
+            onClick={() =>
+              setDraft({
+                address,
+                center: savedCenter,
+                radius: String(addressRadiusMeters ?? 500),
+                enabled: active,
+                version: governanceVersion,
+              })
+            }
+          >
+            {editLabel}
+          </Button>
+        </>
+      ) : (
+        <RepositoryEditForm
+          target={target}
+          expectedVersion={draft.version}
+          edit={{
+            action: 'set-address',
+            address: value || null,
+            addressCenter: value && center ? center : null,
+            addressRadiusMeters: radius,
+          }}
+          disabled={disabled}
+          saveLabel={fence ? m.fence_save() : m.save() + label}
+          onClose={() => setDraft(undefined)}
+        >
+          {(pending) => (
+            <>
+              {fence ? (
+                <>
+                  <label className="flex items-center gap-2">
+                    <Checkbox
+                      disabled={pending}
+                      checked={draft.enabled}
+                      onCheckedChange={(checked) =>
+                        update({ enabled: checked === true, mapOpen: false })
+                      }
+                    />
+                    {m.enable_geofence()}
+                  </label>
+                  {draft.enabled && (
+                    <>
+                      <label className="grid gap-2">
+                        {m.radius_meters()}
+                        <Input
+                          type="number"
+                          min={1}
+                          step={1}
+                          required
+                          value={draft.radius}
+                          aria-invalid={!validRadius}
+                          disabled={pending}
+                          onChange={(event) => update({ radius: event.target.value })}
+                        />
+                      </label>
+                      {!validRadius && <p role="status">{m.fence_radius_error()}</p>}
+                    </>
+                  )}
+                </>
+              ) : (
+                <>
+                  <label className="grid gap-2">
+                    {m.repository()}
+                    {label}
+                    <Input
+                      autoFocus
+                      maxLength={512}
+                      value={draft.address}
+                      disabled={pending || mapOpen}
+                      onChange={(event) => {
+                        const address = event.target.value
+                        update({
+                          address,
+                          confirmed: false,
+                          center: coordinates(address) ? address.trim() : draft.center,
+                        })
+                      }}
+                    />
+                  </label>
+                  <label className="grid gap-2">
+                    {m.site_coordinates()}
+                    <Input
+                      value={draft.center}
+                      maxLength={512}
+                      placeholder={m.coordinates_example()}
+                      disabled={pending || mapOpen}
+                      aria-invalid={!!center && !validCenter}
+                      onChange={(event) => update({ confirmed: false, center: event.target.value })}
+                    />
+                  </label>
+                  {center && !validCenter && <p role="status">{m.validation_coordinates()}</p>}
+                  {!address && !value && center && <p role="status">{m.site_address_required()}</p>}
+                  {reusePoint && (
+                    <label className="flex items-center gap-2">
+                      <Checkbox
+                        checked={!!draft.confirmed}
+                        disabled={pending || mapOpen}
+                        onCheckedChange={(checked) => update({ confirmed: checked === true })}
+                      />
+                      {m.site_keep_point()}
+                    </label>
+                  )}
+                  {active ? (
+                    <p role="status">{m.fence_active_warning()}</p>
+                  ) : (
+                    address && <p className="text-sm text-muted-foreground">{m.site_clear()}</p>
+                  )}
+                </>
+              )}
+              {(!fence || draft.enabled) && (
+                <Button
+                  size="sm"
+                  type="button"
+                  variant="outline"
+                  className="w-fit"
+                  aria-expanded={mapOpen}
+                  disabled={pending || (fence && !validRadius && !mapOpen)}
+                  onClick={() => update({ mapOpen: !mapOpen })}
+                >
+                  {mapOpen ? m.close_map() : fence ? m.fence_preview() : m.select_map_address()}
+                </Button>
+              )}
+              {mapOpen && (
+                <RepositoryAddressMap
+                  initialAddress={value}
+                  initialCenter={validCenter ? center : undefined}
+                  radiusMeters={validRadius ? (radius ?? undefined) : undefined}
+                  onSelect={
+                    fence
+                      ? undefined
+                      : (point) => {
+                          update({
+                            mapOpen: false,
+                            address: !value || coordinates(value) ? point : draft.address,
+                            center: point,
+                            confirmed: true,
+                          })
+                        }
+                  }
+                />
+              )}
+            </>
+          )}
+        </RepositoryEditForm>
+      )}
+    </section>
+  )
+}

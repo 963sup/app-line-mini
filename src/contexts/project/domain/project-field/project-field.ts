@@ -1,0 +1,220 @@
+import { calendarDayTimestamp, isCalendarDay } from '../../../../core/time/calendar-day.ts'
+
+export type ProjectFieldKind = 'text' | 'number' | 'date' | 'single-select' | 'iteration'
+
+export interface ProjectField {
+  id: string
+  name: string
+  kind: ProjectFieldKind
+  role?: 'status'
+  /** Applied once, when a new Item is created or included. */
+  defaultOptionId?: string | null
+  options: { id: string; name: string; startOn?: string; endOn?: string }[]
+  /** Absent on legacy definitions, whose initial revision is zero. */
+  version?: number
+}
+
+export interface ProjectFieldValue {
+  fieldId: string
+  value: string | number | null
+  version: number
+}
+
+export function defaultStatusField(): ProjectField {
+  return {
+    id: 'status',
+    name: 'Status',
+    kind: 'single-select',
+    role: 'status',
+    options: [
+      { id: 'todo', name: 'Todo' },
+      { id: 'in-progress', name: 'In progress' },
+      { id: 'done', name: 'Done' },
+    ],
+    version: 1,
+  }
+}
+
+export function sameFieldOption(
+  a: ProjectField['options'][number],
+  b: ProjectField['options'][number] | undefined,
+) {
+  return !!b && a.id === b.id && a.name === b.name && a.startOn === b.startOn && a.endOn === b.endOn
+}
+
+function validPeriods(field: ProjectField) {
+  if (field.kind !== 'iteration')
+    return field.options.every(
+      (option) => option.startOn === undefined && option.endOn === undefined,
+    )
+  const periods = [...field.options].sort((a, b) =>
+    (a.startOn ?? '').localeCompare(b.startOn ?? ''),
+  )
+  return periods.every(
+    (period, index) =>
+      isCalendarDay(period.startOn) &&
+      isCalendarDay(period.endOn) &&
+      period.startOn <= period.endOn &&
+      (index === 0 || periods[index - 1]!.endOn! < period.startOn),
+  )
+}
+
+/** Validates a definition independently of its storage revision. Option identities are local. */
+export function validProjectField(field: ProjectField) {
+  const names = field.options.map((option) => option.name.toLowerCase())
+  return (
+    (field.role === undefined || (field.role === 'status' && field.kind === 'single-select')) &&
+    /^[a-z0-9-]{1,128}$/i.test(field.id) &&
+    field.name.trim() === field.name &&
+    field.name.length > 0 &&
+    field.name.length <= 128 &&
+    (field.defaultOptionId == null ||
+      (field.kind === 'single-select' &&
+        field.options.some((option) => option.id === field.defaultOptionId))) &&
+    validPeriods(field) &&
+    (field.kind === 'single-select' || field.kind === 'iteration'
+      ? field.options.length > 0 &&
+        field.options.length <= 50 &&
+        new Set(field.options.map((option) => option.id)).size === field.options.length &&
+        new Set(names).size === names.length &&
+        field.options.every(
+          (option) =>
+            /^[a-z0-9-]{1,128}$/i.test(option.id) &&
+            option.name.trim() === option.name &&
+            option.name.length > 0 &&
+            option.name.length <= 128,
+        )
+      : ['text', 'number', 'date'].includes(field.kind) && field.options.length === 0)
+  )
+}
+
+export function validFieldValue(field: ProjectField, value: ProjectFieldValue['value']) {
+  if (value === null) return true
+  switch (field.kind) {
+    case 'text':
+      return typeof value === 'string' && value.length > 0 && value.length <= 512
+    case 'number':
+      return typeof value === 'number' && Number.isFinite(value)
+    case 'date':
+      return isCalendarDay(value)
+    case 'iteration':
+    case 'single-select':
+      return field.options.some((option) => option.id === value)
+  }
+}
+
+/** A retired field keeps its identity so delayed create/value commands cannot resurrect it. */
+export type ProjectFieldDefinition = ProjectField & { retired?: true; retiredOptionIds?: string[] }
+
+export type FieldDefinitionChange =
+  | {
+      action: 'update'
+      name: string
+      options: ProjectField['options']
+      expectedVersion: number
+      defaultOptionId?: string | null
+      removeOptionIds?: string[]
+    }
+  | { action: 'delete'; expectedVersion: number }
+
+/** Checks immutable identity and stable option references, and recognizes exact immediate replays. */
+export function changeFieldDefinition(
+  current: ProjectFieldDefinition,
+  command: FieldDefinitionChange,
+): ProjectFieldDefinition | undefined {
+  const version = current.version ?? 0
+  if (command.action === 'delete') {
+    if (current.retired) return version === command.expectedVersion + 1 ? current : undefined
+    return version === command.expectedVersion
+      ? { ...current, version: version + 1, retired: true }
+      : undefined
+  }
+  if (current.retired) return
+  const retired = new Set(current.retiredOptionIds ?? [])
+  const removed = current.options
+    .filter((option) => !command.options.some(({ id }) => id === option.id))
+    .map(({ id }) => id)
+  const explicit = new Set(command.removeOptionIds ?? [])
+  if (
+    removed.some((id) => !explicit.has(id)) ||
+    [...explicit].some((id) => !removed.includes(id) && !retired.has(id))
+  )
+    return
+  if (command.options.some((option) => retired.has(option.id))) return
+  const defaultOptionId =
+    command.defaultOptionId !== undefined
+      ? command.defaultOptionId
+      : current.defaultOptionId && !removed.includes(current.defaultOptionId)
+        ? current.defaultOptionId
+        : null
+  const next = {
+    ...current,
+    name: command.name,
+    options: command.options,
+    ...(current.defaultOptionId !== undefined || command.defaultOptionId !== undefined
+      ? { defaultOptionId }
+      : {}),
+    ...(removed.length ? { retiredOptionIds: [...retired, ...removed] } : {}),
+  }
+  // Bound durable retired identities independently of the active option limit.
+  if ((next.retiredOptionIds?.length ?? 0) > 1000 || !validProjectField(next)) return
+  const unchanged =
+    current.name === next.name &&
+    (current.defaultOptionId ?? null) === (next.defaultOptionId ?? null) &&
+    removed.length === 0 &&
+    current.options.length === next.options.length &&
+    current.options.every((option, index) => sameFieldOption(option, next.options[index]))
+  if (version === command.expectedVersion + 1 && unchanged) return current
+  if (version !== command.expectedVersion) return
+  return unchanged ? current : { ...next, version: version + 1 }
+}
+
+/** Default values are captured once; definition edits never backfill existing Items. */
+export function initialFieldValues(fields: readonly ProjectFieldDefinition[]): ProjectFieldValue[] {
+  return fields.flatMap((field) =>
+    !field.retired && field.defaultOptionId && validFieldValue(field, field.defaultOptionId)
+      ? [{ fieldId: field.id, value: field.defaultOptionId, version: 1 }]
+      : [],
+  )
+}
+
+/** Retired option references become unset without losing the item's version or reusing option IDs. */
+export function projectFieldValues(
+  fields: readonly ProjectField[],
+  values: readonly ProjectFieldValue[],
+): ProjectFieldValue[] {
+  const definitions = new Map(fields.map((field) => [field.id, field]))
+  return values.flatMap((value) => {
+    const field = definitions.get(value.fieldId)
+    return field ? [validFieldValue(field, value.value) ? value : { ...value, value: null }] : []
+  })
+}
+
+/** Generate explicit, contiguous inclusive date ranges with caller-provided stable identities. */
+export function generateIterationOptions(
+  startOn: string,
+  durationDays: number,
+  ids: readonly string[],
+  firstNumber = 1,
+): ProjectField['options'] {
+  const start = calendarDayTimestamp(startOn)
+  if (
+    start === undefined ||
+    !Number.isSafeInteger(durationDays) ||
+    durationDays < 1 ||
+    durationDays > 366 ||
+    ids.length < 1 ||
+    ids.length > 50
+  )
+    return []
+  const day = 86_400_000
+  const result = ids.map((id, index) => ({
+    id,
+    name: 'Iteration ' + (firstNumber + index),
+    startOn: new Date(start + index * durationDays * day).toISOString().slice(0, 10),
+    endOn: new Date(start + ((index + 1) * durationDays - 1) * day).toISOString().slice(0, 10),
+  }))
+  return result.every((period) => isCalendarDay(period.startOn) && isCalendarDay(period.endOn))
+    ? result
+    : []
+}

@@ -1,0 +1,17 @@
+export const accountDirectoryScope = (subject: string) =>
+  ['account.list-my-accounts', subject] as const
+
+export const accountManagementScope = (subject: string, accountId: string) =>
+  ['account.management', subject, accountId] as const
+
+export const addressScope = (subject: string, ownerId: string) =>
+  [...accountManagementScope(subject, ownerId), 'address'] as const
+
+export const resourceDirectoryScope = (subject: string) => ['account.resources', subject] as const
+export const searchScope = (subject: string, ownerId: string | null) =>
+  [...resourceDirectoryScope(subject), 'search', ownerId] as const
+export const resourceListKey = (
+  subject: string,
+  view: import('../../../contexts/account/contracts/client').ResourceView,
+  cursor: string | undefined,
+) => [...resourceDirectoryScope(subject), 'all', view, cursor] as const

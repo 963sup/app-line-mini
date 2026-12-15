@@ -1,0 +1,57 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { joinInvitedMembership } from '../../../application/services/ownership/ownership.ts'
+import { manageOwners } from '../../../application/commands/ownership/manage-owners.ts'
+import type { OwnershipServices } from '../../../application/ports/out/ownership/manage-owners.ts'
+
+test('ownership transfer needs an existing member and replaces the initiating Owner', async () => {
+  const facts = { members: ['a', 'b'], directOwners: ['a'] }
+  const services: OwnershipServices = {
+    rename: async () => assert.fail(),
+    remove: async () => assert.fail(),
+    create: async () => assert.fail(),
+    inspect: async () => assert.fail(),
+    async change(_, __, ___, update) {
+      const next = update(facts)
+      if (!next) return { status: 'invalid' }
+      assert.deepEqual(next.directOwners, ['b'])
+      return { status: 'ok', version: 2 }
+    },
+  }
+  for (const [userId, status] of [
+    ['b', 'ok'],
+    ['x', 'invalid'],
+  ])
+    assert.equal(
+      (
+        await manageOwners(
+          'a',
+          { accountId: 'org', action: 'transfer', expectedVersion: 1, userId },
+          services,
+        )
+      ).status,
+      status,
+    )
+})
+
+test('邀請授權的 Account 加入只寫當前版本，重送或拒絕不發布異動', async () => {
+  const facts = { version: 2, members: ['owner'], directOwners: ['owner'] }
+  const changes: string[] = []
+  const ports = {
+    read: async () => facts,
+    save: async (_id: string, version: number, members: string[]) => {
+      assert.equal(version, 2)
+      assert.deepEqual(members, ['owner', 'new'])
+      facts.members = members
+      return true
+    },
+    publishAccessChange: (uid: string) => {
+      changes.push(uid)
+    },
+  }
+  assert.equal(await joinInvitedMembership('org', 'new', 1, ports), false)
+  assert.deepEqual(changes, [])
+  assert.equal(await joinInvitedMembership('org', 'new', 2, ports), true)
+  assert.equal(await joinInvitedMembership('org', 'new', 2, ports), true)
+  assert.deepEqual(changes, ['new'])
+})

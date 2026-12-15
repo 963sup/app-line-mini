@@ -1,0 +1,37 @@
+import { RepositoryItemShare } from './repository-item-navigation'
+import { useRepositoryNavigate } from '../../layouts/repository/repository-navigation-entry'
+import { createFileRoute } from '@tanstack/react-router'
+import { VersionsPage } from './versions-page'
+import { renderVersionRepository, versionNavigation, versionSearch } from './version-navigation'
+
+export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId/pulls')({
+  validateSearch: (search: Record<string, unknown>): { branch?: string; pull?: number } => ({
+    ...versionSearch(search),
+    pull:
+      typeof search.pull === 'number' && Number.isSafeInteger(search.pull) && search.pull > 0
+        ? search.pull
+        : undefined,
+  }),
+  component: RoutePage,
+})
+
+function RoutePage() {
+  const params = Route.useParams()
+  const { branch, pull } = Route.useSearch()
+  const navigate = useRepositoryNavigate(Route.useNavigate())
+  return (
+    <>
+      {pull !== undefined && <RepositoryItemShare section="pulls" number={pull} />}
+      <VersionsPage
+        section="pulls"
+        selectedBranch={branch}
+        selectedPull={pull}
+        onBranchChange={(branch) =>
+          void navigate({ search: (previous) => ({ ...previous, branch }) })
+        }
+        renderRepository={renderVersionRepository}
+        renderNavigation={versionNavigation(params)}
+      />
+    </>
+  )
+}

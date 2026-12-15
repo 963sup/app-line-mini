@@ -1,0 +1,176 @@
+import {
+  changeProjectTask,
+  type ProjectTaskCommand,
+  type ProjectTask,
+  matchesTaskMove,
+  type TaskMoveIntent,
+} from '../../../domain/task/task.ts'
+import type { ProjectTaskStore, PreparePersonalTaskDraft } from '../../ports/out/task/task-store.ts'
+
+type RepositoryAccess = { canManage: boolean; archived: boolean }
+
+/** Read and write eligibility for repository-scoped tasks. */
+export function projectTaskAccess({ canManage, archived }: RepositoryAccess) {
+  return { canRead: canManage, canWrite: canManage && !archived }
+}
+
+/** A Project worklist adopts source facts after authorization, without choosing or changing a Project container. */
+export async function manageProjectTask(
+  command: ProjectTaskCommand,
+  access: RepositoryAccess,
+  store: ProjectTaskStore,
+) {
+  const { canRead, canWrite } = projectTaskAccess(access)
+  if (command.action === 'read' ? !canRead : !canWrite) return { status: 'forbidden' } as const
+  const current = await store.read()
+  if (current === null) return { status: 'forbidden' } as const
+  if (command.action === 'read')
+    return current && current.deletedAt === undefined && !current.movedTo
+      ? ({ status: 'ok', record: current } as const)
+      : ({ status: 'not-found' } as const)
+  if (current?.movedTo) return { status: 'not-found' } as const
+  if (
+    !current &&
+    (command.action === 'edit' ||
+      command.action === 'reopen' ||
+      command.action === 'delete' ||
+      (command.action === 'complete' && !command.confirmed))
+  )
+    return { status: 'not-found' } as const
+  const record = changeProjectTask(current, command)
+  if (!record?.title.trim()) return { status: 'invalid' } as const
+  if (record !== current) store.save(record)
+  return { status: 'ok', record } as const
+}
+
+type TaskScope = { ownerId: string; repositoryId?: string }
+type DirectTaskIntent = TaskScope &
+  (
+    | { action: 'list'; cursor?: string }
+    | { action: 'create'; id: string; title: string; date: string | null }
+    | {
+        action: 'edit'
+        id: string
+        title: string
+        date: string | null
+        expectedTitle: string
+        expectedDate: string | null
+      }
+    | { action: 'complete'; id: string }
+    | { action: 'reopen'; id: string }
+    | { action: 'delete'; id: string }
+    | ({ action: 'move-to-project'; id: string; repositoryId?: undefined } & TaskMoveIntent)
+  )
+type RepositoryTaskScope = { ownerId: string; repositoryId: string; ownerGeneration: number }
+type TaskPage = { records: ProjectTask[]; nextCursor: string | null }
+
+function taskPage(page: TaskPage, canWrite: boolean) {
+  return {
+    status: 'ok',
+    rows: page.records.map((row) => ({
+      id: row.id,
+      title: row.title,
+      date: row.dueOn ?? null,
+      completed: row.completedAt !== undefined,
+    })),
+    nextCursor: page.nextCursor,
+    canWrite,
+  } as const
+}
+
+/** Direct tasks use either the authenticated user's scope or a currently authorized repository. */
+export async function operateDirectTask(
+  subject: string,
+  input: DirectTaskIntent,
+  ports: {
+    now(): number
+    personalAccess(ownerId: string): Promise<{ canManage: boolean } | undefined>
+    repositoryAccess(id: string): Promise<
+      | {
+          ownerId: string
+          ownerGeneration: number
+          archived: boolean
+          ownerAccess?: { canManage: boolean }
+        }
+      | undefined
+    >
+    personalList(ownerId: string, cursor?: string): Promise<TaskPage>
+    repositoryList(scope: RepositoryTaskScope, cursor?: string): Promise<TaskPage>
+    personalStore(ownerId: string, id: string): ProjectTaskStore
+    preparePersonalTaskDraft: PreparePersonalTaskDraft
+    repositoryStore(scope: RepositoryTaskScope & { id: string }): ProjectTaskStore
+  },
+) {
+  const { action, ownerId, repositoryId } = input
+  async function write(access: RepositoryAccess, store: ProjectTaskStore) {
+    if (input.action === 'list' || input.action === 'move-to-project')
+      throw Error('Not a direct task command')
+    const command: ProjectTaskCommand =
+      input.action === 'create'
+        ? { action: 'create', task: { id: input.id, title: input.title, dueOn: input.date } }
+        : input.action === 'complete' || input.action === 'delete'
+          ? { action: input.action, now: ports.now() }
+          : input.action === 'reopen'
+            ? { action: 'reopen' }
+            : input
+    return { status: (await manageProjectTask(command, access, store)).status }
+  }
+  if (repositoryId === undefined) {
+    if (ownerId !== subject) return { status: 'not-found' } as const
+    const owner = await ports.personalAccess(ownerId)
+    if (!owner?.canManage) return { status: 'forbidden' } as const
+    if (action === 'list') return taskPage(await ports.personalList(ownerId, input.cursor), true)
+    if (action === 'move-to-project')
+      return movePersonalTask(
+        input,
+        ports.personalStore(ownerId, input.id),
+        ports.preparePersonalTaskDraft,
+      )
+    return write(
+      { canManage: owner.canManage, archived: false },
+      ports.personalStore(ownerId, input.id),
+    )
+  }
+  const repository = await ports.repositoryAccess(repositoryId)
+  if (!repository || repository.ownerId !== ownerId) return { status: 'not-found' } as const
+  const access = {
+    canManage: repository.ownerAccess?.canManage === true,
+    archived: repository.archived,
+  }
+  const scope = { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration }
+  const eligibility = projectTaskAccess(access)
+  if (!eligibility.canRead) return { status: 'forbidden' } as const
+  if (action === 'list')
+    return taskPage(await ports.repositoryList(scope, input.cursor), eligibility.canWrite)
+  return write(access, ports.repositoryStore({ ...scope, id: input.id }))
+}
+
+/** A named handover, not a copy or a bulk migration. The caller provides one atomic attempt. */
+async function movePersonalTask(
+  intent: TaskMoveIntent & { id: string },
+  store: ProjectTaskStore,
+  prepare: PreparePersonalTaskDraft,
+) {
+  const task = await store.read()
+  if (!task) return { status: 'not-found' } as const
+  if (task.id !== intent.id || !matchesTaskMove(task, intent))
+    return { status: 'conflict' } as const
+  const destination = await prepare(task, intent)
+  if (!destination) return { status: 'conflict' } as const
+  if (task.movedTo) {
+    return destination.itemId === task.movedTo.itemId && !destination.commit
+      ? ({ status: 'ok', itemId: destination.itemId } as const)
+      : ({ status: 'conflict' } as const)
+  }
+  if (!destination.commit) return { status: 'conflict' } as const
+  destination.commit()
+  store.save({
+    ...task,
+    movedTo: {
+      projectId: intent.projectId,
+      dateFieldId: intent.dateFieldId,
+      itemId: destination.itemId,
+    },
+  })
+  return { status: 'ok', itemId: destination.itemId } as const
+}

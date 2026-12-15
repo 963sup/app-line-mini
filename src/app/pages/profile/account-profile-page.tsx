@@ -1,0 +1,69 @@
+import * as m from '@/app/i18n/generated/messages.js'
+import {
+  ProfileRepositoryOverview,
+  type ProfileRepositoryLinks,
+} from './profile-repository-overview'
+import { Suspense, type ComponentProps, type ReactNode } from 'react'
+import { ProfileStars } from '../../features/repository/profile'
+import { PublicProfile } from '../../features/account/public-profile'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
+
+export function AccountProfilePage({
+  accountId,
+  tab,
+  overviewLinks,
+  starsLink,
+  gistsLink,
+  stars,
+  renderPerson,
+  renderTab,
+}: {
+  accountId: string
+  tab?: string
+  overviewLinks: ProfileRepositoryLinks
+  starsLink: ReactNode
+  gistsLink: ReactNode
+  stars: Pick<ComponentProps<typeof ProfileStars>, 'filters' | 'onFilter' | 'renderLink'>
+  renderPerson: (
+    actor: string,
+    person: Parameters<ComponentProps<typeof PublicProfile>['renderPerson']>[0],
+  ) => ReactNode
+  renderTab: ComponentProps<typeof PublicProfile>['renderTab']
+}) {
+  const session = useMiniAppContext()
+  if (!session) return null
+  return (
+    <>
+      <h1>{m.profile()}</h1>
+      {(!tab || tab === 'overview') && (
+        <ProfileRepositoryOverview
+          subject={session.account.id}
+          ownerId={accountId}
+          links={overviewLinks}
+        />
+      )}
+      <nav className="flex gap-3" aria-label={m.personal_resources()}>
+        {starsLink}
+        {gistsLink}
+      </nav>
+      {tab === 'stars' && (
+        <Suspense fallback={<p role="status">{m.loading_stars()}</p>}>
+          <ProfileStars
+            key={accountId}
+            subject={session.account.id}
+            profileId={accountId}
+            {...stars}
+          />
+        </Suspense>
+      )}
+      <PublicProfile
+        key={accountId}
+        subject={session.account.id}
+        profileId={accountId}
+        tab={tab === 'following' || tab === 'followers' ? tab : undefined}
+        renderPerson={(person) => renderPerson(session.account.id, person)}
+        renderTab={renderTab}
+      />
+    </>
+  )
+}

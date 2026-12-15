@@ -1,0 +1,32 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { randomUUID } from 'node:crypto'
+import {
+  runScopedFollowUp,
+  type FollowUpCommand,
+} from '../../../../contexts/repository/contracts/application.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { followUpStore } from '../../../../infrastructure/persistence/repository/firestore/follow-up.server.ts'
+import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
+import {
+  createRepositoryIssue,
+  readRepositorySummary,
+  readIssueSource,
+} from '../collaboration.server.ts'
+
+/** Share the source read, destination creation and Run store in the same transaction. */
+export function performFollowUp(
+  { subject }: Principal,
+  command: FollowUpCommand,
+  work = firestoreUnitOfWork(),
+) {
+  const issueId = randomUUID()
+  return work.run((scope) =>
+    runScopedFollowUp(command, subject, issueId, {
+      readOwner: () => readResourceOwnerAccess(subject, command.ownerId, scope),
+      readRepository: (id) => readRepositorySummary(scope, id, subject),
+      store: (ownership) => followUpStore(scope, command, ownership),
+      readIssue: () => readIssueSource(scope, command.sourceIssueId),
+      createIssue: (target, id, title) => createRepositoryIssue(scope, target, id, title),
+    }),
+  )
+}

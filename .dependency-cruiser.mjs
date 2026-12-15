@@ -1,0 +1,256 @@
+import { existsSync } from 'node:fs'
+
+// All rules govern authored modules; generated i18n, assets and SDK imports
+// retain their source-level checks. Mocks are terminal resolution targets.
+const modules = '^src/(?!app/i18n/generated/).+\\.[cm]?tsx?$'
+const area = (name) => '^src/' + name + '/'
+const framework = '^src/[^/]+\\.[cm]?tsx?$'
+const path = (name) => (name === 'framework' ? framework : area(name))
+const layers = {
+  framework: ['framework', 'routes', 'app'],
+  app: ['app', 'contexts', 'routes', 'infrastructure', 'shadcn'],
+  routes: [
+    'routes',
+    'app',
+    'bootstrap',
+    'contexts',
+    'core',
+    'environments',
+    'infrastructure',
+    'shadcn',
+  ],
+  bootstrap: ['bootstrap', 'contexts', 'core', 'environments', 'infrastructure'],
+  contexts: ['contexts', 'core'],
+  infrastructure: ['infrastructure', 'core', 'contexts', 'environments'],
+  core: ['core'],
+  environments: ['environments'],
+  shadcn: ['shadcn'],
+}
+
+// A path allowlist is a forbidden dependency to anything outside that list.
+const deny = (name, from, to) => ({
+  name,
+  severity: 'error',
+  from: typeof from === 'string' ? { path: from } : from,
+  to: typeof to === 'string' ? { path: to } : to,
+})
+const restrict = (name, from, target, allowed) =>
+  deny(name, from, { path: target, pathNot: allowed })
+const transport = '^src/routes/(api|functions)/'
+const rootRoute = '^src/routes/__root\\.tsx$'
+const browser = '^(?:src/app/|src/routes/__root\\.tsx$)|\\.browser\\.[cm]?tsx?$'
+const app = area('app')
+const features = app + 'features/'
+const layouts = app + 'layouts/'
+const workflows = app + 'workflows/'
+const composition = app + '(?:widgets|workflows)/'
+const contexts = area('contexts')
+const contracts = contexts + '[^/]+/contracts/'
+const publicFeature = [features + '[^/]+/index\\.tsx?$', features + '[^/]+/[^/]+/index\\.ts$']
+const publicLayout = [
+  layouts + '[a-z-]+/[a-z-]+-(?:layout|context|entry)\\.tsx?$',
+  layouts +
+    '(?:mini-app/resource-navigation\\.tsx|repository/(?:insight-labels|insight-sections|issue-labels|issue-views)\\.ts)$',
+]
+const publicComposition = composition + '[a-z-]+/index\\.ts$'
+const publicContext =
+  contracts + '(?:index|client|application|persistence|activity|contract-document)\\.ts$'
+const operation = contracts + 'operations/[\\w./-]+\\.ts$'
+const rpc = '^src/routes/functions/.+\\.functions\\.ts$'
+const tree = '^src/routeTree\\.gen\\.ts$'
+const augmentation = '^src/(?:router\\.tsx|start\\.ts)$'
+
+// Composition areas share one matrix instead of independent procedural checks.
+const presentation = {
+  layout: ['layouts', 'layouts|widgets|workflows|features|feedback|i18n'],
+  page: ['pages', 'pages|layouts|widgets|workflows|features|feedback|i18n'],
+  widget: ['widgets', 'widgets|workflows|features|feedback|i18n'],
+  workflow: ['workflows', 'workflows|features|feedback|i18n'],
+}
+// Existing parent layout loaders read only their own public resource.
+const layoutLoaders = ['project', 'repository'].map((owner) => ({
+  source: layouts + owner + '/' + owner + '-route\\.tsx$',
+  target:
+    '^src/routes/functions/' + owner + '/' + owner + '/read-public-container\\.functions\\.ts$',
+}))
+const browserIntegration =
+  '^src/infrastructure/integrations/(?:firebase/client/|line/(?:index\\.ts$|mini-app/(?:initialize|session|sharing|messaging|url)\\.ts$|messaging/chat/chat-export\\.browser\\.ts$|messaging/rich-menu/(?:grid|artwork)\\.ts)|google-maps/(?:coordinates|interactive-map\\.browser)\\.ts)'
+const cycle = { path: modules, circular: true }
+
+export default {
+  forbidden: [
+    ...Object.entries(layers).map(([layer, allowed]) =>
+      restrict('layer-direction-' + layer, path(layer), modules, allowed.map(path)),
+    ),
+    ...Object.entries(presentation).map(([name, [source, allowed]]) =>
+      restrict(
+        name + '-composition-only',
+        name === 'layout'
+          ? { path: app + source + '/', pathNot: layoutLoaders.map(({ source }) => source) }
+          : app + source + '/',
+        modules,
+        [area('shadcn'), contexts, app + '(?:' + allowed + ')/'],
+      ),
+    ),
+    ...layoutLoaders.map(({ source, target }, index) =>
+      restrict('layout-public-container-loader-' + index, source, modules, [
+        area('shadcn'),
+        contexts,
+        app + '(?:' + presentation.layout[1] + ')/',
+        target,
+      ]),
+    ),
+    deny('transport-no-presentation', transport, app),
+    restrict('root-route-public-dependencies', rootRoute, modules, [
+      app,
+      area('shadcn'),
+      contexts,
+      rootRoute,
+    ]),
+    deny(
+      'execution-bootstrap-entry-only',
+      { pathNot: '^src/bootstrap/.+\\.server\\.ts$' },
+      '^src/infrastructure/execution/',
+    ),
+    restrict(
+      'execution-named-entry-only',
+      '^src/bootstrap/.+\\.server\\.ts$',
+      '^src/infrastructure/execution/',
+      '^src/infrastructure/execution/poll\\.server\\.ts$',
+    ),
+    restrict('app-rpc-only', app, area('routes'), rpc),
+    restrict('layout-public-entry', { pathNot: [layouts, tree] }, layouts, publicLayout),
+    restrict('generated-layout-entry', tree, layouts, layouts + '[a-z-]+/[a-z-]+-route\\.tsx$'),
+    restrict('layout-public-entry-cross-scope', layouts + '([^/]+)/', layouts, [
+      layouts + '$1/',
+      ...publicLayout,
+    ]),
+    restrict('feedback-ui-only', app + 'feedback/', modules, [area('shadcn'), app + 'i18n/']),
+    restrict(
+      'root-route-app-public-entry',
+      rootRoute,
+      app,
+      app + '(pages|layouts|styles|features|i18n)/',
+    ),
+    deny('app-no-file-route-import', app, app + '(?:pages|layouts)/[^/]+/[^/]+-route\\.tsx$'),
+    restrict(
+      'feature-public-entry',
+      { pathNot: app + '(features|workflows)/' },
+      features,
+      publicFeature,
+    ),
+    restrict('workflow-feature-public-entry', workflows, features, [
+      ...publicFeature,
+      features + '[^/]+/query-keys\\.ts$',
+    ]),
+    restrict('feature-no-cross-owner', features + '([^/]+)/', features, features + '$1/'),
+    restrict('feature-no-composition-layer', features, app, app + '(features|feedback|i18n)/'),
+    restrict('composition-public-entry', { pathNot: composition }, composition, publicComposition),
+    restrict(
+      'composition-public-entry-cross-scope',
+      app + '(widgets|workflows)/([^/]+)/',
+      composition,
+      [app + '$1/$2/', publicComposition],
+    ),
+    restrict(
+      'composition-index-own-capability',
+      app + '(widgets|workflows)/([^/]+)/index\\.ts$',
+      modules,
+      [app + '$1/$2/', app + 'i18n/'],
+    ),
+    restrict('app-browser-integration-only', app, '^src/infrastructure/.+\\.[cm]?tsx?$', [
+      browserIntegration,
+      '^src/infrastructure/index\\.browser\\.ts$',
+    ]),
+    restrict(
+      'transport-bootstrap-public-entry',
+      transport,
+      area('bootstrap'),
+      '^src/bootstrap/(?:operations/|index\\.server\\.ts$)',
+    ),
+    // These three admitted live consumers use narrow imports to preserve Auth's deferred chunk.
+    // Do not broaden the set of consumers that may access the live observation implementation.
+    deny(
+      'app-live-collection-entry',
+      {
+        path: app,
+        pathNot: [
+          '^src/app/features/account/achievement/achievements\\.tsx$',
+          '^src/app/features/repository/issue-template/template-source\\.tsx$',
+          '^src/app/features/repository/repository/repository-directory\\.tsx$',
+        ],
+      },
+      '^src/infrastructure/integrations/firebase/client/firestore/(?:collection|use-observed-collection)\\.browser\\.ts$',
+    ),
+    // Keep separately loaded session and rendering handlers lazy.
+    deny('transport-static-operation-entry', transport, {
+      path: '^src/bootstrap/operations/',
+      pathNot: '^src/bootstrap/operations/[^/]+/index\\.server\\.ts$',
+      dynamic: false,
+    }),
+    restrict(
+      'operation-entry-own-scope',
+      '^src/bootstrap/operations/([^/]+)/index\\.server\\.ts$',
+      modules,
+      '^src/bootstrap/operations/$1/',
+    ),
+    deny('bootstrap-firestore-public-entry', area('bootstrap'), {
+      path: '^src/infrastructure/integrations/firebase-admin/(?:index|firestore/(?:firestore|transaction-scope|unit-of-work))\\.server\\.ts$',
+      dynamic: false,
+    }),
+    restrict('external-context-public-entry', { pathNot: contexts }, contexts, [
+      publicContext,
+      operation,
+    ]),
+    deny(
+      'operation-contract-consumers',
+      { pathNot: [contexts, transport, browser, area('bootstrap')] },
+      operation,
+    ),
+    restrict('context-cross-owner-public-entry', contexts + '([^/]+)/', contexts, [
+      contexts + '$1/',
+      contracts + 'index\\.ts$',
+    ]),
+    deny('app-transport-no-domain-barrel', '^src/(app|routes)/', contracts + 'index\\.ts$'),
+    deny('browser-client-contract-only', browser, contracts + '(application|persistence)\\.ts$'),
+    deny('adapter-no-application-entry', area('infrastructure'), contracts + 'application\\.ts$'),
+    restrict(
+      'context-domain-inner-only',
+      contexts + '([^/]+)/domain/',
+      contexts + '$1/',
+      contexts + '$1/domain/',
+    ),
+    restrict(
+      'context-application-inner-only',
+      contexts + '([^/]+)/application/',
+      contexts + '$1/',
+      [
+        contexts + '$1/(application|domain)/',
+        contexts + '$1/contracts/(?:index|activity|contract-document)\\.ts$',
+      ],
+    ),
+    // Only TanStack's generated type augmentations may complete a module cycle.
+    deny('no-circular', { path: modules, pathNot: [tree, augmentation] }, cycle),
+    deny('no-circular-generated-route', tree, { ...cycle, pathNot: augmentation }),
+    deny('no-circular-framework', augmentation, { ...cycle, pathNot: tree }),
+    deny('generated-route-augmentation-type-only', tree, {
+      path: augmentation,
+      dependencyTypesNot: ['type-only'],
+    }),
+  ],
+  options: {
+    includeOnly: [modules, '^mocks/'],
+    doNotFollow: { path: 'node_modules|^mocks/|^src/app/i18n/generated/' },
+    exclude: '(^|/)tests/|\\.test\\.[^.]+$',
+    ...(existsSync('tsconfig.json')
+      ? { tsConfig: { fileName: 'tsconfig.json' } }
+      : existsSync('tsconfig.dependency-cruiser.json')
+        ? { tsConfig: { fileName: 'tsconfig.dependency-cruiser.json' } }
+        : {}),
+    tsPreCompilationDeps: true,
+    enhancedResolveOptions: {
+      conditionNames: ['import', 'module', 'browser', 'default'],
+      extensions: ['.ts', '.tsx', '.mts', '.cts', '.js', '.jsx', '.json'],
+    },
+  },
+}

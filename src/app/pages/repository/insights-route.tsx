@@ -1,0 +1,110 @@
+import {
+  RepositoryNavLink as Link,
+  RepositoryTargetLink,
+  useRepositoryNavigate,
+} from '../../layouts/repository/repository-navigation-entry'
+import { RepositoryLink } from '../../layouts/mini-app/resource-navigation'
+import * as msg from '@/app/i18n/generated/messages.js'
+import { createFileRoute, notFound } from '@tanstack/react-router'
+import { buttonVariants } from '@/shadcn/components/ui/button'
+import { isInsightSection } from '../../layouts/repository/insight-sections'
+import { insightLabels } from '../../layouts/repository/insight-labels'
+import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
+import { RepositoryInsightsPage } from './insights-page'
+
+type InsightSearch = { week?: string; day?: string; weeks?: 4 | 12 | 52 }
+
+export const Route = createFileRoute(
+  '/_mini-app/repositories/$ownerId/$repositoryId/insights/$section',
+)({
+  validateSearch: (input: Record<string, unknown>): InsightSearch => ({
+    week:
+      typeof input.week === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.week)
+        ? input.week
+        : undefined,
+    day:
+      typeof input.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.day)
+        ? input.day
+        : undefined,
+    weeks: String(input.weeks) === '4' ? 4 : String(input.weeks) === '12' ? 12 : undefined,
+  }),
+  loader: ({ params: { section, ownerId } }) => {
+    if (!isInsightSection(section, ownerId) || section === 'pulse') throw notFound()
+    return section
+  },
+  component: RoutePage,
+})
+
+function RoutePage() {
+  const weeks = Route.useSearch().weeks ?? 52
+  const params = Route.useParams()
+  const { ownerId, repositoryId } = useRepositoryPageContext()
+  const { week, day } = Route.useSearch()
+  const navigate = useRepositoryNavigate(Route.useNavigate())
+  return (
+    <RepositoryInsightsPage
+      title={insightLabels[Route.useLoaderData()]()}
+      renderRun={(runId, label) => (
+        <Link
+          className="underline"
+          to="/repositories/$ownerId/$repositoryId/actions/runs/$runId"
+          params={{ ownerId, repositoryId, runId }}
+          search={{ workflow: undefined }}
+        >
+          {label}
+        </Link>
+      )}
+      weeks={weeks}
+      selection={{
+        week,
+        day,
+        select: (week, day) =>
+          void navigate({ search: (previous) => ({ ...previous, week, day }), resetScroll: false }),
+      }}
+      periodLinks={([4, 12, 52] as const).map((period) => (
+        <Link
+          key={period}
+          to="/repositories/$ownerId/$repositoryId/insights/$section"
+          params={params}
+          search={{ weeks: period }}
+          aria-current={weeks === period ? 'true' : undefined}
+          className={buttonVariants({
+            variant: weeks === period ? 'secondary' : 'outline',
+            size: 'sm',
+          })}
+        >
+          {msg.weeks_count({ count: period })}
+        </Link>
+      ))}
+      section={params.section}
+      renderRepository={(ownerId, repositoryId, label) => (
+        <RepositoryTargetLink
+          className="underline"
+          to="/repositories/$ownerId/$repositoryId/content/documents"
+          params={{ ownerId, repositoryId }}
+          search={{}}
+        >
+          {label}
+        </RepositoryTargetLink>
+      )}
+      renderIssue={(ownerId, repositoryId, number, title) => (
+        <RepositoryLink
+          className="underline"
+          section="issues"
+          params={{ ownerId, repositoryId, number }}
+        >
+          #{number} {title}
+        </RepositoryLink>
+      )}
+      renderPerson={(accountId, name) => (
+        <Link
+          className="font-medium text-primary hover:underline"
+          to="/profile/$accountId"
+          params={{ accountId }}
+        >
+          {name}
+        </Link>
+      )}
+    />
+  )
+}

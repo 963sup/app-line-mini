@@ -1,0 +1,13 @@
+import * as v from 'valibot'
+import { resource, ref, failure, changeSchema } from './version-resource-schema.ts'
+export const contract = {
+  operationId: 'repository.commit.compare',
+  authentication: 'required',
+  http: {
+    method: 'GET',
+    path: '/api/repositories/$ownerId/$repositoryId/compare/$basehead',
+    status: 200,
+  },
+  input: v.strictObject({ ...resource, basehead: ref }),
+  output: v.union([v.object({ status: v.literal('ok'), changes: v.array(changeSchema) }), failure]),
+} as const

@@ -1,0 +1,11 @@
+import type { Tool } from '../../../../domain/confirmed-item/confirmed-tools.ts'
+import type { Conversation } from '../../../../domain/conversation/conversation.ts'
+
+type ConversationLocation = { destination: string; groupId: string }
+
+/** Projects each snapshot in the same read scope that verifies viewer and binding eligibility. */
+export type ReadConversationRows = <T>(
+  subject: string,
+  state: 'pending' | 'managed',
+  project: (record: Conversation, location: ConversationLocation, tools?: Tool[]) => T[],
+) => Promise<T[]>

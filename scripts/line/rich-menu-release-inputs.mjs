@@ -1,0 +1,79 @@
+import { execFileSync } from 'node:child_process'
+
+// Only source-owned native menu and publishing inputs imply automatic release intent.
+// Shared dependency updates, UI copy and verification infrastructure must be checked
+// but cannot independently authorize a production side effect.
+export const nativeReleasePaths = Object.freeze([
+  'src/infrastructure/integrations/line/index.ts',
+  'src/infrastructure/integrations/line/config/api-origin.server.ts',
+  'src/environments/line.ts',
+  'src/environments/required-env.server.ts',
+  'src/environments/server.server.ts',
+  'src/infrastructure/integrations/line/messaging/client.server.ts',
+  'src/infrastructure/integrations/line/messaging/config.server.ts',
+  'src/infrastructure/integrations/line/messaging/actions/rich-menu-switch.ts',
+  'src/infrastructure/integrations/line/messaging/rich-menu/**/*.ts',
+  'src/infrastructure/integrations/line/messaging/rich-menu/**/*.json',
+  'src/infrastructure/integrations/line/mini-app/url.ts',
+  'scripts/line/rich-menu.ts',
+])
+
+// The workflow's path filter is an independent verification boundary. Shared packages may
+// affect rendering through transitive dependencies, so never skip verification on a lock change.
+export const richMenuVerificationPaths = Object.freeze([
+  ...nativeReleasePaths,
+  'package.json',
+  'pnpm-lock.yaml',
+  'pnpm-workspace.yaml',
+  'messages/**',
+  'project.inlang/**',
+  'src/app/i18n/**',
+  'src/app/features/rich-menu/**',
+  'src/app/pages/tools/rich-menu-page.tsx',
+  'src/app/layouts/mini-app/**',
+  'src/app/styles/**',
+  'src/shadcn/**',
+  'src/app/pages/tools/rich-menu-route.tsx',
+  'src/routes/__root.tsx',
+  'src/routes/functions/rich-menu/**',
+  'src/bootstrap/operations/rich-menu/**',
+  'src/server.ts',
+  'src/start.ts',
+  'vite.config.ts',
+  'tsconfig.json',
+  'scripts/line/rich-menu-release-inputs.mjs',
+  'tests/rich-menu-render/**',
+  'tests/i18n.test.ts',
+  'tests/rich-menu-publish.test.ts',
+  'tests/contract/rich-menu-release-inputs.test.mjs',
+  '.github/actions/install-chromium/action.yml',
+  '.github/workflows/rich-menu.yml',
+])
+
+/** Compare the entire push, not only HEAD's last commit; unknown history fails closed. */
+export function requiresRichMenuRelease(before, after, cwd = process.cwd()) {
+  if (
+    ![before, after].every(
+      (sha) => typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha) && !/^0+$/.test(sha),
+    )
+  )
+    throw new Error('Rich Menu release requires full before/after commit SHAs')
+  const git = (args) => execFileSync('git', args, { cwd, encoding: 'utf8' })
+  const changes = git([
+    'diff',
+    '--no-ext-diff',
+    '--no-renames',
+    '--name-only',
+    '-z',
+    before,
+    after,
+    '--',
+    ...nativeReleasePaths.map((path) => ':(glob)' + path),
+  ])
+  return changes.length > 0
+}
+
+if (import.meta.main) {
+  const changed = requiresRichMenuRelease(process.argv[2], process.argv[3])
+  console.log('changed=' + changed)
+}

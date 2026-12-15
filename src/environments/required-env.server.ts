@@ -1,0 +1,7 @@
+import { serverEnv, type ServerKey } from './server.server.ts'
+
+export function requiredEnv(name: ServerKey) {
+  const value = serverEnv(name)?.trim()
+  if (!value) throw new Error(`缺少設定 ${name}`)
+  return value
+}

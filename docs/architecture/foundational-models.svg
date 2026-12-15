@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="728" viewBox="0 0 1200 728" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
+  <title id="diagram-title">基礎模型</title>
+  <desc id="diagram-desc">三個基礎模型及其驗證閉環，以 Repository 關閉 Issue 為例。水平排列表示決策閱讀順序。</desc>
+  <style>
+    text { font-family: "Noto Sans CJK TC", "Microsoft JhengHei", sans-serif; fill: #192b41; }
+    .status { font-size: 14px; font-weight: 700; letter-spacing: 1px; fill: #a8e4dc; }
+    .title { font-size: 38px; font-weight: 700; fill: #ffffff; }
+    .subtitle { font-size: 17px; fill: #d7e6f7; }
+    .section { font-size: 22px; font-weight: 700; }
+    .heading { font-size: 17px; font-weight: 700; }
+    .body { font-size: 16px; }
+    .small { font-size: 14px; fill: #40566f; }
+    .legend { font-size: 14px; font-weight: 700; }
+  </style>
+  <rect x="0" y="0" width="1200" height="728" rx="0" fill="#f2f6fa"/>
+  <rect x="0" y="0" width="1200" height="150" rx="0" fill="#13263c"/>
+  <text x="40" y="38" class="status" text-anchor="start">設計方法｜Business、Architecture、Technology</text>
+  <text x="40" y="89" class="title" text-anchor="start">基礎模型</text>
+  <text x="40" y="125" class="subtitle" text-anchor="start">以業務操作推導架構與技術，再查驗對外可觀察結果</text>
+  <text x="40" y="192" class="section" text-anchor="start">由左至右推導</text>
+  <g data-panel="Business Model · 業務">
+    <rect x="40" y="212" width="350" height="169" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="240" class="heading" text-anchor="start">Business Model · 業務</text>
+    <text x="56" y="265" class="body" text-anchor="start">Actor、Resource、Action</text>
+    <text x="56" y="289" class="body" text-anchor="start">Authorization、Policy</text>
+    <text x="56" y="313" class="body" text-anchor="start">State、Event</text>
+    <text x="56" y="337" class="body" text-anchor="start">依用例使用適用的語意。</text>
+  </g>
+  <g data-panel="Architecture Model · 架構">
+    <rect x="425" y="212" width="350" height="169" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="441" y="240" class="heading" text-anchor="start">Architecture Model · 架構</text>
+    <text x="441" y="265" class="body" text-anchor="start">界定 Context 與事實權威</text>
+    <text x="441" y="289" class="body" text-anchor="start">選擇具名契約、Port 與交易</text>
+    <text x="441" y="313" class="body" text-anchor="start">以 CQRS 區分命令和查詢</text>
+    <text x="441" y="337" class="body" text-anchor="start">Thin Core 提供共同機制。</text>
+  </g>
+  <g data-panel="Technology Model · 技術">
+    <rect x="810" y="212" width="350" height="169" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="826" y="240" class="heading" text-anchor="start">Technology Model · 技術</text>
+    <text x="826" y="265" class="body" text-anchor="start">TanStack Start 接入 RPC／HTTP</text>
+    <text x="826" y="289" class="body" text-anchor="start">Valibot 驗證傳輸資料</text>
+    <text x="826" y="313" class="body" text-anchor="start">Firestore 透過 Adapter 提交</text>
+    <text x="826" y="337" class="body" text-anchor="start">依 I/O 需求選用既有能力。</text>
+  </g>
+  <text x="40" y="433" class="section" text-anchor="start">用例示例 · 關閉 Issue</text>
+  <g data-panel="Actor 對來源 Issue 執行關閉">
+    <rect x="40" y="453" width="350" height="104" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="56" y="481" class="heading" text-anchor="start">Actor 對來源 Issue 執行關閉</text>
+    <text x="56" y="506" class="body" text-anchor="start">檢查來源資格與合法狀態</text>
+    <text x="56" y="530" class="body" text-anchor="start">成功時記錄 IssueClosed。</text>
+  </g>
+  <g data-panel="Repository 持有來源事實">
+    <rect x="425" y="453" width="350" height="104" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="441" y="481" class="heading" text-anchor="start">Repository 持有來源事實</text>
+    <text x="441" y="506" class="body" text-anchor="start">來源狀態與可靠投遞同筆提交</text>
+    <text x="441" y="530" class="body" text-anchor="start">訂閱方自行判斷通知資格。</text>
+  </g>
+  <g data-panel="接入既有操作與交易">
+    <rect x="810" y="453" width="350" height="104" rx="10" fill="#ffffff" stroke="#c9d6e4"/>
+    <text x="826" y="481" class="heading" text-anchor="start">接入既有操作與交易</text>
+    <text x="826" y="506" class="body" text-anchor="start">Transaction 維護寫入原子性</text>
+    <text x="826" y="530" class="body" text-anchor="start">事件由既有 Event Bus 接續。</text>
+  </g>
+  <g data-panel="Verification · 用結果回饋決策">
+    <rect x="40" y="576" width="1120" height="92" rx="10" fill="#eaf7f4" stroke="#c9d6e4"/>
+    <text x="56" y="604" class="heading" text-anchor="start">Verification · 用結果回饋決策</text>
+    <text x="56" y="629" class="body" text-anchor="start">從正式入口驗證允許、拒絕與重讀，依不變量覆蓋並行及重送。</text>
+    <text x="56" y="653" class="body" text-anchor="start">技術限制回饋架構及產品取捨，業務語意仍由來源章程維護。</text>
+  </g>
+  <path d="M40 672 H1160" stroke="#c9d6e4"/>
+  <text x="40" y="696" class="small" text-anchor="start">依據  ·  foundational-models.md  ·  repository/CONTEXT.md  ·  根層 AGENTS.md</text>
+</svg>

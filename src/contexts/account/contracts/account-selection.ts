@@ -1,0 +1,50 @@
+import {
+  isOrganizationId,
+  isOwnerAccountId,
+  isTeamId,
+} from '../domain/ownership/governed-account.ts'
+export {
+  isOrganizationId,
+  isOwnerAccountId,
+  isTeamId,
+  isEnterpriseId,
+} from '../domain/ownership/governed-account.ts'
+
+export function isAccountId(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 512 && value.trim().length > 0
+}
+
+export function parseAccountSelectionSearch(search: Record<string, unknown>): {
+  workspace?: string
+  team?: string
+} {
+  if (!isAccountId(search.workspace)) return {}
+  return isOwnerAccountId(search.workspace) && isTeamId(search.team)
+    ? { workspace: search.workspace, team: search.team }
+    : { workspace: search.workspace }
+}
+
+export function organizationScope(input: unknown): { organizationId?: string } {
+  if (!input || typeof input !== 'object' || !('organizationId' in input)) return {}
+  const id = input.organizationId
+  if (!isOrganizationId(id)) throw new Error('無效的組織識別')
+  return { organizationId: id }
+}
+
+/** Admit only a single Firebase UID or an existing-format Organization ID. Strip extra properties. */
+export function usernameTarget(
+  value: unknown,
+): import('../domain/username/username.ts').UsernameTarget | undefined {
+  if (!value || typeof value !== 'object' || !('kind' in value) || !('id' in value)) return
+  const { kind, id } = value
+  if (kind === 'Organization' && isOrganizationId(id)) return { kind, id }
+  if (
+    kind === 'User' &&
+    typeof id === 'string' &&
+    id.trim() &&
+    /^[^/]{1,128}$/.test(id) &&
+    id !== '.' &&
+    id !== '..'
+  )
+    return { kind, id }
+}

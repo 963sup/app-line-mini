@@ -1,0 +1,54 @@
+import * as m from '@/app/i18n/generated/messages.js'
+import type { ReactNode, ComponentProps } from 'react'
+import type { GlobalResource } from '../../../contexts/account/contracts/client'
+import { AssignedIssues } from '../../widgets/resource-list'
+import { TaskPreview } from '../../features/project/task-preview'
+import { ActivityLayout } from '../../layouts/mini-app/activity-layout'
+import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
+
+/** Personal work and timeline always follow the signed-in account. */
+export function HomePage(work: Omit<ComponentProps<typeof PersonalWork>, 'subject'>) {
+  const session = useMiniAppContext()
+  if (!session) return null
+  const { account } = session
+  return (
+    <ActivityLayout subject={account.id}>
+      <header className="grid gap-2">
+        <h1>{m.home()}</h1>
+        <p className="text-muted-foreground">{m.welcome_back({ name: account.displayName })}</p>
+      </header>
+      <PersonalWork key={account.id} subject={account.id} {...work} />
+    </ActivityLayout>
+  )
+}
+
+function PersonalWork({
+  subject,
+  renderHit,
+  issuesLink,
+  tasksLink,
+}: {
+  subject: string
+  renderHit: (hit: GlobalResource) => ReactNode
+  issuesLink: ReactNode
+  tasksLink: ReactNode
+}) {
+  return (
+    <div className="grid min-w-0 gap-4">
+      <section className="ui-panel-spacious grid gap-3 min-w-0" aria-label={m.assigned_to_me()}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">{m.assigned_to_me()}</h2>
+          {issuesLink}
+        </div>
+        <AssignedIssues subject={subject} renderHit={renderHit} />
+      </section>
+      <section className="ui-panel-spacious grid gap-3 min-w-0" aria-label={m.personal_tasks()}>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold">{m.personal_tasks()}</h2>
+          {tasksLink}
+        </div>
+        <TaskPreview subject={subject} />
+      </section>
+    </div>
+  )
+}
