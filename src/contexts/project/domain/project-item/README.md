@@ -1,5 +1,7 @@
 # Project Item 領域契約
 
+[現行架構 · 領域模組的開發基線](../../../../../docs/development/architecture.md#領域模組的開發基線)
+
 - 正式收錄以 (projectId, issueId) 唯一，寫入須原子防止並行重複收錄。
 - Project 定義欄位，Item 保存欄位值與來源 Issue 的穩定引用。草稿內容由 Project 維護。轉正時在同一交易建立目的 Repository 的 Issue 並繫結原 Item，保留排序與欄位值。之後由 Repository 提供來源內容。
 - 收錄需 Project 管理權及來源 Issue 讀取權。讀取、搜尋、計數、通知、匯出及快取須遵守兩端的有效權限。修改來源欄位須通過來源寫入授權。

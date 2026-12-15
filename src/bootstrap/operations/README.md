@@ -1,5 +1,7 @@
 # Operation Composition
 
+[現行架構 · Context 公開契約與依賴反轉](../../../docs/development/architecture.md#context-公開契約與依賴反轉)
+
 本層將正式入口的具名意圖接到來源用例、可信 Principal、出站 Port、依賴提供者及交易範圍。它不是 Domain Model，也不擁有傳輸格式。
 
 | 位置                                                               | 責任                                       |

@@ -1,5 +1,7 @@
 # Content 持久化
 
+[現行架構 · Infrastructure 技術實作](../../../../docs/development/architecture.md#infrastructure-技術實作)
+
 群組綁定、查核及離群由 [Account](../account/firestore/line-group-bindings.server.ts) 持久化。群組打卡收據由 [Repository](../repository/firestore/group-check-in.server.ts) 保存。
 
 群聊快照由 Content 的對話模組擁有。收集政策、來源訊息與候選的資料路徑見 [Content 章程](../../../contexts/content/CONTEXT.md) 與 [Conversation Adapter](firestore/conversation.server.ts)。

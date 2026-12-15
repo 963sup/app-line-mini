@@ -82,5 +82,5 @@
     <text x="56" y="705" class="body" text-anchor="start">正式服務端入口取得可信 Principal；IAM 評估資源存取資格，來源用例判定業務政策。</text>
   </g>
   <path d="M40 732 H1160" stroke="#c9d6e4"/>
-  <text x="40" y="756" class="small" text-anchor="start">依據  ·  mini-app-session.ts  ·  firebase-token／firebase-session 路由  ·  LINE Integration 清冊  ·  V2 M01、M04</text>
+  <text x="40" y="756" class="small" text-anchor="start">依據  ·  mini-app-session.ts  ·  firebase-token／firebase-session 路由  ·  LINE Integration 清冊  ·  LINE 身分驗證</text>
 </svg>

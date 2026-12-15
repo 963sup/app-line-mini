@@ -1,5 +1,7 @@
 # Dependency Composition
 
+[現行架構 · 共同交易](../../../docs/development/architecture.md#共同交易)
+
 依賴提供者組合來源 Port、資料所有者 Adapter 和共享交易範圍，供 Bootstrap 的具名 Operation 使用。
 
 | 位置                                                                      | 責任                           |

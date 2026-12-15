@@ -1,5 +1,7 @@
 # Feature 開發導覽
 
+[現行架構 · 職責與驗收矩陣](../../../docs/development/architecture.md#職責與驗收矩陣)
+
 Feature 是來源能力在 App 的呈現入口，擁有其表單、查詢、異動、草稿、訂閱和快取語意。跨域組合及頁面安排分別由 Widget、Workflow、Page 負責。
 
 | 位置                                     | 責任                                                   |

@@ -1,5 +1,7 @@
 # Content 開發導覽
 
+[現行架構 · 領域模組的開發基線](../../../docs/development/architecture.md#領域模組的開發基線)
+
 Content 管理公告、檔案版次與知識條目。來源 Repository 決定資源資格；Wiki、Discussion、Gist 由各來源管理。Content 持有群聊政策、證據、已確認事項與摘要訂閱。
 
 ## 程式安置

@@ -48,7 +48,7 @@ app/
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從頁面組合追到具名 Layout、Widget、Workflow 或 Feature。查遠端資料時，從來源 Feature 追到查詢 RPC 或公開瀏覽器 Adapter。
+依 [跨邊界依賴矩陣](../../docs/development/architecture.md#跨邊界依賴矩陣)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從頁面組合追到具名 Layout、Widget、Workflow 或 Feature。查遠端資料時，從來源 Feature 追到查詢 RPC 或公開瀏覽器 Adapter。
 
 ## 內部構件分類
 

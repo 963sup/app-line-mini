@@ -1,5 +1,7 @@
 # app-line-mini
 
+[現行架構 · 整體依賴圖](docs/development/architecture.md#整體依賴圖)
+
 以 TanStack Start 建立的 LINE MINI App 與 Messaging API 應用。業務能力依 DDD 與六邊形架構組織，透過功能契約接入頁面、Server Function、HTTP 或聊天。
 
 ## 快速開始

@@ -33,7 +33,7 @@ Core 提供與執行框架分離的共用型別、協定與純函式。業務語
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從下方具名公開檔案追查相同語意的消費者。既有 Valibot 使用位於 [資源輸入解析](resource/input.ts)。
+依 [跨邊界依賴矩陣](../../docs/development/architecture.md#跨邊界依賴矩陣)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從下方具名公開檔案追查相同語意的消費者。既有 Valibot 使用位於 [資源輸入解析](resource/input.ts)。
 
 ## 內部構件分類
 

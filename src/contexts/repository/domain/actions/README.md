@@ -1,5 +1,7 @@
 # Repository Actions 領域契約
 
+[現行架構 · 領域模組的開發基線](../../../../../docs/development/architecture.md#領域模組的開發基線)
+
 Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估資源存取，外部執行由具名 Integration 接線。
 
 現行交付涵蓋公開 Snapshot inventory、手動觸發、啟停、排隊取消、重跑、固定產物與 Run 詳情，以及內部來源事件訂閱。固定 Snapshot inventory 也支援 Owner 明示設定的每日 UTC 03:00 時段與 Issue 結案觸發。通用多 Job、外部 Runner、YAML 與可重用 Action 仍非本次範圍。

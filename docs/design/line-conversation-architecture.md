@@ -1,5 +1,7 @@
 # 群組交談交易與交付設計
 
+[現行架構 · LINE 整合與執行環境約束](../development/architecture.md#line-整合與執行環境約束)
+
 訊息治理以[收集政策](line-group-message-policy.md)為準。本文定義跨交易、外部模型及 LINE 交付的有效邊界；來源責任依 Content 章程。參考產品比較及歷史驗收由 Git 保存。
 
 ## 資料流與提交點

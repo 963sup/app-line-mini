@@ -122,7 +122,7 @@ pnpm exec tanstack search-docs "server functions" --library start --json
 
 ## 從需求走到驗收
 
-**Issues 的搜尋、展開與編輯。** 能被書籤保存的條件交給 Router；依登入者挑選哪些議題、如何計數與排序，交給可獨立測試的視圖查詢；清單直接用穩定 Issue ID 管理展開。Virtual 僅縮小掛載到 DOM 的範圍。新增與留言由 Form 保存草稿，Query mutation 負責送出、重試後的快取更新。驗收時從已篩選的清單進入詳情再返回，並用長清單驗證捲動、展開與完整清單模式。[視圖查詢](../../src/contexts/repository/application/queries/issue/select-issue-view.ts) · [資料入口](../../src/app/features/repository/issue/issue-queries.ts) · [瀏覽器驗收](../../tests/browser/issue-views.spec.ts)
+**Issues 的搜尋、展開與編輯。** 能被書籤保存的條件交給 Router；依登入者挑選哪些議題、如何計數與排序，交給可獨立測試的視圖查詢；清單直接用穩定 Issue ID 管理展開。Virtual 僅縮小掛載到 DOM 的範圍。新增與留言由 Form 保存草稿，透過 [useRepository](../../src/app/features/repository/use-repository.ts) 的具名命令送出，確認結果後重讀受影響的來源。命令不自動重試。驗收時從已篩選的清單進入詳情再返回，並用長清單驗證捲動、展開與完整清單模式。[視圖查詢](../../src/contexts/repository/application/queries/issue/select-issue-view.ts) · [資料入口](../../src/app/features/repository/sources/issues.ts) · [瀏覽器驗收](../../tests/browser/issue-views.spec.ts)
 
 **Pulse 的期間切換與圖表。** 使用者選的天數由路由傳入查詢，伺服器驗證讀取權並依 UTC 統計；Charts 直接呈現回傳的每日資料。若圖上的數字有疑問，先比對伺服器結果與同一日期的文字值，再查比例尺。用同一筆 Issue 的多次關閉事件驗證「次數」與「不同 Issue 數」，切換 7／30 天並重整可驗證路由與快取範圍。[Pulse 入口](../../src/routes/functions/repository/pulse/read-pulse.functions.ts) · [圖表](../../src/app/features/repository/pulse/pulse-chart.tsx) · [統計測試](../../src/contexts/repository/tests/integration/pulse/read-pulse.test.ts)
 

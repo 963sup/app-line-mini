@@ -1,5 +1,7 @@
 # RPC Server Functions
 
+[現行架構 · 服務端 Query 與 Command](../../../docs/development/architecture.md#服務端-query-與-command)
+
 RPC 是應用內具名傳輸入口，負責 `createServerFn`、輸入驗證、身分一致性及回應映射；來源用例透過 Bootstrap 執行。
 
 | 位置                                                      | 責任                               |

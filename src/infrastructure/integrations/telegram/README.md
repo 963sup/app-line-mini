@@ -1,5 +1,7 @@
 # Telegram Integration
 
+[現行架構 · 外部 SDK 套件](../../../../docs/development/architecture.md#外部-sdk-套件)
+
 [Server capabilities](index.server.ts) create isolated grammY clients and send plain text to a caller-authorized chat. Importing modules never contacts Telegram, registers a webhook or starts polling.
 
 ## Optional private health check

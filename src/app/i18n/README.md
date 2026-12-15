@@ -1,5 +1,7 @@
 # 語言呈現（i18n）
 
+[現行架構 · 職責與驗收矩陣](../../../docs/development/architecture.md#職責與驗收矩陣)
+
 以 Paraglide JS 編譯 `messages/{locale}.json`，設定在 `project.inlang/`。Vite 產生執行碼，`pnpm i18n:compile` 可獨立產生型別；產物不提交。套件與插件都由 pnpm 鎖檔固定，不在編譯時從 CDN 執行未固定程式。
 
 - 語系：`zh-TW`（繁體中文介面；技術識別與使用者命名保留原值）、`en`。未登入使用 Cookie → 瀏覽器偏好 → 預設；本人驗證後已保存的 Account 偏好優先於裝置。若帳戶未設定，LINE SDK 已完成實際登入後且無手動選擇，採受支援的 LINE 語言提示。已存在 Firebase Session 的流程不為取得語言而額外啟動 LIFF；有明確 LINE 入口或回呼參數時，仍須先完成 LIFF 初始化。

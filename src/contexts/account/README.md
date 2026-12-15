@@ -1,5 +1,7 @@
 # Account 開發導覽
 
+[現行架構 · 領域模組的開發基線](../../../docs/development/architecture.md#領域模組的開發基線)
+
 Account 管理帳戶身分、成員名冊、直接 Owner、Team 與個人資料。資源歸屬由 Repository、Project 持有；有效授權由 IAM 評估。
 
 ## 程式安置

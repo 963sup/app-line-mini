@@ -1,5 +1,7 @@
 # Persistence Adapters
 
+[現行架構 · Infrastructure 技術實作](../../../docs/development/architecture.md#infrastructure-技術實作)
+
 依資料所有者安置持久化技術實作。各 Context 的 Port、集合清冊及業務不變量決定可操作的資料範圍；技術交易由 Firebase 承接，跨域協作由 Bootstrap 組裝。
 
 | 位置                                                                                   | 責任                              |

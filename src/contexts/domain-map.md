@@ -374,6 +374,6 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | 哪些集合由來源持有？                       | 各 Context 的 firestore-collections.json                                           |
 | 開發治理及驗收？                           | `AGENTS.md` · `../../AGENTS.md`                                                    |
 
-維護時核對 Context 清冊、來源章程、關係與現有實作證據；文件更新以範圍、連結及語意一致性驗收，程式或依賴變更另依適用命令驗收。架構背景見 [DDD 圖面](../../docs/architecture/domain-driven-design-overview.svg)、[跨域模式圖](../../docs/architecture/context-mapping-patterns.svg) 與 [基礎模型指南](../../docs/development/foundational-models.md)。
+維護時核對 Context 清冊、來源章程、關係與現有實作證據；文件更新以範圍、連結及語意一致性驗收，程式或依賴變更另依適用命令驗收。架構背景見 [跨域模式圖](../../docs/architecture/context-mapping-patterns.svg) 與 [基礎模型指南](../../docs/development/foundational-models.md)。
 
 Project 提供專案身分與所有權，IAM 判定管理資格，Account 維護群組配對。 [群組綁定設計](../../docs/design/line-group-interaction.md)

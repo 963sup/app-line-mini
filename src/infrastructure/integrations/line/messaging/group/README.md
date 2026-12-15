@@ -1,5 +1,7 @@
 # LINE 群組事件 Adapter
 
+[現行架構 · LINE 整合與執行環境約束](../../../../../../docs/development/architecture.md#line-整合與執行環境約束)
+
 本目錄將已驗簽、已篩選的群組事件轉為 Repository 的打卡命令與 Content 的對話輸入，並提供 LINE 回覆及群聊媒體、摘要傳輸。執行環境、憑證及公開入口規則繼承 `../../AGENTS.md`。
 
 | 構件                                                               | 職責                                                                     |

@@ -1,5 +1,7 @@
 # Repository 開發導覽
 
+[現行架構 · 領域模組的開發基線](../../../docs/development/architecture.md#領域模組的開發基線)
+
 Repository 管理儲存庫歸屬、庫內工作、協作、活動及來源事件。Content 持有檔案版次，Project 持有收錄，Repository 持有協作收件匣。
 
 ## 程式安置

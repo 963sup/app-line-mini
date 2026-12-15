@@ -1,670 +1,352 @@
 # TanStack Start 架構
 
-**本文件為現行架構規範。** 架構決策以業務事實、來源所有權、公開契約與必要一致性為基準。實作符合程度依[變更與驗收](#變更與驗收)判定。
+**先確定事實的所有者，再決定依賴方向。** 讀取時找出誰能決定可見範圍。寫入時列出哪些結果必須一起成立。從[整體依賴圖](#整體依賴圖)找入口，用[跨邊界依賴矩陣](#跨邊界依賴矩陣)核對匯入，最後按[執行流程](#執行流程)驗證結果。
 
 ## 現行架構基準
 
-產品採模組化單體、DDD、Ports and Adapters、CQRS 與 Thin Core。Context 數量依 [Domain Map](../../src/contexts/domain-map.md) 及來源章程驗證，不固定為架構目標。業務資料、授權、已發布 HTTP/RPC、交易及事件契約不得因目錄重整而改變。
+系統採模組化單體。DDD 依業務語言與不變量劃分 Context，Ports and Adapters 隔開業務決策與技術實作，CQRS 區分查詢與命令，Thin Core 只承載已有共同語意與消費者的純協定。這些選擇不要求拆服務、分資料庫或為每個用例建立一套目錄。
 
-靜態依賴從呼叫者指向公開介面。操作執行時可以呼叫組裝注入的 Adapter。兩個方向由 Port 接合，Context 的 Domain 與 Application 可獨立於 Firebase、LINE 和 TanStack Start 執行。
+| 先決定 | 判準 | 最小實作 |
+| --- | --- | --- |
+| 事實歸誰 | 誰能裁定狀態轉移、版本與揭露資格 | 在來源 Context 維護規則。清單、搜尋、洞察與快取只持有衍生結果 |
+| 成功代表什麼 | 哪些異動缺一不可，哪些效果可稍後完成 | 不可分割的異動用一次交易。需要獨立反應時才登記待投遞工作 |
+| 誰需要能力 | 消費者真正需要哪些輸入、結果與失敗語意 | 先找既有具名操作。需隔離 I/O 或其他來源時由消費者定義 Port |
+| 哪裡能執行 | 何處能驗證身分、取得憑證、接觸資料 | 服務端驗權，瀏覽器只取得獲准的結果與公開設定 |
+| 如何證明 | 錯誤匯入、撤權、競爭與重送各會產生什麼可見結果 | 用依賴圖查結構，以正式入口驗證拒絕、提交與重讀 |
 
-目錄隨實際責任建立。只有現行入口或結構契約依賴的路徑才列為必要目錄。未啟用的能力保留決策條件，無須建立空目錄或佔位檔。
+### 治理作用域與業務能力
 
-## 治理作用域與業務能力
+[治理作用域](../../src/contexts/domain-map.md#resource-scope-與-business-capability)定位資源與歸屬。[來源章程](../../src/contexts/README.md#領域文件閱讀索引)決定業務語意與交付範圍。Account 持有帳戶、成員關係與直接 Owner，IAM 評估角色、授權與操作資格，來源 Context 再依當前資源與政策決定允許的轉移或揭露。跨資源關係需分別查核兩端。
 
-依 [Domain Map 的現行治理作用域](../../src/contexts/domain-map.md#resource-scope-與-business-capability) 描述操作和查詢所在的資源邊界。來源 Context 為每個具名能力定義適用作用域、資料所有權、授權資格與業務政策。跨作用域清單及統計沿來源契約取得同一權威資料，依當前查閱者的來源資格篩選。
-
-## 原始碼分層
-
-原始碼目錄與具名入口依 [src 導覽](../../src/README.md)。
+例如，Project 的 Item 表示收錄，Repository 的 Issue 表示工作。草稿轉正時保留 Item ID，建立 Issue 與更新收錄必須一起成功。兩端各自維護規則，透過同一交易協作。[轉正契約](../../src/contexts/project/contracts/operations/project-item/convert-draft-issue.contract.ts) · [交易實例](#共同交易)
 
 ## 靜態依賴
 
-### 閱讀方式與規範效力
-
-下列矩陣為現行責任與依賴規範。適用 AGENTS.md 承擔局部約束，架構檢查與行為測試提供證據。發現違規應縮小至實際責任修正，不以放寬匯入權限掩蓋既有錯置。
-
-- `A --> B`：A 可以依賴 B 的指定公開介面；不表示必須依賴、不表示 Runtime 呼叫順序，也不授權 A 匯入 B 的私有實作。
-- `subgraph`：目錄或責任分組；不表示組內任意互相依賴。
-- 圖為主要依賴的摘要；下方依賴矩陣與強制規則才是本節的完整跨邊界判定依據。未畫出的邊若已在矩陣明確允許，不構成違規。
-- 靜態依賴包含 import、import type、re-export 及可解析的 dynamic import；HTTP 網路請求、事件投遞與依賴注入的 Runtime 呼叫另見「執行流程」。
-
-圖解見 [主要靜態依賴方向](../architecture/hexagonal-architecture-dependency-direction.svg)與 [Context 公開面及注入](../architecture/bounded-context-ports-and-adapters.svg)。
-
 ### 整體依賴圖
 
-先看主要模組可以匯入哪些公開面。再依問題查閱 [Context 內部結構](#context-內部依賴)、[技術實作](#infrastructure-技術實作)與[外部套件](#外部-sdk-套件)。個別匯入以[跨邊界依賴矩陣](#跨邊界依賴矩陣)及具名例外為準。
+**本節三張圖的箭頭都從匯入者指向被匯入的模組。** 總圖只畫主要依賴。新增匯入時，仍須核對消費者、公開入口與執行環境。詳細檔案位置見 [src 導覽](../../src/README.md)。
 
 ```mermaid
 flowchart TD
-  VIEW["app/ · 路由與 UI 組合"]
-  FEATURE["app/features/"]
-  ENTRY["routes/ · RPC 與 HTTP"]
-  BOOT["bootstrap/ · 組裝根"]
-  CT["contexts/ · 各業務域的公開契約"]
-  BROWSER["infrastructure/ · Browser Adapter"]
-  SERVER["infrastructure/ · Server Adapter"]
-  UI["shadcn/"]
-  CORE["core/"]
-  ENV["environments/"]
-
-  VIEW --> FEATURE
-  FEATURE --> UI
-  FEATURE --> BROWSER
-  FEATURE -->|"具名 RPC"| ENTRY
-  FEATURE -->|"client"| CT
-  ENTRY -->|"operations"| CT
-  ENTRY --> BOOT
-  BOOT -->|"公開用例與 Port"| CT
-  BOOT --> SERVER
-  SERVER -->|"公開 Port 與資料契約"| CT
-  CT --> CORE
-  SERVER --> CORE
-  SERVER -->|"服務端設定"| ENV
-  BROWSER -->|"公開設定"| ENV
+  Tree["框架產生的路由樹"] --> Root["共用根路由"]
+  Tree --> App["App · 頁面與版型"]
+  Root --> App
+  Tree --> HTTP["HTTP · routes/api"]
+  App --> Feature["App · Feature"]
+  Feature --> UI["shadcn · UI 原語"]
+  Feature --> Browser["Infrastructure · 瀏覽器"]
+  Feature --> RPC["RPC · routes/functions"]
+  Feature -->|公開模型| CT["Contexts · 公開契約"]
+  HTTP --> Boot["Bootstrap · 組裝根"]
+  RPC --> Boot
+  Boot -->|用例與 Port| CT
+  Boot --> Server["Infrastructure · 服務端"]
+  Server -->|Port 與資料契約| CT
+  CT --> Core["Core · 純協定"]
+  Server --> Env["Environments · 設定"]
+  Browser -->|僅公開值| Env
 ```
 
-Page Route、Page、Layout、Widget 與 Workflow 的組合依[職責與驗收矩陣](#職責與驗收矩陣)逐層判定。Project、Repository 父 Route Loader 只保留各自的 `read-public-container` 查詢例外。Feature 匯入 Server Function 時，框架將它轉為 RPC 入口，服務端實作留在 Server Bundle。
+- **網址與程式碼**。頁面路由由 `app/pages` 與 `app/layouts` 宣告。路由樹掛載共用根、頁面、版型與 HTTP 路由。RPC 由框架轉為遠端呼叫，不掛入頁面路由樹。
+- **匯入與請求**。Feature 可匯入具名 Server Function，也可依已發布的 HTTP 契約送請求。例如[公告操作](../../src/app/features/content/announcement/operation.ts)匯入輸入輸出契約，以 `fetch` 呼叫網址，沒有匯入 HTTP Handler。
+- **契約與實作**。Bootstrap 同時看得見用例和 Adapter，負責接線。用例執行時可呼叫注入的 Adapter，原始碼仍只依賴所需的 Port。圖中省略共用工具及傳輸驗證等次要邊。
 
-#### Context 內部依賴
+[系統總覽](../architecture/system-architecture-overview.svg) · [公開入口與注入](../architecture/bounded-context-ports-and-adapters.svg) · [各圖的箭頭語意](../architecture/README.md#讀法)
 
-以一個 Context 為例。Bootstrap 從 `application.ts` 取得具名用例，從公開 Port 契約取得組裝所需的介面。Adapter 依賴相同介面，用例只知道自己需要的能力。
+### 閱讀方式與規範效力
 
-```mermaid
-flowchart TD
-  BOOT["Bootstrap"]
-  ADAPTER["Infrastructure · 出站 Adapter"]
-  subgraph CT["單一 Context"]
-    USE["contracts/application.ts"]
-    PUBLIC["contracts/persistence.ts 或具名 Port 契約"]
-    APP["application/ · 用例"]
-    PORT["application/ports/"]
-    DOMAIN["domain/"]
-    USE --> APP
-    APP --> DOMAIN
-    APP --> PORT
-    PUBLIC --> PORT
-    PORT -->|"必要型別"| DOMAIN
-  end
-  BOOT --> USE
-  BOOT --> PUBLIC
-  BOOT --> ADAPTER
-  ADAPTER --> PUBLIC
-```
+本節定義依賴邊界。[相依規則](../../.dependency-cruiser.mjs)檢查解析後的路徑，[架構檢查](../../tests/architecture/architecture.ts)補足原始語法、跨域登記、執行環境與載入限制。新增匯入須同時符合矩陣、當地規則及來源公開契約。既有引用是實作證據，不能據此擴大准入。
 
-跨域時，先決定誰持有來源事實，再從[跨域協作矩陣](#context-內部構件與跨域協作)選擇契約。同步呼叫由消費者依賴自己的 Port，Bootstrap 注入來源公開用例。事件訂閱者只匯入發布者的公開事件契約。兩種情境分見[跨域執行流程](#context-a-與-context-b-執行流程)。直接跨域匯入須登記於 [Context Mapping](../../src/contexts/context-mapping.json)，模組與 Context 兩個層級都須無循環。執行期的反向事件投遞不授予反向匯入權限。
-
-#### Infrastructure 技術實作
-
-`infrastructure/` 依技術責任分工。下圖以 Repository 事件與 LINE Webhook 為例，標出組裝端使用的介面及各 Adapter 所需的公開契約。
-
-```mermaid
-flowchart TD
-  ROUTE["routes/ · 傳輸入口"]
-  OPS["bootstrap/operations/"]
-  DEPS["bootstrap/dependencies/"]
-  SUBS["bootstrap/events/"]
-  subgraph INFRA["infrastructure/ · 技術實作"]
-    HTTP["http/ · 請求、回應與中介層"]
-    WEBHOOK["integrations/line/ · Webhook 驗簽與解析"]
-    STORE["persistence/ · 各資料所有者的 Adapter"]
-    BUS["messaging/event-bus/ · 事件紀錄與投遞"]
-  end
-  PORT["Context 公開 Port 與資料契約"]
-  EVENT["Repository 公開事件契約"]
-  ROUTE --> HTTP
-  ROUTE --> OPS
-  OPS --> WEBHOOK
-  OPS --> DEPS
-  DEPS --> STORE
-  STORE --> PORT
-  SUBS --> EVENT
-  SUBS -->|"已組裝的 Handler 與 Bus 工廠"| OPS
-  OPS --> BUS
-  BUS --> EVENT
-```
-
-- **資料與事件**由各來源 Context 定義語意。Bootstrap 組裝交易範圍、Adapter 與訂閱。Persistence 按資料所有者分工，Event Bus 管理待投遞紀錄、重送及確認。
-- **背景工作**沿用 `messaging/command-bus/` 的租約續期與 `execution/` 的輪詢機制。工作選擇、業務資格及失敗政策依具名用例與工作契約決定。
-- **平台整合**由 `integrations/<platform>/` 封裝平台協定、SDK 與憑證。共用 HTTP 機制不決定平台重試條件。詳見 [Infrastructure 職責矩陣](../../src/infrastructure/README.md#職責矩陣)。
-
-#### 外部 SDK 套件
-
-下圖只列平台整合模組直接匯入的主要 SDK。圖中的 Adapter 代表各自的技術模組，公開入口依執行環境分為 [index.browser.ts](../../src/infrastructure/index.browser.ts) 與 [index.server.ts](../../src/infrastructure/index.server.ts)。既有具名匯入與延遲載入邊界保留。
-
-```mermaid
-flowchart TD
-  subgraph BROWSER["Browser · integrations/"]
-    LIFF["line/ · LIFF"]
-    WEB["firebase/ · Web"]
-  end
-  subgraph SERVER["Server · integrations/"]
-    LINE["line/ · Webhook 與 Messaging"]
-    ADMIN["firebase-admin/ · Admin"]
-    TG["telegram/ · Bot"]
-  end
-  subgraph SDK["外部 SDK 套件"]
-    L["@line/liff"]
-    F["firebase"]
-    B["@line/bot-sdk"]
-    A["firebase-admin"]
-    G["grammy"]
-  end
-  LIFF --> L
-  WEB --> F
-  LINE --> B
-  ADMIN --> A
-  TG --> G
-```
-
-Firebase Admin 的聯合身分模組另使用 `google-auth-library` 與 `@vercel/oidc`。伺服器端 Persistence 與 Event Bus 也沿用 `firebase-admin/firestore`。LINE 瀏覽器模組只允許已登記的 Bot SDK 型別引用，執行時不得載入 Bot SDK、Admin SDK 或私密設定。
-
-Google Maps Browser Adapter 在執行期載入 Maps JavaScript API。CWA、Google Maps REST、OpenAI 與部分 LINE 操作透過 HTTP 存取平台。各平台的公開能力、使用限制及驗收見[整合能力矩陣](../../src/infrastructure/integrations/README.md#能力矩陣)。
+| 讀圖問題 | 應查的證據 | 容易誤判的情形 |
+| --- | --- | --- |
+| 原始碼依賴誰 | 靜態匯入、型別匯入、再匯出與可解析的動態匯入 | `import type` 不產生執行碼，仍會建立契約依賴 |
+| 啟動時載入什麼 | 從指定入口追蹤靜態執行期依賴，再查正式 Bundle 與網路請求 | 動態匯入可延後載入，仍須遵守分層規則。RPC 在傳輸邊界停止追蹤服務端實作 |
+| 誰呼叫誰、誰提交 | 具名接線、交易、訂閱與[行為測試](#變更與驗收) | 跨域呼叫可以透過 Port 完成。事件投遞可以與型別匯入反向 |
 
 ### 跨邊界依賴矩陣
 
-本矩陣為跨邊界允許清單。MUST 依匯入來源及實際解析後的目標路徑判定；除同一責任範圍內合法依賴、必要的外部技術套件及明確記載的例外外，未列出的跨邊界依賴 MUST NOT 新增。允許依賴不代表可任意使用目標目錄中的檔案，仍須遵守公開入口、具體業務政策及 Runtime 限制。
+以下路徑相對於 `src/`。先按匯入者所在位置找允許的目標，再核對[公開契約](#context-公開契約與依賴反轉)及[呈現層細則](#職責與驗收矩陣)。同一責任內可組合私有模組。跨邊界只開放列明的具名用途，未列出的方向不得新增。外部套件另受[執行環境](#外部-sdk-套件)限制。
 
-| 匯入來源（相對 src/）                             | 允許的跨邊界依賴                                                                                                                                                   |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| routes/__root.tsx                                 | 具名 Page、Layout、Feature、shadcn、樣式及客戶端契約；共享框架根接線。                                                                                             |
-| app/pages/                                        | 公開 Layout、Widget、Workflow、Feature、shadcn、客戶端契約、共用呈現工具。                                                                                         |
-| app/layouts/                                      | 公開 Layout、Widget、Workflow、Feature、shadcn、客戶端契約、共用呈現工具；現有 Project／Repository 父 Route Loader 僅依賴各自具名 read-public-container 查詢 RPC。 |
-| app/widgets/                                      | 公開 Widget、Workflow、Feature、shadcn、客戶端契約、共用呈現工具。                                                                                                 |
-| app/workflows/                                    | 公開 Workflow、Feature、shadcn、客戶端契約、共用呈現工具。                                                                                                         |
-| app/features/                                     | 同一 Feature 內部；公開客戶端契約；具名 Server Function；shadcn；共用呈現工具；具名公開 Browser Adapter（含 Firebase Snapshot、LIFF）。                            |
-| routes/functions/                                 | Bootstrap 公開操作；Context 操作傳輸契約及必要客戶端契約；Core；HTTP 機制；傳輸所需的具名環境或平台介面。                                                          |
-| routes/api/                                       | 同上服務端傳輸能力；Webhook handler 依現有 Route → Bootstrap → Webhook Adapter 接線，只有明確登記的傳輸驗簽介面才可由 Route 直接使用。                             |
-| bootstrap/                                        | Context 公開用例、公開 Port 與必要契約；Infrastructure 公開 Server Adapter；Core；Environments。                                                                   |
-| contexts/（Domain、Application、Port、Contracts） | 依下方 Context 構件矩陣；跨域只允許來源 Context 的 contracts/index.ts 或明確登記的具名跨域契約。                                                                   |
-| infrastructure/（一般技術實作）                   | Core；Context 公開 Port、既有資料協定；Environments；必要的本層技術模組。                                                                                          |
-| LINE Server Adapter                               | Context 公開 Port 與必要資料契約；Core 通用機制；具名服務端環境、HTTP 及必要 LINE 技術模組；Bot SDK 或官方 HTTP API。                                              |
-| LINE Webhook Adapter                              | 具名服務端環境；必要公開事件契約；驗簽、HTTP 與 LINE SDK 技術模組。                                                                                                |
-| LINE Browser Adapter                              | LIFF SDK；必要 Web API；瀏覽器安全的公開契約、公開環境與具名共用 LINE 技術介面。                                                                                   |
-| core/                                             | 同層模組及必要外部通用工具。                                                                                                                                       |
-| environments/、shadcn/                            | 各自同層模組及各自必要的外部工具。                                                                                                                                 |
+| 匯入來源 | 可使用的公開面 | 邊界 |
+| --- | --- | --- |
+| [框架入口](../../src/README.md)與生成樹 | `router.tsx` 使用路由樹及錯誤呈現，`start.ts` 接請求中介層，`server.ts` 接服務端與語系。生成樹匯入根、頁面、版型與 API 路由 | 手寫模組不得成環。生成樹對 Router、Start 的型別擴充依既有窄例外處理 |
+| [共用根](../../src/routes/__root.tsx) | 具名 Page、Layout、Feature、shadcn、樣式、語系與客戶端契約 | 僅接框架殼層，不承擔傳輸處理 |
+| [App](../../src/app/README.md) | 依下表組合 UI。Feature 可用客戶端契約、具名 RPC、已採用的瀏覽器安全傳輸契約與 Browser Adapter | 禁止匯入 `routes/api`、Bootstrap、特權設定或服務端實作。父路由 Loader 例外限指定查詢 |
+| [RPC 與 HTTP](../../src/routes/README.md) | Bootstrap 身分入口與具名操作、來源操作契約、必要的客戶端映射、Core、HTTP 機制與傳輸所需的具名設定或平台介面 | 負責驗證、映射、呼叫具名操作與回應。不可依賴 App 或以傳輸分支定義業務政策 |
+| [Bootstrap](../../src/bootstrap/README.md) | Context 公開用例、Port 及必要契約，Infrastructure 服務端入口、Core 與具名設定 | 唯一服務端組裝根。不直接讀寫集合、持有業務規則或傳遞原生資料庫物件給 Context |
+| [Contexts](../../src/contexts/README.md) | 本域構件、Core 與逐一登記的其他 Context 公開契約 | 禁止反向依賴 App、Routes、Bootstrap、Infrastructure、環境、框架或平台 SDK |
+| [Infrastructure](../../src/infrastructure/README.md) | Context 公開 Port、資料與事件契約，Core、對應環境與必要的技術模組 | 不匯入來源用例入口、Bootstrap、Routes 或 App。不得代替來源做業務決策 |
+| [Core](../../src/core/README.md) | 本層純協定。外部僅准 `resource/input.ts` 的 Valibot 純驗證 | 不承擔業務模型、平台 I/O、環境讀取或共用可變狀態 |
+| [Environments](../../src/environments/README.md) | 本層與必要設定工具。分開公開值、共享解析及服務端必填值 | 不建立 SDK Client 或執行業務操作 |
+| [shadcn](../../src/shadcn/README.md) | 本層與必要的 UI 套件 | 不依賴 App、路由、Context、平台 SDK 或業務文案 |
 
-共用呈現工具指既有 app/feedback、app/styles、app/i18n 的具名 Locale 與翻譯入口及具名呈現工具，不是任意 app/ 私有實作。框架根入口 router.tsx、start.ts、server.ts、生成的 routeTree.gen.ts 與測試替身維持現有專屬規則，不由本矩陣推導新的例外。
+傳輸層從 [`bootstrap/index.server.ts`](../../src/bootstrap/index.server.ts) 取得 `withPrincipal` 與必要型別。靜態操作匯入使用 [`bootstrap/operations/<group>/index.server.ts`](../../src/bootstrap/operations/README.md)，每個入口只再匯出本組能力。Session、Token 與選單渲染保留具名延遲載入。位置變更須維持公開識別、URL、方法與回應契約。
 
 ### Context 公開契約與依賴反轉
 
-| 公開入口（contexts/&lt;context&gt;/contracts/） | 指定消費者                                                | 責任                                        |
-| ----------------------------------------------- | --------------------------------------------------------- | ------------------------------------------- |
-| index.ts                                        | 其他 Context                                              | 跨域契約                                    |
-| client.ts                                       | Browser / App；必要的傳輸映射；明確指定的 Browser Adapter | 瀏覽器安全模型                              |
-| application.ts                                  | Bootstrap                                                 | 具名用例與組裝契約                          |
-| persistence.ts                                  | Infrastructure；Bootstrap 組裝                            | Adapter Port、資料模型與不變量              |
-| operations/                                     | RPC、HTTP                                                 | 單一用例的傳輸 schema 與 metadata           |
-| 其他既有具名契約                                | 已登記的指定消費者                                        | 領域事件、活動模型、文件格式或必要 Port |
+**消費者定義需求，來源定義事實，Adapter 實作需求，Bootstrap 選擇實作。** 公開入口只暴露實際消費者所需的內容。不建立全域轉匯出，也不要求每個 Context 備齊所有入口。
 
-- **MUST** Domain 維護業務不變量；Application 依 Domain、需要的 Port 與必要契約執行用例。Port 由需要能力的 Context 定義；Adapter 實作 Port，Bootstrap 注入 Adapter。
-- **MUST NOT** Domain 或 Application 匯入 App、Routes、Bootstrap、Infrastructure、LINE SDK、Firebase SDK 或 TanStack；Domain 不反向依賴 Application。
-- **MUST NOT** 將 Adapter、SDK Client 或服務端憑證透過公開契約、型別或轉匯出外洩至不合法的消費者。公開契約僅匯出實際消費者需要的內容；不要求每個 Context 都建立所有公開入口。
-- **MUST** Bootstrap 僅組裝用例、依賴、事件訂閱及交易範圍，不直接操作 Firestore 集合或文件。統一授權入口由 index.server.ts 具名匯出，HTTP 與 RPC 從 [分域操作入口](../../src/bootstrap/operations/README.md) 靜態匯入，延遲操作單獨載入。Firestore 共用能力依 [Server 與 Browser 入口](../../src/infrastructure/README.md#firestore-公開入口) 分開匯出。業務授權、狀態轉移與不變量由來源 Context 判定；Core 僅提供通用機制。
-- **MUST NOT** 透過間接匯入、轉匯出或型別匯入規避所有權及 Runtime 限制；不得新增循環依賴。Infrastructure 不得反向匯入 App、Routes 或 Bootstrap。
+| `contexts/<context>/contracts/` | 內容 | 消費者與限制 |
+| --- | --- | --- |
+| `client.ts` | 瀏覽器安全的型別、Schema 與純模型 | App 及必要的傳輸映射。不可帶入特權程式 |
+| `operations/` | 單一意圖的 Operation ID、輸入輸出 Schema、驗證要求及適用的 HTTP metadata | RPC、HTTP 入站 Adapter。既有 Feature 與 Bootstrap 只按需取用傳輸型別或 Schema |
+| `application.ts` | 本域具名用例與組裝所需型別 | Bootstrap。禁止 Adapter 或瀏覽器直接取用 |
+| `persistence.ts` | Port、資料協定與必要的純不變量 | 資料 Adapter 與 Bootstrap。不可回匯 Adapter |
+| `index.ts` | 跨域型別、純政策及整合事件 | 登記的其他 Context。Bootstrap 與 Infrastructure 依具名接線取用必要純契約。App 與 Routes 不匯入此入口 |
+| 既有具名契約 | `activity.ts`、`contract-document.ts` 等特定資料語意 | 僅限已准入的消費者。新增檔名不會自動開放跨域依賴 |
+
+#### Context 內部依賴
+
+下圖沿 Project 草稿轉正的實際模組追蹤匯入。兩條路徑在同一個 `Conversion` Port 會合。型別邊同樣有方向。
+
+```mermaid
+flowchart TD
+  Op["Bootstrap · 轉正操作"] --> Use["contracts/application.ts"]
+  Use --> App["Application · convertDraftIssue"]
+  App -->|型別| Port["Project · Conversion Port"]
+  Op --> Bind["Bootstrap · Project 依賴提供者"]
+  Bind --> Store["Project Adapter"]
+  Store -->|型別| Data["contracts/persistence.ts"]
+  Data -->|型別| Port
+  Bind --> Repo["Bootstrap · Repository 協作入口"]
+```
+
+[轉正操作](../../src/bootstrap/operations/project/project-item/convert-draft-issue.server.ts)將 [Project Adapter](../../src/infrastructure/persistence/project/firestore/project.server.ts) 提供的轉正函式交給[用例](../../src/contexts/project/application/commands/project-item/convert-draft-issue.ts)。[依賴提供者](../../src/bootstrap/dependencies/project/firestore/project.server.ts)另外注入 Repository 的建立與查核能力。Project 用例只知道自己的 [Conversion Port](../../src/contexts/project/application/ports/out/project-item/convert-draft-issue.ts)。
+
+| 本域構件 | 允許依賴及責任 |
+| --- | --- |
+| `domain/` | 自身領域模型、Core 純機制及已准入的跨域純契約。維護不變量與內部 Domain Event，不回匯 Application、Port 實作或 I/O |
+| `application/` | 本域 Domain、所需 Port、Core、必要的純契約與已登記的跨域公開面。協調 Command、Query、Event Handler |
+| `application/ports/` | 只表達消費端需要的能力、必要領域型別與資料契約。不得依賴具體實作或回匯呼叫端用例 |
+| `contracts/` | 按上表分流。純契約不可轉出私有用例、技術實作或憑證。跨域整合事件由發布者公開 |
 
 ### Context 內部構件與跨域協作
 
-[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)記錄現行模組及候選設計。模組的角色依業務事實及交易競爭決定；部署圖、傳輸路徑與 Firestore 集合沿各自的既有治理。候選模組對資料或依賴的接管仍需另行決策並逐項採納。
+[Context Map](../../src/contexts/domain-map.md#context-map上下文關係)描述誰提供與消費業務能力。[直接匯入登記](../../src/contexts/context-mapping.json)只記錄「消費檔案 → 目標 Context」。前者從提供方看能力流向，後者從消費方查匯入方向。
 
-依 `../../src/contexts/AGENTS.md`、[具名跨域契約](../../src/contexts/README.md#具名跨域契約) 及各 Context 章程判定業務所有權。構件位置沿用既有 domain/、application/{commands,queries,event-handlers,ports/{in,out}}、contracts/，不另造跨域層。
+```mermaid
+flowchart TD
+  Finance["Finance"] -->|事件型別| Repository["Repository"]
+  Repository -->|角色契約| IAM["IAM"]
+  Repository --> Account["Account"]
+  IAM --> Account
+  Project["Project"] --> Account
+  Content["Content"]
+  Points["Points"]
+```
 
-| 構件                                      | 允許依賴                                                         | 禁止依賴                                         |
-| ----------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------ |
-| Domain                                    | 自身 Domain、Core 純機制、必要且已登記的純業務契約               | Application、I/O Port 實作、外部 SDK             |
-| Application                               | 自身 Domain、Port、必要契約、Core、已登記的其他 Context 公開契約 | 其他 Context 私有實作、Infrastructure、Bootstrap |
-| Port                                      | 自身必要 Domain 型別、資料契約、Core、已登記的跨域純契約         | Adapter 實作、呼叫端用例、技術 SDK               |
-| contracts/index.ts、contracts/events/     | 純公開型別、整合事件、必要的純業務模型與接口                     | 私有用例實作、Adapter、特權環境                  |
-| contracts/client.ts                       | Browser-safe 型別、Schema、必要純模型                            | 服務端用例、特權模組                             |
-| contracts/operations/                     | 輸入輸出 Schema、Operation metadata、必要純契約                  | 用例實作、Adapter、特權環境                      |
-| contracts/application.ts                  | 自身具名 Application 用例與必要契約                              | Bootstrap、Infrastructure                        |
-| contracts/persistence.ts 或具名 Port 契約 | 自身 Port、必要資料模型與不變量                                  | Adapter 實作、Bootstrap                          |
+這是現行直接匯入按 Context 合併後的圖。Content 與 Points 沒有跨域直接匯入邊，仍可透過 Bootstrap 協作。Finance 匯入 [Repository 事件型別](../../src/contexts/finance/application/commands/disbursement/operate-disbursement.ts)，執行時由 Repository 發出簽退事實，Finance 接收。Project 呼叫 Repository 能力的接線則見上圖。
 
-跨域接口應由來源能力公開、或由消費者定義所需 Port，再由 Bootstrap 注入來源能力的公開實作。兩者不衝突：消費者定義需求，來源 Context 定義所提供能力與資料語意。
-
-| 模式           | 靜態依賴                                                                                                | Runtime 接線                                                        | 適用情境                           |
-| -------------- | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------- |
-| 純契約消費     | A → B/contracts/index.ts 或登記的具名契約                                                               | 使用 B 公開型別、純政策或資料語意                                   | 帳戶類型、資源引用、版本化事實     |
-| 同步查詢或命令 | A/Application → A/Port；Bootstrap → A 公開 Port、B/contracts/application.ts；必要時 A → B 公開契約      | Bootstrap 注入 B 的公開用例或具名協作 Adapter；A 透過 Port 呼叫 B   | 需立即取得來源事實、授權或操作結果 |
-| 整合事件       | B/Event Handler → A/contracts/index.ts（或具名事件契約）；Bootstrap → A 事件契約、B 公開用例、Event Bus | A 發布整合事件，Bus 依 Bootstrap 訂閱接線投遞 B；B 自行判定業務效果 | 狀態變更通知、衍生索引             |
-| 同交易協作     | Bootstrap/dependencies → A/B 公開 Port 與具名用例、各自資料 Adapter、交易機制                           | A/B 依各自政策與 Port 使用同一交易範圍                              | 必須原子維護的跨域不變量           |
-| UI 跨域組合    | Widget / Workflow → 各 Feature 公開入口                                                                 | 各 Feature 呼叫各自用例                                             | 畫面組合、跨域操作步驟與快取協調   |
-
-- **MUST** 跨域關係先確定來源事實所有者、消費者、公開契約、方向、授權、一致性與失敗語意；依 Context Mapping 登記，不得由 A/B 示例推導任意新邊。
-- **MUST NOT** A 直接匯入 B 私有 Domain、Application、Port、persistence 實作或資料集合；不得藉 Core、共用 barrel 或 Bootstrap 轉移業務所有權。
-- **MUST** 同步跨域命令由目標 Context 判定自己的授權、不變量與狀態轉移。查詢不得以來源事實或快取替代當下應做的授權。
-- **MUST** Domain Event 在來源 Context 內部維護，跨域使用明確 Published Language 整合事件；事件發布者不得依賴訂閱者。需要可靠投遞時以來源狀態與投遞紀錄原子提交、訂閱端冪等處理。
-- **MUST** 強一致需求才使用跨域交易；交易內由各資料所有者的 Adapter 讀寫，禁止直接存取他域集合。外部 LINE 呼叫不得置於可重試的 Firestore transaction callback。
-- **MUST NOT** 新增靜態循環；跨域事件的 Runtime 反向流動不等於靜態反向匯入。另檢查事件回授循環及重送效果，不以 import 無環代替 Runtime 驗收。
-
-現行具名案例：Repository → Account 查核所有者及版本；Account × IAM 同交易維護有效 Owner；Repository 發布 IssueClosed，群組派送用例消費事件並依 Account 綁定與來源授權決定通知。這些案例依既有具名跨域契約實作，不另外授權所有 Context 相互呼叫。
-
-### LINE 整合與執行環境約束
-
-LINE 是外部平台，不是獨立 Bounded Context。沿用 @line/bot-sdk、@line/liff、既有 HTTP API 與 infrastructure/integrations/line/{authentication,config,login,messaging,mini-app}。不新增 SDK、巨型 LineService 或逐一轉送所有 SDK 方法的 Wrapper。
-
-| 責任               | 合法接線方式（依具名入口及業務政策）                                                                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 服務端業務操作     | RPC / HTTP、Webhook、事件訂閱、排程或背景工作進入 Bootstrap 已組裝的 Context 用例或 Handler；用例透過注入 Port 使用 LINE Server Adapter。                             |
-| Webhook            | routes/api/ → Bootstrap 既有 Webhook 操作 → LINE Webhook Adapter 驗簽與解析；成功後才分派事件或持久收件。                                                             |
-| 純 LIFF 瀏覽器操作 | App Feature 使用公開 Browser Adapter；不經 RPC 或 Bootstrap。                                                                                                         |
-| LINE 身分驗證      | Browser 提供憑證；服務端驗證，Account 持有帳戶映射政策，Firebase Authentication / 既有 Session 機制建立可信 Principal，IAM 依 Principal 授權；保留現有 Session 接線。 |
-| Firebase 受控直連  | 保留既有明確授權的 Snapshot、Storage 等例外；不得擴大來源契約或 Security Rules 已授權的範圍。                                                                         |
-
-- **MUST** 正式程式對 LINE SDK 的直接匯入集中於 LINE Integration。瀏覽器側使用 LIFF SDK；Bot SDK 在 LINE 瀏覽器模組中僅允許既有型別引用，不得產生 Bot SDK 的 Runtime 依賴。
-- **MUST** Browser 可達模組不得匯入特權 Server Adapter、服務端環境或憑證；唯一明確登記的 SDK 型別引用不等同 Runtime 依賴，仍須遵守所有權與公開面。Server Functions 的框架 RPC 轉換是傳輸邊界，不允許 Browser Bundle 包含其服務端實作。以 Import Protection、AST 及正式 Bundle 驗證，不單靠副檔名。
-- **MUST NOT** Page、Layout、Widget、Workflow 直接呼叫 RPC 或平台 Adapter 以繞過 Feature；Feature 不得匯入其他 Feature 的私有或公開實作，跨域組合交由 Widget、Workflow 或 Page。
-- **MUST NOT** 以 LIFF 原生操作、Webhook 驗簽成功或瀏覽器回報取代 Context 的業務授權。多個傳輸入口共用同一業務用例與 Operation Contract；平台原生 Webhook 保留其協定。
-- **MUST** 實作前定位實際消費者、所有者、公開入口及執行環境；實作後以 pnpm check:architecture、受影響的 Runtime 測試及必要的正式 Build / Bundle 檢查驗收。具體 LINE 驗收見本文件「機械化驗收規則」。
+- 跨 Context 直接匯入須經來源的 `contracts/index.ts` 並逐檔登記。刪除最後一處引用時同步移除該筆登記。圖中的同一條邊不授權其他檔案照用。
+- 同時檢查模組與 Context 兩層無環。例如 Repository 已經匯入 [IAM 角色契約](../../src/contexts/repository/contracts/repository-role.ts)。若 IAM 的另一個檔案再匯入 Repository，即使檔案沒有互引，兩個 Context 仍形成循環。
+- 不可直接取用他域私有 Domain、Application、Port 實作或資料集合。執行期的回呼與事件投遞另查回授循環、部分成功及重送，不能由靜態圖推斷。
 
 ## 領域模組
 
-[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)按能力、語言及不變量索引各 Context 的模型。Domain 維護純規則及狀態，Application 使用具名 Port 取得事實與提交，Contracts 按實際消費者提供公開型別或 Schema，Bootstrap 接合來源用例及交易。模組目錄、交易與集合的粒度分別由用語、競爭與持久化查詢選擇。
-
-實例包括 Project 的收錄模型與已解析 Item 查詢契約、Repository 的單筆 Issue 與關係圖交易、Content 的固定版本證據。資料整合端使用各來源公開契約。Content 的 Conversation 模組負責群聊快照的單一寫入；各域的現行責任及協作以來源章程及 Context Map 為準。[Context Map](../../src/contexts/domain-map.md#context-map上下文關係)
+[Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)按能力與不變量索引模型。模組由業務語言與生命週期劃分，交易由競爭與共同提交條件決定，集合依資料所有者與存取需求配置。三者不必一一對應。候選模組及部署構想不會改變現行所有權。
 
 ### 領域模組的開發基線
 
-| 用例需要                       | 現行接線與所有權                                                                                                                                                                                                                                                                      |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 共用身分、資源參照、分頁與版本 | 透過 [Core 公開契約](../../src/core/README.md#公開入口)沿用 `Principal`、`ResourceRef`、游標與事件形狀。來源 Context 解析實際資源與歸屬，依 IAM 評估操作資格並判定業務政策。                                                                                                          |
-| 使用者操作                     | 來源 Application 持有具名 Command 或 Query。Routes 驗證傳輸輸入與身分，Bootstrap 綁定可信主體並組裝用例及交易。對外入口沿用 [Operation 契約及清冊](operations.md#傳輸入口與意圖的雙向對照)。                                                                                          |
-| 全域清單、搜尋與 Saved View    | 帳戶目錄透過 Bootstrap 注入的公開契約組合有界來源讀取。來源依當前觀看者決定可揭露欄位，帳戶目錄回傳續頁與涵蓋狀態，Saved View 套用時重查同一入口。搜尋沿用現行標題查詢。                                                                                                              |
-| 事件與通知 | 來源定義業務事實並在同一交易登記待投遞工作。[Repository 協作收件匣與群組派送](../../src/contexts/repository/ports.md#協作通知與群組派送)各自判定資格。[Account](../../src/contexts/account/ports.md#個人提醒)管理個人期限提醒與公告已讀。[事件訂閱](../../src/bootstrap/events/repository-event-bus.server.ts) |
-| 頁面、遠端狀態與即時集合       | Router 持有 URL 與 Search Params，Start 接正式入口。Inbox 與 Dashboard 未讀依觀看者及正規化條件共用 Query options，撤權時取消舊讀取並使受影響結果失效。局部即時需求沿用既有 Snapshot、DB Collection 與 Live Query 的訂閱邊界。[TanStack 原生資料流](tanstack.md#原生資料流與生命週期) |
-
-全域資源檢視的量測結果與上線門檻見[讀取成本與上線驗收](../design/global-resource-views.md#ab-讀取成本與上線驗收)。新增投影依[啟用條件](../design/global-resource-views.md#交付順序與啟用條件)判定。Core 擴充、效能重構與新基礎設施須有實測證據及具體用例支持。
+| 需求 | 先沿用的決策 | 需要另行設計的條件 |
+| --- | --- | --- |
+| 新操作或新入口 | 先依[正式操作清冊](operations.md#傳輸入口與意圖的雙向對照)找 Operation ID。同一意圖共用來源用例與授權 | 只有意圖、成功條件或失敗語意獨立時才新增操作。維持已發布 ID 與相容協定 |
+| 共用資料形狀 | [Core](../../src/core/README.md#公開入口)提供 Principal、ResourceRef、游標、事件與交易協定。資料的實際含義由來源定義 | 多個實際消費者需要相同且穩定的純語意時才擴充 Core，並更新准入檢查與反例 |
+| 跨域查詢與衍生檢視 | 帳戶目錄組合有界來源讀取，依當前觀看者與條件回傳覆蓋範圍及續頁。Saved View 套用時重查 | 查詢成本達到[啟用條件](../design/global-resource-views.md#交付順序與啟用條件)才增加可重建投影。投影不授權，不用一頁結果推論完整總量 |
+| 獨立反應 | 先記錄已成立的來源事實。收件匣、提醒、派送分別判定資格與處理進度 | 只有需要延後且不能遺失的效果才新增可靠投遞。必須同時成立的狀態留在原交易 |
+| 新模組或 Context | 先在既有事實所有者內安置具名能力，沿用其語言、政策與驗收 | 同一詞彙需要不同模型且權責可獨立演進時，再依[演進決策](../../src/contexts/domain-map.md#evolution演進決策)評估邊界 |
 
 ## UI 組合與責任
 
-- **基礎 UI 原子化**。`shadcn` 提供按鈕、欄位、對話框等與業務無關的視覺及互動單位。全域主題與 Design Tokens 放在 `app/styles`。
-- **領域 UI 語意化**。`app/features/<context>` 按業務能力封裝 UI、查詢、表單與操作。跨邊界透過具名入口使用完整的能力，例如 Repository 的 `IssueTemplatePicker`。工具和 Rich Menu 各自保有能力入口。
-- **跨領域 UI 組合化**。`app/widgets/<capability>` 組合公開的領域元件與應用能力，負責顯示狀態與事件接線。組織洞察使用 Repository 與 Project 各自授權後的查詢結果。專案設定透過插槽呈現儲存庫連結。
-- **應用流程編排化**。`app/workflows/<journey>` 管理跨域步驟、局部成功後重試及快取協調。工作區流程協調帳戶存取權限變更後的跨域快取。Workflow 與 Widget 經各領域公開入口取得能力，伺服器用例維護權限及資料不變量。
-- 頁面專用的組合可留在 Page，依實際責任抽出 Widget 或 Workflow。共用錯誤呈現工具放在 `app/feedback`。AST 驗收檢查依賴方向及公開匯入路徑。
+頁面要呈現多個來源時，先在 Page 組合公開能力。跨頁共用的顯示與接線可抽為 Widget。步驟需要處理部分成功、重試或跨域快取時，才抽為 Workflow。來源 Feature 持有單一能力的資料與互動。無法接受部分成功的操作必須交給服務端用例。
 
 ### 職責與驗收矩陣
 
-| 層級                   | 責任與粒度                                                                                   | 公開契約與組合方式                                                                 | 禁止依賴或責任                                                                        | 驗收                                                                  |
-| ---------------------- | -------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Primitive UI           | 通用互動、焦點、視覺狀態與可存取性。組合式原語可保留必要的群組介面。                         | 以 registry 的 props、事件、具名匯出和插槽組合。                                   | App、路由、Context、平台 SDK、業務文案或政策。                                        | 靜態依賴與鍵盤、焦點、窄畫面互動。                                    |
-| Domain UI（Feature）   | 以使用者可辨識的操作或讀取能力為單位。相依的草稿、載入、錯誤、操作與快取協議由來源能力管理。 | 依實際呼叫端公開具名領域元件、查詢或用例入口。可注入導航、輔助內容和操作結果回呼。 | 其他 Feature、Widget、Workflow、Page 或 Layout。由來源 Context 判定權限與持久化狀態。 | 公開入口及匯入方向由 AST 檢查。另從正式畫面驗證允許、拒絕與重新讀取。 |
-| Composite UI（Widget） | 組合可辨識的領域能力，管理組合畫面所需的顯示狀態與互動接線。                                 | 跨層透過具名入口。可用基礎 UI 提供本組合的容器、標題與互動外框。                   | 領域私有模組、直接 RPC／平台整合、跨領域操作順序及持久化規則。                        | AST 驗證入口及依賴。瀏覽器驗證插槽接線、等待與錯誤。                  |
-| Workflow               | 定義跨領域步驟、局部成功與重試識別、查詢協調。可包含只為該流程服務的表單。                   | 以具名函式、Hook 或流程元件公開結果、步驟及回呼。                                  | Widget、Page、Layout、Router、直接 RPC／平台整合或業務不變量。                        | 依賴檢查與正式入口的成功、失敗或重送測試。                            |
-| Page                   | 依路由提供的資料、插槽及回呼組成完整畫面。                                                   | 具名頁面檔。需要共用的域內操作透過 Feature。                                       | 路由物件、直接查詢與寫入、跨頁組合的私有實作。                                        | AST 驗證頁面命名、路由依賴與資料呼叫。瀏覽器驗證直連、重載及返回。    |
-| Layout                 | 管理共用外框、導航位置、主要內容槽、響應式與焦點。                                           | 具名 Layout、Entry 或 Context。由 Routes 接入 Outlet 與連結。                      | Page、私有跨層入口、直接查詢或寫入。                                                  | AST 驗證入口。瀏覽器驗證 Outlet、鍵盤及桌面與行動導覽。               |
-| Page Route             | 管理網址、搜尋參數、存取入口、loader、redirect、導航與錯誤邊界。                             | 依 framework 宣告 Route。透過具名 props、回呼及插槽接入 App。                      | 直接繞過傳輸契約讀寫平台資料，或在路由維護領域表單、快取異動與業務狀態。              | 路由與傳輸依賴檢查、建置路由樹、預覽深層連結及瀏覽器流程。            |
+| 位置 | 責任與可用入口 | 具體驗收 |
+| --- | --- | --- |
+| Page Route · `app/pages`、`app/layouts` 的 `*-route.tsx` | 宣告 URL、Search、只讀 Loader、BeforeLoad、Redirect、錯誤邊界與導航。以具名屬性、回呼、Link 和 Outlet 接畫面 | 直連、重載、返回與父子路由生命週期一致。重跑 Loader 不產生業務寫入 |
+| Page · `app/pages` | 組合 Layout、Widget、Workflow、Feature，接收路由資料與插槽 | 不直接取得路由物件或執行傳輸。切換路徑後只顯示目前資源 |
+| Layout · `app/layouts` | 共用外框、導航、插槽與焦點，可用公開 Layout、Widget、Workflow、Feature | 不匯入 Page。桌面與窄畫面皆可操作，父層更新保留正確內容範圍 |
+| Widget · `app/widgets` | 組合公開 Widget、Workflow、Feature，持有局部顯示狀態 | 各來源分別呈現等待、拒絕與失敗。操作順序交給 Workflow |
+| Workflow · `app/workflows` | 組合公開 Workflow、Feature 與具名查詢鍵，協調跨域步驟與快取 | 不反向依賴 Widget。中斷後重讀已提交結果，只重試未完成的意圖 |
+| Feature · `app/features` | 同一 Feature 內管理表單、查詢、異動、草稿與來源快取。透過具名 RPC、HTTP 契約或 Browser Adapter 取用能力 | 不匯入其他 Feature 或上層組合。驗證成功、拒絕、重讀與身分切換 |
+| UI 原語 · `shadcn` | 用 props、事件與插槽提供無業務語意的通用互動 | 單獨驗證鍵盤、焦點、可存取性及窄畫面 |
 
-跨領域組合若只依賴一個領域模型，先檢查是否應留在來源 Feature。當一段互動必須同時知道不同領域的識別、權限或異動結果，將接線置於 Widget 或 Page。畫面步驟、部分成功的呈現與重試操作歸 UI Workflow（`app/workflows`）。跨入口都須成立的業務流程（Business Process）歸 `contexts/<context>/application`，由用例套用領域規則，決定是否允許狀態轉移及重送後的業務結果。依實際消費者開放具名入口，避免為單一視覺元素或單純轉送 props 建立新的跨層契約。
+- App 各組合層可使用 shadcn、公開客戶端契約、`app/feedback` 與 `app/i18n` 的具名呈現工具。`app/styles` 管理全域樣式與設計變數。Widget、Workflow、Feature 不直接依賴 Router 或 Route 模組。
+- 跨層使用 Feature 或其能力的公開入口。Widget、Workflow 的 `index.ts` 只具名再匯出本能力。Workflow 可匯入 Feature 公開的 `query-keys.ts`，該檔只可匯入型別。共享版型從具名 Layout、Entry、Context 及既有導航入口取用。
+- Page、Layout、Widget、Workflow 不直接繞過 Feature 呼叫 RPC 或平台。工作區 Shell 的例外僅允許在登入範圍建立 QueryClient 並掛載 Provider。兩個父路由例外見下節。[UI 架構驗收](ui-architecture-verification.md)
 
-架構檢查掃描生產 TypeScript 的靜態、型別、再匯出及可解析的動態依賴。可存取性、業務語意、重複行為及傳輸拒絕結果需用來源檢查及執行期案例驗證。規則、檢查覆蓋與既有接線見 [UI 架構驗收](ui-architecture-verification.md)。
+### 頁面與導航
 
-## 頁面與導航
+[Vite](../../vite.config.ts) 以 Virtual File Routes 掛載 Page、Layout 與 `/api`，排除 `handlers` 目錄。`routeTree.gen.ts` 由框架生成。[Start](../../src/start.ts) 為 Server Function 套用 CSRF 中介層。正式環境以 `migratedServerFunctionId` 保留既有 RPC 識別碼。搬移檔案時核對 Route ID、父層、網址及已發布的呼叫方式。
 
-`app/pages` 按 `account`、`profile`、`project`、`repository`、`workspace` 等旅程及業務資源分組。頁面由 `*-page.tsx` 具名匯出，接收具體資料、操作回呼和連結插槽。`app/layouts` 管理應用程式殼層、側欄、帳戶選單、資源頁框架及 React Context。版型按共用範圍分組，使用具名 Layout、Entry 與 Context 作為公開入口。範圍內 CSS 隨版型維護，全域樣式、主題與 Design Tokens 歸 `app/styles`。基礎 UI 及通用互動歸 `shadcn`。 [版型目錄](../../src/app/layouts/README.md)
+[Project 父路由](../../src/app/layouts/project/project-route.tsx)和 [Repository 父路由](../../src/app/layouts/repository/repository-route.tsx)的 Loader 各自只准呼叫本資源的 `read-public-container` 公開查詢。私人明細由已授權的 Feature 讀取。路徑檢查只能確認這兩組匯入，唯讀性需查實際用例。
 
-具名 Page 與 Layout 使用 TanStack 原生 Route 解析 Path/Search、執行只讀 Loader/BeforeLoad 與導航；Vite 明確掛載原生 Virtual File Routes，保持 URL、Route ID 與父子生命週期。Loader 可安全重跑，異動必須由明確使用者操作經來源 Feature 觸發。使用原生 Link、Outlet 和導航函式提供型別化連結、插槽及回呼；Feature、Widget、Workflow 不直接依賴 Router 或 Route 模組。架構檢查核對具名路由宣告、生成樹掛載、來源依賴與呈現命名。
+### 讀取、快取與重讀
+
+Router 持有網址與搜尋參數。來源持有提交結果，Query 依身分、資源、資格世代與正規化條件共享讀取。切換或撤權時隔離舊查詢、延遲回應與暫態操作。錯誤、未知及截斷不可冒充已確認的空結果。
+
+| 使用場景 | 更新來源與生命週期 |
+| --- | --- |
+| [Repository View](../design/repository-reactive-views.md) | 經 [`useRepository()`](../../src/app/features/repository/use-repository.ts) 觀察單筆與分頁結果、執行命令。同批次內，每個查詢鍵只刷新一次。最後一位有效讀者離開後停止發起讀取。重驗失敗遮蔽舊資料與管理資格 |
+| 跨使用者的變更 | 重新進頁、回到前景、重連或手動更新時依當下授權讀回。靜置頁面不保證即時收到變更。庫內受保護內容的顯示期限見[實作路徑](../design/repository-reactive-views-paths.md#目前實作) |
+| [帳戶存取與個人成就](operations.md#firebase-用戶端協定) | 帳戶存取訊號只提示重新驗權。個人成就依讀者訂閱本人集合。兩者各有獨立用途，不得擴展成 Repository 的前端或服務端 `onSnapshot`、固定輪詢或反覆長輪詢 |
+
+載入成本依啟動、工作階段、路由與互動逐層核對。檢查實際載入的模組、位元組與查詢數，不能只看 chunk 數量。[TanStack 資料流](tanstack.md#原生資料流與生命週期) · [載入邊界](../../src/app/README.md#載入邊界)
+
+## Infrastructure 技術實作
+
+同一技術責任與生命週期可共用實作。技術模組驗證外部回應，依 Port 傳回結果，保留原始診斷並限制對外揭露。來源語意、拒絕條件與重送效果各自留在擁有者。
+
+| [技術位置](../../src/infrastructure/README.md#職責矩陣) | 接合方式 | 保持分離的責任 |
+| --- | --- | --- |
+| `http/` | 傳輸中介層、請求與回應處理 | URL 與協定映射歸 Routes，平台重試條件歸 Integration |
+| `persistence/` | 依資料所有者實作 Port，在授權的交易範圍內讀寫、轉換與持久化 | 不開放他域集合。集合歸屬以來源 `firestore-collections.json` 為準 |
+| `messaging/` | Event Bus 管事件紀錄、待送與確認，Command Bus 管既有工作協調與租約 | 事件的意義與訂閱端效果由來源、消費者分別決定 |
+| `execution/` | 只有 Bootstrap 服務端從 [`poll.server.ts`](../../src/infrastructure/execution/poll.server.ts) 注入具名工作與停止訊號，循序執行並排空當次工作 | 背景工作的排程不授權 UI 輪詢 |
+| `integrations/` | 封裝 SDK、平台協定、憑證、交易執行器與外部 I/O | 使用者資格、目標資源及業務政策留在用例 |
+
+### 外部 SDK 套件
+
+[瀏覽器入口](../../src/infrastructure/index.browser.ts)與[服務端入口](../../src/infrastructure/index.server.ts)依執行環境分流。既有窄入口及延遲載入用來保護啟動成本。Bootstrap 從服務端入口取得共用 Firestore、交易範圍與 Unit of Work。技術層內部直接依賴需要的實作，避免回匯聚合入口。
+
+| 執行位置 | 准入與限制 |
+| --- | --- |
+| 瀏覽器 | LINE MINI App 整合使用 `@line/liff`，Firebase Client 使用 Web SDK，地圖按需載入 Maps JavaScript API。設定限公開欄位。Rich Menu `grid.ts` 既有 Bot SDK 型別引用不得產生執行期載入 |
+| 服務端 | LINE Integration 使用 `@line/bot-sdk` 或具名 HTTP API，Telegram 使用 `grammy`，Firebase Admin 使用 `firebase-admin`。聯合身分另用 `google-auth-library` 與 `@vercel/oidc`。Persistence 與 Event Bus 按需使用 Firestore 技術型別與實作 |
+| 平台 HTTP | CWA、Maps REST、OpenAI 與部分 LINE 操作由對應 Integration 處理憑證、回應、逾時及可安全重試的條件 |
+
+瀏覽器不得載入服務端實作、Admin SDK、私密設定或憑證。LINE SDK 的直接引用限 LINE Integration，含型別、再匯出與延遲匯入。再以 Import Protection、正式 Bundle 和實際請求確認隔離。[平台能力與限制](../../src/infrastructure/integrations/README.md#能力矩陣)
 
 ## 執行流程
 
-以下箭頭表示執行期呼叫、回傳或事件投遞。先依操作選擇入口，再確認哪些步驟必須共同提交。
+選擇協作方式時，先決定目前操作能否在另一個效果尚未完成時回報成功。
 
-- **服務端讀寫**經 RPC 或 HTTP 進入具名用例。使用 Firebase Admin SDK 時，由來源 Context 判定業務授權。
-- **瀏覽器原生互動**依 [LIFF 流程](#liff-瀏覽器原生操作)執行。既有 Firestore、Storage 直連由 Firebase Security Rules 授權。同一動作若開放兩種入口，相同身分及資源狀態下的授權結果應一致。
-- **平台回呼**遵循各自的驗證及確認協定。LINE 依 [Webhook 接收流程](#line-webhook-接收)處理原始請求。
+| 所需結果 | 協作方式 | 失敗語意 |
+| --- | --- | --- |
+| 只需要來源定義的型別或純判定 | 使用已准入的純契約 | 不產生遠端呼叫，也不取得資料存取權 |
+| 立即取得其他來源的判定或操作結果 | [同步呼叫](#同步呼叫) | 依來源回傳的拒絕、衝突或未知結果決定是否繼續 |
+| 任一方失敗都不能留下另一方的異動 | [共同交易](#共同交易) | 共同提交或全部回滾。不可由前端依序送出兩個命令 |
+| 來源提交後由其他能力獨立反應 | [整合事件與可靠投遞](#整合事件與可靠投遞) | 來源事實保留，未完成的訂閱可重送 |
+| 使用者可分步完成並處理部分成功 | [UI Workflow](#職責與驗收矩陣) | 顯示各步驟的已確認結果，重讀後再決定重試 |
 
 ### 服務端 Query 與 Command
 
-圖示需要登入的操作。入口驗證輸入與身分，Bootstrap 綁定可信 Actor。用例按需讀取授權所需的來源事實，通過授權後才揭露資料或提交異動。
+傳輸入口依[操作契約](../../src/core/operation/README.md)驗證輸入並核對身分要求。匿名查詢只開放契約明示的公開範圍。
 
-```mermaid
-sequenceDiagram
-  participant U as 呼叫端
-  participant E as RPC / HTTP
-  participant B as Bootstrap
-  participant A as 來源用例
-  participant P as 注入的 Port 實作
-  U->>E: 輸入與身分憑證
-  E->>E: 驗證傳輸契約與身分
-  E->>B: 已驗證 Principal 與輸入
-  B->>A: Actor、輸入與依賴
-  opt 判定需要來源事實
-    A->>P: 讀取必要的資源、資格與版本
-    P-->>A: 當前事實
-  end
-  A->>A: 評估授權與領域規則
-  alt 授權拒絕
-    A-->>B: 拒絕操作，不提交所請求的異動或成功事件
-  else Query
-    opt 尚需取得資料
-      A->>P: 查詢可讀資料
-      P-->>A: 查詢結果
-    end
-    A-->>B: 可揭露的欄位與分頁
-  else Command
-    A->>P: 提交狀態、必要事件與待投遞紀錄
-    P-->>A: 提交結果或衝突
-    A-->>B: 命令結果
-  end
-  B-->>E: 用例結果
-  E-->>U: 驗證輸出並映射傳輸協定
-```
+Bootstrap 解析身分並綁定可信主體。會話不符、授權或狀態檢查失敗時，拒絕操作，不寫入異動或成功事件。Query 只回傳可揭露的結果與涵蓋範圍。Command 在提交前重驗資格與版本。傳輸入口驗證輸出並映射回應。
 
-入口驗證失敗即依協定拒絕。命令衝突時，依來源契約重讀狀態。以[具名邀請核銷](../../src/contexts/iam/model.md#邀請與核銷)為例，相同的 conflict 回應可能對應不同的邀請狀態。公開查詢沿用來源契約的匿名可見範圍。Command 若依賴可能變動的資格或版本，需在同一交易內完成必要的讀取、重驗及寫入。圖中的 Port 呼叫不代表各自獨立提交。
+`Principal` 代表服務端驗證的身分，`Actor` 描述用例中執行操作的主體及其代表關係。傳輸中的 `subject` 或 `expectedSubject` 只核對會話，不能指定可信身分。操作的 authentication metadata 描述入口要求，資源授權仍由來源判定。既有 Valibot Schema、Standard Schema 介面與相容回應格式依[操作指南](operations.md)維護。
 
-HTTP 方法、路徑與狀態保留在 Operation Contract 的 metadata。Valibot schema 同時支援 Standard Schema RPC 驗證及 HTTP 輸入輸出校驗。需要維持既有錯誤或 session envelope 的操作使用原 Valibot 解析。OpenAPI 消費者可從同一契約取得 HTTP 路徑、方法、成功狀態及 schema，既有不在契約清冊中的協定沿用原入口。身分來自服務端驗證的 UID。傳輸中的 `subject` 或 `expectedSubject` 保留原有的會話一致性檢查。
-
-需要可靠投遞的操作，驗收時應能觀察到交易回滾後來源寫入與投遞紀錄均未生效、提交後中斷可從待投遞紀錄接續、並發重送同一事件只提交一次本地效果。若外部已接受但回應遺失，重試須沿用接收端支援的冪等鍵，或先查明投遞結果。結果無法判定時保留待核對狀態。
+Query 不寫入業務事實。命令遇到衝突時依來源契約重讀，例如[邀請核銷](../../src/contexts/iam/model.md#邀請與核銷)有多種衝突狀態。逾時或回應遺失只表示結果未確認，需沿用意圖識別對帳，不能直接報成功或換新識別重送。
 
 ### Context A 與 Context B 執行流程
 
-依一致性需求選擇同步協作、共同交易或整合事件。以下以 A 表示呼叫者或發布者，B 表示能力提供者或事件消費者。
-
 #### 同步呼叫
 
-```mermaid
-sequenceDiagram
-  participant T as RPC / HTTP / Job / Event
-  participant O as Bootstrap
-  participant A as Context A Application
-  participant B as Context B 公開用例
-  participant S as B Persistence Port 實作
-  T->>O: 具名操作與可信執行上下文
-  O->>A: Actor、輸入、依賴與適用的交易範圍
-  A->>B: 經 A 的注入 Port 呼叫 B 的公開用例
-  B->>S: 按需讀取來源事實
-  S-->>B: 當前狀態
-  B->>B: 查核來源授權與不變量
-  opt 獲准且需要寫入
-    B->>S: 依來源政策提交
-    S-->>B: 提交結果
-  end
-  B-->>A: 經 Port 回傳公開契約結果
-  A->>A: 依 B 的結果與自身政策決定是否繼續
-  A-->>O: 業務結果
-  O-->>T: 執行結果
-```
+A 需要 B 的能力時，在 A 的 Port 表達需求。Bootstrap 注入 B 的公開用例或具名協作 Adapter。B 依自己的資格與政策回傳可揭露結果，A 再做自身判定。若決策取決於可變的來源資格或版本，提交時須在同一交易範圍重驗。同步等待本身不保證原子性。
 
 #### 共同交易
 
-當兩個 Context 必須共同維護一項不變量時，由 `bootstrap/dependencies/` 組裝共用的 `TransactionScope`。例如 Account 與 IAM 共同維護有效 Owner。下圖呈現兩個資料所有者共同提交的條件，個別同步查詢可依契約獨立執行。
+[專案草稿轉正](../../src/contexts/project/tests/integration/project-item/convert-draft-issue.test.ts)是同一意圖、兩個事實所有者的例子。由 [Feature](../../src/app/features/project/project-item/convert-draft-issue.tsx) 呼叫[具名 RPC](../../src/routes/functions/project/project-item/convert-draft-issue.functions.ts)，完成身分驗證與[靜態圖中的組裝](#context-內部依賴)後，交給同一次交易嘗試。
 
-```mermaid
-sequenceDiagram
-  participant T as 交易協調入口
-  participant A as Context A 用例與 Adapter
-  participant B as Context B 用例與 Adapter
-  participant F as Firestore
-  T->>F: 開始一次交易嘗試
-  T->>A: 在共同範圍讀取 A 的來源事實
-  A-->>T: A 的事實與政策判定
-  T->>B: 在共同範圍查核 B 的來源事實
-  B-->>T: B 的事實與政策判定
-  alt 任一必要條件不成立
-    T->>F: 中止，不提交異動
-  else 允許異動
-    T->>A: 透過 A 的 Adapter 登記必要寫入
-    T->>B: 透過 B 的 Adapter 登記必要寫入
-    T->>F: 原子提交
-    F-->>T: 成功或交易失敗
-  end
-```
+同一交易先核對歸屬、版本、草稿與既有收錄。若已轉正，核對原 Issue 和目的庫後回傳原結果或拒絕。若尚未轉正，Repository 先確認目的庫建立資格。建立 Issue、更新 Project Item 與建立連結必須共同提交或全部中止。
 
-實際讀取順序依用例決定，所有必要讀取先於寫入。任一步驟失敗都不得留下部分異動。交易重試須重新取得事實並判定，外部平台呼叫留在可重試的交易之外。
+每個一致性邊界只選一個交易執行器。Bootstrap 負責組裝，Infrastructure 執行交易，來源各自透過 Port 存取資料。所有必要讀取先於寫入。執行器重試時重新取得事實，保留原意圖。[TransactionScope](../../src/core/transaction/scope.ts) 只在當次嘗試有效。不得巢狀開交易、跨嘗試保留交易物件，或把外部平台副作用放在可重試回呼內。
 
-例如刪除帳戶時，Repository 與 Account 的 Adapter 先在同一交易內各自讀取待清理資料，再共同提交刪除。`bootstrap/operations/` 即使取得交易物件，也須透過資料所有者的 Adapter 存取集合及文件。
+新增或重構入口使用共用 Unit of Work。既有 Bootstrap 原生交易僅限[遷移基線](../../tests/architecture/bootstrap-transaction-baseline.json)，移除呼叫時同步縮減，不得擴張。跨 Firestore 與外部儲存的效果另訂完成與復原條件。
 
 #### 整合事件與可靠投遞
 
-以 Repository 事件為例，Bootstrap [註冊訂閱](../../src/bootstrap/events/repository-event-bus.server.ts)，[Event Bus](../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts) 依訂閱分別追蹤投遞進度。
+Domain Event 留在來源內部。其他能力需要獨立反應時，由發布者定義整合事件。[Bootstrap](../../src/bootstrap/events/repository-event-bus.server.ts)將訂閱接到具名處理者，[Event Bus](../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts)按訂閱追蹤進度。
 
-```mermaid
-sequenceDiagram
-  participant A as 來源用例
-  participant P as 來源持久化與事件 Port
-  participant D as Firestore
-  participant B as Event Bus
-  participant H as 訂閱用例與其 Adapter
-  A->>P: 來源狀態與整合事件
-  P->>D: 同交易寫入狀態、事件及各訂閱的待投遞紀錄
-  D-->>P: 提交成功
-  P-->>A: 來源操作已提交
-  Note over D,B: 提交後立即派送或由排程接續
-  B->>D: 交易內讀取待投遞紀錄與來源事件
-  D-->>B: 事件與處理進度
-  B->>H: 傳入事件與本次交易範圍
-  H->>H: 去重、授權及業務判定
-  alt 處理成功
-    H->>D: 在同一交易登記必要的本地效果
-    H-->>B: 完成或回傳下一頁游標
-    B->>D: 連同本地效果提交確認或進度
-    D-->>B: 提交成功才生效，否則保留原進度
-  else 處理失敗
-    H-->>B: 回報失敗
-    B->>D: 回滾本次處理，保留待投遞紀錄
-  end
-```
+來源在同一交易寫入狀態、事件與必要的待投遞紀錄。各訂閱另開交易，讀取事件與進度，去重並重驗資格。將本地效果或待派送工作與確認或下一頁游標一併提交。失敗時回滾該次處理，保留原進度。
 
-發布者持有事件契約，不匯入訂閱者。來源提交與訂閱處理分屬不同交易。若提交後中斷，Event Bus 依持久化紀錄恢復。訂閱者需要呼叫外部平台時，先登記可恢復的派送工作，再依平台協定執行與核對。
+來源失敗不能留下成功事件。來源已提交後，訂閱失敗不能撤銷來源事實。中斷後依待投遞紀錄恢復，同一訂閱並發重送不得重複提交本地效果。外部服務已接受但回應遺失時，依其協定沿用冪等鍵或核對結果，無法確定時保留待核對狀態。[重送驗收](../../tests/integration/retry-repository-events.test.ts)
 
-### LINE 服務端主動操作
+## LINE 整合與執行環境約束
 
-```mermaid
-sequenceDiagram
-  participant Entry as RPC / HTTP / 工作或事件入口
-  participant B as Bootstrap
-  participant C as Context Application
-  participant A as LINE Adapter (注入 Port)
-  participant L as LINE Platform
-  Entry->>B: 已驗證 Principal 或具名系統執行上下文與契約
-  B->>C: Actor、資料、注入 Port
-  C->>C: 授權及業務不變量
-  C->>A: 呼叫 Context-owned Port
-  A->>L: Bot SDK 或 HTTP API
-  L-->>A: 平台結果
-  A-->>C: 映射結果
-  C-->>B: 業務結果或待核對狀態
-  B-->>Entry: 依入口協定回傳結果
-```
-
-Push、Reply、Rich Menu、群組管理及 Service Message 等依業務用途進入對應 Context。即時 Reply 使用 Webhook 的回覆條件與 Reply Token；Push 使用通知資格、投遞紀錄及 API 支援的 retry key；Service Message 使用 MINI App 服務通知憑證及協定。分別記錄業務事件、即時回覆及主動派送結果，不套用同一重試政策；批次回覆失敗應可診斷且不阻斷其他可處理事件。不可回滾的外部副作用不得置於可能重試的 Firestore 交易 callback；需要可靠投遞時使用既有交易投遞紀錄與重試機制，依接收端支援的冪等鍵或結果核對策略處理不確定結果。
-
-### LINE 身分驗證
-
-沿用既有登入、註冊與 Session 協定。下圖以已註冊帳戶登入為例，分開說明外部身分交換、會話建立和後續資源授權。
-
-#### 交換 LINE 憑證
-
-```mermaid
-sequenceDiagram
-  participant U as Browser / LIFF
-  participant E as Token Exchange 入口與 Bootstrap
-  participant V as LINE 驗證 Adapter
-  participant A as Account Identity
-  participant F as Firebase Admin Adapter
-  U->>E: LINE ID Token
-  E->>E: 檢查請求來源與輸入
-  E->>V: 驗證憑證與允許的 Channel
-  V-->>E: 驗證結果
-  alt 憑證無效
-    E-->>U: 拒絕交換
-  else 身分已驗證
-    E->>A: 依已驗證身分解析帳戶映射
-    alt 無有效映射
-      A-->>E: 不核發憑證
-      E-->>U: 依既有協定回應
-    else 取得有效 UID
-      A->>F: 經注入的 Port 核發 Custom Token
-      F-->>A: Custom Token
-      A-->>E: 交換結果
-      E-->>U: Firebase Custom Token
-    end
-  end
-```
-
-#### 建立 Firebase Session
-
-```mermaid
-sequenceDiagram
-  participant U as Browser
-  participant C as Firebase Client
-  participant S as Session 入口與 Bootstrap
-  participant F as Firebase Admin Adapter
-  participant A as Account 資料 Adapter
-  U->>C: 使用 Custom Token 登入
-  C-->>U: Firebase ID Token
-  U->>S: 提交 Firebase ID Token
-  S->>S: 檢查請求來源與輸入
-  S->>F: 驗證 Firebase ID Token
-  F-->>S: 驗證結果
-  opt 憑證有效
-    S->>A: 依 UID 查核帳戶資料
-    A-->>S: 查核結果
-  end
-  alt 憑證與帳戶均有效
-    S->>F: 建立 Session Cookie
-    F-->>S: 核發結果
-    S-->>U: 核發成功才設定 Cookie
-  else 驗證未通過
-    S-->>U: 拒絕建立 Session
-  end
-```
-
-#### 後續資源授權
-
-瀏覽器經 [RPC 或 HTTP](#服務端-query-與-command) 提交資源操作。服務端驗證 Session 並取得可信 Principal，來源用例依 IAM 資格、當前資源狀態及領域政策判定。瀏覽器不直接呼叫 IAM 用例，也不載入 Firebase Admin。
-
-[Token Exchange](../../src/bootstrap/operations/line-identity/line-firebase-token.server.ts)、[Account Identity](../../src/bootstrap/operations/account/line-identity.server.ts) 與 [Firebase Session](../../src/bootstrap/operations/account/identity/firebase-session.server.ts) 分別處理憑證交換、帳戶映射與會話建立。Account 判定帳戶資格，Adapter 驗證及核發憑證，Bootstrap 負責組裝。不得把 Custom Token 當作 Firebase ID Token 或 Session Cookie。
-
-不得信任瀏覽器提供的 userId、Profile 或解碼後的 ID Token。服務端依登入協定驗證簽章或官方驗證結果、issuer、audience/channel ID、有效期及適用的 nonce/state/PKCE；未通過不得建立會話。既有 Firebase UID 不因登入入口改變而重新建立；跨 Channel 身分關聯須核對 Provider 歸屬及既有映射，不推定不同 Provider 的 userId 等價。保持現有登入及註冊流程、請求來源檢查、回應格式與 Session 撤銷政策。保留 MINI App 原始目的地，初始化及登入後依既有路由接續。
-
-### LIFF 瀏覽器原生操作
-
-```mermaid
-sequenceDiagram
-  participant F as App Feature
-  participant A as LINE Browser Adapter
-  participant S as LIFF SDK
-  participant L as LINE Client
-  F->>A: 發起平台操作
-  A->>S: 初始化、檢查環境與能力
-  S->>L: 執行原生互動
-  L-->>S: 結果或取消
-  S-->>A: 平台結果
-  A-->>F: 映射結果
-```
-
-QR Code、分享、開關視窗、永久連結、裝置環境及合法的 LIFF 訊息互動可直接使用公開 Browser Adapter，不經 Server Function、Server Route、Bootstrap 或 Context Application。依登入狀態、scope、LINE Client 與 API availability 判斷可用性，處理取消、拒絕與不支援。若結果需要保存或變更業務狀態，另發起具名服務端操作；瀏覽器回報不可作為可信授權或業務完成證據。GPS、相機等 Web API 不等同 LINE SDK。
-
-### LINE Webhook 接收
-
-```mermaid
-sequenceDiagram
-  participant L as LINE Platform
-  participant R as Server Route
-  participant B as Bootstrap
-  participant W as Webhook Adapter
-  participant C as 用例與持久化 Port
-  L->>R: HTTP Request
-  R->>B: 原始 Request
-  B->>W: 原始 body 與 Signature
-  W->>W: 驗簽，成功後才解析
-  alt 驗簽或解析失敗
-    W-->>B: 拒絕，不分派
-  else 合法批次
-    loop 依 M03 順序處理，必要步驟失敗即停止
-      W->>C: 經注入回呼處理當前階段
-      C-->>W: 階段結果或錯誤
-    end
-    alt 必要步驟完成
-      W-->>B: 可確認接收
-    else 必要步驟失敗
-      W-->>B: 回報失敗，重送時依紀錄接續
-    end
-  end
-  B-->>R: 處理結果或錯誤
-  R-->>L: 依協定確認或回報失敗
-```
-
-[Bootstrap](../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) 將具名處理回呼注入接收器。接收器先提交離群，再選取事件、持久化需排隊的工作、收集對話來源並處理即時群組識別，之後才處理附件與其餘事件。已提交的工作與尚未完成的對話處理分別追蹤。單一即時回覆失敗依回覆協定記錄，不阻斷其他可處理事件。
-
-Webhook 為 Inbound Adapter。使用原始 request body 與服務端 Channel Secret 驗證簽章，驗簽前不得分派事件；不得以重新序列化的 JSON 取代原始 body。驗簽成功不等同使用者取得業務操作權限。依事件來源、群組治理契約及來源 Context 政策決定處理方式。依目的地與 webhookEventId 等穩定 LINE 事件識別組合去重（以實際事件契約為準），處理重送、並發、未知事件與提交失敗；接收確認須與可靠接收策略一致，不因回應成功而遺失尚未持久化的必要工作。
-
-#### M03 批次處理的提交順序
-
-[接收器](../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts)允許同批事件分次提交。[Webhook 整合測試](../../tests/integration/webhook.test.ts)涵蓋以下三種情境。
-
-| 失敗情境 | 提交與重送條件 |
-| --- | --- |
-| A 群離群，B 群附件處理失敗 | 驗簽成功後先提交 A 群離群。即使 B 群失敗或整批重送，A 群的離群時間仍保留。錯誤簽章不會寫入離群紀錄。 |
-| `lineJobs` 已提交，Conversation 隨後失敗 | 工作留在原處。重送同一事件時 Conversation 再次執行，工作 ID 與數量維持第一次提交的結果。 |
-| 群組識別指令與另一群附件同批抵達 | 依序完成來源收集、群組識別、附件解析。解析失敗前已完成識別，重送後仍只有一筆查核紀錄。 |
+LINE 提供身分、互動及訊息協定。Account 擁有帳戶映射，IAM 評估資格，各來源用例決定業務效果。平台目錄不產生新的 Context。沿用具名 Integration，不建立轉送所有 SDK 方法的通用服務。
 
 ### LINE 能力族群與路徑分類
 
-下表為能力族群的目標路徑及建議責任，不表示全部已實作。具體方法、權限、平台限制及覆蓋率以 [LINE 整合清冊](../../src/infrastructure/integrations/line/README.md) 與 [LINE 開發指引](line.md) 為準。
+| 使用者意圖或外部輸入 | 接合點 | 成功能證明什麼 |
+| --- | --- | --- |
+| LIFF 初始化、分享、掃碼、開窗與永久連結 | Feature 使用 Browser Adapter | 裝置或平台回報操作結果 |
+| 登入、註冊與會話 | Token 交換、Account 映射、Firebase Auth 與 Session | 取得已驗證身分，仍需依資源授權 |
+| Webhook 事件與附件 | HTTP 入口、Bootstrap、LINE 接收器與具名處理回呼 | 依協定完成必要接收步驟，後續工作可能仍待處理 |
+| Reply、Push、群組通知與選單操作 | 來源用例或具名平台操作使用服務端 Adapter | 依平台協定判定接受、拒絕或待核對。接受不保證送達 |
 
-| 能力                                                                                                                               | 執行路徑                                  | 業務所有者或消費者                                 |
-| ---------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- | -------------------------------------------------- |
-| Reply、Push、Multicast、Narrowcast、Broadcast、載入動畫、已讀                                                                      | Server                                    | 來源用例與 LINE Adapter                 |
-| Text、Sticker、Image、Video、Audio、Location、Flex、Template、Quick Reply、Imagemap 與 Actions                                     | Server 或 LIFF 原生（依 API）             | 訊息來源 Context / Feature                         |
-| 訊息附件、內容預覽、訊息格式驗證                                                                                                   | Server                                    | Integration 或實際消費 Context                     |
-| Webhook Message、Unsend、Follow、Unfollow、Join、Leave、Member Joined/Left、Postback、Video Play Complete、Beacon、Account Link 等 | Inbound                                   | Integration，依事件契約分派                        |
-| User Profile、Friendship、好友清單                                                                                                 | Server / Browser（依 API）                | Account / Integration                              |
-| Group、Room、成員摘要與管理                                                                                                        | Server                                    | Integration                                        |
-| Rich Menu、圖片、Alias、使用者綁定                                                                                                 | Server；編輯 UI 在 Feature                | Integration                                        |
-| Audience、Insight、Quota、Bot 資料、Webhook Endpoint 管理                                                                          | Server                                    | 實際消費 Context；純平台配置由 Infrastructure 管理 |
-| Channel Access Token 管理                                                                                                          | Server                                    | Infrastructure，憑證不進入 Browser                 |
-| LINE Login、OAuth/OIDC、ID Token、Account Link、Firebase 身分映射                                                                  | Browser + Server / Inbound（依協定）      | Account；IAM 管理授權                              |
-| LIFF init、ready、環境、版本、語言、Context、能力檢查、登入狀態、scope 與 permission                                               | Browser                                   | 公開 Browser Adapter / 消費 Feature                |
-| LIFF getProfile、getFriendship、Token 取得                                                                                         | Browser；可信身分須 Server 驗證           | Account / Integration                              |
-| LIFF sendMessages、shareTargetPicker、scanCodeV2、openWindow、closeWindow、permanentLink、捷徑、Plugin                             | Browser                                   | 消費 Feature                                       |
-| MINI App Service Message、Service Notification Token                                                                               | Server；必要 Token 取得依官方流程         | 依啟用用例決定，見整合能力矩陣                     |
-| MINI App 同意、探索、認證、平台限定功能                                                                                            | Browser / 平台配置 / Server（依官方協定） | 實際消費 Feature / Context                         |
-| GPS、相機、檔案、Clipboard 等 Web API                                                                                              | Browser（非 LINE SDK）                    | 實際消費 Feature / Context                         |
+平台支援、應用已接線、行為已測試、真實平台已驗收分別記錄。完整方法與適用條件由 [LINE 能力矩陣](../../src/infrastructure/integrations/line/README.md#能力限制與實作矩陣)維護。Service Message 有獨立的 Token 與額度協定，目前沒有正式派送入口。Rich Menu 的正式發布需另行授權。
 
-### 機械化驗收規則
+### LINE 身分驗證
 
-以下規則沿用既有 `pnpm check:architecture`、正式 Build、適用 Runtime 測試及必要回歸；不得將文件新增視為檢查已實作或測試已通過。
+| 階段 | 可信輸入與判定 | 輸出與拒絕 |
+| --- | --- | --- |
+| [交換 LINE 憑證](../../src/bootstrap/operations/line-identity/line-firebase-token.server.ts) | 服務端檢查來源、方法、輸入並驗證 LINE ID Token。依協定核對簽章或官方驗證結果、issuer、audience、Channel、期限及適用的 nonce、state、PKCE | 依[帳戶映射](../../src/bootstrap/operations/account/line-identity.server.ts)找 UID，符合登入或註冊條件才核發 Firebase Custom Token |
+| [建立 Firebase Session](../../src/bootstrap/operations/account/identity/firebase-session.server.ts) | 瀏覽器以 Custom Token 登入 Firebase，取得 Firebase ID Token 後交由服務端核對來源、憑證及帳戶存在性 | 成功才設定 Session Cookie。三種憑證不可互換 |
+| 後續資源授權 | 服務端驗證 Session 及帳戶，建立可信 Principal。來源按 Actor、資源、操作與目前狀態判定 | 只交付獲准的結果。保留既有撤銷、拒絕回應與登入後返回原目的地的行為 |
 
-| 規則                   | 驗收方式與通過條件                                                                                                                      |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| SDK Ownership          | AST 掃描正式程式的靜態、型別、再匯出及可解析動態匯入；LINE SDK 僅由 LINE Integration 直接匯入；測試替身另行明確限定。                   |
-| Dependency Inversion   | AST 檢查 Context 不依賴 LINE Infrastructure、Adapter 使用公開 Port；來源審查及行為測試驗證 Bootstrap 只組裝而不持有業務政策。           |
-| Cross-context Boundary | AST 核對跨域匯入白名單、指定消費者、轉匯出與循環；同步用例、跨域授權、事件訂閱、重送及交易回滾另以 Runtime 測試驗證。                   |
-| Runtime Isolation      | Import Protection、AST 與正式 Browser Bundle 驗證瀏覽器不可達 Server Adapter。                                                          |
-| Secret Isolation       | 檢查 Browser Bundle、公開環境欄位與傳輸輸出不含 Channel Secret、服務端 Channel Access Token 或 Admin 憑證；測試不得輸出真實憑證。       |
-| Business Authorization | 正式操作入口的允許、拒絕與資源狀態測試；RPC/HTTP 共用用例政策，受控 Firebase 直連若存在同一操作則驗證授權、資料不變量及狀態轉移等價性。 |
-| Webhook Verification   | 原始 body 正確簽章可分派；缺少或錯誤簽章、變造 body 不得執行用例或寫入。                                                                |
-| Identity Verification  | 無效、過期、錯誤 audience 或不符合協定的憑證不得建立 Session；有效既有帳戶登入保持 UID，測試跨 Provider 不誤合併。                      |
-| Idempotency            | 重複及並發事件、交易回滾、提交後中斷、外部回應遺失測試；同一事件不得重複提交本地業務效果。                                              |
-| Contract Consistency   | 操作清冊核對 RPC/HTTP 共用契約及輸入輸出驗證；Webhook 保留平台原生協定。                                                                |
-| Core Isolation         | AST 檢查 Core 不匯入 LINE SDK / Integration；來源檢查 Core 不承擔具體平台政策。                                                         |
-| Browser Capability     | LIFF mock 與瀏覽器測試環境、權限、取消、不支援及失敗；純原生互動不產生不必要的業務 RPC。                                                |
-| Real LINE Acceptance   | 在受控測試 Channel 與實際 LINE Client 驗證適用能力；模擬測試不能替代真實平台驗收。                                                      |
+不得採信瀏覽器提供的 userId、Profile 或未驗證的 Token 內容。跨 Channel 須核對 Provider 與既有綁定，不推定不同 Provider 的使用者等價，也不得因切換登入入口重新建立既有 UID。
 
-依能力建立 SDK → Adapter → Context/Feature → 正式入口 → 驗收案例的可追溯清冊，區分未接入、已接入、已消費、已測試及真實平台已驗收；不為追求 SDK 全覆蓋而新增無實際需求的 Adapter。
+### LIFF 瀏覽器原生操作
 
-## Runtime 與驗收
+純原生互動由 Feature 經公開 Browser Adapter 使用 LIFF，依登入狀態、scope、Client、版本和能力可用性區分取消、拒絕與不支援。GPS、相機等另依 Web API 處理。需要保存事實時另發具名服務端操作，不以裝置回報作為授權或提交證明。
 
-- [Vite 設定](../../vite.config.ts) 以 Virtual File Routes 宣告頁面，將 `routes/api` 掛載至 `/api`，以 `^handlers$` 排除處理程式目錄。`pnpm build` 生成 `src/routeTree.gen.ts`。Import Protection 採 `error` 模式，RPC 套用 CSRF request middleware。
-- 正式環境由 `migratedServerFunctionId` 保留已發布的 RPC 識別碼，避免檔案移動影響既有客戶端。開發環境沿用 Start 的編碼。
-- 根層及 src 指引維護共同決策；目錄只在有獨有約束時加入指引。業務使命及術語依來源章程與詞彙，一致性與操作驗收依各域模型及 Port。由[全域文件矩陣](../../src/contexts/README.md#領域文件閱讀索引)進入。
-- App 與 Routes 透過各 Context 的具名客戶端或傳輸契約取用模型。跨域 index 的直接消費者逐一登記於 [Context Mapping](../../src/contexts/context-mapping.json)。
-- LINE SDK 的直接引用（含型別與轉匯出）由 LINE Integration 擁有。Account 判定主綁定與替代入口的 UID 能否識別同一帳戶，Firestore Adapter 在原交易讀取及提交。
-- 全域資源讀取依 [Core 契約所有權](../../src/core/README.md#全域資源契約所有權) 與 [Resource Relationship](../../src/contexts/domain-map.md#resource-relationship) 安置。帳戶目錄和 Repository 收件匣透過 Bootstrap 注入的來源公開契約讀取；來源負責當前資格及原始事實。組織洞察沿用 Repository 與 Project 的授權清單。衍生索引由消費者透過出站 Adapter 管理，啟用依[全域資源驗收矩陣](../design/global-resource-views.md#6-驗收矩陣)。
-- Core 的外部匯入只允許既有 `resource/input.ts` 的 Valibot 純驗證。正式 Operation 契約只使用 Standard Schema 的共通形狀，傳輸 Adapter 執行解析。新增准入同時更新 Core 文件、AST 檢查及相應反例。
-- `pnpm check:architecture` 驗證目錄結構、指令鏈容量與引用路徑、框架與 Bootstrap 入口、AST 匯入、循環、執行環境及 Firestore 所有權，並比對操作契約清冊。依 [AST 生成前置條件](ast.md) 執行 `node tests/architecture/architecture.ts --view` 產生可比對的有向 JSON。
-- 依影響範圍選擇獨立驗收能力；完整回歸依 CI 或明確要求執行。驗收範圍與順序見 [pnpm 指南](pnpm.md#分階段與並行驗收)。檢查外部 HTTP 契約時從 [API 路由清冊](../../src/routes/api/README.md) 反查已登記入口。
+既有 Firebase 直連只限已登記的能力及 Security Rules 允許的範圍。Firebase Admin 路徑由服務端驗權。相同操作若有兩種入口，須驗證同一身分與資源狀態下的授權與不變量一致。
 
-`../../src/AGENTS.md` · [操作清冊](operations.md) · [架構檢查](../../tests/architecture/architecture.ts) · [TanStack 版本與驗收](tanstack.md)
+### LINE 服務端主動操作
 
-群組訊息收集能力的依賴、集合歸屬與驗收條件由[群組訊息治理契約](../design/line-group-message-policy.md#驗收)定義。交付該能力時，架構檢查與隔離環境的生命週期驗收須一併納入。
+來源用例透過注入的 Port 使用服務端 Adapter。即時 Reply 受回覆條件及 Reply Token 約束，單筆回覆失敗需可診斷且不阻斷其餘可處理事件。主動 Push 需查通知資格及投遞紀錄，依 API 支援沿用 Retry Key。平台設定與憑證管理留在 Integration，僅依已啟用入口執行。[LINE 開發指南](line.md)
+
+### LINE Webhook 接收
+
+[Bootstrap](../../src/bootstrap/operations/line-messaging/line-webhook.server.ts)把具名處理回呼傳給[接收器](../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts)。接收器可在執行時呼叫這些回呼，原始碼不反向匯入 Bootstrap。
+
+接收器限制請求大小，先驗簽再解析。驗簽或初始解析失敗時拒絕分派。合法批次依下列順序處理，必要步驟失敗即停止並回報。
+
+[簽章驗證](../../src/infrastructure/integrations/line/messaging/webhook/signed-body.server.ts)使用原始本文，不能用重新序列化的 JSON 取代。事件仍須依來源、群組治理與業務政策驗權。依實際契約以目的地、`webhookEventId` 等穩定識別處理重送與並發。未知事件按協定處理，不得在必要工作持久化前確認成功。
+
+#### M03 批次處理的提交順序
+
+一批請求可有多個提交點。先提交離群，再選取事件、持久化待排工作、收集對話來源、處理即時群組識別，最後處理附件等後續工作與其餘事件。[Webhook 整合案例](../../tests/integration/webhook.test.ts)核對以下失敗邊界。
+
+| 同批情境 | 可觀測結果 |
+| --- | --- |
+| A 群離群，B 群附件失敗 | 已提交的離群時間在失敗與重送後仍保留。錯誤簽章不得寫入離群紀錄 |
+| `lineJobs` 已提交，Conversation 隨後失敗 | 重送會再處理對話，既有工作 ID 與數量不變 |
+| 群組識別與其他群附件同批 | 先完成來源收集與識別再解析附件。附件失敗後重送仍只留一筆查核紀錄 |
+
+群聊收集用途、保存義務與生命週期另依[群組訊息治理契約](../design/line-group-message-policy.md#驗收)與來源章程驗證。
 
 ## 變更與驗收
 
-權責切換須維持來源業務契約。依變更範圍選用 `pnpm check:architecture`、`pnpm typecheck`、來源用例、Emulator 或瀏覽器案例，保存操作、交易與依賴行為的驗收證據。
+先找一個必須成功的情境和一個必須拒絕的反例，再選能判別兩者的最小驗收範圍。文件描述規範，測試結果與提交證據留在 Git 或 CI。不得以現有違規放寬規則，或把目標配置當作已完成的接線。
 
-## Runtime 協作與領域邊界複核
+### 機械化驗收規則
 
-靜態無環僅能證明 import 方向；實際使用的來源 Port、交易與事件訂閱必須另外驗證。跨域協作清冊、現況複核與[待驗證優先序](../../src/contexts/domain-map.md#待驗證優先序)見 [Domain Map](../../src/contexts/domain-map.md#邊界複核)。交易與訂閱接線見 [Bootstrap](../../src/bootstrap/README.md)。
+| 要證明的事 | 驗收入口與通過條件 |
+| --- | --- |
+| 依賴方向與公開入口 | `pnpm check:dependencies` 檢查模組方向、可用入口與循環。改規則時在[邊界案例](../../tests/architecture/boundaries.test.mjs)加入允許及拒絕的最小例 |
+| 契約與所有權 | `pnpm check:architecture` 檢查指令鏈、模組解析、SDK、載入邊界、交易、集合所有權及跨域登記，並執行 `check:contracts`。移除一條匯入後不可留下未使用登記 |
+| 操作相容性 | 核對 Operation ID、傳輸驗證與輸出映射。HTTP 變更另跑 `pnpm check:api-docs` 並核對 [API 清冊](../../src/routes/api/README.md)。平台協定依原入口驗證 |
+| 型別與瀏覽器隔離 | 型別變更跑 `pnpm typecheck`。載入邊界變更以 `pnpm build`、`pnpm check:bundle`、`pnpm check:build-smoke` 與實際瀏覽器請求驗證。確認私密設定、SDK 與特權模組未進入客戶端 |
+
+從同一工作樹重建有向圖時，在專案根目錄執行以下命令。`--view` 會先驗證再輸出 JSON，不另建准入表。
+
+```bash
+pnpm i18n:compile
+node tests/architecture/architecture.ts --view
+```
+
+從 `dependencies` 的 `source`、`target`、`kind`、`typeOnly` 與 `line` 找匯入位置。只取兩端都在 `src/contexts/` 且分屬不同 Context 的邊，先按「消費檔案、目標 Context」與登記雙向比對，再按「消費 Context、目標 Context」去重，就得到[跨域圖](#context-內部構件與跨域協作)。`collections` 另列集合所有者。原始引用筆數、唯一模組對與跨域方向是三種不同計量。[AST 檢查範圍](ast.md) · [有向圖比對](graphify.md#有向業務架構視圖)
+
+### Runtime 協作與領域邊界複核
+
+| 風險 | 在正式入口觀察的結果 |
+| --- | --- |
+| 身分與授權 | 無效、過期、錯誤受眾或跨 Provider 誤配不得建立會話。核對正常、撤權、移轉與延遲回應，確認無未授權欄位、計數或匯出 |
+| 交易與重送 | 檢查雙端資格、並發衝突、拒絕後持久狀態、提交後中斷與同意圖重送。確認無部分寫入、假成功事件或重複本地效果 |
+| 畫面與讀取成本 | 直連、重載、返回、回焦、重連與切換身分後核對可見內容及實際請求。成本判斷另依[全域讀取驗收](../design/global-resource-views.md#6-驗收矩陣) |
+| 外部平台 | 驗證缺簽、錯簽、本文變造、並發、重送與外部結果未知。LIFF 模擬器覆蓋環境、取消及拒絕，真實能力另在受控 Channel 與實機驗收 |
+
+權責移轉前，依[邊界複核](../../src/contexts/domain-map.md#邊界複核)確認新舊所有者、現有消費者、資料保存、相容契約與切換條件。更新受影響的來源章程、Port、接線與依賴登記，驗證拒絕與重送後再移除舊路徑。未決事項留在[待驗證優先序](../../src/contexts/domain-map.md#待驗證優先序)。驗收選擇與完整回歸時機依 [pnpm 指南](pnpm.md#分階段與並行驗收)。

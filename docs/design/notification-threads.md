@@ -1,5 +1,7 @@
 # 資源協作收件匣
 
+[現行架構 · Context 內部構件與跨域協作](../development/architecture.md#context-內部構件與跨域協作)
+
 Repository 擁有 Issue、Pull Request、Discussion 及其已提交的協作事件。Repository 收件匣以接收者、Repository ID、來源種類與穩定資源 ID 識別 Thread；Issue 保留原識別。Recipient 是 Firebase UID。訂閱描述未來事件的接收資格，Saved 表示接收者已儲存該通知串。LINE 群組派送與個人收件匣各有自己的生命週期。
 
 | 輸入                           | 可觀察結果                                                   |

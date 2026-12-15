@@ -1,5 +1,7 @@
 # 平台與外部能力
 
+[現行架構 · 外部 SDK 套件](../../../docs/development/architecture.md#外部-sdk-套件)
+
 Firebase 的 Web SDK、部署及模擬器歸屬見 [Firebase 整合](firebase/README.md)；伺服器特權能力見 [Firebase Admin](firebase-admin/README.md)。
 
 定位工具直接使用瀏覽器 Geolocation API。[定位工具](../../app/features/tools/geolocation/index.ts)

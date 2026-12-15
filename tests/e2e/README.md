@@ -1,5 +1,7 @@
 # End-to-End Verification
 
+[現行架構 · 變更與驗收](../../docs/development/architecture.md#變更與驗收)
+
 只在跨系統關鍵旅程需要完整接線時使用端到端驗收；來源規則、交易與契約應優先由較低成本且充分的測試證明。
 
 | 案例                                                                                                   | 驗收旅程                                                 |

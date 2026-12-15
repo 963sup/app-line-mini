@@ -1,5 +1,7 @@
 # Feedback：共用操作回饋
 
+[現行架構 · 職責與驗收矩陣](../../../docs/development/architecture.md#職責與驗收矩陣)
+
 本目錄承擔呈現層共用的操作回饋、錯誤呈現、通知提示及其呈現規則，不持有業務狀態。適用規則見 [AGENTS.md](AGENTS.md)，上層分工見 [App 職責矩陣](../README.md#職責矩陣)。
 
 ## 責任邊界

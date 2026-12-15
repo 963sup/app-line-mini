@@ -1,5 +1,7 @@
 # Codex 專案設定
 
+[現行架構 · 整體依賴圖](../docs/development/architecture.md#整體依賴圖)
+
 [config.toml](config.toml) 配置共用的 Codex 功能、MCP server 與工具範圍。個人憑證由執行環境注入，修改設定時查[官方參考與 schema](../docs/development/openai-docs.md)。服務是否可用以目標環境實際連線與授權為準。
 
 | 需求                               | 入口                                                                                                                       |

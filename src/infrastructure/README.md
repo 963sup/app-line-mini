@@ -4,7 +4,11 @@
 
 ## Firestore 公開入口
 
-Bootstrap 從 [index.server.ts](index.server.ts) 取得共用 Firestore 實例、交易範圍與 Unit of Work。既有原生交易接線仍受遷移基線限制。[index.browser.ts](index.browser.ts) 保留即時集合的具名 API；既有三個即時集合使用端直接匯入所需 Firestore 實作，避免聚合入口破壞 Auth 延遲載入。僅讀快照、延遲載入 Auth 和獨立 Worker 的使用端仍按需載入。兩個入口只具名再匯出，內部 Adapter 直接依賴實作。七個平台的公開能力亦依執行環境收斂至此兩個入口。
+Bootstrap 從 [index.server.ts](index.server.ts) 取得共用 Firestore 實例、交易範圍與 Unit of Work。既有原生交易接線仍受遷移基線限制。
+
+[index.browser.ts](index.browser.ts) 提供即時集合的具名 API。[個人成就](../app/features/account/achievement/achievements.tsx)按需訂閱本人集合，[帳戶存取訊號](../app/features/account/directory/account-access-signal.ts)只提示重新驗權。兩者直接使用所需的 Firestore 入口，保留 Auth 延遲載入。[Repository 視圖](../../docs/design/repository-reactive-views.md)依具名操作重讀。
+
+七個平台的公開能力依執行環境分到這兩個入口。入口只具名再匯出，內部 Adapter 直接依賴實作。唯讀快照、Auth 和獨立 Worker 按需載入。
 
 ## 職責矩陣
 
@@ -21,7 +25,7 @@ Bootstrap 從 [index.server.ts](index.server.ts) 取得共用 Firestore 實例�
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從資料所有者的公開 Port 追到 Persistence Adapter 與 Bootstrap 接線。平台消費端從 [整合能力矩陣](integrations/README.md#能力矩陣) 找具名入口。
+依 [跨邊界依賴矩陣](../../docs/development/architecture.md#跨邊界依賴矩陣)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從資料所有者的公開 Port 追到 Persistence Adapter 與 Bootstrap 接線。平台消費端從 [整合能力矩陣](integrations/README.md#能力矩陣) 找具名入口。
 
 ## 內部構件分類
 

@@ -1,5 +1,7 @@
 # Repository 響應式視圖公理與驗收
 
+[現行架構 · 讀取、快取與重讀](../development/architecture.md#讀取快取與重讀)
+
 **v2 · 已採用的設計約束**　[設計與結果契約](repository-reactive-views.md) · [路徑](repository-reactive-views-paths.md)
 
 每條公理都對其合法輸入與可證明的資料範圍成立。下表把公理轉成可觀測的行為。合成範例只用於驗證設計，不設定任何真實業務的刪除、保存或讀權政策。
@@ -84,31 +86,9 @@
 
 原型只能證明選定輸入及依賴下的可觀測行為。成本、IAM、瀏覽器競爭、來源交易與正式平台需各自驗證。
 
-## 實作驗證紀錄
+## 回歸驗收
 
-以 `0a0fc36edd132ac26775385311a279b216a7fb89` 的工作樹為基底。隔離測試使用本次的 [sync.ts](../../src/app/features/repository/sync.ts)、[timeline.ts](../../src/app/features/repository/views/timeline.ts) 與 [policy.ts](../../src/app/features/repository/sources/policy.ts)，搭配 TanStack Query 5.108.4、Oracles 0.0.7、Vitest 4.1.12、seed 42、單一 context。
-
-| 驗證 | 刻意製造的反例與模型 | 結果 |
-| --- | --- | --- |
-| V1 與讀取競爭 | 同鍵兩次 close 通知，原先查詢兩次。另驗證冷啟取消、不同批次、替換查詢、精確鍵與整組期間 | V1 480 組符合預期，同批改為一次。同步模組 34 個變異全數被檢出 |
-| 時間軸 | 重送同一事實且欄位次序不同，原先誤判衝突。保留內容、作者與時間，異內容同識別必須拒絕 | 重送收斂，衝突拒絕。時間軸模組 35 個變異全數被檢出 |
-| 需求與揭露 | 0 至 2 位停用讀者、1 至 3 位有效讀者、1 至 3 次進頁，交叉成功與拒絕。另驗三位讀者的啟用組合和失效狀態。先檢查重試政策以攔截無限重試變異 | 54 組進頁歷程、16 組政策組合及 4 項校準與檢查通過，14 個變異全數被檢出 |
-| Firebase Emulator | 上限與上限加一、退役路徑、來源移轉、協作者資格及撤權 | 以實際交易與 Rules 測試，超限不得取得假完整結果 |
-| 瀏覽器 | 停滯 Listen，重新進頁，前景事件，手動重讀，多位讀者，留言確認後重載 | 以已提交的時間軸列為準，排除文字輸入與 Markdown 草稿預覽 |
-
-固定回歸測試見 [Repository View](../../tests/repository-views.test.ts)、[作用域](../../tests/workspace-query-scopes.test.ts) 與 [Emulator](../../tests/integration/repository-change-signal.test.ts)。變異數只描述三個受測模組。未量測正式資料量、跨區網路延遲與帳單。上方 V2 至 V4 是設計向量，未將其原型結果計入此批應用測試。
-
-### 合成負載觀測
-
-在 Firebase Emulator 單獨開啟 [全域資源基準](../../tests/integration/global-resource-baseline.test.ts) 的 `GLOBAL_RESOURCE_BASELINE=1`。測資含三個組織，各 100 個儲存庫。首次只量一次，重讀各 12 輪。文件數為測試攔截到的單輪最大文件數，含授權及關聯查詢。P95 是伺服器端函式時間。
-
-| 全域結果 | 首次 ms | 重讀 P50 / P95 ms | 最大文件數 | 回傳列數 |
-| --- | ---: | ---: | ---: | ---: |
-| 儲存庫 | 122 | 14 / 20 | 29 | 20 |
-| 稀疏授權儲存庫 | 27 | 9 / 10 | 11 | 10 |
-| 指派給我的 Issue | 98 | 60 / 65 | 32 | 2 |
-| 討論 | 89 | 53 / 60 | 31 | 1 |
-| 儲存的 Issue 篩選 | 78 | 48 / 52 | 37 | 14 |
-| 收件匣 | 44 | 19 / 22 | 135 | 40 |
-
-撤權後，稀疏授權目錄與儲存的 Issue 篩選各讀 1 份文件、回傳 0 列。全域 Issue 與討論搜尋仍有跨庫授權和來源查詢成本。這些數字不代表前端渲染、Firestore 計費或正式環境效能。Emulator 未提供 Query Explain。未做改版前後的正式流量比較。
+- [讀取與時間軸](../../tests/repository-views.test.ts)驗證同批同鍵只讀一次、後續批次仍可失效。重送相同事實時忽略欄位順序，同識別但內容不同須拒絕。
+- [作用域](../../tests/workspace-query-scopes.test.ts)與[讀取政策](../../src/app/features/repository/sources/policy.ts)須涵蓋多位讀者啟停、撤權、重讀失敗與有限重試。瀏覽器另驗證重新進頁、回到前景、手動重讀及留言確認後重載，只計已提交的時間軸列。
+- [Emulator](../../tests/integration/repository-change-signal.test.ts)驗證退役訊號文件不可讀，以及達到上限和超出一筆時的完整性。超限不得把截斷結果當作完整集合。
+- [全域資源基準](../../tests/integration/global-resource-baseline.test.ts)依[讀取成本與上線驗收](global-resource-views.md#ab-讀取成本與上線驗收)重測。分開記錄合成負載與正式環境證據。

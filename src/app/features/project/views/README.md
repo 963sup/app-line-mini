@@ -1,5 +1,7 @@
 # Project 視圖
 
+[現行架構 · 讀取、快取與重讀](../../../../../docs/development/architecture.md#讀取快取與重讀)
+
 依 [GitHub 的視圖版型設計](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/changing-the-layout-of-a-view)，Table、Board 與 Roadmap 消費同一組已授權 Project Item。專案正式頁和 Tools 的已儲存視圖共用 \`ProjectSavedView\`；\`selectProjectItems\` 統一標題篩選、來源順序和同名項目 ID 排序，不新增資料來源或欄位副本。
 
 ## Table

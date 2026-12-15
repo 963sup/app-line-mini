@@ -90,7 +90,7 @@
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從下方公開入口識別各類消費者。核對某筆跨域靜態匯入時，以 [直接匯入登記](context-mapping.json) 定位消費檔案與來源契約。要求執行期注入或訂閱時，循 [具名跨域契約](#具名跨域契約) 找 Bootstrap 接線。Context 內部構件的安置另見 [Context 結構指南](../../docs/development/context-structure.md)。
+依 [跨邊界依賴矩陣](../../docs/development/architecture.md#跨邊界依賴矩陣)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從下方公開入口識別各類消費者。核對某筆跨域靜態匯入時，以 [直接匯入登記](context-mapping.json) 定位消費檔案與來源契約。要求執行期注入或訂閱時，循 [具名跨域契約](#具名跨域契約) 找 Bootstrap 接線。Context 內部構件的安置另見 [Context 結構指南](../../docs/development/context-structure.md)。
 
 ## 內部構件分類
 
@@ -132,16 +132,16 @@ flowchart TD
 
 ## 公開入口
 
-| 公開面                   | 指定消費者                                       |
-| ------------------------ | ------------------------------------------------ |
-| contracts/index.ts       | 其他 Context，依具名跨域關係                     |
-| contracts/client.ts      | App / Browser 及必要傳輸映射                     |
-| contracts/application.ts | Bootstrap 的具名用例組裝                         |
-| contracts/persistence.ts | Infrastructure 及 Bootstrap 所需 Port 與資料協定 |
-| contracts/operations/    | HTTP / RPC 入站 Adapter                          |
-| 其他具名契約             | 現行規範指定的消費者                             |
+| 公開面                   | 指定消費者                                                         |
+| ------------------------ | ------------------------------------------------------------------ |
+| contracts/index.ts       | 逐檔登記的其他 Context，及接線所需的 Bootstrap 與 Infrastructure   |
+| contracts/client.ts      | App / Browser 及必要傳輸映射                                       |
+| contracts/application.ts | Bootstrap 的具名用例組裝                                           |
+| contracts/persistence.ts | Infrastructure 及 Bootstrap 所需 Port 與資料協定                   |
+| contracts/operations/    | HTTP / RPC 入站 Adapter，既有 Feature 與 Bootstrap 限型別或 Schema |
+| 其他具名契約             | 現行規範指定的消費者                                               |
 
-不要求每個 Context 提供所有入口；不得暴露整個私有目錄。來源契約的公開模型不得反向匯入消費者。Operation 實作遵循[操作契約指南](../core/operation/README.md)。
+每個 Context 只提供實際需要的入口。消費限制見[公開契約與依賴反轉](../../docs/development/architecture.md#context-公開契約與依賴反轉)。不得暴露整個私有目錄。來源契約的公開模型不得反向匯入消費者。Operation 實作遵循[操作契約指南](../core/operation/README.md)。
 
 ## 命名規範
 

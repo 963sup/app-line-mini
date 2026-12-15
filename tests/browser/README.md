@@ -1,5 +1,7 @@
 # Browser Verification
 
+[現行架構 · 變更與驗收](../../docs/development/architecture.md#變更與驗收)
+
 驗證需要瀏覽器的 UI、表單、導覽、響應式、裝置能力及可觀察資料呈現。關鍵跨系統旅程歸 [E2E](../e2e/README.md)，正式 HTTP／RPC 入口契約歸 [Integration](../integration/README.md)。
 
 | 案例                                                                                                         | 驗收責任                                         |

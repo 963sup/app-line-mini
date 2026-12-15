@@ -23,7 +23,7 @@
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 [components.json](../../components.json) 的 alias 找元件與 registry 工具。全域 CSS 入口由 [App Styles](../app/styles/globals.css) 提供。
+依 [跨邊界依賴矩陣](../../docs/development/architecture.md#跨邊界依賴矩陣)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 [components.json](../../components.json) 的 alias 找元件與 registry 工具。全域 CSS 入口由 [App Styles](../app/styles/globals.css) 提供。
 
 ## 內部構件分類
 

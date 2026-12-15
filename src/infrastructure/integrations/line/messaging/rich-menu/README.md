@@ -1,5 +1,7 @@
 # LINE Rich Menu
 
+[現行架構 · LINE 整合與執行環境約束](../../../../../../docs/development/architecture.md#line-整合與執行環境約束)
+
 圖文選單的技術定義、格線、圖像產出與發布接線。本目錄管理 LINE Rich Menu 協定，不持有註冊資格、帳戶治理或業務命令。
 
 | 位置 | 責任 |

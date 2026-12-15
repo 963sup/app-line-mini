@@ -1,5 +1,7 @@
 # 專案指令
 
+[現行架構 · 機械化驗收規則](../docs/development/architecture.md#機械化驗收規則)
+
 Scripts 將開發意圖轉換為可重複執行的命令；不持有產品業務規則、測試斷言或模擬資料。繼承`../AGENTS.md`與`AGENTS.md`。以 [package.json](../package.json) 為公開命令權威；選測依 [pnpm 指南](../docs/development/pnpm.md#驗收入口)。
 
 ## 目錄與所有權

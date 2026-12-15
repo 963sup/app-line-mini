@@ -1,5 +1,7 @@
 # 組織治理、資源管理與協作領域模型
 
+[現行架構 · Context 內部構件與跨域協作](../development/architecture.md#context-內部構件與跨域協作)
+
 **狀態** · 候選領域模型。「現行」依[領域文件索引](../../src/contexts/README.md#領域文件閱讀索引)中的章程與來源契約整理，「GitHub」是外部參考，其餘為候選設計。第 21.5 節列出 GitHub 依據，第 21.6 節指向專案來源。
 
 本文用企業、公司、部門對應 Account 的企業（Enterprise）、組織（Organization）、團隊（Team）。「股份有限公司」與「有限公司」是產品情境用語，法人類型本身無法決定管轄或授權。工作場所（Repository，儲存庫）承載工作事項（Issue）。專案（Project）參考 GitHub Projects v2，負責跨工作場所規劃與追蹤。

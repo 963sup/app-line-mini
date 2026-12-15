@@ -1,5 +1,7 @@
 # Firebase 整合
 
+[現行架構 · 外部 SDK 套件](../../../../docs/development/architecture.md#外部-sdk-套件)
+
 ## 檔案與執行環境
 
 ```text

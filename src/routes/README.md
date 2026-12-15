@@ -15,7 +15,7 @@ TanStack Start 的 Server Routes 與 Server Functions 負責服務端接入、�
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 File Route 的具名頁面或 Loader 追查 App 與讀取 RPC。Loader 查詢的實例見 [Repository 資源路由](../app/layouts/repository/repository-route.tsx)。外部 HTTP 和 Server Function 的執行端接線可從 [操作清冊](../../docs/development/operations.md) 定位。
+依 [跨邊界依賴矩陣](../../docs/development/architecture.md#跨邊界依賴矩陣)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從 File Route 的具名頁面或 Loader 追查 App 與讀取 RPC。Loader 查詢的實例見 [Repository 資源路由](../app/layouts/repository/repository-route.tsx)。外部 HTTP 和 Server Function 的執行端接線可從 [操作清冊](../../docs/development/operations.md) 定位。
 
 ## 內部構件分類
 

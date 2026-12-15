@@ -1,5 +1,7 @@
 # HTTP API 路由對照表
 
+[現行架構 · 服務端 Query 與 Command](../../../docs/development/architecture.md#服務端-query-與-command)
+
 由 `pnpm docs:api` 產生。每列對應一個 HTTP 方法，Path 連到 Route。「服務端模組」列出該 Route 直接匯入的服務端模組。「契約」依 Method 與 Path 對應至具名 Operation Contract，尚無對應時顯示「—」。本表提供來源導覽，行為驗收見各操作的測試。
 
 | Method | Path／Route | 服務端模組 | 契約 |

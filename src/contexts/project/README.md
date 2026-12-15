@@ -1,5 +1,7 @@
 # Project 開發導覽
 
+[現行架構 · 領域模組的開發基線](../../../docs/development/architecture.md#領域模組的開發基線)
+
 Project 管理專案、收錄與個人待辦。Repository 持有來源 Issue 及建立資格；導覽 Link 與 Item 收錄獨立。
 
 ## 程式安置

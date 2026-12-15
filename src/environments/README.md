@@ -15,7 +15,7 @@ Environments 集中解讀部署環境值、公開設定及必要值驗證。從�
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從使用者可見設定追到 [client.browser.ts](client.browser.ts) 與 [line.ts](line.ts)。服務端依消費者用途追到 [server.server.ts](server.server.ts) 或 [required-env.server.ts](required-env.server.ts)。
+依 [跨邊界依賴矩陣](../../docs/development/architecture.md#跨邊界依賴矩陣)、`AGENTS.md` 與 [架構檢查說明](../../docs/development/ast.md) 核對。從使用者可見設定追到 [client.browser.ts](client.browser.ts) 與 [line.ts](line.ts)。服務端依消費者用途追到 [server.server.ts](server.server.ts) 或 [required-env.server.ts](required-env.server.ts)。
 
 ## 內部構件分類
 

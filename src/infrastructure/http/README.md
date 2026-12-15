@@ -1,5 +1,7 @@
 # HTTP 技術邊界
 
+[現行架構 · Infrastructure 技術實作](../../../docs/development/architecture.md#infrastructure-技術實作)
+
 HTTP 層提供傳輸中立的請求限制、取消、回應及 Server Function middleware。業務授權、來源契約與 URL 宣告仍由 Context、Bootstrap、Routes 各自持有。
 
 | 位置                                                                                 | 責任                                   |

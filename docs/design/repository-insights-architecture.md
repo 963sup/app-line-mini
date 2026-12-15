@@ -1,5 +1,7 @@
 # Repository Insights 與版本協作設計
 
+[現行架構 · Context 內部構件與跨域協作](../development/architecture.md#context-內部構件與跨域協作)
+
 ## 目標與責任
 
 讓具資格的使用者以具名查詢理解 Repository 的實際協作、版本、流量、依賴與工作流結果；以具名命令執行可驗證的版本協作。Repository 持有來源事實，IAM 判定資格，App 組合視圖；Infrastructure 依來源 Port 實作讀取、交易及傳輸，不另建統計權威。

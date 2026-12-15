@@ -1,5 +1,7 @@
 # Integration Verification
 
+[現行架構 · 變更與驗收](../../docs/development/architecture.md#變更與驗收)
+
 整合驗收查證正式服務端入口、來源用例、跨域交易、持久化、授權、重送與可靠交付。以隔離 Emulator 或適用的外部協定模擬驗證，不使用正式資料。
 
 | 代表案例 | 驗收目的 |

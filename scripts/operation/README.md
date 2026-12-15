@@ -1,5 +1,7 @@
 # Operation Tooling
 
+[現行架構 · 機械化驗收規則](../../docs/development/architecture.md#機械化驗收規則)
+
 既有 Operation 腳手架與清冊驗證工具。以來源契約、正式路由與具名操作為輸入，不生成推測性的業務規則。
 
 | 檔案                                                         | 責任                                      |

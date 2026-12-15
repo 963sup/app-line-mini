@@ -1,5 +1,7 @@
 # LINE 群組交互與資源範圍
 
+[現行架構 · LINE 整合與執行環境約束](../development/architecture.md#line-整合與執行環境約束)
+
 LINE 群組提供已連結 LINE 身分的使用者操作資源的入口。Account 擁有群組綁定與能力開關。Account 解析 Firebase UID，IAM 依當前資源事實判定權限，Repository 擁有活動狀態、群組打卡收據與事件。LINE SDK Adapter 驗證平台簽章並回覆訊息。
 
 ## Resource Scope

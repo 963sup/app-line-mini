@@ -11,7 +11,7 @@
 | 基礎 UI 與領域隔離 | 架構檢查拒絕 shadcn 跨層匯入、原生 Node API、已識別的平台 SDK 與 TanStack 資料／路由套件。                                 | Registry 元件的粒度、鍵盤與焦點行為。                             |
 | 領域能力與公開契約 | 架構檢查驗證 Feature 所有者、跨邊界的公開入口、Context 契約、伺服器保護及依賴循環。                                        | Query key 是否符合來源可見性，元件能否獨立組合。                  |
 | 跨域組合與流程     | 架構檢查拒絕私有匯入、反向依賴以及 Widget／Workflow 直接依賴 RPC 或基礎設施。                                              | 操作順序、局部成功、重送識別與快取更新是否對應實際資源。          |
-| 頁面、外框與路由   | 架構檢查檢查公開入口、路由命名及 Router 匯入。頁面、版型與頁面路由的資料套件匯入檢查包含別名、命名空間、再匯出及動態匯入。 | Loader 呼叫的操作是否為查詢，以及導航、重載、返回及外框可存取性。 |
+| 頁面、外框與路由   | 架構檢查核對公開入口、路由命名及 Router 匯入。頁面、版型與頁面路由的資料套件匯入檢查包含別名、命名空間、再匯出及動態匯入。 | Loader 呼叫的操作是否為查詢，以及導航、重載、返回及外框可存取性。 |
 
 在儲存庫根目錄執行：
 
@@ -31,13 +31,13 @@ pnpm check:build-smoke
 ## 保留接線與例外
 
 - 工作區 shell 建立登入範圍的 Query Client 並掛載 Provider。靜態例外允許該檔的兩個具名匯入，查詢與異動 Hooks 由 Feature 或 Workflow 管理。
-- Repository 及 Project 版型使用具名 Feature 讀取所需的資源範圍並呈現載入、拒絕及重試。網址與導航由 Routes 接線。
-- 移轉儲存庫可同時影響來源與目的 Owner 的多種投影。保留既有工作區 Query Client 的全範圍失效，將責任放入 Workflow。
+- Repository 及 Project 版型使用具名 Feature 讀取所需的資源範圍並呈現載入、拒絕及重試。網址與導航由 App 的頁面路由與版型路由接線。
+- 移轉儲存庫可同時影響來源與目的 Owner 的投影。[移轉後重讀](../../src/app/workflows/repository-changes/use-repository-change-refresh.ts)由 Workflow 篩出目前使用者的帳戶、儲存庫、專案、內容與通知查詢，再按具體鍵刷新。驗收時確認其他身分與無關操作不受影響。
 - Project／Repository 父 Layout 的具名公開容器查詢 RPC 仍用於只讀 Loader 與存取條件。靜態邊界能檢查傳輸入口與依賴方向，操作用途由用例與呼叫位置確認。
 - 基礎 UI 的外部 UI、圖表與語法顯示套件屬 registry 公開依賴。Firebase、LIFF 與地圖由具名瀏覽器介面供來源 Feature 使用。
 
 ## 深度複查與退化防護
 
-- **跨域協調**。組織 Repository 存取變更後，Project 和 帳戶目錄的更新由既有儲存庫變更 Workflow 統一接線。Widget 提供授權後的能力組合。
+- **跨域協調**。組織 Repository 存取變更後，Project 和帳戶目錄的更新由既有儲存庫變更 Workflow 統一接線。Widget 提供授權後的能力組合。
 - **公開入口**。Widget 與 Workflow 的 `index.ts` 只能具名再匯出本能力。純查詢鍵入口只能匯入型別。架構反例涵蓋萬用匯出與代為暴露 Feature。Workflow 可使用 Feature 具名發布的純查詢鍵，避免複製查詢字串，或為查詢鍵載入 UI。
 - **通用元件及傳輸**。通用元件依 registry 管理互動原語，可保留需共同管理可存取性或互動狀態的組合。HTTP 與 RPC 驗證及傳輸回應由各入口維護，領域政策沿 Bootstrap 接到來源用例。相同的接線形狀由既有公開契約及 middleware 支援。

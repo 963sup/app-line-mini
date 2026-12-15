@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="795" viewBox="0 0 1200 795" role="img" aria-labelledby="diagram-title diagram-desc" xml:lang="zh-Hant">
   <title id="diagram-title">Bounded Context 的 Ports and Adapters</title>
-  <desc id="diagram-desc">圖面描述 V2 的構件責任及依賴注入。卡片是邏輯責任，紫色虛線表示 Bootstrap 注入。</desc>
+  <desc id="diagram-desc">圖面描述 Context 的構件責任及依賴注入。卡片是邏輯責任，紫色虛線表示 Bootstrap 注入。</desc>
   <defs>
     <marker id="inject-arrow" viewBox="0 0 10 10" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L10 5 L0 10 Z" fill="#795591"/></marker>
   </defs>

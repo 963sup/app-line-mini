@@ -19,7 +19,7 @@
 
 ## 靜態依賴
 
-依 [現行靜態依賴矩陣](../docs/development/architecture.md#靜態依賴)、`AGENTS.md` 與 [架構檢查說明](../docs/development/ast.md) 核對。依各層公開入口追蹤匯入。跨 Context 消費者從 [具名協作與直接匯入登記](contexts/README.md#具名跨域契約) 開始。
+依 [跨邊界依賴矩陣](../docs/development/architecture.md#跨邊界依賴矩陣)、`AGENTS.md` 與 [架構檢查說明](../docs/development/ast.md) 核對。依各層公開入口追蹤匯入。跨 Context 消費者從 [具名協作與直接匯入登記](contexts/README.md#具名跨域契約) 開始。
 
 ## 內部構件分類
 

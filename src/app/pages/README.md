@@ -1,5 +1,7 @@
 # Page 開發導覽
 
+[現行架構 · 職責與驗收矩陣](../../../docs/development/architecture.md#職責與驗收矩陣)
+
 Page 組成具名完整畫面，持有頁面專用的原生 Route 或接收具型別的定位、導航回呼及必要插槽。來源操作由 Feature 提供，跨域呈現由 Widget 提供，多步驟工作由 Workflow 提供。
 
 | 目錄                                               | 畫面範圍                      |

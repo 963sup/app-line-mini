@@ -1,5 +1,7 @@
 # Finance 開發導覽
 
+[現行架構 · 領域模組的開發基線](../../../docs/development/architecture.md#領域模組的開發基線)
+
 Finance 管理個人費用草稿、申報與人工核銷。Points 持有唯一帳本，Content 持有收據版次；群聊報帳不是核銷或結算，外部付款未由本域實現。
 
 ## 程式安置

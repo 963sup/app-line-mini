@@ -1,5 +1,7 @@
 # Messaging Infrastructure
 
+[現行架構 · 整合事件與可靠投遞](../../../docs/development/architecture.md#整合事件與可靠投遞)
+
 本層承擔可靠交付、租約、去重、確認及重送等技術機制；業務事件及成功判定由來源 Context 持有。
 
 | 位置                                                                           | 現行責任            |

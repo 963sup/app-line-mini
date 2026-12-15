@@ -1,5 +1,7 @@
 # IAM 開發導覽
 
+[現行架構 · 領域模組的開發基線](../../../docs/development/architecture.md#領域模組的開發基線)
+
 IAM 依來源事實判定有效資格、存取及邀請核銷。Account 持有名冊及直接 Owner；Repository 持有庫角色紀錄。
 
 ## 程式安置

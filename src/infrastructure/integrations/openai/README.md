@@ -1,5 +1,7 @@
 # OpenAI Integration
 
+[現行架構 · 外部 SDK 套件](../../../../docs/development/architecture.md#外部-sdk-套件)
+
 OpenAI 整合持有模型請求、Structured Outputs 驗證及具名辨識／解析 Adapter。模型輸出屬待驗證資料，不是領域事實或可執行授權。
 
 | 位置                                                                                                                                                                                                   | 責任                         |

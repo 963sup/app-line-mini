@@ -1,5 +1,7 @@
 # GroupScribe 能力採用邊界
 
+[現行架構 · Context 內部構件與跨域協作](../development/architecture.md#context-內部構件與跨域協作)
+
 參考產品固定版本：[GroupScribe 9be7818](https://github.com/0rigind1865-bit/GroupScribe/tree/9be781887cf9c5fd9e51f5e927e0f230c1ed9c07)。歷史 135 項結果、23 組能力對照、來源入口及驗收紀錄由 Git 保存；它們不是本庫需求清單、交付承諾或當前驗收證據。
 
 ## 目的與權威

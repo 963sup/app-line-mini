@@ -46,5 +46,5 @@
     <text x="56" y="594" class="body" text-anchor="start">各功能的實作、測試與真機覆蓋依 LINE Integration 清冊。</text>
   </g>
   <path d="M40 612 H1160" stroke="#c9d6e4"/>
-  <text x="40" y="636" class="small" text-anchor="start">閱讀方式  ·  兩欄是渠道對照。  依據  ·  LINE Integration 清冊  ·  LINE 開發指南  ·  V2「LINE 能力族群與路徑分類」</text>
+  <text x="40" y="636" class="small" text-anchor="start">閱讀方式  ·  兩欄是渠道對照。  依據  ·  LINE Integration 清冊  ·  LINE 開發指南  ·  架構「LINE 能力族群與路徑分類」</text>
 </svg>
