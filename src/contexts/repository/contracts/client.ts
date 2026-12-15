@@ -81,3 +81,4 @@ export type {
 export { isInboxCursor } from './index.ts'
 
 export type { WatchPolicy, WatchKind } from '../domain/subscription/repository-watch.ts'
+export type { ChangeRequest } from './operations/insights/await-change.contract.ts'

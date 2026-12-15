@@ -1,3 +1,4 @@
+import { markChange } from './mark-change.server.ts'
 import { loadHistory, storeHistory } from './version-bodies.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
@@ -64,6 +65,9 @@ export function firestoreVersionControl(
               const ref = states.doc(state.repositoryId)
               tx.set(ref, storeHistory(tx, ref, state, known.get(state.repositoryId)))
             }
+            const affected = new Set(plan.states.map((state) => state.repositoryId))
+            if (plan.metadata || plan.newRepository) affected.add(scope.repositoryId)
+            for (const id of affected) markChange(db, tx, id, 'versions')
             tx.create(receiptRef, plan.receipt)
             if (plan.event) {
               const fact = plan.event

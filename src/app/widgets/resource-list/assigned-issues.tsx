@@ -1,7 +1,7 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
 import type { GlobalResource, ResourceView } from '../../../contexts/account/contracts/client'
-import { useGlobalResourcePage } from '../../features/account/resources'
+import { useGlobalResourcePage } from './live-resources'
 import { failureText } from '@/app/feedback/failure-text'
 import { Button } from '@/shadcn/components/ui/button'
 

@@ -1,3 +1,4 @@
+import { useSourceUpdates } from '../live'
 import { useQuery } from '@tanstack/react-query'
 import { repositoryKeys } from '../query-keys'
 import type { ManualRun } from '../../../../contexts/repository/contracts/client'
@@ -9,9 +10,11 @@ export function useWorkflowRuns(
   workflow?: string,
 ) {
   const prefix = [...repositoryKeys.actions(subject, ownerId), repositoryId]
+  const queryKey = [...prefix, runId ?? null, runId ? null : (workflow ?? null)]
+  useSourceUpdates(subject, [{ channel: 'actions', id: repositoryId }], queryKey)
   return useQuery({
-    queryKey: [...prefix, runId ?? null, runId ? null : (workflow ?? null)],
-    refetchOnMount: 'always',
+    queryKey,
+    staleTime: 1000,
     queryFn: async ({ signal }) => {
       const runs =
         '/api/repositories/' +
@@ -28,7 +31,5 @@ export function useWorkflowRuns(
       if (!response.ok) throw response
       return ((await response.json()) as { runs: ManualRun[] }).runs
     },
-    refetchInterval: (query) =>
-      query.state.data?.some((run) => run.conclusion === null) ? 5000 : false,
   })
 }

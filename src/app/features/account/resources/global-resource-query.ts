@@ -5,13 +5,15 @@ import { resourceListKey } from '../query-keys'
 
 /** Same authorized page for list, preview and current bounded observations. */
 export function useGlobalResourcePage(subject: string, view: ResourceView, cursor?: string) {
-  return useQuery({
-    refetchOnMount: 'always',
-    queryKey: resourceListKey(subject, view, cursor),
+  const key = resourceListKey(subject, view, cursor)
+  const query = useQuery({
+    staleTime: 1000,
+    queryKey: key,
     queryFn: async ({ signal }) => {
       const result = await run({ data: { subject, ...view, cursor }, signal })
       if (result.status !== 'ok') throw result
       return result
     },
   })
+  return { query, key }
 }

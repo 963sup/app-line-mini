@@ -271,3 +271,36 @@ test('部門歸屬與帳戶快照不符時，目錄與名冊略過該部門，�
   assert.equal((await readMembers('owner', { accountId, teamId }, store.read)).status, 'not-found')
   assert.deepEqual((await org.get()).data(), original)
 })
+
+test('changing parent without changing membership signals the descendant only', async (t) => {
+  const db = firestoreTest(t),
+    store = firestoreOwnership(db)
+  const id = 'organization:' + crypto.randomUUID()
+  const member = crypto.randomUUID(),
+    other = crypto.randomUUID()
+  const root = { id: 'root', name: 'Root', ownerAccountId: id, members: [other] }
+  const branch = {
+    id: 'branch',
+    name: 'Branch',
+    ownerAccountId: id,
+    members: [],
+    parentTeamId: root.id,
+  }
+  const leaf = {
+    id: 'leaf',
+    name: 'Leaf',
+    ownerAccountId: id,
+    members: [member],
+    parentTeamId: branch.id,
+  }
+  await db.doc('accounts/' + id).set({
+    members: [member, other],
+    directOwners: [other],
+    version: 1,
+    teams: [root, branch, leaf],
+  })
+  const detached = { id: branch.id, name: branch.name, ownerAccountId: id, members: [] }
+  assert.ok(await store.save(id, 1, { teams: [root, detached, leaf] }))
+  assert.equal((await db.doc('workspaceAccessChanges/' + member).get()).exists, true)
+  assert.equal((await db.doc('workspaceAccessChanges/' + other).get()).exists, false)
+})

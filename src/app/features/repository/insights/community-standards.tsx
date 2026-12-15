@@ -1,10 +1,9 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useQuery } from '@tanstack/react-query'
 import {
   communityStandards,
   type VersionScope,
 } from '../../../../contexts/repository/contracts/client.ts'
-import { versionOptions } from '../version-control/version-queries'
+import { useVersions } from '../version-control/version-queries'
 import { CheckCircle2, Circle } from 'lucide-react'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
@@ -20,7 +19,7 @@ export function CommunityStandards({
   description?: string
   browse: ReactNode
 }) {
-  const query = useQuery(versionOptions(scope))
+  const query = useVersions(scope)
   if (query.isPending) return <p role="status">{m.loading_standards()}</p>
   if (query.isError)
     return (

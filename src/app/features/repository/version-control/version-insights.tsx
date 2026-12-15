@@ -1,5 +1,4 @@
 import * as m from '@/app/i18n/generated/messages.js'
-import { useQuery } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 import { InsightChart } from '../insights/insight-chart'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
@@ -11,7 +10,8 @@ import {
   type VersionScope,
   type VersionWeek,
 } from '../../../../contexts/repository/contracts/client.ts'
-import { versionOptions } from './version-queries'
+import { useSourceUpdates, type Source } from '../live'
+import { useVersions, versionKey } from './version-queries'
 import { Lineage } from './lineage'
 import { VersionNetwork } from './version-network'
 import { Button } from '@/shadcn/components/ui/button'
@@ -40,7 +40,15 @@ export function RepositoryVersionInsights({
 }) {
   const [metric, setMetric] = useState<'count' | 'textAdded' | 'textRemoved'>('count')
   const [range, setRange] = useState<[number, number]>()
-  const query = useQuery(versionOptions(scope))
+  const query = useVersions(scope)
+  const linked: Source[] = []
+  if (query.data && (section === 'network' || section === 'forks')) {
+    const { forks, upstream } = query.data
+    for (const { repositoryId: id } of upstream ? [upstream, ...forks] : forks) {
+      linked.push({ channel: 'metadata', id }, { channel: 'versions', id })
+    }
+  }
+  useSourceUpdates(scope.subject, linked, versionKey(scope))
   if (query.isPending) return <p role="status">{m.loading_version_history()}</p>
   if (query.isError)
     return (

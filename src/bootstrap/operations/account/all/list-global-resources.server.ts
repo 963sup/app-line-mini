@@ -10,14 +10,32 @@ import {
   readRepositoryContentPage,
 } from '../../repository/collaboration.server.ts'
 
-export function listGlobalResourcesForActor(actor: Principal, input: ResourcePageInput) {
+export async function listGlobalResourcesForActor(actor: Principal, input: ResourcePageInput) {
   if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
-  return listGlobalResources(input, {
+  const readStartedAt = Date.now()
+  const owners = new Set<string>()
+  const repositories = new Set<string>()
+  const result = await listGlobalResources(input, {
     memberships: readAccountMemberships,
-    projects: readProjectList,
-    repositories: readRepositorySummaryPage,
+    projects: async (...args) => {
+      const rows = await readProjectList(...args)
+      owners.add(args[0])
+      return rows
+    },
+    repositories: async (...args) => {
+      const rows = await readRepositorySummaryPage(...args)
+      owners.add(args[0])
+      return rows
+    },
     directlyGrantedRepositories: readDirectRepositoryList,
-    content: readRepositoryContentPage,
+    content: async (...args) => {
+      const rows = await readRepositoryContentPage(...args)
+      repositories.add(args[0].repositoryId)
+      return rows
+    },
     onUnavailable: (error) => console.error('Directory source read failed', error),
   })
+  if (result.status !== 'ok') return result
+  for (const item of result.items) if (item.kind === 'repository') repositories.add(item.id)
+  return { ...result, readStartedAt, owners: [...owners], repositories: [...repositories] }
 }

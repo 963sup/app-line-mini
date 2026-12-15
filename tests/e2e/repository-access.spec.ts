@@ -170,6 +170,19 @@ scopedTest(
     try {
       const memberPage = await memberContext.newPage()
       await loginThroughWorkspace(memberPage, headers.origin, 'Local owner')
+      await memberPage.goto(headers.origin + '/' + issuesPath + '/1')
+      for (const [revision, title] of ['受限工作', '團隊同步一', '團隊同步二'].entries()) {
+        if (revision) {
+          const changed = await page.request.patch('/api/' + issuesPath + '/1', {
+            headers,
+            data: { title, body: '', expectedContentRevision: revision },
+          })
+          expect(changed.status()).toBe(200)
+        }
+        await expect(
+          memberPage.getByRole('heading', { name: '#1 ' + title + ' · 開啟' }),
+        ).toBeVisible()
+      }
       await memberPage.goto(headers.origin + actionsUrl)
       await expect(memberPage.getByRole('heading', { name: '自動化', exact: true })).toBeVisible()
 

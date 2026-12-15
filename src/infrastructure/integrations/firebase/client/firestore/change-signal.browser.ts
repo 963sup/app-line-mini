@@ -9,7 +9,7 @@ import {
 /** The initial server snapshot closes the gap after the first HTTP read. Ignore local echoes. */
 export function watchChangeSignal(
   reference: DocumentReference,
-  changed: () => void,
+  changed: (revision: string) => void,
   failed: (error: FirestoreError) => void,
 ) {
   let last: Timestamp | null | undefined
@@ -22,7 +22,8 @@ export function watchChangeSignal(
       const next = value instanceof Timestamp ? value : null
       const previous = last
       last = next
-      if (previous === undefined || (next ? !previous?.isEqual(next) : previous !== null)) changed()
+      if (previous === undefined || (next ? !previous?.isEqual(next) : previous !== null))
+        changed(next ? next.seconds + '.' + next.nanoseconds : '')
     },
     failed,
   )

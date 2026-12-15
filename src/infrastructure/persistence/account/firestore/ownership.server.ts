@@ -1,6 +1,7 @@
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import {
   effectiveMembership,
+  repositoryTeamIncarnations,
   enterpriseMembershipTeams,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
@@ -133,14 +134,37 @@ export function firestoreOwnership(db: Firestore) {
     teams?: TeamRecord[],
   ) {
     if (!teams) return
-    const previous = new Map(current.teams?.map((team) => [team.id, new Set(team.members)]))
+    const previous = new Map(current.teams?.map((team) => [team.id, team]))
     const changed = []
     const affected = new Set<string>()
+    let hierarchyChanged = false
     for (const team of teams) {
-      const before = previous.get(team.id) ?? new Set<string>()
+      const prior = previous.get(team.id)
+      previous.delete(team.id)
+      if (prior?.parentTeamId !== team.parentTeamId || prior?.incarnation !== team.incarnation)
+        hierarchyChanged = true
+      const before = new Set(prior?.members)
       const delta = changedIds(before, new Set(team.members))
       if (delta.size) changed.push(team.id)
       for (const uid of delta) affected.add(uid)
+    }
+    for (const removed of previous.values()) {
+      changed.push(removed.id)
+      for (const uid of removed.members) affected.add(uid)
+    }
+    // A reparent can change a descendant's grants with no roster delta.
+    if (current.kind === 'Organization' && (hierarchyChanged || previous.size)) {
+      const next = { ...current, teams }
+      for (const uid of new Set(teams.flatMap((team) => team.members))) {
+        if (affected.has(uid)) continue
+        const before = repositoryTeamIncarnations(current.id, uid, current)
+        const after = repositoryTeamIncarnations(current.id, uid, next)
+        if (
+          before.size !== after.size ||
+          [...before].some(([id, version]) => after.get(id) !== version)
+        )
+          affected.add(uid)
+      }
     }
     if (current.kind === 'Enterprise') {
       for (const org of await linkedOrganizations(tx, changed)) {
@@ -300,8 +324,7 @@ export function firestoreOwnership(db: Firestore) {
           accounts.where('linkedTeams', 'array-contains', teamId).limit(1),
         )
         if (!links.empty) return false
-        for (const uid of current.teams?.find((team) => team.id === teamId)?.members ?? [])
-          markAccountAccessChange(db, transaction, uid)
+        await invalidateTeamAccess(transaction, current, teams)
         transaction.update(accounts.doc(id), { teams, version: version + 1 })
         markAccountAccessChange(db, transaction, id)
         return true

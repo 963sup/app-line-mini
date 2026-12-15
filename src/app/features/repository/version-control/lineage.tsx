@@ -1,7 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { versionOptions } from './version-queries'
+import { useVersions } from './version-queries'
 import {
   reachableVersionHistory,
   commitParents,
@@ -59,7 +58,7 @@ export function Lineage({ scope, view, renderRepository, trail }: Props) {
   )
 }
 function Compared({ scope, view, renderRepository, trail }: Props) {
-  const query = useQuery({ ...versionOptions(scope), refetchOnMount: 'always', retry: false })
+  const query = useVersions(scope)
   if (query.isFetching) return <p role="status">{m.loading_version_history()}</p>
   if (!query.data || query.isError) return <p role="alert">{m.incomplete_version_history()}</p>
   const other = query.data

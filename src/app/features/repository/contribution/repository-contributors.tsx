@@ -1,4 +1,4 @@
-import { useCollaborationUpdates } from '../use-collaboration-updates'
+import { useCollaborationUpdates } from '../live'
 import { repositoryKeys } from '../query-keys'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'

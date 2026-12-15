@@ -1,3 +1,4 @@
+import { awaitChangeForActor } from '../../src/bootstrap/operations/repository/insights/await-change.server.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { deleteApp, initializeApp } from 'firebase/app'
@@ -49,6 +50,20 @@ test('collaboration timestamp requires full source access, cannot be forged or l
   await repo.set({ ownerId: uid })
   const ref = doc(clients[0], signal.path)
   const denied = { code: 'permission-denied' }
+  for (const channel of ['versions', 'actions', 'metadata']) {
+    const target = doc(clients[0], repo.path + '/changes/' + channel)
+    assert.equal((await getDocFromServer(target)).exists(), false)
+    await assert.rejects(setDoc(target, { changedAt: 0 }), denied)
+  }
+  for (const channel of ['activity', 'traffic', 'unknown'])
+    await assert.rejects(
+      getDocFromServer(doc(clients[0], repo.path + '/changes/' + channel)),
+      denied,
+    )
+  for (const directory of ['projectDirectoryChanges', 'repositoryDirectoryChanges']) {
+    assert.equal((await getDocFromServer(doc(clients[0], directory, uid))).exists(), false)
+    await assert.rejects(getDocFromServer(doc(clients[0], directory, 'other')), denied)
+  }
   assert.equal((await getDocFromServer(ref)).exists(), false)
   await assert.rejects(
     db.runTransaction(async (tx) => {
@@ -76,4 +91,59 @@ test('collaboration timestamp requires full source access, cannot be forged or l
   assert.deepEqual((await getDocFromServer(ref)).data(), original)
   await org.update({ members: [] })
   await assert.rejects(getDocFromServer(ref), denied)
+})
+
+test('inherited team subscription follows changes and rejects revoked ancestry and protected channels', async (t) => {
+  assert.ok(isLoopbackEmulator(process.env.FIRESTORE_EMULATOR_HOST))
+  const db = adminFirestore()
+  const subject = crypto.randomUUID()
+  const account = db.doc('accounts/organization:' + crypto.randomUUID())
+  const repo = db.collection('repositories').doc()
+  const clock = repo.collection('changes').doc('collaboration')
+  const actor = { subject }
+  const input = { subject, channel: 'collaboration', id: repo.id } as const
+  const signal = AbortSignal.timeout(10000)
+  t.after(async () => {
+    await Promise.all([account.delete(), repo.delete(), clock.delete()])
+  })
+  await account.set({
+    members: [subject],
+    directOwners: [],
+    version: 1,
+    repositoryBasePermission: 'none',
+    teams: [
+      { ownerAccountId: account.id, id: 'parent', incarnation: 'p', members: [] },
+      {
+        ownerAccountId: account.id,
+        id: 'child',
+        incarnation: 'c',
+        parentTeamId: 'parent',
+        members: [subject],
+      },
+    ],
+  })
+  await repo.set({
+    ownerId: account.id,
+    name: 'repo',
+    archived: false,
+    teamReads: [{ id: 'parent', incarnation: 'p', role: 'read' }],
+  })
+  const wait = (since?: string) => awaitChangeForActor(actor, { ...input, since }, signal)
+  assert.deepEqual(await wait(), { status: 'ok', revision: '' })
+  for (const request of [
+    { ...input, subject: 'someone' },
+    { ...input, channel: 'traffic' as const },
+    { ...input, id: account.id, channel: 'repositories' as const },
+  ]) {
+    assert.equal((await awaitChangeForActor(actor, request, signal)).status, 'forbidden')
+  }
+  const pending = wait('')
+  await db.runTransaction(async (tx) => markCollaborationChange(db, tx, repo.id))
+  const changed = await pending
+  assert.equal(changed.status, 'ok')
+  assert.ok(changed.revision)
+  const revoked = wait(changed.revision)
+  await account.update({ teams: [] })
+  await db.runTransaction(async (tx) => markCollaborationChange(db, tx, repo.id))
+  assert.equal((await revoked).status, 'forbidden')
 })

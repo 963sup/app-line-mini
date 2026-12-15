@@ -1,3 +1,4 @@
+import { markChange } from './mark-change.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { versionReader } from './version-control.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -247,6 +248,9 @@ export function firestoreSourceInsights(
         })
         if (result.status !== 'ok') return { status: result.status }
         if (result.day === current) return { status: 'ok' } as const
+        markChange(db, tx, input.repositoryId, 'traffic')
+        if (!current || input.section === 'discussions')
+          markChange(db, tx, input.repositoryId, 'collaboration')
         tx.set(ref, {
           ...result.day,
           repositoryId: input.repositoryId,

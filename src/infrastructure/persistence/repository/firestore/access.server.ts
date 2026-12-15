@@ -5,6 +5,7 @@ import type { AccountOwnershipFacts } from '../../../../contexts/account/contrac
 import type { RepositoryDocument } from './repository.server.ts'
 import {
   effectiveRepositoryPermission,
+  repositoryTeamIncarnations,
   mayManageOwners,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 type AccountReader = (
@@ -113,7 +114,12 @@ export function firestoreRepositoryAccess(
           { id: team.id, incarnation: team.incarnation ?? team.id, role: role ?? 'read' },
           action,
           accessVersion,
-          team.members,
+          // Use the same inheritance, cycle and incarnation rules as the protected read.
+          facts.members.filter(
+            (uid) =>
+              repositoryTeamIncarnations(organizationId, uid, facts).get(teamId) ===
+              (team.incarnation ?? team.id),
+          ),
           subject,
         )),
       )

@@ -57,3 +57,4 @@ export { readInboxForActor } from './inbox/read-inbox.server.ts'
 export { setNoticeStateForActor } from './inbox/set-notice-state.server.ts'
 
 export { repositorySubscriptionForActor } from './subscription/repository-subscription.server.ts'
+export { awaitChangeForActor } from './insights/await-change.server.ts'

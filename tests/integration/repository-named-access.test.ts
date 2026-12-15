@@ -292,15 +292,24 @@ test('授權政策相容入口按意圖驗證，撤銷後重讀不再有團隊�
   const teamId = organizationId + '/' + crypto.randomUUID()
   const owner = crypto.randomUUID()
   const reviewer = crypto.randomUUID()
+  const inherited = crypto.randomUUID()
+  const clock = db.doc('workspaceAccessChanges/' + inherited)
   await db
     .collection('accounts')
     .doc(organizationId)
     .set({
       version: 1,
-      members: [owner, reviewer],
+      members: [owner, reviewer, inherited],
       directOwners: [owner],
       repositoryBasePermission: 'none',
       teams: [
+        {
+          id: organizationId + '/' + crypto.randomUUID(),
+          name: 'Child',
+          ownerAccountId: organizationId,
+          parentTeamId: teamId,
+          members: [inherited],
+        },
         { id: teamId, name: 'Reviewers', ownerAccountId: organizationId, members: [reviewer] },
       ],
     })
@@ -325,6 +334,9 @@ test('授權政策相容入口按意圖驗證，撤銷後重讀不再有團隊�
     { status: 'ok' },
   )
   const repos = firestoreRepositories(db)
+  assert.equal((await repos.actorAccess(repositoryId, inherited))?.role, 'triage')
+  const granted = (await clock.get()).updateTime
+  assert.ok(granted)
   assert.equal((await repos.actorAccess(repositoryId, reviewer))?.role, 'triage')
   assert.deepEqual(await execute(owner, { ...target, action: 'revoke', accessVersion: 0 }), {
     status: 'conflict',
@@ -334,6 +346,9 @@ test('授權政策相容入口按意圖驗證，撤銷後重讀不再有團隊�
     status: 'ok',
   })
   assert.equal(await repos.actorAccess(repositoryId, reviewer), undefined)
+  assert.equal(await repos.actorAccess(repositoryId, inherited), undefined)
+  const revoked = (await clock.get()).updateTime
+  assert.ok(revoked && !revoked.isEqual(granted))
   const policy = await execute(owner, { action: 'inspect', organizationId, repositoryId })
   assert.ok('repositories' in policy)
   assert.deepEqual(

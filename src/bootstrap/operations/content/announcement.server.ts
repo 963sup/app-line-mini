@@ -1,3 +1,4 @@
+import { markCollaborationChange } from '../../../infrastructure/persistence/repository/firestore/collaboration-change.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
@@ -36,10 +37,17 @@ async function announcementInScope(
 ) {
   const repository = await readRepositorySummary(scope, command.repositoryId, subject)
   if (!repository || repository.ownerId !== command.ownerId) return { status: 'not-found' } as const
+  const store = announcementStore(db, tx, command, repository.ownerGeneration)
   return manageAnnouncement(
     command,
     { canManage: repository.ownerAccess?.canManage === true, archived: repository.archived },
-    announcementStore(db, tx, command, repository.ownerGeneration),
+    {
+      ...store,
+      save(record) {
+        store.save(record)
+        markCollaborationChange(db, tx, command.repositoryId)
+      },
+    },
   )
 }
 

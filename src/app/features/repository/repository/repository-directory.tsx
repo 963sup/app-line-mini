@@ -1,3 +1,4 @@
+import { useSourceUpdates } from '../live'
 import { useObservedCollection } from '../../../../infrastructure/integrations/firebase/client/firestore/use-observed-collection.browser.ts'
 import { firebaseFirestore } from '../../../../infrastructure/integrations/firebase/client/firestore/firestore.browser.ts'
 import { firestoreCollection } from '../../../../infrastructure/integrations/firebase/client/firestore/collection.browser.ts'
@@ -35,8 +36,16 @@ export function useRepositoryList(
     personal ? subject : undefined,
     personalRepositories,
   )
+  const options = repositoryListOptions(subject, ownerId, teamId, repositoryId)
+  useSourceUpdates(
+    subject,
+    repositoryId
+      ? [{ channel: 'metadata', id: repositoryId }]
+      : [{ channel: 'repositories', id: ownerId }],
+    personal ? undefined : options.queryKey,
+  )
   const organization = useQuery({
-    ...repositoryListOptions(subject, ownerId, teamId, repositoryId),
+    ...options,
     enabled: !personal,
   })
   if (!personal) return organization

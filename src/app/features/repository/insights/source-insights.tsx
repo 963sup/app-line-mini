@@ -1,4 +1,4 @@
-import { useCollaborationUpdates } from '../use-collaboration-updates'
+import { useSourceUpdates } from '../live'
 import { repositoryKeys } from '../query-keys'
 import * as m from '@/app/i18n/generated/messages.js'
 import { InsightChart, type InsightUnit } from './insight-chart'
@@ -67,10 +67,15 @@ export function SourceInsights({
   const [compare, setCompare] = useState(false)
   const options = sourceInsightOptions(scope, section)
   const query = useQuery(options)
-  useCollaborationUpdates(
+  useSourceUpdates(
     scope.subject,
-    scope.repositoryId,
-    section === 'community' || section === 'dependency' ? options.queryKey : undefined,
+    section === 'community'
+      ? [
+          { channel: 'collaboration', id: scope.repositoryId },
+          { channel: 'versions', id: scope.repositoryId },
+        ]
+      : [{ channel: section === 'dependency' ? 'collaboration' : section, id: scope.repositoryId }],
+    options.queryKey,
   )
   if (query.isPending) return <p role="status">{m.loading_source_insights()}</p>
   if (query.isError)

@@ -18,7 +18,7 @@ type Write = Extract<Command, { action: 'publish' | 'revise' | 'withdraw' }>
 export const repositoryAnnouncementsKey = (subject: string) =>
   ['content.announcement.list', subject] as const
 
-function announcementOptions(scope: Scope) {
+export function announcementOptions(scope: Scope) {
   return infiniteQueryOptions({
     queryKey: [...repositoryAnnouncementsKey(scope.subject), scope] as const,
     initialPageParam: null as string | null,
@@ -35,7 +35,8 @@ function announcementOptions(scope: Scope) {
 }
 
 export function useRepositoryAnnouncements(scope: Scope) {
-  return useInfiniteQuery(announcementOptions(scope))
+  const options = announcementOptions(scope)
+  return useInfiniteQuery(options)
 }
 
 export function RepositoryAnnouncements({

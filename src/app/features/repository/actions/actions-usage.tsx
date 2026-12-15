@@ -1,3 +1,4 @@
+import { useSourceUpdates } from '../live'
 import * as m from '@/app/i18n/generated/messages.js'
 import { useState, type ReactNode } from 'react'
 import { publicMetrics } from '../../../../contexts/repository/contracts/client'
@@ -27,8 +28,10 @@ export function ActionsUsage({
   const [days, setDays] = useState(7),
     [workflow, setWorkflow] = useState(''),
     [result, setResult] = useState('')
+  const queryKey = [...repositoryKeys.actions(subject, ownerId), repositoryId, 'usage-week']
+  useSourceUpdates(subject, [{ channel: 'actions', id: repositoryId }], queryKey)
   const query = useQuery({
-    queryKey: [...repositoryKeys.actions(subject, ownerId), repositoryId, 'usage-week'],
+    queryKey,
     queryFn: async ({ signal }) => {
       const result = await readActionsUsage({ data: { subject, repositoryId }, signal })
       if (result.status === 'no-workflows') return null

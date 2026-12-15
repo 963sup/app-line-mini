@@ -1,4 +1,4 @@
-import { useCollaborationUpdates } from '../use-collaboration-updates'
+import { useCollaborationUpdates } from '../live'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { ButtonGroup } from '@/shadcn/components/ui/button-group'

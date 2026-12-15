@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { FileText, GitBranch, GitCommitHorizontal, History, Plus } from 'lucide-react'
 import {
@@ -36,7 +36,7 @@ import {
   BlockEditor,
   type BlockSlots,
 } from './block-editor'
-import { versionOptions } from './version-queries'
+import { useVersions } from './version-queries'
 import { run as manageVersionControl } from '../../../../routes/functions/repository/version-control/manage-version-control.functions'
 import { repositoryKeys } from '../query-keys'
 
@@ -85,7 +85,7 @@ export function RepositoryVersions({
   scope: VersionScope
   renderRepository: RenderRepository
 } & Presentation) {
-  const query = useQuery(versionOptions(scope))
+  const query = useVersions(scope)
   if (query.isPending)
     return (
       <section>
@@ -1267,14 +1267,14 @@ function PullRequests({
   ]
   const source = sources.find((item) => item.repositoryId === sourceId) ?? sources[0]
   const other = source.repositoryId !== scope.repositoryId
-  const query = useQuery({
-    ...versionOptions({
+  const query = useVersions(
+    {
       subject: scope.subject,
       ownerId: source.ownerId,
       repositoryId: source.repositoryId,
-    }),
-    enabled: other,
-  })
+    },
+    other,
+  )
   const sourceView = other ? (query.isSuccess ? query.data : undefined) : view
   const [headName, setHeadName] = useState('')
   const [title, setTitle] = useState('')
@@ -1498,7 +1498,7 @@ function SyncFork({
   busy: boolean
   send: (intent: Intent) => void
 }) {
-  const query = useQuery(versionOptions({ ...upstream, subject: scope.subject }))
+  const query = useVersions({ ...upstream, subject: scope.subject })
   const source = query.isSuccess ? query.data : undefined
   const head = source?.branches.filter(hasBranchHead).find((b) => b.name === source.defaultBranch)
   return (

@@ -1,4 +1,4 @@
-import { useCollaborationUpdates } from '../use-collaboration-updates'
+import { useSourceUpdates } from '../live'
 import { repositoryKeys } from '../query-keys'
 import * as m from '@/app/i18n/generated/messages.js'
 import { lazy, Suspense, type ReactNode } from 'react'
@@ -34,7 +34,14 @@ export function RepositoryPulse({
   renderIssue: (number: number) => ReactNode
 }) {
   const queryKey = [...repositoryKeys.pulse(subject, ownerId, repositoryId), days]
-  useCollaborationUpdates(subject, repositoryId, queryKey)
+  useSourceUpdates(
+    subject,
+    [
+      { channel: 'collaboration', id: repositoryId },
+      { channel: 'activity', id: repositoryId },
+    ],
+    queryKey,
+  )
   const query = useQuery({
     queryKey,
     queryFn: async ({ signal }) => {

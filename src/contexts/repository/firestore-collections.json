@@ -25,6 +25,7 @@
   "repositories",
   "repositoryActionAttempts",
   "repositoryCreationReceipts",
+  "repositoryDirectoryChanges",
   "repositoryEventDeliveries",
   "repositoryEventRetryCursors",
   "repositoryLabelNames",

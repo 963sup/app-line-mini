@@ -15,7 +15,8 @@ import {
   type WorkflowCommand,
   type WorkflowId,
 } from '../../../../contexts/repository/contracts/client'
-import { versionOptions } from '../version-control/version-queries'
+import { useSourceUpdates } from '../live'
+import { useVersions } from '../version-control/version-queries'
 import { run as readWorkflow } from '../../../../routes/functions/repository/actions/read-manual-workflow.functions'
 import { manageWorkflow } from './workflow-client'
 
@@ -43,15 +44,17 @@ export function RepositoryActions({
   const cache = useQueryClient()
   const prefix = [...repositoryKeys.actions(subject, ownerId), repositoryId]
   const query = useWorkflowRuns(subject, ownerId, repositoryId, runId, workflow)
+  const settingsKey = [...prefix, 'workflow']
+  useSourceUpdates(subject, [{ channel: 'actions', id: repositoryId }], settingsKey)
   const settings = useQuery({
-    queryKey: [...prefix, 'workflow'],
+    queryKey: settingsKey,
     queryFn: async ({ signal }) => {
       const result = await readWorkflow({ data: scope, signal })
       if (result.status !== 'ok') throw result
       return result
     },
   })
-  const versions = useQuery({ ...versionOptions(scope), enabled: !runId })
+  const versions = useVersions(scope, !runId)
   const [selected, setSelected] = useState('')
   const branch = versions.data?.branches
     .filter(hasBranchHead)

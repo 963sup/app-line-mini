@@ -503,3 +503,45 @@ test(
     await expect(page.getByText('已讀', { exact: true })).toBeVisible()
   },
 )
+
+test(
+  '全域清單即時顯示新庫、空庫的第一筆議題與新專案',
+  { tag: '@isolated' },
+  async ({ page, baseURL, actorScope }) => {
+    test.setTimeout(60000)
+    const headers = { origin: new URL(baseURL!).origin }
+    const actor = actorScope[0]!
+    await openScopedPage(page, headers.origin, actor)
+    const post = (path: string, data: object) =>
+      page.request.post('/api/' + path, { headers, data })
+    const empty = async (section: string) => {
+      await page.goto('/browse/' + section)
+      await expect(page.getByText('沒有符合條件的資源', { exact: true })).toBeVisible()
+    }
+    const name = 'live-' + crypto.randomUUID()
+    await empty('repositories')
+    const created = await post('repository/', { ownerId: actor.accountId, name })
+    expect(created.ok()).toBe(true)
+    const { repository } = await created.json()
+    await expect(page.getByRole('link', { name: new RegExp(name) }).first()).toBeVisible()
+    await empty('issues')
+    const title = 'issue-' + crypto.randomUUID()
+    expect(
+      (
+        await post(
+          'repositories/' + encodeURIComponent(actor.accountId) + '/' + repository.id + '/issues',
+          { requestId: crypto.randomUUID(), title },
+        )
+      ).ok(),
+    ).toBe(true)
+    await expect(page.getByRole('link', { name: new RegExp(title) })).toBeVisible()
+    await empty('projects')
+    const project = 'plan-' + crypto.randomUUID()
+    expect(
+      (
+        await post('project/create-project', { requestId: crypto.randomUUID(), title: project })
+      ).ok(),
+    ).toBe(true)
+    await expect(page.getByRole('link', { name: new RegExp(project) }).first()).toBeVisible()
+  },
+)

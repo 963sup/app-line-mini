@@ -1,11 +1,10 @@
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import { useQuery } from '@tanstack/react-query'
 import type { ReactNode } from 'react'
 import {
   reachableVersionHistory,
   type VersionScope,
 } from '../../../../contexts/repository/contracts/client.ts'
-import { versionOptions } from './version-queries'
+import { useVersions } from './version-queries'
 
 export function RepositoryVersionBar({
   scope,
@@ -20,7 +19,7 @@ export function RepositoryVersionBar({
   onBranchChange: (branch: string) => void
   renderLinks: (branch: string, branches: number, commits: number) => ReactNode
 }) {
-  const query = useQuery(versionOptions(scope))
+  const query = useVersions(scope)
   if (!query.isSuccess) return null
   const view = query.data
   const branch =

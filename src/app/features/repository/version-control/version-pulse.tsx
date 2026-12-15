@@ -4,13 +4,12 @@ import { barX, defineChart } from '@tanstack/charts'
 import { Chart } from '@tanstack/charts/react'
 import { scaleBand } from '@tanstack/charts/scales/band'
 import { scaleLinear } from '@tanstack/charts/scales/linear'
-import { useQuery } from '@tanstack/react-query'
 import {
   summarizeVersionPulse,
   summarizeVersionHistory,
   type VersionScope,
 } from '../../../../contexts/repository/contracts/client.ts'
-import { versionOptions } from './version-queries'
+import { useVersions } from './version-queries'
 import { InsightChart } from '../insights/insight-chart'
 import { formatNumber } from '@/app/i18n/formatting'
 import { failureText } from '@/app/feedback/failure-text'
@@ -27,7 +26,7 @@ export function VersionPulse({
   from: number
   until: number
 }) {
-  const query = useQuery(versionOptions(scope))
+  const query = useVersions(scope)
   if (query.isPending) return <p role="status">{m.loading_version_activity()}</p>
   if (query.isError) return <p role="alert">{failureText(query.error)}</p>
   const view = query.data

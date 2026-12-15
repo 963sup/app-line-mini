@@ -1,3 +1,4 @@
+import { useCollaborationUpdates } from '../../features/repository/live'
 import { formatDate } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ReactNode } from 'react'
@@ -8,7 +9,10 @@ import { Empty, EmptyHeader, EmptyTitle } from '@/shadcn/components/ui/empty'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
 import { failureText } from '@/app/feedback/failure-text'
 import { useRepositoryList } from '../../features/repository'
-import { useRepositoryAnnouncements } from '../../features/content/announcement'
+import {
+  announcementOptions,
+  useRepositoryAnnouncements,
+} from '../../features/content/announcement'
 import { useMiniAppContext } from '../../layouts/mini-app/mini-app-context'
 import { ActivityLayout } from '../../layouts/mini-app/activity-layout'
 
@@ -106,6 +110,11 @@ function AnnouncementCards({
   repositoryId: string
   source: ReactNode
 }) {
+  useCollaborationUpdates(
+    subject,
+    repositoryId,
+    announcementOptions({ ownerId, subject, repositoryId }).queryKey,
+  )
   const query = useRepositoryAnnouncements({ ownerId, subject, repositoryId })
   if (query.isPending) return <p role="status">{m.loading_published_announcements()}</p>
   if (query.isError && !query.isFetchNextPageError) {

@@ -60,10 +60,12 @@ export function RepositoryVisit({
         .then((result) => {
           if (result.status === 'ok') {
             void cache.invalidateQueries({
+              refetchType: 'none',
               queryKey: repositoryKeys.insight(subject, ownerId, repositoryId, 'traffic'),
             })
             // Any visit can turn an unobserved day into a measured zero for discussions.
             void cache.invalidateQueries({
+              refetchType: 'none',
               queryKey: repositoryKeys.insight(subject, ownerId, repositoryId, 'community'),
             })
           }

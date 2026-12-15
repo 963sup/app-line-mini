@@ -1,3 +1,4 @@
+import { markChange } from './mark-change.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
@@ -264,6 +265,8 @@ export async function writeRepositoryActivity(
       }),
     sessionId: decision.action === 'check-out' ? decision.session.id : eventId,
   }
+  markChange(db, tx, repositoryId, 'activity')
+  markChange(db, tx, repositoryId, 'activity', subject)
   tx.create(receipt, { ownerGeneration: intent.ownerGeneration, fingerprint: intent.fingerprint })
   await withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, event))
   return { status: 'ok', event } as const

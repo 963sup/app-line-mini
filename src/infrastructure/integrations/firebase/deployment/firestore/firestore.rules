@@ -18,14 +18,22 @@ service cloud.firestore {
       allow get, list: if activeUser() && resource.data.ownerId == request.auth.uid;
     }
     // A timestamp only. Summary grants and public visibility never confer collaboration access.
-    match /repositories/{repositoryId}/changes/collaboration {
-      function memberAccess(owner) {
-        let account = get(/databases/$(database)/documents/accounts/$(owner)).data;
-        return request.auth.uid in account.members && (
-          request.auth.uid in account.get('directOwners', []) ||
-          account.get('repositoryBasePermission', 'read') in ['read', 'triage', 'write', 'maintain', 'admin']
-        );
-      }
+    match /projectDirectoryChanges/{owner} {
+      allow get: if activeUser() && (request.auth.uid == owner ||
+        (owner.matches('organization:.*') && request.auth.uid in get(/databases/$(database)/documents/accounts/$(owner)).data.members));
+    }
+    function memberAccess(owner) {
+      let account = get(/databases/$(database)/documents/accounts/$(owner)).data;
+      return request.auth.uid in account.members && (
+        request.auth.uid in account.get('directOwners', []) ||
+        account.get('repositoryBasePermission', 'read') in ['read', 'triage', 'write', 'maintain', 'admin']
+      );
+    }
+    match /repositoryDirectoryChanges/{owner} {
+      allow get: if activeUser() && (request.auth.uid == owner ||
+        (owner.matches('organization:.*') && memberAccess(owner)));
+    }
+    match /repositories/{repositoryId}/changes/{channel} {
       function readable(uid) {
         let repo = get(/databases/$(database)/documents/repositories/$(repositoryId)).data;
         return repo.ownerId == uid ||
@@ -35,7 +43,7 @@ service cloud.firestore {
             {'uid': uid, 'role': 'admin'}
           ]) || (repo.ownerId.matches('organization:.*') && memberAccess(repo.ownerId));
       }
-      allow get: if activeUser() && readable(request.auth.uid);
+      allow get: if channel in ['collaboration','actions','versions','metadata'] && activeUser() && readable(request.auth.uid);
     }
     function activeUser() {
       return request.auth != null
