@@ -1,6 +1,6 @@
 # GitHub
 
-在 Upstash Box 以既有 Git 連線抓取和推送提交。查閱議題、PR 與工作流程時，使用已授權的 GitHub 工具。遠端 MCP 的可用權限以實際查詢結果為準。
+在 Upstash Box 以既有 Git 連線抓取和推送提交。查閱議題、PR 與工作流程時，使用已授權的 GitHub 工具。GitHub MCP [按需啟用](codex.md#mcp-按需啟用)，須另行授權。
 
 ## CI 責任邊界
 

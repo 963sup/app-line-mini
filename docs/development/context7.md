@@ -8,4 +8,4 @@
 
 專案架構依`../../AGENTS.md`，TanStack 套件技能見 [Intent](tanstack.md#intent)，OpenAI 平台介面查[官方文件 MCP](openai-docs.md)。
 
-[MCP 設定](../../.codex/config.toml) · [Context7 官方儲存庫](https://github.com/upstash/context7)
+[按需啟用 MCP](codex.md#mcp-按需啟用) · [Context7 官方儲存庫](https://github.com/upstash/context7)

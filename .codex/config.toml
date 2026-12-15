@@ -38,6 +38,7 @@ args = ["exec", "firebase", "mcp", "--dir", ".", "--tools", "firebase_get_projec
 env = { FIREBASE_DEBUG_PATH = "firebase-mcp-debug.log" }
 
 [mcp_servers.github]
+enabled = false
 url = "https://api.githubcopilot.com/mcp/"
 
 [mcp_servers.graphify]
@@ -51,6 +52,7 @@ command = "npx"
 args = ["--yes", "repomix@1.19.0", "--mcp"]
 
 [mcp_servers.context7]
+enabled = false
 url = "https://mcp.context7.com/mcp"
 
 [mcp_servers.shadcn]
