@@ -19,6 +19,6 @@ v0.1 · 2026-12-18 · 基準提交 `fcaec63d7148aee6dbccf4b2977f27469176279a`。
 - [現行 LINE 操作與發布](../../../development/integrations/line/README.md) · [群組權責](../../line/group/boundaries.md) · [群組交互](../../line/group/interaction.md)。
 - [四域索引](../../../../src/contexts/README.md) · [Domain Map](../../../../src/contexts/domain-map.md) · [現行架構](../../../development/architecture.md)。
 - 現行規則由來源 Context 與具名契約負責。外部協作者不因直接授權取得簽到資格；任何政策變更須獨立核准。
-- M01–M09 是本提案的里程碑，不替代既有 Rich Menu 收斂計畫；正式接線前確認重疊及採用順序。所有任務仍待執行。
+- M01–M09 是本提案的里程碑，不替代既有 Rich Menu 收斂計畫；正式接線前確認重疊及採用順序。進度見待辦清單。
 
 此組文檔以命名慣例使用小寫檔名；流程以文字表達，不新增重複 Mermaid 圖源。

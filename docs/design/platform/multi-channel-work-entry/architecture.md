@@ -77,7 +77,7 @@ Menu sync 可重試，使用最新來源狀態與發布版本；不要在來源�
 
 ## 6. 架構落點與參考
 
-實作前確認目前分支最新內容。研究基準為先前對 work 分支的盤點；協作者盤點時 Git tree 回傳 SHA fcaec63d7148aee6dbccf4b2977f27469176279a。沒有執行 CI 或修改程式。
+實作前確認目前分支最新內容。研究基準為先前對 work 分支的盤點；協作者盤點時 Git tree 回傳 SHA fcaec63d7148aee6dbccf4b2977f27469176279a。同步後的基準與變更影響見 [開發計畫](plan.md)。
 
 - [Contexts README](../../../../src/contexts/README.md) 與 [AGENTS](https://github.com/963sup/app-line-mini/blob/work/src/contexts/AGENTS.md)
 - [IAM 權限判定](../../../../src/contexts/iam/domain/relationship/permission.ts)、[Repository Roles](../../../../src/contexts/iam/domain/relationship/role.ts)

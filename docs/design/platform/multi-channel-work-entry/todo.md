@@ -1,13 +1,13 @@
 # TODO — 實作與驗收清單
 
-v0.1 / 2026-12-18。對應 [PLAN.md](plan.md) 里程碑、[SPEC.md](spec.md) 驗收 ID、[PRD.md](prd.md) 需求。以下皆待辦，不能解讀為已完成。
+v0.1 / 2026-12-18。對應 [PLAN.md](plan.md) 里程碑、[SPEC.md](spec.md) 驗收 ID、[PRD.md](prd.md) 需求。勾選項目代表已核對的工作，正式發布另需授權。
 
 ## M00：基準與決策
-- [ ] B01 確認 work 最新 commit、AGENTS.md、四個 Context 邊界及操作清冊。
-- [ ] B02 盤點實際 menu 配置、註冊、邀請、群組 binding、適用 tests。
+- [x] B01 確認 work 最新 commit、AGENTS.md、四個 Context 邊界及操作清冊。
+- [x] B02 盤點實際 menu 配置、註冊、邀請、群組 binding、適用 tests。
 - [ ] B03 確認第一批範圍與安全發布環境；核准 Guest 按鈕文案。
 - [ ] B04 維持外部協作者的現有簽到限制；確認工作偏好模型及移轉行為。
-- [ ] B05 記錄現有測試基準及缺口，不將未執行測試標為通過。
+- [x] B05 記錄現有測試基準及缺口，不將未執行測試標為通過。
 
 ## M01：Rich Menu 基礎（FR-01）
 - [ ] RM01 新增 Guest 定義、圖像、hitbox、message/URI 驗證。
