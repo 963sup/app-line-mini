@@ -1,0 +1,47 @@
+import { resolveLineEntry } from '../../../../environments/line.ts'
+import { miniAppUrl } from './url.ts'
+import type { Liff } from '@line/liff'
+
+type Picker = Pick<Liff, 'isApiAvailable' | 'shareTargetPicker'>
+
+// Call during a user gesture. LINE may close the picker without confirming an outcome.
+export async function shareMessages(
+  liff: Picker,
+  messages: Parameters<Liff['shareTargetPicker']>[0],
+) {
+  if (!liff.isApiAvailable('shareTargetPicker')) return 'unavailable'
+  const result = await liff.shareTargetPicker(messages)
+  return result?.status === 'success' ? 'sent' : 'unconfirmed'
+}
+
+export function shareText(liff: Picker, text: string) {
+  return shareMessages(liff, [{ type: 'text', text }])
+}
+
+/** 使用 LINE 的分享介面傳遞個人推薦入口；網址本身不授予資源權限。 */
+export function referralShareUrl(accountId: string) {
+  const destination = new URL(miniAppUrl() + '/dashboard')
+  destination.searchParams.set('ref', accountId)
+  return lineShareUrl('邀請你加入 ' + destination.href)
+}
+
+/** Build a fresh official LIFF URL with the application destination, not old OAuth credentials. */
+export function openCurrentMiniApp(location: Pick<Location, 'pathname' | 'search' | 'hash'>) {
+  const params = new URLSearchParams(location.search)
+  const entry = resolveLineEntry(params.get('lineEntry'))
+  const protocolKey = (key: string) =>
+    key.startsWith('liff.') ||
+    ['code', 'state', 'access_token', 'id_token', 'refresh_token'].includes(key)
+  // Snapshot keys because deleting during live iteration can skip the next key.
+  for (const key of Array.from(params.keys())) if (protocolKey(key)) params.delete(key)
+  const query = params.toString()
+  // Application fragments (including invitation capabilities) must survive; never forward OAuth fragments.
+  const fragment = new URLSearchParams(location.hash.slice(1))
+  const hash = [...fragment.keys()].some(protocolKey) ? '' : location.hash
+  return miniAppUrl(entry) + location.pathname + (query ? '?' + query : '') + hash
+}
+
+/** Open LINE's text composer. Following the URL does not confirm delivery. */
+export function lineShareUrl(text: string) {
+  return 'https://line.me/R/share?text=' + encodeURIComponent(text)
+}

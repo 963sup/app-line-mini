@@ -1,0 +1,15 @@
+import type { CheckInSession, HumanRecord } from '../../../../contracts/index.ts'
+
+/** All methods share the caller's transaction and current repository ownership generation. */
+export type HumanRecords = {
+  list: (subject?: string) => Promise<Array<HumanRecord>>
+  get: (id: string) => Promise<HumanRecord | undefined>
+  session: (id: string) => Promise<CheckInSession | undefined>
+  open: (
+    subject: string,
+    kind: 'movement' | 'break',
+  ) => Promise<(HumanRecord & { kind: 'movement' | 'break' }) | undefined>
+  receipt: (id: string) => Promise<{ fingerprint: string; target: string } | undefined>
+  key: (parts: ReadonlyArray<string | number | null>) => string
+  commit: (id: string, fingerprint: string, row: HumanRecord) => void
+}

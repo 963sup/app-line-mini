@@ -1,0 +1,10 @@
+C4Context
+    Person(member, "成員", "處理工作與查詢進度")
+    System(platform, "企業營運平台", "協作、治理與資源管理")
+    System_Ext(line, "LINE", "群組與私訊")
+    System_Ext(auth, "Firebase Auth", "驗證登入身分")
+    Rel(member, platform, "MINI App")
+    UpdateRelStyle(member, platform, $offsetX="-23", $offsetY="15")
+    Rel(line, platform, "傳送事件")
+    Rel(platform, auth, "核對身分")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")

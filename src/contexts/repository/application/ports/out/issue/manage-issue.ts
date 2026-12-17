@@ -1,0 +1,17 @@
+import type { CommentReactionChange } from '../../../../domain/repository/comment-reactions.ts'
+import type { Issue } from '../../../../domain/issue/read-model.ts'
+import type { IssueChange, IssueCommentChange } from '../../../../domain/issue/issue.ts'
+
+/** 工作來源的寫入 Port；留言修訂由同一來源交易保護。 */
+export type ManageIssue = {
+  reactToComment: (id: string, command: CommentReactionChange) => Promise<Issue | undefined>
+  reviseComment: (id: string, command: IssueCommentChange) => Promise<Issue | undefined>
+  comment: (id: string, requestId: string, body: string) => Promise<Issue | undefined>
+  create: (
+    requestId: string,
+    title: string,
+    body?: string,
+    sourceBlock?: Issue['sourceBlock'],
+  ) => Promise<Issue | undefined>
+  change: (id: string, version: number, change: IssueChange) => Promise<Issue | undefined>
+}

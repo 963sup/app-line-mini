@@ -1,0 +1,15 @@
+import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { setNoticeState } from '../../../../contexts/repository/contracts/application.ts'
+import { firestoreInbox } from '../../../dependencies/repository/firestore/inbox.server.ts'
+import type { NoticeState } from '../../../../contexts/repository/contracts/application.ts'
+
+export async function setNoticeStateForActor(
+  actor: Principal,
+  intent: { subject: string } & NoticeState,
+) {
+  if (!matchesRequiredSubject(actor.subject, intent.subject))
+    return { status: 'forbidden' } as const
+  return setNoticeState(intent, firestoreInbox(adminFirestore(), actor.subject).set)
+}

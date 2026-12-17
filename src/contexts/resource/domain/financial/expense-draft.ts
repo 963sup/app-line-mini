@@ -1,0 +1,53 @@
+import { expenseMinorUnits, isExpenseCurrency } from './expense-amount.ts'
+import { conversationClaimId } from './expense-claim.ts'
+import type { ExpenseClaim, ExpenseClaimCommand } from './expense-claim.ts'
+
+export type ExpenseDraft = {
+  id: string
+  sourceSubject: string
+  title: string
+  amount: string
+  currency: string
+  state: 'awaiting-evidence'
+  version?: number
+  receipt?: ExpenseClaim['evidence'] & { name: string }
+}
+
+export type PersonalExpenseDraft = ExpenseDraft & {
+  currency: ExpenseClaim['currency']
+  version: number
+}
+
+function validDescription(title: string) {
+  return title.length <= 512 && title.trim().length > 0
+}
+
+/** Keep the source decimal unchanged while validating the original currency and precision. */
+export function validExpenseDraft(draft: ExpenseDraft) {
+  return (
+    validDescription(draft.title) && expenseMinorUnits(draft.amount, draft.currency) !== undefined
+  )
+}
+
+/** Convert the confirmed decimal to the existing currency's integer minor-unit representation. */
+export function expenseSubmission(
+  draft: ExpenseDraft,
+  scope: { ownerId: string; repositoryId: string },
+  evidence: ExpenseClaim['evidence'],
+): Extract<ExpenseClaimCommand, { action: 'submit' }> | undefined {
+  if (!validDescription(draft.title)) return
+  const { currency } = draft
+  if (!isExpenseCurrency(currency)) return
+  const amount = expenseMinorUnits(draft.amount, currency)
+  if (amount === undefined) return
+  return {
+    ownerId: scope.ownerId,
+    repositoryId: scope.repositoryId,
+    id: conversationClaimId(draft.id),
+    action: 'submit' as const,
+    description: draft.title,
+    amount,
+    currency,
+    evidence,
+  }
+}

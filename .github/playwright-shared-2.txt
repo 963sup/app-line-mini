@@ -1,0 +1,8 @@
+# Playwright paths relative to testDir. All other shared tests go to 1/2.
+# Balance by observed duration, keeping each file on one serial worker.
+browser/repositories.spec.ts
+e2e/activity.spec.ts
+e2e/line-group-notifications.spec.ts
+e2e/named-access.spec.ts
+e2e/repository-issues.spec.ts
+e2e/repository-versions.spec.ts

@@ -1,0 +1,184 @@
+import {
+  awaitingEvidence,
+  candidateSourceText,
+  collectConversationEvent,
+  pendingConversationMedia,
+  resolveConversationMedia,
+} from '../../../domain/conversation/conversation.ts'
+import type {
+  Conversation,
+  ConversationEvent,
+  ConversationMediaResolution,
+} from '../../../domain/conversation/conversation.ts'
+import { applyCandidateChanges } from '../../../domain/conversation/review-candidates.ts'
+import type { CandidateProvider } from '../../ports/out/conversation/candidate-provider.ts'
+import type {
+  ConversationMediaProvider,
+  ConversationSourceStore,
+} from '../../ports/out/conversation/source-processing.ts'
+
+/** Applies each observed change in arrival order to the same snapshot. */
+export function collectConversationBatch(
+  record: Conversation,
+  events: Array<ConversationEvent>,
+  now: number,
+) {
+  const next = events.reduce(
+    (current, event) => collectConversationEvent(current, event, now),
+    record,
+  )
+  return { next, pendingPolicyId: awaitingEvidence(next) ? next.policy.id : undefined }
+}
+
+/** Only the sources observed at the start of this work can be processed by this attempt. */
+export async function processConversationSources(
+  store: ConversationSourceStore,
+  media: ConversationMediaProvider,
+  extract: CandidateProvider,
+  newId: () => string,
+) {
+  let snapshot = await store.read()
+  if (!snapshot) return
+  const pending = snapshot.messages.filter((message) => message.parsed?.state === 'pending')
+  const failures: Array<unknown> = []
+  for (const source of pending) {
+    if (!source.attachment) continue
+    snapshot = await store.read()
+    if (!snapshot || !pendingConversationMedia(snapshot, source)) continue
+    let result: ConversationMediaResolution
+    try {
+      const bytes = await media.download(source.id)
+      snapshot = await store.read()
+      if (!snapshot || !pendingConversationMedia(snapshot, source)) continue
+      result =
+        bytes && !('blocked' in bytes)
+          ? await media.parse(source.attachment, source.text, bytes)
+          : bytes
+    } catch (error) {
+      failures.push(error)
+      continue
+    }
+    snapshot = await store.write((current, save) => {
+      const next = resolveConversationMedia(current, current.policy.id, source, result)
+      if (next !== current) save(next)
+      return next
+    })
+    if (result && typeof result === 'object') media.reportBlocked(result.blocked)
+  }
+  if (snapshot?.extractionPending?.length) await extractPendingCandidates(store, extract, newId)
+  if (failures.length) throw new AggregateError(failures, '附件暫時無法處理')
+}
+
+/** Provider calls run outside the transaction. A changed snapshot can be retried once per attempt. */
+export async function extractPendingCandidates(
+  store: ConversationSourceStore,
+  provide: CandidateProvider,
+  newId: () => string,
+) {
+  let record = await store.read()
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!record?.policy.candidateTimeZone || !record.extractionPending?.length) return
+    const snapshot: Conversation = record
+    const messages = snapshot.messages
+      .flatMap((message) => {
+        const text = candidateSourceText(message)
+        return message.author && text
+          ? [
+              {
+                id: message.id,
+                at: message.at,
+                text,
+                author: 'member-' + snapshot.policy.authors.indexOf(message.author),
+              },
+            ]
+          : []
+      })
+      .sort((a, b) => a.at - b.at || a.id.localeCompare(b.id))
+    const changes = await provide({
+      timeZone: record.policy.candidateTimeZone,
+      pending: record.extractionPending,
+      candidates: record.candidates ?? [],
+      messages,
+    })
+    record = await store.write((current, save) => {
+      if (current.revision !== snapshot.revision) return current
+      save(applyCandidateChanges(current, changes, newId))
+    })
+  }
+  if (record?.extractionPending?.length) throw Error('群組來源持續變更，請重送待抽取工作')
+}
+
+/**
+ * Persist every group's source batch before executing any external work. A failing attachment
+ * cannot prevent a later group's collection/revocation from being durably observed.
+ */
+export async function prepareConversationBatches(
+  events: Array<{ groupId: string; event: ConversationEvent }>,
+  ports: {
+    collect: (
+      groupId: string,
+      events: Array<ConversationEvent>,
+    ) => Promise<{ archivePolicyId?: string; pendingPolicyId?: string } | undefined>
+    archive: (
+      groupId: string,
+      policyId: string,
+      event: Extract<ConversationEvent, { kind: 'message' | 'edit' }>,
+    ) => Promise<unknown>
+    process: (groupId: string, policyId: string) => Promise<unknown>
+  },
+) {
+  const groups = new Map<string, Array<ConversationEvent>>()
+  for (const { groupId, event } of events) {
+    const batch = groups.get(groupId) ?? []
+    batch.push(event)
+    groups.set(groupId, batch)
+  }
+  const pending: Array<() => Promise<unknown>> = []
+  for (const [groupId, batch] of groups) {
+    const collected = await ports.collect(groupId, batch)
+    if (!collected) continue
+    const { archivePolicyId, pendingPolicyId } = collected
+    if (archivePolicyId)
+      for (const event of batch) {
+        if (event.kind !== 'message' || !event.attachment) continue
+        pending.push(() => ports.archive(groupId, archivePolicyId, event))
+      }
+    if (pendingPolicyId) pending.push(() => ports.process(groupId, pendingPolicyId))
+  }
+  return async () => {
+    const errors: Array<unknown> = []
+    for (const work of pending) {
+      try {
+        await work()
+      } catch (error) {
+        errors.push(error)
+      }
+    }
+    if (errors.length) throw new AggregateError(errors, '群組待處理來源需要重送')
+  }
+}
+
+/** Apply the signed batch or remove the ineligible snapshot in the same attempt. */
+export async function collectAuthorizedBatch(
+  events: Array<ConversationEvent>,
+  store: {
+    read: () => Promise<Conversation | undefined>
+    save: (next: Conversation) => void
+    remove: () => void
+  },
+  permitted: (record: Conversation) => Promise<boolean>,
+  clock: () => number,
+) {
+  const record = await store.read()
+  if (!record) return
+  if (!(await permitted(record))) {
+    store.remove()
+    return
+  }
+  const { next, pendingPolicyId } = collectConversationBatch(record, events, clock())
+  if (next !== record) store.save(next)
+  return {
+    pendingPolicyId,
+    archivePolicyId: next.policy.archiveAttachmentsToFiles ? next.policy.id : undefined,
+  }
+}

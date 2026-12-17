@@ -1,0 +1,11 @@
+C4Dynamic
+    Container(ui, "App", "視圖")
+    Container(usecase, "Repository", "具名查詢")
+    Container(iam, "IAM", "資格判定")
+    ContainerDb(db, "來源資料", "讀取埠")
+    Rel(ui, usecase, "要求洞察")
+    Rel(usecase, iam, "核對資格")
+    Rel(usecase, db, "依授權範圍取數")
+    UpdateRelStyle(ui, usecase, $offsetX="-29", $offsetY="-17")
+    UpdateRelStyle(usecase, db, $offsetY="18")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")

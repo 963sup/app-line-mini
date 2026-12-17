@@ -1,0 +1,10 @@
+C4Container
+    Container(browser, "MINI App", "瀏覽器", "畫面與明確操作")
+    Container(server, "應用伺服器", "TanStack Start", "驗權及協調交易")
+    ContainerDb(store, "Firestore", "Firebase", "來源事實")
+    System_Ext(line, "LINE", "群組事件")
+    Rel(browser, server, "具名操作")
+    UpdateRelStyle(browser, server, $offsetX="-25", $offsetY="-16")
+    Rel(line, server, "Webhook")
+    Rel(server, store, "交易")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")

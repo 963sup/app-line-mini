@@ -1,0 +1,165 @@
+import { RepositoryNavLink as Link } from './repository-navigation-entry'
+import { repositoryTabs } from './repository-path'
+import * as m from '@/app/i18n/generated/messages.js'
+import { trafficSections } from '../../../contexts/repository/contracts/client.ts'
+import type { TrafficSection } from '../../../contexts/repository/contracts/client.ts'
+import { GitFork } from 'lucide-react'
+import { buttonVariants } from '@/shadcn/components/ui/button'
+import { insightSections, isInsightSection } from './insight-sections'
+import { insightLabels } from './insight-labels'
+import {
+  Outlet,
+  createFileRoute,
+  notFound,
+  useMatchRoute,
+  useRouterState,
+} from '@tanstack/react-router'
+import { RepositoryLayout } from './repository-layout'
+import { run as readPublicRepository } from '../../../routes/functions/repository/repository/read-public-container.functions'
+
+export const Route = createFileRoute('/_mini-app/repositories/$ownerId/$repositoryId')({
+  beforeLoad: ({ params }) => {
+    if (
+      !/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(params.repositoryId) ||
+      !params.ownerId.trim() ||
+      params.ownerId.length > 512
+    )
+      throw notFound()
+  },
+  loader: ({ params, abortController }) => {
+    return readPublicRepository({
+      data: { ownerId: params.ownerId, id: params.repositoryId },
+      signal: abortController.signal,
+    })
+  },
+  component: RoutePage,
+})
+
+const tabs = [
+  [m.content, repositoryTabs.documents],
+  [m.issues_nav, repositoryTabs.issues],
+  [m.pull_requests_nav, repositoryTabs.pulls],
+  [m.discussions, repositoryTabs.discussions],
+  [m.actions_nav, repositoryTabs.actions],
+  [m.projects_nav, repositoryTabs.projects],
+  [m.wiki_nav, repositoryTabs.wiki],
+  [m.insights_nav, repositoryTabs.pulse],
+  [m.security_nav, repositoryTabs.security],
+] as const
+
+const projectTools = [
+  [m.views_nav, repositoryTabs.views],
+  [m.projects_nav, repositoryTabs.projects],
+  [m.milestones_nav, repositoryTabs.milestones],
+  [m.labels_nav, repositoryTabs.labels],
+] as const
+
+function RoutePage() {
+  const params = Route.useParams()
+  const summary = Route.useLoaderData()
+  const branch = useRouterState({
+    select: ({ location }) => {
+      const currentBranch = location.search.branch
+      return typeof currentBranch === 'string' ? currentBranch : undefined
+    },
+  })
+  const path = useRouterState({ select: ({ location }) => location.pathname })
+  const part = path.split('/')[4] ?? 'content'
+  const visitSection: TrafficSection =
+    part === 'pulse' ? 'insights' : (trafficSections.find((section) => section === part) ?? 'other')
+  const match = useMatchRoute()
+  const pending = useRouterState({ select: ({ status }) => status === 'pending' })
+  const matchOptions = { params, pending, includeSearch: false }
+  const inProjectTools = projectTools.some(([, to]) => match({ to, ...matchOptions }))
+  const inInsights =
+    match({ to: '/repositories/$ownerId/$repositoryId/pulse', ...matchOptions }) ||
+    match({ to: '/repositories/$ownerId/$repositoryId/insights', ...matchOptions, fuzzy: true })
+  const sectionNavigation = inProjectTools ? (
+    <nav aria-label={m.repository_project_tools_nav()} className="page-subnav">
+      {projectTools.map(([label, to]) => (
+        <Link
+          key={to}
+          to={to}
+          params={params}
+          activeOptions={{ exact: true, includeSearch: false }}
+        >
+          {label()}
+        </Link>
+      ))}
+    </nav>
+  ) : inInsights ? (
+    <nav aria-label={m.repository_insights_nav()} className="page-subnav">
+      {insightSections
+        .filter((section) => isInsightSection(section, params.ownerId))
+        .map((section) => (
+          <Link
+            key={section}
+            {...(section === 'pulse'
+              ? { to: '/repositories/$ownerId/$repositoryId/pulse' as const, params }
+              : {
+                  to: '/repositories/$ownerId/$repositoryId/insights/$section' as const,
+                  params: { ...params, section },
+                })}
+            activeOptions={{ exact: true, includeSearch: false }}
+          >
+            {insightLabels[section]()}
+          </Link>
+        ))}
+    </nav>
+  ) : null
+
+  return (
+    <RepositoryLayout
+      selectedBranch={branch}
+      {...params}
+      visit={{ key: path, section: visitSection }}
+      publicTitle={summary.status === 'ok' ? summary.container.title : undefined}
+      backLink={
+        <Link to="/home" className="w-fit text-sm text-muted-foreground hover:underline">
+          {m.back_home()}
+        </Link>
+      }
+      headerActions={
+        <Link
+          to="/repositories/$ownerId/$repositoryId/fork"
+          params={params}
+          search={{ branch }}
+          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+        >
+          <GitFork aria-hidden="true" />{' '}
+          <span className="sr-only sm:not-sr-only">{m.fork_nav()}</span>
+        </Link>
+      }
+      sectionNavigation={sectionNavigation}
+      renderNavigation={(showSettings) => (
+        <nav aria-label={m.repository()} className="page-subnav">
+          {tabs.map(([label, to]) => (
+            <Link
+              aria-current={
+                (to === repositoryTabs.documents && part === 'content') ||
+                (to === repositoryTabs.projects && inProjectTools) ||
+                (to === repositoryTabs.actions && part === 'actions') ||
+                (to === repositoryTabs.pulse && inInsights)
+                  ? 'page'
+                  : undefined
+              }
+              key={to}
+              search={to === repositoryTabs.documents ? { branch } : undefined}
+              to={to}
+              params={params}
+            >
+              {label()}
+            </Link>
+          ))}
+          {showSettings && (
+            <Link to="/repositories/$ownerId/$repositoryId/settings" params={params}>
+              {m.settings()}
+            </Link>
+          )}
+        </nav>
+      )}
+    >
+      <Outlet />
+    </RepositoryLayout>
+  )
+}

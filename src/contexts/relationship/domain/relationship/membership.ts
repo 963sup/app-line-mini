@@ -1,0 +1,74 @@
+import type { Team } from './team.ts'
+
+/** Membership uses only the roster-bearing fields of its source team. */
+export type TeamMembership = Pick<Team, 'id' | 'name' | 'ownerAccountId' | 'members'>
+
+/** Team assignment requires the target to be in the account roster at the same version. */
+export function updateTeamMembership(
+  teams: ReadonlyArray<TeamMembership>,
+  accountId: string,
+  accountMembers: ReadonlyArray<string>,
+  action: 'grant' | 'revoke',
+  teamId: string,
+  userId: string,
+) {
+  const team = teams.find((entry) => entry.id === teamId && entry.ownerAccountId === accountId)
+  if (!team || !accountMembers.includes(userId)) return
+  const members = new Set(team.members)
+  if (action === 'grant') members.add(userId)
+  else members.delete(userId)
+  return teams.map((entry) => (entry === team ? { ...entry, members: [...members] } : entry))
+}
+
+/** Membership is evaluated against the current roster of the target account. */
+export function isAccountMember(
+  subject: string,
+  facts?: { members: ReadonlyArray<string> },
+): boolean {
+  return facts?.members.includes(subject) === true
+}
+
+type EnterpriseRoster = {
+  id: string
+  kind: 'Enterprise' | 'Organization'
+  members: Array<string>
+  teams?: Array<{ id: string; ownerAccountId: string; members: Array<string> }>
+}
+
+/** Only the current enterprise roster and its own teams can supply membership. */
+export function enterpriseMembershipTeams(enterprise: EnterpriseRoster, subject: string) {
+  if (enterprise.kind !== 'Enterprise' || !isAccountMember(subject, enterprise)) return []
+  return (enterprise.teams ?? []).filter(
+    (team) => team.ownerAccountId === enterprise.id && team.members.includes(subject),
+  )
+}
+
+/** Read-only projection. Never promote an indirect member to Owner or persist the union. */
+export function effectiveMembership<
+  T extends {
+    enterpriseId?: string | null
+    linkedTeams?: Array<string>
+    members: Array<string>
+    directOwners: Array<string>
+  },
+>(account: T, enterprise?: EnterpriseRoster) {
+  if (
+    !enterprise ||
+    enterprise.kind !== 'Enterprise' ||
+    enterprise.id !== account.enterpriseId ||
+    !account.linkedTeams?.length
+  )
+    return account
+  const links = new Set(account.linkedTeams)
+  const members = new Set(account.members)
+  const eligible = new Set(enterprise.members)
+  for (const team of enterprise.teams ?? []) {
+    if (team.ownerAccountId !== enterprise.id || !links.has(team.id)) continue
+    for (const uid of team.members) if (eligible.has(uid)) members.add(uid)
+  }
+  return {
+    ...account,
+    members: [...members],
+    directOwners: account.directOwners.filter((uid) => account.members.includes(uid)),
+  }
+}

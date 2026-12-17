@@ -1,0 +1,124 @@
+import {
+  fileRevisionVersion,
+  nextFileTitle,
+  replayedFilePath,
+} from '../../../../contexts/resource/contracts/persistence.ts'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type {
+  FileSummary,
+  ReadFiles,
+  WriteFile,
+} from '../../../../contexts/resource/contracts/persistence.ts'
+
+import { contentFileReferences } from './file-references.server.ts'
+import type { Revision } from './file-references.server.ts'
+
+type RepositoryScope = {
+  repositoryId: string
+  ownerId: string
+  ownerVersion: number | null
+  ownerGeneration?: number
+  subject: string
+}
+/** Source authorization is injected; Resource.Information owns the file and revision documents. */
+type ContentRepositoryAccess = (db: Firestore) => {
+  readable: (id: string, subject: string, tx: Transaction) => Promise<unknown>
+  scope: (tx: Transaction, scope: RepositoryScope) => Promise<{ archived: boolean } | undefined>
+}
+
+type FileRecord = Omit<FileSummary, 'fileId'> & { repositoryId: string }
+
+export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, db: Firestore) {
+  const files = db.collection('files')
+  const revisions = db.collection('fileRevisions')
+  const repositories = firestoreRepositories(db)
+
+  const { pinnedRevision } = contentFileReferences(db)
+  return {
+    /** Resolve just the pinned revision under the same read snapshot as repository access. */
+    storedFile(repositoryId: string, subject: string, fileId: string, revisionId: string) {
+      return runFirestoreTransaction(
+        db,
+        async (transaction) => {
+          if (!(await repositories.readable(repositoryId, subject, transaction))) return
+          return (await pinnedRevision(transaction, repositoryId, fileId, revisionId))?.file
+        },
+        { readOnly: true },
+      )
+    },
+    reader(repositoryId: string, subject: string): ReadFiles {
+      return {
+        list: () =>
+          runFirestoreTransaction(
+            db,
+            async (transaction) => {
+              if (!(await repositories.readable(repositoryId, subject, transaction))) return
+              const records = await transaction.get(files.where('repositoryId', '==', repositoryId))
+              return records.docs.map((doc) => {
+                const { id, title, version } = doc.data() as FileRecord
+                return { id, title, version, fileId: doc.id }
+              })
+            },
+            { readOnly: true },
+          ),
+        history: (fileId) =>
+          runFirestoreTransaction(
+            db,
+            async (transaction) => {
+              if (!(await repositories.readable(repositoryId, subject, transaction))) return []
+              const records = await transaction.get(revisions.where('fileId', '==', fileId))
+              return records.docs
+                .flatMap((doc) => {
+                  const { repositoryId: owner, ...item } = doc.data() as Revision
+                  return owner === repositoryId ? [{ id: doc.id, ...item }] : []
+                })
+                .sort((a, b) => b.version - a.version)
+            },
+            { readOnly: true },
+          ),
+      }
+    },
+    // An imported file and its source authorization can share the caller's transaction.
+    writer(scope: RepositoryScope, tx?: Transaction): WriteFile {
+      return (command) => {
+        const commit = async (transaction: Transaction) => {
+          const repository = await repositories.scope(transaction, scope)
+          if (!repository) return undefined
+          const { repositoryId, subject } = scope
+          const revisionId = stableTupleKey([repositoryId, subject, command.requestId])
+          const fileId = command.action === 'create' ? revisionId : command.fileId
+          const version = fileRevisionVersion(command)
+          if (version === undefined) return undefined
+          const receipt = { fileId, revisionId, version }
+          const previous = await pinnedRevision(transaction, repositoryId, fileId, revisionId)
+          if (previous) {
+            const path = replayedFilePath(previous, command, version)
+            return path === undefined ? undefined : { ...receipt, path }
+          }
+          if (repository.archived) return undefined
+          const doc = files.doc(fileId)
+          const latest = (await transaction.get(doc)).data() as FileRecord | undefined
+          const title = nextFileTitle(command, repositoryId, latest)
+          if (title === undefined) return undefined
+          transaction.create(revisions.doc(revisionId), {
+            repositoryId,
+            fileId,
+            version,
+            title,
+            file: command.file,
+          } satisfies Revision)
+          transaction.set(doc, {
+            repositoryId,
+            id: revisionId,
+            version,
+            title,
+          } satisfies FileRecord)
+          return { ...receipt, path: command.file.path }
+        }
+        return tx ? commit(tx) : runFirestoreTransaction(db, commit)
+      }
+    },
+  }
+}

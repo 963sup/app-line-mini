@@ -1,0 +1,16 @@
+test_cli (__main__.Checks.test_cli) ... ok
+test_config (__main__.Checks.test_config) ... ok
+test_documentation (__main__.Checks.test_documentation) ... ok
+test_duplicate_key (__main__.Checks.test_duplicate_key) ... ok
+test_failed_write (__main__.Checks.test_failed_write) ... ok
+test_imports (__main__.Checks.test_imports) ... ok
+test_invalid_values (__main__.Checks.test_invalid_values) ... ok
+test_isolation_and_immutability (__main__.Checks.test_isolation_and_immutability) ... ok
+test_memory_contract (__main__.Checks.test_memory_contract) ... ok
+test_schema_guards (__main__.Checks.test_schema_guards) ... ok
+test_sqlite_contract (__main__.Checks.test_sqlite_contract) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.014s
+
+OK

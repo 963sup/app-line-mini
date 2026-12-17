@@ -1,0 +1,78 @@
+import {
+  matchesNativeKey,
+  matchesRepositoryRecord,
+} from '../../firestore/repository-record.server.ts'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type {
+  ExpenseClaim,
+  ExpenseClaimStore,
+} from '../../../../contexts/resource/contracts/persistence.ts'
+
+export function expenseClaimStore(
+  db: Firestore,
+  tx: Transaction,
+  { ownerId, repositoryId, id }: { ownerId: string; repositoryId: string; id: string },
+  ownerGeneration: number,
+): ExpenseClaimStore {
+  const key = stableTupleKey([ownerId, repositoryId, id])
+  const reference = db.collection('financeExpenseClaims').doc(key)
+  return {
+    async read() {
+      const record = (await tx.get(reference)).data() as
+        | (ExpenseClaim & { ownerGeneration: number })
+        | undefined
+      if (
+        record &&
+        !matchesRepositoryRecord(record, { ownerId, repositoryId, id, ownerGeneration })
+      )
+        return null
+      return record
+    },
+    save(record) {
+      tx.set(reference, { ...record, ownerId, repositoryId, ownerGeneration })
+    },
+  }
+}
+
+export async function listExpenseClaims(
+  db: Firestore,
+  tx: Transaction,
+  scope: { ownerId: string; repositoryId: string; ownerGeneration: number },
+  cursor?: string,
+) {
+  const page = await ownerGenerationPage(
+    tx,
+    db.collection('financeExpenseClaims'),
+    scope,
+    cursor,
+    (doc) => doc,
+  )
+  return {
+    records: page.records
+      .filter((doc) => !doc.get('value') && matchesNativeKey(doc, scope))
+      .map((doc) => doc.data() as ExpenseClaim),
+    nextCursor: page.nextCursor,
+  }
+}
+
+/** Retained financial intent, allocation or expense prevents empty-container deletion.
+ * Old generations remain financial facts; no cross-domain clearing or generation filter.
+ */
+export async function repositoryHasFinancialFacts(scope: TransactionScope, repositoryId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  for (const collection of ['financeExpenseClaims', 'financeBudgets', 'financeDisbursements']) {
+    if (
+      !(
+        await transaction.get(
+          db.collection(collection).where('repositoryId', '==', repositoryId).limit(1),
+        )
+      ).empty
+    )
+      return true
+  }
+  return false
+}

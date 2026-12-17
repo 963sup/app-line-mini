@@ -1,0 +1,35 @@
+import { refreshFamilies } from '../../../query/refresh'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { projectKeys } from '../query-keys'
+import { run } from '../../../../routes/functions/project/repository-link/manage-repository-links.functions'
+
+import type { InferOutput } from 'valibot'
+import type { contract } from '../../../../contexts/project/contracts/operations/repository-link/manage-repository-links.contract'
+
+type LinkChange = Omit<InferOutput<typeof contract.input>, 'subject'>
+
+/** Link or unlink from either resource screen. Clear selection only on confirmation,
+ * then refresh the current viewer's project list and its detail queries. */
+export function useProjectRepositoryLink(
+  subject: string,
+  ownerId: string,
+  onCommitted?: () => void,
+) {
+  const client = useQueryClient()
+  const change = useMutation({
+    mutationFn: async (command: LinkChange) => {
+      const result = await run({ data: { ...command, subject } })
+      if (result.status !== 'ok') throw result
+    },
+    onSuccess: () => {
+      onCommitted?.()
+      return refreshFamilies(client, [projectKeys.list(subject, ownerId)])
+    },
+  })
+  return {
+    changeLink: change.mutate,
+    isPending: change.isPending,
+    isError: change.isError,
+    error: change.error,
+  }
+}

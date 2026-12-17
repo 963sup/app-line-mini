@@ -1,0 +1,107 @@
+name: Production Rich Menu
+on:
+  push:
+    branches: [work]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Force reconciliation of the verified work SHA to the production LINE channel'
+        type: boolean
+        required: true
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: production-rich-menu
+  cancel-in-progress: false
+jobs:
+  render:
+    if: github.ref == 'refs/heads/work'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      changed: ${{ steps.inputs.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - name: Detect unpublished native release inputs
+        id: inputs
+        if: github.event_name == 'push'
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          history=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/rich-menu.yml/runs?branch=work&status=success&per_page=50" --jq '.workflow_runs[] | [.id, .head_sha] | @tsv')
+          published=''
+          while IFS=$'	' read -r run sha; do
+            [[ -n "$run" ]] || continue
+            successful=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/jobs?per_page=100" --jq '[.jobs[] | select(.name == "publish" and .conclusion == "success")] | length')
+            if [[ "$successful" == 1 ]]; then published="$sha"; break; fi
+          done <<< "$history"
+          node scripts/line/rich-menu-release-inputs.mjs "$BEFORE_SHA" "$GITHUB_SHA" "$published" >> "$GITHUB_OUTPUT"
+      - uses: pnpm/action-setup@v4
+        if: github.event_name == 'workflow_dispatch' || steps.inputs.outputs.verify == 'true'
+      - run: pnpm install --frozen-lockfile
+        if: github.event_name == 'workflow_dispatch' || steps.inputs.outputs.verify == 'true'
+      - uses: ./.github/actions/install-chromium
+        if: github.event_name == 'workflow_dispatch' || steps.inputs.outputs.verify == 'true'
+      - run: pnpm verify:rich-menu
+        if: github.event_name == 'workflow_dispatch' || steps.inputs.outputs.verify == 'true'
+  publish:
+    needs: render
+    if: >-
+      github.ref == 'refs/heads/work' &&
+      needs.render.result == 'success' &&
+      ((github.event_name == 'push' && needs.render.outputs.changed == 'true') ||
+      (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      statuses: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Render native menus for production
+        run: pnpm line:rich-menu render-native
+      - name: Wait for matching Web deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for attempt in {1..60}; do
+            current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/work" --jq '.object.sha')
+            if [[ "$current" != "$GITHUB_SHA" ]]; then
+              echo 'Release superseded by a newer work SHA; no LINE writes performed.' >&2
+              exit 1
+            fi
+            state=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/status" --jq '.statuses[] | select(.context == "Vercel" and ((.target_url // "") | startswith("https://vercel.com/96sup/app-line-mini/"))) | .state')
+            case "$state" in
+              success) exit 0 ;;
+              failure|error) echo 'Matching Vercel deployment failed.' >&2; exit 1 ;;
+            esac
+            sleep 10
+          done
+          echo 'Matching Vercel deployment was not confirmed within 10 minutes.' >&2
+          exit 1
+      - name: Synchronize native menus
+        run: pnpm line:rich-menu publish-native
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}

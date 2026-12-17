@@ -1,0 +1,146 @@
+import type { Capacity } from './capacity.ts'
+import { availableBudget, validCapacity } from './capacity.ts'
+/** An allocation identifies a resource path, not a Points account. */
+export type BudgetScope = {
+  enterpriseId: string
+  organizationId?: string
+  repositoryId?: string
+}
+
+export type BudgetGeneration = {
+  affiliationVersion: number
+  ownerGeneration: number
+}
+
+/** A resource path alone cannot identify an allocation across ownership changes. */
+export type BudgetIdentity = BudgetScope & BudgetGeneration
+
+/** Capacity includes all outstanding child allocations, even those already consumed by children. */
+export type Budget = BudgetIdentity &
+  Capacity & {
+    checkoutRate?: CheckoutRate
+    version: number
+  }
+
+export { availableBudget }
+
+function valid(value: number) {
+  return Number.isSafeInteger(value) && value >= 0
+}
+
+function validRate(rate: Omit<CheckoutRate, 'version'>) {
+  return (
+    valid(rate.points) && rate.points > 0 && valid(rate.intervalMinutes) && rate.intervalMinutes > 0
+  )
+}
+
+function validBudgetPath(budget: Budget) {
+  const { organizationId, repositoryId, affiliationVersion, ownerGeneration } = budget
+  const affiliation = organizationId ? valid(affiliationVersion) : affiliationVersion === 0
+  const ownership = repositoryId
+    ? !!organizationId && valid(ownerGeneration)
+    : ownerGeneration === 0
+  return affiliation && ownership
+}
+
+function validInstalledRate(budget: Budget) {
+  const { checkoutRate: rate } = budget as { checkoutRate?: CheckoutRate | null }
+  if (rate === undefined) return true
+  return (
+    !!budget.repositoryId &&
+    !!rate &&
+    validRate(rate) &&
+    valid(rate.version) &&
+    rate.version > 0 &&
+    rate.version <= budget.version
+  )
+}
+
+export function isBudgetValid(budget: Budget): boolean {
+  if (!validBudgetPath(budget) || !validInstalledRate(budget)) return false
+  if (!valid(budget.version) || budget.version === 0) return false
+  return validCapacity(budget)
+}
+
+/** Historical allocations always return to their original funding parent. */
+export function parentBudgetIdentity(child: BudgetIdentity): BudgetIdentity | undefined {
+  const { enterpriseId, organizationId, repositoryId, affiliationVersion } = child
+  if (!organizationId) return
+  return repositoryId
+    ? { enterpriseId, organizationId, affiliationVersion, ownerGeneration: 0 }
+    : { enterpriseId, affiliationVersion: 0, ownerGeneration: 0 }
+}
+
+export function sameBudgetScope(a: BudgetScope, b: BudgetScope) {
+  return (
+    a.enterpriseId === b.enterpriseId &&
+    a.organizationId === b.organizationId &&
+    a.repositoryId === b.repositoryId
+  )
+}
+
+export function sameBudgetIdentity(a: BudgetIdentity, b: BudgetIdentity) {
+  return (
+    sameBudgetScope(a, b) &&
+    a.affiliationVersion === b.affiliationVersion &&
+    a.ownerGeneration === b.ownerGeneration
+  )
+}
+
+/** A stored row must match the requested allocation and satisfy the capacity invariants. */
+export function matchesBudget(
+  budget: Budget | undefined,
+  target: BudgetIdentity,
+): budget is Budget {
+  return !!budget && sameBudgetIdentity(budget, target) && isBudgetValid(budget)
+}
+
+/** Consume or restore capacity on the original allocation after a confirmed movement. */
+export function changeConsumption(budget: Budget, delta: number): Budget | undefined {
+  if (!isBudgetValid(budget) || !Number.isSafeInteger(delta) || delta === 0) return
+  const next = { ...budget, consumed: budget.consumed + delta, version: budget.version + 1 }
+  return isBudgetValid(next) ? next : undefined
+}
+
+/** Changing capacity cannot invalidate any outstanding child allocation or expenditure. */
+export function resizeBudget(current: Budget, capacity: number): Budget | undefined {
+  const next = { ...current, capacity, version: current.version + 1 }
+  return isBudgetValid(current) && isBudgetValid(next) ? next : undefined
+}
+
+/** Both results must commit together. Consumed child capacity remains charged to the parent. */
+export function moveAllocation(parent: Budget, child: Budget, delta: number) {
+  const expectedParent = parentBudgetIdentity(child)
+  if (
+    !expectedParent ||
+    !matchesBudget(parent, expectedParent) ||
+    !Number.isSafeInteger(delta) ||
+    delta === 0 ||
+    !isBudgetValid(child) ||
+    child.capacity > parent.allocated
+  )
+    return
+  const nextParent = { ...parent, allocated: parent.allocated + delta, version: parent.version + 1 }
+  const nextChild = resizeBudget(child, child.capacity + delta)
+  if (!isBudgetValid(nextParent) || !nextChild) return
+  return { parent: nextParent, child: nextChild }
+}
+
+/** The budget revision that installed the rate stays fixed across unrelated budget writes. */
+export type CheckoutRate = { points: number; intervalMinutes: number; version: number }
+
+/** Only a repository allocation can carry a rate. Null restores manual review. */
+export function setCheckoutRate(
+  current: Budget,
+  rate: Omit<CheckoutRate, 'version'> | null,
+): Budget | undefined {
+  const version = current.version + 1
+  if (!current.repositoryId || !current.organizationId || !isBudgetValid(current)) return
+  const next = { ...current, version }
+  if (rate === null) delete next.checkoutRate
+  else {
+    const { points, intervalMinutes } = rate
+    next.checkoutRate = { points, intervalMinutes, version }
+  }
+  return isBudgetValid(next) ? next : undefined
+}

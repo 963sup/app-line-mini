@@ -1,0 +1,18 @@
+name: Install Chromium
+description: Install the locked Playwright browser and its Ubuntu dependencies
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        # Unrelated runner feeds (e.g. Microsoft) can return 403 during apt-get update.
+        # Keep Ubuntu's signed sources and Playwright's full dependency selection.
+        if [[ -s /etc/apt/sources.list.d/ubuntu.sources ]]; then
+          conf=$(sudo mktemp /etc/apt/apt.conf.d/99playwright-XXXXXXXX)
+          trap 'sudo rm -f -- "$conf"' EXIT
+          sudo tee "$conf" >/dev/null <<'APT'
+        Dir::Etc::sourcelist "/etc/apt/sources.list.d/ubuntu.sources";
+        Dir::Etc::sourceparts "-";
+        APT
+        fi
+        pnpm exec playwright install --with-deps chromium

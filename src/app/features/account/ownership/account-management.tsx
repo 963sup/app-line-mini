@@ -1,0 +1,182 @@
+import { LabeledSwitch } from '@/shadcn/components/ui/labeled-switch'
+import { refreshFamilies } from '../../../query/refresh'
+import { formText } from '@/shadcn/lib/form-text'
+import type { ReactNode, SubmitEvent } from 'react'
+import { UsernameSettings } from '../username/username-settings'
+import * as m from '@/app/i18n/generated/messages.js'
+import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Button } from '../../../../shadcn/components/ui/button'
+import { Input } from '../../../../shadcn/components/ui/input'
+import { failureText } from '@/app/feedback/failure-text'
+import type { TeamSummary } from '../../../../contexts/account/contracts/client'
+
+import { accountDirectoryScope, accountManagementScope } from '../query-keys'
+import { ownershipOptions, postAccountManagement } from './account-management-queries'
+
+/** Composes account settings with registry controls and shared panel styling. */
+export function AccountManagement({
+  renderUsername,
+  panel,
+  accountId,
+  subject,
+  kind,
+  name,
+  teams,
+  onAccountChanged,
+}: {
+  renderUsername?: (username: string) => ReactNode
+  panel: 'teams' | 'settings'
+  accountId: string
+  subject: string
+  kind: 'Organization' | 'Enterprise'
+  name: string
+  teams: ReadonlyArray<TeamSummary>
+  onAccountChanged: () => Promise<void>
+}) {
+  const client = useQueryClient()
+  const queryKey = accountManagementScope(subject, accountId)
+  const account = useQuery(ownershipOptions(subject, accountId))
+  const change = useMutation({
+    mutationFn: ({
+      name: inputName,
+      parentTeamId,
+      teamId,
+      expectedVersion,
+    }: {
+      name: string
+      parentTeamId?: string
+      teamId?: string
+      expectedVersion: number
+    }) =>
+      teamId
+        ? postAccountManagement('manage-teams', {
+            action: 'create',
+            accountId,
+            name: inputName,
+            teamId,
+            parentTeamId,
+            expectedVersion,
+          })
+        : postAccountManagement('manage-owners', {
+            action: 'rename',
+            accountId,
+            name: inputName,
+            expectedVersion,
+          }),
+    onSettled: () =>
+      Promise.all([
+        refreshFamilies(client, [queryKey, accountDirectoryScope(subject)]),
+        onAccountChanged(),
+      ]),
+  })
+  const visibility = useMutation({
+    mutationFn: ({ visible, expectedVersion }: { visible: boolean; expectedVersion: number }) =>
+      postAccountManagement('manage-owners', {
+        action: 'visibility',
+        accountId,
+        expectedVersion,
+        visible,
+      }),
+    onSettled: () => refreshFamilies(client, [queryKey]),
+  })
+  if (account.isError) return <p role="alert">{failureText(account.error)}</p>
+  if (account.isPending) return <p role="status">{m.loading_governance_data()}</p>
+  if (!account.data) return panel === 'settings' ? <p>{m.account_management_required()}</p> : null
+
+  const inspected = account.data
+  const organization = kind === 'Organization'
+  function submit(event: SubmitEvent<HTMLFormElement>, createTeam: boolean) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const fields = new FormData(form)
+    const currentName = formText(fields.get('name')).trim()
+    if (!currentName || change.isPending || !account.data) return
+    const parentTeamId = formText(fields.get('parentTeamId')) || undefined
+    change.mutate(
+      {
+        name: currentName,
+        parentTeamId,
+        expectedVersion: account.data.version,
+        teamId: createTeam ? accountId + '/' + crypto.randomUUID() : undefined,
+      },
+      {
+        onSuccess: () => {
+          if (createTeam) form.reset()
+        },
+      },
+    )
+  }
+
+  return (
+    <>
+      {panel === 'teams' ? (
+        <details className="ui-panel-spacious">
+          <summary className="cursor-pointer font-medium">
+            {organization ? m.create_org_team() : m.create_enterprise_team()}
+          </summary>
+          <form className="mt-3 grid max-w-sm gap-3" onSubmit={(event) => submit(event, true)}>
+            <label className="grid gap-1">
+              {m.team_name()}
+              <Input name="name" required maxLength={120} />
+            </label>
+            {organization && teams.some((team) => team.ownerAccountId === accountId) && (
+              <label className="grid gap-1">
+                {m.parent_team()}
+                <NativeSelect name="parentTeamId">
+                  <NativeSelectOption value="">{m.none()}</NativeSelectOption>
+                  {teams
+                    .filter((team) => team.ownerAccountId === accountId)
+                    .map((team) => (
+                      <NativeSelectOption key={team.id} value={team.id}>
+                        {team.name}
+                      </NativeSelectOption>
+                    ))}
+                </NativeSelect>
+              </label>
+            )}
+            <Button type="submit" disabled={change.isPending}>
+              {m.create_team()}
+            </Button>
+          </form>
+        </details>
+      ) : (
+        <div className="ui-panel-spacious">
+          <LabeledSwitch
+            label={organization ? m.organization_visibility() : m.enterprise_visibility()}
+            checked={inspected.visible === true}
+            disabled={visibility.isPending || change.isPending || account.isFetching}
+            onLabel={m.visibility_public()}
+            offLabel={m.visibility_private()}
+            description={m.public_summary_notice()}
+            onChange={(visible) =>
+              visibility.mutate({ visible, expectedVersion: inspected.version })
+            }
+          />
+          {visibility.isError && <p role="alert">{failureText(visibility.error)}</p>}
+          <form
+            key={name}
+            className="mt-3 grid max-w-sm gap-3"
+            onSubmit={(event) => submit(event, false)}
+          >
+            <label className="grid gap-1">
+              {m.name()}
+              <Input name="name" defaultValue={name} required maxLength={120} />
+            </label>
+            <Button type="submit" disabled={change.isPending || visibility.isPending}>
+              {m.save_name()}
+            </Button>
+          </form>
+        </div>
+      )}
+      {organization && panel === 'settings' && (
+        <UsernameSettings
+          renderUsername={renderUsername}
+          subject={subject}
+          organizationId={accountId}
+        />
+      )}
+      {change.isError && <p role="alert">{failureText(change.error)}</p>}
+    </>
+  )
+}
