@@ -1,4 +1,3 @@
-import { matchesExpectedSubject } from '../../../core/authorization/expected-subject.ts'
 import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'
 /** @publicServerContract */
 import type { Principal } from '../../../core/identity/principal.ts'
@@ -84,8 +83,6 @@ export function performActivity(
   input: ActivityInput,
   events: RepositoryEventBus<TransactionScope> = repositoryEventBus(),
 ) {
-  if (!matchesExpectedSubject(subject, input.expectedSubject))
-    return Promise.resolve({ status: 'forbidden' } as const)
   return activity(
     adminFirestore(),
     (scope, { repositoryId, ownerId }) =>
@@ -96,18 +93,11 @@ export function performActivity(
   )
 }
 
-export function authorizeRepositoryCheckIn(
-  scope: TransactionScope,
-  repositoryId: string,
-  subject: string,
-  ownerId: string,
-) {
-  return repositoryActivityAccess(scope, repositoryId, subject, ownerId)
-}
+export { repositoryActivityAccess as authorizeRepositoryCheckIn }
 
 export function recordRepositoryCheckIn(
   scope: TransactionScope,
-  access: NonNullable<Awaited<ReturnType<typeof authorizeRepositoryCheckIn>>>,
+  access: NonNullable<Awaited<ReturnType<typeof repositoryActivityAccess>>>,
   events: RepositoryEventBus<TransactionScope>,
   subject: string,
   input: ActivityWrite,

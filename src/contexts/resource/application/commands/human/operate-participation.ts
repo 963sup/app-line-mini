@@ -1,3 +1,4 @@
+import { matchesExpectedSubject } from '../../../../../core/authorization/expected-subject.ts'
 import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import type {
@@ -41,6 +42,7 @@ export async function operateParticipation(
     now: () => number
   },
 ): Promise<ActivityResult> {
+  if (!matchesExpectedSubject(subject, input.expectedSubject)) return { status: 'forbidden' }
   if (input.action === 'list' || input.action === 'participation') {
     return ports.snapshot(async (scope) => {
       const access = await ports.authorize(scope, input)
@@ -55,7 +57,7 @@ export async function operateParticipation(
   }
   const privateResult =
     input.notifySelf === true &&
-    input.expectedSubject === subject &&
+    input.expectedSubject !== undefined &&
     input.expectedOwnerGeneration !== undefined
       ? { ownerGeneration: input.expectedOwnerGeneration }
       : undefined

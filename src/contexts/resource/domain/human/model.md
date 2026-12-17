@@ -31,7 +31,7 @@ Human 根據 Activity 提供的授權結果、歸屬世代及場次檢查指標�
 
 ## 參與及請假
 
-[Participation](participation.ts) 保留實際觀測、獨立的移動與休息區間、補卡提案。[Leave](leave.ts) 處理請假。兩種申請共用[審核條件](../../README.md#spec-第一版操作政策)，終態不可重複決定。
+[Participation](participation.ts) 保留實際觀測、獨立的移動與休息區間、補卡提案。[Leave](leave.ts) 處理請假。移動與休息由區間轉移產生 open 或 closed，補卡與請假由來源建立 pending。損壞的起始或申請時間不得轉成已結束或已決定。兩種申請共用[審核條件](../../README.md#spec-第一版操作政策)，終態不可重複決定。
 
 | 待審操作 | 成立後 |
 | --- | --- |

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as v from 'valibot'
+import { stableTupleKey } from '../../src/infrastructure/persistence/firestore/stable-tuple-key.server.ts'
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { repositoryHumanActionForActor } from '../../src/bootstrap/operations/repository/index.server.ts'
 import { contract } from '../../src/contexts/resource/contracts/operations/human/human.contract.ts'
@@ -69,6 +70,7 @@ void test('Human 交錯區間、本人補正與請假、跨人審核、重送及
   assert.equal((await run(manager, 'approveLeave', { targetId: mine })).status, 'forbidden')
   await create('cancelLeave', { targetId: mine }, manager)
   const correction = await create('correctParticipation', period)
+  assert.equal((await list()).find((row) => row.id === correction)?.status, 'pending')
   assert.equal((await run(manager, 'approveLeave', { targetId: correction })).status, 'conflict')
   await create('approveCorrection', { targetId: correction }, manager)
   assert.equal((await list()).find((r) => r.id === correction)?.status, 'approved')
@@ -105,6 +107,34 @@ void test('Human 交錯區間、本人補正與請假、跨人審核、重送及
   const starts = await Promise.all([run(user, 'startMovement'), run(user, 'startMovement')])
   assert.deepEqual(starts.map((r) => r.status).sort(), ['conflict', 'ok'])
   assert.equal((await list()).filter((r) => r.status === 'open').length, 1)
+  // Probe the source result before transport validation can discard private storage metadata.
+  const root = db.collection('humanParticipation').doc(stableTupleKey([ownerId, repositoryId, 0]))
+  const intervalId = await create('startBreak')
+  const record = root.collection('records').doc(intervalId)
+  const pointer = root.collection('active').doc(stableTupleKey([user, 'break']))
+  const from = (await record.get()).get('from') as number
+  await record.update({ internalOnly: 'hidden' })
+  const view = await repositoryHumanActionForActor(
+    { subject: user },
+    { ...scope, action: 'list', expectedSubject: user },
+  )
+  assert.ok('rows' in view && view.rows)
+  const visible = view.rows.find((row) => row.id === intervalId)
+  assert.ok(visible)
+  assert.equal('internalOnly' in visible, false)
+  await record.update({ from: -1 })
+  const end = { targetId: intervalId, requestId: crypto.randomUUID() }
+  const receipt = root.collection('receipts').doc(stableTupleKey([user, end.requestId]))
+  const before = (await record.get()).data()
+  assert.equal((await run(user, 'endBreak', end)).status, 'conflict')
+  assert.deepEqual((await record.get()).data(), before)
+  assert.equal((await pointer.get()).get('id'), intervalId)
+  assert.equal((await receipt.get()).exists, false)
+  await record.update({ from })
+  assert.equal(await create('endBreak', end), intervalId)
+  assert.equal((await pointer.get()).exists, false)
+  assert.equal((await receipt.get()).get('target'), intervalId)
+  assert.equal((await list()).find((row) => row.id === intervalId)?.status, 'closed')
   await db.doc('repositories/' + repositoryId).update({ archived: true })
   assert.equal((await run(user, 'requestLeave', period)).status, 'conflict')
   assert.equal((await run(user, 'startMovement', { requestId })).status, 'ok')

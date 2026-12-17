@@ -152,6 +152,11 @@ void test('本人簽到每次交易重試須重驗授權，私訊只附於原子
     'dispatch',
   ])
   events.length = 0
+  for (const action of ['list', 'participation', 'check-in', 'check-out'] as const) {
+    const mismatch = { ...input, action, sessionId: 'session', expectedSubject: 'other' }
+    assert.deepEqual(await operateParticipation(subject, mismatch, ports), { status: 'forbidden' })
+  }
+  assert.deepEqual(events, [])
   allowed = false
   assert.deepEqual(await operateParticipation(subject, input, ports), { status: 'forbidden' })
   assert.deepEqual(events, ['check', 'rollback', 'check', 'commit'])
