@@ -554,6 +554,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       ownerId: string,
       subject: string,
       { after, inclusive, limit }: { after?: string; inclusive?: boolean; limit: number },
+      access: 'directory' | 'collaboration' = 'directory',
     ) {
       return runFirestoreTransaction(
         db,
@@ -574,7 +575,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             }))
           }
           const queries = [
-            ordered.where('directReaders', 'array-contains', subject),
+            ...(access === 'directory'
+              ? [ordered.where('directReaders', 'array-contains', subject)]
+              : []),
             ordered.where(
               'directRoles',
               'array-contains-any',
@@ -606,7 +609,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                 subject,
                 account,
               )
-              return canListRepository(permission)
+              return access === 'collaboration' ? permission.canRead : canListRepository(permission)
             })
             .sort((a, b) => Buffer.compare(Buffer.from(a.id), Buffer.from(b.id)))
             .slice(0, limit)

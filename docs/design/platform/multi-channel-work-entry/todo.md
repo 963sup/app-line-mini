@@ -31,14 +31,14 @@ v0.1 / 2026-12-18。對應 [PLAN.md](plan.md) 里程碑、[SPEC.md](spec.md) 驗
 - [ ] ID09 驗收 AT-01~04。
 
 ## M03：資源關係與能力（FR-03）
-- [ ] AC01 追查 effectiveRepositoryPermission、role、team inheritance、summaryOnly。
-- [ ] AC02 找出現有可協作 Repository 查詢，缺口才新增具名清單。
-- [ ] AC03 納入合法 owner/direct/base/team 來源，包含外部協作者。
-- [ ] AC04 保留 listEligibleRepositoryActivities 專用資格；不可當通用協作清單。
-- [ ] AC05 以 Resource.Human participationAccess 檢查可簽到。
-- [ ] AC06 區分庫管理、組織管理、企業治理；不要推導無關權限。
-- [ ] AC07 加入 summary/外部 write/admin/撤權/團隊異動測試。
-- [ ] AC08 驗收 AT-05。
+- [x] AC01 追查 effectiveRepositoryPermission、role、team inheritance、summaryOnly。
+- [x] AC02 找出現有可協作 Repository 查詢，缺口才新增具名清單。
+- [x] AC03 納入合法 owner/direct/base/team 來源，包含外部協作者。
+- [x] AC04 保留 listEligibleRepositoryActivities 專用資格；不可當通用協作清單。
+- [x] AC05 以 Resource.Human participationAccess 檢查可簽到。
+- [x] AC06 區分庫管理、組織管理、企業治理；不要推導無關權限。
+- [x] AC07 加入 summary/外部 write/admin/撤權/團隊異動測試。
+- [x] AC08 驗收 AT-05。
 
 ## M04：上下文（FR-04）
 - [ ] CT01 確認 IAM 個人偏好資料契約、來源 ID、世代和版次。

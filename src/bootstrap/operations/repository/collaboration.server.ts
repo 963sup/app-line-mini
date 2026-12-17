@@ -74,6 +74,19 @@ export function readRepositorySummaryPage(
   return firestoreRepositories(adminFirestore()).summaryPage(ownerId, subject, page)
 }
 
+export function readCollaborativeRepositoryPage(
+  ownerId: string,
+  subject: string,
+  page: { after?: string; inclusive?: boolean; limit: number },
+) {
+  return firestoreRepositories(adminFirestore()).summaryPage(
+    ownerId,
+    subject,
+    page,
+    'collaboration',
+  )
+}
+
 /** Returns minimal search summaries backed by the actor's current direct repository grants. */
 export function readDirectRepositoryList(subject: string) {
   return firestoreRepositories(adminFirestore()).listDirectlyAccessible(subject)

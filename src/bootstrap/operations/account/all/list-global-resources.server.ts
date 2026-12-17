@@ -5,6 +5,7 @@ import type { ResourcePageInput } from '../../../../contexts/iam/contracts/appli
 import { readAccountMemberships } from '../collaboration.server.ts'
 import { readProjectList } from '../../project/collaboration.server.ts'
 import {
+  readCollaborativeRepositoryPage,
   readDirectRepositoryList,
   readRepositoryContentPage,
   readRepositorySummaryPage,
@@ -20,4 +21,19 @@ export async function listGlobalResourcesForActor(actor: Principal, input: Resou
     content: readRepositoryContentPage,
     onUnavailable: (error) => console.error('Directory source read failed', error),
   })
+}
+
+/** Discovery only. Every operation still resolves its own scope at execution. */
+export function listCollaborativeRepositoriesForActor(actor: Principal, cursor?: string) {
+  return listGlobalResources(
+    { subject: actor.subject, kind: 'repository', cursor },
+    {
+      memberships: readAccountMemberships,
+      projects: readProjectList,
+      repositories: readCollaborativeRepositoryPage,
+      directlyGrantedRepositories: readDirectRepositoryList,
+      content: readRepositoryContentPage,
+      onUnavailable: (error) => console.error('Collaboration directory unavailable', error),
+    },
+  )
 }

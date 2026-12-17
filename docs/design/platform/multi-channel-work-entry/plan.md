@@ -86,3 +86,7 @@ M03 不變更既有外部協作者的簽到資格。若業務需要放寬，另�
 ## M01–M02 隔離驗證範圍
 
 Guest 採用獨立三個熱區與原三頁共同產圖。已驗證選單編譯、發布順序、個人連結讀回、私聊註冊與現有邀請契約。參見[對帳與啟用條件](../../../../src/infrastructure/integrations/line/messaging/rich-menu/README.md)。實際 Bot 設定、既有帳戶遷移、正式切換均未執行。跨裝置恢復邀請及可靠背景補送仍待驗收。不得以本機測試替代正式遷移閘門。
+
+## M03 協作發現與參與資格
+
+伺服器查詢 listCollaborativeRepositoriesForActor 沿用 IAM 目錄的本人、組織及直接授權範圍。Repository 分頁在限制筆數前排除摘要來源，依現有完整讀權回傳可讀庫。此清單可含唯讀或封存庫，不代表可以寫入、治理或投入人力。原目錄及 Resource.Human 參與查詢未改動。AT-05 以 Firebase Emulator 10 項及 IAM 網域 3 項通過，涵蓋 22 個摘要庫在前、五種外部角色、撤權與團隊世代。尚未接至情境式選單。
