@@ -1,7 +1,9 @@
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { firestoreOwnership } from './ownership.server.ts'
+import { ownershipInScope } from './ownership.server.ts'
 import {
   activeProfileStatus,
   canFollowProfile,
@@ -11,7 +13,7 @@ import type {
   ProfileStatus,
   SetFollow,
 } from '../../../../contexts/iam/contracts/persistence.ts'
-import type { Firestore, QueryDocumentSnapshot, Transaction } from 'firebase-admin/firestore'
+import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 
 function publicDetails(doc: { get: (field: string) => unknown }) {
   const fields: { bio?: string; company?: string; location?: string; avatarUrl?: string } = {}
@@ -109,11 +111,8 @@ export async function searchPublicProfiles(
   return hits
 }
 
-export async function readPublicProfileLabels(
-  db: Firestore,
-  transaction: Transaction,
-  ids: ReadonlyArray<string>,
-) {
+export async function readPublicProfileLabels(scope: TransactionScope, ids: ReadonlyArray<string>) {
+  const { db, transaction } = firestoreTransaction(scope)
   const users = db.collection('users')
   const refs = ids.filter(validUid).map((id) => users.doc(id))
   if (!refs.length) return new Map<string, { displayName?: string; avatarUrl?: string }>()
@@ -140,7 +139,7 @@ export function readFirestoreProfile(db: Firestore, subject: string): ProfileRea
     const follows = db.collection('accountFollows')
     return runFirestoreTransaction(
       db,
-      async (transaction) => {
+      async (transaction, scope) => {
         const [viewer, profile, relationship] = await readSnapshots(transaction, [
           users.doc(subject),
           users.doc(id),
@@ -184,10 +183,7 @@ export function readFirestoreProfile(db: Firestore, subject: string): ProfileRea
           Date.now(),
         )
         if (status?.organizationId && subject !== id) {
-          const organization = await firestoreOwnership(db).readEffective(
-            status.organizationId,
-            transaction,
-          )
+          const organization = await ownershipInScope(scope).readEffective(status.organizationId)
           if (!organization?.members.includes(id) || !organization.members.includes(subject))
             status = undefined
         }

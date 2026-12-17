@@ -7,16 +7,13 @@ import { readSnapshots } from '../../../integrations/firebase-admin/firestore/qu
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   CollaborationEvent,
   RepositoryEventBus,
 } from '../../../../contexts/repository/contracts/index.ts'
-import {
-  firestoreTransaction,
-  withFirestoreTransactionScope,
-} from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import {
   canPostDiscussionComment,
   canReactToDiscussionComment,
@@ -219,14 +216,12 @@ export function firestoreDiscussions(
       ),
   }
 
-  const publish = async (transaction: Transaction, event: CollaborationEvent) => {
-    await withFirestoreTransactionScope(db, transaction, (atomic) =>
-      (bus ?? publisher).publish(atomic, event),
-    )
+  const publish = (atomic: TransactionScope, event: CollaborationEvent) => {
+    ;(bus ?? publisher).publish(atomic, event)
     return event
   }
   const submit: SubmitDiscussion = async (command) => {
-    const committed = await runFirestoreTransaction(db, async (transaction) => {
+    const committed = await runFirestoreTransaction(db, async (transaction, atomic) => {
       const repository = await repositories.scope(
         transaction,
         scope,
@@ -288,7 +283,7 @@ export function firestoreDiscussions(
               : record.get('title') === title && record.get('body') === body)
           )
         const number = Number(numbered.get('last') ?? 0) + 1
-        const mentionedUserIds = await readableMentions(db, transaction, repositoryId, body)
+        const mentionedUserIds = await readableMentions(atomic, repositoryId, body)
         const now = Date.now()
         transaction.set(counter, { last: number })
         transaction.create(reference, {
@@ -308,7 +303,7 @@ export function firestoreDiscussions(
             : {}),
         } satisfies Discussion)
         return publish(
-          transaction,
+          atomic,
           collaborationEvent({
             type: 'discussion.created',
             repositoryId,
@@ -339,7 +334,7 @@ export function firestoreDiscussions(
         if (!patch) return false
         const mentionedUserIds =
           command.action === 'revise-announcement'
-            ? await readableMentions(db, transaction, repositoryId, command.body)
+            ? await readableMentions(atomic, repositoryId, command.body)
             : []
         transaction.update(reference, {
           ...patch,
@@ -361,7 +356,7 @@ export function firestoreDiscussions(
         ])
         return Boolean(
           await firestoreIssues(db).create(
-            transaction,
+            atomic,
             { ...scope, id: repositoryId },
             id,
             current.title,
@@ -400,7 +395,7 @@ export function firestoreDiscussions(
         )
           return false
         const now = Date.now()
-        const mentions = await readableMentions(db, transaction, repositoryId, command.body)
+        const mentions = await readableMentions(atomic, repositoryId, command.body)
         const collaborationRevision = (current.collaborationRevision ?? 0) + 1
         transaction.create(comment, {
           body: command.body,
@@ -417,7 +412,7 @@ export function firestoreDiscussions(
           collaborationRevision,
         })
         return publish(
-          transaction,
+          atomic,
           collaborationEvent({
             type: 'discussion.commented',
             repositoryId,
@@ -465,7 +460,7 @@ export function firestoreDiscussions(
         )
         if (!revision) return false
         const now = Date.now()
-        const mentions = await readableMentions(db, transaction, repositoryId, revision.body)
+        const mentions = await readableMentions(atomic, repositoryId, revision.body)
         transaction.update(comment, {
           ...revision,
           history: retainCommentHistory(
@@ -496,7 +491,7 @@ export function firestoreDiscussions(
           const collaborationRevision = (current.collaborationRevision ?? 0) + 1
           transaction.update(reference, { ...change, collaborationRevision })
           return publish(
-            transaction,
+            atomic,
             collaborationEvent({
               type: 'discussion.answered',
               repositoryId,

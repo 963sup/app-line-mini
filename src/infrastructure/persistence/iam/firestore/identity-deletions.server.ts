@@ -1,8 +1,18 @@
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import type { Firestore } from 'firebase-admin/firestore'
 import type { IdentityDeletionDelivery } from '../../../../contexts/iam/contracts/persistence.ts'
 
 const leaseDuration = 5 * 60_000
+
+export function enqueueIdentityDeletion(scope: TransactionScope, uid: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  transaction.create(db.collection('accountIdentityDeletions').doc(uid), {
+    attempt: 0,
+    available: Date.now(),
+  })
+}
 
 export function identityDeletions(db: Firestore, clock = Date.now) {
   const pending = db.collection('accountIdentityDeletions')
@@ -17,9 +27,6 @@ export function identityDeletions(db: Firestore, clock = Date.now) {
   }
 
   return {
-    enqueue(transaction: Transaction, uid: string) {
-      transaction.create(pending.doc(uid), { attempt: 0, available: clock() })
-    },
     async due() {
       const result = await pending
         .where('available', '<=', clock())
@@ -45,7 +52,6 @@ export function identityDeletions(db: Firestore, clock = Date.now) {
     complete: (uid, attempt) => settle(uid, attempt, true),
     retry: (uid, attempt) => settle(uid, attempt, false),
   } satisfies Omit<IdentityDeletionDelivery, 'deleteIdentity'> & {
-    enqueue: (transaction: Transaction, uid: string) => void
     due: () => Promise<Array<string>>
   }
 }

@@ -14,7 +14,7 @@ import type {
   WriteFile,
 } from '../../../../contexts/resource/contracts/persistence.ts'
 
-import { contentFileReferences } from './file-references.server.ts'
+import { pinnedRevision } from './file-references.server.ts'
 import type { Revision } from './file-references.server.ts'
 
 type RepositoryScope = {
@@ -37,15 +37,14 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
   const revisions = db.collection('fileRevisions')
   const repositories = firestoreRepositories(db)
 
-  const { pinnedRevision } = contentFileReferences(db)
   return {
     /** Resolve just the pinned revision under the same read snapshot as repository access. */
     storedFile(repositoryId: string, subject: string, fileId: string, revisionId: string) {
       return runFirestoreTransaction(
         db,
-        async (transaction) => {
+        async (transaction, atomic) => {
           if (!(await repositories.readable(repositoryId, subject, transaction))) return
-          return (await pinnedRevision(transaction, repositoryId, fileId, revisionId))?.file
+          return (await pinnedRevision(atomic, repositoryId, fileId, revisionId))?.file
         },
         { readOnly: true },
       )
@@ -85,7 +84,7 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
     // An imported file and its source authorization can share the caller's transaction.
     writer(scope: RepositoryScope, attempt?: TransactionScope): WriteFile {
       return (command) => {
-        const commit = async (transaction: Transaction) => {
+        const commit = async (transaction: Transaction, atomic: TransactionScope) => {
           const repository = await repositories.scope(transaction, scope)
           if (!repository) return undefined
           const { repositoryId, subject } = scope
@@ -94,7 +93,7 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
           const version = fileRevisionVersion(command)
           if (version === undefined) return undefined
           const receipt = { fileId, revisionId, version }
-          const previous = await pinnedRevision(transaction, repositoryId, fileId, revisionId)
+          const previous = await pinnedRevision(atomic, repositoryId, fileId, revisionId)
           if (previous) {
             const path = replayedFilePath(previous, command, version)
             return path === undefined ? undefined : { ...receipt, path }
@@ -122,7 +121,7 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
         if (!attempt) return runFirestoreTransaction(db, commit)
         const handles = firestoreTransaction(attempt)
         if (handles.db !== db) throw Error('交易範圍與資料庫不一致')
-        return commit(handles.transaction)
+        return commit(handles.transaction, attempt)
       }
     },
   }

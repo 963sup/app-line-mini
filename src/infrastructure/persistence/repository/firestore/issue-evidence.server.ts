@@ -1,4 +1,5 @@
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import type { Firestore } from 'firebase-admin/firestore'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
@@ -8,9 +9,7 @@ import type { WriteEvidenceReference } from '../../../../contexts/repository/con
 export function issueEvidenceWriter(
   firestoreRepositories: RepositoryProvider,
   resolveEvidence: (
-    db: Firestore,
-  ) => (
-    tx: Transaction,
+    attempt: TransactionScope,
     repositoryId: string,
     reference: Parameters<WriteEvidenceReference>[0],
   ) => Promise<boolean>,
@@ -19,9 +18,8 @@ export function issueEvidenceWriter(
 ): WriteEvidenceReference {
   const repositories = firestoreRepositories(db)
   const evidence = db.collection('issueEvidence')
-  const resolve = resolveEvidence(db)
   return (command) =>
-    runFirestoreTransaction(db, async (transaction) => {
+    runFirestoreTransaction(db, async (transaction, attempt) => {
       const { issueId, fileId, revisionId, action } = command
       const { repositoryId } = scope
       const repository = await repositories.scope(transaction, scope)
@@ -29,7 +27,7 @@ export function issueEvidenceWriter(
       const issue = await transaction.get(db.collection('issues').doc(issueId))
       if (
         issue.get('repositoryId') !== repositoryId ||
-        !(await resolve(transaction, repositoryId, command))
+        !(await resolveEvidence(attempt, repositoryId, command))
       )
         return false
       const reference = evidence.doc(stableTupleKey([issueId, revisionId]))

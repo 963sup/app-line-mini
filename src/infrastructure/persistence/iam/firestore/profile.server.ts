@@ -11,11 +11,11 @@ import type {
   ProfileStatus,
   ProfileStatusCommand,
 } from '../../../../contexts/iam/contracts/persistence.ts'
-import { firestoreOwnership } from './ownership.server.ts'
+import { ownershipInScope } from './ownership.server.ts'
 import { deleteLineIdentity } from './line-identity.server.ts'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import { identityDeletions } from './identity-deletions.server.ts'
+import { enqueueIdentityDeletion } from './identity-deletions.server.ts'
 
 type ProfileRemovalSources = {
   hasOwnedProjects: (scope: TransactionScope, uid: string) => Promise<boolean>
@@ -70,7 +70,7 @@ export function writeFirestoreInterfaceLocale(uid: string, locale: InterfaceLoca
 export function writeFirestoreProfileStatus(uid: string, command: ProfileStatusCommand) {
   const db = adminFirestore()
   const ref = db.collection('users').doc(uid)
-  return runFirestoreTransaction(db, async (tx) => {
+  return runFirestoreTransaction(db, async (tx, scope) => {
     const profile = await tx.get(ref)
     if (!profile.exists) return { status: 'not-found' } as const
     if (command.action === 'clear-status') {
@@ -79,7 +79,7 @@ export function writeFirestoreProfileStatus(uid: string, command: ProfileStatusC
     }
     const { message, emoji, busy, organizationId, expiration } = command
     if (organizationId) {
-      const organization = await firestoreOwnership(db).readEffective(organizationId, tx)
+      const organization = await ownershipInScope(scope).readEffective(organizationId)
       if (organization?.kind !== 'Organization' || !organization.members.includes(uid))
         return { status: 'forbidden' } as const
     }
@@ -136,7 +136,7 @@ export function stageFirestoreProfileRemoval(sources: ProfileRemovalSources, uid
     for (const edge of [...incoming.docs, ...outgoing.docs]) transaction.delete(edge.ref)
     removeRepositoryReferences.apply()
     removeThreads()
-    identityDeletions(firestore).enqueue(transaction, uid)
+    enqueueIdentityDeletion(scope, uid)
     return true
   })
 }

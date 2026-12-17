@@ -31,10 +31,7 @@ import type {
   IssueEditTarget,
   ManageIssue,
 } from '../../../../contexts/repository/contracts/persistence.ts'
-import {
-  firestoreTransaction,
-  withFirestoreTransactionScope,
-} from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
   Issue,
   IssueAssigned,
@@ -55,9 +52,7 @@ import { readCommentReactions, writeCommentReaction } from './comment-reactions.
 import { readIssueTimeline, recordIssueTimeline } from './issue-timeline.server.ts'
 
 type FileRevisionProvider = (
-  db: Firestore,
-) => (
-  tx: Transaction,
+  scope: TransactionScope,
   repositoryId: string,
   revisionId: string,
 ) => Promise<{ fileId: string; title: string; version: number } | undefined>
@@ -162,14 +157,16 @@ export function firestoreIssues(
     return event?.recipientId === recipientId ? assignment(id, event) : undefined
   }
 
-  async function prepareAssigneeRemoval(transaction: Transaction, subject: string) {
+  async function prepareAssigneeRemoval(scope: TransactionScope, subject: string) {
+    const { transaction: read } = firestoreTransaction(scope)
     const [notices, assigned] = await Promise.all([
-      transaction.get(assignments.where('recipientId', '==', subject)),
-      transaction.get(issues.where('assigneeId', '==', subject)),
+      read.get(assignments.where('recipientId', '==', subject)),
+      read.get(issues.where('assigneeId', '==', subject)),
     ])
     if (assigned.docs.some((doc) => !canAdvanceVersion(doc.get('version')))) return
     return {
       apply() {
+        const { transaction } = firestoreTransaction(scope)
         for (const notice of notices.docs) transaction.delete(notice.ref)
         for (const issue of assigned.docs)
           transaction.update(issue.ref, {
@@ -189,13 +186,15 @@ export function firestoreIssues(
   }
 
   async function create(
-    transaction: Transaction,
+    atomic: TransactionScope,
     scope: Scope,
     id: string,
     title: string,
     content: Pick<Issue, 'body' | 'sourceDiscussionId' | 'sourceBlock'> = {},
     bus = defaultEvents,
   ) {
+    const { db: activeDb, transaction } = firestoreTransaction(atomic)
+    if (activeDb !== db) throw Error('交易範圍與資料庫不一致')
     const repository = await readableScope(
       transaction,
       scope,
@@ -251,7 +250,7 @@ export function firestoreIssues(
     if (repository.archived) return undefined
     const number = Number(numbered.get('last') ?? 0) + 1
     const now = Date.now()
-    const mentionedUserIds = await readableMentions(db, transaction, scope.id, content.body)
+    const mentionedUserIds = await readableMentions(atomic, scope.id, content.body)
     const issue: IssueDocument = {
       repositoryId: scope.id,
       number,
@@ -272,35 +271,33 @@ export function firestoreIssues(
       if (!resolved) return
       if (resolved.copyOrigin) issue.copyOrigin = resolved.copyOrigin
       await firestoreClassifications(db, { ...scope, repositoryId: scope.id }).copyBlockLabels(
-        transaction,
+        atomic,
         resolved.labelIds,
         id,
       )
     }
     if (content.sourceDiscussionId)
       await firestoreClassifications(db, { ...scope, repositoryId: scope.id }).copyDiscussionLabels(
-        transaction,
+        atomic,
         content.sourceDiscussionId,
         id,
       )
     transaction.create(reference, issue)
     transaction.set(counter, { last: number })
-    await withFirestoreTransactionScope(db, transaction, (scopeToken) =>
-      bus.publish(
-        scopeToken,
-        collaborationEvent({
-          type: 'issue.created',
-          repositoryId: scope.id,
-          resourceKind: 'issue',
-          resourceId: id,
-          number,
-          actorId: scope.subject,
-          occurredAt: now,
-          collaborationRevision: 1,
-          mentionedUserIds,
-          participantIds: [],
-        }),
-      ),
+    bus.publish(
+      atomic,
+      collaborationEvent({
+        type: 'issue.created',
+        repositoryId: scope.id,
+        resourceKind: 'issue',
+        resourceId: id,
+        number,
+        actorId: scope.subject,
+        occurredAt: now,
+        collaborationRevision: 1,
+        mentionedUserIds,
+        participantIds: [],
+      }),
     )
     return { id, ...issue }
   }
@@ -456,7 +453,7 @@ export function firestoreIssues(
       return { issue: { ...current, id }, canWrite: access.writeRole, archived: access.archived }
     },
     editMentions(this: void, scope: TransactionScope, repositoryId: string, body: string) {
-      return readableMentions(db, firestoreTransaction(scope).transaction, repositoryId, body)
+      return readableMentions(scope, repositoryId, body)
     },
     saveEdit(
       this: void,
@@ -479,11 +476,12 @@ export function firestoreIssues(
     readSource,
     readableSource,
     async readableSources(
-      transaction: Transaction,
+      scope: TransactionScope,
       input: IssueSourceSelection,
       subject: string,
       projection: IssueSourceProjection = 'source',
     ) {
+      const { transaction } = firestoreTransaction(scope)
       const candidates = 'byRepository' in input ? input.byRepository : undefined
       const checked = candidates
         ? await repositories.readableMany([...candidates.keys()], subject, transaction)
@@ -574,7 +572,7 @@ export function firestoreIssues(
               issue = result.get(id)
             if (!issue || issue.repositoryId !== proof.get('repositoryId')) continue
             const revisionId = String(proof.get('revisionId'))
-            const revision = await fileRevision(db)(transaction, issue.repositoryId, revisionId)
+            const revision = await fileRevision(scope, issue.repositoryId, revisionId)
             if (revision && revision.fileId === proof.get('fileId'))
               graph.get(id)?.evidence.push({
                 fileId: revision.fileId,
@@ -677,7 +675,7 @@ export function firestoreIssues(
             if (prior.exists) return { issue: { ...current, id } }
             if (!canAdvanceVersion(current.collaborationRevision ?? 0)) return undefined
             const now = Date.now()
-            const mentions = await readableMentions(db, transaction, scope.id, body)
+            const mentions = await readableMentions(atomic, scope.id, body)
             const activity = {
               collaborationRevision: (current.collaborationRevision ?? 0) + 1,
               updatedAt: Math.max(now, current.updatedAt ?? 0),
@@ -733,7 +731,7 @@ export function firestoreIssues(
               : undefined
           }),
         reviseComment: (id, command) =>
-          runFirestoreTransaction(db, async (transaction) => {
+          runFirestoreTransaction(db, async (transaction, atomic) => {
             const repository = await readableScope(
               transaction,
               scope,
@@ -762,7 +760,7 @@ export function firestoreIssues(
             )
             if (!revision) return undefined
             const now = Date.now()
-            const mentions = await readableMentions(db, transaction, scope.id, revision.body)
+            const mentions = await readableMentions(atomic, scope.id, revision.body)
             const activity = {
               updatedAt: Math.max(now, current.updatedAt ?? 0),
               mentionedUserIds: [...new Set([...(current.mentionedUserIds ?? []), ...mentions])],
@@ -786,9 +784,9 @@ export function firestoreIssues(
             return { ...current, ...activity, id }
           }),
         create: async (requestId, title, body, sourceBlock) => {
-          const created = await runFirestoreTransaction(db, (transaction) =>
+          const created = await runFirestoreTransaction(db, (_, atomic) =>
             create(
-              transaction,
+              atomic,
               scope,
               stableTupleKey([scope.id, scope.subject, requestId]),
               title,
@@ -819,7 +817,7 @@ export function firestoreIssues(
     list(scope: Scope, detailNumber?: number) {
       return runFirestoreTransaction(
         db,
-        async (transaction) => {
+        async (transaction, atomic) => {
           if (!(await readableScope(transaction, scope, 'read'))) return []
           const localIssues = issues.where('repositoryId', '==', scope.id)
           const detail =
@@ -969,7 +967,7 @@ export function firestoreIssues(
             const local = results.get(entry.get('issueId'))
             if (!local) continue
             const revisionId = String(entry.get('revisionId'))
-            const revision = await fileRevision(db)(transaction, scope.id, revisionId)
+            const revision = await fileRevision(atomic, scope.id, revisionId)
             if (revision)
               (local.evidence ??= []).push({
                 revisionId,
@@ -1013,6 +1011,92 @@ export function firestoreIssues(
         },
         { readOnly: true },
       )
+    },
+  }
+}
+
+/** Repository-owned Issue capabilities join the caller's attempt. The source still checks
+ * visibility, allocates local numbers and stages any publication in that same attempt. */
+export function issueCollaboration(issues: (db: Firestore) => ReturnType<typeof firestoreIssues>) {
+  function source(scope: TransactionScope) {
+    const { db, transaction } = firestoreTransaction(scope)
+    return { store: issues(db), transaction }
+  }
+  return {
+    async createRepositoryIssue(
+      this: void,
+      scope: TransactionScope,
+      target: RepositoryScope,
+      issueId: string,
+      title: string,
+      body?: string,
+    ) {
+      const store = issues(firestoreTransaction(scope).db)
+      const { repositoryId: id, ...access } = target
+      return Boolean(
+        await store.create(scope, { id, ...access }, issueId, title, body ? { body } : {}),
+      )
+    },
+    readIssueSource(this: void, scope: TransactionScope, id: string) {
+      const { store, transaction } = source(scope)
+      return store.readSource(transaction, id)
+    },
+    readVisibleIssueSource(this: void, scope: TransactionScope, id: string, subject: string) {
+      const { store, transaction } = source(scope)
+      return store.readableSource(transaction, id, subject)
+    },
+    async readVisibleIssueSources(
+      this: void,
+      scope: TransactionScope,
+      input: IssueSourceSelection,
+      subject: string,
+      projection?: IssueSourceProjection,
+    ) {
+      return source(scope).store.readableSources(scope, input, subject, projection)
+    },
+    findRepositoryIssueId(
+      this: void,
+      scope: TransactionScope,
+      repositoryId: string,
+      number: number,
+    ) {
+      const { store, transaction } = source(scope)
+      return store.findIssueId(transaction, repositoryId, number)
+    },
+    listIssueAssignments(this: void, scope: TransactionScope, recipientId: string) {
+      const { store, transaction } = source(scope)
+      return store.listAssignments(transaction, recipientId)
+    },
+    findIssueAssignment(
+      this: void,
+      scope: TransactionScope,
+      issueId: string,
+      version: number,
+      recipientId: string,
+    ) {
+      const { store, transaction } = source(scope)
+      return store.findAssignment(transaction, issueId, version, recipientId)
+    },
+    readIssueParticipantPage(
+      this: void,
+      scope: TransactionScope,
+      repositoryId: string,
+      id: string,
+      occurredAt: number,
+      revision: number,
+      after?: string,
+    ) {
+      return source(scope).store.participantPage(
+        scope,
+        repositoryId,
+        id,
+        occurredAt,
+        revision,
+        after,
+      )
+    },
+    async prepareAssigneeRemoval(this: void, scope: TransactionScope, subject: string) {
+      return source(scope).store.prepareAssigneeRemoval(scope, subject)
     },
   }
 }

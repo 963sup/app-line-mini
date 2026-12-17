@@ -24,6 +24,7 @@ import { adminFirestore } from '../../src/infrastructure/integrations/firebase-a
 import { withFirestoreTransactionScope } from '../../src/infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../src/core/transaction/scope.ts'
 import { prepareRepositorySubscriptionRemoval } from '../../src/bootstrap/operations/repository/remove-repository-subscriptions.server.ts'
+import { prepareRepositoryAccountRemoval } from '../../src/bootstrap/operations/repository/collaboration.server.ts'
 import { prepareThreadRemoval } from '../../src/bootstrap/operations/repository/remove-assignment-notices.server.ts'
 import { lineIdentity } from '../../src/bootstrap/operations/account/line-identity.server.ts'
 import {
@@ -117,6 +118,9 @@ void test('帳戶刪除提交後可重啟、重試失敗的 Auth 清理，舊憑
 void test('跨域通知清理與來源寫入一起提交或回滾，交易範圍在提交後失效', async (t) => {
   const db = firestoreTest(t)
   const profile = db.doc('users/member')
+  const star = db.doc('repositoryStars/member')
+  const issue = db.doc('issues/assigned')
+  const repo = db.doc('repositories/repo')
   const notice = db.doc('notificationThreads/assignment')
   const receipt = db.doc('notificationThreads/announcement')
   const watch = db.doc('repositorySubscriptions/a')
@@ -124,6 +128,9 @@ void test('跨域通知清理與來源寫入一起提交或回滾，交易範圍
   const other = db.doc('sourceReminderSubscriptions/b')
   await Promise.all([
     profile.set({ displayName: 'member' }),
+    star.set({ subject: 'member', repositoryId: 'repo' }),
+    issue.set({ assigneeId: 'member', version: 1 }),
+    repo.set({ ownerId: 'owner', directReaders: ['member', 'other'], accessVersion: 1 }),
     notice.set({ recipientId: 'member', read: true, subscribed: true }),
     receipt.set({ recipientId: 'member', readVersion: 3 }),
     watch.set({ subject: 'member', repositoryId: 'repo' }),
@@ -132,32 +139,52 @@ void test('跨域通知清理與來源寫入一起提交或回滾，交易範圍
   ])
   const failure = new Error('rollback')
   let previous: TransactionScope | undefined
+  let previousPlan: { apply: () => void } | undefined
+  let previousRemoval: (() => void) | undefined
   const remove = (rollback: boolean) =>
     db.runTransaction((transaction) =>
       withFirestoreTransactionScope(db, transaction, async (scope) => {
         if (previous) {
           const expired = previous
           await assert.rejects(prepareThreadRemoval(expired, 'member'), /交易範圍已結束/)
+          await assert.rejects(prepareRepositoryAccountRemoval(expired, 'member'), /交易範圍已結束/)
+          assert.ok(previousPlan)
+          assert.throws(previousPlan.apply, /交易範圍已結束/)
+          assert.ok(previousRemoval)
+          assert.throws(previousRemoval, /交易範圍已結束/)
         }
         previous = scope
         const removeThreads = await prepareThreadRemoval(scope, 'member')
+        previousPlan = await prepareRepositoryAccountRemoval(scope, 'member')
+        assert.ok(previousPlan)
+        previousRemoval = removeThreads
         transaction.delete(profile)
         removeThreads()
+        previousPlan.apply()
         if (rollback) throw failure
       }),
     )
   await assert.rejects(remove(true), (error) => error === failure)
   assert.equal((await profile.get()).exists, true)
-  for (const ref of [notice, receipt, watch, reminder, other])
+  for (const ref of [star, notice, receipt, watch, reminder, other])
     assert.equal((await ref.get()).exists, true)
+  assert.equal((await issue.get()).get('assigneeId'), 'member')
+  assert.deepEqual((await repo.get()).get('directReaders'), ['member', 'other'])
   await remove(false)
+  assert.deepEqual((await issue.get()).data(), { assigneeId: null, version: 2 })
+  assert.deepEqual((await repo.get()).get('directReaders'), ['other'])
+  assert.equal((await repo.get()).get('accessVersion'), 2)
+  assert.ok(previousPlan)
+  assert.throws(previousPlan.apply, /交易範圍已結束/)
   assert.equal((await profile.get()).exists, false)
-  for (const ref of [notice, receipt, watch, reminder])
+  for (const ref of [star, notice, receipt, watch, reminder])
     assert.equal((await ref.get()).exists, false)
   assert.equal((await other.get()).exists, true)
   assert.ok(previous)
   const expired = previous
   await assert.rejects(prepareThreadRemoval(expired, 'member'), /交易範圍已結束/)
+  assert.ok(previousRemoval)
+  assert.throws(previousRemoval, /交易範圍已結束/)
 })
 
 void test('LINE registration and workspace resource writes preserve identity and dependencies', async () => {
@@ -505,6 +532,7 @@ void test('LINE registration and workspace resource writes preserve identity and
 
 void test('刪庫只清理該庫的 Watch 和里程碑提醒，回滾保留兩者', async (t) => {
   const db = firestoreTest(t)
+  let stagedRemoval: (() => void) | undefined
   const watch = db.doc('repositorySubscriptions/w')
   const milestone = db.doc('sourceReminderSubscriptions/m')
   const other = db.doc('sourceReminderSubscriptions/other')
@@ -519,13 +547,17 @@ void test('刪庫只清理該庫的 Watch 和里程碑提醒，回滾保留兩�
     db.runTransaction((tx) =>
       withFirestoreTransactionScope(db, tx, async (scope) => {
         const clear = await prepareRepositorySubscriptionRemoval(scope, 'r')
+        stagedRemoval = clear
         clear()
         if (rollback) throw new Error('rollback cleanup')
       }),
     )
   await assert.rejects(remove(true), /rollback cleanup/)
+  assert.ok(stagedRemoval)
+  assert.throws(stagedRemoval, /交易範圍已結束/)
   for (const ref of [watch, milestone, other, project]) assert.equal((await ref.get()).exists, true)
   await remove(false)
+  assert.throws(stagedRemoval, /交易範圍已結束/)
   for (const ref of [watch, milestone]) assert.equal((await ref.get()).exists, false)
   for (const ref of [other, project]) assert.equal((await ref.get()).exists, true)
 })

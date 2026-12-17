@@ -38,7 +38,10 @@ export type { TeamManagement } from '../application/ports/out/team/manage-teams.
 export { listMyAccounts } from '../application/queries/directory/list-my-accounts.ts'
 export { readAccount } from '../application/queries/directory/read-account.ts'
 export { readPublicProfile } from '../application/queries/profile/read-public-profile.ts'
-export { ownershipServices } from '../application/services/ownership/ownership.ts'
+export {
+  accountOwnershipFacts,
+  ownershipServices,
+} from '../application/services/ownership/ownership.ts'
 export { manageGists } from '../application/commands/gist/manage-gists.ts'
 export { exchangeLineCredential } from '../application/commands/identity/exchange-line-credential.ts'
 export { registeredLineIdentity } from '../application/services/identity/registered-line-identity.ts'
@@ -70,7 +73,8 @@ export {
 } from '../application/queries/username/read-username.ts'
 export type { UsernameTarget } from '../domain/username/username.ts'
 export { registerLine } from '../application/commands/identity/register-line.ts'
-export { accessSlug } from '../application/commands/username/slug.ts'
+export { listAddresses } from '../application/queries/username/list-addresses.ts'
+export { accessSlug, accessAccountSlug } from '../application/commands/username/slug.ts'
 export {
   slugTarget,
   addressBatchLimit,
@@ -112,4 +116,7 @@ export type {
 } from '../domain/reminder/source-reminder.ts'
 
 export { manageSourceReminder } from '../application/commands/reminder/manage-source-reminder.ts'
-export { readPublicAccountSummary } from '../application/queries/directory/read-public-summary.ts'
+export {
+  readPublicAccountSummary,
+  readAddressSummary,
+} from '../application/queries/directory/read-public-summary.ts'

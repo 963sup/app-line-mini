@@ -1,13 +1,14 @@
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 /** Join the subscriber transaction. Out-of-order delivery must preserve the earliest occurrence. */
 export async function awardIssueBadgeOnce(
-  db: Firestore,
-  transaction: Transaction,
+  scope: TransactionScope,
   uid: string,
   badge: 'first-completed-issue',
   earnedAt: number,
 ) {
+  const { db, transaction } = firestoreTransaction(scope)
   const ref = db.collection('users').doc(uid).collection('achievements').doc(badge)
   const existing = await transaction.get(ref)
   if (existing.exists) {

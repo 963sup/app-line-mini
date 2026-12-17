@@ -6,7 +6,7 @@ import type {
   SponsorPages,
   SponsorProfile,
 } from '../../../../contexts/iam/contracts/persistence.ts'
-import { firestoreOwnership } from './ownership.server.ts'
+import { ownershipInScope } from './ownership.server.ts'
 
 function account(doc: DocumentSnapshot, kind: SponsorAccount['kind']): SponsorAccount {
   const profile = doc.get('sponsorProfile') as SponsorProfile | undefined
@@ -100,11 +100,11 @@ export function firestoreSponsorPages(db: Firestore): SponsorPages {
       })
     },
     publish(subject, organizationId, profile, canPublish) {
-      return runFirestoreTransaction(db, async (tx) => {
+      return runFirestoreTransaction(db, async (tx, scope) => {
         const userRef = users.doc(subject)
         if (!(await tx.get(userRef)).exists) return { status: 'not-found' }
         if (organizationId) {
-          const current = await firestoreOwnership(db).read(organizationId, tx)
+          const current = await ownershipInScope(scope).read(organizationId)
           if (!current || !canPublish(current)) return { status: 'forbidden' }
         }
         tx.update(organizationId ? accounts.doc(organizationId) : userRef, {

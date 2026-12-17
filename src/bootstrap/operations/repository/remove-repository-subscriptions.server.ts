@@ -1,28 +1,19 @@
 /** @publicServerContract */
-import { firestoreTransaction } from '../../../infrastructure/index.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
-
+import { prepareInboxRemoval } from '../../../contexts/repository/contracts/application.ts'
 import { prepareReminderRemoval } from '../../../infrastructure/persistence/iam/firestore/source-reminder.server.ts'
-import * as notifications from '../../../infrastructure/persistence/repository/firestore/inbox-cleanup.server.ts'
+import { prepareSubscriptionRemoval } from '../../../infrastructure/persistence/repository/firestore/inbox-cleanup.server.ts'
 
-export async function prepareRepositorySubscriptionRemoval(
+export { repositoryWatchers } from '../../../infrastructure/persistence/repository/firestore/inbox-cleanup.server.ts'
+
+export function prepareRepositorySubscriptionRemoval(
   scope: TransactionScope,
   repositoryId: string,
 ) {
-  const { db, transaction } = firestoreTransaction(scope)
-  const removeSubscriptions = await notifications.prepareRepositorySubscriptionRemoval(
-    db,
-    transaction,
-    repositoryId,
+  return prepareInboxRemoval(
+    scope,
+    { repositoryId },
+    prepareSubscriptionRemoval,
+    prepareReminderRemoval,
   )
-  const removeReminders = await prepareReminderRemoval(scope, { repositoryId })
-  return () => {
-    removeSubscriptions()
-    removeReminders()
-  }
-}
-
-export async function repositoryWatchers(scope: TransactionScope, repositoryId: string) {
-  const { db, transaction } = firestoreTransaction(scope)
-  return notifications.repositoryWatchers(db, transaction, repositoryId)
 }

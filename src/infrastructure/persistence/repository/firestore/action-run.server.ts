@@ -1,5 +1,7 @@
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
 import {
   createDeliveryAttempt,
   internalClosureWorkflow,
@@ -22,7 +24,8 @@ function actionRuns(db: Firestore, repositoryId: string) {
   return db.collection('repositories').doc(repositoryId).collection('actionRuns')
 }
 
-export function recordIssueClosure(db: Firestore, tx: Transaction, trigger: IssueClosed) {
+export function recordIssueClosure(scope: TransactionScope, trigger: IssueClosed) {
+  const { db, transaction: tx } = firestoreTransaction(scope)
   tx.create(
     actionRuns(db, trigger.repositoryId).doc(trigger.id),
     issueClosureRun(trigger, Date.now()),
@@ -81,11 +84,11 @@ export function firestoreActionRunCount(
 
 /** Observe only actual execution outcomes. The successful receipt and observation commit together. */
 export async function recordClosureAttempt(
-  db: Firestore,
-  tx: Transaction,
+  scope: TransactionScope,
   event: RepositoryEvent,
   observation: AttemptObservation,
 ) {
+  const { db, transaction: tx } = firestoreTransaction(scope)
   if (event.type !== 'issue.closed') return
   const attempt = createDeliveryAttempt({
     ...observation,

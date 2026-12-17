@@ -2,7 +2,7 @@ import type { Firestore } from 'firebase-admin/firestore'
 import { firestoreIssues as sourceFirestoreIssues } from '../../../../infrastructure/persistence/repository/firestore/issue.server.ts'
 import { firestoreRepositories } from './repository.server.ts'
 import { accountUserExists } from '../../../operations/account/collaboration.server.ts'
-import { contentFileReferences } from '../../../../infrastructure/persistence/resource/firestore/file-references.server.ts'
+import { readFileRevision } from '../../../../infrastructure/persistence/resource/firestore/file-references.server.ts'
 import { readableMentions } from './readable-mentions.server.ts'
 import { collaborationRoutes } from '../../../../contexts/repository/contracts/index.ts'
 import { firestoreEventPublisher } from '../../../../infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
@@ -14,7 +14,7 @@ export const firestoreIssues: (db: Firestore) => ReturnType<typeof sourceFiresto
     undefined,
     firestoreRepositories,
     accountUserExists,
-    (db: Firestore) => contentFileReferences(db).revision,
+    readFileRevision,
     readableMentions,
     firestoreClassifications,
     firestoreEventPublisher(collaborationRoutes),

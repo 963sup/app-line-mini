@@ -1,12 +1,10 @@
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 /** Retained announcements, including withdrawn and old generations, block deletion. */
-export async function hasRepositoryAnnouncements(
-  db: Firestore,
-  tx: Transaction,
-  repositoryId: string,
-) {
-  const rows = await tx.get(
+export async function hasRepositoryAnnouncements(scope: TransactionScope, repositoryId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const rows = await transaction.get(
     db.collection('contentAnnouncements').where('repositoryId', '==', repositoryId).limit(1),
   )
   return !rows.empty

@@ -322,7 +322,8 @@ export function firestoreClassifications(
     })
 
   /** Versioned IDs may refer to deleted labels or the upstream repository of a fork. */
-  async function copyBlockLabels(transaction: Transaction, ids: Array<string>, issueId: string) {
+  async function copyBlockLabels(attempt: TransactionScope, ids: Array<string>, issueId: string) {
+    const { transaction } = firestoreTransaction(attempt)
     if (!ids.length) return
     const selected = new Set(ids)
     const live = await readAt<LabelRecord>(transaction, labels.where('deleted', '==', false))
@@ -338,10 +339,11 @@ export function firestoreClassifications(
   }
 
   async function copyDiscussionLabels(
-    transaction: Transaction,
+    attempt: TransactionScope,
     discussionId: string,
     issueId: string,
   ) {
+    const { transaction } = firestoreTransaction(attempt)
     const assigned = await transaction.get(
       labelAssignments.where('targetId', '==', discussionId).where('kind', '==', 'discussion'),
     )

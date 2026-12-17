@@ -24,7 +24,7 @@ export function firestoreVersionControl(
   scope: VersionScope,
   requestId = '',
   bus?: RepositoryEventBus<TransactionScope>,
-): VersionStore & { readerForScope: (scope: TransactionScope) => VersionReader } {
+): VersionStore {
   const states = db.collection('repositoryVersionControls')
   const receipts = db.collection('repositoryVersionReceipts')
   const repositories = firestoreRepositories(db)
@@ -32,7 +32,6 @@ export function firestoreVersionControl(
 
   const reader = (tx: Transaction) => versionReader(db, repositories, tx)
   return {
-    readerForScope: (currentScope) => reader(firestoreTransaction(currentScope).transaction),
     read: (work) => runFirestoreTransaction(db, (tx) => work(reader(tx)), { readOnly: true }),
     write: async (work) => {
       const committed = await runFirestoreTransaction(db, async (tx, currentScope) => {
@@ -76,6 +75,12 @@ export function firestoreVersionControl(
       return committed.result
     },
   }
+}
+
+/** Read history in the active attempt without constructing a write store or receipt. */
+export function scopedVersionReader(scope: TransactionScope, repositories: RepositoryProvider) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return versionReader(db, repositories(db), transaction)
 }
 
 /** Both access decisions and history reads use the same native transaction snapshot. */

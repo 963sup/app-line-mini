@@ -68,7 +68,7 @@
 
 [頁面](../../app/pages/profile/username-route.tsx)沿用 SPA。舊名稱及大小寫差異直接替換為現名，個人頁只保留 `tab=followers` 或 `tab=following`，不轉送任意查詢或錨點。組織頁提供已授權的工作區連結。穩定 ID 深層連結仍有效。[Repository](../../app/pages/repository/repository-slug-route.tsx) 與 [Team](../../app/pages/team/team-slug-route.tsx) 由 [Slug 命令與解析](application/commands/username/slug.ts) 核對目前世代和不可重派的歷史綁定。若重讀時版本或世代變更，舊草稿停用，取消後才能編輯目前資源。分享只使用已提交的名稱。[名稱與可見性](domain/username/README.md#spec-網址與可見性)區分匿名摘要及登入後的資源解析。
 
-[account.address.list](../../routes/functions/account/addresses/list-addresses.functions.ts) 在同一唯讀快照按登入者查詢 1 至 100 筆目標。分批去重讀取目前 Username、Slug 與反向綁定，依原順序保留重複項。帳戶只回傳 Username，子資源須同時符合目前擁有者、世代、存取資格及兩段名稱，否則該項回傳 `null`。未登入或身分不符拒絕整批。導航結果不授予存取權，開啟時仍由目的頁重驗。
+[account.address.list](../../routes/functions/account/addresses/list-addresses.functions.ts) 由[地址查詢](application/queries/username/list-addresses.ts)在同一唯讀快照按登入者查詢 1 至 100 筆目標。分批去重讀取目前 Username、Slug 與反向綁定，依原順序保留重複項。帳戶只回傳 Username，子資源須同時符合目前擁有者、世代、存取資格及兩段名稱，否則該項回傳 `null`。未登入或身分不符拒絕整批。導航結果不授予存取權，開啟時仍由目的頁重驗。
 
 ### 渠道綁定與交互
 
@@ -83,6 +83,10 @@
 [來源期限提醒](../../bootstrap/operations/account/reminder/source-reminder.server.ts) 提供讀取、訂閱、取消、清單及已讀；Account 在同一交易重驗來源資格、判斷 UTC 期限並提交應用內收據。[契約](contracts/operations/reminder/source-reminder.contract.ts) · [驗收](../../../tests/integration/source-reminder.test.ts)
 
 [公告已讀](application/commands/read-receipt/mark-announcement-read.ts)在來源讀取的交易內核對當前版本後記錄。沿用 [既有收據鍵](../../infrastructure/persistence/repository/firestore/announcement-read.server.ts)，Content 公告與 Discussion 公告按種類隔離。`notificationThreads` 的實體集合由 Repository Adapter 維護，Account 負責個人已讀規則。
+
+### 帳戶所有權與交易
+
+[所有權服務](application/services/ownership/ownership.ts)將有效名冊投影為跨域授權事實。[所有權 Adapter](../../infrastructure/persistence/iam/firestore/ownership.server.ts)以 `firestoreOwnership` 供獨立操作使用。參與既有交易時，`ownershipInScope` 只接受當次範圍，每次操作都檢查範圍仍有效。[邀請加入驗收](../../../tests/integration/ownership.test.ts)核對成員與權限通知共同提交或回滾，並拒絕過期範圍與沿用舊版本的重送。
 
 ### 帳戶可見性
 

@@ -1,3 +1,6 @@
+import { receiveIssueAssignment } from '../../src/bootstrap/operations/repository/receive-issue-assignment.server.ts'
+import { stableTupleKey } from '../../src/infrastructure/persistence/firestore/stable-tuple-key.server.ts'
+import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { repositoryEventSubscribers } from '../../src/bootstrap/events/repository-event-bus.server.ts'
 import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import test from 'node:test'
@@ -569,4 +572,49 @@ void test('稀疏分頁有界：空頁可續讀，保留排序、快照及來源
   assert.equal(calls, 8)
   // A previous cursor never bypasses current source authorization.
   assert.deepEqual((await inbox.read({ ...filter, cursor: empty.nextCursor })).notices, [])
+})
+
+void test('指派通知比對來源版本、收件者與發生時間，拒絕時不新增通知串', async (t) => {
+  const db = firestoreTest(t)
+  const work = firestoreUnitOfWork(db)
+  const event = {
+    type: 'issue.assigned' as const,
+    id: stableTupleKey(['i', '2', 'u']),
+    issueId: 'i',
+    repositoryId: 'r',
+    version: 2,
+    recipientId: 'u',
+    occurredAt: 100,
+  }
+  const source = db.collection('issueAssignments').doc(event.id)
+  const threads = db.collection('notificationThreads')
+  await Promise.all([
+    db.doc('users/u').set({ displayName: 'u' }),
+    db.doc('repositories/r').set({ ownerId: 'u', name: 'r' }),
+    db
+      .doc('issues/i')
+      .set({ repositoryId: 'r', number: 1, version: 2, title: 'source', assigneeId: 'u' }),
+  ])
+  const consume = () => work.run((scope) => receiveIssueAssignment(scope, event))
+  await consume()
+  assert.equal((await threads.get()).empty, true)
+  for (const mismatch of [
+    { version: 3 },
+    { recipientId: 'other' },
+    { issueId: 'other' },
+    { occurredAt: 99 },
+  ]) {
+    await source.set({ ...event, ...mismatch })
+    await consume()
+    assert.equal((await threads.get()).empty, true)
+  }
+  await source.set(event)
+  await work.run((scope) => receiveIssueAssignment(scope, { ...event, repositoryId: 'other' }))
+  assert.equal((await threads.get()).empty, true)
+  await consume()
+  await consume()
+  const rows = await threads.get()
+  assert.equal(rows.size, 1)
+  assert.equal(rows.docs[0].get('version'), 2)
+  assert.equal(rows.docs[0].get('occurredAt'), 100)
 })

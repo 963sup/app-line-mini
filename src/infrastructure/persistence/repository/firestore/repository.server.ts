@@ -35,7 +35,10 @@ import {
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import { FieldPath, FieldValue } from 'firebase-admin/firestore'
 import type { Firestore, Query, Transaction } from 'firebase-admin/firestore'
-import { withFirestoreTransactionScope } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import {
+  firestoreTransaction,
+  withFirestoreTransactionScope,
+} from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 
 export type RepositoryDocument = {
@@ -93,7 +96,8 @@ export type RepositoryCollaborators = {
     repositoryId: string,
   ) => Promise<() => void>
   repositoryHasFinancialFacts: (scope: TransactionScope, repositoryId: string) => Promise<boolean>
-  hasRepositoryContent: (transaction: Transaction, repositoryId: string) => Promise<boolean>
+  hasRepositoryFiles: (scope: TransactionScope, repositoryId: string) => Promise<boolean>
+  hasRepositoryAnnouncements: (scope: TransactionScope, repositoryId: string) => Promise<boolean>
 }
 
 /** Owns Repository records and native transactions; other owners are reached only through injected operations. */
@@ -109,7 +113,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     prepareRepositorySubscriptionRemoval,
     prepareProjectRepositoryUnlink,
     repositoryHasFinancialFacts,
-    hasRepositoryContent,
+    hasRepositoryFiles,
+    hasRepositoryAnnouncements,
   } = collaborators
 
   const repositories = db.collection('repositories')
@@ -427,13 +432,14 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
 
   return {
     read,
-    async hasOwnedRepositories(transaction: Transaction, ownerId: string) {
-      return !(await transaction.get(repositories.where('ownerId', '==', ownerId).limit(1))).empty
-    },
-    async prepareDirectAccessRemoval(tx: Transaction, scope: TransactionScope, subject: string) {
-      const documents = await directAccessDocuments(tx, subject)
+    async prepareDirectAccessRemoval(scope: TransactionScope, subject: string) {
+      const documents = await directAccessDocuments(
+        firestoreTransaction(scope).transaction,
+        subject,
+      )
       if (documents.some((doc) => !canAdvanceVersion(doc.get('accessVersion') ?? 0))) return
       return () => {
+        const { transaction: tx } = firestoreTransaction(scope)
         for (const doc of documents) {
           const record = doc.data() as RepositoryDocument
           tx.update(doc.ref, {
@@ -445,8 +451,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         }
       }
     },
-    async publicSummarySource(id: string, transaction?: Transaction) {
-      const record = await read(id, transaction)
+    async publicSummarySource(id: string, scope?: TransactionScope) {
+      const record = await read(id, scope && firestoreTransaction(scope).transaction)
       if (record)
         return {
           name: record.name,
@@ -957,15 +963,6 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
     namedAccess(subject: string, command: NamedAccessCommand) {
       return runFirestoreTransaction(db, (tx) => namedAccessWith(tx, subject, command))
     },
-    async directCollaboratorsByRepository(tx: Transaction, ownerId: string) {
-      const result = await tx.get(repositories.where('ownerId', '==', ownerId))
-      return result.docs.map((doc) => ({
-        repositoryId: doc.id,
-        collaborators: ((doc.data() as RepositoryDocument).directRoles ?? []).map(
-          (grant) => grant.uid,
-        ),
-      }))
-    },
     changeTeamRead(
       ownerId: string,
       id: string,
@@ -1045,7 +1042,8 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             if (!(await transaction.get(query.limit(1))).empty) return false
           }
           return withFirestoreTransactionScope(db, transaction, async (scope) => {
-            if (await hasRepositoryContent(transaction, id)) return false
+            if (await hasRepositoryFiles(scope, id)) return false
+            if (await hasRepositoryAnnouncements(scope, id)) return false
             if (await repositoryHasFinancialFacts(scope, id)) return false
             const clearSubscriptions = await prepareRepositorySubscriptionRemoval(scope, id)
             const unlink = await prepareProjectRepositoryUnlink(scope, id)
@@ -1087,3 +1085,67 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
 
 /** Provider shape for other Repository adapters; composition binds the collaborators. */
 export type RepositoryProvider = (db: Firestore) => ReturnType<typeof createFirestoreRepositories>
+
+/** Read only from the caller's active attempt. Public summaries and full read access retain distinct checks. */
+export function repositoryReader(scope: TransactionScope, repositories: RepositoryProvider) {
+  const store = repositories(firestoreTransaction(scope).db)
+  const tx = () => firestoreTransaction(scope).transaction
+  return {
+    publicSummarySource: (id: string) => store.publicSummarySource(id, scope),
+    readableMany: (ids: ReadonlyArray<string>, subject: string) =>
+      store.readableMany(ids, subject, tx()),
+    permission: (id: string, subject: string) => store.permission(tx(), id, subject),
+    readable: (id: string, subject: string) => store.readable(id, subject, tx()),
+    readableScope: (id: string, subject: string) => store.readableScope(tx(), id, subject),
+    scope: (input: RepositoryScope, required?: 'read' | 'triage' | 'write' | 'maintain') =>
+      store.scope(tx(), input, required),
+    async scopeState(id: string) {
+      const repository = await store.read(id, tx())
+      if (!repository) return
+      return {
+        ownerId: repository.ownerId,
+        incarnation: String(repository.ownerGeneration ?? 0),
+        public: canReadPublicRepositorySummary(repository),
+        archived: Boolean(repository.archived),
+      }
+    },
+  }
+}
+
+/** Join the invitation's transaction, including membership checks and access-change effects. */
+export function repositoryInvitationAccess(
+  repositories: RepositoryProvider,
+  scope: TransactionScope,
+  actor: string,
+  command: NamedAccessCommand,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return repositories(db).namedAccessWith(transaction, actor, command)
+}
+
+export async function hasOwnedRepositories(scope: TransactionScope, ownerId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return !(
+    await transaction.get(db.collection('repositories').where('ownerId', '==', ownerId).limit(1))
+  ).empty
+}
+
+export async function repositoryDirectCollaborators(scope: TransactionScope, ownerId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const result = await transaction.get(
+    db.collection('repositories').where('ownerId', '==', ownerId),
+  )
+  return result.docs.map((doc) => ({
+    repositoryId: doc.id,
+    collaborators: ((doc.data() as RepositoryDocument).directRoles ?? []).map((grant) => grant.uid),
+  }))
+}
+
+/** Resolve the store from the active database. Refuse a delayed write once that attempt closes. */
+export async function prepareDirectAccessRemoval(
+  repositories: RepositoryProvider,
+  scope: TransactionScope,
+  subject: string,
+) {
+  return repositories(firestoreTransaction(scope).db).prepareDirectAccessRemoval(scope, subject)
+}

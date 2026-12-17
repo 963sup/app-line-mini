@@ -1,5 +1,8 @@
 import { firestoreSlugs, prepareInitialSlug } from './slug.server.ts'
-import { withFirestoreTransactionScope } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import {
+  firestoreTransaction,
+  withFirestoreTransactionScope,
+} from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
@@ -63,7 +66,7 @@ function mapGovernedAccount(id: string, data: AccountDocument): GovernedAccount 
   }
 }
 
-export function firestoreOwnership(db: Firestore) {
+function ownershipDocuments(db: Firestore) {
   const accounts = db.collection('accounts')
   const receipts = db.collection('accountCreationReceipts')
   const users = db.collection('users')
@@ -306,9 +309,6 @@ export function firestoreOwnership(db: Firestore) {
     async matchesCreation(id: string, subject: string, name?: string, organizationId?: string) {
       return (await receipts.doc(id).get()).get('request') === intent(subject, name, organizationId)
     },
-    async userExists(transaction: Transaction, subject: string) {
-      return (await transaction.get(users.doc(subject))).exists
-    },
     memberships(subject: string, transaction?: Transaction) {
       const load = async (tx: Transaction) => {
         const { docs } = await tx.get(accounts.where('members', 'array-contains', subject))
@@ -404,4 +404,55 @@ export function firestoreOwnership(db: Firestore) {
       })
     },
   }
+}
+
+/** Standalone account operations own their consistency boundary and accept no native handles. */
+export function firestoreOwnership(db: Firestore) {
+  const store = ownershipDocuments(db)
+  return {
+    read: (id: string) => store.read(id),
+    readEffective: (id: string) => store.readEffective(id),
+    memberships: (subject: string) => store.memberships(subject),
+    save: store.save,
+    create: store.create,
+    createEnterprise: store.createEnterprise.bind(store),
+    matchesCreation: store.matchesCreation.bind(store),
+    removeTeam: store.removeTeam.bind(store),
+    remove: store.remove.bind(store),
+    replace: store.replace.bind(store),
+  }
+}
+
+/** Bind only operations that can join a caller's attempt. No method opens a transaction.
+ * Resolve the handle at the time of use so an escaped callback cannot reuse an expired attempt. */
+export function ownershipInScope(scope: TransactionScope) {
+  const store = ownershipDocuments(firestoreTransaction(scope).db)
+  const tx = () => firestoreTransaction(scope).transaction
+  return {
+    read: (id: string) => store.read(id, tx()),
+    readEffective: (id: string) => store.readEffective(id, tx()),
+    readMany: (ids: ReadonlyArray<string>) => store.readMany(ids, tx()),
+    memberships: (subject: string) => store.memberships(subject, tx()),
+    save: (id: string, expected: number, patch: AccountPatch) =>
+      store.saveWith(tx(), id, expected, patch),
+  }
+}
+
+export async function accountUserExists(scope: TransactionScope, subject: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  return (await transaction.get(db.collection('users').doc(subject))).exists
+}
+
+export async function matchesResourceOwnerSnapshot(
+  scope: TransactionScope,
+  ownerId: string,
+  version?: number,
+): Promise<boolean> {
+  if (version === undefined) return accountUserExists(scope, ownerId)
+  return (await ownershipInScope(scope).read(ownerId))?.version === version
+}
+
+export function publishAccountAccessChange(scope: TransactionScope, ownerId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  markAccountAccessChange(db, transaction, ownerId)
 }

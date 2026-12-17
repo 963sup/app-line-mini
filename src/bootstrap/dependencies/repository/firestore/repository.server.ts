@@ -1,7 +1,7 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import { createFirestoreRepositories } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { hasRepositoryAnnouncements } from '../../../../infrastructure/persistence/repository/firestore/announcement-retention.server.ts'
-import { contentFileReferences } from '../../../../infrastructure/persistence/resource/firestore/file-references.server.ts'
+import { hasRepositoryFiles } from '../../../../infrastructure/persistence/resource/firestore/file-references.server.ts'
 import {
   accountPublicProfileLabels,
   accountUserExists,
@@ -32,8 +32,7 @@ export function firestoreRepositories(db: Firestore) {
     prepareRepositorySubscriptionRemoval,
     prepareProjectRepositoryUnlink,
     repositoryHasFinancialFacts,
-    hasRepositoryContent: async (tx, id) =>
-      (await contentFileReferences(db).hasRepositoryFiles(tx, id)) ||
-      (await hasRepositoryAnnouncements(db, tx, id)),
+    hasRepositoryFiles,
+    hasRepositoryAnnouncements,
   })
 }

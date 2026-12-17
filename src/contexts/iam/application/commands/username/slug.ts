@@ -1,3 +1,12 @@
+import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
+import { usernameTarget } from '../../../contracts/index.ts'
+import { isEnterpriseId, isOrganizationId } from '../../../domain/ownership/governed-account.ts'
+import { canEnterTeam } from '../../../domain/relationship/access-team-entry.ts'
+import { canReadPublicProfile } from '../../../domain/relationship/access-account.ts'
+import { isAccountMember } from '../../../domain/relationship/membership.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
+import type { UsernameStore } from '../../ports/out/username/username-store.ts'
+import { readUsername, resolveUsername } from '../../queries/username/read-username.ts'
 import { slugTarget } from '../../../domain/username/address.ts'
 import { namespaceEntry, resolveName } from '../../../../../core/resource/namespace.ts'
 import type { Namespace } from '../../../../../core/resource/namespace.ts'
@@ -81,4 +90,137 @@ export async function accessSlug(
   if (decision.status !== 'replay')
     store.record(input.subject, input.requestId, { ...intent, version })
   return { ...base, slug: intent.name, version }
+}
+
+type AccountSlugInput = {
+  collection: 'Repository' | 'Team' | 'Enterprise' | 'EnterpriseTeam'
+} & (
+  | ({ action: 'resolve'; username: string } & SlugInput)
+  | ({ ownerId: string } & Exclude<SlugInput, { action: 'resolve' }>)
+)
+
+export const enterpriseNames = {
+  owner: { kind: 'Platform', id: 'enterprises' },
+  collection: 'Enterprise',
+} as const
+
+/** Reauthorize each segment against its owner and current resource generation in one attempt. */
+export async function accessAccountSlug(
+  subject: string,
+  input: AccountSlugInput,
+  sources: {
+    names: UsernameStore
+    store: SlugStore
+    readAccount: (ownerId: string) => Promise<AccountOwnershipFacts | undefined>
+    permission: (
+      id: string,
+      subject: string,
+    ) => Promise<
+      | {
+          ownerId: string
+          ownerGeneration: number
+          canRead: boolean
+          owner: boolean
+          archived: boolean
+        }
+      | undefined
+    >
+  },
+) {
+  const missing = { status: 'not-found' } as const
+  const { names, store, readAccount, permission } = sources
+  if (input.collection === 'Enterprise' || input.collection === 'EnterpriseTeam') {
+    const lookup = async (uuid: string) => {
+      const id = 'enterprise:' + uuid
+      const facts = await readAccount(id)
+      if (
+        !facts ||
+        !(input.action === 'resolve'
+          ? isAccountMember(subject, facts)
+          : mayManageOwners(subject, facts))
+      )
+        return
+      return id
+    }
+    if (input.action !== 'resolve' && !isEnterpriseId(input.ownerId)) return missing
+    if (input.collection === 'Enterprise') {
+      if (input.action !== 'resolve' && input.ownerId !== 'enterprise:' + input.id) return missing
+      return accessSlug(input, enterpriseNames, 'enterprises', store, lookup)
+    }
+    const parent = await accessSlug(
+      input.action === 'resolve'
+        ? { action: 'resolve', slug: input.username }
+        : { action: 'read', id: input.ownerId.slice(11) },
+      enterpriseNames,
+      'enterprises',
+      store,
+      lookup,
+    )
+    if (parent.status !== 'ok' || !parent.slug) return missing
+    const ownerId = 'enterprise:' + parent.id
+    return accessSlug(
+      input,
+      { owner: { kind: 'Enterprise', id: ownerId }, collection: 'Team' },
+      parent.slug,
+      store,
+      async (id) => {
+        const facts = await readAccount(ownerId)
+        const team = facts?.teams?.find(
+          (t) => t.ownerAccountId === ownerId && t.id === ownerId + '/' + id,
+        )
+        if (
+          !facts ||
+          !team ||
+          (input.action === 'resolve' &&
+            !canEnterTeam(subject, facts.members, facts.members, team.members))
+        )
+          return
+        return team.incarnation ?? team.id
+      },
+    )
+  }
+  const managed =
+    input.action !== 'resolve' &&
+    usernameTarget({
+      id: input.ownerId,
+      kind: isOrganizationId(input.ownerId) ? 'Organization' : 'User',
+    })
+  const result =
+    input.action === 'resolve'
+      ? await resolveUsername(subject, input.username, names, canReadPublicProfile, isAccountMember)
+      : managed
+        ? await readUsername(subject, managed, names, mayManageOwners)
+        : missing
+  if (result.status === 'unassigned') return result
+  if (!('target' in result)) return missing
+  const { target: owner, username } = result
+  if (input.collection === 'Repository') {
+    return accessSlug(input, { owner, collection: 'Repository' }, username, store, async (id) => {
+      const access = await permission(id, subject)
+      if (
+        !access?.canRead ||
+        access.ownerId !== owner.id ||
+        isOrganizationId(access.ownerId) !== (owner.kind === 'Organization')
+      )
+        return
+      if (input.action !== 'resolve' && (!access.owner || access.archived)) return
+      return String(access.ownerGeneration)
+    })
+  }
+  if (owner.kind !== 'Organization') return missing
+  return accessSlug(
+    input,
+    { owner: { kind: 'Organization', id: owner.id }, collection: 'Team' },
+    username,
+    store,
+    async (id) => {
+      const facts = await readAccount(owner.id)
+      const team = facts?.teams?.find(
+        (t) => t.ownerAccountId === owner.id && t.id === owner.id + '/' + id,
+      )
+      if (!facts || !team || !canEnterTeam(subject, facts.members, facts.members, team.members))
+        return
+      return team.incarnation ?? team.id
+    },
+  )
 }

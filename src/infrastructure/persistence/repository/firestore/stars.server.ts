@@ -1,8 +1,10 @@
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
 import type { SetStar, StarReader } from '../../../../contexts/repository/contracts/persistence.ts'
 
 function repositoryStars(db: Firestore) {
@@ -115,9 +117,11 @@ export function repositoryRows(
   )
 }
 
-export async function prepareStarRemoval(db: Firestore, transaction: Transaction, subject: string) {
-  const result = await transaction.get(repositoryStars(db).where('subject', '==', subject))
+export async function prepareStarRemoval(scope: TransactionScope, subject: string) {
+  const { db, transaction: read } = firestoreTransaction(scope)
+  const result = await read.get(repositoryStars(db).where('subject', '==', subject))
   return () => {
+    const { transaction } = firestoreTransaction(scope)
     transaction.delete(db.collection('repositoryStarLists').doc(subject))
     for (const star of result.docs) transaction.delete(star.ref)
   }
@@ -125,7 +129,7 @@ export async function prepareStarRemoval(db: Firestore, transaction: Transaction
 
 export function firestoreStars(
   firestoreRepositories: RepositoryProvider,
-  latestFilenames: (db: Firestore) => (tx: Transaction, id: string) => Promise<Array<string>>,
+  latestFilenames: (scope: TransactionScope, id: string) => Promise<Array<string>>,
   db: Firestore,
   subject: string,
   profileId = subject,
@@ -136,7 +140,7 @@ export function firestoreStars(
     list: () =>
       runFirestoreTransaction(
         db,
-        async (transaction) => {
+        async (transaction, scope) => {
           const existing = await transaction.get(stars.where('subject', '==', profileId))
           const results = []
           for (const edge of existing.docs) {
@@ -165,7 +169,7 @@ export function firestoreStars(
                 sh: 'Shell',
               }
               const languages = new Set<string>()
-              for (const filename of await latestFilenames(db)(transaction, id)) {
+              for (const filename of await latestFilenames(scope, id)) {
                 const extension = /[.]([a-z0-9]+)$/i.exec(filename)?.[1]?.toLowerCase()
                 const language =
                   extension && Object.hasOwn(extensions, extension) && extensions[extension]

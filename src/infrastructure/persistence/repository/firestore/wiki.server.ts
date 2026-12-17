@@ -1,6 +1,7 @@
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   RenameWiki,
@@ -16,8 +17,8 @@ export function wikiStore(
   repositoryId: string,
   subject: string,
   access: {
-    mayRead: (tx: Transaction) => Promise<boolean>
-    mayWrite: (tx: Transaction) => Promise<boolean>
+    mayRead: (attempt: TransactionScope) => Promise<boolean>
+    mayWrite: (attempt: TransactionScope) => Promise<boolean>
   },
 ) {
   const paths = db.collection('wikiSlugs')
@@ -34,8 +35,8 @@ export function wikiStore(
     list: () =>
       runFirestoreTransaction(
         db,
-        async (transaction) => {
-          if (!(await access.mayRead(transaction))) return []
+        async (transaction, attempt) => {
+          if (!(await access.mayRead(attempt))) return []
           const result = await transaction.get(pages.where('repositoryId', '==', repositoryId))
           return result.docs
             .map((doc) => ({ slug: String(doc.get('slug')), version: Number(doc.get('version')) }))
@@ -46,8 +47,8 @@ export function wikiStore(
     revision: (slug, version) =>
       runFirestoreTransaction(
         db,
-        async (transaction) => {
-          if (!(await access.mayRead(transaction))) return undefined
+        async (transaction, attempt) => {
+          if (!(await access.mayRead(attempt))) return undefined
           const { ref, page } = await resolve(transaction, slug)
           if (!page) return undefined
           const number = version ?? page.version
@@ -63,8 +64,8 @@ export function wikiStore(
   }
 
   const save: SaveWikiRevision = ({ slug, expectedVersion, content }) =>
-    runFirestoreTransaction(db, async (transaction) => {
-      if (!(await access.mayWrite(transaction))) return false
+    runFirestoreTransaction(db, async (transaction, attempt) => {
+      if (!(await access.mayWrite(attempt))) return false
       const { ref, page } = await resolve(transaction, slug)
       if (!canAdvanceVersion(expectedVersion)) return false
       const nextVersion = expectedVersion + 1
@@ -93,8 +94,8 @@ export function wikiStore(
     })
 
   const rename: RenameWiki = ({ slug, newSlug, expectedPathVersion }) =>
-    runFirestoreTransaction(db, async (transaction) => {
-      if (!(await access.mayWrite(transaction)) || slug === newSlug) return false
+    runFirestoreTransaction(db, async (transaction, attempt) => {
+      if (!(await access.mayWrite(attempt)) || slug === newSlug) return false
       const { ref, page } = await resolve(transaction, slug)
       if (!page) return false
       if (!canAdvanceVersion(expectedPathVersion)) return false

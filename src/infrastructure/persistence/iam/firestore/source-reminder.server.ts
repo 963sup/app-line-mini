@@ -59,6 +59,7 @@ export async function prepareReminderRemoval(
       : reminders(db).where('target.repositoryId', '==', target.repositoryId),
   )
   return () => {
-    for (const row of rows.docs) transaction.delete(row.ref)
+    const active = firestoreTransaction(scope).transaction
+    for (const row of rows.docs) active.delete(row.ref)
   }
 }

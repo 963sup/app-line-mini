@@ -118,9 +118,9 @@ void test('Issue collaboration, bounded Watch, stable recipient Thread and curre
     assert.equal((await watch(user, { mode: 'all' })).status, 'ok')
   const newId = 'cross-create'
   assert.ok(
-    await db.runTransaction((tx) =>
+    await firestoreUnitOfWork(db).run((scope) =>
       firestoreIssues(db).create(
-        tx,
+        scope,
         { id: repositoryId, ownerId, ownerVersion: null, subject: ownerId },
         newId,
         'Cross context',

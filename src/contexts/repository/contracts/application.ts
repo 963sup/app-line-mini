@@ -107,6 +107,11 @@ export { scanRepositoryResources } from '../application/queries/repository/scan-
 
 export { setNoticeState } from '../application/commands/inbox/set-notice-state.ts'
 
+export { prepareRepositoryAccountRemoval } from '../application/commands/repository/prepare-account-removal.ts'
+export {
+  readVisibleCollaborationSource,
+  readCollaborationParticipantPage,
+} from '../application/queries/inbox/read-collaboration-source.ts'
 export { readInbox } from '../application/queries/inbox/read-inbox.ts'
 
 export type { NoticeState } from '../domain/inbox/notice-state.ts'
@@ -120,7 +125,13 @@ export { eligibleForGroupDelivery } from '../domain/delivery/group-delivery.ts'
 
 export { changeThreadFlags } from '../domain/inbox/thread.ts'
 
-export { receiveIssueMention } from '../application/event-handlers/inbox/receive-issue-mention.ts'
+export { receiveIssueAssignment } from '../application/event-handlers/inbox/receive-issue-assignment.ts'
+export { prepareInboxRemoval } from '../application/commands/inbox/prepare-inbox-removal.ts'
+
+export {
+  canReceiveIssueMention,
+  receiveIssueMention,
+} from '../application/event-handlers/inbox/receive-issue-mention.ts'
 
 export type { IssueMentionDependencies } from '../application/ports/out/inbox/issue-mention.ts'
 

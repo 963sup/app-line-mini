@@ -1,3 +1,4 @@
+import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
 import { governanceCreationKind } from '../../../domain/ownership/governed-account.ts'
 import type { GovernedAccount } from '../../../domain/ownership/governed-account.ts'
@@ -143,4 +144,39 @@ export async function joinInvitedMembership(
   const saved = await ports.save(accountId, version, [...current.members, uid])
   if (saved) ports.publishAccessChange(uid)
   return saved
+}
+
+/** Expose only effective roster facts and the affiliation generation, never the writable account. */
+export function accountOwnershipFacts(facts: GovernedAccount): AccountOwnershipFacts {
+  const {
+    id: accountId,
+    enterpriseId,
+    enterpriseAffiliationVersion,
+    version,
+    members,
+    directOwners,
+    repositoryBasePermission,
+    teams,
+  } = facts
+  return {
+    id: accountId,
+    ...(enterpriseId && {
+      enterpriseId,
+      enterpriseAffiliationVersion: enterpriseAffiliationVersion ?? 0,
+    }),
+    version,
+    members,
+    directOwners,
+    repositoryBasePermission,
+    teams: teams?.map(
+      ({ id, name, ownerAccountId, members: itemMembers, incarnation, parentTeamId }) => ({
+        id,
+        name,
+        ownerAccountId,
+        members: itemMembers,
+        incarnation,
+        parentTeamId,
+      }),
+    ),
+  }
 }

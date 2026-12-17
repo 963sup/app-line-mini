@@ -1,42 +1,34 @@
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
-/** 先讀取通知與訂閱，再由來源交易於所有讀取結束後一併刪除。 */
-export async function prepareThreadRemoval(
-  db: Firestore,
-  transaction: Transaction,
-  recipientId: string,
+/** Account cleanup also removes personal threads. Repository cleanup targets its Watch rows only. */
+export async function prepareSubscriptionRemoval(
+  scope: TransactionScope,
+  target: { recipientId: string } | { repositoryId: string },
 ) {
-  const docs = await transaction.get(
-    db.collection('notificationThreads').where('recipientId', '==', recipientId),
-  )
-  const watches = await transaction.get(
-    db.collection('repositorySubscriptions').where('subject', '==', recipientId),
+  const { db, transaction } = firestoreTransaction(scope)
+  const threads =
+    'recipientId' in target
+      ? await transaction.get(
+          db.collection('notificationThreads').where('recipientId', '==', target.recipientId),
+        )
+      : undefined
+  const watches = db.collection('repositorySubscriptions')
+  const subscriptions = await transaction.get(
+    'recipientId' in target
+      ? watches.where('subject', '==', target.recipientId)
+      : watches.where('repositoryId', '==', target.repositoryId),
   )
   return () => {
-    for (const doc of [...docs.docs, ...watches.docs]) transaction.delete(doc.ref)
-  }
-}
-
-/** 將指定儲存庫的訂閱刪除加入同一筆來源交易。 */
-export async function prepareRepositorySubscriptionRemoval(
-  db: Firestore,
-  transaction: Transaction,
-  repositoryId: string,
-) {
-  const records = await transaction.get(
-    db.collection('repositorySubscriptions').where('repositoryId', '==', repositoryId),
-  )
-  return () => {
-    for (const record of records.docs) transaction.delete(record.ref)
+    const active = firestoreTransaction(scope).transaction
+    for (const doc of threads?.docs ?? []) active.delete(doc.ref)
+    for (const doc of subscriptions.docs) active.delete(doc.ref)
   }
 }
 
 /** 在來源交易的快照中依固定順序列出追蹤者。 */
-export async function repositoryWatchers(
-  db: Firestore,
-  transaction: Transaction,
-  repositoryId: string,
-) {
+export async function repositoryWatchers(scope: TransactionScope, repositoryId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
   const records = await transaction.get(
     db
       .collection('repositorySubscriptions')

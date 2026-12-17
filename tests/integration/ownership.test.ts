@@ -1,3 +1,9 @@
+import {
+  joinInvitedAccount,
+  readAccountOwnership,
+} from '../../src/bootstrap/operations/account/collaboration.server.ts'
+import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { ownershipInScope } from '../../src/infrastructure/persistence/iam/firestore/ownership.server.ts'
 import { mayManageOwners } from '../../src/bootstrap/operations/iam/account-access.server.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -209,4 +215,34 @@ void test('治理帳戶模型區分 User、Enterprise、Organization，禁止錯
   const accounts = await store.memberships('owner')
   assert.equal(accounts.find((row) => row.id === enterprise)?.kind, 'Enterprise')
   assert.equal(accounts.find((row) => row.id === organization)?.kind, 'Organization')
+})
+
+void test('邀請加入在同一交易提交成員與權限通知，回滾後舊範圍不得重用', async (t) => {
+  const db = firestoreTest(t)
+  const id = 'organization:' + crypto.randomUUID()
+  const store = accountOwnershipStore(db)
+  await Promise.all(
+    ['owner', 'member'].map((uid) => db.collection('users').doc(uid).set({ displayName: uid })),
+  )
+  assert.equal(await store.create(id, 'owner'), true)
+  const uow = firestoreUnitOfWork(db)
+  const notice = db.collection('workspaceAccessChanges').doc('member')
+  let expired!: ReturnType<typeof ownershipInScope>
+  await assert.rejects(
+    uow.run(async (scope) => {
+      expired = ownershipInScope(scope)
+      assert.deepEqual((await readAccountOwnership(id, scope))?.members, ['owner'])
+      assert.equal(await joinInvitedAccount(scope, id, 'member', 1), true)
+      throw new Error('拒絕整次嘗試')
+    }),
+    /拒絕整次嘗試/,
+  )
+  assert.throws(() => expired.read(id), /交易範圍已結束/)
+  assert.deepEqual((await store.read(id))?.members, ['owner'])
+  assert.equal((await notice.get()).exists, false)
+  const join = () => uow.run((scope) => joinInvitedAccount(scope, id, 'member', 1))
+  assert.equal(await join(), true)
+  assert.equal(await join(), false)
+  assert.deepEqual((await store.read(id))?.members, ['owner', 'member'])
+  assert.equal((await notice.get()).exists, true)
 })

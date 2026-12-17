@@ -1,21 +1,23 @@
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type { Firestore } from 'firebase-admin/firestore'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
   effectiveMembership,
   governedAccountKind,
   mayManageOwners,
 } from '../../../../contexts/iam/contracts/persistence.ts'
-import { firestoreOwnership } from './ownership.server.ts'
+import { ownershipInScope } from './ownership.server.ts'
 
 export function readAccountGovernance(db: Firestore, subject: string, accountId: string) {
-  const store = firestoreOwnership(db)
   return runFirestoreTransaction(
     db,
-    async (tx) => {
-      const state = await store.read(accountId, tx)
+    async (tx, scope) => {
+      const store = ownershipInScope(scope)
+      const state = await store.read(accountId)
       if (!state || !mayManageOwners(subject, state)) return { status: 'forbidden' } as const
       if (state.kind === 'Organization') {
-        const enterprise = state.enterpriseId ? await store.read(state.enterpriseId, tx) : undefined
+        const enterprise = state.enterpriseId ? await store.read(state.enterpriseId) : undefined
         return {
           status: 'ok',
           kind: 'Organization',
@@ -59,7 +61,8 @@ export function readAccountGovernance(db: Firestore, subject: string, accountId:
   )
 }
 
-export async function governedAccountIds(db: Firestore, tx: Transaction, id: string) {
+export async function governedAccountIds(scope: TransactionScope, id: string) {
+  const { db, transaction: tx } = firestoreTransaction(scope)
   const result = await tx.get(db.collection('accounts').where('enterpriseId', '==', id))
   return result.docs
     .map((doc) => doc.id)
