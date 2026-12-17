@@ -1,3 +1,4 @@
+import type { CommentReactionChange } from '../repository/comment-reactions.ts'
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
 
 type DiscussionState = {
@@ -116,4 +117,130 @@ export function changeDiscussionAnnouncement(
     body = command.body.trim()
   if (!title || title.length > 256 || !body || body.length > 8192) return
   return { title, body, announcementVersion: version + 1 }
+}
+
+/** 同一討論的具名操作，留言版本不等於討論版本。 */
+export type DiscussionCommand =
+  | {
+      action: 'create-category'
+      id: string
+      name: string
+      format: 'open' | 'question' | 'announcement'
+    }
+  | { action: 'start'; id: string; categoryId: string; title: string; body: string }
+  | { action: 'create-issue'; discussionId: string; id: string }
+  | { action: 'comment'; id: string; discussionId: string; body: string; parentId?: string }
+  | (DiscussionCommentChange & { discussionId: string })
+  | (CommentReactionChange & { discussionId: string })
+  | (DiscussionChange & { discussionId: string })
+  | (DiscussionAnnouncementChange & { discussionId: string })
+
+/** Actor admission and the write snapshot must agree about the minimum capability. */
+export function discussionAccess(action: DiscussionCommand['action']) {
+  switch (action) {
+    case 'start':
+    case 'comment':
+    case 'edit-comment':
+    case 'delete-comment':
+    case 'add-reaction':
+    case 'remove-reaction':
+      return 'read'
+    case 'revise-announcement':
+    case 'withdraw-announcement':
+      return 'maintain'
+    default:
+      return 'write'
+  }
+}
+
+export function discussionOpening(format: unknown) {
+  if (format !== 'open' && format !== 'question' && format !== 'announcement') return
+  return { format, permission: format === 'announcement' ? 'maintain' : 'read' } as const
+}
+
+export function sameDiscussionCategory(
+  record: { repositoryId?: unknown; name?: unknown; format?: unknown },
+  id: string,
+  command: { name: string; format: string },
+) {
+  return (
+    record.repositoryId === id && record.name === command.name && record.format === command.format
+  )
+}
+
+/** A legacy receipt has only its original title/body. A withdrawn announcement cannot be replayed. */
+export function sameDiscussionOpening(
+  record: {
+    announcementWithdrawnAt?: unknown
+    repositoryId?: unknown
+    categoryId?: unknown
+    authorId?: unknown
+    announcementCreationHash?: unknown
+    title?: unknown
+    body?: unknown
+  },
+  repositoryId: string,
+  subject: string,
+  intent: { categoryId: string; title: string; body: string },
+  format: string,
+  intentHash: string,
+) {
+  return (
+    record.announcementWithdrawnAt === undefined &&
+    record.repositoryId === repositoryId &&
+    record.categoryId === intent.categoryId &&
+    record.authorId === subject &&
+    (format === 'announcement' && record.announcementCreationHash !== undefined
+      ? record.announcementCreationHash === intentHash
+      : record.title === intent.title && record.body === intent.body)
+  )
+}
+
+export function sameDiscussionComment(
+  record: {
+    authorId?: unknown
+    deleted?: unknown
+    createBodyHash?: unknown
+    body?: unknown
+    parentId?: unknown
+  },
+  closed: boolean,
+  subject: string,
+  command: { body: string; parentId?: string },
+  hash: (value: string) => string,
+) {
+  return (
+    !closed &&
+    record.authorId === subject &&
+    !record.deleted &&
+    (record.createBodyHash ?? hash(String(record.body))) === hash(command.body) &&
+    record.parentId === command.parentId
+  )
+}
+
+export function answerPublication(
+  current: { answerId: string | null; collaborationRevision?: number },
+  commentId: string,
+  comment: { deleted?: unknown } | undefined,
+) {
+  if (!comment || comment.deleted) return
+  if (current.answerId === commentId) return { publish: false } as const
+  const previous = current.collaborationRevision ?? 0
+  if (canAdvanceVersion(previous))
+    return { publish: true, collaborationRevision: previous + 1 } as const
+}
+
+export function compareCategories(a: { name: string }, b: { name: string }) {
+  return a.name.toLowerCase().localeCompare(b.name.toLowerCase())
+}
+type Summary = { lastActivityAt?: number; number: number }
+export function compareDiscussions(a: Summary, b: Summary) {
+  return (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0) || b.number - a.number
+}
+type CommentTime = { createdAt?: number; id: string }
+export function compareDiscussionComments(a: CommentTime, b: CommentTime) {
+  return (
+    (a.createdAt ?? Number.MAX_SAFE_INTEGER) - (b.createdAt ?? Number.MAX_SAFE_INTEGER) ||
+    a.id.localeCompare(b.id)
+  )
 }

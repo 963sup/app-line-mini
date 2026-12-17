@@ -15,10 +15,10 @@
 | 入口與原風險                                         | 現行責任                                                                                                                                  | 回歸證據                                   |
 | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
 | Repository 的 `changeResource` 混合 Owner 與欄位權限 | [管理用例](../../src/contexts/repository/application/commands/repository/manage-repository.ts)解析實際 Owner 與操作。持久化端以原版本提交 | 移轉後原授權失效、封存及衝突後重讀         |
-| Issue、Wiki、通知及預約的重送                        | [Repository](../../src/contexts/repository/ports.md)決定事件、版次、收件與終態。Adapter 只套用來源計畫                                    | 改派、撤權、同鍵異意圖、部分失敗與交易回滾 |
-| 登入、名冊、邀請與群組                               | [IAM](../../src/contexts/iam/ports.md)驗證來源事實，入站端解析協定                                                                        | 重綁、撤權、承諾後重送及同意版次           |
+| Issue、Discussion、Wiki、通知及預約的重送            | [Repository](../../src/contexts/repository/ports.md)決定事件、版次、收件與終態。Adapter 只套用來源計畫                                    | 改派、撤權、同鍵異意圖、部分失敗與交易回滾 |
+| 登入、名冊、邀請與群組                               | [IAM](../../src/contexts/iam/ports.md)驗證來源事實，入站端解析協定                                                                        | 重綁、撤權、提交後重送及同意版次           |
 | 收錄、轉正、移交與期限                               | [Project](../../src/contexts/project/ports.md)協調版本、引用與合法轉移                                                                    | 同一 Scope、重送及競爭只產生一項來源事實   |
-| 人力、財務及檔案                                     | [Resource](../../src/contexts/resource/ports.md)重驗參與、核准與固定版次                                                                  | 角色變更、錯誤世代及擷取失敗               |
+| 人力、財務及檔案                                     | [Resource](../../src/contexts/resource/ports.md)重驗參與、核准與固定版次                                                                  | 角色變更、錯誤世代、積分沖銷鍵及擷取失敗   |
 | 摘要、排程及 Worker                                  | [來源與通道接線](../../src/bootstrap/README.md)注入具名工作，執行器管理停止與重試                                                         | 收件人變更、故障隔離與有界重送             |
 
 ## 尚未完成

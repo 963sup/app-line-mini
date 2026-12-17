@@ -17,7 +17,19 @@ type IssueFacts = Pick<
 >
 type Target = { repositoryId: string; issueId: string; actorId: string; expectedNumber?: number }
 
-/** The source must confirm triage access in this attempt. Archived repositories reject work changes. */
+/** A local number never identifies an issue outside its repository. */
+export function matchesIssueTarget(
+  current: Pick<IssueFacts, 'repositoryId' | 'number'>,
+  repositoryId: string,
+  expectedNumber?: number,
+) {
+  return (
+    current.repositoryId === repositoryId &&
+    (expectedNumber === undefined || current.number === expectedNumber)
+  )
+}
+
+/** The source must confirm the requested role in this attempt. Archived repositories reject changes. */
 export function canChangeIssue(repository: { archived: boolean } | undefined) {
   return !!repository && !repository.archived
 }
@@ -29,11 +41,7 @@ export function planIssueChange(
   version: number,
   command: IssueChange,
 ) {
-  if (
-    current.repositoryId !== target.repositoryId ||
-    (target.expectedNumber !== undefined && current.number !== target.expectedNumber)
-  )
-    return
+  if (!matchesIssueTarget(current, target.repositoryId, target.expectedNumber)) return
   const state = changeIssue(
     { version: current.version, assigneeId: current.assigneeId, closeReason: current.closeReason },
     version,
@@ -124,4 +132,14 @@ export function acceptIssueChange(
     participantIds,
   })
   return { patch, timeline, published }
+}
+
+/** Account removal must release every current assignment or none. No collaboration occurrence is emitted. */
+export function releaseIssueAssignments(versions: ReadonlyArray<number>) {
+  const changes: Array<{ assigneeId: null; version: number }> = []
+  for (const version of versions) {
+    if (!canAdvanceVersion(version)) return
+    changes.push({ assigneeId: null, version: version + 1 })
+  }
+  return changes
 }

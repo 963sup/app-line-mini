@@ -1,5 +1,6 @@
 /** @publicServerContract */
-import type { RepositoryRole } from '../../../contexts/iam/contracts/index.ts'
+import type { RepositoryRole } from '../../../contexts/repository/contracts/index.ts'
+import { applyInvitationGrant } from '../../../contexts/repository/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { repositoryInvitationAccess } from '../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
@@ -27,11 +28,10 @@ export function acceptRepositoryInvitation(
   version: number,
   role?: RepositoryRole,
 ) {
-  return repositoryInvitationAccess(firestoreRepositories, scope, actor, {
-    ...(role ? { action: 'set-role' as const, role } : { action: 'grant-direct' as const }),
-    ownerId,
-    repositoryId,
-    uid,
-    version,
-  })
+  return applyInvitationGrant(
+    actor,
+    { ownerId, repositoryId, uid, version, role },
+    (inviter, command) =>
+      repositoryInvitationAccess(firestoreRepositories, scope, inviter, command),
+  )
 }

@@ -15,14 +15,23 @@ import type {
 } from '../../../../contexts/repository/contracts/index.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import {
+  answerPublication,
   canPostDiscussionComment,
   canReactToDiscussionComment,
   changeDiscussion,
   changeDiscussionAnnouncement,
   changeDiscussionComment,
   collaborationEvent,
+  compareCategories,
+  compareDiscussionComments,
+  compareDiscussions,
+  discussionAccess,
+  discussionOpening,
   initialDiscussionState,
   retainCommentHistory,
+  sameDiscussionCategory,
+  sameDiscussionComment,
+  sameDiscussionOpening,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type {
   CommentRevision,
@@ -86,7 +95,7 @@ export function firestoreDiscussions(
               const { name, format } = doc.data() as Category
               return { id: doc.id, name, format }
             })
-            .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
+            .sort(compareCategories)
         },
         { readOnly: true },
       ),
@@ -114,9 +123,7 @@ export function firestoreDiscussions(
                 ...(lastActivityAt !== undefined && { lastActivityAt }),
               }
             })
-            .sort(
-              (a, b) => (b.lastActivityAt ?? 0) - (a.lastActivityAt ?? 0) || b.number - a.number,
-            )
+            .sort(compareDiscussions)
         },
         { readOnly: true },
       ),
@@ -205,11 +212,7 @@ export function firestoreDiscussions(
                   }
                 }),
               )
-            ).sort(
-              (a, b) =>
-                (a.createdAt ?? Number.MAX_SAFE_INTEGER) -
-                  (b.createdAt ?? Number.MAX_SAFE_INTEGER) || a.id.localeCompare(b.id),
-            ),
+            ).sort(compareDiscussionComments),
           }
         },
         { readOnly: true },
@@ -225,16 +228,7 @@ export function firestoreDiscussions(
       const repository = await repositories.scope(
         transaction,
         scope,
-        command.action === 'start' ||
-          command.action === 'comment' ||
-          command.action === 'edit-comment' ||
-          command.action === 'delete-comment' ||
-          command.action === 'add-reaction' ||
-          command.action === 'remove-reaction'
-          ? 'read'
-          : command.action === 'revise-announcement' || command.action === 'withdraw-announcement'
-            ? 'maintain'
-            : 'write',
+        discussionAccess(command.action),
       )
       if (!repository || repository.archived) return false
       if (command.action === 'create-category') {
@@ -242,12 +236,7 @@ export function firestoreDiscussions(
         const reference = categories.doc(id)
         const reservation = categoryNames.doc(stableTupleKey([repositoryId, name.toLowerCase()]))
         const [record, reserved] = await readSnapshots(transaction, [reference, reservation])
-        if (record.exists)
-          return (
-            record.get('repositoryId') === repositoryId &&
-            record.get('name') === name &&
-            record.get('format') === format
-          )
+        if (record.exists) return sameDiscussionCategory(record.data()!, repositoryId, command)
         if (reserved.exists) return false
         transaction.create(reservation, { categoryId: id })
         transaction.create(reference, { repositoryId, name, format } satisfies Category)
@@ -263,24 +252,20 @@ export function firestoreDiscussions(
           counter,
         ])
         if (category.get('repositoryId') !== repositoryId) return false
-        const format = category.get('format')
-        if (format !== 'open' && format !== 'question' && format !== 'announcement') return false
-        // Publishing is a Maintainer/Admin capability; ordinary discussion participation remains readable.
-        if (
-          format === 'announcement' &&
-          !(await repositories.scope(transaction, scope, 'maintain'))
-        )
+        const opening = discussionOpening(category.get('format'))
+        if (!opening) return false
+        const { format, permission } = opening
+        if (permission !== 'read' && !(await repositories.scope(transaction, scope, permission)))
           return false
         const intentHash = bodyHash(JSON.stringify([title, body]))
         if (record.exists)
-          return (
-            record.get('announcementWithdrawnAt') === undefined &&
-            record.get('repositoryId') === repositoryId &&
-            record.get('categoryId') === categoryId &&
-            record.get('authorId') === subject &&
-            (format === 'announcement' && record.get('announcementCreationHash') !== undefined
-              ? record.get('announcementCreationHash') === intentHash
-              : record.get('title') === title && record.get('body') === body)
+          return sameDiscussionOpening(
+            record.data()!,
+            repositoryId,
+            subject,
+            command,
+            format,
+            intentHash,
           )
         const number = Number(numbered.get('last') ?? 0) + 1
         const mentionedUserIds = await readableMentions(atomic, repositoryId, body)
@@ -371,14 +356,7 @@ export function firestoreDiscussions(
         const comment = reference.collection('comments').doc(command.id)
         const record = await transaction.get(comment)
         if (record.exists)
-          return (
-            !current.closed &&
-            record.get('authorId') === subject &&
-            !record.get('deleted') &&
-            (record.get('createBodyHash') ?? bodyHash(String(record.get('body')))) ===
-              bodyHash(command.body) &&
-            record.get('parentId') === command.parentId
-          )
+          return sameDiscussionComment(record.data()!, current.closed, subject, command, bodyHash)
         const parent = command.parentId
           ? await transaction.get(reference.collection('comments').doc(command.parentId))
           : undefined
@@ -485,10 +463,10 @@ export function firestoreDiscussions(
         const comment = await transaction.get(
           reference.collection('comments').doc(command.commentId),
         )
-        if (!comment.exists || comment.get('deleted')) return false
-        if (current.answerId !== command.commentId) {
-          if (!canAdvanceVersion(current.collaborationRevision ?? 0)) return false
-          const collaborationRevision = (current.collaborationRevision ?? 0) + 1
+        const publication = answerPublication(current, command.commentId, comment.data())
+        if (!publication) return false
+        if (publication.publish) {
+          const { collaborationRevision } = publication
           transaction.update(reference, { ...change, collaborationRevision })
           return publish(
             atomic,

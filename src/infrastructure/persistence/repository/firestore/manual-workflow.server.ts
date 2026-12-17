@@ -10,7 +10,7 @@ import type {
   WorkflowStore,
   WorkflowTriggerConfiguration,
 } from '../../../../contexts/repository/contracts/persistence.ts'
-import { snapshotWorkflow } from '../../../../contexts/repository/contracts/persistence.ts'
+import { matchesSnapshotTrigger } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
 export function firestoreManualWorkflow(
@@ -53,16 +53,14 @@ export function firestoreManualWorkflow(
             loadHistory(tx, db.collection('repositoryVersionControls').doc(repositoryId)),
           run: async (id) => {
             const data = (await tx.get(runs.doc(id))).data()
-            return data?.workflow === snapshotWorkflow &&
-              ['workflow_dispatch', 'schedule', 'issue.closed'].includes(data.trigger?.type)
+            return matchesSnapshotTrigger(data?.workflow, data?.trigger?.type)
               ? (data as ManualRun)
               : undefined
           },
           receipt: async () => (await tx.get(receipt)).data() as WorkflowReceipt | undefined,
           save: (plan) => {
-            if (plan.run || plan.enabled !== undefined || plan.configuration)
-              if (plan.enabled !== undefined)
-                tx.update(repo, { snapshotWorkflowEnabled: plan.enabled })
+            if (plan.enabled !== undefined)
+              tx.update(repo, { snapshotWorkflowEnabled: plan.enabled })
             if (plan.configuration)
               tx.update(repo, { snapshotWorkflowTriggers: plan.configuration })
             if (plan.run) {

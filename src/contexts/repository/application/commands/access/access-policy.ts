@@ -4,7 +4,10 @@ import type {
   OrganizationAccessRequest,
   SetBasePermission,
 } from '../../ports/in/access/access-policy.ts'
-import type { ManageRepositoryAccess } from '../../ports/out/access/manage-access.ts'
+import type {
+  ManageRepositoryAccess,
+  RepositoryRole,
+} from '../../ports/out/access/manage-access.ts'
 
 export async function readAccessPolicy(
   repositoryId: string | undefined,
@@ -71,4 +74,24 @@ export async function manageRepositoryAccess<TResult>(
     case 'revoke':
       return revokeTeamAccess(input, store)
   }
+}
+
+/** Redeem within IAM's attempt. A role-less invitation grants summary access without changing roles. */
+export function applyInvitationGrant<TResult>(
+  inviter: string,
+  invitation: {
+    ownerId: string
+    repositoryId: string
+    uid: string
+    version: number
+    role?: RepositoryRole
+  },
+  apply: (actor: string, command: NamedAccessCommand) => Promise<TResult>,
+) {
+  const { ownerId, repositoryId, uid, version, role } = invitation
+  const target = { ownerId, repositoryId, uid, version }
+  return apply(
+    inviter,
+    role ? { ...target, action: 'set-role', role } : { ...target, action: 'grant-direct' },
+  )
 }

@@ -8,6 +8,7 @@ import {
   awaitingEvidence,
   candidateSourceText,
   collectConversationEvent,
+  conversationMessageLimit,
   resolveConversationMedia,
 } from '../../../domain/conversation/conversation.ts'
 import type { Conversation } from '../../../domain/conversation/conversation.ts'
@@ -162,4 +163,32 @@ void test('未授權內容只登錄附件；解析結果綁定政策與訊息，
   const excluded = resolveConversationMedia(waiting, 'p', image, null)
   assert.equal(awaitingEvidence(excluded), false)
   assert.equal(candidateSourceText(excluded.messages[0]), undefined)
+})
+
+void test('訊息快照滿一百則後拒絕新增，既有訊息仍可編輯與收回', () => {
+  assert.equal(conversationMessageLimit, 100)
+  const state: Conversation = {
+    policy: {
+      id: 'p',
+      resource: { kind: 'Repository', id: 'r' },
+      bindingRevision: 'b',
+      subject: 's',
+      authors: ['a'],
+      notice: '已告知',
+      startedAt: 1,
+      expiresAt: 100,
+    },
+    messages: Array.from({ length: 99 }, (_, i) => ({ id: String(i), at: 2, text: '原文' })),
+    revision: 99,
+    removed: [],
+    summary: null,
+  }
+  const message = { kind: 'message', author: 'a', id: 'last', at: 3, text: '最後一則' } as const
+  const full = collectConversationEvent(state, message, 3)
+  assert.equal(full.messages.length, 100)
+  assert.equal(collectConversationEvent(full, { ...message, id: 'overflow' }, 3), full)
+  const edit = collectConversationEvent(full, { ...message, kind: 'edit', at: 4, text: '變更' }, 4)
+  assert.equal(edit.messages.at(-1)?.text, '變更')
+  const removed = collectConversationEvent(edit, { kind: 'remove', id: 'last', at: 5 }, 5)
+  assert.equal(removed.messages.length, 99)
 })

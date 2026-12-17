@@ -21,7 +21,7 @@ Actions 以 GitHub 官方文件為產品語意與操作體驗依據；IAM 評估
 [目錄](automations.ts)保存穩定識別與事件對應。新增訂閱時同步驗證[接線](../../../../bootstrap/events/repository-event-bus.server.ts)與[契約測試](../../tests/contracts/actions/automations.test.ts)。待投遞紀錄使用既有訂閱名稱，改名須先規劃遷移。
 
 - [計時規則](attempt-timing.ts)由排隊、完成、重跑、執行明細、公開統計與內部收據共用。寫入的時間必須能表示為 ISO 時間戳且順序正確。歷史明細略過無效的時間標記。公開統計可單獨計入排隊時間，內部平均只計入兩段時間都完整的收據。缺值不改變次數與結論。
-- 公開 Workflow 可篩選、計量與查看執行紀錄。手動、每日與結案觸發共用同一個快照清冊。實際設定及操作權由庫內查詢回傳。
+- 公開 Workflow 可篩選、計量與查看執行紀錄。手動、每日與結案觸發共用同一個快照清冊。持久化讀取與[公開契約](../../contracts/operations/actions/read-action-runs.contract.ts)共用[觸發目錄](automations.ts)，僅憑事件名稱不能識別可重跑的 Run。實際設定及操作權由庫內查詢回傳。
 - 相關業務自動化只描述支援的規則。Repository 判定協作、指派、提及與 LINE 群組通知，並提供里程碑日期及讀權。Account 判定成就，透過共用排程評估[個人期限提醒](../../../iam/CONTEXT.md#個人提醒與公告已讀)並保存送達收據。Finance 判定簽退送審資格。此處不披露訂閱者、財務結果或投遞紀錄。
 - 內部結案收據僅供來源觀測，排除於公開清單、詳情與輸出契約。[儲存庫排程](../../../../bootstrap/operations/repository/actions/scheduled-actions.server.ts)負責待投遞事件、待處理 Run 與到期快照。帳戶刪除、跨來源提醒和訊息傳送沿用各自的處理器。
 

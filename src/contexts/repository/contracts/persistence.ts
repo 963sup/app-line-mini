@@ -34,6 +34,15 @@ export {
   contributionPeriod,
 } from '../domain/contribution/period.ts'
 export {
+  answerPublication,
+  compareCategories,
+  compareDiscussionComments,
+  compareDiscussions,
+  discussionAccess,
+  discussionOpening,
+  sameDiscussionCategory,
+  sameDiscussionComment,
+  sameDiscussionOpening,
   canPostDiscussionComment,
   canReactToDiscussionComment,
   changeDiscussion,
@@ -208,4 +217,24 @@ export {
   repositoryDisclosure,
 } from '../domain/repository/directory.ts'
 
-export { acceptIssueChange, canChangeIssue, planIssueChange } from '../domain/issue/work-state.ts'
+export {
+  acceptIssueChange,
+  canChangeIssue,
+  matchesIssueTarget,
+  releaseIssueAssignments,
+  planIssueChange,
+} from '../domain/issue/work-state.ts'
+
+export { matchesSnapshotTrigger } from '../domain/actions/automations.ts'
+
+export {
+  issueCommentAccess,
+  issueCommentActivity,
+  issueCreatedEvent,
+  issueCreationAccess,
+  issueCreationIdentity,
+  planIssueComment,
+  planIssueCreation,
+  resolveIssueCreationBlock,
+} from '../domain/issue/publication.ts'
+export { conversationMessageLimit } from '../domain/conversation/conversation.ts'

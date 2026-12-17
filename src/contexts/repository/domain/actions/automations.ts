@@ -66,6 +66,11 @@ export const snapshotTriggers = [
   repositorySubscriptions.snapshot.type,
 ] as const
 
+// Internal receipts can share a trigger type with a snapshot run. Check both identifiers.
+export function matchesSnapshotTrigger(workflow: unknown, trigger: unknown) {
+  return workflow === snapshotWorkflow && snapshotTriggers.some((type) => type === trigger)
+}
+
 /** Describe supported policies only. Never infer grants, subscriptions or delivery outcomes from this list. */
 export const repositoryAutomations = [
   ...collaboration,

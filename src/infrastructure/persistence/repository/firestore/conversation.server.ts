@@ -3,7 +3,10 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { FieldPath, FieldValue } from 'firebase-admin/firestore'
-import { conversationWriteState } from '../../../../contexts/repository/contracts/persistence.ts'
+import {
+  conversationMessageLimit,
+  conversationWriteState,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 import type { Conversation } from '../../../../contexts/repository/contracts/persistence.ts'
 
 type Candidate = NonNullable<Conversation['candidates']>[number]
@@ -11,7 +14,7 @@ type StoredConversation = Omit<Conversation, 'candidates'> & {
   candidates?: Array<Omit<Candidate, 'sources'> & { sources: Buffer }>
 }
 
-/** 一個快照最多一百則訊息，每個引用只需一個位元組。索引與訊息陣列必須在同一次寫入產生。 */
+/** 每個引用以一個位元組保存。索引與訊息陣列必須在同一次寫入產生。 */
 function packCandidates(record: Conversation) {
   const positions = new Map(record.messages.map((m, index) => [m.id, index]))
   return record.candidates?.map((candidate) => ({
@@ -19,7 +22,8 @@ function packCandidates(record: Conversation) {
     sources: Buffer.from(
       candidate.sources.map((id) => {
         const index = positions.get(id)
-        if (index === undefined || index >= 100) throw Error('候選來源超出訊息快照')
+        if (index === undefined || index >= conversationMessageLimit || index > 0xff)
+          throw Error('候選來源超出訊息快照')
         return index
       }),
     ),

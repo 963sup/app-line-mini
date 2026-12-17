@@ -51,6 +51,8 @@
 
 ### Activity 收據與事件訂閱
 
+[討論授權與建立收據](domain/discussion/discussion.ts)供操作准入及寫入快照共用。新增討論先查讀權，公告分類另查維護權。改選有效答案才前進協作版次。[Issue 建立與留言](domain/issue/publication.ts)決定相符重送、首次事件及不可再現的舊提及者處理，資料庫只保存來源決定的事實。
+
 [Wiki 版本收據](domain/wiki/wiki.ts)比對作者及內容，首次建立另比對初始路徑。更名比對原路徑與目標路徑。[熱門排序](domain/repository/star.ts)只消費允許揭露的計數，隱藏值保持空值，依星數、名稱及識別穩定取前六筆。
 
 [Activity 收據](../resource/domain/human/check-in-receipt.ts)以動作、指定場次、群組請求時間和定位觀測值辨識重送，另核對歸屬世代。未帶指紋的歷史收據沿用原動作與指定場次比對。持久層負責既有編碼與交易。MINI App 的[正式入口](../../routes/functions/repository/activity/repository-activity.functions.ts)與 [LINE 群組](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts)共用[活動寫入](../../infrastructure/persistence/repository/firestore/activity.server.ts)。簽退收據不代表 Workflow Run、跨庫後續工作或發點成功。

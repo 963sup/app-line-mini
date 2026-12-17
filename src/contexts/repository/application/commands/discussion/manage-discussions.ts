@@ -1,3 +1,4 @@
+import { discussionAccess } from '../../../domain/discussion/discussion.ts'
 import type {
   DiscussionCommand,
   SubmitDiscussion,
@@ -8,15 +9,7 @@ export async function manageDiscussions(
   intent: DiscussionCommand,
   submit: SubmitDiscussion,
 ) {
-  if (
-    !canManage &&
-    intent.action !== 'start' &&
-    intent.action !== 'comment' &&
-    intent.action !== 'edit-comment' &&
-    intent.action !== 'delete-comment' &&
-    intent.action !== 'add-reaction' &&
-    intent.action !== 'remove-reaction'
-  )
+  if (!canManage && discussionAccess(intent.action) !== 'read')
     return { status: 'forbidden' } as const
   return (await submit(intent)) ? ({ status: 'ok' } as const) : ({ status: 'conflict' } as const)
 }

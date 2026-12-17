@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  applyInvitationGrant,
   grantTeamAccess,
   revokeTeamAccess,
   setBasePermission,
@@ -86,4 +87,27 @@ void test('團隊授權與撤銷將同一資源及版本交給提交端', async 
   assert.deepEqual(await grantTeamAccess(input, port), { status: 'ok' })
   assert.deepEqual(await revokeTeamAccess(input, port), { status: 'conflict' })
   assert.deepEqual(changes, ['grant', 'revoke'])
+})
+
+void test('核銷沿用邀請人與當前來源版本，未指定角色只授予摘要讀權', async () => {
+  const target = { ownerId: 'org', repositoryId: 'repo', uid: 'recipient', version: 8 }
+  const cases = [
+    { invitation: target, expected: { ...target, action: 'grant-direct' } },
+    {
+      invitation: { ...target, role: 'read' },
+      expected: { ...target, action: 'set-role', role: 'read' },
+    },
+    {
+      invitation: { ...target, role: 'write' },
+      expected: { ...target, action: 'set-role', role: 'write' },
+    },
+  ] as const
+  for (const { invitation, expected } of cases) {
+    const result = await applyInvitationGrant('inviter', invitation, (actor, command) => {
+      assert.equal(actor, 'inviter')
+      assert.deepEqual(command, expected)
+      return Promise.resolve({ status: 'conflict' })
+    })
+    assert.deepEqual(result, { status: 'conflict' })
+  }
 })

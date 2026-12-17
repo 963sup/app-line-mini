@@ -22,7 +22,7 @@
 
 ### 對照案例
 
-問答 A 的待採納留言屬於 A 且未刪除？ （否，例如來自討論 版本相符？）→ 拒絕；問答 A 的待採納留言屬於 A 且未刪除？ （是）→ 版本相符？；版本相符？ （否）→ 拒絕；版本相符？ （是）→ 更新答案引用及版本；保留留言內容與討論關閉狀態。
+採納答案須核對同一討論下的有效留言及版本。改選才增加協作版次並發布事件，重複採納仍遵循原討論版本契約。公告發布在目前交易內追加維護資格查核，回放以建立時雜湊比對，舊紀錄以原欄位比對。撤回後不得重送。
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [discussions.server.ts](../../../../infrastructure/persistence/repository/firestore/discussions.server.ts) · [相關測試](../../tests/integration/discussion/manage-discussions.test.ts)
 

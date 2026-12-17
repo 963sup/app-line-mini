@@ -2,6 +2,8 @@ import type { Candidate } from './candidate.ts'
 import { conversationItem } from './conversation-item.ts'
 import type { ResourceScope } from '../../../../core/resource/scope.ts'
 
+export const conversationMessageLimit = 100
+
 /** 僅接納可在單次 Webhook 生命週期內處理的短附件，串流下載亦執行同一上限。 */
 export const conversationMediaByteLimit = 8 * 1024 * 1024
 export type ConversationMediaResolution = string | null | { blocked: number | 'missing-credential' }
@@ -141,7 +143,7 @@ function collectMessage(state: Conversation, event: ConversationEvent, now: numb
       revision: state.revision + 1,
     }
   }
-  if (!current && messages.length >= 100) return state
+  if (!current && messages.length >= conversationMessageLimit) return state
   const parse = !!(event.attachment && policy.processAttachmentContent && policy.candidateTimeZone)
   const excluded =
     event.externalContent ||

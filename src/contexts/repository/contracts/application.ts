@@ -271,3 +271,4 @@ export { withRepositoryAccess } from '../application/queries/repository/read-ope
 export { scheduleDueConversations } from '../application/commands/conversation/scheduled-digest.ts'
 
 export { previewIssueTemplate } from '../application/queries/issue/preview-issue-template.ts'
+export { applyInvitationGrant } from '../application/commands/access/access-policy.ts'
