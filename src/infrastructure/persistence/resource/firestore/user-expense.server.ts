@@ -1,5 +1,6 @@
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
   ExpenseClaim,
   PersonalExpenseDraft,
@@ -33,39 +34,49 @@ function readUserExpense(snapshot: FirebaseFirestore.DocumentSnapshot, userId: s
   return null
 }
 
-export function userExpense(db: Firestore, tx: Transaction, userId: string, id: string) {
+export function userExpense(scope: TransactionScope, userId: string, id: string) {
+  const { db } = firestoreTransaction(scope)
   const collection = db.collection('financeExpenseClaims')
   const draft = collection.doc(userExpenseKey('draft', userId, id))
   const claim = collection.doc(userExpenseKey('claim', userId, id))
   return {
     draft: {
       async read() {
-        const row = readUserExpense(await tx.get(draft), userId)
+        const row = readUserExpense(
+          await firestoreTransaction(scope).transaction.get(draft),
+          userId,
+        )
         if (row === undefined) return
         return row?.draft ?? null
       },
       save(value: PersonalExpenseDraft) {
-        tx.set(draft, { userId, draft: value })
+        firestoreTransaction(scope).transaction.set(draft, { userId, draft: value })
       },
       remove() {
-        tx.delete(draft)
+        firestoreTransaction(scope).transaction.delete(draft)
       },
     },
     claim: {
       async read() {
-        const row = readUserExpense(await tx.get(claim), userId)
+        const row = readUserExpense(
+          await firestoreTransaction(scope).transaction.get(claim),
+          userId,
+        )
         if (row === undefined) return
         return row?.claim ?? null
       },
       save(value: ExpenseClaim) {
-        tx.set(claim, { userId, claim: value })
+        firestoreTransaction(scope).transaction.set(claim, { userId, claim: value })
       },
     },
   }
 }
 
-export async function listUserExpenses(db: Firestore, tx: Transaction, userId: string) {
-  const rows = await tx.get(db.collection('financeExpenseClaims').where('userId', '==', userId))
+export async function listUserExpenses(scope: TransactionScope, userId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const rows = await transaction.get(
+    db.collection('financeExpenseClaims').where('userId', '==', userId),
+  )
   return rows.docs.flatMap((snapshot) => {
     const row = readUserExpense(snapshot, userId)
     return row ? [row] : []

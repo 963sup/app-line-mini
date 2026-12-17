@@ -1,3 +1,8 @@
+import { prepareExpenseReceipt } from '../../src/infrastructure/persistence/resource/firestore/expense-receipt.server.ts'
+import {
+  listUserExpenses,
+  userExpense,
+} from '../../src/infrastructure/persistence/resource/firestore/user-expense.server.ts'
 import { adminFirestore, firestoreUnitOfWork } from '../../src/infrastructure/index.server.ts'
 import { POST as followUpHttp } from '../../src/routes/api/handlers/repository/issue/follow-up.http.server.ts'
 import * as v from 'valibot'
@@ -255,6 +260,50 @@ void test('Content HTTP 公告收件完整預算及批次收據：500 完整、5
   assert.deepEqual(await overflow.json(), { status: 'limit' })
   assert.equal(announcementReads, 501)
   assert.equal(receiptBatches + receiptPointReads, 0)
+})
+
+void test('個人草稿及收據共同回滾，離開交易後不能重用原寫入能力', async (t) => {
+  const db = firestoreTest(t)
+  const actor = randomUUID()
+  const id = randomUUID()
+  const work = firestoreUnitOfWork(db)
+  let expired!: () => void
+  let revisionId!: string
+  await assert.rejects(
+    work.run(async (scope) => {
+      const store = userExpense(scope, actor, id)
+      assert.equal(await store.draft.read(), undefined)
+      const attach = prepareExpenseReceipt(scope, actor, id, {
+        name: 'receipt.pdf',
+        mediaType: 'application/pdf',
+        data: Buffer.from('%PDF-1.4\n%%EOF').toString('base64'),
+      })
+      assert.ok(attach)
+      const receipt = attach()
+      revisionId = receipt.revisionId
+      store.draft.save({
+        sourceSubject: actor,
+        id,
+        title: '交通費',
+        amount: '42.25',
+        currency: 'USD',
+        state: 'awaiting-evidence',
+        version: 1,
+        receipt,
+      })
+      expired = () => {
+        assert.throws(attach, /交易範圍已結束/)
+        assert.throws(() => store.draft.remove(), /交易範圍已結束/)
+      }
+      throw Error('rollback personal expense')
+    }),
+    /rollback personal expense/,
+  )
+  await work.run(async (scope) => {
+    expired()
+    assert.deepEqual(await listUserExpenses(scope, actor), [])
+  })
+  assert.equal((await db.collection('fileRevisions').doc(revisionId).get()).exists, false)
 })
 
 void test('Finance HTTP 個人草稿固定收據與承擔方，獨立審核後本人可查進度', async () => {

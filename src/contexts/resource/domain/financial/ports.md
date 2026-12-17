@@ -2,40 +2,42 @@
 
 核對當前組織與來源資格 → 組織費用申報；組織費用申報 （submit）→ 具完整來源讀權的組織成員；組織費用申報 （approve 或 reject）→ 同組織另一位直接 Owner 獨立人工核銷；組織費用申報 （read）→ 申請人或有效 Owner；申請人或有效 Owner → Tools 清單與單筆共用 Finance 資格及固定收據查核。
 
-費用交易 Store 與同一交易中可重讀的 Content File Revision。Bootstrap 在同一交易讀取來源 Repository 與 IAM 已評估的所有者資格。Finance 的具名應用契約將其轉成費用申請及核銷資格，供 HTTP、直接 Tools 與群聊草稿共用。
+費用交易 Store 與同一交易中可重讀的 Content File Revision。Bootstrap 組裝來源 Adapter，由 Repository 與 IAM 在同一交易提供來源權限與所有者資格。Finance 的具名應用契約將其轉成費用申請及核銷資格，供 HTTP、直接 Tools 與群聊草稿共用。
 
 [HTTP](../../../../routes/api/finance/claims/route.ts) · [輸入輸出及 Operation ID](../../contracts/operations/expense-claim/expense-claim.contract.ts) · [Bootstrap](../../../../bootstrap/operations/finance/expense-claim.server.ts) · [用例](../../application/commands/financial/manage-expense-claim.ts) · [出站 Port](../../application/ports/out/financial/expense-claim-store.ts) · [Firestore Adapter](../../../../infrastructure/persistence/resource/firestore/expense-claim.server.ts) · [隔離交易驗證](../../../../../tests/integration/context-activation.test.ts)
 
 [資格判斷](../../application/services/financial/expense-claim-access.ts)與[清單投影](../../application/queries/financial/read-expense-claims.ts)共用單筆揭露規則。[核准費用彙總](model.md#核准費用彙總)逐筆依同一資格重讀。
 
+[個人費用總覽](../../application/queries/financial/read-personal-expenses.ts)從同一次交易讀取本人會員資格、草稿與申報，並在 Application 篩選付款組織。[費用 Adapter](../../../../infrastructure/persistence/resource/firestore/user-expense.server.ts) 與收據寫入共用有效的 TransactionScope。
+
 ## 預算入口
 
 預算及財務意圖共用[資源路徑與世代欄位](../../contracts/budget-scope.ts)。[BudgetStore](../../application/ports/out/financial/budget-dependencies.ts) 讀取單筆及列出子層時都必須傳入完整的 BudgetIdentity。企業根預算的兩個世代皆為 0。組織預算只固定歸附世代，儲存庫預算另固定所有權世代。[儲存鍵](../../../../infrastructure/persistence/resource/firestore/budget-key.server.ts)依序編碼企業、組織、儲存庫、歸附世代及所有權世代。缺少的組織或儲存庫以 `null` 表示，預算文件、子層查詢、費率回執與財務意圖沿用相同編碼。
 
-| Operation | 意圖 |
-| --- | --- |
-| finance.budget.create | 企業根預算建立 |
-| finance.budget.read | 單一授權範圍及可用容量 |
-| finance.budget.setCheckoutRate | 具庫完整讀權的組織直接 Owner 設定或停用該庫的簽退費率 |
-| finance.budget.adjust | 企業根容量調整 |
-| finance.allocation.allocate | 父子原子撥配 |
-| finance.allocation.reclaim | 父子原子收回 |
-| finance.allocation.list | 原父層的現行及歷史直接撥配分頁 |
-| finance.allocation.readHistorical / recover | 原父層讀取及回收凍結額度 |
+| Operation                                   | 意圖                                                  |
+| ------------------------------------------- | ----------------------------------------------------- |
+| finance.budget.create                       | 企業根預算建立                                        |
+| finance.budget.read                         | 單一授權範圍及可用容量                                |
+| finance.budget.setCheckoutRate              | 具庫完整讀權的組織直接 Owner 設定或停用該庫的簽退費率 |
+| finance.budget.adjust                       | 企業根容量調整                                        |
+| finance.allocation.allocate                 | 父子原子撥配                                          |
+| finance.allocation.reclaim                  | 父子原子收回                                          |
+| finance.allocation.list                     | 原父層的現行及歷史直接撥配分頁                        |
+| finance.allocation.readHistorical / recover | 原父層讀取及回收凍結額度                              |
 
 [RPC](../../../../routes/functions/finance/budget/budget.functions.ts) · [契約](../../contracts/operations/budget/budget.contract.ts) · [用例](../../application/commands/financial/operate-budget.ts) · [Port](../../application/ports/out/financial/budget-dependencies.ts) · [隔離驗收](../../../../../tests/integration/finance-budget.test.ts)。正式生效依章程及發布驗收。
 
 ## 財務意圖入口
 
-| Operation | 意圖 |
-| --- | --- |
-| finance.request.submit / read / list | 本人提交、依當前資格查閱 |
-| finance.request.approve / reject / withdraw | 具名獨立審核或本人撤回 |
-| finance.request.history | 本人歷史，僅本人財務投影；可依原意圖撤回及核對 |
-| finance.reward.recipients | 已授權管理範圍內分頁名冊選擇，不授予發放資格 |
-| finance.reward.grant | 指定預算發放獎勵 |
-| finance.disbursement.reconcile | 依來源授權核對原始及沖銷回執，不披露餘額 |
-| finance.disbursement.reverse | 合法原交易沖銷及返還原消耗 |
+| Operation                                   | 意圖                                           |
+| ------------------------------------------- | ---------------------------------------------- |
+| finance.request.submit / read / list        | 本人提交、依當前資格查閱                       |
+| finance.request.approve / reject / withdraw | 具名獨立審核或本人撤回                         |
+| finance.request.history                     | 本人歷史，僅本人財務投影；可依原意圖撤回及核對 |
+| finance.reward.recipients                   | 已授權管理範圍內分頁名冊選擇，不授予發放資格   |
+| finance.reward.grant                        | 指定預算發放獎勵                               |
+| finance.disbursement.reconcile              | 依來源授權核對原始及沖銷回執，不披露餘額       |
+| finance.disbursement.reverse                | 合法原交易沖銷及返還原消耗                     |
 
 建立請款與直接獎勵時，從授權範圍的 list 或 recipients 取得 affiliationVersion 及 ownerGeneration，隨意圖固定傳入。無對應層級用 0。缺少世代的舊用戶端須重新載入後選定範圍，世代不符回傳衝突，不得自動改用新預算。
 
