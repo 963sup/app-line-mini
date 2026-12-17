@@ -886,7 +886,15 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
   if (requireLayout) {
-    checkInstructionChains(resolve(src, '..'))
+    const governed = new Set([
+      ...sourceOwners,
+      ...adapterDirectories,
+      ...contextNames.map((name) => 'contexts/' + name),
+    ])
+    checkInstructionChains(
+      resolve(src, '..'),
+      Array.from(governed, (dir) => 'src/' + dir),
+    )
     checkDiagramCatalog(resolve(src, '..'))
     for (const dir of requiredDirectories)
       assert.ok(
@@ -895,10 +903,6 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       )
     for (const entry of ['bootstrap/index.server.ts', generatedRouteTree, 'router.tsx', 'start.ts'])
       assert.ok(existsSync(resolve(src, entry)), '缺少架構入口 ' + entry)
-    for (const dir of adapterDirectories) {
-      const rules = resolve(src, dir, 'AGENTS.md')
-      assert.ok(existsSync(rules) && readFileSync(rules, 'utf8').trim(), dir + ' 缺少 AGENTS.md')
-    }
     checkContextMaps(root, contextNames)
   }
   for (const entry of readdirSync(src, { withFileTypes: true }))

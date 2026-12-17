@@ -16,6 +16,10 @@ Bootstrap 全目錄另用鎖定版 TypeScript Native 的型別檢查器追蹤交
 
 全庫圖表清冊同樣由架構入口驗收：讀取 Markdown AST 與獨立 Mermaid 圖源，核對指定路徑各一張總覽圖，拒絕缺少固定錨點、重複圖源、孤立 .mmd 及過期清冊。圖表索引治理詳見[圖表權威規則](../tooling/mermaid.md)。此檢查不替代 Mermaid 渲染、原有依賴圖邊的比對或業務用例測試。
 
+## 指令繼承與文件驗證
+
+[指令鏈](../../../tests/architecture/instruction-chain.ts)逐層選用同目錄 override 或正式規則，累計 UTF-8 位元組及分隔符，上限 32 KiB。根、src、各來源層、Context 與指定 Adapter 必須保留正式規則。臨時覆蓋需說明遷移目的及「移除條件」或「Removal condition」，同層有正式指引時直接連結該檔並要求沿用。禁止空白覆蓋。正式規則須有 MUST 或 MUST NOT。逐鏈拒絕文字完全相同的強制條款，同層兄弟目錄互不繼承。檢查全部 Markdown 本地連結、標題及經其他文件返回規則的循環。語意衝突、重複權威和撤除時機仍須逐層審查。
+
 ## 程式碼精簡分析
 
 - `pnpm analyze:knip` 先產生 i18n 模組，再檢查未使用檔案、匯出、型別及依賴。請從專案根目錄執行。Playwright 透過明列入口避免載入需要 Emulator 的設定。

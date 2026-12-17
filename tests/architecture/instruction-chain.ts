@@ -61,14 +61,12 @@ function checkLinks(
       const target = file
         ? posix.join(file.startsWith('/') ? '.' : posix.dirname(path), file).replace(/\/$/, '')
         : path
-      if (instructions.includes(path) || basename(path) === 'README.md') {
-        assert.ok(targets.has(target), path + ' 引用不存在的路徑：' + href)
-        if (hash && docs.has(target))
-          assert.ok(
-            docs.get(target)?.anchors.has(decodeURIComponent(hash)),
-            path + ' 引用不存在的標題：' + href,
-          )
-      }
+      assert.ok(targets.has(target), path + ' 引用不存在的路徑：' + href)
+      if (hash && docs.has(target))
+        assert.ok(
+          docs.get(target)?.anchors.has(decodeURIComponent(hash)),
+          path + ' 引用不存在的標題：' + href,
+        )
       if (target !== path && docs.has(target)) edges.add(target)
     }
   }
@@ -82,10 +80,14 @@ function checkLinks(
       }
     }
   }
+  return graph
 }
 
-/** 核對 AGENTS 與 README 的本地引用及 Markdown 標題，禁止跨文件指令循環。指令鏈預算為 32 KiB，不含個人設定。 */
-export function checkInstructionChains(directoryPath: string) {
+/** 核對全部 Markdown 的本地引用及 Markdown 標題，禁止跨文件指令循環。指令鏈預算為 32 KiB，不含個人設定。 */
+export function checkInstructionChains(
+  directoryPath: string,
+  required: ReadonlyArray<string> = [],
+) {
   const root = resolve(directoryPath)
   const names = ['AGENTS.override.md', 'AGENTS.md']
   const paths = execFileSync(
@@ -96,6 +98,7 @@ export function checkInstructionChains(directoryPath: string) {
   const targets = new Set(['.'])
   const docs = new Map<string, ReturnType<typeof indexMarkdown>>()
   const instructions: Array<string> = []
+  const bodies = new Map<string, string>()
   const byDirectory = new Map<string, Map<string, number>>()
   for (const path of paths.split('\0').filter(Boolean)) {
     const file = resolve(root, path)
@@ -110,27 +113,61 @@ export function checkInstructionChains(directoryPath: string) {
     docs.set(path, indexMarkdown(content))
     if (!names.includes(basename(path))) continue
     instructions.push(path)
+    bodies.set(path, content)
     const directory = dirname(file)
     const candidates = byDirectory.get(directory) ?? new Map<string, number>()
     candidates.set(basename(file), content.trim() ? bytes.length : 0)
     byDirectory.set(directory, candidates)
   }
-  checkLinks(targets, docs, instructions)
-  for (const directory of [root, resolve(root, 'src')]) {
+  const graph = checkLinks(targets, docs, instructions)
+  for (const directory of [
+    root,
+    resolve(root, 'src'),
+    ...required.map((dir) => resolve(root, dir)),
+  ]) {
     const candidates = byDirectory.get(directory)
     assert.ok(candidates && candidates.get('AGENTS.md'), directory + ' 缺少非空的 AGENTS.md')
-    assert.notEqual(
-      candidates.get('AGENTS.override.md'),
-      0,
-      directory + ' 空白 override 遮蔽必要指引',
-    )
   }
-
+  for (const [path, content] of bodies) {
+    if (basename(path) !== 'AGENTS.override.md') continue
+    assert.ok(content.trim(), path + ' 空白 override 遮蔽必要指引')
+    assert.match(
+      content,
+      /(?:移除條件|removal condition)[^\r\n]*[\p{L}\p{N}]/iu,
+      path + ' 必須說明移除條件',
+    )
+    const local = posix.join(posix.dirname(path), 'AGENTS.md')
+    if (docs.has(local)) assert.ok(graph.get(path)?.has(local), path + ' 必須連結同層 ' + local)
+  }
+  // Compare only effective, identical obligations along a single path.
+  // Siblings may have the same acceptance case without sharing an owner.
+  const obligations = new Map<string, Array<string>>()
+  for (const [path, body] of bodies) {
+    const rules = body
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => /^- \*\*MUST(?: NOT)?\*\* .+/.test(line))
+    if (required.length && basename(path) === 'AGENTS.md')
+      assert.ok(rules.length, path + ' 缺少明確 MUST 或 MUST NOT')
+    obligations.set(resolve(root, path), rules)
+  }
   for (const directory of byDirectory.keys()) {
+    const inherited = new Map<string, string>()
     let bytes = 0
     for (let current = directory; ; current = dirname(current)) {
       const candidates = byDirectory.get(current)
       const size = candidates?.get('AGENTS.override.md') ?? candidates?.get('AGENTS.md')
+      if (candidates) {
+        const file = resolve(
+          current,
+          candidates.has('AGENTS.override.md') ? 'AGENTS.override.md' : 'AGENTS.md',
+        )
+        for (const rule of obligations.get(file) ?? []) {
+          const previous = inherited.get(rule)
+          assert.ok(!previous, file + ' 與 ' + previous + ' 重複規則：' + rule)
+          inherited.set(rule, file)
+        }
+      }
       if (size) bytes += size + (bytes ? 2 : 0)
       if (current === root) break
     }
