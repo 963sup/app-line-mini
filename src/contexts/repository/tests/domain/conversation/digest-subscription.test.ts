@@ -40,6 +40,10 @@ void test('摘要訂閱拒絕跨管理者、過期時段與舊版本，僅相同
     status: 'ok',
   })
   const cancel = { ...command, recipient: null }
+  assert.equal(
+    decideDigestSubscription(record, 'owner', { ...cancel, version: -1 }, now).status,
+    'conflict',
+  )
   const version = Number.MAX_SAFE_INTEGER
   const exhausted = { ...enabled.record, digestVersion: version }
   assert.deepEqual(decideDigestSubscription(exhausted, 'owner', { ...command, version }, now), {

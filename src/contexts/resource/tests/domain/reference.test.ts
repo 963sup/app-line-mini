@@ -19,6 +19,8 @@ void test('固定版次只保留識別與用途，來源更新不改寫引用', 
   }
   const ref = pinReference(v, 'repair', 'instructions', true)
   assert.ok(ref)
+  assert.equal(ref.purpose, 'instructions')
+  assert.equal(ref.workId, 'repair')
   assert.ok(!('body' in ref))
   v.revision = '2'
   assert.equal(ref.revision, '1')

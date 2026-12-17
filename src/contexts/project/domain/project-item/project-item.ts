@@ -1,4 +1,7 @@
-import { canAdvanceVersion } from '../../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../../core/resource/version.ts'
 import {
   initialFieldValues,
   replaceFieldValue,
@@ -85,11 +88,14 @@ export function reviseDraft(item: StoredProjectItem | undefined, command: DraftR
   if (item?.kind !== 'draft') return
   const version = item.contentVersion ?? 0
   if (item.deleted)
-    return command.action === 'delete' && version === command.expectedVersion + 1 ? item : undefined
+    return command.action === 'delete' &&
+      isImmediateVersionSuccessor(version, command.expectedVersion)
+      ? item
+      : undefined
   if (command.action === 'edit') {
     if (draftContent(command)?.title !== command.title) return
     const same = item.title === command.title && (item.body ?? '') === command.body
-    if (version === command.expectedVersion + 1 && same) return item
+    if (isImmediateVersionSuccessor(version, command.expectedVersion) && same) return item
     if (version !== command.expectedVersion || !canAdvanceVersion(version)) return
     if (same) return item
     return { ...item, title: command.title, body: command.body, contentVersion: version + 1 }

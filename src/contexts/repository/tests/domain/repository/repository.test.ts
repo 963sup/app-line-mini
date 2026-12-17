@@ -207,6 +207,26 @@ void test('creation rejects absent or mismatched default branches and invalid hi
   )
 })
 
+void test('沒有前一版的公開設定不能以負版本重送', () => {
+  const root = { archived: false }
+  assert.equal(changeRepositoryPublication(root, { visible: false, version: -1 }), undefined)
+  assert.deepEqual(changeRepositoryPublication(root, { visible: false, version: 0 }), {
+    visible: false,
+    version: 1,
+  })
+  const visibility = { visible: true, version: Number.MAX_SAFE_INTEGER }
+  assert.equal(
+    changeRepositoryPublication(
+      { ...root, visibility },
+      {
+        visible: true,
+        version: visibility.version - 1,
+      },
+    ),
+    'replay',
+  )
+})
+
 void test('transfer invalidates prior ACLs and publication, receipt replay is generation-bound', () => {
   const current = {
     ownerId: 'a',

@@ -209,6 +209,11 @@ void test('財務裁決、撤回與沖銷規劃不變更來源，重送比對原
   assert.equal(claim.state, 'pending')
   const executed = { ...review.record, transactionId: 'grant' }
   assert.equal(planDisbursementReview(executed, 'owner', approve, 21).status, 'replay')
+  assert.equal(
+    planDisbursementReview({ ...executed, version: 0 }, 'owner', { ...approve, version: -1 }, 21)
+      .status,
+    'conflict',
+  )
   assert.equal(planDisbursementReview(executed, 'other', approve, 21).status, 'conflict')
   assert.equal(
     planDisbursementReversal(executed, 'owner', { version: 2, reason: ' ' }, 30).status,

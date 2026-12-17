@@ -36,6 +36,8 @@
 | Physical 的異動與歷史解碼 | [存量](../../src/contexts/resource/domain/physical/record.ts)統一操作集合及單件紀錄，用例比對重送意圖 | 未知異動即使有起訖位置也不可移交，批次收據與單件數量分開驗證 |
 | Project（6）轉正、分頁與欄位更新混在持久化端 | [用例與契約](../../src/contexts/project/ports.md)在交易內協調目的 Issue。Item 保留身分及欄位，Application 重驗來源並組合投影 | [同版異鍵、重送、撤權及跨專案隔離](../../src/contexts/project/tests/integration/project-field/manage-fields.test.ts) |
 
+在 Project 欄位、草稿及公開性、Repository 公開性及摘要訂閱、Financial 裁決與沖銷共用[安全的相鄰版本比較](../../src/core/resource/version.ts)。零版不接受負版本重送，各域另驗原意圖、結果與授權。
+
 保留四域、原有 Issue 與獨立 ProjectTask。移動查詢與轉正協調，合併資格判準，提取既有模型的轉移，移除重複轉送及失效的持久化匯出。未新增獨立模型、歷史副本或共用資源狀態機。新增模型前須把官方產品、REST 及 GraphQL 語意和本域差異寫明。無對應或政策未定時先取得裁決。
 
 ### Project 的 GitHub 語意對照
