@@ -1,3 +1,3 @@
-# finance / budget · 預算 · AGENTS
+# 預算
 
-變更時檢視「核對費用歸屬的預算期間」。見[驗收案例](README.md#spec)及[領域模型](../model.md)。
+- **MUST** 核對費用歸屬的預算期間。[驗收](README.md#spec) · [模型](../model.md)。

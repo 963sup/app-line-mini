@@ -1,8 +1,10 @@
 # IAM
 
+- **MUST** Account owns accounts, rosters and group bindings. Relationship supplies pure rules. Access coordinates invitations and current eligibility. Return facts or decisions to the source, which authorizes the operation at commit. [Charter](CONTEXT.md) · [Ports](ports.md)
+
 ## Access
 
-- **MUST** Evaluate the current source facts using the [Relationship model](model.md#語意與所有權); source use cases remain responsible for eligibility, legal intent and commit conditions.
+- **MUST** Apply the [Relationship model](model.md#語意與所有權) to current facts. Resolve write ownership and the observed Account version in IAM Application, never in Bootstrap.
 - **MUST** Accept invitations and write grants in one transaction; after resend, verify an old attempt cannot accept the new invitation.
 - **MUST** Use roster and Team from the same Account version for team eligibility transfers; commands retain Account version-conditional writes.
 

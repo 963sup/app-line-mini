@@ -1,3 +1,3 @@
-# iam / user · 使用者帳戶 · AGENTS
+# 使用者帳戶
 
-變更時檢視「區分帳戶識別與可變名稱」。見[驗收案例](README.md#spec)及[領域模型](../../model.md)。
+- **MUST** 區分帳戶識別與可變名稱。[驗收](README.md#spec) · [模型](../../model.md)。

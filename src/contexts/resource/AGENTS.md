@@ -1,5 +1,7 @@
 # Resource
 
+- **MUST** Consume IAM eligibility and source facts via named Ports. File custody confers no authority over Repository content or recipients. [Charter](CONTEXT.md) · [Ports](ports.md)
+
 - **MUST** Keep models, use cases and contracts in Human, Financial, Physical or Information according to demand, availability, commitment, usage and evidence. Preserve source lifecycles, named Ports and original consistency boundaries.
 - **MUST NOT** Create a generic Resource aggregate, parallel sources or independent commits for jointly required writes.
 - **MUST** Keep [Human](domain/human/model.md) participation eligibility, global pairing pointer, movement, breaks, corrections and leave in Human; consume Account identity/roster and IAM eligibility. Participation is not staffing availability, approved hours or payment eligibility.

@@ -122,7 +122,7 @@ LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派�
 
 ## 現行責任修正
 
-原 dependencies/*/firestore 中的來源資料 Adapter 已移入 [Infrastructure Persistence](../infrastructure/persistence/README.md)，保留既有 provider 的具名接線路徑，不改發布契約或資料模型。Repository、Project、Account、IAM、Content、Repository 收件匣的跨所有者能力透過明確的 callback 注入，持續使用原 TransactionScope；禁止 Bootstrap 直接操作集合及文件。Repository Workflow 的讀取及重試編排由來源 Application 持有，IAM 邀請命令也由 Application 接受 Adapter 提供的交易 Port。
+原 dependencies/*/firestore 中的來源資料 Adapter 已移入 [Infrastructure Persistence](../infrastructure/persistence/README.md)，保留既有 provider 的具名接線路徑，不改發布契約或資料模型。IAM、Repository（含 Content 與收件匣）、Project、Resource的跨所有者能力透過明確的 callback 注入，持續使用原 TransactionScope；禁止 Bootstrap 直接操作集合及文件。Repository Workflow 的讀取及重試編排由來源 Application 持有，IAM 邀請命令也由 Application 接受 Adapter 提供的交易 Port。
 
 此修正處理持久化錯置與相關執行期接線，不宣稱所有 operations/ 的業務編排或各 Adapter 內既有政策已完成逐一抽離。剩餘責任依 [Domain Map 邊界複核](../contexts/domain-map.md#邊界複核) 的實際業務不變量及驗收逐項處理。
 

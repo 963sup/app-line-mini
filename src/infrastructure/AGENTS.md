@@ -1,5 +1,7 @@
 # infrastructure
 
+- **MUST** Keep native transaction creation, retry, commit and abort in the shared executor. Persistence adapters resolve only live scopes. Integration adapters map provider effects and preserve uncertain outcomes.
+
 - **MUST** Separate driving and driven responsibilities even within one provider. Implement consumer Outbound Ports with source and provider contracts, ownership and authorization intact. Validate external results and disclose only approved minimum data. Map technical failures to contract outcomes. Retry only under provider protocol and safe replay.
 - **MUST** Inject named server polling jobs and stop signals from Bootstrap; execute sequentially and let current work finish. Source delivery mechanisms own leases, replay and completion confirmation. [Polling lifecycle](README.md#architecture-輪詢生命週期)
 

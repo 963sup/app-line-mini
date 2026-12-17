@@ -1,3 +1,3 @@
-# repository / subscription · 儲存庫關注 · AGENTS
+# 儲存庫關注
 
-變更時檢視「取消關注後核對既有已讀狀態」。見[驗收案例](README.md#spec)及[領域模型](../../model.md)。
+- **MUST** 取消關注後核對既有已讀狀態。[驗收](README.md#spec) · [模型](../../model.md)。

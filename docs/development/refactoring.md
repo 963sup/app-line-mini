@@ -4,11 +4,17 @@
 
 ## 基準與範圍
 
-從 `f302ca6` 的七個 Context 收斂為 IAM、Repository、Project、Resource。IAM 內的 Account 管帳戶及綁定事實，Relationship 提供純規則，Access 協調有效資格。Repository 納入 Content 的公告、對話及來源確認。保留原有聚合與交易邊界。既有 account、content HTTP、RPC、Query Key 和 Operation ID 沿用公開名稱。對外名稱不決定業務歸屬。
+四域歸屬及取捨見 [ADR-0001](../architecture/adr/0001-context-boundaries.md)。從 `f302ca6` 移交後，沿用既有 HTTP、RPC、Query Key、Operation ID 與資料鍵。LINE 接線以 `183aea3` 為回退基準。[通道實作](../../src/adapters/README.md)與平台 SDK 各依其技術責任維護。
 
-LINE 批次以 `183aea3` 為程式回退基準。IAM 統一綁定操作，Resource.Human 判定簽到退，Repository 重驗對話、公告與通知。LINE 指令轉換、派送工作及 Issue 關閉訊息映射見 [Adapters](../../src/adapters/README.md)。SDK、受限本文讀取與原生交易仍由 Infrastructure 實作。
+以 `f4843ad` 為交易重構前基準，`0bc9954` 已清除 Bootstrap 的 47 次原生解包及 4 個隱含回呼參數。全目錄持續驗證。以下批次是回歸清單，不代表全部待辦。
 
-後續 Bootstrap 交易批次以 `f4843ad` 為回退基準。依[共同交易](architecture.md#共同交易)將帳戶、專案、費用、儲存庫協作及隱含的 Wiki、憑證和保留檢查回呼移交至來源 Adapter。驗收須同時覆蓋直接解包和由型別推斷傳入的原生交易。
+## 尚未完成
+
+| 負責方       | 現況與風險                                                                                                                                               | 結案證據                                                         |
+| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- |
+| Repository   | [管理入口](../../src/bootstrap/operations/repository/repository/manage-repository.server.ts)仍在 changeResource 協調輸入、Owner 與寫入，存在入口分歧風險 | 將協調移入來源 Application，驗證移轉、封存、版本競爭與拒絕後重讀 |
+| 通道與各來源 | [用例語意複核](verification/use-case-semantics.md#尚需證明的風險)仍需核對摘要、相容分派與排程。靜態無環不能證明業務決策位置                              | 逐一路徑比對授權、重送及失敗結果，刪除重複決策並補正式入口測試   |
+| 發布負責人   | 模擬驗證無法證明正式平台設定                                                                                                                             | 依[發布前核對](#發布前核對)保留真機、外部服務及復原證據          |
 
 ## 執行順序
 

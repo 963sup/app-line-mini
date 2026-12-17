@@ -186,6 +186,23 @@ flowchart TD
 | 啟動時載入什麼   | 從指定入口追蹤靜態執行期依賴，再查正式 Bundle 與網路請求 | 動態匯入可延後載入，仍須遵守分層規則。RPC 在傳輸邊界停止追蹤服務端實作 |
 | 誰呼叫誰、誰提交 | 具名接線、交易、訂閱與[行為測試](#變更與驗收)            | 跨域呼叫可以透過 Port 完成。事件投遞可以與型別匯入反向                 |
 
+### 權責與驗收
+
+[四域決策](../architecture/adr/0001-context-boundaries.md)界定所有權。[總圖](#整體依賴圖)與[直接匯入圖](#context-內部構件與跨域協作)描述現況，由架構檢查比對原始碼。[准入矩陣](#跨邊界依賴矩陣)與 [dependency-cruiser](../../.dependency-cruiser.mjs) 限制預期方向。同層仍受私有模組、入口和循環檢查約束。准許但未使用的方向沒有新增依賴的必要。
+
+| 來源與能力                                                              | 聚合與共同提交                                                | 消費者與拒絕條件                                                 | 權威資料及實作                                                                                                                         |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| [IAM](../../src/contexts/iam/ports.md) 帳戶、關係、資格                 | 帳戶名冊、直接 Owner 與版本。邀請核銷與授權同時成立           | 其他三域重驗當前資格。拒絕錯置帳戶與已撤銷身分                   | [集合](../../src/contexts/iam/firestore-collections.json) · [持久化](../../src/infrastructure/persistence/iam/firestore)               |
+| [Repository](../../src/contexts/repository/ports.md) 協作、Content      | 庫與 Issue 各有生命週期。來源異動及必要的待送事件同時提交     | Project 重讀可見 Issue。收件與重送按當前讀權、版本及撤回狀態判斷 | [集合](../../src/contexts/repository/firestore-collections.json) · [持久化](../../src/infrastructure/persistence/repository/firestore) |
+| [Project](../../src/contexts/project/ports.md) 計畫與收錄               | Project 管欄位，Item 管值。轉正時連結、Issue 與 Item 共同提交 | 讀取須核對來源。移除收錄保留來源，競爭轉正僅建立一次             | [集合](../../src/contexts/project/firestore-collections.json) · [持久化](../../src/infrastructure/persistence/project/firestore)       |
+| [Resource](../../src/contexts/resource/ports.md) 人力、財務、實體、資訊 | 分別維護出勤配對、預算帳本、排他預約、固定版次                | 使用方按用途核對承諾及來源。費用與收據共同回滾，引用不授予讀權   | [集合](../../src/contexts/resource/firestore-collections.json) · [持久化](../../src/infrastructure/persistence/resource/firestore)     |
+
+**執行與資料流**　外部 LINE、Telegram 或瀏覽器送入協定資料。Inbound Adapter 驗簽、解析並映射身分證據，經已組裝的 Inbound Port 呼叫 Application。Domain 依來源事實裁定合法轉移。Application 呼叫消費端的 Outbound Port，技術實作回傳事實或結果。程式匯入由實作指向契約，資料回傳不授予反向匯入權。渠道是否啟用另依正式入口核對。
+
+**失敗與撤權**　來源在提交前重驗 Principal、授權及版本。衝突重試取得新 Scope，拒絕時不產生成功副作用。必要待送工作與來源同提交，提交後才呼叫外部服務。結果未知時先核對回執與冪等鍵。重送前查當前資格。UI 依 Viewer 失效並重讀，Query 不延續舊權限。
+
+**判定方式**　[架構測試](../../tests/architecture/README.md)驗證匯入、技術洩漏、規則鏈、圖與文件。[整合測試](../../tests/integration/README.md)經正式入口驗證授權、競爭、回滾與重送。審查者逐一追查誰定義拒絕、誰寫入、誰可重播及寫入後再讀結果。無法由靜態檢查證明的差異記入[遷移缺口](refactoring.md#尚未完成)。
+
 ### 跨邊界依賴矩陣
 
 以下路徑相對於 `src/`。先按匯入者所在位置找允許的目標，再核對[公開契約](#context-公開契約與依賴反轉)及[呈現層細則](#職責與驗收矩陣)。同一責任內可組合私有模組。跨邊界只開放列明的具名用途，未列出的方向不得新增。外部套件另受[執行環境](#外部-sdk-套件)限制。

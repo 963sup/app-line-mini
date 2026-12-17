@@ -1,3 +1,3 @@
-# iam / achievement · 首次成就 · AGENTS
+# 首次成就
 
-變更時檢視「重送達成事件時核對首次紀錄」。見[驗收案例](README.md#spec)及[領域模型](../../model.md)。
+- **MUST** 重送達成事件時核對首次紀錄。[驗收](README.md#spec) · [模型](../../model.md)。

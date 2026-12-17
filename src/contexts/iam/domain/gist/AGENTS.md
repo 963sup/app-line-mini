@@ -1,3 +1,3 @@
-# iam / gist · 個人資源庫 · AGENTS
+# 個人資源庫
 
-變更時檢視「檢查非擁有者的讀取範圍」。見[驗收案例](README.md#spec)及[領域模型](../../model.md)。
+- **MUST** 檢查非擁有者的讀取範圍。[驗收](README.md#spec) · [模型](../../model.md)。

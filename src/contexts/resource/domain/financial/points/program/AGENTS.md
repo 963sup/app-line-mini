@@ -1,3 +1,3 @@
-# points / program · 積分計畫 · AGENTS
+# 積分計畫
 
-變更時檢視「核對不同計畫的適用範圍」。見[驗收案例](README.md#spec)及[領域模型](../model.md)。
+- **MUST** 核對不同計畫的適用範圍。[驗收](README.md#spec) · [模型](../model.md)。

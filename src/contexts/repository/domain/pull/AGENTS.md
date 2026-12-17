@@ -1,3 +1,3 @@
-# repository / pull · 拉取變更 · AGENTS
+# 拉取變更
 
-變更時檢視「比對來源與目標版次差異」。見[驗收案例](README.md#spec)及[領域模型](../../model.md)。
+- **MUST** 比對來源與目標版次差異。[驗收](README.md#spec) · [模型](../../model.md)。

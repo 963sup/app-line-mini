@@ -5,36 +5,20 @@
 - **MUST** Use strategic DDD for ownership, tactical DDD for invariants and Ports and Adapters for dependencies. Preserve Modular Monolith, CQRS, Thin Core, authorized MINI App, Messaging API, official operations and LINE identity/channel contracts. [Patterns](docs/architecture/ARCHITECTURE.md) · [Active matrix](docs/development/architecture.md)
 - **MUST** Apply [Unified Resource Governance](src/contexts/domain-map.md#統一治理模型) (RG-01–RG-08) and [Context governance](src/contexts/AGENTS.md) to business design, changes and review regardless of edit location.
 - **MUST** Apply the [product implementation rules](src/AGENTS.md#product-implementation) regardless of edit location, including TanStack changes and Repository reactive views on client and server.
+- **MUST** Assign one owner per fact and invariant. Keep implementations dependent on inward contracts. Preserve published commitments, challenge misplaced decisions at their source and explicitly verify any handover.
+- **MUST** Start with the smallest design that preserves security, contracts and failure semantics. Require a real consumer and a demonstrated gap before adding abstractions.
+- **MUST** Deny by default. Verify identity, resource, minimum eligibility and legal transitions. Define success, rejection, replay and unknown outcomes.
+- **MUST** Preserve the product mandate in the [Domain Map](src/contexts/domain-map.md#domain領域).
 
-## Axioms
-
-- **MUST** **Ownership**: Give each business fact, rule and authoritative state one explicit owner; derived data cannot replace it. Transfer ownership explicitly.
-- **MUST** **Responsibility**: Fix misplaced decisions at their source. Moving files, renaming a Bridge or wrapping an SDK cannot transfer authority. Allocate by semantics, ownership and lifecycle independent of channel or UI.
-- **MUST** Enterprise is responsible for enterprise-level strategy and governance, Organization is responsible for organizational-level resource coordination, Repository initiates business operations, maps authorized results and aggregates activity, and Resource manages the operational inputs required by those operations.
-- **MUST** **Dependency**: Use stable, admitted public contracts; inner business layers remain independent of outer technology; implementations depend on contracts.
-- **MUST** **Consistency**: Place jointly required invariants within a sufficient consistency boundary; define success, replay, rejection and unconfirmed outcomes.
-- **MUST** **Authorization**: Deny by default; use trusted identity, current resource, minimum eligibility and legal intent/state transition for actions and disclosure.
-- **MUST** **Contract**: Specify inputs, outputs, pre/postconditions, failures and consistency; preserve published commitments. Breaking changes require explicit decisions and verified handover.
-- **MUST** **Simplicity**: Start from the required outcome, invariants and actual consumers. Choose the simplest design that preserves behavior, security, contracts, architecture and verifiability. Add a layer, dependency or abstraction only for a concrete need the existing design cannot meet.
-- **MUST NOT** **Verification**: Accept claims without sufficient evidence; distinguish structural, contract, runtime and real-platform proof.
-
-## Product intent
-
-- **MUST** Adapt GitHub collaboration and governance to no-code enterprise operations. Exclude software development concepts. Integrate approvals and access with allocation, tracking and scheduling of personnel, hours, budgets and project resources.
-
-## Normative keywords
+## Normative keywords and review
 
 - **MUST** Apply [BCP 14](https://www.rfc-editor.org/info/bcp14/) ([RFC 2119](https://www.rfc-editor.org/rfc/rfc2119.html), [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174.html)) to AGENTS.md; justify SHOULD/SHOULD NOT deviations and impact. MAY grants no new permission.
 - **MUST** Write requirements as separate bullets with one normative marker. Keep background, detail and examples in authoritative documents; separate different normative strengths.
-
-## Code comments
-
-- **MUST** Document intent, pre/postconditions and limits for new/changed public contracts, non-obvious invariants, tradeoffs and side-effect boundaries; update stale comments and provide necessary semantic/API documentation for changed code.
-- **MUST** Review design, behavior, complexity, tests, naming, comments and consistency per [Google Code Review](https://google.github.io/eng-practices/review/reviewer/looking-for.html) and [TypeScript style](docs/development/standards/typescript.md#註釋與風格規範), including [TSDoc](https://tsdoc.org/) and [Google TS/JS Style Guide](https://google.github.io/styleguide/tsguide.html).
-- **MUST NOT** Replace clear code with comments that restate it.
+- **MUST** Review design, complexity, tests and consistency. Document changed public contracts, invariants, tradeoffs and side effects per [TypeScript style](docs/development/standards/typescript.md#註釋與風格規範) and [review guidance](https://google.github.io/eng-practices/review/reviewer/looking-for.html). Update stale comments and avoid restating code.
 
 ## Rule governance
 
+- **MUST** Keep temporary overrides nonempty. Link the displaced local rules, identify the migration and its removal condition. Merge durable constraints and delete the override on completion.
 - **MUST** Keep each rule at the narrowest scope that owns its invariant or verifiable risk. Replace superseded rules in place. Add local instructions only for decisions the parent cannot settle.
 - **MUST NOT** Duplicate, weaken or implicitly override parent rules, absolutize preferences, or lower target constraints for defects, technical limits, performance or verification cost.
 - **MUST** Preserve established invariants during evolution; record known gaps, impact, remediation owner and verifiable target. Specify authorized exceptions' scope, rationale, verification and expiry; exceptions cannot independently relax security, authorization or business invariants.

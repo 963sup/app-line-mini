@@ -180,7 +180,7 @@ Account、Relationship 與 Access 是 IAM 內的能力。Content 指 Repository 
 
 ### Account 群組綁定與來源用例
 
-Account 管理[群組綁定](iam/application/commands/group-binding/manage-line-group.ts)並解析[資源作用域](iam/application/queries/group-binding/resolve-line-resource.ts)。Bootstrap 在同一交易提供帳戶歸屬與 IAM 管理資格。Content 依有效綁定和在席狀態決定[群聊收集範圍](repository/CONTEXT.md#群聊與證據)，Human 判定[簽到資格](resource/application/queries/human/authorize-bound-check-in.ts)，Repository 判定[群組通知資格](repository/CONTEXT.md#line-群組通知)。任一來源讀取失敗會中止該次查詢。
+Account 管理[群組綁定](iam/application/commands/group-binding/manage-line-group.ts)並解析[資源作用域](iam/application/queries/group-binding/resolve-line-resource.ts)。Bootstrap 注入同一次交易的能力。IAM 依 Account 歸屬事實評估管理資格。Content 依有效綁定和在席狀態決定[群聊收集範圍](repository/CONTEXT.md#群聊與證據)，Human 判定[簽到資格](resource/application/queries/human/authorize-bound-check-in.ts)，Repository 判定[群組通知資格](repository/CONTEXT.md#line-群組通知)。任一來源讀取失敗會中止該次查詢。
 
 ### Account × IAM
 

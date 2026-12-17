@@ -11,7 +11,7 @@
 - **MUST NOT** Use composite pages, merged names, text-only operation labels, navigation-only or API-only capabilities to conceal unwired operations or replace independently executable operations.
 - **MUST** Label navigation-only entries as opening pages; label unimplemented and platform/internal protocols separately, excluding them from manual operation coverage.
 - **MUST NOT** Duplicate source business policies, server transactions or authorization in the frontend.
-- **MUST** Delegate operations that cannot accept partial success to source server transactions. In Workflows, use a shared transaction for such operations.
+- **MUST** Invoke one source server operation for atomic outcomes. UI Workflows may coordinate independently committed steps only when partial success and recovery are defined.
 - **MUST** Verify operation contracts, scope switching, success and rejection, applicable official entry points and browser behavior for Feature changes per the [verification guide](../../docs/development/workflow/pnpm.md#驗收入口).
 
 ## Financial presentation

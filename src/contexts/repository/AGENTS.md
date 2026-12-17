@@ -1,5 +1,7 @@
 # Repository
 
+- **MUST** Own collaboration, grants, Issue state and Content including announcements and conversation evidence. Consume IAM eligibility and Resource file revisions through admitted contracts. Never copy roster or file authority. [Charter](CONTEXT.md) · [Ports](ports.md)
+
 - **MUST** Test actual Owner, current read eligibility, archival and reread after transfer when changing repository resources; resolve repository-local numbers in the correct namespace.
 - **MUST** Reuse source events and consumer transactions for new cross-context reactions; verify atomic business commit and pending work, and no duplicate effect from replay of the same event.
 - **MUST** Keep Workflow, Run and Attempt in [Actions](domain/actions/README.md). A trigger or Run result cannot authorize or replace a source Operation.

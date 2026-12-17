@@ -1,5 +1,7 @@
 # 開發指南索引
 
+[四域決策](../architecture/adr/0001-context-boundaries.md) · [權責與驗收](architecture.md#權責與驗收) · [遷移缺口](refactoring.md#尚未完成)
+
 ## 任務路由矩陣
 
 先讀適用指令。選工具、調整驗收或責任邊界時查[專項指南](#專項指南)。
