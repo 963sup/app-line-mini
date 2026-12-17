@@ -2,7 +2,7 @@
 import { firestoreTransaction } from '../../../infrastructure/index.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 
-import { prepareReminderRemoval } from '../../../infrastructure/persistence/account/firestore/source-reminder.server.ts'
+import { prepareReminderRemoval } from '../../../infrastructure/persistence/iam/firestore/source-reminder.server.ts'
 import * as notifications from '../../../infrastructure/persistence/repository/firestore/inbox-cleanup.server.ts'
 
 export async function prepareRepositorySubscriptionRemoval(

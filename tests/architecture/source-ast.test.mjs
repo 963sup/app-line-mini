@@ -422,7 +422,7 @@ void test('群組組裝只傳遞 opaque scope，具名 Adapter 才解開原生�
     const calls = scanSdkCalls(parseSync('entry.ts', input), input)
     assert.throws(() => checkTransactionBoundary(path, calls), /opaque TransactionScope/)
     checkTransactionBoundary(
-      'infrastructure/persistence/account/firestore/line-group-bindings.server.ts',
+      'infrastructure/persistence/iam/firestore/line-group-bindings.server.ts',
       calls,
     )
   }

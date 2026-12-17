@@ -1,4 +1,4 @@
-import { ownershipTarget, teamId, versionedUser } from '../../../../account/contracts/index.ts'
+import { ownershipTarget, teamId, versionedUser } from '../../ownership-input.ts'
 import type { MembershipCommand } from '../../../application/ports/in/membership/change-team-membership.ts'
 
 export function parseChangeTeamMembershipInput(value: unknown): MembershipCommand {

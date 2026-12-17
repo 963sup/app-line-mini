@@ -1,5 +1,4 @@
-import { object } from '../webhook/payload.ts'
-import type { WebhookBatch } from '../webhook/payload.ts'
+import { isInputRecord as object } from '../../../../../core/operation/record.ts'
 import { confirmationReply } from '../messages/confirmation.ts'
 import type { messagingApi, webhook } from '@line/bot-sdk'
 
@@ -97,7 +96,7 @@ function matches(event: Record<string, unknown>, entry: ChatEntry) {
 }
 
 export async function selectEvents(
-  payload: WebhookBatch,
+  payload: { destination: string; events: ReadonlyArray<Record<string, unknown>> },
   entries: ReadonlyArray<ChatEntry>,
 ): Promise<Batch | null> {
   const jobs: Array<InboxJob> = []

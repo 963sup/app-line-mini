@@ -9,7 +9,7 @@ import {
   useRouter,
   useRouterState,
 } from '@tanstack/react-router'
-import { parseAccountSelectionSearch } from '../../../contexts/account/contracts/client'
+import { parseAccountSelectionSearch } from '../../../contexts/iam/contracts/client'
 import { MiniAppEntry, MiniAppEntryPending } from './mini-app-entry'
 import type { AccountMenuLinks, MiniAppNavigationLinks } from './mini-app-entry'
 

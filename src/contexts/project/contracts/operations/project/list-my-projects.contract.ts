@@ -3,7 +3,7 @@ import { projectLayouts } from '../../../domain/project-view/project-view.ts'
 import * as v from 'valibot'
 import type { OperationContract } from '../../../../../core/operation/contract.ts'
 import type { ProjectListEntry } from '../../../application/ports/out/project/list-my-projects.ts'
-import { isAccountId, isOrganizationId } from '../../../../account/contracts/index.ts'
+import { isAccountId, isOrganizationId } from '../../../../iam/contracts/index.ts'
 import {
   projectFieldSchema,
   projectFieldValueSchema,

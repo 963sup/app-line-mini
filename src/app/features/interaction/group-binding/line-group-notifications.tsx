@@ -6,14 +6,14 @@ import { Switch } from '@/shadcn/components/ui/switch'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
-import { lineCapabilities } from '@/contexts/account/contracts/client'
+import { lineCapabilities } from '@/contexts/iam/contracts/client'
 import type {
   LineBindingInput,
   LineBindingSettings,
   LineBindingView,
   LineCapability,
   ResourceScope,
-} from '@/contexts/account/contracts/client'
+} from '@/contexts/iam/contracts/client'
 
 function bindingQueryKey(subject: string, resource: ResourceScope) {
   return ['interaction.line-group', subject, resource.kind, resource.id]

@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { run } from '../../../../routes/functions/account/directory/read-public-summary.functions'
-import { isEnterpriseId, isOrganizationId } from '../../../../contexts/account/contracts/client'
+import { isEnterpriseId, isOrganizationId } from '../../../../contexts/iam/contracts/client'
 
 export async function loadPublicTitle(
   kind: 'Enterprise' | 'Organization',

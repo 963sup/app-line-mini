@@ -9,12 +9,12 @@ import type { Firestore } from 'firebase-admin/firestore'
 import {
   archiveConversationAttachment,
   sameAttachmentTarget,
-} from '../../../contexts/content/contracts/application.ts'
+} from '../../../contexts/repository/contracts/application.ts'
 import { publishFileRevision, writeFile } from '../../../contexts/resource/contracts/application.ts'
 import type {
   AttachmentTarget,
   ConversationEvent,
-} from '../../../contexts/content/contracts/application.ts'
+} from '../../../contexts/repository/contracts/application.ts'
 import { maxFileBytes } from '../../../contexts/resource/contracts/client.ts'
 import {
   discardObject,

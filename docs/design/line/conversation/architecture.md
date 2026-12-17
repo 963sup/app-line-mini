@@ -23,7 +23,7 @@ flowchart TD
     F -->|仍有暫時失敗| Retry["回報失敗，等待重送"]
 ```
 
-各步依序等待，無整批交易。非 inline 工作可進入 Firestore `lineJobs`，記錄目的地、事件 ID、租約與狀態。摘要指令先在交易內取得授權版本，交易外呼叫 OpenAI，依[摘要提交前重驗](../group/message-policy.md)寫回，再由 LINE 派送。事件選取、收件或附件處理失敗仍保留已提交的離群狀態。[接收順序](../../../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts) · [Bootstrap 配線](../../../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) · [工作收件實作](../../../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts) · [收集 Operation](../../../../src/bootstrap/operations/line-messaging/line-conversation.server.ts) · [摘要用例](../../../../src/contexts/content/application/commands/conversation/summarize-conversation.ts)
+各步依序等待，無整批交易。非 inline 工作可進入 Firestore `lineJobs`，記錄目的地、事件 ID、租約與狀態。摘要指令先在交易內取得授權版本，交易外呼叫 OpenAI，依[摘要提交前重驗](../group/message-policy.md)寫回，再由 LINE 派送。事件選取、收件或附件處理失敗仍保留已提交的離群狀態。[接收順序](../../../../src/adapters/in/line/receive.server.ts) · [Bootstrap 配線](../../../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) · [工作收件實作](../../../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts) · [收集 Operation](../../../../src/bootstrap/operations/line-messaging/line-conversation.server.ts) · [摘要用例](../../../../src/contexts/repository/application/commands/conversation/summarize-conversation.ts)
 
 ## 架構取捨
 
@@ -48,7 +48,7 @@ Notifications 讀取 Conversation 的候選及原文。人工修改、拒絕及�
 
 ### 群組快照容量與競爭
 
-[候選來源編碼](../../../../src/infrastructure/persistence/content/firestore/conversation.server.ts)範例。快照依序包含甲、乙、丙，引用甲、丙、乙就保存索引 0、2、1，每個索引占 8 位元。解碼時須沿用同一快照。
+[候選來源編碼](../../../../src/infrastructure/persistence/repository/firestore/conversation.server.ts)範例。快照依序包含甲、乙、丙，引用甲、丙、乙就保存索引 0、2、1，每個索引占 8 位元。解碼時須沿用同一快照。
 
 一份政策最多保存 168 小時、100 則訊息、200 筆候選及 500 個收回識別。Firestore 單文件上限 1,048,576 bytes；直接重複長來源識別會超限。持久層將候選來源順序編成位元組，定位同次交易的訊息陣列；讀取還原穩定訊息 ID。訊息、候選、待抽取識別及收回標記不建欄位索引。同群組共用快照競爭點，跨群組各自定位；保留期限限制可見性，實體清除依 TTL。
 
@@ -81,13 +81,13 @@ flowchart TD
 
 來源以目的地、群組、政策世代與 LINE 訊息 ID 定位。快照保存原始群聊文字或附件事件的訊息識別、類型與名稱、發送者、時間、可用的檔案大小或語音長度，以及成功解析的完整短文字。解析文字另存於同一筆來源，保留原始標籤。此授權涵蓋候選抽取與把關。另取得媒體問答授權並啟用 `includeMediaInAnswers` 時，政策管理者可引用已解析來源提問。其他管理者的問答及持久化摘要只使用文字訊息。問答以短代碼向模型標記當次可用來源。回傳時核對每個逐字引文確實出現在指定來源，再將代碼還原為 LINE 訊息 ID。取檔串流與模型輸入僅在處理期間存在；應用不另存原始媒體檔案。LINE 上游內容及 OpenAI 的資料保存取決於各供應商及部署帳戶條款。
 
-同一批同群組的事件依平台順序在一個交易內套用，快照只需一次讀寫。已驗簽的離群事件先提交在席狀態；收回也在媒體下載與推論前提交。待解析使舊候選暫停把關，[媒體解析結果](../../../../src/contexts/content/domain/conversation/conversation.ts)只有 `ready` 可進入待抽取集合。受阻的 `blocked` 與排除的 `excluded` 分開記錄。暫時性 LINE 或模型錯誤保留待處理狀態並讓 Webhook 失敗，見[附件與候選重試](../../../development/integrations/line/conversation.md#附件與候選重試)。並發取檔與模型呼叫可能重複計費，來源只接受第一次仍有效的解析結果。未完成的抽取與人工把關沿用既有版本及交易。成員收回、管理者刪除、撤權、停用及到期都同時約束媒體及衍生引用。
+同一批同群組的事件依平台順序在一個交易內套用，快照只需一次讀寫。已驗簽的離群事件先提交在席狀態；收回也在媒體下載與推論前提交。待解析使舊候選暫停把關，[媒體解析結果](../../../../src/contexts/repository/domain/conversation/conversation.ts)只有 `ready` 可進入待抽取集合。受阻的 `blocked` 與排除的 `excluded` 分開記錄。暫時性 LINE 或模型錯誤保留待處理狀態並讓 Webhook 失敗，見[附件與候選重試](../../../development/integrations/line/conversation.md#附件與候選重試)。並發取檔與模型呼叫可能重複計費，來源只接受第一次仍有效的解析結果。未完成的抽取與人工把關沿用既有版本及交易。成員收回、管理者刪除、撤權、停用及到期都同時約束媒體及衍生引用。
 
 人工恢復與 Webhook 重送共用來源處理函式。人工操作另核對管理者及政策世代，下載與推論在交易外執行，來源收回或換代後無法寫回舊結果。[採用邊界與驗收](#能力採用邊界)
 
 ## 每日摘要與未結提醒
 
-[排程掃描](../../../../src/contexts/content/application/commands/conversation/enqueue-due-digests.ts)固定以本次啟動時間為截止點。Firestore 依單欄索引只查到期群組，每頁最多 20 個位置，取到空頁即停，每次最多查 3 頁。未處理的期別保留游標，跨日也從原期別逐期接續。[排程入口與派送配額](../../../development/integrations/line/conversation.md#部署與排程)
+[排程掃描](../../../../src/contexts/repository/application/commands/conversation/enqueue-due-digests.ts)固定以本次啟動時間為截止點。Firestore 依單欄索引只查到期群組，每頁最多 20 個位置，取到空頁即停，每次最多查 3 頁。未處理的期別保留游標，跨日也從原期別逐期接續。[排程入口與派送配額](../../../development/integrations/line/conversation.md#部署與排程)
 
 <a id="diagram-03"></a>
 
@@ -103,9 +103,9 @@ flowchart TD
     E & P --> T["同一交易建立 LINE outbox 工作並推進游標"]
 ```
 
-Conversation 政策保存接收者、告知紀錄、生效時間及遞增訂閱版本。每群在[同一交易](../../../../src/contexts/content/application/commands/conversation/scheduled-digest.ts)核對當前世代，以政策 ID 與游標所指的 UTC 時間槽定位工作。現有 Cron 同步處理其他重送工作。
+Conversation 政策保存接收者、告知紀錄、生效時間及遞增訂閱版本。每群在[同一交易](../../../../src/contexts/repository/application/commands/conversation/scheduled-digest.ts)核對當前世代，以政策 ID 與游標所指的 UTC 時間槽定位工作。現有 Cron 同步處理其他重送工作。
 
-只有 `pending` 工作進入下列流程。[派送內容](../../../../src/contexts/content/application/commands/conversation/scheduled-digest.ts)依當前快照決定。未結提醒沿用[人工把關](#媒體來源的交易與保存)後的已確認事項。派送結果不明時，依[原請求指紋判讀回應](../../../development/integrations/line/conversation.md#診斷與重送)。
+只有 `pending` 工作進入下列流程。[派送內容](../../../../src/contexts/repository/application/commands/conversation/scheduled-digest.ts)依當前快照決定。未結提醒沿用[人工把關](#媒體來源的交易與保存)後的已確認事項。派送結果不明時，依[原請求指紋判讀回應](../../../development/integrations/line/conversation.md#診斷與重送)。
 
 <a id="diagram-04"></a>
 

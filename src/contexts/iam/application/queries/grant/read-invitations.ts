@@ -1,9 +1,6 @@
-import {
-  hasInvitationAuthority,
-  invitationState,
-  mayManageOwners,
-} from '../../../../relationship/contracts/index.ts'
-import type { AccessInvitation } from '../../../../relationship/contracts/index.ts'
+import { hasInvitationAuthority, invitationState } from '../../../domain/relationship/invitation.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
+import type { AccessInvitation } from '../../../domain/relationship/invitation.ts'
 import type { InvitationQuery } from '../../ports/in/grant/invitations.ts'
 import type { InvitationDirectory } from '../../ports/out/grant/invitation-transaction.ts'
 import { invitationAuthority } from '../../services/grant/invitation-authority.ts'

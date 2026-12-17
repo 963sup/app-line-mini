@@ -11,7 +11,7 @@ import {
   lineRetryKeyLifetimeMs,
   lineRetryWindowMs,
 } from './retry-protocol.server.ts'
-import type { InterfaceLocale } from '../../../../../contexts/account/contracts/index.ts'
+import type { InterfaceLocale } from '../../../../../contexts/iam/contracts/index.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 
 export type Delivery =

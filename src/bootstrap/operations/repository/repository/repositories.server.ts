@@ -3,7 +3,7 @@ import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 import { createRepositoryForActor } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
-import { isAccountId } from '../../../../contexts/account/contracts/index.ts'
+import { isAccountId } from '../../../../contexts/iam/contracts/index.ts'
 
 async function repositoryScope(subject: string, ownerId: string) {
   const access = await readResourceOwnerAccess(subject, ownerId)

@@ -1,9 +1,9 @@
 import { mayManageOwners } from '../../src/bootstrap/operations/iam/account-access.server.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { manageOwners } from '../../src/contexts/account/application/commands/ownership/manage-owners.ts'
+import { manageOwners } from '../../src/contexts/iam/application/commands/ownership/manage-owners.ts'
 import { changeOwnerEligibility as eligibility } from '../../src/contexts/iam/application/commands/membership/change-owner-eligibility.ts'
-import { ownershipServices } from '../../src/contexts/account/application/services/ownership/ownership.ts'
+import { ownershipServices } from '../../src/contexts/iam/application/services/ownership/ownership.ts'
 import { accountOwnershipStore } from '../../src/bootstrap/operations/account/ownership/ownership-store.server.ts'
 import { firestoreTest } from '../support/firestore.ts'
 

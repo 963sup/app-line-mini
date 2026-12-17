@@ -4,10 +4,10 @@ import * as v from 'valibot'
 import { contract as discussions } from '../../src/contexts/repository/contracts/operations/discussion/read-discussions.contract.ts'
 import { contract as wiki } from '../../src/contexts/repository/contracts/operations/wiki/read-wiki.contract.ts'
 import { contract as transfer } from '../../src/contexts/repository/contracts/operations/repository/transfer-repository.contract.ts'
-import { contract as profile } from '../../src/contexts/account/contracts/operations/profile/user-profile.contract.ts'
+import { contract as profile } from '../../src/contexts/iam/contracts/operations/profile/user-profile.contract.ts'
 import { contract as repository } from '../../src/contexts/repository/contracts/operations/repository/manage-repository.contract.ts'
 import { contract as issue } from '../../src/contexts/repository/contracts/operations/issue/update-issue.contract.ts'
-import { contract as group } from '../../src/contexts/account/contracts/operations/group-binding/manage-group-binding.contract.ts'
+import { contract as group } from '../../src/contexts/iam/contracts/operations/group-binding/manage-group-binding.contract.ts'
 import { contract as runs } from '../../src/contexts/repository/contracts/operations/actions/read-action-runs.contract.ts'
 
 void test('non-Project named operations preserve the source intent and reject incomplete inputs', () => {

@@ -1,4 +1,4 @@
-import type { IssueAssignment } from '../../../relationship/contracts/index.ts'
+import type { IssueAssignment } from '../../../iam/contracts/index.ts'
 import type { BlockSource } from '../commits/issue-source.ts'
 import type { RepositoryItemLocation } from '../../../../core/resource/location.ts'
 import type { CommentRevision } from '../repository/comment-history.ts'

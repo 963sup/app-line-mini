@@ -1,5 +1,5 @@
-import type { InvitationTarget } from '../../../../relationship/contracts/index.ts'
-import { mayManageOwners } from '../../../../relationship/contracts/index.ts'
+import type { InvitationTarget } from '../../../domain/relationship/invitation.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import type { InvitationSources } from '../../ports/out/grant/invitation-transaction.ts'
 
 /** Re-evaluate the named actor against the target. Callers decide which states allow their action. */

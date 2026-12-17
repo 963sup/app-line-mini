@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import type { SponsorCommand } from '../../../../contexts/account/contracts/operations/sponsors/sponsors.input.ts'
+import type { SponsorCommand } from '../../../../contexts/iam/contracts/operations/sponsors/sponsors.input.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
-import { firestoreSponsorPages } from '../../../../infrastructure/persistence/account/firestore/sponsors.server.ts'
+import { firestoreSponsorPages } from '../../../../infrastructure/persistence/iam/firestore/sponsors.server.ts'
 import {
   bookmarkSponsorPage,
   listSponsorBookmarks,
@@ -9,7 +9,7 @@ import {
   publishSponsorPage,
   removeSponsorBookmark,
   unpublishSponsorPage,
-} from '../../../../contexts/account/contracts/application.ts'
+} from '../../../../contexts/iam/contracts/application.ts'
 import { mayManageOwners } from '../../iam/account-access.server.ts'
 
 export function sponsorsForActor(

@@ -1,4 +1,4 @@
-import { stageFirestoreProfileRemoval as stage } from '../../../../infrastructure/persistence/account/firestore/profile.server.ts'
+import { stageFirestoreProfileRemoval as stage } from '../../../../infrastructure/persistence/iam/firestore/profile.server.ts'
 import { hasOwnedProjects } from '../../../operations/project/collaboration.server.ts'
 import {
   hasOwnedRepositories,
@@ -11,7 +11,7 @@ export {
   writeFirestoreProfileStatus,
   writeFirestoreInterfaceLocale,
   readFirestoreInterfaceLocale,
-} from '../../../../infrastructure/persistence/account/firestore/profile.server.ts'
+} from '../../../../infrastructure/persistence/iam/firestore/profile.server.ts'
 
 /** Compose the participating source owners for account removal. */
 export const stageFirestoreProfileRemoval = stage.bind(undefined, {

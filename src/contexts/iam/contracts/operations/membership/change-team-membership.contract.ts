@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { parsedResourceInput } from '../../../../../core/resource/input.ts'
 import { parseChangeTeamMembershipInput } from './change-team-membership.input.ts'
-import { isOwnerAccountId, isTeamId } from '../../../../account/contracts/index.ts'
+import { isOwnerAccountId, isTeamId } from '../../account-selection.ts'
 
 const scope = {
   accountId: v.custom<string>(isOwnerAccountId),

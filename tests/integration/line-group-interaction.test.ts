@@ -8,8 +8,8 @@ import { withFirestoreTransactionScope } from '../../src/infrastructure/integrat
 import { processReply } from '../../src/infrastructure/integrations/line/messaging/delivery/reply.server.ts'
 import { openInbox } from '../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
 import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
-import { lineGroupBindings } from '../../src/infrastructure/persistence/account/firestore/line-group-bindings.server.ts'
-import type { LineBindingInput } from '../../src/contexts/account/contracts/application.ts'
+import { lineGroupBindings } from '../../src/infrastructure/persistence/iam/firestore/line-group-bindings.server.ts'
+import type { LineBindingInput } from '../../src/contexts/iam/contracts/application.ts'
 import { mockSubject } from '../../mocks/config/mock-values.ts'
 import { firestoreTest } from '../support/firestore.ts'
 

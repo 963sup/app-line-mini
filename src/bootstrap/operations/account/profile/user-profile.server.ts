@@ -2,7 +2,7 @@ import type { Principal } from '../principal.server.ts'
 import type {
   InterfaceLocaleCommand,
   ProfileStatusCommand,
-} from '../../../../contexts/account/contracts/persistence.ts'
+} from '../../../../contexts/iam/contracts/persistence.ts'
 import {
   renameFirestoreProfile,
   writeFirestoreInterfaceLocale,

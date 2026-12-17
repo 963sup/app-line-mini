@@ -8,9 +8,9 @@ import {
   readUsernameForActor,
 } from '../../src/bootstrap/operations/account/username/username.server.ts'
 import { firestoreUnitOfWork } from '../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import { firestoreUsernames } from '../../src/infrastructure/persistence/account/firestore/username.server.ts'
-import { changeUsername } from '../../src/contexts/account/contracts/application.ts'
-import type { UsernameTarget } from '../../src/contexts/account/contracts/application.ts'
+import { firestoreUsernames } from '../../src/infrastructure/persistence/iam/firestore/username.server.ts'
+import { changeUsername } from '../../src/contexts/iam/contracts/application.ts'
+import type { UsernameTarget } from '../../src/contexts/iam/contracts/application.ts'
 import { mayManageOwners } from '../../src/bootstrap/operations/iam/account-access.server.ts'
 
 const alice = { kind: 'User', id: 'alice' } as const

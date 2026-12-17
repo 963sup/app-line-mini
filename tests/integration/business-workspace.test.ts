@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createBusinessWorkspaceFixture } from '../../mocks/fixtures/business-workspace.ts'
-import { visibleTeams } from '../../src/contexts/account/application/queries/team/visible-teams.ts'
-import { canEnterTeam } from '../../src/contexts/relationship/domain/relationship/access-team-entry.ts'
+import { visibleTeams } from '../../src/contexts/iam/application/queries/team/visible-teams.ts'
+import { canEnterTeam } from '../../src/contexts/iam/domain/relationship/access-team-entry.ts'
 
 void test('同名企業與組織團隊依成員、歸屬與連結顯示', async () => {
   const f = createBusinessWorkspaceFixture()

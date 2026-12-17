@@ -4,9 +4,9 @@ import {
   commitGroupCheckIn,
 } from '../../../contexts/resource/contracts/application.ts'
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/group-reply.ts'
-import { resolveLineCommand } from '../../../infrastructure/integrations/line/messaging/group/group-command.ts'
+import { resolveLineCommand } from '../../../adapters/in/line/group-command.ts'
 import { adminFirestore, firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
-import type { LineGroupMessage } from '../../../infrastructure/integrations/line/messaging/group/group-events.ts'
+import type { LineGroupMessage } from '../../../adapters/in/line/group-events.ts'
 import { stageGroupReply } from '../../../infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
 import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'

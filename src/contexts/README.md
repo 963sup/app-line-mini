@@ -9,30 +9,24 @@
 ```mermaid
 flowchart TD
     Root["Bounded Contexts"]
-    Root --> N1["Account · 帳戶及治理事實"]
-    Root --> N2["IAM · 資格用例與邀請核銷"]
-    Root --> N3["Relationship · 純關係模型"]
-    Root --> N4["Repository · 庫、工作、協作與來源事實"]
+    Root --> N2["IAM · 帳戶、關係、存取與邀請"]
+    Root --> N4["Repository · 庫、工作、協作、公告與對話"]
     Root --> N5["Project · 收錄與規劃"]
-    Root --> N6["Content · 內容與證據"]
     Root --> N9["Resource · 營運投入"]
 ```
 
-子路徑：[account](account/README.md#diagram-overview) · [content](content/README.md#diagram-overview) · [iam](iam/README.md#diagram-overview) · [project](project/README.md#diagram-overview) · [relationship](relationship/README.md#diagram-overview) · [repository](repository/README.md#diagram-overview) · [resource](resource/README.md#diagram-overview)。
+子路徑：[iam](iam/README.md#diagram-overview) · [project](project/README.md#diagram-overview) · [repository](repository/README.md#diagram-overview) · [resource](resource/README.md#diagram-overview)。
 
-每個 Context 持有自己的業務事實、用例與不變量。跨域協作透過公開契約進行。
+Account、Relationship 與 Access 是 IAM 內的能力。Content 指 Repository 的公告與對話相關模組。下文使用這些名稱區分模組職責。跨域協作透過公開契約進行。
 
 ## 領域文件閱讀索引
 
-| Context／交付        | 作用域                         | 章程                            | 統一語言                         | 領域模型                      | 操作與驗收                    | 根集合                                          |
-| -------------------- | ------------------------------ | ------------------------------- | -------------------------------- | ----------------------------- | ----------------------------- | ----------------------------------------------- |
-| Account／現行        | `account/AGENTS.md`            | [章程](account/CONTEXT.md)      | [詞彙](account/language.md)      | [模型](account/model.md)      | [Port](account/ports.md)      | [清冊](account/firestore-collections.json)      |
-| IAM／現行            | `iam/AGENTS.md`                | [章程](iam/CONTEXT.md)          | [詞彙](iam/language.md)          | [模型](iam/model.md)          | [Port](iam/ports.md)          | [清冊](iam/firestore-collections.json)          |
-| Relationship／純模型 | [入口](relationship/README.md) | [章程](relationship/CONTEXT.md) | [詞彙](relationship/language.md) | [模型](relationship/model.md) | [Port](relationship/ports.md) | [清冊](relationship/firestore-collections.json) |
-| Repository／現行     | `repository/AGENTS.md`         | [章程](repository/CONTEXT.md)   | [詞彙](repository/language.md)   | [模型](repository/model.md)   | [Port](repository/ports.md)   | [清冊](repository/firestore-collections.json)   |
-| Project／現行        | `project/AGENTS.md`            | [章程](project/CONTEXT.md)      | [詞彙](project/language.md)      | [模型](project/model.md)      | [Port](project/ports.md)      | [清冊](project/firestore-collections.json)      |
-| Content／首批生效    | `content/AGENTS.md`            | [章程](content/CONTEXT.md)      | [詞彙](content/language.md)      | [模型](content/model.md)      | [Port](content/ports.md)      | [清冊](content/firestore-collections.json)      |
-| Resource／四類資源   | `resource/AGENTS.md`           | [章程](resource/CONTEXT.md)     | [詞彙](resource/language.md)     | [模型](resource/model.md)     | [Port](resource/ports.md)     | [清冊](resource/firestore-collections.json)     |
+| Context／交付      | 作用域                 | 章程                          | 統一語言                       | 領域模型                    | 操作與驗收                  | 根集合                                        |
+| ------------------ | ---------------------- | ----------------------------- | ------------------------------ | --------------------------- | --------------------------- | --------------------------------------------- |
+| IAM／現行          | `iam/AGENTS.md`        | [章程](iam/CONTEXT.md)        | [詞彙](iam/language.md)        | [模型](iam/model.md)        | [Port](iam/ports.md)        | [清冊](iam/firestore-collections.json)        |
+| Repository／現行   | `repository/AGENTS.md` | [章程](repository/CONTEXT.md) | [詞彙](repository/language.md) | [模型](repository/model.md) | [Port](repository/ports.md) | [清冊](repository/firestore-collections.json) |
+| Project／現行      | `project/AGENTS.md`    | [章程](project/CONTEXT.md)    | [詞彙](project/language.md)    | [模型](project/model.md)    | [Port](project/ports.md)    | [清冊](project/firestore-collections.json)    |
+| Resource／四類資源 | `resource/AGENTS.md`   | [章程](resource/CONTEXT.md)   | [詞彙](resource/language.md)   | [模型](resource/model.md)   | [Port](resource/ports.md)   | [清冊](resource/firestore-collections.json)   |
 
 戰略與實施順序由 [Domain Map](domain-map.md) 維護。章程負責情境、邊界、交付與啟動判準，詞彙負責名稱及翻譯，模型負責不變量、狀態及保存，Port 負責操作追蹤、契約、接線及驗收。現行已發布行為以來源程式契約及測試為準，集合以該 Context 的 firestore-collections.json 為準。權責變更須依 [遷移驗收](../../docs/development/architecture.md#變更與驗收)。
 
@@ -51,15 +45,15 @@ flowchart TD
 
 已發布的 ID 保留原有前綴。同一前綴可能對應不同來源，先按完整操作查[操作清冊](../../docs/development/operations.md#傳輸入口與意圖的雙向對照)，再定位用例。下表的 `*` 代表同組操作。
 
-| Operation ID                                                                            | 現行來源與修改入口                                                                                                                                                                                                                                                                                 |
-| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `interaction.groupBinding.*`                                                            | [Account 群組綁定](account/ports.md#渠道綁定與交互)管理能力窗口。[LINE Adapter](../infrastructure/integrations/line/README.md)處理平台協定。                                                                                                                                                       |
-| `conversation.digestSubscription.*`                                                     | [Content 群聊摘要](content/ports.md#群聊摘要)管理訂閱與摘要。                                                                                                                                                                                                                                      |
-| `explore.resources.browse`                                                              | [Repository 公開瀏覽](repository/application/queries/repository/browse-resources.ts)決定可公開的摘要。                                                                                                                                                                                             |
-| `explore.resources.search`、`explore.resources.listGlobal`                              | [Account 目錄](account/application/queries/directory/)提供候選範圍及清單游標。Bootstrap 組合[搜尋](../bootstrap/operations/account/search/search-resources.server.ts)與[清單](../bootstrap/operations/account/all/list-global-resources.server.ts)各自的來源查詢，Repository 和 Project 分別驗權。 |
-| `notification.inbox.read`、`notification.setNoticeState`、`notification.subscription.*` | [Repository 協作收件匣與 Watch](repository/CONTEXT.md#協作收件匣與關注)管理通知串、個人狀態與儲存庫關注。                                                                                                                                                                                          |
-| `notification.sourceReminder.*`、`notification.discussionAnnouncementRead.*`            | [Account 個人提醒與公告已讀](account/ports.md#個人提醒)依當前來源判定期限與版次。                                                                                                                                                                                                                  |
-| `knowledge.knowledgeEntry.*`                                                            | [Resource.Information 知識條目](resource/ports.md#知識條目)管理草稿、證據驗證、發布與撤回。                                                                                                                                                                                                        |
+| Operation ID                                                                            | 現行來源與修改入口                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `interaction.groupBinding.*`                                                            | [IAM 群組綁定](iam/ports.md#渠道綁定與交互)管理能力窗口。[LINE Adapter](../infrastructure/integrations/line/README.md)處理平台協定。                                                                                                                                                           |
+| `conversation.digestSubscription.*`                                                     | [Repository 群聊摘要](repository/ports.md#群聊摘要)管理訂閱與摘要。                                                                                                                                                                                                                            |
+| `explore.resources.browse`                                                              | [Repository 公開瀏覽](repository/application/queries/repository/browse-resources.ts)決定可公開的摘要。                                                                                                                                                                                         |
+| `explore.resources.search`、`explore.resources.listGlobal`                              | [Account 目錄](iam/application/queries/directory/)提供候選範圍及清單游標。Bootstrap 組合[搜尋](../bootstrap/operations/account/search/search-resources.server.ts)與[清單](../bootstrap/operations/account/all/list-global-resources.server.ts)各自的來源查詢，Repository 和 Project 分別驗權。 |
+| `notification.inbox.read`、`notification.setNoticeState`、`notification.subscription.*` | [Repository 協作收件匣與 Watch](repository/CONTEXT.md#協作收件匣與關注)管理通知串、個人狀態與儲存庫關注。                                                                                                                                                                                      |
+| `notification.sourceReminder.*`、`notification.discussionAnnouncementRead.*`            | [Account 個人提醒與公告已讀](iam/ports.md#個人提醒)依當前來源判定期限與版次。                                                                                                                                                                                                                  |
+| `knowledge.knowledgeEntry.*`                                                            | [Resource.Information 知識條目](resource/ports.md#知識條目)管理草稿、證據驗證、發布與撤回。                                                                                                                                                                                                    |
 
 ### 擴充案例：將專案草稿轉成 Issue
 
@@ -178,17 +172,19 @@ flowchart TD
 
 - Repository.Activity 簽退投遞至 [Finance 審核](resource/domain/financial/governance.md#簽退審核)，[雙人驗收](../../tests/e2e/activity.spec.ts)涵蓋 Actions 至 Points 重讀。
 - [簽退費率](resource/domain/financial/governance.md#簽退費率)由 Finance 在庫預算設定，試算固定於待審案件。
-- Finance 預算與財務意圖透過同一交易的 Account 歸附、IAM Owner 評估、Repository 歸屬與完整讀權及 Content 固定版次；Points 接受具名財務交易來源，直接發放查根預算生效狀態；不取得 Points 私有資料。正式啟用依章程及發布驗收。[Finance Port](resource/domain/financial/ports.md) · [Points Port](resource/domain/financial/points/ports.md)
+- Finance 預算與財務意圖透過同一交易的 Account 歸附、IAM Owner 評估、Repository 歸屬與完整讀權及 Resource.Information 固定版次；Points 接受具名財務交易來源，直接發放查根預算生效狀態；不取得 Points 私有資料。正式啟用依章程及發布驗收。[Finance Port](resource/domain/financial/ports.md) · [Points Port](resource/domain/financial/points/ports.md)
 
-- Content 在同一交易透過 Account 核對綁定及在席，由對話模組判定收集範圍及來源版本。群聊政策、審核與摘要沿用原交易。[接線](../bootstrap/operations/line-messaging/line-conversation.server.ts) · [Port](content/ports.md)
-- Content 和 Finance 透過同一 Repository 快照核對完整讀權、Owner 資格與歸屬世代。Content 的[知識條目](content/model.md#knowledge-entry)與 Finance 收據依各自規則查核同庫固定檔案版次。
+- Content 在同一交易透過 Account 核對綁定及在席，由對話模組判定收集範圍及來源版本。群聊政策、審核與摘要沿用原交易。[接線](../bootstrap/operations/line-messaging/line-conversation.server.ts) · [Port](repository/ports.md)
+- Content 和 Finance 透過同一 Repository 快照核對完整讀權、Owner 資格與歸屬世代。Resource.Information 的[知識條目](resource/domain/information/knowledge-entry/README.md)與 Finance 收據依各自規則查核同庫固定檔案版次。
 - Repository.Issue 在同一提交保存跨庫後續工作收據與目的 Issue。Project 草稿轉正使用同一來源建立契約。[跨庫後續工作](repository/ports.md#跨庫後續工作)
 
 ### Account 群組綁定與來源用例
 
-Account 管理[群組綁定](account/application/commands/group-binding/manage-line-group.ts)並解析[資源作用域](account/application/queries/group-binding/resolve-line-resource.ts)。Bootstrap 在同一交易提供帳戶歸屬與 IAM 管理資格。Content 依有效綁定和在席狀態決定[群聊收集範圍](content/CONTEXT.md#群聊與證據)，Human 判定[簽到資格](resource/application/queries/human/authorize-bound-check-in.ts)，Repository 判定[群組通知資格](repository/CONTEXT.md#line-群組通知)。任一來源讀取失敗會中止該次查詢。
+Account 管理[群組綁定](iam/application/commands/group-binding/manage-line-group.ts)並解析[資源作用域](iam/application/queries/group-binding/resolve-line-resource.ts)。Bootstrap 在同一交易提供帳戶歸屬與 IAM 管理資格。Content 依有效綁定和在席狀態決定[群聊收集範圍](repository/CONTEXT.md#群聊與證據)，Human 判定[簽到資格](resource/application/queries/human/authorize-bound-check-in.ts)，Repository 判定[群組通知資格](repository/CONTEXT.md#line-群組通知)。任一來源讀取失敗會中止該次查詢。
 
 ### Account × IAM
+
+這是 IAM 內部 Account 和 Access 模組共用的名冊交易。
 
 - **MUST** 建立 Enterprise 或 Organization 時，將操作者加入成員及直接 Owner 指派。以同一帳戶版本提交。移除成員時撤銷直接 Owner，再次加入時重新指派。遇到版本衝突時重新讀取並確認。[組裝點](../bootstrap/operations/account/ownership.server.ts)
 - **MUST** 有效 Owner 須同時具有該帳戶的有效成員資格與直接 Owner 指派。Enterprise 與 Organization 在所有權移轉、成員退出及角色撤銷後須各有至少一位有效 Owner。三種異動共用帳戶版本檢查。[並行異動與撤銷驗收](../../tests/integration/ownership.test.ts)
@@ -247,7 +243,7 @@ Repository 提供按 Owner 查閱的清單，以及依直接授權取得的最�
 
 ### Project × Account 個人提醒
 
-- **現行協作。** [來源期限提醒](account/ports.md)在檢查訂閱時同步讀取 Project 日期欄位，由 [Account](account/model.md) 判定 UTC 期限。使用者標為已讀只改變通知收據。
+- **現行協作。** [來源期限提醒](iam/ports.md)在檢查訂閱時同步讀取 Project 日期欄位，由 [Account](iam/model.md) 判定 UTC 期限。使用者標為已讀只改變通知收據。
 
 - **候選協作。** 未接入 Project 活動事件；若啟動且通知涉及被引用項目的內容，須依 IAM 決策檢查來源讀取權。
 
@@ -262,7 +258,7 @@ Repository 提供按 Owner 查閱的清單，以及依直接授權取得的最�
 | ------------------------ | --------------------------------------------------------- |
 | Issue 合法關閉與來源事件 | Repository Domain / Application                           |
 | Project 收錄來源 Issue   | Project Application；依來源契約驗證                       |
-| Owner 與角色資格         | Account 來源事實、IAM 政策、既有跨域交易                  |
+| Owner 與角色資格         | IAM 的 Account 事實、Access 政策及來源交易                |
 | LINE 群組綁定與收集政策  | Account 綁定、Content 收集政策；平台協定留 Infrastructure |
 | IssueClosed 通知         | Repository Event Handler；Repository 公開事件             |
 | 搜尋結果授權             | Repository、Project 各依來源規則與 IAM 資格決定           |

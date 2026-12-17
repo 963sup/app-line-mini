@@ -4,7 +4,7 @@ import { useFormatForAria } from '@tanstack/react-hotkeys'
 import { useDebouncer } from '@tanstack/react-pacer/debouncer'
 import { useEffect, useRef } from 'react'
 import { Input } from '../../../../shadcn/components/ui/input'
-import { searchTermLimit } from '../../../../contexts/account/contracts/client'
+import { searchTermLimit } from '../../../../contexts/iam/contracts/client'
 
 /** Publish completed input only. An explicit repeat rereads the same authorized query. */
 export function SearchForm({

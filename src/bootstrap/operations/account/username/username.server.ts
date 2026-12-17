@@ -3,18 +3,18 @@ import {
   changeUsername,
   readUsername,
   resolveUsername,
-} from '../../../../contexts/account/contracts/application.ts'
+} from '../../../../contexts/iam/contracts/application.ts'
 import type {
   UsernameChange,
   UsernameTarget,
-} from '../../../../contexts/account/contracts/application.ts'
-import { usernameTarget } from '../../../../contexts/account/contracts/index.ts'
+} from '../../../../contexts/iam/contracts/application.ts'
+import { usernameTarget } from '../../../../contexts/iam/contracts/index.ts'
 import {
   adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
 } from '../../../../infrastructure/index.server.ts'
-import { firestoreUsernames } from '../../../../infrastructure/persistence/account/firestore/username.server.ts'
+import { firestoreUsernames } from '../../../../infrastructure/persistence/iam/firestore/username.server.ts'
 import {
   canReadPublicProfile,
   isAccountMember,

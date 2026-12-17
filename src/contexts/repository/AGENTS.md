@@ -6,8 +6,7 @@
 - **MUST** Keep graph commands and Ports in issue-relation-graph and individual Issue state in issue; preserve named direction, authorization and graph version when changing cross-repository endpoints.
 - **MUST** Allocate destination Issues and repository-local numbers through existing Repository creation transactions; cross-context use cases independently determine eligibility and commit outcomes.
 - **MUST NOT** Duplicate source writes or permission evaluation.
-- **MUST** Keep evidence relationships in Issue; obtain files, fixed revisions and file existence through named Content entry points.
-
+- **MUST** Keep evidence relationships in Issue; obtain files, fixed revisions and file existence through named Resource.Information entry points.
 - **MUST** Separate Issue content revision from work-state and comment versions; preserve original creation intent across later edits, and record actual accepted changes without reconstructing history.
 
 ## Cross-repository Issue follow-up
@@ -30,3 +29,23 @@
 - **MUST** Keep Watch and notification threads as personal state; source assignments and resource read eligibility follow [Resource Relationship](../domain-map.md#resource-relationship).
 - **MUST NOT** Treat delivery records as read eligibility.
 - **MUST** Let the Repository inbox own recipient relevance, subscription policy, reason and personal Thread state. Merge effects for the same recipient and source resource; track independent source streams without comparing their versions. Recheck current source eligibility before consumption and disclosure.
+
+## Content
+
+- **MUST** Validate references against fixed revisions and check current read and action eligibility against actual User Repository or Organization Repository ownership. Verify access revocation separately from physical deletion.
+- **MUST NOT** Publish download locations without authorization or hard-delete under active retention constraints.
+- **SHOULD NOT** Duplicate original attachments for transient LINE parsing.
+- **MAY** Use native Storage for named revision retention after approval of an independent retention purpose.
+- **MUST** Keep announcements and conversations in Repository. Authorize source access, Owner eligibility and archival state. Preserve original evidence.
+- **MUST** Apply source authorization and ownership generations per aggregate item; verify deduplication, revocation and invalidation. Remove withdrawn announcements from collections immediately.
+
+## 群聊與證據
+
+- **MUST** Match policy generation and source revision for parsing writeback, human decisions and source withdrawal. Locate attachments by message identity and source time; recheck authorization between download and provider calls.
+- **MUST NOT** Substitute group membership for resource authorization or treat confirmation as downstream fact creation.
+- **SHOULD** First verify edits, replay, rescheduling and withdrawal in a single-group case preserving source identity.
+- **SHOULD NOT** Guess authors during historical backfill or retain original transcripts downstream.
+- **MAY** Provide minimal invalidation facts by source revision when named invalidation consumers exist.
+- **MUST** Apply source permissions to group collection, review, tools and summaries. Keep current and legacy writes in conversation. Verify IAM binding and resource generations in the transaction.
+- **MUST** Select daily digest items from reauthorized rows at commit using the slot in the current group policy time zone (UTC fallback). Verify local midnight independently of the UTC dispatch schedule.
+- **MUST** Use [Resource.Information](../resource/AGENTS.md#knowledge-entries) contracts for files, fixed revisions, knowledge, source authorization and retention.

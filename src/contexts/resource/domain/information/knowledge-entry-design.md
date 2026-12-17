@@ -1,6 +1,6 @@
 # Content 知識條目設計提案
 
-> 狀態：候選設計（Design Proposal）。現行權責、操作及生效條件以 [CONTEXT.md](../../../content/CONTEXT.md)、[language.md](../../../content/language.md)、[model.md](../../../content/model.md)、[ports.md](../../../content/ports.md) 及正式契約為準。本文件不授予新增能力、跨域依賴、資料遷移或權限變更。
+> 狀態：候選設計（Design Proposal）。現行權責、操作及生效條件以 [CONTEXT.md](../../../repository/CONTEXT.md)、[language.md](../../../repository/language.md)、[model.md](../../../repository/model.md)、[ports.md](../../../repository/ports.md) 及正式契約為準。本文件不授予新增能力、跨域依賴、資料遷移或權限變更。
 
 ## 1. Strategic Design
 
@@ -237,10 +237,10 @@ Content 以單一 knowledge-entry 模組管理主張與決策，沿用一個聚�
 ## 10. References
 
 - [Domain Map](../../../domain-map.md)
-- [Context Charter](../../../content/CONTEXT.md)
-- [Ubiquitous Language](../../../content/language.md)
-- [Current Domain Model](../../../content/model.md)
-- [Operations and Ports](../../../content/ports.md)
+- [Context Charter](../../../repository/CONTEXT.md)
+- [Ubiquitous Language](../../../repository/language.md)
+- [Current Domain Model](../../../repository/model.md)
+- [Operations and Ports](../../../repository/ports.md)
 - [Domain implementation](knowledge-entry.ts)
 - [Application use case](../../application/commands/information/manage-knowledge-entry.ts)
 - [Outbound Port](../../application/ports/out/information/knowledge-entry-store.ts)

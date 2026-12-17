@@ -1,11 +1,11 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { safeParse } from 'valibot'
-import { contract as content } from '../../src/contexts/content/contracts/operations/announcement/announcement.contract.ts'
+import { contract as content } from '../../src/contexts/repository/contracts/operations/announcement/announcement.contract.ts'
 import { contract as finance } from '../../src/contexts/resource/contracts/operations/expense-claim/expense-claim.contract.ts'
-import { contract as digest } from '../../src/contexts/content/contracts/operations/digest-subscription/digest-subscription.contract.ts'
-import { contract as gists } from '../../src/contexts/account/contracts/operations/gists/gists.contract.ts'
-import { contract as sponsors } from '../../src/contexts/account/contracts/operations/sponsors/sponsors.contract.ts'
+import { contract as digest } from '../../src/contexts/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts'
+import { contract as gists } from '../../src/contexts/iam/contracts/operations/gists/gists.contract.ts'
+import { contract as sponsors } from '../../src/contexts/iam/contracts/operations/sponsors/sponsors.contract.ts'
 
 const scope = { subject: 'user', ownerId: 'owner', repositoryId: 'repository', id: 'item' }
 

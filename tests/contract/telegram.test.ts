@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { receiveTelegramWebhook } from '../../src/adapters/in/telegram/webhook.server.ts'
+import { telegramPingResponder } from '../../src/adapters/out/integrations/telegram-ping.server.ts'
+import { readBoundedBody } from '../../src/infrastructure/http/request/bounded-body.server.ts'
 import {
   createTelegramBot,
-  receiveTelegramWebhook,
   sendTelegramText,
 } from '../../src/infrastructure/integrations/telegram/index.server.ts'
 
@@ -25,20 +27,19 @@ function request(body: unknown = ping, token: string | null = secret) {
 function fixture() {
   const seen = new Set<number>()
   const sent: Array<number> = []
-  const deps = {
-    secret,
-    claim: (id: number) =>
-      Promise.try(() => {
-        if (seen.has(id)) return false
-        seen.add(id)
-        return true
-      }),
-    reply: (id: number) =>
-      Promise.try(() => {
-        sent.push(id)
-      }),
-  }
-  return { deps, seen, sent }
+  const claim = (id: number) =>
+    Promise.try(() => {
+      if (seen.has(id)) return false
+      seen.add(id)
+      return true
+    })
+  const send = (id: number, text: string) =>
+    Promise.try(() => {
+      assert.equal(text, 'pong')
+      sent.push(id)
+    })
+  const deps = { secret, readBoundedBody, answerPing: telegramPingResponder(claim, send) }
+  return { deps, seen, sent, claim, send }
 }
 
 void test('Telegram verifies the configured secret before reading JSON', async () => {
@@ -100,12 +101,19 @@ void test('Concurrent Telegram deliveries send once and distinct update IDs rema
 
 void test('Storage failure permits retry, unconfirmed Telegram delivery retains the claim', async (t) => {
   const log = t.mock.method(console, 'error', () => {})
-  const { deps, sent } = fixture()
+  const { deps, sent, claim, send } = fixture()
   const fail = () => {
     return Promise.reject(Object.assign(new Error('private'), { name: 'private' }))
   }
-  assert.equal((await receiveTelegramWebhook(request(), { ...deps, claim: fail })).status, 503)
-  const result = await receiveTelegramWebhook(request(), { ...deps, reply: fail })
+  const rejected = await receiveTelegramWebhook(request(), {
+    ...deps,
+    answerPing: telegramPingResponder(fail, send),
+  })
+  assert.equal(rejected.status, 503)
+  const result = await receiveTelegramWebhook(request(), {
+    ...deps,
+    answerPing: telegramPingResponder(claim, fail),
+  })
   assert.equal(result.status, 502)
   assert.equal(await result.text(), '')
   assert.equal(result.headers.get('cache-control'), 'no-store')

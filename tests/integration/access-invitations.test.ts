@@ -1,5 +1,5 @@
 import { changeTeamMembership } from '../../src/contexts/iam/contracts/application.ts'
-import { firestoreOwnership } from '../../src/infrastructure/persistence/account/firestore/ownership.server.ts'
+import { firestoreOwnership } from '../../src/infrastructure/persistence/iam/firestore/ownership.server.ts'
 import { readAccountGovernance } from '../../src/bootstrap/dependencies/account/firestore/governance.server.ts'
 import * as repositoryAccess from '../../src/bootstrap/operations/repository/invitation-access.server.ts'
 import test from 'node:test'

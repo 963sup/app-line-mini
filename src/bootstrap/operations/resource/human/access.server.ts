@@ -1,4 +1,4 @@
-import { isOrganizationId } from '../../../../contexts/account/contracts/index.ts'
+import { isOrganizationId } from '../../../../contexts/iam/contracts/index.ts'
 import { participationAccess } from '../../../../contexts/resource/contracts/application.ts'
 import type { firestoreTransaction } from '../../../../infrastructure/index.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'

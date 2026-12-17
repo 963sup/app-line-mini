@@ -1,17 +1,17 @@
 import { randomUUID } from 'node:crypto'
-import { registerLine } from '../../../contexts/account/contracts/application.ts'
+import { registerLine } from '../../../contexts/iam/contracts/application.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
 import { ensureFirebaseUser } from '../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
 import {
   lineRegistrationStore,
   recordPrivateLinePreference,
-} from '../../../infrastructure/persistence/account/firestore/line-identity.server.ts'
+} from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { loginChannelId } from '../../../infrastructure/integrations/line/login/config.server.ts'
 import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
 import { verifyRuntimeBotDestination } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
-import { object } from '../../../infrastructure/integrations/line/messaging/webhook/payload.ts'
-import type { WebhookBatch } from '../../../infrastructure/integrations/line/messaging/webhook/payload.ts'
+import { isInputRecord as object } from '../../../core/operation/record.ts'
+import type { WebhookBatch } from '../../../adapters/in/line/payload.ts'
 
 const replies = {
   name: '請輸入顯示名稱（1–50 字）。10 分鐘內完成，或輸入「取消」。',

@@ -1,6 +1,6 @@
 import { adminFirestore } from '../../src/infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firebaseServerEnvironment } from '../../src/infrastructure/integrations/firebase-admin/environment.server.ts'
-import { backfillPublications } from '../../src/infrastructure/persistence/content/firestore/publication-backfill.server.ts'
+import { backfillPublications } from '../../src/infrastructure/persistence/repository/firestore/publication-backfill.server.ts'
 
 const [project, mode, ...rest] = process.argv.slice(2)
 if (

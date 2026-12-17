@@ -1,6 +1,6 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import { createFirestoreRepositories } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
-import { hasRepositoryAnnouncements } from '../../../../infrastructure/persistence/content/firestore/announcement-retention.server.ts'
+import { hasRepositoryAnnouncements } from '../../../../infrastructure/persistence/repository/firestore/announcement-retention.server.ts'
 import { contentFileReferences } from '../../../../infrastructure/persistence/resource/firestore/file-references.server.ts'
 import {
   accountPublicProfileLabels,

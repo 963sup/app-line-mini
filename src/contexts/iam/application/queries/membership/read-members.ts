@@ -1,4 +1,4 @@
-import { mayManageOwners } from '../../../../relationship/contracts/index.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import type { TeamMembershipStore } from '../../ports/out/membership/change-team-membership.ts'
 
 export type MembersQuery = { accountId: string; teamId?: string }

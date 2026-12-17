@@ -1,5 +1,5 @@
 import { detectImageMimeType } from '@tanstack/ai'
-import type { ConversationAttachment } from '../../../contexts/content/contracts/index.ts'
+import type { ConversationAttachment } from '../../../contexts/repository/contracts/index.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
 import { requestOpenAI } from './request.server.ts'
 import { recognizeDocument } from './recognition/recognition.server.ts'

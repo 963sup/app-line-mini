@@ -1,4 +1,4 @@
-import type { DiscussionAnnouncementReadInput } from '../../../../contexts/account/contracts/operations/read-receipt/discussion-announcement-read.contract'
+import type { DiscussionAnnouncementReadInput } from '../../../../contexts/iam/contracts/operations/read-receipt/discussion-announcement-read.contract'
 import { run } from '../../../../routes/functions/account/read-receipt/discussion-announcement-read.functions'
 
 /** Read or mark the viewer's receipt for one version of a discussion announcement. */

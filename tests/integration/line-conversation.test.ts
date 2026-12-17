@@ -1,5 +1,5 @@
 import { operateDigestSubscription } from '../../src/bootstrap/operations/content/digest-subscription.server.ts'
-import { contract as digestContract } from '../../src/contexts/content/contracts/operations/digest-subscription/digest-subscription.contract.ts'
+import { contract as digestContract } from '../../src/contexts/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts'
 import { lineIdentity } from '../../src/bootstrap/operations/account/line-identity.server.ts'
 import { loginChannelId } from '../../src/infrastructure/integrations/line/login/config.server.ts'
 import { removeFirestoreProfile } from '../../src/bootstrap/operations/account/identity-deletion.server.ts'
@@ -17,10 +17,10 @@ import {
   operateConversation,
 } from '../../src/bootstrap/operations/line-messaging/line-conversation.server.ts'
 import { enqueueConversationDigests } from '../../src/bootstrap/operations/line-messaging/conversation-digest.server.ts'
-import { digestDay, nextDigestSlot } from '../../src/contexts/content/contracts/application.ts'
-import { conversationInput } from '../../src/contexts/content/contracts/operations/conversation.input.ts'
-import type { SummaryProvider } from '../../src/contexts/content/contracts/index.ts'
-import { conversationEvents } from '../../src/infrastructure/integrations/line/messaging/group/conversation-event.ts'
+import { digestDay, nextDigestSlot } from '../../src/contexts/repository/contracts/application.ts'
+import { conversationInput } from '../../src/contexts/repository/contracts/operations/conversation.input.ts'
+import type { SummaryProvider } from '../../src/contexts/repository/contracts/index.ts'
+import { conversationEvents } from '../../src/adapters/in/line/conversation-event.ts'
 import {
   deliveryOutbox,
   processDelivery,
@@ -30,10 +30,10 @@ import {
   conversationDigestPush,
   deliverConversationSummary,
 } from '../../src/infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
-import { receive } from '../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts'
-import { lineGroupBindings } from '../../src/infrastructure/persistence/account/firestore/line-group-bindings.server.ts'
-import { conversations } from '../../src/infrastructure/persistence/content/firestore/conversation.server.ts'
-import type { Conversation } from '../../src/contexts/content/contracts/persistence.ts'
+import { receive } from '../../src/bootstrap/operations/line-messaging/receive.server.ts'
+import { lineGroupBindings } from '../../src/infrastructure/persistence/iam/firestore/line-group-bindings.server.ts'
+import { conversations } from '../../src/infrastructure/persistence/repository/firestore/conversation.server.ts'
+import type { Conversation } from '../../src/contexts/repository/contracts/persistence.ts'
 import { firestoreFiles } from '../../src/bootstrap/dependencies/content/firestore/files.server.ts'
 import { readObject } from '../../src/infrastructure/integrations/firebase-admin/storage/objects.server.ts'
 import { firestoreTest } from '../support/firestore.ts'

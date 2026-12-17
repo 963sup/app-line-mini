@@ -1,4 +1,4 @@
-import type { TeamMembership } from '../../../../../relationship/contracts/index.ts'
+import type { TeamMembership } from '../../../../domain/relationship/membership.ts'
 
 export interface TeamMembershipStore {
   read: (id: string) => Promise<

@@ -70,16 +70,16 @@ Firestore `lineConversations` 為 Conversation 所有，以 Bot 與群組識別�
 
 ```sh
 pnpm firebase:exec 'node --test tests/integration/line-conversation.test.ts tests/integration/webhook.test.ts'
-node --test src/contexts/content/tests/domain/conversation/conversation.test.ts
+node --test src/contexts/repository/tests/domain/conversation/conversation.test.ts
 ```
 
 Emulator 使用替身提供者及 LINE 客戶端驗證回覆。正式 LINE 私訊、AI 憑證與 Firestore TTL 實際清除需部署驗收。
 
-[輸入契約](../../../../src/contexts/content/contracts/operations/conversation.input.ts) · [摘要用例](../../../../src/contexts/content/application/commands/conversation/summarize-conversation.ts) · [資料治理](../../../design/line/group/message-policy.md)
+[輸入契約](../../../../src/contexts/repository/contracts/operations/conversation.input.ts) · [摘要用例](../../../../src/contexts/repository/application/commands/conversation/summarize-conversation.ts) · [資料治理](../../../design/line/group/message-policy.md)
 
 ## 在通知收件匣確認群組事項
 
-啟用收集政策後，列入政策的作者在綁定群組傳送「待確認：核對日期」（一般文字，不需標註機器人）。政策管理者登入 MINI App 的 Notifications，於 Inbox 的「群組待確認事項」按「確認」。確認後該筆移出待確認清單。同一事件重送維持原決定。來源收回後無法確認舊版本。收件匣從 [Conversation](../../../../src/contexts/content/application/queries/conversation/read-conversation-projections.ts) 讀取待確認事項與來源證據，並依目前政策與 [Content 的群組綁定](../../../../src/contexts/content/CONTEXT.md) 重新查核讀取資格，不另存通知本文。
+啟用收集政策後，列入政策的作者在綁定群組傳送「待確認：核對日期」（一般文字，不需標註機器人）。政策管理者登入 MINI App 的 Notifications，於 Inbox 的「群組待確認事項」按「確認」。確認後該筆移出待確認清單。同一事件重送維持原決定。來源收回後無法確認舊版本。收件匣從 [Conversation](../../../../src/contexts/repository/application/queries/conversation/read-conversation-projections.ts) 讀取待確認事項與來源證據，並依目前政策與 [Content 的群組綁定](../../../../src/contexts/repository/CONTEXT.md) 重新查核讀取資格，不另存通知本文。
 
 ## 群組文字與已確認事項
 
@@ -201,7 +201,7 @@ stateDiagram-v2
 
 ### 附件與候選重試
 
-同一政策下，已授權解析的單筆附件依[來源模型](../../../../src/contexts/content/domain/conversation/conversation.ts)變更狀態。收回或政策失效後不能用舊結果還原來源。
+同一政策下，已授權解析的單筆附件依[來源模型](../../../../src/contexts/repository/domain/conversation/conversation.ts)變更狀態。收回或政策失效後不能用舊結果還原來源。
 
 <a id="diagram-05"></a>
 
@@ -239,7 +239,7 @@ flowchart TD
     G -->|無| H["完成本群來源處理"]
 ```
 
-[每次處理](../../../../src/contexts/content/application/commands/conversation/process-conversation-sources.ts)的候選推論最多兩次。版本不符就捨棄該次結果。後到來源由其事件接續。平台重送與管理者重試均重驗當前授權。`media` 的 `blocked` 附安全 HTTP 狀態或缺少憑證標記，未知 HTTP 400 保留查核。修正配置後由政策管理者[重試](#恢復待處理來源及查問附件)。
+[每次處理](../../../../src/contexts/repository/application/commands/conversation/process-conversation-sources.ts)的候選推論最多兩次。版本不符就捨棄該次結果。後到來源由其事件接續。平台重送與管理者重試均重驗當前授權。`media` 的 `blocked` 附安全 HTTP 狀態或缺少憑證標記，未知 HTTP 400 保留查核。修正配置後由政策管理者[重試](#恢復待處理來源及查問附件)。
 
 ### 停用與回執
 

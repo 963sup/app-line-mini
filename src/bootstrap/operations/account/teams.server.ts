@@ -1,8 +1,8 @@
 /** @publicServerContract */
 import { adminFirestore } from '../../../infrastructure/index.server.ts'
-import { firestoreOwnership } from '../../../infrastructure/persistence/account/firestore/ownership.server.ts'
+import { firestoreOwnership } from '../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
 import { mayManageOwners } from '../iam/account-access.server.ts'
-import type { TeamManagement } from '../../../contexts/account/contracts/application.ts'
+import type { TeamManagement } from '../../../contexts/iam/contracts/application.ts'
 
 export function platformTeams(): Promise<TeamManagement> {
   return Promise.try(() => {

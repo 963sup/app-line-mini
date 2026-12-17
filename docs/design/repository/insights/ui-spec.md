@@ -46,7 +46,7 @@ Commits 與 Frequency 的 week、Commits 的 day 由 UTC 日期定位，僅可�
 
 ## 導覽
 
-Repository 根網址與 Content 預設進入文件 /content/documents。Content 分頁依序為檔案 /content/files、文件 /content/documents。檔案管理上傳與版次，支援勾選一至三份 PDF 版次，透過 AI 提取工項，核對後才建立新文件。切換分頁保留分支。詳見 [Content 規格](../../../../src/contexts/content/CONTEXT.md#從檔案衍生工項)。名稱與星號、關注、Fork 同列。分支選擇、分支及提交數位於名稱下方、主導覽上方；既有上傳 Files 明示為獨立版次及固定證據，不隨 Branch 切換。Branches /content/branches、Commits /content/commits 保留 branch search；Pull requests /pulls 為主頁籤，Fork /fork 為資源標頭入口。舊 /content/versions 重導向主要內容頁。新建根庫顯示一個預設 main 分支、零提交；初始 HEAD 為 null，首次提交資料時建立 Root Commit 並更新同一分支。需要真實 HEAD 的操作維持不可用；舊無版本文件的容器仍沿既有首次提交／顯式初始化入口，不回填歷史。
+Repository 根網址與 Content 預設進入文件 /content/documents。Content 分頁依序為檔案 /content/files、文件 /content/documents。檔案管理上傳與版次，支援勾選一至三份 PDF 版次，透過 AI 提取工項，核對後才建立新文件。切換分頁保留分支。詳見 [Content 規格](../../../../src/contexts/repository/CONTEXT.md#從檔案衍生工項)。名稱與星號、關注、Fork 同列。分支選擇、分支及提交數位於名稱下方、主導覽上方；既有上傳 Files 明示為獨立版次及固定證據，不隨 Branch 切換。Branches /content/branches、Commits /content/commits 保留 branch search；Pull requests /pulls 為主頁籤，Fork /fork 為資源標頭入口。舊 /content/versions 重導向主要內容頁。新建根庫顯示一個預設 main 分支、零提交；初始 HEAD 為 null，首次提交資料時建立 Root Commit 並更新同一分支。需要真實 HEAD 的操作維持不可用；舊無版本文件的容器仍沿既有首次提交／顯式初始化入口，不回填歷史。
 
 /insights 重導向 /pulse；其他維持 /insights/$section。版本週期由 weeks search（4、12、預設 52）定位，Pulse 由 days（7／30）定位。未知 section 回應 not-found。組織庫 People 維持既有授權。打卡紀錄位於自動化的 `/actions/activity`，舊的 `/insights/activity` 連結轉往該頁並保留場次參數。
 

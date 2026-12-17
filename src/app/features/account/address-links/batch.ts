@@ -1,5 +1,5 @@
-import { addressBatchLimit } from '../../../../contexts/account/contracts/client.ts'
-import type { AddressTarget, PublicAddress } from '../../../../contexts/account/contracts/client.ts'
+import { addressBatchLimit } from '../../../../contexts/iam/contracts/client.ts'
+import type { AddressTarget, PublicAddress } from '../../../../contexts/iam/contracts/client.ts'
 
 type Pending = {
   target: AddressTarget

@@ -21,7 +21,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import type {
   SponsorAccount,
   SponsorCommand,
-} from '../../../../contexts/account/contracts/operations/sponsors/sponsors.input'
+} from '../../../../contexts/iam/contracts/operations/sponsors/sponsors.input'
 import { run } from '../../../../routes/functions/account/sponsors/sponsors.functions'
 
 type SponsorChange = Exclude<SponsorCommand, { action: 'list' | 'listBookmarks' }>

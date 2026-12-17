@@ -3,11 +3,11 @@ import {
   readIdentityProfile,
   readRegisteredLineBinding,
   registerVerifiedLineIdentity,
-} from '../../../infrastructure/persistence/account/firestore/line-identity.server.ts'
+} from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { firebaseSessionPrincipal } from './identity/firebase-session.server.ts'
-import type { LineIdentity } from '../../../contexts/account/contracts/index.ts'
+import type { LineIdentity } from '../../../contexts/iam/contracts/index.ts'
 
-import { registeredLineIdentity } from '../../../contexts/account/contracts/application.ts'
+import { registeredLineIdentity } from '../../../contexts/iam/contracts/application.ts'
 import {
   createFirebaseCustomToken,
   isFirebaseUserEnabled,

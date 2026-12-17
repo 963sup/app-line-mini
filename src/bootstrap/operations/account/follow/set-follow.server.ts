@@ -2,8 +2,8 @@ import { matchesRequiredSubject } from '../../../../core/authorization/expected-
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { canReadPublicProfile } from '../../iam/account-access.server.ts'
-import { setFollow } from '../../../../contexts/account/contracts/application.ts'
-import { setFirestoreFollow } from '../../../../infrastructure/persistence/account/firestore/follow.server.ts'
+import { setFollow } from '../../../../contexts/iam/contracts/application.ts'
+import { setFirestoreFollow } from '../../../../infrastructure/persistence/iam/firestore/follow.server.ts'
 
 export async function setFollowForActor(
   actor: Principal,

@@ -20,4 +20,6 @@ flowchart TD
 
 具名入口（從根目錄執行）：`pnpm scaffold:operation`、`pnpm check:contracts`、`pnpm docs:api`、`pnpm check:api-docs`。建立前依 [Operation 開發指南](../../docs/development/operations.md) 使用 dry-run 核對來源、資源、意圖、傳輸及目標路徑；生成初始接線不等於業務用例已完成。
 
+已移交的契約由 operation-contracts.ts 依來源契約相對路徑與動作核對，Scaffold 和清冊共用原傳輸目錄。新契約仍以當前來源 Context 決定 ID 和接線位置。
+
 [來源協定](../../src/core/operation/README.md) · `AGENTS.md` · [Scaffold 測試](../../tests/architecture/scaffold-operation.test.mjs) · [契約檢查測試](../../tests/architecture/operation-contracts.test.mjs)

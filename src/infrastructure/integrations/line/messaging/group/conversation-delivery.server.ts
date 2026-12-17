@@ -1,4 +1,4 @@
-import type { InterfaceLocale } from '../../../../../contexts/account/contracts/index.ts'
+import type { InterfaceLocale } from '../../../../../contexts/iam/contracts/index.ts'
 import { lineMessage } from '../messages/locale.ts'
 import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
 import {
@@ -6,7 +6,7 @@ import {
   deliveryRetryKey,
   lineRetryWindowMs,
 } from '../delivery/retry-protocol.server.ts'
-import type { ConversationSummary } from '../../../../../contexts/content/contracts/index.ts'
+import type { ConversationSummary } from '../../../../../contexts/repository/contracts/index.ts'
 import type { deliveryOutbox } from '../delivery/outbox.server.ts'
 
 /** 摘要只推送給已通過授權的 LINE 使用者，群組回覆不得附上本文。 */

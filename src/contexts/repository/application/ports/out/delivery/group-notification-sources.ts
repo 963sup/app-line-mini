@@ -1,4 +1,4 @@
-import type { GroupBinding } from '../../../../../account/contracts/index.ts'
+import type { GroupBinding } from '../../../../../iam/contracts/index.ts'
 import type { ResourceScope } from '../../../../../../core/resource/scope.ts'
 
 import type { GroupNotificationRepository } from '../../../../domain/delivery/group-delivery.ts'

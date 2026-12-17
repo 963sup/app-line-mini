@@ -1,4 +1,4 @@
-import { ownershipTarget, versionedUser } from '../../../../account/contracts/index.ts'
+import { ownershipTarget, versionedUser } from '../../ownership-input.ts'
 import type { EligibilityCommand } from '../../../application/ports/in/membership/change-owner-eligibility.ts'
 
 export function parseChangeOwnerEligibilityInput(value: unknown): EligibilityCommand {

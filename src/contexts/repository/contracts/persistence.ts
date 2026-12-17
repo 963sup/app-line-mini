@@ -27,7 +27,7 @@ export type { SetStar } from '../application/ports/out/star/set-star.ts'
 export type { WikiReader } from '../application/ports/out/wiki/read-wiki.ts'
 export type { RenameWiki } from '../application/ports/out/wiki/rename-wiki.ts'
 export type { SaveWikiRevision } from '../application/ports/out/wiki/revise-wiki.ts'
-export { listIssueParticipants } from '../../relationship/contracts/index.ts'
+export { listIssueParticipants } from '../../iam/contracts/index.ts'
 export {
   contributionDays,
   contributionInterval,
@@ -49,7 +49,7 @@ export {
   initialIssueState,
 } from '../domain/issue/issue.ts'
 export { mentionedAccounts } from '../domain/issue/mentions.ts'
-export { permitsIssueRelation } from '../../relationship/contracts/index.ts'
+export { permitsIssueRelation } from '../../iam/contracts/index.ts'
 export { pulseWindow, summarizePulse } from '../domain/pulse/pulse.ts'
 export {
   validRepositoryCreation,
@@ -165,3 +165,14 @@ export { resolveBlockIssue } from '../domain/commits/issue-source.ts'
 
 export type { Appointment } from '../domain/actions/appointment.ts'
 export type { AppointmentStore } from '../application/ports/out/actions/appointment-store.ts'
+
+export type { ConfirmedToolLocation } from '../domain/confirmed-item/confirmed-tools.ts'
+export type { AnnouncementStore } from '../application/ports/out/announcement/announcement-store.ts'
+export type { Announcement } from '../domain/announcement/announcement.ts'
+export type { RestrictedAnnouncementStore } from '../application/ports/out/announcement/manage-restricted-announcement.ts'
+export type { RestrictedAnnouncement } from '../domain/announcement/restricted-announcement.ts'
+
+export type { Conversation } from '../domain/conversation/conversation.ts'
+export { awaitingEvidence } from '../domain/conversation/conversation.ts'
+export type { CalendarEntryStore } from '../application/ports/out/calendar-entry-store.ts'
+export type { CalendarEntry } from '../domain/confirmed-item/calendar-entry.ts'

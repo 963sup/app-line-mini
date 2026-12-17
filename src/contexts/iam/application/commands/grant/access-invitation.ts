@@ -2,8 +2,8 @@ import {
   hasInvitationAuthority,
   invitationState,
   newInvitation,
-} from '../../../../relationship/contracts/index.ts'
-import type { AccessInvitation } from '../../../../relationship/contracts/index.ts'
+} from '../../../domain/relationship/invitation.ts'
+import type { AccessInvitation } from '../../../domain/relationship/invitation.ts'
 import type { InvitationCommand } from '../../ports/in/grant/invitations.ts'
 import { invitationAuthority } from '../../services/grant/invitation-authority.ts'
 import type { InvitationTransaction } from '../../ports/out/grant/invitation-transaction.ts'

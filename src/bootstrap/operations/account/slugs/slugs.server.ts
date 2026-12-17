@@ -4,18 +4,18 @@ import {
   accessSlug,
   readUsername,
   resolveUsername,
-} from '../../../../contexts/account/contracts/application.ts'
-import { isEnterpriseId } from '../../../../contexts/account/contracts/client.ts'
-import { isOrganizationId, usernameTarget } from '../../../../contexts/account/contracts/index.ts'
-import type { SlugInput } from '../../../../contexts/account/contracts/operations/slugs/slugs.input.ts'
+} from '../../../../contexts/iam/contracts/application.ts'
+import { isEnterpriseId } from '../../../../contexts/iam/contracts/client.ts'
+import { isOrganizationId, usernameTarget } from '../../../../contexts/iam/contracts/index.ts'
+import type { SlugInput } from '../../../../contexts/iam/contracts/operations/slugs/slugs.input.ts'
 import {
   adminFirestore,
   firestoreTransaction,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
 } from '../../../../infrastructure/index.server.ts'
-import { firestoreUsernames } from '../../../../infrastructure/persistence/account/firestore/username.server.ts'
-import { firestoreSlugs } from '../../../../infrastructure/persistence/account/firestore/slug.server.ts'
+import { firestoreUsernames } from '../../../../infrastructure/persistence/iam/firestore/username.server.ts'
+import { firestoreSlugs } from '../../../../infrastructure/persistence/iam/firestore/slug.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { readAccountOwnership } from '../collaboration.server.ts'
 import {

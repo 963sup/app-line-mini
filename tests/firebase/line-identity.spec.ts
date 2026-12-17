@@ -2,12 +2,12 @@ import {
   handleRegistration,
   lineAccountRegistration,
 } from '../../src/bootstrap/operations/line-identity/line-account-registration.server.ts'
-import { receive } from '../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts'
+import { receive } from '../../src/bootstrap/operations/line-messaging/receive.server.ts'
 
 import { lineEntries } from '../../src/environments/line.ts'
-import { personalAccount } from '../../src/infrastructure/persistence/account/firestore/personal-account.server.ts'
+import { personalAccount } from '../../src/infrastructure/persistence/iam/firestore/personal-account.server.ts'
 import { accountOwnershipStore } from '../../src/bootstrap/operations/account/ownership/ownership-store.server.ts'
-import { ownershipServices } from '../../src/contexts/account/application/services/ownership/ownership.ts'
+import { ownershipServices } from '../../src/contexts/iam/application/services/ownership/ownership.ts'
 import { mayManageOwners } from '../../src/bootstrap/operations/iam/account-access.server.ts'
 import assert from 'node:assert/strict'
 import { exchangeLineToken } from '../../src/bootstrap/operations/line-identity/line-firebase-token.server.ts'

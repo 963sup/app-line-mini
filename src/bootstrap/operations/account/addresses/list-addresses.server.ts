@@ -1,21 +1,18 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { resourceRefKey } from '../../../../core/resource/ref.ts'
-import {
-  addressBatchLimit,
-  slugTarget,
-} from '../../../../contexts/account/contracts/application.ts'
+import { addressBatchLimit, slugTarget } from '../../../../contexts/iam/contracts/application.ts'
 import type {
   AddressTarget,
   ChildScope,
   PublicAddress,
-} from '../../../../contexts/account/contracts/application.ts'
-import { isOrganizationId, usernameTarget } from '../../../../contexts/account/contracts/index.ts'
+} from '../../../../contexts/iam/contracts/application.ts'
+import { isOrganizationId, usernameTarget } from '../../../../contexts/iam/contracts/index.ts'
 import {
   adminFirestore,
   firestoreTransaction,
   readFirestoreSnapshot,
 } from '../../../../infrastructure/index.server.ts'
-import { firestoreAddresses } from '../../../../infrastructure/persistence/account/firestore/addresses.server.ts'
+import { firestoreAddresses } from '../../../../infrastructure/persistence/iam/firestore/addresses.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { readAccountsOwnership } from '../collaboration.server.ts'
 import {

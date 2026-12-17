@@ -1,7 +1,7 @@
 import { HumanPanel } from '../../features/resource'
 import { createFileRoute } from '@tanstack/react-router'
 import { CheckoutUpdates } from '../checkout-updates-content'
-import { isOrganizationId } from '../../../contexts/account/contracts/client'
+import { isOrganizationId } from '../../../contexts/iam/contracts/client'
 import { RepositoryActivity } from '../../features/repository'
 import { useRepositoryPageContext } from '../../layouts/repository/repository-context'
 

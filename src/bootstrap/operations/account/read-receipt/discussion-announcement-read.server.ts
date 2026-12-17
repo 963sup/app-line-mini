@@ -3,8 +3,8 @@ import { matchesRequiredSubject } from '../../../../core/authorization/expected-
 import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
 import { discussionAnnouncementReceipt } from '../../../../infrastructure/persistence/repository/firestore/announcement-read.server.ts'
 import { readPublishedDiscussionAnnouncement } from '../../../dependencies/repository/firestore/discussions.server.ts'
-import { markVisibleAnnouncementRead } from '../../../../contexts/account/contracts/application.ts'
-import type { DiscussionAnnouncementReadInput } from '../../../../contexts/account/contracts/operations/read-receipt/discussion-announcement-read.contract.ts'
+import { markVisibleAnnouncementRead } from '../../../../contexts/iam/contracts/application.ts'
+import type { DiscussionAnnouncementReadInput } from '../../../../contexts/iam/contracts/operations/read-receipt/discussion-announcement-read.contract.ts'
 
 /** A recipient may mark only the exact currently authorized publication and ownership generation. */
 export function discussionAnnouncementReadForActor(

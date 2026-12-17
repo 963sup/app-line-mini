@@ -7,8 +7,8 @@ import {
   processDueSourceReminders,
   sourceReminderForActor,
 } from '../../src/bootstrap/operations/account/reminder/source-reminder.server.ts'
-import { contract } from '../../src/contexts/account/contracts/operations/reminder/source-reminder.contract.ts'
-import type { SourceReminderInput } from '../../src/contexts/account/contracts/operations/reminder/source-reminder.contract.ts'
+import { contract } from '../../src/contexts/iam/contracts/operations/reminder/source-reminder.contract.ts'
+import type { SourceReminderInput } from '../../src/contexts/iam/contracts/operations/reminder/source-reminder.contract.ts'
 
 const day = 86_400_000
 const now = Date.parse('2027-01-14T03:00:00Z')

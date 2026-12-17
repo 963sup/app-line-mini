@@ -1,5 +1,5 @@
 /** @publicHttpRoute /api/user/profile */
-import { contract } from '../../../../../contexts/account/contracts/operations/profile/user-profile.contract.ts'
+import { contract } from '../../../../../contexts/iam/contracts/operations/profile/user-profile.contract.ts'
 import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
 import { changeUserProfile } from '../../../../../bootstrap/operations/account/index.server.ts'

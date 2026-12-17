@@ -1,9 +1,9 @@
 /** @publicServerContract */
 import { accountOwnershipStore } from './ownership/ownership-store.server.ts'
 import { mayManageOwners } from '../iam/account-access.server.ts'
-import { ownershipServices } from '../../../contexts/account/contracts/application.ts'
+import { ownershipServices } from '../../../contexts/iam/contracts/application.ts'
 import { adminFirestore } from '../../../infrastructure/index.server.ts'
-import { personalAccount } from '../../../infrastructure/persistence/account/firestore/personal-account.server.ts'
+import { personalAccount } from '../../../infrastructure/persistence/iam/firestore/personal-account.server.ts'
 
 export function platformOwnership() {
   return Promise.try(() => {

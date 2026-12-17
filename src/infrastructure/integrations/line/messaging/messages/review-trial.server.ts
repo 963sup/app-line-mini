@@ -2,8 +2,8 @@ import type {
   TrialCase,
   TrialIntent,
   TrialParticipants,
-} from '../../../../../contexts/account/contracts/index.ts'
-import { object } from '../webhook/payload.ts'
+} from '../../../../../contexts/iam/contracts/index.ts'
+import { isInputRecord as object } from '../../../../../core/operation/record.ts'
 import { reviewPrompt } from './review.ts'
 import { deliveryRetryKey } from '../delivery/retry-protocol.server.ts'
 

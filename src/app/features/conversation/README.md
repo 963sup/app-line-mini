@@ -6,4 +6,4 @@
 
 跨 Feature 收據選取與重讀經 Tools Workflow 插槽及回呼接線。設定頁的群組綁定使用 Interaction Feature。
 
-[純查詢鍵](query-keys.ts) · [匯入頁](conversation/chat-import.tsx) · [公開入口](index.ts) · [已確認工作 Workflow](../../workflows/conversation/confirmed-work-workspace.tsx) · [Content 章程](../../../contexts/content/CONTEXT.md)
+[純查詢鍵](query-keys.ts) · [匯入頁](conversation/chat-import.tsx) · [公開入口](index.ts) · [已確認工作 Workflow](../../workflows/conversation/confirmed-work-workspace.tsx) · [Content 章程](../../../contexts/repository/CONTEXT.md)

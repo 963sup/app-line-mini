@@ -15,7 +15,10 @@ import {
 import { storeHistory } from './version-bodies.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import type { AccountOwnershipFacts } from '../../../../contexts/account/contracts/index.ts'
+import type {
+  AccountOwnershipFacts,
+  RepositoryRole,
+} from '../../../../contexts/iam/contracts/index.ts'
 import {
   canReadPublicRepositorySummary,
   canReadRepository,
@@ -25,7 +28,6 @@ import {
   repositoryTeamIncarnations,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import { repositoryRoles } from '../../../../contexts/iam/contracts/index.ts'
-import type { RepositoryRole } from '../../../../contexts/iam/contracts/index.ts'
 import {
   canDiscardInitialVersionHistory,
   isUnbornVersionHistory,

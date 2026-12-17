@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import type { OperationContract } from '../../../../../core/operation/contract.ts'
-import { isOrganizationId } from '../../../../account/contracts/index.ts'
+import { isOrganizationId } from '../../../../iam/contracts/index.ts'
 import { resourceFieldSchema as field } from '../../../../../core/resource/input.ts'
 
 export const contract = {

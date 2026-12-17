@@ -1,6 +1,6 @@
 # 平台審核 MVP｜企業認證與 LINE 操作旅程
 
-**P0 已選 B，尚未啟用。** 這份文件供產品、工程與驗收人員核對同一條旅程。下文的角色、欄位、操作、轉移及測試均為候選，未授予權限、發布 API 或承諾上線。業務決議分別回寫 [Account](../../../src/contexts/account/CONTEXT.md)、[IAM](../../../src/contexts/iam/CONTEXT.md)、[審核通知（候選）](../../../src/contexts/account/CONTEXT.md#平台審核通知候選未啟用)，遵循[統一治理模型](../../../src/contexts/domain-map.md#統一治理模型)。
+**P0 已選 B，尚未啟用。** 這份文件供產品、工程與驗收人員核對同一條旅程。下文的角色、欄位、操作、轉移及測試均為候選，未授予權限、發布 API 或承諾上線。業務決議分別回寫 [Account](../../../src/contexts/iam/CONTEXT.md)、[IAM](../../../src/contexts/iam/CONTEXT.md)、[審核通知（候選）](../../../src/contexts/iam/CONTEXT.md#平台審核通知候選未啟用)，遵循[統一治理模型](../../../src/contexts/domain-map.md#統一治理模型)。
 
 ## 1. 產品目的與邊界
 
@@ -35,7 +35,7 @@ journey
 
 ### 現行基線
 
-- [建立用例](../../../src/contexts/account/application/services/ownership/ownership.ts)在指定組織建立 Enterprise 時檢查治理資格、可建立條件與組織版本。[既有 Operation 清單](../../development/operations.md)含 `account.enterprise.create` 與 `account.sponsorPage.publish`。本提案不改變兩者。
+- [建立用例](../../../src/contexts/iam/application/services/ownership/ownership.ts)在指定組織建立 Enterprise 時檢查治理資格、可建立條件與組織版本。[既有 Operation 清單](../../development/operations.md)含 `account.enterprise.create` 與 `account.sponsorPage.publish`。本提案不改變兩者。
 - [Finance 審核](../../../src/contexts/resource/domain/financial/ports.md)有自己的收據、資格與交易規則。[審批頁](../../../src/app/pages/finance/finance-approvals-route.tsx)可參考導覽方式。兩者不提供平台審核權限。
 - [全域資源視圖](../collaboration/global-resource-views.md)已將審核列在 Notifications。沿用既有 MINI App 和通知入口，第一版不另建管理網站、通用案件集合或工作流引擎。
 
@@ -122,7 +122,7 @@ journey
 
 ### 最小驗證與後續範圍
 
-**P0 已能驗證的部分**見 [Account 純轉移](../../../src/contexts/account/domain/enterprise/verification.ts)與[合成案例](../../../src/contexts/account/tests/domain/enterprise/verification.test.ts)。Owner 送件 → pending → 獨立審核員核准或附理由駁回，亦可由有效 Owner 撤回。只有 approved 且企業、世代與受審版一致，重讀才適用。其餘終態修正另送。每案一次送件，終態不可覆寫。
+**P0 已能驗證的部分**見 [Account 純轉移](../../../src/contexts/iam/domain/enterprise/verification.ts)與[合成案例](../../../src/contexts/iam/tests/domain/enterprise/verification.test.ts)。Owner 送件 → pending → 獨立審核員核准或附理由駁回，亦可由有效 Owner 撤回。只有 approved 且企業、世代與受審版一致，重讀才適用。其餘終態修正另送。每案一次送件，終態不可覆寫。
 
 測試注入資格與版本，沒有實際委派、登記查核或持久化。現有 Enterprise 的治理 version 不能兼任受審版。接線前由 Account 確認可靠的企業世代與受審版來源，IAM 提供當前資格；客戶端不得自行宣告。P1 先完成授權與撤權。P2 以同一來源交易核對最新案件、保存決策與收據，由正式操作重讀，再加 UI。沒有獨立通知消費者時不先建立派送工作。
 
@@ -218,10 +218,10 @@ stateDiagram-v2
 | 階段            | 主責與落點                                                                                                                                                                                                  | 完成條件及證據                                                                                                                |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
 | P0 政策         | 產品、營運、資料負責人與三份來源章程                                                                                                                                                                        | 已選 B，記錄標準、欄位、申請人交接、委派及迴避、異動／刪除、申訴、保存與清除、通知受眾及重試上限。未決前僅可用合成資料設計    |
-| P1 授權         | [IAM](../../../src/contexts/iam/) 與 [Account](../../../src/contexts/account/) 的具名 Port                                                                                                                  | 建立委派來源、失效及交易重驗，無資格預設拒絕。通過 V01、V02                                                                   |
-| P2 首個垂直切片 | Account 的 domain、application、contracts，搭配 [Persistence](../../../src/infrastructure/persistence/account/)、[Bootstrap](../../../src/bootstrap/) 與 [Server Functions](../../../src/routes/functions/) | 先串起送件、清單、決策及重讀，再補全轉移。同步更新模型、詞彙、Ports、集合與索引、跨域映射、Operation 清冊及測試。通過 V03–V07 |
+| P1 授權         | [IAM](../../../src/contexts/iam/) 與 [Account](../../../src/contexts/iam/) 的具名 Port                                                                                                                  | 建立委派來源、失效及交易重驗，無資格預設拒絕。通過 V01、V02                                                                   |
+| P2 首個垂直切片 | Account 的 domain、application、contracts，搭配 [Persistence](../../../src/infrastructure/persistence/iam/)、[Bootstrap](../../../src/bootstrap/) 與 [Server Functions](../../../src/routes/functions/) | 先串起送件、清單、決策及重讀，再補全轉移。同步更新模型、詞彙、Ports、集合與索引、跨域映射、Operation 清冊及測試。通過 V03–V07 |
 | P3 使用者介面   | [Features](../../../src/app/features/)、[Pages](../../../src/app/pages/)、[Notifications](../../../src/app/pages/notification/)                                                                             | 企業設定、審核清單、詳情及歷程共用來源操作。通過 V08，關閉外部通知仍可完成流程                                                |
-| P4 訊息         | [審核通知（候選）](../../../src/contexts/account/CONTEXT.md#平台審核通知候選未啟用)、[LINE](../../../src/infrastructure/integrations/line/) 與 Bootstrap                                                    | 接入具名事件、站內提示及個人 LINE，先模擬再驗真機。通過 V09–V11                                                               |
+| P4 訊息         | [審核通知（候選）](../../../src/contexts/iam/CONTEXT.md#平台審核通知候選未啟用)、[LINE](../../../src/infrastructure/integrations/line/) 與 Bootstrap                                                    | 接入具名事件、站內提示及個人 LINE，先模擬再驗真機。通過 V09–V11                                                               |
 | P5 受控試點     | 產品、工程與營運                                                                                                                                                                                            | 重跑受影響案例及 V12，記錄版本、結果、風險及停用演練。個人推播未驗證時保持關閉                                                |
 | P6 按證據擴展   | 相應來源與介面                                                                                                                                                                                              | 計時證明切換成本高才測快速審核；案件積壓源自查找才增加搜尋、篩選或獨立後台；第二類案件沿用相同來源治理原則                    |
 

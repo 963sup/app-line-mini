@@ -521,11 +521,9 @@ const requiredDirectories = [
   'core/transaction',
   'core/resource',
   'contexts',
-  'contexts/account',
   'contexts/iam',
   'contexts/repository',
   'contexts/project',
-  'contexts/content',
   'contexts/resource',
   'infrastructure',
   'infrastructure/persistence',
@@ -818,6 +816,12 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     .filter((file) => /\.[cm]?tsx?$/.test(file) && !file.startsWith(i18nGenerated))
     .map((file) => resolve(src, file))
     .sort()
+  // Published feature keys survive a Context transfer (e.g. account → IAM).
+  const queryOwners = new Set(contextNames)
+  for (const file of files) {
+    const feature = /^app\/features\/([^/]+)\/query-keys\.ts$/.exec(localName(file))
+    if (feature) queryOwners.add(feature[1])
+  }
   const modules = new Set(files)
   const graph = cruiseDependencies(resolve(src, '..'))
   const production = (file: string) => !/(?:^|\/)tests\/|\.test\.[^.]+$/.test(localName(file))
@@ -1031,7 +1035,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         const owner = prefix.split('.', 1)[0]
         const current = layer === 'app' ? group : area
         assert.ok(
-          owner === current || !contextNames.includes(owner),
+          owner === current || !queryOwners.has(owner),
           source + ':' + lineAt(start) + ' 須使用 ' + owner + ' 公開的 Query Key',
         )
       }

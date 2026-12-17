@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mayManageOwners } from '../../../../relationship/domain/relationship/ownership.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import { changeOwnerEligibility } from '../../../application/commands/membership/change-owner-eligibility.ts'
 
 void test('membership and direct Owner are both required; revocation keeps membership', async () => {

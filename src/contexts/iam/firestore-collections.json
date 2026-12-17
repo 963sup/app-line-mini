@@ -1,1 +1,21 @@
-["accessInvitations"]
+[
+  "accessInvitations",
+  "accountCreationReceipts",
+  "accountFollows",
+  "accountGistLibraries",
+  "accountIdentityDeletions",
+  "accountLineRegistrations",
+  "accountReviewTrials",
+  "accountSlugs",
+  "accountUsernameReceipts",
+  "accountUsernames",
+  "accounts",
+  "lineGroupBindingChanges",
+  "lineGroupBindings",
+  "lineGroupDepartures",
+  "lineGroupLookups",
+  "lineIdentities",
+  "sourceReminderSubscriptions",
+  "users",
+  "workspaceAccessChanges"
+]

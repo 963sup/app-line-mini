@@ -3,7 +3,7 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { failureText } from '@/app/feedback/failure-text'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import type { AccountDirectoryEntry } from '../../../../contexts/account/contracts/client'
+import type { AccountDirectoryEntry } from '../../../../contexts/iam/contracts/client'
 import { Button } from '../../../../shadcn/components/ui/button'
 import { Input } from '../../../../shadcn/components/ui/input'
 

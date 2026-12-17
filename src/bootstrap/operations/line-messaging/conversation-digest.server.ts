@@ -4,12 +4,12 @@ import {
   enqueueDueDigests,
   finishDigestContent,
   resolveDigestContent,
-} from '../../../contexts/content/contracts/application.ts'
+} from '../../../contexts/repository/contracts/application.ts'
 import { readConversationToolRows } from './conversation-tools.server.ts'
 import { conversationDigestPush } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Firestore } from 'firebase-admin/firestore'
-import type { SummaryProvider } from '../../../contexts/content/contracts/index.ts'
+import type { SummaryProvider } from '../../../contexts/repository/contracts/index.ts'
 import {
   firestoreTransaction,
   firestoreUnitOfWork,
@@ -24,9 +24,9 @@ import { summarizeWithOpenAI } from '../../../infrastructure/integrations/openai
 import {
   conversations,
   dueDigestLocations,
-} from '../../../infrastructure/persistence/content/firestore/conversation.server.ts'
+} from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
-import type { InterfaceLocale } from '../../../contexts/account/contracts/index.ts'
+import type { InterfaceLocale } from '../../../contexts/iam/contracts/index.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
 import { conversationPermitted } from './line-conversation.server.ts'
 

@@ -1,6 +1,7 @@
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
 import type { MembershipCommand } from '../../ports/in/membership/change-team-membership.ts'
-import { mayManageOwners, updateTeamMembership } from '../../../../relationship/contracts/index.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
+import { updateTeamMembership } from '../../../domain/relationship/membership.ts'
 import type { TeamMembershipStore } from '../../ports/out/membership/change-team-membership.ts'
 
 export async function changeTeamMembership(

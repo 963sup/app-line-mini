@@ -1,6 +1,6 @@
 /** @publicHttpRoute /api/account/read-account */
 import { contractJsonEndpoint } from '../../../../../infrastructure/http/response/json-endpoint.server.ts'
-import { contract } from '../../../../../contexts/account/contracts/operations/directory/read-account.contract.ts'
+import { contract } from '../../../../../contexts/iam/contracts/operations/directory/read-account.contract.ts'
 import { readAccountForActor } from '../../../../../bootstrap/operations/account/index.server.ts'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
 

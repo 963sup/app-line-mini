@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { resourceFieldSchema as resourceId } from '../../../../../core/resource/input.ts'
-import { isOrganizationId } from '../../../../account/contracts/index.ts'
+import { isOrganizationId } from '../../../../iam/contracts/index.ts'
 
 const target = {
   id: resourceId,

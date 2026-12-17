@@ -1,5 +1,5 @@
-import { isOrganizationId, matchesBindingScope } from '../../../../account/contracts/index.ts'
-import type { GroupBinding } from '../../../../account/contracts/index.ts'
+import { isOrganizationId, matchesBindingScope } from '../../../../iam/contracts/index.ts'
+import type { GroupBinding } from '../../../../iam/contracts/index.ts'
 
 /** The same source authorization snapshot establishes binding incarnation and check-in/out eligibility. */
 export async function authorizeBoundCheckIn<

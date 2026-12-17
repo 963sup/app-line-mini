@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { isOwnerAccountId, isTeamId } from '../../../../account/contracts/index.ts'
+import { isOwnerAccountId, isTeamId } from '../../account-selection.ts'
 
 export const contract = {
   operationId: 'iam.membership.list',

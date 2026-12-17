@@ -95,6 +95,8 @@ export function isNewOperationId(context: string, id: string): boolean {
   )
 }
 
+const accountSummary =
+  'src/contexts/iam/contracts/operations/directory/read-public-summary.contract.ts'
 const publicSummary =
   'src/contexts/repository/contracts/operations/repository/read-public-container.contract.ts'
 // Published two-part and pre-transfer IDs are exceptions only for the listed file and action.
@@ -193,23 +195,6 @@ const publishedIds = new Map([
     ]),
   ],
   [
-    'src/contexts/account/contracts/operations/read-receipt/discussion-announcement-read.contract.ts',
-    new Map([
-      ['read', 'notification.discussionAnnouncementRead.read'],
-      ['mark', 'notification.discussionAnnouncementRead.mark'],
-    ]),
-  ],
-  [
-    'src/contexts/account/contracts/operations/reminder/source-reminder.contract.ts',
-    new Map([
-      ['list', 'notification.sourceReminder.list'],
-      ['read', 'notification.sourceReminder.read'],
-      ['subscribe', 'notification.sourceReminder.subscribe'],
-      ['cancel', 'notification.sourceReminder.cancel'],
-      ['mark', 'notification.sourceReminder.mark'],
-    ]),
-  ],
-  [
     'src/contexts/repository/contracts/operations/inbox/read-inbox.contract.ts',
     new Map([['', 'notification.inbox.read']]),
   ],
@@ -230,34 +215,130 @@ const publishedIds = new Map([
     'src/contexts/repository/contracts/operations/browse/browse-resources.contract.ts',
     new Map([['', 'explore.resources.browse']]),
   ],
-  [
-    'src/contexts/account/contracts/operations/all/list-global-resources.contract.ts',
-    new Map([['', 'explore.resources.listGlobal']]),
-  ],
-  [
-    'src/contexts/account/contracts/operations/search/search-resources.contract.ts',
-    new Map([['', 'explore.resources.search']]),
-  ],
-
-  [
-    'src/contexts/account/contracts/operations/group-binding/manage-group-binding.contract.ts',
-    new Map([
-      ['bind', 'interaction.groupBinding.bind'],
-      ['inspect', 'interaction.groupBinding.inspect'],
-      ['remove', 'interaction.groupBinding.remove'],
-      ['set-state', 'interaction.groupBinding.setState'],
-      ['set-capability', 'interaction.groupBinding.setCapability'],
-    ]),
-  ],
-  [
-    'src/contexts/content/contracts/operations/digest-subscription/digest-subscription.contract.ts',
-    new Map([
-      ['read', 'conversation.digestSubscription.read'],
-      ['subscribe', 'conversation.digestSubscription.subscribe'],
-      ['cancel', 'conversation.digestSubscription.cancel'],
-    ]),
-  ],
 ])
+
+// A transfer retains its exact transport namespace regardless of the ID prefix.
+// Other modules under the same owner continue to use the current Context.
+const retainedTransport = new Map<string, string>()
+function retainContracts(
+  owner: string,
+  transport: string,
+  files: Record<string, Record<string, string>>,
+) {
+  for (const [module, actions] of Object.entries(files)) {
+    const file = 'src/contexts/' + owner + '/contracts/operations/' + module + '.contract.ts'
+    assert.ok(!publishedIds.has(file), 'Duplicate published contract: ' + file)
+    publishedIds.set(file, new Map(Object.entries(actions)))
+    retainedTransport.set(file, transport)
+  }
+}
+
+retainContracts('iam', 'account', {
+  'addresses/list-addresses': { '': 'account.address.list' },
+  'all/list-global-resources': { '': 'explore.resources.listGlobal' },
+  'directory/list-my-accounts': { '': 'account.directory.listMine' },
+  'directory/read-account': { '': 'account.directory.read' },
+  'directory/read-public-summary': { '': 'account.directory.readPublicSummary' },
+  'follow/set-follow': { '': 'account.profile.setFollow' },
+  'gists/gists': {
+    list: 'account.gist.list',
+    create: 'account.gist.create',
+    edit: 'account.gist.update',
+    delete: 'account.gist.delete',
+  },
+  'governance/read-governance': { '': 'account.governance.read' },
+  'group-binding/manage-group-binding': {
+    bind: 'interaction.groupBinding.bind',
+    inspect: 'interaction.groupBinding.inspect',
+    remove: 'interaction.groupBinding.remove',
+    'set-state': 'interaction.groupBinding.setState',
+    'set-capability': 'interaction.groupBinding.setCapability',
+  },
+  'ownership/manage-owners': {
+    createOrganization: 'account.organization.create',
+    visibilityOrganization: 'account.organization.setVisibility',
+    renameOrganization: 'account.organization.rename',
+    deleteOrganization: 'account.organization.delete',
+    inspectOrganization: 'account.organization.inspect',
+    createEnterprise: 'account.enterprise.create',
+    visibilityEnterprise: 'account.enterprise.setVisibility',
+    renameEnterprise: 'account.enterprise.rename',
+    deleteEnterprise: 'account.enterprise.delete',
+    inspectEnterprise: 'account.enterprise.inspect',
+    grant: 'account.owner.grant',
+    remove: 'account.owner.remove',
+    transfer: 'account.owner.transfer',
+  },
+  'profile/read-public-profile': { '': 'account.profile.readPublic' },
+  'profile/user-profile': {
+    'set-interface-locale': 'account.profile.setInterfaceLocale',
+    rename: 'account.profile.update',
+    delete: 'account.profile.delete',
+    'set-status': 'account.profileStatus.set',
+    'clear-status': 'account.profileStatus.clear',
+  },
+  'read-receipt/discussion-announcement-read': {
+    read: 'notification.discussionAnnouncementRead.read',
+    mark: 'notification.discussionAnnouncementRead.mark',
+  },
+  'reminder/source-reminder': {
+    list: 'notification.sourceReminder.list',
+    read: 'notification.sourceReminder.read',
+    subscribe: 'notification.sourceReminder.subscribe',
+    cancel: 'notification.sourceReminder.cancel',
+    mark: 'notification.sourceReminder.mark',
+  },
+  'search/search-resources': { '': 'explore.resources.search' },
+  'slugs/slugs': {
+    read: 'account.slug.read',
+    change: 'account.slug.change',
+    resolve: 'account.slug.resolve',
+  },
+  'sponsors/sponsors': {
+    list: 'account.sponsorPage.list',
+    listBookmarks: 'account.sponsorBookmark.list',
+    publish: 'account.sponsorPage.publish',
+    unpublish: 'account.sponsorPage.unpublish',
+    bookmark: 'account.sponsorBookmark.add',
+    removeBookmark: 'account.sponsorBookmark.remove',
+  },
+  'team/manage-teams': {
+    create: 'account.team.create',
+    visibility: 'account.team.setVisibility',
+    rename: 'account.team.rename',
+    delete: 'account.team.delete',
+    'set-parent': 'account.team.setParent',
+    affiliate: 'account.enterpriseAffiliation.attach',
+    detach: 'account.enterpriseAffiliation.detach',
+    link: 'account.enterpriseTeamLink.create',
+    unlink: 'account.enterpriseTeamLink.delete',
+  },
+  'username/change-username': { '': 'account.username.change' },
+  'username/read-username': { '': 'account.username.read' },
+  'username/resolve-username': { '': 'account.username.resolve' },
+})
+retainContracts('repository', 'content', {
+  'announcement/announcement': {
+    inbox: 'content.announcement.inbox',
+    markRead: 'content.announcement.markRead',
+    feed: 'content.announcement.feed',
+    read: 'content.announcement.read',
+    publish: 'content.announcement.publish',
+    revise: 'content.announcement.revise',
+    list: 'content.announcement.list',
+    withdraw: 'content.announcement.withdraw',
+  },
+  'digest-subscription/digest-subscription': {
+    read: 'conversation.digestSubscription.read',
+    subscribe: 'conversation.digestSubscription.subscribe',
+    cancel: 'conversation.digestSubscription.cancel',
+  },
+})
+
+/** Resolve the published routes and composition namespace for a source-relative contract path. */
+export function operationTransport(file: string): string {
+  return retainedTransport.get(file) ?? file.split('/')[2]
+}
 
 export function readOperationContracts(): Array<ContractMetadata> {
   const ids = new Map()
@@ -357,7 +438,10 @@ export function readOperationContracts(): Array<ContractMetadata> {
     }
     const published = publishedIds.get(file)
     if (published) {
-      assert.equal(authentication, file === publicSummary ? 'anonymous-allowed' : 'required')
+      assert.equal(
+        authentication,
+        file === publicSummary || file === accountSummary ? 'anonymous-allowed' : 'required',
+      )
       for (const action of published.keys())
         assert.ok(
           variants.some(([name]) => (name ?? '') === action),
@@ -398,7 +482,7 @@ export function readOperationContracts(): Array<ContractMetadata> {
   return operations
 }
 
-// Exact legacy RPC paths remain stable after the Financial ownership transfer.
+// Other transfers with custom RPC paths retain their exact mappings.
 const transferredRpc = new Map([
   [
     'src/contexts/resource/contracts/operations/file/extract-work-items.contract.ts',
@@ -439,7 +523,10 @@ function operationRpc(contract: string) {
   const retained = transferredRpc.get(contract)
   if (retained) return retained
   return contract
-    .replace(/^(?:src\/)contexts\/([^/]+)\/contracts\/operations\//, 'src/routes/functions/$1/')
+    .replace(
+      /^(?:src\/)contexts\/[^/]+\/contracts\/operations\//,
+      'src/routes/functions/' + operationTransport(contract) + '/',
+    )
     .replace('.contract.ts', '.functions.ts')
 }
 
@@ -673,7 +760,7 @@ export function inspectOperationWiring(
           : adapter === http
             ? invocation?.name
             : invocation?.callee?.name
-      const contextComposition = resolve('src/bootstrap/operations', file.split('/')[2]) + '/'
+      const contextComposition = resolve('src/bootstrap/operations', operationTransport(file)) + '/'
       const declaration = ast.find(
         (node) =>
           node.type === 'ImportDeclaration' &&

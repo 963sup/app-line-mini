@@ -1,6 +1,6 @@
 import { isRepositoryRole } from '../../repository-role.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
-import { isOrganizationId, isTeamId } from '../../../../account/contracts/index.ts'
+import { isOrganizationId, isTeamId } from '../../../../iam/contracts/index.ts'
 import type {
   ChangeTeamGrant,
   SetBasePermission,

@@ -1,6 +1,6 @@
 import { AccountLink, RepositoryLink } from './address-navigation'
 import { Link } from '@tanstack/react-router'
-import type { GlobalResource, SearchHit } from '../../../contexts/account/contracts/client'
+import type { GlobalResource, SearchHit } from '../../../contexts/iam/contracts/client'
 
 export function renderResourceLink(
   hit: SearchHit | GlobalResource,

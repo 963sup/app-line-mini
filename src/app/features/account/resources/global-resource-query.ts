@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import type { ResourceView } from '../../../../contexts/account/contracts/client'
+import type { ResourceView } from '../../../../contexts/iam/contracts/client'
 import { run } from '../../../../routes/functions/account/all/list-global-resources.functions'
 import { resourceListKey } from '../query-keys'
 

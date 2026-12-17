@@ -22,7 +22,7 @@ pnpm install --frozen-lockfile
 
 真機開發與部署的環境變數名稱見[環境設定範本](.env.example)。
 
-依 [LINE 本機開發步驟](docs/development/integrations/line/README.md#本機開發) 分別啟動所需服務，再開啟 Vite 顯示的 Local 網址，使用本機測試帳戶登入。本人帳戶的第一個可觀察用例是 `POST /api/account/read-account`。 [實作](src/contexts/account/application/queries/directory/read-account.ts)
+依 [LINE 本機開發步驟](docs/development/integrations/line/README.md#本機開發) 分別啟動所需服務，再開啟 Vite 顯示的 Local 網址，使用本機測試帳戶登入。本人帳戶的第一個可觀察用例是 `POST /api/account/read-account`。 [實作](src/contexts/iam/application/queries/directory/read-account.ts)
 
 ## 專案結構與文件導覽
 

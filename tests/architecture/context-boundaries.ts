@@ -214,6 +214,8 @@ const overview: Record<string, RegExp> = {
   Presentation: /^app\/(?:i18n|feedback)\//,
   Feature: /^app\/features\//,
   UI: /^shadcn\//,
+  Inbound: /^adapters\/in\//,
+  Outbound: /^adapters\/out\//,
   Boot: /^bootstrap\//,
   Platform: /^infrastructure\/integrations\/(?!.*\.(?:browser|server)\.ts$)/,
   Browser: /^infrastructure\/.+\.browser\.ts$/,

@@ -3,14 +3,14 @@ import {
   firestoreTransaction,
   readFirestoreSnapshot,
 } from '../../../../infrastructure/index.server.ts'
-import { firestoreOwnership } from '../../../../infrastructure/persistence/account/firestore/ownership.server.ts'
-import { firestoreSlugs } from '../../../../infrastructure/persistence/account/firestore/slug.server.ts'
-import { firestoreUsernames } from '../../../../infrastructure/persistence/account/firestore/username.server.ts'
+import { firestoreOwnership } from '../../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
+import { firestoreSlugs } from '../../../../infrastructure/persistence/iam/firestore/slug.server.ts'
+import { firestoreUsernames } from '../../../../infrastructure/persistence/iam/firestore/username.server.ts'
 import {
   accessSlug,
   boundUsername,
   readPublicAccountSummary,
-} from '../../../../contexts/account/contracts/application.ts'
+} from '../../../../contexts/iam/contracts/application.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { enterpriseNames } from '../slugs/slugs.server.ts'
 

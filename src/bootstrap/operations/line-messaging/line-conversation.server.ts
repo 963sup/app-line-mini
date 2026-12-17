@@ -1,4 +1,4 @@
-import { findPresentGroupBinding } from '../../../contexts/account/contracts/application.ts'
+import { findPresentGroupBinding } from '../../../contexts/iam/contracts/application.ts'
 import {
   conversationToolOperations,
   readConversationToolRows,
@@ -19,18 +19,18 @@ import {
   readConversationReviewInbox,
   readConversationTools,
   summarizeConversation,
-} from '../../../contexts/content/contracts/application.ts'
+} from '../../../contexts/repository/contracts/application.ts'
 import type {
   Conversation,
   ConversationEvent,
   ConversationInput,
   ConversationSourceStore,
   Tool,
-} from '../../../contexts/content/contracts/application.ts'
+} from '../../../contexts/repository/contracts/application.ts'
 import { downloadConversationContent } from '../../../infrastructure/integrations/line/messaging/group/conversation-content.server.ts'
 import { parseConversationMedia } from '../../../infrastructure/integrations/openai/conversation-media.server.ts'
 import { extractConversationCandidates } from '../../../infrastructure/integrations/openai/conversation-candidates.server.ts'
-import type { SummaryProvider } from '../../../contexts/content/contracts/index.ts'
+import type { SummaryProvider } from '../../../contexts/repository/contracts/index.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import {
@@ -41,7 +41,7 @@ import {
 import {
   conversationLocations,
   scopedConversation,
-} from '../../../infrastructure/persistence/content/firestore/conversation.server.ts'
+} from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
 import { summarizeWithOpenAI } from '../../../infrastructure/integrations/openai/conversation-summary.server.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
 import { archiveLineAttachment } from './archive-line-attachment.server.ts'

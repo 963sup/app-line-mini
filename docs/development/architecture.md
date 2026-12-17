@@ -109,6 +109,10 @@ flowchart TD
 flowchart TD
   Boot["Bootstrap · 組裝根"] --> Use["Contexts · 公開用例"]
   Boot --> CT["Contexts · 其他公開契約"]
+  Boot --> Inbound["Adapters · 入站"]
+  Boot --> Outbound["Adapters · 出站"]
+  Inbound --> CT
+  Inbound --> Core["Core · 純協定"]
   Boot --> Server["Infrastructure · 服務端 Adapter"]
   Boot --> Transport["Infrastructure · HTTP 機制"]
   Boot --> Core["Core · 純協定"]
@@ -277,22 +281,17 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-  Repository -->|關係與角色契約| Relationship
-  Account -->|關係模型| Relationship
-  IAM -->|關係模型| Relationship
-  Repository -->|活動契約| Resource
-  Resource -->|群組綁定| Account
-  Repository --> Account
-  IAM --> Account
-  Project --> Account
+  Repository -->|關係、角色與帳戶契約| IAM
+  Repository -->|活動與資訊公開契約| Resource
+  Resource -->|群組綁定| IAM
+  Project --> IAM
   Project -->|Issue 讀取契約| Repository
-  Content -->|資訊公開契約| Resource
 ```
 
-架構檢查將直接匯入按 Context 合併，逐一比對上圖的節點與有向邊。每行使用一個 Context 名稱或一條直接匯入邊，可在箭頭後標示用途。Content 使用 Resource 固定版次型別。預算、核銷與 Points 帳本已內聚於 [Resource.Financial](../../src/contexts/resource/domain/financial/model.md)，各自的授權、帳本不變量和原交易仍保留。Repository 發出簽退事實，由 Resource.Financial 的具名事件用例消費，Bootstrap 注入原 Finance 交易依賴。Project 從 Repository 公開契約取得 Issue 結案原因及可見來源欄位，收錄、封存和視圖仍由 Project 決定。草稿轉正的執行期接線見上圖。
+架構檢查將直接匯入按 Context 合併，逐一比對上圖的節點與有向邊。每行使用一個 Context 名稱或一條直接匯入邊，可在箭頭後標示用途。Repository 的 Content 使用 Resource 固定版次型別。預算、核銷與 Points 帳本已內聚於 [Resource.Financial](../../src/contexts/resource/domain/financial/model.md)，各自的授權、帳本不變量和原交易仍保留。Repository 發出簽退事實，由 Resource.Financial 的具名事件用例消費，Bootstrap 注入原 Finance 交易依賴。Project 從 Repository 公開契約取得 Issue 結案原因及可見來源欄位，收錄、封存和視圖仍由 Project 決定。草稿轉正的執行期接線見上圖。
 
 - 跨 Context 直接匯入須經來源的 `contracts/index.ts` 並逐檔登記。刪除最後一處引用時同步移除該筆登記。圖中的同一條邊不授權其他檔案照用。
-- 同時檢查模組與 Context 兩層無環。Relationship 是 Account、IAM、Repository 共同依賴的純模型來源；不反向依賴任何消費 Context。
+- 同時檢查模組與 Context 兩層無環。IAM 內的 Relationship 提供純模型。Account 在域內直接使用，Repository 透過 IAM 的公開契約使用。Repository 內的 Content 保留公告、對話與來源確認規則。既有 account.* 和 content.* 操作識別碼及傳輸路徑保持相容。
 - 不可直接取用他域私有 Domain、Application、Port 實作或資料集合。執行期的回呼與事件投遞另查回授循環、部分成功及重送，不能由靜態圖推斷。
 
 ## 領域模組
@@ -344,7 +343,7 @@ flowchart TD
 | ---- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 圍籬 | `geofence`      | [位置設定](../../src/app/features/repository/location/repository-address-settings.tsx)編輯打卡半徑，沿用已確認的中心                                                                      |
 | 地址 | `address`       | 同一個 Feature 編輯地址與座標。兩頁共用 [Repository 位置契約](../../src/contexts/repository/CONTEXT.md#repository-location)與治理版本                                                     |
-| 群組 | `integrations`  | [群組設定](../../src/app/features/interaction/group-binding/line-group-notifications.tsx)依資源載入多筆 LINE 綁定，由 [Account](../../src/contexts/account/CONTEXT.md#渠道綁定與交互)管理 |
+| 群組 | `integrations`  | [群組設定](../../src/app/features/interaction/group-binding/line-group-notifications.tsx)依資源載入多筆 LINE 綁定，由 [Account](../../src/contexts/iam/CONTEXT.md#渠道綁定與交互)管理 |
 
 [位置寫入](../../src/app/features/repository/repository/write-repository.ts)與[群組綁定](../../src/routes/api/handlers/content/group-notifications.http.server.ts)分別經由 `/api/repository/manage` 和 `/api/line/group-notifications`。兩者都以 HTTP 請求跨越執行環境。頁面組合不新增跨域匯入，也不把兩個操作合併為一筆交易。
 
@@ -429,7 +428,7 @@ Query 不寫入業務事實。命令遇到衝突時依來源契約重讀，例�
 
 消費方以 Port 表達需求。Bootstrap 注入提供方的公開用例或具名協作 Adapter。提供方依自己的授權規則與政策回傳可揭露的結果，消費方再做自身判定。若決策取決於可變的來源資格或版本，提交時須在同一交易範圍重驗。同步等待本身不保證原子性。
 
-[群組工具接線](../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts)由 Content 提供[已確認的來源](../../src/contexts/content/domain/confirmed-item/confirmed-tools.ts)，Bootstrap 注入目的用例。Project 管理待辦，Content 管理行程、提醒與受限公告，Finance 管理報帳。跨域呼叫共用本次交易與來源定位，各目的端保留自己的狀態與授權。
+[群組工具接線](../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts)由 Content 提供[已確認的來源](../../src/contexts/repository/domain/confirmed-item/confirmed-tools.ts)，Bootstrap 注入目的用例。Project 管理待辦，Content 管理行程、提醒與受限公告，Finance 管理報帳。跨域呼叫共用本次交易與來源定位，各目的端保留自己的狀態與授權。
 
 #### 共同交易
 
@@ -507,7 +506,7 @@ LINE 提供身分、互動及訊息協定。Account 擁有帳戶映射，IAM 評
 
 ### LINE Webhook 接收
 
-[Bootstrap](../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) 注入具名回呼，[接收器](../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts) 執行時可呼叫，不反向匯入 Bootstrap。
+[Bootstrap](../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) 注入具名回呼，[接線](../../src/bootstrap/operations/line-messaging/receive.server.ts)提供簽章驗證與工作選取，[接收器](../../src/adapters/in/line/receive.server.ts) 執行時可呼叫，不反向匯入 Bootstrap。
 
 [驗簽](../../src/infrastructure/integrations/line/messaging/webhook/signed-body.server.ts)須用原始本文，禁止重序列化 JSON。依來源、群組治理及業務政策逐事件驗權。按契約以目的地、`webhookEventId` 等穩定識別處理重送與並發。未知事件依協定處理。
 

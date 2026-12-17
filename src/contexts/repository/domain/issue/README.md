@@ -3,7 +3,7 @@
 [現行架構 · 領域模組的開發基線](../../../../../docs/development/architecture.md#領域模組的開發基線)
 
 - Issue 隸屬於唯一的來源 Repository，穩定 ID 用於跨資源關聯，顯示編號在 Repository 範圍內解讀。Issue 自己管理內容、指派、執行、驗證、關閉及重開。
-- [Issue 關係圖](../../../relationship/domain/relationship/issue-hierarchy.ts)管理端點間的邊。Sub-issue 以 Issue 到 Issue 的拆解關係表達，子項最多一個直接父項。拒絕自連與循環。重掛父項時，父項唯一和圖無環的檢查須與寫入處於同一一致性邊界，涵蓋並行提交。
+- [Issue 關係圖](../../../iam/domain/relationship/issue-hierarchy.ts)管理端點間的邊。Sub-issue 以 Issue 到 Issue 的拆解關係表達，子項最多一個直接父項。拒絕自連與循環。重掛父項時，父項唯一和圖無環的檢查須與寫入處於同一一致性邊界，涵蓋並行提交。
 
 - 工項關係 （跨庫拆解）→ 兩庫至少 Triage；兩庫至少 Triage （新建子項）→ 另需目的庫開立權；兩庫至少 Triage （附加既有子項）→ 跨庫全圖查核。
 - 另需目的庫開立權 → 跨庫全圖查核；跨庫全圖查核 → 唯一直接父項、每父最多 100 個直接子項、最多 8 層；工項關係 （跨庫阻擋）→ 命令端 Triage、對端可讀。
@@ -22,7 +22,7 @@
 - 私有來源移至公開庫？ （是）→ 拒絕；私有來源移至公開庫？ （否）→ 提交前處理因移轉失效的庫內關係；提交前處理因移轉失效的庫內關係 → 保留穩定 ID，目的庫核發編號。
 - 保留穩定 ID，目的庫核發編號 → 重新授權來源，歷史驗收維持原證據。
 
-[Issue 讀取模型](read-model.ts)保留來源工作、留言及時間軸的獨立版次。[視圖](select-issue-view.ts)僅篩選已授權資料；[參與者](../../../relationship/domain/relationship/collaboration.ts)彙整已知作者、現任受派人及留言作者，不提供讀取資格。
+[Issue 讀取模型](read-model.ts)保留來源工作、留言及時間軸的獨立版次。[視圖](select-issue-view.ts)僅篩選已授權資料；[參與者](../../../iam/domain/relationship/collaboration.ts)彙整已知作者、現任受派人及留言作者，不提供讀取資格。
 
 ## 驗收
 

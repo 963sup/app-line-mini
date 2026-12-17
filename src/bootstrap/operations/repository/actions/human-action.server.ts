@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import type { HumanInput } from '../../../../contexts/resource/contracts/index.ts'
 import { manageHuman } from '../../../../contexts/resource/contracts/application.ts'
-import { isOrganizationId } from '../../../../contexts/account/contracts/index.ts'
+import { isOrganizationId } from '../../../../contexts/iam/contracts/index.ts'
 import { humanRecords } from '../../../../infrastructure/persistence/resource/firestore/human.server.ts'
 import { readActivitySession } from '../../../../infrastructure/persistence/repository/firestore/activity.server.ts'
 import {

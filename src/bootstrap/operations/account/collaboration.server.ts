@@ -2,20 +2,20 @@
 import {
   evaluateIssueAchievement,
   joinInvitedMembership,
-} from '../../../contexts/account/contracts/application.ts'
-import type { RepositoryRole } from '../../../contexts/iam/contracts/index.ts'
-import { firestoreOwnership } from '../../../infrastructure/persistence/account/firestore/ownership.server.ts'
-import { markAccountAccessChange } from '../../../infrastructure/persistence/account/firestore/mark-account-access-change.server.ts'
-import {
-  readPublicProfileLabels,
-  searchPublicProfiles,
-} from '../../../infrastructure/persistence/account/firestore/follow.server.ts'
-import { awardIssueBadgeOnce } from '../../../infrastructure/persistence/account/firestore/achievement.server.ts'
-import type { IssueClosed } from '../../../contexts/repository/contracts/index.ts'
+} from '../../../contexts/iam/contracts/application.ts'
 import type {
   AccountOwnershipFacts,
   PublicProfileSummary,
-} from '../../../contexts/account/contracts/index.ts'
+  RepositoryRole,
+} from '../../../contexts/iam/contracts/index.ts'
+import { firestoreOwnership } from '../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
+import { markAccountAccessChange } from '../../../infrastructure/persistence/iam/firestore/mark-account-access-change.server.ts'
+import {
+  readPublicProfileLabels,
+  searchPublicProfiles,
+} from '../../../infrastructure/persistence/iam/firestore/follow.server.ts'
+import { awardIssueBadgeOnce } from '../../../infrastructure/persistence/iam/firestore/achievement.server.ts'
+import type { IssueClosed } from '../../../contexts/repository/contracts/index.ts'
 import { adminFirestore, firestoreTransaction } from '../../../infrastructure/index.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 

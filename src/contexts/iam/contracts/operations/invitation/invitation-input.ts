@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { resourceFieldSchema } from '../../../../../core/resource/input.ts'
-import { isOwnerAccountId } from '../../../../account/contracts/index.ts'
+import { isOwnerAccountId } from '../../account-selection.ts'
 
 export const invitationResourceId = v.pipe(
   resourceFieldSchema,

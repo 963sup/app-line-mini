@@ -1,5 +1,5 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { readAccount } from '../../../../contexts/account/contracts/application.ts'
+import { readAccount } from '../../../../contexts/iam/contracts/application.ts'
 import { accountAccess } from '../../../dependencies/account/directory/read-account.server.ts'
 
 export function readAccountForActor(actor: Principal, input: { accountId?: string }) {

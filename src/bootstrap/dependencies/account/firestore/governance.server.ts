@@ -2,4 +2,4 @@
 export {
   readAccountGovernance,
   governedAccountIds,
-} from '../../../../infrastructure/persistence/account/firestore/governance.server.ts'
+} from '../../../../infrastructure/persistence/iam/firestore/governance.server.ts'

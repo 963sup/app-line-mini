@@ -1,4 +1,4 @@
-import type { AccessInvitation } from '../../../../../relationship/contracts/index.ts'
+import type { AccessInvitation } from '../../../../domain/relationship/invitation.ts'
 import type { InvitationRepositories } from './invitation-repositories.ts'
 import type { TransactionScope } from '../../../../../../core/transaction/scope.ts'
 

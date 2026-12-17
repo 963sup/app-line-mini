@@ -7,10 +7,10 @@ import {
   operateConversation,
   operateGroupSettings,
 } from '../../../../bootstrap/operations/line-messaging/index.server.ts'
-import { conversationInput } from '../../../../contexts/content/contracts/operations/conversation.input.ts'
-import { contract as bindingContract } from '../../../../contexts/account/contracts/operations/group-binding/manage-group-binding.contract.ts'
+import { conversationInput } from '../../../../contexts/repository/contracts/operations/conversation.input.ts'
+import { contract as bindingContract } from '../../../../contexts/iam/contracts/operations/group-binding/manage-group-binding.contract.ts'
 import { manageGroupBindingForActor } from '../../../../bootstrap/operations/account/index.server.ts'
-import { lineBindingInput } from '../../../../contexts/account/contracts/operations/group-binding.input.ts'
+import { lineBindingInput } from '../../../../contexts/iam/contracts/operations/group-binding.input.ts'
 import { expectedActor, publicSearch, resourceFields } from '../../../../core/resource/input.ts'
 import { jsonEndpoint } from '../../../../infrastructure/http/response/json-endpoint.server.ts'
 

@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
-import { resolveLineResource as resolveResource } from '../../../contexts/account/contracts/application.ts'
+import { resolveLineResource as resolveResource } from '../../../contexts/iam/contracts/application.ts'
 import { accountUserExists, readAccountOwnership } from '../account/collaboration.server.ts'
 import { mayManageOwners } from '../iam/account-access.server.ts'
 import { readRepositoryScopeState } from '../repository/collaboration.server.ts'

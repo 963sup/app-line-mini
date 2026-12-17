@@ -24,9 +24,7 @@ void test('純測試與隔離測試分組完整且互斥', () => {
   const integration = list('integration')
   assert.ok(pure.includes('tests/architecture/verification-suites.test.mjs'))
   assert.ok(
-    integration.includes(
-      'src/contexts/account/tests/application/directory/search-resources.test.ts',
-    ),
+    integration.includes('src/contexts/iam/tests/application/directory/search-resources.test.ts'),
   )
   assert.deepEqual([...pure, ...integration].sort(), all)
   assert.deepEqual(list('all'), all)

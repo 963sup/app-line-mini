@@ -300,3 +300,62 @@ void test('scaffold resolves transferred IDs by their registered contract and pr
   assert.equal(readFileSync(rpc, 'utf8'), first)
   assert.equal(readFileSync(file, 'utf8'), source)
 })
+
+void test('transferred contracts reuse the published RPC and HTTP handlers on dry-run', () => {
+  for (const [context, module, operation, id, ...options] of [
+    ['iam', 'addresses', 'list-addresses', 'account.address.list', '--transport=rpc'],
+    [
+      'repository',
+      'digest-subscription',
+      'digest-subscription',
+      'conversation.digestSubscription.read',
+      '--transport=rpc',
+    ],
+    [
+      'iam',
+      'directory',
+      'list-my-accounts',
+      'account.directory.listMine',
+      '--transport=http',
+      '--method=POST',
+      '--path=/api/account/list-my-accounts',
+      '--status=200',
+    ],
+    [
+      'repository',
+      'announcement',
+      'announcement',
+      'content.announcement.read',
+      '--transport=http',
+      '--method=POST',
+      '--path=/api/content/announcements',
+      '--status=200',
+    ],
+  ]) {
+    const result = spawnSync(
+      process.execPath,
+      [
+        resolve('scripts/operation/operation-scaffold.ts'),
+        context,
+        operation,
+        '--module=' + module,
+        '--id=' + id,
+        '--authentication=required',
+        '--dry-run',
+        ...options,
+      ],
+      { encoding: 'utf8' },
+    )
+    assert.equal(result.status, 0, result.stderr)
+    assert.equal(
+      result.stdout.trim(),
+      'reuse src/contexts/' +
+        context +
+        '/contracts/operations/' +
+        module +
+        '/' +
+        operation +
+        '.contract.ts',
+    )
+  }
+})

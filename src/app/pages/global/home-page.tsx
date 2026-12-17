@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import type { ComponentProps, ReactNode } from 'react'
-import type { GlobalResource } from '../../../contexts/account/contracts/client'
+import type { GlobalResource } from '../../../contexts/iam/contracts/client'
 import { AssignedIssues } from '../../widgets/resource-list'
 import { TaskPreview } from '../../features/project/task-preview'
 import { ActivityLayout } from '../../layouts/mini-app/activity-layout'

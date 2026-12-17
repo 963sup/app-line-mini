@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 import { listGlobalResources } from './directory-page.server.ts'
-import type { ResourcePageInput } from '../../../../contexts/account/contracts/application.ts'
+import type { ResourcePageInput } from '../../../../contexts/iam/contracts/application.ts'
 import { readAccountMemberships } from '../collaboration.server.ts'
 import { readProjectList } from '../../project/collaboration.server.ts'
 import {

@@ -6,7 +6,7 @@ import {
 } from '../../../infrastructure/index.server.ts'
 import type { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { repositoryActivityAccess } from '../resource/human/access.server.ts'
-import { readPrivateLineDestination } from '../../../infrastructure/persistence/account/firestore/line-identity.server.ts'
+import { readPrivateLineDestination } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { readActivityEvent } from '../../../infrastructure/persistence/repository/firestore/activity.server.ts'
 import { deliveryOutbox } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import { deliveryRetryKey } from '../../../infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'

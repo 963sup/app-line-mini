@@ -2,13 +2,13 @@
 
 ## 註冊能力與領域操作
 
-1. 在 Account 的群組能力表登記穩定 ID、顯示名稱與資源類型。LINE 指令文字由 [訊息 Adapter](../../../../src/infrastructure/integrations/line/messaging/group/group-command.ts) 解析成來源命令，例如 Repository 的 `GroupCheckInIntent`。資源可用性取自來源狀態及既有領域規則。 [能力登記](../../../../src/contexts/account/domain/group-binding/capabilities.ts) · [設定資源解析](../../../../src/bootstrap/operations/line-messaging/line-resource-scope.server.ts)
+1. 在 Account 的群組能力表登記穩定 ID、顯示名稱與資源類型。LINE 指令文字由 [訊息 Adapter](../../../../src/adapters/in/line/group-command.ts) 解析成來源命令，例如 Repository 的 `GroupCheckInIntent`。資源可用性取自來源狀態及既有領域規則。 [能力登記](../../../../src/contexts/iam/domain/group-binding/capabilities.ts) · [設定資源解析](../../../../src/bootstrap/operations/line-messaging/line-resource-scope.server.ts)
 2. 在 Bootstrap 接上來源授權與 Operation，傳入已驗證的操作者和已解析的資源。來源用例維護狀態轉移及事件。跨域寫入在同一 TransactionScope 完成。 [群組交互操作](../../../../src/bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [Repository 活動](../../../../src/bootstrap/operations/repository/activity.server.ts)
-3. Webhook 經既有簽章驗證後處理有 Bot 標註的群組訊息。交互先核對來源群組綁定及當前授權，再交由來源用例執行。以相同 LINE 事件測試重送，並從來源資料及交互紀錄核對結果。 [Webhook 組裝](../../../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) · [群組事件解析](../../../../src/infrastructure/integrations/line/messaging/group/group-events.ts)
+3. Webhook 經既有簽章驗證後處理有 Bot 標註的群組訊息。交互先核對來源群組綁定及當前授權，再交由來源用例執行。以相同 LINE 事件測試重送，並從來源資料及交互紀錄核對結果。 [Webhook 組裝](../../../../src/bootstrap/operations/line-messaging/line-webhook.server.ts) · [群組事件解析](../../../../src/adapters/in/line/group-events.ts)
 
 ## 組合設定介面
 
-每一組群組 ID 和完整資源範圍只對應一筆[綁定](../../../../src/contexts/account/domain/group-binding/group-binding.ts)。圖示為邏輯關係，能力及生效時間保存在綁定內。
+每一組群組 ID 和完整資源範圍只對應一筆[綁定](../../../../src/contexts/iam/domain/group-binding/group-binding.ts)。圖示為邏輯關係，能力及生效時間保存在綁定內。
 
 <a id="diagram-01"></a>
 
@@ -37,7 +37,7 @@ erDiagram
 
 `POST /api/line/group-notifications` 使用同一個設定入口。資源式請求送出 `resource`、`action`、適用的 `groupId`、`capability` 及 `enabled`。支援 `inspect`、`bind`、`remove`、`set-state`、`set-capability`。`inspect` 回傳各配對的狀態及可啟用能力。原 Repository 通知請求格式仍由此入口讀寫同一份綁定。
 
-[Feature 入口](../../../../src/app/features/interaction/index.ts) · [輸入契約](../../../../src/contexts/account/contracts/operations/group-binding.input.ts) · [HTTP 入口](../../../../src/routes/api/line/group-notifications/route.ts)
+[Feature 入口](../../../../src/app/features/interaction/index.ts) · [輸入契約](../../../../src/contexts/iam/contracts/operations/group-binding.input.ts) · [HTTP 入口](../../../../src/routes/api/line/group-notifications/route.ts)
 
 ## 驗收
 

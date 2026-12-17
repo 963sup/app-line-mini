@@ -33,7 +33,7 @@
 | 擷取來源選取及固定檔案／版次雙欄位去重 | [extraction-sources.ts](extraction-sources.ts) | Resource.Information 具名擷取用例核對來源資格 |
 | 知識草稿、驗證、發布、撤回 | [knowledge-entry.ts](knowledge-entry.ts) | Resource.Information 檢查當前治理資格、證據及歸屬世代，提交變更 |
 
-沿用 [Content 來源契約](../../../content/ports.md)；原檔、集合名稱、Operation ID、引用中的既有 Content 來源標記及授權語意維持相容；集合所有權已移交 Resource。驗證、發布和撤回是不同合法轉移；不能因為已有固定引用就授予讀權。
+沿用 [Content 來源契約](../../../repository/ports.md)；原檔、集合名稱、Operation ID、引用中的既有 Content 來源標記及授權語意維持相容；集合所有權已移交 Resource。驗證、發布和撤回是不同合法轉移；不能因為已有固定引用就授予讀權。
 
 ## 從檔案衍生工項
 

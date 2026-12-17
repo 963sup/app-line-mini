@@ -4,7 +4,7 @@ import {
   parsedResourceInput,
 } from '../../../../../core/resource/input.ts'
 import { parseManageAccessInput } from './manage-access.input.ts'
-import { isOrganizationId } from '../../../../account/contracts/index.ts'
+import { isOrganizationId } from '../../../../iam/contracts/index.ts'
 import { repositoryRoles } from '../../repository-role.ts'
 
 const role = v.picklist(repositoryRoles)

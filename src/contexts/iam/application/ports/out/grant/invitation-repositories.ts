@@ -1,4 +1,4 @@
-import type { RepositoryRole } from '../../../../../relationship/contracts/index.ts'
+import type { RepositoryRole } from '../../../../domain/relationship/role.ts'
 
 export type InvitationRepositories<TScope> = {
   inspectInvitationRepository: (

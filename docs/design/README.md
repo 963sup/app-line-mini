@@ -28,15 +28,15 @@
 | 在 A 工地尚未簽退，抵達 B 時會發生什麼？ | [跨庫案例](../../src/contexts/repository/domain/activity/README.md#spec-活動事實與配對--spec) · [重送對帳](../../src/contexts/repository/domain/activity/README.md#spec-對照案例) · [拒絕原因](../../src/contexts/repository/domain/activity/README.md) · [圍籬邊界](../../src/contexts/repository/domain/geofence/README.md#spec-圍欄政策候選--spec)                  |
 | 移動與休息目前能做什麼？                 | [現行場次與候選轉移](../../src/contexts/repository/domain/activity/README.md#spec-現行場次生命週期) · [操作意圖](../../src/contexts/repository/domain/action/README.md#spec-現行寫入時序) · [工作流程](../../src/contexts/repository/domain/actions/README.md#spec-工作流程與打卡分流--spec)                                                                           |
 | 簽退後的點數怎麼處理？                   | [試算](../../src/contexts/resource/domain/financial/disbursement/README.md#spec) · [核決與執行](../../src/contexts/resource/domain/financial/disbursement/README.md#spec-對照案例) · [預算](../../src/contexts/resource/domain/financial/budget/README.md#spec-對照案例) · [沖銷](../../src/contexts/resource/domain/financial/points/account/README.md#spec-對照案例) |
-| 綁定群組後有哪些操作權？                 | [角色與操作](line/group/interaction.md) · [事件時間](../../src/contexts/account/domain/group-binding/README.md#spec-對照案例) · [授權重驗](../../src/contexts/relationship/domain/relationship/access/README.md#spec-對照案例)                                                                                                                                         |
-| 如何從對話追溯工作？                     | [收回與晚到事件](line/group/message-policy.md#生命週期) · [證據與候選](../../src/contexts/content/domain/conversation/README.md#spec-對照案例) · [工項排程與看板](collaboration/work-planning.md) · [收錄轉正](../../src/contexts/project/domain/project-item/README.md#spec-對照案例)                                                                                 |
+| 綁定群組後有哪些操作權？                 | [角色與操作](line/group/interaction.md) · [事件時間](../../src/contexts/iam/domain/group-binding/README.md#spec-對照案例) · [授權重驗](../../src/contexts/iam/domain/relationship/access/README.md#spec-對照案例)                                                                                                                                         |
+| 如何從對話追溯工作？                     | [收回與晚到事件](line/group/message-policy.md#生命週期) · [證據與候選](../../src/contexts/repository/domain/conversation/README.md#spec-對照案例) · [工項排程與看板](collaboration/work-planning.md) · [收錄轉正](../../src/contexts/project/domain/project-item/README.md#spec-對照案例)                                                                                 |
 | 如何從平台追到交易？                     | [系統](../../README.md) · [入口](../../src/README.md) · [組裝](../../src/bootstrap/README.md#spec-設計決策) · [查詢](repository/insights/ui-spec.md) · [隔離部署](../../src/environments/README.md)                                                                                                                                                                    |
 
 領域模組現況及候選範圍依[唯一 Domain Module Map](../../src/contexts/domain-map.md#domain-module-map)；架構驗收直接核對實際目錄，不再維護手工模組數量圖。
 
 ### 依業務與模組找圖
 
-[Context 入口與七個領域](../../src/contexts/README.md#diagram-overview) · [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map) · [全庫圖表清冊](diagrams/catalog.md)。各來源 README 的總覽連到其章程、模型、Ports 與驗收，不再依圖型複製另一套導航。
+[Context 入口與四個限界上下文](../../src/contexts/README.md#diagram-overview) · [Domain Module Map](../../src/contexts/domain-map.md#domain-module-map) · [全庫圖表清冊](diagrams/catalog.md)。各來源 README 的總覽連到其章程、模型、Ports 與驗收，不再依圖型複製另一套導航。
 
 ### 依來源找圖
 

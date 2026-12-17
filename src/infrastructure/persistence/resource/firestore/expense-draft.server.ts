@@ -1,4 +1,4 @@
-import type { ConfirmedToolLocation } from '../../../../contexts/content/contracts/persistence.ts'
+import type { ConfirmedToolLocation } from '../../../../contexts/repository/contracts/persistence.ts'
 import { readToolValue } from '../../firestore/repository-record.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'

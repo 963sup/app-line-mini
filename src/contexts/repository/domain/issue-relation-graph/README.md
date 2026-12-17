@@ -24,7 +24,7 @@
 
 已有同類邊 A → B → C （新增 C → 已有同類邊 A → B → C）→ 成環：父子與依賴均拒絕；已有同類邊 A → B → C （新增 D → B 作為第二個父節點）→ 父子模式拒絕；已有同類邊 A → B → C （新增 D → B 作為無環依賴）→ 依賴模式允許。
 
-[章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [relations.ts](../../../relationship/domain/relationship/issue-hierarchy.ts) · [相關測試](../../tests/integration/issue/manage-issue-relations.test.ts)
+[章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [relations.ts](../../../iam/domain/relationship/issue-hierarchy.ts) · [相關測試](../../tests/integration/issue/manage-issue-relations.test.ts)
 
 ## 施工順序
 

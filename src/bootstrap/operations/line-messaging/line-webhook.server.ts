@@ -1,17 +1,14 @@
 import { handleTrial } from './line-review.server.ts'
 import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
 import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid.ts'
-import { deliverConversationResponse } from '../../../contexts/content/contracts/application.ts'
+import { deliverConversationResponse } from '../../../contexts/repository/contracts/application.ts'
 import { deliveryOutbox } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import { deliverConversationSummary } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
-import { conversationEvents } from '../../../infrastructure/integrations/line/messaging/group/conversation-event.ts'
+import { conversationEvents } from '../../../adapters/in/line/conversation-event.ts'
 import { collectConversationEvents, summarizeLineConversation } from './line-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
-import {
-  handleGroupEvents,
-  identifyGroupCommand,
-} from '../../../infrastructure/integrations/line/messaging/group/group-events.ts'
+import { handleGroupEvents, identifyGroupCommand } from '../../../adapters/in/line/group-events.ts'
 import { identifyLineGroup, leaveLineGroup } from '../account/line-group-bindings.server.ts'
 import {
   acknowledgeRead,
@@ -25,7 +22,7 @@ import {
   handleRegistration,
   lineAccountRegistration,
 } from '../line-identity/line-account-registration.server.ts'
-import { receive } from '../../../infrastructure/integrations/line/messaging/webhook/receive.server.ts'
+import { receive } from './receive.server.ts'
 import { messagingChannelSecret } from '../../../infrastructure/integrations/line/messaging/config.server.ts'
 import { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { openInbox } from '../../../infrastructure/integrations/line/messaging/inbox/inbox.server.ts'

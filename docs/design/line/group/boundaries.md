@@ -2,7 +2,7 @@
 
 Account 管理群組綁定，Content 管理對話證據，Repository Activity 管理打卡。群組收集與命令解析共查有效綁定，渠道能力不授予收集權。
 
-責任依[章程](../../../../src/contexts/content/CONTEXT.md)、[模型](../../../../src/contexts/content/model.md)及 [Domain Map](../../../../src/contexts/domain-map.md) RG-01 至 RG-08。法則界定驗收，授權依來源契約。
+責任依[章程](../../../../src/contexts/repository/CONTEXT.md)、[模型](../../../../src/contexts/repository/model.md)及 [Domain Map](../../../../src/contexts/domain-map.md) RG-01 至 RG-08。法則界定驗收，授權依來源契約。
 
 ## 模組與串接
 
@@ -29,7 +29,7 @@ flowchart TD
 
 [群組交互交易](interaction.md) · [來源政策](message-policy.md) · [對話交易](../conversation/architecture.md) · [Repository 通知](../../../../src/contexts/repository/CONTEXT.md)。群組通知與對話私訊摘要各守原契約。
 
-**已接線的待辦移交**。政策審核者[確認待辦候選](../../../../src/contexts/content/application/commands/conversation/prepare-conversation-operation.ts)時，Conversation 核對版本及證據，經 [Bootstrap](../../../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts) 呼叫 Project 具名操作。Project 裁定任務採納，與對話確認同交易。新增類型須核定兩端契約。
+**已接線的待辦移交**。政策審核者[確認待辦候選](../../../../src/contexts/repository/application/commands/conversation/prepare-conversation-operation.ts)時，Conversation 核對版本及證據，經 [Bootstrap](../../../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts) 呼叫 Project 具名操作。Project 裁定任務採納，與對話確認同交易。新增類型須核定兩端契約。
 
 ## 八項公理的適用方式
 
@@ -50,7 +50,7 @@ flowchart TD
 
 ### B — 綁定生命週期（P0）
 
-依[綁定模型](../../../../src/contexts/account/domain/group-binding/group-binding.ts)與[時間案例](../../../../src/contexts/account/tests/domain/group-binding/group-time.test.ts)。
+依[綁定模型](../../../../src/contexts/iam/domain/group-binding/group-binding.ts)與[時間案例](../../../../src/contexts/iam/tests/domain/group-binding/group-time.test.ts)。
 
 - B01 停用或離群後，延遲事件無法使用原綁定新增操作。
 - B02 移轉給另一 Owner 後，舊配對失效。
@@ -61,7 +61,7 @@ flowchart TD
 
 ### I — 渠道能力與交互（P0）
 
-依[能力窗口](../../../../src/contexts/account/domain/group-binding/active-line-capability.ts)與[群組驗收](../../../../tests/integration/line-group-interaction.test.ts)。
+依[能力窗口](../../../../src/contexts/iam/domain/group-binding/active-line-capability.ts)與[群組驗收](../../../../tests/integration/line-group-interaction.test.ts)。
 
 - I01 缺少所需能力時拒絕。
 - I02 事件時間需同時達到綁定及能力生效點。兩者交換先後測試，較晚者前一毫秒拒絕，等值通過時間查核。
@@ -84,7 +84,7 @@ flowchart TD
 
 ### D — 候選決策（P0）
 
-依[審核函式](../../../../src/contexts/content/domain/conversation/review-candidates.ts)。固定同一候選，分別改變政策、修訂及證據。
+依[審核函式](../../../../src/contexts/repository/domain/conversation/review-candidates.ts)。固定同一候選，分別改變政策、修訂及證據。
 
 - D01 在政策、版本、證據與權限仍有效時，重送同一終態回傳成功，無第二次寫入。
 - D02 同一合格審核者對同版本待辦候選並發確認與拒絕，至多一個終態成立，另一方衝突。重讀候選與 Project 任務，確認成功後重送只保留一筆任務，拒絕先成立則不建立任務。非政策指定者不得改變決策。
@@ -96,7 +96,7 @@ flowchart TD
 
 ### G — 摘要與派送（P1）
 
-依[摘要選取](../../../../src/contexts/content/domain/daily-digest/digest-items.ts)與[政策及投遞契約](../conversation/architecture.md)。
+依[摘要選取](../../../../src/contexts/repository/domain/daily-digest/digest-items.ts)與[政策及投遞契約](../conversation/architecture.md)。
 
 - G01 依政策 ID 與 UTC 時段辨認排程工作，原子推進游標。訂閱版本另供資格檢查，不能據換版重建同槽工作。
 - G02 取消、撤權或租約失效在派送前查核時可見，阻止尚未送出的工作。
@@ -114,13 +114,13 @@ flowchart TD
 | 接入平台與取得授權      | 無具體用例不新增連接管理、通用分派或平台模組。候選移交不登記為現行直接依賴。                                        |
 | 既有結果與現行資格      | 已提交效果保持唯一，重讀及新效果依現行資格。D01 不能覆蓋 D05、D06，I04 不能覆蓋 B01。                               |
 
-[群組綁定](../../../../src/contexts/account/contracts/operations/group-binding/manage-group-binding.contract.ts)與[摘要訂閱](../../../../src/contexts/content/contracts/operations/digest-subscription/digest-subscription.contract.ts)保留八個既有操作 ID。新操作依來源使用 `account` 或 `content` 前綴。HTTP 路徑、Webhook、集合與文件鍵、政策世代、綁定修訂及事件識別維持原契約，不需資料搬遷或雙寫。
+[群組綁定](../../../../src/contexts/iam/contracts/operations/group-binding/manage-group-binding.contract.ts)與[摘要訂閱](../../../../src/contexts/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts)保留八個既有操作 ID。新操作依來源使用 `account` 或 `content` 前綴。HTTP 路徑、Webhook、集合與文件鍵、政策世代、綁定修訂及事件識別維持原契約，不需資料搬遷或雙寫。
 
 變更時依[現行架構](../../../development/architecture.md)核對消費者與來源責任，以獨立模型和故障注入檢查規則。交易、並發、重送及拒絕後重讀使用 Emulator，真實平台送達另驗。
 
 ## 根集合與移交條件
 
-[Account 登記](../../../../src/contexts/account/firestore-collections.json)、[Content 登記](../../../../src/contexts/content/firestore-collections.json)與 [Repository 登記](../../../../src/contexts/repository/firestore-collections.json)各自對應唯一寫入方。移交不變更集合、文件 ID 或 HTTP 契約。
+[Account 登記](../../../../src/contexts/iam/firestore-collections.json)、[Content 登記](../../../../src/contexts/repository/firestore-collections.json)與 [Repository 登記](../../../../src/contexts/repository/firestore-collections.json)各自對應唯一寫入方。移交不變更集合、文件 ID 或 HTTP 契約。
 
 | 集合                                               | 目前責任               | 移交或回歸驗收                                                                     |
 | -------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------- |

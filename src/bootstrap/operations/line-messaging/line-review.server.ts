@@ -1,9 +1,9 @@
-import { reviewTrial } from '../../../contexts/account/contracts/application.ts'
+import { reviewTrial } from '../../../contexts/iam/contracts/application.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
 import { firebaseServerEnvironment } from '../../../infrastructure/integrations/firebase-admin/environment.server.ts'
 import type { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
-import { trialStore } from '../../../infrastructure/persistence/account/firestore/review-trial.server.ts'
+import { trialStore } from '../../../infrastructure/persistence/iam/firestore/review-trial.server.ts'
 import {
   trialEvent,
   trialPush,
@@ -12,7 +12,7 @@ import {
 import { stageScopedPush } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import { deliveryRetryKey } from '../../../infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
 import { verifyRuntimeBotDestination } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
-import type { WebhookBatch } from '../../../infrastructure/integrations/line/messaging/webhook/payload.ts'
+import type { WebhookBatch } from '../../../adapters/in/line/payload.ts'
 
 function configuration() {
   const owner = serverEnv('LINE_DEV_REVIEW_OWNER')

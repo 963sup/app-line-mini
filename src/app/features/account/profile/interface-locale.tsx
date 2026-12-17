@@ -9,7 +9,7 @@ import {
   DropdownMenuSubTrigger,
 } from '@/shadcn/components/ui/dropdown-menu'
 import { useMutation } from '@tanstack/react-query'
-import type { InterfaceLocale, InterfaceLocaleCommand } from '@/contexts/account/contracts/client'
+import type { InterfaceLocale, InterfaceLocaleCommand } from '@/contexts/iam/contracts/client'
 import { chooseLocale } from '@/app/i18n/locale'
 
 /**

@@ -1,6 +1,6 @@
 # Human · 人力領域模型
 
-人力資源是特定作業可配置的人員能力與時段。人員使用既有 Account 身分；名冊歸 [Account](../../../account/CONTEXT.md)，當前操作資格由 [IAM](../../../iam/CONTEXT.md)判定。
+人力資源是特定作業可配置的人員能力與時段。人員使用既有 Account 身分；名冊歸 [Account](../../../iam/CONTEXT.md)，當前操作資格由 [IAM](../../../iam/CONTEXT.md)判定。
 
 | 領域概念 | 業務事實 |
 | --- | --- |

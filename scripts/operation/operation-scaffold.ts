@@ -17,6 +17,7 @@ import { parseArgs } from 'node:util'
 import {
   inspectOperationWiring,
   isNewOperationId,
+  operationTransport,
   property,
   readOperationContracts,
   syntax,
@@ -81,12 +82,23 @@ const contract = resolve(
   businessModule,
   operation + '.contract.ts',
 )
-const rpc = resolve(root, 'routes/functions', context, businessModule, operation + '.functions.ts')
+const transport = owned ? operationTransport(owned.file) : context
+const rpc = resolve(
+  root,
+  'routes/functions',
+  transport,
+  businessModule,
+  operation + '.functions.ts',
+)
 const handler = resolve(
   root,
   'routes/api/handlers',
-  context,
-  businessModule,
+  transport,
+  // The published announcement handler predates per-module directories.
+  owned?.file ===
+    'src/contexts/repository/contracts/operations/announcement/announcement.contract.ts'
+    ? ''
+    : businessModule,
   operation + '.http.server.ts',
 )
 const test = resolve(contextDir, 'tests/contracts', businessModule, operation + '.test.ts')

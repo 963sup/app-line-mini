@@ -24,8 +24,8 @@ import {
   isSearchKind,
   searchKinds,
   searchTermLimit,
-} from '../../../../contexts/account/contracts/client'
-import type { SearchHit } from '../../../../contexts/account/contracts/client'
+} from '../../../../contexts/iam/contracts/client'
+import type { SearchHit } from '../../../../contexts/iam/contracts/client'
 
 type SearchSettings = { term: string; sort: SearchSort; kind?: SearchHit['kind'] }
 type SavedSearch = SearchSettings & { id: string; name: string }

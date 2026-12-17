@@ -1,4 +1,4 @@
-import { firestoreOwnership } from '../../../../infrastructure/persistence/account/firestore/ownership.server.ts'
+import { firestoreOwnership } from '../../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { hasOwnedProjects } from '../../project/collaboration.server.ts'
 import { hasOwnedRepositories } from '../../repository/collaboration.server.ts'

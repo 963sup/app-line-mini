@@ -1,6 +1,7 @@
 [
   "automationFollowUpRuns",
   "commentReactions",
+  "contentAnnouncements",
   "contractRevisions",
   "contracts",
   "discussionCategories",
@@ -17,6 +18,8 @@
   "issues",
   "labelAssignments",
   "labels",
+  "lineConversationRevocations",
+  "lineConversations",
   "lineGroupInteractions",
   "milestoneNumbers",
   "milestones",
@@ -39,6 +42,7 @@
   "repositoryWorkflowQueue",
   "repositoryWorkflowReceipts",
   "scheduleAppointments",
+  "scheduleCalendarEntries",
   "wikiPages",
   "wikiSlugs"
 ]

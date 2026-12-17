@@ -3,7 +3,7 @@ import {
   resourceFieldSchema as id,
   parsedResourceInput,
 } from '../../../../../core/resource/input.ts'
-import { isOwnerAccountId } from '../../../../account/contracts/index.ts'
+import { isOwnerAccountId } from '../../account-selection.ts'
 import { parseChangeOwnerEligibilityInput } from './change-owner-eligibility.input.ts'
 
 const scope = {

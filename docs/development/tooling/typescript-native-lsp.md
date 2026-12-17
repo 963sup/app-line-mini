@@ -172,7 +172,7 @@ flowchart TD
 
 ```sh
 pnpm i18n:compile
-pnpm refactor:rename src/contexts/content/domain/daily-digest/digest-items.ts dueDigestItems selectDigestItems
+pnpm refactor:rename src/contexts/repository/domain/daily-digest/digest-items.ts dueDigestItems selectDigestItems
 ```
 
 <a id="diagram-02"></a>

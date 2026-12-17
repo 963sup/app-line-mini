@@ -1,6 +1,6 @@
 # Repository
 
-核心子域「業務資源管理」。
+Repository 涵蓋業務資源管理及[內容治理](#content)。庫內工作與對話共用來源識別、讀權和歸屬世代。公告、群聊證據、已確認事項與摘要各守自己的版本與狀態，採納仍由目的用例決定。
 
 Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事件；Resource.Information 持有庫內檔案與固定版次 （證據來源）→ Repository 持有 Issue 證據引用與來源庫授權；庫內工作、活動及已成立事件 → Project 依自身用例採用；庫內工作、活動及已成立事件 → Repository 收件匣依自身用例採用。
 
@@ -146,7 +146,7 @@ Repository Contributor 依可讀來源庫內 Issue 的 createdBy 與成果數量
 
 Profile Contribution Graph 依相同來源的建立日期統計。具名存取管理的 collaborators 清單由 IAM 對目前 Owner、組織成員及直接授權帳戶的有效讀權推導。上述查詢均不保存名單或統計副本。
 
-Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派事件使用 actorId，歷史指派缺少操作者時不以接收者代填。活動事件只對目前 Owner 範圍內有活動讀權的查閱者生效。Issue 詳情則由來源 Issue 的作者、目前指派與留言作者推導 Participants。[Repository 查詢](application/queries/repository/list-participants.ts) · [Issue 查詢](../relationship/domain/relationship/collaboration.ts)
+Repository Participants 可在 Pulse 所選期間查閱。Issue 關閉與指派事件使用 actorId，歷史指派缺少操作者時不以接收者代填。活動事件只對目前 Owner 範圍內有活動讀權的查閱者生效。Issue 詳情則由來源 Issue 的作者、目前指派與留言作者推導 Participants。[Repository 查詢](application/queries/repository/list-participants.ts) · [Issue 查詢](../iam/domain/relationship/collaboration.ts)
 
 個人及組織庫共用同一 Repository ID、定位與生命週期。直接角色與團隊角色由庫文件保存。IAM 以授權時的組織及 Repository 快照決定能力。直接摘要讀者、公開摘要及業務成果各自具備獨立的可見性規則。
 
@@ -166,7 +166,7 @@ Participants 由可見活動或 Issue 的作者、指派、留言推導，不持
 
 Actions 的手動觸發、重跑與取消須先有核定的 Workflow 與執行權限。現行讀取範圍及後續啟用條件見 [Repository Actions 領域契約](domain/actions/README.md)。
 
-Repository 的 Issue 持有證據關係。固定檔案版次由 [Content File](../resource/domain/information/file/README.md) 驗證。
+Repository 的 Issue 持有證據關係。固定檔案版次由 [Resource.Information File](../resource/domain/information/file/README.md) 驗證。
 
 [洞察（Pulse）領域契約](domain/pulse/README.md)
 
@@ -194,7 +194,7 @@ Repository Insights 的統計圖表使用已授權的既有版本、議題事件
 
 | 契約         | 實作邊界                                                                                                                                                                                                                                                  | 尚待決策／限制                                                                                                                                                                                            |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RG-05        | 刪除前同一交易檢查來源保留事實；Content 的公告（含撤回）、File、Revision，Finance 的費用、預算、撥付，以及歷史行程與對話日期紀錄均阻止空庫刪除。不刪除來源歷史。Actions Run 即使沒有版本狀態也阻止刪除。                                                  | 不從既有資料推定清除或更正授權；歷史孤立資料另行對帳，不回填。                                                                                                                                            |
+| RG-05        | 刪除前同一交易檢查來源保留事實；Content 的公告（含撤回）、Resource.Information 的 File、Revision，Finance 的費用、預算、撥付，以及歷史行程與對話日期紀錄均阻止空庫刪除。不刪除來源歷史。Actions Run 即使沒有版本狀態也阻止刪除。                          | 不從既有資料推定清除或更正授權；歷史孤立資料另行對帳，不回填。                                                                                                                                            |
 | RG-05、RG-06 | 未配對簽到不阻止封存或移轉。封存維持唯讀，解除封存後同世代、仍具資格的本人可簽退。移轉不改寫簽到、簽退或位置，舊世代指標不再可配對；其他合資格儲存庫或新世代的合法簽到可替換失效指標，保留原紀錄。新場次及收據固定當前歸屬世代；MINI App 命令帶預期世代。 | 即時撤權不變；失去資格不得操作或查閱來源。未配對可保留為歷史，不新增異常結案或補登政策。                                                                                                                  |
 | RG-06        | 單一 governanceVersion 保護名稱、描述、地址、封存／解除、移轉及刪除的競爭；不存在欄位時為 0。新正式設定表單固定開啟時的版本；交易仍核對當前資格及來源。授權、可見性、版本內容及歸屬世代各維持其既有獨立規則。                                             | 舊 API 未帶 expectedVersion 仍維持原契約，無法辨識其畫面過期；強制所有呼叫者帶版本需另行相容決策。                                                                                                        |
 | RG-07        | 帶 requestId 的建立交易以 Actor + requestId 定位收據，內容摘要固定 Owner 與正規化名稱；收據、名稱保留與容器一起提交。相同意圖及原歸屬且仍有管理權時返回現行 ID／名稱；不同內容、撤權、刪除或移轉（含移回）拒絕。收據在刪除後保留，防止復活。              | 未帶 requestId 時不建立收據，也不追認同一意圖，同名重送若名稱仍被占用則回傳 `conflict`；表單在同一開啟期間以同名重試沿用 ID，不保證跨重新載入。收據不授權、不保存明文姓名或名稱，也不設可導致復活的 TTL。 |
@@ -210,7 +210,7 @@ Repository Insights 的統計圖表使用已授權的既有版本、議題事件
 
 ### 容器依賴、首次 Push 與空庫刪除
 
-依賴分流：Issue、Discussion、Wiki、有效 Label／Milestone、活動歷史與已使用版本保留；知識條目的固定證據由 Content 保留；跨庫後續工作已成立的兩端 Issue 由各自來源保留。Project 導覽及 Repository 收件匣訂閱沿既有具名來源操作解除；Content／Conversation 沿既有來源存在性、歸屬世代、權限及政策期限失效，不以刪庫權限清除其事實。Finance 的移轉及歷史預算仍依原來源契約，不由 Repository 更改金額、返還或核銷。上述相依性推論適用合法寫入資料，不保證既有異常孤兒資料完整性。
+依賴分流：Issue、Discussion、Wiki、有效 Label／Milestone、活動歷史與已使用版本保留；知識條目的固定證據由 Resource.Information 保留；跨庫後續工作已成立的兩端 Issue 由各自來源保留。Project 導覽及 Repository 收件匣訂閱沿既有具名來源操作解除；Content／Conversation 沿既有來源存在性、歸屬世代、權限及政策期限失效，不以刪庫權限清除其事實。Finance 的移轉及歷史預算仍依原來源契約，不由 Repository 更改金額、返還或核銷。上述相依性推論適用合法寫入資料，不保證既有異常孤兒資料完整性。
 
 一般庫、Fork 與 Template 依領域層的 `RepositoryCreation` 計畫，由同一建立入口原子保存容器、名稱保留及版本狀態。只有一般新庫從一個未提交的 `main` 開始，HEAD 為 null，提交數為零。建立收據依 RG-07 處理。Fork 保留來源分支的可達歷史；Template 以選定的預設分支快照建立獨立的 Root Commit。
 
@@ -307,3 +307,65 @@ Issue 關閉的群組通知只派給明確綁定、公開且未封存的來源�
 ## 定位與活動的演進範圍
 
 Location 提供庫位置與圍籬設定，Human 判定簽到、簽退、圍籬及配對，Activity 保存結果。原 Repository.Geofence 拆分提案未啟用。單數 Action 仍是候選意圖模型，Actions 保留自動化。[Human](../resource/README.md#spec-第一版操作政策)獨立記錄移動與休息，不推算出勤義務、薪資或給付。見 [階段條件](README.md#plan-定位與活動分期)。
+
+## Content
+
+- 本文的 Content 指 Repository 內的公告、群聊、確認事項與摘要模組。Content 持有公告與群聊證據；Resource.Information 持有固定檔案版次。
+- Resource.Information 持有知識條目；固定檔案版次 （提供證據）→ 知識條目；知識條目 → 保存驗證與發布決定。
+
+[知識條目](#知識條目)
+
+Tools 的協作公告直接使用 Repository Discussion 的公告分類及版本化操作；Content 的獨立發布公告仍保有個人收件匣、來源引用、版次與撤回契約。未核定歷史資料移交，不自動將既有 Content Announcement 轉為 Discussion。
+現行子域「受治理的內容資產」，首批承擔獨立文字公告的發布與撤回。來源 Repository 的個人本人或組織直接 Owner 具有發布與撤回資格。具來源完整讀權的 Actor 可讀已發布公告。
+
+個人收件匣集合帳戶目錄與直接授權的來源公告，逐來源重查完整讀權及歸屬世代。Account 依 User、來源及當前版次保存已讀。個人核銷收據由 Resource.Information 固定版次，與 Financial 草稿參照在同一交易提交。
+
+庫內原檔及其固定版本由 Resource.Information 的 [file 模組](../resource/domain/information/file/README.md) 持有，透過來源 Repository 每次重查資格。Wiki、Discussion 與 Account Gist 由各來源持有。群聊公告依對話來源與審核版次驗證。
+
+[模型](model.md) · [Port](ports.md) · [集合清冊](firestore-collections.json) · [職責移交](../responsibility-transfer.md)
+
+[公告集合查詢契約](ports.md#公告集合查詢)。
+
+儲存庫 Owner 明示授權並告知後，有效群組政策中的新 LINE 附件可匯入庫內 File。原始下載與發布前重驗來源及綁定；已提交檔案依 Resource.Information 與儲存庫權限查閱。[啟用方式](../../../docs/development/integrations/line/conversation.md#群組文字與已確認事項)
+
+### 擴展與生效條件
+
+獨立跨用途保管須先確認用途、保管方、來源許可、版次引用、讀者、保存期限、保留承諾及清除權；衍生物回指來源與版次，撤權即停止揭露。新增保存承諾與開始清除須在同一資產邊界競爭。公告的擴展發布角色、審核、置頂及期限另依具名需求核定；不得從現有公告或附件解析權推導一般保管權。
+
+庫內 File 移交後沿用 files、fileRevisions 集合、文件識別、物件路徑、資料形狀、固定引用與下載協定；維持單一寫入實作。跨域消費透過 Resource.Information 具名入口，在適用交易內查核固定版次與來源授權。
+
+### 從檔案衍生工項
+
+詳見 [Resource 權威規則](../resource/domain/information/model.md#從檔案衍生工項)。
+
+### 群聊與證據
+
+核心子域「對話理解與證據把關」。對話模組擁有政策、有效群聊來源與解析、候選、人工決定、已確認事項及完成時間、摘要訂閱與游標。群組作者提供證據，政策管理者核准用途，審核者判定候選，有資格的讀者查閱當前有效來源。[Account](../iam/CONTEXT.md#渠道綁定與交互)提供群組綁定、Bot 在席與資源世代；LINE 與 OpenAI 提供技術接入。[模組](model.md) · [Port](ports.md)
+
+群組訊息治理以對話模組的收集政策及用途授權為準。手動啟用後，對話模組可收集有限的授權文字、產生摘要並以私訊交付。 [群組訊息治理](../../../docs/design/line/group/message-policy.md)
+
+對話模組是現有及舊世代快照的唯一寫入方。開啟自然語言抽取的群聊維護候選、支持來源與審核決定。每次確認重新核對目前的政策、操作者、修訂與支持來源；無法查證的候選不得確認或列入 Tools。Notifications 畫面接入對話模組的人工決策，Tools 合併已確認來源與目的域資源。詳見[一般訊息候選的交易邊界](../../../docs/design/line/conversation/architecture.md#一般訊息的候選與人工決策)。
+
+對話模組以獨立授權處理圖片、短檔與語音。解析後的文字與一般訊息共同支持候選，解析結果僅在來源仍有效時原子提交。[來源交易與保存](../../../docs/design/line/conversation/architecture.md#媒體來源的交易與保存) · [跨來源驗收](../../../tests/e2e/line-group-notifications.spec.ts)
+
+政策管理者可在同一世代恢復未完成的來源處理。媒體問答需另授權，回答在現行政策與來源版本核對後交付。[對照清單與驗收](../../../docs/design/line/conversation/architecture.md#能力採用邊界)
+
+每個群組政策可授權管理者訂閱每日私訊。對話模組界定可引用的文字窗口，提交時依群組政策時區與目的域當前未結狀態選取摘要項目，派送工作保存定位及請求指紋，詳見[每日摘要與未結提醒](../../../docs/design/line/conversation/architecture.md#每日摘要與未結提醒)。
+
+停用針對查詢回傳的政策世代。新綁定只可接替已失效的舊政策。Tools 與提醒依各筆正式事項的來源決定可見性；其他來源等待處理不影響已確認事項。
+
+撤銷政策時，以政策 ID 唯一記錄操作者、提交時間及結果；來源快照同時刪除。來源的解析失敗依可恢復性個別處理，詳見[操作與驗收](../../../docs/development/integrations/line/conversation.md#診斷與重送)。
+
+每日摘要訂閱僅由收集政策管理者讀取、啟用及取消。變更綁定政策識別與訂閱版本；緊接一次相同變更的重送可成功，其他過時請求保留原狀。[用例](application/commands/conversation/prepare-conversation-operation.ts) · [決策驗收](tests/domain/conversation/digest-subscription.test.ts)
+
+對話模組的確認成立對話判斷。Repository 的 Issue、Finance 的核銷及知識條目的發布，各由目的端按自己的身分與不變量提交。Notifications 提供審核畫面，技術派送結果由 LINE 交付記錄保存。[Domain Map](../domain-map.md) · [移交映射](../responsibility-transfer.md)
+
+可以開始或繼續收集的範圍為具管理資格、在席已綁定且未封存的組織 Repository。外部附件呼叫沿用原政策及實際來源版本。[收集範圍](application/queries/conversation/permits-conversation-policy.ts)
+
+### 對話日期與提醒
+
+僅處理已確認的對話來源。沿用原有 scheduleCalendarEntries 文件鍵及歸屬世代，拒絕讀寫無對話來源的舊資料。行程可待定日期，提醒需要有效日期。取消或完成後禁止改期。獨立行程、獨立提醒及正式時段 API 已移除，歷史資料保留並繼續阻止空庫刪除。
+
+### 知識條目
+
+詳見 [Resource 權威規則](../resource/domain/information/model.md#知識條目)。

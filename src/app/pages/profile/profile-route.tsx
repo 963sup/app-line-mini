@@ -1,5 +1,5 @@
 import { Outlet, createFileRoute, redirect } from '@tanstack/react-router'
-import { isAccountId } from '../../../contexts/account/contracts/client'
+import { isAccountId } from '../../../contexts/iam/contracts/client'
 
 export const Route = createFileRoute('/_mini-app/profile')({
   validateSearch: (

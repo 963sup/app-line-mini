@@ -6,11 +6,11 @@ import {
   isPublishedAnnouncement,
   manageAnnouncement,
   readAnnouncementFeed,
-} from '../../../contexts/content/contracts/application.ts'
+} from '../../../contexts/repository/contracts/application.ts'
 import type {
   AnnouncementCommand,
   AnnouncementReference,
-} from '../../../contexts/content/contracts/application.ts'
+} from '../../../contexts/repository/contracts/application.ts'
 import {
   adminFirestore,
   firestoreTransaction,
@@ -21,8 +21,8 @@ import {
   announcementStore,
   listNativeAnnouncements,
   readNativeAnnouncements,
-} from '../../../infrastructure/persistence/content/firestore/announcement.server.ts'
-import { markVisibleAnnouncementRead } from '../../../contexts/account/contracts/application.ts'
+} from '../../../infrastructure/persistence/repository/firestore/announcement.server.ts'
+import { markVisibleAnnouncementRead } from '../../../contexts/iam/contracts/application.ts'
 import {
   announcementReadReceipt,
   readAnnouncementReceipts,

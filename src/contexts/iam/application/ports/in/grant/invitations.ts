@@ -1,7 +1,5 @@
-import type {
-  InvitationTarget,
-  RepositoryRole,
-} from '../../../../../relationship/contracts/index.ts'
+import type { InvitationTarget } from '../../../../domain/relationship/invitation.ts'
+import type { RepositoryRole } from '../../../../domain/relationship/role.ts'
 
 /** A link names exactly one repository. Named invitations may also grant account membership. */
 export type InvitationCommand =

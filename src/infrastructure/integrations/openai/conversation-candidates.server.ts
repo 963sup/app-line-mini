@@ -1,7 +1,7 @@
 import { utcDayKey } from '../../../core/time/calendar-day.ts'
 import * as v from 'valibot'
-import type { CandidateProvider } from '../../../contexts/content/contracts/index.ts'
-import { candidateChangeSchema } from '../../../contexts/content/contracts/index.ts'
+import type { CandidateProvider } from '../../../contexts/repository/contracts/index.ts'
+import { candidateChangeSchema } from '../../../contexts/repository/contracts/index.ts'
 import { structuredResponse } from './structured-response.server.ts'
 
 const nullable = { type: ['string', 'null'] }

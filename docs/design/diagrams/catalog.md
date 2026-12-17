@@ -6,9 +6,9 @@
 
 內嵌圖以文件路徑及固定錨點識別，獨立 .mmd 以檔案路徑識別；PNG 和 Mermaid Chart 是衍生視圖。修改圖源後執行 pnpm docs:diagrams，驗收由 pnpm check:architecture 核對。
 
-指定程式路徑：37 張 README 總覽；其子文件只保留規則、規格、來源連結及驗收。
+指定程式路徑：34 張 README 總覽；其子文件只保留規則、規格、來源連結及驗收。
 
-共 147 張圖（144 張內嵌、3 張獨立圖源）。
+共 144 張圖（141 張內嵌、3 張獨立圖源）。
 
 | 圖源 | 來源文件／脈絡 | 所屬章節 | 圖型 |
 | --- | --- | --- | --- |
@@ -128,11 +128,8 @@
 | [diagram-overview](../../../src/bootstrap/events/README.md#diagram-overview) | [src/bootstrap/events/README.md](../../../src/bootstrap/events/README.md) | 路徑責任總覽 | flowchart |
 | [diagram-overview](../../../src/bootstrap/operations/README.md#diagram-overview) | [src/bootstrap/operations/README.md](../../../src/bootstrap/operations/README.md) | 路徑責任總覽 | flowchart |
 | [diagram-overview](../../../src/contexts/README.md#diagram-overview) | [src/contexts/README.md](../../../src/contexts/README.md) | 路徑責任總覽 | flowchart |
-| [diagram-overview](../../../src/contexts/account/README.md#diagram-overview) | [src/contexts/account/README.md](../../../src/contexts/account/README.md) | 路徑責任總覽 | flowchart |
-| [diagram-overview](../../../src/contexts/content/README.md#diagram-overview) | [src/contexts/content/README.md](../../../src/contexts/content/README.md) | 路徑責任總覽 | flowchart |
 | [diagram-overview](../../../src/contexts/iam/README.md#diagram-overview) | [src/contexts/iam/README.md](../../../src/contexts/iam/README.md) | 路徑責任總覽 | flowchart |
 | [diagram-overview](../../../src/contexts/project/README.md#diagram-overview) | [src/contexts/project/README.md](../../../src/contexts/project/README.md) | 路徑責任總覽 | flowchart |
-| [diagram-overview](../../../src/contexts/relationship/README.md#diagram-overview) | [src/contexts/relationship/README.md](../../../src/contexts/relationship/README.md) | 關係模型與來源責任 | flowchart |
 | [diagram-overview](../../../src/contexts/repository/README.md#diagram-overview) | [src/contexts/repository/README.md](../../../src/contexts/repository/README.md) | 路徑責任總覽 | flowchart |
 | [diagram-overview](../../../src/contexts/resource/README.md#diagram-overview) | [src/contexts/resource/README.md](../../../src/contexts/resource/README.md) | 路徑責任總覽 | flowchart |
 | [diagram-overview](../../../src/core/README.md#diagram-overview) | [src/core/README.md](../../../src/core/README.md) | 路徑責任總覽 | flowchart |

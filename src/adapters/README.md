@@ -2,7 +2,7 @@
 
 ## 依誰發起操作分流
 
-目前先建立責任邊界。現行入口見 [Routes](../routes/README.md)，平台與儲存實作見 [Infrastructure](../infrastructure/README.md)。下圖表示目標呼叫方向。
+[Routes](../routes/README.md) 接收請求，[Bootstrap](../bootstrap/README.md) 注入依賴。下圖表示業務操作的目標呼叫方向。平台 SDK、原生交易及現行持久化仍由 [Infrastructure](../infrastructure/README.md) 封裝。
 
 <a id="diagram-overview"></a>
 
@@ -17,6 +17,9 @@ flowchart LR
     Need --> Delivery["out/messaging · 可靠派送"]
 ```
 
-[Bootstrap](../bootstrap/README.md) 注入依賴。以群組綁定為例，入站提供已驗證的事件與身分，Account 維護綁定事實，資源來源判定授權。出站依契約保存結果與派送。
+## 已接線的入口
+
+- [LINE 接收器](in/line/receive.server.ts) 由[組裝根](../bootstrap/operations/line-messaging/receive.server.ts)注入原始本文驗簽與工作選取。先記錄 Bot 離群，再接受工作。標註過濾適用於[群組命令](in/line/group-events.ts)，[對話來源](in/line/conversation-event.ts)取用已驗簽的原事件。IAM.Account 維護綁定事實，資源來源判定授權。
+- [Telegram 入站](in/telegram/webhook.server.ts) 驗證密鑰及私聊身分。[回覆](out/integrations/telegram-ping.server.ts)先取得 Bot 範圍的去重收據，再送出 pong。此健康檢查不建立業務權限。
 
 逐一遷移具名操作。先核對來源契約、正式消費者和失敗案例，再同步改接、移除舊實作並更新依賴檢查。平台 SDK 與原生交易權限不隨目錄自動轉移。

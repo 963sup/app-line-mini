@@ -2,8 +2,8 @@ import { createRepository } from '../../src/contexts/repository/domain/repositor
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { randomBytes } from 'node:crypto'
-import { ownershipServices } from '../../src/contexts/account/application/services/ownership/ownership.ts'
-import { manageTeams as manageTeam } from '../../src/contexts/account/application/commands/team/manage-teams.ts'
+import { ownershipServices } from '../../src/contexts/iam/application/services/ownership/ownership.ts'
+import { manageTeams as manageTeam } from '../../src/contexts/iam/application/commands/team/manage-teams.ts'
 import { mayManageOwners } from '../../src/bootstrap/operations/iam/account-access.server.ts'
 import { accountOwnershipStore } from '../../src/bootstrap/operations/account/ownership/ownership-store.server.ts'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
@@ -14,8 +14,8 @@ import {
 } from '../../src/bootstrap/dependencies/account/firestore/profile.server.ts'
 import { changeUserProfile } from '../../src/bootstrap/operations/account/profile/user-profile.server.ts'
 import { removeFirestoreProfile } from '../../src/bootstrap/operations/account/identity-deletion.server.ts'
-import { identityDeletions } from '../../src/infrastructure/persistence/account/firestore/identity-deletions.server.ts'
-import { deliverIdentityDeletion } from '../../src/contexts/account/application/commands/identity/delete-firebase-identity.ts'
+import { identityDeletions } from '../../src/infrastructure/persistence/iam/firestore/identity-deletions.server.ts'
+import { deliverIdentityDeletion } from '../../src/contexts/iam/application/commands/identity/delete-firebase-identity.ts'
 import {
   deleteFirebaseUser,
   isFirebaseUserEnabled,

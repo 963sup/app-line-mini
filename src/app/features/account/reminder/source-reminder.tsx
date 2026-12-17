@@ -5,11 +5,11 @@ import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '@/app/feedback/failure-text'
-import type { SourceReminderTarget } from '../../../../contexts/account/contracts/client.ts'
+import type { SourceReminderTarget } from '../../../../contexts/iam/contracts/client.ts'
 import type {
   SourceReminderInput,
   SourceReminderView,
-} from '../../../../contexts/account/contracts/operations/reminder/source-reminder.contract.ts'
+} from '../../../../contexts/iam/contracts/operations/reminder/source-reminder.contract.ts'
 import { run } from '../../../../routes/functions/account/reminder/source-reminder.functions'
 
 const scopeKey = (subject: string) => ['notification.sourceReminder', subject] as const

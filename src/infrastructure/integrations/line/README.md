@@ -4,7 +4,7 @@ MINI App 經 TanStack 路由與 LIFF 進入，Official Account 經 Messaging API
 
 ## 現行入口與操作
 
-[目錄與執行環境](#目錄責任與執行環境) · [Account 群組綁定](../../../contexts/account/CONTEXT.md#渠道綁定與交互) · [群組打卡](messaging/group/README.md)
+[目錄與執行環境](#目錄責任與執行環境) · [Account 群組綁定](../../../contexts/iam/CONTEXT.md#渠道綁定與交互) · [群組打卡](messaging/group/README.md)
 
 [使用者與平台設定手冊](../../../../docs/development/integrations/line/README.md)涵蓋 Console、環境變數、操作步驟與驗收。若 Webhook 遭拒，優先核對原始本文與 Messaging Channel secret；若 LINE 身分無法對應，核對 Provider、Channel 與 Account 註冊。擴充時依下方契約查現有入口及測試，規格型別可先準備，只有交付實際用例時才增加 Runtime Adapter。
 
@@ -168,7 +168,7 @@ Create · 依 SDK 子型別純建構，保留 discriminator → Compose · 組�
 | 來源               | 正式接線                                                                                                                                                                                                                                                                                                                    |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `user` 個人聊天室  | [帳戶註冊](../../../bootstrap/operations/line-identity/line-account-registration.server.ts)處理「註冊」、顯示名稱與公開 ID。處理器確認來源 LINE user ID，且收件 Bot 與 API Client 相符，再交由 Account 建立或重讀已存在的 LINE 身分與帳戶。此案例用即時 reply；跨 Channel 對應 LINE user ID 時依 `AGENTS.md`確認 Provider。 |
-| `group` 群組聊天室 | [群組事件](messaging/group/group-events.ts)處理提及 Bot 後的「查詢群組 ID」、已登記的群組指令及 Bot 離開事件。查詢由 App 解析現有 Account principal，Account 管理群組綁定與在席狀態。`/api/line/group-notifications` 的綁定或解除另經用例和 IAM 檢查。                                                                      |
+| `group` 群組聊天室 | [群組事件](../../../adapters/in/line/group-events.ts)處理提及 Bot 後的「查詢群組 ID」、已登記的群組指令及 Bot 離開事件。查詢由 App 解析現有 Account principal，Account 管理群組綁定與在席狀態。`/api/line/group-notifications` 的綁定或解除另經用例和 IAM 檢查。                                                                      |
 | `room` 多人聊天室  | Webhook 解析與事件選擇可辨識此來源及指向 Bot 的文字。正式接線的群組識別、離開及綁定使用 `group`。                                                                                                                                                                                                                           |
 
 ### 命令與回覆工作

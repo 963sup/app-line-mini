@@ -6,7 +6,11 @@ import { join, resolve } from 'node:path'
 import { test } from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { safeParse } from 'valibot'
-import { readOperationContracts } from '../../scripts/operation/operation-contracts.ts'
+import {
+  isNewOperationId,
+  operationTransport,
+  readOperationContracts,
+} from '../../scripts/operation/operation-contracts.ts'
 
 void test('operation inputs report validation issues for null without throwing', async () => {
   const contracts = new Map(
@@ -258,6 +262,18 @@ export const run = createServerFn({method:'POST'}).validator(contract.input).han
   assert.match(check().stderr, /Duplicate operationId/)
 })
 
+void test('new operations use current ownership even next to a transferred contract', () => {
+  for (const [owner, module, old] of [
+    ['iam', 'addresses', 'account'],
+    ['repository', 'announcement', 'content'],
+  ]) {
+    const file = 'src/contexts/' + owner + '/contracts/operations/' + module + '/new.contract.ts'
+    assert.equal(operationTransport(file), owner)
+    assert.equal(isNewOperationId(owner, owner + '.' + module + '.add'), true)
+    assert.equal(isNewOperationId(owner, old + '.' + module + '.add'), false)
+  }
+})
+
 void test('Published IDs stay bound to their exact source contract and action', (t) => {
   const cwd = mkdtempSync(join(tmpdir(), 'integration-contract-'))
   t.after(() => rmSync(cwd, { recursive: true, force: true }))
@@ -273,20 +289,27 @@ void test('Published IDs stay bound to their exact source contract and action', 
     ['resource', 'budget/budget', 'finance.budget.read'],
     ['resource', 'points/points', 'points.account.read'],
     [
-      'account',
+      'iam',
       'read-receipt/discussion-announcement-read',
       'notification.discussionAnnouncementRead.read',
     ],
-    ['account', 'reminder/source-reminder', 'notification.sourceReminder.list'],
+    ['iam', 'directory/read-public-summary', 'account.directory.readPublicSummary'],
+    ['iam', 'ownership/manage-owners', 'account.owner.remove'],
+    ['repository', 'announcement/announcement', 'content.announcement.read'],
+    ['iam', 'reminder/source-reminder', 'notification.sourceReminder.list'],
     ['repository', 'inbox/read-inbox', 'notification.inbox.read'],
     ['repository', 'inbox/set-notice-state', 'notification.setNoticeState'],
     ['repository', 'subscription/read-subscription', 'notification.subscription.read'],
     ['repository', 'subscription/set-subscription', 'notification.subscription.set'],
     ['repository', 'browse/browse-resources', 'explore.resources.browse'],
-    ['account', 'all/list-global-resources', 'explore.resources.listGlobal'],
-    ['account', 'search/search-resources', 'explore.resources.search'],
-    ['account', 'group-binding/manage-group-binding', 'interaction.groupBinding.bind'],
-    ['content', 'digest-subscription/digest-subscription', 'conversation.digestSubscription.read'],
+    ['iam', 'all/list-global-resources', 'explore.resources.listGlobal'],
+    ['iam', 'search/search-resources', 'explore.resources.search'],
+    ['iam', 'group-binding/manage-group-binding', 'interaction.groupBinding.bind'],
+    [
+      'repository',
+      'digest-subscription/digest-subscription',
+      'conversation.digestSubscription.read',
+    ],
   ]) {
     const file = 'src/contexts/' + context + '/contracts/operations/' + module + '.contract.ts'
     const original = readFileSync(file, 'utf8')

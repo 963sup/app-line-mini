@@ -28,7 +28,7 @@
 
 私有庫移轉，庫 ID 不變 → 清除舊來源授權；清除舊來源授權 → 分別重驗摘要讀權與活動參與資格；分別重驗摘要讀權與活動參與資格 （只有原組織基礎權限）→ 舊來源失效；分別重驗摘要讀權與活動參與資格 （另有現行授權）→ 依有效新來源判定。
 
-[章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [can-read-repository.ts](../../../relationship/domain/relationship/permission.ts) · [相關測試](../../tests/integration/repository/transfer-repository.test.ts)
+[章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [can-read-repository.ts](../../../iam/domain/relationship/permission.ts) · [相關測試](../../tests/integration/repository/transfer-repository.test.ts)
 
 ## 施工順序
 

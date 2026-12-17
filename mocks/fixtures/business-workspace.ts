@@ -1,5 +1,5 @@
-import type { AccountDirectoryEntry } from '../../src/contexts/account/contracts/index.ts'
-import type { GovernedAccount, Team } from '../../src/contexts/account/contracts/persistence.ts'
+import type { AccountDirectoryEntry } from '../../src/contexts/iam/contracts/index.ts'
+import type { GovernedAccount, Team } from '../../src/contexts/iam/contracts/persistence.ts'
 import type { ProjectListEntry } from '../../src/contexts/project/contracts/client.ts'
 import { repositoryReference } from '../../src/contexts/repository/domain/repository/repository.ts'
 

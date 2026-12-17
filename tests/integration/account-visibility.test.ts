@@ -8,8 +8,8 @@ import {
   manageOwners,
   ownershipServices,
   readPublicAccountSummary,
-} from '../../src/contexts/account/contracts/application.ts'
-import { contract } from '../../src/contexts/account/contracts/operations/ownership/manage-owners.contract.ts'
+} from '../../src/contexts/iam/contracts/application.ts'
+import { contract } from '../../src/contexts/iam/contracts/operations/ownership/manage-owners.contract.ts'
 
 void test('直接 Owner 以版本控制獨立公開名稱，撤銷與未公開同樣不可見', async (t) => {
   const db = firestoreTest(t)

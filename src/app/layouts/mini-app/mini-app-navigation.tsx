@@ -2,7 +2,7 @@ import { RepositoryLink } from './address-navigation'
 import * as m from '@/app/i18n/generated/messages.js'
 import { Suspense, lazy } from 'react'
 import type { ComponentProps, ReactElement } from 'react'
-import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
+import type { AccountDirectoryEntry } from '../../../contexts/iam/contracts/client'
 import {
   Collapsible,
   CollapsibleContent,

@@ -10,7 +10,7 @@ import type { UnitOfWork } from '../../src/core/transaction/unit-of-work.ts'
 import type { PointsStore } from '../../src/contexts/resource/contracts/persistence.ts'
 import { firestorePoints } from '../../src/infrastructure/persistence/resource/firestore/points.server.ts'
 import { contract } from '../../src/contexts/resource/contracts/operations/points/points.contract.ts'
-import { firestoreOwnership } from '../../src/infrastructure/persistence/account/firestore/ownership.server.ts'
+import { firestoreOwnership } from '../../src/infrastructure/persistence/iam/firestore/ownership.server.ts'
 
 /** Exercise source authorization, the public schemas and atomic enterprise ledger against isolated Firestore. */
 void test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與歷史隔離', async (t) => {

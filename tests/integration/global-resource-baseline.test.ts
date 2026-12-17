@@ -6,7 +6,7 @@ import { firestoreInbox } from '../../src/bootstrap/dependencies/repository/fire
 import { firestoreProjects } from '../../src/bootstrap/dependencies/project/firestore/project.server.ts'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
 import { firestoreRepositoryContentPage } from '../../src/bootstrap/dependencies/repository/firestore/resource-page.server.ts'
-import { firestoreOwnership } from '../../src/infrastructure/persistence/account/firestore/ownership.server.ts'
+import { firestoreOwnership } from '../../src/infrastructure/persistence/iam/firestore/ownership.server.ts'
 import { firestoreTest } from '../support/firestore.ts'
 
 void test(

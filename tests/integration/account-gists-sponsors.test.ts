@@ -3,9 +3,9 @@ import test from 'node:test'
 import { parse } from 'valibot'
 import { firestoreTest } from '../support/firestore.ts'
 import { gistsForActor } from '../../src/bootstrap/operations/account/gists/gists.server.ts'
-import type { GistCommand } from '../../src/contexts/account/contracts/operations/gists/gists.input.ts'
+import type { GistCommand } from '../../src/contexts/iam/contracts/operations/gists/gists.input.ts'
 import { sponsorsForActor } from '../../src/bootstrap/operations/account/sponsors/sponsors.server.ts'
-import { contract as sponsors } from '../../src/contexts/account/contracts/operations/sponsors/sponsors.contract.ts'
+import { contract as sponsors } from '../../src/contexts/iam/contracts/operations/sponsors/sponsors.contract.ts'
 
 void test('Gists enforce ownership, explicit public visibility and revisions', async (t) => {
   const db = firestoreTest(t)

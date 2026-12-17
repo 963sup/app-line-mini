@@ -6,13 +6,13 @@ import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/
 import {
   dueSourceReminderIds,
   sourceReminderStore,
-} from '../../../../infrastructure/persistence/account/firestore/source-reminder.server.ts'
+} from '../../../../infrastructure/persistence/iam/firestore/source-reminder.server.ts'
 import {
   advanceSourceReminder,
   manageSourceReminder,
-} from '../../../../contexts/account/contracts/application.ts'
-import type { SourceReminderTarget } from '../../../../contexts/account/contracts/application.ts'
-import type { SourceReminderInput } from '../../../../contexts/account/contracts/operations/reminder/source-reminder.contract.ts'
+} from '../../../../contexts/iam/contracts/application.ts'
+import type { SourceReminderTarget } from '../../../../contexts/iam/contracts/application.ts'
+import type { SourceReminderInput } from '../../../../contexts/iam/contracts/operations/reminder/source-reminder.contract.ts'
 import { readPublishedMilestoneDeadline } from '../../../dependencies/repository/firestore/classifications.server.ts'
 import { readProjectDateDeadline } from '../../project/collaboration.server.ts'
 

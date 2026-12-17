@@ -21,7 +21,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import type {
   Gist,
   GistCommand,
-} from '../../../../contexts/account/contracts/operations/gists/gists.input'
+} from '../../../../contexts/iam/contracts/operations/gists/gists.input'
 import { run } from '../../../../routes/functions/account/gists/gists.functions'
 
 export function Gists({

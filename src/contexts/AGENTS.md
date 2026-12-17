@@ -14,8 +14,8 @@
 
 ## Context ownership
 
-- **MUST** Relationship owns pure Membership, Ownership, Collaboration, Access, Role, Permission, Affiliation, Invitation, Assignment and Hierarchy. Account writes accounts and rosters. IAM coordinates access and invitation redemption. Sources including Repository own resource facts and assignments. Check both endpoints at commit. [Unified governance](domain-map.md#統一治理模型)
-- **MUST** Apply the [IAM consolidation target and boundaries](iam/CONTEXT.md#iam-收斂目標與責任邊界) when designing identity, account, governance relationships or access changes; preserve current ownership and admitted dependencies until each handover is verified.
+- **MUST** In IAM, Account writes accounts and rosters, Relationship supplies pure governance rules and Access coordinates invitations and eligibility. Repository owns resource assignments, announcements and conversations. Verify both endpoints at commit. [Unified governance](domain-map.md#統一治理模型)
+- **MUST** Respect [IAM boundaries](iam/CONTEXT.md#iam-收斂目標與責任邊界). Preserve module-specific invariants, data keys and source permissions across internal changes.
 - **MUST** Resolve resources by [governance scope](domain-map.md#resource-scope-與-business-capability) and stable source identity; use named source Operations internally and [public contracts](README.md#具名跨域契約) across Contexts. Verify both relationship endpoints' eligibility; reauthorize cross-scope reads and both Owners independently.
 - **MUST NOT** Admit cross-resource relationships without a source contract, grant permission through events/search, or grant dependencies from candidate operations or empty collection inventories.
 - **MUST** Keep source links, module maps and collection ownership accurate. Register new direct consumers in [direct mappings](context-mapping.json). Update only affected entries when ownership or activation changes.

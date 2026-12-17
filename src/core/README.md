@@ -178,7 +178,7 @@ Principal 是已驗證身分的表示，並非執行驗證的函式；TypeScript
 
 ## 公開名稱與轉址規格
 
-[名稱契約](resource/namespace.ts)依來源提供的快照判斷名稱、占名與轉址。Core 不讀寫資料庫。[Account](../contexts/account/CONTEXT.md)負責個人與組織的 Username，包括 LINE 私聊註冊時占名、既有帳戶補填、改名與解析。其他命名空間的啟用與授權由各來源決定。
+[名稱契約](resource/namespace.ts)依來源提供的快照判斷名稱、占名與轉址。Core 不讀寫資料庫。[Account](../contexts/iam/CONTEXT.md)負責個人與組織的 Username，包括 LINE 私聊註冊時占名、既有帳戶補填、改名與解析。其他命名空間的啟用與授權由各來源決定。
 
 ### 名稱與唯一範圍
 
@@ -213,7 +213,7 @@ Principal 是已驗證身分的表示，並非執行驗證的函式；TypeScript
 - **MUST** 完全符合現名時回傳 `current`。大小寫不同或歷史名稱回傳 `redirect` 和最新片段。例如 ming 改為 ming-wang 再改為 wang，兩個歷史鍵都直接解析到 wang。改回 ming 時不會形成轉址環。
 - **MUST** 路由端逐層核實 Owner 與子資源後一次組合站內目的地，只保留該頁允許的查詢和錨點。避免永久快取可變名稱。Core 不接收任意轉址 URL，也不執行 HTTP 回應。
 
-[Core 契約測試](../../tests/contract/resource-namespace.test.ts)只驗證快照上的判斷。Username 的原子占名、版本、歷史綁定與重送收據見 [Account 一致性邊界](../contexts/account/model.md#username-一致性邊界)。新增命名空間仍須由來源驗證競爭、重送、首次設定及路由與 LINE 分享相容性。
+[Core 契約測試](../../tests/contract/resource-namespace.test.ts)只驗證快照上的判斷。Username 的原子占名、版本、歷史綁定與重送收據見 [Account 一致性邊界](../contexts/iam/model.md#username-一致性邊界)。新增命名空間仍須由來源驗證競爭、重送、首次設定及路由與 LINE 分享相容性。
 
 <a id="architecture"></a>
 

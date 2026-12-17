@@ -5,7 +5,7 @@ import {
 } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { RepositoryDocument, RepositoryProvider } from './repository.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import type { AccountOwnershipFacts } from '../../../../contexts/account/contracts/index.ts'
+import type { AccountOwnershipFacts } from '../../../../contexts/iam/contracts/index.ts'
 import {
   effectiveRepositoryPermission,
   mayManageOwners,

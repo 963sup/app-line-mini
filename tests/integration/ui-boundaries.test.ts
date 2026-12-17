@@ -21,7 +21,9 @@ void test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', 
     )
   const route = 'app/pages/account/account-page.tsx'
   const account = 'app/features/account/index.ts'
-  write('contexts/account/contracts/index.ts', 'export type Account = string')
+  write('contexts/iam/contracts/index.ts', 'export type Account = string')
+  // The feature still publishes account.* after its source moves to IAM.
+  write('app/features/account/query-keys.ts', "export const key = { queryKey: ['account.list'] }")
   write(account, 'export const account = "account"')
   write('app/features/project/index.ts', 'export const project = "project"')
   write(route, "import { account } from '../../features/account'\nexport { account }")
@@ -29,6 +31,11 @@ void test('UI 邊界檢查拒絕跨領域私有匯入和組裝層直接寫入', 
   assert.equal(valid.status, 0, valid.stderr)
 
   for (const [path, source, diagnostic] of [
+    [
+      'app/pages/project/list-page.tsx',
+      "export const key = { queryKey: ['account.list'] }",
+      /須使用 account 公開的 Query Key/,
+    ],
     [route, "import '../../features/account/private'", /feature-public-entry/],
     [account, "import '../project/private'", /feature-no-cross-owner/],
     [

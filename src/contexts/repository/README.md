@@ -2,7 +2,7 @@
 
 ## 路徑責任總覽
 
-Repository 保有庫及協作事實、角色指派與來源結果；人力配對由 Resource.Human 決策，純關係由 Relationship 決策。
+Repository 保有庫及協作事實、角色指派與來源結果；人力配對由 Resource.Human 決策，關係規則取自 IAM 的 Relationship。Content 指本域的公告、群聊、已確認事項及摘要模組，檔案與知識條目由 Resource.Information 維護。
 
 <a id="diagram-overview"></a>
 
@@ -15,12 +15,13 @@ flowchart TD
     Root --> N4["action／actions／activity／location／geofence · 操作及結果"]
     Root --> N5["inbox／subscription／delivery · 通知與關注"]
     Root --> N6["pulse／contribution／traffic · 統計"]
-    Root --> N7["Resource／Relationship · 具名來源規則"]
+    Root --> N7["Content · 公告、群聊、確認事項、每日摘要"]
+    Root --> N8["Resource／IAM · 具名來源規則"]
 ```
 
 [現行架構 · 領域模組的開發基線](../../../docs/development/architecture.md#領域模組的開發基線)
 
-Repository 儲存庫歸屬 → 庫內工作、協作及活動；庫內工作、協作及活動 → 來源事件；Repository 儲存庫歸屬 → 協作收件匣；Content → 檔案版次；Project → 收錄。
+Repository 儲存庫歸屬 → 庫內工作、協作及活動；庫內工作、協作及活動 → 來源事件；Repository 儲存庫歸屬 → 協作收件匣；Resource.Information → 檔案版次；Project → 收錄。
 
 ## 程式安置
 
@@ -29,11 +30,37 @@ Repository 儲存庫歸屬 → 庫內工作、協作及活動；庫內工作、�
 - 簽到簽退查 `activity`，距離與座標查 `location`。活動概況、貢獻統計與流量分別查 `pulse`、`contribution`、`traffic`。
 - 追查事件效果時，先區分自動化執行（`actions`）、關注政策（`subscription`）、個人收件（`inbox`）與群組派送（`delivery`）。
 
+- 公告發布、修訂與撤回由 `announcement` 管理。庫內檔案與固定版次由 Resource.Information 管理。
+- 知識條目的主張、證據、驗證及發布由 Resource.Information 管理。規劃中的能力另見[設計提案](../resource/domain/information/knowledge-entry-design.md)。
+
 ## 公開入口
 
 [公開契約](contracts/) · [操作與驗收](ports.md) · [Issue 與留言管理](../../../tests/e2e/repository-issues.spec.ts)。
 
+[公告收件、已讀與撤權](../../../tests/integration/context-activation.test.ts)
+
+## 群聊與證據
+
+群組配對及在席查核見 [Account](../iam/CONTEXT.md#渠道綁定與交互)。
+
+`conversation` 維護政策、來源與人工決定，`confirmed-item` 從有效證據推導可用事項並維護已確認的對話日期與提醒，`daily-digest` 管理訂閱與摘要時段。Content 負責到期篩選及工作分批入列。追蹤收集與審核時先查[對話用例](application/commands/conversation/)，讀取與揭露查[查詢](application/queries/conversation/)。跨模組交易見[對話架構](../../../docs/design/line/conversation/architecture.md)。
+
+## 公告時間排序切換
+
+首次切換前先確認目標專案及預設資料庫，部署並等待 contentAnnouncements 複合索引可用。暫停舊版公告寫入後執行 `pnpm check:announcement-publication <projectId>`。缺少時間欄位時命令以非零狀態結束，取得資料變更授權後才加 `--write` 以文件建立時間補值。再次唯讀檢查確認 missing 為 0，再切換讀寫版本並恢復發布。若回滾到舊寫入端，重新切換前須再檢查。新版依 publication 和文件鍵降冪續讀，修訂不改發布時間。跨版本載入的舊清單須從首頁重新整理。未提供游標才讀取首頁；格式錯誤、時間超界或無法在當前來源解析的舊游標回傳 invalid，仍可解析的舊游標保留續頁行為。
+
+## 個人公告收件匣讀取
+
+個人收件匣維持完整結果契約。帳戶及候選庫探索沿用既有來源；候選帳戶、去重後的候選庫與公告候選各以 500 為工程容量。公告在同一來源驗權快照內使用剩餘候選預算讀取，多取一筆判定溢位；超限回傳 `limit`（HTTP 422），不披露部分清單或讀取已讀收據。完整結果才依原發布時間與識別排序，收據在同一快照按最多 100 個文件批次讀取、比對當前公告版次。帳戶與庫探索的內部查詢成本另行驗收；不宣稱整條 RPC 僅讀 501 份文件。
+
 ## 依驗收目標選模組
+
+- [announcement](domain/announcement/README.md) — 核對限制來源的公告閱覽資格。
+- [confirmed-item](domain/confirmed-item/README.md) — 核對確認日期與原始證據的對應。
+- [conversation](domain/conversation/README.md) — 群組政策變動後核對證據可用範圍。
+- [daily-digest](domain/daily-digest/README.md) — 取消訂閱後檢查下一個摘要窗口。
+- [file](../resource/domain/information/file/README.md) — 更新檔案後確認固定引用仍指向原版。
+- [knowledge-entry](../resource/domain/information/knowledge-entry/README.md) — 撤回後重新檢查讀者可見內容。
 
 - [actions](domain/actions/README.md) — 區分流程定義與單次執行結果。
 - [activity](domain/activity/README.md) — 核對未簽到即簽退的處理。
@@ -62,16 +89,16 @@ Repository 儲存庫歸屬 → 庫內工作、協作及活動；庫內工作、�
 
 先讀 [責任與欄位](model.md#定位與活動的目標歸屬)、[操作詞彙](language.md#操作意圖與活動事實) 和 [施工順序](#plan-定位與活動分期)。圖中的目標設計不代表已上線。
 
-| 問題               | 入口                                        | 圖                                   |
-| ------------------ | ------------------------------------------- | ------------------------------------ |
-| 來源與儲存如何連接 | [現行部署](#architecture)                 | architecture-beta                    |
-| 規則如何分工       | [模組設計](#spec-目標模組依賴)                       | classDiagram                         |
-| 誰提供中心點       | [Location](domain/location/README.md)       | flowchart                            |
-| 何時拒絕定位       | [Geofence](domain/geofence/README.md#spec)         | flowchart                            |
-| 請求如何變成事實   | [Action](domain/action/README.md#spec-現行寫入時序)           | sequenceDiagram                      |
-| 哪些狀態能轉移     | [Activity](domain/activity/README.md#spec-現行場次生命週期)       | stateDiagram-v2                      |
-| 哪些紀錄一起變更   | [活動模型](domain/activity/README.md#architecture) | erDiagram                            |
-| 如何區分自動化     | [Actions](domain/actions/README.md)         | [流程分流](domain/actions/README.md#spec-工作流程與打卡分流--spec) |
+| 問題               | 入口                                                        | 圖                                                                 |
+| ------------------ | ----------------------------------------------------------- | ------------------------------------------------------------------ |
+| 來源與儲存如何連接 | [現行部署](#architecture)                                   | architecture-beta                                                  |
+| 規則如何分工       | [模組設計](#spec-目標模組依賴)                              | classDiagram                                                       |
+| 誰提供中心點       | [Location](domain/location/README.md)                       | flowchart                                                          |
+| 何時拒絕定位       | [Geofence](domain/geofence/README.md#spec)                  | flowchart                                                          |
+| 請求如何變成事實   | [Action](domain/action/README.md#spec-現行寫入時序)         | sequenceDiagram                                                    |
+| 哪些狀態能轉移     | [Activity](domain/activity/README.md#spec-現行場次生命週期) | stateDiagram-v2                                                    |
+| 哪些紀錄一起變更   | [活動模型](domain/activity/README.md#architecture)          | erDiagram                                                          |
+| 如何區分自動化     | [Actions](domain/actions/README.md)                         | [流程分流](domain/actions/README.md#spec-工作流程與打卡分流--spec) |
 
 <a id="architecture"></a>
 
@@ -82,6 +109,13 @@ Repository 儲存庫歸屬 → 庫內工作、協作及活動；庫內工作、�
 歸屬 `repository`。業務邊界見[章程](CONTEXT.md)，跨域關係見[領域地圖](../domain-map.md)。
 
 ### 領域模組
+
+- [知識條目](../resource/domain/information/knowledge-entry/README.md)
+- [文字公告](domain/announcement/README.md)
+- [檔案版次](../resource/domain/information/file/README.md)
+- [群聊證據](domain/conversation/README.md)
+- [確認事項](domain/confirmed-item/README.md)
+- [每日摘要](domain/daily-digest/README.md)
 
 - [協作收件匣](domain/inbox/README.md)
 - [儲存庫關注](domain/subscription/README.md)
@@ -125,9 +159,15 @@ Repository 儲存庫歸屬 → 庫內工作、協作及活動；庫內工作、�
 
 ### 驗收案例
 
+來源停止披露 → 重驗必要證據；重驗必要證據 （缺少任一來源）→ 遮蔽受保護的衍生內容；重驗必要證據 （仍全部有效）→ 核對目前讀者資格。
+
 [交付階段](CONTEXT.md) · [操作與資格](ports.md) · [判定依據](model.md) · [共用流程](../README.md#變更與驗收流程) · [責任邊界](#architecture)
 
 ### 對照案例
+
+可讀的已發布內容 → 撤銷唯一來源讀權；撤銷唯一來源讀權 → 重查列表；撤銷唯一來源讀權 → 持原識別重查引用；重查列表 → 不得披露受保護內容；持原識別重查引用 → 不得披露受保護內容。
+
+[章程](CONTEXT.md) · [knowledge-entry.ts](../resource/domain/information/knowledge-entry.ts) · [相關測試](../../../tests/integration/context-activation.test.ts)
 
 私有庫從 A 移至 B → 保留庫 ID，依目前歸屬重驗讀權；私有庫從 A 移至 B → 重送最初建庫請求；私有庫從 A 移至 B （後續移回 私有庫從 A 移至 B）→ 重送最初建庫請求；重送最初建庫請求 → 不得沿舊收據再次建庫。
 

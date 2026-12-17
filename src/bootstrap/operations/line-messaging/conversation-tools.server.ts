@@ -12,12 +12,12 @@ import {
   manageRestrictedAnnouncement,
   operateConfirmedTool,
   resolveConversationToolRows,
-} from '../../../contexts/content/contracts/application.ts'
-import type { Conversation } from '../../../contexts/content/contracts/application.ts'
+} from '../../../contexts/repository/contracts/application.ts'
+import type { Conversation } from '../../../contexts/repository/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { projectTaskStore } from '../../../infrastructure/persistence/project/firestore/task.server.ts'
-import { calendarEntryStore } from '../../../infrastructure/persistence/content/firestore/calendar-entry.server.ts'
-import { restrictedAnnouncementStore } from '../../../infrastructure/persistence/content/firestore/restricted-announcement.server.ts'
+import { calendarEntryStore } from '../../../infrastructure/persistence/repository/firestore/calendar-entry.server.ts'
+import { restrictedAnnouncementStore } from '../../../infrastructure/persistence/repository/firestore/restricted-announcement.server.ts'
 import { expenseDraftStore } from '../../../infrastructure/persistence/resource/firestore/expense-draft.server.ts'
 import { expenseClaimStore } from '../../../infrastructure/persistence/resource/firestore/expense-claim.server.ts'
 import { readRepositorySummary } from '../repository/collaboration.server.ts'

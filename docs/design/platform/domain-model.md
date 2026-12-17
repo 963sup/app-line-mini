@@ -51,7 +51,7 @@
 - Nested Team = 巢狀部門
 - Team Hierarchy = 部門層級結構
 
-**現行** 建立部門時指定上級，或將部門移到另一個上級時，整條上級關係都須能追溯至同一公司的根部門，不得斷鏈、指向自身或形成循環。解除上級關係時保留部門與成員，不要求原有上級關係完整。[Account 部門模型](../../../src/contexts/account/model.md)
+**現行** 建立部門時指定上級，或將部門移到另一個上級時，整條上級關係都須能追溯至同一公司的根部門，不得斷鏈、指向自身或形成循環。解除上級關係時保留部門與成員，不要求原有上級關係完整。[Account 部門模型](../../../src/contexts/iam/model.md)
 
 **GitHub** 公司級部門可形成階層。每個部門最多有一個直接上級，可有多個直接下屬。下屬部門繼承上級部門的存取權。只授予下屬部門的權限不會向上傳遞，也不會傳給同層部門。
 
@@ -772,8 +772,8 @@ GitHub 討論屬於一個分類。分類組織主題，討論形式（Discussion
 
 ### 21.6 專案現行依據
 
-- Account（第 1–4 章） · [直接名冊與部門連結](../../../src/contexts/account/model.md)
+- Account（第 1–4 章） · [直接名冊與部門連結](../../../src/contexts/iam/model.md)
 - IAM（第 2–4、7–10、15 章） · [資格計算](../../../src/contexts/iam/model.md#資格計算)、[邀請與核銷](../../../src/contexts/iam/model.md#邀請與核銷)、[邀請與外部協作分類驗收](../../../tests/integration/access-invitations.test.ts)
-- Repository（第 5–6、11–13、16 章） · [指派與結案](../../../src/contexts/repository/domain/issue/issue.ts)、[關係圖](../../../src/contexts/relationship/domain/relationship/issue-hierarchy.ts)
+- Repository（第 5–6、11–13、16 章） · [指派與結案](../../../src/contexts/repository/domain/issue/issue.ts)、[關係圖](../../../src/contexts/iam/domain/relationship/issue-hierarchy.ts)
 - Project（第 14–15 章） · [收錄與草稿轉正](../../../src/contexts/project/domain/project-item/README.md)
 - Repository 收件匣（第 17 章） · [訂閱與派送](../../../src/contexts/repository/CONTEXT.md#訂閱與派送)、[通知串狀態與驗收](../collaboration/notification-threads.md)

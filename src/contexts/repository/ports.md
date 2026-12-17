@@ -1,5 +1,7 @@
 # Repository 操作、契約與驗收
 
+[Content 操作與 Port](#content-操作與-port)
+
 - repository.issue.create → 附 sourceBlock？；附 sourceBlock？ （有）→ 僅限具有分類權限者；僅限具有分類權限者 → 以 branch、commitId、documentId、blockId 定位。
 - 以 branch、commitId、documentId、blockId 定位 （首次建立且來源過期或空白）→ 拒絕；以 branch、commitId、documentId、blockId 定位 （來源納入建立意圖）→ 首次建立與標籤指派同一交易；repository.issue.create （重送）→ 不重新取得標籤。
 - 附 sourceBlock？ （無）→ 一般建立意圖。
@@ -25,19 +27,20 @@
 
 本表按現行 Operation ID 的 resource 段分組，而非新增根集合或 CRUD。來源權威依 [模型](model.md)；完整 action、輸入輸出及 HTTP/RPC 入口以[現有 Operation 清冊](../../../docs/development/operations.md)為準。個別資源可共用一個提交邊界，但其身分、版本與來源政策不互換。
 
-| Resource／Operation resource 段（既有）                                                        | Capability／事實權威                                                                                                                                                                        |
-| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| repository、readPublicRepositorySummary、people                                                | Repository 容器、摘要、名稱、設定、可見性與所有權；people 為來源關係的授權查詢。                                                                                                            |
-| accessPolicy、basePermission、directAccess、directRole、teamGrant                              | Repository 直接授權、團隊授權與 Account 的組織基礎權限事實；IAM 決定有效資格。                                                                                                              |
-| issue、issueComment、issueCommentReaction、issueEvidence、subIssue、issueDependency            | Repository 工作、留言、反應、固定證據引用及具名工作關係；Content 持有被引用版次。                                                                                                           |
-| discussion、discussionCategory、discussionAnswer、discussionComment、discussionCommentReaction | Repository 討論、分類、回覆、採納關係與反應。                                                                                                                                               |
-| label、labelAssignment、milestone、milestoneAssignment、wiki                                   | Repository 分類、期限、指派與 Wiki 內容修訂；各自版本及有效關係。                                                                                                                           |
-| activity                                                                                       | Repository 簽到簽退紀錄與 User 全域唯一配對指標；地點／圍籬為值。未配對紀錄不阻止封存與移轉，歷史歸屬保持不變。                                                                             |
-| versionControl、versionContent、branch、commit、tag、fork、pullRequest                         | Repository 版本化資料、不可變提交、具名指標、衍生譜系、提案與審查；Push、Merge 是具名轉移。                                                                                                 |
-| workflow、actionRun、read-actions-usage                                                        | Repository 庫內流程及 Run，投遞嘗試為執行事實；用量是查詢。                                                                                                                                 |
-| star、starList                                                                                 | Repository 收藏關係及私人分類；非來源授權。                                                                                                                                                 |
-| pulse、contribution、community、dependency、traffic                                            | 來源事件、工作關係、版本及日內觀測所形成的查詢；Traffic 的觀測命令保存觀測事實，不賦予讀權。                                                                                                |
-| 跨域資源                                                                                       | Resource.Information 的 File 與知識條目、Content 的 Announcement、Conversation、Project Item／Link、Repository Watch、Account LINE Binding、Finance 均由其來源 Context 維護；容器授權與具名協作不移轉其事實所有權。 |
+| Resource／Operation resource 段（既有）                                                        | Capability／事實權威                                                                                                                                          |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| repository、readPublicRepositorySummary、people                                                | Repository 容器、摘要、名稱、設定、可見性與所有權；people 為來源關係的授權查詢。                                                                              |
+| accessPolicy、basePermission、directAccess、directRole、teamGrant                              | Repository 直接授權、團隊授權與 Account 的組織基礎權限事實；IAM 決定有效資格。                                                                                |
+| issue、issueComment、issueCommentReaction、issueEvidence、subIssue、issueDependency            | Repository 工作、留言、反應、固定證據引用及具名工作關係；Resource.Information 持有被引用版次。                                                                |
+| discussion、discussionCategory、discussionAnswer、discussionComment、discussionCommentReaction | Repository 討論、分類、回覆、採納關係與反應。                                                                                                                 |
+| label、labelAssignment、milestone、milestoneAssignment、wiki                                   | Repository 分類、期限、指派與 Wiki 內容修訂；各自版本及有效關係。                                                                                             |
+| activity                                                                                       | Repository 簽到簽退紀錄與 User 全域唯一配對指標；地點／圍籬為值。未配對紀錄不阻止封存與移轉，歷史歸屬保持不變。                                               |
+| versionControl、versionContent、branch、commit、tag、fork、pullRequest                         | Repository 版本化資料、不可變提交、具名指標、衍生譜系、提案與審查；Push、Merge 是具名轉移。                                                                   |
+| workflow、actionRun、read-actions-usage                                                        | Repository 庫內流程及 Run，投遞嘗試為執行事實；用量是查詢。                                                                                                   |
+| star、starList                                                                                 | Repository 收藏關係及私人分類；非來源授權。                                                                                                                   |
+| pulse、contribution、community、dependency、traffic                                            | 來源事件、工作關係、版本及日內觀測所形成的查詢；Traffic 的觀測命令保存觀測事實，不賦予讀權。                                                                  |
+| Content、Watch                                                                                 | Announcement、Conversation 與 Watch 由本域不同模組維護。                                                                                                      |
+| 跨域資源                                                                                       | Resource.Information 維護 File 與知識條目，Resource.Financial 維護財務事實。Project 持有 Item／Link，IAM 持有群組綁定。容器授權與具名協作不移轉其事實所有權。 |
 
 有 required subject 的討論、分類、Wiki 及 Issue 證據入口共用[來源作用域接線](../../bootstrap/operations/repository/access.server.ts)，由可信 Actor 解析庫 ID、Owner、資格版本及歸屬世代；具名用例仍決定動作，Adapter 在來源交易重驗。Issue 證據以同一觀測世代寫入，避免移轉後又回到原 Owner 時接受舊意圖。[驗收](tests/integration/issue/manage-issue-evidence.test.ts)
 
@@ -53,7 +56,7 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 **Issue 關係模組的拆分驗收。** 保留既有 `manage-issue-relations` 入口；測跨庫改掛時舊父項、新父項與子項的權限，兩筆同時掛接只能形成一個父項。失敗後重讀圖與來源 Issue，不能留下半次改掛。測試應走現行寫入 Port，保留按關係種類競爭的交易。[整合案例](tests/integration/issue/manage-issue-relations.test.ts)
 
-**模組接線。** [關係圖寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)接收端點及關係意圖。[圖規則](../relationship/domain/relationship/issue-hierarchy.ts)檢查同類邊；[交易組裝](../../bootstrap/dependencies/repository/firestore/relations.server.ts)提供兩端事實、當前授權及版本。對外 Operation 仍以既有 Issue 路徑接入。
+**模組接線。** [關係圖寫入 Port](application/ports/out/issue-relation-graph/manage-issue-relations.ts)接收端點及關係意圖。[圖規則](../iam/domain/relationship/issue-hierarchy.ts)檢查同類邊；[交易組裝](../../bootstrap/dependencies/repository/firestore/relations.server.ts)提供兩端事實、當前授權及版本。對外 Operation 仍以既有 Issue 路徑接入。
 
 [來源協作契約](../../bootstrap/operations/repository/collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
 
@@ -120,4 +123,48 @@ Issue 與 Discussion 分別核對來源歸屬，Discussion 另排除已撤回的
 
 ## 網址名稱與顯示名稱
 
-一般設定中的網址名稱使用 [Account 位置契約](../account/domain/username/README.md#spec-網址與可見性)。既有 Repository `name` 供顯示，業務關聯持續儲存穩定 ID。Issue 關聯接受同站的 ID 路徑、已授權的名稱路徑及同庫編號。解析成功後仍由關聯命令核對兩端權限。LINE 群組通知沿用穩定 ID 連結，避免訊息依賴日後可能變更的名稱。
+一般設定中的網址名稱使用 [Account 位置契約](../iam/domain/username/README.md#spec-網址與可見性)。既有 Repository `name` 供顯示，業務關聯持續儲存穩定 ID。Issue 關聯接受同站的 ID 路徑、已授權的名稱路徑及同庫編號。解析成功後仍由關聯命令核對兩端權限。LINE 群組通知沿用穩定 ID 連結，避免訊息依賴日後可能變更的名稱。
+
+## Content 操作與 Port
+
+獨立文字公告 （read）→ 具來源完整讀權者可讀已發布公告；獨立文字公告 （publish 或 withdraw）→ 來源庫個人本人或組織直接 Owner。
+
+按範圍讀與寫公告的交易 Store。Bootstrap 注入 Repository 與 IAM 資格。
+
+[HTTP](../../routes/api/content/announcements/route.ts) · [輸入輸出及 Operation ID](contracts/operations/announcement/announcement.contract.ts) · [Bootstrap](../../bootstrap/operations/content/announcement.server.ts) · [用例](application/commands/announcement/manage-announcement.ts) · [出站 Port](application/ports/out/announcement/announcement-store.ts) · [Firestore Adapter](../../infrastructure/persistence/repository/firestore/announcement.server.ts) · [隔離交易驗證](../../../tests/integration/context-activation.test.ts)
+
+直接 Tools 的清單與單筆讀取沿用公告的發布狀態，修訂經同一 Content 用例檢查管理資格、封存與當前版次。撤回後保留記錄，停止披露。
+
+### 公告集合查詢
+
+公告集合查詢 `feed` 接受至多 30 筆明確公告引用，在同一快照依來源完整讀權及歸屬世代讀取個人庫與組織庫。Content 保留首次引用順序並去重；撤回後停止披露。
+
+### Files
+
+[Resource.Information 檔案契約](../resource/ports.md#files)。
+
+### 群聊與證據
+
+| 能力與用例               | 操作者、資源、授權及狀態效果                                                                     | 模型／用例、入口或 Port                                                                                                                                    | Adapter／組裝與驗收                                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 收集、候選、把關及 Tools | 政策管理者按來源用途授權；編輯、確認與拒絕重驗候選版次及證據，舊世代停用與收回後的確認不得生效。 | [prepare-conversation-operation](application/commands/conversation/prepare-conversation-operation.ts) · [契約](contracts/operations/conversation.input.ts) | [接線](../../infrastructure/persistence/repository/firestore/conversation.server.ts) · [驗收](../../../tests/integration/line-conversation.test.ts) |
+| 摘要、附件解析與問答     | 政策允許才能讀取及解析證據。模型與 LINE I/O 在交易外，回答交付前查原文、引用及授權。             | [summarize-conversation](application/commands/conversation/summarize-conversation.ts) · [契約](application/ports/out/conversation/summary-provider.ts)     | [接線](../../bootstrap/operations/line-messaging/line-conversation.server.ts) · [驗收](../../../tests/e2e/line-group-notifications.spec.ts)         |
+| 每日私訊與結案           | 政策主體為本人設定或取消；系統工作依訂閱世代、窗口與當前來源選取未結事項。重送辨識同次派送。     | [scheduled-digest](application/commands/conversation/scheduled-digest.ts) · [契約](application/ports/in/conversation/conversation-operation.ts)            | [接線](../../bootstrap/operations/line-messaging/conversation-digest.server.ts) · [驗收](../../../tests/integration/line-conversation.test.ts)      |
+
+[審核與 Tools](application/queries/conversation/read-conversation-projections.ts) 消費 [ReadConversationRows](application/ports/out/conversation/read-conversation-rows.ts)。Bootstrap 在原有分頁與來源交易核對主體、政策、資源資格與綁定世代。設定、Webhook 和 Cron 沿用既有 URL，摘要派送前重新核對收件者及來源。[操作入口](../../routes/api/line/group-notifications/route.ts) · [交付](application/commands/conversation/deliver-conversation-response.ts)
+
+[模型](model.md) · [操作清冊](../../../docs/development/operations.md)
+
+[來源處理 Port](application/ports/out/conversation/source-processing.ts)分別提供有權快照、版次核對後的交易寫入、取檔、解析及受阻診斷。下載前、送往供應商前及寫回前都核對原來源。[來源處理用例](application/commands/conversation/process-conversation-sources.ts)
+
+確認與目的域採納使用同一 Firestore 交易。Conversation 提供政策世代、來源種類、來源識別與版本，目的域各自驗證授權及適用規則。Tools 查詢和摘要重新核對來源資格與目的域狀態。Conversation 查詢負責合併目的域狀態及唯讀相容投影。目的端尚無正式資料時保留歷史確認，目的端拒絕或資源已失效時略過該筆。歷史資料在原有確認重送或結案時才採納。[目的域接線](../../bootstrap/operations/line-messaging/conversation-tools.server.ts)
+
+每日摘要接線傳入同一提交交易重讀的事項，由摘要用例核對收件者與版本，再由 Content 依政策時區選取。[提交驗收](tests/application/conversation/scheduled-digest.test.ts)
+
+### 群聊摘要
+
+[分批入列](application/commands/conversation/enqueue-due-digests.ts)限制每次掃描量。[未結事項](domain/daily-digest/digest-items.ts)只依提交時已授權的項目、時段及政策時區篩選。Content 保管原文、訂閱及游標，Bootstrap 在同一交易建立派送工作並推進游標。[時區驗收](tests/domain/daily-digest/digest-items.test.ts)
+
+### 知識條目
+
+[Resource.Information 知識契約](../resource/ports.md#知識條目)。

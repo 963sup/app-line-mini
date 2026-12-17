@@ -26,7 +26,7 @@
 
 ## 生命週期
 
-以下是[現行文字收集](../../../../src/contexts/content/domain/conversation/conversation.ts)在同一有效政策內對單一訊息 ID 的處理。圖中只列出通過時間檢查的事件。已有原文時，編輯須晚於已存版本。收回可先於原訊息抵達。
+以下是[現行文字收集](../../../../src/contexts/repository/domain/conversation/conversation.ts)在同一有效政策內對單一訊息 ID 的處理。圖中只列出通過時間檢查的事件。已有原文時，編輯須晚於已存版本。收回可先於原訊息抵達。
 
 <a id="diagram-01"></a>
 
@@ -43,7 +43,7 @@ stateDiagram-v2
     Removed --> Removed : 忽略同 ID 的晚到事件與重送
 ```
 
-若需新增移除識別時已達 500 筆，系統改為讓政策立即到期，清空訊息與摘要。[容量與保存](../conversation/architecture.md#群組快照容量與競爭) · [收回先到案例](../../../../src/contexts/content/tests/domain/conversation/conversation.test.ts)
+若需新增移除識別時已達 500 筆，系統改為讓政策立即到期，清空訊息與摘要。[容量與保存](../conversation/architecture.md#群組快照容量與競爭) · [收回先到案例](../../../../src/contexts/repository/tests/domain/conversation/conversation.test.ts)
 
 以下規範涵蓋所有受治理內容。
 

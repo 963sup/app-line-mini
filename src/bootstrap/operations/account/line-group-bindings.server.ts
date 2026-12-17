@@ -4,13 +4,13 @@ import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import {
   bindingSettingsInScope,
   lineGroupBindings,
-} from '../../../infrastructure/persistence/account/firestore/line-group-bindings.server.ts'
-import type { LineCapability } from '../../../contexts/account/contracts/client.ts'
-import { manageLineGroup } from '../../../contexts/account/contracts/application.ts'
+} from '../../../infrastructure/persistence/iam/firestore/line-group-bindings.server.ts'
+import type { LineCapability } from '../../../contexts/iam/contracts/client.ts'
+import { manageLineGroup } from '../../../contexts/iam/contracts/application.ts'
 import type {
   LineBindingInput,
   ManagedLineResource,
-} from '../../../contexts/account/contracts/application.ts'
+} from '../../../contexts/iam/contracts/application.ts'
 
 /** Provide Account capabilities for the current attempt. */
 export const lineGroupBindingAccess = bindingSettingsInScope

@@ -1,12 +1,12 @@
 /** @publicServerContract */
 import { deleteFirebaseUser } from '../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'
 import { adminFirestore } from '../../../infrastructure/index.server.ts'
-import { identityDeletions } from '../../../infrastructure/persistence/account/firestore/identity-deletions.server.ts'
+import { identityDeletions } from '../../../infrastructure/persistence/iam/firestore/identity-deletions.server.ts'
 import { stageFirestoreProfileRemoval } from '../../dependencies/account/firestore/profile.server.ts'
 import {
   removeProfileWithIdentity,
   retryIdentityDeletionJobs,
-} from '../../../contexts/account/contracts/application.ts'
+} from '../../../contexts/iam/contracts/application.ts'
 
 function report(error: unknown) {
   console.error(

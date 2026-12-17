@@ -1,4 +1,4 @@
-import { isAssignedTo } from '../../../relationship/contracts/index.ts'
+import { isAssignedTo } from '../../../iam/contracts/index.ts'
 import type { Issue } from './read-model.ts'
 
 export type IssueView = 'all' | 'assigned' | 'created' | 'mentioned' | 'recent'

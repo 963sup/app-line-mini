@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { NativeSelect, NativeSelectOption } from '@/shadcn/components/ui/native-select'
-import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
+import type { AccountDirectoryEntry } from '../../../contexts/iam/contracts/client'
 import {
   DisbursementOperations,
   PersonalFinancialHistory,

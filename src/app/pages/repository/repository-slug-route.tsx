@@ -1,7 +1,7 @@
 import { loadNamedTitle } from '../../features/account/public-summary'
 import { repositoryLocation } from '../../layouts/repository/repository-navigation-entry'
 import { Navigate, createFileRoute, notFound, useLocation } from '@tanstack/react-router'
-import { parseSlug, parseUsername } from '../../../contexts/account/contracts/client'
+import { parseSlug, parseUsername } from '../../../contexts/iam/contracts/client'
 import { SlugAddress } from '../account/slug-navigation'
 
 export const Route = createFileRoute('/_mini-app/$username/$slug')({

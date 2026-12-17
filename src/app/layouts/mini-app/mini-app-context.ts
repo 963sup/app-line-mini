@@ -1,5 +1,5 @@
 import type { AddressObserver } from '../../features/account/address-links'
-import type { AccountDirectoryEntry } from '../../../contexts/account/contracts/client'
+import type { AccountDirectoryEntry } from '../../../contexts/iam/contracts/client'
 import { createContext, useContext } from 'react'
 import type { useAccountDirectory } from '../../features/account/directory'
 import type { MiniAppAccount } from '../../features/iam'

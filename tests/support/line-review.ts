@@ -4,14 +4,14 @@ import type { messagingApi } from '@line/bot-sdk'
 import { mockChannelSecret, mockIdentities } from '../../mocks/config/mock-values.ts'
 import { botToken } from '../../mocks/fixtures/line-api-fixtures.ts'
 import { startPlatform } from '../../mocks/line/simulator/line-api-simulator.ts'
-import type { TrialCase } from '../../src/contexts/account/contracts/index.ts'
-import { reviewTrial } from '../../src/contexts/account/contracts/application.ts'
+import type { TrialCase } from '../../src/contexts/iam/contracts/index.ts'
+import { reviewTrial } from '../../src/contexts/iam/contracts/application.ts'
 import {
   trialEvent,
   trialPush,
   trialStatus,
 } from '../../src/infrastructure/integrations/line/messaging/messages/review-trial.server.ts'
-import { receive } from '../../src/infrastructure/integrations/line/messaging/webhook/receive.server.ts'
+import { receive } from '../../src/bootstrap/operations/line-messaging/receive.server.ts'
 
 const destination = 'U' + '0'.repeat(32)
 const [reviewer, owner] = mockIdentities

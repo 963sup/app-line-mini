@@ -1,5 +1,5 @@
-import { activeLineCapability } from '../../../../account/contracts/index.ts'
-import type { GroupBinding } from '../../../../account/contracts/index.ts'
+import { activeLineCapability } from '../../../../iam/contracts/index.ts'
+import type { GroupBinding } from '../../../../iam/contracts/index.ts'
 import type {
   GroupCheckInIntent,
   GroupCheckInRecord,

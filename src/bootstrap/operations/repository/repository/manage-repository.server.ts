@@ -3,7 +3,7 @@ import {
   updateRepositoryMetadata,
 } from '../../../../contexts/repository/contracts/application.ts'
 import { isResourceField } from '../../../../core/resource/input.ts'
-import { isOrganizationId } from '../../../../contexts/account/contracts/index.ts'
+import { isOrganizationId } from '../../../../contexts/iam/contracts/index.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import type { Principal } from '../../account/principal.server.ts'

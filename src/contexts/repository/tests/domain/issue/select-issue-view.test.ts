@@ -1,4 +1,4 @@
-import { listIssueParticipants } from '../../../../relationship/domain/relationship/collaboration.ts'
+import { listIssueParticipants } from '../../../../iam/domain/relationship/collaboration.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import type { Issue } from '../../../domain/issue/read-model.ts'

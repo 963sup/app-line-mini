@@ -127,7 +127,7 @@ Home 與 Feed 共用 Conversation 已確認事項的來源授權查詢與時間�
 
 以本庫既有驗收入口執行受影響的檢查，記錄版本、案例、環境與結果。階段 A、B 量測頁面延遲、Firestore 讀取量及候選掃描量；階段 C 補索引水位與撤權案例。效能和資料新鮮度門檻依驗收環境基線定案。 [專案驗收入口](../../development/workflow/pnpm.md#驗收入口)
 
-目前 A、B 的全域清單使用固定的來源 ID 遍歷順序，全域清單依來源類型及登入者目前的資源關聯列出項目。Home 的個人工作清單及 Dashboard 的個人計數共用指派篩選與同一查詢。每頁最多交付 20 筆，並最多推進 8 次來源頁讀取。Repository 以當前帳戶名冊決定可用的原生索引分支，各分支依相同游標取有界候選，再於同一交易驗權、去重及排序。每頁的來源呼叫預算與 Firestore 文件預算分開計算。跨 Owner 的 Membership 與直接授權探索仍會讀完相符候選，Repository 收件匣也會跨候選頁查核仍可揭露的通知。 [全域查詢用例](../../../src/contexts/account/application/queries/directory/list-directory-page.ts) · [Repository 來源讀取](../../../src/bootstrap/dependencies/repository/firestore/repository.server.ts)
+目前 A、B 的全域清單使用固定的來源 ID 遍歷順序，全域清單依來源類型及登入者目前的資源關聯列出項目。Home 的個人工作清單及 Dashboard 的個人計數共用指派篩選與同一查詢。每頁最多交付 20 筆，並最多推進 8 次來源頁讀取。Repository 以當前帳戶名冊決定可用的原生索引分支，各分支依相同游標取有界候選，再於同一交易驗權、去重及排序。每頁的來源呼叫預算與 Firestore 文件預算分開計算。跨 Owner 的 Membership 與直接授權探索仍會讀完相符候選，Repository 收件匣也會跨候選頁查核仍可揭露的通知。 [全域查詢用例](../../../src/contexts/iam/application/queries/directory/list-directory-page.ts) · [Repository 來源讀取](../../../src/bootstrap/dependencies/repository/firestore/repository.server.ts)
 
 ### A、B 讀取成本與上線驗收
 
@@ -194,7 +194,7 @@ flowchart TD
     Result -->|確認完整授權選集| Facets["提供 facets"]
 ```
 
-通知頁另組合 [Account 個人提醒與公告已讀](../../../src/contexts/account/ports.md#個人提醒)。LINE 群組通知獨立判定及派送。
+通知頁另組合 [Account 個人提醒與公告已讀](../../../src/contexts/iam/ports.md#個人提醒)。LINE 群組通知獨立判定及派送。
 
 ### Phase 0 — Core Foundation
 

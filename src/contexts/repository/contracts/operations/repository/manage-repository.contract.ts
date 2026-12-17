@@ -4,7 +4,7 @@ import {
   parsedResourceInput,
   resourceFields,
 } from '../../../../../core/resource/input.ts'
-import { isOrganizationId, organizationScope } from '../../../../account/contracts/index.ts'
+import { isOrganizationId, organizationScope } from '../../../../iam/contracts/index.ts'
 import { addressSettings } from '../../../domain/location/address.ts'
 
 const target = {

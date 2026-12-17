@@ -6,8 +6,8 @@ import {
   readDirectRepositoryList,
   readRepositoryList,
 } from '../../repository/collaboration.server.ts'
-import { searchDirectory } from '../../../../contexts/account/contracts/application.ts'
-import type { SearchScope } from '../../../../contexts/account/contracts/application.ts'
+import { searchDirectory } from '../../../../contexts/iam/contracts/application.ts'
+import type { SearchScope } from '../../../../contexts/iam/contracts/application.ts'
 import { searchRepositories } from '../../../../contexts/repository/contracts/application.ts'
 import { searchProjects } from '../../../../contexts/project/contracts/application.ts'
 

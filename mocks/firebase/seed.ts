@@ -1,6 +1,6 @@
 import './require-emulators.ts'
 import { adminApp } from '../../src/infrastructure/integrations/firebase-admin/app.server.ts'
-import { registerVerifiedLineIdentity } from '../../src/infrastructure/persistence/account/firestore/line-identity.server.ts'
+import { registerVerifiedLineIdentity } from '../../src/infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { mockChannelId, mockIdentities } from '../config/mock-values.ts'
 
 const app = adminApp()
