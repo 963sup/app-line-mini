@@ -299,10 +299,7 @@ scopedTest(
     await scopeBrowserContext(context, origin, scope)
     try {
       const guest = await context.newPage()
-      await Promise.all([
-        loginThroughWorkspace(page, origin),
-        loginThroughWorkspace(guest, origin, 'Local owner'),
-      ])
+      await loginThroughWorkspace(page, origin)
       const ownerId = await readAccountId(page.request, origin)
       const name = 'Share-' + crypto.randomUUID()
       const created = await page.request.post('/api/repository/', {
@@ -318,7 +315,18 @@ scopedTest(
       const link = await page.getByLabel('複製邀請連結').inputValue()
       const issues = '/api' + path + '/issues/'
       expect((await page.request.get(issues)).status()).toBe(200)
+      // Simulate the initial registration gate only. Resume through the real Emulator exchange.
+      await guest.route(
+        '**/api/firebase-token',
+        (route) => route.fulfill({ status: 403, json: { canRegister: true } }),
+        { times: 1 },
+      )
       await guest.goto(link)
+      await guest.getByLabel('本機模擬的 LINE 使用者').selectOption({ label: 'Local owner' })
+      await guest.getByRole('button', { name: '使用 LINE 登入', exact: true }).click()
+      await expect(guest.getByText(/請在 LINE 官方帳號的私聊輸入/)).toBeVisible()
+      await expect(guest).toHaveURL(link)
+      await guest.evaluate(() => window.dispatchEvent(new Event('focus')))
       await expect(guest.getByRole('heading', { name: '儲存庫存取邀請' })).toBeVisible()
       await expect(guest.getByText(name, { exact: false })).toContainText('摘要讀取')
       expect((await guest.request.get(issues)).status()).toBe(404)

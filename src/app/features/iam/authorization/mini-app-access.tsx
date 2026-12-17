@@ -35,11 +35,13 @@ export function MiniAppAccess({
   const knownActor = useRef<string | null | undefined>(undefined)
   useEffect(() => {
     let generation = 0
+    let awaitingRegistration = false
     async function load(read: typeof miniAppSession) {
       const request = ++generation
       try {
         const current = await read()
         if (request !== generation) return
+        awaitingRegistration = current.state === 'registration' && !current.referral
         const actor = current.state === 'authenticated' ? current.account.id : null
         const changed = actor !== knownActor.current
         knownActor.current = actor
@@ -55,8 +57,16 @@ export function MiniAppAccess({
     }
     let initializing = true
     const refresh = () => {
-      if (initializing || !knownActor.current) return
-      void load(readPlatformSession)
+      if (initializing) return
+      // Resume only the current window. Never carry a bearer link into storage or submit an invitation.
+      if (
+        awaitingRegistration &&
+        window.location.pathname === '/notifications' &&
+        /^#invite=[a-f0-9]{64}$/.test(window.location.hash)
+      ) {
+        awaitingRegistration = false
+        void load(miniAppSession)
+      } else if (knownActor.current) void load(readPlatformSession)
     }
     void load(knownActor.current ? readPlatformSession : miniAppSession).finally(() => {
       initializing = false
