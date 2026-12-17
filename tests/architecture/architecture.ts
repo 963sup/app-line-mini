@@ -15,10 +15,19 @@ import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseSync } from 'vite'
-import { API, SymbolFlags } from 'typescript/sync'
+import { API, SignatureKind, SymbolFlags } from 'typescript/sync'
 import type { Symbol as TsSymbol, Type } from 'typescript/sync'
 import type { Node } from 'typescript/ast'
-import { isCallExpression, isElementAccessExpression, isIdentifier } from 'typescript/ast/is'
+import {
+  isCallExpression,
+  isElementAccessExpression,
+  isFunctionTypeNode,
+  isIdentifier,
+  isMethodSignatureDeclaration,
+  isNewExpression,
+  isPropertyAccessExpression,
+  isTaggedTemplateExpression,
+} from 'typescript/ast/is'
 import { parseUsername } from '../../src/core/resource/namespace.ts'
 import {
   checkContextDiagram,
@@ -775,12 +784,14 @@ export function checkTransactionBoundary(source: string, calls: ReadonlyArray<Ca
   }
 }
 
-// Check declaration provenance, not local spellings. A typed callback can leak a native
-// Transaction into composition with no SDK import or unwrap call at the receiving site.
-function checkBootstrapTransactions(
+type CompositionModule = { destination: string; message: string; untyped: boolean }
+
+// Transactions and Domain execution can both cross a legal import via re-exports or
+// inferred types. Follow declaration origins rather than the local spelling.
+function checkCompositionBoundaries(
   src: string,
   files: ReadonlyArray<string>,
-  moduleReferences: ReadonlyArray<{ destination: string; message: string }>,
+  moduleReferences: ReadonlyArray<CompositionModule>,
 ) {
   if (!files.length) return
   const projectConfig = resolve(src, '../tsconfig.json')
@@ -791,8 +802,68 @@ function checkBootstrapTransactions(
   try {
     using snapshot = api.createSnapshot({ openProjects: [config] })
     const project = snapshot.getConfiguredProject(config)
-    assert.ok(project, '無法載入 Bootstrap 的 TypeScript 專案')
+    assert.ok(project, '無法載入組裝邊界的 TypeScript 專案')
     const { program, checker } = project
+    function domainSource(path?: string) {
+      if (!path) return
+      const target = relative(src, path).replaceAll(sep, '/')
+      if (/^contexts\/[^/]+\/domain\//.test(target)) return target
+    }
+    function domainCallable(type: Type) {
+      // Implicit constructors have no signature declaration. Inspect the class itself.
+      const symbol = type.getSymbol()
+      if (symbol && symbol.flags & SymbolFlags.Class)
+        return domainSource(symbol.valueDeclaration?.path)
+      for (const kind of [SignatureKind.Call, SignatureKind.Construct]) {
+        for (const signature of checker.getSignaturesOfType(type, kind)) {
+          const origin = domainSource(signature.declaration?.path)
+          if (origin) return origin
+        }
+      }
+    }
+    // A reference may be injected. Reject actual execution, including indirect
+    // invocations whose resolved signature belongs to Function or Reflect.
+    function invokedDomain(node: Node) {
+      if (!isCallExpression(node) && !isNewExpression(node) && !isTaggedTemplateExpression(node))
+        return
+      const signature = checker.getResolvedSignature(node).declaration
+      if (!signature) {
+        if (isNewExpression(node)) return domainCallable(checker.getTypeAtLocation(node.expression))
+        return
+      }
+      const path = signature.path
+      const origin = domainSource(path)
+      if (origin || !isCallExpression(node)) return origin
+      if (!/\/lib\.es[\w.]+\.d\.ts$/.test(path)) return
+      const callee = node.expression
+      // Distinguish executing a callback (e.g. filter) from storing a function as
+      // data (e.g. push) using the library's original parameter declaration.
+      if (
+        node.arguments.length &&
+        (isPropertyAccessExpression(callee) || isElementAccessExpression(callee)) &&
+        checker.isArrayType(checker.getTypeAtLocation(callee.expression))
+      ) {
+        const decl = signature.resolve()
+        if (decl && isMethodSignatureDeclaration(decl) && decl.parameters.length) {
+          const first = decl.parameters[0].type
+          if (first && isFunctionTypeNode(first))
+            return domainCallable(checker.getTypeAtLocation(node.arguments[0]))
+        }
+      }
+      const method = checker.getTypeAtLocation(callee).getSymbol()?.name
+      if (
+        path.endsWith('lib.es2015.reflect.d.ts') &&
+        (method === 'apply' || method === 'construct')
+      ) {
+        if (node.arguments.length)
+          return domainCallable(checker.getTypeAtLocation(node.arguments[0]))
+      } else if (
+        (method === 'call' || method === 'apply') &&
+        (isPropertyAccessExpression(callee) || isElementAccessExpression(callee))
+      ) {
+        return domainCallable(checker.getTypeAtLocation(callee.expression))
+      }
+    }
     function native(symbol: TsSymbol) {
       return symbol.declarations.some(
         ({ path }) =>
@@ -817,10 +888,18 @@ function checkBootstrapTransactions(
     }
     // A wildcard re-export has no local identifier. CommonJS require() is typed as any.
     // Inspect the module already resolved by dependency-cruiser in both cases.
-    for (const { destination, message } of moduleReferences) {
+    for (const { destination, message, untyped } of moduleReferences) {
       const symbol = checker.getSymbolOfSourceFile(destination)
       const name = symbol && exposed(symbol)
-      if (name) assert.fail(message + ' ' + name + ' 違反 Bootstrap 只傳遞 opaque TransactionScope')
+      if (name)
+        assert.fail(message + ' ' + name + ' 違反 Bootstrap 與通道只傳遞 opaque TransactionScope')
+      if (symbol && untyped) {
+        for (const member of checker.getExportsOfModule(symbol)) {
+          const origin = domainCallable(checker.getTypeOfSymbol(member))
+          if (origin)
+            assert.fail(message + ' 不可經 require 取得 Domain 函式，請使用具型別匯入 ' + origin)
+        }
+      }
     }
     const seen = new Set<number>()
     function inspect(type: Type): string | undefined {
@@ -851,11 +930,16 @@ function checkBootstrapTransactions(
       const source = program.getSourceFile(file)
       assert.ok(
         source && source.text === readFileSync(file, 'utf8'),
-        '未載入現行 Bootstrap 來源：' + file,
+        '未載入現行組裝或通道來源：' + file,
       )
       const line = sourceLines(source.text)
       const nodes: Array<Node> = []
       function visit(node: Node) {
+        const domain = invokedDomain(node)
+        if (domain) {
+          const location = relative(src, file) + ':' + line(node.getStart(source))
+          assert.fail(location + ' 組裝或通道不可直接執行 Domain，請由來源用例呼叫 ' + domain)
+        }
         if (isIdentifier(node) || isCallExpression(node) || isElementAccessExpression(node))
           nodes.push(node)
         node.forEachChild(visit)
@@ -867,7 +951,9 @@ function checkBootstrapTransactions(
         const name = inspect(type)
         if (name) {
           const location: string = relative(src, file) + ':' + line(nodes[index].getStart(source))
-          assert.fail(location + ' ' + name + ' 違反 Bootstrap 只傳遞 opaque TransactionScope')
+          assert.fail(
+            location + ' ' + name + ' 違反 Bootstrap 與通道只傳遞 opaque TransactionScope',
+          )
         }
       }
     }
@@ -942,7 +1028,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
   const runtimeEdges = new Map<string, Set<string>>()
   const staticEdges = new Map<string, Set<string>>()
   const restrictedBrowserImports = new Map<string, string>()
-  const bootstrapModules: Array<{ destination: string; message: string }> = []
+  const compositionModules: Array<CompositionModule> = []
   const domainDefinitions = new Set<string>()
   const httpEntries = new Map<string, string>()
   const apiRoutes = new Map<string, string>()
@@ -1306,8 +1392,11 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         continue
       }
       assert.ok(production(destination), message + ' 生產程式不可匯入測試')
-      if (layer === 'bootstrap' && (ref.kind === 'require' || ref.kind === 'ExportAllDeclaration'))
-        bootstrapModules.push({ destination, message })
+      if (
+        (layer === 'bootstrap' || layer === 'adapters') &&
+        (ref.kind === 'require' || ref.kind === 'ExportAllDeclaration')
+      )
+        compositionModules.push({ destination, message, untyped: ref.kind === 'require' })
       const destinationName = localName(destination)
       if (firebase)
         assert.ok(
@@ -1434,10 +1523,10 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
       .map(({ from, to, rule }) => rule.name + ': ' + from + ' → ' + to)
       .join('\n'),
   )
-  checkBootstrapTransactions(
+  checkCompositionBoundaries(
     src,
-    entries.filter((file) => localName(file).startsWith('bootstrap/')),
-    bootstrapModules,
+    entries.filter((file) => /^(bootstrap|adapters)\//.test(localName(file))),
+    compositionModules,
   )
   // 跨域契約核對到具名消費者，避免公開 barrel 意外授權整個 Context。
   const mappingPath = resolve(root, 'context-mapping.json')

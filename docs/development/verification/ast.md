@@ -10,7 +10,17 @@
 
 Firestore 原生交易只允許在 [共用執行器](../../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts) 開啟。AST 核對 SDK 接收者、具名別名與命名空間引用，禁止 Bootstrap 直接開交易或建立交易範圍。 Bootstrap 亦不得直接讀寫集合、文件或經既有文件引用執行原生交易讀寫，即使無法解析集合路徑；具名 Admin Provider 的 ReturnType（包括型別匯入）及交易範圍的字面成員／解構鍵（含計算式字串常值）仍識別為原生接收者。
 
-Bootstrap 全目錄另用鎖定版 TypeScript Native 的型別檢查器追蹤交易符號和回呼參數。即使經別名、轉匯出或上下文推斷，接線也不能取得原生交易。動態產生或擦除型別的 JavaScript 仍需檢視實際呼叫端及交易測試。
+Bootstrap 與 `src/adapters` 全目錄另用鎖定版 TypeScript Native 的型別檢查器追蹤交易符號和回呼參數。即使經別名、轉匯出或上下文推斷，接線也不能取得原生交易。動態產生或擦除型別的 JavaScript 仍需檢視實際呼叫端及交易測試。
+
+## 組裝與通道的領域邊界
+
+Bootstrap 與 `src/adapters` 可以傳遞來源公開型別與能力，不能自行執行 Domain 函式、建構領域物件或以領域函式處理模板。由 Application 呼叫來源規則。技術格式檢查留在通道。持久化實作在同一次交易內套用來源條件的責任，另依[權責矩陣](../architecture.md#權責與驗收)與來源測試核對。
+
+[架構檢查](../../../tests/architecture/architecture.ts)向 TypeScript Native 查詢呼叫簽章的宣告位置，包含公開契約的別名、轉匯出、具型別動態匯入、內建 call／apply 與陣列方法的具型別回呼。CommonJS require 會抹去型別，取得公開 Domain 函式時須改用具型別匯入。僅傳遞函式參考、注入具名 Port 或同名的本地函式不構成直接呼叫。
+
+審查時從拒絕、版本與提交結果反查來源。手寫的重複條件、型別抹除、跨回呼的間接呼叫與外部效果時序，必須對照來源契約與正式入口測試。靜態通過無法證明所有業務決策已歸位。
+
+## 既有例外與圖表核對
 
 既有窄範圍例外包含 Workspace Shell 的 `QueryClient`／`QueryClientProvider` 匯入、Rich Menu `grid.ts` 的 Bot SDK 型別，以及 LIFF 初始化、Mini App 驗證與 Session 的 Firebase 本機模式動態 Mock。Project／Repository 父 Layout 的具名公開容器 Loader RPC 由 dependency-cruiser 驗證精確來源與目標，Loader 是否只讀仍須沿呼叫端核對。Workflow 即使經合法 Feature 入口取得能力，也須核對局部查詢與異動是否由 Feature 持有。[檢查實作](../../../tests/architecture/architecture.ts)
 
