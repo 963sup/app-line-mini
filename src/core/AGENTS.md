@@ -2,7 +2,7 @@
 
 - **MUST** Treat Operation authentication metadata as transport requirements only.
 - **MUST** Check [Core contract ownership](README.md#全域資源契約所有權) for global resource contracts. AST import allowlists cover types, re-exports and dynamic imports; new external dependencies require explicit admission and verification.
-- **MUST** Compare versions only within the same explicitly identified source stream; independent resource, content, comment and consumer sequences are not interchangeable. Separate cursor continuation from source coverage. Callers provide evaluation time and versions; AST checks cover recognizable nondeterminism and I/O.
+- **MUST** Compare versions only within the same explicitly identified source stream; independent resource, content, comment and consumer sequences are not interchangeable. Separate cursor continuation from source coverage. For consecutive versions use [safe version arithmetic](resource/version.ts). Zero has no predecessor. Callers provide evaluation time and versions; AST checks cover recognizable nondeterminism and I/O.
 - **MUST** Use Standard Schema structural contracts for Operations; inbound Adapters parse, invoke named commands and map results. Application executes commands. Event subscriptions derive consumer types from source facts; reliable delivery uses source and technical Adapters.
 
 ## Shared protocol boundaries

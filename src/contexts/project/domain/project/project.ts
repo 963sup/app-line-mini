@@ -1,4 +1,7 @@
-import { canAdvanceVersion } from '../../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../../core/resource/version.ts'
 
 export function projectTitle(value: unknown): string | undefined {
   if (typeof value !== 'string' || value.length > 512) return undefined
@@ -27,7 +30,8 @@ export function changeProjectVisibility(
   version: number,
 ) {
   const current = state ?? { visible: false, version: 0 }
-  if (current.version === version + 1 && current.visible === visible) return current
+  if (isImmediateVersionSuccessor(current.version, version) && current.visible === visible)
+    return current
   if (current.version !== version || !canAdvanceVersion(current.version)) return
   return { visible, version: version + 1 }
 }

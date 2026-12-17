@@ -9,7 +9,7 @@
 - Repository 資源容器 → 穩定庫 ID 識別，名稱與 Owner 共同定位；穩定庫 ID 識別，名稱與 Owner 共同定位 （移轉）→ 庫及庫內資源身分不變；庫及庫內資源身分不變 → 重驗兩端管理權、舊授權與公開性。
 - Repository 資源容器 （封存）→ 限制來源命令；Repository 資源容器 → 單庫直接角色與團隊世代；單庫直接角色與團隊世代 → IAM 計算有效權限。
 
-[治理轉移](domain/repository/governance.ts)保留庫 ID。移轉同時更新歸屬世代、治理版本、存取版本與可見性版本，清除舊團隊、直接角色及摘要讀者，並退回私人。重送須重驗兩端與收據世代。封存後仍可隱藏，不能重新公開。
+[治理轉移](domain/repository/governance.ts)保留庫 ID。移轉同時更新歸屬世代、治理版本、存取版本與可見性版本，清除舊團隊、直接角色及摘要讀者，並退回私人。重送須重驗兩端與收據世代。封存後仍可隱藏，不能重新公開。可見性零版沒有前版，立即重送須有同值的後繼版本。
 
 [統一資源治理契約](../domain-map.md#統一治理模型) · [容器與地址](domain/repository/repository.ts) · [移轉](application/commands/repository/transfer-repository.ts)
 

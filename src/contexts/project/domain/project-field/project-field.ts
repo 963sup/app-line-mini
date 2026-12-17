@@ -1,4 +1,7 @@
-import { canAdvanceVersion } from '../../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../../core/resource/version.ts'
 import {
   calendarDayTimestamp,
   isCalendarDay,
@@ -137,7 +140,8 @@ export function changeFieldDefinition(
 ): ProjectFieldDefinition | undefined {
   const version = current.version ?? 0
   if (command.action === 'delete') {
-    if (current.retired) return version === command.expectedVersion + 1 ? current : undefined
+    if (current.retired)
+      return isImmediateVersionSuccessor(version, command.expectedVersion) ? current : undefined
     return version === command.expectedVersion && canAdvanceVersion(version)
       ? { ...current, version: version + 1, retired: true }
       : undefined
@@ -177,7 +181,7 @@ export function changeFieldDefinition(
     removed.length === 0 &&
     current.options.length === next.options.length &&
     current.options.every((option, index) => sameFieldOption(option, next.options[index]))
-  if (version === command.expectedVersion + 1 && unchanged) return current
+  if (isImmediateVersionSuccessor(version, command.expectedVersion) && unchanged) return current
   if (version !== command.expectedVersion) return
   if (unchanged) return current
   if (canAdvanceVersion(version)) return { ...next, version: version + 1 }
@@ -274,7 +278,11 @@ export function replaceFieldValue(
 ) {
   const previous = values.find((entry) => entry.fieldId === command.fieldId)
   const version = previous?.version ?? 0
-  if (version === command.expectedVersion + 1 && previous?.value === command.value) return values
+  if (
+    isImmediateVersionSuccessor(version, command.expectedVersion) &&
+    previous?.value === command.value
+  )
+    return values
   if (version !== command.expectedVersion || !canAdvanceVersion(version)) return
   return [
     ...values.filter((entry) => entry.fieldId !== command.fieldId),

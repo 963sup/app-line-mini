@@ -3,6 +3,7 @@ import {
   planItemEdit,
   replaysDraftCreation,
   reviseDraft,
+  taskDraftFields,
 } from '../../domain/project-item/project-item.ts'
 import { planProjectView, viewUsesField } from '../../domain/project-view/project-view.ts'
 import assert from 'node:assert/strict'
@@ -14,6 +15,44 @@ import {
   replaceFieldValue,
   replaysFieldCreation,
 } from '../../domain/project-field/project-field.ts'
+
+void test('初始專案與草稿沒有可重送的前版，移交保留其他欄位的預設值', () => {
+  assert.equal(changeProjectVisibility(undefined, false, -1), undefined)
+  const draft = { kind: 'draft', title: 'original' } as const
+  assert.equal(
+    reviseDraft(draft, { action: 'edit', title: 'original', body: '', expectedVersion: -1 }),
+    undefined,
+  )
+  const field = { ...defaultStatusField(), version: 0 }
+  assert.equal(
+    changeFieldDefinition(field, {
+      action: 'update',
+      name: field.name,
+      options: field.options,
+      expectedVersion: -1,
+    }),
+    undefined,
+  )
+  assert.deepEqual(
+    taskDraftFields(
+      [
+        { ...field, defaultOptionId: 'done' },
+        {
+          id: 'priority',
+          kind: 'single-select',
+          name: 'Priority',
+          options: [{ id: 'low', name: 'Low' }],
+          defaultOptionId: 'low',
+        },
+      ],
+      { projectId: 'p', expectedTitle: 'original', expectedDate: null, dateFieldId: null },
+    ),
+    [
+      { fieldId: 'status', value: 'todo', version: 1 },
+      { fieldId: 'priority', value: 'low', version: 1 },
+    ],
+  )
+})
 
 void test('最後一版可原樣重送，但不能再更新或退役', () => {
   const expectedVersion = Number.MAX_SAFE_INTEGER

@@ -1,4 +1,7 @@
-import { canAdvanceVersion } from '../../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../../core/resource/version.ts'
 import { isPositivePoints } from './receipt.ts'
 import type { FixedFileReference } from '../information/asset.ts'
 import type { BudgetIdentity, CheckoutRate } from './budget.ts'
@@ -63,7 +66,7 @@ export function planDisbursementWithdrawal(
   if (
     current.state === 'withdrawn' &&
     current.decidedBy === actor &&
-    current.version === version + 1
+    isImmediateVersionSuccessor(current.version, version)
   )
     return { status: 'replay', record: current } as const
   if (
@@ -104,7 +107,7 @@ export function planDisbursementReview(
     current.state === state &&
     current.amount === amount &&
     current.decidedBy === actor &&
-    current.version === input.version + 1
+    isImmediateVersionSuccessor(current.version, input.version)
   )
     return { status: 'replay', record: current } as const
   if (
@@ -135,7 +138,7 @@ export function planDisbursementReversal(
 ) {
   if (current.state === 'reversed')
     return current.reversedBy === actor &&
-      current.version === input.version + 1 &&
+      isImmediateVersionSuccessor(current.version, input.version) &&
       current.reversalReason === input.reason
       ? ({ status: 'replay', record: current } as const)
       : ({ status: 'conflict' } as const)

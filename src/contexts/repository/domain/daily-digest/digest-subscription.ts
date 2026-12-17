@@ -1,4 +1,7 @@
-import { canAdvanceVersion } from '../../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../../core/resource/version.ts'
 import type { Conversation } from '../conversation/conversation.ts'
 import { nextDigestSlot } from './digest-window.ts'
 
@@ -37,7 +40,7 @@ export function decideDigestSubscription(
   const same =
     (record.digest?.recipient ?? null) === input.recipient &&
     (!input.recipient || input.notice === record.digest?.notice)
-  if (version !== input.version && !(version === input.version + 1 && same))
+  if (version !== input.version && !(isImmediateVersionSuccessor(version, input.version) && same))
     return { status: 'conflict' } as const
   if (!same) {
     if (!canAdvanceVersion(version)) return { status: 'conflict' } as const

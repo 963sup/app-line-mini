@@ -1,4 +1,7 @@
-import { canAdvanceVersion } from '../../../../core/resource/version.ts'
+import {
+  canAdvanceVersion,
+  isImmediateVersionSuccessor,
+} from '../../../../core/resource/version.ts'
 
 type Governance = { archived: boolean; governanceVersion?: number }
 type Visibility = { visible: boolean; version: number }
@@ -23,12 +26,15 @@ export function changeRepositoryPublication(
   current: Governance & { visibility?: Visibility },
   change: Visibility,
 ) {
-  const previous = current.visibility ?? { visible: false, version: 0 }
+  const version = current.visibility ? current.visibility.version : 0
   if (change.visible && current.archived) return
-  if (previous.version === change.version + 1 && previous.visible === change.visible)
+  if (
+    isImmediateVersionSuccessor(version, change.version) &&
+    current.visibility?.visible === change.visible
+  )
     return 'replay' as const
-  if (previous.version !== change.version || !canAdvanceVersion(previous.version)) return
-  return { visible: change.visible, version: previous.version + 1 }
+  if (version !== change.version || !canAdvanceVersion(version)) return
+  return { visible: change.visible, version: version + 1 }
 }
 
 /** A creation receipt cannot resurrect a removed or transferred root, even after a return transfer. */
