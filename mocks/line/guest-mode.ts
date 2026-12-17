@@ -1,3 +1,3 @@
 export function guestMode(value: string | undefined) {
-  return value === 'guest' || value === 'member' || value === 'collaborator'
+  return value === 'summary' || value === 'guest' || value === 'member' || value === 'collaborator'
 }

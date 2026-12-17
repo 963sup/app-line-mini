@@ -163,22 +163,17 @@ pnpm firebase:exec "pnpm exec playwright test tests/browser/mock-workspace.spec.
 
 ## Guest 單庫入門
 
-每次只啟動一種情境。使用新的瀏覽器工作階段開啟終端顯示的 http://127.0.0.1 連接埠，結束後按 Ctrl+C 關閉伺服器及暫時的 Emulator。切換情境前請先結束前一個程序。
+每次只啟動一種情境。用新瀏覽器工作階段開啟終端顯示的 127.0.0.1 網址，點「開啟 LINE 私聊模擬」，或直接進入同站的 `/__mock/chat`。允許本機彈出視窗，保留聊天室分頁。按 Ctrl+C 結束伺服器及暫時的 Emulator，再切換情境。
 
-| 啟動命令 | 註冊後的操作 |
+| 啟動命令 | 操作 |
 | --- | --- |
-| `pnpm dev:guest` | 進入 MINI App，自行建立第一個個人儲存庫，再簽到、簽退。 |
-| `VITE_MOCK_WORKSPACE=member pnpm firebase:exec "pnpm test:serve"` | 查看通知並接受組織邀請，在 operations 簽到、簽退。 |
-| `VITE_MOCK_WORKSPACE=collaborator pnpm firebase:exec "pnpm test:serve"` | 明確接受 operations 的 write 邀請，可開啟文件，無簽到資格。 |
+| `pnpm dev:guest` | 註冊後點「開啟 MINI App」→「建立資源」→「建立程式庫」，回聊天室點簽到、簽退。 |
+| `VITE_MOCK_WORKSPACE=summary pnpm firebase:exec "pnpm test:serve"` | 註冊前先開啟摘要邀請連結。註冊後回到原視窗，預覽、確認接受。只授予單庫摘要讀權。 |
+| `VITE_MOCK_WORKSPACE=member pnpm firebase:exec "pnpm test:serve"` | 先點「接受邀請」開啟通知頁。註冊後回原視窗點「重試」→「邀請」，接受組織邀請後可簽到、簽退。 |
+| `VITE_MOCK_WORKSPACE=collaborator pnpm firebase:exec "pnpm test:serve"` | 同樣從通知頁確認 operations 的 write 邀請，可開啟文件，沒有簽到資格。 |
 
-點「加入好友」後，選「開始註冊」或「接受邀請」，依提示輸入合成顯示名稱及公開 ID（例如 Demo newcomer、demo-newcomer）。重新追蹤可核對目前的選單。兩個邀請情境在取得註冊 UID 後才建立示範組織名冊、透過來源用例建庫與送出邀請。訪客按鈕只記住這次畫面的查看意圖，不會代為接受。個人情境沒有預發邀請。
+先點「加入好友」。在聊天室按「開始註冊」，依提示輸入合成顯示名稱與公開 ID，例如 Demo newcomer、demo-newcomer。邀請情境預先建立示範組織名冊及唯一儲存庫。摘要連結由 IAM 事先簽發，連結中的權杖只用於本機測試，不寫入瀏覽器儲存空間。具名邀請需要已註冊的 UID，同一邀請重送使用固定 attempt，由 IAM 去重。
 
-模擬器使用合成簽章呼叫 Webhook 處理程式，從本機 LINE API 讀回選單，另查 IAM 註冊狀態。畫面以按鈕模擬私聊與邀請導向，未驗證 LINE 客戶端 URI 跳轉、跨裝置續接或正式投遞。單庫只描述測試資料，產品仍可使用多庫。未設定環境變數的登入選單及 `VITE_MOCK_WORKSPACE=1` 的多庫案例保持獨立。
+選單取自正式定義，透過本機 LINE API 讀回個人或預設選單，另查 IAM 註冊狀態。訊息由合成簽章進入 Webhook，URI 在同站新視窗開啟，分頁切換只模擬客戶端顯示。未驗證真機焦點、LINE 切頁事件投遞或正式發布。單庫是測試資料規模，原預設登入及 `VITE_MOCK_WORKSPACE=1` 多庫情境仍獨立。
 
-以下 Playwright 案例各自啟動新環境。個人建庫由「建立資源」→「建立程式庫」完成，三條旅程都查核最終庫數。
-
-```bash
-for scenario in guest member collaborator; do
-  VITE_MOCK_WORKSPACE="$scenario" pnpm firebase:exec "pnpm exec playwright test tests/browser/guest.spec.ts" || exit 1
-done
-```
+執行 `pnpm test:guest` 依序驗證四個情境。每次重建 Emulator，從選單按鈕進入功能頁，核對帳戶、邀請狀態與最終庫數。

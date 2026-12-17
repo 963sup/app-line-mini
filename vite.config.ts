@@ -100,6 +100,21 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
                 const path = new URL('./mocks/line/guest.server.ts', import.meta.url).href
                 const { guestChat } = await import(path)
                 server.middlewares.use('/__mock/guest', guestChat)
+                // Keep the simulated chat outside the MINI App's Firebase session lifecycle.
+                server.middlewares.use('/__mock/chat', (_req, res, next) => {
+                  void server
+                    .transformIndexHtml(
+                      '/__mock/chat',
+                      '<!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LINE 私聊模擬</title></head><body><main id="chat"></main><script type="module" src="/mocks/line/mini-app/guest.tsx"></script></body></html>',
+                    )
+                    .then(
+                      (html) =>
+                        res
+                          .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+                          .end(html),
+                      next,
+                    )
+                })
               },
             },
           ]

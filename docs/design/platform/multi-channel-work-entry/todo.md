@@ -30,7 +30,7 @@ v0.1 / 2026-12-18。對應 [PLAN.md](plan.md) 里程碑、[SPEC.md](spec.md) 驗
 - [ ] ID07 先試點已註冊用戶，驗證連結、修復失敗、確認回滾。
 - [ ] ID08 獲發布授權後切 Default，監控既有用戶，安全清理舊版。
 - [ ] ID09 驗收 AT-01~04。
-  - [x] Playwright 已覆蓋本機追蹤、註冊、重新追蹤和單庫邀請。AT-04 的註冊前既有邀請仍未覆蓋。
+  - [x] Playwright 已覆蓋本機追蹤、註冊、重新追蹤和單庫邀請。AT-04 已覆蓋註冊前摘要連結、原視窗恢復及明確接受，真機與跨裝置待驗收。
 
 ## M03：資源關係與能力（FR-03）
 - [x] AC01 追查 effectiveRepositoryPermission、role、team inheritance、summaryOnly。

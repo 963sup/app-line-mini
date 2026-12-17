@@ -120,6 +120,8 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-playwright-${{ hashFiles('pnpm-lock.yaml') }}
       - uses: ./.github/actions/install-chromium
       - run: pnpm verify:firebase
+      - name: Verify Guest journeys in fresh emulators
+        run: pnpm test:guest
   e2e:
     # The longest independent job has no static artifacts as inputs.
     # Keep the same Draft exclusion without delaying browser verification.

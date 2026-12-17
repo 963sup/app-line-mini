@@ -1,7 +1,7 @@
 import { guestMode } from './guest-mode.ts'
 import { adminApp } from '../../src/infrastructure/integrations/firebase-admin/app.server.ts'
 import '../firebase/require-emulators.ts'
-import { createHmac, randomUUID } from 'node:crypto'
+import { createHmac, randomBytes, randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
   mockChannelId,
@@ -56,7 +56,7 @@ await publishNative(client, client, artifacts, guestMenuAlias, 'prepare')
 await publishNative(client, client, artifacts, guestMenuAlias)
 const daily = (await client.getRichMenuAlias(defaultMenuAlias)).richMenuId
 const guest = (await client.getRichMenuAlias(guestMenuAlias)).richMenuId
-async function invite(uid: string) {
+async function prepareTarget() {
   const owner = workspaceIdentities.owner
   const actor = await lineIdentity.registerVerifiedLineIdentity(
     mockChannelId,
@@ -72,19 +72,24 @@ async function invite(uid: string) {
     { ownerId, name: 'operations', requestId: 'deadbeef-0000-4000-8000-000000000098' },
   )
   if (repo.status !== 'ok') throw Error('repository ' + repo.status)
-  const offer =
-    scenario === 'member'
-      ? { target: { ownerId } }
-      : { target: { ownerId, repositoryId: repo.repository.id }, role: 'write' as const }
-  const result = await firestoreInvitations(db, repositoryAccess).command(actor, {
-    action: 'send',
-    ...offer,
-    uid,
-    attempt: 'deadbeef-0000-4000-8000-000000000097',
-  })
-  if (result.status !== 'ok') throw Error('invitation ' + result.status)
+  return { actor, ownerId, repositoryId: repo.repository.id }
 }
-let invited = false
+const invitations = firestoreInvitations(db, repositoryAccess)
+const target = scenario === 'guest' ? undefined : await prepareTarget()
+const token = scenario === 'summary' ? randomBytes(32).toString('hex') : undefined
+if (target && token) {
+  const { actor, ...resource } = target
+  const issued = await invitations.command(actor, {
+    action: 'create-link',
+    target: resource,
+    token,
+    attempt: randomUUID(),
+  })
+  if (issued.status !== 'ok') throw Error('link ' + issued.status)
+}
+const pages = Object.fromEntries(
+  menus.map((menu) => [menu.alias, menu.definition.areas.map((area) => area.action)]),
+)
 async function chat(text: string) {
   const id = randomUUID()
   const body = JSON.stringify({
@@ -120,15 +125,28 @@ async function chat(text: string) {
   })
   if (linked.richMenuId !== guest && linked.richMenuId !== daily) throw Error('Unexpected menu')
   const uid = await lineIdentity.uidForRegisteredLineUser(mockChannelId, subject)
-  if (uid && scenario !== 'guest' && !invited) {
-    await invite(uid)
-    invited = true
+  if (uid && target && !token) {
+    const { actor, ownerId, repositoryId } = target
+    // A fixed attempt lets IAM handle redelivery, including after acceptance.
+    const sent = await invitations.command(actor, {
+      action: 'send',
+      uid,
+      attempt: 'deadbeef-0000-4000-8000-000000000097',
+      ...(scenario === 'member'
+        ? { target: { ownerId } }
+        : { target: { ownerId, repositoryId }, role: 'write' as const }),
+    })
+    if (sent.status !== 'ok') throw Error('invitation ' + sent.status)
   }
+  const alias = linked.richMenuId === daily ? defaultMenuAlias : guestMenuAlias
   return {
     reply,
     registered: !!uid,
-    menu: linked.richMenuId === daily ? 'Registered' : 'Guest',
-    invited,
+    menu: alias === defaultMenuAlias ? 'Registered' : 'Guest',
+    alias,
+    pages: alias === guestMenuAlias ? { [alias]: pages[alias] } : pages,
+    base: url,
+    link: token && !uid ? url + '/notifications#invite=' + token : undefined,
   }
 }
 let busy = false
