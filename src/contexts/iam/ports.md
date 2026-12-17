@@ -2,6 +2,8 @@
 
 [Account 操作、契約與驗收](#account-操作契約與驗收) · [Relationship · 公開契約](#relationship--公開契約)
 
+[寫入所有者資格](application/services/ownership/ownership.ts)只接受當前名冊中的直接 Owner，並交回帳戶版本供寫入重驗。個人資源沿用本人身分。[撤權與版本測試](tests/application/ownership/manage-owners.test.ts)
+
 邀請查詢與核銷共用發起資格 （查詢）→ 單一唯讀快照判定收件、治理範圍與外部協作者；邀請查詢與核銷共用發起資格 （寫入）→ 交易重讀資格與世代；交易重讀資格與世代 （成員異動）→ 組裝注入 Account 版本化名冊服務；Firestore Adapter → 僅負責邀請鍵、查詢、保存當前與歷次紀錄。
 
 依邀請與核銷契約驗收邀請狀態與授權效果。邀請、群組在席及先前投影都不足以推定目前資格。授權判定本身不產生成功事件。

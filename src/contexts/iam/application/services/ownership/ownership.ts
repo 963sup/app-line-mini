@@ -1,3 +1,4 @@
+import { evaluateResourceOwnerAccess } from '../../../domain/relationship/access-owner.ts'
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
 import { governanceCreationKind } from '../../../domain/ownership/governed-account.ts'
@@ -179,4 +180,35 @@ export function accountOwnershipFacts(facts: GovernedAccount): AccountOwnershipF
       }),
     ),
   }
+}
+
+type ReadOwnerFacts = (
+  id: string,
+) => Promise<Pick<AccountOwnershipFacts, 'id' | 'version' | 'members' | 'directOwners'> | undefined>
+
+/** Resolve current owner access without reading a roster for personal resources. */
+export async function readResourceOwnerAccess(
+  subject: string,
+  ownerId: string,
+  readFacts: ReadOwnerFacts,
+) {
+  const facts =
+    ownerId !== subject && ownerId.startsWith('organization:')
+      ? await readFacts(ownerId)
+      : undefined
+  return evaluateResourceOwnerAccess(subject, ownerId, facts)
+}
+
+/** Carries the observed Account version into the source command's transaction. */
+export async function resolveResourceWriteOwner(
+  subject: string,
+  organizationId: string | undefined,
+  readFacts: ReadOwnerFacts,
+) {
+  if (organizationId === undefined) return { id: subject }
+  if (!organizationId.startsWith('organization:')) return undefined
+  const access = await readResourceOwnerAccess(subject, organizationId, readFacts)
+  return access?.canManage && access.ownerVersion !== null
+    ? { id: access.ownerId, version: access.ownerVersion }
+    : undefined
 }

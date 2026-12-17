@@ -120,3 +120,7 @@ export {
   readPublicAccountSummary,
   readAddressSummary,
 } from '../application/queries/directory/read-public-summary.ts'
+export {
+  readResourceOwnerAccess,
+  resolveResourceWriteOwner,
+} from '../application/services/ownership/ownership.ts'

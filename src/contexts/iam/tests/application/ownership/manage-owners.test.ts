@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { joinInvitedMembership } from '../../../application/services/ownership/ownership.ts'
+import {
+  joinInvitedMembership,
+  resolveResourceWriteOwner,
+} from '../../../application/services/ownership/ownership.ts'
 import { changeOwnership } from '../../../domain/relationship/ownership.ts'
 import { manageOwners } from '../../../application/commands/ownership/manage-owners.ts'
 import type { OwnershipServices } from '../../../application/ports/out/ownership/manage-owners.ts'
@@ -62,4 +65,18 @@ void test('邀請授權的 Account 加入只寫當前版本，重送或拒絕不
   assert.equal(await joinInvitedMembership('org', 'new', facts.version, ports), true)
   assert.equal(await joinInvitedMembership('org', 'another', facts.version, ports), false)
   assert.deepEqual(changes, ['new'])
+})
+
+void test('寫入資格以當前直接 Owner 和相符帳戶版本為準，撤權後失效', async () => {
+  const id = 'organization:a'
+  const facts = { id, version: 7, members: ['u'], directOwners: ['u'] }
+  const resolve = (target?: string) =>
+    resolveResourceWriteOwner('u', target, () => Promise.resolve(facts))
+  assert.deepEqual(await resolve(), { id: 'u' })
+  assert.equal(await resolve('organization:b'), undefined)
+  assert.equal(await resolve('enterprise:a'), undefined)
+  assert.deepEqual(await resolve(id), { id, version: 7 })
+  facts.version++
+  facts.directOwners = []
+  assert.equal(await resolve(id), undefined)
 })
