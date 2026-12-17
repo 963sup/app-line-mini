@@ -26,3 +26,5 @@ export { discussionAnnouncementReadForActor } from './read-receipt/discussion-an
 
 export { sourceReminderForActor } from './reminder/source-reminder.server.ts'
 export { publicAccountSummary } from './directory/read-public-summary.server.ts'
+
+export { workPreferenceForActor } from './profile/work-preference.server.ts'

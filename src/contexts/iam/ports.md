@@ -107,3 +107,7 @@
 [直接跨域登記](../context-mapping.json) · [模型與驗收](model.md)
 
 來源用例取得當前事實後呼叫純契約，再依來源資格披露或提交；拒絕不產生成功異動。IAM 核銷與 Grant 必須共同提交。參見[唯一總覽圖與權限驗收](README.md#diagram-overview)。
+
+## 工作偏好
+
+`account.workPreference.read/set/clear` 只接受與 Principal 相同的使用者。讀取及設定在同一交易使用 Repository 完整讀權摘要，封存、移轉或撤權後不回傳舊目標，失效偏好仍可清除。變更使用觀察到的版次，衝突時重讀；未確認的舊命令不能覆寫後續選擇。工作操作另依來源授權。

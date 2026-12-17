@@ -33,6 +33,9 @@ export function participationTargets(
   active?: Active,
 ) {
   if (intent === 'check-in' || intent === 'check-out') {
+    if (active?.status === 'conflict') return { status: 'conflict' } as const
+    if (intent === 'check-out' && active?.status === 'unavailable')
+      return { status: 'unavailable' } as const
     if (
       !active ||
       (active.status !== 'ok' && active.status !== 'none' && active.status !== 'unavailable')

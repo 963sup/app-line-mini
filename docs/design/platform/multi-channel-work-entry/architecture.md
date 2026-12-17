@@ -14,7 +14,7 @@ LINE / Telegram / Web → Inbound Adapters → Bootstrap 具名 Operations → I
 
 | 所有者 | 負責 | 不負責 |
 |---|---|---|
-| IAM.Account | User、現有外部身分、名冊、關係資料、群組綁定、建議的個人偏好 | Repository 及工作活動的實際狀態 |
+| IAM.Account | User、現有外部身分、名冊、關係資料、群組綁定、跨通道個人偏好 | Repository 及工作活動的實際狀態 |
 | IAM.Relationship/Access | 純授權規則、有效關係、邀請資格和生命周期 | 通道 UI 權威 |
 | Repository | 庫與資源來源、協作、直接/團隊/基礎授權的來源事實、具名操作 | 第二份帳戶或 ActiveCheckIn |
 | Resource.Human | 人力參與資格及 ActiveCheckIn、場次、休息移動等來源規則 | 通道偏好、選單狀態 |

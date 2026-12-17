@@ -170,3 +170,7 @@ Relationship 是十類關係規則的唯一實作位置。它不擁有來源文�
 [Account 交易與治理](ports.md)、[IAM 資格及核銷](ports.md)、[Repository 來源與關係圖](../repository/ports.md)保有正式入口與交易證據。純模型使用 TypeScript Native AST/LSP 核對定義與引用，依專案 Oracles 規則探測反例；不以純模型驗證取代交易或平台驗收。
 
 [十類關係總覽圖](README.md#diagram-overview)只表示語意分類，不表示十個 Aggregate、集合、Operation 或授權繼承關係。
+
+## 個人工作偏好
+
+`users/{uid}.workPreference` 屬於本人。未設定視為版次 0，設定或清除以同一交易比較版次並遞增。只保存版次與可為 null 的 target（repositoryId、ownerGeneration）。清除保留版次，避免舊請求重放。刪除 User 一併移除；不加入公開 Profile。偏好不授予讀權、成員身分、活動或管理資格。

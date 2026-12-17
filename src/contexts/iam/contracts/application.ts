@@ -160,3 +160,5 @@ export {
 export { claimUsername } from '../application/commands/username/change-username.ts'
 export { lookupManagedUsername } from '../application/queries/username/read-username.ts'
 export { operateAccountSlug } from '../application/commands/username/slug.ts'
+
+export { manageWorkPreference } from '../application/commands/profile/work-preference.ts'

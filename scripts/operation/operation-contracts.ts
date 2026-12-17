@@ -239,6 +239,11 @@ retainContracts('iam', 'account', {
   'directory/list-my-accounts': { '': 'account.directory.listMine' },
   'directory/read-account': { '': 'account.directory.read' },
   'directory/read-public-summary': { '': 'account.directory.readPublicSummary' },
+  'profile/work-preference': {
+    read: 'account.workPreference.read',
+    set: 'account.workPreference.set',
+    clear: 'account.workPreference.clear',
+  },
   'follow/set-follow': { '': 'account.profile.setFollow' },
   'gists/gists': {
     list: 'account.gist.list',

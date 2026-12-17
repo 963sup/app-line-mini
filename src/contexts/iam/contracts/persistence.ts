@@ -81,3 +81,5 @@ export {
   validObservationTime,
   type PrivateDestination,
 } from '../domain/identity/line-binding.ts'
+
+export type { WorkPreferenceStore } from '../application/ports/out/profile/work-preference.ts'
