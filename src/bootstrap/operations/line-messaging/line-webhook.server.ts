@@ -1,4 +1,9 @@
+import {
+  receiveSignedEvents,
+  reservedMenuReplies,
+} from '../../../adapters/in/line/receive.server.ts'
 import { handleTrial } from './line-review.server.ts'
+import { acceptLineBatch } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
 import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
 import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid.ts'
 import { deliverConversationResponse } from '../../../contexts/repository/contracts/application.ts'
@@ -8,8 +13,8 @@ import { conversationEvents } from '../../../adapters/in/line/conversation-event
 import { collectConversationEvents, summarizeLineConversation } from './line-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
-import { conversationCommand } from '../../../adapters/in/line/group-command.ts'
-import { handleGroupEvents, identifyGroupCommand } from '../../../adapters/in/line/group-events.ts'
+import { identifyLinkedGroup } from '../../../contexts/iam/contracts/application.ts'
+import { handleSignedGroupIntents } from '../../../adapters/in/line/group-events.ts'
 import { identifyLineGroup, leaveLineGroup } from '../account/line-group-bindings.server.ts'
 import {
   acknowledgeRead,
@@ -31,22 +36,8 @@ import { openInbox } from '../../../infrastructure/integrations/line/messaging/i
 import { handleLineGroupInteraction } from './line-group-interaction.server.ts'
 
 export async function handleLineWebhook(request: Request) {
-  const unavailable = new Set(
-    nativeMenus('https://miniapp.line.me').flatMap(({ definition }) =>
-      definition.areas.flatMap(({ action }) =>
-        action.type === 'message' && action.text ? [action.text] : [],
-      ),
-    ),
-  )
-  const entries: Array<ChatEntry> = [
-    ...lineAccountRegistration(),
-    ...[...unavailable].map((text) => ({
-      inlineReply: true as const,
-      text,
-      conversations: ['user'] as const,
-      publicReply: text + '，請留意後續公告。',
-    })),
-  ]
+  const reserved = reservedMenuReplies(nativeMenus('https://miniapp.line.me'))
+  const entries: Array<ChatEntry> = [...lineAccountRegistration(), ...reserved.entries]
   let client: ReturnType<typeof runtimeMessagingClient> | undefined
   async function reply(
     token: string,
@@ -67,101 +58,62 @@ export async function handleLineWebhook(request: Request) {
     request,
     messagingChannelSecret(),
     entries,
-    async (batch) => {
-      const queued = batch.jobs.filter((job) => !job.inlineReply)
-      if (queued.length) await openInbox(adminFirestore()).accept({ ...batch, jobs: queued })
-      for (const job of batch.jobs) {
-        if (job.readToken)
-          await acknowledgeRead(
-            () => (client ??= runtimeMessagingClient()),
-            job.readToken,
-            job.eventId,
-          )
-        if (!job.inlineReply) continue
-        let message = job.message
-        if (job.command && job.command.kind !== 'event') {
-          const command = job.command
-          const entry = entries.find(
-            (candidate) => candidate.inlineReply && candidate.postback === command.operation,
-          )
-          if (!entry?.privatePostback) throw new Error('缺少即時回覆處理程式')
-          const text = await entry.privatePostback(command.context.subject, command.context)
-          message = { type: 'text', text }
-        }
-        if (message && job.token) await reply(job.token, message, job.eventId)
-      }
-    },
-    async (payload) => {
-      await handleRegistration(payload, unavailable, (token, text) =>
-        reply(token, { type: 'text', text }, 'registration'),
-      )
-      await handleTrial(payload, (token, text) =>
-        reply(token, { type: 'text', text }, 'review-trial'),
-      )
-      await handleGroupEvents(payload, identifyGroupCommand, {
-        async identify(groupId, userId, timestamp, replyToken) {
-          const principal = await principalForLineAccount(userId)
-          if (principal) await identifyLineGroup(principal.subject, groupId, timestamp)
-          await reply(
-            replyToken,
-            {
-              type: 'text',
-              text: principal ? '群組 ID：' + groupId : '請先登入 MINI App，再查詢群組 ID。',
-            },
-            'identify-group',
-          )
-        },
-        async message(message) {
-          const command = conversationCommand(message.text)
-          if (command) {
-            const accepted = await deliverConversationResponse(message.userId, {
-              subjectFor: async (id) => (await principalForLineAccount(id))?.subject,
-              read: (subject) =>
-                summarizeLineConversation(
-                  subject,
-                  message.destination,
-                  message.groupId,
-                  undefined,
-                  command.question,
-                ),
-              deliver: async (id, summary) => {
-                const actor = await principalForLineAccount(id)
-                const locale = actor ? await readFirestoreInterfaceLocale(actor.subject) : undefined
-                return deliverConversationSummary(
-                  (client ??= runtimeMessagingClient()),
-                  id,
-                  message.destination,
-                  message.eventId,
-                  summary,
-                  deliveryOutbox(adminFirestore()),
-                  message.timestamp,
-                  locale,
-                )
-              },
-            })
-            await reply(
-              message.replyToken,
-              {
-                type: 'text',
-                text: command.acknowledgement(accepted),
-              },
-              'conversation-summary',
-            )
-            return
-          }
-          const replyId = await handleLineGroupInteraction(message)
-          if (replyId) {
-            await processReply(
-              openInbox(adminFirestore()),
-              async (token, response) =>
-                lineReply((client ??= runtimeMessagingClient()))(token, response),
-              replyId,
-            )
-          }
-        },
-        leave: leaveLineGroup,
-      })
-    },
+    (batch) =>
+      acceptLineBatch(batch, entries, {
+        enqueue: (queued) => openInbox(adminFirestore()).accept(queued),
+        acknowledge: (token, id) =>
+          acknowledgeRead(() => (client ??= runtimeMessagingClient()), token, id),
+        reply,
+      }),
+    (batch) =>
+      receiveSignedEvents(batch, {
+        registration: (payload) =>
+          handleRegistration(payload, reserved.unavailable, (token, text) =>
+            reply(token, { type: 'text', text }, 'registration'),
+          ),
+        trial: (payload) =>
+          handleTrial(payload, (token, text) =>
+            reply(token, { type: 'text', text }, 'review-trial'),
+          ),
+        group: (payload) =>
+          handleSignedGroupIntents(payload, {
+            identify: (user, group, time) =>
+              identifyLinkedGroup(user, group, time, principalForLineAccount, identifyLineGroup),
+            leave: leaveLineGroup,
+            reply: (token, text, operation) => reply(token, { type: 'text', text }, operation),
+            interaction: handleLineGroupInteraction,
+            processReply: (id) =>
+              processReply(
+                openInbox(adminFirestore()),
+                (token, response) =>
+                  lineReply((client ??= runtimeMessagingClient()))(token, response),
+                id,
+              ),
+            conversation: (message, question) =>
+              deliverConversationResponse(message.userId, {
+                subjectFor: async (id) => (await principalForLineAccount(id))?.subject,
+                read: (subject) =>
+                  summarizeLineConversation(
+                    subject,
+                    message.destination,
+                    message.groupId,
+                    undefined,
+                    question,
+                  ),
+                deliver: async (id, summary, subject) =>
+                  deliverConversationSummary(
+                    (client ??= runtimeMessagingClient()),
+                    id,
+                    message.destination,
+                    message.eventId,
+                    summary,
+                    deliveryOutbox(adminFirestore()),
+                    message.timestamp,
+                    subject ? await readFirestoreInterfaceLocale(subject) : undefined,
+                  ),
+              }),
+          }),
+      }),
     (payload) => collectConversationEvents(payload.destination, conversationEvents(payload)),
   )
 }

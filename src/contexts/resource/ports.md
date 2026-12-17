@@ -4,13 +4,13 @@
 
 [Repository Activity](../repository/contracts/operations/activity/repository-activity.contract.ts) 沿用原操作 ID，輸入輸出依 [Human 契約](contracts/participation-schemas.ts)。[群組命令](application/commands/human/group-check-in.ts)與 MINI App 共用[寫入用例](application/commands/human/record-participation.ts)。
 
-當前授權與預期世代通過後先核對收據。新操作依序核對封存、圍籬及有效配對。透過[交易內的讀寫介面](application/ports/out/human/participation.ts)共同提交場次、指標、收據、事件和必要待送工作。
+[直接操作](application/commands/human/operate-participation.ts)在每次嘗試重驗參與資格。唯讀查詢不建寫入介面。寫入時，只有明示要求本人通知、預期身分相符且指定歸屬世代的新事件可附加通知意圖。當前授權與預期世代通過後先核對收據。新操作依序核對封存、圍籬及有效配對。透過[交易內的讀寫介面](application/ports/out/human/participation.ts)共同提交場次、指標、收據、事件和必要待送工作。
 
 [查詢](application/queries/human/read-participation.ts)限制個人與管理者可見範圍，收據連結僅能取本人場次。參與日曆依台北時間彙整。見[政策測試](tests/domain/participation.test.ts)及[交易驗收](../../../tests/integration/activity.test.ts)。
 
 ### 本人有效場次查詢
 
-`repository.activity.readOwnActive` 經 [Repository RPC](../../routes/functions/repository/activity/read-own-active.functions.ts) 與 [公開契約](../repository/contracts/operations/activity/read-own-active.contract.ts) 取得已驗證本人身分。輸入為空物件，不接受任意主體或作用域。Bootstrap 使用同一唯讀交易讀取 ActiveCheckIn、當前參與資格、Owner 世代及場次，且不修改指標、收據或事件。
+`repository.activity.readOwnActive` 經 [Repository RPC](../../routes/functions/repository/activity/read-own-active.functions.ts) 與 [公開契約](../repository/contracts/operations/activity/read-own-active.contract.ts) 取得已驗證本人身分。輸入為空物件，不接受任意主體或作用域。Human 用例透過 Bootstrap 注入的查詢介面，在同一唯讀交易讀取 ActiveCheckIn、當前參與資格、Owner 世代及場次，且不修改指標、收據或事件。
 
 | 結果                        | 語意                                                                                                  |
 | --------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -40,12 +40,12 @@
 
 首個候選操作是為指定作業預約設備時段。實作前先與實際消費者確認可信操作者、作業與設備識別、授權範圍、時段、請求識別及結果契約。
 
-| 候選驗收情境 | 應觀察的結果 |
-| --- | --- |
-| 合格操作者預約可用設備 | 資源來源保存承諾，作業可關聯預約識別。 |
-| 同設備的排他預約競爭重疊時段 | 最多一筆成立，拒絕端沒有成功承諾。 |
-| 成功後重送相同意圖 | 沿用已確認結果，沒有第二筆預約，讀取仍依當前資格。 |
-| 來源拒絕或結果未確認 | 作業端保持未確認或拒絕，依來源契約對帳。 |
+| 候選驗收情境                 | 應觀察的結果                                       |
+| ---------------------------- | -------------------------------------------------- |
+| 合格操作者預約可用設備       | 資源來源保存承諾，作業可關聯預約識別。             |
+| 同設備的排他預約競爭重疊時段 | 最多一筆成立，拒絕端沒有成功承諾。                 |
+| 成功後重送相同意圖           | 沿用已確認結果，沒有第二筆預約，讀取仍依當前資格。 |
+| 來源拒絕或結果未確認         | 作業端保持未確認或拒絕，依來源契約對帳。           |
 
 現階段為候選設計，Operation ID、接線、集合與跨域准入待確認。現行操作見[來源索引](../README.md#從既有-operation-id-找來源)。
 
@@ -53,14 +53,14 @@
 
 [Resource RPC](../../routes/functions/resource/human/human.functions.ts)使用[具名契約](contracts/operations/human/human.contract.ts)。[Repository.Action](../../bootstrap/operations/repository/actions/human-action.server.ts)調用 Human，[Repository.Activity](../repository/application/queries/activity/project-human-activity.ts)依申請時間由新到舊映射授權結果，不另存副本。從打卡紀錄展開「人力參與與申請」。時間欄依裝置時區輸入，傳送 Unix 毫秒。LINE 仍僅支援既有打卡。
 
-| resource.human 操作 | 輸入與結果 |
-| --- | --- |
-| list | 當前作用域，依申請或開始時間降冪列出可見紀錄。超過 5,000 筆報錯，避免不完整清單 |
-| startMovement、startBreak | 開始本人該類區間，回傳紀錄 ID |
-| endMovement、endBreak | targetId 指定當前同類區間 |
-| requestLeave、correctParticipation | 起訖、原因（1 至 500 字元）。補卡可指定 sessionId，起訖均不得晚於現在 |
-| approveLeave、rejectLeave、cancelLeave | targetId 指定待審請假 |
-| approveCorrection、rejectCorrection、cancelCorrection | targetId 指定待審補卡 |
+| resource.human 操作                                   | 輸入與結果                                                                      |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------- |
+| list                                                  | 當前作用域，依申請或開始時間降冪列出可見紀錄。超過 5,000 筆報錯，避免不完整清單 |
+| startMovement、startBreak                             | 開始本人該類區間，回傳紀錄 ID                                                   |
+| endMovement、endBreak                                 | targetId 指定當前同類區間                                                       |
+| requestLeave、correctParticipation                    | 起訖、原因（1 至 500 字元）。補卡可指定 sessionId，起訖均不得晚於現在           |
+| approveLeave、rejectLeave、cancelLeave                | targetId 指定待審請假                                                           |
+| approveCorrection、rejectCorrection、cancelCorrection | targetId 指定待審補卡                                                           |
 
 命令另帶 requestId。成功回傳 ok 及紀錄 ID。未登入、無權、狀態衝突與時間無效分別回傳 unauthenticated、forbidden、conflict、invalid。格式錯誤在入口拒絕。[授權與轉移](README.md#spec-第一版操作政策) · [交易驗收](../../../tests/integration/human.test.ts) · [畫面驗收](../../../tests/e2e/activity.spec.ts)
 
@@ -68,9 +68,9 @@
 
 [Information 純模型](domain/information/model.md)統一檔案、版次、選取、知識狀態轉移及固定引用。Resource.Information 持有並提交檔案、版次及知識來源事實，Bootstrap 在同一授權範圍內組合查詢。[驗收規格](README.md#spec-資訊清冊與固定引用)適用於兩個內部入口。無新增 RPC、集合或讀權。
 
-| 入口 | 來源與輸出 |
-| --- | --- |
-| [listInformation](application/queries/information/list-information.ts) | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見 |
+| 入口                                                                     | 來源與輸出                                                                                   |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
+| [listInformation](application/queries/information/list-information.ts)   | 已綁定觀看者和儲存庫的清冊來源，回傳授權摘要或不可見                                         |
 | [resolveReference](application/queries/information/resolve-reference.ts) | 作業引用與交易內的固定版次查詢，回傳核對後的引用或不可見。來源異常向上傳遞，未確認時不得寫入 |
 
 [來源 Port](application/ports/out/information/information-source.ts) · [查詢驗收](tests/application/information/information.test.ts) · [檔案撤權](tests/integration/information/read-files.test.ts) · [Issue 證據與移轉](../repository/tests/integration/issue/manage-issue-evidence.test.ts)
@@ -79,22 +79,22 @@
 
 [Financial 純模型](domain/financial/model.md)透過 [Resource 公開契約](contracts/index.ts)提供預算、撥配、耗用、財務意圖、費用核銷與交易證據規則；無新增 RPC 或資料集合。Resource.Financial 持有具名財務與 Points 帳本用例、原 Operation 契約、原集合及原交易接線。
 
-| 消費者 | 交易內的責任 |
-| --- | --- |
-| [Finance 預算](application/commands/financial/operate-budget.ts) | 先核對預算身分、歸屬與權限，再使用[容量計算與摘要](domain/financial/capacity.ts) |
-| [Points 具名查帳](application/commands/financial/operate-points.ts) | 重驗授權、發行者與持有人，交由[收據投影](domain/financial/receipt.ts)核對意圖及來源組織 |
-| [Finance 對帳](application/commands/financial/operate-disbursement.ts) | 依已核定金額核對原交易及沖銷，保留來源的拒絕與未執行語意 |
+| 消費者                                                                 | 交易內的責任                                                                            |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| [Finance 預算](application/commands/financial/operate-budget.ts)       | 先核對預算身分、歸屬與權限，再使用[容量計算與摘要](domain/financial/capacity.ts)        |
+| [Points 具名查帳](application/commands/financial/operate-points.ts)    | 重驗授權、發行者與持有人，交由[收據投影](domain/financial/receipt.ts)核對意圖及來源組織 |
+| [Finance 對帳](application/commands/financial/operate-disbursement.ts) | 依已核定金額核對原交易及沖銷，保留來源的拒絕與未執行語意                                |
 
 [純規則](tests/domain/financial.test.ts) · [預算](../../../tests/integration/finance-budget.test.ts) · [共同提交](../../../tests/integration/finance-disbursement.test.ts) · [帳本隔離](../../../tests/integration/points-ledger.test.ts)
 
 ## 財務與資訊用例入口
 
-| 語意 | Resource Application／Port | 原來源接線 |
-| --- | --- | --- |
-| 預算、支用及簽退審核 | [operateBudget](application/commands/financial/operate-budget.ts)、[operateDisbursement](application/commands/financial/operate-disbursement.ts)、[receiveCheckout](application/event-handlers/financial/receive-checkout.ts) | Finance Operation、原 Finance 集合、Points 同交易 |
-| 費用申報、草稿、查詢與彙總 | [Financial 命令](application/commands/financial/)、[查詢](application/queries/financial/)、[Port](application/ports/out/financial/) | 原 Finance Operation 與授權、固定證據及資料 Adapter |
-| 檔案發布、歷史及擷取 | [writeFile](application/commands/information/write-file.ts)、[readFiles](application/queries/information/read-files.ts)、[extractWorkItems](application/queries/information/extract-work-items.ts) | 原 Content Operation、Storage 及 Firestore |
-| 知識生命週期 | [operateKnowledgeEntry](application/commands/information/manage-knowledge-entry.ts)、[Knowledge Port](application/ports/out/information/knowledge-entry-store.ts) | Content 來源權限、固定證據及原交易 |
+| 語意                       | Resource Application／Port                                                                                                                                                                                                                                  | 原來源接線                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- |
+| 預算、支用及簽退審核       | [operateBudget](application/commands/financial/operate-budget.ts)、[operateDisbursement](application/commands/financial/operate-disbursement.ts)、[receiveCheckout](application/event-handlers/financial/receive-checkout.ts)                               | Finance Operation、原 Finance 集合、Points 同交易   |
+| 費用申報、草稿、查詢與彙總 | [庫內申報與彙總](application/services/financial/repository-expenses.ts)、[個人](application/commands/financial/manage-personal-expense.ts)、[群聊](application/commands/financial/manage-conversation-expense.ts)、[Port](application/ports/out/financial/) | 原 Finance Operation 與授權、固定證據及資料 Adapter |
+| 檔案發布、歷史及擷取       | [publishRepositoryFile](application/commands/information/write-file.ts)、[readFiles](application/queries/information/read-files.ts)、[extractWorkItems](application/queries/information/extract-work-items.ts)                                              | 原 Content Operation、Storage 及 Firestore          |
+| 知識生命週期               | [operateKnowledgeEntry](application/commands/information/manage-knowledge-entry.ts)、[Knowledge Port](application/ports/out/information/knowledge-entry-store.ts)                                                                                           | Content 來源權限、固定證據及原交易                  |
 
 Bootstrap 由 [Resource application 契約](contracts/application.ts) 組裝上述用例；Infrastructure 經 [Resource persistence 契約](contracts/persistence.ts) 實作 Port。保留原 Operation ID、集合與歷史資料，無新授權或資料移轉。
 
@@ -102,7 +102,9 @@ Bootstrap 由 [Resource application 契約](contracts/application.ts) 組裝上�
 
 Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 Repository 的現行資格決定，下載按固定版次解析實體物件。跨域消費者在原有交易內經 Resource.Information 查核版本。Issue 證據關係仍由 Repository 寫入。[領域契約](domain/information/file/README.md) · [Content 版本查核](../../bootstrap/operations/content/file/read-file-reference.server.ts) · [寫入驗收](tests/integration/information/write-file.test.ts) · [讀取驗收](tests/integration/information/read-files.test.ts)。
 
-同快照核對固定版次、同世代與當前庫寫權 → 讀物件，核對實讀大小、版次 SHA-256 與 PDF 檔頭；讀物件，核對實讀大小、版次 SHA-256 與 PDF 檔頭 → 模型辨識，跨行欄位併一行 → 輸出有效且 ≤200 列？；輸出有效且 ≤200 列？ （是）→ 只回預覽；使用者確認後由 Repository 提交分支；輸出有效且 ≤200 列？ （否）→ 拒絕。
+上傳前驗管理資格，發布交易重驗來源並套用[版次政策](domain/information/file.ts)。封存後僅允許內容相符的舊收據重送。明確失敗或重送僅清理本次未採用的物件，提交結果不明時保留。
+
+擷取前逐檔解析授權版次，驗大小、SHA-256 與 PDF 檔頭。Information 在預檢、每次辨識前及回傳前重驗同一歸屬世代與寫權。[擷取 Adapter](../../adapters/out/integrations/work-item-extraction.server.ts)處理期限、完整性、模型欄位及安全錯誤映射。每檔最多 200 列，僅供預覽，待使用者確認後由 Repository 提交分支。
 
 [提取工項](contracts/operations/file/extract-work-items.contract.ts)每檔上限 4 MiB，模型每檔 150 秒、全批 240 秒。區分版次查詢失敗、物件不存在、儲存服務拒絕與串流不完整。辨識錯誤只回分類及選取位置，介面標示檔名與版次。失敗不自動重送或部分寫入。
 

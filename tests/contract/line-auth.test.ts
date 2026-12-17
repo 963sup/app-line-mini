@@ -1,3 +1,4 @@
+import { exchangeLineLogin } from '../../src/contexts/iam/contracts/application.ts'
 import test from 'node:test'
 import { once } from 'node:events'
 import { createServer } from 'node:http'
@@ -109,4 +110,28 @@ void test('LINE entry preserves a public username deep link without carrying old
     }),
   )
   assert.equal(url.href, miniAppUrl() + '/ming-wang?tab=followers')
+})
+
+void test('LINE 登入只有未綁定且帶推薦意圖者可以建立帳戶，仍須重讀啟用資格', async () => {
+  const operations: Array<string> = []
+  const run = (state: 'registered' | 'unregistered' | 'conflict', referral?: string) =>
+    exchangeLineLogin('token', referral, {
+      verify: () => Promise.resolve({ subject: 'u' }),
+      binding: () => Promise.resolve({ state }),
+      enroll: (_id, ref) => {
+        operations.push('register:' + ref)
+        return Promise.resolve()
+      },
+      token: () => {
+        operations.push('verify-active')
+        return Promise.resolve(undefined)
+      },
+    })
+  assert.deepEqual(await run('unregistered'), { status: 'forbidden', canRegister: true })
+  assert.deepEqual(operations, [])
+  assert.deepEqual(await run('conflict', 'ref'), { status: 'forbidden', canRegister: false })
+  assert.deepEqual(operations, ['verify-active'])
+  await run('registered', 'ref')
+  await run('unregistered', 'ref')
+  assert.deepEqual(operations, ['verify-active', 'verify-active', 'register:ref', 'verify-active'])
 })

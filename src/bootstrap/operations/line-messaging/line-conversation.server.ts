@@ -6,27 +6,24 @@ import {
 import { principalForLineAccount } from '../account/principal.server.ts'
 import { randomUUID } from 'node:crypto'
 import {
+  activeConversationBinding,
   authorizeAttachmentArchive,
-  authorizedConversation,
   collectAuthorizedBatch,
-  commitConversationSummary,
-  continueConversationOperation,
+  conversationSourceStore,
   extractPendingCandidates,
+  operateConversation as operate,
   permitsConversationPolicy,
-  permitsConversationScope,
   prepareConversationBatches,
-  prepareConversationOperation,
   processConversationSources,
+  readAuthorizedConversationRows,
+  readConversationResponse,
   readConversationReviewInbox,
   readConversationTools,
-  summarizeConversation,
 } from '../../../contexts/repository/contracts/application.ts'
 import type {
   Conversation,
   ConversationEvent,
   ConversationInput,
-  ConversationSourceStore,
-  Tool,
 } from '../../../contexts/repository/contracts/application.ts'
 import { downloadConversationContent } from '../../../infrastructure/integrations/line/messaging/group/conversation-content.server.ts'
 import { parseConversationMedia } from '../../../infrastructure/integrations/openai/conversation-media.server.ts'
@@ -55,9 +52,10 @@ async function activeBinding(
   groupId: string,
   subject: string,
 ) {
-  const resolved = await resolveLineResource(scope, resource, subject)
-  if (resolved.status !== 'ok' || !permitsConversationScope(resolved.target)) return
-  return findPresentGroupBinding(resource, groupId, resolved.target, lineGroupBindingAccess(scope))
+  return activeConversationBinding(
+    () => resolveLineResource(scope, resource, subject),
+    (target) => findPresentGroupBinding(resource, groupId, target, lineGroupBindingAccess(scope)),
+  )
 }
 
 /** 排程與互動操作皆須重讀來源資源、綁定世代與期限。 */
@@ -100,10 +98,9 @@ export async function collectConversationEvents(
   return prepareConversationBatches(events, {
     collect: (groupId, batch) => collectBatch(destination, groupId, batch, db),
     archive: (groupId, archivePolicyId, event) =>
-      archiveLineAttachment(db, event, [destination, groupId, archivePolicyId], async (scope) => {
+      archiveLineAttachment(db, event, [destination, groupId, archivePolicyId], (scope) => {
         const store = scopedConversation(scope, destination, groupId)
-        const record = await store.read()
-        return authorizeAttachmentArchive(record, archivePolicyId, event, {
+        return authorizeAttachmentArchive(store.read, archivePolicyId, event, {
           permitted: (current) => conversationPermitted(scope, groupId, current),
           repository: (id, subject) => readRepositorySummary(scope, id, subject),
         })
@@ -113,27 +110,18 @@ export async function collectConversationEvents(
   })
 }
 
-function conversationSourceStore(
+function sources(
   destination: string,
   groupId: string,
   policyId: string,
   db: ReturnType<typeof adminFirestore>,
-): ConversationSourceStore {
-  const current = async (scope: TransactionScope) => {
-    const store = scopedConversation(scope, destination, groupId)
-    const record = await authorizedConversation(await store.read(), { policyId }, (candidate) =>
-      conversationPermitted(scope, groupId, candidate),
-    )
-    return { record, save: store.save }
-  }
-  return {
-    read: () => readFirestoreSnapshot(db, async (scope) => (await current(scope)).record),
-    write: (apply) =>
-      firestoreUnitOfWork(db).run(async (scope) => {
-        const { record, save } = await current(scope)
-        if (record) return apply(record, save)
-      }),
-  }
+) {
+  return conversationSourceStore(policyId, {
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    unit: firestoreUnitOfWork(db),
+    store: (scope) => scopedConversation(scope, destination, groupId),
+    permitted: (scope, record) => conversationPermitted(scope, groupId, record),
+  })
 }
 
 function processLineConversationSources(
@@ -143,7 +131,7 @@ function processLineConversationSources(
   db: ReturnType<typeof adminFirestore>,
 ) {
   return processConversationSources(
-    conversationSourceStore(destination, groupId, policyId, db),
+    sources(destination, groupId, policyId, db),
     {
       download: downloadConversationContent,
       parse: (kind, label, bytes) =>
@@ -166,74 +154,26 @@ export async function operateConversation(
   db = adminFirestore(),
   provider: SummaryProvider = summarizeWithOpenAI,
 ) {
-  const { resource, groupId, destination, action } = input
-
-  // LINE 身分查核在可重試的 Firestore 交易外執行。
-  const recipientSubject =
-    action === 'conversation-set-digest' && input.recipient
-      ? (await principalForLineAccount(input.recipient))?.subject
-      : undefined
-  const prepareOperation = async (scope: TransactionScope) => {
-    const store = scopedConversation(scope, destination, groupId)
-
-    const record = await store.read()
-    return prepareConversationOperation(subject, input, record, {
-      recipientSubject,
-      mayManage: async () => (await resolveLineResource(scope, resource, subject)).status === 'ok',
-      activeBinding: () => activeBinding(scope, resource, groupId, subject),
-      permitted: (current) => conversationPermitted(scope, groupId, current),
-      transfer: async (current, item, command) => {
-        const operate = await conversationToolOperations(scope, subject, current)
-        const { status } = await operate(item, command)
-        return { status: status === 'inactive' ? 'conflict' : status }
-      },
-      save: (next) => store.save(next),
-      revoke: (policyId, actor) => store.revoke(policyId, actor),
-      now: Date.now,
-      newId: randomUUID,
-    })
-  }
-  const prepare = await (action === 'conversation-query' ||
-  action === 'conversation-digest-settings' ||
-  action === 'conversation-ask' ||
-  action === 'conversation-summary'
-    ? readFirestoreSnapshot(db, prepareOperation)
-    : firestoreUnitOfWork(db).run(prepareOperation))
-  return continueConversationOperation(prepare, {
-    retry: (record) => processLineConversationSources(destination, groupId, record.policy.id, db),
-    recompute: (record) =>
+  const { resource, groupId, destination } = input
+  return operate(subject, input, {
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    unit: firestoreUnitOfWork(db),
+    store: (scope) => scopedConversation(scope, destination, groupId),
+    recipientSubject: async (id) => (await principalForLineAccount(id))?.subject,
+    managedResource: (scope) => resolveLineResource(scope, resource, subject),
+    activeBinding: (scope) => activeBinding(scope, resource, groupId, subject),
+    permitted: (scope, record) => conversationPermitted(scope, groupId, record),
+    tools: (scope, record) => conversationToolOperations(scope, subject, record),
+    now: Date.now,
+    newId: randomUUID,
+    provide: provider,
+    retry: (policyId) => processLineConversationSources(destination, groupId, policyId, db),
+    recompute: (policyId) =>
       extractPendingCandidates(
-        conversationSourceStore(destination, groupId, record.policy.id, db),
+        sources(destination, groupId, policyId, db),
         extractConversationCandidates,
         randomUUID,
       ),
-    summarize: async (record) => {
-      const summary = await summarizeConversation(
-        record,
-        provider,
-        input.action === 'conversation-ask' ? input.question : undefined,
-        subject,
-      )
-      const commitSummary = async (scope: TransactionScope) => {
-        const store = scopedConversation(scope, destination, groupId)
-
-        const current = await store.read()
-        return commitConversationSummary(
-          record,
-          current,
-          summary,
-          input.action === 'conversation-ask',
-          {
-            permitted: (inputRecord) => conversationPermitted(scope, groupId, inputRecord),
-            actorHasBinding: async () => !!(await activeBinding(scope, resource, groupId, subject)),
-            save: (next) => store.save(next),
-          },
-        )
-      }
-      return input.action === 'conversation-ask'
-        ? readFirestoreSnapshot(db, commitSummary)
-        : firestoreUnitOfWork(db).run(commitSummary)
-    },
   })
 }
 
@@ -245,64 +185,30 @@ export async function summarizeLineConversation(
   db = adminFirestore(),
   question?: string,
 ) {
-  const resource = await readFirestoreSnapshot(db, async (scope) => {
-    const store = scopedConversation(scope, destination, groupId)
-    return (await store.read())?.policy.resource
-  })
-  if (!resource || resource.kind !== 'Repository') return
-  const input = { resource: { kind: resource.kind, id: resource.id }, destination, groupId }
-  const result = await operateConversation(
-    subject,
-    question
-      ? { ...input, action: 'conversation-ask', question }
-      : { ...input, action: 'conversation-summary' },
-    db,
+  return readConversationResponse(
+    destination,
+    groupId,
+    question,
+    {
+      snapshot: (work) => readFirestoreSnapshot(db, work),
+      store: (scope) => scopedConversation(scope, destination, groupId),
+    },
+    (input) => operateConversation(subject, input, db),
   )
-  if (result.status !== 'ok') return
-  if (question && 'summary' in result) return result.summary
-  const checked = await operateConversation(subject, { ...input, action: 'conversation-query' }, db)
-  if (checked.status === 'ok' && 'summary' in checked) return checked.summary
 }
 
-/** 收件人與群組政策在同一讀取交易內核對；通知畫面不另存聊天本文。 */
-async function conversationRows<T>(
-  subject: string,
-  db: ReturnType<typeof adminFirestore>,
-  state: 'pending' | 'managed',
-  project: (
-    record: Conversation,
-    location: { destination: string; groupId: string },
-    tools?: Array<Tool>,
-  ) => Array<T>,
-) {
-  const rows: Array<T> = []
-  // 每頁的授權交易完成後才讀下一頁，維持原回應順序及完整性。
-  for await (const locations of conversationLocations(db, subject, state)) {
-    const batches = await Promise.all(
-      locations.map((location) =>
-        readFirestoreSnapshot(db, async (scope) => {
-          const store = scopedConversation(scope, location.destination, location.groupId)
-          const record = await authorizedConversation(
-            await store.read(),
-            { subject },
-            (candidate) => conversationPermitted(scope, location.groupId, candidate),
-          )
-          if (!record) return []
-          const tools =
-            state === 'managed' ? await readConversationToolRows(scope, subject, record) : undefined
-          return project(record, location, tools)
-        }),
-      ),
-    )
-    for (const batch of batches) rows.push(...batch)
-  }
-  return rows
+function conversationRows(db: ReturnType<typeof adminFirestore>) {
+  return readAuthorizedConversationRows({
+    locations: (subject, state) => conversationLocations(db, subject, state),
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    store: (scope, { destination, groupId }) => scopedConversation(scope, destination, groupId),
+    permitted: conversationPermitted,
+    tools: readConversationToolRows,
+  })
 }
 
 export function conversationReviewInbox(subject: string, db = adminFirestore()) {
-  return readConversationReviewInbox(subject, (viewer, state, project) =>
-    conversationRows(viewer, db, state, project),
-  )
+  return readConversationReviewInbox(subject, conversationRows(db))
 }
 
 export function conversationTools(
@@ -310,9 +216,5 @@ export function conversationTools(
   db = adminFirestore(),
   includeDigestGroups = false,
 ) {
-  return readConversationTools(
-    subject,
-    (viewer, state, project) => conversationRows(viewer, db, state, project),
-    includeDigestGroups,
-  )
+  return readConversationTools(subject, conversationRows(db), includeDigestGroups)
 }

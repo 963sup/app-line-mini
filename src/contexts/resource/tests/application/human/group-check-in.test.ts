@@ -1,3 +1,4 @@
+import { transactionScopeBrand } from '../../../../../core/transaction/scope.ts'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import test from 'node:test'
@@ -70,4 +71,88 @@ void test('群組來源不符時不查權或執行，重送不再排程回覆', 
   assert.equal((await run())?.replyId, 'reply')
   assert.equal(await run(), undefined)
   assert.deepEqual(outcomes, ['unbound', 'unbound'])
+})
+
+void test('本人簽到每次交易重試須重驗授權，私訊只附於原子事件，提交後才派送', async () => {
+  const { operateParticipation } =
+    await import('../../../application/commands/human/operate-participation.ts')
+  const subject = 'member'
+  const input = {
+    action: 'check-in',
+    requestId: 'request',
+    ownerId: 'organization:owner',
+    repositoryId: 'repo',
+    expectedSubject: subject,
+    expectedOwnerGeneration: 3,
+    notifySelf: true,
+  } as const
+  const events: Array<string> = []
+  let allowed = true
+  let active: object | undefined
+  const ports: Parameters<typeof operateParticipation>[2] = {
+    snapshot: () => assert.fail('write needs a unit of work'),
+    unitOfWork: {
+      async run(work) {
+        const first = { [transactionScopeBrand]: true } as const
+        active = first
+        await work(first)
+        events.push('rollback')
+        const second = { [transactionScopeBrand]: true } as const
+        active = second
+        const result = await work(second)
+        active = undefined
+        events.push('commit')
+        return result
+      },
+    },
+    authorize: (scope) => {
+      assert.equal(scope, active)
+      events.push('check')
+      return Promise.resolve(
+        allowed ? { canManage: false, archived: false, ownerGeneration: 3 } : undefined,
+      )
+    },
+    query: () => assert.fail(),
+    command: (scope, _, authorize, publish) => ({
+      authorize,
+      key: (parts) => JSON.stringify(parts),
+      pointer: () => Promise.resolve(undefined),
+      session: () => assert.fail(),
+      receipt: () => Promise.resolve(undefined),
+      site: () => Promise.resolve({}),
+      start: () => Promise.resolve(),
+      finish: () => assert.fail(),
+      record: (event) => {
+        assert.equal(scope, active)
+        publish(event)
+        return Promise.resolve()
+      },
+    }),
+    publish: (scope, event) => {
+      assert.equal(scope, active)
+      assert.deepEqual(event.privateResult, { ownerGeneration: 3 })
+      events.push('publish')
+    },
+    dispatch: (event) => {
+      assert.equal(active, undefined)
+      assert.equal(event.privateResult, undefined)
+      events.push('dispatch')
+      return Promise.resolve()
+    },
+    now: () => 1000,
+  }
+  assert.deepEqual(await operateParticipation(subject, input, ports), { status: 'ok' })
+  assert.deepEqual(events, [
+    'check',
+    'publish',
+    'rollback',
+    'check',
+    'publish',
+    'commit',
+    'dispatch',
+  ])
+  events.length = 0
+  allowed = false
+  assert.deepEqual(await operateParticipation(subject, input, ports), { status: 'forbidden' })
+  assert.deepEqual(events, ['check', 'rollback', 'check', 'commit'])
 })

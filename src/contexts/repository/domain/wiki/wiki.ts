@@ -21,3 +21,27 @@ export function wikiVersion(value: unknown, minimum: number) {
 export function mayWriteWiki(repository: { archived?: boolean } | undefined) {
   return !!repository && !repository.archived
 }
+
+/** The initial path is part of the create intent only. Later edits can replay after a rename. */
+export function sameWikiRevision(
+  receipt: { author?: unknown; content?: unknown; initialSlug?: unknown } | undefined,
+  subject: string,
+  content: string,
+  slug: string,
+  expectedVersion: number,
+) {
+  return (
+    receipt?.author === subject &&
+    receipt.content === content &&
+    (expectedVersion > 0 || receipt.initialSlug === slug)
+  )
+}
+
+export function sameWikiRename(
+  receipt: { author?: unknown; from?: unknown; to?: unknown } | undefined,
+  subject: string,
+  slug: string,
+  newSlug: string,
+) {
+  return receipt?.author === subject && receipt.from === slug && receipt.to === newSlug
+}

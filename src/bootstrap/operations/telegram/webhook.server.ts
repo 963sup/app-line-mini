@@ -6,15 +6,15 @@ import { firebaseAdmin, telegram } from '../../../infrastructure/index.server.ts
 
 /** Wire the optional private-chat health check without starting polling or registering a webhook. */
 export function handleTelegramWebhook(request: Request) {
-  const token = serverEnv('TELEGRAM_BOT_TOKEN')?.trim()
-  if (!token || !/^[1-9]\d*:[A-Za-z0-9_-]+$/.test(token)) return new Response(null, { status: 503 })
-  const botId = token.split(':')[0]
+  const sender = telegram.configuredTelegramSender(serverEnv('TELEGRAM_BOT_TOKEN'))
   return receiveTelegramWebhook(request, {
     secret: serverEnv('TELEGRAM_WEBHOOK_SECRET'),
     readBoundedBody,
-    answerPing: telegramPingResponder(
-      (id) => firebaseAdmin.claimTelegramUpdate(botId, id),
-      (chatId, text) => telegram.sendTelegramText(telegram.createTelegramBot(token), chatId, text),
-    ),
+    answerPing:
+      sender &&
+      telegramPingResponder(
+        (id) => firebaseAdmin.claimTelegramUpdate(sender.botId, id),
+        sender.send,
+      ),
   })
 }

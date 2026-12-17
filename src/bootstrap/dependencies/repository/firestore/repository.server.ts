@@ -1,3 +1,4 @@
+import { prepareRepositoryRemoval } from '../../../../contexts/repository/contracts/application.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { createFirestoreRepositories } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { hasRepositoryAnnouncements } from '../../../../infrastructure/persistence/repository/firestore/announcement-retention.server.ts'
@@ -29,10 +30,14 @@ export function firestoreRepositories(db: Firestore) {
     accountPublicProfileLabels,
     publishAccountAccessChange,
     repositoryWatchers,
-    prepareRepositorySubscriptionRemoval,
     prepareProjectRepositoryUnlink,
-    repositoryHasFinancialFacts,
-    hasRepositoryFiles,
-    hasRepositoryAnnouncements,
+    prepareRepositoryRemoval: (scope, id) =>
+      prepareRepositoryRemoval(scope, id, {
+        prepareRepositorySubscriptionRemoval,
+        prepareProjectRepositoryUnlink,
+        repositoryHasFinancialFacts,
+        hasRepositoryFiles,
+        hasRepositoryAnnouncements,
+      }),
   })
 }

@@ -1,8 +1,9 @@
 /** @publicServerContract */
 import {
-  accountOwnershipFacts,
   evaluateIssueAchievement,
   joinInvitedMembership,
+  readOwnershipFacts,
+  readOwnershipFactsById,
 } from '../../../contexts/iam/contracts/application.ts'
 import type {
   AccountOwnershipFacts,
@@ -30,23 +31,17 @@ export async function readAccountOwnership(
   scope?: TransactionScope,
 ): Promise<AccountOwnershipFacts | undefined> {
   const ownership = scope ? ownershipInScope(scope) : firestoreOwnership(adminFirestore())
-  const facts = await ownership.readEffective(ownerId)
-  if (!facts) return undefined
-  return accountOwnershipFacts(facts)
+  return readOwnershipFacts(ownerId, ownership.readEffective)
 }
 
-export async function readAccountsOwnership(scope: TransactionScope, ids: ReadonlyArray<string>) {
-  const rows = await ownershipInScope(scope).readMany(ids)
-  return new Map(rows.map(({ id, facts }) => [id, accountOwnershipFacts(facts)]))
+export function readAccountsOwnership(scope: TransactionScope, ids: ReadonlyArray<string>) {
+  return readOwnershipFactsById(ids, ownershipInScope(scope).readMany)
 }
 
 export async function readAccountMemberships(
   subject: string,
 ): Promise<Array<{ id: string; name: string }>> {
-  return (await firestoreOwnership(adminFirestore()).memberships(subject)).map(({ id, name }) => ({
-    id,
-    name,
-  }))
+  return firestoreOwnership(adminFirestore()).membershipSummaries(subject)
 }
 
 export function setRepositoryBasePermission(

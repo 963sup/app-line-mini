@@ -55,9 +55,9 @@ export function firestoreInvitations(
         ),
       ),
     command: (subject: string, input: InvitationCommand) =>
-      firestoreUnitOfWork(db).run(async (scope) => {
+      firestoreUnitOfWork(db).run((scope) => {
         const now = Date.now()
-        const { current, usedAttempt, record } = await invitationSnapshot(scope, input)
+        const { current, usedAttempt, record } = invitationSnapshot(scope, input)
         return changeAccessInvitation(subject, input, current, now, {
           ...sources(scope),
           usedAttempt,

@@ -7,6 +7,7 @@ import {
   readManualWorkflow as read,
   retryManualWorkflows as retry,
   triggerAutomaticWorkflow,
+  triggerScheduledWorkflows,
 } from '../../../../contexts/repository/contracts/application.ts'
 import {
   dueWorkflowSchedules,
@@ -54,19 +55,12 @@ export function triggerIssueClosureWorkflow(scope: TransactionScope, event: Issu
   )
 }
 
-/** Process a bounded set of due UTC slots; a failed transaction remains due. */
-export async function triggerDueWorkflows(db: Firestore, now = Date.now()) {
-  const ids = await dueWorkflowSchedules(db, now)
-  const results = await Promise.allSettled(
-    ids.map((repositoryId) =>
-      triggerAutomaticWorkflow(
-        repositoryId,
-        { type: 'schedule', now },
-        firestoreManualWorkflow(db, repositoryId),
-        (key) => occurrenceId(repositoryId, key),
-      ),
-    ),
+export function triggerDueWorkflows(db: Firestore, now = Date.now()) {
+  return triggerScheduledWorkflows(
+    now,
+    (at) => dueWorkflowSchedules(db, at),
+    (id) => firestoreManualWorkflow(db, id),
+    occurrenceId,
+    (reason) => console.error(reason),
   )
-  for (const result of results) if (result.status === 'rejected') console.error(result.reason)
-  return results.filter((result) => result.status === 'rejected').length
 }

@@ -25,3 +25,37 @@ export async function publishFileRevision(
   if (result?.status !== 'ok' || result.path !== file.path) await discard(file.path)
   return result
 }
+
+type PublicationTarget = {
+  ownerId: string
+  ownerVersion: number | null
+  ownerGeneration: number
+  canManage: boolean
+}
+type PublicationIntent =
+  | Omit<Extract<FileWrite, { action: 'create' }>, 'file'>
+  | Omit<Extract<FileWrite, { action: 'revise' }>, 'file'>
+
+/** Check the current manager before uploading. The writer must recheck this target atomically. */
+export async function publishRepositoryFile(
+  command: PublicationIntent,
+  ports: {
+    access: () => Promise<PublicationTarget | undefined>
+    stage: Parameters<typeof publishFileRevision>[0]
+    writer: (target: PublicationTarget) => WriteFile
+    discard: Parameters<typeof publishFileRevision>[2]
+  },
+) {
+  const access = await ports.access()
+  if (!access) return { status: 'not-found' } as const
+  if (!access.canManage) return { status: 'forbidden' } as const
+  const result = await publishFileRevision(
+    ports.stage,
+    (file) => writeFile({ ...command, file }, access.canManage, ports.writer(access)),
+    ports.discard,
+  )
+  if (!result) return { status: 'conflict' } as const
+  if (result.status !== 'ok') return result
+  const { fileId, revisionId, version } = result
+  return { status: 'ok', fileId, revisionId, version } as const
+}

@@ -70,3 +70,44 @@ void test('Preflight prevents partial delivery and rechecks access before the ne
   assert.deepEqual(result, { status: 'ok', groups: batch.map((source) => ({ source, items })) })
   assert.equal(calls, 4)
 })
+
+void test('擷取批次在最後一次模型回應後再次驗證歸屬世代，移回原 Owner 仍拒絕', async () => {
+  const { extractionWriter } =
+    await import('../../../application/queries/information/extract-work-items.ts')
+  let ownerGeneration = 1
+  let reads = 0
+  const result = await extractWorkItems(sources.slice(0, 1), {
+    canWrite: extractionWriter('owner', () => {
+      reads++
+      return Promise.resolve({ ownerId: 'owner', ownerGeneration, canWrite: true, archived: false })
+    }),
+    read: () => Promise.resolve(pdf),
+    recognize: () => {
+      ownerGeneration = 3
+      return Promise.resolve({ items })
+    },
+  })
+  assert.deepEqual(result, { status: 'forbidden' })
+  assert.equal(reads, 3)
+})
+
+void test('擷取交由 Adapter 映射技術錯誤，未配置映射時保留原例外', async () => {
+  const outage = new Error('provider unavailable')
+  const ports = {
+    canWrite: () => Promise.resolve(true),
+    read: () => Promise.resolve(pdf),
+    recognize: () => Promise.reject(outage),
+  }
+  const batch = sources.slice(0, 1)
+  await assert.rejects(extractWorkItems(batch, ports), outage)
+  assert.deepEqual(
+    await extractWorkItems(batch, {
+      ...ports,
+      failure: (error) => {
+        assert.equal(error, outage)
+        return { status: 'provider-unavailable', sourceIndex: 0 } as const
+      },
+    }),
+    { status: 'provider-unavailable', sourceIndex: 0 },
+  )
+})

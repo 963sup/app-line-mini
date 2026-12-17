@@ -242,3 +242,18 @@ export function resolveConversationMedia(
     ],
   }
 }
+
+/** Review visibility and digest validity are both a function of this single source revision. */
+export function conversationWriteState(input: Conversation) {
+  const reviewRecipient =
+    input.messages.some((message) => message.review === 'pending') ||
+    (!awaitingEvidence(input) && input.candidates?.some((c) => c.status === 'pending'))
+      ? input.policy.subject
+      : null
+  if (input.digest?.cached && input.digest.cached.revision !== input.revision) {
+    const digest = { ...input.digest }
+    delete digest.cached
+    return { record: { ...input, digest }, reviewRecipient }
+  }
+  return { record: input, reviewRecipient }
+}

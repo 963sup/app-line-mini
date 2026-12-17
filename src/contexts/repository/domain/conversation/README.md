@@ -8,6 +8,8 @@
 
 ### 追查呼叫端
 
+[操作用例](../../application/commands/conversation/operate-conversation.ts)選擇快照或寫入交易，模型返回後重驗來源。私訊使用第二次身分查詢核對收件人，改綁或撤銷時不交付內文。
+
 直接引用見[archive-attachment.ts](../../application/commands/conversation/archive-attachment.ts)、[deliver-conversation-response.ts](../../application/commands/conversation/deliver-conversation-response.ts)、[operate-confirmed-tool.ts](../../application/commands/conversation/operate-confirmed-tool.ts)。
 
 <a id="spec"></a>

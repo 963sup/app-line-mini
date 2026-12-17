@@ -1,4 +1,13 @@
-import { isPublishedAnnouncement } from '../../commands/announcement/manage-announcement.ts'
+import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import type { AnnouncementPorts } from '../../commands/announcement/manage-announcement.ts'
+import {
+  announcementSource,
+  canWriteAnnouncement,
+  isPublishedAnnouncement,
+  operateAnnouncement,
+} from '../../commands/announcement/manage-announcement.ts'
 import type {
   Announcement,
   AnnouncementReference,
@@ -92,4 +101,69 @@ export async function readAnnouncementInbox(
           a.id.localeCompare(b.id),
       ),
   } as const
+}
+
+/** Do not disclose which of the requested references are unavailable. */
+export async function readVisibleAnnouncementFeed(
+  references: ReadonlyArray<AnnouncementReference>,
+  ports: AnnouncementPorts,
+) {
+  const entries = await readAnnouncementFeed(references, async (reference) => {
+    const result = await operateAnnouncement({ ...reference, action: 'read' }, ports)
+    if (result.status === 'ok') return result.record
+  })
+  return { status: 'ok', entries } as const
+}
+
+export async function readAnnouncementList(
+  subject: string,
+  input: { subject: string; ownerId: string; repositoryId: string; cursor?: string },
+  ports: {
+    snapshot: UnitOfWork['run']
+    repository: (scope: TransactionScope, id: string) => ReturnType<AnnouncementPorts['repository']>
+    page: (
+      scope: TransactionScope,
+      source: Source,
+      cursor?: string,
+    ) => Promise<{ records: ReadonlyArray<Published>; nextCursor: string | null } | undefined>
+  },
+) {
+  if (!matchesRequiredSubject(subject, input.subject)) return { status: 'forbidden' } as const
+  return ports.snapshot(async (scope) => {
+    const source = await announcementSource(input, (id) => ports.repository(scope, id))
+    if (!source) return { status: 'not-found' } as const
+    const result = await ports.page(scope, source.location, input.cursor)
+    if (!result) return { status: 'invalid' } as const
+    return {
+      status: 'ok',
+      rows: result.records
+        .filter(isPublishedAnnouncement)
+        .map(({ id, title, body, version, publishedAt }) => ({
+          id,
+          title,
+          body,
+          version,
+          publishedAt,
+        })),
+      nextCursor: result.nextCursor,
+      canWrite: canWriteAnnouncement(source.access),
+    } as const
+  })
+}
+
+/** Discovery may run outside the snapshot. Authorization, disclosure, and receipts cannot. */
+export async function discoverAnnouncementInbox(ports: {
+  directory: () => Promise<
+    | { status: 'ok'; accounts: Parameters<typeof announcementCandidates>[0] }
+    | { status: 'forbidden' }
+  >
+  direct: () => Promise<Parameters<typeof announcementCandidates>[1]>
+  list: Parameters<typeof announcementCandidates>[2]
+  read: (repositories: ReadonlySet<string>) => ReturnType<typeof readAnnouncementInbox>
+}) {
+  const [directory, direct] = await Promise.all([ports.directory(), ports.direct()])
+  if (directory.status !== 'ok') return directory
+  const repositories = await announcementCandidates(directory.accounts, direct, ports.list)
+  if (!repositories) return { status: 'limit' } as const
+  return ports.read(repositories)
 }

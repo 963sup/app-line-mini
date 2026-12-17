@@ -6,6 +6,8 @@ Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事�
 
 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
+庫的管理入口由 [Repository 用例](application/commands/repository/manage-repository.ts)裁定操作與結果。IAM 提供當前資格，持久化僅依同次交易讀得的版本與來源規則提交。
+
 ## 版本控制與庫內協作
 
 [資料版本控制](model.md#資料版本控制最小-domain-module)提供 Branch、Fork、Pull Request、Commit 與 Push 的正式具名操作、授權交易及 Repository Content、Branches、Commits、Fork 及 Pull requests 頁面。目前版本化獨立的 Data documents（純文字、JSON 物件、JSON 陣列及區塊文件），避免另立 File／Wiki 的當前狀態或繞過其來源授權；不遷移既有內容，不複製或回滾 Issue、Discussion、IAM、活動及證據。
@@ -14,7 +16,7 @@ Repository 提供來源身分與歸屬 → 庫內工作、活動及已成立事�
 
 Issue 的清單視圖共用來源庫讀取契約。建立交易保存伺服器驗證的建立者與建立時間。建立、指派、結案、重開及新增留言更新活動時間，重送留言沿用原有時間。本文或留言的 `@{帳戶 ID}` 提及在寫入時核對帳戶存在且可讀來源庫，每則內容核對前 20 個不同帳戶。舊資料缺少建立者、活動或提及紀錄時保留未知，正常新寫入可補上後續活動。[清單入口](../../app/pages/repository/issues-route.tsx) · [寫入交易](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [瀏覽器驗收](../../../tests/e2e/repository-issues.spec.ts)
 
-指派、關閉及重開由[Issue 領域模型](domain/issue/issue.ts)決定。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](domain/discussion/discussion.ts)決定。[問答關閉後的操作](#discussion-與回答採納)與[回覆規則](#留言反應與衍生-issue)見各節。
+[Issue 領域模型](domain/issue/issue.ts)決定指派、關閉及重開。[協作決定](domain/issue/work-state.ts)整合當前指派資格、事件版次與時間軸，持久化端在同一次交易記錄其結果。Discussion 的採納、取消採納、關閉及重開由[Discussion 領域模型](domain/discussion/discussion.ts)決定。[問答關閉後的操作](#discussion-與回答採納)與[回覆規則](#留言反應與衍生-issue)見各節。
 
 Repository 是資源的來源歸屬與協作邊界。Issue 使用穩定 ID 與庫內編號。現行個人／組織授權由平台 Session 對應，具有完整 Repository 讀權者可在未封存的庫開立 Issue，Triage 及以上角色可指派、關閉或重開。
 

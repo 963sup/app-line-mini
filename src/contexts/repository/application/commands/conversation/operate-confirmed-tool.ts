@@ -51,7 +51,7 @@ type AnnouncementFacts = { id: string; title: string; sourceSubject: string }
 export function operateConfirmedTool(
   subject: string,
   record: Conversation,
-  repository: Repository | undefined,
+  sourceRepository: Repository | undefined | (() => Promise<Repository | undefined>),
   ports: {
     sourceId: (source: ConfirmedToolSource) => string
     now: () => number
@@ -69,6 +69,7 @@ export function operateConfirmedTool(
       command: ExpenseCommand,
       facts: AnnouncementFacts & { amount: string; currency: string; state: 'awaiting-evidence' },
       location: ConfirmedToolLocation,
+      repository: Repository,
     ) => Promise<
       | Failure
       | {
@@ -91,10 +92,15 @@ export function operateConfirmedTool(
   },
 ) {
   const repositoryId = record.policy.resource.id
+  let repositoryRead: Promise<Repository | undefined> | undefined
   return async (row: Tool, command: ToolCommand): Promise<ToolResult> => {
     const { item } = row
     const { action } = command
     if (item.kind === 'attachment') return { status: 'ok' } as const
+    const repository =
+      typeof sourceRepository === 'function'
+        ? await (repositoryRead ??= sourceRepository())
+        : sourceRepository
     if (!repository || record.policy.subject !== subject) return { status: 'forbidden' } as const
     const { ownerId, ownerGeneration, archived, ownerAccess } = repository
     const source = {
@@ -200,6 +206,7 @@ export function operateConfirmedTool(
         action === 'submit' ? command : { action },
         { ...facts, amount: item.amount, currency: item.currency, state: 'awaiting-evidence' },
         location,
+        repository,
       )
       if (result.status !== 'ok') return result
       const { title, amount, currency } = result.record

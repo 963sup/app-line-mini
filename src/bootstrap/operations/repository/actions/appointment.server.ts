@@ -1,14 +1,13 @@
 import type { Firestore } from 'firebase-admin/firestore'
 import type { Principal } from '../../../../core/identity/principal.ts'
-import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
 import {
   appointmentStore,
   dueAppointmentIds,
 } from '../../../../infrastructure/persistence/repository/firestore/appointment.server.ts'
 import {
-  executeAppointment,
-  manageAppointment,
+  operateAppointment,
+  runDueAppointments,
 } from '../../../../contexts/repository/contracts/application.ts'
 import type { AppointmentInput } from '../../../../contexts/repository/contracts/operations/actions/appointment.contract.ts'
 import { projectTaskAccess } from '../../../../contexts/project/contracts/application.ts'
@@ -18,20 +17,12 @@ import { readRepositorySummary } from '../collaboration.server.ts'
 import { isFirebaseUserEnabled } from '../../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'
 import * as v from 'valibot'
 
-async function access(
-  scope: TransactionScope,
-  subject: string,
-  ownerId: string,
-  repositoryId: string,
-) {
-  const source = await readRepositorySummary(scope, repositoryId, subject)
-  if (!source || source.ownerId !== ownerId) return
+function appointmentSources(db: Firestore) {
   return {
-    ...projectTaskAccess({
-      canManage: source.ownerAccess?.canManage === true,
-      archived: source.archived,
-    }),
-    ownerGeneration: source.ownerGeneration,
+    work: firestoreUnitOfWork(db),
+    store: appointmentStore,
+    repository: readRepositorySummary,
+    taskAccess: projectTaskAccess,
   }
 }
 
@@ -41,53 +32,22 @@ export function appointmentForActor(
   db = adminFirestore(),
   now = Date.now(),
 ) {
-  if (subject !== input.subject) return { status: 'forbidden' } as const
-  return firestoreUnitOfWork(db).run(async (scope) =>
-    manageAppointment(
-      subject,
-      input,
-      await access(scope, subject, input.ownerId, input.repositoryId),
-      appointmentStore(scope),
-      now,
-    ),
-  )
+  return operateAppointment(subject, input, now, appointmentSources(db))
 }
 
-/** Existing scheduler, one bounded sweep. No external write inside the transaction; source task
- * and the immutable terminal outcome commit together. */
-export async function processDueAppointments(db: Firestore = adminFirestore(), now = Date.now()) {
-  const ids = await dueAppointmentIds(db, now)
-  const work = firestoreUnitOfWork(db)
-  let failed = 0
-  for (const id of ids) {
-    try {
-      await work.run(async (scope) => {
-        const store = appointmentStore(scope)
-        const record = await store.read(id)
-        if (!record || record.status !== 'pending' || record.scheduledAt > now) return
-        const current = await access(scope, record.subject, record.ownerId, record.repositoryId)
-        const allowed =
-          !!current?.canWrite &&
-          current.ownerGeneration === record.ownerGeneration &&
-          (await isFirebaseUserEnabled(record.subject))
-        await executeAppointment(record, now, allowed, store, async () => {
-          const input = v.parse(taskContract.actions.create.input, {
-            subject: record.subject,
-            ownerId: record.ownerId,
-            repositoryId: record.repositoryId,
-            action: 'create',
-            id: record.id,
-            title: record.title,
-            date: null,
-          })
-          const result = await performTaskInScope(scope, record.subject, input)
-          return result.status
-        })
-      })
-    } catch (error) {
-      console.error('Scheduled operation remains due', id, error)
-      failed++
-    }
-  }
-  return failed
+export function processDueAppointments(db: Firestore = adminFirestore(), now = Date.now()) {
+  return runDueAppointments(now, {
+    ...appointmentSources(db),
+    due: (at) => dueAppointmentIds(db, at),
+    enabled: isFirebaseUserEnabled,
+    createTask: async (scope, task) =>
+      (
+        await performTaskInScope(
+          scope,
+          task.subject,
+          v.parse(taskContract.actions.create.input, task),
+        )
+      ).status,
+    failure: (id, error) => console.error('Scheduled operation remains due', id, error),
+  })
 }

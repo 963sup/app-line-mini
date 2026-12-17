@@ -1,3 +1,4 @@
+import { expenseClaimRepositoryAccess } from '../../services/financial/expense-claim-access.ts'
 import type { ExpenseClaimAccess } from '../../services/financial/expense-claim-access.ts'
 import type { ExpenseDraftStore } from '../../ports/out/financial/expense-draft-store.ts'
 import {
@@ -91,4 +92,31 @@ export async function manageConversationExpense(
     store.save(draft)
   }
   return { status: 'ok', record: draft } as const
+}
+
+/** Resolve the one formal claim for this reviewed source, disclosing its key only after success. */
+export async function applyConversationClaim(
+  command: Parameters<typeof manageConversationExpense>[0],
+  facts: ExpenseDraft,
+  location: Scope & { id: string },
+  subject: string,
+  repository: Parameters<typeof expenseClaimRepositoryAccess>[0] | undefined,
+  stores: {
+    draft: ExpenseDraftStore
+    claim: (id: string) => ExpenseClaimStore
+    evidence: (ref: ExpenseClaim['evidence']) => Promise<boolean>
+  },
+) {
+  if (!repository) return { status: 'forbidden' } as const
+  const claimId = conversationClaimId(location.id)
+  const result = await manageConversationExpense(
+    command,
+    facts,
+    expenseClaimRepositoryAccess(repository, subject),
+    location,
+    stores.draft,
+    stores.claim(claimId),
+    stores.evidence,
+  )
+  return result.status === 'ok' ? { ...result, claimId } : result
 }

@@ -17,7 +17,15 @@ export async function archiveConversationAttachment(
       id: string,
       maxBytes: number,
     ) => Promise<Uint8Array | null | { blocked: number | 'missing-credential' }>
-    publish: (target: AttachmentTarget, name: string, bytes: Uint8Array) => Promise<unknown>
+    publish: (
+      target: AttachmentTarget,
+      name: string,
+      bytes: Uint8Array,
+      commit: <T>(
+        current: AttachmentTarget | undefined,
+        write: (verified: AttachmentTarget, authorized: true) => Promise<T>,
+      ) => Promise<T | undefined>,
+    ) => Promise<unknown>
   },
 ) {
   if (
@@ -39,7 +47,9 @@ export async function archiveConversationAttachment(
       : event.attachment === 'audio'
         ? 'LINE-audio-' + event.id
         : event.text
-  return ports.publish(target, name, bytes)
+  return ports.publish(target, name, bytes, async (current, write) => {
+    if (sameAttachmentTarget(target, current)) return write(target, true)
+  })
 }
 
 /** Uploading under one owner must never publish into a changed ownership generation. */
@@ -61,7 +71,7 @@ export function sameAttachmentTarget(
  * publication call this policy against their own authorized snapshot.
  */
 export async function authorizeAttachmentArchive(
-  record: Conversation | undefined,
+  source: Conversation | undefined | (() => Promise<Conversation | undefined>),
   policyId: string,
   event: Extract<ConversationEvent, { kind: 'message' | 'edit' }>,
   ports: {
@@ -80,6 +90,7 @@ export async function authorizeAttachmentArchive(
     >
   },
 ): Promise<AttachmentTarget | undefined> {
+  const record = typeof source === 'function' ? await source() : source
   if (
     record?.policy.id !== policyId ||
     !record.policy.archiveAttachmentsToFiles ||

@@ -25,7 +25,7 @@ flowchart TD
 
 ## 程式安置
 
-- 登入與註冊先區分自然人帳戶（`user`）、LINE 身分（`identity`）與公開名稱（`username`）。
+- [身分入口](../../adapters/in/principal.server.ts)驗證來源與憑證後才交付 Principal。登入與註冊先區分自然人帳戶（`user`）、LINE 身分（`identity`）與公開名稱（`username`）。
 - 調整成員資格時，從 `ownership` 核對直接 Owner 和名冊，再查 `enterprise`、`organization` 與 `team` 的歸附關係。群組配對與在席狀態由 `group-binding` 管理。
 - 個人資料、追蹤、Gist、贊助、成就與提醒分別由 `profile`、`follow`、`gist`、`sponsors`、`achievement`、`reminder` 管理。
 - 判定目前能否讀取或管理資源，從 [Relationship 純權限模型](model.md) 查有效角色與操作資格，再沿 IAM 具名用例核對來源。

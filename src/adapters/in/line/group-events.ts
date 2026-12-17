@@ -1,3 +1,4 @@
+import { conversationCommand } from './group-command.ts'
 import { isInputRecord as object } from '../../../core/operation/record.ts'
 import type { WebhookBatch } from './payload.ts'
 
@@ -74,4 +75,42 @@ export async function handleGroupEvents(
       }
     }
   }
+}
+
+/** Route signed group intents. Acknowledgements are public; actual answers only use private delivery. */
+export function handleSignedGroupIntents(
+  payload: WebhookBatch,
+  ports: {
+    identify: (userId: string, groupId: string, timestamp: number) => Promise<boolean>
+    leave: (groupId: string, timestamp: number) => Promise<void>
+    conversation: (message: LineGroupMessage, question?: string) => Promise<boolean>
+    interaction: (message: LineGroupMessage) => Promise<string | undefined>
+    processReply: (id: string) => Promise<unknown>
+    reply: (token: string, text: string, operation: string) => Promise<void>
+  },
+) {
+  return handleGroupEvents(payload, identifyGroupCommand, {
+    async identify(groupId, userId, timestamp, replyToken) {
+      const identified = await ports.identify(userId, groupId, timestamp)
+      await ports.reply(
+        replyToken,
+        identified ? '群組 ID：' + groupId : '請先登入 MINI App，再查詢群組 ID。',
+        'identify-group',
+      )
+    },
+    async message(message) {
+      const command = conversationCommand(message.text)
+      if (command) {
+        const accepted = await ports.conversation(message, command.question)
+        return ports.reply(
+          message.replyToken,
+          command.acknowledgement(accepted),
+          'conversation-summary',
+        )
+      }
+      const id = await ports.interaction(message)
+      if (id) await ports.processReply(id)
+    },
+    leave: ports.leave,
+  })
 }

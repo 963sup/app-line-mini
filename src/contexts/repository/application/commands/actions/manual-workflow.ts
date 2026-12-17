@@ -379,3 +379,26 @@ export async function triggerAutomaticWorkflow(
     return true
   })
 }
+
+/** A rejected UTC slot remains due, independent of successful slots in this bounded batch. */
+export async function triggerScheduledWorkflows(
+  now: number,
+  due: (now: number) => Promise<ReadonlyArray<string>>,
+  store: (id: string) => WorkflowStore,
+  occurrenceId: (repository: string, key: string) => string,
+  report: (reason: unknown) => void,
+) {
+  const ids = await due(now)
+  const results = await Promise.allSettled(
+    ids.map((repositoryId) =>
+      triggerAutomaticWorkflow(
+        repositoryId,
+        { type: 'schedule', now },
+        store(repositoryId),
+        (key) => occurrenceId(repositoryId, key),
+      ),
+    ),
+  )
+  for (const result of results) if (result.status === 'rejected') report(result.reason)
+  return results.filter((result) => result.status === 'rejected').length
+}

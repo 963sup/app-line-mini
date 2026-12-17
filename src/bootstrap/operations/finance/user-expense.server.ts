@@ -12,10 +12,7 @@ import {
   expenseReceiptExists,
   prepareExpenseReceipt,
 } from '../../../infrastructure/persistence/resource/firestore/expense-receipt.server.ts'
-import {
-  managePersonalExpense,
-  readPersonalExpenses,
-} from '../../../contexts/resource/contracts/application.ts'
+import { operatePersonalExpense } from '../../../contexts/resource/contracts/application.ts'
 import type { contract } from '../../../contexts/resource/contracts/operations/expense-claim/expense-claim.contract.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
@@ -28,19 +25,18 @@ type Input = Extract<v.InferOutput<typeof contract.input>, { expectedSubject: st
 export function performUserExpense({ subject }: Principal, input: Input, db = adminFirestore()) {
   if (!matchesRequiredSubject(subject, input.expectedSubject))
     return Promise.resolve({ status: 'forbidden' } as const)
-  if (input.action === 'personal')
-    return readFirestoreSnapshot(db, (scope) =>
-      readPersonalExpenses(subject, {
-        memberships: (userId) => readAccountMembershipsInScope(scope, userId),
-        expenses: (userId) => listUserExpenses(scope, userId),
-      }),
-    )
-  return firestoreUnitOfWork(db).run((scope) =>
-    managePersonalExpense(input, subject, {
-      stores: (userId, id) => userExpense(scope, userId, id),
+  return operatePersonalExpense(subject, input, {
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    unitOfWork: firestoreUnitOfWork(db),
+    reader: (scope) => ({
+      memberships: (userId) => readAccountMembershipsInScope(scope, userId),
+      expenses: (userId) => listUserExpenses(scope, userId),
+    }),
+    writer: (scope, id) => ({
+      stores: (userId, expenseId) => userExpense(scope, userId, expenseId),
       evidenceExists: (userId, reference) => expenseReceiptExists(scope, userId, reference),
       payerAccess: (payerId) => readResourceOwnerAccess(subject, payerId, scope),
-      prepareReceipt: (receipt) => prepareExpenseReceipt(scope, subject, input.id, receipt),
+      prepareReceipt: (receipt) => prepareExpenseReceipt(scope, subject, id, receipt),
     }),
-  )
+  })
 }

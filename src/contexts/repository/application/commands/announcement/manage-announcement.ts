@@ -2,6 +2,7 @@ import { changeAnnouncement } from '../../../domain/announcement/announcement.ts
 import type {
   Announcement,
   AnnouncementCommand,
+  AnnouncementReference,
 } from '../../../domain/announcement/announcement.ts'
 import type { AnnouncementStore } from '../../ports/out/announcement/announcement-store.ts'
 
@@ -38,4 +39,69 @@ export async function manageAnnouncement(
   if (next !== current) store.save(next)
   if (next.state === 'withdrawn') return { status: 'ok' } as const
   return { status: 'ok', record: next } as const
+}
+
+type RepositoryReader = (id: string) => Promise<
+  | {
+      ownerId: string
+      ownerGeneration: number
+      archived: boolean
+      ownerAccess?: { canManage: boolean }
+    }
+  | undefined
+>
+export type AnnouncementPorts = {
+  repository: RepositoryReader
+  store: (target: AnnouncementReference, generation: number) => AnnouncementStore
+}
+
+/** A repository transfer invalidates the previous owner's references. Only the live generation may be read or written. */
+export async function announcementSource(
+  { ownerId, repositoryId }: Pick<AnnouncementReference, 'ownerId' | 'repositoryId'>,
+  read: RepositoryReader,
+) {
+  const repository = await read(repositoryId)
+  if (!repository || repository.ownerId !== ownerId) return
+  return {
+    location: { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration },
+    access: {
+      canManage: repository.ownerAccess?.canManage === true,
+      archived: repository.archived,
+    },
+  }
+}
+
+export async function operateAnnouncement(command: AnnouncementCommand, ports: AnnouncementPorts) {
+  const source = await announcementSource(command, ports.repository)
+  if (!source) return { status: 'not-found' } as const
+  return manageAnnouncement(
+    command,
+    source.access,
+    ports.store(command, source.location.ownerGeneration),
+  )
+}
+
+/** IAM owns versioned receipts. Resolve the source generation once, then re-read publication in that same attempt. */
+export async function acknowledgeAnnouncement<TResult>(
+  target: AnnouncementReference & { version: number },
+  ports: AnnouncementPorts,
+  mark: (
+    version: number,
+    read: () => ReturnType<typeof manageAnnouncement>,
+    generation: number,
+  ) => Promise<TResult>,
+) {
+  const source = await announcementSource(target, ports.repository)
+  if (!source) return { status: 'not-found' } as const
+  const { ownerGeneration } = source.location
+  return mark(
+    target.version,
+    () =>
+      manageAnnouncement(
+        { ...target, action: 'read' },
+        { canManage: false, archived: source.access.archived },
+        ports.store(target, ownerGeneration),
+      ),
+    ownerGeneration,
+  )
 }

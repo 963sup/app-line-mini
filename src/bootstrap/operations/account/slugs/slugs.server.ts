@@ -1,6 +1,5 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import type { TransactionScope } from '../../../../core/transaction/scope.ts'
-import { accessAccountSlug } from '../../../../contexts/iam/contracts/application.ts'
+import { operateAccountSlug } from '../../../../contexts/iam/contracts/application.ts'
 import type { SlugInput } from '../../../../contexts/iam/contracts/operations/slugs/slugs.input.ts'
 import {
   adminFirestore,
@@ -18,15 +17,14 @@ export async function slugsForActor(
   input: SlugInput,
   db = adminFirestore(),
 ) {
-  if (subject !== input.subject) return { status: 'forbidden' } as const
-  const attempt = (scope: TransactionScope) =>
-    accessAccountSlug(subject, input, {
+  return operateAccountSlug(subject, input, {
+    work: firestoreUnitOfWork(db),
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    sources: (scope) => ({
       names: firestoreUsernames(scope),
       store: firestoreSlugs(scope),
       readAccount: (id) => readAccountOwnership(id, scope),
       permission: repositoryReader(scope, firestoreRepositories).permission,
-    })
-  return input.action === 'change'
-    ? firestoreUnitOfWork(db).run(attempt)
-    : readFirestoreSnapshot(db, attempt)
+    }),
+  })
 }

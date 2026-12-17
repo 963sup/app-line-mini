@@ -2,10 +2,7 @@ import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { firestoreUnitOfWork, readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
 import { stableTupleKey } from '../../../infrastructure/persistence/firestore/stable-tuple-key.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
-import {
-  archiveConversationAttachment,
-  sameAttachmentTarget,
-} from '../../../contexts/repository/contracts/application.ts'
+import { archiveConversationAttachment } from '../../../contexts/repository/contracts/application.ts'
 import { publishFileRevision, writeFile } from '../../../contexts/resource/contracts/application.ts'
 import type {
   AttachmentTarget,
@@ -29,19 +26,19 @@ export function archiveLineAttachment(
   return archiveConversationAttachment(event, maxFileBytes, {
     authorize: () => readFirestoreSnapshot(db, authorize),
     download: downloadConversationContent,
-    publish: (target, name, bytes) =>
+    publish: (target, name, bytes, commit) =>
       publishFileRevision(
         () => stageRepositoryFile(target.repositoryId, new File([new Uint8Array(bytes)], name)),
         (file) =>
           firestoreUnitOfWork(db).run(async (scope) => {
-            const current = await authorize(scope)
-            if (!sameAttachmentTarget(target, current)) return
-            const requestId = stableTupleKey([...source, event.id])
-            return writeFile(
-              { action: 'create', requestId, title: name, file },
-              true,
-              firestoreFiles(db).writer({ ...target, ownerVersion: null }, scope),
-            )
+            return commit(await authorize(scope), (verified, authorized) => {
+              const requestId = stableTupleKey([...source, event.id])
+              return writeFile(
+                { action: 'create', requestId, title: name, file },
+                authorized,
+                firestoreFiles(db).writer({ ...verified, ownerVersion: null }, scope),
+              )
+            })
           }),
         discardObject,
       ),

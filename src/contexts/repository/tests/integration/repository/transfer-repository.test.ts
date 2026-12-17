@@ -39,6 +39,9 @@ void test('Repository 移轉保留來源與收錄，清除導覽與授權，舊�
   await db.doc('repositories/r').update({
     visibility: { visible: true, version: 3 },
     teamReads: [{ id: 'team', incarnation: 'old' }],
+    directRoles: [{ uid: 'guest', role: 'write' }],
+    directReaders: ['summary'],
+    accessVersion: 5,
   })
   const intent = {
     repositoryId: 'r',
@@ -47,6 +50,8 @@ void test('Repository 移轉保留來源與收錄，清除導覽與授權，舊�
     destinationOwnerId: 'organization:b',
     requestId: 'request',
   }
+  assert.equal((await store.actorAccess('r', 'guest'))?.canWrite, true)
+  assert.equal((await store.list('a', 'summary', undefined, 'r'))[0].summaryOnly, true)
   const transfer = store.transfer
   const move = () => transferRepository('a', intent, {}, { version: 2 }, transfer)
   assert.equal((await transferRepository('a', intent, {}, undefined, transfer)).status, 'forbidden')
@@ -66,6 +71,11 @@ void test('Repository 移轉保留來源與收錄，清除導覽與授權，舊�
   assert.equal(repository?.ownerId, 'organization:b')
   assert.deepEqual(repository.visibility, { visible: false, version: 4 })
   assert.deepEqual(repository.teamReads, [])
+  assert.deepEqual(repository.directRoles, [])
+  assert.deepEqual(repository.directReaders, [])
+  assert.equal(repository.accessVersion, 6)
+  assert.equal(await store.actorAccess('r', 'guest'), undefined)
+  assert.deepEqual(await store.list('organization:b', 'summary', undefined, 'r'), [])
   assert.equal((await db.collection('projectRepositoryLinks').get()).size, 0)
   for (const source of ['projects/p/items', 'issues', 'fileRevisions', 'repositoryTransfers'])
     assert.equal((await db.collection(source).get()).size, 1)

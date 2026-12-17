@@ -39,13 +39,17 @@ export function currentDelivery(record: SourceReminder, source: ReminderSource) 
     : null
 }
 
+export function isReminderDue(record: SourceReminder, now: number) {
+  return record.enabled && record.nextAt !== null && record.nextAt <= now
+}
+
 /** Use a reauthorized source in this transaction. Deadlines and the next check use UTC midnight. */
 export function advanceSourceReminder(
   record: SourceReminder,
   source: ReminderSource | undefined,
   now: number,
 ): SourceReminder {
-  if (!record.enabled || record.nextAt === null || record.nextAt > now) return record
+  if (!isReminderDue(record, now)) return record
   if (!source || source.identity !== record.identity) {
     // Loss of access must still stop delivery when the subscription version is exhausted.
     const version = canAdvanceVersion(record.version) ? record.version + 1 : record.version

@@ -1,3 +1,7 @@
+import type { RepositoryAccessTarget } from '../../../contracts/index.ts'
+import type { EditIssueDependencies } from '../../ports/out/issue/edit-issue.ts'
+import { editIssue } from './edit-issue.ts'
+import { matchesExpectedSubject } from '../../../../../core/authorization/expected-subject.ts'
 import type { ManageIssueCommand } from '../../ports/in/issue/manage-issue.ts'
 import type { ManageIssue } from '../../ports/out/issue/manage-issue.ts'
 
@@ -65,4 +69,67 @@ export async function manageIssueAndNotify(
     }
   }
   return result
+}
+
+type IssueOperation = ManageIssueCommand<{ issueNumber: number }> & {
+  ownerId: string
+  repositoryId: string
+  expectedSubject?: string
+}
+type IssueAccess = Omit<RepositoryAccessTarget, 'repositoryId' | 'subject'> & {
+  triageRole: boolean
+  writeRole: boolean
+}
+
+/** Resolve a public number under its repository before the writer rechecks the stable ID.
+ * Content edits use the independent revision transaction and never reuse work-state authority. */
+export async function operateIssue(
+  subject: string,
+  command: IssueOperation,
+  sources: {
+    access: (
+      repositoryId: string,
+      subject: string,
+      ownerId: string,
+    ) => Promise<IssueAccess | undefined>
+    issueId: (repositoryId: string, number: number) => Promise<string | undefined>
+    readableOwner: (repositoryId: string, subject: string) => Promise<string | undefined>
+    commands: (access: IssueAccess, expectedNumber?: number) => ManageIssue
+    edits: () => EditIssueDependencies
+    notify: () => Promise<unknown>
+    report: (error: unknown) => void
+    now: () => number
+  },
+) {
+  if (!matchesExpectedSubject(subject, command.expectedSubject))
+    return { status: 'forbidden' } as const
+  const { repositoryId, ownerId } = command
+  if (command.action === 'edit')
+    return editIssue(
+      sources.edits(),
+      { subject, ownerId, repositoryId, issueNumber: command.issueNumber },
+      command,
+      sources.now(),
+    )
+  const access = await sources.access(repositoryId, subject, ownerId)
+  if (!access) return { status: 'not-found' } as const
+  let resolved: Exclude<ManageIssueCommand, { action: 'edit' }>
+  if (command.action === 'create') resolved = command
+  else {
+    const id = await sources.issueId(repositoryId, command.issueNumber)
+    if (!id) return { status: 'not-found' } as const
+    resolved = { ...command, id }
+  }
+  return manageIssueAndNotify(
+    resolved,
+    {
+      canManage: access.triageRole,
+      canModerate: access.writeRole,
+      canAssignTo: async (id) => (await sources.readableOwner(repositoryId, id)) !== undefined,
+    },
+    sources.commands(access, command.action === 'create' ? undefined : command.issueNumber),
+    access.ownerId.startsWith('organization:'),
+    sources.notify,
+    sources.report,
+  )
 }

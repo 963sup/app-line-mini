@@ -61,3 +61,18 @@ export async function stageRepositoryFile(repositoryId: string, file: File) {
   await saveObject(path, file)
   return metadata
 }
+
+/** Only a confirmed missing object is equivalent to absence. Preserve denial and unknown failures. */
+export async function downloadStoredFile(path: string, signal?: AbortSignal) {
+  try {
+    const response = await readObject(path, signal)
+    return { body: response.body }
+  } catch (error) {
+    if (error instanceof StorageHttpError && error.status === 404) return
+    throw error
+  }
+}
+
+export function storageStatus(error: unknown) {
+  return error instanceof StorageHttpError ? error.status : undefined
+}

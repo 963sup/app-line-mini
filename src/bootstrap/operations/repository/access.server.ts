@@ -1,5 +1,5 @@
 /** @publicServerContract */
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
+import { readRepositoryOperationScope } from '../../../contexts/repository/contracts/application.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
@@ -15,22 +15,5 @@ export async function resolveRepositoryOperationScope(
   actor: Principal,
   intent: { subject: string; repositoryId: string },
 ) {
-  if (!matchesRequiredSubject(actor.subject, intent.subject))
-    return { status: 'forbidden' } as const
-  const access = await firestoreRepositoryScope(actor.subject, intent.repositoryId)
-  if (!access) return { status: 'not-found' } as const
-  const { ownerId, ownerVersion, ownerGeneration, canManage, canMaintain, archived } = access
-  return {
-    status: 'ok',
-    canManage,
-    canMaintain,
-    archived,
-    scope: {
-      repositoryId: intent.repositoryId,
-      subject: actor.subject,
-      ownerId,
-      ownerVersion,
-      ownerGeneration,
-    },
-  } as const
+  return readRepositoryOperationScope(actor.subject, intent, firestoreRepositoryScope)
 }

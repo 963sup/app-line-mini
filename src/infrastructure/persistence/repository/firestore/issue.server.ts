@@ -11,14 +11,16 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 import {
+  acceptIssueChange,
+  canChangeIssue,
   canEditIssueContent,
   canReactToIssueComment,
-  changeIssue,
   changeIssueComment,
   collaborationEvent,
   collaborationEventId,
   initialIssueState,
   listIssueParticipants,
+  planIssueChange,
   resolveBlockIssue,
   retainCommentHistory,
 } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -34,9 +36,7 @@ import type {
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
   Issue,
-  IssueAssigned,
   IssueAssignment,
-  IssueClosed,
   IssueContentRevision,
   IssueSource,
   IssueSourceProjection,
@@ -312,99 +312,41 @@ export function firestoreIssues(
   ) {
     const committed = await runFirestoreTransaction(db, async (transaction, atomic) => {
       const repository = await readableScope(transaction, scope, 'triage')
-      if (!repository || repository.archived) return undefined
+      if (!canChangeIssue(repository)) return
       const reference = issues.doc(id)
       const current = (await transaction.get(reference)).data() as IssueDocument | undefined
-      if (
-        current?.repositoryId !== scope.id ||
-        (expectedNumber !== undefined && current.number !== expectedNumber)
-      )
-        return undefined
-      const state = changeIssue(current, version, command)
-      if (!state) return undefined
-      const publishes =
-        command.action !== 'assign' ||
-        (command.assigneeId !== null && command.assigneeId !== current.assigneeId)
-      if (publishes && !canAdvanceVersion(current.collaborationRevision ?? 0)) return undefined
-      const next: IssueDocument = {
-        ...current,
-        ...state,
-        updatedAt: Math.max(Date.now(), current.updatedAt ?? 0),
-      }
-      let published: RepositoryEvent | undefined
-      if (command.action === 'assign') {
-        const recipient = command.assigneeId
-        if (recipient !== null) {
-          if (
-            !(await accountUserExists(atomic, recipient)) ||
-            !(await repositories.readable(scope.id, recipient, transaction))
-          )
-            return undefined
-          if (recipient !== current.assigneeId) {
-            const event = {
-              type: 'issue.assigned',
-              actorId: scope.subject,
-              id: stableTupleKey([id, String(next.version), recipient]),
-              repositoryId: scope.id,
-              issueId: id,
-              version: next.version,
-              recipientId: recipient,
-              collaborationRevision: (current.collaborationRevision ?? 0) + 1,
-              occurredAt: Date.now(),
-            } satisfies IssueAssigned
-            next.collaborationRevision = event.collaborationRevision
-            transaction.create(assignments.doc(event.id), event)
-            published = event
-          }
-        }
-      } else if (command.action === 'close') {
-        const event = {
-          type: 'issue.closed',
-          id: stableTupleKey([id, String(next.version)]),
+      if (!current) return
+      const plan = planIssueChange(
+        current,
+        {
           repositoryId: scope.id,
           issueId: id,
-          number: current.number,
-          version: next.version,
           actorId: scope.subject,
-          occurredAt: Date.now(),
-          reason: command.reason,
-          collaborationRevision: (current.collaborationRevision ?? 0) + 1,
-          participantIds: [current.createdBy, current.assigneeId].filter(
-            (candidateId): candidateId is string => !!candidateId,
-          ),
-        } satisfies IssueClosed
-        next.collaborationRevision = event.collaborationRevision
-        published = event
-      }
-      if (command.action === 'reopen') {
-        next.collaborationRevision = (current.collaborationRevision ?? 0) + 1
-        published = collaborationEvent({
-          type: 'issue.reopened',
-          repositoryId: scope.id,
-          resourceKind: 'issue',
-          resourceId: id,
-          number: current.number,
-          actorId: scope.subject,
-          occurredAt: next.updatedAt!,
-          collaborationRevision: next.collaborationRevision,
-          mentionedUserIds: [],
-          participantIds: [current.createdBy, current.assigneeId].filter(
-            (candidateId): candidateId is string => !!candidateId,
-          ),
-        })
-        recordIssueTimeline(transaction, reference, scope.id, scope.subject, {
-          type: 'issue.reopened',
-        })
-      }
-      if (
-        command.action === 'assign' &&
-        current.assigneeId &&
-        current.assigneeId !== command.assigneeId
+          expectedNumber,
+        },
+        version,
+        command,
       )
-        recordIssueTimeline(transaction, reference, scope.id, scope.subject, {
-          type: 'issue.unassigned',
-          recipientId: current.assigneeId,
-        })
+      if (!plan) return
+      const observedAt = Date.now()
+      const { recipient } = plan
+      let candidate
+      if (recipient !== null) {
+        const exists = await accountUserExists(atomic, recipient)
+        candidate = {
+          id: recipient,
+          exists,
+          readable: exists && !!(await repositories.readable(scope.id, recipient, transaction)),
+        }
+      }
+      const occurredAt = plan.needsOccurrenceTime ? Date.now() : observedAt
+      const accepted = acceptIssueChange(plan, candidate, observedAt, occurredAt, stableTupleKey)
+      if (!accepted) return
+      const { patch, timeline, published } = accepted
+      const next: IssueDocument = { ...current, ...patch }
+      if (published?.type === 'issue.assigned')
+        transaction.create(assignments.doc(published.id), published)
+      if (timeline) recordIssueTimeline(transaction, reference, scope.id, scope.subject, timeline)
       if (published) bus.publish(atomic, published)
       transaction.set(reference, next)
       return { issue: { id, ...next }, published }

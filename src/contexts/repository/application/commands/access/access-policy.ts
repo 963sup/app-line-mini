@@ -1,4 +1,9 @@
-import type { ChangeTeamGrant, SetBasePermission } from '../../ports/in/access/access-policy.ts'
+import type { NamedAccessCommand } from '../../ports/out/access/named-access.ts'
+import type {
+  ChangeTeamGrant,
+  OrganizationAccessRequest,
+  SetBasePermission,
+} from '../../ports/in/access/access-policy.ts'
 import type { ManageRepositoryAccess } from '../../ports/out/access/manage-access.ts'
 
 export async function readAccessPolicy(
@@ -43,4 +48,27 @@ async function changeTeamGrant(
     input.accessVersion,
   )
   return { status: changed ? 'ok' : 'conflict' }
+}
+
+/** Preserve the separate authorization paths for repository grants and organization governance. */
+export async function manageRepositoryAccess<TResult>(
+  subject: string,
+  input: NamedAccessCommand | OrganizationAccessRequest,
+  ports: {
+    named: (actor: string, command: NamedAccessCommand) => Promise<TResult>
+    organization: (actor: string, organizationId: string) => ManageRepositoryAccess
+  },
+) {
+  if ('ownerId' in input) return ports.named(subject, input)
+  const store = ports.organization(subject, input.organizationId)
+  switch (input.action) {
+    case 'inspect':
+      return readAccessPolicy(input.repositoryId, store)
+    case 'set-base':
+      return setBasePermission(input, store)
+    case 'grant':
+      return grantTeamAccess(input, store)
+    case 'revoke':
+      return revokeTeamAccess(input, store)
+  }
 }

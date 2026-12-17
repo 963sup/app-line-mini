@@ -4,6 +4,7 @@
 
 - **MUST** Test actual Owner, current read eligibility, archival and reread after transfer when changing repository resources; resolve repository-local numbers in the correct namespace.
 - **MUST** Reuse source events and consumer transactions for new cross-context reactions; verify atomic business commit and pending work, and no duplicate effect from replay of the same event.
+- **MUST** Recheck owner generation, source access and receipt identity on deferred work. Preserve the current scope through task creation and terminal writes. [Scheduled operations](application/commands/actions/appointment.ts)
 - **MUST** Keep Workflow, Run and Attempt in [Actions](domain/actions/README.md). A trigger or Run result cannot authorize or replace a source Operation.
 - **MUST** Keep graph commands and Ports in issue-relation-graph and individual Issue state in issue; preserve named direction, authorization and graph version when changing cross-repository endpoints.
 - **MUST** Allocate destination Issues and repository-local numbers through existing Repository creation transactions; cross-context use cases independently determine eligibility and commit outcomes.

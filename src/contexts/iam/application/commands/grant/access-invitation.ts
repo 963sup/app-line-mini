@@ -12,10 +12,11 @@ import type { InvitationTransaction } from '../../ports/out/grant/invitation-tra
 export async function changeAccessInvitation(
   subject: string,
   command: InvitationCommand,
-  current: AccessInvitation | undefined,
+  snapshot: AccessInvitation | undefined | (() => Promise<AccessInvitation | undefined>),
   now: number,
   ports: InvitationTransaction,
 ) {
+  const current = typeof snapshot === 'function' ? await snapshot() : snapshot
   function record(value: AccessInvitation, previous?: AccessInvitation) {
     ports.record(value, previous)
     ports.publishAccessChange(value.ownerId)

@@ -1,15 +1,20 @@
 /** @publicServerContract */
 import {
+  lineEnrollment,
   readIdentityProfile,
   readRegisteredLineBinding,
-  registerVerifiedLineIdentity,
 } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { firebaseSessionPrincipal } from './identity/firebase-session.server.ts'
 import type { LineIdentity } from '../../../contexts/iam/contracts/index.ts'
 
-import { registeredLineIdentity } from '../../../contexts/iam/contracts/application.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
+import {
+  registerVerifiedLineIdentity as enroll,
+  registeredLineIdentity,
+} from '../../../contexts/iam/contracts/application.ts'
 import {
   createFirebaseCustomToken,
+  ensureFirebaseUser,
   isFirebaseUserEnabled,
   verifyFirebaseIdToken,
 } from '../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'
@@ -26,5 +31,14 @@ export const lineIdentity: LineIdentity = {
     customToken: createFirebaseCustomToken,
     verifyIdToken: verifyFirebaseIdToken,
   }),
-  registerVerifiedLineIdentity,
+  async registerVerifiedLineIdentity(channelId, subject, displayName, referredBy) {
+    return enroll(
+      { displayName, referredBy },
+      {
+        work: firestoreUnitOfWork(),
+        enrollment: lineEnrollment(channelId, subject),
+        ensureUser: ensureFirebaseUser,
+      },
+    )
+  },
 }

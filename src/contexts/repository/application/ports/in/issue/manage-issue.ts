@@ -6,7 +6,7 @@ import type {
 } from '../../../../domain/issue/issue.ts'
 import type { CommentReactionChange } from '../../../../domain/repository/comment-reactions.ts'
 
-/** Transport resolves a repository-local number to a stable ID before execution. Comment, content and work revisions are independent. */
+/** The Issue use case resolves a repository-local number to a stable ID before execution. Comment, content and work revisions are independent. */
 export type ManageIssueCommand<TTarget = { id: string }> =
   | {
       action: 'create'

@@ -10,7 +10,10 @@ import type {
   Delivery,
   DigestLocation,
 } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
-import { sendLinePush } from '../../../infrastructure/integrations/line/messaging/delivery/push.server.ts'
+import {
+  checkLineDeliveryGuard,
+  sendLinePush,
+} from '../../../infrastructure/integrations/line/messaging/delivery/push.server.ts'
 import { linePushFailure } from '../../../infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
 import { createLineDeliveryProcessor } from '../../../adapters/out/messaging/line-delivery.server.ts'
 
@@ -32,17 +35,12 @@ export function sendLineDelivery(
     deliveryOutbox(db),
     connection,
     clock,
-    (guard, delivery) => {
-      if (delivery.method !== 'pushMessage') return Promise.resolve(false)
-      if (guard.startsWith('private-activity:'))
-        return maySendPrivateActivity(db, guard, delivery.request.to)
-      if (guard.startsWith('trial:') && guard.split(':').length === 4)
-        return maySendTrial(db, guard, delivery.request.to)
-      const [repositoryId, revision] = guard.split(':')
-      return readFirestoreSnapshot(db, (scope) =>
-        mayDeliverLineGroup(scope, { repositoryId, revision, groupId: delivery.request.to }),
-      )
-    },
+    (guard, delivery) =>
+      checkLineDeliveryGuard(guard, delivery, {
+        activity: (key, to) => maySendPrivateActivity(db, key, to),
+        trial: (key, to) => maySendTrial(db, key, to),
+        group: (target) => readFirestoreSnapshot(db, (scope) => mayDeliverLineGroup(scope, target)),
+      }),
     (job) => resolveConversationDigest(db, job, clock),
   )
 }

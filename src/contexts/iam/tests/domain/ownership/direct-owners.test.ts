@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
+  affiliationChange,
   governanceCreationKind,
+  membershipDirectory,
   permitsGovernancePatch,
+  retainedTeams,
+  teamAccessChanges,
 } from '../../../domain/ownership/governed-account.ts'
 import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import { canEstablishEnterprise } from '../../../domain/organization/organization.ts'
@@ -81,4 +85,44 @@ void test('撤銷後資格僅計入仍在名冊的直接 Owner', () => {
       )
     }
   }
+})
+
+void test('繼承名冊不授予治理權，團隊撤權與企業歸附各按實際異動失效', () => {
+  const team = { id: 'e/t', ownerAccountId: 'e', members: ['viewer'], name: 'team' }
+  const enterprise = {
+    kind: 'Enterprise' as const,
+    id: 'e',
+    version: 2,
+    directOwners: [],
+    members: ['viewer'],
+    teams: [team],
+  }
+  const organization = {
+    kind: 'Organization' as const,
+    id: 'o',
+    version: 5,
+    directOwners: ['owner'],
+    members: ['owner'],
+    enterpriseId: 'e',
+    linkedTeams: ['e/t'],
+  }
+  const membership = membershipDirectory('viewer', new Map([['e', enterprise]]), [organization])
+  assert.equal(membership[1]?.viaEnterpriseTeam, true)
+  assert.equal(membership[1]?.canCreateEnterprise, false)
+  const teams = retainedTeams(enterprise, [])
+  assert.ok(teams)
+  assert.deepEqual(teamAccessChanges(enterprise, teams), {
+    changed: ['e/t'],
+    affected: new Set(['viewer']),
+  })
+  assert.deepEqual(teamAccessChanges(enterprise, [team]), { changed: [], affected: new Set() })
+  assert.deepEqual(affiliationChange(organization, { enterpriseId: 'e' }), {})
+  assert.deepEqual(affiliationChange(organization, { enterpriseId: null }), {
+    enterpriseAffiliationVersion: 6,
+  })
+  assert.equal(
+    membershipDirectory('viewer', new Map([['e', { ...enterprise, teams }]]), [organization])
+      .length,
+    1,
+  )
 })

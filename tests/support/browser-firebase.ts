@@ -73,12 +73,16 @@ export async function loginOnCurrentPage(page: Page, identity: string) {
 
 export async function provisionScopedActors(scope: string) {
   await import('../../mocks/firebase/require-emulators.ts')
-  const { registerVerifiedLineIdentity } =
-    await import('../../src/infrastructure/persistence/iam/firestore/line-identity.server.ts')
+  const { lineIdentity } =
+    await import('../../src/bootstrap/operations/account/line-identity.server.ts')
   return Promise.all(
     scopedMockIdentities(scope).map(async (identity) => ({
       ...identity,
-      accountId: await registerVerifiedLineIdentity(mockChannelId, identity.subject, identity.name),
+      accountId: await lineIdentity.registerVerifiedLineIdentity(
+        mockChannelId,
+        identity.subject,
+        identity.name,
+      ),
     })),
   )
 }

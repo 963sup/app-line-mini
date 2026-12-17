@@ -1,4 +1,3 @@
-import { mayWriteWiki } from '../../../../contexts/repository/contracts/application.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { repositoryReader } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
 import { wikiStore } from '../../../../infrastructure/persistence/repository/firestore/wiki.server.ts'
@@ -13,8 +12,6 @@ export function firestoreWiki(db: Firestore, scope: RepositoryScope) {
         scope.repositoryId,
         scope.subject,
       )),
-    async mayWrite(attempt) {
-      return mayWriteWiki(await repositoryReader(attempt, firestoreRepositories).scope(scope))
-    },
+    writeSource: (attempt) => repositoryReader(attempt, firestoreRepositories).scope(scope),
   })
 }

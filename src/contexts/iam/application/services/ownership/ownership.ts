@@ -212,3 +212,43 @@ export async function resolveResourceWriteOwner(
     ? { id: access.ownerId, version: access.ownerVersion }
     : undefined
 }
+
+/** Recheck the exact authorized roster version before consulting owned resources. */
+export async function stageAccountRemoval(
+  version: number,
+  ports: {
+    read: () => Promise<Pick<GovernedAccount, 'version' | 'members'> | undefined>
+    hasChildren: () => Promise<boolean>
+    hasOwnedRepositories: () => Promise<boolean>
+    hasOwnedProjects: () => Promise<boolean>
+    remove: (members: ReadonlyArray<string>) => void
+  },
+) {
+  const current = await ports.read()
+  if (
+    !current ||
+    current.version !== version ||
+    (await ports.hasChildren()) ||
+    (await ports.hasOwnedRepositories()) ||
+    (await ports.hasOwnedProjects())
+  )
+    return false
+  ports.remove(current.members)
+  return true
+}
+
+export async function readOwnershipFacts(
+  ownerId: string,
+  read: (id: string) => Promise<GovernedAccount | undefined>,
+) {
+  const facts = await read(ownerId)
+  return facts && accountOwnershipFacts(facts)
+}
+
+export async function readOwnershipFactsById(
+  ids: ReadonlyArray<string>,
+  read: (ids: ReadonlyArray<string>) => Promise<Array<{ id: string; facts: GovernedAccount }>>,
+) {
+  const rows = await read(ids)
+  return new Map(rows.map(({ id, facts }) => [id, accountOwnershipFacts(facts)]))
+}

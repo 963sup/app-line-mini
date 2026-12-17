@@ -176,3 +176,36 @@ export type { Conversation } from '../domain/conversation/conversation.ts'
 export { awaitingEvidence } from '../domain/conversation/conversation.ts'
 export type { CalendarEntryStore } from '../application/ports/out/calendar-entry-store.ts'
 export type { CalendarEntry } from '../domain/confirmed-item/calendar-entry.ts'
+
+export {
+  changeRepositoryPublication,
+  nextGovernanceVersion,
+  matchesRepositoryCreation,
+  matchesRepositoryMove,
+  transferRepositoryOwnership,
+} from '../domain/repository/governance.ts'
+
+export {
+  acceptsRepositoryScope,
+  changeDirectGrant,
+  changeRepositoryTeamGrant,
+  repositoryTeamChange,
+} from '../domain/repository/grants.ts'
+
+export { conversationWriteState } from '../domain/conversation/conversation.ts'
+export {
+  activityWindow,
+  compareRepositoryActivity,
+  compareStarredRepositories,
+  rankPopularRepositories,
+} from '../domain/repository/star.ts'
+export { mayWriteWiki, sameWikiRevision, sameWikiRename } from '../domain/wiki/wiki.ts'
+
+export {
+  canListRepository,
+  compareRepositoryNames,
+  repositoryCollaborators,
+  repositoryDisclosure,
+} from '../domain/repository/directory.ts'
+
+export { acceptIssueChange, canChangeIssue, planIssueChange } from '../domain/issue/work-state.ts'

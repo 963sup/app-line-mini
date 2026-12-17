@@ -1,3 +1,4 @@
+import { participationAccess } from '../../../domain/human/check-in-access.ts'
 import type { Access, ActivityScope } from '../../../contracts/index.ts'
 
 /** Return only currently actionable source candidates. Authorization is bound to the actor
@@ -23,4 +24,40 @@ export async function eligibleParticipation(
     }),
   )
   return results.flat()
+}
+
+/** Reject foreign personal scopes before reading. Shared by group, personal and direct participation. */
+export async function readParticipationAccess(
+  subject: string,
+  ownerId: string,
+  isOrganization: (id: string) => boolean,
+  permission: () => Promise<Parameters<typeof participationAccess>[2]>,
+) {
+  if (subject !== ownerId && !isOrganization(ownerId)) return
+  return participationAccess(subject, ownerId, await permission())
+}
+
+/** Only the actor and their current organizations can contribute candidates to this snapshot. */
+export async function listEligibleActivities(
+  subject: string,
+  ports: {
+    memberships: () => Promise<ReadonlyArray<{ kind: string; id: string }>>
+    visible: (ownerId: string) => Promise<ReadonlyArray<{ id: string; name: string }>>
+    authorize: (target: ActivityScope) => Promise<Access | undefined>
+  },
+) {
+  const memberships = await ports.memberships()
+  const owners = new Set([
+    subject,
+    ...memberships.filter(({ kind }) => kind === 'Organization').map(({ id }) => id),
+  ])
+  const groups = await Promise.all(
+    [...owners].map(async (ownerId) =>
+      (await ports.visible(ownerId)).map(({ id, name }) => ({ ownerId, repositoryId: id, name })),
+    ),
+  )
+  return {
+    status: 'ok',
+    repositories: await eligibleParticipation(groups.flat(), ports.authorize),
+  } as const
 }

@@ -1,3 +1,6 @@
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import { readPersonalExpenses } from '../../queries/financial/read-personal-expenses.ts'
 import type { ExpenseClaimAccess } from '../../services/financial/expense-claim-access.ts'
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
 import type { ExpenseDraftStore } from '../../ports/out/financial/expense-draft-store.ts'
@@ -175,5 +178,23 @@ export async function managePersonalExpense(
     access,
     stores.claim,
     checkReceipt,
+  )
+}
+
+/** Draft mutations need the same writable attempt as their evidence. The overview is a snapshot. */
+export function operatePersonalExpense(
+  subject: string,
+  input: PersonalExpenseIntent | { action: 'personal' },
+  ports: {
+    snapshot: UnitOfWork['run']
+    unitOfWork: UnitOfWork
+    reader: (scope: TransactionScope) => Parameters<typeof readPersonalExpenses>[1]
+    writer: (scope: TransactionScope, id: string) => Parameters<typeof managePersonalExpense>[2]
+  },
+) {
+  if (input.action === 'personal')
+    return ports.snapshot((scope) => readPersonalExpenses(subject, ports.reader(scope)))
+  return ports.unitOfWork.run((scope) =>
+    managePersonalExpense(input, subject, ports.writer(scope, input.id)),
   )
 }

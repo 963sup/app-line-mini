@@ -118,3 +118,29 @@ export async function manageHuman(
   store.commit(id, fingerprint, row)
   return { status: 'ok', id: row.id } as const
 }
+
+/** Check participation before creating a store, and project only rows scoped by Human. */
+export async function operateHuman(
+  subject: string,
+  input: HumanInput,
+  ports: {
+    access: () => Promise<Access | undefined>
+    records: () => HumanRecords
+    isOrganization: (id: string) => boolean
+    project: (rows: ReadonlyArray<HumanRecord>) => Array<HumanRecord>
+    now: () => number
+  },
+) {
+  const access = await ports.access()
+  if (!access) return forbidden
+  const result = await manageHuman(
+    ports.records(),
+    subject,
+    input,
+    access,
+    ports.isOrganization(input.ownerId),
+    ports.now(),
+  )
+  if (!('rows' in result) || !result.rows) return result
+  return { ...result, rows: ports.project(result.rows) }
+}

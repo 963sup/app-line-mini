@@ -77,3 +77,31 @@ export function removeSponsorBookmark(
 ) {
   return changeBookmark(subject, target, pages, false)
 }
+
+type SponsorIntent =
+  | { action: 'list' | 'listBookmarks' }
+  | ({ action: 'bookmark' | 'removeBookmark' } & BookmarkTarget)
+  | ({ action: 'publish' } & PageTarget & SponsorProfile)
+  | ({ action: 'unpublish' } & PageTarget)
+
+export function manageSponsors(
+  subject: string,
+  command: SponsorIntent,
+  pages: SponsorPages,
+  mayManageOwners: Authority,
+) {
+  switch (command.action) {
+    case 'list':
+      return listSponsorPages(subject, pages, mayManageOwners)
+    case 'listBookmarks':
+      return listSponsorBookmarks(subject, pages)
+    case 'publish':
+      return publishSponsorPage(subject, command, pages, mayManageOwners)
+    case 'unpublish':
+      return unpublishSponsorPage(subject, command, pages, mayManageOwners)
+    case 'bookmark':
+      return bookmarkSponsorPage(subject, command, pages)
+    case 'removeBookmark':
+      return removeSponsorBookmark(subject, command, pages)
+  }
+}

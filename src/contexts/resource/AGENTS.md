@@ -1,6 +1,6 @@
 # Resource
 
-- **MUST** Consume IAM eligibility and source facts via named Ports. File custody confers no authority over Repository content or recipients. [Charter](CONTEXT.md) · [Ports](ports.md)
+- **MUST** Consume IAM eligibility and source facts via named Ports. Human chooses participation scope, reauthorization and private-result intent. Financial owns claim access across single reads, lists and totals. Information owns publication, replay, cleanup and per-batch generation checks. File custody grants no access to Repository content or recipients. [Charter](CONTEXT.md) · [Ports](ports.md)
 
 - **MUST** Keep models, use cases and contracts in Human, Financial, Physical or Information according to demand, availability, commitment, usage and evidence. Preserve source lifecycles, named Ports and original consistency boundaries.
 - **MUST NOT** Create a generic Resource aggregate, parallel sources or independent commits for jointly required writes.

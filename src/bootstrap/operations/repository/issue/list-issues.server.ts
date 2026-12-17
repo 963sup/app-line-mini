@@ -1,26 +1,16 @@
-import { matchesExpectedSubject } from '../../../../core/authorization/expected-subject.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../../dependencies/repository/firestore/issue.server.ts'
-import { listIssues } from '../../../../contexts/repository/contracts/application.ts'
+import { readIssueSelection } from '../../../../contexts/repository/contracts/application.ts'
 
 export async function listIssuesForActor(
   { subject }: Principal,
-  {
-    ownerId,
-    repositoryId,
-    expectedSubject,
-    detailNumber,
-  }: { ownerId: string; repositoryId: string; expectedSubject?: string; detailNumber?: number },
+  input: Parameters<typeof readIssueSelection>[1],
 ) {
-  if (!matchesExpectedSubject(subject, expectedSubject)) return { status: 'forbidden' } as const
-  const db = adminFirestore()
-  const access = await firestoreRepositories(db).actorAccess(repositoryId, subject, ownerId)
-  if (!access) return { status: 'not-found' } as const
-  const result = await listIssues(repositoryId, access.canTriage, (id) =>
-    firestoreIssues(db).list({ ...access, id, subject }, detailNumber),
-  )
-  if (detailNumber === undefined) return result
-  return result.issues.length ? result : ({ status: 'not-found' } as const)
+  return readIssueSelection(subject, input, {
+    access: (...args) => firestoreRepositories(adminFirestore()).actorAccess(...args),
+    list: (access, id, actor, number) =>
+      firestoreIssues(adminFirestore()).list({ ...access, id, subject: actor }, number),
+  })
 }

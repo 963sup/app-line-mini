@@ -1,11 +1,7 @@
 import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import { stableTupleKey } from '../../../infrastructure/persistence/firestore/stable-tuple-key.server.ts'
 import { manageProjectTask } from '../../../contexts/project/contracts/application.ts'
-import {
-  conversationClaimId,
-  expenseClaimRepositoryAccess,
-  manageConversationExpense,
-} from '../../../contexts/resource/contracts/application.ts'
+import { applyConversationClaim } from '../../../contexts/resource/contracts/application.ts'
 import {
   manageCalendarEntry,
   manageRestrictedAnnouncement,
@@ -22,42 +18,38 @@ import { expenseClaimStore } from '../../../infrastructure/persistence/resource/
 import { readRepositorySummary } from '../repository/collaboration.server.ts'
 
 /** Each destination receives its own authorized command under the source review's transaction. */
-export async function conversationToolOperations(
+export function conversationToolOperations(
   scope: TransactionScope,
   subject: string,
   record: Conversation,
 ) {
   const repositoryId = record.policy.resource.id
-  const repository = await readRepositorySummary(scope, repositoryId, subject)
-  return operateConfirmedTool(subject, record, repository, {
-    sourceId: (source) =>
-      stableTupleKey([source.policyId, source.origin, source.id, source.version]),
-    now: Date.now,
-    task: (command, access, location) =>
-      manageProjectTask(command, access, directTaskOperations(scope).repositoryStore(location)),
-    calendar: (command, access, location) =>
-      manageCalendarEntry(command, access, calendarEntryStore(scope, location)),
-    expense: async (command, facts, location) => {
-      const claimId = conversationClaimId(location.id)
-      const result = await manageConversationExpense(
-        command,
-        facts,
-        expenseClaimRepositoryAccess(repository!, subject),
-        location,
-        expenseDraftStore(scope, location),
-        expenseClaimStore(scope, { ...location, id: claimId }, location.ownerGeneration),
-        (ref) => contentFileRevisionExists(scope, repositoryId, ref.fileId, ref.revisionId),
-      )
-      return result.status === 'ok' ? { ...result, claimId } : result
-    },
-    announcement: (command, facts, access, location) =>
-      manageRestrictedAnnouncement(
-        command,
-        facts,
-        access,
-        restrictedAnnouncementStore(scope, location),
-      ),
-  })
+  const repository = () => readRepositorySummary(scope, repositoryId, subject)
+  return Promise.resolve(
+    operateConfirmedTool(subject, record, repository, {
+      sourceId: (source) =>
+        stableTupleKey([source.policyId, source.origin, source.id, source.version]),
+      now: Date.now,
+      task: (command, access, location) =>
+        manageProjectTask(command, access, directTaskOperations(scope).repositoryStore(location)),
+      calendar: (command, access, location) =>
+        manageCalendarEntry(command, access, calendarEntryStore(scope, location)),
+      expense: (command, facts, location, source) =>
+        applyConversationClaim(command, facts, location, subject, source, {
+          draft: expenseDraftStore(scope, location),
+          claim: (id) => expenseClaimStore(scope, { ...location, id }, location.ownerGeneration),
+          evidence: (ref) =>
+            contentFileRevisionExists(scope, repositoryId, ref.fileId, ref.revisionId),
+        }),
+      announcement: (command, facts, access, location) =>
+        manageRestrictedAnnouncement(
+          command,
+          facts,
+          access,
+          restrictedAnnouncementStore(scope, location),
+        ),
+    }),
+  )
 }
 
 export function readConversationToolRows(

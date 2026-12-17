@@ -3,7 +3,7 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { FieldPath, FieldValue } from 'firebase-admin/firestore'
-import { awaitingEvidence } from '../../../../contexts/repository/contracts/persistence.ts'
+import { conversationWriteState } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { Conversation } from '../../../../contexts/repository/contracts/persistence.ts'
 
 type Candidate = NonNullable<Conversation['candidates']>[number]
@@ -62,24 +62,14 @@ export function conversations(db: Firestore, destination: string, groupId: strin
     ) {
       tx.update(ref, { 'digest.cached': cached })
     },
-    save(tx: Transaction, record: Conversation) {
-      // 任一來源或人工決策異動後，不保留舊摘要作為重送快取。
-      if (record.digest?.cached && record.digest.cached.revision !== record.revision) {
-        const digest = { ...record.digest }
-        delete digest.cached
-        record = { ...record, digest }
-      }
-      const pending = awaitingEvidence(record)
+    save(tx: Transaction, input: Conversation) {
+      const { record, reviewRecipient } = conversationWriteState(input)
       tx.set(ref, {
         ...record,
         ...(record.candidates && { candidates: packCandidates(record) }),
         destination,
         groupId,
-        reviewRecipient:
-          record.messages.some((message) => message.review === 'pending') ||
-          (!pending && record.candidates?.some((c) => c.status === 'pending'))
-            ? record.policy.subject
-            : null,
+        reviewRecipient,
         expiresAt: new Date(record.policy.expiresAt),
       })
     },
@@ -146,15 +136,16 @@ export async function dueDigestLocations(db: Firestore, now: number, limit: numb
 
 /** Content reads and conditional writes share the caller's current attempt. */
 export function scopedConversation(scope: TransactionScope, destination: string, groupId: string) {
-  const { db, transaction } = firestoreTransaction(scope)
+  const { db } = firestoreTransaction(scope)
+  const active = () => firestoreTransaction(scope).transaction
   const store = conversations(db, destination, groupId)
   return {
-    read: () => store.read(transaction),
-    save: (record: Conversation) => store.save(transaction, record),
-    advanceDigest: (nextAt: number) => store.advanceDigest(transaction, nextAt),
+    read: () => store.read(active()),
+    save: (record: Conversation) => store.save(active(), record),
+    advanceDigest: (nextAt: number) => store.advanceDigest(active(), nextAt),
     cacheDigest: (entry: Parameters<typeof store.cacheDigest>[1]) =>
-      store.cacheDigest(transaction, entry),
-    remove: () => store.remove(transaction),
-    revoke: (id: string, actor: string) => store.revoke(transaction, id, actor),
+      store.cacheDigest(active(), entry),
+    remove: () => store.remove(active()),
+    revoke: (id: string, actor: string) => store.revoke(active(), id, actor),
   }
 }

@@ -1,18 +1,10 @@
 import { isRepositoryRole } from '../../repository-role.ts'
 import { resourceFields } from '../../../../../core/resource/input.ts'
 import { isOrganizationId, isTeamId } from '../../../../iam/contracts/index.ts'
-import type {
-  ChangeTeamGrant,
-  SetBasePermission,
-} from '../../../application/ports/in/access/access-policy.ts'
-
+import type { OrganizationAccessRequest } from '../../../application/ports/in/access/access-policy.ts'
 import type { NamedAccessCommand } from '../../../application/ports/out/access/named-access.ts'
 
-export type OrganizationAccessRequest = { organizationId: string } & (
-  | { action: 'inspect'; repositoryId?: string }
-  | ({ action: 'set-base' } & SetBasePermission)
-  | ({ action: 'grant' | 'revoke' } & ChangeTeamGrant)
-)
+export type { OrganizationAccessRequest }
 
 export function parseManageAccessInput(
   input: unknown,

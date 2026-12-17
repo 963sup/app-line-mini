@@ -12,3 +12,31 @@ export async function exchangeLineCredential(
   if (!customToken) return { status: 'forbidden' } as const
   return { status: 'ok', customToken } as const
 }
+
+/** Only a verified and currently unbound subject with explicit referral intent can enroll.
+ * Token issuance rechecks the binding and account even after a successful registration. */
+export async function exchangeLineLogin(
+  credential: string,
+  referral: string | undefined,
+  ports: {
+    verify: (value: string) => Promise<{ subject: string } | null>
+    binding: (subject: string) => Promise<{ state: 'unregistered' | 'registered' | 'conflict' }>
+    enroll: (subject: string, referral: string) => Promise<unknown>
+    token: (subject: string) => Promise<string | undefined>
+  },
+) {
+  let canRegister = false
+  const result = await exchangeLineCredential(credential, {
+    verify: ports.verify,
+    tokenForRegisteredSubject: async (subject) => {
+      const binding = await ports.binding(subject)
+      canRegister = binding.state === 'unregistered'
+      if (canRegister) {
+        if (!referral) return
+        await ports.enroll(subject, referral)
+      }
+      return ports.token(subject)
+    },
+  })
+  return result.status === 'forbidden' ? { ...result, canRegister } : result
+}

@@ -19,7 +19,7 @@ export type FileWrite = { requestId: string; file: StoredFile } & (
   | { action: 'revise'; fileId: string; expectedVersion: number }
 )
 
-/** Normalize a candidate write only; source authorization and publication stay with Content. */
+/** Normalize a candidate write only; source authorization and publication stay with Information. */
 export function prepareFileWrite(command: FileWrite): FileWrite | undefined {
   if (!command.file.name || command.file.size < 1 || command.file.size > maxFileBytes) return
   if (command.action === 'create') {
@@ -60,4 +60,20 @@ export function nextFileTitle(
   return latest?.repositoryId === repositoryId && latest.version === command.expectedVersion
     ? latest.title
     : undefined
+}
+
+/** A confirmed replay survives archival. An inconsistent receipt may never fall through to creation. */
+export function filePublication(
+  previous: Pick<FileRevision, 'version' | 'file' | 'title'> | undefined,
+  command: FileWrite,
+  version: number,
+  archived: boolean,
+) {
+  if (previous) {
+    const path = replayedFilePath(previous, command, version)
+    return path === undefined
+      ? ({ action: 'conflict' } as const)
+      : ({ action: 'replay', path } as const)
+  }
+  return archived ? ({ action: 'conflict' } as const) : ({ action: 'publish' } as const)
 }

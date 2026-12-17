@@ -6,7 +6,7 @@
 
 [HTTP](../../../../routes/api/finance/claims/route.ts) · [輸入輸出及 Operation ID](../../contracts/operations/expense-claim/expense-claim.contract.ts) · [Bootstrap](../../../../bootstrap/operations/finance/expense-claim.server.ts) · [用例](../../application/commands/financial/manage-expense-claim.ts) · [出站 Port](../../application/ports/out/financial/expense-claim-store.ts) · [Firestore Adapter](../../../../infrastructure/persistence/resource/firestore/expense-claim.server.ts) · [隔離交易驗證](../../../../../tests/integration/context-activation.test.ts)
 
-[資格判斷](../../application/services/financial/expense-claim-access.ts)與[清單投影](../../application/queries/financial/read-expense-claims.ts)共用單筆揭露規則。[核准費用彙總](model.md#核准費用彙總)逐筆依同一資格重讀。
+[庫內費用用例](../../application/services/financial/repository-expenses.ts)先核對歸屬再以目前世代綁定 Store。[資格判斷](../../application/services/financial/expense-claim-access.ts)與[清單投影](../../application/queries/financial/read-expense-claims.ts)共用單筆揭露規則。[核准費用彙總](model.md#核准費用彙總)逐筆依同一資格重讀。
 
 [個人費用總覽](../../application/queries/financial/read-personal-expenses.ts)從同一次交易讀取本人會員資格、草稿與申報，並在 Application 篩選付款組織。[費用 Adapter](../../../../infrastructure/persistence/resource/firestore/user-expense.server.ts) 與收據寫入共用有效的 TransactionScope。
 

@@ -1,5 +1,11 @@
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
-import { currentDelivery } from '../../../domain/reminder/source-reminder.ts'
+import {
+  advanceSourceReminder,
+  currentDelivery,
+  isReminderDue,
+} from '../../../domain/reminder/source-reminder.ts'
 import type {
   ReminderSource,
   SourceReminder,
@@ -101,4 +107,65 @@ export async function manageSourceReminder(
   const next = { ...record, delivery: { ...current.delivery, read: true } }
   store.save(next)
   return success([view(target, source, next)])
+}
+
+type DeadlineSources = {
+  milestone: (
+    scope: TransactionScope,
+    subject: string,
+    repositoryId: string,
+    milestoneId: string,
+  ) => Promise<ReminderSource | undefined>
+  projectDate: (
+    scope: TransactionScope,
+    subject: string,
+    projectId: string,
+    itemId: string,
+    fieldId: string,
+  ) => Promise<ReminderSource | undefined>
+}
+
+export function reminderResolver(scope: TransactionScope, sources: DeadlineSources): Resolve {
+  return (subject, target) =>
+    target.kind === 'milestone'
+      ? sources.milestone(scope, subject, target.repositoryId, target.milestoneId)
+      : sources.projectDate(scope, subject, target.projectId, target.itemId, target.fieldId)
+}
+
+/** An in-app receipt is actual delivery. Reauthorize each recipient inside the retryable attempt. */
+export async function deliverDueSourceReminders(
+  now: number,
+  ports: {
+    due: (now: number) => Promise<Array<string>>
+    work: UnitOfWork
+    store: (scope: TransactionScope) => {
+      readById: (id: string) => Promise<SourceReminder | undefined>
+      save: SourceReminderPort['save']
+    }
+    sources: DeadlineSources
+    report: (error: unknown) => void
+  },
+) {
+  const ids = await ports.due(now)
+  let failed = 0
+  // Bound native work; retries of the same due batch retain the existing receipt.
+  for (const id of ids) {
+    try {
+      await ports.work.run(async (scope) => {
+        const store = ports.store(scope)
+        const record = await store.readById(id)
+        if (!record || !isReminderDue(record, now)) return
+        const source = await reminderResolver(scope, ports.sources)(
+          record.recipientId,
+          record.target,
+        )
+        const next = advanceSourceReminder(record, source, now)
+        if (next !== record) store.save(next)
+      })
+    } catch (error) {
+      ports.report(error)
+      failed++
+    }
+  }
+  return failed
 }

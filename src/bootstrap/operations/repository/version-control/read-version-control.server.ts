@@ -1,7 +1,7 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import {
-  projectVersionResource,
   readVersionControl,
+  readVersionResource,
 } from '../../../../contexts/repository/contracts/application.ts'
 import type {
   VersionResource,
@@ -19,11 +19,11 @@ export function readVersionControlForActor(actor: Principal, input: VersionScope
   )
 }
 
-export async function readVersionResourceForActor(
+export function readVersionResourceForActor(
   actor: Principal,
   input: { ownerId: string; repositoryId: string },
   query: VersionResource,
 ) {
-  const view = await readVersionControlForActor(actor, { ...input, subject: actor.subject })
-  return view.status === 'ok' ? projectVersionResource(view, query) : view
+  const source = { ...input, subject: actor.subject }
+  return readVersionResource(source, query, firestoreVersionControl(adminFirestore(), source))
 }

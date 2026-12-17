@@ -1,14 +1,11 @@
-type RepositoryMetadataAccess = {
-  ownerId: string
-  maintainRole: boolean
-  archived: boolean
-  ownerVersion: number | null
-}
+import type { RepositoryManagement } from '../../ports/out/repository/manage-repository.ts'
+
+type RepositoryMetadataAccess = Awaited<ReturnType<RepositoryManagement['actorAccess']>>
 
 /** Decide the metadata response from the actor's snapshot. The writer rechecks it at commit. */
 export async function updateRepositoryMetadata(
   expectedOwnerId: string,
-  access: RepositoryMetadataAccess | undefined,
+  access: RepositoryMetadataAccess,
   write: (ownerId: string, version?: number) => Promise<boolean>,
 ) {
   if (!access || access.ownerId !== expectedOwnerId || !access.maintainRole)

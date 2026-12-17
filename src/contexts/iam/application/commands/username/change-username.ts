@@ -1,3 +1,7 @@
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import { usernameTarget } from '../../../contracts/index.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import { namespaceEntry } from '../../../../../core/resource/namespace.ts'
 import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
 import { decideUsername } from '../../../domain/username/username.ts'
@@ -49,4 +53,18 @@ export async function changeUsername(
   }
   if (decision.status !== 'replay') store.record(subject, requestId, { ...intent, version })
   return { status: 'ok', username: next.name, version } as const
+}
+
+/** Normalize the stable account target before opening the claim transaction. Recheck authority on every retry. */
+export async function claimUsername(
+  subject: string,
+  input: UsernameChange,
+  work: UnitOfWork,
+  names: (scope: TransactionScope) => UsernameStore,
+) {
+  const target = usernameTarget(input.target)
+  if (!target) return { status: 'invalid' } as const
+  return work.run((scope) =>
+    changeUsername(subject, { ...input, target }, names(scope), mayManageOwners),
+  )
 }

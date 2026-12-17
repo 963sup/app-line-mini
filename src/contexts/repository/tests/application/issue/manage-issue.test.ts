@@ -1,3 +1,9 @@
+import {
+  acceptIssueChange,
+  canChangeIssue,
+  planIssueChange,
+} from '../../../domain/issue/work-state.ts'
+import { changeIssueRelation } from '../../../application/commands/issue-relation-graph/manage-issue-relations.ts'
 import test from 'node:test'
 import { parse, safeParse } from 'valibot'
 import { contract as updateIssue } from '../../../contracts/operations/issue/update-issue.contract.ts'
@@ -223,4 +229,180 @@ void test('Issue 更新輸出只公開契約欄位，內部協作版次不隨結
     }).success,
     false,
   )
+})
+
+void test('更換父項重驗三方來源，錯誤歸屬與撤權都不得寫入', async () => {
+  const intent = {
+    subject: 'u',
+    repositoryId: 'a',
+    newParent: { repositoryId: 'c', ownerId: 'o', number: 1 },
+    sourceId: 'item',
+    targetRepositoryId: 'b',
+    targetNumber: 1,
+    action: 'reparent',
+    kind: 'sub-issue',
+  } as const
+  let writes = 0
+  const run = (parent: string, allowed: boolean) =>
+    changeIssueRelation(
+      'u',
+      intent,
+      (_actor, id) =>
+        Promise.resolve({
+          ownerId: id === 'c' ? parent : 'o',
+          triageRole: id !== 'c' || allowed,
+          ownerVersion: null,
+        }),
+      () => () => {
+        writes++
+        return Promise.resolve(true)
+      },
+    )
+  assert.equal((await run('foreign', true)).status, 'not-found')
+  assert.equal((await run('o', false)).status, 'forbidden')
+  assert.equal(writes, 0)
+  assert.equal((await run('o', true)).status, 'ok')
+  assert.equal(writes, 1)
+})
+
+const issueTarget = { repositoryId: 'r', issueId: 'i', actorId: 'manager', expectedNumber: 2 }
+const currentIssue = {
+  ...initialIssueState(),
+  repositoryId: 'r',
+  number: 2,
+  createdBy: 'creator',
+  assigneeId: 'old',
+  collaborationRevision: 7,
+  updatedAt: 80,
+}
+const issueEventKey = (parts: ReadonlyArray<string>) => JSON.stringify(parts)
+
+void test('Issue 交易重查分流資格，拒絕封存、跨庫同號、移動、競爭和協作版次溢位', () => {
+  assert.equal(canChangeIssue(undefined), false)
+  assert.equal(canChangeIssue({ archived: true }), false)
+  assert.equal(canChangeIssue({ archived: false }), true)
+  const close = { action: 'close', reason: 'duplicate' } as const
+  assert.equal(
+    planIssueChange({ ...currentIssue, repositoryId: 'other' }, issueTarget, 1, close),
+    undefined,
+  )
+  assert.equal(planIssueChange({ ...currentIssue, number: 3 }, issueTarget, 1, close), undefined)
+  assert.equal(planIssueChange(currentIssue, issueTarget, 0, close), undefined)
+  const exhausted = { ...currentIssue, collaborationRevision: Number.MAX_SAFE_INTEGER }
+  assert.equal(planIssueChange(exhausted, issueTarget, 1, close), undefined)
+  assert.equal(
+    planIssueChange(exhausted, issueTarget, 1, { action: 'assign', assigneeId: 'new' }),
+    undefined,
+  )
+  const unassign = planIssueChange(exhausted, issueTarget, 1, {
+    action: 'assign',
+    assigneeId: null,
+  })
+  assert.ok(unassign)
+  const result = acceptIssueChange(unassign, undefined, 100, 101, issueEventKey)
+  assert.ok(result)
+  assert.deepEqual(result.patch, {
+    assigneeId: null,
+    version: 2,
+    closeReason: null,
+    updatedAt: 100,
+  })
+  assert.deepEqual(result.timeline, { type: 'issue.unassigned', recipientId: 'old' })
+  assert.equal(result.published, undefined)
+})
+
+void test('改派重驗帳戶與來源讀權，保留穩定事件識別和取消舊指派紀錄', () => {
+  const assign = planIssueChange(currentIssue, issueTarget, 1, {
+    action: 'assign',
+    assigneeId: 'new',
+  })
+  assert.ok(assign)
+  const candidate = { id: 'new', exists: true, readable: true }
+  for (const facts of [
+    undefined,
+    { ...candidate, id: 'other' },
+    { ...candidate, exists: false },
+    { ...candidate, readable: false },
+  ]) {
+    assert.equal(acceptIssueChange(assign, facts, 50, 55, issueEventKey), undefined)
+  }
+  const result = acceptIssueChange(assign, candidate, 50, 55, issueEventKey)
+  assert.ok(result)
+  assert.deepEqual(result.patch, {
+    assigneeId: 'new',
+    closeReason: null,
+    version: 2,
+    updatedAt: 80,
+    collaborationRevision: 8,
+  })
+  assert.deepEqual(result.published, {
+    type: 'issue.assigned',
+    id: '["i","2","new"]',
+    actorId: 'manager',
+    repositoryId: 'r',
+    issueId: 'i',
+    version: 2,
+    recipientId: 'new',
+    occurredAt: 55,
+    collaborationRevision: 8,
+  })
+  assert.deepEqual(result.timeline, { type: 'issue.unassigned', recipientId: 'old' })
+  const same = planIssueChange(currentIssue, issueTarget, 1, {
+    action: 'assign',
+    assigneeId: 'old',
+  })
+  assert.ok(same)
+  assert.equal(acceptIssueChange(same, undefined, 100, 101, issueEventKey), undefined)
+  const unchanged = acceptIssueChange(same, { ...candidate, id: 'old' }, 100, 101, issueEventKey)
+  assert.ok(unchanged)
+  assert.equal(unchanged.patch.version, 2)
+  assert.equal(unchanged.published, undefined)
+  assert.equal(unchanged.timeline, undefined)
+  assert.equal(unchanged.patch.collaborationRevision, undefined)
+})
+
+void test('結案事件使用工作版次，重開事件使用協作版次以及未倒退的更新時間', () => {
+  const close = planIssueChange(currentIssue, issueTarget, 1, {
+    action: 'close',
+    reason: 'not_planned',
+  })
+  assert.ok(close)
+  const closed = acceptIssueChange(close, undefined, 90, 100, issueEventKey)
+  assert.ok(closed)
+  const common = {
+    actorId: 'manager',
+    repositoryId: 'r',
+    number: 2,
+    participantIds: ['creator', 'old'],
+  }
+  assert.deepEqual(closed.published, {
+    ...common,
+    type: 'issue.closed',
+    issueId: 'i',
+    id: '["i","2"]',
+    version: 2,
+    occurredAt: 100,
+    reason: 'not_planned',
+    collaborationRevision: 8,
+  })
+  assert.equal(closed.timeline, undefined)
+  const reopen = planIssueChange({ ...currentIssue, ...closed.patch }, issueTarget, 2, {
+    action: 'reopen',
+  })
+  assert.ok(reopen)
+  const opened = acceptIssueChange(reopen, undefined, 70, 101, issueEventKey)
+  assert.ok(opened)
+  assert.deepEqual(opened.published, {
+    ...common,
+    type: 'issue.reopened',
+    resourceKind: 'issue',
+    resourceId: 'i',
+    id: 'issue.i.collaboration.9',
+    occurredAt: 90,
+    mentionedUserIds: [],
+    collaborationRevision: 9,
+  })
+  assert.deepEqual(opened.timeline, { type: 'issue.reopened' })
+  assert.equal(opened.patch.closeReason, null)
+  assert.equal(opened.patch.version, 3)
 })

@@ -37,3 +37,27 @@ export async function authorizedConversation(
     return
   if (await permitted(record)) return record
 }
+
+/** Require current management of an active organization repository before consulting the group binding. */
+export async function activeConversationBinding(
+  resolve: () => Promise<
+    | {
+        status: 'ok'
+        target: {
+          ownerId: string
+          incarnation?: string
+          organizationOwned?: boolean
+          archived?: boolean
+        }
+      }
+    | { status: 'invalid' | 'forbidden' | 'not-found' }
+  >,
+  binding: (target: {
+    ownerId: string
+    incarnation?: string
+  }) => Promise<{ revision: string } | undefined>,
+) {
+  const resolved = await resolve()
+  if (resolved.status === 'ok' && permitsConversationScope(resolved.target))
+    return binding(resolved.target)
+}

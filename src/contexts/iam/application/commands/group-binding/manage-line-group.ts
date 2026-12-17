@@ -175,3 +175,17 @@ export async function manageRepositoryGroupNotification(
     'issue-closed',
   )
 }
+
+/** Identification grants no resource access. Only a currently linked account may record or see the group ID. */
+export async function identifyLinkedGroup(
+  userId: string,
+  groupId: string,
+  timestamp: number,
+  resolve: (id: string) => Promise<{ subject: string } | undefined>,
+  identify: (subject: string, groupId: string, timestamp: number) => Promise<unknown>,
+) {
+  const actor = await resolve(userId)
+  if (!actor) return false
+  await identify(actor.subject, groupId, timestamp)
+  return true
+}

@@ -6,11 +6,17 @@ export async function deliverConversationResponse(
   ports: {
     subjectFor: (userId: string) => Promise<string | undefined>
     read: (subject: string) => Promise<ConversationSummary | null | undefined>
-    deliver: (userId: string, summary: ConversationSummary | null | undefined) => Promise<boolean>
+    deliver: (
+      userId: string,
+      summary: ConversationSummary | null | undefined,
+      subject: string | undefined,
+    ) => Promise<boolean>
   },
 ) {
   if (!userId) return false
   const subject = await ports.subjectFor(userId)
   const summary = subject ? await ports.read(subject) : undefined
-  return ports.deliver(userId, summary)
+  // Use the same second identity lookup as locale selection. Reassignment must never forward the previous subject's summary.
+  const current = await ports.subjectFor(userId)
+  return ports.deliver(userId, current === subject ? summary : undefined, current)
 }

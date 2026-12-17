@@ -1,3 +1,5 @@
+import { receiveMaintenanceRequest } from '../../src/adapters/in/maintenance.server.ts'
+import { runMaintenanceSweep } from '../../src/infrastructure/execution/poll.server.ts'
 import type { TestContext } from 'node:test'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -374,8 +376,22 @@ void test('附件先驗證格式，再檢查模型憑證；錯置或截短的 RI
 })
 
 void test('Work item previews normalize wrapped cells without accepting invalid rows or truncating large PDFs', async () => {
-  const { parseWorkItems, extractionFailure } =
-    await import('../../src/bootstrap/operations/content/file/work-item-result.server.ts')
+  const adapter = await import('../../src/adapters/out/integrations/work-item-extraction.server.ts')
+  const { workItems } =
+    await import('../../src/contexts/resource/contracts/operations/file/extract-work-items.contract.ts')
+  const { MissingStructuredOutput } =
+    await import('../../src/infrastructure/integrations/openai/request.server.ts')
+  const { StorageHttpError } =
+    await import('../../src/infrastructure/integrations/firebase-admin/storage/objects.server.ts')
+  const parseWorkItems = (raw: unknown) => adapter.parseWorkItems(raw, workItems)
+  const extractionFailure = (
+    stage: Parameters<typeof adapter.extractionFailure>[0],
+    error: unknown,
+  ) =>
+    adapter.extractionFailure(stage, error, {
+      storageStatus: (value) => (value instanceof StorageHttpError ? value.status : undefined),
+      missingOutput: (value) => value instanceof MissingStructuredOutput,
+    })
   const cell = { name: 'Wall\r\npainting', unit: 'm2', quantity: '1.50' }
   const result = parseWorkItems({ items: Array(200).fill(cell) })
   assert.equal(result.items.length, 200)
@@ -399,8 +415,6 @@ void test('Work item previews normalize wrapped cells without accepting invalid 
   ] as const) {
     assert.equal(extractionFailure('recognition', error), code)
   }
-  const { StorageHttpError } =
-    await import('../../src/infrastructure/integrations/firebase-admin/storage/objects.server.ts')
   for (const [status, code] of [
     [401, 'storage-denied'],
     [403, 'storage-denied'],
@@ -415,4 +429,72 @@ void test('Work item previews normalize wrapped cells without accepting invalid 
   assert.equal(extractionFailure('stream', new Error()), 'incomplete-file')
   assert.equal(extractionFailure('storage', 403), 'storage')
   assert.equal(extractionFailure('access', 403), 'access-unavailable')
+})
+
+void test('Maintenance credentials gate even initialization and preserve failure counts', async () => {
+  const request = new Request('https://example.test/api/internal/retry-repository-events', {
+    headers: { authorization: 'Bearer cron' },
+  })
+  const run = () => Promise.resolve(7)
+  for (const secret of [undefined, '', 'Cron']) {
+    const denied = await receiveMaintenanceRequest(request, secret, () => assert.fail('dispatched'))
+    assert.equal(denied.status, 401)
+    assert.equal(denied.headers.get('cache-control'), 'no-store')
+  }
+  const failed = await receiveMaintenanceRequest(request, 'cron', run)
+  assert.equal(failed.status, 503)
+  assert.equal(failed.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await failed.json(), { failed: 7 })
+})
+
+void test('Independent maintenance jobs settle before digests and bounded sequential delivery', async () => {
+  const started: Array<string> = []
+  let release!: () => void
+  const barrier = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const job = async (name: string) => {
+    started.push(name)
+    await barrier
+    return 1
+  }
+  let delivered = 0
+  let busy = false
+  const jobs = {
+    retryEvents: () => job('events'),
+    retryWorkflows: () => job('runs'),
+    triggerWorkflows: () => job('due'),
+    processAppointments: () => job('appointments'),
+    retryDeletions: () => job('identity'),
+    sendReminders: () => job('reminders'),
+    enqueueDigests: () => Promise.resolve(started.push('digests')),
+    deliverNext: async () => {
+      assert.ok(started.includes('digests'))
+      assert.equal(busy, false)
+      busy = true
+      await Promise.resolve()
+      delivered++
+      busy = false
+      return true
+    },
+  }
+  const sweep = runMaintenanceSweep(jobs)
+  assert.deepEqual(started, ['events', 'runs', 'due', 'appointments', 'identity', 'reminders'])
+  release()
+  assert.equal(await sweep, 6)
+  assert.equal(delivered, 20)
+  await runMaintenanceSweep({
+    ...jobs,
+    deliverNext: () => {
+      delivered++
+      return Promise.resolve(false)
+    },
+  })
+  assert.equal(delivered, 21)
+  await assert.rejects(
+    runMaintenanceSweep({ ...jobs, retryEvents: () => Promise.reject(new Error('transport')) }),
+    /transport/,
+  )
+  assert.equal(delivered, 21)
+  assert.equal(started.filter((task) => task === 'digests').length, 2)
 })

@@ -16,6 +16,9 @@
 
 ## Account changes
 
+- **MUST** Keep account removal checks and cleanup in the [same attempt](ports.md#account-操作契約與驗收). Verify failed preparation stages no writes. The Auth worker receives only committed deletion jobs.
+- **MUST NOT** Infer management rights from directory rows or materialize inherited roster entries into direct membership.
+
 - **MUST** Check the same account's version, direct Owners and membership intersection before organizational changes; verify concurrent changes involving the last Owner.
 - **MUST** Trace credential exchange changes through LINE verification and Firebase issuance; test the same person across entry points and mapping conflicts. Check the actual viewer separately for profile reads.
 - **MUST** Apply Relationship's affiliation and hierarchy rules to the current source snapshots; Account owns enterprise affiliation and link writes. Enforce eligibility and versions at both ends in the source transaction.

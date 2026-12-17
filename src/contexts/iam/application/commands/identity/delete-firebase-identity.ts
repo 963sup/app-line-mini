@@ -54,3 +54,35 @@ export async function retryIdentityDeletionJobs(
   )
   return results.filter((succeeded) => !succeeded).length
 }
+
+/** Block deletion while any live membership or owned resource remains. Stage cleanup and delivery atomically. */
+export async function stageProfileRemoval(ports: {
+  profile: () => Promise<{ bindingId?: string } | undefined>
+  hasMembership: () => Promise<boolean>
+  hasOwnedProjects: () => Promise<boolean>
+  hasOwnedRepositories: () => Promise<boolean>
+  prepareRemoval: (bindingId?: string) => Promise<() => void>
+  prepareRepositoryAccountRemoval: () => Promise<{ apply: () => void } | undefined>
+  prepareThreadRemoval: () => Promise<() => void>
+  enqueueDeletion: () => void
+}) {
+  const profile = await ports.profile()
+  if (
+    !profile ||
+    (await ports.hasMembership()) ||
+    (await ports.hasOwnedProjects()) ||
+    (await ports.hasOwnedRepositories())
+  )
+    return false
+  const [remove, references, threads] = await Promise.all([
+    ports.prepareRemoval(profile.bindingId),
+    ports.prepareRepositoryAccountRemoval(),
+    ports.prepareThreadRemoval(),
+  ])
+  if (!references) return false
+  remove()
+  references.apply()
+  threads()
+  ports.enqueueDeletion()
+  return true
+}

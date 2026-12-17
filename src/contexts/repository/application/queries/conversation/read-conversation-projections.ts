@@ -1,3 +1,6 @@
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import { authorizedConversation } from './permits-conversation-policy.ts'
 import { confirmedTools } from '../../../domain/confirmed-item/confirmed-tools.ts'
 import type { Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
 import { awaitingEvidence, candidateSourceText } from '../../../domain/conversation/conversation.ts'
@@ -118,4 +121,52 @@ export async function resolveConversationToolRows(
     }),
   )
   return resolved.filter((row) => row !== undefined)
+}
+
+type ConversationLocation = { destination: string; groupId: string }
+
+/** Preserve page order and reauthorize each group and its tools within the same snapshot. */
+export function readAuthorizedConversationRows(ports: {
+  locations: (
+    subject: string,
+    state: 'pending' | 'managed',
+  ) => AsyncIterable<ReadonlyArray<ConversationLocation>>
+  snapshot: UnitOfWork['run']
+  store: (
+    scope: TransactionScope,
+    location: ConversationLocation,
+  ) => { read: () => Promise<Conversation | undefined> }
+  permitted: (scope: TransactionScope, groupId: string, record: Conversation) => Promise<boolean>
+  tools: (scope: TransactionScope, subject: string, record: Conversation) => Promise<Array<Tool>>
+}): ReadConversationRows {
+  return async <T>(
+    subject: string,
+    state: 'pending' | 'managed',
+    project: (
+      record: Conversation,
+      location: ConversationLocation,
+      tools?: Array<Tool>,
+    ) => Array<T>,
+  ) => {
+    const rows: Array<T> = []
+    for await (const locations of ports.locations(subject, state)) {
+      const batches = await Promise.all(
+        locations.map((location) =>
+          ports.snapshot(async (scope) => {
+            const record = await authorizedConversation(
+              await ports.store(scope, location).read(),
+              { subject },
+              (candidate) => ports.permitted(scope, location.groupId, candidate),
+            )
+            if (!record) return []
+            const tools =
+              state === 'managed' ? await ports.tools(scope, subject, record) : undefined
+            return project(record, location, tools)
+          }),
+        ),
+      )
+      for (const batch of batches) rows.push(...batch)
+    }
+    return rows
+  }
 }

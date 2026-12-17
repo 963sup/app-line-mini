@@ -1,3 +1,7 @@
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import { usernameTarget } from '../../../contracts/index.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
 import { parseUsername, resolveName } from '../../../../../core/resource/namespace.ts'
 import type { UsernameTarget } from '../../../domain/username/username.ts'
 import type { OwnershipFacts } from '../../../domain/relationship/ownership.ts'
@@ -79,4 +83,16 @@ export async function boundUsername(requested: string, store: UsernameStore) {
   const bindings = await usernameBindings(store, current, requested, target)
   const result = resolveName('platform', requested, { target, name: current }, bindings)
   if (result) return { target, username: result.name }
+}
+
+/** Only an admitted stable target or alias may start an owner lookup. */
+export async function lookupManagedUsername(
+  subject: string,
+  lookup: UsernameTarget | string,
+  snapshot: UnitOfWork['run'],
+  names: (scope: TransactionScope) => UsernameStore,
+) {
+  const target = typeof lookup === 'string' ? lookup : usernameTarget(lookup)
+  if (!target) return { status: 'not-found' } as const
+  return snapshot((scope) => readUsername(subject, target, names(scope), mayManageOwners))
 }

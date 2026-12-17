@@ -25,9 +25,11 @@
 
 ## Account 操作、契約與驗收
 
+[LINE 憑證交換](application/commands/identity/exchange-line-credential.ts)先驗證憑證，僅未綁定者可依明示推薦註冊，發證前再查當前帳戶。[對話註冊](application/commands/identity/register-line.ts)在同一次重試沿用候選識別，提交後才呼叫身分供應商。
+
 分開驗證本人與他人查詢 → Profile 組織狀態另須雙方仍同屬組織；分開驗證本人與他人查詢 → 私人摘要、贊助連結及個人片段各依可見性判定；刪除組織 （存在依賴）→ 不得提交；外部 Auth 清理 → 按 UID 工作重試，重送建帳不能恢復已刪綁定。
 
-[個人檔案入口](../../routes/api/handlers/account/profile/user-profile.http.server.ts) · [刪除及回滾](../../../tests/integration/resource-lifecycle.test.ts)
+[個人檔案入口](../../routes/api/handlers/account/profile/user-profile.http.server.ts) → [Profile 用例](application/commands/profile/change-user-profile.ts) → [移除用例](application/commands/identity/delete-firebase-identity.ts)。先查名冊與 Project、Repository 歸屬，再準備跨域清理。同一交易只在準備齊備後寫入並登記 Auth 刪除工作。[失敗驗收](tests/application/profile/manage-profile.test.ts) · [刪除及回滾](../../../tests/integration/resource-lifecycle.test.ts)
 
 | 能力與用例           | 操作者、資源、授權及狀態效果                                                                    | 模型／用例、入口或 Port                                                                                                                                                | Adapter／組裝與驗收                                                                                                                                                                                                      |
 | -------------------- | ----------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -40,13 +42,15 @@
 | Sponsors             | 本人或有效組織 Owner 刊登、下架外部連結。收藏依目前刊登狀態解析。                               | [sponsors](../../bootstrap/operations/account/sponsors/sponsors.server.ts) · [契約](contracts/operations/sponsors/sponsors.contract.ts)                                | [接線](../../infrastructure/persistence/iam/firestore/sponsors.server.ts) · [驗收](../../../tests/integration/account-gists-sponsors.test.ts)                                                                            |
 | 個人成就             | 可信事件訂閱者按 Issue 關閉原因與操作者判定首次成就。重送保留首次結果。                         | [evaluate-issue-achievement](application/commands/achievement/evaluate-issue-achievement.ts) · [契約](../repository/contracts/index.ts)                                | [訂閱接線](../../bootstrap/operations/account/collaboration.server.ts) · [徽章寫入](../../infrastructure/persistence/iam/firestore/achievement.server.ts) · [驗收](../../../tests/integration/issue-achievement.test.ts) |
 
-[目錄用例](application/queries/directory/list-my-accounts.ts)透過[目錄 Port](application/ports/out/directory/list-my-accounts.ts)取得本人與成員事實，採用 IAM 判定，只在企業可見時顯示組織所屬企業。團隊目錄依[目前可進入的團隊](application/queries/team/visible-teams.ts)隱去不可見父團隊。登入與群組指令共同使用[有效帳戶解析](application/services/identity/registered-line-identity.ts)，只有已綁定、Profile 存在且啟用才可取得登入憑證。[團隊切換驗收](../../../tests/browser/team-switcher.spec.ts)
+[治理查詢](application/queries/ownership/read-account-governance.ts)先確認直接 Owner，才在同一唯讀快照查關聯組織。[資源搜尋](application/queries/directory/search-directory.ts)依查詢範圍選擇來源，個人選擇器只查 Profile。
+
+[目錄用例](application/queries/directory/list-my-accounts.ts)透過[目錄 Port](application/ports/out/directory/list-my-accounts.ts)取得本人與成員事實，採用 IAM 判定，只在企業可見時顯示組織所屬企業。團隊目錄依[目前可進入的團隊](application/queries/team/visible-teams.ts)隱去不可見父團隊。[LINE 註冊](application/commands/identity/register-line.ts)在同一交易建立身分與推薦歸屬，提交後才確認 Auth。私訊同意依[綁定政策](domain/identity/line-binding.ts)接受較新觀測或完全相同的重送。登入與群組指令共同使用[有效帳戶解析](application/services/identity/registered-line-identity.ts)，只有已綁定、Profile 存在且啟用才可取得登入憑證。[團隊切換驗收](../../../tests/browser/team-switcher.spec.ts)
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 
 ### Username 設定
 
-[伺服器入口](../../bootstrap/operations/account/username/username.server.ts) 只接受受信任的 Principal。Account 透過 [UsernameStore](application/ports/out/username/username-store.ts) 在同一 Firestore 交易嘗試讀寫，IAM 提供有效 Owner 判定。
+[伺服器入口](../../bootstrap/operations/account/username/username.server.ts) 只接受受信任的 Principal。[占名](application/commands/username/change-username.ts)與[管理查詢](application/queries/username/read-username.ts)先檢核目標，再透過 [UsernameStore](application/ports/out/username/username-store.ts) 在同次嘗試重驗有效 Owner。[Slug 用例](application/commands/username/slug.ts)只在更名時開啟寫入交易，解析與查閱使用唯讀快照。
 
 - `account.username.change` 的[命令](application/commands/username/change-username.ts)要求 subject、目標、username、expectedVersion 和 requestId。請求鍵為 1–128 個 ASCII 英數、底線或連字號。首次占名使用版本 0，禁止推測或覆寫現名。
 - `account.username.read` 的[查詢](application/queries/username/read-username.ts)依穩定目標或單一名稱讀取，回傳 unassigned、current 或 redirect。無資格、目標消失或綁定不完整均回傳 not-found，不公開帳戶對應。
@@ -82,9 +86,9 @@
 
 ### 個人提醒
 
-[來源期限提醒](../../bootstrap/operations/account/reminder/source-reminder.server.ts) 提供讀取、訂閱、取消、清單及已讀；Account 在同一交易重驗來源資格、判斷 UTC 期限並提交應用內收據。[契約](contracts/operations/reminder/source-reminder.contract.ts) · [驗收](../../../tests/integration/source-reminder.test.ts)
+[來源期限提醒](application/commands/reminder/manage-source-reminder.ts) 提供讀取、訂閱、取消、清單及已讀；Account 在同一交易重驗來源資格、判斷 UTC 期限並提交應用內收據。[契約](contracts/operations/reminder/source-reminder.contract.ts) · [驗收](../../../tests/integration/source-reminder.test.ts)
 
-[公告已讀](application/commands/read-receipt/mark-announcement-read.ts)在來源讀取的交易內核對當前版本後記錄。沿用 [既有收據鍵](../../infrastructure/persistence/repository/firestore/announcement-read.server.ts)，Content 公告與 Discussion 公告按種類隔離。`notificationThreads` 的實體集合由 Repository Adapter 維護，Account 負責個人已讀規則。
+[公告已讀](application/commands/read-receipt/mark-announcement-read.ts)在來源讀取的交易內核對當前版本後記錄。Discussion 同時比對歸屬世代，[拒絕、重送與部分失敗驗收](tests/application/reminder/delivery.test.ts)。沿用 [既有收據鍵](../../infrastructure/persistence/repository/firestore/announcement-read.server.ts)，Content 公告與 Discussion 公告按種類隔離。`notificationThreads` 的實體集合由 Repository Adapter 維護，Account 負責個人已讀規則。
 
 ### 帳戶所有權與交易
 

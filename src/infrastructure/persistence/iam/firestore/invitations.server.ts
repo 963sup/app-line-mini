@@ -8,7 +8,7 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 
 /** Keep published document keys and token digests stable. No raw invitation token is persisted. */
-export async function invitationSnapshot(scope: TransactionScope, command: InvitationCommand) {
+export function invitationSnapshot(scope: TransactionScope, command: InvitationCommand) {
   const { db, transaction } = firestoreTransaction(scope)
   const key =
     command.action === 'send'
@@ -20,7 +20,7 @@ export async function invitationSnapshot(scope: TransactionScope, command: Invit
         : command.id
   const ref = db.collection('accessInvitations').doc(key)
   return {
-    current: (await transaction.get(ref)).data() as AccessInvitation | undefined,
+    current: async () => (await transaction.get(ref)).data() as AccessInvitation | undefined,
     usedAttempt: async (attempt: string) =>
       (await transaction.get(ref.collection('attempts').doc(attempt))).exists,
     record: (value: AccessInvitation, previous?: AccessInvitation) => {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {
   joinInvitedMembership,
   resolveResourceWriteOwner,
+  stageAccountRemoval,
 } from '../../../application/services/ownership/ownership.ts'
 import { changeOwnership } from '../../../domain/relationship/ownership.ts'
 import { manageOwners } from '../../../application/commands/ownership/manage-owners.ts'
@@ -79,4 +80,28 @@ void test('寫入資格以當前直接 Owner 和相符帳戶版本為準，撤�
   facts.version++
   facts.directOwners = []
   assert.equal(await resolve(id), undefined)
+})
+
+void test('撤銷治理帳戶需同時通過版本、子組織與兩種資源檢查，失敗後不可繼續讀寫', async () => {
+  const events: Array<string> = []
+  const ports = {
+    read: () => Promise.resolve({ version: 4, members: ['m'] }),
+    hasChildren: () => Promise.resolve(false),
+    hasOwnedRepositories: () => Promise.resolve(false),
+    hasOwnedProjects: () => {
+      events.push('project')
+      return Promise.resolve(false)
+    },
+    remove: (members: ReadonlyArray<string>) => {
+      events.push(...members)
+    },
+  }
+  assert.equal(await stageAccountRemoval(3, ports), false)
+  assert.equal(
+    await stageAccountRemoval(4, { ...ports, hasOwnedRepositories: () => Promise.resolve(true) }),
+    false,
+  )
+  assert.deepEqual(events, [])
+  assert.ok(await stageAccountRemoval(4, ports))
+  assert.deepEqual(events, ['project', 'm'])
 })

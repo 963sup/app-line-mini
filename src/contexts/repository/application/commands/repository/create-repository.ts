@@ -1,3 +1,5 @@
+import { isResourceField } from '../../../../../core/resource/input.ts'
+import type { ResolveWriteOwner } from '../../ports/out/repository/manage-repository.ts'
 import { createRepository, repositoryName } from '../../../domain/repository/repository.ts'
 import type { RepositoryCreationPort } from '../../ports/out/repository/create-repository.ts'
 
@@ -9,7 +11,7 @@ export async function createRepositoryForActor(
   facts: { id: string; at: number },
 ) {
   const name = repositoryName(input.name)
-  if (!name || !input.ownerId.trim()) return { status: 'invalid' } as const
+  if (!name || !isResourceField(input.ownerId)) return { status: 'invalid' } as const
   const access = await port.owner(subject, input.ownerId)
   if (!access) return { status: 'forbidden' } as const
   const creation = createRepository({ id: facts.id, name, owner: access.owner }, subject, facts.at)
@@ -17,4 +19,19 @@ export async function createRepositoryForActor(
   return created
     ? ({ status: 'ok', repository: created } as const)
     : ({ status: 'conflict' } as const)
+}
+
+/** Only an owner may provision a root. Account ownership is independent of a grant on another repository. */
+export async function repositoryCreationOwner(
+  resolve: ResolveWriteOwner,
+  subject: string,
+  id: string,
+) {
+  const personal = id === subject
+  const access = await resolve(subject, personal ? undefined : id)
+  if (!access || access.id !== id) return
+  return {
+    owner: { id, kind: personal ? ('User' as const) : ('Organization' as const) },
+    version: access.version,
+  }
 }
