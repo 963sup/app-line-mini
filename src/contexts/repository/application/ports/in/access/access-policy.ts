@@ -9,3 +9,9 @@ export type ChangeTeamGrant = {
   role?: RepositoryRole
   accessVersion?: number
 }
+
+export type OrganizationAccessRequest = { organizationId: string } & (
+  | { action: 'inspect'; repositoryId?: string }
+  | ({ action: 'set-base' } & SetBasePermission)
+  | ({ action: 'grant' | 'revoke' } & ChangeTeamGrant)
+)

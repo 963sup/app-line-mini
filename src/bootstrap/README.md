@@ -2,7 +2,7 @@
 
 ## 路徑責任總覽
 
-組裝而非持有業務政策或 Firestore 集合；共用原交易 Scope。
+由具名入口注入可信主體、來源用例、Port 與 Adapter。同一次交易嘗試沿用同一個 Scope。
 
 <a id="diagram-overview"></a>
 
@@ -69,7 +69,7 @@ flowchart TD
 
 新增公開操作先核對[操作清冊](../../docs/development/operations.md)與[操作契約](../core/operation/README.md)。保留已發布 Operation ID、RPC ID、HTTP 路徑、身分及結果格式。禁止為方便匯入而擴大根 barrel。
 
-具名來源操作在同一交易取得 Repository 的完整讀權、Owner 資格與歸屬世代，再組裝來源用例及資料 Adapter。Project、Content 與 Finance 判定各自讀寫資格及記錄有效性，Routes 持有 RPC 組合格式。[具名操作](operations/README.md)
+[管理接線](operations/repository/repository/manage-repository.server.ts)注入 IAM Owner 解析與來源儲存能力。[來源用例](../contexts/repository/application/commands/repository/manage-repository.ts)區分生命週期與描述欄位修改。提交前在同次交易重查來源資格與版本。Project、Content 與 Finance 判定各自讀寫資格及記錄有效性，Routes 持有 RPC 組合格式。[具名操作](operations/README.md)
 
 ## 命名規範
 
@@ -98,9 +98,9 @@ Runtime 呼叫不表示 A 靜態匯入 B 的私有用例。跨域交易失敗須
 
 ## LINE、Webhook 與背景工作接線
 
-Repository 寫入與排程共用事件接線。排程入口協調 Repository 事件重送、Account 身分清理及 LINE outbox 派送。Firebase 管理操作維持環境隔離，Webhook、Worker 及排程依正式入口選用 LINE 能力。
+Repository 寫入與排程共用事件接線。[排程入口](operations/repository-events/retry-repository-events.server.ts)注入各來源作業。[入站驗證](../adapters/in/maintenance.server.ts)通過後才開啟服務。[執行器](../infrastructure/execution/poll.server.ts)管理並行、例外傳遞與有界排空。Firebase 管理操作維持環境隔離，Webhook、Worker 及排程依正式入口選用 LINE 能力。
 
-LINE SDK 與平台協定歸 Infrastructure；帳戶映射、群組治理、派送資格依 Account、Content、Repository 等來源政策，IAM 依可信 Principal 授權。保留現有 Token Exchange 與 Firebase Session 分離、Webhook Route → Bootstrap → LINE 驗簽 Adapter 接線；驗簽成功後才分派或持久收件。即時 Reply、Push、Service Message 分別遵循既有協定與重試政策，不將所有外部操作套用同一重試策略。排程與 Worker 不得繞過來源用例的業務資格及資料所有權。具體變更依 [架構](../../docs/development/architecture.md) 與 `../infrastructure/integrations/line/AGENTS.md`。
+[通道 Adapter](../adapters/README.md)負責入站協定與回應映射，Infrastructure 封裝 SDK。IAM 提供身分與綁定事實，Repository 與 Resource 各自判定來源資格。保留現有 Token Exchange 與 Firebase Session 分離、Webhook Route → Bootstrap → LINE 驗簽 Adapter 接線；驗簽成功後才分派或持久收件。即時 Reply、Push、Service Message 分別遵循既有協定與重試政策，不將所有外部操作套用同一重試策略。排程與 Worker 不得繞過來源用例的業務資格及資料所有權。具體變更依 [架構](../../docs/development/architecture.md) 與 `../infrastructure/integrations/line/AGENTS.md`。
 
 ## 開發範例
 

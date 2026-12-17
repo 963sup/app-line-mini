@@ -1,3 +1,6 @@
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
 import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import { usernameTarget } from '../../../contracts/index.ts'
 import { isEnterpriseId, isOrganizationId } from '../../../domain/ownership/governed-account.ts'
@@ -104,28 +107,46 @@ export const enterpriseNames = {
   collection: 'Enterprise',
 } as const
 
+type AccountSlugSources = {
+  names: UsernameStore
+  store: SlugStore
+  readAccount: (ownerId: string) => Promise<AccountOwnershipFacts | undefined>
+  permission: (
+    id: string,
+    subject: string,
+  ) => Promise<
+    | {
+        ownerId: string
+        ownerGeneration: number
+        canRead: boolean
+        owner: boolean
+        archived: boolean
+      }
+    | undefined
+  >
+}
+
+/** Resolve and inspect in one read-only snapshot. Only a rename may stage bindings and receipts. */
+export async function operateAccountSlug(
+  subject: string,
+  input: AccountSlugInput & { subject: string },
+  ports: {
+    work: UnitOfWork
+    snapshot: UnitOfWork['run']
+    sources: (scope: TransactionScope) => AccountSlugSources
+  },
+) {
+  if (!matchesRequiredSubject(subject, input.subject)) return { status: 'forbidden' } as const
+  const attempt = (scope: TransactionScope) =>
+    accessAccountSlug(subject, input, ports.sources(scope))
+  return input.action === 'change' ? ports.work.run(attempt) : ports.snapshot(attempt)
+}
+
 /** Reauthorize each segment against its owner and current resource generation in one attempt. */
 export async function accessAccountSlug(
   subject: string,
   input: AccountSlugInput,
-  sources: {
-    names: UsernameStore
-    store: SlugStore
-    readAccount: (ownerId: string) => Promise<AccountOwnershipFacts | undefined>
-    permission: (
-      id: string,
-      subject: string,
-    ) => Promise<
-      | {
-          ownerId: string
-          ownerGeneration: number
-          canRead: boolean
-          owner: boolean
-          archived: boolean
-        }
-      | undefined
-    >
-  },
+  sources: AccountSlugSources,
 ) {
   const missing = { status: 'not-found' } as const
   const { names, store, readAccount, permission } = sources

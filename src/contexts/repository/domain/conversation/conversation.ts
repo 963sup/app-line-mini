@@ -2,6 +2,8 @@ import type { Candidate } from './candidate.ts'
 import { conversationItem } from './conversation-item.ts'
 import type { ResourceScope } from '../../../../core/resource/scope.ts'
 
+export const conversationMessageLimit = 100
+
 /** 僅接納可在單次 Webhook 生命週期內處理的短附件，串流下載亦執行同一上限。 */
 export const conversationMediaByteLimit = 8 * 1024 * 1024
 export type ConversationMediaResolution = string | null | { blocked: number | 'missing-credential' }
@@ -141,7 +143,7 @@ function collectMessage(state: Conversation, event: ConversationEvent, now: numb
       revision: state.revision + 1,
     }
   }
-  if (!current && messages.length >= 100) return state
+  if (!current && messages.length >= conversationMessageLimit) return state
   const parse = !!(event.attachment && policy.processAttachmentContent && policy.candidateTimeZone)
   const excluded =
     event.externalContent ||
@@ -241,4 +243,19 @@ export function resolveConversationMedia(
       ]),
     ],
   }
+}
+
+/** Review visibility and digest validity are both a function of this single source revision. */
+export function conversationWriteState(input: Conversation) {
+  const reviewRecipient =
+    input.messages.some((message) => message.review === 'pending') ||
+    (!awaitingEvidence(input) && input.candidates?.some((c) => c.status === 'pending'))
+      ? input.policy.subject
+      : null
+  if (input.digest?.cached && input.digest.cached.revision !== input.revision) {
+    const digest = { ...input.digest }
+    delete digest.cached
+    return { record: { ...input, digest }, reviewRecipient }
+  }
+  return { record: input, reviewRecipient }
 }

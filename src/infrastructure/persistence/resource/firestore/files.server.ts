@@ -1,7 +1,7 @@
 import {
+  filePublication,
   fileRevisionVersion,
   nextFileTitle,
-  replayedFilePath,
 } from '../../../../contexts/resource/contracts/persistence.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
@@ -94,11 +94,9 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
           if (version === undefined) return undefined
           const receipt = { fileId, revisionId, version }
           const previous = await pinnedRevision(atomic, repositoryId, fileId, revisionId)
-          if (previous) {
-            const path = replayedFilePath(previous, command, version)
-            return path === undefined ? undefined : { ...receipt, path }
-          }
-          if (repository.archived) return undefined
+          const decision = filePublication(previous, command, version, repository.archived)
+          if (decision.action === 'conflict') return undefined
+          if (decision.action === 'replay') return { ...receipt, path: decision.path }
           const doc = files.doc(fileId)
           const latest = (await transaction.get(doc)).data() as FileRecord | undefined
           const title = nextFileTitle(command, repositoryId, latest)

@@ -1,16 +1,11 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
-import {
-  expenseClaimRepositoryAccess,
-  manageExpenseClaim,
-  readExpenseClaims,
-  submitExpenseClaim,
-  summarizeApprovedClaims,
-} from '../../../contexts/resource/contracts/application.ts'
+import { repositoryExpenses } from '../../../contexts/resource/contracts/application.ts'
 import type {
   ExpenseClaimCommand,
   ExpenseClaimReference,
+  MajorSubmission,
 } from '../../../contexts/resource/contracts/application.ts'
 import {
   adminFirestore,
@@ -24,34 +19,13 @@ import {
 import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
 import { readRepositorySummary } from '../repository/collaboration.server.ts'
 
-type MajorSubmission = Omit<Extract<ExpenseClaimCommand, { action: 'submit' }>, 'amount'> & {
-  amount: string
-}
-
-async function expenseClaimInScope(
-  scope: TransactionScope,
-  subject: string,
-  command: ExpenseClaimCommand | MajorSubmission,
-) {
-  const { repositoryId } = command
-  if (repositoryId === undefined) return { status: 'not-found' } as const
-  const repository = await readRepositorySummary(scope, repositoryId, subject)
-  if (!repository || repository.ownerId !== command.ownerId) return { status: 'not-found' } as const
-  const access = expenseClaimRepositoryAccess(repository, subject)
-  const store = expenseClaimStore(scope, { ...command, repositoryId }, repository.ownerGeneration)
-  const evidenceExists = (ref: { fileId: string; revisionId: string }) =>
-    contentFileRevisionExists(scope, repositoryId, ref.fileId, ref.revisionId)
-  if (command.action === 'submit') {
-    if (typeof command.amount === 'string')
-      return submitExpenseClaim(
-        { ...command, amount: command.amount },
-        access,
-        store,
-        evidenceExists,
-      )
-    return manageExpenseClaim({ ...command, amount: command.amount }, access, store, evidenceExists)
-  }
-  return manageExpenseClaim(command, access, store, evidenceExists)
+function claims(scope: TransactionScope, subject: string) {
+  return repositoryExpenses(subject, {
+    repository: (id) => readRepositorySummary(scope, id, subject),
+    store: (ref, generation) => expenseClaimStore(scope, ref, generation),
+    list: (ref, cursor) => listExpenseClaims(scope, ref, cursor),
+    evidence: (id, ref) => contentFileRevisionExists(scope, id, ref.fileId, ref.revisionId),
+  })
 }
 
 export function performExpenseClaim(
@@ -59,7 +33,7 @@ export function performExpenseClaim(
   command: ExpenseClaimCommand | MajorSubmission,
   db = adminFirestore(),
 ) {
-  return firestoreUnitOfWork(db).run((scope) => expenseClaimInScope(scope, subject, command))
+  return firestoreUnitOfWork(db).run((scope) => claims(scope, subject).operate(command))
 }
 
 export function performExpenseClaimSummary(
@@ -67,16 +41,7 @@ export function performExpenseClaimSummary(
   references: ReadonlyArray<ExpenseClaimReference>,
   db = adminFirestore(),
 ) {
-  return readFirestoreSnapshot(db, async (scope) => ({
-    status: 'ok' as const,
-    totals: await summarizeApprovedClaims(references, async (reference) => {
-      const result = await expenseClaimInScope(scope, subject, {
-        ...reference,
-        action: 'read',
-      })
-      if (result.status === 'ok') return result.record
-    }),
-  }))
+  return readFirestoreSnapshot(db, (scope) => claims(scope, subject).summary(references))
 }
 
 /** Lists only currently readable claims; review affordances derive from Finance policy. */
@@ -87,20 +52,5 @@ export function performExpenseClaimList(
 ) {
   if (!matchesRequiredSubject(subject, input.subject))
     return Promise.resolve({ status: 'forbidden' } as const)
-  const { ownerId, repositoryId, cursor } = input
-  return readFirestoreSnapshot(db, async (scope) => {
-    const repository = await readRepositorySummary(scope, repositoryId, subject)
-    if (!repository || repository.ownerId !== ownerId) return { status: 'not-found' } as const
-    const access = expenseClaimRepositoryAccess(repository, subject)
-    return readExpenseClaims(
-      access,
-      () =>
-        listExpenseClaims(
-          scope,
-          { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration },
-          cursor,
-        ),
-      (ref) => contentFileRevisionExists(scope, repositoryId, ref.fileId, ref.revisionId),
-    )
-  })
+  return readFirestoreSnapshot(db, (scope) => claims(scope, subject).list(input))
 }

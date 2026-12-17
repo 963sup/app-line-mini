@@ -22,3 +22,21 @@ export async function sendLinePush(
       break
   }
 }
+
+/** Decode persisted channel guards. A delivery is allowed only by its current source. */
+export function checkLineDeliveryGuard(
+  guard: string,
+  delivery: Delivery,
+  ports: {
+    activity: (guard: string, to: string) => Promise<boolean>
+    trial: (guard: string, to: string) => Promise<boolean>
+    group: (target: { repositoryId: string; revision: string; groupId: string }) => Promise<boolean>
+  },
+) {
+  if (delivery.method !== 'pushMessage') return Promise.resolve(false)
+  const { to } = delivery.request
+  if (guard.startsWith('private-activity:')) return ports.activity(guard, to)
+  if (guard.startsWith('trial:') && guard.split(':').length === 4) return ports.trial(guard, to)
+  const [repositoryId, revision] = guard.split(':')
+  return ports.group({ repositoryId, revision, groupId: to })
+}

@@ -1,7 +1,6 @@
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
-import { canReadPublicProfile } from '../../iam/account-access.server.ts'
 import { readPublicProfile } from '../../../../contexts/iam/contracts/application.ts'
 import { readFirestoreProfile } from '../../../../infrastructure/persistence/iam/firestore/follow.server.ts'
 
@@ -11,7 +10,7 @@ export async function readPublicProfileForActor(
 ) {
   if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
   return readPublicProfile(
-    canReadPublicProfile(actor.subject),
+    actor,
     input.profileId,
     input.tab,
     readFirestoreProfile(adminFirestore(), actor.subject),

@@ -52,7 +52,7 @@ export { validItem } from '../domain/physical/item.ts'
 export type { ReadFiles } from '../application/ports/out/information/read-files.ts'
 export type { WriteFile } from '../application/ports/out/information/write-file.ts'
 export type { FileRevision, FileSummary } from './index.ts'
-export { fileRevisionVersion, replayedFilePath, nextFileTitle } from './index.ts'
+export { fileRevisionVersion, filePublication, replayedFilePath, nextFileTitle } from './index.ts'
 export type { KnowledgeEntryStore } from '../application/ports/out/information/knowledge-entry-store.ts'
 export type { KnowledgeEntry } from './index.ts'
 export type { ExpenseClaimStore } from '../application/ports/out/financial/expense-claim-store.ts'
@@ -78,3 +78,4 @@ export type {
 export type { PointsAuthorization } from '../domain/financial/points/authorization/points-authorization.ts'
 
 export type { ActiveCheckIn } from '../domain/human/participation.ts'
+export { pointsReceiptIdentity } from '../domain/financial/points/transaction/points-transaction.ts'

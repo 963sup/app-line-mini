@@ -36,3 +36,39 @@ export function isProfileStatusExpiration(value: unknown): value is ProfileStatu
 export function activeProfileStatus(status: ProfileStatus | undefined, now: number) {
   return status && (status.expiresAt === null || status.expiresAt > now) ? status : undefined
 }
+
+/** Only the author and current co-members can see a status restricted to an organization. */
+export function visibleProfileStatus(
+  status: ProfileStatus | undefined,
+  author: string,
+  viewer: string,
+  members?: ReadonlyArray<string>,
+) {
+  if (!status?.organizationId || author === viewer) return status
+  return members?.includes(author) && members.includes(viewer) ? status : undefined
+}
+
+/** Reuse the current expiry only while the previous status remains active. */
+export function decideProfileStatus(
+  uid: string,
+  command: Extract<ProfileStatusCommand, { action: 'set-status' }>,
+  previous: ProfileStatus | undefined,
+  organization: { kind: string; members: ReadonlyArray<string> } | undefined,
+  now: number,
+) {
+  const { message, emoji, busy, organizationId, expiration } = command
+  if (
+    organizationId &&
+    (organization?.kind !== 'Organization' || !organization.members.includes(uid))
+  )
+    return { status: 'forbidden' } as const
+  const active = activeProfileStatus(previous, now)
+  if (expiration === 'keep' && !active) return { status: 'conflict' } as const
+  const expiresAt =
+    expiration === 'never'
+      ? null
+      : expiration === 'keep'
+        ? (active?.expiresAt ?? null)
+        : now + profileStatusDurations[expiration]
+  return { status: 'ok', value: { message, emoji, busy, organizationId, expiresAt } } as const
+}

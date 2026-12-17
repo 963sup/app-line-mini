@@ -157,7 +157,7 @@ Tasks 直接選取獲授權 Project 並操作其 Item、Draft Issue 及 Field Va
 | Lifecycle、Revision、Generation | Lifecycle 描述合法狀態與轉移；Revision 描述同一事實的競爭版本；Generation 區隔不同歸屬或身分世代。三者依來源規則獨立判定。                                            |
 | Reference、Intent               | Reference 以來源認可的穩定身分定位資源或固定版次；Intent 表示具名業務決定及其重送身分，不等同傳輸請求或技術執行嘗試。                                                 |
 
-實作使用 [IAM 名稱空間政策](iam/domain/relationship/access-owner.ts) 及[來源 Repository 權限](iam/domain/relationship/permission.ts)。Bootstrap 載入 Account 名冊及資源事實，交易內按來源契約重驗。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[Project 章程](project/CONTEXT.md)
+實作使用 [IAM 名稱空間政策](iam/domain/relationship/access-owner.ts) 及[來源 Repository 權限](iam/domain/relationship/permission.ts)。Bootstrap 注入名冊和資源查詢。來源用例在同一次交易嘗試內重驗資格，持久化端依來源決定執行條件寫入。Project 草稿轉正同時要求 Project 管理與 Repository 建立 Issue，來源與 Item 在同一交易成立。[Project 章程](project/CONTEXT.md)
 
 ### Resource Scope 與 Business Capability
 
@@ -227,6 +227,8 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 
 ## Context Map（上下文關係）
 
+[單次預約](repository/application/commands/actions/appointment.ts)由 Repository 判定到期、歸屬世代及終態。Project 判定待辦可寫性，於同一 Scope 建立待辦。私訊由 Resource 提供參與事實，IAM 提供當前綁定及同意，Repository 重驗原收件人，LINE 只負責技術送達。
+
 表中箭頭表示業務事實的提供方 → 消費方或共同協作者。直接跨域匯入查 [context-mapping.json](context-mapping.json)，執行順序另核對具名入口、Port、Bootstrap 接線、交易與事件訂閱。
 
 以規劃與費用為例，提供方與消費方可分屬不同 Context，也可在同一 Context 內協作。
@@ -247,7 +249,7 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 | Resource.Information                       | Repository、Resource.Financial                                           | 透過具名 Information 入口取得同庫固定版次、檔案存在性及最新檔名。消費者沿用原交易重驗來源資格。                                                                                                  |
 | Repository                                 | IAM.Account                                                              | 已提交的 `issue.closed` 經事件訂閱送交 Account 判定首次完成成就。Repository 自己的 Actions Run 有獨立消費結果。[訂閱組裝](../bootstrap/events/repository-event-bus.server.ts)                    |
 | IAM.Account                                | Repository                                                               | Account 提供群組綁定、在席狀態與能力窗口。Repository 判定群組通知的派送資格，並在打卡時解析唯一目標、驗證活動資格及場次、保存結果。                                                              |
-| IAM.Account、Repository、Project           | [全域資源檢視](../../docs/design/collaboration/global-resource-views.md) | Account 提供候選 Owner。Repository 提供公開瀏覽與直接授權摘要，並與 Project 各自核對讀權。Bootstrap 組合來源查詢，App 負責顯示排序。                                                             |
+| IAM.Account、Repository、Project           | [全域資源檢視](../../docs/design/collaboration/global-resource-views.md) | Account 提供候選 Owner。Repository 提供公開瀏覽與直接授權摘要，並與 Project 各自核對讀權。IAM 目錄用例依類別選擇來源，Bootstrap 注入查詢，App 負責顯示排序。                                     |
 | Repository、Project                        | IAM.Account                                                              | 來源提供有權讀取的 Milestone 或 Item Date Field。Account 同交易重驗來源、判斷 UTC 期限並更新個人訂閱與應用內收據。[期限接線](../bootstrap/operations/account/reminder/source-reminder.server.ts) |
 | Project（候選協作）                        | 通知（候選）                                                             | 啟動 Project 事件通知前須核定事件與消費者；涉及來源項目時須重驗讀權。現行指派與關閉通知的來源是 Repository                                                                                       |
 | Repository.Content                         | Project、Resource.Financial                                              | 確認與採納共用交易。來源提供政策世代與版本，Project 裁定待辦，Finance 裁定費用草稿，公告由 Content 自行裁定。[採納接線](../bootstrap/operations/line-messaging/conversation-tools.server.ts)     |

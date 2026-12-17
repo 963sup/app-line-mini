@@ -2,7 +2,7 @@ import { matchesRequiredSubject } from '../../../../core/authorization/expected-
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { firestoreStars } from '../../../dependencies/repository/firestore/stars.server.ts'
-import { setStar } from '../../../../contexts/repository/contracts/application.ts'
+import { setStar, updateStarList } from '../../../../contexts/repository/contracts/application.ts'
 
 export async function setStarForActor(
   actor: Principal,
@@ -21,12 +21,7 @@ export async function updateStarListForActor(
   input: { subject: string; name: string; repositoryId?: string; included?: boolean },
 ) {
   if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
-  const ok = await firestoreStars(adminFirestore(), actor.subject).updateList(
-    input.name,
-    input.repositoryId,
-    input.included,
-  )
-  return ok ? ({ status: 'ok' } as const) : ({ status: 'not-found' } as const)
+  return updateStarList(input, firestoreStars(adminFirestore(), actor.subject).updateList)
 }
 export async function readStarListsForActor(actor: Principal, input: { subject: string }) {
   if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const

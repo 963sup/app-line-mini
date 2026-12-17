@@ -72,3 +72,13 @@ export function changeVerification(
   }
   return null
 }
+
+/** Pending decisions notify the assigned reviewer; all decisions return to the applicant. */
+export function trialRecipient(pair: { owner: string; reviewer: string }, status: string) {
+  return status === 'pending' ? pair.reviewer : pair.owner
+}
+
+/** The sandbox has exactly two configured identities. Unrecognized senders cannot inspect it. */
+export function isTrialParticipant(pair: { owner: string; reviewer: string }, sender: string) {
+  return sender === pair.owner || sender === pair.reviewer
+}

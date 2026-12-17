@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { canConsumeGroupLookup } from '../../../domain/group-binding/group-binding.ts'
+import {
+  advancesGroupEvidence,
+  canConsumeGroupLookup,
+} from '../../../domain/group-binding/group-binding.ts'
 import { activeLineCapability } from '../../../domain/group-binding/active-line-capability.ts'
 
 void test('群組查核從取得時有效，十分鐘到期且只能使用一次', () => {
@@ -139,4 +142,10 @@ void test('兩個設定入口共用來源授權，撤權不讀取綁定，能力
     eligible: false,
     state: 'unbound',
   })
+})
+
+void test('相同或較舊的群組觀測不得重新開放核銷，也不得回退 Bot 離群時間', () => {
+  assert.equal(advancesGroupEvidence(undefined, 100), true)
+  assert.equal(advancesGroupEvidence(100, 101), true)
+  for (const observed of [100, 99]) assert.equal(advancesGroupEvidence(100, observed), false)
 })

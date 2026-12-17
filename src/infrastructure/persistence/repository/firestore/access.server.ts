@@ -12,6 +12,10 @@ import {
   repositoryTeamIncarnations,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import type { Firestore } from 'firebase-admin/firestore'
+import {
+  compareRepositoryNames,
+  repositoryTeamChange,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 import type { ManageRepositoryAccess } from '../../../../contexts/repository/contracts/persistence.ts'
 
 type AccountReader = (
@@ -77,7 +81,7 @@ export function firestoreRepositoryAccess(
                   teamIds: teamRoles.map((team) => team.id),
                 }
               })
-              .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase())),
+              .sort(compareRepositoryNames),
           }
         },
         { readOnly: true },
@@ -92,27 +96,19 @@ export function firestoreRepositoryAccess(
     },
     async teamRead(repositoryId, version, teamId, action, role, accessVersion) {
       const facts = await readOrg()
-      const team = facts?.teams?.find(
-        (entry) => entry.id === teamId && entry.ownerAccountId === organizationId,
+      const team = repositoryTeamChange(organizationId, teamId, version, facts, (uid) =>
+        repositoryTeamIncarnations(organizationId, uid, facts),
       )
-      return Boolean(
-        team &&
-        facts?.version === version &&
-        (await repositories.changeTeamRead(
-          organizationId,
-          repositoryId,
-          version,
-          { id: team.id, incarnation: team.incarnation ?? team.id, role: role ?? 'read' },
-          action,
-          accessVersion,
-          // Use the same inheritance, cycle and incarnation rules as the protected read.
-          facts.members.filter(
-            (uid) =>
-              repositoryTeamIncarnations(organizationId, uid, facts).get(teamId) ===
-              (team.incarnation ?? team.id),
-          ),
-          subject,
-        )),
+      if (!team) return false
+      return repositories.changeTeamRead(
+        organizationId,
+        repositoryId,
+        version,
+        { id: team.id, incarnation: team.incarnation, role: role ?? 'read' },
+        action,
+        accessVersion,
+        team.affected,
+        subject,
       )
     },
   }

@@ -1,13 +1,9 @@
 import {
-  authorizedDigest,
-  commitDigestPeriod,
-  enqueueDueDigests,
-  finishDigestContent,
-  resolveDigestContent,
+  publishDigestContent,
+  scheduleDueConversations,
 } from '../../../contexts/repository/contracts/application.ts'
 import { readConversationToolRows } from './conversation-tools.server.ts'
 import { conversationDigestPush } from '../../../infrastructure/integrations/line/messaging/group/conversation-delivery.server.ts'
-import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { SummaryProvider } from '../../../contexts/repository/contracts/index.ts'
 import { firestoreUnitOfWork, readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
@@ -22,43 +18,22 @@ import {
   scopedConversation,
 } from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
-import type { InterfaceLocale } from '../../../contexts/iam/contracts/index.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
 import { conversationPermitted } from './line-conversation.server.ts'
 
 /** 推進每日游標與建立同一期的派送工作原子提交。以訂閱游標辨識欠處理的時段，逾窗亦留下到期工作紀錄。 */
 export async function enqueueConversationDigests(db: Firestore, clock = Date.now) {
-  return enqueueDueDigests(
-    clock(),
-    (cutoff, limit) => dueDigestLocations(db, cutoff, limit),
-    (location, cutoff) => {
-      return firestoreUnitOfWork(db).run(async (scope) => {
-        const store = scopedConversation(scope, location.destination, location.groupId)
-        const record = await store.read()
-        const now = clock()
-        let locale: InterfaceLocale = 'zh-TW'
-        return commitDigestPeriod(record, cutoff, now, {
-          permitted: async (current) => {
-            const permitted = await conversationPermitted(scope, location.groupId, current, now)
-            if (permitted)
-              locale =
-                (await readFirestoreInterfaceLocale(current.policy.subject, scope)) ?? 'zh-TW'
-            return permitted
-          },
-          remove: store.remove,
-          enqueue: (period, expiresAt, state) =>
-            deliveryOutbox(db).addDigest(
-              scope,
-              { ...location, ...period, locale },
-              expiresAt,
-              now,
-              state,
-            ),
-          advance: store.advanceDigest,
-        })
-      })
+  return scheduleDueConversations({
+    clock,
+    due: (cutoff, limit) => dueDigestLocations(db, cutoff, limit),
+    unit: firestoreUnitOfWork(db),
+    store: (scope, location) => scopedConversation(scope, location.destination, location.groupId),
+    permitted: conversationPermitted,
+    enqueue: async (scope, job, subject, expiresAt, now, state) => {
+      const locale = (await readFirestoreInterfaceLocale(subject, scope)) ?? 'zh-TW'
+      deliveryOutbox(db).addDigest(scope, { ...job, locale }, expiresAt, now, state)
     },
-  )
+  })
 }
 
 /** 每次重試重驗身分、單一群組及期限。快取限同一期與同一業務版本，推論期間的異動須重新處理。 */
@@ -68,49 +43,24 @@ export async function resolveConversationDigest(
   clock = Date.now,
   provide: SummaryProvider = summarizeWithOpenAI,
 ): Promise<Delivery | undefined> {
-  const read = async (
-    scope: TransactionScope,
-    store = scopedConversation(scope, job.destination, job.groupId),
-  ) => {
-    const record = await store.read()
-    const now = clock()
-    return authorizedDigest(record, job, now, (current) =>
-      conversationPermitted(scope, job.groupId, current, now),
-    )
-  }
-  return resolveDigestContent(job.slot, {
-    prepare: () => readFirestoreSnapshot(db, read),
-    subjectFor: async (recipient) => (await principalForLineAccount(recipient))?.subject,
+  return publishDigestContent(job, {
+    clock,
     provide,
-    commit: (prepared, recipientSubject, content) =>
-      firestoreUnitOfWork(db).run(async (scope) => {
-        const store = scopedConversation(scope, job.destination, job.groupId)
-        const current = await read(scope, store)
-        if (!current) return
-        const rows = await readConversationToolRows(
-          scope,
-          current.record.policy.subject,
-          current.record,
-        )
-        const result = finishDigestContent(
-          current,
-          prepared,
-          recipientSubject,
-          job.slot,
-          content.summary,
-          store.cacheDigest,
-          rows,
-        )
-        if (result)
-          return conversationDigestPush(
-            prepared.subscription.recipient,
-            { groupId: job.groupId, resourceId: current.record.policy.resource.id },
-            content.from,
-            job.slot,
-            result.summary,
-            result.outstanding,
-            job.locale ?? 'zh-TW',
-          )
-      }),
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    unit: firestoreUnitOfWork(db),
+    store: (scope) => scopedConversation(scope, job.destination, job.groupId),
+    permitted: conversationPermitted,
+    subjectFor: async (recipient) => (await principalForLineAccount(recipient))?.subject,
+    tools: readConversationToolRows,
+    render: (recipient, resourceId, from, result) =>
+      conversationDigestPush(
+        recipient,
+        { groupId: job.groupId, resourceId },
+        from,
+        job.slot,
+        result.summary,
+        result.outstanding,
+        job.locale ?? 'zh-TW',
+      ),
   })
 }

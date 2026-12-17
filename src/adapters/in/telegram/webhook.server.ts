@@ -3,10 +3,12 @@ import { timingSafeEqual } from 'node:crypto'
 type Dependencies = {
   secret: string | undefined
   readBoundedBody: (request: Request) => Promise<Uint8Array | null>
-  answerPing: (
-    updateId: number,
-    chatId: number,
-  ) => Promise<'accepted' | 'duplicate' | 'claim-failed' | 'unconfirmed'>
+  answerPing:
+    | undefined
+    | ((
+        updateId: number,
+        chatId: number,
+      ) => Promise<'accepted' | 'duplicate' | 'claim-failed' | 'unconfirmed'>)
 }
 
 function status(code: number) {
@@ -20,6 +22,7 @@ export async function receiveTelegramWebhook(
   request: Request,
   { secret, readBoundedBody, answerPing }: Dependencies,
 ) {
+  if (!answerPing) return new Response(null, { status: 503 })
   if (!secret || !/^[A-Za-z0-9_-]{1,256}$/.test(secret)) return status(503)
   const provided = Buffer.from(request.headers.get('X-Telegram-Bot-Api-Secret-Token') ?? '')
   if (provided.length !== secret.length || !timingSafeEqual(provided, Buffer.from(secret)))

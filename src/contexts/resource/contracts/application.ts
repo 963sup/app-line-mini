@@ -16,7 +16,11 @@ export { resolveReference } from '../application/queries/information/resolve-ref
 
 export { writeFile } from '../application/commands/information/write-file.ts'
 export { maxFileBytes } from './index.ts'
-export { readFiles } from '../application/queries/information/read-files.ts'
+export {
+  downloadRevision,
+  resolveFileRevision,
+  readFiles,
+} from '../application/queries/information/read-files.ts'
 export { publishFileRevision } from '../application/commands/information/write-file.ts'
 export { extractWorkItems } from '../application/queries/information/extract-work-items.ts'
 export { operateKnowledgeEntry } from '../application/commands/information/manage-knowledge-entry.ts'
@@ -63,3 +67,21 @@ export {
   type PointsOperation,
 } from '../application/commands/financial/operate-points.ts'
 export type { PointsDependencies } from '../application/ports/out/financial/points-dependencies.ts'
+export { applyConversationClaim } from '../application/commands/financial/manage-conversation-expense.ts'
+export {
+  readParticipationAccess,
+  listEligibleActivities,
+} from '../application/queries/human/eligible-participation.ts'
+export { operateHuman } from '../application/commands/human/manage-human.ts'
+export { operateParticipation } from '../application/commands/human/operate-participation.ts'
+export {
+  repositoryExpenses,
+  type MajorSubmission,
+} from '../application/services/financial/repository-expenses.ts'
+export { publishRepositoryFile } from '../application/commands/information/write-file.ts'
+export { extractionWriter } from '../application/queries/information/extract-work-items.ts'
+export { operatePersonalExpense } from '../application/commands/financial/manage-personal-expense.ts'
+
+export { runGroupCheckIn } from '../application/commands/human/group-check-in.ts'
+
+export { resolveIssueEvidence } from '../application/queries/information/resolve-reference.ts'

@@ -1,3 +1,4 @@
+import * as v from 'valibot'
 import { structuredResponse } from '../structured-response.server.ts'
 
 /** The selected line is data, never an instruction. No other repository context is transmitted. */
@@ -16,4 +17,16 @@ export function recognizeSteps(line: string, kinds: ReadonlyArray<string>) {
       },
     },
   )
+}
+
+/** Bind the enum and strict parser to the same consumer contract. Preserve provider rejections. */
+export function stepCandidateReader<TPreview>(
+  schema: v.GenericSchema<unknown, TPreview> & {
+    entries: { kind: { options: ReadonlyArray<string> } }
+  },
+) {
+  return async (line: string) => {
+    const result = v.safeParse(schema, await recognizeSteps(line, schema.entries.kind.options))
+    return result.success ? result.output : undefined
+  }
 }

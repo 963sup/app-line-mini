@@ -102,3 +102,22 @@ export async function commitGroupCheckIn<TAccess, TEvent>(
     event: 'event' in outcome ? outcome.event : undefined,
   }
 }
+
+/** Identity resolution precedes the retriable write. Only the committed attempt may dispatch an event. */
+export async function runGroupCheckIn<TEvent>(
+  userId: string | undefined,
+  ports: {
+    identity: (userId: string) => Promise<{ subject: string } | undefined>
+    commit: (
+      subject: string | null,
+      receivedAt: number,
+    ) => Promise<{ replyId: string; event: TEvent | undefined } | undefined>
+    dispatch: (event: TEvent) => Promise<unknown>
+    now: () => number
+  },
+) {
+  const actor = userId ? await ports.identity(userId) : undefined
+  const committed = await ports.commit(actor?.subject ?? null, ports.now())
+  if (committed?.event) await ports.dispatch(committed.event)
+  return committed?.replyId
+}

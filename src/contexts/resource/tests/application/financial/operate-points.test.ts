@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { transactionScopeBrand } from '../../../../../core/transaction/scope.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import { pointsReceiptIdentity } from '../../../contracts/persistence.ts'
 import { operatePoints } from '../../../contracts/application.ts'
 import type { PointsDependencies, PointsOperation } from '../../../contracts/application.ts'
 import type {
@@ -81,9 +82,7 @@ void test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派
           })
         },
         transactionId(user, change) {
-          return change.action === 'reverse'
-            ? user + '/reverse/' + change.transactionId
-            : user + '/request/' + change.requestId
+          return [user, ...pointsReceiptIdentity(change)].join('/')
         },
         readTransaction(id) {
           return Promise.try(() => {
@@ -242,4 +241,25 @@ void test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派
   assert.deepEqual(await run(member, query), read)
   assert.equal(transactions.size, 1)
   assert.equal(accounts.size, 1)
+})
+
+void test('費用單筆、分頁與彙總共用來源歸屬，換手後不讀申報與收據', async () => {
+  const { repositoryExpenses } =
+    await import('../../../application/services/financial/repository-expenses.ts')
+  const ref = { ownerId: 'organization:old', repositoryId: 'repo', id: 'id' }
+  const claims = repositoryExpenses('actor', {
+    repository: () =>
+      Promise.resolve({
+        ownerId: 'organization:new',
+        ownerGeneration: 3,
+        archived: false,
+        ownerAccess: { canManage: true },
+      }),
+    list: () => assert.fail('no list across owners'),
+    store: () => assert.fail('no store across owners'),
+    evidence: () => assert.fail('no evidence across owners'),
+  })
+  assert.deepEqual(await claims.operate({ ...ref, action: 'read' }), { status: 'not-found' })
+  assert.deepEqual(await claims.list(ref), { status: 'not-found' })
+  assert.deepEqual(await claims.summary([ref]), { status: 'ok', totals: [] })
 })

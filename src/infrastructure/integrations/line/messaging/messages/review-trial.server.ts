@@ -1,3 +1,5 @@
+import { serverEnv } from '../../../../../environments/server.server.ts'
+import { isTrialParticipant, trialRecipient } from '../../../../../contexts/iam/contracts/index.ts'
 import type {
   TrialCase,
   TrialIntent,
@@ -55,5 +57,73 @@ export function trialPush(pair: TrialParticipants, next: TrialCase) {
         'review:no:' + next.caseId,
       )
     : { type: 'text' as const, text: reference + trialStatus[next.status] }
-  return { to: pending ? pair.reviewer : pair.owner, messages: [message] }
+  return { to: trialRecipient(pair, next.status), messages: [message] }
+}
+
+type TrialChannel = TrialParticipants & { bot: string; key: string }
+
+/** Translate signed private events only, verifying this runtime channel once per eligible batch. */
+export async function receiveTrialBatch(
+  batch: { destination: string; events: ReadonlyArray<Record<string, unknown>> },
+  pair: TrialChannel | undefined,
+  verify: (destination: string) => Promise<unknown>,
+  apply: (
+    input: NonNullable<ReturnType<typeof trialEvent>>,
+    pair: TrialChannel,
+  ) => Promise<keyof typeof trialStatus | 'invalid' | undefined>,
+  reply: (token: string, text: string) => Promise<void>,
+) {
+  if (!pair || pair.bot !== batch.destination) return
+  let verified = false
+  for (const event of batch.events) {
+    const input = trialEvent(batch.destination, event)
+    if (!input || !isTrialParticipant(pair, input.sender)) continue
+    if (!verified) {
+      await verify(batch.destination)
+      verified = true
+    }
+    const status = await apply(input, pair)
+    if (status && typeof event.replyToken === 'string' && event.replyToken)
+      await reply(
+        event.replyToken,
+        status === 'invalid' ? '此操作無效或案件已處理，請輸入「查詢進度」。' : trialStatus[status],
+      )
+  }
+}
+
+/** Persisted channel keys bind a delayed push to the original sandbox configuration. */
+export async function verifyTrialDelivery(
+  channel: TrialChannel | undefined,
+  guard: string,
+  eligible: (pair: TrialChannel, caseId: string, status: string) => Promise<boolean>,
+  verify: (bot: string) => Promise<unknown>,
+) {
+  const [, key, caseId, status] = guard.split(':')
+  if (!channel || channel.key !== key || !(await eligible(channel, caseId, status))) return false
+  await verify(channel.bot)
+  return true
+}
+
+export function trialConfiguration(environment: () => { projectId: string; mode: string }) {
+  const owner = serverEnv('LINE_DEV_REVIEW_OWNER')
+  const reviewer = serverEnv('LINE_DEV_REVIEWER')
+  const bot = serverEnv('LINE_DEV_BOT_USER_ID')
+  if (
+    !owner ||
+    !reviewer ||
+    !bot ||
+    new Set([owner, reviewer, bot]).size !== 3 ||
+    ![owner, reviewer, bot].every((id) => /^U[0-9a-f]{32}$/i.test(id))
+  )
+    return
+  if (
+    serverEnv('VERCEL') === '1' ||
+    serverEnv('NODE_ENV') === 'production' ||
+    serverEnv('VERCEL_ENV') === 'production'
+  )
+    return
+  const env = environment()
+  if (env.projectId === 'app-line-mini' || (env.mode !== 'emulator' && env.mode !== 'ambient'))
+    return
+  return { owner, reviewer, bot, key: deliveryRetryKey(['review', bot, owner, reviewer]) }
 }

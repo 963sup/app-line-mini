@@ -12,7 +12,7 @@ void test('拒絕後不查詢帳號；本人只取得帳號摘要', async () => 
       Promise.try(() => {
         reads++
         assert.equal(id, account.id)
-        return account
+        return { ...account, displayName: 'private field' }
       }),
   }
   assert.deepEqual(await readAccount(actor, { accountId: 'another' }, access), {

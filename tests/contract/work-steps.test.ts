@@ -1,7 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import * as v from 'valibot'
-import { recognizeSteps } from '../../src/infrastructure/integrations/openai/recognition/work-steps.server.ts'
+import {
+  recognizeSteps,
+  stepCandidateReader,
+} from '../../src/infrastructure/integrations/openai/recognition/work-steps.server.ts'
 import { candidates } from '../../src/contexts/repository/contracts/operations/version-control/suggest-steps.contract.ts'
 
 void test('Only one line goes to the provider. Reject incomplete responses, refusals and extra instructions.', async (t) => {
@@ -15,6 +18,7 @@ void test('Only one line goes to the provider. Reject incomplete responses, refu
   let status = 'completed'
   let type = 'output_text'
   let calls = 0
+  let output: unknown = { kind: 'work', steps: ['搬運', '定位'] }
   t.mock.method(globalThis, 'fetch', (_url: unknown, init: RequestInit) => {
     calls++
     const body = JSON.parse(typeof init.body === 'string' ? init.body : assert.fail())
@@ -24,20 +28,21 @@ void test('Only one line goes to the provider. Reject incomplete responses, refu
     return Promise.resolve(
       Response.json({
         status,
-        output: [
-          { content: [{ type, text: JSON.stringify({ kind: 'work', steps: ['搬運', '定位'] }) }] },
-        ],
+        output: [{ content: [{ type, text: JSON.stringify(output) }] }],
       }),
     )
   })
   const request = () => recognizeSteps(line, candidates.entries.kind.options)
   assert.deepEqual(v.parse(candidates, await request()), { kind: 'work', steps: ['搬運', '定位'] })
+  const read = stepCandidateReader(candidates)
+  assert.deepEqual(await read(line), { kind: 'work', steps: ['搬運', '定位'] })
   type = 'refusal'
   await assert.rejects(request())
   type = 'output_text'
   status = 'incomplete'
   await assert.rejects(request())
-  assert.equal(calls, 3)
+  assert.equal(calls, 4)
+  status = 'completed'
   for (const invalid of [
     { kind: 'work', steps: [], action: 'create' },
     { kind: 'work', steps: [''] },
@@ -45,5 +50,7 @@ void test('Only one line goes to the provider. Reject incomplete responses, refu
     { kind: 'more', steps: [] },
   ]) {
     assert.equal(v.safeParse(candidates, invalid).success, false)
+    output = invalid
+    assert.equal(await read(line), undefined)
   }
 })

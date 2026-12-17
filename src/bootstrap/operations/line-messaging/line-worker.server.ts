@@ -1,3 +1,4 @@
+import type { LineJob } from '../../../infrastructure/execution/poll.server.ts'
 import { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import { processCommand } from '../../../infrastructure/integrations/line/messaging/chat/command.server.ts'
@@ -9,7 +10,7 @@ import type { ChatEntry } from '../../../infrastructure/integrations/line/messag
 import { openInbox } from '../../../infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
 import { sendLineDelivery } from './line-delivery.server.ts'
 
-export type LineJob = 'command' | 'reply' | 'outbox'
+export type { LineJob }
 
 export function lineJobProcessor(job: LineJob, entries: Array<ChatEntry>) {
   let client: Awaited<ReturnType<typeof runtimeMessagingClient>> | undefined

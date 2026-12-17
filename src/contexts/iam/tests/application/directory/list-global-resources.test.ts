@@ -1,3 +1,4 @@
+import { searchResourceDirectory } from '../../../application/queries/directory/search-directory.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { listGlobalResources } from '../../../../../bootstrap/operations/account/all/directory-page.server.ts'
@@ -172,4 +173,41 @@ void test('專案續頁只遍歷本人及成員組織，略過儲存庫直接授
   )
   assert.equal(last.coverage, 'complete')
   assert.equal(last.nextCursor, null)
+})
+
+void test('個人選擇器不讀取名冊、直接授權或任何資源', async () => {
+  const unexpected = () => Promise.reject(new Error('unexpected read'))
+  const result = await searchResourceDirectory(
+    { subject: 's', term: 'query', profilesOnly: true },
+    {
+      memberships: unexpected,
+      directlyGrantedRepositories: unexpected,
+      repositories: unexpected,
+      projects: unexpected,
+      profiles: (subject, term, picker) => {
+        assert.deepEqual([subject, term, picker], ['s', 'query', true])
+        return Promise.resolve([{ id: 'id', displayName: 'A' }])
+      },
+    },
+  )
+  assert.deepEqual(result, { status: 'ok', hits: [{ id: 'id', kind: 'account', title: 'A' }] })
+})
+
+void test('專案目錄不查詢 Repository 直接授權或內容', async () => {
+  const unexpected = () => Promise.reject(new Error('unexpected repository access'))
+  const page = await listGlobalResources(
+    { subject: 'a', kind: 'project' },
+    {
+      ...sources(),
+      directlyGrantedRepositories: unexpected,
+      repositories: unexpected,
+      content: unexpected,
+      projects: (owner) => Promise.resolve([{ id: owner, title: owner, number: 1 }]),
+    },
+  )
+  assert.equal(page.status, 'ok')
+  assert.deepEqual(
+    page.items.map((entry) => entry.kind),
+    ['project', 'project'],
+  )
 })

@@ -1,3 +1,4 @@
+import type { RepositoryEvent } from '../../../contracts/index.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import { applyCollaboration } from '../../../domain/inbox/collaboration.ts'
 import type {
@@ -68,4 +69,70 @@ export async function receiveCollaboration(
   for (const change of changes)
     if (change) await dependencies.save(scope, fact, change.recipientId, change.state)
   return next
+}
+
+/** Legacy facts without a collaboration revision cannot manufacture a new notification.
+ * Assignment and edit consumers already own their direct recipients. */
+export function collaborationFact(event: RepositoryEvent): CollaborationFact | undefined {
+  return 'resourceKind' in event
+    ? event
+    : event.type === 'issue.closed' && event.collaborationRevision !== undefined
+      ? {
+          ...event,
+          resourceKind: 'issue',
+          resourceId: event.issueId,
+          collaborationRevision: event.collaborationRevision,
+          mentionedUserIds: [],
+          participantIds: event.participantIds ?? [],
+        }
+      : event.type === 'issue.edited' && event.collaborationRevision !== undefined
+        ? {
+            ...event,
+            resourceKind: 'issue',
+            resourceId: event.issueId,
+            collaborationRevision: event.collaborationRevision,
+            mentionedUserIds: [],
+            participantIds: [],
+            excludedRecipientIds: event.newMentionedUserIds,
+          }
+        : event.type === 'issue.assigned' &&
+            event.collaborationRevision !== undefined &&
+            event.actorId
+          ? {
+              ...event,
+              actorId: event.actorId,
+              resourceKind: 'issue',
+              resourceId: event.issueId,
+              collaborationRevision: event.collaborationRevision,
+              mentionedUserIds: [],
+              participantIds: [],
+              excludedRecipientIds: [event.recipientId],
+            }
+          : undefined
+}
+
+type Sources = Omit<CollaborationDependencies, 'canRead'> & {
+  exists: (scope: TransactionScope, recipient: string) => Promise<boolean>
+  visible: (scope: TransactionScope, fact: CollaborationFact, recipient: string) => Promise<unknown>
+}
+
+/** Verify both account existence and current resource visibility on every page and retry. */
+export function receiveCollaborationEvent(
+  scope: TransactionScope,
+  event: RepositoryEvent,
+  sources: Sources,
+  cursor?: string,
+) {
+  const fact = collaborationFact(event)
+  if (!fact) return Promise.resolve(undefined)
+  return receiveCollaboration(
+    scope,
+    fact,
+    {
+      ...sources,
+      canRead: async (unit, source, id) =>
+        (await sources.exists(unit, id)) && !!(await sources.visible(unit, source, id)),
+    },
+    cursor,
+  )
 }

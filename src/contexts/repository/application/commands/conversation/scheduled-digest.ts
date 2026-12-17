@@ -1,3 +1,6 @@
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import { enqueueDueDigests } from './enqueue-due-digests.ts'
 import { dueDigestItems } from '../../../domain/daily-digest/digest-items.ts'
 import type { Tool } from '../../../domain/confirmed-item/confirmed-tools.ts'
 import type {
@@ -116,17 +119,22 @@ export async function commitDigestPeriod(
   ports: {
     permitted: Permitted
     remove: () => void
-    enqueue: (period: DigestPeriod, expiresAt: number, state: 'pending' | 'expired') => void
+    enqueue: (
+      period: DigestPeriod,
+      expiresAt: number,
+      state: 'pending' | 'expired',
+      subject: string,
+    ) => void | Promise<void>
     advance: (nextAt: number) => void
   },
 ) {
   const decision = await scheduleConversationDigest(record, cutoff, now, ports.permitted)
-  if (!decision) return false
+  if (!decision || !record) return false
   if (decision.action === 'remove') {
     ports.remove()
     return false
   }
-  ports.enqueue(decision.period, decision.expiresAt, decision.state)
+  await ports.enqueue(decision.period, decision.expiresAt, decision.state, record.policy.subject)
   ports.advance(decision.nextAt)
   return decision.state === 'pending'
 }
@@ -156,4 +164,112 @@ export async function resolveDigestContent<TResult>(
   )
   if (!content) return
   return ports.commit(prepared, await ports.subjectFor(recipient), content)
+}
+
+type DigestGroup = { destination: string; groupId: string }
+type DigestRead = {
+  read: () => Promise<Conversation | undefined>
+}
+type DigestPermission = (
+  scope: TransactionScope,
+  groupId: string,
+  record: Conversation,
+  now: number,
+) => Promise<boolean>
+
+/** A page is only a discovery hint. Resolve and authorize each due period inside its own fresh attempt. */
+export function scheduleDueConversations(ports: {
+  clock: () => number
+  due: (cutoff: number, limit: number) => Promise<Array<DigestGroup>>
+  unit: UnitOfWork
+  store: (
+    scope: TransactionScope,
+    location: DigestGroup,
+  ) => DigestRead & { remove: () => void; advanceDigest: (nextAt: number) => void }
+  permitted: DigestPermission
+  enqueue: (
+    scope: TransactionScope,
+    job: DigestGroup & DigestPeriod,
+    subject: string,
+    expiresAt: number,
+    now: number,
+    state: 'pending' | 'expired',
+  ) => Promise<void>
+}) {
+  return enqueueDueDigests(ports.clock(), ports.due, (location, cutoff) =>
+    ports.unit.run(async (scope) => {
+      const store = ports.store(scope, location)
+      const record = await store.read()
+      const now = ports.clock()
+      return commitDigestPeriod(record, cutoff, now, {
+        permitted: (current) => ports.permitted(scope, location.groupId, current, now),
+        remove: store.remove,
+        enqueue: (period, expiresAt, state, subject) =>
+          ports.enqueue(scope, { ...location, ...period }, subject, expiresAt, now, state),
+        advance: store.advanceDigest,
+      })
+    }),
+  )
+}
+
+/** Prepare under a read snapshot. The second snapshot gates tool disclosure and cache writes after inference. */
+export function publishDigestContent<TResult>(
+  job: DigestPeriod & DigestGroup,
+  ports: {
+    clock: () => number
+    snapshot: UnitOfWork['run']
+    unit: UnitOfWork
+    store: (scope: TransactionScope) => DigestRead & { cacheDigest: (entry: DigestCache) => void }
+    permitted: DigestPermission
+    subjectFor: (recipient: string) => Promise<string | undefined>
+    provide: SummaryProvider
+    tools: (
+      scope: TransactionScope,
+      subject: string,
+      record: Conversation,
+    ) => Promise<ReadonlyArray<Tool>>
+    render: (
+      recipient: string,
+      resourceId: string,
+      from: number,
+      result: NonNullable<ReturnType<typeof finishDigestContent>>,
+    ) => TResult
+  },
+) {
+  const read = async (scope: TransactionScope, store = ports.store(scope)) => {
+    const record = await store.read()
+    const now = ports.clock()
+    return authorizedDigest(record, job, now, (current) =>
+      ports.permitted(scope, job.groupId, current, now),
+    )
+  }
+  return resolveDigestContent(job.slot, {
+    prepare: () => ports.snapshot(read),
+    subjectFor: ports.subjectFor,
+    provide: ports.provide,
+    commit: (prepared, recipientSubject, content) =>
+      ports.unit.run(async (scope) => {
+        const store = ports.store(scope)
+        const current = await read(scope, store)
+        if (!current) return
+        const { record } = current
+        const rows = await ports.tools(scope, record.policy.subject, record)
+        const result = finishDigestContent(
+          current,
+          prepared,
+          recipientSubject,
+          job.slot,
+          content.summary,
+          store.cacheDigest,
+          rows,
+        )
+        if (result)
+          return ports.render(
+            prepared.subscription.recipient,
+            record.policy.resource.id,
+            content.from,
+            result,
+          )
+      }),
+  })
 }

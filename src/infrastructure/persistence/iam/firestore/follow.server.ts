@@ -7,6 +7,7 @@ import { ownershipInScope } from './ownership.server.ts'
 import {
   activeProfileStatus,
   canFollowProfile,
+  visibleProfileStatus,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import type {
   ProfileRead,
@@ -178,15 +179,15 @@ export function readFirestoreProfile(db: Firestore, subject: string): ProfileRea
             (a, b) => a.displayName.localeCompare(b.displayName) || a.id.localeCompare(b.id),
           )
         }
-        let status = activeProfileStatus(
+        const active = activeProfileStatus(
           profile.get('profileStatus') as ProfileStatus | undefined,
           Date.now(),
         )
-        if (status?.organizationId && subject !== id) {
-          const organization = await ownershipInScope(scope).readEffective(status.organizationId)
-          if (!organization?.members.includes(id) || !organization.members.includes(subject))
-            status = undefined
-        }
+        const organization =
+          active?.organizationId && subject !== id
+            ? await ownershipInScope(scope).readEffective(active.organizationId)
+            : undefined
+        const status = visibleProfileStatus(active, id, subject, organization?.members)
         return {
           profile: { id, displayName, ...publicDetails(profile), ...(status && { status }) },
           following: relationship.exists,

@@ -1,3 +1,18 @@
+import {
+  repositoryCollaborators,
+  repositoryDisclosure,
+} from '../../../domain/repository/directory.ts'
+import {
+  acceptsRepositoryScope,
+  changeDirectGrant,
+  changeRepositoryTeamGrant,
+} from '../../../domain/repository/grants.ts'
+import {
+  changeRepositoryPublication,
+  matchesRepositoryCreation,
+  matchesRepositoryMove,
+  transferRepositoryOwnership,
+} from '../../../domain/repository/governance.ts'
 import { repositoryAddress } from '../../../domain/location/address.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -188,4 +203,124 @@ void test('creation rejects absent or mismatched default branches and invalid hi
     ).status,
     'invalid',
   )
+})
+
+void test('transfer invalidates prior ACLs and publication, receipt replay is generation-bound', () => {
+  const current = {
+    ownerId: 'a',
+    archived: false,
+    accessVersion: 5,
+    governanceVersion: 2,
+    visibility: { visible: true, version: 3 },
+  }
+  const move = { sourceOwnerId: 'a', destinationOwnerId: 'b', expectedVersion: 2 }
+  const receipt = { ...move, destinationGeneration: 1 }
+  const changed = transferRepositoryOwnership(current, move)
+  assert.deepEqual(changed, {
+    ownerId: 'b',
+    ownerGeneration: 1,
+    accessVersion: 6,
+    governanceVersion: 3,
+    directRoles: [],
+    directReaders: [],
+    teamReads: [],
+    visibility: { visible: false, version: 4 },
+  })
+  assert.equal(matchesRepositoryMove({ ...current, ...changed }, move, receipt), true)
+  assert.equal(
+    matchesRepositoryMove({ ...current, ...changed, ownerGeneration: 3 }, move, receipt),
+    false,
+  )
+  assert.equal(matchesRepositoryCreation({ ...current, ownerGeneration: 2 }, 'a'), false)
+  assert.equal(transferRepositoryOwnership(current, { ...move, expectedVersion: 1 }), undefined)
+  assert.equal(
+    transferRepositoryOwnership({ ...current, accessVersion: Number.MAX_SAFE_INTEGER }, move),
+    undefined,
+  )
+  const archived = { ...current, archived: true }
+  assert.equal(changeRepositoryPublication(archived, { visible: true, version: 3 }), undefined)
+  assert.deepEqual(changeRepositoryPublication(archived, { visible: false, version: 3 }), {
+    visible: false,
+    version: 4,
+  })
+  assert.equal(
+    changeRepositoryPublication({ ...archived, ...changed }, { visible: false, version: 3 }),
+    'replay',
+  )
+})
+
+void test('grant decisions reject stale authority and allow cleanup after archival', () => {
+  const state = {
+    ownerId: 'a',
+    archived: false,
+    directReaders: ['u'],
+    teamReads: [{ id: 't', incarnation: 'new' }],
+  }
+  const grant = { uid: 'u', action: 'grant-direct', version: 0 } as const
+  assert.deepEqual(changeDirectGrant(state, grant, false), { status: 'check-user' })
+  assert.deepEqual(changeDirectGrant(state, grant, false, false), { status: 'invalid' })
+  assert.deepEqual(changeDirectGrant(state, grant, false, true), { status: 'ok' })
+  assert.deepEqual(changeDirectGrant({ ...state, archived: true }, grant, false), {
+    status: 'conflict',
+  })
+  assert.deepEqual(
+    changeDirectGrant({ ...state, archived: true }, { ...grant, action: 'revoke-direct' }, false),
+    { status: 'ok', update: { accessVersion: 1, directReaders: [] } },
+  )
+  assert.equal(
+    changeRepositoryTeamGrant(state, { id: 't', incarnation: 'old' }, 'revoke'),
+    'replay',
+  )
+  const access = {
+    ownerId: 'a',
+    ownerGeneration: 2,
+    ownerVersion: 3,
+    writeRole: true,
+    canMaintain: false,
+    canRead: true,
+    canTriage: true,
+  }
+  assert.equal(acceptsRepositoryScope(access, access, 'write'), true)
+  assert.equal(acceptsRepositoryScope(access, { ...access, ownerGeneration: 3 }, 'write'), false)
+  assert.equal(acceptsRepositoryScope(access, { ...access, ownerVersion: 4 }, 'write'), false)
+})
+
+void test('summary access cannot reveal private directory facts or grant a profile lookup', () => {
+  const summary = {
+    canRead: false,
+    summaryOnly: true,
+    owner: false,
+    canWrite: false,
+    canManageAccess: false,
+    maintainRole: false,
+  }
+  assert.deepEqual(repositoryDisclosure(summary, 'directory', true), {
+    directory: true,
+    viewGeneration: false,
+    collaborationRole: false,
+    addressCenter: false,
+    modifiedAt: false,
+    governanceVersion: false,
+  })
+  assert.equal(
+    repositoryDisclosure({ ...summary, summaryOnly: false }, 'directory', true),
+    undefined,
+  )
+  assert.equal(repositoryDisclosure(summary, 'activity', false)?.modifiedAt, false)
+  assert.equal(
+    repositoryDisclosure({ ...summary, summaryOnly: false, canRead: true }, 'directory', true)
+      ?.viewGeneration,
+    true,
+  )
+  const directory = repositoryCollaborators(
+    { ownerId: 'o', directReaders: ['reader', 'member'] },
+    ['reader', 'member'],
+    (uid) => ({
+      role: uid === 'member' ? 'read' : undefined,
+      sources: [],
+      outsideCollaborator: false,
+    }),
+  )
+  assert.deepEqual(directory.collaborators, ['member'])
+  assert.deepEqual(directory.alsoHasAccess, ['member'])
 })

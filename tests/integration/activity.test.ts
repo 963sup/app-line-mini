@@ -1,4 +1,5 @@
 import {
+  activity,
   listEligibleRepositoryActivities,
   performActivity,
 } from '../../src/bootstrap/operations/repository/activity.server.ts'
@@ -8,14 +9,10 @@ import test from 'node:test'
 import { firestoreRepositories } from '../../src/bootstrap/dependencies/repository/firestore/repository.server.ts'
 import {
   participationAccess,
-  participationHandlers,
   readOwnActiveParticipation,
 } from '../../src/contexts/resource/contracts/application.ts'
 import { firestoreTest } from '../support/firestore.ts'
-import {
-  activity,
-  readOwnActivity,
-} from '../../src/infrastructure/persistence/repository/firestore/activity.server.ts'
+import { readOwnActivity } from '../../src/infrastructure/persistence/repository/firestore/activity.server.ts'
 import { firestoreEventBus } from '../../src/infrastructure/messaging/event-bus/repository/repository-event-bus.server.ts'
 import { firestoreTransaction } from '../../src/infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
@@ -56,7 +53,6 @@ void test('活動交易原子記錄事件，拒絕並行、過期操作與撤權
       },
       subject,
       input,
-      participationHandlers,
     )
   const a = { ...scope, action: 'check-in', requestId: 'a' } as const
   const b = { ...a, requestId: 'b' }
@@ -208,7 +204,6 @@ void test('未配對簽到不阻止封存與移轉；歷史不改寫，歸屬世
       bus,
       subject,
       input,
-      participationHandlers,
     )
   const start = { ...scope, action: 'check-in', requestId: 'start' } as const
   const transfer = {
@@ -313,7 +308,6 @@ void test('並行封存保留先成立的簽到，封存後禁止新寫入', asy
       firestoreEventBus(db, []),
       subject,
       { ownerId, repositoryId, action: 'check-in', requestId: 'start' },
-      participationHandlers,
     ),
     store.setArchived(ownerId, repositoryId, true, 1),
   ])
@@ -342,7 +336,6 @@ void test('並行封存保留先成立的簽到，封存後禁止新寫入', asy
         firestoreEventBus(db, []),
         subject,
         { ownerId, repositoryId, action: 'check-in', requestId: 'after-archive' },
-        participationHandlers,
       )
     ).status,
     'conflict',
@@ -386,7 +379,6 @@ void test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失�
       bus,
       actor,
       input,
-      participationHandlers,
     )
   const enter = (scope: typeof a, requestId: string, actor = subject) =>
     run({ ...scope, action: 'check-in', requestId }, actor)

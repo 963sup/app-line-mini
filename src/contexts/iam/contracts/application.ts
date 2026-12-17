@@ -124,3 +124,36 @@ export {
   readResourceOwnerAccess,
   resolveResourceWriteOwner,
 } from '../application/services/ownership/ownership.ts'
+export { resolveLineResourceFromFacts } from '../application/queries/group-binding/resolve-line-resource.ts'
+export {
+  applyTrialEvent,
+  mayDeliverTrial,
+} from '../application/commands/enterprise/review-trial.ts'
+export { stageProfileRemoval } from '../application/commands/identity/delete-firebase-identity.ts'
+export {
+  changeUserProfile,
+  type ProfileChange,
+} from '../application/commands/profile/change-user-profile.ts'
+export {
+  deliverDueSourceReminders,
+  reminderResolver,
+} from '../application/commands/reminder/manage-source-reminder.ts'
+export { discussionAnnouncementRead } from '../application/commands/read-receipt/mark-announcement-read.ts'
+export { manageSponsors } from '../application/commands/sponsors/manage-sponsors.ts'
+export { readAccountGovernance } from '../application/queries/ownership/read-account-governance.ts'
+export { searchResourceDirectory } from '../application/queries/directory/search-directory.ts'
+export {
+  stageAccountRemoval,
+  readOwnershipFacts,
+  readOwnershipFactsById,
+} from '../application/services/ownership/ownership.ts'
+export { identifyLinkedGroup } from '../application/commands/group-binding/manage-line-group.ts'
+export { registerVerifiedLineIdentity } from '../application/commands/identity/register-line.ts'
+export { exchangeLineLogin } from '../application/commands/identity/exchange-line-credential.ts'
+export {
+  registerLineChat,
+  updateLinePreference,
+} from '../application/commands/identity/register-line.ts'
+export { claimUsername } from '../application/commands/username/change-username.ts'
+export { lookupManagedUsername } from '../application/queries/username/read-username.ts'
+export { operateAccountSlug } from '../application/commands/username/slug.ts'

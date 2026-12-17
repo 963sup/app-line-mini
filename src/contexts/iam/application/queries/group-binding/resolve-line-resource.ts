@@ -1,3 +1,6 @@
+import { readResourceOwnerAccess } from '../../services/ownership/ownership.ts'
+import { mayManageOwners } from '../../../domain/relationship/ownership.ts'
+import type { AccountOwnershipFacts } from '../../../contracts/index.ts'
 import type { ResourceScope } from '../../../../../core/resource/scope.ts'
 import {
   isOrganizationId,
@@ -107,4 +110,31 @@ export function bindingSettingsTarget(
     incarnation: target.incarnation,
     allowed: capabilitiesFor(kind).filter((id) => eligible[id]),
   }
+}
+
+/** Resolve both Project ownership and Account management from current facts in the binding attempt. */
+export function resolveLineResourceFromFacts(
+  resource: ResourceScope,
+  subject: string,
+  sources: {
+    project: (id: string) => Promise<{ ownerId: string; incarnation: string } | undefined>
+    account: (id: string) => Promise<AccountOwnershipFacts | undefined>
+    userExists: (id: string) => Promise<boolean>
+    repository: Parameters<typeof resolveLineResource>[2]['repository']
+  },
+) {
+  return resolveLineResource(resource, subject, {
+    userExists: sources.userExists,
+    repository: sources.repository,
+    async project(id) {
+      const project = await sources.project(id)
+      if (!project) return
+      const access = await readResourceOwnerAccess(subject, project.ownerId, sources.account)
+      return { ...project, manageable: access?.canManage === true }
+    },
+    async account(id) {
+      const facts = await sources.account(id)
+      return facts && { manageable: mayManageOwners(subject, facts), teams: facts.teams }
+    },
+  })
 }

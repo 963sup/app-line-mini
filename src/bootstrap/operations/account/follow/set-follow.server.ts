@@ -14,7 +14,7 @@ export async function setFollowForActor(
     actor.subject,
     input.profileId,
     input.following,
-    canReadPublicProfile(actor.subject),
+    canReadPublicProfile,
     setFirestoreFollow(adminFirestore(), actor.subject),
   )
 }

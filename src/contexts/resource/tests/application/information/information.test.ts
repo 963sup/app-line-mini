@@ -63,3 +63,78 @@ void test('解析重查指定來源，拒絕新版替代、跨庫與撤權，來
     /source failed/,
   )
 })
+
+void test('發布前拒絕越權，封存保留相符重送，失敗依提交結果決定是否清除暫存', async () => {
+  const { publishRepositoryFile } =
+    await import('../../../application/commands/information/write-file.ts')
+  const { filePublication } = await import('../../../domain/information/file.ts')
+  const intent = { action: 'create', requestId: 'request', title: 'title' } as const
+  const file = { path: 'fresh', name: 'document', size: 1, sha256: 'hash' }
+  const command = { ...intent, file }
+  const previous = { title: 'title', version: 1, file: { ...file, path: 'prior' } }
+  assert.deepEqual(filePublication(previous, command, 1, true), { action: 'replay', path: 'prior' })
+  assert.deepEqual(filePublication(undefined, command, 1, true), { action: 'conflict' })
+  assert.deepEqual(filePublication({ ...previous, title: 'wrong' }, command, 1, false), {
+    action: 'conflict',
+  })
+  const target = { ownerId: 'owner', ownerVersion: 1, ownerGeneration: 3, canManage: true }
+  const trace: Array<string> = []
+  const ports: Parameters<typeof publishRepositoryFile>[1] = {
+    access: () => Promise.resolve(target),
+    stage: () => {
+      trace.push('stage')
+      return Promise.resolve(file)
+    },
+    writer: (access) => () => {
+      assert.equal(access, target)
+      return Promise.resolve(undefined)
+    },
+    discard: (path) => {
+      trace.push(path)
+      return Promise.resolve()
+    },
+  }
+  assert.deepEqual(
+    await publishRepositoryFile(intent, {
+      ...ports,
+      access: () => Promise.resolve({ ...target, canManage: false }),
+    }),
+    { status: 'forbidden' },
+  )
+  assert.equal(trace.length, 0)
+  assert.deepEqual(await publishRepositoryFile(intent, ports), { status: 'conflict' })
+  assert.deepEqual(trace, ['stage', 'fresh'])
+  await assert.rejects(
+    publishRepositoryFile(intent, {
+      ...ports,
+      writer: () => () => Promise.reject(new Error('unknown')),
+    }),
+    /unknown/,
+  )
+  assert.deepEqual(trace, ['stage', 'fresh', 'stage'])
+})
+
+void test('下載只使用授權的固定版次，無權時不可存取物件，保留舊版識別且不輸出路徑', async () => {
+  const { downloadRevision, resolveFileRevision } =
+    await import('../../../application/queries/information/read-files.ts')
+  const file = { path: 'internal', name: 'name', size: 1, sha256: 'hash' }
+  assert.equal(
+    resolveFileRevision('../bad', () => assert.fail()),
+    undefined,
+  )
+  assert.equal(
+    await downloadRevision(
+      () => Promise.resolve(undefined),
+      () => assert.fail(),
+    ),
+    undefined,
+  )
+  const result = await downloadRevision(
+    () => resolveFileRevision('legacy', () => Promise.resolve(file)),
+    (path) => {
+      assert.equal(path, file.path)
+      return Promise.resolve({ body: 'data' })
+    },
+  )
+  assert.deepEqual(result, { name: file.name, body: 'data' })
+})

@@ -4,7 +4,5 @@ import type { OwnershipRequest } from '../../../../contexts/iam/contracts/operat
 import { platformOwnership } from '../ownership.server.ts'
 
 export async function manageOwnersForActor({ subject }: Principal, input: OwnershipRequest) {
-  const services = await platformOwnership()
-  if (input.action === 'inspect') return services.inspect(input.accountId, subject)
-  return manageOwners(subject, input, services)
+  return manageOwners(subject, input, await platformOwnership())
 }

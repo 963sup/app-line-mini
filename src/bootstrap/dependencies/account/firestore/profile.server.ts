@@ -1,4 +1,6 @@
-import { stageFirestoreProfileRemoval as stage } from '../../../../infrastructure/persistence/iam/firestore/profile.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { stageProfileRemoval } from '../../../../contexts/iam/contracts/application.ts'
+import { profileRemovalStore } from '../../../../infrastructure/persistence/iam/firestore/profile.server.ts'
 import { hasOwnedProjects } from '../../../operations/project/collaboration.server.ts'
 import {
   hasOwnedRepositories,
@@ -14,9 +16,14 @@ export {
 } from '../../../../infrastructure/persistence/iam/firestore/profile.server.ts'
 
 /** Compose the participating source owners for account removal. */
-export const stageFirestoreProfileRemoval = stage.bind(undefined, {
-  hasOwnedProjects,
-  hasOwnedRepositories,
-  prepareRepositoryAccountRemoval,
-  prepareThreadRemoval,
-})
+export function stageFirestoreProfileRemoval(uid: string) {
+  return firestoreUnitOfWork().run((scope) =>
+    stageProfileRemoval({
+      ...profileRemovalStore(scope, uid),
+      hasOwnedProjects: () => hasOwnedProjects(scope, uid),
+      hasOwnedRepositories: () => hasOwnedRepositories(scope, uid),
+      prepareRepositoryAccountRemoval: () => prepareRepositoryAccountRemoval(scope, uid),
+      prepareThreadRemoval: () => prepareThreadRemoval(scope, uid),
+    }),
+  )
+}

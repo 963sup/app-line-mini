@@ -152,3 +152,5 @@ export { governedAccountKind } from '../domain/relationship/governance-namespace
 export { permitsIssueRelation } from '../domain/relationship/issue-hierarchy.ts'
 export { listIssueParticipants } from '../domain/relationship/collaboration.ts'
 export { isAssignedTo, type IssueAssignment } from '../domain/relationship/assignment.ts'
+export { trialRecipient } from '../domain/enterprise/verification.ts'
+export { isTrialParticipant } from '../domain/enterprise/verification.ts'

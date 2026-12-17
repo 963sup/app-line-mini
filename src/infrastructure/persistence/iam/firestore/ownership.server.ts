@@ -7,15 +7,20 @@ import { canAdvanceVersion } from '../../../../core/resource/version.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import {
+  accessChangeRecipients,
+  affiliationChange,
   canEstablishEnterprise,
+  changedIds,
   effectiveMembership,
   enterpriseMembershipTeams,
   governanceCreationKind,
   governedAccountKind,
   initialGovernance,
+  membershipDirectory,
   permitsGovernancePatch,
   preservesOwner,
-  repositoryTeamIncarnations,
+  retainedTeams,
+  teamAccessChanges,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { markAccountAccessChange } from './mark-account-access-change.server.ts'
@@ -129,12 +134,6 @@ function ownershipDocuments(db: Firestore) {
     return result.values()
   }
 
-  function changedIds(before: Set<string>, after: Set<string>) {
-    const ids = new Set([...before, ...after])
-    for (const id of before) if (after.has(id)) ids.delete(id)
-    return ids
-  }
-
   // Version-only consumers must reject a previously authorized operation after a team edit.
   async function invalidateTeamAccess(
     tx: Transaction,
@@ -142,38 +141,7 @@ function ownershipDocuments(db: Firestore) {
     teams?: Array<Team>,
   ) {
     if (!teams) return true
-    const previous = new Map(current.teams?.map((team) => [team.id, team]))
-    const changed = []
-    const affected = new Set<string>()
-    let hierarchyChanged = false
-    for (const team of teams) {
-      const prior = previous.get(team.id)
-      previous.delete(team.id)
-      if (prior?.parentTeamId !== team.parentTeamId || prior?.incarnation !== team.incarnation)
-        hierarchyChanged = true
-      const before = new Set(prior?.members)
-      const delta = changedIds(before, new Set(team.members))
-      if (delta.size) changed.push(team.id)
-      for (const uid of delta) affected.add(uid)
-    }
-    for (const removed of previous.values()) {
-      changed.push(removed.id)
-      for (const uid of removed.members) affected.add(uid)
-    }
-    // A reparent can change a descendant's grants with no roster delta.
-    if (current.kind === 'Organization' && (hierarchyChanged || previous.size)) {
-      const next = { ...current, teams }
-      for (const uid of new Set(teams.flatMap((team) => team.members))) {
-        if (affected.has(uid)) continue
-        const before = repositoryTeamIncarnations(current.id, uid, current)
-        const after = repositoryTeamIncarnations(current.id, uid, next)
-        if (
-          before.size !== after.size ||
-          [...before].some(([id, version]) => after.get(id) !== version)
-        )
-          affected.add(uid)
-      }
-    }
+    const { changed, affected } = teamAccessChanges(current, teams)
     if (current.kind === 'Enterprise') {
       const linked = [...(await linkedOrganizations(tx, changed))].filter(
         (org) => org.enterpriseId === current.id,
@@ -265,27 +233,11 @@ function ownershipDocuments(db: Firestore) {
         : undefined
     if (!(await invalidateTeamAccess(transaction, current, patch.teams))) return false
     initialize?.()
-    // Only an affiliation transition advances its generation; ordinary roster edits do not revoke delegation.
-    const affiliation =
-      Object.hasOwn(patch, 'enterpriseId') && patch.enterpriseId !== current.enterpriseId
-        ? { enterpriseAffiliationVersion: version + 1 }
-        : {}
+    const affiliation = affiliationChange(current, patch)
     transaction.update(accounts.doc(id), { ...patch, ...affiliation, version: version + 1 })
     markAccountAccessChange(db, transaction, id)
-    if (patch.linkedTeams && enterprise) {
-      // A second link can change the visible teams without changing membership.
-      const changed = changedIds(new Set(current.linkedTeams), new Set(patch.linkedTeams))
-      for (const team of enterprise.teams ?? []) {
-        if (changed.has(team.id) && team.ownerAccountId === enterprise.id)
-          for (const uid of team.members) markAccountAccessChange(db, transaction, uid)
-      }
-    }
-    if (
-      patch.repositoryBasePermission !== undefined &&
-      patch.repositoryBasePermission !== current.repositoryBasePermission
-    )
-      for (const member of effectiveMembership(current, enterprise).members)
-        markAccountAccessChange(db, transaction, member)
+    for (const uid of accessChangeRecipients(current, patch, enterprise))
+      markAccountAccessChange(db, transaction, uid)
     if (guard) markAccountAccessChange(db, transaction, guard.id)
     return true
   }
@@ -320,26 +272,7 @@ function ownershipDocuments(db: Firestore) {
         const teamIds = [...direct.values()].flatMap((state) =>
           enterpriseMembershipTeams(state, subject).map((team) => team.id),
         )
-        const visible = new Map(direct)
-        for (const org of await linkedOrganizations(tx, teamIds)) {
-          if (!org.enterpriseId || direct.has(org.id)) continue
-          if (effectiveMembership(org, direct.get(org.enterpriseId)).members.includes(subject))
-            visible.set(org.id, org)
-        }
-        return [...visible.values()]
-          .sort((a, b) => a.id.localeCompare(b.id))
-          .map((current) => ({
-            id: current.id,
-            kind: current.kind,
-            memberId: subject,
-            enterpriseId: current.enterpriseId,
-            name: current.name || current.id,
-            ...(!direct.has(current.id) && { viaEnterpriseTeam: true }),
-            canCreateEnterprise:
-              current.kind === 'Organization' &&
-              current.directOwners.includes(subject) &&
-              !current.enterpriseId,
-          }))
+        return membershipDirectory(subject, direct, await linkedOrganizations(tx, teamIds))
       }
       return transaction ? load(transaction) : runFirestoreTransaction(db, load, { readOnly: true })
     },
@@ -357,22 +290,6 @@ function ownershipDocuments(db: Firestore) {
         return true
       })
     },
-    remove(
-      id: string,
-      version: number,
-      hasOwnedResources: (scope: TransactionScope, ownerId: string) => Promise<boolean>,
-    ) {
-      return runFirestoreTransaction(db, async (transaction, scope) => {
-        const current = await readEffective(id, transaction)
-        if (!current || current.version !== version) return false
-        const children = await transaction.get(accounts.where('enterpriseId', '==', id).limit(1))
-        if (!children.empty || (await hasOwnedResources(scope, id))) return false
-        transaction.delete(accounts.doc(id))
-        transaction.delete(db.collection('workspaceAccessChanges').doc(id))
-        for (const subject of current.members) markAccountAccessChange(db, transaction, subject)
-        return true
-      })
-    },
     replace(id: string, version: number, facts: OwnershipFacts, userToVerify?: string) {
       return runFirestoreTransaction(db, async (transaction) => {
         const current = await read(id, transaction)
@@ -384,10 +301,7 @@ function ownershipDocuments(db: Firestore) {
         )
           return false
         if (userToVerify && !(await transaction.get(users.doc(userToVerify))).exists) return false
-        const teams = current.teams?.map((team) => ({
-          ...team,
-          members: team.members.filter((subject) => facts.members.includes(subject)),
-        }))
+        const teams = retainedTeams(current, facts.members)
         if (!(await invalidateTeamAccess(transaction, current, teams))) return false
         transaction.update(accounts.doc(id), {
           members: facts.members,
@@ -413,12 +327,14 @@ export function firestoreOwnership(db: Firestore) {
     read: (id: string) => store.read(id),
     readEffective: (id: string) => store.readEffective(id),
     memberships: (subject: string) => store.memberships(subject),
+    async membershipSummaries(subject: string) {
+      return (await store.memberships(subject)).map(({ id, name }) => ({ id, name }))
+    },
     save: store.save,
     create: store.create,
     createEnterprise: store.createEnterprise.bind(store),
     matchesCreation: store.matchesCreation.bind(store),
     removeTeam: store.removeTeam.bind(store),
-    remove: store.remove.bind(store),
     replace: store.replace.bind(store),
   }
 }
@@ -455,4 +371,21 @@ export async function matchesResourceOwnerSnapshot(
 export function publishAccountAccessChange(scope: TransactionScope, ownerId: string) {
   const { db, transaction } = firestoreTransaction(scope)
   markAccountAccessChange(db, transaction, ownerId)
+}
+
+/** Bind dependency checks and deletion to the same attempt as the versioned roster. */
+export function accountRemovalStore(scope: TransactionScope, id: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const accounts = db.collection('accounts')
+  return {
+    read: () => ownershipInScope(scope).readEffective(id),
+    async hasChildren() {
+      return !(await transaction.get(accounts.where('enterpriseId', '==', id).limit(1))).empty
+    },
+    remove(members: ReadonlyArray<string>) {
+      transaction.delete(accounts.doc(id))
+      transaction.delete(db.collection('workspaceAccessChanges').doc(id))
+      for (const member of members) markAccountAccessChange(db, transaction, member)
+    },
+  }
 }

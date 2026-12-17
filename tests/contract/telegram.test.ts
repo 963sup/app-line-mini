@@ -4,6 +4,7 @@ import { receiveTelegramWebhook } from '../../src/adapters/in/telegram/webhook.s
 import { telegramPingResponder } from '../../src/adapters/out/integrations/telegram-ping.server.ts'
 import { readBoundedBody } from '../../src/infrastructure/http/request/bounded-body.server.ts'
 import {
+  configuredTelegramSender,
   createTelegramBot,
   sendTelegramText,
 } from '../../src/infrastructure/integrations/telegram/index.server.ts'
@@ -146,4 +147,18 @@ void test('A valid ping over the request budget cannot reserve an update or send
   assert.deepEqual(sent, [])
   assert.equal((await receiveTelegramWebhook(request(body), deps)).status, 204)
   assert.deepEqual(sent, [42])
+})
+
+void test('An unavailable Telegram sender fails closed before reading the body', async () => {
+  const { deps } = fixture()
+  for (const token of [undefined, ' ', '07:bot', '7:', '7:bad!', '7:bad:token']) {
+    assert.equal(configuredTelegramSender(token), undefined)
+  }
+  const sender = configuredTelegramSender('  123:fixture-A  ')
+  assert.equal(sender?.botId, '123')
+  assert.equal(typeof sender.send, 'function')
+  const req = request()
+  const response = await receiveTelegramWebhook(req, { ...deps, answerPing: undefined })
+  assert.equal(response.status, 503)
+  assert.equal(req.bodyUsed, false)
 })

@@ -9,6 +9,8 @@
 - Repository 資源容器 → 穩定庫 ID 識別，名稱與 Owner 共同定位；穩定庫 ID 識別，名稱與 Owner 共同定位 （移轉）→ 庫及庫內資源身分不變；庫及庫內資源身分不變 → 重驗兩端管理權、舊授權與公開性。
 - Repository 資源容器 （封存）→ 限制來源命令；Repository 資源容器 → 單庫直接角色與團隊世代；單庫直接角色與團隊世代 → IAM 計算有效權限。
 
+[治理轉移](domain/repository/governance.ts)保留庫 ID。移轉同時更新歸屬世代、治理版本、存取版本與可見性版本，清除舊團隊、直接角色及摘要讀者，並退回私人。重送須重驗兩端與收據世代。封存後仍可隱藏，不能重新公開。
+
 [統一資源治理契約](../domain-map.md#統一治理模型) · [容器與地址](domain/repository/repository.ts) · [移轉](application/commands/repository/transfer-repository.ts)
 
 | 模組與一致性邊界                                                                                                                      | 不變量及可觀察轉移                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -48,6 +50,10 @@
 | actions、星標                               | Actions 維護庫內流程語意與具名 Run 查詢；星標為 User–Repository 關係，私人清單屬該使用者。兩者分別保留。                                                                                             | 內部成就 Run 不因有資料即可手動觸發。重送星標不增加第二筆關係。[Actions](domain/actions/README.md) · [星標驗收](tests/integration/star/set-star.test.ts)                                                                                    |
 
 ### Activity 收據與事件訂閱
+
+[討論授權與建立收據](domain/discussion/discussion.ts)供操作准入及寫入快照共用。新增討論先查讀權，公告分類另查維護權。改選有效答案才前進協作版次。[Issue 建立與留言](domain/issue/publication.ts)決定相符重送、首次事件及不可再現的舊提及者處理，資料庫只保存來源決定的事實。
+
+[Wiki 版本收據](domain/wiki/wiki.ts)比對作者及內容，首次建立另比對初始路徑。更名比對原路徑與目標路徑。[熱門排序](domain/repository/star.ts)只消費允許揭露的計數，隱藏值保持空值，依星數、名稱及識別穩定取前六筆。
 
 [Activity 收據](../resource/domain/human/check-in-receipt.ts)以動作、指定場次、群組請求時間和定位觀測值辨識重送，另核對歸屬世代。未帶指紋的歷史收據沿用原動作與指定場次比對。持久層負責既有編碼與交易。MINI App 的[正式入口](../../routes/functions/repository/activity/repository-activity.functions.ts)與 [LINE 群組](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts)共用[活動寫入](../../infrastructure/persistence/repository/firestore/activity.server.ts)。簽退收據不代表 Workflow Run、跨庫後續工作或發點成功。
 

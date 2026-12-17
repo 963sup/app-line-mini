@@ -3,7 +3,10 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import { FieldPath, FieldValue } from 'firebase-admin/firestore'
-import { awaitingEvidence } from '../../../../contexts/repository/contracts/persistence.ts'
+import {
+  conversationMessageLimit,
+  conversationWriteState,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 import type { Conversation } from '../../../../contexts/repository/contracts/persistence.ts'
 
 type Candidate = NonNullable<Conversation['candidates']>[number]
@@ -11,7 +14,7 @@ type StoredConversation = Omit<Conversation, 'candidates'> & {
   candidates?: Array<Omit<Candidate, 'sources'> & { sources: Buffer }>
 }
 
-/** 一個快照最多一百則訊息，每個引用只需一個位元組。索引與訊息陣列必須在同一次寫入產生。 */
+/** 每個引用以一個位元組保存。索引與訊息陣列必須在同一次寫入產生。 */
 function packCandidates(record: Conversation) {
   const positions = new Map(record.messages.map((m, index) => [m.id, index]))
   return record.candidates?.map((candidate) => ({
@@ -19,7 +22,8 @@ function packCandidates(record: Conversation) {
     sources: Buffer.from(
       candidate.sources.map((id) => {
         const index = positions.get(id)
-        if (index === undefined || index >= 100) throw Error('候選來源超出訊息快照')
+        if (index === undefined || index >= conversationMessageLimit || index > 0xff)
+          throw Error('候選來源超出訊息快照')
         return index
       }),
     ),
@@ -62,24 +66,14 @@ export function conversations(db: Firestore, destination: string, groupId: strin
     ) {
       tx.update(ref, { 'digest.cached': cached })
     },
-    save(tx: Transaction, record: Conversation) {
-      // 任一來源或人工決策異動後，不保留舊摘要作為重送快取。
-      if (record.digest?.cached && record.digest.cached.revision !== record.revision) {
-        const digest = { ...record.digest }
-        delete digest.cached
-        record = { ...record, digest }
-      }
-      const pending = awaitingEvidence(record)
+    save(tx: Transaction, input: Conversation) {
+      const { record, reviewRecipient } = conversationWriteState(input)
       tx.set(ref, {
         ...record,
         ...(record.candidates && { candidates: packCandidates(record) }),
         destination,
         groupId,
-        reviewRecipient:
-          record.messages.some((message) => message.review === 'pending') ||
-          (!pending && record.candidates?.some((c) => c.status === 'pending'))
-            ? record.policy.subject
-            : null,
+        reviewRecipient,
         expiresAt: new Date(record.policy.expiresAt),
       })
     },
@@ -146,15 +140,16 @@ export async function dueDigestLocations(db: Firestore, now: number, limit: numb
 
 /** Content reads and conditional writes share the caller's current attempt. */
 export function scopedConversation(scope: TransactionScope, destination: string, groupId: string) {
-  const { db, transaction } = firestoreTransaction(scope)
+  const { db } = firestoreTransaction(scope)
+  const active = () => firestoreTransaction(scope).transaction
   const store = conversations(db, destination, groupId)
   return {
-    read: () => store.read(transaction),
-    save: (record: Conversation) => store.save(transaction, record),
-    advanceDigest: (nextAt: number) => store.advanceDigest(transaction, nextAt),
+    read: () => store.read(active()),
+    save: (record: Conversation) => store.save(active(), record),
+    advanceDigest: (nextAt: number) => store.advanceDigest(active(), nextAt),
     cacheDigest: (entry: Parameters<typeof store.cacheDigest>[1]) =>
-      store.cacheDigest(transaction, entry),
-    remove: () => store.remove(transaction),
-    revoke: (id: string, actor: string) => store.revoke(transaction, id, actor),
+      store.cacheDigest(active(), entry),
+    remove: () => store.remove(active()),
+    revoke: (id: string, actor: string) => store.revoke(active(), id, actor),
   }
 }

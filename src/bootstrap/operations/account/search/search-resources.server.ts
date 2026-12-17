@@ -6,24 +6,13 @@ import {
   readDirectRepositoryList,
   readRepositoryList,
 } from '../../repository/collaboration.server.ts'
-import { searchDirectory } from '../../../../contexts/iam/contracts/application.ts'
+import { searchResourceDirectory } from '../../../../contexts/iam/contracts/application.ts'
 import type { SearchScope } from '../../../../contexts/iam/contracts/application.ts'
 import { searchRepositories } from '../../../../contexts/repository/contracts/application.ts'
 import { searchProjects } from '../../../../contexts/project/contracts/application.ts'
 
 export async function searchResourcesForActor(actor: Principal, query: SearchScope) {
   if (!matchesRequiredSubject(actor.subject, query.subject)) return { status: 'forbidden' } as const
-  if (query.profilesOnly) {
-    const rows = await findPublicProfiles(actor.subject, query.term, true)
-    return {
-      status: 'ok',
-      hits: rows.map(({ id, displayName }) => ({
-        kind: 'account' as const,
-        id,
-        title: displayName,
-      })),
-    } as const
-  }
   return searchResources(query, {
     memberships: readAccountMemberships,
     profiles: findPublicProfiles,
@@ -40,7 +29,11 @@ interface SearchSources {
     subject: string,
   ) => Promise<Array<{ id: string; ownerId: string; title: string; number: number }>>
   memberships: (subject: string) => Promise<Array<{ id: string; name: string }>>
-  profiles: (subject: string, term: string) => Promise<Array<{ id: string; displayName: string }>>
+  profiles: (
+    subject: string,
+    term: string,
+    picker?: boolean,
+  ) => Promise<Array<{ id: string; displayName: string }>>
   /** Repository supplies summaries for grants outside the actor's account memberships. */
   directlyGrantedRepositories: (
     subject: string,
@@ -48,14 +41,12 @@ interface SearchSources {
 }
 
 export async function searchResources(query: SearchScope, sources: SearchSources) {
-  const { subject, term, ownerId } = query
-  const [directory, direct] = await Promise.all([
-    searchDirectory(query, sources),
-    ownerId ? [] : sources.directlyGrantedRepositories(subject),
-  ])
-  const [repositories, projects] = await Promise.all([
-    searchRepositories(subject, term, directory.owners, sources.repositories, direct),
-    searchProjects(subject, term, directory.owners, sources.projects),
-  ])
-  return { status: 'ok', hits: [...repositories, ...projects, ...directory.hits] } as const
+  return searchResourceDirectory(query, {
+    memberships: sources.memberships,
+    profiles: sources.profiles,
+    directlyGrantedRepositories: sources.directlyGrantedRepositories,
+    repositories: (owners, direct) =>
+      searchRepositories(query.subject, query.term, owners, sources.repositories, direct),
+    projects: (owners) => searchProjects(query.subject, query.term, owners, sources.projects),
+  })
 }

@@ -7,16 +7,15 @@ import type {
   Access,
   ActivityScope,
   ActivityWrite,
-  ParticipationHandlers,
+  ParticipationCommand,
+  ParticipationQuery,
   ParticipationSource,
 } from '../../../../contexts/resource/contracts/persistence.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type {
-  ActivityInput,
   CheckInOutEvent,
   CheckInSession,
   RepositoryEvent,
-  RepositoryEventBus,
 } from '../../../../contexts/repository/contracts/index.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { RepositoryProvider } from './repository.server.ts'
@@ -95,147 +94,100 @@ export function readOwnActivity<T>(
   )
 }
 
-export function activity(
-  db: Firestore,
-  authorize: AuthorizeActivity,
-  bus: RepositoryEventBus<TransactionScope>,
+/** Bind session filters to the caller's authorized read-only attempt. */
+export function participationQuery(
+  attempt: TransactionScope,
   subject: string,
-  input: ActivityInput,
-  handlers: ParticipationHandlers,
-) {
-  const { ownerId, repositoryId } = input
-  const repository = db.collection('repositories').doc(repositoryId)
-  const container = repository.collection('activityOwners').doc(ownerId)
-  const sessions = container.collection('activitySessions')
-  if (input.action === 'list' || input.action === 'participation') {
-    return runFirestoreTransaction(
-      db,
-      async (tx, attempt) => {
-        const access = await authorize(attempt, input)
-        if (!access) return { status: 'forbidden' } as const
-        function visible({
-          member,
-          from,
-          until,
-        }: {
-          member?: string
-          from?: number
-          until?: number
-        }) {
-          let rows = sessions.orderBy('checkedInAt', 'desc')
-          if (member) rows = rows.where('subject', '==', member)
-          if (from !== undefined) rows = rows.where('checkedInAt', '>=', from)
-          if (until !== undefined) rows = rows.where('checkedInAt', '<', until)
-          return rows
-        }
-        return handlers.readParticipation(
-          {
-            ...participationSource(attempt, subject, (target) => authorize(attempt, target)),
-            async list(filter, limit) {
-              return (await tx.get(visible(filter).limit(limit))).docs.map(
-                (doc) => doc.data() as CheckInSession,
-              )
-            },
-            async observations(filter) {
-              const rows = await readCompleteView(
-                tx,
-                visible(filter).select('subject', 'checkedInAt'),
-                5000,
-              )
-              return rows.docs.map((doc) => ({
-                subject: doc.get('subject'),
-                checkedInAt: doc.get('checkedInAt'),
-              }))
-            },
-          },
-          subject,
-          input,
-          access,
-        )
-      },
-      { readOnly: true },
-    )
+  { repositoryId, ownerId }: ActivityScope,
+  authorize: ParticipationSource['authorize'],
+): ParticipationQuery {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
+  const sessions = db
+    .collection('repositories')
+    .doc(repositoryId)
+    .collection('activityOwners')
+    .doc(ownerId)
+    .collection('activitySessions')
+  function visible({ member, from, until }: { member?: string; from?: number; until?: number }) {
+    let rows = sessions.orderBy('checkedInAt', 'desc')
+    if (member) rows = rows.where('subject', '==', member)
+    if (from !== undefined) rows = rows.where('checkedInAt', '>=', from)
+    if (until !== undefined) rows = rows.where('checkedInAt', '<', until)
+    return rows
   }
-
-  return runFirestoreTransaction(db, async (_, scope) => {
-    const access = await authorize(scope, input)
-    if (!access) return { status: 'forbidden' } as const
-    return writeRepositoryActivity(
-      scope,
-      access,
-      bus,
-      subject,
-      input,
-      (location) => authorize(scope, location),
-      handlers,
-    )
-  }).then(async (result) => {
-    if (result.status === 'ok' && 'event' in result && result.event)
-      await bus.dispatch(result.event)
-    return { status: result.status }
-  })
+  return {
+    ...participationSource(attempt, subject, authorize),
+    async list(filter, limit) {
+      return (await tx.get(visible(filter).limit(limit))).docs.map(
+        (doc) => doc.data() as CheckInSession,
+      )
+    },
+    async observations(filter) {
+      const rows = await readCompleteView(
+        tx,
+        visible(filter).select('subject', 'checkedInAt'),
+        5000,
+      )
+      return rows.docs.map((doc) => ({
+        subject: doc.get('subject'),
+        checkedInAt: doc.get('checkedInAt'),
+      }))
+    },
+  }
 }
 
-/** Participation writes, receipt and event use the caller's exact transaction scope. */
-export async function writeRepositoryActivity(
+/** Participation writes, receipt and event share the caller's exact attempt. */
+export function participationCommand(
   scope: TransactionScope,
-  access: Access,
-  bus: RepositoryEventBus<TransactionScope>,
   subject: string,
   input: ActivityWrite,
   authorize: ParticipationSource['authorize'],
-  handlers: ParticipationHandlers,
-) {
+  publish: (event: CheckInOutEvent) => void,
+): ParticipationCommand {
   const { db, transaction: tx } = firestoreTransaction(scope)
   const { ownerId, repositoryId } = input
   const repository = db.collection('repositories').doc(repositoryId)
   const container = repository.collection('activityOwners').doc(ownerId)
   const sessions = container.collection('activitySessions')
   const active = activeParticipationPointer(db, tx, subject)
-  return handlers.recordParticipation(
-    {
-      ...participationSource(scope, subject, authorize),
-      key: stableTupleKey,
-      async receipt(id) {
-        return (await tx.get(container.collection('receipts').doc(id))).data()
-      },
-      async site() {
-        const settings = await tx.get(repository)
-        const radius: number | undefined = settings.get('addressRadiusMeters')
-        if (radius !== undefined) {
-          const center = sitePoint({
-            addressCenter: settings.get('addressCenter'),
-            address: settings.get('address'),
-          })
-          const location = input.location
-          const distance =
-            center && location
-              ? distanceInKm(center, [location.latitude, location.longitude]) * 1000
-              : undefined
-
-          return { radius, distance }
-        }
-        return {}
-      },
-      async start(session, pointer) {
-        if (!(await tx.get(container)).exists) tx.create(container, { ownerId })
-        tx.create(sessions.doc(session.id), session)
-        active.set(pointer)
-      },
-      finish(id, update) {
-        tx.update(sessions.doc(id), update)
-        active.clear()
-      },
-      record(event, receipt) {
-        tx.create(container.collection('receipts').doc(event.id), receipt)
-        return Promise.resolve(bus.publish(scope, event))
-      },
+  return {
+    ...participationSource(scope, subject, authorize),
+    key: stableTupleKey,
+    async receipt(id) {
+      return (await tx.get(container.collection('receipts').doc(id))).data()
     },
-    subject,
-    input,
-    access,
-    Date.now(),
-  )
+    async site() {
+      const settings = await tx.get(repository)
+      const radius: number | undefined = settings.get('addressRadiusMeters')
+      if (radius !== undefined) {
+        const center = sitePoint({
+          addressCenter: settings.get('addressCenter'),
+          address: settings.get('address'),
+        })
+        const location = input.location
+        const distance =
+          center && location
+            ? distanceInKm(center, [location.latitude, location.longitude]) * 1000
+            : undefined
+
+        return { radius, distance }
+      }
+      return {}
+    },
+    async start(session, pointer) {
+      if (!(await tx.get(container)).exists) tx.create(container, { ownerId })
+      tx.create(sessions.doc(session.id), session)
+      active.set(pointer)
+    },
+    finish(id, update) {
+      tx.update(sessions.doc(id), update)
+      active.clear()
+    },
+    record(event, receipt) {
+      tx.create(container.collection('receipts').doc(event.id), receipt)
+      return Promise.resolve(publish(event))
+    },
+  }
 }
 
 /** Read the referenced observation after activity authorization in this same transaction. */

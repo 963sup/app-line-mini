@@ -11,7 +11,7 @@ export type {
 export type { SetVisibility } from '../application/ports/out/project/set-visibility.ts'
 export type { WriteRepositoryLink } from '../application/ports/out/repository-link/manage-repository-links.ts'
 export { projectLayouts, type ProjectViewSummary } from '../domain/project-view/project-view.ts'
-export { canLinkRepository } from '../domain/repository-link/repository-link.ts'
+export { canLinkRepository, sharesProjectOwner } from '../domain/repository-link/repository-link.ts'
 export {
   taskDraftFields,
   planDraftConversion,
@@ -38,3 +38,17 @@ export {
   changeFieldDefinition,
 } from '../domain/project-field/project-field.ts'
 export type { DraftWriter } from '../application/ports/out/project-item/manage-draft.ts'
+
+export { changeProjectLifecycle, changeProjectVisibility } from '../domain/project/project.ts'
+export { reviseDraft, retainedItem } from '../domain/project-item/project-item.ts'
+export {
+  mayDefineProjectField,
+  replaysFieldCreation,
+  replaceFieldValue,
+} from '../domain/project-field/project-field.ts'
+export {
+  planProjectView,
+  viewUsesField,
+  type StoredView,
+} from '../domain/project-view/project-view.ts'
+export { activeTask } from '../domain/task/task.ts'

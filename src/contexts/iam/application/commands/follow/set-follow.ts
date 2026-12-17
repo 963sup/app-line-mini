@@ -5,10 +5,11 @@ export async function setFollow(
   subject: string,
   profileId: string,
   following: boolean,
-  canRead: boolean,
+  canRead: boolean | ((subject: string) => boolean),
   set: SetFollow,
 ) {
-  if (!canRead) return { status: 'forbidden' } as const
+  if (!(typeof canRead === 'boolean' ? canRead : canRead(subject)))
+    return { status: 'forbidden' } as const
   if (!canFollowProfile(subject, profileId)) return { status: 'invalid' } as const
   return (await set(profileId, following))
     ? ({ status: 'ok' } as const)

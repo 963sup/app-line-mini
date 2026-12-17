@@ -1,3 +1,6 @@
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import { authorizedConversation } from '../../queries/conversation/permits-conversation-policy.ts'
 import {
   awaitingEvidence,
   candidateSourceText,
@@ -180,5 +183,35 @@ export async function collectAuthorizedBatch(
   return {
     pendingPolicyId,
     archivePolicyId: next.policy.archiveAttachmentsToFiles ? next.policy.id : undefined,
+  }
+}
+
+/** Pin each processing attempt to its original policy. Recheck before applying a provider result. */
+export function conversationSourceStore(
+  policyId: string,
+  ports: {
+    snapshot: UnitOfWork['run']
+    unit: UnitOfWork
+    store: (scope: TransactionScope) => {
+      read: () => Promise<Conversation | undefined>
+      save: (record: Conversation) => void
+    }
+    permitted: (scope: TransactionScope, record: Conversation) => Promise<boolean>
+  },
+): ConversationSourceStore {
+  const current = async (scope: TransactionScope) => {
+    const store = ports.store(scope)
+    const record = await authorizedConversation(await store.read(), { policyId }, (candidate) =>
+      ports.permitted(scope, candidate),
+    )
+    return { record, save: store.save }
+  }
+  return {
+    read: () => ports.snapshot(async (scope) => (await current(scope)).record),
+    write: (apply) =>
+      ports.unit.run(async (scope) => {
+        const { record, save } = await current(scope)
+        if (record) return apply(record, save)
+      }),
   }
 }

@@ -106,7 +106,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 [公開 Profile](application/queries/profile/read-public-profile.ts) 向已登入的使用者提供可定位的 User ID、顯示名稱，以及本人填寫的 Bio、公司、地點與公開頭像網址。Follow 在 Account 中形成有方向的關係，寫入僅限 Session 本人；私人帳戶與來源資源沿用各自授權。
 
-[本人 Profile HTTP 入口](../../routes/api/handlers/account/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。Account 依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。[更名與重新載入驗收](../../../tests/browser/profile.spec.ts)
+[本人 Profile HTTP 入口](../../routes/api/handlers/account/profile/user-profile.http.server.ts) 驗證更名與刪除輸入並解析 Session。[Account 用例](application/commands/profile/change-user-profile.ts)依已驗證的 UID 更新或移除個人檔案，刪除需明確確認。[更名與重新載入驗收](../../../tests/browser/profile.spec.ts)
 
 企業治理目錄依管理者對企業的當前資格列出實際所屬組織，並區分能否進入及管理個別組織。個人切換器仍以本人 memberships 為來源。企業 Team 的組織指派和解除重用雙方治理資格及版本檢查。團隊網址以組織 ID 和組織內的團隊 UUID 定位可見 Members、Repositories、Child teams、Settings。[治理查詢](../../bootstrap/dependencies/account/firestore/governance.server.ts) · [帳戶頁](../../app/pages/account/owner-account-page.tsx) · [Team 導覽與操作驗收](../../../tests/browser/team-switcher.spec.ts)
 
@@ -122,7 +122,7 @@ Enterprise 與 Organization 更新時保留穩定帳戶 ID。刪除由有效 Own
 
 Account 保存組織成員、直接 Owner、團隊成員及團隊世代。IAM 在 Repository 授權交易中讀取同一份 Account 快照。撤銷成員會終止其組織基礎及團隊來源，仍有效的單庫直接授權可獨立成立。
 
-Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。狀態到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../routes/api/handlers/account/profile/user-profile.http.server.ts) · [瀏覽器驗收](../../../tests/browser/profile.spec.ts)
+Profile 狀態由本人設定或清除，可含表情、80 字元訊息及 Busy 標記。[狀態政策](domain/profile/status.ts)只允許沿用仍有效的期限，到期後停止呈現。可見範圍預設為已登入的個人檔案查閱者。若限定組織，除了本人之外，只有與設定者仍同屬該組織的查閱者可查看。Busy 標記呈現在個人檔案。[狀態入口](../../routes/api/handlers/account/profile/user-profile.http.server.ts) · [瀏覽器驗收](../../../tests/browser/profile.spec.ts)
 
 Sponsors 管理本人與有效 Owner 所屬 Organization 的外部贊助連結。可刊登、下架及收藏連結，下架後從目錄及可見收藏移除。付款由外部網站處理。[入口](../../routes/functions/account/sponsors/sponsors.functions.ts) · [權限與生命週期驗收](../../../tests/integration/account-gists-sponsors.test.ts)
 

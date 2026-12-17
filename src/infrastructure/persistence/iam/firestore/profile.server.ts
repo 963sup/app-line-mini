@@ -2,9 +2,8 @@ import { runFirestoreTransaction } from '../../../integrations/firebase-admin/fi
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { FieldValue } from 'firebase-admin/firestore'
 import {
-  activeProfileStatus,
+  decideProfileStatus,
   isInterfaceLocale,
-  profileStatusDurations,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import type {
   InterfaceLocale,
@@ -16,16 +15,6 @@ import { deleteLineIdentity } from './line-identity.server.ts'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { enqueueIdentityDeletion } from './identity-deletions.server.ts'
-
-type ProfileRemovalSources = {
-  hasOwnedProjects: (scope: TransactionScope, uid: string) => Promise<boolean>
-  hasOwnedRepositories: (scope: TransactionScope, uid: string) => Promise<boolean>
-  prepareRepositoryAccountRemoval: (
-    scope: TransactionScope,
-    uid: string,
-  ) => Promise<{ apply: () => void } | undefined>
-  prepareThreadRemoval: (scope: TransactionScope, uid: string) => Promise<() => void>
-}
 
 export async function renameFirestoreProfile(
   uid: string,
@@ -77,66 +66,50 @@ export function writeFirestoreProfileStatus(uid: string, command: ProfileStatusC
       tx.update(ref, { profileStatus: FieldValue.delete() })
       return { status: 'ok' } as const
     }
-    const { message, emoji, busy, organizationId, expiration } = command
-    if (organizationId) {
-      const organization = await ownershipInScope(scope).readEffective(organizationId)
-      if (organization?.kind !== 'Organization' || !organization.members.includes(uid))
-        return { status: 'forbidden' } as const
-    }
-    const now = Date.now()
-    const previous = activeProfileStatus(
+    const organization = command.organizationId
+      ? await ownershipInScope(scope).readEffective(command.organizationId)
+      : undefined
+    const decision = decideProfileStatus(
+      uid,
+      command,
       profile.get('profileStatus') as ProfileStatus | undefined,
-      now,
+      organization,
+      Date.now(),
     )
-    if (expiration === 'keep' && !previous) return { status: 'conflict' } as const
-    const expiresAt =
-      expiration === 'never' || expiration === 'keep'
-        ? expiration === 'keep'
-          ? (previous?.expiresAt ?? null)
-          : null
-        : now + profileStatusDurations[expiration]
-    tx.update(ref, {
-      profileStatus: { message, emoji, busy, organizationId, expiresAt } satisfies ProfileStatus,
-    })
+    if (decision.status !== 'ok') return decision
+    tx.update(ref, { profileStatus: decision.value })
     return { status: 'ok' } as const
   })
 }
 
-/** Stage Account removal with source-owned cleanup, sharing the same native transaction. */
-export function stageFirestoreProfileRemoval(sources: ProfileRemovalSources, uid: string) {
-  const {
-    hasOwnedProjects,
-    hasOwnedRepositories,
-    prepareRepositoryAccountRemoval,
-    prepareThreadRemoval,
-  } = sources
-  const firestore = adminFirestore()
-  const reference = firestore.collection('users').doc(uid)
-  return runFirestoreTransaction(firestore, async (transaction, scope) => {
-    const profile = await transaction.get(reference)
-    if (!profile.exists) return false
-    const memberships = firestore.collection('accounts').where('members', 'array-contains', uid)
-    if (
-      !(await transaction.get(memberships.limit(1))).empty ||
-      (await hasOwnedProjects(scope, uid)) ||
-      (await hasOwnedRepositories(scope, uid))
-    )
-      return false
-    const bindingId = profile.get('bindingId')
-    const [incoming, outgoing, removeRepositoryReferences, removeThreads] = await Promise.all([
-      transaction.get(firestore.collection('accountFollows').where('followed', '==', uid)),
-      transaction.get(firestore.collection('accountFollows').where('follower', '==', uid)),
-      prepareRepositoryAccountRemoval(scope, uid),
-      prepareThreadRemoval(scope, uid),
-    ])
-    if (!removeRepositoryReferences) return false
-    transaction.delete(reference)
-    transaction.delete(firestore.collection('accountGistLibraries').doc(uid))
-    if (typeof bindingId === 'string') deleteLineIdentity(firestore, transaction, bindingId)
-    for (const edge of [...incoming.docs, ...outgoing.docs]) transaction.delete(edge.ref)
-    removeRepositoryReferences.apply()
-    removeThreads()
-    enqueueIdentityDeletion(scope, uid)
-    return true
-  })
+/** Prepare source-owned deletion without staging any writes before cross-context checks finish. */
+export function profileRemovalStore(scope: TransactionScope, uid: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const reference = db.collection('users').doc(uid)
+  return {
+    async profile() {
+      const profile = await transaction.get(reference)
+      if (!profile.exists) return
+      const bindingId: unknown = profile.get('bindingId')
+      return { bindingId: typeof bindingId === 'string' ? bindingId : undefined }
+    },
+    async hasMembership() {
+      const memberships = db.collection('accounts').where('members', 'array-contains', uid)
+      return !(await transaction.get(memberships.limit(1))).empty
+    },
+    async prepareRemoval(bindingId?: string) {
+      const [incoming, outgoing] = await Promise.all([
+        transaction.get(db.collection('accountFollows').where('followed', '==', uid)),
+        transaction.get(db.collection('accountFollows').where('follower', '==', uid)),
+      ])
+      return () => {
+        const { transaction: tx } = firestoreTransaction(scope)
+        tx.delete(reference)
+        tx.delete(db.collection('accountGistLibraries').doc(uid))
+        if (bindingId !== undefined) deleteLineIdentity(db, tx, bindingId)
+        for (const edge of [...incoming.docs, ...outgoing.docs]) tx.delete(edge.ref)
+      }
+    },
+    enqueueDeletion: () => enqueueIdentityDeletion(scope, uid),
+  }
 }

@@ -4,8 +4,5 @@ import type { AccountAccess } from '../../../../contexts/iam/contracts/persisten
 
 export const accountAccess: AccountAccess = {
   canRead: authorizeAccountRead,
-  async find(id) {
-    const user = await personalAccount(id)
-    return user && { id: user.id, createdAt: user.createdAt }
-  },
+  find: personalAccount,
 }

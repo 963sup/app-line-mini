@@ -4,20 +4,22 @@ import { firestoreTransaction } from '../../../integrations/firebase-admin/fires
 import { firestoreUsernames } from './username.server.ts'
 
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
+  activePrivateDestination,
   isInterfaceLocale,
+  ownsLineBinding,
+  privatePreferenceChange,
   resolveLineBinding,
+  validObservationTime,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import type {
+  PrivateDestination,
   RegistrationStep,
   RegistrationStore,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import { lineEntries } from '../../../../environments/line.ts'
 import type { DocumentReference, Firestore, Transaction } from 'firebase-admin/firestore'
-import { randomUUID } from 'node:crypto'
 import { adminFirestore } from '../../../integrations/firebase-admin/firestore/firestore.server.ts'
-import { ensureFirebaseUser } from '../../../integrations/firebase-admin/auth/identity.server.ts'
 
 export async function readIdentityProfile(uid: string) {
   const profile = await adminFirestore().collection('users').doc(uid).get()
@@ -65,36 +67,31 @@ export async function readRegisteredLineBinding(channelId: string, subject: stri
   return readBinding(db, binding, channelId, subject)
 }
 
-/** 僅接受已驗證的 LINE 身分；推薦歸屬與首次建帳同時提交，重送沿用原歸屬。 */
-export async function registerVerifiedLineIdentity(
-  channelId: string,
-  subject: string,
-  displayName = 'LINE 使用者',
-  referredBy?: string,
-) {
-  const db = adminFirestore()
+/** Validate the channel key before opening the transaction. The caller supplies a fresh scope for each retry. */
+export function lineEnrollment(channelId: string, subject: string) {
   const bindingId = lineBindingId(channelId, subject)
-  const binding = db.collection('lineIdentities').doc(bindingId)
-  const candidate = 'line-' + randomUUID()
-  const uid = await runFirestoreTransaction(db, async (transaction) => {
-    const identity = await readBinding(transaction, binding, channelId, subject)
-    if (identity.state === 'conflict') throw Error('LINE 身分綁定衝突，需核實既有帳戶')
-    if (identity.state === 'registered') return identity.uid
-    const referrer = referredBy
-      ? await transaction.get(db.collection('users').doc(referredBy))
-      : undefined
-    transaction.create(binding, { uid: candidate })
-    transaction.create(db.collection('users').doc(candidate), {
-      type: 'user',
-      displayName,
-      bindingId,
-      ...(referrer?.get('type') === 'user' ? { referredBy: referrer.id } : {}),
-      createdAt: new Date(),
-    })
-    return candidate
-  })
-  await ensureFirebaseUser(uid)
-  return uid
+  return (scope: TransactionScope) => {
+    const { db, transaction } = firestoreTransaction(scope)
+    const binding = db.collection('lineIdentities').doc(bindingId)
+    const users = db.collection('users')
+    return {
+      identity: () => readBinding(transaction, binding, channelId, subject),
+      async referrer(id: string) {
+        const snapshot = await transaction.get(users.doc(id))
+        return { id: snapshot.id, type: snapshot.get('type') as unknown }
+      },
+      create(uid: string, displayName: string, referredBy?: string) {
+        transaction.create(binding, { uid })
+        transaction.create(users.doc(uid), {
+          type: 'user',
+          displayName,
+          bindingId,
+          ...(referredBy !== undefined ? { referredBy } : {}),
+          createdAt: new Date(),
+        })
+      },
+    }
+  }
 }
 
 export function lineRegistrationStore(
@@ -141,7 +138,6 @@ export function lineRegistrationStore(
   }
 }
 
-type PrivateDestination = { to: string; destination: string; observedAt: number; enabled: boolean }
 const lineUser = /^U[0-9a-f]{32}$/i
 
 async function privateBinding(scope: TransactionScope, uid: string, to?: string) {
@@ -160,7 +156,7 @@ async function privateBinding(scope: TransactionScope, uid: string, to?: string)
     .doc(lineBindingId(lineEntries.full.channelId, user))
   if (id !== canonical.id && id !== lineBindingId(lineEntries.miniApp.channelId, user)) return
   const resolved = await readBinding(transaction, canonical, lineEntries.full.channelId, user)
-  if (resolved.state !== 'registered' || resolved.uid !== uid) return
+  if (!ownsLineBinding(uid, binding.get('uid'), resolved)) return
   return { ref, preference, user }
 }
 
@@ -173,34 +169,19 @@ export async function recordPrivateLinePreference(
   if (
     !lineUser.test(input.to) ||
     !lineUser.test(input.destination) ||
-    !Number.isSafeInteger(input.observedAt) ||
-    input.observedAt < 0
+    !validObservationTime(input.observedAt)
   )
     return false
   const binding = await privateBinding(scope, uid, input.to)
   if (!binding) return false
-  const prior = binding.preference
-  if (prior && prior.observedAt >= input.observedAt)
-    return (
-      prior.observedAt === input.observedAt &&
-      prior.destination === input.destination &&
-      prior.to === input.to &&
-      prior.enabled === input.enabled
-    )
+  const decision = privatePreferenceChange(binding.preference, input)
+  if (decision !== 'record') return decision === 'replay'
   firestoreTransaction(scope).transaction.update(binding.ref, { privatePush: input })
   return true
 }
 
 export async function readPrivateLineDestination(scope: TransactionScope, uid: string) {
   const result = await privateBinding(scope, uid)
-  const preference = result?.preference
-  if (
-    !preference ||
-    preference.enabled !== true ||
-    !lineUser.test(preference.destination) ||
-    !Number.isSafeInteger(preference.observedAt) ||
-    preference.observedAt < 0
-  )
-    return
-  return preference
+  const preference = activePrivateDestination(result?.preference)
+  if (preference && lineUser.test(preference.destination)) return preference
 }

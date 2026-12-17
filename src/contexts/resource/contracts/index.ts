@@ -77,6 +77,7 @@ export {
   maxFileBytes,
   prepareFileWrite,
   fileRevisionVersion,
+  filePublication,
   replayedFilePath,
   nextFileTitle,
 } from '../domain/information/file.ts'

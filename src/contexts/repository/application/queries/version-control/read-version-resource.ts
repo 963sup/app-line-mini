@@ -1,6 +1,11 @@
 import { compareCommits } from '../../../domain/commits/commit.ts'
 import { reachableVersionHistory } from '../../../domain/commits/version-insights.ts'
-import type { VersionView } from '../../ports/out/version-control/store.ts'
+import { readVersionControl } from './read-version-control.ts'
+import type {
+  VersionScope,
+  VersionStore,
+  VersionView,
+} from '../../ports/out/version-control/store.ts'
 
 export type VersionResource =
   | { kind: 'branches' | 'tags' | 'forks' | 'pulls' | 'topics' | 'properties' }
@@ -76,4 +81,13 @@ export function projectVersionResource(view: VersionView, query: VersionResource
         version: view.metadata.version,
       } as const
   }
+}
+
+export async function readVersionResource(
+  input: VersionScope,
+  query: VersionResource,
+  store: VersionStore,
+) {
+  const view = await readVersionControl(input.subject, input, store)
+  return view.status === 'ok' ? projectVersionResource(view, query) : view
 }

@@ -1,3 +1,9 @@
+import {
+  activityWindow,
+  compareRepositoryActivity,
+  compareStarredRepositories,
+  rankPopularRepositories,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -42,14 +48,7 @@ export function popularRepositories(
               ).data().count,
         })),
       )
-      return ranked
-        .sort(
-          (a, b) =>
-            (b.count ?? 0) - (a.count ?? 0) ||
-            a.name.localeCompare(b.name) ||
-            a.id.localeCompare(b.id),
-        )
-        .slice(0, 6)
+      return rankPopularRepositories(ranked)
     },
     { readOnly: true },
   )
@@ -61,9 +60,7 @@ export function repositoryRows(
   subject: string,
   ownerId: string,
 ) {
-  const dayMs = 86_400_000
-  const until = (Math.floor(Date.now() / dayMs) + 1) * dayMs
-  const from = until - 30 * dayMs
+  const { dayMs, from, until, length } = activityWindow(Date.now())
   return runFirestoreTransaction(
     db,
     async (tx) => {
@@ -94,7 +91,7 @@ export function repositoryRows(
         ])
         for (const issue of issues.docs) {
           const id = String(issue.get('repositoryId'))
-          const counts = days.get(id) ?? Array<number>(30).fill(0)
+          const counts = days.get(id) ?? Array<number>(length).fill(0)
           const day = Math.floor((issue.get('createdAt') - from) / dayMs)
           counts[day] = (counts[day] ?? 0) + 1
           days.set(id, counts)
@@ -107,11 +104,11 @@ export function repositoryRows(
           activity: repo.summaryOnly
             ? null
             : {
-                days: days.get(repo.id) ?? Array<number>(30).fill(0),
+                days: days.get(repo.id) ?? Array<number>(length).fill(0),
                 starred: starred.has(repo.id),
               },
         }))
-        .sort((a, b) => (b.modifiedAt ?? 0) - (a.modifiedAt ?? 0) || a.name.localeCompare(b.name))
+        .sort(compareRepositoryActivity)
     },
     { readOnly: true },
   )
@@ -195,10 +192,7 @@ export function firestoreStars(
               })
             }
           }
-          return results.sort(
-            (a, b) =>
-              a.name.toLowerCase().localeCompare(b.name.toLowerCase()) || a.id.localeCompare(b.id),
-          )
+          return results.sort(compareStarredRepositories)
         },
         { readOnly: true },
       ),

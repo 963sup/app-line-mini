@@ -6,8 +6,12 @@ import { repositoryEventSubscribers } from '../../../../../bootstrap/events/repo
 import { contract } from '../../../contracts/operations/actions/read-action-runs.contract.ts'
 import {
   collaborationRoutes,
+  internalClosureWorkflow,
+  matchesSnapshotTrigger,
   repositoryAutomations,
   repositorySubscriptions,
+  snapshotTriggers,
+  snapshotWorkflow,
 } from '../../../domain/actions/automations.ts'
 import {
   findWorkflow,
@@ -88,4 +92,15 @@ void test('每個來源訂閱僅接線一次，協作分頁與內部投遞觀測
       'repository-snapshot-trigger',
     ],
   )
+})
+
+void test('識別公開快照 Run 必須同時核對 Workflow 與觸發方式', () => {
+  assert.deepEqual(snapshotTriggers, ['workflow_dispatch', 'schedule', 'issue.closed'])
+  for (const type of snapshotTriggers) {
+    assert.equal(matchesSnapshotTrigger(snapshotWorkflow, type), true)
+    assert.equal(matchesSnapshotTrigger(internalClosureWorkflow, type), false)
+  }
+  for (const type of ['issue.created', 'constructor', '', null, undefined])
+    assert.equal(matchesSnapshotTrigger(snapshotWorkflow, type), false)
+  assert.equal(matchesSnapshotTrigger(undefined, 'issue.closed'), false)
 })

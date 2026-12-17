@@ -1,3 +1,4 @@
+import { canAdvanceVersion } from '../../../../core/resource/version.ts'
 import { initialFieldValues, validFieldValue } from '../project-field/project-field.ts'
 import type { ProjectFieldDefinition, ProjectFieldValue } from '../project-field/project-field.ts'
 import type { TaskMoveIntent } from '../task/task.ts'
@@ -62,4 +63,44 @@ export function planDraftConversion(item: StoredProjectItem | undefined, issueId
     ...(item.fieldValues && { fieldValues: item.fieldValues }),
   }
   return { kind: 'convert', title: item.title, body: item.body, next } as const
+}
+
+export type DraftRevision = { expectedVersion: number } & (
+  | { action: 'edit'; title: string; body: string }
+  | { action: 'delete' }
+)
+
+/** A deleted draft cannot be recreated, converted or edited. Its last deletion may be retried. */
+export function reviseDraft(item: StoredProjectItem | undefined, command: DraftRevision) {
+  if (item?.kind !== 'draft') return
+  const version = item.contentVersion ?? 0
+  if (item.deleted)
+    return command.action === 'delete' && version === command.expectedVersion + 1 ? item : undefined
+  if (command.action === 'edit') {
+    if (draftTitle(command.title) !== command.title || command.body.length > 8192) return
+    const same = item.title === command.title && (item.body ?? '') === command.body
+    if (version === command.expectedVersion + 1 && same) return item
+    if (version !== command.expectedVersion || !canAdvanceVersion(version)) return
+    if (same) return item
+    return { ...item, title: command.title, body: command.body, contentVersion: version + 1 }
+  }
+  if (version !== command.expectedVersion || !canAdvanceVersion(version)) return
+  return { kind: 'draft', title: '', deleted: true, contentVersion: version + 1 } as const
+}
+
+/** Only the initial built-in Done identity completes a planning item. */
+export function itemDone(status: ProjectFieldDefinition | undefined, item: StoredProjectItem) {
+  return (
+    status?.role === 'status' &&
+    !status.retired &&
+    status.options.some((option) => option.id === 'done') &&
+    item.fieldValues?.some((value) => value.fieldId === 'status' && value.value === 'done')
+  )
+}
+
+/** Deleted drafts lose their identity for membership operations but retain a durable tombstone. */
+export function retainedItem(
+  item: StoredProjectItem | undefined,
+): item is StoredProjectItem & { deleted?: never } {
+  return !!item && !(item.kind === 'draft' && item.deleted)
 }

@@ -11,3 +11,14 @@ export async function setProjectVisibility(
     ? ({ status: 'ok' } as const)
     : ({ status: 'conflict' } as const)
 }
+
+/** Match the authenticated personal owner or resolve the named organization. */
+export async function setProjectVisibilityForActor(
+  subject: string,
+  input: VisibilityChange,
+  resolve: (subject: string, organizationId?: string) => Promise<{ version?: number } | undefined>,
+  write: SetVisibility,
+) {
+  const owner = await resolve(subject, input.ownerId === subject ? undefined : input.ownerId)
+  return setProjectVisibility(subject, input, owner, write)
+}

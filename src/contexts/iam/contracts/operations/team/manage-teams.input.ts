@@ -42,3 +42,14 @@ export function parseManageTeamsInput(value: unknown): TeamCommand {
     parentTeamId: data.parentTeamId === undefined ? undefined : teamId(data.parentTeamId),
   }
 }
+
+/** Legacy direct calls still pass unparsed team edits. Other intents have been parsed at ingress. */
+export function validatedTeamCommand(input: TeamCommand) {
+  if (input.action !== 'create' && input.action !== 'delete' && input.action !== 'rename')
+    return input
+  try {
+    return parseManageTeamsInput(input)
+  } catch {
+    return undefined
+  }
+}

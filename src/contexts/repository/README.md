@@ -2,6 +2,8 @@
 
 ## 路徑責任總覽
 
+[管理與移除](application/commands/repository/manage-repository.ts) · [Issue 協調](application/commands/issue/manage-issue.ts) · [預約](application/commands/actions/appointment.ts) · [協作事件](application/event-handlers/inbox/receive-collaboration.ts) · [私訊重驗](application/event-handlers/delivery/private-activity.ts)
+
 Repository 保有庫及協作事實、角色指派與來源結果；人力配對由 Resource.Human 決策，關係規則取自 IAM 的 Relationship。Content 指本域的公告、群聊、已確認事項及摘要模組，檔案與知識條目由 Resource.Information 維護。
 
 <a id="diagram-overview"></a>

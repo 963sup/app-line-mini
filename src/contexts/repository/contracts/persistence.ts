@@ -34,6 +34,15 @@ export {
   contributionPeriod,
 } from '../domain/contribution/period.ts'
 export {
+  answerPublication,
+  compareCategories,
+  compareDiscussionComments,
+  compareDiscussions,
+  discussionAccess,
+  discussionOpening,
+  sameDiscussionCategory,
+  sameDiscussionComment,
+  sameDiscussionOpening,
   canPostDiscussionComment,
   canReactToDiscussionComment,
   changeDiscussion,
@@ -176,3 +185,56 @@ export type { Conversation } from '../domain/conversation/conversation.ts'
 export { awaitingEvidence } from '../domain/conversation/conversation.ts'
 export type { CalendarEntryStore } from '../application/ports/out/calendar-entry-store.ts'
 export type { CalendarEntry } from '../domain/confirmed-item/calendar-entry.ts'
+
+export {
+  changeRepositoryPublication,
+  nextGovernanceVersion,
+  matchesRepositoryCreation,
+  matchesRepositoryMove,
+  transferRepositoryOwnership,
+} from '../domain/repository/governance.ts'
+
+export {
+  acceptsRepositoryScope,
+  changeDirectGrant,
+  changeRepositoryTeamGrant,
+  repositoryTeamChange,
+} from '../domain/repository/grants.ts'
+
+export { conversationWriteState } from '../domain/conversation/conversation.ts'
+export {
+  activityWindow,
+  compareRepositoryActivity,
+  compareStarredRepositories,
+  rankPopularRepositories,
+} from '../domain/repository/star.ts'
+export { mayWriteWiki, sameWikiRevision, sameWikiRename } from '../domain/wiki/wiki.ts'
+
+export {
+  canListRepository,
+  compareRepositoryNames,
+  repositoryCollaborators,
+  repositoryDisclosure,
+} from '../domain/repository/directory.ts'
+
+export {
+  acceptIssueChange,
+  canChangeIssue,
+  matchesIssueTarget,
+  releaseIssueAssignments,
+  planIssueChange,
+} from '../domain/issue/work-state.ts'
+
+export { matchesSnapshotTrigger } from '../domain/actions/automations.ts'
+
+export {
+  issueCommentAccess,
+  issueCommentActivity,
+  issueCreatedEvent,
+  issueCreationAccess,
+  issueCreationIdentity,
+  planIssueComment,
+  planIssueCreation,
+  resolveIssueCreationBlock,
+} from '../domain/issue/publication.ts'
+export { conversationMessageLimit } from '../domain/conversation/conversation.ts'

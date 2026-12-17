@@ -12,7 +12,7 @@
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 群組簽到簽退        | 重驗組織、歸屬世代及活動權限，依事件去重。                                                                                 | [群組打卡](../resource/application/commands/human/group-check-in.ts) · [授權](../resource/application/queries/human/authorize-bound-check-in.ts)                   | [接線](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts) · [驗收](../../../tests/integration/line-group-interaction.test.ts) |
 | 容器、可見性與移轉  | 操作者同時管理來源與目的 Owner，交易重驗歸屬與版本。移轉保留資源身分，撤銷舊授權。                                         | [transfer-repository](application/commands/repository/transfer-repository.ts) · [契約](contracts/operations/repository/transfer-repository.contract.ts)            | [接線](../../bootstrap/dependencies/repository/firestore/repository.server.ts) · [驗收](tests/integration/repository/transfer-repository.test.ts)      |
-| 庫授權              | 管理者按版本調整庫的直接或團隊授權，inspect 可讀範圍須與異動授權一致。                                                     | [授權政策用例](application/commands/access/access-policy.ts) · [契約](contracts/operations/access/manage-access.input.ts)                                          | [接線](../../bootstrap/dependencies/repository/firestore/access.server.ts) · [驗收](../../../tests/integration/repository-named-access.test.ts)        |
+| 庫授權              | 管理者按版本調整直接或團隊授權，inspect 與異動範圍一致。IAM 核銷沿用邀請人與來源版本，未指定角色時只授予摘要讀權。         | [授權政策用例](application/commands/access/access-policy.ts) · [契約](contracts/operations/access/manage-access.input.ts)                                          | [接線](../../bootstrap/dependencies/repository/firestore/access.server.ts) · [驗收](../../../tests/integration/repository-named-access.test.ts)        |
 | Issue、留言與事件   | 具來源資格者依庫內編號操作；建立／留言依 requestId，狀態命令依 expectedVersion，只有已成立的指派或關閉觸發相應訂閱。       | [manage-issue](application/commands/issue/manage-issue.ts) · [契約](application/ports/out/issue/manage-issue.ts)                                                   | [接線](../../bootstrap/dependencies/repository/firestore/issue.server.ts) · [驗收](../../../tests/integration/issue-achievement.test.ts)               |
 | 工作依賴與證據      | 管理者檢查關係兩端及圖中循環，證據須定位有效同庫 File Revision，連結不複製內容。                                           | [manage-issue-relations](application/commands/issue-relation-graph/manage-issue-relations.ts) · [契約](contracts/operations/issue/manage-issue-relations.input.ts) | [接線](../../bootstrap/dependencies/repository/firestore/relations.server.ts) · [驗收](tests/integration/issue/manage-issue-relations.test.ts)         |
 | 分類與期限          | 具權限的庫管理者維護庫內標籤與里程碑。指派前查目標歸屬；過期版本不得覆寫。                                                 | [manage-milestones](application/commands/milestone/manage-milestones.ts) · [契約](contracts/operations/milestone/manage-milestones.input.ts)                       | [接線](../../bootstrap/dependencies/repository/firestore/classifications.server.ts) · [驗收](tests/integration/milestone/manage-milestones.test.ts)    |
@@ -44,6 +44,8 @@
 
 有 required subject 的討論、分類、Wiki 及 Issue 證據入口共用[來源作用域接線](../../bootstrap/operations/repository/access.server.ts)，由可信 Actor 解析庫 ID、Owner、資格版本及歸屬世代；具名用例仍決定動作，Adapter 在來源交易重驗。Issue 證據以同一觀測世代寫入，避免移轉後又回到原 Owner 時接受舊意圖。[驗收](tests/integration/issue/manage-issue-evidence.test.ts)
 
+[本人通知](application/event-handlers/delivery/private-activity.ts)先驗證事件與私訊意圖，派送前以同一份快照重查來源、原收件人及同意時間，再檢查有效帳號及 Bot。[預約](application/commands/actions/appointment.ts)使用同次 Scope 呼叫 Project。明確拒絕寫入終態，未知結果回滾並保留待處理紀錄。
+
 Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交易定位；證據及關係按該 Issue ID 縮小查詢，不再把完整 Issue 清單傳至 Bootstrap 過濾。清單投影、歷史、跨庫關係及來源讀權維持原契約。[交易驗收](../../../tests/integration/repository-lifecycle.test.ts) · [正式入口](../../../tests/e2e/repository-issues.spec.ts)
 
 ## 對應的讀取與修改入口
@@ -60,9 +62,13 @@ Issue detail 依當前 Owner、Repository ID 及庫內編號在來源讀取交�
 
 [來源協作契約](../../bootstrap/operations/repository/collaboration.server.ts)提供具授權 Repository 快照、固定 File Revision、來源 Issue 結果及建立能力。渠道範圍查詢提供來源事實，由各消費者決定相應資格。
 
+討論、標籤、里程碑、Wiki 與 Issue 證據共用[庫範圍查詢](application/queries/repository/read-operation-scope.ts)。身分不符即拒絕，沒有讀權與不存在同樣回傳 `not-found`。成功後才綁定讀寫能力，交易仍須重驗角色與歸屬世代。Issue 連結與解除證據都在該次交易由 [Resource.Information](../resource/application/queries/information/resolve-reference.ts)核對固定版次、檔案與庫。
+
 角色欄位依 [IAM 角色契約](../iam/contracts/index.ts) 驗證。Repository 的[角色接點](contracts/repository-role.ts)供授權輸入與寫入 Port 共用，角色指派與庫版本仍由 Repository 提交。
 
 來源查詢與授權由 Bootstrap 在綁定交易中組裝。 [群組綁定契約](../../../docs/design/line/group/interaction.md)
+
+[管理命令](application/commands/repository/manage-repository.ts)依[消費端能力](application/ports/out/repository/manage-repository.ts)驗證操作目標、取得 IAM 的當前寫入資格及版本。更名、封存、解除封存與刪除要求 Owner。刪庫遇保留的檔案、公告或財務事實即停止。在同一交易嘗試讀完全部依賴後，才解除專案連結與訂閱。[目錄](application/queries/repository/list-repositories.ts)在帳戶入口不可用時仍查單庫直接授權，不得據此建立新庫。
 
 地址與描述更新經 [Repository 用例](application/commands/repository/update-repository-metadata.ts) 判定。請求指定的 Owner 必須與來源一致，操作者須具 Maintain 資格。封存或交易條件失效回傳衝突。新設定表單固定 governanceVersion；寫入交易核對 expectedVersion 與當前權限。既有未帶版本客戶端維持相容。[Bootstrap 接線](../../bootstrap/operations/repository/repository/manage-repository.server.ts) · [驗收](../../../tests/integration/repository-named-access.test.ts)
 
@@ -109,7 +115,7 @@ Inbox、未讀篩選與 Dashboard 使用同一讀取操作。讀取、計數及�
 
 [Issue 新提及](application/event-handlers/inbox/receive-issue-mention.ts) 透過 [Port](application/ports/out/inbox/issue-mention.ts) 重查每位接收者來源讀權，批次先讀後寫；Thread 效果與消費確認同筆提交。 [驗收](../../../tests/integration/issue-edit-notification.test.ts)
 
-Issue 與 Discussion 分別核對來源歸屬，Discussion 另排除已撤回的公告。兩者共用[留言參與者分頁](../../infrastructure/persistence/repository/firestore/comment-participants.server.ts)。只取事件發生時已存在且協作版本早於事件的留言，缺少版本的舊留言以時間判定。游標依掃描的最後一筆推進，即使整頁沒有符合的作者也要接續。
+[Discussion 提交](application/commands/discussion/manage-discussions.ts)與交易內的資格查核使用[同一角色規則](domain/discussion/discussion.ts)。Issue 與 Discussion 分別核對來源歸屬，Discussion 另排除已撤回的公告。兩者共用[留言參與者分頁](../../infrastructure/persistence/repository/firestore/comment-participants.server.ts)。只取事件發生時已存在且協作版本早於事件的留言，缺少版本的舊留言以時間判定。游標依掃描的最後一筆推進，即使整頁沒有符合的作者也要接續。
 
 [協作消費](application/event-handlers/inbox/receive-collaboration.ts) 透過 [Port](application/ports/out/inbox/collaboration.ts) 分頁查取來源參與、訂閱及 Watch 候選，核對來源讀權後在同筆交易更新 Thread 與待投遞游標。[Watch 用例](application/commands/subscription/manage-watch.ts) 依政策及原有訂閱關係寫入。[交易驗收](../../../tests/integration/repository-collaboration-notifications.test.ts)
 

@@ -101,7 +101,7 @@ flowchart TD
 
 **服務端接線與資料存取**
 
-組裝根選擇實作。服務端 Adapter 依賴公開的 Port 與資料契約。傳輸工具負責讀取受限大小的請求及處理上游回應。
+組裝根選擇實作。具名操作由來源用例協調。服務端 Adapter 依賴公開的 Port 與資料契約，持久化端可在交易內對最新事實套用來源公開的純規則。傳輸工具負責讀取受限大小的請求及處理上游回應。
 
 <a id="diagram-04"></a>
 
@@ -172,7 +172,7 @@ flowchart TD
 
 - **節點與執行環境**。Start 和 Server 由框架掛載，外部套件與產生的語系檔不列入此圖。平台整合節點收錄整合目錄中未以 `.browser.ts` 或 `.server.ts` 結尾的模組，例如 LINE 分享與 Rich Menu 格式。檔名與分組不代表瀏覽器可用。架構檢查從瀏覽器入口與服務端模組分別追蹤執行期匯入，禁止透過共用模組間接載入另一端的實作。瀏覽器追蹤在框架轉換的 RPC 入口停止。
 - **網址與程式碼**。頁面路由由 `app/pages` 與 `app/layouts` 宣告。路由樹掛載共用根、頁面、版型與 HTTP 路由。RPC 由框架轉為遠端呼叫，不掛入頁面路由樹。
-- **畫面與操作**。Widget 組合畫面，Workflow 協調跨能力步驟，兩者皆由 Feature 存取來源。以工序模板為例，Feature 提交檔案，RPC 驗證上傳，Bootstrap 比對登入主體並接入辨識服務，Repository 驗證候選格式。辨識不會寫入個人模板庫。
+- **畫面與操作**。Widget 組合畫面，Workflow 協調跨能力步驟，兩者皆由 Feature 存取來源。以工序模板為例，Feature 提交檔案，RPC 驗證上傳，Bootstrap 綁定主體與辨識服務，Resource 協調檔案擷取，技術 Adapter 驗證候選格式。辨識不會寫入個人模板庫。
 - **匯入與請求**。Feature 可匯入具名 Server Function，也可依已發布的 HTTP 契約送請求。例如[公告操作](../../src/app/features/content/announcement/operation.ts)匯入輸入輸出契約，以 `fetch` 呼叫網址，沒有匯入 HTTP Handler。
 - **契約與實作**。Bootstrap 同時看得見用例和 Adapter，負責接線。用例執行時可呼叫注入的 Adapter，原始碼仍只依賴所需的 Port。總圖將用例入口獨立列出，其餘公開契約合併表示。
 
@@ -213,7 +213,7 @@ flowchart TD
 | [共用根](../../src/routes/__root.tsx)                | 具名 Page、Layout、Feature、shadcn、樣式、語系與客戶端契約                                                                  | 僅接框架殼層，不承擔傳輸處理                                                                                                          |
 | [App](../../src/app/README.md)                       | 依[UI 職責矩陣](#職責與驗收矩陣)組合畫面。Feature 可用客戶端契約、具名 RPC、已採用的瀏覽器安全傳輸契約與 Browser Adapter    | 禁止匯入 `routes/api`、Bootstrap、特權設定或服務端實作。父路由 Loader 例外限指定查詢                                                  |
 | [RPC 與 HTTP](../../src/routes/README.md)            | Bootstrap 身分入口與具名操作、來源操作契約、必要的客戶端映射、Core、HTTP 機制與傳輸所需的具名設定或平台介面                 | 負責驗證、映射、呼叫具名操作與回應。模型服務由 Bootstrap 接入，傳輸不得直接匯入 OpenAI Adapter。不可依賴 App 或以傳輸分支定義業務政策 |
-| [Bootstrap](../../src/bootstrap/README.md)           | Context 公開用例、Port 及必要契約，Infrastructure 服務端入口、Core 與具名設定                                               | 服務端只組裝。交易僅傳 TransactionScope，含回呼。不解包、讀寫資料或裁定業務權限                                                       |
+| [Bootstrap](../../src/bootstrap/README.md)           | Context 公開用例、Port、Adapter、Infrastructure 服務端入口、Core 與具名設定                                                 | 只注入來源能力與當次 Scope。禁止直接執行 Domain、分派業務結果或透過回呼解包交易                                                       |
 | [Contexts](../../src/contexts/README.md)             | 本域構件、Core 與逐一登記的其他 Context 公開契約                                                                            | 禁止反向依賴 App、Routes、Bootstrap、Infrastructure、環境、框架或平台 SDK                                                             |
 | [Adapters](../../src/adapters/README.md)             | 同方向模組、Core 與允許的 Context 公開契約。Routes 可使用 in，Bootstrap 可組裝兩側                                          | 禁止跨方向、直接依賴來源用例實作、Infrastructure 或平台 SDK。入站不可引用持久化契約。現行平台入口保留至各能力完成遷移                 |
 | [Infrastructure](../../src/infrastructure/README.md) | Context 公開 Port、資料與事件契約，Core、對應環境與必要的技術模組                                                           | 執行器管理交易生命週期，持久化 Adapter 解包。不匯入來源用例入口、Bootstrap、Routes 或 App，不代替來源決策                             |
@@ -421,7 +421,8 @@ Router 持有網址與搜尋參數。來源持有提交結果，Query 依身分�
 
 ```mermaid
 flowchart TD
-    B["Bootstrap 解析身分並綁定可信主體"] --> S{"會話、來源授權與狀態檢查通過？"}
+    A["入站 Adapter 驗證身分證據"] --> B["Bootstrap 注入 Principal 與來源能力"]
+    B --> S{"來源用例核對主體、權限與狀態"}
     S -->|否| R["拒絕，不寫入異動或成功事件"]
     S -->|Query 通過| Q["限定可揭露的結果與涵蓋範圍"]
     S -->|Command 通過| C{"提交前重驗資格與版本"}

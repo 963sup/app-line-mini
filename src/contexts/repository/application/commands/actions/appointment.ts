@@ -1,3 +1,5 @@
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
 import {
   appointmentDecision,
   sameAppointmentIntent,
@@ -105,4 +107,114 @@ export async function executeAppointment(
     finishedAt: now,
     result,
   })
+}
+
+type AppointmentSources = {
+  work: UnitOfWork
+  store: (scope: TransactionScope) => AppointmentStore
+  repository: (
+    scope: TransactionScope,
+    id: string,
+    subject: string,
+  ) => Promise<
+    | {
+        ownerId: string
+        ownerGeneration: number
+        archived: boolean
+        ownerAccess?: { canManage: boolean }
+      }
+    | undefined
+  >
+  taskAccess: (current: {
+    canManage: boolean
+    archived: boolean
+  }) => Pick<Access, 'canRead' | 'canWrite'>
+}
+async function appointmentAccess(
+  sources: AppointmentSources,
+  scope: TransactionScope,
+  subject: string,
+  ownerId: string,
+  repositoryId: string,
+) {
+  const source = await sources.repository(scope, repositoryId, subject)
+  if (!source || source.ownerId !== ownerId) return
+  return {
+    ...sources.taskAccess({
+      canManage: source.ownerAccess?.canManage === true,
+      archived: source.archived,
+    }),
+    ownerGeneration: source.ownerGeneration,
+  }
+}
+
+export function operateAppointment(
+  subject: string,
+  input: Intent,
+  now: number,
+  sources: AppointmentSources,
+) {
+  if (subject !== input.subject) return { status: 'forbidden' } as const
+  return sources.work.run(async (scope) =>
+    manageAppointment(
+      subject,
+      input,
+      await appointmentAccess(sources, scope, subject, input.ownerId, input.repositoryId),
+      sources.store(scope),
+      now,
+    ),
+  )
+}
+
+/** Each retry re-reads owner generation and current write authority before creating the task.
+ * Confirmed rejections are terminal. A thrown failure aborts both writes and remains due. */
+export async function runDueAppointments(
+  now: number,
+  sources: AppointmentSources & {
+    due: (now: number) => Promise<ReadonlyArray<string>>
+    enabled: (subject: string) => Promise<boolean>
+    createTask: (
+      scope: TransactionScope,
+      input: Scope & { action: 'create'; id: string; title: string; date: null },
+    ) => Promise<NonNullable<Appointment['result']>>
+    failure: (id: string, error: unknown) => void
+  },
+) {
+  const ids = await sources.due(now)
+  let failed = 0
+  for (const id of ids) {
+    try {
+      await sources.work.run(async (scope) => {
+        const store = sources.store(scope)
+        const record = await store.read(id)
+        if (!record || record.status !== 'pending' || record.scheduledAt > now) return
+        const current = await appointmentAccess(
+          sources,
+          scope,
+          record.subject,
+          record.ownerId,
+          record.repositoryId,
+        )
+        const allowed =
+          !!current?.canWrite &&
+          current.ownerGeneration === record.ownerGeneration &&
+          (await sources.enabled(record.subject))
+        await executeAppointment(record, now, allowed, store, () =>
+          sources.createTask(scope, {
+            subject: record.subject,
+            ownerId: record.ownerId,
+            repositoryId: record.repositoryId,
+            action: 'create',
+            id: record.id,
+            title: record.title,
+            date: null,
+          }),
+        )
+      })
+    } catch (error) {
+      sources.failure(id, error)
+      failed++
+    }
+  }
+  return failed
 }

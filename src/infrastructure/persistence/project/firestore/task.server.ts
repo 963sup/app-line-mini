@@ -1,3 +1,4 @@
+import { activeTask } from '../../../../contexts/project/contracts/persistence.ts'
 import type { ToolLocation } from '../../firestore/repository-record.server.ts'
 import { matchesNativeKey, readToolValue } from '../../firestore/repository-record.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
@@ -82,9 +83,7 @@ export async function listUserTasks(
   const base = db.collection('projectTasks').where('userId', '==', ownerId)
   const page = await documentIdPage(tx, base, cursor)
   return {
-    records: page.documents
-      .map((doc) => doc.data().value as ProjectTask)
-      .filter((task) => task.deletedAt === undefined && !task.movedTo),
+    records: page.documents.map((doc) => doc.data().value as ProjectTask).filter(activeTask),
     nextCursor: page.nextCursor,
   }
 }

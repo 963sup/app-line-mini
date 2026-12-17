@@ -8,12 +8,11 @@ type Sources = Omit<Parameters<typeof listDirectoryPage>[1], 'scan'> &
   Parameters<typeof scanProjects>[2]
 
 export function listGlobalResources(input: ResourcePageInput, sources: Sources) {
-  const { kind } = input
   return listDirectoryPage(input, {
     ...sources,
-    scan: (window) =>
-      kind === 'project'
-        ? scanProjects(input.subject, window, sources)
-        : scanRepositoryResources({ ...input, kind }, window, sources),
+    scan: {
+      projects: (window) => scanProjects(input.subject, window, sources),
+      repository: (kind, window) => scanRepositoryResources({ ...input, kind }, window, sources),
+    },
   })
 }

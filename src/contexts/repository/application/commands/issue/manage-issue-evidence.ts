@@ -9,5 +9,8 @@ export async function manageIssueEvidence(
   write: WriteEvidenceReference,
 ) {
   if (!canManage) return { status: 'forbidden' } as const
-  return (await write(intent)) ? ({ status: 'ok' } as const) : ({ status: 'conflict' } as const)
+  const { action, issueId, fileId, revisionId } = intent
+  return (await write({ action, issueId, fileId, revisionId }))
+    ? ({ status: 'ok' } as const)
+    : ({ status: 'conflict' } as const)
 }

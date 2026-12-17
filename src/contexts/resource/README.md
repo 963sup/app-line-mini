@@ -17,12 +17,12 @@ flowchart TD
 
 已提供 [Human 作業參與用例](domain/human/model.md)，[Physical 清冊](domain/physical/model.md#物品與異動)已有內部交易骨架，[設備預約](domain/physical/model.md#排他預約判定)仍為候選。[Information](ports.md#資訊來源)已接入 Content.File 清冊及 Issue 證據寫入。[Financial](ports.md#財務純契約)統一預算、撥配、支出、核銷及收據模型與具名用例；Information 統一檔案、版次、擷取與知識狀態轉移及用例。Finance 與 Points 的契約、模型、用例及集合所有權已歸 Resource，既有 Operation ID、集合名稱、資料路徑及交易接線維持相容。從[章程](CONTEXT.md)確認四類資源與來源邊界，再查[詞彙](language.md)、[模型](model.md)及[契約與驗收](ports.md)。
 
-| 要回答的問題 | 文件 |
-| --- | --- |
-| 誰需要哪些能力，已交付到哪裡？ | [PRD · 產品需求](PRD.md) |
-| 誰調用誰，交易與資料由誰負責？ | [ARCHITECTURE · 架構與邊界](#architecture) |
-| 為何分開建模，如何識別與保存資料？ | [DESIGN · 領域與資料設計](DESIGN.md) |
-| 輸入、結果、失敗與驗收條件為何？ | [SPEC · 行為規格](#spec) |
+| 要回答的問題                       | 文件                                       |
+| ---------------------------------- | ------------------------------------------ |
+| 誰需要哪些能力，已交付到哪裡？     | [PRD · 產品需求](PRD.md)                   |
+| 誰調用誰，交易與資料由誰負責？     | [ARCHITECTURE · 架構與邊界](#architecture) |
+| 為何分開建模，如何識別與保存資料？ | [DESIGN · 領域與資料設計](DESIGN.md)       |
+| 輸入、結果、失敗與驗收條件為何？   | [SPEC · 行為規格](#spec)                   |
 
 <a id="architecture"></a>
 
@@ -44,13 +44,13 @@ flowchart TD
 
 ### 現行結構
 
-| 修改目的 | 來源與責任 |
-| --- | --- |
-| 保持既有客戶端相容 | [Repository Activity](../repository/contracts/operations/activity/repository-activity.contract.ts)保留操作 ID，使用 [Resource Schema](contracts/participation-schemas.ts) |
-| 接入可信身分及來源權限 | Bootstrap 組合 [MINI App](../../bootstrap/operations/repository/activity.server.ts) 與 [LINE](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts)。Account 提供身分與群組綁定，Repository 提供當前庫權限、歸屬及設定 |
-| 判定規則 | [Human Domain](domain/human/)處理參與資格、有效場次、圍籬及意圖比對。判定不依賴 Firestore |
-| 協調命令與查詢 | [Application 入口](contracts/application.ts)組合[命令](application/commands/human/)與[查詢](application/queries/human/)，透過[讀寫介面](application/ports/out/human/participation.ts)取得同一交易內的事實 |
-| 保存及發布 | [Activity Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts)映射既有集合，透過 Repository Event Bus 提交活動事件。[群組收據](../../infrastructure/persistence/repository/firestore/group-check-in.server.ts)保存互動結果 |
+| 修改目的               | 來源與責任                                                                                                                                                                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 保持既有客戶端相容     | [Repository Activity](../repository/contracts/operations/activity/repository-activity.contract.ts)保留操作 ID，使用 [Resource Schema](contracts/participation-schemas.ts)                                                                                |
+| 接入可信身分及來源權限 | Bootstrap 組合 [MINI App](../../bootstrap/operations/repository/activity.server.ts) 與 [LINE](../../bootstrap/operations/line-messaging/line-group-interaction.server.ts)。Account 提供身分與群組綁定，Repository 提供當前庫權限、歸屬及設定             |
+| 判定規則               | [Human Domain](domain/human/)處理參與資格、有效場次、圍籬及意圖比對。判定不依賴 Firestore                                                                                                                                                                |
+| 協調命令與查詢         | [Human 參與操作](application/commands/human/operate-participation.ts)區分快照與寫入，每次嘗試透過[讀寫介面](application/ports/out/human/participation.ts)重驗授權。提交後才派送新事件                                                                    |
+| 保存及發布             | [Activity Adapter](../../infrastructure/persistence/repository/firestore/activity.server.ts)映射既有集合，透過 Repository Event Bus 提交活動事件。[群組收據](../../infrastructure/persistence/repository/firestore/group-check-in.server.ts)保存互動結果 |
 
 ### 交易與事件
 
@@ -72,7 +72,7 @@ flowchart TD
 
 ### 資料權威
 
-[Resource 集合清冊](firestore-collections.json)登記了移動、休息、補卡及請假的 humanParticipation。新操作由 [Repository.Action](../../bootstrap/operations/repository/actions/human-action.server.ts)與 Activity 共用[來源授權](../../bootstrap/operations/resource/human/access.server.ts)，在同一交易內重驗資格。[人力用例](application/commands/human/manage-human.ts)協調讀寫，請假與補卡共用[審核及撤回規則](domain/human/request-review.ts)。Human 決定參與轉移，全域 activeCheckIns 指標由 Resource 持有；既有 Activity 的觀測資料與事件仍沿用 [Repository 清冊](../repository/firestore-collections.json)及原交易。此分工不授予其他 Context 直接讀寫集合的權限。識別、世代與歷史保留見[資料設計](DESIGN.md#現行參與資料)。
+[Resource 集合清冊](firestore-collections.json)登記了移動、休息、補卡及請假的 humanParticipation。新操作由 [Repository.Action](../../bootstrap/operations/repository/actions/human-action.server.ts)與 Activity 共用[來源授權](application/queries/human/eligible-participation.ts)，在同一交易內重驗資格。[人力用例](application/commands/human/manage-human.ts)協調讀寫，請假與補卡共用[審核及撤回規則](domain/human/request-review.ts)。Human 決定參與轉移，全域 activeCheckIns 指標由 Resource 持有；既有 Activity 的觀測資料與事件仍沿用 [Repository 清冊](../repository/firestore-collections.json)及原交易。此分工不授予其他 Context 直接讀寫集合的權限。識別、世代與歷史保留見[資料設計](DESIGN.md#現行參與資料)。
 
 <a id="spec"></a>
 
@@ -84,12 +84,12 @@ flowchart TD
 
 以下以 `repository.activity.` 為共同前綴。欄位型別與格式以[公開操作](../repository/contracts/operations/activity/repository-activity.contract.ts)及[輸入輸出驗證](contracts/participation-schemas.ts)為準。本人由可信身分取得，操作範圍包含 `ownerId` 與 `repositoryId`。
 
-| 操作 | 輸入重點 | 成功後可觀察結果 |
-| --- | --- | --- |
-| `checkIn` | `requestId`，可帶預期 Owner 世代與定位 | 回傳 `ok`。重讀可見新場次及本人有效指標 |
-| `checkOut` | 同上，MINI App 須指定 `sessionId` | 回傳 `ok`。原場次具有簽退時間，原配對解除 |
-| `list` | 可選人員、起訖時間、場次識別 | 回傳封存狀態、世代、管理資格、本人當前場次、跨庫提示及可見明細 |
-| `participation` | 可選人員與起訖時間 | 回傳去重排序的人員清單及每日簽到次數 |
+| 操作            | 輸入重點                               | 成功後可觀察結果                                               |
+| --------------- | -------------------------------------- | -------------------------------------------------------------- |
+| `checkIn`       | `requestId`，可帶預期 Owner 世代與定位 | 回傳 `ok`。重讀可見新場次及本人有效指標                        |
+| `checkOut`      | 同上，MINI App 須指定 `sessionId`      | 回傳 `ok`。原場次具有簽退時間，原配對解除                      |
+| `list`          | 可選人員、起訖時間、場次識別           | 回傳封存狀態、世代、管理資格、本人當前場次、跨庫提示及可見明細 |
+| `participation` | 可選人員與起訖時間                     | 回傳去重排序的人員清單及每日簽到次數                           |
 
 [LINE 群組命令](application/commands/human/group-check-in.ts)另依綁定與事件時間解析，群組簽退使用 `requestedAt`。目標未綁定、未啟用、無權或多個合格目標分別回傳 `unbound`、`disabled`、`forbidden`、`ambiguous`。未識別本人時回傳 `unauthenticated`。
 
@@ -97,18 +97,18 @@ flowchart TD
 
 前置條件與提交順序見[參與契約](ports.md#human-參與配對)。以下各列在其他條件成立時驗收。
 
-| 情境 | 預期結果 |
-| --- | --- |
-| 只有庫摘要或外部協作者讀權，未具本人或成員資格 | `forbidden`。不得查閱場次或打卡 |
-| 指定的預期世代與當前不同 | `conflict`，不可用舊收據跨世代重送 |
-| 已成功且授權仍有效，同一請求與意圖重送 | 沿用成功結果，即使庫已封存。場次與事件不重複 |
-| 新式收據同鍵但意圖指紋不同 | `conflict`。舊式收據按既有動作、指定場次與世代比對 |
-| 封存後發起新異動 | `conflict`。不補造簽退 |
-| 同一人跨庫同時簽到，兩庫均持續有效 | 最多一筆成立。另一筆 `conflict`，重讀僅一個有效指標 |
-| 未簽到、在其他庫簽退、指定場次不符或指標損壞 | `conflict`。無新增成功事實 |
-| 群組簽退請求早於當次簽到 | `conflict`。相同時間可配對，簽退時間不早於簽到 |
-| 原來源失效後在合格庫重新簽到 | 可替換指標。舊場次及原歸屬保持不變 |
-| 提交中途失敗 | 同筆交易全部回滾。結果不明時沿用原請求識別重試，重驗資格及收據 |
+| 情境                                           | 預期結果                                                       |
+| ---------------------------------------------- | -------------------------------------------------------------- |
+| 只有庫摘要或外部協作者讀權，未具本人或成員資格 | `forbidden`。不得查閱場次或打卡                                |
+| 指定的預期世代與當前不同                       | `conflict`，不可用舊收據跨世代重送                             |
+| 已成功且授權仍有效，同一請求與意圖重送         | 沿用成功結果，即使庫已封存。場次與事件不重複                   |
+| 新式收據同鍵但意圖指紋不同                     | `conflict`。舊式收據按既有動作、指定場次與世代比對             |
+| 封存後發起新異動                               | `conflict`。不補造簽退                                         |
+| 同一人跨庫同時簽到，兩庫均持續有效             | 最多一筆成立。另一筆 `conflict`，重讀僅一個有效指標            |
+| 未簽到、在其他庫簽退、指定場次不符或指標損壞   | `conflict`。無新增成功事實                                     |
+| 群組簽退請求早於當次簽到                       | `conflict`。相同時間可配對，簽退時間不早於簽到                 |
+| 原來源失效後在合格庫重新簽到                   | 可替換指標。舊場次及原歸屬保持不變                             |
+| 提交中途失敗                                   | 同筆交易全部回滾。結果不明時沿用原請求識別重試，重驗資格及收據 |
 
 業務拒絕不寫入成功場次、成功收據或活動事件。群組可另記拒絕及回覆。有效配對的完整判定見[配對設計](DESIGN.md#有效配對)。
 
@@ -116,12 +116,12 @@ flowchart TD
 
 未設定半徑時略過圍籬。啟用時，令 `r` 為半徑、`d` 為距離、`a` 為精度，單位皆為公尺，依序套用[圍籬規則](domain/human/check-geofence.ts)。
 
-| 條件 | 結果 |
-| --- | --- |
-| 無法取得距離 | `location-required` |
-| `d − a > r` | `outside-geofence` |
-| `d + a > r` | `location-inaccurate` |
-| `d + a ≤ r` | 繼續配對判定 |
+| 條件         | 結果                  |
+| ------------ | --------------------- |
+| 無法取得距離 | `location-required`   |
+| `d − a > r`  | `outside-geofence`    |
+| `d + a > r`  | `location-inaccurate` |
+| `d + a ≤ r`  | 繼續配對判定          |
 
 ### 查詢驗收
 
@@ -132,12 +132,12 @@ flowchart TD
 
 ### 候選能力驗收門檻
 
-| 類別 | 啟用前應能證明 | 尚待決定 |
-| --- | --- | --- |
-| 人力配置 | 指派與實際參與可分別追查，未簽到也能辨識原配置 | 排班來源、跨作業衝突、請假對配置的影響 |
-| 新增財務預留 | 同一支用重送不重複消耗，拒絕時不留下部分扣款 | 預留與釋放時點，沿用[既有容量與交易邊界](#spec-財務容量與交易證據) |
-| 實體設備 | 依[設備驗收表](ports.md#設備預約候選契約)驗證排他競爭、重送與對帳 | 時段端點、取消、維護期間及授權政策 |
-| 資訊引用 | 更新文件不改寫固定版次，撤權後引用無法繞過來源讀權 | 版本保存、撤回及可披露欄位 |
+| 類別         | 啟用前應能證明                                                    | 尚待決定                                                           |
+| ------------ | ----------------------------------------------------------------- | ------------------------------------------------------------------ |
+| 人力配置     | 指派與實際參與可分別追查，未簽到也能辨識原配置                    | 排班來源、跨作業衝突、請假對配置的影響                             |
+| 新增財務預留 | 同一支用重送不重複消耗，拒絕時不留下部分扣款                      | 預留與釋放時點，沿用[既有容量與交易邊界](#spec-財務容量與交易證據) |
+| 實體設備     | 依[設備驗收表](ports.md#設備預約候選契約)驗證排他競爭、重送與對帳 | 時段端點、取消、維護期間及授權政策                                 |
+| 資訊引用     | 更新文件不改寫固定版次，撤權後引用無法繞過來源讀權                | 版本保存、撤回及可披露欄位                                         |
 
 ### 驗證入口
 
@@ -149,14 +149,14 @@ flowchart TD
 
 本節對應[人力操作](ports.md#人力操作)。原簽到簽退見[現行操作](#spec-現行操作)。僅保留 Participation 與 Leave，不推導薪資、工時或排班。
 
-| 行為 | 輸入與前置條件 | 成立後 | 拒絕情境 |
-| --- | --- | --- | --- |
-| StartMovement、StartBreak | 本人、作業、區間種類、可信操作時間 | 留下開始時間 | 時間倒退、同類區間未結束 |
-| EndMovement、EndBreak | 本人同一作業與已開始的同類區間 | 保留起訖時間，可再次開始 | 未開始、種類不符、已結束 |
-| CorrectParticipation | 本人、補正起訖、原因、可選原場次 | 保留原始觀測及補正證據，缺漏整次時可單獨補登 | 反向區間、未來時間、空白原因、冒用他人場次 |
-| RequestLeave | 本人、開始與結束時間 | 產生待審申請 | 空時段、反向時段、無效時間 |
-| ApproveLeave、RejectLeave | 已授權審核者、待審識別 | 保存決定人及時間 | 未授權、重複處置 |
-| CancelLeave | 申請人與待審識別 | 保留取消事實 | 非本人或已結案 |
+| 行為                      | 輸入與前置條件                     | 成立後                                       | 拒絕情境                                   |
+| ------------------------- | ---------------------------------- | -------------------------------------------- | ------------------------------------------ |
+| StartMovement、StartBreak | 本人、作業、區間種類、可信操作時間 | 留下開始時間                                 | 時間倒退、同類區間未結束                   |
+| EndMovement、EndBreak     | 本人同一作業與已開始的同類區間     | 保留起訖時間，可再次開始                     | 未開始、種類不符、已結束                   |
+| CorrectParticipation      | 本人、補正起訖、原因、可選原場次   | 保留原始觀測及補正證據，缺漏整次時可單獨補登 | 反向區間、未來時間、空白原因、冒用他人場次 |
+| RequestLeave              | 本人、開始與結束時間               | 產生待審申請                                 | 空時段、反向時段、無效時間                 |
+| ApproveLeave、RejectLeave | 已授權審核者、待審識別             | 保存決定人及時間                             | 未授權、重複處置                           |
+| CancelLeave               | 申請人與待審識別                   | 保留取消事實                                 | 非本人或已結案                             |
 
 - **MUST** 以來源確認的本人與作用域執行操作。識別及時間由可信端驗證，時間採 Unix 毫秒。
 - **MUST** 保留原始簽到簽退證據。補正不偽造即時定位、重新發布原事件或自動改寫財務結果。

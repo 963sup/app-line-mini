@@ -34,7 +34,7 @@ export { canEstablishEnterprise } from '../domain/organization/organization.ts'
 export type { Organization } from '../domain/organization/organization.ts'
 export type { RepositoryBasePermission } from '../domain/relationship/role.ts'
 export type { User } from '../domain/user/user.ts'
-export { activeProfileStatus, profileStatusDurations } from '../domain/profile/status.ts'
+export { activeProfileStatus } from '../domain/profile/status.ts'
 export type { ProfileStatus, ProfileStatusCommand } from '../domain/profile/status.ts'
 export type { GistLibrary } from '../application/ports/out/gist/gist-library.ts'
 export type { Gist } from '../domain/gist/gist.ts'
@@ -53,6 +53,7 @@ export type {
 export type { SlugStore } from '../application/ports/out/username/slug-store.ts'
 export { slugTarget, type ChildScope } from '../domain/username/address.ts'
 export {
+  advancesGroupEvidence,
   canConsumeGroupLookup,
   activateGroupBinding,
   presentSinceLookup,
@@ -64,3 +65,19 @@ export { reminderTargetParts } from '../domain/reminder/source-reminder.ts'
 
 export type { SourceReminder, SourceReminderTarget } from '../domain/reminder/source-reminder.ts'
 export { initialAddress } from '../domain/username/address.ts'
+export { decideProfileStatus, visibleProfileStatus } from '../domain/profile/status.ts'
+export {
+  changedIds,
+  teamAccessChanges,
+  retainedTeams,
+  accessChangeRecipients,
+  affiliationChange,
+  membershipDirectory,
+} from '../domain/ownership/governed-account.ts'
+export {
+  activePrivateDestination,
+  ownsLineBinding,
+  privatePreferenceChange,
+  validObservationTime,
+  type PrivateDestination,
+} from '../domain/identity/line-binding.ts'

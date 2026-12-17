@@ -1,3 +1,8 @@
+import {
+  mayWriteWiki,
+  sameWikiRename,
+  sameWikiRevision,
+} from '../../../../contexts/repository/contracts/persistence.ts'
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
@@ -18,7 +23,7 @@ export function wikiStore(
   subject: string,
   access: {
     mayRead: (attempt: TransactionScope) => Promise<boolean>
-    mayWrite: (attempt: TransactionScope) => Promise<boolean>
+    writeSource: (attempt: TransactionScope) => Promise<{ archived?: boolean } | undefined>
   },
 ) {
   const paths = db.collection('wikiSlugs')
@@ -65,18 +70,14 @@ export function wikiStore(
 
   const save: SaveWikiRevision = ({ slug, expectedVersion, content }) =>
     runFirestoreTransaction(db, async (transaction, attempt) => {
-      if (!(await access.mayWrite(attempt))) return false
+      if (!mayWriteWiki(await access.writeSource(attempt))) return false
       const { ref, page } = await resolve(transaction, slug)
       if (!canAdvanceVersion(expectedVersion)) return false
       const nextVersion = expectedVersion + 1
       const revision = ref.collection('revisions').doc(String(nextVersion))
       if ((page?.version ?? 0) !== expectedVersion) {
         const recorded = await transaction.get(revision)
-        return (
-          recorded.get('author') === subject &&
-          recorded.get('content') === content &&
-          (expectedVersion > 0 || recorded.get('initialSlug') === slug)
-        )
+        return sameWikiRevision(recorded.data(), subject, content, slug, expectedVersion)
       }
       if (!page) transaction.create(pathRef(slug), { pageId: ref.id })
       transaction.create(revision, {
@@ -95,7 +96,7 @@ export function wikiStore(
 
   const rename: RenameWiki = ({ slug, newSlug, expectedPathVersion }) =>
     runFirestoreTransaction(db, async (transaction, attempt) => {
-      if (!(await access.mayWrite(attempt)) || slug === newSlug) return false
+      if (!mayWriteWiki(await access.writeSource(attempt)) || slug === newSlug) return false
       const { ref, page } = await resolve(transaction, slug)
       if (!page) return false
       if (!canAdvanceVersion(expectedPathVersion)) return false
@@ -103,11 +104,7 @@ export function wikiStore(
       const receipt = ref.collection('pathChanges').doc(String(version))
       if (page.slug !== slug || page.pathVersion !== expectedPathVersion) {
         const recorded = await transaction.get(receipt)
-        return (
-          recorded.get('author') === subject &&
-          recorded.get('from') === slug &&
-          recorded.get('to') === newSlug
-        )
+        return sameWikiRename(recorded.data(), subject, slug, newSlug)
       }
       const target = pathRef(newSlug)
       const existing = await transaction.get(target)

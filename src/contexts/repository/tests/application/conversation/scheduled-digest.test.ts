@@ -1,3 +1,4 @@
+import { deliverConversationResponse } from '../../../application/commands/conversation/deliver-conversation-response.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
@@ -5,7 +6,13 @@ import {
   permitsConversationPolicy,
 } from '../../../application/queries/conversation/permits-conversation-policy.ts'
 import { digestDay } from '../../../domain/daily-digest/digest-window.ts'
-import { collectConversationEvent } from '../../../domain/conversation/conversation.ts'
+import { transactionScopeBrand } from '../../../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import { operateConversation } from '../../../application/commands/conversation/operate-conversation.ts'
+import {
+  collectConversationEvent,
+  conversationWriteState,
+} from '../../../domain/conversation/conversation.ts'
 import type {
   Conversation,
   ConversationSummary,
@@ -14,7 +21,9 @@ import {
   authorizedDigest,
   finishDigestContent,
   prepareDigestContent,
+  publishDigestContent,
   resolveDigestContent,
+  scheduleDueConversations,
 } from '../../../application/commands/conversation/scheduled-digest.ts'
 
 function scheduledConversation() {
@@ -250,4 +259,179 @@ void test('對話查詢只接受目前政策世代、本人及可證實的有效
     )
     assert.equal(await authorizedConversation(undefined, expected, denied), undefined)
   }
+})
+
+void test('版本變更只清除失效快取，待確認投影不覆寫來源', () => {
+  const { record, slot } = scheduledConversation()
+  assert.ok(record.digest)
+  const cached = { slot, revision: record.revision, summary: null }
+  record.digest.cached = cached
+  assert.equal(conversationWriteState(record).reviewRecipient, null)
+  assert.equal(conversationWriteState(record).record.digest?.cached, cached)
+  const updated: Conversation = {
+    ...record,
+    revision: record.revision + 1,
+    messages: record.messages.map((m) => ({ ...m, review: 'pending' })),
+  }
+  const next = conversationWriteState(updated)
+  assert.equal(next.reviewRecipient, 'owner')
+  assert.equal(next.record.digest?.cached, undefined)
+  assert.equal(updated.digest?.cached, cached)
+})
+
+void test('摘要推論在交易外，來源競爭或撤權禁止提交，私有問答不寫入', async () => {
+  for (const scenario of ['conflict', 'revoked', 'private', 'publish']) {
+    const { record, slot } = scheduledConversation()
+    let active = false
+    const order: Array<string> = []
+    const run =
+      (kind: string): UnitOfWork['run'] =>
+      async (work) => {
+        assert.equal(active, false)
+        order.push(kind)
+        active = true
+        try {
+          return await work({ [transactionScopeBrand]: true })
+        } finally {
+          active = false
+        }
+      }
+    const unused = () => assert.fail('本用例不得觸發其他能力')
+    const input = {
+      groupId: 'g',
+      destination: 'bot',
+      resource: { kind: 'Repository', id: 'r' },
+    } as const
+    const result = await operateConversation(
+      'owner',
+      scenario === 'private'
+        ? { ...input, action: 'conversation-ask', question: '驗收？' }
+        : { ...input, action: 'conversation-summary' },
+      {
+        snapshot: run('read'),
+        unit: { run: run('write') },
+        store: () => ({
+          read: () =>
+            Promise.resolve(
+              order.length > 1 && scenario === 'conflict' ? { ...record, revision: 4 } : record,
+            ),
+          save: (next) => {
+            assert.equal(active, true)
+            assert.equal(next.revision, 4)
+            order.push('saved')
+          },
+          revoke: unused,
+        }),
+        recipientSubject: unused,
+        managedResource: () => Promise.resolve({ status: 'ok' }),
+        activeBinding: () => Promise.resolve({ revision: 'b' }),
+        permitted: () => Promise.resolve(scenario !== 'revoked' || order.length === 1),
+        tools: unused,
+        now: () => slot,
+        newId: unused,
+        retry: unused,
+        recompute: unused,
+        provide: () => {
+          assert.equal(active, false)
+          order.push('provider')
+          return Promise.resolve([{ title: '驗收', detail: '明天驗收', sources: ['m'] }])
+        },
+      },
+    )
+    assert.equal(
+      result.status,
+      scenario === 'conflict' || scenario === 'revoked' ? 'conflict' : 'ok',
+    )
+    assert.deepEqual(order, [
+      'read',
+      'provider',
+      scenario === 'private' ? 'read' : 'write',
+      ...(scenario === 'publish' ? ['saved'] : []),
+    ])
+  }
+})
+
+void test('摘要完成後重新查核私訊對象，撤銷或改綁只可查核既有投遞回執', async () => {
+  const summary = { topics: [], covered: [] }
+  for (const current of ['owner', 'other', undefined]) {
+    let reads = 0
+    const result = await deliverConversationResponse('line', {
+      subjectFor: () => Promise.resolve(++reads === 1 ? 'owner' : current),
+      read: (subject) => {
+        assert.equal(subject, 'owner')
+        return Promise.resolve(summary)
+      },
+      deliver: (recipient, body, actor) => {
+        assert.equal(recipient, 'line')
+        assert.equal(actor, current)
+        assert.equal(body, current === 'owner' ? summary : undefined)
+        return Promise.resolve(!!body)
+      },
+    })
+    assert.equal(result, current === 'owner')
+    assert.equal(reads, 2)
+  }
+})
+
+void test('排程在同次交易記錄交付與推進，入列失敗不推進游標', async () => {
+  const { record, slot } = scheduledConversation()
+  const scope = { [transactionScopeBrand]: true } as const
+  const unit: UnitOfWork = { run: (work) => work(scope) }
+  const order: Array<string> = []
+  const run = (fail: boolean) =>
+    scheduleDueConversations({
+      clock: () => slot,
+      due: () =>
+        Promise.resolve(order.includes('advance') ? [] : [{ groupId: 'g', destination: 'bot' }]),
+      unit,
+      store: (attempt) => {
+        assert.equal(attempt, scope)
+        return {
+          read: () => Promise.resolve(record),
+          remove: () => assert.fail(),
+          advanceDigest: (at) => {
+            assert.equal(at, slot + digestDay)
+            order.push('advance')
+          },
+        }
+      },
+      permitted: () => Promise.resolve(true),
+      enqueue: (attempt, job, subject) => {
+        assert.equal(attempt, scope)
+        assert.equal(subject, 'owner')
+        assert.equal(job.slot, slot)
+        order.push('enqueue')
+        return fail ? Promise.reject(new Error('failed')) : Promise.resolve()
+      },
+    })
+  await assert.rejects(run(true), /failed/)
+  assert.deepEqual(order, ['enqueue'])
+  assert.equal(await run(false), 1)
+  assert.deepEqual(order, ['enqueue', 'enqueue', 'advance'])
+})
+
+void test('交付快照撤權後不讀工具、不寫快取、不組訊息', async () => {
+  const { record, slot, period } = scheduledConversation()
+  const run: UnitOfWork['run'] = (work) => work({ [transactionScopeBrand]: true })
+  const unused = () => assert.fail('已撤權')
+  let permitted = true
+  const result = await publishDigestContent(
+    { ...period, destination: 'bot', groupId: 'g' },
+    {
+      clock: () => slot,
+      snapshot: run,
+      unit: { run },
+      store: () => ({ read: () => Promise.resolve(record), cacheDigest: unused }),
+      permitted: () => Promise.resolve(permitted),
+      subjectFor: () => Promise.resolve('owner'),
+      provide: () => {
+        permitted = false
+        return Promise.resolve([{ title: '驗收', detail: '明天驗收', sources: ['m'] }])
+      },
+      tools: unused,
+      render: unused,
+    },
+  )
+  assert.equal(permitted, false)
+  assert.equal(result, undefined)
 })

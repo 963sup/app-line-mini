@@ -218,3 +218,57 @@ export { operateConfirmedTool } from '../application/commands/conversation/opera
 export { manageCalendarEntry } from '../application/commands/conversation/manage-calendar-entry.ts'
 
 export { enqueueDueDigests } from '../application/commands/conversation/enqueue-due-digests.ts'
+
+export {
+  manageRepository,
+  prepareRepositoryRemoval,
+} from '../application/commands/repository/manage-repository.ts'
+export { manageRepositoryAccess } from '../application/commands/access/access-policy.ts'
+export { listRepositories } from '../application/queries/repository/list-repositories.ts'
+export { repositoryCreationOwner } from '../application/commands/repository/create-repository.ts'
+export { changeRepositoryVisibility } from '../application/commands/repository/set-visibility.ts'
+export { authorizeRepositoryTransfer } from '../application/commands/repository/transfer-repository.ts'
+export { readRepositoryOperationScope } from '../application/queries/repository/read-operation-scope.ts'
+
+export {
+  operateConversation,
+  readConversationResponse,
+  manageDigestSubscription,
+} from '../application/commands/conversation/operate-conversation.ts'
+export { activeConversationBinding } from '../application/queries/conversation/permits-conversation-policy.ts'
+export { readAuthorizedConversationRows } from '../application/queries/conversation/read-conversation-projections.ts'
+export { conversationSourceStore } from '../application/commands/conversation/process-conversation-sources.ts'
+export { changeIssueRelation } from '../application/commands/issue-relation-graph/manage-issue-relations.ts'
+export { readIssueSelection } from '../application/queries/issue/list-issues.ts'
+export { operateIssue } from '../application/commands/issue/manage-issue.ts'
+export { receiveCollaborationEvent } from '../application/event-handlers/inbox/receive-collaboration.ts'
+
+export {
+  acknowledgeAnnouncement,
+  operateAnnouncement,
+} from '../application/commands/announcement/manage-announcement.ts'
+export {
+  discoverAnnouncementInbox,
+  readAnnouncementList,
+  readVisibleAnnouncementFeed,
+} from '../application/queries/announcement/read-announcement-feed.ts'
+export { publishDigestContent } from '../application/commands/conversation/scheduled-digest.ts'
+export { updateStarList } from '../application/commands/star/set-star.ts'
+export { readDiscussionView } from '../application/queries/discussion/read-discussions.ts'
+export { readVersionResource } from '../application/queries/version-control/read-version-resource.ts'
+export {
+  operateAppointment,
+  runDueAppointments,
+} from '../application/commands/actions/appointment.ts'
+export { triggerScheduledWorkflows } from '../application/commands/actions/manual-workflow.ts'
+export {
+  stagePrivateActivityResult,
+  authorizePrivateActivity,
+} from '../application/event-handlers/delivery/private-activity.ts'
+
+export { withRepositoryAccess } from '../application/queries/repository/read-operation-scope.ts'
+
+export { scheduleDueConversations } from '../application/commands/conversation/scheduled-digest.ts'
+
+export { previewIssueTemplate } from '../application/queries/issue/preview-issue-template.ts'
+export { applyInvitationGrant } from '../application/commands/access/access-policy.ts'

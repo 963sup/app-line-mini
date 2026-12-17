@@ -167,7 +167,39 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
   // Domain-specific contracts remain local even when their name once had an exception.
   save('contexts/inbox/contracts/activity.ts', 'export type Activity = string')
   save('contexts/inbox/contracts/contract-document.ts', 'export type Document = string')
-  save('contexts/inbox/contracts/index.ts', "export type { Activity } from './activity'")
+  save(
+    'contexts/inbox/domain/notice/notice.ts',
+    [
+      'export function eligible(actor: string) { return actor.length > 0 }',
+      'export class Recipient {}',
+    ].join('\n'),
+  )
+  save(
+    'contexts/inbox/contracts/index.ts',
+    [
+      "export type { Activity } from './activity'",
+      "export { eligible as allowed, Recipient } from '../domain/notice/notice'",
+    ].join('\n'),
+  )
+  save(
+    'bootstrap/operations/inbox/policy.server.ts',
+    "export { allowed as policy } from '@/contexts/inbox/contracts'",
+  )
+  // Same spelling, different declaration. Composition may inject a callback without executing it.
+  save(
+    'bootstrap/dependencies/inbox/policy.server.ts',
+    [
+      "import { allowed } from '@/contexts/inbox/contracts'",
+      "import { read } from '@/contexts/inbox/contracts/application'",
+      'const callbacks: Array<typeof allowed> = []; callbacks.push(allowed)',
+      'const eligible = (value: string) => value.trim()',
+      "export const bind = { allowed, user: read(eligible('input')) }",
+    ].join('\n'),
+  )
+  save(
+    'adapters/out/messaging/format.ts',
+    'export const format = (allowed: (id: string) => boolean, id: string) => allowed(id)',
+  )
   save(
     'bootstrap/operations/inbox/observe.server.ts',
     "import type { Activity } from '@/contexts/inbox/contracts'",
@@ -243,6 +275,29 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
       entry,
       /indirect\.server\.ts:1 .*opaque TransactionScope/,
     ]),
+    ...[
+      "import { policy as alias } from '@/bootstrap/operations/inbox/policy.server'; const fn = alias; fn('user')",
+      "import * as rules from '@/contexts/inbox/contracts'; rules['allowed']('user')",
+      "const { allowed: fn } = await import('@/contexts/inbox/contracts'); fn('user')",
+      "import { allowed } from '@/contexts/inbox/contracts'; allowed.call(undefined, 'user')",
+      "import { allowed } from '@/contexts/inbox/contracts'; ['user'].filter(allowed)",
+      "import { allowed } from '@/contexts/inbox/contracts'; Reflect.apply(allowed, undefined, ['user'])",
+      "const { allowed: fn } = require('@/contexts/inbox/contracts'); fn('user')",
+    ].map((entry) => [
+      'bootstrap/dependencies/inbox/gate.server.ts',
+      entry,
+      /gate\.server\.ts:1 .*Domain.*contexts\/inbox\/domain\/notice\/notice\.ts/,
+    ]),
+    [
+      'adapters/out/messaging/audience.ts',
+      "import { allowed } from '@/contexts/inbox/contracts'; export const send = (id:string) => allowed(id)",
+      /audience\.ts:1 .*Domain.*contexts\/inbox\/domain\/notice\/notice\.ts/,
+    ],
+    [
+      'adapters/in/line/identity.ts',
+      "import { Recipient } from '@/contexts/inbox/contracts'; new Recipient()",
+      /identity\.ts:1 .*Domain.*contexts\/inbox\/domain\/notice\/notice\.ts/,
+    ],
     ['adapters/bridge.ts', 'export const bridge = 1', /Adapter 須明確區分/],
     ['adapters/in/line/bridge.ts', "import '@/adapters/out/messaging/send'", /adapter-in-no-out/],
     [

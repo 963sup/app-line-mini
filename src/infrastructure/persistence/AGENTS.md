@@ -2,6 +2,8 @@
 
 - **MUST** Persistence Adapters resolve opaque scopes internally and own document/table mapping, validation, stable keys, indexes, conditional writes and cursors per consumer Ports and source contracts.
 
+- **MUST NOT** Define eligibility, transition, recipient, business order or replay policy. Apply source predicates through the admitted persistence contract against current facts. Verify both rejection and success with the same read scope, bounds and write preconditions.
+
 - **MUST** Bound reads by authorization, ordering and pagination semantics; check missing values, null, versions and absent documents. Keep potentially racing checks and writes in one transaction.
 
 ## Data models, indexes and contention

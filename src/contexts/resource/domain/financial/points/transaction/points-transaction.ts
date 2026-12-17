@@ -23,6 +23,15 @@ export type PointsChange =
   | { action: 'grant' | 'deduct'; requestId: string; amount: number; reason: string }
   | { action: 'reverse'; transactionId: string; reason: string }
 
+/** Within one account, grants and deductions compete for a request ID.
+ * A reversal is unique per original transaction even across different actors or retries.
+ */
+export function pointsReceiptIdentity(change: PointsChange) {
+  return change.action === 'reverse'
+    ? (['reverse', change.transactionId] as const)
+    : (['request', change.requestId] as const)
+}
+
 /** Replays must match the original actor and intent; a different payload conflicts. */
 export function matchesPointsIntent(
   record: PointsTransaction,

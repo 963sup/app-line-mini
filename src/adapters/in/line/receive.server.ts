@@ -51,3 +51,41 @@ export function createLineReceiver<
     return new Response(null, { status: 200 })
   }
 }
+
+/** Reserved message buttons must not be consumed by account registration. */
+export function reservedMenuReplies(
+  menus: ReadonlyArray<{
+    definition: { areas: ReadonlyArray<{ action: { type?: string; text?: string } }> }
+  }>,
+) {
+  const unavailable = new Set(
+    menus.flatMap(({ definition }) =>
+      definition.areas.flatMap(({ action }) =>
+        action.type === 'message' && action.text ? [action.text] : [],
+      ),
+    ),
+  )
+  return {
+    unavailable,
+    entries: [...unavailable].map((text) => ({
+      inlineReply: true as const,
+      text,
+      conversations: ['user'] as const,
+      publicReply: text + '，請留意後續公告。',
+    })),
+  }
+}
+
+/** All three consumers receive the same verified, addressed batch in protocol order. */
+export async function receiveSignedEvents(
+  batch: WebhookBatch,
+  handlers: {
+    registration: (batch: WebhookBatch) => Promise<void>
+    trial: (batch: WebhookBatch) => Promise<void>
+    group: (batch: WebhookBatch) => Promise<void>
+  },
+) {
+  await handlers.registration(batch)
+  await handlers.trial(batch)
+  await handlers.group(batch)
+}

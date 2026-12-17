@@ -1,13 +1,12 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
-import { matchesRequiredSubject } from '../../../core/authorization/expected-subject.ts'
 import {
-  announcementCandidates,
-  canWriteAnnouncement,
-  isPublishedAnnouncement,
-  manageAnnouncement,
-  readAnnouncementFeed,
+  acknowledgeAnnouncement,
+  discoverAnnouncementInbox,
+  operateAnnouncement,
   readAnnouncementInbox,
+  readAnnouncementList,
+  readVisibleAnnouncementFeed,
 } from '../../../contexts/repository/contracts/application.ts'
 import type {
   AnnouncementCommand,
@@ -35,19 +34,12 @@ import {
   readRepositorySummary,
 } from '../repository/collaboration.server.ts'
 
-async function announcementInScope(
-  scope: TransactionScope,
-  subject: string,
-  command: AnnouncementCommand,
-) {
-  const repository = await readRepositorySummary(scope, command.repositoryId, subject)
-  if (!repository || repository.ownerId !== command.ownerId) return { status: 'not-found' } as const
-  const store = announcementStore(scope, command, repository.ownerGeneration)
-  return manageAnnouncement(
-    command,
-    { canManage: repository.ownerAccess?.canManage === true, archived: repository.archived },
-    store,
-  )
+function announcementPorts(scope: TransactionScope, subject: string) {
+  return {
+    repository: (id: string) => readRepositorySummary(scope, id, subject),
+    store: (target: AnnouncementReference, generation: number) =>
+      announcementStore(scope, target, generation),
+  }
 }
 
 export function performAnnouncement(
@@ -55,7 +47,9 @@ export function performAnnouncement(
   command: AnnouncementCommand,
   db = adminFirestore(),
 ) {
-  return firestoreUnitOfWork(db).run((scope) => announcementInScope(scope, subject, command))
+  return firestoreUnitOfWork(db).run((scope) =>
+    operateAnnouncement(command, announcementPorts(scope, subject)),
+  )
 }
 
 export function performAnnouncementFeed(
@@ -63,37 +57,26 @@ export function performAnnouncementFeed(
   references: ReadonlyArray<AnnouncementReference>,
   db = adminFirestore(),
 ) {
-  return readFirestoreSnapshot(db, async (scope) => ({
-    status: 'ok' as const,
-    entries: await readAnnouncementFeed(references, async (reference) => {
-      const result = await announcementInScope(scope, subject, {
-        ...reference,
-        action: 'read',
-      })
-      if (result.status === 'ok') return result.record
-    }),
-  }))
+  return readFirestoreSnapshot(db, (scope) =>
+    readVisibleAnnouncementFeed(references, announcementPorts(scope, subject)),
+  )
 }
 
-/** Discover sources outside the snapshot and bind every disclosure and receipt read to one attempt. */
-export async function performAnnouncementInbox(actor: Principal, db = adminFirestore()) {
+export function performAnnouncementInbox(actor: Principal, db = adminFirestore()) {
   const { subject } = actor
-  const [directory, direct] = await Promise.all([
-    listMyAccountsForActor(actor, {}),
-    readDirectRepositoryList(subject),
-  ])
-  if (directory.status !== 'ok') return directory
-  const repositories = await announcementCandidates(directory.accounts, direct, (ownerId) =>
-    readRepositoryList(ownerId, subject),
-  )
-  if (!repositories) return { status: 'limit' } as const
-  return readFirestoreSnapshot(db, (scope) =>
-    readAnnouncementInbox(repositories, {
-      repository: (id) => readRepositorySummary(scope, id, subject),
-      page: (source, remaining) => readNativeAnnouncements(scope, source, remaining),
-      versions: (entries) => readAnnouncementReceipts(scope, subject, entries),
-    }),
-  )
+  return discoverAnnouncementInbox({
+    directory: () => listMyAccountsForActor(actor, {}),
+    direct: () => readDirectRepositoryList(subject),
+    list: (ownerId) => readRepositoryList(ownerId, subject),
+    read: (repositories) =>
+      readFirestoreSnapshot(db, (scope) =>
+        readAnnouncementInbox(repositories, {
+          repository: (id) => readRepositorySummary(scope, id, subject),
+          page: (source, remaining) => readNativeAnnouncements(scope, source, remaining),
+          versions: (entries) => readAnnouncementReceipts(scope, subject, entries),
+        }),
+      ),
+  })
 }
 
 /** Marks only the displayed version of an announcement the recipient can still read. */
@@ -102,24 +85,18 @@ export function markAnnouncementRead(
   target: AnnouncementReference & { version: number },
   db = adminFirestore(),
 ) {
-  return firestoreUnitOfWork(db).run(async (scope) => {
-    const repository = await readRepositorySummary(scope, target.repositoryId, subject)
-    if (!repository || repository.ownerId !== target.ownerId)
-      return { status: 'not-found' } as const
-    return markVisibleAnnouncementRead(
-      target.version,
-      () =>
-        manageAnnouncement(
-          { ...target, action: 'read' },
-          { canManage: false, archived: repository.archived },
-          announcementStore(scope, target, repository.ownerGeneration),
+  return firestoreUnitOfWork(db).run((scope) =>
+    acknowledgeAnnouncement(
+      target,
+      announcementPorts(scope, subject),
+      (version, read, ownerGeneration) =>
+        markVisibleAnnouncementRead(
+          version,
+          read,
+          announcementReadReceipt(scope, subject, { ...target, ownerGeneration }),
         ),
-      announcementReadReceipt(scope, subject, {
-        ...target,
-        ownerGeneration: repository.ownerGeneration,
-      }),
-    )
-  })
+    ),
+  )
 }
 
 /** Lists published source announcements with write eligibility in one authorized snapshot. */
@@ -128,32 +105,9 @@ export function performAnnouncementList(
   input: { ownerId: string; repositoryId: string; subject: string; cursor?: string },
   db = adminFirestore(),
 ) {
-  if (!matchesRequiredSubject(subject, input.subject))
-    return Promise.resolve({ status: 'forbidden' } as const)
-  const { ownerId, repositoryId, cursor } = input
-  return readFirestoreSnapshot(db, async (scope) => {
-    const repository = await readRepositorySummary(scope, repositoryId, subject)
-    if (!repository || repository.ownerId !== ownerId) return { status: 'not-found' } as const
-    const page = await listNativeAnnouncements(
-      scope,
-      { ownerId, repositoryId, ownerGeneration: repository.ownerGeneration },
-      cursor,
-    )
-    if (!page) return { status: 'invalid' } as const
-    return {
-      status: 'ok',
-      rows: page.records.filter(isPublishedAnnouncement).map((row) => ({
-        id: row.id,
-        title: row.title,
-        body: row.body,
-        version: row.version,
-        publishedAt: row.publishedAt,
-      })),
-      nextCursor: page.nextCursor,
-      canWrite: canWriteAnnouncement({
-        canManage: repository.ownerAccess?.canManage === true,
-        archived: repository.archived,
-      }),
-    } as const
+  return readAnnouncementList(subject, input, {
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    repository: (scope, id) => readRepositorySummary(scope, id, subject),
+    page: listNativeAnnouncements,
   })
 }

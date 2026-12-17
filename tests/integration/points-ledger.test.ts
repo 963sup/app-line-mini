@@ -12,6 +12,10 @@ import { firestorePoints } from '../../src/infrastructure/persistence/resource/f
 import { contract } from '../../src/contexts/resource/contracts/operations/points/points.contract.ts'
 import { firestoreOwnership } from '../../src/infrastructure/persistence/iam/firestore/ownership.server.ts'
 
+/** Independent compatibility oracle for the persisted account and receipt tuples. */
+const key = (parts: Array<string>) =>
+  createHash('sha256').update(JSON.stringify(parts)).digest('hex')
+
 /** Exercise source authorization, the public schemas and atomic enterprise ledger against isolated Firestore. */
 void test('企業統一發行、組織委派、跨組織累積、撤權、沖銷與歷史隔離', async (t) => {
   const db = firestoreTest(t)
@@ -106,6 +110,8 @@ void test('企業統一發行、組織委派、跨組織累積、撤權、沖銷
     run(a, { ...grant, organizationId: orgA }),
   ])
   assert.ok('receipt' in first[0])
+  const holderKey = key([enterpriseId, userId])
+  assert.equal(first[0].receipt.id, key([holderKey, 'request', grant.requestId]))
   assert.equal('balanceAfter' in first[0].receipt, false)
   assert.deepEqual(first[0], first[1])
   assert.deepEqual(await run(userId, summary), { status: 'ok', balance: 100 })
@@ -155,7 +161,10 @@ void test('企業統一發行、組織委派、跨組織累積、撤權、沖銷
     transactionId: successful.transaction.id,
     reason: 'correction',
   }
-  assert.equal((await run(owner, reverse)).status, 'ok')
+  const reversal = await run(owner, reverse)
+  assert.equal(reversal.status, 'ok')
+  assert.ok('transaction' in reversal)
+  assert.equal(reversal.transaction.id, key([holderKey, 'reverse', successful.transaction.id]))
   assert.equal((await run(owner, reverse)).status, 'ok')
   assert.equal((await run(owner, { ...reverse, reason: 'different' })).status, 'conflict')
   assert.equal(
@@ -211,8 +220,6 @@ void test('舊組織帳本唯讀，企業建立不搬移既有餘額', async (t)
   await db
     .doc('accounts/' + enterpriseId)
     .set({ version: 1, members: [userId], directOwners: [userId] })
-  const key = (parts: Array<string>) =>
-    createHash('sha256').update(JSON.stringify(parts)).digest('hex')
   const program = db.doc('pointsPrograms/' + key([organizationId]))
   const account = db.doc('pointsAccounts/' + key([organizationId, userId]))
   const original = { organizationId, userId, balance: 17, version: 1 }
@@ -266,8 +273,6 @@ void test('企業帳本以序號分頁，跨來源且新交易不改變較早游
   await db
     .doc('accounts/' + organizationId)
     .set({ version: 1, enterpriseId, members: [userId], directOwners: [userId] })
-  const key = (parts: Array<string>) =>
-    createHash('sha256').update(JSON.stringify(parts)).digest('hex')
   const accountId = key([enterpriseId, userId])
   const batch = db.batch()
   batch.create(db.doc('pointsPrograms/' + key([enterpriseId])), {

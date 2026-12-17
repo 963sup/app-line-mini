@@ -2,16 +2,28 @@ import * as v from 'valibot'
 import type { CursorContinuation } from '../../../../../core/query/cursor.ts'
 import type { GlobalResource, ResourcePageInput } from '../../../contracts/index.ts'
 
+/** Each yielded batch commits only the scanned prefix, even if the next read fails. */
+type Scan = (
+  window: Readonly<Position & { limit: number; contentReads: number }>,
+) => AsyncIterable<{
+  rows: Array<GlobalResource>
+  cursor: { repository?: string; after?: string }
+  more: boolean
+  contentReads: number
+}>
+
 type Sources = {
   memberships: (subject: string) => Promise<Array<{ id: string }>>
   directlyGrantedRepositories: (subject: string) => Promise<Array<{ ownerId: string }>>
-  /** Each yielded batch commits only the scanned prefix, even if the next read fails. */
-  scan: (window: Readonly<Position & { limit: number; contentReads: number }>) => AsyncIterable<{
-    rows: Array<GlobalResource>
-    cursor: { repository?: string; after?: string }
-    more: boolean
-    contentReads: number
-  }>
+  scan:
+    | Scan
+    | {
+        projects: Scan
+        repository: (
+          kind: Exclude<ResourcePageInput['kind'], 'project'>,
+          window: Parameters<Scan>[0],
+        ) => ReturnType<Scan>
+      }
   onUnavailable: (error: unknown) => void
 }
 const documentId = v.pipe(v.string(), v.nonEmpty(), v.regex(/^[^/]+$/))
@@ -49,6 +61,14 @@ export async function listDirectoryPage(input: ResourcePageInput, sources: Sourc
     }
   }
 
+  // A pre-bound scanner is also a valid port. Mixed directories route only to the selected source.
+  const scanners = sources.scan
+  const scan: Scan =
+    typeof scanners === 'function'
+      ? scanners
+      : kind === 'project'
+        ? scanners.projects
+        : (window) => scanners.repository(kind, window)
   const items: Array<GlobalResource> = []
   let remaining = readBudget
   const page = (coverage: ResourcePage['coverage']): ResourcePage => ({
@@ -80,7 +100,7 @@ export async function listDirectoryPage(input: ResourcePageInput, sources: Sourc
       if (remaining < (content ? 2 : 1) || items.length === size) return page('continuing')
       remaining--
       let more = false
-      for await (const batch of sources.scan({
+      for await (const batch of scan({
         ...position,
         limit: size - items.length,
         contentReads: remaining,

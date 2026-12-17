@@ -1,3 +1,6 @@
+import { authorizePrivateActivity } from '../../../application/event-handlers/delivery/private-activity.ts'
+import { transactionScopeBrand } from '../../../../../core/transaction/scope.ts'
+import { collaborationFact } from '../../../application/event-handlers/inbox/receive-collaboration.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { safeParse } from 'valibot'
@@ -70,4 +73,59 @@ void test('通知搜尋快取識別與合法 RPC 輸入分離，Unicode 正規�
     inboxQueryIdentity('u', { term }),
     inboxQueryIdentity('u', { term: term.toLowerCase() }),
   )
+})
+
+void test('編輯已獨立通知的新提及者排除 Watch，舊事件無協作版次時不重造通知', () => {
+  const event = {
+    type: 'issue.edited',
+    repositoryId: 'r',
+    issueId: 'i',
+    id: 'id',
+    actorId: 'a',
+    occurredAt: 0,
+    number: 1,
+    contentRevision: 2,
+    titleChanged: false,
+    bodyChanged: true,
+    newMentionedUserIds: ['u'],
+  } as const
+  const edit = { ...event, newMentionedUserIds: ['u'] }
+  assert.equal(collaborationFact(edit), undefined)
+  const fact = collaborationFact({ ...edit, collaborationRevision: 1 })
+  assert.deepEqual(fact?.excludedRecipientIds, ['u'])
+  assert.equal(fact.resourceId, 'i')
+})
+
+void test('私訊重送重驗綁定世代、原收件人、來源及機器人，不得依舊收據放行', async () => {
+  const scope = { [transactionScopeBrand]: true } as const
+  const guard = { repositoryId: 'r', eventId: 'a'.repeat(64), observedAt: 1 }
+  const event = {
+    type: 'activity.checked-in',
+    id: guard.eventId,
+    repositoryId: 'r',
+    ownerId: 'o',
+    sessionId: 'b'.repeat(64),
+    occurredAt: 3,
+    actorId: 'u',
+    privateResult: { ownerGeneration: 4 },
+  } as const
+  let checks = 0
+  const authorize = (observedAt = 1, generation = 4, to = 'to', bot = 'bot') =>
+    authorizePrivateActivity(guard, to, {
+      snapshot: (read) => read(scope),
+      event: () => Promise.resolve(event),
+      access: () => Promise.resolve({ ownerGeneration: generation, archived: false }),
+      destination: () => Promise.resolve({ to: 'to', observedAt, destination: 'bot' }),
+      enabled: () => {
+        checks++
+        return Promise.resolve(true)
+      },
+      bot: () => Promise.resolve(bot),
+    })
+  assert.equal(await authorize(2), false)
+  assert.equal(await authorize(1, 5), false)
+  assert.equal(await authorize(1, 4, 'other'), false)
+  assert.equal(checks, 0)
+  assert.equal(await authorize(1, 4, 'to', 'other'), false)
+  assert.equal(await authorize(), true)
 })

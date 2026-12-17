@@ -10,5 +10,5 @@ export async function readAccount(
   if (!access.canRead(actor.subject, id)) return { status: 'forbidden' } as const
   const account = await access.find(id)
   if (!account) return { status: 'unauthenticated' } as const
-  return { status: 'ok', account } as const
+  return { status: 'ok', account: { id: account.id, createdAt: account.createdAt } } as const
 }
