@@ -124,3 +124,39 @@ flowchart TD
 ## 驗收
 
 依 [LINE](../docs/development/integrations/line/README.md) 與 [LIFF Mock](../docs/development/integrations/line/liff-mock.md) 指南驗收；禁止使用正式寫入憑證及真實資料。
+
+## 多組織工作情境
+
+在專案根目錄執行以下命令。開啟 Vite 顯示的本機網址，從「本機模擬的 LINE 使用者」挑選身分。切換身分請用新的無痕視窗或先登出。結束服務後，本次 Emulator 的變更不匯出。
+
+```bash
+VITE_MOCK_WORKSPACE=1 pnpm firebase:exec "pnpm test:serve"
+```
+
+未開啟時沿用 Local developer 與 Local owner。開啟後另有十個已註冊身分及一個訪客。具獨立測試 scope 的瀏覽器仍使用原本兩個隔離身分。開關只控制本機種子、模擬選單及模擬 LINE 憑證，不能開啟正式環境的驗證捷徑。
+
+北區、南區各有同名的 operations 儲存庫、季度計畫及營運團隊。企業營運團隊只連結北區。開啟 `/quick/participation?action=check-in`，對照目前符合資格的目標。選庫不會自動簽到。
+
+| 登入名稱 | 初始關係 | 驗證重點 |
+| --- | --- | --- |
+| Demo guest | 未預先註冊 | 出現註冊說明 |
+| Demo personal | 個人庫擁有者 | 僅本人 personal 庫 |
+| Demo owner | 企業與兩區直接擁有者 | 兩區可管理 |
+| Demo north member | 北區成員及營運團隊成員 | 由組織團隊取得 write |
+| Demo enterprise team | 企業名冊及連結團隊成員 | 由連結進入北區，不取得北區團隊 write |
+| Demo multi organization | 北、南兩區成員 | 同名兩庫可選，跨庫不可重複簽到 |
+| Demo member and collaborator | 北區成員及南區外部 write | 兩庫可協作，只有北區可簽到 |
+| Demo external writer | 北區庫直接 write | 可協作，不可簽到 |
+| Demo external admin | 北區庫直接 admin | 可管理該庫，未取得組織成員身分 |
+| Demo summary reader | 北區庫具名摘要讀者 | 只可看到摘要 |
+| Demo invitee | 南區庫受邀者 | 從通知頁明確接受，未接受前無權限 |
+
+[種子](firebase/business-workspace.ts) 先透過 IAM 建立模擬使用者。企業、組織與團隊名冊是直接建立的初始狀態，未驗證建立流程。儲存庫、專案、授權及邀請走來源用例。簽到與簽退由實際 Resource.Human 操作產生，不預寫進行中的場次。所有測試身分、邀請及活動僅限 demo Emulator。
+
+同一 Emulator 的 `mockWorkspaces/business-v1` 記錄初始化完成，重跑不覆寫授權或重發邀請。識別衝突或初始化中斷時會停止，請改用全新隔離 Emulator。以下驗收命令各自建立獨立環境，整合測試會實際撤權。
+
+```bash
+pnpm firebase:exec "node --import ./mocks/firebase/require-emulators.ts --test tests/integration/mock-workspace.test.ts"
+VITE_MOCK_WORKSPACE=1 pnpm firebase:exec "pnpm exec playwright test tests/browser/mock-workspace.spec.ts"
+pnpm firebase:exec "pnpm exec playwright test tests/browser/mock-workspace.spec.ts"
+```

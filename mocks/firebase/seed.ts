@@ -8,3 +8,8 @@ if (app.options.projectId !== 'demo-app-line-mini')
   throw new Error('本機種子資料需要 Firebase Emulator')
 for (const identity of mockIdentities)
   await lineIdentity.registerVerifiedLineIdentity(mockChannelId, identity.subject, identity.name)
+
+if (process.env.VITE_MOCK_WORKSPACE === '1') {
+  const { seedBusinessWorkspace } = await import('./business-workspace.ts')
+  await seedBusinessWorkspace()
+}

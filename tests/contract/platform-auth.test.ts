@@ -8,6 +8,7 @@ import {
   mockSubject,
   mockToken,
   scopedMockIdentities,
+  workspaceLogins,
 } from '../../mocks/config/mock-values.ts'
 import { lineVerifier } from '../../src/infrastructure/integrations/line/authentication/verify-id-token.server.ts'
 import { adminApp } from '../../src/infrastructure/integrations/firebase-admin/app.server.ts'
@@ -97,7 +98,13 @@ void test('LINE default and scoped ID tokens bind the exact fixture and channel'
       method: 'POST',
       body: new URLSearchParams({ id_token, client_id }),
     })
-  for (const user of [...mockIdentities, ...scopedMockIdentities('a'.repeat(28))]) {
+  const enabled = process.env.VITE_MOCK_WORKSPACE === '1'
+  if (!enabled) {
+    for (const identity of workspaceLogins.slice(mockIdentities.length))
+      assert.equal((await verify(identity.token)).status, 400)
+  }
+  const identities = enabled ? workspaceLogins : mockIdentities
+  for (const user of [...identities, ...scopedMockIdentities('a'.repeat(28))]) {
     const [header, payload, signature] = user.token.split('.')
     const claims = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'))
     assert.deepEqual(claims, {

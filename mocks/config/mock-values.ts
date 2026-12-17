@@ -48,3 +48,22 @@ export function scopedMockIdentity(subject: string) {
   const match = /^Ue2e([01])([0-9a-f]{28})$/.exec(subject)
   return match ? scopedMockIdentities(match[2])[Number(match[1])] : undefined
 }
+
+export const workspaceIdentities = {
+  owner: mockIdentity('U' + '3'.repeat(32), 'Demo owner', 'demo-owner'),
+  member: mockIdentity('U' + '4'.repeat(32), 'Demo north member', 'demo-member'),
+  linked: mockIdentity('U' + '5'.repeat(32), 'Demo enterprise team', 'demo-linked'),
+  multi: mockIdentity('U' + '6'.repeat(32), 'Demo multi organization', 'demo-multi'),
+  mixed: mockIdentity('U' + '7'.repeat(32), 'Demo member and collaborator', 'demo-mixed'),
+  writer: mockIdentity('U' + '8'.repeat(32), 'Demo external writer', 'demo-writer'),
+  admin: mockIdentity('U' + '9'.repeat(32), 'Demo external admin', 'demo-admin'),
+  summary: mockIdentity('U' + 'a'.repeat(32), 'Demo summary reader', 'demo-summary'),
+  personal: mockIdentity('U' + 'b'.repeat(32), 'Demo personal', 'demo-personal'),
+  pending: mockIdentity('U' + 'c'.repeat(32), 'Demo invitee', 'demo-invitee'),
+}
+export const workspaceGuest = mockIdentity('U' + 'd'.repeat(32), 'Demo guest', 'demo-guest')
+export const workspaceLogins = [
+  ...mockIdentities,
+  ...Object.values(workspaceIdentities),
+  workspaceGuest,
+]

@@ -8,7 +8,11 @@ import { richMenuSimulator } from './rich-menu.ts'
 import { once } from 'node:events'
 import { randomUUID } from 'node:crypto'
 import { json, text } from 'node:stream/consumers'
-import { mockIdentities, scopedMockIdentity } from '../../config/mock-values.ts'
+import {
+  workspaceLogins as demoLogins,
+  mockIdentities,
+  scopedMockIdentity,
+} from '../../config/mock-values.ts'
 import {
   botToken,
   content,
@@ -20,6 +24,8 @@ import {
   templateName,
   userId,
 } from '../../fixtures/line-api-fixtures.ts'
+
+const workspaceLogins = process.env.VITE_MOCK_WORKSPACE === '1' ? demoLogins : mockIdentities
 
 // Decoding only selects a candidate. Only exact fixture bytes for this client are accepted.
 function verifiedClaims(token: string | null, clientId: string | null) {
@@ -33,7 +39,7 @@ function verifiedClaims(token: string | null, clientId: string | null) {
     return
   }
   if (typeof sub !== 'string') return
-  const identity = mockIdentities.find((user) => user.subject === sub) ?? scopedMockIdentity(sub)
+  const identity = workspaceLogins.find((user) => user.subject === sub) ?? scopedMockIdentity(sub)
   if (identity?.token === token && identity.claims.aud === clientId) return identity.claims
 }
 
@@ -43,7 +49,7 @@ function accessIdentity(token: unknown) {
   const prefix = 'local-test-'
   return token.startsWith(prefix)
     ? scopedMockIdentity(token.slice(prefix.length))
-    : mockIdentities.find((user) => user.accessToken === token)
+    : workspaceLogins.find((user) => user.accessToken === token)
 }
 
 type Receipt = {
@@ -78,7 +84,7 @@ export async function startPlatform(
     ['/v2/bot/group/' + groupId + '/summary', { groupId, groupName: 'Fixture group' }],
     ['/v2/bot/message/' + messageId + '/content/transcoding', { status: 'succeeded' }],
   ])
-  for (const user of mockIdentities)
+  for (const user of workspaceLogins)
     lookups.set('/v2/bot/profile/' + user.subject, { userId: user.subject, displayName: user.name })
   for (const chat of ['group/' + groupId, 'room/' + roomId]) {
     lookups.set('/v2/bot/' + chat + '/member/' + userId, profile)

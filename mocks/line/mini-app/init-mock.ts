@@ -6,11 +6,13 @@ import {
   mockLoginSubjectKey,
   mockScopeKey,
   scopedMockIdentities,
+  workspaceLogins,
 } from '../../config/mock-values'
 
 export function browserMockIdentities() {
   const scope = typeof window === 'undefined' ? null : sessionStorage.getItem(mockScopeKey)
-  return scope ? scopedMockIdentities(scope) : mockIdentities
+  if (scope) return scopedMockIdentities(scope)
+  return import.meta.env.VITE_MOCK_WORKSPACE === '1' ? workspaceLogins : mockIdentities
 }
 
 export function clearMockLogin() {
