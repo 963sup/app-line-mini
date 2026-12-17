@@ -1,8 +1,9 @@
+import { guestMode } from './mocks/line/guest-mode.ts'
 import { createHash } from 'node:crypto'
 import firebaseConfig from './firebase.json' with { type: 'json' }
 import { isLoopbackEmulator } from './src/infrastructure/integrations/firebase/emulators/address.ts'
 import { defineConfig, resolveConfig } from 'vite'
-import type { UserConfig } from 'vite'
+import type { UserConfig, ViteDevServer } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import { nitro } from 'nitro/vite'
@@ -91,6 +92,18 @@ export default defineConfig(async ({ command, mode, isPreview }): Promise<UserCo
       ssr: { optimizeDeps: { exclude: ['@resvg/resvg-js'] } },
     },
     plugins: [
+      ...(firebaseLocal && guestMode(process.env.VITE_MOCK_WORKSPACE)
+        ? [
+            {
+              name: 'mock-line-guest',
+              async configureServer(server: ViteDevServer) {
+                const path = new URL('./mocks/line/guest.server.ts', import.meta.url).href
+                const { guestChat } = await import(path)
+                server.middlewares.use('/__mock/guest', guestChat)
+              },
+            },
+          ]
+        : []),
       ...(devtools ? (await import('@tanstack/devtools-vite')).devtools() : []),
       paraglideVitePlugin({ project: './project.inlang' }),
       tailwindcss(),

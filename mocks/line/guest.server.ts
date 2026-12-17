@@ -1,0 +1,163 @@
+import { guestMode } from './guest-mode.ts'
+import { adminApp } from '../../src/infrastructure/integrations/firebase-admin/app.server.ts'
+import '../firebase/require-emulators.ts'
+import { createHmac, randomUUID } from 'node:crypto'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import {
+  mockChannelId,
+  mockChannelSecret,
+  workspaceGuest,
+  workspaceIdentities,
+} from '../config/mock-values.ts'
+import { botToken, userId as destination } from '../fixtures/line-api-fixtures.ts'
+import { startPlatform } from './simulator/line-api-simulator.ts'
+import { adminFirestore } from '../../src/infrastructure/index.server.ts'
+import { lineIdentity } from '../../src/bootstrap/operations/account/line-identity.server.ts'
+import { createRepository } from '../../src/bootstrap/operations/repository/repository/repositories.server.ts'
+import { firestoreInvitations } from '../../src/bootstrap/dependencies/iam/firestore/invitations.server.ts'
+import * as repositoryAccess from '../../src/bootstrap/operations/repository/invitation-access.server.ts'
+import { handleLineWebhook } from '../../src/bootstrap/operations/line-messaging/line-webhook.server.ts'
+import { botClient } from '../../src/infrastructure/integrations/line/messaging/client.server.ts'
+import {
+  defaultMenuAlias,
+  guestMenu,
+  guestMenuAlias,
+  nativeMenus,
+} from '../../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts'
+import { renderRichMenu } from '../../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts'
+import { publishNative } from '../../src/infrastructure/integrations/line/messaging/rich-menu/publish-native.server.ts'
+
+const scenario = process.env.VITE_MOCK_WORKSPACE
+const subject = workspaceGuest.subject
+const db = adminFirestore()
+if (
+  !guestMode(scenario) ||
+  adminApp().options.projectId !== 'demo-app-line-mini' ||
+  process.env.NODE_ENV === 'production' ||
+  process.env.VERCEL === '1' ||
+  process.env.LINE_MOCK_PLATFORM_URL
+)
+  throw Error('Guest requires an isolated local simulator')
+const replies = new Map<string, string>()
+const platform = await startPlatform(false, undefined, (token, messages) => {
+  const first = messages[0]
+  if (first && typeof first === 'object' && 'text' in first) replies.set(token, String(first.text))
+})
+process.env.LINE_MOCK_PLATFORM_URL = platform.baseURL
+process.env.LINE_CHANNEL_SECRET = mockChannelSecret
+process.env.LINE_CHANNEL_ACCESS_TOKEN = botToken
+process.env.LINE_ONBOARDING_BOT_ID = destination
+const client = await botClient()
+const url = 'https://miniapp.line.me/example'
+const menus = [...nativeMenus(url), guestMenu(url)]
+const artifacts = []
+for (const menu of menus) artifacts.push({ alias: menu.alias, ...(await renderRichMenu(menu)) })
+await publishNative(client, client, artifacts, guestMenuAlias, 'prepare')
+await publishNative(client, client, artifacts, guestMenuAlias)
+const daily = (await client.getRichMenuAlias(defaultMenuAlias)).richMenuId
+const guest = (await client.getRichMenuAlias(guestMenuAlias)).richMenuId
+async function invite(uid: string) {
+  const owner = workspaceIdentities.owner
+  const actor = await lineIdentity.registerVerifiedLineIdentity(
+    mockChannelId,
+    owner.subject,
+    owner.name,
+  )
+  const ownerId = 'organization:deadbeef-0000-4000-8000-000000000099'
+  const ref = db.collection('accounts').doc(ownerId)
+  if (!(await ref.get()).exists)
+    await ref.create({ version: 1, name: '示範組織', members: [actor], directOwners: [actor] })
+  const repo = await createRepository(
+    { subject: actor },
+    { ownerId, name: 'operations', requestId: 'deadbeef-0000-4000-8000-000000000098' },
+  )
+  if (repo.status !== 'ok') throw Error('repository ' + repo.status)
+  const offer =
+    scenario === 'member'
+      ? { target: { ownerId } }
+      : { target: { ownerId, repositoryId: repo.repository.id }, role: 'write' as const }
+  const result = await firestoreInvitations(db, repositoryAccess).command(actor, {
+    action: 'send',
+    ...offer,
+    uid,
+    attempt: 'deadbeef-0000-4000-8000-000000000097',
+  })
+  if (result.status !== 'ok') throw Error('invitation ' + result.status)
+}
+let invited = false
+async function chat(text: string) {
+  const id = randomUUID()
+  const body = JSON.stringify({
+    destination,
+    events: [
+      {
+        mode: 'active',
+        type: text ? 'message' : 'follow',
+        source: { type: 'user', userId: subject },
+        webhookEventId: id,
+        timestamp: Date.now(),
+        replyToken: id,
+        ...(text && { message: { id, type: 'text', text } }),
+      },
+    ],
+  })
+  const result = await handleLineWebhook(
+    new Request('http://127.0.0.1/api/line/webhook', {
+      method: 'POST',
+      body,
+      headers: {
+        'x-line-signature': createHmac('sha256', mockChannelSecret).update(body).digest('base64'),
+      },
+    }),
+  )
+  const reply = replies.get(id)
+  replies.delete(id)
+  if (!result.ok) throw Error('Webhook ' + result.status)
+  const linked = await client.getRichMenuIdOfUser(subject).catch((e: unknown) => {
+    if (e instanceof Error && 'status' in e && e.status === 404)
+      return client.getDefaultRichMenuId()
+    throw e
+  })
+  if (linked.richMenuId !== guest && linked.richMenuId !== daily) throw Error('Unexpected menu')
+  const uid = await lineIdentity.uidForRegisteredLineUser(mockChannelId, subject)
+  if (uid && scenario !== 'guest' && !invited) {
+    await invite(uid)
+    invited = true
+  }
+  return {
+    reply,
+    registered: !!uid,
+    menu: linked.richMenuId === daily ? 'Registered' : 'Guest',
+    invited,
+  }
+}
+let busy = false
+export async function guestChat(req: IncomingMessage, res: ServerResponse) {
+  if (
+    req.method !== 'POST' ||
+    !/^127\.0\.0\.1:\d+$/.test(req.headers.host ?? '') ||
+    req.headers.origin !== 'http://' + req.headers.host ||
+    req.headers['content-type'] !== 'text/plain' ||
+    req.socket.remoteAddress !== '127.0.0.1'
+  )
+    return res.writeHead(403).end()
+  if (busy) return res.writeHead(409).end()
+  busy = true
+  try {
+    req.setEncoding('utf8')
+    let text = ''
+    for await (const chunk of req) {
+      text += chunk
+      if (text.length > 512) return res.writeHead(400).end()
+    }
+    const value = await chat(text)
+    res
+      .writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
+      .end(JSON.stringify(value))
+  } catch (error) {
+    console.error('Guest simulation failed', error instanceof Error ? error.name : 'unknown')
+    res.writeHead(500).end()
+  } finally {
+    busy = false
+  }
+}

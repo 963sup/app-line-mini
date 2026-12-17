@@ -27,6 +27,7 @@
     "check:env:playwright": "node scripts/check/playwright.ts",
     "check:build-smoke": "playwright test --config tests/browser/preview.config.ts",
     "check:bundle": "node tests/integration/client-bundle.ts",
+    "dev:guest": "VITE_MOCK_WORKSPACE=guest pnpm firebase:exec \"pnpm test:serve\"",
     "dev:setup": "bash scripts/dev/setup.sh",
     "refactor:rename": "node scripts/dev/rename.ts",
     "dev:firebase": "firebase emulators:start --only auth,firestore,storage --project demo-app-line-mini",

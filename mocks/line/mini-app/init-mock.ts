@@ -1,3 +1,4 @@
+import { guestMode } from '../guest-mode'
 import type { Liff } from '@line/liff'
 import { LiffMockPlugin } from '@line/liff-mock'
 import type { LiffMockApi } from '@line/liff-mock'
@@ -6,12 +7,14 @@ import {
   mockLoginSubjectKey,
   mockScopeKey,
   scopedMockIdentities,
+  workspaceGuest,
   workspaceLogins,
 } from '../../config/mock-values'
 
 export function browserMockIdentities() {
   const scope = typeof window === 'undefined' ? null : sessionStorage.getItem(mockScopeKey)
   if (scope) return scopedMockIdentities(scope)
+  if (guestMode(import.meta.env.VITE_MOCK_WORKSPACE)) return [workspaceGuest]
   return import.meta.env.VITE_MOCK_WORKSPACE === '1' ? workspaceLogins : mockIdentities
 }
 

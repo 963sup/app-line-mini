@@ -1,3 +1,4 @@
+import { guestMode } from '../guest-mode.ts'
 import { readFile } from 'node:fs/promises'
 import { createServer } from 'node:http'
 import { pathToFileURL } from 'node:url'
@@ -12,6 +13,7 @@ import {
   workspaceLogins as demoLogins,
   mockIdentities,
   scopedMockIdentity,
+  workspaceGuest,
 } from '../../config/mock-values.ts'
 import {
   botToken,
@@ -25,7 +27,11 @@ import {
   userId,
 } from '../../fixtures/line-api-fixtures.ts'
 
-const workspaceLogins = process.env.VITE_MOCK_WORKSPACE === '1' ? demoLogins : mockIdentities
+const workspaceLogins = guestMode(process.env.VITE_MOCK_WORKSPACE)
+  ? [workspaceGuest]
+  : process.env.VITE_MOCK_WORKSPACE === '1'
+    ? demoLogins
+    : mockIdentities
 
 // Decoding only selects a candidate. Only exact fixture bytes for this client are accepted.
 function verifiedClaims(token: string | null, clientId: string | null) {

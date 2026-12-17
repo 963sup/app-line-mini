@@ -160,3 +160,25 @@ pnpm firebase:exec "node --import ./mocks/firebase/require-emulators.ts --test t
 VITE_MOCK_WORKSPACE=1 pnpm firebase:exec "pnpm exec playwright test tests/browser/mock-workspace.spec.ts"
 pnpm firebase:exec "pnpm exec playwright test tests/browser/mock-workspace.spec.ts"
 ```
+
+## Guest 單庫入門
+
+每次只啟動一種情境。使用新的瀏覽器工作階段開啟終端顯示的 http://127.0.0.1 連接埠，結束後按 Ctrl+C 關閉伺服器及暫時的 Emulator。切換情境前請先結束前一個程序。
+
+| 啟動命令 | 註冊後的操作 |
+| --- | --- |
+| `pnpm dev:guest` | 進入 MINI App，自行建立第一個個人儲存庫，再簽到、簽退。 |
+| `VITE_MOCK_WORKSPACE=member pnpm firebase:exec "pnpm test:serve"` | 查看通知並接受組織邀請，在 operations 簽到、簽退。 |
+| `VITE_MOCK_WORKSPACE=collaborator pnpm firebase:exec "pnpm test:serve"` | 明確接受 operations 的 write 邀請，可開啟文件，無簽到資格。 |
+
+點「加入好友」後，選「開始註冊」或「接受邀請」，依提示輸入合成顯示名稱及公開 ID（例如 Demo newcomer、demo-newcomer）。重新追蹤可核對目前的選單。兩個邀請情境在取得註冊 UID 後才建立示範組織名冊、透過來源用例建庫與送出邀請。訪客按鈕只記住這次畫面的查看意圖，不會代為接受。個人情境沒有預發邀請。
+
+模擬器使用合成簽章呼叫 Webhook 處理程式，從本機 LINE API 讀回選單，另查 IAM 註冊狀態。畫面以按鈕模擬私聊與邀請導向，未驗證 LINE 客戶端 URI 跳轉、跨裝置續接或正式投遞。單庫只描述測試資料，產品仍可使用多庫。未設定環境變數的登入選單及 `VITE_MOCK_WORKSPACE=1` 的多庫案例保持獨立。
+
+以下 Playwright 案例各自啟動新環境。個人建庫由「建立資源」→「建立程式庫」完成，三條旅程都查核最終庫數。
+
+```bash
+for scenario in guest member collaborator; do
+  VITE_MOCK_WORKSPACE="$scenario" pnpm firebase:exec "pnpm exec playwright test tests/browser/guest.spec.ts" || exit 1
+done
+```

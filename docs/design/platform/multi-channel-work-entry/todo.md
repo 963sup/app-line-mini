@@ -24,11 +24,13 @@ v0.1 / 2026-12-18。對應 [PLAN.md](plan.md) 里程碑、[SPEC.md](spec.md) 驗
 - [x] ID02 查無帳戶 → Guest；已註冊 → Registered；故障/衝突 → 修復。
 - [x] ID03 接上既有 register-line 命令，提交及必要 provisioning 後安排同步。
 - [ ] ID04 調整註冊/邀請旅程，保留意圖並明確接受。
+  - [x] 本機 Guest 由邀請入口完成註冊後，前往通知頁明確接受組織或儲存庫邀請。正式跨頁續接仍待驗收。
 - [x] ID05 Unfollow 不刪除 User 及活動，不繼續不必要的投遞。
 - [x] ID06 模擬 API 失敗、重播、錯序及重複註冊。
 - [ ] ID07 先試點已註冊用戶，驗證連結、修復失敗、確認回滾。
 - [ ] ID08 獲發布授權後切 Default，監控既有用戶，安全清理舊版。
 - [ ] ID09 驗收 AT-01~04。
+  - [x] Playwright 已覆蓋本機追蹤、註冊、重新追蹤和單庫邀請。AT-04 的註冊前既有邀請仍未覆蓋。
 
 ## M03：資源關係與能力（FR-03）
 - [x] AC01 追查 effectiveRepositoryPermission、role、team inheritance、summaryOnly。
