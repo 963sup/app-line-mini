@@ -79,6 +79,8 @@ export {
   type ChildScope,
 } from '../domain/username/address.ts'
 export {
+  manageGroupSettings,
+  type GroupSettingsCommand,
   manageLineGroup,
   manageRepositoryGroupNotification,
 } from '../application/commands/group-binding/manage-line-group.ts'

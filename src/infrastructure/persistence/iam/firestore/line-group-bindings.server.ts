@@ -12,6 +12,7 @@ import { createHash, randomUUID } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   GroupBinding,
+  GroupBindingSettings,
   LineBindingInput,
 } from '../../../../contexts/iam/contracts/persistence.ts'
 import type { ResourceScope } from '../../../../core/resource/scope.ts'
@@ -32,6 +33,8 @@ export function lineGroupBindings(db: Firestore) {
   ) {
     const departure = await tx.get(departures.doc(groupId))
     const departedAt = departure.get('timestamp')
+    // Missing evidence of a departure is distinct from a corrupt departure record.
+    if (departure.exists && departedAt === undefined) return false
     return presentSinceLookup(departedAt, capturedAt)
   }
 
@@ -71,14 +74,7 @@ export function lineGroupBindings(db: Firestore) {
         if (typeof previous !== 'number' || previous < timestamp) tx.set(ref, { timestamp })
       })
     },
-    async bind(
-      tx: Transaction,
-      input: Pick<
-        GroupBinding,
-        'resource' | 'ownerId' | 'incarnation' | 'groupId' | 'subject' | 'capabilities'
-      >,
-      now: number,
-    ) {
+    async bind(tx: Transaction, input: Parameters<GroupBindingSettings['bind']>[0], now: number) {
       const ref = lookup(input.subject, input.groupId)
       const verification = await tx.get(ref)
       const capturedAt = verification.get('timestamp')
@@ -111,26 +107,19 @@ export function lineGroupBindings(db: Firestore) {
   }
 }
 /** Bind settings and candidate reads to the current attempt only. */
-export function bindingSettingsInScope(scope: TransactionScope) {
+export function bindingSettingsInScope(scope: TransactionScope): GroupBindingSettings & {
+  forGroup: (groupId: string) => Promise<Array<GroupBinding>>
+} {
   const { db, transaction } = firestoreTransaction(scope)
   const store = lineGroupBindings(db)
   return {
-    forGroup: (groupId: string) => store.forGroup(groupId, transaction),
-    recordChange: (
-      input: Exclude<LineBindingInput, { action: 'inspect' }>,
-      subject: string,
-      ownerId: string,
-      occurredAt: number,
-    ) => store.recordChange(transaction, input, subject, ownerId, occurredAt),
-    bindings: (resource: ResourceScope, groupId?: string) =>
-      store.list(resource, transaction, groupId),
-    isPresent: (binding: Parameters<typeof store.isPresent>[0]) =>
-      store.isPresent(binding, transaction),
-    bind: (input: Parameters<typeof store.bind>[1], decisionTime: number) =>
-      store.bind(transaction, input, decisionTime),
-    update: (binding: GroupBinding, renewDeliveryRevision: boolean) =>
+    forGroup: (groupId) => store.forGroup(groupId, transaction),
+    recordChange: (...args) => store.recordChange(transaction, ...args),
+    bindings: (resource, groupId) => store.list(resource, transaction, groupId),
+    isPresent: (binding) => store.isPresent(binding, transaction),
+    bind: (input, decisionTime) => store.bind(transaction, input, decisionTime),
+    update: (binding, renewDeliveryRevision) =>
       store.update(transaction, binding, renewDeliveryRevision),
-    remove: (resource: ResourceScope, groupId: string) =>
-      store.remove(transaction, resource, groupId),
+    remove: (resource, groupId) => store.remove(transaction, resource, groupId),
   }
 }

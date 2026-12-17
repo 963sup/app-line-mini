@@ -58,6 +58,7 @@ export {
   presentSinceLookup,
 } from '../domain/group-binding/group-binding.ts'
 export type { GroupBinding, LineBindingInput } from '../domain/group-binding/group-binding.ts'
+export type { GroupBindingSettings } from '../application/ports/out/group-binding/group-binding-settings.ts'
 
 export { reminderTargetParts } from '../domain/reminder/source-reminder.ts'
 

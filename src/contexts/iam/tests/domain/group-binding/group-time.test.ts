@@ -64,3 +64,79 @@ void test('綁定與首次能力沿用核銷決策時間，離群同刻即失效
   assert.equal(presentSinceLookup(100, 100), false)
   assert.equal(presentSinceLookup(99, 100), true)
 })
+
+void test('不完整或異常的離群與核銷記錄無法證明在席或查核可用', async () => {
+  const { presentSinceLookup } = await import('../../../domain/group-binding/group-binding.ts')
+  assert.equal(canConsumeGroupLookup(false, 100, 100), true)
+  for (const used of ['true', 1, null]) assert.equal(canConsumeGroupLookup(used, 100, 100), false)
+  assert.equal(presentSinceLookup(undefined, 100), true)
+  for (const time of [NaN, Infinity, -Infinity]) {
+    assert.equal(presentSinceLookup(undefined, time), false)
+    assert.equal(presentSinceLookup(time, 100), false)
+  }
+  assert.equal(presentSinceLookup('100', 99), false)
+  assert.equal(presentSinceLookup(null, 100), false)
+})
+
+void test('兩個設定入口共用來源授權，撤權不讀取綁定，能力資格由來源決定', async () => {
+  const { manageGroupSettings } =
+    await import('../../../application/commands/group-binding/manage-line-group.ts')
+  const resource = { kind: 'Repository', id: 'r' } as const
+  const commands = [
+    { kind: 'scoped', data: { resource, action: 'inspect' } },
+    { kind: 'legacy', data: { repositoryId: resource.id, action: 'inspect' } },
+  ] as const
+  const settings = {
+    bindings: () => Promise.resolve([]),
+    isPresent: () => assert.fail(),
+    bind: () => assert.fail(),
+    remove: () => assert.fail(),
+    update: () => assert.fail(),
+    recordChange: () => assert.fail(),
+  }
+  const policies = {
+    now: () => 100,
+    canEnableGroupCheckIn: () => true,
+    eligibleForGroupDelivery: () => false,
+  }
+  for (const command of commands) {
+    const result = await manageGroupSettings(
+      'actor',
+      command,
+      { ...settings, bindings: () => assert.fail() },
+      {
+        ...policies,
+        resolve: (target, actor) => {
+          assert.deepEqual(target, resource)
+          assert.equal(actor, 'actor')
+          return Promise.resolve({ status: 'forbidden' } as const)
+        },
+      },
+    )
+    assert.deepEqual(result, { status: 'forbidden' })
+  }
+  const sources = {
+    ...policies,
+    resolve: () =>
+      Promise.resolve({
+        status: 'ok',
+        target: {
+          ownerId: 'organization:00000000-0000-0000-0000-000000000000',
+          incarnation: '1',
+          public: true,
+          archived: false,
+          organizationOwned: true,
+        },
+      } as const),
+  }
+  assert.deepEqual(await manageGroupSettings('actor', commands[0], settings, sources), {
+    status: 'ok',
+    bindings: [],
+    available: ['check-in-out'],
+  })
+  assert.deepEqual(await manageGroupSettings('actor', commands[1], settings, sources), {
+    status: 'ok',
+    eligible: false,
+    state: 'unbound',
+  })
+})

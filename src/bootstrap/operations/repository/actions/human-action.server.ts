@@ -4,24 +4,16 @@ import { manageHuman } from '../../../../contexts/resource/contracts/application
 import { isOrganizationId } from '../../../../contexts/iam/contracts/index.ts'
 import { humanRecords } from '../../../../infrastructure/persistence/resource/firestore/human.server.ts'
 import { readActivitySession } from '../../../../infrastructure/persistence/repository/firestore/activity.server.ts'
-import {
-  adminFirestore,
-  firestoreTransaction,
-  firestoreUnitOfWork,
-} from '../../../../infrastructure/index.server.ts'
+import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
 import { repositoryActivityAccess } from '../../resource/human/access.server.ts'
 import { projectHumanActivity } from '../../../../contexts/repository/contracts/application.ts'
 
 export function repositoryHumanActionForActor({ subject }: Principal, input: HumanInput) {
   const db = adminFirestore()
   return firestoreUnitOfWork(db).run(async (scope) => {
-    const tx = firestoreTransaction(scope)
-    const access = await repositoryActivityAccess(tx, input.repositoryId, subject, input.ownerId)
+    const access = await repositoryActivityAccess(scope, input.repositoryId, subject, input.ownerId)
     if (!access) return { status: 'forbidden' } as const
-    const { transaction } = tx
-    const store = humanRecords(db, transaction, input, (id) =>
-      readActivitySession(db, transaction, input, id),
-    )
+    const store = humanRecords(scope, input, (id) => readActivitySession(scope, input, id))
     const result = await manageHuman(
       store,
       subject,

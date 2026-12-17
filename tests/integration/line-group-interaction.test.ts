@@ -3,7 +3,9 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createHash, randomUUID } from 'node:crypto'
 import { handleLineGroupInteraction } from '../../src/bootstrap/operations/line-messaging/line-group-interaction.server.ts'
-import { manageLineGroupBinding } from '../../src/bootstrap/operations/account/line-group-bindings.server.ts'
+import { activeLineCapability } from '../../src/contexts/iam/contracts/index.ts'
+import { manageLineGroup } from '../../src/contexts/iam/contracts/application.ts'
+import { lineGroupBindingAccess } from '../../src/bootstrap/operations/account/line-group-bindings.server.ts'
 import { withFirestoreTransactionScope } from '../../src/infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { processReply } from '../../src/infrastructure/integrations/line/messaging/delivery/reply.server.ts'
 import { openInbox } from '../../src/infrastructure/integrations/line/messaging/inbox/inbox.server.ts'
@@ -33,7 +35,7 @@ void test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次�
   async function settings(input: LineBindingInput) {
     const result = await db.runTransaction((tx) =>
       withFirestoreTransactionScope(db, tx, (scope) =>
-        manageLineGroupBinding(scope, input, actor, target),
+        manageLineGroup(input, actor, target, lineGroupBindingAccess(scope), Date.now()),
       ),
     )
     assert.equal(result.status, 'ok')
@@ -78,8 +80,15 @@ void test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次�
     (await db.collection('lineGroupInteractions').get()).docs.map((doc) => doc.data())
   const activity = (id: string) =>
     db.collection('repositories/' + id + '/activityOwners/' + ownerId + '/activitySessions')
+  const activityReceipts = db.collection(
+    'repositories/' + first.id + '/activityOwners/' + ownerId + '/receipts',
+  )
+  const events = db.collection('repositories/' + first.id + '/events')
+  const replies = db.collection('lineJobs')
   await send('簽到')
-  await send('簽到 ' + first.id, groupId, 'outsider')
+  const denied = await send('簽到 ' + first.id, groupId, 'outsider')
+  assert.ok(denied)
+  assert.equal((await replies.doc(denied).get()).get('payload.text'), '此群組無法執行這項操作。')
   await send('簽到', groupId, null)
   await send('簽到', unboundGroup)
   await send('簽到 ' + first.id, anotherGroup)
@@ -120,6 +129,8 @@ void test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次�
   assert.deepEqual((await receipt.get()).data(), existing)
   assert.equal((await activity(first.id).get()).size, 0)
 
+  assert.equal((await activityReceipts.get()).size, 0)
+  const repliesBefore = (await replies.get()).size
   const failedEvent = randomUUID()
   const auditBefore = (await audit()).length
   const failingBus = {
@@ -148,6 +159,8 @@ void test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次�
   assert.equal((await db.doc('activeCheckIns/' + actor).get()).exists, false)
   assert.equal((await audit()).length, auditBefore)
   assert.equal((await db.collection('repositories/' + first.id + '/events').get()).size, 0)
+  assert.equal((await activityReceipts.get()).size, 0)
+  assert.equal((await replies.get()).size, repliesBefore)
   // Force a real Firestore create-precondition failure after the source and audit writes
   // have both been staged. Only the fixture's pre-existing reply may remain.
   const collisionEvent = randomUUID()
@@ -169,6 +182,8 @@ void test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次�
   assert.equal((await activity(first.id).get()).size, 0)
   assert.equal((await audit()).length, auditBefore)
   assert.equal((await db.collection('repositories/' + first.id + '/events').get()).size, 0)
+  assert.equal((await activityReceipts.get()).size, 0)
+  assert.equal((await db.doc('activeCheckIns/' + actor).get()).exists, false)
   assert.deepEqual((await job.get()).data(), originalJob)
   await job.delete()
   // The same event can now complete; there was no partial durable trace.
@@ -225,7 +240,23 @@ void test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次�
   assert.equal((await audit()).find((row) => row.eventId === delayed)?.result, 'conflict')
   assert.equal((await open.ref.get()).get('checkedOutAt'), undefined)
 
-  await send('簽退 ' + first.id)
+  const checkout = randomUUID()
+  const checkoutTime = Date.now()
+  const finish = () => send('簽退 ' + first.id, groupId, actor, checkout, checkoutTime)
+  const checkoutReplies = (await Promise.all([finish(), finish()])).filter((id) => id !== undefined)
+  assert.equal(checkoutReplies.length, 1)
+  assert.equal((await replies.doc(checkoutReplies[0]).get()).get('payload.text'), '簽退成功。')
+  assert.equal((await db.doc('activeCheckIns/' + actor).get()).exists, false)
+  const committedEvents = (await events.get()).docs
+  assert.deepEqual(
+    committedEvents.map((doc) => doc.get('type')).sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)),
+    ['activity.checked-in', 'activity.checked-out'],
+  )
+  assert.deepEqual(
+    (await activityReceipts.get()).docs.map((doc) => doc.id).sort(),
+    committedEvents.map((doc) => doc.id).sort(),
+  )
+  assert.equal((await audit()).filter((row) => row.eventId === checkout).length, 1)
   const records = (await activity(first.id).get()).docs
   assert.equal(records.length, 1)
   assert.equal(typeof records[0].get('checkedOutAt'), 'number')
@@ -259,6 +290,9 @@ void test('LINE 打卡交易拒絕越界及歧義，並行重送只留下單次�
   const owner = db.doc('accounts/' + ownerId)
   await owner.update({ members: [], directOwners: [], version: 2 })
   await expectDenied(first.id, 'forbidden')
+  assert.equal(await finish(), undefined)
+  assert.equal((await activityReceipts.get()).size, 2)
+  assert.equal((await events.get()).size, 2)
   await owner.update({ members: [actor], directOwners: [actor], version: 3 })
   await settings({ action: 'remove', resource: second, groupId })
   await expectDenied(second.id, 'unbound')
@@ -279,10 +313,16 @@ void test('Project 管理權、配對世代與能力隔離', async (t) => {
       withFirestoreTransactionScope(db, tx, async (scope) => {
         const result = await resolveLineResource(scope, resource, subject)
         if (result.status !== 'ok') return result
-        return manageLineGroupBinding(scope, { action, groupId, resource }, subject, {
-          ...result.target,
-          allowed: [],
-        })
+        return manageLineGroup(
+          { action, groupId, resource },
+          subject,
+          {
+            ...result.target,
+            allowed: [],
+          },
+          lineGroupBindingAccess(scope),
+          Date.now(),
+        )
       }),
     )
   await ref.set({ ownerId: 'owner' })
@@ -294,4 +334,68 @@ void test('Project 管理權、配對世代與能力隔離', async (t) => {
   await ref.delete()
   await ref.set({ ownerId: 'owner' })
   assert.deepEqual(await run('owner', 'inspect'), { status: 'ok', available: [], bindings: [] })
+})
+
+void test('綁定證明、配對與異動共同回滾，競爭核銷唯一且解除後不能重用舊證明', async (t) => {
+  const db = firestoreTest(t)
+  const store = lineGroupBindings(db)
+  const subject = 'owner'
+  const groupId = 'C' + '9'.repeat(32)
+  const resource = { kind: 'Repository', id: randomUUID() } as const
+  const target = {
+    ownerId: 'organization:' + randomUUID(),
+    incarnation: '0',
+    allowed: ['issue-closed' as const],
+  }
+  const changes = db.collection('lineGroupBindingChanges')
+  const bindings = db.collection('lineGroupBindings')
+  const lookups = db.collection('lineGroupLookups')
+  const attempt = (now: number, action: 'bind' | 'remove' = 'bind', rollback = false) =>
+    db.runTransaction((tx) =>
+      withFirestoreTransactionScope(db, tx, async (scope) => {
+        const result = await manageLineGroup(
+          { action, resource, groupId },
+          subject,
+          target,
+          lineGroupBindingAccess(scope),
+          now,
+          'issue-closed',
+        )
+        if (rollback) {
+          assert.equal(result.status, 'ok')
+          throw new Error('rollback binding')
+        }
+        return result.status
+      }),
+    )
+  await store.identify(subject, groupId, 100)
+  await assert.rejects(attempt(101, 'bind', true), /rollback binding/)
+  assert.equal((await bindings.get()).size, 0)
+  assert.equal((await changes.get()).size, 0)
+  assert.equal((await lookups.get()).docs[0]?.get('used'), undefined)
+  const results = await Promise.all([attempt(102), attempt(102)])
+  assert.deepEqual(results.sort(), ['conflict', 'ok'])
+  assert.equal((await bindings.get()).size, 1)
+  assert.equal((await changes.get()).size, 1)
+  assert.equal((await lookups.get()).docs[0]?.get('used'), true)
+  const first = (await bindings.get()).docs[0]
+  assert.equal(await attempt(103, 'remove'), 'ok')
+  await store.identify(subject, groupId, 100)
+  assert.equal(await attempt(104), 'conflict')
+  await store.leave(groupId, 105)
+  await store.identify(subject, groupId, 105)
+  assert.equal(await attempt(106), 'conflict')
+  assert.equal((await bindings.get()).size, 0)
+  assert.equal((await changes.get()).size, 2)
+  await store.identify(subject, groupId, 107)
+  assert.equal(await attempt(108), 'ok')
+  assert.equal((await first.ref.get()).exists, true)
+  const [renewed] = await db.runTransaction((tx) => store.list(resource, tx, groupId))
+  assert.ok(renewed)
+  assert.notEqual(renewed.revision, first.get('revision'))
+  assert.equal(renewed.activatedAt, 108)
+  assert.equal(renewed.capabilities['issue-closed'], 108)
+  assert.equal(activeLineCapability(renewed, 'issue-closed', 102), false)
+  assert.equal(activeLineCapability(renewed, 'issue-closed', 108), true)
+  assert.equal((await changes.get()).size, 3)
 })

@@ -10,7 +10,7 @@ import type {
   ParticipationHandlers,
   ParticipationSource,
 } from '../../../../contexts/resource/contracts/persistence.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
 import type {
   ActivityInput,
   CheckInOutEvent,
@@ -18,13 +18,26 @@ import type {
   RepositoryEvent,
   RepositoryEventBus,
 } from '../../../../contexts/repository/contracts/index.ts'
-import {
-  firestoreTransaction,
-  withFirestoreTransactionScope,
-} from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type { RepositoryProvider } from './repository.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 
-type AuthorizeActivity = (tx: Transaction, scope: ActivityScope) => Promise<Access | undefined>
+type AuthorizeActivity = (
+  attempt: TransactionScope,
+  scope: ActivityScope,
+) => Promise<Access | undefined>
+
+/** Bind permission and discovery reads to the same active attempt as participation. */
+export function activityReader(scope: TransactionScope, repositories: RepositoryProvider) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const store = repositories(db)
+  return {
+    permission: (repositoryId: string, subject: string) =>
+      store.activityPermission(transaction, repositoryId, subject),
+    visible: (ownerId: string, subject: string) =>
+      store.listVisibleInTransaction(transaction, ownerId, subject),
+  }
+}
 
 /** Read the persisted check-in/out fact in the caller's existing snapshot.
  * Missing, mismatched or other event kinds cannot authorize private delivery.
@@ -50,17 +63,17 @@ export async function readActivityEvent(
 }
 
 function participationSource(
-  db: Firestore,
-  tx: Transaction,
+  attempt: TransactionScope,
   subject: string,
-  authorize: AuthorizeActivity,
+  authorize: ParticipationSource['authorize'],
 ): ParticipationSource {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
   return {
     async pointer() {
       return activeParticipationPointer(db, tx, subject).read()
     },
-    authorize: (scope) => authorize(tx, scope),
-    session: (scope, id) => readActivitySession(db, tx, scope, id),
+    authorize,
+    session: (scope, id) => readActivitySession(attempt, scope, id),
   }
 }
 
@@ -73,7 +86,11 @@ export function readOwnActivity<T>(
 ) {
   return runFirestoreTransaction(
     db,
-    (tx) => read(participationSource(db, tx, subject, authorize), subject),
+    (_, attempt) =>
+      read(
+        participationSource(attempt, subject, (target) => authorize(attempt, target)),
+        subject,
+      ),
     { readOnly: true },
   )
 }
@@ -93,8 +110,8 @@ export function activity(
   if (input.action === 'list' || input.action === 'participation') {
     return runFirestoreTransaction(
       db,
-      async (tx) => {
-        const access = await authorize(tx, input)
+      async (tx, attempt) => {
+        const access = await authorize(attempt, input)
         if (!access) return { status: 'forbidden' } as const
         function visible({
           member,
@@ -113,7 +130,7 @@ export function activity(
         }
         return handlers.readParticipation(
           {
-            ...participationSource(db, tx, subject, authorize),
+            ...participationSource(attempt, subject, (target) => authorize(attempt, target)),
             async list(filter, limit) {
               return (await tx.get(visible(filter).limit(limit))).docs.map(
                 (doc) => doc.data() as CheckInSession,
@@ -140,10 +157,18 @@ export function activity(
     )
   }
 
-  return runFirestoreTransaction(db, async (tx) => {
-    const access = await authorize(tx, input)
+  return runFirestoreTransaction(db, async (_, scope) => {
+    const access = await authorize(scope, input)
     if (!access) return { status: 'forbidden' } as const
-    return writeRepositoryActivity(db, tx, access, bus, subject, input, authorize, handlers)
+    return writeRepositoryActivity(
+      scope,
+      access,
+      bus,
+      subject,
+      input,
+      (location) => authorize(scope, location),
+      handlers,
+    )
   }).then(async (result) => {
     if (result.status === 'ok' && 'event' in result && result.event)
       await bus.dispatch(result.event)
@@ -151,16 +176,17 @@ export function activity(
   })
 }
 
+/** Participation writes, receipt and event use the caller's exact transaction scope. */
 export async function writeRepositoryActivity(
-  db: Firestore,
-  tx: Transaction,
+  scope: TransactionScope,
   access: Access,
   bus: RepositoryEventBus<TransactionScope>,
   subject: string,
   input: ActivityWrite,
-  authorize: AuthorizeActivity,
+  authorize: ParticipationSource['authorize'],
   handlers: ParticipationHandlers,
 ) {
+  const { db, transaction: tx } = firestoreTransaction(scope)
   const { ownerId, repositoryId } = input
   const repository = db.collection('repositories').doc(repositoryId)
   const container = repository.collection('activityOwners').doc(ownerId)
@@ -168,7 +194,7 @@ export async function writeRepositoryActivity(
   const active = activeParticipationPointer(db, tx, subject)
   return handlers.recordParticipation(
     {
-      ...participationSource(db, tx, subject, authorize),
+      ...participationSource(scope, subject, authorize),
       key: stableTupleKey,
       async receipt(id) {
         return (await tx.get(container.collection('receipts').doc(id))).data()
@@ -200,9 +226,9 @@ export async function writeRepositoryActivity(
         tx.update(sessions.doc(id), update)
         active.clear()
       },
-      async record(event, receipt) {
+      record(event, receipt) {
         tx.create(container.collection('receipts').doc(event.id), receipt)
-        await withFirestoreTransactionScope(db, tx, (scope) => bus.publish(scope, event))
+        return Promise.resolve(bus.publish(scope, event))
       },
     },
     subject,
@@ -214,11 +240,11 @@ export async function writeRepositoryActivity(
 
 /** Read the referenced observation after activity authorization in this same transaction. */
 export async function readActivitySession(
-  db: Firestore,
-  tx: Transaction,
+  attempt: TransactionScope,
   scope: ActivityScope,
   id: string,
 ) {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
   const ref = db
     .collection('repositories')
     .doc(scope.repositoryId)

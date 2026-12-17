@@ -1,13 +1,11 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import { createHash } from 'node:crypto'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { GroupCheckInRecord } from '../../../../contexts/resource/contracts/persistence.ts'
 
 export function groupCheckInReceipt(db: Firestore, destination: string, eventId: string) {
-  const id = createHash('sha256')
-    .update(JSON.stringify([destination, eventId]))
-    .digest('hex')
+  const id = stableTupleKey([destination, eventId])
   const ref = db.collection('lineGroupInteractions').doc(id)
   return {
     id,

@@ -10,18 +10,16 @@ import {
   participationHandlers,
   readOwnActiveParticipation,
 } from '../../../contexts/resource/contracts/application.ts'
+import type { ActivityWrite } from '../../../contexts/resource/contracts/index.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import {
-  adminFirestore,
-  firestoreTransaction,
-  readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
+import { adminFirestore, readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
 import type {
   ActivityInput,
   RepositoryEventBus,
 } from '../../../contexts/repository/contracts/index.ts'
 import {
   activity,
+  activityReader,
   readOwnActivity,
   writeRepositoryActivity,
 } from '../../../infrastructure/persistence/repository/firestore/activity.server.ts'
@@ -31,8 +29,8 @@ export function readOwnRepositoryActivity({ subject }: Principal) {
   const db = adminFirestore()
   return readOwnActivity(
     db,
-    (tx, { repositoryId, ownerId }) =>
-      repositoryActivityAccess({ db, transaction: tx }, repositoryId, subject, ownerId),
+    (scope, { repositoryId, ownerId }) =>
+      repositoryActivityAccess(scope, repositoryId, subject, ownerId),
     subject,
     readOwnActiveParticipation,
   )
@@ -41,22 +39,23 @@ export function readOwnRepositoryActivity({ subject }: Principal) {
 /** Resolve personal and organization candidates from the same snapshot used to reauthorize them. */
 export function listEligibleRepositoryActivities({ subject }: Principal, db = adminFirestore()) {
   return readFirestoreSnapshot(db, async (scope) => {
-    const context = firestoreTransaction(scope)
     const memberships = await readAccountMembershipsInScope(scope, subject)
     const owners = new Set([
       subject,
       ...memberships.filter(({ kind }) => kind === 'Organization').map(({ id }) => id),
     ])
-    const store = firestoreRepositories(db)
+    const store = activityReader(scope, firestoreRepositories)
     const groups = await Promise.all(
       [...owners].map(async (ownerId) =>
-        (await store.listVisibleInTransaction(context.transaction, ownerId, subject)).map(
-          ({ id, name }) => ({ ownerId, repositoryId: id, name }),
-        ),
+        (await store.visible(ownerId, subject)).map(({ id, name }) => ({
+          ownerId,
+          repositoryId: id,
+          name,
+        })),
       ),
     )
     const repositories = await eligibleParticipation(groups.flat(), ({ ownerId, repositoryId }) =>
-      repositoryActivityAccess(context, repositoryId, subject, ownerId),
+      repositoryActivityAccess(scope, repositoryId, subject, ownerId),
     )
     return { status: 'ok' as const, repositories }
   })
@@ -89,8 +88,8 @@ export function performActivity(
   const db = adminFirestore()
   return activity(
     db,
-    (tx, { repositoryId, ownerId }) =>
-      repositoryActivityAccess({ db, transaction: tx }, repositoryId, subject, ownerId),
+    (scope, { repositoryId, ownerId }) =>
+      repositoryActivityAccess(scope, repositoryId, subject, ownerId),
     bus,
     subject,
     input,
@@ -104,7 +103,7 @@ export function authorizeRepositoryCheckIn(
   subject: string,
   ownerId: string,
 ) {
-  return repositoryActivityAccess(firestoreTransaction(scope), repositoryId, subject, ownerId)
+  return repositoryActivityAccess(scope, repositoryId, subject, ownerId)
 }
 
 export function recordRepositoryCheckIn(
@@ -112,18 +111,15 @@ export function recordRepositoryCheckIn(
   access: NonNullable<Awaited<ReturnType<typeof authorizeRepositoryCheckIn>>>,
   events: RepositoryEventBus<TransactionScope>,
   subject: string,
-  input: Parameters<typeof writeRepositoryActivity>[5],
+  input: ActivityWrite,
 ) {
-  const { db, transaction } = firestoreTransaction(scope)
   return writeRepositoryActivity(
-    db,
-    transaction,
+    scope,
     access,
     events,
     subject,
     input,
-    (tx, { repositoryId, ownerId }) =>
-      repositoryActivityAccess({ db, transaction: tx }, repositoryId, subject, ownerId),
+    ({ repositoryId, ownerId }) => repositoryActivityAccess(scope, repositoryId, subject, ownerId),
     participationHandlers,
   )
 }

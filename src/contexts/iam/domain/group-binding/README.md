@@ -34,8 +34,8 @@
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [active-line-capability.ts](active-line-capability.ts) · [相關測試](../../../../../tests/integration/line-group-interaction.test.ts)
 
-## 施工順序
+### 設定與重綁
 
-## 待核對
+[設定用例](../../application/commands/group-binding/manage-line-group.ts)的 `manageGroupSettings` 先在當次交易確認管理資格與資源世代，再向 Resource.Human、Repository 取得簽到及派送資格。兩個入口共用同一個決策時間。缺少有效查核時間、核銷狀態異常或離群證據損壞時，禁止採用該證明。[授權與時間測試](../../tests/domain/group-binding/group-time.test.ts)
 
-- [ ] 解除配對後檢查舊能力窗口，附操作與測試路徑。
+解除後不得再次核銷原證明。重新查核並綁定採用新修訂和新能力窗口，先前事件即使延遲到達也不再有效。[綁定交易測試](../../../../../tests/integration/line-group-interaction.test.ts)涵蓋回滾、競爭、離群同刻、解除重綁與舊事件。

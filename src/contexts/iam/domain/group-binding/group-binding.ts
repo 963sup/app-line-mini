@@ -28,7 +28,7 @@ export function canConsumeGroupLookup(
   now: number,
 ): capturedAt is number {
   return (
-    used !== true &&
+    (used === undefined || used === false) &&
     typeof capturedAt === 'number' &&
     capturedAt <= now &&
     capturedAt > now - 10 * 60_000
@@ -67,5 +67,9 @@ export function activateGroupBinding(
 
 /** Departure at the lookup instant invalidates that proof as well. */
 export function presentSinceLookup(departedAt: unknown, capturedAt: number) {
-  return typeof departedAt !== 'number' || departedAt < capturedAt
+  return (
+    Number.isFinite(capturedAt) &&
+    (departedAt === undefined ||
+      (typeof departedAt === 'number' && Number.isFinite(departedAt) && departedAt < capturedAt))
+  )
 }

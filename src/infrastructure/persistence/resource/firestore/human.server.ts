@@ -1,14 +1,16 @@
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { HumanRecords } from '../../../../contexts/resource/contracts/persistence.ts'
 import type { HumanRecord } from '../../../../contexts/resource/contracts/index.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 
+/** Human intervals and receipts join the activity authorization and session read attempt. */
 export function humanRecords(
-  db: Firestore,
-  tx: Transaction,
+  attempt: TransactionScope,
   scope: { ownerId: string; repositoryId: string; expectedOwnerGeneration: number },
   session: HumanRecords['session'],
 ): HumanRecords {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
   const root = db
     .collection('humanParticipation')
     .doc(stableTupleKey([scope.ownerId, scope.repositoryId, scope.expectedOwnerGeneration]))

@@ -1,14 +1,11 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { CheckInOutEvent } from '../../../contexts/repository/contracts/index.ts'
-import {
-  firestoreTransaction,
-  readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
+import { readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
 import type { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { repositoryActivityAccess } from '../resource/human/access.server.ts'
 import { readPrivateLineDestination } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { readActivityEvent } from '../../../infrastructure/persistence/repository/firestore/activity.server.ts'
-import { deliveryOutbox } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
+import { stageScopedPush } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import { deliveryRetryKey } from '../../../infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
 import { miniAppUrl } from '../../../infrastructure/integrations/line/mini-app/url.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
@@ -26,7 +23,7 @@ async function recipient(scope: TransactionScope, event: CheckInOutEvent) {
   )
     return
   const access = await repositoryActivityAccess(
-    firestoreTransaction(scope),
+    scope,
     event.repositoryId,
     event.actorId,
     event.ownerId,
@@ -43,7 +40,6 @@ async function recipient(scope: TransactionScope, event: CheckInOutEvent) {
 export async function enqueuePrivateActivity(scope: TransactionScope, event: CheckInOutEvent) {
   const binding = await recipient(scope, event)
   if (!binding) return
-  const { db, transaction } = firestoreTransaction(scope)
   const key = deliveryRetryKey(['private-activity', event.id])
   const guard = prefix + JSON.stringify([event.repositoryId, event.id, binding.observedAt])
   const url =
@@ -54,27 +50,23 @@ export async function enqueuePrivateActivity(scope: TransactionScope, event: Che
     event.repositoryId +
     '/actions/activity?session=' +
     event.sessionId
-  deliveryOutbox(db).add(
-    transaction,
+  stageScopedPush(
+    scope,
     key,
     {
-      method: 'pushMessage',
-      request: {
-        to: binding.to,
-        messages: [
-          {
-            type: 'text',
-            text:
-              (event.type === 'activity.checked-in'
-                ? '簽到成功 / Check-in confirmed'
-                : '簽退成功 / Check-out confirmed') +
-              '\n' +
-              url,
-          },
-        ],
-      },
+      to: binding.to,
+      messages: [
+        {
+          type: 'text',
+          text:
+            (event.type === 'activity.checked-in'
+              ? '簽到成功 / Check-in confirmed'
+              : '簽退成功 / Check-out confirmed') +
+            '\n' +
+            url,
+        },
+      ],
     },
-    Date.now(),
     guard,
   )
 }

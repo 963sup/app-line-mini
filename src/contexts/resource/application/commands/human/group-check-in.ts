@@ -10,20 +10,31 @@ function supportsGroupCheckIn(capability: unknown) {
   return capability === 'check-in-out'
 }
 
-async function dispatchGroupCheckIn<TAccess, TOutcome extends { status: string }>(
+type GroupParticipation = { action: 'check-in' } | { action: 'check-out'; requestedAt: number }
+type GroupSources<TAccess, TEvent> = {
+  bindings: () => Promise<Array<GroupBinding>>
+  isPresent: (binding: GroupBinding) => Promise<boolean>
+  authorize: (binding: GroupBinding, subject: string) => Promise<TAccess | undefined>
+  perform: (
+    binding: GroupBinding,
+    access: TAccess,
+    subject: string,
+    intent: GroupParticipation,
+  ) => Promise<{ status: string; event?: TEvent }>
+}
+
+async function dispatchGroupCheckIn<TAccess, TEvent>(
   command: GroupCheckInIntent,
+  groupId: string,
+  subject: string,
   occurredAt: number,
-  sources: {
-    bindings: () => Promise<Array<GroupBinding>>
-    isPresent: (binding: GroupBinding) => Promise<boolean>
-    authorize: (binding: GroupBinding) => Promise<TAccess | undefined>
-    perform: (binding: GroupBinding, access: TAccess) => Promise<TOutcome>
-  },
+  sources: GroupSources<TAccess, TEvent>,
 ) {
   const candidates = (await sources.bindings()).filter(
-    ({ resource }) =>
-      (!command.target || resource.id === command.target) &&
-      resource.kind === 'Repository' &&
+    (binding) =>
+      binding.groupId === groupId &&
+      (!command.target || binding.resource.id === command.target) &&
+      binding.resource.kind === 'Repository' &&
       supportsGroupCheckIn(command.capability),
   )
   const target = candidates.length === 1 ? candidates[0].resource : null
@@ -42,7 +53,7 @@ async function dispatchGroupCheckIn<TAccess, TOutcome extends { status: string }
 
   const authorized = await Promise.all(
     active.map(async (binding) => {
-      const access = await sources.authorize(binding)
+      const access = await sources.authorize(binding, subject)
       return access === undefined ? undefined : { binding, access }
     }),
   )
@@ -50,7 +61,15 @@ async function dispatchGroupCheckIn<TAccess, TOutcome extends { status: string }
   if (!permitted.length) return { status: 'forbidden', resource: target } as const
   if (permitted.length !== 1) return { status: 'ambiguous', resource: null } as const
   const { binding, access } = permitted[0]
-  return { ...(await sources.perform(binding, access)), resource: binding.resource }
+  // A delayed check-out must not close a session opened after the verified event.
+  const intent: GroupParticipation =
+    command.action === 'check-out'
+      ? { action: 'check-out', requestedAt: occurredAt }
+      : { action: 'check-in' }
+  return {
+    ...(await sources.perform(binding, access, subject, intent)),
+    resource: binding.resource,
+  }
 }
 
 /**
@@ -61,19 +80,15 @@ async function dispatchGroupCheckIn<TAccess, TOutcome extends { status: string }
 export async function commitGroupCheckIn<TAccess, TEvent>(
   command: GroupCheckInIntent,
   input: { eventId: string; groupId: string; subject: string | null; occurredAt: number },
-  ports: {
+  ports: GroupSources<TAccess, TEvent> & {
     exists: () => Promise<boolean>
-    bindings: () => Promise<Array<GroupBinding>>
-    isPresent: (binding: GroupBinding) => Promise<boolean>
-    authorize: (binding: GroupBinding) => Promise<TAccess | undefined>
-    perform: (binding: GroupBinding, access: TAccess) => Promise<{ status: string; event?: TEvent }>
     record: (entry: GroupCheckInRecord) => void
     stageReply: (result: GroupCheckInResult) => string
   },
 ) {
   if (await ports.exists()) return
   const outcome = input.subject
-    ? await dispatchGroupCheckIn(command, input.occurredAt, ports)
+    ? await dispatchGroupCheckIn(command, input.groupId, input.subject, input.occurredAt, ports)
     : ({ status: 'unauthenticated', resource: null } as const)
   ports.record({
     ...input,

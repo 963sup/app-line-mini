@@ -36,14 +36,24 @@ void test('活動交易原子記錄事件，拒絕並行、過期操作與撤權
       },
     },
   ])
+  const authorizedAttempts = new WeakSet<object>()
   const run = (subject: string, input: Parameters<typeof activity>[4]) =>
     activity(
       db,
-      () =>
-        Promise.resolve(
+      (attempt) => {
+        assert.equal(firestoreTransaction(attempt).db, db)
+        if (allowed) authorizedAttempts.add(attempt)
+        return Promise.resolve(
           allowed ? { canManage: subject === 'manager', archived, ownerGeneration: 0 } : undefined,
-        ),
-      bus,
+        )
+      },
+      {
+        ...bus,
+        publish(attempt, event) {
+          assert.ok(authorizedAttempts.has(attempt), '事件必須沿用已授權的交易範圍')
+          bus.publish(attempt, event)
+        },
+      },
       subject,
       input,
       participationHandlers,
@@ -189,8 +199,12 @@ void test('未配對簽到不阻止封存與移轉；歷史不改寫，歸屬世
   const run = (input: Parameters<typeof activity>[4]) =>
     activity(
       db,
-      async (tx) =>
-        participationAccess(subject, ownerId, await store.permission(tx, repositoryId, subject)),
+      async (attempt) =>
+        participationAccess(
+          subject,
+          ownerId,
+          await store.permission(firestoreTransaction(attempt).transaction, repositoryId, subject),
+        ),
       bus,
       subject,
       input,
@@ -290,8 +304,12 @@ void test('並行封存保留先成立的簽到，封存後禁止新寫入', asy
   const [start, archive] = await Promise.all([
     activity(
       db,
-      async (tx) =>
-        participationAccess(subject, ownerId, await store.permission(tx, repositoryId, subject)),
+      async (attempt) =>
+        participationAccess(
+          subject,
+          ownerId,
+          await store.permission(firestoreTransaction(attempt).transaction, repositoryId, subject),
+        ),
       firestoreEventBus(db, []),
       subject,
       { ownerId, repositoryId, action: 'check-in', requestId: 'start' },
@@ -311,8 +329,16 @@ void test('並行封存保留先成立的簽到，封存後禁止新寫入', asy
     (
       await activity(
         db,
-        async (tx) =>
-          participationAccess(subject, ownerId, await store.permission(tx, repositoryId, subject)),
+        async (attempt) =>
+          participationAccess(
+            subject,
+            ownerId,
+            await store.permission(
+              firestoreTransaction(attempt).transaction,
+              repositoryId,
+              subject,
+            ),
+          ),
         firestoreEventBus(db, []),
         subject,
         { ownerId, repositoryId, action: 'check-in', requestId: 'after-archive' },
@@ -351,8 +377,12 @@ void test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失�
   const run = (input: Parameters<typeof activity>[4], actor = subject) =>
     activity(
       db,
-      async (tx, { ownerId, repositoryId }) =>
-        participationAccess(actor, ownerId, await store.permission(tx, repositoryId, actor)),
+      async (attempt, { ownerId, repositoryId }) =>
+        participationAccess(
+          actor,
+          ownerId,
+          await store.permission(firestoreTransaction(attempt).transaction, repositoryId, actor),
+        ),
       bus,
       actor,
       input,
@@ -364,8 +394,12 @@ void test('同一 User 跨儲存庫及 Owner 只允許一筆有效簽到，失�
   const readActive = (actor = subject) =>
     readOwnActivity(
       db,
-      async (tx, { ownerId, repositoryId }) =>
-        participationAccess(actor, ownerId, await store.permission(tx, repositoryId, actor)),
+      async (attempt, { ownerId, repositoryId }) =>
+        participationAccess(
+          actor,
+          ownerId,
+          await store.permission(firestoreTransaction(attempt).transaction, repositoryId, actor),
+        ),
       actor,
       readOwnActiveParticipation,
     )

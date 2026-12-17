@@ -1,3 +1,6 @@
+import type { ResourceScope } from '../../../../../core/resource/scope.ts'
+import { bindingSettingsTarget } from '../../queries/group-binding/resolve-line-resource.ts'
+import type { resolveLineResource } from '../../queries/group-binding/resolve-line-resource.ts'
 import { isOrganizationId } from '../../../domain/ownership/governed-account.ts'
 import { matchesBindingScope } from '../../../domain/group-binding/group-binding.ts'
 import type { LineBindingInput } from '../../../domain/group-binding/group-binding.ts'
@@ -6,6 +9,49 @@ import type {
   GroupBindingSettings,
   ManagedLineResource,
 } from '../../ports/out/group-binding/group-binding-settings.ts'
+
+type NotificationSettings = { repositoryId: string; action: string; groupId?: string }
+
+export type GroupSettingsCommand =
+  | { kind: 'scoped'; data: LineBindingInput }
+  | { kind: 'legacy'; data: NotificationSettings }
+
+/**
+ * Authorize both settings entrances against the current resource generation.
+ * Ask each source for its own eligibility before using this attempt's binding Port.
+ */
+export async function manageGroupSettings(
+  subject: string,
+  command: GroupSettingsCommand,
+  settings: GroupBindingSettings,
+  sources: {
+    resolve: (resource: ResourceScope, subject: string) => ReturnType<typeof resolveLineResource>
+    canEnableGroupCheckIn: (facts: { organizationOwned: boolean; archived: boolean }) => boolean
+    eligibleForGroupDelivery: (facts: {
+      ownerId: string
+      incarnation: string
+      public: boolean
+      archived: boolean
+    }) => boolean
+    now: () => number
+  },
+) {
+  const resource =
+    command.kind === 'scoped'
+      ? command.data.resource
+      : { kind: 'Repository' as const, id: command.data.repositoryId }
+  const resolved = await sources.resolve(resource, subject)
+  if (resolved.status !== 'ok') return resolved
+  const facts = resolved.target
+  const target = bindingSettingsTarget(resource.kind, facts, {
+    'check-in-out': facts.archived !== undefined && sources.canEnableGroupCheckIn(facts),
+    'issue-closed': facts.organizationOwned === true && sources.eligibleForGroupDelivery(facts),
+  })
+  const now = sources.now()
+  return command.kind === 'scoped'
+    ? manageLineGroup(command.data, subject, target, settings, now)
+    : manageRepositoryGroupNotification(command.data, subject, target, settings, now)
+}
 
 export async function manageLineGroup(
   input: LineBindingInput,
@@ -88,7 +134,7 @@ export async function manageLineGroup(
 
 /** Repository 通知設定只管理在席且已啟用關閉通知的群組。兩種設定入口共用綁定與撤銷的用例和交易。 */
 export async function manageRepositoryGroupNotification(
-  input: { repositoryId: string; action: string; groupId?: string },
+  input: NotificationSettings,
   actor: string,
   target: ManagedLineResource,
   port: GroupBindingSettings,

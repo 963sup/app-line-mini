@@ -45,15 +45,13 @@ export async function handleLineGroupInteraction(
         exists: () => receipt.exists(),
         bindings: () => bindings.forGroup(groupId),
         isPresent: (binding) => bindings.isPresent(binding),
-        authorize: (binding) =>
+        authorize: (binding, actor) =>
           authorizeBoundCheckIn(binding, () =>
-            authorizeRepositoryCheckIn(scope, binding.resource.id, subject!, binding.ownerId),
+            authorizeRepositoryCheckIn(scope, binding.resource.id, actor, binding.ownerId),
           ),
-        perform: ({ resource, ownerId }, access) =>
-          recordRepositoryCheckIn(scope, access, events, subject!, {
-            ...(command.action === 'check-out'
-              ? { action: 'check-out' as const, requestedAt: timestamp }
-              : { action: 'check-in' as const }),
+        perform: ({ resource, ownerId }, access, actor, intent) =>
+          recordRepositoryCheckIn(scope, access, events, actor, {
+            ...intent,
             repositoryId: resource.id,
             ownerId,
             requestId: receipt.requestId,

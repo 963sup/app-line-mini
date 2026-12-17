@@ -11,6 +11,10 @@ export type ManagedLineResource = {
   allowed: Array<LineCapability>
 }
 
+/**
+ * Bound to a single attempt. Only a fresh lookup from the same actor and group
+ * may be consumed. A successful bind, consumption and change must commit together.
+ */
 export type GroupBindingSettings = {
   recordChange: (
     input: Exclude<LineBindingInput, { action: 'inspect' }>,
