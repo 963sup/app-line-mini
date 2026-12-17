@@ -20,7 +20,8 @@
 
 ## Activity
 
-- **MUST** Resolve group check-in targets and enforce activity eligibility before recording results. Keep Check In and Check Out in [Activity](CONTEXT.md#repository-activity-與具名關係) regardless of UI placement. Verify one pairable session per global User across Owners and Repositories under concurrent requests, transfer and replay.
+- **MUST** Supply scope and read facts to [Human](../resource/ports.md#human-參與配對) for group resolution and participation decisions. Preserve [Activity](CONTEXT.md#repository-activity-與具名關係) Operation IDs, observation storage and event contracts. Commit accepted observations, pairing, receipts and required events in one attempt.
+- **MUST** Map only source-authorized fields of linked Human, Financial, Physical or Information results into Activity through admitted contracts. Verify list, detail and totals after revocation, repeated delivery and missing source results. Exclude storage metadata and never write a second resource history or decide source status from the timeline.
 - **MUST** Publish checkout times and the observed resource and affiliation generations without coordinates. Keep review decisions outside Activity and Workflow Runs.
 
 ## 協作收件匣與群組派送
