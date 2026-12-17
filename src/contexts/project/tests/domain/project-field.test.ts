@@ -1,5 +1,5 @@
 import { changeProjectLifecycle, changeProjectVisibility } from '../../domain/project/project.ts'
-import { reviseDraft } from '../../domain/project-item/project-item.ts'
+import { replaysDraftCreation, reviseDraft } from '../../domain/project-item/project-item.ts'
 import { planProjectView, viewUsesField } from '../../domain/project-view/project-view.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -93,4 +93,18 @@ void test('視圖欄位取決於最終 Layout，拒絕混用週期與日期', ()
     }),
     undefined,
   )
+})
+
+void test('草稿收據只比對原請求及仍在的 Item，轉正、改名不改寫請求', () => {
+  assert.equal(replaysDraftCreation('original', 'other', { kind: 'draft', title: 'other' }), false)
+  assert.equal(
+    replaysDraftCreation('original', 'original', { kind: 'draft', title: 'edited' }),
+    true,
+  )
+  assert.equal(replaysDraftCreation('original', 'original', { kind: 'issue', issueId: 'i' }), true)
+  assert.equal(
+    replaysDraftCreation('original', 'original', { kind: 'draft', title: '', deleted: true }),
+    false,
+  )
+  assert.equal(replaysDraftCreation('original', 'original', undefined), false)
 })

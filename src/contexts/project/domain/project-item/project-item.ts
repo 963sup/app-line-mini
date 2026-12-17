@@ -9,6 +9,12 @@ export function draftTitle(input: string) {
   return title && title.length <= 512 ? title : undefined
 }
 
+/** Normalize edits before dispatch. The transaction accepts only the canonical content. */
+export function draftContent(input: { title: string; body: string }) {
+  const title = draftTitle(input.title)
+  if (title && input.body.length <= 8192) return { title, body: input.body }
+}
+
 /** Transfer into the existing planning fields. An open task must not inherit a completed default. */
 export function taskDraftFields(
   fields: ReadonlyArray<ProjectFieldDefinition>,
@@ -77,7 +83,7 @@ export function reviseDraft(item: StoredProjectItem | undefined, command: DraftR
   if (item.deleted)
     return command.action === 'delete' && version === command.expectedVersion + 1 ? item : undefined
   if (command.action === 'edit') {
-    if (draftTitle(command.title) !== command.title || command.body.length > 8192) return
+    if (draftContent(command)?.title !== command.title) return
     const same = item.title === command.title && (item.body ?? '') === command.body
     if (version === command.expectedVersion + 1 && same) return item
     if (version !== command.expectedVersion || !canAdvanceVersion(version)) return
@@ -103,4 +109,15 @@ export function retainedItem(
   item: StoredProjectItem | undefined,
 ): item is StoredProjectItem & { deleted?: never } {
   return !!item && !(item.kind === 'draft' && item.deleted)
+}
+
+/** A creation receipt remains bound to the original title after editing or promotion.
+ * Removing the item or deleting the draft permanently prevents replay.
+ */
+export function replaysDraftCreation(
+  recordedTitle: unknown,
+  title: string,
+  item: StoredProjectItem | undefined,
+) {
+  return recordedTitle === title && retainedItem(item)
 }

@@ -12,7 +12,7 @@ Listed → Archived : 移出一般視圖，保留收錄及欄位值；Archived �
 [GitHub 封存項目](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-items-in-your-project/archiving-items-from-your-project)
 - Project 具管理權者可解除已無來源讀取權的收錄。透過 Project 作用域內的操作識別處理，回應不揭露來源資訊。
 
-- 草稿標題與本文可獨立以內容版本編輯；轉正保留最新內容及 Project 欄位。刪除草稿不可轉正、還原或再寫欄位，重送建立請求不可復活。
+- 建立收據以原標題辨識重送，改名或轉正後保留原 Item 身分。草稿標題與本文可獨立以內容版本編輯；轉正保留最新內容及 Project 欄位。刪除草稿不可轉正、還原或再寫欄位，重送建立請求不可復活。
 
 ## 規劃狀態與來源狀態
 
@@ -65,8 +65,4 @@ Listed → Archived : 移出一般視圖，保留收錄及欄位值；Archived �
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [project-item.ts](project-item.ts) · [相關測試](../../tests/integration/project-item/convert-draft-issue.test.ts)
 
-## 施工順序
-
-## 待核對
-
-- [ ] 草稿轉成 Issue 後核對收錄身分與來源引用，附操作與測試路徑。
+[轉正與查詢驗收](../../tests/application/project-item/manage-issue-items.test.ts)涵蓋改指其他 Issue、移轉 Owner、目的庫不符、來源拒絕與跨頁撤權。重送只核對來源，首度轉正才允許建立和繫結。

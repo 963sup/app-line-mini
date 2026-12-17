@@ -23,10 +23,9 @@ import {
   defaultStatusField,
   initialFieldValues,
   mayDefineProjectField,
-  planDraftConversion,
   planProjectView,
-  projectFieldValues,
   replaceFieldValue,
+  replaysDraftCreation,
   replaysFieldCreation,
   retainedItem,
   reviseDraft,
@@ -36,17 +35,18 @@ import {
   viewUsesField,
 } from '../../../../contexts/project/contracts/persistence.ts'
 import type {
+  ApplyDraftConversion,
   Conversion,
   CreateDraft,
   DraftWriter,
   FieldWriter,
   ManageIssueItems,
   ProjectFieldDefinition,
-  ProjectItem,
   StoredProjectItem as ProjectItemDocument,
   ProjectListEntry,
   ProjectListSelection,
   ProjectViewSummary,
+  ResolveProjectItems,
   SetItemArchived,
   SetVisibility,
   StoredView,
@@ -63,6 +63,8 @@ type RepositorySummaryReader = (
 ) => Promise<{ ownerId: string; name: string } | undefined>
 
 type ProjectSources = {
+  applyDraftConversion: ApplyDraftConversion
+  resolveProjectItems: ResolveProjectItems
   readRepositorySummary: RepositorySummaryReader
   readVisibleIssueSources: ReadVisibleIssueSources<TransactionScope>
   readVisibleIssueSource: (
@@ -175,6 +177,8 @@ export function projectTaskDestination(scope: TransactionScope) {
 /** Project owns its items and views; source Issue creation and authorization are injected. */
 export function firestoreProjects(sources: ProjectSources, db: Firestore) {
   const {
+    applyDraftConversion,
+    resolveProjectItems,
     readRepositorySummary,
     readVisibleIssueSource,
     readVisibleIssueSources,
@@ -326,65 +330,19 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               if (repository && sharesProjectOwner(ownerId, repository))
                 repositories.push({ id, name: repository.name })
             }
-            const items: Array<ProjectItem> = []
-            const archivedItems: Array<ProjectItem> = []
-            for await (const itemDocs of queryDocumentPages(
-              transaction,
-              doc.ref.collection('items'),
-            )) {
-              const page = itemDocs.map((selectedDoc) => ({
-                id: selectedDoc.id,
-                item: selectedDoc.data() as ProjectItemDocument,
-              }))
-              const ids = page.flatMap(({ item }) => (item.kind === 'issue' ? [item.issueId] : []))
-              const visible = await readVisibleIssueSources(atomic, ids, subject, 'project')
-              for (const { id, item } of page) {
-                const target = item.archived ? archivedItems : items
-                const fieldValues = item.fieldValues && projectFieldValues(fields, item.fieldValues)
-                if (item.kind === 'draft') {
-                  if (!retainedItem(item)) continue
-                  target.push({
-                    id,
-                    kind: 'draft',
-                    title: item.title,
-                    ...(item.body !== undefined && { body: item.body }),
-                    ...(item.contentVersion !== undefined && {
-                      contentVersion: item.contentVersion,
-                    }),
-                    ...(fieldValues && { fieldValues }),
-                  })
-                  continue
-                }
-                const issue = visible.get(item.issueId)
-                if (issue)
-                  target.push({
-                    id,
-                    kind: 'issue',
-                    issueId: item.issueId,
-                    repositoryId: issue.repositoryId,
-                    repositoryOwnerId: issue.ownerId,
-                    repositoryName: issue.repositoryName,
-                    title: issue.title,
-                    number: issue.number,
-                    closeReason: issue.closeReason,
-                    ...(issue.workPosition && { workPosition: issue.workPosition }),
-                    ...(issue.milestone && { milestone: issue.milestone }),
-                    ...(fieldValues && { fieldValues }),
-                  })
+            async function* pages() {
+              for await (const docs of queryDocumentPages(
+                transaction,
+                doc.ref.collection('items'),
+              )) {
+                yield docs.map((row) => ({ id: row.id, item: row.data() as ProjectItemDocument }))
               }
             }
-            // Read across membership pages, after omitting revoked and archived endpoints.
-            if (graph) {
-              const ids = items.flatMap((item) => (item.kind === 'issue' ? [item.issueId] : []))
-              if (ids.length && ids.length <= issueGraphLimits.issues) {
-                const visible = await readVisibleIssueSources(atomic, ids, subject, 'graph')
-                for (const item of items) {
-                  if (item.kind !== 'issue') continue
-                  const detail = visible.get(item.issueId)?.graph
-                  if (detail) item.graph = detail
-                }
-              }
-            }
+            const { items, archivedItems } = await resolveProjectItems(pages(), fields, graph, {
+              graphLimit: issueGraphLimits.issues,
+              visible: (ids, projection) =>
+                readVisibleIssueSources(atomic, ids, subject, projection),
+            })
             entries.push({
               ...entry,
               items,
@@ -466,7 +424,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               const item = (await transaction.get(reference)).data() as
                 | ProjectItemDocument
                 | undefined
-              return current.get('title') === title && retainedItem(item)
+              return replaysDraftCreation(current.get('title'), title, item)
             }
             const fieldValues = initialFieldValues(
               (await queryDocuments(transaction, project.collection('fields'))).map(
@@ -527,22 +485,17 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               | undefined
             const scope = { ...repositoryScope, repositoryId, subject }
             const issueId = stableTupleKey(['project-draft', projectId, itemId])
-            const plan = planDraftConversion(item, issueId)
-            if (plan.kind === 'reject') return false
-            if (plan.kind === 'replay') {
-              const repository = await readRepositorySummary(atomic, repositoryId, subject)
-              return (
-                repository?.ownerId === repositoryScope.ownerId &&
-                (await readIssueSource(atomic, issueId))?.repositoryId === repositoryId
-              )
-            }
             const link = project.collection('issueLinks').doc(issueId)
-            if ((await transaction.get(link)).exists) return false
-            const issue = await createRepositoryIssue(atomic, scope, issueId, plan.title, plan.body)
-            if (!issue) return false
-            transaction.set(reference, plan.next)
-            transaction.create(link, { itemId })
-            return true
+            return applyDraftConversion(item, issueId, scope, {
+              repository: () => readRepositorySummary(atomic, repositoryId, subject),
+              issue: () => readIssueSource(atomic, issueId),
+              linked: async () => (await transaction.get(link)).exists,
+              create: (title, body) => createRepositoryIssue(atomic, scope, issueId, title, body),
+              attach(next) {
+                transaction.set(reference, next)
+                transaction.create(link, { itemId })
+              },
+            })
           },
         )
     },

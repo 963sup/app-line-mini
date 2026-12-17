@@ -1,3 +1,4 @@
+import type { StoredProjectItem } from '../../../../domain/project-item/project-item.ts'
 import type { ReadableIssueSource } from '../../../../../repository/contracts/index.ts'
 import type { ProjectViewSummary } from '../../../../domain/project-view/project-view.ts'
 import type {
@@ -55,3 +56,20 @@ export interface ProjectListEntry {
 }
 
 export type ListOwnedProjects = (ownerId: string) => Promise<Array<ProjectListEntry>>
+
+/** Resolve one page of the viewer's readable Issues or one bounded, induced graph. */
+type ProjectIssueProjection = {
+  graphLimit: number
+  visible: (
+    ids: ReadonlyArray<string>,
+    projection: 'project' | 'graph',
+  ) => Promise<ReadonlyMap<string, ReadableIssueSource>>
+}
+
+/** Assemble planning items from the viewer's current read snapshot. */
+export type ResolveProjectItems = (
+  pages: AsyncIterable<ReadonlyArray<{ id: string; item: StoredProjectItem }>>,
+  fields: ReadonlyArray<ProjectField>,
+  graph: boolean | undefined,
+  ports: ProjectIssueProjection,
+) => Promise<{ items: Array<ProjectItem>; archivedItems: Array<ProjectItem> }>

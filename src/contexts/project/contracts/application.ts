@@ -1,4 +1,7 @@
-export { convertDraftIssue } from '../application/commands/project-item/convert-draft-issue.ts'
+export {
+  applyDraftConversion,
+  convertDraftIssue,
+} from '../application/commands/project-item/convert-draft-issue.ts'
 export { createDraftIssue } from '../application/commands/project-item/create-draft-issue.ts'
 export type { ManageIssueItemsCommand } from '../application/ports/in/project-item/manage-issue-items.ts'
 export { manageIssueItems } from '../application/commands/project-item/manage-issue-items.ts'
@@ -22,6 +25,7 @@ export type { RepositoryLink } from '../application/ports/out/repository-link/ma
 export type { ProjectListSelection } from '../application/ports/out/project/list-my-projects.ts'
 export {
   listMyProjects,
+  resolveProjectItems,
   listMyProjectsForActor,
 } from '../application/queries/project/list-my-projects.ts'
 export type { Locator } from '../application/queries/project/read-public-container.ts'
