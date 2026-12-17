@@ -44,6 +44,8 @@
 
 ## 候選設計與外部參考
 
+- [多通道工作入口與 Rich Menu（候選）](platform/multi-channel-work-entry/README.md)：註冊生命週期、外部協作、工作上下文、LINE 私聊／群組及 Telegram 的分階段設計與驗收。
+
 - [領域模型](platform/domain-model.md)分列現行規則、GitHub 參考與候選概念。新增責任前核對[領域模組](../development/architecture.md#領域模組)。
 - [平台審核](platform/review.md)保留尚未啟用的流程與政策選項。
 - [對話能力採用邊界](line/conversation/architecture.md#能力採用邊界)保留未啟用能力、成本與驗收條件；收集範圍仍依群組訊息治理政策。

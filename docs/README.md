@@ -36,6 +36,8 @@ mindmap
 
 [設計與同步契約](design/repository/reactive-views/README.md) · [公理與驗收](design/repository/reactive-views/laws.md) · [程式、網址與資料路徑](design/repository/reactive-views/paths.md)
 
+[多通道工作入口與 Rich Menu（候選）](design/platform/multi-channel-work-entry/README.md)：產品需求、規格、架構、設計、開發計畫及待辦。
+
 ## 文件安置與權威
 
 業務規則與交付狀態由來源 Context 維護。技術版本與執行方式以鎖檔、專案設定及程式為準。跨領域主題依主要責任安置，需要其他領域的決策時直接連到來源。規劃中的目錄等有文件時再建立。
