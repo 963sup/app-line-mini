@@ -381,8 +381,17 @@ void test('綁定證明、配對與異動共同回滾，競爭核銷唯一且解
   const first = (await bindings.get()).docs[0]
   assert.equal(await attempt(103, 'remove'), 'ok')
   await store.identify(subject, groupId, 100)
+  await store.identify(subject, groupId, 99)
+  const replayed = (await lookups.get()).docs[0]
+  assert.equal(replayed.get('used'), true)
+  assert.equal(replayed.get('timestamp'), 100)
   assert.equal(await attempt(104), 'conflict')
   await store.leave(groupId, 105)
+  await store.leave(groupId, 104)
+  assert.equal(
+    (await db.collection('lineGroupDepartures').doc(groupId).get()).get('timestamp'),
+    105,
+  )
   await store.identify(subject, groupId, 105)
   assert.equal(await attempt(106), 'conflict')
   assert.equal((await bindings.get()).size, 0)

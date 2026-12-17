@@ -82,7 +82,7 @@
 | ------------ | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 管理群組綁定 | 具來源管理權的操作者用已驗簽事件產生的查核憑據選定資源、群組及能力。能力起點與綁定版本限制舊事件。 | [manage-line-group](application/commands/group-binding/manage-line-group.ts) · [契約](contracts/operations/group-binding.input.ts) | [接線](../../infrastructure/persistence/iam/firestore/line-group-bindings.server.ts) · [驗收](../../../tests/integration/line-group-interaction.test.ts) |
 
-有效綁定查核供對話模組取得當前群組及在席。Repository 群組派送需要綁定識別、能力時點及在席證據，綁定模組持有綁定設定及操作者。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](application/queries/group-binding/find-present-group-binding.ts)
+[群組證據](domain/group-binding/group-binding.ts)只接受較新的觀測，重送不得重開已核銷的憑據或回退離群時間。有效綁定查核供對話模組取得當前群組及在席。Repository 群組派送需要綁定識別、能力時點及在席證據，綁定模組持有綁定設定及操作者。群組管理作用域查詢提供管理資格與資源世代。入口沿用群組設定與已驗簽 Webhook。[綁定查核](application/queries/group-binding/find-present-group-binding.ts)
 
 ### 個人提醒
 

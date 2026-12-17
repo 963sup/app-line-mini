@@ -53,6 +53,7 @@ export type {
 export type { SlugStore } from '../application/ports/out/username/slug-store.ts'
 export { slugTarget, type ChildScope } from '../domain/username/address.ts'
 export {
+  advancesGroupEvidence,
   canConsumeGroupLookup,
   activateGroupBinding,
   presentSinceLookup,

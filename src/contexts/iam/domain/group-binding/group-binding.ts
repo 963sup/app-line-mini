@@ -22,6 +22,11 @@ export function matchesBindingScope(
   return binding.ownerId === scope.ownerId && binding.incarnation === scope.incarnation
 }
 
+/** Equal or older webhook events cannot reopen consumed proof or roll back the last Bot departure. */
+export function advancesGroupEvidence(previous: unknown, observedAt: number) {
+  return typeof previous !== 'number' || previous < observedAt
+}
+
 export function canConsumeGroupLookup(
   used: unknown,
   capturedAt: unknown,

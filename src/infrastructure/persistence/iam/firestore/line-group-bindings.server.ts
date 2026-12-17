@@ -5,6 +5,7 @@ import { resourceRefKey } from '../../../../core/resource/ref.ts'
 import { queryDocuments } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import {
   activateGroupBinding,
+  advancesGroupEvidence,
   canConsumeGroupLookup,
   presentSinceLookup,
 } from '../../../../contexts/iam/contracts/persistence.ts'
@@ -32,9 +33,8 @@ export function lineGroupBindings(db: Firestore) {
     tx: Transaction,
   ) {
     const departure = await tx.get(departures.doc(groupId))
-    const departedAt = departure.get('timestamp')
-    // Missing evidence of a departure is distinct from a corrupt departure record.
-    if (departure.exists && departedAt === undefined) return false
+    // Map a malformed document to null. Only an absent record means no known departure.
+    const departedAt = departure.exists ? (departure.get('timestamp') ?? null) : undefined
     return presentSinceLookup(departedAt, capturedAt)
   }
 
@@ -71,7 +71,7 @@ export function lineGroupBindings(db: Firestore) {
       const ref = lookup(subject, groupId)
       await runFirestoreTransaction(db, async (tx) => {
         const previous = (await tx.get(ref)).get('timestamp')
-        if (typeof previous !== 'number' || previous < timestamp) tx.set(ref, { timestamp })
+        if (advancesGroupEvidence(previous, timestamp)) tx.set(ref, { timestamp })
       })
     },
     async bind(tx: Transaction, input: Parameters<GroupBindingSettings['bind']>[0], now: number) {
@@ -101,7 +101,7 @@ export function lineGroupBindings(db: Firestore) {
       await runFirestoreTransaction(db, async (tx) => {
         const ref = departures.doc(groupId)
         const previous = (await tx.get(ref)).get('timestamp')
-        if (typeof previous !== 'number' || previous < timestamp) tx.set(ref, { timestamp })
+        if (advancesGroupEvidence(previous, timestamp)) tx.set(ref, { timestamp })
       })
     },
   }
