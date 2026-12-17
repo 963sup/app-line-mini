@@ -298,10 +298,9 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
 
 ### Actions、Activity 與簽退審核
 
-- 註（成員（Actions 或頁首）,Repository Activity）：本人簽到／簽退共用 Activity 授權與場次收據，無 Workflow Run 或工作流程寫權
-- 成員（Actions 或頁首） → Repository Activity：提交簽退
-- Repository Activity → Repository Activity：原子寫場次、事件、待投遞工作
-- Repository Activity → 成員（Actions 或頁首）：簽退完成
+- 成員從 Actions 或頁首提交本人簽退。既有 Activity 入口呼叫 [Human 用例](resource/ports.md)，不產生 Workflow Run 或工作流程寫權。
+- Human 依 IAM 資格與 Repository 作用域判定參與及配對。同次交易記錄場次、配對指標、收據、Repository 事件與必要待投遞工作。
+- 提交成功後回覆簽退結果。重送須重驗資格與原收據。
 - Repository Activity → Finance：activity.checked-out，失敗可重試
 - Finance → Finance：驗原世代、現行資格及庫預算；按場次去重
 - 適用時：成功建案
@@ -312,6 +311,8 @@ Team 與 Repository 的治理語意由當前父資源或所有者解析，沿用
     - 註（Repository Activity,Points）：沖銷保留活動及原交易
   - 否則：駁回
     - Finance → Finance：保存決策，不入帳
+
+[Activity 參與投影](repository/application/queries/activity/project-human-activity.ts)僅取 Human 已授權的紀錄欄位。庫存移交與版次發布仍由 Physical、Information 持有。未建立對應 Activity 消費者前，作業引用不能推導異動成功。
 
 Activity、收件匣、本人 Points 帳本共用本人查詢。Finance 提供進度與決策，Repository 逐次授權原始時段。[使用者操作](resource/domain/financial/governance.md#審核與查詢) · [Actions](repository/domain/actions/README.md) · [Activity](repository/CONTEXT.md#repository-activity-與具名關係) · [Finance](resource/domain/financial/governance.md#簽退審核) · [Points](resource/domain/financial/points/CONTEXT.md) · [費率與試算](resource/domain/financial/governance.md#簽退費率)
 
