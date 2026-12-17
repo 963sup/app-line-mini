@@ -10,12 +10,12 @@ v0.1 / 2026-12-18。對應 [PLAN.md](plan.md) 里程碑、[SPEC.md](spec.md) 驗
 - [x] B05 記錄現有測試基準及缺口，不將未執行測試標為通過。
 
 ## M01：Rich Menu 基礎（FR-01）
-- [ ] RM01 新增 Guest 定義、圖像、hitbox、message/URI 驗證。
-- [ ] RM02 保留 Registered 三頁及 alias；確認現行 18 URI 不破壞。
-- [ ] RM03 調整 publisher 以獨立管理 Guest 配置，不盲目突破 native 三頁限制。
-- [ ] RM04 實作或復用 per-user link/unlink/get；驗證實際連結，不只 HTTP 成功。
+- [x] RM01 新增 Guest 定義、圖像、hitbox、message/URI 驗證。
+- [x] RM02 保留 Registered 三頁及 alias；確認現行 18 URI 不破壞。
+- [x] RM03 調整 publisher 以獨立管理 Guest 配置，不盲目突破 native 三頁限制。
+- [x] RM04 實作或復用 per-user link/unlink/get；驗證實際連結，不只 HTTP 成功。
 - [ ] RM05 設計版本化 menu projection、重試、錯序事件修復。
-- [ ] RM06 測試上傳/alias/Default 失敗、舊 menu 引用、回滾。
+- [x] RM06 測試上傳/alias/Default 失敗、舊 menu 引用、回滾。
 - [ ] RM07 完成發布 runbook 及可觀測性；尚不改 production default。
 - [ ] RM08 驗收 AT-01~03 相關選單部分。
 

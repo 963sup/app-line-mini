@@ -26,3 +26,14 @@
 編輯互動位於 [Rich Menu Feature](../../../../../app/features/rich-menu/)，發布命令由 [LINE 腳本](../../../../../../scripts/line/) 與 [GitHub Workflow](../../../../../../.github/workflows/rich-menu.yml) 接入。發布順序與清理邊界見 [AGENTS.md](AGENTS.md)。
 
 [LINE 平台導覽](../../README.md) · [發布測試](../../../../../../tests/rich-menu-publish.test.ts) · [渲染測試](../../../../../../tests/rich-menu-render/)
+
+## 訪客選單分階段啟用
+
+在隔離環境以 `pnpm line:rich-menu render-onboarding` 產生受版控的三頁與獨立 Guest 畫稿。正常 CI 仍沿用三頁流程。以下維運動作需另行授權，限定同一個已驗收版本及核准的 Bot，與正常發布串行執行。
+
+1. 使用 `prepare-onboarding <Bot ID>` 核對原始定義、PNG、Bot、上傳及回讀別名。此步會改變別名，但不切換預設或刪除選單。
+2. 先驗證既有帳戶逐人連結及讀回，盤點不可觸達、衝突、手動選單及未確認結果。未完成遷移不得啟用。
+3. 核准後才使用 `activate-onboarding <Bot ID>` 切為訪客預設，抽查新舊用戶。若需退回正式三頁，使用 `rollback-onboarding <Bot ID>` 恢復日常預設，逐人連結另行核對。
+4. 訪客別名存在時暫停舊選單清理，因別名清單不能證明無個人連結。未證明引用已解除不可刪除舊版。別名缺失時個人同步停用。
+
+[個人連結對帳](user-menu.server.ts) 使用有期限的 LINE 原生請求，重讀來源與平台狀態。未確認的寫入須以上次結果重新對帳。不得從操作選單推定任何業務權限。

@@ -288,3 +288,41 @@ export function isNativeDraft(input: unknown): input is NativeDraft {
     )
   )
 }
+
+export const guestMenuAlias = 'workspace-menu-guest'
+
+/** Independent onboarding page. Only the registered set participates in tab switching. */
+export function guestMenu(appUrl = miniAppUrl()) {
+  const tiles: Array<Tile> = [
+    { title: '開始註冊', icon: 'checkin', color: accent, kind: 'message', value: '註冊' },
+    {
+      title: '接受邀請',
+      icon: 'tasks',
+      color: surface,
+      kind: 'uri',
+      value: appUrl + '/notifications',
+    },
+    { title: '使用說明', icon: 'support', color: surface, kind: 'message', value: '選單說明' },
+  ]
+  const panels = tiles.map((tile, index) => ({
+    tile,
+    action: tileAction(tile, tile.title),
+    bounds: {
+      x: index === 2 ? width / 2 : 0,
+      y: index === 0 ? 0 : height / 2,
+      width: index === 0 ? width : width / 2,
+      height: height / 2,
+    },
+  }))
+  return {
+    alias: guestMenuAlias,
+    panels,
+    definition: {
+      name: guestMenuAlias,
+      size,
+      selected: true,
+      chatBarText: '開始使用',
+      areas: panels.map(({ bounds: area, action }) => ({ bounds: area, action })),
+    } satisfies messagingApi.RichMenuRequest,
+  }
+}

@@ -226,6 +226,10 @@ void test('原生選單完成全部上傳才切換，重送沿用現有 Alias', 
   assert.equal(active, legacyId)
   assert.equal(activate.mock.callCount(), 0)
   hidePublishedAlias = false
+  await publishNative(client, images, artifacts, defaultMenuAlias, 'prepare')
+  assert.equal(active, legacyId)
+  assert.equal(activate.mock.callCount(), 0)
+  assert.deepEqual(removed, [])
   omitDesiredMenu = true
   await assert.rejects(publish, /LINE.*缺少新版選單/)
   assert.deepEqual(removed, [])
@@ -376,4 +380,82 @@ void test('native destinations use registered canonical routes without retired T
       )
     }
   }
+})
+
+void test('訪客獨立編譯，三個熱區與畫稿一致，註冊不走舊 postback', async () => {
+  const { guestMenu } =
+    await import('../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts')
+  const { renderRichMenu } =
+    await import('../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts')
+  const app = 'https://miniapp.line.me/example'
+  const guest = guestMenu(app)
+  assert.equal(nativeMenus(app).length, 3)
+  assert.deepEqual(
+    guest.definition.areas.map((a) => a.action),
+    [
+      { type: 'message', label: '開始註冊', text: '註冊' },
+      { type: 'uri', label: '接受邀請', uri: app + '/notifications' },
+      { type: 'message', label: '使用說明', text: '選單說明' },
+    ],
+  )
+  assert.deepEqual(
+    guest.panels.map(({ bounds, action }) => ({ bounds, action })),
+    guest.definition.areas,
+  )
+  assert.throws(() => guestMenu('http://untrusted.example'))
+  const { png } = await renderRichMenu(guest)
+  assert.equal(png.readUInt32BE(16), 2500)
+  assert.equal(png.readUInt32BE(20), 1686)
+  assert.ok(png.length <= 1024 * 1024)
+})
+
+void test('個人選單重播、解除、錯序、未確認與無關選單保護', async () => {
+  const { syncUserMenu } =
+    await import('../src/infrastructure/integrations/line/messaging/rich-menu/user-menu.server.ts')
+  const user = 'U' + '0'.repeat(32)
+  let state: 'registered' | 'unregistered' | 'conflict' = 'registered'
+  let active: string | undefined
+  let writes = 0
+  let drop = false
+  let enabled = false
+  const request = (path: string, method = 'GET', field = 'richMenuId') =>
+    Promise.try(() => {
+      if (path.endsWith('-guest')) return enabled ? 'guest' : undefined
+      if (path.endsWith('-daily')) return 'daily'
+      if (field === 'name')
+        return active === 'manual' ? 'external' : 'workspace-native-' + 'b'.repeat(64)
+      if (method === 'GET') return active
+      writes++
+      if (!drop) active = method === 'POST' ? path.split('/').at(-1) : undefined
+      return undefined
+    })
+  const run = () => syncUserMenu(user, () => Promise.resolve(state), request)
+  assert.equal(await run(), 'inactive')
+  enabled = true
+  assert.equal(await run(), 'confirmed')
+  assert.equal(await run(), 'confirmed')
+  assert.equal(writes, 1)
+  state = 'conflict'
+  assert.equal(await run(), 'conflict')
+  state = 'unregistered'
+  assert.equal(await run(), 'confirmed')
+  assert.equal(active, undefined)
+  assert.equal(writes, 2)
+  state = 'registered'
+  drop = true
+  assert.equal(await run(), 'unconfirmed')
+  active = 'manual'
+  assert.equal(await run(), 'unmanaged')
+  active = undefined
+  let reads = 0
+  assert.equal(
+    await syncUserMenu(
+      user,
+      () => Promise.resolve(++reads === 1 ? 'registered' : 'unregistered'),
+      request,
+    ),
+    'confirmed',
+  )
+  assert.equal(writes, 4)
+  await assert.rejects(syncUserMenu('invalid', () => Promise.resolve(state), request))
 })

@@ -6,6 +6,8 @@ import { join } from 'node:path'
 import {
   compileGrid,
   defaultMenuAlias,
+  guestMenu,
+  guestMenuAlias,
   isGrid,
   nativeMenus,
 } from '../../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts'
@@ -30,9 +32,9 @@ async function renderGrid() {
   ])
 }
 
-async function renderNative() {
-  const menus = nativeMenus(miniAppUrl())
-  const dir = 'dist/line-native-menu'
+async function renderNative(guest = false) {
+  const menus = [...nativeMenus(miniAppUrl()), ...(guest ? [guestMenu()] : [])]
+  const dir = guest ? 'dist/line-onboarding' : 'dist/line-native-menu'
   await mkdir(dir, { recursive: true })
   for (const menu of menus) {
     const { alias } = menu
@@ -53,8 +55,8 @@ async function renderNative() {
   )
 }
 
-async function publishRenderedNative() {
-  const dir = 'dist/line-native-menu'
+async function publishRenderedNative(rollout?: 'prepare' | 'activate' | 'rollback') {
+  const dir = rollout ? 'dist/line-onboarding' : 'dist/line-native-menu'
   const manifest = JSON.parse(await readFile(dir + '/manifest.json', 'utf8'))
   if (
     !Array.isArray(manifest.aliases) ||
@@ -70,10 +72,31 @@ async function publishRenderedNative() {
       return { alias, definition: JSON.parse(definition), png }
     }),
   )
+  if (rollout) {
+    const source = [...nativeMenus(miniAppUrl()), guestMenu()]
+    if (artifacts.length !== source.length || manifest.defaultAlias !== defaultMenuAlias)
+      throw Error('訪客發布清單不完整')
+    for (const [i, menu] of source.entries()) {
+      const artifact = artifacts[i]
+      if (
+        artifact.alias !== menu.alias ||
+        JSON.stringify(artifact.definition) !== JSON.stringify(menu.definition) ||
+        !artifact.png.equals((await renderRichMenu(menu)).png)
+      )
+        throw Error('訪客發布產物與版本不符')
+    }
+  }
   const client = await botClient()
-  const { basicId, displayName } = await client.getBotInfo()
+  const { basicId, displayName, userId } = await client.getBotInfo()
+  if (rollout && (!userId || process.argv[3] !== userId)) throw Error('請明確核對目標 Bot ID')
   console.log(JSON.stringify({ basicId, displayName }))
-  const result = await publishNative(client, client, artifacts, manifest.defaultAlias)
+  const result = await publishNative(
+    client,
+    client,
+    artifacts,
+    rollout === 'activate' ? guestMenuAlias : manifest.defaultAlias,
+    rollout === 'prepare' ? 'prepare' : 'activate',
+  )
   console.log(JSON.stringify(result))
 }
 
@@ -82,8 +105,20 @@ switch (command) {
   case 'render':
     await renderGrid()
     break
+  case 'render-onboarding':
+    await renderNative(true)
+    break
   case 'render-native':
     await renderNative()
+    break
+  case 'prepare-onboarding':
+    await publishRenderedNative('prepare')
+    break
+  case 'activate-onboarding':
+    await publishRenderedNative('activate')
+    break
+  case 'rollback-onboarding':
+    await publishRenderedNative('rollback')
     break
   case 'publish-native':
     await publishRenderedNative()

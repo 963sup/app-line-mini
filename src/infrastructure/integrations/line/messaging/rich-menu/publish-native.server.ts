@@ -1,3 +1,4 @@
+import { guestMenuAlias } from './grid.ts'
 import { validMenuAlias } from '../actions/rich-menu-switch.ts'
 import type { messagingApi } from '@line/bot-sdk'
 import { fingerprintedMenu } from './publish-grid.server.ts'
@@ -29,6 +30,7 @@ export async function publishNative(
   images: Images,
   artifacts: Array<Artifact>,
   defaultAlias: string,
+  mode: 'activate' | 'prepare' = 'activate',
 ) {
   const aliases = new Set(artifacts.map(({ alias }) => alias))
   if (
@@ -96,6 +98,8 @@ export async function publishNative(
     return live
   }
   await confirmAliases()
+  // Staging must never switch the live default or retire existing user links.
+  if (mode === 'prepare') return { prepared: Object.fromEntries(desired) }
   const defaultId = desired.get(defaultAlias)!
   let active: string | undefined
   try {
@@ -103,6 +107,12 @@ export async function publishNative(
   } catch (error) {
     if (!(error instanceof Error && 'status' in error && error.status === 404)) throw error
   }
+  if (
+    current.has(guestMenuAlias) &&
+    !aliases.has(guestMenuAlias) &&
+    active === current.get(guestMenuAlias)
+  )
+    throw Error('訪客選單已啟用，不能以舊版發布清單覆蓋')
   if (active !== defaultId) await client.setDefaultRichMenu(defaultId)
 
   const liveDefault = (await client.getDefaultRichMenuId()).richMenuId
@@ -120,7 +130,9 @@ export async function publishNative(
   const protectedIds = new Set([liveDefault, ...liveAliases.values()])
   const deletedIds: Array<string> = []
   for (const { richMenuId, name } of richmenus) {
-    if (protectedIds.has(richMenuId)) continue
+    // Per-user links cannot be enumerated through the alias API. Keep old versions
+    // while onboarding is staged or active until a separate migration proves retirement safe.
+    if (liveAliases.has(guestMenuAlias) || protectedIds.has(richMenuId)) continue
     if (/^workspace-native-[a-f0-9]{64}$/.test(typeof name === 'string' ? name : '')) {
       await client.deleteRichMenu(richMenuId)
       deletedIds.push(richMenuId)
