@@ -26,3 +26,34 @@ export async function manageProject(
     ? ({ status: 'ok' } as const)
     : ({ status: 'conflict' } as const)
 }
+
+/** Route the authorized, normalized change through its specific versioned write capability. */
+export function manageProjectForActor(
+  subject: string,
+  command: ProjectChange,
+  resolveOwner: (subject: string, organizationId?: string) => Promise<WriteOwner | undefined>,
+  store: {
+    rename: (ownerId: string, id: string, title: string, version?: number) => Promise<boolean>
+    remove: (ownerId: string, id: string, version?: number) => Promise<boolean>
+    setClosed: (
+      ownerId: string,
+      id: string,
+      closed: boolean,
+      expectedVersion: number,
+      version?: number,
+    ) => Promise<boolean>
+  },
+) {
+  return manageProject(subject, command, resolveOwner, (owner, change) => {
+    if (change.action === 'rename')
+      return store.rename(owner.id, change.id, change.title, owner.version)
+    if (change.action === 'delete') return store.remove(owner.id, change.id, owner.version)
+    return store.setClosed(
+      owner.id,
+      change.id,
+      change.action === 'close',
+      change.expectedVersion,
+      owner.version,
+    )
+  })
+}

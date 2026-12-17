@@ -2,6 +2,8 @@
 
 ## 容器與工作身分
 
+[版本與重送驗收](tests/domain/project-field.test.ts)區分生命週期與公開設定。關閉與重開須符合當前版本。公開設定及草稿編輯接受上次相同命令的立即重送。清空欄位值保留版本，草稿刪除只保留墓碑，過期寫入均不得復活內容。
+
 Project 判定拒絕、重送或轉正，保留原 Item 的欄位值。Repository 在同一交易核對目的庫與來源 Issue。見[草稿轉正對照案例](domain/project-item/README.md#spec-對照案例)與[共同交易](../../../docs/development/architecture.md#共同交易)。
 
 Project 根有穩定 ID 與 Owner 內編號；名稱、生命週期及摘要可見性由專案控制。建立收據將 Owner、操作者及請求和建立結果關聯；改名或重新開啟延續原識別。刪除保留編號治理。[專案規則](domain/project/project.ts) · [生命週期](tests/integration/project/project-lifecycle.test.ts)

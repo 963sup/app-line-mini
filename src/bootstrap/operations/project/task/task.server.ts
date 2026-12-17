@@ -1,33 +1,45 @@
-import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { operateDirectTask } from '../../../../contexts/project/contracts/application.ts'
+import {
+  operateTaskForActor,
+  preparePersonalTaskDraft,
+} from '../../../../contexts/project/contracts/application.ts'
 import type { TaskRequest } from '../../../../contexts/project/contracts/operations/task/task.contract.ts'
 import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
 import { directTaskOperations } from '../../../../infrastructure/persistence/project/firestore/task.server.ts'
-import { preparePersonalTaskDraft } from '../../../dependencies/project/firestore/project.server.ts'
-import { readRepositorySummary } from '../../repository/collaboration.server.ts'
+import { projectTaskDestination } from '../../../../infrastructure/persistence/project/firestore/project.server.ts'
+import {
+  readRepositorySummary,
+  readVisibleIssueSource,
+} from '../../repository/collaboration.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 
 /** Resolve the current owner and task scope within the same transaction as the read or write. */
-export async function performTask(
-  { subject }: Principal,
-  input: TaskRequest,
-  db = adminFirestore(),
-) {
-  if (!matchesRequiredSubject(subject, input.subject)) return { status: 'forbidden' } as const
-  return firestoreUnitOfWork(db).run((scope) => performTaskInScope(scope, subject, input))
+export function performTask({ subject }: Principal, input: TaskRequest, db = adminFirestore()) {
+  return operateTaskForActor(subject, input, firestoreUnitOfWork(db).run, (scope) =>
+    taskPorts(scope, subject),
+  )
 }
 
-/** Join the caller's transaction for a scheduled source operation, preserving its authorization. */
+/** Join the caller's transaction for a scheduled source operation. */
 export function performTaskInScope(scope: TransactionScope, subject: string, input: TaskRequest) {
-  if (!matchesRequiredSubject(subject, input.subject))
-    return Promise.resolve({ status: 'forbidden' } as const)
-  return operateDirectTask(subject, input, {
+  return operateTaskForActor(
+    subject,
+    input,
+    (work) => work(scope),
+    (current) => taskPorts(current, subject),
+  )
+}
+
+function taskPorts(scope: TransactionScope, subject: string) {
+  return {
     now: Date.now,
-    personalAccess: (ownerId) => readResourceOwnerAccess(subject, ownerId, scope),
-    repositoryAccess: (id) => readRepositorySummary(scope, id, subject),
+    personalAccess: (ownerId: string) => readResourceOwnerAccess(subject, ownerId, scope),
+    repositoryAccess: (id: string) => readRepositorySummary(scope, id, subject),
     ...directTaskOperations(scope),
-    preparePersonalTaskDraft: preparePersonalTaskDraft(scope, subject),
-  })
+    preparePersonalTaskDraft: preparePersonalTaskDraft(subject, {
+      ...projectTaskDestination(scope),
+      issue: (id) => readVisibleIssueSource(scope, id, subject),
+    }),
+  }
 }

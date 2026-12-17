@@ -1,5 +1,4 @@
-export type DraftChange = { projectId: string; itemId: string; expectedVersion: number } & (
-  | { action: 'edit'; title: string; body: string }
-  | { action: 'delete' }
-)
+import type { DraftRevision } from '../../../../domain/project-item/project-item.ts'
+
+export type DraftChange = { projectId: string; itemId: string } & DraftRevision
 export type DraftWriter = (command: DraftChange) => Promise<boolean>

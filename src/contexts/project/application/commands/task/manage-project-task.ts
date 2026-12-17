@@ -1,4 +1,10 @@
-import { changeProjectTask, matchesTaskMove } from '../../../domain/task/task.ts'
+import { matchesRequiredSubject } from '../../../../../core/authorization/expected-subject.ts'
+import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
+import type { ProjectFieldDefinition } from '../../../domain/project-field/project-field.ts'
+import { retainedItem, taskDraftFields } from '../../../domain/project-item/project-item.ts'
+import type { StoredProjectItem } from '../../../domain/project-item/project-item.ts'
+import { activeTask, changeProjectTask, matchesTaskMove } from '../../../domain/task/task.ts'
 import type { ProjectTask, ProjectTaskCommand, TaskMoveIntent } from '../../../domain/task/task.ts'
 import type { PreparePersonalTaskDraft, ProjectTaskStore } from '../../ports/out/task/task-store.ts'
 
@@ -20,7 +26,7 @@ export async function manageProjectTask(
   const current = await store.read()
   if (current === null) return { status: 'forbidden' } as const
   if (command.action === 'read')
-    return current && current.deletedAt === undefined && !current.movedTo
+    return current && activeTask(current)
       ? ({ status: 'ok', record: current } as const)
       : ({ status: 'not-found' } as const)
   if (current?.movedTo) return { status: 'not-found' } as const
@@ -73,28 +79,41 @@ function taskPage(page: TaskPage, canWrite: boolean) {
   } as const
 }
 
+type DirectTaskPorts = {
+  now: () => number
+  personalAccess: (ownerId: string) => Promise<{ canManage: boolean } | undefined>
+  repositoryAccess: (id: string) => Promise<
+    | {
+        ownerId: string
+        ownerGeneration: number
+        archived: boolean
+        ownerAccess?: { canManage: boolean }
+      }
+    | undefined
+  >
+  personalList: (ownerId: string, cursor?: string) => Promise<TaskPage>
+  repositoryList: (scope: RepositoryTaskScope, cursor?: string) => Promise<TaskPage>
+  personalStore: (ownerId: string, id: string) => ProjectTaskStore
+  preparePersonalTaskDraft: PreparePersonalTaskDraft
+  repositoryStore: (scope: RepositoryTaskScope & { id: string }) => ProjectTaskStore
+}
+
+/** Reject a stale principal before opening a transaction or joining the scheduler's attempt. */
+export async function operateTaskForActor(
+  subject: string,
+  input: DirectTaskIntent & { subject: string },
+  run: UnitOfWork['run'],
+  dependencies: (scope: TransactionScope) => DirectTaskPorts,
+) {
+  if (!matchesRequiredSubject(subject, input.subject)) return { status: 'forbidden' } as const
+  return run((scope) => operateDirectTask(subject, input, dependencies(scope)))
+}
+
 /** Direct tasks use either the authenticated user's scope or a currently authorized repository. */
 export async function operateDirectTask(
   subject: string,
   input: DirectTaskIntent,
-  ports: {
-    now: () => number
-    personalAccess: (ownerId: string) => Promise<{ canManage: boolean } | undefined>
-    repositoryAccess: (id: string) => Promise<
-      | {
-          ownerId: string
-          ownerGeneration: number
-          archived: boolean
-          ownerAccess?: { canManage: boolean }
-        }
-      | undefined
-    >
-    personalList: (ownerId: string, cursor?: string) => Promise<TaskPage>
-    repositoryList: (scope: RepositoryTaskScope, cursor?: string) => Promise<TaskPage>
-    personalStore: (ownerId: string, id: string) => ProjectTaskStore
-    preparePersonalTaskDraft: PreparePersonalTaskDraft
-    repositoryStore: (scope: RepositoryTaskScope & { id: string }) => ProjectTaskStore
-  },
+  ports: DirectTaskPorts,
 ) {
   const { action, ownerId, repositoryId } = input
   async function write(access: RepositoryAccess, store: ProjectTaskStore) {
@@ -168,4 +187,44 @@ async function movePersonalTask(
     },
   })
   return { status: 'ok', itemId: destination.itemId } as const
+}
+
+/** A retry follows the receipt to its current, still-readable item. No replacement draft is created. */
+export function preparePersonalTaskDraft(
+  subject: string,
+  ports: {
+    project: (
+      id: string,
+    ) => Promise<{ ownerId: string; lifecycle?: { closed: boolean } } | undefined>
+    itemId: (owner: string, taskId: string) => string
+    item: (projectId: string, itemId: string) => Promise<StoredProjectItem | undefined>
+    issue: (id: string) => Promise<{ title: string } | undefined>
+    fields: (projectId: string) => Promise<ReadonlyArray<ProjectFieldDefinition>>
+    create: (
+      projectId: string,
+      itemId: string,
+      draft: Extract<StoredProjectItem, { kind: 'draft' }>,
+    ) => void
+  },
+): PreparePersonalTaskDraft {
+  return async (task, intent) => {
+    const { projectId } = intent
+    const target = await ports.project(projectId)
+    if (!target || target.ownerId !== subject) return
+    const itemId = ports.itemId(subject, task.id)
+    const existing = await ports.item(projectId, itemId)
+    if (task.movedTo) {
+      if (task.movedTo.itemId !== itemId || !retainedItem(existing)) return
+      if (existing.kind === 'issue' && !(await ports.issue(existing.issueId))) return
+      return { itemId }
+    }
+    if (target.lifecycle?.closed || existing) return
+    const fieldValues = taskDraftFields(await ports.fields(projectId), intent)
+    if (!fieldValues) return
+    return {
+      itemId,
+      commit: () =>
+        ports.create(projectId, itemId, { kind: 'draft', title: task.title, fieldValues }),
+    }
+  }
 }

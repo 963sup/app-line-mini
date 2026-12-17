@@ -1,6 +1,8 @@
 # Project 操作、契約與驗收
 
-正式 HTTP 與 RPC 共用輸入輸出依操作清冊。專案角色、工作流程及欄位事件依章程啟動條件處理。
+正式 HTTP 與 RPC 共用輸入輸出依操作清冊。 [編輯用例](application/services/project/project-access.ts)核對主體及 IAM 名冊。[寫入端](../../infrastructure/persistence/project/firestore/project.server.ts)在同一嘗試重驗 Owner 版本並套用領域決策。
+
+[期限查詢](application/queries/project/read-project-date-deadline.ts)先讀同一批 Project、Item、Field，取得 IAM 資格和必要的 Repository Issue 讀權後才讀 Status。[待辦移交](application/commands/task/manage-project-task.ts)與來源收據共用同一次交易。重送時若草稿已轉正，須重驗 Issue 可見性。[撤權與延遲讀取驗收](tests/application/project-item/manage-issue-items.test.ts)
 
 草稿轉正依[共同交易](../../../docs/development/architecture.md#共同交易)重讀專案、目的庫及原 Issue。回應遺失時以同一 Item 對帳。
 

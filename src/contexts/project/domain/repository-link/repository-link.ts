@@ -1,6 +1,11 @@
+/** An archived repository can remain visible, but its link cannot be changed. */
+export function sharesProjectOwner(ownerId: string, repository: { ownerId: string }) {
+  return repository.ownerId === ownerId
+}
+
 export function canLinkRepository(
   ownerId: string,
   repository: { ownerId: string; archived?: boolean } | undefined,
 ) {
-  return !!repository && repository.ownerId === ownerId && !repository.archived
+  return repository !== undefined && sharesProjectOwner(ownerId, repository) && !repository.archived
 }

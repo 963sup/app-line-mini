@@ -17,6 +17,7 @@ export async function createProject(
   persist: (
     owner: WriteOwner,
     title: string,
+    receipt: ReadonlyArray<string>,
   ) => Promise<Pick<ProjectListEntry, 'id' | 'number' | 'title'> | undefined>,
 ) {
   if (input.subject !== undefined && input.subject !== subject)
@@ -25,7 +26,13 @@ export async function createProject(
   if (!title) return { status: 'invalid' } as const
   const owner = await resolveOwner(subject, input.organizationId)
   if (!owner) return { status: 'forbidden' } as const
-  const project = await persist(owner, title)
+  // Retain the original request identity for both personal and organization receipts.
+  const { organizationId, requestId } = input
+  const project = await persist(
+    owner,
+    title,
+    organizationId ? [subject, organizationId, requestId] : [subject, requestId],
+  )
   return project?.title === title
     ? ({ status: 'ok', project } as const)
     : ({ status: 'conflict' } as const)

@@ -2,7 +2,7 @@
 
 ## 路徑責任總覽
 
-收錄與來源 Issue 分離；草稿轉正須核對 Project 與 Repository 兩端並共同提交。
+[授權與版本](application/services/project/project-access.ts)由用例解析。草稿轉正須核對 Project 與 Repository 兩端並共同提交。
 
 <a id="diagram-overview"></a>
 

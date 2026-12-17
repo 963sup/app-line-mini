@@ -1,7 +1,6 @@
 # Project
 
-- 工作種類 （Tools 工作項目）→ Project Item 具名操作，同一專案投影日期與週期；工作種類 （獨立 ProjectTask）→ 沿用完成時間、重開與確認事項契約，不回填歷史；沿用完成時間、重開與確認事項契約，不回填歷史 → 本人明示移交未完成且未指派的個人待辦？。
-- 本人明示移交未完成且未指派的個人待辦？ （否）→ 保留原契約；本人明示移交未完成且未指派的個人待辦？ （是，目的專案同 Owner 且開啟）→ 原待辦終止異動；原待辦終止異動 → 目的 Draft Issue 保存名稱、明示 Date Field 與 Todo 規劃狀態。
+Project Item 保存專案內的規劃。獨立 ProjectTask 保留既有完成、重開與確認契約。只有本人可明示移交未完成、未指派的個人待辦至同 Owner 的開啟專案。目的草稿保留名稱、明示 Date Field 與 Todo 規劃狀態，原待辦保留終止收據。[移交用例](application/commands/task/manage-project-task.ts)
 
 核心子域「工作規劃與協作」。以專案的項目身分組織工作，保存草稿、收錄、視圖及導覽關係。Repository 提供來源 Issue、可見性與正式建立命令。欄位、迭代及專案角色依下方交付表評估。 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
@@ -35,7 +34,7 @@ Issue 仍歸 Repository。[用例](application/commands/project-item/manage-issu
 | Status、Workflow              | Status 是單選規劃欄位。Workflow 是專案的事件、條件與具名動作設定。事件重送須有相同效果，執行時驗證現行權限。狀態同步的 Owner 與選項條件見 [Item 規則](domain/project-item/README.md)。                                     | 新建 Project 原子建立 Status 單選規劃欄位；既有 Project 可明確新增，最多一個有效 Status，不自動重分類舊欄位；不寫入 Issue 結案狀態。Workflow 與同步規則待開發。Repository Actions 有獨立的執行模型。                                                                                                                                                                                                                                                               |
 | Insights                      | 圖表設定歸 Project，統計從有權讀取的項目導出。歷史趨勢須有帶時間的事實來源，並於讀取時套用可見範圍。                                                                                                                       | 尚無圖表設定、歷史資料或正式報表。                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
-公開 UI 型別 [Project](../../app/features/project/index.ts) 沿用讀取 Port 的 [ProjectListEntry](application/ports/out/project/list-my-projects.ts)，描述清單讀取投影，包含可見收錄、導覽及視圖摘要。領域詞彙 Project 表示具有穩定識別、所有者及生命週期的專案容器。Issue 標題出現在結果中，持久化收錄僅保存引用。文件及交易邊界見 [Firestore Adapter](../../bootstrap/dependencies/project/firestore/project.server.ts)。定義欄位與視圖時，各自維護設定版本；欄位刪除與值寫入競爭時，提交結果必須排除失效引用。
+公開 UI 型別 [Project](../../app/features/project/index.ts) 沿用讀取 Port 的 [ProjectListEntry](application/ports/out/project/list-my-projects.ts)，描述清單讀取投影，包含可見收錄、導覽及視圖摘要。領域詞彙 Project 表示具有穩定識別、所有者及生命週期的專案容器。Issue 標題出現在結果中，持久化收錄僅保存引用。[Firestore Adapter](../../infrastructure/persistence/project/firestore/project.server.ts)依[來源契約](ports.md)執行條件讀寫。定義欄位與視圖時，各自維護設定版本；欄位刪除與值寫入競爭時，提交結果必須排除失效引用。
 
 ### GitHub 對照與產品差異
 
@@ -89,7 +88,7 @@ Project 提供群組設定所需的專案識別、Owner 與建立世代。 [群�
 
 Board 與 Table 共用已授權 Item 及欄位值；Board 設定引用同一 Project 內有效的單選或 Iteration 欄位，未填值為獨立群組，群組移動使用既有欄位值命令。引用中的欄位不可退役，應先變更或刪除視圖。
 
-來源 Date Field 的期限提醒透過 Account 個人訂閱；Project 在每次評估與披露時查核目前 Item、Field、來源 Issue 讀權及未結狀態。退休欄位、封存／刪除項目、關閉 Project 或 Issue 停止提醒。內建 status 欄位原始 done 選項視為完成，不推斷自訂標籤語意。
+來源 Date Field 的期限提醒透過 IAM 的 Account 個人訂閱。[期限查詢](application/queries/project/read-project-date-deadline.ts)在每次評估與披露時查核目前 Item、Field、來源 Issue 讀權及未結狀態。退休欄位、封存／刪除項目、關閉 Project 或 Issue 停止提醒。內建 status 欄位原始 done 選項視為完成，不推斷自訂標籤語意。
 
 ## 工項矩陣
 

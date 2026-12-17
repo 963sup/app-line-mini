@@ -2,18 +2,14 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { adminFirestore } from '../../../../infrastructure/index.server.ts'
 import { resolveResourceWriteOwner } from '../../iam/resource-owner-access.server.ts'
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
-import { setProjectVisibility } from '../../../../contexts/project/contracts/application.ts'
+import { setProjectVisibilityForActor as apply } from '../../../../contexts/project/contracts/application.ts'
 import type { VisibilityChange } from '../../../../contexts/project/contracts/application.ts'
 
-export async function setProjectVisibilityForActor(actor: Principal, input: VisibilityChange) {
-  const owner = await resolveResourceWriteOwner(
-    actor.subject,
-    input.ownerId === actor.subject ? undefined : input.ownerId,
-  )
-  return setProjectVisibility(
+export function setProjectVisibilityForActor(actor: Principal, input: VisibilityChange) {
+  return apply(
     actor.subject,
     input,
-    owner,
+    resolveResourceWriteOwner,
     firestoreProjects(adminFirestore()).setVisibility,
   )
 }

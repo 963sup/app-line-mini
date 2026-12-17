@@ -233,3 +233,50 @@ export function generateIterationOptions(
     ? result
     : []
 }
+
+/** A retired field ID stays reserved even when its former name is reused. */
+export function replaysFieldCreation(existing: ProjectFieldDefinition, field: ProjectField) {
+  return (
+    !existing.retired &&
+    (existing.version ?? 0) <= 1 &&
+    existing.name === field.name &&
+    existing.kind === field.kind &&
+    existing.role === field.role &&
+    (existing.defaultOptionId ?? null) === (field.defaultOptionId ?? null) &&
+    existing.options.length === field.options.length &&
+    existing.options.every((option, index) => sameFieldOption(option, field.options[index]))
+  )
+}
+
+/** Only active names and the built-in status role are unique. Retired IDs still count toward capacity. */
+export function mayDefineProjectField(
+  fields: ReadonlyArray<Pick<ProjectFieldDefinition, 'id' | 'name' | 'role' | 'retired'>>,
+  next: ProjectField,
+  updatingId?: string,
+) {
+  return (
+    (updatingId !== undefined || fields.length < 50) &&
+    !fields.some(
+      (field) =>
+        (updatingId === undefined || field.id !== updatingId) &&
+        !field.retired &&
+        (field.name.toLowerCase() === next.name.toLowerCase() ||
+          (updatingId === undefined && next.role === 'status' && field.role === 'status')),
+    )
+  )
+}
+
+/** A versioned null prevents an older value from reappearing after a clear. */
+export function replaceFieldValue(
+  values: Array<ProjectFieldValue>,
+  command: { fieldId: string; value: ProjectFieldValue['value']; expectedVersion: number },
+) {
+  const previous = values.find((entry) => entry.fieldId === command.fieldId)
+  const version = previous?.version ?? 0
+  if (version === command.expectedVersion + 1 && previous?.value === command.value) return values
+  if (version !== command.expectedVersion || !canAdvanceVersion(version)) return
+  return [
+    ...values.filter((entry) => entry.fieldId !== command.fieldId),
+    { fieldId: command.fieldId, value: command.value, version: version + 1 },
+  ]
+}

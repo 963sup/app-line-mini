@@ -92,3 +92,8 @@ export function changeProjectTask(
     }
   }
 }
+
+/** Completed tasks remain listed. Deleted or transferred tasks are terminal receipts. */
+export function activeTask(task: ProjectTask) {
+  return task.deletedAt === undefined && !task.movedTo
+}
