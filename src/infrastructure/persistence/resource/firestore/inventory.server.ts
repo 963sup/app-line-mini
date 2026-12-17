@@ -5,7 +5,10 @@ import type {
   InventoryReceipt,
   InventoryStore,
 } from '../../../../contexts/resource/contracts/persistence.ts'
-import { validItem } from '../../../../contexts/resource/contracts/persistence.ts'
+import {
+  isInventoryChange,
+  validItem,
+} from '../../../../contexts/resource/contracts/persistence.ts'
 import type { InventoryRecord, Item } from '../../../../contexts/resource/contracts/index.ts'
 import { sameResourceRef } from '../../../../core/resource/ref.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -48,7 +51,7 @@ export function inventoryStore(
       const prior = row.data() as InventoryReceipt
       if (!Array.isArray(prior.ids) || !prior.ids.length || prior.ids.some((id) => !checkId(id)))
         throw new Error('Invalid inventory receipt')
-      return isDeepStrictEqual(prior.intent, intent) ? prior : 'conflict'
+      return { ids: prior.ids, matchesIntent: isDeepStrictEqual(prior.intent, intent) }
     },
     commit(actor, result, entries) {
       for (const { item, record } of entries) {
@@ -74,6 +77,7 @@ export function inventoryStore(
       const page = await tx.get((before === undefined ? query : query.startAfter(before)).limit(50))
       return page.docs.map((d) => {
         const r = d.data() as InventoryRecord
+        const action: unknown = d.get('change.action')
         if (
           r.itemId !== id ||
           !Number.isSafeInteger(r.version) ||
@@ -82,17 +86,7 @@ export function inventoryStore(
           !r.actorId ||
           !r.requestId ||
           !Number.isSafeInteger(r.occurredAt) ||
-          ![
-            'receive',
-            'issue',
-            'transfer',
-            'return',
-            'consume',
-            'adjust',
-            'disable',
-            'enable',
-            'retire',
-          ].includes(d.get('change.action'))
+          (action !== 'receive' && !isInventoryChange(action))
         )
           throw new Error('Invalid inventory record')
         return r

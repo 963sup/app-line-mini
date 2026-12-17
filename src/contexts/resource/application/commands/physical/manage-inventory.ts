@@ -1,4 +1,9 @@
-import { changeItem, receiptItemCount, receiveItems } from '../../../domain/physical/record.ts'
+import {
+  changeItem,
+  inventoryRecord,
+  receiptItemCount,
+  receiveItems,
+} from '../../../domain/physical/record.ts'
 import type { Item } from '../../../domain/physical/item.ts'
 import type { InventoryIntent, InventoryStore } from '../../ports/out/physical/inventory.ts'
 
@@ -22,8 +27,7 @@ export async function manageInventory(
   )
     return invalid
   const prior = await store.prior(actorId, intent)
-  if (prior === 'conflict') return conflict
-  if (prior) return { status: 'ok', ids: prior.ids } as const
+  if (prior) return prior.matchesIntent ? ({ status: 'ok', ids: prior.ids } as const) : conflict
   let items: Array<Item>
   if (change.action === 'receive') {
     if (intent.itemId !== undefined) return invalid
@@ -50,18 +54,7 @@ export async function manageInventory(
     { intent, ids },
     items.map((item) => ({
       item,
-      record: {
-        itemId: item.id,
-        version: item.version,
-        actorId,
-        requestId,
-        occurredAt,
-        ...(referenceId && { referenceId }),
-        change:
-          change.action === 'receive' && change.trackingMode === 'individual'
-            ? { ...change, quantity: 1 }
-            : change,
-      },
+      record: inventoryRecord(item, change, { actorId, requestId, occurredAt, referenceId }),
     })),
   )
   return { status: 'ok', ids } as const

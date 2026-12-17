@@ -1,12 +1,14 @@
 import type { Balance, Holding, Item, ItemDetails } from './item.ts'
-import { sameHolding, validHolding, validItem } from './item.ts'
+import { quantity as itemQuantity, sameHolding, validHolding, validItem } from './item.ts'
 
 export type ReceiptInput = ItemDetails & { action: 'receive'; quantity: number; to: Holding }
+const movement = ['issue', 'transfer', 'return'] as const
+const lifecycle = ['retire', 'disable', 'enable'] as const
 export type Change =
-  | { action: 'issue' | 'transfer' | 'return'; from: Holding; to: Holding; quantity: number }
+  | { action: (typeof movement)[number]; from: Holding; to: Holding; quantity: number }
   | { action: 'consume'; from: Holding; quantity: number }
   | { action: 'adjust'; from: Holding; quantity: number }
-  | { action: 'retire' | 'disable' | 'enable' }
+  | { action: (typeof lifecycle)[number] }
 
 export type InventoryRecord = Readonly<{
   itemId: string
@@ -17,6 +19,35 @@ export type InventoryRecord = Readonly<{
   referenceId?: string
   change: ReceiptInput | Change
 }>
+
+const changes: ReadonlySet<unknown> = new Set<Change['action']>([
+  ...movement,
+  'consume',
+  'adjust',
+  ...lifecycle,
+])
+
+/** The same change vocabulary gates new transitions and historical records. */
+export function isInventoryChange(action: unknown): action is Change['action'] {
+  return changes.has(action)
+}
+
+/** Record the quantity received by this item, preserving the original batch on the request receipt. */
+export function inventoryRecord(
+  item: Item,
+  change: InventoryRecord['change'],
+  source: Pick<InventoryRecord, 'actorId' | 'requestId' | 'occurredAt' | 'referenceId'>,
+): InventoryRecord {
+  return {
+    itemId: item.id,
+    version: item.version,
+    actorId: source.actorId,
+    requestId: source.requestId,
+    occurredAt: source.occurredAt,
+    ...(source.referenceId && { referenceId: source.referenceId }),
+    change: change.action === 'receive' ? { ...change, quantity: itemQuantity(item) } : change,
+  }
+}
 
 /** Determine the admitted number of new item IDs before a caller allocates them. */
 export function receiptItemCount(input: Pick<ReceiptInput, 'trackingMode' | 'quantity'>) {
@@ -59,7 +90,12 @@ export function receiveItems(
 
 /** Adjustment sets a counted balance. A retired item retains its last custody snapshot. */
 export function changeItem(item: Item, change: Change): Item | undefined {
-  if (!validItem(item) || item.status === 'retired' || !Number.isSafeInteger(item.version + 1))
+  if (
+    !isInventoryChange(change.action) ||
+    !validItem(item) ||
+    item.status === 'retired' ||
+    !Number.isSafeInteger(item.version + 1)
+  )
     return
   const version = item.version + 1
   if (change.action === 'retire') return { ...item, status: 'retired', version }

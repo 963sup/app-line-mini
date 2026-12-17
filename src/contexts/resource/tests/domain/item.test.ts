@@ -83,3 +83,13 @@ void test('未知追蹤方式與生命週期不能通過 Resource 純模型或�
     undefined,
   )
 })
+
+void test('具備合法移交欄位但未獲接納的異動不得改變存量或保管人', () => {
+  const item = receiveItems(scope, input, ['batch'])![0]
+  const move = { from: warehouse, to: a, quantity: 1 }
+  assert.ok(changeItem(item, { ...move, action: 'issue' }))
+  for (const action of ['unknown', 'toString', 'receive']) {
+    assert.equal(changeItem(item, { ...move, action: action as 'issue' }), undefined)
+  }
+  assert.deepEqual(item.balances, [{ ...warehouse, quantity: 100 }])
+})
