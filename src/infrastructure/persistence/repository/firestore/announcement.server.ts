@@ -4,18 +4,20 @@ import {
 } from '../../firestore/repository-record.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { FieldPath, FieldValue, Timestamp } from 'firebase-admin/firestore'
-import type { Firestore, QueryDocumentSnapshot, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type { Firestore, QueryDocumentSnapshot } from 'firebase-admin/firestore'
 import type {
   Announcement,
   AnnouncementStore,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 
 export function announcementStore(
-  db: Firestore,
-  tx: Transaction,
+  attempt: TransactionScope,
   { ownerId, repositoryId, id }: { ownerId: string; repositoryId: string; id: string },
   ownerGeneration: number,
 ): AnnouncementStore {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
   const key = stableTupleKey([ownerId, repositoryId, id])
   const reference = db.collection('contentAnnouncements').doc(key)
   // Keep Firestore metadata out of versioned command responses.
@@ -71,22 +73,22 @@ function nativeRecords(docs: ReadonlyArray<QueryDocumentSnapshot>, scope: Announ
 /** Read the entire authorized source within the caller's remaining candidate budget.
  * Undefined denotes overflow, not a partial result; count physical candidates before filtering. */
 export async function readNativeAnnouncements(
-  db: Firestore,
-  tx: Transaction,
+  attempt: TransactionScope,
   scope: AnnouncementSource,
   capacity: number,
 ) {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
   const page = await tx.get(publishedAnnouncements(db, scope).limit(capacity + 1))
   if (page.size > capacity) return
   return { records: nativeRecords(page.docs, scope), scanned: page.size }
 }
 
 export async function listNativeAnnouncements(
-  db: Firestore,
-  tx: Transaction,
+  attempt: TransactionScope,
   scope: AnnouncementSource,
   cursor?: string,
 ) {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
   // Undefined result means an invalid continuation, never a first-page fallback.
   // A value cursor survives withdrawal of its anchor. A legacy key can still
   // resolve to the original creation instant within this authorized scope.

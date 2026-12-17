@@ -150,7 +150,11 @@ export type {
 export { manageRestrictedAnnouncement } from '../application/commands/announcement/manage-restricted-announcement.ts'
 export type { RestrictedAnnouncement } from '../domain/announcement/restricted-announcement.ts'
 
-export { readAnnouncementFeed } from '../application/queries/announcement/read-announcement-feed.ts'
+export {
+  announcementCandidates,
+  readAnnouncementFeed,
+  readAnnouncementInbox,
+} from '../application/queries/announcement/read-announcement-feed.ts'
 
 export {
   collectConversationBatch,

@@ -119,12 +119,26 @@ void test('Content HTTP 個人公告跨來源收件、逐人已讀及撤權', as
     (await inbox(publisher)).find(({ repositoryId }) => repositoryId === first.repositoryId)?.read,
     false,
   )
+  const revision = { ...first, action: 'revise', version: 1, title: '修訂公告', body: '修訂內容' }
+  assert.equal((await send(publisher, revision)).status, 200)
+  assert.equal((await send(currentReader, mark)).status, 409)
+  assert.equal(
+    (await inbox(currentReader)).find(({ repositoryId }) => repositoryId === first.repositoryId)
+      ?.read,
+    false,
+  )
+  const markCurrent = { ...mark, version: 2 }
+  assert.equal((await send(currentReader, markCurrent)).status, 200)
   await firstSource.update({ directRoles: [] })
+  assert.equal((await send(currentReader, markCurrent)).status, 404)
   assert.equal((await send(currentReader, mark)).status, 404)
   assert.deepEqual(
     (await inbox(currentReader)).map(({ repositoryId }) => repositoryId),
     [second.repositoryId],
   )
+  assert.equal((await send(publisher, { ...first, action: 'withdraw', version: 2 })).status, 200)
+  assert.equal((await send(publisher, markCurrent)).status, 404)
+  assert.deepEqual(await inbox(publisher), [])
 })
 
 void test('Content HTTP 公告收件完整預算及批次收據：500 完整、501 明確拒絕', async (t) => {

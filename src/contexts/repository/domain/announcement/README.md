@@ -30,8 +30,6 @@
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [announcement.ts](announcement.ts) · [相關測試](../../../../../tests/integration/context-activation.test.ts)
 
-## 施工順序
+### 個人收件與已讀
 
-## 待核對
-
-- [ ] 核對限制來源的公告閱覽資格，附操作與測試路徑。
+[公告查詢](../../application/queries/announcement/read-announcement-feed.ts)先合併個人、組織及直接授權的候選庫，再於同一快照重驗讀權。撤回的內容不能進入收件匣。已讀只對應該來源世代的指定版本。[HTTP 案例](../../../../../tests/integration/context-activation.test.ts)核對改版、撤回、撤權及超過完整讀取上限的拒絕結果。
