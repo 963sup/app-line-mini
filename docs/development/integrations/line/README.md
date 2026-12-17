@@ -174,7 +174,8 @@ flowchart TD
 - [發布契約](../../../../tests/rich-menu-publish.test.ts)逐格核對面板座標、LINE 請求熱區、標籤、完整 URI 與路由。[快捷旅程](../../../../tests/e2e/quick-menu.spec.ts)沿用正式路徑，在隔離環境逐格核對網址、標題及瀏覽器返回。知識入口另驗選庫進入 Wiki。通報、預約從未選庫狀態開始，選庫後重新整理並返回，確認沒有新增 Issue 或預約。
 - 瀏覽器與旅程案例有[導覽](../../../../tests/browser/mini-app-navigation.spec.ts)、[Wiki](../../../../tests/browser/repositories.spec.ts)、[協作](../../../../tests/e2e/project-collaboration.spec.ts)、[對話](../../../../tests/e2e/line-group-notifications.spec.ts)及[財務](../../../../tests/browser/finance-points.spec.ts)。
 - 來源交易案例有[清單](../../../../tests/integration/global-resource-pages.test.ts)、[活動](../../../../tests/integration/activity.test.ts)、[人力](../../../../tests/integration/human.test.ts)、[預約](../../../../tests/integration/appointment.test.ts)及[財務](../../../../tests/integration/finance-disbursement.test.ts)。重送同一請求時須核對持久化結果只有一筆，拒絕時查無新增結果。
-- 仍須逐格從 LINE 真機開啟並返回，核對登入前後目的頁及參數。快捷頁返回 LINE 失敗時應回到 `/home`。通報與費用由選單進入後的重送仍缺完整旅程證據。
+- [通報](../../../../tests/e2e/quick-menu.spec.ts)與[費用](../../../../tests/e2e/line-group-notifications.spec.ts)從不帶工作帳戶的選單網址進入，選庫後送出，再透過正式 HTTP 入口重送原請求。應回傳同一筆結果。沿用識別碼改標題或金額時應拒絕，重讀清單只見一筆原始紀錄。
+- 仍須逐格從 LINE 真機開啟並返回，核對登入前後目的頁及參數。快捷頁返回 LINE 失敗時應回到 `/home`。
 
 自訂草稿未開放功能仍可用 LINE Message Action 傳送「功能名稱尚未開放」。已驗簽 Webhook 的既有即時回覆流程會回覆相同狀態與公告提示，並沿用既有收件及回覆機制。這些動作不執行業務寫入。
 

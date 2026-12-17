@@ -167,7 +167,7 @@ test(
       await page.getByRole('button', { name: button, exact: true }).click()
       await success()
     }
-    await page.goto('/quick/report?workspace=' + encodeURIComponent(ownerId))
+    await page.goto('/quick/report')
     await page.getByLabel('業務帳戶').selectOption(ownerId)
     await page
       .getByRole('combobox', { name: '目標儲存庫', exact: true })
@@ -175,8 +175,28 @@ test(
     await page.getByRole('button', { name: '通報', exact: true }).click()
     const title = 'Quick report ' + crypto.randomUUID()
     await page.getByLabel('Issue 標題', { exact: true }).fill(title)
+    const issues =
+      origin + '/api/repositories/' + encodeURIComponent(ownerId) + '/' + repository.id + '/issues'
+    const sent = page.waitForResponse((r) => r.url() === issues && r.request().method() === 'POST')
     await page.getByRole('button', { name: '建立 Issue', exact: true }).click()
     await success()
+    const first = await sent
+    expect(first.status()).toBe(201)
+    const { issue } = await first.json()
+    const report = first.request().postDataJSON()
+    const replay = await page.request.post(issues, { headers, data: report })
+    expect(replay.status()).toBe(201)
+    expect((await replay.json()).issue).toEqual(issue)
+    const changed = await page.request.post(issues, {
+      headers,
+      data: { ...report, title: title + ' changed' },
+    })
+    expect(changed.status()).toBe(409)
+    const reread = await page.request.get(issues, {
+      headers,
+      params: { expectedSubject: report.expectedSubject },
+    })
+    expect((await reread.json()).issues).toMatchObject([{ title, number: issue.number }])
     await page.getByRole('link', { name: /建立 Issue #/ }).click()
     await expect(page.getByText(title, { exact: false }).first()).toBeVisible()
   },

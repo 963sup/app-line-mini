@@ -1185,11 +1185,12 @@ test('Tools 在沒有群聊政策時直接管理待辦、公告與費用', async
   const repositoryPath = '/repositories/' + encodeURIComponent(ownerId) + '/' + repositoryId
   const native = page.getByRole('region', { name: '直接管理事項' })
   async function open(view: 'tasks' | 'announcements' | 'expenses') {
-    const path = view === 'expenses' ? '/finance/applications' : '/' + view
-    await page.goto(path + '?workspace=' + encodeURIComponent(ownerId))
-    await expect(page).toHaveURL(
-      (url) => url.pathname === path && url.searchParams.get('workspace') === ownerId,
-    )
+    const path =
+      view === 'expenses'
+        ? '/finance/applications'
+        : '/' + view + '?workspace=' + encodeURIComponent(ownerId)
+    await page.goto(path)
+    await expect(page).toHaveURL(origin + path)
     await native.getByLabel('業務帳戶').selectOption(ownerId)
     await native.getByLabel('業務儲存庫').selectOption(repositoryId)
   }
@@ -1240,11 +1241,28 @@ test('Tools 在沒有群聊政策時直接管理待辦、公告與費用', async
   await expense.getByLabel('申請金額').fill('12.50')
   await expense.getByLabel('證據檔案').selectOption({ label: '直接申報收據' })
   await expense.getByLabel('證據版本').selectOption({ label: '版本 1' })
+  const claims = origin + '/api/finance/claims'
+  const sent = page.waitForResponse(
+    (r) =>
+      r.url() === claims &&
+      r.request().method() === 'POST' &&
+      r.request().postDataJSON()?.action === 'submit',
+  )
   await expense.getByRole('button', { name: '固定憑證並送出' }).click()
   await expect(native.getByText('操作已完成')).toBeVisible()
+  const first = await sent
+  const submitted = await first.json()
+  expect(submitted).toMatchObject({ status: 'ok', record: { state: 'pending', amount: 1250 } })
+  const claim = first.request().postDataJSON()
+  const replay = await page.request.post(claims, { headers, data: claim })
+  expect(await replay.json()).toEqual(submitted)
+  const changed = await page.request.post(claims, { headers, data: { ...claim, amount: 1251 } })
+  expect(await changed.json()).toMatchObject({ status: 'conflict' })
   await page.goto('/finance/reconciliation?workspace=' + encodeURIComponent(ownerId))
   await native.getByLabel('業務帳戶').selectOption(ownerId)
   await native.getByLabel('業務儲存庫').selectOption(repositoryId)
-  await expect(native.getByRole('listitem').filter({ hasText: suffix })).toContainText('待審批')
-  await expect(native.getByRole('listitem').filter({ hasText: suffix })).toContainText('12.50')
+  const pending = native.getByRole('listitem').filter({ hasText: suffix })
+  await expect(pending).toHaveCount(1)
+  await expect(pending).toContainText('待審批')
+  await expect(pending).toContainText('12.50')
 })
