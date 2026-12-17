@@ -1,3 +1,4 @@
+import { transactionScopeBrand } from '../../../../../core/transaction/scope.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { listInformation } from '../../../application/queries/information/list-information.ts'
@@ -137,4 +138,48 @@ void test('下載只使用授權的固定版次，無權時不可存取物件，
     },
   )
   assert.deepEqual(result, { name: file.name, body: 'data' })
+})
+
+void test('知識揭露先核對狀態與管理資格，符合時才在同一交易驗證固定證據', async () => {
+  const { operateKnowledgeEntry } =
+    await import('../../../application/commands/information/manage-knowledge-entry.ts')
+  const attempt = { [transactionScopeBrand]: true } as const
+  const read = { action: 'read', id: 'entry', ownerId: 'owner', repositoryId: 'repo' } as const
+  const evidence = { fileId: 'file', revisionId: 'fixed' }
+  for (const state of ['draft', 'verified', 'published', 'withdrawn'] as const) {
+    for (const canManage of [true, false]) {
+      for (const exists of [true, false]) {
+        const entry = { id: read.id, state, title: 'title', claim: 'claim', evidence, version: 1 }
+        let checked = 0
+        const outcome = await operateKnowledgeEntry('reader', read, {
+          unitOfWork: { run: (work) => work(attempt) },
+          repository: () =>
+            Promise.resolve({
+              ownerId: read.ownerId,
+              ownerGeneration: 3,
+              archived: false,
+              ownerAccess: { canManage },
+            }),
+          store: (tx, _, generation) => {
+            assert.equal(tx, attempt)
+            assert.equal(generation, 3)
+            return { read: () => Promise.resolve(entry), save: () => assert.fail() }
+          },
+          evidenceExists: (tx, id, ref) => {
+            assert.equal(tx, attempt)
+            assert.equal(id, read.repositoryId)
+            assert.deepEqual(ref, evidence)
+            checked++
+            return Promise.resolve(exists)
+          },
+        })
+        const permitted = canManage ? state !== 'withdrawn' : state === 'published'
+        assert.equal(checked, Number(permitted))
+        assert.deepEqual(
+          outcome,
+          permitted && exists ? { status: 'ok', record: entry } : { status: 'not-found' },
+        )
+      }
+    }
+  }
 })

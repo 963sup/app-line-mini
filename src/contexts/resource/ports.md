@@ -4,7 +4,7 @@
 
 [Repository Activity](../repository/contracts/operations/activity/repository-activity.contract.ts) 沿用原操作 ID，輸入輸出依 [Human 契約](contracts/participation-schemas.ts)。[群組命令](application/commands/human/group-check-in.ts)與 MINI App 共用[寫入用例](application/commands/human/record-participation.ts)。
 
-[直接操作](application/commands/human/operate-participation.ts)在每次嘗試重驗參與資格。唯讀查詢不建寫入介面。寫入時，只有明示要求本人通知、預期身分相符且指定歸屬世代的新事件可附加通知意圖。當前授權與預期世代通過後先核對收據。新操作依序核對封存、圍籬及有效配對。透過[交易內的讀寫介面](application/ports/out/human/participation.ts)共同提交場次、指標、收據、事件和必要待送工作。
+[直接操作](application/commands/human/operate-participation.ts)先核對可選的預期身分，錯配時讀寫均不開交易。每次嘗試重驗參與資格。唯讀查詢不建寫入介面。寫入時，只有明示要求本人通知、預期身分相符且指定歸屬世代的新事件可附加通知意圖。當前授權與預期世代通過後先核對收據。新操作依序核對封存、圍籬及有效配對。透過[交易內的讀寫介面](application/ports/out/human/participation.ts)共同提交場次、指標、收據、事件和必要待送工作。
 
 [查詢](application/queries/human/read-participation.ts)限制個人與管理者可見範圍，收據連結僅能取本人場次。參與日曆依台北時間彙整。見[政策測試](tests/domain/participation.test.ts)及[交易驗收](../../../tests/integration/activity.test.ts)。
 

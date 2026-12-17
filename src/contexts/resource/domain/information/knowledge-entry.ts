@@ -18,6 +18,14 @@ export type KnowledgeEntryCommand = { ownerId: string; repositoryId: string; id:
   | { action: 'verify' | 'publish' | 'withdraw'; version: number }
 )
 
+/** A candidate for disclosure still requires current repository read access and valid fixed evidence. */
+export function canDiscloseKnowledge(entry: KnowledgeEntry, canManage: boolean) {
+  return (
+    entry.state === 'published' ||
+    (canManage && (entry.state === 'draft' || entry.state === 'verified'))
+  )
+}
+
 /** Uses a versioned state transition for verification, publication and withdrawal. An ID is scoped by the original owner and repository. */
 export function changeKnowledgeEntry(
   current: KnowledgeEntry | undefined,

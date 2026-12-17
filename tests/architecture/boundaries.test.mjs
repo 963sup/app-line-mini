@@ -192,7 +192,9 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
       "import { allowed } from '@/contexts/inbox/contracts'",
       "import { read } from '@/contexts/inbox/contracts/application'",
       'const callbacks: Array<typeof allowed> = []; callbacks.push(allowed)',
+      'const registry = new Map<string, typeof allowed>(); registry.set("rule", allowed)',
       'const eligible = (value: string) => value.trim()',
+      "Array.from(['a'], eligible); Promise.resolve(allowed)",
       "export const bind = { allowed, user: read(eligible('input')) }",
     ].join('\n'),
   )
@@ -215,6 +217,8 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
       "import type { Transaction } from 'firebase-admin/firestore'",
       "export { firestoreTransaction as unwrap } from '@/infrastructure/index.server.ts'",
       'export function compose(use: (scope: { brand: true }) => void) { use({ brand: true }) }',
+      'export function nested() { return { dependencies: { cursor: undefined as Transaction | undefined } } }',
+      'export function opaque() { return { dependencies: { cursor: { brand: true } } } }',
       'export function bundle() { return { cursor: undefined as unknown as Transaction } }',
       'export function expose(use: (raw: Transaction) => void, tx: Transaction) { use(tx) }',
     ].join('\n'),
@@ -222,8 +226,9 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
   save(
     'bootstrap/operations/inbox/safe.server.ts',
     [
-      "import { compose } from '@/infrastructure/persistence/inbox/store.server.ts'",
+      "import { compose, opaque } from '@/infrastructure/persistence/inbox/store.server.ts'",
       'const firestoreTransaction = (scope: { brand: true }) => scope.brand',
+      'const safe = opaque()',
       'compose(scope => firestoreTransaction(scope))',
     ].join('\n'),
   )
@@ -269,6 +274,7 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
       "const { unwrap: load } = await import('@/infrastructure/persistence/inbox/store.server.ts')",
       "import type { Transaction as Raw } from 'firebase-admin/firestore'",
       "import { expose } from '@/infrastructure/persistence/inbox/store.server.ts'; expose(tx => void tx, undefined!)",
+      "import { nested } from '@/infrastructure/persistence/inbox/store.server.ts'; const forwarded = nested()",
       "import { bundle } from '@/infrastructure/persistence/inbox/store.server.ts'; const forwarded = bundle()",
     ].map((entry) => [
       'bootstrap/dependencies/inbox/indirect.server.ts',
@@ -281,6 +287,10 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
       "const { allowed: fn } = await import('@/contexts/inbox/contracts'); fn('user')",
       "import { allowed } from '@/contexts/inbox/contracts'; allowed.call(undefined, 'user')",
       "import { allowed } from '@/contexts/inbox/contracts'; ['user'].filter(allowed)",
+      "import { policy } from '@/bootstrap/operations/inbox/policy.server'; Array.from(['user'], policy)",
+      "import { allowed } from '@/contexts/inbox/contracts'; Promise.resolve('user').then(allowed)",
+      "import { allowed } from '@/contexts/inbox/contracts'; new Set(['user']).forEach(allowed)",
+      "import { allowed } from '@/contexts/inbox/contracts'; const values: ReadonlyArray<string> = ['user']; values.map(allowed)",
       "import { allowed } from '@/contexts/inbox/contracts'; Reflect.apply(allowed, undefined, ['user'])",
       "const { allowed: fn } = require('@/contexts/inbox/contracts'); fn('user')",
     ].map((entry) => [

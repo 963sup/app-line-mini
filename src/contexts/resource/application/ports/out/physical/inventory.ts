@@ -12,10 +12,11 @@ export type InventoryStore = {
   scope: Item['scope']
   itemId: (actor: string, request: string, index: number) => string
   get: (id: string) => Promise<Item | undefined>
+  /** Compare the entire intent structurally, independent of key order. The caller decides replay. */
   prior: (
     actor: string,
     intent: InventoryIntent,
-  ) => Promise<InventoryReceipt | 'conflict' | undefined>
+  ) => Promise<{ ids: Array<string>; matchesIntent: boolean } | undefined>
   commit: (
     actor: string,
     receipt: InventoryReceipt,

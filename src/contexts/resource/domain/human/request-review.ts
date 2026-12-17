@@ -1,3 +1,5 @@
+import { isParticipationTime } from './participation.ts'
+
 const decisions = {
   approveLeave: ['leave', 'approved'],
   rejectLeave: ['leave', 'rejected'],
@@ -27,9 +29,10 @@ export function decideRequest(
     target.kind !== kind ||
     target.status !== 'pending' ||
     target.until === undefined ||
+    !isParticipationTime(target.requestedAt) ||
     now < target.requestedAt
   )
     return { status: 'conflict' } as const
-  if (!Number.isSafeInteger(now) || now > 8.64e15) return { status: 'invalid' } as const
+  if (!isParticipationTime(now)) return { status: 'invalid' } as const
   return { status: 'ok', patch: { status, decidedBy: actor.subject, decidedAt: now } } as const
 }

@@ -91,6 +91,7 @@ void test('實體清冊批次入庫、並行重送、競爭、回滾、作用域
   )
   assert.equal(history[1].referenceId, 'job')
   assert.equal(history[2].change.action, 'receive')
+  assert.equal(history[2].change.quantity, 1)
   assert.equal((await run((s) => s.history(itemId, 2))).length, 1)
 })
 

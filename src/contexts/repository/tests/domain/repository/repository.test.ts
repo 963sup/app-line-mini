@@ -6,6 +6,7 @@ import {
   acceptsRepositoryScope,
   changeDirectGrant,
   changeRepositoryTeamGrant,
+  repositoryTeamDirectory,
 } from '../../../domain/repository/grants.ts'
 import {
   changeRepositoryPublication,
@@ -24,6 +25,7 @@ import {
 import {
   createRepository,
   repositoryReference,
+  repositoryRetentionChecks,
   validRepositoryCreation,
 } from '../../../domain/repository/repository.ts'
 import type { RepositoryOwner } from '../../../domain/repository/repository.ts'
@@ -323,4 +325,72 @@ void test('summary access cannot reveal private directory facts or grant a profi
   )
   assert.deepEqual(directory.collaborators, ['member'])
   assert.deepEqual(directory.alsoHasAccess, ['member'])
+})
+
+void test('team listings bind grants to the same current team and owner, preserving each view order', () => {
+  const ownerAccountId = 'organization:a'
+  const teams = [
+    { id: 'old-id', name: 'Legacy', ownerAccountId },
+    { id: 't', name: 'Team', ownerAccountId, incarnation: 'current' },
+    { id: 'f', name: 'Foreign', ownerAccountId: 'organization:other' },
+  ]
+  const current = { id: 't', incarnation: 'current', role: 'write' }
+  const legacy = { id: 'old-id', incarnation: 'old-id' }
+  const grants = [
+    { id: 't', incarnation: 'old', role: 'admin' },
+    current,
+    legacy,
+    { id: 'f', incarnation: 'f' },
+  ]
+  const directory = repositoryTeamDirectory(ownerAccountId, teams)
+  assert.deepEqual(directory.teams, [
+    { id: 'old-id', name: 'Legacy' },
+    { id: 't', name: 'Team' },
+  ])
+  assert.deepEqual(directory.currentGrants(grants), [current, legacy])
+  const malformed = { id: 'deleted' } as { id: string; incarnation: string }
+  assert.deepEqual(directory.currentGrants([malformed]), [])
+  assert.deepEqual(directory.assignedTeams([current, { ...current, role: 'admin' }]), [
+    { id: 't', name: 'Team', role: 'write' },
+  ])
+  assert.deepEqual(directory.assignedTeams(grants), [
+    { id: 'old-id', name: 'Legacy', role: 'read' },
+    { id: 't', name: 'Team', role: 'write' },
+  ])
+  assert.deepEqual(repositoryTeamDirectory('organization:missing', teams).currentGrants(grants), [])
+})
+
+void test('empty removal preserves used and foreign history and checks all retained evidence', () => {
+  const empty = initialVersionState('repo', 'actor', 1)!
+  assert.equal(repositoryRetentionChecks('other', empty), undefined)
+  assert.equal(
+    repositoryRetentionChecks('repo', { ...empty, retiredBranches: ['feature'] }),
+    undefined,
+  )
+  const checks = repositoryRetentionChecks('repo', empty)
+  assert.ok(checks)
+  assert.deepEqual(checks, repositoryRetentionChecks('repo', undefined))
+  assert.deepEqual(
+    checks.map((entry) => entry.kind),
+    [
+      'run',
+      'appointment',
+      'calendar-entry',
+      'issue',
+      'discussion',
+      'wiki',
+      'agreement',
+      'activity',
+      'label',
+      'milestone',
+    ],
+  )
+  assert.deepEqual(
+    checks.find((entry) => entry.kind === 'label'),
+    { kind: 'label', deleted: false },
+  )
+  assert.deepEqual(
+    checks.find((entry) => entry.kind === 'milestone'),
+    { kind: 'milestone', states: ['open', 'closed'] },
+  )
 })

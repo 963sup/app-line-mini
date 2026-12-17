@@ -23,7 +23,7 @@
 
 ### 追查呼叫端
 
-直接引用見[read-pulse.ts](../../application/queries/pulse/read-pulse.ts)。
+[Domain](pulse.ts) 定義 UTC 統計區間。[Application Query](../../application/queries/pulse/read-pulse.ts) 先檢查讀權，以同一區間篩選所有來源事件，再衍生參與者、Issue 數與關閉明細。持久化端只查指定範圍的事件。
 
 <a id="spec"></a>
 
@@ -41,8 +41,4 @@
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [pulse.ts](pulse.ts) · [相關測試](../../tests/integration/pulse/read-pulse.test.ts)
 
-## 施工順序
-
-## 待核對
-
-- [ ] 核對統計窗口邊界的事件，附操作與測試路徑。
+[時窗與撤權反例](../../tests/application/repository/pulse.test.ts)涵蓋來源多回傳前後各一筆事件的情況。

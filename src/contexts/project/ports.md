@@ -4,7 +4,9 @@
 
 [期限查詢](application/queries/project/read-project-date-deadline.ts)先讀同一批 Project、Item、Field，取得 IAM 資格和必要的 Repository Issue 讀權後才讀 Status。[待辦移交](application/commands/task/manage-project-task.ts)與來源收據共用同一次交易。重送時若草稿已轉正，須重驗 Issue 可見性。[撤權與延遲讀取驗收](tests/application/project-item/manage-issue-items.test.ts)
 
-草稿轉正依[共同交易](../../../docs/development/architecture.md#共同交易)重讀專案、目的庫及原 Issue。回應遺失時以同一 Item 對帳。
+[草稿轉正](application/commands/project-item/convert-draft-issue.ts)依[共同交易](../../../docs/development/architecture.md#共同交易)重讀專案。領域判定轉正、拒絕或重送。Application 在同一嘗試內安排來源建立及繫結，重送先確認目的庫讀權和 Owner，再核對原 Issue 所屬庫。[Bootstrap](../../bootstrap/dependencies/project/firestore/project.server.ts) 將轉正與投影用例綁定至具名 Port。Adapter 固定文件鍵並執行條件寫入。
+
+[項目查詢](application/queries/project/list-my-projects.ts)逐頁向 Repository 取得當前授權投影，保留 Item 身分與本專案欄位。關係圖只選取全頁合併後可讀且未封存的 Issue，超過來源上限則整體略過。Adapter 依同一快照分頁，不逐項查詢。
 
 [操作清冊](../../../docs/development/operations.md)
 

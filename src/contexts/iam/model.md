@@ -39,6 +39,8 @@
 
 **Repository 角色與優先順序。** Relationship 的[角色值](domain/relationship/role.ts)供[授權評估](domain/relationship/permission.ts)與公開驗證使用。[Repository 角色接點](../repository/contracts/repository-role.ts)由[授權輸入](../repository/contracts/operations/access/manage-access.input.ts)和[寫入 Port](../repository/application/ports/out/access/manage-access.ts)共用。
 
+**團隊治理。** [Team](domain/relationship/team.ts)裁定建立、換父團隊、改名、可見性與刪除。建立時由用例提供新世代及建立者，保留既有成員與世代的編輯不能改變團隊身分。有子團隊不可刪除，跨帳戶連結由刪除交易重驗。
+
 **團隊資格轉移。** [團隊資格規則](domain/relationship/membership.ts)從名冊與 Team 快照計算指派；Application 先確認管理資格及帳戶版本，再提交完整團隊清單。這個快照是本次決策輸入，Account 仍是團隊結構與名冊的唯一來源。
 
 對同一來源交易，以同一份 Repository 與 Account 事實分別評估完整庫讀權和有效 Owner 資格。具名用例再套用所需權限，直接庫角色或摘要讀權不會變成有效 Owner。

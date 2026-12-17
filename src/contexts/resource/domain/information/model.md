@@ -33,7 +33,7 @@
 | 擷取來源選取及固定檔案／版次雙欄位去重 | [extraction-sources.ts](extraction-sources.ts) | Resource.Information 具名擷取用例核對來源資格 |
 | 知識草稿、驗證、發布、撤回 | [knowledge-entry.ts](knowledge-entry.ts) | Resource.Information 檢查當前治理資格、證據及歸屬世代，提交變更 |
 
-沿用 [Content 來源契約](../../../repository/ports.md)；原檔、集合名稱、Operation ID、引用中的既有 Content 來源標記及授權語意維持相容；集合所有權已移交 Resource。驗證、發布和撤回是不同合法轉移；不能因為已有固定引用就授予讀權。
+沿用 [Information 檔案與知識契約](../../ports.md)；原檔、集合名稱、Operation ID、引用中的既有 Content 來源標記及授權語意維持相容；集合所有權已移交 Resource。驗證、發布和撤回是不同合法轉移；不能因為已有固定引用就授予讀權。
 
 ## 從檔案衍生工項
 
@@ -50,7 +50,7 @@
 
 ## 知識條目
 
-Resource.Information 的 [knowledge-entry](#knowledge-entry) 模組管理有固定證據的知識主張。來源 Repository 的個人本人或組織直接 Owner 可撰寫、明示驗證、發布及撤回。草稿與已驗證但未發布的條目僅 Owner 可讀。發布後仍須具備來源完整讀權，且同庫的固定檔案版次有效。撤回或證據失效後停止披露。
+Resource.Information 的 [knowledge-entry](#knowledge-entry) 模組管理有固定證據的知識主張。來源 Repository 的個人本人或組織直接 Owner 可撰寫、明示驗證、發布及撤回。[揭露政策](knowledge-entry.ts)限制草稿與已驗證但未發布的條目僅 Owner 可讀。[用例](../../application/commands/information/manage-knowledge-entry.ts)在同一交易核對來源資格與歸屬世代，通過狀態判定後才讀固定證據。發布後仍須具備來源完整讀權，且同庫的固定檔案版次有效。撤回或證據失效後停止披露。
 
 檔案、群聊摘要、Wiki 修訂和 AI 建議各自保留原有生命週期，均不能代替驗證決定。擴展主張類型、審閱職務、受眾、驗證效期、分類、更正、留存或發布通知，須先核定具名用例。[操作契約](../../ports.md#知識條目) · [候選設計](knowledge-entry-design.md)
 

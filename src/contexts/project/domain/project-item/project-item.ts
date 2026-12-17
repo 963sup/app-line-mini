@@ -1,5 +1,9 @@
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
-import { initialFieldValues, validFieldValue } from '../project-field/project-field.ts'
+import {
+  initialFieldValues,
+  replaceFieldValue,
+  validFieldValue,
+} from '../project-field/project-field.ts'
 import type { ProjectFieldDefinition, ProjectFieldValue } from '../project-field/project-field.ts'
 import type { TaskMoveIntent } from '../task/task.ts'
 
@@ -7,6 +11,12 @@ import type { TaskMoveIntent } from '../task/task.ts'
 export function draftTitle(input: string) {
   const title = input.trim()
   return title && title.length <= 512 ? title : undefined
+}
+
+/** Normalize edits before dispatch. The transaction accepts only the canonical content. */
+export function draftContent(input: { title: string; body: string }) {
+  const title = draftTitle(input.title)
+  if (title && input.body.length <= 8192) return { title, body: input.body }
 }
 
 /** Transfer into the existing planning fields. An open task must not inherit a completed default. */
@@ -77,7 +87,7 @@ export function reviseDraft(item: StoredProjectItem | undefined, command: DraftR
   if (item.deleted)
     return command.action === 'delete' && version === command.expectedVersion + 1 ? item : undefined
   if (command.action === 'edit') {
-    if (draftTitle(command.title) !== command.title || command.body.length > 8192) return
+    if (draftContent(command)?.title !== command.title) return
     const same = item.title === command.title && (item.body ?? '') === command.body
     if (version === command.expectedVersion + 1 && same) return item
     if (version !== command.expectedVersion || !canAdvanceVersion(version)) return
@@ -102,5 +112,46 @@ export function itemDone(status: ProjectFieldDefinition | undefined, item: Store
 export function retainedItem(
   item: StoredProjectItem | undefined,
 ): item is StoredProjectItem & { deleted?: never } {
-  return !!item && !(item.kind === 'draft' && item.deleted)
+  switch (item?.kind) {
+    case 'draft':
+      return !item.deleted
+    case 'issue':
+      return !!item.issueId
+    default:
+      return false
+  }
+}
+
+/** A creation receipt remains bound to the original title after editing or promotion.
+ * Removing the item or deleting the draft permanently prevents replay.
+ */
+export function replaysDraftCreation(
+  recordedTitle: unknown,
+  title: string,
+  item: StoredProjectItem | undefined,
+) {
+  return recordedTitle === title && retainedItem(item)
+}
+
+/** An Issue-backed Item requires current source access even when the field write is a replay. */
+export function planItemEdit(
+  item: StoredProjectItem | undefined,
+  edit:
+    | { archived: boolean }
+    | {
+        field: ProjectFieldDefinition | undefined
+        fieldId: string
+        value: ProjectFieldValue['value']
+        expectedVersion: number
+      },
+) {
+  if (!retainedItem(item)) return
+  const issueId = item.kind === 'draft' ? undefined : item.issueId
+  if ('archived' in edit) return { issueId, patch: { archived: edit.archived } }
+  const { field } = edit
+  if (!field || field.id !== edit.fieldId || field.retired || !validFieldValue(field, edit.value))
+    return
+  const previous = item.fieldValues ?? []
+  const fieldValues = replaceFieldValue(previous, edit)
+  if (fieldValues) return { issueId, patch: fieldValues === previous ? undefined : { fieldValues } }
 }

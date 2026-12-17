@@ -202,7 +202,18 @@ void test('區間驗證原始識別與時間，補正保留觀測值', () => {
     changeParticipationInterval(interval, { ...input, endId: 'other' }, 110).status,
     'conflict',
   )
-  assert.equal(changeParticipationInterval(interval, input, 110).status, 'ok')
+  assert.deepEqual(changeParticipationInterval(interval, input, 110), {
+    status: 'ok',
+    interval: { ...interval, until: 110, status: 'closed' },
+  })
+  for (const from of [-1, 0.1, Number.NaN]) {
+    assert.equal(changeParticipationInterval({ ...interval, from }, input, 110).status, 'conflict')
+  }
+  for (const kind of ['movement', 'break'] as const) {
+    const start = { id: 'start', kind, subject: 'member' }
+    const result = changeParticipationInterval(undefined, start, 0)
+    assert.deepEqual(result, { status: 'ok', interval: { ...start, from: 0, status: 'open' } })
+  }
   const original = Object.freeze({ id: 'session', subject: 'member', checkedInAt: 100 })
   const proposal = {
     id: 'fix',
@@ -213,7 +224,9 @@ void test('區間驗證原始識別與時間，補正保留觀測值', () => {
   }
   assert.equal(correctParticipation('member', proposal, undefined, 130).status, 'conflict')
   assert.equal(correctParticipation('member', proposal, original, 119).status, 'invalid')
-  assert.equal(correctParticipation('member', proposal, original, 130).status, 'ok')
+  const correction = correctParticipation('member', proposal, original, 130)
+  assert.equal(correction.status, 'ok')
+  assert.equal(correction.correction.status, 'pending')
   assert.equal(original.checkedInAt, 100)
 })
 
@@ -241,6 +254,10 @@ void test('請假與補卡只能由另一位有權者裁決，本人僅能撤回
       assert.equal(
         decideRequest(target, action, { ...manager, canReview: false }, 90).status,
         'forbidden',
+      )
+      assert.equal(
+        decideRequest({ ...target, requestedAt: -1 }, action, manager, 90).status,
+        'conflict',
       )
       const decision = decideRequest(target, action, manager, 90)
       assert.equal(decision.status, 'ok')

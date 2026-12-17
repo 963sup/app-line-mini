@@ -21,7 +21,11 @@
 
 **跨模組並行驗收。** Account 移轉 Owner 與 IAM 移除成員若使用同一舊版本，兩者須經同一名冊條件寫入。另一條用例驗證兩名登入者同時核銷單次分享連結時，成功方的來源資格與 accepted 紀錄一致。
 
-**模組接線。** 團隊成員命令向 `TeamMembershipStore` 讀取同版名冊與團隊後呼叫[純資格轉移](domain/relationship/membership.ts)。Port 的版本條件決定是否可提交，授權政策依同一份來源資料判定。
+**模組接線。** [團隊治理](application/commands/team/manage-teams.ts)在委派結構轉移前先核對目標帳戶身分、權限與版次，涉及歸附時另核對指定企業。治理清單和團隊名稱均不得由同版本的錯置快照提供。[驗收](tests/application/team/manage-teams.test.ts)
+
+團隊成員與邀請流程只接受來源帳戶 ID 與請求相同的名冊。同版異帳戶不可用於列名冊、判定邀請權、分類外部協作者或核銷入會。[邀請與入會驗收](tests/application/ownership/manage-owners.test.ts) · [團隊成員驗收](tests/application/membership/change-team-membership.test.ts)
+
+團隊成員命令向 `TeamMembershipStore` 讀取同版名冊與團隊後呼叫[純資格轉移](domain/relationship/membership.ts)。Port 的版本條件決定是否可提交，授權政策依同一份來源資料判定。
 
 ## Account 操作、契約與驗收
 

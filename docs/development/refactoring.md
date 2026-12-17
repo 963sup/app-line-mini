@@ -21,6 +21,27 @@
 | 人力、財務及檔案                                     | [Resource](../../src/contexts/resource/ports.md)重驗參與、核准與固定版次                                                                  | 角色變更、錯誤世代、積分沖銷鍵及擷取失敗   |
 | 摘要、排程及 Worker                                  | [來源與通道接線](../../src/bootstrap/README.md)注入具名工作，執行器管理停止與重試                                                         | 收件人變更、故障隔離與有界重送             |
 
+## 領域模型與寫入權威
+
+以 `daa5fd7` 比對本批切片。四域仍有 53 個 Domain 直屬模組、135 個正式 TypeScript 檔案。以下數量按模組目錄統計，不以匯出名稱推算 Aggregate 數。沿用 84 個集合的歸屬及既有操作。依[架構圖](architecture.md)追蹤靜態匯入，依[來源關係](../../src/contexts/domain-map.md)核對執行期授權與提交。
+
+| 範圍與既有分散點 | 歸位後的決策與對外責任 | 反例或讀回 |
+| --- | --- | --- |
+| IAM（15）名冊操作與 Owner 篩選 | [Team](../../src/contexts/iam/domain/relationship/team.ts)決定五種結構轉移。用例核對帳戶識別、當前名冊及版本，再要求條件提交 | 同版異帳戶、循環父層、舊 Team 世代 |
+| Repository（28）兩個團隊清單與刪庫查詢 | [治理](../../src/contexts/repository/model.md)統一 Grant 資格、移轉、歷史留存阻擋條件。Adapter 逐項限量查詢，有命中即停止 | 跨組織、重建團隊、留存任一事實就拒絕刪除 |
+| Repository 的 Pulse、Traffic 組合 | 保留時間窗及計量純政策。Application 按觀看者組合[統計](../../src/contexts/repository/application/queries/insights/read-insights.ts)及[活動摘要](../../src/contexts/repository/application/queries/pulse/read-pulse.ts) | 窗外參與者不得計入，低權限不處理明細 |
+| Resource（4）Human 與 Activity 接線 | [Human](../../src/contexts/resource/ports.md)核對預期本人、授權、配對及區間。沿用 Repository 觀測、事件與待送契約 | 本人錯配不開交易，無效起點不能結束，回滾不留收據 |
+| Financial 的六種預算操作及 Points 判準 | [預算](../../src/contexts/resource/domain/financial/budget.ts)決定容量與版本轉移。沿用單一積分帳本、帳戶初值及授權判準 | 超配、撤權、原交易重複沖銷、核准與扣額不可拆分 |
+| Information 的多處揭露判斷 | [知識條目](../../src/contexts/resource/domain/information/knowledge-entry.ts)統一狀態資格。用例仍逐一查證固定版本與來源權限 | 已撤回或未知狀態、版次仍在但來源撤權 |
+| Physical 的異動與歷史解碼 | [存量](../../src/contexts/resource/domain/physical/record.ts)統一操作集合及單件紀錄，用例比對重送意圖 | 未知異動即使有起訖位置也不可移交，批次收據與單件數量分開驗證 |
+| Project（6）轉正、分頁與欄位更新混在持久化端 | [用例與契約](../../src/contexts/project/ports.md)在交易內協調目的 Issue。Item 保留身分及欄位，Application 重驗來源並組合投影 | [同版異鍵、重送、撤權及跨專案隔離](../../src/contexts/project/tests/integration/project-field/manage-fields.test.ts) |
+
+保留四域、原有 Issue 與獨立 ProjectTask。移動查詢與轉正協調，合併資格判準，提取既有模型的轉移，移除重複轉送及失效的持久化匯出。未新增獨立模型、歷史副本或共用資源狀態機。新增模型前須把官方產品、REST 及 GraphQL 語意和本域差異寫明。無對應或政策未定時先取得裁決。
+
+### Project 的 GitHub 語意對照
+
+[Projects](https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects)的欄位、迭代與視圖用來規劃工作。[Repository 連結](https://docs.github.com/en/issues/planning-and-tracking-with-projects/managing-your-project/adding-your-project-to-a-repository)提供導覽。[REST Items](https://docs.github.com/en/rest/projects/items)區分收錄和來源內容。[GraphQL Projects](https://docs.github.com/en/graphql/reference/projects)區分 ProjectV2Item、DraftIssue 與轉正操作。據此復用既有 Item、欄位與草稿。目的 Repository 仍掌握 Issue 寫權。個人 Task 明示移交、同次交易及收據是本專案契約，不能由公開 API 推斷 GitHub 的內部交易。
+
 ## 尚未完成
 
 | 負責方       | 現況與風險                                                                                                                              | 結案證據                                                       |

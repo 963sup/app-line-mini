@@ -180,3 +180,99 @@ void test('Visible 僅列出本帳戶團隊名稱，Secret 不列出，兩者均
   )
   assert.deepEqual(await names('viewer'), [])
 })
+
+void test('同版本的別帳戶快照不得授權 Team 寫入、企業歸附或名稱揭露', async () => {
+  const accountId = 'organization:here'
+  const foreign = {
+    id: 'organization:other',
+    version: 1,
+    kind: 'Organization' as const,
+    members: ['a'],
+    directOwners: ['a'],
+    teams: [
+      {
+        id: 'organization:other/x',
+        ownerAccountId: 'organization:other',
+        name: 'X',
+        members: ['a'],
+      },
+    ],
+  }
+  const services: TeamManagement = {
+    read: () => Promise.resolve(foreign),
+    mayManage: () => true,
+    removeTeam: () => Promise.try(() => assert.fail()),
+    save: () => Promise.try(() => assert.fail('不可寫入')),
+  }
+  const base = { accountId, expectedVersion: 1 }
+  const create = { ...base, action: 'create' as const, name: 'X', teamId: accountId + '/x' }
+  assert.equal((await manageTeams('a', create, services)).status, 'forbidden')
+  assert.deepEqual(await visibleTeams('a', accountId, services.read, () => true), [])
+  services.read = (id) =>
+    Promise.resolve(
+      id === accountId
+        ? { ...foreign, id }
+        : { ...foreign, kind: 'Enterprise' as const, id: 'enterprise:other' },
+    )
+  const affiliate = { ...base, action: 'affiliate' as const, enterpriseId: 'enterprise:here' }
+  assert.equal((await manageTeams('a', affiliate, services)).status, 'forbidden')
+})
+
+void test('建立、改名與刪除共用原帳戶版本，父團隊有子節點時拒絕，重建更換世代', async () => {
+  const accountId = 'organization:one'
+  const teamId = accountId + '/t'
+  const account = {
+    id: accountId,
+    version: 1,
+    kind: 'Organization' as const,
+    members: ['a'],
+    directOwners: ['a'],
+    teams: [] as Array<{
+      id: string
+      ownerAccountId: string
+      name: string
+      members: Array<string>
+      incarnation?: string
+    }>,
+  }
+  const store: TeamManagement = {
+    read: () => Promise.resolve(account),
+    mayManage: () => true,
+    save: (id, version, { teams }) => {
+      assert.equal(id, accountId)
+      assert.equal(version, account.version)
+      assert.ok(teams)
+      account.teams = teams
+      account.version++
+      return Promise.resolve(true)
+    },
+    removeTeam: (id, version, removed, teams) => {
+      assert.ok(!teams.some((team) => team.id === removed))
+      return store.save(id, version, { teams })
+    },
+  }
+  const create = { accountId, action: 'create' as const, name: 'old', teamId }
+  const child = teamId + '-child'
+  assert.equal((await manageTeams('a', { ...create, expectedVersion: 1 }, store)).status, 'ok')
+  const first = account.teams[0]
+  assert.ok(first.incarnation)
+  assert.deepEqual(first.members, ['a'])
+  assert.equal(
+    (await manageTeams('a', { ...create, expectedVersion: 2 }, store)).status,
+    'conflict',
+  )
+  await manageTeams('a', { ...create, action: 'rename', name: 'new', expectedVersion: 2 }, store)
+  assert.deepEqual(account.teams[0], { ...first, name: 'new' })
+  await manageTeams(
+    'a',
+    { ...create, teamId: child, parentTeamId: teamId, expectedVersion: 3 },
+    store,
+  )
+  const remove = { accountId, action: 'delete' as const, teamId, expectedVersion: 4 }
+  assert.equal((await manageTeams('a', remove, store)).status, 'conflict')
+  assert.equal((await manageTeams('a', { ...remove, teamId: child }, store)).status, 'ok')
+  assert.equal((await manageTeams('a', { ...remove, expectedVersion: 5 }, store)).status, 'ok')
+  await manageTeams('a', { ...create, expectedVersion: 6 }, store)
+  assert.notEqual(account.teams[0]?.incarnation, first.incarnation)
+  assert.equal(account.version, 7)
+})

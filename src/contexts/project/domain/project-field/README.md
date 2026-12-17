@@ -28,8 +28,6 @@
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [project-field.ts](project-field.ts) · [相關測試](../../tests/integration/project-field/manage-fields.test.ts)
 
-## 施工順序
+### 欄位識別與撤權
 
-## 待核對
-
-- [ ] 核對欄位值與欄位定義的專案範圍，附操作與測試路徑。
+[欄位與項目決策](../project-item/project-item.ts)以目的專案內的定義核對識別、型別及版本。文件鍵與定義 ID 不符時，拒絕寫入及建立重送，讀取略過該定義。引用 Issue 的 Item 在重送相同值及封存時仍須重驗來源讀權。[領域反例](../../tests/domain/project-field.test.ts) · [交易與讀回](../../tests/integration/project-field/manage-fields.test.ts)

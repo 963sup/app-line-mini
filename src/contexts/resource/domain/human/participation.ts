@@ -139,7 +139,13 @@ export function changeParticipationInterval(
     if (active) return conflict
     return {
       status: 'ok',
-      interval: { id: input.id, subject: input.subject, kind: input.kind, from: now },
+      interval: {
+        id: input.id,
+        subject: input.subject,
+        kind: input.kind,
+        from: now,
+        status: 'open',
+      },
     } as const
   }
   if (
@@ -148,10 +154,11 @@ export function changeParticipationInterval(
     active.kind !== input.kind ||
     active.id !== input.endId ||
     active.until !== undefined ||
+    !isParticipationTime(active.from) ||
     active.from > now
   )
     return conflict
-  return { status: 'ok', interval: { ...active, until: now } } as const
+  return { status: 'ok', interval: { ...active, until: now, status: 'closed' } } as const
 }
 
 export type ParticipationCorrection = {
@@ -183,8 +190,9 @@ export function correctParticipation(
     checkedOutAt > now
   )
     return { status: 'invalid' } as const
-  const correction: ParticipationCorrection = {
+  const correction = {
     ...input,
+    status: 'pending' as const,
     subject,
     reason: input.reason.trim(),
     requestedAt: now,

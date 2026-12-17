@@ -25,6 +25,6 @@ export async function invitationAuthority(
   }
   if (!/^(organization|enterprise):/.test(target.ownerId)) return
   const account = await sources.ownership(target.ownerId)
-  if (account && mayManageOwners(subject, account))
+  if (account?.id === target.ownerId && mayManageOwners(subject, account))
     return { version: account.version, generation: 0, archived: false }
 }

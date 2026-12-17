@@ -135,3 +135,39 @@ export function acceptsRepositoryScope(
       return actual.canRead
   }
 }
+
+/**
+ * Project both management views from one account snapshot. A grant to a retired team
+ * never applies to its successor. Legacy teams use their original ID as incarnation.
+ */
+export function repositoryTeamDirectory(
+  ownerId: string,
+  roster: ReadonlyArray<{
+    id: string
+    name: string
+    ownerAccountId: string
+    incarnation?: string
+  }> = [],
+) {
+  const teams = roster.filter((team) => team.ownerAccountId === ownerId)
+  const incarnations = new Map(teams.map((team) => [team.id, team.incarnation ?? team.id]))
+  function currentGrants<TRole extends string>(grants: ReadonlyArray<TeamGrant<TRole>> = []) {
+    return grants.filter(
+      (grant) => grant.incarnation && incarnations.get(grant.id) === grant.incarnation,
+    )
+  }
+  return {
+    teams: teams.map(({ id, name }) => ({ id, name })),
+    currentGrants,
+    assignedTeams<TRole extends string>(grants?: ReadonlyArray<TeamGrant<TRole>>) {
+      const assigned = new Map<string, TeamGrant<TRole>>()
+      for (const grant of currentGrants(grants)) {
+        if (!assigned.has(grant.id)) assigned.set(grant.id, grant)
+      }
+      return teams.flatMap(({ id, name }) => {
+        const grant = assigned.get(id)
+        return grant ? [{ id, name, role: grant.role ?? ('read' as const) }] : []
+      })
+    },
+  }
+}

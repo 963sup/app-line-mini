@@ -41,6 +41,14 @@ void test('Project fields enforce type, scope, version, clear and retry', async 
     value: 'todo',
     expectedVersion: 0,
   } as const
+  // A same-version snapshot under a different field key cannot authorize this write.
+  const field = db.doc('projects/p/fields/status')
+  await field.update({ id: 'other' })
+  assert.equal(await write(set), false)
+  assert.equal((await db.doc('projects/p/items/i').get()).get('fieldValues'), undefined)
+  assert.equal(await write(create), false)
+  assert.deepEqual((await store.list('organization:a', 'actor', 1))[0].fields, undefined)
+  await field.update({ id: 'status' })
   assert.equal(await write({ ...set, fieldId: 'missing' }), false)
   assert.equal(await write({ ...set, value: 'invalid' }), false)
   assert.equal(await write({ ...set, value: 1 }), false)
@@ -180,10 +188,17 @@ void test('多 Repository 收錄、欄位隔離、來源撤權與刪除不影響
       .sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
     [first, second].sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
   )
+  // Replay and archive must reauthorize the same source even when no new value is needed.
+  assert.equal(await write({ ...set, itemId: third }), false)
+  assert.equal(
+    await store.writeItemArchive(subject, scope)({ projectId: 'p', itemId: third, archived: true }),
+    false,
+  )
   assert.equal(await write({ ...set, itemId: third, expectedVersion: 1, value: 'low' }), false)
   const hidden = await db.doc('projects/p/items/' + third).get()
   const retainedValue = { fieldId: 'priority', value: 'high', version: 1 }
   assert.deepEqual(hidden.get('fieldValues'), [retainedValue])
+  assert.equal(hidden.get('archived'), undefined)
 
   assert.ok(await link({ action: 'unlink', projectId: 'p', repositoryId: 'repo-a' }))
   const unlinked = await readProject(1)

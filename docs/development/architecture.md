@@ -273,6 +273,7 @@ flowchart TD
   App -->|型別| Port["Project · Conversion Port"]
   Use -->|轉出意圖型別| Port
   Op --> Bind["Bootstrap · Project 依賴提供者"]
+  Bind -->|注入交易內用例| Use
   Bind --> Store["Project Adapter"]
   Store -->|純規則與型別| Data["contracts/persistence.ts"]
   Data -->|型別| Port
@@ -280,7 +281,7 @@ flowchart TD
   Op --> Access["Bootstrap · Repository 存取查核"]
 ```
 
-[轉正操作](../../src/bootstrap/operations/project/project-item/convert-draft-issue.server.ts)將 [Project Adapter](../../src/infrastructure/persistence/project/firestore/project.server.ts) 提供的轉正函式交給[用例](../../src/contexts/project/application/commands/project-item/convert-draft-issue.ts)。[依賴提供者](../../src/bootstrap/dependencies/project/firestore/project.server.ts)另外注入 Repository 的建立與查核能力。Project 用例只知道自己的 [Conversion Port](../../src/contexts/project/application/ports/out/project-item/convert-draft-issue.ts)。
+[轉正操作](../../src/bootstrap/operations/project/project-item/convert-draft-issue.server.ts)將 [Project Adapter](../../src/infrastructure/persistence/project/firestore/project.server.ts) 提供的轉正函式交給[用例](../../src/contexts/project/application/commands/project-item/convert-draft-issue.ts)。[依賴提供者](../../src/bootstrap/dependencies/project/firestore/project.server.ts)注入 Application 的轉正與分頁投影函式，以及 Repository 的建立與查核能力。Adapter 在同一次嘗試提供資料與條件寫入，Project 決定重送、繫結與揭露。轉正用例依賴本域的 [Conversion Port](../../src/contexts/project/application/ports/out/project-item/convert-draft-issue.ts)。
 
 | 本域構件             | 允許依賴及責任                                                                                                                                     |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |

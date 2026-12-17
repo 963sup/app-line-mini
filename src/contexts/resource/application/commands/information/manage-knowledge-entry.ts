@@ -1,5 +1,11 @@
-import { changeKnowledgeEntry } from '../../../contracts/index.ts'
-import type { KnowledgeEntry, KnowledgeEntryCommand } from '../../../contracts/index.ts'
+import {
+  canDiscloseKnowledge,
+  changeKnowledgeEntry,
+} from '../../../domain/information/knowledge-entry.ts'
+import type {
+  KnowledgeEntry,
+  KnowledgeEntryCommand,
+} from '../../../domain/information/knowledge-entry.ts'
 import type {
   KnowledgeEntryDependencies,
   KnowledgeEntryStore,
@@ -16,8 +22,7 @@ async function manageKnowledgeEntry(
   if (current === null) return { status: 'not-found' } as const
   if (command.action === 'read') {
     if (!current || current.id !== command.id) return { status: 'not-found' } as const
-    if (current.state === 'withdrawn' || (!canManage && current.state !== 'published'))
-      return { status: 'not-found' } as const
+    if (!canDiscloseKnowledge(current, canManage)) return { status: 'not-found' } as const
     if (!(await evidenceExists(current.evidence))) return { status: 'not-found' } as const
     return { status: 'ok', record: current } as const
   }
@@ -27,7 +32,7 @@ async function manageKnowledgeEntry(
   if (command.action !== 'withdraw' && !(await evidenceExists(next.evidence)))
     return { status: 'invalid' } as const
   if (next !== current) store.save(next)
-  if (next.state === 'withdrawn') return { status: 'ok' } as const
+  if (!canDiscloseKnowledge(next, canManage)) return { status: 'ok' } as const
   return { status: 'ok', record: next } as const
 }
 

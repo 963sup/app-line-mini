@@ -2,9 +2,10 @@ import { readSnapshots } from '../../../integrations/firebase-admin/firestore/qu
 import { versionReader } from './version-control.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { DocumentSnapshot, Firestore, Transaction } from 'firebase-admin/firestore'
 import {
   addVisit,
+  dependencyEndpoint,
   internalClosureWorkflow,
   repositorySubscriptions,
 } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -18,6 +19,16 @@ import type {
   TrafficDay,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { RepositoryProvider } from './repository.server.ts'
+
+function issueFacts(snapshot: DocumentSnapshot) {
+  if (!snapshot.exists) return
+  return {
+    repositoryId: snapshot.get('repositoryId') as string,
+    number: Number(snapshot.get('number')),
+    title: String(snapshot.get('title')),
+    closeReason: snapshot.get('closeReason') as string | null | undefined,
+  }
+}
 
 /** Read each source through the current repository authorization and one native read transaction. */
 export function firestoreSourceInsights(
@@ -139,39 +150,9 @@ export function firestoreSourceInsights(
             db.collection('issues').doc(String(doc.get('sourceId'))),
             db.collection('issues').doc(String(doc.get('targetId'))),
           ])
-          if (
-            !source.exists ||
-            !target.exists ||
-            source.get('repositoryId') !== sourceId ||
-            target.get('repositoryId') !== targetId
-          )
-            continue
-          edges.push({
-            source: {
-              repositoryId: sourceId,
-              ownerId: sourceRepo.ownerId,
-              number: Number(source.get('number')),
-              title: String(source.get('title')),
-              ...(source.get('closeReason') === undefined
-                ? {}
-                : {
-                    state:
-                      source.get('closeReason') === null ? ('open' as const) : ('closed' as const),
-                  }),
-            },
-            target: {
-              repositoryId: targetId,
-              ownerId: targetRepo.ownerId,
-              number: Number(target.get('number')),
-              title: String(target.get('title')),
-              ...(target.get('closeReason') === undefined
-                ? {}
-                : {
-                    state:
-                      target.get('closeReason') === null ? ('open' as const) : ('closed' as const),
-                  }),
-            },
-          })
+          const from = dependencyEndpoint(sourceId, sourceRepo.ownerId, issueFacts(source))
+          const to = dependencyEndpoint(targetId, targetRepo.ownerId, issueFacts(target))
+          if (from && to) edges.push({ source: from, target: to })
         }
         // Candidate bounds are fixed; do not disclose inaccessible edge counts.
         return { edges, limited: true }

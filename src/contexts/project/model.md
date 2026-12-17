@@ -2,7 +2,7 @@
 
 ## 容器與工作身分
 
-[版本與重送驗收](tests/domain/project-field.test.ts)區分生命週期與公開設定。關閉與重開須符合當前版本。公開設定及草稿編輯接受上次相同命令的立即重送。清空欄位值保留版本，草稿刪除只保留墓碑，過期寫入均不得復活內容。
+[版本與重送驗收](tests/domain/project-field.test.ts)區分生命週期與公開設定。關閉與重開須符合當前版本。公開設定及草稿編輯接受上次相同命令的立即重送。[Item 編輯](domain/project-item/project-item.ts)要求欄位定義與所指 ID 一致，封存與欄位重送均重驗來源 Issue。清空欄位值保留版本，草稿刪除只保留墓碑，過期寫入均不得復活內容。
 
 Project 判定拒絕、重送或轉正，保留原 Item 的欄位值。Repository 在同一交易核對目的庫與來源 Issue。見[草稿轉正對照案例](domain/project-item/README.md#spec-對照案例)與[共同交易](../../../docs/development/architecture.md#共同交易)。
 

@@ -28,6 +28,14 @@ export function isAccountMember(
   return facts?.members.includes(subject) === true
 }
 
+/** Filter direct assignments against the original roster before adding inherited members. */
+export function effectiveDirectOwners(account: {
+  members: ReadonlyArray<string>
+  directOwners: ReadonlyArray<string>
+}) {
+  return account.directOwners.filter((uid) => isAccountMember(uid, account))
+}
+
 type EnterpriseRoster = {
   id: string
   kind: 'Enterprise' | 'Organization'
@@ -69,6 +77,6 @@ export function effectiveMembership<
   return {
     ...account,
     members: [...members],
-    directOwners: account.directOwners.filter((uid) => account.members.includes(uid)),
+    directOwners: effectiveDirectOwners(account),
   }
 }

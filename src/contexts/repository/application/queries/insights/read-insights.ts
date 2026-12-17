@@ -1,6 +1,7 @@
 import type { VersionScope } from '../../ports/out/version-control/store.ts'
 import type { InsightStore } from '../../ports/out/insights/read-insights.ts'
-import { summarizeTraffic, trafficWindow } from '../../../domain/traffic/traffic.ts'
+import { trafficWindow } from '../../../domain/traffic/traffic.ts'
+import { dailyTraffic, summarizeTraffic } from './traffic.ts'
 import { pullSource } from '../../commands/version-control/manage-version-control.ts'
 import {
   communityActivity,
@@ -24,7 +25,7 @@ export async function readSourceInsights(
     const id = input.repositoryId
     const traffic = async () => {
       const dates = trafficWindow(now)
-      return summarizeTraffic(await reader.trafficDays(id, dates), dates)
+      return dailyTraffic(await reader.trafficDays(id, dates), dates)
     }
     if (input.section === 'community') {
       const { facts, limited } = await reader.discussionFacts(id)
@@ -67,7 +68,7 @@ export async function readSourceInsights(
       return {
         status: 'ok',
         section: 'traffic',
-        ...(await traffic()),
+        ...summarizeTraffic(await traffic()),
       } as const
     const window = actionWindow(now)
     const { runs, pending, limited, attempts, attemptsLimited } = await reader.actionRuns(

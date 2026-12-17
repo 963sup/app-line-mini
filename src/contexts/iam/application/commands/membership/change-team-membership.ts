@@ -11,7 +11,7 @@ export async function changeTeamMembership(
 ): Promise<{ status: 'ok'; version: number } | { status: 'forbidden' | 'conflict' | 'invalid' }> {
   const { accountId, expectedVersion, teamId, userId } = input
   const state = await store.read(accountId)
-  if (!state || !mayManageOwners(subject, state)) return { status: 'forbidden' }
+  if (state?.id !== accountId || !mayManageOwners(subject, state)) return { status: 'forbidden' }
   if (state.version !== expectedVersion || !canAdvanceVersion(expectedVersion))
     return { status: 'conflict' }
   const next = updateTeamMembership(

@@ -9,6 +9,7 @@ export type InvitationSources = {
   userExists: (uid: string) => Promise<boolean>
   ownership: (ownerId: string) => Promise<
     | {
+        id: string
         version: number
         members: ReadonlyArray<string>
         directOwners: ReadonlyArray<string>

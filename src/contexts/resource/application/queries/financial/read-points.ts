@@ -1,9 +1,10 @@
+import { mayChangePoints } from '../../../domain/financial/points/authorization/points-authorization.ts'
 import type { PointsAccess, PointsStore } from '../../ports/out/financial/points-store.ts'
-import { matchesHolder } from '../../../domain/financial/points/account/points-account.ts'
 import {
-  issuerIdentity,
-  matchesIssuer,
-} from '../../../domain/financial/points/program/points-program.ts'
+  initialPointsAccount,
+  matchesHolder,
+} from '../../../domain/financial/points/account/points-account.ts'
+import { matchesIssuer } from '../../../domain/financial/points/program/points-program.ts'
 
 /** Holders see their own account; enterprise managers see eligible or historical holders; delegates see no other holder's balance. */
 export async function readPoints(
@@ -36,12 +37,10 @@ export async function readPoints(
   return {
     status: 'ok',
     program: program ?? null,
-    account: canRead
-      ? (account ?? { ...issuerIdentity(access.issuerId), userId, balance: 0, version: 0 })
-      : null,
+    account: canRead ? (account ?? initialPointsAccount(access.issuerId, userId)) : null,
     transactions,
     nextCursor: records.length > 50 ? transactions.at(-1)!.version : null,
     canManage: access.canManage,
-    canGrant: access.canManage || access.canGrant,
+    canGrant: mayChangePoints('grant', access),
   } as const
 }

@@ -1,5 +1,5 @@
 import { canAdvanceVersion } from '../../../../../../core/resource/version.ts'
-import { matchesIssuer } from '../program/points-program.ts'
+import { issuerIdentity, matchesIssuer } from '../program/points-program.ts'
 import type { PointsIssuer } from '../program/points-program.ts'
 
 /** The version is also the sequential ledger position; the initial balance is zero. */
@@ -7,6 +7,11 @@ export type PointsAccount = PointsIssuer & {
   userId: string
   balance: number
   version: number
+}
+
+/** The virtual zero balance used for both reads and the first movement. Does not persist a wallet. */
+export function initialPointsAccount(issuerId: string, userId: string): PointsAccount {
+  return { ...issuerIdentity(issuerId), userId, balance: 0, version: 0 }
 }
 
 /** Account snapshots and immutable entries share the same issuer and holder identity. */

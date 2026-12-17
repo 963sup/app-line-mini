@@ -64,7 +64,6 @@ export async function manageHuman(
     if (result.status !== 'ok') return result
     row = {
       ...result.interval,
-      status: 'targetId' in input ? 'closed' : 'open',
       requestedAt: result.interval.from,
     }
   } else {
@@ -103,8 +102,8 @@ export async function manageHuman(
         from: c.checkedInAt,
         until: c.checkedOutAt,
         reason: c.reason,
-        requestedAt: now,
-        status: 'pending',
+        requestedAt: c.requestedAt,
+        status: c.status,
         ...(c.sessionId && { sessionId: c.sessionId }),
       }
     } else {

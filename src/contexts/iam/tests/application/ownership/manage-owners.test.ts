@@ -1,7 +1,12 @@
+import { readInvitations } from '../../../application/queries/grant/read-invitations.ts'
+import { invitationAuthority } from '../../../application/services/grant/invitation-authority.ts'
+import { readAccountGovernance } from '../../../application/queries/ownership/read-account-governance.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   joinInvitedMembership,
+  readOwnershipFacts,
+  readOwnershipFactsById,
   resolveResourceWriteOwner,
   stageAccountRemoval,
 } from '../../../application/services/ownership/ownership.ts'
@@ -43,7 +48,7 @@ void test('ownership transfer needs an existing member and replaces the initiati
 })
 
 void test('邀請授權的 Account 加入只寫當前版本，重送或拒絕不發布異動', async () => {
-  const facts = { version: 2, members: ['owner'], directOwners: ['owner'] }
+  const facts = { id: 'org', version: 2, members: ['owner'], directOwners: ['owner'] }
   const changes: Array<string> = []
   const ports = {
     read: () => Promise.resolve(facts),
@@ -59,6 +64,7 @@ void test('邀請授權的 Account 加入只寫當前版本，重送或拒絕不
     },
   }
   assert.equal(await joinInvitedMembership('org', 'new', 1, ports), false)
+  assert.equal(await joinInvitedMembership('other', 'new', 2, ports), false)
   assert.deepEqual(changes, [])
   assert.equal(await joinInvitedMembership('org', 'new', 2, ports), true)
   assert.equal(await joinInvitedMembership('org', 'new', 2, ports), true)
@@ -104,4 +110,82 @@ void test('撤銷治理帳戶需同時通過版本、子組織與兩種資源檢
   assert.deepEqual(events, [])
   assert.ok(await stageAccountRemoval(4, ports))
   assert.deepEqual(events, ['project', 'm'])
+})
+
+void test('治理清單拒絕錯置帳戶且只揭露當前歸附企業及直接名冊內的 Owner', async () => {
+  const org = {
+    id: 'organization:current',
+    kind: 'Organization' as const,
+    version: 4,
+    directOwners: ['a', 'former'],
+    members: ['a'],
+    enterpriseId: 'enterprise:parent',
+  }
+  const parent = {
+    id: org.enterpriseId,
+    kind: 'Enterprise' as const,
+    version: 4,
+    directOwners: ['owner', 'former'],
+    members: ['owner'],
+  }
+  const inspect = (id: string, enterprise = parent) =>
+    readAccountGovernance(
+      'a',
+      id,
+      (key) => Promise.resolve(key === id ? org : enterprise),
+      () => Promise.try(() => assert.fail()),
+    )
+  assert.deepEqual(await inspect('organization:other'), { status: 'forbidden' })
+  const expected = {
+    status: 'ok',
+    kind: 'Organization',
+    organizationOwners: ['a'],
+    owners: ['owner'],
+  }
+  assert.deepEqual(await inspect(org.id), expected)
+  assert.deepEqual(await inspect(org.id, { ...parent, id: 'enterprise:other' }), {
+    ...expected,
+    owners: [],
+  })
+})
+
+void test('批次和單筆帳戶查詢都不能把另一份名冊配給相同版次的來源', async () => {
+  const id = 'organization:a'
+  const first = {
+    kind: 'Organization' as const,
+    id,
+    version: 5,
+    members: ['owner'],
+    directOwners: ['owner'],
+  }
+  const foreign = { ...first, id: 'organization:b' }
+  const unrequested = { ...first, id: 'organization:c' }
+  assert.equal(await readOwnershipFacts(id, () => Promise.resolve(foreign)), undefined)
+  const result = await readOwnershipFactsById([id, foreign.id], () =>
+    Promise.resolve([
+      { id, facts: first },
+      { id: foreign.id, facts: first },
+      { id: unrequested.id, facts: unrequested },
+    ]),
+  )
+  assert.deepEqual([...result.keys()], [id])
+  assert.deepEqual(result.get(id), await readOwnershipFacts(id, () => Promise.resolve(first)))
+})
+
+void test('邀請授權與外部協作者名單不得沿用同版異帳戶的資格', async () => {
+  const ownerId = 'enterprise:owner'
+  const sources = {
+    userExists: () => Promise.resolve(true),
+    inspect: () => Promise.try(() => assert.fail()),
+    ownership: () =>
+      Promise.resolve({ id: ownerId, version: 2, members: ['a'], directOwners: ['a'] }),
+    list: () => Promise.resolve([]),
+    organizations: () => Promise.resolve(['organization:o']),
+    collaborators: () => Promise.try(() => assert.fail('異帳戶名冊不得用於協作者分類')),
+  }
+  assert.equal(await invitationAuthority(sources, 'a', { ownerId: 'organization:o' }), undefined)
+  assert.deepEqual(
+    await readInvitations('a', { view: 'governance', target: { ownerId } }, sources, 10),
+    { status: 'ok', rows: [], outside: [] },
+  )
 })

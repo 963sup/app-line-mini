@@ -1,5 +1,9 @@
 import { changeProjectLifecycle, changeProjectVisibility } from '../../domain/project/project.ts'
-import { reviseDraft } from '../../domain/project-item/project-item.ts'
+import {
+  planItemEdit,
+  replaysDraftCreation,
+  reviseDraft,
+} from '../../domain/project-item/project-item.ts'
 import { planProjectView, viewUsesField } from '../../domain/project-view/project-view.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
@@ -93,4 +97,42 @@ void test('視圖欄位取決於最終 Layout，拒絕混用週期與日期', ()
     }),
     undefined,
   )
+})
+
+void test('草稿收據只比對原請求及仍在的 Item，轉正、改名不改寫請求', () => {
+  assert.equal(replaysDraftCreation('original', 'other', { kind: 'draft', title: 'other' }), false)
+  assert.equal(
+    replaysDraftCreation('original', 'original', { kind: 'draft', title: 'edited' }),
+    true,
+  )
+  assert.equal(replaysDraftCreation('original', 'original', { kind: 'issue', issueId: 'i' }), true)
+  assert.equal(
+    replaysDraftCreation('original', 'original', { kind: 'draft', title: '', deleted: true }),
+    false,
+  )
+  assert.equal(replaysDraftCreation('original', 'original', undefined), false)
+})
+
+void test('收錄欄位重送及封存仍需重驗原 Issue，草稿墓碑不可變更', () => {
+  const field = defaultStatusField()
+  const command = { field, fieldId: 'status', value: 'done', expectedVersion: 0 }
+  const item = { kind: 'issue', issueId: 'source' } as const
+  const fieldValues = [{ fieldId: 'status', value: 'done', version: 1 }]
+  assert.deepEqual(planItemEdit(item, command), { issueId: 'source', patch: { fieldValues } })
+  assert.deepEqual(planItemEdit({ ...item, fieldValues }, command), {
+    issueId: 'source',
+    patch: undefined,
+  })
+  assert.deepEqual(planItemEdit(item, { archived: true }), {
+    issueId: 'source',
+    patch: { archived: true },
+  })
+  assert.equal(planItemEdit({ ...item, issueId: '' }, command), undefined)
+  assert.equal(planItemEdit(item, { ...command, fieldId: 'another' }), undefined)
+  assert.equal(planItemEdit(item, { ...command, field: { ...field, retired: true } }), undefined)
+  assert.equal(
+    planItemEdit({ kind: 'draft', title: '', deleted: true }, { archived: false }),
+    undefined,
+  )
+  assert.equal(replaysFieldCreation({ ...field, id: 'other' }, field), false)
 })

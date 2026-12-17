@@ -26,8 +26,4 @@
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [traffic.ts](traffic.ts) · [相關測試](../../tests/integration/insights/source-insights.test.ts)
 
-## 施工順序
-
-## 待核對
-
-- [ ] 檢查同一時段的訪問計數口徑，附操作與測試路徑。
+Domain 以觀測 ID 去重、限制日量並界定保留窗口。[查詢投影](../../application/queries/insights/traffic.ts)在同一日序列上組合 Community 與 Traffic。只有通過管理資格的 Traffic 查詢才計算來源和區段明細。[計數與缺日驗收](../../tests/application/repository/traffic.test.ts)

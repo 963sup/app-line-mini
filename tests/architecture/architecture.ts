@@ -25,8 +25,10 @@ import {
   isIdentifier,
   isMethodSignatureDeclaration,
   isNewExpression,
+  isParenthesizedTypeNode,
   isPropertyAccessExpression,
   isTaggedTemplateExpression,
+  isUnionTypeNode,
 } from 'typescript/ast/is'
 import { parseUsername } from '../../src/core/resource/namespace.ts'
 import {
@@ -821,6 +823,13 @@ function checkCompositionBoundaries(
         }
       }
     }
+    // Examine declared callback slots before generic substitution. A value of T may
+    // be a function stored as data, e.g. Map.set(key, policy) or Promise.resolve(policy).
+    function callbackSlot(type: Node): boolean {
+      if (isParenthesizedTypeNode(type)) return callbackSlot(type.type)
+      if (isUnionTypeNode(type)) return type.types.some(callbackSlot)
+      return isFunctionTypeNode(type)
+    }
     // A reference may be injected. Reject actual execution, including indirect
     // invocations whose resolved signature belongs to Function or Reflect.
     function invokedDomain(node: Node) {
@@ -836,18 +845,15 @@ function checkCompositionBoundaries(
       if (origin || !isCallExpression(node)) return origin
       if (!/\/lib\.es[\w.]+\.d\.ts$/.test(path)) return
       const callee = node.expression
-      // Distinguish executing a callback (e.g. filter) from storing a function as
-      // data (e.g. push) using the library's original parameter declaration.
-      if (
-        node.arguments.length &&
-        (isPropertyAccessExpression(callee) || isElementAccessExpression(callee)) &&
-        checker.isArrayType(checker.getTypeAtLocation(callee.expression))
-      ) {
+      if (node.arguments.length) {
         const decl = signature.resolve()
-        if (decl && isMethodSignatureDeclaration(decl) && decl.parameters.length) {
-          const first = decl.parameters[0].type
-          if (first && isFunctionTypeNode(first))
-            return domainCallable(checker.getTypeAtLocation(node.arguments[0]))
+        if (decl && isMethodSignatureDeclaration(decl)) {
+          for (const [index, argument] of node.arguments.entries()) {
+            const parameter = decl.parameters[index]?.type
+            if (!parameter || !callbackSlot(parameter)) continue
+            const callback = domainCallable(checker.getTypeAtLocation(argument))
+            if (callback) return callback
+          }
         }
       }
       const method = checker.getTypeAtLocation(callee).getSymbol()?.name
@@ -921,8 +927,8 @@ function checkCompositionBoundaries(
         const fields = checker.getPropertiesOfType(type)
         if (!fields.length) return
         for (const field of checker.getTypeOfSymbol(fields)) {
-          const member = field.getSymbol()
-          if (member && native(member)) return member.name
+          const match = inspect(field)
+          if (match) return match
         }
       }
     }

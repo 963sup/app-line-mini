@@ -48,6 +48,7 @@ export type {
   InventoryReceipt,
 } from '../application/ports/out/physical/inventory.ts'
 export { validItem } from '../domain/physical/item.ts'
+export { isInventoryChange } from '../domain/physical/record.ts'
 
 export type { ReadFiles } from '../application/ports/out/information/read-files.ts'
 export type { WriteFile } from '../application/ports/out/information/write-file.ts'
