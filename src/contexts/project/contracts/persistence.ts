@@ -31,7 +31,6 @@ export {
   defaultStatusField,
   initialFieldValues,
   validProjectField,
-  validFieldValue,
   changeFieldDefinition,
 } from '../domain/project-field/project-field.ts'
 export type { DraftWriter } from '../application/ports/out/project-item/manage-draft.ts'
@@ -39,13 +38,12 @@ export type { DraftWriter } from '../application/ports/out/project-item/manage-d
 export { changeProjectLifecycle, changeProjectVisibility } from '../domain/project/project.ts'
 export {
   reviseDraft,
-  retainedItem,
+  planItemEdit,
   replaysDraftCreation,
 } from '../domain/project-item/project-item.ts'
 export {
   mayDefineProjectField,
   replaysFieldCreation,
-  replaceFieldValue,
 } from '../domain/project-field/project-field.ts'
 export {
   planProjectView,

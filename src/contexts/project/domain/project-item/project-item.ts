@@ -1,5 +1,9 @@
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
-import { initialFieldValues, validFieldValue } from '../project-field/project-field.ts'
+import {
+  initialFieldValues,
+  replaceFieldValue,
+  validFieldValue,
+} from '../project-field/project-field.ts'
 import type { ProjectFieldDefinition, ProjectFieldValue } from '../project-field/project-field.ts'
 import type { TaskMoveIntent } from '../task/task.ts'
 
@@ -108,7 +112,14 @@ export function itemDone(status: ProjectFieldDefinition | undefined, item: Store
 export function retainedItem(
   item: StoredProjectItem | undefined,
 ): item is StoredProjectItem & { deleted?: never } {
-  return !!item && !(item.kind === 'draft' && item.deleted)
+  switch (item?.kind) {
+    case 'draft':
+      return !item.deleted
+    case 'issue':
+      return !!item.issueId
+    default:
+      return false
+  }
 }
 
 /** A creation receipt remains bound to the original title after editing or promotion.
@@ -120,4 +131,27 @@ export function replaysDraftCreation(
   item: StoredProjectItem | undefined,
 ) {
   return recordedTitle === title && retainedItem(item)
+}
+
+/** An Issue-backed Item requires current source access even when the field write is a replay. */
+export function planItemEdit(
+  item: StoredProjectItem | undefined,
+  edit:
+    | { archived: boolean }
+    | {
+        field: ProjectFieldDefinition | undefined
+        fieldId: string
+        value: ProjectFieldValue['value']
+        expectedVersion: number
+      },
+) {
+  if (!retainedItem(item)) return
+  const issueId = item.kind === 'draft' ? undefined : item.issueId
+  if ('archived' in edit) return { issueId, patch: { archived: edit.archived } }
+  const { field } = edit
+  if (!field || field.id !== edit.fieldId || field.retired || !validFieldValue(field, edit.value))
+    return
+  const previous = item.fieldValues ?? []
+  const fieldValues = replaceFieldValue(previous, edit)
+  if (fieldValues) return { issueId, patch: fieldValues === previous ? undefined : { fieldValues } }
 }

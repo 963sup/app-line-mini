@@ -237,6 +237,7 @@ export function generateIterationOptions(
 /** A retired field ID stays reserved even when its former name is reused. */
 export function replaysFieldCreation(existing: ProjectFieldDefinition, field: ProjectField) {
   return (
+    existing.id === field.id &&
     !existing.retired &&
     (existing.version ?? 0) <= 1 &&
     existing.name === field.name &&

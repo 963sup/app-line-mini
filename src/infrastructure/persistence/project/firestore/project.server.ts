@@ -1,6 +1,6 @@
 import { issueGraphLimits } from '../../../../contexts/repository/contracts/index.ts'
 import { FieldPath } from 'firebase-admin/firestore'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { DocumentSnapshot, Firestore, Transaction } from 'firebase-admin/firestore'
 import {
   queryDocumentPages,
   queryDocuments,
@@ -23,14 +23,12 @@ import {
   defaultStatusField,
   initialFieldValues,
   mayDefineProjectField,
+  planItemEdit,
   planProjectView,
-  replaceFieldValue,
   replaysDraftCreation,
   replaysFieldCreation,
-  retainedItem,
   reviseDraft,
   sharesProjectOwner,
-  validFieldValue,
   validProjectField,
   viewUsesField,
 } from '../../../../contexts/project/contracts/persistence.ts'
@@ -97,6 +95,16 @@ type ProjectDocument = Pick<ProjectListEntry, 'number' | 'title' | 'visibility' 
 }
 type Scope = { ownerId: string; ownerVersion: number | null }
 
+/** A field definition cannot be reused under another document key. */
+function storedField(doc: DocumentSnapshot) {
+  const field = doc.data() as ProjectFieldDefinition | undefined
+  return field?.id === doc.id ? field : undefined
+}
+
+function fieldRows(docs: ReadonlyArray<DocumentSnapshot>) {
+  return docs.map(storedField).filter((field) => field !== undefined)
+}
+
 /** Read the Project owner and incarnation in the binding operation's attempt. */
 export async function readProjectBindingScope(scope: TransactionScope, id: string) {
   const { db, transaction } = firestoreTransaction(scope)
@@ -131,12 +139,12 @@ export function projectDeadlineSource(scope: TransactionScope, projectId: string
         project: snapshot.data() as ProjectDocument | undefined,
         created: time && { seconds: time.seconds, nanoseconds: time.nanoseconds },
         item: item.data() as ProjectItemDocument | undefined,
-        field: field.data() as ProjectFieldDefinition | undefined,
+        field: storedField(field),
       }
     },
     async status() {
       const doc = await transaction.get(project.collection('fields').doc('status'))
-      return doc.data() as ProjectFieldDefinition | undefined
+      return storedField(doc)
     },
   }
 }
@@ -157,8 +165,8 @@ export function projectTaskDestination(scope: TransactionScope) {
       ).data() as ProjectItemDocument | undefined
     },
     async fields(projectId: string) {
-      return (await queryDocuments(transaction, projects.doc(projectId).collection('fields'))).map(
-        (doc) => doc.data() as ProjectFieldDefinition,
+      return fieldRows(
+        await queryDocuments(transaction, projects.doc(projectId).collection('fields')),
       )
     },
     create(
@@ -191,6 +199,21 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
   const receipts = db.collection('projectCreationReceipts')
   const numbers = db.collection('projectNumbers')
   const links = projectRepositoryLinks(db)
+
+  async function commitItemEdit(
+    transaction: Transaction,
+    scope: TransactionScope,
+    subject: string,
+    snapshot: DocumentSnapshot,
+    edit: Parameters<typeof planItemEdit>[1],
+  ) {
+    const plan = planItemEdit(snapshot.data() as ProjectItemDocument | undefined, edit)
+    if (!plan) return false
+    if (plan.issueId !== undefined && !(await readVisibleIssueSource(scope, plan.issueId, subject)))
+      return false
+    if (plan.patch) transaction.update(snapshot.ref, plan.patch)
+    return true
+  }
 
   function change<T>(
     ownerId: string,
@@ -309,12 +332,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               queryDocuments(transaction, doc.ref.collection('fields')),
               queryDocuments(transaction, links.where('projectId', '==', doc.id)),
             ])
-            const fields = fieldDocs.flatMap((field) => {
-              const {
-                retired,
-                retiredOptionIds: _retiredOptions,
-                ...definition
-              } = field.data() as ProjectFieldDefinition
+            const fields = fieldRows(fieldDocs).flatMap((field) => {
+              const { retired, retiredOptionIds: _retiredOptions, ...definition } = field
               return retired ? [] : [definition]
             })
             const views: Array<ProjectViewSummary> = viewDocs.flatMap((view) => {
@@ -427,9 +446,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               return replaysDraftCreation(current.get('title'), title, item)
             }
             const fieldValues = initialFieldValues(
-              (await queryDocuments(transaction, project.collection('fields'))).map(
-                (doc) => doc.data() as ProjectFieldDefinition,
-              ),
+              fieldRows(await queryDocuments(transaction, project.collection('fields'))),
             )
             transaction.create(reference, {
               kind: 'draft',
@@ -528,9 +545,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
             }
             if (command.action === 'update' || command.action === 'delete') {
               const reference = fields.doc(command.fieldId)
-              const current = (await transaction.get(reference)).data() as
-                | ProjectFieldDefinition
-                | undefined
+              const current = storedField(await transaction.get(reference))
               if (!current) return false
               const next = changeFieldDefinition(current, command)
               if (!next) return false
@@ -553,25 +568,12 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               fields.doc(command.fieldId),
               itemRef,
             ])
-            const field = fieldSnapshot.data() as ProjectFieldDefinition | undefined
-            const item = itemSnapshot.data() as ProjectItemDocument | undefined
-            if (
-              !field ||
-              field.retired ||
-              !retainedItem(item) ||
-              !validFieldValue(field, command.value)
-            )
-              return false
-            if (
-              item.kind === 'issue' &&
-              !(await readVisibleIssueSource(atomic, item.issueId, subject))
-            )
-              return false
-            const values = item.fieldValues ?? []
-            const fieldValues = replaceFieldValue(values, command)
-            if (!fieldValues) return false
-            if (fieldValues !== values) transaction.update(itemRef, { fieldValues })
-            return true
+            return commitItemEdit(transaction, atomic, subject, itemSnapshot, {
+              field: storedField(fieldSnapshot),
+              fieldId: command.fieldId,
+              value: command.value,
+              expectedVersion: command.expectedVersion,
+            })
           },
         )
     },
@@ -593,7 +595,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               const doc = await transaction.get(
                 projects.doc(command.projectId).collection('fields').doc(id),
               )
-              const field = doc.data() as ProjectFieldDefinition | undefined
+              const field = storedField(doc)
               if (!field || field.retired || !kinds.includes(field.kind)) return false
             }
             if (plan.action === 'create') transaction.create(reference, plan.data)
@@ -610,15 +612,9 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
           scope.ownerVersion ?? undefined,
           async (transaction, atomic) => {
             const reference = projects.doc(projectId).collection('items').doc(itemId)
-            const item = (await transaction.get(reference)).data() as
-              | ProjectItemDocument
-              | undefined
-            if (!retainedItem(item)) return false
-            if (item.kind === 'issue') {
-              if (!(await readVisibleIssueSource(atomic, item.issueId, subject))) return false
-            }
-            transaction.update(reference, { archived })
-            return true
+            return commitItemEdit(transaction, atomic, subject, await transaction.get(reference), {
+              archived,
+            })
           },
         )
     },
@@ -659,9 +655,7 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
               if (typeof linked === 'string') return linked
               const item = items.doc()
               const fieldValues = initialFieldValues(
-                (await queryDocuments(transaction, project.collection('fields'))).map(
-                  (doc) => doc.data() as ProjectFieldDefinition,
-                ),
+                fieldRows(await queryDocuments(transaction, project.collection('fields'))),
               )
               transaction.create(item, {
                 kind: 'issue',
