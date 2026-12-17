@@ -14,7 +14,7 @@ flowchart TD
 
 | 位置                                                                                                                                                                 | 責任                                                                         |
 | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| [architecture.ts](architecture.ts)                                                                                                                                   | AST 語意、公開宣告、平台與交易邊界及 dependency-cruiser 圖譜驗收             |
+| [architecture.ts](architecture.ts)                                                                                                                                   | AST、公開宣告、Bootstrap 交易型別、平台邊界及 dependency-cruiser 圖譜        |
 | [module-graph.ts](module-graph.ts)                                                                                                                                   | AST 匯入語法、傳遞載入與 Context 聚合檢查                                    |
 | [context-boundaries.ts](context-boundaries.ts)                                                                                                                       | 領域索引、總圖與轉正範例的匯入依據、完整跨域圖、模組目錄、集合所有權與查詢鍵 |
 | [instruction-chain.ts](instruction-chain.ts)                                                                                                                         | AGENTS 指令鏈、引用及容量                                                    |

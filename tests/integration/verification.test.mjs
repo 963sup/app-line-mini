@@ -26,6 +26,13 @@ void test('兩個入口共用授權與意圖，架構和回歸驗收可獨立執
     writeFileSync(join(cwd, path), text)
   }
   save('package.json', JSON.stringify({ type: 'module' }))
+  save(
+    'tsconfig.json',
+    JSON.stringify({
+      compilerOptions: { module: 'NodeNext', noEmit: true, allowImportingTsExtensions: true },
+      include: ['src'],
+    }),
+  )
   // TypeScript fixture executes directly in Node 24. Each entrance supplies the same trusted actor shape.
   const tsPath = 'src/contexts/example/application/commands/sample/apply.ts'
   save(

@@ -10,6 +10,8 @@
 
 Firestore 原生交易只允許在 [共用執行器](../../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts) 開啟。AST 核對 SDK 接收者、具名別名與命名空間引用，禁止 Bootstrap 直接開交易或建立交易範圍。 Bootstrap 亦不得直接讀寫集合、文件或經既有文件引用執行原生交易讀寫，即使無法解析集合路徑；具名 Admin Provider 的 ReturnType（包括型別匯入）及交易範圍的字面成員／解構鍵（含計算式字串常值）仍識別為原生接收者。
 
+Bootstrap 全目錄另用鎖定版 TypeScript Native 的型別檢查器追蹤交易符號和回呼參數。即使經別名、轉匯出或上下文推斷，接線也不能取得原生交易。動態產生或擦除型別的 JavaScript 仍需檢視實際呼叫端及交易測試。
+
 既有窄範圍例外包含 Workspace Shell 的 `QueryClient`／`QueryClientProvider` 匯入、Rich Menu `grid.ts` 的 Bot SDK 型別，以及 LIFF 初始化、Mini App 驗證與 Session 的 Firebase 本機模式動態 Mock。Project／Repository 父 Layout 的具名公開容器 Loader RPC 由 dependency-cruiser 驗證精確來源與目標，Loader 是否只讀仍須沿呼叫端核對。Workflow 即使經合法 Feature 入口取得能力，也須核對局部查詢與異動是否由 Feature 持有。[檢查實作](../../../tests/architecture/architecture.ts)
 
 全庫圖表清冊同樣由架構入口驗收：讀取 Markdown AST 與獨立 Mermaid 圖源，核對指定路徑各一張總覽圖，拒絕缺少固定錨點、重複圖源、孤立 .mmd 及過期清冊。圖表索引治理詳見[圖表權威規則](../tooling/mermaid.md)。此檢查不替代 Mermaid 渲染、原有依賴圖邊的比對或業務用例測試。

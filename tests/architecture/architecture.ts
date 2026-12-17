@@ -15,6 +15,10 @@ import { tmpdir } from 'node:os'
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseSync } from 'vite'
+import { API, SymbolFlags } from 'typescript/sync'
+import type { Symbol as TsSymbol, Type } from 'typescript/sync'
+import type { Node } from 'typescript/ast'
+import { isCallExpression, isElementAccessExpression, isIdentifier } from 'typescript/ast/is'
 import { parseUsername } from '../../src/core/resource/namespace.ts'
 import {
   checkContextDiagram,
@@ -739,7 +743,7 @@ export function checkTransactionBoundary(source: string, calls: ReadonlyArray<Ca
   }
   // A native read/write is still a persistence operation when the reference
   // was supplied by another module and no literal collection can be recovered.
-  if (source.startsWith('bootstrap/'))
+  if (source.startsWith('bootstrap/')) {
     for (const call of calls)
       if (
         call.package === 'firebase-admin/firestore' &&
@@ -758,20 +762,6 @@ export function checkTransactionBoundary(source: string, calls: ReadonlyArray<Ca
         ].includes(call.api ?? '')
       )
         assert.fail(source + ':' + call.line + ' 集合與文件讀寫應經來源持久化 Adapter')
-  const migrated =
-    source.startsWith('bootstrap/operations/line-messaging/') ||
-    [
-      'account/line-group-bindings',
-      'repository/activity',
-      'repository/actions/human-action',
-      'repository/line-private-activity',
-      'repository/line-group-delivery',
-      'resource/human/access',
-      'content/announcement',
-      'content/file/read-file-reference',
-      'finance/expense-claim',
-    ].some((entry) => source === 'bootstrap/operations/' + entry + '.server.ts')
-  if (migrated) {
     const unwrap = calls.find(
       (call) =>
         call.api === 'firestoreTransaction' &&
@@ -780,7 +770,109 @@ export function checkTransactionBoundary(source: string, calls: ReadonlyArray<Ca
             call.package ?? '',
           )),
     )
-    if (unwrap) assert.fail(source + ':' + unwrap.line + ' 群組接線只傳遞 opaque TransactionScope')
+    if (unwrap)
+      assert.fail(source + ':' + unwrap.line + ' Bootstrap 只傳遞 opaque TransactionScope')
+  }
+}
+
+// Check declaration provenance, not local spellings. A typed callback can leak a native
+// Transaction into composition with no SDK import or unwrap call at the receiving site.
+function checkBootstrapTransactions(
+  src: string,
+  files: ReadonlyArray<string>,
+  moduleReferences: ReadonlyArray<{ destination: string; message: string }>,
+) {
+  if (!files.length) return
+  const projectConfig = resolve(src, '../tsconfig.json')
+  const config = existsSync(projectConfig)
+    ? projectConfig
+    : resolve(src, '../tsconfig.dependency-cruiser.json')
+  const api = new API()
+  try {
+    using snapshot = api.createSnapshot({ openProjects: [config] })
+    const project = snapshot.getConfiguredProject(config)
+    assert.ok(project, '無法載入 Bootstrap 的 TypeScript 專案')
+    const { program, checker } = project
+    function native(symbol: TsSymbol) {
+      return symbol.declarations.some(
+        ({ path }) =>
+          path.endsWith('/firebase-admin/firestore/transaction-scope.server.ts') ||
+          (symbol.name === 'runFirestoreTransaction' && path.endsWith('/' + transactionExecutor)) ||
+          (['Transaction', 'WriteBatch', 'runTransaction', 'batch'].includes(symbol.name) &&
+            /\/node_modules\/(?:@google-cloud\/firestore|firebase-admin|@firebase\/firestore)\//.test(
+              path,
+            )),
+      )
+    }
+    function exposed(symbol: TsSymbol) {
+      const target = symbol.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol
+      if (native(target)) return target.name
+      if (target.flags & SymbolFlags.Module) {
+        for (const member of checker.getExportsOfModule(target)) {
+          const origin =
+            member.flags & SymbolFlags.Alias ? checker.getAliasedSymbol(member) : member
+          if (native(origin)) return origin.name
+        }
+      }
+    }
+    // A wildcard re-export has no local identifier. CommonJS require() is typed as any.
+    // Inspect the module already resolved by dependency-cruiser in both cases.
+    for (const { destination, message } of moduleReferences) {
+      const symbol = checker.getSymbolOfSourceFile(destination)
+      const name = symbol && exposed(symbol)
+      if (name) assert.fail(message + ' ' + name + ' 違反 Bootstrap 只傳遞 opaque TransactionScope')
+    }
+    const seen = new Set<number>()
+    function inspect(type: Type): string | undefined {
+      if (seen.has(type.id)) return
+      seen.add(type.id)
+      if (type.isUnionType() || type.isIntersectionType()) {
+        for (const part of type.getTypes()) {
+          const match = inspect(part)
+          if (match) return match
+        }
+      }
+      const symbol = type.getSymbol()
+      if (!symbol) return
+      const origin = exposed(symbol)
+      if (origin) return origin
+      // A provider can return a renamed handle in an object passed on as a whole.
+      // Inspect values, not the internal parameters of unselected adapter methods.
+      if (symbol.name === '__object' || symbol.name === '__type') {
+        const fields = checker.getPropertiesOfType(type)
+        if (!fields.length) return
+        for (const field of checker.getTypeOfSymbol(fields)) {
+          const member = field.getSymbol()
+          if (member && native(member)) return member.name
+        }
+      }
+    }
+    for (const file of files) {
+      const source = program.getSourceFile(file)
+      assert.ok(
+        source && source.text === readFileSync(file, 'utf8'),
+        '未載入現行 Bootstrap 來源：' + file,
+      )
+      const line = sourceLines(source.text)
+      const nodes: Array<Node> = []
+      function visit(node: Node) {
+        if (isIdentifier(node) || isCallExpression(node) || isElementAccessExpression(node))
+          nodes.push(node)
+        node.forEachChild(visit)
+      }
+      visit(source)
+      // Batch by file to avoid one compiler round trip per occurrence.
+      const types = checker.getTypeAtLocation(nodes)
+      for (const [index, type] of types.entries()) {
+        const name = inspect(type)
+        if (name) {
+          const location: string = relative(src, file) + ':' + line(nodes[index].getStart(source))
+          assert.fail(location + ' ' + name + ' 違反 Bootstrap 只傳遞 opaque TransactionScope')
+        }
+      }
+    }
+  } finally {
+    api.close()
   }
 }
 
@@ -846,6 +938,7 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
   const runtimeEdges = new Map<string, Set<string>>()
   const staticEdges = new Map<string, Set<string>>()
   const restrictedBrowserImports = new Map<string, string>()
+  const bootstrapModules: Array<{ destination: string; message: string }> = []
   const domainDefinitions = new Set<string>()
   const httpEntries = new Map<string, string>()
   const apiRoutes = new Map<string, string>()
@@ -1209,6 +1302,8 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
         continue
       }
       assert.ok(production(destination), message + ' 生產程式不可匯入測試')
+      if (layer === 'bootstrap' && (ref.kind === 'require' || ref.kind === 'ExportAllDeclaration'))
+        bootstrapModules.push({ destination, message })
       const destinationName = localName(destination)
       if (firebase)
         assert.ok(
@@ -1334,6 +1429,11 @@ function verifyArchitecture(root: string, includeView: boolean, requireLayout: b
     graph.summary.violations
       .map(({ from, to, rule }) => rule.name + ': ' + from + ' → ' + to)
       .join('\n'),
+  )
+  checkBootstrapTransactions(
+    src,
+    entries.filter((file) => localName(file).startsWith('bootstrap/')),
+    bootstrapModules,
   )
   // 跨域契約核對到具名消費者，避免公開 barrel 意外授權整個 Context。
   const mappingPath = resolve(root, 'context-mapping.json')

@@ -45,7 +45,13 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
   // resolved by the same dependency rules as the production tree.
   writeFileSync(
     join(cwd, 'tsconfig.dependency-cruiser.json'),
-    JSON.stringify({ compilerOptions: { paths: { '@/*': ['./src/*'] } } }),
+    JSON.stringify({
+      compilerOptions: {
+        module: 'ESNext',
+        moduleResolution: 'Bundler',
+        paths: { '@/*': ['./src/*'] },
+      },
+    }),
   )
   save('contexts/profile/domain/notice/notice.ts', 'export type Notice = string')
   save(
@@ -170,6 +176,25 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
   save('adapters/out/messaging/send.ts', 'export const send = () => true')
   save('routes/api/handlers/inbox/decode.server.ts', "import '@/adapters/in/line/decode'")
   save('bootstrap/operations/inbox/send.server.ts', "import '@/adapters/out/messaging/send'")
+  // An adapter may use native handles internally. Its exposed callback must stay opaque.
+  save(
+    'infrastructure/persistence/inbox/store.server.ts',
+    [
+      "import type { Transaction } from 'firebase-admin/firestore'",
+      "export { firestoreTransaction as unwrap } from '@/infrastructure/index.server.ts'",
+      'export function compose(use: (scope: { brand: true }) => void) { use({ brand: true }) }',
+      'export function bundle() { return { cursor: undefined as unknown as Transaction } }',
+      'export function expose(use: (raw: Transaction) => void, tx: Transaction) { use(tx) }',
+    ].join('\n'),
+  )
+  save(
+    'bootstrap/operations/inbox/safe.server.ts',
+    [
+      "import { compose } from '@/infrastructure/persistence/inbox/store.server.ts'",
+      'const firestoreTransaction = (scope: { brand: true }) => scope.brand',
+      'compose(scope => firestoreTransaction(scope))',
+    ].join('\n'),
+  )
   const valid = check()
   assert.equal(valid.status, 0, valid.stderr)
 
@@ -203,6 +228,21 @@ void test('架構檢查拒絕私有、反向以及跨執行環境的依賴', (t)
     'export const read = () => 1',
   )
   for (const [path, source, reason] of [
+    ...[
+      "import { firestoreTransaction as local } from '@/infrastructure/index.server.ts'; const forwarded = local",
+      "import * as api from '@/infrastructure/index.server.ts'; const key = 'firestoreTransaction'; const forwarded = api[key]",
+      "export { unwrap as read } from '@/infrastructure/persistence/inbox/store.server.ts'",
+      "export * from '@/infrastructure/persistence/inbox/store.server.ts'",
+      "const unsafe = require('@/infrastructure/persistence/inbox/store.server.ts').unwrap",
+      "const { unwrap: load } = await import('@/infrastructure/persistence/inbox/store.server.ts')",
+      "import type { Transaction as Raw } from 'firebase-admin/firestore'",
+      "import { expose } from '@/infrastructure/persistence/inbox/store.server.ts'; expose(tx => void tx, undefined!)",
+      "import { bundle } from '@/infrastructure/persistence/inbox/store.server.ts'; const forwarded = bundle()",
+    ].map((entry) => [
+      'bootstrap/dependencies/inbox/indirect.server.ts',
+      entry,
+      /indirect\.server\.ts:1 .*opaque TransactionScope/,
+    ]),
     ['adapters/bridge.ts', 'export const bridge = 1', /Adapter 須明確區分/],
     ['adapters/in/line/bridge.ts', "import '@/adapters/out/messaging/send'", /adapter-in-no-out/],
     [

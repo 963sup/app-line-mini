@@ -196,10 +196,10 @@ flowchart TD
 | [共用根](../../src/routes/__root.tsx)                | 具名 Page、Layout、Feature、shadcn、樣式、語系與客戶端契約                                                                  | 僅接框架殼層，不承擔傳輸處理                                                                                                          |
 | [App](../../src/app/README.md)                       | 依[UI 職責矩陣](#職責與驗收矩陣)組合畫面。Feature 可用客戶端契約、具名 RPC、已採用的瀏覽器安全傳輸契約與 Browser Adapter    | 禁止匯入 `routes/api`、Bootstrap、特權設定或服務端實作。父路由 Loader 例外限指定查詢                                                  |
 | [RPC 與 HTTP](../../src/routes/README.md)            | Bootstrap 身分入口與具名操作、來源操作契約、必要的客戶端映射、Core、HTTP 機制與傳輸所需的具名設定或平台介面                 | 負責驗證、映射、呼叫具名操作與回應。模型服務由 Bootstrap 接入，傳輸不得直接匯入 OpenAI Adapter。不可依賴 App 或以傳輸分支定義業務政策 |
-| [Bootstrap](../../src/bootstrap/README.md)           | Context 公開用例、Port 及必要契約，Infrastructure 服務端入口、Core 與具名設定                                               | 唯一服務端組裝根。不直接讀寫集合、持有業務規則或傳遞原生資料庫物件給 Context                                                          |
+| [Bootstrap](../../src/bootstrap/README.md)           | Context 公開用例、Port 及必要契約，Infrastructure 服務端入口、Core 與具名設定                                               | 服務端只組裝。交易僅傳 TransactionScope，含回呼。不解包、讀寫資料或裁定業務權限                                                       |
 | [Contexts](../../src/contexts/README.md)             | 本域構件、Core 與逐一登記的其他 Context 公開契約                                                                            | 禁止反向依賴 App、Routes、Bootstrap、Infrastructure、環境、框架或平台 SDK                                                             |
 | [Adapters](../../src/adapters/README.md)             | 同方向模組、Core 與允許的 Context 公開契約。Routes 可使用 in，Bootstrap 可組裝兩側                                          | 禁止跨方向、直接依賴來源用例實作、Infrastructure 或平台 SDK。入站不可引用持久化契約。現行平台入口保留至各能力完成遷移                 |
-| [Infrastructure](../../src/infrastructure/README.md) | Context 公開 Port、資料與事件契約，Core、對應環境與必要的技術模組                                                           | 不匯入來源用例入口、Bootstrap、Routes 或 App。不得代替來源做業務決策                                                                  |
+| [Infrastructure](../../src/infrastructure/README.md) | Context 公開 Port、資料與事件契約，Core、對應環境與必要的技術模組                                                           | 執行器管理交易生命週期，持久化 Adapter 解包。不匯入來源用例入口、Bootstrap、Routes 或 App，不代替來源決策                             |
 | [Core](../../src/core/README.md)                     | 本層純協定。外部僅准 `resource/input.ts` 的 Valibot 純驗證                                                                  | 不承擔業務模型、平台 I/O、環境讀取或共用可變狀態                                                                                      |
 | [Environments](../../src/environments/README.md)     | 本層與必要設定工具。分開公開值、共享解析及服務端必填值                                                                      | 不建立 SDK Client 或執行業務操作                                                                                                      |
 | [shadcn](../../src/shadcn/README.md)                 | 本層與必要的 UI 套件                                                                                                        | 不依賴 App、路由、Context、平台 SDK 或業務文案                                                                                        |
@@ -441,7 +441,7 @@ Query 不寫入業務事實。命令遇到衝突時依來源契約重讀，例�
 
 全庫共用一個 [Firestore 執行器](../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts)。Bootstrap 以 `firestoreUnitOfWork(db).run` 組裝可寫命令，唯讀查詢用 `readFirestoreSnapshot`。Infrastructure 內的 Adapter、事件投遞及平台工作透過 `runFirestoreTransaction` 取得同次嘗試的交易與 Scope。跨 Firestore 與外部儲存的效果另訂完成與復原條件。
 
-群組綁定、簽到退、活動、派送及 LINE Messaging 的組裝只能轉交當次嘗試的 TransactionScope。附件寫入、固定版本查詢、摘要游標與快取、派送工作、確認後的任務、行程、公告及費用均由具名技術實作在內部取得交易。[公告收件匣](../../src/contexts/repository/application/queries/announcement/read-announcement-feed.ts)在 Repository 限制候選規模，於同一快照逐庫確認讀權，再用來源世代與版本比對個人收據。下載、模型推論及平台推送留在可重試交易外，提交前重新核對來源與版本。架構測試同時檢查匯入別名與直接呼叫。
+所有 Bootstrap 交易接線只傳遞當次嘗試的 TransactionScope。帳戶與成員資格、專案關聯、個人費用、Repository 協作及收件匣都由各自的持久化 Adapter 解包。Wiki 權限、Issue 憑證和刪庫前的保留檢查也適用於注入的回呼。延遲寫入須在原交易仍有效時執行。附件寫入、固定版本查詢、摘要游標與快取、派送工作、確認後的任務、行程、公告及費用均由具名技術實作在內部取得交易。[公告收件匣](../../src/contexts/repository/application/queries/announcement/read-announcement-feed.ts)在 Repository 限制候選規模，於同一快照逐庫確認讀權，再用來源世代與版本比對個人收據。下載、模型推論及平台推送留在可重試交易外，提交前重新核對來源與版本。[架構測試](verification/ast.md)涵蓋直接呼叫、別名、轉匯出及推斷的交易參數。
 
 #### 整合事件與可靠投遞
 

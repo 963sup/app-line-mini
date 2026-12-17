@@ -417,7 +417,7 @@ void test('通知收件匣的動態篩選與兩種排序均有部署索引', () 
       }
 })
 
-void test('群組組裝只傳遞 opaque scope，具名 Adapter 才解開原生交易', () => {
+void test('所有 Bootstrap 組裝只傳遞 opaque scope，具名 Adapter 才解開原生交易', () => {
   const path = 'bootstrap/operations/line-messaging/line-group-interaction.server.ts'
   for (const module of [
     '@/infrastructure/index.server.ts',
@@ -427,6 +427,9 @@ void test('群組組裝只傳遞 opaque scope，具名 Adapter 才解開原生�
     const calls = scanSdkCalls(parseSync('entry.ts', input), input)
     for (const entry of [
       path,
+      'bootstrap/dependencies/account/firestore/list-my-accounts.server.ts',
+      'bootstrap/operations/new-scope/another.server.ts',
+      'bootstrap/events/repository-event-bus.server.ts',
       'bootstrap/operations/line-messaging/archive-line-attachment.server.ts',
       'bootstrap/operations/line-messaging/conversation-tools.server.ts',
       'bootstrap/operations/line-messaging/conversation-digest.server.ts',
