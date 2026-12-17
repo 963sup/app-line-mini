@@ -140,9 +140,12 @@ export async function receiveRegistration(
       verified = true
     }
     const result = await ports.register(subject, { eventId, timestamp, text })
-    if (result) await reply(event.replyToken, replies[result])
-    if (result === 'created' || result === 'registered') {
-      await ports.syncMenu(subject)
+    if (!result) continue
+    try {
+      await reply(event.replyToken, replies[result])
+    } finally {
+      // An expired reply token must not prevent reconciliation after a committed registration.
+      if (result === 'created' || result === 'registered') await ports.syncMenu(subject)
     }
   }
 }

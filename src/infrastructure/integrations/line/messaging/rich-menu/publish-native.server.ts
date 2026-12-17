@@ -67,6 +67,10 @@ export async function publishNative(
     )
   }
   const current = await readAliases()
+  // The active Guest may still point to a previous generation after staging.
+  // Stop a legacy release before changing any alias or uploading a replacement.
+  if (current.has(guestMenuAlias) && !aliases.has(guestMenuAlias))
+    throw Error('已有訪客選單，請使用完整發布清單')
   const desired = new Map<string, string>()
   for (const artifact of artifacts) {
     const { alias, png } = artifact
@@ -76,6 +80,8 @@ export async function publishNative(
       desired.set(alias, id)
       continue
     }
+    if (aliases.has(guestMenuAlias) && mode === 'activate')
+      throw Error('選單版本尚未準備完成，請先核對全部別名')
     const { richMenuId } = await client.createRichMenu(menu)
     await images.setRichMenuImage(
       richMenuId,
@@ -107,12 +113,6 @@ export async function publishNative(
   } catch (error) {
     if (!(error instanceof Error && 'status' in error && error.status === 404)) throw error
   }
-  if (
-    current.has(guestMenuAlias) &&
-    !aliases.has(guestMenuAlias) &&
-    active === current.get(guestMenuAlias)
-  )
-    throw Error('訪客選單已啟用，不能以舊版發布清單覆蓋')
   if (active !== defaultId) await client.setDefaultRichMenu(defaultId)
 
   const liveDefault = (await client.getDefaultRichMenuId()).richMenuId

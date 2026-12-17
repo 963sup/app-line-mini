@@ -6,6 +6,7 @@ import {
   compileGrid,
   defaultMenuAlias,
   gridMenu,
+  guestMenuAlias,
   nativeMenus,
 } from '../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts'
 import { publishGrid } from '../src/infrastructure/integrations/line/messaging/rich-menu/publish-grid.server.ts'
@@ -242,6 +243,17 @@ void test('原生選單完成全部上傳才切換，重送沿用現有 Alias', 
   assert.equal(active, aliases.get('workspace-menu-daily'))
   assert.equal(activate.mock.callCount(), 1)
   assert.equal(uploads, menus.length + 2)
+  const onboarding = [...artifacts, { ...artifacts[0], alias: guestMenuAlias }]
+  await assert.rejects(publishNative(client, images, onboarding, guestMenuAlias), /尚未準備/)
+  await publishNative(client, images, onboarding, guestMenuAlias, 'prepare')
+  const daily = active
+  await assert.rejects(publish, /完整發布清單/)
+  assert.equal(active, daily)
+  await publishNative(client, images, onboarding, guestMenuAlias)
+  assert.equal(active, aliases.get(guestMenuAlias))
+  await publishNative(client, images, onboarding, defaultMenuAlias)
+  assert.equal(active, daily)
+  assert.equal(uploads, menus.length + 3)
   assert.deepEqual(
     removed.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0)),
     ['1', '2', 'old'],
@@ -417,9 +429,11 @@ void test('個人選單重播、解除、錯序、未確認與無關選單保護
   let active: string | undefined
   let writes = 0
   let drop = false
+  let liveDefault = 'daily'
   let enabled = false
   const request = (path: string, method = 'GET', field = 'richMenuId') =>
     Promise.try(() => {
+      if (path.endsWith('/all/richmenu')) return liveDefault
       if (path.endsWith('-guest')) return enabled ? 'guest' : undefined
       if (path.endsWith('-daily')) return 'daily'
       if (field === 'name')
@@ -438,6 +452,10 @@ void test('個人選單重播、解除、錯序、未確認與無關選單保護
   state = 'conflict'
   assert.equal(await run(), 'conflict')
   state = 'unregistered'
+  assert.equal(await run(), 'inactive')
+  assert.equal(active, 'daily')
+  assert.equal(writes, 1)
+  liveDefault = 'guest'
   assert.equal(await run(), 'confirmed')
   assert.equal(active, undefined)
   assert.equal(writes, 2)
@@ -457,5 +475,29 @@ void test('個人選單重播、解除、錯序、未確認與無關選單保護
     'confirmed',
   )
   assert.equal(writes, 4)
+  drop = false
+  const registered = () => Promise.resolve('registered' as const)
+  assert.equal(
+    await syncUserMenu(user, registered, async (path, method, field) => {
+      const result = await request(path, method, field)
+      if (method === 'POST') throw Error('lost acknowledgement')
+      return result
+    }),
+    'confirmed',
+  )
+  assert.equal(writes, 5)
+  active = undefined
+  let blocked = 0
+  await assert.rejects(
+    syncUserMenu(user, registered, (path, method, field) => {
+      if (method === 'POST') {
+        blocked++
+        return Promise.reject(429)
+      }
+      return request(path, method, field)
+    }),
+    (error: unknown) => error === 429,
+  )
+  assert.equal(blocked, 1)
   await assert.rejects(syncUserMenu('invalid', () => Promise.resolve(state), request))
 })

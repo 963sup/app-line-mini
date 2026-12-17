@@ -22,6 +22,9 @@ export async function syncUserMenu(
     const identity = await resolve()
     if (identity === 'conflict') return 'conflict'
     const registered = identity === 'registered'
+    const defaultPath = '/v2/bot/user/all/richmenu'
+    // A staged alias is not the default. Never unlink a user into an unverified fallback.
+    if (!registered && (await request(defaultPath)) !== guest) return 'inactive'
     const target = registered ? await alias(defaultMenuAlias) : undefined
     if (registered && !target) throw Error('尚未確認正式選單')
     if (current !== target) {
@@ -30,11 +33,23 @@ export async function syncUserMenu(
         if (!name || !/^workspace-native-[a-f0-9]{64}$/.test(name)) return 'unmanaged'
       }
       if ((await resolve()) !== identity) continue
-      if (target) await request(path + '/' + target, 'POST')
-      else await request(path, 'DELETE')
+      try {
+        if (target) await request(path + '/' + target, 'POST')
+        else await request(path, 'DELETE')
+      } catch (error) {
+        // A timeout can follow a committed write. Re-read before replaying anything.
+        if (typeof error === 'number' && error >= 400 && error < 500) throw error
+        if (attempt === 0) continue
+        throw error
+      }
     }
     if ((await request(path)) !== target) continue
     if (registered && (await alias(defaultMenuAlias)) !== target) continue
+    if (
+      !registered &&
+      ((await alias(guestMenuAlias)) !== guest || (await request(defaultPath)) !== guest)
+    )
+      continue
     if ((await resolve()) === identity) return 'confirmed'
   }
   return 'unconfirmed'
@@ -86,7 +101,7 @@ export async function reconcileAccountMenu(
   } catch (error) {
     console.warn(
       'LINE menu reconciliation unavailable',
-      error instanceof Error ? error.name : typeof error,
+      typeof error === 'number' ? error : error instanceof Error ? error.name : typeof error,
     )
   }
 }

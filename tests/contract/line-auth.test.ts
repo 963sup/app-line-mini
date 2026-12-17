@@ -198,16 +198,41 @@ void test('私人選單只接受有效本人事件，說明不消耗註冊草稿
     /wrong bot/,
   )
   assert.equal(log.length, 5)
+  await assert.rejects(
+    receiveRegistration(
+      { destination: 'bot', events: [{ ...message, message: { type: 'text', text: '註冊' } }] },
+      new Set(),
+      () => Promise.reject(Error('expired reply token')),
+      () => Promise.resolve(),
+      ports,
+    ),
+    /expired reply token/,
+  )
+  assert.deepEqual(log.slice(5), ['sync'])
 })
 
-void test('選單分流保留 IAM 衝突、停用及身分讀取失敗',async()=>{
- const {lineMenuAudience}=await import('../../src/contexts/iam/contracts/application.ts')
- for(const state of ['unregistered','conflict'] as const){
-  assert.equal(await lineMenuAudience('u','c',()=>Promise.resolve({state}),()=>assert.fail('no principal lookup')),state)
- }
- const binding=()=>Promise.resolve({state:'registered' as const,uid:'owner'})
- for(const uid of [undefined,'other','owner']){
-  assert.equal(await lineMenuAudience('u','c',binding,()=>Promise.resolve(uid)),uid==='owner'?'registered':'conflict')
- }
- await assert.rejects(lineMenuAudience('u','c',binding,()=>Promise.reject(Error('offline'))),/offline/)
+void test('選單分流保留 IAM 衝突、停用及身分讀取失敗', async () => {
+  const { lineMenuAudience } = await import('../../src/contexts/iam/contracts/application.ts')
+  for (const state of ['unregistered', 'conflict'] as const) {
+    assert.equal(
+      await lineMenuAudience(
+        'u',
+        'c',
+        () => Promise.resolve({ state }),
+        () => assert.fail('no principal lookup'),
+      ),
+      state,
+    )
+  }
+  const binding = () => Promise.resolve({ state: 'registered' as const, uid: 'owner' })
+  for (const uid of [undefined, 'other', 'owner']) {
+    assert.equal(
+      await lineMenuAudience('u', 'c', binding, () => Promise.resolve(uid)),
+      uid === 'owner' ? 'registered' : 'conflict',
+    )
+  }
+  await assert.rejects(
+    lineMenuAudience('u', 'c', binding, () => Promise.reject(Error('offline'))),
+    /offline/,
+  )
 })

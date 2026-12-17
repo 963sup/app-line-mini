@@ -14,10 +14,10 @@ v0.1 / 2026-12-18。對應 [PLAN.md](plan.md) 里程碑、[SPEC.md](spec.md) 驗
 - [x] RM02 保留 Registered 三頁及 alias；確認現行 18 URI 不破壞。
 - [x] RM03 調整 publisher 以獨立管理 Guest 配置，不盲目突破 native 三頁限制。
 - [x] RM04 實作或復用 per-user link/unlink/get；驗證實際連結，不只 HTTP 成功。
-- [ ] RM05 設計版本化 menu projection、重試、錯序事件修復。
+- [x] RM05 設計版本化 menu projection、重試、錯序事件修復。
 - [x] RM06 測試上傳/alias/Default 失敗、舊 menu 引用、回滾。
-- [ ] RM07 完成發布 runbook 及可觀測性；尚不改 production default。
-- [ ] RM08 驗收 AT-01~03 相關選單部分。
+- [x] RM07 完成發布 runbook 及可觀測性；尚不改 production default。
+- [x] RM08 驗收 AT-01~03 相關選單部分。
 
 ## M02：註冊與身分生命週期（FR-01、02）
 - [x] ID01 Follow/重新追蹤以已驗證外部身分查 IAM。
