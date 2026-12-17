@@ -1,6 +1,7 @@
 import { readToolValue } from '../../firestore/repository-record.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
   CalendarEntry,
   CalendarEntryStore,
@@ -9,10 +10,10 @@ import type {
 
 /** Keep the historical key for LINE records. Standalone rows must stay inaccessible. */
 export function calendarEntryStore(
-  db: Firestore,
-  transaction: Transaction,
+  attempt: TransactionScope,
   scope: ConfirmedToolLocation,
 ): CalendarEntryStore {
+  const { db, transaction } = firestoreTransaction(attempt)
   const key = stableTupleKey([scope.ownerId, scope.repositoryId, scope.id])
   const ref = db.collection('scheduleCalendarEntries').doc(key)
   return {

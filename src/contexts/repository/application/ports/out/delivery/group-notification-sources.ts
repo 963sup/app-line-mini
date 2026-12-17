@@ -3,7 +3,7 @@ import type { ResourceScope } from '../../../../../../core/resource/scope.ts'
 
 import type { GroupNotificationRepository } from '../../../../domain/delivery/group-delivery.ts'
 
-/** The delivery policy consumes capability and binding facts from Interaction. */
+/** Repository rechecks current delivery eligibility using binding and presence facts from IAM. */
 type GroupNotificationBinding = Pick<
   GroupBinding,
   | 'ownerId'

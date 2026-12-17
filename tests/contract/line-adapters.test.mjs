@@ -69,3 +69,38 @@ void test('LINE composer receives a single encoded message and picker failure do
   )
   assert.deepEqual(calls, [[{ type: 'text', text }]])
 })
+
+void test('a LINE worker must recheck the lease after pin commits, before starting the request', async () => {
+  const { createLineDeliveryProcessor } =
+    await import('../../src/adapters/out/messaging/line-delivery.server.ts')
+  for (const sendBefore of [30, Number.NaN, Number.POSITIVE_INFINITY]) {
+    let now = 1
+    const processDelivery = createLineDeliveryProcessor(assert.fail, assert.fail)
+    const outbox = {
+      claim: () =>
+        Promise.resolve({ key: 'k', attempts: 1, previouslySent: false, sendBefore, delivery: {} }),
+      pin: () => {
+        now = 30
+        return Promise.resolve('send')
+      },
+      settle: assert.fail,
+    }
+    assert.equal(await processDelivery(outbox, {}, () => now), true)
+  }
+})
+
+void test('LINE 群組問答只接受完整指令，群組回覆不帶私訊內容', async () => {
+  const { conversationCommand } = await import('../../src/adapters/in/line/group-command.ts')
+  for (const text of ['簽到', '群組摘要額外文字', '問答：  ', '問答：' + 'a'.repeat(301)])
+    assert.equal(conversationCommand(text), undefined)
+  for (const text of ['問答： 私人問題', '問答:私人問題']) {
+    const command = conversationCommand(text)
+    assert.equal(command.question, '私人問題')
+    assert.equal(command.acknowledgement(true), '回答已私訊。')
+    assert.equal(command.acknowledgement(false), '無可提供的回答。')
+  }
+  const summary = conversationCommand('群組摘要')
+  assert.equal(summary.question, undefined)
+  assert.equal(summary.acknowledgement(true), '摘要已私訊。')
+  assert.equal(summary.acknowledgement(false), '目前無法提供群組摘要。')
+})

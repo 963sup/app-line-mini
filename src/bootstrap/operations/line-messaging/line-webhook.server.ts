@@ -8,6 +8,7 @@ import { conversationEvents } from '../../../adapters/in/line/conversation-event
 import { collectConversationEvents, summarizeLineConversation } from './line-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
+import { conversationCommand } from '../../../adapters/in/line/group-command.ts'
 import { handleGroupEvents, identifyGroupCommand } from '../../../adapters/in/line/group-events.ts'
 import { identifyLineGroup, leaveLineGroup } from '../account/line-group-bindings.server.ts'
 import {
@@ -111,8 +112,8 @@ export async function handleLineWebhook(request: Request) {
           )
         },
         async message(message) {
-          const question = /^問答[：:]\s*(.{1,300})$/u.exec(message.text)?.[1]?.trim()
-          if (message.text === '群組摘要' || question) {
+          const command = conversationCommand(message.text)
+          if (command) {
             const accepted = await deliverConversationResponse(message.userId, {
               subjectFor: async (id) => (await principalForLineAccount(id))?.subject,
               read: (subject) =>
@@ -121,7 +122,7 @@ export async function handleLineWebhook(request: Request) {
                   message.destination,
                   message.groupId,
                   undefined,
-                  question,
+                  command.question,
                 ),
               deliver: async (id, summary) => {
                 const actor = await principalForLineAccount(id)
@@ -142,13 +143,7 @@ export async function handleLineWebhook(request: Request) {
               message.replyToken,
               {
                 type: 'text',
-                text: question
-                  ? accepted
-                    ? '回答已私訊。'
-                    : '無可提供的回答。'
-                  : accepted
-                    ? '摘要已私訊。'
-                    : '目前無法提供群組摘要。',
+                text: command.acknowledgement(accepted),
               },
               'conversation-summary',
             )

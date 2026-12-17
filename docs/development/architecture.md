@@ -112,6 +112,7 @@ flowchart TD
   Boot --> Inbound["Adapters · 入站"]
   Boot --> Outbound["Adapters · 出站"]
   Inbound --> CT
+  Outbound --> CT
   Inbound --> Core["Core · 純協定"]
   Boot --> Server["Infrastructure · 服務端 Adapter"]
   Boot --> Transport["Infrastructure · HTTP 機制"]
@@ -339,10 +340,10 @@ flowchart TD
 
 [設定頁](../../src/app/pages/repository/repository-settings-route.tsx)以同一份[角色分頁清單](../../src/app/layouts/repository/settings-panels.ts)產生平面導航並檢查直連目標。每個獲准的入口只出現一次，不需展開。頁面只掛載選中的功能。網址中的 `panel` 識別分頁，無法授予操作權。
 
-| 入口 | 既有 `panel` 值 | Feature 與來源責任                                                                                                                                                                        |
-| ---- | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 圍籬 | `geofence`      | [位置設定](../../src/app/features/repository/location/repository-address-settings.tsx)編輯打卡半徑，沿用已確認的中心                                                                      |
-| 地址 | `address`       | 同一個 Feature 編輯地址與座標。兩頁共用 [Repository 位置契約](../../src/contexts/repository/CONTEXT.md#repository-location)與治理版本                                                     |
+| 入口 | 既有 `panel` 值 | Feature 與來源責任                                                                                                                                                                    |
+| ---- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 圍籬 | `geofence`      | [位置設定](../../src/app/features/repository/location/repository-address-settings.tsx)編輯打卡半徑，沿用已確認的中心                                                                  |
+| 地址 | `address`       | 同一個 Feature 編輯地址與座標。兩頁共用 [Repository 位置契約](../../src/contexts/repository/CONTEXT.md#repository-location)與治理版本                                                 |
 | 群組 | `integrations`  | [群組設定](../../src/app/features/interaction/group-binding/line-group-notifications.tsx)依資源載入多筆 LINE 綁定，由 [Account](../../src/contexts/iam/CONTEXT.md#渠道綁定與交互)管理 |
 
 [位置寫入](../../src/app/features/repository/repository/write-repository.ts)與[群組綁定](../../src/routes/api/handlers/content/group-notifications.http.server.ts)分別經由 `/api/repository/manage` 和 `/api/line/group-notifications`。兩者都以 HTTP 請求跨越執行環境。頁面組合不新增跨域匯入，也不把兩個操作合併為一筆交易。
@@ -439,6 +440,8 @@ Query 不寫入業務事實。命令遇到衝突時依來源契約重讀，例�
 每個一致性邊界只選一個交易執行器。Bootstrap 負責組裝，Infrastructure 執行交易，來源各自透過 Port 存取資料。所有必要讀取先於寫入。執行器重試時重新取得事實，保留原意圖。[TransactionScope](../../src/core/transaction/scope.ts) 只在當次嘗試有效。不得巢狀開交易、跨嘗試保留交易物件，或把外部平台副作用放在可重試回呼內。
 
 全庫共用一個 [Firestore 執行器](../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts)。Bootstrap 以 `firestoreUnitOfWork(db).run` 組裝可寫命令，唯讀查詢用 `readFirestoreSnapshot`。Infrastructure 內的 Adapter、事件投遞及平台工作透過 `runFirestoreTransaction` 取得同次嘗試的交易與 Scope。跨 Firestore 與外部儲存的效果另訂完成與復原條件。
+
+群組綁定、簽到退、活動、派送及 LINE Messaging 的組裝只能轉交當次嘗試的 TransactionScope。附件寫入、固定版本查詢、摘要游標與快取、派送工作、確認後的任務、行程、公告及費用均由具名技術實作在內部取得交易。[公告收件匣](../../src/contexts/repository/application/queries/announcement/read-announcement-feed.ts)在 Repository 限制候選規模，於同一快照逐庫確認讀權，再用來源世代與版本比對個人收據。下載、模型推論及平台推送留在可重試交易外，提交前重新核對來源與版本。架構測試同時檢查匯入別名與直接呼叫。
 
 #### 整合事件與可靠投遞
 

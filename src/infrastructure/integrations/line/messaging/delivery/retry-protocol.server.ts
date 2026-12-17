@@ -31,5 +31,5 @@ export function linePushFailure(error: unknown, sending: boolean) {
   const status = error instanceof HTTPFetchError ? error.status : 0
   const accepted = sending && acceptedLineRetry(error)
   const retryable = !status || status >= 500 || status === 429 || status === 408
-  return { status, accepted, retryable }
+  return { status, accepted, retryable, unconfirmed: sending && status === 409 && !accepted }
 }

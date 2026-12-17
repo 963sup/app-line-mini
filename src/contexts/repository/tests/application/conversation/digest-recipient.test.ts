@@ -3,6 +3,7 @@ import test from 'node:test'
 import { prepareConversationOperation } from '../../../application/commands/conversation/prepare-conversation-operation.ts'
 import {
   archiveConversationAttachment,
+  authorizeAttachmentArchive,
   sameAttachmentTarget,
 } from '../../../application/commands/conversation/archive-attachment.ts'
 import type { Conversation } from '../../../domain/conversation/conversation.ts'
@@ -109,4 +110,70 @@ void test('附件發布必須維持原來源、操作者與歸屬世代，未授
     ...ports,
     authorize: () => Promise.try(() => assert.fail('external')),
   })
+})
+
+void test('封存再次查核當前授權、政策世代與原附件來源', async () => {
+  const event = {
+    kind: 'message',
+    id: 'message',
+    at: 10,
+    author: 'author',
+    text: 'receipt',
+    attachment: 'file',
+  } as const
+  const record: Conversation = {
+    policy: {
+      id: 'p',
+      resource: { kind: 'Repository', id: 'repo' },
+      subject: 'owner',
+      bindingRevision: 'b',
+      authors: ['author'],
+      startedAt: 0,
+      expiresAt: 100,
+      notice: '已授權',
+      archiveAttachmentsToFiles: true,
+    },
+    revision: 1,
+    removed: [],
+    summary: null,
+    messages: [event],
+  }
+  const ports = {
+    permitted: () => Promise.resolve(true),
+    repository: (id: string, subject: string) => {
+      assert.equal(id, 'repo')
+      assert.equal(subject, 'owner')
+      return Promise.resolve({
+        ownerId: 'org',
+        ownerGeneration: 1,
+        archived: false,
+        ownerAccess: { canManage: true },
+      })
+    },
+  }
+  assert.deepEqual(await authorizeAttachmentArchive(record, 'p', event, ports), {
+    repositoryId: 'repo',
+    ownerId: 'org',
+    subject: 'owner',
+    ownerGeneration: 1,
+  })
+  const rejected = {
+    ...ports,
+    repository: () => Promise.try(() => assert.fail('來源失效不得讀取目的庫')),
+  }
+  for (const changed of [
+    { ...record, messages: [], removed: [event.id] },
+    { ...record, messages: [{ ...event, at: 11 }] },
+    { ...record, policy: { ...record.policy, id: 'next' } },
+    { ...record, policy: { ...record.policy, authors: [] } },
+    { ...record, policy: { ...record.policy, archiveAttachmentsToFiles: false } },
+  ])
+    assert.equal(await authorizeAttachmentArchive(changed, 'p', event, rejected), undefined)
+  assert.equal(
+    await authorizeAttachmentArchive(record, 'p', event, {
+      ...rejected,
+      permitted: () => Promise.resolve(false),
+    }),
+    undefined,
+  )
 })

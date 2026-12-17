@@ -168,12 +168,14 @@ Create · 依 SDK 子型別純建構，保留 discriminator → Compose · 組�
 | 來源               | 正式接線                                                                                                                                                                                                                                                                                                                    |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `user` 個人聊天室  | [帳戶註冊](../../../bootstrap/operations/line-identity/line-account-registration.server.ts)處理「註冊」、顯示名稱與公開 ID。處理器確認來源 LINE user ID，且收件 Bot 與 API Client 相符，再交由 Account 建立或重讀已存在的 LINE 身分與帳戶。此案例用即時 reply；跨 Channel 對應 LINE user ID 時依 `AGENTS.md`確認 Provider。 |
-| `group` 群組聊天室 | [群組事件](../../../adapters/in/line/group-events.ts)處理提及 Bot 後的「查詢群組 ID」、已登記的群組指令及 Bot 離開事件。查詢由 App 解析現有 Account principal，Account 管理群組綁定與在席狀態。`/api/line/group-notifications` 的綁定或解除另經用例和 IAM 檢查。                                                                      |
+| `group` 群組聊天室 | [群組事件](../../../adapters/in/line/group-events.ts)處理提及 Bot 後的「查詢群組 ID」、已登記的群組指令及 Bot 離開事件。查詢由 App 解析現有 Account principal，Account 管理群組綁定與在席狀態。`/api/line/group-notifications` 的綁定或解除另經用例和 IAM 檢查。                                                            |
 | `room` 多人聊天室  | Webhook 解析與事件選擇可辨識此來源及指向 Bot 的文字。正式接線的群組識別、離開及綁定使用 `group`。                                                                                                                                                                                                                           |
 
 ### 命令與回覆工作
 
 一般命令／回覆工作由 [收件匣](messaging/inbox/inbox.server.ts) 寫到 `lineJobs`，以 destination 與 `webhookEventId` 去重。Node [worker 入口](../../../bootstrap/operations/line-messaging/line-worker-entry.server.ts) 分開執行 command、reply 與 outbox。命令工作依來源、事件與操作找回登記處理器，回覆工作沿原 reply token 執行；目前正式 Webhook 僅登記上述個人即時項目與明確的群組處理器。[LINE 收件事件](https://developers.line.biz/en/docs/messaging-api/receiving-messages/) · [LINE 群組與多人聊天室](https://developers.line.biz/en/docs/messaging-api/group-chats/)
+
+[推送工作](../../../adapters/out/messaging/line-delivery.server.ts)協調領取、來源重驗、請求指紋與回執。[Outbox](messaging/delivery/outbox.server.ts)在儲存交易中核對租約，提交後由工作端再次核對派送期限。[協定傳送](messaging/delivery/push.server.ts)只使用已固定的要求與鍵。即時推送不得領取背景工作或改寫不相符的回執。回覆使用原 Token，過期後釋放，已有嘗試且無受理證明時記為未確認。
 
 ### IssueClosed 群組通知
 

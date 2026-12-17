@@ -6,18 +6,17 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { ownerGenerationPage } from '../../firestore/owner-generation-page.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {
   ExpenseClaim,
   ExpenseClaimStore,
 } from '../../../../contexts/resource/contracts/persistence.ts'
 
 export function expenseClaimStore(
-  db: Firestore,
-  tx: Transaction,
+  attempt: TransactionScope,
   { ownerId, repositoryId, id }: { ownerId: string; repositoryId: string; id: string },
   ownerGeneration: number,
 ): ExpenseClaimStore {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
   const key = stableTupleKey([ownerId, repositoryId, id])
   const reference = db.collection('financeExpenseClaims').doc(key)
   return {
@@ -39,11 +38,11 @@ export function expenseClaimStore(
 }
 
 export async function listExpenseClaims(
-  db: Firestore,
-  tx: Transaction,
+  attempt: TransactionScope,
   scope: { ownerId: string; repositoryId: string; ownerGeneration: number },
   cursor?: string,
 ) {
+  const { db, transaction: tx } = firestoreTransaction(attempt)
   const page = await ownerGenerationPage(
     tx,
     db.collection('financeExpenseClaims'),

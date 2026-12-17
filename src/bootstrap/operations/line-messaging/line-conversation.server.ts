@@ -7,6 +7,7 @@ import { principalForLineAccount } from '../account/principal.server.ts'
 import { randomUUID } from 'node:crypto'
 import {
   authorizeAttachmentArchive,
+  authorizedConversation,
   collectAuthorizedBatch,
   commitConversationSummary,
   continueConversationOperation,
@@ -118,22 +119,19 @@ function conversationSourceStore(
   policyId: string,
   db: ReturnType<typeof adminFirestore>,
 ): ConversationSourceStore {
+  const current = async (scope: TransactionScope) => {
+    const store = scopedConversation(scope, destination, groupId)
+    const record = await authorizedConversation(await store.read(), { policyId }, (candidate) =>
+      conversationPermitted(scope, groupId, candidate),
+    )
+    return { record, save: store.save }
+  }
   return {
-    read: () =>
-      readFirestoreSnapshot(db, async (scope) => {
-        const store = scopedConversation(scope, destination, groupId)
-
-        const record = await store.read()
-        if (record?.policy.id === policyId && (await conversationPermitted(scope, groupId, record)))
-          return record
-      }),
+    read: () => readFirestoreSnapshot(db, async (scope) => (await current(scope)).record),
     write: (apply) =>
       firestoreUnitOfWork(db).run(async (scope) => {
-        const store = scopedConversation(scope, destination, groupId)
-
-        const record = await store.read()
-        if (record?.policy.id === policyId && (await conversationPermitted(scope, groupId, record)))
-          return apply(record, (next) => store.save(next))
+        const { record, save } = await current(scope)
+        if (record) return apply(record, save)
       }),
   }
 }
@@ -283,17 +281,13 @@ async function conversationRows<T>(
     const batches = await Promise.all(
       locations.map((location) =>
         readFirestoreSnapshot(db, async (scope) => {
-          const record = await scopedConversation(
-            scope,
-            location.destination,
-            location.groupId,
-          ).read()
-          if (
-            !record ||
-            record.policy.subject !== subject ||
-            !(await conversationPermitted(scope, location.groupId, record))
+          const store = scopedConversation(scope, location.destination, location.groupId)
+          const record = await authorizedConversation(
+            await store.read(),
+            { subject },
+            (candidate) => conversationPermitted(scope, location.groupId, candidate),
           )
-            return []
+          if (!record) return []
           const tools =
             state === 'managed' ? await readConversationToolRows(scope, subject, record) : undefined
           return project(record, location, tools)

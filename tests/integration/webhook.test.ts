@@ -645,3 +645,71 @@ void test('reply replay cannot turn earlier unconfirmed acceptance into a defini
   assert.equal(await queue.claim(Date.now(), never), undefined)
   assert.equal((await db.doc('lineJobs/' + never).get()).get('state'), 'expired')
 })
+
+void test('a full page of expired replies is progress and does not hide the next valid reply', async (t) => {
+  const inbox = openInbox(firestoreTest(t))
+  const batch = (n: number) => ({
+    destination: 'channel',
+    ignored: 0,
+    jobs: Array.from({ length: n }, (_, i) => ({
+      eventId: n + '-' + i,
+      token: 'token-' + n,
+      message: { type: 'text' as const, text: 'test' },
+    })),
+  })
+  await inbox.accept(batch(20), 0)
+  await inbox.accept(batch(1), 60_000)
+  const sent: Array<string> = []
+  const step = () =>
+    processReply(
+      inbox,
+      (token) =>
+        Promise.try(() => {
+          sent.push(token)
+        }),
+      undefined,
+      () => 60_000,
+    )
+  assert.equal(await step(), true)
+  assert.deepEqual(sent, [])
+  assert.equal(await step(), true)
+  assert.deepEqual(sent, ['token-1'])
+  assert.equal(await step(), false)
+})
+
+void test('reply claim refreshes the token deadline after reading and before calling LINE', async (t) => {
+  const db = firestoreTest(t)
+  const inbox = openInbox(db)
+  await inbox.accept(
+    {
+      destination: 'bot',
+      ignored: 0,
+      jobs: [{ eventId: 'delayed', token: 't', message: { type: 'text', text: 'test' } }],
+    },
+    0,
+  )
+  const [doc] = (await db.collection('lineJobs').get()).docs
+  let now = 54_999
+  const delayed = {
+    ...inbox,
+    async claim(...args: Parameters<typeof inbox.claim>) {
+      const job = await inbox.claim(...args)
+      now = 55_000
+      return job
+    },
+  }
+  let sends = 0
+  await processReply(
+    delayed,
+    () =>
+      Promise.try(() => {
+        sends++
+      }),
+    doc.id,
+    () => now,
+  )
+  assert.equal(sends, 0)
+  assert.equal((await doc.ref.get()).get('state'), 'expired')
+  assert.equal(await inbox.claim(65_000, doc.id), undefined)
+  assert.equal((await doc.ref.get()).get('token'), null)
+})

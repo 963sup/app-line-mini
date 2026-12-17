@@ -190,13 +190,18 @@ void test('Bootstrap 不可直接讀寫來源集合，包含 ReturnType 的 Admi
     )
   }
 
-  // Selecting handles and passing them to a named Adapter stays legal.
+  // Even forwarding an unwrapped handle violates the migrated entry's scope boundary.
   const composed = [
     "import { firestoreTransaction as unwrap } from '@/infrastructure/index.server.ts'",
     'function compose(scope, load) { const { db, transaction } = unwrap(scope); return load(db, transaction) }',
     "function unrelated(db) { return db.collection('local').get() }",
   ].join('\n')
-  checkTransactionBoundary(path, scanSdkCalls(parseSync('compose.ts', composed), composed))
+  const forwarded = scanSdkCalls(parseSync('compose.ts', composed), composed)
+  assert.throws(() => checkTransactionBoundary(path, forwarded), /opaque TransactionScope/)
+  checkTransactionBoundary(
+    'infrastructure/persistence/repository/firestore/activity.server.ts',
+    forwarded,
+  )
 })
 
 void test('Bootstrap 不可直接開原生交易或重建交易範圍，別名與轉匯出亦受限', () => {
@@ -420,7 +425,20 @@ void test('群組組裝只傳遞 opaque scope，具名 Adapter 才解開原生�
   ]) {
     const input = "import { firestoreTransaction as handles } from '" + module + "'; handles(scope)"
     const calls = scanSdkCalls(parseSync('entry.ts', input), input)
-    assert.throws(() => checkTransactionBoundary(path, calls), /opaque TransactionScope/)
+    for (const entry of [
+      path,
+      'bootstrap/operations/line-messaging/archive-line-attachment.server.ts',
+      'bootstrap/operations/line-messaging/conversation-tools.server.ts',
+      'bootstrap/operations/line-messaging/conversation-digest.server.ts',
+      'bootstrap/operations/repository/activity.server.ts',
+      'bootstrap/operations/repository/actions/human-action.server.ts',
+      'bootstrap/operations/repository/line-private-activity.server.ts',
+      'bootstrap/operations/resource/human/access.server.ts',
+      'bootstrap/operations/finance/expense-claim.server.ts',
+      'bootstrap/operations/content/announcement.server.ts',
+      'bootstrap/operations/content/file/read-file-reference.server.ts',
+    ])
+      assert.throws(() => checkTransactionBoundary(entry, calls), /opaque TransactionScope/)
     checkTransactionBoundary(
       'infrastructure/persistence/iam/firestore/line-group-bindings.server.ts',
       calls,

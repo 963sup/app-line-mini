@@ -1,5 +1,20 @@
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { FileRevision } from '../../../../contexts/resource/contracts/persistence.ts'
+
+/** Resolve immutable evidence in the same snapshot as the caller's source authorization. */
+export async function contentFileRevisionExists(
+  scope: TransactionScope,
+  repositoryId: string,
+  fileId: string,
+  revisionId: string,
+): Promise<boolean> {
+  const { db, transaction } = firestoreTransaction(scope)
+  return Boolean(
+    await contentFileReferences(db).pinnedRevision(transaction, repositoryId, fileId, revisionId),
+  )
+}
 
 /** Revision documents take their ID from the Firestore key. */
 export type Revision = Omit<FileRevision, 'id'> & { repositoryId: string }

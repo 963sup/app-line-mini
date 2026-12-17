@@ -1,10 +1,6 @@
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
-import {
-  firestoreTransaction,
-  firestoreUnitOfWork,
-  readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
-import { createHash } from 'node:crypto'
+import { firestoreUnitOfWork, readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
+import { stableTupleKey } from '../../../infrastructure/persistence/firestore/stable-tuple-key.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import {
   archiveConversationAttachment,
@@ -38,17 +34,13 @@ export function archiveLineAttachment(
         () => stageRepositoryFile(target.repositoryId, new File([new Uint8Array(bytes)], name)),
         (file) =>
           firestoreUnitOfWork(db).run(async (scope) => {
-            const { transaction: tx } = firestoreTransaction(scope)
-
             const current = await authorize(scope)
             if (!sameAttachmentTarget(target, current)) return
-            const requestId = createHash('sha256')
-              .update(JSON.stringify([...source, event.id]))
-              .digest('hex')
+            const requestId = stableTupleKey([...source, event.id])
             return writeFile(
               { action: 'create', requestId, title: name, file },
               true,
-              firestoreFiles(db).writer({ ...target, ownerVersion: null }, tx),
+              firestoreFiles(db).writer({ ...target, ownerVersion: null }, scope),
             )
           }),
         discardObject,

@@ -10,11 +10,7 @@ import { conversationDigestPush } from '../../../infrastructure/integrations/lin
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { SummaryProvider } from '../../../contexts/repository/contracts/index.ts'
-import {
-  firestoreTransaction,
-  firestoreUnitOfWork,
-  readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork, readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
 import { deliveryOutbox } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import type {
   Delivery,
@@ -22,8 +18,8 @@ import type {
 } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import { summarizeWithOpenAI } from '../../../infrastructure/integrations/openai/conversation-summary.server.ts'
 import {
-  conversations,
   dueDigestLocations,
+  scopedConversation,
 } from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
 import type { InterfaceLocale } from '../../../contexts/iam/contracts/index.ts'
@@ -36,11 +32,9 @@ export async function enqueueConversationDigests(db: Firestore, clock = Date.now
     clock(),
     (cutoff, limit) => dueDigestLocations(db, cutoff, limit),
     (location, cutoff) => {
-      const store = conversations(db, location.destination, location.groupId)
       return firestoreUnitOfWork(db).run(async (scope) => {
-        const { transaction: tx } = firestoreTransaction(scope)
-
-        const record = await store.read(tx)
+        const store = scopedConversation(scope, location.destination, location.groupId)
+        const record = await store.read()
         const now = clock()
         let locale: InterfaceLocale = 'zh-TW'
         return commitDigestPeriod(record, cutoff, now, {
@@ -51,16 +45,16 @@ export async function enqueueConversationDigests(db: Firestore, clock = Date.now
                 (await readFirestoreInterfaceLocale(current.policy.subject, scope)) ?? 'zh-TW'
             return permitted
           },
-          remove: () => store.remove(tx),
+          remove: store.remove,
           enqueue: (period, expiresAt, state) =>
             deliveryOutbox(db).addDigest(
-              tx,
+              scope,
               { ...location, ...period, locale },
               expiresAt,
               now,
               state,
             ),
-          advance: (nextAt) => store.advanceDigest(tx, nextAt),
+          advance: store.advanceDigest,
         })
       })
     },
@@ -74,10 +68,11 @@ export async function resolveConversationDigest(
   clock = Date.now,
   provide: SummaryProvider = summarizeWithOpenAI,
 ): Promise<Delivery | undefined> {
-  const store = conversations(db, job.destination, job.groupId)
-  const read = async (scope: TransactionScope) => {
-    const { transaction: tx } = firestoreTransaction(scope)
-    const record = await store.read(tx)
+  const read = async (
+    scope: TransactionScope,
+    store = scopedConversation(scope, job.destination, job.groupId),
+  ) => {
+    const record = await store.read()
     const now = clock()
     return authorizedDigest(record, job, now, (current) =>
       conversationPermitted(scope, job.groupId, current, now),
@@ -89,9 +84,8 @@ export async function resolveConversationDigest(
     provide,
     commit: (prepared, recipientSubject, content) =>
       firestoreUnitOfWork(db).run(async (scope) => {
-        const { transaction: tx } = firestoreTransaction(scope)
-
-        const current = await read(scope)
+        const store = scopedConversation(scope, job.destination, job.groupId)
+        const current = await read(scope, store)
         if (!current) return
         const rows = await readConversationToolRows(
           scope,
@@ -104,7 +98,7 @@ export async function resolveConversationDigest(
           recipientSubject,
           job.slot,
           content.summary,
-          (entry) => store.cacheDigest(tx, entry),
+          store.cacheDigest,
           rows,
         )
         if (result)

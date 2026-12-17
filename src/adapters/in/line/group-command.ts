@@ -11,3 +11,16 @@ export function resolveLineCommand(text: string): GroupCheckInIntent | undefined
       return { capability: 'check-in-out', action: 'check-out', target }
   }
 }
+
+/** Interpret only a signed, mention-filtered group message. Never return private content to the group. */
+export function conversationCommand(text: string) {
+  const question = /^問答[：:]\s*(.{1,300})$/u.exec(text)?.[1]?.trim()
+  if (text !== '群組摘要' && !question) return
+  return {
+    question,
+    acknowledgement(accepted: boolean) {
+      if (question) return accepted ? '回答已私訊。' : '無可提供的回答。'
+      return accepted ? '摘要已私訊。' : '目前無法提供群組摘要。'
+    },
+  }
+}

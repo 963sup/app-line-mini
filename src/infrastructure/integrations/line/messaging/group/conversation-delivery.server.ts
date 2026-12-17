@@ -51,8 +51,7 @@ export async function deliverConversationSummary(
   } catch (error) {
     if (!acceptedLineRetry(error)) throw error
   }
-  await outbox.acceptInline(key)
-  return true
+  return outbox.acceptInline(key, delivery)
 }
 
 /** 每日私訊分開列出附來源的 AI 整理與已確認事項，並保留完整段落。 */

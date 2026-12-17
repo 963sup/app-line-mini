@@ -151,6 +151,9 @@ export function scopedConversation(scope: TransactionScope, destination: string,
   return {
     read: () => store.read(transaction),
     save: (record: Conversation) => store.save(transaction, record),
+    advanceDigest: (nextAt: number) => store.advanceDigest(transaction, nextAt),
+    cacheDigest: (entry: Parameters<typeof store.cacheDigest>[1]) =>
+      store.cacheDigest(transaction, entry),
     remove: () => store.remove(transaction),
     revoke: (id: string, actor: string) => store.revoke(transaction, id, actor),
   }

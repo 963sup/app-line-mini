@@ -1,6 +1,7 @@
 import { readToolValue } from '../../firestore/repository-record.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
   ConfirmedToolLocation,
   RestrictedAnnouncement,
@@ -8,10 +9,10 @@ import type {
 } from '../../../../contexts/repository/contracts/persistence.ts'
 
 export function restrictedAnnouncementStore(
-  db: Firestore,
-  transaction: Transaction,
+  attempt: TransactionScope,
   scope: ConfirmedToolLocation,
 ): RestrictedAnnouncementStore {
+  const { db, transaction } = firestoreTransaction(attempt)
   const key = stableTupleKey([
     'restricted-announcement',
     scope.ownerId,

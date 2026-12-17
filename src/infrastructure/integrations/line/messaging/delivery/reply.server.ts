@@ -13,14 +13,21 @@ export async function processReply(
   inbox: ReturnType<typeof openInbox>,
   reply: (token: string, message: messagingApi.Message) => Promise<void>,
   id?: string,
+  clock = Date.now,
 ) {
-  const job = await inbox.claim(Date.now(), id)
-  if (!job) return false
+  const job = await inbox.claim(clock, id)
+  if (job === undefined) return false
+  if (job === null) return true
+  if (clock() >= job.sendBefore) {
+    // If only the token expired, release it now. Expired workers cannot settle another claim.
+    await inbox.finish(job, job.previouslyAttempted ? 'unconfirmed' : 'expired', clock)
+    return true
+  }
   try {
     await reply(job.token, job.message)
   } catch (error) {
     if (error instanceof HTTPFetchError && error.status === 400)
-      await inbox.finish(job, job.previouslyAttempted ? 'unconfirmed' : 'rejected')
+      await inbox.finish(job, job.previouslyAttempted ? 'unconfirmed' : 'rejected', clock)
     console.warn(
       'LINE reply failed',
       job.id,
@@ -28,6 +35,6 @@ export async function processReply(
     )
     return true
   }
-  await inbox.finish(job, 'sent')
+  await inbox.finish(job, 'sent', clock)
   return true
 }

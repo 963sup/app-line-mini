@@ -20,6 +20,7 @@ flowchart LR
 ## 已接線的入口
 
 - [LINE 接收器](in/line/receive.server.ts) 由[組裝根](../bootstrap/operations/line-messaging/receive.server.ts)注入原始本文驗簽與工作選取。先記錄 Bot 離群，再接受工作。標註過濾適用於[群組命令](in/line/group-events.ts)，[對話來源](in/line/conversation-event.ts)取用已驗簽的原事件。IAM.Account 維護綁定事實，資源來源判定授權。
+- [Issue 關閉通知](out/integrations/line-issue-closure.server.ts)將 Repository 已核准的目標轉成雙語訊息與重送識別。[派送工作](out/messaging/line-delivery.server.ts)取得租約並重驗來源，固定請求後由 [LINE 傳輸](../infrastructure/integrations/line/messaging/delivery/push.server.ts)送出，依回執更新狀態。
 - [Telegram 入站](in/telegram/webhook.server.ts) 驗證密鑰及私聊身分。[回覆](out/integrations/telegram-ping.server.ts)先取得 Bot 範圍的去重收據，再送出 pong。此健康檢查不建立業務權限。
 
 逐一遷移具名操作。先核對來源契約、正式消費者和失敗案例，再同步改接、移除舊實作並更新依賴檢查。平台 SDK 與原生交易權限不隨目錄自動轉移。

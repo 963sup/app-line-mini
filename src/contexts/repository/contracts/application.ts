@@ -186,6 +186,7 @@ export {
   resolveConversationToolRows,
 } from '../application/queries/conversation/read-conversation-projections.ts'
 export {
+  authorizedConversation,
   permitsConversationPolicy,
   permitsConversationScope,
 } from '../application/queries/conversation/permits-conversation-policy.ts'

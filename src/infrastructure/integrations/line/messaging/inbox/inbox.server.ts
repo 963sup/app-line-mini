@@ -27,6 +27,27 @@ type Job = {
   replyAttempted?: boolean
 }
 type Lease = { id: string; available: number }
+const pageSize = 20
+const replyLifetime = 55_000
+
+/** One stored shape for normal webhook replies and replies staged with a group receipt. */
+function pendingReply(
+  token: string,
+  payload: messagingApi.Message,
+  received: number,
+  position: number,
+): Job {
+  return {
+    state: 'pending',
+    token,
+    payload,
+    received,
+    available: received,
+    attempts: 0,
+    replyAttempted: false,
+    position,
+  }
+}
 
 export function openInbox(db: Firestore) {
   const records = db.collection('lineJobs')
@@ -42,41 +63,46 @@ export function openInbox(db: Firestore) {
   async function withLease(
     job: Lease,
     state: Job['state'],
-    update: (transaction: Transaction, current: Job) => Partial<Job>,
+    update: (transaction: Transaction, current: Job, now: number) => Partial<Job>,
     clock: () => number,
   ) {
     const reference = records.doc(job.id)
     return runFirestoreTransaction(db, async (transaction) => {
       const current = (await transaction.get(reference)).data() as Job | undefined
+      const now = clock()
       if (
         current?.state !== state ||
         current.available !== job.available ||
-        current.available <= clock()
+        current.available <= now
       )
         return false
-      transaction.update(reference, update(transaction, current))
+      transaction.update(reference, update(transaction, current, now))
       return true
     })
   }
-  async function lease(state: 'command' | 'pending', now: number, id?: string) {
+  async function lease(state: 'command' | 'pending', time: number | (() => number), id?: string) {
+    const clock = typeof time === 'number' ? () => time : time
     return runFirestoreTransaction(db, async (transaction) => {
+      const due = clock()
       const candidates = id
         ? [await transaction.get(records.doc(id))]
         : (
             await transaction.get(
               records
                 .where('state', '==', state)
-                .where('available', '<=', now)
+                .where('available', '<=', due)
                 .orderBy('available')
                 .orderBy('received')
                 .orderBy('position')
-                .limit(20),
+                .limit(pageSize),
             )
           ).docs
+      // Each retry samples its own deadline after Firestore resolves the read.
+      const now = clock()
       for (const record of candidates) {
         const job = record.data() as Job | undefined
         if (!job || job.state !== state || job.available > now) continue
-        if (state === 'pending' && (job.received <= now - 55_000 || !job.token)) {
+        if (state === 'pending' && (job.received <= now - replyLifetime || !job.token)) {
           transaction.update(record.ref, {
             state:
               job.replyAttempted || (job.replyAttempted === undefined && job.attempts > 0)
@@ -100,7 +126,8 @@ export function openInbox(db: Firestore) {
         })
         return { ...job, id: record.id, available, attempts }
       }
-      return undefined
+      // A full expired page is progress. Let the worker request the next bounded page.
+      return candidates.length === pageSize ? null : undefined
     })
   }
 
@@ -111,8 +138,8 @@ export function openInbox(db: Firestore) {
         await withLease(
           job,
           'command',
-          () => {
-            available = clock() + 30_000
+          (_transaction, _current, now) => {
+            available = now + 30_000
             return { available }
           },
           clock,
@@ -120,8 +147,9 @@ export function openInbox(db: Firestore) {
       )
         job.available = available
     },
-    async claimCommand(now = Date.now()) {
-      const job = await lease('command', now)
+    async claimCommand(time: number | (() => number) = Date.now) {
+      const job = await lease('command', time)
+      if (job && typeof time === 'function' && job.available <= time()) return null
       return (
         job && {
           id: job.id,
@@ -137,8 +165,7 @@ export function openInbox(db: Firestore) {
       return withLease(
         job,
         'command',
-        (transaction, current) => {
-          const at = clock()
+        (transaction, current, at) => {
           const command = job.command
           if (command.kind !== 'event' && command.delivery === 'push') {
             outbox.add(
@@ -153,7 +180,7 @@ export function openInbox(db: Firestore) {
             return { state: 'done', token: null, payload: null }
           }
           if (command.delivery !== 'reply') return { state: 'done', token: null, payload: null }
-          if (!current.token || current.received <= at - 55_000)
+          if (!current.token || current.received <= at - replyLifetime)
             return { state: 'expired', token: null, payload: null }
           return {
             state: 'pending',
@@ -199,16 +226,21 @@ export function openInbox(db: Firestore) {
         const existing = await transaction.getAll(...references)
         for (const [index, job] of distinct.entries()) {
           if (existing[index].exists) continue
+          const record: Job = job.command
+            ? {
+                state: 'command',
+                token: job.token,
+                payload: job.command,
+                received: now,
+                available: now,
+                attempts: 0,
+                position: index,
+              }
+            : pendingReply(job.token, job.message, now, index)
           transaction.create(references[index], {
-            state: job.command ? 'command' : 'pending',
-            token: job.token,
-            payload: JSON.parse(JSON.stringify(job.command ?? job.message)),
-            received: now,
-            available: now,
-            attempts: 0,
-            ...(!job.command && { replyAttempted: false }),
-            position: index,
-          } satisfies Job)
+            ...record,
+            payload: JSON.parse(JSON.stringify(record.payload)),
+          })
         }
       })
     },
@@ -221,32 +253,25 @@ export function openInbox(db: Firestore) {
       now: number,
     ) {
       const ref = eventRef(destination, eventId)
-      tx.create(ref, {
-        state: 'pending',
-        token,
-        payload: message,
-        received: now,
-        available: now,
-        attempts: 0,
-        replyAttempted: false,
-        position: 0,
-      } satisfies Job)
+      tx.create(ref, pendingReply(token, message, now, 0))
       return ref.id
     },
-    async claim(now = Date.now(), id?: string) {
-      const job = await lease('pending', now, id)
+    async claim(time: number | (() => number) = Date.now, id?: string) {
+      const job = await lease('pending', time, id)
+      if (job === null) return null
       return (
         (job?.token && {
           id: job.id,
           token: job.token,
           available: job.available,
+          sendBefore: Math.min(job.available, job.received + replyLifetime),
           message: job.payload as messagingApi.Message,
           previouslyAttempted: job.replyAttempted ?? job.attempts > 1,
         }) ||
         undefined
       )
     },
-    finish(job: Lease, state: 'sent' | 'rejected' | 'unconfirmed', clock = Date.now) {
+    finish(job: Lease, state: 'sent' | 'rejected' | 'unconfirmed' | 'expired', clock = Date.now) {
       return withLease(job, 'pending', () => ({ state, token: null, payload: null }), clock)
     },
   }

@@ -715,16 +715,6 @@ const transactionExecutor =
 export function checkTransactionBoundary(source: string, calls: ReadonlyArray<Call>) {
   for (const call of calls) {
     const location = source + ':' + call.line
-    // Group settings, interaction, collection and delivery have scope-aware adapters.
-    if (
-      call.api === 'firestoreTransaction' &&
-      /^bootstrap\/operations\/(?:account\/line-group-bindings|line-messaging\/line-(?:group-interaction|group-notifications|conversation|webhook|resource-scope)|repository\/line-group-delivery)\.server\.ts$/.test(
-        source,
-      ) &&
-      (firestoreEntry.test(call.package ?? '') ||
-        /firebase-admin\/firestore\/transaction-scope\.server(?:\.ts)?$/.test(call.package ?? ''))
-    )
-      assert.fail(location + ' 群組接線只傳遞 opaque TransactionScope')
     if (call.package === 'firebase-admin/firestore' && call.api === 'runTransaction')
       assert.equal(source, transactionExecutor, location + ' 原生交易應由共用 UnitOfWork 執行')
     if (call.api === 'runFirestoreTransaction' && firestoreExecutorModule.test(call.package ?? ''))
@@ -768,6 +758,30 @@ export function checkTransactionBoundary(source: string, calls: ReadonlyArray<Ca
         ].includes(call.api ?? '')
       )
         assert.fail(source + ':' + call.line + ' 集合與文件讀寫應經來源持久化 Adapter')
+  const migrated =
+    source.startsWith('bootstrap/operations/line-messaging/') ||
+    [
+      'account/line-group-bindings',
+      'repository/activity',
+      'repository/actions/human-action',
+      'repository/line-private-activity',
+      'repository/line-group-delivery',
+      'resource/human/access',
+      'content/announcement',
+      'content/file/read-file-reference',
+      'finance/expense-claim',
+    ].some((entry) => source === 'bootstrap/operations/' + entry + '.server.ts')
+  if (migrated) {
+    const unwrap = calls.find(
+      (call) =>
+        call.api === 'firestoreTransaction' &&
+        (firestoreEntry.test(call.package ?? '') ||
+          /firebase-admin\/firestore\/transaction-scope\.server(?:\.ts)?$/.test(
+            call.package ?? '',
+          )),
+    )
+    if (unwrap) assert.fail(source + ':' + unwrap.line + ' 群組接線只傳遞 opaque TransactionScope')
+  }
 }
 
 function verifyArchitecture(root: string, includeView: boolean, requireLayout: boolean) {

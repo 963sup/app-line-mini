@@ -26,8 +26,6 @@
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [group-delivery.ts](group-delivery.ts) · [相關測試](../../../../../tests/integration/line-group-notifications.test.ts)
 
-## 施工順序
+### 撤權與取消
 
-## 待核對
-
-- [ ] 綁定失效時重驗派送資格，附操作與測試路徑。
+[排程與送前檢查](../../application/event-handlers/delivery/line-group-issue-closed.ts)共用 IAM 的有效能力窗口，並依 Repository 現況判定收件資格。排入工作不授予持續讀權。[整合案例](../../../../../tests/integration/line-group-notifications.test.ts)覆蓋離群後停止派送及重送去重。

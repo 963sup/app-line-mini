@@ -4,10 +4,8 @@ import { firestoreTransaction } from '../../../firebase-admin/firestore/transact
 import { isDeepStrictEqual } from 'node:util'
 import { createHash } from 'node:crypto'
 import type { messagingApi } from '@line/bot-sdk'
-import type { RuntimeMessagingClient } from '../runtime-client.server.ts'
 import {
   deliveryRetryKey,
-  linePushFailure,
   lineRetryKeyLifetimeMs,
   lineRetryWindowMs,
 } from './retry-protocol.server.ts'
@@ -42,6 +40,12 @@ type Dispatch = {
   state: 'pending' | 'accepted' | 'rejected' | 'expired' | 'unconfirmed' | 'inline-attempted'
 }
 
+function deliveryFingerprint(delivery: Delivery) {
+  return createHash('sha256')
+    .update(JSON.stringify([delivery.method, delivery.request]))
+    .digest('hex')
+}
+
 export function deliveryOutbox(db: Firestore) {
   const records = db.collection('lineDeliveries')
   function add(
@@ -62,12 +66,14 @@ export function deliveryOutbox(db: Firestore) {
   return {
     add,
     addDigest(
-      tx: Transaction,
+      scope: TransactionScope,
       location: DigestLocation,
       expiresAt: number,
       now: number,
       state: 'expired' | 'pending',
     ) {
+      const { db: source, transaction: tx } = firestoreTransaction(scope)
+      if (source !== db) throw Error('交易範圍與資料庫不一致')
       const key = deliveryRetryKey([
         'conversation-digest',
         location.policyId,
@@ -116,9 +122,11 @@ export function deliveryOutbox(db: Firestore) {
             continue
           }
           const attempts = job.attempts + 1
+          const firstAttempt = job.firstAttempt ?? now
+          const available = now + (job.digest ? 120_000 : 30_000)
           transaction.update(doc.ref, {
-            firstAttempt: job.firstAttempt ?? now,
-            available: now + (job.digest ? 120_000 : 30_000),
+            firstAttempt,
+            available,
             attempts,
           })
           return {
@@ -128,6 +136,7 @@ export function deliveryOutbox(db: Firestore) {
             guard: job.guard,
             attempts,
             previouslySent: !!job.fingerprint,
+            sendBefore: Math.min(available, firstAttempt + lineRetryWindowMs),
           }
         }
         return rest.length === lookahead ? null : undefined
@@ -145,12 +154,8 @@ export function deliveryOutbox(db: Firestore) {
       time: number | (() => number),
       attempts?: number,
       locale?: InterfaceLocale,
-    ) {
-      const fingerprint =
-        delivery &&
-        createHash('sha256')
-          .update(JSON.stringify([delivery.method, delivery.request]))
-          .digest('hex')
+    ): Promise<'send' | 'accepted' | 'stop'> {
+      const fingerprint = delivery && deliveryFingerprint(delivery)
       const ref = records.doc(key)
       return runFirestoreTransaction(db, async (tx) => {
         const job = (await tx.get(ref)).data() as Dispatch | undefined
@@ -160,10 +165,16 @@ export function deliveryOutbox(db: Firestore) {
           (job?.attempts !== attempts || job.state !== 'pending' || job.available <= now)
         )
           return 'stop'
+        // An inline send never owns a durable worker's lease, even with the same key.
+        if (attempts === undefined && job?.state === 'pending') return 'stop'
         if (job?.state === 'accepted') return fingerprint === job.fingerprint ? 'accepted' : 'stop'
         if (job && job.state !== 'inline-attempted' && job.state !== 'pending') return 'stop'
         // 摘要工作建立時明確寫入 null。欄位缺失時無從查證派送歷史，禁止重用 key。
-        if (job?.digest && job.fingerprint === undefined) {
+        if (
+          (job?.digest && job.fingerprint === undefined) ||
+          (job?.state === 'inline-attempted' &&
+            (!job.fingerprint || job.firstAttempt === undefined))
+        ) {
           tx.update(ref, { state: 'unconfirmed' })
           return 'stop'
         }
@@ -187,8 +198,18 @@ export function deliveryOutbox(db: Firestore) {
         return 'send'
       })
     },
-    async acceptInline(key: string) {
-      await records.doc(key).update({ state: 'accepted' })
+    /** A late response may only acknowledge the same still-pinned inline request. */
+    async acceptInline(key: string, delivery: Delivery) {
+      const fingerprint = deliveryFingerprint(delivery)
+      const ref = records.doc(key)
+      return runFirestoreTransaction(db, async (tx) => {
+        const current = (await tx.get(ref)).data() as Dispatch | undefined
+        if (current?.fingerprint !== fingerprint) return false
+        if (current.state === 'accepted') return true
+        if (current.state !== 'inline-attempted') return false
+        tx.update(ref, { state: 'accepted' })
+        return true
+      })
     },
     settle(
       key: string,
@@ -209,71 +230,6 @@ export function deliveryOutbox(db: Firestore) {
       return (await records.doc(key).get()).get('state')
     },
   }
-}
-
-export async function processDelivery(
-  outbox: ReturnType<typeof deliveryOutbox>,
-  connection:
-    | Pick<RuntimeMessagingClient, Delivery['method']>
-    | (() =>
-        | Pick<RuntimeMessagingClient, Delivery['method']>
-        | Promise<Pick<RuntimeMessagingClient, Delivery['method']>>),
-  time: number | (() => number) = Date.now,
-  maySend?: (guard: string, delivery: Delivery) => Promise<boolean>,
-  resolveDigest?: (location: DigestLocation) => Promise<Delivery | undefined>,
-) {
-  const clock = typeof time === 'number' ? () => time : time
-  const job = await outbox.claim(clock)
-  if (job === null) return true
-  if (job === undefined) return false
-  const { key, attempts } = job
-  let sending = false
-  try {
-    if (job.guard && (!maySend || !job.delivery))
-      throw new Error('LINE delivery requires an eligibility check')
-    if (job.digest && !resolveDigest) throw Error('缺少排程派送授權解析')
-    const client = typeof connection === 'function' ? await connection() : connection
-    if (job.guard && !(await maySend!(job.guard, job.delivery!))) {
-      await outbox.pin(key, undefined, clock, attempts)
-      return true
-    }
-    const delivery = job.digest ? await resolveDigest!(job.digest) : job.delivery
-    const decision = await outbox.pin(key, delivery, clock, attempts)
-    if (decision !== 'send' || !delivery) return true
-    sending = true
-    switch (delivery.method) {
-      case 'pushMessage':
-        await client.pushMessage(delivery.request, key)
-        break
-      case 'multicast':
-        await client.multicast(delivery.request, key)
-        break
-      case 'narrowcast':
-        await client.narrowcast(delivery.request, key)
-        break
-      case 'broadcast':
-        await client.broadcast(delivery.request, key)
-        break
-    }
-  } catch (error) {
-    const { status, accepted, retryable: retry } = linePushFailure(error, sending)
-    if (!accepted) console.warn('LINE delivery failed', key, attempts, status || 'unknown')
-    await outbox.settle(
-      key,
-      attempts,
-      accepted
-        ? 'accepted'
-        : retry
-          ? 'pending'
-          : job.previouslySent || (sending && status === 409)
-            ? 'unconfirmed'
-            : 'rejected',
-      clock,
-    )
-    return true
-  }
-  await outbox.settle(key, attempts, 'accepted', clock)
-  return true
 }
 
 /** Stage the private push in the source transaction. The worker rechecks its guard before sending. */

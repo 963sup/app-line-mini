@@ -6,6 +6,8 @@ import {
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
   FileSummary,
   ReadFiles,
@@ -81,7 +83,7 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
       }
     },
     // An imported file and its source authorization can share the caller's transaction.
-    writer(scope: RepositoryScope, tx?: Transaction): WriteFile {
+    writer(scope: RepositoryScope, attempt?: TransactionScope): WriteFile {
       return (command) => {
         const commit = async (transaction: Transaction) => {
           const repository = await repositories.scope(transaction, scope)
@@ -117,7 +119,10 @@ export function firestoreFiles(firestoreRepositories: ContentRepositoryAccess, d
           } satisfies FileRecord)
           return { ...receipt, path: command.file.path }
         }
-        return tx ? commit(tx) : runFirestoreTransaction(db, commit)
+        if (!attempt) return runFirestoreTransaction(db, commit)
+        const handles = firestoreTransaction(attempt)
+        if (handles.db !== db) throw Error('交易範圍與資料庫不一致')
+        return commit(handles.transaction)
       }
     },
   }

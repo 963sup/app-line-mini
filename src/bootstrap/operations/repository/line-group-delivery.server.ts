@@ -1,5 +1,5 @@
 /** @publicServerContract */
-import { repositoryPath } from '../../../contexts/repository/contracts/index.ts'
+import { stageIssueClosure } from '../../../adapters/out/integrations/line-issue-closure.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
 import type {
@@ -25,29 +25,13 @@ export function enqueueGroupIssueClosure(scope: TransactionScope, event: IssueCl
       ...lineGroupBindingAccess(scope),
       repository: (id) => readRepositoryScopeState(scope, id),
     },
-    (notification) => {
-      const url = miniAppUrl() + repositoryPath(notification) + '/issues/' + notification.number
-      const key = deliveryRetryKey([notification.eventId, notification.revision])
-      stageScopedPush(
-        scope,
-        key,
-        {
-          to: notification.groupId,
-          messages: [
-            {
-              type: 'text',
-              text:
-                lineMessage('zh-TW', 'line_issue_closed') +
-                '\n' +
-                lineMessage('en', 'line_issue_closed') +
-                '\n' +
-                url,
-            },
-          ],
-        },
-        notification.repositoryId + ':' + notification.revision,
-      )
-    },
+    (notification) =>
+      stageIssueClosure(notification, {
+        miniAppUrl,
+        lineMessage,
+        deliveryRetryKey,
+        stage: (key, request, guard) => stageScopedPush(scope, key, request, guard),
+      }),
   )
 }
 

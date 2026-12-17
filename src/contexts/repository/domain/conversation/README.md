@@ -26,8 +26,6 @@
 
 [章程：適用對象與交付階段](../../CONTEXT.md) · [責任邊界](#architecture) · [review-candidates.ts](review-candidates.ts) · [相關測試](../../tests/domain/conversation/candidate.test.ts)
 
-## 施工順序
+### 來源與可見範圍
 
-## 待核對
-
-- [ ] 群組政策變動後核對證據可用範圍，附操作與測試路徑。
+[背景處理與個人查詢](../../application/queries/conversation/permits-conversation-policy.ts)分別匹配政策世代及操作者，兩者都要重驗有效期限及當前綁定。附件在下載前與發布前各檢查一次。[附件案例](../../tests/application/conversation/digest-recipient.test.ts)及[摘要案例](../../tests/application/conversation/scheduled-digest.test.ts)涵蓋撤回、版本變更與收件者失效。

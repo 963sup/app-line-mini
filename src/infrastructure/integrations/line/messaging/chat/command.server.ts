@@ -8,6 +8,7 @@ export async function processCommand(
   entries: ReadonlyArray<ChatEntry>,
 ) {
   const job = await inbox.claimCommand()
+  if (job === null) return true
   if (!job) return false
   const stopHeartbeat = leaseHeartbeat(
     10_000,

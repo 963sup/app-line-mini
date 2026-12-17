@@ -11,7 +11,7 @@ import type {
   ProjectTaskStore,
 } from '../../../../contexts/project/contracts/persistence.ts'
 
-export function projectTaskStore(
+function projectTaskStore(
   db: Firestore,
   transaction: Transaction,
   scope: ToolLocation,

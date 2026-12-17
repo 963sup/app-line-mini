@@ -5,10 +5,21 @@ import { mayDeliverLineGroup } from '../repository/line-group-delivery.server.ts
 import type { adminFirestore } from '../../../infrastructure/index.server.ts'
 import { readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
-import {
-  deliveryOutbox,
-  processDelivery,
+import { deliveryOutbox } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
+import type {
+  Delivery,
+  DigestLocation,
 } from '../../../infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
+import { sendLinePush } from '../../../infrastructure/integrations/line/messaging/delivery/push.server.ts'
+import { linePushFailure } from '../../../infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
+import { createLineDeliveryProcessor } from '../../../adapters/out/messaging/line-delivery.server.ts'
+
+/** Compose the queue worker with the runtime sender and its provider-specific receipt rules. */
+export const processDelivery = createLineDeliveryProcessor<
+  Parameters<typeof sendLinePush>[0],
+  Delivery,
+  DigestLocation
+>(sendLinePush, linePushFailure)
 
 type Firestore = ReturnType<typeof adminFirestore>
 

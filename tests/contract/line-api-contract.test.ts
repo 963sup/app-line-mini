@@ -170,7 +170,9 @@ void test('an SDK audience can be populated, inspected, renamed and removed', as
 })
 
 void test('durable outbound delivery survives a crash after LINE accepts the first attempt', async (t) => {
-  const { deliveryOutbox, processDelivery } =
+  const { processDelivery } =
+    await import('../../src/bootstrap/operations/line-messaging/line-delivery.server.ts')
+  const { deliveryOutbox } =
     await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
   const database = firestoreTest(t)
   const bot = messagingClient(await startLineFixtures(t))
@@ -196,7 +198,9 @@ void test('durable outbound delivery survives a crash after LINE accepts the fir
 
 for (const expired of [20, 21, 40]) {
   void test(`outbox advances past ${expired} expired attempts without replaying them`, async (t) => {
-    const { deliveryOutbox, processDelivery } =
+    const { processDelivery } =
+      await import('../../src/bootstrap/operations/line-messaging/line-delivery.server.ts')
+    const { deliveryOutbox } =
       await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
     const db = firestoreTest(t)
     const queue = deliveryOutbox(db)
@@ -451,7 +455,9 @@ void test('bounded runtime client and official SDK interoperate on the same simu
 })
 
 void test('outbox retains an unproven retry conflict as unconfirmed', async (t) => {
-  const { deliveryOutbox, processDelivery } =
+  const { processDelivery } =
+    await import('../../src/bootstrap/operations/line-messaging/line-delivery.server.ts')
+  const { deliveryOutbox } =
     await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
   const { runtimeMessagingClient } =
     await import('../../src/infrastructure/integrations/line/messaging/runtime-client.server.ts')
@@ -628,4 +634,26 @@ void test('Scoped identity can issue service tokens only for exact fixture acces
   const issued = await api.issueNotificationToken(accessToken)
   assert.ok(issued.notificationToken)
   assert.equal(issued.remainingCount, 5)
+})
+
+void test('inline sends cannot take over pending jobs or overwrite terminal outcomes', async (t) => {
+  const { deliveryOutbox } =
+    await import('../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts')
+  const outbox = deliveryOutbox(firestoreTest(t))
+  const key = randomUUID()
+  const delivery = { method: 'pushMessage', request: { to: userId, messages } } as const
+  await outbox.enqueue(key, delivery, 0)
+  assert.equal(await outbox.pin(key, delivery, 1), 'stop')
+  assert.equal(await outbox.acceptInline(key, delivery), false)
+  assert.equal(await outbox.status(key), 'pending')
+  const inline = randomUUID()
+  assert.equal(await outbox.pin(inline, delivery, 1), 'send')
+  assert.equal(
+    await outbox.acceptInline(inline, { method: 'broadcast', request: { messages } }),
+    false,
+  )
+  assert.equal(await outbox.status(inline), 'inline-attempted')
+  assert.equal(await outbox.pin(inline, undefined, 2), 'stop')
+  assert.equal(await outbox.acceptInline(inline, delivery), false)
+  assert.equal(await outbox.status(inline), 'unconfirmed')
 })

@@ -1,3 +1,4 @@
+import { firestoreUnitOfWork } from '../../src/infrastructure/index.server.ts'
 import { operateDigestSubscription } from '../../src/bootstrap/operations/content/digest-subscription.server.ts'
 import { contract as digestContract } from '../../src/contexts/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts'
 import { lineIdentity } from '../../src/bootstrap/operations/account/line-identity.server.ts'
@@ -21,10 +22,8 @@ import { digestDay, nextDigestSlot } from '../../src/contexts/repository/contrac
 import { conversationInput } from '../../src/contexts/repository/contracts/operations/conversation.input.ts'
 import type { SummaryProvider } from '../../src/contexts/repository/contracts/index.ts'
 import { conversationEvents } from '../../src/adapters/in/line/conversation-event.ts'
-import {
-  deliveryOutbox,
-  processDelivery,
-} from '../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
+import { processDelivery } from '../../src/bootstrap/operations/line-messaging/line-delivery.server.ts'
+import { deliveryOutbox } from '../../src/infrastructure/integrations/line/messaging/delivery/outbox.server.ts'
 import { deliveryRetryKey } from '../../src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
 import {
   conversationDigestPush,
@@ -604,6 +603,15 @@ void test('驗簽、授權收集、增量摘要、查詢與私訊；內容收回
   assert.deepEqual((await claims.docs[0].ref.get()).data(), approvedClaim)
   assert.deepEqual((await conversationTools(otherOwner, db)).items, [])
   const announcementRow = toolRows.find((row) => row.item.kind === 'announcement')!
+  const stale = { ...announcementRow, sourceVersion: announcementRow.sourceVersion - 1 }
+  assert.equal((await run('conversation-withdraw-announcement', stale)).status, 'conflict')
+  assert.deepEqual(
+    (await conversationTools(subject, db)).items.find(
+      (row) => row.sourceId === announcementRow.sourceId,
+    ),
+    announcementRow,
+  )
+  assert.deepEqual((await db.collection('contentAnnouncements').get()).docs[0].data(), announcement)
   assert.equal((await run('conversation-withdraw-announcement', announcementRow)).status, 'ok')
   assert.equal((await run('conversation-withdraw-announcement', announcementRow)).status, 'ok')
   assert.equal(
@@ -1068,8 +1076,8 @@ void test('LINE 接受後回應遺失，來源收回或內容更新會終止舊 
       slot: 1,
     }
     const now = Date.now()
-    await db.runTransaction((tx) =>
-      Promise.try(() => queue.addDigest(tx, job, now + 86_400_000, now, 'pending')),
+    await firestoreUnitOfWork(db).run((scope) =>
+      Promise.try(() => queue.addDigest(scope, job, now + 86_400_000, now, 'pending')),
     )
     const key = deliveryRetryKey(['conversation-digest', job.policyId, '1'])
     const original = {

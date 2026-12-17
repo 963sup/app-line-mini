@@ -1,4 +1,4 @@
-import type { ConversationPolicy } from '../../../domain/conversation/conversation.ts'
+import type { Conversation, ConversationPolicy } from '../../../domain/conversation/conversation.ts'
 
 /** Conversation collection is available to managed, active organization repositories. */
 export function permitsConversationScope(scope: {
@@ -14,7 +14,26 @@ export async function permitsConversationPolicy(
   now: number,
   activeBinding: () => Promise<{ revision: string } | undefined>,
 ) {
-  if (policy.expiresAt <= now) return false
+  if (!Number.isFinite(now) || !Number.isFinite(policy.expiresAt) || policy.expiresAt <= now)
+    return false
+  if (typeof policy.bindingRevision !== 'string' || !policy.bindingRevision) return false
   const binding = await activeBinding()
   return binding !== undefined && binding.revision === policy.bindingRevision
+}
+
+/** Processing follows a fixed policy generation. Personal projections follow the current
+ * policy owner. Both must recheck the live binding and expiry in the caller's snapshot. */
+export async function authorizedConversation(
+  record: Conversation | undefined,
+  expected: { policyId: string } | { subject: string },
+  permitted: (current: Conversation) => Promise<boolean>,
+) {
+  if (!record) return
+  if (
+    'policyId' in expected
+      ? record.policy.id !== expected.policyId
+      : record.policy.subject !== expected.subject
+  )
+    return
+  if (await permitted(record)) return record
 }
