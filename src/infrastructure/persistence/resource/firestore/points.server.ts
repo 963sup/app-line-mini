@@ -9,10 +9,7 @@ import type {
   PointsTransaction,
 } from '../../../../contexts/resource/contracts/persistence.ts'
 
-/** Hash structured identity components instead of accepting arbitrary document paths. */
-function key(parts: Array<string>) {
-  return stableTupleKey(parts)
-}
+import { pointsReceiptIdentity } from '../../../../contexts/resource/contracts/persistence.ts'
 
 /** All authorization, balance and deduplication reads precede the atomic append. */
 export function firestorePoints(scope: TransactionScope, issuerId: string): PointsStore {
@@ -21,9 +18,9 @@ export function firestorePoints(scope: TransactionScope, issuerId: string): Poin
   const accounts = db.collection('pointsAccounts')
   const transactions = db.collection('pointsTransactions')
   const authorizations = db.collection('pointsAuthorizations')
-  const authorizationId = (organizationId: string) => key([issuerId, organizationId])
-  const program = programs.doc(key([issuerId]))
-  const accountId = (userId: string) => key([issuerId, userId])
+  const authorizationId = (organizationId: string) => stableTupleKey([issuerId, organizationId])
+  const program = programs.doc(stableTupleKey([issuerId]))
+  const accountId = (userId: string) => stableTupleKey([issuerId, userId])
   return {
     async readProgram() {
       const { transaction: tx } = firestoreTransaction(scope)
@@ -49,10 +46,7 @@ export function firestorePoints(scope: TransactionScope, issuerId: string): Poin
     },
     transactionId(userId, change) {
       firestoreTransaction(scope)
-      // The original transaction uniquely identifies a full reversal, independent of retry or actor.
-      return change.action === 'reverse'
-        ? key([accountId(userId), 'reverse', change.transactionId])
-        : key([accountId(userId), 'request', change.requestId])
+      return stableTupleKey([accountId(userId), ...pointsReceiptIdentity(change)])
     },
     async readTransaction(id) {
       const { transaction: tx } = firestoreTransaction(scope)

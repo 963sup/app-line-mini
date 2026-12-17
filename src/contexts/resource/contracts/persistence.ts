@@ -78,3 +78,4 @@ export type {
 export type { PointsAuthorization } from '../domain/financial/points/authorization/points-authorization.ts'
 
 export type { ActiveCheckIn } from '../domain/human/participation.ts'
+export { pointsReceiptIdentity } from '../domain/financial/points/transaction/points-transaction.ts'

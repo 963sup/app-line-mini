@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { applyPointsDelta } from '../../../../domain/financial/points/account/points-account.ts'
 import {
   matchesPointsIntent,
+  pointsReceiptIdentity,
   recordPointsTransaction,
 } from '../../../../domain/financial/points/transaction/points-transaction.ts'
 
@@ -99,4 +100,23 @@ void test('積分授權版本用盡仍允許當前隸屬的原樣重送', () => 
   assert.equal(setPointsAuthorization('e', 'o', 1, previous, version, true, 'a', 1), previous)
   assert.equal(setPointsAuthorization('e', 'o', 1, previous, version, false, 'a', 1), undefined)
   assert.equal(setPointsAuthorization('e', 'o', 2, previous, version, true, 'a', 1), undefined)
+})
+
+void test('同帳戶發放與扣除共用請求識別，沖銷只依原交易去重，意圖比對獨立處理', () => {
+  const grant = { action: 'grant', amount: 1, requestId: 'same', reason: 'reward' } as const
+  const reverse = { action: 'reverse', transactionId: 'same', reason: 'correction' } as const
+  assert.deepEqual(pointsReceiptIdentity(grant), ['request', 'same'])
+  assert.deepEqual(
+    pointsReceiptIdentity({ ...grant, action: 'deduct' }),
+    pointsReceiptIdentity(grant),
+  )
+  assert.deepEqual(pointsReceiptIdentity(reverse), ['reverse', 'same'])
+  assert.deepEqual(
+    pointsReceiptIdentity({ ...reverse, reason: 'other' }),
+    pointsReceiptIdentity(reverse),
+  )
+  assert.notDeepEqual(
+    pointsReceiptIdentity({ ...reverse, transactionId: 'other' }),
+    pointsReceiptIdentity(reverse),
+  )
 })

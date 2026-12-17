@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { transactionScopeBrand } from '../../../../../core/transaction/scope.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
+import { pointsReceiptIdentity } from '../../../contracts/persistence.ts'
 import { operatePoints } from '../../../contracts/application.ts'
 import type { PointsDependencies, PointsOperation } from '../../../contracts/application.ts'
 import type {
@@ -81,9 +82,7 @@ void test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派
           })
         },
         transactionId(user, change) {
-          return change.action === 'reverse'
-            ? user + '/reverse/' + change.transactionId
-            : user + '/request/' + change.requestId
+          return [user, ...pointsReceiptIdentity(change)].join('/')
         },
         readTransaction(id) {
           return Promise.try(() => {
