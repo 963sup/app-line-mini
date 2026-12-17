@@ -14,7 +14,7 @@ export async function visibleTeams(
   onListed?: (name: string) => void,
 ): Promise<Array<TeamSummary>> {
   const selectedAccount = await read(accountId)
-  if (!selectedAccount?.members.includes(subject)) return []
+  if (selectedAccount?.id !== accountId || !selectedAccount.members.includes(subject)) return []
   const enterprise =
     selectedAccount.kind === 'Organization' &&
     selectedAccount.enterpriseId &&
@@ -24,7 +24,9 @@ export async function visibleTeams(
   const result: Array<TeamSummary> = []
   for (const owner of [
     selectedAccount,
-    enterprise?.kind === 'Enterprise' ? enterprise : undefined,
+    enterprise?.kind === 'Enterprise' && enterprise.id === selectedAccount.enterpriseId
+      ? enterprise
+      : undefined,
   ]) {
     if (!owner) continue
     for (const team of owner.teams ?? []) {

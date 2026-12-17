@@ -1,4 +1,5 @@
 import { repositoryTeamIncarnations } from '../relationship/permission.ts'
+import { mayManageOwners } from '../relationship/ownership.ts'
 import { effectiveMembership } from '../relationship/membership.ts'
 import { canEstablishEnterprise } from '../organization/organization.ts'
 import type { Team } from '../relationship/team.ts'
@@ -89,7 +90,7 @@ export function membershipDirectory(
       ...(!direct.has(current.id) && { viaEnterpriseTeam: true }),
       canCreateEnterprise:
         current.kind === 'Organization' &&
-        current.directOwners.includes(subject) &&
+        mayManageOwners(subject, current) &&
         canEstablishEnterprise(current),
     }))
 }

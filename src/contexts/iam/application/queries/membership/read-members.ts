@@ -9,7 +9,7 @@ export async function readMembers(
   read: TeamMembershipStore['read'],
 ) {
   const state = await read(accountId)
-  if (!state) return { status: 'forbidden' } as const
+  if (state?.id !== accountId) return { status: 'forbidden' } as const
 
   const teams = (state.teams ?? []).filter((team) => team.ownerAccountId === accountId)
   const team = teamId ? teams.find((entry) => entry.id === teamId) : undefined

@@ -54,7 +54,7 @@ export async function readInvitations(
       await collect('ownerId', ownerId, target.repositoryId)
       if (target.repositoryId || !ownerId.startsWith('organization:')) continue
       const org = await sources.ownership(ownerId)
-      if (!org) continue
+      if (org?.id !== ownerId) continue
       const members = new Set(org.members)
       const canManage = mayManageOwners(subject, org)
       for (const repo of await sources.collaborators(ownerId)) {

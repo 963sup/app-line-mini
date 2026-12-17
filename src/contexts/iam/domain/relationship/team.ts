@@ -1,3 +1,5 @@
+import { permitsTeamParent, reparentTeam } from './hierarchy.ts'
+
 /**
  * A Team is an entity of one Enterprise or Organization governance root.
  * Its incarnation distinguishes recreated teams for existing grants.
@@ -10,4 +12,59 @@ export type Team = {
   parentTeamId?: string
   members: Array<string>
   incarnation?: string
+}
+
+/** Local structural edits of one governance root. Affiliation has its own two-root policy. */
+export type TeamChange =
+  | { action: 'create'; teamId: string; name: string; parentTeamId?: string }
+  | { action: 'set-parent'; teamId: string; parentTeamId: string | null }
+  | { action: 'rename'; teamId: string; name: string }
+  | { action: 'delete'; teamId: string }
+  | { action: 'visibility'; teamId: string; visible: boolean }
+
+/** Decide the next team roster from an authorized snapshot. The store still guards external links on deletion. */
+export function changeTeams(
+  accountId: string,
+  teams: ReadonlyArray<Team>,
+  change:
+    | Exclude<TeamChange, { action: 'create' }>
+    | (Extract<TeamChange, { action: 'create' }> & { creator: string; incarnation: string }),
+): { status: 'ok'; teams: Array<Team> } | { status: 'invalid' | 'conflict' | 'not-found' } {
+  const { teamId } = change
+  if (change.action === 'create') {
+    if (!teamId.startsWith(accountId + '/')) return { status: 'invalid' }
+    if (teams.some((team) => team.id === teamId)) return { status: 'conflict' }
+    if (change.parentTeamId && !permitsTeamParent(teams, accountId, teamId, change.parentTeamId))
+      return { status: 'invalid' }
+    return {
+      status: 'ok',
+      teams: [
+        ...teams,
+        {
+          id: teamId,
+          name: change.name,
+          ownerAccountId: accountId,
+          ...(change.parentTeamId && { parentTeamId: change.parentTeamId }),
+          incarnation: change.incarnation,
+          members: [change.creator],
+        },
+      ],
+    }
+  }
+  if (change.action === 'set-parent') {
+    const next = reparentTeam(teams, accountId, teamId, change.parentTeamId)
+    return next ? { status: 'ok', teams: next } : { status: 'invalid' }
+  }
+  const target = teams.find((team) => team.id === teamId && team.ownerAccountId === accountId)
+  if (!target) return { status: 'not-found' }
+  if (change.action === 'delete') {
+    if (teams.some((team) => team.parentTeamId === teamId)) return { status: 'conflict' }
+    return { status: 'ok', teams: teams.filter((team) => team !== target) }
+  }
+  const update =
+    change.action === 'visibility' ? { visible: change.visible } : { name: change.name }
+  return {
+    status: 'ok',
+    teams: teams.map((team) => (team === target ? { ...team, ...update } : team)),
+  }
 }

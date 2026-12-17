@@ -8,7 +8,7 @@
 
 ### 追查呼叫端
 
-直接引用見[commands/team/manage-teams.ts](../../application/commands/team/manage-teams.ts)、[ports/in/team/manage-teams.ts](../../application/ports/in/team/manage-teams.ts)、[ports/out/team/manage-teams.ts](../../application/ports/out/team/manage-teams.ts)。
+結構轉移見[Team](../relationship/team.ts)，跨治理根連結見[Affiliation](../relationship/affiliation.ts)。直接引用見[commands/team/manage-teams.ts](../../application/commands/team/manage-teams.ts)、[ports/in/team/manage-teams.ts](../../application/ports/in/team/manage-teams.ts)、[ports/out/team/manage-teams.ts](../../application/ports/out/team/manage-teams.ts)。
 
 <a id="spec"></a>
 

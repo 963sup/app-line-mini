@@ -57,7 +57,8 @@ export function ownershipServices(
     write: () => Promise<boolean>,
   ) {
     const current = await store.read(id)
-    if (!current || !mayManageOwners(subject, current)) return { status: 'forbidden' } as const
+    if (current?.id !== id || !mayManageOwners(subject, current))
+      return { status: 'forbidden' } as const
     if (current.version !== version || !canAdvanceVersion(version) || !(await write()))
       return { status: 'conflict' } as const
     return { status: 'ok', version: version + 1 } as const
@@ -71,7 +72,11 @@ export function ownershipServices(
       if (await matchesCreation()) return success
       if (kind === 'Enterprise' && organizationId) {
         const org = await store.read(organizationId)
-        if (!org || org.kind !== 'Organization' || !mayManageOwners(subject, org))
+        if (
+          org?.id !== organizationId ||
+          org.kind !== 'Organization' ||
+          !mayManageOwners(subject, org)
+        )
           return { status: 'forbidden' }
         const created =
           canEstablishEnterprise(org) &&
@@ -90,7 +95,8 @@ export function ownershipServices(
     remove: (subject, id, version) => mutate(subject, id, version, () => store.remove(id, version)),
     async inspect(id, subject) {
       const ownership = await store.read(id)
-      if (!ownership || !mayManageOwners(subject, ownership)) return { status: 'forbidden' }
+      if (ownership?.id !== id || !mayManageOwners(subject, ownership))
+        return { status: 'forbidden' }
       const { version, name, members, directOwners } = ownership
       return {
         status: 'ok',
@@ -99,7 +105,7 @@ export function ownershipServices(
     },
     async change(subject, { accountId: id, expectedVersion: version, action, userId }) {
       const current = await store.read(id)
-      if (!current || !mayManageOwners(subject, current)) return { status: 'forbidden' }
+      if (current?.id !== id || !mayManageOwners(subject, current)) return { status: 'forbidden' }
       if (version !== current.version) return { status: 'conflict' }
       const userToVerify = action === 'add-member' ? userId : undefined
       if (action === 'add-member' && !(await userExists(userId))) return { status: 'invalid' }
@@ -133,13 +139,13 @@ export async function joinInvitedMembership(
   uid: string,
   version: number,
   ports: {
-    read: (id: string) => Promise<OwnershipRecord | undefined>
+    read: (id: string) => Promise<(OwnershipRecord & { id: string }) | undefined>
     save: (id: string, version: number, members: Array<string>) => Promise<boolean>
     publishAccessChange: (uid: string) => void
   },
 ) {
   const current = await ports.read(accountId)
-  if (!current || current.version !== version) return false
+  if (current?.id !== accountId || current.version !== version) return false
   if (current.members.includes(uid)) return true
   if (!canAdvanceVersion(version)) return false
   const saved = await ports.save(accountId, version, [...current.members, uid])
@@ -242,7 +248,7 @@ export async function readOwnershipFacts(
   read: (id: string) => Promise<GovernedAccount | undefined>,
 ) {
   const facts = await read(ownerId)
-  return facts && accountOwnershipFacts(facts)
+  return facts?.id === ownerId ? accountOwnershipFacts(facts) : undefined
 }
 
 export async function readOwnershipFactsById(
@@ -250,5 +256,10 @@ export async function readOwnershipFactsById(
   read: (ids: ReadonlyArray<string>) => Promise<Array<{ id: string; facts: GovernedAccount }>>,
 ) {
   const rows = await read(ids)
-  return new Map(rows.map(({ id, facts }) => [id, accountOwnershipFacts(facts)]))
+  const requested = new Set(ids)
+  return new Map(
+    rows
+      .filter(({ id, facts }) => requested.has(id) && facts.id === id)
+      .map(({ id, facts }) => [id, accountOwnershipFacts(facts)]),
+  )
 }
