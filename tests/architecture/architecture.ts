@@ -26,9 +26,9 @@ import {
   isMethodSignatureDeclaration,
   isNewExpression,
   isParenthesizedTypeNode,
-  isUnionTypeNode,
   isPropertyAccessExpression,
   isTaggedTemplateExpression,
+  isUnionTypeNode,
 } from 'typescript/ast/is'
 import { parseUsername } from '../../src/core/resource/namespace.ts'
 import {
