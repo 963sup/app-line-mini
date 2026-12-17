@@ -1,4 +1,16 @@
 import { canAdvanceVersion } from '../../../../../../core/resource/version.ts'
+import type { PointsChange } from '../transaction/points-transaction.ts'
+
+/** Current issuer authority admits any movement. Delegation admits grants only.
+ * The caller separately verifies holder eligibility and budget restrictions.
+ */
+export function mayChangePoints(
+  action: PointsChange['action'],
+  rights: { canManage: boolean; canGrant: boolean },
+) {
+  return rights.canManage || (rights.canGrant && action === 'grant')
+}
+
 /** Explicit delegation is bound to the current affiliation, not merely to the organization ID. */
 export interface PointsAuthorization {
   enterpriseId: string

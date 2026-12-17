@@ -3,7 +3,7 @@ import test from 'node:test'
 import { transactionScopeBrand } from '../../../../../core/transaction/scope.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import { pointsReceiptIdentity } from '../../../contracts/persistence.ts'
-import { operatePoints } from '../../../contracts/application.ts'
+import { executeFinancialPoints, operatePoints } from '../../../contracts/application.ts'
 import type { PointsDependencies, PointsOperation } from '../../../contracts/application.ts'
 import type {
   PointsAccount,
@@ -30,12 +30,15 @@ void test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派
   let authorization: PointsAuthorization | undefined
   let active: TransactionScope | undefined
   let membershipReads = 0
+  let budgetReads = 0
+  let governed = false
   const check = (scope: TransactionScope) => assert.equal(scope, active)
   const dependencies: PointsDependencies = {
     requiresBudget(scope) {
       return Promise.try(() => {
         check(scope)
-        return false
+        budgetReads++
+        return governed
       })
     },
     unitOfWork: {
@@ -241,6 +244,18 @@ void test('同一個純 Points 用例可在非 Firestore Adapter 執行，委派
   assert.deepEqual(await run(member, query), read)
   assert.equal(transactions.size, 1)
   assert.equal(accounts.size, 1)
+  governed = true
+  assert.deepEqual(await run(delegate, grant), first)
+  assert.deepEqual(await run(delegate, newGrant), { status: 'forbidden' })
+  assert.equal(transactions.size, 1)
+  budgetReads = 0
+  const paid = await dependencies.unitOfWork.run((scope) =>
+    executeFinancialPoints(delegate, newGrant, dependencies, 123, scope, 'finance-intent'),
+  )
+  assert.equal(paid.status, 'ok')
+  assert.equal(budgetReads, 1, '同一次發點只需查核一次根預算')
+  assert.equal(transactions.size, 2)
+  assert.equal(accounts.get(member)?.balance, 200)
 })
 
 void test('費用單筆、分頁與彙總共用來源歸屬，換手後不讀申報與收據', async () => {

@@ -43,7 +43,7 @@ Repository 保存作業意圖及來源結果的引用。預算額度、財務核
 | 待補證據草稿及轉正 | [expense-draft.ts](expense-draft.ts) | Finance 草稿與核銷來源 |
 | 確認交易與沖銷對帳 | [receipt.ts](receipt.ts) | Points 授權查帳，Finance 對帳 |
 
-父子預算的撥配與消耗不可重複扣減；原始世代及版次須一致，費率試算不能授權發放。原幣與 Points 不隱式換算。來源用例維持 [Finance 規則與交易](ports.md) 及 [Points 帳本](points/ports.md)，不建立 Resource 平行帳本。
+[預算用例](../../application/commands/financial/operate-budget.ts)先查來源資格、世代及重送收據，再由 [planBudgetChange](budget.ts) 判定各命令的預期版次、父子容量與費率轉移。首次撥配的子預算從第一版開始，父子與收據共同提交。父子預算的撥配與消耗不可重複扣減；原始世代及版次須一致，費率試算不能授權發放。原幣與 Points 不隱式換算。來源用例維持 [Finance 規則與交易](ports.md) 及 [Points 帳本](points/ports.md)，不建立 Resource 平行帳本。
 
 [預算純驗收](../../tests/domain/budget.test.ts) · [費用純驗收](../../tests/domain/expense-claim.test.ts) · [容量及對帳](../../tests/domain/financial.test.ts)。
 

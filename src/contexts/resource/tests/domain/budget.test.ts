@@ -14,6 +14,7 @@ import {
   matchesBudget,
   moveAllocation,
   parentBudgetIdentity,
+  planBudgetChange,
   resizeBudget,
   setCheckoutRate,
 } from '../../domain/financial/budget.ts'
@@ -230,4 +231,56 @@ void test('財務裁決、撤回與沖銷規劃不變更來源，重送比對原
   assert.equal(planDisbursementWithdrawal(claim, 'other', 1, 20).status, 'forbidden')
   assert.equal(planDisbursementWithdrawal(claim, 'u', 1, 20).status, 'ready')
   assert.equal(planDisbursementWithdrawal(executed, 'u', 2, 30).status, 'conflict')
+})
+
+void test('新建及首次撥配為第一版，重覆建立、過期或錯置父子版次不能變更容量', () => {
+  const rootId = { enterpriseId: root.enterpriseId, affiliationVersion: 0, ownerGeneration: 0 }
+  const orgId = { ...rootId, organizationId: org.organizationId, affiliationVersion: 2 }
+  const create = { action: 'create', amount: 100 } as const
+  assert.deepEqual(planBudgetChange(rootId, create, undefined, undefined), {
+    status: 'ok',
+    next: root,
+  })
+  assert.deepEqual(planBudgetChange(rootId, create, root, undefined), { status: 'conflict' })
+  const allocate = {
+    action: 'allocate',
+    amount: 60,
+    parentVersion: 1,
+    version: 0,
+    affiliationVersion: 2,
+    ownerGeneration: 0,
+  } as const
+  const funded = { ...org, capacity: 60 }
+  const parent = { ...root, allocated: 60, version: 2 }
+  assert.deepEqual(planBudgetChange(orgId, allocate, undefined, root), {
+    status: 'ok',
+    next: funded,
+    nextParent: parent,
+  })
+  for (const action of ['recover', 'reclaim'] as const) {
+    const request = { ...allocate, action }
+    assert.deepEqual(planBudgetChange(orgId, request, undefined, root), { status: 'conflict' })
+    assert.deepEqual(planBudgetChange(orgId, { ...request, version: 1 }, funded, parent), {
+      status: 'conflict',
+    })
+    assert.deepEqual(planBudgetChange(orgId, { ...request, parentVersion: 2 }, funded, parent), {
+      status: 'conflict',
+    })
+    assert.deepEqual(
+      planBudgetChange(orgId, { ...request, version: 1, parentVersion: 2 }, funded, parent),
+      {
+        status: 'ok',
+        next: { ...org, version: 2 },
+        nextParent: { ...root, version: 3 },
+      },
+    )
+  }
+  assert.deepEqual(
+    planBudgetChange(rootId, { action: 'adjust', amount: 59, version: 2 }, parent, undefined),
+    { status: 'conflict' },
+  )
+  assert.deepEqual(
+    planBudgetChange(rootId, { action: 'adjust', amount: 60, version: 2 }, parent, undefined),
+    { status: 'ok', next: { ...parent, capacity: 60, version: 3 } },
+  )
 })

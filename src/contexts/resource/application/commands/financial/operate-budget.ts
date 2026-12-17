@@ -1,19 +1,14 @@
 import {
   capacitySummary,
   isBudgetValid,
+  isPositivePoints,
   matchesBudget,
-  moveAllocation,
   parentBudgetIdentity,
-  resizeBudget,
   sameBudgetIdentity,
-  setCheckoutRate,
 } from '../../../contracts/index.ts'
-import type {
-  Budget,
-  BudgetGeneration,
-  BudgetScope,
-  CheckoutRate,
-} from '../../../contracts/index.ts'
+import type { BudgetGeneration, BudgetScope } from '../../../contracts/index.ts'
+import { planBudgetChange } from '../../../domain/financial/budget.ts'
+import type { BudgetChange } from '../../../domain/financial/budget.ts'
 import type {
   BudgetDependencies,
   BudgetReceipt,
@@ -23,22 +18,8 @@ export type BudgetOperation = BudgetScope &
   (
     | { action: 'read'; rateHistory?: boolean }
     | { action: 'list'; affiliationVersion?: number; after?: string }
-    | { action: 'create'; amount: number; requestId: string }
-    | { action: 'adjust'; amount: number; version: number; requestId: string }
     | (BudgetGeneration & { action: 'readHistorical' })
-    | (BudgetGeneration & {
-        action: 'setCheckoutRate'
-        rate: Omit<CheckoutRate, 'version'> | null
-        version: number
-        requestId: string
-      })
-    | (BudgetGeneration & {
-        action: 'allocate' | 'reclaim' | 'recover'
-        amount: number
-        parentVersion: number
-        version: number
-        requestId: string
-      })
+    | (BudgetChange & { requestId: string })
   )
 
 /** Resolve source authority before reading even an idempotency receipt; all mutations join one transaction. */
@@ -192,8 +173,7 @@ export function operateBudget(
         : action === 'read'
           ? { status: 'not-found' as const, affiliationVersion, ownerGeneration }
           : notFound
-    if (action !== 'setCheckoutRate' && (!Number.isSafeInteger(input.amount) || input.amount <= 0))
-      return invalid
+    if (action !== 'setCheckoutRate' && !isPositivePoints(input.amount)) return invalid
     const parentIdentity = action === 'setCheckoutRate' ? undefined : parentBudgetIdentity(identity)
     const parent = parentIdentity ? await store.read(parentIdentity) : undefined
     if (parentIdentity && !matchesBudget(parent, parentIdentity)) return conflict
@@ -228,45 +208,9 @@ export function operateBudget(
         prior.intent === intent
         ? output(prior)
         : conflict
-    let next: Budget
-    let nextParent: Budget | undefined
-    const initial = {
-      ...identity,
-      capacity: 0,
-      allocated: 0,
-      consumed: 0,
-      version: 1,
-    }
-    if (action === 'create') {
-      if (current) return conflict
-      next = { ...initial, capacity: input.amount }
-    } else if (action === 'setCheckoutRate') {
-      if (!current || current.version !== input.version) return conflict
-      const updated = setCheckoutRate(current, input.rate)
-      if (!updated) return invalid
-      next = updated
-    } else if (action === 'adjust') {
-      if (!current || current.version !== input.version) return conflict
-      const resized = resizeBudget(current, input.amount)
-      if (!resized) return conflict
-      next = resized
-    } else {
-      if (
-        !parent ||
-        parent.version !== input.parentVersion ||
-        (current?.version ?? 0) !== input.version ||
-        ((action === 'reclaim' || action === 'recover') && !current)
-      )
-        return conflict
-      const moved = moveAllocation(
-        parent,
-        current ?? initial,
-        action === 'allocate' ? input.amount : -input.amount,
-      )
-      if (!moved) return conflict
-      next = current ? moved.child : { ...moved.child, version: 1 }
-      nextParent = moved.parent
-    }
+    const change = planBudgetChange(identity, input, current, parent)
+    if (change.status !== 'ok') return change
+    const { next, nextParent } = change
     const receipt = {
       requestId: input.requestId,
       actorId: actor,

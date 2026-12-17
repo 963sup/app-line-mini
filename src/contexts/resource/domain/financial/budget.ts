@@ -1,3 +1,4 @@
+import { isPositivePoints } from './receipt.ts'
 import type { Capacity } from './capacity.ts'
 import { availableBudget, validCapacity } from './capacity.ts'
 /** An allocation identifies a resource path, not a Points account. */
@@ -143,4 +144,86 @@ export function setCheckoutRate(
     next.checkoutRate = { points, intervalMinutes, version }
   }
   return isBudgetValid(next) ? next : undefined
+}
+
+/** Mutations use the expected versions of the affected funding sources. */
+export type BudgetChange =
+  | { action: 'create'; amount: number }
+  | { action: 'adjust'; amount: number; version: number }
+  | (BudgetGeneration & {
+      action: 'setCheckoutRate'
+      rate: Omit<CheckoutRate, 'version'> | null
+      version: number
+    })
+  | (BudgetGeneration & {
+      action: 'allocate' | 'reclaim' | 'recover'
+      amount: number
+      parentVersion: number
+      version: number
+    })
+
+/** Plan the whole budget transition after the use case checks current authority, scope and replay.
+ * The first grant starts the child at version one. The parent and child must commit together.
+ */
+export function planBudgetChange(
+  identity: BudgetIdentity,
+  input: BudgetChange,
+  current: Budget | undefined,
+  parent: Budget | undefined,
+):
+  | { status: 'ok'; next: Budget; nextParent?: Budget }
+  | { status: 'conflict' }
+  | { status: 'invalid' } {
+  const { action } = input
+  const conflict = { status: 'conflict' } as const
+  const invalid = { status: 'invalid' } as const
+  if (action !== 'setCheckoutRate' && !isPositivePoints(input.amount)) return invalid
+  if (current && !matchesBudget(current, identity)) return conflict
+  if (action === 'create' || action === 'adjust') {
+    if (identity.organizationId || identity.repositoryId) return invalid
+  } else if (
+    input.affiliationVersion !== identity.affiliationVersion ||
+    input.ownerGeneration !== identity.ownerGeneration
+  )
+    return conflict
+  const initial = {
+    ...identity,
+    capacity: 0,
+    allocated: 0,
+    consumed: 0,
+    version: 1,
+  }
+  if (action === 'create') {
+    if (current) return conflict
+    return { status: 'ok', next: { ...initial, capacity: input.amount } }
+  } else if (action === 'setCheckoutRate') {
+    if (!current || current.version !== input.version) return conflict
+    const updated = setCheckoutRate(current, input.rate)
+    if (!updated) return invalid
+    return { status: 'ok', next: updated }
+  } else if (action === 'adjust') {
+    if (!current || current.version !== input.version) return conflict
+    const resized = resizeBudget(current, input.amount)
+    if (!resized) return conflict
+    return { status: 'ok', next: resized }
+  } else {
+    if (
+      !parent ||
+      parent.version !== input.parentVersion ||
+      (current?.version ?? 0) !== input.version ||
+      ((action === 'reclaim' || action === 'recover') && !current)
+    )
+      return conflict
+    const moved = moveAllocation(
+      parent,
+      current ?? initial,
+      action === 'allocate' ? input.amount : -input.amount,
+    )
+    if (!moved) return conflict
+    return {
+      status: 'ok',
+      next: current ? moved.child : { ...moved.child, version: 1 },
+      nextParent: moved.parent,
+    }
+  }
 }

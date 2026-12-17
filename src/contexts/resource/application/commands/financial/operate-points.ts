@@ -7,6 +7,7 @@ import { matchesHolder } from '../../../domain/financial/points/account/points-a
 import {
   isActiveAuthorization,
   matchesDelegation,
+  mayChangePoints,
 } from '../../../domain/financial/points/authorization/points-authorization.ts'
 import { changePoints, changePointsAuthorization, createPointsProgram } from './manage-points.ts'
 import { readPoints } from '../../queries/financial/read-points.ts'
@@ -185,8 +186,7 @@ async function operatePointsInScope(
     input.action !== 'read' &&
     input.action !== 'create' &&
     input.action !== 'authorize' &&
-    !canManage &&
-    !(canGrant && input.action === 'grant')
+    !mayChangePoints(input.action, { canManage, canGrant })
   )
     return { status: 'forbidden' } as const
   // Direct membership or current affiliation can qualify a holder. An explicit source additionally limits writes to that roster.
@@ -246,8 +246,10 @@ async function operatePointsInScope(
           : null,
     }
   }
+  // Only executeFinancialPoints can supply this intent, after checking this issuer in this attempt.
   const requiresBudget =
-    input.action === 'grant' && (await dependencies.requiresBudget(scope, issuerId))
+    input.action === 'grant' &&
+    (financeIntentId !== undefined || (await dependencies.requiresBudget(scope, issuerId)))
   return changePoints(userId, input, access, store, now, financeIntentId, requiresBudget)
 }
 

@@ -1,7 +1,13 @@
-import { setPointsAuthorization } from '../../../../domain/financial/points/authorization/points-authorization.ts'
+import {
+  mayChangePoints,
+  setPointsAuthorization,
+} from '../../../../domain/financial/points/authorization/points-authorization.ts'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { applyPointsDelta } from '../../../../domain/financial/points/account/points-account.ts'
+import {
+  applyPointsDelta,
+  initialPointsAccount,
+} from '../../../../domain/financial/points/account/points-account.ts'
 import {
   matchesPointsIntent,
   pointsReceiptIdentity,
@@ -119,4 +125,24 @@ void test('同帳戶發放與扣除共用請求識別，沖銷只依原交易去
     pointsReceiptIdentity({ ...reverse, transactionId: 'other' }),
     pointsReceiptIdentity(reverse),
   )
+})
+
+void test('委派只能發放，撤銷後連發放也不能進行，歷史帳戶仍以組織識別', () => {
+  for (const action of ['grant', 'deduct', 'reverse'] as const) {
+    assert.equal(mayChangePoints(action, { canManage: false, canGrant: true }), action === 'grant')
+    assert.equal(mayChangePoints(action, { canManage: false, canGrant: false }), false)
+    assert.equal(mayChangePoints(action, { canManage: true, canGrant: false }), true)
+  }
+  assert.deepEqual(initialPointsAccount('enterprise:a', 'holder'), {
+    enterpriseId: 'enterprise:a',
+    userId: 'holder',
+    balance: 0,
+    version: 0,
+  })
+  assert.deepEqual(initialPointsAccount('organization:a', 'holder'), {
+    organizationId: 'organization:a',
+    userId: 'holder',
+    balance: 0,
+    version: 0,
+  })
 })

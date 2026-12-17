@@ -4,12 +4,18 @@ import {
   matchesPointsIntent,
   recordPointsTransaction,
 } from '../../../domain/financial/points/transaction/points-transaction.ts'
-import { matchesHolder } from '../../../domain/financial/points/account/points-account.ts'
+import {
+  initialPointsAccount,
+  matchesHolder,
+} from '../../../domain/financial/points/account/points-account.ts'
 import {
   issuerIdentity,
   matchesIssuer,
 } from '../../../domain/financial/points/program/points-program.ts'
-import { setPointsAuthorization } from '../../../domain/financial/points/authorization/points-authorization.ts'
+import {
+  mayChangePoints,
+  setPointsAuthorization,
+} from '../../../domain/financial/points/authorization/points-authorization.ts'
 
 /** Only an effective enterprise owner can activate a new reward program. */
 export async function createPointsProgram(
@@ -81,11 +87,7 @@ export async function changePoints(
   financeIntentId?: string,
   budgetRequired = false,
 ) {
-  if (
-    access.legacy ||
-    !access.targetMember ||
-    !(access.canManage || (access.canGrant && change.action === 'grant'))
-  )
+  if (access.legacy || !access.targetMember || !mayChangePoints(change.action, access))
     return { status: 'forbidden' } as const
   const program = await store.readProgram()
   if (!program) return { status: 'not-found' } as const
@@ -118,12 +120,7 @@ export async function changePoints(
       ? result(previous)
       : ({ status: 'conflict' } as const)
   if (budgetRequired && !financeIntentId) return { status: 'forbidden' } as const
-  const account = (await store.readAccount(userId)) ?? {
-    ...issuerIdentity(access.issuerId),
-    userId,
-    balance: 0,
-    version: 0,
-  }
+  const account = (await store.readAccount(userId)) ?? initialPointsAccount(access.issuerId, userId)
   if (!matchesHolder(account, access.issuerId, userId)) return { status: 'conflict' } as const
   const original =
     change.action === 'reverse' ? await store.readTransaction(change.transactionId) : undefined
