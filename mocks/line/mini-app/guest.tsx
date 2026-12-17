@@ -1,3 +1,4 @@
+import type { CompiledMenu } from '../../../src/infrastructure/integrations/line/messaging/rich-menu/grid'
 import { useState } from 'react'
 import { Button } from '../../../src/shadcn/components/ui/button'
 import { Input } from '../../../src/shadcn/components/ui/input'
@@ -10,30 +11,27 @@ type Result = {
   reply?: string
   registered: boolean
   menu: string
-  alias: string
-  pages: Record<string, Array<messagingApi.Action>>
+  page: Pick<CompiledMenu['definition'], 'size' | 'areas'> & { alias: string; image: string }
   base: string
   link?: string
 }
 
 function GuestChat() {
   const [result, show] = useState<Result>()
-  const [tab, selectTab] = useState<string>()
   const [busy, wait] = useState(false)
   const [draft, edit] = useState('')
   const [error, fail] = useState(false)
-  async function send(text: string) {
+  async function send(text: string, from?: string) {
     wait(true)
     fail(false)
     try {
       const response = await fetch('/__mock/guest', {
         method: 'POST',
-        headers: { 'content-type': 'text/plain' },
+        headers: { 'content-type': 'text/plain', ...(from && { 'x-mock-menu': from }) },
         body: text,
       })
       if (!response.ok) throw Error()
       show(await response.json())
-      selectTab(undefined)
       edit('')
     } catch {
       fail(true)
@@ -54,12 +52,8 @@ function GuestChat() {
   function activate(action: messagingApi.Action) {
     if (action.type === 'message' && action.text) return void send(action.text)
     if (action.type === 'uri' && action.uri) return openApp(action.uri)
-    if (
-      action.type === 'richmenuswitch' &&
-      action.richMenuAliasId &&
-      result?.pages[action.richMenuAliasId]
-    )
-      return selectTab(action.richMenuAliasId)
+    if (action.type === 'richmenuswitch' && action.richMenuAliasId && result)
+      return void send(action.richMenuAliasId, result.page.alias)
     fail(true)
   }
   return (
@@ -80,11 +74,33 @@ function GuestChat() {
               開啟摘要邀請連結
             </Button>
           )}
-          <div className="grid grid-cols-2 gap-2">
-            {result.pages[tab ?? result.alias].map((action, i) => (
-              <Button key={i} variant="outline" disabled={busy} onClick={() => activate(action)}>
-                {action.label}
-              </Button>
+          <div role="group" aria-label="Rich Menu" style={{ position: 'relative' }}>
+            <img
+              alt={result.page.alias}
+              src={result.page.image}
+              width={result.page.size.width}
+              height={result.page.size.height}
+              style={{ display: 'block', width: '100%', height: 'auto' }}
+            />
+            {result.page.areas.map(({ action, bounds }, i) => (
+              <button
+                type="button"
+                key={result.page.alias + i}
+                aria-label={action.label}
+                disabled={busy}
+                className="cursor-pointer focus-visible:ring-2 focus-visible:ring-inset"
+                style={{
+                  position: 'absolute',
+                  background: 'transparent',
+                  border: 0,
+                  padding: 0,
+                  left: (100 * bounds.x) / result.page.size.width + '%',
+                  top: (100 * bounds.y) / result.page.size.height + '%',
+                  width: (100 * bounds.width) / result.page.size.width + '%',
+                  height: (100 * bounds.height) / result.page.size.height + '%',
+                }}
+                onClick={() => activate(action)}
+              />
             ))}
           </div>
           {result.menu === 'Guest' && (

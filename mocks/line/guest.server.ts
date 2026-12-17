@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from 'node:util'
+import { buffer } from 'node:stream/consumers'
 import { guestMode } from './guest-mode.ts'
 import { adminApp } from '../../src/infrastructure/integrations/firebase-admin/app.server.ts'
 import '../firebase/require-emulators.ts'
@@ -87,22 +89,52 @@ if (target && token) {
   })
   if (issued.status !== 'ok') throw Error('link ' + issued.status)
 }
-const pages = Object.fromEntries(
-  menus.map((menu) => [menu.alias, menu.definition.areas.map((area) => area.action)]),
+// Serve the uploaded image only after checking its published hit areas against the compiler.
+const pages = new Map(
+  await Promise.all(
+    menus.map(async ({ alias, definition }) => {
+      const { richMenuId } = await client.getRichMenuAlias(alias)
+      const published = await client.getRichMenu(richMenuId)
+      const { areas, size } = definition
+      if (!isDeepStrictEqual(published.areas, areas) || !isDeepStrictEqual(published.size, size))
+        throw Error('Rich Menu publication mismatch')
+      const png = await buffer(await client.getRichMenuImage(richMenuId))
+      return [
+        alias,
+        { alias, areas, size, image: 'data:image/png;base64,' + png.toString('base64') },
+      ] as const
+    }),
+  ),
 )
-async function chat(text: string) {
+async function chat(text: string, from?: string) {
+  let postback
+  if (from !== undefined) {
+    const action = pages
+      .get(from)
+      ?.areas.find(
+        ({ action: candidate }) =>
+          candidate.type === 'richmenuswitch' && candidate.richMenuAliasId === text,
+      )?.action
+    if (
+      action?.type !== 'richmenuswitch' ||
+      !pages.has(text) ||
+      (await client.getRichMenuIdOfUser(subject)).richMenuId !== daily
+    )
+      throw Error('Unavailable menu switch')
+    postback = { data: action.data, params: { newRichMenuAliasId: text, status: 'SUCCESS' } }
+  }
   const id = randomUUID()
   const body = JSON.stringify({
     destination,
     events: [
       {
         mode: 'active',
-        type: text ? 'message' : 'follow',
+        type: postback ? 'postback' : text ? 'message' : 'follow',
         source: { type: 'user', userId: subject },
         webhookEventId: id,
         timestamp: Date.now(),
         replyToken: id,
-        ...(text && { message: { id, type: 'text', text } }),
+        ...(postback ? { postback } : text && { message: { id, type: 'text', text } }),
       },
     ],
   })
@@ -143,8 +175,7 @@ async function chat(text: string) {
     reply,
     registered: !!uid,
     menu: alias === defaultMenuAlias ? 'Registered' : 'Guest',
-    alias,
-    pages: alias === guestMenuAlias ? { [alias]: pages[alias] } : pages,
+    page: pages.get(postback && alias === defaultMenuAlias ? text : alias),
     base: url,
     link: token && !uid ? url + '/notifications#invite=' + token : undefined,
   }
@@ -168,7 +199,9 @@ export async function guestChat(req: IncomingMessage, res: ServerResponse) {
       text += chunk
       if (text.length > 512) return res.writeHead(400).end()
     }
-    const value = await chat(text)
+    const from = req.headers['x-mock-menu']
+    if (Array.isArray(from)) return res.writeHead(400).end()
+    const value = await chat(text, from)
     res
       .writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' })
       .end(JSON.stringify(value))

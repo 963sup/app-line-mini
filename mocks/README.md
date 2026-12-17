@@ -174,6 +174,6 @@ pnpm firebase:exec "pnpm exec playwright test tests/browser/mock-workspace.spec.
 
 先點「加入好友」。在聊天室按「開始註冊」，依提示輸入合成顯示名稱與公開 ID，例如 Demo newcomer、demo-newcomer。邀請情境預先建立示範組織名冊及唯一儲存庫。摘要連結由 IAM 事先簽發，連結中的權杖只用於本機測試，不寫入瀏覽器儲存空間。具名邀請需要已註冊的 UID，同一邀請重送使用固定 attempt，由 IAM 去重。
 
-選單取自正式定義，透過本機 LINE API 讀回個人或預設選單，另查 IAM 註冊狀態。訊息由合成簽章進入 Webhook，URI 在同站新視窗開啟，分頁切換只模擬客戶端顯示。未驗證真機焦點、LINE 切頁事件投遞或正式發布。單庫是測試資料規模，原預設登入及 `VITE_MOCK_WORKSPACE=1` 多庫情境仍獨立。
+選單取自正式定義，透過本機 LINE API 讀回個人或預設選單，另查 IAM 註冊狀態。訊息由合成簽章進入 Webhook，URI 在同站新視窗開啟，切頁時查核來源選單、目標別名與個人綁定，透過已簽章的 postback 模擬切頁成功。聊天室讀回已發布 PNG，核對尺寸與熱區後按比例疊加可點擊區域。未驗證真機焦點、LINE 切頁事件投遞或正式發布。單庫是測試資料規模，原預設登入及 `VITE_MOCK_WORKSPACE=1` 多庫情境仍獨立。
 
-執行 `pnpm test:guest` 依序驗證四個情境。每次重建 Emulator，從選單按鈕進入功能頁，核對帳戶、邀請狀態與最終庫數。
+執行 `pnpm test:guest` 依序驗證四個情境。每次重建 Emulator，從選單按鈕進入功能頁，核對帳戶、邀請狀態與最終庫數。個人旅程用 390px 視窗驗證訪客頁及三個註冊後分頁的圖片尺寸、熱區中心、作用中分頁與實際切換，另以「使用說明」驗證訊息回覆。

@@ -6,7 +6,29 @@ const scenario = process.env.VITE_MOCK_WORKSPACE
 if (guestMode(scenario))
   test('Guest to first repository · ' + scenario, async ({ page }) => {
     test.setTimeout(120000)
+    if (scenario === 'guest') await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/__mock/chat')
+    const menu = page.getByRole('group', { name: 'Rich Menu' })
+    async function inspect(alias: string, rows: Array<[number, Array<string | null>]>) {
+      const image = menu.getByRole('img', { name: 'workspace-menu-' + alias })
+      await expect(image).toHaveJSProperty('naturalWidth', 2500)
+      await expect(image).toHaveJSProperty('naturalHeight', 1686)
+      await image.scrollIntoViewIfNeeded()
+      const hits = await image.evaluate((node, points) => {
+        const rect = node.getBoundingClientRect()
+        return points.map(([y, labels]) =>
+          labels.map((_, i) =>
+            document
+              .elementFromPoint(
+                rect.left + (rect.width * (i + 0.5)) / labels.length,
+                rect.top + (rect.height * y) / 1686,
+              )
+              ?.getAttribute('aria-label'),
+          ),
+        )
+      }, rows)
+      expect(hits).toEqual(rows.map(([, labels]) => labels))
+    }
     const click = (name: string, view: Page = page) =>
       view.getByRole('button', { name, exact: true }).click({ timeout: 10000 })
     async function open(name: string) {
@@ -41,6 +63,15 @@ if (guestMode(scenario))
     }
     await click('加入好友')
     await expect(page.getByText('Guest Menu · 訪客')).toBeVisible()
+    await inspect('guest', [
+      [420, ['開始註冊']],
+      [1260, ['接受邀請', '使用說明']],
+    ])
+    if (scenario === 'guest') {
+      await click('使用說明')
+      await expect(page.getByText(/收到邀請時請開啟原連結/)).toBeVisible()
+      await expect(page.getByText('Guest Menu · 訪客')).toBeVisible()
+    }
     const invite =
       scenario === 'guest'
         ? undefined
@@ -67,8 +98,28 @@ if (guestMode(scenario))
     await expect(page.getByText('Registered Menu · 已註冊')).toBeVisible()
     expect(await users()).toEqual(registered)
     if (!invite) {
+      await inspect('daily', [
+        [160, ['業務', null, '服務']],
+        [580, ['簽到', '移動', '簽退']],
+        [1100, ['待辦', '休息', '通報']],
+        [1526, ['開啟 MINI App']],
+      ])
       await click('業務')
+      await inspect('main', [
+        [160, [null, '日常', '服務']],
+        [580, ['進度', '問題', '討論']],
+        [1100, ['專案', '排程', '知識']],
+        [1526, ['開啟 MINI App']],
+      ])
+      await click('服務')
+      await inspect('requests', [
+        [160, ['業務', '日常', null]],
+        [580, ['請假', '審批', '補卡']],
+        [1100, ['費用', '預約', '公告']],
+        [1526, ['開啟 MINI App']],
+      ])
       await click('日常')
+      await expect(menu.getByRole('img', { name: 'workspace-menu-daily' })).toBeVisible()
       const app = await open('開啟 MINI App')
       await expect(app.getByRole('heading', { name: '時間軸', exact: true })).toBeVisible()
       await click('建立資源', app)
