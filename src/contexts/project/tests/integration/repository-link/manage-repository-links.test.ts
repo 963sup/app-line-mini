@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { firestoreUnitOfWork } from '../../../../../infrastructure/index.server.ts'
+import { prepareProjectRepositoryUnlink } from '../../../../../bootstrap/operations/project/repository-links.server.ts'
 import { firestoreTest } from '../../../../../../tests/support/firestore.ts'
 import { firestoreProjects } from '../../../../../bootstrap/dependencies/project/firestore/project.server.ts'
 import { manageRepositoryLinks } from '../../../application/commands/repository-link/manage-repository-links.ts'
@@ -54,4 +56,32 @@ void test('導覽連結同 Owner、可重送，解除保留收錄及來源；撤
     ['second'],
   )
   assert.equal((await store.list('organization:a', 'actor', 2))[0].items[0]?.id, 'item')
+})
+
+void test('儲存庫解除導覽連結只在原交易生效，回滾與過期回呼不刪除連結', async (t) => {
+  const db = firestoreTest(t)
+  const work = firestoreUnitOfWork(db)
+  const link = db.doc('projectRepositoryLinks/a')
+  const other = db.doc('projectRepositoryLinks/b')
+  await Promise.all([
+    link.set({ projectId: 'p', repositoryId: 'r' }),
+    other.set({ projectId: 'p', repositoryId: 'other' }),
+  ])
+  const expired = await work.run((scope) => prepareProjectRepositoryUnlink(scope, 'r'))
+  assert.throws(expired, /交易範圍已結束/)
+  await assert.rejects(
+    work.run(async (scope) => {
+      const unlink = await prepareProjectRepositoryUnlink(scope, 'r')
+      unlink()
+      throw Error('rollback unlink')
+    }),
+    /rollback unlink/,
+  )
+  assert.equal((await link.get()).exists, true)
+  await work.run(async (scope) => {
+    const unlink = await prepareProjectRepositoryUnlink(scope, 'r')
+    unlink()
+  })
+  assert.equal((await link.get()).exists, false)
+  assert.equal((await other.get()).exists, true)
 })

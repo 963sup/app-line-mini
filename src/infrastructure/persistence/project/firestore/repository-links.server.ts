@@ -1,18 +1,19 @@
-import type { Firestore, Transaction } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 
 export function projectRepositoryLinks(db: Firestore) {
   return db.collection('projectRepositoryLinks')
 }
 
-export async function prepareRepositoryUnlink(
-  db: Firestore,
-  transaction: Transaction,
-  repositoryId: string,
-) {
+/** Read links before any writes. A deferred unlink is valid only for this attempt. */
+export async function prepareRepositoryUnlink(scope: TransactionScope, repositoryId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
   const links = await transaction.get(
     projectRepositoryLinks(db).where('repositoryId', '==', repositoryId),
   )
   return () => {
-    for (const link of links.docs) transaction.delete(link.ref)
+    const { transaction: active } = firestoreTransaction(scope)
+    for (const link of links.docs) active.delete(link.ref)
   }
 }

@@ -89,6 +89,135 @@ type ProjectDocument = Pick<ProjectListEntry, 'number' | 'title' | 'visibility' 
 }
 type Scope = { ownerId: string; ownerVersion: number | null }
 
+/** Read the Project owner and incarnation in the binding operation's attempt. */
+export async function readProjectBindingScope(scope: TransactionScope, id: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const projects = db.collection('projects')
+  const snapshot = await transaction.get(projects.doc(id))
+  const ownerId: unknown = snapshot.get('ownerId')
+  if (typeof ownerId !== 'string' || !snapshot.createTime) return undefined
+  const { seconds, nanoseconds } = snapshot.createTime
+  return { ownerId, incarnation: [seconds, nanoseconds].join('.') }
+}
+
+/** Check ownership in the same attempt as account removal. */
+export async function hasOwnedProjects(scope: TransactionScope, ownerId: string) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const projects = db.collection('projects')
+  return !(await transaction.get(projects.where('ownerId', '==', ownerId).limit(1))).empty
+}
+
+/** Resolve a current date Field Value without disclosing a revoked included Issue. */
+export async function readProjectDateDeadline(
+  {
+    readResourceOwnerAccess,
+    readVisibleIssueSource,
+  }: Pick<ProjectSources, 'readResourceOwnerAccess' | 'readVisibleIssueSource'>,
+  scope: TransactionScope,
+  subject: string,
+  projectId: string,
+  itemId: string,
+  fieldId: string,
+) {
+  const { db, transaction } = firestoreTransaction(scope)
+  const projects = db.collection('projects')
+  const ref = projects.doc(projectId)
+  const [snapshot, itemDoc, fieldDoc] = await readSnapshots(transaction, [
+    ref,
+    ref.collection('items').doc(itemId),
+    ref.collection('fields').doc(fieldId),
+  ])
+  const project = snapshot.data() as ProjectDocument | undefined
+  const item = itemDoc.data() as ProjectItemDocument | undefined
+  const field = fieldDoc.data() as ProjectFieldDefinition | undefined
+  if (
+    !project ||
+    !snapshot.createTime ||
+    project.lifecycle?.closed ||
+    !item ||
+    item.archived ||
+    (item.kind === 'draft' && item.deleted) ||
+    !field ||
+    field.retired ||
+    field.kind !== 'date'
+  )
+    return
+  if (!(await readResourceOwnerAccess(subject, project.ownerId, scope))) return
+  const dueOn = item.fieldValues?.find((value) => value.fieldId === fieldId)?.value
+  if (typeof dueOn !== 'string' || !validFieldValue(field, dueOn)) return
+  let title: string
+  if (item.kind === 'draft') title = item.title
+  else {
+    const source = await readVisibleIssueSource(scope, item.issueId, subject)
+    if (!source || source.closeReason !== null) return
+    title = source.title
+  }
+  // Only the initial built-in Done identity is completion; custom labels are not interpreted.
+  const statusDoc = await transaction.get(ref.collection('fields').doc('status'))
+  const status = statusDoc.data() as ProjectFieldDefinition | undefined
+  if (
+    status?.role === 'status' &&
+    !status.retired &&
+    status.options.some((option) => option.id === 'done') &&
+    item.fieldValues?.some((value) => value.fieldId === 'status' && value.value === 'done')
+  )
+    return
+  const { seconds, nanoseconds } = snapshot.createTime
+  return {
+    identity: JSON.stringify([project.ownerId, seconds, nanoseconds]),
+    ownerId: project.ownerId,
+    title: title + ' · ' + field.name,
+    dueOn,
+    number: project.number,
+  }
+}
+
+/** Same-Owner personal Task handover joins the existing attempt, retaining the source receipt. */
+export function preparePersonalTaskDraft(
+  readVisibleIssueSource: ProjectSources['readVisibleIssueSource'],
+  scope: TransactionScope,
+  subject: string,
+): PreparePersonalTaskDraft {
+  return async (task, intent) => {
+    const { db, transaction } = firestoreTransaction(scope)
+    const project = db.collection('projects').doc(intent.projectId)
+    const record = (await transaction.get(project)).data() as ProjectDocument | undefined
+    if (!record || record.ownerId !== subject) return
+    const itemId = stableTupleKey(['personal-task-draft', subject, task.id])
+    const reference = project.collection('items').doc(itemId)
+    const existing = (await transaction.get(reference)).data() as ProjectItemDocument | undefined
+    if (task.movedTo) {
+      if (
+        task.movedTo.itemId !== itemId ||
+        !existing ||
+        (existing.kind === 'draft' && existing.deleted)
+      )
+        return
+      if (
+        existing.kind === 'issue' &&
+        !(await readVisibleIssueSource(scope, existing.issueId, subject))
+      )
+        return
+      return { itemId }
+    }
+    if (record.lifecycle?.closed || existing) return
+    const fields = (await queryDocuments(transaction, project.collection('fields'))).map(
+      (doc) => doc.data() as ProjectFieldDefinition,
+    )
+    const fieldValues = taskDraftFields(fields, intent)
+    if (!fieldValues) return
+    return {
+      itemId,
+      commit: () =>
+        firestoreTransaction(scope).transaction.create(reference, {
+          kind: 'draft',
+          title: task.title,
+          fieldValues,
+        } satisfies ProjectItemDocument),
+    }
+  }
+}
+
 /** Project owns its items and views; source Issue creation and authorization are injected. */
 export function firestoreProjects(sources: ProjectSources, db: Firestore) {
   const {
@@ -105,12 +234,6 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
   const numbers = db.collection('projectNumbers')
   const links = projectRepositoryLinks(db)
 
-  async function read(id: string, transaction?: Transaction) {
-    const ref = projects.doc(id)
-    const snapshot = transaction ? await transaction.get(ref) : await ref.get()
-    return snapshot.data() as ProjectDocument | undefined
-  }
-
   function change<T>(
     ownerId: string,
     id: string,
@@ -122,7 +245,9 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
     ) => Promise<T>,
   ) {
     return runFirestoreTransaction(db, async (transaction, atomic) => {
-      const project = await read(id, transaction)
+      const project = (await transaction.get(projects.doc(id))).data() as
+        | ProjectDocument
+        | undefined
       if (
         !project ||
         project.ownerId !== ownerId ||
@@ -134,75 +259,8 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
   }
 
   return {
-    read,
-    async bindingScope(transaction: Transaction, id: string) {
-      const snapshot = await transaction.get(projects.doc(id))
-      const ownerId: unknown = snapshot.get('ownerId')
-      if (typeof ownerId !== 'string' || !snapshot.createTime) return undefined
-      const { seconds, nanoseconds } = snapshot.createTime
-      return { ownerId, incarnation: [seconds, nanoseconds].join('.') }
-    },
-    /** Resolve a current date Field Value without disclosing a revoked included Issue. */
-    async readDateDeadline(
-      transaction: Transaction,
-      scope: TransactionScope,
-      subject: string,
-      projectId: string,
-      itemId: string,
-      fieldId: string,
-    ) {
-      const ref = projects.doc(projectId)
-      const [snapshot, itemDoc, fieldDoc] = await readSnapshots(transaction, [
-        ref,
-        ref.collection('items').doc(itemId),
-        ref.collection('fields').doc(fieldId),
-      ])
-      const project = snapshot.data() as ProjectDocument | undefined
-      const item = itemDoc.data() as ProjectItemDocument | undefined
-      const field = fieldDoc.data() as ProjectFieldDefinition | undefined
-      if (
-        !project ||
-        !snapshot.createTime ||
-        project.lifecycle?.closed ||
-        !item ||
-        item.archived ||
-        (item.kind === 'draft' && item.deleted) ||
-        !field ||
-        field.retired ||
-        field.kind !== 'date'
-      )
-        return
-      if (!(await readResourceOwnerAccess(subject, project.ownerId, scope))) return
-      const dueOn = item.fieldValues?.find((value) => value.fieldId === fieldId)?.value
-      if (typeof dueOn !== 'string' || !validFieldValue(field, dueOn)) return
-      let title: string
-      if (item.kind === 'draft') title = item.title
-      else {
-        const source = await readVisibleIssueSource(scope, item.issueId, subject)
-        if (!source || source.closeReason !== null) return
-        title = source.title
-      }
-      // Only the initial built-in Done identity is completion; custom labels are not interpreted.
-      const statusDoc = await transaction.get(ref.collection('fields').doc('status'))
-      const status = statusDoc.data() as ProjectFieldDefinition | undefined
-      if (
-        status?.role === 'status' &&
-        !status.retired &&
-        status.options.some((option) => option.id === 'done') &&
-        item.fieldValues?.some((value) => value.fieldId === 'status' && value.value === 'done')
-      )
-        return
-      const { seconds, nanoseconds } = snapshot.createTime
-      return {
-        identity: JSON.stringify([project.ownerId, seconds, nanoseconds]),
-        ownerId: project.ownerId,
-        title: title + ' · ' + field.name,
-        dueOn,
-        number: project.number,
-      }
-    },
-    async hasOwnedProjects(transaction: Transaction, ownerId: string) {
-      return !(await transaction.get(projects.where('ownerId', '==', ownerId).limit(1))).empty
+    async read(id: string) {
+      return (await projects.doc(id).get()).data() as ProjectDocument | undefined
     },
     async findByOwnerAndNumber(ownerId: string, number: number) {
       const result = await projects
@@ -425,51 +483,6 @@ export function firestoreProjects(sources: ProjectSources, db: Firestore) {
         transaction.delete(ref)
         return true
       })
-    },
-    /** Same-Owner personal Task handover joins the existing attempt, retaining the source receipt. */
-    preparePersonalTaskDraft(scope: TransactionScope, subject: string): PreparePersonalTaskDraft {
-      return async (task, intent) => {
-        const handles = firestoreTransaction(scope)
-        if (handles.db !== db) throw Error('Project task transfer transaction mismatch')
-        const transaction = handles.transaction
-        const project = projects.doc(intent.projectId)
-        const record = await read(intent.projectId, transaction)
-        if (!record || record.ownerId !== subject) return
-        const itemId = stableTupleKey(['personal-task-draft', subject, task.id])
-        const reference = project.collection('items').doc(itemId)
-        const existing = (await transaction.get(reference)).data() as
-          | ProjectItemDocument
-          | undefined
-        if (task.movedTo) {
-          if (
-            task.movedTo.itemId !== itemId ||
-            !existing ||
-            (existing.kind === 'draft' && existing.deleted)
-          )
-            return
-          if (
-            existing.kind === 'issue' &&
-            !(await readVisibleIssueSource(scope, existing.issueId, subject))
-          )
-            return
-          return { itemId }
-        }
-        if (record.lifecycle?.closed || existing) return
-        const fields = (await queryDocuments(transaction, project.collection('fields'))).map(
-          (doc) => doc.data() as ProjectFieldDefinition,
-        )
-        const fieldValues = taskDraftFields(fields, intent)
-        if (!fieldValues) return
-        return {
-          itemId,
-          commit: () =>
-            transaction.create(reference, {
-              kind: 'draft',
-              title: task.title,
-              fieldValues,
-            } satisfies ProjectItemDocument),
-        }
-      }
     },
     createDraft(subject: string, scope: Scope): CreateDraft {
       return async ({ projectId, title, requestId }) => {

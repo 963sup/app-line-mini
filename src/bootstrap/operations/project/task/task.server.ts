@@ -3,13 +3,9 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { operateDirectTask } from '../../../../contexts/project/contracts/application.ts'
 import type { TaskRequest } from '../../../../contexts/project/contracts/operations/task/task.contract.ts'
-import {
-  adminFirestore,
-  firestoreTransaction,
-  firestoreUnitOfWork,
-} from '../../../../infrastructure/index.server.ts'
+import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
 import { directTaskOperations } from '../../../../infrastructure/persistence/project/firestore/task.server.ts'
-import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
+import { preparePersonalTaskDraft } from '../../../dependencies/project/firestore/project.server.ts'
 import { readRepositorySummary } from '../../repository/collaboration.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 
@@ -27,12 +23,11 @@ export async function performTask(
 export function performTaskInScope(scope: TransactionScope, subject: string, input: TaskRequest) {
   if (!matchesRequiredSubject(subject, input.subject))
     return Promise.resolve({ status: 'forbidden' } as const)
-  const { db } = firestoreTransaction(scope)
   return operateDirectTask(subject, input, {
     now: Date.now,
     personalAccess: (ownerId) => readResourceOwnerAccess(subject, ownerId, scope),
     repositoryAccess: (id) => readRepositorySummary(scope, id, subject),
     ...directTaskOperations(scope),
-    preparePersonalTaskDraft: firestoreProjects(db).preparePersonalTaskDraft(scope, subject),
+    preparePersonalTaskDraft: preparePersonalTaskDraft(scope, subject),
   })
 }

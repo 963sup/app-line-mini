@@ -1,4 +1,8 @@
-import { firestoreProjects as sourceProjects } from '../../../../infrastructure/persistence/project/firestore/project.server.ts'
+import {
+  preparePersonalTaskDraft as prepareDraft,
+  readProjectDateDeadline as readDeadline,
+  firestoreProjects as sourceProjects,
+} from '../../../../infrastructure/persistence/project/firestore/project.server.ts'
 import {
   createRepositoryIssue,
   readIssueSource,
@@ -18,3 +22,9 @@ export const firestoreProjects = sourceProjects.bind(undefined, {
   matchesResourceOwnerSnapshot,
   readResourceOwnerAccess,
 })
+
+export const readProjectDateDeadline = readDeadline.bind(undefined, {
+  readResourceOwnerAccess,
+  readVisibleIssueSource,
+})
+export const preparePersonalTaskDraft = prepareDraft.bind(undefined, readVisibleIssueSource)
