@@ -35,7 +35,7 @@ Issue 詳情的證據選取、固定版本及解除依[引用契約](../../../..
 
 ### 驗收案例
 
-[操作與資格](../../../../repository/ports.md) · [模型](../../../../repository/model.md) · [流程](../../../../README.md#變更與驗收流程)
+[操作與資格](../../../ports.md) · [模型](../model.md) · [流程](../../../../README.md#變更與驗收流程)
 
 <a id="spec-對照案例"></a>
 
@@ -43,10 +43,6 @@ Issue 詳情的證據選取、固定版本及解除依[引用契約](../../../..
 
 一個 File 可有零到多個 Revision → 固定版次的邏輯鍵：fileId＋revisionId；固定版次的邏輯鍵：fileId＋revisionId （指定 v1，之後新增 v2）→ 只讀 v1，原引用不變；固定版次的邏輯鍵：fileId＋revisionId （重複選取同檔同版）→ 拒絕。
 
-[章程：適用對象與交付階段](../../../../repository/CONTEXT.md) · [責任邊界](#architecture) · [extraction-sources.ts](../extraction-sources.ts) · [相關測試](../../../tests/integration/information/read-files.test.ts)
+[章程：適用對象與交付階段](../../../CONTEXT.md) · [責任邊界](#architecture) · [extraction-sources.ts](../extraction-sources.ts) · [相關測試](../../../tests/integration/information/read-files.test.ts)
 
-## 施工順序
-
-## 待核對
-
-- [ ] 更新檔案後確認固定引用仍指向原版，附操作與測試路徑。
+[固定引用驗收](../../../tests/domain/reference.test.ts)檢查更新來源後，既有引用仍指向指定版次。
