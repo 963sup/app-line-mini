@@ -35,6 +35,7 @@ export async function receiveRegistration(
   reply: (token: string, text: string) => Promise<void>,
   verify: (destination: string) => Promise<void>,
   ports: {
+    syncMenu: (subject: string) => Promise<void>
     preference: (input: {
       to: string
       destination: string
@@ -49,6 +50,7 @@ export async function receiveRegistration(
 ) {
   const { destination } = batch
   let verified = false
+  const followed = new Set<string>()
   for (const event of batch.events) {
     if (
       event.mode === 'active' &&
@@ -66,6 +68,21 @@ export async function receiveRegistration(
         typeof event.message.text === 'string'
           ? event.message.text.trim()
           : undefined
+      if (
+        event.type === 'follow' &&
+        typeof event.webhookEventId === 'string' &&
+        event.webhookEventId &&
+        event.timestamp >= 0
+      ) {
+        if (followed.has(event.webhookEventId)) continue
+        followed.add(event.webhookEventId)
+        if (!verified) {
+          await verify(destination)
+          verified = true
+        }
+        await ports.syncMenu(event.source.userId)
+        continue
+      }
       if (text === '開啟本人通知' || text === '關閉本人通知' || event.type === 'unfollow') {
         if (!verified) {
           await verify(destination)
@@ -111,11 +128,21 @@ export async function receiveRegistration(
       continue
     const text = event.message.text.trim()
     if (reserved.has(event.message.text) || text === '申請開通' || text === '查詢進度') continue
+    if (text === '選單說明') {
+      await reply(
+        event.replyToken,
+        '點「開始註冊」後依序輸入顯示名稱及公開 ID。收到邀請時請開啟原連結，或從「接受邀請」查看通知。已註冊但選單未更新時，請輸入「註冊」重新同步。',
+      )
+      continue
+    }
     if (text === '註冊' && !verified) {
       await verify(destination)
       verified = true
     }
     const result = await ports.register(subject, { eventId, timestamp, text })
     if (result) await reply(event.replyToken, replies[result])
+    if (result === 'created' || result === 'registered') {
+      await ports.syncMenu(subject)
+    }
   }
 }

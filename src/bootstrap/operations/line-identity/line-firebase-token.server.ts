@@ -1,3 +1,4 @@
+import { syncAccountMenu } from './line-account-registration.server.ts'
 import { lineIdentity, registeredBindingState } from '../account/line-identity.server.ts'
 import { exchangeLineLogin } from '../../../contexts/iam/contracts/application.ts'
 import { lineEntries } from '../../../environments/line.ts'
@@ -16,6 +17,7 @@ export function exchangeLineToken(request: Request) {
         (await lineVerifier(lineEntries.miniApp.channelId)(credential)) ??
         lineVerifier(channelId)(credential),
       binding: (subject) => registeredBindingState(channelId, subject),
+      afterEnrollment: syncAccountMenu,
       enroll: (subject, ref) =>
         lineIdentity.registerVerifiedLineIdentity(channelId, subject, undefined, ref),
       token: (subject) => lineIdentity.tokenForRegisteredLineUser(channelId, subject),

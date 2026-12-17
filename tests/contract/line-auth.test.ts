@@ -135,3 +135,79 @@ void test('LINE 登入只有未綁定且帶推薦意圖者可以建立帳戶，�
   await run('unregistered', 'ref')
   assert.deepEqual(operations, ['verify-active', 'verify-active', 'register:ref', 'verify-active'])
 })
+
+void test('私人選單只接受有效本人事件，說明不消耗註冊草稿，重播由同步器對帳', async () => {
+  const { receiveRegistration } = await import('../../src/adapters/in/line/registration.server.ts')
+  const userId = 'U' + 'a'.repeat(32)
+  const follow = {
+    type: 'follow',
+    mode: 'active',
+    timestamp: 100,
+    webhookEventId: 'a',
+    source: { type: 'user', userId },
+  }
+  const message = {
+    ...follow,
+    type: 'message',
+    replyToken: 'r',
+    webhookEventId: 'b',
+    message: { type: 'text', text: '選單說明' },
+  }
+  const log: Array<string> = []
+  const ports = {
+    preference: () => Promise.resolve(true),
+    register: () => Promise.resolve('created' as const),
+    syncMenu: (id: string) =>
+      Promise.resolve().then(() => {
+        assert.equal(id, userId)
+        log.push('sync')
+      }),
+  }
+  await receiveRegistration(
+    {
+      destination: 'bot',
+      events: [
+        { ...follow, source: { type: 'group', userId } },
+        { ...follow, mode: 'standby' },
+        follow,
+        follow,
+        message,
+        { ...message, webhookEventId: 'c', message: { type: 'text', text: '註冊' } },
+      ],
+    },
+    new Set(),
+    (_token, bodyText) =>
+      Promise.resolve().then(() => {
+        log.push(bodyText.includes('邀請') ? 'help' : 'created')
+      }),
+    () =>
+      Promise.resolve().then(() => {
+        log.push('verified')
+      }),
+    ports,
+  )
+  assert.deepEqual(log, ['verified', 'sync', 'help', 'created', 'sync'])
+  await assert.rejects(
+    receiveRegistration(
+      { destination: 'bot', events: [follow] },
+      new Set(),
+      () => Promise.resolve(),
+      () => Promise.reject(Error('wrong bot')),
+      ports,
+    ),
+    /wrong bot/,
+  )
+  assert.equal(log.length, 5)
+})
+
+void test('選單分流保留 IAM 衝突、停用及身分讀取失敗',async()=>{
+ const {lineMenuAudience}=await import('../../src/contexts/iam/contracts/application.ts')
+ for(const state of ['unregistered','conflict'] as const){
+  assert.equal(await lineMenuAudience('u','c',()=>Promise.resolve({state}),()=>assert.fail('no principal lookup')),state)
+ }
+ const binding=()=>Promise.resolve({state:'registered' as const,uid:'owner'})
+ for(const uid of [undefined,'other','owner']){
+  assert.equal(await lineMenuAudience('u','c',binding,()=>Promise.resolve(uid)),uid==='owner'?'registered':'conflict')
+ }
+ await assert.rejects(lineMenuAudience('u','c',binding,()=>Promise.reject(Error('offline'))),/offline/)
+})

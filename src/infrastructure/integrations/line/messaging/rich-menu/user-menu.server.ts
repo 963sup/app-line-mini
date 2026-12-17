@@ -1,3 +1,5 @@
+import { serverEnv } from '../../../../../environments/server.server.ts'
+import { verifyRuntimeBotDestination } from '../runtime-client.server.ts'
 import { defaultMenuAlias, guestMenuAlias } from './grid.ts'
 import { lineApiOrigin } from '../../config/api-origin.server.ts'
 import { messagingChannelAccessToken } from '../config.server.ts'
@@ -66,4 +68,25 @@ async function menuRequest(
   )
     throw Error('無效的選單回應')
   return value
+}
+
+/** This optional projection never changes a registration result. Activation requires a
+ * configured Bot, a verified runtime channel and a staged onboarding alias. */
+export async function reconcileAccountMenu(
+  userId: string,
+  resolve: Parameters<typeof syncUserMenu>[1],
+  destination?: string,
+) {
+  const bot = serverEnv('LINE_ONBOARDING_BOT_ID')
+  if (!bot || (destination !== undefined && destination !== bot)) return
+  try {
+    await verifyRuntimeBotDestination(bot)
+    const outcome = await syncUserMenu(userId, resolve)
+    if (outcome !== 'confirmed') console.warn('LINE menu reconciliation', outcome)
+  } catch (error) {
+    console.warn(
+      'LINE menu reconciliation unavailable',
+      error instanceof Error ? error.name : typeof error,
+    )
+  }
 }

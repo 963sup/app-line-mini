@@ -1,5 +1,8 @@
+import { lineIdentity, registeredBindingState } from '../account/line-identity.server.ts'
+import { reconcileAccountMenu } from '../../../infrastructure/integrations/line/messaging/rich-menu/user-menu.server.ts'
 import { randomUUID } from 'node:crypto'
 import {
+  lineMenuAudience,
   registerLineChat,
   updateLinePreference,
 } from '../../../contexts/iam/contracts/application.ts'
@@ -25,6 +28,7 @@ export function handleRegistration(
   now = Date.now,
 ) {
   return receiveRegistration(batch, reserved, reply, verify, {
+    syncMenu: (subject) => syncAccountMenu(subject, batch.destination),
     preference: (input) =>
       updateLinePreference(input, {
         principal: principalForLineAccount,
@@ -43,4 +47,18 @@ export function handleRegistration(
       })
     },
   })
+}
+
+export function syncAccountMenu(subject: string, destination?: string) {
+  return reconcileAccountMenu(
+    subject,
+    () =>
+      lineMenuAudience(
+        subject,
+        loginChannelId(),
+        registeredBindingState,
+        lineIdentity.uidForRegisteredLineUser,
+      ),
+    destination,
+  )
 }

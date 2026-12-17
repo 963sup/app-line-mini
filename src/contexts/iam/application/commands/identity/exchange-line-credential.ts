@@ -21,6 +21,7 @@ export async function exchangeLineLogin(
   ports: {
     verify: (value: string) => Promise<{ subject: string } | null>
     binding: (subject: string) => Promise<{ state: 'unregistered' | 'registered' | 'conflict' }>
+    afterEnrollment?: (subject: string) => Promise<void>
     enroll: (subject: string, referral: string) => Promise<unknown>
     token: (subject: string) => Promise<string | undefined>
   },
@@ -35,7 +36,9 @@ export async function exchangeLineLogin(
         if (!referral) return
         await ports.enroll(subject, referral)
       }
-      return ports.token(subject)
+      const token = await ports.token(subject)
+      if (token && canRegister) await ports.afterEnrollment?.(subject)
+      return token
     },
   })
   return result.status === 'forbidden' ? { ...result, canRegister } : result

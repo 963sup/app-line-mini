@@ -29,3 +29,18 @@ export function registeredLineIdentity(ports: {
     },
   }
 }
+
+/** Derive the current menu audience from verified account state. Never demote a disabled,
+ * incomplete or conflicting identity to a guest on the strength of an absent principal. */
+export async function lineMenuAudience(
+  subject: string,
+  channelId: string,
+  binding: (channel: string, subject: string) => Promise<ReturnType<typeof resolveLineBinding>>,
+  registered: (channel: string, subject: string) => Promise<string | undefined>,
+) {
+  const identity = await binding(channelId, subject)
+  if (identity.state !== 'registered') return identity.state
+  return (await registered(channelId, subject)) === identity.uid
+    ? ('registered' as const)
+    : ('conflict' as const)
+}

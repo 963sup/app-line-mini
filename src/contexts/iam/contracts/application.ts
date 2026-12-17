@@ -44,7 +44,10 @@ export {
 } from '../application/services/ownership/ownership.ts'
 export { manageGists } from '../application/commands/gist/manage-gists.ts'
 export { exchangeLineCredential } from '../application/commands/identity/exchange-line-credential.ts'
-export { registeredLineIdentity } from '../application/services/identity/registered-line-identity.ts'
+export {
+  lineMenuAudience,
+  registeredLineIdentity,
+} from '../application/services/identity/registered-line-identity.ts'
 export {
   bookmarkSponsorPage,
   listSponsorBookmarks,
