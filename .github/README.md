@@ -71,6 +71,7 @@ flowchart TD
 ## 公開入口
 
 - `work` 的每次 push 先判斷本次驗證差異與上次成功 LINE publish 的 SHA；最近 50 個成功 workflow 中只採用 publish job 確實成功的版本，不能以 render-only 成功充當已發布。無基準時進行一次有界對帳。尚未發布的原生差異在後續 push 保留發布義務，無關變更且已收斂時不發布。
+- 完整 checkout 只包含可達歷史。若推送前版本或上次確實發布的版本已脫離分支歷史，僅從 origin 補抓該筆完整 SHA 並確認物件可讀。無法取得既知基準時停止比對與發布，不能改用目前版本或推定從未發布。
 - [發布輸入判定](../scripts/line/rich-menu-release-inputs.mjs) 保留原生發布及專項驗證的獨立範圍；有發布義務必須驗證同一 SHA。手動 `workflow_dispatch` 預設只驗證，明確 `publish=true` 可重發。
 - `publish` 僅在可信 `work`、驗收成功且正式部署狀態確認同一 SHA 後，在原 `production` 環境依現行 Publisher 對帳並清理。等待有界；若工作分支已推進、部署失敗或逾時，禁止發布舊版本。後續 push 或手動重試沿用已成功發布的基準。
 - 工作流程保留 `contents: read`；render 另讀取自己的 Actions 歷史，publish 另讀取 Vercel commit status。LINE 權杖只在實際發布步驟注入，不提供給驗證與 PR。Vercel work 正式分支及 `96sup/app-line-mini` 狀態來源須維持現行接線。

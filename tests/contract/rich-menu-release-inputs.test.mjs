@@ -190,3 +190,74 @@ void test('Web 部署閘門只接受目前 work SHA 成功，拒絕過期、失�
   assert.equal(run(sha, 'pending'), false)
   assert.equal(run(sha, ''), false)
 })
+
+void test('Rich Menu 比對可取回不在分支歷史的發布版本，無法取回時不產生發布決定', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'rich-menu-history-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  const runner = join(root, 'runner')
+  const remote = join(root, 'remote')
+  const git = (cwd, ...args) =>
+    execFileSync('git', args, { cwd, encoding: 'utf8', stdio: 'pipe' }).trim()
+  function snapshot(dir, label) {
+    mkdirSync(dir)
+    git(dir, 'init', '-q')
+    writeFileSync(join(dir, 'README.md'), label)
+    git(dir, 'add', 'README.md')
+    git(
+      dir,
+      '-c',
+      'user.name=test',
+      '-c',
+      'user.email=test@example.invalid',
+      '-c',
+      'commit.gpgsign=false',
+      'commit',
+      '-qm',
+      label,
+    )
+    return git(dir, 'rev-parse', 'HEAD')
+  }
+  const published = snapshot(remote, 'old published history')
+  const head = snapshot(runner, 'new history')
+  git(runner, 'remote', 'add', 'origin', remote)
+  mkdirSync(join(runner, 'scripts/line'), { recursive: true })
+  writeFileSync(
+    join(runner, 'scripts/line/rich-menu-release-inputs.mjs'),
+    readFileSync(new URL('../../scripts/line/rich-menu-release-inputs.mjs', import.meta.url)),
+  )
+  const body = readFileSync(
+    new URL('../../.github/workflows/rich-menu.yml', import.meta.url),
+    'utf8',
+  )
+    .split('      - name: Detect unpublished native release inputs\n')[1]
+    .split('      - uses: pnpm/action-setup')[0]
+    .split('        run: |\n')[1]
+    .split('\n')
+    .map((line) => line.slice(10))
+    .join('\n')
+  const output = join(root, 'output')
+  function run(sha) {
+    writeFileSync(output, '')
+    const history =
+      'gh() { case "$2" in */workflows/*) printf "1\\t%s\\n" "$PUBLISHED" ;; */jobs*) echo 1 ;; *) return 99 ;; esac; }\n'
+    execFileSync('bash', ['-c', history + body], {
+      cwd: runner,
+      env: {
+        ...process.env,
+        GIT_ALLOW_PROTOCOL: 'file',
+        GITHUB_REPOSITORY: 'fixture/repo',
+        BEFORE_SHA: head,
+        GITHUB_SHA: head,
+        PUBLISHED: sha,
+        GITHUB_OUTPUT: output,
+      },
+      stdio: 'pipe',
+    })
+    return readFileSync(output, 'utf8')
+  }
+  assert.throws(() => git(runner, 'cat-file', '-e', published))
+  assert.equal(run(published), 'changed=false\nverify=false\n')
+  assert.equal(git(runner, 'rev-parse', 'HEAD'), head)
+  assert.throws(() => run('a'.repeat(40)))
+  assert.equal(readFileSync(output, 'utf8'), '')
+})

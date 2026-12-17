@@ -50,12 +50,30 @@ export const richMenuVerificationPaths = Object.freeze([
   '.github/workflows/rich-menu.yml',
 ])
 
+function isCommitSha(sha) {
+  return typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha) && !/^0+$/.test(sha)
+}
+
+// A full checkout can still lack a previously published commit after a history rewrite.
+// Only the CLI may fetch objects. Never substitute HEAD for a known baseline.
+function ensureBaseline(sha) {
+  const objectType = () =>
+    execFileSync('git', ['cat-file', '--batch-check=%(objecttype)'], {
+      input: sha + '\n',
+      encoding: 'utf8',
+    }).trim()
+  let type = objectType()
+  if (type === sha + ' missing') {
+    execFileSync('git', ['fetch', '--no-tags', '--no-write-fetch-head', 'origin', sha], {
+      stdio: ['ignore', 'ignore', 'inherit'],
+    })
+    type = objectType()
+  }
+  if (type !== 'commit') throw new Error('Rich Menu baseline is not a commit: ' + sha)
+}
+
 function changedPaths(before, after, paths, cwd) {
-  if (
-    ![before, after].every(
-      (sha) => typeof sha === 'string' && /^[a-f0-9]{40}$/.test(sha) && !/^0+$/.test(sha),
-    )
-  )
+  if (![before, after].every(isCommitSha))
     throw new Error('Rich Menu release requires full before/after commit SHAs')
   const git = (args) => execFileSync('git', args, { cwd, encoding: 'utf8' })
   const changes = git([
@@ -86,7 +104,12 @@ export function planRichMenuRelease(before, after, published, cwd = process.cwd(
 }
 
 if (import.meta.main) {
-  const plan = planRichMenuRelease(process.argv[2], process.argv[3], process.argv[4])
+  const [, , before, after, published] = process.argv
+  const baselines = published ? [before, published] : [before]
+  if (![after, ...baselines].every(isCommitSha))
+    throw new Error('Rich Menu release requires full commit SHAs')
+  for (const sha of new Set(baselines)) ensureBaseline(sha)
+  const plan = planRichMenuRelease(before, after, published)
   console.log('changed=' + plan.changed)
   console.log('verify=' + plan.verify)
 }
