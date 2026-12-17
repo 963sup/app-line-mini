@@ -136,17 +136,45 @@ flowchart TD
 
 ### 三頁原生選單
 
-`grid.ts` 的瀏覽器公開介面 `workspaceMenuPages()` 定義原生選單。編輯器、預覽、PNG 匯出與 `render-native` 共用 `nativeMenus()`、`nativeArtwork()`。
+[grid.ts](../../../../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts) 的 `workspaceMenuPages()` 定義原生選單。編輯器、預覽、PNG 匯出與 `render-native` 共用 `nativeMenus()`、`nativeArtwork()`。
 
 - 六格選單與原生選單分開儲存草稿。匯出後須審查納入版本化來源，發布不讀瀏覽器草稿。
-- 展開 2500 × 1686，從上到下為頁籤 320 px、兩列各 523 px、底部 320 px。三頁各六項，Alias 沿用 main、daily、requests。
+- 展開 2500 × 1686，從上到下為頁籤 320 px、兩列各 523 px、底部 320 px。三頁各六項，Alias 依序為 `workspace-menu-main`、`workspace-menu-daily`、`workspace-menu-requests`。
 - 預設展開日常頁，三頁均設定 `selected: true`。底部整列開啟 MINI App，收合由 LINE 聊天列原生開關控制。
 
-| 頁籤 | 功能順序                           | 現行入口與能力核對                                                                                                                                                                                                                                                                                     |
-| ---- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 業務 | 進度、問題、討論、專案、排程、知識 | 依序開啟 `/dashboard`（個人工作概況）、`/browse/issues`、`/browse/discussions`、`/browse/projects`、`/calendar`（排程）、`/browse/repositories?destination=wiki`（選擇有權存取的庫後直接進入 Wiki）                                                                                                    |
-| 日常 | 簽到、移動、簽退、待辦、休息、通報 | 人力操作以 `/quick/participation?action=...` 進入本人來源選取與確認；待辦開啟 `/tasks`；通報開啟 `/quick/report`，選定來源後沿用 Issue 建立操作。                                                                                                                                                      |
-| 服務 | 請假、審批、補卡、費用、預約、公告 | 請假與補卡使用快捷人力頁；審批以 `/quick/participation?action=review` 選定來源後核准或拒絕待審人力申請，並提供財務審批入口；費用開啟 `/finance/applications`，公告開啟 `/feed`。預約開啟 /quick/appointment：單次預約建立 Repository 待辦、取消及查閱結果，沿用每日 UTC 03:00 掃描，不保證分鐘級準時。 |
+#### 18 個按鈕的驗收對照
+
+每頁從左到右、先上後下編號 1–6，排除切換頁籤與底列。18 格都是 URI Action，路徑接在 `miniAppUrl()` 後。登入後以 MINI App 工作階段識別本人。開啟、返回與重新整理都不提交業務操作。表內列出導覽目標或使用者確認後才呼叫的[來源操作](../../operations.md)。來源須重驗權限，拒絕時不得新增業務結果。
+
+| 位置與意圖  | URI 路徑                                 | 目標或操作                                     | 身分與拒絕                           | 讀回                           | 測試             |
+| ----------- | ---------------------------------------- | ---------------------------------------------- | ------------------------------------ | ------------------------------ | ---------------- |
+| 業務 1 進度 | `/dashboard`                             | 個人儀表板                                     | 本人，排除不可見工作                 | 指派給我的未結 Issue、未讀通知 | 導覽             |
+| 業務 2 問題 | `/browse/issues`                         | 全域 Issue 清單                                | 庫讀者，撤權後排除                   | 標題及 Issue 詳情連結          | 導覽、清單       |
+| 業務 3 討論 | `/browse/discussions`                    | 全域討論清單                                   | 庫讀者，撤權後排除                   | 標題及討論詳情連結             | 導覽、清單       |
+| 業務 4 專案 | `/browse/projects`                       | 全域專案清單                                   | 專案讀者，隱藏無權專案               | 可見專案與來源連結             | 導覽、清單       |
+| 業務 5 排程 | `/calendar`                              | 近期議程及 Project 日期                        | 依來源讀權過濾                       | 日期、跨月排序、專案週期       | 導覽、協作、對話 |
+| 業務 6 知識 | `/browse/repositories?destination=wiki`  | 選庫後進入 Wiki                                | 庫讀者，不能以參數取得讀權           | 所選庫的 Wiki 頁面             | 導覽、Wiki       |
+| 日常 1 簽到 | `/quick/participation?action=check-in`   | `repository.activity.checkIn`                  | 本人合資格作業，已有有效場次則拒絕   | 本人有效場次及簽到時間         | 快捷、活動       |
+| 日常 2 移動 | `/quick/participation?action=movement`   | `resource.human.startMovement` / `endMovement` | 本人作業，拒絕重複開始或錯配結束     | 本人移動區間起訖               | 快捷、人力       |
+| 日常 3 簽退 | `/quick/participation?action=check-out`  | `repository.activity.checkOut`                 | 本人有效場次，無配對或世代不符則拒絕 | 我的活動紀錄有簽退時間         | 快捷、活動       |
+| 日常 4 待辦 | `/tasks`                                 | Project 待辦及已確認工作                       | 來源讀者，排除無權項目               | 工作標題與狀態                 | 導覽、協作、對話 |
+| 日常 5 休息 | `/quick/participation?action=break`      | `resource.human.startBreak` / `endBreak`       | 本人作業，拒絕重複開始或錯配結束     | 本人休息區間起訖               | 快捷、人力       |
+| 日常 6 通報 | `/quick/report`                          | 選庫後 `repository.issue.create`               | 有建立資格，封存或撤權則拒絕         | 依新 Issue 編號開啟並核對標題  | 快捷             |
+| 服務 1 請假 | `/quick/participation?action=leave`      | `resource.human.requestLeave`                  | 本人合資格組織庫，排除個人庫         | 本人申請與審核狀態             | 快捷、人力       |
+| 服務 2 審批 | `/quick/participation?action=review`     | 人力核准或拒絕，另連至 `/finance/approvals`    | 組織庫管理者，禁止自審與重複決定     | 待審移除，申請人重開看決定     | 快捷、人力       |
+| 服務 3 補卡 | `/quick/participation?action=correction` | `resource.human.correctParticipation`          | 本人合資格組織庫，排除個人庫         | 本人申請與審核狀態             | 快捷、人力       |
+| 服務 4 費用 | `/finance/applications`                  | 本人請款、費用申請與補證                       | 本人依來源資格申報，撤權則拒絕       | 本人歷史及憑證送出後的待審狀態 | 財務、對話       |
+| 服務 5 預約 | `/quick/appointment`                     | `repository.appointment.create` / `cancel`     | 本人有待辦管理權，撤權或換代不執行   | 取消無待辦，到期只建立一筆     | 快捷、預約       |
+| 服務 6 公告 | `/feed`                                  | `content.announcement.list`                    | 個人或組織庫讀者，排除僅摘要權限     | 發布內文與時間，失敗可重試     | 導覽             |
+
+[人力規則](../../../../src/contexts/resource/README.md#spec-第一版操作政策)允許移動和休息獨立配對，兩者都不要求先簽到。[單次預約](../../../../src/contexts/repository/domain/actions/README.md)沿用每日 UTC 03:00 掃描，指定時間是執行下限。
+
+#### 驗收證據與缺口
+
+- [發布契約](../../../../tests/rich-menu-publish.test.ts)逐格核對面板座標、LINE 請求熱區、標籤、完整 URI 與路由。[快捷旅程](../../../../tests/e2e/quick-menu.spec.ts)沿用正式路徑，在隔離環境逐格核對網址、標題及瀏覽器返回。知識入口另驗選庫進入 Wiki。通報、預約從未選庫狀態開始，選庫後重新整理並返回，確認沒有新增 Issue 或預約。
+- 瀏覽器與旅程案例有[導覽](../../../../tests/browser/mini-app-navigation.spec.ts)、[Wiki](../../../../tests/browser/repositories.spec.ts)、[協作](../../../../tests/e2e/project-collaboration.spec.ts)、[對話](../../../../tests/e2e/line-group-notifications.spec.ts)及[財務](../../../../tests/browser/finance-points.spec.ts)。
+- 來源交易案例有[清單](../../../../tests/integration/global-resource-pages.test.ts)、[活動](../../../../tests/integration/activity.test.ts)、[人力](../../../../tests/integration/human.test.ts)、[預約](../../../../tests/integration/appointment.test.ts)及[財務](../../../../tests/integration/finance-disbursement.test.ts)。重送同一請求時須核對持久化結果只有一筆，拒絕時查無新增結果。
+- 仍須逐格從 LINE 真機開啟並返回，核對登入前後目的頁及參數。快捷頁返回 LINE 失敗時應回到 `/home`。通報與費用由選單進入後的重送仍缺完整旅程證據。
 
 自訂草稿未開放功能仍可用 LINE Message Action 傳送「功能名稱尚未開放」。已驗簽 Webhook 的既有即時回覆流程會回覆相同狀態與公告提示，並沿用既有收件及回覆機制。這些動作不執行業務寫入。
 
@@ -157,11 +185,6 @@ flowchart TD
 <a id="rich-menu-participation-entry"></a>
 
 版本化來源使用快捷 URI；正式 Channel 發布與真機驗收另行授權。業務旅程以 [Resource PRD](../../../../src/contexts/resource/PRD.md#rich-menu-participation-journey) 為準，授權、配對、收據及通知交易以 [Resource DESIGN](../../../../src/contexts/resource/DESIGN.md#quick-participation-design) 為準。
-
-| 入口       | MINI App 路徑                           | 接線                                     |
-| ---------- | --------------------------------------- | ---------------------------------------- |
-| 日常／簽到 | `/quick/participation?action=check-in`  | URI Action，透過本人合資格來源選擇及確認 |
-| 日常／簽退 | `/quick/participation?action=check-out` | URI Action，自動解析本人有效場次及確認   |
 
 沿用 `miniAppUrl()` 產生 Permanent Link；僅允許已知 action，不在 Router loader、初始化、返回或重新整理時提交。原生 Message Action 與 Postback Action 不會自動取得 GPS，不另建一套私聊打卡規則；群組文字打卡維持原契約。三頁 Alias、熱區與預設頁不變。
 

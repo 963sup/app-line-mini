@@ -311,13 +311,28 @@ void test('三個頁籤的六格功能與固定操作熱區完整覆蓋版型', 
     ],
   ]
   for (const [index, menu] of menus.entries()) {
-    for (const [tileIndex, panel] of menu.panels.slice(3, 9).entries()) {
-      const path = destinations[index][tileIndex]
-      assert.deepEqual(panel.action, {
+    const areas = menu.definition.areas
+    assert.equal(areas.length, 9, menu.alias) // Two switches, six URI actions and the footer.
+    for (const [tileIndex, path] of destinations[index].entries()) {
+      const panel = menu.panels[3 + tileIndex]
+      const column = tileIndex % 3
+      const bounds = {
+        x: [0, 833, 1666][column],
+        y: tileIndex < 3 ? 320 : 843,
+        width: column === 2 ? 834 : 833,
+        height: 523,
+      }
+      const action = {
         type: 'uri',
         label: titles[index][tileIndex],
         uri: 'https://miniapp.line.me/example' + path,
-      })
+      }
+      const location = menu.alias + ' ' + action.label
+      assert.deepEqual(panel.bounds, bounds, location)
+      assert.deepEqual(panel.action, action, location)
+      // Check the LINE request separately from the rendered panel at the same position.
+      const area = areas.find(({ bounds: b }) => b.x === bounds.x && b.y === bounds.y)
+      assert.deepEqual(area, { bounds, action }, location)
     }
   }
   assert.deepEqual(

@@ -1,9 +1,94 @@
 import { expect } from '@playwright/test'
+import { workspaceMenuPages } from '../../src/infrastructure/integrations/line/messaging/rich-menu/grid.ts'
 import {
   openScopedPage,
   scopeBrowserContext,
   scopedTest as test,
 } from '../support/browser-firebase.ts'
+
+test('Rich Menu 18 格直達目的頁，返回及重新整理不代送操作', async ({
+  page,
+  baseURL,
+  actorScope,
+}) => {
+  test.setTimeout(120_000)
+  const origin = new URL(baseURL!).origin
+  const home = origin + '/home'
+  await openScopedPage(page, home, actorScope[0])
+  const ownerId = actorScope[0].accountId
+  const name = 'Menu ' + crypto.randomUUID()
+  const created = await page.request.post('/api/repository/', {
+    headers: { origin },
+    data: { ownerId, name },
+  })
+  expect(created.ok()).toBe(true)
+  const { repository } = await created.json()
+  const headings = [
+    '儀表板',
+    '所有議題',
+    '所有討論',
+    '所有專案',
+    '月曆',
+    '所有儲存庫',
+    '簽到',
+    '移動',
+    '簽退',
+    '待辦',
+    '休息',
+    '通報',
+    '請假',
+    '審批',
+    '補卡',
+    '申請',
+    '預約',
+    '動態',
+  ]
+  const tiles = workspaceMenuPages(origin).flatMap((menu) => menu.sections)
+  expect(tiles).toHaveLength(headings.length)
+  const homeAction = page.getByRole('button', { name: '建立程式庫', exact: true })
+  await expect(homeAction).toBeVisible()
+  for (const [index, tile] of tiles.entries()) {
+    await test.step(tile.title, async () => {
+      expect(tile.kind).toBe('uri')
+      await page.goto(tile.value)
+      const heading = page.getByRole('heading', { level: 1, name: headings[index], exact: true })
+      await expect(heading).toBeVisible()
+      await expect(page).toHaveURL(tile.value)
+      if (tile.title === '知識') {
+        const wiki = page.locator('.mini-app-content').getByRole('link', { name, exact: true })
+        await wiki.click()
+        await expect(page).toHaveURL((url) => url.pathname.endsWith('/' + repository.id + '/wiki'))
+        await expect(page.getByLabel('Wiki 路徑')).toBeVisible()
+        await page.goBack()
+        await expect(page).toHaveURL(tile.value)
+        await expect(wiki).toBeVisible()
+      }
+      if (tile.title === '通報' || tile.title === '預約') {
+        const source = page.getByRole('combobox', { name: '目標儲存庫', exact: true })
+        await expect(source).toHaveValue('')
+        await source.selectOption(repository.id)
+        await expect(
+          page.getByRole('button', {
+            name: tile.title === '通報' ? '通報' : '確認預約',
+            exact: true,
+          }),
+        ).toBeVisible()
+        await page.reload()
+        await expect(heading).toBeVisible()
+        await expect(source).toHaveValue('')
+      }
+      await page.goBack()
+      await expect(page).toHaveURL(home)
+      await expect(homeAction).toBeVisible()
+    })
+  }
+  const { adminFirestore } = await import('../../src/infrastructure/index.server.ts')
+  const db = adminFirestore()
+  for (const collection of ['issues', 'scheduleAppointments']) {
+    const rows = await db.collection(collection).where('repositoryId', '==', repository.id).get()
+    expect(rows.empty, collection).toBe(true)
+  }
+})
 
 test(
   'Rich Menu 人力快捷操作及通報沿用來源交易',
