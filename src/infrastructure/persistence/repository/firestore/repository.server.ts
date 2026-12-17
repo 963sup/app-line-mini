@@ -30,7 +30,6 @@ import {
 import { repositoryRoles } from '../../../../contexts/iam/contracts/index.ts'
 import {
   acceptsRepositoryScope,
-  canDiscardInitialVersionHistory,
   canListRepository,
   changeDirectGrant,
   changeRepositoryPublication,
@@ -42,6 +41,8 @@ import {
   nextGovernanceVersion,
   repositoryCollaborators,
   repositoryDisclosure,
+  repositoryRetentionChecks,
+  repositoryTeamDirectory,
   transferRepositoryOwnership,
   validRepositoryCreation,
 } from '../../../../contexts/repository/contracts/persistence.ts'
@@ -359,13 +360,9 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
           alsoHasAccess: directory.alsoHasAccess,
           owners: directory.owners,
           basePermission: facts ? (facts.repositoryBasePermission ?? 'read') : null,
-          teams: (facts?.teams ?? []).flatMap((team) => {
-            const grant = current.teamReads?.find(
-              (entry) =>
-                entry.id === team.id && entry.incarnation === (team.incarnation ?? team.id),
-            )
-            return grant ? [{ id: team.id, name: team.name, role: grant.role ?? 'read' }] : []
-          }),
+          teams: repositoryTeamDirectory(current.ownerId, facts?.teams).assignedTeams(
+            current.teamReads,
+          ),
         } as const
       }
       let decision = changeDirectGrant(current, command, Boolean(facts))
@@ -911,27 +908,26 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
         version,
         async (transaction, current) => {
           const within = (source: string) => db.collection(source).where('repositoryId', '==', id)
-          // A creation-only root is structural; any retained history or workflow reference blocks deletion.
           const history = db.collection('repositoryVersionControls').doc(id)
           const currentVersion = (await transaction.get(history)).data() as VersionState | undefined
-          if (
-            (currentVersion &&
-              (currentVersion.repositoryId !== id ||
-                !canDiscardInitialVersionHistory(currentVersion))) ||
-            !(await transaction.get(repositories.doc(id).collection('actionRuns').limit(1))).empty
-          )
-            return false
-          const dependencies = [
-            // Retained appointment and calendar history still prevents empty-repository deletion.
-            within('scheduleAppointments'),
-            within('scheduleCalendarEntries'),
-            // Archived agreements still prevent deleting the source of their evidence.
-            ...['issues', 'discussions', 'wikiPages', 'contracts'].map(within),
-            repositories.doc(id).collection('activityOwners'),
-            within('labels').where('deleted', '==', false),
-            within('milestones').where('state', 'in', ['open', 'closed']),
-          ]
-          for (const query of dependencies) {
+          const checks = repositoryRetentionChecks(id, currentVersion)
+          if (!checks) return false
+          const sources = {
+            run: repositories.doc(id).collection('actionRuns'),
+            appointment: within('scheduleAppointments'),
+            'calendar-entry': within('scheduleCalendarEntries'),
+            issue: within('issues'),
+            discussion: within('discussions'),
+            wiki: within('wikiPages'),
+            agreement: within('contracts'),
+            activity: repositories.doc(id).collection('activityOwners'),
+            label: within('labels'),
+            milestone: within('milestones'),
+          }
+          for (const check of checks) {
+            let query: Query = sources[check.kind]
+            if (check.kind === 'label') query = query.where('deleted', '==', check.deleted)
+            if (check.kind === 'milestone') query = query.where('state', 'in', check.states)
             if (!(await transaction.get(query.limit(1))).empty) return false
           }
           return withFirestoreTransactionScope(db, transaction, async (scope) => {

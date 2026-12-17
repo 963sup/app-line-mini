@@ -59,17 +59,14 @@ export {
 } from '../domain/issue/issue.ts'
 export { mentionedAccounts } from '../domain/issue/mentions.ts'
 export { permitsIssueRelation } from '../../iam/contracts/index.ts'
-export { pulseWindow, summarizePulse } from '../domain/pulse/pulse.ts'
 export {
+  repositoryRetentionChecks,
   validRepositoryCreation,
   type RepositoryCreation,
   type Repository,
   type RepositoryOwner,
 } from '../domain/repository/repository.ts'
-export {
-  canDiscardInitialVersionHistory,
-  isUnbornVersionHistory,
-} from '../domain/repository/version-state.ts'
+export { isUnbornVersionHistory } from '../domain/repository/version-state.ts'
 export { issueClosureRun } from '../domain/actions/workflows.ts'
 
 export { commentReactionKinds } from '../domain/repository/comment-reactions.ts'
@@ -99,6 +96,7 @@ export type {
 export { addVisit } from '../domain/traffic/traffic.ts'
 export type { TrafficDay } from '../domain/traffic/traffic.ts'
 export type { DiscussionContribution } from '../domain/discussion/contribution-insights.ts'
+export { dependencyEndpoint } from '../domain/issue-relation-graph/dependency-insights.ts'
 export type { DependencyEdge } from '../domain/issue-relation-graph/dependency-insights.ts'
 export { repositorySubscriptions } from '../domain/actions/automations.ts'
 export { internalClosureWorkflow, type RunMetric } from '../domain/actions/run-metrics.ts'
@@ -199,6 +197,7 @@ export {
   changeDirectGrant,
   changeRepositoryTeamGrant,
   repositoryTeamChange,
+  repositoryTeamDirectory,
 } from '../domain/repository/grants.ts'
 
 export { conversationWriteState } from '../domain/conversation/conversation.ts'

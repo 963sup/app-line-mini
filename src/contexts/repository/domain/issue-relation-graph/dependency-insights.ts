@@ -38,3 +38,17 @@ export function reviewDependencies(edges: ReadonlyArray<DependencyEdge>) {
     return cycle || blocked ? [{ edge, cycle, blocked }] : []
   })
 }
+
+/** An authorized repository can disclose only its own Issue, with unknown legacy state left absent. */
+export function dependencyEndpoint(
+  repositoryId: string,
+  ownerId: string,
+  issue:
+    | { repositoryId: string; title: string; number: number; closeReason?: string | null }
+    | undefined,
+): DependencyEndpoint | undefined {
+  if (!issue || issue.repositoryId !== repositoryId) return
+  const endpoint = { repositoryId, ownerId, number: issue.number, title: issue.title }
+  if (issue.closeReason === undefined) return endpoint
+  return { ...endpoint, state: issue.closeReason === null ? 'open' : 'closed' }
+}

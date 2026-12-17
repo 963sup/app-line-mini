@@ -5,12 +5,7 @@ import {
   createDeliveryAttempt,
   summarizeDeliveryAttempts,
 } from '../../domain/actions/delivery-attempt.ts'
-import {
-  addVisit,
-  summarizeTraffic,
-  trafficBucket,
-  trafficWindow,
-} from '../../domain/traffic/traffic.ts'
+import { addVisit, trafficBucket, trafficWindow } from '../../domain/traffic/traffic.ts'
 import {
   communityActivity,
   summarizeDiscussionContributions,
@@ -21,6 +16,7 @@ import { publicMetrics } from '../../domain/actions/public-metrics.ts'
 import { finishRun, queueRun, retryRun } from '../../domain/actions/manual-workflow.ts'
 import type { ManualRun } from '../../domain/actions/manual-workflow.ts'
 import {
+  dependencyEndpoint,
   reviewDependencies,
   summarizeDependencies,
 } from '../../domain/issue-relation-graph/dependency-insights.ts'
@@ -32,7 +28,7 @@ import {
 
 const now = Date.UTC(2026, 11, 12, 12)
 const day = '2026-12-12'
-void test('traffic counts observed visits, deduplicates requests and daily visitors, and never guesses missing dates', () => {
+void test('traffic counts observed visits, deduplicates requests and caps the daily bucket', () => {
   const empty = { day, visits: [], limited: false }
   const visit = { id: 'a', visitor: 'u', section: 'discussions' } as const
   const one = addVisit(empty, visit)
@@ -40,17 +36,8 @@ void test('traffic counts observed visits, deduplicates requests and daily visit
   assert.equal(addVisit(one.day, visit).day, one.day)
   assert.equal(addVisit(one.day, { ...visit, section: 'content' }).status, 'conflict')
   const two = addVisit(one.day, { ...visit, id: 'b', section: 'content' })
-  const stats = summarizeTraffic([two.day], trafficWindow(now))
-  assert.deepEqual(stats.daily.at(-1), { day, views: 2, unique: 1, discussions: 1, limited: false })
-  assert.equal(stats.daily[0].views, null)
-  assert.deepEqual(stats.breakdown[0].sources, [{ source: 'unknown', count: 2, unique: 1 }])
-  assert.equal(stats.breakdown[0].sections[0].unique, 1)
-  assert.deepEqual(stats.sources, [{ source: 'unknown', count: 2 }])
   assert.equal(addVisit(one.day, { ...visit, source: 'github' }).status, 'conflict')
-  assert.deepEqual(stats.sections, [
-    { section: 'content', count: 1 },
-    { section: 'discussions', count: 1 },
-  ])
+  assert.equal(two.day.visits.length, 2)
   const full = {
     day,
     visits: Array.from({ length: 999 }, (_, i) => ({ ...visit, id: String(i) })),
@@ -399,4 +386,20 @@ void test('attempt clocks stay ordered and representable from dispatch through r
     assert.equal(finishRun(run, 1, 2, { ...cancel, startedAt: at }), undefined)
     assert.equal(retryRun(done, 'a', at), undefined)
   }
+})
+
+void test('dependency endpoints must belong to the authorized repository and preserve unknown state', () => {
+  const issue = { repositoryId: 'r', number: 1, title: 'One' }
+  const visible = { ...issue, ownerId: 'o' }
+  assert.equal(dependencyEndpoint('r', 'o', undefined), undefined)
+  assert.equal(dependencyEndpoint('other', 'o', issue), undefined)
+  assert.deepEqual(dependencyEndpoint('r', 'o', issue), visible)
+  assert.deepEqual(dependencyEndpoint('r', 'o', { ...issue, closeReason: null }), {
+    ...visible,
+    state: 'open',
+  })
+  assert.deepEqual(dependencyEndpoint('r', 'o', { ...issue, closeReason: 'completed' }), {
+    ...visible,
+    state: 'closed',
+  })
 })

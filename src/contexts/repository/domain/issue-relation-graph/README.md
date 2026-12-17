@@ -31,3 +31,5 @@
 ## 待核對
 
 - [ ] 檢查父子或依賴關係形成循環的處理，附操作與測試路徑。
+
+[依賴端點](dependency-insights.ts)比對授權庫與實際 Issue 歸屬，舊資料未知狀態不列為已結案。[驗收](../../tests/domain/source-insights.test.ts)

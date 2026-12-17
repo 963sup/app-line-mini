@@ -1,7 +1,8 @@
 import { canViewOrganizationParticipation } from '../../../../resource/contracts/index.ts'
 import type { IssueClosed } from '../../../domain/issue/issue.ts'
 import type { RepositoryEvent } from '../../../contracts/index.ts'
-import { pulseWindow, summarizePulse } from '../../../domain/pulse/pulse.ts'
+import { utcDayKey, utcDayMs } from '../../../../../core/time/calendar-day.ts'
+import { pulseWindow } from '../../../domain/pulse/pulse.ts'
 import { listRepositoryParticipants } from '../repository/list-participants.ts'
 
 /** Use current repository access before loading events, and limit check-in/out disclosure to its owner scope. */
@@ -16,13 +17,12 @@ export async function readPulse(
 ) {
   if (!access?.canRead) return { status: 'not-found' } as const
   const { from, until } = pulseWindow(days, now)
-  const activities = await readEvents(from, until)
+  const activities = (await readEvents(from, until)).filter(
+    (event) => event.occurredAt >= from && event.occurredAt < until,
+  )
   const opened = activities
     .flatMap((event) =>
-      event.type === 'issue.created' &&
-      event.resourceKind === 'issue' &&
-      event.occurredAt >= from &&
-      event.occurredAt < until
+      event.type === 'issue.created' && event.resourceKind === 'issue'
         ? [{ number: event.number, at: event.occurredAt }]
         : [],
     )
@@ -37,14 +37,34 @@ export async function readPulse(
       from,
       until,
       opened,
-      activeIssues: new Set([
-        ...opened.map((e) => e.number),
-        ...closures
-          .filter((e) => e.occurredAt >= from && e.occurredAt < until)
-          .map((e) => e.number),
-      ]).size,
+      activeIssues: new Set([...opened.map((e) => e.number), ...closures.map((e) => e.number)])
+        .size,
       ...summarizePulse(closures, from, until),
       participants,
     },
   } as const
+}
+
+function summarizePulse(events: ReadonlyArray<IssueClosed>, from: number, until: number) {
+  const daily = Array.from({ length: Math.ceil((until - from) / utcDayMs) }, (_, index) => ({
+    date: utcDayKey(from + index * utcDayMs),
+    count: 0,
+  }))
+  const reasons = { completed: 0, not_planned: 0, duplicate: 0 }
+  const issues = new Set<string>()
+  const recent = []
+  for (const event of events) {
+    daily[Math.floor((event.occurredAt - from) / utcDayMs)].count++
+    reasons[event.reason]++
+    issues.add(event.issueId)
+    recent.push({ id: event.id, number: event.number, reason: event.reason, at: event.occurredAt })
+  }
+  recent.sort((a, b) => b.at - a.at || a.id.localeCompare(b.id))
+  return {
+    daily,
+    reasons,
+    issues: issues.size,
+    closures: recent.length,
+    recent: recent.slice(0, 10),
+  }
 }

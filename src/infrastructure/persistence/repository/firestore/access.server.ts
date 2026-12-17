@@ -15,6 +15,7 @@ import type { Firestore } from 'firebase-admin/firestore'
 import {
   compareRepositoryNames,
   repositoryTeamChange,
+  repositoryTeamDirectory,
 } from '../../../../contexts/repository/contracts/persistence.ts'
 import type { ManageRepositoryAccess } from '../../../../contexts/repository/contracts/persistence.ts'
 
@@ -58,21 +59,18 @@ export function firestoreRepositoryAccess(
             )
               return
           } else if (!mayManageOwners(subject, facts)) return
-          const teams = (facts.teams ?? []).filter((team) => team.ownerAccountId === organizationId)
-          const incarnations = new Map(teams.map((team) => [team.id, team.incarnation ?? team.id]))
+          const directory = repositoryTeamDirectory(organizationId, facts.teams)
           const documents = scoped
             ? [scoped]
             : (await tx.get(collection.where('ownerId', '==', organizationId))).docs
           return {
             version: facts.version,
             permission: facts.repositoryBasePermission ?? 'read',
-            teams: teams.map(({ id, name }) => ({ id, name })),
+            teams: directory.teams,
             repositories: documents
               .map((doc) => {
                 const record = doc.data() as RepositoryDocument
-                const teamRoles = (record.teamReads ?? []).filter(
-                  (team) => incarnations.get(team.id) === team.incarnation,
-                )
+                const teamRoles = directory.currentGrants(record.teamReads)
                 return {
                   id: doc.id,
                   name: record.name,

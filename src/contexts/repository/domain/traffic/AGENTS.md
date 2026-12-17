@@ -1,3 +1,3 @@
 # 流量觀測
 
-- **MUST** 檢查同一時段的訪問計數口徑。[驗收](README.md#spec) · [模型](../../model.md)。
+- **MUST** Community 只取日摘要，Traffic 明細另驗管理資格。核對同一時段與缺日的計數口徑。[驗收](README.md#spec) · [模型](../../model.md)。

@@ -1,4 +1,8 @@
-import { initialVersionState, isUnbornVersionHistory } from './version-state.ts'
+import {
+  canDiscardInitialVersionHistory,
+  initialVersionState,
+  isUnbornVersionHistory,
+} from './version-state.ts'
 import type { VersionState } from './version-state.ts'
 import { reachableCommits } from '../commits/commit.ts'
 import { validBranchName } from '../branches/branch.ts'
@@ -106,4 +110,28 @@ export function createRepository(
   const creation = version && repositoryCreation(normalized, version)
   if (!creation) throw new Error('Invalid repository creation facts')
   return creation
+}
+
+/**
+ * A repository with retained history cannot be removed. Otherwise each listed source
+ * must be empty under its retention condition before preparing any unlink or write.
+ */
+export function repositoryRetentionChecks(repositoryId: string, history: VersionState | undefined) {
+  if (
+    history &&
+    (history.repositoryId !== repositoryId || !canDiscardInitialVersionHistory(history))
+  )
+    return
+  return [
+    { kind: 'run' },
+    { kind: 'appointment' },
+    { kind: 'calendar-entry' },
+    { kind: 'issue' },
+    { kind: 'discussion' },
+    { kind: 'wiki' },
+    { kind: 'agreement' },
+    { kind: 'activity' },
+    { kind: 'label', deleted: false },
+    { kind: 'milestone', states: ['open', 'closed'] },
+  ] as const
 }
