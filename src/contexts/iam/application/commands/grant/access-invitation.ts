@@ -59,7 +59,13 @@ export async function changeAccessInvitation(
       } as const
     if (invitationState(current, now) !== 'pending') return { status: 'conflict' } as const
     const auth = await invitationAuthority(ports, current.inviter, current)
-    if (!hasInvitationAuthority(current, auth)) return { status: 'conflict' } as const
+    if (!auth) return { status: 'conflict' } as const
+    if (!hasInvitationAuthority(current, auth)) {
+      if (command.action === 'redeem-link') {
+        record({ ...current, state: 'failed', updatedAt: now, reason: 'authority-or-target-changed' })
+      }
+      return { status: 'conflict' } as const
+    }
     if (command.action === 'preview-link')
       return {
         status: 'ok',
