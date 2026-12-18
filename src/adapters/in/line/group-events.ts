@@ -1,3 +1,4 @@
+import { groupCommandHelp } from './command-help.ts'
 import { conversationCommand } from './group-command.ts'
 import { isInputRecord } from '../../../core/operation/record.ts'
 import type { WebhookBatch } from './payload.ts'
@@ -102,6 +103,8 @@ export function handleSignedGroupIntents(
       )
     },
     async message(message) {
+      const help = groupCommandHelp(message.text, message.addressedToBot)
+      if (help) return ports.reply(message.replyToken, help, 'group-command-help')
       const command = conversationCommand(message.text, message.addressedToBot)
       if (command) {
         if (message.userId && (await ports.alreadyAccepted(message))) return

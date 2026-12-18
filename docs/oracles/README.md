@@ -18,6 +18,7 @@
 - [access-delivery](integration/access-delivery.md) · [Oracle](../../tests/oracles/integration/access-delivery.oracle.test.ts) · reader, delivery, personal-role, grant-boundary, admission
 - [conversation](integration/conversation.md) · [Oracle](../../tests/oracles/integration/conversation.oracle.test.ts) · CONV-CHECK-01, CONV-SUMMARY-01, CONV-CANDIDATE-01, CONV-MEDIA-01
 - [dispatch](integration/dispatch.md) · [Oracle](../../tests/oracles/integration/dispatch.oracle.test.ts) · MSG-DISPATCH-01
+- [line-command-help](integration/line-command-help.md) · [Oracle](../../tests/oracles/integration/line-command-help.oracle.test.ts) · LINE-HELP-01
 - [line-events](integration/line-events.md) · [Oracle](../../tests/oracles/integration/line-events.oracle.test.ts) · LINE-EVENT-01
 - [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/transaction-scope.oracle.test.ts) · TX-SCOPE-01
 

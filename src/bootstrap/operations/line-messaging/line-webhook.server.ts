@@ -1,3 +1,4 @@
+import { privateCommandHelp } from '../../../adapters/in/line/command-help.ts'
 import { handlePersonal } from './personal.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
@@ -58,6 +59,7 @@ import { handleLineGroupInteraction } from './line-group-interaction.server.ts'
 export async function handleLineWebhook(request: Request) {
   const reserved = reservedMenuReplies(nativeMenus('https://miniapp.line.me'))
   const entries: Array<ChatEntry> = [
+    privateCommandHelp(),
     notificationSettings(),
     ...lineAccountRegistration(),
     ...reserved.entries,
