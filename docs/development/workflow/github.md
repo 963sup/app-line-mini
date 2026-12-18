@@ -6,7 +6,7 @@ In Upstash Box, use the existing Git connection to fetch and push commits. Use a
 
 ## CI responsibilities
 
-The automated verification workflow has been removed. Production Rich Menu publication remains blocked pending replacement checks. Keep verification credentials separate from release credentials.
+Deploy work manually from Vercel using the intended commit SHA. Only native menu input changes on work trigger automatic Rich Menu checks. Manual retries also require a difference from a confirmed publication. Production Rich Menu publication remains blocked pending replacement checks. Keep verification credentials separate from release credentials.
 
 <a id="操作規格"></a>
 
