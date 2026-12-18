@@ -23,33 +23,21 @@ if ! command -v node >/dev/null; then
   echo '請先由執行環境提供 Node.js 與 npm。' >&2
   exit 1
 fi
-node_range=$(node -p 'require("./package.json").engines.node')
+node_version=$(node -p 'require("./package.json").engines.node')
 pnpm_spec=$(node -p 'require("./package.json").packageManager')
-if [[ "$node_range" =~ ^([1-9][0-9]*)\.x$ ]]; then
-  node_major=${BASH_REMATCH[1]}
-  min_minor=0
-  min_patch=0
-elif [[ "$node_range" =~ ^\^([1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
-  node_major=${BASH_REMATCH[1]}
-  min_minor=${BASH_REMATCH[2]}
-  min_patch=${BASH_REMATCH[3]}
-else
-  echo "不支援 engines.node：$node_range（預期 N.x 或 ^N.M.P，N ≥ 1）" >&2
+pnpm_version=$(node -p 'require("./package.json").engines.pnpm')
+exact_version='^[1-9][0-9]*[.](0|[1-9][0-9]*)[.](0|[1-9][0-9]*)$'
+if [[ ! "$node_version" =~ $exact_version ]]; then
+  echo "engines.node 必須為固定版本 N.M.P，收到 $node_version" >&2
   exit 1
 fi
-if [[ ! "$pnpm_spec" =~ ^pnpm@[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-  echo "不支援 packageManager：$pnpm_spec（預期 pnpm@N.M.P）" >&2
+if [[ ! "$pnpm_version" =~ $exact_version || "$pnpm_spec" != "pnpm@$pnpm_version" ]]; then
+  echo "engines.pnpm 必須為固定版本 N.M.P，並與 packageManager 一致" >&2
   exit 1
 fi
-pnpm_version=${pnpm_spec#pnpm@}
 
 toolchain_matches() {
-  local version
-  version=$(node --version) || return 1
-  [[ "$version" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]] || return 1
-  (( BASH_REMATCH[1] == node_major &&
-     (BASH_REMATCH[2] > min_minor ||
-      (BASH_REMATCH[2] == min_minor && BASH_REMATCH[3] >= min_patch)) )) || return 1
+  [[ $(node --version) == "v$node_version" ]] || return 1
   [[ $(pnpm --version 2>/dev/null) == "$pnpm_version" ]]
 }
 
@@ -64,10 +52,10 @@ if ! toolchain_matches; then
     echo '請先由執行環境提供 npm。' >&2
     exit 1
   fi
-  npm install --prefix "$toolchain" --no-audit --no-fund "node@$node_range" "$pnpm_spec"
+  npm install --save-exact --prefix "$toolchain" --no-audit --no-fund "node@$node_version" "$pnpm_spec"
   export PATH="$toolchain/node_modules/.bin:$PATH"
   if ! toolchain_matches; then
-    echo "安裝後工具版本不符，需要 Node $node_range、$pnpm_spec，實際版本如下" >&2
+    echo "安裝後工具版本不符，需要 Node $node_version、$pnpm_spec，實際版本如下" >&2
     node --version >&2
     pnpm --version >&2
     exit 1
