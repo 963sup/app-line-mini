@@ -210,6 +210,7 @@ export async function readAssistantSettings(
         ...base,
         state: 'active',
         policyId: policy.id,
+        paused: policy.recording?.enabled === false,
         expiresAt: policy.expiresAt,
         owner: policy.subject === subject,
         authors: policy.authors.length,

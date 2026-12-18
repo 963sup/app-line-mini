@@ -30,6 +30,7 @@ import {
   canReadMemberAnswer,
   collectConversationEvents,
   conversationPermitted,
+  setGroupRecording,
   summarizeLineConversation,
 } from './line-conversation.server.ts'
 import { readFirestoreInterfaceLocale } from '../../dependencies/account/firestore/profile.server.ts'
@@ -40,6 +41,7 @@ import { identifyLineGroup, leaveLineGroup } from '../account/line-group-binding
 import {
   acknowledgeRead,
   runtimeMessagingClient,
+  verifyRuntimeBotDestination,
 } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import {
   inlineLineReply,
@@ -50,6 +52,7 @@ import {
 import {
   handleRegistration,
   lineAccountRegistration,
+  setLineNotification,
 } from '../line-identity/line-account-registration.server.ts'
 import { receive } from './receive.server.ts'
 import { messagingChannelSecret } from '../../../infrastructure/integrations/line/messaging/config.server.ts'
@@ -90,6 +93,9 @@ export async function handleLineWebhook(request: Request) {
           handleTrial(payload, (token, text) => replyText(token, text, 'review-trial')),
         group: (payload) =>
           handleSignedGroupIntents(payload, {
+            recording: setGroupRecording,
+            verify: verifyRuntimeBotDestination,
+            preference: setLineNotification,
             identify: (user, group, time) =>
               identifyLinkedGroup(user, group, time, principalForLineAccount, identifyLineGroup),
             leave: leaveLineGroup,

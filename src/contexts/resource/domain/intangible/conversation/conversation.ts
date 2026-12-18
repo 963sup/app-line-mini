@@ -28,6 +28,7 @@ export type ConversationPolicy = {
   candidateTimeZone?: string
   authors: Array<string>
   notice: string
+  recording?: { enabled: boolean; at: number; eventId: string; actor: string }
   startedAt: number
   expiresAt: number
 }
@@ -157,6 +158,7 @@ function collectMessage(state: Conversation, event: ConversationEvent, now: numb
   const accepted =
     event.kind !== 'remove' &&
     (event.kind !== 'edit' || current !== undefined) &&
+    (!policy.recording || (policy.recording.enabled && event.at > policy.recording.at)) &&
     policy.authors.includes(event.author) &&
     event.text.trim().length > 0 &&
     event.text.length <= 1000

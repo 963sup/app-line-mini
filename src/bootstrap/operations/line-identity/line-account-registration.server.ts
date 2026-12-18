@@ -22,6 +22,14 @@ import type { WebhookBatch } from '../../../adapters/in/line/payload.ts'
 
 export { lineAccountRegistration } from '../../../adapters/in/line/registration.server.ts'
 
+export function setLineNotification(input: Parameters<typeof updateLinePreference>[0]) {
+  return updateLinePreference(input, {
+    principal: principalForLineAccount,
+    work: firestoreUnitOfWork,
+    record: recordPrivateLinePreference,
+  })
+}
+
 export function handleRegistration(
   batch: WebhookBatch,
   reserved: ReadonlySet<string>,
@@ -33,12 +41,7 @@ export function handleRegistration(
     profileName: registrationProfileName,
     principal: principalForLineAccount,
     link: configuredChatLink(),
-    preference: (input) =>
-      updateLinePreference(input, {
-        principal: principalForLineAccount,
-        work: firestoreUnitOfWork,
-        record: recordPrivateLinePreference,
-      }),
+    preference: setLineNotification,
     register: (subject, input) => {
       const channel = loginChannelId()
       return registerLineChat(input, {

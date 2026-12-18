@@ -1,9 +1,12 @@
+import { humanRecords } from '../../../infrastructure/persistence/resource/firestore/human.server.ts'
+import { readActivitySession } from '../../../infrastructure/persistence/repository/firestore/activity.server.ts'
 import { attendanceSource } from '../../../adapters/out/persistence/group-sources.ts'
 import { scopedGroupReceipt } from '../../../infrastructure/persistence/repository/firestore/group-check-in.server.ts'
 import {
   authorizeBoundCheckIn,
   commitGroupCheckIn,
   runGroupCheckIn,
+  toggleHumanInterval,
 } from '../../../contexts/resource/contracts/application.ts'
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/group-reply.ts'
 import { receiveCheckIn } from '../../../adapters/in/line/group-command.ts'
@@ -52,14 +55,34 @@ export async function handleLineGroupInteraction(
                 authorizeBoundCheckIn(binding, () =>
                   authorizeRepositoryCheckIn(scope, binding.resource.id, actor, binding.ownerId),
                 ),
-              perform: ({ resource, ownerId }, access, actor, intent) =>
-                recordRepositoryCheckIn(scope, access, events, actor, {
+              perform: ({ resource, ownerId }, access, actor, intent) => {
+                if (intent.action === 'break' || intent.action === 'movement') {
+                  const target = {
+                    repositoryId: resource.id,
+                    ownerId,
+                    expectedOwnerGeneration: access.ownerGeneration,
+                  }
+                  return toggleHumanInterval(
+                    humanRecords(scope, target, (id) => readActivitySession(scope, target, id)),
+                    actor,
+                    access,
+                    {
+                      ...target,
+                      requestId: receipt.requestId,
+                      kind: intent.action,
+                      requestedAt: intent.requestedAt,
+                    },
+                    receivedAt,
+                  )
+                }
+                return recordRepositoryCheckIn(scope, access, events, actor, {
                   ...intent,
                   repositoryId: resource.id,
                   ownerId,
                   requestId: receipt.requestId,
                   location: null,
-                }),
+                })
+              },
               record: (entry) => receipt.record(entry),
               stageReply: (outcome) =>
                 stageGroupReply(

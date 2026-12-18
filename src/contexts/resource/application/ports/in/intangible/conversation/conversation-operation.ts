@@ -86,6 +86,7 @@ export type AssistantSettings = { status: 'ok'; destination: string; configured:
   | { state: 'inactive' | 'expired'; self?: string }
   | {
       state: 'active'
+      paused?: boolean
       policyId: string
       expiresAt: number
       owner: boolean

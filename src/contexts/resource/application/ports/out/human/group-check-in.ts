@@ -13,6 +13,8 @@ export type CheckInSource = {
 }
 
 export type GroupParticipation =
+  | { action: 'break'; requestedAt: number }
+  | { action: 'movement'; requestedAt: number }
   | { action: 'check-in' }
   | { action: 'check-out'; requestedAt: number }
 export type GroupSources<TAccess, TEvent> = {

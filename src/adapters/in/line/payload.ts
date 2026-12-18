@@ -19,7 +19,7 @@ export function parseWebhook(value: unknown, includeUnaddressed = false): Webhoo
   return { destination: value.destination, events }
 }
 
-function addressedEvent(event: Record<string, unknown>) {
+export function addressedEvent(event: Record<string, unknown>) {
   if (
     !isInputRecord(event.source) ||
     (event.source.type !== 'group' && event.source.type !== 'room') ||

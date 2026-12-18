@@ -50,9 +50,9 @@ async function dispatchGroupCheckIn<TAccess, TEvent>(
   const { binding, access } = permitted[0]
   // A delayed check-out must not close a session opened after the verified event.
   const intent: GroupParticipation =
-    command.action === 'check-out'
-      ? { action: 'check-out', requestedAt: occurredAt }
-      : { action: 'check-in' }
+    command.action === 'check-in'
+      ? { action: 'check-in' }
+      : { action: command.action, requestedAt: occurredAt }
   return {
     ...(await sources.perform(binding, access, subject, intent)),
     resource: binding.resource,

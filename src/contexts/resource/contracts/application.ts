@@ -4,12 +4,13 @@ import { recordParticipation } from '../application/commands/human/record-partic
 export { eligibleParticipation } from '../application/queries/human/eligible-participation.ts'
 export { readOwnActiveParticipation } from '../application/queries/human/active-participation.ts'
 export { participationAccess } from '../domain/human/check-in-access.ts'
+export { setRecording } from '../application/commands/intangible/conversation/set-recording.ts'
 export { commitGroupCheckIn } from '../application/commands/human/group-check-in.ts'
 export { authorizeBoundCheckIn } from '../application/queries/human/authorize-bound-check-in.ts'
 export { canEnableGroupCheckIn } from '../domain/human/group-check-in.ts'
 
 export const participationHandlers = { readParticipation, recordParticipation }
-export { manageHuman } from '../application/commands/human/manage-human.ts'
+export { manageHuman, toggleHumanInterval } from '../application/commands/human/manage-human.ts'
 export { manageInventory } from '../application/commands/physical/manage-inventory.ts'
 export { listInformation } from '../application/queries/information/list-information.ts'
 export { resolveReference } from '../application/queries/information/resolve-reference.ts'

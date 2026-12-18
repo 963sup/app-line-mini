@@ -40,6 +40,7 @@ import {
   readConversationResponse,
   readConversationReviewInbox,
   readConversationTools,
+  setRecording,
 } from '../../../contexts/resource/contracts/application.ts'
 import type {
   Conversation,
@@ -93,7 +94,38 @@ export async function conversationPermitted(
   )
 }
 
-/** 同批同群組共用一次快照讀寫；依平台順序套用收回與新訊息。 */
+/** Recheck both the policy owner and the sender against the current binding. */
+export async function setGroupRecording(
+  input: {
+    destination: string
+    groupId: string
+    userId: string
+    eventId: string
+    timestamp: number
+  },
+  enabled: boolean,
+) {
+  const { destination, groupId, userId, eventId, timestamp } = input
+  const principal = await principalForLineAccount(userId)
+  if (!principal) return 'denied' as const
+  return firestoreUnitOfWork().run((scope) => {
+    const store = scopedConversation(scope, destination, groupId)
+    return setRecording(
+      { actor: principal.subject, enabled, eventId, at: timestamp },
+      {
+        read: store.read,
+        save: store.save,
+        now: Date.now,
+        permitted: async (record, actor) => {
+          if (!(await conversationPermitted(scope, groupId, record))) return false
+          const binding = await activeBinding(scope, record.policy.resource, groupId, actor)
+          return binding?.revision === record.policy.bindingRevision
+        },
+      },
+    )
+  })
+}
+
 async function collectBatch(
   destination: string,
   groupId: string,

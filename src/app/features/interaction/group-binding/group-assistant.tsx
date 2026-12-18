@@ -121,7 +121,9 @@ export default function GroupAssistant({ subject, groupId, repositoryId, pending
         <>
           <p role="status" className="font-semibold">
             {data.state === 'active'
-              ? m.assistant_group_active()
+              ? data.paused
+                ? m.assistant_group_paused()
+                : m.assistant_group_active()
               : data.state === 'expired'
                 ? m.assistant_group_expired()
                 : m.assistant_group_inactive()}

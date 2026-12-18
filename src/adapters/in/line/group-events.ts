@@ -3,6 +3,10 @@ import { conversationCommand } from './group-command.ts'
 import { isInputRecord } from '../../../core/operation/record.ts'
 import type { WebhookBatch } from './payload.ts'
 
+export function isRecordingCommand(text: unknown) {
+  return text === '開始記錄' || text === '停止記錄'
+}
+
 export const identifyGroupCommand = '查詢群組 ID'
 
 export type LineGroupMessage = {
@@ -86,6 +90,17 @@ export function handleSignedGroupIntents(
   ports: {
     identify: (userId: string, groupId: string, timestamp: number) => Promise<boolean>
     leave: (groupId: string, timestamp: number) => Promise<void>
+    recording: (
+      message: LineGroupMessage & { userId: string },
+      enabled: boolean,
+    ) => Promise<'ok' | 'replay' | 'missing' | 'denied' | 'stale'>
+    verify: (destination: string) => Promise<void>
+    preference: (input: {
+      to: string
+      destination: string
+      observedAt: number
+      enabled: boolean
+    }) => Promise<boolean>
     alreadyAccepted: (message: LineGroupMessage) => Promise<boolean>
     conversation: (message: LineGroupMessage, question?: string) => Promise<boolean>
     interaction: (message: LineGroupMessage) => Promise<string | undefined>
@@ -105,6 +120,45 @@ export function handleSignedGroupIntents(
     async message(message) {
       const help = groupCommandHelp(message.text, message.addressedToBot)
       if (help) return ports.reply(message.replyToken, help, 'group-command-help')
+      const { text, userId, destination, timestamp, replyToken } = message
+      if (message.addressedToBot && isRecordingCommand(text)) {
+        if (!userId || !Number.isSafeInteger(timestamp)) return
+        await ports.verify(destination)
+        const enabled = text === '開始記錄'
+        const status = await ports.recording({ ...message, userId }, enabled)
+        if (status === 'replay') return
+        const response =
+          status === 'ok'
+            ? enabled
+              ? '已開始記錄本群已授權成員的新訊息。'
+              : '已停止記錄本群新訊息，既有資料依原期限保存。'
+            : status === 'missing'
+              ? '請管理員先在 MINI App 的 AI 群組助理設定授權名單及保存期限。'
+              : status === 'stale'
+                ? '此指令已過時，請重新確認記錄狀態。'
+                : '無法變更記錄，請管理員確認群組綁定及有效收集政策。'
+        return ports.reply(replyToken, response, 'group-recording')
+      }
+      if (message.addressedToBot && (text === '開啟本人通知' || text === '關閉本人通知')) {
+        if (!userId || !Number.isSafeInteger(timestamp)) return
+        await ports.verify(destination)
+        const enabled = text === '開啟本人通知'
+        const ok = await ports.preference({
+          to: userId,
+          destination,
+          observedAt: timestamp,
+          enabled,
+        })
+        return ports.reply(
+          replyToken,
+          ok
+            ? enabled
+              ? '已開啟本人 LINE 打卡通知。'
+              : '已關閉本人打卡通知。'
+            : '無法設定本人通知，請私訊機器人確認帳戶。',
+          'activity-preference',
+        )
+      }
       const command = conversationCommand(message.text, message.addressedToBot)
       if (command) {
         if (message.userId && (await ports.alreadyAccepted(message))) return

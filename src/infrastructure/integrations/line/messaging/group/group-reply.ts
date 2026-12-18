@@ -11,6 +11,17 @@ const replies: Readonly<Record<string, string>> = {
 }
 
 export function lineGroupReply(intent: GroupCheckInIntent, result: GroupCheckInResult) {
+  if (
+    (intent.action === 'break' || intent.action === 'movement') &&
+    (result.status === 'started' || result.status === 'ended')
+  ) {
+    return {
+      type: 'text',
+      text:
+        (result.status === 'started' ? '已開始' : '已結束') +
+        (intent.action === 'break' ? '休息。' : '移動。'),
+    } as const
+  }
   const text =
     result.status === 'ok'
       ? intent.action === 'check-in'

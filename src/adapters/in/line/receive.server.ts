@@ -1,6 +1,6 @@
 import { isInputRecord } from '../../../core/operation/record.ts'
-import { identifyGroupCommand } from './group-events.ts'
-import { parseWebhook } from './payload.ts'
+import { identifyGroupCommand, isRecordingCommand } from './group-events.ts'
+import { addressedEvent, parseWebhook } from './payload.ts'
 import type { WebhookBatch } from './payload.ts'
 
 /** Verify before decoding. Channel-specific jobs stay opaque to the ingress coordinator. */
@@ -21,8 +21,23 @@ export function createLineReceiver<
   ) {
     const body = await signedBody(request, secret)
     if ('error' in body) return new Response(null, { status: body.error })
-    const payload = parseWebhook(body.value)
-    if (!payload) return new Response(null, { status: 400 })
+    const raw = parseWebhook(body.value, true)
+    if (!raw) return new Response(null, { status: 400 })
+    const payload: WebhookBatch = { destination: raw.destination, events: [] }
+    const controls = new Map<number, Record<string, unknown>>()
+    for (const [index, source] of raw.events.entries()) {
+      const event = addressedEvent(source)
+      if (!event) continue
+      if (
+        event.type === 'message' &&
+        isInputRecord(event.source) &&
+        event.source.type === 'group' &&
+        isInputRecord(event.message) &&
+        isRecordingCommand(event.message.text)
+      ) {
+        controls.set(index, event)
+      } else payload.events.push(event)
+    }
     // 離群是授權邊界；先提交再允許同批任何外部呼叫。平台重送沿用單調遞增的離群時間。
     const departures = payload.events.filter((event) => event.type === 'leave')
     if (departures.length && onSignedEvents)
@@ -41,11 +56,23 @@ export function createLineReceiver<
     const remaining = payload.events.filter(
       (event) => event.type !== 'leave' && !immediate.includes(event),
     )
-    const raw = onConversationEvents && parseWebhook(body.value, true)
-    const processSources = raw && (await onConversationEvents(raw))
+    // Commit each segment under its own recording state. Delay inference until all removals have committed.
+    const pending: Array<() => Promise<void>> = []
+    let start = 0
+    async function collect(events: WebhookBatch['events']) {
+      if (!events.length) return
+      const process = await onConversationEvents?.({ destination: payload.destination, events })
+      if (process) pending.push(process)
+    }
+    for (const [index, event] of controls) {
+      await collect(raw.events.slice(start, index))
+      await onSignedEvents?.({ destination: payload.destination, events: [event] })
+      start = index + 1
+    }
+    await collect(raw.events.slice(start))
     // 來源交易已提交，群組識別可以在耗時推論之前回覆。
     if (immediate.length) await onSignedEvents?.({ ...payload, events: immediate })
-    await processSources?.()
+    for (const process of pending) await process()
     if (remaining.length) await onSignedEvents?.({ ...payload, events: remaining })
     if (batch.ignored) console.info('LINE events unmatched by ChatEntry', batch.ignored)
     return new Response(null, { status: 200 })

@@ -143,3 +143,42 @@ export async function operateHuman(
   if (!('rows' in result) || !result.rows) return result
   return { ...result, rows: ports.project(result.rows) }
 }
+
+/** The group event receipt and interval update share the same transaction. */
+export async function toggleHumanInterval(
+  store: HumanRecords,
+  subject: string,
+  access: Access & { ownerId: string },
+  input: {
+    repositoryId: string
+    ownerId: string
+    requestId: string
+    kind: 'break' | 'movement'
+    requestedAt: number
+  },
+  now: number,
+) {
+  const { kind, requestedAt, repositoryId, ownerId, requestId } = input
+  if (
+    access.archived ||
+    access.ownerId !== ownerId ||
+    !Number.isSafeInteger(requestedAt) ||
+    requestedAt < 0 ||
+    requestedAt > now
+  )
+    return conflict
+  const active = await store.open(subject, kind)
+  if (active && active.from > requestedAt) return conflict
+  const base = {
+    repositoryId,
+    ownerId,
+    requestId,
+    expectedSubject: subject,
+    expectedOwnerGeneration: access.ownerGeneration,
+  }
+  const command: HumanInput = active
+    ? { ...base, action: kind === 'break' ? 'endBreak' : 'endMovement', targetId: active.id }
+    : { ...base, action: kind === 'break' ? 'startBreak' : 'startMovement' }
+  const result = await manageHuman(store, subject, command, access, true, requestedAt)
+  return result.status === 'ok' ? { status: active ? 'ended' : 'started' } : result
+}

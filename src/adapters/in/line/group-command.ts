@@ -6,6 +6,10 @@ export function resolveLineCommand(text: string): GroupCheckInIntent | undefined
   const [command, target, extra] = text.trim().split(/\s+/, 3)
   if (extra || (target && !isResourceField(target))) return
   switch (command) {
+    case '休息':
+      return { capability: 'check-in-out', action: 'break', target }
+    case '移動':
+      return { capability: 'check-in-out', action: 'movement', target }
     case '簽到':
       return { capability: 'check-in-out', action: 'check-in', target }
     case '簽退':
