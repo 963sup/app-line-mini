@@ -6,12 +6,13 @@ import {
   browserKey,
   loadMapMarker,
   loadMaps,
+  nearbyLandmarks,
   searchMapAddress,
 } from '../../../../infrastructure/integrations/google-maps/interactive-map.browser'
 
 import { selectionSequence } from './selection'
 
-type Place = { lat: number; lng: number; label: string }
+type Place = { lat: number; lng: number; label: string; radius?: number }
 const format = (p: { lat: number; lng: number }) => p.lat.toFixed(6) + ', ' + p.lng.toFixed(6)
 const empty: Array<Place> = []
 
@@ -26,9 +27,17 @@ export function LocationPicker({
   initialAddress?: string
   initialCenter?: string
   radiusMeters?: number
-  onSelect?: (point: string) => void
+  onSelect?: (point: string, landmark?: string) => void
   places?: Array<Place>
 }) {
+  const [nearby, setNearby] = useState<Array<Place>>(empty)
+  const [finding, setFinding] = useState(false)
+  const [landmark, setLandmark] = useState<string>()
+  function resetSearch() {
+    setNearby(empty)
+    setFinding(false)
+    setLandmark(undefined)
+  }
   const selectable = !!onSelect
   const [begin] = useState(selectionSequence)
   const container = useRef<HTMLDivElement>(null)
@@ -69,6 +78,7 @@ export function LocationPicker({
           function pick(position?: { lat: number; lng: number }) {
             if (!position || !active) return
             begin()
+            resetSearch()
             setLocating(false)
             setNotice('')
             setSelected(format(position))
@@ -110,10 +120,21 @@ export function LocationPicker({
     const shapes: Array<{ setMap: (map: null) => void }> = []
     const point = coordinates(selected)
     const position = point ? { lat: point[0], lng: point[1] } : undefined
-    if (position && radiusMeters !== undefined)
+    if (places.some((p) => p.radius !== undefined) || (position && radiusMeters !== undefined))
       void loadMaps(browserKey)
         .then(({ Circle }) => {
-          if (active)
+          if (!active) return
+          for (const place of places)
+            if (place.radius !== undefined)
+              shapes.push(
+                new Circle({
+                  map,
+                  center: { lat: place.lat, lng: place.lng },
+                  radius: place.radius,
+                  clickable: false,
+                }),
+              )
+          if (position && radiusMeters !== undefined)
             shapes.push(
               new Circle({ map, center: position, radius: radiusMeters, clickable: false }),
             )
@@ -125,7 +146,7 @@ export function LocationPicker({
       .then((lib) => {
         if (!active || !lib?.Marker) return
         if (position) shapes.push(new lib.Marker({ map, position }))
-        places.forEach(({ lat, lng, label }, i) =>
+        ;(nearby.length ? nearby : places).forEach(({ lat, lng, label }, i) =>
           shapes.push(
             new lib.Marker({ map, position: { lat, lng }, title: label, label: String(i + 1) }),
           ),
@@ -138,8 +159,40 @@ export function LocationPicker({
       active = false
       shapes.forEach((shape) => shape.setMap(null))
     }
-  }, [map, places, radiusMeters, selected])
+  }, [map, places, radiusMeters, selected, nearby])
+  async function findNearby() {
+    const point = coordinates(selected)
+    if (!point || !map) return
+    const current = begin()
+    setFinding(true)
+    setNearby(empty)
+    setNotice(m.loading())
+    try {
+      const results = await nearbyLandmarks({ lat: point[0], lng: point[1] })
+      if (!current()) return
+      setNearby(results)
+      setNotice(results.length ? '' : m.nothing_matches())
+      if (results.length) {
+        const lats = [point[0], ...results.map((p) => p.lat)],
+          lngs = [point[1], ...results.map((p) => p.lng)]
+        map.fitBounds(
+          {
+            north: Math.max(...lats),
+            south: Math.min(...lats),
+            east: Math.max(...lngs),
+            west: Math.min(...lngs),
+          },
+          48,
+        )
+      }
+    } catch {
+      if (current()) setNotice(m.nearby_failed())
+    } finally {
+      if (current()) setFinding(false)
+    }
+  }
   function locate() {
+    resetSearch()
     const current = begin()
     if (!window.isSecureContext || !('geolocation' in navigator)) {
       setNotice(
@@ -212,11 +265,47 @@ export function LocationPicker({
       <p role="status">
         {selected} {notice}
       </p>
+      {onSelect && map && !failed && coordinates(selected) && (
+        <>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={locating || finding}
+            onClick={findNearby}
+          >
+            {m.nearby_landmarks()}
+          </Button>
+          {nearby.length > 0 && (
+            <ol>
+              {nearby.map((p, i) => (
+                <li key={i}>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="h-auto whitespace-normal text-left"
+                    onClick={() => {
+                      begin()
+                      setSelected(format(p))
+                      setLandmark(p.label)
+                      setNearby(empty)
+                      setNotice(p.label)
+                      map.setCenter({ lat: p.lat, lng: p.lng })
+                      map.setZoom(16)
+                    }}
+                  >
+                    {i + 1}. {p.label}
+                  </Button>
+                </li>
+              ))}
+            </ol>
+          )}
+        </>
+      )}
       {onSelect && (
         <Button
           type="button"
           disabled={locating || !coordinates(selected)}
-          onClick={() => onSelect(selected)}
+          onClick={() => onSelect(selected, landmark)}
         >
           {m.use_location()}
         </Button>

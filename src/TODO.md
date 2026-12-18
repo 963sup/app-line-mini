@@ -30,4 +30,8 @@
 
 ## 地點選擇
 
-- [x] 完成 [App 選址互動](app/TODO.md#repository-地點選擇) 與 [Google Maps 瀏覽器契約](infrastructure/TODO.md#google-maps)，保留單一儲存中心。
+- [x] 完成 [App 選址互動](app/TODO.md#repository-地點選擇) 與 [Google Maps 瀏覽器契約](infrastructure/TODO.md#google-maps)，保留原主地點。
+
+## Repository 多地點
+
+- [x] 完成多地點管理、附近搜尋與多圍欄判定，保留既有主地址。

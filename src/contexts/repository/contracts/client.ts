@@ -82,6 +82,7 @@ export { snapshotWorkflow, type ManualRun } from '../domain/actions/manual-workf
 export { attemptTiming, isAttemptTime } from '../domain/actions/attempt-timing.ts'
 export { publicMetrics } from '../domain/actions/public-metrics.ts'
 export { reviewDependencies } from '../domain/issue-relation-graph/dependency-insights.ts'
+export { maximumAdditionalSites } from '../domain/location/address.ts'
 export { coordinates } from '../../../core/resource/coordinates.ts'
 
 export type { NoticeState } from '../domain/inbox/notice-state.ts'

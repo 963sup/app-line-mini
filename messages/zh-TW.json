@@ -1,4 +1,12 @@
 {
+  "all_site_map": "所有地點與圍欄",
+  "add_other_site": "新增其他地點",
+  "main_site": "主地點",
+  "other_site": "其他地點",
+  "main_site_note": "清除主地址前請先移除其他地點。",
+  "confirm_remove_site": "確定移除此地點？",
+  "nearby_landmarks": "搜尋附近地標（1 公里）",
+  "nearby_failed": "附近搜尋暫時無法使用，請在地圖選點或搜尋地址。",
   "compare_locations_map": "同圖比較地點",
   "picker_drag_hint": "點選地圖或拖曳後以中心選點，確認後再儲存。",
   "picker_quick_radius": "快速選擇半徑",

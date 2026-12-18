@@ -2,6 +2,7 @@ import { activeParticipationPointer } from '../../resource/firestore/active-part
 import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
+import type { AdditionalSite } from '../../../../contexts/repository/contracts/persistence.ts'
 import { distanceInKm, sitePoint } from '../../../../contexts/repository/contracts/persistence.ts'
 import type {
   Access,
@@ -156,23 +157,25 @@ export function participationCommand(
     async receipt(id) {
       return (await tx.get(container.collection('receipts').doc(id))).data()
     },
-    async site() {
+    async fences() {
       const settings = await tx.get(repository)
-      const radius: number | undefined = settings.get('addressRadiusMeters')
-      if (radius !== undefined) {
-        const center = sitePoint({
-          addressCenter: settings.get('addressCenter'),
-          address: settings.get('address'),
-        })
+      const additional: Array<AdditionalSite> = settings.get('additionalSites') ?? []
+      const primary: { address?: string; addressCenter?: string; addressRadiusMeters?: number } = {
+        address: settings.get('address'),
+        addressCenter: settings.get('addressCenter'),
+        addressRadiusMeters: settings.get('addressRadiusMeters'),
+      }
+      return [primary, ...additional].flatMap((site) => {
+        const radius = site.addressRadiusMeters
+        if (radius === undefined) return []
+        const center = sitePoint(site)
         const location = input.location
         const distance =
           center && location
             ? distanceInKm(center, [location.latitude, location.longitude]) * 1000
             : undefined
-
-        return { radius, distance }
-      }
-      return {}
+        return [{ radius, distance }]
+      })
     },
     async start(session, pointer) {
       if (!(await tx.get(container)).exists) tx.create(container, { ownerId })

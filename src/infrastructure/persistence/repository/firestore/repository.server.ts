@@ -1,5 +1,6 @@
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
 import type {
+  AdditionalSite,
   NamedAccessCommand,
   RepositoryCreation,
   RepositoryMetadata,
@@ -56,6 +57,7 @@ import {
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 
 export type RepositoryDocument = {
+  additionalSites?: Array<AdditionalSite>
   ownerId: string
   name: string
   description?: string
@@ -267,6 +269,11 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
                 ...(disclosure.directory &&
                   repository.address && {
                     address: repository.address,
+                    ...(disclosure.addressCenter &&
+                      disclosure.governanceVersion &&
+                      repository.additionalSites && {
+                        additionalSites: repository.additionalSites,
+                      }),
                     ...(disclosure.addressCenter &&
                       repository.addressCenter && { addressCenter: repository.addressCenter }),
                     ...(repository.addressRadiusMeters !== undefined && {
@@ -753,6 +760,7 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       addressRadiusMeters: number | null = null,
       addressCenter: string | null = null,
       expectedVersion?: number,
+      additionalSites?: Array<AdditionalSite>,
     ) {
       return change(
         ownerId,
@@ -763,7 +771,13 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
             return false
           const governanceVersion = nextGovernanceVersion(current)
           if (typeof governanceVersion !== 'number') return false
+          if (current.archived) return false
+          if (!address && (additionalSites ?? current.additionalSites)?.length) return false
+          if (additionalSites !== undefined && expectedVersion === undefined) return false
           transaction.update(repositories.doc(id), {
+            ...(additionalSites !== undefined && {
+              additionalSites: additionalSites.length ? additionalSites : FieldValue.delete(),
+            }),
             address: address ?? FieldValue.delete(),
             addressRadiusMeters: addressRadiusMeters ?? FieldValue.delete(),
             addressCenter: addressCenter ?? FieldValue.delete(),

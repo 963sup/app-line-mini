@@ -84,6 +84,7 @@ const actions = {
         address: v.nullable(v.string()),
         addressRadiusMeters: v.optional(v.nullable(v.number())),
         addressCenter: v.optional(v.unknown()),
+        additionalSites: v.optional(v.unknown()),
       },
       parseRepositoryManagement,
     ),

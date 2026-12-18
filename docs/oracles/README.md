@@ -38,5 +38,6 @@
 
 - [budget](resource/budget.md) · [Oracle](../../tests/oracles/resource/budget.oracle.test.ts) · RES-BUD-01
 - [expense-claim](resource/expense-claim.md) · [Oracle](../../tests/oracles/resource/expense-claim.oracle.test.ts) · RES-EXP-01
+- [geofence](resource/geofence.md) · [Oracle](../../tests/oracles/resource/geofence.oracle.test.ts) · SITE-FENCE-01
 - [group-recording](resource/group-recording.md) · [Oracle](../../tests/oracles/resource/group-recording.oracle.test.ts) · GROUP-RECORD-01
 - [points](resource/points.md) · [Oracle](../../tests/oracles/resource/points.oracle.test.ts) · RES-PTS-01

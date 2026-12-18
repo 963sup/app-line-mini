@@ -1,4 +1,12 @@
 {
+  "all_site_map": "All sites and fences",
+  "add_other_site": "Add another site",
+  "main_site": "Primary site",
+  "other_site": "Additional site",
+  "main_site_note": "Remove additional sites before clearing the primary address.",
+  "confirm_remove_site": "Remove this site?",
+  "nearby_landmarks": "Search nearby places (1 km)",
+  "nearby_failed": "Nearby search unavailable. Select on the map or search by address.",
   "compare_locations_map": "Compare locations on map",
   "picker_drag_hint": "Tap or drag the map to select its center. Confirm before saving.",
   "picker_quick_radius": "Quick radius",

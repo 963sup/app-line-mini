@@ -29,4 +29,8 @@ src/app/
 
 [LocationPicker](features/repository/location/location-picker.tsx) 供地址選點、搜尋候選比較與圍欄預覽共用。具名搜尋沿用 Repository 查詢範圍，最多顯示五個編號候選。唯讀預覽只允許移動視角。選址模式接受 GPS、點擊或拖曳結束時的中心，後來的選擇會使先前未完成的定位與地址解析失效。
 
-[設定表單](features/repository/location/repository-address-settings.tsx) 持有草稿。套用選點只更新草稿，儲存仍使用原治理版本。圍欄半徑以公尺為單位，四個快捷值與自訂輸入共用同一欄位。多點比較不增加持久化地點，也不變更打卡資格。
+[設定表單](features/repository/location/repository-address-settings.tsx) 持有草稿。套用選點只更新草稿，儲存仍使用原治理版本。圍欄半徑以公尺為單位，四個快捷值與自訂輸入共用同一欄位。搜尋候選與已儲存地點分開。只有逐筆確認並儲存的設定才影響打卡。
+
+## Repository 多地點
+
+地址設定可新增、編輯或確認移除附加地點。移除前先關閉該地點的限制。圍欄設定逐點調整，總覽用編號對照各圓。使用者主動搜尋時，以目前選點為中心查詢一公里內最多十筆地標。位置改變後忽略過期回應。選取地標後仍須套用並儲存。

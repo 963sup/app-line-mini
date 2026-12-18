@@ -1,6 +1,9 @@
 import { useRepository } from '../use-repository'
 import * as m from '@/app/i18n/generated/messages.js'
-import { coordinates } from '../../../../contexts/repository/contracts/client'
+import {
+  coordinates,
+  maximumAdditionalSites,
+} from '../../../../contexts/repository/contracts/client'
 import { Button } from '@/shadcn/components/ui/button'
 import { Input } from '@/shadcn/components/ui/input'
 import { Checkbox } from '@/shadcn/components/ui/checkbox'
@@ -27,16 +30,123 @@ type Draft = {
   version: number
 }
 
-/** Both screens save one versioned location. Each edits only its own fields. */
+type Panel = 'address' | 'geofence'
+type Site = NonNullable<SettingsTarget['additionalSites']>[number]
+
+/** The primary location remains the destination for weather and distance. */
 export function RepositoryAddressSettings({
   target,
   panel,
 }: {
   target: SettingsTarget
-  panel: 'address' | 'geofence'
+  panel: Panel
 }) {
-  const { archived, governanceVersion, address = '', addressCenter, addressRadiusMeters } = target
-  const [draft, setDraft] = useState<Draft>()
+  const sites = target.additionalSites ?? []
+  const [adding, setAdding] = useState(false)
+  const [overview, setOverview] = useState(false)
+  const places = [target, ...sites].flatMap((site) => {
+    const point = coordinates(site.addressCenter ?? site.address ?? '')
+    return point && site.address
+      ? [{ lat: point[0], lng: point[1], label: site.address, radius: site.addressRadiusMeters }]
+      : []
+  })
+  return (
+    <div className="grid gap-5">
+      {places.length > 1 && (
+        <div className="grid gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            aria-expanded={overview}
+            onClick={() => setOverview(!overview)}
+          >
+            {overview ? m.close_map() : m.all_site_map()}
+          </Button>
+          {overview && (
+            <>
+              <LocationPicker places={places} />
+              <ol className="list-decimal pl-6">
+                {places.map((point, i) => (
+                  <li key={i}>
+                    {point.label} ·{' '}
+                    {point.radius === undefined ? m.fence_off() : point.radius + ' ' + m.meters()}
+                  </li>
+                ))}
+              </ol>
+            </>
+          )}
+        </div>
+      )}
+      <SiteEditor
+        key={JSON.stringify([target.subject, target.ownerId, target.repositoryId, panel])}
+        panel={panel}
+        target={target}
+      />
+      {sites.map((site, index) => (
+        <SiteEditor
+          key={JSON.stringify([
+            target.subject,
+            target.ownerId,
+            target.repositoryId,
+            panel,
+            target.governanceVersion,
+            index,
+            site,
+          ])}
+          index={index}
+          panel={panel}
+          target={target}
+        />
+      ))}
+      {panel === 'address' &&
+        target.address &&
+        !target.archived &&
+        sites.length < maximumAdditionalSites &&
+        (adding ? (
+          <SiteEditor
+            key={JSON.stringify([
+              target.subject,
+              target.ownerId,
+              target.repositoryId,
+              target.governanceVersion,
+            ])}
+            panel={panel}
+            target={target}
+            index={sites.length}
+            finish={() => setAdding(false)}
+          />
+        ) : (
+          <Button type="button" variant="outline" onClick={() => setAdding(true)}>
+            {m.add_other_site()}
+          </Button>
+        ))}
+    </div>
+  )
+}
+
+function SiteEditor({
+  target,
+  panel,
+  index,
+  finish,
+}: {
+  target: SettingsTarget
+  panel: Panel
+  index?: number
+  finish?: () => void
+}) {
+  const sites = target.additionalSites ?? []
+  const primary = index === undefined
+  const site = primary ? target : sites.at(index)
+  const [removing, setRemoving] = useState(false)
+
+  const { archived, governanceVersion } = target
+  const { address = '', addressCenter, addressRadiusMeters } = site ?? {}
+  const [draft, setDraft] = useState<Draft | undefined>(
+    finish
+      ? { address: '', center: '', radius: '500', enabled: false, version: governanceVersion }
+      : undefined,
+  )
   const mapOpen = !!draft?.mapOpen
   function updateAddressDraft(fields: Partial<Omit<Draft, 'version'>>) {
     setDraft((current) => current && { ...current, ...fields })
@@ -64,7 +174,33 @@ export function RepositoryAddressSettings({
   const unchanged = fence
     ? radius === (addressRadiusMeters ?? null)
     : value === address && center === savedCenter
-  const disabled = unchanged || invalid || (reusePoint && !draft?.confirmed) || (!fence && mapOpen)
+  const disabled =
+    (!primary && (!value || !validCenter)) ||
+    (primary && !value && sites.length > 0) ||
+    unchanged ||
+    invalid ||
+    (reusePoint && !draft?.confirmed) ||
+    (!fence && mapOpen)
+  const primaryFields = {
+    address: target.address ?? null,
+    addressCenter:
+      target.addressCenter ?? (coordinates(target.address ?? '') ? (target.address ?? null) : null),
+    addressRadiusMeters: target.addressRadiusMeters ?? null,
+  }
+  const replacement: Site = {
+    address: value,
+    addressCenter: center,
+    ...(radius !== null && { addressRadiusMeters: radius }),
+  }
+  const updated = sites.slice()
+  if (index !== undefined) updated[index] = replacement
+  const edit = primary
+    ? {
+        address: value || null,
+        addressCenter: value && center ? center : null,
+        addressRadiusMeters: radius,
+      }
+    : { ...primaryFields, additionalSites: updated }
   const editLabel = fence
     ? m.fence_edit()
     : address
@@ -72,7 +208,40 @@ export function RepositoryAddressSettings({
       : m.add_named_field({ label })
   return (
     <section className="grid max-w-xl gap-4" aria-label={fence ? title : 'Repository ' + label}>
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className="text-lg font-semibold">
+        {title} · {primary ? m.main_site() : m.other_site() + ' ' + (index + 1)}
+      </h2>
+      {primary && sites.length > 0 && !fence && <p>{m.main_site_note()}</p>}
+      {!primary &&
+        !fence &&
+        !archived &&
+        !draft &&
+        (active ? (
+          <p>{m.fence_active_warning()}</p>
+        ) : removing ? (
+          <RepositoryEditForm
+            target={target}
+            expectedVersion={governanceVersion}
+            edit={{
+              action: 'set-address',
+              ...primaryFields,
+              additionalSites: sites.filter((_, i) => i !== index),
+            }}
+            disabled={false}
+            saveLabel={m.delete()}
+            onClose={() => setRemoving(false)}
+          >
+            {() => (
+              <p>
+                {m.confirm_remove_site()} {address}
+              </p>
+            )}
+          </RepositoryEditForm>
+        ) : (
+          <Button type="button" variant="outline" onClick={() => setRemoving(true)}>
+            {m.remove()}
+          </Button>
+        ))}
       {(!draft || archived || fence) && (
         <div className="grid gap-1 break-words">
           <p>{address || m.not_set()}</p>
@@ -97,7 +266,7 @@ export function RepositoryAddressSettings({
             size="sm"
             variant="outline"
             className="w-fit"
-            disabled={archived || (fence && !ready && !active)}
+            disabled={removing || archived || (fence && !ready && !active)}
             onClick={() =>
               setDraft({
                 address,
@@ -117,13 +286,14 @@ export function RepositoryAddressSettings({
           expectedVersion={draft.version}
           edit={{
             action: 'set-address',
-            address: value || null,
-            addressCenter: value && center ? center : null,
-            addressRadiusMeters: radius,
+            ...edit,
           }}
           disabled={disabled}
           saveLabel={fence ? m.fence_save() : m.save() + label}
-          onClose={() => setDraft(undefined)}
+          onClose={() => {
+            setDraft(undefined)
+            finish?.()
+          }}
         >
           {(pending) => (
             <>
@@ -252,6 +422,8 @@ export function RepositoryAddressSettings({
                   {active ? (
                     <p role="status">{m.fence_active_warning()}</p>
                   ) : (
+                    primary &&
+                    !sites.length &&
                     address && <p className="text-sm text-muted-foreground">{m.site_clear()}</p>
                   )}
                 </>
@@ -279,11 +451,12 @@ export function RepositoryAddressSettings({
                   onSelect={
                     fence
                       ? undefined
-                      : (point) => {
+                      : (point, landmark) => {
                           updateAddressDraft({
                             mapOpen: false,
                             searching: false,
-                            address: !value || coordinates(value) ? point : draft.address,
+                            address:
+                              landmark ?? (!value || coordinates(value) ? point : draft.address),
                             center: point,
                             confirmed: true,
                           })

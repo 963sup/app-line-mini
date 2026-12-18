@@ -81,3 +81,7 @@ Bootstrap 只可匯入 [四個具名入口](integrations/openai/README.md)。tra
 ## Browser maps
 
 The [Google Maps browser adapter](integrations/google-maps/interactive-map.browser.ts) exposes drag completion, camera center, bounds fitting and numbered markers through the shared SDK loader. The App owns candidate order and explicit selection. Server map credentials stay outside the browser.
+
+## Repository 多地點
+
+Firestore 在 repositories 文件內保存 additionalSites，與主地點共用治理版本及同一筆交易。目錄投影只向具有讀取與維護權限者傳回附加地點。活動交易重新讀取各已啟用圍欄，將公里換算為公尺一次。Google Maps 瀏覽器入口以 Places Nearby Search 只查名稱與位置。部署須為受網域限制的瀏覽器金鑰啟用 Places API (New)。

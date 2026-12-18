@@ -311,3 +311,7 @@ src/contexts/resource/domain/
     ├── record.ts
     └── reservation.ts
 ```
+
+## Repository 多地點
+
+[地點設定](repository/domain/location/address.ts) 沿用 set-address。additionalSites 省略時保持原值，空陣列表示清除附加地點。替換必須攜帶 expectedVersion，主地址不可獨自清除。每筆附加地點需要地址與合法中心，正整數半徑可省略。沒有啟用半徑的地點不參與 [圍欄判定](resource/domain/human/check-geofence.ts)。

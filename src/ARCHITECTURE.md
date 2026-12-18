@@ -60,3 +60,7 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 ## 地點選擇
 
 [App 的 LocationPicker](app/ARCHITECTURE.md#repository-地點選擇) → [Infrastructure 的瀏覽器地圖入口](infrastructure/ARCHITECTURE.md#browser-maps)。定位與搜尋結果只供預覽，儲存沿用 Repository 既有授權與版本檢查。
+
+## Repository 多地點
+
+[Repository](contexts/repository/CONTEXT.md) 擁有地點集合與治理版本。[Resource Human](contexts/resource/domain/human/model.md) 依同一交易取得的距離和定位精度判斷簽到與簽退。Google Places 僅提供候選，不授予任何打卡資格。

@@ -13,7 +13,13 @@ import type { RepositoryEdit } from './write-repository'
 /** Shared read model only. Each command sends the explicit fields of its own edit. */
 export type SettingsTarget = Pick<
   RepositoryDirectoryEntry,
-  'name' | 'description' | 'visibility' | 'address' | 'addressCenter' | 'addressRadiusMeters'
+  | 'name'
+  | 'description'
+  | 'visibility'
+  | 'address'
+  | 'addressCenter'
+  | 'addressRadiusMeters'
+  | 'additionalSites'
 > & {
   subject: string
   ownerId: string

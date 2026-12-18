@@ -215,6 +215,7 @@ function RepositoryShell({
           name: entry.name,
           address: entry.address,
           addressCenter: entry.addressCenter,
+          additionalSites: entry.additionalSites,
           addressRadiusMeters: entry.addressRadiusMeters,
           description: entry.description,
           governanceVersion: entry.governanceVersion ?? 0,

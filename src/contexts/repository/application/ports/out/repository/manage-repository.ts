@@ -1,3 +1,5 @@
+import type { AdditionalSite } from '../../../../domain/location/address.ts'
+
 export type ResolveWriteOwner = (
   subject: string,
   organizationId?: string,
@@ -46,6 +48,7 @@ export type RepositoryManagement = {
     radius: number | null,
     center: string | null,
     expectedVersion?: number,
+    additionalSites?: Array<AdditionalSite>,
   ) => Promise<boolean>
   setDescription: (
     ownerId: string,

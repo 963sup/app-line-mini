@@ -7,3 +7,7 @@
 - [ ] 補上按需使用的 application/services/，說明跨用例協作的放置條件。另列 [client.ts](iam/contracts/client.ts)、[application.ts](iam/contracts/application.ts) 和 [persistence.ts](iam/contracts/persistence.ts) 的消費端差異。
 
 **驗收方式**　能從範本定位邀請服務及三類契約，且瀏覽器無法透過公開入口引入持久化實作。
+
+## Repository 多地點
+
+- [x] 加入 [SITE-FENCE-01](../docs/oracles/resource/geofence.md)，覆蓋多圓、邊界、缺值與精度。

@@ -29,6 +29,20 @@ type MapsWindow = Window & {
   google?: {
     maps?: {
       importLibrary: {
+        (name: 'places'): Promise<{
+          Place: {
+            searchNearby: (request: {
+              fields: Array<string>
+              locationRestriction: { center: Position; radius: number }
+              maxResultCount: number
+            }) => Promise<{
+              places: Array<{
+                displayName?: string | null
+                location?: { toJSON: () => Position } | null
+              }>
+            }>
+          }
+        }>
         (name: 'maps'): Promise<MapsLibrary>
         (name: 'geocoding'): Promise<{
           Geocoder: new () => {
@@ -106,9 +120,43 @@ export function loadMaps(key: string, waitMs = 20_000) {
   })
   // A caller timing out cannot prove that the platform script stopped. Retain the
   // in-flight attempt, so another view never inserts a duplicate script.
-  const pending = mapsLibrary
-  return new Promise<MapsLibrary>((resolve, reject) => {
+  return waitForMaps(mapsLibrary, waitMs)
+}
+
+function waitForMaps<T>(pending: Promise<T>, waitMs: number) {
+  return new Promise<T>((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error('Google 地圖載入逾時')), waitMs)
     pending.then(resolve, reject).finally(() => clearTimeout(timeout))
+  })
+}
+
+/** Request only names and positions after an explicit browser action. */
+export function nearbyLandmarks(center: Position) {
+  return waitForMaps(searchPlaces(center), 15000)
+}
+
+async function searchPlaces(center: Position) {
+  const maps = (window as MapsWindow).google?.maps
+  if (!maps) throw Error('Maps unavailable')
+  const { Place } = await maps.importLibrary('places')
+  const { places } = await Place.searchNearby({
+    fields: ['displayName', 'location'],
+    locationRestriction: { center, radius: 1000 },
+    maxResultCount: 10,
+  })
+  return places.flatMap((place) => {
+    const label = place.displayName?.trim()
+    const point = place.location?.toJSON()
+    if (
+      !point ||
+      !label ||
+      label.length > 512 ||
+      !Number.isFinite(point.lat) ||
+      !Number.isFinite(point.lng) ||
+      Math.abs(point.lat) > 90 ||
+      Math.abs(point.lng) > 180
+    )
+      return []
+    return [{ label, ...point }]
   })
 }

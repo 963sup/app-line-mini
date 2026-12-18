@@ -8,6 +8,7 @@ export type RepositoryEdit =
       address: string | null
       addressCenter: string | null
       addressRadiusMeters: number | null
+      additionalSites?: RepositoryDirectoryEntry['additionalSites']
     }
 
 type Operation =

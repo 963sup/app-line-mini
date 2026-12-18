@@ -44,6 +44,7 @@ export async function manageRepository(
               command.addressRadiusMeters,
               command.addressCenter,
               expectedVersion,
+              command.additionalSites,
             )
           : store.setDescription(owner, id, command.description, version, subject, expectedVersion),
     )

@@ -137,6 +137,7 @@ export type { FollowUpStore } from '../application/ports/out/issue/follow-up-sto
 export type { FollowUpRun } from '../domain/issue/follow-up.ts'
 
 export { inlineVersionUnits } from '../domain/version-control/commits/data-document.ts'
+export type { AdditionalSite } from '../domain/location/address.ts'
 export { sitePoint, distanceInKm } from '../domain/location/location.ts'
 
 export type { ReadInbox } from '../application/ports/out/inbox/read-inbox.ts'

@@ -2,7 +2,7 @@ import type { Access, ActivityWrite, CheckInOutEvent } from '../../../contracts/
 import type { ParticipationCommand } from '../../ports/out/human/participation.ts'
 import { activeParticipation } from '../../queries/human/active-participation.ts'
 import { checkInOutDecision } from '../../../domain/human/participation.ts'
-import { checkGeofence } from '../../../domain/human/check-geofence.ts'
+import { checkGeofences } from '../../../domain/human/check-geofence.ts'
 import {
   checkInReceiptIntent,
   checkInReceiptStatus,
@@ -30,11 +30,8 @@ export async function recordParticipation(
   // Only new mutations are subject to the container's write lifecycle.
   if (access.archived) return { status: 'conflict' } as const
 
-  const { radius, distance } = await source.site()
-  if (radius !== undefined) {
-    const status = checkGeofence(radius, distance, input.location?.accuracy ?? 0)
-    if (status) return { status } as const
-  }
+  const fenceStatus = checkGeofences(await source.fences(), input.location?.accuracy ?? 0)
+  if (fenceStatus) return { status: fenceStatus } as const
   const pointed = await activeParticipation(source, subject, input, access)
   const decision = checkInOutDecision(pointed, input, now)
   if (decision.status !== 'ok') return { status: decision.status } as const

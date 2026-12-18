@@ -8,6 +8,15 @@ export const repositoryProjectionFields = {
   collaborationRole: v.optional(v.picklist(repositoryRoles)),
   address: v.optional(v.string()),
   addressRadiusMeters: v.optional(v.number()),
+  additionalSites: v.optional(
+    v.array(
+      v.object({
+        address: v.string(),
+        addressCenter: v.string(),
+        addressRadiusMeters: v.optional(v.number()),
+      }),
+    ),
+  ),
   addressCenter: v.optional(v.string()),
   description: v.optional(v.string()),
   modifiedAt: v.optional(v.number()),

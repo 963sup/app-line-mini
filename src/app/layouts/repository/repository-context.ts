@@ -9,6 +9,7 @@ export const RepositoryPageContext = createContext<{
   description?: string
   governanceVersion: number
   address?: string
+  additionalSites?: Array<{ address: string; addressCenter: string; addressRadiusMeters?: number }>
   addressCenter?: string
   addressRadiusMeters?: number
   visibility?: { visible: boolean; version: number }
