@@ -1,0 +1,168 @@
+import { randomUUID } from 'node:crypto'
+import { expect, test } from '@playwright/test'
+import { api, login } from './actors'
+
+test('personal projects and expenses are private and versioned', async ({ page, browser }) => {
+  const other = await browser.newPage()
+  try {
+    const expectedSubject = await login(page, 'Local owner')
+    await page.goto('about:blank')
+    const peer = await login(other, 'Local developer')
+    const title = 'private-' + randomUUID().slice(0, 10)
+    const project = { title, requestId: randomUUID() }
+    const create = await api(page, '/api/project/create-project', project)
+    expect(create).toMatchObject({ code: 200, body: { project: { title } } })
+    expect(await api(page, '/api/project/create-project', project)).toEqual(create)
+    const list = '/api/project/list-my-projects'
+    expect((await api(page, list, { expectedSubject })).body.projects).toContainEqual(
+      expect.objectContaining({ title }),
+    )
+    expect(JSON.stringify((await api(other, list, { expectedSubject: peer })).body)).not.toContain(
+      title,
+    )
+    const path = '/api/finance/claims'
+    const draft = {
+      expectedSubject,
+      id: randomUUID(),
+      action: 'createDraft',
+      amount: '120',
+      currency: 'TWD',
+      title,
+    }
+    const created = await api(page, path, draft)
+    expect(created).toMatchObject({ code: 200, body: { draft: { title, version: 1 } } })
+    const update = { ...draft, action: 'updateDraft', version: 1, amount: '150' }
+    expect(await api(page, path, update)).toMatchObject({
+      code: 200,
+      body: { draft: { version: 2 } },
+    })
+    expect((await api(page, path, { ...update, amount: '170' })).code).toBe(409)
+    expect((await api(other, path, { ...update, version: 2 })).code).toBe(403)
+    expect(
+      (await api(page, path, { expectedSubject, action: 'personal' })).body.drafts,
+    ).toContainEqual(expect.objectContaining({ title, amount: '150', version: 2 }))
+    expect(
+      (await api(other, path, { expectedSubject: peer, action: 'personal' })).body.drafts,
+    ).not.toContainEqual(expect.objectContaining({ title }))
+  } finally {
+    await other.close()
+  }
+})
+
+test('only owners can change membership, teams and governance', async ({ page, browser }) => {
+  const other = await browser.newPage()
+  try {
+    const ownerId = await login(page, 'Local owner')
+    await page.goto('about:blank')
+    const userId = await login(other, 'Local developer')
+    const accountId = 'organization:' + randomUUID()
+    const owner = '/api/account/manage-owners'
+    const membership = '/api/iam/change-owner-eligibility'
+    const team = '/api/account/manage-teams'
+    const name = 'Org' + randomUUID().slice(0, 8)
+    const create = await api(page, owner, { action: 'create', accountId, name })
+    expect(create).toMatchObject({ code: 200, body: { version: 1 } })
+    const add = { action: 'add-member', accountId, userId, expectedVersion: 1 }
+    expect((await api(other, membership, add)).code).toBe(403)
+    expect(await api(page, membership, add)).toMatchObject({ code: 200, body: { version: 2 } })
+    expect((await api(page, membership, add)).code).toBe(409)
+    const teamId = accountId + '/' + randomUUID()
+    const command = { accountId, teamId, action: 'create', name: 'Crew', expectedVersion: 2 }
+    expect(await api(page, team, command)).toMatchObject({ code: 200, body: { version: 3 } })
+    expect(
+      (await api(other, owner, { action: 'delete', accountId, expectedVersion: 3 })).code,
+    ).toBe(403)
+    const memberPath = '/api/iam/change-team-membership'
+    const assignment = { accountId, teamId, userId }
+    expect(
+      await api(page, memberPath, { ...assignment, action: 'grant', expectedVersion: 3 }),
+    ).toMatchObject({ code: 200, body: { version: 4 } })
+    expect(
+      await api(page, memberPath, { ...assignment, action: 'revoke', expectedVersion: 4 }),
+    ).toMatchObject({ code: 200, body: { version: 5 } })
+    expect(
+      await api(page, team, { ...command, action: 'delete', expectedVersion: 5 }),
+    ).toMatchObject({ code: 200, body: { version: 6 } })
+    expect(
+      await api(page, membership, { ...add, action: 'remove-member', expectedVersion: 6 }),
+    ).toMatchObject({ code: 200, body: { version: 7 } })
+    expect(await api(page, owner, { action: 'inspect', accountId })).toMatchObject({
+      code: 200,
+      body: { ownership: { version: 7, members: [ownerId], directOwners: [ownerId] } },
+    })
+    const enterprise = 'enterprise:' + randomUUID()
+    const establish = {
+      action: 'create',
+      accountId: enterprise,
+      name: 'Enterprise',
+      organizationId: accountId,
+    }
+    expect((await api(other, owner, establish)).code).toBe(403)
+    expect((await api(page, owner, establish)).code).toBe(200)
+    expect(await api(page, owner, { action: 'inspect', accountId: enterprise })).toMatchObject({
+      code: 200,
+      body: { ownership: { directOwners: [ownerId] } },
+    })
+  } finally {
+    await other.close()
+  }
+})
+
+test('versioned content rejects stale writes and isolates private revisions', async ({
+  page,
+  browser,
+}) => {
+  const other = await browser.newPage()
+  try {
+    const ownerId = await login(page, 'Local owner')
+    await page.goto('about:blank')
+    const peer = await login(other, 'Local developer')
+    const repo = await api(page, '/api/repository', {
+      ownerId,
+      name: 'docs-' + randomUUID().slice(0, 8),
+      requestId: randomUUID(),
+    })
+    expect(repo.code).toBe(200)
+    const path = '/api/repositories/' + ownerId + '/' + repo.body.repository.id
+    const control = path + '/version-control'
+    const subject = ownerId
+    const initialize = { action: 'initialize', subject, requestId: randomUUID() }
+    expect(await api(page, control, initialize)).toMatchObject({
+      code: 200,
+      body: { status: 'ok' },
+    })
+    const branches = await api(page, path + '/branches')
+    expect(branches).toMatchObject({ code: 200, body: { branches: [{ name: 'main' }] } })
+    const push = {
+      action: 'push',
+      subject,
+      requestId: randomUUID(),
+      branch: 'main',
+      expectedHeadCommitId: branches.body.branches[0].headCommitId,
+      message: 'first revision',
+      resourceId: 'manual',
+      format: 'text',
+      content: 'private revision',
+    }
+    const result = await api(page, control, push)
+    expect(result).toMatchObject({ code: 200, body: { commitId: expect.any(String) } })
+    expect(await api(page, control, push)).toEqual(result)
+    const read = path + '/contents/manual'
+    expect(await api(page, read)).toMatchObject({
+      code: 200,
+      body: { entry: { content: push.content } },
+    })
+    expect([403, 404]).toContain((await api(other, read)).code)
+    const edit = { ...push, requestId: randomUUID(), content: 'second revision' }
+    expect((await api(page, control, edit)).code).toBe(409)
+    const current = { ...edit, requestId: randomUUID(), expectedHeadCommitId: result.body.commitId }
+    expect([403, 404]).toContain((await api(other, control, { ...current, subject: peer })).code)
+    expect((await api(page, control, current)).code).toBe(200)
+    expect((await api(page, read)).body.entry.content).toBe(edit.content)
+    expect((await api(page, read + '?ref=' + result.body.commitId)).body.entry.content).toBe(
+      push.content,
+    )
+  } finally {
+    await other.close()
+  }
+})
