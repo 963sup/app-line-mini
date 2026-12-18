@@ -755,11 +755,12 @@ export function inspectOperationWiring(
       )
     }
     if (requireComposition || (endpoint && existsSync(rpc))) {
-      const invocation = adapter === http ? execution : execution.arguments?.[1]?.argument
-      const call = adapter === http ? invocation?.body : invocation
+      const invocation: SyntaxNode | undefined =
+        adapter === http ? execution : execution.arguments?.[1]?.argument
+      const call: SyntaxNode | undefined = adapter === http ? invocation?.body : invocation
       if (authentication === 'required') {
-        const requestArg = call?.arguments?.[0]
-        const input = adapter === http ? invocation?.params?.[0]?.name : 'data'
+        const requestArg: SyntaxNode | undefined = call?.arguments?.[0]
+        const input: string | undefined = adapter === http ? invocation?.params?.[0]?.name : 'data'
         assert.ok(
           principal &&
             call?.callee?.name === principal &&
@@ -780,21 +781,21 @@ export function inspectOperationWiring(
           adapter + ' cannot extend custom input mapping',
         )
       }
-      const local =
+      const local: string | undefined =
         authentication === 'required'
           ? call?.arguments?.[2]?.name
           : adapter === http
             ? invocation?.name
             : invocation?.callee?.name
       const contextComposition = resolve('src/bootstrap/operations', operationTransport(file)) + '/'
-      const declaration = ast.find(
+      const declaration: SyntaxNode | undefined = ast.find(
         (node) =>
           node.type === 'ImportDeclaration' &&
           resolve(dirname(adapter), node.source.value).startsWith(contextComposition) &&
           node.specifiers.some((spec) => spec.local.name === local && spec.imported?.name),
       )
       assert.ok(declaration, adapter + ' missing direct shared composition binding')
-      const symbol = declaration.specifiers.find(
+      const symbol: string | undefined = declaration.specifiers.find(
         (spec) => spec.local.name === local && spec.imported?.name,
       )?.imported?.name
       assert.ok(symbol, adapter + ' missing direct shared composition binding')
