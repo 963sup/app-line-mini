@@ -1,0 +1,16 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { readSourceInsights } from '../../../../contexts/repository/contracts/application.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { firestoreSourceInsights } from '../../../dependencies/repository/firestore/source-insights.server.ts'
+
+export function readSourceInsightsForActor(
+  actor: Principal,
+  input: Parameters<typeof readSourceInsights>[1],
+) {
+  return readSourceInsights(
+    actor.subject,
+    input,
+    firestoreSourceInsights(adminFirestore()),
+    Date.now(),
+  )
+}

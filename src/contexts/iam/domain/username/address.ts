@@ -1,0 +1,30 @@
+import { namespaceEntry } from '../../../../core/resource/namespace.ts'
+import type { UsernameTarget } from './username.ts'
+import type { Namespace } from '../../../../core/resource/namespace.ts'
+
+export const addressBatchLimit = 100
+export type AddressTarget =
+  | UsernameTarget
+  | { kind: 'Repository' | 'Team'; ownerId: string; id: string }
+export type PublicAddress = { username: string; slug: string | null }
+export type ChildScope = Exclude<Namespace, 'platform'>
+
+/** Storage-independent identity shared by slug claims, alias verification and bulk reads. */
+export function slugTarget(
+  { owner, collection }: ChildScope,
+  { id, generation }: { id: string; generation: string },
+) {
+  return {
+    kind: collection,
+    id: JSON.stringify([owner.kind, owner.id, collection, id, generation]),
+  }
+}
+
+export function initialAddress(
+  scope: ChildScope,
+  binding: { id: string; generation: string },
+  displayName: string,
+) {
+  const name = namespaceEntry(scope, displayName.trim().replace(/ +/g, '-'))
+  if (name) return { ...name, target: slugTarget(scope, binding) }
+}

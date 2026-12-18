@@ -1,0 +1,15 @@
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import type { Principal } from '../../account/principal.server.ts'
+import { resolveResourceWriteOwner } from '../../iam/resource-owner-access.server.ts'
+import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
+import { manageProjectForActor } from '../../../../contexts/project/contracts/application.ts'
+import type { ProjectChange } from '../../../../contexts/project/contracts/application.ts'
+
+export function performProjectChange(actor: Principal, command: ProjectChange) {
+  const { remove, rename, setClosed } = firestoreProjects(adminFirestore())
+  return manageProjectForActor(actor.subject, command, resolveResourceWriteOwner, {
+    remove,
+    rename,
+    setClosed,
+  })
+}

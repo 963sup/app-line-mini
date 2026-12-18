@@ -1,0 +1,13 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
+import type { ProjectListSelection } from '../../../../contexts/project/contracts/application.ts'
+import { listMyProjectsForActor as list } from '../../../../contexts/project/contracts/application.ts'
+import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
+
+export function listMyProjectsForActor(
+  { subject }: Principal,
+  input: ProjectListSelection & { organizationId?: string; expectedSubject?: string },
+) {
+  return list(subject, input, readResourceOwnerAccess, firestoreProjects(adminFirestore()).list)
+}

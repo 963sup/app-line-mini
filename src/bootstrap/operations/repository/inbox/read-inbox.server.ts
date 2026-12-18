@@ -1,0 +1,15 @@
+import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
+import type { Principal } from '../../../../core/identity/principal.ts'
+import type { InboxFilter } from '../../../../contexts/repository/contracts/index.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { readInbox } from '../../../../contexts/repository/contracts/application.ts'
+import { firestoreInbox } from '../../../dependencies/repository/firestore/inbox.server.ts'
+
+export async function readInboxForActor(
+  actor: Principal,
+  intent: { subject: string } & InboxFilter,
+) {
+  if (!matchesRequiredSubject(actor.subject, intent.subject))
+    return { status: 'forbidden' } as const
+  return readInbox(firestoreInbox(adminFirestore(), actor.subject).read, intent)
+}

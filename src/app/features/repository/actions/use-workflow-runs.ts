@@ -1,0 +1,30 @@
+import { workflowRoot } from './workflow-root'
+import { useRepository } from '../use-repository'
+import type { ManualRun } from '../../../../contexts/repository/contracts/client'
+
+export function useWorkflowRuns(
+  subject: string,
+  ownerId: string,
+  repositoryId: string,
+  runId?: string,
+  workflow?: string,
+) {
+  const { sources, useView } = useRepository()
+  const prefix = [...sources.actions(subject, ownerId), repositoryId]
+  const queryKey = [...prefix, runId ?? null, runId ? null : (workflow ?? null)]
+  return useView('runs', {
+    queryKey,
+
+    queryFn: async ({ signal }) => {
+      const runs = workflowRoot(ownerId, repositoryId) + '/runs'
+      const path = runId
+        ? runs + '/' + encodeURIComponent(runId)
+        : workflow
+          ? runs + '?' + new URLSearchParams({ workflow })
+          : runs
+      const response = await fetch(path, { signal })
+      if (!response.ok) throw response
+      return ((await response.json()) as { runs: Array<ManualRun> }).runs
+    },
+  })
+}

@@ -1,0 +1,21 @@
+/** @publicServerContract */
+import {
+  readResourceOwnerAccess as readAccess,
+  resolveResourceWriteOwner as writeOwner,
+} from '../../../contexts/iam/contracts/application.ts'
+import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import { readAccountOwnership } from '../account/collaboration.server.ts'
+
+/** Resolves Account facts in the caller's snapshot when the decision guards a read transaction. */
+export async function readResourceOwnerAccess(
+  subject: string,
+  ownerId: string,
+  scope?: TransactionScope,
+) {
+  return readAccess(subject, ownerId, (id) => readAccountOwnership(id, scope))
+}
+
+/** Supply the Account reader to the IAM write check. */
+export function resolveResourceWriteOwner(subject: string, organizationId?: string) {
+  return writeOwner(subject, organizationId, readAccountOwnership)
+}

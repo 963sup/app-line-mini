@@ -1,0 +1,21 @@
+import { adminFirestore, readFirestoreSnapshot } from '../../../../infrastructure/index.server.ts'
+import { ownershipInScope } from '../../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
+import { firestoreSlugs } from '../../../../infrastructure/persistence/iam/firestore/slug.server.ts'
+import { firestoreUsernames } from '../../../../infrastructure/persistence/iam/firestore/username.server.ts'
+import { readAddressSummary } from '../../../../contexts/iam/contracts/application.ts'
+import { repositoryReader } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'
+import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
+
+export function publicAccountSummary(
+  input: { accountId: string } | { enterprise: string } | { username: string; slug?: string },
+  db = adminFirestore(),
+) {
+  return readFirestoreSnapshot(db, (scope) =>
+    readAddressSummary(input, {
+      names: firestoreUsernames(scope),
+      slugs: firestoreSlugs(scope),
+      readAccount: ownershipInScope(scope).read,
+      repository: repositoryReader(scope, firestoreRepositories).publicSummarySource,
+    }),
+  )
+}

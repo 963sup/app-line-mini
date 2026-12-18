@@ -1,0 +1,29 @@
+import { useRepository } from '../use-repository'
+import { readRepositoryList } from '../../../../routes/functions/repository/repository/list-repositories.functions'
+
+/** Directory consumers follow the authorized RPC projection, including summary-only rows. */
+export type RepositoryDirectoryEntry = Extract<
+  Awaited<ReturnType<typeof readRepositoryList>>,
+  { status: 'ok' }
+>['repositories'][number]
+
+/** Personal and organization lists both use the named read with current authorization. */
+export function useRepositoryList(
+  subject: string,
+  ownerId: string,
+  teamId?: string,
+  repositoryId?: string,
+) {
+  const { sources, useView } = useRepository()
+  return useView('directory', {
+    queryKey: sources.list(subject, ownerId, teamId, repositoryId),
+    queryFn: async ({ signal }) => {
+      const result = await readRepositoryList({
+        data: { subject, ownerId, teamId, repositoryId },
+        signal,
+      })
+      if (result.status !== 'ok') throw result
+      return result
+    },
+  })
+}

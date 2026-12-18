@@ -1,0 +1,63 @@
+import { isOrganizationId } from '../../../contexts/iam/contracts/client'
+
+export type QuickParticipationIntent =
+  | 'check-in'
+  | 'check-out'
+  | 'movement'
+  | 'break'
+  | 'leave'
+  | 'correction'
+  | 'review'
+export type Candidate = {
+  ownerId: string
+  repositoryId: string
+  ownerGeneration: number
+  canManage: boolean
+  name: string
+}
+export type Target = Candidate & { sessionId?: string }
+type Active =
+  | {
+      status: 'ok'
+      ownerId: string
+      repositoryId: string
+      ownerGeneration: number
+      sessionId: string
+    }
+  | { status: 'none' | 'unavailable' | 'conflict' | 'forbidden' | 'unauthenticated' }
+
+/** Compose navigation intent from authorized projections; source commands still reauthorize. */
+export function participationTargets(
+  intent: QuickParticipationIntent,
+  eligible: ReadonlyArray<Candidate>,
+  active?: Active,
+) {
+  if (intent === 'check-in' || intent === 'check-out') {
+    if (
+      !active ||
+      (active.status !== 'ok' && active.status !== 'none' && active.status !== 'unavailable')
+    )
+      return { status: 'denied' } as const
+    if (intent === 'check-in' && active.status === 'ok') return { status: 'active' } as const
+    if (intent === 'check-out') {
+      if (active.status !== 'ok') return { status: 'no-active' } as const
+      const match = eligible.find(
+        (c) =>
+          c.ownerId === active.ownerId &&
+          c.repositoryId === active.repositoryId &&
+          c.ownerGeneration === active.ownerGeneration,
+      )
+      return match
+        ? { status: 'ok' as const, candidates: [{ ...match, sessionId: active.sessionId }] }
+        : { status: 'no-source' as const }
+    }
+  }
+  const candidates: Array<Target> = eligible.filter(
+    (c) =>
+      (intent !== 'leave' && intent !== 'correction' && intent !== 'review') ||
+      (isOrganizationId(c.ownerId) && (intent !== 'review' || c.canManage)),
+  )
+  return candidates.length
+    ? { status: 'ok' as const, candidates }
+    : { status: 'no-source' as const }
+}

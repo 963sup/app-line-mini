@@ -1,0 +1,396 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "architecture"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "architecture": {
+      "type": "object",
+      "required": [
+        "style",
+        "bounded_context",
+        "driving_adapters",
+        "inbound_ports",
+        "application",
+        "domain",
+        "outbound_ports",
+        "driven_adapters",
+        "composition_root"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "const": [
+            "domain-driven-design",
+            "hexagonal-architecture"
+          ]
+        },
+        "bounded_context": {
+          "type": "object",
+          "required": [
+            "name",
+            "ubiquitous_language",
+            "patterns"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "ubiquitous_language": {
+              "type": "boolean"
+            },
+            "patterns": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "AntiCorruptionLayer",
+                  "BigBallOfMud",
+                  "Conformist",
+                  "ContextMap",
+                  "ContextMappingPattern",
+                  "CustomerSupplier",
+                  "OpenHostService",
+                  "Partnership",
+                  "PublishedLanguage",
+                  "SeparateWays",
+                  "SharedKernel"
+                ]
+              }
+            }
+          }
+        },
+        "driving_adapters": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "Authentication",
+              "CLI",
+              "Controller",
+              "EventConsumer",
+              "GraphQL",
+              "HTTP",
+              "InputValidation",
+              "LINE",
+              "Mapper",
+              "MessageConsumer",
+              "Middleware",
+              "Presenter",
+              "REST",
+              "Resolver",
+              "Scheduler",
+              "SchemaValidation",
+              "Serializer",
+              "TestAdapter",
+              "TransportDTO",
+              "UI",
+              "WebSocket",
+              "Webhook",
+              "gRPC"
+            ]
+          }
+        },
+        "inbound_ports": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "ApplicationServiceInterface",
+              "CommandPort",
+              "EventHandlingInterface",
+              "InputContract",
+              "OutputContract",
+              "QueryPort",
+              "UseCaseInterface"
+            ]
+          }
+        },
+        "application": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "ApplicationService",
+              "Authorization",
+              "Command",
+              "CommandHandler",
+              "DTO",
+              "Deduplication",
+              "Dispatcher",
+              "DomainEventHandler",
+              "EventHandler",
+              "Handler",
+              "Idempotency",
+              "IntegrationEvent",
+              "IntegrationEventHandler",
+              "Mapper",
+              "Mediator",
+              "PermissionCheck",
+              "ProcessManager",
+              "Projection",
+              "Query",
+              "QueryHandler",
+              "ReadModel",
+              "Saga",
+              "TransactionBoundary",
+              "UnitOfWork",
+              "UseCase",
+              "Validation"
+            ]
+          }
+        },
+        "domain": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "Aggregate",
+              "AggregateRoot",
+              "BusinessRule",
+              "DomainError",
+              "DomainEvent",
+              "DomainException",
+              "DomainPolicy",
+              "DomainService",
+              "DomainState",
+              "Entity",
+              "EventSourcedAggregate",
+              "Factory",
+              "FactoryMethod",
+              "Invariant",
+              "RepositoryInterface",
+              "Specification",
+              "StateMachine",
+              "ValueObject"
+            ]
+          }
+        },
+        "outbound_ports": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "CacheInterface",
+              "EventPublisher",
+              "ExternalServiceInterface",
+              "Gateway",
+              "MessagePublisher",
+              "NotificationInterface",
+              "ObjectStorageInterface",
+              "PasswordHasher",
+              "QueryRepository",
+              "Repository",
+              "TokenProvider",
+              "TransactionManager",
+              "UnitOfWork"
+            ]
+          }
+        },
+        "driven_adapters": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "APIClient",
+              "CircuitBreaker",
+              "DAO",
+              "DataMapper",
+              "DatabaseClient",
+              "EventPublisher",
+              "EventStore",
+              "FileSystem",
+              "Firestore",
+              "HTTPClient",
+              "IdentityProvider",
+              "InMemoryCache",
+              "InMemoryRepository",
+              "Inbox",
+              "Logging",
+              "MessageBroker",
+              "Metrics",
+              "MongoDB",
+              "ORM",
+              "ObjectStorage",
+              "Outbox",
+              "PersistenceModel",
+              "PostgreSQL",
+              "PubSub",
+              "Queue",
+              "Redis",
+              "RepositoryImplementation",
+              "Retry",
+              "SDK",
+              "SQLite",
+              "SecretManager",
+              "Tracing"
+            ]
+          }
+        },
+        "composition_root": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "Bootstrap",
+              "Configuration",
+              "DIContainer",
+              "DependencyInjection",
+              "DependencyWiring",
+              "EnvironmentVariables",
+              "GracefulShutdown",
+              "LifecycleManagement",
+              "ModuleRegistration"
+            ]
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "Aggregate"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "AggregateRoot"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "AggregateRoot"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "Aggregate"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "AggregateRoot"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "Entity"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "driven_adapters": {
+                "contains": {
+                  "const": "RepositoryImplementation"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "outbound_ports": {
+                "contains": {
+                  "const": "Repository"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "RepositoryInterface"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "outbound_ports": {
+                "contains": {
+                  "const": "Repository"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "EventSourcedAggregate"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "Aggregate"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "domain": {
+                "contains": {
+                  "const": "EventSourcedAggregate"
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "driven_adapters": {
+                "contains": {
+                  "const": "EventStore"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

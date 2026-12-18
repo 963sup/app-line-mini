@@ -1,0 +1,95 @@
+<a id="專案指令"></a>
+
+# Project Commands
+
+[Current Architecture · Mechanical Acceptance Rules](../docs/development/architecture.md#機械化驗收規則)
+
+Scripts convert development intent into reproducible commands; they do not own product business rules, test assertions, or simulation data. Inherit `../AGENTS.md` and `AGENTS.md`. [package.json](../package.json) is authoritative for public commands; select tests using the [pnpm Guide](../docs/development/workflow/pnpm.md#驗收入口).
+
+<a id="目錄與所有權"></a>
+
+## Directories and Ownership
+
+| Location                 | Responsibility                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| [check/](check/)         | Environment readiness diagnostics and shared Git formatting file selection; fix formatting only with explicit `--write`                     |
+| [dev/](dev/)             | On-demand environment initialization, local services, Workers, and process lifecycle; real-device LINE mode requires separate authorization |
+| [verify/](verify/)       | Node test grouping, diagram inventory, and derived indexes                                                                                  |
+| [operation/](operation/) | Operation scaffold, contracts, and API route table                                                                                          |
+| [line/](line/)           | Named Rich Menu operational entry points                                                                                                    |
+
+Run `pnpm docs:diagrams` to refresh the derived diagram catalog. The [diagram guide](../docs/development/tooling/mermaid.md#verification) describes the read-only comparison. This authorization covers only the catalog generator.
+
+Work that native CLIs can complete directly remains in package.json. Tests and assertions stay in tests or source Contexts; fixtures, seeds, and simulators stay in mocks; product Adapters stay in src. Production Runtime does not depend on scripts. Do not introduce general task frameworks or unapproved generators.
+
+<a id="靜態依賴"></a>
+
+## Static Dependencies
+
+<a id="diagram-01"></a>
+
+```mermaid
+flowchart LR
+  subgraph OWN["scripts/"]
+    D["dev/line.ts"]
+    O["operation/"]
+    L["line/"]
+    V["verify/"]
+    C["check/"]
+  end
+  subgraph DEP["Sources and Consumers"]
+    P["package.json"]
+    CT["Operation Contracts / routes"]
+    T["Verification cases"]
+    I["Public Platform Capabilities / Native CLI"]
+  end
+  P -->|Command entry point| O
+  P -->|Command entry point| L
+  P -->|Command entry point| V
+  P -->|Command entry point| C
+  P -->|Local startup| D
+  D -->|Isolated environment, Vite, Worker| I
+  O -->|Inventory source| CT
+  L --> I
+  V -->|Acceptance command| T
+  C --> I
+```
+
+The diagram includes imports, analysis sources, and command references, not stage ordering; production product Runtime does not depend on scripts.
+
+<a id="依賴白名單"></a>
+
+## Dependency Allowlist
+
+| Source         | Allowed Dependencies                                                         | Prohibitions or Restrictions                                                                                                                  |
+| -------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| operation/     | Public contracts, existing AST/framework interfaces                          | check/dry-run is read-only; no unapproved generators                                                                                          |
+| line/          | Existing platform publishing contracts and named technical capabilities      | Do not expand side effects or publishing targets                                                                                              |
+| dev/rename.ts  | Native TypeScript Compiler API, Git tracked inventory                        | [Rename Preview and Digest Verification](../docs/development/tooling/typescript-native-lsp.md#批量更名具名函式); write only on explicit apply |
+| dev/line.ts    | Node child processes, local simulators, LINE configuration, Vite, and Worker | Real devices require explicit --real and verification of the development project and Bot; no automatic production fallback                    |
+| verify / check | Native CLIs, existing tests, and environment checks                          | Do not swallow nonzero exits                                                                                                                  |
+
+<a id="公開入口"></a>
+
+## Public Entry Points
+
+[setup.sh](dev/setup.sh) only prepares specified environment capabilities and forwards the caller's commands and exit codes. Run directly with Bash if pnpm is absent; use `pnpm dev:setup` if a compatible version exists. See [Environment Preparation](../docs/development/workflow/pnpm.md#新工作階段的環境準備); do not add acceptance orchestrators.
+
+Named commands are maintained by [package.json](../package.json). `pnpm dev:vite` and `pnpm dev:worker` manage child processes, stop signals, and failure exits through the [LINE Launcher](dev/line.ts). [LINE Development Guide](../docs/development/integrations/line/README.md) · [Rich Menu Publishing](../.github/README.md#公開入口)
+
+<a id="驗收執行"></a>
+
+## Verification Execution
+
+Select independent capabilities using the [pnpm Acceptance Guide](../docs/development/workflow/pnpm.md#驗收入口); no full local orchestrator is provided. Build may update route artifacts; if both Build and typecheck are needed, build before checking types.
+
+The previous test inventory and Node selector were retired. Check the current package scripts before selecting a runner. For emulator verification, isolate seed accounts and state. Keep separate emulator lifecycles until isolation is proven. Measure changes to parallelism or sharing under the same conditions.
+
+<a id="驗收要求"></a>
+
+## Verification Requirements
+
+- Generator check/dry-run is read-only; production writes are limited to the target, and failure returns a nonzero exit code.
+- Local and CI use the same named commands and do not rerun already-covered checks.
+- Do not weaken isolated environments, production resource safeguards, existing assertions, or acceptance coverage.
+- Record actual commands, file selection, case counts, duration, exit codes, and unfinished work. Do not claim full acceptance passed if it was not run.

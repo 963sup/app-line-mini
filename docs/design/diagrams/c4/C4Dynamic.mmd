@@ -1,0 +1,12 @@
+C4Dynamic
+    Container(ui, "Insights view", "LINE MINI App", "Selects a repository and section")
+    Container(api, "Server function", "TanStack Start", "Validates input and resolves actor")
+    ContainerDb(store, "Repository data", "InsightStore", "Supplies section facts")
+    Container(query, "Insights query", "Repository", "Checks subject and owner")
+    Rel(ui, api, "Get insights")
+    Rel(api, query, "Run as actor")
+    Rel(query, store, "Read if allowed")
+    UpdateRelStyle(ui, api, $offsetX="-41", $offsetY="-38")
+    UpdateRelStyle(api, query, $offsetX="10", $offsetY="0")
+    UpdateRelStyle(query, store, $offsetX="-48", $offsetY="-38")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")

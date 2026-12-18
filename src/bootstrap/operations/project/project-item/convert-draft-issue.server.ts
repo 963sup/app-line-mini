@@ -1,0 +1,20 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { firestoreRepositoryScope } from '../../repository/access.server.ts'
+import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
+import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
+import { convertDraftIssueForActor as apply } from '../../../../contexts/project/contracts/application.ts'
+import type { ConversionIntent } from '../../../../contexts/project/contracts/application.ts'
+
+export function convertDraftIssueForActor(
+  { subject }: Principal,
+  input: ConversionIntent & { subject: string },
+) {
+  const store = firestoreProjects(adminFirestore())
+  return apply(subject, input, {
+    read: store.read,
+    access: readResourceOwnerAccess,
+    destination: firestoreRepositoryScope,
+    convert: store.convertDraft,
+  })
+}

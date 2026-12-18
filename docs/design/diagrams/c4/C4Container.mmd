@@ -1,0 +1,12 @@
+C4Container
+    Container(browser, "LINE MINI App", "Browser", "Displays authorized views")
+    Container(server, "Application server", "TanStack Start", "Enforces access and runs use cases")
+    System_Ext(line, "LINE Messaging API", "Direct and group chat events")
+    ContainerDb(store, "Cloud Firestore", "Firebase", "Stores authoritative records")
+    Rel(browser, server, "Server functions")
+    Rel(line, server, "Webhook")
+    Rel(server, store, "Reads and writes")
+    UpdateRelStyle(browser, server, $offsetX="-43", $offsetY="-39")
+    UpdateRelStyle(line, server, $offsetX="1", $offsetY="1")
+    UpdateRelStyle(server, store, $offsetX="6", $offsetY="0")
+    UpdateLayoutConfig($c4ShapeInRow="2", $c4BoundaryInRow="1")

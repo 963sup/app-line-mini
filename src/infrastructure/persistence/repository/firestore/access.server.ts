@@ -1,0 +1,115 @@
+import {
+  firestoreUnitOfWork,
+  readFirestoreSnapshot,
+  runFirestoreTransaction,
+} from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import type { RepositoryDocument, RepositoryProvider } from './repository.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import type { AccountOwnershipFacts } from '../../../../contexts/iam/contracts/index.ts'
+import {
+  disclosedTeams,
+  effectiveRepositoryPermission,
+  mayManageOwners,
+  repositoryTeamIncarnations,
+} from '../../../../contexts/iam/contracts/persistence.ts'
+import type { Firestore } from 'firebase-admin/firestore'
+import {
+  compareRepositoryNames,
+  repositoryTeamChange,
+  repositoryTeamDirectory,
+} from '../../../../contexts/repository/contracts/persistence.ts'
+import type { ManageRepositoryAccess } from '../../../../contexts/repository/contracts/persistence.ts'
+
+type AccountReader = (
+  id: string,
+  scope: TransactionScope,
+) => Promise<AccountOwnershipFacts | undefined>
+type BasePermissionWriter = (
+  scope: TransactionScope,
+  id: string,
+  version: number,
+  value: Parameters<ManageRepositoryAccess['setBase']>[1],
+) => Promise<boolean>
+
+export function firestoreRepositoryAccess(
+  firestoreRepositories: RepositoryProvider,
+  readAccountOwnership: AccountReader,
+  setRepositoryBasePermission: BasePermissionWriter,
+  db: Firestore,
+  subject: string,
+  organizationId: string,
+): ManageRepositoryAccess {
+  const repositories = firestoreRepositories(db)
+  function readOrg() {
+    return readFirestoreSnapshot(db, (scope) => readAccountOwnership(organizationId, scope))
+  }
+  return {
+    async inspect(repositoryId) {
+      return runFirestoreTransaction(
+        db,
+        async (tx, scope) => {
+          const facts = await readAccountOwnership(organizationId, scope)
+          if (!facts) return
+          const collection = db.collection('repositories')
+          const scoped = repositoryId ? await tx.get(collection.doc(repositoryId)) : undefined
+          if (scoped) {
+            const record = scoped.data() as RepositoryDocument | undefined
+            if (
+              record?.ownerId !== organizationId ||
+              !effectiveRepositoryPermission(record, subject, facts).canManageAccess
+            )
+              return
+          } else if (!mayManageOwners(subject, facts)) return
+          const directory = repositoryTeamDirectory(organizationId, disclosedTeams(subject, facts))
+          const documents = scoped
+            ? [scoped]
+            : (await tx.get(collection.where('ownerId', '==', organizationId))).docs
+          return {
+            version: facts.version,
+            permission: facts.repositoryBasePermission ?? 'read',
+            teams: directory.teams,
+            repositories: documents
+              .map((doc) => {
+                const record = doc.data() as RepositoryDocument
+                const teamRoles = directory.currentGrants(record.teamReads)
+                return {
+                  id: doc.id,
+                  name: record.name,
+                  accessVersion: record.accessVersion ?? 0,
+                  teamRoles,
+                  teamIds: teamRoles.map((team) => team.id),
+                }
+              })
+              .sort(compareRepositoryNames),
+          }
+        },
+        { readOnly: true },
+      )
+    },
+    async setBase(version, value) {
+      return firestoreUnitOfWork(db).run(async (scope) => {
+        const facts = await readAccountOwnership(organizationId, scope)
+        if (!facts || facts.version !== version || !mayManageOwners(subject, facts)) return false
+        return setRepositoryBasePermission(scope, organizationId, version, value)
+      })
+    },
+    async teamRead(repositoryId, version, teamId, action, role, accessVersion) {
+      const facts = await readOrg()
+      if (!disclosedTeams(subject, facts).some((t) => t.id === teamId)) return false
+      const team = repositoryTeamChange(organizationId, teamId, version, facts, (uid) =>
+        repositoryTeamIncarnations(organizationId, uid, facts),
+      )
+      if (!team) return false
+      return repositories.changeTeamRead(
+        organizationId,
+        repositoryId,
+        version,
+        { id: team.id, incarnation: team.incarnation, role: role ?? 'read' },
+        action,
+        accessVersion,
+        team.affected,
+        subject,
+      )
+    },
+  }
+}

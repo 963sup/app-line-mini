@@ -1,0 +1,22 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import type { HumanInput } from '../../../../contexts/resource/contracts/index.ts'
+import { operateHuman } from '../../../../contexts/resource/contracts/application.ts'
+import { isOrganizationId } from '../../../../contexts/iam/contracts/index.ts'
+import { humanRecords } from '../../../../infrastructure/persistence/resource/firestore/human.server.ts'
+import { readActivitySession } from '../../../../infrastructure/persistence/repository/firestore/activity.server.ts'
+import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { repositoryActivityAccess } from '../../resource/human/access.server.ts'
+import { projectHumanActivity } from '../../../../contexts/repository/contracts/application.ts'
+
+export function repositoryHumanActionForActor({ subject }: Principal, input: HumanInput) {
+  const db = adminFirestore()
+  return firestoreUnitOfWork(db).run((scope) =>
+    operateHuman(subject, input, {
+      access: () => repositoryActivityAccess(scope, input.repositoryId, subject, input.ownerId),
+      records: () => humanRecords(scope, input, (id) => readActivitySession(scope, input, id)),
+      isOrganization: isOrganizationId,
+      project: projectHumanActivity,
+      now: Date.now,
+    }),
+  )
+}

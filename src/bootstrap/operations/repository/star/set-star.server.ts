@@ -1,0 +1,32 @@
+import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { firestoreStars } from '../../../dependencies/repository/firestore/stars.server.ts'
+import { setStar, updateStarList } from '../../../../contexts/repository/contracts/application.ts'
+
+export async function setStarForActor(
+  actor: Principal,
+  input: { subject: string; repositoryId: string; starred: boolean },
+) {
+  if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
+  return setStar(
+    input.repositoryId,
+    input.starred,
+    firestoreStars(adminFirestore(), actor.subject).set,
+  )
+}
+
+export async function updateStarListForActor(
+  actor: Principal,
+  input: { subject: string; name: string; repositoryId?: string; included?: boolean },
+) {
+  if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
+  return updateStarList(input, firestoreStars(adminFirestore(), actor.subject).updateList)
+}
+export async function readStarListsForActor(actor: Principal, input: { subject: string }) {
+  if (!matchesRequiredSubject(actor.subject, input.subject)) return { status: 'forbidden' } as const
+  return {
+    status: 'ok',
+    names: await firestoreStars(adminFirestore(), actor.subject).lists(),
+  } as const
+}

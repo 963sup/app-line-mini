@@ -1,0 +1,14 @@
+# Component selection for one Context. Run python verify.py to validate.
+architecture:
+  style: [domain-driven-design, hexagonal-architecture]
+  bounded_context:
+    name: Order
+    ubiquitous_language: true
+    patterns: []  # Target Context Map is not deployed
+  driving_adapters: [CLI, TestAdapter]
+  inbound_ports: [UseCaseInterface]
+  application: [UseCase]
+  domain: [Aggregate, AggregateRoot, Entity, ValueObject, Invariant, DomainEvent, StateMachine]
+  outbound_ports: [Repository]
+  driven_adapters: [RepositoryImplementation, InMemoryRepository, SQLite]
+  composition_root: [DependencyInjection, Bootstrap]

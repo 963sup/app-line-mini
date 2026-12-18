@@ -1,0 +1,17 @@
+import { createServerFn } from '@tanstack/react-start'
+import { getRequest } from '@tanstack/react-start/server'
+import { operationResponse } from '../../../../infrastructure/http/middleware/server-function-middleware.ts'
+import * as v from 'valibot'
+import { listAddressesContract } from '../../../../contexts/iam/contracts/operations/addresses/list-addresses.contract.ts'
+import { listAddressesForActor } from '../../../../bootstrap/operations/account/index.server.ts'
+import { withPrincipal } from '../../../../bootstrap/index.server.ts'
+
+export const run = createServerFn({ method: 'POST' })
+  .middleware([operationResponse])
+  .validator(v.parser(listAddressesContract.input))
+  .handler(async ({ data }) =>
+    v.parse(
+      listAddressesContract.output,
+      await withPrincipal(getRequest(), data, listAddressesForActor),
+    ),
+  )

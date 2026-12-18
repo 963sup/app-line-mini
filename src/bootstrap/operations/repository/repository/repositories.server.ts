@@ -1,0 +1,41 @@
+import type { Principal } from '../../account/principal.server.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import {
+  readResourceOwnerAccess,
+  resolveResourceWriteOwner,
+} from '../../iam/resource-owner-access.server.ts'
+import {
+  createRepositoryForActor,
+  listRepositories,
+  repositoryCreationOwner,
+} from '../../../../contexts/repository/contracts/application.ts'
+import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
+
+/** Bind the owner check and allocate one identity and timestamp per intent. */
+export async function createRepository(
+  { subject }: Principal,
+  { ownerId, name, requestId }: { ownerId: string; name: string; requestId?: string },
+) {
+  return createRepositoryForActor(
+    subject,
+    { ownerId, name, requestId },
+    {
+      owner: repositoryCreationOwner.bind(undefined, resolveResourceWriteOwner),
+      create: (creation, actor, version, intent) =>
+        firestoreRepositories(adminFirestore()).create(creation, actor, version, intent),
+    },
+    { id: crypto.randomUUID(), at: Date.now() },
+  )
+}
+
+/** The RPC expected subject is a session check, not a source of authority. */
+export function listRepositoriesForActor(
+  actor: Principal,
+  input: { ownerId: string; subject?: string; teamId?: string; repositoryId?: string },
+) {
+  return listRepositories(actor.subject, input, {
+    access: readResourceOwnerAccess,
+    list: (owner, subject, team, id) =>
+      firestoreRepositories(adminFirestore()).list(owner, subject, team, id),
+  })
+}

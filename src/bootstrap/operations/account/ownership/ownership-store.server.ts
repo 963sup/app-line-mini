@@ -1,0 +1,25 @@
+import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { stageAccountRemoval } from '../../../../contexts/iam/contracts/application.ts'
+import {
+  accountRemovalStore,
+  firestoreOwnership,
+} from '../../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
+import type { Firestore } from 'firebase-admin/firestore'
+import { hasOwnedProjects } from '../../project/collaboration.server.ts'
+import { hasOwnedRepositories } from '../../repository/collaboration.server.ts'
+
+export function accountOwnershipStore(db: Firestore) {
+  const store = firestoreOwnership(db)
+  return {
+    ...store,
+    remove(id: string, version: number) {
+      return firestoreUnitOfWork(db).run((scope) =>
+        stageAccountRemoval(version, {
+          ...accountRemovalStore(scope, id),
+          hasOwnedRepositories: () => hasOwnedRepositories(scope, id),
+          hasOwnedProjects: () => hasOwnedProjects(scope, id),
+        }),
+      )
+    },
+  }
+}

@@ -1,0 +1,18 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { resolveRepositoryOperationScope } from '../access.server.ts'
+import {
+  reviseWiki,
+  withRepositoryAccess,
+} from '../../../../contexts/repository/contracts/application.ts'
+import { firestoreWiki } from '../../../dependencies/repository/firestore/wiki.server.ts'
+import type { WikiEdit } from '../../../../contexts/repository/contracts/application.ts'
+
+export function reviseWikiForActor(
+  actor: Principal,
+  intent: { subject: string; repositoryId: string } & WikiEdit,
+) {
+  return withRepositoryAccess(resolveRepositoryOperationScope(actor, intent), (access) =>
+    reviseWiki(access.canManage, intent, firestoreWiki(adminFirestore(), access.scope).save),
+  )
+}

@@ -1,0 +1,14 @@
+import type { Principal } from '../../../core/identity/principal.ts'
+import type { LineIdentity } from '../../../contexts/iam/contracts/index.ts'
+
+// LINE events reach this adapter only after platform signature verification.
+export async function authenticateLineAccount(
+  accountId: string,
+  loginChannelId: () => string,
+  lineIdentity: Pick<LineIdentity, 'uidForRegisteredLineUser'>,
+): Promise<Principal | undefined> {
+  if (!/^U[0-9a-f]{32}$/i.test(accountId)) return undefined
+  const channelId = loginChannelId()
+  const subject = await lineIdentity.uidForRegisteredLineUser(channelId, accountId)
+  return subject ? { subject } : undefined
+}

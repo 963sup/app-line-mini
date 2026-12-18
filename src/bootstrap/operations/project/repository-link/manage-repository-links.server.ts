@@ -1,0 +1,18 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { readRepositoryOwner } from '../../repository/collaboration.server.ts'
+import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
+import { manageRepositoryLinksForActor as apply } from '../../../../contexts/project/contracts/application.ts'
+import type { RepositoryLink } from '../../../../contexts/project/contracts/application.ts'
+import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
+
+export function manageRepositoryLinksForActor(
+  actor: Principal,
+  input: RepositoryLink & { subject: string },
+) {
+  return apply(actor.subject, input, {
+    repositoryOwner: readRepositoryOwner,
+    access: readResourceOwnerAccess,
+    write: firestoreProjects(adminFirestore()).writeRepositoryLink,
+  })
+}

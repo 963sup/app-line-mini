@@ -1,0 +1,21 @@
+import { contentFileRevisionExists } from './file/read-file-reference.server.ts'
+import type { Principal } from '../../../core/identity/principal.ts'
+import { operateKnowledgeEntry } from '../../../contexts/resource/contracts/application.ts'
+import type { KnowledgeEntryCommand } from '../../../contexts/resource/contracts/application.ts'
+import { adminFirestore, firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
+import { knowledgeEntryStore } from '../../../infrastructure/persistence/resource/firestore/knowledge-entry.server.ts'
+import { readRepositorySummary } from '../repository/collaboration.server.ts'
+
+export function performKnowledgeEntry(
+  { subject }: Principal,
+  command: KnowledgeEntryCommand,
+  db = adminFirestore(),
+) {
+  return operateKnowledgeEntry(subject, command, {
+    unitOfWork: firestoreUnitOfWork(db),
+    repository: readRepositorySummary,
+    store: knowledgeEntryStore,
+    evidenceExists: (scope, repositoryId, ref) =>
+      contentFileRevisionExists(scope, repositoryId, ref.fileId, ref.revisionId),
+  })
+}

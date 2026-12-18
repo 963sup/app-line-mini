@@ -1,0 +1,15 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { resolveResourceWriteOwner } from '../../iam/resource-owner-access.server.ts'
+import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'
+import { setProjectVisibilityForActor as apply } from '../../../../contexts/project/contracts/application.ts'
+import type { VisibilityChange } from '../../../../contexts/project/contracts/application.ts'
+
+export function setProjectVisibilityForActor(actor: Principal, input: VisibilityChange) {
+  return apply(
+    actor.subject,
+    input,
+    resolveResourceWriteOwner,
+    firestoreProjects(adminFirestore()).setVisibility,
+  )
+}

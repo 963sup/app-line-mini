@@ -1,0 +1,51 @@
+/** @publicServerContract */
+import type { Principal } from '../../../core/identity/principal.ts'
+import {
+  adminFirestore,
+  firestoreUnitOfWork,
+  readFirestoreSnapshot,
+} from '../../../infrastructure/index.server.ts'
+import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
+import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
+import { operateIssue } from '../../../contexts/repository/contracts/application.ts'
+import type { RepositoryEventBus } from '../../../contexts/repository/contracts/index.ts'
+import { findRepositoryIssueId } from './collaboration.server.ts'
+import type { TransactionScope } from '../../../core/transaction/scope.ts'
+
+export function createIssueOperation(
+  events: RepositoryEventBus<TransactionScope>,
+  notify: () => Promise<unknown>,
+) {
+  const report = (error: unknown) => console.error(error)
+  return ({ subject }: Principal, command: Parameters<typeof operateIssue>[1]) =>
+    operateIssue(subject, command, {
+      access: (...args) => firestoreRepositories(adminFirestore()).actorAccess(...args),
+      readableOwner: (id, actor) =>
+        firestoreRepositories(adminFirestore()).readableOwner(id, actor),
+      issueId: (id, number) =>
+        readFirestoreSnapshot(adminFirestore(), (scope) =>
+          findRepositoryIssueId(scope, id, number),
+        ),
+      edits: () => {
+        const db = adminFirestore()
+        const { readEdit, editMentions, saveEdit } = firestoreIssues(db)
+        return {
+          unitOfWork: firestoreUnitOfWork(db),
+          events,
+          reportDeliveryError: report,
+          read: readEdit,
+          mentions: editMentions,
+          save: saveEdit,
+        }
+      },
+      commands: (access, number) =>
+        firestoreIssues(adminFirestore()).commands(
+          { ...access, id: command.repositoryId, subject },
+          events,
+          number,
+        ),
+      now: Date.now,
+      notify,
+      report,
+    })
+}

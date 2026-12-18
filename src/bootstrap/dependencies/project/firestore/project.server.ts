@@ -1,0 +1,26 @@
+import {
+  applyDraftConversion,
+  resolveProjectItems,
+} from '../../../../contexts/project/contracts/application.ts'
+import { firestoreProjects as sourceProjects } from '../../../../infrastructure/persistence/project/firestore/project.server.ts'
+import {
+  createRepositoryIssue,
+  readIssueSource,
+  readRepositorySummary,
+  readVisibleIssueSource,
+  readVisibleIssueSources,
+} from '../../../operations/repository/collaboration.server.ts'
+import { matchesResourceOwnerSnapshot } from '../../../operations/account/collaboration.server.ts'
+import { readResourceOwnerAccess } from '../../../operations/iam/resource-owner-access.server.ts'
+/** Bind shared source dependencies without opening their collections or transactions here. */
+export const firestoreProjects = sourceProjects.bind(undefined, {
+  applyDraftConversion,
+  resolveProjectItems,
+  readRepositorySummary,
+  readVisibleIssueSource,
+  readVisibleIssueSources,
+  readIssueSource,
+  createRepositoryIssue,
+  matchesResourceOwnerSnapshot,
+  readResourceOwnerAccess,
+})

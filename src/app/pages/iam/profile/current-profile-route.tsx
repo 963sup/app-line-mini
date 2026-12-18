@@ -1,0 +1,13 @@
+import { createFileRoute } from '@tanstack/react-router'
+import { lazy } from 'react'
+import { useMiniAppContext } from '../../../layouts/mini-app/mini-app-context'
+
+const CurrentProfilePage = lazy(async () => ({
+  default: (await import('./current-profile-page')).CurrentProfilePage,
+}))
+
+export const Route = createFileRoute('/_mini-app/profile/')({ component: RoutePage })
+
+function RoutePage() {
+  return useMiniAppContext() ? <CurrentProfilePage /> : null
+}

@@ -1,0 +1,22 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { resolveRepositoryOperationScope } from '../access.server.ts'
+import { issueEvidenceWriter } from '../../../dependencies/repository/firestore/issue-evidence.server.ts'
+import {
+  manageIssueEvidence,
+  withRepositoryAccess,
+} from '../../../../contexts/repository/contracts/application.ts'
+import type { EvidenceReference } from '../../../../contexts/repository/contracts/application.ts'
+
+export function manageIssueEvidenceForActor(
+  actor: Principal,
+  input: EvidenceReference & { subject: string; repositoryId: string },
+) {
+  return withRepositoryAccess(resolveRepositoryOperationScope(actor, input), (access) =>
+    manageIssueEvidence(
+      input,
+      access.canManage,
+      issueEvidenceWriter(adminFirestore(), access.scope),
+    ),
+  )
+}

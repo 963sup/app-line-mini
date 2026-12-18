@@ -1,0 +1,34 @@
+import type { ResourceScope } from '../../../../../../core/resource/scope.ts'
+import type { GroupBinding } from '../../../../domain/ownership/resource-group.ts'
+import type { LineBindingInput } from '../../../../application/ports/in/ownership/group-settings.ts'
+import type { LineCapability } from '../../../../domain/ownership/capabilities.ts'
+
+export type ManagedLineResource = {
+  ownerId: string
+  incarnation?: string
+  allowed: Array<LineCapability>
+}
+
+/**
+ * Bound to a single attempt. Only a fresh lookup from the same actor and group
+ * may be consumed. A successful bind, consumption and change must commit together.
+ */
+export type GroupBindingSettings = {
+  recordChange: (
+    input: Exclude<LineBindingInput, { action: 'inspect' }>,
+    subject: string,
+    ownerId: string,
+    occurredAt: number,
+  ) => void
+  bindings: (resource: ResourceScope, groupId?: string) => Promise<Array<GroupBinding>>
+  isPresent: (binding: Pick<GroupBinding, 'groupId' | 'capturedAt'>) => Promise<boolean>
+  bind: (
+    binding: Pick<
+      GroupBinding,
+      'resource' | 'ownerId' | 'incarnation' | 'groupId' | 'subject' | 'capabilities'
+    >,
+    decisionTime: number,
+  ) => Promise<boolean>
+  update: (binding: GroupBinding, renewDeliveryRevision: boolean) => void
+  remove: (resource: ResourceScope, groupId: string) => void
+}

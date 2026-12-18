@@ -1,0 +1,33 @@
+# Source code decisions
+
+## Dependency inversion and transaction governance
+
+- **MUST** Define invariants before technology. Keep dependencies inward per [architecture patterns](../docs/architecture/ARCHITECTURE.md) and the [architecture matrix](../docs/development/architecture.md) and applicable source-owner rules. App composes interaction.
+- **MUST** Use [Adapters](adapters/README.md) by direction. Migrate existing Routes and Infrastructure responsibilities with consumers, checks and inventory together. No parallel implementations.
+- **MUST** Apply [shared transaction constraints](../docs/development/architecture/infrastructure.md#shared-transaction-constraints) across all source paths.
+- **MUST** Use the [business vocabulary](contexts/domain-map.md#業務實體與資源詞彙) for identity, governance, relationships and resource lifecycles. Verify the [import matrix](../docs/development/architecture.md#跨邊界依賴矩陣) separately from runtime calls. Never infer a grant or dependency from a data flow.
+
+## Source code decisions
+
+- **MUST** Before capability, boundary or collaboration changes, trace journeys via [Domain Map](contexts/domain-map.md) and [index](contexts/README.md#領域文件閱讀索引). Resolve owners, Operation IDs and contracts before symbols. Read CONTEXT.md, language, models, Ports and callers. Update only affected evidence, facts, contracts, paths and status.
+- **MUST NOT** Use events for effects requiring no deferral or substitute the map for source rules, named contracts or import allowlists.
+- **SHOULD** Prefer named entry points.
+- **MUST** Require actual consumers for shared components and one data path per query scope; handle identity changes, cancellation, replay and unconfirmed asynchronous outcomes.
+- **MUST** Preserve original error diagnostics; disclose only permitted information across processes.
+- **MUST NOT** Catch errors outside authorization, security, protocol, cleanup or recoverable-handling boundaries.
+- **MUST** Verify affected consumers, public contracts and generated inventories when public symbols or Operation IDs change; preserve published commitments unless an authorized breaking change is verified.
+- **MUST** Select applicable checks: dependency changes use `pnpm check:dependencies`, contract changes use `pnpm check:contracts`, types use `pnpm typecheck`, browser reachability changes verify official build/bundle. [Checks](../docs/development/verification/ast.md)
+
+## Product implementation
+
+- **MUST** Evolve from the [current architecture](../docs/development/architecture.md#現行架構基準) and [source entry](contexts/README.md#從需求找到修改點); address reproducible issues and new invariants through source contracts and affected verification.
+- **MUST** Preserve atomic operations, named contracts, explicit resources, composable workflows and shared infrastructure. Follow the [Operation contract](core/operation/README.md) and applicable source-owner rules.
+- **MUST NOT** Let generic tools, page categories, cross-context dispatch, transport or technical reuse shape domain models, or split joint-commit operations.
+- **SHOULD** Prefer pinned native and existing capabilities by actual use case, consumer and runtime. [Models and technology](../docs/development/foundations/foundational-models.md)
+- **MUST** Follow the [TanStack guide](../docs/development/stack/tanstack.md#原生資料流與生命週期) for TanStack changes. Prefer installed native capabilities and share equivalent reads within the same authorization scope.
+- **MUST** For new or changed Repository reactive views, apply the [view rules](app/features/AGENTS.md#repository-demand-driven-views) across all paths, including server code.
+
+## Code comments
+
+
+- **MUST** Use [TSDoc](https://tsdoc.org/)-compliant `/** ... */` comments for new/changed public TypeScript APIs: purpose, usage contract and limits. [Style](../docs/development/standards/typescript.md#註釋與風格規範)

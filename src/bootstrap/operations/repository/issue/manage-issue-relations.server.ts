@@ -1,0 +1,15 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { firestoreRepositoryScope } from '../access.server.ts'
+import { firestoreRelations } from '../../../dependencies/repository/firestore/relations.server.ts'
+import { changeIssueRelation } from '../../../../contexts/repository/contracts/application.ts'
+import type { RelationIntent } from '../../../../contexts/repository/contracts/application.ts'
+
+export async function manageIssueRelationsForActor(
+  actor: Principal,
+  intent: RelationIntent & { subject: string; repositoryId: string },
+) {
+  return changeIssueRelation(actor.subject, intent, firestoreRepositoryScope, (...args) =>
+    firestoreRelations(adminFirestore())(...args),
+  )
+}

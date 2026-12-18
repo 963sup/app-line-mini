@@ -1,0 +1,113 @@
+import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import type { Principal } from '../../../core/identity/principal.ts'
+import {
+  acknowledgeAnnouncement,
+  discoverAnnouncementInbox,
+  operateAnnouncement,
+  readAnnouncementInbox,
+  readAnnouncementList,
+  readVisibleAnnouncementFeed,
+} from '../../../contexts/repository/contracts/application.ts'
+import type {
+  AnnouncementCommand,
+  AnnouncementReference,
+} from '../../../contexts/repository/contracts/application.ts'
+import {
+  adminFirestore,
+  firestoreUnitOfWork,
+  readFirestoreSnapshot,
+} from '../../../infrastructure/index.server.ts'
+import {
+  announcementStore,
+  listNativeAnnouncements,
+  readNativeAnnouncements,
+} from '../../../infrastructure/persistence/repository/firestore/announcement.server.ts'
+import { markVisibleAnnouncementRead } from '../../../contexts/iam/contracts/application.ts'
+import {
+  announcementReadReceipt,
+  readAnnouncementReceipts,
+} from '../../../infrastructure/persistence/repository/firestore/announcement-read.server.ts'
+import { listMyAccountsForActor } from '../account/directory/list-my-accounts.server.ts'
+import {
+  readDirectRepositoryList,
+  readRepositoryList,
+  readRepositorySummary,
+} from '../repository/collaboration.server.ts'
+
+function announcementPorts(scope: TransactionScope, subject: string) {
+  return {
+    repository: (id: string) => readRepositorySummary(scope, id, subject),
+    store: (target: AnnouncementReference, generation: number) =>
+      announcementStore(scope, target, generation),
+  }
+}
+
+export function performAnnouncement(
+  { subject }: Principal,
+  command: AnnouncementCommand,
+  db = adminFirestore(),
+) {
+  return firestoreUnitOfWork(db).run((scope) =>
+    operateAnnouncement(command, announcementPorts(scope, subject)),
+  )
+}
+
+export function performAnnouncementFeed(
+  { subject }: Principal,
+  references: ReadonlyArray<AnnouncementReference>,
+  db = adminFirestore(),
+) {
+  return readFirestoreSnapshot(db, (scope) =>
+    readVisibleAnnouncementFeed(references, announcementPorts(scope, subject)),
+  )
+}
+
+export function performAnnouncementInbox(actor: Principal, db = adminFirestore()) {
+  const { subject } = actor
+  return discoverAnnouncementInbox({
+    directory: () => listMyAccountsForActor(actor, {}),
+    direct: () => readDirectRepositoryList(subject),
+    list: (ownerId) => readRepositoryList(ownerId, subject),
+    read: (repositories) =>
+      readFirestoreSnapshot(db, (scope) =>
+        readAnnouncementInbox(repositories, {
+          repository: (id) => readRepositorySummary(scope, id, subject),
+          page: (source, remaining) => readNativeAnnouncements(scope, source, remaining),
+          versions: (entries) => readAnnouncementReceipts(scope, subject, entries),
+        }),
+      ),
+  })
+}
+
+/** Marks only the displayed version of an announcement the recipient can still read. */
+export function markAnnouncementRead(
+  { subject }: Principal,
+  target: AnnouncementReference & { version: number },
+  db = adminFirestore(),
+) {
+  return firestoreUnitOfWork(db).run((scope) =>
+    acknowledgeAnnouncement(
+      target,
+      announcementPorts(scope, subject),
+      (version, read, ownerGeneration) =>
+        markVisibleAnnouncementRead(
+          version,
+          read,
+          announcementReadReceipt(scope, subject, { ...target, ownerGeneration }),
+        ),
+    ),
+  )
+}
+
+/** Lists published source announcements with write eligibility in one authorized snapshot. */
+export function performAnnouncementList(
+  { subject }: Principal,
+  input: { ownerId: string; repositoryId: string; subject: string; cursor?: string },
+  db = adminFirestore(),
+) {
+  return readAnnouncementList(subject, input, {
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    repository: (scope, id) => readRepositorySummary(scope, id, subject),
+    page: listNativeAnnouncements,
+  })
+}

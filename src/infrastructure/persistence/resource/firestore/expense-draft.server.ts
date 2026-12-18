@@ -1,0 +1,29 @@
+import type { ConfirmedToolLocation } from '../../../../contexts/repository/contracts/persistence.ts'
+import { readToolValue } from '../../firestore/repository-record.server.ts'
+import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
+import type { TransactionScope } from '../../../../core/transaction/scope.ts'
+import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
+import type {
+  ExpenseDraft,
+  ExpenseDraftStore,
+} from '../../../../contexts/resource/contracts/persistence.ts'
+
+export function expenseDraftStore(
+  attempt: TransactionScope,
+  scope: ConfirmedToolLocation,
+): ExpenseDraftStore {
+  const { db, transaction } = firestoreTransaction(attempt)
+  const key = stableTupleKey(['expense-draft', scope.ownerId, scope.repositoryId, scope.id])
+  const ref = db.collection('financeExpenseClaims').doc(key)
+  return {
+    async read() {
+      return readToolValue<ExpenseDraft>((await transaction.get(ref)).data(), scope)
+    },
+    remove() {
+      transaction.delete(ref)
+    },
+    save(value) {
+      transaction.set(ref, { ...scope, value })
+    },
+  }
+}

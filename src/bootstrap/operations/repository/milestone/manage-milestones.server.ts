@@ -1,0 +1,22 @@
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { resolveRepositoryOperationScope } from '../access.server.ts'
+import {
+  manageMilestones,
+  withRepositoryAccess,
+} from '../../../../contexts/repository/contracts/application.ts'
+import { firestoreClassifications } from '../../../dependencies/repository/firestore/classifications.server.ts'
+import type { MilestoneWrite } from '../../../../contexts/repository/contracts/application.ts'
+
+export function manageMilestonesForActor(
+  actor: Principal,
+  intent: { subject: string; repositoryId: string } & MilestoneWrite,
+) {
+  return withRepositoryAccess(resolveRepositoryOperationScope(actor, intent), (access) =>
+    manageMilestones(
+      access.canManage,
+      intent,
+      firestoreClassifications(adminFirestore(), access.scope).saveMilestone,
+    ),
+  )
+}

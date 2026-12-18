@@ -1,0 +1,178 @@
+<a id="iam-開發導覽"></a>
+
+# IAM Development Guide
+
+<a id="路徑責任總覽"></a>
+
+## Directory responsibility overview
+
+IAM manages accounts, relationships, and access. Account writes rosters, Relationship evaluates pure rules, and Access manages invitations and redemption.
+
+<a id="diagram-overview"></a>
+
+```mermaid
+flowchart LR
+    Root["IAM"]
+    Root --> Account["Account · Accounts, identities, and rosters"]
+    Root --> Relationship["Relationship · Pure model of ten relationship types"]
+    Root --> Access["Access · Eligibility use cases and invitation redemption"]
+    Account --> Binding["Group bindings and capability windows"]
+    Account --> Personal["Profiles, follows, Gist, sponsorship, and reminders"]
+    Account -->|Governance facts| Access
+    Relationship -->|Rules| Access
+    Repository["Repository · Repository roles and assignments"] -->|Current source authorization| Access
+```
+
+[Current architecture · Domain module development baseline](../../../docs/development/architecture.md#領域模組的開發基線)
+
+[Account Model](model.md#帳戶種類聚合與身分) · [Relationship Rules](model.md#語意與所有權) · [Access and Invitations](model.md#邀請與核銷)
+
+<a id="程式安置"></a>
+
+## Code placement
+
+- The [Identity Entry Point](../../adapters/in/http/principal.server.ts) delivers a Principal only after verifying source and credentials. Login and registration distinguish natural-person accounts (`user`), LINE identities (`identity`), and public names (`username`) first.
+- When adjusting membership, check direct Owner and roster from `ownership`, then check affiliation relationships in `enterprise`, `organization`, and `team`. Ownership checks scope and capability windows. Identity validates presence evidence.
+- Profiles, follows, Gist, sponsorship, achievements, and reminders are managed by `profile`, `follow`, `gist`, `sponsors`, `achievement`, and `reminder`, respectively.
+- To determine whether a resource is currently readable or manageable, inspect effective roles and operation eligibility through the [Relationship Pure Authorization Model](model.md), then verify the source through named IAM use cases.
+- For member or Owner eligibility changes, inspect constraints in [Relationship Membership](domain/relationship/membership.ts), then return to the roster owner to confirm writes.
+- For invitations, inspect expiration in [Relationship Invitation](domain/relationship/invitation.ts) and recheck conditions through IAM redemption use cases. Actual access after acceptance is still determined by current eligibility.
+
+<a id="公開入口"></a>
+
+## Public Entry Points
+
+[Public contracts](contracts/) · [Operations and verification](ports.md) · [Invitation Redemption, Expiration, and Revocation (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/access-invitations.test.ts).
+
+[Account Deletion and Identity Cleanup Retries (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/resource-lifecycle.test.ts)
+
+<a id="公開網址"></a>
+
+## Public URLs
+
+- Repository uses `/{username}/{slug}`; Organization Team uses `/{username}/teams/{slug}`. An owner first sets a Username, then sets the Slug in resource settings. Display names do not reserve names; existing ID-based paths remain usable.
+- [Account](application/commands/username/slug.ts) checks source permissions, generation, version, current and requested keys, and actor receipts in the same transaction. Archived Repositories are read-only; Team settings require organization management permission and Team entry eligibility.
+- `accountSlugs` separately stores immutable name bindings, current names per generation, and success receipts. Transfers or recreation do not inherit the previous generation's name. Resolution requires real-time read eligibility for the Username and source, and returns no target when not found or unauthorized. See [Core Contracts](../../core/README.md) and [Emulator Cases (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/account-slug.test.ts).
+
+<a id="依驗收目標選模組"></a>
+
+## Select modules by verification goal
+
+- [achievement](domain/achievement/README.md) — Check initial records on retry of achievement events.
+- [enterprise](domain/enterprise/README.md) — Check management scope for enterprise and affiliated organizations.
+- [follow](domain/follow/README.md) — Check relationship count after repeated follows.
+- [gist](domain/gist/README.md) — Verify read scope for non-owners.
+- [Resource groups](domain/ownership/groups.md) — Check old capability windows after unbinding.
+- [identity](domain/identity/README.md) — Check repeated binding of the same external identity.
+- [organization](domain/organization/README.md) — Verify permissions at both endpoints when changing affiliation.
+- [ownership](domain/ownership/README.md) — Distinguish direct Owner from derived roles.
+- [profile](domain/profile/README.md) — Verify visible fields according to reader eligibility.
+- [reminder](domain/reminder/README.md) — Reevaluate reminders when source deadlines change.
+- [sponsors](domain/sponsors/README.md) — Distinguish bookmarking from listing management eligibility.
+- [team](domain/team/README.md) — Recheck effective eligibility after removing team links.
+- [user](domain/user/README.md) — Distinguish account identity from mutable names.
+- [username](domain/username/README.md) — Verify historical name ownership after renaming.
+
+- [access-invitation](domain/relationship/invitation/README.md) — Check retry results for redeemed invitations.
+- [authorization](domain/relationship/access/README.md) — Recheck the same operation after role revocation.
+- [membership](domain/relationship/membership/README.md) — Distinguish delegation operations from roster writes.
+
+<a id="architecture"></a>
+
+<a id="架構與責任"></a>
+
+## Architecture and responsibilities
+
+<a id="責任邊界"></a>
+
+### Responsibility boundary
+
+[Charter](CONTEXT.md) · [Domain Map](../domain-map.md)
+
+<a id="領域模組"></a>
+
+### Domain modules
+
+See [Select Modules by Acceptance Objective](#依驗收目標選模組) for each module's code entry points and regression cases.
+
+<a id="關係模型與來源責任"></a>
+
+## Relationship Model and Source Responsibilities
+
+Source IDs, versions, Team generations, and current eligibility must be verified again; pure models cannot commit transactions.
+
+[Charter](CONTEXT.md) · [Ubiquitous Language](language.md) · [Domain model](model.md) · [Public contracts](ports.md) · [Pure Model Modules](domain/relationship/README.md) · [Architecture](#architecture) · [Acceptance Specification](#spec)
+
+<a id="repository-權限決策"></a>
+
+### Repository Permission Decisions
+
+Implementation follows [effectiveRepositoryPermission](domain/relationship/permission.ts), [Owner namespace](domain/relationship/access-owner.ts), and [Membership](domain/relationship/membership.ts). The branches below describe pure model decision semantics, not new I/O or transaction ordering. Personal Owner management eligibility is independent; organization-derived authorization must use an organization snapshot matching the target ID. Team authorization checks effective membership and incarnation; valid ancestors only grant repository roles, not ancestor membership.
+
+<a id="architecture-case-scoped-permission"></a>
+
+- Current effective members contribute organization-sourced roles only when the target is an organization and the Account snapshot ID matches; direct Owner, base roles, and valid Team generations are evaluated separately.
+- Personal Owner and independent direct roles do not depend on the organization snapshot. Take the highest role from valid sources, deciding full read access and operation eligibility separately; archival restricts mutations.
+- Public summaries and named summaries are decided separately and are not upgraded to full read access. At commit, the source use case still rechecks eligibility, version, and state.
+
+Owner namespace access and individual resource permissions must be evaluated independently. [Rules and Regression Cases](#spec); [Production Source Transactions](../repository/ports.md).
+
+<a id="spec"></a>
+
+<a id="驗收規格"></a>
+
+## Verification specification
+
+<a id="owner-namespace-與跨來源快照"></a>
+
+### Owner Namespace and Cross-source Snapshots
+
+These are pure decisions of [evaluateResourceOwnerAccess](domain/relationship/access-owner.ts), not Repository role authorization: even if a namespace cannot be entered, independent direct roles of a source repository may remain effective; determine them separately under [Permission Decisions](#architecture-case-scoped-permission).
+
+- Self: `canManage: true`, `ownerVersion: null`.
+- Non-self: Only effective members of the matching organization snapshot can enter; only direct Owner can manage, with the source version attached. Otherwise reject (`undefined`).
+
+<a id="驗收入口"></a>
+
+### Verification Entry Points
+
+- [Cross-organization Snapshots, Summaries, Team Generations, and Hierarchy (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/relationship/can-read-repository.test.ts)
+- [Self Reads (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/iam/tests/domain/relationship/can-read-account.test.ts)
+- [Access Revocation](domain/relationship/access/README.md#spec-對照案例), [Membership and Concurrency](domain/relationship/membership/README.md#spec-對照案例), [Invitations and Retries](domain/relationship/invitation/README.md#spec-對照案例)
+- Joint commits, rereads after rejection, and retries for source commands are verified by [IAM](ports.md) and [Repository](../repository/ports.md).
+
+<a id="spec-驗收案例"></a>
+
+<a id="驗收案例"></a>
+
+### Verification cases
+
+Current roster and generation → Determine effective roles; Resources and direct assignments → Determine effective roles; Team authorization → Determine effective roles; Determine effective roles → Determine eligibility for the current operation.
+
+[Delivery stages](CONTEXT.md) · [Operations and eligibility](ports.md) · [Decision criteria](model.md) · [Responsibility boundary](#architecture)
+
+<a id="spec-對照案例"></a>
+
+<a id="對照案例"></a>
+
+### Comparison cases
+
+Remove A's direct membership → Recompute using current roster; Recompute using current roster (valid enterprise-team links remain) → Check organization membership; Recompute using current roster (also inspect direct assignment) → Check direct Owner; Check organization membership -. Must not infer .-> Check direct Owner.
+
+[Charter](CONTEXT.md) · [Owner Decision](domain/relationship/ownership.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts)
+
+Same actor, direct read access only to R1 → Can read private R1; Same actor, direct read access only to R1 → Reject private R2; Can read private R1 (remove only authorization source) → Recompute R1 eligibility, without retaining the prior allowance.
+
+[Charter](CONTEXT.md) · [permission.ts](domain/relationship/permission.ts) · [Related tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/repository-named-access.test.ts)
+
+<a id="施工順序"></a>
+
+## Implementation sequence
+
+Reevaluate effective roles after roster changes.
+
+<a id="待核對"></a>
+
+## Pending verification
+
+- [ ] Reevaluate effective roles after roster changes, including operation and test paths.

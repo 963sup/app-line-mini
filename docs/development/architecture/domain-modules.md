@@ -1,0 +1,17 @@
+# Domain modules
+
+<a id="領域模組"></a>
+
+The [Domain Module Map](../../../src/contexts/domain-map.md#domain-module-map) indexes models by capability and invariant. Business language and lifecycles determine modules. Contention and atomic commit requirements determine transactions. Data ownership and access needs determine collection layout. These three need no one-to-one correspondence. Proposed modules and deployment ideas leave current ownership unchanged.
+
+<a id="領域模組的開發基線"></a>
+
+## Development baseline for domain modules
+
+| Requirement                             | Existing decision to reuse                                                                                                                                                    | When to design separately                                                                                                                                                                                            |
+| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| New operation or entry point            | Look up the Operation ID in the [production operation inventory](../operations.md#傳輸入口與意圖的雙向對照). Reuse the source use case and authorization for the same intent. | Add an operation only for distinct intent, success conditions, or failure semantics. Preserve published IDs and protocol compatibility.                                                                              |
+| Shared data shape                       | [Core](../../../src/core/README.md#公開入口) supplies Principal, ResourceRef, cursors, events, and transaction protocols. The source defines the meaning of the data.         | Extend Core only when multiple actual consumers need identical, stable, pure semantics. Update allowlist checks and negative examples.                                                                               |
+| Cross-Context queries and derived views | The account directory combines bounded source reads and returns coverage and pagination based on the current viewer and criteria. Requery when applying a Saved View.         | Add rebuildable projections only when query costs meet [activation criteria](../../design/collaboration/global-resource-views.md#交付順序與啟用條件). Projections grant no access. Never infer totals from one page. |
+| Independent reactions                   | First record established source facts. Inbox, reminders, and dispatch each determine eligibility and processing progress.                                                     | Add reliable delivery only for deferred effects that cannot be lost. Keep states that must hold together in the original transaction.                                                                                |
+| New module or Context                   | First place named capabilities with the existing fact owner and reuse its language, policies, and verification.                                                               | Assess boundaries using the [evolution decision](../../../src/contexts/domain-map.md#evolution演進決策) when the same term requires different models and responsibilities can evolve independently.                  |

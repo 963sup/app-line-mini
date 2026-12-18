@@ -1,0 +1,21 @@
+import type * as v from 'valibot'
+import type { Principal } from '../../../../core/identity/principal.ts'
+import { suggestSteps } from '../../../../contexts/repository/contracts/application.ts'
+import { candidates } from '../../../../contexts/repository/contracts/operations/version-control/suggest-steps.contract.ts'
+import type { suggestStepsContract } from '../../../../contexts/repository/contracts/operations/version-control/suggest-steps.contract.ts'
+import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { stepCandidateReader } from '../../../../infrastructure/integrations/openai/recognition/work-steps.server.ts'
+import { firestoreVersionControl } from '../../../dependencies/repository/firestore/version-control.server.ts'
+
+export function suggestStepsForActor(
+  actor: Principal,
+  input: v.InferOutput<typeof suggestStepsContract.input>,
+) {
+  const scope = { subject: actor.subject, ownerId: input.ownerId, repositoryId: input.repositoryId }
+  return suggestSteps(
+    actor.subject,
+    input,
+    firestoreVersionControl(adminFirestore(), scope),
+    stepCandidateReader(candidates),
+  )
+}

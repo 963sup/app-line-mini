@@ -1,0 +1,29 @@
+import { manageWatch } from '../../../../contexts/repository/contracts/application.ts'
+import type { WatchChange } from '../../../../contexts/repository/contracts/application.ts'
+import {
+  readWatch,
+  saveWatch,
+} from '../../../../infrastructure/persistence/repository/firestore/repository-subscription.server.ts'
+import type { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { readRepositorySummary } from '../../../operations/repository/collaboration.server.ts'
+
+export function repositorySubscription(
+  db: ReturnType<typeof adminFirestore>,
+  subject: string,
+  repositoryId: string,
+  change?: WatchChange,
+) {
+  return manageWatch(
+    {
+      unitOfWork: firestoreUnitOfWork(db),
+      canRead: async (scope, id, actor) => Boolean(await readRepositorySummary(scope, id, actor)),
+      read: readWatch,
+      save: saveWatch,
+    },
+    subject,
+    repositoryId,
+    change,
+    Date.now(),
+  )
+}

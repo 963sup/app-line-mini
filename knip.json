@@ -1,0 +1,35 @@
+{
+  "$schema": "https://unpkg.com/knip@6.55.0/schema.json",
+  "entry": [
+    "mocks/**/*.ts",
+    "scripts/check/firebase.ts",
+    "src/bootstrap/index.server.ts!",
+    "src/bootstrap/operations/line-messaging/line-worker-entry.server.ts!",
+    "src/bootstrap/operations/{iam/account-access,repository/collaboration}.server.ts!",
+    "src/contexts/*/contracts/{index,application,persistence,client}.ts!",
+    "src/infrastructure/integrations/line/**/*protocol.ts",
+    "src/infrastructure/integrations/line/index.ts!",
+    "src/infrastructure/index.browser.ts!",
+    "src/infrastructure/index.server.ts!",
+    "src/infrastructure/integrations/line/messaging/messages/flex/{bubble,carousel,message}.ts",
+    "src/routes/__root.tsx!",
+    "src/routes/functions/**/*.functions.ts!",
+    "src/shadcn/components/ui/*.tsx!",
+    "src/shadcn/hooks/*.ts!",
+    "src/shadcn/lib/*.{ts,tsx}!",
+    "src/{router.tsx,start.ts,server.ts}!"
+  ],
+  "project": ["src/**/*.{ts,tsx,css}", "scripts/**/*.{ts,mjs}", "mocks/**/*.{ts,tsx,mjs}"],
+  "ignoreBinaries": ["cloudflared"],
+  "ignoreDependencies": [
+    "@inlang/plugin-message-format",
+    "@ast-grep/cli",
+    "@tanstack/cli",
+    "@tanstack/intent",
+    "@tanstack/oracles",
+    "fast-check",
+    "vitest",
+    "@tanstack/router-cli",
+    "skills"
+  ]
+}

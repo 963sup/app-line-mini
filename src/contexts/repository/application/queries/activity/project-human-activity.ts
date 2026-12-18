@@ -1,0 +1,34 @@
+import type { HumanRecord } from '../../../contracts/index.ts'
+
+/** Only project records already scoped by Human. Never forward storage metadata. */
+export function projectHumanActivity(rows: ReadonlyArray<HumanRecord>) {
+  return rows
+    .map(
+      ({
+        id,
+        subject,
+        kind,
+        status,
+        from,
+        until,
+        reason,
+        sessionId,
+        requestedAt,
+        decidedBy,
+        decidedAt,
+      }) => ({
+        id,
+        subject,
+        kind,
+        status,
+        from,
+        requestedAt,
+        ...(until !== undefined && { until }),
+        ...(reason !== undefined && { reason }),
+        ...(sessionId !== undefined && { sessionId }),
+        ...(decidedBy !== undefined && { decidedBy }),
+        ...(decidedAt !== undefined && { decidedAt }),
+      }),
+    )
+    .sort((a, b) => b.requestedAt - a.requestedAt)
+}
