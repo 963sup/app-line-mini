@@ -7,6 +7,7 @@ const port = 15873
 export default defineConfig({
   testDir: './tests/e2e',
   workers: 1,
+  reporter: process.env.CI ? [['list'], ['junit', { outputFile: 'test-results/e2e.xml' }]] : 'list',
   timeout: 90000,
   expect: { timeout: 20000 },
   use: {
