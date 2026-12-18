@@ -13,6 +13,9 @@ export async function login(page: Page, label: string, scope?: string) {
   await page.getByRole('combobox', { name: '本機模擬的 LINE 使用者' }).selectOption({ label })
   await page.getByRole('button', { name: '使用 LINE 登入' }).click()
   await expect(page.getByRole('button', { name: accountMenu })).toBeVisible()
+  return sessionUid(page)
+}
+export async function sessionUid(page: Page) {
   const uid = await page.evaluate(async () =>
     (
       await fetch('/api/firebase-session', {

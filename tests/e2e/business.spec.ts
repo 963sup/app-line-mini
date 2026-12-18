@@ -166,3 +166,87 @@ test('versioned content rejects stale writes and isolates private revisions', as
     await other.close()
   }
 })
+
+test('a member submits evidence and only an independent manager can approve', async ({
+  page,
+  browser,
+}) => {
+  const member = await browser.newPage()
+  try {
+    const manager = await login(page, 'Local owner')
+    await page.goto('about:blank')
+    const expectedSubject = await login(member, 'Local developer')
+    const payerId = 'organization:' + randomUUID()
+    expect(
+      (
+        await api(page, '/api/account/manage-owners', {
+          action: 'create',
+          accountId: payerId,
+          name: 'Payer',
+        })
+      ).code,
+    ).toBe(200)
+    expect(
+      (
+        await api(page, '/api/iam/change-owner-eligibility', {
+          action: 'add-member',
+          accountId: payerId,
+          userId: expectedSubject,
+          expectedVersion: 1,
+        })
+      ).code,
+    ).toBe(200)
+    const path = '/api/finance/claims'
+    const id = randomUUID()
+    const source = { id, expectedSubject }
+    const submit = { ...source, action: 'submitPersonal', version: 2, payerId }
+    expect(
+      (
+        await api(member, path, {
+          ...source,
+          action: 'createDraft',
+          title: 'Travel',
+          amount: '40',
+          currency: 'TWD',
+        })
+      ).code,
+    ).toBe(200)
+    expect(await api(member, path, { ...submit, version: 1 })).toMatchObject({
+      body: { status: 'invalid' },
+    })
+    const receipt = {
+      mediaType: 'image/png',
+      name: 'receipt.png',
+      data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+    }
+    expect(
+      await api(member, path, { ...source, action: 'attachReceipt', receipt, version: 1 }),
+    ).toMatchObject({ code: 200, body: { draft: { version: 2 } } })
+    const sent = await api(member, path, submit)
+    expect(sent).toMatchObject({
+      code: 200,
+      body: { record: { id, version: 1, state: 'pending' } },
+    })
+    expect(await api(member, path, submit)).toEqual(sent)
+    const review = {
+      action: 'approvePersonal',
+      id,
+      version: 1,
+      submitter: expectedSubject,
+      expectedSubject: manager,
+    }
+    expect((await api(member, path, { ...review, expectedSubject })).code).toBe(403)
+    expect(await api(page, path, review)).toMatchObject({
+      code: 200,
+      body: { record: { id, version: 2, state: 'approved', reviewer: manager } },
+    })
+    expect((await api(page, path, { ...review, action: 'rejectPersonal' })).code).toBe(409)
+    const result = await api(member, path, { expectedSubject, action: 'personal' })
+    expect(result.body.drafts).not.toContainEqual(expect.objectContaining({ id }))
+    expect(result.body.claims.filter((claim: { id: string }) => claim.id === id)).toMatchObject([
+      { id, version: 2, state: 'approved', reviewer: manager },
+    ])
+  } finally {
+    await member.close()
+  }
+})
