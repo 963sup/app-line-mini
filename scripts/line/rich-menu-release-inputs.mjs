@@ -1,9 +1,19 @@
 import { execFileSync } from 'node:child_process'
 
-// Only source-owned native menu and publishing inputs mark a release candidate.
+// Only source-owned native menu inputs mark a release candidate.
 // Shared dependency updates, UI copy and verification infrastructure must be checked
 // but cannot independently authorize a production side effect.
 export const nativeReleasePaths = Object.freeze([
+  'src/infrastructure/integrations/line/messaging/actions/rich-menu-switch.ts',
+  'src/infrastructure/integrations/line/messaging/rich-menu/**/*.ts',
+  'src/infrastructure/integrations/line/messaging/rich-menu/**/*.json',
+  'src/infrastructure/integrations/line/mini-app/url.ts',
+])
+
+// The workflow's path filter is an independent verification boundary. Shared packages may
+// affect rendering through transitive dependencies, so never skip verification on a lock change.
+export const richMenuVerificationPaths = Object.freeze([
+  ...nativeReleasePaths,
   'src/infrastructure/integrations/line/index.ts',
   'src/infrastructure/integrations/line/config/api-origin.server.ts',
   'src/environments/line.ts',
@@ -11,17 +21,7 @@ export const nativeReleasePaths = Object.freeze([
   'src/environments/server.server.ts',
   'src/infrastructure/integrations/line/messaging/client.server.ts',
   'src/infrastructure/integrations/line/messaging/config.server.ts',
-  'src/infrastructure/integrations/line/messaging/actions/rich-menu-switch.ts',
-  'src/infrastructure/integrations/line/messaging/rich-menu/**/*.ts',
-  'src/infrastructure/integrations/line/messaging/rich-menu/**/*.json',
-  'src/infrastructure/integrations/line/mini-app/url.ts',
   'scripts/line/rich-menu.ts',
-])
-
-// The workflow's path filter is an independent verification boundary. Shared packages may
-// affect rendering through transitive dependencies, so never skip verification on a lock change.
-export const richMenuVerificationPaths = Object.freeze([
-  ...nativeReleasePaths,
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',
@@ -90,11 +90,10 @@ export function requiresRichMenuRelease(before, after, cwd = process.cwd()) {
   return changedPaths(before, after, nativeReleasePaths, cwd)
 }
 
-/** A skipped or failed release must not advance the publication baseline.
- * With no successful release in the bounded history, reconcile the desired state. */
+/** A skipped or failed release must not advance the publication baseline. */
 export function planRichMenuRelease(before, after, published, cwd = process.cwd()) {
   const verificationChanged = changedPaths(before, after, richMenuVerificationPaths, cwd)
-  const changed = !published || requiresRichMenuRelease(published, after, cwd)
+  const changed = requiresRichMenuRelease(published || before, after, cwd)
   return { changed, verify: changed || verificationChanged }
 }
 

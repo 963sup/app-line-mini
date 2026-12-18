@@ -1,4 +1,5 @@
 {
+  "git": { "deploymentEnabled": { "work": false } },
   "installCommand": "corepack pnpm install --frozen-lockfile",
   "buildCommand": "corepack pnpm build",
   "crons": [{ "path": "/api/internal/retry-repository-events", "schedule": "0 3 * * *" }]
