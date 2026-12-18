@@ -47,8 +47,8 @@
       "maxUnowned": 0
     },
     "src/infrastructure/integrations/line/messaging/events/events.ts": {
-      "minKilled": 233,
-      "maxGaps": 20,
+      "minKilled": 243,
+      "maxGaps": 0,
       "maxUnowned": 0
     },
     "src/contexts/iam/application/commands/identity/register-line-chat.ts": {

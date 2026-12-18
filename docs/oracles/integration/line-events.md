@@ -28,7 +28,7 @@ LINE-EVENT-01 依據 [來源契約](../../../src/infrastructure/integrations/lin
 
 ## Edge Cases
 
-群組身分與聊天室成員異動、重複訊息與撤回。
+群組身分與聊天室成員異動、重複訊息與撤回。交叉檢查文字與 Postback 的事件種類、本人身分和回覆權杖。編輯訊息的明細不授予已讀能力，非數字時間不進入工作。特定文字指令優先於一般訊息訂閱，同類匹配採第一筆。
 
 ## Counterexamples
 

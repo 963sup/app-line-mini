@@ -74,9 +74,6 @@ type InboxJob = { inlineReply?: true; readToken?: string } & (
 export type Batch = { destination: string; jobs: Array<InboxJob>; ignored: number }
 
 function matches(event: Record<string, unknown>, entry: ChatEntry) {
-  const source = event.source
-  if (!isInputRecord(source) || !entry.conversations.some((type) => type === source.type))
-    return false
   if (entry.event)
     return (
       event.type === entry.event &&
@@ -103,21 +100,28 @@ export function selectEvents(
   const jobs: Array<InboxJob> = []
   for (const event of payload.events) {
     if (event.mode !== 'active') continue
-    // A specific text registration takes precedence over an ordinary text-message subscription.
-    const entry =
-      entries.find((candidate) => !candidate.event && matches(event, candidate)) ??
-      entries.find((candidate) => candidate.event && matches(event, candidate))
-    if (!entry) continue
+    const source = event.source
+    if (!isInputRecord(source)) continue
+    // Keep the first ordinary subscription unless a specific command matches.
+    let selected: { entry: ChatEntry; conversation: Conversation } | undefined
+    for (const candidate of entries) {
+      const conversation = candidate.conversations.find((type) => type === source.type)
+      if (!conversation || !matches(event, candidate)) continue
+      if (!candidate.event) {
+        selected = { entry: candidate, conversation }
+        break
+      }
+      selected ??= { entry: candidate, conversation }
+    }
+    if (!selected) continue
+    const { entry, conversation } = selected
     const readToken =
       event.type === 'message' &&
       isInputRecord(event.message) &&
       typeof event.message.markAsReadToken === 'string'
         ? event.message.markAsReadToken
         : undefined
-    if (entry.event && entry.onEvent && entry.operation && isInputRecord(event.source)) {
-      const source = event.source
-      const conversation = source.type
-      if (conversation !== 'user' && conversation !== 'group' && conversation !== 'room') continue
+    if (entry.event && entry.onEvent && entry.operation) {
       const sourceId = source[{ user: 'userId', group: 'groupId', room: 'roomId' }[conversation]]
       const subject = typeof source.userId === 'string' && source.userId ? source.userId : undefined
       if (!sourceId || typeof sourceId !== 'string' || (entry.requiresSubject && !subject)) continue
@@ -183,8 +187,7 @@ export function selectEvents(
     if (token && typeof token !== 'string') return null
     if (!token && !(entry.privatePostback && event.type === 'postback')) continue
     if (typeof event.webhookEventId !== 'string' || !event.webhookEventId) return null
-    const subject =
-      isInputRecord(event.source) && event.source.type === 'user' && event.source.userId
+    const subject = conversation === 'user' && source.userId
     const params = isInputRecord(event.postback) ? event.postback.params : undefined
     if (
       params !== undefined &&

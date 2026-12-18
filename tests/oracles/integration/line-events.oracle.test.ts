@@ -29,7 +29,7 @@ LINE-EVENT-01 依據 [來源契約](../../../src/infrastructure/integrations/lin
 
 ## Edge Cases
 
-群組身分與聊天室成員異動、重複訊息與撤回。
+群組身分與聊天室成員異動、重複訊息與撤回。交叉檢查文字與 Postback 的事件種類、本人身分和回覆權杖。編輯訊息的明細不授予已讀能力，非數字時間不進入工作。特定文字指令優先於一般訊息訂閱，同類匹配採第一筆。
 
 ## Counterexamples
 
@@ -144,6 +144,213 @@ const invalidActions = [
   { postback: { data: 'accept', params: 42 } },
   { postback: { data: 'accept', params: { amount: 1 } } },
 ]
+
+const question = {
+  mode: 'active',
+  webhookEventId: 'q',
+  replyToken: 'first',
+  type: 'message',
+  source: user,
+  message: { type: 'text', text: 'confirm' },
+}
+function subscription(event: ChatEntry['event']) {
+  const entry = entries.find((candidate) => candidate.event === event)
+  if (!entry) throw new Error('Missing subscription: ' + event)
+  return entry
+}
+const activeGroup = { ...group, userId: 'a' }
+const edited = { id: 'edited', markAsReadToken: 'stale' }
+const plainReply = {
+  eventId: 'q',
+  token: 'first',
+  message: { type: 'text', text: 'Confirm?' },
+  inlineReply: true,
+}
+const privateContext = {
+  subject: 'b',
+  sourceId: 'b',
+  type: 'postback',
+  timestamp: undefined,
+  conversation: 'user',
+  eventId: 'p',
+  destination: 'bot',
+}
+const noJob = { destination: 'bot', jobs: [], ignored: 1 }
+function one(job: unknown) {
+  return { destination: 'bot', jobs: [job], ignored: 0 }
+}
+
+// Each row varies one source, subscription or delivery constraint. Expectations are public batches.
+const cases: Array<[string, Record<string, unknown>, ChatEntry, unknown]> = [
+  [
+    'missing handler',
+    { ...question, type: 'follow' },
+    { ...subscription('follow'), onEvent: undefined },
+    one({ eventId: 'q', token: 'first', message: { type: 'text', text: 'ok' } }),
+  ],
+  [
+    'postback params and time',
+    { ...postback, timestamp: 123, postback: { data: 'accept', params: { date: '2026-01-02' } } },
+    registration,
+    one({
+      eventId: 'p',
+      inlineReply: true,
+      token: 'second',
+      command: {
+        operation: 'approval',
+        delivery: 'reply',
+        context: { ...privateContext, timestamp: 123, params: { date: '2026-01-02' } },
+      },
+    }),
+  ],
+  ['missing source', { ...question, source: null }, registration, noJob],
+  ['wrong message event', { ...question, type: 'follow' }, registration, noJob],
+  ['wrong postback event', { ...postback, type: 'follow' }, registration, noJob],
+  [
+    'absent text selector',
+    { ...question, message: { type: 'text' } },
+    { ...registration, text: undefined },
+    noJob,
+  ],
+  [
+    'absent postback selector',
+    { ...postback, postback: {} },
+    { ...registration, postback: undefined },
+    noJob,
+  ],
+  ['unmatched postback', { ...postback, postback: { data: 'other' } }, registration, noJob],
+  [
+    'no reply before event ID validation',
+    { ...question, replyToken: undefined, webhookEventId: '' },
+    registration,
+    noJob,
+  ],
+  [
+    'ordinary postback needs reply',
+    { ...postback, replyToken: undefined, webhookEventId: '' },
+    { ...registration, privatePostback: undefined },
+    noJob,
+  ],
+  [
+    'missing user and empty token',
+    { ...postback, source: { type: 'user' }, replyToken: '' },
+    registration,
+    noJob,
+  ],
+  [
+    'group message cannot confirm',
+    { ...question, source: activeGroup },
+    { ...registration, conversations: ['group'] },
+    one(plainReply),
+  ],
+  [
+    'no private handler',
+    question,
+    { ...registration, privatePostback: undefined },
+    one(plainReply),
+  ],
+  [
+    'group postback cannot confirm',
+    { ...postback, source: activeGroup },
+    { ...registration, conversations: ['group'] },
+    one({ ...plainReply, eventId: 'p', token: 'second' }),
+  ],
+  [
+    'push never consumes reply',
+    postback,
+    { ...registration, delivery: 'push' },
+    one({
+      eventId: 'p',
+      inlineReply: true,
+      token: null,
+      command: { operation: 'approval', delivery: 'push', context: privateContext },
+    }),
+  ],
+  [
+    'private command without reply',
+    { ...postback, replyToken: undefined },
+    registration,
+    one({
+      eventId: 'p',
+      inlineReply: true,
+      token: null,
+      command: { operation: 'approval', delivery: 'none', context: privateContext },
+    }),
+  ],
+  [
+    'edit is not a read receipt',
+    {
+      ...question,
+      type: 'messageEdited',
+      message: edited,
+      timestamp: 'late',
+      source: { ...group, userId: 42 },
+    },
+    subscription('messageEdited'),
+    one({
+      eventId: 'q',
+      token: 'first',
+      command: {
+        kind: 'event',
+        operation: 'op.messageEdited',
+        delivery: 'reply',
+        reply: 'ok',
+        context: {
+          destination: 'bot',
+          eventId: 'q',
+          type: 'messageEdited',
+          conversation: 'group',
+          sourceId: 'g',
+          subject: undefined,
+          messageId: 'edited',
+          detail: edited,
+        },
+      },
+    }),
+  ],
+  [
+    'non-string source ID',
+    { ...question, type: 'follow', source: { ...group, groupId: 42 } },
+    subscription('follow'),
+    noJob,
+  ],
+  [
+    'empty subject',
+    { ...question, type: 'leave', source: { ...group, userId: '' } },
+    subscription('leave'),
+    noJob,
+  ],
+]
+for (const [replyToken, delivery] of [
+  [42, 'reply'],
+  ['', 'reply'],
+  ['first', 'none'],
+] as const) {
+  cases.push([
+    'unusable reply ' + String(replyToken),
+    { ...question, type: 'follow', replyToken },
+    { ...subscription('follow'), delivery },
+    one({
+      eventId: 'q',
+      token: null,
+      command: {
+        kind: 'event',
+        operation: 'op.follow',
+        delivery: 'none',
+        reply: undefined,
+        context: {
+          destination: 'bot',
+          eventId: 'q',
+          type: 'follow',
+          conversation: 'user',
+          sourceId: 'b',
+          subject: 'b',
+        },
+      },
+    }),
+  ])
+}
+
 const law = 'LINE-EVENT-01'
 const histories = fc.array(fc.integer({ min: 0, max: fixtures.length - 1 }), {
   minLength: 1,
@@ -202,6 +409,13 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
     })
     return {
       batch: { destination: 'bot', jobs, ignored: h.length - jobs.length },
+      specific: one(plainReply),
+      firstSubscription: one({
+        eventId: 'q',
+        token: 'first',
+        message: { type: 'text', text: 'ok' },
+      }),
+      boundaries: cases.map(([name, , , expected]) => [name, expected]),
       invalid: malformed.map(() => null),
       refused: invalidActions.map(() => null),
       confirmation: {
@@ -265,23 +479,16 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
           entries,
         ),
       )
-      const question = {
-        mode: 'active',
-        webhookEventId: 'q',
-        replyToken: 'first',
-        type: 'message',
-        source: user,
-        message: { ...text, text: 'confirm' },
-      }
+      const confirmationQuestion = { ...question, message: { ...text, text: 'confirm' } }
       const confirmation = selectEvents(
         {
           destination: 'bot',
           events: [
-            question,
+            confirmationQuestion,
             postback,
-            { ...question, replyToken: undefined },
-            { ...question, message: { ...text, text: 'other' } },
-            { ...question, message: { type: 'image', text: 'confirm' } },
+            { ...confirmationQuestion, replyToken: undefined },
+            { ...confirmationQuestion, message: { ...text, text: 'other' } },
+            { ...confirmationQuestion, message: { type: 'image', text: 'confirm' } },
           ],
         },
         [registration],
@@ -290,6 +497,19 @@ oracleProperty<typeof histories extends fc.Arbitrary<infer H> ? H : never, unkno
         selectEvents({ destination: 'bot', events: [{ ...postback, ...patch }] }, [registration]),
       )
       observe('result', {
+        firstSubscription: selectEvents(
+          { destination: 'bot', events: [{ ...question, type: 'follow' }] },
+          [{ ...subscription('follow'), onEvent: undefined }, subscription('follow')],
+        ),
+        specific: selectEvents({ destination: 'bot', events: [question] }, [
+          subscription('message'),
+          { ...registration, privatePostback: undefined },
+          { ...registration, publicReply: 'second' },
+        ]),
+        boundaries: cases.map(([name, event, entry]) => [
+          name,
+          selectEvents({ destination: 'bot', events: [structuredClone(event)] }, [entry]),
+        ]),
         batch: selectEvents({ destination: 'bot', events }, entries),
         invalid,
         confirmation,
