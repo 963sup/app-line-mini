@@ -197,6 +197,7 @@ export {
 } from '../application/commands/conversation/scheduled-digest.ts'
 export {
   readConversationReviewInbox,
+  readAssistantSettings,
   readConversationTools,
   resolveConversationToolRows,
 } from '../application/queries/conversation/read-conversation-projections.ts'

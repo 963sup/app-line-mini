@@ -10,6 +10,7 @@ const resource = v.object({
   id: v.pipe(v.string(), v.regex(/^[a-z0-9_-]{1,128}$/i)),
 })
 export const conversationScope = { groupId, destination, resource }
+export const assistantScope = v.object({ groupId, resource })
 const scope = conversationScope
 const short = v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(80))
 export const digestRevision = {

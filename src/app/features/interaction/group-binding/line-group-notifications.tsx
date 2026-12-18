@@ -3,7 +3,7 @@ import * as m from '@/app/i18n/generated/messages.js'
 import { Input } from '@/shadcn/components/ui/input'
 import { Button } from '@/shadcn/components/ui/button'
 import { Switch } from '@/shadcn/components/ui/switch'
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { failureText } from '@/app/feedback/failure-text'
 import { lineCapabilities } from '@/contexts/iam/contracts/client'
@@ -14,6 +14,8 @@ import type {
   LineCapability,
   ResourceScope,
 } from '@/contexts/iam/contracts/client'
+
+const Assistant = lazy(() => import('./group-assistant'))
 
 function bindingQueryKey(subject: string, resource: ResourceScope) {
   return ['interaction.line-group', subject, resource.kind, resource.id]
@@ -66,7 +68,8 @@ export function LineGroupNotifications({
             <ul className="grid gap-3">
               {settings.data.bindings.map((group) => (
                 <GroupSettings
-                  key={group.groupId}
+                  key={JSON.stringify([subject, resource, repositoryStatus, group.groupId])}
+                  subject={subject}
                   group={group}
                   available={settings.data.available}
                   resource={resource}
@@ -112,11 +115,13 @@ export function LineGroupNotifications({
 /** Groups each binding and its controls in the shared neutral panel. */
 function GroupSettings({
   group,
+  subject,
   available,
   resource,
   pending,
   onChange,
 }: {
+  subject: string
   group: LineBindingView
   available: Array<LineCapability>
   resource: ResourceScope
@@ -124,6 +129,7 @@ function GroupSettings({
   onChange: (input: LineBindingInput) => void
 }) {
   const { groupId } = group
+  const [open, setOpen] = useState(false)
   return (
     <li className="grid gap-2 ui-panel">
       <code className="break-all">{groupId}</code>
@@ -157,6 +163,32 @@ function GroupSettings({
           {!available.includes(capability) && m.currently_unavailable_parenthetical()}
         </label>
       ))}
+      {resource.kind === 'Repository' && (
+        <div className="grid gap-3 border-t pt-3">
+          <Button
+            type="button"
+            variant="outline"
+            className="justify-self-start"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            {m.assistant_group_title()}
+          </Button>
+          {open &&
+            (group.present && group.state === 'active' ? (
+              <Suspense fallback={<p role="status">{m.assistant_group_check()}</p>}>
+                <Assistant
+                  subject={subject}
+                  groupId={groupId}
+                  repositoryId={resource.id}
+                  pending={pending}
+                />
+              </Suspense>
+            ) : (
+              <p>{m.assistant_group_closed()}</p>
+            ))}
+        </div>
+      )}
       <Button
         className="justify-self-start"
         type="button"

@@ -8,6 +8,16 @@ Conversation adopts group summaries, private delivery, and source citations from
 
 ## Enabling and disabling collection
 
+Open **Repository → Settings → Groups → AI group assistant** under an active LINE binding. An unarchived organization repository and current management access are required. The panel checks the configured bot and reports whether an OpenAI key is present. A configured key alone cannot establish model availability or LINE delivery.
+
+1. Notify the group and obtain consent for each intended purpose. Enter the consenting LINE user IDs and the real notice record ID. To add yourself, select **Add my LINE ID** when your verified private LINE destination matches the bot. Sending “開啟本人通知” in a private chat changes personal notification preferences and can establish this link.
+2. Choose 1–168 hours, extraction time zone and any authorized attachment options. Confirm consent and enable. Earlier messages are not backfilled.
+3. Send new plain text from an authorized author without mentioning the bot. Check the snapshot count. The policy manager can then mention the bot with “群組摘要” and check private messages. Retry pending work if needed. A snapshot count includes attachments, which are excluded from ordinary summaries.
+4. To replace settings, confirm deletion of the current snapshot, disable, obtain fresh authorization and enable again. A stale policy ID cannot revoke a newer generation.
+
+The authenticated POST action `conversation-settings` accepts `resource`, `groupId` and the session guard `expectedSubject`. It resolves the bot on the server and returns aggregate status without message contents or an author list. Refresh after a conflict. If bot lookup fails, check the LINE channel before retrying.
+
+
 <a id="diagram-01"></a>
 
 ```mermaid

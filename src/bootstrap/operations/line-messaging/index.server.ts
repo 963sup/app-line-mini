@@ -1,6 +1,7 @@
 /** Named line-messaging operations shared by transport adapters. Keep deferred entry points separate. */
 export {
   conversationReviewInbox,
+  conversationSettings,
   conversationTools,
   operateConversation,
 } from './line-conversation.server.ts'

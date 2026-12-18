@@ -1,3 +1,5 @@
+import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
+import { readPrivateLineDestination } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
 import {
   conversationLocations,
@@ -28,6 +30,7 @@ import {
   permitsConversationPolicy,
   prepareConversationBatches,
   processConversationSources,
+  readAssistantSettings,
   readAuthorizedConversationRows,
   readConversationResponse,
   readConversationReviewInbox,
@@ -308,4 +311,21 @@ export async function canReadMemberAnswer(
     return false
   const repo = await readRepositorySummary(scope, record.policy.resource.id, subject)
   return !!repo && !repo.archived
+}
+
+export function conversationSettings(
+  subject: string,
+  input: Pick<ConversationInput, 'resource' | 'groupId'>,
+) {
+  const db = adminFirestore()
+  return readAssistantSettings(subject, input.resource.id, {
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    binding: (scope) => activeBinding(scope, input.resource, input.groupId, subject),
+    bot: async () => (await runtimeMessagingClient().getBotInfo()).userId,
+    privateLine: (scope) => readPrivateLineDestination(scope, subject),
+    read: (scope, destination) => scopedConversation(scope, destination, input.groupId).read(),
+    permitted: (scope, record) => conversationPermitted(scope, input.groupId, record),
+    configured: () => Boolean(serverEnv('OPENAI_API_KEY')?.trim()),
+    now: Date.now,
+  })
 }

@@ -1,3 +1,4 @@
+import type { AssistantSettings } from '../../ports/in/conversation/conversation-operation.ts'
 import type { TransactionScope } from '../../../../../core/transaction/scope.ts'
 import type { UnitOfWork } from '../../../../../core/transaction/unit-of-work.ts'
 import { authorizedConversation } from './permits-conversation-policy.ts'
@@ -175,4 +176,66 @@ export function readAuthorizedConversationRows(ports: {
     }
     return rows
   }
+}
+
+/** Settings never return chat content, other authors’ identifiers or notice records. */
+export async function readAssistantSettings(
+  subject: string,
+  repositoryId: string,
+  ports: {
+    snapshot: UnitOfWork['run']
+    binding: (scope: TransactionScope) => Promise<{ revision: string } | undefined>
+    bot: () => Promise<string>
+    privateLine: (
+      scope: TransactionScope,
+    ) => Promise<{ to: string; destination: string } | undefined>
+    read: (scope: TransactionScope, destination: string) => Promise<Conversation | undefined>
+    permitted: (scope: TransactionScope, record: Conversation) => Promise<boolean>
+    configured: () => boolean
+    now: () => number
+  },
+): Promise<AssistantSettings | { status: 'bot-unavailable' | 'conflict' | 'forbidden' }> {
+  if (!(await ports.snapshot(ports.binding))) return { status: 'forbidden' } as const
+  const destination = await ports.bot().catch(() => undefined)
+  if (!destination) return { status: 'bot-unavailable' } as const
+  return ports.snapshot(async (scope) => {
+    if (!(await ports.binding(scope))) return { status: 'forbidden' } as const
+    const record = await ports.read(scope, destination)
+    const base = { status: 'ok', destination, configured: ports.configured() } as const
+    if (record && (await ports.permitted(scope, record))) {
+      const { policy, messages } = record
+      if (policy.resource.kind !== 'Repository' || policy.resource.id !== repositoryId)
+        return { status: 'conflict' } as const
+      return {
+        ...base,
+        state: 'active',
+        policyId: policy.id,
+        expiresAt: policy.expiresAt,
+        owner: policy.subject === subject,
+        authors: policy.authors.length,
+        timeZone: policy.candidateTimeZone,
+        media: !!policy.processAttachmentContent,
+        metadata: !!policy.collectAttachmentMetadata,
+        mediaAnswers: !!policy.includeMediaInAnswers,
+        collected: messages.length,
+        texts: messages.filter((m) => !m.attachment).length,
+        covered: record.summary?.covered.length ?? 0,
+        pending: new Set([
+          ...(record.extractionPending ?? []),
+          ...messages.filter((m) => m.parsed?.state === 'pending').map((m) => m.id),
+        ]).size,
+        blocked: messages.filter((m) => m.parsed?.state === 'blocked').length,
+      } as const
+    }
+    const line = await ports.privateLine(scope)
+    const expired =
+      record?.policy.resource.kind === 'Repository' &&
+      record.policy.resource.id === repositoryId &&
+      record.policy.expiresAt <= ports.now()
+    return {
+      ...base,
+      state: expired ? 'expired' : 'inactive',
+      self: line?.destination === destination ? line.to : undefined,
+    } as const
+  })
 }
