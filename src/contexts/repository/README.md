@@ -17,7 +17,7 @@ flowchart LR
     Root["Repository · Repositories and collaboration"]
     Root --> N1["repository · Ownership and repositories"]
     Root --> N2["issue / issue-relation-graph / label / milestone / discussion / wiki · Work and collaboration"]
-    Root --> N3["branches / commits / tags / push / pull / fork · Version model"]
+    Root --> N3["version-control · Branches, commits, tags, push, pull and fork"]
     Root --> N4["action / actions / activity / location / geofence · Operations and results"]
     Root --> N5["inbox / subscription / delivery · Notifications and watching"]
     Root --> N6["pulse / contribution / traffic · Statistics"]
@@ -55,7 +55,7 @@ Repository ownership → Repository work, collaboration, and activity; Repositor
 
 See [Account](../iam/CONTEXT.md#渠道綁定與交互) for group matching and presence checks.
 
-`conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders; `daily-digest` manages subscriptions and digest windows. Content handles due filtering and enqueuing jobs in batches. For collection and review start with [Conversation Use Cases](application/commands/conversation/); for reads and disclosures consult [Queries](application/queries/conversation/). See [Conversation Architecture](../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
+`conversation` maintains policies, sources, and human decisions; `confirmed-item` derives usable items from valid evidence and maintains confirmed conversation dates and reminders; `daily-digest` manages subscriptions and digest windows. Repository supplies current repository eligibility. Resource.Intangible checks source evidence and subscription windows. For collection and review start with [Conversation Use Cases](../resource/application/commands/intangible/conversation/); for reads and disclosures consult [Queries](../resource/application/queries/intangible/conversation/). See [Conversation Architecture](../../../docs/design/line/conversation/architecture.md) for cross-module transactions.
 
 <a id="公告時間排序切換"></a>
 
@@ -82,24 +82,25 @@ The personal inbox retains its complete-result contract. Account and candidate r
 
 - [actions](domain/actions/README.md) — Distinguish workflow definitions from individual execution results.
 - [activity](domain/activity/README.md) — Verify handling of check-out without prior check-in.
-- [branches](domain/branches/README.md) — Check target commits before and after branch movement.
-- [commits](domain/commits/README.md) — Check commit relationships with parent versions.
+- [Version control](domain/version-control/README.md) — Snapshot lineage and branch transitions.
+- [branches](domain/version-control/branches/README.md) — Check target commits before and after branch movement.
+- [commits](domain/version-control/commits/README.md) — Check commit relationships with parent versions.
 - [contribution](domain/contribution/README.md) — Recompute contributions for the same period from source records.
 - [delivery](domain/delivery/README.md) — Revalidate delivery eligibility when bindings become invalid.
 - [discussion](domain/discussion/README.md) — Verify the discussion to which an answer belongs.
-- [fork](domain/fork/README.md) — Verify fork source and new resource identity.
+- [fork](domain/version-control/fork/README.md) — Verify fork source and new resource identity.
 - [inbox](domain/inbox/README.md) — Verify read state of the same event in different recipients' notification threads.
 - [issue](domain/issue/README.md) — Compare same-numbered Issues in two repositories to verify closing affects only the target Issue.
 - [issue-relation-graph](domain/issue-relation-graph/README.md) — Check handling of cycles in parent-child or dependency relationships.
 - [label](domain/label/README.md) — Check identity of same-named labels across repositories.
 - [location](domain/location/README.md) — Verify distance results when an address lacks coordinates.
 - [milestone](domain/milestone/README.md) — Verify repository ownership of Issues and milestones.
-- [pull](domain/pull/README.md) — Compare differences between source and target revisions.
+- [pull](domain/version-control/pull/README.md) — Compare differences between source and target revisions.
 - [pulse](domain/pulse/README.md) — Verify events at statistical window boundaries.
-- [push](domain/push/README.md) — Check handling when the base version is stale.
+- [push](domain/version-control/push/README.md) — Check handling when the base version is stale.
 - [repository](domain/repository/README.md) — Compare repository ID and direct assignments before and after transfer.
 - [subscription](domain/subscription/README.md) — Verify event windows when unwatching and watching again.
-- [tags](domain/tags/README.md) — Verify revisions referenced by tags.
+- [tags](domain/version-control/tags/README.md) — Verify revisions referenced by tags.
 - [traffic](domain/traffic/README.md) — Check visit-count criteria in the same time period.
 - [wiki](domain/wiki/README.md) — Reread the old revision after updating a page.
 
@@ -159,12 +160,12 @@ Belongs to `repository`. See [Charter](CONTEXT.md) for business boundaries and [
 - [Activity Statistics](domain/pulse/README.md)
 - [Workflows](domain/actions/README.md)
 - [Traffic Observations](domain/traffic/README.md)
-- [Branches](domain/branches/README.md)
-- [Version Commits](domain/commits/README.md)
-- [Resource Forking](domain/fork/README.md)
-- [Pull Changes](domain/pull/README.md)
-- [Push Changes](domain/push/README.md)
-- [Version Tags](domain/tags/README.md)
+- [Branches](domain/version-control/branches/README.md)
+- [Version Commits](domain/version-control/commits/README.md)
+- [Resource Forking](domain/version-control/fork/README.md)
+- [Pull Changes](domain/version-control/pull/README.md)
+- [Push Changes](domain/version-control/push/README.md)
+- [Version Tags](domain/version-control/tags/README.md)
 
 <a id="現行活動拓撲"></a>
 
@@ -252,7 +253,7 @@ Arrows indicate usage relationships. Coordinator represents application use case
 - Geofence：checkGeofence(radius,distance,accuracy)；Activity：checkInOutDecision(active,intent,now)；Coordinator ⇢ Action : receives。
 - Coordinator ⇢ Location : resolves；Coordinator ⇢ Geofence : checks；Coordinator ⇢ Activity : decides。
 
-Read current authorization and in-transaction snapshots before passing pure values. Geofence does not query repositories, Location does not determine eligibility, and Action does not write events. Activity decisions and necessary writes must not be split into two commits.
+Read current authorization and in-transaction snapshots before passing pure values. Geofence does not query repositories, Location does not determine eligibility, and the proposed Action module does not write events. Resource.Human owns the pairing decision and requires atomic writes.
 
 <a id="施工順序"></a>
 

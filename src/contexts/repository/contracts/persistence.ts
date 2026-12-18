@@ -136,7 +136,7 @@ export type {
 export type { FollowUpStore } from '../application/ports/out/issue/follow-up-store.ts'
 export type { FollowUpRun } from '../domain/issue/follow-up.ts'
 
-export { inlineVersionUnits } from '../domain/commits/data-document.ts'
+export { inlineVersionUnits } from '../domain/version-control/commits/data-document.ts'
 export { sitePoint, distanceInKm } from '../domain/location/location.ts'
 
 export type { ReadInbox } from '../application/ports/out/inbox/read-inbox.ts'
@@ -167,8 +167,8 @@ export type {
   WatchKind,
 } from '../domain/subscription/repository-watch.ts'
 
-export type { ContentBlock } from '../domain/commits/blocks.ts'
-export { resolveBlockIssue } from '../domain/commits/issue-source.ts'
+export type { ContentBlock } from '../domain/version-control/commits/blocks.ts'
+export { resolveBlockIssue } from '../domain/version-control/commits/issue-source.ts'
 
 export type { Appointment } from '../domain/actions/appointment.ts'
 export type { AppointmentStore } from '../application/ports/out/actions/appointment-store.ts'

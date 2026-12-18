@@ -1,11 +1,11 @@
-import type { DataFormat } from '../commits/data-document.ts'
-import type { Branch } from '../branches/branch.ts'
-import { createCommit, reachableCommits } from '../commits/commit.ts'
-import type { Commit, SnapshotEntry } from '../commits/commit.ts'
-import { push } from '../push/push.ts'
-import type { Fork } from '../fork/fork.ts'
-import type { PullRequest } from '../pull/pull-request.ts'
-import type { Tag } from '../tags/tag.ts'
+import type { DataFormat } from '../version-control/commits/data-document.ts'
+import type { Branch } from '../version-control/branches/branch.ts'
+import { createCommit, reachableCommits } from '../version-control/commits/commit.ts'
+import type { Commit, SnapshotEntry } from '../version-control/commits/commit.ts'
+import { push } from '../version-control/push/push.ts'
+import type { Fork } from '../version-control/fork/fork.ts'
+import type { PullRequest } from '../version-control/pull/pull-request.ts'
+import type { Tag } from '../version-control/tags/tag.ts'
 
 /** A repository-local, retained history; copied commits are readable by destination authorization. */
 export type VersionState = {

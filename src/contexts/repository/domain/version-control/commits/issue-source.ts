@@ -1,5 +1,5 @@
 import { readBlockDocument } from './blocks.ts'
-import type { VersionState } from '../repository/version-state.ts'
+import type { VersionState } from '../../repository/version-state.ts'
 
 /** Immutable provenance, scoped by the destination repository. */
 export type BlockSource = { branch: string; commitId: string; documentId: string; blockId: string }

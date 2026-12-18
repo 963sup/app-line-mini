@@ -1,8 +1,8 @@
 import type { VersionScope, VersionStore } from '../../ports/out/version-control/store.ts'
-import { resolveBlockText } from '../../../domain/commits/issue-source.ts'
-import type { BlockSource } from '../../../domain/commits/issue-source.ts'
-import { reviewSteps } from '../../../domain/commits/work-steps.ts'
-import type { StepPreview } from '../../../domain/commits/work-steps.ts'
+import { resolveBlockText } from '../../../domain/version-control/commits/issue-source.ts'
+import type { BlockSource } from '../../../domain/version-control/commits/issue-source.ts'
+import { reviewSteps } from '../../../domain/version-control/commits/work-steps.ts'
+import type { StepPreview } from '../../../domain/version-control/commits/work-steps.ts'
 
 /** A paid inference is never inside a retriable read. A second snapshot gates disclosure. */
 export async function suggestSteps(

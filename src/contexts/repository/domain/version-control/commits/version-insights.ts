@@ -1,4 +1,4 @@
-import { utcDayMs } from '../../../../core/time/calendar-day.ts'
+import { utcDayMs } from '../../../../../core/time/calendar-day.ts'
 import { countLineChanges } from './line-changes.ts'
 import { commitParents, compareCommits, isAncestor, reachableCommits } from './commit.ts'
 import type { Commit } from './commit.ts'

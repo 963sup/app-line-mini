@@ -4,8 +4,8 @@ import {
   isUnbornVersionHistory,
 } from './version-state.ts'
 import type { VersionState } from './version-state.ts'
-import { reachableCommits } from '../commits/commit.ts'
-import { isValidBranchName } from '../branches/branch.ts'
+import { reachableCommits } from '../version-control/commits/commit.ts'
+import { isValidBranchName } from '../version-control/branches/branch.ts'
 
 export type RepositoryOwner = Readonly<{ id: string; kind: 'User' | 'Organization' }>
 

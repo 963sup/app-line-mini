@@ -1,5 +1,5 @@
 import { canAdvanceVersion } from '../../../../core/resource/version.ts'
-import { resolveBlockIssue } from '../commits/issue-source.ts'
+import { resolveBlockIssue } from '../version-control/commits/issue-source.ts'
 import { collaborationEvent, collaborationEventId } from '../repository/collaboration-event.ts'
 import type { VersionState } from '../repository/version-state.ts'
 import { initialIssueState } from './issue.ts'

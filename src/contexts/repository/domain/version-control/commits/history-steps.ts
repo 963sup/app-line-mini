@@ -2,8 +2,8 @@ import { readBlockDocument } from './blocks.ts'
 import type { ContentBlock } from './blocks.ts'
 import { reviewSteps, workName } from './work-steps.ts'
 import type { BlockSource } from './issue-source.ts'
-import type { Issue } from '../issue/read-model.ts'
-import type { VersionState } from '../repository/version-state.ts'
+import type { Issue } from '../../issue/read-model.ts'
+import type { VersionState } from '../../repository/version-state.ts'
 
 const normalize = (text: string) =>
   text.normalize('NFKC').trim().replace(/\s+/gu, ' ').toLowerCase()

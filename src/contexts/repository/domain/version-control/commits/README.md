@@ -2,7 +2,7 @@
 
 # repository / commits · Version commits · README
 
-[Charter](../../CONTEXT.md) · [Domain model](../../model.md) · [Operations and verification](../../ports.md)
+[Charter](../../../CONTEXT.md) · [Domain model](../../../model.md) · [Operations and verification](../../../ports.md)
 
 <a id="architecture"></a>
 
@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [manage-version-control.ts](../../application/commands/version-control/manage-version-control.ts), [manage-issue.ts](../../application/ports/in/issue/manage-issue.ts), [store.ts](../../application/ports/out/version-control/store.ts).
+Direct references: [manage-version-control.ts](../../../application/commands/version-control/manage-version-control.ts), [manage-issue.ts](../../../application/ports/in/issue/manage-issue.ts), [store.ts](../../../application/ports/out/version-control/store.ts).
 
 <a id="spec"></a>
 

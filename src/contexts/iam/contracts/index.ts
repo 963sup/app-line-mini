@@ -1,7 +1,7 @@
 import type { RepositoryLink } from '../domain/relationship/repository-links.ts'
 import type { Account } from '../domain/ownership/governed-account.ts'
 import type { GovernanceState } from '../domain/relationship/ownership.ts'
-import type { Team } from '../domain/relationship/team.ts'
+import type { Team } from '../domain/team/team.ts'
 import type { Organization } from '../domain/organization/organization.ts'
 import type { ProfileStatus } from '../domain/profile/status.ts'
 import type { InferOutput } from 'valibot'
@@ -152,7 +152,7 @@ export {
   type OwnershipFacts,
   type OwnershipAction,
 } from '../domain/relationship/ownership.ts'
-export { type Team } from '../domain/relationship/team.ts'
+export { type Team } from '../domain/team/team.ts'
 export {
   changeEnterpriseAffiliation,
   type AffiliationChange,

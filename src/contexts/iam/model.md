@@ -51,7 +51,7 @@
 
 **Repository 角色與優先順序。** Relationship 的[角色值](domain/relationship/role.ts)供[授權評估](domain/relationship/permission.ts)與公開驗證使用。[Repository 角色接點](../repository/contracts/repository-role.ts)由[授權輸入](../repository/contracts/operations/access/manage-access.input.ts)和[寫入 Port](../repository/application/ports/out/access/manage-access.ts)共用。
 
-**團隊治理。** [Team](domain/relationship/team.ts)裁定建立、換父團隊、改名、可見性與刪除。建立時由用例提供新世代及建立者，保留既有成員與世代的編輯不能改變團隊身分。有子團隊不可刪除，跨帳戶連結由刪除交易重驗。
+**團隊治理。** [Team](domain/team/team.ts)裁定建立、換父團隊、改名、可見性與刪除。建立時由用例提供新世代及建立者，保留既有成員與世代的編輯不能改變團隊身分。有子團隊不可刪除，跨帳戶連結由刪除交易重驗。
 
 **團隊資格轉移。** [團隊資格規則](domain/relationship/membership.ts)從名冊與 Team 快照計算指派；Application 先確認管理資格及帳戶版本，再提交完整團隊清單。這個快照是本次決策輸入，Account 仍是團隊結構與名冊的唯一來源。
 
@@ -76,7 +76,7 @@ Account 是 User、Enterprise、Organization 三種來源模型的聯合，不�
 | [enterprise](domain/enterprise/enterprise.ts)       | Enterprise                                       | 每個企業 ID／version 是獨立治理根，含企業名冊、Owner、Team；企業必須由獨立 Organization 建立，不隸屬其他企業。旗下組織由其歸附事實推導，不保存第二份組織名單。 |
 | [organization](domain/organization/organization.ts) | Organization、EnterpriseAffiliation              | 每個組織 ID／version 是獨立治理根，含自己的名冊、Owner、Team、可選企業歸附及獨立歸附世代。庫的基礎權限設定也是組織來源事實，由 IAM 評估。                      |
 | [ownership](domain/ownership/governed-account.ts)   | GovernedAccount、GovernanceState、OwnershipFacts | Enterprise／Organization 共用治理規則及初始有效 Owner；不為 User 建立成員名冊。建立及寫入檢查種類，不能將組織專屬欄位寫入 Enterprise。                         |
-| [team](domain/relationship/team.ts)                 | Team、Team Link、Parent Team                     | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。                                                            |
+| [team](domain/team/team.ts)                         | Team、Team Link、Parent Team                     | Team 歸屬其 Enterprise 或 Organization；父子關係僅適用組織。企業團隊連結引用來源 Team，不複製名冊。                                                            |
 
 組織成員頁僅編輯 `members` 直接名冊。企業團隊資格由團隊或組織連結管理。資源授權與本人目錄各依一致快照中的企業歸附、團隊連結與名冊推導[有效資格](model.md#資格計算)，不得回寫聯集。企業團隊名冊變更須同交易更新連結組織版本，使舊版命令衝突。僅透過企業團隊加入者以個人存取訊號更新目錄。
 [連結與撤權交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/team-membership.test.ts) · [帳戶切換驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)

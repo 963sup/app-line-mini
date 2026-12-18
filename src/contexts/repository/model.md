@@ -29,7 +29,7 @@ The approved Internal visibility laws are REPO-VIS-01–05. The current domain p
 
 ### 文件位置與 Issue 來源
 
-從[文件位置建立 Issue](domain/commits/issue-source.ts)須以目的庫的分支與當前 HEAD 定位保留的提交。Fork 可沿用來源歷史，其他庫的同名分支不能代替本庫分支。有效文字位置可以沒有標籤。工作狀態、內容、留言與協作事件各自檢查所需的版次，重送不憑另一個計數器推斷結果。
+從[文件位置建立 Issue](domain/version-control/commits/issue-source.ts)須以目的庫的分支與當前 HEAD 定位保留的提交。Fork 可沿用來源歷史，其他庫的同名分支不能代替本庫分支。有效文字位置可以沒有標籤。工作狀態、內容、留言與協作事件各自檢查所需的版次，重送不憑另一個計數器推斷結果。
 
 ### 來源事件與集合所有權
 
@@ -77,11 +77,11 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 ## 資料版本控制：最小 Domain Module
 
-`repository.branch.push` 的 `content` 維持字串或刪除用的 null。格式不符時拒絕提交，不推進分支或保存成功收據。Data document 的 [format](domain/commits/data-document.ts) 可為 text、object、list 或 blocks。object 與 list只接受對應根型別的 JSON 物件或陣列，保留原始字串、空白與數字精度，不推測 Schema 或自動解讀為檔案引用。未標記的歷史版次為 text。新增省略格式時採 text，編輯省略時沿用舊格式，明示格式可轉換。刪除使用 null 且省略格式。格式與原文均相同才是無變更。三方合併以整份文件判定，格式不同即使原文相同也不視為相同結果。Actions 依保存原文計量。檔案頁的版次連結只定位已授權的固定 Revision，不授予下載權或複製至 Fork。
+`repository.branch.push` 的 `content` 維持字串或刪除用的 null。格式不符時拒絕提交，不推進分支或保存成功收據。Data document 的 [format](domain/version-control/commits/data-document.ts) 可為 text、object、list 或 blocks。object 與 list只接受對應根型別的 JSON 物件或陣列，保留原始字串、空白與數字精度，不推測 Schema 或自動解讀為檔案引用。未標記的歷史版次為 text。新增省略格式時採 text，編輯省略時沿用舊格式，明示格式可轉換。刪除使用 null 且省略格式。格式與原文均相同才是無變更。三方合併以整份文件判定，格式不同即使原文相同也不視為相同結果。Actions 依保存原文計量。檔案頁的版次連結只定位已授權的固定 Revision，不授予下載權或複製至 Fork。
 
 ### 區塊文件與引用
 
-[區塊文件](domain/commits/blocks.ts)由使用者明選 `blocks`。每個位置含文件內唯一的 `id` 與 `value`，順序由陣列決定。原文採用 `JSON.stringify` 緊湊格式。相同定位可重複出現，重新排序保留 ID。區塊連結定位於分支、文件及位置，分支更新後顯示目前內容。並行提交仍核對開啟時的 HEAD，整份文件一起提交，衝突時保留草稿供複製。
+[區塊文件](domain/version-control/commits/blocks.ts)由使用者明選 `blocks`。每個位置含文件內唯一的 `id` 與 `value`，順序由陣列決定。原文採用 `JSON.stringify` 緊湊格式。相同定位可重複出現，重新排序保留 ID。區塊連結定位於分支、文件及位置，分支更新後顯示目前內容。並行提交仍核對開啟時的 HEAD，整份文件一起提交，衝突時保留草稿供複製。
 
 區塊文件未貼文件標籤時保留陣列格式，貼標後為 `{labelIds,rows}`。文字列可另含 `labelIds`。各層以不重複的 UUID 引用標籤，僅以當前庫有效標籤解析，不複製標籤名稱或改寫歷史。依標籤建立草稿時，逐一以選定標籤複製明選文字，各自取得新位置，不帶來源指派、連結或 Issue。副本的 `copyOrigin` 保存 `templateKey`（原文件 ID 與原位置 ID 用冒號連接）和本次選取的 `labelId`。再次複製保留原鍵。只有仍被文件或列引用的指定標籤可參與首次 Issue 建立的對齊。此鍵是使用者宣告的分組，不作權限或證據，亦不要求模板仍存在。使用者確認後才以一次版本提交保存新文件。從區塊開立議題會在 Issue 固定 `sourceBlock` 的分支、提交、文件與位置，獨立於文件內手動編輯的反向引用。
 
@@ -93,13 +93,13 @@ Repository 群組操作沿用當前歸屬世代、活動授權及通知政策；
 
 本切片交付正式操作、交易持久化與 Repository Content 與版本專用頁面。版本範圍為獨立的 Data documents；File／Wiki 保持既有來源、固定版次及授權，不作為獨立 Snapshot 項目。Issue、Discussion、IAM、活動、檔案證據與其他即時狀態不隨 Branch 或 Fork 回滾、複製或合併。
 
-| 模組                                  | 事實與不變量                                                                                                                                                                                                                                                                                       |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [commits](domain/commits/commit.ts)   | Commit 固定作者、時間、來源庫、根庫、有序父提交（零、一或二）與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Data entry 另保留不可變文字；Compare 推導新增、修改與移除，不產生第二份可編輯狀態。 |
-| [branches](domain/branches/branch.ts) | Branch 是庫內唯一命名的分支；初始 main 的 HEAD 為 null，首次提交後指向不可變 Commit，不持有另一份資料；名稱先採簡單 ASCII 路徑段。                                                                                                                                                                 |
-| [fork](domain/fork/fork.ts)           | Fork 保留新庫、直接父庫、根庫及來源 Commit，初始 Branch 沿用來源指標。當前來源 Owner 且可寫者才能衍生至自己的私人庫；建立 Repository、名稱保留、譜系及來源分支歷史在同一交易完成。                                                                                                                 |
-| [pull](domain/pull/pull-request.ts)   | Pull Request 屬於目標庫，固定兩端名稱與 HEAD；同譜系才可提出。[提案狀態](#提案狀態)與草稿屬性分開判定。Review 與文件留言保留所見 HEAD。Merge 與目標 HEAD 變更是同一候選轉移；來源指標不變。                                                                                                        |
-| [push](domain/push/push.ts)           | 比對 Expected HEAD 並驗證完整 DAG 祖先鏈；缺失、循環、倒退與分歧拒絕。只支援 fast-forward，無 force push。                                                                                                                                                                                         |
+| 模組                                                  | 事實與不變量                                                                                                                                                                                                                                                                                       |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [commits](domain/version-control/commits/commit.ts)   | Commit 固定作者、時間、來源庫、根庫、有序父提交（零、一或二）與內容版次引用。Snapshot 的 kind + resourceId 是譜系內穩定的邏輯鍵；sourceRepositoryId + revisionId 定位來源不可變內容。禁止重複鍵與跨譜系父提交。Data entry 另保留不可變文字；Compare 推導新增、修改與移除，不產生第二份可編輯狀態。 |
+| [branches](domain/version-control/branches/branch.ts) | Branch 是庫內唯一命名的分支；初始 main 的 HEAD 為 null，首次提交後指向不可變 Commit，不持有另一份資料；名稱先採簡單 ASCII 路徑段。                                                                                                                                                                 |
+| [fork](domain/version-control/fork/fork.ts)           | Fork 保留新庫、直接父庫、根庫及來源 Commit，初始 Branch 沿用來源指標。當前來源 Owner 且可寫者才能衍生至自己的私人庫；建立 Repository、名稱保留、譜系及來源分支歷史在同一交易完成。                                                                                                                 |
+| [pull](domain/version-control/pull/pull-request.ts)   | Pull Request 屬於目標庫，固定兩端名稱與 HEAD；同譜系才可提出。[提案狀態](#提案狀態)與草稿屬性分開判定。Review 與文件留言保留所見 HEAD。Merge 與目標 HEAD 變更是同一候選轉移；來源指標不變。                                                                                                        |
+| [push](domain/version-control/push/push.ts)           | 比對 Expected HEAD 並驗證完整 DAG 祖先鏈；缺失、循環、倒退與分歧拒絕。只支援 fast-forward，無 force push。                                                                                                                                                                                         |
 
 #### 提案狀態
 
@@ -116,7 +116,7 @@ Pull Request 可提出分歧版本。下圖比較同一組分歧 HEAD 的兩種�
 - 唯一合併基準 → 目標 HEAD；唯一合併基準 → 來源 HEAD；目標 HEAD （第一父）→ Merge：推進目標，PR 已合併。
 - 來源 HEAD （第二父）→ Merge：推進目標，PR 已合併；來源 HEAD （第一父）→ Update source branch：推進來源，重新固定 PR；目標 HEAD （第二父）→ Update source branch：推進來源，重新固定 PR。
 
-[資料級三方合併](domain/commits/merge.ts)要求唯一的最佳共同祖先，按邏輯資源比對。只有無衝突的分歧合併才建立雙父 Commit。快轉沿用既有提交。同一文件衝突、合併基準有歧義或預期 HEAD 過期時拒絕。
+[資料級三方合併](domain/version-control/commits/merge.ts)要求唯一的最佳共同祖先，按邏輯資源比對。只有無衝突的分歧合併才建立雙父 Commit。快轉沿用既有提交。同一文件衝突、合併基準有歧義或預期 HEAD 過期時拒絕。
 
 [更新來源分支](application/commands/version-control/manage-version-control.ts)在同一交易併入目標變更並重新固定 PR。跨庫須兩端 Owner 及寫權，受保護的來源分支拒絕直接更新。
 
@@ -271,15 +271,15 @@ Announcement 聚合根，以 Owner、Repository 與 ID 定位 → 操作；操�
 
 ### 已確認的日期與提醒
 
-[日期與提醒](../resource/domain/intangible/confirmed-item/calendar-entry.ts)保留已確認對話的來源定位與歸屬世代。[操作](../resource/application/commands/intangible/conversation/manage-calendar-entry.ts)透過[存取契約](application/ports/out/calendar-entry-store.ts)讀寫，與原文、候選及政策快照分開保存。採納、改期、取消與完成的條件見[章程](CONTEXT.md#對話日期與提醒)。
+[日期與提醒](../resource/domain/intangible/confirmed-item/calendar-entry.ts)保留已確認對話的來源定位與歸屬世代。[操作](../resource/application/commands/intangible/conversation/manage-calendar-entry.ts)透過[存取契約](../resource/application/ports/out/intangible/calendar-entry-store.ts)讀寫，與原文、候選及政策快照分開保存。採納、改期、取消與完成的條件見[章程](CONTEXT.md#對話日期與提醒)。
 
 ### 交談快照內的模組邊界
 
-| 模組決定                      | 所有者與判斷                                                                                                                                                                                  | 不能拆開的提交或重驗                                                                                  |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| conversation 內分出來源與審核 | 以政策世代區隔快照，訊息及 Candidate 為根內實體。CandidateFields 是欄位值，抽取提案經領域規則比對、去重、產生版本。ConversationEvent 是渠道輸入的紀錄形狀，提交後的對外整合事件另需具名契約。 | 收回或編輯使依賴的來源失效；人工決定與來源版本共同核對。外部解析不可持有交易。                        |
+| 模組決定                      | 所有者與判斷                                                                                                                                                                                                                                | 不能拆開的提交或重驗                                                                                  |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| conversation 內分出來源與審核 | 以政策世代區隔快照，訊息及 Candidate 為根內實體。CandidateFields 是欄位值，抽取提案經領域規則比對、去重、產生版本。ConversationEvent 是渠道輸入的紀錄形狀，提交後的對外整合事件另需具名契約。                                               | 收回或編輯使依賴的來源失效；人工決定與來源版本共同核對。外部解析不可持有交易。                        |
 | 區分事項讀取與完成命令        | [confirmed-tools](../resource/domain/intangible/confirmed-item/confirmed-tools.ts) 依有效來源投影已確認事項。[移交命令](../resource/application/commands/intangible/conversation/prepare-conversation-operation.ts)核對該訊息或候選的版本。 | 指定來源、世代、版本及類型才能將結案命令交給 Project 或本域的提醒用例。重送由目的域保留首次完成時間。 |
-| 摘要時段歸入摘要訂閱          | [每日摘要時段](../resource/domain/intangible/daily-digest/digest-window.ts)供訂閱決策與排程用例共用。摘要從同一份已確認事項投影選取到期項目。                                                                        | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。    |
+| 摘要時段歸入摘要訂閱          | [每日摘要時段](../resource/domain/intangible/daily-digest/digest-window.ts)供訂閱決策與排程用例共用。摘要從同一份已確認事項投影選取到期項目。                                                                                               | 訂閱版次、游標與本期工作需一致；派送前還要重驗接收者及來源。游標、技術租約、已確認候選是三種狀態。    |
 
 即時回答攜帶推論時的 Conversation 版次。私訊保留後若主體、綁定、政策或版次改變，停止發送。已接受的相同事件重送不再生成或派送。
 

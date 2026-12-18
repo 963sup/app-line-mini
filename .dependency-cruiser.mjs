@@ -335,7 +335,7 @@ export default {
     restrict(
       'context-domain-inner-only',
       contexts + '([^/]+)/domain/',
-      contexts + '$1/',
+      contexts,
       contexts + '$1/domain/',
     ),
     restrict(

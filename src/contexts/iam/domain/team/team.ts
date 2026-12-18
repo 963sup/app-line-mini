@@ -1,5 +1,5 @@
-import type { RepositoryLink } from './repository-links.ts'
-import { permitsTeamParent, reparentTeam } from './hierarchy.ts'
+import type { RepositoryLink } from '../relationship/repository-links.ts'
+import { permitsTeamParent, reparentTeam } from '../relationship/hierarchy.ts'
 
 /**
  * A Team is an entity of one Enterprise or Organization governance root.

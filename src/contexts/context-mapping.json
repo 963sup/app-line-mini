@@ -1,63 +1,23 @@
 {
-  "project/application/ports/out/project/list-my-projects.ts": [
-    "repository"
-  ],
-  "project/contracts/operations/project/create-project.contract.ts": [
-    "iam"
-  ],
-  "project/contracts/operations/project/list-my-projects.contract.ts": [
-    "iam",
-    "repository"
-  ],
-  "project/contracts/operations/project/manage-project.contract.ts": [
-    "iam"
-  ],
-  "repository/application/event-handlers/delivery/line-group-issue-closed.ts": [
-    "iam"
-  ],
-  "repository/application/queries/pulse/read-pulse.ts": [
-    "resource"
-  ],
-  "repository/contracts/activity.ts": [
-    "resource"
-  ],
-  "repository/contracts/index.ts": [
-    "resource"
-  ],
-  "repository/contracts/operations/access/manage-access.contract.ts": [
-    "iam"
-  ],
-  "repository/contracts/operations/access/manage-access.input.ts": [
-    "iam"
-  ],
-  "repository/contracts/operations/activity/repository-activity.contract.ts": [
-    "resource"
-  ],
+  "project/application/ports/out/project/list-my-projects.ts": ["repository"],
+  "project/contracts/operations/project/create-project.contract.ts": ["iam"],
+  "project/contracts/operations/project/list-my-projects.contract.ts": ["iam", "repository"],
+  "project/contracts/operations/project/manage-project.contract.ts": ["iam"],
+  "repository/application/event-handlers/delivery/line-group-issue-closed.ts": ["iam"],
+  "repository/application/queries/pulse/read-pulse.ts": ["resource"],
+  "repository/contracts/activity.ts": ["resource"],
+  "repository/contracts/client.ts": ["iam"],
+  "repository/contracts/index.ts": ["resource"],
+  "repository/contracts/operations/access/manage-access.contract.ts": ["iam"],
+  "repository/contracts/operations/access/manage-access.input.ts": ["iam"],
+  "repository/contracts/operations/activity/repository-activity.contract.ts": ["resource"],
   "repository/contracts/operations/digest-subscription/digest-subscription.contract.ts": [
     "resource"
   ],
-  "repository/contracts/operations/repository/manage-repository.contract.ts": [
-    "iam"
-  ],
-  "repository/contracts/persistence.ts": [
-    "iam"
-  ],
-  "repository/contracts/repository-role.ts": [
-    "iam"
-  ],
-  "repository/domain/issue/read-model.ts": [
-    "iam"
-  ],
-  "repository/domain/issue/select-issue-view.ts": [
-    "iam"
-  ],
-  "resource/application/commands/human/group-check-in.ts": [
-    "iam"
-  ],
-  "resource/application/queries/human/authorize-bound-check-in.ts": [
-    "iam"
-  ],
-  "resource/contracts/participation-schemas.ts": [
-    "iam"
-  ]
+  "repository/contracts/operations/repository/manage-repository.contract.ts": ["iam"],
+  "repository/contracts/persistence.ts": ["iam"],
+  "repository/contracts/repository-role.ts": ["iam"],
+  "resource/application/commands/human/group-check-in.ts": ["iam"],
+  "resource/application/queries/human/authorize-bound-check-in.ts": ["iam"],
+  "resource/contracts/participation-schemas.ts": ["iam"]
 }

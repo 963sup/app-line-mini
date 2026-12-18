@@ -1,5 +1,4 @@
-import type { IssueAssignment } from '../../../iam/contracts/index.ts'
-import type { BlockSource } from '../commits/issue-source.ts'
+import type { BlockSource } from '../version-control/commits/issue-source.ts'
 import type { RepositoryItemLocation } from '../../../../core/resource/location.ts'
 import type { CommentRevision } from '../repository/comment-history.ts'
 import type { CommentReaction } from '../repository/comment-reactions.ts'
@@ -55,7 +54,8 @@ export type IssueTimelineEvent = {
 )
 
 /** Authorized source projection. Omitted legacy fields do not imply empty history or current access. */
-export type Issue = IssueAssignment & {
+export type Issue = {
+  assigneeId: string | null
   id: string
   repositoryId: string
   number: number

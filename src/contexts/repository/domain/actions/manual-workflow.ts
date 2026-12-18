@@ -2,8 +2,8 @@ import { nextUtcHourOfDay } from '../../../../core/time/calendar-day.ts'
 import { attemptTiming, isAttemptTime } from './attempt-timing.ts'
 import { snapshotWorkflow } from './automations.ts'
 import type { snapshotTriggers } from './automations.ts'
-import { reachableCommits } from '../commits/commit.ts'
-import type { Commit } from '../commits/commit.ts'
+import { reachableCommits } from '../version-control/commits/commit.ts'
+import type { Commit } from '../version-control/commits/commit.ts'
 
 export { snapshotWorkflow }
 export type Inventory = Readonly<{ commitId: string; documents: number; characters: number }>

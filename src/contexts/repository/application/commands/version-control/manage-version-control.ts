@@ -1,22 +1,34 @@
 import { canAdvanceVersion } from '../../../../../core/resource/version.ts'
 import type { RepositoryMetadata } from '../../../domain/repository/metadata.ts'
-import { inlineVersionUnits } from '../../../domain/commits/data-document.ts'
+import { inlineVersionUnits } from '../../../domain/version-control/commits/data-document.ts'
 import { collaborationEvent } from '../../../domain/repository/collaboration-event.ts'
 import type { CollaborationEventType } from '../../../domain/repository/collaboration-event.ts'
-import { changeBranchDirectory } from '../../../domain/branches/lifecycle.ts'
-import { createTag } from '../../../domain/tags/tag.ts'
-import { createBranch } from '../../../domain/branches/branch.ts'
-import { compareCommits, createCommit, reachableCommits } from '../../../domain/commits/commit.ts'
-import type { Commit } from '../../../domain/commits/commit.ts'
-import { applyReviewIntent, currentDecisions, pullVersion } from '../../../domain/pull/review.ts'
-import { createMergeCommit, previewMerge, sameCommit } from '../../../domain/commits/merge.ts'
-import { createFork } from '../../../domain/fork/fork.ts'
+import { changeBranchDirectory } from '../../../domain/version-control/branches/lifecycle.ts'
+import { createTag } from '../../../domain/version-control/tags/tag.ts'
+import { createBranch } from '../../../domain/version-control/branches/branch.ts'
+import {
+  compareCommits,
+  createCommit,
+  reachableCommits,
+} from '../../../domain/version-control/commits/commit.ts'
+import type { Commit } from '../../../domain/version-control/commits/commit.ts'
+import {
+  applyReviewIntent,
+  currentDecisions,
+  pullVersion,
+} from '../../../domain/version-control/pull/review.ts'
+import {
+  createMergeCommit,
+  previewMerge,
+  sameCommit,
+} from '../../../domain/version-control/commits/merge.ts'
+import { createFork } from '../../../domain/version-control/fork/fork.ts'
 import {
   closePullRequest,
   createPullRequest,
   mergePullRequest,
-} from '../../../domain/pull/pull-request.ts'
-import { push } from '../../../domain/push/push.ts'
+} from '../../../domain/version-control/pull/pull-request.ts'
+import { push } from '../../../domain/version-control/push/push.ts'
 import type {
   StoredPull,
   VersionAccess,

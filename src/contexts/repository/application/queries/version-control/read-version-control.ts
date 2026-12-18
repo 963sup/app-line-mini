@@ -1,6 +1,6 @@
 import { emptyMetadata } from '../../../domain/repository/metadata.ts'
-import { compareCommits } from '../../../domain/commits/commit.ts'
-import { previewMerge } from '../../../domain/commits/merge.ts'
+import { compareCommits } from '../../../domain/version-control/commits/commit.ts'
+import { previewMerge } from '../../../domain/version-control/commits/merge.ts'
 import {
   branchOf,
   combineHistory,

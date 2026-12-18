@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-See [Team](../relationship/team.ts) for structural transitions and [Affiliation](../relationship/affiliation.ts) for cross-governance-root links. Direct references: [commands/team/manage-teams.ts](../../application/commands/team/manage-teams.ts), [ports/in/team/manage-teams.ts](../../application/ports/in/team/manage-teams.ts), [ports/out/team/manage-teams.ts](../../application/ports/out/team/manage-teams.ts).
+See [Team](team.ts) for structural transitions and [Affiliation](../relationship/affiliation.ts) for cross-governance-root links. Direct references: [commands/team/manage-teams.ts](../../application/commands/team/manage-teams.ts), [ports/in/team/manage-teams.ts](../../application/ports/in/team/manage-teams.ts), [ports/out/team/manage-teams.ts](../../application/ports/out/team/manage-teams.ts).
 
 <a id="spec"></a>
 

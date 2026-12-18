@@ -158,7 +158,6 @@ flowchart TD
   CT --> Domain
   CT --> Core
   Domain --> Core
-  Domain -->|Pure resource contracts| CT
 ```
 
 **Platform integrations and runtimes**
@@ -309,7 +308,7 @@ The [conversion operation](../../src/bootstrap/operations/project/project-item/c
 
 | Context component    | Allowed dependencies and responsibilities                                                                                                                                                                                                                  |
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `domain/`            | Local domain models, pure Core mechanisms, and approved pure cross-Context contracts. Maintain invariants and internal Domain Events. Avoid reverse imports of Application, Port implementations, or I/O.                                                  |
+| `domain/`            | Local Domain and pure Core mechanisms only. Bind approved cross-Context contracts outside Domain. Keep invariants and internal Domain Events free of Application, Ports and I/O.                                                                           |
 | `application/`       | Local Domain, required Ports, Core, necessary pure contracts, and registered public interfaces of other Contexts. Coordinate Commands, Queries, and Event Handlers. Prefer local type definitions to imports through the Context’s own public entry point. |
 | `application/ports/` | Express only consumer requirements, necessary domain types, and data contracts. Never depend on concrete implementations or import calling use cases.                                                                                                      |
 | `contracts/`         | Separate contracts as specified above. Pure contracts cannot export private use cases, technical implementations, or credentials. Publishers expose cross-Context integration events.                                                                      |

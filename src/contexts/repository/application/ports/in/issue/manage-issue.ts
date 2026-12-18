@@ -1,4 +1,4 @@
-import type { BlockSource } from '../../../../domain/commits/issue-source.ts'
+import type { BlockSource } from '../../../../domain/version-control/commits/issue-source.ts'
 import type {
   IssueChange,
   IssueCommentChange,

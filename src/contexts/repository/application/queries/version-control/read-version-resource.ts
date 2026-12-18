@@ -1,5 +1,5 @@
-import { compareCommits } from '../../../domain/commits/commit.ts'
-import { reachableVersionHistory } from '../../../domain/commits/version-insights.ts'
+import { compareCommits } from '../../../domain/version-control/commits/commit.ts'
+import { reachableVersionHistory } from '../../../domain/version-control/commits/version-insights.ts'
 import { readVersionControl } from './read-version-control.ts'
 import type {
   VersionScope,

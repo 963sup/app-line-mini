@@ -1,6 +1,6 @@
-import { resourceRefKey } from '../../../../core/resource/ref.ts'
-import type { ResourceRef } from '../../../../core/resource/ref.ts'
-import { parseResourceNumber } from '../../../../core/resource/location.ts'
+import { resourceRefKey } from '../../../../../core/resource/ref.ts'
+import type { ResourceRef } from '../../../../../core/resource/ref.ts'
+import { parseResourceNumber } from '../../../../../core/resource/location.ts'
 
 /** The repository scopes the identity. A link is never an access grant or an evidence record. */
 export type BlockReference = ResourceRef<string> & {

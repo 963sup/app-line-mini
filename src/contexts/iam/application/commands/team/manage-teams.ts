@@ -3,7 +3,7 @@ import type { TeamCommand } from '../../ports/in/team/manage-teams.ts'
 import { changeEnterpriseAffiliation } from '../../../domain/relationship/affiliation.ts'
 import { governedAccountKind } from '../../../domain/relationship/governance-namespace.ts'
 import { maintainsTeam } from '../../../domain/relationship/membership.ts'
-import { changeTeams } from '../../../domain/relationship/team.ts'
+import { changeTeams } from '../../../domain/team/team.ts'
 import type { TeamManagement, TeamStructure } from '../../ports/out/team/manage-teams.ts'
 
 export async function manageTeams(

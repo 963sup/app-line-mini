@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { workKinds } from '../../../domain/commits/work-steps.ts'
+import { workKinds } from '../../../domain/version-control/commits/work-steps.ts'
 import { resourceFieldSchema } from '../../../../../core/resource/input.ts'
 
 export const candidates = v.strictObject({

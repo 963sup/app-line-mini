@@ -6,7 +6,7 @@
 
 ## Directory responsibility overview
 
-Classification is not an import graph; see Domain Map, current architecture, and source contracts for direct dependencies, ownership, and transactions.
+Start with the [Domain file trees and consistency boundaries](ARCHITECTURE.md). Use the Domain Map and source contracts to verify dependencies and transactions.
 
 <a id="diagram-overview"></a>
 
@@ -21,7 +21,7 @@ flowchart LR
 
 Subpaths: [iam](iam/README.md#diagram-overview) · [project](project/README.md#diagram-overview) · [repository](repository/README.md#diagram-overview) · [resource](resource/README.md#diagram-overview).
 
-Account, Relationship, and Access are capabilities within IAM. Content refers to Repository modules for announcements and conversations. The following uses these names to distinguish module responsibilities. Cross-domain collaboration takes place through public contracts.
+Account, Relationship, and Access are capabilities within IAM. Repository owns announcements and source access. Resource.Intangible owns conversation evidence, confirmed items and digests. The following uses these names to distinguish module responsibilities. Cross-domain collaboration takes place through public contracts.
 
 <a id="領域文件閱讀索引"></a>
 

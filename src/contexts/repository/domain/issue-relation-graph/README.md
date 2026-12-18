@@ -14,7 +14,7 @@
 
 ### Trace callers
 
-Direct references: [ports/out/insights/read-insights.ts](../../application/ports/out/insights/read-insights.ts), [queries/insights/read-insights.ts](../../application/queries/insights/read-insights.ts).
+The [graph rule](../../../iam/domain/relationship/issue-hierarchy.ts) checks one relation kind against the transaction snapshot. [Persistence contract](../../contracts/persistence.ts) · [Write port](../../application/ports/out/issue-relation-graph/manage-issue-relations.ts). Read references: [ports/out/insights/read-insights.ts](../../application/ports/out/insights/read-insights.ts), [queries/insights/read-insights.ts](../../application/queries/insights/read-insights.ts).
 
 <a id="spec"></a>
 

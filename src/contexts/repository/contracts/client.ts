@@ -1,3 +1,9 @@
+import { isAssignedTo } from '../../iam/contracts/index.ts'
+import { selectIssueView as selectAuthorizedIssues } from '../domain/issue/select-issue-view.ts'
+
+/** The source supplies authorized Issues. Assignment filters that set without granting access. */
+export const selectIssueView = selectAuthorizedIssues.bind(null, isAssignedTo)
+
 export {
   parseResourceNumber,
   repositoryPath,
@@ -13,7 +19,7 @@ export type { Milestone } from '../application/ports/out/milestone/read-mileston
 export type { StarredRepository } from '../application/ports/out/star/read-stars.ts'
 export type { WikiEdit } from '../application/ports/out/wiki/revise-wiki.ts'
 export { isIssueCloseReason, type CloseReason } from '../domain/issue/issue.ts'
-export { selectIssueView, type IssueView } from '../domain/issue/select-issue-view.ts'
+export type { IssueView } from '../domain/issue/select-issue-view.ts'
 export type { ActivityInput, ActivityLocation, ActivityResult } from './activity.ts'
 export type { LabelTarget } from '../domain/label/label.ts'
 export { repositoryAddress } from '../domain/location/address.ts'
@@ -34,8 +40,8 @@ export type {
   VersionView,
 } from '../application/ports/out/version-control/store.ts'
 
-export { historySteps } from '../domain/commits/history-steps.ts'
-export { hasBranchHead, type CommittedBranch } from '../domain/branches/branch.ts'
+export { historySteps } from '../domain/version-control/commits/history-steps.ts'
+export { hasBranchHead, type CommittedBranch } from '../domain/version-control/branches/branch.ts'
 export {
   draftLabelCopies,
   readBlockDocument,
@@ -43,28 +49,31 @@ export {
   isValidBlockReference as validReference,
   type BlockReference,
   type ContentBlock,
-} from '../domain/commits/blocks.ts'
+} from '../domain/version-control/commits/blocks.ts'
 export {
   dataFormats,
   isValidDataSource as validDataSource,
   type DataFormat,
-} from '../domain/commits/data-document.ts'
-export { compareCommits } from '../domain/commits/commit.ts'
+} from '../domain/version-control/commits/data-document.ts'
+export { compareCommits } from '../domain/version-control/commits/commit.ts'
 
-export { summarizeVersionHistory } from '../domain/commits/version-insights.ts'
+export { summarizeVersionHistory } from '../domain/version-control/commits/version-insights.ts'
 
 export {
   versionWindow,
   versionGraph,
   summarizeVersionPulse,
   reachableVersionHistory,
-} from '../domain/commits/version-insights.ts'
-export type { VersionWeek } from '../domain/commits/version-insights.ts'
+} from '../domain/version-control/commits/version-insights.ts'
+export type { VersionWeek } from '../domain/version-control/commits/version-insights.ts'
 
 export { trafficSections, type TrafficSection } from '../domain/traffic/traffic.ts'
-export { communityStandards, securityPolicies } from '../domain/commits/community-standards.ts'
+export {
+  communityStandards,
+  securityPolicies,
+} from '../domain/version-control/commits/community-standards.ts'
 
-export { commitParents } from '../domain/commits/commit.ts'
+export { commitParents } from '../domain/version-control/commits/commit.ts'
 
 export type { WorkflowCommand } from '../application/ports/out/actions/manual-workflow.ts'
 export { repositoryAutomations } from '../domain/actions/automations.ts'

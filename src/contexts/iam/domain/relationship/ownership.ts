@@ -1,5 +1,5 @@
 import { isAccountMember } from './membership.ts'
-import type { Team } from './team.ts'
+import type { Team } from '../team/team.ts'
 
 export type OwnershipFacts = { members: Array<string>; directOwners: Array<string> }
 
