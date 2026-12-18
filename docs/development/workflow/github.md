@@ -6,7 +6,7 @@ In Upstash Box, use the existing Git connection to fetch and push commits. Use a
 
 ## CI responsibilities
 
-[Verification](../../../.github/workflows/verification.yml) runs the existing regression suite. The dedicated [Oracle job](../../../.github/workflows/oracle-docs.yml) owns scheduled mutations. Deploy work manually from Vercel using the intended commit SHA. Only native menu input changes on work trigger automatic Rich Menu checks. Manual retries also require a difference from a confirmed publication. Production Rich Menu publication remains blocked pending replacement checks. Keep verification credentials separate from release credentials.
+[Verification](../../../.github/workflows/verification.yml) runs the existing regression suite. The dedicated [Oracle job](../../../.github/workflows/oracle-docs.yml) owns scheduled mutations. Deploy work manually from Vercel using the intended commit SHA. Native menu inputs, acceptance tests and workflow changes trigger Rich Menu verification on work. Run `pnpm check:rich-menu` with the pinned dependencies to render into `dist/line-native-menu` and test the artifacts and publication sequence without LINE credentials. Pushes only verify. An authorized production release requires a manual workflow dispatch with publish enabled, pending native changes, successful acceptance on that SHA and a matching Web deployment. Keep verification credentials separate from release credentials.
 
 <a id="操作規格"></a>
 

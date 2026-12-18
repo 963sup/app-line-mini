@@ -7,6 +7,14 @@ on:
       - 'src/infrastructure/integrations/line/messaging/rich-menu/**/*.ts'
       - 'src/infrastructure/integrations/line/messaging/rich-menu/**/*.json'
       - 'src/infrastructure/integrations/line/mini-app/url.ts'
+      - '.github/workflows/rich-menu.yml'
+      - 'tests/rich-menu-native.test.ts'
+      - 'scripts/line/rich-menu.ts'
+      - 'scripts/line/rich-menu-release-inputs.mjs'
+      - 'src/environments/line.ts'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'pnpm-workspace.yaml'
   workflow_dispatch:
     inputs:
       publish:
@@ -35,7 +43,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version-file: package.json
       - name: Detect unpublished native release inputs
         id: inputs
         env:
@@ -52,18 +60,17 @@ jobs:
             if [[ "$successful" == 1 ]]; then published="$sha"; break; fi
           done <<< "$history"
           node scripts/line/rich-menu-release-inputs.mjs "$BEFORE_SHA" "$GITHUB_SHA" "$published" >> "$GITHUB_OUTPUT"
-      - name: Block publication pending replacement acceptance checks
-        if: steps.inputs.outputs.changed == 'true'
-        run: |
-          echo "::error::Rich Menu acceptance checks are unavailable. Publication is blocked."
-          exit 1
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile
+      - name: Verify native artifacts and simulated publication
+        run: pnpm check:rich-menu
   publish:
     needs: render
     if: >-
       github.ref == 'refs/heads/work' &&
       needs.render.result == 'success' &&
       needs.render.outputs.changed == 'true' &&
-      (github.event_name == 'push' || inputs.publish == true)
+      github.event_name == 'workflow_dispatch' && inputs.publish == true
     runs-on: ubuntu-24.04
     environment: production
     # Allow four LINE deletion quota windows plus deployment and upload time.
@@ -77,11 +84,11 @@ jobs:
           ref: ${{ github.sha }}
       - uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version-file: package.json
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile
-      - name: Render native menus for production
-        run: pnpm line:rich-menu render-native
+      - name: Verify the exact artifacts to publish
+        run: pnpm check:rich-menu
       - name: Wait for matching Web deployment
         env:
           GH_TOKEN: ${{ github.token }}

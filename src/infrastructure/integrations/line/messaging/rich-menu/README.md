@@ -15,4 +15,4 @@ Failure midway may leave partial menus or no default. After resolving failure, r
 
 Editing interactions reside in [Rich Menu Feature](../../../../../app/features/rich-menu/); publication commands are wired through [LINE scripts](../../../../../../scripts/line/) and [GitHub Workflow](../../../../../../.github/workflows/rich-menu.yml). See [AGENTS.md](AGENTS.md) for publication sequence and cleanup boundaries.
 
-[Publication tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-publish.test.ts) · [Rendering tests (archived)](https://github.com/963sup/app-line-mini/tree/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-render)
+[Native acceptance](../../../../../../tests/rich-menu-native.test.ts) · [Publication tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-publish.test.ts) · [Rendering tests (archived)](https://github.com/963sup/app-line-mini/tree/368f21330423fd370741cde43e1a4a2e68f788e6/tests/rich-menu-render)

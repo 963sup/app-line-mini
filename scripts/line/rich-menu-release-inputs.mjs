@@ -21,6 +21,7 @@ export const richMenuVerificationPaths = Object.freeze([
   'src/infrastructure/integrations/line/messaging/client.server.ts',
   'src/infrastructure/integrations/line/messaging/config.server.ts',
   'scripts/line/rich-menu.ts',
+  'tests/rich-menu-native.test.ts',
   'package.json',
   'pnpm-lock.yaml',
   'pnpm-workspace.yaml',

@@ -28,6 +28,7 @@
     "firebase:exec": "bash src/infrastructure/integrations/firebase/emulators/run.sh exec",
     "format:write": "bash scripts/check/format.sh --write",
     "format:check": "bash scripts/check/format.sh --check",
+    "check:rich-menu": "node scripts/line/rich-menu.ts render-native && node --test tests/rich-menu-native.test.ts",
     "line:rich-menu": "node --env-file-if-exists=.env scripts/line/rich-menu.ts",
     "lint": "pnpm i18n:compile && pnpm lint:prepared",
     "lint:prepared": "oxlint --type-aware --deny-warnings .",
