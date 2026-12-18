@@ -2,8 +2,8 @@
 
 <a id="新工作階段的環境準備"></a>
 
-- **MUST** Use Upstash Box `base` for development. Check the Box list before connecting and pass the unique ID matching the name `base` to `box_id` (currently `sure-stork-10742`). If no unique match exists, stop writing and report the problem. Do not switch environments independently.
-- **MUST** Check the execution environment and pinned tool versions before running checks or verifying a commit. Reuse compatible dependencies and caches where possible. Install missing components in `base` without downgrading, skipping required checks, or using production data.
+- **MUST** Use the Upstash Box identified in the [Codex workspace instructions](codex.md#development-strategy-and-tooling). Confirm the specified ID in the Box list and pass it directly as `box_id`. If the ID is unavailable, stop writing and report the problem. Do not switch environments independently.
+- **MUST** Check the execution environment and pinned tool versions before running checks or verifying a commit. Reuse compatible dependencies and caches where possible. Install missing components in that Box without downgrading, skipping required checks, or using production data.
 
 In each new shell, run `source /workspace/home/activate` first, then enter `/workspace/home/app-line-mini`. Verify the remote, worktree, branch, and SHA. Preserve uncommitted changes. If `work` is clean and can fast-forward, sync it with `git pull --ff-only origin work`. Follow project declarations and the lockfile for tool versions and dependencies. Read-only inspection and documentation-only edits require no dependency reinstall.
 
