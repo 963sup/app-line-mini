@@ -36,7 +36,7 @@ When adding or modifying `allowBuilds` or `overrides` entries, document the rati
 
 Codex selects the smallest sufficient set of checks based on the task, Git diff (including untracked files, deletions, and renames), source Context, public contracts, and reverse and transitive dependencies. Identify the claims to verify and the affected scope first, then select from the independent entry points below. Do not build a local all-in-one runner or custom test selection engine.
 
-Use the [package scripts](../../../package.json) to confirm availability. Available checks include `pnpm typecheck`, `pnpm lint`, `pnpm check:contracts`, `pnpm check:api-docs`, `pnpm check:dependencies` and `pnpm build`. The automated test suites and CI regression gate are absent pending redesign. Report this gap explicitly. Dependency checks establish import boundaries. Contract checks validate Operation wiring and inventory references. Neither proves authorization, replay, atomicity or browser behavior. For each affected obligation, record observed results or the remaining gap.
+Use the [package scripts](../../../package.json) to confirm availability. Available checks include `pnpm typecheck`, `pnpm lint`, `pnpm check:contracts`, `pnpm check:api-docs`, `pnpm check:dependencies` and `pnpm build`. Run `pnpm test:e2e` for the [local session scenarios](../verification/playwright.md). The wider regression suite and CI gate remain absent. Dependency checks establish import boundaries. Contract checks validate Operation wiring and inventory references. Neither proves authorization, replay, atomicity or browser behavior. For each affected obligation, record observed results or the remaining gap.
 
 <a id="pr-生命週期與回歸門檻"></a>
 

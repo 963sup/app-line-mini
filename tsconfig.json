@@ -16,5 +16,5 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "mocks", "scripts", "vite.config.ts", "oxfmt.config.ts", "oxlint.config.ts"]
+  "include": ["playwright.config.ts", "tests/e2e", "src", "mocks", "scripts", "vite.config.ts", "oxfmt.config.ts", "oxlint.config.ts"]
 }

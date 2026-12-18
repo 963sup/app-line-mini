@@ -35,7 +35,8 @@
     "i18n:compile": "paraglide-js compile --project ./project.inlang",
     "analyze:knip": "pnpm i18n:compile && knip --no-progress",
     "analyze:duplication": "jscpd --fail-on-empty",
-    "check:dependencies": "depcruise --config .dependency-cruiser.mjs src"
+    "check:dependencies": "depcruise --config .dependency-cruiser.mjs src",
+    "test:e2e": "pnpm i18n:compile && pnpm firebase:exec \"pnpm dev:seed && pnpm exec playwright test\""
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
