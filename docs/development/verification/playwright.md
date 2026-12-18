@@ -18,8 +18,16 @@ The browser selects an identity through the [LIFF mock](../integrations/line/lif
 
 Use the screenshot under `test-results/` to inspect the second account. Failed cases retain a screenshot and trace. Keep traces local because they can contain synthetic session material. Inspect a failing trace with `pnpm exec playwright show-trace <trace.zip>`. A visible account proves no resource entitlement.
 
+## LINE private registration
+
+The [registration tests](../../../tests/e2e/line-registration.spec.ts) exercise the HTTP route and IAM through the same local stack. The adapter follows [LINE signature verification](https://developers.line.biz/en/docs/messaging-api/verify-webhook-signature/). Send bytes to preserve even malformed JSON. A signed empty event list succeeds. The application rejects modified bytes with 403 and signed malformed JSON with 400.
+
+A fresh scoped LINE subject sends three signed private messages (start, display name, username). The browser selects that subject through LIFF Mock. Check the registered display name and server session UID. Replay the final event with the same webhookEventId and redelivery flag, then sign in again from a fresh browser context. The account must retain both its name and UID. Inspect registered-account.png in the test output.
+
+Registration runs inline. The simulator rejects reuse of a consumed reply token, so a duplicate reply can log a warning while the event is acknowledged. This checks identity continuity only. It does not count outbound replies, prove that no orphan records exist, or exercise the asynchronous Worker.
+
 ## Next scenarios by risk
 
 1. **Repository access.** Create one private repository through its public use case. Give A membership and deny B. In separate browser contexts compare the same resource URL and API response. Revoke A, refresh, and check that neither cached content nor a direct request exposes the private title. Keep authorization in the owning use case.
-2. **LINE delivery.** Submit a signed synthetic event twice through the webhook and Worker. Check one business effect by rereading the resource. Reject an invalid signature before dispatch. Exercise event permutations below the browser layer.
+2. **LINE delivery.** Select a queued operation and submit a signed synthetic event twice through the webhook and Worker. Check one business effect by rereading the resource. Exercise event permutations below the browser layer.
 3. **Device acceptance.** Follow the [physical-device procedure](../integrations/line/README.md#真機開發) for real redirects, channel configuration and deep links. Chromium with a mobile viewport covers neither the LINE WebView nor real platform credentials.
