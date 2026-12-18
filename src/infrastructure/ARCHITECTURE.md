@@ -19,6 +19,12 @@ src/infrastructure/
 │   ├── telegram/
 │   ├── google-maps/
 │   ├── openai/
+│   │   ├── transport/    Authenticated HTTP and failure classification
+│   │   ├── responses/    Structured text and diagnostics
+│   │   ├── embeddings/   Vector requests and position checks
+│   │   ├── audio/        Transcription
+│   │   ├── files/        PDF and image requests
+│   │   └── usage/        Metering and settlement
 │   └── cwa/
 ├── messaging/
 │   ├── event-bus/
@@ -67,3 +73,7 @@ For a LINE notification, the source Context decides who receives it. The outbox 
 intent through a Firestore persistence adapter. After commit, a worker invokes the LINE
 integration, which uses the shared HTTP client. The worker records the delivery outcome
 before acknowledging the work. Bootstrap wires these dependencies.
+
+## OpenAI
+
+Bootstrap 只可匯入 [四個具名入口](integrations/openai/README.md)。transport 與 usage 保持私有。任務指令與候選採納規則不得進入供應商模組。

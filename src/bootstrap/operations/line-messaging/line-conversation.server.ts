@@ -1,7 +1,8 @@
+import { embed } from '../../../infrastructure/integrations/openai/embeddings/embeddings.server.ts'
+import { readDocument } from '../../../infrastructure/integrations/openai/files/documents.server.ts'
 import { assistantCheck } from '../../../adapters/out/integrations/assistant-check.server.ts'
-import { probeAssistant } from '../../../infrastructure/integrations/openai/assistant-check.server.ts'
-import { embed } from '../../../infrastructure/integrations/openai/embeddings.server.ts'
-import { mediaReader } from '../../../infrastructure/integrations/openai/conversation-media.server.ts'
+import { probeAssistant } from '../../../infrastructure/integrations/openai/responses/responses.server.ts'
+import { transcribeAudio } from '../../../infrastructure/integrations/openai/audio/transcription.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import { readPrivateLineDestination } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
@@ -187,7 +188,9 @@ function processLineConversationSources(
 ) {
   return processConversationSources(
     sources(destination, groupId, policyId, db),
-    conversationMedia(downloadConversationContent, mediaReader),
+    conversationMedia(downloadConversationContent, (kind, bytes, task) =>
+      kind === 'audio' ? transcribeAudio(bytes) : readDocument(kind, bytes, task),
+    ),
     budgetedProviders(conversationBudget(firestoreUnitOfWork(db), destination, groupId, policyId))
       .candidateProvider,
     randomUUID,

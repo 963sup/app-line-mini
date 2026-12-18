@@ -1,12 +1,12 @@
 # OpenAI Integration
 
-[Current architecture · External SDK packages](../../../../docs/development/architecture.md#外部-sdk-套件)
+Bootstrap injects four server capabilities. [Recognition adapters](../../../adapters/out/recognition/) supply task instructions and schemas. [Conversation adapters](../../../adapters/out/integrations/) map evidence and outcomes. Source use cases authorize each request and decide whether to adopt results.
 
-Bootstrap binds authorized use cases to named capabilities and supplies the Resource vector model to [embeddings](embeddings.server.ts). The provider verifies the returned model, dimensions and index order.
+- [Responses](responses/responses.server.ts) handles structured text and diagnostics. [Decoding](responses/responses.response.ts) rejects incomplete output, refusals and malformed JSON.
+- [Documents](files/documents.server.ts) sends PDF or image input through Responses. This module does not upload persistent files.
+- [Embeddings](embeddings/embeddings.server.ts) validates the supplied model, 512 finite coordinates and unique input positions before restoring input order.
+- [Audio](audio/transcription.server.ts) sends multipart transcription requests. Unsupported media and missing credentials remain distinct.
 
-- [Transport](request.server.ts) authenticates one HTTP attempt with a deadline.
-- [Structured output](structured-output.server.ts) builds strict JSON formats and decodes completed responses. Refusals, missing text and malformed JSON cannot produce candidates.
-- [Conversation requests](structured-response.server.ts) apply [metering](conversation-cost.server.ts) when supplied. The [assistant check](assistant-check.server.ts) bounds the body before decoding it and accounts for usage independently of answer validity.
-- [Recognition](recognition/) and [media](conversation-media.server.ts) handle document and audio requests. [Outbound adapters](../../../adapters/out/integrations/) own summary and candidate prompts, evidence references, attachment policy and diagnostic outcomes. Bootstrap injects the technical capabilities. Only the source use case can adopt reviewed results.
+[Transport](transport/execute-request.server.ts) makes one authenticated attempt with a deadline. [Usage](usage/metered-execution.server.ts) reserves before sending when supplied. Unknown usage retains the hold. [Diagnostic usage](responses/responses.usage.ts) settles independently of output validity. Neither transport nor usage is a public entry point.
 
-[Scope rules](AGENTS.md) · [External tool tests (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/external-tools.test.ts) · [Conversation verification (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/line-conversation.test.ts)
+Run `node --test src/infrastructure/integrations/openai/*/*.test.ts` from the repository root. The tests intercept Fetch with synthetic inputs. They do not verify live credentials or provider availability.

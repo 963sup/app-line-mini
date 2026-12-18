@@ -1,4 +1,5 @@
-import { stepCandidateReader } from '../../../../infrastructure/integrations/openai/recognition/work-steps.server.ts'
+import { createStructuredResponse } from '../../../../infrastructure/integrations/openai/responses/responses.server.ts'
+import { stepCandidateReader } from '../../../../adapters/out/recognition/work-steps/work-steps.server.ts'
 import type * as v from 'valibot'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { suggestSteps } from '../../../../contexts/repository/contracts/application.ts'
@@ -16,6 +17,6 @@ export function suggestStepsForActor(
     actor.subject,
     input,
     firestoreVersionControl(adminFirestore(), scope),
-    stepCandidateReader(candidates),
+    stepCandidateReader(createStructuredResponse, candidates),
   )
 }

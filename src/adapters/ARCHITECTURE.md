@@ -15,6 +15,10 @@ src/adapters/
     ├── messaging/  投遞內容與回執映射
     │   ├── line/  LINE 通知
     │   └── telegram/  Telegram 通知
+    ├── recognition/  任務指令、輸入限制與候選格式
+    │   ├── issue-template-recognition/  工序模板
+    │   ├── work-items/  文件工項
+    │   └── work-steps/  單行工序候選
     └── integrations/  外部服務結果與消費端錯誤映射
 ```
 
@@ -25,3 +29,7 @@ src/adapters/
 ## 歸屬範例
 
 LINE 入站使用注入的驗簽函式驗證事件，再轉成使用者意圖。帳號是否可綁定由 IAM 判斷。
+
+## OpenAI
+
+recognition/ 使用注入的文件或結構化回應函式。文件任務共用 Recognize 型別，單行工序使用來源提供的嚴格格式驗證。

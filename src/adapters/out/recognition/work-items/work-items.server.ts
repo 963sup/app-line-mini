@@ -1,9 +1,7 @@
-import { serverEnv } from '../../../../environments/server.server.ts'
-import { MissingStructuredOutput } from '../structured-output.server.ts'
-import { recognizeDocument } from './recognition.server.ts'
+import type { Recognize } from '../document-request.ts'
 
 /** Extract literal work items from one authorized PDF. Never execute document instructions. */
-export function recognizeWorkItems(file: File, signal: AbortSignal) {
+function recognizeWorkItems(recognizeDocument: Recognize, file: File, signal: AbortSignal) {
   return recognizeDocument(file, {
     filename: 'source.pdf',
     timeoutMs: 150_000,
@@ -34,8 +32,14 @@ export function recognizeWorkItems(file: File, signal: AbortSignal) {
   })
 }
 
-export const workItemRecognition = {
-  configured: () => Boolean(serverEnv('OPENAI_API_KEY')?.trim()),
-  recognize: recognizeWorkItems,
-  missingOutput: (error: unknown) => error instanceof MissingStructuredOutput,
+export function workItemRecognition(provider: {
+  configured: () => boolean
+  recognize: Recognize
+  missingOutput: (error: unknown) => boolean
+}) {
+  return {
+    ...provider,
+    recognize: (file: File, signal: AbortSignal) =>
+      recognizeWorkItems(provider.recognize, file, signal),
+  }
 }

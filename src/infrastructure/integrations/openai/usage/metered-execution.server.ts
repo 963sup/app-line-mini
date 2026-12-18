@@ -1,9 +1,7 @@
-export type ReserveCost = (maximum: number) => Promise<(actual: number) => Promise<void>>
-export const outputLimit = 4096
+import type { ReserveCost } from './usage.types.ts'
+import { responseCost } from './calculate-cost.ts'
 
-export function responseCost(input: number, output: number) {
-  return Math.ceil((input * 2 + output * 8) / 5)
-}
+export const outputLimit = 4096
 
 /** Standard pricing in micro-USD. Unknown usage keeps the full hold. */
 export async function meteredResponse(

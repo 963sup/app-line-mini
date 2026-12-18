@@ -24,7 +24,7 @@ flowchart TD
 
 Use `query` to describe a capability, such as image input in the Responses API. Pass the corresponding document’s `url` when fetching documentation or OpenAPI specifications.
 
-Base documentation updates and implementation reviews on the server’s `POST /v1/responses` call and the selected `OPENAI_VISION_MODEL`. Confirm that the model supports the use case’s image or PDF inputs, the requested output format, and the response fields the server reads. Verify requests and parsing with isolated inputs. Use results from the target environment to confirm actual model capabilities and service permissions. See the [caller](../../../src/infrastructure/integrations/openai/recognition/recognition.server.ts).
+Base documentation updates and implementation reviews on the server’s `POST /v1/responses` call and the selected `OPENAI_VISION_MODEL`. Confirm that the model supports the use case’s image or PDF inputs, the requested output format, and the response fields the server reads. Verify requests and parsing with isolated inputs. Use results from the target environment to confirm actual model capabilities and service permissions. See the [caller](../../../src/infrastructure/integrations/openai/files/responses.request.server.ts).
 
 The server environment supplies `OPENAI_API_KEY` when the application calls the OpenAI API. Documentation queries and application calls use separate service endpoints.
 

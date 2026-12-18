@@ -114,8 +114,7 @@ export default {
   forbidden: [
     restrict('openai-public-entry-only', { path: modules, pathNot: openai }, openai, [
       openai +
-        '(?:assistant-check|conversation-(?:cost|media)|structured-response|embeddings)\\.server\\.ts$',
-      openai + 'recognition/(?:issue-template-recognition|work-items|work-steps)\\.server\\.ts$',
+        '(?:responses/responses|audio/transcription|embeddings/embeddings|files/documents)\\.server\\.ts$',
     ]),
     deny('openai-no-contexts', openai, contexts),
     deny('adapter-in-no-out', area('adapters/in'), area('adapters/out')),

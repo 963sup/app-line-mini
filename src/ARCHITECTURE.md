@@ -52,3 +52,7 @@ A → B 表示 A 可以匯入 B 指定的公開入口。權限不具傳遞性，
 
 用例在執行時會呼叫儲存實作，但原始碼只認識 Port。Bootstrap 同時認識用例與實作，
 因此替換 SDK 無須讓 Context 匯入 Infrastructure。
+
+## OpenAI
+
+[Bootstrap](bootstrap/ARCHITECTURE.md) 同時匯入出站辨識轉接器和 [OpenAI 公開入口](infrastructure/integrations/openai/README.md)。兩者不互相匯入。Routes 只呼叫已組裝的具名操作。

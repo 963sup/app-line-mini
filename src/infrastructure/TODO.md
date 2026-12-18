@@ -7,3 +7,7 @@
 - [ ] 建議保留 persistence/〈Context〉/firestore/，讓 persistence/firestore/ 只承載無業務語意的共用機制。同步目標樹與文字，避免兩套平行實作。
 
 **驗收方式**　每個來源 Port 只有一個實作位置。共用分頁不依賴 Repository 的資料模型。
+
+## OpenAI
+
+- [x] 拆分六個技術目錄並更新 openai-public-entry-only 依賴限制。

@@ -1,12 +1,5 @@
 import * as v from 'valibot'
-
-export function structuredText(name: string, schema: object) {
-  return { format: { type: 'json_schema', name, strict: true, schema } } as const
-}
-
-/** A completed response did not contain usable structured text. */
-export class MissingStructuredOutput extends Error {}
-
+import { MissingStructuredOutput } from '../transport/openai-error.ts'
 /** 僅接受已完成回應的文字內容；拒絕或未完成的輸出不能交給來源用例採用。 */
 export function parseStructuredOutput(body: unknown): unknown {
   const { output } = v.parse(
@@ -32,4 +25,10 @@ export function parseStructuredOutput(body: unknown): unknown {
   }
   if (!fragments.length) throw new MissingStructuredOutput('沒有模型辨識結果')
   return JSON.parse(fragments.join('\n'))
+}
+
+export function invalidStructuredOutput(error: unknown) {
+  return (
+    error instanceof MissingStructuredOutput || error instanceof SyntaxError || v.isValiError(error)
+  )
 }

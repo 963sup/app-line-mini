@@ -1,4 +1,5 @@
-import { recognizeIssueTemplate } from '../../../../infrastructure/integrations/openai/recognition/issue-template-recognition.server.ts'
+import { documentRecognition } from '../../../../infrastructure/integrations/openai/files/documents.server.ts'
+import { recognizeIssueTemplate } from '../../../../adapters/out/recognition/issue-template-recognition/issue-template-recognition.server.ts'
 import { previewIssueTemplate } from '../../../../contexts/repository/contracts/application.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { parseRecognizedTemplate } from '../../../../contexts/repository/contracts/operations/issue/issue-template.input.ts'
@@ -11,7 +12,7 @@ export async function recognizeIssueTemplateForActor(
   return previewIssueTemplate(
     actor.subject,
     expectedSubject,
-    () => recognizeIssueTemplate(file),
+    () => recognizeIssueTemplate(documentRecognition.recognize, file),
     parseRecognizedTemplate,
   )
 }

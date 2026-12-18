@@ -1,4 +1,5 @@
-import { workItemRecognition } from '../../../../infrastructure/integrations/openai/recognition/work-items.server.ts'
+import { documentRecognition } from '../../../../infrastructure/integrations/openai/files/documents.server.ts'
+import { workItemRecognition } from '../../../../adapters/out/recognition/work-items/work-items.server.ts'
 import { workItemExtraction } from '../../../../adapters/out/integrations/work-item-extraction.server.ts'
 import type * as v from 'valibot'
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
@@ -30,7 +31,7 @@ export async function extractWorkItemsForActor(
     resolve: async (source) => resolveStoredFile(subject, { repositoryId, ...source }),
     load: readObject,
     bytes: (response) => readBoundedBody(response, maxFileBytes),
-    ...workItemRecognition,
+    ...workItemRecognition(documentRecognition),
     schema: workItems,
     storageStatus,
   })

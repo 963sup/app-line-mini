@@ -19,3 +19,7 @@ src/bootstrap/
 ## 歸屬範例
 
 組裝寫入操作時注入 Unit of Work 與儲存 Port。用例傳遞不透明交易範圍，原生交易由 Infrastructure 管理。
+
+## OpenAI
+
+工項與模板用例注入 documentRecognition，單行工序注入 createStructuredResponse 與來源候選契約。LINE 對話分別注入文字、向量、文件和音訊能力。

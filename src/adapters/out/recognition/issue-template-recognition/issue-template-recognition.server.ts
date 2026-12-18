@@ -1,7 +1,7 @@
-import { recognizeDocument } from './recognition.server.ts'
+import type { Recognize } from '../document-request.ts'
 
 /** 以工序模板 schema 辨識上傳文件，由 Repository 契約驗證回傳的候選資料。 */
-export function recognizeIssueTemplate(file: File): Promise<unknown> {
+export function recognizeIssueTemplate(recognizeDocument: Recognize, file: File): Promise<unknown> {
   return recognizeDocument(file, {
     filename: 'issue-template.pdf',
     prompt:

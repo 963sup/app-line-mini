@@ -1,6 +1,7 @@
-import { serverEnv } from '../../../../environments/server.server.ts'
-import { parseStructuredOutput, structuredText } from '../structured-output.server.ts'
-import { requestOpenAI } from '../request.server.ts'
+import { visionModel } from '../transport/openai-config.server.ts'
+import { parseStructuredOutput } from '../responses/responses.response.ts'
+import { structuredText } from '../responses/responses.schema.ts'
+import { requestOpenAI } from '../transport/execute-request.server.ts'
 
 export async function recognizeDocument(
   image: File,
@@ -20,7 +21,7 @@ export async function recognizeDocument(
   const response = await requestOpenAI(
     'responses',
     {
-      model: serverEnv('OPENAI_VISION_MODEL')?.trim() || 'gpt-4.1-mini',
+      model: visionModel(),
       store: false,
       text: structuredText(options.name, options.schema),
       input: [
