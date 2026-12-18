@@ -1,0 +1,67 @@
+name: Verification
+on:
+  push:
+    branches: [work]
+  pull_request:
+    branches: [work]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 19 * * 6'
+permissions:
+  contents: read
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: package.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install pinned tools and frozen dependencies
+        run: |
+          bash scripts/dev/setup.sh --firebase
+          echo "$PWD/.data/dev/toolchain/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: Format changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "${BASE}^{commit}" 2>/dev/null; then BASE=$(git rev-parse --verify --quiet HEAD^ || git hash-object -w -t tree /dev/null); fi
+          VERIFY_FORMAT_BASE="$BASE" pnpm format:check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm check:contracts
+      - run: pnpm check:api-docs
+      - run: pnpm check:dependencies
+      - run: pnpm exec tsc -p tests/properties
+      - run: pnpm exec vitest run --config tests/properties/vitest.config.ts
+      - run: pnpm exec playwright install --with-deps chromium --only-shell
+      - run: pnpm test:e2e
+      - name: Mutation analysis
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          set -o pipefail
+          pnpm exec oracle-gaps --package . --config tests/properties/vitest.config.ts --source src/contexts/repository/domain/repository/grants.ts,src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts --contexts 1 --seed 42 |& tee mutation.log
+          grep -q 'baseline all 1 oracle file pass' mutation.log
+          grep -q 'done completed,' mutation.log
+      - uses: actions/upload-artifact@v4
+        if: failure() && github.event_name != 'pull_request'
+        with:
+          name: isolated-e2e-${{ github.run_id }}
+          retention-days: 2
+          if-no-files-found: ignore
+          path: |
+            test-results/e2e.xml
+            test-results/**/trace.zip
+            test-results/**/test-failed-*.png
+            test-results/**/error-context.md
