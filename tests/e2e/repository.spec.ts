@@ -57,6 +57,17 @@ test('private repository access follows the active grant', async ({
     expect((await api(b, list)).body.repositories).toContainEqual(expect.objectContaining({ name }))
     expect((await api(b, issues)).body.issues).toMatchObject([{ title }])
     await c.goto('about:blank')
+    const assign = { assigneeId: uid, expectedVersion: 3 }
+    expect(await api(a, issue, assign, 'PATCH')).toMatchObject({
+      code: 200,
+      body: { issue: { assigneeId: uid } },
+    })
+    expect((await api(a, issue, assign, 'PATCH')).code).toBe(409)
+    await b.goto('/notifications')
+    const notice = b.getByRole('checkbox', { name: new RegExp(title) })
+    await expect(notice).toHaveCount(1)
+    await b.reload()
+    await expect(notice).toBeVisible()
     const heading = b.getByRole('heading', { name, exact: true })
     await b.goto(path)
     await expect(heading).toBeVisible()
@@ -87,6 +98,11 @@ test('private repository access follows the active grant', async ({
     await b.reload()
     await expect(b.getByRole('alert').filter({ hasText: 'forbidden' })).toBeVisible()
     await denied(b)
+    await b.goto('/notifications')
+    await expect(b.getByRole('heading', { name: 'Notifications', exact: true })).toBeVisible()
+    await expect(b.getByText('No notifications match the criteria.', { exact: true })).toBeVisible()
+    await expect(notice).toHaveCount(0)
+    await expect(b.getByText(title, { exact: false })).toHaveCount(0)
 
     await b.close()
     const fresh = await browser.newPage()
