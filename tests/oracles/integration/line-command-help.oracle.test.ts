@@ -82,10 +82,13 @@ oracleProperty<(typeof cases)[number], unknown>({
     }
     try {
       const batch = selectEvents({ destination: 'bot', events: [event] }, [privateCommandHelp()])
-      const replies: string[] = batch?.jobs.map((job) =>
+      const replies: Array<string> = batch?.jobs.map((job) =>
         job.inlineReply &&
         job.message?.type === 'text' &&
         job.message.text.includes('我的群組') &&
+        ['簽到', '簽退', '休息', '移動', '請假', '補卡', '出勤'].every(
+          (keyword) => job.message?.type === 'text' && job.message.text.includes(keyword),
+        ) &&
         job.message.text.includes('我的筆記')
           ? 'user'
           : 'invalid',
@@ -95,6 +98,8 @@ oracleProperty<(typeof cases)[number], unknown>({
         if (help !== undefined)
           replies.push(
             help.includes('簽到') &&
+              help.includes('請假') &&
+              help.includes('本人出勤紀錄') &&
               help.includes('群組摘要') &&
               help.includes('查詢群組 ID') &&
               !help.includes('筆記')

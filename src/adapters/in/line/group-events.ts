@@ -90,6 +90,8 @@ export function handleSignedGroupIntents(
   ports: {
     identify: (userId: string, groupId: string, timestamp: number) => Promise<boolean>
     leave: (groupId: string, timestamp: number) => Promise<void>
+    leaveUrl: string
+    historyUrl: string
     recording: (
       message: LineGroupMessage & { userId: string },
       enabled: boolean,
@@ -121,6 +123,22 @@ export function handleSignedGroupIntents(
       const help = groupCommandHelp(message.text, message.addressedToBot)
       if (help) return ports.reply(message.replyToken, help, 'group-command-help')
       const { text, userId, destination, timestamp, replyToken } = message
+      if (message.addressedToBot && text === '出勤') {
+        return ports.reply(
+          replyToken,
+          '請登入 MINI App 查看本人出勤紀錄。\n' + ports.historyUrl,
+          'attendance-history',
+        )
+      }
+      // Never echo leave details or forward a leave request to natural-language Q&A.
+      if (message.addressedToBot && text.startsWith('請假')) {
+        return ports.reply(
+          replyToken,
+          '請在 MINI App 選擇組織儲存庫，填寫請假時段及原因後送審。請勿在群組填寫個人資料。\n' +
+            ports.leaveUrl,
+          'leave-application',
+        )
+      }
       if (message.addressedToBot && isRecordingCommand(text)) {
         if (!userId || !Number.isSafeInteger(timestamp)) return
         await ports.verify(destination)

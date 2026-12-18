@@ -1,4 +1,4 @@
-import { miniAppUrl } from '../../mini-app/url.ts'
+import { miniAppUrl, participationPath } from '../../mini-app/url.ts'
 import { isValidMenuAlias, richMenuSwitch } from '../actions/rich-menu-switch.ts'
 import type { messagingApi } from '@line/bot-sdk'
 
@@ -137,11 +137,11 @@ export function workspaceMenuPages(appUrl = miniAppUrl()): Array<Page> {
       alias: 'daily',
       title: '日常',
       items: [
-        ['簽到', 'checkin', '/quick/participation?action=check-in'],
-        ['移動', 'movement', '/quick/participation?action=movement'],
-        ['簽退', 'checkout', '/quick/participation?action=check-out'],
+        ['簽到', 'checkin', participationPath('check-in')],
+        ['移動', 'movement', participationPath('movement')],
+        ['簽退', 'checkout', participationPath('check-out')],
         ['待辦', 'tasks', '/tasks'],
-        ['休息', 'break', '/quick/participation?action=break'],
+        ['休息', 'break', participationPath('break')],
         ['通報', 'issues', '/quick/report'],
       ],
     },
@@ -149,10 +149,10 @@ export function workspaceMenuPages(appUrl = miniAppUrl()): Array<Page> {
       alias: 'requests',
       title: '服務',
       items: [
-        ['請假', 'leave', '/quick/participation?action=leave'],
+        ['請假', 'leave', participationPath('leave')],
         ['公告', 'announcement', '/feed'],
-        ['審批', 'approval', '/quick/participation?action=review'],
-        ['補卡', 'correction', '/quick/participation?action=correction'],
+        ['審批', 'approval', participationPath('review')],
+        ['補卡', 'correction', participationPath('correction')],
         ['費用', 'expense', '/finance/applications'],
         ['資料', 'profile', '/profile'],
       ],

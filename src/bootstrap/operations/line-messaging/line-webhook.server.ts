@@ -1,3 +1,4 @@
+import { privateAttendanceEntries } from '../../../adapters/in/line/attendance.ts'
 import { privateCommandHelp } from '../../../adapters/in/line/command-help.ts'
 import { handlePersonal } from './personal.server.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
@@ -14,6 +15,7 @@ import {
 import { handleTrial } from './line-review.server.ts'
 import { acceptLineBatch } from '../../../infrastructure/integrations/line/messaging/events/accept-batch.server.ts'
 import type { ChatEntry } from '../../../infrastructure/integrations/line/messaging/events/events.ts'
+import { participationUrl } from '../../../infrastructure/integrations/line/mini-app/url.ts'
 import { nativeMenus } from '../../../infrastructure/integrations/line/messaging/rich-menu/grid.ts'
 import {
   deliverConversationResponse,
@@ -63,6 +65,7 @@ export async function handleLineWebhook(request: Request) {
   const reserved = reservedMenuReplies(nativeMenus('https://miniapp.line.me'))
   const entries: Array<ChatEntry> = [
     privateCommandHelp(),
+    ...privateAttendanceEntries(participationUrl),
     notificationSettings(),
     ...lineAccountRegistration(),
     ...reserved.entries,
@@ -93,6 +96,8 @@ export async function handleLineWebhook(request: Request) {
           handleTrial(payload, (token, text) => replyText(token, text, 'review-trial')),
         group: (payload) =>
           handleSignedGroupIntents(payload, {
+            leaveUrl: participationUrl('leave'),
+            historyUrl: participationUrl('history'),
             recording: setGroupRecording,
             verify: verifyRuntimeBotDestination,
             preference: setLineNotification,

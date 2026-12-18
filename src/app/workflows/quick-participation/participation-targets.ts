@@ -8,6 +8,7 @@ export type QuickParticipationIntent =
   | 'leave'
   | 'correction'
   | 'review'
+  | 'history'
 export type Candidate = {
   ownerId: string
   repositoryId: string

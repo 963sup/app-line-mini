@@ -15,6 +15,7 @@ const intents = [
   'leave',
   'correction',
   'review',
+  'history',
 ] as const
 export const Route = createFileRoute('/_mini-app/quick/participation')({
   validateSearch: (raw): { action?: QuickParticipationIntent } => ({
@@ -60,6 +61,7 @@ function ParticipationPage({
     leave: m.human_leave,
     correction: m.human_correction,
     review: m.approvals,
+    history: m.my_activity_records,
   }
   return (
     <section className="grid gap-4">

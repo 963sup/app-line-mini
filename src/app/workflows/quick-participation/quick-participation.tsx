@@ -4,6 +4,7 @@ import { Button } from '@/shadcn/components/ui/button'
 import { failureText } from '../../feedback/failure-text'
 import {
   RepositoryCheckInButtons,
+  SessionList,
   useOwnParticipation,
   useParticipationDiscovery,
 } from '../../features/repository/actions'
@@ -23,7 +24,7 @@ export function QuickParticipation(props: Props) {
   return target ? (
     <>
       <Operation {...props} target={target} />
-      {props.intent === 'review' && (
+      {(props.intent === 'review' || props.intent === 'history') && (
         <Button variant="outline" onClick={() => choose(undefined)}>
           {m.select_repository()}
         </Button>
@@ -137,7 +138,7 @@ function HumanOperation({
   onConfirmed,
 }: {
   subject: string
-  intent: 'movement' | 'break' | 'leave' | 'correction'
+  intent: 'history' | 'movement' | 'break' | 'leave' | 'correction'
   target: Target
   onConfirmed: () => void
 }) {
@@ -158,13 +159,16 @@ function HumanOperation({
     data.ownerGeneration !== target.ownerGeneration
   )
     return <p role="alert">{m.human_denied()}</p>
+  const sessions = data.sessions.filter((row) => row.subject === subject)
+  if (intent === 'history')
+    return <SessionList data={{ sessions, canManage: false }} subject={subject} />
   return (
     <HumanPanel
       subject={subject}
       ownerId={target.ownerId}
       repositoryId={target.repositoryId}
       generation={target.ownerGeneration}
-      sessions={data.sessions.filter((row) => row.subject === subject)}
+      sessions={sessions}
       intent={intent}
       onConfirmed={onConfirmed}
     />
