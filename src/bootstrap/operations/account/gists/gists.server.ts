@@ -2,7 +2,7 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { randomUUID } from 'node:crypto'
 import { manageGists } from '../../../../contexts/iam/contracts/application.ts'
 import type { GistCommand } from '../../../../contexts/iam/contracts/operations/gists/gists.input.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreGistLibrary } from '../../../../infrastructure/persistence/iam/firestore/gists.server.ts'
 
 /** 以已驗證的帳戶及交易 Adapter 執行 Gist 操作。 */

@@ -17,7 +17,7 @@ import {
 import {
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../../infrastructure/index.server.ts'
+} from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
   accountUserExists,
   joinInvitedAccount,

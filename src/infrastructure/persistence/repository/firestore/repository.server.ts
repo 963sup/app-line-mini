@@ -14,7 +14,7 @@ import {
 } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { storeHistory } from './version-bodies.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type {
   AccountOwnershipFacts,
   RepositoryRole,

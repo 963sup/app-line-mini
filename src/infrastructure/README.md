@@ -25,7 +25,7 @@ Provides cross-Context technical mechanisms and external Adapters. Contexts own 
 
 ## Firestore Public Entry Points
 
-[Server](index.server.ts) provides Firestore, Scope, and Unit of Work; native transactions are opened only by the [Executor](integrations/firebase-admin/firestore/unit-of-work.server.ts). App directly uses [Firebase Web Named Modules](integrations/firebase/client/firestore/). [Personal Achievements](../app/features/account/achievement/achievements.tsx) subscribe to personal collections; [Access Signals](../app/features/account/directory/account-access-signal.ts) only trigger reauthorization; [Repository Views](../../docs/design/repository/reactive-views/README.md) reread through named operations. Auth, read-only snapshots, and Workers are loaded on demand.
+Bootstrap imports [adminFirestore](integrations/firebase-admin/firestore/firestore.server.ts) and [Unit of Work and snapshots](integrations/firebase-admin/firestore/unit-of-work.server.ts) directly; native transactions are opened only by the [Executor](integrations/firebase-admin/firestore/native-transaction.server.ts). App directly uses [Firebase Web Named Modules](integrations/firebase/client/firestore/). [Personal Achievements](../app/features/account/achievement/achievements.tsx) subscribe to personal collections; [Access Signals](../app/features/account/directory/account-access-signal.ts) only trigger reauthorization; [Repository Views](../../docs/design/repository/reactive-views/README.md) reread through named operations. Auth, read-only snapshots, and Workers are loaded on demand.
 
 <a id="職責矩陣"></a>
 
@@ -44,6 +44,31 @@ Reliable work must persist recoverable state; named schedules handle time baseli
 
 <a id="靜態依賴"></a>
 
+<a id="infrastructure-standard"></a>
+
+## Infrastructure standard
+
+Start with the observable effect and its authorized owner. Trace the Context and public Port before choosing the implementation. Inside the Context, preserve aggregate identity, value units, legal transitions, invariants and the original atomic commit. Use the smallest existing mechanism that preserves success, rejection, replay and unknown outcomes. Add an abstraction only for a demonstrated second responsibility or real consumer.
+
+| Owner | Allowed technical work | Required counterexample when affected |
+| --- | --- | --- |
+| HTTP | Bounded request or response, cancellation, neutral Core primitives | Redirect, over-limit body or timeout causes no hidden retry |
+| Execution | Injected jobs, waits, cancellation and draining | Stop during a poll does not start another poll |
+| Integrations | One provider's protocol, SDK, environment, HTTP, Core and shared delivery mechanics | Refusal, invalid input or unknown acceptance never authorizes a business write |
+| Persistence | Source record mapping, current transaction scope, native database, Core, public contracts and configuration | Lost precondition or replay cannot leave a partial write |
+| Messaging | Delivery identity, leases and acknowledgment with native storage and public contracts | Late acknowledgment after reassignment fails |
+| Runtime imports | Use named definitions directly without aggregate entry files | Browser cannot reach credentials or server modules |
+
+Persistence and messaging use only the Firebase Admin Firestore subtree for native storage. Execution uses runtime primitives and injected jobs, with no direct source-module imports.
+
+**Compatibility inventory.** The configuration lists the exact edges. Firebase Admin reads only the Firebase emulator address helper. LINE message composition reads existing IAM and Resource public contracts. LINE inbox and outbox use event and delivery codecs, and notification sessions use the session type. Provider and storage maintainers remove each exception when that mapping moves to a consumer adapter or a neutral shared contract. Do not expand an exception to a directory. Graph checks restrict paths, not additional symbols on the same path. Review symbols and semantics separately.
+
+### Select evidence by risk
+
+- For changed external APIs, check Context7 against the installed version and compare current official docs. Record version mismatch and verify the installed declarations. [TanStack Oracles](../../docs/development/workflow/codex.md#tanstack-oracles) probes behavior against approved laws. It does not supply product policy or SDK documentation.
+- For unclear dependencies use [Graphify](../../docs/development/tooling/graphify.md) to locate candidates. Confirm actual imports with the dependency graph and production callers. For symbols use [native TypeScript](../../docs/development/tooling/typescript-native-lsp.md) definitions, references and diagnostics. Use language service edits for renames and a version-compatible AST and checker for structural changes. Use the pinned compiler through pnpm typecheck. Watch mode gives feedback during iteration.
+- Run pnpm check:dependencies for boundary changes. Verify contracts and types when affected. For behavior changes probe the actual entry in isolation with synthetic data and deliberately wrong observations. Use the existing Oracle campaign for maintained laws. Run Playwright for affected browser journeys, including rejection and reread. Capture screenshots for visible outcomes. A fixture cannot prove live provider delivery.
+
 ## Static Dependencies
 
 Verify against the [Cross-boundary Dependency Matrix](../../docs/development/architecture.md#跨邊界依賴矩陣), `AGENTS.md`, and [Architecture Check Guide](../../docs/development/verification/ast.md). Trace from data owners' public Ports to Persistence Adapters and Bootstrap wiring. Platform consumers locate named entry points through the [Integration Capability Matrix](integrations/README.md#能力矩陣).
@@ -53,6 +78,22 @@ Do not create huge generic Adapters, Repository Base Classes, DI Containers, or 
 <a id="唯一判定原則"></a>
 
 ## Single Decision Principle
+
+<a id="outbound-provider-boundary"></a>
+
+### Outbound provider boundary
+
+| Decision | Single owner | Example |
+| --- | --- | --- |
+| Who may act, on which evidence, at what budget and when to commit | Source Context | Reject stale binding, reserve daily spend, accept a candidate |
+| How authorized business data becomes a task and how the result satisfies the consumer Port | adapters/out/integrations | Task instructions, business schema, candidate mapping, safe Port failure |
+| How a provider encodes, executes and reports the task | infrastructure/integrations | Authentication, wire schema, deadlines, refusal, incomplete response, token usage and pricing |
+| Which implementation is supplied | Bootstrap | Inject the named provider function into the outbound adapter |
+
+When a provider changes, wire changes stay with Infrastructure. When the consumer changes its vocabulary, mapping changes stay with the outbound adapter. Only the source use case can authorize or adopt an outcome. A valid provider envelope can contain an invalid business result. Validate each at its own boundary. Never implement the same Port translation twice.
+
+This table concerns outbound external services. Persistence, native transactions, reliable delivery and incoming events retain their own rules below. Existing mixed implementations are migration work, not templates for new code.
+
 
 Determine placement by primary responsibility and ownership, not by SDK, filename, or caller. First exclude source business rules (Context), shared business protocols (Core), composition (Bootstrap), and transport entry points (Routes), then use the table below.
 
@@ -125,7 +166,7 @@ According to [Acceptance Cases](#spec-驗收案例), verify parsing, failure, an
 - Browser capability → Firebase Web named modules: Subscribe; Bootstrap → Firebase Admin named entry: Compose; Firebase Admin named entry → runFirestoreTransaction: Execute.
 - Firebase Web named modules → Firestore: Listen; runFirestoreTransaction → Firestore: Transaction.
 
-[Server Entry Point](index.server.ts) · [Transaction Executor](integrations/firebase-admin/firestore/unit-of-work.server.ts) · [Browser Modules](integrations/firebase/client/firestore/)
+[Firestore handle](integrations/firebase-admin/firestore/firestore.server.ts) · [Transaction Executor](integrations/firebase-admin/firestore/native-transaction.server.ts) · [Browser Modules](integrations/firebase/client/firestore/)
 
 [Cross-layer Dependencies](../../docs/development/architecture.md) · [Design Trade-offs](#spec-設計決策)
 
@@ -164,7 +205,7 @@ Select applicable entry points using the [Acceptance Guide](../../docs/developme
 
 ### Extended Verification
 
-- When the [Transaction Executor](integrations/firebase-admin/firestore/unit-of-work.server.ts) throws after enqueueing partial writes, rereads outside the transaction must match original values and existence record by record. Retries must not reuse the prior scope. See [Concurrency and Rollback (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/firebase-transaction-boundary.test.ts).
+- When the [Transaction Executor](integrations/firebase-admin/firestore/native-transaction.server.ts) throws after enqueueing partial writes, rereads outside the transaction must match original values and existence record by record. Retries must not reuse the prior scope. See [Concurrency and Rollback (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/firebase-transaction-boundary.test.ts).
 - The [Inbox](persistence/repository/firestore/inbox.server.ts) paginates by fixed time but still filters according to current authorization. See [Inbox Acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/notification-inbox.test.ts).
 - Failed [Event Delivery](messaging/README.md) retains pending work, and diagnostics must not leak exception contents. See [Achievement Retries (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/issue-achievement.test.ts).
 - [Polling](#architecture-輪詢生命週期) interrupts idle waiting when stopped; work failures must propagate. See [Worker (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/worker.test.ts).

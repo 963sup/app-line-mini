@@ -2,7 +2,7 @@ import { matchesRequiredSubject } from '../../../../core/authorization/expected-
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { readLocation } from '../../../../contexts/repository/contracts/application.ts'
 import type { LocationRequest } from '../../../../contexts/repository/contracts/operations/location/read-location.contract.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreRepositories } from '../../../dependencies/repository/firestore/repository.server.ts'
 import { forecast } from '../../../../infrastructure/integrations/cwa/forecast.server.ts'
 import {

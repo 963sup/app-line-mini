@@ -1,4 +1,4 @@
-import type { ConversationEvent } from '../../../contexts/repository/contracts/index.ts'
+import type { ConversationEvent } from '../../../contexts/resource/contracts/index.ts'
 import { isInputRecord } from '../../../core/operation/record.ts'
 import type { WebhookBatch } from './payload.ts'
 

@@ -1,6 +1,6 @@
 import * as m from '@/app/i18n/generated/messages.js'
 import { useQuery } from '@tanstack/react-query'
-import type { CandidateFields, ConversationItem } from '@/contexts/repository/contracts/client'
+import type { CandidateFields, ConversationItem } from '@/contexts/resource/contracts/client'
 import { conversationToolsKey } from '../query-keys'
 
 export type Row = {

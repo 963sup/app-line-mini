@@ -19,7 +19,7 @@ import {
 import { searchPublicProfiles } from '../../../infrastructure/persistence/iam/firestore/follow.server.ts'
 import { awardIssueBadgeOnce } from '../../../infrastructure/persistence/iam/firestore/achievement.server.ts'
 import type { IssueClosed } from '../../../contexts/repository/contracts/index.ts'
-import { adminFirestore } from '../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 
 export { accountUserExists, publishAccountAccessChange }

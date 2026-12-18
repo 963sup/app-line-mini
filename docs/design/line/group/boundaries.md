@@ -33,7 +33,7 @@ flowchart TD
 
 [Group interaction transaction](interaction.md) · [Source policy](message-policy.md) · [Conversation transaction](../conversation/architecture.md) · [Repository notifications](../../../../src/contexts/repository/CONTEXT.md). Group notifications and conversational direct-message summaries retain separate contracts.
 
-**Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/repository/application/commands/conversation/prepare-conversation-operation.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
+**Wired to-do handover.** When a policy reviewer [confirms a to-do candidate](../../../../src/contexts/resource/application/commands/intangible/conversation/prepare-conversation-operation.ts), Conversation checks version and evidence and calls a named Project operation via [Bootstrap](../../../../src/bootstrap/operations/line-messaging/conversation-tools.server.ts). Project decides task adoption in the same transaction as conversation confirmation. New types require approval of both contracts.
 
 <a id="八項公理的適用方式"></a>
 
@@ -100,7 +100,7 @@ Based on [source and redelivery acceptance (archived)](https://github.com/963sup
 
 ### D — Candidate decisions (P0)
 
-Based on [review function](../../../../src/contexts/repository/domain/conversation/review-candidates.ts). Fix one candidate and vary policy, revision and evidence independently.
+Based on [review function](../../../../src/contexts/resource/domain/intangible/conversation/review-candidates.ts). Fix one candidate and vary policy, revision and evidence independently.
 
 - D01 If policy, version, evidence and permission remain valid, redelivery of the same terminal decision succeeds without a second write.
 - D02 If the same qualified reviewer concurrently confirms and rejects the same to-do candidate version, at most one terminal state succeeds and the other conflicts. Reread candidate and Project task; redelivery after confirmation retains only one task, whereas rejection first creates no task. Non-designated policy reviewers cannot alter the decision.
@@ -114,7 +114,7 @@ Based on [review function](../../../../src/contexts/repository/domain/conversati
 
 ### G — Digests and delivery (P1)
 
-Based on [digest selection](../../../../src/contexts/repository/domain/daily-digest/digest-items.ts) and [policy and delivery contract](../conversation/architecture.md).
+Based on [digest selection](../../../../src/contexts/resource/domain/intangible/daily-digest/digest-items.ts) and [policy and delivery contract](../conversation/architecture.md).
 
 - G01 Identify scheduled work by policy ID and UTC slot, advancing the cursor atomically. Subscription version separately checks eligibility; a version change must not recreate work for the same slot.
 - G02 Cancellation, revocation or lease loss visible at pre-delivery checks blocks unsent work.

@@ -1,5 +1,5 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreInvitations } from '../../../dependencies/iam/firestore/invitations.server.ts'
 import type {
   InvitationCommand,

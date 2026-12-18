@@ -1,6 +1,6 @@
 import { loadHistory, storeHistory } from './version-bodies.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   CollaborationEvent,

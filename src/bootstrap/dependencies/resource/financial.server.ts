@@ -17,7 +17,7 @@ import {
   firestorePoints,
   listPointWallets,
 } from '../../../infrastructure/persistence/resource/firestore/points.server.ts'
-import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
   accountPublicProfileLabels,
   accountUserExists,

@@ -3,10 +3,10 @@ import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
-  ConfirmedToolLocation,
   RestrictedAnnouncement,
   RestrictedAnnouncementStore,
 } from '../../../../contexts/repository/contracts/persistence.ts'
+import type { ConfirmedToolLocation } from '../../../../contexts/resource/contracts/persistence.ts'
 
 export function restrictedAnnouncementStore(
   attempt: TransactionScope,

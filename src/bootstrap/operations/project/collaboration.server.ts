@@ -5,7 +5,7 @@ import { projectDeadlineSource } from '../../../infrastructure/persistence/proje
 import { readResourceOwnerAccess } from '../iam/resource-owner-access.server.ts'
 import { readVisibleIssueSource } from '../repository/collaboration.server.ts'
 import { firestoreProjects } from '../../dependencies/project/firestore/project.server.ts'
-import { adminFirestore } from '../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 
 export function readProjectList(
   ownerId: string,

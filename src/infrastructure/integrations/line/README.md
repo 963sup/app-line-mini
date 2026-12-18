@@ -112,7 +112,7 @@ Create · Pure construction using SDK subtypes, preserve discriminator → Compo
 
 For extensions, first confirm owner, official operation, runtime, and cases. Action changes update the container table and test required fields, out-of-bounds, and legal combinations; events test source/mode, missing fields, and retries; transports test rejection and partial failure. Update the matrix and production entry-point evidence.
 
-`index.ts` is limited to pure representation; credentials, Node clients, notifications, and work storage are limited to `.server.ts`. LIFF is lazy-loaded, Login depends on authentication, and Messaging uses client/config or pure objects. Integration does not reverse-import consumers. Prefer existing SDK types, HTTP, OAuth, and retry behavior; do not build global registries, base classes, or generic Message DSLs.
+[Mini App URLs](mini-app/url.ts) are pure; credentials, Node clients, notifications, and work storage are limited to `.server.ts`. LIFF is lazy-loaded, Login depends on authentication, and Messaging uses client/config or pure objects. Integration does not reverse-import consumers. Prefer existing SDK types, HTTP, OAuth, and retry behavior; do not build global registries, base classes, or generic Message DSLs.
 
 <a id="目錄責任與執行環境"></a>
 
@@ -120,7 +120,6 @@ For extensions, first confirm owner, official operation, runtime, and cases. Act
 
 | Location                                                                                               | Runtime and Actual Responsibilities                                                                                                                                                               |
 | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`index.ts`](index.ts)                                                                                 | Shared browser/server entry point, exporting URL, sharing, messaging, session mapping, and chat TXT parsing adapters; import SDK initialization and server clients directly.                      |
 | [`config/`](config/)                                                                                   | Server reads environment variables. LINE HTTP client defaults to official endpoints; tests may enable a restricted loopback simulator.                                                            |
 | [`authentication/`](authentication/)                                                                   | Server provides shared ID Token verification, calling LINE Login API through shared HTTP entry point.                                                                                             |
 | [LINE Login](login/)                                                                                   | Login owns Channel configuration and UserInfo.                                                                                                                                                    |

@@ -2,6 +2,7 @@
 import { parse } from 'valibot'
 import { withPrincipal } from '../../../../../bootstrap/index.server.ts'
 import {
+  checkConversationAssistant,
   conversationReviewInbox,
   conversationSettings,
   conversationTools,
@@ -11,7 +12,7 @@ import {
 import {
   assistantScope,
   conversationInput,
-} from '../../../../../contexts/repository/contracts/operations/conversation.input.ts'
+} from '../../../../../contexts/resource/contracts/operations/conversation.input.ts'
 import { manageGroupBindingContract } from '../../../../../contexts/iam/contracts/operations/ownership/manage-group-binding.contract.ts'
 import { manageGroupBindingForActor } from '../../../../../bootstrap/operations/account/index.server.ts'
 import { lineBindingInput } from '../../../../../contexts/iam/contracts/operations/group-binding.input.ts'
@@ -31,6 +32,8 @@ export function groupNotificationSettings({ request }: { request: Request }) {
           command.expectedSubject !== subject
         )
           return { status: 'forbidden' } as const
+        if (command.kind === 'check-assistant')
+          return checkConversationAssistant(subject, command.data)
         if (command.kind === 'assistant') return conversationSettings(subject, command.data)
         if (command.kind === 'tools')
           return conversationTools(subject, undefined, command.includeDigestGroups)
@@ -43,7 +46,7 @@ export function groupNotificationSettings({ request }: { request: Request }) {
           )
         return operateGroupSettings(subject, command)
       }),
-    { 'bot-unavailable': 503 },
+    { 'bot-unavailable': 503, 'budget-exceeded': 429 },
   )
 }
 
@@ -56,6 +59,8 @@ function parseSettings(value: unknown) {
     value.action.startsWith('conversation-')
   ) {
     const actor = expectedActor(value)
+    if (value.action === 'conversation-check-assistant' && actor.expectedSubject)
+      return { kind: 'check-assistant' as const, data: parse(assistantScope, value), ...actor }
     if (value.action === 'conversation-settings')
       return { kind: 'assistant' as const, data: parse(assistantScope, value), ...actor }
     if (value.action === 'conversation-tools')

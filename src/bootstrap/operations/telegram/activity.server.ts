@@ -4,11 +4,9 @@ import { telegramActivityQueue } from '../../../infrastructure/persistence/messa
 import { readActivityDestination } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { readActivityEvent } from '../../../infrastructure/persistence/repository/firestore/activity.server.ts'
 import { isFirebaseUserEnabled } from '../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'
-import {
-  adminFirestore,
-  readFirestoreSnapshot,
-  telegram,
-} from '../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { configuredTelegramSender } from '../../../infrastructure/integrations/telegram/messaging.server.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
 import { repositoryActivityAccess } from '../resource/human/access.server.ts'
 
@@ -16,7 +14,7 @@ export function telegramDelivery(
   db = adminFirestore(),
   sender:
     | { botId: string; send: (to: string, text: string) => Promise<unknown> }
-    | undefined = telegram.configuredTelegramSender(serverEnv('TELEGRAM_BOT_TOKEN')),
+    | undefined = configuredTelegramSender(serverEnv('TELEGRAM_BOT_TOKEN')),
 ) {
   return (
     sender &&

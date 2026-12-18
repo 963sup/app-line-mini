@@ -1,11 +1,11 @@
-import { personal } from '../../../contexts/repository/contracts/application.ts'
+import { personal } from '../../../contexts/resource/contracts/application.ts'
 import { personalEvent } from '../../../adapters/in/line/personal.ts'
 import type { WebhookBatch } from '../../../adapters/in/line/payload.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
+} from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
   conversationLocations,
   personalSession,

@@ -1,3 +1,4 @@
+import { workItemRecognition } from '../../../../infrastructure/integrations/openai/recognition/work-items.server.ts'
 import { workItemExtraction } from '../../../../adapters/out/integrations/work-item-extraction.server.ts'
 import type * as v from 'valibot'
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
@@ -9,7 +10,6 @@ import {
 } from '../../../../contexts/resource/contracts/application.ts'
 import { workItems } from '../../../../contexts/resource/contracts/operations/file/extract-work-items.contract.ts'
 import type { extractWorkItemsContract } from '../../../../contexts/resource/contracts/operations/file/extract-work-items.contract.ts'
-import { workItemRecognition } from '../../../../infrastructure/integrations/openai/recognition/work-items.server.ts'
 import { firestoreRepositoryScope } from '../../repository/access.server.ts'
 import { readBoundedBody } from '../../../../infrastructure/http/request/bounded-body.server.ts'
 import {

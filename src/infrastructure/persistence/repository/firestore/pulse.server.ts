@@ -1,5 +1,5 @@
 import { readCompleteView } from './read-complete-view.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { RepositoryEvent } from '../../../../contexts/repository/contracts/index.ts'
 import type { RepositoryProvider } from './repository.server.ts'

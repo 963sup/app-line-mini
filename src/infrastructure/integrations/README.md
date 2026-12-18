@@ -16,11 +16,8 @@ Locate integrations by provider, capability and runtime. Business inputs, result
 
 ## Named Entry Points
 
-- Runtime (Browser) → index.browser.ts; Runtime (Server) → index.server.ts; index.browser.ts → Firebase Web.
-- index.browser.ts → Maps and LINE browser capabilities; index.server.ts → Firebase Admin; index.server.ts → Maps and LINE server capabilities.
-- index.server.ts → CWA、OpenAI、Telegram。
+Import each named capability directly from its implementation. Browser callers use [Firebase Web](firebase/client/), [Maps](google-maps/interactive-map.browser.ts) and [LINE Mini App](line/mini-app/) within the browser allowlist. Bootstrap selects named server functions within the provider boundary. Keep native transactions private to the technical layer.
 
-[Browser Entry Point](../index.browser.ts) · [Server Entry Point](../index.server.ts)
 
 Both sides retain named Firestore APIs. Browsers must not load the server entry point. The platform internally depends on implementations directly; Feature and Bootstrap retain named imports, source Ports, and lazy loading.
 
@@ -49,7 +46,7 @@ Direct server Fetch uses [Single HTTP Request](../http/request/upstream.server.t
 
 Locally check targets, credentials, initialization, snapshots, and transport retries → Do all gaps have implementation evidence or named decisions?; Do all gaps have implementation evidence or named decisions? (No) → Pause expanding the migration; Do all gaps have implementation evidence or named decisions? (Yes) → Evaluate shared needs for persistence, delivery, execution, and observability; Locally check targets, credentials, initialization, snapshots, and transport retries → Verify production WIF, App Check, LINE, and Maps on real devices separately.
 
-Platform and sources share the [Common Executor](firebase-admin/firestore/unit-of-work.server.ts), each determining its own commit boundaries. Redis, generic CRUD, or global work frameworks require measurement or consumer evidence.
+Platform and sources share the [Common Executor](firebase-admin/firestore/native-transaction.server.ts), each determining its own commit boundaries. Redis, generic CRUD, or global work frameworks require measurement or consumer evidence.
 
 <a id="驗收"></a>
 

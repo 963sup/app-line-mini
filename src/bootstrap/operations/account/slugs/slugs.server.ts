@@ -1,11 +1,11 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { operateAccountSlug } from '../../../../contexts/iam/contracts/application.ts'
 import type { SlugInput } from '../../../../contexts/iam/contracts/operations/slugs/slugs.input.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../../infrastructure/index.server.ts'
+} from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { firestoreUsernames } from '../../../../infrastructure/persistence/iam/firestore/username.server.ts'
 import { firestoreSlugs } from '../../../../infrastructure/persistence/iam/firestore/slug.server.ts'
 import { repositoryReader } from '../../../../infrastructure/persistence/repository/firestore/repository.server.ts'

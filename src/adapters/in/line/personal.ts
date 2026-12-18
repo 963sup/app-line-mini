@@ -1,5 +1,5 @@
 import { isInputRecord } from '../../../core/operation/record.ts'
-import type { PersonalCommand } from '../../../contexts/repository/contracts/index.ts'
+import type { PersonalCommand } from '../../../contexts/resource/contracts/index.ts'
 
 function parse(text: string): PersonalCommand | undefined {
   const simple = new Map<string, PersonalCommand['action']>([

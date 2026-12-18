@@ -1,10 +1,9 @@
 import { meteredResponse } from './conversation-cost.server.ts'
 import type { ReserveCost } from './conversation-cost.server.ts'
 import * as v from 'valibot'
-import { vectorModel } from '../../../contexts/repository/contracts/index.ts'
 import { requestOpenAI } from './request.server.ts'
 
-export async function embed(texts: Array<string>, reserve?: ReserveCost) {
+export async function embed(vectorModel: string, texts: Array<string>, reserve?: ReserveCost) {
   if (!texts.length) return []
   const response = await meteredResponse(reserve, texts.length, () =>
     requestOpenAI(

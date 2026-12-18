@@ -4,7 +4,8 @@ import { operateHuman } from '../../../../contexts/resource/contracts/applicatio
 import { isOrganizationId } from '../../../../contexts/iam/contracts/index.ts'
 import { humanRecords } from '../../../../infrastructure/persistence/resource/firestore/human.server.ts'
 import { readActivitySession } from '../../../../infrastructure/persistence/repository/firestore/activity.server.ts'
-import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { repositoryActivityAccess } from '../../resource/human/access.server.ts'
 import { projectHumanActivity } from '../../../../contexts/repository/contracts/application.ts'
 

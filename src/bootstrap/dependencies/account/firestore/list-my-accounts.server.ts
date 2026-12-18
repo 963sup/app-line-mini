@@ -1,7 +1,8 @@
 import { visibleTeams } from '../../../../contexts/iam/contracts/application.ts'
 import type { AccountDirectory } from '../../../../contexts/iam/contracts/application.ts'
 import { canEnterAccount, canEnterTeam } from '../../../operations/iam/account-access.server.ts'
-import { adminFirestore, readFirestoreSnapshot } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { readFirestoreSnapshot } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
   firestoreOwnership,
   ownershipInScope,

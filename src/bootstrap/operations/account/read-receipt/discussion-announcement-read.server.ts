@@ -1,6 +1,6 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
-import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { discussionAnnouncementReceipt } from '../../../../infrastructure/persistence/repository/firestore/announcement-read.server.ts'
 import { readPublishedDiscussionAnnouncement } from '../../../dependencies/repository/firestore/discussions.server.ts'
 import { discussionAnnouncementRead } from '../../../../contexts/iam/contracts/application.ts'

@@ -5,7 +5,7 @@ import type {
   VersionScope,
   WorkflowCommand,
 } from '../../../../contexts/repository/contracts/application.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
   firestoreManualWorkflow,
   readManualWorkflow,

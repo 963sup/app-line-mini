@@ -10,11 +10,13 @@
 - [invitation](iam/invitation.md) · [Oracle](../../tests/oracles/iam/invitation.oracle.test.ts) · IAM-INV-01, IAM-INV-02, IAM-INV-03
 - [line-registration](iam/line-registration.md) · [Oracle](../../tests/oracles/iam/line-registration.oracle.test.ts) · IAM-REG-01
 - [owner-access](iam/owner-access.md) · [Oracle](../../tests/oracles/iam/owner-access.oracle.test.ts) · IAM-AUTH-01
+- [repository-permission](iam/repository-permission.md) · [Oracle](../../tests/oracles/iam/repository-permission.oracle.test.ts) · IAM-REPO-TEAM-01, IAM-REPO-ACCESS-01
 - [team-membership](iam/team-membership.md) · [Oracle](../../tests/oracles/iam/team-membership.oracle.test.ts) · IAM-MEM-01
 
 ## integration
 
 - [access-delivery](integration/access-delivery.md) · [Oracle](../../tests/oracles/integration/access-delivery.oracle.test.ts) · reader, delivery, personal-role, grant-boundary, admission
+- [conversation](integration/conversation.md) · [Oracle](../../tests/oracles/integration/conversation.oracle.test.ts) · CONV-CHECK-01, CONV-SUMMARY-01, CONV-CANDIDATE-01, CONV-MEDIA-01
 - [dispatch](integration/dispatch.md) · [Oracle](../../tests/oracles/integration/dispatch.oracle.test.ts) · MSG-DISPATCH-01
 - [line-events](integration/line-events.md) · [Oracle](../../tests/oracles/integration/line-events.oracle.test.ts) · LINE-EVENT-01
 - [transaction-scope](integration/transaction-scope.md) · [Oracle](../../tests/oracles/integration/transaction-scope.oracle.test.ts) · TX-SCOPE-01
@@ -28,6 +30,7 @@
 
 - [enterprise-team](repository/enterprise-team.md) · [Oracle](../../tests/oracles/repository/enterprise-team.oracle.test.ts) · REPO-ET-01, REPO-ET-02
 - [group-delivery](repository/group-delivery.md) · [Oracle](../../tests/oracles/repository/group-delivery.oracle.test.ts) · REPO-GROUP-01
+- [internal-visibility](repository/internal-visibility.md) · [Oracle](../../tests/oracles/repository/internal-visibility.oracle.test.ts) · REPO-VIS-01, REPO-VIS-02, REPO-VIS-03, REPO-VIS-04, REPO-VIS-05
 - [team-grants](repository/team-grants.md) · [Oracle](../../tests/oracles/repository/team-grants.oracle.test.ts) · REPO-TEAM-01
 
 ## resource

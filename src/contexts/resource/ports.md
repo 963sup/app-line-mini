@@ -113,3 +113,7 @@ Resource.Information 持有檔案和不可變修訂。讀取及寫入由來源 R
 既有 `POST /api/knowledge/entries` 保留 `knowledge.knowledgeEntry.*` 的 read、draft、verify、publish、withdraw 五個 Operation ID。`operateKnowledgeEntry` 在同一 UnitOfWork 讀取來源權限、歸屬世代、條目與證據。Bootstrap 注入 Repository 查詢、File 版次查詢與交易執行器。實體集合沿用 `knowledgeEntries`，文件鍵與儲存欄位不變。
 
 [HTTP](../../routes/api/knowledge/entries/route.ts) · [輸入輸出及 Operation ID](contracts/operations/knowledge-entry/knowledge-entry.contract.ts) · [Bootstrap](../../bootstrap/operations/content/knowledge-entry.server.ts) · [用例](application/commands/information/manage-knowledge-entry.ts) · [出站 Port](application/ports/out/information/knowledge-entry-store.ts) · [Firestore Adapter](../../infrastructure/persistence/resource/firestore/knowledge-entry.server.ts) · [隔離交易驗證 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/context-activation.test.ts)
+
+## Intangible · AI 群組助理
+
+[應用入口](contracts/application.ts) 透過 [Conversation Ports](application/ports/out/intangible/conversation/) 使用來源授權、快照、媒體、模型及投遞。群組設定、LINE 事件與排程共用現行綁定與期限檢查。[操作輸入](contracts/operations/conversation.input.ts) 保留 Repository 作用域及既有動作名稱。跨來源寫入沿用同一交易。

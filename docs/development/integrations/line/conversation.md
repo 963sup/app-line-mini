@@ -10,6 +10,10 @@ Conversation adopts group summaries, private delivery, and source citations from
 
 Open **Repository → Settings → Groups → AI group assistant** under an active LINE binding. An unarchived organization repository and current management access are required. The panel checks the configured bot and reports whether an OpenAI key is present. A configured key alone cannot establish model availability or LINE delivery.
 
+Choose **Test AI connection** before or after activation. Each click makes at most one billable request with a fixed arithmetic problem, the summary model and a 32-token output cap. No chat text, member IDs or user prompts are sent. The server resolves the bot and rechecks the active binding before reserving the group budget. This does not enable collection or test private delivery.
+
+A correct structured answer verifies authentication, model access and sufficient quota for that request only. The check cannot read the remaining account balance. Distinguish a provider quota rejection from temporary rate limiting or an exhausted local daily budget. Unknown usage retains the small reservation. The authenticated `conversation-check-assistant` action requires the current `expectedSubject`, Repository resource and group ID.
+
 1. Notify the group and obtain consent for each intended purpose. Enter the consenting LINE user IDs and the real notice record ID. To add yourself, select **Add my LINE ID** when your verified private LINE destination matches the bot. Sending “開啟本人通知” in a private chat changes personal notification preferences and can establish this link.
 2. Choose 1–168 hours, extraction time zone and any authorized attachment options. Confirm consent and enable. Earlier messages are not backfilled.
 3. Send new plain text from an authorized author without mentioning the bot. Check the snapshot count. The policy manager can then mention the bot with “群組摘要” and check private messages. Retry pending work if needed. A snapshot count includes attachments, which are excluded from ordinary summaries.
@@ -93,13 +97,13 @@ node --test src/contexts/repository/tests/domain/conversation/conversation.test.
 
 Emulator tests verify replies using a substitute provider and LINE client. Verify actual LINE private messages, AI credentials, and physical deletion by Firestore TTL after deployment.
 
-[Input contract](../../../../src/contexts/repository/contracts/operations/conversation.input.ts) · [Summary use case](../../../../src/contexts/repository/application/commands/conversation/summarize-conversation.ts) · [Data governance](../../../design/line/group/message-policy.md)
+[Input contract](../../../../src/contexts/resource/contracts/operations/conversation.input.ts) · [Summary use case](../../../../src/contexts/resource/application/commands/intangible/conversation/summarize-conversation.ts) · [Data governance](../../../design/line/group/message-policy.md)
 
 <a id="在通知收件匣確認群組事項"></a>
 
 ## Confirming group items in the notification inbox
 
-Once collection is enabled, an author covered by the policy sends “待確認：核對日期” (pending confirmation — check the date) as plain text in the bound group without mentioning the bot. The policy administrator signs in to the MINI App, opens Notifications → Inbox → Group items awaiting confirmation, and clicks “Confirm.” The item leaves the pending list. Redelivery of the same event preserves the original decision. Once the source is unsent, its previous version can no longer be confirmed. The inbox reads pending items and source evidence from [Conversation](../../../../src/contexts/repository/application/queries/conversation/read-conversation-projections.ts) and rechecks read eligibility against the current policy and [Content group binding](../../../../src/contexts/repository/CONTEXT.md). It stores no separate copy of the notification body.
+Once collection is enabled, an author covered by the policy sends “待確認：核對日期” (pending confirmation — check the date) as plain text in the bound group without mentioning the bot. The policy administrator signs in to the MINI App, opens Notifications → Inbox → Group items awaiting confirmation, and clicks “Confirm.” The item leaves the pending list. Redelivery of the same event preserves the original decision. Once the source is unsent, its previous version can no longer be confirmed. The inbox reads pending items and source evidence from [Conversation](../../../../src/contexts/resource/application/queries/intangible/conversation/read-conversation-projections.ts) and rechecks read eligibility against the current policy and [Content group binding](../../../../src/contexts/repository/CONTEXT.md). It stores no separate copy of the notification body.
 
 <a id="群組文字與已確認事項"></a>
 
@@ -245,7 +249,7 @@ stateDiagram-v2
 
 ### Attachment and candidate retries
 
-Under a given policy, each attachment authorized for parsing changes state according to the [source model](../../../../src/contexts/repository/domain/conversation/conversation.ts). Old results cannot restore a source after it is unsent or the policy becomes invalid.
+Under a given policy, each attachment authorized for parsing changes state according to the [source model](../../../../src/contexts/resource/domain/intangible/conversation/conversation.ts). Old results cannot restore a source after it is unsent or the policy becomes invalid.
 
 <a id="diagram-05"></a>
 
@@ -283,7 +287,7 @@ flowchart TD
     G -->|No| H["Finish processing this group’s sources"]
 ```
 
-Each [processing run](../../../../src/contexts/repository/application/commands/conversation/process-conversation-sources.ts) allows up to two candidate inference attempts. Discard results on a version mismatch. Later sources continue through their own events. Both platform redelivery and administrator retries recheck current authorization. For `media`, the `blocked` state includes a safe HTTP status or a missing-credential marker. Retain unknown HTTP 400 errors for investigation. After correcting the configuration, the policy administrator can [retry](#恢復待處理來源及查問附件).
+Each [processing run](../../../../src/contexts/resource/application/commands/intangible/conversation/process-conversation-sources.ts) allows up to two candidate inference attempts. Discard results on a version mismatch. Later sources continue through their own events. Both platform redelivery and administrator retries recheck current authorization. For `media`, the `blocked` state includes a safe HTTP status or a missing-credential marker. Retain unknown HTTP 400 errors for investigation. After correcting the configuration, the policy administrator can [retry](#恢復待處理來源及查問附件).
 
 <a id="停用與回執"></a>
 

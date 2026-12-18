@@ -1,10 +1,10 @@
+import { stepCandidateReader } from '../../../../infrastructure/integrations/openai/recognition/work-steps.server.ts'
 import type * as v from 'valibot'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import { suggestSteps } from '../../../../contexts/repository/contracts/application.ts'
 import { candidates } from '../../../../contexts/repository/contracts/operations/version-control/suggest-steps.contract.ts'
 import type { suggestStepsContract } from '../../../../contexts/repository/contracts/operations/version-control/suggest-steps.contract.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
-import { stepCandidateReader } from '../../../../infrastructure/integrations/openai/recognition/work-steps.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreVersionControl } from '../../../dependencies/repository/firestore/version-control.server.ts'
 
 export function suggestStepsForActor(

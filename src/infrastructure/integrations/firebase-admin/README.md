@@ -8,10 +8,10 @@ Initial → Active: SDK enters callback, create new Scope; Active → Active: Ne
 
 Verify project, credentials, and endpoints; fix Admin App target environment; Auth and Session; Firestore; Storage REST.
 
-[App](app.server.ts) · [Target](environment.server.ts) · [Federated identity](workload-identity.server.ts) · [Auth](auth/identity.server.ts) · [Session](auth/session-http.server.ts) · [Firestore](firestore/firestore.server.ts) · [Transactions](firestore/unit-of-work.server.ts) · [Scope](firestore/transaction-scope.server.ts) · [Storage](storage/objects.server.ts)
+[App](app.server.ts) · [Target](environment.server.ts) · [Federated identity](workload-identity.server.ts) · [Auth](auth/identity.server.ts) · [Session](auth/session-http.server.ts) · [Firestore](firestore/firestore.server.ts) · [Native transactions](firestore/native-transaction.server.ts) · [Scope](firestore/transaction-scope.server.ts) · [Storage](storage/objects.server.ts)
 
 [Batch document reads and pagination](firestore/query-documents.server.ts) retain original transaction and field masks. Fixed lists return snapshots in request order; callers determine exists when document is absent.
 
-Share only the pure [Emulator address contract](../firebase/emulators/address.ts) from Firebase. Bootstrap's named Firestore entry point remains [index.server.ts](../../index.server.ts); source Contexts continue to own authorization and data.
+Share only the pure [Emulator address contract](../firebase/emulators/address.ts) from Firebase. Bootstrap imports [the Firestore handle](firestore/firestore.server.ts) and [work units and snapshots](firestore/unit-of-work.server.ts) directly; source Contexts continue to own authorization and data.
 
 [Shared project wiring and verification](../firebase/README.md)

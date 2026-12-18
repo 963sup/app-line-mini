@@ -1,4 +1,5 @@
-import { adminFirestore, readFirestoreSnapshot } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { readFirestoreSnapshot } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { ownershipInScope } from '../../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
 import { firestoreSlugs } from '../../../../infrastructure/persistence/iam/firestore/slug.server.ts'
 import { firestoreUsernames } from '../../../../infrastructure/persistence/iam/firestore/username.server.ts'

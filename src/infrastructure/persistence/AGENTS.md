@@ -17,3 +17,6 @@
 
 - **MUST** Preserve persisted identity encodings. Use the shared stableTupleKey for the existing SHA-256 ordered JSON tuple encoding; keep source-selected components and normalization unchanged. Other raw-string/byte digests have distinct input contracts.
 - **MUST** Keep physical continuation distinct from returned projection. Document-ID pagination over an already authorized source derives continuation from scanned source rows before business filtering; an empty filtered page is not evidence of exhaustion.
+
+- **MUST** Use named database capabilities and the source public contract. Keep the [existing LINE storage mappings](../README.md#infrastructure-standard) limited to their recorded edges until the owning persistence adapter uses an injected codec or neutral record contract.
+- **MUST NOT** Initiate network delivery, poll a worker, or dispatch subscriber workflows from persistence. Demonstrate abort leaves no partial source write and replay preserves the original identity.

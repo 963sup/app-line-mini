@@ -1,7 +1,7 @@
 import { matchesRequiredSubject } from '../../../../core/authorization/expected-subject.ts'
 import type { Principal } from '../../../../core/identity/principal.ts'
 import type { InboxFilter } from '../../../../contexts/repository/contracts/index.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { readInbox } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreInbox } from '../../../dependencies/repository/firestore/inbox.server.ts'
 

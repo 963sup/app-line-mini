@@ -18,11 +18,11 @@ import type {
   ActivityWrite,
 } from '../../../contexts/resource/contracts/index.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
+} from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type {
   ActivityInput,
   RepositoryEventBus,

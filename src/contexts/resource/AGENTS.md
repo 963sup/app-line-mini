@@ -2,8 +2,9 @@
 
 - **MUST** Consume IAM eligibility and source facts via named Ports. Human resolves group targets and chooses participation scope, reauthorization and private-result intent. Financial owns claim access across single reads, lists and totals. Information owns publication, replay, cleanup and per-batch generation checks. File custody grants no access to Repository content or recipients. [Charter](CONTEXT.md) · [Ports](ports.md)
 
-- **MUST** Keep models, use cases and contracts in Human, Financial, Physical or Information according to demand, availability, commitment, usage and evidence. Preserve source lifecycles, named Ports and original consistency boundaries.
+- **MUST** Keep models, use cases and contracts in Human, Financial, Physical, Information or Intangible according to demand, availability, commitment, usage and evidence. Preserve source lifecycles, named Ports and original consistency boundaries.
 - **MUST NOT** Create a generic Resource aggregate, parallel sources or independent commits for jointly required writes.
+- **MUST** Keep AI assistant collection, evidence, confirmed items, inference limits and digests in Intangible. Preserve Repository authorization, IAM group binding and transaction boundaries.
 - **MUST** Keep [Human](domain/human/model.md) participation eligibility, global pairing pointer, movement, breaks, corrections and leave in Human; consume Account identity/roster and IAM eligibility. Participation is not staffing availability, approved hours or payment eligibility.
 - **MUST** Keep [Financial](domain/financial/model.md) capacity, allocation, consumption, intent, expense, receipt and Points ledger models, use cases, contracts and collection ownership in Resource; Bootstrap binds authorized transaction Ports. Preserve published Finance and Points Operation IDs, original collection keys, records, legacy reads and transaction boundaries.
 - **MUST** For [Physical](domain/physical/model.md), distinguish reusable assets, consumables and space. Exclusive reservations require availability checks and atomic source commitment; candidate policy cannot authorize a reservation.

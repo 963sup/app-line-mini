@@ -3,8 +3,8 @@ import { maySendPrivateActivity } from '../repository/line-private-activity.serv
 import { maySendTrial } from './line-review.server.ts'
 import { resolveConversationDigest } from './conversation-digest.server.ts'
 import { mayDeliverLineGroup } from '../repository/line-group-delivery.server.ts'
-import type { adminFirestore } from '../../../infrastructure/index.server.ts'
-import { readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
+import type { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import { deliveryOutbox } from '../../../infrastructure/persistence/messaging/line-outbox.server.ts'
 import type {

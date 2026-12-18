@@ -12,11 +12,11 @@ import type {
   AnnouncementCommand,
   AnnouncementReference,
 } from '../../../contexts/repository/contracts/application.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
+} from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import {
   announcementStore,
   listNativeAnnouncements,

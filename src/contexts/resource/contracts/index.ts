@@ -98,3 +98,24 @@ export type {
   KnowledgeEntryCommand,
 } from '../domain/information/knowledge-entry.ts'
 export { changeKnowledgeEntry } from '../domain/information/knowledge-entry.ts'
+
+export type { AttachmentArchive } from '../application/ports/out/intangible/conversation/attachment-archive.ts'
+export type { ConversationMediaProvider } from '../application/ports/out/intangible/conversation/source-processing.ts'
+export type { ConversationResponsePorts } from '../application/ports/out/intangible/conversation/response-delivery.ts'
+export type { SummaryProvider } from '../application/ports/out/intangible/conversation/summary-provider.ts'
+export type {
+  ConversationAttachment,
+  ConversationEvent,
+} from '../domain/intangible/conversation/conversation.ts'
+export type { ConversationSummary } from '../domain/intangible/conversation/conversation.ts'
+export type { CandidateProvider } from '../application/ports/out/intangible/conversation/candidate-provider.ts'
+export { candidateChangeSchema } from './conversation-candidate.ts'
+export { conversationMediaByteLimit } from '../domain/intangible/conversation/conversation.ts'
+export type { ConversationInput } from '../application/ports/in/intangible/conversation/conversation-operation.ts'
+export { vectorModel } from '../domain/intangible/conversation/vector-state.ts'
+export type { PersonalCommand } from '../domain/intangible/conversation/personal.ts'
+export type {
+  CheckAssistant,
+  AssistantCheck,
+} from '../application/ports/out/intangible/conversation/assistant-check.ts'
+export { conversationScope, digestNotice, digestRevision } from './operations/conversation.input.ts'

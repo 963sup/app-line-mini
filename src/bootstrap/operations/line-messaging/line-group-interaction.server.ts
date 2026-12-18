@@ -8,7 +8,7 @@ import {
 import { lineGroupReply } from '../../../infrastructure/integrations/line/messaging/group/group-reply.ts'
 import { receiveCheckIn } from '../../../adapters/in/line/group-command.ts'
 import type { UnitOfWork } from '../../../core/transaction/unit-of-work.ts'
-import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import type { LineGroupMessage } from '../../../adapters/in/line/group-events.ts'
 import { stageGroupReply } from '../../../infrastructure/persistence/messaging/line-inbox.server.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'

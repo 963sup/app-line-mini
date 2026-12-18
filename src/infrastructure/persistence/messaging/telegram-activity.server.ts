@@ -2,7 +2,7 @@ import { firestoreTransaction } from '../../integrations/firebase-admin/firestor
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { stableTupleKey } from '../firestore/stable-tuple-key.server.ts'
 import { adminFirestore } from '../../integrations/firebase-admin/firestore/firestore.server.ts'
-import { runFirestoreTransaction } from '../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 
 type Attempt = {
   repositoryId: string

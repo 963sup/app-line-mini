@@ -74,9 +74,9 @@ The personal inbox retains its complete-result contract. Account and candidate r
 ## Select modules by verification goal
 
 - [announcement](domain/announcement/README.md) — Verify read eligibility for restricted-source announcements.
-- [confirmed-item](domain/confirmed-item/README.md) — Verify correspondence between confirmation dates and original evidence.
-- [conversation](domain/conversation/README.md) — Verify evidence availability after group policy changes.
-- [daily-digest](domain/daily-digest/README.md) — Check the next digest window after unsubscribing.
+- [confirmed-item](../resource/domain/intangible/confirmed-item/README.md) — Verify correspondence between confirmation dates and original evidence.
+- [conversation](../resource/domain/intangible/conversation/README.md) — Verify evidence availability after group policy changes.
+- [daily-digest](../resource/domain/intangible/daily-digest/README.md) — Check the next digest window after unsubscribing.
 - [file](../resource/domain/information/file/README.md) — Verify that fixed references still point to the original revision after file updates.
 - [knowledge-entry](../resource/domain/information/knowledge-entry/README.md) — Recheck reader-visible content after withdrawal.
 
@@ -139,9 +139,9 @@ Belongs to `repository`. See [Charter](CONTEXT.md) for business boundaries and [
 - [Knowledge Entries](../resource/domain/information/knowledge-entry/README.md)
 - [Text Announcements](domain/announcement/README.md)
 - [File Revisions](../resource/domain/information/file/README.md)
-- [Group Chat Evidence](domain/conversation/README.md)
-- [Confirmed Items](domain/confirmed-item/README.md)
-- [Daily Summaries](domain/daily-digest/README.md)
+- [Group Chat Evidence](../resource/domain/intangible/conversation/README.md)
+- [Confirmed Items](../resource/domain/intangible/confirmed-item/README.md)
+- [Daily Summaries](../resource/domain/intangible/daily-digest/README.md)
 
 - [Collaboration Inbox](domain/inbox/README.md)
 - [Repository Watching](domain/subscription/README.md)

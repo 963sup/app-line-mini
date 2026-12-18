@@ -29,7 +29,7 @@ UnitOfWork: (interface), +run(work) Promise; UnitOfWork ← firestoreUnitOfWork;
 
 [Project](project/firestore/project.server.ts) change passes the current scope directly; owner version checks, source reads, and draft conversion use the same transaction. See [Lifecycle Acceptance (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project/project-lifecycle.test.ts) and [Draft Conversion (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/src/contexts/project/tests/integration/project-item/convert-draft-issue.test.ts).
 
-[Firestore executor](../integrations/firebase-admin/firestore/unit-of-work.server.ts) retains readOnly, readTime, and maxAttempts. The source use case determines consistency scope.
+[Firestore executor](../integrations/firebase-admin/firestore/native-transaction.server.ts) retains readOnly, readTime, and maxAttempts. The source use case determines consistency scope.
 
 Existing transaction? (No) → Select a read-only snapshot or Unit of Work according to the source; Existing transaction? (Valid Scope supplied) → Join after checking the same database; Existing transaction? (Transaction only) → Does withFirestoreTransactionScope find a root Scope?; Does withFirestoreTransactionScope find a root Scope? (Yes) → Join after checking the same database; Does withFirestoreTransactionScope find a root Scope? (No) → Bind temporarily within the current callback; invalidate on exit.
 

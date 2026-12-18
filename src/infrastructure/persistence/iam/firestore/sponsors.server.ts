@@ -1,4 +1,4 @@
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore'
 import { isOrganizationId } from '../../../../contexts/iam/contracts/index.ts'
 import type {

@@ -1,7 +1,7 @@
 import { adminFirestore } from '../../integrations/firebase-admin/firestore/firestore.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import { runFirestoreTransaction } from '../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import { createHash, randomUUID } from 'node:crypto'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type { LineMessage } from '../../integrations/line/messaging/delivery/protocol.ts'

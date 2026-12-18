@@ -1,5 +1,5 @@
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { Gist, GistLibrary } from '../../../../contexts/iam/contracts/persistence.ts'
 

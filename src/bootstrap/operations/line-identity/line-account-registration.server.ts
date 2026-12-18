@@ -5,7 +5,7 @@ import {
   registerLineChat,
   updateLinePreference,
 } from '../../../contexts/iam/contracts/application.ts'
-import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { ensureFirebaseUser } from '../../../infrastructure/integrations/firebase-admin/auth/identity.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
 import {

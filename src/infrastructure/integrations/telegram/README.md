@@ -2,7 +2,7 @@
 
 [Current architecture · External SDK packages](../../../../docs/development/architecture.md#外部-sdk-套件)
 
-[Server capabilities](index.server.ts) create isolated grammY clients and send plain text to a caller-authorized chat. Importing modules never contacts Telegram, registers a webhook or starts polling.
+[Bot creation](bot.server.ts) and [message delivery](messaging.server.ts) create isolated grammY clients and send plain text to a caller-authorized chat. Importing modules never contacts Telegram, registers a webhook or starts polling.
 
 ## Optional private health check
 

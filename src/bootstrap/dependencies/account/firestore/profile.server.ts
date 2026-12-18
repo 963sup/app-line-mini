@@ -1,4 +1,4 @@
-import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { stageProfileRemoval } from '../../../../contexts/iam/contracts/application.ts'
 import { profileRemovalStore } from '../../../../infrastructure/persistence/iam/firestore/profile.server.ts'
 import { hasOwnedProjects } from '../../../operations/project/collaboration.server.ts'

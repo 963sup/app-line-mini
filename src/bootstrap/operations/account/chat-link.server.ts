@@ -3,16 +3,16 @@ import { createHash, randomBytes } from 'node:crypto'
 import { changeChatLink, resolveChatSubject } from '../../../contexts/iam/contracts/application.ts'
 import type { LinkIntent } from '../../../contexts/iam/contracts/application.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-  telegram,
-} from '../../../infrastructure/index.server.ts'
+} from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { configuredTelegramSender } from '../../../infrastructure/integrations/telegram/messaging.server.ts'
 import { chatLinks } from '../../../infrastructure/persistence/iam/firestore/chat-link.server.ts'
 
 export function configuredChatLink() {
-  const sender = telegram.configuredTelegramSender(serverEnv('TELEGRAM_BOT_TOKEN'))
+  const sender = configuredTelegramSender(serverEnv('TELEGRAM_BOT_TOKEN'))
   return (
     sender &&
     ((input: LinkIntent) =>

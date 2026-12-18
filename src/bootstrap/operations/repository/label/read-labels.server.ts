@@ -1,6 +1,6 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
 import type { LabelTarget } from '../../../../contexts/repository/contracts/application.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { resolveRepositoryOperationScope } from '../access.server.ts'
 import {
   readLabels,

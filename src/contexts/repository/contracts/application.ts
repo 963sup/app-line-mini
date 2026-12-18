@@ -168,60 +168,6 @@ export {
 } from '../application/queries/announcement/read-announcement-feed.ts'
 
 export {
-  collectConversationBatch,
-  collectAuthorizedBatch,
-  processConversationSources,
-  extractPendingCandidates,
-} from '../application/commands/conversation/process-conversation-sources.ts'
-export type { AttachmentTarget } from '../application/ports/out/conversation/attachment-archive.ts'
-export type { ConversationSourceStore } from '../application/ports/out/conversation/source-processing.ts'
-export {
-  summarizeConversation,
-  commitConversationSummary,
-} from '../application/commands/conversation/summarize-conversation.ts'
-export type { Conversation, ConversationEvent } from '../domain/conversation/conversation.ts'
-export { digestDay, nextDigestSlot } from '../domain/daily-digest/digest-window.ts'
-export { prepareConversationOperation } from '../application/commands/conversation/prepare-conversation-operation.ts'
-export {
-  deliverConversationResponse,
-  maySendConversationAnswer,
-} from '../application/commands/conversation/deliver-conversation-response.ts'
-export type { ConversationInput } from '../application/ports/in/conversation/conversation-operation.ts'
-export {
-  scheduleConversationDigest,
-  commitDigestPeriod,
-  resolveDigestContent,
-  authorizedDigest,
-  prepareDigestContent,
-  finishDigestContent,
-} from '../application/commands/conversation/scheduled-digest.ts'
-export {
-  readConversationReviewInbox,
-  readAssistantSettings,
-  readConversationTools,
-  resolveConversationToolRows,
-} from '../application/queries/conversation/read-conversation-projections.ts'
-export {
-  authorizedConversation,
-  permitsConversationPolicy,
-  permitsConversationScope,
-} from '../application/queries/conversation/permits-conversation-policy.ts'
-export { confirmedTools, type Tool } from '../domain/confirmed-item/confirmed-tools.ts'
-
-export {
-  archiveConversationAttachment,
-  authorizeAttachmentArchive,
-  sameAttachmentTarget,
-} from '../application/commands/conversation/archive-attachment.ts'
-
-export { prepareConversationBatches } from '../application/commands/conversation/process-conversation-sources.ts'
-
-export { operateConfirmedTool } from '../application/commands/conversation/operate-confirmed-tool.ts'
-export { manageCalendarEntry } from '../application/commands/conversation/manage-calendar-entry.ts'
-
-export { enqueueDueDigests } from '../application/commands/conversation/enqueue-due-digests.ts'
-
-export {
   manageRepository,
   prepareRepositoryRemoval,
 } from '../application/commands/repository/manage-repository.ts'
@@ -232,14 +178,6 @@ export { changeRepositoryVisibility } from '../application/commands/repository/s
 export { authorizeRepositoryTransfer } from '../application/commands/repository/transfer-repository.ts'
 export { readRepositoryOperationScope } from '../application/queries/repository/read-operation-scope.ts'
 
-export {
-  operateConversation,
-  readConversationResponse,
-  manageDigestSubscription,
-} from '../application/commands/conversation/operate-conversation.ts'
-export { activeConversationBinding } from '../application/queries/conversation/permits-conversation-policy.ts'
-export { readAuthorizedConversationRows } from '../application/queries/conversation/read-conversation-projections.ts'
-export { conversationSourceStore } from '../application/commands/conversation/process-conversation-sources.ts'
 export { changeIssueRelation } from '../application/commands/issue-relation-graph/manage-issue-relations.ts'
 export { readIssueSelection } from '../application/queries/issue/list-issues.ts'
 export { operateIssue } from '../application/commands/issue/manage-issue.ts'
@@ -254,7 +192,6 @@ export {
   readAnnouncementList,
   readVisibleAnnouncementFeed,
 } from '../application/queries/announcement/read-announcement-feed.ts'
-export { publishDigestContent } from '../application/commands/conversation/scheduled-digest.ts'
 export { updateStarList } from '../application/commands/star/set-star.ts'
 export { readDiscussionView } from '../application/queries/discussion/read-discussions.ts'
 export { readVersionResource } from '../application/queries/version-control/read-version-resource.ts'
@@ -270,10 +207,5 @@ export {
 
 export { withRepositoryAccess } from '../application/queries/repository/read-operation-scope.ts'
 
-export { scheduleDueConversations } from '../application/commands/conversation/scheduled-digest.ts'
-
 export { previewIssueTemplate } from '../application/queries/issue/preview-issue-template.ts'
 export { applyInvitationGrant } from '../application/commands/access/access-policy.ts'
-export { memberAnswer } from '../application/queries/conversation/member-answer.ts'
-export { personal } from '../application/commands/conversation/personal.ts'
-export { dailyBudget } from '../application/commands/conversation/daily-budget.ts'

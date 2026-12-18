@@ -1,5 +1,5 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreRepositoryScope } from '../../repository/access.server.ts'
 import { publishRepositoryFile } from '../../../../contexts/resource/contracts/application.ts'
 import { firestoreFiles } from '../../../dependencies/content/firestore/files.server.ts'

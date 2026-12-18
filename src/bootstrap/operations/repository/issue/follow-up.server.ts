@@ -2,7 +2,7 @@ import type { Principal } from '../../../../core/identity/principal.ts'
 import { randomUUID } from 'node:crypto'
 import { runScopedFollowUp } from '../../../../contexts/repository/contracts/application.ts'
 import type { FollowUpCommand } from '../../../../contexts/repository/contracts/application.ts'
-import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { followUpStore } from '../../../../infrastructure/persistence/repository/firestore/follow-up.server.ts'
 import { readResourceOwnerAccess } from '../../iam/resource-owner-access.server.ts'
 import {

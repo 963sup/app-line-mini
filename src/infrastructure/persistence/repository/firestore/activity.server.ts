@@ -1,7 +1,7 @@
 import { activeParticipationPointer } from '../../resource/firestore/active-participation.server.ts'
 import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import { distanceInKm, sitePoint } from '../../../../contexts/repository/contracts/persistence.ts'
 import type {
   Access,

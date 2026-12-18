@@ -173,16 +173,10 @@ export { resolveBlockIssue } from '../domain/commits/issue-source.ts'
 export type { Appointment } from '../domain/actions/appointment.ts'
 export type { AppointmentStore } from '../application/ports/out/actions/appointment-store.ts'
 
-export type { ConfirmedToolLocation } from '../domain/confirmed-item/confirmed-tools.ts'
 export type { AnnouncementStore } from '../application/ports/out/announcement/announcement-store.ts'
 export type { Announcement } from '../domain/announcement/announcement.ts'
 export type { RestrictedAnnouncementStore } from '../application/ports/out/announcement/manage-restricted-announcement.ts'
 export type { RestrictedAnnouncement } from '../domain/announcement/restricted-announcement.ts'
-
-export type { Conversation } from '../domain/conversation/conversation.ts'
-export { hasPendingEvidence as awaitingEvidence } from '../domain/conversation/conversation.ts'
-export type { CalendarEntryStore } from '../application/ports/out/calendar-entry-store.ts'
-export type { CalendarEntry } from '../domain/confirmed-item/calendar-entry.ts'
 
 export {
   changeRepositoryPublication,
@@ -200,7 +194,6 @@ export {
   repositoryTeamDirectory,
 } from '../domain/repository/grants.ts'
 
-export { conversationWriteState } from '../domain/conversation/conversation.ts'
 export {
   activityWindow,
   compareRepositoryActivity,
@@ -236,12 +229,3 @@ export {
   planIssueCreation,
   resolveIssueCreationBlock,
 } from '../domain/issue/publication.ts'
-export { conversationMessageLimit } from '../domain/conversation/conversation.ts'
-export type { ConversationEvidenceStore } from '../application/ports/out/conversation/evidence-store.ts'
-export type { ConversationEvidence } from '../domain/conversation/evidence.ts'
-export { evidenceTerms } from '../domain/conversation/embedding.ts'
-export { needsIndex } from '../domain/conversation/index-state.ts'
-export { searchableSource } from '../domain/conversation/media-evidence.ts'
-export { currentVector, vectorKey } from '../domain/conversation/vector-state.ts'
-export type { Session as PersonalSession } from '../domain/conversation/personal.ts'
-export type { DailySpend } from '../application/ports/out/conversation/daily-spend.ts'

@@ -7,7 +7,7 @@ import type {
   VersionResource,
   VersionScope,
 } from '../../../../contexts/repository/contracts/application.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreVersionControl } from '../../../dependencies/repository/firestore/version-control.server.ts'
 
 /** Read the viewer's bounded repository version projection through its source port. */

@@ -47,6 +47,7 @@ export function RepositoryPeopleList({
     direct: navMsg.repo_direct_source(),
     base: navMsg.repo_base_source(),
     team: navMsg.teams_nav(),
+    internal: 'Internal',
   }
   const roles = repositoryRoleLabels()
   const needle = search.trim().toLowerCase()

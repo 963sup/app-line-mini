@@ -1,5 +1,5 @@
 import type { Principal } from '../../../../core/identity/principal.ts'
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { manageRepositoryAccess } from '../../../../contexts/repository/contracts/application.ts'
 import type { NamedAccessCommand } from '../../../../contexts/repository/contracts/application.ts'
 import { firestoreRepositoryAccess } from '../../../dependencies/repository/firestore/access.server.ts'

@@ -42,7 +42,9 @@ Enterprise Team 與 Organization Team 可作為協作對象。團隊身分本身
 
 驗收時區顯示沿用產品格式；以伺服器紀錄時間為準。LINE 關閉與回傳方式見 [LINE 快捷入口及結果通知](../../../docs/development/integrations/line/README.md#rich-menu-participation-entry)，領域查詢及交易設計見 [快捷參與設計](DESIGN.md#quick-participation-design)。
 
-## 四類資源的產品成果
+<a id="四類資源的產品成果"></a>
+
+## 五類資源的產品成果
 
 | 類別                                            | 使用者希望取得的結果                 | 可以驗收的證據                     | 目前限制                                                                                                        |
 | ----------------------------------------------- | ------------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------------- |
@@ -50,6 +52,7 @@ Enterprise Team 與 Organization Team 可作為協作對象。團隊身分本身
 | [Financial 財務](domain/financial/model.md)     | 確認作業可使用的額度及支用結果       | 來源預算、財務裁決與交易各自的識別 | Financial 持有預算、額度、財務意圖、原幣核銷、對帳及 Points 帳本的模型、操作和集合；原交易及識別保持相容                 |
 | [Physical 實體](domain/physical/model.md)       | 確認指定設備及時段可供作業使用       | 可重查的預約承諾或明確拒絕         | 共用設備預約與維護為候選。清冊、領用、歸還及耗用僅有內部交易骨架                                                |
 | [Information 資訊](domain/information/model.md) | 確認作業採用哪一版文件及目前能否查閱 | 來源識別、固定版次、讀權判定       | Information 持有檔案、版次、知識生命週期、清冊、固定引用、操作及原集合；接入 Content 及 Issue 證據。跨來源目錄與分類未交付        |
+| [Intangible 無形](domain/intangible/model.md) | 依授權處理群聊 | 收集窗口、額度、證據與人工確認 | AI 問答、候選事項及定期摘要 |
 
 ## 產品邊界
 

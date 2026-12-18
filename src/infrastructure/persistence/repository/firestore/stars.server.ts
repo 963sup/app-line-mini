@@ -7,7 +7,7 @@ import {
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { RepositoryProvider } from './repository.server.ts'
 
 import type { Firestore } from 'firebase-admin/firestore'

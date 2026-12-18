@@ -1,7 +1,7 @@
 import { createIssueOperation } from '../repository/manage-issue.server.ts'
 import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'
 import { sendLineDelivery } from '../line-messaging/line-delivery.server.ts'
-import { adminFirestore } from '../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 
 export function issueOperation(
   request: Request & { waitUntil?: (work: Promise<unknown>) => void },

@@ -1,4 +1,4 @@
-import { adminFirestore } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import type { Principal } from '../../account/principal.server.ts'
 import { resolveResourceWriteOwner } from '../../iam/resource-owner-access.server.ts'
 import { firestoreProjects } from '../../../dependencies/project/firestore/project.server.ts'

@@ -5,7 +5,8 @@ import {
   preparePersonalTaskDraft,
 } from '../../../../contexts/project/contracts/application.ts'
 import type { TaskRequest } from '../../../../contexts/project/contracts/operations/task/task.contract.ts'
-import { adminFirestore, firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { directTaskOperations } from '../../../../infrastructure/persistence/project/firestore/task.server.ts'
 import { projectTaskDestination } from '../../../../infrastructure/persistence/project/firestore/project.server.ts'
 import {

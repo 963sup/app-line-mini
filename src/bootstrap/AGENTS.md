@@ -2,6 +2,7 @@
 
 ## Transaction composition and dependency inversion
 
+- **MUST** Inject outbound provider functions through the named provider entry when one is defined. Keep task instructions, codecs and failure translation with their respective owners.
 - **MUST** Select concrete Adapters, SDK clients and factories. Inject trusted Principals, public capabilities and technology-neutral Unit of Work. Pass opaque TransactionScope to Adapters. [Hexagonal boundary](../../docs/development/architecture.md#bridgeinbound-port-與-outbound-port)
 - **MUST NOT** Parse provider events, execute Domain code, orchestrate steps, decide permissions or handle native transactions. This includes re-exports, nested handles, typed callbacks in any argument position and deferred providers. Inject named capabilities. Resolve the source decision inside its use case. [Semantic checks](../../docs/development/verification/ast.md)
 - **MUST** Bind the shared executor to named source Ports. Leave transaction creation, retry and rollback to Infrastructure. Never nest transactions.

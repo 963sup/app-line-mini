@@ -5,11 +5,11 @@ import { telegramResponder } from '../../../adapters/out/messaging/telegram/tele
 import { readBoundedBody } from '../../../infrastructure/http/request/bounded-body.server.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
 import { claimTelegramUpdate } from '../../../infrastructure/persistence/messaging/telegram-receipt.server.ts'
-import { telegram } from '../../../infrastructure/index.server.ts'
+import { configuredTelegramSender } from '../../../infrastructure/integrations/telegram/messaging.server.ts'
 
 /** Wire the private chat commands without starting polling or registering a webhook. */
 export function handleTelegramWebhook(request: Request) {
-  const sender = telegram.configuredTelegramSender(serverEnv('TELEGRAM_BOT_TOKEN'))
+  const sender = configuredTelegramSender(serverEnv('TELEGRAM_BOT_TOKEN'))
   const change = configuredChatLink()
   const claim = sender && ((id: number) => claimTelegramUpdate(sender.botId, id))
   return receiveTelegramWebhook(request, {

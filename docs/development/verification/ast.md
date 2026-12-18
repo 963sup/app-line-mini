@@ -4,6 +4,8 @@
 
 Run `pnpm check:dependencies` for resolved imports and `pnpm check:contracts` for Operation wiring and inventory. Run `pnpm check:api-docs` for HTTP catalog changes. See [current coverage](../workflow/pnpm.md#驗收入口).
 
+For outbound services apply the [ownership table](../../../src/infrastructure/README.md#outbound-provider-boundary). The dependency gate checks resolved paths including type imports. For OpenAI it rejects private entry imports and all direct Context imports, including types. Review task instructions, imported symbols, business validation and duplicate failure mapping in the diff. A passing graph alone does not prove semantic ownership.
+
 The former architecture runner is retired. The detailed checks below describe review obligations and historical detection methods. Verify each applicable property directly or report it as unverified.
 
 The root dependency-cruiser configuration defines permitted imports, public entry points and cycle exceptions. Inspect aliases, dynamic calls, type boundaries and transaction behavior separately.
@@ -12,7 +14,7 @@ Architecture checks verify dependency direction for public contracts and Ports. 
 
 Use source review and syntax analysis for properties the module graph cannot distinguish. These include type versus runtime imports, transitive loading boundaries, aggregate dependencies across Contexts, Firestore collection ownership, transactions, query keys, and operation wiring. Run `pnpm typecheck` for project type checking. Verify compiler and dependency analyzer versions against `package.json` and the [lockfile](../../../pnpm-lock.yaml). Recheck compatibility and dependency graph coverage on upgrades.
 
-Only the [shared executor](../../../src/infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts) may open native Firestore transactions. Inspect SDK receivers, named aliases, and namespace references to prevent Bootstrap from opening transactions directly or creating transaction scopes. Bootstrap also cannot read or write collections or documents directly or perform native transaction reads or writes via existing document references, even when collection paths cannot be resolved. The checks still recognize the ReturnType of named Admin Providers (including type imports) and literal member names or destructuring keys on transaction scopes (including computed string literals) as native receivers.
+Only the [shared executor](../../../src/infrastructure/integrations/firebase-admin/firestore/native-transaction.server.ts) may open native Firestore transactions. Inspect SDK receivers, named aliases, and namespace references to prevent Bootstrap from opening transactions directly or creating transaction scopes. Bootstrap also cannot read or write collections or documents directly or perform native transaction reads or writes via existing document references, even when collection paths cannot be resolved. The checks still recognize the ReturnType of named Admin Providers (including type imports) and literal member names or destructuring keys on transaction scopes (including computed string literals) as native receivers.
 
 Across Bootstrap and all of `src/adapters`, use TypeScript Native to trace transaction symbols and callback parameters. Wiring cannot obtain native transactions through aliases, re-exports, or contextual inference. For dynamically generated or type-erased JavaScript, inspect actual callers and transaction tests.
 
@@ -88,3 +90,7 @@ flowchart TD
 Fix dependencies or ownership at the source. Exercise both allowed and rejected cases when changing rules. Record any checks that have no executable replacement.
 
 [Architecture verification entry point (archived)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/architecture/architecture.ts) · [Vite version](../stack/vite.md) · [Vite 8.4.1 exports](https://github.com/vitejs/vite/blob/v8.4.1/packages/vite/src/node/index.ts)
+
+## Infrastructure dependency checks
+
+Use the [infrastructure standard](../../../src/infrastructure/README.md#infrastructure-standard) and the root dependency-cruiser configuration. In an isolated snapshot, test a type-only Context import from a new provider, a sibling provider re-export, a worker importing configuration, persistence calling a delivery client and messaging importing source storage. Each must fail for its named rule. Restore the fixtures and require the original graph to pass. Check both resolution and source ownership when moving an admitted path. Do not broaden exclusions to clear an error.

@@ -9,6 +9,8 @@ export type RepositoryAccessFacts = {
   id: string
   members: Array<string>
   directOwners: Array<string>
+  enterpriseId?: string | null
+  enterpriseAffiliationVersion?: number
   repositoryBasePermission?: RepositoryBasePermission
   repositoryLinks?: Array<{
     id: string
@@ -70,7 +72,12 @@ export function repositoryTeamIncarnations(
 
 type RepositoryAccess = {
   ownerId: string
-  visibility?: { visible: boolean }
+  visibility?: {
+    visible: boolean
+    kind?: 'internal'
+    enterpriseId?: string
+    affiliationVersion?: number
+  }
   archived?: boolean
   directReaders?: ReadonlyArray<string>
   directRoles?: Array<{ uid: string; role: RepositoryRole }>
@@ -78,16 +85,17 @@ type RepositoryAccess = {
 }
 
 export function canReadPublicRepositorySummary(repository: Pick<RepositoryAccess, 'visibility'>) {
-  return repository.visibility?.visible === true
+  return repository.visibility?.kind !== 'internal' && repository.visibility?.visible === true
 }
 
 export function effectiveRepositoryPermission(
   repository: RepositoryAccess,
   subject: string,
   account?: RepositoryAccessFacts,
+  qualification?: { subject: string; enterprises: ReadonlySet<string> },
 ) {
   const sources: Array<{
-    source: 'owner' | 'direct' | 'base' | 'team'
+    source: 'owner' | 'direct' | 'base' | 'team' | 'internal'
     role: RepositoryRole
     teamId?: string
   }> = []
@@ -112,6 +120,17 @@ export function effectiveRepositoryPermission(
           sources.push({ source: 'team', teamId: grant.id, role: grant.role ?? 'read' })
       }
     }
+  }
+  const visibility = repository.visibility
+  if (
+    visibility?.kind === 'internal' &&
+    scoped?.enterpriseId &&
+    scoped.enterpriseId === visibility.enterpriseId &&
+    (scoped.enterpriseAffiliationVersion ?? 0) === visibility.affiliationVersion &&
+    qualification?.subject === subject &&
+    qualification.enterprises.has(scoped.enterpriseId)
+  ) {
+    sources.push({ source: 'internal', role: 'read' })
   }
   const role = [...repositoryRoles]
     .reverse()

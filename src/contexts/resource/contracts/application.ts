@@ -85,3 +85,70 @@ export { operatePersonalExpense } from '../application/commands/financial/manage
 export { runGroupCheckIn } from '../application/commands/human/group-check-in.ts'
 
 export { resolveIssueEvidence } from '../application/queries/information/resolve-reference.ts'
+
+export {
+  collectConversationBatch,
+  collectAuthorizedBatch,
+  processConversationSources,
+  extractPendingCandidates,
+} from '../application/commands/intangible/conversation/process-conversation-sources.ts'
+export type { AttachmentTarget } from '../application/ports/out/intangible/conversation/attachment-archive.ts'
+export type { ConversationSourceStore } from '../application/ports/out/intangible/conversation/source-processing.ts'
+export {
+  summarizeConversation,
+  commitConversationSummary,
+} from '../application/commands/intangible/conversation/summarize-conversation.ts'
+export type {
+  Conversation,
+  ConversationEvent,
+} from '../domain/intangible/conversation/conversation.ts'
+export { digestDay, nextDigestSlot } from '../domain/intangible/daily-digest/digest-window.ts'
+export { prepareConversationOperation } from '../application/commands/intangible/conversation/prepare-conversation-operation.ts'
+export {
+  deliverConversationResponse,
+  maySendConversationAnswer,
+} from '../application/commands/intangible/conversation/deliver-conversation-response.ts'
+export type { ConversationInput } from '../application/ports/in/intangible/conversation/conversation-operation.ts'
+export {
+  scheduleConversationDigest,
+  commitDigestPeriod,
+  resolveDigestContent,
+  authorizedDigest,
+  prepareDigestContent,
+  finishDigestContent,
+} from '../application/commands/intangible/conversation/scheduled-digest.ts'
+export {
+  readConversationReviewInbox,
+  readAssistantSettings,
+  readConversationTools,
+  resolveConversationToolRows,
+} from '../application/queries/intangible/conversation/read-conversation-projections.ts'
+export {
+  authorizedConversation,
+  permitsConversationPolicy,
+  permitsConversationScope,
+} from '../application/queries/intangible/conversation/permits-conversation-policy.ts'
+export { confirmedTools, type Tool } from '../domain/intangible/confirmed-item/confirmed-tools.ts'
+export {
+  archiveConversationAttachment,
+  authorizeAttachmentArchive,
+  sameAttachmentTarget,
+} from '../application/commands/intangible/conversation/archive-attachment.ts'
+export { prepareConversationBatches } from '../application/commands/intangible/conversation/process-conversation-sources.ts'
+export { operateConfirmedTool } from '../application/commands/intangible/conversation/operate-confirmed-tool.ts'
+export { manageCalendarEntry } from '../application/commands/intangible/conversation/manage-calendar-entry.ts'
+export { enqueueDueDigests } from '../application/commands/intangible/conversation/enqueue-due-digests.ts'
+export {
+  operateConversation,
+  readConversationResponse,
+  manageDigestSubscription,
+} from '../application/commands/intangible/conversation/operate-conversation.ts'
+export { activeConversationBinding } from '../application/queries/intangible/conversation/permits-conversation-policy.ts'
+export { readAuthorizedConversationRows } from '../application/queries/intangible/conversation/read-conversation-projections.ts'
+export { conversationSourceStore } from '../application/commands/intangible/conversation/process-conversation-sources.ts'
+export { publishDigestContent } from '../application/commands/intangible/conversation/scheduled-digest.ts'
+export { scheduleDueConversations } from '../application/commands/intangible/conversation/scheduled-digest.ts'
+export { memberAnswer } from '../application/queries/intangible/conversation/member-answer.ts'
+export { personal } from '../application/commands/intangible/conversation/personal.ts'
+export { dailyBudget } from '../application/commands/intangible/conversation/daily-budget.ts'
+export { checkAssistant } from '../application/commands/intangible/conversation/check-assistant.ts'

@@ -1,4 +1,4 @@
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import { FieldPath } from 'firebase-admin/firestore'
 import type { Firestore } from 'firebase-admin/firestore'
 import type { RepositoryProvider } from './repository.server.ts'

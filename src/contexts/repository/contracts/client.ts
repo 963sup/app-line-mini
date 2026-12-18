@@ -92,8 +92,3 @@ export type {
 export { isInboxCursor } from './inbox-cursor.ts'
 
 export type { WatchPolicy, WatchKind } from '../domain/subscription/repository-watch.ts'
-
-export type { ConversationItem } from '../domain/conversation/conversation-item.ts'
-export type { Candidate, CandidateFields } from '../domain/conversation/candidate.ts'
-
-export type { AssistantSettings } from '../application/ports/in/conversation/conversation-operation.ts'

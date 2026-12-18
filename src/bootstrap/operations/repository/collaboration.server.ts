@@ -25,7 +25,7 @@ import type {
   RepositoryEventBus,
   RepositoryEventSubscription,
 } from '../../../contexts/repository/contracts/index.ts'
-import { adminFirestore } from '../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 
 export { hasOwnedRepositories } from '../../../infrastructure/persistence/repository/firestore/repository.server.ts'

@@ -1,7 +1,7 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type { Firestore } from 'firebase-admin/firestore'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 
 import type { WriteEvidenceReference } from '../../../../contexts/repository/contracts/persistence.ts'

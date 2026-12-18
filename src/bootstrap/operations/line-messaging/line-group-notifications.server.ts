@@ -4,7 +4,7 @@ import { canEnableGroupCheckIn } from '../../../contexts/resource/contracts/appl
 import { eligibleForGroupDelivery } from '../../../contexts/repository/contracts/application.ts'
 import { resolveLineResource } from './line-resource-scope.server.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
-import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 
 /** 兩種設定入口共用當次交易，接入來源管理權與各業務能力的資格判定。 */
 export async function operateGroupSettings(subject: string, command: GroupSettingsCommand) {

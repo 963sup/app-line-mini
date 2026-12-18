@@ -1,3 +1,7 @@
+import { assistantCheck } from '../../../adapters/out/integrations/assistant-check.server.ts'
+import { probeAssistant } from '../../../infrastructure/integrations/openai/assistant-check.server.ts'
+import { embed } from '../../../infrastructure/integrations/openai/embeddings.server.ts'
+import { mediaReader } from '../../../infrastructure/integrations/openai/conversation-media.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import { readPrivateLineDestination } from '../../../infrastructure/persistence/iam/firestore/line-identity.server.ts'
 import { serverEnv } from '../../../environments/server.server.ts'
@@ -7,7 +11,6 @@ import {
   nearestEvidence,
   scopedConversation,
 } from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
-import { embed } from '../../../infrastructure/integrations/openai/embeddings.server.ts'
 import { budgetedProviders } from './conversation-providers.server.ts'
 import { conversationMedia } from '../../../adapters/out/integrations/conversation-media.server.ts'
 import { conversationTransactions } from '../../dependencies/repository/firestore/conversation.server.ts'
@@ -22,6 +25,7 @@ import { randomUUID } from 'node:crypto'
 import {
   activeConversationBinding,
   authorizeAttachmentArchive,
+  checkAssistant,
   collectAuthorizedBatch,
   conversationSourceStore,
   dailyBudget,
@@ -35,22 +39,22 @@ import {
   readConversationResponse,
   readConversationReviewInbox,
   readConversationTools,
-} from '../../../contexts/repository/contracts/application.ts'
+} from '../../../contexts/resource/contracts/application.ts'
 import type {
   Conversation,
   ConversationEvent,
   ConversationInput,
-} from '../../../contexts/repository/contracts/application.ts'
+} from '../../../contexts/resource/contracts/application.ts'
 import { downloadConversationContent } from '../../../infrastructure/integrations/line/messaging/group/conversation-content.server.ts'
-import { parseConversationMedia } from '../../../infrastructure/integrations/openai/conversation-media.server.ts'
-import type { SummaryProvider } from '../../../contexts/repository/contracts/index.ts'
+import { vectorModel } from '../../../contexts/resource/contracts/index.ts'
+import type { SummaryProvider } from '../../../contexts/resource/contracts/index.ts'
 import type { ResourceScope } from '../../../core/resource/scope.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
+} from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
 import { archiveLineAttachment } from './archive-line-attachment.server.ts'
 import { readRepositorySummary } from '../repository/collaboration.server.ts'
@@ -183,7 +187,7 @@ function processLineConversationSources(
 ) {
   return processConversationSources(
     sources(destination, groupId, policyId, db),
-    conversationMedia(downloadConversationContent, parseConversationMedia),
+    conversationMedia(downloadConversationContent, mediaReader),
     budgetedProviders(conversationBudget(firestoreUnitOfWork(db), destination, groupId, policyId))
       .candidateProvider,
     randomUUID,
@@ -236,7 +240,7 @@ export async function operateConversation(
     provide:
       provider ?? ((payload, record) => budgetedProviders(budget(record)).summaryProvider(payload)),
     semantic: {
-      embed: (texts, record) => embed(texts, budget(record)),
+      embed: (texts, record) => embed(vectorModel, texts, budget(record)),
       nearest: (policy, vector) => nearestEvidence(db, destination, groupId, policy, vector),
     },
     group: (scope, id) => ({
@@ -327,5 +331,22 @@ export function conversationSettings(
     permitted: (scope, record) => conversationPermitted(scope, input.groupId, record),
     configured: () => Boolean(serverEnv('OPENAI_API_KEY')?.trim()),
     now: Date.now,
+  })
+}
+
+export function checkConversationAssistant(
+  subject: string,
+  input: Pick<ConversationInput, 'resource' | 'groupId'>,
+) {
+  const db = adminFirestore()
+  return checkAssistant({
+    snapshot: (work) => readFirestoreSnapshot(db, work),
+    unit: firestoreUnitOfWork(db),
+    binding: (scope) => activeBinding(scope, input.resource, input.groupId, subject),
+    bot: async () => (await runtimeMessagingClient().getBotInfo()).userId,
+    spend: (scope, destination) => conversationSpend(scope, destination, input.groupId),
+    now: Date.now,
+    limit: Number(serverEnv('CONVERSATION_DAILY_MICRO_USD') ?? 500000),
+    check: assistantCheck(probeAssistant),
   })
 }

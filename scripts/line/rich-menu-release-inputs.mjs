@@ -14,7 +14,6 @@ export const nativeReleasePaths = Object.freeze([
 // affect rendering through transitive dependencies, so never skip verification on a lock change.
 export const richMenuVerificationPaths = Object.freeze([
   ...nativeReleasePaths,
-  'src/infrastructure/integrations/line/index.ts',
   'src/infrastructure/integrations/line/config/api-origin.server.ts',
   'src/environments/line.ts',
   'src/environments/required-env.server.ts',

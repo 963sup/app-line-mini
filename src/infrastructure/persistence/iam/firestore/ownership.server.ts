@@ -24,7 +24,7 @@ import {
   retainedTeams,
   teamAccessChanges,
 } from '../../../../contexts/iam/contracts/persistence.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import { markAccountAccessChange } from './mark-account-access-change.server.ts'
 import type { Firestore, Transaction } from 'firebase-admin/firestore'
 import type {

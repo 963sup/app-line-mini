@@ -4,7 +4,7 @@ import type {
   ConversationEvidenceStore,
   DailySpend,
   PersonalSession,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/resource/contracts/persistence.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -18,7 +18,7 @@ import {
   needsIndex,
   searchableSource,
   vectorKey,
-} from '../../../../contexts/repository/contracts/persistence.ts'
+} from '../../../../contexts/resource/contracts/persistence.ts'
 
 type Candidate = NonNullable<Conversation['candidates']>[number]
 type StoredConversation = Omit<Conversation, 'candidates'> & {

@@ -16,7 +16,9 @@
     "tests/oracles/resource/expense-claim.oracle.test.ts": 8,
     "tests/oracles/resource/points.oracle.test.ts": 10,
     "tests/oracles/integration/line-events.oracle.test.ts": 10,
-    "tests/oracles/integration/dispatch.oracle.test.ts": 12
+    "tests/oracles/integration/dispatch.oracle.test.ts": 12,
+    "tests/oracles/integration/conversation.oracle.test.ts": 65,
+    "tests/oracles/iam/repository-permission.oracle.test.ts": 61
   },
   "sources": {
     "src/contexts/iam/domain/enterprise/effective-membership.ts": {
@@ -111,6 +113,31 @@
     },
     "src/adapters/out/messaging/telegram/telegram-ping.server.ts": {
       "minKilled": 15,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/adapters/out/integrations/assistant-check.server.ts": {
+      "minKilled": 14,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/adapters/out/integrations/conversation-candidates.server.ts": {
+      "minKilled": 158,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/adapters/out/integrations/conversation-media.server.ts": {
+      "minKilled": 89,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/adapters/out/integrations/conversation-summary.server.ts": {
+      "minKilled": 97,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/iam/domain/relationship/permission.ts": {
+      "minKilled": 174,
       "maxGaps": 0,
       "maxUnowned": 0
     }

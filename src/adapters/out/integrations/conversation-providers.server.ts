@@ -1,47 +1,54 @@
 import type {
   CandidateProvider,
   SummaryProvider,
-} from '../../../contexts/repository/contracts/index.ts'
+} from '../../../contexts/resource/contracts/index.ts'
 
-type Input = Parameters<CandidateProvider>[0]
-type ExtractCandidates = (
-  input: Omit<Input, 'messages'> & {
-    messages: Array<{ id: string; at: number; text: string; author: string }>
-  },
-) => ReturnType<CandidateProvider>
+import { summarizeConversation } from './conversation-summary.server.ts'
+import { extractConversationCandidates } from './conversation-candidates.server.ts'
+import { InvalidConversationOutput } from './conversation-output.server.ts'
+import type { StructuredResponse } from './conversation-output.server.ts'
 
 /** Never forward upstream bodies, model output or SDK exceptions to the caller. */
 export function conversationProviders(
-  summarize: SummaryProvider,
-  extract: ExtractCandidates,
+  request: StructuredResponse,
   invalid: (error: unknown) => boolean,
 ) {
-  async function invoke<T>(request: () => Promise<T>) {
+  async function invoke<T>(run: () => Promise<T>) {
     try {
-      return await request()
+      return await run()
     } catch (error) {
-      throw new Error(invalid(error) ? '模型輸出不符合契約' : '模型服務呼叫失敗')
+      throw new Error(
+        error instanceof InvalidConversationOutput || invalid(error)
+          ? '模型輸出不符合契約'
+          : '模型服務呼叫失敗',
+      )
     }
   }
   const summaryProvider: SummaryProvider = ({ question, previous, messages }) =>
     invoke(() =>
-      summarize({
-        ...(question && { question }),
-        previous,
-        messages: messages.map(({ id, at, text }) => ({ id, at, text })),
-      }),
+      summarizeConversation(
+        {
+          ...(question && { question }),
+          previous,
+          messages: messages.map(({ id, at, text }) => ({ id, at, text })),
+        },
+        request,
+      ),
     )
   const candidateProvider: CandidateProvider = ({ messages, ...state }) =>
     invoke(() =>
-      extract({
-        ...state,
-        messages: messages.map(({ id, at, text, authorIndex }) => ({
-          id,
-          at,
-          text,
-          author: 'member-' + authorIndex,
-        })),
-      }),
+      extractConversationCandidates(
+        {
+          ...state,
+          messages: messages.map(({ id, at, text, authorIndex }) => ({
+            id,
+            at,
+            text,
+            author: 'member-' + authorIndex,
+          })),
+        },
+        request,
+      ),
     )
   return { summaryProvider, candidateProvider }
 }

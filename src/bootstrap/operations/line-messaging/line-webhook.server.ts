@@ -1,5 +1,6 @@
 import { handlePersonal } from './personal.server.ts'
-import { adminFirestore, readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { scopedConversation } from '../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
 import { linePushFailure } from '../../../infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
 import { lineConversationDelivery } from '../../../adapters/out/messaging/line/conversation-response.server.ts'
@@ -17,7 +18,7 @@ import {
   deliverConversationResponse,
   maySendConversationAnswer,
   memberAnswer,
-} from '../../../contexts/repository/contracts/application.ts'
+} from '../../../contexts/resource/contracts/application.ts'
 import { deliveryOutbox } from '../../../infrastructure/persistence/messaging/line-outbox.server.ts'
 import {
   conversationAlreadyAccepted,

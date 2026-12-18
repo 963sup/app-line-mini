@@ -1,14 +1,14 @@
 import { contentFileRevisionExists } from '../content/file/read-file-reference.server.ts'
 import { stableTupleKey } from '../../../infrastructure/persistence/firestore/stable-tuple-key.server.ts'
 import { manageProjectTask } from '../../../contexts/project/contracts/application.ts'
-import { applyConversationClaim } from '../../../contexts/resource/contracts/application.ts'
+import { manageRestrictedAnnouncement } from '../../../contexts/repository/contracts/application.ts'
 import {
+  applyConversationClaim,
   manageCalendarEntry,
-  manageRestrictedAnnouncement,
   operateConfirmedTool,
   resolveConversationToolRows,
-} from '../../../contexts/repository/contracts/application.ts'
-import type { Conversation } from '../../../contexts/repository/contracts/application.ts'
+} from '../../../contexts/resource/contracts/application.ts'
+import type { Conversation } from '../../../contexts/resource/contracts/application.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { directTaskOperations } from '../../../infrastructure/persistence/project/firestore/task.server.ts'
 import { calendarEntryStore } from '../../../infrastructure/persistence/repository/firestore/calendar-entry.server.ts'

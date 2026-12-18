@@ -1,4 +1,4 @@
-import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { stageAccountRemoval } from '../../../../contexts/iam/contracts/application.ts'
 import {
   accountRemovalStore,

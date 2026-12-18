@@ -1,9 +1,9 @@
-import type { ConfirmedToolLocation } from '../../../../contexts/repository/contracts/persistence.ts'
 import { readToolValue } from '../../firestore/repository-record.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
 import type {
+  ConfirmedToolLocation,
   ExpenseDraft,
   ExpenseDraftStore,
 } from '../../../../contexts/resource/contracts/persistence.ts'

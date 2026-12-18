@@ -12,17 +12,8 @@
   "project/contracts/operations/project/manage-project.contract.ts": [
     "iam"
   ],
-  "repository/application/commands/conversation/operate-confirmed-tool.ts": [
-    "resource"
-  ],
-  "repository/application/commands/conversation/prepare-conversation-operation.ts": [
-    "resource"
-  ],
   "repository/application/event-handlers/delivery/line-group-issue-closed.ts": [
     "iam"
-  ],
-  "repository/application/ports/in/conversation/conversation-operation.ts": [
-    "resource"
   ],
   "repository/application/queries/pulse/read-pulse.ts": [
     "resource"
@@ -40,6 +31,9 @@
     "iam"
   ],
   "repository/contracts/operations/activity/repository-activity.contract.ts": [
+    "resource"
+  ],
+  "repository/contracts/operations/digest-subscription/digest-subscription.contract.ts": [
     "resource"
   ],
   "repository/contracts/operations/repository/manage-repository.contract.ts": [

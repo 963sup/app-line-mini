@@ -9,11 +9,11 @@ import type {
   UsernameChange,
   UsernameTarget,
 } from '../../../../contexts/iam/contracts/application.ts'
+import { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../../infrastructure/index.server.ts'
+} from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { firestoreUsernames } from '../../../../infrastructure/persistence/iam/firestore/username.server.ts'
 import { canReadPublicProfile, isAccountMember } from '../../iam/account-access.server.ts'
 

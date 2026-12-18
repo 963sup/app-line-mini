@@ -1,5 +1,6 @@
 /** Named line-messaging operations shared by transport adapters. Keep deferred entry points separate. */
 export {
+  checkConversationAssistant,
   conversationReviewInbox,
   conversationSettings,
   conversationTools,

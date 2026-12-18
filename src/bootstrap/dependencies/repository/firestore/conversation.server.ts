@@ -3,7 +3,7 @@ import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import {
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../../infrastructure/index.server.ts'
+} from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { dueDigestLocations } from '../../../../infrastructure/persistence/repository/firestore/conversation.server.ts'
 import { deliveryOutbox } from '../../../../infrastructure/persistence/messaging/line-outbox.server.ts'
 

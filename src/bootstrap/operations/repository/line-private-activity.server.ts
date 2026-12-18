@@ -2,8 +2,8 @@ import { routeActivity } from '../../../adapters/out/messaging/activity.ts'
 import { queueTelegramActivity } from '../../../infrastructure/persistence/messaging/telegram-activity.server.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import type { CheckInOutEvent } from '../../../contexts/repository/contracts/index.ts'
-import { readFirestoreSnapshot } from '../../../infrastructure/index.server.ts'
-import type { adminFirestore } from '../../../infrastructure/index.server.ts'
+import { readFirestoreSnapshot } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import type { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { repositoryActivityAccess } from '../resource/human/access.server.ts'
 import {
   readActivityDestination,

@@ -1,4 +1,4 @@
-import { manageDigestSubscription } from '../../../contexts/repository/contracts/application.ts'
+import { manageDigestSubscription } from '../../../contexts/resource/contracts/application.ts'
 import type { Principal } from '../../../core/identity/principal.ts'
 import type { DigestSubscriptionOperation } from '../../../contexts/repository/contracts/operations/digest-subscription/digest-subscription.contract.ts'
 import { operateConversation } from '../line-messaging/line-conversation.server.ts'

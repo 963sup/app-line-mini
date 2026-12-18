@@ -62,7 +62,7 @@ const directOutput = v.union([
         role,
         sources: v.array(
           v.object({
-            source: v.picklist(['owner', 'direct', 'base', 'team']),
+            source: v.picklist(['owner', 'direct', 'base', 'team', 'internal']),
             role,
             teamId: v.optional(resourceFieldSchema),
           }),

@@ -1,5 +1,5 @@
 /** @publicServerContract */
-import { adminFirestore } from '../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { firestoreOwnership } from '../../../infrastructure/persistence/iam/firestore/ownership.server.ts'
 import { mayManageOwners } from '../iam/account-access.server.ts'
 import type { TeamManagement } from '../../../contexts/iam/contracts/application.ts'

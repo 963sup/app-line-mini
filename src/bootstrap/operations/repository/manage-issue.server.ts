@@ -1,10 +1,10 @@
 /** @publicServerContract */
 import type { Principal } from '../../../core/identity/principal.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
-  adminFirestore,
   firestoreUnitOfWork,
   readFirestoreSnapshot,
-} from '../../../infrastructure/index.server.ts'
+} from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { firestoreRepositories } from '../../dependencies/repository/firestore/repository.server.ts'
 import { firestoreIssues } from '../../dependencies/repository/firestore/issue.server.ts'
 import { operateIssue } from '../../../contexts/repository/contracts/application.ts'

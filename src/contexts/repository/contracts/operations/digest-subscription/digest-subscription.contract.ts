@@ -1,5 +1,9 @@
 import * as v from 'valibot'
-import { conversationScope, digestNotice, digestRevision } from '../conversation.input.ts'
+import {
+  conversationScope,
+  digestNotice,
+  digestRevision,
+} from '../../../../resource/contracts/index.ts'
 
 const scope = {
   ...conversationScope,

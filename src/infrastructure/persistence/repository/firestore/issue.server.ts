@@ -7,7 +7,7 @@ import { readCompleteView } from './read-complete-view.server.ts'
 import type { firestoreClassifications as ImportedFirestoreClassifications } from './classifications.server.ts'
 import { readSnapshots } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { RepositoryProvider, RepositoryScope } from './repository.server.ts'
 import {
   acceptIssueChange,

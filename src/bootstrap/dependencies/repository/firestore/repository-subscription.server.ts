@@ -4,8 +4,8 @@ import {
   readWatch,
   saveWatch,
 } from '../../../../infrastructure/persistence/repository/firestore/repository-subscription.server.ts'
-import type { adminFirestore } from '../../../../infrastructure/index.server.ts'
-import { firestoreUnitOfWork } from '../../../../infrastructure/index.server.ts'
+import type { adminFirestore } from '../../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { firestoreUnitOfWork } from '../../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { readRepositorySummary } from '../../../operations/repository/collaboration.server.ts'
 
 export function repositorySubscription(

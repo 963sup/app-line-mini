@@ -1,7 +1,7 @@
 import { applyTrialEvent, mayDeliverTrial } from '../../../contexts/iam/contracts/application.ts'
 import { firebaseServerEnvironment } from '../../../infrastructure/integrations/firebase-admin/environment.server.ts'
-import type { adminFirestore } from '../../../infrastructure/index.server.ts'
-import { firestoreUnitOfWork } from '../../../infrastructure/index.server.ts'
+import type { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
+import { firestoreUnitOfWork } from '../../../infrastructure/integrations/firebase-admin/firestore/unit-of-work.server.ts'
 import { trialStore } from '../../../infrastructure/persistence/iam/firestore/review-trial.server.ts'
 import {
   receiveTrialBatch,

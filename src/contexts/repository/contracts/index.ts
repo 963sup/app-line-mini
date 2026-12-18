@@ -193,19 +193,3 @@ export type LineGroupClosure = LineGroupDelivery & {
 
 export { inboxCursorScope, isInboxCursor } from './inbox-cursor.ts'
 export { repositoryPath } from '../../../core/resource/location.ts'
-
-export type { AttachmentArchive } from '../application/ports/out/conversation/attachment-archive.ts'
-export type { ConversationMediaProvider } from '../application/ports/out/conversation/source-processing.ts'
-export type { ConversationResponsePorts } from '../application/ports/out/conversation/response-delivery.ts'
-export type { SummaryProvider } from '../application/ports/out/conversation/summary-provider.ts'
-export type {
-  ConversationAttachment,
-  ConversationEvent,
-} from '../domain/conversation/conversation.ts'
-export type { ConversationSummary } from '../domain/conversation/conversation.ts'
-export type { CandidateProvider } from '../application/ports/out/conversation/candidate-provider.ts'
-export { candidateChangeSchema } from './conversation-candidate.ts'
-export { conversationMediaByteLimit } from '../domain/conversation/conversation.ts'
-export type { ConversationInput } from '../application/ports/in/conversation/conversation-operation.ts'
-export { vectorModel } from '../domain/conversation/vector-state.ts'
-export type { PersonalCommand } from '../domain/conversation/personal.ts'

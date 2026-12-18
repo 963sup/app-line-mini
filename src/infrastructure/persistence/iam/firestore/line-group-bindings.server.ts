@@ -1,6 +1,6 @@
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import { firestoreTransaction } from '../../../integrations/firebase-admin/firestore/transaction-scope.server.ts'
-import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import { resourceRefKey } from '../../../../core/resource/ref.ts'
 import { queryDocuments } from '../../../integrations/firebase-admin/firestore/query-documents.server.ts'
 import {

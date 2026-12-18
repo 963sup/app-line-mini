@@ -1,4 +1,9 @@
-import { existsSync } from 'node:fs'
+import { existsSync, globSync } from 'node:fs'
+
+// Check unreferenced files too. The resolved dependency graph alone cannot reject an empty barrel.
+const barrels = globSync('src/infrastructure/**/{index,index.server,index.browser}.ts')
+if (barrels.length)
+  throw new Error('Import named infrastructure modules directly: ' + barrels.join(', '))
 
 // All rules govern authored modules; generated i18n, assets and SDK imports
 // retain their source-level checks. Mocks are terminal resolution targets.
@@ -47,6 +52,31 @@ const layouts = app + 'layouts/'
 const workflows = app + 'workflows/'
 const composition = app + '(?:widgets|workflows)/'
 const contexts = area('contexts')
+const openai = area('infrastructure/integrations/openai')
+const infra = area('infrastructure')
+const providers = infra + 'integrations/'
+const admin = providers + 'firebase-admin/'
+const firebaseEnvironment = admin + 'environment\\.server\\.ts$'
+const exact = (file) => '^' + file.replaceAll('.', '\\.') + '$'
+
+// Each exception is one existing source and its actual targets, including types.
+// Remove with its last consumer. See infrastructure/README.md#infrastructure-standard.
+const existingEdges = (name, from, target, entries) => [
+  deny(name, { path: from, pathNot: Object.keys(entries).map(exact) }, target),
+  ...Object.entries(entries).map(([source, allowed]) =>
+    restrict(
+      name + '-' + source.split('/').pop().split('.')[0],
+      exact(source),
+      target,
+      allowed.map(exact),
+    ),
+  ),
+]
+const iamEntry = 'src/contexts/iam/contracts/index.ts'
+const resourceEntry = 'src/contexts/resource/contracts/index.ts'
+const lineMessages = 'src/infrastructure/integrations/line/messaging/'
+const storage = 'src/infrastructure/persistence/messaging/'
+const protocol = lineMessages + 'delivery/protocol.ts'
 const contracts = contexts + '[^/]+/contracts/'
 const publicFeature = [features + '[^/]+/index\\.tsx?$', features + '[^/]+/[^/]+/index\\.ts$']
 const publicLayout = [
@@ -77,11 +107,17 @@ const layoutLoaders = ['project', 'repository'].map((owner) => ({
     '^src/routes/functions/' + owner + '/' + owner + '/read-public-container\\.functions\\.ts$',
 }))
 const browserIntegration =
-  '^src/infrastructure/integrations/(?:firebase/client/|line/(?:index\\.ts$|mini-app/(?:initialize|session|sharing|messaging|url)\\.ts$|messaging/chat/chat-export\\.browser\\.ts$|messaging/rich-menu/(?:grid|artwork)\\.ts)|google-maps/(?:coordinates|interactive-map\\.browser)\\.ts)'
+  '^src/infrastructure/integrations/(?:firebase/client/|line/(?:mini-app/(?:initialize|session|sharing|messaging|url)\\.ts$|messaging/chat/chat-export\\.browser\\.ts$|messaging/rich-menu/(?:grid|artwork)\\.ts)|google-maps/(?:coordinates|interactive-map\\.browser)\\.ts)'
 const cycle = { path: modules, circular: true }
 
 export default {
   forbidden: [
+    restrict('openai-public-entry-only', { path: modules, pathNot: openai }, openai, [
+      openai +
+        '(?:assistant-check|conversation-(?:cost|media)|structured-response|embeddings)\\.server\\.ts$',
+      openai + 'recognition/(?:issue-template-recognition|work-items|work-steps)\\.server\\.ts$',
+    ]),
+    deny('openai-no-contexts', openai, contexts),
     deny('adapter-in-no-out', area('adapters/in'), area('adapters/out')),
     deny('adapter-out-no-in', area('adapters/out'), area('adapters/in')),
     deny('adapter-no-use-case', area('adapters'), useCases),
@@ -128,11 +164,53 @@ export default {
       '^src/infrastructure/execution/',
       '^src/infrastructure/execution/poll\\.server\\.ts$',
     ),
+    restrict('infrastructure-http-neutral', infra + 'http/', modules, [
+      infra + 'http/',
+      area('core'),
+    ]),
+    deny('infrastructure-execution-injected-only', infra + 'execution/', modules),
     deny(
-      'infrastructure-mechanism-no-provider',
-      '^src/infrastructure/(?:http|execution)/',
-      '^src/infrastructure/(?:integrations|persistence|messaging)/',
+      'infrastructure-no-root-backedge',
+      infra + '(?:http|execution|integrations|messaging|persistence)/',
+      infra + '[^/]+\\.[cm]?tsx?$',
     ),
+    restrict(
+      'infrastructure-provider-isolation',
+      { path: providers + '([^/]+)/', pathNot: firebaseEnvironment },
+      providers,
+      providers + '$1/',
+    ),
+    restrict('firebase-admin-emulator-address', firebaseEnvironment, providers, [
+      admin,
+      providers + 'firebase/emulators/address\\.ts$',
+    ]),
+    ...existingEdges('integration-no-contexts', providers + '(?!openai/)', contexts, {
+      [lineMessages + 'group/conversation-content.server.ts']: [resourceEntry],
+      [lineMessages + 'group/conversation-delivery.server.ts']: [iamEntry, resourceEntry],
+      [lineMessages + 'group/group-reply.ts']: [resourceEntry],
+      [lineMessages + 'messages/locale.ts']: [iamEntry],
+      [lineMessages + 'messages/review-trial.server.ts']: [iamEntry],
+    }),
+    deny('persistence-no-delivery', infra + 'persistence/', infra + 'messaging/'),
+    ...existingEdges(
+      'persistence-storage-only',
+      infra + 'persistence/',
+      providers + '(?!firebase-admin/firestore/)',
+      {
+        [storage + 'line-inbox.server.ts']: [protocol, lineMessages + 'events/events.ts'],
+        [storage + 'line-outbox.server.ts']: [
+          protocol,
+          lineMessages + 'delivery/retry-protocol.server.ts',
+        ],
+        [storage + 'line-notification-sessions.server.ts']: [
+          'src/infrastructure/integrations/line/mini-app/service-message/client.server.ts',
+        ],
+      },
+    ),
+    restrict('messaging-no-channel-or-source-storage', infra + 'messaging/', infra, [
+      infra + 'messaging/',
+      admin + 'firestore/',
+    ]),
     deny(
       'integration-no-source-persistence',
       '^src/infrastructure/integrations/',
@@ -185,10 +263,12 @@ export default {
       modules,
       [app + '$1/$2/', app + 'i18n/'],
     ),
-    restrict('app-browser-integration-only', app, '^src/infrastructure/.+\\.[cm]?tsx?$', [
+    restrict(
+      'app-browser-integration-only',
+      app,
+      '^src/infrastructure/.+\\.[cm]?tsx?$',
       browserIntegration,
-      '^src/infrastructure/index\\.browser\\.ts$',
-    ]),
+    ),
     restrict(
       'transport-bootstrap-public-entry',
       transport,
@@ -217,10 +297,11 @@ export default {
       modules,
       '^src/bootstrap/operations/$1/',
     ),
-    deny('bootstrap-firestore-public-entry', area('bootstrap'), {
-      path: '^src/infrastructure/integrations/firebase-admin/(?:index|firestore/(?:firestore|transaction-scope|unit-of-work))\\.server\\.ts$',
-      dynamic: false,
-    }),
+    deny(
+      'bootstrap-firestore-native-private',
+      area('bootstrap'),
+      admin + 'firestore/(?:native-transaction|transaction-scope)\\.server\\.ts$',
+    ),
     restrict('external-context-public-entry', { pathNot: contexts }, contexts, [
       publicContext,
       operation,

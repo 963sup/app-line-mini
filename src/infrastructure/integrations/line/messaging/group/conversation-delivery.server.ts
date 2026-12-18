@@ -6,7 +6,7 @@ import {
   deliveryRetryKey,
   lineRetryWindowMs,
 } from '../delivery/retry-protocol.server.ts'
-import type { ConversationSummary } from '../../../../../contexts/repository/contracts/index.ts'
+import type { ConversationSummary } from '../../../../../contexts/resource/contracts/index.ts'
 import type { Delivery } from '../delivery/protocol.ts'
 
 function summaryKey(destination: string, eventId: string) {

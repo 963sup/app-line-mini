@@ -9,7 +9,7 @@ import { failureText } from '@/app/feedback/failure-text'
 import { formatDateTime } from '@/app/i18n/formatting'
 import * as m from '@/app/i18n/generated/messages.js'
 import { refreshFamilies } from '../../../query/refresh'
-import type { AssistantSettings } from '@/contexts/repository/contracts/client'
+import type { AssistantCheck, AssistantSettings } from '@/contexts/resource/contracts/client'
 
 type Props = { subject: string; groupId: string; repositoryId: string; pending: boolean }
 type Change =
@@ -62,6 +62,20 @@ export default function GroupAssistant({ subject, groupId, repositoryId, pending
       (await send({ action: 'conversation-settings' }, signal)).json(),
   })
   const data = status.data
+  const check = useMutation({
+    retry: false,
+    gcTime: 0,
+    networkMode: 'always',
+    onError: async (error) => {
+      if (error instanceof Response && (error.status === 403 || error.status === 401))
+        await status.refetch()
+    },
+    mutationFn: async () => {
+      const res = await send({ action: 'conversation-check-assistant' })
+      const result: AssistantCheck = await res.json()
+      return { result, at: Date.now(), destination: data?.destination }
+    },
+  })
   const change = useMutation({
     retry: false,
     gcTime: 0,
@@ -83,7 +97,7 @@ export default function GroupAssistant({ subject, groupId, repositoryId, pending
     const timer = setTimeout(() => void refetch(), Math.max(1000, expiry - Date.now() + 100))
     return () => clearTimeout(timer)
   }, [expiry, refetch])
-  const busy = pending || status.isFetching || change.isPending
+  const busy = pending || status.isFetching || change.isPending || check.isPending
   return (
     <section aria-label={m.assistant_group_title()} className="grid min-w-0 gap-3 text-sm">
       <Button
@@ -92,6 +106,7 @@ export default function GroupAssistant({ subject, groupId, repositoryId, pending
         className="justify-self-start"
         disabled={busy}
         onClick={() => {
+          check.reset()
           change.reset()
           void refetch()
         }}
@@ -114,6 +129,29 @@ export default function GroupAssistant({ subject, groupId, repositoryId, pending
           <p className="text-muted-foreground">
             {data.configured ? m.assistant_group_ready() : m.assistant_group_key()}
           </p>
+          {data.configured && (
+            <div className="grid gap-2 rounded-lg border p-3">
+              <p className="text-muted-foreground">{m.assistant_check_hint()}</p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => check.mutate()}
+              >
+                {check.isPending ? m.assistant_check_running() : m.assistant_check_title()}
+              </Button>
+              {check.isError && (
+                <p role="alert">
+                  {check.error instanceof Response && check.error.status === 429
+                    ? m.assistant_check_budget()
+                    : explain(check.error)}
+                </p>
+              )}
+              {check.data?.destination === data.destination && (
+                <Diagnostic result={check.data.result} at={check.data.at} />
+              )}
+            </div>
+          )}
           {data.state === 'active' ? (
             <Active key={data.policyId} data={data} busy={busy} run={change.mutate} />
           ) : (
@@ -334,5 +372,73 @@ function Setup({ self, busy, run }: Controls & { self?: string }) {
         {m.assistant_group_enable()}
       </Button>
     </form>
+  )
+}
+
+function Diagnostic({ result, at }: { result: AssistantCheck; at: number }) {
+  const { model, outcome } = result
+  const passed = outcome === 'passed'
+  const unknown = m.assistant_check_unknown()
+  const reasons: Record<AssistantCheck['outcome'], string> = {
+    passed: '',
+    'missing-key': m.assistant_group_key(),
+    authentication: m.assistant_check_auth(),
+    permission: m.assistant_check_denied(),
+    'model-unavailable': m.assistant_check_model_error(),
+    quota: m.assistant_check_insufficient(),
+    'rate-limit': m.assistant_check_rate(),
+    'invalid-output': m.assistant_check_invalid(),
+    unavailable: m.assistant_check_unavailable(),
+    timeout: m.assistant_check_timeout(),
+  }
+  const rows = [
+    [
+      m.assistant_check_key(),
+      passed
+        ? m.assistant_check_valid()
+        : outcome === 'authentication' || outcome === 'missing-key'
+          ? m.assistant_check_fail()
+          : unknown,
+    ],
+    [
+      m.assistant_check_model() + ' · ' + model,
+      passed
+        ? m.assistant_check_accessible()
+        : outcome === 'model-unavailable'
+          ? m.assistant_check_fail()
+          : unknown,
+    ],
+    [
+      m.assistant_check_quota(),
+      passed
+        ? m.assistant_check_enough()
+        : outcome === 'quota'
+          ? m.assistant_check_fail()
+          : unknown,
+    ],
+    [
+      m.assistant_check_inference(),
+      passed
+        ? m.assistant_check_success()
+        : outcome === 'timeout' || outcome === 'unavailable'
+          ? unknown
+          : m.assistant_check_fail(),
+    ],
+  ] as const
+  return (
+    <div role="status" className="grid gap-2">
+      <p className="text-muted-foreground">
+        {m.assistant_check_time()} · {formatDateTime(at)}
+      </p>
+      <dl className="grid gap-1">
+        {rows.map(([name, value]) => (
+          <div key={name} className="flex flex-wrap justify-between gap-x-2">
+            <dt>{name}</dt>
+            <dd className="font-medium">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      {!passed && <p>{reasons[outcome]}</p>}
+    </div>
   )
 }

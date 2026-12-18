@@ -1,6 +1,6 @@
 import { isValidMenuAlias } from '../../src/infrastructure/integrations/line/messaging/actions/rich-menu-switch.ts'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
-import { miniAppUrl } from '../../src/infrastructure/integrations/line/index.ts'
+import { miniAppUrl } from '../../src/infrastructure/integrations/line/mini-app/url.ts'
 import { renderRichMenu } from '../../src/infrastructure/integrations/line/messaging/rich-menu/render.server.ts'
 import { join } from 'node:path'
 import {

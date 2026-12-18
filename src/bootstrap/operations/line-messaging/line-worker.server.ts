@@ -1,5 +1,5 @@
 import type { LineJob } from '../../../infrastructure/execution/poll.server.ts'
-import { adminFirestore } from '../../../infrastructure/index.server.ts'
+import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import { runtimeMessagingClient } from '../../../infrastructure/integrations/line/messaging/runtime-client.server.ts'
 import { processCommand } from '../../../infrastructure/integrations/line/messaging/chat/command.server.ts'
 import {

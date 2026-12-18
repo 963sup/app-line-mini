@@ -1,7 +1,5 @@
-import {
-  readFirestoreSnapshot,
-  runFirestoreTransaction,
-} from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { readFirestoreSnapshot } from '../../../integrations/firebase-admin/firestore/unit-of-work.server.ts'
+import { runFirestoreTransaction } from '../../../integrations/firebase-admin/firestore/native-transaction.server.ts'
 import type { TransactionScope } from '../../../../core/transaction/scope.ts'
 import type {
   AssignmentNotice,

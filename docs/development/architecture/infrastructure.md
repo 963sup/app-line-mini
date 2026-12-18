@@ -16,7 +16,7 @@ Implementations may be shared for the same technical responsibility and lifecycl
 
 ## External SDK packages
 
-Separate [browser entry points](../../../src/infrastructure/index.browser.ts) and [server entry points](../../../src/infrastructure/index.server.ts) by runtime. Existing narrow entry points and lazy loading control startup costs. Bootstrap obtains shared Firestore, transaction scopes, and the Unit of Work from server entry points. Within the technical layer, depend directly on required implementations to avoid importing aggregate entry points back into their components.
+Separate [browser modules](../../../src/infrastructure/integrations/firebase/client/) and [server modules](../../../src/infrastructure/integrations/firebase-admin/README.md) by runtime. Existing narrow entry points and lazy loading control startup costs. Bootstrap obtains shared Firestore, transaction scopes, and the Unit of Work from server entry points. Within the technical layer, depend directly on required implementations to avoid importing aggregate entry points back into their components.
 
 | Runtime       | Allowed dependencies and restrictions                                                                                                                                                                                                                                                     |
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
