@@ -1,32 +1,116 @@
 {
   "tests": {
+    "tests/oracles/iam/enterprise-membership.oracle.test.ts": 12,
     "tests/oracles/iam/invitation.oracle.test.ts": 28,
     "tests/oracles/integration/access-delivery.oracle.test.ts": 45,
-    "tests/oracles/iam/line-registration.oracle.test.ts": 56
+    "tests/oracles/iam/line-registration.oracle.test.ts": 56,
+    "tests/oracles/iam/owner-access.oracle.test.ts": 10,
+    "tests/oracles/iam/team-membership.oracle.test.ts": 8,
+    "tests/oracles/integration/transaction-scope.oracle.test.ts": 10,
+    "tests/oracles/project/repository-link.oracle.test.ts": 8,
+    "tests/oracles/project/revision.oracle.test.ts": 14,
+    "tests/oracles/repository/group-delivery.oracle.test.ts": 8,
+    "tests/oracles/repository/team-grants.oracle.test.ts": 12,
+    "tests/oracles/repository/enterprise-team.oracle.test.ts": 24,
+    "tests/oracles/resource/budget.oracle.test.ts": 14,
+    "tests/oracles/resource/expense-claim.oracle.test.ts": 8,
+    "tests/oracles/resource/points.oracle.test.ts": 10,
+    "tests/oracles/integration/line-events.oracle.test.ts": 10,
+    "tests/oracles/integration/dispatch.oracle.test.ts": 12
   },
   "sources": {
+    "src/contexts/iam/domain/enterprise/effective-membership.ts": {
+      "minKilled": 18,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/iam/domain/relationship/repository-links.ts": {
+      "minKilled": 30,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
     "src/contexts/iam/domain/relationship/invitation.ts": {
       "minKilled": 19,
       "maxGaps": 0,
       "maxUnowned": 0
     },
     "src/contexts/repository/domain/repository/grants.ts": {
-      "minKilled": 90,
-      "maxGaps": 3,
-      "maxUnowned": 104
+      "minKilled": 199,
+      "maxGaps": 0,
+      "maxUnowned": 0
     },
     "src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts": {
-      "minKilled": 30,
-      "maxGaps": 4,
-      "maxUnowned": 1
+      "minKilled": 35,
+      "maxGaps": 0,
+      "maxUnowned": 0
     },
     "src/infrastructure/integrations/line/messaging/events/events.ts": {
-      "minKilled": 51,
-      "maxGaps": 202,
+      "minKilled": 233,
+      "maxGaps": 20,
       "maxUnowned": 0
     },
     "src/contexts/iam/application/commands/identity/register-line-chat.ts": {
       "minKilled": 175,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/iam/application/commands/membership/change-team-membership.ts": {
+      "minKilled": 37,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/iam/domain/relationship/access-owner.ts": {
+      "minKilled": 23,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/project/domain/project/project.ts": {
+      "minKilled": 43,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/project/domain/repository-link/repository-link.ts": {
+      "minKilled": 8,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/repository/domain/delivery/group-delivery.ts": {
+      "minKilled": 3,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/resource/application/services/financial/expense-claim-access.ts": {
+      "minKilled": 32,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/resource/domain/financial/capacity.ts": {
+      "minKilled": 26,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/contexts/resource/domain/financial/points/account/points-account.ts": {
+      "minKilled": 32,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/core/resource/version.ts": {
+      "minKilled": 11,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/infrastructure/integrations/firebase-admin/firestore/transaction-scope.server.ts": {
+      "minKilled": 40,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/adapters/out/messaging/dispatch.ts": {
+      "minKilled": 20,
+      "maxGaps": 0,
+      "maxUnowned": 0
+    },
+    "src/adapters/out/messaging/telegram/telegram-ping.server.ts": {
+      "minKilled": 15,
       "maxGaps": 0,
       "maxUnowned": 0
     }

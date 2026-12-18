@@ -1,3 +1,4 @@
+import type { RepositoryLink } from './repository-links.ts'
 import { permitsTeamParent, reparentTeam } from './hierarchy.ts'
 
 /**
@@ -102,18 +103,31 @@ export function changeTeams(
 /** Never infer team disclosure from repository admin rights. */
 export function disclosedTeams<T extends Pick<Team, 'ownerAccountId' | 'members' | 'visible'>>(
   subject: string,
-  account?: { id: string; members: Array<string>; directOwners: Array<string>; teams?: Array<T> },
+  account?: {
+    id: string
+    members: Array<string>
+    directOwners: Array<string>
+    teams?: Array<T>
+    repositoryLinks?: Array<RepositoryLink>
+  },
 ) {
   if (!account?.members.includes(subject)) return []
-  return (
-    account.teams?.filter(
+  const linked =
+    account.repositoryLinks?.filter(
+      (link) =>
+        link.grantScope === account.id &&
+        (link.visible || link.members.includes(subject) || account.directOwners.includes(subject)),
+    ) ?? []
+  return [
+    ...linked,
+    ...(account.teams?.filter(
       (team) =>
         team.ownerAccountId === account.id &&
         (team.visible === true ||
           team.members.includes(subject) ||
           account.directOwners.includes(subject)),
-    ) ?? []
-  )
+    ) ?? []),
+  ]
 }
 
 /** Drop only invalid legacy edges in the read model. Never publish or create a membership. */

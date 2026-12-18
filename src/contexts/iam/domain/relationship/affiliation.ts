@@ -3,6 +3,8 @@ export type EnterpriseAffiliation = {
   enterpriseId?: string | null
   enterpriseAffiliationVersion?: number
   linkedTeams?: Array<string>
+  /** Organization version at link creation. Pre-existing links use generation zero. */
+  teamLinkVersions?: Record<string, number>
 }
 
 export type AffiliationChange =

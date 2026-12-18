@@ -167,3 +167,97 @@ test('private repository access follows the active grant', async ({
     await c.close()
   }
 })
+
+test('enterprise team write ends at unlink and cannot revive on relink', async ({
+  page,
+  browser,
+}) => {
+  test.setTimeout(160000)
+  const peer = await browser.newPage()
+  try {
+    await login(page, 'Local owner')
+    await page.goto('about:blank')
+    const userId = await login(peer, 'Local developer')
+    await peer.goto('about:blank')
+    const organizationId = 'organization:' + randomUUID()
+    const accountId = 'enterprise:' + randomUUID()
+    const teamId = accountId + '/' + randomUUID()
+    const owner = '/api/account/manage-owners'
+    const teams = '/api/account/manage-teams'
+    const access = '/api/repository/manage-access'
+    const name = 'Linked' + randomUUID().slice(0, 8)
+    const ok = async (path: string, data: object) => {
+      const response = await api(page, path, data)
+      expect(response).toMatchObject({ code: 200 })
+      return response.body
+    }
+    await ok(owner, { action: 'create', accountId: organizationId, name })
+    await ok(owner, { action: 'create', accountId, organizationId, name: 'Ent' + name })
+    await ok('/api/iam/change-owner-eligibility', {
+      action: 'add-member',
+      accountId,
+      userId,
+      expectedVersion: 1,
+    })
+    await ok(teams, { action: 'create', accountId, teamId, name: 'Ops', expectedVersion: 2 })
+    await ok('/api/iam/change-team-membership', {
+      accountId,
+      teamId,
+      userId,
+      action: 'grant',
+      expectedVersion: 3,
+    })
+    const link = { accountId: organizationId, teamId }
+    await ok(teams, { ...link, action: 'link', expectedVersion: 2 })
+    const { repository } = await ok('/api/repository', {
+      ownerId: organizationId,
+      name,
+      requestId: randomUUID(),
+    })
+    const repositoryId = repository.id
+    const target = { organizationId, repositoryId }
+    const inspect = () => ok(access, { ...target, action: 'inspect' })
+    const settings = await inspect()
+    expect(settings.teams).toContainEqual({ id: teamId, name: 'Ops' })
+    const grant = {
+      ...target,
+      teamId,
+      action: 'grant',
+      role: 'write',
+      expectedVersion: settings.version,
+      accessVersion: 0,
+    }
+    const directory = () =>
+      ok(access, {
+        ownerId: organizationId,
+        repositoryId,
+        action: 'inspect-direct',
+      })
+    await ok(access, grant)
+    expect((await directory()).effectiveAccess).toContainEqual(
+      expect.objectContaining({
+        uid: userId,
+        role: 'write',
+        sources: expect.arrayContaining([{ source: 'team', teamId, role: 'write' }]),
+      }),
+    )
+    expect((await inspect()).repositories[0].teamIds).toEqual([teamId])
+    const path = '/repositories/' + organizationId + '/' + repositoryId
+    const issues = '/api' + path + '/issues'
+    const title = 'linked-' + randomUUID()
+    expect(await api(peer, issues, { title, requestId: randomUUID() })).toMatchObject({ code: 201 })
+    await peer.goto(path)
+    await expect(peer.getByRole('heading', { name, exact: true })).toBeVisible()
+    await ok(teams, { ...link, action: 'unlink', expectedVersion: settings.version })
+    expect((await api(page, access, { ...grant, accessVersion: 1 })).code).toBe(409)
+    expect((await api(peer, issues)).code).toBe(404)
+    await ok(teams, { ...link, action: 'link', expectedVersion: settings.version + 1 })
+    expect((await inspect()).repositories[0].teamIds).toEqual([])
+    expect((await api(peer, issues)).body.issues).toMatchObject([{ title }])
+    expect((await directory()).effectiveAccess).toContainEqual(
+      expect.objectContaining({ uid: userId, role: 'read' }),
+    )
+  } finally {
+    await peer.close()
+  }
+})

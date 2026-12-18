@@ -95,9 +95,14 @@ export function firestoreRepositoryAccess(
     },
     async teamRead(repositoryId, version, teamId, action, role, accessVersion) {
       const facts = await readOrg()
-      if (!disclosedTeams(subject, facts).some((t) => t.id === teamId)) return false
-      const team = repositoryTeamChange(organizationId, teamId, version, facts, (uid) =>
-        repositoryTeamIncarnations(organizationId, uid, facts),
+      if (!facts) return false
+      const teams = disclosedTeams(subject, facts)
+      const team = repositoryTeamChange(
+        organizationId,
+        teamId,
+        version,
+        { ...facts, teams },
+        (uid) => repositoryTeamIncarnations(organizationId, uid, facts),
       )
       if (!team) return false
       return repositories.changeTeamRead(

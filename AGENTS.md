@@ -12,6 +12,15 @@ GitHub supplies the collaboration semantics for enterprise governance, ERP, know
 - **MUST** Deny by default. Verify identity, resource, minimum eligibility and legal transitions. Define success, rejection, replay and unknown outcomes.
 - **MUST** Preserve the Domain Map mandate; proactively apply [product alignment](docs/development/foundations/product-alignment.md) and [foundational models](docs/development/foundations/foundational-models.md) to relevant design, implementation, review and exploration decisions.
 
+## GitHub semantic alignment
+
+- **MUST** Use official GitHub Docs as the primary reference for applicable collaboration and governance semantics.
+- **MUST** Preserve applicable relationships, eligibility, permissions, policies, lifecycle transitions and observable outcomes across User, Enterprise, Organization, Team and Repository.
+- **MUST** Identify the applicable GitHub product scope, authoritative documentation and business purpose before introducing or changing a reference-derived domain model.
+- **MUST** Distinguish implemented behavior, intentional adaptations, migration gaps and unresolved product decisions in the owning Context.
+- **MUST** Verify applicable positive, rejection, revocation, inheritance and concurrent-change outcomes at the source operation boundary.
+- **MUST NOT** Treat a GitHub feature as an approved product requirement solely because the reference implementation provides it.
+
 ## Normative keywords and review
 
 - **MUST** Apply [BCP 14](https://www.rfc-editor.org/info/bcp14/) to AGENTS.md. Justify SHOULD/SHOULD NOT deviations and impact. MAY grants no new permission.
@@ -79,7 +88,3 @@ GitHub supplies the collaboration semantics for enterprise governance, ERP, know
 - **MUST** Follow [Oxfmt safeguards and pre-commit checks](docs/development/standards/oxfmt.md) for formatting and code/style changes.
 - **MUST NOT** Create branches or PRs (including Draft) without explicit authorization, bypass branch protection or force-push.
 - **MUST** Use the existing authorized branch for direct commits. For authorized or existing PRs, follow the [PR lifecycle and regression gates](docs/development/workflow/pnpm.md#pr-生命週期與回歸門檻).
-
-## Behavioral verification
-
-- **MUST** Use the [project Oracles skill](.agents/skills/oracles/SKILL.md) for requested Oracle exploration, changes to Oracle-owned invariants, related state or replay regressions, and synchronization of derived behavioral specifications.

@@ -8,13 +8,13 @@ Run `pnpm test:e2e` after [workspace setup](../workflow/environment.md) and `pnp
 
 The browser selects an identity through the [LIFF mock](../integrations/line/liff-mock.md). The LINE adapter verifies the token through the simulator. IAM owns the resulting identity and session. The browser can observe the account but cannot grant access. Keep the real application, HTTP handlers, session cookies and Firebase adapters in the path. Never inject trusted actors or replay captured tokens.
 
-| Transition | Evidence | Regression caught |
-| --- | --- | --- |
-| Guest → developer | Select the synthetic developer on /home, observe token exchange and inspect the account menu | A login redirect without a usable identity |
-| Reload | Reopen the menu and check the same name | Identity lost across navigation |
-| Sign out → reload | Session deletion succeeds, resume returns no user ID, account menu stays absent | Stale session restored |
-| Explicit sign-in → owner | Same tab shows only the second identity in the menu | Stale actor presented after a switch |
-| Foreign origin → resume | HTTP 403 without a new cookie | Session negotiation allowed across origins |
+| Transition               | Evidence                                                                                     | Regression caught                          |
+| ------------------------ | -------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| Guest → developer        | Select the synthetic developer on /home, observe token exchange and inspect the account menu | A login redirect without a usable identity |
+| Reload                   | Reopen the menu and check the same name                                                      | Identity lost across navigation            |
+| Sign out → reload        | Session deletion succeeds, resume returns no user ID, account menu stays absent              | Stale session restored                     |
+| Explicit sign-in → owner | Same tab shows only the second identity in the menu                                          | Stale actor presented after a switch       |
+| Foreign origin → resume  | HTTP 403 without a new cookie                                                                | Session negotiation allowed across origins |
 
 Use the screenshot under `test-results/` to inspect the second account. Failed cases retain a screenshot and trace. Treat traces as sensitive even with synthetic identities. Restrict access and retention. Inspect a failing trace with `pnpm exec playwright show-trace <trace.zip>`. A visible account proves no resource entitlement.
 
@@ -32,19 +32,21 @@ Run the full suite in a fresh Emulator process. Keep worker state isolated from 
 
 The columns enumerate the operations exercised. A dash means this suite makes no claim for that operation. Business rules belong to the source context. The browser, HTTP routes and queue integrations exercise different boundaries.
 
-| Capability | Create / read | Update / invalid transition | Denial / replay / concurrency | Removal / consistency |
-| --- | --- | --- | --- | --- |
-| IAM and Account | Signed chat registration and login | Switch identity | Foreign origin denied, registration replay | Sign out, reload and compare identity |
-| Organization / Enterprise | Establish both, inspect ownership | Stale version rejected | Non-owner creation and deletion rejected | Reread owner and member list |
-| Teams / membership | Create team, add user | Grant and revoke team membership | Unauthorized add, stale add | Delete team and remove member |
-| Repository | Create and list private repository | Versioned write role, reject stale version | Three browser contexts, repeated creation, denied writes | Revoke and reread through a new login |
-| Issues | Create and list | Close and reopen, stale reopen | Concurrent same request ID and denied creation | Reread one issue after rejection |
-| Discussions | Create category and thread | — | — | Reread thread after leaving page |
-| Projects / tasks | Create private project and personal task | Complete task | Project request replay and separate actor list | Reload completed task |
-| Version control | Initialize and push text | Reject stale head, push new revision | Unauthorized read and push, request replay | Read old and new content by reference |
-| Notifications | Assign issue and reload inbox | Reject stale reassignment | Only one matching notice | After revocation the inbox is empty and hides the title |
-| Finance | Create personal draft and list | Update and reject stale revision | Mismatched actor denied | Verify unchanged value and other actor isolation |
-| Approval | Attach PNG, submit and reread | Missing evidence and stale rejection | Member cannot self-approve | Same submission replays, manager approval persists and removes draft |
+| Capability                | Create / read                               | Update / invalid transition                | Denial / replay / concurrency                            | Removal / consistency                                                |
+| ------------------------- | ------------------------------------------- | ------------------------------------------ | -------------------------------------------------------- | -------------------------------------------------------------------- |
+| IAM and Account           | Signed chat registration and login          | Switch identity                            | Foreign origin denied, registration replay               | Sign out, reload and compare identity                                |
+| Organization / Enterprise | Establish both, inspect ownership           | Stale version rejected                     | Non-owner creation and deletion rejected                 | Reread owner and member list                                         |
+| Enterprise eligibility    | Read own directory across two organizations | Add and remove membership                  | Hidden enterprise and sibling account denied             | Recheck after last source disappears                                 |
+| Teams / membership        | Create team, add user                       | Grant and revoke team membership           | Unauthorized add, stale add                              | Delete team and remove member                                        |
+| Enterprise team grants    | Link and list an enterprise team            | Grant write and create an issue            | Stale grant rejected after unlink                        | Relink restores base read only                                       |
+| Repository                | Create and list private repository          | Versioned write role, reject stale version | Three browser contexts, repeated creation, denied writes | Revoke and reread through a new login                                |
+| Issues                    | Create and list                             | Close and reopen, stale reopen             | Concurrent same request ID and denied creation           | Reread one issue after rejection                                     |
+| Discussions               | Create category and thread                  | —                                          | —                                                        | Reread thread after leaving page                                     |
+| Projects / tasks          | Create private project and personal task    | Complete task                              | Project request replay and separate actor list           | Reload completed task                                                |
+| Version control           | Initialize and push text                    | Reject stale head, push new revision       | Unauthorized read and push, request replay               | Read old and new content by reference                                |
+| Notifications             | Assign issue and reload inbox               | Reject stale reassignment                  | Only one matching notice                                 | After revocation the inbox is empty and hides the title              |
+| Finance                   | Create personal draft and list              | Update and reject stale revision           | Mismatched actor denied                                  | Verify unchanged value and other actor isolation                     |
+| Approval                  | Attach PNG, submit and reread               | Missing evidence and stale rejection       | Member cannot self-approve                               | Same submission replays, manager approval persists and removes draft |
 
 Remaining product checks include discussion moderation, project removal, notification read and archive actions, repository attachment uploads and disbursement settlement. Do not infer these from a successful draft or inbox render.
 
@@ -58,14 +60,14 @@ The deployed registration postback replies inline. No production postback curren
 
 Use only the [test channel procedure](../integrations/line/README.md#真機開發). Record the SHA, device, OS, LINE release, test channel alias, time, expected outcome and observed result. Keep tokens and identifiers out of the record. All rows require a real device.
 
-| Step | Pass condition |
-| --- | --- |
-| HTTPS tunnel and Webhook Verify | Only the signed endpoint is reachable externally. Verify succeeds and unsigned traffic is rejected. |
-| LIFF launch in LINE WebView | Initialization completes and the selected test identity matches the account menu after reload. |
-| Deep link | Authorized resource opens after authentication. The other actor cannot see its private title. |
-| Rich Menu | Compare the test channel's active areas and destinations with the local rendering. Exercise each tap. |
-| Webhook and redelivery | Correlate the signed event with one business effect on reread. |
-| Sign out and switch accounts | Back navigation and reopening the deep link cannot recover the previous actor's data. |
+| Step                            | Pass condition                                                                                        |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| HTTPS tunnel and Webhook Verify | Only the signed endpoint is reachable externally. Verify succeeds and unsigned traffic is rejected.   |
+| LIFF launch in LINE WebView     | Initialization completes and the selected test identity matches the account menu after reload.        |
+| Deep link                       | Authorized resource opens after authentication. The other actor cannot see its private title.         |
+| Rich Menu                       | Compare the test channel's active areas and destinations with the local rendering. Exercise each tap. |
+| Webhook and redelivery          | Correlate the signed event with one business effect on reread.                                        |
+| Sign out and switch accounts    | Back navigation and reopening the deep link cannot recover the previous actor's data.                 |
 
 Stop the tunnel and worker and remove only this run's synthetic data when finished.
 

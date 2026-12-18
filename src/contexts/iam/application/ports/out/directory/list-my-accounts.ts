@@ -6,7 +6,7 @@ export interface AccountDirectory {
   personalAccount: (subject: string) => Promise<Pick<User, 'displayName'> | null>
   memberships: (subject: string) => Promise<
     Array<
-      Omit<AccountDirectoryEntry, 'enterpriseId' | 'kind'> & {
+      Omit<AccountDirectoryEntry, 'enterpriseId' | 'kind' | 'hasOrganizationMembership'> & {
         memberId: string
         kind: 'Enterprise' | 'Organization'
         enterpriseId?: string | null

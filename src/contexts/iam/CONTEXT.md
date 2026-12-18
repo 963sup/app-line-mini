@@ -6,7 +6,7 @@ Repository 持有單庫角色指派。Access 以來源授權和 Account 名冊�
 
 [模型](model.md) · [操作與驗收](ports.md) · [子域與跨域關係](../domain-map.md)
 
-成員與角色的有效性由 IAM 根據來源事實判斷。私人帳號摘要限 Session 本人。已登入者可讀取其他使用者的公開 Profile 摘要。匿名容器讀取另由來源用例驗證所有者已公開的投影。
+成員與角色的有效性由 IAM 根據來源事實判斷。[企業有效組織資格](model.md#企業有效組織資格)由 IAM 彙整，與企業帳戶切換、直接 Owner 和單庫角色分開判定。私人帳號摘要限 Session 本人。已登入者可讀取其他使用者的公開 Profile 摘要。匿名容器讀取另由來源用例驗證所有者已公開的投影。
 
 參見[通用語言](language.md)與[帳號讀取契約](application/queries/directory/read-account.ts)。
 

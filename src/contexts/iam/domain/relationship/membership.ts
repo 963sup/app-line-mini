@@ -1,3 +1,5 @@
+import { repositoryLink } from './repository-links.ts'
+import type { RepositoryLink } from './repository-links.ts'
 import { governedAccountKind } from './governance-namespace.ts'
 import type { Team } from './team.ts'
 
@@ -84,7 +86,9 @@ type EnterpriseRoster = {
   id: string
   kind: 'Enterprise' | 'Organization'
   members: Array<string>
-  teams?: Array<{ id: string; ownerAccountId: string; members: Array<string> }>
+  teams?: Array<
+    Pick<Team, 'id' | 'ownerAccountId' | 'members' | 'incarnation' | 'visible'> & { name?: string }
+  >
 }
 
 /** Only the current enterprise roster and its own teams can supply membership. */
@@ -98,12 +102,14 @@ export function enterpriseMembershipTeams(enterprise: EnterpriseRoster, subject:
 /** Read-only projection. Never promote an indirect member to Owner or persist the union. */
 export function effectiveMembership<
   T extends {
+    id?: string
+    teamLinkVersions?: Record<string, number>
     enterpriseId?: string | null
     linkedTeams?: Array<string>
     members: Array<string>
     directOwners: Array<string>
   },
->(account: T, enterprise?: EnterpriseRoster) {
+>(account: T, enterprise?: EnterpriseRoster): T & { repositoryLinks?: Array<RepositoryLink> } {
   if (
     !enterprise ||
     enterprise.kind !== 'Enterprise' ||
@@ -113,13 +119,17 @@ export function effectiveMembership<
     return account
   const links = new Set(account.linkedTeams)
   const members = new Set(account.members)
+  const repositoryLinks: Array<RepositoryLink> = []
   const eligible = new Set(enterprise.members)
   for (const team of enterprise.teams ?? []) {
     if (team.ownerAccountId !== enterprise.id || !links.has(team.id)) continue
     for (const uid of team.members) if (eligible.has(uid)) members.add(uid)
+    const link = repositoryLink(account, team, eligible)
+    if (link) repositoryLinks.push(link)
   }
   return {
     ...account,
+    ...(repositoryLinks.length && { repositoryLinks }),
     members: [...members],
     directOwners: effectiveDirectOwners(account),
   }

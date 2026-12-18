@@ -17,7 +17,7 @@ Only a current version may change reader membership. Archived repositories still
 
 ### delivery
 
-Replays preserve the retry key. Only an accepted-request receipt during sending confirms a duplicate. Temporary failures remain retryable.
+Replays preserve the retry key. Only an accepted-request receipt during sending confirms a duplicate. Temporary failures remain retryable. The retry window ends one minute before the 24-hour key lifetime.
 
 ### personal-role
 
@@ -75,6 +75,7 @@ import { changeDirectGrant } from '../../../src/contexts/repository/domain/repos
 import {
   deliveryRetryKey,
   linePushFailure,
+  lineRetryWindowMs,
 } from '../../../src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts'
 
 type Step = { grant: boolean; stale: boolean; archived: boolean; exists: boolean }
@@ -127,20 +128,24 @@ oracleProperty({
     })
   },
   driver: (steps, observe) => {
-    let state = { ownerId: 'a', directReaders: new Array<string>(), accessVersion: 0 }
-    for (const s of steps) {
-      const r = changeDirectGrant(
-        { ...state, archived: s.archived },
-        {
-          uid: 'b',
-          version: state.accessVersion + Number(s.stale),
-          action: s.grant ? 'grant-direct' : 'revoke-direct',
-        },
-        false,
-        s.exists,
-      )
-      if (r.status === 'ok' && r.update) state = { ...state, ...r.update }
-      observe('access', [r.status, state.directReaders.includes('b'), state.accessVersion])
+    try {
+      let state = { ownerId: 'a', directReaders: new Array<string>(), accessVersion: 0 }
+      for (const s of steps) {
+        const r = changeDirectGrant(
+          { ...state, archived: s.archived },
+          {
+            uid: 'b',
+            version: state.accessVersion + Number(s.stale),
+            action: s.grant ? 'grant-direct' : 'revoke-direct',
+          },
+          false,
+          s.exists,
+        )
+        if (r.status === 'ok' && r.update) state = { ...state, ...r.update }
+        observe('access', [r.status, state.directReaders.includes('b'), state.accessVersion])
+      }
+    } catch (error) {
+      observe('threw', error instanceof Error ? error.name : 'unknown')
     }
   },
   check: (_, trace, expected) =>
@@ -164,11 +169,13 @@ oracleProperty({
   id: 'delivery',
   law: {
     statement:
-      'Replays preserve the retry key. Only an accepted-request receipt during sending confirms a duplicate. Temporary failures remain retryable.',
+      'Replays preserve the retry key. Only an accepted-request receipt during sending confirms a duplicate. Temporary failures remain retryable. The retry window ends one minute before the 24-hour key lifetime.',
     authority: 'LINE messaging delivery retry protocol',
     limits: 'HTTP classification and ordered retry keys. Excludes queue time and provider outages.',
   },
   owns: [
+    'src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts#lineRetryWindowMs',
+    'src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts#acceptedLineRetry',
     'src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts#linePushFailure',
     'src/infrastructure/integrations/line/messaging/delivery/retry-protocol.server.ts#deliveryRetryKey',
   ],
@@ -186,49 +193,57 @@ oracleProperty({
     'retry',
     'retry',
     'reject',
+    'reject',
     'unknown',
     'unknown',
     'accepted',
     'reject',
     'retry',
+    86_340_000,
   ],
   driver: (id: string, observe) => {
-    const key = deliveryRetryKey(['event', id])
-    observe('stable', key === deliveryRetryKey(['event', id]))
-    observe('ordered', id === 'event' || key !== deliveryRetryKey([id, 'event']))
-    observe('uuid', /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-8[a-f0-9]{3}-[a-f0-9]{12}$/.test(key))
-    for (const [status, receipt, sending] of [
-      [408, '', true],
-      [429, '', true],
-      [500, '', true],
-      [400, '', true],
-      [409, '', true],
-      [409, ' ', true],
-      [409, id + '-ack', true],
-      [409, 'ack', false],
-      [0, '', true],
-    ] as const) {
-      const error = status
-        ? new HTTPFetchError('fixture', {
-            status,
-            statusText: 'fixture',
-            body: '',
-            headers: new Headers(receipt ? { 'x-line-accepted-request-id': receipt } : {}),
-          })
-        : new Error('timeout')
-      const result = linePushFailure(error, sending)
-      observe(
-        'classification',
-        result.status !== status
-          ? 'incorrect HTTP status'
-          : result.accepted
-            ? 'accepted'
-            : result.retryable
-              ? 'retry'
-              : result.unconfirmed
-                ? 'unknown'
-                : 'reject',
-      )
+    try {
+      const key = deliveryRetryKey(['event', id])
+      observe('stable', key === deliveryRetryKey(['event', id]))
+      observe('ordered', id === 'event' || key !== deliveryRetryKey([id, 'event']))
+      observe('uuid', /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-8[a-f0-9]{3}-[a-f0-9]{12}$/.test(key))
+      for (const [status, receipt, sending] of [
+        [408, '', true],
+        [429, '', true],
+        [500, '', true],
+        [400, '', true],
+        [400, 'ack', true],
+        [409, '', true],
+        [409, ' ', true],
+        [409, id + '-ack', true],
+        [409, 'ack', false],
+        [0, '', true],
+      ] as const) {
+        const error = status
+          ? new HTTPFetchError('fixture', {
+              status,
+              statusText: 'fixture',
+              body: '',
+              headers: new Headers(receipt ? { 'x-line-accepted-request-id': receipt } : {}),
+            })
+          : new Error('timeout')
+        const result = linePushFailure(error, sending)
+        observe(
+          'classification',
+          result.status !== status
+            ? 'incorrect HTTP status'
+            : result.accepted
+              ? 'accepted'
+              : result.retryable
+                ? 'retry'
+                : result.unconfirmed
+                  ? 'unknown'
+                  : 'reject',
+        )
+      }
+      observe('retry window', lineRetryWindowMs)
+    } catch (error) {
+      observe('threw', error instanceof Error ? error.name : 'unknown')
     }
   },
   check: (_, trace, expected) =>
@@ -290,30 +305,34 @@ oracleProperty({
     })
   },
   driver: (actions, observe) => {
-    let state = {
-      ownerId: 'owner',
-      archived: false,
-      accessVersion: 0,
-      directRoles: [{ uid: 'other', role: 'write' }],
-    }
-    for (const action of actions) {
-      const result = changeDirectGrant<string>(
-        state,
-        {
-          action: 'set-role',
-          role: action === 'remove' ? null : action === 'wrong' ? 'read' : 'write',
-          uid: action === 'owner' ? 'owner' : 'member',
-          version: action === 'replay' ? Math.abs(state.accessVersion - 1) : state.accessVersion,
-        },
-        false,
-        action !== 'missing',
-      )
-      if (result.status === 'ok' && result.update) state = { ...state, ...result.update }
-      observe('role', [
-        result.status,
-        state.accessVersion,
-        state.directRoles.filter((r) => r.role === 'write').map((r) => r.uid),
-      ])
+    try {
+      let state = {
+        ownerId: 'owner',
+        archived: false,
+        accessVersion: 0,
+        directRoles: [{ uid: 'other', role: 'write' }],
+      }
+      for (const action of actions) {
+        const result = changeDirectGrant<string>(
+          state,
+          {
+            action: 'set-role',
+            role: action === 'remove' ? null : action === 'wrong' ? 'read' : 'write',
+            uid: action === 'owner' ? 'owner' : 'member',
+            version: action === 'replay' ? Math.abs(state.accessVersion - 1) : state.accessVersion,
+          },
+          false,
+          action !== 'missing',
+        )
+        if (result.status === 'ok' && result.update) state = { ...state, ...result.update }
+        observe('role', [
+          result.status,
+          state.accessVersion,
+          state.directRoles.map((r) => (r.role === 'write' ? r.uid : null)),
+        ])
+      }
+    } catch (error) {
+      observe('threw', error instanceof Error ? error.name : 'unknown')
     }
   },
   check: (_, trace, expected) =>
@@ -409,34 +428,65 @@ oracleProperty({
     fixedSeeds: [42],
     constructed: [{ name: 'reverse', enters: [], build: () => ['b', 'standby', 'a', 'b'] }],
   },
-  model: (ids: Array<string>) =>
-    ids.filter((id) => id !== 'standby').map((id) => [id, id, 'push', null]),
+  model: (ids: Array<string>) => ({
+    destination: 'test',
+    ignored: ids.filter((id) => id === 'standby').length + 3,
+    jobs: ids
+      .filter((id) => id !== 'standby')
+      .map((id) => ({
+        eventId: id,
+        token: null,
+        command: {
+          operation: 'fixture',
+          delivery: 'push',
+          context: {
+            type: 'postback',
+            conversation: 'user',
+            destination: 'test',
+            eventId: id,
+            subject: 'member',
+            sourceId: 'member',
+            timestamp: 42,
+            params: { key: id },
+          },
+        },
+      })),
+  }),
   driver: (ids, observe) => {
-    const events = ids.map((webhookEventId) => ({
-      mode: webhookEventId === 'standby' ? 'standby' : 'active',
-      webhookEventId,
-      type: 'postback',
-      postback: { data: 'fixture' },
-      source: { type: 'user', userId: 'member' },
-    }))
-    const batch = selectEvents({ destination: 'test', events }, [
-      {
-        postback: 'fixture',
-        conversations: ['user'],
-        delivery: 'push',
-        publicReply: 'ok',
-        privatePostback: (_, ctx) => Promise.resolve(ctx.eventId),
-      },
-    ])
-    observe(
-      'commands',
-      batch?.jobs.map((job) => [
-        job.eventId,
-        job.command?.context.eventId,
-        job.command?.delivery,
-        job.token,
-      ]),
-    )
+    try {
+      const events = ids.map((webhookEventId) => ({
+        mode: webhookEventId === 'standby' ? 'standby' : 'active',
+        webhookEventId,
+        type: 'postback',
+        timestamp: 42,
+        postback: { data: 'fixture', params: { key: webhookEventId } },
+        source: { type: 'user', userId: 'member' },
+      }))
+      const sample = { ...events[0], mode: 'active' }
+      const batch = selectEvents(
+        {
+          destination: 'test',
+          events: [
+            ...events,
+            { ...sample, source: { type: 'group', groupId: 'g' } },
+            { ...sample, postback: { data: 'other' } },
+            { ...sample, source: { type: 'user' } },
+          ],
+        },
+        [
+          {
+            postback: 'fixture',
+            conversations: ['user'],
+            delivery: 'push',
+            publicReply: 'ok',
+            privatePostback: (_, ctx) => Promise.resolve(ctx.eventId),
+          },
+        ],
+      )
+      observe('commands', batch)
+    } catch (error) {
+      observe('threw', error instanceof Error ? error.name : 'unknown')
+    }
   },
   check: (_, trace, expected) =>
     differs('commands', 'admission', trace[0]?.value, expected) ?? pass,

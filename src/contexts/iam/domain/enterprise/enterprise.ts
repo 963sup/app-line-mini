@@ -10,5 +10,6 @@ export type Enterprise = GovernanceState & {
   enterpriseId?: never
   enterpriseAffiliationVersion?: never
   linkedTeams?: never
+  teamLinkVersions?: never
   repositoryBasePermission?: never
 }

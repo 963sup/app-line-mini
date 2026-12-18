@@ -77,7 +77,7 @@ export function changeRepositoryTeamGrant<TRole extends string>(
   return { teamReads, accessVersion: version + 1 }
 }
 
-/** Only a current team on this account can convey a versioned role. */
+/** IAM scopes a linked enterprise team to this organization without changing its owner. */
 export function repositoryTeamChange(
   organizationId: string,
   teamId: string,
@@ -86,14 +86,19 @@ export function repositoryTeamChange(
     | {
         version: number
         members: Array<string>
-        teams?: Array<{ id: string; ownerAccountId: string; incarnation?: string }>
+        teams?: Array<{
+          id: string
+          ownerAccountId: string
+          grantScope?: string
+          incarnation?: string
+        }>
       }
     | undefined,
   memberships: (uid: string) => ReadonlyMap<string, string>,
 ) {
   if (facts?.version !== version) return
   const team = facts.teams?.find(
-    (entry) => entry.id === teamId && entry.ownerAccountId === organizationId,
+    (entry) => entry.id === teamId && (entry.grantScope ?? entry.ownerAccountId) === organizationId,
   )
   if (!team) return
   const incarnation = team.incarnation ?? team.id
@@ -146,10 +151,11 @@ export function repositoryTeamDirectory(
     id: string
     name: string
     ownerAccountId: string
+    grantScope?: string
     incarnation?: string
   }> = [],
 ) {
-  const teams = roster.filter((team) => team.ownerAccountId === ownerId)
+  const teams = roster.filter((team) => (team.grantScope ?? team.ownerAccountId) === ownerId)
   const incarnations = new Map(teams.map((team) => [team.id, team.incarnation ?? team.id]))
   function currentGrants<TRole extends string>(grants: ReadonlyArray<TeamGrant<TRole>> = []) {
     return grants.filter(

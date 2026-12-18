@@ -250,3 +250,73 @@ test('a member submits evidence and only an independent manager can approve', as
     await member.close()
   }
 })
+
+test('my directory recomputes enterprise qualification across organizations without expanding account access', async ({
+  page,
+  browser,
+}) => {
+  const peer = await browser.newPage()
+  try {
+    await login(page, 'Local owner')
+    await page.goto('about:blank')
+    const userId = await login(peer, 'Local developer')
+    await peer.goto('about:blank')
+    const a = 'organization:' + randomUUID(),
+      b = 'organization:' + randomUUID(),
+      enterpriseId = 'enterprise:' + randomUUID()
+    const create = async (accountId: string, organizationId?: string) => {
+      expect(
+        await api(page, '/api/account/manage-owners', {
+          action: 'create',
+          accountId,
+          organizationId,
+          name: 'Membership' + randomUUID().slice(0, 8),
+        }),
+      ).toMatchObject({ code: 200 })
+    }
+    const change = async (
+      accountId: string,
+      expectedVersion: number,
+      action: 'add-member' | 'remove-member',
+    ) => {
+      expect(
+        await api(page, '/api/iam/change-owner-eligibility', {
+          accountId,
+          userId,
+          action,
+          expectedVersion,
+        }),
+      ).toMatchObject({ code: 200 })
+    }
+    const directory = '/api/account/list-my-accounts'
+    const check = async (hasOrganizationMembership: boolean) => {
+      expect((await api(peer, directory, {})).body.accounts).toContainEqual(
+        expect.objectContaining({ id: enterpriseId, hasOrganizationMembership }),
+      )
+    }
+    await create(a)
+    await create(b)
+    await create(enterpriseId, a)
+    expect(
+      await api(page, '/api/account/manage-teams', {
+        action: 'affiliate',
+        accountId: b,
+        enterpriseId,
+        expectedVersion: 1,
+      }),
+    ).toMatchObject({ code: 200 })
+    await change(a, 2, 'add-member')
+    expect(JSON.stringify((await api(peer, directory, {})).body)).not.toContain(enterpriseId)
+    expect((await api(peer, directory, { accountId: enterpriseId })).code).toBe(403)
+    await change(enterpriseId, 1, 'add-member')
+    await check(true)
+    expect((await api(peer, directory, { accountId: b })).code).toBe(403)
+    await change(b, 2, 'add-member')
+    await change(a, 3, 'remove-member')
+    await check(true)
+    await change(b, 3, 'remove-member')
+    await check(false)
+  } finally {
+    await peer.close()
+  }
+})

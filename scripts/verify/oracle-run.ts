@@ -27,12 +27,12 @@ for (const name of ['@tanstack/oracles', 'fast-check', 'vitest', 'vite']) {
     name + ' drift. Run pnpm install --frozen-lockfile',
   )
 }
-for (const name of ['oracles', 'oracles-explore']) {
-  assert(
-    readFileSync('.agents/skills/' + name + '/SKILL.md', 'utf8').includes('name: ' + name + '\n'),
-    name + ' unavailable',
-  )
-}
+assert(
+  readFileSync('.agents/skills/oracles-explore/SKILL.md', 'utf8').includes(
+    'name: oracles-explore\n',
+  ),
+  'oracles-explore unavailable',
+)
 const cli = resolve('node_modules/.bin/oracle-gaps')
 const help = execFileSync(cli, ['--help'], { encoding: 'utf8' })
 for (const flag of ['--source', '--config', '--package', '--out', '--contexts', '--seed'])

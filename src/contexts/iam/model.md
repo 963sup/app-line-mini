@@ -12,6 +12,18 @@
 
 [有效組織成員資格](domain/relationship/membership.ts) = 直接名冊 ∪（企業名冊 ∩ 同企業當前連結團隊成員）。失去最後來源即失去組織基礎權限。單庫授權獨立判定，企業團隊不授予組織 Owner 或組織團隊身分。此規則採用 [GitHub Enterprise Teams](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams) 的免邀請與基礎權限行為。
 
+### 企業有效組織資格
+
+依 GitHub Enterprise Cloud 的 [Abilities of roles in an enterprise](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-roles-in-your-enterprise/abilities-of-roles)，一般使用者在企業旗下任一組織具有有效成員或 Owner 資格，即具有該企業的組織成員資格。[Enterprise teams](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams) 指派也可建立這項來源。
+
+[enterpriseMembershipSources](domain/enterprise/effective-membership.ts) 消費同一次 IAM 成員查詢的快照，依本人、當前企業歸屬和組織 ID 去重。每次重讀重新計算，不持久化衍生名冊。直接加入與團隊指派同時存在時，失去其中一條路徑仍保留該組織。跨組織撤權只移除失效的來源，組織改隸後依新歸屬計算。空集合不成立。企業直接名冊、獨立單庫授權均不能單獨建立此資格。
+
+此結果不授予企業管理權、其他組織的進入權或儲存庫讀權。特殊管理角色、Managed Users、Guest Collaborator 與 Internal Repository 政策尚未納入。未來授權須在來源操作重新取得當前事實，不得信任目錄回傳值。
+
+### 團隊與單庫角色
+
+[企業團隊的單庫追加角色](domain/relationship/repository-links.ts)依 GitHub Enterprise Cloud 的 [Enterprise teams](https://docs.github.com/en/enterprise-cloud@latest/admin/managing-accounts-and-repositories/managing-users-in-your-enterprise/create-enterprise-teams) 提供跨組織協作。IAM 只投影當前企業、已連結團隊與企業名冊交集，保留團隊來源。組織團隊階層與維護資格不繼承此投影。各連結以建立時組織版本識別，既有連結視為第 0 代。解除或脫離企業後移除該連結世代，其他連結不變。組織級角色與企業強制授權不在本契約內。
+
 組織成員依同一份名冊中直接加入的團隊，繼承同組織祖先團隊的儲存庫角色。授權世代須符合授權來源團隊，斷鏈或循環不產生繼承。繼承不授予祖先團隊成員資格。解除父子關係後，下次讀取依當前名冊重算，保留其他有效來源。[單庫、團隊清單與分頁驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/global-resource-pages.test.ts)
 
 [有效權限](domain/relationship/permission.ts)是純領域服務，輸入為 UID、來源庫及當前 Account 快照。owner、有效直接角色、組織基礎權限及相符世代的團隊授權可分別貢獻有效角色；公開標題與具名摘要另行判定。封存限制可異動的操作。結果可重算，不另存一份有效成員或有效角色清單。[有效 Owner](domain/relationship/ownership.ts)要求同一帳戶上的直接 Owner 指派與直接名冊資格同時成立。
@@ -71,7 +83,7 @@ Account 是 User、Enterprise、Organization 三種來源模型的聯合，不�
 
 Enterprise 建立與起始 Organization 的歸附共同提交；歸附、解除與 Team Link 依既有交易及雙端資格／版本護欄。Enterprise Owner 資格不自動授予 Organization Owner 資格。User 或 Organization 可擁有 Repository／Project；其來源所有權由各目的 Context 保存，不在 Account 重複記錄。
 
-Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有文件形狀、識別和世代。讀取 Adapter 以現有帳戶名稱空間映射治理模型；不寫入額外 discriminator、不新增根集合、不回填。公開 Operation ID 維持不變。本人目錄以選填的 `viaEnterpriseTeam` 標示僅經企業團隊加入的組織。
+Firestore 保留 `users/{uid}`、`accounts/{accountId}` 及既有識別和世代。組織變更連結時在同一交易更新選填的 `teamLinkVersions`，僅記錄當前連結的建立版本。讀取 Adapter 以現有帳戶名稱空間映射治理模型；不寫入額外 discriminator、不新增根集合、不回填。公開 Operation ID 維持不變。本人目錄以選填的 `viaEnterpriseTeam` 標示僅經企業團隊加入的組織。
 
 各治理根依帳戶 ID、版本、成員、直接 Owner 與 Team 快照決策。Team ID 依歸屬定位，parentTeamId 限同組織。設置或更換父團隊時，從指定父團隊沿同一帳戶快照上溯，拒絕歸屬不符、斷鏈或循環。解除僅驗子團隊歸屬。團隊目錄、更名、刪除與新增企業團隊連結都以來源團隊的 ownerAccountId 核對歸屬。移除成員同時處理 Owner 資格。Account 要求至少一名有效 Owner，IAM 評估操作者資格及異動，雙方共用版本化儲存介面提交。[所有權](domain/relationship/ownership.ts) · [治理服務與條件寫入](application/services/ownership/ownership.ts) · [父團隊](domain/relationship/hierarchy.ts) · [治理交易](../../infrastructure/persistence/iam/firestore/ownership.server.ts)
 

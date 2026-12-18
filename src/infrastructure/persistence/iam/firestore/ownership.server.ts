@@ -18,6 +18,7 @@ import {
   governedAccountKind,
   initialGovernance,
   membershipDirectory,
+  nextLinkVersions,
   permitsGovernancePatch,
   preservesOwner,
   retainedTeams,
@@ -41,6 +42,7 @@ type AccountDocument = GovernanceState &
     | 'enterpriseId'
     | 'enterpriseAffiliationVersion'
     | 'linkedTeams'
+    | 'teamLinkVersions'
     | 'repositoryBasePermission'
     | 'publicMembers'
   >
@@ -72,6 +74,7 @@ function mapGovernedAccount(id: string, data: AccountDocument): GovernedAccount 
     id,
     ...(enterpriseId !== undefined && { enterpriseId }),
     ...(enterpriseAffiliationVersion !== undefined && { enterpriseAffiliationVersion }),
+    ...(data.teamLinkVersions && { teamLinkVersions: data.teamLinkVersions }),
     ...(linkedTeams !== undefined && { linkedTeams }),
     ...(repositoryBasePermission !== undefined && { repositoryBasePermission }),
   }
@@ -240,7 +243,16 @@ function ownershipDocuments(db: Firestore) {
     if (!(await invalidateTeamAccess(transaction, current, patch.teams))) return false
     initialize?.()
     const affiliation = affiliationChange(current, patch)
-    transaction.update(accounts.doc(id), { ...patch, ...affiliation, version: version + 1 })
+    const links =
+      patch.linkedTeams && current.kind === 'Organization'
+        ? { teamLinkVersions: nextLinkVersions(current, patch.linkedTeams) }
+        : {}
+    transaction.update(accounts.doc(id), {
+      ...patch,
+      ...affiliation,
+      ...links,
+      version: version + 1,
+    })
     markAccountAccessChange(db, transaction, id)
     for (const uid of accessChangeRecipients(current, patch, enterprise))
       markAccountAccessChange(db, transaction, uid)

@@ -29,9 +29,8 @@ export function changeProjectVisibility(
   visible: boolean,
   version: number,
 ) {
-  const current = state ?? { visible: false, version: 0 }
-  if (isImmediateVersionSuccessor(current.version, version) && current.visible === visible)
-    return current
-  if (current.version !== version || !canAdvanceVersion(current.version)) return
+  if (state && isImmediateVersionSuccessor(state.version, version) && state.visible === visible)
+    return state
+  if ((state?.version ?? 0) !== version || !canAdvanceVersion(version)) return
   return { visible, version: version + 1 }
 }

@@ -48,7 +48,7 @@
 
 [治理查詢](application/queries/ownership/read-account-governance.ts)先確認直接 Owner，才在同一唯讀快照查關聯組織。[資源搜尋](application/queries/directory/search-directory.ts)依查詢範圍選擇來源，個人選擇器只查 Profile。
 
-[目錄用例](application/queries/directory/list-my-accounts.ts)透過[目錄 Port](application/ports/out/directory/list-my-accounts.ts)取得本人與成員事實，採用 IAM 判定，只在企業可見時顯示組織所屬企業。團隊目錄依[目前可進入的團隊](application/queries/team/visible-teams.ts)隱去不可見父團隊。[LINE 註冊](application/commands/identity/register-line.ts)在同一交易建立身分與推薦歸屬，提交後才確認 Auth。私訊同意依[綁定政策](domain/identity/line-binding.ts)接受較新觀測或完全相同的重送。登入與群組指令共同使用[有效帳戶解析](application/services/identity/registered-line-identity.ts)，只有已綁定、Profile 存在且啟用才可取得登入憑證。[團隊切換驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)
+[目錄用例](application/queries/directory/list-my-accounts.ts)透過[目錄 Port](application/ports/out/directory/list-my-accounts.ts)取得本人與成員事實，採用 IAM 判定，只在企業可見時顯示組織所屬企業。本人目錄僅在原本可見的 Enterprise 列回傳布林值 `hasOrganizationMembership`，表示是否存在[有效組織來源](model.md#企業有效組織資格)。不回傳來源清單、不新增企業列，也不改變帳戶選取檢查。團隊目錄依[目前可進入的團隊](application/queries/team/visible-teams.ts)隱去不可見父團隊。[LINE 註冊](application/commands/identity/register-line.ts)在同一交易建立身分與推薦歸屬，提交後才確認 Auth。私訊同意依[綁定政策](domain/identity/line-binding.ts)接受較新觀測或完全相同的重送。登入與群組指令共同使用[有效帳戶解析](application/services/identity/registered-line-identity.ts)，只有已綁定、Profile 存在且啟用才可取得登入憑證。[團隊切換驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/browser/team-switcher.spec.ts)
 
 [模型與一致性邊界](model.md) · [對外操作清冊](../../../docs/development/operations.md)
 

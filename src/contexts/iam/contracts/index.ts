@@ -1,3 +1,4 @@
+import type { RepositoryLink } from '../domain/relationship/repository-links.ts'
 import type { Account } from '../domain/ownership/governed-account.ts'
 import type { GovernanceState } from '../domain/relationship/ownership.ts'
 import type { Team } from '../domain/relationship/team.ts'
@@ -11,6 +12,8 @@ export type AccountDirectoryEntry = {
   name: string
   kind: Account['kind']
   enterpriseId?: string
+  /** Current organization-derived qualification on an already visible enterprise. */
+  hasOrganizationMembership?: boolean
   viaEnterpriseTeam?: boolean
   canCreateEnterprise?: boolean
 }
@@ -43,6 +46,7 @@ export type AccountOwnershipFacts = { id: string } & Pick<
     Organization,
     'enterpriseId' | 'enterpriseAffiliationVersion' | 'repositoryBasePermission'
   > & {
+    repositoryLinks?: Array<RepositoryLink>
     teams?: Array<
       Pick<
         Team,

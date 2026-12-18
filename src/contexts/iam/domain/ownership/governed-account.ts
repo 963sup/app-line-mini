@@ -41,6 +41,7 @@ export function permitsGovernancePatch(account: GovernedAccount, patch: object):
       'enterpriseId',
       'enterpriseAffiliationVersion',
       'linkedTeams',
+      'teamLinkVersions',
       'publicMembers',
       'repositoryBasePermission',
     ].some((field) => Object.hasOwn(patch, field))

@@ -9,6 +9,8 @@
 - Repository 資源容器 → 穩定庫 ID 識別，名稱與 Owner 共同定位；穩定庫 ID 識別，名稱與 Owner 共同定位 （移轉）→ 庫及庫內資源身分不變；庫及庫內資源身分不變 → 重驗兩端管理權、舊授權與公開性。
 - Repository 資源容器 （封存）→ 限制來源命令；Repository 資源容器 → 單庫直接角色與團隊世代；單庫直接角色與團隊世代 → IAM 計算有效權限。
 
+[團隊授權](domain/repository/grants.ts)接受本組織團隊與 [IAM 提供的當前企業團隊連結](../iam/model.md#資格計算)。兩種管理清單與寫入共用可揭露的目標。企業團隊以來源 ID、團隊世代與連結世代識別，提交時重驗操作者、組織版本與目標。解除連結後舊授權不再生效，重新連結須重新授權。直接角色、其他團隊與基礎權限各自判定。組織只能撤銷該庫自己的追加授權。
+
 [治理轉移](domain/repository/governance.ts)保留庫 ID。移轉同時更新歸屬世代、治理版本、存取版本與可見性版本，清除舊團隊、直接角色及摘要讀者，並退回私人。重送須重驗兩端與收據世代。封存後仍可隱藏，不能重新公開。可見性零版沒有前版，立即重送須有同值的後繼版本。
 
 [統一資源治理契約](../domain-map.md#統一治理模型) · [容器與地址](domain/repository/repository.ts) · [移轉](application/commands/repository/transfer-repository.ts)

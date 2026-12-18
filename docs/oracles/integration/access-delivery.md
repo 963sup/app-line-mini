@@ -16,7 +16,7 @@ Only a current version may change reader membership. Archived repositories still
 
 ### delivery
 
-Replays preserve the retry key. Only an accepted-request receipt during sending confirms a duplicate. Temporary failures remain retryable.
+Replays preserve the retry key. Only an accepted-request receipt during sending confirms a duplicate. Temporary failures remain retryable. The retry window ends one minute before the 24-hour key lifetime.
 
 ### personal-role
 

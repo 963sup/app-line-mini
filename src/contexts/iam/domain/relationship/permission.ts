@@ -10,6 +10,12 @@ export type RepositoryAccessFacts = {
   members: Array<string>
   directOwners: Array<string>
   repositoryBasePermission?: RepositoryBasePermission
+  repositoryLinks?: Array<{
+    id: string
+    grantScope: string
+    members: Array<string>
+    incarnation: string
+  }>
   teams?: Array<{
     id: string
     incarnation?: string
@@ -30,7 +36,16 @@ export function repositoryTeamIncarnations(
   teamId?: string,
 ) {
   const result = new Map<string, string>()
-  if (account?.id !== ownerId || !account.teams || !isAccountMember(subject, account)) return result
+  if (account?.id !== ownerId || !isAccountMember(subject, account)) return result
+  for (const link of account.repositoryLinks ?? []) {
+    if (
+      link.grantScope === ownerId &&
+      (!teamId || teamId === link.id) &&
+      link.members.includes(subject)
+    )
+      result.set(link.id, link.incarnation)
+  }
+  if (!account.teams) return result
   const teams = new Map(
     account.teams.filter((t) => t.ownerAccountId === ownerId).map((t) => [t.id, t]),
   )

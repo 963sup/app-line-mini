@@ -154,7 +154,9 @@ export async function joinInvitedMembership(
 }
 
 /** Expose only effective roster facts and the affiliation generation, never the writable account. */
-export function accountOwnershipFacts(facts: GovernedAccount): AccountOwnershipFacts {
+export function accountOwnershipFacts(
+  facts: GovernedAccount & Pick<AccountOwnershipFacts, 'repositoryLinks'>,
+): AccountOwnershipFacts {
   const {
     id: accountId,
     enterpriseId,
@@ -175,6 +177,7 @@ export function accountOwnershipFacts(facts: GovernedAccount): AccountOwnershipF
     members,
     directOwners,
     repositoryBasePermission,
+    ...(facts.repositoryLinks && { repositoryLinks: facts.repositoryLinks }),
     teams: teams?.map(
       ({ id, name, ownerAccountId, members: itemMembers, incarnation, parentTeamId, visible }) => ({
         id,

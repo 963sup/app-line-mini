@@ -894,12 +894,22 @@ export function createFirestoreRepositories(db: Firestore, collaborators: Reposi
       version: number,
       grant: { id: string; incarnation: string; role?: RepositoryRole },
       action: 'grant' | 'revoke',
-      expectedAccessVersion?: number,
-      affectedMembers: ReadonlyArray<string> = [],
-      actor?: string,
+      expectedAccessVersion: number | undefined,
+      affectedMembers: ReadonlyArray<string>,
+      actor: string,
     ) {
       return change(ownerId, id, version, async (transaction, repository) => {
-        if (actor && !(await this.permission(transaction, id, actor))?.canManageAccess) return false
+        const facts = await withFirestoreTransactionScope(db, transaction, (scope) =>
+          readAccountOwnership(ownerId, scope),
+        )
+        if (
+          !facts ||
+          facts.version !== version ||
+          !effectiveRepositoryPermission(repository, actor, facts).canManageAccess
+        )
+          return false
+        const current = disclosedTeams(actor, facts).find((team) => team.id === grant.id)
+        if (!current || (current.incarnation ?? current.id) !== grant.incarnation) return false
         const update = changeRepositoryTeamGrant(repository, grant, action, expectedAccessVersion)
         if (update === 'replay') return true
         if (!update) return false

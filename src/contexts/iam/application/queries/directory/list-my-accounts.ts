@@ -1,3 +1,4 @@
+import { enterpriseMembershipSources } from '../../../domain/enterprise/effective-membership.ts'
 import type { AccountDirectory } from '../../ports/out/directory/list-my-accounts.ts'
 import type { AccountDirectoryEntry } from '../../../contracts/index.ts'
 
@@ -11,12 +12,14 @@ async function visibleAccounts(subject: string, directory: AccountDirectory) {
   const memberships = (await directory.memberships(subject)).filter((row) =>
     directory.canEnterAccount(subject, row.memberId),
   )
+  const sources = enterpriseMembershipSources(subject, memberships)
   const visible = new Set(memberships.map((row) => row.id))
   for (const row of memberships) {
     accounts.push({
       id: row.id,
       name: row.name,
       kind: row.kind,
+      ...(row.kind === 'Enterprise' && { hasOrganizationMembership: sources.has(row.id) }),
       ...(row.enterpriseId && visible.has(row.enterpriseId) && { enterpriseId: row.enterpriseId }),
       ...(row.viaEnterpriseTeam && { viaEnterpriseTeam: true }),
       ...(row.canCreateEnterprise && { canCreateEnterprise: true }),

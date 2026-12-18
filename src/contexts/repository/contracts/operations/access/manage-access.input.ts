@@ -60,7 +60,7 @@ export function parseManageAccessInput(
     if (
       !repositoryId.includes('/') &&
       isTeamId(teamId) &&
-      teamId.startsWith(organizationId + '/')
+      (teamId.startsWith(organizationId + '/') || teamId.startsWith('enterprise:'))
     ) {
       const { role, accessVersion } = input as Record<string, unknown>
       if (role !== undefined && !isRepositoryRole(role)) throw Error('無效團隊角色')

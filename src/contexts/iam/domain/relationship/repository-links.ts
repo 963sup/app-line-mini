@@ -1,0 +1,57 @@
+import type { EnterpriseAffiliation } from './affiliation.ts'
+
+/** Each link has its own lifetime. Editing another link preserves this one's grants. */
+export function nextLinkVersions(
+  current: EnterpriseAffiliation & { version: number },
+  ids: Array<string>,
+) {
+  const previous = new Set(current.linkedTeams)
+  return Object.fromEntries(
+    ids.map((id) => [
+      id,
+      previous.has(id) ? (current.teamLinkVersions?.[id] ?? 0) : current.version + 1,
+    ]),
+  )
+}
+
+/** A repository-only binding retains the enterprise identity. It is never a local team. */
+export type RepositoryLink = {
+  id: string
+  name: string
+  ownerAccountId: string
+  grantScope: string
+  incarnation: string
+  members: Array<string>
+  visible?: boolean
+}
+
+export function repositoryLink(
+  organization: EnterpriseAffiliation & { id?: string },
+  team: {
+    id: string
+    name?: string
+    incarnation?: string
+    visible?: boolean
+    ownerAccountId: string
+    members: Array<string>
+  },
+  eligible: ReadonlySet<string>,
+): RepositoryLink | undefined {
+  if (
+    !organization.id?.startsWith('organization:') ||
+    !team.id.startsWith(team.ownerAccountId + '/')
+  )
+    return
+  return {
+    id: team.id,
+    name: team.name ?? team.id,
+    ownerAccountId: team.ownerAccountId,
+    grantScope: organization.id,
+    incarnation: JSON.stringify([
+      team.incarnation ?? team.id,
+      organization.teamLinkVersions?.[team.id] ?? 0,
+    ]),
+    members: team.members.filter((uid) => eligible.has(uid)),
+    visible: team.visible,
+  }
+}
