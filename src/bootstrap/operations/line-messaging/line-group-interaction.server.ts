@@ -15,26 +15,20 @@ import { firestoreUnitOfWork } from '../../../infrastructure/integrations/fireba
 import type { LineGroupMessage } from '../../../adapters/in/line/group-events.ts'
 import { stageGroupReply } from '../../../infrastructure/persistence/messaging/line-inbox.server.ts'
 import { lineGroupBindingAccess } from '../account/line-group-bindings.server.ts'
-import { repositoryEventBus } from '../../events/repository-event-bus.server.ts'
 import { principalForLineAccount } from '../account/principal.server.ts'
-import {
-  authorizeRepositoryCheckIn,
-  recordRepositoryCheckIn,
-} from '../repository/activity.server.ts'
+import { authorizeRepositoryCheckIn } from '../repository/activity.server.ts'
 
 export async function handleLineGroupInteraction(
   message: LineGroupMessage,
   ports?: {
     identity: typeof principalForLineAccount
     work: UnitOfWork
-    events: ReturnType<typeof repositoryEventBus>
   },
 ) {
   return receiveCheckIn(message.text, (command) => {
-    const { identity, work, events } = ports ?? {
+    const { identity, work } = ports ?? {
       identity: principalForLineAccount,
       work: firestoreUnitOfWork(),
-      events: repositoryEventBus(),
     }
     const { destination, eventId, groupId, timestamp, userId, replyToken } = message
     return runGroupCheckIn(userId, {
@@ -56,32 +50,23 @@ export async function handleLineGroupInteraction(
                   authorizeRepositoryCheckIn(scope, binding.resource.id, actor, binding.ownerId),
                 ),
               perform: ({ resource, ownerId }, access, actor, intent) => {
-                if (intent.action === 'break' || intent.action === 'movement') {
-                  const target = {
-                    repositoryId: resource.id,
-                    ownerId,
-                    expectedOwnerGeneration: access.ownerGeneration,
-                  }
-                  return toggleHumanInterval(
-                    humanRecords(scope, target, (id) => readActivitySession(scope, target, id)),
-                    actor,
-                    access,
-                    {
-                      ...target,
-                      requestId: receipt.requestId,
-                      kind: intent.action,
-                      requestedAt: intent.requestedAt,
-                    },
-                    receivedAt,
-                  )
-                }
-                return recordRepositoryCheckIn(scope, access, events, actor, {
-                  ...intent,
+                const target = {
                   repositoryId: resource.id,
                   ownerId,
-                  requestId: receipt.requestId,
-                  location: null,
-                })
+                  expectedOwnerGeneration: access.ownerGeneration,
+                }
+                return toggleHumanInterval(
+                  humanRecords(scope, target, (id) => readActivitySession(scope, target, id)),
+                  actor,
+                  access,
+                  {
+                    ...target,
+                    requestId: receipt.requestId,
+                    kind: intent.action,
+                    requestedAt: intent.requestedAt,
+                  },
+                  receivedAt,
+                )
               },
               record: (entry) => receipt.record(entry),
               stageReply: (outcome) =>
@@ -96,7 +81,6 @@ export async function handleLineGroupInteraction(
             },
           )
         }),
-      dispatch: (event) => events.dispatch(event),
     })
   })
 }

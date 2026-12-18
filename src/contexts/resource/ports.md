@@ -56,11 +56,13 @@
 | resource.human 操作                                   | 輸入與結果                                                                      |
 | ----------------------------------------------------- | ------------------------------------------------------------------------------- |
 | list                                                  | 當前作用域，依申請或開始時間降冪列出可見紀錄。超過 5,000 筆報錯，避免不完整清單 |
-| startMovement、startBreak                             | 開始本人該類區間，回傳紀錄 ID                                                   |
-| endMovement、endBreak                                 | targetId 指定當前同類區間                                                       |
+| startBreak                                            | 開始本人該類區間，回傳紀錄 ID                                                   |
+| endMovement、endBreak                                 | targetId 指定當前同類區間，endMovement 只供無目的地的舊紀錄使用。               |
 | requestLeave、correctParticipation                    | 起訖、原因（1 至 500 字元）。補卡可指定 sessionId，起訖均不得晚於現在           |
 | approveLeave、rejectLeave、cancelLeave                | targetId 指定待審請假                                                           |
 | approveCorrection、rejectCorrection、cancelCorrection | targetId 指定待審補卡                                                           |
+
+新移動由帶 destination 的定位簽退開始，在指定庫定位簽到時結束。
 
 命令另帶 requestId。成功回傳 ok 及紀錄 ID。未登入、無權、狀態衝突與時間無效分別回傳 unauthenticated、forbidden、conflict、invalid。格式錯誤在入口拒絕。[授權與轉移](README.md#spec-第一版操作政策) · [交易驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/integration/human.test.ts) · [畫面驗收 (歷史)](https://github.com/963sup/app-line-mini/blob/368f21330423fd370741cde43e1a4a2e68f788e6/tests/e2e/activity.spec.ts)
 

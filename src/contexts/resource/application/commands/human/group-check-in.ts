@@ -48,11 +48,8 @@ async function dispatchGroupCheckIn<TAccess, TEvent>(
   if (!permitted.length) return { status: 'forbidden', resource: target } as const
   if (permitted.length !== 1) return { status: 'ambiguous', resource: null } as const
   const { binding, access } = permitted[0]
-  // A delayed check-out must not close a session opened after the verified event.
-  const intent: GroupParticipation =
-    command.action === 'check-in'
-      ? { action: 'check-in' }
-      : { action: command.action, requestedAt: occurredAt }
+  if (command.action !== 'break') return { status: 'open-app', resource: binding.resource } as const
+  const intent: GroupParticipation = { action: 'break', requestedAt: occurredAt }
   return {
     ...(await sources.perform(binding, access, subject, intent)),
     resource: binding.resource,
@@ -90,21 +87,16 @@ export async function commitGroupCheckIn<TAccess, TEvent>(
   }
 }
 
-/** Identity resolution precedes the retriable write. Only the committed attempt may dispatch an event. */
-export async function runGroupCheckIn<TEvent>(
+/** Identity resolution precedes the retriable write. Only a committed reply can be sent. */
+export async function runGroupCheckIn(
   userId: string | undefined,
   ports: {
     identity: (userId: string) => Promise<{ subject: string } | undefined>
-    commit: (
-      subject: string | null,
-      receivedAt: number,
-    ) => Promise<{ replyId: string; event: TEvent | undefined } | undefined>
-    dispatch: (event: TEvent) => Promise<unknown>
+    commit: (subject: string | null, receivedAt: number) => Promise<{ replyId: string } | undefined>
     now: () => number
   },
 ) {
   const actor = userId ? await ports.identity(userId) : undefined
   const committed = await ports.commit(actor?.subject ?? null, ports.now())
-  if (committed?.event) await ports.dispatch(committed.event)
   return committed?.replyId
 }

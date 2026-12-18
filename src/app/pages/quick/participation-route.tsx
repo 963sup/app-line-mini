@@ -18,7 +18,8 @@ const intents = [
   'history',
 ] as const
 export const Route = createFileRoute('/_mini-app/quick/participation')({
-  validateSearch: (raw): { action?: QuickParticipationIntent } => ({
+  validateSearch: (raw): { action?: QuickParticipationIntent; repositoryId?: string } => ({
+    repositoryId: typeof raw.repositoryId === 'string' ? raw.repositoryId : undefined,
     action: intents.find((intent) => intent === raw.action),
   }),
   beforeLoad: ({ search }) => {
@@ -29,11 +30,12 @@ export const Route = createFileRoute('/_mini-app/quick/participation')({
 
 function Page() {
   const session = useMiniAppContext()
-  const { action } = Route.useSearch()
+  const { action, repositoryId } = Route.useSearch()
   if (!session || !action) return <p>{m.sign_in_required()}</p>
   return (
     <ParticipationPage
-      key={session.account.id + ':' + action}
+      key={JSON.stringify([session.account.id, action, repositoryId])}
+      repositoryId={repositoryId}
       subject={session.account.id}
       intent={action}
     />
@@ -41,9 +43,11 @@ function Page() {
 }
 
 function ParticipationPage({
+  repositoryId,
   subject,
   intent,
 }: {
+  repositoryId?: string
   subject: string
   intent: QuickParticipationIntent
 }) {
@@ -51,6 +55,7 @@ function ParticipationPage({
     ownerId: string
     repositoryId: string
     name: string
+    origin?: { ownerId: string; repositoryId: string }
   }>()
   const navigate = useNavigate()
   const titles = {
@@ -72,15 +77,28 @@ function ParticipationPage({
           <p role="status">
             {m.operation_completed()} · {confirmed.name}
           </p>
+          {confirmed.origin && (
+            <Link to="/quick/participation" search={{ action: 'check-in' }}>
+              {m.move_arrive()}
+            </Link>
+          )}
           <Link
             to="/repositories/$ownerId/$repositoryId/actions/activity"
-            params={{ ownerId: confirmed.ownerId, repositoryId: confirmed.repositoryId }}
+            params={{
+              ownerId: confirmed.origin?.ownerId ?? confirmed.ownerId,
+              repositoryId: confirmed.origin?.repositoryId ?? confirmed.repositoryId,
+            }}
           >
             {m.my_activity_records()}
           </Link>
         </>
       ) : (
-        <QuickParticipation subject={subject} intent={intent} onConfirmed={setConfirmed} />
+        <QuickParticipation
+          repositoryId={repositoryId}
+          subject={subject}
+          intent={intent}
+          onConfirmed={setConfirmed}
+        />
       )}
       <Button
         variant="outline"

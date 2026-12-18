@@ -12,11 +12,7 @@ export type CheckInSource = {
   capabilities: { 'check-in-out'?: number }
 }
 
-export type GroupParticipation =
-  | { action: 'break'; requestedAt: number }
-  | { action: 'movement'; requestedAt: number }
-  | { action: 'check-in' }
-  | { action: 'check-out'; requestedAt: number }
+export type GroupParticipation = { action: 'break'; requestedAt: number }
 export type GroupSources<TAccess, TEvent> = {
   bindings: () => Promise<Array<CheckInSource>>
   isPresent: (binding: CheckInSource) => Promise<boolean>

@@ -1,3 +1,4 @@
+import { humanRecords } from '../../resource/firestore/human.server.ts'
 import { activeParticipationPointer } from '../../resource/firestore/active-participation.server.ts'
 import { readCompleteView } from './read-complete-view.server.ts'
 import { stableTupleKey } from '../../firestore/stable-tuple-key.server.ts'
@@ -69,6 +70,7 @@ function participationSource(
 ): ParticipationSource {
   const { db, transaction: tx } = firestoreTransaction(attempt)
   return {
+    movement: () => activeParticipationPointer(db, tx, subject).movement(),
     async pointer() {
       return activeParticipationPointer(db, tx, subject).read()
     },
@@ -154,6 +156,11 @@ export function participationCommand(
   return {
     ...participationSource(scope, subject, authorize),
     key: stableTupleKey,
+    setMovement: (value) => active.setMovement(value),
+    movementRecords: (origin) =>
+      humanRecords(scope, { ...origin, expectedOwnerGeneration: origin.ownerGeneration }, (id) =>
+        readActivitySession(scope, origin, id),
+      ),
     async receipt(id) {
       return (await tx.get(container.collection('receipts').doc(id))).data()
     },

@@ -52,7 +52,7 @@ flowchart TD
   Audit --> Reply[LINE SDK reply]
 ```
 
-The literal commands "簽到" (check-in) or "簽退" (checkout) locate Repositories in the source group that were effective at event time, remain usable now, and are authorized for the actor. Execute directly only with one candidate. If multiple candidates exist, append Repository ID to the command. Group messages reply only with operation status. Not found, disabled and source-rejected outcomes share a group prompt; audits retain actual outcomes.
+The literal commands "簽到" (check-in) or "簽退" (checkout) locate Repositories in the source group that were effective at event time, remain usable now, and are authorized for the actor. With one candidate, reply with a MINI App link for location capture and confirmation. If multiple candidates exist, append Repository ID to the command. Chat alone never writes attendance. Movement selects a permitted destination before location-based check-out and ends on location-based check-in there. Not found, disabled and source-rejected outcomes share a group prompt; audits retain actual outcomes.
 
 Firestore transaction jointly commits source activity, interaction record and pending reply work in the existing LINE inbox. Deduplicate by LINE destination and `webhookEventId`. Audits retain source group, Firebase UID, resolved resource, capability, action, event time and outcome. Fields stay empty when unresolved or no unique target. Existing inbox tracks LINE reply status subject to reply token expiry.
 

@@ -9,14 +9,9 @@ import { repositoryActivityAccess } from '../resource/human/access.server.ts'
 import {
   listEligibleActivities,
   operateParticipation,
-  participationHandlers,
   readOwnActiveParticipation,
 } from '../../../contexts/resource/contracts/application.ts'
-import type {
-  Access,
-  ActivityScope,
-  ActivityWrite,
-} from '../../../contexts/resource/contracts/index.ts'
+import type { Access, ActivityScope } from '../../../contexts/resource/contracts/index.ts'
 import type { TransactionScope } from '../../../core/transaction/scope.ts'
 import { adminFirestore } from '../../../infrastructure/integrations/firebase-admin/firestore/firestore.server.ts'
 import {
@@ -99,26 +94,3 @@ export function performActivity(
 }
 
 export { repositoryActivityAccess as authorizeRepositoryCheckIn }
-
-export function recordRepositoryCheckIn(
-  scope: TransactionScope,
-  access: NonNullable<Awaited<ReturnType<typeof repositoryActivityAccess>>>,
-  events: Pick<RepositoryEventBus<TransactionScope>, 'publish'>,
-  subject: string,
-  input: ActivityWrite,
-) {
-  return participationHandlers.recordParticipation(
-    participationCommand(
-      scope,
-      subject,
-      input,
-      ({ repositoryId, ownerId }) =>
-        repositoryActivityAccess(scope, repositoryId, subject, ownerId),
-      (event) => events.publish(scope, event),
-    ),
-    subject,
-    input,
-    access,
-    Date.now(),
-  )
-}

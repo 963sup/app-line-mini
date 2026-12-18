@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import { formText } from '@/shadcn/lib/form-text'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -155,6 +156,19 @@ function Records({
                 (r) => r.subject === subject && r.kind === kind && r.status === 'open',
               )
               const moving = kind === 'movement'
+              if (moving && (!active || active.requiresArrival))
+                return (
+                  <Link
+                    key={kind}
+                    to="/quick/participation"
+                    search={{
+                      action: active ? 'check-in' : 'movement',
+                      ...(!active && { repositoryId }),
+                    }}
+                  >
+                    {active ? m.move_arrive() : m.human_start_move()}
+                  </Link>
+                )
               const start = moving ? 'startMovement' : 'startBreak'
               const end = moving ? 'endMovement' : 'endBreak'
               return (

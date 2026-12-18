@@ -13,7 +13,11 @@
 
 ### SITE-FENCE-01
 
-沒有啟用圍欄時放行。任一完整包含定位誤差的圓即可放行，其他情況依證據分類。
+未啟用圍欄時僅略過距離判定。任一完整包含定位誤差的圓即可放行，其他情況依證據分類。
+
+### ATT-LOC-01
+
+兩種新打卡均須提供有效定位，無圍欄亦同。定位最久 120 秒，裝置時鐘最多快 30 秒。
 
 ## Authority
 
@@ -44,6 +48,7 @@ Repository 地點設定與 Resource Human 定位規則。
 不對跨圓聯集推斷精度範圍。
 */
 import { differs, oracleProperty, pass } from '@tanstack/oracles'
+import { validObservation } from '../../../src/contexts/resource/domain/human/location.ts'
 import { checkGeofences } from '../../../src/contexts/resource/domain/human/check-geofence.ts'
 import type { FenceObservation } from '../../../src/contexts/resource/domain/human/check-geofence.ts'
 
@@ -103,5 +108,55 @@ oracleProperty<Sample, unknown>({
     differs('result', id, trace, [{ checkpoint: 'result', value: expected }]) ?? pass,
   calibrations: [
     { name: 'missing result', law: id, history: { enumerated: 0 }, corrupt: () => [] },
+  ],
+})
+
+const sample = { latitude: 25, longitude: 121, accuracy: 5, capturedAt: 200000 }
+const observations: Array<{ location?: typeof sample | null; valid: boolean; now?: number }> = [
+  { location: null, valid: false },
+  { valid: false },
+  { location: sample, valid: true },
+  { location: { ...sample, capturedAt: 1 }, now: 1, valid: true },
+  { location: { ...sample, capturedAt: 0 }, now: 1, valid: false },
+  { location: { ...sample, capturedAt: -1 }, now: 1, valid: false },
+]
+for (const [key, good, bad] of [
+  ['latitude', [-90, 0, 90], [-91, 91, NaN, Infinity]],
+  ['longitude', [-180, 0, 180], [-181, 181, NaN, Infinity]],
+  ['accuracy', [0, 1], [-1, NaN, Infinity]],
+  ['capturedAt', [80000, 80001, 229999, 230000], [79999, 230001, 200000.5, NaN]],
+] as const) {
+  for (const valid of [true, false])
+    for (const value of valid ? good : bad)
+      observations.push({ location: { ...sample, [key]: value }, valid })
+}
+const evidenceLaw = 'ATT-LOC-01'
+oracleProperty<(typeof observations)[number], unknown>({
+  id: evidenceLaw,
+  law: {
+    statement: 'New attendance requires valid fresh location independent of fences.',
+    authority: 'Resource Human',
+    limits: 'Client coordinates are not hardware attestation.',
+  },
+  owns: ['src/contexts/resource/domain/human/location.ts#validObservation'],
+  histories: observations,
+  label: (s) => String(observations.indexOf(s)) + JSON.stringify(s),
+  model: (s) => s.valid,
+  driver(s, observe) {
+    try {
+      observe('result', validObservation(s.location, s.now ?? 200000))
+    } catch {
+      observe('result', 'threw')
+    }
+  },
+  check: (_, trace, expected) =>
+    differs('result', evidenceLaw, trace, [{ checkpoint: 'result', value: expected }]) ?? pass,
+  calibrations: [
+    {
+      name: '缺少定位仍通過',
+      law: evidenceLaw,
+      history: { enumerated: 0 },
+      corrupt: () => [{ checkpoint: 'result', value: true }],
+    },
   ],
 })

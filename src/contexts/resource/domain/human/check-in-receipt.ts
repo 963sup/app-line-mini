@@ -5,7 +5,10 @@ import type { ActivityLocation, ParticipationIntent } from './participation.ts'
  * The adapter supplies the persisted encoding. Owner generation is checked separately.
  */
 export function checkInReceiptIntent(
-  input: ParticipationIntent & { location?: ActivityLocation | null },
+  input: ParticipationIntent & {
+    location?: ActivityLocation | null
+    destination?: { ownerId: string; repositoryId: string; ownerGeneration: number }
+  },
   ownerGeneration: number,
   fingerprint: (parts: ReadonlyArray<string | number | null>) => string,
 ) {
@@ -22,6 +25,14 @@ export function checkInReceiptIntent(
       input.location?.longitude ?? null,
       input.location?.accuracy ?? null,
       input.location?.capturedAt ?? null,
+      ...(input.destination
+        ? [
+            'movement',
+            input.destination.ownerId,
+            input.destination.repositoryId,
+            input.destination.ownerGeneration,
+          ]
+        : []),
     ]),
   }
 }

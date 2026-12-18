@@ -8,6 +8,12 @@ export const readOwnActiveContract = {
   input: ownActivityInput,
   output: v.union([
     v.object({
+      status: v.literal('moving'),
+      ownerId: v.string(),
+      repositoryId: v.pipe(v.string(), v.uuid()),
+      ownerGeneration: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+    }),
+    v.object({
       status: v.picklist(['none', 'unavailable', 'conflict', 'forbidden', 'unauthenticated']),
     }),
     v.object({

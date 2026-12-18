@@ -21,6 +21,10 @@ const row = v.object({
   sessionId: v.optional(id),
   status: v.picklist(['open', 'closed', 'pending', 'approved', 'rejected', 'cancelled']),
   requestedAt: time,
+  requiresArrival: v.optional(v.literal(true)),
+  destination: v.optional(
+    v.object({ ownerId: v.string(), repositoryId: v.string(), ownerGeneration: v.number() }),
+  ),
   decidedAt: v.optional(time),
   decidedBy: v.optional(v.string()),
 })

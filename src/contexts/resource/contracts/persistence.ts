@@ -22,6 +22,7 @@ export type {
   ParticipationCommand,
   ParticipationQuery,
   ParticipationSource,
+  Movement,
 } from '../application/ports/out/human/participation.ts'
 
 export type ParticipationHandlers = {

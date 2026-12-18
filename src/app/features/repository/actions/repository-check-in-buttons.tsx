@@ -38,6 +38,7 @@ type CheckInScope = {
   archived: boolean
   intent?: Command['action']
   expectedGeneration?: number
+  destination?: Extract<Command, { action: 'check-out' }>['destination']
   expectedSessionId?: string
   onConfirmed?: () => void
 }
@@ -47,7 +48,7 @@ type CheckInScope = {
 export function RepositoryCheckInButtons(props: CheckInScope) {
   return (
     <AuthorizedCheckIn
-      key={JSON.stringify([props.subject, props.ownerId, props.repositoryId])}
+      key={JSON.stringify([props.subject, props.ownerId, props.repositoryId, props.destination])}
       {...props}
     />
   )
@@ -62,6 +63,7 @@ function AuthorizedCheckIn({
   intent,
   expectedGeneration,
   expectedSessionId,
+  destination,
   onConfirmed,
 }: CheckInScope) {
   const client = useQueryClient()
@@ -76,6 +78,7 @@ function AuthorizedCheckIn({
     async mutationFn(command: Command) {
       const data =
         command.location === undefined ? { ...command, location: await captureLocation() } : command
+      if (!data.location) return { status: 'location-required' } as const
       setRetry(data)
       return repositoryActivity({ data })
     },
@@ -145,7 +148,7 @@ function AuthorizedCheckIn({
     }
     change.mutate(
       action === 'check-out' && current
-        ? { ...identity, action, sessionId: current.id }
+        ? { ...identity, action, sessionId: current.id, ...(destination && { destination }) }
         : { ...identity, action: 'check-in' },
     )
   }
@@ -165,6 +168,7 @@ function AuthorizedCheckIn({
         )}
         {(!intent || intent === 'check-out') && (
           <CheckOutButton
+            moving={!!destination}
             disabled={disabled || activeElsewhere || !current}
             locationNotice={locationNotice}
             onClick={() => submit('check-out')}
@@ -238,11 +242,11 @@ function CheckInButton(props: SessionControl) {
     </SessionButton>
   )
 }
-function CheckOutButton(props: SessionControl) {
+function CheckOutButton({ moving, ...props }: SessionControl & { moving: boolean }) {
   return (
     <SessionButton {...props} operation="checkOut">
       <LogOut aria-hidden="true" />
-      {m.check_out()}
+      {moving ? m.move_start() : m.check_out()}
     </SessionButton>
   )
 }

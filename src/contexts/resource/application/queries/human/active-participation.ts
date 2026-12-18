@@ -43,6 +43,20 @@ export async function activeParticipation(
  */
 export async function readOwnActiveParticipation(source: ParticipationSource, subject: string) {
   const result = await resolveActive(source, subject)
+  if (result.status === 'none') {
+    const movement = await source.movement()
+    if (movement) {
+      const { destination } = movement
+      const permission = await source.authorize(destination)
+      if (
+        !permission ||
+        permission.archived ||
+        permission.ownerGeneration !== destination.ownerGeneration
+      )
+        return { status: 'conflict' } as const
+      return { status: 'moving', ...destination } as const
+    }
+  }
   if (result.status !== 'ok') return { status: result.status }
   return { status: 'ok' as const, ...result.pointer, checkedInAt: result.session.checkedInAt }
 }

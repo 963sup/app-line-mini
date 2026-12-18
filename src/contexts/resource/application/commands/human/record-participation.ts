@@ -1,7 +1,9 @@
 import type { Access, ActivityWrite, CheckInOutEvent } from '../../../contracts/index.ts'
 import type { ParticipationCommand } from '../../ports/out/human/participation.ts'
+import { prepareMovement } from './movement.ts'
 import { activeParticipation } from '../../queries/human/active-participation.ts'
 import { checkInOutDecision } from '../../../domain/human/participation.ts'
+import { validObservation } from '../../../domain/human/location.ts'
 import { checkGeofences } from '../../../domain/human/check-geofence.ts'
 import {
   checkInReceiptIntent,
@@ -30,11 +32,21 @@ export async function recordParticipation(
   // Only new mutations are subject to the container's write lifecycle.
   if (access.archived) return { status: 'conflict' } as const
 
-  const fenceStatus = checkGeofences(await source.fences(), input.location?.accuracy ?? 0)
+  if (!validObservation(input.location, now)) return { status: 'location-required' } as const
+  const fenceStatus = checkGeofences(await source.fences(), input.location.accuracy)
   if (fenceStatus) return { status: fenceStatus } as const
   const pointed = await activeParticipation(source, subject, input, access)
   const decision = checkInOutDecision(pointed, input, now)
   if (decision.status !== 'ok') return { status: decision.status } as const
+  const movement = await prepareMovement(
+    source,
+    subject,
+    input,
+    access,
+    eventId,
+    decision.action === 'check-out' ? decision.checkedOutAt : now,
+  )
+  if (movement === false) return { status: 'conflict' } as const
   if (decision.action === 'check-in') {
     await source.start(
       {
@@ -42,16 +54,17 @@ export async function recordParticipation(
         subject,
         checkedInAt: now,
         ownerGeneration: access.ownerGeneration,
-        checkInLocation: input.location ?? null,
+        checkInLocation: input.location,
       },
       { ownerId, repositoryId, sessionId: eventId, ownerGeneration: access.ownerGeneration },
     )
   } else {
     source.finish(decision.session.id, {
       checkedOutAt: decision.checkedOutAt,
-      checkOutLocation: input.location ?? null,
+      checkOutLocation: input.location,
     })
   }
+  movement?.()
   const event: CheckInOutEvent = {
     id: eventId,
     repositoryId,

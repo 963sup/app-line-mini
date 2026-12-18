@@ -112,6 +112,13 @@ export const participationSchemas = {
         sessionId: resourceFieldSchema,
         location: v.optional(v.nullable(location)),
         action: v.literal('check-out'),
+        destination: v.optional(
+          v.strictObject({
+            ownerId: resourceFieldSchema,
+            repositoryId: resourceFieldSchema,
+            ownerGeneration: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+          }),
+        ),
       }),
     ),
     output: changeOutput,

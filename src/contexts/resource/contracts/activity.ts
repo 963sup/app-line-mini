@@ -35,6 +35,7 @@ export type ActivityInput = {
     }
   | {
       action: 'check-out'
+      destination?: ActivityScope & { ownerGeneration: number }
       requestId: string
       sessionId: string
       expectedOwnerGeneration?: number
@@ -115,6 +116,20 @@ export function parseActivity(
       (typeof input.sessionId !== 'string' || !/^[0-9a-f]{64}$/.test(input.sessionId)))
   )
     throw new Error('無效的活動操作')
+  if (input.action === 'check-out' && input.destination !== undefined) {
+    const target = input.destination
+    if (
+      !uuid.test(target.repositoryId) ||
+      target.repositoryId === input.repositoryId ||
+      typeof target.ownerId !== 'string' ||
+      (!isOrganizationId(target.ownerId) && !/^[^/:\s]{1,128}$/.test(target.ownerId)) ||
+      !Number.isSafeInteger(target.ownerGeneration) ||
+      target.ownerGeneration < 0 ||
+      input.expectedOwnerGeneration === undefined ||
+      !input.expectedSubject
+    )
+      throw Error('無效的移動目的地')
+  }
   const notification: unknown = input.notifySelf
   if (
     notification !== undefined &&

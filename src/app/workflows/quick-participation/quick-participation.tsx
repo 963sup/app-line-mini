@@ -10,12 +10,13 @@ import {
 } from '../../features/repository/actions'
 import { HumanPanel } from '../../features/resource/human'
 import { participationTargets } from './participation-targets'
-import type { Candidate, QuickParticipationIntent, Target } from './participation-targets'
+import type { QuickParticipationIntent, Target } from './participation-targets'
 
 type Props = {
+  repositoryId?: string
   subject: string
   intent: QuickParticipationIntent
-  onConfirmed: (target: Candidate) => void
+  onConfirmed: (target: Target) => void
 }
 
 /** Freeze the chosen source before mounting a command; discovery never submits a write. */
@@ -24,34 +25,43 @@ export function QuickParticipation(props: Props) {
   return target ? (
     <>
       <Operation {...props} target={target} />
-      {(props.intent === 'review' || props.intent === 'history') && (
+      {(props.intent === 'movement' || props.intent === 'review' || props.intent === 'history') && (
         <Button variant="outline" onClick={() => choose(undefined)}>
           {m.select_repository()}
         </Button>
       )}
     </>
   ) : (
-    <Discovery subject={props.subject} intent={props.intent} choose={choose} />
+    <Discovery
+      repositoryId={props.repositoryId}
+      subject={props.subject}
+      intent={props.intent}
+      choose={choose}
+    />
   )
 }
 
 function Discovery({
+  repositoryId,
   subject,
   intent,
   choose,
 }: {
   subject: string
   intent: QuickParticipationIntent
+  repositoryId?: string
   choose: (target: Target) => void
 }) {
-  const pairing = intent === 'check-in' || intent === 'check-out'
+  const pairing = intent === 'movement' || intent === 'check-in' || intent === 'check-out'
   const { active, eligible } = useParticipationDiscovery(subject, pairing)
   const plan =
     eligible.data?.status === 'ok'
-      ? participationTargets(intent, eligible.data.repositories, active.data)
+      ? participationTargets(intent, eligible.data.repositories, active.data, repositoryId)
       : undefined
   const only =
-    plan?.status === 'ok' && plan.candidates.length === 1 ? plan.candidates[0] : undefined
+    plan?.status === 'ok' && plan.candidates.length === 1 && intent !== 'movement'
+      ? plan.candidates[0]
+      : undefined
   // Selection is not submission. Once chosen, the exact source and session survive subsequent cache refresh.
   useEffect(() => {
     if (only && !eligible.isFetching && (!pairing || !active.isFetching)) choose(only)
@@ -83,7 +93,13 @@ function Discovery({
   if (only) return <p role="status">{m.human_loading()}</p>
   return (
     <div className="grid gap-2">
-      <p>{m.select_repository()}</p>
+      <p>
+        {intent === 'movement'
+          ? active.data?.status === 'moving'
+            ? m.move_arrive()
+            : m.move_choose()
+          : m.select_repository()}
+      </p>
       {plan.candidates.map((c) => (
         <Button
           type="button"
@@ -100,17 +116,44 @@ function Discovery({
 
 function Operation({ subject, intent, target, onConfirmed }: Props & { target: Target }) {
   const confirm = () => onConfirmed(target)
+  if (target.origin) {
+    const origin = target.origin
+    return (
+      <section className="grid gap-3">
+        <h2>
+          {origin.name} → {target.name}
+        </h2>
+        <p>{m.move_notice()}</p>
+        <RepositoryCheckInButtons
+          subject={subject}
+          ownerId={origin.ownerId}
+          repositoryId={origin.repositoryId}
+          archived={false}
+          intent="check-out"
+          expectedGeneration={origin.ownerGeneration}
+          expectedSessionId={origin.sessionId}
+          destination={{
+            ownerId: target.ownerId,
+            repositoryId: target.repositoryId,
+            ownerGeneration: target.ownerGeneration,
+          }}
+          onConfirmed={confirm}
+        />
+      </section>
+    )
+  }
   return (
     <section className="grid gap-3">
       <h2 className="font-semibold">{target.name}</h2>
       <p className="text-sm break-all">{target.ownerId}</p>
-      {intent === 'check-in' || intent === 'check-out' ? (
+      {target.arrival && <p>{m.move_arrive()}</p>}
+      {intent === 'movement' || intent === 'check-in' || intent === 'check-out' ? (
         <RepositoryCheckInButtons
           subject={subject}
           ownerId={target.ownerId}
           repositoryId={target.repositoryId}
           archived={false}
-          intent={intent}
+          intent={intent === 'movement' ? 'check-in' : intent}
           expectedGeneration={target.ownerGeneration}
           expectedSessionId={target.sessionId}
           onConfirmed={confirm}
@@ -138,7 +181,7 @@ function HumanOperation({
   onConfirmed,
 }: {
   subject: string
-  intent: 'history' | 'movement' | 'break' | 'leave' | 'correction'
+  intent: 'history' | 'break' | 'leave' | 'correction'
   target: Target
   onConfirmed: () => void
 }) {

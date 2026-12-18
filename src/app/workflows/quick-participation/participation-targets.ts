@@ -16,8 +16,13 @@ export type Candidate = {
   canManage: boolean
   name: string
 }
-export type Target = Candidate & { sessionId?: string }
+export type Target = Candidate & {
+  sessionId?: string
+  origin?: Candidate & { sessionId: string }
+  arrival?: boolean
+}
 type Active =
+  | { status: 'moving'; ownerId: string; repositoryId: string; ownerGeneration: number }
   | {
       status: 'ok'
       ownerId: string
@@ -32,8 +37,41 @@ export function participationTargets(
   intent: QuickParticipationIntent,
   eligible: ReadonlyArray<Candidate>,
   active?: Active,
+  repositoryId?: string,
 ) {
-  if (intent === 'check-in' || intent === 'check-out') {
+  if (intent === 'movement' || intent === 'check-in' || intent === 'check-out') {
+    if (active?.status === 'moving') {
+      if (intent === 'check-out') return { status: 'no-active' } as const
+      const target = eligible.find(
+        (c) =>
+          c.repositoryId === active.repositoryId &&
+          c.ownerId === active.ownerId &&
+          c.ownerGeneration === active.ownerGeneration &&
+          (!repositoryId || repositoryId === c.repositoryId),
+      )
+      return target
+        ? { status: 'ok' as const, candidates: [{ ...target, arrival: true }] }
+        : { status: 'no-source' as const }
+    }
+    if (intent === 'movement') {
+      if (active?.status !== 'ok') return { status: 'no-active' } as const
+      const origin = eligible.find(
+        (c) =>
+          c.repositoryId === active.repositoryId &&
+          c.ownerId === active.ownerId &&
+          c.ownerGeneration === active.ownerGeneration &&
+          (!repositoryId || repositoryId === c.repositoryId),
+      )
+      if (!origin) return { status: 'no-source' } as const
+      const candidates = eligible
+        .filter((c) => c.repositoryId !== origin.repositoryId)
+        .map((c) => ({ ...c, origin: { ...origin, sessionId: active.sessionId } }))
+      return candidates.length
+        ? { status: 'ok' as const, candidates }
+        : { status: 'no-source' as const }
+    }
+    if (repositoryId) eligible = eligible.filter((c) => c.repositoryId === repositoryId)
+
     if (
       !active ||
       (active.status !== 'ok' && active.status !== 'none' && active.status !== 'unavailable')

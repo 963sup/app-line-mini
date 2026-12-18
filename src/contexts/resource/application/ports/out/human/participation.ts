@@ -1,9 +1,13 @@
+import type { HumanRecords } from './human-records.ts'
 import type { FenceObservation } from '../../../../domain/human/check-geofence.ts'
 import type { Access, ActivityScope, CheckInOutEvent } from '../../../../contracts/index.ts'
 import type { ActiveCheckIn, CheckInSession } from '../../../../domain/human/participation.ts'
 
 /** Bound to one authenticated actor, target and transaction, including reauthorization. */
+type Endpoint = ActivityScope & { ownerGeneration: number }
+export type Movement = { id: string; origin: Endpoint; destination: Endpoint; from: number }
 export type ParticipationSource = {
+  movement: () => Promise<Movement | undefined>
   pointer: () => Promise<Record<string, unknown> | undefined>
   authorize: (scope: ActivityScope) => Promise<Access | undefined>
   session: (scope: ActivityScope, id: string) => Promise<CheckInSession | undefined>
@@ -15,6 +19,8 @@ export type ParticipationQuery = ParticipationSource & {
 }
 export type ParticipationCommand = ParticipationSource & {
   key: (parts: ReadonlyArray<string | number | null>) => string
+  movementRecords: (origin: Endpoint) => Pick<HumanRecords, 'open' | 'commit'>
+  setMovement: (movement: Movement | undefined) => void
   receipt: (id: string) => Promise<Record<string, unknown> | undefined>
   fences: () => Promise<Array<FenceObservation>>
   start: (session: CheckInSession, pointer: ActiveCheckIn) => Promise<void>

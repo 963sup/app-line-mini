@@ -46,16 +46,13 @@ export async function manageHuman(
     return prior.fingerprint === fingerprint
       ? ({ status: 'ok', id: prior.target } as const)
       : conflict
-  if (access.archived) return conflict
+  // Old start receipts may replay, but new journeys must check out atomically.
+  if (access.archived || action === 'startMovement') return conflict
   let row: HumanRecord
-  if (
-    action === 'startMovement' ||
-    action === 'endMovement' ||
-    action === 'startBreak' ||
-    action === 'endBreak'
-  ) {
-    const kind = action === 'startMovement' || action === 'endMovement' ? 'movement' : 'break'
+  if (action === 'endMovement' || action === 'startBreak' || action === 'endBreak') {
+    const kind = action === 'endMovement' ? 'movement' : 'break'
     const current = await store.open(subject, kind)
+    if (action === 'endMovement' && current?.destination) return conflict
     const result = changeParticipationInterval(
       current,
       { id, subject, kind, endId: 'targetId' in input ? input.targetId : undefined },
@@ -153,7 +150,7 @@ export async function toggleHumanInterval(
     repositoryId: string
     ownerId: string
     requestId: string
-    kind: 'break' | 'movement'
+    kind: 'break'
     requestedAt: number
   },
   now: number,
@@ -177,8 +174,8 @@ export async function toggleHumanInterval(
     expectedOwnerGeneration: access.ownerGeneration,
   }
   const command: HumanInput = active
-    ? { ...base, action: kind === 'break' ? 'endBreak' : 'endMovement', targetId: active.id }
-    : { ...base, action: kind === 'break' ? 'startBreak' : 'startMovement' }
+    ? { ...base, action: 'endBreak', targetId: active.id }
+    : { ...base, action: 'startBreak' }
   const result = await manageHuman(store, subject, command, access, true, requestedAt)
   return result.status === 'ok' ? { status: active ? 'ended' : 'started' } : result
 }

@@ -1,3 +1,4 @@
+import { participationUrl } from '../../mini-app/url.ts'
 import type {
   GroupCheckInIntent,
   GroupCheckInResult,
@@ -11,22 +12,20 @@ const replies: Readonly<Record<string, string>> = {
 }
 
 export function lineGroupReply(intent: GroupCheckInIntent, result: GroupCheckInResult) {
-  if (
-    (intent.action === 'break' || intent.action === 'movement') &&
-    (result.status === 'started' || result.status === 'ended')
-  ) {
+  if (result.status === 'open-app' && intent.action !== 'break') {
+    const text =
+      intent.action === 'movement'
+        ? '請選擇目的地並定位簽退出發地，抵達後再定位簽到。'
+        : intent.action === 'check-in'
+          ? '請開啟 MINI App 定位簽到。'
+          : '請開啟 MINI App 定位簽退。'
+    const target = intent.target ? '&repositoryId=' + encodeURIComponent(intent.target) : ''
+    return { type: 'text', text: text + '\n' + participationUrl(intent.action) + target } as const
+  }
+  if (intent.action === 'break' && (result.status === 'started' || result.status === 'ended'))
     return {
       type: 'text',
-      text:
-        (result.status === 'started' ? '已開始' : '已結束') +
-        (intent.action === 'break' ? '休息。' : '移動。'),
+      text: result.status === 'started' ? '已開始休息。' : '已結束休息。',
     } as const
-  }
-  const text =
-    result.status === 'ok'
-      ? intent.action === 'check-in'
-        ? '簽到成功。'
-        : '簽退成功。'
-      : (replies[result.status] ?? '此群組無法執行這項操作。')
-  return { type: 'text', text } as const
+  return { type: 'text', text: replies[result.status] ?? '此群組無法執行這項操作。' } as const
 }

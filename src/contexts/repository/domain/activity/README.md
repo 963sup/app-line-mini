@@ -14,7 +14,7 @@ From top to bottom, inspect eligibility, geofencing, session pairing, receipts, 
 
 The file structure follows the [Current Resource/Human Source](../../../resource/domain/human/); Repository Activity retains operational intent and result mapping.
 
-When check-out is rejected, investigate session, intent, and location. The location branch applies only to repositories with geofencing enabled.
+When check-out is rejected, investigate session, intent, and location. Every new check-in and check-out requires a fresh location stored with the session. Enabled fences additionally constrain distance and accuracy.
 
 Check-out rejection troubleshooting: no valid check-in or a session is still active in another repository; specified session does not match or group command was too early; when geofencing is enabled, also check missing location, insufficient accuracy, or location outside the geofence.
 
