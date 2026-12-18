@@ -2,10 +2,15 @@ name: Production Rich Menu
 on:
   push:
     branches: [work]
+    paths:
+      - 'src/infrastructure/integrations/line/messaging/actions/rich-menu-switch.ts'
+      - 'src/infrastructure/integrations/line/messaging/rich-menu/**/*.ts'
+      - 'src/infrastructure/integrations/line/messaging/rich-menu/**/*.json'
+      - 'src/infrastructure/integrations/line/mini-app/url.ts'
   workflow_dispatch:
     inputs:
       publish:
-        description: 'Force reconciliation of the verified work SHA to the production LINE channel'
+        description: 'Publish pending native changes after verification'
         type: boolean
         required: true
         default: false
@@ -33,9 +38,8 @@ jobs:
           node-version: 26
       - name: Detect unpublished native release inputs
         id: inputs
-        if: github.event_name == 'push'
         env:
-          BEFORE_SHA: ${{ github.event.before }}
+          BEFORE_SHA: ${{ github.event.before || github.sha }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
@@ -49,7 +53,7 @@ jobs:
           done <<< "$history"
           node scripts/line/rich-menu-release-inputs.mjs "$BEFORE_SHA" "$GITHUB_SHA" "$published" >> "$GITHUB_OUTPUT"
       - name: Block publication pending replacement acceptance checks
-        if: github.event_name == 'workflow_dispatch' || steps.inputs.outputs.verify == 'true'
+        if: steps.inputs.outputs.changed == 'true'
         run: |
           echo "::error::Rich Menu acceptance checks are unavailable. Publication is blocked."
           exit 1
@@ -58,8 +62,8 @@ jobs:
     if: >-
       github.ref == 'refs/heads/work' &&
       needs.render.result == 'success' &&
-      ((github.event_name == 'push' && needs.render.outputs.changed == 'true') ||
-      (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+      needs.render.outputs.changed == 'true' &&
+      (github.event_name == 'push' || inputs.publish == true)
     runs-on: ubuntu-24.04
     environment: production
     # Allow four LINE deletion quota windows plus deployment and upload time.
